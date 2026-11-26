@@ -17,6 +17,7 @@ class Palette:
     # Steel & rotating internals
     MACHINED_STEEL = "#9da5ae"      # Crankshaft journals, crankpins, rods, wrist pins
     FORGED_STEEL = "#737b84"        # Forged crank webs, connecting rod beams, counterweights
+    COPPER_MASK = "#a85c34"         # Copper-plated carburizing mask on Lycoming camshaft shafts
     NITRIDED_BARREL = "#2e343b"     # Dark blue-black nitrided steel cylinder barrels
     CAST_IRON = "#3d4248"           # Valve guides, seats, ring gear teeth
     PISTON_ALUMINUM = "#dce1e6"     # Machined 2618/4032 forged aluminum piston

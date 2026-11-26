@@ -124,33 +124,41 @@ print(f"Wrote contact sheet: {out_path} ({sheet_w}x{sheet_h})")
 def stitch_fidelity_sheet(
     ref_image: Path,
     ref_label: str,
+    step_hlr_image: Path | None,
+    step_hlr_label: str,
     cad_image: Path,
     cad_label: str,
     out_path: Path,
     crop_box: tuple[float, float, float, float] | None = None,
 ) -> None:
-    """Create a crisp side-by-side comparison sheet: Source IPC Diagram (left) vs CAD Model (right)."""
+    """Create a crisp side-by-side comparison sheet: IPC Source | STEP Hidden-Line Wireframe | Shaded GLB."""
     script = """
 import sys, json
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 ref_p = Path(sys.argv[1])
 ref_lbl = sys.argv[2]
-cad_p = Path(sys.argv[3])
-cad_lbl = sys.argv[4]
-out_p = Path(sys.argv[5])
-crop = json.loads(sys.argv[6])
+hlr_p = Path(sys.argv[3]) if sys.argv[3] else None
+hlr_lbl = sys.argv[4]
+cad_p = Path(sys.argv[5])
+cad_lbl = sys.argv[6]
+out_p = Path(sys.argv[7])
+crop = json.loads(sys.argv[8])
 
 ref_im = Image.open(ref_p).convert("RGB")
 if crop:
     rw, rh = ref_im.size
     ref_im = ref_im.crop((int(crop[0]*rw), int(crop[1]*rh), int(crop[2]*rw), int(crop[3]*rh)))
 
-cad_im = Image.open(cad_p).convert("RGB")
+panels_raw = [(ref_lbl, ref_im)]
+if hlr_p and hlr_p.exists():
+    panels_raw.append((hlr_lbl, Image.open(hlr_p).convert("RGB")))
+panels_raw.append((cad_lbl, Image.open(cad_p).convert("RGB")))
 
-target_h = 720
-target_w = 880
+n = len(panels_raw)
+target_w = 780 if n == 3 else 880
+target_h = 660 if n == 3 else 720
 
 def fit_panel(im):
     im_copy = im.copy()
@@ -161,13 +169,12 @@ def fit_panel(im):
     canvas.paste(im_copy, (ox, oy))
     return canvas
 
-p1 = fit_panel(ref_im)
-p2 = fit_panel(cad_im)
+fitted = [(lbl, fit_panel(im)) for lbl, im in panels_raw]
 
-pad = 28
+pad = 24
 header_h = 46
 label_h = 38
-sheet_w = 2 * target_w + 3 * pad
+sheet_w = n * target_w + (n + 1) * pad
 sheet_h = header_h + target_h + label_h + 2 * pad
 
 sheet = Image.new("RGB", (sheet_w, sheet_h), (240, 238, 232))
@@ -175,22 +182,19 @@ draw = ImageDraw.Draw(sheet)
 
 try:
     font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
-    font_lbl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+    font_lbl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 19)
 except Exception:
     font_title = ImageFont.load_default()
     font_lbl = font_title
 
-draw.text((pad, 12), "SIDE-BY-SIDE FIDELITY AUDIT: IPC SOURCE vs. PARAMETRIC CAD", fill=(22, 26, 32), font=font_title)
+draw.text((pad, 12), "SIDE-BY-SIDE FIDELITY AUDIT: IPC SOURCE vs. STEP WIREFRAME vs. SHADED GLB", fill=(22, 26, 32), font=font_title)
 
 y0 = header_h + pad // 2
-sheet.paste(p1, (pad, y0))
-sheet.paste(p2, (2 * pad + target_w, y0))
-
-draw.rectangle([pad, y0, pad + target_w, y0 + target_h], outline=(180, 180, 180), width=2)
-draw.rectangle([2 * pad + target_w, y0, 2 * pad + 2 * target_w, y0 + target_h], outline=(180, 180, 180), width=2)
-
-draw.text((pad + 6, y0 + target_h + 8), ref_lbl, fill=(30, 32, 36), font=font_lbl)
-draw.text((2 * pad + target_w + 6, y0 + target_h + 8), cad_lbl, fill=(30, 32, 36), font=font_lbl)
+for idx, (lbl, p) in enumerate(fitted):
+    x0 = pad + idx * (target_w + pad)
+    sheet.paste(p, (x0, y0))
+    draw.rectangle([x0, y0, x0 + target_w, y0 + target_h], outline=(180, 180, 180), width=2)
+    draw.text((x0 + 6, y0 + target_h + 8), lbl, fill=(30, 32, 36), font=font_lbl)
 
 out_p.parent.mkdir(parents=True, exist_ok=True)
 sheet.save(out_p)
@@ -199,13 +203,14 @@ print(f"Wrote fidelity sheet: {out_p} ({sheet_w}x{sheet_h})")
     run_cmd([
         CAD_PY, "-c", script,
         str(ref_image), ref_label,
+        str(step_hlr_image) if step_hlr_image else "", step_hlr_label,
         str(cad_image), cad_label,
         str(out_path), json.dumps(list(crop_box) if crop_box else None),
     ])
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify text-to-cad model + reopened GLB QA + IPC fidelity sheet.")
+    parser = argparse.ArgumentParser(description="Verify text-to-cad model + reopened GLB QA + STEP wireframe IPC sheet.")
     parser.add_argument("script", help="Path to model script relative to repo root")
     parser.add_argument("model_name", help="Name of @model function to verify")
     parser.add_argument("--engine", default="io320_b1a", help="Export filename prefix")
@@ -216,6 +221,7 @@ def main() -> None:
     parser.add_argument("--ref-cam", type=str, default="35:25", help="Camera angle matching --ref-image (e.g. '35:25' or '145:25')")
     parser.add_argument("--ref-label", type=str, default="IPC Reference Figure", help="Caption for the IPC reference panel")
     parser.add_argument("--ref-crop", type=str, default=None, help="Normalized crop box 'x0,y0,x1,y1' for IPC figure")
+    parser.add_argument("--step-display", type=str, default="hidden-line", help="STEP wireframe display mode (hidden-line or wireframe)")
     args = parser.parse_args()
 
     # Ensure server is running
@@ -292,7 +298,7 @@ def main() -> None:
 
     fidelity_sheet: Path | None = None
     if args.ref_image:
-        print(f"[5/5] Generating Side-by-Side IPC Fidelity Sheet against {args.ref_image}...")
+        print(f"[5/5] Generating Side-by-Side IPC vs STEP Wireframe vs GLB Sheet against {args.ref_image}...")
         ref_path = Path(args.ref_image)
         if not ref_path.exists():
             print(f"[ERROR] Reference image not found: {ref_path}", file=sys.stderr)
@@ -302,6 +308,14 @@ def main() -> None:
             CAD_BIN, "glb", "snapshot", str(glb_path), str(cad_match_png),
             f"--camera={args.ref_cam}", "--width", "960", "--height", "720", "--preview",
         ])
+        step_hlr_png: Path | None = None
+        if step_path.exists():
+            step_hlr_png = qa_dir / "step_wireframe_match.png"
+            run_cmd([
+                CAD_BIN, "step", "snapshot", str(step_path), str(step_hlr_png),
+                "--display", args.step_display,
+                f"--camera={args.ref_cam}", "--width", "960", "--height", "720",
+            ])
         crop_box = None
         if args.ref_crop:
             vals = [float(v.strip()) for v in args.ref_crop.split(",")]
@@ -311,8 +325,10 @@ def main() -> None:
         stitch_fidelity_sheet(
             ref_image=ref_path,
             ref_label=args.ref_label,
+            step_hlr_image=step_hlr_png,
+            step_hlr_label=f"STEP Wireframe ({args.step_display}, cam {args.ref_cam})",
             cad_image=cad_match_png,
-            cad_label=f"Our CAD Model ({args.model_name}, cam {args.ref_cam})",
+            cad_label=f"Shaded GLB ({args.model_name}, cam {args.ref_cam})",
             out_path=fidelity_sheet,
             crop_box=crop_box,
         )

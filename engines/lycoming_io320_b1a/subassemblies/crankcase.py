@@ -45,11 +45,28 @@ from core.primitives import (
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 
+try:
+    from engines.lycoming_io320_b1a.subassemblies import camshaft as _ext_camshaft
+except ImportError:
+    _ext_camshaft = None
+
 SYSTEM_TAG = "core_structure"
 
 # Exact rear idler shaft flange bolt-ear offsets (clears R_tip = 40.93 mm gear + washer cleanly)
 _IDLER_FLANGE_EAR_DY = 9.0
 _IDLER_FLANGE_EAR_DZ = 50.0
+
+# 3 downward-projecting black front-bottom studs (PC-O-320-B1A Fig 2 items 6 & 7):
+# (name, x_mm, y_mm, diameter_mm, protrusion_mm)
+_FRONT_BOTTOM_STUD_FULL_SPECS: tuple[tuple[str, float, float, float, float], ...] = (
+    ("front_bottom_stud_6a", -66.0, +46.0, 8.0, 18.0),
+    ("front_bottom_stud_6b", -42.0, +34.0, 8.0, 18.0),
+    ("front_bottom_stud_7", -30.0, -24.0, 9.5, 25.0),
+)
+_FRONT_BOTTOM_STUD_SPECS: tuple[tuple[float, float, float], ...] = tuple(
+    (sx, sy, dia) for _, sx, sy, dia, _ in _FRONT_BOTTOM_STUD_FULL_SPECS
+)
+
 
 
 def _arched_dome_sketch(
@@ -148,48 +165,92 @@ def _build_sloped_nose_spine_ridge() -> bd.Part:
     return bp.part
 
 
-def _build_starter_mount_gusset() -> bd.Part:
-    """Smoothly blended cast lower-front starter/alternator mounting gusset & pad (X = -86 -> -24)."""
+def _build_front_bottom_extension() -> bd.Part:
+    """Authentic cast front-bottom sump/starter mounting extension (PC-O-320-B1A Fig 2 items 6 & 7).
+
+    Replaces the crude nose-bottom cylinder with a tapered trapezoidal cast extension
+    (X = -94 to -22 mm) flush with the oil-sump mating plane (Z = -104 mm), smoothly lofted
+    into the lower curved flanks of the front nose, with scalloped stud bosses and a recessed
+    cast underside pocket divided by a central split-seam stiffening rib.
+    """
+    z_sump = I.SUMP_FLANGE_Z  # -104.0 mm
+    flange_pts = [
+        (-94.0, +99.5),
+        (-70.0, +60.0),
+        (-24.0, +38.0),
+        (-24.0, -38.0),
+        (-70.0, -60.0),
+        (-94.0, -99.5),
+    ]
+    upper_pts = [
+        (-92.0, +78.0),
+        (-68.0, +52.0),
+        (-28.0, +32.0),
+        (-28.0, -32.0),
+        (-68.0, -52.0),
+        (-92.0, -78.0),
+    ]
+    pocket_pts = [
+        (-92.0, +64.0),
+        (-68.0, +42.0),
+        (-36.0, +24.0),
+        (-36.0, -24.0),
+        (-68.0, -42.0),
+        (-92.0, -64.0),
+    ]
+    # Stud & bolt-ear locations along the tapered front-bottom rim
+    rim_ears = [
+        (-66.0, +46.0),
+        (-66.0, -46.0),
+        (-42.0, +34.0),
+        (-42.0, -34.0),
+        (-30.0, +24.0),
+        (-30.0, -24.0),
+    ]
     with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ.offset(-86.0)):
-            with bd.Locations((+40.0, -70.0)):
-                bd.Circle(radius=34.0)
-            with bd.Locations((+18.0, -48.0)):
-                bd.Circle(radius=28.0)
-            bd.make_hull()
-        with bd.BuildSketch(bd.Plane.YZ.offset(-56.0)):
-            with bd.Locations((+44.0, -70.0)):
-                bd.Circle(radius=32.0)
-            with bd.Locations((+22.0, -48.0)):
-                bd.Circle(radius=22.0)
-            bd.make_hull()
-        with bd.BuildSketch(bd.Plane.YZ.offset(-24.0)):
-            with bd.Locations((+46.0, -70.0)):
-                bd.Circle(radius=31.0)
-        bd.loft()
+        # 1. Contoured trapezoidal bottom mating flange (Z = -104 to -91 mm)
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump)):
+            bd.Polygon(*flange_pts, align=None)
+            bd.fillet(bd.vertices(), radius=9.0)
+            for ex, ey in rim_ears:
+                with bd.Locations((ex, ey)):
+                    bd.Circle(radius=9.2)
+        bd.extrude(amount=13.0)
 
-        # Machined front starter pad rim + 2 mounting bolt ears
-        with bd.BuildSketch(bd.Plane.YZ.offset(-26.0)):
-            with bd.Locations((+46.0, -70.0)):
-                bd.Circle(radius=31.0)
-            with bd.Locations((+46.0 + 31.0, -70.0 + 10.0)):
-                bd.Circle(radius=9.0)
-            with bd.Locations((+46.0 - 12.0, -70.0 - 30.0)):
-                bd.Circle(radius=9.0)
-            bd.make_hull()
-        bd.extrude(amount=4.5)
+        # 2. Organic tapered cast skirt lofting smoothly up into the lower nose belly
+        with bd.BuildPart() as skirt_bp:
+            with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 12.0)):
+                bd.Polygon(*flange_pts, align=None)
+                bd.fillet(bd.vertices(), radius=9.0)
+            with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 34.0)):
+                bd.Polygon(*upper_pts, align=None)
+                bd.fillet(bd.vertices(), radius=8.0)
+            with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 58.0)):
+                with bd.Locations((-58.0, 0.0)):
+                    bd.RectangleRounded(58.0, 56.0, radius=16.0)
+            bd.loft()
+        bd.add(skirt_bp.part)
 
-        with bd.BuildSketch(bd.Plane.YZ.offset(-34.0)):
-            with bd.Locations((+46.0, -70.0)):
-                bd.Circle(radius=19.0)
-        bd.extrude(amount=14.0, mode=bd.Mode.SUBTRACT)
+        # 3. Recessed cast underside pocket (depth 22 mm) leaving a thin perimeter flange rim
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 2.0)):
+            bd.Polygon(*pocket_pts, align=None)
+            bd.fillet(bd.vertices(), radius=7.0)
+        bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
 
-        with bd.BuildSketch(bd.Plane.YZ.offset(-40.0)):
-            for ey, ez in ((+46.0 + 31.0, -70.0 + 10.0), (+46.0 - 12.0, -70.0 - 30.0)):
-                with bd.Locations((ey, ez)):
-                    bd.Circle(radius=4.2)
-        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
+        # 4. Internal central split-seam stiffening rib inside the recessed front-bottom pocket
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 10.0)):
+            with bd.Locations((-62.0, 0.0)):
+                bd.RectangleRounded(56.0, 10.0, radius=3.5)
+        bd.extrude(amount=16.0)
+
+        # 5. Subtle transverse stiffening rib dividing front-bottom pocket
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 12.0)):
+            with bd.Locations((-56.0, 0.0)):
+                bd.RectangleRounded(8.0, 68.0, radius=3.0)
+        bd.extrude(amount=14.0)
+
     return bp.part
+
 
 
 def _wide_deck_pad_pts(scale_x: float = 1.0, scale_z: float = 1.0) -> list[tuple[float, float]]:
@@ -273,110 +334,285 @@ def _build_tappet_boss(tx: float, bank_sign: int, deck_y: float) -> bd.Part:
     return bp.part
 
 
+def _rear_flange_silhouette_sketch(inset: float = 0.0) -> None:
+    """Populate active BuildSketch on Plane.YZ with the sculpted horseshoe/arched rear flange.
+
+    Matches PC-O-320-B1A Fig 2 bottom view: arched top cradling the camshaft tunnel (Z ~ +182),
+    gently waisted side flanks (~|Y| = 109 mm) flaring gracefully into the 4 corner mount ears,
+    and bottom terminating at Z = SUMP_FLANGE_Z (-104 mm).
+    """
+    r_top = 79.0 - inset
+    z_top_c = S.camshaft_z  # +106.0 -> crown at +185 - inset
+    y_flank = 110.0 - inset
+    z_bot = I.SUMP_FLANGE_Z + inset
+    r_chine = max(14.0 - 0.4 * inset, 6.0)
+
+    # Upper circular arch around camshaft + lower body hull
+    with bd.Locations((0.0, z_top_c)):
+        bd.Circle(radius=r_top)
+    with bd.Locations((+(y_flank - 18.0), +64.0), (-(y_flank - 18.0), +64.0)):
+        bd.Circle(radius=18.0)
+    cy = max(y_flank - r_chine, 10.0)
+    cz = z_bot + r_chine
+    with bd.Locations((+cy, cz), (-cy, cz)):
+        bd.Circle(radius=r_chine)
+    bd.make_hull()
+
+
+def _rib_capsule(p0: tuple[float, float], p1: tuple[float, float], radius: float) -> None:
+    """Draw a smooth rounded-end cast rib capsule between two (y, z) points in active BuildSketch."""
+    # Use a crisp rotated rectangle + end circles via Polygon/Circle union
+    dy = p1[0] - p0[0]
+    dz = p1[1] - p0[1]
+    length = math.hypot(dy, dz)
+    if length < 1e-4:
+        with bd.Locations(p0):
+            bd.Circle(radius=radius)
+        return
+    ang = math.degrees(math.atan2(dz, dy))
+    my = 0.5 * (p0[0] + p1[0])
+    mz = 0.5 * (p0[1] + p1[1])
+    with bd.Locations((my, mz)):
+        bd.Rectangle(length, 2.0 * radius, rotation=ang)
+    with bd.Locations(p0, p1):
+        bd.Circle(radius=radius)
+
+
 def _build_rear_accessory_flange_and_transition(x_rear: float) -> bd.Part:
-    """Build the raised rear accessory mating flange (X = -438..-420, Z peaking ~+183 mm)
-    plus smooth dorsal transition loft (-420..-388) meeting the barrel cleanly at X = -388."""
+    """Build the deeply sculpted open-cavity rear accessory mating face (X = -438..-414 mm)
+    and smooth transition into the barrel (-422..-415 mm), matching PC-O-320-B1A Fig 2 bottom view:
+      - Thin contoured 15.5 mm perimeter accessory sealing rim with integrated bolt-hole bosses
+      - Deep 23.5 mm open rear cast cavity (floor at X = -414.5 mm)
+      - COMPLETELY OPEN lower rear arch (|Y| <= 63 mm, Z = -104 to -58 mm) into oil sump bay!
+      - Proud central rear main bearing boss (R = 46.5 mm + stepped cast base) with chamfered mouth
+      - Proud upper camshaft tunnel boss (R = 24.5 mm) flanked by oil-gallery plug boss (item 5)
+        and twin upper oil pipe-plug bosses (items 13)
+      - Raised machined kidney-shaped idler-shaft mounting pads flush at X = -438.0 mm
+      - Radial cast stiffening rib network (vertical spine, mid-horizontal, upper & lower diagonals)
+      - Integrated cast corner pockets for all 4 No. 2 dynafocal rear engine mounts (item 10)
+        with recessed rear bushing counterbores and swept forward barrel gussets
+    """
+    # Perimeter bolt & dowel bosses aligned precisely onto the R=74.5 mm upper arch & |Y|=105 flanks
     bolt_boss_yz = [
-        (+36.0, +176.0),
-        (-36.0, +176.0),
-        (+76.0, +154.0),
-        (-76.0, +154.0),
-        (+112.0, +58.0),
-        (-112.0, +58.0),
-        (+112.0, -14.0),
-        (-112.0, -14.0),
-        (+78.0, -96.0),
-        (-78.0, -96.0),
+        (+27.9, +175.1),   # Upper arch 68 deg (on R=74.5 pitch around (0, 106))
+        (-27.9, +175.1),
+        (+65.8, +141.0),   # Upper arch 28 deg
+        (-65.8, +141.0),
+        (+105.0, +56.0),   # Mid-upper flank
+        (-105.0, +56.0),
+        (+105.0, -14.0),   # Mid-lower flank
+        (-105.0, -14.0),
+        (+94.0, -94.5),    # Lower corner (Z_min = -103.0 >= SUMP_FLANGE_Z -104.0!)
+        (-94.0, -94.5),
     ]
+    dowel_yz = [
+        (+49.8, +161.4),   # Alignment dowel bosses (Fig 2 item 9) at 48 deg on R=74.5 arch
+        (-49.8, +161.4),
+    ]
+    oil_plug_13_yz = [
+        (+60.0, +116.0),
+        (-60.0, +116.0),
+    ]
+    oil_plug_5_yz = (+26.0, +136.0)
+    cav_depth = 23.5  # Deep sculpted cavity floor at X = -414.5 mm
 
     with bd.BuildPart() as bp:
-        # 1. Rear accessory flange slab (X = x_rear to x_rear + 14 mm, pure analytical arc dome)
+        # 1. Rear accessory housing base block (X = -438 to -422 mm, 16 mm)
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
-            _arched_dome_sketch(half_y=118.0, z_arch=65.0, z_bot=I.SUMP_FLANGE_Z, r_chine=14.0)
-        bd.extrude(amount=14.0)
+            _rear_flange_silhouette_sketch(inset=0.0)
+        bd.extrude(amount=16.0)
 
-        # 2. Smooth 3-station lateral transition (X = -424 to -417, strictly aft of Cyl #4 aft studs!)
+        # 2. Integrated 4 Corner Dynafocal Mount Ear Pockets (Fig 2 item 10)
+        #    Merged solidly into the perimeter flange via smooth hull necks (NO floating donuts!)
+        for _, my, mz in I.DYNAFOCAL_MOUNT_POINTS:
+            sy = 1.0 if my > 0 else -1.0
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
+                with bd.Locations((my, mz)):
+                    bd.Circle(radius=23.5)
+                with bd.Locations((sy * 92.0, mz * 0.88)):
+                    bd.Circle(radius=21.0)
+                bd.make_hull()
+            bd.extrude(amount=20.0)
+
+            # Swept forward cast gusset rib into barrel flank (clears Cyl #4 aft studs cleanly!)
+            with bd.BuildPart() as gus_bp:
+                with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 19.0)):
+                    with bd.Locations((sy * 96.0, mz)):
+                        bd.Circle(radius=14.0)
+                with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 52.0)):
+                    with bd.Locations((sy * 84.0, mz)):
+                        bd.Circle(radius=8.5)
+                bd.loft()
+            bd.add(gus_bp.part)
+
+        # 3. Smooth 3-station lateral transition from rear flange (-422) into barrel (-415)
         with bd.BuildPart() as trans_bp:
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 14.0)):
-                _arched_dome_sketch(half_y=118.0, z_arch=65.0, z_bot=I.SUMP_FLANGE_Z, r_chine=14.0)
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 17.5)):
-                _arched_dome_sketch(half_y=107.0, z_arch=61.0, z_bot=I.SUMP_FLANGE_Z, r_chine=14.0)
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 21.0)):
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 16.0)):
+                _rear_flange_silhouette_sketch(inset=0.0)
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 19.5)):
+                _arched_dome_sketch(half_y=104.0, z_arch=60.0, z_bot=I.SUMP_FLANGE_Z, r_chine=14.0)
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 23.0)):
                 _arched_dome_sketch(half_y=98.0, z_arch=54.0, z_bot=I.SUMP_FLANGE_Z, r_chine=14.0)
             bd.loft()
         bd.add(trans_bp.part)
 
-        # 2b. Graceful upper dorsal spine web blending Z=+183 rear arch down to Z=+152 barrel crown
+        # 4. Graceful upper dorsal arch transition blending Z=+184 cam crown down to Z=+152 barrel
         with bd.BuildPart() as dorsal_bp:
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 14.0)):
-                with bd.Locations((0.0, 146.0)):
-                    bd.Circle(radius=34.0)
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 44.0)):
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 16.0)):
+                with bd.Locations((0.0, 148.0)):
+                    bd.Circle(radius=35.0)
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 48.0)):
                 with bd.Locations((0.0, 128.0)):
                     bd.Circle(radius=22.0)
             bd.loft()
         bd.add(dorsal_bp.part)
 
-        # 3. Batched perimeter accessory-case bolt bosses around rear flange rim
+        # 5. Integrated scalloped perimeter accessory-case bolt-ear bosses around rim
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
             for by, bz in bolt_boss_yz:
                 with bd.Locations((by, bz)):
-                    bd.Circle(radius=9.5)
-        bd.extrude(amount=18.0)
+                    bd.Circle(radius=8.5)
+            for dy, dz in dowel_yz:
+                with bd.Locations((dy, dz)):
+                    bd.Circle(radius=7.5)
+        bd.extrude(amount=17.0)
 
-        # 4. Crisp 4 mm deep rear cast recess inside perimeter sealing rim
+        # 6. DEEP SCULPTED OPEN REAR ACCESSORY CAVITY (X = -438.5 to -414.5 mm, 23.5 mm deep!)
+        #    Leaves a crisp 15.5 mm wide contoured perimeter accessory mating flange rim!
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 0.5)):
-            _arched_dome_sketch(
-                half_y=102.0, z_arch=66.0, z_bot=I.SUMP_FLANGE_Z + 14.0, r_chine=14.0
-            )
-        bd.extrude(amount=4.5, mode=bd.Mode.SUBTRACT)
+            _rear_flange_silhouette_sketch(inset=15.5)
+        bd.extrude(amount=cav_depth + 0.5, mode=bd.Mode.SUBTRACT)
 
-        # 5. Restore machined mounting pads flush with X = x_rear for main, cam, and idler shafts
-        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
-            bd.Circle(radius=46.0)
+        # 6b. OPEN LOWER REAR ARCH RIGHT THROUGH THE REAR FLANGE BOTTOM RIM (NO CROSS-BAR!)
+        #     Cuts cleanly from Z = -114 up to Z = -58 across |Y| <= 63 mm (X = -442..-414),
+        #     clearing lower idler bolt ears (inner edge |Y| = 66.04 mm) with 3 mm solid wall!
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 4.0)):
+            with bd.Locations((0.0, -86.0)):
+                bd.RectangleRounded(126.0, 56.0, radius=18.0)
+        bd.extrude(amount=30.0, mode=bd.Mode.SUBTRACT)
+
+        # 7. RADIAL CAST STIFFENING WEBS inside deep rear cavity (recessed 6.5 mm behind X = -438)
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 6.5)):
+            # Central vertical spine web: lower arch -> main bearing -> cam boss -> top flange
+            _rib_capsule((0.0, -56.0), (0.0, +172.0), radius=5.2)
+            for sy in (-1.0, +1.0):
+                # Upper diagonal webs: cam boss -> twin oil plug bosses (13) -> upper corner ears
+                _rib_capsule((0.0, S.camshaft_z), (sy * 60.0, +116.0), radius=4.8)
+                _rib_capsule((sy * 60.0, +116.0), (sy * 102.0, +110.0), radius=4.8)
+                # Mid-upper diagonal webs: main bearing -> upper flanks
+                _rib_capsule((sy * 28.0, +28.0), (sy * 96.0, +72.0), radius=4.6)
+                # Mid-horizontal webs: main bearing -> upper idler bolt pad -> side flange
+                _rib_capsule((sy * 38.0, +8.0), (sy * 76.0, +17.3), radius=4.8)
+                _rib_capsule((sy * 76.0, +17.3), (sy * 98.0, +20.0), radius=4.5)
+                # Lower diagonal webs: main bearing -> idler center -> lower corner mount ear
+                _rib_capsule((sy * 36.0, -18.0), (sy * 67.0, -32.7), radius=5.0)
+                _rib_capsule((sy * 67.0, -32.7), (sy * 102.0, -68.0), radius=5.0)
+                # Lower arch cheek buttress connecting lower idler pad down to lower rim
+                _rib_capsule((sy * 76.0, -82.7), (sy * 98.0, -82.7), radius=4.8)
+        bd.extrude(amount=cav_depth - 4.5)
+
+        # 8. PROUD CAST INTERNAL BOSSES rising from cavity floor (X = -414.5) back to X = -438.0
+        # 8a. Stepped cast base collars around Main Bearing & Camshaft Bosses (organic cast draft feel)
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 12.0)):
+            bd.Circle(radius=52.5)
             with bd.Locations((0.0, S.camshaft_z)):
-                bd.Circle(radius=24.0)
-            for iy, iz in I.IDLER_GEAR_CENTERS_YZ:
-                side = 1.0 if iy > 0 else -1.0
+                bd.Circle(radius=29.0)
+        bd.extrude(amount=14.0)
+
+        # 8b. Central Rear Main Bearing Boss flush at X = -438.0 mm
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
+            bd.Circle(radius=46.5)
+        bd.extrude(amount=cav_depth + 2.0)
+
+        # 8c. Upper Camshaft Tunnel Boss (X = -436.5 to -413.0 mm) + Oil Gallery Plug Boss (Item 5)
+        #     + Twin Upper Oil Pipe-Plug Bosses (Items 13)
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 1.5)):
+            with bd.Locations((0.0, S.camshaft_z)):
+                bd.Circle(radius=24.5)
+            with bd.Locations(oil_plug_5_yz):
+                bd.RectangleRounded(19.0, 19.0, radius=4.5)
+            for py, pz in oil_plug_13_yz:
+                with bd.Locations((py, pz)):
+                    bd.Circle(radius=12.0)
+        bd.extrude(amount=cav_depth + 1.0)
+
+        # 8d. Raised Machined Kidney-Shaped Idler-Shaft Mounting Pads flush at X = -438.0 mm
+        for iy, iz in I.IDLER_GEAR_CENTERS_YZ:
+            side = 1.0 if iy > 0 else -1.0
+            ear_y = iy + side * _IDLER_FLANGE_EAR_DY
+            ear_z_hi = iz + _IDLER_FLANGE_EAR_DZ
+            ear_z_lo = iz - _IDLER_FLANGE_EAR_DZ
+            # Upper lobe (idler center -> upper bolt ear)
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
                 with bd.Locations((iy, iz)):
                     bd.Circle(radius=19.0)
-                with bd.Locations((iy + side * _IDLER_FLANGE_EAR_DY, iz + _IDLER_FLANGE_EAR_DZ)):
-                    bd.Circle(radius=9.5)
-                with bd.Locations((iy + side * _IDLER_FLANGE_EAR_DY, iz - _IDLER_FLANGE_EAR_DZ)):
-                    bd.Circle(radius=9.5)
-        bd.extrude(amount=5.0)
+                with bd.Locations((ear_y, ear_z_hi)):
+                    bd.Circle(radius=10.0)
+                bd.make_hull()
+            bd.extrude(amount=cav_depth + 2.0)
+            # Lower lobe (idler center -> lower bolt ear)
+            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
+                with bd.Locations((iy, iz)):
+                    bd.Circle(radius=19.0)
+                with bd.Locations((ear_y, ear_z_lo)):
+                    bd.Circle(radius=10.0)
+                bd.make_hull()
+            bd.extrude(amount=cav_depth + 2.0)
 
-        # 6. Batched perimeter accessory bolt holes
+        # 9. Recessed Counterbores on Oil Plug Bosses (Items 5 & 13) and Dynafocal Mount Ears (Item 10)
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 1.0)):
+            with bd.Locations(oil_plug_5_yz):
+                bd.Rectangle(9.0, 9.0)
+            for py, pz in oil_plug_13_yz:
+                with bd.Locations((py, pz)):
+                    bd.Circle(radius=5.5)
+            for _, my, mz in I.DYNAFOCAL_MOUNT_POINTS:
+                with bd.Locations((my, mz)):
+                    bd.Circle(radius=16.5)
+        bd.extrude(amount=7.0, mode=bd.Mode.SUBTRACT)
+
+        # 10. Crisp Chamfered Lead-In Mouths on Rear Main Bearing & Camshaft Tunnel Bosses
+        main_ch = (
+            bd.Cone(
+                bottom_radius=S.center_rear_main_case_bore / 2.0 + 2.6,
+                top_radius=S.center_rear_main_case_bore / 2.0,
+                height=2.8,
+                mode=bd.Mode.PRIVATE,
+            )
+            .rotate(bd.Axis.Y, 90.0)
+            .moved(bd.Location((x_rear + 1.2, 0.0, 0.0)))
+        )
+        bd.add(main_ch, mode=bd.Mode.SUBTRACT)
+
+        cam_ch = (
+            bd.Cone(
+                bottom_radius=S.camshaft_journal_dia / 2.0 + 2.4,
+                top_radius=S.camshaft_journal_dia / 2.0 + 0.4,
+                height=2.2,
+                mode=bd.Mode.PRIVATE,
+            )
+            .rotate(bd.Axis.Y, 90.0)
+            .moved(bd.Location((x_rear + 2.5, 0.0, S.camshaft_z)))
+        )
+        bd.add(cam_ch, mode=bd.Mode.SUBTRACT)
+
+        # 11. Batched Perimeter Accessory Bolt Holes & Alignment Dowel Holes (Item 9)
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 2.0)):
             for by, bz in bolt_boss_yz:
                 with bd.Locations((by, bz)):
                     bd.Circle(radius=3.6)
-        bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
+            for dy, dz in dowel_yz:
+                with bd.Locations((dy, dz)):
+                    bd.Circle(radius=3.2)
+        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
     return bp.part
 
 
 def _build_dynafocal_mount_lugs(x_rear: float) -> bd.Part:
-    """Build 4 No. 2 dynafocal rear mount lugs with tapered cast reinforcement ribs.
+    """Compatibility helper: dynafocal corner pockets are now organically integrated inside
+    `_build_rear_accessory_flange_and_transition(x_rear)`."""
+    return bd.Part()
 
-    Lug boss terminates at X = x_rear + 19 (-419 mm) so all Cyl #4 aft deck studs clear cleanly.
-    """
-    with bd.BuildPart() as bp:
-        for _, my, mz in I.DYNAFOCAL_MOUNT_POINTS:
-            sy = 1.0 if my > 0 else -1.0
-            # Conical rear dynafocal lug boss (X = -438 to -419)
-            lug = (
-                bd.Cone(bottom_radius=24.5, top_radius=22.0, height=19.0, mode=bd.Mode.PRIVATE)
-                .rotate(bd.Axis.Y, 90.0)
-                .moved(bd.Location((x_rear + 9.5, my, mz)))
-            )
-            bd.add(lug)
-
-            # Forward cast reinforcement shoulder rib inside |Y| <= 96 (clears Cyl #4 deck)
-            with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 14.0)):
-                with bd.Locations((sy * 86.0, mz)):
-                    bd.RectangleRounded(20.0, 16.0, radius=5.0)
-            bd.extrude(amount=34.0)
-    return bp.part
 
 
 def _hollow_hex_nut(
@@ -761,30 +997,30 @@ def _build_crankcase_monolith() -> bd.Part:
 
     with bd.BuildPart() as cc:
         # --------------------------------------------------------------
-        # 1. Smooth Circular-Arch Crankcase Barrel (X = -417 to -88 mm)
-        #    Meets rear arch transition cleanly at X = -417 and nose loft at X = -88.
+        # 1. Smooth Circular-Arch Crankcase Barrel (X = -415 to -88 mm)
+        #    Meets rear arch transition cleanly at X = -415 and nose loft at X = -88.
         #    Side walls recessed to |Y| = 98 mm so cylinder pads stand proud.
         # --------------------------------------------------------------
-        bd.add(_build_organic_barrel(x_rear=x_rear + 21.0, x_front=x_barrel_front))
+        bd.add(_build_organic_barrel(x_rear=x_rear + 23.0, x_front=x_barrel_front))
 
         # --------------------------------------------------------------
         # 2. Smooth Organic Multi-Station Lofted Nose (X = -88 to -12 mm)
         #    + Revolved Chamfered Oil-Seal Flange (X = -12 to 0 mm)
         #    + Sloped Top Nose-Seam Ridge & 2 Clamp-Bolt Ears
-        #    + Blended Lower-Front Starter Mounting Gusset & Pad
+        #    + Authentic Front-Bottom Trapezoidal Sump Extension (Fig 2 items 6 & 7)
         # --------------------------------------------------------------
         bd.add(_build_lofted_nose(x_barrel_front=x_barrel_front))
         bd.add(_build_revolved_nose_seal_flange())
         bd.add(_build_sloped_nose_spine_ridge())
-        bd.add(_build_starter_mount_gusset())
+        bd.add(_build_front_bottom_extension())
 
         # --------------------------------------------------------------
         # 3. Top Spine Machined Split-Seam Flange + 6 Scalloped Clamp-Bolt Ears
         # --------------------------------------------------------------
-        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 14.0)):
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 16.0)):
             with bd.Locations((0.0, z_top - 4.0)):
                 bd.RectangleRounded(22.0, 18.0, radius=4.0)
-        bd.extrude(amount=x_barrel_front - (x_rear + 14.0))
+        bd.extrude(amount=x_barrel_front - (x_rear + 16.0))
 
         for bx in I.TOP_SPINE_BOLT_XS:
             for sign in (-1.0, +1.0):
@@ -817,31 +1053,46 @@ def _build_crankcase_monolith() -> bd.Part:
                 bd.add(_build_tappet_boss(st.x + dx, st.bank_sign, deck_y))
 
         # --------------------------------------------------------------
-        # 7. Wide Bottom Oil-Sump Mounting Flange (Z = -104 to -90 mm)
+        # 7. Contoured Scalloped Bottom Oil-Sump Perimeter Flange (Z = -104 to -91 mm)
+        #    ONLY along side rails (|Y| = 78..99.5) + scalloped bolt ears so the rear
+        #    lower arch stays 100% WIDE OPEN with zero coplanar bottom cross-bar!
         # --------------------------------------------------------------
-        sump_len = I.SUMP_FLANGE_X_MAX - I.SUMP_FLANGE_X_MIN
-        sump_cx = 0.5 * (I.SUMP_FLANGE_X_MIN + I.SUMP_FLANGE_X_MAX)
+        sump_side_xs = [-94.0, -144.0, -194.0, -242.0, -290.0, -340.0, -390.0, -424.0]
+        sump_x_min = x_rear + 14.0  # -424.0 mm (blends cleanly into rear corner cheeks)
+        sump_x_max = -88.0          # Joins tapered front-bottom extension cleanly
+        sump_cx = 0.5 * (sump_x_min + sump_x_max)
+        sump_len = sump_x_max - sump_x_min
+
         with bd.BuildSketch(bd.Plane.XY.offset(z_sump)):
-            with bd.Locations((sump_cx, 0.0)):
-                bd.RectangleRounded(
-                    sump_len, 2.0 * (I.SUMP_FLANGE_HALF_WIDTH_Y + 6.0), radius=14.0
-                )
+            for sy in (-1.0, +1.0):
+                with bd.Locations((sump_cx, sy * 88.5)):
+                    bd.RectangleRounded(sump_len, 22.0, radius=6.0)
+            # Scalloped rounded perimeter sump bolt-hole ears protruding proudly along both rails
+            for sx in sump_side_xs:
+                for sy in (-98.5, +98.5):
+                    with bd.Locations((sx, sy)):
+                        bd.Circle(radius=9.0)
         bd.extrude(amount=13.0)
 
-        # Stepped cast fillet shoulder above sump flange
-        with bd.BuildSketch(bd.Plane.XY.offset(z_sump + 13.0)):
-            with bd.Locations((sump_cx, 0.0)):
-                bd.RectangleRounded(
-                    sump_len - 10.0, 2.0 * (I.SUMP_FLANGE_HALF_WIDTH_Y + 1.0), radius=15.0
-                )
-        bd.extrude(amount=9.0)
+        # Vertical external cast stiffening gussets blending scalloped sump flange up into flanks
+        for sx in (-118.0, -168.0, -218.0, -266.0, -315.0, -365.0, -408.0):
+            for sy in (-1.0, +1.0):
+                with bd.BuildSketch(bd.Plane.YZ.offset(sx - 4.0)):
+                    bd.Polygon(
+                        (sy * 90.0, z_sump + 11.0),
+                        (sy * 103.5, z_sump + 11.0),
+                        (sy * 100.0, z_sump + 24.0),
+                        (sy * 92.0, z_sump + 38.0),
+                        (sy * 86.0, z_sump + 38.0),
+                        align=None,
+                    )
+                bd.extrude(amount=8.0)
 
         # --------------------------------------------------------------
-        # 8. Raised Rear Accessory Housing Flange Arch (Z peaking ~+183 mm)
-        #    + 4 No. 2 Dynafocal Rear Engine Mount Lugs with Cast Ribs
+        # 8. Deeply Sculpted Rear Accessory Flange Cavity (Z peaking ~+185 mm)
+        #    + Radial Webs + Integrated 4 Corner Dynafocal Mount Pockets
         # --------------------------------------------------------------
         bd.add(_build_rear_accessory_flange_and_transition(x_rear))
-        bd.add(_build_dynafocal_mount_lugs(x_rear))
 
         # --------------------------------------------------------------
         # 9. Right-Rear Oil Filler / Dipstick Boss (behind Cyl #3)
@@ -851,20 +1102,62 @@ def _build_crankcase_monolith() -> bd.Part:
             bd.Cone(bottom_radius=24.0, top_radius=20.0, height=40.0, rotation=(-25.0, 0.0, 0.0))
 
         # --------------------------------------------------------------
-        # 10. Hollow Internal Crank Bays (leaving 3 solid Main Bearing Bulkheads!)
-        #     Widened cleanly to clear crankshaft cheeks + R2.8 mm journal root fillets.
+        # 10. Hollow Internal Crank Bays + WIDE-OPEN UNDERSIDE CAVITY
+        #     + OPEN LOWER REAR ARCH + SCULPTED ARCHED CENTER MAIN BULKHEAD!
         # --------------------------------------------------------------
+        # 10a. Full internal crank-throw bays (Bay 1 & Bay 2)
         for bx_rear, bx_front in ((-221.5, -96.5), (-387.5, -262.5)):
             with bd.BuildSketch(bd.Plane.YZ.offset(bx_rear)):
                 bd.RectangleRounded(176.0, 178.0, radius=32.0)
             bd.extrude(amount=bx_front - bx_rear, mode=bd.Mode.SUBTRACT)
 
-        with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 2.0)):
+        # 10b. WIDE-OPEN Bottom Underside Cutout across Bay 1 & Bay 2 (164 mm wide, |Y| <= 82)
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 4.0)):
             with bd.Locations((-159.0, 0.0)):
-                bd.RectangleRounded(112.0, 148.0, radius=14.0)
+                bd.RectangleRounded(125.0, 164.0, radius=14.0)
             with bd.Locations((-325.0, 0.0)):
-                bd.RectangleRounded(112.0, 148.0, radius=14.0)
-        bd.extrude(amount=60.0, mode=bd.Mode.SUBTRACT)
+                bd.RectangleRounded(125.0, 164.0, radius=14.0)
+        bd.extrude(amount=80.0, mode=bd.Mode.SUBTRACT)
+
+        # 10c. OPEN LOWER REAR FACE into Oil Sump Cavity (Fig 2 bottom drawing!)
+        #      Guaranteed 100% open through Z = -104 via Plane.XY upward cut + YZ arched roof!
+        #      Doorway (126 mm wide, |Y| <= 63) through rear flange (-444..-418) cleanly clears
+        #      lower idler bolt pads (|Y| = 76.04, R = 10 -> inner |Y| = 66.04 mm!), then widens
+        #      immediately to full 164 mm sump cavity width (|Y| <= 82) from X = -420 to -386.5!
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 6.0)):
+            with bd.Locations((-431.0, 0.0)):
+                bd.Rectangle(28.0, 126.0)
+            with bd.Locations((-403.0, 0.0)):
+                bd.Rectangle(36.0, 164.0)
+        bd.extrude(amount=34.0, mode=bd.Mode.SUBTRACT)  # Cuts Z = -110 to -76 with zero bottom bar!
+
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 4.0)):
+            with bd.Locations((0.0, -84.0)):
+                bd.RectangleRounded(126.0, 52.0, radius=18.0)
+        bd.extrude(amount=26.0, mode=bd.Mode.SUBTRACT)
+
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear + 18.0)):
+            with bd.Locations((0.0, -84.0)):
+                bd.RectangleRounded(164.0, 52.0, radius=18.0)
+        bd.extrude(amount=34.0, mode=bd.Mode.SUBTRACT)
+
+        # 10d. Sculpted Arched Underside Cutout under Center Main Bearing Bulkhead (-263..-221)
+        #      Leaves 23.8 mm solid main bearing saddle + sleek central split-seam keel rib!
+        for sy in (-1.0, +1.0):
+            with bd.BuildSketch(bd.Plane.YZ.offset(-263.5)):
+                with bd.Locations((sy * 44.0, -86.0)):
+                    bd.RectangleRounded(68.0, 52.0, radius=16.0)
+            bd.extrude(amount=43.0, mode=bd.Mode.SUBTRACT)
+        with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 6.0)):
+            with bd.Locations((-242.0, 0.0)):
+                bd.Rectangle(44.0, 164.0)
+        bd.extrude(amount=42.0, mode=bd.Mode.SUBTRACT)  # Cuts Z = -110 to -68 cleanly under keel!
+
+        # 10e. Open transition arch under Front Main Bulkhead (-97.5..-82.0) into front pocket
+        with bd.BuildSketch(bd.Plane.YZ.offset(-98.0)):
+            with bd.Locations((0.0, -86.0)):
+                bd.RectangleRounded(124.0, 48.0, radius=16.0)
+        bd.extrude(amount=18.0, mode=bd.Mode.SUBTRACT)
 
         # --------------------------------------------------------------
         # 11. Precision Main Bearing Bores (SSP-1776-5 Ref 500 Chart G**)
@@ -897,8 +1190,12 @@ def _build_crankcase_monolith() -> bd.Part:
 
         # --------------------------------------------------------------
         # 13. Batched Per-Bank Cylinder Spigot Bores, Tapped Stud Holes,
-        #     and Pushrod Shroud / Tappet Bores + Outer Seal Counterbores
+        #     Exact SSP-1776-5 Ref 511 Tappet Bores (R = 9.135 mm) +
+        #     Inner Ø35 mm Mushroom Tappet Foot Relief Pockets + Outer Seal Counterbores
         # --------------------------------------------------------------
+        tappet_bore_r = S.tappet_bore_id / 2.0          # 9.135 mm (SSP-1776-5 Ref 511)
+        tappet_foot_pocket_r = S.tappet_foot_dia / 2.0 + 2.0  # 17.5 mm (clears Ø31 mm mushroom feet!)
+
         for bank_sign in (-1, +1):
             bank_cyls = [st for st in I.CYLINDERS.values() if st.bank_sign == bank_sign]
 
@@ -936,15 +1233,27 @@ def _build_crankcase_monolith() -> bd.Part:
                             bd.Circle(radius=dia / 2.0 + 0.18)
             bd.extrude(amount=-abs(ye - ys), mode=bd.Mode.SUBTRACT)
 
-            # All 4 tappet bores per bank batched into 1 subtract
+            # All 4 precision tappet bores per bank (exact S.tappet_bore_id = 18.270 mm)
             y_in = bank_sign * 14.0
             y_out = bank_sign * (deck_y + 14.0)
             with bd.BuildSketch(bd.Plane.XZ.offset(-min(y_in, y_out))):
                 for st in bank_cyls:
                     for dx in I.TAPPET_BOSS_DX:
                         with bd.Locations((st.x + dx, I.TAPPET_BOSS_Z_END)):
-                            bd.Circle(radius=9.5)
+                            bd.Circle(radius=tappet_bore_r)
             bd.extrude(amount=-abs(y_out - y_in), mode=bd.Mode.SUBTRACT)
+
+            # Inner Ø35 mm mushroom tappet foot clearance pockets (|Y| = 15.8 -> 44.0 mm)
+            # Opens every tappet bore cleanly into the cam lobe bay so Ø31 mm mushroom feet clear
+            # all camshaft bulkheads with zero overlap while preserving cam journal walls (R=14.8)!
+            y_fp0 = bank_sign * 15.8
+            y_fp1 = bank_sign * 44.0
+            with bd.BuildSketch(bd.Plane.XZ.offset(-min(y_fp0, y_fp1))):
+                for st in bank_cyls:
+                    for dx in I.TAPPET_BOSS_DX:
+                        with bd.Locations((st.x + dx, I.TAPPET_BOSS_Z_END)):
+                            bd.Circle(radius=tappet_foot_pocket_r)
+            bd.extrude(amount=-abs(y_fp1 - y_fp0), mode=bd.Mode.SUBTRACT)
 
             # All 4 outer pushrod-tube rubber-seal counterbores per bank batched into 1 subtract
             ys_c = bank_sign * (deck_y + 3.0)
@@ -958,7 +1267,8 @@ def _build_crankcase_monolith() -> bd.Part:
 
         # --------------------------------------------------------------
         # 14. Batched Perimeter Bolt Holes & Scalloped Spine Spot-Faces:
-        #     Top Spine, Nose Spine, Sump Flange, Dynafocal Lugs, Idler Mounts
+        #     Top Spine, Nose Spine, Scalloped Sump Flange, Front-Bottom Studs,
+        #     Dynafocal Lugs, Idler Mounts, Oil Filler Bore
         # --------------------------------------------------------------
         with bd.BuildSketch(bd.Plane.XZ.offset(24.0)):
             for bx in I.TOP_SPINE_BOLT_XS:
@@ -970,9 +1280,7 @@ def _build_crankcase_monolith() -> bd.Part:
         bd.extrude(amount=-48.0, mode=bd.Mode.SUBTRACT)
 
         # Authentic Lycoming machined spot-face pockets recessed into arched dome & nose slope
-        # Leaves flat washer landings at |Y| = 21.0 (top spine) and |Y| = 20.0 (nose spine)
         for sign in (-1.0, +1.0):
-            # Top-spine spot-face pockets (|Y| = 21.0 outward to 65.0)
             y_start = sign * 21.0
             y_end = sign * 65.0
             with bd.BuildSketch(bd.Plane.XZ.offset(-min(y_start, y_end))):
@@ -981,7 +1289,6 @@ def _build_crankcase_monolith() -> bd.Part:
                         bd.Circle(radius=11.0)
             bd.extrude(amount=-abs(y_end - y_start), mode=bd.Mode.SUBTRACT)
 
-            # Nose-spine spot-face pockets (|Y| = 20.0 outward to 60.0)
             y_ns = sign * 20.0
             y_ne = sign * 60.0
             with bd.BuildSketch(bd.Plane.XZ.offset(-min(y_ns, y_ne))):
@@ -990,24 +1297,30 @@ def _build_crankcase_monolith() -> bd.Part:
                         bd.Circle(radius=10.5)
             bd.extrude(amount=-abs(y_ne - y_ns), mode=bd.Mode.SUBTRACT)
 
-        sump_side_xs = [-92.0, -146.0, -200.0, -254.0, -308.0, -362.0, -416.0]
+        # Scalloped oil-sump side-rail perimeter bolt holes + front-bottom flange holes & stud pilots
         with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 2.0)):
             for sx in sump_side_xs:
-                for sy in (-96.5, +96.5):
+                for sy in (-98.5, +98.5):
                     with bd.Locations((sx, sy)):
                         bd.Circle(radius=3.6)
-            for sy in (-56.0, 0.0, +56.0):
-                for sx in (I.SUMP_FLANGE_X_MIN + 8.0, I.SUMP_FLANGE_X_MAX - 8.0):
-                    with bd.Locations((sx, sy)):
-                        bd.Circle(radius=3.6)
-        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
+            # Front-bottom flange bolt holes (non-stud positions)
+            for fx, fy in ((-66.0, -46.0), (-42.0, -34.0), (-30.0, +24.0)):
+                with bd.Locations((fx, fy)):
+                    bd.Circle(radius=3.8)
+            # Tapped pilot holes for the 3 front-bottom studs (Fig 2 items 6 & 7)
+            for fx, fy, dia in _FRONT_BOTTOM_STUD_SPECS:
+                with bd.Locations((fx, fy)):
+                    bd.Circle(radius=dia / 2.0 + 0.25)
+        bd.extrude(amount=18.0, mode=bd.Mode.SUBTRACT)
 
+        # Dynafocal rear mount thru-bores
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 2.0)):
             for _, my, mz in I.DYNAFOCAL_MOUNT_POINTS:
                 with bd.Locations((my, mz)):
                     bd.Circle(radius=10.5)
         bd.extrude(amount=46.0, mode=bd.Mode.SUBTRACT)
 
+        # Rear idler-shaft mounting tapped holes
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 2.0)):
             for iy, iz in I.IDLER_GEAR_CENTERS_YZ:
                 side = 1.0 if iy > 0 else -1.0
@@ -1015,12 +1328,14 @@ def _build_crankcase_monolith() -> bd.Part:
                 for ez in (iz + _IDLER_FLANGE_EAR_DZ, iz - _IDLER_FLANGE_EAR_DZ):
                     with bd.Locations((ear_y, ez)):
                         bd.Circle(radius=3.55)
-        bd.extrude(amount=16.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=18.0, mode=bd.Mode.SUBTRACT)
 
+        # Right-rear oil filler / dipstick bore
         with bd.Locations((ofx, ofy, ofz)):
             bd.Cylinder(radius=13.5, height=52.0, rotation=(-25.0, 0.0, 0.0), mode=bd.Mode.SUBTRACT)
 
     return cc.part
+
 
 
 @memo
@@ -1097,14 +1412,38 @@ def build_main_bearing_shells() -> bd.Compound:
     return bd.Compound(label="crankcase_main_bearing_shells", children=shells)
 
 
+@memo
+def build_front_bottom_studs(include_right: bool = True, include_left: bool = True) -> bd.Compound:
+    """Build the 3 downward-projecting black front-bottom alignment/sump studs (Fig 2 items 6 & 7)."""
+    studs: list[bd.Shape] = []
+    z_sump = I.SUMP_FLANGE_Z
+    embed = 6.0
+    for name, sx, sy, dia, protrusion in _FRONT_BOTTOM_STUD_FULL_SPECS:
+        if sy > 0 and not include_left:
+            continue
+        if sy < 0 and not include_right:
+            continue
+        s = threaded_stud(dia, protrusion + embed, chamfer_tip=0.7)
+        s = s.rotate(bd.Axis.X, 180.0).moved(bd.Location((sx, sy, z_sump + embed)))
+        studs.append(label_shape(s, name, Palette.FASTENER_BLACK))
+    return bd.Compound(label="crankcase_front_bottom_studs", children=studs)
+
+
+def _get_cam_builders():
+    """Resolve Wave 1.5B camshaft.py builders if present, else fall back cleanly."""
+    if _ext_camshaft is not None:
+        return _ext_camshaft.build_camshaft, _ext_camshaft.build_rear_idler_gears
+    return build_camshaft, build_rear_idler_gears
+
+
 def build_crankcase(
     include_left: bool = True,
     include_right: bool = True,
     include_camshaft: bool = True,
     crank_deg: float = 0.0,
 ) -> bd.Compound:
-    """Assemble the IO-320-B1A crankcase halves, main bearings, deck studs, spine bolts,
-    camshaft, and rear crankshaft idler gear train synchronized to `crank_deg`."""
+    """Assemble the IO-320-B1A crankcase halves, main bearings, deck studs, front-bottom studs,
+    spine bolts, and (optionally) the camshaft & rear crankshaft idler gear train."""
     left_half, right_half = build_crankcase_halves()
     children: list[bd.Shape] = []
     if include_left:
@@ -1112,13 +1451,15 @@ def build_crankcase(
     if include_right:
         children.append(right_half)
     children.append(build_cylinder_deck_studs(include_right=include_right, include_left=include_left))
+    children.append(build_front_bottom_studs(include_right=include_right, include_left=include_left))
     if include_left and include_right:
         children.append(build_main_bearing_shells())
         children.append(build_spine_fasteners())
     if include_camshaft:
-        children.append(build_camshaft(crank_deg=crank_deg))
+        cam_fn, idler_fn = _get_cam_builders()
+        children.append(cam_fn(crank_deg=crank_deg))
         children.append(
-            build_rear_idler_gears(
+            idler_fn(
                 include_left=include_left,
                 include_right=include_right,
                 crank_deg=crank_deg,
@@ -1129,16 +1470,17 @@ def build_crankcase(
 
 @model
 def crankcase():
-    """Complete Lycoming IO-320-B1A Wide-Deck Crankcase Assembly (Left + Right Halves + Gear Train)."""
-    return build_crankcase(include_left=True, include_right=True, include_camshaft=True)
+    """Bare Lycoming IO-320-B1A Wide-Deck Crankcase Assembly matching PC-O-320-B1A Fig 2."""
+    return build_crankcase(include_left=True, include_right=True, include_camshaft=False)
 
 
 @model
 def crankcase_open_left():
-    """Open Left Crankcase Half (+Y) exposing main bearing saddles, camshaft, and idler gear."""
-    return build_crankcase(include_left=True, include_right=False, include_camshaft=True)
+    """Open Left Crankcase Half (+Y) exposing main bearing saddles & split mating face."""
+    return build_crankcase(include_left=True, include_right=False, include_camshaft=False)
 
 
 if __name__ == "__main__":
     crankcase()
     crankcase_open_left()
+

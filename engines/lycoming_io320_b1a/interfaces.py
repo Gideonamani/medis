@@ -119,16 +119,17 @@ NOSE_SPINE_BOLT_XZS: tuple[tuple[float, float], ...] = (
 # ----------------------------------------------------------------------
 # Rear Timing & Accessory Drive Gear Train (PC-O-320-B1A Figs 4 & 5)
 # Exact 2:1 crank-to-cam mesh at center distance = S.camshaft_z (106.0 mm)
+# Coarse aircraft tooth profile matching real LW-18840 (36T) & 61155 (18T)
 # ----------------------------------------------------------------------
-CRANK_GEAR_TEETH = 24
-CAM_GEAR_TEETH = 48
-GEAR_MODULE = S.camshaft_z / (0.5 * (CRANK_GEAR_TEETH + CAM_GEAR_TEETH))  # 2.9444 mm
+CRANK_GEAR_TEETH = 18
+CAM_GEAR_TEETH = 36
+GEAR_MODULE = S.camshaft_z / (0.5 * (CRANK_GEAR_TEETH + CAM_GEAR_TEETH))  # 3.9259 mm
 CRANK_GEAR_PD = CRANK_GEAR_TEETH * GEAR_MODULE                            # 70.667 mm
 CAM_GEAR_PD = CAM_GEAR_TEETH * GEAR_MODULE                                # 141.333 mm
-IDLER_GEAR_TEETH = 26
-IDLER_GEAR_PD = IDLER_GEAR_TEETH * GEAR_MODULE                            # 76.556 mm
-IDLER_CENTER_DIST = 0.5 * (CRANK_GEAR_PD + IDLER_GEAR_PD)                 # 73.611 mm
-# Two symmetric crankshaft idler gears (P/N 74996) meshing with crank gear at -26 deg below horizontal
+IDLER_GEAR_TEETH = 20
+IDLER_GEAR_PD = IDLER_GEAR_TEETH * GEAR_MODULE                            # 78.519 mm
+IDLER_CENTER_DIST = 0.5 * (CRANK_GEAR_PD + IDLER_GEAR_PD)                 # 74.593 mm
+# Two symmetric crankshaft idler gears (P/N 74996 plain / 75072 fuel-pump eccentric) at -26 deg
 IDLER_GEAR_CENTERS_YZ: tuple[tuple[float, float], ...] = (
     (+IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),
     (-IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),

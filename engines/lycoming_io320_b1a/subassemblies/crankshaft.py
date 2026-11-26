@@ -8,13 +8,16 @@ PC-303 Fig. 5, SI-1098Q (Type-2 flange), and SSP-1776-5 Ref 500–501:
     chamfered inner bore + recessed STD-1211 expansion plug.
   - Timing / indexing hole adjacent to Position #1 indexed bushing (72065) and
     beveled Type-2 drive bushings (72063 / 72064 / 72065).
-  - Forged 3-station symmetric lofted counterweight cheeks & flying webs with
-    authentic perimeter draft bevels, concave journal root fillets, crankpin
-    lightening bores, and Ø5 mm radial oil-feed holes across all journals.
-  - Rear crankshaft timing gear (P/N 61155, 24T / 70.667 mm PD from
-    interfaces.py) with tapered involute-style teeth, lightening dish, raised
-    hub collar, alignment dowel pin, tabbed fold-over lockplate (61156), and
-    retaining hex bolt (STD-847).
+  - Forged flat-faced 4-station ruled-lofted counterweight cheeks (wide fan
+    lobes with crisp angled flat side facets + stepped rear counterweight
+    shoulder on Cheek #6, item 1) and pinched dogbone (figure-8) flying webs
+    bordered by razor-sharp 45° perimeter chamfers, concave journal root
+    fillets, dual-chamfered crankpin lightening bores, and prominent
+    countersunk Ø6.0 mm / Ø9.4 mm 45° oil-feed holes across all journals.
+  - Coarse 18-tooth rear crankshaft timing gear (P/N 61155, 70.667 mm PD from
+    interfaces.py) with beveled tapered teeth, lightening dish, raised hub
+    collar, Ø4.8 mm alignment dowel pin (item 6), tabbed fold-over lockplate
+    (61156, item 9), and retaining hex bolt (STD-847, item 10).
 
 Coordinate convention:
   - Crankshaft axis along X (Y=0, Z=0).
@@ -49,6 +52,17 @@ def _quarter_arc_mid(
     """Return a point on a circle (cx, cr, radius) at `mid_deg` for unambiguous ThreePointArc."""
     rad = math.radians(mid_deg)
     return (cx + radius * math.cos(rad), cr + radius * math.sin(rad))
+
+
+def _uv_to_yz(
+    u: float,
+    v: float,
+    uy: float,
+    uz: float,
+) -> tuple[float, float]:
+    """Map local cheek coordinates (u along throw, v perpendicular) to world (Y, Z)."""
+    vy, vz = -uz, uy
+    return (u * uy + v * vy, u * uz + v * vz)
 
 
 def _build_front_nose_revolve() -> bd.Part:
@@ -172,25 +186,25 @@ def _build_expansion_plug_std1211() -> bd.Part:
 
 
 def _build_drive_bushing(protrusion: float) -> bd.Part:
-    """Build a revolved Type-2 prop flange drive bushing with smooth beveled ends."""
-    r_out = S.prop_bushing_od / 2.0            # 9.525 mm
+    """Build a revolved Type-2 prop flange drive bushing with crisp beveled ends."""
+    r_out = S.prop_bushing_od / 2.0 - 0.04     # 9.485 mm (0.04 mm clearance in flange bore)
     r_in = S.prop_bushing_id / 2.0             # 5.556 mm
-    x_back = I.X_PROP_FLANGE_BACK - 3.0
+    x_back = I.X_PROP_FLANGE_BACK - 2.2
     x_front = I.X_PROP_FLANGE_FRONT + protrusion
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XZ):
             with bd.BuildLine():
                 bd.Polyline(
-                    (x_back, r_in + 0.5),
-                    (x_back + 0.5, r_in),
-                    (x_front - 0.7, r_in),
-                    (x_front, r_in + 0.7),
-                    (x_front, r_out - 1.5),
-                    (x_front - 1.5, r_out),
-                    (x_back + 1.0, r_out),
-                    (x_back, r_out - 1.0),
-                    (x_back, r_in + 0.5),
+                    (x_back, r_in + 0.6),
+                    (x_back + 0.6, r_in),
+                    (x_front - 0.8, r_in),
+                    (x_front, r_in + 0.8),
+                    (x_front, r_out - 1.3),
+                    (x_front - 1.3, r_out),
+                    (x_back + 0.9, r_out),
+                    (x_back, r_out - 0.9),
+                    (x_back, r_in + 0.6),
                 )
             bd.make_face()
         bd.revolve(axis=bd.Axis.X)
@@ -201,7 +215,7 @@ def _journal_fillet_collar(
     x_cheek_face: float,
     dir_x: float,
     r_journal: float,
-    fillet_r: float = 2.4,
+    fillet_r: float = 2.2,
     y: float = 0.0,
     z: float = 0.0,
 ) -> bd.Part:
@@ -240,45 +254,207 @@ def _journal_fillet_collar(
     return part
 
 
+def _sketch_counterweight_profile(
+    x_plane: float,
+    throw: float,
+    uy: float,
+    uz: float,
+    r_pin: float,
+    r_cw: float,
+    beta_deg: float,
+    r_shoulder: float,
+    inset: float,
+) -> bd.Sketch:
+    """Draw a 6-segment C1-tangent crescent/fan counterweight cheek profile on YZ@x_plane.
+
+    Uniformly shifting all radii by `inset` (`r_pin - inset`, `r_cw - inset`,
+    `r_shoulder - inset`) keeps all circle centers and tangent angles strictly
+    constant, guaranteeing exact 45° planar & conical chamfers in `bd.loft(ruled=True)`.
+    """
+    beta = math.radians(beta_deg)
+    d_cw = r_cw - r_shoulder
+    u_s = -d_cw * math.cos(beta)
+    v_s = d_cw * math.sin(beta)
+
+    du = u_s - throw
+    dv = v_s
+    dist = math.hypot(du, dv)
+    gamma = math.atan2(dv, du)
+    alpha_t = gamma - math.acos((r_pin - r_shoulder) / dist)
+
+    rp = r_pin - inset
+    rc = r_cw - inset
+    rs = r_shoulder - inset
+
+    def pt_circle(cu: float, cv: float, rad: float, ang: float) -> tuple[float, float]:
+        return _uv_to_yz(cu + rad * math.cos(ang), cv + rad * math.sin(ang), uy, uz)
+
+    ang_sh_hi = math.pi - beta
+    ang_sh_lo = math.pi + beta
+    ang_p_lo = -alpha_t
+    ang_p_hi = +alpha_t
+    ang_s_lo = 2.0 * math.pi - alpha_t
+
+    p_p_lo = pt_circle(throw, 0.0, rp, ang_p_lo)
+    p_p_mid = pt_circle(throw, 0.0, rp, 0.0)
+    p_p_hi = pt_circle(throw, 0.0, rp, ang_p_hi)
+
+    p_sh_u_start = pt_circle(u_s, +v_s, rs, ang_p_hi)
+    p_sh_u_mid = pt_circle(u_s, +v_s, rs, 0.5 * (ang_p_hi + ang_sh_hi))
+    p_sh_u_end = pt_circle(u_s, +v_s, rs, ang_sh_hi)
+
+    p_cw_mid = pt_circle(0.0, 0.0, rc, math.pi)
+    p_sh_l_start = pt_circle(u_s, -v_s, rs, ang_sh_lo)
+    p_sh_l_mid = pt_circle(u_s, -v_s, rs, 0.5 * (ang_sh_lo + ang_s_lo))
+    p_sh_l_end = pt_circle(u_s, -v_s, rs, ang_s_lo)
+
+    with bd.BuildSketch(bd.Plane.YZ.offset(x_plane)) as sk:
+        with bd.BuildLine():
+            # 1. Crankpin boss nose arc
+            bd.ThreePointArc(p_p_lo, p_p_mid, p_p_hi)
+            # 2. Upper angled flat side facet
+            bd.Line(p_p_hi, p_sh_u_start)
+            # 3. Upper counterweight shoulder arc
+            bd.ThreePointArc(p_sh_u_start, p_sh_u_mid, p_sh_u_end)
+            # 4. Outer counterweight circular arc (concentric with crank axis)
+            bd.ThreePointArc(p_sh_u_end, p_cw_mid, p_sh_l_start)
+            # 5. Lower counterweight shoulder arc
+            bd.ThreePointArc(p_sh_l_start, p_sh_l_mid, p_sh_l_end)
+            # 6. Lower angled flat side facet
+            bd.Line(p_sh_l_end, p_p_lo)
+        bd.make_face()
+    return sk.sketch
+
+
 def _crank_cheek(
     x_start: float,
     x_end: float,
     pin_y: float,
     pin_z: float,
     include_counterweight: bool = True,
+    stepped_counterweight: bool = False,
 ) -> bd.Part:
-    """Build a sculpted 3-station symmetric lofted forged crank cheek spanning X in [min, max]
-    with 0.5 mm axial overlap into adjacent journals and tapered forged perimeter drafts."""
+    """Build a crisp flat-faced, 45°-chamfered forged crank cheek using 4-station
+    `bd.loft(ruled=True)` spanning X in [min - 0.5, max + 0.5].
+
+    Counterweight cheeks feature wide crescent/fan lobes with angled flat side
+    facets; Rear Cheek #6 (`stepped_counterweight=True`) adds the stepped outer
+    counterweight shoulder visible in PC-O-320-B1A Fig 4 item 1.
+    """
     x_lo = min(x_start, x_end) - 0.5
     x_hi = max(x_start, x_end) + 0.5
-    x_mid = 0.5 * (x_lo + x_hi)
-
-    r_main_mid = S.main_journal_dia / 2.0 + 13.5   # ~43.7 mm shoulder at mid-plane
-    r_main_end = S.main_journal_dia / 2.0 + 9.2    # ~39.4 mm drafted face shoulder
-    r_pin_mid = S.crankpin_dia / 2.0 + 11.2        # ~38.2 mm boss around crankpin
-    r_pin_end = S.crankpin_dia / 2.0 + 7.4         # ~34.4 mm drafted boss face
+    chamfer = 3.0
 
     throw = math.hypot(pin_y, pin_z)
     uy, uz = (pin_y / throw, pin_z / throw) if throw > 1e-6 else (-1.0, 0.0)
 
+    r_pin = 36.5
+    if include_counterweight:
+        r_cw = 68.5 if stepped_counterweight else 76.5
+        beta_deg = 36.0 if stepped_counterweight else 37.0
+        r_shoulder = 18.0 if stepped_counterweight else 22.0
+    else:
+        r_cw = 43.0
+        beta_deg = 22.0
+        r_shoulder = 10.0
+
     stations = [
-        (x_lo, r_main_end, r_pin_end, 31.5, 37.5),
-        (x_mid, r_main_mid, r_pin_mid, 34.0, 43.0),
-        (x_hi, r_main_end, r_pin_end, 31.5, 37.5),
+        (x_lo, chamfer),
+        (x_lo + chamfer, 0.0),
+        (x_hi - chamfer, 0.0),
+        (x_hi, chamfer),
     ]
 
     with bd.BuildPart() as bp:
-        for xs, rm, rp, cw_off, cw_r in stations:
-            with bd.BuildSketch(bd.Plane.YZ.offset(xs)):
-                bd.Circle(radius=rm)
-                with bd.Locations((pin_y, pin_z)):
-                    bd.Circle(radius=rp)
-                if include_counterweight:
-                    with bd.Locations((-cw_off * uy, -cw_off * uz)):
-                        bd.Circle(radius=cw_r)
-                bd.make_hull()
-        bd.loft(ruled=False)
+        sections = [
+            _sketch_counterweight_profile(
+                xs, throw, uy, uz, r_pin, r_cw, beta_deg, r_shoulder, ins
+            )
+            for xs, ins in stations
+        ]
+        bd.loft(sections, ruled=True)
+
+        # Stepped outer counterweight shoulder on Rear Cheek #6 (Fig 4 item 1)
+        if stepped_counterweight:
+            step_x_lo = x_lo + 2.0
+            step_x_hi = x_hi - 2.0
+            step_c = 2.4
+            step_stations = [
+                (step_x_lo, step_c),
+                (step_x_lo + step_c, 0.0),
+                (step_x_hi - step_c, 0.0),
+                (step_x_hi, step_c),
+            ]
+            with bd.BuildPart() as cw_step_bp:
+                step_sections = [
+                    _sketch_counterweight_profile(
+                        xs,
+                        throw,
+                        uy,
+                        uz,
+                        r_pin=31.0,
+                        r_cw=77.5,
+                        beta_deg=24.0,
+                        r_shoulder=12.0,
+                        inset=ins,
+                    )
+                    for xs, ins in step_stations
+                ]
+                bd.loft(step_sections, ruled=True)
+            bd.add(cw_step_bp.part)
+
     return bp.part
+
+
+def _sketch_dogbone_profile(
+    x_plane: float,
+    throw: float,
+    uy: float,
+    uz: float,
+    r_pin: float,
+    w_mid: float,
+    inset: float,
+) -> bd.Sketch:
+    """Draw a 4-arc C1-tangent pinched/waisted dogbone (figure-8) flying web profile.
+
+    Reducing `r_pin` by `inset` while increasing concave waist radius `r_w` by `inset`
+    preserves exact tangency and center locations, yielding razor-sharp 45° beveled
+    edges around both crankpin bosses AND the concave waist in `bd.loft(ruled=True)`.
+    """
+    r_w0 = (throw * throw + w_mid * w_mid - r_pin * r_pin) / (2.0 * (r_pin - w_mid))
+    v_c = w_mid + r_w0
+    alpha_w = math.atan2(v_c, -throw)  # ~119.6 deg
+
+    rp = r_pin - inset
+    rw = r_w0 + inset
+
+    def pt_circle(cu: float, cv: float, rad: float, ang: float) -> tuple[float, float]:
+        return _uv_to_yz(cu + rad * math.cos(ang), cv + rad * math.sin(ang), uy, uz)
+
+    p1_lo = pt_circle(+throw, 0.0, rp, -alpha_w)
+    p1_mid = pt_circle(+throw, 0.0, rp, 0.0)
+    p1_hi = pt_circle(+throw, 0.0, rp, +alpha_w)
+
+    p_wu_mid = _uv_to_yz(0.0, v_c - rw, uy, uz)
+
+    p2_hi = pt_circle(-throw, 0.0, rp, math.pi - alpha_w)
+    p2_mid = pt_circle(-throw, 0.0, rp, math.pi)
+    p2_lo = pt_circle(-throw, 0.0, rp, math.pi + alpha_w)
+
+    p_wl_mid = _uv_to_yz(0.0, -(v_c - rw), uy, uz)
+
+    with bd.BuildSketch(bd.Plane.YZ.offset(x_plane)) as sk:
+        with bd.BuildLine():
+            # 1. Pin 1 boss arc
+            bd.ThreePointArc(p1_lo, p1_mid, p1_hi)
+            # 2. Upper concave pinched waist arc
+            bd.ThreePointArc(p1_hi, p_wu_mid, p2_hi)
+            # 3. Pin 2 boss arc
+            bd.ThreePointArc(p2_hi, p2_mid, p2_lo)
+            # 4. Lower concave pinched waist arc
+            bd.ThreePointArc(p2_lo, p_wl_mid, p1_lo)
+        bd.make_face()
+    return sk.sketch
 
 
 def _flying_cheek(
@@ -289,50 +465,133 @@ def _flying_cheek(
     pin2_y: float,
     pin2_z: float,
 ) -> bd.Part:
-    """Build a sculpted 3-station symmetric lofted oblique flying web joining opposing crankpins."""
+    """Build a sleek pinched/waisted dogbone (figure-8) forged flying web joining
+    opposing crankpins with flat planar faces and crisp 2.8 mm × 45° perimeter chamfers."""
     x_lo = min(x_start, x_end) - 0.5
     x_hi = max(x_start, x_end) + 0.5
-    x_mid = 0.5 * (x_lo + x_hi)
+    chamfer = 2.8
 
-    r_pin_mid = S.crankpin_dia / 2.0 + 11.5
-    r_pin_end = S.crankpin_dia / 2.0 + 7.6
+    throw = math.hypot(pin1_y, pin1_z)
+    uy, uz = (pin1_y / throw, pin1_z / throw) if throw > 1e-6 else (-1.0, 0.0)
+
+    r_pin = 37.0
+    w_mid = 24.0
 
     stations = [
-        (x_lo, r_pin_end, 30.8),
-        (x_mid, r_pin_mid, 35.5),
-        (x_hi, r_pin_end, 30.8),
+        (x_lo, chamfer),
+        (x_lo + chamfer, 0.0),
+        (x_hi - chamfer, 0.0),
+        (x_hi, chamfer),
     ]
 
     with bd.BuildPart() as bp:
-        for xs, rp, r_center in stations:
-            with bd.BuildSketch(bd.Plane.YZ.offset(xs)):
-                with bd.Locations((pin1_y, pin1_z)):
-                    bd.Circle(radius=rp)
-                with bd.Locations((pin2_y, pin2_z)):
-                    bd.Circle(radius=rp)
-                bd.Circle(radius=r_center)
-                bd.make_hull()
-        bd.loft(ruled=False)
+        sections = [
+            _sketch_dogbone_profile(xs, throw, uy, uz, r_pin, w_mid, ins)
+            for xs, ins in stations
+        ]
+        bd.loft(sections, ruled=True)
     return bp.part
+
+
+def _build_lightening_bore_cutter(
+    x_face_rear: float,
+    x_face_front: float,
+    pin_y: float,
+    pin_z: float,
+    bore_radius: float = 12.0,
+    chamfer: float = 2.4,
+) -> bd.Part:
+    """Build a revolved hollow crankpin lightening bore cutter with crisp 45°
+    chamfered mouths (`bore_radius` -> `bore_radius + chamfer`) at BOTH outer cheek faces."""
+    extra = 2.0
+    r_exit = bore_radius + chamfer + extra
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(bd.Plane.XZ):
+            with bd.BuildLine():
+                bd.Polyline(
+                    (x_face_rear - extra, 0.0),
+                    (x_face_rear - extra, r_exit),
+                    (x_face_rear + chamfer, bore_radius),
+                    (x_face_front - chamfer, bore_radius),
+                    (x_face_front + extra, r_exit),
+                    (x_face_front + extra, 0.0),
+                    (x_face_rear - extra, 0.0),
+                )
+            bd.make_face()
+        bd.revolve(axis=bd.Axis.X)
+    return bp.part.moved(bd.Location((0.0, pin_y, pin_z)))
+
+
+def _drill_countersunk_oil_hole(
+    x: float,
+    y_center: float,
+    z_center: float,
+    dir_y: float,
+    dir_z: float,
+    bore_dia: float = 6.0,
+    csk_dia: float = 9.4,
+    depth: float = 18.0,
+    surface_radius: float = 30.1625,
+) -> bd.Part:
+    """Build a radial countersunk lubricating hole cutter (`Ø6.0 mm` bore +
+    `Ø9.4 mm × 1.7 mm` 45° chamfered countersink cone at the journal surface) so
+    every oil hole displays crisp double concentric circles in STEP HLR and GLB."""
+    mag = math.hypot(dir_y, dir_z)
+    uy, uz = dir_y / mag, dir_z / mag
+
+    r_bore = bore_dia / 2.0
+    r_csk = csk_dia / 2.0
+    csk_depth = r_csk - r_bore        # 1.7 mm for exact 45 deg cone
+    over = 3.0                        # Extend outward cleanly past cylindrical surface
+
+    # Build a revolved cutter along +X (h = 0 at deepest bore bottom, h increasing radially outward)
+    h_bottom = 0.0
+    h_csk_start = depth - csk_depth
+    h_top = depth + over
+    r_top = r_csk + over
+
+    with bd.BuildPart() as bp:
+        with bd.BuildSketch(bd.Plane.XZ):
+            with bd.BuildLine():
+                bd.Polyline(
+                    (h_bottom, 0.0),
+                    (h_bottom, r_bore),
+                    (h_csk_start, r_bore),
+                    (h_top, r_top),
+                    (h_top, 0.0),
+                    (h_bottom, 0.0),
+                )
+            bd.make_face()
+        bd.revolve(axis=bd.Axis.X)
+
+    # Rotate cutter axis from +X to radial outward direction (0, uy, uz)
+    # First rotate +X -> +Y (around +Z by +90 deg), then rotate around +X by atan2(uz, uy)
+    ang_x = math.degrees(math.atan2(uz, uy))
+    cutter = bp.part.rotate(bd.Axis.Z, 90.0).rotate(bd.Axis.X, ang_x)
+
+    # Place h = depth exactly at radial distance `surface_radius` from (y_center, z_center)
+    r_origin = surface_radius - depth
+    return cutter.moved(
+        bd.Location((x, y_center + r_origin * uy, z_center + r_origin * uz))
+    )
 
 
 def _build_timing_gear_61155() -> bd.Part:
     """Build the sculpted Lycoming P/N 61155 rear crankshaft timing gear (Fig 4 item 8).
 
-    Uses locked mesh constants from `interfaces.py`:
-      - `I.CRANK_GEAR_TEETH` = 24
+    Uses locked coarse mesh constants from `interfaces.py`:
+      - `I.CRANK_GEAR_TEETH` = 18
       - `I.CRANK_GEAR_PD`    = 70.667 mm
-      - `I.GEAR_MODULE`      = 2.9444 mm
-    Includes tapered involute-style teeth with beveled outer faces, recessed
-    lightening dish, raised rear hub collar, alignment dowel bore, and
-    anti-rotation lockplate notch.
+      - `I.GEAR_MODULE`      = 3.9259 mm
+    Includes beveled tapered teeth, recessed lightening dish, raised rear hub
+    collar, Ø4.8 mm alignment dowel bore, and anti-rotation lockplate notch.
     """
     teeth = I.CRANK_GEAR_TEETH
     pitch_dia = I.CRANK_GEAR_PD
     mod = I.GEAR_MODULE
     r_pitch = pitch_dia / 2.0                  # 35.333 mm
-    r_root = r_pitch - 1.15 * mod              # 31.947 mm
-    r_tip = r_pitch + 0.90 * mod               # 37.983 mm
+    r_root = r_pitch - 1.15 * mod              # 30.818 mm
+    r_tip = r_pitch + 0.90 * mod               # 38.867 mm
     circ_pitch = math.pi * pitch_dia / teeth
 
     half_root = 0.30 * circ_pitch
@@ -341,11 +600,11 @@ def _build_timing_gear_61155() -> bd.Part:
     gear_w = 15.0
     x_center = I.X_TIMING_GEAR_CENTER          # -449.0 mm
     x_rear = x_center - gear_w / 2.0           # -456.5 mm
-    x_front = x_center + gear_w / 2.0          # -441.5 mm
+    x_front = x_center + gear_w / 2.0 - 0.04   # -441.54 mm (0.04 mm face clearance to crank shoulder)
     x_hub_rear = x_rear - 2.0                  # -458.5 mm raised central hub collar
 
     with bd.BuildPart() as bp:
-        # 1. Toothed spur gear ring with tapered involute-style tooth flanks
+        # 1. Coarse 18T spur gear ring with tapered involute-style tooth flanks
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
             bd.Circle(radius=r_root + 0.3)
             for i in range(teeth):
@@ -360,17 +619,17 @@ def _build_timing_gear_61155() -> bd.Part:
                     (r0 * ca + half_root * ty, r0 * sa + half_root * tz),
                 ]
                 bd.Polygon(*pts)
-        bd.extrude(amount=gear_w)
+        bd.extrude(amount=x_front - x_rear)
 
         # 2. Chamfer outer tooth tips via clean revolved envelope intersection
         with bd.BuildSketch(bd.Plane.XZ):
             with bd.BuildLine():
                 bd.Polyline(
                     (x_rear, 0.0),
-                    (x_rear, r_tip - 1.1),
-                    (x_rear + 1.1, r_tip + 0.5),
-                    (x_front - 1.1, r_tip + 0.5),
-                    (x_front, r_tip - 1.1),
+                    (x_rear, r_tip - 1.2),
+                    (x_rear + 1.2, r_tip + 0.5),
+                    (x_front - 1.2, r_tip + 0.5),
+                    (x_front, r_tip - 1.2),
                     (x_front, 0.0),
                     (x_rear, 0.0),
                 )
@@ -391,13 +650,13 @@ def _build_timing_gear_61155() -> bd.Part:
             bd.make_face()
         bd.revolve(axis=bd.Axis.X)
 
-        # 4. Recessed lightening dish on rear (-X) face & shallow front relief
+        # 4. Recessed lightening dish on rear (-X) face & shallow front relief (sized for 18T root)
         with bd.BuildSketch(bd.Plane.XZ):
             with bd.BuildLine():
                 bd.Polyline(
                     (x_rear - 0.5, 21.6),
-                    (x_rear - 0.5, 29.2),
-                    (x_rear + 4.5, 27.8),
+                    (x_rear - 0.5, 27.8),
+                    (x_rear + 4.5, 26.6),
                     (x_rear + 4.5, 22.4),
                     (x_rear - 0.5, 21.6),
                 )
@@ -408,8 +667,8 @@ def _build_timing_gear_61155() -> bd.Part:
             with bd.BuildLine():
                 bd.Polyline(
                     (x_front + 0.5, 21.6),
-                    (x_front + 0.5, 28.8),
-                    (x_front - 2.2, 27.8),
+                    (x_front + 0.5, 27.4),
+                    (x_front - 2.2, 26.4),
                     (x_front - 2.2, 22.4),
                     (x_front + 0.5, 21.6),
                 )
@@ -425,10 +684,10 @@ def _build_timing_gear_61155() -> bd.Part:
             bd.Circle(radius=5.5)
         bd.extrude(amount=gear_w + 5.0, mode=bd.Mode.SUBTRACT)
 
-        # 6. Alignment dowel pin bore at (Y=+15.0, Z=0.0) clearly visible outside lockplate
+        # 6. Alignment dowel pin bore (Ø4.9 mm clearance for Ø4.8 mm pin) at (Y=+15.0, Z=0.0)
         with bd.BuildSketch(bd.Plane.YZ.offset(x_hub_rear - 1.0)):
             with bd.Locations((15.0, 0.0)):
-                bd.Circle(radius=2.35)
+                bd.Circle(radius=2.45)
         bd.extrude(amount=gear_w + 5.0, mode=bd.Mode.SUBTRACT)
 
         # 7. Anti-rotation locating notch on bottom (-Z) of hub collar for lockplate 61156 tab
@@ -442,9 +701,9 @@ def _build_timing_gear_61155() -> bd.Part:
 
 def _build_lockplate_61156() -> bd.Part:
     """Build the tabbed fold-over lockplate (P/N 61156, Fig 4 item 9) seated on gear 61155 hub."""
-    x_hub_rear = I.X_TIMING_GEAR_CENTER - 7.5 - 2.0   # -458.5 mm
+    x_hub_rear = I.X_TIMING_GEAR_CENTER - 7.5 - 2.0 - 0.04  # -458.54 mm (0.04 mm face clearance)
     plate_t = 1.8
-    x_plate_rear = x_hub_rear - plate_t               # -460.3 mm
+    x_plate_rear = x_hub_rear - plate_t                     # -460.34 mm
 
     with bd.BuildPart() as bp:
         # 1. Flat circular lockplate washer body + lower locating tab root
@@ -473,7 +732,7 @@ def _build_lockplate_61156() -> bd.Part:
 
 def _build_gear_bolt_std847() -> bd.Part:
     """Build the chamfered crankshaft gear retaining hex bolt (STD-847, Fig 4 item 10)."""
-    x_plate_rear = I.X_TIMING_GEAR_CENTER - 7.5 - 2.0 - 1.8   # -460.3 mm
+    x_plate_rear = I.X_TIMING_GEAR_CENTER - 7.5 - 2.0 - 1.8 - 0.08  # -460.38 mm
     head_h = 7.5
     af = 12.7
 
@@ -492,29 +751,6 @@ def _build_gear_bolt_std847() -> bd.Part:
     return bp.part
 
 
-def _drill_oil_hole(
-    x: float,
-    y_center: float,
-    z_center: float,
-    dir_y: float,
-    dir_z: float,
-    diameter: float = 5.0,
-    depth: float = 16.0,
-    start_radius: float = 30.0,
-) -> bd.Part:
-    """Create a radial cylindrical cutter for drilling an oil-feed hole on a journal or crankpin."""
-    mag = math.hypot(dir_y, dir_z)
-    uy, uz = dir_y / mag, dir_z / mag
-    # Start slightly outside the journal surface and cut inward by `depth`
-    p_start = (x, y_center + (start_radius + 2.0) * uy, z_center + (start_radius + 2.0) * uz)
-    plane = bd.Plane(origin=p_start, z_dir=(-0.0, -uy, -uz))
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(plane):
-            bd.Circle(radius=diameter / 2.0)
-        bd.extrude(amount=depth + 2.0)
-    return bp.part
-
-
 @memo
 def build_crankshaft_raw() -> bd.Compound:
     """Build the Lycoming IO-320-B1A crankshaft assembly at global crank_deg = 0."""
@@ -525,7 +761,7 @@ def build_crankshaft_raw() -> bd.Compound:
 
     x_gear_front = I.X_TIMING_GEAR_CENTER + 7.5  # -441.5 mm
 
-    # --- 1. Forged Crankshaft Body (revolved nose + journals + lofted cheeks + fillets + oil holes) ---
+    # --- 1. Forged Crankshaft Body (revolved nose + journals + 45°-chamfered cheeks + fillets + oil holes) ---
     with bd.BuildPart() as shaft_bp:
         # Smooth revolved front nose (front main -> oil slinger -> R11.5 fillet -> prop flange -> pilot)
         bd.add(_build_front_nose_revolve())
@@ -560,66 +796,89 @@ def build_crankshaft_raw() -> bd.Compound:
                     bd.Circle(radius=r_pin)
             bd.extrude(amount=S.crankpin_width)
 
-        # Sculpted 3-station lofted forged crank cheeks (6 webs total)
+        # Crisp flat-faced, 45°-chamfered forged crank cheeks (4 counterweight cheeks + 2 pinched flying webs)
         c1y, c1z = I.CYLINDERS[1].crankpin_vec_yz
         c2y, c2z = I.CYLINDERS[2].crankpin_vec_yz
         c3y, c3z = I.CYLINDERS[3].crankpin_vec_yz
         c4y, c4z = I.CYLINDERS[4].crankpin_vec_yz
 
-        bd.add(_crank_cheek(I.X_CYL1 + pin_half, I.X_FRONT_MAIN_END, c1y, c1z, True))
+        bd.add(_crank_cheek(I.X_CYL1 + pin_half, I.X_FRONT_MAIN_END, c1y, c1z, True, False))
         bd.add(_flying_cheek(I.X_CYL2 + pin_half, I.X_CYL1 - pin_half, c1y, c1z, c2y, c2z))
-        bd.add(_crank_cheek(I.X_CENTER_MAIN_START, I.X_CYL2 - pin_half, c2y, c2z, True))
-        bd.add(_crank_cheek(I.X_CYL3 + pin_half, I.X_CENTER_MAIN_END, c3y, c3z, True))
+        bd.add(_crank_cheek(I.X_CENTER_MAIN_START, I.X_CYL2 - pin_half, c2y, c2z, True, False))
+        bd.add(_crank_cheek(I.X_CYL3 + pin_half, I.X_CENTER_MAIN_END, c3y, c3z, True, False))
         bd.add(_flying_cheek(I.X_CYL4 + pin_half, I.X_CYL3 - pin_half, c3y, c3z, c4y, c4z))
-        bd.add(_crank_cheek(I.X_REAR_MAIN_START, I.X_CYL4 - pin_half, c4y, c4z, True))
+        bd.add(_crank_cheek(I.X_REAR_MAIN_START, I.X_CYL4 - pin_half, c4y, c4z, True, True))
 
-        # Concave journal root fillet collars at every main & crankpin cheek junction
-        bd.add(_journal_fillet_collar(I.X_FRONT_MAIN_END, +1.0, r_main, fillet_r=2.8))
-        bd.add(_journal_fillet_collar(I.X_CENTER_MAIN_START, -1.0, r_main, fillet_r=2.8))
-        bd.add(_journal_fillet_collar(I.X_CENTER_MAIN_END, +1.0, r_main, fillet_r=2.8))
-        bd.add(_journal_fillet_collar(I.X_REAR_MAIN_START, -1.0, r_main, fillet_r=2.8))
+        # Concave journal root fillet collars (R2.2 mm mains clearing bearing shells, R1.6 mm crankpins)
+        bd.add(_journal_fillet_collar(I.X_FRONT_MAIN_END, +1.0, r_main, fillet_r=2.2))
+        bd.add(_journal_fillet_collar(I.X_CENTER_MAIN_START, -1.0, r_main, fillet_r=2.2))
+        bd.add(_journal_fillet_collar(I.X_CENTER_MAIN_END, +1.0, r_main, fillet_r=2.2))
+        bd.add(_journal_fillet_collar(I.X_REAR_MAIN_START, -1.0, r_main, fillet_r=2.2))
 
         for cyl_no, st in I.CYLINDERS.items():
             py, pz = st.crankpin_vec_yz
-            bd.add(_journal_fillet_collar(st.x + pin_half, -1.0, r_pin, fillet_r=1.8, y=py, z=pz))
-            bd.add(_journal_fillet_collar(st.x - pin_half, +1.0, r_pin, fillet_r=1.8, y=py, z=pz))
+            bd.add(_journal_fillet_collar(st.x + pin_half, -1.0, r_pin, fillet_r=1.6, y=py, z=pz))
+            bd.add(_journal_fillet_collar(st.x - pin_half, +1.0, r_pin, fillet_r=1.6, y=py, z=pz))
 
-        # Lightening bores straight through each crankpin & adjacent cheeks
+        # Hollow Ø24 mm crankpin lightening bores with crisp 2.8 mm × 45° chamfered mouths on BOTH cheek faces
+        bore_spans = {
+            1: (I.X_CYL2 + pin_half - 0.5, I.X_FRONT_MAIN_END + 0.5),
+            2: (I.X_CENTER_MAIN_START - 0.5, I.X_CYL1 - pin_half + 0.5),
+            3: (I.X_CYL4 + pin_half - 0.5, I.X_CENTER_MAIN_END + 0.5),
+            4: (I.X_REAR_MAIN_START - 0.5, I.X_CYL3 - pin_half + 0.5),
+        }
         for cyl_no, st in I.CYLINDERS.items():
             py, pz = st.crankpin_vec_yz
-            with bd.BuildSketch(bd.Plane.YZ.offset(st.x - pin_half - 20.0)):
-                with bd.Locations((py, pz)):
-                    bd.Circle(radius=12.0)
-            bd.extrude(amount=S.crankpin_width + 40.0, mode=bd.Mode.SUBTRACT)
-
-        # Radial Ø5 mm oil-feed holes in Front Main, Center Main, Rear Main, and all 4 Crankpins
-        # Front main journal (governor transfer & main feed holes, clearly visible on both sides)
-        for dy, dz in ((-0.866, 0.5), (0.866, -0.5)):
-            bd.add(_drill_oil_hole(-28.0, 0.0, 0.0, dy, dz, 5.0, 14.0, r_main), mode=bd.Mode.SUBTRACT)
-        bd.add(_drill_oil_hole(-72.0, 0.0, 0.0, -0.707, 0.707, 5.0, 16.0, r_main), mode=bd.Mode.SUBTRACT)
-
-        # Center main journal
-        for dy, dz in ((-0.707, 0.707), (0.707, -0.707)):
+            x_rear_face, x_front_face = bore_spans[cyl_no]
             bd.add(
-                _drill_oil_hole(I.X_CENTER_MAIN_CENTER, 0.0, 0.0, dy, dz, 5.0, 18.0, r_main),
+                _build_lightening_bore_cutter(
+                    x_rear_face, x_front_face, py, pz, bore_radius=12.0, chamfer=2.8
+                ),
                 mode=bd.Mode.SUBTRACT,
             )
 
-        # Rear main journal
-        for dy, dz in ((-0.707, 0.707), (0.707, -0.707)):
+        # Prominent countersunk lubricating holes (Ø6.0 mm bore + Ø9.4 mm × 1.7 mm 45° cone)
+        # Front main journal: X = -22 mm & X = -58 mm (matching Fig 4 main view & bottom inset)
+        for dy, dz in ((-0.88, +0.47), (+0.88, -0.47)):
             bd.add(
-                _drill_oil_hole(I.X_REAR_MAIN_CENTER, 0.0, 0.0, dy, dz, 5.0, 18.0, r_main),
+                _drill_countersunk_oil_hole(-22.0, 0.0, 0.0, dy, dz, 6.0, 9.4, 15.0, r_main),
+                mode=bd.Mode.SUBTRACT,
+            )
+        for dy, dz in ((-0.88, +0.47), (0.0, +1.0)):
+            bd.add(
+                _drill_countersunk_oil_hole(-58.0, 0.0, 0.0, dy, dz, 6.0, 9.4, 15.0, r_main),
                 mode=bd.Mode.SUBTRACT,
             )
 
-        # Crankpins 1..4 radial oil-feed holes into hollow crankpin bore (angled upward for visibility)
+        # Center main journal (X = -242 mm): angled on exposed upper crown between Cheeks 3 & 4
+        for dy, dz in ((-0.32, +0.95), (+0.32, -0.95)):
+            bd.add(
+                _drill_countersunk_oil_hole(
+                    I.X_CENTER_MAIN_CENTER, 0.0, 0.0, dy, dz, 6.0, 9.4, 18.0, r_main
+                ),
+                mode=bd.Mode.SUBTRACT,
+            )
+
+        # Rear main journal (X = -410 mm)
+        for dy, dz in ((-0.85, +0.53), (+0.85, -0.53)):
+            bd.add(
+                _drill_countersunk_oil_hole(
+                    I.X_REAR_MAIN_CENTER, 0.0, 0.0, dy, dz, 6.0, 9.4, 18.0, r_main
+                ),
+                mode=bd.Mode.SUBTRACT,
+            )
+
+        # All 4 Crankpins: prominent countersunk lubricating holes on outer crown/flank
         for cyl_no, st in I.CYLINDERS.items():
             py, pz = st.crankpin_vec_yz
-            throw = math.hypot(py, pz)
-            uy, uz = py / throw, pz / throw
-            # Drill on outward-upper shoulder (60 deg toward +Z) and opposite side
+            if py < 0.0:
+                # Cyl 1 & 4 (-Y side): outer upper flank clearly visible in Fig 4
+                dy, dz = -0.62, +0.78
+            else:
+                # Cyl 2 & 3 (+Y side): upper crown tilted slightly toward -Y viewer
+                dy, dz = -0.18, +0.98
             bd.add(
-                _drill_oil_hole(st.x, py, pz, 0.5 * uy, 0.866, 5.0, 16.0, r_pin),
+                _drill_countersunk_oil_hole(st.x, py, pz, dy, dz, 6.0, 9.4, 16.0, r_pin),
                 mode=bd.Mode.SUBTRACT,
             )
 
@@ -634,11 +893,11 @@ def build_crankshaft_raw() -> bd.Compound:
                 bd.Circle(radius=2.75)
         bd.extrude(amount=S.prop_flange_thickness + 4.0, mode=bd.Mode.SUBTRACT)
 
-        # Rear bolt threaded bore & timing gear alignment dowel bore
+        # Rear bolt threaded bore & Ø4.8 mm timing gear alignment dowel bore (item 6)
         with bd.BuildSketch(bd.Plane.YZ.offset(x_gear_front - 14.0)):
             bd.Circle(radius=5.0)
             with bd.Locations((15.0, 0.0)):
-                bd.Circle(radius=2.35)
+                bd.Circle(radius=2.45)
         bd.extrude(amount=24.0, mode=bd.Mode.SUBTRACT)
 
     crank_solid = label_shape(shaft_bp.part, "crankshaft_forging_75008", Palette.MACHINED_STEEL)
@@ -648,26 +907,26 @@ def build_crankshaft_raw() -> bd.Compound:
     plug = _build_expansion_plug_std1211()
     children.append(label_shape(plug, "crankshaft_expansion_plug_STD1211", Palette.FASTENER_CADMIUM))
 
-    # --- 3. Six Type-2 Propeller Flange Drive Bushings (72063 / 72064 / 72065) ---
+    # --- 3. Six Type-2 Propeller Flange Drive Bushings (72063 / 72064 / 72065, items 3, 4, 5) ---
     bushing_pts = bolt_circle_points(r_bcd, 6, start_deg=180.0)
     # Per PC-303 Fig 5 (75012): Pos A (idx 0, Cyl 1 TDC) = 72065 indexed; B & E = 72064 short; C, D, F = 72063
     bushing_specs = [
-        ("72065_indexed", S.prop_bushing_protrusion + 2.0, Palette.BEARING_BRONZE),
-        ("72064_short", S.prop_bushing_protrusion - 3.0, Palette.FASTENER_BLACK),
-        ("72063_std", S.prop_bushing_protrusion, Palette.FASTENER_BLACK),
-        ("72063_std", S.prop_bushing_protrusion, Palette.FASTENER_BLACK),
-        ("72064_short", S.prop_bushing_protrusion - 3.0, Palette.FASTENER_BLACK),
-        ("72063_std", S.prop_bushing_protrusion, Palette.FASTENER_BLACK),
+        ("72065_indexed", S.prop_bushing_protrusion - 0.5, Palette.BEARING_BRONZE),
+        ("72064_short", S.prop_bushing_protrusion - 4.5, Palette.FASTENER_BLACK),
+        ("72063_std", S.prop_bushing_protrusion - 2.0, Palette.FASTENER_BLACK),
+        ("72063_std", S.prop_bushing_protrusion - 2.0, Palette.FASTENER_BLACK),
+        ("72064_short", S.prop_bushing_protrusion - 4.5, Palette.FASTENER_BLACK),
+        ("72063_std", S.prop_bushing_protrusion - 2.0, Palette.FASTENER_BLACK),
     ]
     for idx, ((by, bz), (tag, prot, col)) in enumerate(zip(bushing_pts, bushing_specs)):
         bush = _build_drive_bushing(prot).moved(bd.Location((0.0, by, bz)))
         children.append(label_shape(bush, f"prop_flange_bushing_{idx + 1}_{tag}", col))
 
-    # --- 4. Rear Crankshaft Timing Gear (P/N 61155) + Dowel Pin + Lockplate (61156) + Bolt (STD-847) ---
+    # --- 4. Rear Coarse-18T Timing Gear (61155) + Ø4.8 mm Dowel Pin (6) + Lockplate (61156) + Bolt (STD-847) ---
     gear = _build_timing_gear_61155()
     children.append(label_shape(gear, "crankshaft_timing_gear_61155", Palette.FORGED_STEEL))
 
-    # Alignment dowel pin (Fig 4 item 6) engaging rear crankshaft face & timing gear hub
+    # Alignment dowel pin (Fig 4 item 6, Ø4.8 mm) engaging rear crankshaft face & timing gear hub
     with bd.BuildPart() as dowel_bp:
         with bd.BuildSketch(bd.Plane.XZ):
             with bd.BuildLine():
@@ -675,10 +934,10 @@ def build_crankshaft_raw() -> bd.Compound:
                 x_d1 = x_gear_front + 5.0             # -436.5 mm (seated in crankshaft rear)
                 bd.Polyline(
                     (x_d0, 0.0),
-                    (x_d0, 1.8),
-                    (x_d0 + 0.5, 2.3),
-                    (x_d1 - 0.5, 2.3),
-                    (x_d1, 1.8),
+                    (x_d0, 1.9),
+                    (x_d0 + 0.5, 2.4),
+                    (x_d1 - 0.5, 2.4),
+                    (x_d1, 1.9),
                     (x_d1, 0.0),
                     (x_d0, 0.0),
                 )
@@ -713,3 +972,4 @@ def crankshaft():
 
 if __name__ == "__main__":
     crankshaft()
+

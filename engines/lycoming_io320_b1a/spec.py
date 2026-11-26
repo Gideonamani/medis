@@ -185,6 +185,15 @@ SPEC: dict[str, Claim] = {
     ),
     "cyl_stud_large_dia": in_claim("cyl_stud_large_dia", 0.500, D, "PC-303 Fig 1 (1/2-20 / 1/2-13 studs)"),
     "cyl_stud_small_dia": in_claim("cyl_stud_small_dia", 0.375, D, "PC-303 Fig 1 (3/8-16 studs)"),
+    "tappet_body_od": in_claim(
+        "tappet_body_od", 0.7173, D, "SSP-1776-5 Ref 511 Chart G (Flat tappet OD 0.7169-0.7177 in)"
+    ),
+    "tappet_bore_id": in_claim(
+        "tappet_bore_id", 0.7193, D, "SSP-1776-5 Ref 511 Chart G (Crankcase flat tappet bore 0.7187-0.7200 in)"
+    ),
+    "tappet_foot_dia": mm_claim(
+        "tappet_foot_dia", 31.0, REC, "Real Lycoming 72877 mushroom hydraulic tappet photo & PC-O-320-B1A Fig 3"
+    ),
 }
 
 

@@ -31,7 +31,7 @@ This catches export-only regressions that native OCCT views miss:
 - Coordinate/unit scale or axis-up mismatches
 - Floating fasteners or misaligned mating flanges
 
-## Rung 4: Side-by-Side Source IPC Fidelity Sheet (`--ref-image`)
+## Rung 4: Side-by-Side IPC Source vs. STEP Wireframe vs. Shaded GLB (`--ref-image`)
 
 Pass the governing vector IPC figure (`PC-O-320-B1A` / `PC-303`) to `scripts/qa_verify.py`:
 ```bash
@@ -39,6 +39,7 @@ PYTHONPATH=. python3 scripts/qa_verify.py <script> <model> \
   --ref-image <ipc_figure.png> \
   --ref-cam <az:el> \
   --ref-label "PC-O-320-B1A Fig X (...)" \
-  --ref-crop "x0,y0,x1,y1"
+  --ref-crop "x0,y0,x1,y1" \
+  --step-display hidden-line
 ```
-This renders the exported GLB from the **matching camera projection** and stitches `tmp/qa/<part>/fidelity_comparison.png` with the IPC source diagram on the left and our 3D CAD model on the right. Always inspect BOTH `reopened_glb_sheet.png` and `fidelity_comparison.png` via `view_file` and iterate until casting transitions, chamfers, bosses, and proportions match the reference before syncing to Google Drive.
+This renders BOTH the exported `.step` file via `cad step snapshot --display hidden-line` (crisp black-on-white CAD engineering line art revealing every chamfer, fillet boundary, oil hole, rib, and flange edge) AND the exported `.glb` via `cad glb snapshot --preview` from the **matching camera projection**, stitching a 3-panel `tmp/qa/<part>/fidelity_comparison.png` (**IPC Source | STEP Hidden-Line Wireframe | Shaded GLB**). Always inspect `reopened_glb_sheet.png`, `step_wireframe_match.png`, and `fidelity_comparison.png` via `view_file` and iterate until every edge and transition matches the IPC diagram before syncing to Google Drive.
