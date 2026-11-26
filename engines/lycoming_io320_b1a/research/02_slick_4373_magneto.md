@@ -47,3 +47,24 @@ Use the center of the shaft on the mounting face as the proposed local origin. L
 Using the [upstream text-to-cad skill](https://github.com/earthtojake/text-to-cad/blob/main/skills/cad/SKILL.md) and its [CAD brief reference](https://github.com/earthtojake/text-to-cad/blob/main/skills/cad/references/cad-brief.md), start with an evidence-backed housing and mounting envelope. Then add separately labeled rotor, coupling, coil, breaker/condenser, and distributor groups for sectioning, selection, and animation. Verify scale, axis alignment, solids, and intentional contacts, and visually inspect the reopened GLB from the drive and harness ends and in section.
 
 [Drive component folder](https://drive.google.com/drive/folders/1fVPZfcB1H2wLiGxysTTEBSPFZwtlcXIj) holds the research handoff and is the destination for future component media. Store original references and generated visualizations in separate subfolders when those files are available.
+
+## Revision 0.1 visual evidence and modeling decisions
+
+Read FAA-H-8083-32B Chapter 4, pp. 4-2–4-7 and 4-20–4-22. Figures 4-3 and 4-7 explain the flux change and breaker opening. Figure 4-10 explains the timed distributor. Figures 4-33–4-36 show the coupling body, spring, cam, and flyweights during engagement and release. The primary circuit builds current while the points are closed. Opening the points interrupts it, the condenser limits arcing, and the resulting rapid flux change induces the secondary pulse. The distributor and its gear need distinct viewer parts. [FAA chapter](https://www.faa.gov/sites/faa.gov/files/06_amtp_ch4.pdf)
+
+Visually examined Champion §11.1 (PDF page 60), FAA Figure 4-33 through 4-35 (PDF page 21), the worn 4373 core [side and data plate](https://i.ebayimg.com/images/g/KfQAAeSwqNFoTHtV/s-l1200.jpg), and a mixed 4370/4373 pair [drive end](https://i.ebayimg.com/images/g/8M4AAeSwMvhpaTU8/s-l960.jpg). The exact-model photo shows the projecting impulse drum, narrow black case seam, red nameplate, buff distributor insulator, and hex terminal at the rear. The mixed-pair photo corroborates the general stepped mounting face and offset casting, with its drive detail treated as comparative evidence. [4373 core listing](https://www.ebay.com/itm/226834149187) · [Mixed pair listing](https://www.ebay.com/itm/257310709254)
+
+The 0.1 model uses reconstructed housing proportions and illustrative internal clearances, gear teeth, clocking, and coupling details. No calibrated mounting-face view or exact-model teardown photo was established. Keep the accessory drive gear and engine installation transform outside this standalone assembly. The cutaway removes part of the shell and impulse drum to expose intact teaching parts. The exploded pose separates service groups along the shaft axis. Terminal indexes are viewer identifiers with cylinder mapping pending.
+
+### Rebuild and review
+
+With text-to-cad 0.11.17, run from the repo root:
+
+```bash
+cad server start
+PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/slick_4373_models.py
+```
+
+All three text-to-cad entry points built. The assembled, cutaway, and exploded builds contain 29, 35, and 29 valid positive-volume solids, respectively. The standalone assembled bounds are approximately 89.5 × 75.6 × 114 mm in this reconstruction. The exported STEP reimported as a valid shape. The three GLBs reopened in Blender with their separate named meshes and materials. This draft has schematic overlaps at the drive hardware, gear mesh, and around the condenser and distributor housing. The exported views are static poses. Installed fit, mechanical motion, and terminal assignment are pending.
+
+[Source manuals, photos, and inspected figures](https://drive.google.com/drive/folders/1cquLXEfXjKLtrFLN2abY8cXQaVHhPiIh) · [GLB, STEP, and reopened-GLB review renders](https://drive.google.com/drive/folders/1JMylyZDkkGE4fHT6nOENeKiSllr1b_a5)
