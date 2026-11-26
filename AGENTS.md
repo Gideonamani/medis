@@ -1,0 +1,34 @@
+# Engineering & Repository Standards (`lycoming-io320-ttc`)
+
+This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engine models, evidence-tagged specifications, research dossiers, verification scripts, and custom workflow skills. It is designed to scale across multiple reciprocating and aircraft engine families and subassemblies.
+
+## Core Principles
+
+1. **Research Before Sketching**
+   - Never write CAD geometry for a component until its research dossier (`engines/<engine>/research/<component>.md`) is complete.
+   - Extract exact dimensions, clearances, bolt circles, and part numbers from the manufacturer manuals in Google Drive, visually inspect rendered manual figures, and gather multi-angle reference photographs of real hardware to capture authentic casting contours, bosses, ribs, and flanges.
+   - Tag every numerical parameter in `spec.py` with an explicit evidence category: `documented`, `derived`, `measured`, `reconstructed`, `illustrative`, or `unresolved`, along with exact source locators (document, section, table, page, or figure).
+
+2. **Single Source of Truth & Shared Interfaces**
+   - World coordinate convention (all engines, millimetres):
+     - `+X` = Forward (toward propeller flange)
+     - `+Y` = Left / Port (pilot's left when seated behind engine looking forward; Cylinders #2 & #4 on Lycoming 4-cylinder)
+     - `-Y` = Right / Starboard (Cylinders #1 & #3 on Lycoming 4-cylinder)
+     - `+Z` = Up (toward crankcase top / flow divider)
+     - Origin `(0, 0, 0)` = Crankshaft centerline at the forward face of the crankcase nose (or engine-specific datum declared in `interfaces.py`).
+   - All subassemblies import dimensions from `spec.py` and mating datums from `interfaces.py`. Never hardcode mating coordinates in individual part files.
+
+3. **text-to-cad (`cad`) Conventions**
+   - Follow `earthtojake/text-to-cad` conventions: `import build123d as bd` (attribute-style), `@model` on zero-argument build entrypoints, `@memo` on heavy reusable sub-builds, descriptive `.label` and `.color` on every solid.
+   - Keep `if __name__ == "__main__":` guards so assembly scripts can import child subassemblies cleanly.
+   - Cutaway assemblies mark section-cut faces with cutaway red (`#c62828`).
+
+4. **Validation Ladder (Mandatory Before Release)**
+   - Solid validity (`is_valid`, positive volume, non-degenerate bounding box).
+   - Dimensional assertions against `spec.py` (bore, stroke, flange pitch circles, overall envelope).
+   - Pairwise assembly interference checks for non-mating / clearance-fit pairs.
+   - Multi-angle visual inspection via `cad model snapshot` AND **reopened GLB** inspection via `cad mesh snapshot` on the exported `.glb` artifact.
+
+5. **Cloud-First Storage (Git + Google Drive)**
+   - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
+   - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.

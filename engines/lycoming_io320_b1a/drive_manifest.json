@@ -1,0 +1,79 @@
+{
+  "engine_id": "lycoming_io320_b1a",
+  "engine_name": "Lycoming IO-320-B1A",
+  "drive_root_folder_id": "1-nGflY8Woiuu_9ULlKe3FAiv8_XYkyPy",
+  "drive_root_url": "https://drive.google.com/drive/folders/1-nGflY8Woiuu_9ULlKe3FAiv8_XYkyPy",
+  "manuals": {
+    "IO-320_Operators_Manual_60297-31.pdf": {
+      "drive_id": "1SLZlcsdVaw_V0FmJqUIz6dojKpd-tCwO",
+      "doc_no": "60297-31",
+      "pages": 86,
+      "sha256": "a5e80e12f049b85af21e3b4ff062375e28fa7230e443792548d116db9578e1fd",
+      "bytes": 5828395
+    },
+    "IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf": {
+      "drive_id": "1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F",
+      "doc_no": "PC-303",
+      "pages": 99,
+      "sha256": "25eae389c72aa8041a0e866db814d42724a415d8d7c91672620771f3b8c4007b",
+      "bytes": 10731665
+    },
+    "O-IO-LIO-320_Parts_Catalog_PC-103.pdf": {
+      "drive_id": "1OcuBxSQyFJeY6bWRaemkY-tkaSZdWw_r",
+      "doc_no": "PC-103",
+      "pages": 169,
+      "sha256": "20d4aab6bee384da4ae923fc1ef26b59a11d69fe002d6fefa5280a212915eeda",
+      "bytes": 13428748
+    },
+    "SSP-1776-5_Service_Table_of_Limits_Complete.pdf": {
+      "drive_id": "1S5FN7OZAKF5F0wySFQ6ZEF13l5DWof5W",
+      "doc_no": "SSP-1776-5",
+      "pages": 191,
+      "sha256": "488636c1e827a6616f31b68fe85bf89563bbeb7eaa8a153be38235c804ab3d1c",
+      "bytes": 7366261
+    },
+    "Direct_Drive_Overhaul_Manual_60294-7-13.pdf": {
+      "drive_id": "1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy",
+      "doc_no": "60294-7-13",
+      "pages": 151,
+      "sha256": "7a01ffdfd4e99b783ee331690f3c63575d2a17c662c66be553e54370ebe696c2",
+      "bytes": 10271331
+    },
+    "FAA_TCDS_1E12_IO-320.pdf": {
+      "drive_id": "1Q-lxP3Y6xXaiITbT63GYWkgBMisvzyyK",
+      "doc_no": "TCDS 1E12",
+      "pages": 9,
+      "sha256": "d535b61cdfc02df5f337fad331c14d7de54775bbdf2b2f8884674984d0b12845",
+      "bytes": 2533754
+    },
+    "Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf": {
+      "drive_id": "1FmyaNEw77ZvbWvmjFceL9MyQr3VVeFUv",
+      "doc_no": "15-338E",
+      "pages": 40,
+      "sha256": "1bbb3e10af67693d447260680eee0554f26cec3bb8a795b95f56d816ec498894",
+      "bytes": 4289345
+    },
+    "SI1098Q_Propeller_Flange_Bushing_Location.pdf": {
+      "drive_id": "1nySA7kmb5z21yNlkMmlCx_fDmrgk2ipt",
+      "doc_no": "SI-1098Q",
+      "pages": 12,
+      "sha256": "a006ecc43fe08c03c5704ea47faf95a53179c0ccd1d14fe90b2a116502c545da",
+      "bytes": 512063
+    },
+    "SL114BK_Maintenance_Publications_Index.pdf": {
+      "drive_id": "1UiBpxOdn0004hFTD6BeuzsgfkfM2KqGy",
+      "doc_no": "SL114BK",
+      "pages": 24,
+      "sha256": "7df365f49fc9a81d99f081cc13e39637b64d5cbc24906b1b16229312193a477d",
+      "bytes": 649585
+    }
+  },
+  "subfolders": {
+    "Research_Photos": "193lxj0EdjsCSl_SgiR79sgsL_oAYZzpW",
+    "Exports_GLB": "13Ho74lyHgqgdRIdRDJBh9aOiY77CUzZd",
+    "Exports_STEP": "16ewEhNNVzH-vjSbhGxb08LXPRXAy1-rM",
+    "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB"
+  },
+  "artifacts": {},
+  "updated_utc": "2026-11-26T13:37:33Z"
+}

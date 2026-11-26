@@ -1,0 +1,27 @@
+# CAD & mesh binary exports (stored in Google Drive, tracked in drive_manifest.json)
+/STEP/
+/STL/
+/GLB/
+/3MF/
+/DXF/
+*.glb
+*.gltf
+*.step
+*.stp
+*.stl
+*.3mf
+*.xbf
+
+# Downloaded reference images & manuals (stored in Google Drive)
+research_assets/
+manuals/
+tmp/
+
+# Python / Node / OS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.DS_Store
