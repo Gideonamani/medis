@@ -1,0 +1,91 @@
+{
+  "component": "Bendix S-20 S4LN-21 LW-51360-37",
+  "configuration": "Lycoming PC-303 usage B",
+  "drive_folder_id": "1d_-jeoBLvShOZOlUGeojvptM-p3wXjqA",
+  "folders": {
+    "references": "1dlKTIizwlC4rI2uFwGYXIeJW6En7tCsu",
+    "exports": "1JXJbdmry1HN4Y66h2-5ozzvskll9ODug"
+  },
+  "artifacts": {
+    "exports/bendix_s20_assembled_review.png": {
+      "drive_id": "1d1uwsvKvIbU9ImLP7ZKGlLGtCihEVkZD",
+      "sha256": "e58d1426e13b3ad9c6d8700242cbe558812d4cb11bd8e0eeb49c188306704c71"
+    },
+    "exports/bendix_s20_assembled.glb": {
+      "drive_id": "1tMTv36W10mQLgwjNOFkmDZ4pBDHh11Vc",
+      "sha256": "2bcb8d482d1d075d38820d7e409ff5bd04bc18732aa68533a500b3ef211a8fb9"
+    },
+    "exports/bendix_s20_assembled.step": {
+      "drive_id": "1KTbnhtxhvWVZh6hJXm2Zvlf84GNwk6ZJ",
+      "sha256": "20cd501d3978705e72365272dfa749ebf5fa0f485ea118c75359341d0990b774"
+    },
+    "exports/bendix_s20_figure_24_annotated.png": {
+      "drive_id": "1RAxOEEcd06e660gRVimkbTFn13CJp2p0",
+      "sha256": "fe81f0e9ecf2df8415bccaa4e45eeea3401588c8122558623532681ed75bd0e5"
+    },
+    "exports/bendix_s20_figure_24_comparison.png": {
+      "drive_id": "1fUAu7lvkJ69n5tY9-5MWtexr2Ib95oyB",
+      "sha256": "3824cd6d73ac650520824095c4c47516610facb2f1aa74a73b3fd260db09ad7b"
+    },
+    "exports/bendix_s20_figure_24.glb": {
+      "drive_id": "1juY_jFJwBC1_f8f5OSL5NiVPTEQ5VOb4",
+      "sha256": "1fd4a1ff431fd649296cb401736089bff8a2e0b91bca5ebe402875cbfc2ad27b"
+    },
+    "exports/bendix_s20_pc303_crosswalk.csv": {
+      "drive_id": "130D6HW3MlrizNs9FPcYThOpteQyP3Yyx",
+      "sha256": "d834751daa7657e119b17129e9a91f0bd06d70bc2d89471d48411dcde2ba58b9"
+    },
+    "references/Continental-SB674.pdf": {
+      "drive_id": "1HHgV2c__qJ8hYNuKUst5Ufqv-nqB6WBM",
+      "sha256": "d5432fdf4553e8dafcb3aa8d7db70aadf5ccd8c910e3edb4712424f9aef3f38f"
+    },
+    "references/Continental-X42002-3.pdf": {
+      "drive_id": "1CSTFcLs58llB3pqpDHRvY7iUj6PatayM",
+      "sha256": "faa2ab7927e8531fb004351c52ac2637e89e4581b99e7297f1cec32e7225230d"
+    },
+    "references/pc303-43.png": {
+      "drive_id": "1SvLq3RLjeTh3J3QAsR0vUTFbQafaRHks",
+      "sha256": "8fe108e473548c5ad737104c41d1de0b93c239b664c99e8534a48a7a50529e39"
+    },
+    "references/pc303-44.png": {
+      "drive_id": "1cRZ7abhQ_96GuTvmCo9PTY__b9WXCJb6",
+      "sha256": "4555f183b5fa76ebf33a04542fea4759a7293688f5ac46e9d382c8c24126d283"
+    },
+    "references/pc303-45.png": {
+      "drive_id": "1jtU0veqb3Q2pDou58K48JtE-w2iar8Ob",
+      "sha256": "f8dc2460014deb0bc95652f68d41818567c80df3ef8bd27cc17283b66a74a59d"
+    },
+    "references/pc303-46.png": {
+      "drive_id": "1fxodfSICQvalRmvD6dWoE8qgLAof9tSB",
+      "sha256": "0b734d017173118d3ed950adbfea71c77360b27dcfe869213a75fcf24c8b32b3"
+    },
+    "references/s20-mixed-parts.jpg": {
+      "drive_id": "1iLpJWmQhuWYxg9g8glGlFn0nt7nJ_Pk2",
+      "sha256": "faa7511be11a4577cc65eef83ef67bb5dd5a296f73b67e4cf3877e00a6496dca"
+    },
+    "references/s4ln21-dash37-contact-sheet.jpg": {
+      "drive_id": "1rQMt9bolE7gD1xfK1NPgxLxROURFQ0ix",
+      "sha256": "0bf1325cfa4bdb00f332cb4b87954d0d919bbaaeeac856837abc52ebcfc57c8e"
+    },
+    "references/s4ln21-IMG_7466.jpg": {
+      "drive_id": "18rhsdNF5j8wdB4WcQ6hN7ICg6rO5HL1A",
+      "sha256": "dca952fa4db6cf9720adc826841cc408e4fc86645dcde74d81630076717e6e9e"
+    },
+    "references/s4ln21-IMG_7467.jpg": {
+      "drive_id": "1ya5ow9EyvosVJAPDJnstp_YBLXNIhpBb",
+      "sha256": "bc8078cbf2ba8bd2e75cb9d20501298d066ef0356a1a6f7ee84d0ab9a9a14d26"
+    },
+    "references/s4ln21-IMG_7470.jpg": {
+      "drive_id": "1g32T1V4cd7_8eaqgHnAodVofMskYYO4I",
+      "sha256": "676d95d0b938b1812163b7549d2329ab8be96b6df237f49f08dec3121d65524c"
+    },
+    "references/s4ln21-photo-urls.txt": {
+      "drive_id": "1xgbMUV_rY3uVlFY0x5h-ZfXN2uyy11kg",
+      "sha256": "33d7ae1eac995a6e2fb0152492ebca4c5d453144a2c7155fb61bc4a7dbe59f3a"
+    },
+    "references/s4ln21-teardown.jpg": {
+      "drive_id": "1zCMQchKOCFn0id6O0D0s-a54sSXWhRoF",
+      "sha256": "a98bbf13d980370442f4187d3c22a6f57b4f42b1004a522a47a1bdab1693e04b"
+    }
+  }
+}
