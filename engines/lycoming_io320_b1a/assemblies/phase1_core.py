@@ -18,7 +18,12 @@ from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod
 
 def _build_core(include_right_case: bool = True, crank_deg: float = 30.0) -> bd.Compound:
     children: list[bd.Shape] = [
-        build_crankcase(include_left=True, include_right=include_right_case, include_camshaft=True),
+        build_crankcase(
+            include_left=True,
+            include_right=include_right_case,
+            include_camshaft=True,
+            crank_deg=crank_deg,
+        ),
         build_crankshaft(crank_deg),
     ]
     for cyl_no in (1, 2, 3, 4):

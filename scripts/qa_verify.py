@@ -121,20 +121,107 @@ print(f"Wrote contact sheet: {out_path} ({sheet_w}x{sheet_h})")
     run_cmd([CAD_PY, "-c", script, payload, str(out_path), str(cols)])
 
 
+def stitch_fidelity_sheet(
+    ref_image: Path,
+    ref_label: str,
+    cad_image: Path,
+    cad_label: str,
+    out_path: Path,
+    crop_box: tuple[float, float, float, float] | None = None,
+) -> None:
+    """Create a crisp side-by-side comparison sheet: Source IPC Diagram (left) vs CAD Model (right)."""
+    script = """
+import sys, json
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+ref_p = Path(sys.argv[1])
+ref_lbl = sys.argv[2]
+cad_p = Path(sys.argv[3])
+cad_lbl = sys.argv[4]
+out_p = Path(sys.argv[5])
+crop = json.loads(sys.argv[6])
+
+ref_im = Image.open(ref_p).convert("RGB")
+if crop:
+    rw, rh = ref_im.size
+    ref_im = ref_im.crop((int(crop[0]*rw), int(crop[1]*rh), int(crop[2]*rw), int(crop[3]*rh)))
+
+cad_im = Image.open(cad_p).convert("RGB")
+
+target_h = 720
+target_w = 880
+
+def fit_panel(im):
+    im_copy = im.copy()
+    im_copy.thumbnail((target_w, target_h), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (target_w, target_h), (255, 255, 255))
+    ox = (target_w - im_copy.width) // 2
+    oy = (target_h - im_copy.height) // 2
+    canvas.paste(im_copy, (ox, oy))
+    return canvas
+
+p1 = fit_panel(ref_im)
+p2 = fit_panel(cad_im)
+
+pad = 28
+header_h = 46
+label_h = 38
+sheet_w = 2 * target_w + 3 * pad
+sheet_h = header_h + target_h + label_h + 2 * pad
+
+sheet = Image.new("RGB", (sheet_w, sheet_h), (240, 238, 232))
+draw = ImageDraw.Draw(sheet)
+
+try:
+    font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
+    font_lbl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+except Exception:
+    font_title = ImageFont.load_default()
+    font_lbl = font_title
+
+draw.text((pad, 12), "SIDE-BY-SIDE FIDELITY AUDIT: IPC SOURCE vs. PARAMETRIC CAD", fill=(22, 26, 32), font=font_title)
+
+y0 = header_h + pad // 2
+sheet.paste(p1, (pad, y0))
+sheet.paste(p2, (2 * pad + target_w, y0))
+
+draw.rectangle([pad, y0, pad + target_w, y0 + target_h], outline=(180, 180, 180), width=2)
+draw.rectangle([2 * pad + target_w, y0, 2 * pad + 2 * target_w, y0 + target_h], outline=(180, 180, 180), width=2)
+
+draw.text((pad + 6, y0 + target_h + 8), ref_lbl, fill=(30, 32, 36), font=font_lbl)
+draw.text((2 * pad + target_w + 6, y0 + target_h + 8), cad_lbl, fill=(30, 32, 36), font=font_lbl)
+
+out_p.parent.mkdir(parents=True, exist_ok=True)
+sheet.save(out_p)
+print(f"Wrote fidelity sheet: {out_p} ({sheet_w}x{sheet_h})")
+"""
+    run_cmd([
+        CAD_PY, "-c", script,
+        str(ref_image), ref_label,
+        str(cad_image), cad_label,
+        str(out_path), json.dumps(list(crop_box) if crop_box else None),
+    ])
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify text-to-cad model + reopened GLB QA.")
+    parser = argparse.ArgumentParser(description="Verify text-to-cad model + reopened GLB QA + IPC fidelity sheet.")
     parser.add_argument("script", help="Path to model script relative to repo root")
     parser.add_argument("model_name", help="Name of @model function to verify")
     parser.add_argument("--engine", default="io320_b1a", help="Export filename prefix")
     parser.add_argument("--tolerance", type=float, default=0.05, help="GLB mesh chord tolerance (mm)")
     parser.add_argument("--angle", type=float, default=10.0, help="GLB angular deviation (deg)")
     parser.add_argument("--skip-step", action="store_true", help="Skip STEP export")
+    parser.add_argument("--ref-image", type=str, default=None, help="Path to IPC source figure PNG/JPG for side-by-side comparison")
+    parser.add_argument("--ref-cam", type=str, default="35:25", help="Camera angle matching --ref-image (e.g. '35:25' or '145:25')")
+    parser.add_argument("--ref-label", type=str, default="IPC Reference Figure", help="Caption for the IPC reference panel")
+    parser.add_argument("--ref-crop", type=str, default=None, help="Normalized crop box 'x0,y0,x1,y1' for IPC figure")
     args = parser.parse_args()
 
     # Ensure server is running
     subprocess.run([CAD_BIN, "server", "start"], capture_output=True)
 
-    print(f"[1/4] Running cad model build: {args.script}::{args.model_name}")
+    print(f"[1/5] Running cad model build: {args.script}::{args.model_name}")
     res = run_cmd([CAD_BIN, "run", args.script])
     print(res.stdout.strip())
     models = parse_model_ids(res.stdout)
@@ -156,7 +243,7 @@ def main() -> None:
     glb_path = glb_dir / f"{args.engine}_{args.model_name}.glb"
     step_path = step_dir / f"{args.engine}_{args.model_name}.step"
 
-    print(f"[2/4] Exporting GLB -> {glb_path}")
+    print(f"[2/5] Exporting GLB -> {glb_path}")
     run_cmd([
         CAD_BIN, "model", "export", model_id, str(glb_path),
         "--tolerance", str(args.tolerance), "--angle", str(args.angle),
@@ -165,7 +252,7 @@ def main() -> None:
         print(f"      Exporting STEP -> {step_path}")
         run_cmd([CAD_BIN, "model", "export", model_id, str(step_path)])
 
-    print("[3/4] Rendering native orthogonal + preview snapshots...")
+    print("[3/5] Rendering native orthogonal + preview snapshots...")
     ortho_views = [
         ("Studio Preview (Iso)", "iso", ["--preview"]),
         ("Front (+X -> -X / -Y)", "front", []),
@@ -185,7 +272,7 @@ def main() -> None:
     ortho_sheet = qa_dir / "orthogonal_sheet.png"
     stitch_contact_sheet(ortho_panels, ortho_sheet, cols=3)
 
-    print("[4/4] Reopening exported GLB for visual verification...")
+    print("[4/5] Reopening exported GLB for visual verification...")
     glb_views = [
         ("Reopened GLB / Front Left", "35:25", ["--preview"]),
         ("Reopened GLB / Front Right", "325:25", ["--preview"]),
@@ -202,6 +289,35 @@ def main() -> None:
         glb_panels.append((label, p))
     glb_sheet = qa_dir / "reopened_glb_sheet.png"
     stitch_contact_sheet(glb_panels, glb_sheet, cols=2)
+
+    fidelity_sheet: Path | None = None
+    if args.ref_image:
+        print(f"[5/5] Generating Side-by-Side IPC Fidelity Sheet against {args.ref_image}...")
+        ref_path = Path(args.ref_image)
+        if not ref_path.exists():
+            print(f"[ERROR] Reference image not found: {ref_path}", file=sys.stderr)
+            sys.exit(1)
+        cad_match_png = qa_dir / "glb_ref_match.png"
+        run_cmd([
+            CAD_BIN, "glb", "snapshot", str(glb_path), str(cad_match_png),
+            f"--camera={args.ref_cam}", "--width", "960", "--height", "720", "--preview",
+        ])
+        crop_box = None
+        if args.ref_crop:
+            vals = [float(v.strip()) for v in args.ref_crop.split(",")]
+            if len(vals) == 4:
+                crop_box = (vals[0], vals[1], vals[2], vals[3])
+        fidelity_sheet = qa_dir / "fidelity_comparison.png"
+        stitch_fidelity_sheet(
+            ref_image=ref_path,
+            ref_label=args.ref_label,
+            cad_image=cad_match_png,
+            cad_label=f"Our CAD Model ({args.model_name}, cam {args.ref_cam})",
+            out_path=fidelity_sheet,
+            crop_box=crop_box,
+        )
+    else:
+        print("[5/5] No --ref-image supplied; skipped side-by-side IPC fidelity sheet.")
 
     summary = {
         "script": args.script,
@@ -225,6 +341,7 @@ def main() -> None:
         ),
         "orthogonal_sheet": str(ortho_sheet),
         "reopened_glb_sheet": str(glb_sheet),
+        "fidelity_comparison": str(fidelity_sheet) if fidelity_sheet else None,
     }
     summary_path = qa_dir / "qa_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2) + "\n")

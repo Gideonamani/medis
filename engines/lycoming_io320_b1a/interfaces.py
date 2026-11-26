@@ -110,7 +110,29 @@ SUMP_FLANGE_HALF_WIDTH_Y = 98.0                        # 196 mm wide mating rim
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR + 6.0             # -432.0 mm
 SUMP_FLANGE_X_MAX = -76.0                              # Behind nose starter area
 
-TOP_SPINE_BOLT_XS: tuple[float, ...] = (-96.0, -158.0, -220.0, -282.0, -344.0, -406.0)
+TOP_SPINE_BOLT_XS: tuple[float, ...] = (-104.0, -162.0, -220.0, -278.0, -336.0, -394.0)
+NOSE_SPINE_BOLT_XZS: tuple[tuple[float, float], ...] = (
+    (-32.0, 68.0),
+    (-64.0, 104.0),
+)
+
+# ----------------------------------------------------------------------
+# Rear Timing & Accessory Drive Gear Train (PC-O-320-B1A Figs 4 & 5)
+# Exact 2:1 crank-to-cam mesh at center distance = S.camshaft_z (106.0 mm)
+# ----------------------------------------------------------------------
+CRANK_GEAR_TEETH = 24
+CAM_GEAR_TEETH = 48
+GEAR_MODULE = S.camshaft_z / (0.5 * (CRANK_GEAR_TEETH + CAM_GEAR_TEETH))  # 2.9444 mm
+CRANK_GEAR_PD = CRANK_GEAR_TEETH * GEAR_MODULE                            # 70.667 mm
+CAM_GEAR_PD = CAM_GEAR_TEETH * GEAR_MODULE                                # 141.333 mm
+IDLER_GEAR_TEETH = 26
+IDLER_GEAR_PD = IDLER_GEAR_TEETH * GEAR_MODULE                            # 76.556 mm
+IDLER_CENTER_DIST = 0.5 * (CRANK_GEAR_PD + IDLER_GEAR_PD)                 # 73.611 mm
+# Two symmetric crankshaft idler gears (P/N 74996) meshing with crank gear at -26 deg below horizontal
+IDLER_GEAR_CENTERS_YZ: tuple[tuple[float, float], ...] = (
+    (+IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),
+    (-IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),
+)
 
 # No. 2 Dynafocal Mount Lugs at Rear of Crankcase (4 corners, 18° focal cant)
 DYNAFOCAL_MOUNT_POINTS: list[tuple[float, float, float]] = [

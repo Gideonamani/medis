@@ -51,7 +51,18 @@ def main() -> None:
             actual_rod_len = math.hypot(wrist_y - pin_y, -pin_z)
             assert abs(actual_rod_len - S.conrod_length) < 1e-6
 
-    print(f"[PASS] All IO-320-B1A spec & kinematic checks passed ({len(SPEC)} evidence-tagged claims, disp={disp_ci:.2f} cu in).")
+    # 6. Rear gear train mesh invariants (2:1 crank->cam + dual crank idler gears)
+    assert abs(0.5 * (I.CRANK_GEAR_PD + I.CAM_GEAR_PD) - S.camshaft_z) < 1e-6
+    assert I.CAM_GEAR_TEETH == 2 * I.CRANK_GEAR_TEETH
+    for iy, iz in I.IDLER_GEAR_CENTERS_YZ:
+        dist_crank = math.hypot(iy, iz)
+        assert abs(dist_crank - 0.5 * (I.CRANK_GEAR_PD + I.IDLER_GEAR_PD)) < 1e-6
+        dist_cam = math.hypot(iy, iz - S.camshaft_z)
+        assert dist_cam > 0.5 * (I.CAM_GEAR_PD + I.IDLER_GEAR_PD) + 15.0
+    i0, i1 = I.IDLER_GEAR_CENTERS_YZ
+    assert math.hypot(i0[0] - i1[0], i0[1] - i1[1]) > I.IDLER_GEAR_PD + 15.0
+
+    print(f"[PASS] All IO-320-B1A spec, gear-mesh & kinematic checks passed ({len(SPEC)} evidence-tagged claims, disp={disp_ci:.2f} cu in).")
 
 
 if __name__ == "__main__":
