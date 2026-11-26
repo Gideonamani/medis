@@ -1,0 +1,49 @@
+# Champion Slick 4373 magneto research and CAD brief
+
+Research in progress. Target an independently explorable educational assembly with an exterior, a cutaway, and an exploded view. Model one component in local coordinates and instantiate it separately at the left and right accessory-case stations.
+
+## Identity and applicability
+
+Lycoming SI 1443T Table 1 lists Champion Slick 4373 for both positions of the IO-320-B1A. The starred row excludes engines equipped with aftermarket turbocharger kits. Lycoming's engine configuration entries also list two 4373 units. Treat the 4370 from the earlier vision as a comparison. The historical parts catalog and current replacement applicability answer different questions. Still reconcile PC-303 effectivity and the engine installation drawing for drive gears, spacers, gaskets, retainers, accessory-case datums, and harness fit.
+
+- [Lycoming SI 1443T, Table 1 and notes](https://www.lycoming.com/publications/service-instruction-no-1443-t)
+- [Lycoming IO-320-B1A configuration](https://www.lycoming.com/engines/9387)
+- [Drive copy of PC-303](https://drive.google.com/file/d/1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F/view)
+- [IO-320 operator's manual and installation drawings](https://drive.google.com/file/d/1SLZlcsdVaw_V0FmJqUIz6dojKpd-tCwO/view)
+
+## Primary component documentation
+
+[Champion L-1363J, corrected April 2021](https://www.championaerospace.com/pdfs/techdocs/F1100/L-1363J_corrected%2020210420.pdf) is the component reference. Use §1.2 for function, §3.3.9 and Figures 3.3.9/3.3.9A for the distributor, §11.1 p. 11-2 for the exploded assembly, §11.2 sheet 2 p. 11-4 for the 4373 parts column, and §12.4 Figure 1 for frame sections. The §11.2 table identifies M3529 as the 4373 impulse coupling assembly and M3062 as the oil seal. Audit the remaining callouts against the 4373 column before assigning identities.
+
+The engine accessory drive turns a permanent-magnet rotor. Breaker points and a condenser work with the primary coil circuit, and the secondary supplies the high-voltage pulse. A geared distributor directs the pulse to successive harness outputs. Champion describes four sparks per 720° of crank rotation for the four-cylinder series. During cranking the impulse coupling delays ignition and releases stored spring energy to spin the rotor through the firing event. Represent cranking and normal running as separate viewer modes. Verify installed phase and terminal-to-cylinder mapping against applicable Lycoming and harness evidence before synchronizing the viewer to the crankshaft.
+
+## Physical references and coverage
+
+| Reference | Use and limitations |
+| --- | --- |
+| [Used 4373, serial 94110037](https://www.ebay.com/itm/135601745777) | Model-specific listing with multiple nameplate, case and shaft views. Preserve individual image provenance and inspect for wear before tracing contours. |
+| [Reclaimed Aero Parts 4373 listing](https://reclaimedaeroparts.com/product/slick-magneto-set-of-2-rh-lh-lh-with-impulse-coupling-model%EF%BC%9A-4373-s%E2%81%84n%EF%BC%9A-97031744-00101006/) | Candidate for exterior comparisons. Seller's pair description needs reconciliation with the individual plates. |
+| [El Salvador AAC investigation report 95207](https://www.aac.gob.sv/wp-content/uploads/download-manager-files/Informe%20Final%20N%2095207.pdf) | Attached examination p. 4 of 15 shows a 4373 marked 01020668. Use the photo to corroborate the nameplate and case finish. |
+| [NTSB materials report 12-138](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Materials+Laboratory+Factual+Report+12-138+%2811+embedded+images%29-Master.PDF&ID=40389336) | 4370 and 4371 comparison photos. Useful for visual context and component recognition only. |
+| [Champion 4373 retail listing](https://www.aircraftspruce.com/catalog/pnpages/07-26965.php) | The retailer flags the image as potentially representative of the series. Use as orientation only. |
+
+Coverage still needed: scale-bearing drive face and pilot, orthogonal sides and housing seam, harness end with terminal identification, and exact-model disassembled views of the impulse coupling, rotor and winding, breaker cavity, and distributor. Inspect the manufacturer plates alongside photos. Record the view, exact model/serial when visible, source, and whether size is recoverable for every archived image. Retain source links where reuse rights are unclear.
+
+## Dimensions and materials
+
+| Parameter | Inches | Millimetres | Evidence | Locator and scope |
+| --- | --- | --- | --- | --- |
+| Distributor support bushing ID | 0.246 +0.002/−0.001 | 6.2484 +0.0508/−0.0254 | documented | L-1363J §3.3.9, p. 3-8. Service inspection dimension. |
+| Mount pilot diameter and flange offset | — | — | unresolved | Need a calibrated 4373 specimen or applicable drawing. |
+| Overall envelope and shaft protrusion | — | — | unresolved | Need scaled orthogonal references and the correct mounting stack. |
+| Harness attachment and ground terminal positions | — | — | unresolved | Use end view and applicable harness documentation. |
+
+L-1363J §3.3.9 identifies bronze Oilite bushings, brass distributor posts, and a change from a copper to a Monel distributor gear electrode finger. Choose an explicit historical or later configuration before assigning that finish. §3.3.10 identifies a carbon brush. The observed dark exterior finish is visual evidence. Housing alloy and coating, shaft and spring grades, magnet composition, and distributor resin remain unresolved. Keep inferred appearance separate from material claims.
+
+## Interfaces and build sequence
+
+Use the center of the shaft on the mounting face as the proposed local origin. Let local +Z run from the drive end toward the harness end and establish roll from a verified clocking feature. Review the mount face, pilot, hold-down features, drive axis and coupling envelope, harness attachment and four high-voltage outputs, and P-lead connection. Keep the two engine-side transformations in the IO-320 installation definition once their datums are verified.
+
+Using the [upstream text-to-cad skill](https://github.com/earthtojake/text-to-cad/blob/main/skills/cad/SKILL.md) and its [CAD brief reference](https://github.com/earthtojake/text-to-cad/blob/main/skills/cad/references/cad-brief.md), start with an evidence-backed housing and mounting envelope. Then add separately labeled rotor, coupling, coil, breaker/condenser, and distributor groups for sectioning, selection, and animation. Verify scale, axis alignment, solids, and intentional contacts, and visually inspect the reopened GLB from the drive and harness ends and in section.
+
+[Drive component folder](https://drive.google.com/drive/folders/1fVPZfcB1H2wLiGxysTTEBSPFZwtlcXIj) holds the research handoff and is the destination for future component media. Store original references and generated visualizations in separate subfolders when those files are available.
