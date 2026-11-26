@@ -66,6 +66,14 @@
       "pages": 24,
       "sha256": "7df365f49fc9a81d99f081cc13e39637b64d5cbc24906b1b16229312193a477d",
       "bytes": 649585
+    },
+    "O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf": {
+      "drive_id": "19POiD03APPvtQ-fADhdGK3lbK9ZEtxq2",
+      "doc_no": "PC-O-320-B1A",
+      "pages": 71,
+      "bytes": 4612705,
+      "sha256": "23239da3e7ec45154b112e942a25b779f3609a2794db08c68e1c71eac996786d",
+      "applicability": "similar-engine (O-320-B1A carbureted; shares crankcase, crankshaft, cylinder & valvetrain drawings in vector ATA-100 format)"
     }
   },
   "subfolders": {
