@@ -51,7 +51,7 @@ def parse_model_ids(output: str) -> dict[str, dict[str, str]]:
     models: dict[str, dict[str, str]] = {}
     current: str | None = None
     for line in output.splitlines():
-        m_built = re.search(r"built\s+\S+::(\w+)\s+", line)
+        m_built = re.search(r"(?:built|took)\s+\S+::(\w+)\s+", line)
         if m_built:
             current = m_built.group(1)
             models[current] = {}
@@ -187,17 +187,17 @@ def main() -> None:
 
     print("[4/4] Reopening exported GLB for visual verification...")
     glb_views = [
-        ("Reopened GLB / Front Left", "35:25"),
-        ("Reopened GLB / Front Right", "-35:25"),
-        ("Reopened GLB / Rear Iso", "145:25"),
-        ("Reopened GLB / Bottom", "0:-89"),
+        ("Reopened GLB / Front Left", "35:25", ["--preview"]),
+        ("Reopened GLB / Front Right", "325:25", ["--preview"]),
+        ("Reopened GLB / Rear Iso", "145:25", ["--preview"]),
+        ("Reopened GLB / Bottom", "bottom", ["--display", "shaded"]),
     ]
     glb_panels: list[tuple[str, Path]] = []
-    for idx, (label, cam) in enumerate(glb_views):
+    for idx, (label, cam, extra) in enumerate(glb_views):
         p = qa_dir / f"glb_view_{idx}.png"
         run_cmd([
-            CAD_BIN, "mesh", "snapshot", str(glb_path), str(p),
-            "--camera", cam, "--width", "800", "--height", "600", "--preview",
+            CAD_BIN, "glb", "snapshot", str(glb_path), str(p),
+            f"--camera={cam}", "--width", "800", "--height", "600", *extra,
         ])
         glb_panels.append((label, p))
     glb_sheet = qa_dir / "reopened_glb_sheet.png"
