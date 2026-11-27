@@ -3,7 +3,10 @@
 PC-303 Figures 9 and 10 locate the casting, pump 78528, impellers 78532
 and 60746, and shaft 61174. The 60294-7 overhaul manual provides the
 service grouping. Rear pad pattern and all model dimensions remain
-illustrative. Pump cavity and ports show topology, not verified flow passages.
+illustrative. Triangular mounting ears and twin machined cavity openings
+follow the identified pump body photo.
+https://safeskiesparts.com/products/lycoming-oil-pump-housing-78528-0520-21
+Pump cavity and ports show topology, not verified flow passages.
 https://www.lycoming.com/content/parts-catalog-io-aio-lio-aeio-320
 https://drive.google.com/file/d/1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy/view
 """
@@ -37,6 +40,9 @@ def build_accessory(exploded=False):
     case = bd.extrude(perimeter, amount=9)
     skirt = bd.Pos(Z=9) * bd.extrude(perimeter - inner, amount=18)
     case += skirt
+    for x, width, y in ((-92, 7, -20), (92, 7, -20), (0, 9, 46)):
+        rib = bd.Pos(x,y,9) * bd.extrude(bd.RectangleRounded(width,52,3), amount=8)
+        case += rib
     for index, (x, y, od, bore) in enumerate(PADS):
         case += bd.Pos(x, y) * cylinder(od, -8-index%2*3, 10+index%2*3)
         case -= bd.Pos(x, y) * cylinder(bore, -15, 26)
@@ -48,7 +54,16 @@ def build_accessory(exploded=False):
         case += boss * cylinder(13, 0, 19)
         case -= boss * cylinder(6, -1, 22)
     case -= cylinder(41, -2, 14)
-    body = bd.Pos(0, -38, 15) * bd.extrude(bd.RectangleRounded(84, 61, 11), amount=25)
+    pump_profile = bd.Polygon(
+        (-47,-58),(-37,-69),(10,-65),(32,-58),(44,-44),
+        (49,-38),(44,-31),(32,-21),(9,-10),(-27,-10),(-44,-19),(-49,-30),
+        align=None,
+    )
+    body = bd.Pos(Z=15) * bd.extrude(pump_profile, amount=25)
+    body = bd.fillet(body.edges().filter_by(bd.Axis.Z), 3.0)
+    pump_holes = ((-35,-20),(-35,-58),(43,-38))
+    for x,y in pump_holes:
+        body -= bd.Pos(x,y)*cylinder(7.5,13,29)
     pump_shift = 29 if exploded else 0
     parts = [("rear_accessory_casting", case, CAST)]
     for index, x in enumerate((-18, 18)):
@@ -60,8 +75,8 @@ def build_accessory(exploded=False):
                       pocket * bd.Rot(Z=index*15) * bd.Pos(Z=20+pump_shift) * rotor, STEEL))
         parts.append((f"impeller_shaft_{index}", pocket * cylinder(10, 12+pump_shift, 24), STEEL))
     parts.append(("78528_pump_body", bd.Pos(Z=pump_shift)*body, CAST))
-    for index, x in enumerate((-33, 33)):
-        parts.append((f"pump_retainer_{index}", bd.Pos(x,-38)*ring(12,6,39+pump_shift,4), STEEL))
+    for index, (x,y) in enumerate(pump_holes):
+        parts.append((f"pump_retainer_{index}", bd.Pos(x,y)*ring(12,7.5,40+pump_shift,2), STEEL))
     return compound(parts, "Accessory housing and oil pump study")
 
 
