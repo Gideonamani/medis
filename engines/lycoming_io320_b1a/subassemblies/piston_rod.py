@@ -33,7 +33,7 @@ def build_conrod_unit() -> bd.Compound:
     r_big_bore = S.conrod_big_end_bore / 2.0  # 29.048 mm
     r_pin_crank = S.crankpin_dia / 2.0      # 26.9875 mm
     r_big_od = r_big_bore + 8.5             # 37.55 mm
-    w_big = S.conrod_big_end_width          # 35.4 mm
+    w_big = S.conrod_big_end_width
 
     r_small_id = S.piston_pin_dia / 2.0     # 14.28 mm
     r_small_bush_od = r_small_id + 2.4      # 16.68 mm
@@ -282,10 +282,10 @@ def build_piston_rod_at_cylinder(
         rod_length_mm=S.conrod_length,
     )[cyl_number]
 
-    # Exact crankpin coordinates at `global_crank_deg` (CW viewed from rear = -X rot)
+    # Exact crankpin coordinates at `global_crank_deg` (CW viewed from rear = +X rot)
     # At global_crank_deg = 0: crankpin is at st.crankpin_vec_yz = (py0, pz0)
     py0, pz0 = st.crankpin_vec_yz
-    ang_rot = math.radians(-global_crank_deg)
+    ang_rot = math.radians(I.CRANK_ROTATION_SIGN * global_crank_deg)
     pin_y = py0 * math.cos(ang_rot) - pz0 * math.sin(ang_rot)
     pin_z = py0 * math.sin(ang_rot) + pz0 * math.cos(ang_rot)
 

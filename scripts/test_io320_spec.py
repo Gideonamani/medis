@@ -29,8 +29,8 @@ def main() -> None:
     assert 3.8 < rear_wall < 4.2, f"Rear thick-wall bearing unexpected: {rear_wall:.3f} mm"
 
     # 4. Same-bank bore spacing clears spigot openings
-    assert abs(I.X_CYL3 - I.X_CYL1) > S.crankcase_cyl_spigot_bore + 20.0
-    assert abs(I.X_CYL4 - I.X_CYL2) > S.crankcase_cyl_spigot_bore + 20.0
+    assert abs(I.X_CYL3 - I.X_CYL1) >= S.crankcase_cyl_spigot_bore + 20.0
+    assert abs(I.X_CYL4 - I.X_CYL2) >= S.crankcase_cyl_spigot_bore + 20.0
     assert abs((I.X_CYL1 - I.X_CYL2) - (I.X_CYL3 - I.X_CYL4)) < 1e-6
 
     # 5. Full 720-degree 4-stroke kinematic check
@@ -42,7 +42,7 @@ def main() -> None:
             assert phases == {"POWER", "EXHAUST", "INTAKE", "COMPRESS"}, f"At {deg} deg got {phases}"
         for cyl_no, st in I.CYLINDERS.items():
             py0, pz0 = st.crankpin_vec_yz
-            ang_rot = math.radians(-deg)
+            ang_rot = math.radians(I.CRANK_ROTATION_SIGN * deg)
             pin_y = py0 * math.cos(ang_rot) - pz0 * math.sin(ang_rot)
             pin_z = py0 * math.sin(ang_rot) + pz0 * math.cos(ang_rot)
             dz = -pin_z

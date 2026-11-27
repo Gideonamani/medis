@@ -1,5 +1,7 @@
 # Research Dossier 01 — Core Datums, Crankcase, Crankshaft, Connecting Rod & Piston (`Lycoming IO-320-B1A`)
 
+The [crankshaft and camshaft dossier](04_crankshaft_and_camshaft.md) supersedes the shaft geometry, gear topology and propeller bushing estimates below.
+
 ## 1. Engine Applicability & OEM Part Numbers
 
 - **Engine**: Lycoming **IO-320-B1A** (wide cylinder flange, 4-cylinder horizontally opposed, air-cooled, direct-drive, 160 HP @ 2700 RPM, 8.5:1 CR, firing order `1-3-2-4`, CW rotation viewed from rear).

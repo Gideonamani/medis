@@ -13,13 +13,15 @@ from cad import model
 
 from engines.lycoming_io320_b1a.subassemblies.crankcase import build_crankcase
 from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from engines.lycoming_io320_b1a.subassemblies.timing_train import build_timing_idlers
 from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
 
 
 def _build_core(include_right_case: bool = True, crank_deg: float = 30.0) -> bd.Compound:
     children: list[bd.Shape] = [
-        build_crankcase(include_left=True, include_right=include_right_case, include_camshaft=True),
+        build_crankcase(include_left=True, include_right=include_right_case, include_camshaft=True, crank_deg=crank_deg),
         build_crankshaft(crank_deg),
+        build_timing_idlers(crank_deg),
     ]
     for cyl_no in (1, 2, 3, 4):
         children.append(build_piston_rod_at_cylinder(cyl_no, crank_deg))

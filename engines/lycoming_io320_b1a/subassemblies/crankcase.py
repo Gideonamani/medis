@@ -25,101 +25,10 @@ from core.materials import Palette
 from core.primitives import label_shape, threaded_stud
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.subassemblies.camshaft import build_camshaft, cam_lobes
+from engines.lycoming_io320_b1a.subassemblies.timing_gears import add_axial_round
 
 SYSTEM_TAG = "core_structure"
-
-
-def _cam_lobe(x_center: float, angle_deg: float, width: float = 15.0) -> bd.Part:
-    """Build a sculpted pear-shaped cam lobe along X centered at (x_center, 0, cam_z)."""
-    r_base = 17.5
-    r_nose = 9.5
-    lift = 10.5
-    offset = lift + r_base - r_nose
-    rad = math.radians(angle_deg)
-    ny = offset * math.cos(rad)
-    nz = S.camshaft_z + offset * math.sin(rad)
-    with bd.BuildPart() as bp:
-        plane = bd.Plane.YZ.offset(x_center - width / 2.0)
-        with bd.BuildSketch(plane):
-            with bd.Locations((0.0, S.camshaft_z)):
-                bd.Circle(radius=r_base)
-            with bd.Locations((ny, nz)):
-                bd.Circle(radius=r_nose)
-            bd.make_hull()
-        bd.extrude(amount=width)
-    return bp.part
-
-
-@memo
-def build_camshaft() -> bd.Compound:
-    """Build the Lycoming 76098 overhead camshaft seated at Z = +106 mm."""
-    r_j = S.camshaft_journal_dia / 2.0   # 14.2875 mm
-    x_front = -86.0
-    x_rear = I.X_TIMING_GEAR_CENTER - 6.0
-    length = x_front - x_rear
-
-    with bd.BuildPart() as cam_bp:
-        # Main shaft body
-        with bd.BuildSketch(bd.Plane.YZ.offset(x_rear)):
-            with bd.Locations((0.0, S.camshaft_z)):
-                bd.Circle(radius=r_j - 2.0)
-        bd.extrude(amount=length)
-
-        # 3 bearing journals aligned with Front, Center, Rear crankcase bulkheads
-        for x0, x1 in (
-            (I.X_FRONT_MAIN_END, -86.0),
-            (I.X_CENTER_MAIN_END, I.X_CENTER_MAIN_START),
-            (I.X_REAR_MAIN_END, I.X_REAR_MAIN_START),
-        ):
-            with bd.BuildSketch(bd.Plane.YZ.offset(x0)):
-                with bd.Locations((0.0, S.camshaft_z)):
-                    bd.Circle(radius=r_j)
-            bd.extrude(amount=x1 - x0)
-
-        # 6 cam lobes (Lycoming 4-cyl shares intake lobes across opposing pairs, separate exhaust)
-        # Modeled cleanly at each tappet station along X
-        lobe_specs = [
-            (I.X_CYL1 + I.TAPPET_BOSS_DX[0], 30.0),
-            (I.X_CYL1 + I.TAPPET_BOSS_DX[1], 150.0),
-            (I.X_CYL2 + I.TAPPET_BOSS_DX[1], 240.0),
-            (I.X_CYL3 + I.TAPPET_BOSS_DX[0], 120.0),
-            (I.X_CYL3 + I.TAPPET_BOSS_DX[1], 300.0),
-            (I.X_CYL4 + I.TAPPET_BOSS_DX[1], 210.0),
-        ]
-        for lx, lang in lobe_specs:
-            bd.add(_cam_lobe(lx, lang, width=15.0))
-
-    cam_solid = label_shape(cam_bp.part, "camshaft_76098", Palette.MACHINED_STEEL)
-
-    # Rear camshaft timing gear (2:1 ratio -> 52 teeth, pitch dia ~132 mm? Actually mates crank gear at Z=0..106 -> sum of radii = 106 mm!)
-    # Gear center distance = 106 mm -> crank gear r = 35.33 mm (D=70.67), cam gear r = 70.67 mm (D=141.33, 2:1!)
-    cam_gear_pd = 140.0
-    teeth = 52
-    r_p = cam_gear_pd / 2.0
-    mod = cam_gear_pd / teeth
-    r_root = r_p - 1.15 * mod
-    r_tip = r_p + 0.9 * mod
-    tw = 0.46 * (math.pi * cam_gear_pd / teeth)
-    with bd.BuildPart() as gear_bp:
-        plane = bd.Plane.YZ.offset(I.X_TIMING_GEAR_CENTER - 6.0)
-        with bd.BuildSketch(plane):
-            with bd.Locations((0.0, S.camshaft_z)):
-                bd.Circle(radius=r_root)
-                for i in range(teeth):
-                    ang = i * (360.0 / teeth)
-                    rad = math.radians(ang)
-                    with bd.Locations((r_p * math.cos(rad), r_p * math.sin(rad))):
-                        bd.Rectangle(2.0 * (r_tip - r_root), tw, rotation=ang)
-                # 4 lightening holes in cam gear web
-                for i in range(4):
-                    ang = math.radians(45.0 + i * 90.0)
-                    with bd.Locations((40.0 * math.cos(ang), 40.0 * math.sin(ang))):
-                        bd.Circle(radius=14.0, mode=bd.Mode.SUBTRACT)
-                bd.Circle(radius=12.0, mode=bd.Mode.SUBTRACT)
-        bd.extrude(amount=12.0)
-    cam_gear = label_shape(gear_bp.part, "camshaft_timing_gear", Palette.FORGED_STEEL)
-
-    return bd.Compound(label="io320_b1a_camshaft_76098", children=[cam_solid, cam_gear])
 
 
 @memo
@@ -233,8 +142,7 @@ def _build_crankcase_monolith() -> bd.Part:
         #    (Matching real crankcase_lyc_4cyl_real.jpg!)
         # --------------------------------------------------------------
         for cyl_no, st in I.CYLINDERS.items():
-            for dx in I.TAPPET_BOSS_DX:
-                tx = st.x + dx
+            for tx in I.tappet_stations(st):
                 # Cylindrical cast boss extending outward from upper crankcase shoulder
                 y_in = st.bank_sign * 46.0
                 y_out = st.bank_sign * (deck_y + 10.0)
@@ -254,20 +162,21 @@ def _build_crankcase_monolith() -> bd.Part:
 
         # --------------------------------------------------------------
         # 8. Hollow Internal Crank Bays (leaving 3 solid Main Bearing Bulkheads!)
-        #    Bay 1 (Cyls 1 & 2): X = -100 to -218
-        #    Bay 2 (Cyls 3 & 4): X = -266 to -384
+        #    Open up to the journal shoulders so the forged cheeks clear the bulkheads.
         # --------------------------------------------------------------
-        for bx_rear, bx_front in ((-218.0, -100.0), (-384.0, -266.0)):
+        for bx_rear, bx_front in (
+            (I.X_CENTER_MAIN_START, I.X_FRONT_MAIN_END),
+            (I.X_REAR_MAIN_START, I.X_CENTER_MAIN_END),
+        ):
             with bd.BuildSketch(bd.Plane.YZ.offset(bx_rear)):
                 bd.RectangleRounded(176.0, 178.0, radius=32.0)
             bd.extrude(amount=bx_front - bx_rear, mode=bd.Mode.SUBTRACT)
 
         # Open underside into oil sump across both bays
         with bd.BuildSketch(bd.Plane.XY.offset(z_sump - 2.0)):
-            with bd.Locations((-159.0, 0.0)):
-                bd.RectangleRounded(112.0, 148.0, radius=14.0)
-            with bd.Locations((-325.0, 0.0)):
-                bd.RectangleRounded(112.0, 148.0, radius=14.0)
+            for front, rear in ((I.X_CYL1, I.X_CYL2), (I.X_CYL3, I.X_CYL4)):
+                with bd.Locations(((front + rear) / 2, 0.0)):
+                    bd.RectangleRounded(112.0, 148.0, radius=14.0)
         bd.extrude(amount=60.0, mode=bd.Mode.SUBTRACT)
 
         # --------------------------------------------------------------
@@ -293,8 +202,15 @@ def _build_crankcase_monolith() -> bd.Part:
         # --------------------------------------------------------------
         with bd.BuildSketch(bd.Plane.YZ.offset(x_rear - 2.0)):
             with bd.Locations((0.0, cam_z)):
-                bd.Circle(radius=S.camshaft_journal_dia / 2.0 + 0.5)
-        bd.extrude(amount=-86.0 - (x_rear - 2.0), mode=bd.Mode.SUBTRACT)
+                bd.Circle(radius=(S.camshaft_journal_dia + S.cam_journal_case_diametral_clearance) / 2.0)
+        bd.extrude(amount=S.cam_front_x - (x_rear - 2.0), mode=bd.Mode.SUBTRACT)
+        # Relieve the cam tunnel only through the lobe sweeps, preserving the journal lands.
+        for x, _, _ in cam_lobes():
+            width = S.cam_lobe_width + S.cam_lobe_clearance
+            with bd.BuildSketch(bd.Plane.YZ.offset(x - width / 2)):
+                with bd.Locations((0.0, cam_z)):
+                    bd.Circle(S.cam_lobe_base_radius + S.cam_lobe_lift + S.cam_lobe_clearance)
+            bd.extrude(amount=width, mode=bd.Mode.SUBTRACT)
 
         # --------------------------------------------------------------
         # 11. Four Wide-Deck Circular Cylinder Spigot Openings (Ø140 mm)
@@ -312,8 +228,7 @@ def _build_crankcase_monolith() -> bd.Part:
             bd.extrude(amount=-y_span, mode=bd.Mode.SUBTRACT)
 
             # Cut pushrod shroud / tappet bores
-            for dx in I.TAPPET_BOSS_DX:
-                tx = st.x + dx
+            for tx in I.tappet_stations(st):
                 y_in = st.bank_sign * 14.0
                 y_out = st.bank_sign * (deck_y + 16.0)
                 y_lo = min(y_in, y_out)
@@ -322,6 +237,18 @@ def _build_crankcase_monolith() -> bd.Part:
                     with bd.Locations((tx, I.TAPPET_BOSS_Z_END)):
                         bd.Circle(radius=9.5)
                 bd.extrude(amount=-y_span, mode=bd.Mode.SUBTRACT)
+
+        # Rear idler shaft sockets and the sweep of the fuel-pump eccentric.
+        support_r = S.timing_idler_hub_radius
+        seat_depth = S.timing_idler_support_depth
+        add_axial_round(x_rear - 1, seat_depth + 1, support_r + 0.1,
+                        I.STARBOARD_IDLER_YZ, bd.Mode.SUBTRACT)
+        recessed_depth = S.timing_eccentric_width + seat_depth
+        add_axial_round(x_rear - 1, recessed_depth + 1, support_r + 0.1,
+                        I.PORT_IDLER_YZ, bd.Mode.SUBTRACT)
+        add_axial_round(x_rear - 1, S.timing_eccentric_width + 1,
+                        support_r + S.timing_eccentric_offset + 0.1,
+                        I.PORT_IDLER_YZ, bd.Mode.SUBTRACT)
 
         # Oil filler neck bore
         with bd.Locations((ofx, ofy, ofz)):
@@ -398,6 +325,8 @@ def build_crankcase(
     include_left: bool = True,
     include_right: bool = True,
     include_camshaft: bool = True,
+    *,
+    crank_deg: float = 0.0,
 ) -> bd.Compound:
     """Assemble the IO-320-B1A crankcase halves, main bearings, deck studs, and camshaft."""
     left_half, right_half = build_crankcase_halves()
@@ -410,7 +339,7 @@ def build_crankcase(
     if include_left and include_right:
         children.append(build_main_bearing_shells())
     if include_camshaft:
-        children.append(build_camshaft())
+        children.append(build_camshaft(crank_deg))
     return bd.Compound(label="io320_b1a_crankcase_LW13810", children=children)
 
 
