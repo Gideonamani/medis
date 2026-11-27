@@ -253,7 +253,9 @@ SPEC: dict[str, Claim] = {
         "Calibrated from kitplanes_case_split.jpg & airparts_1946_04/08 (114.14 mm = 4.494 in; matches 9-DP 15T/29T/30T gear train)",
     ),
     "camshaft_journal_dia": in_claim(
-        "camshaft_journal_dia", 1.125, REC, "Direct-drive Lycoming 4-cyl camshaft journal"
+        "camshaft_journal_dia", 1.375 - 0.003, DRV,
+        "Journals run directly in the 1.375 in crankcase cam bores (camshaft_case_bore) with ~0.003 in diametral clearance",
+        notes="Was 1.125 in (reconstructed), which left a 0.125 in radial gap in the 1.375 in case bore.",
     ),
     "camshaft_case_bore": in_claim(
         "camshaft_case_bore", 1.375, M, "Direct-drive Lycoming 4-cyl camshaft journal bore in crankcase (airparts_1946_04/08)"

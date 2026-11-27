@@ -303,13 +303,13 @@ def _capsule_uz_x(
 
 
 def _dynafocal_axis(side: int, is_upper: bool) -> bd.Vector:
-    """Unit vector pointing AFT-OUTWARD along the 18-deg Type 2 Dynafocal isolator axis."""
-    y_c = side * (147.5 if is_upper else 145.0)
-    z_c = 128.5 if is_upper else -116.2
-    rad_yz = math.hypot(y_c, z_c)
-    ang = math.radians(S.dynafocal_type2_cant_deg)  # 18.0 deg
-    uy, uz = y_c / rad_yz, z_c / rad_yz
-    return bd.Vector(-math.cos(ang), math.sin(ang) * uy, math.sin(ang) * uz).normalized()
+    """Unit vector pointing AFT-OUTWARD along the 18-deg Type 2 Dynafocal isolator axis
+    (the reverse of interfaces.DynafocalEar.axis)."""
+    return -bd.Vector(*I.dynafocal_ear(side, is_upper).axis).normalized()
+
+
+def _dynafocal_center(side: int, is_upper: bool) -> bd.Vector:
+    return bd.Vector(*I.dynafocal_ear(side, is_upper).center)
 
 
 # Shared sump perimeter bolt coordinates (used for BOTH scalloped rim ears & bolt holes!)
@@ -655,12 +655,12 @@ def _build_rear_accessory_flange_and_dynafocal(side: int) -> bd.Solid:
     # --- 3. Integral 18-deg No. 2 Dynafocal Corner Mount Bosses (FLUSH inside X = -506.0!) ---
     # Aft rim tip sits at X = -491.5 - 6.0*0.951 - 28*0.309 = -505.85 mm (<= -506.0 -> ZERO aft protrusion!)
     dyna_barrels: list[bd.Solid] = []
-    for is_upper, (u_c, z_c) in [(True, (147.5, +128.5)), (False, (147.0, -116.2))]:
+    for is_upper in (True, False):
         axis = _dynafocal_axis(side, is_upper)
-        center = bd.Vector(x_rear + 14.5, side * u_c, z_c)
-        p_fwd = center - axis * 14.5
-        p_aft = center + axis * 6.0
-        dyna_barrels.append(C.cyl_along(p_fwd, p_aft, 56.0))
+        center = _dynafocal_center(side, is_upper)
+        p_fwd = center - axis * I.DYNAFOCAL_BARREL_FWD
+        p_aft = center + axis * I.DYNAFOCAL_BARREL_AFT
+        dyna_barrels.append(C.cyl_along(p_fwd, p_aft, I.DYNAFOCAL_BARREL_OD))
         # Smooth drafted cast gusset collar blending mount barrel organically into corner ear & sump wall
         p_root_a = center - axis * 14.5
         cone_gusset = bd.Cone(34.0, 29.0, 14.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
@@ -982,7 +982,7 @@ def _build_internal_cavities(side: int) -> list[bd.Solid]:
     # Protect the lower dynafocal corner boss wall (Ø66 mm solid shield) so the lower dynafocal bore
     # NEVER breaches into the wet oil sump cavity — creates authentic curved solid rear sump corners!
     lo_axis = _dynafocal_axis(side, False)
-    lo_center = bd.Vector(x_rear + 14.5, side * 147.0, -116.2)
+    lo_center = _dynafocal_center(side, False)
     lo_dyna_shield = C.cyl_along(lo_center - lo_axis * 28.0, lo_center + lo_axis * 18.0, 66.0)
     cavities.append(C.cut_all(sump_loft, [lo_dyna_shield]))
 
@@ -1264,13 +1264,13 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
     holes.append(C.cyl_x(-14.0, +4.0, 6.5, y=side * u_side_ear, z=z_side_ear))
 
     # --- 7. Rear Flush-Integrated 18-deg No. 2 Dynafocal Through-Bores (100% OPEN past X=-506!) ---
-    for is_upper, (u_c, z_c) in [(True, (147.5, +128.5)), (False, (147.0, -116.2))]:
+    for is_upper in (True, False):
         axis = _dynafocal_axis(side, is_upper)
-        center = bd.Vector(x_rear + 14.5, side * u_c, z_c)
+        center = _dynafocal_center(side, is_upper)
         primary.append(C.fuse_all([
-            C.cyl_along(center - axis * 26.0, center + axis * 34.0, 28.0),
-            C.cyl_along(center + axis * 1.5, center + axis * 34.0, 40.0),
-            C.cyl_along(center - axis * 26.0, center - axis * 9.0, 40.0),
+            C.cyl_along(center - axis * 26.0, center + axis * 34.0, I.DYNAFOCAL_BORE_LAND),
+            C.cyl_along(center + axis * 1.5, center + axis * 34.0, I.DYNAFOCAL_COUNTERBORE),
+            C.cyl_along(center - axis * 26.0, center - axis * 9.0, I.DYNAFOCAL_COUNTERBORE),
         ]))
 
     # --- 8. Rear Accessory Face: Idler Shaft Bores, Plugs, Dowels & Perimeter Bolts ---
@@ -1945,7 +1945,7 @@ def build_crankcase_hardware() -> list[bd.Solid]:
         y_ist = iy_ul + 24.0 * math.cos(lobe_ang)
         z_ist = iz_ul + 24.0 * math.sin(lobe_ang)
         hw.append(style(
-            _make_chamfered_pin((x_rear + 19.0, y_ist, z_ist), (x_rear - 12.0, y_ist, z_ist), 7.90, chamfer=0.7),
+            _make_chamfered_pin((x_rear + 19.0, y_ist, z_ist), (x_rear - 3.6, y_ist, z_ist), 7.90, chamfer=0.7),  # ends in its STD-2168 nut, inside the idler-gear dish (camshaft.py)
             "Idler_Stud_Left_LW13793", "fastener_black",
         ))
 

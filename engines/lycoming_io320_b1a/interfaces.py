@@ -237,13 +237,63 @@ IDLER_GEAR_CENTERS_YZ: tuple[tuple[float, float], ...] = (
     (_IDLER_LR_Y, _IDLER_LR_Z),   # Lower-right 74996 (plain accessory idler)
 )
 
-# No. 2 Dynafocal rear corner mount housings (18 deg cant; calibrated from airparts_1946_04)
-DYNAFOCAL_MOUNT_POINTS: list[tuple[float, float, float]] = [
-    (X_CRANKCASE_REAR + 12.0, +147.5, +128.5),  # Upper Left  (+Y, +Z)
-    (X_CRANKCASE_REAR + 12.0, -147.5, +128.5),  # Upper Right (-Y, +Z)
-    (X_CRANKCASE_REAR + 12.0, +145.0, -116.2),  # Lower Left  (+Y, -Z)
-    (X_CRANKCASE_REAR + 12.0, -145.0, -116.2),  # Lower Right (-Y, -Z)
-]
+# No. 2 (Type 2, 18 deg) Dynafocal rear corner mount housings (calibrated from airparts_1946_04).
+# Single source for crankcase.py (barrels, bores, sump shield) and dynafocal_mount.py (isolator stack).
+DYNAFOCAL_EAR_X_OFFSET = 14.5          # barrel centre forward of the rear face
+DYNAFOCAL_BARREL_FWD = 14.5            # barrel extends this far forward of its centre along the axis
+DYNAFOCAL_BARREL_AFT = 6.0             # ... and this far aft (aft rim edge flush with the rear face)
+DYNAFOCAL_BARREL_OD = 56.0
+DYNAFOCAL_BORE_LAND = 28.0             # spacer 74465 land (centre - 9 .. centre + 1.5 along the aft axis)
+DYNAFOCAL_COUNTERBORE = 40.0           # isolator counterbores fore and aft of the land
+
+
+@dataclass(frozen=True)
+class DynafocalEar:
+    name: str
+    center: tuple[float, float, float]     # barrel centre (world mm)
+    axis: tuple[float, float, float]       # unit bolt axis pointing FORWARD and inward (toward the focal point)
+
+    @property
+    def sign_y(self) -> int:
+        return 1 if self.center[1] > 0 else -1
+
+    @property
+    def sign_z(self) -> int:
+        return 1 if self.center[2] > 0 else -1
+
+    def point_along(self, s: float) -> tuple[float, float, float]:
+        """Point `s` mm along the bolt axis from the barrel centre (+ = forward / inward)."""
+        return tuple(c + s * a for c, a in zip(self.center, self.axis))  # type: ignore[return-value]
+
+
+def _dynafocal_ear(name: str, y: float, z: float) -> DynafocalEar:
+    r = math.hypot(y, z)
+    c = math.radians(S.dynafocal_type2_cant_deg)
+    axis = (math.cos(c), -math.sin(c) * y / r, -math.sin(c) * z / r)
+    return DynafocalEar(name=name, center=(X_CRANKCASE_REAR + DYNAFOCAL_EAR_X_OFFSET, y, z), axis=axis)
+
+
+DYNAFOCAL_EARS: tuple[DynafocalEar, ...] = (
+    _dynafocal_ear("upper_left", +147.5, +128.5),
+    _dynafocal_ear("upper_right", -147.5, +128.5),
+    _dynafocal_ear("lower_left", +147.0, -116.2),
+    _dynafocal_ear("lower_right", -147.0, -116.2),
+)
+DYNAFOCAL_MOUNT_POINTS: list[tuple[float, float, float]] = [e.center for e in DYNAFOCAL_EARS]
+
+
+def dynafocal_ear(side: int, is_upper: bool) -> DynafocalEar:
+    """Ear on crankcase half `side` (+1 left / -1 right), upper or lower."""
+    for e in DYNAFOCAL_EARS:
+        if e.sign_y == side and (e.sign_z > 0) == is_upper:
+            return e
+    raise KeyError((side, is_upper))
+
+
+X_DYNAFOCAL_FOCAL_POINT = sum(
+    e.center[0] + math.hypot(e.center[1], e.center[2]) / math.tan(math.radians(S.dynafocal_type2_cant_deg))
+    for e in DYNAFOCAL_EARS
+) / len(DYNAFOCAL_EARS)
 
 # Right-rear secondary bosses (calibrated from airparts_1946_01 & PC-303 Figs 2-3)
 OIL_RELIEF_BOSS_XYZ = (-455.0, -108.0, +90.0)     # Oil pressure relief valve (77808, horizontal -Y)
