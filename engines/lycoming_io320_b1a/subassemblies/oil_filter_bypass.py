@@ -10,55 +10,73 @@ https://www.lycoming.com/engines/9525
 https://device.report/m/16b84cf9d78671734fc2b62e06f41a1a9ac6123b4dd77c73f827025bc9ea235a
 """
 
-from copy import copy
-
 import build123d as bd
 
 from engines.lycoming_io320_b1a.subassemblies.fuel_distribution import (
-    BRASS, CAST, RED, RUBBER, STEEL, compound, cylinder, export_views, hex_body, ring,
+    BRASS, RED, RUBBER, STEEL, compound, cylinder, export_views, hex_body, ring,
 )
 
 
-def build_oil_filter(cutaway=False):
-    flange = bd.Polygon((-43,-28),(-31,-39),(31,-39),(50,-19),(53,18),
-                        (38,34),(-29,36),(-46,18),align=None)
+# A side-photo estimate measured relative to the mounting plane.
+BARREL_DROP_DEG = 8
+BYPASS_AXIS = bd.Pos(7, 13, 31) * bd.Rot(Y=90 + BARREL_DROP_DEG)
+BARREL_LENGTH = 55
+FILTER_DECK_Z = 45
+
+
+def build_adapter():
+    """Build the bare casting, then cut the visible seats and openings."""
+    flange = bd.Polygon((-43,-29),(-34,-37),(12,-37),(24,-26),(24,24),
+                        (12,35),(-33,35),(-45,28),align=None)
+    flange = bd.fillet(flange.vertices(), 4)
     adapter = bd.extrude(flange, amount=8)
-    adapter = bd.fillet(adapter.edges().filter_by(bd.Axis.Z),3)
     core = bd.loft([
         bd.Pos(x, y, z) * bd.RectangleRounded(width, depth, radius)
         for x, y, z, width, depth, radius in (
-            (-3, -4, 7, 74, 57, 13), (-7, -3, 17, 63, 52, 13),
-            (-8, -1, 36, 58, 50, 11), (-1, 0, 43, 68, 56, 14),
+            (-9, -1, 7, 62, 59, 14), (-10, 0, 18, 53, 51, 14),
+            (-6, 1, 34, 56, 51, 14), (-2, 0, 42, 65, 57, 15),
         )
-    ], ruled=True)
-    adapter += core + cylinder(72,42,3)
-    adapter -= cylinder(23, -1, 48)
-    for x in (-36, 36):
-        for y in (-31, 31):
-            adapter -= bd.Pos(x,y)*cylinder(7,-1,13)
-    bypass_axis = bd.Pos(12, 13, 21)*bd.Rot(Y=90)
+    ])
+    # The root swells into the pedestal before the neck tapers toward the valve.
     barrel = bd.revolve(bd.Plane.XZ * bd.Polygon(
-        (0,0), (17,0), (20,5), (19,11), (16,16),
-        (14,30), (13.5,40), (12.8,45), (0,45), align=None,
+        (0,0), (15,0), (20,6), (20.5,12), (18,20),
+        (15.5,33), (13.8,51), (13,55), (0,55), align=None,
     ), axis=bd.Axis.Z)
-    barrel = bd.fillet(barrel.edges().filter_by(bd.GeomType.CIRCLE).filter_by_position(
-        bd.Axis.Z, 4.99, 5.01), 1.8)
-    adapter += bypass_axis * barrel
-    adapter -= bypass_axis * cylinder(16,20,27)
+    barrel = BYPASS_AXIS * barrel
+    # Blend under the seat and keep the casting clear of the seal plane.
+    barrel &= bd.Pos(Z=-8) * bd.Box(220, 160, 50, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    adapter += core + cylinder(72, 41, 4) + barrel
+    adapter -= BYPASS_AXIS * (cylinder(16, 23, 33) + cylinder(19, 53, 3))
+    adapter -= cylinder(55, 42.8, 3)
+    adapter += ring(26, 14, 42, 2.4)
+    adapter -= cylinder(14, -1, 47)
+    # The photo exposes two deck openings. The hidden galleries remain schematic.
+    adapter -= bd.Pos(-13, 10, 35) * bd.extrude(bd.SlotOverall(23, 10), amount=9)
+    adapter -= bd.Pos(12, -12) * cylinder(11, 35, 11)
+    for x in (-34, 14):
+        for y in (-27, 27):
+            adapter -= bd.Pos(x, y) * cylinder(7, -1, 10)
+    for x, y, w, d in ((-19,-14,31,19),(-16,14,37,20)):
+        adapter -= bd.Pos(x,y,-1) * bd.extrude(bd.RectangleRounded(w,d,6), amount=7)
+    return adapter
+
+
+def build_oil_filter(cutaway=False):
+    adapter = build_adapter()
     can = ring(79,75,27,79) + cylinder(79,106,3)
     can += ring(81,75,27,3)
     can = bd.fillet(can.edges().filter_by_position(bd.Axis.Z,108.99,109.01), 1.4)
     wrench = hex_body(12,109,6) - cylinder(3,108,8)
-    valve = cylinder(15,20,25) + hex_body(12,45,7)
+    valve = cylinder(15,25,BARREL_LENGTH-24) + hex_body(12,BARREL_LENGTH+1,7)
     parts = [
         ("77852_style_cast_adapter", adapter, "#404440"),
         ("canister_base", ring(77, 18, 25, 2), STEEL),
         ("filter_base_seal", ring(72, 64, 24.2, .8), RUBBER),
         ("spin_on_canister", can, "#e8e5da"),
         ("filter_media_study", ring(67, 36, 30, 75), "#b69a68"),
-        ("perforated_center_tube_envelope", ring(34, 23, 27, 81), STEEL),
-        ("53E22144_thermostatic_valve", bypass_axis*valve, BRASS),
-        ("76510_valve_gasket", bypass_axis*ring(24,16,44,1), RUBBER),
+        ("perforated_center_tube_envelope", ring(34, 23, 27, 79), STEEL),
+        ("53E22144_thermostatic_valve", BYPASS_AXIS*valve, BRASS),
+        ("76510_valve_gasket", BYPASS_AXIS*ring(23,16,BARREL_LENGTH,1), RUBBER),
         ("canister_wrench_nut", wrench, STEEL),
     ]
     raised_filter_parts = {
@@ -71,13 +89,14 @@ def build_oil_filter(cutaway=False):
         parts[3:6] = [(n, p-remove, c) for n,p,c in parts[3:6]] + [
             ("canister_cut_face", can & strip, RED)
         ]
-    parts = [(name, bd.Pos(Z=20)*shape if name in raised_filter_parts
+    parts = [(name, bd.Pos(Z=FILTER_DECK_Z-24.2)*shape if name in raised_filter_parts
               or name == "canister_cut_face" else shape, color) for name, shape, color in parts]
     return compound(parts, "Oil filter and thermostatic bypass study")
 
 
 if __name__ == "__main__":
     assembled = build_oil_filter()
-    bare_labels = ('77852_style_cast_adapter',)
-    bare = bd.Compound(children=[copy(part) for part in assembled.children if part.label in bare_labels])
-    export_views("oil_filter_bypass", {"assembled": assembled, "bare": bare, "cutaway": build_oil_filter(True)})
+    bare = compound([("77852_style_cast_adapter", build_adapter(), "#404440")],
+                    "77852 bare adapter study")
+    export_views("oil_filter_bypass", {"assembled": assembled, "bare": bare,
+                                      "cutaway": build_oil_filter(True)})
