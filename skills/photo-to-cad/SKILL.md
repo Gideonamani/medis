@@ -1,14 +1,18 @@
 ---
 name: photo-to-cad
-description: Reconstruct or revise CAD geometry from hardware photographs and manufacturer illustrations.
+description: Reconstruct CAD from hardware photos and manufacturer drawings with repeatable geometric comparison.
 ---
 
-1. Verify the exact part number from an identification plate or a manufacturer connection. Log each view and whether it shows the exact part or a related variant.
-2. Collect front, rear and side views when available. Use the manufacturer drawing to identify hardware, interfaces and published dimensions. Resolve discrepancies by checking additional views and record any uncertainty.
-3. Before generating geometry, list the landmarks each view constrains. Compare silhouette, axial changes, asymmetry, component boundaries, fastener axes, recesses and vent patterns. Keep documented values, photo-derived proportions and illustrative dimensions explicit.
-4. Render the reopened export from comparable viewpoints. Place the images side by side and inspect the landmarks before publishing. Use a confirmed dimension for scale when available and disclose perspective or scale limitations.
-5. Record unresolved visual differences in the dossier. Preserve earlier exports and archive the new source, comparison and CAD under the component archive workflow.
+## Establish evidence and a fixed comparison
 
-## Orthographic overlays
+1. Identify the part and variant from the catalog, a readable marking, or an exact-part listing. Record the source URL and view for each image. Mark related-variant photos explicitly.
+2. Collect a face view, an opposite view, and a side or oblique view where available. Give each view an assignment. Face views constrain outlines and hole centers. Opposite views constrain ribs and collars. Side views constrain depth, draft, and steps. Mark visually concealed features as unresolved.
+3. Freeze the comparison image, its crop, and its reviewed foreground mask. Record at least three named datums where the part offers them. Use a single rotation, uniform scale, and translation. Use published scale where available and record any projection approximation. Lock the photo, datum assignments, metric, and tolerances across revisions.
+4. Record each parameter as published, estimated from a photo, or illustrative. Reserve a landmark or a second view that was not used for modeling if possible. Label measurements made against the same evidence used to build the part as fit checks.
 
-When a usable outline is available, trace the comparable silhouette and render the reopened CAD orthographically. Register both to shared datums and a documented or explicitly stated study scale. Keep the same registration when comparing revisions. Show drawing-only, CAD-only and shared areas in distinct colors, and report the silhouette intersection-over-union when useful. Explain the mask scope and use the differences to guide edits. For pictorial views, align major axes before interpreting silhouette differences and identify perspective uncertainty.
+## Build and check geometry
+
+5. Build the bare exterior first. Draw continuous casting sections through the ears and ribs. Establish taper and blends before cutting the machined cavity, bores, and seats. Compare the bare exterior before adding hardware.
+6. Reopen the bare STEP and overlay it in the fixed view. For a +Z face, use `scripts/compare_cad_photo.py MANIFEST PHOTO MASK OUTPUT` with the manifest fields used in the 78528 pilot. Read both outline overlap and boundary distance. Report datum residuals and check landmarks separately. Inspect local disagreements even when overlap is high. Use the reserved view to review depth and variant features.
+7. Assemble the hardware after bare-shape review. Reopen the assembled STEP and visual exports, inspect the actual parts and section cuts, and log validity and exact-curve results separately. Record standalone and installed interface checks separately.
+8. Preserve previous revisions. Archive source, comparison inputs, metrics, notes and CAD under the existing component folder. Mark the status of any unresolved evidence or checks in the archive and link individual files or packages.

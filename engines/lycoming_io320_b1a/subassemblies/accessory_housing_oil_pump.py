@@ -2,9 +2,9 @@
 
 PC-303 Figures 9 and 10 locate the casting, pump 78528, impellers 78532
 and 60746, and shaft 61174. The 60294-7 overhaul manual provides the
-service grouping. Rear pad pattern and all model dimensions remain
-illustrative. Triangular mounting ears and twin machined cavity openings
-follow the identified pump body photo.
+service grouping. Rear pad dimensions remain illustrative. The pump rim and bores follow
+identified face photography. Opposite and oblique views inform the
+transverse bridge and bore collars.
 https://safeskiesparts.com/products/lycoming-oil-pump-housing-78528-0520-21
 Pump cavity and ports show topology, not verified flow passages.
 https://www.lycoming.com/content/parts-catalog-io-aio-lio-aeio-320
@@ -44,6 +44,66 @@ def gear(teeth, root, tip, width):
     return bd.extrude(bd.Polygon(*points, align=None), amount=width)
 
 
+# Safeskies 78528 face photograph, digitized on a 480 px wide copy.
+# The scale preserves the order of magnitude of Rev 03. It is a study estimate.
+PHOTO_MM_PER_PIXEL = 0.235
+BOLT_PIXELS = ((106, 258), (346, 264), (229, 541))
+BORE_PIXELS = ((223, 280), (224, 405))
+
+
+def face_point(pixel):
+    u, v = pixel
+    return ((v - 340) * PHOTO_MM_PER_PIXEL,
+            (u - 220) * PHOTO_MM_PER_PIXEL - 38)
+
+
+PUMP_HOLES = tuple(face_point(point) for point in BOLT_PIXELS)
+PUMP_BORES = tuple(face_point(point) for point in BORE_PIXELS)
+
+
+def traced_face(points, z, scale=1):
+    coordinates = [(x * scale, -38 + (y + 38) * scale, z)
+                   for x, y in map(face_point, points)]
+    edge = bd.Edge.make_spline(coordinates, periodic=True)
+    return bd.Face(bd.Wire([edge]))
+
+
+def build_pump_body():
+    # The continuous flange passes through each ear and joins both sidewalls.
+    rim = (
+        (220, 161), (268, 167), (314, 199), (351, 229), (379, 256),
+        (379, 292), (365, 354), (351, 411), (339, 461), (308, 494),
+        (278, 517), (265, 557), (242, 581), (210, 583),
+        (187, 558), (181, 522), (148, 502), (115, 472),
+        (94, 426), (82, 373), (74, 311), (68, 260),
+        (89, 229), (134, 202), (179, 177),
+    )
+    body = bd.loft([traced_face(rim, 15, .94), traced_face(rim, 40)])
+    # Opposite-face photos show a transverse bridge and a raised bore collar.
+    # Their heights remain estimates without a calibrated side view.
+    bridge = bd.loft([
+        bd.Pos(-2, -38, 10) * bd.RectangleRounded(13, 70, 5),
+        bd.Pos(-2, -38, 16) * bd.RectangleRounded(22, 74, 8),
+    ])
+    body += bridge
+    for (x, y), collar_diameter, base in zip(PUMP_BORES, (24, 20), (9, 11)):
+        body += bd.Pos(x, y) * cylinder(collar_diameter, base, 17 - base)
+    # Pocket wall and bearing seats are separate operations at estimated depths.
+    cavity = (
+        (224, 181), (276, 201), (309, 246), (321, 291), (345, 306),
+        (338, 340), (322, 381), (309, 439), (282, 477), (231, 499),
+        (184, 486), (150, 455), (144, 414), (132, 369), (118, 338),
+        (106, 310), (123, 292), (140, 266), (150, 224), (182, 193),
+    )
+    body -= bd.loft([traced_face(cavity, 20, .94), traced_face(cavity, 41)])
+    for (x, y), seat, bore in zip(PUMP_BORES, (33, 34), (15.8, 11.4)):
+        body += bd.Pos(x, y) * cylinder(seat, 19, 4)
+        body -= bd.Pos(x, y) * cylinder(bore, 8, 34)
+    for x, y in PUMP_HOLES:
+        body -= bd.Pos(x, y) * cylinder(8.2, 8, 34)
+    return body
+
+
 def build_accessory(exploded=False):
     perimeter = bd.Polygon(*OUTLINE, align=None)
     perimeter = bd.fillet(perimeter.vertices(), 4)
@@ -65,32 +125,19 @@ def build_accessory(exploded=False):
         case += boss * cylinder(13, 0, 19)
         case -= boss * cylinder(6, -1, 22)
     case -= bd.Pos(Y=27) * cylinder(26, -2, 14)
-    pump_profile = bd.Polygon(
-        (-42,-49),(-31,-61),(-10,-64),(20,-56),(34,-49),
-        (47,-43),(47,-33),(34,-27),(20,-20),(-10,-12),
-        (-31,-15),(-42,-27),
-        align=None,
-    )
-    pump_profile = bd.fillet(pump_profile.vertices(), 3.2)
-    body = bd.Pos(Z=15) * bd.extrude(pump_profile, amount=25)
-    pump_holes = ((-33,-14),(-33,-62),(47,-38))
-    for x, y in pump_holes:
-        body += bd.Pos(x,y) * cylinder(23.4, 15, 25)
-    for x,y in pump_holes:
-        body -= bd.Pos(x,y)*cylinder(7.5,13,29)
+    body = build_pump_body()
     pump_shift = 29 if exploded else 0
     parts = [("rear_accessory_casting", case, CAST)]
-    for index, x in enumerate((-18, 18)):
-        pocket = bd.Pos(x, -38)
-        body -= pocket * cylinder(43, 19, 22)
-        body -= pocket * cylinder(10, 13, 9)
-        rotor = gear(12, 15.6, 18.5, 17) - cylinder(10, -1, 20)
+    for index, (x, y) in enumerate(PUMP_BORES):
+        pocket = bd.Pos(x, y)
+        bore = (15.8, 11.4)[index]
+        rotor = gear(12, 12.5, 14, 15) - cylinder(bore, -1, 17)
         parts.append((("driven_78532" if index else "driving_60746"),
-                      pocket * bd.Rot(Z=index*15) * bd.Pos(Z=20+pump_shift) * rotor, STEEL))
-        parts.append((f"impeller_shaft_{index}", pocket * cylinder(10, 12+pump_shift, 24), STEEL))
+                      pocket * bd.Rot(Z=index*15) * bd.Pos(Z=23+pump_shift) * rotor, STEEL))
+        parts.append((f"impeller_shaft_{index}", pocket * cylinder(bore, 12+pump_shift, 25), STEEL))
     parts.append(("78528_pump_body", bd.Pos(Z=pump_shift)*body, CAST))
-    for index, (x,y) in enumerate(pump_holes):
-        parts.append((f"pump_retainer_{index}", bd.Pos(x,y)*ring(12,7.5,40+pump_shift,2), STEEL))
+    for index, (x,y) in enumerate(PUMP_HOLES):
+        parts.append((f"pump_retainer_{index}", bd.Pos(x,y)*ring(12,8.2,40+pump_shift,2), STEEL))
     return compound(parts, "Accessory housing and oil pump study")
 
 
@@ -98,4 +145,5 @@ if __name__ == "__main__":
     assembled = build_accessory()
     bare_labels = ('rear_accessory_casting', '78528_pump_body')
     bare = bd.Compound(children=[copy(part) for part in assembled.children if part.label in bare_labels])
-    export_views("accessory_housing_oil_pump", {"assembled": assembled, "bare": bare, "exploded": build_accessory(True)})
+    export_views("accessory_housing_oil_pump", {"assembled": assembled, "bare": bare, "pump": build_pump_body(),
+                  "exploded": build_accessory(True)})

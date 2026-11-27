@@ -58,7 +58,7 @@ def export_views(stem, views):
         path = args.output / f"{stem}_{name}"
         if not bd.export_gltf(model, path.with_suffix(".glb"), binary=True, linear_deflection=.13):
             raise RuntimeError(f"Could not export {name} GLB")
-        if name in ("assembled", "bare"):
+        if name in ("assembled", "bare", "pump"):
             if not bd.export_step(model, path.with_suffix(".step")):
                 raise RuntimeError("Could not export STEP")
             imported = bd.import_step(path.with_suffix(".step")).solids()
