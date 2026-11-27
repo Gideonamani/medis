@@ -21,6 +21,9 @@ STATOR_ID = 75
 PULLEY_OD = 68
 SHAFT_OD = 17
 LUGS = ((-70, -16, 12), (69, 24, 9))
+CLOSING_AXES = tuple((60 * x / math.hypot(x, y), 60 * y / math.hypot(x, y)) for x, y, _ in LUGS)
+CLOSING_STUD_OD = 6
+CLOSING_CLEARANCE = 6.5
 
 
 def profile(points):
@@ -39,9 +42,9 @@ def mounting_ear(x, y, z, boss_diameter, front):
     # Shift the root toward its frame so the web does not bridge the case split.
     root_shift = -4 if front else 4
     stations = (
-        (55, 34, 25, 5, root_shift),
-        (62, 29, 22, 4, root_shift * 0.65),
-        (distance - 2, 15, 12, 3, 0),
+        (55, 40, 25, 6, root_shift),
+        (62, 34, 22, 5, root_shift * 0.65),
+        (distance - 2, 19, 12, 3, 0),
     )
     sections = [
         bd.Plane(origin=(radius * radial[0], radius * radial[1], z + 6 + shift),
@@ -64,12 +67,20 @@ def frame(front):
     body += end
     boss = ring(42, 35, end_z + 3 if front else end_z - 5, 6)
     body += boss
-    for index, (x, y, hole) in enumerate(LUGS):
+    for index, (x, y, _) in enumerate(LUGS):
         # Share the lug axis but use separate cast ears at each end frame.
         ear_z = z + (22 if front else 6)
         boss_dia = 25 if index == 0 else 23
         body += mounting_ear(x, y, ear_z, boss_dia, front)
-        body -= bd.Pos(x, y) * cylinder(hole, ear_z - 8, 28)
+    for x, y in CLOSING_AXES:
+        location = bd.Pos(x, y)
+        clearance = cylinder(CLOSING_CLEARANCE, z - 2, 38)
+        body -= location * clearance
+        boss = cylinder(21, z + 0.15, 33.7)
+        boss = bd.fillet(boss.edges().filter_by(bd.GeomType.CIRCLE), radius=1.4)
+        body += location * (boss - clearance)
+    for x, y, hole in LUGS:
+        body -= bd.Pos(x, y) * cylinder(hole, z - 1, 40)
     return body
 
 
@@ -89,6 +100,8 @@ def build_alternator(cutaway=False):
     rear_cover = ring(112, 43, 2, 5)
     for angle in range(0, 360, 30):
         rear_cover -= bd.Rot(Z=angle) * (bd.Pos(42, 0, 4) * bd.Box(14, 7, 8))
+    for x, y in CLOSING_AXES:
+        rear_cover -= bd.Pos(x, y) * cylinder(16, 1, 8)
     shaft = cylinder(SHAFT_OD, 12, 103) + cylinder(13, 6, 7)
     winding = ring(40, 23, 26, 36)
     # Two alternating pole halves overlap axially and leave spaces between fingers.
@@ -102,10 +115,14 @@ def build_alternator(cutaway=False):
     for angle in range(0, 360, 20):
         slot = bd.Pos(41.4, 0, 43.5) * bd.Box(8.3, 6.3, 31)
         stator -= bd.Rot(Z=angle) * slot
+    register = ring(122, 105, 42, 3)
+    for x, y in CLOSING_AXES:
+        register += bd.Pos(x, y) * cylinder(17, 42, 3)
+        register -= bd.Pos(x, y) * cylinder(CLOSING_CLEARANCE, 41, 5)
     parts = [
         (frame(True), "front_drive_end_cast_frame", CAST, True),
         (frame(False), "rear_slip_ring_end_cast_frame", CAST, True),
-        (ring(122, 105, 42, 3), "frame_join_register", CAST, True),
+        (register, "frame_join_register", CAST, True),
         (rear_cover, "rear_rectifier_vent_cover", CAST, True),
         (pulley, "single_v_belt_pulley", CAST, True),
         (bd.Pos(Z=112) * bd.extrude(bd.RegularPolygon(12, 6), amount=5), "pulley_retaining_nut", STEEL, False),
@@ -131,6 +148,16 @@ def build_alternator(cutaway=False):
     for index, x in enumerate((-6, 7), 1):
         terminal = bd.Pos(x, -24) * cylinder(5, -6, 8)
         parts.append((terminal, f"field_terminal_{index}", BRASS, False))
+
+    for index, (x, y) in enumerate(CLOSING_AXES, 1):
+        position = bd.Pos(x, y)
+        nut = bd.Pos(Z=1) * bd.extrude(bd.RegularPolygon(6, 6), amount=4.8)
+        nut -= cylinder(CLOSING_STUD_OD, 0, 7)
+        parts.extend([
+            (position * cylinder(CLOSING_STUD_OD, -3, 82), f"case_closing_stud_{index}", STEEL, False),
+            (position * ring(15, CLOSING_STUD_OD, 5.8, 2.2), f"case_closing_washer_{index}", STEEL, False),
+            (position * nut, f"case_closing_nut_{index}", STEEL, False),
+        ])
 
     half = bd.Pos(0, 90, 52) * bd.Box(220, 180, 170)
     strip = bd.Pos(0, -0.3, 52) * bd.Box(220, 0.6, 170)
