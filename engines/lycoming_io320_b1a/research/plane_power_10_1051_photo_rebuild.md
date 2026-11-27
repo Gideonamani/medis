@@ -15,6 +15,6 @@ Plane-Power drawing 14-3001 Rev A, p. 3 identifies the accessory and separates t
 
 The study uses model-local +Z toward the pulley. Geometry is reconstructed from unscaled views. Engine mounting and electrical performance remain outside this prototype.
 
-## Visual review
+## Revision 05 drawing study
 
-The reopened GLB comparison shows a consistent recessed pulley and unequal mount depths. It also shows visible residual differences in the rear shield embossing, exact terminal clocking, vent count, and blend between the long pivot saddle and the cast frame. The side-by-side views are independently scaled and do not establish tolerances. The assembled STEP reopened with 74 valid solids. The cutaway export contains 77 valid solids.
+The rear outline in Plane-Power 14-3001 Rev A, p. 3, supplies relative XY landmarks. The model registers the drawing to its retained 122 mm study diameter and converts rear-view right to model -X. Use the outline for the horizontal lug centers, four perimeter boss locations, diagonal field block, angled center shield, AUX and right-hand output terminal. The third electrical attachment stud is distinct from the nearby field post and the case hardware. The pictorial guides the pulley dish and relative depths of the mounting features. The associated belt, brackets, spacer and strap remain separate installation hardware; the model covers the alternator.
