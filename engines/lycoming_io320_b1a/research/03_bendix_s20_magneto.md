@@ -50,3 +50,25 @@ The 92 × 94 × 127.4 mm assembled envelope is reconstructed. The assembly overl
 The 17-second revision starts with two axial moves: the distributor housing lifts with the rear service group, and the impulse-coupling stack slides off the drive shaft. The distributor housing then moves aside. The coil and rotor follow in sequence, with each lifting clear of the main case before any lateral motion. The reassembly reverses those paths. Small hardware stays with its service group where practical. The numbered Figure 24 plate remains the reference for individual subparts.
 
 A triangle-surface overlap audit compared all 408 animation frames with the original assembled pose. It found no new intersecting part pairs, and all 76 CAD part transforms returned to their initial values. The assembled model's schematic fits still require the separate interference work listed above. [Blender animation and editable scene](https://drive.google.com/drive/folders/1RGz3BO3xymn3GAag_4vZ76w4qS5vNN2n)
+
+## Operating cutaway and fit revision
+
+### Interface evidence
+
+The S4LN-21 uses a dog-ear mount and turns counterclockwise as viewed from the drive end. Continental X42002-3 Figure 2-2 identifies the mount and rotation. The exact `-37` photos corroborate the slotted ears, offset pilot and coupling stack. The drive gear in the front photo obscures the pilot, and the gallery supplies no scale. The CAD values of 50 mm pilot diameter, 76 mm slot-center separation and 43 mm shaft protrusion are reconstructed geometry. The corresponding `-37` hardware dimensions remain unresolved. [Exact -37 gallery](https://flyingcolorsairparts.com/53909) · [Continental X42002-3](https://www.manuallib.com/download/named/c7/continental-motors-s-20-service-manual.pdf)
+
+| Documented reference | Value | CAD use |
+| --- | --- | --- |
+| Continental X42002-3 §3-2, step 5, rotor end play | 0.0005–0.0015 in (0.0127–0.0381 mm) | Service check for the rotor stack |
+| Continental X42002-3 p. 7-16, stop-pin boss | 0.2800 and 0.2820 in inspection gauges | Confirms the bore feature. Gauge sizes are separate from the reconstructed protruding pin geometry. |
+| Lycoming SSP-1776-5 Part I, §III, callout 758, S4LN-21/S4LN-1227 gear and bushing, column S | 0.0005–0.0020 in new clearance, 0.0035 in service maximum | Accessory drive reference. Match engine configuration before assigning applicability. |
+
+The SSP-1776-5 p. 1-25 drawing is a section through the gear and bushing. It gives topology and clearance callouts. The pilot, slot centers and shaft protrusion still require a dimensioned drawing or a physical specimen. [Lycoming service table](https://www.lycoming.com/sites/default/files/attachments/SSP-1776-5%2520Table%2520of%2520Limits%2520-%2520Complete.pdf)
+
+### Geometry and animation
+
+Added reconstructed seats for the housing join screws, breaker cover, distributor screws, stop pins, nameplate fasteners, and the rotor keys and cotter pin. The distributor now has a through-axle, an axial carbon-brush bore, and electrode-side and tower-side felt seats, following Continental X42002-3 §§7-2.4 and 9-2.3. The same assembled solid-overlap check above 0.1 mm³ went from **43 to 16 pairs**. The remaining pairs include the coupling stop-pin/cam contacts, the attachment details of the coil clamps and capacitor, and the small drive stack. Those fits and the absolute mount dimensions remain unresolved.
+
+The cutaway retains the same component references and exposes the rotor, breaker, distributor and impulse spring with red section faces. The film uses the FAA figures to show the latch, spring wind-up and release during cranking, then two rotor revolutions with four high-tension pulses during running. Continental X42002-3 §2-2 documents magnet speed equal to crankshaft speed and four sparks per 720° for a four-cylinder magneto. The gold secondary trace, relative timing and outlets A–D are a teaching schematic. Installed lead routing and the exact contact phase remain unresolved. [Operating cutaway, editable scene and refined CAD exports](https://drive.google.com/drive/folders/1qoKcj0uOGGXMkmIMioFh2qnlwcB6JWDJ)
+
+The rotational review sampled 73 poses across 720° at 10° rotor increments. The rotor, pinion, cam and distributor meshes showed no surface intersections with the main housing, distributor housing, terminal block or breaker cover at those poses. The refined staged scene first releases the cotter pin and drive keys transversely, then withdraws the drive stack. Its 408-frame comparison found zero new intersecting part pairs relative to the refined assembled pose. These two checks use the reconstructed geometry.

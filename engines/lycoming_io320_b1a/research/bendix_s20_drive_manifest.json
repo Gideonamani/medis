@@ -4,7 +4,8 @@
   "drive_folder_id": "1d_-jeoBLvShOZOlUGeojvptM-p3wXjqA",
   "folders": {
     "references": "1dlKTIizwlC4rI2uFwGYXIeJW6En7tCsu",
-    "exports": "1JXJbdmry1HN4Y66h2-5ozzvskll9ODug"
+    "exports": "1JXJbdmry1HN4Y66h2-5ozzvskll9ODug",
+    "operating": "1qoKcj0uOGGXMkmIMioFh2qnlwcB6JWDJ"
   },
   "artifacts": {
     "exports/bendix_s20_assembled_review.png": {
@@ -86,6 +87,36 @@
     "references/s4ln21-teardown.jpg": {
       "drive_id": "1zCMQchKOCFn0id6O0D0s-a54sSXWhRoF",
       "sha256": "a98bbf13d980370442f4187d3c22a6f57b4f42b1004a522a47a1bdab1693e04b"
+    },
+    "operating/bendix_s20_assembled_refined.glb": {
+      "drive_id": "1Ymm7RRWylSIT2sE8IBTy6EwNWRBKmIHb",
+      "bytes": 5682972,
+      "sha256": "f41779f8c8d5db4c1bece69c9403c91d7c126988f37fbcbf2ab9dc582abf2fe6"
+    },
+    "operating/bendix_s20_assembled_refined.step": {
+      "drive_id": "1bJZAusJjtQY8xrQpJ29nQn8DDHYLvG_h",
+      "bytes": 5148859,
+      "sha256": "f1b93f84c4bedb510531c832cd516f213b69291ba45c3934562c865046303de8"
+    },
+    "operating/bendix_s20_cutaway.glb": {
+      "drive_id": "1e6n3-X4zKEXwGf7ei_yQni1cvgq5-3FK",
+      "bytes": 5591668,
+      "sha256": "92d418324bd45413ff14e2a7ce210bf29307505c0686a774a0ce5d64ed804ff0"
+    },
+    "operating/Bendix_S20_Operating_Cutaway.blend": {
+      "drive_id": "1ICRQjfmUElxR_RIBKjz4vPXSm-RPkCiU",
+      "bytes": 17464464,
+      "sha256": "799df0633a47106cbba881bd0a4f3af6df612b5d1ea8c0046dae854635b04d97"
+    },
+    "operating/Bendix_S20_Operating_Cutaway.mp4": {
+      "drive_id": "1HR24n8im5cBxdjWRn9Re_rMpHMwNToYe",
+      "bytes": 988538,
+      "sha256": "98854214583eb159658b2ee3ee9e90a457ee0a683ff1261c5563dd9fdbe8a1f2"
+    },
+    "operating/Bendix_S20_Refined_Disassembly.blend": {
+      "drive_id": "1n5ixFA794yC765gPjydzwPcB_2KTqZdJ",
+      "bytes": 17990272,
+      "sha256": "ecfe5388a48f53d9b8a5661bff0e37bdb08bf50dc148a295b558cac00f593799"
     }
   }
 }

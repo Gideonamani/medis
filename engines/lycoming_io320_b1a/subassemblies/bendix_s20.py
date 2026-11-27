@@ -16,6 +16,13 @@ from engines.lycoming_io320_b1a.subassemblies.slick_4373 import (
     rounded_prism,
 )
 
+# Reconstructed fastening and seat positions in local millimetres.
+STOP_PIN_X = (-15, 15)
+HOUSING_JOIN_SCREWS = ((-30, -22, 67), (-30, 22, 67), (46, 19, 67), (46, -19, 67), (10, 29, 67))
+BREAKER_COVER_SCREWS = ((-27, -15, 76), (-27, 15, 76), (-9, -15, 76), (-9, 15, 76))
+DISTRIBUTOR_SCREWS = ((12, 11, 70.8), (12, -11, 70.8), (43, 8.5, 70.8))
+DATA_PLATE_SCREWS = ((-7, 37.8, 24), (17, 37.8, 24))
+
 SYSTEM_TAG = "ignition_electrical"
 CAST = "#2d3238"
 STEEL = "#a6b2bd"
@@ -40,6 +47,11 @@ class BendixS20Spec:
     cover_end: float = 76
     flange_radius: float = 30
     flange_height: float = 5
+    # Unscaled photo reconstruction. Keep together for future specimen measurements.
+    mount_slot_spacing: float = 76
+    pilot_radius: float = 25
+    pilot_depth: float = 3
+    shaft_protrusion: float = 43
     gear_axis_x: float = 27
     shaft_radius: float = 5
     coupling_radius: float = 21
@@ -94,13 +106,27 @@ def main_housing():
     frame = rounded_prism(S.width, S.height, 19, S.frame_end - 8, S.case_x, 8)
     shoulder = rounded_prism(S.width - 6, S.height - 6, 17, 5, S.case_x, 4)
     flange = cylinder(S.flange_radius, S.flange_height, 0) + block(30, 94, 5)
-    for y in (-38, 38):
+    half_spacing = S.mount_slot_spacing / 2
+    for y in (-half_spacing, half_spacing):
         flange -= bd.Pos(0, y, 0) * bd.extrude(bd.SlotOverall(18, 7), amount=S.flange_height)
     cavity = rounded_prism(
         S.width - 2 * S.wall, S.height - 2 * S.wall, 16, S.frame_end - 9, S.case_x, 9
     )
-    pilot = cylinder(25, 3, -3)
-    return (frame + shoulder + flange + pilot) - cavity - cylinder(14, 13, -3)
+    pilot = cylinder(S.pilot_radius, S.pilot_depth, -S.pilot_depth)
+    housing = (frame + shoulder + flange + pilot) - cavity - cylinder(14, 13, -3)
+    for x in STOP_PIN_X:
+        housing -= cylinder(2.1, 3.2, -3.1, x)
+    for x, y, z in DATA_PLATE_SCREWS:
+        housing -= bd.Pos(x, y, z) * bd.Rot(90, 0, 0) * cylinder(2.0, 4, 0)
+    return housing
+
+
+def fastening_seats(part: bd.Shape, positions, shank_radius: float, length: float):
+    # Model the swept shank and head separately to retain the shoulder.
+    for x, y, z in positions:
+        part -= cylinder(shank_radius + .12, length + .14, z - .07, x, y)
+        part -= cylinder(shank_radius * 1.65 + .12, 1.75, z + length - .07, x, y)
+    return part
 
 
 def distributor_housing():
@@ -108,29 +134,40 @@ def distributor_housing():
     inner = rounded_prism(S.width - 7, S.height - 7, 15, S.cover_end - S.frame_end - 3, S.case_x, S.frame_end)
     rear_outlet = cylinder(18.5, 4, S.cover_end - 3, S.gear_axis_x)
     breaker_aperture = block(27, 34, 4, -18, 0, S.cover_end - 3)
-    return outer - inner - rear_outlet - breaker_aperture
+    cover = outer - inner - rear_outlet - breaker_aperture
+    cover = fastening_seats(cover, HOUSING_JOIN_SCREWS, 1.45, 6)
+    return fastening_seats(cover, DISTRIBUTOR_SCREWS, 1.5, 3)
 
 
 def rotor():
-    shaft = cylinder(S.shaft_radius, 96, -43)
+    shaft = cylinder(S.shaft_radius, 53 + S.shaft_protrusion, -S.shaft_protrusion)
     poles = cylinder(16, 22, 15)
     for x in (-15, 15):
         poles -= bd.Pos(x, 0, 26) * bd.Box(8, 12, 24)
-    return shaft + poles
+    magnet = shaft + poles
+    for y, z in ((5, 46), (5, -11), (6, -26)):
+        keyseat = bd.Pos(0, y, z - .1) * bd.extrude(bd.Ellipse(3.1, 1.5), amount=1.8)
+        magnet -= keyseat
+    cotter_bore = bd.Pos(-6.6, 0, -41) * bd.Rot(0, 90, 0) * cylinder(.92, 13.2, 0)
+    return magnet - cotter_bore
 
 
 def distributor_block():
     base = cylinder(18, 4, 0) + block(38, 30, 3)
     for x, y in OUTPUTS:
         base += bd.Pos(x, y, 4) * ring(5.0, 2.65, 8)
-    return base - cylinder(3.2, 5, 0)
+    base -= cylinder(3.2, 5, 0)
+    base -= ring(9.0, 5.7, 1.25)
+    base -= cylinder(7.15, 1.0, 3.0)
+    local_screws = [(x - S.gear_axis_x, y, z - 70) for x, y, z in DISTRIBUTOR_SCREWS]
+    return fastening_seats(base, local_screws, 1.5, 3)
 
 
 def large_gear():
     disk = gear(18, 4, 48, 0, 0)
-    hub = cylinder(4.8, 9, 4)
+    hub = cylinder(4.8, 9, 4) + cylinder(3.05, 14.8, 13)
     finger = block(12, 2.8, 1.5, 9, 0, 4)
-    return disk + hub + finger
+    return (disk + hub + finger) - cylinder(2.24, 2.45, 0)
 
 
 def impulse_body():
@@ -150,10 +187,26 @@ def impulse_cam():
 OUTPUTS = ((0, -12), (12, 0), (0, 12), (-12, 0))
 
 
+def breaker_cover():
+    cover = block(32, 36, 3) - cylinder(5.1, 3, 0, 0, -10)
+    cover -= cylinder(5.85, 1.6, 1.5, 0, -10)
+    cover += bd.Pos(0, 9, 3) * nut(7, 2.5, 5)
+    cover -= cylinder(3.65, .92, 3, 0, 9)
+    local_screws = [(x + 18, y, z - 76) for x, y, z in BREAKER_COVER_SCREWS]
+    return fastening_seats(cover, local_screws, 1.5, 3)
+
+
+def identification_plate():
+    plate = bd.Rot(90, 0, 0) * block(35, 20, 0.6)
+    for x, _, z in DATA_PLATE_SCREWS:
+        drill = bd.Pos(x - 5, .1, z - 25) * bd.Rot(90, 0, 0) * cylinder(1.25, .9, 0)
+        plate -= drill
+    return plate
+
+
 def _parts() -> dict[int, tuple[bd.Shape, str, list[tuple[float, float, float]]]]:
     """One prototype and installed positions per PC-303 usage B item."""
     gx = S.gear_axis_x
-    cover_fasteners = [(-27, -15, 76), (-27, 15, 76), (-9, -15, 76), (-9, 15, 76)]
     return {
         1: (main_housing(), CAST, [(0, 0, 0)]),
         2: (nut(5, 1.1, 5), DARK_STEEL, [(-12, -29, 17)]),
@@ -176,34 +229,33 @@ def _parts() -> dict[int, tuple[bd.Shape, str, list[tuple[float, float, float]]]
         18: (nut(4, 1, 4), DARK_STEEL, [(35, -28, 69)]),
         19: (distributor_block(), DIELECTRIC, [(gx, 0, 70)]),
         20: (spring(2.3, 4, 3), BRASS, [(gx + x, y, 77) for x, y in OUTPUTS]),
-        21: (block(15, 2.5, 1.5), FELT, [(gx + 5, 3, 54)]),
-        22: (ring(7, 3.2, 1.1), FELT, [(gx, 0, 68)]),
-        23: (screw(1.5, 3), STEEL, [(gx - 15, 15, 76), (gx - 15, -15, 76), (gx + 16, 0, 76)]),
+        21: (ring(8.9, 5.8, 1.2), FELT, [(gx, 0, 70)]),
+        22: (ring(7, 3.2, 1.1), FELT, [(gx, 0, 73.05)]),
+        23: (screw(1.5, 3), STEEL, DISTRIBUTOR_SCREWS),
         24: (large_gear(), GEAR, [(gx, 0, 48)]),
-        25: (ring(7, 3.1, 0.9), STEEL, [(gx, 0, 69.1)]),
-        26: (ring(5.4, 4.3, 0.8) - (bd.Pos(5, 0, 0.4) * bd.Box(4, 2, 1)), STEEL, [(gx, 0, 70)]),
-        27: (cylinder(2.1, 9, 0), BLACK, [(gx, 0, 59)]),
-        28: (screw(1.45, 6), STEEL, [(-30, -22, 67), (-30, 22, 67), (46, 19, 67), (46, -19, 67), (10, 29, 67)]),
+        25: (ring(7, 3.1, 0.9), STEEL, [(gx, 0, 74.2)]),
+        26: (ring(5.4, 3.10, 0.8) - (bd.Pos(5, 0, 0.4) * bd.Box(4, 2, 1)), STEEL, [(gx, 0, 75.15)]),
+        27: (cylinder(2.1, 9, 0), BLACK, [(gx, 0, 41.1)]),
+        28: (screw(1.45, 6), STEEL, HOUSING_JOIN_SCREWS),
         29: (block(15, 6, 3) + block(8, 3, 1, 4, 4, 2) + cylinder(1.4, 2, 3, 7, 2), STEEL, [(-16, -4, 54)]),
         30: (ring(3.7, 1.7, 0.65), STEEL, [(-20, -5, 57)]),
         31: (screw(1.45, 3), STEEL, [(-20, -5, 57.7), (-14, -6, 57.7), (-20, 16, 70)]),
         32: (cylinder(5.8, 16, 0) + cylinder(2.2, 4, 16), STEEL, [(-18, 14, 54)]),
-        33: (block(9, 2, 1) + block(5, 2, 2, 4), BRASS, [(-18, 9, 76)]),
+        33: (block(9, 2, 1) + block(5, 2, 2, 4), BRASS, [(-18, 9, 74)]),
         34: (ring(3.5, 1.55, 0.8), STEEL, [(-18, 9, 79)]),
         35: (screw(1.4, 3), STEEL, [(-18, 9, 79.8)]),
-        36: ((block(32, 36, 3) - cylinder(5, 3, 0, 0, -10))
-             + bd.Pos(0, 9, 3) * nut(7, 2.5, 5), CAST, [(-18, 0, 76)]),
+        36: (breaker_cover(), CAST, [(-18, 0, 76)]),
         37: (cylinder(5, 0.55, 0), DARK_STEEL, [(-18, -10, 77)]),
         38: (ring(5.7, 4, 1.5), STEEL, [(-18, -10, 77.55)]),
         39: (ring(4.8, 1.8, 0.8), STEEL, [(-18, -10, 79.05)]),
         40: (cylinder(5.6, 1.7, 0), DARK_STEEL, [(-18, -10, 79.85)]),
-        41: (screw(1.5, 3), STEEL, cover_fasteners),
+        41: (screw(1.5, 3), STEEL, BREAKER_COVER_SCREWS),
         42: (ring(8.2, 5.2, 5), BRASS, [(0, 0, 3)]),
         43: (ring(13.8, 5.2, 3.2), BLACK, [(0, 0, -2.5)]),
         44: (ring(12.3, 5.2, 1.1), STEEL, [(0, 0, -3.6)]),
         45: (ring(8.6, 5.2, 1.4), STEEL, []),
         46: (nut(9, 5.2, 5, castellated=True), STEEL, []),
-        47: (cylinder(2, 10, 0), STEEL, [(15, 0, -10), (-15, 0, -10)]),
+        47: (cylinder(2, 10, 0), STEEL, [(x, 0, -10) for x in STOP_PIN_X]),
         48: (impulse_body() + ring(19.7, 7.3, 4).moved(bd.Location((0, 0, 16))), DARK_STEEL, []),
         49: (impulse_cam(), STEEL, [(0, 0, -12)]),
         50: (flat_spring(), DARK_STEEL, [(0, 0, -17)]),
@@ -213,8 +265,8 @@ def _parts() -> dict[int, tuple[bd.Shape, str, list[tuple[float, float, float]]]
         54: (ring(8, 5.25, 1), STEEL, [(0, 0, -32.4)]),
         55: (nut(9.2, 5.2, 5.5, castellated=True), STEEL, [(0, 0, -37.9)]),
         56: (bd.Rot(0, 90, 0) * cylinder(0.8, 13, 0, 0, 0), STEEL, [(-6.5, 0, -41.0)]),
-        57: (bd.Rot(90, 0, 0) * block(35, 20, 0.6), STEEL, [(5, 37.1, 25)]),
-        58: (bd.Rot(90, 0, 0) * screw(1.1, 1.6), DARK_STEEL, [(-7, 37.8, 24), (17, 37.8, 24)]),
+        57: (identification_plate(), STEEL, [(5, 37.1, 25)]),
+        58: (bd.Rot(90, 0, 0) * screw(1.1, 1.6), DARK_STEEL, DATA_PLATE_SCREWS),
     }
 
 
@@ -253,3 +305,22 @@ def build_bendix_s20(catalog_pose: bool = False) -> bd.Compound:
             names.append(labeled(pose, name, color))
     pose_name = "figure_24" if catalog_pose else "assembled"
     return bd.Compound(label=f"bendix_s20_s4ln21_usage_b_{pose_name}", children=names)
+
+
+def build_bendix_s20_cutaway() -> bd.Compound:
+    """Open the observer-facing halves of the case, distributor and impulse cup."""
+    assembly = build_bendix_s20()
+    section_start = -5
+    # Keep each section face independently colored without overlapping the shell.
+    remove = bd.Pos(0, section_start - .65 - 100, 30) * bd.Box(200, 200, 240)
+    strip = bd.Pos(0, section_start - .325, 30) * bd.Box(200, .65, 240)
+    parts = []
+    for part in assembly.children:
+        reference = int(part.label.split("_")[1])
+        if reference in (1, 17, 51):
+            original_color = DARK_STEEL if reference == 51 else CAST
+            parts.append(labeled(part - remove - strip, part.label, original_color))
+            parts.append(labeled(part & strip, part.label + "_section", "#c62828"))
+        else:
+            parts.append(part)
+    return bd.Compound(label="bendix_s20_s4ln21_cutaway", children=parts)
