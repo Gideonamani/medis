@@ -32,3 +32,4 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
    - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.
+   - For component assembly deliverables, follow [the component assembly archive skill](skills/component-assembly-archive/SKILL.md). Upload validated outputs to the matching component folder and verify the Drive links before closing the task.
