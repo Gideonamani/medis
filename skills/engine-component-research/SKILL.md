@@ -16,7 +16,11 @@ Always complete this workflow **before** writing any `build123d` geometry for a 
    - **Service Table of Limits** (`SSP-1776-5`): factory-new journal diameters, bore IDs, wall/flange clearances, gear backlash, valve stem/guide fits, and cross-section reference diagrams.
    - **Overhaul Manual** (`60294-7`): assembly stackups, oil gallery routing, cross-sections, inspection dimensions.
    - **Type Certificate Data Sheet** (`TCDS 1E12`) & Service Instructions (e.g., `SI-1098Q` prop flange bushings).
-3. Render the relevant manual pages to PNG using `pdftoppm -png -r 150 -f <start> -l <end>` and inspect them visually with `view_file`—do not rely on OCR text alone for decimal points, dimension lines, or complex shapes.
+3. Render the relevant manual pages to PNG using `pymupdf` (`dpi=250–300`) or `pdftoppm` and inspect them visually with `view_file`—do not rely on OCR text alone for decimal points, dimension lines, or complex shapes.
+4. **Source Authority Hierarchy & Scan-Distortion Guard**:
+   - **Overhaul Manual cross-sections (`60294-7`) + Service Bulletins (`SB-475C`) + Service Instructions (`SI-1098Q`) outrank IPC exploded artist sketches** for exact internal topology (blind domed recesses vs. full through-bores), dress radii, fastener clocking, and gear tooth counts. Use IPC figures for macro casting/housing architecture and bill-of-materials completeness.
+   - **Never scale an entire assembly from one scanned manual figure**: historical PDF scans carry up to `8–9%` directional aspect distortion. Anchor overall lengths/pitches to documented tabular limits (`SSP-1776-5`, `60297-31`, `SB-475C`) and cross-check aspect ratios against clean orthogonal OEM hardware photos.
+   - **Trace complete mating stacks before freezing `interfaces.py`**: verify seals, slingers, thrust faces, counterbores, and housing walls across both mating parts simultaneously so axial datums lock together with zero drift.
 
 ## Step 2: Download & Inspect Real Component Reference Photos
 

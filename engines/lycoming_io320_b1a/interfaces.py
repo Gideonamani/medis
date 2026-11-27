@@ -7,8 +7,13 @@ Coordinate Convention (millimetres):
   +Z : Up (toward camshaft & crankcase top spine)
   (0, 0, 0) : Crankshaft centerline at the forward face of the crankcase nose housing.
 
-Every subassembly imports its axial stations, mating planes, bolt circles, and
-cylinder frames from this file so all modules assemble with zero drift.
+Calibrated against:
+  - Lycoming SB-475C Fig 7: 13.962 in min thrust-face to rear pilot seat (14.016 in = 356.0 mm nom)
+    and exact 7.132 in (181.15 mm) cylinder-pair axial pitch.
+  - Lycoming SI-1098Q Tables 1-2: Type 2 prop flange (0.27 in thick, 4.750 in BCD) &
+    exact bushings 72065-S (A), 72064-S (B, E), 72063-S (C, D, F).
+  - Lycoming PC-O-320-B1A Figs 2, 4, 5, 6 & real rear-face photo (114.3 mm crank-cam CD,
+    10-DP 18T crank / 31T asymmetric idlers / 36T cam gear train).
 """
 
 from __future__ import annotations
@@ -22,29 +27,44 @@ from engines.lycoming_io320_b1a.spec import S
 # ----------------------------------------------------------------------
 # Axial X Stations along Crankshaft Centerline (X = 0 at Crankcase Nose)
 # ----------------------------------------------------------------------
-X_CRANKCASE_NOSE = 0.0
-X_PROP_FLANGE_FRONT = S.crank_nose_protrusion                    # +62.0 mm
-X_PROP_FLANGE_BACK = X_PROP_FLANGE_FRONT - S.prop_flange_thickness  # +55.14 mm
+# 60294-7 §1-8: Crankshaft turns CW viewed from rear (-X looking +X) = +1 about +X.
+CRANK_ROTATION_SIGN = 1
 
-X_FRONT_MAIN_START = -8.0
-X_FRONT_MAIN_END = -98.0                                         # 90 mm long dual-land front main
+X_CRANKCASE_NOSE = 0.0
+X_PROP_FLANGE_FRONT = S.crank_nose_protrusion                      # +34.0 mm (pilot front +53.5 mm)
+X_PROP_FLANGE_BACK = X_PROP_FLANGE_FRONT - S.prop_flange_thickness # +27.142 mm
+
+# Twin-lip integral oil slinger sits directly behind 9.5 mm LW-13792 front oil seal (X = 0..-9.5):
+#   flange_back (+27.14) -> slinger_fwd (-10.0) = 37.14 mm (matches 60294-7 Fig 7-13 37.8 mm & AirPower 35 mm!)
+X_OIL_SLINGER_FWD = -10.0
+X_OIL_SLINGER_AFT = -20.5
+X_OIL_SLINGER_CENTER = 0.5 * (X_OIL_SLINGER_FWD + X_OIL_SLINGER_AFT)  # -15.25 mm
+
+X_FRONT_MAIN_START = X_OIL_SLINGER_AFT                             # -20.5 mm
+X_FRONT_MAIN_END = -144.0                                          # Front thrust face (123.5 mm long front main per AirPower & Fig 7-17!)
 X_FRONT_MAIN_CENTER = 0.5 * (X_FRONT_MAIN_START + X_FRONT_MAIN_END)
 
-X_CYL1 = -132.0                                                  # Front Right (-Y), crankpin 1
-X_CYL2 = X_CYL1 - S.cyl_bank_stagger_x                           # -186.0 mm, Front Left (+Y)
-X_CENTER_MAIN_START = -220.0
-X_CENTER_MAIN_END = -264.0                                       # 44 mm center main journal
-X_CENTER_MAIN_CENTER = 0.5 * (X_CENTER_MAIN_START + X_CENTER_MAIN_END)
+X_CYL1 = X_FRONT_MAIN_END - S.crank_web_thickness - 0.5 * S.crankpin_width  # -180.0 mm (Front Right, -Y)
+X_CYL2 = X_CYL1 - S.cyl_bank_stagger_x                                      # -238.0 mm (Front Left, +Y)
 
-X_CYL3 = X_CYL1 - S.cyl_bank_pitch_x                             # -298.0 mm, Rear Right (-Y)
-X_CYL4 = X_CYL2 - S.cyl_bank_pitch_x                             # -352.0 mm, Rear Left (+Y)
+X_CYL3 = X_CYL1 - S.cyl_bank_pitch_x                                        # -361.153 mm (Rear Right, -Y)
+X_CYL4 = X_CYL2 - S.cyl_bank_pitch_x                                        # -419.153 mm (Rear Left, +Y)
 
-X_REAR_MAIN_START = -386.0
-X_REAR_MAIN_END = -434.0                                         # 48 mm rear main journal
+# Center main sits dead center between Pin 2 (-238.0) and Pin 3 (-361.153)
+X_CENTER_MAIN_CENTER = 0.5 * (X_CYL2 + X_CYL3)                              # -299.576 mm
+CENTER_MAIN_LENGTH = 46.0
+X_CENTER_MAIN_START = X_CENTER_MAIN_CENTER + 0.5 * CENTER_MAIN_LENGTH       # -276.576 mm
+X_CENTER_MAIN_END = X_CENTER_MAIN_CENTER - 0.5 * CENTER_MAIN_LENGTH         # -322.576 mm
+
+# Rear cheek 6 & Rear main journal (SB-475C Fig 7: 356.0 mm thrust face -> rear counterbore seat!)
+X_REAR_MAIN_START = -456.0                                                  # Cheek 6 aft face (t = 18.85 mm)
+X_REAR_PILOT_SEAT = X_FRONT_MAIN_END - S.crank_thrust_to_rear_pilot         # -500.00 mm (14.016 in >= 13.962 in min)
+REAR_COUNTERBORE_DEPTH = 2.0                                                # SB-475C Fig 1 (~0.08 in shallow pilot lip exposing scallop + neck edge)
+X_REAR_MAIN_END = X_REAR_PILOT_SEAT - REAR_COUNTERBORE_DEPTH                # -502.00 mm (46.0 mm rear main)
 X_REAR_MAIN_CENTER = 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END)
 
-X_CRANKCASE_REAR = -S.crankcase_length                           # -438.0 mm (Accessory housing mating face)
-X_TIMING_GEAR_CENTER = -449.0                                    # Inside accessory housing
+X_CRANKCASE_REAR = -S.crankcase_length                                      # -506.0 mm (Accessory housing mating face)
+X_TIMING_GEAR_CENTER = X_REAR_MAIN_END - 11.5                               # -513.5 mm (13S19646 teeth center)
 
 
 @dataclass(frozen=True)
@@ -62,11 +82,6 @@ class CylinderStation:
     @property
     def crankpin_vec_yz(self) -> tuple[float, float]:
         """Crankpin (Y, Z) at global crank angle = 0 deg (Cyl 1 TDC firing)."""
-        # At global theta = 0:
-        #   Throw 1 (0 deg)   points toward Cyl 1 (-Y) -> Y = -R, Z = 0
-        #   Throw 2 (180 deg) points toward Cyl 2 (+Y) -> Y = +R, Z = 0
-        #   Throw 3 (180 deg) points toward +Y         -> Y = +R, Z = 0 (Cyl 3 is at BDC!)
-        #   Throw 4 (0 deg)   points toward -Y         -> Y = -R, Z = 0 (Cyl 4 is at BDC!)
         rad = math.radians(self.crank_throw_deg)
         return (-S.crank_radius * math.cos(rad), S.crank_radius * math.sin(rad))
 
@@ -80,68 +95,208 @@ CYLINDERS: dict[int, CylinderStation] = {
 
 
 # ----------------------------------------------------------------------
+# Propeller Flange Bushings (SI-1098Q Table 1 p.4 & Fig 2, IO-320-B1A 0.27" flange)
+# Viewed from FRONT looking aft (-X), No. 1 crankpin is at angle 0 (-Y at crank_deg=0).
+# Going clockwise looking aft from front (+X -> -X):
+#   A (0 deg):   72065-S (indexed, larger OD 0.6728", long 0.90")
+#   B (60 deg):  72064-S (short 0.48", OD 0.6258")
+#   C (120 deg): 72063-S (long 0.90", OD 0.6258")
+#   D (180 deg): 72063-S (long 0.90", OD 0.6258")
+#   E (240 deg): 72064-S (short 0.48", OD 0.6258")
+#   F (300 deg): 72063-S (long 0.90", OD 0.6258")
+# ----------------------------------------------------------------------
+@dataclass(frozen=True)
+class PropFlangeBushingSpec:
+    loc: str
+    part_no: str
+    clock_cw_from_pin1_deg: float
+    od: float
+    dim_b_len: float
+    indexed: bool = False
+
+    @property
+    def front_protrusion(self) -> float:
+        return self.dim_b_len - S.prop_flange_thickness
+
+
+PROP_FLANGE_BUSHINGS: tuple[PropFlangeBushingSpec, ...] = (
+    PropFlangeBushingSpec("A", "72065-S", 0.0, S.bushing_72065_od, S.bushing_72065_len, indexed=True),
+    PropFlangeBushingSpec("B", "72064-S", 60.0, S.bushing_72064_od, S.bushing_72064_len),
+    PropFlangeBushingSpec("C", "72063-S", 120.0, S.bushing_72063_od, S.bushing_72063_len),
+    PropFlangeBushingSpec("D", "72063-S", 180.0, S.bushing_72063_od, S.bushing_72063_len),
+    PropFlangeBushingSpec("E", "72064-S", 240.0, S.bushing_72064_od, S.bushing_72064_len),
+    PropFlangeBushingSpec("F", "72063-S", 300.0, S.bushing_72063_od, S.bushing_72063_len),
+)
+
+
+# ----------------------------------------------------------------------
 # Wide-Deck Cylinder Base 8-Stud Pattern (Local (dx, dz) on deck face)
+# Calibrated from zoom_ap01_cyl3 & exact thru-stud alignment on all 3 main bulkheads:
+#   Front bulkhead thru-studs  X = -118.5 (= X_CYL1 + 61.5)
+#   Center bulkhead thru-studs X = -299.6 (= X_CYL2 - 61.5 = X_CYL3 + 61.5)
+#   Rear bulkhead thru-studs   X = -480.6 (= X_CYL4 - 61.5)
 # ----------------------------------------------------------------------
-# Real Lycoming wide-deck cylinder flange has 8 fasteners around the Ø140 mm spigot:
-#   - 4 large 1/2" studs/thru-bolts at the 4 corners (upper/lower fore & aft)
-#   - 4 smaller 3/8" base studs at intermediate positions (top/bottom fore & aft)
 WIDE_DECK_STUD_PATTERN: list[tuple[float, float, float]] = [
-    # (dx_mm, dz_mm, stud_diameter_mm)
-    (+58.0, +52.0, S.cyl_stud_large_dia),   # Upper forward 1/2" thru-stud
-    (-58.0, +52.0, S.cyl_stud_large_dia),   # Upper aft 1/2" thru-stud
-    (+58.0, -52.0, S.cyl_stud_large_dia),   # Lower forward 1/2" thru-stud
-    (-58.0, -52.0, S.cyl_stud_large_dia),   # Lower aft 1/2" thru-stud
-    (+26.0, +74.0, S.cyl_stud_small_dia),   # Top forward 3/8" stud
-    (-26.0, +74.0, S.cyl_stud_small_dia),   # Top aft 3/8" stud
-    (+26.0, -74.0, S.cyl_stud_small_dia),   # Bottom forward 3/8" stud
-    (-26.0, -74.0, S.cyl_stud_small_dia),   # Bottom aft 3/8" stud
+    (+61.5, +55.8, S.cyl_stud_large_dia),
+    (-61.5, +55.8, S.cyl_stud_large_dia),
+    (+61.5, -55.8, S.cyl_stud_large_dia),
+    (-61.5, -55.8, S.cyl_stud_large_dia),
+    (+25.5, +76.0, S.cyl_stud_small_dia),
+    (-25.5, +76.0, S.cyl_stud_small_dia),
+    (+25.5, -76.0, S.cyl_stud_small_dia),
+    (-25.5, -76.0, S.cyl_stud_small_dia),
 ]
 
-# Pushrod / hydraulic tappet boss offsets relative to each cylinder station X
-TAPPET_BOSS_DX: tuple[float, float] = (+28.0, -28.0)   # Intake & exhaust tappet spacing
-TAPPET_BOSS_Z_START = S.camshaft_z - 6.0               # Origin near camshaft centerline
-TAPPET_BOSS_Z_END = 104.0                              # Outer shoulder boss center Z
-
-# ----------------------------------------------------------------------
-# Crankcase Top Spine, Sump Flange & Rear Dynafocal Mounts
-# ----------------------------------------------------------------------
-SUMP_FLANGE_Z = S.sump_flange_z                        # -104.0 mm
-SUMP_FLANGE_HALF_WIDTH_Y = 98.0                        # 196 mm wide mating rim
-SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR + 6.0             # -432.0 mm
-SUMP_FLANGE_X_MAX = -76.0                              # Behind nose starter area
-
-TOP_SPINE_BOLT_XS: tuple[float, ...] = (-104.0, -162.0, -220.0, -278.0, -336.0, -394.0)
-NOSE_SPINE_BOLT_XZS: tuple[tuple[float, float], ...] = (
-    (-32.0, 68.0),
-    (-64.0, 104.0),
+THRU_STUD_BULKHEAD_XS: tuple[float, float, float] = (
+    X_CYL1 + 61.5,          # -118.50 mm (Front bulkhead; standalone boss ahead of Cyl #2 on +Y)
+    X_CENTER_MAIN_CENTER,   # -299.58 mm (Center bulkhead; shared Cyl #2 rear / Cyl #3 front)
+    X_CYL4 - 61.5,          # -480.65 mm (Rear bulkhead; standalone boss behind Cyl #3 on -Y)
 )
+THRU_STUD_Z = 55.8
+
+# Horizontal paired hydraulic tappet barrels aligned with camshaft axis (airparts_1946_01/03/05/07)
+TAPPET_BOSS_DX: tuple[float, float] = (+30.5, -30.5)
+TAPPET_BOSS_Z = S.camshaft_z         # +114.3 mm (horizontal along ±Y)
+TAPPET_BOSS_OUTER_Y = 100.5          # Flush with sculpted upper shoulder (7.5 mm inside 108 mm deck; ap_top)
+TAPPET_BOSS_OD = 37.5
+TAPPET_SHROUD_CBORE_DIA = 26.0
 
 # ----------------------------------------------------------------------
-# Rear Timing & Accessory Drive Gear Train (PC-O-320-B1A Figs 4 & 5)
-# Exact 2:1 crank-to-cam mesh at center distance = S.camshaft_z (106.0 mm)
-# Coarse aircraft tooth profile matching real LW-18840 (36T) & 61155 (18T)
+# Crankcase Top Spine, Closed Front Belly, Rear-Half Sump Flange & Pads
+# Calibrated from airparts_1946_01..11 (C/N 72082/72081, 11B20061-3SL)
 # ----------------------------------------------------------------------
-CRANK_GEAR_TEETH = 18
-CAM_GEAR_TEETH = 36
-GEAR_MODULE = S.camshaft_z / (0.5 * (CRANK_GEAR_TEETH + CAM_GEAR_TEETH))  # 3.9259 mm
-CRANK_GEAR_PD = CRANK_GEAR_TEETH * GEAR_MODULE                            # 70.667 mm
-CAM_GEAR_PD = CAM_GEAR_TEETH * GEAR_MODULE                                # 141.333 mm
-IDLER_GEAR_TEETH = 20
-IDLER_GEAR_PD = IDLER_GEAR_TEETH * GEAR_MODULE                            # 78.519 mm
-IDLER_CENTER_DIST = 0.5 * (CRANK_GEAR_PD + IDLER_GEAR_PD)                 # 74.593 mm
-# Two symmetric crankshaft idler gears (P/N 74996 plain / 75072 fuel-pump eccentric) at -26 deg
+SUMP_FLANGE_Z = S.sump_flange_z             # -152.0 mm (rear-half oil-sump mating plane)
+SUMP_FLANGE_HALF_WIDTH_Y = 166.0            # Wide flared rear sump skirt (332 mm wide)
+SUMP_FLANGE_INNER_HALF_Y = 151.0            # Crisp 15 mm scalloped machined sump gasket rim
+SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR        # -506.0 mm (flush with rear accessory face)
+SUMP_FLANGE_X_MAX = -310.0                  # Starts at Center Main Bulkhead (rear half ONLY!)
+
+# Split-seam perimeter clamp bolts (PC-O-320-B1A Fig 6 & PC-303 Fig 8)
+TOP_SPINE_BOLT_XS: tuple[float, ...] = (-127.0, -189.0, -250.0, -311.0, -374.0, -445.0)
+LIFTING_STRAP_BOLT_X = -311.0               # 60803 lifting eye over Center Main Bulkhead
+NOSE_SLOPE_BOLT_XZS: tuple[tuple[float, float], ...] = (
+    (-58.0, 110.0),
+    (-84.0, 144.0),
+)
+FRONT_MAIN_CLAMP_BOLT_XZS: tuple[tuple[float, float], ...] = (
+    (-43.5, +45.5),
+    (-45.5, -47.0),
+)
+CLOSED_BELLY_BOLT_XZS: tuple[tuple[float, float], ...] = (
+    (-145.0, -96.0),
+    (-205.0, -99.0),
+    (-265.0, -102.0),
+)
+SUMP_BAY_SPLIT_BOLT_XS: tuple[float, ...] = (-368.0, -428.0, -488.0)
+
+# Left-front (+Y) starter motor pad (PC-O-320-B1A Fig 2 items 6-7 & Fig 24; airparts_1946_05/06)
+STARTER_PAD_X_RANGE = (-43.0, -141.0)
+STARTER_PAD_Y_RANGE = (+22.0, +116.0)
+STARTER_PAD_Z_INNER = -108.0
+STARTER_PAD_TILT_DEG = 3.0                  # Nearly horizontal flush cantilevered shelf (ap_front/ap_bottom)
+
+# Right-front (-Y) stepped alternator mounting pads (PC-O-320-B1A Fig 1; airparts_1946_01/05/06)
+ALT_FWD_PAD_X_RANGE = (-76.0, -119.0)
+ALT_AFT_PAD_X_RANGE = (-167.0, -225.0)
+ALT_PAD_Y_OUTER = -34.0
+ALT_FWD_PAD_Z = -116.0
+ALT_AFT_PAD_Z = -112.0
+
+# ----------------------------------------------------------------------
+# Rear Timing & Accessory Drive Gear Train (SB-475C Fig 5, PC-O-320-B1A Fig 5, Real Photo)
+# Authentic 9-DP (m = 25.4/9 = 2.8222 mm) 3-gear mesh verified directly on SB-475C Fig 5
+# & Univair/Aircraft Spruce 13S19646 photos:
+#   - Crankshaft gear (13S19646 / 61155): 15T, PD = 42.33 mm, Tip OD = 47.98 mm,
+#     Root OD = 35.28 mm (sits nearly flush with 33.27 mm slotted hub & well inside 53.98 mm
+#     3-scallop pilot flange!)
+#   - Upper-left idler (75072, fuel-pump eccentric, ~10:30): 29T, PD = 81.84 mm
+#     meshes simultaneously with Crank (CD = 62.09 mm vs photo 62.2 mm) & Cam (CD = 83.26 mm)!
+#   - Camshaft gear (LW-18840): 30T (exact 2:1), PD = 84.67 mm @ Z = 114.3 mm
+#   - Lower-right idler (74996, plain, ~4:00): 29T, PD = 81.84 mm, CD = 62.09 mm
+# ----------------------------------------------------------------------
+CRANK_GEAR_TEETH = 15
+IDLER_GEAR_TEETH = 29
+CAM_GEAR_TEETH = 30
+GEAR_MODULE = 25.4 / 9.0                                                # 9 DP (2.8222 mm)
+CRANK_GEAR_PD = CRANK_GEAR_TEETH * GEAR_MODULE                          # 42.33 mm
+IDLER_GEAR_PD = IDLER_GEAR_TEETH * GEAR_MODULE                          # 81.84 mm
+CAM_GEAR_PD = CAM_GEAR_TEETH * GEAR_MODULE                              # 84.67 mm
+
+CD_CRANK_IDLER = 0.5 * (CRANK_GEAR_PD + IDLER_GEAR_PD)                  # 62.09 mm
+CD_CAM_IDLER = 0.5 * (CAM_GEAR_PD + IDLER_GEAR_PD)                      # 83.26 mm
+# Exact triangle solve for upper-left idler (+Y, +Z) meshing with both crank (0,0) & cam (0, camshaft_z)
+_IDLER_UL_Z = (S.camshaft_z**2 + CD_CRANK_IDLER**2 - CD_CAM_IDLER**2) / (2.0 * S.camshaft_z)
+_IDLER_UL_Y = math.sqrt(CD_CRANK_IDLER**2 - _IDLER_UL_Z**2)             # +44.12, +43.69 mm
+# Lower-right idler (-Y, -Z) at ~4:00 (-30 deg below -Y axis, calibrated from rear photo)
+_IDLER_LR_Y = -CD_CRANK_IDLER * math.cos(math.radians(30.0))            # -53.77 mm
+_IDLER_LR_Z = -CD_CRANK_IDLER * math.sin(math.radians(30.0))            # -31.04 mm
+
+IDLER_CENTER_DIST = CD_CRANK_IDLER
 IDLER_GEAR_CENTERS_YZ: tuple[tuple[float, float], ...] = (
-    (+IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),
-    (-IDLER_CENTER_DIST * math.cos(math.radians(26.0)), -IDLER_CENTER_DIST * math.sin(math.radians(26.0))),
+    (_IDLER_UL_Y, _IDLER_UL_Z),   # Upper-left 75072 (cam + fuel-pump eccentric idler)
+    (_IDLER_LR_Y, _IDLER_LR_Z),   # Lower-right 74996 (plain accessory idler)
 )
 
-# No. 2 Dynafocal Mount Lugs at Rear of Crankcase (4 corners, 18° focal cant)
-DYNAFOCAL_MOUNT_POINTS: list[tuple[float, float, float]] = [
-    (X_CRANKCASE_REAR + 24.0, +118.0, +110.0),   # Top Left
-    (X_CRANKCASE_REAR + 24.0, -118.0, +110.0),   # Top Right
-    (X_CRANKCASE_REAR + 24.0, +118.0, -78.0),    # Bottom Left
-    (X_CRANKCASE_REAR + 24.0, -118.0, -78.0),    # Bottom Right
-]
+# No. 2 (Type 2, 18 deg) Dynafocal rear corner mount housings (calibrated from airparts_1946_04).
+# Single source for crankcase.py (barrels, bores, sump shield) and dynafocal_mount.py (isolator stack).
+DYNAFOCAL_EAR_X_OFFSET = 14.5          # barrel centre forward of the rear face
+DYNAFOCAL_BARREL_FWD = 14.5            # barrel extends this far forward of its centre along the axis
+DYNAFOCAL_BARREL_AFT = 6.0             # ... and this far aft (aft rim edge flush with the rear face)
+DYNAFOCAL_BARREL_OD = 56.0
+DYNAFOCAL_BORE_LAND = 28.0             # spacer 74465 land (centre - 9 .. centre + 1.5 along the aft axis)
+DYNAFOCAL_COUNTERBORE = 40.0           # isolator counterbores fore and aft of the land
 
-# Oil filler / dipstick boss on right-rear top shoulder (behind Cyl #3)
-OIL_FILLER_BOSS_XYZ = (-388.0, -82.0, 128.0)
+
+@dataclass(frozen=True)
+class DynafocalEar:
+    name: str
+    center: tuple[float, float, float]     # barrel centre (world mm)
+    axis: tuple[float, float, float]       # unit bolt axis pointing FORWARD and inward (toward the focal point)
+
+    @property
+    def sign_y(self) -> int:
+        return 1 if self.center[1] > 0 else -1
+
+    @property
+    def sign_z(self) -> int:
+        return 1 if self.center[2] > 0 else -1
+
+    def point_along(self, s: float) -> tuple[float, float, float]:
+        """Point `s` mm along the bolt axis from the barrel centre (+ = forward / inward)."""
+        return tuple(c + s * a for c, a in zip(self.center, self.axis))  # type: ignore[return-value]
+
+
+def _dynafocal_ear(name: str, y: float, z: float) -> DynafocalEar:
+    r = math.hypot(y, z)
+    c = math.radians(S.dynafocal_type2_cant_deg)
+    axis = (math.cos(c), -math.sin(c) * y / r, -math.sin(c) * z / r)
+    return DynafocalEar(name=name, center=(X_CRANKCASE_REAR + DYNAFOCAL_EAR_X_OFFSET, y, z), axis=axis)
+
+
+DYNAFOCAL_EARS: tuple[DynafocalEar, ...] = (
+    _dynafocal_ear("upper_left", +147.5, +128.5),
+    _dynafocal_ear("upper_right", -147.5, +128.5),
+    _dynafocal_ear("lower_left", +147.0, -116.2),
+    _dynafocal_ear("lower_right", -147.0, -116.2),
+)
+DYNAFOCAL_MOUNT_POINTS: list[tuple[float, float, float]] = [e.center for e in DYNAFOCAL_EARS]
+
+
+def dynafocal_ear(side: int, is_upper: bool) -> DynafocalEar:
+    """Ear on crankcase half `side` (+1 left / -1 right), upper or lower."""
+    for e in DYNAFOCAL_EARS:
+        if e.sign_y == side and (e.sign_z > 0) == is_upper:
+            return e
+    raise KeyError((side, is_upper))
+
+
+X_DYNAFOCAL_FOCAL_POINT = sum(
+    e.center[0] + math.hypot(e.center[1], e.center[2]) / math.tan(math.radians(S.dynafocal_type2_cant_deg))
+    for e in DYNAFOCAL_EARS
+) / len(DYNAFOCAL_EARS)
+
+# Right-rear secondary bosses (calibrated from airparts_1946_01 & PC-303 Figs 2-3)
+OIL_RELIEF_BOSS_XYZ = (-455.0, -108.0, +90.0)     # Oil pressure relief valve (77808, horizontal -Y)
+OIL_FILLER_BOSS_XYZ = (-460.0, -105.0, -68.0)     # Angled oil level gage / dipstick boss (77526, +35 deg up)
+GOV_OIL_BOSS_XYZ = (-68.0, -62.0, +32.0)          # Right-front prop gov oil passage (28 deg up, CMI SIL011 Fig 2)
+

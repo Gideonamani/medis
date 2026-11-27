@@ -121,7 +121,10 @@ def build_conrod_unit() -> bd.Compound:
     r_small_od = r_small_bush_od + 6.5         # 23.18 mm
     w_small = S.conrod_small_end_width         # 32.0 mm
 
-    bolt_z = r_big_bore + 11.5                 # 40.548 mm bolt center from axis
+    # 3.0 in rod-bolt centres (±38.1 mm), the usual proportion for the 2.287 in big-end bore; the old
+    # 3.19 in spacing put the cap bolts / nuts 102 mm from the crank axis at BDC-down, through the
+    # closed forward belly of the crankcase (research/05)
+    bolt_z = 1.5 * 25.4                        # 38.1 mm bolt center from axis
     r_bolt = S.conrod_bolt_dia / 2.0           # 4.7625 mm
     pad_y = 16.5                               # Machined bolt-head / nut spot-face Y distance
     split_half = 0.15                          # 0.30 mm crisp parting groove at Y=0
@@ -265,7 +268,9 @@ def build_conrod_unit() -> bd.Compound:
     cap_solid = label_shape(cap_half_bp.part, "conrod_cap_78030", Palette.FORGED_STEEL)
 
     # --- 2. Split Tri-Metal Big-End Bearing Shells (Fig 7 item 4) ---
-    w_shell = w_big - 2.4
+    # Shells stop short of the crankshaft's R4.6-4.8 crankpin root fillets (crankshaft.py cheeks):
+    # bearing width <= crankpin width - 2 x 5.0 mm
+    w_shell = min(w_big - 2.4, S.crankpin_width - 2.0 * 5.0)
     r_shell_od = r_big_bore - 0.03
     r_shell_id = r_pin_crank + 0.05
     with bd.BuildPart() as shell_master:
@@ -671,10 +676,12 @@ def build_piston_rod_at_cylinder(
         rod_length_mm=S.conrod_length,
     )[cyl_number]
 
-    # Exact crankpin coordinates at `global_crank_deg` (CW viewed from rear = -X rot)
+    # Exact crankpin coordinates at `global_crank_deg`, rotated exactly like the crankshaft
+    # (crankshaft.build_crankshaft: rotate about +X by I.CRANK_ROTATION_SIGN * crank_deg,
+    # i.e. clockwise viewed from the rear per 60294-7 sec. 1-8).
     # At global_crank_deg = 0: crankpin is at st.crankpin_vec_yz = (py0, pz0)
     py0, pz0 = st.crankpin_vec_yz
-    ang_rot = math.radians(-global_crank_deg)
+    ang_rot = math.radians(I.CRANK_ROTATION_SIGN * global_crank_deg)
     pin_y = py0 * math.cos(ang_rot) - pz0 * math.sin(ang_rot)
     pin_z = py0 * math.sin(ang_rot) + pz0 * math.cos(ang_rot)
 

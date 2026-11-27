@@ -10,6 +10,7 @@ from core.evidence import Claim, EvidenceStatus, IN, in_claim, mm_claim, scalar_
 
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
+M = EvidenceStatus.MEASURED
 REC = EvidenceStatus.RECONSTRUCTED
 ILL = EvidenceStatus.ILLUSTRATIVE
 
@@ -29,13 +30,13 @@ SPEC: dict[str, Claim] = {
         "60297-31 Sec 2 p.2-1; TCDS 1E12",
         notes="Matches 319.8 cu in displacement across 4 cylinders.",
     ),
-    "crank_radius": in_claim("crank_radius", 3.875 / 2.0, DRV, "stroke / 2"),
+    "crank_radius": in_claim("crank_radius", 3.875 / 2.0, DRV, "stroke / 2 (1.9375 in = 49.2125 mm)"),
     "overall_length": in_claim("overall_length", 33.59, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_width": in_claim("overall_width", 32.24, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_height": in_claim("overall_height", 19.22, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
 
     # ------------------------------------------------------------------
-    # Crankshaft & Main Bearings (SSP-1776-5 Ref 500-501, SI-1098Q, PC-303 Fig 5)
+    # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
     # ------------------------------------------------------------------
     "main_journal_dia": in_claim(
         "main_journal_dia", 2.375, D, "SSP-1776-5 Ref 500 Chart G (2.3745-2.3760 in)"
@@ -50,43 +51,126 @@ SPEC: dict[str, Claim] = {
         "crankpin_dia", 2.125, D, "SSP-1776-5 Ref 501 Chart G (2.1235-2.1250 in)"
     ),
     "crankpin_width": mm_claim(
-        "crankpin_width", 36.0, REC, "Real crankshaft photo + conrod big-end width + Ref 502 side clearance"
+        "crankpin_width", 36.0, REC, "Calibrated from AirPower side photo & PC-O-320-B1A Fig 4 + Ref 502 side clearance"
+    ),
+    "crankpin_bore_id": in_claim(
+        "crankpin_bore_id",
+        1.000,
+        M,
+        "Calibrated from real O-320 crankshaft photos (drive_crankshaft_real_ebay, redtag) & PC-O-320-B1A Fig 4 (~1.00 in = 25.4 mm bore giving ~3.0x cheek-to-bore wall ratio)",
     ),
     "crank_web_thickness": mm_claim(
-        "crank_web_thickness", 16.0, REC, "Real O-320 crankshaft photo & PC-303 Fig 5"
+        "crank_web_thickness", 18.0, M, "Calibrated from SB-475C Fig 7 & AirPower real crank profile (Cheeks 1 & 6)"
     ),
-    "crank_flying_web_thickness": mm_claim(
-        "crank_flying_web_thickness", 18.0, REC, "Oblique cheek between throws 1-2 and 3-4"
+    "crank_center_web_thickness": mm_claim(
+        "crank_center_web_thickness", 20.575, DRV, "Derived from 7.132 in pitch - stagger - pin width - center main"
+    ),
+    "crank_flying_web_gap": mm_claim(
+        "crank_flying_web_gap", 22.0, DRV, "cyl_bank_stagger_x (58.0) - crankpin_width (36.0); oblique flying web body"
+    ),
+    "crank_thrust_to_rear_pilot": in_claim(
+        "crank_thrust_to_rear_pilot",
+        14.016,
+        D,
+        "SB-475C Fig 7 (4-cylinder minimum 13.962 in = 354.63 mm; nominal 14.016 in = 356.00 mm)",
     ),
     "front_main_annular_groove": in_claim(
         "front_main_annular_groove", 1.12, D, "PMA Crankcase Spec AEL13884 (long front main)"
+    ),
+    "front_oil_seal_bore": in_claim(
+        "front_oil_seal_bore",
+        3.310,
+        D,
+        "SI-1324D / LW-13792 (P50 oversize 3.357-3.362 in -> standard 3.307-3.312 in = 84.07 mm)",
+    ),
+    "oil_slinger_od": mm_claim(
+        "oil_slinger_od", 85.0, M, "Calibrated from AirPower real side photo (52 px * 1.636 mm/px) & PC-O-320-B1A Fig 4"
+    ),
+    "crank_fwd_neck_dia": mm_claim(
+        "crank_fwd_neck_dia", 64.0, M, "Calibrated from AirPower side photo & PC-O-320-B1A Fig 4 forward seal neck"
     ),
     "prop_flange_bcd": in_claim(
         "prop_flange_bcd", 4.750, D, "SI-1098Q p.1 & p.4 (Type 2 prop flange for IO-320-B1A)"
     ),
     "prop_flange_od": in_claim(
-        "prop_flange_od", 6.000, REC, "AS-127 Type 2 flange envelope around 4.75 in BCD"
+        "prop_flange_od", 6.000, M, "AS-127 Type 2 flange envelope; verified 380/150 ratio on PC-O-320-B1A Fig 4"
     ),
     "prop_flange_thickness": in_claim(
-        "prop_flange_thickness", 0.27, D, "SI-1098Q Table 1 p.4 (IO-320-B1A standard flange)"
+        "prop_flange_thickness", 0.27, D, "SI-1098Q Table 1 p.4 (IO-320-B1A standard 0.27 in / 6.86 mm flange)"
     ),
     "prop_flange_pilot_od": in_claim(
-        "prop_flange_pilot_od", 2.250, D, "AS-127 Type 2 propeller hub pilot"
+        "prop_flange_pilot_od", 2.250, D, "AS-127 Type 2 hollow propeller hub pilot (57.15 mm)"
     ),
     "prop_flange_bore_id": in_claim(
-        "prop_flange_bore_id", 2.000, D, "PC-303 Fig 5 STD-1211 2.00 in expansion plug"
+        "prop_flange_bore_id", 2.000, D, "PC-O-320-B1A Fig 4 item 7 STD-1211 2.00 in expansion plug (50.80 mm)"
     ),
-    "prop_bushing_od": in_claim(
-        "prop_bushing_od", 0.750, REC, "SI-1098Q / PC-303 Fig 5 bushings 72063/72064/72065"
+    "prop_flange_pilot_protrusion": mm_claim(
+        "prop_flange_pilot_protrusion",
+        19.5,
+        M,
+        "SAE AS127 Type 2 hollow pilot projection (~0.77 in = 19.5 mm, extends ~3.5 mm past 16 mm bushings; verified on drive_crankshaft_real_ebay.jpg & AirPower photo)",
+    ),
+    # Exact SI-1098Q Table 1 (p.4) & Table 2 (p.10) bushings for IO-320-B1A (0.27 in flange)
+    "bushing_72065_od": in_claim(
+        "bushing_72065_od", 0.6728, D, "SI-1098Q Table 2 p.10 (72065-S indexed loc A: 0.6725-0.6730 in = 17.09 mm)"
+    ),
+    "bushing_72065_len": in_claim(
+        "bushing_72065_len", 0.90, D, "SI-1098Q Table 2 p.10 Dim B (72065-S: 0.90 in = 22.86 mm; protrudes 16.0 mm)"
+    ),
+    "bushing_72063_od": in_claim(
+        "bushing_72063_od", 0.6258, D, "SI-1098Q Table 2 p.10 (72063-S locs C,D,F: 0.6255-0.6260 in = 15.89 mm)"
+    ),
+    "bushing_72063_len": in_claim(
+        "bushing_72063_len", 0.90, D, "SI-1098Q Table 2 p.10 Dim B (72063-S: 0.90 in = 22.86 mm; protrudes 16.0 mm)"
+    ),
+    "bushing_72064_od": in_claim(
+        "bushing_72064_od", 0.6258, D, "SI-1098Q Table 2 p.10 (72064-S short locs B,E: 0.6255-0.6260 in = 15.89 mm)"
+    ),
+    "bushing_72064_len": in_claim(
+        "bushing_72064_len", 0.48, D, "SI-1098Q Table 2 p.10 Dim B (72064-S: 0.48 in = 12.19 mm; protrudes 5.33 mm)"
     ),
     "prop_bushing_id": in_claim(
-        "prop_bushing_id", 0.4375, D, "SSP-384 / IO-320-B1A 7/16-20 prop bolts"
-    ),
-    "prop_bushing_protrusion": mm_claim(
-        "prop_bushing_protrusion", 14.0, REC, "Real crankshaft photo (72063/72065 drive lugs)"
+        "prop_bushing_id", 0.4375, D, "SI-1098Q Table 2 p.10 (7/16-20 prop bolt thread size = 11.11 mm)"
     ),
     "crank_nose_protrusion": mm_claim(
-        "crank_nose_protrusion", 62.0, REC, "Forward face of prop flange ahead of crankcase nose X=0"
+        "crank_nose_protrusion",
+        34.0,
+        M,
+        "Forward face of prop flange ahead of crankcase nose X=0 (pilot reaches +53.5 mm; flange back +27.14 mm -> 37.14 mm to oil slinger at -10.0 mm per 60294-7 Fig 7-13, Fig 7-17 & AirPower photo)",
+    ),
+    # Rear Crankshaft Counterbore, Dowel & 13S19646 Timing Gear (SB-475C Figs 1-6)
+    "crank_rear_counterbore_id": in_claim(
+        "crank_rear_counterbore_id", 2.126, D, "SB-475C Fig 1 & p.2 (2.125-2.126 in = 54.00 mm pilot counterbore)"
+    ),
+    "crank_rear_dowel_base_dia": in_claim(
+        "crank_rear_dowel_base_dia", 0.3098, D, "SB-475C Table 1 & Fig 4 (STD-1065: 0.3095-0.3100 in)"
+    ),
+    "crank_rear_dowel_pin_dia": in_claim(
+        "crank_rear_dowel_pin_dia", 0.2508, D, "SB-475C Fig 4 (STD-1065 protruding tip: 0.2505-0.2510 in)"
+    ),
+    "crank_rear_dowel_len": in_claim(
+        "crank_rear_dowel_len", 0.55, D, "SB-475C Fig 4 (STD-1065 overall length 0.55 in = 13.97 mm)"
+    ),
+    "crank_gear_flange_od": in_claim(
+        "crank_gear_flange_od", 2.1253, D, "SB-475C p.4 & Fig 5 (13S19646 pilot flange OD 2.1250-2.1255 in = 53.98 mm)"
+    ),
+    "crank_gear_scallop_r": in_claim(
+        "crank_gear_scallop_r", 0.75, D, "SB-475C Fig 5 (3x 0.75 in R = 19.05 mm scallops, apex at 0.78 in from center)"
+    ),
+    "crank_gear_scallop_apex_r": in_claim(
+        "crank_gear_scallop_apex_r", 0.78, D, "SB-475C Fig 5 (0.78 in = 19.81 mm from gear axis to scallop apex)"
+    ),
+    "crank_gear_hub_od": in_claim(
+        "crank_gear_hub_od", 1.31, D, "SB-475C Fig 5 (13S19646 slotted rear hub OD = 1.31 in = 33.27 mm)"
+    ),
+    "crank_gear_hub_bore": in_claim(
+        "crank_gear_hub_bore",
+        0.94,
+        D,
+        "SB-475C Fig 5 P/N 13S19646 section view (0.94 in = 23.88 mm counterbore x 0.56 in deep, leaving 4.7 mm solid hub wall matching Univair/Spruce 13S19646 photos)",
+    ),
+    "crank_gear_bolt_dia": in_claim(
+        "crank_gear_bolt_dia", 0.3125, D, "PC-O-320-B1A Fig 4 item 10 STD-2246 (5/16-24 x 1.00 in bolt)"
     ),
 
     # ------------------------------------------------------------------
@@ -130,7 +214,7 @@ SPEC: dict[str, Claim] = {
     ),
 
     # ------------------------------------------------------------------
-    # Crankcase & Camshaft Datums (PC-303 Fig 1 & 5, Real Photos)
+    # Crankcase & Camshaft Datums (SB-475C Fig 7, PC-O-320-B1A Figs 2 & 6, Real Photos)
     # ------------------------------------------------------------------
     "crankcase_deck_half_width": mm_claim(
         "crankcase_deck_half_width",
@@ -140,48 +224,66 @@ SPEC: dict[str, Claim] = {
     ),
     "crankcase_length": mm_claim(
         "crankcase_length",
-        438.0,
-        REC,
-        "Nose oil-seal face X=0 to accessory housing mating face X=-438 mm",
+        506.0,
+        M,
+        "20.5 mm front oil seal/slinger + 123.5 mm front main + 356.0 mm SB-475C Fig 7 thrust-to-pilot + 6.0 mm rear flange (19.92 in; matches 60297-31 29.56 in total length)",
     ),
     "crankcase_cyl_spigot_bore": mm_claim(
         "crankcase_cyl_spigot_bore",
-        140.0,
-        DRV,
-        "PC-303 Fig 21 base seal 71481 + barrel wall outside 130.175 mm bore",
+        139.0,
+        M,
+        "Measured on airparts_1946_01.jpg wide-deck spigot bore (314 px * 0.4418 = 138.7 mm = 5.46 in; clears 5.375 in base O-ring 71481)",
     ),
-    "cyl_bank_pitch_x": mm_claim(
+    "cyl_bank_pitch_x": in_claim(
         "cyl_bank_pitch_x",
-        166.0,
-        REC,
-        "Center-to-center pitch between Cyl 1 & 3 (and 2 & 4); clears 158 mm wide-deck flanges",
+        7.132,
+        D,
+        "SB-475C Fig 7 exact cylinder-pair increment (21.094 - 13.962 = 7.132 in = 181.15 mm; verified on Fig 6, AirPower crank & Airparts 72082/72081 case)",
     ),
     "cyl_bank_stagger_x": mm_claim(
         "cyl_bank_stagger_x",
-        54.0,
-        REC,
-        "Axial stagger between opposing cylinders (Cyl 1 forward of Cyl 2, Cyl 3 forward of Cyl 4)",
+        58.0,
+        M,
+        "Calibrated between PC-O-320-B1A Fig 6 (55 mm) & AirPower real crank side photo (60 mm)",
     ),
-    "camshaft_z": mm_claim(
+    "camshaft_z": in_claim(
         "camshaft_z",
-        106.0,
-        REC,
-        "Camshaft axis directly above crankshaft (clears 88 mm rod sweep by 18 mm)",
+        4.500,
+        M,
+        "Calibrated from kitplanes_case_split.jpg & airparts_1946_04/08 (114.14 mm = 4.494 in; matches 9-DP 15T/29T/30T gear train)",
     ),
     "camshaft_journal_dia": in_claim(
-        "camshaft_journal_dia", 1.125, REC, "Direct-drive Lycoming 4-cyl camshaft journal"
+        "camshaft_journal_dia", 1.375 - 0.003, DRV,
+        "Journals run directly in the 1.375 in crankcase cam bores (camshaft_case_bore) with ~0.003 in diametral clearance",
+        notes="Was 1.125 in (reconstructed), which left a 0.125 in radial gap in the 1.375 in case bore.",
+    ),
+    "camshaft_case_bore": in_claim(
+        "camshaft_case_bore", 1.375, M, "Direct-drive Lycoming 4-cyl camshaft journal bore in crankcase (airparts_1946_04/08)"
     ),
     "sump_flange_z": mm_claim(
         "sump_flange_z",
-        -104.0,
-        REC,
-        "Crankcase underside oil-sump mating plane (clears rod sweep by 16 mm)",
+        -152.0,
+        M,
+        "Rear-half open oil-sump mating flange plane calibrated from airparts_1946_01/03/04 overlay diffs (-152 mm feet, -140 mm rear center inverted-U lip)",
     ),
     "crankcase_top_spine_z": mm_claim(
         "crankcase_top_spine_z",
-        154.0,
-        REC,
-        "Top mating spine above camshaft tunnel",
+        158.0,
+        M,
+        "Flat horizontal top mating spine above camshaft tunnel (calibrated from airparts_1946_08 = 156.4 mm & 01_right = 158 mm; rear gable peaks 174 mm)",
+    ),
+    "crankcase_rear_peak_z": mm_claim(
+        "crankcase_rear_peak_z",
+        174.0,
+        M,
+        "Rear accessory flange shallow gable roof apex (calibrated from airparts_1946_04 = 173.8 mm & 08_rint = 176.3 mm)",
+    ),
+    "dynafocal_type2_cant_deg": scalar_claim(
+        "dynafocal_type2_cant_deg",
+        18.0,
+        "deg",
+        D,
+        "IO-320-B1A (LW-13810) No. 2 dynafocal mount convergence angle (18 deg vs Type 1 30 deg; PC-303 Fig 1 p.1-1)",
     ),
     "cyl_stud_large_dia": in_claim("cyl_stud_large_dia", 0.500, D, "PC-303 Fig 1 (1/2-20 / 1/2-13 studs)"),
     "cyl_stud_small_dia": in_claim("cyl_stud_small_dia", 0.375, D, "PC-303 Fig 1 (3/8-16 studs)"),
