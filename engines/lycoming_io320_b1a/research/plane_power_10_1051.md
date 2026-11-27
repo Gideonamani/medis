@@ -29,3 +29,11 @@ The front and rear cooling fans, claw pole geometry, windings, slip rings, brush
 ```sh
 python -m engines.lycoming_io320_b1a.subassemblies.plane_power_10_1051 shared/downloads/10-1051
 ```
+
+## Revision 02 mounting webs
+
+The identified alternator's rear photo shows rounded bosses supported by webs that flare toward the cast housing. Revision 02 reconstructs that shape with a wider and deeper root and rounded loft sections that taper toward the boss. The external boss rims have 1.6 mm fillets. The loft dimensions and fillet radius are illustrative. Bolt-hole centers and nominal bore diameters follow the first prototype.
+
+```sh
+python -m engines.lycoming_io320_b1a.subassemblies.plane_power_10_1051 shared/downloads/10-1051/rev-02
+```
