@@ -1,6 +1,7 @@
 """Standalone Plane-Power 10-1051 prototype. See the research dossier for evidence."""
 
 import argparse
+import math
 from pathlib import Path
 
 import build123d as bd
@@ -26,6 +27,31 @@ def profile(points):
     return bd.revolve(bd.Plane.XZ * bd.Polygon(*points, align=None), axis=bd.Axis.Z)
 
 
+def mounting_ear(x, y, z, boss_diameter, front):
+    """Loft the cast web into the radiused bolt boss."""
+    distance = math.hypot(x, y)
+    radial = (x / distance, y / distance, 0)
+    tangent = (-radial[1], radial[0], 0)
+    boss = bd.Pos(x, y) * cylinder(boss_diameter, z, 12)
+    boss = bd.fillet(boss.edges().filter_by(bd.GeomType.CIRCLE), radius=1.6)
+
+    # The web wraps around the housing at the root and narrows at the lug.
+    # Shift the root toward its frame so the web does not bridge the case split.
+    root_shift = -4 if front else 4
+    stations = (
+        (55, 34, 25, 5, root_shift),
+        (62, 29, 22, 4, root_shift * 0.65),
+        (distance - 2, 15, 12, 3, 0),
+    )
+    sections = [
+        bd.Plane(origin=(radius * radial[0], radius * radial[1], z + 6 + shift),
+                 x_dir=tangent, z_dir=radial)
+        * bd.RectangleRounded(width, thickness, corner)
+        for radius, width, thickness, corner, shift in stations
+    ]
+    return boss + bd.loft(sections)
+
+
 def frame(front):
     z = 45 if front else 8
     body = ring(CASE_OD, 109, z, 34)
@@ -42,10 +68,8 @@ def frame(front):
         # Share the lug axis but use separate cast ears at each end frame.
         ear_z = z + (22 if front else 6)
         boss_dia = 25 if index == 0 else 23
-        ear = bd.Pos(x, y) * cylinder(boss_dia, ear_z, 12)
-        rib = bd.Pos(x * 0.79, y * 0.8, ear_z + 6) * bd.Box(28, 20, 12)
-        body += ear + rib
-        body -= bd.Pos(x, y) * cylinder(hole, ear_z - 1, 14)
+        body += mounting_ear(x, y, ear_z, boss_dia, front)
+        body -= bd.Pos(x, y) * cylinder(hole, ear_z - 8, 28)
     return body
 
 
