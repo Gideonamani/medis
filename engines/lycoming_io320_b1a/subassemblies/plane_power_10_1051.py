@@ -1,0 +1,156 @@
+"""Standalone Plane-Power 10-1051 prototype. See the research dossier for evidence."""
+
+import argparse
+from pathlib import Path
+
+import build123d as bd
+
+from engines.lycoming_io320_b1a.subassemblies.rsa_5ad1 import cylinder, ring, shape_part
+
+CAST = "#a4aaa9"
+STEEL = "#65717a"
+DARK = "#313b43"
+COPPER = "#b66837"
+BRASS = "#ac8850"
+BLACK = "#282e31"
+SECTION = "#c62828"
+CASE_OD = 125
+STATOR_OD = 105
+STATOR_ID = 75
+PULLEY_OD = 68
+SHAFT_OD = 17
+LUGS = ((-70, -16, 12), (69, 24, 9))
+
+
+def profile(points):
+    return bd.revolve(bd.Plane.XZ * bd.Polygon(*points, align=None), axis=bd.Axis.Z)
+
+
+def frame(front):
+    z = 45 if front else 8
+    body = ring(CASE_OD, 109, z, 34)
+    end_z = z + 31 if front else z
+    end = ring(CASE_OD, 23, end_z, 3)
+    for angle in range(0, 360, 24):
+        placement = bd.Rot(Z=angle)
+        body -= placement * (bd.Pos(60, 0, z + 16) * bd.Box(21, 10, 18))
+        end -= placement * (bd.Pos(46, 0, end_z + 1.5) * bd.Box(17, 8, 5))
+    body += end
+    boss = ring(42, 35, end_z + 3 if front else end_z - 5, 6)
+    body += boss
+    for index, (x, y, hole) in enumerate(LUGS):
+        # Share the lug axis but use separate cast ears at each end frame.
+        ear_z = z + (22 if front else 6)
+        boss_dia = 25 if index == 0 else 23
+        ear = bd.Pos(x, y) * cylinder(boss_dia, ear_z, 12)
+        rib = bd.Pos(x * 0.79, y * 0.8, ear_z + 6) * bd.Box(28, 20, 12)
+        body += ear + rib
+        body -= bd.Pos(x, y) * cylinder(hole, ear_z - 1, 14)
+    return body
+
+
+def fan(z, reverse=False):
+    result = ring(53, SHAFT_OD, z, 2)
+    for angle in range(0, 360, 45):
+        blade = bd.Pos(37, 0, z + 1.4) * bd.Rot(Z=-25 if reverse else 25) * bd.Box(26, 5, 3)
+        result += bd.Rot(Z=angle) * blade
+    return result
+
+
+def build_alternator(cutaway=False):
+    pulley = profile([
+        (8.5, 89), (34, 89), (34, 93), (25, 98), (25, 103),
+        (34, 108), (34, 112), (8.5, 112),
+    ])
+    rear_cover = ring(112, 43, 2, 5)
+    for angle in range(0, 360, 30):
+        rear_cover -= bd.Rot(Z=angle) * (bd.Pos(42, 0, 4) * bd.Box(14, 7, 8))
+    shaft = cylinder(SHAFT_OD, 12, 103) + cylinder(13, 6, 7)
+    winding = ring(40, 23, 26, 36)
+    # Two alternating pole halves overlap axially and leave spaces between fingers.
+    rotor_front = ring(69, SHAFT_OD, 64, 5)
+    rotor_rear = ring(69, SHAFT_OD, 20, 5)
+    for angle in range(0, 360, 60):
+        finger = bd.Pos(26, 0, 44.5) * bd.Box(14, 9, 39)
+        rotor_front += bd.Rot(Z=angle) * finger
+        rotor_rear += bd.Rot(Z=angle + 30) * (bd.Pos(Z=-1) * finger)
+    stator = ring(STATOR_OD, STATOR_ID, 30, 27)
+    for angle in range(0, 360, 20):
+        slot = bd.Pos(41.4, 0, 43.5) * bd.Box(8.3, 6.3, 31)
+        stator -= bd.Rot(Z=angle) * slot
+    parts = [
+        (frame(True), "front_drive_end_cast_frame", CAST, True),
+        (frame(False), "rear_slip_ring_end_cast_frame", CAST, True),
+        (ring(122, 105, 42, 3), "frame_join_register", CAST, True),
+        (rear_cover, "rear_rectifier_vent_cover", CAST, True),
+        (pulley, "single_v_belt_pulley", CAST, True),
+        (bd.Pos(Z=112) * bd.extrude(bd.RegularPolygon(12, 6), amount=5), "pulley_retaining_nut", STEEL, False),
+        (shaft, "rotor_shaft", STEEL, False),
+        (ring(35, SHAFT_OD, 77, 9), "drive_end_bearing_proxy", STEEL, False),
+        (ring(28, SHAFT_OD, 10, 8), "rear_bearing_proxy", STEEL, False),
+        (fan(71), "drive_end_cooling_fan_proxy", STEEL, True),
+        (fan(18, True), "rear_cooling_fan_proxy", STEEL, True),
+        (stator, "laminated_stator_core", DARK, True),
+        (winding, "rotor_field_winding_proxy", COPPER, True),
+        (rotor_front, "drive_end_claw_poles_proxy", STEEL, True),
+        (rotor_rear, "rear_claw_poles_proxy", STEEL, True),
+        (ring(20, 13, 7, 2), "field_slip_ring_a_proxy", BRASS, False),
+        (ring(20, 13, 3, 2), "field_slip_ring_b_proxy", BRASS, False),
+        (bd.Pos(11, 2, 7) * bd.Box(15, 18, 9), "field_brush_holder_proxy", BLACK, False),
+        (bd.Pos(-25, 3, 5) * bd.Box(17, 28, 8), "rectifier_heat_sink_proxy", CAST, False),
+        (bd.Pos(54, -8, 7) * bd.Rot(Y=90) * cylinder(13, 0, 8), "output_stud_insulator", BLACK, False),
+        (bd.Pos(62, -8, 7) * bd.Rot(Y=90) * cylinder(6, 0, 12), "output_stud", BRASS, False),
+    ]
+    for index, angle in enumerate(range(0, 360, 20), 1):
+        coil = bd.Pos(41.4, 0, 43.5) * bd.Box(8, 6, 36)
+        parts.append((bd.Rot(Z=angle) * coil, f"stator_winding_packet_{index:02d}", COPPER, True))
+    for index, x in enumerate((-6, 7), 1):
+        terminal = bd.Pos(x, -24) * cylinder(5, -6, 8)
+        parts.append((terminal, f"field_terminal_{index}", BRASS, False))
+
+    half = bd.Pos(0, 90, 52) * bd.Box(220, 180, 170)
+    strip = bd.Pos(0, -0.3, 52) * bd.Box(220, 0.6, 170)
+    group = []
+    for solid, label, color, section in parts:
+        if cutaway and section:
+            if label.startswith("stator_winding"):
+                solid -= half
+            else:
+                edge = solid & strip
+                if edge.solids():
+                    for index, piece in enumerate(edge.solids(), 1):
+                        group.append(shape_part(piece, f"{label}_section_{index}", SECTION))
+                solid -= half
+                solid -= strip
+        pieces = solid.solids()
+        for index, piece in enumerate(pieces, 1):
+            occurrence = label if len(pieces) == 1 else f"{label}_{index}"
+            group.append(shape_part(piece, occurrence, color))
+    view = "cutaway" if cutaway else "assembled"
+    return bd.Compound(label=f"Plane-Power 10-1051 {view}", children=group)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    folder = parser.parse_args().output
+    folder.mkdir(parents=True, exist_ok=True)
+    for view in ("assembled", "cutaway"):
+        assembly = build_alternator(view == "cutaway")
+        solids = assembly.solids()
+        if not solids or any(not s.is_valid or s.volume <= 0 for s in solids):
+            raise RuntimeError(f"Invalid {view} solids")
+        stem = folder / f"plane_power_10-1051_{view}"
+        if not bd.export_gltf(assembly, stem.with_suffix(".glb"), binary=True, linear_deflection=0.15):
+            raise RuntimeError(f"GLB export failed for {view}")
+        if view == "assembled":
+            if not bd.export_step(assembly, stem.with_suffix(".step")):
+                raise RuntimeError("STEP export failed")
+            reopened = bd.import_step(stem.with_suffix(".step")).solids()
+            if len(reopened) != len(solids) or any(not s.is_valid or s.volume <= 0 for s in reopened):
+                raise RuntimeError("Reopened STEP failed validation")
+        print(view, len(solids), assembly.bounding_box().size)
+
+
+if __name__ == "__main__":
+    main()
