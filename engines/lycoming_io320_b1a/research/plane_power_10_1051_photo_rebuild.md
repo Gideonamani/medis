@@ -18,3 +18,7 @@ The study uses model-local +Z toward the pulley. Geometry is reconstructed from 
 ## Revision 05 drawing study
 
 The rear outline in Plane-Power 14-3001 Rev A, p. 3, supplies relative XY landmarks. The model registers the drawing to its retained 122 mm study diameter and converts rear-view right to model -X. Use the outline for the horizontal lug centers, four perimeter boss locations, diagonal field block, angled center shield, AUX and right-hand output terminal. The third electrical attachment stud is distinct from the nearby field post and the case hardware. The pictorial guides the pulley dish and relative depths of the mounting features. The associated belt, brackets, spacer and strap remain separate installation hardware; the model covers the alternator.
+
+## Revision 06 registered rear silhouette
+
+Register the page 3 trace and reopened CAD rear projection at the shaft center with the horizontal mount bore line and the retained 122 mm study diameter. Terminals and separate fasteners are outside the mask. Widen the tapered mounting shoulders at the case from 40 to 76 mm and center them on the bore line. With the same mask and scale, silhouette IoU increased from 0.858 to 0.910. The remaining differences are concentrated at the shoulder contour, case-closing bosses and the drawn mount holes. The hand trace and study scale constrain appearance only.
