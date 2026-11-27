@@ -3,9 +3,8 @@
 Precision Airmotive 15-338E describes the spring-loaded flow divider and
 air-bleed nozzles. The supplier application table lists 2524232-2 for IO-320.
 2524864-2 is a representative RSA air-bleed nozzle, with exact PA-30
-effectivity unresolved. The supplier photo distinguishes the cylindrical brass barrel, recessed
-radial mouths, formed dark lid and four wired retainers. Dimensions are
-photo estimates. Injector line routing remains schematic.
+effectivity unresolved. Photos constrain the side-mouth rows and formed lid.
+The unseen port clocking, inlet assignment, and injector routing are schematic.
 https://www.aircraftspruce.com.au/catalog/eppages/flowdivider07-02799-1.php
 https://precisionairmotive.com/product/flow-divider-2524232-2/
 https://www.mcfarlaneaviation.com/products/2524864-2/
@@ -15,8 +14,6 @@ https://drive.google.com/file/d/1FmyaNEw77ZvbWvmjFceL9MyQr3VVeFUv/view
 import argparse
 import math
 from pathlib import Path
-
-from copy import copy
 
 import build123d as bd
 
@@ -73,53 +70,85 @@ def nozzle():
     return tip - cylinder(2.4, -1, 40)
 
 
-def build_distribution(exploded=False):
+OUTLET_ANGLES = (235, 280, 325, 110)
+OUTLET_Z = 11
+INLET_ANGLE = 155
+INLET_Z = 1
+SCREW_LOCATIONS = ((18, 17), (-18, 17), (-18, -17), (18, -17))
+
+
+def build_divider_castings():
     base = bd.revolve(bd.Plane.XZ * bd.Polygon(
         (0, -8), (28.3, -8), (29, -7.3), (29, 20.3),
         (28.3, 21), (0, 21), align=None,
     ), axis=bd.Axis.Z)
-    base -= cylinder(28, 11, 11) + cylinder(4, -9, 21)
-    ports = []
-    for index, angle in enumerate((45, 135, 225, 315), 1):
-        mouth = cylinder(8.8, 23.5, 8) + cylinder(5.4, 13, 12)
-        base -= radial(mouth, angle, 10)
-        fitting = (hex_body(6, 28, 5) + cylinder(8, 33, 7)) - cylinder(4, 23, 19)
-        ports.append((f"divider_outlet_{index}", radial(fitting, angle, 10), BRASS))
-    # A shallow spherical crown meets the formed flange below the screw seats.
-    crown = bd.Pos(Z=-3.5) * bd.Sphere(40)
-    crown &= bd.Pos(Z=25) * bd.Box(100, 100, 12, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    cover = cylinder(58, 21.5, 4.5) + crown
-    cover -= cylinder(21, 21, 9)
+    base -= cylinder(34, 16, 6)
+    for angle, height in (*((angle, OUTLET_Z) for angle in OUTLET_ANGLES),
+                          (202, 1), (INLET_ANGLE, INLET_Z)):
+        mouth = cylinder(7.4, 17, 14) + cylinder(10.6, 25.3, 6)
+        base -= radial(mouth, angle, height)
+    for x, y in SCREW_LOCATIONS:
+        base -= bd.Pos(x, y) * cylinder(3.4, 17, 5)
+
+    # A raised center turret dies into the formed flange. A broader rib runs
+    # out from the turret, following the manufacturer’s cover photograph.
+    crown = bd.loft([
+        bd.Pos(Z=z) * bd.Ellipse(width, depth)
+        for z, width, depth in ((24.8, 19, 17), (28, 15, 14),
+                                (32, 10, 9), (35.4, 6.5, 6.5))
+    ])
+    rib = bd.loft([
+        bd.Pos(10, 4, 25) * bd.RectangleRounded(30, 15, 6),
+        bd.Pos(12, 4, 29) * bd.RectangleRounded(26, 11, 4),
+        bd.Pos(12, 4, 31) * bd.RectangleRounded(23, 8, 3),
+    ])
+    cover = cylinder(58, 21.6, 4) + crown + rib
+    cover -= cylinder(22, 21, 7.5)
+    for x, y in SCREW_LOCATIONS:
+        at = bd.Pos(x, y)
+        cover += at * cylinder(9, 24.7, 3)
+        cover -= at * cylinder(3.4, 21, 10)
+    return base, cover
+
+
+def build_distribution(exploded=False):
+    base, cover = build_divider_castings()
     lift = 26 if exploded else 0
-    bolt_locations = ((18,17), (-18,17), (-18,-17), (18,-17))
-    for index, (x, y) in enumerate(bolt_locations, 1):
-        at = bd.Pos(x,y)
-        seat = at * cylinder(9.5, 25, 5)
-        cover += seat
-        cover -= at*cylinder(3.4,21,12)
-        cap = cylinder(8,30+lift,1) + hex_body(3.5,31+lift,2.5)
-        ports.append((f"cap_screw_and_washer_{index}", at*cap, BRASS))
-    for index, (first, second) in enumerate(zip(bolt_locations, bolt_locations[1:]+bolt_locations[:1]), 1):
-        start = bd.Vector(*first,35+lift)
-        end = bd.Vector(*second,35+lift)
-        line = bd.Edge.make_line(start,end)
-        wire = bd.sweep(bd.Plane(origin=start,z_dir=end-start)*bd.Circle(.38),path=line)
-        ports.append((f"cover_safety_wire_{index}",wire,WIRE))
+    ports = []
+    for index, angle in enumerate(OUTLET_ANGLES, 1):
+        fitting = (ring(9.8, 4, 25.5, 4.5) + hex_body(6, 30, 5)
+                   + cylinder(8, 35, 5)) - cylinder(4, 25, 16)
+        ports.append((f"divider_outlet_{index}", radial(fitting, angle, OUTLET_Z), BRASS))
+    for index, (x, y) in enumerate(SCREW_LOCATIONS, 1):
+        cap = cylinder(3.2, 24.3, 3.4) + cylinder(9, 27.7, 1) + hex_body(3.5, 28.7, 3)
+        ports.append((f"cap_screw_and_washer_{index}", bd.Pos(x, y, lift) * cap, BRASS))
+    # The single linked loop gives each short wire a modeled endpoint at a head.
+    next_locations = SCREW_LOCATIONS[1:] + SCREW_LOCATIONS[:1]
+    for index, (first, second) in enumerate(zip(SCREW_LOCATIONS, next_locations), 1):
+        start = bd.Vector(*first, 31.9 + lift)
+        end = bd.Vector(*second, 31.9 + lift)
+        line = bd.Edge.make_line(start, end)
+        wire = bd.sweep(bd.Plane(origin=start, z_dir=end-start) * bd.Circle(.27), path=line)
+        ports.append((f"cover_safety_wire_{index}", wire, WIRE))
     reference = [
         ("divider_body_2524232_2", base, BRASS),
-        ("diaphragm", cylinder(57, 21 + (12 if exploded else 0), .5), "#a63523"),
-        ("metering_stem_study", cylinder(6, 12, 9), STEEL),
-        ("domed_cover", bd.Pos(Z=26 if exploded else 0) * cover, COVER),
-        ("metered_fuel_inlet", hex_body(7, -17, 9) - cylinder(4, -18, 11), BRASS),
+        ("diaphragm", cylinder(57, 21 + (12 if exploded else 0), .6), "#a63523"),
+        ("metering_stem_study", cylinder(6, 16, 5), STEEL),
+        ("domed_cover", bd.Pos(Z=lift) * cover, COVER),
+        ("schematic_metered_inlet", radial(
+            (ring(9.8, 4, 25.5, 4.5) + hex_body(7, 30, 9))
+            - cylinder(4, 25, 15), INLET_ANGLE, INLET_Z), BRASS),
         *ports,
     ]
     # The line layout is schematic and leaves each removable nozzle reusable.
-    for index, (x, y) in enumerate(((-113, -68), (113, -68), (-113, 68), (113, 68)), 1):
+    nozzles = ((-113, -68), (113, -68), (113, 68), (-113, 68))
+    for index, (angle, (x, y)) in enumerate(zip(OUTLET_ANGLES, nozzles), 1):
         reference.append((f"nozzle_2524864_2_cylinder_{index}", bd.Pos(x, y, -40) * nozzle(), BRASS))
-        side_x, side_y = math.copysign(1, x), math.copysign(1, y)
-        points = [(28.28*side_x, 28.28*side_y, 10), (57*side_x, 50*side_y, 12),
+        heading = math.radians(angle)
+        dx, dy = math.cos(heading), math.sin(heading)
+        points = [(40*dx, 40*dy, OUTLET_Z), (59*dx, 59*dy, OUTLET_Z),
                   (x, y, 10), (x, y, -3)]
-        curve = bd.Spline(*points, tangents=[(side_x, side_y, 0), (0, 0, -1)])
+        curve = bd.Spline(*points, tangents=[(dx, dy, 0), (0, 0, -1)])
         plane = bd.Plane(origin=points[0], z_dir=curve % 0)
         tube = bd.sweep(plane * (bd.Circle(2) - bd.Circle(1.2)), path=curve)
         reference.append((f"schematic_injector_line_{index}", tube, STEEL))
@@ -127,7 +156,8 @@ def build_distribution(exploded=False):
 
 
 if __name__ == "__main__":
-    assembled = build_distribution()
-    bare_labels = ('divider_body_2524232_2', 'domed_cover')
-    bare = bd.Compound(children=[copy(part) for part in assembled.children if part.label in bare_labels])
-    export_views("fuel_distribution", {"assembled": assembled, "bare": bare, "exploded": build_distribution(True)})
+    base, cover = build_divider_castings()
+    bare = compound([("divider_body_2524232_2", base, BRASS),
+                     ("domed_cover", cover, COVER)], "Bare RSA divider study")
+    export_views("fuel_distribution", {"bare": bare, "assembled": build_distribution(),
+                                       "exploded": build_distribution(True)})
