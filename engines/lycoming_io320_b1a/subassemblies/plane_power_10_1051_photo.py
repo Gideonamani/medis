@@ -64,8 +64,8 @@ def housing(front):
         boss = bd.fillet(boss.edges().filter_by(bd.GeomType.CIRCLE), 1.5)
         # The wide root follows the case wall. The tip dies into the bolt boss.
         web = bd.loft([
-            bd.Plane(origin=(side * 49, y + 4, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(side, 0, 0))
-            * bd.RectangleRounded(40, high - low - 1, 4),
+            bd.Plane(origin=(side * 49, y, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(side, 0, 0))
+            * bd.RectangleRounded(76, high - low - 1, 4),
             bd.Plane(origin=(x, y, (low + high) / 2), x_dir=(0, 1, 0), z_dir=(side, 0, 0))
             * bd.RectangleRounded(15, high - low - 2, 3),
         ])
