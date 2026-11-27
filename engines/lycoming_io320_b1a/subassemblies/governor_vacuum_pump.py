@@ -4,22 +4,21 @@ Lycoming 9525 indicates rear governor and AN vacuum provision. Hartzell
 Manual 130B lists F-6-3A for Twin Comanche PA-30, IO-320-B1A. RAPCO's
 application chart includes 211CC for a PA-30 IO-320-B entry. Both are
 reference variants. Serial-specific effectivity and mating interfaces are
-unresolved. F-6-3S photos support family-level governor features only;
-the identified 211CC photos inform the dark shell, seams and port aspect.
-https://www.ebay.com/itm/335941877358
-https://www.ebay.com/p/657189147
+unresolved. An identified F-6-3A core guides the external proportions. The 211CC
+fittings follow one as-removed configuration.
+https://baspartsales.com/f-6-3a-lycoming-io-320-b1a-hartzell-propeller-governor-assy-prop-struck-core/
+https://baspartsales.com/211cc-rapco-airborne-dry-air-pump-assembly/
+https://baspartsales.com/211cc-piper-airborne-dry-air-pump-assembly/
 Shaft, flyweights, spool and vane rotor are schematic.
 https://www.lycoming.com/engines/9525
 https://www.scribd.com/document/634597683/Untitled
 https://www.aircraftspruce.com/catalog/pdf/RapcoComplete.pdf
 """
 
-from copy import copy
-
 import build123d as bd
 
 from engines.lycoming_io320_b1a.subassemblies.fuel_distribution import (
-    BRASS, CAST, RUBBER, STEEL, compound, cylinder, export_views, hex_body, radial, ring,
+    BRASS, RUBBER, STEEL, compound, cylinder, export_views, hex_body, radial, ring,
 )
 
 
@@ -31,83 +30,125 @@ def base(side, opening, thickness):
     return plate-cylinder(opening,-1,thickness+2)
 
 
-def build_pair(exploded=False):
-    governor = base(74, 23, 8)
-    governor += bd.loft([
-        bd.Pos(x, 0, z) * bd.RectangleRounded(width, depth, radius)
-        for x, z, width, depth, radius in (
-            (-6, 7, 60, 55, 16), (-8, 20, 64, 58, 17),
-            (-12, 46, 75, 58, 18), (-8, 61, 69, 55, 17),
-        )
-    ], ruled=True)
-    governor += ring(58,36,58,9)
-    governor += radial(cylinder(48, 29, 22), 180, 34)
-    governor -= cylinder(36,18,52)
-    control_axis = bd.Pos(18, 0, 20) * bd.Rot(Y=90)
-    governor += control_axis * ring(32, 16, 0, 16)
-    for y in (-12,12):
-        governor += bd.Pos(-25,y,50)*cylinder(14,0,11)
-    cap_z = 82 if exploded else 67
-    lever_z = 36 if exploded else 24
-    governor_parts = [
-        ("F_6_3A_governor_body_study", governor, "#404341"),
-        ("governor_pilot_valve_and_drive_shaft", cylinder(12, -16, 95), STEEL),
-        ("flyweight_carrier", cylinder(31, 60, 6), STEEL),
-        ("governor_top_cover", cylinder(64, cap_z, 5), CAST),
-        ("governor_side_gear_cover", radial(cylinder(46,50,5),180,34), CAST),
-        ("control_lever_hub", control_axis * cylinder(25,lever_z-3,6), STEEL),
-        ("external_speed_setting_lever", control_axis * bd.Pos(9, 0, lever_z+3) *
-         bd.extrude(bd.SlotOverall(49,11),amount=4), STEEL),
-    ]
-    for index, (offset, height) in enumerate(((15, 34), (0, 49), (-15, 34), (0, 19)), 1):
-        governor_parts.append((f"side_cover_screw_{index}", bd.Pos(Y=offset) *
-                               radial(hex_body(3.4,55,2.4),180,height), STEEL))
-    spring_axis = control_axis * bd.Pos(Z=16)
-    spring_path = bd.Helix(2, 8, 11.75)
-    spring_profile = bd.Plane(origin=spring_path @ 0, z_dir=spring_path % 0) * bd.Circle(.72)
-    governor_parts.append(("external_return_spring", spring_axis *
-                            bd.sweep(spring_profile, path=spring_path), STEEL))
-    for x in (-12,12):
-        governor_parts.append((f"flyweight_{x}", bd.Pos(x,0,71)*bd.Box(8,9,10), STEEL))
+CONTROL_AXIS = bd.Pos(21, 0, 20) * bd.Rot(Y=90)
+VACUUM_PORTS = ((90, 15), (90, 40))
+SEPARATION = 66
 
-    pump = base(71, 21, 7) + ring(69, 56, 7, 42)
-    pump += ring(73, 56, 9, 3) + ring(72, 56, 45, 3)
-    for angle in range(0,360,90):
-        at = bd.Rot(Z=angle)*bd.Pos(X=28)
-        pump += at*cylinder(10,44,5)
-    for angle, z in ((90,40),(90,14)):
-        boss = radial(ring(24,11,33,13),angle,z)
-        pump += boss
-        pump -= radial(cylinder(11,26,21),angle,z)
-    straight_fitting = radial(hex_body(8,46,8) + ring(10,6,54,12), 90, 40)
-    elbow_path = bd.Spline((0,46,14), (0,60,14), (0,67,8), (0,67,-2),
-                          tangents=[(0,1,0), (0,0,-1)])
-    elbow_plane = bd.Plane(origin=elbow_path @ 0, z_dir=elbow_path % 0)
-    elbow = bd.sweep(elbow_plane * (bd.Circle(5) - bd.Circle(3)), path=elbow_path)
-    shaft = cylinder(13,-16,60)
-    rotor = cylinder(36,14,29) - cylinder(13,13,31)
+
+def turned(profile):
+    return bd.revolve(bd.Plane.XZ * bd.Polygon(*profile, align=None), axis=bd.Axis.Z)
+
+
+def governor_castings():
+    # Stacked rounded housing stages and the narrow neck in the F-6-3A photo.
+    housing = turned([
+        (0,0),(23,0),(27,4),(30,9),(30,24),(27,28),(23,30),
+        (23,39),(26,42),(30,46),(32,51),(32,62),(30,66),(0,66),
+    ])
+    housing += base(59, 22, 7)
+    housing += CONTROL_AXIS * cylinder(29, 0, 15)
+    housing += radial(cylinder(19, 19, 16), 105, 39)
+    housing -= radial(cylinder(10, 26, 11), 105, 39)
+    housing -= cylinder(22, -1, 12)
+    housing -= cylinder(17, 10, 40)
+    housing -= cylinder(34, 49, 18)
+    housing -= CONTROL_AXIS * cylinder(12, 9, 7)
+    cap = turned([(0,66),(29,66),(31,67),(31,71),(29,74),(0,74)])
+    return housing, cap
+
+
+def governor_parts(exploded):
+    body, cap = governor_castings()
+    lift = 18 if exploded else 0
+    parts = [
+        ("F_6_3A_governor_casting", body, "#3d4242"),
+        ("governor_axial_cover", bd.Pos(Z=lift)*cap, "#444949"),
+        ("governor_drive_shaft_study", cylinder(12,-20,69), STEEL),
+        ("flyweight_carrier_study", ring(30, 12, 49, 5), STEEL),
+        ("control_shaft", CONTROL_AXIS * cylinder(11.8, 9, 25+lift), STEEL),
+        ("perforated_control_lever", CONTROL_AXIS * bd.Pos(Z=lift) *
+         (ring(38, 12, 31, 3) - bd.Pos(X=13)*cylinder(5,30,5)
+          - bd.Pos(X=-13)*cylinder(5,30,5)),
+         "#aeb4b7"),
+    ]
+    for angle in range(0, 360, 90):
+        location = bd.Rot(Z=angle) * bd.Pos(X=25)
+        parts.append((f"governor_cover_bolt_{angle}", location * hex_body(3.5,74+lift,3), STEEL))
+    spring_path = bd.Helix(2.4, 12, 10.5)
+    spring_profile = bd.Plane(origin=spring_path @ 0,z_dir=spring_path % 0) * bd.Circle(.75)
+    spring = CONTROL_AXIS * bd.Pos(Z=16) * bd.sweep(spring_profile,path=spring_path)
+    parts.append(("external_return_spring", spring, STEEL))
+    return parts
+
+
+def vacuum_castings():
+    # Square flange and concentric sidewall with separate cap.
+    flange = base(60, 33, 7)
+    body = flange + ring(61, 39, 7, 14) + ring(64, 50, 21, 28)
+    body += ring(65, 50, 21, 2) + ring(65, 50, 45, 3)
+    for angle, z in VACUUM_PORTS:
+        body += radial(cylinder(18, 27, 10), angle, z)
+        body -= radial(cylinder(10, 23, 15), angle, z)
+    cap = cylinder(63, 49, 5)
+    return body, cap
+
+
+def vacuum_parts(exploded):
+    body, cap = vacuum_castings()
+    lift = 18 if exploded else 0
+    drive = cylinder(11, -28, 69)
+    for angle in range(0, 360, 30):
+        drive += bd.Rot(Z=angle) * bd.Pos(5.4, 0, -21) * bd.Box(1.4, 1.05, 14)
+    rotor = ring(35, 11, 23, 18)
     vanes = []
     for i, angle in enumerate(range(0,360,60),1):
-        blade = bd.Rot(Z=angle)*bd.Pos(21,0,28.5)*bd.Box(13,3.2,29)
-        rotor -= bd.Rot(Z=angle)*bd.Pos(21,0,28.5)*bd.Box(13.4,3.5,30)
-        vanes.append((f"carbon_vane_{i}",blade,RUBBER))
-    pump_parts = [
-        ("211CC_vacuum_pump_body_study",pump,"#303431"),
-        ("vacuum_drive_shaft",shaft,STEEL),
-        ("straight_vacuum_fitting",straight_fitting,STEEL),
-        ("elbow_vacuum_fitting",elbow,BRASS),
-        ("eccentric_rotor_study",rotor,STEEL),
-        ("vacuum_pump_rear_cover",cylinder(72,73 if exploded else 49,5),"#454744"),
-        ("breakaway_drive_coupling_study",ring(25,13,-11,10),BRASS),
+        at = bd.Rot(Z=angle) * bd.Pos(18.5, 0, 32)
+        rotor -= at * bd.Box(11, 3, 19)
+        vanes.append((f"carbon_vane_{i}", at*bd.Box(10.8, 2.8, 18), RUBBER))
+    straight = radial((hex_body(7,37,7) + cylinder(9,44,13)) - cylinder(5,36,22),
+                      *VACUUM_PORTS[0])
+    _, elbow_z = VACUUM_PORTS[1]
+    path = bd.Spline((0,37,elbow_z), (0,47,elbow_z), (6,53,elbow_z),
+                     (19,53,elbow_z), tangents=[(0,1,0),(1,0,0)])
+    profile = bd.Plane(origin=path @ 0,z_dir=path % 0)
+    elbow = bd.sweep(profile * (bd.Circle(5) - bd.Circle(3)),path=path)
+    return [
+        ("211CC_vacuum_pump_casting", body, "#343836"),
+        ("vacuum_pump_rear_cover", bd.Pos(Z=lift)*cap, "#424746"),
+        ("vacuum_splined_drive_study", drive, STEEL),
+        ("drive_collar", ring(26, 11, -7, 11), STEEL),
+        ("straight_vacuum_fitting_study", straight, "#567686"),
+        ("elbow_vacuum_fitting_study", elbow, BRASS),
+        ("rotor_envelope", rotor, "#535b5f"),
         *vanes,
     ]
-    parts = [(n,bd.Pos(X=-65)*s,c) for n,s,c in governor_parts]
-    parts += [(n,bd.Pos(X=65)*s,c) for n,s,c in pump_parts]
-    return compound(parts,"PA-30 governor and vacuum pump study pair")
+
+
+def spaced_pair(governor, vacuum, label):
+    parts = [(name, bd.Pos(X=x)*shape, color)
+             for x, objects in ((-SEPARATION, governor), (SEPARATION, vacuum))
+             for name, shape, color in objects]
+    return compound(parts, label)
+
+
+def build_pair(exploded=False):
+    return spaced_pair(governor_parts(exploded), vacuum_parts(exploded),
+                       "PA-30 governor and vacuum pump study pair")
+
+
+def build_bare_pair():
+    governor, governor_cap = governor_castings()
+    pump, pump_cap = vacuum_castings()
+    return spaced_pair(
+        [("F_6_3A_governor_casting", governor, "#3d4242"),
+         ("governor_axial_cover", governor_cap, "#444949")],
+        [("211CC_vacuum_pump_casting", pump, "#343836"),
+         ("vacuum_pump_rear_cover", pump_cap, "#424746")],
+        "Bare governor and vacuum pump castings",
+    )
 
 
 if __name__ == "__main__":
-    assembled = build_pair()
-    bare_labels = ('F_6_3A_governor_body_study', 'governor_side_gear_cover', '211CC_vacuum_pump_body_study', 'vacuum_pump_rear_cover')
-    bare = bd.Compound(children=[copy(part) for part in assembled.children if part.label in bare_labels])
-    export_views("governor_vacuum_pump", {"assembled": assembled, "bare": bare, "exploded": build_pair(True)})
+    export_views("governor_vacuum_pump", {"bare": build_bare_pair(),
+                                           "assembled": build_pair(),
+                                           "exploded": build_pair(True)})
