@@ -37,3 +37,7 @@ The identified alternator's rear photo shows rounded bosses supported by webs th
 ```sh
 python -m engines.lycoming_io320_b1a.subassemblies.plane_power_10_1051 shared/downloads/10-1051/rev-02
 ```
+
+## Revision 03 mounting webs and case closing fasteners
+
+The annotated rear view shows a broader taper and two case closing fasteners, one at each inboard web root. The reconstructed web sections widen from 34/29/15 mm to 40/34/19 mm. Raised longitudinal bosses in both castings house two separate studs, each shown with a rear washer and hex nut. Boss, stud and hardware dimensions are illustrative estimates from the photo. The original mounting bore axes and nominal diameters carry forward.
