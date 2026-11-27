@@ -1,0 +1,46 @@
+{
+  "variant_id": "champion:4373",
+  "version": "0.1.0",
+  "source_commit": "782990a4e80b2e450697ae5d0dee341c402a1930",
+  "drive_folder_id": "1VltadqTPRfuuuJIiqJct0wEYjJ4nUQwB",
+  "build_entrypoint": "engines/lycoming_io320_b1a/subassemblies/slick_4373_models.py",
+  "stage": "educational",
+  "verification": "Initial assembled, cutaway and exploded study. Three GLBs reopened and STEP reimported.",
+  "artifacts": {
+    "slick_4373_assembled.glb": {
+      "drive_id": "1dF5Rc7xxZbztJ7qwwGdlI7XSsoh8d5Up",
+      "sha256": "ce23872ca58db9fe490c386b4af0d7210f94b4893fd1e0fed0c2a0031279ca42",
+      "bytes": 810204
+    },
+    "slick_4373_assembled.step": {
+      "drive_id": "1CBKoB_lXpimnOsJ8oaLb_2o5vpv7FEB4",
+      "sha256": "fceed3509e158ccf2dd43b9ff79eab363b66b589bb66dc4cf72d0b3c434681fb",
+      "bytes": 2066432
+    },
+    "slick_4373_assembled_review.png": {
+      "drive_id": "1uWlT4cYbYQQtn3aWgCDe6AXNfSH2n6SW",
+      "sha256": "6559d4365722ebf77e296471b855145ac54d646cd70ba23d4f87f9de021ea924",
+      "bytes": 723010
+    },
+    "slick_4373_cutaway.glb": {
+      "drive_id": "1nWNqR9fRiYlnD4SZhCB54MrM-cYHEjlX",
+      "sha256": "3a76809eddd2e4a8288e5bdb79c741708930e37569732839b9277a2a607fae20",
+      "bytes": 811852
+    },
+    "slick_4373_cutaway_review.png": {
+      "drive_id": "1urtLAQXNf7b4WYLO1o7M-vA_qFg7oa21",
+      "sha256": "f9176677c8f5a6f76f0425773fad3340723889fe3f5b397abc1781d18cd4b43e",
+      "bytes": 807973
+    },
+    "slick_4373_exploded.glb": {
+      "drive_id": "1s4Df-z2eH5AhIzWds6nMExW79GKBiOqz",
+      "sha256": "a820a6394171f4172d9b48c113e80857b3c1d59b0942e58dbd24ad327cb9e450",
+      "bytes": 810192
+    },
+    "slick_4373_exploded_review.png": {
+      "drive_id": "1R_Ei5KIb3x4R5sZOPqvWzRByc8fZf0EI",
+      "sha256": "53a91e534fc5dd39dc157733a79201e485018b9466a7aded6e713dbc5e4442e5",
+      "bytes": 694275
+    }
+  }
+}

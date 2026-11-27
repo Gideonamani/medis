@@ -10,10 +10,12 @@ First target engine: **Lycoming IO-320-B1A** (wide-flange, 160 HP, 8.5:1 CR, Typ
 ├── AGENTS.md                 # Engineering contract, coordinate convention, storage rules
 ├── skills/                   # Reusable research, CAD, QA, and Drive-sync agent skills
 ├── core/                     # Shared engine-agnostic CAD primitives, evidence ledger, kinematics, QA
+├── components/               # Variant records, release pins and catalog lookups
 ├── engines/
 │   └── lycoming_io320_b1a/
 │       ├── spec.py           # Evidence-tagged dimensions (SSP-1776-5, 60297-31, PC-303, TCDS 1E12)
 │       ├── interfaces.py     # Master datums, axes, cylinder stations, bolt circles
+│       ├── configurations/   # Evidence-backed accessory configurations and station pins
 │       ├── research/         # Component research dossiers & manual figure cross-references
 │       ├── subassemblies/    # Independent parametric subassembly scripts
 │       ├── assemblies/       # Master complete, cutaway, and exploded assemblies
@@ -35,6 +37,11 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 # Run visual QA + reopened GLB contact sheet
 python3 scripts/qa_verify.py engines/lycoming_io320_b1a/subassemblies/crankshaft.py crankshaft
 ```
+
+## Component Library
+
+See the [component library guide](components/README.md) for part-number lookup,
+release pins, engine installations and Figure 24 callout resolution.
 
 ## Storage Policy
 

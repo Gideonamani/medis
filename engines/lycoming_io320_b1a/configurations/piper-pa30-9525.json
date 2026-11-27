@@ -1,0 +1,31 @@
+{
+  "engine_id": "lycoming_io320_b1a",
+  "id": "piper-pa30-9525",
+  "title": "IO-320-B1A Lycoming 9525 accessory configuration for Piper PA-30",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming Engine Finder",
+      "locator": "Engine configuration 9525, MAGNETO, VOLTAGE, STARTER and STARTER RING GEAR fields",
+      "url": "https://www.lycoming.com/engines/9525"
+    },
+    {
+      "publication": "Lycoming SI 1443T",
+      "locator": "Table 1, IO-320-B1A row and asterisk note",
+      "url": "https://www.lycoming.com/publications/service-instruction-no-1443-t"
+    }
+  ],
+  "effectivity": "Lycoming list entry 9525 for Piper PA-30. The SI 1443T starred IO-320-B1A row excludes aftermarket turbocharger kits. Verify the specific airframe and configuration.",
+  "conditions": {"aftermarket_turbocharger_kit": false},
+  "stations": {
+    "magneto_left": {"variant_id": "champion:4373", "release": "0.1.0", "placement": "unverified"},
+    "magneto_right": {"variant_id": "champion:4373", "release": "0.1.0", "placement": "unverified"},
+    "starter": {
+      "variant_id": "electro:MZ-6222",
+      "release": null,
+      "placement": "unverified",
+      "engine_supply_voltage_v": 12,
+      "paired_ring_gear": "74414"
+    }
+  }
+}
