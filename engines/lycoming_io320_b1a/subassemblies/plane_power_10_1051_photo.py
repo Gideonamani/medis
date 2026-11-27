@@ -14,8 +14,19 @@ COPPER = "#ba6d3e"
 BRASS = "#a98b56"
 DIELECTRIC = "#363737"
 CUT = "#c62828"
-CLOSURES = ((-48, 24), (48, 24))
-MOUNTS = ((-70, -2, 16, 57, 11), (69, 1, 20, 14, 8.5))
+# Page 3 landmarks measured in a common raster, centered on the rear outline.
+# Rear-view right is model -X. Drawing proportions use the retained 122 mm OD.
+def rear_point(u, v):
+    return ((638 - u) * 61 / 62, (472 - v) * 61 / 62)
+
+
+CLOSURES = (rear_point(589, 426), rear_point(679, 426))
+LOWER_BOSSES = (rear_point(589, 517), rear_point(680, 517))
+MOUNTS = ((*rear_point(722, 472), 16, 57, 11), (*rear_point(554, 472), 20, 14, 8.5))
+FIELD_POSTS = (("f1", rear_point(659, 440)), ("f2", rear_point(649, 430)))
+ATTACHMENT_STUDS = tuple(rear_point(*point) for point in ((615, 445), (607, 489), (655, 488)))
+AUX_X, AUX_Y = rear_point(578, 494)
+OUTPUT_X, OUTPUT_Y = rear_point(691, 490)
 
 
 def revolve(points):
@@ -66,14 +77,25 @@ def housing(front):
         bolt_clearance = bd.Pos(x, y) * cylinder(6.6, start - 2, height + 4)
         boss = bd.Pos(x, y) * ring(18, 6.6, start, height)
         casting = (casting - bolt_clearance) + boss
+    if not front:
+        for x, y in LOWER_BOSSES:
+            casting += bd.Pos(x, y) * cylinder(10, 10, 10)
     return casting
 
 
 def rear_cover():
     shell = revolve([(0, -3), (42, -3), (50, 0), (55, 5), (55, 10),
                      (51, 10), (51, 6), (46, 2), (0, 1)])
-    shell += block(34, 49, 8, 4, 6, -5, -6)
-    shell -= block(32, 14, 4, 10, 1, 28, -7)
+    # Trace the angular raised center shield and diagonal field carrier separately.
+    shield_outline = [rear_point(u, v) for u, v in
+                      ((636, 444), (657, 455), (644, 473), (638, 483),
+                       (627, 479), (620, 471), (622, 462))]
+    shell += bd.Pos(Z=-5) * bd.extrude(bd.Polygon(*shield_outline, align=None), amount=3, dir=(0, 0, 1))
+    x, y = rear_point(652, 434)
+    recess = bd.Pos(x, y, -7) * bd.Rot(Z=30) * block(31, 14, 4, 8)
+    shell -= recess
+    for x, y in CLOSURES:
+        shell -= bd.Pos(x, y) * cylinder(16, -6, 18)
     for angle in (125, 140, 155, 170, 185, 200, 215, 230, 245, 260, 275, 290, 305):
         shell -= bd.Rot(Z=angle) * block(12, 3.5, 1.4, 14, 43, 0, -6)
     return shell
@@ -100,10 +122,10 @@ def build_alternator(section=False):
         ("field_winding", ring(42, 20, 24, 36), COPPER, True),
         ("rotor_front_pole_disc", ring(68, 17, 59, 5), STEEL, True),
         ("rotor_rear_pole_disc", ring(68, 17, 19, 5), STEEL, True),
-        ("field_terminal_block", block(31, 13, 2, 4, 1, 28, -4), DIELECTRIC, False),
-        ("output_insulator", bd.Pos(49, -7, 3) * bd.Rot(Y=90) * cylinder(15, 0, 9), DIELECTRIC, False),
-        ("six_mm_output_post", bd.Pos(55, -7, 3) * bd.Rot(Y=90) * cylinder(6, 0, 14), BRASS, False),
-        ("aux_terminal", bd.Pos(-33, -24) * cylinder(5, -8, 8), BRASS, False),
+        ("field_terminal_block", bd.Pos(*rear_point(652, 434), -4) * bd.Rot(Z=30) * block(29, 11, 2, 4), DIELECTRIC, False),
+        ("output_insulator", bd.Pos(OUTPUT_X, OUTPUT_Y, 3) * bd.Rot(Y=-90) * cylinder(15, 0, 9), DIELECTRIC, False),
+        ("six_mm_output_post", bd.Pos(OUTPUT_X - 8, OUTPUT_Y, 3) * bd.Rot(Y=-90) * cylinder(6, 0, 14), BRASS, False),
+        ("aux_terminal", bd.Pos(AUX_X, AUX_Y) * cylinder(5, -8, 8), BRASS, False),
     ]
     pieces.append(("nameplate", bd.Rot(X=90) * bd.Pos(0, 40, -61) * block(37, 20, 2, .65), STEEL, False))
     for index, (x, y) in enumerate(CLOSURES, 1):
@@ -111,11 +133,13 @@ def build_alternator(section=False):
             (f"case_closing_bolt_{index}", bd.Pos(x, y) * (cylinder(6, 9, 57) + bolt_head(11, 3, 6)), STEEL, False),
             (f"case_closing_washer_{index}", bd.Pos(x, y) * ring(14, 6, 9, 1), ALUMINUM, False),
         ])
-    for index, (x, y) in enumerate(((-20, 34), (32, -20), (-23, -34)), 1):
+    for index, (x, y) in enumerate(ATTACHMENT_STUDS, 1):
         pieces.append((f"five_mm_attachment_stud_{index}", bd.Pos(x, y) * cylinder(5, -8, 8), STEEL, False))
-    for name, x in (("f1", 11), ("f2", -9)):
+    for name, (x, y) in FIELD_POSTS:
         terminal = cylinder(4, -9, 7) + bolt_head(8, -7, 3)
-        pieces.append((name + "_field_terminal", bd.Pos(x, 28) * terminal, BRASS, False))
+        pieces.append((name + "_field_terminal", bd.Pos(x, y) * terminal, BRASS, False))
+    for index, (x, y) in enumerate(LOWER_BOSSES, 1):
+        pieces.append((f"lower_case_boss_face_{index}", bd.Pos(x, y) * bolt_head(8, 6, 4), STEEL, False))
     for index, angle in enumerate(range(0, 360, 20)):
         for z in (23, 53):
             winding = bd.Rot(Z=angle) * block(11, 6.5, 2, 6, 44, 0, z)
