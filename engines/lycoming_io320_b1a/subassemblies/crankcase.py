@@ -914,19 +914,19 @@ def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
 # ---------------------------------------------------------------------------
 
 # Rod big-end sweep under the closed forward belly (research/05): throws 1 & 2 swing their rod caps to
-# ~Z -95.7 at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough (floor -99.5)
-# is cut under each forward throw and backed by a 4 mm cast blister on the belly (bottom -104).
+# ~Z -99.7 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough
+# (floor -100.5, |Y| <= 36) is cut under each forward throw and backed by a 4.5 mm cast blister (bottom -105).
 _ROD_SWEEP_HALF_X = 0.5 * S.crankpin_width     # 18.0: rod big end is 35.4 wide
-_ROD_SWEEP_HALF_Y = 30.0
-_ROD_SWEEP_FLOOR_Z = -99.5
-_ROD_BLISTER_Z = -104.0
+_ROD_SWEEP_HALF_Y = 36.0
+_ROD_SWEEP_FLOOR_Z = -100.5
+_ROD_BLISTER_Z = -105.0
 
 
 def _rod_sweep_blisters(side: int) -> list[bd.Solid]:
     out: list[bd.Solid] = []
     for n in (1, 2):
         x = I.CYLINDERS[n].x
-        box = bd.Box(2.0 * (_ROD_SWEEP_HALF_X + 4.0), _ROD_SWEEP_HALF_Y + 5.0, 8.0,
+        box = bd.Box(2.0 * (_ROD_SWEEP_HALF_X + 4.0), _ROD_SWEEP_HALF_Y + 5.0, 9.0,
                      align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
         out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z))))
     return out
@@ -959,8 +959,8 @@ def _build_internal_cavities(side: int) -> list[bd.Solid]:
         (u_cav, -88.0),    # Solid 12 mm cast belly wall above Z=-100 outer belly (+3.3 mm below crank!)
         (46.0, -86.0),
         (76.0, -74.0),
-        (86.5, -58.0),
-        (86.5, +58.0),
+        (88.0, -58.0),     # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
+        (88.0, +58.0),
         (76.0, +74.0),
         (44.0, +104.0),    # Narrowed cam gallery cavity leaving 14+ mm solid wall under tappet tunnels!
         (36.0, +124.0),
@@ -972,8 +972,8 @@ def _build_internal_cavities(side: int) -> list[bd.Solid]:
     # --- 2. Rear Crank & Cam Bay (Clears crank cheeks to u=86.5 + 1.5 mm axial cheek reliefs!) ---
     bay_aft_uz = [
         (u_cav, -82.0),
-        (86.5, -82.0),
-        (86.5, +58.0),
+        (88.0, -82.0),     # 88.0 (was 86.5): rod caps of throws 3/4 reach |Y| 86.6 at crank 0 deg
+        (88.0, +58.0),
         (76.0, +74.0),
         (44.0, +104.0),
         (36.0, +124.0),

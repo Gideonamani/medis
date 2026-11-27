@@ -105,7 +105,8 @@ def build_dynafocal_mount_frame() -> bd.Part:
         for tgt in (bd.Vector(x_fw, ear.sign_y * fy, ear.sign_z * fz), bd.Vector(x_fw, ear.sign_y * fy, -ear.sign_z * fz)):
             d = tgt - c
             perp = (d - ax * d.dot(ax)).normalized()
-            pieces.append(C.cyl_along(c + perp * (0.5 * _PAD[2] - 2.0), tgt, _TUBE_D))
+            # tube root sits on the pad rim, clear of the aft washer (Ø38) and AN7 head
+            pieces.append(C.cyl_along(c + perp * (0.5 * _PAD[2] + 0.5 * _TUBE_D - 3.0), tgt, _TUBE_D))
     for sy in (-1, 1):
         for sz in (-1, 1):
             pieces.append(bd.Box(6.0, 50.0, 50.0).moved(bd.Location((x_fw - 3.0, sy * fy, sz * fz))))
