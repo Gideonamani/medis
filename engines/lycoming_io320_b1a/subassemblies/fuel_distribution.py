@@ -3,7 +3,9 @@
 Precision Airmotive 15-338E describes the spring-loaded flow divider and
 air-bleed nozzles. The supplier application table lists 2524232-2 for IO-320.
 2524864-2 is a representative RSA air-bleed nozzle, with exact PA-30
-effectivity unresolved. Geometry and routing are illustrative.
+effectivity unresolved. Geometry and routing are illustrative. The revised black domed cover, four
+retainers and safety wire follow the supplier reference.
+https://www.aircraftspruce.com.au/catalog/eppages/flowdivider07-02799-1.php
 https://precisionairmotive.com/product/flow-divider-2524232-2/
 https://www.mcfarlaneaviation.com/products/2524864-2/
 https://drive.google.com/file/d/1FmyaNEw77ZvbWvmjFceL9MyQr3VVeFUv/view
@@ -22,6 +24,8 @@ STEEL = "#63717b"
 BRASS = "#bd975a"
 RUBBER = "#343936"
 RED = "#c62828"
+COVER = "#39352e"
+WIRE = "#bfb9a9"
 
 
 def radial(shape, angle, z):
@@ -67,27 +71,36 @@ def nozzle():
 
 
 def build_distribution(exploded=False):
-    base = cylinder(63, 0, 7) + cylinder(49, 7, 14)
+    base = cylinder(58, 0, 21)
     base -= cylinder(28, 12, 10)
     ports = []
     for index, angle in enumerate((45, 135, 225, 315), 1):
-        base -= radial(cylinder(4, 13, 17), angle, 12)
-        fitting = (hex_body(7.5, 24, 7) + cylinder(9, 31, 9)) - cylinder(4, 23, 19)
+        base -= radial(cylinder(7, 20, 12), angle, 12)
+        fitting = (hex_body(6, 28, 5) + cylinder(8, 33, 7)) - cylinder(4, 23, 19)
         ports.append((f"divider_outlet_{index}", radial(fitting, angle, 12), BRASS))
-    cover = cylinder(63, 22, 3) + bd.Pos(Z=25) * bd.Cone(
-        24, 13, 11, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    )
-    cover -= cylinder(21, 21, 10)
-    for angle in range(0, 360, 60):
-        at = bd.Rot(Z=angle) * bd.Pos(X=27.5)
-        base -= at * cylinder(4.2, -1, 10)
-        cover -= at * cylinder(4.2, 21, 5)
-        ports.append((f"cap_screw_{angle}", at * cylinder(6.5, 25 + (26 if exploded else 0), 3), STEEL))
+    cover = cylinder(58, 21.5, 5)
+    contour = [(0,26.2),(27.7,26.2),(24,29.8),(18,33.6),(9,35.2),(0,35.5)]
+    dome = bd.revolve(bd.Plane.XZ * bd.Polygon(*contour, align=None), axis=bd.Axis.Z)
+    cover += dome
+    cover -= cylinder(21, 21, 9)
+    lift = 26 if exploded else 0
+    bolt_locations = ((19,19), (-19,19), (-19,-19), (19,-19))
+    for index, (x, y) in enumerate(bolt_locations, 1):
+        at = bd.Pos(x,y)
+        cover -= at*cylinder(3.4,21,12)
+        cap = cylinder(9,32+lift,1) + hex_body(3.8,33+lift,2.5)
+        ports.append((f"cap_screw_and_washer_{index}", at*cap, BRASS))
+    for index, (first, second) in enumerate(zip(bolt_locations, bolt_locations[1:]+bolt_locations[:1]), 1):
+        start = bd.Vector(*first,35+lift)
+        end = bd.Vector(*second,35+lift)
+        line = bd.Edge.make_line(start,end)
+        wire = bd.sweep(bd.Plane(origin=start,z_dir=end-start)*bd.Circle(.38),path=line)
+        ports.append((f"cover_safety_wire_{index}",wire,WIRE))
     reference = [
         ("divider_body_2524232_2", base, BRASS),
-        ("diaphragm", cylinder(48, 21 + (12 if exploded else 0), 1), RUBBER),
+        ("diaphragm", cylinder(57, 21 + (12 if exploded else 0), .5), "#a63523"),
         ("metering_stem_study", cylinder(6, 12, 9), STEEL),
-        ("domed_cover", bd.Pos(Z=26 if exploded else 0) * cover, BRASS),
+        ("domed_cover", bd.Pos(Z=26 if exploded else 0) * cover, COVER),
         ("metered_fuel_inlet", hex_body(7, -9, 9) - cylinder(4, -10, 11), BRASS),
         *ports,
     ]
