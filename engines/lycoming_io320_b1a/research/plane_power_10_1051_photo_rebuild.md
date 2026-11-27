@@ -14,3 +14,7 @@ Plane-Power drawing 14-3001 Rev A, p. 3 identifies the accessory and separates t
 | Internals | Copper visible through vents. Rotor, stator, fans, bearings, winding details and rectifier are explanatory geometry. |
 
 The study uses model-local +Z toward the pulley. Geometry is reconstructed from unscaled views. Engine mounting and electrical performance remain outside this prototype.
+
+## Visual review
+
+The reopened GLB comparison shows a consistent recessed pulley and unequal mount depths. It also shows visible residual differences in the rear shield embossing, exact terminal clocking, vent count, and blend between the long pivot saddle and the cast frame. The side-by-side views are independently scaled and do not establish tolerances. The assembled STEP reopened with 74 valid solids. The cutaway export contains 77 valid solids.
