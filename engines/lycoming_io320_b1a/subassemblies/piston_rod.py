@@ -121,7 +121,10 @@ def build_conrod_unit() -> bd.Compound:
     r_small_od = r_small_bush_od + 6.5         # 23.18 mm
     w_small = S.conrod_small_end_width         # 32.0 mm
 
-    bolt_z = r_big_bore + 11.5                 # 40.548 mm bolt center from axis
+    # 3.0 in rod-bolt centres (±38.1 mm), the usual proportion for the 2.287 in big-end bore; the old
+    # 3.19 in spacing put the cap bolts / nuts 102 mm from the crank axis at BDC-down, through the
+    # closed forward belly of the crankcase (research/05)
+    bolt_z = 1.5 * 25.4                        # 38.1 mm bolt center from axis
     r_bolt = S.conrod_bolt_dia / 2.0           # 4.7625 mm
     pad_y = 16.5                               # Machined bolt-head / nut spot-face Y distance
     split_half = 0.15                          # 0.30 mm crisp parting groove at Y=0

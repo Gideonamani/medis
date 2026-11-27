@@ -913,6 +913,35 @@ def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
 # Internal Cavity & Machine-Shop Cut Builders (100% Watertight + Crankshaft Clear!)
 # ---------------------------------------------------------------------------
 
+# Rod big-end sweep under the closed forward belly (research/05): throws 1 & 2 swing their rod caps to
+# ~Z -95.7 at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough (floor -99.5)
+# is cut under each forward throw and backed by a 4 mm cast blister on the belly (bottom -104).
+_ROD_SWEEP_HALF_X = 0.5 * S.crankpin_width     # 18.0: rod big end is 35.4 wide
+_ROD_SWEEP_HALF_Y = 30.0
+_ROD_SWEEP_FLOOR_Z = -99.5
+_ROD_BLISTER_Z = -104.0
+
+
+def _rod_sweep_blisters(side: int) -> list[bd.Solid]:
+    out: list[bd.Solid] = []
+    for n in (1, 2):
+        x = I.CYLINDERS[n].x
+        box = bd.Box(2.0 * (_ROD_SWEEP_HALF_X + 4.0), _ROD_SWEEP_HALF_Y + 5.0, 8.0,
+                     align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
+        out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z))))
+    return out
+
+
+def _rod_sweep_troughs(side: int) -> list[bd.Solid]:
+    out: list[bd.Solid] = []
+    for n in (1, 2):
+        x = I.CYLINDERS[n].x
+        box = bd.Box(2.0 * _ROD_SWEEP_HALF_X, _ROD_SWEEP_HALF_Y + 9.0, -_ROD_SWEEP_FLOOR_Z - 80.0,
+                     align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
+        out.append(box.moved(bd.Location((x, -side * 9.0, _ROD_SWEEP_FLOOR_Z))))
+    return out
+
+
 def _build_internal_cavities(side: int) -> list[bd.Solid]:
     """Carve authentic watertight internal crank/cam bays (with full running clearance
     around the approved Phase A Crankshaft cheeks & thrust fillet!), softly flared open
@@ -1463,13 +1492,13 @@ def build_crankcase_half(side: int) -> bd.Solid:
         rear_flange = _build_rear_accessory_flange_and_dynafocal(side)
         decks_and_bosses = _build_decks_tappets_and_side_bosses(side)
 
-        blank = C.fuse_all([barrel_and_nose, sump_skirt, rear_flange])
+        blank = C.fuse_all([barrel_and_nose, sump_skirt, rear_flange, *_rod_sweep_blisters(side)])
         mid = len(decks_and_bosses) // 2
         blank = C.fuse_all([blank, *decks_and_bosses[:mid]])
         blank = C.fuse_all([blank, *decks_and_bosses[mid:]])
 
         # Carve watertight internal sand-core cavities
-        cavities = _build_internal_cavities(side)
+        cavities = _build_internal_cavities(side) + _rod_sweep_troughs(side)
         cast_shell = C.cut_all(blank, cavities)
 
         # ==================================================================
