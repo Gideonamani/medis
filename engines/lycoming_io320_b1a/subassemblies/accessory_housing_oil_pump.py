@@ -75,15 +75,25 @@ def build_pump_body():
         (379, 292), (365, 354), (351, 411), (339, 461), (308, 494),
         (278, 517), (265, 557), (242, 581), (210, 583),
         (187, 558), (181, 522), (148, 502), (115, 472),
-        (94, 426), (82, 373), (74, 311), (68, 260),
+        (94, 426), (82, 373), (77, 342), (74, 311), (68, 260),
         (89, 229), (134, 202), (179, 177),
     )
-    body = bd.loft([traced_face(rim, 15, .94), traced_face(rim, 40)])
+    # The closed casting on the rear extends past the machined rim on one side.
+    rear_outline = tuple({
+        (82, 373): (53, 378),
+        (77, 342): (36, 349),
+        (74, 311): (53, 316),
+    }.get(point, point) for point in rim)
+    body = bd.loft([
+        traced_face(rear_outline, 15, .96),
+        traced_face(rear_outline, 22),
+        traced_face(rim, 40),
+    ], ruled=True)
     # Opposite-face photos show a transverse bridge and a raised bore collar.
     # Their heights remain estimates without a calibrated side view.
     bridge = bd.loft([
-        bd.Pos(-2, -38, 10) * bd.RectangleRounded(13, 70, 5),
-        bd.Pos(-2, -38, 16) * bd.RectangleRounded(22, 74, 8),
+        bd.Pos(-2, -41, 10) * bd.RectangleRounded(12, 76, 5),
+        bd.Pos(-2, -41, 17) * bd.RectangleRounded(22, 81, 8),
     ])
     body += bridge
     for (x, y), collar_diameter, base in zip(PUMP_BORES, (24, 20), (9, 11)):
@@ -96,9 +106,13 @@ def build_pump_body():
         (106, 310), (123, 292), (140, 266), (150, 224), (182, 193),
     )
     body -= bd.loft([traced_face(cavity, 20, .94), traced_face(cavity, 41)])
-    for (x, y), seat, bore in zip(PUMP_BORES, (33, 34), (15.8, 11.4)):
-        body += bd.Pos(x, y) * cylinder(seat, 19, 4)
-        body -= bd.Pos(x, y) * cylinder(bore, 8, 34)
+    for (x, y), seat, bore, depth in zip(PUMP_BORES, (33, 34), (15.8, 11.4), (3, 4)):
+        location = bd.Pos(x, y)
+        collar = cylinder(seat, 19, depth + 1)
+        # Rounded crown leaves a distinct bearing seat at each bore.
+        top_edges = collar.edges().filter_by_position(bd.Axis.Z, 20 + depth, 20 + depth)
+        body += location * bd.fillet(top_edges, 1.15)
+        body -= location * cylinder(bore, 8, 34)
     for x, y in PUMP_HOLES:
         body -= bd.Pos(x, y) * cylinder(8.2, 8, 34)
     return body
@@ -133,7 +147,7 @@ def build_accessory(exploded=False):
         bore = (15.8, 11.4)[index]
         rotor = gear(12, 12.5, 14, 15) - cylinder(bore, -1, 17)
         parts.append((("driven_78532" if index else "driving_60746"),
-                      pocket * bd.Rot(Z=index*15) * bd.Pos(Z=23+pump_shift) * rotor, STEEL))
+                      pocket * bd.Rot(Z=index*15) * bd.Pos(Z=23+index+pump_shift) * rotor, STEEL))
         parts.append((f"impeller_shaft_{index}", pocket * cylinder(bore, 12+pump_shift, 25), STEEL))
     parts.append(("78528_pump_body", bd.Pos(Z=pump_shift)*body, CAST))
     for index, (x,y) in enumerate(PUMP_HOLES):
