@@ -13,16 +13,26 @@ https://drive.google.com/file/d/1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy/view
 
 import math
 
+from copy import copy
+
 import build123d as bd
 
 from engines.lycoming_io320_b1a.subassemblies.fuel_distribution import (
     CAST, STEEL, compound, cylinder, export_views, ring,
 )
 
-PADS = ((-66, 31, 67, 31), (66, 31, 67, 31),
-        (0, 65, 50, 19), (55, -44, 52, 24), (-56, -52, 51, 23))
-OUTLINE = ((-111, -83), (111, -83), (110, -23), (119, 21), (100, 68),
-           (68, 88), (20, 100), (-31, 98), (-80, 83), (-110, 57), (-121, 5))
+# Front-view landmarks digitized from PC-303 Fig. 9, with estimated scale.
+# Coordinates retain the drawing's narrow foot and asymmetric upper pad.
+PADS = ((-75, 50, 71, 60), (82, 49, 76, 62),
+        (46, 129, 52, 32), (44, -42, 52, 33), (-43, -25, 51, 30))
+OUTLINE = ((-89,-83), (88,-83), (88,-15), (102,2), (118,17),
+           (123,35), (122,56), (111,79), (88,122), (69,151),
+           (42,169), (14,175), (-15,175), (-42,168), (-62,155),
+           (-80,132), (-96,102), (-113,78), (-121,54), (-119,31),
+           (-108,11), (-90,-8))
+PERIMETER_FIXINGS = ((-85,-56),(81,-57),(81,-11),(114,18),(115,57),
+                     (76,143),(33,160),(-29,160),(-73,129),
+                     (-102,85),(-112,21),(-81,-7))
 
 
 def gear(teeth, root, tip, width):
@@ -36,7 +46,8 @@ def gear(teeth, root, tip, width):
 
 def build_accessory(exploded=False):
     perimeter = bd.Polygon(*OUTLINE, align=None)
-    inner = perimeter.scale(.9)
+    perimeter = bd.fillet(perimeter.vertices(), 4)
+    inner = bd.offset(perimeter, amount=-7)
     case = bd.extrude(perimeter, amount=9)
     skirt = bd.Pos(Z=9) * bd.extrude(perimeter - inner, amount=18)
     case += skirt
@@ -49,26 +60,29 @@ def build_accessory(exploded=False):
         for angle in range(0, 360, 90):
             cutter = bd.Pos(x, y) * bd.Rot(Z=angle) * bd.Pos(X=od/2-5)
             case -= cutter * cylinder(5, -15, 26)
-    for x, y in OUTLINE:
-        boss = bd.Pos(.96*x, .95*y)
+    for x, y in PERIMETER_FIXINGS:
+        boss = bd.Pos(x, y)
         case += boss * cylinder(13, 0, 19)
         case -= boss * cylinder(6, -1, 22)
-    case -= cylinder(41, -2, 14)
+    case -= bd.Pos(Y=27) * cylinder(26, -2, 14)
     pump_profile = bd.Polygon(
-        (-47,-58),(-37,-69),(10,-65),(32,-58),(44,-44),
-        (49,-38),(44,-31),(32,-21),(9,-10),(-27,-10),(-44,-19),(-49,-30),
+        (-42,-49),(-31,-61),(-10,-64),(20,-56),(34,-49),
+        (47,-43),(47,-33),(34,-27),(20,-20),(-10,-12),
+        (-31,-15),(-42,-27),
         align=None,
     )
+    pump_profile = bd.fillet(pump_profile.vertices(), 3.2)
     body = bd.Pos(Z=15) * bd.extrude(pump_profile, amount=25)
-    body = bd.fillet(body.edges().filter_by(bd.Axis.Z), 3.0)
-    pump_holes = ((-35,-20),(-35,-58),(43,-38))
+    pump_holes = ((-33,-14),(-33,-62),(47,-38))
+    for x, y in pump_holes:
+        body += bd.Pos(x,y) * cylinder(23.4, 15, 25)
     for x,y in pump_holes:
         body -= bd.Pos(x,y)*cylinder(7.5,13,29)
     pump_shift = 29 if exploded else 0
     parts = [("rear_accessory_casting", case, CAST)]
     for index, x in enumerate((-18, 18)):
         pocket = bd.Pos(x, -38)
-        body -= pocket * cylinder(39, 19, 22)
+        body -= pocket * cylinder(43, 19, 22)
         body -= pocket * cylinder(10, 13, 9)
         rotor = gear(12, 15.6, 18.5, 17) - cylinder(10, -1, 20)
         parts.append((("driven_78532" if index else "driving_60746"),
@@ -81,4 +95,7 @@ def build_accessory(exploded=False):
 
 
 if __name__ == "__main__":
-    export_views("accessory_housing_oil_pump", {"assembled": build_accessory(), "exploded": build_accessory(True)})
+    assembled = build_accessory()
+    bare_labels = ('rear_accessory_casting', '78528_pump_body')
+    bare = bd.Compound(children=[copy(part) for part in assembled.children if part.label in bare_labels])
+    export_views("accessory_housing_oil_pump", {"assembled": assembled, "bare": bare, "exploded": build_accessory(True)})
