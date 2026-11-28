@@ -870,8 +870,32 @@
         "mime_type": "application/zip",
         "status": "draft",
         "updated_utc": "2026-11-28T13:12:25.260Z"
+      },
+      "io320_b1a_raised_rocker_box_review.pdf": {
+        "drive_id": "1yqhBxbTvD39o8CddZyPy9OpYLIm_oJQC",
+        "bytes": 1034886,
+        "sha256": "08718b7a918c41f342fb7846479d334eb47acef2bc8bf36bd50afaf004223b0b",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:56:08.265Z"
+      },
+      "io320_b1a_raised_rocker_box_draft.step": {
+        "drive_id": "1eKXQTGxOLG1f3_CnI35QTOlBVuUBmnHT",
+        "bytes": 10185734,
+        "sha256": "34edb753a01fe0e6426b3a50eccb030163cf60ae3fabe81fff41aeb5823b6f1d",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:55:46.199Z"
+      },
+      "io320_b1a_raised_rocker_box_draft.glb": {
+        "drive_id": "1o6BF03nRxjOeRiiL6K5bee4-qVw4ziTx",
+        "bytes": 7343368,
+        "sha256": "07f1035314572b16d53d812dd9e346d2add7ba182b3d42c8fba51a94f76ba86a",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:55:58.296Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T13:12:35.422Z"
+  "updated_utc": "2026-11-28T15:56:08.265Z"
 }
