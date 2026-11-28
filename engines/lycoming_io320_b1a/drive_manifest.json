@@ -386,6 +386,22 @@
         "sha256": "9bb62bb76d16388b2ecf97ded3e10759ec06b2dcde62a9a4e66e4569ecaf3a00",
         "mime_type": "model/gltf-binary",
         "updated_utc": "2026-11-26T18:38:49Z"
+      },
+      "io320_b1a_cylinder_assembled_rev01_draft.glb": {
+        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
+        "bytes": 12512244,
+        "sha256": "d9c991843acd2b79c51d5ae4ca63167c2517768f838c0821f63a7c9aa03b9618",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:04:00Z"
+      },
+      "io320_b1a_cylinder_cover_off_rev01_draft.glb": {
+        "drive_id": "1zsfL8O7VLcF9ixP2PTq5nsL4wHx8AeUp",
+        "bytes": 12226196,
+        "sha256": "1b6c2178f25db53963d7ca5e22ce06a5575d116a5c2b6e92297e508d07edc9bd",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:04:00Z"
       }
     },
     "Exports_STEP": {
@@ -430,6 +446,14 @@
         "sha256": "91ae4699d54d3be5a425b7211c39bd122ab8ddb27d9a3d0f4924c6a75b6b2bd2",
         "mime_type": "application/step",
         "updated_utc": "2026-11-26T18:38:59Z"
+      },
+      "io320_b1a_cylinder_rev01_draft.step": {
+        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
+        "bytes": 4962542,
+        "sha256": "7207fa6229969978ceaa366805e012d50afca92b9272807952d4125ba5884f4b",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:04:00Z"
       }
     },
     "QA_Renders": {

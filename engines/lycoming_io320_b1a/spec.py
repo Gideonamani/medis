@@ -201,16 +201,16 @@ SPEC: dict[str, Claim] = {
         "piston_pin_id", 0.5660, D, "SSP-1776-5 Ref 605 Chart G (plug dia 0.5655-0.5665 in)"
     ),
     "piston_od_skirt": in_claim(
-        "piston_od_skirt", 5.1090, D, "SSP-1776-5 Ref 608-610 (14D23908/75089 bottom skirt)"
+        "piston_od_skirt", 5.1090, D, "SSP-1776-5 Ref 608-610 (14D23912 minimum bottom skirt diameter)"
     ),
     "piston_od_crown": in_claim(
-        "piston_od_crown", 5.0790, D, "SSP-1776-5 Ref 608-610 (14D23908/75089 top land)"
+        "piston_od_crown", 5.0790, D, "SSP-1776-5 Ref 608-610 (14D23912 minimum top land diameter)"
     ),
     "piston_height": mm_claim(
-        "piston_height", 82.0, REC, "Real 14D23908/75089 piston photos (compression height ~43 mm + skirt ~39 mm)"
+        "piston_height", 82.0, REC, "Carried over provisionally from the legacy piston reconstruction; 14D23912 envelope unmeasured"
     ),
     "piston_compression_height": mm_claim(
-        "piston_compression_height", 43.0, REC, "Wrist pin center to piston crown face"
+        "piston_compression_height", 43.0, REC, "Carried over provisionally from the legacy piston reconstruction; 14D23912 pin-to-crown distance unmeasured"
     ),
 
     # ------------------------------------------------------------------
@@ -296,6 +296,40 @@ SPEC: dict[str, Claim] = {
     "tappet_foot_dia": mm_claim(
         "tappet_foot_dia", 31.0, REC, "Real Lycoming 72877 mushroom hydraulic tappet photo & PC-O-320-B1A Fig 3"
     ),
+    # Cylinder assembly. Unmeasured geometry stays explicitly reconstructed or illustrative.
+    "cylinder_flange_thickness": mm_claim("cylinder_flange_thickness", 11, REC, "PC-303 Fig. 19; provisional axial thickness"),
+    "cylinder_pilot_length": mm_claim("cylinder_pilot_length", 23, REC, "PC-303 Fig. 19; provisional pilot length"),
+    "cylinder_flange_lobe_radius": mm_claim("cylinder_flange_lobe_radius", 10, REC, "PC-303 Fig. 19; provisional stud boss envelope"),
+    "cylinder_fit_clearance": mm_claim("cylinder_fit_clearance", 0.30, ILL, "CAD presentation clearance around existing case datums"),
+    "barrel_fin_radius": mm_claim("barrel_fin_radius", 76, REC, "PC-303 Fig. 19; provisional annular fin envelope"),
+    "barrel_fin_pitch": mm_claim("barrel_fin_pitch", 6, REC, "PC-303 Fig. 19; uncalibrated axial spacing"),
+    "barrel_fin_thickness": mm_claim("barrel_fin_thickness", 1.8, REC, "PC-303 Fig. 19; provisional fin thickness"),
+    "barrel_fin_count": scalar_claim("barrel_fin_count", 13, "count", REC, "PC-303 Fig. 19; provisional count"),
+    "head_joint_station": mm_claim("head_joint_station", 104, REC, "PC-303 Fig. 19; provisional barrel/head overlap start"),
+    "head_fin_count": scalar_claim("head_fin_count", 13, "count", REC, "PC-303 Fig. 19; provisional count"),
+    "head_fin_pitch": mm_claim("head_fin_pitch", 6, REC, "PC-303 Fig. 19; uncalibrated axial spacing"),
+    "head_fin_thickness": mm_claim("head_fin_thickness", 2.1, REC, "60294-7 Fig. 6-10 topology; provisional thickness"),
+    "head_fin_half_width": mm_claim("head_fin_half_width", 84, REC, "PC-303 Fig. 19; provisional fin envelope"),
+    "head_fin_half_height": mm_claim("head_fin_half_height", 88, REC, "PC-303 Fig. 19; provisional fin envelope"),
+    "head_chamber_depth": mm_claim("head_chamber_depth", 20, ILL, "Provisional cutaway cavity; chamber profile and volume unresolved"),
+    "head_rocker_face_station": mm_claim("head_rocker_face_station", 219, REC, "PC-303 Fig. 19/21; provisional rocker gasket plane"),
+    "head_rocker_half_width": mm_claim("head_rocker_half_width", 69, REC, "PC-303 Fig. 21; provisional cover envelope"),
+    "head_rocker_half_height": mm_claim("head_rocker_half_height", 59, REC, "PC-303 Fig. 21; provisional cover envelope"),
+    "head_valve_half_spacing": mm_claim("head_valve_half_spacing", 28, REC, "PC-303 Fig. 20; valve center spacing unresolved"),
+    "head_valve_axis_offset": mm_claim("head_valve_axis_offset", -6, REC, "PC-303 Fig. 20; provisional valve plane"),
+    "head_port_radius": mm_claim("head_port_radius", 17, ILL, "Provisional port envelope for cutaway"),
+    "head_plug_thread_dia": mm_claim("head_plug_thread_dia", 18, D, "PC-303 Fig. 19 item 6, M18 x 1.5 insert"),
+    "head_intake_stem_dia": in_claim("head_intake_stem_dia", .4026, DRV, "Midpoint of SSP-1776-5 Ref. 616 stem OD"),
+    "head_intake_guide_id": in_claim("head_intake_guide_id", .4045, DRV, "Midpoint of SSP-1776-5 Ref. 616 finished guide ID"),
+    "head_exhaust_stem_dia": in_claim("head_exhaust_stem_dia", .49385, DRV, "Midpoint of SSP-1776-5 Ref. 615 Chart G stem OD"),
+    "head_exhaust_guide_id": in_claim("head_exhaust_guide_id", .499, DRV, "Midpoint of SSP-1776-5 Ref. 615 Chart G guide ID"),
+    "head_exhaust_seat_od": in_claim("head_exhaust_seat_od", 1.74025, DRV, "Midpoint of SSP-1776-5 Ref. 611 Chart G exhaust seat OD"),
+    "head_intake_seat_od": mm_claim("head_intake_seat_od", 52, ILL, "Provisional intake insert envelope; applicable seat OD unresolved"),
+    "head_guide_length": mm_claim("head_guide_length", 17, ILL, "Provisional guide length for cutaway"),
+    "head_rocker_shaft_dia": mm_claim("head_rocker_shaft_dia", 14, ILL, "Provisional rocker pivot shaft diameter"),
+    "cylinder_base_seal_id": in_claim("cylinder_base_seal_id", 4 + 27 / 32, D, "PC-303 Fig. 21 item 11 (71481), free state"),
+    "cylinder_base_seal_section": in_claim("cylinder_base_seal_section", 3 / 32, D, "PC-303 Fig. 21 item 11 (71481), free state"),
+
 }
 
 
