@@ -64,10 +64,16 @@ Two LW-12416 hardware listings were located. The Altair example is described as 
 The highest-value missing references are a straight bore-end view including the full flange, unloaded rocker-box and cover views, orthogonal intake/exhaust elevations, and a matching section or scan for the head joint and chamber. For each photo retain part ID, view direction and calibration feature. Use at least two independent views to check any reconstructed dimension. Use these views to qualify the bare casting and its mating dimensions for a fidelity release.
 
 
-## Revision 01 CAD review
+## Revision 03 CAD review
 
 The first CAD pass implements the finned head and barrel, deck pilot and eight-hole flange, two parallel valve stacks, rocker gear, shrouds, cover and piston pack. The cover-off entry point exposes the shaft and valve stacks, and the bare entry point isolates head and barrel. With a cylinder number, the builder places the assembly on the shared crankcase station. The optional piston can be suppressed when the cranktrain already supplies it.
 
 The piston is identified as 14D23912 with two 74241 compression rings and the 14H29884 oil-regulating ring. The ring running envelope follows the documented bore. The legacy skirt windows, compression height, and crown geometry remain provisional pending a matching 14D23912 specimen. The piston profile revolves preserve their original sketch coordinates, and revised pin-plug bevels preserve valid STEP geometry.
 
 Release remains open for calibrated fin/port/chamber geometry, current small-part stack effectivity, head drain and port clocking, the shroud-to-tappet interface, and the complete mated clearance and valve-motion review. Small hardware and spring/machined feature sizes are illustrative where the source dossier lacks dimensions. The reconstructed chamber is unsuitable for validating compression ratio. Several parts within the historical register, including detailed port studs, shroud lock hardware and external routing, require a further pass. The draft exports are for visualization review.
+
+
+The current model places every piston-pack solid on the cylinder bore axis before grouping and extends the port and plug cuts across their oblique mouths. The latest shroud routing begins at the existing crankcase tappet datums and ends at a provisional rocker-side joint. Build123d/OpenCASCADE validated 62 named positive native solids and 62 valid STEP solids after re-import. The re-imported piston skirt and crown extrema span local Z = 67.3125–149.3125 mm at TDC and match the modeled position. The bore is nominally 130.175 mm and the modeled deck clearance is illustrative. GLB contains 62 assembled and 54 cover-off meshes. The environment lacked the text-to-CAD executable, so the checks ran directly in build123d. Reopened Blender inspection substitutes for the repo snapshot commands only for this draft.
+
+
+The bare head and barrel placed successfully at all four engine stations. The local static interference check reported 45 pairs above 0.1 mm³, including modeled seal engagement and unresolved overlaps at the shroud lockplate, oil drain, rocker-to-head, valve retainers and cover screws. It found no reported piston-body or barrel pairs above that threshold. Mated engine interference and moving valve-to-piston clearance remain open. The reopened cover-off GLB was inspected in Blender. Calibrated image overlays, close-up reference comparisons and blind visual review are release gates still open.

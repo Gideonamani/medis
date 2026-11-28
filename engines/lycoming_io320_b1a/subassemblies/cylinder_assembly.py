@@ -101,6 +101,13 @@ def _port_endpoints(x):
     return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.72, -S.head_fin_half_height - 2, CHAMBER_ROOF + 4)
 
 
+def _shroud_endpoints(x):
+    case_x = min(I.TAPPET_BOSS_DX, key=lambda offset: abs(offset - x))
+    case_end = (case_x, I.TAPPET_BOSS_Z, I.TAPPET_BOSS_OUTER_Y - S.crankcase_deck_half_width)
+    rocker_end = (x, 56, ROCKER_FACE - 12)
+    return case_end, rocker_end
+
+
 @memo
 def _head():
     start = S.head_joint_station
@@ -128,7 +135,7 @@ def _head():
         # Build the pad before boring its passage, so the machined mouth remains open.
         foot = (last[0], last[1] + 21, last[2])
         head = head.fuse(_between(23, foot, last))
-        head = head - _between(S.head_port_radius, first, (last[0], last[1] - 1, last[2]))
+        head = head - _between(S.head_port_radius, first, bd.Vector(last) + (bd.Vector(last) - bd.Vector(first)).normalized() * 15)
 
     for side in (-1, 1):
         # Upper and lower ignition orifices terminate in the chamber.
@@ -136,7 +143,7 @@ def _head():
         mouth = (0, side * (S.head_fin_half_height - 7), CHAMBER_ROOF + 10)
         pad_root = (0, side * 52, CHAMBER_ROOF + 2)
         head = head.fuse(_between(13, pad_root, mouth))
-        head = head - _between(S.head_plug_thread_dia / 2, inner, mouth)
+        head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + (bd.Vector(mouth) - bd.Vector(inner)).normalized() * 8)
 
     # The cavity stays open around four integral supports for the shared shaft.
     shaft_z = ROCKER_FACE - 12
@@ -147,7 +154,8 @@ def _head():
     head = head - _between(9, (-61, 13, shaft_z), (61, 13, shaft_z))
     for x in VALVE_X:
         # Shrouds meet the pushrod-side head through separate bores.
-        head = head - _between(8.2, (x, 75, -4), (x, 28, shaft_z + 5))
+        first, last = _shroud_endpoints(x)
+        head = head - _between(8.8, first, last)
     return head
 
 
@@ -207,18 +215,18 @@ def _rocker_gear():
             f"rocker_thrust_button_{sign}_LW-12892", Palette.MACHINED_STEEL,
         )
     retainer_z = ROCKER_FACE - 29
-    retainer = _round_plate(63, 13, 3, retainer_z, retainer_z + 1.7, y=35)
+    retainer = _round_plate(63, 13, 3, retainer_z, retainer_z + 1.7, y=59)
     for x in VALVE_X:
-        retainer = retainer - _cylinder(6.4, retainer_z - 1, retainer_z + 3, x, 35)
+        retainer = retainer - _cylinder(6.4, retainer_z - 1, retainer_z + 3, x, 59)
     yield label_shape(retainer, "shroud_lockplate_LW-12272", Palette.FASTENER_CADMIUM)
     for index, x in enumerate(VALVE_X, 1):
         pivot = _between(10, (x - 4, 13, shaft_z), (x + 4, 13, shaft_z), 8)
-        arm = _between(4.4, (x, VALVE_Y, shaft_z + 5), (x, 29, shaft_z))
+        first, last = _shroud_endpoints(x)
+        arm = _between(4.4, (x, VALVE_Y, shaft_z + 10), last)
         rocker = pivot.fuse(arm) - _between(8, (x - 5, 13, shaft_z), (x + 5, 13, shaft_z))
         yield label_shape(rocker, f"rocker_{index}", Palette.FORGED_STEEL)
         sleeve = _between(8, (x - 4, 13, shaft_z), (x + 4, 13, shaft_z), S.head_rocker_shaft_dia / 2)
         yield label_shape(sleeve, f"rocker_arm_bushing_{index}", Palette.BEARING_BRONZE)
-        first, last = (x, 75, -4), (x, 29, shaft_z)
         axis = bd.Vector(last) - bd.Vector(first)
         end = bd.Vector(first) + axis * .91
         yield label_shape(_between(7.8, first, end, 6.2), f"pushrod_shroud_{index}_68987", Palette.STAINLESS_TUBE)
@@ -284,8 +292,12 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
             else:
                 state = solve_opposed_4cyl(crank_deg, S.crank_radius, S.conrod_length)[cyl_number]
                 pin = state.piston_from_crank_mm - S.crankcase_deck_half_width
-            unit = build_piston_unit().rotate(bd.Axis.X, 90).moved(bd.Location((0, 0, pin)))
-            children.append(unit)
+            piston_pack = build_piston_unit()
+            piston_location = bd.Location((0, 0, pin), (90, 0, 0))
+            children.append(bd.Compound(
+                label=piston_pack.label,
+                children=[part.moved(piston_location) for part in piston_pack.children],
+            ))
     assembly = bd.Compound(label="cylinder_assembly" if cyl_number is None else f"cylinder_{cyl_number}", children=children)
     if cyl_number is not None:
         station = I.CYLINDERS[cyl_number]

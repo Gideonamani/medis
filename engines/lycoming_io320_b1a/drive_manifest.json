@@ -387,21 +387,21 @@
         "mime_type": "model/gltf-binary",
         "updated_utc": "2026-11-26T18:38:49Z"
       },
-      "io320_b1a_cylinder_assembled_rev01_draft.glb": {
+      "io320_b1a_cylinder_assembled_rev03_draft.glb": {
         "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
-        "bytes": 12512244,
-        "sha256": "d9c991843acd2b79c51d5ae4ca63167c2517768f838c0821f63a7c9aa03b9618",
+        "bytes": 12677084,
+        "sha256": "caecc840327a9ff0c7b07d795e21e33c522afadf30c58bc7ddeb4c51deb51017",
         "mime_type": "model/gltf-binary",
         "status": "draft",
-        "updated_utc": "2026-11-28T06:04:00Z"
+        "updated_utc": "2026-11-28T06:10:00.635Z"
       },
-      "io320_b1a_cylinder_cover_off_rev01_draft.glb": {
+      "io320_b1a_cylinder_cover_off_rev03_draft.glb": {
         "drive_id": "1zsfL8O7VLcF9ixP2PTq5nsL4wHx8AeUp",
-        "bytes": 12226196,
-        "sha256": "1b6c2178f25db53963d7ca5e22ce06a5575d116a5c2b6e92297e508d07edc9bd",
+        "bytes": 12391036,
+        "sha256": "0e18932cc4dd19168e7bd0f97c595a0d351f3cf48aae0f3b76aa2a7cfe015e28",
         "mime_type": "model/gltf-binary",
         "status": "draft",
-        "updated_utc": "2026-11-28T06:04:00Z"
+        "updated_utc": "2026-11-28T06:10:16.692Z"
       }
     },
     "Exports_STEP": {
@@ -447,13 +447,13 @@
         "mime_type": "application/step",
         "updated_utc": "2026-11-26T18:38:59Z"
       },
-      "io320_b1a_cylinder_rev01_draft.step": {
+      "io320_b1a_cylinder_rev03_draft.step": {
         "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
-        "bytes": 4962542,
-        "sha256": "7207fa6229969978ceaa366805e012d50afca92b9272807952d4125ba5884f4b",
+        "bytes": 5380062,
+        "sha256": "01bdf392de8c8771e9e07398030febccf1f3bd72707dea66d22e97a02958e697",
         "mime_type": "application/octet-stream",
         "status": "draft",
-        "updated_utc": "2026-11-28T06:04:00Z"
+        "updated_utc": "2026-11-28T06:09:30.377Z"
       }
     },
     "QA_Renders": {
@@ -715,6 +715,14 @@
         "sha256": "9802263edd8f258551ee3a039f729279a306126e7172428f3c259b656feb1238",
         "mime_type": "image/png",
         "updated_utc": "2026-11-27T17:56:59Z"
+      },
+      "io320_b1a_cylinder_cover_off_rev03_draft.png": {
+        "drive_id": "1ZifaZAc_AjJdvBeUbLl07typzCPiDBym",
+        "bytes": 1722247,
+        "sha256": "b1fc1f19c7cdbbe55f45b8426e2e98e691cec9b364ad5b8d9b7a07b61b09ba57",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:10:52.551Z"
       }
     }
   },
