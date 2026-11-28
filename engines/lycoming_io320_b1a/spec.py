@@ -13,6 +13,7 @@ DRV = EvidenceStatus.DERIVED
 M = EvidenceStatus.MEASURED
 REC = EvidenceStatus.RECONSTRUCTED
 ILL = EvidenceStatus.ILLUSTRATIVE
+U = EvidenceStatus.UNRESOLVED
 
 SPEC: dict[str, Claim] = {
     # ------------------------------------------------------------------
@@ -293,9 +294,26 @@ SPEC: dict[str, Claim] = {
     "tappet_bore_id": in_claim(
         "tappet_bore_id", 0.7193, D, "SSP-1776-5 Ref 511 Chart G (Crankcase flat tappet bore 0.7187-0.7200 in)"
     ),
-    "tappet_foot_dia": mm_claim(
-        "tappet_foot_dia", 31.0, REC, "Real Lycoming 72877 mushroom hydraulic tappet photo & PC-O-320-B1A Fig 3"
-    ),
+    "tappet_foot_dia": mm_claim("tappet_foot_dia", 33, REC, "72877 BAS and Safe Skies photos scaled with the SSP-1776-5 guide land"),
+    "tappet_foot_thickness": mm_claim("tappet_foot_thickness", 6, REC, "72877 BAS and Safe Skies axial silhouettes"),
+    "tappet_foot_pocket_end": mm_claim("tappet_foot_pocket_end", 31.5, DRV, "Draft sweep: 22.9 mm maximum cam-face station plus 6 mm foot, 2 mm foot root, and 0.6 mm axial allowance"),
+    "tappet_foot_pocket_radial_allowance": mm_claim("tappet_foot_pocket_radial_allowance", .75, ILL, "Radial CAD allowance around the photo-scaled mushroom foot; casting pocket dimensions remain provisional"),
+    "tappet_body_length": mm_claim("tappet_body_length", 87, REC, "72877 BAS and Safe Skies axial silhouettes"),
+    "tappet_oil_band_start": mm_claim("tappet_oil_band_start", 32, REC, "72877 BAS and Safe Skies scale from cam face"),
+    "tappet_oil_band_end": mm_claim("tappet_oil_band_end", 38, REC, "72877 BAS and Safe Skies scale from cam face"),
+    "tappet_guide_elevation": scalar_claim("tappet_guide_elevation", 0, "deg", U, "Airparts 1946_01, _05, _09 and 60294-7 Fig. 6-9. Nominal estimate; precision-bore angle requires a measured datum"),
+    "tappet_cast_draft": scalar_claim("tappet_cast_draft", 3, "deg", REC, "Airparts 1946_07 exposed upper casting contours in the top view"),
+    "tappet_cast_lip_od": mm_claim("tappet_cast_lip_od", 33, REC, "Airparts 1946_01 cast lip, scaled by the cylinder pitch"),
+    "tappet_shroud_seat_dia": mm_claim("tappet_shroud_seat_dia", 24, REC, "Airparts 1946_01 machined shroud entrance, scaled by the cylinder pitch"),
+    "tappet_shroud_seat_depth": mm_claim("tappet_shroud_seat_depth", 9, ILL, "60294-7 Fig. 6-9 shows separate shroud seat and ground guide; actual seat depth unresolved"),
+    "tappet_plunger_body_clearance": mm_claim("tappet_plunger_body_clearance", .08, DRV, "Nominal CAD diametral target within SSP-1776-5 Part I Ref. 512 straight-body manufacturer range, .0010–.0047 in"),
+    "tappet_socket_projection": mm_claim("tappet_socket_projection", 12, REC, "60294-7 Fig. 6-9 socket projection beyond end of follower body"),
+    "tappet_socket_ball_radius": mm_claim("tappet_socket_ball_radius", 4.8, ILL, "Existing raised cylinder rod end and 60294-7 Fig. 6-9 socket profile"),
+    "flat_pushrod_overall_min": in_claim("flat_pushrod_overall_min", 11.882, D, "SI 1060U Table 1, flat-tappet IO-320, 15F19957-11"),
+    "flat_pushrod_overall_max": in_claim("flat_pushrod_overall_max", 11.990, D, "SI 1060U Table 1, flat-tappet IO-320, 15F19957-15"),
+    "io320b_rear_rocker_face_from_deck": mm_claim("io320b_rear_rocker_face_from_deck", 268, REC, "60297-31 Fig. 7-6 rear outline, scaled by 32.24 in width and 108 mm model deck half-width"),
+    "io320b_rear_shroud_slope_min": scalar_claim("io320b_rear_shroud_slope_min", 9, "deg", REC, "60297-31 Fig. 7-6 rear outline, one bank's exposed shroud"),
+    "io320b_rear_shroud_slope_max": scalar_claim("io320b_rear_shroud_slope_max", 12, "deg", REC, "60297-31 Fig. 7-6 rear outline, shroud axis estimate with occluded ends"),
     # Cylinder assembly. Unmeasured geometry stays explicitly reconstructed or illustrative.
     "cylinder_flange_thickness": mm_claim("cylinder_flange_thickness", 11, REC, "PC-303 Fig. 19; provisional axial thickness"),
     "cylinder_pilot_length": mm_claim("cylinder_pilot_length", 23, REC, "PC-303 Fig. 19; provisional pilot length"),

@@ -894,8 +894,80 @@
         "mime_type": "model/gltf-binary",
         "status": "draft",
         "updated_utc": "2026-11-28T15:55:58.296Z"
+      },
+      "io320_b1a_flat_tappets.step": {
+        "drive_id": "1rVfsyqDCnr4TdZNSeQIG73XzmbS0K3Q9",
+        "bytes": 237387,
+        "sha256": "369641cdcf0b1898e88812f595196ef64f3d3c3425d4cd5ace6e8f900f4df19c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:45.015Z"
+      },
+      "io320_b1a_flat_tappets.glb": {
+        "drive_id": "10dcJcS8J1f6vsbP-Sw3J8QU-O0bFjrMD",
+        "bytes": 1072700,
+        "sha256": "12bf6a02f312135e54390247cda7cae71b3b4c8de28f3344a3b3c8cbc289f8c3",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:28.531Z"
+      },
+      "io320_b1a_tappet_guide_section.step": {
+        "drive_id": "175PczbIdG_7nlMd1TYalW6qq51vYkT40",
+        "bytes": 400587,
+        "sha256": "2ec5767d8dd02765413ca17c0fa8f9de05dd5f3fc4be1320a9caaf4ae30e9a44",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:36.531Z"
+      },
+      "io320_b1a_tappet_guide_section.glb": {
+        "drive_id": "13l0OLNWeg6LWKYfnEO15UgjaTcmup3yf",
+        "bytes": 292064,
+        "sha256": "6cb0ab12ee4356e7b3d64ba8387731a7b9ed0336b6dfb2c8bd5950f4379b697c",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:08.545Z"
+      },
+      "io320_b1a_crankcase_tappet_guides.step": {
+        "drive_id": "1pJrRANFaEU3CJkz_G19wOaaO4gXRiYog",
+        "bytes": 14871742,
+        "sha256": "2fec52bee4161798cd06b6c4c6e285f592789a846b69fe8d03056956615551f6",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:24:56.177Z"
+      },
+      "io320_b1a_crankcase_tappet_guides.glb": {
+        "drive_id": "17Q33mw2L5YvwF90T51Nk576kK-eFsB9_",
+        "bytes": 2945316,
+        "sha256": "47f2d47165d03e394ca795b1bbd6cad2f4a99bd3df31df0dc8d340b7e90aa9f3",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:25:21.605Z"
+      },
+      "io320_b1a_tappet_and_pushrod_review.pdf": {
+        "drive_id": "1p_G5j9f3J6_FzxT2GWDmkbxL-khG3vXt",
+        "bytes": 1037655,
+        "sha256": "9f48a281215cfc5c08b832610da22b5943d6d390e4c98bb1acaaa8d6b3f5aedf",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:19.452Z"
+      },
+      "io320_b1a_tappet_core_review.glb": {
+        "drive_id": "1rEHj6TmHaYK0DmSNSHfBYj4LDdnwUaob",
+        "bytes": 14889100,
+        "sha256": "4daef904f25933c22c2f8be7ab316b0e54925016bb83d797870e2592be360584",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:00.490Z"
+      },
+      "io320_b1a_tappet_photo_measurements.zip": {
+        "drive_id": "1iRwOr6KIUzmEKTKP2me_bTCrWBG-aFQR",
+        "bytes": 5984305,
+        "sha256": "5c34f8c5d9035616a541f9291961c07d378489d6718158bbdec8a7eae236b5f6",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:26.898Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T15:56:08.265Z"
+  "updated_utc": "2026-11-28T16:28:26.898Z"
 }

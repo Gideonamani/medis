@@ -8,9 +8,9 @@ Everything is positioned from interfaces.py; no axial literal refers to an old l
     cuts (X_FRONT_MAIN_END + 2.5 .. X_CENTER_MAIN_START - 1.5 and
     X_CENTER_MAIN_END + 1.5 .. X_REAR_MAIN_START - 1.5).
   - Six lobes in the Lycoming shared-intake layout, centred on the tappet stations
-    I.CYLINDERS[n].x + I.TAPPET_BOSS_DX (horizontal tappet tunnels at Z = I.TAPPET_BOSS_Z).
+    I.CYLINDERS[n].x + I.TAPPET_BOSS_DX.
   - Eight flat-face hydraulic tappets (SSP-1776-5 Ref 511: body Ø0.7173 in in a Ø0.7193 in bore)
-    sliding along ±Y in those tunnels, positioned from the exact lobe lift with 0.4 mm lash.
+    sliding along the shared guide axes, positioned from the modeled lobe envelopes.
   - Rear 9-DP gear train (interfaces sec. "Rear Timing & Accessory Drive Gear Train"):
       * 29T upper-left idler 75072 (with fuel-pump eccentric) meshes the 15T crank gear and
         the 30T cam gear LW-18840; 29T lower-right idler 74996 meshes the crank gear.
@@ -37,6 +37,7 @@ from core.materials import Palette
 from core.primitives import hex_head
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.subassemblies.hydraulic_tappet import ball_station, locate_tappet
 
 SYSTEM_TAG = "cylinders_valvetrain"
 
@@ -52,9 +53,7 @@ LOBE_R_NOSE = 8.5
 LOBE_BEVEL = 0.6
 CORE_R = 11.0               # forged shaft between lobes (keeps >= 1.5 mm over the rod big-end sweep)
 JOURNAL_R = 0.5 * S.camshaft_journal_dia   # runs directly in the case bore (S.camshaft_case_bore)
-TAPPET_LASH = 0.4
-TAPPET_LEN = 52.0
-TAPPET_R = 0.5 * S.tappet_body_od
+TAPPET_LASH = 0.4           # Display separation from the cam; rocker dry lash is a separate check
 
 # Crank-bay limits exactly as cut in crankcase._build_internal_cavities
 _BAY_FWD = (I.X_FRONT_MAIN_END + 2.5, I.X_CENTER_MAIN_START - 1.5)   # (-141.5, -278.1)
@@ -197,11 +196,13 @@ def _lobe(x_c: float, width: float, ang_deg: float) -> bd.Part:
     return bp.part
 
 
-def lobe_support_distance(lobe_idx: int, bank_sign: int, crank_deg: float) -> float:
-    """Distance from the cam axis to the lobe profile along bank_sign * Y (flat tappet face)."""
-    ang = math.radians(CAM_LOBE_LAYOUT[lobe_idx][3] + cam_rotation_deg(crank_deg))
-    off = LOBE_R_BASE + LOBE_LIFT - LOBE_R_NOSE
-    return max(LOBE_R_BASE, bank_sign * off * math.cos(ang) + LOBE_R_NOSE)
+def lobe_support_distance(lobe_idx: int, bank_sign: int, crank_deg: float, elevation: float = 0.0) -> float:
+    """Support of the drafted lobe profile in the direction normal to the tappet face."""
+    angle = math.radians(CAM_LOBE_LAYOUT[lobe_idx][3] + cam_rotation_deg(crank_deg))
+    tilt = math.radians(elevation)
+    offset = LOBE_R_BASE + LOBE_LIFT - LOBE_R_NOSE
+    projected = offset * (bank_sign * math.cos(tilt) * math.cos(angle) + math.sin(tilt) * math.sin(angle))
+    return max(LOBE_R_BASE, projected + LOBE_R_NOSE)
 
 
 def _cam_body(crank_deg: float) -> bd.Part:
@@ -254,19 +255,22 @@ def _cam_gear(crank_deg: float) -> list[bd.Shape]:
 # ----------------------------------------------------------------------
 # Tappets
 # ----------------------------------------------------------------------
-def _tappet(cyl: int, idx: int, crank_deg: float) -> bd.Shape:
-    st = I.CYLINDERS[cyl]
-    x = st.x + I.TAPPET_BOSS_DX[idx]
-    d = lobe_support_distance(TAPPET_TO_LOBE[(cyl, idx)], st.bank_sign, crank_deg) + TAPPET_LASH
-    y0, y1 = st.bank_sign * d, st.bank_sign * (d + TAPPET_LEN)
-    body = C.cyl_along((x, y0, I.TAPPET_BOSS_Z), (x, y1, I.TAPPET_BOSS_Z), 2.0 * TAPPET_R)
-    socket = C.cyl_along((x, y1 - st.bank_sign * 9.0, I.TAPPET_BOSS_Z), (x, y1 + st.bank_sign * 1.0, I.TAPPET_BOSS_Z), 11.0)
-    groove = C.cut_all(
-        C.cyl_along((x, y0 + st.bank_sign * 20.0, I.TAPPET_BOSS_Z), (x, y0 + st.bank_sign * 23.0, I.TAPPET_BOSS_Z), 2.0 * TAPPET_R + 1.0),
-        [C.cyl_along((x, y0 + st.bank_sign * 19.0, I.TAPPET_BOSS_Z), (x, y0 + st.bank_sign * 24.0, I.TAPPET_BOSS_Z), 2.0 * TAPPET_R - 1.2)],
-    )
-    t = C.cut_all(body, [socket, groove])
-    return M.style(t, f"hydraulic_tappet_cyl{cyl}_{'fwd' if idx == 0 else 'aft'}", "machined_steel")
+def tappet_cam_face_station(cyl: int, index: int, crank_deg: float) -> float:
+    guide = I.tappet_guide(cyl, index)
+    return lobe_support_distance(
+        TAPPET_TO_LOBE[(cyl, index)], guide.station.bank_sign, crank_deg, S.tappet_guide_elevation,
+    ) + TAPPET_LASH
+
+
+def tappet_socket_center(cyl: int, index: int, crank_deg: float) -> tuple[float, float, float]:
+    """Crankcase-end ball center from the nominal tappet pose."""
+    return I.tappet_guide(cyl, index).point(tappet_cam_face_station(cyl, index, crank_deg) + ball_station())
+
+
+def _tappet(cyl: int, index: int, crank_deg: float) -> bd.Compound:
+    guide = I.tappet_guide(cyl, index)
+    side = "fwd" if index == 0 else "aft"
+    return locate_tappet(guide, tappet_cam_face_station(cyl, index, crank_deg), f"hydraulic_tappet_cyl{cyl}_{side}")
 
 
 # ----------------------------------------------------------------------

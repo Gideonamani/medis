@@ -172,10 +172,26 @@ def _plug_path(side):
 
 
 def _shroud_endpoints(x, layout=BASELINE_ROCKER_BOX):
-    case_x = min(I.TAPPET_BOSS_DX, key=lambda offset: abs(offset - x))
-    case_end = (case_x, I.TAPPET_BOSS_Z, I.TAPPET_BOSS_OUTER_Y - S.crankcase_deck_half_width)
+    guide_index = min(range(len(I.TAPPET_BOSS_DX)), key=lambda i: abs(I.TAPPET_BOSS_DX[i] - x))
+    guide = I.tappet_guide(1, guide_index)
+    _, _, z = guide.mouth
+    case_end = (I.TAPPET_BOSS_DX[guide_index], z, I.TAPPET_BOSS_OUTER_Y - S.crankcase_deck_half_width)
     rocker_end = (x, layout.socket_y, layout.shaft_z)
     return case_end, rocker_end
+
+
+def rocker_pushrod_reference(cylinder: int, guide_index: int, layout=RAISED_ROCKER_BOX):
+    """Return the static rocker-end ball center in the correct installed bank frame."""
+    guide = I.tappet_guide(cylinder, guide_index)
+    station = guide.station
+    x_sign = -station.bank_sign
+    local_index = min(range(len(VALVE_X)), key=lambda i: abs(VALVE_X[i] - x_sign * I.TAPPET_BOSS_DX[guide_index]))
+    first, last = _shroud_endpoints(VALVE_X[local_index], layout)
+    # Match the small sphere offset in _rocker_gear's raised-layout pose.
+    ball = bd.Vector(last)
+    if layout.shroud_end is not None:
+        ball += (ball - bd.Vector(first)).normalized() * .25
+    return (station.x + x_sign * ball.X, station.bank_sign * (S.crankcase_deck_half_width + ball.Z), ball.Y)
 
 
 def _shroud_receiver_and_trough(x, layout):

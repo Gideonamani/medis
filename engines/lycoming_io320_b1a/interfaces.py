@@ -154,12 +154,40 @@ THRU_STUD_BULKHEAD_XS: tuple[float, float, float] = (
 )
 THRU_STUD_Z = 55.8
 
-# Horizontal paired hydraulic tappet barrels aligned with camshaft axis (airparts_1946_01/03/05/07)
+# The ground guide, cast draft and ball-jointed rod approach have separate datums.
 TAPPET_BOSS_DX: tuple[float, float] = (+30.5, -30.5)
-TAPPET_BOSS_Z = S.camshaft_z         # +114.3 mm (horizontal along ±Y)
-TAPPET_BOSS_OUTER_Y = 100.5          # Flush with sculpted upper shoulder (7.5 mm inside 108 mm deck; ap_top)
-TAPPET_BOSS_OD = 37.5
-TAPPET_SHROUD_CBORE_DIA = 26.0
+TAPPET_BOSS_Z = S.camshaft_z
+TAPPET_BOSS_OUTER_Y = 100.5
+TAPPET_BOSS_OD = S.tappet_cast_lip_od
+TAPPET_SHROUD_CBORE_DIA = S.tappet_shroud_seat_dia
+
+
+@dataclass(frozen=True)
+class TappetGuide:
+    station: CylinderStation
+    index: int
+
+    @property
+    def direction(self) -> tuple[float, float, float]:
+        angle = math.radians(S.tappet_guide_elevation)
+        return (0.0, self.station.bank_sign * math.cos(angle), math.sin(angle))
+
+    def point(self, distance: float) -> tuple[float, float, float]:
+        _, dy, dz = self.direction
+        return (self.station.x + TAPPET_BOSS_DX[self.index], dy * distance, TAPPET_BOSS_Z + dz * distance)
+
+    @property
+    def mouth_station(self) -> float:
+        return TAPPET_BOSS_OUTER_Y / abs(self.direction[1])
+
+    @property
+    def mouth(self) -> tuple[float, float, float]:
+        return self.point(self.mouth_station)
+
+
+def tappet_guide(cylinder: int, index: int) -> TappetGuide:
+    return TappetGuide(CYLINDERS[cylinder], index)
+
 
 # ----------------------------------------------------------------------
 # Crankcase Top Spine, Closed Front Belly, Rear-Half Sump Flange & Pads

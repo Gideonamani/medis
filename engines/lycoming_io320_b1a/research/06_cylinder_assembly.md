@@ -233,3 +233,5 @@ Run the raised draft audit from the repository root with `PYTHONPATH=. python sc
 - [Raised rocker-box review with cover-on and cover-off views](https://drive.google.com/file/d/1yqhBxbTvD39o8CddZyPy9OpYLIm_oJQC/view?usp=drivesdk)
 - [Raised rocker-box cylinder STEP](https://drive.google.com/file/d/1eKXQTGxOLG1f3_CnI35QTOlBVuUBmnHT/view?usp=drivesdk)
 - [Raised rocker-box cylinder GLB](https://drive.google.com/file/d/1o6BF03nRxjOeRiiL6K5bee4-qVw4ziTx/view?usp=drivesdk)
+
+The crankcase follow-up uses the photo-scaled flat tappets, a three-position case clearance check and the IO-320-B installation drawing to locate the remaining rod-length discrepancy. [Tappet guide and pushrod fit study](07_tappet_guides_and_pushrod_fit.md)
