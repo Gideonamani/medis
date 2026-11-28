@@ -767,22 +767,6 @@
         "status": "draft",
         "updated_utc": "2026-11-28T08:42:46.898Z"
       },
-      "io320_b1a_cylinder_rev07_draft.step": {
-        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
-        "bytes": 10294142,
-        "sha256": "b561b2c5291cf107f2c0d80640c5694695a10a953f7f74b2093fb68a6446ee24",
-        "mime_type": "application/octet-stream",
-        "status": "draft",
-        "updated_utc": "2026-11-28T11:15:03.487Z"
-      },
-      "io320_b1a_cylinder_assembled_rev07_draft.glb": {
-        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
-        "bytes": 8581812,
-        "sha256": "d2f2f416606f77f346847f383dc71952d2fd8f1e1b4a8ad5718cf890b962bdb4",
-        "mime_type": "model/gltf-binary",
-        "status": "draft",
-        "updated_utc": "2026-11-28T11:14:49.611Z"
-      },
       "io320_b1a_crankcase_four_cylinders_rev07.glb": {
         "drive_id": "1yWG241RPTsZO1je6B0oD06_kE6dkjVWk",
         "bytes": 30684352,
@@ -822,8 +806,40 @@
         "mime_type": "application/pdf",
         "status": "draft",
         "updated_utc": "2026-11-28T11:18:46.376Z"
+      },
+      "io320_b1a_cylinder_rev08_draft.step": {
+        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
+        "bytes": 10301298,
+        "sha256": "cd9c610dd9bd6d46da2ad6c093ef71c22c8c7d3dcf43aabc46949ce6888eaf0c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:38:29.684Z"
+      },
+      "io320_b1a_cylinder_assembled_rev08_draft.glb": {
+        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
+        "bytes": 8430900,
+        "sha256": "1fcd938552055878fdcd9c11680ef0a375c6d0ae8abc4b79f432b358be3e321d",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:38:38.858Z"
+      },
+      "io320_b1a_rocker_box_photo_references_rev08.zip": {
+        "drive_id": "1zf35VIn0UW3fBhR-tP2jrZjflECkCziY",
+        "bytes": 8202726,
+        "sha256": "c6b452cec6281f65147384b8feae8e1bdb0efa9aa5acdbd8214a97e04c881b20",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:39:37.265Z"
+      },
+      "io320_b1a_rocker_box_review_rev08.pdf": {
+        "drive_id": "1CsdRcotMQTIxuIlaL1dKh3714RlYviQM",
+        "bytes": 5513323,
+        "sha256": "1b8472668005213c605142dc6ae388ab5f231388934ba5b065e9e95b48768920",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:39:59.461Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T11:18:46.376Z"
+  "updated_utc": "2026-11-28T12:39:59.461Z"
 }

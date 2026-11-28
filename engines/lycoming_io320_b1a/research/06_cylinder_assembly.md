@@ -128,7 +128,42 @@ The review scene places the four cylinder GLBs against the existing crankcase GL
 - [Front three-quarter render](https://drive.google.com/file/d/1GOeY-xE4YYeY7sgu_aa-rOwpSPgbWY__/view?usp=drivesdk)
 - [Upper three-quarter render](https://drive.google.com/file/d/1AVXIsA0i1SwPMUYNEPoFBYBVLi-mpJpz/view?usp=drivesdk)
 - [Rocker and trough close-up](https://drive.google.com/file/d/1BomMkhlsPWsnz_Ja2FOeTxqijD_JsuUk/view?usp=drivesdk)
-- [Cylinder STEP](https://drive.google.com/file/d/1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d/view?usp=drivesdk)
-- [Cylinder GLB](https://drive.google.com/file/d/1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_/view?usp=drivesdk)
+- [Cylinder STEP, current draft](https://drive.google.com/file/d/1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d/view?usp=drivesdk)
+- [Cylinder GLB, current draft](https://drive.google.com/file/d/1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_/view?usp=drivesdk)
 
 The integrated GLB reopened in Blender with 327 mesh objects, including 64 per cylinder station and 71 from the case. The model, checks and renders are design-phase outputs.
+
+## Revision 08 rocker-box containment study
+
+The user-supplied cover-on photo shows the gasket seam, a closed rocker cover and paired shrouds ending against the casting inside the cover plane. It also shows the taper and fine steps at the upper fin tips. The 320-series cover-off photos and Lycoming 60294-7-13 Fig. 6-1 show the same enclosure topology. The shaft runs across the box and the rocker bodies sit inside the rim. The shroud ends and internal retaining stack sit between the upper side of the box and the shaft. Section 6 ¶¶6-130–134 connects the case seals, head receivers, shroud spring stack, valve cap and shaft. PC-303 Fig. 21 defines the IO-320-B1A hardware identification. [Overhaul manual](https://drive.google.com/file/d/1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy/view) · [PC-303](https://www.lycoming.com/sites/default/files/attachments/IO-AIO-LIO-AEIO-320%2520Parts%2520Catalog%2520PC-303.pdf)
+
+| Feature | Evidence | Location and use |
+|---|---|---|
+| Cast rim, shaft supports, receiver pair | Same casting number | LW12416 core S/N 14DA0, rocker-end and pushrod-side views. The rocker-end photo has the arms removed. Use it for the outside and inside rim outlines, four support locations and receiver mouths. |
+| Repaired cylinder with loose shroud tubes | Same casting number per listing | LW-12397 assembly identified as LW12416, S/N PGA102500. The front-oblique supplier photo corroborates the port pads and tube ends. |
+| Installed arms and gasket face | Related O-320 hardware | The O-320-E3D installation and Long-EZ O-320 teardown show both arms inboard of the opening and a continuous machined rim. Variant identity and oblique views limit dimensional use. |
+| Rocker shaft outside diameter | Documented .6241–.6245 in, 15.8521–15.8623 mm | SSP-1776-5 Part I §II Ref. 620, printed 1-10, PDF p. 18. CAD nominal uses midpoint .6243 in. |
+| Finished rocker-arm bushing bore | Documented .6252–.6263 in, 15.8801–15.9080 mm | Same reference. CAD uses midpoint .62575 in. |
+| Finished shaft-support bushing bore | Documented .6246–.6261 in, 15.8648–15.9029 mm | SSP-1776-5 Ref. 619, parallel-valve Chart G, printed 1-10. CAD uses midpoint .62535 in. |
+| Cylinder-head support-bushing pocket | Documented .7380–.7388 in, 18.7452–18.7655 mm | SSP-1776-5 Ref. 622, printed 1-11, PDF p. 19. CAD represents the pressed joint at the nominal machined interface. |
+| Rocker-to-head side clearance | Documented manufacturer .005–.013 in, .127–.330 mm | SSP-1776-5 Ref. 623, parallel-valve Chart G. This is shaft-axis side clearance. Axial depth under the cover and radial margin to the rim need separate checks. |
+| Axial depth, tube seat-to-pivot spacing, contact offsets | Reconstructed or unresolved | The oblique reference views support enclosure and component order. A dimensioned section or same-part measurements are needed for exact depth and travel. |
+
+[SSP-1776-5 manufacturer entry](https://www.lycoming.com/special-service-publication-no-1776-5) · [Marked LW12416 core](https://www.ebay.com/itm/128091691415) · [Safe Skies cylinder photo](https://safeskiesparts.com/cdn/shop/files/57_b3f844a3-cc1e-482e-90a1-33c5fc761178.jpg?v=1764793191) · [O-320-E3D installed cover-off](https://commons.wikimedia.org/wiki/File:Lycoming_O-320_cover_removed.jpg) · [Long-EZ teardown](https://longezproject.blogspot.com/2023/02/top-overhaul.html)
+
+The Rev 07 trial placed the pushrod cup too far toward the upper edge. It allowed the two bodies to leave the nominal cast-box envelope by approximately 327 and 517 mm³, respectively. The exhaust arm extended about 1.69 mm past the gasket plane. The relieved wall left these regions in free air, so the head collision test alone passed. Retain the nominal gasket plane and screw register. Move the pushrod cup and receiver axis inward at the head end while keeping the case endpoints at the modeled tappet bosses. Recess the shaft and move the valve-tip and retainer stack together to maintain toe contact. Check the full projected cavity and cap at the machined plane, in addition to intersection tests against the head, gasket and cover. Recover a continuous seal face and leave the shoulder contour and lockplate stack open for an identified section and measurements.
+
+The Rev 08 draft sets the shaft 16 mm behind the gasket face and the pushrod cup at local Y = 39 mm. Those coordinates are reconstructed. The revised nominal shaft and bushing diameters use the documented midpoints above. The four support crowns cover the new support bores. Shroud bore, external trough and pushrod use the revised shared axis, with the crankcase endpoints still on the modeled tappet bosses. The valve tips and retainers move inboard with their individual spring seats, preserving the draft spring lengths. Both isolated rocker shapes were checked with the installed cover and gasket in the assembly.
+
+All 64 solids passed the re-imported STEP topology checks. The intake and exhaust arms sit 4.30 mm and 2.31 mm below the gasket face, respectively, at the modeled resting position. Both register zero volume outside the draft cavity and zero reported overlap against the head, cover, gasket, shroud or associated pushrod at a 0.01 mm³ threshold. Each shroud and lower spring seat also cleared its head intersection check. The Rev 07 STEP fails the new cavity check. The LW-12272 lockplate still has about 172 mm³ of head overlap in Rev 08. That interface needs the actual spring, spacer and nut stack positioned from the head-side receiver measurements. The full rocker motion sweep remains open.
+
+Run the static regression check from the repository root with `PYTHONPATH=. python scripts/check_rocker_box.py <local-assembled-cylinder.step>`.
+
+**Rev 08 working files**
+
+- [Before-and-after review and reference photos](https://drive.google.com/file/d/1CsdRcotMQTIxuIlaL1dKh3714RlYviQM/view?usp=drivesdk)
+- [Eight reference photos with source notes](https://drive.google.com/file/d/1zf35VIn0UW3fBhR-tP2jrZjflECkCziY/view?usp=drivesdk)
+- [Cylinder GLB](https://drive.google.com/file/d/1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_/view?usp=drivesdk)
+- [Cylinder STEP](https://drive.google.com/file/d/1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d/view?usp=drivesdk)
+
+The comparison uses matched views from the reopened Rev 07 and Rev 08 GLBs. Both reopened with all 64 mesh parts. The integrated engine review above is a Rev 07 snapshot.
