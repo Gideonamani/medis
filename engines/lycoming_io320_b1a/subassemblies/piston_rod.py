@@ -440,10 +440,8 @@ def build_piston_unit() -> bd.Compound:
     with bd.BuildPart() as pist_bp:
         with bd.BuildSketch(bd.Plane.XZ):
             pts = [
-                # Subtle shallow central combustion relief dish (-0.7 mm) + flat squish rim
-                (0.0, h_comp - 0.7),
-                (50.5, h_comp - 0.7),
-                (54.0, h_comp),
+                # The 14D23912 supplier photo shows a continuous, apparently flat crown.
+                (0.0, h_comp),
                 (r_crown - 1.8, h_comp),
                 # Crisp 1.8 mm x 45 deg chamfered crown edge
                 (r_crown, h_comp - 1.8),

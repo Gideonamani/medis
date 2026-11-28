@@ -80,7 +80,8 @@
     "Research_Photos": "193lxj0EdjsCSl_SgiR79sgsL_oAYZzpW",
     "Exports_GLB": "13Ho74lyHgqgdRIdRDJBh9aOiY77CUzZd",
     "Exports_STEP": "16ewEhNNVzH-vjSbhGxb08LXPRXAy1-rM",
-    "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB"
+    "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
+    "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1"
   },
   "artifacts": {
     "Research_Photos": {
@@ -386,22 +387,6 @@
         "sha256": "9bb62bb76d16388b2ecf97ded3e10759ec06b2dcde62a9a4e66e4569ecaf3a00",
         "mime_type": "model/gltf-binary",
         "updated_utc": "2026-11-26T18:38:49Z"
-      },
-      "io320_b1a_cylinder_assembled_rev03_draft.glb": {
-        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
-        "bytes": 12677084,
-        "sha256": "caecc840327a9ff0c7b07d795e21e33c522afadf30c58bc7ddeb4c51deb51017",
-        "mime_type": "model/gltf-binary",
-        "status": "draft",
-        "updated_utc": "2026-11-28T06:10:00.635Z"
-      },
-      "io320_b1a_cylinder_cover_off_rev03_draft.glb": {
-        "drive_id": "1zsfL8O7VLcF9ixP2PTq5nsL4wHx8AeUp",
-        "bytes": 12391036,
-        "sha256": "0e18932cc4dd19168e7bd0f97c595a0d351f3cf48aae0f3b76aa2a7cfe015e28",
-        "mime_type": "model/gltf-binary",
-        "status": "draft",
-        "updated_utc": "2026-11-28T06:10:16.692Z"
       }
     },
     "Exports_STEP": {
@@ -446,14 +431,6 @@
         "sha256": "91ae4699d54d3be5a425b7211c39bd122ab8ddb27d9a3d0f4924c6a75b6b2bd2",
         "mime_type": "application/step",
         "updated_utc": "2026-11-26T18:38:59Z"
-      },
-      "io320_b1a_cylinder_rev03_draft.step": {
-        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
-        "bytes": 5380062,
-        "sha256": "01bdf392de8c8771e9e07398030febccf1f3bd72707dea66d22e97a02958e697",
-        "mime_type": "application/octet-stream",
-        "status": "draft",
-        "updated_utc": "2026-11-28T06:09:30.377Z"
       }
     },
     "QA_Renders": {
@@ -715,16 +692,58 @@
         "sha256": "9802263edd8f258551ee3a039f729279a306126e7172428f3c259b656feb1238",
         "mime_type": "image/png",
         "updated_utc": "2026-11-27T17:56:59Z"
+      }
+    },
+    "Cylinder_Assembly_Codex": {
+      "io320_b1a_cylinder_rev04_draft.step": {
+        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
+        "bytes": 7674120,
+        "sha256": "7a1fdbf7b9e82cbec57743ebe3f797f40c9c2b02b8fd07cee70bee1da4055375",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:27:58.313Z"
       },
-      "io320_b1a_cylinder_cover_off_rev03_draft.png": {
+      "io320_b1a_cylinder_assembled_rev04_draft.glb": {
+        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
+        "bytes": 13584880,
+        "sha256": "6ddea814101313f725276443a32211bf372f8970c598e79cd079938c0ef96561",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:28:12.899Z"
+      },
+      "io320_b1a_cylinder_cover_off_rev04_draft.glb": {
+        "drive_id": "1zsfL8O7VLcF9ixP2PTq5nsL4wHx8AeUp",
+        "bytes": 13248560,
+        "sha256": "9374ef5ee1d22cce60ef701d5123be1c7678d609f5aef0774e38f11dd5679824",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:28:32.663Z"
+      },
+      "io320_b1a_cylinder_cover_off_rev04_draft.png": {
         "drive_id": "1ZifaZAc_AjJdvBeUbLl07typzCPiDBym",
-        "bytes": 1722247,
-        "sha256": "b1fc1f19c7cdbbe55f45b8426e2e98e691cec9b364ad5b8d9b7a07b61b09ba57",
+        "bytes": 1726014,
+        "sha256": "f7046b8478c49cfcc616856d8dfb0538691e93cb2eb29c376198d892fa2fa7a7",
         "mime_type": "image/png",
         "status": "draft",
-        "updated_utc": "2026-11-28T06:10:52.551Z"
+        "updated_utc": "2026-11-28T06:29:11.489Z"
+      },
+      "lw12416_photo_references_rev04.zip": {
+        "drive_id": "18Vv4t4YsdaJdFgfkgw5t6NiqsiLtB8nj",
+        "bytes": 2545772,
+        "sha256": "a2a403f2f25012a4ac3322e5e8c6815132c169ffad214c727132aeebaea6e250",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:26:52.476Z"
+      },
+      "lw12416_flange_match_rev04.png": {
+        "drive_id": "1RM9GMzfHxUvOcZNv1CEDyC40_VBl8Ls8",
+        "bytes": 689166,
+        "sha256": "829bd6690af5cc636b8b8cc9b75eed7f62c8caf66dd4b6090d2225d3a1200d84",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:26:38.628Z"
       }
     }
   },
-  "updated_utc": "2026-11-27T17:57:56Z"
+  "updated_utc": "2026-11-28T06:29:11.489Z"
 }

@@ -6,11 +6,11 @@ Local +Z points from the crankcase deck toward the rocker cover.
 
 from __future__ import annotations
 
+from math import cos, radians, sin
+
 import build123d as bd
 from cad import model
 from cad.build123d import memo
-
-from math import atan2, degrees
 
 from core.materials import Palette
 from core.primitives import label_shape
@@ -56,38 +56,41 @@ def _torus(radius, section, x, y, z):
 
 
 def _rocker_plate(start, end, inset=0):
-    return _round_plate(
-        2 * (S.head_rocker_half_width - inset),
-        2 * (S.head_rocker_half_height - inset),
-        18 - inset / 2, start, end,
+    # Rocker-end photo shows a lobed perimeter with a wider pushrod side.
+    width = S.head_rocker_half_width - inset
+    height = S.head_rocker_half_height - inset
+    outline = bd.Polygon(
+        (-.92 * width, -.63 * height), (-.57 * width, -.94 * height),
+        (-.10 * width, -height), (.63 * width, -.93 * height),
+        (.95 * width, -.66 * height), (width, .50 * height),
+        (.90 * width, .78 * height), (.46 * width, .92 * height),
+        (0, height), (-.53 * width, .91 * height), (-width, .57 * height),
+        align=None,
     )
+    rounded = bd.fillet(outline.vertices(), radius=4)
+    return bd.extrude(rounded, amount=end - start).moved(bd.Location((0, 0, start)))
 
 
 def _cover_hole_centers():
-    # PC-303 Fig. 21 topology. Center locations are provisional layout dimensions.
-    return [
-        (side * (S.head_rocker_half_width - inset), height * (S.head_rocker_half_height - 8))
-        for side in (-1, 1)
-        for inset, height in ((15, -1), (6, 0), (15, 1))
-    ]
+    # PC-303 Fig. 21 specifies six installed screws for each B1A cover.
+    return ((-59, -29), (59, -29), (-58, 33), (58, 33), (0, -55), (0, 55))
 
 
 @memo
 def _barrel():
     flange_end = S.cylinder_flange_thickness
-    lobe = S.cylinder_flange_lobe_radius
-    flange = _cylinder(PILOT_RADIUS + 4, 0, flange_end)
-    for x, y, diameter in I.WIDE_DECK_STUD_PATTERN:
-        # Each lobe and its radial web are joined to the flange root.
-        bridge = _round_plate(2 * lobe, 28, lobe - 1, 0, flange_end)
-        bridge = bridge.moved(bd.Location((0, 68, 0))).rotate(
-            bd.Axis.Z, degrees(atan2(-x, y))
-        )
-        flange = flange.fuse(bridge, _cylinder(lobe, 0, flange_end, x, y))
+    w, h = S.cylinder_flange_half_width, S.cylinder_flange_half_height
+    corner_x, corner_y = S.cylinder_flange_corner_x, S.cylinder_flange_corner_y
+    outline = bd.Polygon(
+        (-w, -corner_y), (-corner_x, -h), (corner_x, -h), (w, -corner_y),
+        (w, corner_y), (corner_x, h), (-corner_x, h), (-w, corner_y),
+        align=None,
+    )
+    flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
     barrel = flange.fuse(_cylinder(PILOT_RADIUS, -S.cylinder_pilot_length, CHAMBER_START))
     for index in range(int(S.barrel_fin_count)):
         z = flange_end + S.barrel_fin_pitch * (index + 1)
-        radius = S.barrel_fin_radius - (2 if index in (0, int(S.barrel_fin_count) - 1) else 0)
+        radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
     barrel = barrel - _cylinder(BORE_RADIUS, -S.cylinder_pilot_length - 1, CHAMBER_START + 1)
     for x, y, diameter in I.WIDE_DECK_STUD_PATTERN:
@@ -97,8 +100,30 @@ def _barrel():
 
 
 def _port_endpoints(x):
-    # Provisional oblique passage from its own bowl to a lower head pad.
-    return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.72, -S.head_fin_half_height - 2, CHAMBER_ROOF + 4)
+    # The two mouths sit on the same service face, with their lugs canted in opposite directions.
+    return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.68, -83, CHAMBER_ROOF + 3)
+
+
+def _port_pad(x, start, thickness):
+    _, mouth = _port_endpoints(x)
+    plane = bd.Plane(origin=(mouth[0], mouth[1] + start, mouth[2]), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    angle = 68 if x < 0 else -68
+    profile = bd.Circle(S.head_port_radius + 4.5) + bd.SlotCenterToCenter(47, 16, rotation=angle)
+    return bd.extrude(plane * profile, amount=thickness)
+
+
+def _port_bolt_centers(x):
+    _, mouth = _port_endpoints(x)
+    angle = radians(68 if x < 0 else -68)
+    return [(mouth[0] + sign * 23.5 * cos(angle), mouth[2] + sign * 23.5 * sin(angle))
+            for sign in (-1, 1)]
+
+
+def _plug_path(side):
+    # Port-side boss sits between and below the two mouths. The opposite plug is oblique.
+    inner = (0, side * 20, CHAMBER_ROOF - 7)
+    mouth = (0, side * (87 if side < 0 else 82), CHAMBER_ROOF + (-18 if side < 0 else 10))
+    return inner, mouth
 
 
 def _shroud_endpoints(x):
@@ -111,18 +136,25 @@ def _shroud_endpoints(x):
 @memo
 def _head():
     start = S.head_joint_station
-    head = _cylinder(PILOT_RADIUS + 6, start, ROCKER_FACE - 14)
-    head = head.fuse(_rocker_plate(ROCKER_FACE - 26, ROCKER_FACE))
-    for index in range(int(S.head_fin_count)):
-        z = start + index * S.head_fin_pitch
-        setback = max(0, 4 - index, index - 9) * 2.8
-        fin = _round_plate(
-            2 * (S.head_fin_half_width - setback), 2 * (S.head_fin_half_height - setback),
-            31 - setback, z, z + S.head_fin_thickness,
-        )
+    upper_start = start + int(S.head_lower_fin_count) * S.head_lower_fin_pitch
+    head = _cylinder(PILOT_RADIUS + 4, start, CHAMBER_ROOF + 6)
+    head = head.fuse(
+        _round_plate(127, 131, 24, CHAMBER_ROOF + 3, ROCKER_FACE - 14),
+        _rocker_plate(ROCKER_FACE - 24, ROCKER_FACE),
+    )
+    # The marked core exhibits a broad skirt and a narrower, denser fin bank toward the rockers.
+    for index in range(int(S.head_lower_fin_count)):
+        z = start + index * S.head_lower_fin_pitch
+        rounding = 3.5 if index == 0 else 0
+        fin = _round_plate(2 * (S.head_fin_half_width - rounding), 2 * (S.head_fin_half_height - rounding),
+                           39, z, z + S.head_fin_thickness)
         head = head.fuse(fin)
-    head = head - _cylinder(PILOT_RADIUS, start - 1, CHAMBER_START)
-    head = head - _cylinder(BORE_RADIUS, CHAMBER_START - .1, CHAMBER_ROOF)
+    for index in range(int(S.head_upper_fin_count)):
+        z = upper_start + index * S.head_upper_fin_pitch
+        setback = 7 + min(index, 7) * 1.35
+        fin = _round_plate(2 * (S.head_fin_half_width - setback), 2 * (S.head_fin_half_height - setback * 1.45),
+                           31 - min(index, 7), z, z + S.head_fin_thickness, y=3)
+        head = head.fuse(fin)
     head = head - _rocker_plate(ROCKER_FACE - 28, ROCKER_FACE + 1, 7)
     for x, y in _cover_hole_centers():
         head = head - _cylinder(3.3, ROCKER_FACE - 10, ROCKER_FACE + 1, x, y)
@@ -132,18 +164,20 @@ def _head():
         head = head - _cylinder(seat_radius, CHAMBER_ROOF - 1, CHAMBER_ROOF + 4, x, VALVE_Y)
         head = head - _cylinder(7.9 + index, CHAMBER_ROOF + 3, ROCKER_FACE - 23, x, VALVE_Y)
         first, last = _port_endpoints(x)
-        # Build the pad before boring its passage, so the machined mouth remains open.
-        foot = (last[0], last[1] + 21, last[2])
-        head = head.fuse(_between(23, foot, last))
-        head = head - _between(S.head_port_radius, first, bd.Vector(last) + (bd.Vector(last) - bd.Vector(first)).normalized() * 15)
+        head = head.fuse(_port_pad(x, start=15, thickness=15))
+        outer = (last[0], last[1] - 12, last[2])
+        # Normal mouth at the pad turns into an oblique runner toward the valve bowl.
+        shoulder = (last[0], last[1] + 13, last[2])
+        head = head - _between(S.head_port_radius, shoulder, outer)
+        head = head - _between(S.head_port_radius, first, shoulder)
+        for bolt_x, bolt_z in _port_bolt_centers(x):
+            head = head - _between(3.3, (bolt_x, last[1] + 9, bolt_z), (bolt_x, last[1] - 1, bolt_z))
 
     for side in (-1, 1):
-        # Upper and lower ignition orifices terminate in the chamber.
-        inner = (0, side * 20, CHAMBER_ROOF - 7)
-        mouth = (0, side * (S.head_fin_half_height - 7), CHAMBER_ROOF + 10)
-        pad_root = (0, side * 52, CHAMBER_ROOF + 2)
-        head = head.fuse(_between(13, pad_root, mouth))
-        head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + (bd.Vector(mouth) - bd.Vector(inner)).normalized() * 8)
+        inner, mouth = _plug_path(side)
+        axis = (bd.Vector(mouth) - bd.Vector(inner)).normalized()
+        head = head.fuse(_between(12, bd.Vector(mouth) - axis * 24, mouth))
+        head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + axis * 8)
 
     # The cavity stays open around four integral supports for the shared shaft.
     shaft_z = ROCKER_FACE - 12
@@ -156,7 +190,10 @@ def _head():
         # Shrouds meet the pushrod-side head through separate bores.
         first, last = _shroud_endpoints(x)
         head = head - _between(8.8, first, last)
-    return head
+    # Machine the continuous barrel seat and chamber after the exterior pads are fused.
+    # A pad that crosses the seat during casting reconstruction is trimmed back here.
+    head = head - _cylinder(PILOT_RADIUS, start - 1, CHAMBER_START)
+    return head - _cylinder(BORE_RADIUS, CHAMBER_START - .1, CHAMBER_ROOF)
 
 
 def _spring(radius, wire_radius, start, height, turns, x, y):
@@ -239,18 +276,18 @@ def _rocker_gear():
 
 def _cover():
     bottom = ROCKER_FACE + 1.3
-    cover = _rocker_plate(bottom, bottom + 5).fuse(_rocker_plate(bottom + 4, bottom + 11, 3))
-    cover = cover - _rocker_plate(bottom - .1, bottom + 9.3, 6.5)
+    top = bottom + 11
+    cover = _rocker_plate(bottom, top) - _rocker_plate(bottom - .1, top - 1.7, 6.5)
     gasket = _rocker_plate(ROCKER_FACE, bottom) - _rocker_plate(ROCKER_FACE - .1, bottom + .1, 6.5)
     for x, y in _cover_hole_centers():
-        hole = _cylinder(3.3, ROCKER_FACE - .1, bottom + 5.2, x, y)
+        hole = _cylinder(3.3, ROCKER_FACE - .1, top + 1, x, y)
         cover = cover - hole
         gasket = gasket - hole
     return [
         label_shape(cover, "rocker_cover_61247", Palette.MACHINED_ALUMINUM),
         label_shape(gasket, "rocker_cover_gasket_75906", Palette.RUBBER_HOSE),
         *(label_shape(
-            _cylinder(3.1, ROCKER_FACE - 7, bottom + 5, x, y).fuse(_cylinder(5, bottom + 5, bottom + 7, x, y)),
+            _cylinder(3.1, ROCKER_FACE - 4, top, x, y).fuse(_cylinder(5, top, top + 2, x, y)),
             f"cover_screw_{idx}_STD-1925", Palette.PLATED_BOLT_STEEL,
         ) for idx, (x, y) in enumerate(_cover_hole_centers(), 1)),
     ]
@@ -258,23 +295,38 @@ def _cover():
 
 def _head_dress():
     for side in (-1, 1):
-        mouth = bd.Vector(0, side * (S.head_fin_half_height - 7), CHAMBER_ROOF + 10)
-        axis = bd.Vector(0, side * 61, 17).normalized()
-        insert = _between(9, mouth - axis * 12, mouth, 7.8)
+        inner, mouth = _plug_path(side)
+        axis = (bd.Vector(mouth) - bd.Vector(inner)).normalized()
+        insert = _between(9, bd.Vector(mouth) - axis * 12, mouth, 7.8)
         yield label_shape(insert, f"spark_plug_insert_{side}_66796", Palette.MACHINED_STEEL)
     for x in VALVE_X:
         _, mouth = _port_endpoints(x)
-        gasket = _between(22, mouth, (mouth[0], mouth[1] - 1.4, mouth[2]), S.head_port_radius)
+        gasket = _port_pad(x, start=0, thickness=1.4)
+        gasket = gasket - _between(S.head_port_radius, (mouth[0], mouth[1] + 1, mouth[2]),
+                                   (mouth[0], mouth[1] - 2, mouth[2]))
+        for bolt_x, bolt_z in _port_bolt_centers(x):
+            gasket = gasket - _between(3.3, (bolt_x, mouth[1] + 1, bolt_z), (bolt_x, mouth[1] - 2, bolt_z))
         yield label_shape(gasket, f"{'intake' if x < 0 else 'exhaust'}_port_gasket", Palette.COPPER_GASKET)
+        if x > 0:
+            for index, (bolt_x, bolt_z) in enumerate(_port_bolt_centers(x), 1):
+                stud = _between(3.15, (bolt_x, mouth[1] + 8, bolt_z), (bolt_x, mouth[1] - 9, bolt_z))
+                yield label_shape(stud, f"exhaust_pad_stud_{index}", Palette.DARK_STEEL)
     drain = _between(5.8, (47, -48, ROCKER_FACE - 12), (47, -65, ROCKER_FACE - 5), 3)
     yield label_shape(drain, "rocker_oil_drain_elbow_MS20823-6D", Palette.BRASS_FITTING)
+
+
+def _named_solid(shape, name, color):
+    # Boolean results may be single-solid compounds. Export their solid directly so the
+    # mesh carries the intended part name and material even in the nested assembly.
+    (solid,) = shape.solids()
+    return label_shape(solid, name, color)
 
 
 def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_deg=0.0, hardware=True):
     """Return a local cylinder or place it at a numbered station in engine coordinates."""
     children = [
-        label_shape(_barrel(), "nitrided_barrel", Palette.NITRIDED_BARREL),
-        label_shape(_head(), "cast_head_LW-12416", Palette.CAST_ALUMINUM),
+        _named_solid(_barrel(), "nitrided_barrel", Palette.NITRIDED_BARREL),
+        _named_solid(_head(), "cast_head_LW-12416", Palette.CAST_ALUMINUM),
     ]
     if hardware:
         children += [label_shape(_torus(PILOT_RADIUS, S.cylinder_base_seal_section / 2, 0, 0, -2.4),
