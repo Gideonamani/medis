@@ -966,8 +966,32 @@
         "mime_type": "application/zip",
         "status": "draft",
         "updated_utc": "2026-11-28T16:28:26.898Z"
+      },
+      "io320_b1a_clearance_review.glb": {
+        "drive_id": "1FdSdYvH7vsMdSDcOQ2A3tgregF1ZXt8c",
+        "bytes": 28740144,
+        "sha256": "5f2bcd9abee084235df333753d1581cdb459846c3542f09fc8f6ec1aa28f9e40",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:50:45.506Z"
+      },
+      "io320_b1a_cylinder_clearance_review.step": {
+        "drive_id": "1k0nA-Oy6hH3Fjvh56j_JUngpaprcYF2B",
+        "bytes": 11115990,
+        "sha256": "ec7da46f745a16d8e4aafd955264a36dbdb5d1124d788c7a4c75209440a7c08c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:46:53.259Z"
+      },
+      "io320_b1a_clearance_comparison.pdf": {
+        "drive_id": "1olquuYX4WrYxk65LbYtaNsGYZW0ULvNS",
+        "bytes": 402322,
+        "sha256": "0f427a139808993d5f684bb3b80a56102c723bd9246954b7a6b1890d4019d1cd",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:50:51.927Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T16:28:26.898Z"
+  "updated_utc": "2026-11-28T16:50:51.927Z"
 }
