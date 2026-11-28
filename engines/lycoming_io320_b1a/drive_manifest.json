@@ -838,8 +838,24 @@
         "mime_type": "application/pdf",
         "status": "draft",
         "updated_utc": "2026-11-28T12:39:59.461Z"
+      },
+      "lw12416_photo_grid_study.pdf": {
+        "drive_id": "1irXfeAUz-51Er3w1kvj4Tgp61PummuVI",
+        "bytes": 5488443,
+        "sha256": "e69572297f286eaa3991c4b3d66ab0d954cf1cfe2e9da368eccfe88b7a1ed198",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:52:21.515Z"
+      },
+      "lw12416_photo_grid_data.zip": {
+        "drive_id": "1ilpiHOKjyVtLS9FoPxXkTZlPEVWMjVft",
+        "bytes": 6708173,
+        "sha256": "145f66fd535eb2448f80e2ec34db8f83376f9f1ae2f600b7c9c115af5bdbe203",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:52:32.911Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T12:39:59.461Z"
+  "updated_utc": "2026-11-28T12:52:32.911Z"
 }

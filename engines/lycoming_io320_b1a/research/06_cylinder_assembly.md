@@ -167,3 +167,24 @@ Run the static regression check from the repository root with `PYTHONPATH=. pyth
 - [Cylinder STEP](https://drive.google.com/file/d/1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d/view?usp=drivesdk)
 
 The comparison uses matched views from the reopened Rev 07 and Rev 08 GLBs. Both reopened with all 64 mesh parts. The integrated engine review above is a Rev 07 snapshot.
+
+## LW12416 photo-grid measurement study
+
+SI 1037AA identifies LW-12416 for the IO-320-B1A high-compression wide-deck family. The preferred measurement photos show a single marked LW12416 core, S/N 14DA0, from opposite sides, the rocker end and both service faces. Gibson Aviation's Class 4.1 gallery adds a clean rocker-end view with open valve guides and two orthogonal service views. The Gibson page includes LW12416 among several covered parts. The three Gibson photos support comparison with the marked core and the guide estimate applies to the part pictured. [SI 1037AA](https://www.lycoming.com/sites/default/files/file/2025-07/SI1037AA%20Approved%20Pistons%20Rings%20and%20Cylinders%20%281%29.pdf) · [Marked 14DA0 gallery](https://www.ebay.com/itm/128091691415) · [Gibson Aviation gallery](https://www.gibsonaviationok.com/class-4-1)
+
+| Feature | Estimate | Evidence and use |
+|---|---|---|
+| Rocker-shaft axis relative to the machined gasket plane | About +10 mm toward the cover in each lateral view. Approximate working range +8 to +12 mm. | Reconstructed. Each view uses the near bushing lip fitted to an ellipse, the .62535 in nominal ID from SSP-1776-5 Ref. 619 Chart G and a separately picked gasket datum. The major diameters are 48.2 and 52.0 pixels. Local scales are .330 and .305 mm/px. |
+| Support crown above the same plane | About +29 to +30 mm across the two views | Reconstructed. Crown and datum picks are perspective-limited. Use a provisional range of about +26 to +34 mm for layout review. |
+| Valve-guide centers on Gibson sample | 58.7 mm projected at the averaged local scale, with 57.9 and 59.5 mm from the two guide calibrations | Reconstructed. Use 56–62 mm as a working range. Fit the intake and exhaust near-lip IDs with the relevant SSP-1776-5 Ref. 616 and Ref. 615 midpoints. The class photo's exact identity is unconfirmed. |
+| Shroud pair and valve pair in rocker-end view | Shroud center spacing 40–42% of main rim width. Valve centers about 40%. | Projected ratios. Use the middle pair of gasket screws to align the vertical datum. The shroud midpoint is 24–29% of rim width toward the tubes and the valve midpoint 17–22% the other way from the screw-pair midpoint. The machined rim, guides and shroud mouths occupy different planes. |
+| Port centers, plug and pad orientation | Port centers span 51–53% of the fin width. The plug sits 18–19% of the width below the port centerline. | Projected ratios. The left and right bolt axes lean 17–20° and 21–27° in opposite directions from the projected downward normal. A measured section would establish the full port planes. |
+| Shroud-side shoulders and fin runs | Cast receiver spacing 36–37% of the pushrod-side fin envelope. A lower-to-upper pitch ratio of .83–.94 is visible in the lateral samples. | Projected ratios. Keep the central plug relief and the asymmetric setbacks at the upper fins. The bushing scale applies locally at the bearing. |
+
+The photographic shaft station differs from the Rev 08 shaft station, which sits 16 mm inboard of the gasket face. The two side photos show the shaft supports and openings projecting into the space occupied by the stamped cover. The next head-and-cover refinement should lay out the rocker footprint within the rim, reconstruct the support placement, and check the enclosed volume under the cover. Use the current model's static containment check together with a cover-on clearance check once the geometry is reconciled. Relative depth of the shroud-tube seats and the retaining stack still needs a scale in that plane or a depth reading on a matching head.
+
+The grid script retains the original-frame pixel picks and projected coordinates. Run it from the repository root with `python scripts/lw12416_photo_grid.py <source-folder> <output-folder>`. [Lycoming Service Table of Limits](https://www.lycoming.com/special-service-publication-no-1776-5)
+
+- [Four-page annotated grid study](https://drive.google.com/file/d/1irXfeAUz-51Er3w1kvj4Tgp61PummuVI/view?usp=drivesdk)
+
+- [Original photos, annotated grids, and 52 landmarks in CSV and JSON](https://drive.google.com/file/d/1ilpiHOKjyVtLS9FoPxXkTZlPEVWMjVft/view?usp=drivesdk)
