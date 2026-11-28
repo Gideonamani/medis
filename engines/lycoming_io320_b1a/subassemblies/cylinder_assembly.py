@@ -2,6 +2,7 @@
 
 See research/06_cylinder_assembly.md for evidence and unresolved profiles.
 Local +Z points from the crankcase deck toward the rocker cover.
+Local +Y points toward the tappets and becomes engine +Z on both banks.
 """
 
 from __future__ import annotations
@@ -314,10 +315,10 @@ def _cover_stamp(bottom, top):
     cover = _cover_flange(bottom, bottom + COVER_FLANGE_THICKNESS).fuse(panel(outside_sections))
     cover = cover - panel(inside_sections)
     lettering = bd.extrude(
-        bd.Plane.XY.offset(top - .15) * bd.Text("LYCOMING", 10, font_style=bd.FontStyle.BOLD, rotation=180),
+        bd.Plane.XY.offset(top - .15) * bd.Text("LYCOMING", 10, font_style=bd.FontStyle.BOLD),
         amount=.8,
     )
-    underline = _round_plate(57, 2, .85, top - .15, top + .6, y=8)
+    underline = _round_plate(57, 2, .85, top - .15, top + .6, y=-8)
     return cover.fuse(*lettering.solids(), underline)
 
 
@@ -418,9 +419,11 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
     assembly = bd.Compound(label="cylinder_assembly" if cyl_number is None else f"cylinder_{cyl_number}", children=children)
     if cyl_number is not None:
         station = I.CYLINDERS[cyl_number]
-        assembly = assembly.rotate(bd.Axis.X, -90)
-        if station.bank_sign < 0:
-            assembly = assembly.mirror(bd.Plane.XZ)
+        # Tappets sit above the cylinder centerline on both banks. A proper
+        # rotation between banks also keeps the cover lettering unmirrored.
+        assembly = assembly.rotate(bd.Axis.X, 90)
+        if station.bank_sign > 0:
+            assembly = assembly.rotate(bd.Axis.Z, 180)
         assembly = assembly.moved(bd.Location((station.x, station.deck_y, 0)))
     return assembly
 

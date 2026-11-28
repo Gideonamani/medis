@@ -11,8 +11,8 @@ from cad import model
 
 from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import build_cylinder_assembly
 
-# Positive local Z projects to the right and slightly down, like the IPC plate.
-VIEW_NORMAL = bd.Vector(.62, -.68, .43).normalized()
+# Positive local Z projects right/down and local +Y projects up, above the ports.
+VIEW_NORMAL = bd.Vector(-.72, -.22, .66).normalized()
 _AXIS = bd.Vector(0, 0, 1)
 _RIGHT = (_AXIS - VIEW_NORMAL * _AXIS.dot(VIEW_NORMAL)).normalized()
 _UP = VIEW_NORMAL.cross(_RIGHT)
