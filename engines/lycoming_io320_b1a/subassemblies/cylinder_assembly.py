@@ -29,6 +29,9 @@ CHAMBER_ROOF = CHAMBER_START + S.head_chamber_depth
 ROCKER_FACE = S.head_rocker_face_station
 VALVE_X = (-S.head_valve_half_spacing, S.head_valve_half_spacing)
 VALVE_Y = S.head_valve_axis_offset
+COVER_GASKET_THICKNESS = 1.3
+COVER_FLANGE_THICKNESS = 1.65
+COVER_SCREW_SHANK_LENGTH = 15.875
 
 
 def _cylinder(radius, start, end, x=0, y=0):
@@ -157,7 +160,7 @@ def _head():
         head = head.fuse(fin)
     head = head - _rocker_plate(ROCKER_FACE - 28, ROCKER_FACE + 1, 7)
     for x, y in _cover_hole_centers():
-        head = head - _cylinder(3.3, ROCKER_FACE - 10, ROCKER_FACE + 1, x, y)
+        head = head - _cylinder(3.3, ROCKER_FACE - COVER_SCREW_SHANK_LENGTH, ROCKER_FACE + 1, x, y)
 
     for index, x in enumerate(VALVE_X):
         seat_radius = (S.head_intake_seat_od, S.head_exhaust_seat_od)[index] / 2
@@ -274,22 +277,84 @@ def _rocker_gear():
             yield label_shape(seal, f"shroud_{index}_seal_{number}", Palette.RUBBER_HOSE)
 
 
+def _cover_flange(start, end):
+    """Reconstruct the six projecting pads and stamped perimeter from the 61247 photo."""
+    outline = bd.Polygon(
+        (-68, -33), (-60, -43), (-33, -56), (-13, -57), (-7, -62), (7, -62),
+        (13, -57), (33, -56), (60, -43), (68, -33), (68, 32), (62, 39),
+        (48, 51), (29, 57), (13, 57), (7, 62), (-7, 62), (-13, 57),
+        (-29, 57), (-48, 51), (-62, 39), (-68, 32),
+        align=None,
+    )
+    rounded = bd.fillet(outline.vertices(), radius=3)
+    return bd.extrude(rounded, amount=end - start).moved(bd.Location((0, 0, start)))
+
+
+def _cover_stamp(bottom, top):
+    """Draft shell with a raised panel and a recessed underside."""
+    outside_sections = (
+        (117, 101, 25, bottom + 1.1),
+        (115, 99, 24, bottom + 5.2),
+        (109, 93, 23, top - 1.8),
+        (102, 86, 21, top),
+    )
+    inside_sections = (
+        (112, 96, 24, bottom - .2),
+        (112, 96, 24, bottom + 4),
+        (107, 91, 22, top - 3),
+        (101, 85, 20, top - 1.6),
+    )
+
+    def panel(sections):
+        return bd.loft(
+            [bd.Plane.XY.offset(z) * bd.RectangleRounded(w, h, radius)
+             for w, h, radius, z in sections], ruled=True,
+        )
+
+    cover = _cover_flange(bottom, bottom + COVER_FLANGE_THICKNESS).fuse(panel(outside_sections))
+    cover = cover - panel(inside_sections)
+    lettering = bd.extrude(
+        bd.Plane.XY.offset(top - .15) * bd.Text("LYCOMING", 10, font_style=bd.FontStyle.BOLD, rotation=180),
+        amount=.8,
+    )
+    underline = _round_plate(57, 2, .85, top - .15, top + .6, y=8)
+    return cover.fuse(*lettering.solids(), underline)
+
+
+def _cover_screw(x, y, bearing_plane):
+    # PC-303 Fig. 21 specifies 1/4-20 x 5/8 in. The drive slot and washer
+    # shoulder follow the STD-1925 photo. Threads and washer teeth are omitted.
+    tip = bearing_plane - COVER_SCREW_SHANK_LENGTH
+    profile = bd.Plane.XZ * bd.Polygon(
+        (0, tip), (2.6, tip), (3.175, tip + .6), (3.175, bearing_plane),
+        (5.1, bearing_plane), (5.1, bearing_plane + .75),
+        (4.9, bearing_plane + 1.15), (4.9, bearing_plane + 2.1),
+        (4.5, bearing_plane + 2.8), (3.7, bearing_plane + 3.15),
+        (0, bearing_plane + 3.15), align=None,
+    )
+    screw = bd.revolve(profile, axis=bd.Axis.Z)
+    slot = _round_plate(12, 1.5, .65, bearing_plane + 1.9, bearing_plane + 4)
+    return (screw - slot).moved(bd.Location((x, y, 0)))
+
+
 def _cover():
-    bottom = ROCKER_FACE + 1.3
-    top = bottom + 11
-    cover = _rocker_plate(bottom, top) - _rocker_plate(bottom - .1, top - 1.7, 6.5)
-    gasket = _rocker_plate(ROCKER_FACE, bottom) - _rocker_plate(ROCKER_FACE - .1, bottom + .1, 6.5)
+    # Keep the current head-side mounting register until it can be measured.
+    bottom = ROCKER_FACE + COVER_GASKET_THICKNESS
+    flange_top = bottom + COVER_FLANGE_THICKNESS
+    cover = _cover_stamp(bottom, bottom + 11)
+    gasket = _cover_flange(ROCKER_FACE, bottom)
+    gasket = gasket - _round_plate(106, 94, 21, ROCKER_FACE - .1, bottom + .1)
     for x, y in _cover_hole_centers():
-        hole = _cylinder(3.3, ROCKER_FACE - .1, top + 1, x, y)
-        cover = cover - hole
+        hole = _cylinder(3.45, ROCKER_FACE - .1, bottom + 12, x, y)
+        # Keep the screw head clear of the raised panel at each mounting pad.
+        head_clearance = _cylinder(5.3, flange_top, flange_top + 3.5, x, y)
+        cover = cover - hole - head_clearance
         gasket = gasket - hole
     return [
-        label_shape(cover, "rocker_cover_61247", Palette.MACHINED_ALUMINUM),
-        label_shape(gasket, "rocker_cover_gasket_75906", Palette.RUBBER_HOSE),
-        *(label_shape(
-            _cylinder(3.1, ROCKER_FACE - 4, top, x, y).fuse(_cylinder(5, top, top + 2, x, y)),
-            f"cover_screw_{idx}_STD-1925", Palette.PLATED_BOLT_STEEL,
-        ) for idx, (x, y) in enumerate(_cover_hole_centers(), 1)),
+        _named_solid(cover, "rocker_cover_61247", Palette.FASTENER_CADMIUM),
+        _named_solid(gasket, "rocker_cover_gasket_75906", Palette.RUBBER_HOSE),
+        *(_named_solid(_cover_screw(x, y, flange_top), f"cover_screw_{idx}_STD-1925", Palette.PLATED_BOLT_STEEL)
+          for idx, (x, y) in enumerate(_cover_hole_centers(), 1)),
     ]
 
 
