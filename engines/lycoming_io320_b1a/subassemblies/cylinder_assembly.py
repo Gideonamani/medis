@@ -363,6 +363,24 @@ def _cover_flange(start, end):
     return bd.extrude(rounded, amount=end - start).moved(bd.Location((0, 0, start)))
 
 
+def _cover_panel(sections):
+    return bd.loft(
+        [bd.Plane.XY.offset(z) * bd.RectangleRounded(w, h, radius)
+         for w, h, radius, z in sections],
+        ruled=True,
+    )
+
+
+def _cover_inner_punch(bottom, top):
+    inside_sections = (
+        (112, 96, 24, bottom - .2),
+        (112, 96, 24, bottom + 4),
+        (107, 91, 22, top - 3),
+        (101, 85, 20, top - 1.6),
+    )
+    return _cover_panel(inside_sections)
+
+
 def _cover_stamp(bottom, top):
     """Draft shell with a raised panel and a recessed underside."""
     outside_sections = (
@@ -371,21 +389,8 @@ def _cover_stamp(bottom, top):
         (109, 93, 23, top - 1.8),
         (102, 86, 21, top),
     )
-    inside_sections = (
-        (112, 96, 24, bottom - .2),
-        (112, 96, 24, bottom + 4),
-        (107, 91, 22, top - 3),
-        (101, 85, 20, top - 1.6),
-    )
-
-    def panel(sections):
-        return bd.loft(
-            [bd.Plane.XY.offset(z) * bd.RectangleRounded(w, h, radius)
-             for w, h, radius, z in sections], ruled=True,
-        )
-
-    cover = _cover_flange(bottom, bottom + COVER_FLANGE_THICKNESS).fuse(panel(outside_sections))
-    cover = cover - panel(inside_sections)
+    cover = _cover_flange(bottom, bottom + COVER_FLANGE_THICKNESS).fuse(_cover_panel(outside_sections))
+    cover = cover - _cover_inner_punch(bottom, top)
     lettering = bd.extrude(
         bd.Plane.XY.offset(top - .15) * bd.Text("LYCOMING", 10, font_style=bd.FontStyle.BOLD),
         amount=.8,

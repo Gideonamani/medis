@@ -854,8 +854,24 @@
         "mime_type": "application/zip",
         "status": "draft",
         "updated_utc": "2026-11-28T12:52:32.911Z"
+      },
+      "lw12416_cover_and_shroud_study.pdf": {
+        "drive_id": "1K9yfZHpm2YxklqFIFdf4IIKDVvnLJbWd",
+        "bytes": 843189,
+        "sha256": "716edfbd0f27d7f294607415f6dd31bd69b0d45af1de72d6ac30e943fb7573fd",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T13:12:35.422Z"
+      },
+      "lw12416_cover_and_shroud_data.zip": {
+        "drive_id": "1zN2fqG-KQH34cxzFS1mawansbUtrVX0v",
+        "bytes": 12725929,
+        "sha256": "6fe3b747844eb4ed6e7fb07045bb26e9e16cb5df8f1fa080ea669cf7f41367a1",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T13:12:25.260Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T12:52:32.911Z"
+  "updated_utc": "2026-11-28T13:12:35.422Z"
 }
