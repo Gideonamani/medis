@@ -30,6 +30,8 @@ CHAMBER_ROOF = CHAMBER_START + S.head_chamber_depth
 ROCKER_FACE = S.head_rocker_face_station
 VALVE_X = (-S.head_valve_half_spacing, S.head_valve_half_spacing)
 VALVE_Y = S.head_valve_axis_offset
+SHAFT_Y = S.head_rocker_shaft_y
+SHAFT_Z = ROCKER_FACE - 12
 COVER_GASKET_THICKNESS = 1.3
 COVER_FLANGE_THICKNESS = 1.65
 COVER_SCREW_SHANK_LENGTH = 15.875
@@ -137,6 +139,27 @@ def _shroud_endpoints(x):
     return case_end, rocker_end
 
 
+def _shroud_receiver_and_trough(x):
+    """Build the closed receiver and the open, aligned channel up to its lip."""
+    start, end = map(bd.Vector, _shroud_endpoints(x))
+    axis = end - start
+    approach = start + axis * .32
+    lip = start + axis * .87
+    receiver = _between(S.head_shroud_receiver_radius, start + axis * .835, start + axis * .949)
+    bore = _between(S.head_shroud_seat_radius, start, end + axis.normalized() * 6)
+    trough = _between(S.head_shroud_trough_radius, approach, lip)
+    opening = []
+    outer_y = S.head_fin_half_height + 28
+    for station, width in ((approach, 23), (lip, 20)):
+        open_depth = outer_y - station.Y
+        opening.append(
+            bd.Plane.XY.offset(station.Z)
+            * bd.Pos(station.X, station.Y + open_depth / 2)
+            * bd.Rectangle(width, open_depth)
+        )
+    return receiver, (bore, trough, bd.loft(opening, ruled=True))
+
+
 @memo
 def _head():
     start = S.head_joint_station
@@ -184,16 +207,18 @@ def _head():
         head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + axis * 8)
 
     # The cavity stays open around four integral supports for the shared shaft.
-    shaft_z = ROCKER_FACE - 12
     for index in (-1.5, -.5, .5, 1.5):
         x = index * 30
-        support = _round_plate(11, 26, 4, ROCKER_FACE - 31, shaft_z + 9, x, 13)
+        support = _round_plate(11, 26, 4, ROCKER_FACE - 31, SHAFT_Z + 9, x, SHAFT_Y)
         head = head.fuse(support)
-    head = head - _between(9, (-61, 13, shaft_z), (61, 13, shaft_z))
+    head = head - _between(9, (-61, SHAFT_Y, SHAFT_Z), (61, SHAFT_Y, SHAFT_Z))
     for x in VALVE_X:
-        # Shrouds meet the pushrod-side head through separate bores.
-        first, last = _shroud_endpoints(x)
-        head = head - _between(8.8, first, last)
+        receiver, cuts = _shroud_receiver_and_trough(x)
+        head = head.fuse(receiver)
+        for cutter in cuts:
+            head = head - cutter
+        # Leave the gasket face intact while opening the socket pocket to the rocker box.
+        head = head - _round_plate(18, 19, 4, ROCKER_FACE - 21, ROCKER_FACE - 2, x, 50)
     # Machine the continuous barrel seat and chamber after the exterior pads are fused.
     # A pad that crosses the seat during casting reconstruction is trimmed back here.
     head = head - _cylinder(PILOT_RADIUS, start - 1, CHAMBER_START)
@@ -242,31 +267,59 @@ def _valve_hardware(index):
     return [label_shape(shape, f"{side}_{name}", color) for shape, name, color in rows]
 
 
+def _rocker_arm(x, exhaust, rod_start, rod_tip):
+    """Draft forged arm with machined shaft bore, toe and pushrod socket."""
+    pad_z = ROCKER_FACE - (5 if exhaust else 7)
+    nose = VALVE_Y - (4.7 if exhaust else 4)
+    y_end = rod_tip[1]
+    outline = bd.Polygon(
+        (nose, pad_z), (VALVE_Y + 3.7, pad_z),
+        (VALVE_Y + 9, pad_z + 2.1), (SHAFT_Y - 8, SHAFT_Z + 3),
+        (SHAFT_Y - 1, SHAFT_Z - 9), (SHAFT_Y + 9, SHAFT_Z - 6),
+        (y_end - 11, SHAFT_Z - 4), (y_end - 3, SHAFT_Z - 5),
+        (y_end + 4, SHAFT_Z - 1), (y_end + 4, SHAFT_Z + 5),
+        (y_end - 1, SHAFT_Z + 8), (y_end - 13, SHAFT_Z + 7),
+        (SHAFT_Y + 4, SHAFT_Z + 11), (SHAFT_Y - 5, SHAFT_Z + 11.5),
+        (VALVE_Y + 5.5, pad_z + 6.7), (nose + 1.5, pad_z + 5.5),
+        align=None,
+    )
+    web = bd.extrude(bd.Plane.YZ.offset(x - 4.4) * bd.fillet(outline.vertices(), radius=1),
+                     amount=8.8)
+    pivot = _between(10.4, (x - 5.8, SHAFT_Y, SHAFT_Z), (x + 5.8, SHAFT_Y, SHAFT_Z))
+    socket_blank = bd.Solid.make_sphere(7, bd.Plane(origin=(x, y_end - 1, SHAFT_Z + 1)))
+    arm = web.fuse(pivot, socket_blank)
+    arm = arm - _between(8, (x - 7, SHAFT_Y, SHAFT_Z), (x + 7, SHAFT_Y, SHAFT_Z))
+    arm = arm - _between(4.45, rod_start, rod_tip)
+    arm = arm - bd.Solid.make_sphere(5.1, bd.Plane(origin=rod_tip))
+    # SI 1454A distinguishes the valve-end drain from the pushrod-end drain.
+    # These short visible bores indicate location, not the hidden oil passages.
+    hole_y = VALVE_Y + 1 if exhaust else y_end - 11
+    hole_z = pad_z if exhaust else SHAFT_Z - 4
+    return arm - _cylinder(1.05, hole_z - 1, hole_z + 3, x, hole_y)
+
+
 def _rocker_gear():
-    shaft_z = ROCKER_FACE - 12
-    yield label_shape(_between(S.head_rocker_shaft_dia / 2, (-59, 13, shaft_z), (59, 13, shaft_z)),
+    yield label_shape(_between(S.head_rocker_shaft_dia / 2, (-59, SHAFT_Y, SHAFT_Z), (59, SHAFT_Y, SHAFT_Z)),
                       "rocker_shaft_LW-13790", Palette.MACHINED_STEEL)
     for idx, x in enumerate((-45, -15, 15, 45), 1):
-        sleeve = _between(9, (x - 5, 13, shaft_z), (x + 5, 13, shaft_z), S.head_rocker_shaft_dia / 2)
+        sleeve = _between(9, (x - 5, SHAFT_Y, SHAFT_Z), (x + 5, SHAFT_Y, SHAFT_Z), S.head_rocker_shaft_dia / 2)
         yield label_shape(sleeve, f"rocker_support_bushing_{idx}_66610", Palette.BEARING_BRONZE)
     for sign in (-1, 1):
         yield label_shape(
-            _between(8.8, (sign * 50, 13, shaft_z), (sign * 52.5, 13, shaft_z),
+            _between(8.8, (sign * 50, SHAFT_Y, SHAFT_Z), (sign * 52.5, SHAFT_Y, SHAFT_Z),
                      S.head_rocker_shaft_dia / 2),
             f"rocker_thrust_button_{sign}_LW-12892", Palette.MACHINED_STEEL,
         )
-    retainer_z = ROCKER_FACE - 29
-    retainer = _round_plate(63, 13, 3, retainer_z, retainer_z + 1.7, y=59)
-    for x in VALVE_X:
-        retainer = retainer - _cylinder(6.4, retainer_z - 1, retainer_z + 3, x, 59)
+    retainer_z = ROCKER_FACE - 13
+    retainer = _round_plate(43, 8, 3, retainer_z, retainer_z + 1.7, y=49)
+    retainer = retainer - _cylinder(2, retainer_z - 1, retainer_z + 3, 0, 49)
     yield label_shape(retainer, "shroud_lockplate_LW-12272", Palette.FASTENER_CADMIUM)
     for index, x in enumerate(VALVE_X, 1):
-        pivot = _between(10, (x - 4, 13, shaft_z), (x + 4, 13, shaft_z), 8)
         first, last = _shroud_endpoints(x)
-        arm = _between(4.4, (x, VALVE_Y, shaft_z + 10), last)
-        rocker = pivot.fuse(arm) - _between(8, (x - 5, 13, shaft_z), (x + 5, 13, shaft_z))
-        yield label_shape(rocker, f"rocker_{index}", Palette.FORGED_STEEL)
-        sleeve = _between(8, (x - 4, 13, shaft_z), (x + 4, 13, shaft_z), S.head_rocker_shaft_dia / 2)
+        rocker = _rocker_arm(x, exhaust=index == 2, rod_start=first, rod_tip=last)
+        yield _named_solid(rocker, f"rocker_{index}", Palette.FORGED_STEEL)
+        sleeve = _between(8, (x - 5.8, SHAFT_Y, SHAFT_Z), (x + 5.8, SHAFT_Y, SHAFT_Z),
+                          S.head_rocker_shaft_dia / 2)
         yield label_shape(sleeve, f"rocker_arm_bushing_{index}", Palette.BEARING_BRONZE)
         axis = bd.Vector(last) - bd.Vector(first)
         end = bd.Vector(first) + axis * .91
@@ -372,7 +425,7 @@ def _head_dress():
                                    (mouth[0], mouth[1] - 2, mouth[2]))
         for bolt_x, bolt_z in _port_bolt_centers(x):
             gasket = gasket - _between(3.3, (bolt_x, mouth[1] + 1, bolt_z), (bolt_x, mouth[1] - 2, bolt_z))
-        yield label_shape(gasket, f"{'intake' if x < 0 else 'exhaust'}_port_gasket", Palette.COPPER_GASKET)
+        yield _named_solid(gasket, f"{'intake' if x < 0 else 'exhaust'}_port_gasket", Palette.COPPER_GASKET)
         if x > 0:
             for index, (bolt_x, bolt_z) in enumerate(_port_bolt_centers(x), 1):
                 stud = _between(3.15, (bolt_x, mouth[1] + 8, bolt_z), (bolt_x, mouth[1] - 9, bolt_z))

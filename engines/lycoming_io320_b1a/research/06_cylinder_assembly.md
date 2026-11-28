@@ -106,3 +106,29 @@ The 64-solid assembled STEP and 26-solid exploded STEP passed round-trip validit
 The Figure 21 view now places the intake and exhaust ports beneath the cylinder and the pushrod side above it. The installed model maps cylinder-local +Y to engine +Z at all four stations, consistent with the positive-Z crankcase tappet datums. The two banks use proper rotations, so the rocker-cover lettering reads in the installed frame on either side. The Figure 21 case context and the review camera use that same orientation. The cover, gasket and fastener shapes remain the Rev 05 design drafts.
 
 The geometry check matched the transformed intake gasket, exhaust gasket and both pushrods at cylinder stations 1 through 4. Both port gaskets are below the engine bore centerline and both pushrods are above it at every station. The updated assembled and exploded STEP files retained all 64 and 26 valid solids, respectively. [Corrected Figure 21 view](https://drive.google.com/file/d/1Qv8PKsO6k52Snt3L5gRTD0FU-ctWHlrZ/view) · [Corrected review PDF](https://drive.google.com/file/d/1FXodmBDpAbSBTXnUddyc0Ik2q5Tci6ne/view)
+
+## Revision 07 rocker gear and installed engine review
+
+The two forged rocker drafts have a tapered web, a thicker bushed pivot, a rounded pushrod socket and separate intake and exhaust toe profiles. The visible drain opening is at the pushrod side of the 69444 intake pattern and the valve end of the 74636 exhaust pattern. These locations follow Lycoming SI 1454A. The instruction depicts the older arms and discusses supersessions, so part identification and hidden lubrication passages still require matched specimens. The profile is reconstructed from oblique photos. [SI 1454A](https://www.lycoming.com/publications/service-instruction-no-1454) · [69444 intake photographs](https://safeskiesparts.com/products/lycoming-o-320-intake-rocker-arm-p-n-69444-lot-of-4-0925-855) · [Paired arm photographs](https://www.airward.com/products/arm-rocker-intake-exhaust-set-lycoming)
+
+Two tapered open troughs in the fin stack now lead to separate bored receiver bosses with a central plug boss between the channels. The cut and receiver for each tube share the existing tube axis. The rocker cavity uses a common revised shaft datum for the pivot, supports and bushings while keeping the cover gasket face continuous. The marked LW12416 core provides the cast features and rocker box topology. The radii, seat depths and shaft location are CAD estimates. [LW12416 S/N 14DA0](https://www.ebay.com/itm/128091691415)
+
+The assembled 64-solid STEP and Figure 21 26-solid STEP passed validity checks after re-import. Pairwise solid intersections for both rocker-to-head and rocker-to-pushrod pairs fell to zero in the modeled static pose. The head-to-tube pairs and cover-to-head pair also returned zero. The head-to-LW-12272 lockplate intersection fell from about 899 to 146 mm³ and remains open. This check covers the revised interfaces only. Tappet-side seating, shroud seal compression, rocker travel and full mated engine clearances still require review.
+
+The review scene places the four cylinder GLBs against the existing crankcase GLB using the shared B1A stations. The cylinder models include the piston pack, valves, rocker gear, pushrods and covers. Both gaskets at the ports sit below the bore centerline and both shrouds sit above it at every station. The front and upper views compare the stagger, tube routing, fin envelope and rocker-cover proportions against separately identified 320-series photos. The cast head and fin transitions in the photos are less uniform than the CAD, especially around the port pads and fin terminations. The dressed engine also shows the visual contribution of the lower and rear equipment. The photographs are qualitative references with different lenses, angles, equipment and engine variants. [Lycoming 320-series](https://www.lycoming.com/engines/9525) · [O-320-E2D long block](https://www.ebay.com/itm/236256903177) · [IO-320-B1A listing](https://www.texasairsalvage.com/main_view.php?editid1=293777)
+
+1. Measure both LW12416 shroud receivers, the lockplate stack and rocker-to-shaft dimensions using identified components. Reconcile the head, tube and tappet datums before testing valve motion and piston clearance over 720 crank degrees.
+2. Use matched B1A photos to refine fin terminations and port pads, then fit the Figure 21 exhaust flange 61260 and the case-side cylinder mounting hardware.
+3. Develop the sump and induction layout next for the largest change in external resemblance. Then place the accessory housing, ignition and fuel hardware from B1A-specific views.
+
+**Rev 07 working files**
+
+- [Two-page reference comparison](https://drive.google.com/file/d/1i65A7RVF0rb7etVw0FZg8ukPtHlsr-qX/view?usp=drivesdk)
+- [Crankcase and four cylinders GLB](https://drive.google.com/file/d/1yWG241RPTsZO1je6B0oD06_kE6dkjVWk/view?usp=drivesdk)
+- [Front three-quarter render](https://drive.google.com/file/d/1GOeY-xE4YYeY7sgu_aa-rOwpSPgbWY__/view?usp=drivesdk)
+- [Upper three-quarter render](https://drive.google.com/file/d/1AVXIsA0i1SwPMUYNEPoFBYBVLi-mpJpz/view?usp=drivesdk)
+- [Rocker and trough close-up](https://drive.google.com/file/d/1BomMkhlsPWsnz_Ja2FOeTxqijD_JsuUk/view?usp=drivesdk)
+- [Cylinder STEP](https://drive.google.com/file/d/1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d/view?usp=drivesdk)
+- [Cylinder GLB](https://drive.google.com/file/d/1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_/view?usp=drivesdk)
+
+The integrated GLB reopened in Blender with 327 mesh objects, including 64 per cylinder station and 71 from the case. The model, checks and renders are design-phase outputs.
