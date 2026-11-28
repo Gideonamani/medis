@@ -35,11 +35,12 @@ def section(points):
 
 def build_ring(exploded=False):
     # Revolved section with a rear bell cavity and a closed web under the hub.
+    # Keep the front bolt land planar so bore-edge curves survive STEP round trips.
     support = section([
         (31,48), (59,48), (66,45), (80,9), (83,-9), (83,-22),
         (86,-25), (95.25,-25), (95.25,-21), (92,-19), (88,-15),
         (88,-10), (95,-7), (95,-3), (101,0), (136,5), (150,10),
-        (150,23), (148,25), (121,25.5), (113,26), (107,29),
+        (150,23), (148,25.5), (121,25.5), (113,26), (107,29),
         (101,35), (96,44), (88,58), (83,63), (76,65), (31,65),
     ])
     hub_face = section([(31,65), (76,65), (75,67), (71,70), (31,70)])
