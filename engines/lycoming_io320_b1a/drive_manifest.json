@@ -85,7 +85,8 @@
     "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS",
     "Crankshaft_and_Camshaft": "1fm-rHU1BabnwKqLARlWlymYRpc1cggEW",
     "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj",
-    "PA30_9525_Accessory_Fit_Codex": "18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM"
+    "PA30_9525_Accessory_Fit_Codex": "18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM",
+    "PA30_Parametric_Routing_and_Finish_Codex": "1Kov7VgdlhIYuutT1AMYbNEmhQIsZVbFQ"
   },
   "artifacts": {
     "Research_Photos": {
@@ -1270,7 +1271,49 @@
         "status": "draft",
         "updated_utc": "2026-11-29T06:11:46Z"
       }
+    },
+    "PA30_Parametric_Routing_and_Finish_Codex": {
+      "io320_b1a_pa30_routing_preview.step": {
+        "drive_id": "1KqMTpuSaP3ECwk5VaTllPxWRF3RBGTxD",
+        "bytes": 2139329,
+        "sha256": "ab1665c18c36090fc3f1df9d6c7c8ff679653218b5872a3d963f40da5098cafd",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:53:14Z"
+      },
+      "11_parametric_fit_and_routing.md": {
+        "drive_id": "1bFLgQS6QHbYLHlUg73llNc5_lgU67AkG",
+        "bytes": 9142,
+        "sha256": "0841f152b555a43a65aef0cd509a30e4a6bfcb7b329609e95f12553cbf122915",
+        "mime_type": "text/markdown",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:53:14Z"
+      },
+      "io320_b1a_pa30_routing_qa.json": {
+        "drive_id": "1-JiMtBceoJPrHAR3HJtk3FstRg9TLu1c",
+        "bytes": 6676,
+        "sha256": "112a72caa5eb44ee12c0ad85c1cf86eb9fd4d58930f264e92978365420f71cde",
+        "mime_type": "application/json",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:53:14Z"
+      },
+      "io320_b1a_pa30_reference_finish.glb": {
+        "drive_id": "1r1-gp5HWTmUIrL7S_GuhQfoCCoSumJ9i",
+        "bytes": 27368324,
+        "sha256": "846e46f91129ae9b950147eb642ddafcef7474f05977afc02291491397c3c489",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:53:14Z"
+      },
+      "io320_b1a_pa30_reference_finish_views.png": {
+        "drive_id": "1-gff6f12iQnbyRGd5INO8eFo9t0WuRNC",
+        "bytes": 1137034,
+        "sha256": "84edea96ee3aaf71758846279c9cc0b09eefad78fbac3e6f4a4e1a2aa06c919a",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:53:14Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T06:11:46Z"
+  "updated_utc": "2026-11-29T06:53:14Z"
 }

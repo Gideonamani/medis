@@ -154,6 +154,24 @@ def _port_endpoints(x):
     return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.68, -83, CHAMBER_ROOF + 3)
 
 
+def cylinder_mount_pose(station):
+    """Proper rotation from cylinder-local coordinates into the selected bank."""
+    return bd.Pos(station.x, station.deck_y, 0) * bd.Rot(Z=180 if station.bank_sign > 0 else 0) * bd.Rot(X=90)
+
+
+def intake_connector():
+    """Local service face of the intake gasket and its outward axis."""
+    _, mouth = _port_endpoints(VALVE_X[0])
+    return bd.Vector(mouth) - bd.Vector(0, S.head_port_gasket_thickness, 0), bd.Vector(0, -1, 0)
+
+
+def spark_connector(side):
+    """Local plug terminal and lead approach direction."""
+    inner, mouth = (bd.Vector(p) for p in _plug_path(side))
+    axis = (mouth - inner).normalized()
+    return mouth + axis * S.spark_terminal_reach, axis
+
+
 def _port_pad(x, start, thickness):
     _, mouth = _port_endpoints(x)
     plane = bd.Plane(origin=(mouth[0], mouth[1] + start, mouth[2]), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
@@ -676,7 +694,7 @@ def _head_dress(layout=BASELINE_ROCKER_BOX):
         yield label_shape(insert, f"spark_plug_insert_{side}_66796", Palette.MACHINED_STEEL)
     for x in VALVE_X:
         _, mouth = _port_endpoints(x)
-        gasket = _port_pad(x, start=0, thickness=1.4)
+        gasket = _port_pad(x, start=0, thickness=S.head_port_gasket_thickness)
         gasket = gasket - _between(S.head_port_radius, (mouth[0], mouth[1] + 1, mouth[2]),
                                    (mouth[0], mouth[1] - 2, mouth[2]))
         for bolt_x, bolt_z in _port_bolt_centers(x):
@@ -733,12 +751,7 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
     assembly = bd.Compound(label="cylinder_assembly" if cyl_number is None else f"cylinder_{cyl_number}", children=children)
     if cyl_number is not None:
         station = I.CYLINDERS[cyl_number]
-        # Tappets sit above the cylinder centerline on both banks. A proper
-        # rotation between banks also keeps the cover lettering unmirrored.
-        assembly = assembly.rotate(bd.Axis.X, 90)
-        if station.bank_sign > 0:
-            assembly = assembly.rotate(bd.Axis.Z, 180)
-        assembly = assembly.moved(bd.Location((station.x, station.deck_y, 0)))
+        assembly = assembly.moved(cylinder_mount_pose(station))
     return assembly
 
 

@@ -13,6 +13,7 @@ from core import castings as C
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, rear_pose as _rear
 from engines.lycoming_io320_b1a.subassemblies import (
     charging_variants, cylinder_assembly, fuel_distribution, governor_vacuum_pump, lw_15473,
     oil_filter_bypass, rsa_5ad1, slick_4373, starter_ring_gear,
@@ -51,10 +52,6 @@ def _placed(model, pose, name, prefixes):
     return leaves
 
 
-def _rear(x, yz, roll=0):
-    return bd.Pos(x, *yz) * bd.Rot(Y=-90) * bd.Rot(Z=roll)
-
-
 def _box(xlow, ylow, zlow, length, width, height):
     return bd.Solid.make_box(length, width, height, bd.Plane((xlow, ylow, zlow)))
 
@@ -76,12 +73,12 @@ def _square_axes(u, v, diameter):
 
 
 @memo
-def _magnetos():
+def _magnetos(fit):
     exterior = slick_4373.build_slick_4373()
     parts = []
     for index, (y, z, clock) in enumerate(I.MAGNETO_MOUNTS_YZC, 1):
-        mount = I.X_ACCESSORY_BACK - 7.0 - .08
-        depth = S.magneto_adaptor_depth
+        stack = fit.magneto(index - 1)
+        mount, depth = stack.x, stack.depth
         axes = tuple((43 * sin(radians(a)), 43 * cos(radians(a)), 7.2) for a in (clock + 90, clock + 270))
         name = f"magneto_{index}_4373"
         adaptor_label = f"{name}_pilot_adapter"
@@ -92,22 +89,20 @@ def _magnetos():
             cooler = C.cyl_x(I.X_ACCESSORY_BACK - 9.5, I.X_ACCESSORY_BACK + 2, 26, -89, -66)
             adapter = _part(adapter.cut(cooler), adaptor_label, Palette.CAST_ALUMINUM)
         parts.append(adapter)
-        parts.extend(_placed(exterior, _rear(mount - depth, (y, z), 90 if index == 1 else -90),
+        parts.extend(_placed(exterior, stack.component,
                              name, ("main_frame", "data_plate", "distributor_housing", "cover_fastener", "p_lead_terminal")))
     return parts
 
 
-def _servo():
-    mount = I.X_SERVO_AFT_FACE - .08
-    depth = S.servo_transition_depth
-    yz = (0.0, I.Z_SERVO_AXIS)
-    pose = _rear(mount, yz, -90)
+def _servo(fit):
+    stack = fit.servo
+    depth, pose = stack.depth, stack.parent
     holes = (*_square_axes(33, 32, 8.2), *_square_axes(36.5, 36.5, 8.6))
     plate = _axial_plate("RSA_sump_transition_plate", pose, (96, 96), depth, S.sump_servo_bore, holes)
     exterior = ("air_throttle_body", "throttle_lever", "manual_mixture_lever",
                 "idle_linkage", "air_regulator_housing", "fuel_regulator_housing", "fuel_cover",
                 "strainer_cast_boss", "strainer_access_cap", "inlet_pressure_tap", "unmetered", "metered")
-    return [plate, *_placed(rsa_5ad1.build_servo(), _rear(mount - depth, yz, -90),
+    return [plate, *_placed(rsa_5ad1.build_servo(), stack.component,
                              "servo_2524145_12", exterior)]
 
 
@@ -164,12 +159,7 @@ def _divider():
     return [bracket, *parts]
 
 
-_RING_ORIGIN_X = I.X_PROP_FLANGE_FRONT + .08 - 48.0
-_RING_PLANE_X = _RING_ORIGIN_X + 17.0
-_BELT_X = _RING_ORIGIN_X - 13.0
-
-
-def _ring_on_crank():
+def _ring_on_crank(fit):
     model = starter_ring_gear.build_ring()
     # Remove the archived draft hub hole pattern and recut the installed support
     # with a clean hub land on the engine's indexed Type 2 prop flange stations.
@@ -185,26 +175,26 @@ def _ring_on_crank():
         radius = S.prop_flange_bcd / 2
         u, v = -radius * sin(angle), -radius * cos(angle)
         bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
-    installed = bd.Pos(X=_RING_ORIGIN_X) * bd.Rot(Y=90)
+    installed = bd.Pos(X=fit.ring_origin_x) * bd.Rot(Y=90)
     return [
         _part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),
         _part(ring.moved(installed), "72566_149_tooth_visual_ring", Palette.GEAR_STEEL),
     ]
 
 
-def _starter():
+def _starter(fit):
     y = S.starter_preview_axis_y
     radius = starter_ring_gear.PITCH_RADIUS + S.starter_preview_pinion_radius
     z = -sqrt(radius * radius - y * y)
-    end = _RING_PLANE_X - 19.0
+    end = fit.pinion_plane_x - 19.0
     back = end - S.starter_preview_motor_length
     shell = C.cyl_x(back, end - 10, S.starter_preview_motor_od, y, z)
     face = C.cyl_x(end - 10, end, S.starter_preview_motor_od + 4, y, z)
     cap = C.cyl_x(back - 7, back, S.starter_preview_motor_od - 6, y, z)
     nose = C.cyl_x(end, end + 7, 49, y, z).cut(C.cyl_x(end - 1, end + 8, 25, y, z))
-    shaft = C.cyl_x(end + .05, _RING_PLANE_X - 7, 13, y, z)
+    shaft = C.cyl_x(end + .05, fit.pinion_plane_x - 7, 13, y, z)
     # A retracted pinion envelope leaves the engagement travel for later verification.
-    retracted = _RING_PLANE_X - 13
+    retracted = fit.pinion_plane_x - 13
     pinion = C.cyl_x(retracted - 6, retracted + 2, 2 * S.starter_preview_pinion_radius, y, z)
     terminal = C.cyl_x(back - 15, back - 7, 9, y + 21, z - 10)
     shoe_center_y = y
@@ -219,9 +209,9 @@ def _starter():
     ]
 
 
-def _generator():
-    y, z = -S.generator_install_y, -S.generator_install_drop
-    x = _BELT_X - 15.0
+def _generator(fit):
+    y, z = fit.generator_center
+    x = fit.belt_x - 15.0
     options = ("field_frame", "drive_end_frame", "brush_end_frame", "v_belt_pulley",
                "armature_shaft", "barrel_terminal")
     exterior = _placed(charging_variants.build_variant("1101915"),
@@ -237,7 +227,7 @@ def _generator():
     mounts = [_part(shoe.fuse(arm), f"Delco_{end}_bracket")
               for end, shoe, arm in zip(("forward", "aft"), shoes, arms, strict=True)]
     # The convex envelope produces both external tangents and the two wrap arcs.
-    belt_plane = bd.Plane((_BELT_X - S.generator_belt_width / 2, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    belt_plane = bd.Plane((fit.belt_x - S.generator_belt_width / 2, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     with bd.BuildSketch(belt_plane) as outer:
         bd.Circle(94)
         with bd.Locations((y, z)):
@@ -256,23 +246,21 @@ def _spark_plugs():
     parts = []
     for number, station in I.CYLINDERS.items():
         for side in (-1, 1):
-            inner, mouth = (bd.Vector(p) for p in cylinder_assembly._plug_path(side))
-            axis = (mouth - inner).normalized()
+            terminal, axis = cylinder_assembly.spark_connector(side)
+            mouth = terminal - axis * S.spark_terminal_reach
             tag = f"REM38E_cyl_{number}_{'upper' if side > 0 else 'lower'}"
             # Use the modeled insert bore for the thread envelope. The outer
             # shield and terminal dimensions still represent package geometry.
             shell = C.cyl_along(mouth - axis * 9, mouth + axis * 2, 15.0)
             wrench = bd.extrude(bd.Plane(mouth + axis * .1, z_dir=axis) * bd.RegularPolygon(11, 6), amount=8)
             shield = C.cyl_along(mouth + axis * 7.8, mouth + axis * 36, 17.0)
-            contact = C.cyl_along(mouth + axis * 36, mouth + axis * 38.5, 6.0)
+            contact = C.cyl_along(mouth + axis * 36, terminal, 6.0)
             for part, suffix, color in (
                 (shell.fuse(wrench, shield), "shell", Palette.MACHINED_STEEL),
                 (contact, "terminal", Palette.BRASS_FITTING),
             ):
-                part = part.rotate(bd.Axis.X, 90)
-                if station.bank_sign > 0:
-                    part = part.rotate(bd.Axis.Z, 180)
-                parts.append(_part(part.moved(bd.Pos(station.x, station.deck_y, 0)), f"{tag}_{suffix}", color))
+                part = part.moved(cylinder_assembly.cylinder_mount_pose(station))
+                parts.append(_part(part, f"{tag}_{suffix}", color))
     return parts
 
 
@@ -290,11 +278,11 @@ def _breather():
 
 
 @memo
-def accessory_groups():
+def accessory_groups(fit=PA30Fit()):
     """Installed exterior groups used by the model entry point and mating audit."""
     return {
-        "magnetos": _magnetos(),
-        "fuel_servo": _servo(),
+        "magnetos": _magnetos(fit),
+        "fuel_servo": _servo(fit),
         "mechanical_fuel_pump": _pump(),
         "fuel_divider": _divider(),
         "governor": _service_pad("F_6_3A", I.GOVERNOR_MOUNT_YZ, 14, (64, 69), 32, 22, 8,
@@ -304,9 +292,9 @@ def accessory_groups():
                                     governor_vacuum_pump.vacuum_parts(False),
                                     ("211CC_", "vacuum_pump_rear", "straight_vacuum", "elbow_vacuum"), clock_offset=180),
         "oil_filter_and_bypass": _filter(),
-        "starter_ring": _ring_on_crank(),
-        "electric_starter": _starter(),
-        "generator_drive": _generator(),
+        "starter_ring": _ring_on_crank(fit),
+        "electric_starter": _starter(fit),
+        "generator_drive": _generator(fit),
         "spark_plugs": _spark_plugs(),
         "breather": _breather(),
     }

@@ -13,13 +13,14 @@ from OCP.BRepCheck import BRepCheck_Analyzer
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import accessory_groups
+from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import cylinder_mount_pose
 
 STEM = "io320_b1a_pa30_9525_accessory_fit_rev01"
 LIMIT = .08  # mm³
 
 
 def _placed_cylinder(cylinder, station):
-    pose = bd.Pos(station.x, station.deck_y, 0) * bd.Rot(Z=180 if station.bank_sign > 0 else 0) * bd.Rot(X=90)
+    pose = cylinder_mount_pose(station)
     prefixes = ("nitrided_barrel", "cast_head", "rocker_cover", "pushrod_shroud", "spark_plug_insert")
     return [part.moved(pose) for part in cylinder.children if part.label.startswith(prefixes)]
 

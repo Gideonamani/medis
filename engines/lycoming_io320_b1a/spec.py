@@ -75,6 +75,12 @@ SPEC: dict[str, Claim] = {
     "rear_service_adaptor_depth": mm_claim("rear_service_adaptor_depth", 10, ILL, "Project rear pad to local component studies"),
     "filter_adaptor_depth": mm_claim("filter_adaptor_depth", 11, ILL, "Project pressure-screen land to 77852-style filter study"),
 
+    # PA-30 connection packaging. See research/11 for the installation evidence.
+    "intake_runner_od": mm_claim("intake_runner_od", 40, ILL, "Packaging sweep between current 69602 sleeve and cylinder gasket"),
+    "intake_runner_bore": mm_claim("intake_runner_bore", 36, ILL, "Provisional wall allowance for the packaging sweep"),
+    "ignition_lead_od": mm_claim("ignition_lead_od", 5.2, ILL, "Illustrative shielded lead envelope"),
+    "spark_terminal_reach": mm_claim("spark_terminal_reach", 38.5, ILL, "REM38E external packaging study above the modeled cylinder port"),
+
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
     # ------------------------------------------------------------------
@@ -379,6 +385,7 @@ SPEC: dict[str, Claim] = {
     "head_rocker_half_height": mm_claim("head_rocker_half_height", 59, REC, "PC-303 Fig. 21; provisional cover envelope"),
     "head_valve_half_spacing": mm_claim("head_valve_half_spacing", 28, REC, "PC-303 Fig. 20; valve center spacing unresolved"),
     "head_valve_axis_offset": mm_claim("head_valve_axis_offset", -6, REC, "PC-303 Fig. 20; provisional valve plane"),
+    "head_port_gasket_thickness": mm_claim("head_port_gasket_thickness", 1.4, ILL, "Cylinder assembly gasket envelope, research/06"),
     "head_port_radius": mm_claim("head_port_radius", 17, ILL, "Provisional port envelope for cutaway"),
     "head_plug_thread_dia": mm_claim("head_plug_thread_dia", 18, D, "PC-303 Fig. 19 item 6, M18 x 1.5 insert"),
     "head_intake_stem_dia": in_claim("head_intake_stem_dia", .4026, DRV, "Midpoint of SSP-1776-5 Ref. 616 stem OD"),

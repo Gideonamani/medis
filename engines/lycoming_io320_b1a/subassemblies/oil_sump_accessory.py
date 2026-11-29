@@ -158,7 +158,7 @@ def _induction():
         for z in (-32.0, 32.0)
     ]
     sleeves = []
-    for index, (dx, dz, sleeve_length) in enumerate(_OUTLETS):
+    for index, (dx, dz, _) in enumerate(_OUTLETS):
         for side in (1, -1):
             x, z = _X + dx, _Z + dz
             end_y = side * (S.sump_flange_thickness + 163.0)
@@ -171,7 +171,7 @@ def _induction():
             stock.append(_duct(points, S.sump_outlet_outer + 10.0))
             air.append(_duct([*points[:-1], (x, end_y + side * 2.0, z)], S.sump_outlet_bore))
             a = bd.Vector(x, end_y - side * 11.0, z)
-            b = bd.Vector(x, end_y + side * sleeve_length, z)
+            b = induction_outlet(index, side)
             holes.append(C.cyl_along(a, (x, end_y + side * 2.0, z), S.sump_outlet_outer))
             sleeve = C.cyl_along(a, b, S.sump_outlet_outer)
             lip = C.cyl_along(b - bd.Vector(0, side * 5, 0), b, S.sump_outlet_outer + 3.0)
@@ -179,6 +179,12 @@ def _induction():
             label = f"69602_{'forward' if index == 0 else 'rear'}_{'port' if side > 0 else 'starboard'}"
             sleeves.append(_style(_single(sleeve.fuse(lip).cut(bore), label), label, Palette.MACHINED_ALUMINUM))
     return stock, air, holes, sleeves
+
+
+def induction_outlet(index, side):
+    """Terminal of the installed intake pipe sleeve in engine millimetres."""
+    dx, dz, length = _OUTLETS[index]
+    return bd.Vector(_X + dx, side * (S.sump_flange_thickness + 163.0 + length), _Z + dz)
 
 
 def _pickup_and_plugs():
