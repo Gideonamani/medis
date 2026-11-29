@@ -51,3 +51,5 @@ The STEP and GLB contain two castings and their separate gaskets, sleeves, scree
 Use `scripts/check_oil_sump_accessory.py` to reopen the STEP against the current crankcase STEP and isolated 13S19646 gear, and `scripts/render_oil_sump_accessory.py` to reopen the GLB and reproduce the review views.
 
 The working exports are in the [oil sump and accessory housing project folder](https://drive.google.com/drive/folders/1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS).
+
+The installed 78528 body and pickup-mouth check are documented in the [Rev 02 integration study](09_78528_oil_pump_integration.md).

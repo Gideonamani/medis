@@ -51,6 +51,15 @@ SPEC: dict[str, Claim] = {
     "accessory_mag_register": mm_claim("accessory_mag_register", 76.0, REC, "PC-303 Fig. 9 opening ratios and 60297-31 Fig. 7-6"),
     "accessory_mag_center_spacing": mm_claim("accessory_mag_center_spacing", 192.0, REC, "Scaled 60297-31 Fig. 7-6 upper rough estimate, adjusted to current case flange envelope"),
     "accessory_pump_standoff": mm_claim("accessory_pump_standoff", 13.0, ILL, "PC-303 Fig. 10 packaging estimate, clears current crank drive hub"),
+    "accessory_pump_photo_scale": scalar_claim(
+        "accessory_pump_photo_scale", .235, "mm/px", REC, "78528 component study, 480 px Safe Skies face view"
+    ),
+    "accessory_pump_mount_hole": mm_claim(
+        "accessory_pump_mount_hole", 8.2, REC, "78528 component study, photo ear pattern and PC-303 Fig. 10 5/16 hardware"
+    ),
+    "accessory_pump_drive_bore": mm_claim(
+        "accessory_pump_drive_bore", 17.4, ILL, "Current 61174 shaft envelope, with 0.5 mm diametral CAD clearance"
+    ),
 
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
