@@ -36,6 +36,22 @@ SPEC: dict[str, Claim] = {
     "overall_width": in_claim("overall_width", 32.24, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_height": in_claim("overall_height", 19.22, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
 
+    # Rear induction and accessory castings, first reconstruction.
+    "oil_capacity": scalar_claim("oil_capacity", 8.0, "US qt", D, "60297-31 Sec 2 p.2-8"),
+    "sump_aft_extension": mm_claim("sump_aft_extension", 47.0, REC, "60297-31 Fig. 7-5 scaled side silhouette; project rear case plane"),
+    "sump_depth_aft": mm_claim("sump_depth_aft", 150.0, REC, "60297-31 Fig. 7-5 scaled side silhouette"),
+    "sump_flange_thickness": mm_claim("sump_flange_thickness", 7.5, REC, "PC-303 Fig. 37 and supplied photo, rim proportion"),
+    "sump_wall_thickness": mm_claim("sump_wall_thickness", 5.5, ILL, "PC-303 Fig. 37 casting form; no section measurement"),
+    "sump_outlet_outer": mm_claim("sump_outlet_outer", 48.0, REC, "60297-31 Fig. 7-5 pipe silhouette; PC-303 Fig. 37 item 3"),
+    "sump_outlet_bore": mm_claim("sump_outlet_bore", 39.0, ILL, "Wall allowance at reconstructed 69602 connections"),
+    "sump_servo_bore": mm_claim("sump_servo_bore", 54.0, REC, "60297-31 Figs. 7-5/6 and PC-303 Fig. 37 opening proportion"),
+    "sump_screen_seal_id": in_claim("sump_screen_seal_id", 1.0, D, "PC-303 Fig. 39 STD-111 gasket ID and LW-12545 plug nominal thread"),
+    "accessory_housing_depth": mm_claim("accessory_housing_depth", 47.0, REC, "60297-31 Fig. 7-5 and PC-303 Fig. 9; excludes rear pad projections"),
+    "accessory_wall_thickness": mm_claim("accessory_wall_thickness", 6.5, ILL, "PC-303 Fig. 9 and supplied photo; no section measurement"),
+    "accessory_mag_register": mm_claim("accessory_mag_register", 76.0, REC, "PC-303 Fig. 9 opening ratios and 60297-31 Fig. 7-6"),
+    "accessory_mag_center_spacing": mm_claim("accessory_mag_center_spacing", 192.0, REC, "Scaled 60297-31 Fig. 7-6 upper rough estimate, adjusted to current case flange envelope"),
+    "accessory_pump_standoff": mm_claim("accessory_pump_standoff", 13.0, ILL, "PC-303 Fig. 10 packaging estimate, clears current crank drive hub"),
+
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
     # ------------------------------------------------------------------

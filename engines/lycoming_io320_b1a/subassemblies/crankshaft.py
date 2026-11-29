@@ -1117,7 +1117,7 @@ def _build_rear_timing_gear_13S19646() -> bd.Part:
     gear_w = 14.5                           # 0.57 in axial tooth width per SB-475C Fig 5!
     x_gear_aft = x_gear_fwd - gear_w        # -510.70
     hub_len = 8.0                           # 0.315 in slotted rear drive hub projection
-    x_hub_aft = x_gear_aft - hub_len        # -518.70
+    x_hub_aft = I.X_CRANK_GEAR_HUB_AFT
 
     # 1. Thin 3-scallop pilot flange (2.125" OD, 3x 0.75" R scallops, apex at 0.78")
     r_fl = S.crank_gear_flange_od / 2.0 - 0.06   # 26.93 mm (clears 27.00 mm counterbore)

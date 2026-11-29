@@ -312,18 +312,6 @@ def _dynafocal_center(side: int, is_upper: bool) -> bd.Vector:
     return bd.Vector(*I.dynafocal_ear(side, is_upper).center)
 
 
-# Shared sump perimeter bolt coordinates (used for BOTH scalloped rim ears & bolt holes!)
-_SUMP_BOLT_XUS: tuple[tuple[float, float], ...] = (
-    (I.SUMP_FLANGE_X_MAX - 8.5, 38.0),
-    (I.SUMP_FLANGE_X_MAX - 8.5, 102.0),
-    (I.SUMP_FLANGE_X_MAX - 10.5, 157.0),
-    (-356.0, 159.5),
-    (-408.0, 159.5),
-    (-460.0, 159.5),
-    (-496.5, 134.0),
-)
-
-
 # ---------------------------------------------------------------------------
 # Sub-Feature Builders for Each Crankcase Half (Foundry Stage)
 # ---------------------------------------------------------------------------
@@ -554,7 +542,7 @@ def _build_rear_sump_skirt(side: int) -> bd.Solid:
     sump_flange = _extrude_xy_z(side, flange_xu, z_sump - 1.5, z_sump + 9.5, corner_r=30.0, skip_u0=True)
 
     scallops: list[bd.Solid] = []
-    for sx, su in _SUMP_BOLT_XUS:
+    for sx, su in I.SUMP_CASE_BOLT_XY:
         scallops.append(C.cyl_along((sx, side * su, z_sump - 1.5), (sx, side * su, z_sump + 10.5), 18.5))
 
     # 2. Smooth 7-station curved cast sump skirt (sweeps organically from horizontal sump flange into
@@ -1354,12 +1342,12 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
 
     # Rear perimeter accessory-housing gasket bolt holes
-    for pu, pz in [(42.0, +160.0), (112.0, +94.0), (128.0, +42.0), (112.0, -34.0), (108.0, -78.0), (110.0, -124.0)]:
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 6.8, y=side * pu, z=pz))
+    for pu, pz in I.ACCESSORY_CASE_BOLT_YZ:
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=side * pu, z=pz))
 
     # --- 9. Oil Sump Perimeter Bolt Holes (matched exactly to scalloped flange ears!) ---
-    for sx, su in _SUMP_BOLT_XUS:
-        holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), 6.8))
+    for sx, su in I.SUMP_CASE_BOLT_XY:
+        holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), I.REAR_CASTING_BOLT_CLEARANCE))
 
     # --- 10. Asymmetric Accessory Pad Holes & Boss Bores ---
     if side > 0:

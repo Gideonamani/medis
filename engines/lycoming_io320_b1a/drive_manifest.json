@@ -81,7 +81,8 @@
     "Exports_GLB": "13Ho74lyHgqgdRIdRDJBh9aOiY77CUzZd",
     "Exports_STEP": "16ewEhNNVzH-vjSbhGxb08LXPRXAy1-rM",
     "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
-    "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1"
+    "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1",
+    "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS"
   },
   "artifacts": {
     "Research_Photos": {
@@ -999,7 +1000,49 @@
         "status": "draft",
         "updated_utc": "2026-11-29T00:55:53.640Z"
       }
+    },
+    "Oil_Sump_and_Accessory_Housing_Codex": {
+      "io320_b1a_oil_sump_accessory_rev01.step": {
+        "drive_id": "1kIBFPL8Ipwe4G8ZvPGQEa9tfIYU3vEKF",
+        "bytes": 10688341,
+        "sha256": "9796d084749e6da997d5b24f22b5c14e5c31d88a0b689d6c32a7047ce39505c2",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_rev01.glb": {
+        "drive_id": "1AKx6MsJGKP72R9oxiTCnmEzU-VFnypew",
+        "bytes": 2843008,
+        "sha256": "0a10b3366752919874100ef7705d57cfaad0ebb50477ddadd96b25b8bbba0ff9",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_review.pdf": {
+        "drive_id": "1X8c6kNmOli51c1XhYyD6nKqLwJ5oqbDR",
+        "bytes": 3709257,
+        "sha256": "bfe488cc67f8e560b24a0104bd9eadf44034a4b49d47d5e29a80f99586c29b99",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_qa.json": {
+        "drive_id": "1szc5T38tmX45PHA2zLi5izy4M8xMziYR",
+        "bytes": 1036,
+        "sha256": "1dc7706927272f71e52ed538289e6be6ad9b147a83c504718994b4147782ed39",
+        "mime_type": "application/json",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "07_oil_sump_accessory_housing.md": {
+        "drive_id": "1RFfs_1l7t_wpbnZetnK49uwdRI3Kdint",
+        "bytes": 7352,
+        "sha256": "587ea217f9421beaa4a93df80808275cdfbf5520f3853a55936dcf3ebfb94631",
+        "mime_type": "text/markdown",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T00:55:53.640Z"
+  "updated_utc": "2026-11-29T01:30:32Z"
 }

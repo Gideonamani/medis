@@ -66,6 +66,10 @@ X_REAR_MAIN_CENTER = 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END)
 X_CRANKCASE_REAR = -S.crankcase_length                                      # -506.0 mm (Accessory housing mating face)
 X_TIMING_GEAR_CENTER = X_REAR_MAIN_END - 11.5                               # -513.5 mm (13S19646 teeth center)
 
+# Aft edge of 13S19646's slotted pump drive. Stack from SB-475C Fig. 5
+# and the project crankshaft model. This station is shared with 61174.
+X_CRANK_GEAR_HUB_AFT = X_REAR_PILOT_SEAT - 0.05 - 3.95 - 2.2 - 14.5 - 8.0
+
 
 @dataclass(frozen=True)
 class CylinderStation:
@@ -198,6 +202,29 @@ SUMP_FLANGE_HALF_WIDTH_Y = 166.0            # Wide flared rear sump skirt (332 m
 SUMP_FLANGE_INNER_HALF_Y = 151.0            # Crisp 15 mm scalloped machined sump gasket rim
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR        # -506.0 mm (flush with rear accessory face)
 SUMP_FLANGE_X_MAX = -310.0                  # Starts at Center Main Bulkhead (rear half ONLY!)
+
+# Existing project case fastener axes. These are reconstruction datums, not OEM drilling drawings.
+SUMP_CASE_BOLT_XY = (
+    (SUMP_FLANGE_X_MAX - 8.5, 38.0),
+    (SUMP_FLANGE_X_MAX - 8.5, 102.0),
+    (SUMP_FLANGE_X_MAX - 10.5, 157.0),
+    (-356.0, 159.5),
+    (-408.0, 159.5),
+    (-460.0, 159.5),
+    (-496.5, 134.0),
+)
+ACCESSORY_CASE_BOLT_YZ = (
+    (42.0, 160.0), (112.0, 94.0), (128.0, 42.0),
+    (112.0, -34.0), (108.0, -78.0), (110.0, -124.0),
+)
+REAR_CASTING_BOLT_CLEARANCE = 6.8
+# Reconstructed accessory housing-to-sump flange (symmetric about Y=0).
+ACCESSORY_SUMP_BOLT_XY = (
+    (X_CRANKCASE_REAR - 38.0, 25.0),
+    (X_CRANKCASE_REAR - 38.0, 72.0),
+    (X_CRANKCASE_REAR - 14.0, 109.0),
+)
+REAR_CASTING_GASKET = 0.65  # illustrative compressed thickness; PC-303 Figs. 9 and 37
 
 # Split-seam perimeter clamp bolts (PC-O-320-B1A Fig 6 & PC-303 Fig 8)
 TOP_SPINE_BOLT_XS: tuple[float, ...] = (-127.0, -189.0, -250.0, -311.0, -374.0, -445.0)
