@@ -312,18 +312,6 @@ def _dynafocal_center(side: int, is_upper: bool) -> bd.Vector:
     return bd.Vector(*I.dynafocal_ear(side, is_upper).center)
 
 
-# Shared sump perimeter bolt coordinates (used for BOTH scalloped rim ears & bolt holes!)
-_SUMP_BOLT_XUS: tuple[tuple[float, float], ...] = (
-    (I.SUMP_FLANGE_X_MAX - 8.5, 38.0),
-    (I.SUMP_FLANGE_X_MAX - 8.5, 102.0),
-    (I.SUMP_FLANGE_X_MAX - 10.5, 157.0),
-    (-356.0, 159.5),
-    (-408.0, 159.5),
-    (-460.0, 159.5),
-    (-496.5, 134.0),
-)
-
-
 # ---------------------------------------------------------------------------
 # Sub-Feature Builders for Each Crankcase Half (Foundry Stage)
 # ---------------------------------------------------------------------------
@@ -554,7 +542,7 @@ def _build_rear_sump_skirt(side: int) -> bd.Solid:
     sump_flange = _extrude_xy_z(side, flange_xu, z_sump - 1.5, z_sump + 9.5, corner_r=30.0, skip_u0=True)
 
     scallops: list[bd.Solid] = []
-    for sx, su in _SUMP_BOLT_XUS:
+    for sx, su in I.SUMP_CASE_BOLT_XY:
         scallops.append(C.cyl_along((sx, side * su, z_sump - 1.5), (sx, side * su, z_sump + 10.5), 18.5))
 
     # 2. Smooth 7-station curved cast sump skirt (sweeps organically from horizontal sump flange into
@@ -738,14 +726,50 @@ def _build_rear_accessory_flange_and_dynafocal(side: int) -> bd.Solid:
     return C.fuse_all([rear_plate, rear_blend, cam_collar, main_boss, *dyna_barrels, *idler_pieces, *plug_bosses, *ribs])
 
 
+def _tappet_cast_boss(guide: I.TappetGuide) -> bd.Solid:
+    """Photo-derived cast draft around the cylindrical ground guide."""
+    mouth = guide.mouth_station
+    lip = S.tappet_cast_lip_od / 2
+    bevel_start = mouth - 1.8
+    taper = math.tan(math.radians(S.tappet_cast_draft))
+
+    def radius_at(distance):
+        return lip + taper * (bevel_start - distance)
+
+    profile = [
+        (14.0, 0), (14.0, 25.5), (38.0, 23.5),
+        (62.0, radius_at(62.0)), (bevel_start, lip),
+        (mouth, lip - .7), (mouth, 0),
+    ]
+    axial = C.revolve_x(profile).rotate(bd.Axis.Y, -90)
+    return C.locate(axial, guide.point(0), guide.direction, (1, 0, 0)).solids()[0]
+
+
+def _tappet_guide_tool(guide: I.TappetGuide) -> bd.Solid:
+    """Cam-side foot relief, ground guide, stepped shroud seat and entry chamfer."""
+    mouth = guide.mouth_station
+    seat = S.tappet_shroud_seat_dia / 2
+    bore = S.tappet_bore_id / 2
+    seat_start = mouth - S.tappet_shroud_seat_depth
+    pocket = S.tappet_foot_pocket_end
+    relief = S.tappet_foot_dia / 2 + S.tappet_foot_pocket_radial_allowance
+    shape = C.revolve_x([
+        (12, 0), (12, relief), (pocket, relief), (pocket + 2.5, bore),
+        (seat_start - .45, bore),
+        (seat_start, bore + .45), (seat_start, seat),
+        (mouth - .9, seat), (mouth + 1.1, seat + 1.4),
+        (mouth + 4, seat + 1.4), (mouth + 4, 0),
+    ]).rotate(bd.Axis.Y, -90)
+    return C.locate(shape, guide.point(0), guide.direction, (1, 0, 0)).solids()[0]
+
+
 def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
     """Build OEM scalloped wide-deck cylinder pads, inter-cylinder horizontal tie-bars,
-    bold exposed horizontal cast tappet tunnels sweeping from the cam spine to u=100.5,
+    drafted cast tappet tunnels sweeping from the cam spine to the outer shoulder,
     broad left-front firing-order web, unobstructed starter housing (Z=-108), raised
     stepped alternator pads (Z=-116/-112), and cleanly protruding front-right oil bosses.
     """
     deck_u = S.crankcase_deck_half_width  # 108.0
-    tappet_u = I.TAPPET_BOSS_OUTER_Y      # 100.5
     cyls = [c for c in I.CYLINDERS.values() if c.bank_sign == side]
     pieces: list[bd.Solid] = []
 
@@ -758,18 +782,16 @@ def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
         pl_out = bd.Plane(origin=(0.0, side * deck_u, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
         pieces.append(bd.loft([pl_in * f_in, pl_out * f_out], ruled=True))
 
-        # --- 2. Bold Exposed Horizontal Cast Tappet Tunnels (cam spine u=14 -> shoulder u=100.5!) ---
-        for dx in I.TAPPET_BOSS_DX:
-            tx = cx + dx
-            tz = I.TAPPET_BOSS_Z  # +114.3 mm
-            pieces.append(_cone_y(tx, tz, side * 14.0, side * tappet_u, 45.0, I.TAPPET_BOSS_OD))
-            # Broad drafted cast root fillet collar blending tappet barrel softly into upper cam dome
-            pieces.append(_cone_y(tx, tz, side * 16.0, side * 66.0, 51.0, 41.0))
-            # Smooth lower shoulder buttress blending barrel down into cylinder deck top edge
+        # --- 2. Outer taper, short collar and lower cast shoulder at each guide. ---
+        for index in range(len(I.TAPPET_BOSS_DX)):
+            guide = I.tappet_guide(st.number, index)
+            tx, _, tz = guide.mouth
+            pieces.append(_tappet_cast_boss(guide))
             pieces.append(_extrude_xz_u(
                 side,
-                [(tx - 17.0, +84.0), (tx + 17.0, +84.0), (tx + 15.0, +114.0), (tx - 15.0, +114.0)],
-                56.0, 92.0, corner_r=5.0,
+                [(tx - 15, tz - 30), (tx + 15, tz - 30),
+                 (tx + 14, tz - 2), (tx - 14, tz - 2)],
+                56.0, 86.0, corner_r=5.0,
             ))
         # Compact cast web bridging ONLY between a cylinder's own paired tappets (leaves inter-cyl valley DEEP!)
         pieces.append(_extrude_xz_u(
@@ -1198,7 +1220,6 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
     """Build all CNC-machined precision bores in two clean non-coplanar batches."""
     x_rear = I.X_CRANKCASE_REAR          # -506.0
     deck_u = S.crankcase_deck_half_width # 108.0
-    tappet_u = I.TAPPET_BOSS_OUTER_Y     # 100.5
     primary: list[bd.Solid] = []
     holes: list[bd.Solid] = []
 
@@ -1254,15 +1275,9 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
             if not is_thru:
                 holes.append(_cyl_y(sx_w, dz, side * (deck_u - 14.5), side * (deck_u + 4.0), dia))
 
-        # --- 4. Paired Hydraulic Tappet Stepped Bores (with outer lip chamfer!) ---
-        for dx in I.TAPPET_BOSS_DX:
-            tx = cx + dx
-            tz = I.TAPPET_BOSS_Z
-            primary.append(C.fuse_all([
-                _cyl_y(tx, tz, side * 12.0, side * (tappet_u + 4.0), S.tappet_bore_id),
-                _cyl_y(tx, tz, side * (tappet_u - 11.0), side * (tappet_u + 4.0), I.TAPPET_SHROUD_CBORE_DIA),
-                _cone_y(tx, tz, side * (tappet_u - 1.5), side * (tappet_u + 1.5), I.TAPPET_SHROUD_CBORE_DIA, I.TAPPET_SHROUD_CBORE_DIA + 3.0),
-            ]))
+        # --- 4. Paired hydraulic tappet guides and shroud seal seats. ---
+        for index in range(len(I.TAPPET_BOSS_DX)):
+            primary.append(_tappet_guide_tool(I.tappet_guide(st.number, index)))
 
     # --- 5. All 6 Body-Fit 1/2" Through-Stud Full-Depth Bores ---
     for bx in I.THRU_STUD_BULKHEAD_XS:
@@ -1327,12 +1342,12 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
 
     # Rear perimeter accessory-housing gasket bolt holes
-    for pu, pz in [(42.0, +160.0), (112.0, +94.0), (128.0, +42.0), (112.0, -34.0), (108.0, -78.0), (110.0, -124.0)]:
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 6.8, y=side * pu, z=pz))
+    for pu, pz in I.ACCESSORY_CASE_BOLT_YZ:
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=side * pu, z=pz))
 
     # --- 9. Oil Sump Perimeter Bolt Holes (matched exactly to scalloped flange ears!) ---
-    for sx, su in _SUMP_BOLT_XUS:
-        holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), 6.8))
+    for sx, su in I.SUMP_CASE_BOLT_XY:
+        holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), I.REAR_CASTING_BOLT_CLEARANCE))
 
     # --- 10. Asymmetric Accessory Pad Holes & Boss Bores ---
     if side > 0:

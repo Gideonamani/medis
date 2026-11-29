@@ -32,3 +32,7 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
    - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.
+
+## Design reflection
+
+After a research, modeling, or verification step, capture a short takeaway when a decision, failure, or finding would help the next assembly. Use the [design reflection template](docs/design-reflection-template.md) and link the evidence, check, or unresolved measurement from the component dossier or handoff. Carry the reusable practice into MEDIS and keep variant-specific evidence with the component.

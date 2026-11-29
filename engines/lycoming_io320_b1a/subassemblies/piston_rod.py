@@ -1,4 +1,4 @@
-"""Lycoming IO-320-B1A Connecting Rod (78030-S) & High-Comp Piston (75089 / 14D23908).
+"""Lycoming IO-320-B1A Connecting Rod (78030-S) & High-Comp Piston (14D23912).
 
 Local unit orientation (before placement into cylinder station):
   - Big-end bearing bore centered at (0, 0, 0) with bore axis along X.
@@ -21,7 +21,6 @@ from core.materials import Palette
 from core.primitives import hex_head, label_shape
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
 
 SYSTEM_TAG = "cranktrain"
 
@@ -401,7 +400,7 @@ def _build_split_piston_ring(
                     (r_out - c, y_center + hh),
                     (r_in, y_center + hh),
                 ]
-            bd.Polygon(*pts)
+            bd.Polygon(*pts, align=None)
         # Full 360-deg revolve keeps exact circular OCCT bounding box (no diagonal BBox inflation)
         bd.revolve(axis=bd.Axis.Z)
 
@@ -420,7 +419,7 @@ def _build_split_piston_ring(
 
 @memo
 def build_piston_unit() -> bd.Compound:
-    """Build one Lycoming 8.5:1 forged piston (75089/14D23908) + 3 rings + wrist pin + plugs.
+    """Build one Lycoming 8.5:1 forged piston (14D23912) + 3 rings + wrist pin + plugs.
 
     Centered on wrist pin axis at (0, 0, 0), crown facing +Y (`piston_compression_height`).
     """
@@ -441,10 +440,8 @@ def build_piston_unit() -> bd.Compound:
     with bd.BuildPart() as pist_bp:
         with bd.BuildSketch(bd.Plane.XZ):
             pts = [
-                # Subtle shallow central combustion relief dish (-0.7 mm) + flat squish rim
-                (0.0, h_comp - 0.7),
-                (50.5, h_comp - 0.7),
-                (54.0, h_comp),
+                # The 14D23912 supplier photo shows a continuous, apparently flat crown.
+                (0.0, h_comp),
                 (r_crown - 1.8, h_comp),
                 # Crisp 1.8 mm x 45 deg chamfered crown edge
                 (r_crown, h_comp - 1.8),
@@ -461,7 +458,7 @@ def build_piston_unit() -> bd.Compound:
                 (r_skirt - 14.0, h_comp - 12.5),
                 (0.0, h_comp - 12.5),
             ]
-            bd.Polygon(*pts)
+            bd.Polygon(*pts, align=None)
         bd.revolve(axis=bd.Axis.Z)
 
     piston_body = pist_bp.part.rotate(bd.Axis.X, -90.0)
@@ -538,7 +535,7 @@ def build_piston_unit() -> bd.Compound:
             bd.add(vr_bp.part, mode=bd.Mode.SUBTRACT)
 
         # Authentic curved bottom skirt relief arch on ±X wrist-pin flanks
-        # (Matches real Superior / 14D23908 photo & clears opposing cylinder conrod cap at BDC!)
+        # (Legacy relief retained provisionally; compare against a 14D23912 piston.)
         for sx in (+1, -1):
             with bd.BuildSketch(bd.Plane.XY.offset(-70.0)):
                 with bd.BuildLine():
@@ -571,7 +568,7 @@ def build_piston_unit() -> bd.Compound:
             bd.add(cheek_bp.part, mode=bd.Mode.SUBTRACT)
 
             # Double-windowed sculpted blind oval lightening pockets flanking the wrist-pin bore
-            # (Iconic Lycoming 75089 / 14D23908 & Fig 7 item 5 side profile!)
+            # (Legacy skirt window profile retained as a reconstruction.)
             for sz in (+1, -1):
                 with bd.BuildPart() as win_bp:
                     x_floor = sx * 41.5   # 9.0 mm deep blind pocket; 5.5 mm solid back wall!
@@ -599,7 +596,7 @@ def build_piston_unit() -> bd.Compound:
                 bd.loft(ruled=True)
             bd.add(ch_bp.part, mode=bd.Mode.SUBTRACT)
 
-    piston_solid = label_shape(pmod.part, "piston_forged_75089", Palette.PISTON_ALUMINUM)
+    piston_solid = label_shape(pmod.part, "piston_forged_14D23912", Palette.PISTON_ALUMINUM)
     children: list[bd.Shape] = [piston_solid]
 
     # --- 3. Three Split Piston Rings (Staggered 120° Apart, Fig 7 items 8 & 9) ---
@@ -607,13 +604,13 @@ def build_piston_unit() -> bd.Compound:
     for idx, (gy, gh, stag) in enumerate(zip(groove_ys, groove_hs, stagger_angles), 1):
         ring_part = _build_split_piston_ring(
             r_in=r_crown - groove_depth + 0.65,
-            r_out=r_skirt + 0.35,
+            r_out=S.bore / 2.0,
             y_center=gy,
             height=gh - 0.32,
             stagger_deg=stag,
             oil_control=(idx == 3),
         )
-        children.append(label_shape(ring_part, f"piston_ring_{idx}", Palette.PISTON_RING))
+        children.append(label_shape(ring_part, f"piston_ring_{idx}_{'14H29884' if idx == 3 else '74241'}", Palette.PISTON_RING))
 
     # --- 4. Hollow Steel Wrist Pin (Ø28.56 OD × Ø14.38 ID × 98 mm long, Fig 7 item 6) ---
     pin_len = 98.0
@@ -630,12 +627,12 @@ def build_piston_unit() -> bd.Compound:
                 (r_pin_id, +hp - 0.6),
                 (r_pin_id, -hp + 0.6),
             ]
-            bd.Polygon(*pts)
+            bd.Polygon(*pts, align=None)
         bd.revolve(axis=bd.Axis.Z)
     pin_solid = pin_bp.part.rotate(bd.Axis.Y, 90.0)
     children.append(label_shape(pin_solid, "piston_wrist_pin", Palette.MACHINED_STEEL))
 
-    # --- 5. Two Chamfered Mushroom Aluminum Wrist-Pin End Plugs (LW-11775, Fig 7 item 7) ---
+    # --- 5. Two Chamfered Aluminum Wrist-Pin End Plugs (PC-303 Fig. 18 item 8) ---
     r_shank = r_pin_id - 0.05
     r_head = r_pin_od - 0.12
     for idx, sx in enumerate((+1, -1), 1):
@@ -650,18 +647,17 @@ def build_piston_unit() -> bd.Compound:
                     p4 = (r_head - 0.5, hp)
                     p5 = (r_head, hp + 0.5)
                     p6 = (r_head, hp + 6.2)
-                    # Smooth spherical/beveled outer mushroom dome matching cylinder bore clearance
-                    p_mid = (9.0, 60.2)
+                    # Revolved bevels preserve the provisional dome envelope on STEP round-trip.
+                    p7 = (10.8, 59.5)
+                    p8 = (5.5, 61.7)
                     p_apex = (0.0, 62.6)
-                    bd.Polyline(p0, p1, p2, p3, p4, p5, p6)
-                    bd.ThreePointArc(p6, p_mid, p_apex)
-                    bd.Line(p_apex, p0)
+                    bd.Polyline(p0, p1, p2, p3, p4, p5, p6, p7, p8, p_apex, p0)
                 bd.make_face()
             bd.revolve(axis=bd.Axis.Z)
         plug_solid = plug_bp.part.rotate(bd.Axis.Y, 90.0 if sx > 0 else -90.0)
         children.append(label_shape(plug_solid, f"piston_pin_plug_{idx}", Palette.CAST_ALUMINUM))
 
-    return bd.Compound(label="piston_assembly_75089", children=children)
+    return bd.Compound(label="piston_assembly_14D23912", children=children)
 
 
 def build_piston_rod_at_cylinder(
@@ -721,6 +717,8 @@ def piston_rod_unit():
 @model
 def cranktrain():
     """Complete IO-320-B1A Cranktrain (Crankshaft + all 4 Pistons & Rods at 30 deg)."""
+    from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+
     crank_deg = 30.0
     children: list[bd.Shape] = [build_crankshaft(crank_deg)]
     for cyl_no in (1, 2, 3, 4):

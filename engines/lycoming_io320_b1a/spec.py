@@ -13,6 +13,7 @@ DRV = EvidenceStatus.DERIVED
 M = EvidenceStatus.MEASURED
 REC = EvidenceStatus.RECONSTRUCTED
 ILL = EvidenceStatus.ILLUSTRATIVE
+U = EvidenceStatus.UNRESOLVED
 
 SPEC: dict[str, Claim] = {
     # ------------------------------------------------------------------
@@ -34,6 +35,22 @@ SPEC: dict[str, Claim] = {
     "overall_length": in_claim("overall_length", 33.59, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_width": in_claim("overall_width", 32.24, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_height": in_claim("overall_height", 19.22, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
+
+    # Rear induction and accessory castings, first reconstruction.
+    "oil_capacity": scalar_claim("oil_capacity", 8.0, "US qt", D, "60297-31 Sec 2 p.2-8"),
+    "sump_aft_extension": mm_claim("sump_aft_extension", 47.0, REC, "60297-31 Fig. 7-5 scaled side silhouette; project rear case plane"),
+    "sump_depth_aft": mm_claim("sump_depth_aft", 150.0, REC, "60297-31 Fig. 7-5 scaled side silhouette"),
+    "sump_flange_thickness": mm_claim("sump_flange_thickness", 7.5, REC, "PC-303 Fig. 37 and supplied photo, rim proportion"),
+    "sump_wall_thickness": mm_claim("sump_wall_thickness", 5.5, ILL, "PC-303 Fig. 37 casting form; no section measurement"),
+    "sump_outlet_outer": mm_claim("sump_outlet_outer", 48.0, REC, "60297-31 Fig. 7-5 pipe silhouette; PC-303 Fig. 37 item 3"),
+    "sump_outlet_bore": mm_claim("sump_outlet_bore", 39.0, ILL, "Wall allowance at reconstructed 69602 connections"),
+    "sump_servo_bore": mm_claim("sump_servo_bore", 54.0, REC, "60297-31 Figs. 7-5/6 and PC-303 Fig. 37 opening proportion"),
+    "sump_screen_seal_id": in_claim("sump_screen_seal_id", 1.0, D, "PC-303 Fig. 39 STD-111 gasket ID and LW-12545 plug nominal thread"),
+    "accessory_housing_depth": mm_claim("accessory_housing_depth", 47.0, REC, "60297-31 Fig. 7-5 and PC-303 Fig. 9; excludes rear pad projections"),
+    "accessory_wall_thickness": mm_claim("accessory_wall_thickness", 6.5, ILL, "PC-303 Fig. 9 and supplied photo; no section measurement"),
+    "accessory_mag_register": mm_claim("accessory_mag_register", 76.0, REC, "PC-303 Fig. 9 opening ratios and 60297-31 Fig. 7-6"),
+    "accessory_mag_center_spacing": mm_claim("accessory_mag_center_spacing", 192.0, REC, "Scaled 60297-31 Fig. 7-6 upper rough estimate, adjusted to current case flange envelope"),
+    "accessory_pump_standoff": mm_claim("accessory_pump_standoff", 13.0, ILL, "PC-303 Fig. 10 packaging estimate, clears current crank drive hub"),
 
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
@@ -201,16 +218,16 @@ SPEC: dict[str, Claim] = {
         "piston_pin_id", 0.5660, D, "SSP-1776-5 Ref 605 Chart G (plug dia 0.5655-0.5665 in)"
     ),
     "piston_od_skirt": in_claim(
-        "piston_od_skirt", 5.1090, D, "SSP-1776-5 Ref 608-610 (14D23908/75089 bottom skirt)"
+        "piston_od_skirt", 5.1090, D, "SSP-1776-5 Ref 608-610 (14D23912 minimum bottom skirt diameter)"
     ),
     "piston_od_crown": in_claim(
-        "piston_od_crown", 5.0790, D, "SSP-1776-5 Ref 608-610 (14D23908/75089 top land)"
+        "piston_od_crown", 5.0790, D, "SSP-1776-5 Ref 608-610 (14D23912 minimum top land diameter)"
     ),
     "piston_height": mm_claim(
-        "piston_height", 82.0, REC, "Real 14D23908/75089 piston photos (compression height ~43 mm + skirt ~39 mm)"
+        "piston_height", 82.0, REC, "Carried over provisionally from the legacy piston reconstruction; 14D23912 envelope unmeasured"
     ),
     "piston_compression_height": mm_claim(
-        "piston_compression_height", 43.0, REC, "Wrist pin center to piston crown face"
+        "piston_compression_height", 43.0, REC, "Carried over provisionally from the legacy piston reconstruction; 14D23912 pin-to-crown distance unmeasured"
     ),
 
     # ------------------------------------------------------------------
@@ -293,9 +310,106 @@ SPEC: dict[str, Claim] = {
     "tappet_bore_id": in_claim(
         "tappet_bore_id", 0.7193, D, "SSP-1776-5 Ref 511 Chart G (Crankcase flat tappet bore 0.7187-0.7200 in)"
     ),
-    "tappet_foot_dia": mm_claim(
-        "tappet_foot_dia", 31.0, REC, "Real Lycoming 72877 mushroom hydraulic tappet photo & PC-O-320-B1A Fig 3"
-    ),
+    "tappet_foot_dia": mm_claim("tappet_foot_dia", 33, REC, "72877 BAS and Safe Skies photos scaled with the SSP-1776-5 guide land"),
+    "tappet_foot_thickness": mm_claim("tappet_foot_thickness", 6, REC, "72877 BAS and Safe Skies axial silhouettes"),
+    "tappet_foot_pocket_end": mm_claim("tappet_foot_pocket_end", 31.5, DRV, "Draft sweep: 22.9 mm maximum cam-face station plus 6 mm foot, 2 mm foot root, and 0.6 mm axial allowance"),
+    "tappet_foot_pocket_radial_allowance": mm_claim("tappet_foot_pocket_radial_allowance", .75, ILL, "Radial CAD allowance around the photo-scaled mushroom foot; casting pocket dimensions remain provisional"),
+    "tappet_body_length": mm_claim("tappet_body_length", 87, REC, "72877 BAS and Safe Skies axial silhouettes"),
+    "tappet_oil_band_start": mm_claim("tappet_oil_band_start", 32, REC, "72877 BAS and Safe Skies scale from cam face"),
+    "tappet_oil_band_end": mm_claim("tappet_oil_band_end", 38, REC, "72877 BAS and Safe Skies scale from cam face"),
+    "tappet_guide_elevation": scalar_claim("tappet_guide_elevation", 0, "deg", U, "Airparts 1946_01, _05, _09 and 60294-7 Fig. 6-9. Nominal estimate; precision-bore angle requires a measured datum"),
+    "tappet_cast_draft": scalar_claim("tappet_cast_draft", 3, "deg", REC, "Airparts 1946_07 exposed upper casting contours in the top view"),
+    "tappet_cast_lip_od": mm_claim("tappet_cast_lip_od", 33, REC, "Airparts 1946_01 cast lip, scaled by the cylinder pitch"),
+    "tappet_shroud_seat_dia": mm_claim("tappet_shroud_seat_dia", 24, REC, "Airparts 1946_01 machined shroud entrance, scaled by the cylinder pitch"),
+    "tappet_shroud_seat_depth": mm_claim("tappet_shroud_seat_depth", 9, ILL, "60294-7 Fig. 6-9 shows separate shroud seat and ground guide; actual seat depth unresolved"),
+    "tappet_plunger_body_clearance": mm_claim("tappet_plunger_body_clearance", .08, DRV, "Nominal CAD diametral target within SSP-1776-5 Part I Ref. 512 straight-body manufacturer range, .0010–.0047 in"),
+    "tappet_socket_projection": mm_claim("tappet_socket_projection", 12, REC, "60294-7 Fig. 6-9 socket projection beyond end of follower body"),
+    "tappet_socket_ball_radius": mm_claim("tappet_socket_ball_radius", 4.8, ILL, "Existing raised cylinder rod end and 60294-7 Fig. 6-9 socket profile"),
+    "flat_pushrod_overall_min": in_claim("flat_pushrod_overall_min", 11.882, D, "SI 1060U Table 1, flat-tappet IO-320, 15F19957-11"),
+    "flat_pushrod_overall_max": in_claim("flat_pushrod_overall_max", 11.990, D, "SI 1060U Table 1, flat-tappet IO-320, 15F19957-15"),
+    "io320b_rear_rocker_face_from_deck": mm_claim("io320b_rear_rocker_face_from_deck", 268, REC, "60297-31 Fig. 7-6 rear outline, scaled by 32.24 in width and 108 mm model deck half-width"),
+    "io320b_rear_shroud_slope_min": scalar_claim("io320b_rear_shroud_slope_min", 9, "deg", REC, "60297-31 Fig. 7-6 rear outline, one bank's exposed shroud"),
+    "io320b_rear_shroud_slope_max": scalar_claim("io320b_rear_shroud_slope_max", 12, "deg", REC, "60297-31 Fig. 7-6 rear outline, shroud axis estimate with occluded ends"),
+    # Cylinder assembly. Unmeasured geometry stays explicitly reconstructed or illustrative.
+    "cylinder_flange_thickness": mm_claim("cylinder_flange_thickness", 11, REC, "PC-303 Fig. 19; provisional axial thickness"),
+    "cylinder_pilot_length": mm_claim("cylinder_pilot_length", 23, REC, "PC-303 Fig. 19; provisional pilot length"),
+    "cylinder_flange_half_width": mm_claim("cylinder_flange_half_width", 75, REC, "LW12416 14DA0 bore-end photo; approximate scale from paired case-stud centers"),
+    "cylinder_flange_half_height": mm_claim("cylinder_flange_half_height", 87, REC, "LW12416 14DA0 bore-end photo; approximate scale from paired case-stud centers"),
+    "cylinder_flange_corner_x": mm_claim("cylinder_flange_corner_x", 43, REC, "LW12416 14DA0 bore-end photo; chamfer meets short end"),
+    "cylinder_flange_corner_y": mm_claim("cylinder_flange_corner_y", 57, REC, "LW12416 14DA0 bore-end photo; chamfer meets long side"),
+    "cylinder_fit_clearance": mm_claim("cylinder_fit_clearance", 0.30, ILL, "CAD presentation clearance around existing case datums"),
+    "barrel_fin_radius": mm_claim("barrel_fin_radius", 74, REC, "LW12416 14DA0 lateral silhouette; perspective-limited"),
+    "barrel_fin_pitch": mm_claim("barrel_fin_pitch", 3.25, REC, "LW12416 14DA0 lateral photo; compressed to match exposed fin band"),
+    "barrel_fin_thickness": mm_claim("barrel_fin_thickness", 1.45, REC, "LW12416 14DA0 lateral photo; provisional fin section"),
+    "barrel_fin_count": scalar_claim("barrel_fin_count", 16, "count", REC, "LW12416 14DA0 lateral photo; partially occluded ends"),
+    "head_joint_station": mm_claim("head_joint_station", 70, REC, "LW12416 14DA0 lateral photo; exterior head/barrel break only"),
+    "head_lower_fin_count": scalar_claim("head_lower_fin_count", 10, "count", REC, "LW12416 14DA0 port face; visible lower bank"),
+    "head_lower_fin_pitch": mm_claim("head_lower_fin_pitch", 4.4, REC, "LW12416 14DA0 lateral band ratios; perspective-limited"),
+    "head_upper_fin_count": scalar_claim("head_upper_fin_count", 16, "count", REC, "LW12416 14DA0 lateral photo; perspective and occlusion"),
+    "head_upper_fin_pitch": mm_claim("head_upper_fin_pitch", 5.1, REC, "LW12416 14DA0 lateral band ratios; perspective-limited"),
+    "head_fin_thickness": mm_claim("head_fin_thickness", 2.1, REC, "60294-7 Fig. 6-10 topology; provisional thickness"),
+    "head_fin_half_width": mm_claim("head_fin_half_width", 89, REC, "LW12416 14DA0 port-face proportions, bounded by existing cylinder pitch"),
+    "head_fin_half_height": mm_claim("head_fin_half_height", 97, REC, "LW12416 14DA0 side-view proportions; perspective-limited"),
+    "head_chamber_depth": mm_claim("head_chamber_depth", 20, ILL, "Provisional cutaway cavity; chamber profile and volume unresolved"),
+    "head_rocker_face_station": mm_claim("head_rocker_face_station", 219, REC, "PC-303 Fig. 19/21; provisional rocker gasket plane"),
+    "head_rocker_half_width": mm_claim("head_rocker_half_width", 69, REC, "PC-303 Fig. 21; provisional cover envelope"),
+    "head_rocker_half_height": mm_claim("head_rocker_half_height", 59, REC, "PC-303 Fig. 21; provisional cover envelope"),
+    "head_valve_half_spacing": mm_claim("head_valve_half_spacing", 28, REC, "PC-303 Fig. 20; valve center spacing unresolved"),
+    "head_valve_axis_offset": mm_claim("head_valve_axis_offset", -6, REC, "PC-303 Fig. 20; provisional valve plane"),
+    "head_port_radius": mm_claim("head_port_radius", 17, ILL, "Provisional port envelope for cutaway"),
+    "head_plug_thread_dia": mm_claim("head_plug_thread_dia", 18, D, "PC-303 Fig. 19 item 6, M18 x 1.5 insert"),
+    "head_intake_stem_dia": in_claim("head_intake_stem_dia", .4026, DRV, "Midpoint of SSP-1776-5 Ref. 616 stem OD"),
+    "head_intake_guide_id": in_claim("head_intake_guide_id", .4045, DRV, "Midpoint of SSP-1776-5 Ref. 616 finished guide ID"),
+    "head_exhaust_stem_dia": in_claim("head_exhaust_stem_dia", .49385, DRV, "Midpoint of SSP-1776-5 Ref. 615 Chart G stem OD"),
+    "head_exhaust_guide_id": in_claim("head_exhaust_guide_id", .499, DRV, "Midpoint of SSP-1776-5 Ref. 615 Chart G guide ID"),
+    "head_exhaust_seat_od": in_claim("head_exhaust_seat_od", 1.74025, DRV, "Midpoint of SSP-1776-5 Ref. 611 Chart G exhaust seat OD"),
+    "head_intake_seat_od": mm_claim("head_intake_seat_od", 52, ILL, "Provisional intake insert envelope; applicable seat OD unresolved"),
+    "head_guide_length": mm_claim("head_guide_length", 17, ILL, "Provisional guide length for cutaway"),
+    "head_rocker_shaft_y": mm_claim("head_rocker_shaft_y", 21, REC, "LW12416 14DA0 rocker-end photo, provisional relative bearing position"),
+    "head_rocker_shaft_recess": mm_claim("head_rocker_shaft_recess", 16, REC, "60294-7 Fig. 6-1 and LW12416 14DA0; draft shaft depth behind gasket plane"),
+    "head_rocker_socket_y": mm_claim("head_rocker_socket_y", 39, REC, "60294-7 Fig. 6-1 and LW12416 14DA0; draft pushrod cup station inside the rim"),
+    "head_valve_tip_recess": mm_claim("head_valve_tip_recess", 11, REC, "60294-7 Fig. 6-1; draft bare valve tip depth supporting recessed rocker toe"),
+    "head_shroud_seat_radius": mm_claim("head_shroud_seat_radius", 8.8, REC, "LW12416 14DA0 rocker-end openings; draft clearance around 68987 tube"),
+    "head_shroud_receiver_radius": mm_claim("head_shroud_receiver_radius", 13, REC, "LW12416 14DA0 opposite plug-face photo; estimated cast receiver envelope"),
+    "head_shroud_trough_radius": mm_claim("head_shroud_trough_radius", 11, REC, "LW12416 14DA0 opposite plug-face photo; same centerline as shroud"),
+    "head_rocker_shaft_dia": in_claim("head_rocker_shaft_dia", .6243, DRV, "SSP-1776-5 Part I §II Ref. 620, midpoint of .6241–.6245 in"),
+    "head_rocker_arm_bush_bore": in_claim("head_rocker_arm_bush_bore", .62575, DRV, "SSP-1776-5 Part I §II Ref. 620, midpoint of .6252–.6263 in"),
+    "head_rocker_arm_bush_od": mm_claim("head_rocker_arm_bush_od", 17.5, ILL, "Provisional arm liner OD, nominal fitted boundary pending measurement"),
+    "head_rocker_support_bush_bore": in_claim("head_rocker_support_bush_bore", .62535, DRV, "SSP-1776-5 Part I §II Ref. 619, Chart G, midpoint of .6246–.6261 in"),
+    "head_rocker_support_pocket_dia": in_claim("head_rocker_support_pocket_dia", .7384, DRV, "SSP-1776-5 Part I §II Ref. 622, midpoint of .7380–.7388 in"),
+    "head_rocker_support_crown": mm_claim("head_rocker_support_crown", 3, REC, "60294-7 Fig. 6-1 and LW12416 14DA0; draft casting cover above bushing pocket"),
+    "raised_box_shaft_offset": mm_claim("raised_box_shaft_offset", 10, REC, "LW12416 14DA0 calibrated lateral photo study; cover side of gasket face"),
+    "raised_box_support_top": mm_claim("raised_box_support_top", 29.5, REC, "LW12416 14DA0 calibrated side views; support crown over gasket face"),
+    "raised_box_shaft_length": in_claim("raised_box_shaft_length", 4, REC, "Aircraft Spruce LW-13790 supplier Q&A, corroborated by the journal-diameter photo scale"),
+    "raised_box_cover_depth": mm_claim("raised_box_cover_depth", 34, REC, "61247 photo fit and 32–36 mm static enclosure study, measured from the cover flange"),
+    "raised_box_valve_tip_offset": mm_claim("raised_box_valve_tip_offset", 14, REC, "14DA0 lateral retainer tops about +11–13 mm; draft bare stem tip above the retainer"),
+    "raised_box_socket_y": mm_claim("raised_box_socket_y", 37, ILL, "Raised rocker-arm study, provisional cup axis inside the shroud side of the rim"),
+    "raised_box_shroud_end_recess": mm_claim("raised_box_shroud_end_recess", 9, ILL, "Raised rocker-arm study, provisional receiver seat below the gasket face"),
+    "raised_box_button_extension": mm_claim("raised_box_button_extension", 2, ILL, "Cover-enclosure sensitivity allowance per shaft end; installed LW-12892 projection unresolved"),
+    "review_shroud_case_recess": mm_claim("review_shroud_case_recess", 4, ILL, "Case-side tube seating draft inside the existing shroud counterbore"),
+    "review_shroud_collar_od": mm_claim("review_shroud_collar_od", 21.6, ILL, "Formed entrance with clearance to the modeled Ø24 case seat"),
+    "review_shroud_collar_id": mm_claim("review_shroud_collar_id", 18.9, ILL, "Illustrative clearance envelope for the projecting 78524 socket and rod angle"),
+    "review_shroud_collar_run": mm_claim("review_shroud_collar_run", 26, ILL, "Coaxial entrance extending past the draft socket at the cam nose"),
+    "review_shroud_transition_run": mm_claim("review_shroud_transition_run", 15, ILL, "Draft formed transition onto the angled tube runner"),
+    "review_shroud_od": mm_claim("review_shroud_od", 16.4, ILL, "Clearance review of 68987 tube at the rocker receiver"),
+    "review_shroud_id": mm_claim("review_shroud_id", 14.2, ILL, "Draft tube bore for the tilted illustrative rod"),
+    "review_pushrod_od": mm_claim("review_pushrod_od", 8, ILL, "Illustrative pushrod body between the draft balls"),
+    "review_shroud_head_seal_recess": mm_claim("review_shroud_head_seal_recess", 3.6, ILL, "Model seal-groove station inside the head receiver"),
+    "review_rocker_gasket_inset": mm_claim("review_rocker_gasket_inset", .4, ILL, "Small setback from the shared cover registration edge"),
+    "review_rocker_drain_x": mm_claim("review_rocker_drain_x", 47, ILL, "Illustrative rocker-side drain placement from the existing PC-303 fitting reconstruction"),
+    "review_rocker_drain_outboard_y": mm_claim("review_rocker_drain_outboard_y", 61, ILL, "Draft port seat clear of the tapered rocker mount"),
+    "review_rocker_drain_face_recess": mm_claim("review_rocker_drain_face_recess", 14, ILL, "Rocker fitting mount on the inboard side of the gasket plane"),
+    "review_rocker_drain_pilot_dia": mm_claim("review_rocker_drain_pilot_dia", 10.4, ILL, "Rocker drain CAD thread envelope pending the actual port drawing"),
+    "review_rocker_drain_passage_dia": mm_claim("review_rocker_drain_passage_dia", 5.2, ILL, "Rocker oil drain passage for static fit"),
+    "head_outer_spring_wire": in_claim("head_outer_spring_wire", .177, D, "SSP-1776-5 Part I Section V Ref. 950, parallel-valve outer spring LW-11800"),
+    "head_inner_spring_wire": in_claim("head_inner_spring_wire", .135, D, "SSP-1776-5 Part I Section V Ref. 951, parallel-valve auxiliary spring LW-11795"),
+    "raised_box_outer_spring_coil_radius": mm_claim("raised_box_outer_spring_coil_radius", 15, ILL, "Nested coil envelope for the raised layout; actual coil OD pending"),
+    "raised_box_inner_spring_coil_radius": mm_claim("raised_box_inner_spring_coil_radius", 10.8, ILL, "Nested coil envelope clearing the modeled guide; actual coil OD pending"),
+    "head_parallel_intake_guide_height": in_claim("head_parallel_intake_guide_height", .715, DRV, "SSP-1776-5 Part I Section II Ref. 625; midpoint of .705–.725 in above the seat counterbore"),
+    "head_parallel_exhaust_guide_height": in_claim("head_parallel_exhaust_guide_height", .775, DRV, "SSP-1776-5 Part I Section II Ref. 625; midpoint of .765–.785 in above the seat counterbore"),
+    "cylinder_base_seal_id": in_claim("cylinder_base_seal_id", 4 + 27 / 32, D, "PC-303 Fig. 21 item 11 (71481), free state"),
+    "cylinder_base_seal_section": in_claim("cylinder_base_seal_section", 3 / 32, D, "PC-303 Fig. 21 item 11 (71481), free state"),
+
 }
 
 
