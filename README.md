@@ -38,10 +38,9 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 python3 scripts/qa_verify.py engines/lycoming_io320_b1a/subassemblies/crankshaft.py crankshaft
 ```
 
-## Component Library
+## MEDIS component library
 
-See the [component library guide](components/README.md) for part-number lookup,
-release pins, engine installations and Figure 24 callout resolution.
+The [component library](components/README.md) indexes exact variants and versioned CAD releases. Engine configurations pin a release at each installation station and record placement evidence. Run `python -m components validate` to check the registry and `python -m unittest scripts.test_component_library` to check the pilot inventory and parts-catalog crosswalk.
 
 ## Storage Policy
 

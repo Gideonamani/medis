@@ -30,7 +30,28 @@ Use this skill whenever writing or updating a parametric engine part, subassembl
 4. **Labels, Materials & Visual Realism**:
    - Assign a unique, descriptive `.label` to every solid or sub-compound (e.g., `crankcase_left_half`, `crank_prop_flange_bushing_1`, `sump_intake_runner_cyl1`) so viewer selection, X-Ray isolation, and interference audits identify parts cleanly.
    - Assign realistic finishes from `core/materials.py` (e.g., Lycoming cast gray crankcase, alodine tan oil sump, dark nitrided cylinder barrels, brushed cast aluminum heads, machined steel crankshaft/rods, cadmium yellow oil cap/flow divider, brass fittings, matte black ignition harness/starter).
-   - Model real casting details from the research dossier: fillets, chamfers, webs, stiffening ribs, bolt bosses, mating flanges, and recessed fasteners. Avoid primitive box/cylinder stand-ins.
+    - Model real casting details from the research dossier: fillets, chamfers, webs, stiffening ribs, bolt bosses, mating flanges, and recessed fasteners. Avoid primitive box/cylinder stand-ins.
+
+## Foundry → Machine Shop & OCCT Kernel Discipline (`core/castings.py`)
+
+1. **Two-Stage Blank-First Construction (`@memo` Freeze)**:
+   - Build and visually verify the **bare raw cast/forged halves FIRST** (zero studs, bolts, or bearings until the raw casting passes all angle overlays and a blind critic `PASS`).
+   - Lock heavy bare casting/forging halves behind `@memo` before adding Stage 2 hardware so fastener, bearing, and seal edits rebuild in `2–4 s` instead of `120+ s`.
+   - Sculpt the organic cast/forged blank with real 3D OCCT fillets (`C.safe_fillet`, `R3–R8 mm`) and rolled roots FIRST, then machine flat decks, pads, split planes, bores, and spot-faces afterward.
+   - Paint exact CNC-machined faces (`paint_faces(..., "machined_aluminum")`) directly on the solid (decks, split plane, sump flange, starter/alternator pads, rear accessory face, stepped bores, annular shoulders, and milled nut seats) so sand-cast alloy vs. CNC-faced aluminum reads unmistakably.
+2. **OCCT Boolean & STEP `BRepCheck` Soundness Discipline**:
+   - **Never pre-fuse disjoint bosses into a Compound before fusing onto the parent blank**: return `list[bd.Solid]` and fuse connected batches directly onto the parent blank (and pass cavity protector lists straight to `C.cut_all(cavity, prot_pieces)`) so OCCT never silently drops operands.
+   - **Avoid exact geometric face tangencies**: overlap structural ribs by `2–4 mm` into mating circular bosses so OCCT never creates degenerate tangent edges.
+   - **Prefer multi-station `ruled=True` lofts for curved cast skirts & sweeps**: 6–8 closely spaced loft stations with `ruled=True` produce organic curved transitions (e.g., curved oil-sump front ramp into closed belly) while guaranteeing `100%` STEP round-trip `BRepCheck_Analyzer=True` (avoiding single bad BSPLINE faces from `ruled=False`).
+   - **Use smooth C2 `bd.Spline` contours for sweeping cast flange rails**: never approximate flowing split-seam rails or nose-to-sump transitions with sharp intersecting straight polygons.
+   - **Never use finite cutting boxes** to shave balance flats or angled pads onto curved cast/forged surfaces; use **full-span or tilted half-space plane shaves** that kiss only the curved peak seamlessly.
+   - **Always pass explicit extrusion vectors (`dir=..., both=True`)** when extruding 2D faces after `bd.fillet()` — never trust implicit `Face.normal_at()`.
+   - **Zero-island connectivity & cavity wall-thickness budgets**: connect internal split-seam lugs via continuous cast bridge webs (assert exact STEP solid count!), keep blind tapped stud holes `>= 8 mm` clear of internal relief notches, enclose thru-stud tunnels inside solid horizontal cast sleeves (`>= 3 mm` wall) so recessed pockets never expose thru-studs, and shield corner mount bores so mounting holes never breach wet oil cavities.
+   - **Dual-rib captive shaft-seal grooves**: rotary shaft oil seals sit in a captive groove bounded by BOTH a front retaining lip AND an intermediate rear retaining rib separating the oil-seal pocket from the deeper circular oil-slinger trench — never leave a shaft seal open to slide aft into the slinger cavity.
+   - **Stage 2 hardware realism**: match non-deck thru-stud protrusion to washer+nut length (`~13–14 mm`) vs. cylinder-flange length (`~27 mm`), shroud horizontal split-clamping studs inside solid cast bosses with flat nut seats, unwrap `ShapeList` returns from `.intersect()` via `.solids()`, and treat **zero `[castings]` warnings**, **zero untriangulated GLB faces**, **100% STEP `BRepCheck=True`**, and **zero overlaps** (both standalone AND mated with approved neighbor subassemblies) as hard release gates.
+3. **Geometric Face Styling & Studio HDRI PBR (`core/materials.py`)**:
+   - Classify B-Rep faces strictly by exact OCCT geometry (`f.geom_type`, `f.radius`, axis distance, planar normal) — never bounding-box heuristics.
+   - Tune PBR finishes for Three.js PMREM studio lighting: always pass `color=_hex` into `PbrProperties.create(...)`; keep large flat machined steel/aluminum planes in satin roughness (`~0.20–0.44`) to avoid blocky env-map texels; render black-oxide studs as metallic gunmetal steel (`#343a44`, `metalness=0.80`, `roughness=0.34`, `clearcoat=0.22`) rather than flat matte pitch-black so studs catch realistic specular highlights.
 
 ## Cutaway, Exploded & Systems Metadata
 
@@ -46,4 +67,8 @@ Use this skill whenever writing or updating a parametric engine part, subassembl
 export PATH="$HOME/.local/bin:$PATH"
 cad server start   # once per session if not already running
 PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/<module>.py
+cad model interference <MODEL_ID>
+cad model export <MODEL_ID> STEP/<name>.step
+cad model export <MODEL_ID> GLB/<name>.glb --tolerance 0.025 --angle 3.0
 ```
+

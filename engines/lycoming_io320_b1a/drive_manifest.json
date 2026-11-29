@@ -81,6 +81,8 @@
     "Exports_GLB": "13Ho74lyHgqgdRIdRDJBh9aOiY77CUzZd",
     "Exports_STEP": "16ewEhNNVzH-vjSbhGxb08LXPRXAy1-rM",
     "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
+    "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1",
+    "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS",
     "Crankshaft_and_Camshaft": "1fm-rHU1BabnwKqLARlWlymYRpc1cggEW"
   },
   "artifacts": {
@@ -126,66 +128,290 @@
         "sha256": "4ddd95719c890e95ac3d62ce2dc1c3a3706990ed69a5f0eb7963a5502942e1bf",
         "mime_type": "image/jpeg",
         "updated_utc": "2026-11-26T13:44:29Z"
+      },
+      "wave1_camshaft/camshaft_LW18840_spruce.jpg": {
+        "drive_id": "1k2B3bagjTI-dWG6SITF-UwtRHzEcOwtD",
+        "bytes": 41344,
+        "sha256": "8b6e1ff2de5d99fe7cfdbb95797693a145ba00510f22011cf15968b10df2ea79",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-26T18:00:55Z"
+      },
+      "wave1_camshaft/camshaft_SL18840_superior.jpg": {
+        "drive_id": "1aGH-mP200QQY5F7JLluKCX4UToJhdJBO",
+        "bytes": 25838,
+        "sha256": "23920cef3784b422c87e7bd3074f96b7daadfebca48b3cfd71df963fb14d965f",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-26T18:00:57Z"
+      },
+      "wave1_camshaft/tappet_72877_78290.jpg": {
+        "drive_id": "1ooo1_Oj2sOwSAWgKDjdnZppy_uG-Ek3G",
+        "bytes": 391797,
+        "sha256": "883eaedc1c7d3538f420c0415ecaa6d2cdbd981df50949d8136d3268243dec31",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-26T18:01:00Z"
+      },
+      "wave1_camshaft/tappet_plunger_78290_set.jpg": {
+        "drive_id": "10jBiurAyVUDUU6CPg-uFZROIg0_NLW3h",
+        "bytes": 362725,
+        "sha256": "189198d2968aa1099930a89960f33b9dbe2091f20a2077ba05ea210419f2bee9",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-26T18:01:02Z"
+      },
+      "crankshaft_75012/airpower_crank.png": {
+        "drive_id": "1V9U4QHOlBtGf6GBGw6hp7rDBT8dNSVoA",
+        "bytes": 49974,
+        "sha256": "1c804c075f6eb99d52b2d3bdae0c91877828f609710653f89172ea23571c8d4e",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:57:02Z"
+      },
+      "crankshaft_75012/ebay_crank_61158.jpg": {
+        "drive_id": "1GqzNLyygx6dVpG9RMHZN-X37L3WbDFdG",
+        "bytes": 525185,
+        "sha256": "efe4114d96d0efffd105f8134698c4053d0e4f5827fc9b2c727e00e6f7725fa7",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:04Z"
+      },
+      "crankshaft_75012/ebay_crank_redtag.jpg": {
+        "drive_id": "1lPDAeL_itD856PVtrmsf31X2jke8QMfj",
+        "bytes": 285859,
+        "sha256": "90dc4b2fb9e90daf1f284f8b030246a4221a273b71ba2bfac44e230572ee8244",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:06Z"
+      },
+      "crankshaft_75012/ebay_gear_61155.jpg": {
+        "drive_id": "1xy7XOpslKJFMyIl9hINPdQv6auGmtjnR",
+        "bytes": 350388,
+        "sha256": "f84464ae88f2687af920e692931dbc1bbdb802f3a85b091e41db0d8dcb0d0262",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:08Z"
+      },
+      "crankshaft_75012/spruce_gear_13S19646.jpg": {
+        "drive_id": "1ndCoZF62iKfabS6iP69yYqGAlJeWlPnM",
+        "bytes": 63209,
+        "sha256": "4000d5aae0225ee3e581ee7e2df8d3c2578faf78624f0dbde69904c66b8a8e13",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:10Z"
+      },
+      "crankshaft_75012/spruce_lockplate_LW18639.jpg": {
+        "drive_id": "1TUpj0XC2j-xjGYKjH6ZwM1LnkGoJzost",
+        "bytes": 44509,
+        "sha256": "20512833fd61626e8a99db075d4b19c46ba4663a752af1df720b6d7c5c330253",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:12Z"
+      },
+      "crankshaft_75012/spruce_bolt_STD2246.jpg": {
+        "drive_id": "13icTFR5a6bKeFwIuSdbVreRdgMq5ps-A",
+        "bytes": 36744,
+        "sha256": "9960b14987f843e9a9f0fe689fa176fd1395b5452d4554f735f6e201049012c7",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:13Z"
+      },
+      "crankshaft_75012/univair_13s19646.jpg": {
+        "drive_id": "1KpjcZUMQKoq1xBIlPk6J6ohG9liSnT6Y",
+        "bytes": 216729,
+        "sha256": "5bd05b3ea2ee055e2c183dce3c1b8cb811913aca807a01bb79b05f172eae3288",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:15Z"
+      },
+      "crankcase_72082_72081/airparts_1946_01.jpg": {
+        "drive_id": "1MLcOLifwbVoNTMyBUaTaQ9GAvL7j-YAP",
+        "bytes": 710972,
+        "sha256": "1599b087896fee4494b3ef4b9671ab6778eb137f47d3fb0b88498f87b28b49d2",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:18Z"
+      },
+      "crankcase_72082_72081/airparts_1946_02.jpg": {
+        "drive_id": "1FOtOV9CnZd89Pts6vgPOfdgPhQ1k5_lq",
+        "bytes": 709426,
+        "sha256": "2b2c10956226f6e65a86967614df2bc6eacc335e002c2695134a1539f9a17646",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:21Z"
+      },
+      "crankcase_72082_72081/airparts_1946_03.jpg": {
+        "drive_id": "18gmrKfgJaZjCExA8V7ipq7dFpNzU-BSI",
+        "bytes": 747594,
+        "sha256": "5a5152dc2bd7a85acb1911ed985747465cbd6c360ee1204c1ca6de52828849b9",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:23Z"
+      },
+      "crankcase_72082_72081/airparts_1946_04.jpg": {
+        "drive_id": "1pkDiQCIVBSJp_VeXbEvDSiaUUTspg5L1",
+        "bytes": 1037904,
+        "sha256": "a9a1938e044a0f0c3e01472b03109a4184e52146728d5f55dfe8ce0f87374658",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:25Z"
+      },
+      "crankcase_72082_72081/airparts_1946_05.jpg": {
+        "drive_id": "1rMSh6lxDe-BfGvaD5udt0Hjqr2js4Mfw",
+        "bytes": 902754,
+        "sha256": "9a166831ccb01d52e9e647110237abb81411db0b3c61ce284fd5c3e20aa5c85c",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:27Z"
+      },
+      "crankcase_72082_72081/airparts_1946_06.jpg": {
+        "drive_id": "15C18sHdfZAFQxVPp-I_1VKZjWFnPLA77",
+        "bytes": 797887,
+        "sha256": "512ee18be9620a1b6ab33541d1bb668b86ad8f2773ef0374b46a7266ed0fbc8b",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:29Z"
+      },
+      "crankcase_72082_72081/airparts_1946_07.jpg": {
+        "drive_id": "1x1VMXD05y0HrDHpoVlvxxMZKPUOqw9qH",
+        "bytes": 771312,
+        "sha256": "06053d6153e84eb88deeefd1838106e9d3ab6d0fddc8f17679a3cd33354476ee",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:31Z"
+      },
+      "crankcase_72082_72081/airparts_1946_08.jpg": {
+        "drive_id": "1KrkZ57NO0RS_c1tgxvhKUYs3GGSBqkkM",
+        "bytes": 691336,
+        "sha256": "251a845b49fa190da89d601b4e0bb01ebf7505baef5de86cf51e5773a0bfcdf2",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:33Z"
+      },
+      "crankcase_72082_72081/airparts_1946_09.jpg": {
+        "drive_id": "1B_yefuOhPwDBn8oE4txb-dQ6VrxLJr7c",
+        "bytes": 705526,
+        "sha256": "161e154d741505f6db289d3aebb5f898fce1ede2284c9991514310b3afb30d8e",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:35Z"
+      },
+      "crankcase_72082_72081/airparts_1946_10.jpg": {
+        "drive_id": "1LvB0AjkGN8PSYIrSyNKjkAvkZJv5ln6q",
+        "bytes": 628503,
+        "sha256": "2a92d8bcd259abf50a5e20a37175960fd6581ad4f5d751a163e9597c1d197784",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:37Z"
+      },
+      "crankcase_72082_72081/airparts_1946_11.jpg": {
+        "drive_id": "1OfR3KYRlYZV0ahghdL6sFgTG-Vrs89HY",
+        "bytes": 700032,
+        "sha256": "d14e5d3616c98d8de09e689962d6f4b2274156f7f3dca21fbf3688a8682f34d3",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:39Z"
+      },
+      "crankcase_72082_72081/airparts_1946_12.jpg": {
+        "drive_id": "1UEqcGNOah5Y-jwmjFRhScFsxrx3QVxK9",
+        "bytes": 656757,
+        "sha256": "23e67bcc781266156d49f6b877dc77797791f0df19c0b8138900e487449ca4a6",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:41Z"
+      },
+      "crankcase_72082_72081/airparts_1946_13.jpg": {
+        "drive_id": "1iEHsm0j7I85-mYxy8-gXO-TkT9gZSEwN",
+        "bytes": 670401,
+        "sha256": "015e05c429c33fa919eac85ed1209c16b4b47d0adb5e78d12a2383957c795953",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:43Z"
+      },
+      "crankcase_72082_72081/airparts_1946_14.jpg": {
+        "drive_id": "1CTkyS3DX5qJegBJeJY5_Dlrys4dGCiqB",
+        "bytes": 503295,
+        "sha256": "8d982c77d470264a5c9a8aa09a9deb3dd84f30eba4cf8ca89c9375de57c262ba",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:46Z"
+      },
+      "crankcase_72082_72081/airparts_1946_15.jpg": {
+        "drive_id": "1FAVzoG9I6xxXaTvM4BX9CPYupSHfh5bh",
+        "bytes": 731295,
+        "sha256": "195fe7eb089f393d87b2b4ddf46f89ba232552efbb89fec616f879015f4f79e5",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:48Z"
+      },
+      "crankcase_72082_72081/airparts_1946_16.jpg": {
+        "drive_id": "1lTnntZ5dJSPp1YXaBwjaA_-b5jpspn3U",
+        "bytes": 753727,
+        "sha256": "7e079c6907506e39ebcebedc5d03d8a895aa3de20ab11d47cbe4ae9e777ce8ec",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:50Z"
+      },
+      "crankcase_72082_72081/ebay_case_lw15272.jpg": {
+        "drive_id": "1Ycqvs4TisTW3B8LIdfVfDXuXDblMAxX5",
+        "bytes": 354093,
+        "sha256": "dfbd68958512e6706f49af52f0c23b4e47ffdbf196f432df0c7292168f05d1ab",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:52Z"
+      },
+      "crankcase_72082_72081/kitplanes_case_split.jpg": {
+        "drive_id": "1Jq1OY8lwYsV2w4wgkqS3Ao25vDMzi12-",
+        "bytes": 299483,
+        "sha256": "0ff90e91913404e67df2e8b870516cf9def51dc073a06af10ae0da518358700d",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:54Z"
+      },
+      "crankcase_72082_72081/contact_airparts_1946.jpg": {
+        "drive_id": "1IxMHL4XxrlLMvvQ8xSESEy4MdRoB61hQ",
+        "bytes": 266684,
+        "sha256": "d901114bdf2d88aa25dc982257f701675f486e12ce9f26fe348e7132542fcbc5",
+        "mime_type": "image/jpeg",
+        "updated_utc": "2026-11-27T17:57:56Z"
       }
     },
     "Exports_GLB": {
       "io320_b1a_crankshaft.glb": {
         "drive_id": "11v2i-Nhl-ylvW3T5ZCSimbfaagNwaA6p",
-        "bytes": 438388,
-        "sha256": "d979762962ea76421809ffb5135a3982f10dd585e00d25ec0c37bad0100960be",
+        "bytes": 30420060,
+        "sha256": "c66750cf5e9bfd405c896e848f05edebb9e3021cd80ee5c08a6683962a55bb36",
         "mime_type": "model/gltf-binary",
-        "updated_utc": "2026-11-26T14:10:50Z"
+        "updated_utc": "2026-11-27T17:56:13Z"
       },
       "io320_b1a_piston_rod_unit.glb": {
         "drive_id": "1plgIN6WVdcbOYN1kSXjhUrHurkXftCFC",
-        "bytes": 610612,
-        "sha256": "65ca325d7c53312ec721dbbfbbe5f770b7a79b56002231151906917f39777904",
+        "bytes": 1104192,
+        "sha256": "065af4974c8114e6a370d934b94a7c3143359fbc58194a94292c7b737491da2b",
         "mime_type": "model/gltf-binary",
-        "updated_utc": "2026-11-26T14:10:56Z"
+        "updated_utc": "2026-11-26T17:14:15Z"
       },
       "io320_b1a_crankcase.glb": {
         "drive_id": "18ScVDdLbgi-kXKaNypiXdOf3PN64BdID",
-        "bytes": 839204,
-        "sha256": "012e6f423d7267ab53d17675c10c7fc5c03cb820ec8fcc79a1cd70c6ae38d9ad",
+        "bytes": 21782564,
+        "sha256": "80b792667ce282d3d51d4160dd0cdef71c0934d0188dc13f836064b18d4fcfda",
         "mime_type": "model/gltf-binary",
-        "updated_utc": "2026-11-26T14:11:01Z"
+        "updated_utc": "2026-11-27T17:56:17Z"
       },
       "io320_b1a_phase1_core_open.glb": {
         "drive_id": "11IWc020nUc60KYNu3MlUhxfCF-DxrOeT",
-        "bytes": 1553428,
-        "sha256": "657363529df961f25b92048e059394c416bd70a49720e295e6501801b6736af2",
+        "bytes": 6439276,
+        "sha256": "cfd43799c1d809d002600dbf833bc5a55df6c5b637742fce6dc84f84825af1fd",
         "mime_type": "model/gltf-binary",
-        "updated_utc": "2026-11-26T14:11:06Z"
+        "updated_utc": "2026-11-26T18:38:53Z"
       },
       "io320_b1a_phase1_core_complete.glb": {
         "drive_id": "1m9ADrL_V3mue_LJivP_zKONTk7Wslj_t",
-        "bytes": 1893256,
-        "sha256": "fa61bc077f554b96bcc5cd3b1b8718cd77fc60f2fcc76418bacb79c2c3a03791",
+        "bytes": 8245092,
+        "sha256": "153780ba7a4bb3c1b516dbc08d8956536bbe133ae9cdc5657ad1d54248ad52a3",
         "mime_type": "model/gltf-binary",
-        "updated_utc": "2026-11-26T14:11:12Z"
+        "updated_utc": "2026-11-26T18:38:55Z"
+      },
+      "io320_b1a_camshaft_and_idlers.glb": {
+        "drive_id": "1qZYyR0SyyUyfWUf00Yr7vQvn49pKNFoL",
+        "bytes": 1934360,
+        "sha256": "9bb62bb76d16388b2ecf97ded3e10759ec06b2dcde62a9a4e66e4569ecaf3a00",
+        "mime_type": "model/gltf-binary",
+        "updated_utc": "2026-11-26T18:38:49Z"
       }
     },
     "Exports_STEP": {
       "io320_b1a_crankshaft.step": {
         "drive_id": "1M4c7w7cf9Ruy-s_KC1pHs_G8k7rXG38T",
-        "bytes": 857815,
-        "sha256": "52e39263b031a0a0fe422e8c54bc03b3b2232f73d4c74a40875ee53ba1ea1637",
+        "bytes": 5225478,
+        "sha256": "ed075d144a9b98cd6273fbc9a3392737cf3192e9aa8d7e67b0cccb0720d25646",
         "mime_type": "application/step",
-        "updated_utc": "2026-11-26T14:10:52Z"
+        "updated_utc": "2026-11-27T17:56:15Z"
       },
       "io320_b1a_piston_rod_unit.step": {
         "drive_id": "1OLSaXVpjxMUY65nBBRoSaNF5qplIfFpC",
-        "bytes": 899957,
-        "sha256": "55efdc88c7e90998e41cce4496e3387438eb8e04202b745eb17a5c244af8fe62",
+        "bytes": 3136263,
+        "sha256": "af5f6a087f97c7ad0bdfbd41c8c22fef6020f86b151ba23afede468b28ff6e51",
         "mime_type": "application/step",
-        "updated_utc": "2026-11-26T14:10:58Z"
+        "updated_utc": "2026-11-26T17:14:25Z"
       },
       "io320_b1a_crankcase.step": {
         "drive_id": "1Dba0RHYZcOyi7nc1kK9VDNlVBpxfxysO",
-        "bytes": 2750392,
-        "sha256": "704d2660c7b5b4e09c9fc139ac88a1155dd449e2b8939eff9ce5ff3cf14136d4",
+        "bytes": 18306494,
+        "sha256": "d73aba223f463a8191ae9f1726b25c14836982f250dee77867cd8843a4cd172c",
         "mime_type": "application/step",
-        "updated_utc": "2026-11-26T14:11:03Z"
+        "updated_utc": "2026-11-27T17:56:19Z"
       },
       "io320_b1a_phase1_core_open.step": {
         "drive_id": "1isxtlzxia5mxwzIvwaRpeX7S_ozkAmL-",
@@ -196,10 +422,17 @@
       },
       "io320_b1a_phase1_core_complete.step": {
         "drive_id": "1mw9nj13hQCxAj2hE0GqJbHI6FZ9tlqJM",
-        "bytes": 4600007,
-        "sha256": "7b5c437cb562c16bc15c18ac015a3134da8ad409ed5b8b4d9b05f3430a5bf4d0",
+        "bytes": 21077086,
+        "sha256": "3f9c7a6a8c780c17e70408c6c222f40f5a5ec72e1eb6dc20f2d6d711d7636bc5",
         "mime_type": "application/step",
-        "updated_utc": "2026-11-26T14:11:14Z"
+        "updated_utc": "2026-11-26T18:39:03Z"
+      },
+      "io320_b1a_camshaft_and_idlers.step": {
+        "drive_id": "1TJ1izcmvhSW9Za4Kcl202aFI-48Tpj65",
+        "bytes": 3964666,
+        "sha256": "91ae4699d54d3be5a425b7211c39bd122ab8ddb27d9a3d0f4924c6a75b6b2bd2",
+        "mime_type": "application/step",
+        "updated_utc": "2026-11-26T18:38:59Z"
       }
     },
     "QA_Renders": {
@@ -237,6 +470,578 @@
         "sha256": "a888a35f0205e5aee8b14993e717aedbab2924dd0db27a41957e09a6bdfc30ed",
         "mime_type": "image/png",
         "updated_utc": "2026-11-26T14:11:16Z"
+      },
+      "wave1_fidelity/wave1_crankshaft_ipc.png": {
+        "drive_id": "1_ji1pQyaGJMMuw-pEUq4Q76AQeats6IH",
+        "bytes": 401010,
+        "sha256": "b2d075e7138e0e6ccdc514942b6da1267cdd721cb4a1f46ea4670cc771f866dc",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:32Z"
+      },
+      "wave1_fidelity/wave1_piston_rod_ipc.png": {
+        "drive_id": "17VI12dINI74JzyRy8M_N8m0Uh1nq8yL_",
+        "bytes": 399223,
+        "sha256": "ce748d9a631e43d4e14a182972655264cbf30b050f0348baf1ff4f5c017517dd",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:34Z"
+      },
+      "wave1_fidelity/wave1_crankcase_ipc.png": {
+        "drive_id": "1AyJQLGkNgTNupJVtTMTqn4Yx4W7bWFid",
+        "bytes": 692163,
+        "sha256": "fadaa5cfa02127cb0ddb376683eee26f73692cb2a7c83873a6d520abf385d15b",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:36Z"
+      },
+      "wave1_fidelity/wave1_rear_gears_ipc.png": {
+        "drive_id": "1AjJyHpocmcPuJiKnP5jqXamS85myIypF",
+        "bytes": 683186,
+        "sha256": "9bfe2e9ce0683b943a3bef718e95193fa8cfaece1ef268e7cdc235945680da82",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:39Z"
+      },
+      "wave1_fidelity/wave1_core_complete_glb.png": {
+        "drive_id": "1-g1WQ6CHIfHHE8ihirK8fX6yYzo8YDOs",
+        "bytes": 699565,
+        "sha256": "aa53b48625b12c434f93d9116250c0c97bf299babc3c5a53b7cce1cb4d5dc61f",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:41Z"
+      },
+      "wave1_fidelity/wave1_core_open_glb.png": {
+        "drive_id": "10Qn1-yiEnY7_zw0iU8wqY5FCtNyI-PbI",
+        "bytes": 664347,
+        "sha256": "48adabb1f11bb395f4b8ecc00d8786948cfca6b0a8f1d222272c9f899ea9c489",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T17:14:43Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_crankshaft_step_ipc.png": {
+        "drive_id": "1DvmJBawe0yMCPC-hobYisAU5sOgzNrZs",
+        "bytes": 526285,
+        "sha256": "f82d92700889b036328866071c66a82bbb3b4a4e8599fd871518917e909922e9",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:06Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_crankcase_front_step_ipc.png": {
+        "drive_id": "18qYXNVpSNyGvL6-pFKAk2PSsCZ5RLZ13",
+        "bytes": 786707,
+        "sha256": "37c9e768d78e435477d8d86e7d9da5c85a147e47ab3cf408153eef8df648bce9",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:08Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_crankcase_rear_bottom_step_ipc.png": {
+        "drive_id": "1wdD0-KA2PsljjRtKJ0bx_531gr7Tq1ZZ",
+        "bytes": 486882,
+        "sha256": "b46af7988c413ab090d621331c9500f8a67f195fe7d3fe120a98855d97db27c3",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:11Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_camshaft_step_ipc.png": {
+        "drive_id": "1UIq81RXUAdVUlbeZF9uVDVyOP95pERfv",
+        "bytes": 680682,
+        "sha256": "dfb8f79e03a879ab9acb2c70eb743140659ff0d52a9d82aa732a1888ae74a114",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:13Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_integrated_rear_step_ipc.png": {
+        "drive_id": "1oR0Woxolm8SOxhDKU5D4HnsWuHSuf_xM",
+        "bytes": 1018859,
+        "sha256": "80eea936256b591535bdc6a6d5c2ff718cb02e781df73e9697d688c4c356ee77",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:15Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_core_complete_glb.png": {
+        "drive_id": "1ACm7XXiO1C_ICGFmmiQZhMtzCfQKyR1A",
+        "bytes": 744519,
+        "sha256": "01a2ff866bc3f979d6e07de52dc5285a3371de30f30b2f124d6dfb2b69a5a153",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:17Z"
+      },
+      "wave1_5_step_wireframe/wave1_5_core_open_glb.png": {
+        "drive_id": "1R4Nr8ylr_KPTPVGDh0ej0aCh-O6LdE8N",
+        "bytes": 700597,
+        "sha256": "2ec96bd0f63483b3487d85828dad82c5697dbd7c0d469e81d2918581433d3ae4",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-26T18:39:20Z"
+      },
+      "core_rebuild_v2/crankshaft_evolution_comparison.png": {
+        "drive_id": "15xPYG_31Rqd5uTNsYqCvTkyUEcANn82Y",
+        "bytes": 968700,
+        "sha256": "50bf0c5022e3231084341dd4ff8887bde37169fe818e938a8827192eec0cc19e",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:23Z"
+      },
+      "core_rebuild_v2/crankshaft_match_ipc_fig4.png": {
+        "drive_id": "1wDHrVoWII0mAvWyu1ouGF0w7Rxqeg0N1",
+        "bytes": 282191,
+        "sha256": "d53b2c16e00b1d2f80a8f608492827723d1a6a4dc2c8b82a72eed7203c204d44",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:25Z"
+      },
+      "core_rebuild_v2/crankshaft_match_side_real.png": {
+        "drive_id": "1WSQgR51EpySXBRbwT5pVhY89kl-VC8n2",
+        "bytes": 165631,
+        "sha256": "6d5300d37de79029d6776502cdf08c6c41bbc920a759af78f3e7107c8a02b8cd",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:27Z"
+      },
+      "core_rebuild_v2/crankshaft_match_front_real.png": {
+        "drive_id": "1F8GogBoXDscHOiZ3Wz8OvmtKhHRflg-z",
+        "bytes": 357877,
+        "sha256": "fcca1837877346cf63655e3a932cb9b41a01f57afb9d75df4bf591419c0763c9",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:29Z"
+      },
+      "core_rebuild_v2/crankshaft_match_om_fig7_17.png": {
+        "drive_id": "1sJyr9b8d-EHQht-3qYAgla21oYel1cdi",
+        "bytes": 176682,
+        "sha256": "9a058ef76d105f7f7fe55906f6752150a3a73769885b01d3f72b144a3393c76b",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:31Z"
+      },
+      "core_rebuild_v2/crankcase_evolution_comparison.png": {
+        "drive_id": "13zy8IhHhqLI2MwpuWOchVMleoP1YF4Pf",
+        "bytes": 1090565,
+        "sha256": "1a9643cb9ce0bb45985e4947946d5fe54776d7d816a961cb0726c7ce32b9a4bb",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:33Z"
+      },
+      "core_rebuild_v2/crankcase_hero_4views.png": {
+        "drive_id": "19vqw5OmW2FoUXKANZ5hm12nw0QtRgL08",
+        "bytes": 924364,
+        "sha256": "6953c8abd116f704604a6400672af4f74916ededf065344fba0456907dc12500",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:35Z"
+      },
+      "core_rebuild_v2/crankcase_stage2_closeups.png": {
+        "drive_id": "18z9xkTpR1EBCs_aOzZlNn1VvAAPGkdPr",
+        "bytes": 834818,
+        "sha256": "c9ba5bedf74407a3ab188967e0710a62cf7e83753e118803bcf559e4f5255ec8",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:37Z"
+      },
+      "core_rebuild_v2/crankcase_nose_groove_and_bottom_spline.png": {
+        "drive_id": "1ibMreFfkX1wTxpKORce3C0a7h9_QvMJU",
+        "bytes": 871852,
+        "sha256": "227bae3a4a124ce9f93ebebcf3a7c8efd68f79adeaecbbce9dbb547c7427972a",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:39Z"
+      },
+      "core_rebuild_v2/mated_crankshaft_in_crankcase_cutaway.png": {
+        "drive_id": "1Mp0OmNhxsLuIYTZHRwWmUV2sy2Do3ZdX",
+        "bytes": 1044719,
+        "sha256": "339f0841ae1cfc00af2fdda5de230098e50eb486d761b769e863cd585e9cb171",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:41Z"
+      },
+      "core_rebuild_v2/crankcase_match_01_right.png": {
+        "drive_id": "1-qr73TcySM7mfgX311W9wiJw-V4ROmKj",
+        "bytes": 464123,
+        "sha256": "4ee70b06236a9069157b2bb2a5808f3d1b6477ba322a151fe3b836e3344ef1d4",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:43Z"
+      },
+      "core_rebuild_v2/crankcase_match_02_left.png": {
+        "drive_id": "1SoMRa8S8LwB4Mrph84D1DAl_imKjFKSi",
+        "bytes": 462057,
+        "sha256": "c677421f4c2a316f8ddf3c20545e126f4db8de14bc009b3633e5b5a91ce75c66",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:45Z"
+      },
+      "core_rebuild_v2/crankcase_match_03_rear.png": {
+        "drive_id": "1pcpV9v_r0nUhLRKE25ZchfBOF_WF8ATX",
+        "bytes": 457521,
+        "sha256": "c4a64dd1b0c272d24b3a4f8259b441e1df7fc42819cff3fe067829304e8fc8d8",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:47Z"
+      },
+      "core_rebuild_v2/crankcase_match_04_front.png": {
+        "drive_id": "1z2fr4kUJrfYFyBIGPaTeP11gxqyprTzz",
+        "bytes": 368705,
+        "sha256": "d17f0c05b674df4b6c0502c8909061febdb3cab3f6213dcc5ce2772dd1b563cd",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:49Z"
+      },
+      "core_rebuild_v2/crankcase_match_05_bottom.png": {
+        "drive_id": "1_QcxDRfL_Qi4wi0NgqsD_P1_PZuSGxF1",
+        "bytes": 267920,
+        "sha256": "cf7563fbdb25ef3a23fc04dc787d1e95cbfb5ff40d5321a7059420b2bf697047",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:51Z"
+      },
+      "core_rebuild_v2/crankcase_match_06_top.png": {
+        "drive_id": "1P5S8BlG6VyvE2TCmAWMRUvHqzsIHamwD",
+        "bytes": 316031,
+        "sha256": "2b86a0d7d1ce21e2a124baa93ec455ff05ee3362024936e6fcf716667c39ac26",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:53Z"
+      },
+      "core_rebuild_v2/crankcase_ipc_fig06_right.png": {
+        "drive_id": "1ffeXlAbwLBMsCKYUKvwcg-1kPCmv6-ph",
+        "bytes": 507429,
+        "sha256": "0cf7f6bd3086546b5b1dee7ccd93c66be8a75e7d65d83aad4c8c3de8b17bd924",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:55Z"
+      },
+      "core_rebuild_v2/crankcase_ipc_fig02_rear_bottom.png": {
+        "drive_id": "19GgqAFvVCxCM2GyRh5rR80x7K4vzSNVc",
+        "bytes": 414323,
+        "sha256": "04e2b5b72a234799e655f65bdbf62c2324807cde24624062cb7ee7235650604c",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:57Z"
+      },
+      "core_rebuild_v2/crankcase_ipc_fig24_starter_pad.png": {
+        "drive_id": "13Xx1ZiMRsGxGpwtgNTu8okhpre7h7AOo",
+        "bytes": 542177,
+        "sha256": "9802263edd8f258551ee3a039f729279a306126e7172428f3c259b656feb1238",
+        "mime_type": "image/png",
+        "updated_utc": "2026-11-27T17:56:59Z"
+      }
+    },
+    "Cylinder_Assembly_Codex": {
+      "io320_b1a_cylinder_cover_off_rev04_draft.glb": {
+        "drive_id": "1zsfL8O7VLcF9ixP2PTq5nsL4wHx8AeUp",
+        "bytes": 13248560,
+        "sha256": "9374ef5ee1d22cce60ef701d5123be1c7678d609f5aef0774e38f11dd5679824",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:28:32.663Z"
+      },
+      "io320_b1a_cylinder_cover_off_rev04_draft.png": {
+        "drive_id": "1ZifaZAc_AjJdvBeUbLl07typzCPiDBym",
+        "bytes": 1726014,
+        "sha256": "f7046b8478c49cfcc616856d8dfb0538691e93cb2eb29c376198d892fa2fa7a7",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:29:11.489Z"
+      },
+      "lw12416_photo_references_rev04.zip": {
+        "drive_id": "18Vv4t4YsdaJdFgfkgw5t6NiqsiLtB8nj",
+        "bytes": 2545772,
+        "sha256": "a2a403f2f25012a4ac3322e5e8c6815132c169ffad214c727132aeebaea6e250",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:26:52.476Z"
+      },
+      "lw12416_flange_match_rev04.png": {
+        "drive_id": "1RM9GMzfHxUvOcZNv1CEDyC40_VBl8Ls8",
+        "bytes": 689166,
+        "sha256": "829bd6690af5cc636b8b8cc9b75eed7f62c8caf66dd4b6090d2225d3a1200d84",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T06:26:38.628Z"
+      },
+      "io320_b1a_rocker_cover_detail_rev06.png": {
+        "drive_id": "1ue7_rbUK4F064uEbEQWu8bsU5axxdjU_",
+        "bytes": 713587,
+        "sha256": "b42ebdc8333b1ecfd72b05d0fe102c6cc5e964f842efbbc45b2caeb7b140e8ef",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T10:55:40.285Z"
+      },
+      "io320_b1a_figure21_design_review_rev06.pdf": {
+        "drive_id": "1FXodmBDpAbSBTXnUddyc0Ik2q5Tci6ne",
+        "bytes": 867847,
+        "sha256": "c94870cd9846569ccf2316758fcd0a139382c54db4fa9d52b3a33a4fa4066ee2",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T10:55:32.267Z"
+      },
+      "io320_b1a_figure21_exploded_rev06.png": {
+        "drive_id": "1Qv8PKsO6k52Snt3L5gRTD0FU-ctWHlrZ",
+        "bytes": 1240899,
+        "sha256": "23e4cbe86954f5b0054018533ae05e63d04a1253dc81fc782de2b5dc51c56655",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T10:55:23.526Z"
+      },
+      "io320_b1a_figure21_exploded_rev06.step": {
+        "drive_id": "14Zkv3gbAgSXgePayG_rke8CrVR9i5tRe",
+        "bytes": 6860868,
+        "sha256": "e0eab9549d410a093316cfd1702ee15834267c65d7406804149e7b3b4b4183b6",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T08:42:59.239Z"
+      },
+      "io320_b1a_figure21_exploded_rev06.glb": {
+        "drive_id": "1N_Hl329dfNQXN09CXVhjJk901EpRaPmg",
+        "bytes": 3273768,
+        "sha256": "8ce7ad4741756bf418249ef7520c109166bd083bb76fdeffbc9f01cd66f11551",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T08:42:46.898Z"
+      },
+      "io320_b1a_crankcase_four_cylinders_rev07.glb": {
+        "drive_id": "1yWG241RPTsZO1je6B0oD06_kE6dkjVWk",
+        "bytes": 30684352,
+        "sha256": "27c2512d3246d04bd08c781900eb3d4f7e5b6a6d47f3041688e7862ee5fb1dec",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T11:17:58.147Z"
+      },
+      "io320_b1a_engine_front_three_quarter_rev07.png": {
+        "drive_id": "1GOeY-xE4YYeY7sgu_aa-rOwpSPgbWY__",
+        "bytes": 1658194,
+        "sha256": "29ccf0fed92a1446a27756fb7ed207f49086a0c38208c422582a15820e9f5f1f",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T11:18:27.083Z"
+      },
+      "io320_b1a_engine_tappet_side_rev07.png": {
+        "drive_id": "1AVXIsA0i1SwPMUYNEPoFBYBVLi-mpJpz",
+        "bytes": 1504946,
+        "sha256": "2d0853ea11f3303203ee24bcf1a8f8c7118ef54ecba95d1889c8caf82cf88659",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T11:18:17.874Z"
+      },
+      "io320_b1a_rocker_trough_detail_rev07.png": {
+        "drive_id": "1BomMkhlsPWsnz_Ja2FOeTxqijD_JsuUk",
+        "bytes": 1351368,
+        "sha256": "6dec5223982252e7c20aa2b196b9a4a7b9f33e639242dc495dcac9ed44181d84",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-28T11:18:36.733Z"
+      },
+      "io320_b1a_engine_reference_review_rev07.pdf": {
+        "drive_id": "1i65A7RVF0rb7etVw0FZg8ukPtHlsr-qX",
+        "bytes": 1307317,
+        "sha256": "c3cb8f09d7d5121ffb23d9233cdcafcc9dd6c88313a7a8ef820eccf5147e38b1",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T11:18:46.376Z"
+      },
+      "io320_b1a_cylinder_rev08_draft.step": {
+        "drive_id": "1f1aRsj8tvBpfMIDCpAdxDU2DVOgRR__d",
+        "bytes": 10301298,
+        "sha256": "cd9c610dd9bd6d46da2ad6c093ef71c22c8c7d3dcf43aabc46949ce6888eaf0c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:38:29.684Z"
+      },
+      "io320_b1a_cylinder_assembled_rev08_draft.glb": {
+        "drive_id": "1oimiozEq4LTs2XPZQd5Qjri41qaMS9p_",
+        "bytes": 8430900,
+        "sha256": "1fcd938552055878fdcd9c11680ef0a375c6d0ae8abc4b79f432b358be3e321d",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:38:38.858Z"
+      },
+      "io320_b1a_rocker_box_photo_references_rev08.zip": {
+        "drive_id": "1zf35VIn0UW3fBhR-tP2jrZjflECkCziY",
+        "bytes": 8202726,
+        "sha256": "c6b452cec6281f65147384b8feae8e1bdb0efa9aa5acdbd8214a97e04c881b20",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:39:37.265Z"
+      },
+      "io320_b1a_rocker_box_review_rev08.pdf": {
+        "drive_id": "1CsdRcotMQTIxuIlaL1dKh3714RlYviQM",
+        "bytes": 5513323,
+        "sha256": "1b8472668005213c605142dc6ae388ab5f231388934ba5b065e9e95b48768920",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:39:59.461Z"
+      },
+      "lw12416_photo_grid_study.pdf": {
+        "drive_id": "1irXfeAUz-51Er3w1kvj4Tgp61PummuVI",
+        "bytes": 5488443,
+        "sha256": "e69572297f286eaa3991c4b3d66ab0d954cf1cfe2e9da368eccfe88b7a1ed198",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:52:21.515Z"
+      },
+      "lw12416_photo_grid_data.zip": {
+        "drive_id": "1ilpiHOKjyVtLS9FoPxXkTZlPEVWMjVft",
+        "bytes": 6708173,
+        "sha256": "145f66fd535eb2448f80e2ec34db8f83376f9f1ae2f600b7c9c115af5bdbe203",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T12:52:32.911Z"
+      },
+      "lw12416_cover_and_shroud_study.pdf": {
+        "drive_id": "1K9yfZHpm2YxklqFIFdf4IIKDVvnLJbWd",
+        "bytes": 843189,
+        "sha256": "716edfbd0f27d7f294607415f6dd31bd69b0d45af1de72d6ac30e943fb7573fd",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T13:12:35.422Z"
+      },
+      "lw12416_cover_and_shroud_data.zip": {
+        "drive_id": "1zN2fqG-KQH34cxzFS1mawansbUtrVX0v",
+        "bytes": 12725929,
+        "sha256": "6fe3b747844eb4ed6e7fb07045bb26e9e16cb5df8f1fa080ea669cf7f41367a1",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T13:12:25.260Z"
+      },
+      "io320_b1a_raised_rocker_box_review.pdf": {
+        "drive_id": "1yqhBxbTvD39o8CddZyPy9OpYLIm_oJQC",
+        "bytes": 1034886,
+        "sha256": "08718b7a918c41f342fb7846479d334eb47acef2bc8bf36bd50afaf004223b0b",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:56:08.265Z"
+      },
+      "io320_b1a_raised_rocker_box_draft.step": {
+        "drive_id": "1eKXQTGxOLG1f3_CnI35QTOlBVuUBmnHT",
+        "bytes": 10185734,
+        "sha256": "34edb753a01fe0e6426b3a50eccb030163cf60ae3fabe81fff41aeb5823b6f1d",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:55:46.199Z"
+      },
+      "io320_b1a_raised_rocker_box_draft.glb": {
+        "drive_id": "1o6BF03nRxjOeRiiL6K5bee4-qVw4ziTx",
+        "bytes": 7343368,
+        "sha256": "07f1035314572b16d53d812dd9e346d2add7ba182b3d42c8fba51a94f76ba86a",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T15:55:58.296Z"
+      },
+      "io320_b1a_flat_tappets.step": {
+        "drive_id": "1rVfsyqDCnr4TdZNSeQIG73XzmbS0K3Q9",
+        "bytes": 237387,
+        "sha256": "369641cdcf0b1898e88812f595196ef64f3d3c3425d4cd5ace6e8f900f4df19c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:45.015Z"
+      },
+      "io320_b1a_flat_tappets.glb": {
+        "drive_id": "10dcJcS8J1f6vsbP-Sw3J8QU-O0bFjrMD",
+        "bytes": 1072700,
+        "sha256": "12bf6a02f312135e54390247cda7cae71b3b4c8de28f3344a3b3c8cbc289f8c3",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:28.531Z"
+      },
+      "io320_b1a_tappet_guide_section.step": {
+        "drive_id": "175PczbIdG_7nlMd1TYalW6qq51vYkT40",
+        "bytes": 400587,
+        "sha256": "2ec5767d8dd02765413ca17c0fa8f9de05dd5f3fc4be1320a9caaf4ae30e9a44",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:36.531Z"
+      },
+      "io320_b1a_tappet_guide_section.glb": {
+        "drive_id": "13l0OLNWeg6LWKYfnEO15UgjaTcmup3yf",
+        "bytes": 292064,
+        "sha256": "6cb0ab12ee4356e7b3d64ba8387731a7b9ed0336b6dfb2c8bd5950f4379b697c",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:08.545Z"
+      },
+      "io320_b1a_crankcase_tappet_guides.step": {
+        "drive_id": "1pJrRANFaEU3CJkz_G19wOaaO4gXRiYog",
+        "bytes": 14871742,
+        "sha256": "2fec52bee4161798cd06b6c4c6e285f592789a846b69fe8d03056956615551f6",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:24:56.177Z"
+      },
+      "io320_b1a_crankcase_tappet_guides.glb": {
+        "drive_id": "17Q33mw2L5YvwF90T51Nk576kK-eFsB9_",
+        "bytes": 2945316,
+        "sha256": "47f2d47165d03e394ca795b1bbd6cad2f4a99bd3df31df0dc8d340b7e90aa9f3",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:25:21.605Z"
+      },
+      "io320_b1a_tappet_and_pushrod_review.pdf": {
+        "drive_id": "1p_G5j9f3J6_FzxT2GWDmkbxL-khG3vXt",
+        "bytes": 1037655,
+        "sha256": "9f48a281215cfc5c08b832610da22b5943d6d390e4c98bb1acaaa8d6b3f5aedf",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:27:19.452Z"
+      },
+      "io320_b1a_tappet_core_review.glb": {
+        "drive_id": "1rEHj6TmHaYK0DmSNSHfBYj4LDdnwUaob",
+        "bytes": 14889100,
+        "sha256": "4daef904f25933c22c2f8be7ab316b0e54925016bb83d797870e2592be360584",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:00.490Z"
+      },
+      "io320_b1a_tappet_photo_measurements.zip": {
+        "drive_id": "1iRwOr6KIUzmEKTKP2me_bTCrWBG-aFQR",
+        "bytes": 5984305,
+        "sha256": "5c34f8c5d9035616a541f9291961c07d378489d6718158bbdec8a7eae236b5f6",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:28:26.898Z"
+      },
+      "io320_b1a_clearance_review.glb": {
+        "drive_id": "1FdSdYvH7vsMdSDcOQ2A3tgregF1ZXt8c",
+        "bytes": 28740144,
+        "sha256": "5f2bcd9abee084235df333753d1581cdb459846c3542f09fc8f6ec1aa28f9e40",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:50:45.506Z"
+      },
+      "io320_b1a_cylinder_clearance_review.step": {
+        "drive_id": "1k0nA-Oy6hH3Fjvh56j_JUngpaprcYF2B",
+        "bytes": 11115990,
+        "sha256": "ec7da46f745a16d8e4aafd955264a36dbdb5d1124d788c7a4c75209440a7c08c",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:46:53.259Z"
+      },
+      "io320_b1a_clearance_comparison.pdf": {
+        "drive_id": "1olquuYX4WrYxk65LbYtaNsGYZW0ULvNS",
+        "bytes": 402322,
+        "sha256": "0f427a139808993d5f684bb3b80a56102c723bd9246954b7a6b1890d4019d1cd",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-28T16:50:51.927Z"
+      },
+      "io320_b1a_360_cutaway.mp4": {
+        "drive_id": "1HnrEpe9uE5PrDIct1ovelfTHXa7iI4aY",
+        "bytes": 6052843,
+        "sha256": "e93c1ca39707e10a48a65c7894677f9247c769b2a5568759d55dc1748de4bb71",
+        "mime_type": "video/mp4",
+        "status": "draft",
+        "updated_utc": "2026-11-29T00:55:53.640Z"
+      }
+    },
+    "Oil_Sump_and_Accessory_Housing_Codex": {
+      "io320_b1a_oil_sump_accessory_rev01.step": {
+        "drive_id": "1kIBFPL8Ipwe4G8ZvPGQEa9tfIYU3vEKF",
+        "bytes": 10688341,
+        "sha256": "9796d084749e6da997d5b24f22b5c14e5c31d88a0b689d6c32a7047ce39505c2",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_rev01.glb": {
+        "drive_id": "1AKx6MsJGKP72R9oxiTCnmEzU-VFnypew",
+        "bytes": 2843008,
+        "sha256": "0a10b3366752919874100ef7705d57cfaad0ebb50477ddadd96b25b8bbba0ff9",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_review.pdf": {
+        "drive_id": "1X8c6kNmOli51c1XhYyD6nKqLwJ5oqbDR",
+        "bytes": 3709257,
+        "sha256": "bfe488cc67f8e560b24a0104bd9eadf44034a4b49d47d5e29a80f99586c29b99",
+        "mime_type": "application/pdf",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "io320_b1a_oil_sump_accessory_qa.json": {
+        "drive_id": "1szc5T38tmX45PHA2zLi5izy4M8xMziYR",
+        "bytes": 1036,
+        "sha256": "1dc7706927272f71e52ed538289e6be6ad9b147a83c504718994b4147782ed39",
+        "mime_type": "application/json",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
+      },
+      "07_oil_sump_accessory_housing.md": {
+        "drive_id": "1RFfs_1l7t_wpbnZetnK49uwdRI3Kdint",
+        "bytes": 7352,
+        "sha256": "587ea217f9421beaa4a93df80808275cdfbf5520f3853a55936dcf3ebfb94631",
+        "mime_type": "text/markdown",
+        "status": "draft",
+        "updated_utc": "2026-11-29T01:30:32Z"
       }
     },
     "Crankshaft_and_Camshaft": {
@@ -389,5 +1194,5 @@
       }
     }
   },
-  "updated_utc": "2026-11-27T07:49:29Z"
+  "updated_utc": "2026-11-29T01:30:32Z"
 }
