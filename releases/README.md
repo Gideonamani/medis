@@ -1,0 +1,52 @@
+# Releases
+
+A release here is a **record**: which commit and toolchain produced which files, what they weigh, whether the checks
+passed, and where the published copies live. The files themselves are never in Git; they live in Google Drive.
+
+```text
+releases/
+├── README.md          this file
+├── web-budget.json    the size limits every published model must meet
+├── plans/             what a release should contain (input)
+└── <id>.json          the descriptor of a finished release (output, committed)
+```
+
+## Making a release
+
+```bash
+# 1. Export each model with cad and note where the .glb is (cad model export, or document.export("x.glb")).
+# 2. Describe the release in releases/plans/<id>.json:
+#      {"id": "io320-web-0.1.0", "title": "...", "engine_id": "lycoming_io320_b1a",
+#       "assets": [{"name": "slick_4373_assembled", "role": "magneto", "evidence": "illustrative",
+#                   "source_glb": "/path/to/slick_4373_assembled.glb"}]}
+# 3. Run the checks, then build the descriptor. This optimizes every GLB and measures it against the budget.
+python scripts/ci_checks.py --out build/ci
+python scripts/release_descriptor.py new --plan releases/plans/io320-web-0.1.0.json \
+    --out build/releases/io320-web-0.1.0 --ci-results build/ci/ci-results.json
+# 4. Upload build/releases/<id>/*.glb.gz (and the .glb fallback) to Drive, then put the Drive file IDs in the descriptor.
+# 5. Check it, including the files on disk:
+python scripts/release_descriptor.py verify releases/io320-web-0.1.0.json --files build/releases/io320-web-0.1.0
+```
+
+`new` always writes `"release_allowed": false`. A person changes it to `true` after checking the Drive upload and the model.
+`verify` refuses `true` unless the descriptor proves it: a Drive ID on every transfer file, every check passed, every asset
+inside the budget, and every optimization proven exact.
+
+## What the numbers mean
+
+`web-budget.json` has two limits. **Transfer** is the gzip file a browser downloads; **decoded** is the `.glb` after
+unpacking, which the browser parses and uploads to the GPU. They are starting points taken from the largest models
+4212PistonEngine already serves, to be tuned after a check on a real phone.
+
+The optimizer (`tools/web-export/`) is 4212PistonEngine's, copied unchanged and pinned in
+`tools/web-export/provenance.json`. It welds and shares identical data without changing a triangle, rounds positions
+to about 2 micrometres on a 300 mm part, and proves that the packed file decodes to exactly what it packed. A GLB that
+cannot meet the budget this way needs a lighter export (coarser tessellation, fewer parts), not a bigger budget.
+
+## Handing a release to 4212PistonEngine
+
+The descriptor is the input, not the whole job. 4212PistonEngine also needs, on its side: a contract JSON for the model
+(`asset_sha256`, `parts`, `scope`, `motions`), an entry in `src/data/models.json`, the Drive file recorded in
+`docs/drive-asset-manifest.json` with its size and SHA-256, a preview image, and its own `npm run lint`, `npm test`,
+`npm run build` and `npm run e2e`. Its rules for labelling unsupported geometry as illustrative apply: the `evidence`
+field on each asset here is what that label is built from.

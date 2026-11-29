@@ -1,0 +1,178 @@
+"""Release descriptors must not be able to claim more than they prove.
+
+No Node and no CAD runtime: the optimizer is replaced with a stub, so these tests check the descriptor logic only.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from scripts import export_web, release_descriptor as rd
+
+MIB = export_web.MIB
+BUDGET = {"transfer_mib_max": 16, "decoded_mib_max": 40}
+COMMIT = "a" * 40
+DIGEST = "b" * 64
+
+
+def good() -> dict:
+    return {
+        "schema": rd.SCHEMA, "id": "io320-web-0.0.1", "engine_id": "lycoming_io320_b1a", "source_commit": COMMIT,
+        "assets": [{
+            "name": "slick_4373_assembled", "role": "magneto", "evidence": "illustrative",
+            "web": {"glb": {"file": "a.glb", "bytes": 5 * MIB, "sha256": DIGEST, "drive_id": None},
+                    "gzip": {"file": "a.glb.gz", "bytes": 2 * MIB, "sha256": DIGEST, "drive_id": None}},
+            "optimizer": {"roundTripExact": True, "trianglesUnchanged": True, "positionErrorRelativeToModel": 1e-6},
+            "budget": {"passed": True, "violations": []},
+        }],
+        "validation": {"passed": True}, "release_allowed": False,
+    }
+
+
+def allowed() -> dict:
+    d = good()
+    d["release_allowed"] = True
+    d["assets"][0]["web"]["gzip"]["drive_id"] = "drive-file-id"
+    return d
+
+
+class Validate(unittest.TestCase):
+    def problems(self, descriptor):
+        return rd.validate(descriptor, BUDGET)
+
+    def test_a_consistent_unreleased_descriptor_has_no_problems(self):
+        self.assertEqual(self.problems(good()), [])
+
+    def test_a_properly_released_descriptor_has_no_problems(self):
+        self.assertEqual(self.problems(allowed()), [])
+
+    def test_structural_mistakes_are_named(self):
+        for mutate, expected in [
+            (lambda d: d.update(schema="x"), "schema"),
+            (lambda d: d.update(id="Bad Id"), "id must"),
+            (lambda d: d.update(engine_id="no_such_engine"), "engine_id"),
+            (lambda d: d.update(source_commit="abc123"), "40-character"),
+            (lambda d: d.update(assets=[]), "at least one asset"),
+            (lambda d: d["assets"][0].update(role="gadget"), "role must"),
+            (lambda d: d["assets"][0].update(evidence="guess"), "evidence must"),
+            (lambda d: d["assets"][0]["web"]["glb"].update(sha256="zz"), "SHA-256"),
+            (lambda d: d["assets"][0]["web"]["gzip"].update(bytes=0), "positive bytes"),
+        ]:
+            with self.subTest(expected=expected):
+                d = copy.deepcopy(good())
+                mutate(d)
+                self.assertTrue(any(expected in p for p in self.problems(d)), self.problems(d))
+
+    def test_duplicate_asset_names_are_rejected(self):
+        d = good()
+        d["assets"].append(copy.deepcopy(d["assets"][0]))
+        self.assertTrue(any("unique" in p for p in self.problems(d)))
+
+    def test_an_optimization_that_was_not_proven_exact_is_rejected(self):
+        d = good()
+        d["assets"][0]["optimizer"]["roundTripExact"] = False
+        self.assertTrue(any("not proven exact" in p for p in self.problems(d)))
+
+    def test_a_budget_claim_that_disagrees_with_the_sizes_is_caught(self):
+        d = good()
+        d["assets"][0]["web"]["gzip"]["bytes"] = 30 * MIB  # recorded over budget, but claims to have passed
+        self.assertTrue(any("budget.passed disagrees" in p for p in self.problems(d)))
+
+    def test_release_cannot_be_allowed_for_an_over_budget_asset_even_if_honest_about_it(self):
+        d = allowed()
+        d["assets"][0]["web"]["gzip"]["bytes"] = 30 * MIB
+        d["assets"][0]["budget"]["passed"] = False
+        self.assertTrue(any("release_allowed is true but transfer" in p for p in self.problems(d)))
+
+    def test_release_cannot_be_allowed_without_a_drive_id(self):
+        d = allowed()
+        d["assets"][0]["web"]["gzip"]["drive_id"] = None
+        self.assertTrue(any("no Drive ID" in p for p in self.problems(d)))
+
+    def test_release_cannot_be_allowed_when_validation_failed(self):
+        d = allowed()
+        d["validation"]["passed"] = False
+        self.assertTrue(any("validation did not pass" in p for p in self.problems(d)))
+
+    def test_release_allowed_must_be_a_real_boolean(self):
+        d = good()
+        d["release_allowed"] = "yes"
+        self.assertTrue(any("must be true or false" in p for p in self.problems(d)))
+
+
+class VerifyFiles(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.descriptor = good()
+        for kind, name, data in (("glb", "a.glb", b"glb-bytes"), ("gzip", "a.glb.gz", b"gzip-bytes")):
+            (self.dir / name).write_bytes(data)
+            self.descriptor["assets"][0]["web"][kind] = {"file": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "drive_id": None}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_matching_files_pass(self):
+        self.assertEqual(rd.verify_files(self.descriptor, self.dir), [])
+
+    def test_a_changed_file_is_caught(self):
+        (self.dir / "a.glb").write_bytes(b"glb-bytez")
+        self.assertTrue(any("does not match" in p for p in rd.verify_files(self.descriptor, self.dir)))
+
+    def test_a_missing_file_is_caught(self):
+        (self.dir / "a.glb.gz").unlink()
+        self.assertTrue(any("is missing" in p for p in rd.verify_files(self.descriptor, self.dir)))
+
+
+class Build(unittest.TestCase):
+    def test_build_records_hashes_and_never_allows_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source = tmp / "model.glb"
+            source.write_bytes(b"source-bytes")
+
+            def fake_optimize(src, out_dir, name, budget=None):
+                glb, gz = out_dir / f"{name}.glb", out_dir / f"{name}.glb.gz"
+                out_dir.mkdir(parents=True, exist_ok=True)
+                glb.write_bytes(b"glb-data"); gz.write_bytes(b"gz-data")
+                return {"glb_path": str(glb), "gzip_path": str(gz), "budget_violations": [], "roundTripExact": True,
+                        "trianglesUnchanged": True, "positionErrorRelativeToModel": 1e-6, "normalErrorDegrees": 0.01,
+                        "verticesBefore": 10, "verticesAfter": 9, "triangles": 5}
+
+            plan = {"id": "io320-test-0.0.1", "engine_id": "lycoming_io320_b1a",
+                    "assets": [{"name": "model", "role": "component", "evidence": "reconstructed", "source_glb": str(source)}]}
+            ci = {"passed": True, "toolchain": {"cad": "0.11.20"}, "checks": [{"name": "x", "outcome": "pass"}]}
+            with mock.patch.object(export_web, "optimize", fake_optimize):
+                descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=ci)
+
+        json.dumps(descriptor)  # must serialise
+        self.assertFalse(descriptor["release_allowed"])
+        self.assertEqual(descriptor["assets"][0]["web"]["glb"]["sha256"], hashlib.sha256(b"glb-data").hexdigest())
+        self.assertEqual(descriptor["assets"][0]["source"]["sha256"], hashlib.sha256(b"source-bytes").hexdigest())
+        self.assertTrue(descriptor["validation"]["passed"])
+        self.assertEqual(rd.validate(descriptor, descriptor["budget"]), [])
+
+    def test_a_build_without_ci_results_does_not_claim_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            source = tmp / "m.glb"
+            source.write_bytes(b"x")
+            report = {"glb_path": str(tmp / "o.glb"), "gzip_path": str(tmp / "o.glb.gz"), "budget_violations": [], "roundTripExact": True,
+                      "trianglesUnchanged": True, "positionErrorRelativeToModel": 0, "normalErrorDegrees": 0,
+                      "verticesBefore": 1, "verticesAfter": 1, "triangles": 1}
+            (tmp / "o.glb").write_bytes(b"a"); (tmp / "o.glb.gz").write_bytes(b"b")
+            plan = {"id": "t-0.0.1", "engine_id": "lycoming_io320_b1a",
+                    "assets": [{"name": "m", "role": "component", "evidence": "reconstructed", "source_glb": str(source)}]}
+            with mock.patch.object(export_web, "optimize", lambda *a, **k: report):
+                descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=None)
+        self.assertFalse(descriptor["validation"]["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
