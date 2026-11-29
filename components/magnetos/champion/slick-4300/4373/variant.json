@@ -1,0 +1,30 @@
+{
+  "id": "champion:4373",
+  "category": "magnetos",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "Slick 4300",
+  "model": "Champion Slick 4373",
+  "part_number": "4373",
+  "aliases": [],
+  "model_status": "modeled",
+  "drive_folder_id": "1YzOoDT6Zq9Dfp7C0wPpHQIFDBXo0TGLV",
+  "reference_folder_id": "1cquLXEfXjKLtrFLN2abY8cXQaVHhPiIh",
+  "dossier": "engines/lycoming_io320_b1a/research/02_slick_4373_magneto.md",
+  "identity_source": {
+    "publication": "Champion L-1363J",
+    "locator": "§11.2 sheet 2, 4373 model column",
+    "url": "https://drive.google.com/file/d/1XtMaJgcj1_Zw7y9J39wtW7edI2oiK-sP/view"
+  },
+  "local_frame": {
+    "units": "mm",
+    "origin": "Shaft center at mounting face",
+    "positive_z": "From drive end toward harness"
+  },
+  "interfaces": {
+    "mount": {"type": "mechanical", "geometry": "reconstructed"},
+    "drive": {"type": "rotational", "form": "Impulse-coupled shaft", "geometry": "reconstructed"},
+    "p_lead": {"type": "electrical", "form": "Ground terminal"},
+    "high_voltage_outputs": {"type": "electrical", "count": 4, "cylinder_mapping": null}
+  }
+}

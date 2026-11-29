@@ -1,0 +1,38 @@
+{
+  "id": "bendix:10-51360-37",
+  "category": "magnetos",
+  "manufacturer_id": "bendix",
+  "manufacturer": "Bendix",
+  "family": "S-20",
+  "model": "Bendix S-20 S4LN-21",
+  "part_number": "10-51360-37",
+  "aliases": ["LW-51360-37"],
+  "model_status": "modeled",
+  "drive_folder_id": "1rBbamk9C5IJFDYTg-318533h792bemUy",
+  "reference_folder_id": "1dlKTIizwlC4rI2uFwGYXIeJW6En7tCsu",
+  "dossier": "engines/lycoming_io320_b1a/research/03_bendix_s20_magneto.md",
+  "identity_source": {
+    "publication": "Lycoming PC-303",
+    "locator": "p. 4-3, model usage B",
+    "url": "https://drive.google.com/file/d/1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F/view"
+  },
+  "local_frame": {
+    "units": "mm",
+    "origin": "Shaft center at mounting face",
+    "positive_z": "From drive end toward distributor"
+  },
+  "interfaces": {
+    "mount": {"type": "mechanical", "form": "Slotted dog-ear flange", "geometry": "reconstructed"},
+    "drive": {"type": "rotational", "form": "Impulse-coupled shaft", "geometry": "reconstructed"},
+    "p_lead": {"type": "electrical", "form": "Ground terminal"},
+    "high_voltage_outputs": {"type": "electrical", "count": 4, "cylinder_mapping": null}
+  },
+  "catalog": {
+    "adapter": "components.catalogs.bendix_s20_pc303",
+    "source": {
+      "publication": "Lycoming PC-303",
+      "locator": "Figure 24, pp. 4-3 to 4-6, model usage B",
+      "url": "https://drive.google.com/file/d/1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F/view"
+    }
+  }
+}

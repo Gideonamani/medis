@@ -1,0 +1,27 @@
+{
+  "engine_id": "lycoming_io320_b1a",
+  "id": "pc303-bendix",
+  "title": "IO-320-B1A historical PC-303 Bendix pair",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-303",
+      "locator": "p. 4-1, Figure 23 parts table, IO-320-B1A column, refs. 1, 4, 5, 7 and 12 to 15",
+      "url": "https://drive.google.com/file/d/1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F/view"
+    }
+  ],
+  "effectivity": "The PC-303 IO-320-B1A column specifies two LW-51360-37 units. Aircraft-specific applicability and installation geometry require separate verification.",
+  "stations": {
+    "magneto_left": {"variant_id": "bendix:10-51360-37", "release": "0.2.0", "placement": "unverified"},
+    "magneto_right": {"variant_id": "bendix:10-51360-37", "release": "0.2.0", "placement": "unverified"}
+  },
+  "installation_parts": [
+    {"part_number": "61665", "name": "Impulse-coupling magneto gear", "quantity": 2},
+    {"part_number": "62224", "name": "Magneto and adapter gasket", "quantity": 4},
+    {"part_number": "LW-12706", "name": "Impulse-coupling magneto adapter", "quantity": 2},
+    {"part_number": "STD-1727", "name": "Plain magneto mounting washer", "quantity": 4},
+    {"part_number": "STD-475", "name": "Internal lock washer", "quantity": 4},
+    {"part_number": "STD-1410", "name": "Plain magneto mounting nut", "quantity": 4},
+    {"part_number": "LW-52305-1", "name": "Magneto ground terminal kit", "quantity": 2}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "variant_id": "bendix:10-51360-37",
+  "version": "0.1.0",
+  "source_commit": "d73b4b72a8b48ab6ebd35a29de82b659c6886503",
+  "drive_folder_id": "13Ta4WcJNPZPERVyhczJA4by4qa-xkCVv",
+  "build_entrypoint": "engines/lycoming_io320_b1a/subassemblies/bendix_s20_models.py",
+  "stage": "educational",
+  "verification": "Initial assembled and Figure 24 exploded study. Both GLBs reopened and STEP reimported.",
+  "artifacts": {
+    "bendix_s20_assembled_review.png": {
+      "drive_id": "1d1uwsvKvIbU9ImLP7ZKGlLGtCihEVkZD",
+      "sha256": "e58d1426e13b3ad9c6d8700242cbe558812d4cb11bd8e0eeb49c188306704c71",
+      "bytes": 1172925
+    },
+    "bendix_s20_assembled.glb": {
+      "drive_id": "1tMTv36W10mQLgwjNOFkmDZ4pBDHh11Vc",
+      "sha256": "2bcb8d482d1d075d38820d7e409ff5bd04bc18732aa68533a500b3ef211a8fb9",
+      "bytes": 5371040
+    },
+    "bendix_s20_assembled.step": {
+      "drive_id": "1KTbnhtxhvWVZh6hJXm2Zvlf84GNwk6ZJ",
+      "sha256": "20cd501d3978705e72365272dfa749ebf5fa0f485ea118c75359341d0990b774",
+      "bytes": 4849977
+    },
+    "bendix_s20_figure_24_annotated.png": {
+      "drive_id": "1RAxOEEcd06e660gRVimkbTFn13CJp2p0",
+      "sha256": "fe81f0e9ecf2df8415bccaa4e45eeea3401588c8122558623532681ed75bd0e5",
+      "bytes": 375963
+    },
+    "bendix_s20_figure_24_comparison.png": {
+      "drive_id": "1fUAu7lvkJ69n5tY9-5MWtexr2Ib95oyB",
+      "sha256": "3824cd6d73ac650520824095c4c47516610facb2f1aa74a73b3fd260db09ad7b",
+      "bytes": 458574
+    },
+    "bendix_s20_figure_24.glb": {
+      "drive_id": "1juY_jFJwBC1_f8f5OSL5NiVPTEQ5VOb4",
+      "sha256": "1fd4a1ff431fd649296cb401736089bff8a2e0b91bca5ebe402875cbfc2ad27b",
+      "bytes": 5881076
+    },
+    "bendix_s20_pc303_crosswalk.csv": {
+      "drive_id": "130D6HW3MlrizNs9FPcYThOpteQyP3Yyx",
+      "sha256": "d834751daa7657e119b17129e9a91f0bd06d70bc2d89471d48411dcde2ba58b9",
+      "bytes": 2932
+    }
+  }
+}
