@@ -66,6 +66,7 @@ CHECKS: tuple[Check, ...] = (
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),
     Check("firewall-forward", (PY, "scripts/check_firewall_forward.py", "{out}/firewall_forward"), "cad"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
+    Check("motion-inspector", (PY, "scripts/check_motion_inspector.py"), "node"),
     Check(
         "build-cylinder-assembly",
         (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.cylinder_assembly", "build_cylinder_assembly"),

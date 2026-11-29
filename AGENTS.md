@@ -35,6 +35,13 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
    - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.
    - For component deliverables, use [the component assembly archive skill](skills/component-assembly-archive/SKILL.md) and record verified Drive links with the release.
 
+6. **Definition of Complete (Mandatory for Every Model)**
+   - A model made here is **complete** only when its web GLB carries three baked glTF animation clips that really move parts: **`Operating mechanism`** (it working), **`Exploded overview`** (it coming apart, in stages) and **`Reassembly overview`** (the collapse: it going back together). The names are exact: the 4212PistonEngine viewer binds clips to the contract's motions by name.
+   - This is measured, not claimed. `python scripts/release_descriptor.py new` reopens the finished GLB, measures every clip (`tools/web-export/inspect_motion.mjs`) and records the result; an empty or frozen clip does not count. `verify` refuses `release_allowed: true` unless every asset is complete (`releases/completeness.json` holds the thresholds).
+   - The only exception is a **written waiver** in the release plan (`"waivers": [{"requirement", "reason", "approved_by"}]`) for a part that genuinely has nothing to show, such as a gasket's operating motion. It names who approved it, and the status page keeps listing it as waived. "No time" and "later" are not reasons.
+   - `docs/STATUS.md` lists every released or planned model and component variant with its three clips. A model that is not complete there is not finished, whatever its geometry checks say.
+   - Plan for it from the start: a subassembly that cannot be exploded (no `EXPLODE_VECTOR`, parts fused into one solid) or cannot show its motion (the moving parts are not separate, labelled solids) needs a new design, not a late fix. Operating motion needs the moving parts exported: an exterior-only export of an engine cannot have a piston stroke.
+
 ## Design reflection
 
 After a research, modeling, or verification step, capture a short takeaway when a decision, failure, or finding would help the next assembly. Use the [design reflection template](docs/design-reflection-template.md) and link the evidence, check, or unresolved measurement from the component dossier or handoff. Carry the reusable practice into MEDIS and keep variant-specific evidence with the component.

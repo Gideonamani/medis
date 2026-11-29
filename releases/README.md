@@ -51,6 +51,38 @@ python scripts/release_descriptor.py new --plan releases/plans/io320-engines-web
 
 Without `--ci-results` the descriptor records `validation.passed: false`, which is honest: no checks were attached.
 
+## Completeness: operating, exploded and reassembly clips
+
+A model is complete only when its web GLB carries three baked glTF animation clips that really move parts:
+
+| Requirement | Clip name (exact) | Moves at least |
+|---|---|---|
+| operating | `Operating mechanism` | 1 part by 0.5 mm or 1 degree |
+| exploded | `Exploded overview` | 2 parts by 1 mm or 1 degree |
+| reassembly | `Reassembly overview` | 2 parts by 1 mm or 1 degree |
+
+The names are exact because the 4212PistonEngine viewer binds clips to the contract's motions by name (see its `oil-pump` and
+`hydraulic-tappet` studies). `releases/completeness.json` holds the thresholds. `new` reopens the optimized GLB with
+`tools/web-export/inspect_motion.mjs`, measures how far each part travels from its first keyframe, and records one verdict per
+requirement in the asset's `motion` block: `met`, `frozen` (the clip exists but moves too little), `missing` or `waived`.
+
+```bash
+python scripts/release_descriptor.py motion releases/io320-web-0.1.0.json --files build/releases/io320-web-0.1.0   # measure again, or back-fill
+python scripts/release_descriptor.py verify releases/io320-web-0.1.0.json --files build/releases/io320-web-0.1.0    # also reopens the file
+```
+
+`validate` recomputes every verdict from the recorded numbers, so a descriptor cannot be hand-edited to say `met`, and `verify
+--files` measures the file again. A descriptor with an incomplete asset is a valid draft; `release_allowed: true` is refused.
+
+A part with genuinely nothing to show can be waived in the plan, one requirement at a time:
+
+```json
+"waivers": [{"requirement": "operating", "reason": "A gasket is a static seal: it has no operating motion to show.", "approved_by": "Gideonamani"}]
+```
+
+A waiver needs a reason of at least 30 characters and a named approver. It never makes a missing clip present: the descriptor and
+`docs/STATUS.md` keep showing it as `waived`.
+
 ## What the numbers mean
 
 `web-budget.json` has two limits. **Transfer** is the gzip file a browser downloads; **decoded** is the `.glb` after

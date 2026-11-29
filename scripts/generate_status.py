@@ -5,7 +5,8 @@
     python scripts/generate_status.py --check    # exit 1 if docs/STATUS.md is stale (CI runs this)
 
 Everything is derived from committed files: the component registry, each engine's ``spec.py`` evidence claims, its
-configurations, its ``drive_manifest.json`` and the web budget in ``releases/web-budget.json``. There are no dates or commit
+configurations, its ``drive_manifest.json``, the web budget in ``releases/web-budget.json`` and the release descriptors and plans
+(which models have the operating, exploded and reassembly clips baked in). There are no dates or commit
 hashes, so the output only changes when the project does. It reports what exists; it does not judge fidelity.
 """
 
@@ -26,6 +27,8 @@ from components.registry import Library  # noqa: E402
 
 OUT = ROOT / "docs" / "STATUS.md"
 BUDGET = ROOT / "releases" / "web-budget.json"
+RELEASES = ROOT / "releases"
+CLIP_KEYS = ("operating", "exploded", "reassembly")
 MIB = 1048576
 EVIDENCE_ORDER = ["documented", "derived", "measured", "reconstructed", "illustrative", "unresolved"]
 
@@ -105,6 +108,52 @@ def library_section(lib: Library) -> str:
     return f"## Component library\n\n{variants}\n\n{configs}"
 
 
+def completeness_section(lib: Library) -> tuple[str, list[str]]:
+    """Which models are complete: operating, exploded and reassembly clips baked into the web GLB (releases/completeness.json)."""
+    policy = json.loads((RELEASES / "completeness.json").read_text(encoding="utf-8"))
+    names = {key: policy["requirements"][key]["clip"] for key in CLIP_KEYS}
+    rows, incomplete, complete_variants, release_ids = [], [], set(), set()
+    for path in sorted(RELEASES.glob("*.json")):
+        if path.name in ("web-budget.json", "completeness.json"):
+            continue
+        descriptor = json.loads(path.read_text(encoding="utf-8"))
+        release_ids.add(descriptor["id"])
+        for asset in descriptor["assets"]:
+            motion = asset.get("motion")
+            cells = [motion["requirements"][k]["status"] if motion else "not measured" for k in CLIP_KEYS]
+            done = bool(motion and motion["complete"])
+            rows.append([f"`{descriptor['id']}`", f"`{asset['name']}`", *cells, "yes" if done else "**no**"])
+            if done and asset.get("variant_id"):
+                complete_variants.add(asset["variant_id"])
+            if not done:
+                incomplete.append(f"`{asset['name']}` ({descriptor['id']})")
+    for path in sorted((RELEASES / "plans").glob("*.json")):
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        if plan["id"] in release_ids:
+            continue
+        for item in plan["assets"]:
+            rows.append([f"`{plan['id']}` (plan, not built)", f"`{item['name']}`", "not built", "not built", "not built", "**no**"])
+            incomplete.append(f"`{item['name']}` (plan {plan['id']}, not built)")
+    variants = []
+    for ident, record in sorted(lib.variants.items()):
+        if record["model_status"] != "modeled":
+            continue
+        done = ident in complete_variants
+        variants.append([f"`{ident}`", record["category"], "yes" if done else "**no**"])
+        if not done:
+            incomplete.append(f"`{ident}` (component variant: no complete web release)")
+    text = ("## Completeness\n\n"
+            "A model is complete only when its web GLB carries three baked animation clips that really move parts: "
+            + ", ".join(f"**{names[k]}**" for k in CLIP_KEYS)
+            + ". Each is measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). "
+            "`waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.\n\n"
+            + table(["Release", "Asset", *[names[k] for k in CLIP_KEYS], "Complete"], rows))
+    if variants:
+        text += "\n\nModeled component variants (complete when a complete release asset carries their `variant_id`):\n\n" + table(
+            ["Variant", "Category", "Complete"], variants)
+    return text, incomplete
+
+
 def drive_section(budget: dict) -> tuple[str, list[tuple[str, str, int]]]:
     rows, over = [], []
     for d in engine_dirs():
@@ -125,8 +174,11 @@ def drive_section(budget: dict) -> tuple[str, list[tuple[str, str, int]]]:
             "never in Git; these are the manifest's records.\n\n" + body), over
 
 
-def gaps_section(lib: Library, over: list[tuple[str, str, int]], budget: dict) -> str:
+def gaps_section(lib: Library, over: list[tuple[str, str, int]], budget: dict, incomplete: list[str]) -> str:
     items = []
+    if incomplete:
+        items.append(f"{len(incomplete)} model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): "
+                     + ", ".join(incomplete))
     catalog_only = sorted(i for i, r in lib.variants.items() if r["model_status"] == "catalog_only")
     if catalog_only:
         items.append("Catalog-only variants (an identity record, no model): " + ", ".join(f"`{i}`" for i in catalog_only))
@@ -147,12 +199,13 @@ def build() -> str:
     lib = Library(ROOT)
     budget = json.loads(BUDGET.read_text(encoding="utf-8"))
     drive, over = drive_section(budget)
+    completeness, incomplete = completeness_section(lib)
     header = ("# Project status\n\n"
               "> Generated by `python scripts/generate_status.py` from the files in this repository. Do not edit it by hand: "
               "CI fails when it is stale. Change the sources (registry, `spec.py`, manifests) and regenerate.\n\n"
               f"Web budget for published models: {budget['transfer_mib_max']} MiB transfer (gzip), "
               f"{budget['decoded_mib_max']} MiB decoded (`releases/web-budget.json`).")
-    sections = [header, engines_section(), evidence_section(), library_section(lib), drive, gaps_section(lib, over, budget)]
+    sections = [header, engines_section(), evidence_section(), library_section(lib), completeness, drive, gaps_section(lib, over, budget, incomplete)]
     return "\n\n".join(sections) + "\n"
 
 
