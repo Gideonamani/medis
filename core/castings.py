@@ -104,6 +104,10 @@ def cyl_along(p0, p1, d: float):
     return locate(c, vp0, v)
 
 
+def cyl_z(z0: float, z1: float, d: float, x: float = 0.0, y: float = 0.0):
+    return cyl_along((x, y, z0), (x, y, z1), d)
+
+
 def cyl_x(x0: float, x1: float, d: float, y: float = 0.0, z: float = 0.0):
     """Cylinder aligned with world X between axial stations `x0` and `x1`."""
     lo, hi = (x0, x1) if x0 <= x1 else (x1, x0)

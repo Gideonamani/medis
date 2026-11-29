@@ -226,6 +226,19 @@ ACCESSORY_SUMP_BOLT_XY = (
 )
 REAR_CASTING_GASKET = 0.65  # illustrative compressed thickness; PC-303 Figs. 9 and 37
 
+# The 76112 and 74513 geometry and accessory fit share the same rear pad datums.
+X_ACCESSORY_BACK = X_CRANKCASE_REAR - REAR_CASTING_GASKET - S.accessory_housing_depth
+MAGNETO_MOUNTS_YZC = (
+    (S.accessory_mag_center_spacing / 2.0, -9.0, 25.0),
+    (-S.accessory_mag_center_spacing / 2.0, -13.0, -25.0),
+)
+VACUUM_MOUNT_YZ = (-55.0, 108.0)
+GOVERNOR_MOUNT_YZ = (-56.0, -105.0)
+FUEL_PUMP_MOUNT_YZ = (59.0, -105.0)
+OIL_SCREEN_MOUNT_YZ = (0.0, 55.0)
+X_SERVO_AFT_FACE = X_CRANKCASE_REAR - S.sump_aft_extension - 20.0
+Z_SERVO_AXIS = SUMP_FLANGE_Z - 78.0
+
 # Split-seam perimeter clamp bolts (PC-O-320-B1A Fig 6 & PC-303 Fig 8)
 TOP_SPINE_BOLT_XS: tuple[float, ...] = (-127.0, -189.0, -250.0, -311.0, -374.0, -445.0)
 LIFTING_STRAP_BOLT_X = -311.0               # 60803 lifting eye over Center Main Bulkhead
