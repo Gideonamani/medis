@@ -87,7 +87,8 @@
     "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj",
     "PA30_9525_Accessory_Fit_Codex": "18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM",
     "PA30_Parametric_Routing_and_Finish_Codex": "1Kov7VgdlhIYuutT1AMYbNEmhQIsZVbFQ",
-    "PA30_Nacelle_Component_Studies_Codex": "1sh_8vFqw21_lwk4L739RFljNFJRRkhia"
+    "PA30_Nacelle_Component_Studies_Codex": "1sh_8vFqw21_lwk4L739RFljNFJRRkhia",
+    "PA30_and_C172P_Powerplant_Studies_Codex": "1mVLUxov16jOWIYNa6h34BtzFlhSjBX3E"
   },
   "artifacts": {
     "Research_Photos": {
@@ -1348,7 +1349,49 @@
         "status": "draft",
         "updated_utc": "2026-11-29T09:13:59Z"
       }
+    },
+    "PA30_and_C172P_Powerplant_Studies_Codex": {
+      "lycoming_o320_d2j_engine_study.glb": {
+        "drive_id": "1bZbfh9FkLdER_s_tIsyvigz_9xAiX7ZD",
+        "bytes": 22658728,
+        "sha256": "650ad506a595bdae195857ba96f7b2c68ebd0f8a8b2f462fc63bcb64529ba2da",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T11:22:30Z"
+      },
+      "c172p_17274010_o320_d2j_powerplant.glb": {
+        "drive_id": "1PyOPwTXSOtIeYnocRnIPTKdvrVqtZd3W",
+        "bytes": 24206724,
+        "sha256": "d0abdef017bdd8f2def700d2e224f12134f07e1eb256d074bcc9de41beee202b",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T11:22:30Z"
+      },
+      "pa30_30-1231_io320_b1a_left_powerplant.glb": {
+        "drive_id": "1gmm4I21zD_qE7AIpzrXLkcaZwKQSvP3_",
+        "bytes": 29570856,
+        "sha256": "5acc84c3519cfcd1b67d5bd5e15a701c4ae6689650f82655557f31ba85ed9acb",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T11:22:30Z"
+      },
+      "firewall_forward_review_views.png": {
+        "drive_id": "1fDvR6GmE38ttz6jeFbRkDS7HNRzqcSoX",
+        "bytes": 1307031,
+        "sha256": "7c3f712cfeb076dc04defb38351c98b74c7a62e8fdebb8f59afbe08337caa946",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T11:22:30Z"
+      },
+      "firewall_forward_cad_and_medis.zip": {
+        "drive_id": "1J1_lOSLXAeDnz3zuYYz1tV_HnODaVkNU",
+        "bytes": 12427324,
+        "sha256": "f9bb113fa877a895e059ec9edd8db778f5f685851d200bef694646d95b9f5ec6",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-29T11:22:30Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T09:13:59Z"
+  "updated_utc": "2026-11-29T11:22:30Z"
 }
