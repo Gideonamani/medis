@@ -86,7 +86,8 @@
     "Crankshaft_and_Camshaft": "1fm-rHU1BabnwKqLARlWlymYRpc1cggEW",
     "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj",
     "PA30_9525_Accessory_Fit_Codex": "18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM",
-    "PA30_Parametric_Routing_and_Finish_Codex": "1Kov7VgdlhIYuutT1AMYbNEmhQIsZVbFQ"
+    "PA30_Parametric_Routing_and_Finish_Codex": "1Kov7VgdlhIYuutT1AMYbNEmhQIsZVbFQ",
+    "PA30_Nacelle_Component_Studies_Codex": "1sh_8vFqw21_lwk4L739RFljNFJRRkhia"
   },
   "artifacts": {
     "Research_Photos": {
@@ -1313,7 +1314,41 @@
         "status": "draft",
         "updated_utc": "2026-11-29T06:53:14Z"
       }
+    },
+    "PA30_Nacelle_Component_Studies_Codex": {
+      "pa30_nacelle_component_studies.zip": {
+        "drive_id": "1lq_3Ww7vcM-quC1XUKbzq7BwipUn8DQr",
+        "bytes": 2618648,
+        "sha256": "855d27bf1dca11f641d4bbd61f763d1a59aea61dcdc0f05826e10607fdd4c580",
+        "mime_type": "application/zip",
+        "status": "draft",
+        "updated_utc": "2026-11-29T09:13:59Z"
+      },
+      "pa30_nacelle_component_views.png": {
+        "drive_id": "14y-MA4QNGN5_hTiEsAV-Rhxvd9y9oh44",
+        "bytes": 379533,
+        "sha256": "0fc54f4ec25c54c5a5222c1efe15b9a62a0b3c970ac3e68a2d9a6465f7fb2058",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T09:13:59Z"
+      },
+      "pa30_nacelle_layout_reference.png": {
+        "drive_id": "1b9xGqEA0mWu-R0bAI6ReBRyh-rw0AH04",
+        "bytes": 446317,
+        "sha256": "9d51150d6fdb431bf855bc74dce23a9eba881fd54e8536e3828154b7d5d7307d",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T09:13:59Z"
+      },
+      "12_pa30_nacelle_components.md": {
+        "drive_id": "1R9KnurN4Oe3B17fZDlTZimQRtlvC2Pnw",
+        "bytes": 10245,
+        "sha256": "3a558f2e7fefddd4f0b99ba5bc610c5a9295bc0283d480c071f621d43f22ff23",
+        "mime_type": "text/markdown",
+        "status": "draft",
+        "updated_utc": "2026-11-29T09:13:59Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T06:53:14Z"
+  "updated_utc": "2026-11-29T09:13:59Z"
 }

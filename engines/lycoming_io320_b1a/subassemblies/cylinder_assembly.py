@@ -165,6 +165,15 @@ def intake_connector():
     return bd.Vector(mouth) - bd.Vector(0, S.head_port_gasket_thickness, 0), bd.Vector(0, -1, 0)
 
 
+def exhaust_connector():
+    """Local gasket outlet, outward normal, and exhaust stud axes."""
+    x = VALVE_X[1]
+    _, mouth = _port_endpoints(x)
+    face_y = mouth[1] - S.head_port_gasket_thickness
+    holes = tuple(bd.Vector(bolt_x, face_y, bolt_z) for bolt_x, bolt_z in _port_bolt_centers(x))
+    return bd.Vector(mouth[0], face_y, mouth[2]), bd.Vector(0, -1, 0), holes
+
+
 def spark_connector(side):
     """Local plug terminal and lead approach direction."""
     inner, mouth = (bd.Vector(p) for p in _plug_path(side))

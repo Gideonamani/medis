@@ -81,6 +81,24 @@ SPEC: dict[str, Claim] = {
     "ignition_lead_od": mm_claim("ignition_lead_od", 5.2, ILL, "Illustrative shielded lead envelope"),
     "spark_terminal_reach": mm_claim("spark_terminal_reach", 38.5, ILL, "REM38E external packaging study above the modeled cylinder port"),
 
+    # PA-30 nacelle component studies. See research/12.
+    "airbox_od": mm_claim("airbox_od", 164, ILL, "Round PA-30 induction box envelope"),
+    "airbox_depth": mm_claim("airbox_depth", 84, ILL, "Lift-out air-filter service envelope"),
+    "airbox_dirty_collar_od": mm_claim("airbox_dirty_collar_od", 72, ILL, "Upstream duct envelope"),
+    "airbox_clean_collar_od": mm_claim("airbox_clean_collar_od", 84, ILL, "Downstream duct envelope"),
+    "air_element_od": mm_claim("air_element_od", 140, ILL, "Round paper element envelope"),
+    "air_element_id": mm_claim("air_element_id", 95, ILL, "Round paper element bore envelope"),
+    "air_element_depth": mm_claim("air_element_depth", 54, ILL, "Round paper element and its seat stack"),
+    "selector_bowl_flange_od": mm_claim("selector_bowl_flange_od", 78, ILL, "Airborne 1H7-7 fuel strainer package from Piper Fig. 9-10"),
+    "selector_bowl_depth": mm_claim("selector_bowl_depth", 22, ILL, "Airborne 1H7-7 bowl package from Piper Fig. 9-10"),
+    "rsa_screen_od": mm_claim("rsa_screen_od", 12, ILL, "Removable inlet screen envelope from Precision Airmotive 15-338 Fig. 8"),
+    "rsa_screen_length": mm_claim("rsa_screen_length", 28, ILL, "Removable inlet screen envelope from Precision Airmotive 15-338 Fig. 8"),
+    "nacelle_exhaust_od": mm_claim("nacelle_exhaust_od", 35, ILL, "PA-30 23850 stack swept tube envelope"),
+    "nacelle_exhaust_wall": mm_claim("nacelle_exhaust_wall", 1.5, ILL, "Provisional swept tube wall"),
+    "nacelle_baffle_wall": mm_claim("nacelle_baffle_wall", 1.2, ILL, "Formed side sheet for the cooling study"),
+    "nacelle_baffle_seal_height": mm_claim("nacelle_baffle_seal_height", 18, ILL, "Airforms-style cowl seal envelope"),
+    "nacelle_harness_clamp_id": mm_claim("nacelle_harness_clamp_id", 12, ILL, "Two-lead cushioned clamp envelope"),
+
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
     # ------------------------------------------------------------------
