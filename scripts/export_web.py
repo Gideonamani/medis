@@ -61,6 +61,7 @@ def require_tool() -> None:
 def optimize(source: Path, out_dir: Path, name: str, budget: dict | None = None) -> dict:
     """Optimize one GLB. Returns the optimizer's report plus output paths and any budget violations."""
     require_tool()
+    out_dir = out_dir.resolve()  # the optimizer runs from tools/web-export, so a relative path would land in the wrong place
     out_dir.mkdir(parents=True, exist_ok=True)
     glb, gz, report_path = out_dir / f"{name}.glb", out_dir / f"{name}.glb.gz", out_dir / f"{name}.report.json"
     command = ["node", str(TOOL / "optimize_model.mjs"), str(source.resolve()), str(glb), "--report", str(report_path), "--gzip", str(gz)]

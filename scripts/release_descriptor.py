@@ -10,7 +10,12 @@
 ``release_allowed: false``: a person flips it after the Drive upload is verified, and ``verify`` refuses ``true`` unless the
 record itself proves it (Drive IDs present, checks passed, every asset within budget, every optimization exact).
 
-A plan is JSON: ``{"id", "title", "engine_id", "assets": [{"name", "role", "source_glb", "evidence", ...}]}``.
+A plan is JSON: ``{"id", "title", "engine_id", "assets": [{"name", "role", "evidence", ...}]}``. Each asset starts from exactly
+one of: ``"build": {"module", "function", "tolerance", "angle"}`` (a recipe cad runs, so anyone can rebuild it; preferred) or
+``"source_glb": "path"`` (a file you exported yourself, relative to the repository root or absolute).
+
+After uploading to Drive, record the IDs without hand-editing JSON:
+    python scripts/release_descriptor.py drive releases/io320-web-0.1.0.json --asset NAME --gzip-id ID --glb-id ID
 """
 
 from __future__ import annotations
@@ -121,15 +126,38 @@ def git_head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def export_source(spec: dict, destination: Path) -> Path:
+    """Build a model with cad and export it as a GLB at the stated mesh settings. Needs the cad server."""
+    import importlib
+
+    document = getattr(importlib.import_module(spec["module"]), spec["function"])()
+    options = {key: spec[key] for key in ("tolerance", "angle") if key in spec}
+    document.export(str(destination), **options)
+    return destination
+
+
+def resolve_source(item: dict, out_dir: Path) -> tuple[Path, dict | None]:
+    """The GLB an asset starts from: either a file the person exported (`source_glb`) or a recipe cad runs (`build`)."""
+    if ("source_glb" in item) == ("build" in item):
+        raise ValueError(f"asset {item.get('name')!r} needs exactly one of source_glb (a file you exported) or build (a recipe)")
+    if "source_glb" in item:
+        path = Path(item["source_glb"])
+        return (path if path.is_absolute() else ROOT / path), None
+    out_dir.mkdir(parents=True, exist_ok=True)
+    return export_source(item["build"], out_dir / f"{item['name']}.source.glb"), item["build"]
+
+
 def build(plan: dict, out_dir: Path, *, source_commit: str, ci_results: dict | None) -> dict:
     budget = export_web.load_budget()
     assets = []
     for item in plan["assets"]:
-        source = Path(item["source_glb"])
+        source, recipe = resolve_source(item, out_dir)
         report = export_web.optimize(source, out_dir, item["name"], budget)
         asset = {key: item[key] for key in ("name", "role", "evidence", "variant_id", "component_release", "note") if key in item}
         asset["source"] = {"file": source.name, "bytes": source.stat().st_size, "sha256": sha256_file(source),
                            "drive_id": item.get("source_drive_id")}
+        if recipe:
+            asset["source"]["build"] = recipe
         asset["web"] = {"glb": file_record(Path(report["glb_path"])), "gzip": file_record(Path(report["gzip_path"]))}
         asset["optimizer"] = {k: report[k] for k in ("roundTripExact", "trianglesUnchanged", "positionErrorRelativeToModel",
                                                       "normalErrorDegrees", "verticesBefore", "verticesAfter", "triangles")}
@@ -180,9 +208,37 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 1 if problems else 0
 
 
+def record_drive(descriptor: dict, name: str, gzip_id: str, glb_id: str | None) -> dict:
+    """Write the Drive file IDs of one asset's published files into a descriptor. Never touches release_allowed."""
+    for asset in descriptor["assets"]:
+        if asset["name"] == name:
+            asset["web"]["gzip"]["drive_id"] = gzip_id
+            if glb_id:
+                asset["web"]["glb"]["drive_id"] = glb_id
+            return descriptor
+    raise ValueError(f"no asset named {name!r}; the descriptor has {[a['name'] for a in descriptor['assets']]}")
+
+
+def cmd_drive(args: argparse.Namespace) -> int:
+    descriptor = json.loads(args.descriptor.read_text(encoding="utf-8"))
+    record_drive(descriptor, args.asset, args.gzip_id, args.glb_id)
+    problems = validate(descriptor, export_web.load_budget())
+    args.descriptor.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    for problem in problems:
+        print("PROBLEM:", problem)
+    print(f"recorded Drive IDs for {args.asset} in {args.descriptor.name}; release_allowed={descriptor['release_allowed']}")
+    return 1 if problems else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("drive", help="record the Drive file IDs of an uploaded asset")
+    p.add_argument("descriptor", type=Path)
+    p.add_argument("--asset", required=True)
+    p.add_argument("--gzip-id", required=True, help="Drive file ID of the .glb.gz (the transfer file)")
+    p.add_argument("--glb-id", help="Drive file ID of the plain .glb fallback")
+    p.set_defaults(func=cmd_drive)
     p = sub.add_parser("new", help="optimize a plan's GLBs and write a descriptor")
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True, help="where the web files go (not committed)")

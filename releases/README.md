@@ -14,17 +14,19 @@ releases/
 ## Making a release
 
 ```bash
-# 1. Export each model with cad and note where the .glb is (cad model export, or document.export("x.glb")).
-# 2. Describe the release in releases/plans/<id>.json:
-#      {"id": "io320-web-0.1.0", "title": "...", "engine_id": "lycoming_io320_b1a",
-#       "assets": [{"name": "slick_4373_assembled", "role": "magneto", "evidence": "illustrative",
-#                   "source_glb": "/path/to/slick_4373_assembled.glb"}]}
-# 3. Run the checks, then build the descriptor. This optimizes every GLB and measures it against the budget.
+# 1. Describe the release in releases/plans/<id>.json. Each asset starts from exactly one of:
+#      "build":      a recipe cad runs, so anyone can rebuild it (preferred)
+#                    {"module": "engines.lycoming_io320_b1a.subassemblies.bendix_s20_models",
+#                     "function": "bendix_s20_cutaway", "tolerance": 0.01, "angle": 4}
+#      "source_glb": a GLB you exported yourself, relative to the repository root or absolute
+#    See releases/plans/io320-web-0.1.0.json for a worked example.
+# 2. Run the checks, then build the descriptor. This optimizes every GLB and measures it against the budget.
 python scripts/ci_checks.py --out build/ci
 python scripts/release_descriptor.py new --plan releases/plans/io320-web-0.1.0.json \
     --out build/releases/io320-web-0.1.0 --ci-results build/ci/ci-results.json
-# 4. Upload build/releases/<id>/*.glb.gz (and the .glb fallback) to Drive, then put the Drive file IDs in the descriptor.
-# 5. Check it, including the files on disk:
+# 3. Upload build/releases/<id>/*.glb.gz (and the .glb fallback) to Drive, then record the file IDs:
+python scripts/release_descriptor.py drive releases/io320-web-0.1.0.json --asset NAME --gzip-id ID --glb-id ID
+# 4. Check it, including the files on disk:
 python scripts/release_descriptor.py verify releases/io320-web-0.1.0.json --files build/releases/io320-web-0.1.0
 ```
 

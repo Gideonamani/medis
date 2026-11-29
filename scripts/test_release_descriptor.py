@@ -174,5 +174,76 @@ class Build(unittest.TestCase):
         self.assertFalse(descriptor["validation"]["passed"])
 
 
+class Sources(unittest.TestCase):
+    def test_an_asset_needs_exactly_one_source(self):
+        for item in ({"name": "x"}, {"name": "x", "source_glb": "a.glb", "build": {"module": "m", "function": "f"}}):
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                rd.resolve_source(item, Path("/nowhere"))
+
+    def test_a_relative_source_glb_is_resolved_against_the_repository(self):
+        path, recipe = rd.resolve_source({"name": "x", "source_glb": "build/inputs/x.glb"}, Path("/nowhere"))
+        self.assertEqual(path, rd.ROOT / "build" / "inputs" / "x.glb")
+        self.assertIsNone(recipe)
+
+    def test_an_absolute_source_glb_is_kept(self):
+        path, _ = rd.resolve_source({"name": "x", "source_glb": "/data/x.glb"}, Path("/nowhere"))
+        self.assertEqual(path, Path("/data/x.glb"))
+
+    def test_a_recipe_is_run_and_recorded(self):
+        recipe = {"module": "pkg.mod", "function": "build_it", "tolerance": 0.01, "angle": 4}
+        calls = []
+
+        def fake_export(spec, dest):
+            calls.append(spec)
+            dest.write_bytes(b"glb")
+            return dest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            with mock.patch.object(rd, "export_source", fake_export):
+                path, got = rd.resolve_source({"name": "mag", "build": recipe}, tmp / "out")
+        self.assertEqual(path.name, "mag.source.glb")
+        self.assertEqual(got, recipe)
+        self.assertEqual(calls, [recipe])
+
+    def test_build_stores_the_recipe_in_the_descriptor(self):
+        recipe = {"module": "pkg.mod", "function": "build_it", "tolerance": 0.01, "angle": 4}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+
+            def fake_export(spec, dest):
+                dest.write_bytes(b"source")
+                return dest
+
+            def fake_optimize(src, out_dir, name, budget=None):
+                (out_dir / f"{name}.glb").write_bytes(b"g"); (out_dir / f"{name}.glb.gz").write_bytes(b"z")
+                return {"glb_path": str(out_dir / f"{name}.glb"), "gzip_path": str(out_dir / f"{name}.glb.gz"), "budget_violations": [],
+                        "roundTripExact": True, "trianglesUnchanged": True, "positionErrorRelativeToModel": 0, "normalErrorDegrees": 0,
+                        "verticesBefore": 1, "verticesAfter": 1, "triangles": 1}
+
+            plan = {"id": "t-0.0.1", "engine_id": "lycoming_io320_b1a",
+                    "assets": [{"name": "mag", "role": "magneto", "evidence": "reconstructed", "build": recipe}]}
+            with mock.patch.object(rd, "export_source", fake_export), mock.patch.object(export_web, "optimize", fake_optimize):
+                descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=None)
+        self.assertEqual(descriptor["assets"][0]["source"]["build"], recipe)
+
+
+class RecordDrive(unittest.TestCase):
+    def test_ids_are_recorded_and_release_stays_unallowed(self):
+        d = rd.record_drive(good(), "slick_4373_assembled", "gz-id", "glb-id")
+        self.assertEqual(d["assets"][0]["web"]["gzip"]["drive_id"], "gz-id")
+        self.assertEqual(d["assets"][0]["web"]["glb"]["drive_id"], "glb-id")
+        self.assertFalse(d["release_allowed"])
+        self.assertEqual(rd.validate(d, BUDGET), [])
+
+    def test_the_plain_glb_id_is_optional(self):
+        d = rd.record_drive(good(), "slick_4373_assembled", "gz-id", None)
+        self.assertIsNone(d["assets"][0]["web"]["glb"]["drive_id"])
+
+    def test_an_unknown_asset_is_an_error_that_names_the_real_ones(self):
+        with self.assertRaisesRegex(ValueError, "slick_4373_assembled"):
+            rd.record_drive(good(), "nope", "gz-id", None)
+
+
 if __name__ == "__main__":
     unittest.main()

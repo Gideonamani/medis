@@ -9,6 +9,7 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts import export_web
 
@@ -54,6 +55,36 @@ class BudgetRules(unittest.TestCase):
         budget = export_web.load_budget()
         self.assertGreater(budget["transfer_mib_max"], 0)
         self.assertGreater(budget["decoded_mib_max"], budget["transfer_mib_max"])
+
+
+class OptimizeCommand(unittest.TestCase):
+    def test_a_relative_output_directory_reaches_the_optimizer_as_absolute_paths(self):
+        """Regression: the optimizer runs from tools/web-export, so relative paths used to be written to the wrong place."""
+        seen = {}
+
+        def fake_run(command, cwd=None, capture_output=None, text=None, check=None):
+            seen["command"] = command
+            report = Path(command[command.index("--report") + 1])
+            report.write_text(json.dumps({"gzipBytes": MIB, "optimizedBytes": MIB, "roundTripExact": True,
+                                          "trianglesUnchanged": True, "positionErrorRelativeToModel": 0}))
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        import os
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            here = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with mock.patch.object(export_web, "require_tool"), mock.patch.object(export_web.subprocess, "run", fake_run):
+                    export_web.optimize(Path("in.glb"), Path("relative/out"), "model", BUDGET)
+            finally:
+                os.chdir(here)
+        paths = [a for a in seen["command"][2:] if not a.startswith("--")]
+        self.assertEqual(len(paths), 4)  # source, glb, report, gzip
+        for path in paths:
+            self.assertTrue(Path(path).is_absolute(), f"{path} is not absolute")
 
 
 class VendoredOptimizer(unittest.TestCase):
