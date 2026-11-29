@@ -36,6 +36,10 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 python3 scripts/qa_verify.py engines/lycoming_io320_b1a/subassemblies/crankshaft.py crankshaft
 ```
 
+## MEDIS component library
+
+The [component library](components/README.md) indexes exact variants and versioned CAD releases. Engine configurations pin a release at each installation station and record placement evidence. Run `python -m components validate` to check the registry and `python -m unittest scripts.test_component_library` to check the pilot inventory and parts-catalog crosswalk.
+
 ## Storage Policy
 
 - **Git**: Source code, specs, interfaces, research dossiers, skills, QA tests, and Drive manifests.

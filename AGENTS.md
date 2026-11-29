@@ -7,6 +7,7 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
 1. **Research Before Sketching**
    - Never write CAD geometry for a component until its research dossier (`engines/<engine>/research/<component>.md`) is complete.
    - Extract exact dimensions, clearances, bolt circles, and part numbers from the manufacturer manuals in Google Drive, visually inspect rendered manual figures, and gather multi-angle reference photographs of real hardware to capture authentic casting contours, bosses, ribs, and flanges.
+   - For photo-based geometry, follow [the photo-to-CAD skill](skills/photo-to-cad/SKILL.md) and compare reopened exports against multiple reference views.
    - Tag every numerical parameter in `spec.py` with an explicit evidence category: `documented`, `derived`, `measured`, `reconstructed`, `illustrative`, or `unresolved`, along with exact source locators (document, section, table, page, or figure).
 
 2. **Single Source of Truth & Shared Interfaces**
@@ -32,6 +33,7 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
    - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.
+   - For component deliverables, use [the component assembly archive skill](skills/component-assembly-archive/SKILL.md) and record verified Drive links with the release.
 
 ## Design reflection
 

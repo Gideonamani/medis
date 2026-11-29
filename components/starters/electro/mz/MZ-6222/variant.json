@@ -1,0 +1,22 @@
+{
+  "id": "electro:MZ-6222",
+  "category": "starters",
+  "manufacturer_id": "electro",
+  "manufacturer": "Electro",
+  "family": "MZ",
+  "model": "Electro MZ-6222",
+  "part_number": "MZ-6222",
+  "aliases": [],
+  "model_status": "catalog_only",
+  "drive_folder_id": "1SSRrpQczYXpGYUutIcucLGOEkxXRRpm4",
+  "identity_source": {
+    "publication": "Lycoming Engine Finder",
+    "locator": "Engine configuration 9525, STARTER field",
+    "url": "https://www.lycoming.com/engines/9525"
+  },
+  "interfaces": {
+    "mount": {"type": "mechanical", "geometry": "unresolved"},
+    "pinion": {"type": "rotational", "geometry": "unresolved"},
+    "supply": {"type": "electrical", "terminal_geometry": "unresolved"}
+  }
+}
