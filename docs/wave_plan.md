@@ -45,3 +45,31 @@ Each vendor accessory gets its own research dossier, photo pack, and parametric 
 ### Wave 4 — Master Training Assemblies & Local Preview Viewer
 - **Master Assemblies**: Complete IO-320-B1A, Red-Face Cutaway (`#c62828`), and Exploded Assembly GLB/STEP exports synced to Drive.
 - **Preview Viewer (`viewer/`)**: Lightweight Vite + Three.js preview app for checking PBR appearance, cutaway, exploded slider, 6-system isolation, and 720° 4-stroke kinematic motion prior to publishing to `Gideonamani/4212PistonEngine`.
+
+---
+
+## Work claims
+
+Claim a component here before starting it, and keep the status current. One owner per component. Branch names follow
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+| Component or task | Branch | Owner | Status |
+|---|---|---|---|
+| Pipeline: pinned toolchain, CI, release descriptor, web export, status page | `claude/lycoming-io320-ttc-review-s3r8b8` | Claude session | In review |
+
+## Where the plan ended up
+
+The waves above are the original plan. This is what exists today; `docs/STATUS.md` is the generated, always-current view.
+
+| Planned | Built as (in `engines/lycoming_io320_b1a/subassemblies/` unless noted) |
+|---|---|
+| 2A oil sump, 2C accessory housing | `oil_sump_accessory.py`, `accessory_housing_oil_pump.py`, `oil_pump_78528.py` (one module covers both waves) |
+| 2B cylinder (`cylinder.py`) | `cylinder_assembly.py`, `cylinder_figure21.py` (PR #9). PR #8 built a competing `cylinder.py`; it was never merged. |
+| 2D front drive (`front_drive.py`) | `starter_ring_gear.py`, `charging_variants.py`, `plane_power_10_1051.py` |
+| 3A fuel injection | `rsa_5ad1.py`, `fuel_distribution.py` |
+| 3B magnetos (S4LN-20/21) | `bendix_s20.py`, `slick_4373.py`: the configurations pin these, not the S4LN units |
+| 3C starter and alternator | Alternator built. **Starter motor not built:** only an illustrative envelope inside `assemblies/pa30_accessories.py`, and `components/starters/electro/mz/MZ-6222` is catalog-only. |
+| 3D fuel pump, governor, baffles | `lw_15473.py`, `governor_vacuum_pump.py`, `oil_filter_bypass.py`, `pa30_exhaust_baffles.py` |
+| Vendor library in `accessories/` | Built under `components/` and the engine's `subassemblies/`; `accessories/` is an unused scaffold |
+| 4 master assemblies | Partly: `assemblies/phase1_core.py` and the PA-30 installation assemblies. No whole-engine release exists. |
+| 4 `viewer/` | Not started |
