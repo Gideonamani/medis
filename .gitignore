@@ -25,3 +25,6 @@ __pycache__/
 node_modules/
 dist/
 .DS_Store
+
+# CI and release outputs (scripts/ci_checks.py, scripts/release_descriptor.py)
+build/

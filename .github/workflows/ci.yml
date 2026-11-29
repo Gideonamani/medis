@@ -1,0 +1,123 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Weekly: catches toolchain or platform drift, and promotes any known_fail check that has started to pass.
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  # A pull request that changes only Markdown (and the PR template) cannot change a CAD result, so it skips the CAD job.
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cad: ${{ steps.scope.outputs.cad }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cad=true
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "$BASE...$HEAD" | tee changed.txt
+            if [ -s changed.txt ] && ! grep -v -E '\.md$' changed.txt | grep -q .; then
+              cad=false
+            fi
+          fi
+          echo "cad=$cad"
+          echo "cad=$cad" >> "$GITHUB_OUTPUT"
+
+  # Registry, spec invariants, unit tests, compile, status page. Standard library only: no CAD runtime, no installs.
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Fast checks
+        run: python scripts/ci_checks.py --fast --out build/ci-fast
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-results-fast
+          path: build/ci-fast/ci-results.json
+          retention-days: 14
+
+  # The CAD builds and geometry checks, on exactly the toolchain in requirements.lock.
+  cad:
+    needs: scope
+    if: needs.scope.outputs.cad == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/web-export/package-lock.json
+      - name: Cache downloaded wheels
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock') }}
+      - name: Install the locked CAD toolchain (hashes enforced)
+        run: |
+          python -m pip install --quiet uv==0.11.32
+          uv venv .venv
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+          uv pip install --require-hashes -r requirements.lock
+      - name: Install the web-export optimizer
+        run: npm ci --prefix tools/web-export
+      - name: Start the cad server
+        run: |
+          cad server start
+          cad doctor
+      - name: Checks and builds
+        run: python scripts/ci_checks.py --require-all --out build/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-results
+          path: build/ci/ci-results.json
+          retention-days: 14
+
+  # The one check to require in branch protection. It passes when everything that applied has passed.
+  verify:
+    needs: [scope, fast, cad]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job that applied
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          FAST: ${{ needs.fast.result }}
+          CAD: ${{ needs.cad.result }}
+          CAD_APPLIES: ${{ needs.scope.outputs.cad }}
+        run: |
+          echo "scope=$SCOPE fast=$FAST cad=$CAD (cad applies: $CAD_APPLIES)"
+          [ "$SCOPE" = "success" ] || { echo "scope did not succeed"; exit 1; }
+          [ "$FAST" = "success" ] || { echo "fast checks did not succeed"; exit 1; }
+          if [ "$CAD_APPLIES" = "true" ]; then
+            [ "$CAD" = "success" ] || { echo "CAD checks did not succeed"; exit 1; }
+          fi
+          echo "Everything that applied has passed"

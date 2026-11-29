@@ -10,25 +10,35 @@ First target engine: **Lycoming IO-320-B1A** (wide-flange, 160 HP, 8.5:1 CR, Typ
 ├── AGENTS.md                 # Engineering contract, coordinate convention, storage rules
 ├── skills/                   # Reusable research, CAD, QA, and Drive-sync agent skills
 ├── core/                     # Shared engine-agnostic CAD primitives, evidence ledger, kinematics, QA
-├── components/               # Variant records, release pins and catalog lookups
+├── components/               # MEDIS component library: variant records, release pins and catalog lookups
+├── powerplants/              # Firewall-forward packaging layouts (PA-30, Cessna 172P)
 ├── engines/
-│   └── lycoming_io320_b1a/
-│       ├── spec.py           # Evidence-tagged dimensions (SSP-1776-5, 60297-31, PC-303, TCDS 1E12)
-│       ├── interfaces.py     # Master datums, axes, cylinder stations, bolt circles
-│       ├── configurations/   # Evidence-backed accessory configurations and station pins
-│       ├── research/         # Component research dossiers & manual figure cross-references
-│       ├── subassemblies/    # Independent parametric subassembly scripts
-│       ├── assemblies/       # Master complete, cutaway, and exploded assemblies
-│       └── exports.py        # Standing GLB & STEP export targets
-├── scripts/                  # CLI helpers for visual QA contact sheets & Drive sync
-└── viewer/                   # Interactive 6-system / 4-stroke X-Ray review viewer
+│   ├── lycoming_io320_b1a/
+│   │   ├── spec.py           # Evidence-tagged dimensions (SSP-1776-5, 60297-31, PC-303, TCDS 1E12)
+│   │   ├── interfaces.py     # Master datums, axes, cylinder stations, bolt circles
+│   │   ├── configurations/   # Evidence-backed accessory configurations and station pins
+│   │   ├── research/         # Component research dossiers & manual figure cross-references
+│   │   ├── subassemblies/    # Independent parametric subassembly scripts
+│   │   ├── assemblies/       # Core sweep, installation fit and gallery assemblies
+│   │   └── drive_manifest.json   # Drive IDs and SHA-256 of every exported binary
+│   └── lycoming_o320_d2j/    # O-320-D2J study for the Cessna 172P installation
+├── scripts/                  # Checks, CI runner, status page, web export, release descriptor, Drive sync
+├── tools/
+│   └── web-export/           # 4212PistonEngine's GLB optimizer, vendored unmodified
+├── releases/                 # Web size budget and release descriptors
+├── docs/                     # STATUS.md (generated), CONTRIBUTING.md, wave plan
+└── .github/
+    └── workflows/ci.yml      # The same checks, on the locked toolchain
 ```
+
+`accessories/` is an unused scaffold: the accessories are built under `components/` and the engine's `subassemblies/`.
 
 ## Quickstart
 
 ```bash
-# Install text-to-cad CLI (requires uv)
-uv tool install cad
+# Install the pinned toolchain (Python 3.13 and uv); requirements.lock fixes cad, build123d and OCP
+uv venv && source .venv/bin/activate
+uv pip install --require-hashes -r requirements.lock
 cad server start
 
 # Run a subassembly model (from repo root)
@@ -37,6 +47,14 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 # Run visual QA + reopened GLB contact sheet
 python3 scripts/qa_verify.py engines/lycoming_io320_b1a/subassemblies/crankshaft.py crankshaft
 ```
+
+## Checks, status and releases
+
+- `python scripts/ci_checks.py --fast` runs the checks that need no CAD runtime; without `--fast` it also builds models and runs the geometry checks. CI runs the same script on the locked toolchain.
+- [`docs/STATUS.md`](docs/STATUS.md) is generated from the repository (`python scripts/generate_status.py`): what exists, the evidence mix, the component library, Drive exports and the gaps.
+- [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) has branch naming, work claims, merge rules, and the two GitHub settings only the owner can switch on.
+- [`releases/README.md`](releases/README.md) explains release descriptors and the web size budget.
+- The web viewer planned as Wave 4 in [`docs/wave_plan.md`](docs/wave_plan.md) has not been started.
 
 ## MEDIS component library
 
