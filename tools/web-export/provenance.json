@@ -1,0 +1,10 @@
+{
+  "file": "optimize_model.mjs",
+  "source_repository": "Gideonamani/4212PistonEngine",
+  "source_path": "scripts/optimize_model.mjs",
+  "source_commit": "cb7501a7a30eb95cb13d0df6f0958e2e15e6944a",
+  "sha256": "1b51145b2e1e262c62c67cf49bab6916fffedf03cf61d6cc70707667398ecc46",
+  "modified": false,
+  "why": "4212PistonEngine's viewer already loads this optimizer's output (EXT_meshopt_compression and KHR_mesh_quantization), and the optimizer proves its own result: lossless welding and sharing, bounded rounding error, and an exact round-trip. A second optimizer would need the same proof.",
+  "how_to_update": "Copy the new scripts/optimize_model.mjs from 4212PistonEngine unchanged, then update source_commit and sha256 here and run: python -m unittest scripts.test_export_web"
+}

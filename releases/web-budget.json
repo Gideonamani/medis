@@ -1,0 +1,8 @@
+{
+  "schema": "lycoming.web-budget/v1",
+  "transfer_mib_max": 16,
+  "decoded_mib_max": 40,
+  "basis": "Starting points, not measurements. 4212PistonEngine's largest published model transfers 16.5 MiB (Merlin III, 17.28 MB gzip) and its operating cylinder 15.2 MiB; its release gate is a Samsung Galaxy A16 in Chrome. Tune these after the first physical-phone check.",
+  "transfer": "the gzip file a browser downloads",
+  "decoded": "the .glb after unpacking, which is what the browser parses and uploads to the GPU"
+}

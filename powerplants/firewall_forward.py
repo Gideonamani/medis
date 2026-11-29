@@ -34,6 +34,11 @@ def _box(center, dims):
     return bd.Pos(*center) * bd.Box(*dims)
 
 
+def _one_shape(result):
+    """`Shape.intersect` returns a ShapeList in some build123d builds and a single Shape in others; callers want one Shape."""
+    return bd.Compound(list(result)) if isinstance(result, bd.ShapeList) else result
+
+
 def _filter_aperture(layout, depth, x, inset=0):
     plane = bd.Plane((x, 0, layout.inlet_z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return bd.extrude(plane * bd.RectangleRounded(layout.inlet_width - 2 * inset, layout.inlet_height - 2 * inset, 9), amount=depth)
@@ -61,13 +66,13 @@ def _cowl(layout):
     skin = outer.cut(inner, *cut)
 
     split_z = 12
-    upper = skin.intersect(_box((-475, 0, 318 + split_z), (1400, 1300, 636)))
-    lower = skin.intersect(_box((-475, 0, -324 + split_z), (1400, 1300, 648)))
+    upper = _one_shape(skin.intersect(_box((-475, 0, 318 + split_z), (1400, 1300, 636))))
+    lower = _one_shape(skin.intersect(_box((-475, 0, -324 + split_z), (1400, 1300, 648))))
     results = []
     if layout.airframe == PA30.airframe:
         # Side opening follows the airbox service axis and upper cowling panel.
         opening = _box((layout.firewall_x + 152, -465, 100), (248, 350, 216))
-        door = upper.intersect(opening)
+        door = _one_shape(upper.intersect(opening))
         upper = upper.cut(opening)
         results.extend(styled(item, f"Cowl_side_filter_access_panel_{i}", "#d1dee5")
                        for i, item in enumerate(door.solids(), 1))

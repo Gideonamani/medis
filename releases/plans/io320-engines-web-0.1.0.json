@@ -1,0 +1,47 @@
+{
+  "id": "io320-engines-web-0.1.0",
+  "title": "Lycoming IO-320-B1A and O-320-D2J engines, with the PA-30 and Cessna 172P powerplant installations",
+  "engine_id": "lycoming_io320_b1a",
+  "assets": [
+    {
+      "name": "lycoming-io320-b1a",
+      "role": "engine",
+      "engine_id": "lycoming_io320_b1a",
+      "evidence": "reconstructed",
+      "note": "IO-320-B1A with the PA-30 9525 accessory set, routing and finish (research dossiers 10 and 11). A packaging and visual study: accessory envelopes such as the starter are provisional.",
+      "source_glb": "build/inputs/io320_b1a_pa30_reference_finish.glb",
+      "source_drive_id": "1gmhthsVYEy-k2UUnNHHyHhaKsWtVgQRF",
+      "source_sha256": "846e46f91129ae9b950147eb642ddafcef7474f05977afc02291491397c3c489"
+    },
+    {
+      "name": "lycoming-o320-d2j",
+      "role": "engine",
+      "engine_id": "lycoming_o320_d2j",
+      "evidence": "reconstructed",
+      "note": "Carbureted O-320-D2J engine study with its sump, induction and variant accessories (research dossier 01_d2j_and_c172p).",
+      "source_glb": "build/inputs/lycoming_o320_d2j_engine_study.glb",
+      "source_drive_id": "1ahXL46ve-XLJJr3bnefr_-EeKAfktQ1a",
+      "source_sha256": "650ad506a595bdae195857ba96f7b2c68ebd0f8a8b2f462fc63bcb64529ba2da"
+    },
+    {
+      "name": "pa30-io320-b1a-left",
+      "role": "installation",
+      "engine_id": "lycoming_io320_b1a",
+      "evidence": "illustrative",
+      "note": "Left IO-320-B1A in a PA-30 nacelle, serial 30-1231 (dossier 13). Cowl, firewall, ducts and supports are firewall-forward study geometry in illustrative engine-frame coordinates.",
+      "source_glb": "build/inputs/pa30_30-1231_io320_b1a_left_powerplant.glb",
+      "source_drive_id": "13b6sGs_hwtRjzutifR4I_IpT77YxW-g2",
+      "source_sha256": "5acc84c3519cfcd1b67d5bd5e15a701c4ae6689650f82655557f31ba85ed9acb"
+    },
+    {
+      "name": "c172p-o320-d2j",
+      "role": "installation",
+      "engine_id": "lycoming_o320_d2j",
+      "evidence": "illustrative",
+      "note": "O-320-D2J in a Cessna 172P, serial 17274010 (dossier 01_d2j_and_c172p). Cowl, firewall, ducts and supports are study geometry.",
+      "source_glb": "build/inputs/c172p_17274010_o320_d2j_powerplant.glb",
+      "source_drive_id": "1Kdi-MoOjc_zkY-aZo4lULNc-9D_lH46D",
+      "source_sha256": "d0abdef017bdd8f2def700d2e224f12134f07e1eb256d074bcc9de41beee202b"
+    }
+  ]
+}

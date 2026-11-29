@@ -1,0 +1,15 @@
+{
+  "name": "lycoming-web-export",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shrinks a cad-exported GLB for the web with 4212PistonEngine's verified optimizer. Run through scripts/export_web.py.",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "keyframe-resample": "0.1.0",
+    "meshoptimizer": "1.3.0"
+  }
+}

@@ -1,0 +1,82 @@
+# Working in this repository
+
+Short rules that keep parallel work from colliding. They come from what went wrong in the first four days: three
+branches rebuilt crankcase and cylinder work that other branches then landed, one integration branch carried 58 commits
+for three days, and the CAD builds depended on whichever `cad` happened to be installed.
+
+## Before you start
+
+1. **Claim the work.** Add a row to *Work claims* in [`docs/wave_plan.md`](wave_plan.md): component, branch, owner,
+   status. One owner per component. If a row already exists, talk to its owner or pick something else.
+2. **Name the branch yourself.** Do not leave a session on an auto-generated `ccr-…` name.
+
+<!-- docs-fresh: ignore-start -->
+| Kind of work | Branch name | Example |
+|---|---|---|
+| A wave task | `wave<N><letter>/<component>` | `wave2b/cylinder-assembly` |
+| Promoting finished work to `main` | `integrate/<slice>` | `integrate/78528-oil-pump` |
+| A fix | `fix/<what>` | `fix/cowl-intersect` |
+| A release | `release/<release-id>` | `release/io320-web-0.1.0` |
+| Docs and housekeeping | `chore/<what>` | `chore/status-page` |
+<!-- docs-fresh: ignore-end -->
+
+
+## Toolchain
+
+Install exactly what CI installs. Never `pip install cad` unpinned.
+
+```bash
+uv venv && source .venv/bin/activate          # Python 3.13, see .python-version
+uv pip install --require-hashes -r requirements.lock
+cad server start
+```
+
+To change a version, edit `requirements.in`, regenerate the lock (the command is in that file), and run the full checks.
+
+## Before every pull request
+
+```bash
+python scripts/ci_checks.py --fast      # registry, spec invariants, unit tests, compile, status page; needs no CAD runtime
+python scripts/ci_checks.py             # also builds the models and runs the geometry checks; run it if you touched geometry
+python scripts/generate_status.py       # if you changed the registry, a spec.py, a configuration or a drive manifest
+```
+
+CI runs the same commands. A check marked `known_fail` in `scripts/ci_checks.py` is a build that fails under the pinned
+toolchain for a written reason; it does not block you, but if you fix it, CI will tell you to promote it to `pass`.
+
+Also tick the validation ladder in the pull request template: solid validity, dimensions against `spec.py`, interference
+checks, and the reopened GLB views. Tag every new number in `spec.py` with an evidence category and a source locator.
+
+## Merging
+
+- **Integration and long-lived branches: merge commit, not squash.** Squashing leaves the branch behind `main` and forces
+  the next sync to untangle it.
+- **Short-lived single-purpose branches** may be squashed.
+- **Merge `main` into any branch that lives longer than a few days**, at least every few days.
+- **Delete the branch after merging.**
+
+## Abandoned or superseded work
+
+Do not leave the branch around. Tag the tip, then delete the branch, so the commits stay reachable and the branch list
+stays readable:
+
+```bash
+git tag -a archive/<branch> <tip-sha> -m "What this held, and what replaced it"
+git push origin archive/<branch>
+git push origin --delete <branch>
+```
+
+## Releases
+
+A release is a record, not a folder of files. See [`releases/README.md`](../releases/README.md). In short: export the GLB
+with `cad`, shrink it with `scripts/export_web.py` (the size budget is in `releases/web-budget.json`), write the descriptor
+with `scripts/release_descriptor.py`, upload the files to Drive and record their IDs. Binaries never go in Git.
+`release_allowed` stays `false` until a person has checked the upload and the model; `verify` refuses `true` unless the
+record proves it.
+
+## Settings that only the repository owner can switch on
+
+These are GitHub settings, so no file in the repository can turn them on:
+
+1. **Settings, General, Pull Requests: "Automatically delete head branches".**
+2. **Settings, Branches: protect `main` and require the `verify` check** (the last job of the CI workflow).
