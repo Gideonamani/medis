@@ -12,6 +12,7 @@ from core import castings as C
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.subassemblies.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
 
 # Sources and confidence for all reconstruction profiles are in research/07_oil_sump_accessory_housing.md.
 _X = I.X_CRANKCASE_REAR
@@ -379,29 +380,17 @@ def _accessory_pads():
 
 
 def _pump_components():
-    py, pz = _PUMP_DRIVE_YZ
-    x0 = _HOUSING_INNER_BACK + 0.04
-    front = x0 + S.accessory_pump_standoff
-    lobes = [
-        _x_cylinder((py, pz - 3.0), x0, front, 46.0),
-        _x_cylinder((py + 2.0, pz - 28.0), x0, front, 44.0),
-    ]
-    studs = [(-24.0, 8.0), (24.0, 6.0), (6.0, -45.0)]
-    cheeks = [_x_cylinder(yz, x0, front, 19.0) for yz in studs]
-    pilot = _x_cylinder(_PUMP_DRIVE_YZ, front - 1.0, front + 4.8, 27.0)
-    bores = [_x_cylinder(yz, x0 - 1.0, front + 1.0, 6.9) for yz in studs]
-    bores.extend([
-        _x_cylinder(_PUMP_DRIVE_YZ, front - 9.0, front + 5.8, 17.4),
-        _x_cylinder((2.0, -28.0), front - 4.0, front + 1.0, 13.0),
-        _x_cylinder(_PUMP_OIL_IN_YZ, x0 - 1.0, x0 + 7.0, _PICKUP_DIAMETER),
-    ])
-    body = _single(lobes[0].fuse(*lobes[1:], *cheeks, pilot).cut(*bores), "78528")
+    face = _HOUSING_INNER_BACK + 0.04
+    front = face + S.accessory_pump_standoff
+    body = pump_body().moved(bd.Location((face, *_PUMP_DRIVE_YZ)))
+    pickup = _x_cylinder(_PUMP_OIL_IN_YZ, face - 1.0, face + 5.0, _PICKUP_DIAMETER)
+    body = _style(_single(body.cut(pickup), "78528 installed body"), body.label, Palette.MACHINED_ALUMINUM)
     fasteners = [
         _style(_hex_x(yz, front + 0.03, front + 4.0, 12.5), f"Oil_pump_fastener_{index}", Palette.DARK_STEEL)
-        for index, yz in enumerate(studs, 1)
+        for index, yz in enumerate(PUMP_MOUNT_YZ, 1)
     ]
 
-    # The two separate magneto installation uses a direct two-lobe coupling to the
+    # The separate-magneto installation uses a direct two-lobe coupling to the
     # crank gear's transverse slot. This lightly simplified shaft is at zero crank angle.
     hub = I.X_CRANK_GEAR_HUB_AFT
     shaft = _x_cylinder(_PUMP_DRIVE_YZ, front - 7.0, hub + 4.0, 16.9)
@@ -443,8 +432,9 @@ def accessory_housing_components():
     ]
     gallery = _duct([(*path[0][:2], _Z), *path[1:-1],
                      (_HOUSING_INNER_BACK, py, pz)], _PICKUP_DIAMETER + 11.0)
-    # Port isolation at the pump's mounting face.
-    gallery_relief = bd.Solid.make_box(45.0, 75.0, 82.0, bd.Plane((_HOUSING_INNER_BACK, -37.5, -57.0)))
+    # The traced pump profile reaches the ends of two raised webs. The local
+    # relief leaves the rear machined face and the pickup entry in place.
+    gallery_relief = bd.Solid.make_box(45.0, 75.0, 95.0, bd.Plane((_HOUSING_INNER_BACK, -37.5, -65.0)))
     # Raised cast gallery and webbing against the interior face (PC-303 Fig. 9).
     web_x = _HOUSING_INNER_BACK - 1.5
     ribs = [

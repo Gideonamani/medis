@@ -74,6 +74,9 @@ def main():
     render(args.output / "inside.png", castings, camera, (1.75, -.83, 1.35))
     render(args.output / "rear.png", castings, camera, (-1.9, -.55, .53))
     render(args.output / "top.png", castings, camera, (.83, .23, 1.85))
+    pump = [obj for obj in castings if obj.data.name.startswith(("78528_", "61174_", "Oil_pump_fastener_"))]
+    if pump:
+        render(args.output / "pump_detail.png", pump, camera, (1.6, -.47, .40))
     if args.engine:
         engine = import_meshes(args.engine)
         case_size = max(len(obj.data.vertices) for obj in engine)
