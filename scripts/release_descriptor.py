@@ -37,7 +37,7 @@ SCHEMA = "lycoming.release/v1"
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 ID = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
-ROLES = {"engine", "magneto", "starter", "accessory", "component"}
+ROLES = {"engine", "installation", "magneto", "starter", "accessory", "component"}
 EVIDENCE = {"documented", "derived", "measured", "reconstructed", "illustrative", "unresolved"}
 
 
@@ -77,6 +77,8 @@ def validate(descriptor: dict, budget: dict) -> list[str]:
         label = f"asset {asset.get('name')!r}"
         if asset.get("role") not in ROLES:
             problems.append(f"{label}: role must be one of {sorted(ROLES)}")
+        if "engine_id" in asset and not (ROOT / "engines" / str(asset["engine_id"])).is_dir():
+            problems.append(f"{label}: engine_id {asset['engine_id']!r} is not an engine in this repository")
         if asset.get("evidence") not in EVIDENCE:
             problems.append(f"{label}: evidence must be one of {sorted(EVIDENCE)}")
         web = asset.get("web", {})
@@ -147,13 +149,50 @@ def resolve_source(item: dict, out_dir: Path) -> tuple[Path, dict | None]:
     return export_source(item["build"], out_dir / f"{item['name']}.source.glb"), item["build"]
 
 
+def check_input_hash(item: dict, source: Path) -> None:
+    """A plan may pin an input's SHA-256 (`source_sha256`). Optimizing the wrong file is refused, not shipped."""
+    expected = item.get("source_sha256")
+    if expected is None:
+        return
+    if not HEX64.match(str(expected)):
+        raise ValueError(f"asset {item.get('name')!r}: source_sha256 must be 64 lowercase hex characters")
+    actual = sha256_file(source)
+    if actual != expected:
+        raise ValueError(f"asset {item.get('name')!r}: {source.name} has SHA-256 {actual}, but the plan pins {expected}. "
+                         "This is not the file that was exported; refusing to optimize it.")
+
+
+def cmd_inputs(args: argparse.Namespace) -> int:
+    """List what a plan's source_glb inputs need, and whether each file is present and matches its pinned SHA-256."""
+    plan = json.loads(args.plan.read_text(encoding="utf-8"))
+    missing = 0
+    for item in plan["assets"]:
+        if "source_glb" not in item:
+            print(f"  {item['name']}: built from a recipe, no input file needed")
+            continue
+        path = Path(item["source_glb"])
+        path = path if path.is_absolute() else ROOT / path
+        if not path.is_file():
+            print(f"  MISSING   {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}   (Drive file {item.get('source_drive_id', '?')})")
+            missing += 1
+        elif item.get("source_sha256") and sha256_file(path) != item["source_sha256"]:
+            print(f"  WRONG FILE {path.name}: SHA-256 does not match the plan")
+            missing += 1
+        else:
+            print(f"  ok        {path.name}" + ("  (SHA-256 verified)" if item.get("source_sha256") else "  (no SHA-256 pinned)"))
+    print("all inputs ready" if not missing else f"{missing} input(s) need attention")
+    return 1 if missing else 0
+
+
 def build(plan: dict, out_dir: Path, *, source_commit: str, ci_results: dict | None) -> dict:
     budget = export_web.load_budget()
     assets = []
     for item in plan["assets"]:
         source, recipe = resolve_source(item, out_dir)
+        check_input_hash(item, source)
         report = export_web.optimize(source, out_dir, item["name"], budget)
-        asset = {key: item[key] for key in ("name", "role", "evidence", "variant_id", "component_release", "note") if key in item}
+        asset = {key: item[key] for key in ("name", "role", "engine_id", "evidence", "variant_id", "component_release", "note")
+                 if key in item}
         asset["source"] = {"file": source.name, "bytes": source.stat().st_size, "sha256": sha256_file(source),
                            "drive_id": item.get("source_drive_id")}
         if recipe:
@@ -233,6 +272,9 @@ def cmd_drive(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("inputs", help="check that a plan's input GLBs are present and match their pinned SHA-256")
+    p.add_argument("plan", type=Path)
+    p.set_defaults(func=cmd_inputs)
     p = sub.add_parser("drive", help="record the Drive file IDs of an uploaded asset")
     p.add_argument("descriptor", type=Path)
     p.add_argument("--asset", required=True)

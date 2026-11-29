@@ -34,6 +34,23 @@ python scripts/release_descriptor.py verify releases/io320-web-0.1.0.json --file
 `verify` refuses `true` unless the descriptor proves it: a Drive ID on every transfer file, every check passed, every asset
 inside the budget, and every optimization proven exact.
 
+## Models exported elsewhere (the usual case for whole engines)
+
+Whole-engine and installation models need the cylinder builds, which are exported on the maintainer's machine, so a plan
+points at those files (`source_glb`) instead of a recipe. The plan pins each file's SHA-256 (`source_sha256`, taken from
+`engines/<engine>/drive_manifest.json`) and its Drive file ID, so the wrong file is refused and the right one is traceable.
+`releases/plans/io320-engines-web-0.1.0.json` is the worked example.
+
+```bash
+npm ci --prefix tools/web-export
+mkdir -p build/inputs                       # copy the four .glb files here from the synced Drive folder
+python scripts/release_descriptor.py inputs releases/plans/io320-engines-web-0.1.0.json   # what is missing or wrong
+python scripts/release_descriptor.py new --plan releases/plans/io320-engines-web-0.1.0.json \
+    --out build/releases/io320-engines-web-0.1.0 --ci-results build/ci/ci-results.json
+```
+
+Without `--ci-results` the descriptor records `validation.passed: false`, which is honest: no checks were attached.
+
 ## What the numbers mean
 
 `web-budget.json` has two limits. **Transfer** is the gzip file a browser downloads; **decoded** is the `.glb` after

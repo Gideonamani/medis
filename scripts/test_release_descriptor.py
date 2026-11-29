@@ -228,6 +228,97 @@ class Sources(unittest.TestCase):
         self.assertEqual(descriptor["assets"][0]["source"]["build"], recipe)
 
 
+class InputHashes(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.file = Path(self.tmp.name) / "model.glb"
+        self.file.write_bytes(b"the exported bytes")
+        self.digest = hashlib.sha256(b"the exported bytes").hexdigest()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_matching_pin_passes(self):
+        rd.check_input_hash({"name": "m", "source_sha256": self.digest}, self.file)
+
+    def test_no_pin_means_no_check(self):
+        rd.check_input_hash({"name": "m"}, self.file)
+
+    def test_the_wrong_file_is_refused_with_both_hashes_named(self):
+        with self.assertRaisesRegex(ValueError, "refusing to optimize") as caught:
+            rd.check_input_hash({"name": "m", "source_sha256": "0" * 64}, self.file)
+        self.assertIn(self.digest, str(caught.exception))
+
+    def test_a_malformed_pin_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "64 lowercase hex"):
+            rd.check_input_hash({"name": "m", "source_sha256": "abc"}, self.file)
+
+    def test_inputs_command_reports_missing_wrong_and_ready_files(self):
+        import contextlib
+        import io
+        import json as _json
+
+        plan = {"id": "x", "engine_id": "lycoming_io320_b1a", "assets": [
+            {"name": "ready", "source_glb": str(self.file), "source_sha256": self.digest},
+            {"name": "wrong", "source_glb": str(self.file), "source_sha256": "0" * 64},
+            {"name": "gone", "source_glb": str(Path(self.tmp.name) / "absent.glb")},
+            {"name": "recipe", "build": {"module": "m", "function": "f"}},
+        ]}
+        plan_path = Path(self.tmp.name) / "plan.json"
+        plan_path.write_text(_json.dumps(plan), encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = rd.cmd_inputs(type("A", (), {"plan": plan_path})())
+        text = out.getvalue()
+        self.assertEqual(code, 1)
+        self.assertIn("ok        model.glb  (SHA-256 verified)", text)
+        self.assertIn("WRONG FILE", text)
+        self.assertIn("MISSING", text)
+        self.assertIn("recipe: built from a recipe", text)
+        self.assertIn("2 input(s) need attention", text)
+
+    def test_the_installation_role_and_a_per_asset_engine_are_valid(self):
+        d = good()
+        d["assets"][0]["role"] = "installation"
+        d["assets"][0]["engine_id"] = "lycoming_o320_d2j"
+        self.assertEqual(rd.validate(d, BUDGET), [])
+
+    def test_an_unknown_per_asset_engine_is_rejected(self):
+        d = good()
+        d["assets"][0]["engine_id"] = "no_such_engine"
+        self.assertTrue(any("engine_id 'no_such_engine'" in p for p in rd.validate(d, BUDGET)))
+
+
+class CommittedPlans(unittest.TestCase):
+    """Every plan in releases/plans/ must be well-formed, so a bad plan fails in CI and not on someone's machine."""
+
+    def plans(self):
+        return sorted((rd.ROOT / "releases" / "plans").glob("*.json"))
+
+    def test_there_is_at_least_one_plan(self):
+        self.assertTrue(self.plans())
+
+    def test_every_plan_is_well_formed(self):
+        for path in self.plans():
+            with self.subTest(plan=path.name):
+                plan = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(plan["id"], path.stem, "the plan's id must match its file name")
+                self.assertTrue((rd.ROOT / "engines" / plan["engine_id"]).is_dir())
+                self.assertTrue(plan["assets"])
+                names = [a["name"] for a in plan["assets"]]
+                self.assertEqual(len(names), len(set(names)), "asset names must be unique")
+                for asset in plan["assets"]:
+                    self.assertIn(asset["role"], rd.ROLES)
+                    self.assertIn(asset["evidence"], rd.EVIDENCE)
+                    self.assertEqual(("source_glb" in asset) + ("build" in asset), 1, f"{asset['name']}: exactly one source")
+                    if "source_sha256" in asset:
+                        self.assertRegex(asset["source_sha256"], r"^[0-9a-f]{64}$")
+                    if "engine_id" in asset:
+                        self.assertTrue((rd.ROOT / "engines" / asset["engine_id"]).is_dir())
+                    if "build" in asset:
+                        self.assertTrue({"module", "function"} <= set(asset["build"]))
+
+
 class RecordDrive(unittest.TestCase):
     def test_ids_are_recorded_and_release_stays_unallowed(self):
         d = rd.record_drive(good(), "slick_4373_assembled", "gz-id", "glb-id")
