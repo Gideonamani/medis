@@ -1,0 +1,135 @@
+{
+  "schema": "lycoming.release/v1",
+  "id": "io320-web-0.1.0",
+  "title": "IO-320 web release 0.1.0: Bendix S-20 cutaway (engine GLBs to follow)",
+  "engine_id": "lycoming_io320_b1a",
+  "source_commit": "4deeb104e7cb435fb8ee4e003ed28ab1f7a781e9",
+  "toolchain": {
+    "python": "3.13.18",
+    "cad": "0.11.20",
+    "build123d": "0.13.0",
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39"
+  },
+  "optimizer": {
+    "file": "optimize_model.mjs",
+    "source_repository": "Gideonamani/4212PistonEngine",
+    "source_path": "scripts/optimize_model.mjs",
+    "source_commit": "cb7501a7a30eb95cb13d0df6f0958e2e15e6944a",
+    "sha256": "1b51145b2e1e262c62c67cf49bab6916fffedf03cf61d6cc70707667398ecc46",
+    "modified": false,
+    "why": "4212PistonEngine's viewer already loads this optimizer's output (EXT_meshopt_compression and KHR_mesh_quantization), and the optimizer proves its own result: lossless welding and sharing, bounded rounding error, and an exact round-trip. A second optimizer would need the same proof.",
+    "how_to_update": "Copy the new scripts/optimize_model.mjs from 4212PistonEngine unchanged, then update source_commit and sha256 here and run: python -m unittest scripts.test_export_web"
+  },
+  "budget": {
+    "schema": "lycoming.web-budget/v1",
+    "transfer_mib_max": 16,
+    "decoded_mib_max": 40,
+    "basis": "Starting points, not measurements. 4212PistonEngine's largest published model transfers 16.5 MiB (Merlin III, 17.28 MB gzip) and its operating cylinder 15.2 MiB; its release gate is a Samsung Galaxy A16 in Chrome. Tune these after the first physical-phone check.",
+    "transfer": "the gzip file a browser downloads",
+    "decoded": "the .glb after unpacking, which is what the browser parses and uploads to the GPU"
+  },
+  "assets": [
+    {
+      "name": "bendix_s20_cutaway",
+      "role": "magneto",
+      "evidence": "reconstructed",
+      "variant_id": "bendix:10-51360-37",
+      "component_release": "0.2.0",
+      "note": "Static cutaway with red section faces (83 parts). The operating motion exists only in component release 0.2.0's Blender scene and MP4, not in this GLB. Geometry is reconstructed and the mount is provisional, as recorded in that release.",
+      "source": {
+        "file": "bendix_s20_cutaway.source.glb",
+        "bytes": 4574528,
+        "sha256": "159313c8ace64a6cd68402dd2770321d8c2216d4d5e8d4de3afa83b221637586",
+        "drive_id": null,
+        "build": {
+          "module": "engines.lycoming_io320_b1a.subassemblies.bendix_s20_models",
+          "function": "bendix_s20_cutaway",
+          "tolerance": 0.01,
+          "angle": 4
+        }
+      },
+      "web": {
+        "glb": {
+          "file": "bendix_s20_cutaway.glb",
+          "bytes": 1470900,
+          "sha256": "ffe07ab2e1a59712d265dfb72b00949be80aaae225a0f514ea8d85f917b7ab70",
+          "drive_id": "11e_aey1f87Hfz7ew0GQItWI_j4Nc79fO"
+        },
+        "gzip": {
+          "file": "bendix_s20_cutaway.glb.gz",
+          "bytes": 766105,
+          "sha256": "34981e0d27d35d3a8d26fa67f78f6e3ac5a9025b59eaab0e706ea0ff87a8bd81",
+          "drive_id": "1MXEI3Yro3A4S1_-21cmIRH_jZxtLbWkw"
+        }
+      },
+      "optimizer": {
+        "roundTripExact": true,
+        "trianglesUnchanged": true,
+        "positionErrorRelativeToModel": 3.910866104254201e-06,
+        "normalErrorDegrees": 0.023920292676540906,
+        "verticesBefore": 144197,
+        "verticesAfter": 143610,
+        "triangles": 176818
+      },
+      "budget": {
+        "passed": true,
+        "violations": []
+      }
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "components-validate",
+        "outcome": "pass"
+      },
+      {
+        "name": "spec-invariants",
+        "outcome": "pass"
+      },
+      {
+        "name": "unit-tests",
+        "outcome": "pass"
+      },
+      {
+        "name": "compile",
+        "outcome": "pass"
+      },
+      {
+        "name": "status-fresh",
+        "outcome": "pass"
+      },
+      {
+        "name": "build-oil-sump",
+        "outcome": "pass"
+      },
+      {
+        "name": "pa30-routes",
+        "outcome": "pass"
+      },
+      {
+        "name": "pa30-nacelle",
+        "outcome": "pass"
+      },
+      {
+        "name": "firewall-forward",
+        "outcome": "pass"
+      },
+      {
+        "name": "web-export-smoke",
+        "outcome": "pass"
+      },
+      {
+        "name": "build-cylinder-assembly",
+        "outcome": "known-fail"
+      },
+      {
+        "name": "build-accessory-housing",
+        "outcome": "known-fail"
+      }
+    ]
+  },
+  "release_allowed": false
+}

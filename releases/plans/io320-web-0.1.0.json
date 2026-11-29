@@ -1,0 +1,21 @@
+{
+  "id": "io320-web-0.1.0",
+  "title": "IO-320 web release 0.1.0: Bendix S-20 cutaway (engine GLBs to follow)",
+  "engine_id": "lycoming_io320_b1a",
+  "assets": [
+    {
+      "name": "bendix_s20_cutaway",
+      "role": "magneto",
+      "evidence": "reconstructed",
+      "variant_id": "bendix:10-51360-37",
+      "component_release": "0.2.0",
+      "note": "Static cutaway with red section faces (83 parts). The operating motion exists only in component release 0.2.0's Blender scene and MP4, not in this GLB. Geometry is reconstructed and the mount is provisional, as recorded in that release.",
+      "build": {
+        "module": "engines.lycoming_io320_b1a.subassemblies.bendix_s20_models",
+        "function": "bendix_s20_cutaway",
+        "tolerance": 0.01,
+        "angle": 4
+      }
+    }
+  ]
+}
