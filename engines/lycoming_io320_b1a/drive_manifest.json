@@ -990,8 +990,16 @@
         "mime_type": "application/pdf",
         "status": "draft",
         "updated_utc": "2026-11-28T16:50:51.927Z"
+      },
+      "io320_b1a_360_cutaway.mp4": {
+        "drive_id": "1HnrEpe9uE5PrDIct1ovelfTHXa7iI4aY",
+        "bytes": 6052843,
+        "sha256": "e93c1ca39707e10a48a65c7894677f9247c769b2a5568759d55dc1748de4bb71",
+        "mime_type": "video/mp4",
+        "status": "draft",
+        "updated_utc": "2026-11-29T00:55:53.640Z"
       }
     }
   },
-  "updated_utc": "2026-11-28T16:50:51.927Z"
+  "updated_utc": "2026-11-29T00:55:53.640Z"
 }
