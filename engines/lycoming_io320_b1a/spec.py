@@ -61,6 +61,20 @@ SPEC: dict[str, Claim] = {
         "accessory_pump_drive_bore", 17.4, ILL, "Current 61174 shaft envelope, with 0.5 mm diametral CAD clearance"
     ),
 
+    # PA-30 installation draft. Published identities and limits are in research/10.
+    "starter_preview_motor_od": mm_claim("starter_preview_motor_od", 74, ILL, "MZ-6222 packaging envelope based on installed family photographs"),
+    "starter_preview_motor_length": mm_claim("starter_preview_motor_length", 112, ILL, "MZ-6222 prototype packaging envelope"),
+    "starter_preview_axis_y": mm_claim("starter_preview_axis_y", 72, REC, "Project starter pad envelope and starter-ring radial fit"),
+    "starter_preview_pinion_radius": mm_claim("starter_preview_pinion_radius", 11, ILL, "Provisional pinion pitch envelope for the 74414/72566 installation"),
+    "generator_install_y": mm_claim("generator_install_y", 156, ILL, "Delco 1101915 package and project front pad clearance"),
+    "generator_install_drop": mm_claim("generator_install_drop", 158, ILL, "Belt and generator packaging beneath the front case"),
+    "generator_belt_width": mm_claim("generator_belt_width", 4, ILL, "Common-plane belt envelope for the PA-30 generator review"),
+    "divider_install_height": mm_claim("divider_install_height", 184, REC, "60297-31 Fig. 7-5 and project top spine envelope"),
+    "servo_transition_depth": mm_claim("servo_transition_depth", 11, ILL, "Current sump flange and existing RSA servo CAD bolt-pattern reconciliation"),
+    "magneto_adaptor_depth": mm_claim("magneto_adaptor_depth", 12, ILL, "Project 76112 opening and archived 4373 local pilot fit"),
+    "rear_service_adaptor_depth": mm_claim("rear_service_adaptor_depth", 10, ILL, "Project rear pad to local component studies"),
+    "filter_adaptor_depth": mm_claim("filter_adaptor_depth", 11, ILL, "Project pressure-screen land to 77852-style filter study"),
+
     # ------------------------------------------------------------------
     # Crankshaft & Main Bearings (SSP-1776-5, SI-1098Q, SB-475C, PC-O-320-B1A Fig 4)
     # ------------------------------------------------------------------

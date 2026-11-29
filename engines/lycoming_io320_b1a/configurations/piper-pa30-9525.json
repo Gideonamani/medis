@@ -16,10 +16,20 @@
     }
   ],
   "effectivity": "Lycoming list entry 9525 for Piper PA-30. The SI 1443T starred IO-320-B1A row excludes aftermarket turbocharger kits. Verify the specific airframe and configuration.",
-  "conditions": {"aftermarket_turbocharger_kit": false},
+  "conditions": {
+    "aftermarket_turbocharger_kit": false
+  },
   "stations": {
-    "magneto_left": {"variant_id": "champion:4373", "release": "0.1.0", "placement": "unverified"},
-    "magneto_right": {"variant_id": "champion:4373", "release": "0.1.0", "placement": "unverified"},
+    "magneto_left": {
+      "variant_id": "champion:4373",
+      "release": "0.1.0",
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:4373",
+      "release": "0.1.0",
+      "placement": "unverified"
+    },
     "starter": {
       "variant_id": "electro:MZ-6222",
       "release": null,
@@ -27,5 +37,12 @@
       "engine_supply_voltage_v": 12,
       "paired_ring_gear": "74414"
     }
+  },
+  "fit_review": {
+    "model": "engines/lycoming_io320_b1a/assemblies/pa30_accessories.py",
+    "entrypoint": "pa30_9525_accessory_fit",
+    "evidence": "engines/lycoming_io320_b1a/research/10_pa30_9525_accessory_fit.md",
+    "placement_status": "static_cad_draft",
+    "charging_study": "Delco-Remy 1101915"
   }
 }

@@ -84,7 +84,8 @@
     "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1",
     "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS",
     "Crankshaft_and_Camshaft": "1fm-rHU1BabnwKqLARlWlymYRpc1cggEW",
-    "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj"
+    "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj",
+    "PA30_9525_Accessory_Fit_Codex": "18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM"
   },
   "artifacts": {
     "Research_Photos": {
@@ -1227,7 +1228,49 @@
         "status": "draft",
         "updated_utc": "2026-11-29T02:04:29Z"
       }
+    },
+    "PA30_9525_Accessory_Fit_Codex": {
+      "io320_b1a_pa30_9525_accessory_fit_rev01.step": {
+        "drive_id": "1Iwg19j_6pgb7Ws4MLQmNJP-vzzht7BzB",
+        "bytes": 13489781,
+        "sha256": "e74ab51e49a70384d263582d995d1172962d0bd00079978e8b5b918150817510",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:11:46Z"
+      },
+      "io320_b1a_pa30_9525_accessory_fit_rev01_qa.json": {
+        "drive_id": "1XXb6KnLNA3prjRzVeGejaZ686qki6nWp",
+        "bytes": 754,
+        "sha256": "4d2aa4445d40302440e4c51618d7fc8d514659a2e5da4ddbd306607bc973d6ac",
+        "mime_type": "application/json",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:11:46Z"
+      },
+      "10_pa30_9525_accessory_fit.md": {
+        "drive_id": "1fU_EFxxcWFdSDsQ_zWL2nZKGj-lwfPBd",
+        "bytes": 7295,
+        "sha256": "1b275cfce5e20da890a407d1851b7de7a9634fd4a81ba35d9bd2a3e8498d83fe",
+        "mime_type": "text/markdown",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:11:46Z"
+      },
+      "io320_b1a_pa30_9525_installed_review.glb": {
+        "drive_id": "1iVVagEczyBuxYT6ODQGwoJRMafsW0Tak",
+        "bytes": 21574172,
+        "sha256": "dbb82943296fa23316384b973ae3a0755627d33187026241e1292dc653dbbe20",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:11:46Z"
+      },
+      "io320_b1a_pa30_9525_accessory_fit_views.png": {
+        "drive_id": "1kVxpAwpHAa6Nby_QHifthClCtpNXSyAW",
+        "bytes": 857266,
+        "sha256": "973afc98a98620e586d6f1b8416bddb4ecf1677d6e43a8f670bef8111846298d",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T06:11:46Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T02:04:29Z"
+  "updated_utc": "2026-11-29T06:11:46Z"
 }

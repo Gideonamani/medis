@@ -20,9 +20,9 @@ _Z = I.SUMP_FLANGE_Z
 _SUMP_TOP = _Z - I.REAR_CASTING_GASKET
 _SUMP_BACK = _X - S.sump_aft_extension
 _HOUSING_FRONT = _X - I.REAR_CASTING_GASKET
-_HOUSING_BACK = _HOUSING_FRONT - S.accessory_housing_depth
+_HOUSING_BACK = I.X_ACCESSORY_BACK
 _HOUSING_INNER_BACK = _HOUSING_BACK + S.accessory_wall_thickness
-_SERVO_Z = _Z - 78.0  # 60297-31 Fig. 7-5/6 reconstruction
+_SERVO_Z = I.Z_SERVO_AXIS
 _PICKUP_YZ = (-75.0, _Z - 122.0)
 _PICKUP_JOINT_XY = (_X - 30.0, -39.0)  # illustrative shared drilled transfer
 _PICKUP_DIAMETER = 13.0
@@ -45,14 +45,10 @@ _HOUSING_PROFILE = (
     (46, 172), (76, 155), (107, 120), (130, 80), (147, 42),
     (151, 4), (145, -37), (121, -68), (117, -91), (117, -154),
 )
-_MAGNETOS = (
-    (S.accessory_mag_center_spacing / 2.0, -9.0, 25.0),
-    (-S.accessory_mag_center_spacing / 2.0, -13.0, -25.0),
-)
-# Exterior service mount stations (Y, Z). Registration/stud sizes are illustrative.
-_VACUUM = (-55.0, 108.0)
-_GOVERNOR = (-56.0, -105.0)
-_FUEL_PUMP = (59.0, -105.0)
+_MAGNETOS = I.MAGNETO_MOUNTS_YZC
+_VACUUM = I.VACUUM_MOUNT_YZ
+_GOVERNOR = I.GOVERNOR_MOUNT_YZ
+_FUEL_PUMP = I.FUEL_PUMP_MOUNT_YZ
 _TACH = (0.0, S.camshaft_z)
 _PUMP_DRIVE_YZ = (0.0, 0.0)  # shared crankshaft axis, 60294-7 §5-28
 _PUMP_OIL_IN_YZ = (-13.0, -40.0)
@@ -147,7 +143,7 @@ def _induction():
         _ellipse_xy(_Z - 54.0, plenum_x, 39.0, 26.0),
         _ellipse_xy(_Z - 31.0, plenum_x, 24.0, 19.0),
     )
-    servo_x = _SUMP_BACK - 20.0
+    servo_x = I.X_SERVO_AFT_FACE
     servo_stem = _x_cylinder((0.0, _SERVO_Z), servo_x, plenum_x + 6.0, 70.0)
     servo_pad = _loft(
         _rounded_wire([(servo_x, y, _SERVO_Z + z) for y, z in ((44, 43), (-44, 43), (-44, -43), (44, -43))], 11.0),
@@ -363,7 +359,7 @@ def _accessory_pads():
         ((76.0, 72.0), 23.0, 11.0, 6.5),   # cooler return
         ((-89.0, -66.0), 23.0, 10.0, 8.5),  # cooler feed
         ((-88.0, 99.0), 17.0, 5.5, 6.0),   # pressure takeoff
-        ((0.0, 55.0), 56.0, 22.0, 8.0),    # pressure screen boss envelope
+        (I.OIL_SCREEN_MOUNT_YZ, 56.0, 22.0, 8.0),    # pressure screen boss envelope
     ):
         solid.append(_x_cylinder(yz, back - projection, back + 3.0, diameter))
         cuts.append(_x_cylinder(yz, back - projection - 1.0, back + 3.3, hole))
