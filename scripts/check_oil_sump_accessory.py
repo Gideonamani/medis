@@ -15,9 +15,10 @@ from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies import oil_sump_accessory as rear
 from engines.lycoming_io320_b1a.subassemblies.camshaft import CAM_GEAR_X, IDLER_TEETH_X
+from engines.lycoming_io320_b1a.subassemblies.oil_pump_78528 import PUMP_MOUNT_YZ
 
 LIMIT = .05  # mm³ numerical overlap allowance
-STEM = "io320_b1a_oil_sump_accessory_rev01"
+STEM = "io320_b1a_oil_sump_accessory_rev02"
 
 
 def volume(shape):
@@ -130,12 +131,35 @@ def audit(model, case, crank_gear):
     }
 
 
+def check_pump_78528(model):
+    """Check the new photo-derived body at the mated housing and pickup passage."""
+    parts = {p.label: p for p in model.children}
+    body = parts["78528_Oil_pump_body"]
+    housing = parts["76112_Accessory_housing_casting"]
+    mount = rear._HOUSING_INNER_BACK + 0.04
+    probe = C.cyl_x(mount - .3, mount + 4.0, rear._PICKUP_DIAMETER - 1.0, *rear._PUMP_OIL_IN_YZ)
+    blocked = overlap(probe, body) + overlap(probe, housing)
+    mount_bores = []
+    for axis in PUMP_MOUNT_YZ:
+        bolt_probe = C.cyl_x(mount - .1, mount + S.accessory_pump_standoff + .1, 7.9, *axis)
+        mount_bores.append(round(overlap(bolt_probe, body), 5))
+    assert blocked <= LIMIT, ("pickup mouth overlap", blocked)
+    assert all(value <= LIMIT for value in mount_bores), mount_bores
+    return {
+        "pickup_mouth_probe_mm": rear._PICKUP_DIAMETER - 1.0,
+        "pickup_mouth_probe_overlap_mm3": round(blocked, 5),
+        "pump_bolt_axes": len(mount_bores),
+        "pump_bolt_probe_overlaps_mm3": mount_bores,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--case", required=True, type=Path)
     parser.add_argument("--crank-gear", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--step", type=Path, help="Audit an existing STEP instead of rebuilding")
+    parser.add_argument("--pump-78528", action="store_true", help="Check the refined pump pickup and mounting holes")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.step:
@@ -151,6 +175,8 @@ def main():
     crank_gear = bd.import_step(args.crank_gear) if args.crank_gear else None
     assert crank_gear is None or len(crank_gear.solids()) == 1
     result = audit(reopened, case, crank_gear)
+    if args.pump_78528 or not args.step:
+        result.update(check_pump_78528(reopened))
     (args.output / "io320_b1a_oil_sump_accessory_qa.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
     assert not result["blocked_bolt_axes"], result["blocked_bolt_axes"]

@@ -82,7 +82,8 @@
     "Exports_STEP": "16ewEhNNVzH-vjSbhGxb08LXPRXAy1-rM",
     "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
     "Cylinder_Assembly_Codex": "1pDZ_1r75FZxdfTPplLsYm4VxM8ejExb1",
-    "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS"
+    "Oil_Sump_and_Accessory_Housing_Codex": "1QSqDYrgV4PlBvuqX4ue1PJtSC7rSAjNS",
+    "Accessory_Housing_and_Oil_Pump_Model_Exports": "1cL78sqBtzUb06lb9vXDA2eLBqGpwXUqj"
   },
   "artifacts": {
     "Research_Photos": {
@@ -1042,7 +1043,41 @@
         "status": "draft",
         "updated_utc": "2026-11-29T01:30:32Z"
       }
+    },
+    "Accessory_Housing_and_Oil_Pump_Model_Exports": {
+      "io320_b1a_oil_sump_accessory_rev02.step": {
+        "drive_id": "18UJGlxEocp9mUFsRgm6X4gImja0fqICC",
+        "bytes": 11249690,
+        "sha256": "cc7a93feae7fdea2d467af08993754fb77070662f5595c04352ace84f33c5868",
+        "mime_type": "application/octet-stream",
+        "status": "draft",
+        "updated_utc": "2026-11-29T02:04:29Z"
+      },
+      "io320_b1a_oil_sump_accessory_rev02.glb": {
+        "drive_id": "145x0mN71K-0953f1zFxIhqn5ob_X8WX-",
+        "bytes": 3178540,
+        "sha256": "cea9c1d3439ed5ead458d3e0e46e7f3e69abf440a49a3e4ef463caeb57e834f1",
+        "mime_type": "model/gltf-binary",
+        "status": "draft",
+        "updated_utc": "2026-11-29T02:04:29Z"
+      },
+      "io320_b1a_78528_installed_fit_rev02.json": {
+        "drive_id": "1vLpaoldL6pIHEAdVsn6GajfiN6kn87oI",
+        "bytes": 777,
+        "sha256": "516e5dfaf9b164e108fb1eabf58d23933c938e5bb505a96ffd51bfe4f9d30c8c",
+        "mime_type": "application/json",
+        "status": "draft",
+        "updated_utc": "2026-11-29T02:04:29Z"
+      },
+      "io320_b1a_78528_installed_detail_rev02.png": {
+        "drive_id": "1Igpdt9SOydZGtDufqo1alJFsmuQN9SBu",
+        "bytes": 2015968,
+        "sha256": "564c9f1a9afc69ab6c7de6212c6a2bbdcddd25c4c40b9204bfbbf58f9a250c36",
+        "mime_type": "image/png",
+        "status": "draft",
+        "updated_utc": "2026-11-29T02:04:29Z"
+      }
     }
   },
-  "updated_utc": "2026-11-29T01:30:32Z"
+  "updated_utc": "2026-11-29T02:04:29Z"
 }
