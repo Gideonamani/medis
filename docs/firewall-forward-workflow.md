@@ -32,3 +32,73 @@
 Run `python scripts/check_firewall_forward.py <output>` in the repository with build123d and the text-to-CAD decorators available. It creates the three STEP additions and the service envelopes, then reopens the STEP solids before exporting the additions as GLBs. Run `blender -b --python-exit-code 1 -P scripts/render_firewall_forward.py -- <baseline-IO320.glb> <output>` to compose and verify the complete review GLBs. Each file keeps its own named parts so cowl panels and reference context can be hidden in a viewer. [Baseline IO-320 exterior GLB](https://drive.google.com/file/d/1r1-gp5HWTmUIrL7S_GuhQfoCCoSumJ9i/view)
 
 The PA-30 upstream duct exposed two separate issues. A visual centerline can intersect a nearby clamp when its actual radius is applied, and a long high-degree sweep can fail to survive STEP translation. Sample the candidate corridor against the current assembly, then verify the full-radius solid. Use controlled straight tangents at physical joints and reopen the exported STEP before accepting the route.
+
+## Baked web motions for the two standalone engines
+
+Use the published, optimized standalone exports and their matching
+`4212.static-parts/v1` catalogues from 4212PistonEngine. The catalogue hash
+identifies the exact decompressed input geometry. From this repository run:
+
+```bash
+python scripts/bake_web_motion.py SOURCE.glb CATALOGUE.json --internals --optimize --out build/motion/optimized
+```
+
+Install the optimizer with `npm ci --prefix tools/web-export`. Run once per
+variant with the pinned CAD environment. The output is a GLB, its deterministic gzip transport
+copy, and a hash-bound `4212.animated-study/v1` contract. Before optimization, the baker appends the
+internal geometry and motion to the existing buffers, writes `cad_part_id` in the selectable nodes'
+`extras`, and embeds clip descriptions in the scene's `extras.study`.
+The 4212 animated-study adapter reads the external contract, checks the GLB
+hash, and maps a motion ID to a glTF animation name. Nodes marked with
+`extras.motion_helper` carry the system markers and belong to the named clip.
+They are excluded from picking and shown as schematic overlays during that clip.
+
+The six clips show four-stroke operation, separation and reassembly, oil
+circulation, variant-specific fuel delivery, and dual ignition with spark in
+1–3–2–4 order. The operating view exposes the complete crankshaft, four
+pistons and connecting rods, camshaft and timing gears, and eight tappet,
+pushrod, rocker, valve and spring linkages. The crank and cam datums drive a
+720-degree clip with samples every five crank degrees. The rocker teaching
+mesh uses the source pivot, toe and socket datums with a simplified web. The
+exploded and assembled views use the same internal meshes. Both exports share the
+IO-320-derived internal CAD for teaching, with D2J internal geometry marked
+illustrative. The export shares piston and connecting rod geometry across all four
+stations while keeping each occurrence separately selectable.
+System routes use
+component locations as teaching waypoints. The clip timings, spark location
+and duration, and separation distances are illustrative. The separation
+does not establish a service procedure or clearance.
+
+### Measuring phone cost
+
+The current static IO-320 and O-320 contain about 1.06 million and 0.89 million
+rendered triangles respectively, with no textures. Their meshopt buffer
+views expand to about 21.9 and 18.1 MiB before GPU uploads, loader overhead,
+render targets, and browser memory. The compressed GLB and gzip budgets
+therefore measure only two stages of loading. The marker meshes reuse one
+vertex buffer and the animation tracks reuse identical time arrays.
+
+For a lower-memory version, start with coarser CAD tessellation on fins,
+thread and ring-gear detail, and interior surfaces the lesson never reveals.
+Use identical geometry across repeated cylinders when their variant permits
+it, while retaining their separate nodes and IDs for picking and motion.
+Measure decoded buffer bytes, drawn triangles and draw calls alongside
+transfer size. On the physical Galaxy A16 reference phone, measure peak
+memory during decoding, then exercise playback, scrubbing, isolation and
+repeated model switches to check for stalls and WebGL context loss.
+
+The optimized operating drafts transfer 7.36 MiB (IO-320) and 6.54 MiB
+(O-320). The meshopt buffer views expand to 28.90 and 25.38 MiB respectively.
+The optimizer preserved the triangle sets. The added valve springs and tappets
+account for most of the extra triangles and are candidates for coarser
+tessellation in a phone-specific level of detail.
+
+### Restore archived outputs in a later session
+
+Use [Animated GLB Archives](https://drive.google.com/drive/folders/1d4uirhvw68lGaQJUvz-oobzXB0_nbSjG)
+under the Lycoming project as the persistent location for these exports.
+Each dated revision pairs the engine GLBs and gzip copies with their matching
+motion contracts. The contract's `asset_sha256` verifies the unpacked GLB.
+Use a new dated folder for subsequent export backups and add its link here.
+The viewer support for the system markers is on the
+[4212PistonEngine branch](https://github.com/Gideonamani/4212PistonEngine/tree/lycoming-animated-exports).
