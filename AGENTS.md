@@ -2,6 +2,8 @@
 
 This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engine models, evidence-tagged specifications, research dossiers, verification scripts, and custom workflow skills. It is designed to scale across multiple reciprocating and aircraft engine families and subassemblies.
 
+It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence System: the general tools, skills, checks and release records that understand, change and create mechanical designs, with the Lycoming engines as their first project. The original MEDIS repository (`EngineReverseEngineering_MEDIS`) lived on a local machine that was lost; none of its scripts or documents survived. What it did is being recreated here, so a reference to it elsewhere describes how earlier models were made, not a tool that can be run.
+
 ## Core Principles
 
 1. **Research Before Sketching**
@@ -41,6 +43,20 @@ This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engin
    - The only exception is a **written waiver** in the release plan (`"waivers": [{"requirement", "reason", "approved_by"}]`) for a part that genuinely has nothing to show, such as a gasket's operating motion. It names who approved it, and the status page keeps listing it as waived. "No time" and "later" are not reasons.
    - `docs/STATUS.md` lists every released or planned model and component variant with its three clips. A model that is not complete there is not finished, whatever its geometry checks say.
    - Plan for it from the start: a subassembly that cannot be exploded (no `EXPLODE_VECTOR`, parts fused into one solid) or cannot show its motion (the moving parts are not separate, labelled solids) needs a new design, not a late fix. Operating motion needs the moving parts exported: an exterior-only export of an engine cannot have a piston stroke.
+
+## Working with several agents (cloud only)
+
+Claude Code, OpenAI Codex and Google Antigravity all work on this repository, each in its own cloud container. Nothing lives on a local machine, and a container is thrown away after its session: anything left only there is lost.
+
+- **Where things live.** Code, text, specifications and records in GitHub. Reference material (manuals, photographs, papers) and binaries (GLB, STEP, renders) in Google Drive, with their Drive IDs and SHA-256 hashes recorded in this repository.
+- **Claim before you start.** One GitHub issue per task. First read the open issues, the open pull requests and the recent branches (`git fetch && git branch -r --sort=-committerdate`) for work that overlaps, then say on the issue that you are taking it.
+- **One branch per task, named for its agent**: `claude/...`, `codex/...`, `antigravity/...`. Never push to another agent's branch: open your own, or describe the change on its pull request.
+- **Open the pull request early**, as a draft if it is not ready, so the others see the work while it can still change.
+- **Shared interfaces change in the open.** What one repository produces and the other reads (the study contract schema, clip names and roles, part catalogues, release records, Drive manifests) changes only in a pull request that says so in its title, with the matching pull request in the other repository linked.
+- **Done means checked.** Run the checks below before calling work finished, quote the result, and say plainly what was not checked.
+- **Secrets** go in GitHub secrets or the agent's environment settings, never in the repository, an issue or a chat.
+- **Toolchain in a fresh container.** `npm ci --prefix tools/web-export` for the optimizer and the motion inspector, and the CAD toolchain from `requirements.lock` into `.venv` exactly as in [CONTRIBUTING](docs/CONTRIBUTING.md). The checks: `python scripts/ci_checks.py --fast`, and the full run when geometry changed.
+- **The other repository.** The 4212PistonEngine repository (Gideonamani/4212PistonEngine) is the teaching site that shows these models. It reads the study contracts, part catalogues and Drive files this repository produces.
 
 ## Design reflection
 
