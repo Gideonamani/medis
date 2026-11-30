@@ -5,10 +5,12 @@
         --ci-results build/ci/ci-results.json
     python scripts/release_descriptor.py verify releases/io320-web-0.1.0.json [--files build/releases/io320-web-0.1.0]
 
-``new`` optimizes each source GLB (see ``scripts/export_web.py``), measures it against the web budget, and writes
+``new`` optimizes each source GLB (see ``scripts/export_web.py``), measures it against the web budget, reopens the result to
+measure its animation clips against the completeness policy (``releases/completeness.json``), and writes
 ``releases/<id>.json``. The descriptor holds hashes and Drive IDs, never binaries. It is always written with
 ``release_allowed: false``: a person flips it after the Drive upload is verified, and ``verify`` refuses ``true`` unless the
-record itself proves it (Drive IDs present, checks passed, every asset within budget, every optimization exact).
+record itself proves it (Drive IDs present, checks passed, every asset within budget, every optimization exact, and every asset
+complete: operating, exploded and reassembly clips baked in and really moving parts, or each missing one waived in writing).
 
 A plan is JSON: ``{"id", "title", "engine_id", "assets": [{"name", "role", "evidence", ...}]}``. Each asset starts from exactly
 one of: ``"build": {"module", "function", "tolerance", "angle"}`` (a recipe cad runs, so anyone can rebuild it; preferred) or
@@ -16,6 +18,11 @@ one of: ``"build": {"module", "function", "tolerance", "angle"}`` (a recipe cad 
 
 After uploading to Drive, record the IDs without hand-editing JSON:
     python scripts/release_descriptor.py drive releases/io320-web-0.1.0.json --asset NAME --gzip-id ID --glb-id ID
+
+An asset that genuinely has nothing to show for one requirement (a gasket has no operating clip) says so in its plan:
+``"waivers": [{"requirement": "operating", "reason": "...", "approved_by": "..."}]``. A waiver never makes the clip present; the
+descriptor and the status page keep listing it as waived. To measure an existing descriptor's files again, or back-fill one:
+    python scripts/release_descriptor.py motion releases/io320-web-0.1.0.json --files DIRECTORY
 """
 
 from __future__ import annotations
@@ -53,8 +60,138 @@ def file_record(path: Path) -> dict:
     return {"file": path.name, "bytes": path.stat().st_size, "sha256": sha256_file(path), "drive_id": None}
 
 
-def validate(descriptor: dict, budget: dict) -> list[str]:
+COMPLETENESS_FILE = ROOT / "releases" / "completeness.json"
+CLIP_KEYS = ("operating", "exploded", "reassembly")
+
+
+def load_completeness(path: Path = COMPLETENESS_FILE) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def policy_sha256(policy: dict) -> str:
+    """A fingerprint of the policy's content (not its formatting), so a descriptor says which rules it was judged by."""
+    return hashlib.sha256(json.dumps(policy, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def measure_motion(glb: Path) -> dict:
+    """Reopen a finished GLB and measure what its animation clips move (tools/web-export/inspect_motion.mjs)."""
+    export_web.require_tool()
+    done = subprocess.run(["node", str(export_web.TOOL / "inspect_motion.mjs"), str(glb.resolve())],
+                          cwd=export_web.TOOL, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        sys.exit(f"The motion inspector failed on {glb}:\n{done.stdout}{done.stderr}")
+    return json.loads(done.stdout)
+
+
+def moved_parts(clip: dict, rule: dict) -> list[dict]:
+    return [p for p in clip["parts"] if p["translation_mm"] >= rule["min_travel_mm"] or p["rotation_deg"] >= rule["min_turn_deg"]]
+
+
+def find_clip(clips: list[dict], rule: dict) -> dict | None:
+    """The clip that plays a role, found by name the way the 4212 viewer tells motions apart (pull-apart.mjs matches 'explod').
+    If several match, the one that moves the most parts is judged, so a stray extra clip cannot hide the real one."""
+    include = re.compile(rule["match"], re.IGNORECASE)
+    exclude = re.compile(rule["exclude"], re.IGNORECASE) if rule.get("exclude") else None
+    found = [c for c in clips if include.search(c["name"]) and not (exclude and exclude.search(c["name"]))]
+    return max(found, key=lambda c: len(moved_parts(c, rule)), default=None)
+
+
+def judge(record: dict, rule: dict, waiver: dict | None) -> str:
+    """met / frozen (a clip of that name exists but moves too little) / missing / waived, from the numbers in one requirement's record."""
+    if record["present"] and record["duration_s"] > 0 and record["parts_moved"] >= rule["min_parts_moved"]:
+        return "met"
+    if waiver:
+        return "waived"
+    return "frozen" if record["present"] else "missing"
+
+
+def assess_motion(measured: dict, policy: dict, waivers: list[dict] | None = None) -> dict:
+    """Judge a measured GLB against the completeness policy. Pure, so it is tested without Node."""
+    waivers = waivers or []
+    requirements = {}
+    for key in CLIP_KEYS:
+        rule = policy["requirements"][key]
+        clip = find_clip(measured.get("animations", []), rule)
+        parts = clip["parts"] if clip else []
+        moved = moved_parts(clip, rule) if clip else []
+        record = {
+            "clip": clip["name"] if clip else rule["preferred"],
+            "present": clip is not None,
+            "duration_s": clip["duration_s"] if clip else 0,
+            "parts_moved": len(moved),
+            "max_travel_mm": max((p["translation_mm"] for p in parts), default=0),
+            "max_turn_deg": max((p["rotation_deg"] for p in parts), default=0),
+        }
+        waiver = next((w for w in waivers if w.get("requirement") == key), None)
+        record["status"] = judge(record, rule, waiver)
+        if record["status"] == "waived":
+            record["waiver"] = waiver
+        requirements[key] = record
+    return {
+        "policy_sha256": policy_sha256(policy),
+        "parts_with_meshes": measured.get("parts_with_meshes", 0),
+        "requirements": requirements,
+        "complete": all(r["status"] in ("met", "waived") for r in requirements.values()),
+    }
+
+
+def waiver_problems(label: str, waivers: object, policy: dict) -> list[str]:
+    problems = []
+    if not isinstance(waivers, list):
+        return [f"{label}: waivers must be a list"]
+    minimum = policy["waiver"]["min_reason_chars"]
+    seen = set()
+    for waiver in waivers:
+        key = waiver.get("requirement") if isinstance(waiver, dict) else None
+        if key not in CLIP_KEYS:
+            problems.append(f"{label}: a waiver must name one of {list(CLIP_KEYS)}")
+            continue
+        if key in seen:
+            problems.append(f"{label}: the {key} requirement is waived twice")
+        seen.add(key)
+        if len(str(waiver.get("reason", "")).strip()) < minimum:
+            problems.append(f"{label}: the {key} waiver needs a reason of at least {minimum} characters")
+        if not str(waiver.get("approved_by", "")).strip():
+            problems.append(f"{label}: the {key} waiver needs approved_by (the person who accepted it)")
+    return problems
+
+
+def motion_problems(label: str, asset: dict, allowed: bool, policy: dict) -> list[str]:
+    """What is wrong with an asset's motion record. The verdict is recomputed from the recorded numbers, so it cannot be edited by hand."""
+    motion = asset.get("motion")
+    if not isinstance(motion, dict):
+        return [f"{label}: no motion record. `release_descriptor.py new` writes one; for an existing descriptor run `motion --files DIRECTORY`"]
+    problems = waiver_problems(label, asset.get("waivers", []), policy)
+    recorded = motion.get("requirements", {})
+    verdicts = []
+    for key in CLIP_KEYS:
+        rule, record = policy["requirements"][key], recorded.get(key)
+        if not isinstance(record, dict) or not all(k in record for k in ("present", "duration_s", "parts_moved", "status")):
+            problems.append(f"{label}: the motion record has no complete entry for {key}")
+            continue
+        waiver = next((w for w in asset.get("waivers", []) if isinstance(w, dict) and w.get("requirement") == key), None)
+        expected = judge(record, rule, waiver)
+        if record["status"] != expected:
+            problems.append(f"{label}: {key} is recorded as {record['status']!r} but its numbers ({record['parts_moved']} parts moved, "
+                            f"{rule['min_parts_moved']} needed) make it {expected!r}")
+        verdicts.append((key, rule, expected))
+    if motion.get("complete") is not (len(verdicts) == len(CLIP_KEYS) and all(v in ("met", "waived") for _, _, v in verdicts)):
+        problems.append(f"{label}: motion.complete disagrees with the requirements recorded")
+    if allowed:
+        for key, rule, verdict in verdicts:
+            if verdict in ("missing", "frozen"):
+                why = (f"no clip whose name matches {rule['match']!r}, such as {rule['preferred']!r}" if verdict == "missing"
+                       else f"the clip {recorded[key]['clip']!r} moves fewer than {rule['min_parts_moved']} part(s)")
+                problems.append(f"{label}: release_allowed is true but it is not complete: {key} is {verdict} ({why}). "
+                                "Bake the clip in, or waive it in the plan with a reason and who approved it")
+        if motion.get("policy_sha256") != policy_sha256(policy):
+            problems.append(f"{label}: release_allowed is true but its motion was judged by an older completeness policy; run `motion --files DIRECTORY`")
+    return problems
+
+
+def validate(descriptor: dict, budget: dict, policy: dict | None = None) -> list[str]:
     """Everything wrong with a descriptor, as sentences. An empty list means it is consistent."""
+    policy = policy or load_completeness()
     problems: list[str] = []
     if descriptor.get("schema") != SCHEMA:
         problems.append(f"schema must be {SCHEMA!r}")
@@ -99,6 +236,7 @@ def validate(descriptor: dict, budget: dict) -> list[str]:
                 problems.append(f"{label}: release_allowed is true but {'; '.join(measured)}")
         if allowed and not web.get("gzip", {}).get("drive_id"):
             problems.append(f"{label}: release_allowed is true but the transfer file has no Drive ID")
+        problems += motion_problems(label, asset, allowed, policy)
 
     validation = descriptor.get("validation", {})
     if not isinstance(validation.get("passed"), bool):
@@ -110,17 +248,28 @@ def validate(descriptor: dict, budget: dict) -> list[str]:
     return problems
 
 
-def verify_files(descriptor: dict, directory: Path) -> list[str]:
-    """Check the web files on disk against the recorded size and SHA-256."""
+def verify_files(descriptor: dict, directory: Path, policy: dict | None = None) -> list[str]:
+    """Check the web files on disk against the recorded size and SHA-256, and reopen each GLB to confirm its recorded motion."""
+    policy = policy or load_completeness()
     problems = []
     for asset in descriptor.get("assets", []):
+        intact = True
         for kind in ("glb", "gzip"):
             record = asset["web"][kind]
             path = directory / record["file"]
             if not path.is_file():
                 problems.append(f"{path} is missing")
+                intact = False
             elif path.stat().st_size != record["bytes"] or sha256_file(path) != record["sha256"]:
                 problems.append(f"{path.name} does not match the descriptor (size or SHA-256)")
+                intact = False
+        if intact and isinstance(asset.get("motion"), dict):
+            measured = assess_motion(measure_motion(directory / asset["web"]["glb"]["file"]), policy, asset.get("waivers"))
+            for key in CLIP_KEYS:
+                recorded, actual = asset["motion"].get("requirements", {}).get(key, {}), measured["requirements"][key]
+                for field in ("present", "parts_moved", "status"):
+                    if recorded.get(field) != actual[field]:
+                        problems.append(f"asset {asset.get('name')!r}: the file's {key} clip has {field}={actual[field]!r} but the descriptor records {recorded.get(field)!r}")
     return problems
 
 
@@ -186,6 +335,7 @@ def cmd_inputs(args: argparse.Namespace) -> int:
 
 def build(plan: dict, out_dir: Path, *, source_commit: str, ci_results: dict | None) -> dict:
     budget = export_web.load_budget()
+    policy = load_completeness()
     assets = []
     for item in plan["assets"]:
         source, recipe = resolve_source(item, out_dir)
@@ -201,6 +351,9 @@ def build(plan: dict, out_dir: Path, *, source_commit: str, ci_results: dict | N
         asset["optimizer"] = {k: report[k] for k in ("roundTripExact", "trianglesUnchanged", "positionErrorRelativeToModel",
                                                       "normalErrorDegrees", "verticesBefore", "verticesAfter", "triangles")}
         asset["budget"] = {"passed": not report["budget_violations"], "violations": report["budget_violations"]}
+        if item.get("waivers"):
+            asset["waivers"] = item["waivers"]
+        asset["motion"] = assess_motion(measure_motion(Path(report["glb_path"])), policy, item.get("waivers"))
         assets.append(asset)
     return {
         "schema": SCHEMA,
@@ -229,9 +382,37 @@ def cmd_new(args: argparse.Namespace) -> int:
     print(f"wrote {target} ({len(descriptor['assets'])} assets); web files in {args.out}")
     for asset in descriptor["assets"]:
         print(f"  {asset['name']}: {asset['web']['gzip']['bytes'] / export_web.MIB:.2f} MiB transfer, budget "
-              f"{'ok' if asset['budget']['passed'] else 'OVER: ' + '; '.join(asset['budget']['violations'])}")
+              f"{'ok' if asset['budget']['passed'] else 'OVER: ' + '; '.join(asset['budget']['violations'])}; "
+              + describe_motion(asset["motion"]))
     for problem in problems:
         print("  PROBLEM:", problem)
+    return 1 if problems else 0
+
+
+def describe_motion(motion: dict) -> str:
+    states = ", ".join(f"{key} {motion['requirements'][key]['status']}" for key in CLIP_KEYS)
+    return f"{'COMPLETE' if motion['complete'] else 'NOT COMPLETE'} ({states})"
+
+
+def cmd_motion(args: argparse.Namespace) -> int:
+    """Measure the clips in an existing descriptor's GLBs and record the result. Refuses a file that is not the one described."""
+    descriptor = json.loads(args.descriptor.read_text(encoding="utf-8"))
+    policy = load_completeness()
+    for asset in descriptor["assets"]:
+        record = asset["web"]["glb"]
+        path = args.files / record["file"]
+        if not path.is_file():
+            print(f"PROBLEM: {path} is missing")
+            return 1
+        if sha256_file(path) != record["sha256"]:
+            print(f"PROBLEM: {path.name} is not the file this descriptor describes (SHA-256 differs); refusing to attribute its motion to it")
+            return 1
+        asset["motion"] = assess_motion(measure_motion(path), policy, asset.get("waivers"))
+        print(f"  {asset['name']}: {describe_motion(asset['motion'])}")
+    problems = validate(descriptor, export_web.load_budget(), policy)
+    args.descriptor.write_text(json.dumps(descriptor, indent=2) + "\n", encoding="utf-8")
+    for problem in problems:
+        print("PROBLEM:", problem)
     return 1 if problems else 0
 
 
@@ -288,6 +469,10 @@ def main() -> int:
     p.add_argument("--source-commit", help="defaults to the current HEAD")
     p.add_argument("--descriptor-dir", type=Path, default=ROOT / "releases")
     p.set_defaults(func=cmd_new)
+    p = sub.add_parser("motion", help="measure the animation clips in a descriptor's GLBs and record the result")
+    p.add_argument("descriptor", type=Path)
+    p.add_argument("--files", type=Path, required=True, help="directory holding the descriptor's web files")
+    p.set_defaults(func=cmd_motion)
     p = sub.add_parser("verify", help="check a descriptor, and optionally the files it describes")
     p.add_argument("descriptor", type=Path)
     p.add_argument("--files", type=Path, help="directory holding the web files")

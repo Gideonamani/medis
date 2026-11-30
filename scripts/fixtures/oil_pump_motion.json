@@ -1,0 +1,315 @@
+{
+ "file": "oil-pump.glb.gz",
+ "parts_with_meshes": 14,
+ "animations": [
+  {
+   "name": "Exploded overview",
+   "duration_s": 10,
+   "channels": 29,
+   "parts": [
+    {
+     "part": "PumpHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveGear",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenGear",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveShaft",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenShaft",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "PumpCover",
+     "translation_mm": 65,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefHousing",
+     "translation_mm": 75,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefPlunger",
+     "translation_mm": 90.139,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefSpring",
+     "translation_mm": 106.066,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefAdjuster",
+     "translation_mm": 129.035,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt10",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt11",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt12",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt13",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "Operating mechanism",
+   "duration_s": 10,
+   "channels": 29,
+   "parts": [
+    {
+     "part": "PumpHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveGear",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "DrivenGear",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "DriveShaft",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "DrivenShaft",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "PumpCover",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefPlunger",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefSpring",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefAdjuster",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt10",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt11",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt12",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt13",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "Reassembly overview",
+   "duration_s": 10,
+   "channels": 29,
+   "parts": [
+    {
+     "part": "PumpHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveGear",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenGear",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveShaft",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenShaft",
+     "translation_mm": 32.311,
+     "rotation_deg": 0
+    },
+    {
+     "part": "PumpCover",
+     "translation_mm": 65,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefHousing",
+     "translation_mm": 75,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefPlunger",
+     "translation_mm": 90.139,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefSpring",
+     "translation_mm": 106.066,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefAdjuster",
+     "translation_mm": 129.035,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt10",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt11",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt12",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt13",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "Relief valve opening",
+   "duration_s": 10,
+   "channels": 29,
+   "parts": [
+    {
+     "part": "PumpHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveGear",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenGear",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DriveShaft",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "DrivenShaft",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "PumpCover",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefHousing",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefPlunger",
+     "translation_mm": 5,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefSpring",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "ReliefAdjuster",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt10",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt11",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt12",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    },
+    {
+     "part": "CoverBolt13",
+     "translation_mm": 0,
+     "rotation_deg": 0
+    }
+   ]
+  }
+ ],
+ "_captured": "tools/web-export/inspect_motion.mjs run on 4212PistonEngine web/oil-pump.glb.gz (commit bcd87f3): a real animated study with all three clips baked in. Kept as the known-complete example."
+}

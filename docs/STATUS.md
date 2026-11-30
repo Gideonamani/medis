@@ -41,6 +41,25 @@ Unresolved: `tappet_guide_elevation`
 | `lycoming_io320_b1a` / `pc303-bendix` | 2 | 2 | 2 |
 | `lycoming_io320_b1a` / `piper-pa30-9525` | 3 | 2 | 3 |
 
+## Completeness
+
+A model is complete only when its web GLB carries three baked animation clips that really move parts: **operating**, **exploded**, **reassembly**. Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). `waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.
+
+| Release | Asset | Operating | Exploded | Reassembly | Complete |
+|---|---|---|---|---|---|
+| `io320-web-0.1.0` | `bendix_s20_cutaway` | missing | missing | missing | **no** |
+| `io320-engines-web-0.1.0` (plan, not built) | `lycoming-io320-b1a` | not built | not built | not built | **no** |
+| `io320-engines-web-0.1.0` (plan, not built) | `lycoming-o320-d2j` | not built | not built | not built | **no** |
+| `io320-engines-web-0.1.0` (plan, not built) | `pa30-io320-b1a-left` | not built | not built | not built | **no** |
+| `io320-engines-web-0.1.0` (plan, not built) | `c172p-o320-d2j` | not built | not built | not built | **no** |
+
+Modeled component variants (complete when a complete release asset carries their `variant_id`):
+
+| Variant | Category | Complete |
+|---|---|---|
+| `bendix:10-51360-37` | magnetos | **no** |
+| `champion:4373` | magnetos | **no** |
+
 ## Exported models on Drive
 
 Sizes are as exported, before any web optimization. Binaries live in Drive, never in Git; these are the manifest's records.
@@ -58,5 +77,6 @@ Sizes are as exported, before any web optimization. Binaries live in Drive, neve
 
 ## Gaps this page can see
 
+- 7 model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): `bendix_s20_cutaway` (io320-web-0.1.0), `lycoming-io320-b1a` (plan io320-engines-web-0.1.0, not built), `lycoming-o320-d2j` (plan io320-engines-web-0.1.0, not built), `pa30-io320-b1a-left` (plan io320-engines-web-0.1.0, not built), `c172p-o320-d2j` (plan io320-engines-web-0.1.0, not built), `bendix:10-51360-37` (component variant: no complete web release), `champion:4373` (component variant: no complete web release)
 - Catalog-only variants (an identity record, no model): `electro:MZ-6222`
 - Configuration stations with no release pinned: `piper-pa30-9525` / starter

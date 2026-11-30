@@ -19,6 +19,22 @@ MIB = export_web.MIB
 BUDGET = {"transfer_mib_max": 16, "decoded_mib_max": 40}
 COMMIT = "a" * 40
 DIGEST = "b" * 64
+POLICY = rd.load_completeness()
+
+
+def clip(name: str, moved: int = 3, travel_mm: float = 20.0, turn_deg: float = 0.0) -> dict:
+    """One clip as the inspector reports it: `moved` parts that each travel `travel_mm` and turn `turn_deg`."""
+    return {"name": name, "duration_s": 10, "channels": moved,
+            "parts": [{"part": f"part{i}", "translation_mm": travel_mm, "rotation_deg": turn_deg} for i in range(moved)]}
+
+
+def measure(*, operating=True, exploded=True, reassembly=True) -> dict:
+    clips = [clip(POLICY["requirements"][key]["preferred"], turn_deg=90.0 if key == "operating" else 0.0)
+             for key, present in (("operating", operating), ("exploded", exploded), ("reassembly", reassembly)) if present]
+    return {"file": "a.glb", "parts_with_meshes": 12, "animations": clips}
+
+
+COMPLETE = measure()
 
 
 def good() -> dict:
@@ -30,6 +46,7 @@ def good() -> dict:
                     "gzip": {"file": "a.glb.gz", "bytes": 2 * MIB, "sha256": DIGEST, "drive_id": None}},
             "optimizer": {"roundTripExact": True, "trianglesUnchanged": True, "positionErrorRelativeToModel": 1e-6},
             "budget": {"passed": True, "violations": []},
+            "motion": rd.assess_motion(COMPLETE, POLICY),
         }],
         "validation": {"passed": True}, "release_allowed": False,
     }
@@ -110,6 +127,9 @@ class VerifyFiles(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
+        self.measured = mock.patch.object(rd, "measure_motion", return_value=COMPLETE)
+        self.measured.start()
+        self.addCleanup(self.measured.stop)
         self.descriptor = good()
         for kind, name, data in (("glb", "a.glb", b"glb-bytes"), ("gzip", "a.glb.gz", b"gzip-bytes")):
             (self.dir / name).write_bytes(data)
@@ -128,6 +148,11 @@ class VerifyFiles(unittest.TestCase):
     def test_a_missing_file_is_caught(self):
         (self.dir / "a.glb.gz").unlink()
         self.assertTrue(any("is missing" in p for p in rd.verify_files(self.descriptor, self.dir)))
+
+    def test_a_file_whose_clips_differ_from_the_record_is_caught(self):
+        with mock.patch.object(rd, "measure_motion", return_value=measure(exploded=False)):
+            problems = rd.verify_files(self.descriptor, self.dir)
+        self.assertTrue(any("exploded clip has present=False" in p for p in problems), problems)
 
 
 class Build(unittest.TestCase):
@@ -148,7 +173,7 @@ class Build(unittest.TestCase):
             plan = {"id": "io320-test-0.0.1", "engine_id": "lycoming_io320_b1a",
                     "assets": [{"name": "model", "role": "component", "evidence": "reconstructed", "source_glb": str(source)}]}
             ci = {"passed": True, "toolchain": {"cad": "0.11.20"}, "checks": [{"name": "x", "outcome": "pass"}]}
-            with mock.patch.object(export_web, "optimize", fake_optimize):
+            with mock.patch.object(export_web, "optimize", fake_optimize), mock.patch.object(rd, "measure_motion", return_value=COMPLETE):
                 descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=ci)
 
         json.dumps(descriptor)  # must serialise
@@ -169,7 +194,7 @@ class Build(unittest.TestCase):
             (tmp / "o.glb").write_bytes(b"a"); (tmp / "o.glb.gz").write_bytes(b"b")
             plan = {"id": "t-0.0.1", "engine_id": "lycoming_io320_b1a",
                     "assets": [{"name": "m", "role": "component", "evidence": "reconstructed", "source_glb": str(source)}]}
-            with mock.patch.object(export_web, "optimize", lambda *a, **k: report):
+            with mock.patch.object(export_web, "optimize", lambda *a, **k: report), mock.patch.object(rd, "measure_motion", return_value=COMPLETE):
                 descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=None)
         self.assertFalse(descriptor["validation"]["passed"])
 
@@ -223,7 +248,8 @@ class Sources(unittest.TestCase):
 
             plan = {"id": "t-0.0.1", "engine_id": "lycoming_io320_b1a",
                     "assets": [{"name": "mag", "role": "magneto", "evidence": "reconstructed", "build": recipe}]}
-            with mock.patch.object(rd, "export_source", fake_export), mock.patch.object(export_web, "optimize", fake_optimize):
+            with mock.patch.object(rd, "export_source", fake_export), mock.patch.object(export_web, "optimize", fake_optimize), \
+                    mock.patch.object(rd, "measure_motion", return_value=COMPLETE):
                 descriptor = rd.build(plan, tmp / "out", source_commit=COMMIT, ci_results=None)
         self.assertEqual(descriptor["assets"][0]["source"]["build"], recipe)
 
@@ -317,6 +343,198 @@ class CommittedPlans(unittest.TestCase):
                         self.assertTrue((rd.ROOT / "engines" / asset["engine_id"]).is_dir())
                     if "build" in asset:
                         self.assertTrue({"module", "function"} <= set(asset["build"]))
+                    self.assertEqual(rd.waiver_problems(asset["name"], asset.get("waivers", []), POLICY), [])
+
+
+WAIVER = {"requirement": "operating", "reason": "A gasket is a static seal: it has no operating motion to show.", "approved_by": "Gideonamani"}
+
+
+class Completeness(unittest.TestCase):
+    """A model is complete only when operating, exploded and reassembly clips are baked in and really move parts."""
+
+    def problems(self, descriptor):
+        return rd.validate(descriptor, BUDGET)
+
+    def released(self, **present) -> dict:
+        d = allowed()
+        d["assets"][0]["motion"] = rd.assess_motion(measure(**present), POLICY)
+        return d
+
+    def test_a_model_with_all_three_clips_is_complete_and_may_be_released(self):
+        d = self.released()
+        self.assertTrue(d["assets"][0]["motion"]["complete"])
+        self.assertEqual(self.problems(d), [])
+
+    def test_a_missing_clip_blocks_release_and_names_the_requirement_and_the_clip(self):
+        for key in rd.CLIP_KEYS:
+            with self.subTest(missing=key):
+                d = self.released(**{key: False})
+                self.assertFalse(d["assets"][0]["motion"]["complete"])
+                text = "\n".join(self.problems(d))
+                self.assertIn(f"{key} is missing", text)
+                self.assertIn(POLICY["requirements"][key]["preferred"], text)
+
+    def test_a_model_with_no_clips_at_all_fails_all_three(self):
+        d = self.released(operating=False, exploded=False, reassembly=False)
+        self.assertEqual(sum("release_allowed is true but it is not complete" in p for p in self.problems(d)), 3)
+
+    def test_an_incomplete_model_is_still_a_consistent_draft_while_release_is_not_allowed(self):
+        d = good()
+        d["assets"][0]["motion"] = rd.assess_motion(measure(exploded=False), POLICY)
+        self.assertEqual(self.problems(d), [], "an honest draft is allowed; only release_allowed: true is refused")
+
+    def test_a_clip_that_moves_nothing_is_frozen_not_present(self):
+        frozen = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("Operating mechanism", moved=3, travel_mm=0.0, turn_deg=0.0), clip("Exploded overview"), clip("Reassembly overview")]}
+        motion = rd.assess_motion(frozen, POLICY)
+        self.assertEqual(motion["requirements"]["operating"]["status"], "frozen")
+        self.assertFalse(motion["complete"])
+
+    def test_one_part_moving_is_not_an_exploded_view(self):
+        one = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("Operating mechanism", turn_deg=90), clip("Exploded overview", moved=1), clip("Reassembly overview")]}
+        self.assertEqual(rd.assess_motion(one, POLICY)["requirements"]["exploded"]["status"], "frozen")
+
+    def test_a_clip_with_no_duration_does_not_count(self):
+        timeless = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            {**clip("Operating mechanism", turn_deg=90), "duration_s": 0}, clip("Exploded overview"), clip("Reassembly overview")]}
+        self.assertEqual(rd.assess_motion(timeless, POLICY)["requirements"]["operating"]["status"], "frozen")
+
+    def test_clips_are_found_by_role_in_either_naming_style_the_viewer_uses(self):
+        for names in (("Operating mechanism", "Exploded overview", "Reassembly overview"),
+                      ("operating-cycle", "exploded", "reassembly"),
+                      ("Four-stroke operation", "Exploded view", "Collapse")):
+            with self.subTest(names=names):
+                found = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+                    clip(names[0], turn_deg=90), clip(names[1]), clip(names[2]), clip("oil-flow", turn_deg=0, travel_mm=5)]}
+                motion = rd.assess_motion(found, POLICY)
+                self.assertTrue(motion["complete"], motion)
+                self.assertEqual([motion["requirements"][k]["clip"] for k in rd.CLIP_KEYS], list(names))
+
+    def test_system_clips_are_not_mistaken_for_the_three_roles(self):
+        only_systems = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("oil-flow"), clip("fuel-flow"), clip("ignition-and-spark"), clip("Relief valve opening")]}
+        motion = rd.assess_motion(only_systems, POLICY)
+        self.assertEqual({k: v["status"] for k, v in motion["requirements"].items()},
+                         {"operating": "missing", "exploded": "missing", "reassembly": "missing"})
+
+    def test_a_misnamed_clip_is_missing_and_one_role_never_borrows_anothers_clip(self):
+        misnamed = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("spin"), clip("Reassembly overview"), clip("explode apart")]}
+        statuses = {k: v["status"] for k, v in rd.assess_motion(misnamed, POLICY)["requirements"].items()}
+        self.assertEqual(statuses, {"operating": "missing", "exploded": "met", "reassembly": "met"})
+        reverse_only = {"file": "a.glb", "parts_with_meshes": 12, "animations": [clip("reassembly")]}
+        self.assertEqual(rd.assess_motion(reverse_only, POLICY)["requirements"]["exploded"]["status"], "missing")
+
+    def test_when_several_clips_match_the_one_that_moves_most_is_judged(self):
+        two = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("exploded-stub", moved=1), clip("exploded", moved=5), clip("operating", turn_deg=90), clip("reassembly")]}
+        record = rd.assess_motion(two, POLICY)["requirements"]["exploded"]
+        self.assertEqual((record["clip"], record["parts_moved"], record["status"]), ("exploded", 5, "met"))
+
+    def test_a_small_turn_or_a_small_travel_is_enough_but_a_tiny_one_is_not(self):
+        spin = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("Operating mechanism", moved=1, travel_mm=0.0, turn_deg=1.0), clip("Exploded overview", moved=2, travel_mm=1.0), clip("Reassembly overview", moved=2, travel_mm=0.99)]}
+        statuses = {k: v["status"] for k, v in rd.assess_motion(spin, POLICY)["requirements"].items()}
+        self.assertEqual(statuses, {"operating": "met", "exploded": "met", "reassembly": "frozen"})
+
+    def test_a_written_waiver_lets_release_through_but_stays_visible_as_waived(self):
+        d = allowed()
+        d["assets"][0]["waivers"] = [WAIVER]
+        d["assets"][0]["motion"] = rd.assess_motion(measure(operating=False), POLICY, [WAIVER])
+        self.assertEqual(d["assets"][0]["motion"]["requirements"]["operating"]["status"], "waived")
+        self.assertEqual(d["assets"][0]["motion"]["requirements"]["operating"]["present"], False)
+        self.assertEqual(self.problems(d), [])
+
+    def test_a_waiver_needs_a_real_reason_and_a_named_approver(self):
+        for mutate, expected in [
+            (lambda w: w.update(reason="n/a"), "reason of at least"),
+            (lambda w: w.update(approved_by=" "), "approved_by"),
+            (lambda w: w.update(requirement="shiny"), "must name one of"),
+        ]:
+            with self.subTest(expected=expected):
+                d = good()
+                waiver = dict(WAIVER)
+                mutate(waiver)
+                d["assets"][0]["waivers"] = [waiver]
+                self.assertTrue(any(expected in p for p in self.problems(d)), self.problems(d))
+
+    def test_a_waiver_cannot_be_used_twice_for_one_requirement(self):
+        d = good()
+        d["assets"][0]["waivers"] = [WAIVER, dict(WAIVER)]
+        self.assertTrue(any("waived twice" in p for p in self.problems(d)))
+
+    def test_a_descriptor_cannot_be_hand_edited_to_say_met(self):
+        d = self.released(exploded=False)
+        d["assets"][0]["motion"]["requirements"]["exploded"]["status"] = "met"
+        d["assets"][0]["motion"]["complete"] = True
+        text = "\n".join(self.problems(d))
+        self.assertIn("recorded as 'met'", text)
+        self.assertIn("release_allowed is true but it is not complete", text)
+
+    def test_complete_cannot_be_claimed_over_the_requirements_recorded(self):
+        d = good()
+        d["assets"][0]["motion"] = rd.assess_motion(measure(operating=False), POLICY)
+        d["assets"][0]["motion"]["complete"] = True
+        self.assertTrue(any("motion.complete disagrees" in p for p in self.problems(d)))
+
+    def test_a_waiver_in_the_record_that_the_asset_does_not_carry_is_caught(self):
+        d = good()
+        d["assets"][0]["motion"] = rd.assess_motion(measure(operating=False), POLICY, [WAIVER])
+        self.assertTrue(any("recorded as 'waived'" in p for p in self.problems(d)))
+
+    def test_every_asset_needs_a_motion_record(self):
+        d = good()
+        del d["assets"][0]["motion"]
+        self.assertTrue(any("no motion record" in p for p in self.problems(d)))
+
+    def test_release_is_refused_when_the_motion_was_judged_by_an_older_policy(self):
+        d = allowed()
+        d["assets"][0]["motion"]["policy_sha256"] = "0" * 64
+        self.assertTrue(any("older completeness policy" in p for p in self.problems(d)))
+
+    def test_the_policy_finds_clips_by_the_same_cue_the_viewer_uses_for_the_pull_apart(self):
+        self.assertEqual(POLICY["requirements"]["exploded"]["match"], "explod")
+        self.assertEqual(list(POLICY["requirements"]), list(rd.CLIP_KEYS))
+
+
+class RealMeasurements(unittest.TestCase):
+    """What the inspector really reported for a model that is known to have all three clips baked in."""
+
+    def setUp(self):
+        self.oil_pump = json.loads((rd.ROOT / "scripts" / "fixtures" / "oil_pump_motion.json").read_text(encoding="utf-8"))
+
+    def test_4212s_oil_pump_study_is_complete_under_the_policy(self):
+        motion = rd.assess_motion(self.oil_pump, POLICY)
+        self.assertTrue(motion["complete"], motion)
+        self.assertGreaterEqual(motion["requirements"]["exploded"]["parts_moved"], 10)
+        self.assertEqual(motion["requirements"]["operating"]["status"], "met")
+
+    def test_the_baked_io320_operating_internals_model_is_complete_in_the_short_naming_style(self):
+        """A real capture of the first model baked by scripts/bake_web_motion.py (clips operating-cycle, exploded, reassembly, and three system clips)."""
+        measured = json.loads((rd.ROOT / "scripts" / "fixtures" / "io320_operating_internals_motion.json").read_text(encoding="utf-8"))
+        motion = rd.assess_motion(measured, POLICY)
+        self.assertTrue(motion["complete"], motion)
+        self.assertEqual([motion["requirements"][k]["clip"] for k in rd.CLIP_KEYS], ["operating-cycle", "exploded", "reassembly"])
+        self.assertGreaterEqual(motion["requirements"]["operating"]["parts_moved"], 30)
+
+    def test_the_same_study_without_its_collapse_clip_is_not(self):
+        without = {**self.oil_pump, "animations": [a for a in self.oil_pump["animations"] if a["name"] != "Reassembly overview"]}
+        motion = rd.assess_motion(without, POLICY)
+        self.assertFalse(motion["complete"])
+        self.assertEqual(motion["requirements"]["reassembly"]["status"], "missing")
+
+
+class CommittedDescriptors(unittest.TestCase):
+    """Every committed descriptor must still be consistent, and the page for it must tell the truth about completeness."""
+
+    def test_every_committed_descriptor_validates(self):
+        found = [p for p in sorted((rd.ROOT / "releases").glob("*.json")) if p.name not in ("web-budget.json", "completeness.json")]
+        self.assertTrue(found)
+        for path in found:
+            with self.subTest(descriptor=path.name):
+                d = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(rd.validate(d, rd.export_web.load_budget()), [])
 
 
 class RecordDrive(unittest.TestCase):

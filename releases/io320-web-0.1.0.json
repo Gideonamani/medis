@@ -75,6 +75,40 @@
       "budget": {
         "passed": true,
         "violations": []
+      },
+      "motion": {
+        "policy_sha256": "4553b3eee719bfaa3acbb9ca1900c176190683c5f0bd0d2eeb3d333238650989",
+        "parts_with_meshes": 83,
+        "requirements": {
+          "operating": {
+            "clip": "Operating mechanism",
+            "present": false,
+            "duration_s": 0,
+            "parts_moved": 0,
+            "max_travel_mm": 0,
+            "max_turn_deg": 0,
+            "status": "missing"
+          },
+          "exploded": {
+            "clip": "Exploded overview",
+            "present": false,
+            "duration_s": 0,
+            "parts_moved": 0,
+            "max_travel_mm": 0,
+            "max_turn_deg": 0,
+            "status": "missing"
+          },
+          "reassembly": {
+            "clip": "Reassembly overview",
+            "present": false,
+            "duration_s": 0,
+            "parts_moved": 0,
+            "max_travel_mm": 0,
+            "max_turn_deg": 0,
+            "status": "missing"
+          }
+        },
+        "complete": false
       }
     }
   ],

@@ -11,6 +11,7 @@ Tick what applies; write "n/a" with a reason for what does not. See AGENTS.md.
 - [ ] Interference checked for non-mating and clearance-fit pairs
 - [ ] Reopened GLB inspected from several angles
 - [ ] New numbers in `spec.py` carry an evidence category and a source locator
+- [ ] The model is **complete**: operating, exploded and reassembly clips baked in and measured (or a written waiver in the plan, with the approver). Say "not yet" if this PR leaves it incomplete: `docs/STATUS.md` will list it.
 
 ## Project records
 
