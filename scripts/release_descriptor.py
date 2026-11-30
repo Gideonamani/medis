@@ -83,6 +83,19 @@ def measure_motion(glb: Path) -> dict:
     return json.loads(done.stdout)
 
 
+def moved_parts(clip: dict, rule: dict) -> list[dict]:
+    return [p for p in clip["parts"] if p["translation_mm"] >= rule["min_travel_mm"] or p["rotation_deg"] >= rule["min_turn_deg"]]
+
+
+def find_clip(clips: list[dict], rule: dict) -> dict | None:
+    """The clip that plays a role, found by name the way the 4212 viewer tells motions apart (pull-apart.mjs matches 'explod').
+    If several match, the one that moves the most parts is judged, so a stray extra clip cannot hide the real one."""
+    include = re.compile(rule["match"], re.IGNORECASE)
+    exclude = re.compile(rule["exclude"], re.IGNORECASE) if rule.get("exclude") else None
+    found = [c for c in clips if include.search(c["name"]) and not (exclude and exclude.search(c["name"]))]
+    return max(found, key=lambda c: len(moved_parts(c, rule)), default=None)
+
+
 def judge(record: dict, rule: dict, waiver: dict | None) -> str:
     """met / frozen (a clip of that name exists but moves too little) / missing / waived, from the numbers in one requirement's record."""
     if record["present"] and record["duration_s"] > 0 and record["parts_moved"] >= rule["min_parts_moved"]:
@@ -95,15 +108,14 @@ def judge(record: dict, rule: dict, waiver: dict | None) -> str:
 def assess_motion(measured: dict, policy: dict, waivers: list[dict] | None = None) -> dict:
     """Judge a measured GLB against the completeness policy. Pure, so it is tested without Node."""
     waivers = waivers or []
-    clips = {clip["name"]: clip for clip in measured.get("animations", [])}
     requirements = {}
     for key in CLIP_KEYS:
         rule = policy["requirements"][key]
-        clip = clips.get(rule["clip"])
+        clip = find_clip(measured.get("animations", []), rule)
         parts = clip["parts"] if clip else []
-        moved = [p for p in parts if p["translation_mm"] >= rule["min_travel_mm"] or p["rotation_deg"] >= rule["min_turn_deg"]]
+        moved = moved_parts(clip, rule) if clip else []
         record = {
-            "clip": rule["clip"],
+            "clip": clip["name"] if clip else rule["preferred"],
             "present": clip is not None,
             "duration_s": clip["duration_s"] if clip else 0,
             "parts_moved": len(moved),
@@ -168,8 +180,8 @@ def motion_problems(label: str, asset: dict, allowed: bool, policy: dict) -> lis
     if allowed:
         for key, rule, verdict in verdicts:
             if verdict in ("missing", "frozen"):
-                why = (f"no clip named {rule['clip']!r}" if verdict == "missing"
-                       else f"the clip {rule['clip']!r} moves fewer than {rule['min_parts_moved']} part(s)")
+                why = (f"no clip whose name matches {rule['match']!r}, such as {rule['preferred']!r}" if verdict == "missing"
+                       else f"the clip {recorded[key]['clip']!r} moves fewer than {rule['min_parts_moved']} part(s)")
                 problems.append(f"{label}: release_allowed is true but it is not complete: {key} is {verdict} ({why}). "
                                 "Bake the clip in, or waive it in the plan with a reason and who approved it")
         if motion.get("policy_sha256") != policy_sha256(policy):

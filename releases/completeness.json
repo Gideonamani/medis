@@ -1,31 +1,37 @@
 {
   "schema": "lycoming.completeness/v1",
-  "rule": "A model made in this repository is complete only when its web GLB carries three baked glTF animation clips that really move parts: how it operates, how it comes apart, and how it goes back together. A release is refused unless every asset is complete, or each missing clip has a written waiver.",
-  "why": "4212PistonEngine plays animation clips that are baked into the GLB and bound to the contract's motions by name (see its oil-pump, hydraulic-tappet and accessory-drives studies). A model without them can be looked at but not operated, taken apart or put back together.",
+  "rule": "A model made in this repository is complete only when its web GLB carries three baked glTF animation clips that really move parts: one for how it operates, one for how it comes apart, and one for how it goes back together. A release is refused unless every asset is complete, or each missing clip has a written waiver.",
+  "why": "4212PistonEngine plays animation clips that are baked into the GLB and listed as motions in the model's contract, bound to them by clip name. It does not require particular names: it recognises the pull-apart motion by 'explod' in its name (src/components/check/pull-apart.mjs) and plays every motion the contract lists. So a clip is found here by its role, in either naming style the viewer already uses: 'Exploded overview' or 'exploded', 'Reassembly overview' or 'reassembly', 'Operating mechanism' or 'operating-cycle'.",
   "requirements": {
     "operating": {
-      "clip": "Operating mechanism",
+      "match": "operat|cycle",
+      "exclude": "explod|reassembl|collapse|removal",
+      "preferred": "Operating mechanism",
       "meaning": "The model working: the parts that move when the real thing runs, moving as they do (a crank turning, a plunger lifting, a gear train meshing).",
       "min_parts_moved": 1,
       "min_travel_mm": 0.5,
       "min_turn_deg": 1.0
     },
     "exploded": {
-      "clip": "Exploded overview",
-      "meaning": "The assembly pulled apart in stages so each part can be seen on its own.",
+      "match": "explod",
+      "exclude": "reassembl|collapse|removal",
+      "preferred": "Exploded overview",
+      "meaning": "The assembly pulled apart so each part can be seen on its own.",
       "min_parts_moved": 2,
       "min_travel_mm": 1.0,
       "min_turn_deg": 1.0
     },
     "reassembly": {
-      "clip": "Reassembly overview",
-      "meaning": "The collapse: the same parts returned to their assembled positions, in the reverse order.",
+      "match": "reassembl|collapse",
+      "exclude": "",
+      "preferred": "Reassembly overview",
+      "meaning": "The collapse: the same parts returned to their assembled positions.",
       "min_parts_moved": 2,
       "min_travel_mm": 1.0,
       "min_turn_deg": 1.0
     }
   },
-  "moved": "A part counts as moved by a clip when the largest distance it travels from its first keyframe is at least min_travel_mm, or the largest turn is at least min_turn_deg. The inspector measures this from the keyframe values in the finished GLB (tools/web-export/inspect_motion.mjs), so an empty or frozen clip does not count.",
+  "moved": "A clip is found by matching its name (case-insensitive regular expression 'match', minus 'exclude'). If several clips match one role, the one that moves the most parts is judged. A part counts as moved when the largest distance it travels from its first keyframe is at least min_travel_mm, or the largest turn is at least min_turn_deg. The inspector measures this from the keyframe values in the finished GLB (tools/web-export/inspect_motion.mjs), so an empty or frozen clip does not count.",
   "waiver": {
     "min_reason_chars": 30,
     "note": "A waiver is for a part that genuinely has no motion to show (a gasket has no operating clip). It names the requirement, says why, and names the person who approved it. It never turns a missing clip into a present one: the status page keeps listing it as waived."

@@ -29,7 +29,7 @@ def clip(name: str, moved: int = 3, travel_mm: float = 20.0, turn_deg: float = 0
 
 
 def measure(*, operating=True, exploded=True, reassembly=True) -> dict:
-    clips = [clip(POLICY["requirements"][key]["clip"], turn_deg=90.0 if key == "operating" else 0.0)
+    clips = [clip(POLICY["requirements"][key]["preferred"], turn_deg=90.0 if key == "operating" else 0.0)
              for key, present in (("operating", operating), ("exploded", exploded), ("reassembly", reassembly)) if present]
     return {"file": "a.glb", "parts_with_meshes": 12, "animations": clips}
 
@@ -372,7 +372,7 @@ class Completeness(unittest.TestCase):
                 self.assertFalse(d["assets"][0]["motion"]["complete"])
                 text = "\n".join(self.problems(d))
                 self.assertIn(f"{key} is missing", text)
-                self.assertIn(POLICY["requirements"][key]["clip"], text)
+                self.assertIn(POLICY["requirements"][key]["preferred"], text)
 
     def test_a_model_with_no_clips_at_all_fails_all_three(self):
         d = self.released(operating=False, exploded=False, reassembly=False)
@@ -400,11 +400,37 @@ class Completeness(unittest.TestCase):
             {**clip("Operating mechanism", turn_deg=90), "duration_s": 0}, clip("Exploded overview"), clip("Reassembly overview")]}
         self.assertEqual(rd.assess_motion(timeless, POLICY)["requirements"]["operating"]["status"], "frozen")
 
-    def test_clips_are_found_by_their_exact_names_so_the_viewer_can_bind_them(self):
+    def test_clips_are_found_by_role_in_either_naming_style_the_viewer_uses(self):
+        for names in (("Operating mechanism", "Exploded overview", "Reassembly overview"),
+                      ("operating-cycle", "exploded", "reassembly"),
+                      ("Four-stroke operation", "Exploded view", "Collapse")):
+            with self.subTest(names=names):
+                found = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+                    clip(names[0], turn_deg=90), clip(names[1]), clip(names[2]), clip("oil-flow", turn_deg=0, travel_mm=5)]}
+                motion = rd.assess_motion(found, POLICY)
+                self.assertTrue(motion["complete"], motion)
+                self.assertEqual([motion["requirements"][k]["clip"] for k in rd.CLIP_KEYS], list(names))
+
+    def test_system_clips_are_not_mistaken_for_the_three_roles(self):
+        only_systems = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("oil-flow"), clip("fuel-flow"), clip("ignition-and-spark"), clip("Relief valve opening")]}
+        motion = rd.assess_motion(only_systems, POLICY)
+        self.assertEqual({k: v["status"] for k, v in motion["requirements"].items()},
+                         {"operating": "missing", "exploded": "missing", "reassembly": "missing"})
+
+    def test_a_misnamed_clip_is_missing_and_one_role_never_borrows_anothers_clip(self):
         misnamed = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
-            clip("operating"), clip("explode"), clip("Reassembly overview")]}
+            clip("spin"), clip("Reassembly overview"), clip("explode apart")]}
         statuses = {k: v["status"] for k, v in rd.assess_motion(misnamed, POLICY)["requirements"].items()}
-        self.assertEqual(statuses, {"operating": "missing", "exploded": "missing", "reassembly": "met"})
+        self.assertEqual(statuses, {"operating": "missing", "exploded": "met", "reassembly": "met"})
+        reverse_only = {"file": "a.glb", "parts_with_meshes": 12, "animations": [clip("reassembly")]}
+        self.assertEqual(rd.assess_motion(reverse_only, POLICY)["requirements"]["exploded"]["status"], "missing")
+
+    def test_when_several_clips_match_the_one_that_moves_most_is_judged(self):
+        two = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
+            clip("exploded-stub", moved=1), clip("exploded", moved=5), clip("operating", turn_deg=90), clip("reassembly")]}
+        record = rd.assess_motion(two, POLICY)["requirements"]["exploded"]
+        self.assertEqual((record["clip"], record["parts_moved"], record["status"]), ("exploded", 5, "met"))
 
     def test_a_small_turn_or_a_small_travel_is_enough_but_a_tiny_one_is_not(self):
         spin = {"file": "a.glb", "parts_with_meshes": 12, "animations": [
@@ -467,9 +493,9 @@ class Completeness(unittest.TestCase):
         d["assets"][0]["motion"]["policy_sha256"] = "0" * 64
         self.assertTrue(any("older completeness policy" in p for p in self.problems(d)))
 
-    def test_the_policy_names_the_three_clips_the_viewer_binds_by_name(self):
-        self.assertEqual([POLICY["requirements"][k]["clip"] for k in rd.CLIP_KEYS],
-                         ["Operating mechanism", "Exploded overview", "Reassembly overview"])
+    def test_the_policy_finds_clips_by_the_same_cue_the_viewer_uses_for_the_pull_apart(self):
+        self.assertEqual(POLICY["requirements"]["exploded"]["match"], "explod")
+        self.assertEqual(list(POLICY["requirements"]), list(rd.CLIP_KEYS))
 
 
 class RealMeasurements(unittest.TestCase):
@@ -483,6 +509,14 @@ class RealMeasurements(unittest.TestCase):
         self.assertTrue(motion["complete"], motion)
         self.assertGreaterEqual(motion["requirements"]["exploded"]["parts_moved"], 10)
         self.assertEqual(motion["requirements"]["operating"]["status"], "met")
+
+    def test_the_baked_io320_operating_internals_model_is_complete_in_the_short_naming_style(self):
+        """A real capture of the first model baked by scripts/bake_web_motion.py (clips operating-cycle, exploded, reassembly, and three system clips)."""
+        measured = json.loads((rd.ROOT / "scripts" / "fixtures" / "io320_operating_internals_motion.json").read_text(encoding="utf-8"))
+        motion = rd.assess_motion(measured, POLICY)
+        self.assertTrue(motion["complete"], motion)
+        self.assertEqual([motion["requirements"][k]["clip"] for k in rd.CLIP_KEYS], ["operating-cycle", "exploded", "reassembly"])
+        self.assertGreaterEqual(motion["requirements"]["operating"]["parts_moved"], 30)
 
     def test_the_same_study_without_its_collapse_clip_is_not(self):
         without = {**self.oil_pump, "animations": [a for a in self.oil_pump["animations"] if a["name"] != "Reassembly overview"]}

@@ -63,13 +63,13 @@ Use this skill whenever writing or updating a parametric engine part, subassembl
 
 ## Complete means moving: operating, exploded and reassembly clips (required)
 
-A module or assembly is not finished when its geometry passes. It is finished when its web GLB carries the three baked clips named in `releases/completeness.json`: `Operating mechanism`, `Exploded overview` and `Reassembly overview` (AGENTS.md, principle 6). Design for this while you model, not after:
+A module or assembly is not finished when its geometry passes. It is finished when its web GLB carries the three baked clips described in `releases/completeness.json`: operating, exploded and reassembly, found by name (`operating-cycle`, `exploded`, `reassembly`, or the long forms; AGENTS.md, principle 6). Design for this while you model, not after:
 
 - **Separate, labelled solids for everything that moves.** A piston, rod, cam, valve, gear, plunger or armature that is fused into its neighbour cannot be animated. Give each its own `.label`; the exported node name becomes the part id the clips and the viewer use.
 - **`EXPLODE_VECTOR` on every subassembly** (millimetres, in the shared world axes), and an explode order for the master assembly: which group leaves first, so each stage reveals the next without collisions. `(0, 0, 0)` is only right for a part that is deliberately fixed in the exploded view (say why in a comment).
 - **Say what moves and how**, in the module or its motion spec: for each moving part the axis and pivot (from `interfaces.py`, never typed in), the range, and its ratio to the crank (a cam turns at half crank speed). Motion is `illustrative` unless a source documents the timing; tag it that way in `spec.py`.
 - **Export the moving parts.** An exterior-only export (cowl, accessories and case) cannot have an operating clip. Build an assembly that includes the internals (cranktrain and valvetrain) or a separate mechanism study of them, as 4212PistonEngine does for its oil pump and hydraulic tappet.
-- **Check it the way the release does:** `python scripts/release_descriptor.py new ...` reopens the optimized GLB and reports each clip as `met`, `frozen` (present but moves too little), `missing` or `waived`. Fix `frozen` and `missing` before asking for `release_allowed`.
+- **Check it the way the release does:** `python scripts/release_descriptor.py new ...` reopens the optimized GLB and reports each role as `met`, `frozen` (a clip is found but moves too little), `missing` or `waived`. Fix `frozen` and `missing` before asking for `release_allowed`.
 - **A waiver is rare and written down**: in the plan, with a reason (at least 30 characters) and who approved it. A gasket may waive `operating`; an engine, magneto, starter or accessory may not.
 
 ## Running & Exporting

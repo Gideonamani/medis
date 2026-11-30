@@ -75,7 +75,7 @@ with `scripts/release_descriptor.py`, upload the files to Drive and record their
 record proves it.
 
 **No model is complete without motion.** The record must also show, for every asset, the three baked clips
-`Operating mechanism`, `Exploded overview` and `Reassembly overview`, each measured from the finished GLB to really move parts,
+(operating, exploded and reassembly, found by name), each measured from the finished GLB to really move parts,
 or a written waiver with a reason and who approved it (AGENTS.md, principle 6; thresholds in `releases/completeness.json`).
 `docs/STATUS.md` has a Completeness table for every model and component variant: a **no** there means unfinished.
 

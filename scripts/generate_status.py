@@ -111,7 +111,7 @@ def library_section(lib: Library) -> str:
 def completeness_section(lib: Library) -> tuple[str, list[str]]:
     """Which models are complete: operating, exploded and reassembly clips baked into the web GLB (releases/completeness.json)."""
     policy = json.loads((RELEASES / "completeness.json").read_text(encoding="utf-8"))
-    names = {key: policy["requirements"][key]["clip"] for key in CLIP_KEYS}
+    names = {"operating": "Operating", "exploded": "Exploded", "reassembly": "Reassembly"}
     rows, incomplete, complete_variants, release_ids = [], [], set(), set()
     for path in sorted(RELEASES.glob("*.json")):
         if path.name in ("web-budget.json", "completeness.json"):
@@ -144,8 +144,8 @@ def completeness_section(lib: Library) -> tuple[str, list[str]]:
             incomplete.append(f"`{ident}` (component variant: no complete web release)")
     text = ("## Completeness\n\n"
             "A model is complete only when its web GLB carries three baked animation clips that really move parts: "
-            + ", ".join(f"**{names[k]}**" for k in CLIP_KEYS)
-            + ". Each is measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). "
+            + ", ".join(f"**{names[k].lower()}**" for k in CLIP_KEYS)
+            + ". Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). "
             "`waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.\n\n"
             + table(["Release", "Asset", *[names[k] for k in CLIP_KEYS], "Complete"], rows))
     if variants:

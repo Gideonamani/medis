@@ -55,14 +55,15 @@ Without `--ci-results` the descriptor records `validation.passed: false`, which 
 
 A model is complete only when its web GLB carries three baked glTF animation clips that really move parts:
 
-| Requirement | Clip name (exact) | Moves at least |
+| Requirement | Clip found by | Moves at least |
 |---|---|---|
-| operating | `Operating mechanism` | 1 part by 0.5 mm or 1 degree |
-| exploded | `Exploded overview` | 2 parts by 1 mm or 1 degree |
-| reassembly | `Reassembly overview` | 2 parts by 1 mm or 1 degree |
+| operating | name contains `operat` or `cycle` (`operating-cycle`, `Operating mechanism`) | 1 part by 0.5 mm or 1 degree |
+| exploded | name contains `explod` (`exploded`, `Exploded overview`) | 2 parts by 1 mm or 1 degree |
+| reassembly | name contains `reassembl` or `collapse` (`reassembly`, `Reassembly overview`) | 2 parts by 1 mm or 1 degree |
 
-The names are exact because the 4212PistonEngine viewer binds clips to the contract's motions by name (see its `oil-pump` and
-`hydraulic-tappet` studies). `releases/completeness.json` holds the thresholds. `new` reopens the optimized GLB with
+Clips are found by role because that is how the 4212PistonEngine viewer works: it plays every motion the contract lists and
+recognises the pull-apart by `explod` in the name (its `pull-apart.mjs`). Other clips (oil flow, fuel flow, ignition) are allowed
+and are not judged. `releases/completeness.json` holds the thresholds. `new` reopens the optimized GLB with
 `tools/web-export/inspect_motion.mjs`, measures how far each part travels from its first keyframe, and records one verdict per
 requirement in the asset's `motion` block: `met`, `frozen` (the clip exists but moves too little), `missing` or `waived`.
 

@@ -43,9 +43,9 @@ Unresolved: `tappet_guide_elevation`
 
 ## Completeness
 
-A model is complete only when its web GLB carries three baked animation clips that really move parts: **Operating mechanism**, **Exploded overview**, **Reassembly overview**. Each is measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). `waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.
+A model is complete only when its web GLB carries three baked animation clips that really move parts: **operating**, **exploded**, **reassembly**. Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). `waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.
 
-| Release | Asset | Operating mechanism | Exploded overview | Reassembly overview | Complete |
+| Release | Asset | Operating | Exploded | Reassembly | Complete |
 |---|---|---|---|---|---|
 | `io320-web-0.1.0` | `bendix_s20_cutaway` | missing | missing | missing | **no** |
 | `io320-engines-web-0.1.0` (plan, not built) | `lycoming-io320-b1a` | not built | not built | not built | **no** |

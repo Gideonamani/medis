@@ -1,0 +1,1224 @@
+{
+ "file": "lycoming-io320-b1a-operating-internals.glb.gz",
+ "parts_with_meshes": 327,
+ "animations": [
+  {
+   "name": "operating-cycle",
+   "duration_s": 8,
+   "channels": 98,
+   "parts": [
+    {
+     "part": "74414_support_Type2_prop_flange",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "72566_149_tooth_visual_ring",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "crankshaft_forging_75008",
+     "translation_mm": 0,
+     "rotation_deg": 180
+    },
+    {
+     "part": "prop_bushing_A_72065-S",
+     "translation_mm": 120.65,
+     "rotation_deg": 170
+    },
+    {
+     "part": "prop_bushing_B_72064-S",
+     "translation_mm": 120.651,
+     "rotation_deg": 170
+    },
+    {
+     "part": "prop_bushing_C_72063-S",
+     "translation_mm": 120.65,
+     "rotation_deg": 170
+    },
+    {
+     "part": "prop_bushing_C_72063-S.001",
+     "translation_mm": 120.65,
+     "rotation_deg": 170
+    },
+    {
+     "part": "prop_bushing_B_72064-S.001",
+     "translation_mm": 120.651,
+     "rotation_deg": 170
+    },
+    {
+     "part": "prop_bushing_C_72063-S.002",
+     "translation_mm": 120.65,
+     "rotation_deg": 170
+    },
+    {
+     "part": "cyl-1-intake-tappet",
+     "translation_mm": 8,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-1-intake-rocker",
+     "translation_mm": 160.622,
+     "rotation_deg": 27.519
+    },
+    {
+     "part": "cyl-1-intake-pushrod",
+     "translation_mm": 7.083,
+     "rotation_deg": 0.492
+    },
+    {
+     "part": "cyl-1-intake-valve",
+     "translation_mm": 12.928,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-1-intake-springs",
+     "translation_mm": 98.451,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-1-exhaust-tappet",
+     "translation_mm": 8,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-1-exhaust-rocker",
+     "translation_mm": 160.622,
+     "rotation_deg": 27.519
+    },
+    {
+     "part": "cyl-1-exhaust-pushrod",
+     "translation_mm": 7.099,
+     "rotation_deg": 0.492
+    },
+    {
+     "part": "cyl-1-exhaust-valve",
+     "translation_mm": 13.154,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-1-exhaust-springs",
+     "translation_mm": 100.174,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-intake-tappet",
+     "translation_mm": 5.97,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-intake-rocker",
+     "translation_mm": 119.458,
+     "rotation_deg": 20.378
+    },
+    {
+     "part": "cyl-2-intake-pushrod",
+     "translation_mm": 5.161,
+     "rotation_deg": 0.452
+    },
+    {
+     "part": "cyl-2-intake-valve",
+     "translation_mm": 9.54,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-intake-springs",
+     "translation_mm": 72.652,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-exhaust-tappet",
+     "translation_mm": 5.97,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-exhaust-rocker",
+     "translation_mm": 119.458,
+     "rotation_deg": 20.378
+    },
+    {
+     "part": "cyl-2-exhaust-pushrod",
+     "translation_mm": 5.141,
+     "rotation_deg": 0.452
+    },
+    {
+     "part": "cyl-2-exhaust-valve",
+     "translation_mm": 9.751,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-exhaust-springs",
+     "translation_mm": 74.257,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-intake-tappet",
+     "translation_mm": 5.468,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-intake-rocker",
+     "translation_mm": 110.845,
+     "rotation_deg": 18.895
+    },
+    {
+     "part": "cyl-3-intake-pushrod",
+     "translation_mm": 5.006,
+     "rotation_deg": 0.251
+    },
+    {
+     "part": "cyl-3-intake-valve",
+     "translation_mm": 8.959,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-intake-springs",
+     "translation_mm": 68.226,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-exhaust-tappet",
+     "translation_mm": 8,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-exhaust-rocker",
+     "translation_mm": 160.622,
+     "rotation_deg": 27.519
+    },
+    {
+     "part": "cyl-3-exhaust-pushrod",
+     "translation_mm": 7.106,
+     "rotation_deg": 0.492
+    },
+    {
+     "part": "cyl-3-exhaust-valve",
+     "translation_mm": 13.154,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-exhaust-springs",
+     "translation_mm": 100.174,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-intake-tappet",
+     "translation_mm": 8,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-intake-rocker",
+     "translation_mm": 160.622,
+     "rotation_deg": 27.519
+    },
+    {
+     "part": "cyl-4-intake-pushrod",
+     "translation_mm": 7.109,
+     "rotation_deg": 0.492
+    },
+    {
+     "part": "cyl-4-intake-valve",
+     "translation_mm": 12.928,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-intake-springs",
+     "translation_mm": 98.451,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-exhaust-tappet",
+     "translation_mm": 5.468,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-exhaust-rocker",
+     "translation_mm": 110.845,
+     "rotation_deg": 18.895
+    },
+    {
+     "part": "cyl-4-exhaust-pushrod",
+     "translation_mm": 5.004,
+     "rotation_deg": 0.251
+    },
+    {
+     "part": "cyl-4-exhaust-valve",
+     "translation_mm": 9.067,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-exhaust-springs",
+     "translation_mm": 69.047,
+     "rotation_deg": 0
+    },
+    {
+     "part": "crank-timing-drive",
+     "translation_mm": 0,
+     "rotation_deg": 175
+    },
+    {
+     "part": "camshaft-and-gear",
+     "translation_mm": 228.6,
+     "rotation_deg": 177.5
+    },
+    {
+     "part": "timing-idler-1",
+     "translation_mm": 124.173,
+     "rotation_deg": 178.448
+    },
+    {
+     "part": "timing-idler-2",
+     "translation_mm": 124.173,
+     "rotation_deg": 178.448
+    },
+    {
+     "part": "cyl-1-connecting-rod",
+     "translation_mm": 98.425,
+     "rotation_deg": 17.342
+    },
+    {
+     "part": "cyl-1-piston",
+     "translation_mm": 98.424,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-2-connecting-rod",
+     "translation_mm": 98.425,
+     "rotation_deg": 17.342
+    },
+    {
+     "part": "cyl-2-piston",
+     "translation_mm": 98.424,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-3-connecting-rod",
+     "translation_mm": 98.425,
+     "rotation_deg": 17.342
+    },
+    {
+     "part": "cyl-3-piston",
+     "translation_mm": 98.424,
+     "rotation_deg": 0
+    },
+    {
+     "part": "cyl-4-connecting-rod",
+     "translation_mm": 98.425,
+     "rotation_deg": 17.342
+    },
+    {
+     "part": "cyl-4-piston",
+     "translation_mm": 98.424,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "exploded",
+   "duration_s": 4,
+   "channels": 305,
+   "parts": [
+    {
+     "part": "Crankcase_Right_Half_72082",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Crankcase_Left_Half_72081",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "reassembly",
+   "duration_s": 4,
+   "channels": 305,
+   "parts": [
+    {
+     "part": "Crankcase_Right_Half_72082",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Crankcase_Left_Half_72081",
+     "translation_mm": 90,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 1 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 2 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 230,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_5_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 3 \u00b7 cover_screw_6_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 nitrided_barrel",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cast_head_LW-12416",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 installed_base_seal_71481",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 pushrod_shroud_1_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 pushrod_shroud_2_68987",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 spark_plug_insert_-1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 spark_plug_insert_1_66796",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 intake_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_port_gasket",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_pad_stud_1",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 exhaust_pad_stud_2",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_oil_drain_elbow_MS20823-6D",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_cover_61247",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 rocker_cover_gasket_75906",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_1_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_2_STD-1925",
+     "translation_mm": 230.001,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_3_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Cylinder 4 \u00b7 cover_screw_4_STD-1925",
+     "translation_mm": 229.998,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "oil-flow",
+   "duration_s": 8,
+   "channels": 2,
+   "parts": [
+    {
+     "part": "Oil circulation",
+     "translation_mm": 332.47,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "fuel-flow",
+   "duration_s": 8,
+   "channels": 10,
+   "parts": [
+    {
+     "part": "Fuel supply",
+     "translation_mm": 447.992,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Fuel cylinder 1",
+     "translation_mm": 279.361,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Fuel cylinder 2",
+     "translation_mm": 287.375,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Fuel cylinder 3",
+     "translation_mm": 262.874,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Fuel cylinder 4",
+     "translation_mm": 263.665,
+     "rotation_deg": 0
+    }
+   ]
+  },
+  {
+   "name": "ignition-and-spark",
+   "duration_s": 8,
+   "channels": 24,
+   "parts": [
+    {
+     "part": "Voltage 1 upper",
+     "translation_mm": 623.774,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 1 lower",
+     "translation_mm": 496.44,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 3 upper",
+     "translation_mm": 505.139,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 3 lower",
+     "translation_mm": 335.447,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 2 upper",
+     "translation_mm": 464.029,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 2 lower",
+     "translation_mm": 549.468,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 4 upper",
+     "translation_mm": 320.017,
+     "rotation_deg": 0
+    },
+    {
+     "part": "Voltage 4 lower",
+     "translation_mm": 434.744,
+     "rotation_deg": 0
+    }
+   ]
+  }
+ ],
+ "_captured": "tools/web-export/inspect_motion.mjs run on the IO-320-B1A Operating Internals GLB baked by scripts/bake_web_motion.py (2026-11-30): six clips in the 'operating-cycle / exploded / reassembly' naming style. Parts lists are cut to 80 per clip, which does not change any verdict."
+}

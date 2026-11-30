@@ -77,7 +77,7 @@
         "violations": []
       },
       "motion": {
-        "policy_sha256": "ed00b7b4dca400a99269a6b07335dee87d24ca326c0cebc5d3f7546ea2006451",
+        "policy_sha256": "4553b3eee719bfaa3acbb9ca1900c176190683c5f0bd0d2eeb3d333238650989",
         "parts_with_meshes": 83,
         "requirements": {
           "operating": {
