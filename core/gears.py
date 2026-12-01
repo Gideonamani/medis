@@ -39,6 +39,8 @@ def involute_profile(
     """
     if teeth < 3 or module <= 0:
         raise ValueError("an involute gear needs at least 3 teeth and a positive module")
+    if flank_samples < 2:
+        raise ValueError("flank_samples must be at least 2")
     r_pitch = 0.5 * teeth * module
     alpha = math.radians(pressure_deg)
     r_base = r_pitch * math.cos(alpha)
@@ -49,6 +51,8 @@ def involute_profile(
     pitch = 2.0 * math.pi / teeth
     half = 0.5 * thickness * pitch + _inv(alpha)
     start = max(r_base, r_root + root_offset)
+    if start >= r_tip:
+        raise ValueError("the flank start is at or above the tip; increase the addendum")
     radii = [start + (r_tip - start) * k / (flank_samples - 1) for k in range(flank_samples)]
 
     def flank_angle(r: float) -> float:
@@ -56,7 +60,11 @@ def involute_profile(
         return half - _inv(phi)
 
     if flank_angle(r_tip) <= 0:
-        raise ValueError("teeth are pointed at the tip; reduce the addendum or the tooth count")
+        raise ValueError("teeth are pointed at the tip; reduce the addendum or increase the tooth count")
+    # Root land half-width, in pitch fractions from the gap centre. On high tooth counts
+    # the flank foot can sit past 0.32 pitch from the tooth centre; narrowing the land to
+    # meet it keeps the outline from stepping back into a notch at each root.
+    land = min(0.18, max(0.0, 0.5 - flank_angle(start) / pitch))
     phase = math.radians(phase_deg)
     pts: list[tuple[float, float]] = []
     for i in range(teeth):
@@ -64,7 +72,7 @@ def involute_profile(
         left = [(r, centre - flank_angle(r)) for r in radii]
         right = [(r, centre + flank_angle(r)) for r in reversed(radii)]
         gap = centre + 0.5 * pitch
-        root = [(r_root, gap - 0.18 * pitch), (r_root, gap + 0.18 * pitch)]
+        root = [(r_root, gap - land * pitch), (r_root, gap + land * pitch)]
         for r, a in (*left, *right, *root):
             pts.append((r * math.cos(a), r * math.sin(a)))
     return pts
