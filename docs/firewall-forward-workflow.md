@@ -88,8 +88,9 @@ memory during decoding, then exercise playback, scrubbing, isolation and
 repeated model switches to check for stalls and WebGL context loss.
 
 The complete IO-320-B1A 11-clip export (with internals, plumbing, clamped
-harness, and 8 system animations) transfers 8.12 MiB gzip (13.70 MiB decoded
-GLB), staying well within the 16 MiB transfer / 40 MiB decoded web budget.
+harness, moving oil pump gears, and 8 system animations) transfers 8.28 MiB
+gzip (13.98 MiB decoded GLB), staying well within the 16 MiB transfer / 40 MiB
+decoded web budget.
 
 ### Restore archived outputs in a later session
 
@@ -100,7 +101,8 @@ motion contracts. The contract's `asset_sha256` verifies the unpacked GLB.
 Use a new dated folder for subsequent export backups and add its link here.
 Latest verified IO-320-B1A complete plumbing & 8-system archive:
 [2026-12-01 IO-320 Complete Plumbing & 8-System Animations](https://drive.google.com/drive/folders/1SbxA6ynotIlZcCbUXgw2ytTn5PHtpm9B)
-(`lycoming-io320-b1a`: 13.70 MiB GLB / 8.12 MiB gzip, 365 selectable parts,
-257 `motion_helper` nodes, 11 clips verified with 0 errors).
+(`lycoming-io320-b1a`: 13.98 MiB GLB / 8.28 MiB gzip, 367 selectable parts,
+323 `motion_helper` nodes, 11 clips verified with 0 errors) and
+[Reopened-GLB System Renders](https://drive.google.com/drive/folders/1UU0Diw9NCGaU_KJGfX0RrgJdJOvFltt0).
 The viewer support for the system markers is on the
 [4212PistonEngine branch](https://github.com/Gideonamani/4212PistonEngine/tree/lycoming-animated-exports).

@@ -34,7 +34,8 @@ It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence
 
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
-   - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, and exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`). Never commit heavy CAD binaries or raw photo archives to Git.
+   - **Google Drive** stores: manufacturer manuals (PDF), downloaded reference photographs, exported binary CAD artifacts (`.step`, `.glb`, `.stl`, `.3mf`), and **agent working artifacts** (rendered QA PNGs, visual inspection contact sheets, close-up diagnostics, and review Markdown galleries). Never commit heavy CAD binaries or raw photo archives to Git.
+   - **Systematic Working-File Archiving**: Because cloud containers are ephemeral, whenever an agent generates rendered images, media, diagnostic sheets, or visual review notes during a task, archive them systematically in Google Drive under a dated folder alongside the deliverable (e.g., `<YYYY-MM-DD> <Task>/Renders/` and `<YYYY-MM-DD> <Task>/Notes/`) and record the Drive folder/file IDs in the PR description and workflow docs for future reference and troubleshooting.
    - For component deliverables, use [the component assembly archive skill](skills/component-assembly-archive/SKILL.md) and record verified Drive links with the release.
 
 6. **Definition of Complete (Mandatory for Every Model)**

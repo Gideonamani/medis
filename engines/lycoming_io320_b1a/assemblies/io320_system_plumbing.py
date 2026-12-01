@@ -348,19 +348,26 @@ def _build_fuel_plumbing(parts: list[PlumbingPart], centerlines: dict[str, list[
         side = I.CYLINDERS[n].bank_sign
         nozzle_top = nozzle_pt + nozzle_ax * 37.0
         mid_x = 0.50 * div_out.X + 0.50 * nozzle_top.X
+        # Fitting Tangency Rule: depart coaxially along out_dir and arrive coaxially along nozzle_ax
+        dep = div_out + out_dir * 20.0
+        arr = nozzle_top + nozzle_ax * 22.0
         if n == 2:
             line_pts = [
                 div_out,
-                bd.Vector(div_out.X + 45.0, 10.0, div_out.Z + 12.0),
-                bd.Vector(nozzle_top.X, side * 135.0, 178.0),
-                bd.Vector(nozzle_top.X, side * 225.0, 140.0),
+                dep,
+                bd.Vector(div_out.X + 52.0, 22.0, div_out.Z + 12.0),
+                bd.Vector(nozzle_top.X, side * 145.0, 178.0),
+                bd.Vector(nozzle_top.X, side * 235.0, 138.0),
+                arr,
                 nozzle_top,
             ]
         else:
             line_pts = [
                 div_out,
-                bd.Vector(mid_x, side * 110.0, div_out.Z + 10.0),
-                bd.Vector(nozzle_top.X, side * 215.0, 145.0),
+                dep,
+                bd.Vector(mid_x, side * 120.0, div_out.Z + 10.0),
+                bd.Vector(nozzle_top.X, side * 225.0, 142.0),
+                arr,
                 nozzle_top,
             ]
         line_wire = _smooth_spline(line_pts)
@@ -381,7 +388,7 @@ def _build_fuel_plumbing(parts: list[PlumbingPart], centerlines: dict[str, list[
             shape=clamp_solid,
             color=_hex_to_rgb(STRAP),
         ))
-        centerlines[f"fuel_injector_line_{n}"] = sample_curve(line_wire, 40)
+        centerlines[f"fuel_injector_line_{n}"] = sample_curve(line_wire, 64)
 
 
 def _build_clamped_ignition_harness(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
@@ -421,24 +428,28 @@ def _build_clamped_ignition_harness(parts: list[PlumbingPart], centerlines: dict
                 source, (target, approach) = pa30_routes.ignition_endpoints(fit, number, upper)
                 end = target + approach * 0.18
                 anchor = hold + bd.Vector(0, (2 * j - 1) * 3.0, 0)
-                # Clean, well-spaced waypoints with no hairpin reversals
+                # Fitting Tangency Rule: depart aft along -X from magneto tower, arrive along spark boot axis
+                dep = source - bd.Vector(18.0, 0.0, 0.0)
+                arr = end + approach * 20.0
                 if source.Y * bank < 0:
                     points = [
                         source,
-                        bd.Vector(-705 - j * 10, 0.0, hold.Z * 0.65),
+                        dep,
+                        bd.Vector(-712 - j * 10, 0.0, hold.Z * 0.65),
                         bd.Vector(-605 + j * 10, bank * (175 + j * 12), hold.Z),
                         anchor,
                     ]
                 else:
                     points = [
                         source,
-                        bd.Vector(-675 - j * 8, bank * (170 + j * 10), hold.Z * 0.55),
+                        dep,
+                        bd.Vector(-688 - j * 8, bank * (165 + j * 10), hold.Z * 0.55),
                         bd.Vector(-590 + j * 10, bank * (200 + j * 10), hold.Z),
                         anchor,
                     ]
                 if end.X > anchor.X + 120:
                     points.append(bd.Vector(0.5 * (anchor.X + end.X), bank * (245 if upper else 278), hold.Z))
-                points.append(end)
+                points.extend((arr, end))
                 path = _smooth_spline(points)
                 level = "upper" if upper else "lower"
                 lead_name = f"Ignition_lead_cyl_{number}_{level}"
@@ -450,20 +461,31 @@ def _build_clamped_ignition_harness(parts: list[PlumbingPart], centerlines: dict
                     color=_hex_to_rgb("#262a30"),
                     replace_existing=True,
                 ))
-                centerlines[f"ignition_lead_{number}_{level}"] = sample_curve(path, 48)
+                centerlines[f"ignition_lead_{number}_{level}"] = sample_curve(path, 80)
+
+
+def _drain_elbow_connector(number: int) -> tuple[bd.Vector, bd.Vector]:
+    """Exact engine-mm (outlet_tip, outward_axis) of rocker_oil_drain_elbow_MS20823-6D."""
+    pose = cylinder_assembly.cylinder_mount_pose(I.CYLINDERS[number])
+    p0 = (pose * bd.Vertex(47.0, -48.0, cylinder_assembly.ROCKER_FACE - 12.0)).center()
+    p1 = (pose * bd.Vertex(47.0, -65.0, cylinder_assembly.ROCKER_FACE - 5.0)).center()
+    return p1, (p1 - p0).normalized()
 
 
 def _build_oil_drainback_tubes(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build 4 rocker-box oil drainback tubes + hose clamps from MS20823-6D elbows to the 74513 sump."""
+    """Build 4 rocker-box oil drainback tubes emerging tangentially from MS20823-6D elbows to the 74513 sump."""
     for n, station in I.CYLINDERS.items():
         side = station.bank_sign
-        ex_plane, _ = pa30_exhaust_baffles.stack_mate(n)
-        elbow = bd.Vector(ex_plane.origin.X, side * 316.0, -66.0)
-        sump_boss = bd.Vector(max(-520.0, min(-330.0, elbow.X - 40.0)), side * 108.0, -212.0)
+        elbow_tip, elbow_ax = _drain_elbow_connector(n)
+        sump_boss = bd.Vector(max(-520.0, min(-330.0, elbow_tip.X - 40.0)), side * 108.0, -212.0)
+        # Fitting Tangency Rule: depart 22 mm strictly along elbow_ax (outward & downward) before curving to sump
+        dep = elbow_tip + elbow_ax * 22.0
         pts = [
-            elbow,
-            bd.Vector(0.65 * elbow.X + 0.35 * sump_boss.X, side * 245.0, -148.0),
-            bd.Vector(0.25 * elbow.X + 0.75 * sump_boss.X, side * 165.0, -198.0),
+            elbow_tip,
+            dep,
+            bd.Vector(0.75 * elbow_tip.X + 0.25 * sump_boss.X, side * 295.0, -135.0),
+            bd.Vector(0.35 * elbow_tip.X + 0.65 * sump_boss.X, side * 205.0, -190.0),
+            bd.Vector(sump_boss.X, side * 135.0, -210.0),
             sump_boss,
         ]
         wire = _smooth_spline(pts)
@@ -474,7 +496,7 @@ def _build_oil_drainback_tubes(parts: list[PlumbingPart], centerlines: dict[str,
             shape=_pipe_solid(wire, od=12.7, wall=1.6),
             color=_hex_to_rgb(OIL_HOSE),
         ))
-        for tag, u in (("upper", 0.08), ("lower", 0.92)):
+        for tag, u in (("upper", 0.06), ("lower", 0.93)):
             clamp = _hose_clamp_band(wire @ u, wire % u, od=13.0)
             parts.append(PlumbingPart(
                 name=f"Oil_drainback_clamp_cyl_{n}_{tag}",
@@ -483,7 +505,73 @@ def _build_oil_drainback_tubes(parts: list[PlumbingPart], centerlines: dict[str,
                 shape=clamp,
                 color=_hex_to_rgb(STAINLESS),
             ))
-        centerlines[f"oil_drainback_{n}"] = sample_curve(wire, 28)
+        centerlines[f"oil_drainback_{n}"] = sample_curve(wire, 48)
+
+
+def _spur_gear_solid(center_x: float, center_y: float, center_z: float,
+                     pitch_r: float, teeth: int, width: float, bore_r: float, phase_rad: float = 0.0) -> bd.Solid:
+    """Clean 3D spur gear impeller solid aligned along the X axis."""
+    addendum = pitch_r * 0.16
+    dedendum = pitch_r * 0.18
+    r_tip = pitch_r + addendum
+    r_root = pitch_r - dedendum
+    pts = []
+    for i in range(teeth):
+        a0 = phase_rad + (i / teeth) * math.tau
+        step = math.tau / teeth
+        for frac, rad in ((0.00, r_root), (0.14, r_root), (0.24, r_tip), (0.50, r_tip), (0.60, r_root)):
+            ang = a0 + frac * step
+            pts.append((rad * math.cos(ang), rad * math.sin(ang)))
+    plane = bd.Plane((center_x, center_y, center_z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    profile = bd.Polygon(*pts, align=None) - bd.Circle(bore_r)
+    return bd.extrude(plane * profile, amount=width, both=True)
+
+
+def _build_oil_pump_gears(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
+    """Build meshing 60746 driving & 78532 driven impeller gears inside the 78528 oil pump body."""
+    from engines.lycoming_io320_b1a.subassemblies import oil_pump_78528 as op
+
+    pump_x = -539.0
+    driven_y, driven_z = op._yz(op._DRIVEN_PIXEL)  # (-0.235, -29.375) mm
+    center_dist = math.hypot(driven_y, driven_z)
+    pitch_r = center_dist / 2.0  # ~14.69 mm
+    teeth = 9
+    width = 13.0
+
+    driving = _spur_gear_solid(pump_x, 0.0, 0.0, pitch_r, teeth, width, bore_r=5.5, phase_rad=0.0)
+    # Offset driven gear by half a tooth pitch so teeth mesh cleanly
+    driven = _spur_gear_solid(pump_x, driven_y, driven_z, pitch_r, teeth, width, bore_r=5.0,
+                              phase_rad=math.pi / teeth)
+
+    parts.append(PlumbingPart(
+        name="60746_Oil_pump_driving_gear",
+        label="60746 Oil pump driving impeller gear",
+        group="accessory-housing",
+        shape=driving,
+        color=_hex_to_rgb("#8b9bb0"),
+    ))
+    parts.append(PlumbingPart(
+        name="78532_Oil_pump_driven_gear",
+        label="78532 Oil pump driven impeller gear",
+        group="accessory-housing",
+        shape=driven,
+        color=_hex_to_rgb("#6e8096"),
+    ))
+
+    # Build two outer-periphery oil flow arcs splitting around BOTH gears (suction bottom -> discharge top)
+    r_flow = pitch_r + 3.2
+    left_arc, right_arc = [], []
+    # Trace from bottom of driven gear around left/right outer housing wall up to top of driving gear
+    for k in range(13):
+        u = k / 12.0
+        ang = -math.pi / 2 + u * math.pi  # -90 deg (bottom) -> +90 deg (top)
+        # Blend smoothly from driven center (bottom half) to driving center (top half)
+        cy = driven_y * (1.0 - u)
+        cz = driven_z * (1.0 - u)
+        right_arc.append((pump_x, cy + r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
+        left_arc.append((pump_x, cy - r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
+    centerlines["oil_pump_periphery_port"] = right_arc
+    centerlines["oil_pump_periphery_stbd"] = left_arc
 
 
 def build_io320_system_plumbing() -> tuple[list[PlumbingPart], dict[str, list[tuple[float, float, float]]]]:
@@ -495,6 +583,7 @@ def build_io320_system_plumbing() -> tuple[list[PlumbingPart], dict[str, list[tu
     _build_fuel_plumbing(parts, centerlines)
     _build_clamped_ignition_harness(parts, centerlines)
     _build_oil_drainback_tubes(parts, centerlines)
+    _build_oil_pump_gears(parts, centerlines)
     return parts, centerlines
 
 

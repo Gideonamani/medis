@@ -37,6 +37,7 @@ FLUID_STYLES = {
     "fuel_pulse": ([0.16, 1.00, 0.52, 0.96], True),
     "oil_ribbon": ([1.00, 0.60, 0.06, 0.34], True),
     "oil_pulse": ([1.00, 0.72, 0.12, 0.96], True),
+    "oil_pool": ([0.95, 0.56, 0.04, 0.36], True),
     "voltage_ribbon": ([0.30, 0.64, 1.00, 0.32], True),
     "voltage_pulse": ([0.45, 0.78, 1.00, 0.96], True),
     "spark": ([1.00, 0.96, 0.45, 0.98], True),
@@ -46,6 +47,8 @@ FLUID_STYLES = {
     "elec_starter_pulse": ([0.76, 0.50, 1.00, 0.96], True),
     "elec_charge_ribbon": ([1.00, 0.82, 0.16, 0.34], True),
     "elec_charge_pulse": ([1.00, 0.88, 0.25, 0.96], True),
+    "mech_belt_ribbon": ([0.20, 0.78, 0.98, 0.34], True),
+    "mech_belt_pulse": ([0.36, 0.90, 1.00, 0.95], True),
 }
 
 
@@ -469,6 +472,47 @@ class SystemFlowBuilder:
         tracks.append((node, "scale", [t for t, _ in events],
                        [(s, s, s) for _, s in events], "LINEAR"))
 
+    def add_box_helper(self, name, style_name, clip_id, center, dims):
+        """Add a translucent unlit box (e.g. wet-sump oil reservoir pool) tagged as a motion_helper."""
+        cx, cy, cz = center
+        hx, hy, hz = dims[0] / 2.0, dims[1] / 2.0, dims[2] / 2.0
+        v = [
+            (cx - hx, cy - hy, cz - hz), (cx + hx, cy - hy, cz - hz),
+            (cx + hx, cy + hy, cz - hz), (cx - hx, cy + hy, cz - hz),
+            (cx - hx, cy - hy, cz + hz), (cx + hx, cy - hy, cz + hz),
+            (cx + hx, cy + hy, cz + hz), (cx - hx, cy + hy, cz + hz),
+        ]
+        faces = (
+            (0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
+            (0, 1, 5), (0, 5, 4), (2, 3, 7), (2, 7, 6),
+            (0, 4, 7), (0, 7, 3), (1, 2, 6), (1, 6, 5),
+        )
+        verts = [v[i] for tri in faces for i in tri]
+        pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
+        meshes = self.doc["meshes"]
+        mesh_index = len(meshes)
+        meshes.append({
+            "name": f"box_{name}",
+            "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
+        })
+        return self._helper_node(name, mesh_index, clip_id, scale=None)
+
+    def _spin_gear_tracks(self, node_index, pivot, turns=2.0, sign=1.0, steps=48):
+        """Return rotation + pivot-compensated translation tracks spinning a mesh around X."""
+        times = tuple(DURATION * i / steps for i in range(steps + 1))
+        rots, trans = [], []
+        px, py, pz = pivot
+        for i in range(steps + 1):
+            ang = sign * turns * math.tau * i / steps
+            rots.append((math.sin(ang / 2.0), 0.0, 0.0, math.cos(ang / 2.0)))
+            c, s = math.cos(ang), math.sin(ang)
+            ry, rz = c * py - s * pz, s * py + c * pz
+            trans.append((0.0, py - ry, pz - rz))
+        return [
+            (node_index, "rotation", times, rots, "LINEAR"),
+            (node_index, "translation", times, trans, "LINEAR"),
+        ]
+
     def _cylinder_chamber_center(self, number):
         barrel = self.bake.center(f"Cylinder {number} · nitrided_barrel")
         head = self.bake.center(f"Cylinder {number} · cast_head_LW-12416")
@@ -554,12 +598,24 @@ class SystemFlowBuilder:
         if injected:
             air_inlet = self.bake.center("servo_2524145_12_air_throttle_body")
             sump_plenum = self.bake.center("74513_Oil_sump_casting")
-            plenum_fwd = (sump_plenum[0] + 0.08, sump_plenum[1] + 0.02, 0.0)
+            plenum_aft = (sump_plenum[0] - 0.025, sump_plenum[1] - 0.010, 0.0)
+            plenum_fwd = (sump_plenum[0] + 0.095, sump_plenum[1] + 0.020, 0.0)
             self.add_stream(
                 tracks, "Throttle body to sump plenum", "air_pulse", clip_id,
-                [air_inlet, sump_plenum, plenum_fwd], count=3, size=0.010,
+                [air_inlet, plenum_aft, sump_plenum, plenum_fwd], count=3, size=0.010,
                 ribbon_style="air_ribbon", ribbon_radius=0.0068,
             )
+            # Continuous internal sump-plenum branches connecting directly into each induction runner mouth
+            for n in range(1, 5):
+                if f"intake_runner_{n}" in self.cad_lines:
+                    mouth = self.cad_lines[f"intake_runner_{n}"][0]
+                    hub = plenum_fwd if n in (1, 2) else plenum_aft
+                    mid = (0.5 * (hub[0] + mouth[0]), 0.5 * (hub[1] + mouth[1]), mouth[2] * 0.55)
+                    self.add_stream(
+                        tracks, f"Sump plenum branch cyl {n}", "air_pulse", clip_id,
+                        [hub, mid, mouth], count=2, size=0.0085,
+                        ribbon_style="air_ribbon", ribbon_radius=0.0052,
+                    )
         else:
             carb_body = self.bake.center("10-5217_updraft_air_body")
             sump_plenum = self.bake.center("LW-10828_sump_study")
@@ -939,50 +995,102 @@ class SystemFlowBuilder:
         filt_adapter = self.bake.center("engine_oil_filter_77852_style_cast_adapter")
         filt_can = self.bake.center("engine_oil_filter_spin_on_canister")
 
+        # 1. Translucent amber oil reservoir pool inside the lower sump submerging the suction screen
+        pool_center = (sump[0] - 0.01, suction[1] + 0.005, 0.0)
+        self.add_box_helper("Oil sump reservoir pool", "oil_pool", clip_id, pool_center, (0.28, 0.055, 0.19))
+
+        # 2. Animate counter-rotating 60746 driving & 78532 driven impeller gears inside the 78528 pump
+        if "60746_Oil_pump_driving_gear" in self.bake.names:
+            idx_drv = self.bake.names["60746_Oil_pump_driving_gear"]
+            tracks.extend(self._spin_gear_tracks(idx_drv, (-0.539, 0.0, 0.0), turns=2.0, sign=1.0))
+        if "78532_Oil_pump_driven_gear" in self.bake.names:
+            idx_drn = self.bake.names["78532_Oil_pump_driven_gear"]
+            tracks.extend(self._spin_gear_tracks(idx_drn, (-0.539, -0.029375, 0.000235), turns=2.0, sign=-1.0))
+
+        # 3. Sump oil pool -> suction screen -> pickup passage to bottom of gear pump
+        pump_in = (-0.539, -0.047, 0.0)
+        pump_out = (-0.539, 0.018, 0.0)
         self.add_stream(tracks, "Oil sump pickup", "oil_pulse", clip_id,
-                        [sump, suction, pump], count=3, size=0.0082,
-                        ribbon_style="oil_ribbon", ribbon_radius=0.0040)
+                        [pool_center, suction, (-0.535, -0.15, 0.02), pump_in],
+                        count=3, size=0.0080, ribbon_style="oil_ribbon", ribbon_radius=0.0040)
+
+        # 4. Oil splits around the OUTER tooth periphery of BOTH counter-rotating pump gears (never through mesh!)
+        if "oil_pump_periphery_port" in self.cad_lines and "oil_pump_periphery_stbd" in self.cad_lines:
+            self.add_stream(tracks, "Pump outer periphery port", "oil_pulse", clip_id,
+                            self.cad_lines["oil_pump_periphery_port"], count=3, size=0.0062,
+                            ribbon_style="oil_ribbon", ribbon_radius=0.0028, presampled=True)
+            self.add_stream(tracks, "Pump outer periphery stbd", "oil_pulse", clip_id,
+                            self.cad_lines["oil_pump_periphery_stbd"], count=3, size=0.0062,
+                            ribbon_style="oil_ribbon", ribbon_radius=0.0028, presampled=True)
+
+        # 5. Pump discharge -> spin-on oil filter -> crankcase main oil gallery & camshaft gallery
         gallery_aft = (-0.47, 0.025, 0.0)
         gallery_mid = (-0.30, 0.025, 0.0)
         gallery_fwd = (-0.12, 0.025, 0.0)
-        self.add_stream(tracks, "Oil pump and filter", "oil_pulse", clip_id,
-                        [pump, filt_adapter, filt_can, filt_adapter, gallery_aft],
-                        count=3, size=0.0082, ribbon_style="oil_ribbon", ribbon_radius=0.0040)
-        self.add_stream(tracks, "Main oil gallery", "oil_pulse", clip_id,
-                        [gallery_aft, gallery_mid, gallery_fwd], count=4, size=0.0088,
-                        ribbon_style="oil_ribbon", ribbon_radius=0.0046)
+        self.add_stream(tracks, "Oil pump to filter & gallery", "oil_pulse", clip_id,
+                        [pump_out, filt_adapter, filt_can, filt_adapter, gallery_aft],
+                        count=3, size=0.0080, ribbon_style="oil_ribbon", ribbon_radius=0.0038)
+        self.add_stream(tracks, "Main crankcase oil gallery", "oil_pulse", clip_id,
+                        [gallery_aft, gallery_mid, gallery_fwd], count=4, size=0.0084,
+                        ribbon_style="oil_ribbon", ribbon_radius=0.0044)
 
+        # 6. Camshaft & hydraulic tappet oil gallery (upper crankcase, Y_gltf = +0.097 m)
+        cam_aft = (-0.46, 0.097, 0.0)
+        cam_fwd = (-0.14, 0.097, 0.0)
+        self.add_stream(tracks, "Camshaft & tappet oil gallery", "oil_pulse", clip_id,
+                        [gallery_aft, (-0.47, 0.065, 0.0), cam_aft, (-0.30, 0.097, 0.0), cam_fwd],
+                        count=4, size=0.0074, ribbon_style="oil_ribbon", ribbon_radius=0.0036)
+
+        # 7. Top-end oil feed: hydraulic tappets -> hollow pushrods (inside shrouds) -> rocker boxes
+        for n in range(1, 5):
+            for side_name in ("intake", "exhaust"):
+                tap_id = f"cyl-{n}-{side_name}-tappet"
+                rock_id = f"cyl-{n}-{side_name}-rocker"
+                if tap_id in self.bake.names and rock_id in self.bake.names:
+                    p_tap = self.bake.center(tap_id)
+                    p_rock = self.bake.center(rock_id)
+                    self.add_stream(
+                        tracks, f"Hollow pushrod oil cyl {n} {side_name}", "oil_pulse", clip_id,
+                        [p_tap, _lerp(p_tap, p_rock, 0.5), p_rock],
+                        count=2, size=0.0052, ribbon_style="oil_ribbon", ribbon_radius=0.0022,
+                    )
+
+        # 8. Gravity drainback: rocker boxes -> tangentially out MS20823-6D elbows -> drainback tubes -> sump
         for n in range(1, 5):
             if f"oil_drainback_{n}" in self.cad_lines:
                 self.add_stream(
                     tracks, f"Oil drainback cyl {n}", "oil_pulse", clip_id,
-                    self.cad_lines[f"oil_drainback_{n}"], count=3, size=0.0068,
-                    ribbon_style="oil_ribbon", ribbon_radius=0.0032, presampled=True,
+                    self.cad_lines[f"oil_drainback_{n}"], count=3, size=0.0066,
+                    ribbon_style="oil_ribbon", ribbon_radius=0.0030, presampled=True,
                 )
             else:
                 elbow = self.bake.center(f"Cylinder {n} · rocker_oil_drain_elbow_MS20823-6D")
                 return_mid = (elbow[0], sump[1] + 0.04, elbow[2] * 0.48)
                 self.add_stream(tracks, f"Oil drainback cyl {n}", "oil_pulse", clip_id,
-                                [elbow, return_mid, sump], count=2, size=0.0068,
+                                [elbow, return_mid, sump], count=2, size=0.0066,
                                 ribbon_style="oil_ribbon", ribbon_radius=0.0030)
 
+        # Keep moving pump gears, suction screen, filter, crank, cam, tappets, pushrods, rockers, elbows & drain tubes SOLID;
+        # ghost 78528_Oil_pump_body & 74513_Oil_sump_casting so the oil pool and rotating gears are clearly visible inside!
         associated = set(self._parts_matching(lambda n: (
-            "suction_screen" in n.lower() or "oil_pump" in n.lower()
+            "suction_screen" in n.lower()
+            or n in ("60746_Oil_pump_driving_gear", "78532_Oil_pump_driven_gear", "61174_Oil_pump_drive_shaft")
             or "oil_filter" in n.lower() or "rocker_oil_drain_elbow" in n
             or n.startswith(("Oil_drainback_tube_", "Oil_drainback_clamp_"))
             or "crankshaft_forging" in n or n == "camshaft-and-gear"
-            or "-tappet" in n or "STD-551_Drain" in n
+            or any(tag in n for tag in ("-tappet", "-pushrod", "-rocker"))
+            or "STD-551_Drain" in n
         )))
         display, keep, ghost = self._display_for_system(associated)
         stages = [
-            {"progress": 0, "label": "Sump & suction screen",
-             "note": "Oil is drawn from the wet sump through the suction screen up into the accessory-housing oil pump."},
-            {"progress": 25, "label": "Oil pump & spin-on filter",
-             "note": "Gear pump pressurizes oil through the full-flow spin-on filter and thermostatic bypass housing."},
-            {"progress": 52, "label": "Main gallery & bearings",
-             "note": "Pressurized oil travels along the crankcase main gallery to crankshaft journals, camshaft and hydraulic tappets."},
-            {"progress": 78, "label": "Rocker drainback tubes to sump",
-             "note": "Oil returns by gravity from each rocker box via the four drainback tubes and clamps back to the sump."},
+            {"progress": 0, "label": "Sump oil pool & suction screen",
+             "note": "Wet-sump oil reservoir submerges the 70484 suction screen and feeds the accessory-housing pickup passage."},
+            {"progress": 25, "label": "Gear pump & spin-on filter",
+             "note": "Counter-rotating 60746/78532 gears carry oil around their outer tooth periphery (never through the mesh) to the spin-on filter."},
+            {"progress": 55, "label": "Main gallery, cam & hollow pushrods",
+             "note": "Pressurized oil lubricates crank journals, camshaft and hydraulic tappets, then flows through the hollow pushrods to the rocker boxes."},
+            {"progress": 80, "label": "Tangential rocker drainback to sump",
+             "note": "Oil exits tangentially from each MS20823-6D rocker drain elbow and returns by gravity through the four clamped tubes to the sump."},
         ]
         self.bake.clip(clip_id, "Lubrication and oil circulation", tracks,
                        loop=True, stages=stages, display=display)
@@ -990,8 +1098,8 @@ class SystemFlowBuilder:
             "id": clip_id,
             "label": "Lubrication / Oil System",
             "motionId": clip_id,
-            "description": "Wet-sump pickup, suction screen, gear oil pump, spin-on filter, main crankcase gallery and four rocker-box gravity drainback tubes.",
-            "fluidColors": {"oil": "#f59e0b"},
+            "description": "Wet-sump oil reservoir, suction screen, counter-rotating 60746/78532 gear pump, spin-on filter, main & camshaft galleries, hollow pushrod top-end feed, and tangential rocker-box drainback tubes.",
+            "fluidColors": {"oil_flow": "#f59e0b", "sump_oil_pool": "#d97706"},
             "componentIds": keep,
             "contextGhostIds": ghost,
         })
@@ -1055,11 +1163,11 @@ class SystemFlowBuilder:
         })
 
     def _build_electrical_system(self, op_tracks):
-        """Partial engine-mounted electrical section: starting/cranking + belt-driven charging + magneto P-leads."""
+        """Partial engine-mounted electrical section: starter cranking, mechanical V-belt drive, generator charging & magneto P-leads."""
         clip_id = "electrical-system"
         tracks = list(op_tracks)
 
-        # Stage 1 (0..3.6 s): Starting / Cranking — external battery feed -> MZ-6222 starter -> ring gear
+        # Stage 1 (0..3.6 s): Starting / Cranking — external battery feed -> MZ-6222 starter -> pinion -> ring gear
         if "MZ_6222_terminal_envelope" in self.bake.names and "MZ_6222_motor_envelope" in self.bake.names:
             term = self.bake.center("MZ_6222_terminal_envelope")
             motor = self.bake.center("MZ_6222_motor_envelope")
@@ -1070,27 +1178,47 @@ class SystemFlowBuilder:
             self.add_stream(
                 tracks, "Starter cranking power", "elec_starter_pulse", clip_id,
                 [feed_in, term, motor, pinion, ring_engage],
-                count=4, t_start=0.0, t_end=3.6, size=0.0090,
-                ribbon_style="elec_starter_ribbon", ribbon_radius=0.0042,
+                count=4, t_start=0.0, t_end=3.6, size=0.0086,
+                ribbon_style="elec_starter_ribbon", ribbon_radius=0.0040,
             )
 
-        # Stage 2 (3.6..8.0 s): Running / Charging — crank pulley -> V-belt -> Delco 1101915 generator -> output
+        # Stage 2 (3.6..8.0 s): Running — Mechanical V-belt loop (cyan) + Electrical charging output (gold)
         if "Delco_1101915_v_belt_pulley_study" in self.bake.names and "Delco_1101915_field_frame" in self.bake.names:
-            ring = self.bake.center("72566_149_tooth_visual_ring")
             pulley = self.bake.center("Delco_1101915_v_belt_pulley_study")
+            belt_x = pulley[0]
+            # Crank pulley sits on X axis at (belt_x, 0, 0), radius ~0.088 m; generator pulley radius ~0.036 m
+            r_c, r_g = 0.088, 0.036
+            dy, dz = pulley[1], pulley[2]
+            dist = math.hypot(dy, dz) or 1.0
+            ux, uz = dy / dist, dz / dist
+            py, pz = -uz, ux  # perpendicular in YZ plane (glTF Y, Z)
+            # Upper/lower tangent runs along the actual V-belt envelope
+            belt_pts = [
+                (belt_x, r_c * py, r_c * pz),
+                (belt_x, pulley[1] + r_g * py, pulley[2] + r_g * pz),
+                (belt_x, pulley[1] + r_g * ux, pulley[2] + r_g * uz),
+                (belt_x, pulley[1] - r_g * py, pulley[2] - r_g * pz),
+                (belt_x, -r_c * py, -r_c * pz),
+            ]
+            self.add_stream(
+                tracks, "Mechanical V-belt drive", "mech_belt_pulse", clip_id,
+                belt_pts, count=4, t_start=3.6, t_end=8.0, size=0.0078,
+                ribbon_style="mech_belt_ribbon", ribbon_radius=0.0034,
+            )
+
             gen_body = self.bake.center("Delco_1101915_field_frame")
             gen_term = (
                 self.bake.center("Delco_1101915_barrel_terminal_1_stud")
                 if "Delco_1101915_barrel_terminal_1_stud" in self.bake.names
                 else _add(gen_body, (-0.04, 0.04, 0.0))
             )
-            bus_out = _add(gen_term, (-0.09, 0.03, 0.0))
-            # Mechanical belt transfer + electrical charging output
+            bus_out = _add(gen_term, (-0.10, 0.03, 0.0))
+            # Pure electrical charging current leaves the generator armature through the barrel terminal to the bus
             self.add_stream(
-                tracks, "Generator belt drive & output", "elec_charge_pulse", clip_id,
-                [ring, _lerp(ring, pulley, 0.5), pulley, gen_body, gen_term, bus_out],
-                count=4, t_start=3.6, t_end=8.0, size=0.0090,
-                ribbon_style="elec_charge_ribbon", ribbon_radius=0.0042,
+                tracks, "Generator charging current", "elec_charge_pulse", clip_id,
+                [gen_body, gen_term, bus_out],
+                count=3, t_start=3.6, t_end=8.0, size=0.0086,
+                ribbon_style="elec_charge_ribbon", ribbon_radius=0.0040,
             )
 
         # Magneto P-lead terminals (grounded to shut down; magnetos are self-excited)
@@ -1109,8 +1237,8 @@ class SystemFlowBuilder:
         stages = [
             {"progress": 5, "label": "Starting / Cranking",
              "note": "Partial engine section (airframe battery & solenoid omitted): starter terminal energizes MZ-6222 motor to crank the 149-tooth ring gear."},
-            {"progress": 55, "label": "Running / Charging",
-             "note": "Crankshaft pulley drives the V-belt to spin the Delco 1101915 generator armature and deliver charging current out of the barrel terminals."},
+            {"progress": 55, "label": "V-Belt Drive & Charging Output",
+             "note": "Crank pulley mechanically drives the V-belt (cyan) to spin the Delco 1101915 generator, sending charging current (gold) out the barrel terminal."},
             {"progress": 88, "label": "Self-excited magneto P-leads",
              "note": "Dual Slick 4373 magnetos generate their own ignition power independent of the aircraft battery; P-leads ground the primaries to shut down."},
         ]
@@ -1120,8 +1248,13 @@ class SystemFlowBuilder:
             "id": clip_id,
             "label": "Electrical · Starting & Charging (Partial)",
             "motionId": clip_id,
-            "description": "Engine-mounted electrical section: MZ-6222 starter and 72566 ring gear (cranking), V-belt and Delco 1101915 generator (charging), and self-excited magneto P-leads. Airframe battery, solenoid, regulator and bus are omitted.",
-            "fluidColors": {"starter_cranking": "#a855f7", "generator_charging": "#facc15", "magneto_p_lead": "#60a5fa"},
+            "description": "Engine-mounted electrical section: MZ-6222 starter & 72566 ring gear (purple cranking), V-belt mechanical drive (cyan), Delco 1101915 generator charging output (gold), and self-excited magneto P-leads. Airframe battery, solenoid, regulator and bus are omitted.",
+            "fluidColors": {
+                "starter_cranking": "#a855f7",
+                "mechanical_belt": "#38bdf8",
+                "generator_charging": "#facc15",
+                "magneto_p_lead": "#60a5fa",
+            },
             "componentIds": keep,
             "contextGhostIds": ghost,
         })

@@ -35,8 +35,9 @@ Audit every physical component participating in the system against the manufactu
    - Visually inspect the assembled engine GLB before animating.
    - If a system's real conduits or supports are missing (e.g., fuel divider-to-nozzle injector lines, injector nozzles, fuel supply hoses, rocker oil drainback hoses, ignition harness clamps/retainers, intake airbox/filter, exhaust manifold/stacks), **research, model in `build123d`, and append/replace them in the GLB first**.
    - Never fake missing pipes or floating harnesses with disembodied animation lines.
-3. **Form-Fitting & Clamping Rule**:
-   - Flexible hoses, rigid stainless tubes, and ignition harnesses must follow the real engine contour and pass through physical clamps/retainers (`P-clamps`, cushioned Adel clamps, brackets) anchored to real engine bosses, shrouds, or baffle rails — never floating in wide arbitrary arcs.
+3. **Form-Fitting, Clamping & Fitting Tangency Rule**:
+   - Flexible hoses, rigid stainless tubes, oil drainback lines, and ignition harnesses must follow the real engine contour and pass through physical clamps/retainers (`P-clamps`, cushioned Adel clamps, brackets) anchored to real engine bosses, shrouds, or baffle rails — never floating in wide arbitrary arcs.
+   - **Fitting Tangency Rule (Mandatory)**: Every conduit mating to a physical fitting (elbow barb, AN hex fitting, spark plug boot, distributor tower, flow divider outlet) MUST consume an explicit `(outlet_tip, outlet_axis)` connector datum from the host subassembly — **never** a bounding-box center — and place a tangent lead-out control point `15–25 mm` strictly along `+outlet_axis` at departure (and `+target_axis` at arrival) so every tube departs and arrives coaxially out of the fitting mouth rather than hitting the elbow side wall perpendicularly.
 
 ---
 
@@ -46,7 +47,9 @@ All flow visuals (`extras.motion_helper = <clip_id>`) must be generated from **s
 
 1. **Extract Exact CAD Centerlines**:
    - Sample the exact `build123d` `Edge`/`Wire` paths (`path.position_at(u)` in engine mm → glTF metres `(x/1000, z/1000, -y/1000)`) that generated the physical ducts, runners, fuel lines, oil drainback tubes, ignition leads, and exhaust stacks.
-   - For internal cast passages (sump plenum, crankcase main oil gallery, cylinder port throats), derive waypoints from `interfaces.py` and the subassembly's exact connector datums.
+   - For internal cast passages (sump plenum-to-runner branches, crankcase main oil gallery, cylinder port throats), derive waypoints from `interfaces.py` and the subassembly's exact connector datums with zero visual gaps between segments.
+   - **Positive-Displacement Pumps & Reservoirs**: For wet-sump oil systems, depict the sump oil reservoir pool submerging the suction screen, animate the counter-rotating gear-pump impellers, and route the oil flow **around the outer tooth periphery of both gears** (never straight through the gear mesh!), then through the filter, main galleries, crankshaft journals, camshaft/tappets, **hollow pushrods inside the pushrod shrouds**, rocker boxes, and tangentially out the rocker drain elbows back to the sump.
+   - **Mechanical vs. Electrical Separation**: For electrical systems, clearly distinguish mechanical power transmission (e.g. V-belt loop from crank pulley to generator pulley) from electrical current flow (e.g. battery feed to starter terminal; charging output from generator armature/terminal to airframe bus).
 2. **Vivid, Legible Visual Language (`KHR_materials_unlit`)**:
    - **Translucent guide ribbons** (`alpha 0.26–0.36`, `alphaMode: "BLEND"`, `doubleSided: true`): low-poly tapered tubes coaxial with the sampled centerline.
    - **Directional flow chevrons / droplets** (`alpha 0.92–0.96`): shared lightweight arrow mesh oriented along the exact local tangent quaternion (`quat_from_z`) so direction of travel is unmistakable from every camera angle.
@@ -60,7 +63,7 @@ All flow visuals (`extras.motion_helper = <clip_id>`) must be generated from **s
    - Fuel: `#22c55e` (emerald green)
    - Lubricating oil: `#f59e0b` / `#fb923c` (amber-gold)
    - High-voltage ignition: `#60a5fa` (electric blue)
-   - Electrical starting / charging: `#a855f7` (starter cranking) / `#facc15` (charging current)
+   - Electrical starting / charging / mechanical belt: `#a855f7` (starter cranking) / `#facc15` (charging current) / `#38bdf8` (mechanical belt drive)
    - Valvetrain actuation: `#2dd4bf` (intake lift) / `#fb923c` (exhaust lift)
 
 ---
@@ -72,12 +75,14 @@ Run automated geometric checks on every generated flow curve **before** baking t
 1. **Smoothness (No Jagged Kinks)**:
    - Sample every curved flow path with sufficient density (`>= 24` points for long tubes/harnesses, `>= 12` for short port transitions).
    - Enforce `C¹` tangent continuity across multi-segment wires and assert that the maximum turn angle between consecutive polyline segments stays below **`18°`** (no sharp V-kinks or faceted zigzags).
-2. **Zero Unnatural Intersections**:
+2. **Fitting Endpoint Tangency**:
+   - Verify that every hose, fuel line, oil drainback tube, and ignition lead departs its host fitting within **`10°`** of the fitting's outward axis (no perpendicular side-wall intersections).
+3. **Zero Unnatural Intersections**:
    - Run a pairwise clearance audit between distinct flow centerlines that do **not** share a physical manifold junction:
      - **Intake vs. Exhaust near cylinder ports**: Intake flow enters strictly along the intake port axis (`intake_port_gasket → intake valve → chamber`); exhaust flow exits strictly along the exhaust port axis (`chamber → exhaust valve → exhaust_port_gasket`). Never let an intake ribbon cross through an exhaust ribbon or jump across the cylinder centerline.
      - **Upper vs. Lower ignition leads**: Keep upper and lower harnesses on their physically clamped upper/lower corridors with positive clearance.
      - **Fuel lines vs. induction runners / oil drainbacks**: Maintain positive clearance outside intentional port meeting points.
-3. **Hardware Adherence**:
+4. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
 
 ---
