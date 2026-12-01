@@ -57,6 +57,22 @@ Before packing the GLB, `web_system_flows.py` enforces:
   context before calling routing done, and keep shared hardware in one builder, so a fix
   reaches every installation that uses it.
 
+### Reflection: PR #19 review to PR #20 merge (2026-12-01)
+
+Scope: IO-320-B1A (PA-30 9525) web-export plumbing, the shared PA-30 builders, and the 78528 pump gears. Evidence: `scripts/check_io320_plumbing.py` reports; PR #19/#20 before-after renders in Drive ("2026-12-01 PR20 Plumbing Clearance Renders").
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| PR #19 passed its own checks with 48 overlapping solid pairs | measured: pairwise B-Rep intersection, 1 mm³ tolerance | Check new solids against each other and the engine CAD, mating pairs listed (engine-system-visuals Stage 4) | `check_io320_plumbing.py` in CI `cad` tier: 0 failures, 77 solids vs 206 |
+| Pump hose started inside the LW-15473 body | measured: start point on the pump axis | Endpoints from part connector functions only (engine-cad-module) | `pa30_accessories.fuel_pump_ports()` and siblings |
+| Rear stack No. 3 crossed runner No. 3 in the shared PA-30 study | measured; packaging is illustrative | Recheck inherited geometry when new hardware enters the bay | Stack No. 3 now clears runner 1 by 1.3 mm and runner 3 by >12 mm; tightest margin in the bay, revisit with a real 23850-011 drawing |
+| Harness leads swapped sides inside their clamps and crossed behind the magnetos | measured | Leads keep their order through clamps; crossings separated vertically | Lead pairs ≥5.0 mm on centre (OD 4.6) |
+| Lower plugs face down with a runner or stack ~20 mm below | measured | Model the rigid 90° terminal elbow; the lead arrives level | `Ignition_elbow_cyl_N_lower`; leads bend ≥0.79 OD |
+| Turn-angle gate passed creased tubes and failed smooth ones depending on sampling | measured | Gate bend radius (≥0.75 OD) as well as turn angle; sample by arc length | `min_bend_radius`, adaptive `sample_curve` |
+| Pump gears overlapped each other and the 78528 body; trapezoid teeth | measured; tooth data unresolved | Involute teeth from `core/gears.py`; pocket ends at the bearing seats | Mesh checked at 8 angles: 0 mm³; body gap 0.92 mm, shaft gap 0.25 mm |
+| Rocker gear and 76112 housing are `known_fail`, so unchecked | reconstructed; toolchain limit | Report blind spots; render-only fallback for pictures | Housing checked once with a render-only rim fallback: no plumbing overlap. Fix the two fillets. |
+| Clips not re-measured: no re-bake | unresolved | A geometry change to an exported model needs a fresh bake | Needs the 4212PistonEngine source GLB and catalogue |
+
 ## 5. Clearance and datum review (follow-up to PR #19)
 
 The first version of this plumbing was built against itself only. Building every new
@@ -98,7 +114,7 @@ What changed:
 - **Drain tubes** leave each MS20823-6D elbow along its axis, run aft in an outboard
   corridor past the stacks and turn inboard to the sump wall, square to it, at stations
   between the 69602 sleeves and the induction runners.
-- **Oil pump gears** sit in the part of the 78528 pocket that is clear of the bearing
+- **Oil pump gears** are stub 20° involute spur gears (`core/gears.py`; 0.72/0.95 module addendum/dedendum, illustrative). They sit in the part of the 78528 pocket that is clear of the bearing
   seats (7 mm face width) and are phased so a driving tooth meets a driven tooth gap on
   the line of centres. The drive gear's bore takes the 61174 shaft.
 

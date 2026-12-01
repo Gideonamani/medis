@@ -502,8 +502,8 @@ SPEC: dict[str, Claim] = {
     "drainback_corridor_y_cyl4": mm_claim("drainback_corridor_y_cyl4", 338, ILL, "Outboard run past the 23850 stacks; Packaging corridor; clearance checked by scripts/check_io320_plumbing.py"),
     "drainback_corridor_z_cyl4": mm_claim("drainback_corridor_z_cyl4", -172, ILL, "Packaging corridor; clearance checked by scripts/check_io320_plumbing.py"),
     "oil_pump_gear_width": mm_claim("oil_pump_gear_width", 7.0, ILL, "Fits the 8.8 mm reconstructed 78528 pocket (open face to bearing seats) with 0.9 mm end clearance; 60746/78532 face width not located"),
-    "oil_pump_gear_addendum_ratio": scalar_claim("oil_pump_gear_addendum_ratio", .16, "-", ILL, "Teaching tooth form, not an involute"),
-    "oil_pump_gear_dedendum_ratio": scalar_claim("oil_pump_gear_dedendum_ratio", .18, "-", ILL, "Teaching tooth form; tip + root < centre distance"),
+    "oil_pump_gear_addendum": scalar_claim("oil_pump_gear_addendum", .72, "module", ILL, "Stub 20-degree involute tooth that keeps the 9-tooth tips inside the reconstructed 78528 pocket; 60746/78532 tooth data not located"),
+    "oil_pump_gear_dedendum": scalar_claim("oil_pump_gear_dedendum", .95, "module", ILL, "Stub 20-degree involute; 0.23 module tip-to-root clearance in mesh"),
     "oil_pump_driven_gear_bore": mm_claim("oil_pump_driven_gear_bore", 10.0, ILL, "Driven gear idler-shaft bore envelope"),
 
 }

@@ -61,6 +61,13 @@ Use this skill whenever writing or updating a parametric engine part, subassembl
   - `EXPLODE_VECTOR` (in mm, e.g., `(0, -90, 0)` for right-bank cylinders) for clean non-colliding exploded assembly generation.
 - For cutaway builds, use `core/cutaway.py` so section-cut faces are painted cutaway red (`#c62828`) while original exterior surfaces retain their real finish.
 
+## Gears, Datums & Placement Traps
+
+1. **Gears are involute.** Every gear in these engines is an involute spur gear. Build teeth with `core/gears.py` (`involute_profile`, `involute_face`, `involute_gear`), never a straight-sided "teaching" tooth: a trapezoid has the right count and ratio but the wrong flanks, does not roll at a constant ratio, and is obvious in any close-up or animation. For a meshing pair, put a driving tooth on the line of centres and the driven gap half a pitch round, keep `thickness` below 0.5 for backlash, and fit the tip circle inside the housing pocket (the pocket ends where the bearing seats begin, not at the cavity's nominal depth). Check the pair at several rotation angles and against the housing (`scripts/check_io320_plumbing.py` does both for the 78528 pump).
+2. **Mating points come from the part that owns them.** Expose a connector function on the part (`fuel_ports()`, `drain_connector()`, `injector_connector()`, `outlet_port()`) returning a local point and outward axis, and place it with the part's pose. Never copy coordinates from an older export: the PR #19 pump hose started on the pump's axis, inside its body, because of one.
+3. **Moving a compound does not move its children.** `compound.moved(pose).children` are still in the local frame. To place leaves in the engine frame, build the local compound and move each leaf solid by the pose. A clearance probe that skipped this checked every cylinder at the origin and reported nothing.
+4. **A `known_fail` build is a blind spot.** Geometry that does not build (today the rocker arms' 1 mm fillet and the 76112 housing rim's 9 mm 2D fillet) is missing from every clearance check and render that needs it. Say so in the report, and fix the build rather than working round it in the product. A render-only fallback (fillet corner by corner, leaving rejected corners sharp) is acceptable for pictures when it is labelled as such.
+
 ## Complete means moving: operating, exploded and reassembly clips (required)
 
 A module or assembly is not finished when its geometry passes. It is finished when its web GLB carries the three baked clips described in `releases/completeness.json`: operating, exploded and reassembly, found by name (`operating-cycle`, `exploded`, `reassembly`, or the long forms; AGENTS.md, principle 6). Design for this while you model, not after:
