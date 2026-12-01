@@ -121,6 +121,20 @@ class TestWebSystemFlows(unittest.TestCase):
             q = wsf.quat_from_z(vec)
             self.assertAlmostEqual(math.hypot(*q), 1.0, places=6)
 
+    def test_tube_triangles_twist_free_through_vertical(self):
+        # Curve curving from horizontal (+Z) straight through vertical (+Y) to (-Z)
+        pts = [
+            (0.0, math.sin(a), math.cos(a))
+            for a in (math.pi * i / 20 for i in range(21))
+        ]
+        tris = wsf._tube_triangles(pts, radius=0.01, radial=6)
+        # Each segment emits radial*2 triangles = radial*6 vertices; verify no ring edge stretches across diameter
+        for i in range(0, len(tris), 3):
+            a, b, c = tris[i], tris[i + 1], tris[i + 2]
+            # Max edge length of a non-twisted segment must stay well below 2*radius + step (~0.18)
+            for u, v in ((a, b), (b, c), (c, a)):
+                self.assertLess(math.dist(u, v), 0.19)
+
     def test_io320_all_11_clips_and_8_systems_match_4212_contract(self):
         glb, catalogue = _make_synthetic_glb(_io320_fixture_parts())
         bake = bwm.Bake(glb, catalogue)

@@ -218,11 +218,16 @@ def _spark_triangles():
 
 
 def _tube_triangles(points, radius, radial=6):
-    """Return flattened triangle positions for a smooth tapered translucent guide tube."""
+    """Return flattened triangle positions for a smooth, twist-free translucent guide tube.
+
+    Uses Bishop parallel-transport (rotation-minimizing) frames so tubes never pinch
+    or twist into bowtie knots when curving through vertical tangents.
+    """
     if len(points) < 2:
         return []
     rings = []
     n_pts = len(points)
+    prev_normal = None
     for i, p in enumerate(points):
         if i == 0:
             tangent = _norm(_sub(points[1], points[0]))
@@ -230,8 +235,18 @@ def _tube_triangles(points, radius, radial=6):
             tangent = _norm(_sub(points[-1], points[-2]))
         else:
             tangent = _norm(_sub(points[i + 1], points[i - 1]))
-        ref = (0.0, 1.0, 0.0) if abs(tangent[1]) < 0.9 else (1.0, 0.0, 0.0)
-        normal = _norm(_cross(tangent, ref))
+        if prev_normal is None:
+            ref = (0.0, 1.0, 0.0) if abs(tangent[1]) < 0.85 else (1.0, 0.0, 0.0)
+            normal = _norm(_cross(tangent, ref))
+        else:
+            # Parallel-transport previous normal onto the plane perpendicular to new tangent
+            proj = _sub(prev_normal, _scale(tangent, _dot(prev_normal, tangent)))
+            if math.hypot(*proj) < 1e-6:
+                ref = (0.0, 1.0, 0.0) if abs(tangent[1]) < 0.85 else (1.0, 0.0, 0.0)
+                normal = _norm(_cross(tangent, ref))
+            else:
+                normal = _norm(proj)
+        prev_normal = normal
         binormal = _norm(_cross(tangent, normal))
         u = i / (n_pts - 1)
         taper = 0.72 + 0.28 * math.sin(math.pi * min(1.0, max(0.0, u)))
@@ -597,23 +612,23 @@ class SystemFlowBuilder:
             )
         if injected:
             air_inlet = self.bake.center("servo_2524145_12_air_throttle_body")
-            sump_plenum = self.bake.center("74513_Oil_sump_casting")
-            plenum_aft = (sump_plenum[0] - 0.025, sump_plenum[1] - 0.010, 0.0)
-            plenum_fwd = (sump_plenum[0] + 0.095, sump_plenum[1] + 0.020, 0.0)
+            # Align aft/fwd plenum hubs with exact rear (Cyl 3/4) and front (Cyl 1/2) runner mouth stations
+            plenum_aft = (-0.466, -0.252, 0.0)
+            plenum_fwd = (-0.343, -0.189, 0.0)
             self.add_stream(
                 tracks, "Throttle body to sump plenum", "air_pulse", clip_id,
-                [air_inlet, plenum_aft, sump_plenum, plenum_fwd], count=3, size=0.010,
+                [air_inlet, plenum_aft, plenum_fwd], count=3, size=0.010,
                 ribbon_style="air_ribbon", ribbon_radius=0.0068,
             )
-            # Continuous internal sump-plenum branches connecting directly into each induction runner mouth
+            # Continuous internal sump-plenum branches splitting cleanly along +/-Z into each runner mouth
             for n in range(1, 5):
                 if f"intake_runner_{n}" in self.cad_lines:
                     mouth = self.cad_lines[f"intake_runner_{n}"][0]
                     hub = plenum_fwd if n in (1, 2) else plenum_aft
-                    mid = (0.5 * (hub[0] + mouth[0]), 0.5 * (hub[1] + mouth[1]), mouth[2] * 0.55)
+                    mid = (hub[0], hub[1], mouth[2] * 0.50)
                     self.add_stream(
                         tracks, f"Sump plenum branch cyl {n}", "air_pulse", clip_id,
-                        [hub, mid, mouth], count=2, size=0.0085,
+                        [hub, mid, mouth], count=2, size=0.0082,
                         ribbon_style="air_ribbon", ribbon_radius=0.0052,
                     )
         else:
