@@ -28,24 +28,53 @@ def stack_mate(number):
     return bd.Plane(origin, x_dir=u, z_dir=axis), tuple(h.length for h in hole_offsets)
 
 
-def _stack(number, tail_length, tail_drop, lateral, name):
-    plane, bolt_radii = stack_mate(number)
+# PA-30 23850 stack shapes: (cylinder, tail length, tail drop, lateral offset, label,
+# early lateral, first-bend depth). Offsets are +Y in engine mm. Front stacks run deep
+# and outboard; rear stacks tuck inboard above them. No. 3's exhaust port sits between
+# the No. 1 runner (forward, low) and the No. 3 runner (aft), so its stack makes a
+# shallow first bend inboard and passes between them (`scripts/check_io320_plumbing.py`).
+# Illustrative packaging, see research/11 and research/14.
+PA30_STACKS = (
+    (1, 420, 155, -63, "23850-008_front", 0, 104),
+    (2, 420, 155, 63, "23850-010_front", 0, 104),
+    (3, 242, 70, 55, "23850-011_rear", 70, 85),
+    (4, 242, 65, -27, "23850-012_rear", 0, 104),
+)
+STACK_FLANGE_DEPTH = 5.5
+
+
+def stack_path(number, tail_length, tail_drop, lateral, early_lateral=0, first_bend=104):
+    """Swept centerline of one formed stack, from the flange face to the open tail.
+
+    `early_lateral` moves the first bend sideways and `first_bend` sets its depth below
+    the flange, so a stack can clear the induction runners before it turns aft.
+    """
+    plane, _ = stack_mate(number)
     root = plane.origin
     axis = plane.z_dir
-    flange_depth = 5.5
+    start = root + axis * STACK_FLANGE_DEPTH
+    end = root + bd.Vector(-tail_length, lateral, -tail_drop)
+    bend = end + bd.Vector(tail_length * .60, 0, 0)
+    if not early_lateral:
+        return bd.Edge.make_bezier(start, start + axis * first_bend, bend, end)
+    # An extra control keeps the stack square to its flange before it moves sideways.
+    return bd.Edge.make_bezier(
+        start, start + axis * (first_bend / 2), start + axis * first_bend + bd.Vector(0, early_lateral, 0),
+        bend, end
+    )
+
+
+def build_stack(number, tail_length, tail_drop, lateral, name, early_lateral=0, first_bend=104):
+    plane, bolt_radii = stack_mate(number)
     tube_od = S.nacelle_exhaust_od
     radius = tube_od / 2
     plate = bd.Circle(radius + 6) + bd.SlotCenterToCenter(sum(bolt_radii), 17)
     plate -= bd.Circle(radius - S.nacelle_exhaust_wall)
     for x in (bolt_radii[0], -bolt_radii[1]):
         plate -= bd.Pos(X=x) * bd.Circle(3.3)
-    flange = bd.extrude(plane * plate, amount=flange_depth)
-    start = root + axis * flange_depth
-    end = root + bd.Vector(-tail_length, lateral, -tail_drop)
-    path = bd.Edge.make_bezier(
-        start, start + axis * 104, end + bd.Vector(tail_length * .60, 0, 0), end
-    )
-    tube_section = bd.Plane(start, z_dir=axis)
+    flange = bd.extrude(plane * plate, amount=STACK_FLANGE_DEPTH)
+    path = stack_path(number, tail_length, tail_drop, lateral, early_lateral, first_bend)
+    tube_section = bd.Plane(path @ 0, z_dir=plane.z_dir)
     pipe = bd.Solid.sweep(
         bd.Wire.make_circle(radius, tube_section), path,
         [bd.Wire.make_circle(radius - S.nacelle_exhaust_wall, tube_section)],
@@ -56,11 +85,12 @@ def _stack(number, tail_length, tail_drop, lateral, name):
     ]
 
 
+
 def build_exhaust_stacks():
     """Early PA-30 port bank in the engine frame, without airframe hangers."""
     parts = [
-        *_stack(2, 420, 155, 63, "23850-010_front"),
-        *_stack(4, 242, 65, -27, "23850-012_rear"),
+        *build_stack(2, 420, 155, 63, "23850-010_front"),
+        *build_stack(4, 242, 65, -27, "23850-012_rear"),
     ]
     return bd.Compound(label="Early PA-30 left bank exhaust stack study", children=parts)
 

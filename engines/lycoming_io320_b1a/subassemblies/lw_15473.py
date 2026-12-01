@@ -55,13 +55,27 @@ def drive_housing():
     return cover
 
 
+# Fuel chamber port bosses: (angle about the stack axis, start radius, height, length).
+FUEL_PORTS = {"inlet": (135, 32, 18, 13), "outlet": (45, 32, 18, 13)}
+
+
+def fuel_ports():
+    """Local tips and outward radial axes of the inlet and outlet port bosses."""
+    result = {}
+    for name, (angle, start, z, length) in FUEL_PORTS.items():
+        pose = bd.Rot(Z=angle) * bd.Pos(Z=z) * bd.Rot(Y=90)
+        tip = (pose * bd.Vertex(0, 0, start + length)).center()
+        result[name] = tip, ((pose * bd.Vertex(0, 0, start + length + 1)).center() - tip).normalized()
+    return result
+
+
 def fuel_body():
     body = ring(71, 55, 7, 24)
     for angle in range(0, 360, 30):
         rib = bd.Pos(34, 0, 8) * bd.extrude(bd.RectangleRounded(10, 10, 3), amount=22)
         body += bd.Rot(Z=angle) * rib
-    for angle in (45, 135):
-        port, clearance = axial_port(22, 12, angle, 32, 18, 13)
+    for angle, start, z, length in FUEL_PORTS.values():
+        port, clearance = axial_port(22, 12, angle, start, z, length)
         body += port
         body -= clearance
     return body

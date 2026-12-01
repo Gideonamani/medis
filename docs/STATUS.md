@@ -15,15 +15,15 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
 
-### `lycoming_io320_b1a` (224 claims, 42% documented, derived or measured)
+### `lycoming_io320_b1a` (267 claims, 36% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 60 | 27% |
-| derived | 19 | 8% |
-| measured | 15 | 7% |
-| reconstructed | 64 | 29% |
-| illustrative | 65 | 29% |
+| documented | 60 | 22% |
+| derived | 20 | 7% |
+| measured | 15 | 6% |
+| reconstructed | 64 | 24% |
+| illustrative | 107 | 40% |
 | unresolved | 1 | 0% |
 
 Unresolved: `tappet_guide_elevation`

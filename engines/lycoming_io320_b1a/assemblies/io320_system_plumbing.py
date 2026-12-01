@@ -1,17 +1,23 @@
-"""Complete IO-320-B1A system plumbing, clamped ignition harness, intake airbox & exhaust stacks.
+"""IO-320-B1A system plumbing for the web teaching export.
 
-Generates reproducible `build123d` solids and exact sampled centerlines (in engine mm) for:
-  - Full PA-30 air intake path (nose inlet -> dirty duct -> 23883 airbox & pleated filter ->
-    filtered duct -> alternate air plenum -> RSA-5AD1 throttle body -> induction runners)
-  - Full 4-cylinder exhaust stacks (23850-008..012 flanges & formed stainless stacks)
-  - Complete RSA-5AD1 fuel injection plumbing (pump->servo hose, servo->divider hose,
-    4 stainless divider->nozzle injector lines, 4 air-bleed nozzles, 4 cushioned line clamps)
-  - Engine-hugging, clamped ignition harness (replaces wide-arc floating leads with 8 clamped
-    leads + 4 bank-mounted cushioned loop clamps & stays)
-  - Four rocker-box oil drainback tubes & hose clamps from MS20823-6D elbows to the 74513 sump
+Builds `build123d` solids and their sampled centerlines (engine mm) for:
+  - the PA-30 induction path: nose inlet, dirty duct, 23883 airbox and filter, filtered
+    duct and alternate-air plenum (shared with `powerplants.firewall_forward`);
+  - the four 23850 exhaust stacks (shared with `pa30_exhaust_baffles.PA30_STACKS`);
+  - RSA-5AD1 fuel plumbing: pump to servo hose, servo to divider hose, four injector
+    lines, four air-bleed nozzles and four line clamps;
+  - the clamped ignition harness (shared with `powerplants.firewall_forward`), which
+    replaces the export's floating leads;
+  - four rocker-box oil drainback tubes from the MS20823-6D elbows to the 74513 sump;
+  - the 78528 pump's driving and driven gears inside its impeller pocket.
 
-All centerlines are returned alongside their host solids so `scripts/web_system_flows.py`
-drives fluid/current ribbons strictly coaxial with the physical hardware.
+Every endpoint comes from a part datum (a connector function on the part that owns it).
+Corridor waypoints between endpoints are illustrative packaging, tagged in `spec.py`
+under "System plumbing for the web export". `scripts/check_io320_plumbing.py` checks the
+result against itself and against the engine CAD.
+
+The returned centerlines are the same edges the solids are swept along, so the flow
+ribbons in `scripts/web_system_flows.py` run inside the hardware.
 """
 
 from __future__ import annotations
@@ -22,30 +28,35 @@ import math
 import build123d as bd
 from cad import model
 
-from core.castings import cyl_along
 from core.materials import Palette
-from core.primitives import label_shape
 from engines.lycoming_io320_b1a import interfaces as I
-from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
-from engines.lycoming_io320_b1a.assemblies import pa30_routes
+from engines.lycoming_io320_b1a.assemblies import pa30_accessories, pa30_routes
 from engines.lycoming_io320_b1a.subassemblies import (
     cylinder_assembly,
     fuel_distribution,
-    pa30_airbox,
+    oil_pump_78528,
+    oil_sump_accessory,
     pa30_exhaust_baffles,
 )
 from engines.lycoming_io320_b1a.spec import S
-from powerplants.geometry import round_tube, styled, sweep
-from powerplants.layouts import PA30, pa30_airbox_pose, pa30_filter_ports, pa30_servo_inlet
+from powerplants import firewall_forward
+from powerplants.geometry import sweep
+from powerplants.layouts import PA30, pa30_airbox_pose
 
-FRONT = bd.Vector(1, 0, 0)
-METAL = "#a9b3bd"
 STRAP = "#536773"
-DUCT = "#a44728"
 BRAIDED_HOSE = "#3a4046"
 OIL_HOSE = "#2c3035"
+LEAD = "#262a30"
 STAINLESS = Palette.STAINLESS_TUBE
 BRASS = "#bd975a"
+
+DRIVING_GEAR = "60746_Oil_pump_driving_gear"
+DRIVEN_GEAR = "78532_Oil_pump_driven_gear"
+OIL_PUMP_GEAR_TEETH = 9
+
+# Divider outlet feeding each cylinder. Outlets 1-3 face the right bank, so the
+# cylinder 2 line crosses over the divider cover.
+DIVIDER_OUTLET_FOR_CYLINDER = {1: 3, 2: 2, 3: 1, 4: 4}
 
 
 @dataclass(frozen=True)
@@ -58,524 +69,401 @@ class PlumbingPart:
     replace_existing: bool = False
 
 
-def _hex_to_rgb(color) -> tuple[float, float, float]:
+def _rgb(color) -> tuple[float, float, float]:
     if isinstance(color, bd.Color):
         t = tuple(color)
         return (float(t[0]), float(t[1]), float(t[2]))
     s = str(color).lstrip("#")
-    if len(s) == 6:
-        return (int(s[0:2], 16) / 255.0, int(s[2:4], 16) / 255.0, int(s[4:6], 16) / 255.0)
-    return (0.65, 0.69, 0.73)
+    return tuple(int(s[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
 
 
-def _smooth_spline(points: list[bd.Vector], start_axis=None, end_axis=None) -> bd.Edge:
-    """Build a single C2-continuous natural cubic B-spline edge without tangent-scaling loops."""
-    return bd.Edge.make_spline(points)
+CENTERLINE_STEP_MM = 5.0
+CENTERLINE_TURN_DEG = 8.0
+_FINE_STEP_MM = 0.1
+
+
+def _fine_points(curve: bd.Edge | bd.Wire, step: float = _FINE_STEP_MM) -> list[bd.Vector]:
+    length = curve.length
+    count = max(2, math.ceil(length / step) + 1)
+    return [curve.position_at(length * i / (count - 1), position_mode=bd.PositionMode.LENGTH)
+            for i in range(count)]
+
+
+def min_bend_radius(curve: bd.Edge | bd.Wire, window: float = 2.0) -> float:
+    """Smallest centerline bend radius (mm), from chords `window` mm long."""
+    pts = _fine_points(curve, window / 2)
+    best = math.inf
+    for a, b, c in zip(pts, pts[2:], pts[4:]):
+        u, v = b - a, c - b
+        area = u.cross(v).length
+        if area > 1e-9:
+            best = min(best, u.length * v.length * (c - a).length / (2 * area))
+    return best
 
 
 def sample_curve(curve: bd.Edge | bd.Wire, count: int = 36) -> list[tuple[float, float, float]]:
-    """Sample `count` evenly parameterized points along a smooth build123d Edge or Wire (engine mm)."""
-    pts = []
-    for i in range(count):
-        u = i / (count - 1)
-        p = curve @ u
-        pts.append((float(p.X), float(p.Y), float(p.Z)))
-    return pts
+    """Curvature-adaptive samples along an edge or wire (engine mm).
+
+    A point is kept every `CENTERLINE_STEP_MM` of arc length, and sooner wherever the
+    direction has turned `CENTERLINE_TURN_DEG` since the last kept point, so the flow
+    ribbons stay smooth through tight bends. At least `count` points.
+    """
+    fine = _fine_points(curve)
+    length = curve.length
+    step = min(CENTERLINE_STEP_MM, length / max(count - 1, 1))
+    kept = [fine[0]]
+    heading = (fine[1] - fine[0]).normalized()
+    travelled = 0.0
+    for prev, point in zip(fine, fine[1:]):
+        travelled += (point - prev).length
+        direction = (point - kept[-1])
+        if direction.length < 1e-9:
+            continue
+        turn = heading.get_angle(point - prev) if (point - prev).length > 1e-9 else 0.0
+        if travelled >= step or turn >= CENTERLINE_TURN_DEG:
+            kept.append(point)
+            heading = (point - prev).normalized()
+            travelled = 0.0
+    if (kept[-1] - fine[-1]).length > 1e-6:
+        kept.append(fine[-1])
+    return [(float(p.X), float(p.Y), float(p.Z)) for p in kept]
 
 
-def _pipe_solid(path: bd.Edge | bd.Wire, od: float, wall: float = 0.0) -> bd.Solid:
-    plane = bd.Plane(path @ 0, z_dir=path % 0)
-    outer = bd.Wire.make_circle(od / 2.0, plane)
-    return bd.Solid.sweep(outer, path)
+ROUTE_PATHS: dict[str, bd.Edge | bd.Wire] = {}
+
+
+def _record(centerlines, key, path, count):
+    """Store a route's exact path (for checks) and its sampled centerline (for the flows)."""
+    ROUTE_PATHS[key] = path
+    centerlines[key] = sample_curve(path, count)
+
+
+def _route(points, start_axis, end_axis) -> bd.Wire:
+    """Tangent-controlled route: leaves along `start_axis` and arrives along `end_axis`."""
+    return pa30_routes.smooth_wire([bd.Vector(p) for p in points], bd.Vector(start_axis), bd.Vector(end_axis))
+
+
+def _part(parts, name, label, group, shape, color, replace_existing=False):
+    parts.append(PlumbingPart(name, label, group, shape, _rgb(color), replace_existing))
+
+
+def _station_point(number, local):
+    pose = cylinder_assembly.cylinder_mount_pose(I.CYLINDERS[number])
+    origin, axis = local
+    point = (pose * bd.Vertex(*origin)).center()
+    return point, ((pose * bd.Vertex(*(origin + axis))).center() - point).normalized()
 
 
 def _cushioned_p_clamp(origin: bd.Vector, tangent: bd.Vector, tube_od: float, mount_dir: bd.Vector) -> bd.Solid:
-    """Compact cushioned P-clamp sleeve + mounting ear around a tube."""
+    """Compact cushioned P-clamp sleeve and mounting ear around a tube."""
     t_dir = tangent.normalized()
     m_dir = (mount_dir - t_dir * mount_dir.dot(t_dir)).normalized()
     plane = bd.Plane(origin, x_dir=m_dir, z_dir=t_dir)
     r_in = tube_od / 2.0
     r_out = r_in + 2.4
-    ring = bd.extrude(plane * (bd.Circle(r_out) - bd.Circle(r_in)), amount=8.0, both=True)
-    ear = bd.extrude(
-        plane * (bd.Pos(r_out + 4.5, 0) * bd.RectangleRounded(11.0, 5.0, 1.5)),
-        amount=4.5,
-        both=True,
-    )
-    hole = bd.extrude(plane * (bd.Pos(r_out + 6.5, 0) * bd.Circle(2.0)), amount=6.0, both=True)
+    ring = bd.extrude(plane * (bd.Circle(r_out) - bd.Circle(r_in)), amount=4.0, both=True)
+    ear = bd.extrude(plane * (bd.Pos(r_out + 4.5, 0) * bd.RectangleRounded(11.0, 5.0, 1.5)), amount=2.25, both=True)
+    hole = bd.extrude(plane * (bd.Pos(r_out + 6.5, 0) * bd.Circle(2.0)), amount=3.0, both=True)
     return ring.fuse(ear).cut(hole)
 
 
 def _hose_clamp_band(origin: bd.Vector, tangent: bd.Vector, od: float) -> bd.Solid:
     plane = bd.Plane(origin, z_dir=tangent.normalized())
-    return bd.extrude(plane * (bd.Circle(od / 2.0 + 1.4) - bd.Circle(od / 2.0 - 0.2)), amount=4.5, both=True)
+    return bd.extrude(plane * (bd.Circle(od / 2.0 + 1.4) - bd.Circle(od / 2.0)), amount=2.25, both=True)
 
 
-def _divider_outlet_world(index_1_based: int) -> tuple[bd.Vector, bd.Vector]:
-    """Exact engine-mm origin and outward radial direction of flow divider outlet 1..4."""
-    angle = math.radians(fuel_distribution.OUTLET_ANGLES[index_1_based - 1])
-    dx, dy = math.cos(angle), math.sin(angle)
-    x0 = I.X_CENTER_MAIN_CENTER
-    z0 = S.divider_install_height + fuel_distribution.OUTLET_Z
-    # Fitting tip sits at r = 40 mm from divider axis in fuel_distribution.py.
-    origin = bd.Vector(x0 + 40.0 * dx, 40.0 * dy, z0)
-    return origin, bd.Vector(dx, dy, 0.0)
+# ---------------------------------------------------------------------------
+# Induction
+# ---------------------------------------------------------------------------
 
+def _build_intake_system(parts, centerlines):
+    for shape in firewall_forward.pa30_air(PA30):
+        _part(parts, shape.label, f"PA-30 {shape.label.removeprefix('PA30_').replace('_', ' ')}",
+              "fuel-induction", shape, shape.color or STRAP)
+    paths = firewall_forward.pa30_air_paths(PA30)
 
-def _divider_inlet_world() -> tuple[bd.Vector, bd.Vector]:
-    angle = math.radians(fuel_distribution.INLET_ANGLE)
-    dx, dy = math.cos(angle), math.sin(angle)
-    x0 = I.X_CENTER_MAIN_CENTER
-    z0 = S.divider_install_height + fuel_distribution.INLET_Z
-    return bd.Vector(x0 + 39.0 * dx, 39.0 * dy, z0), bd.Vector(dx, dy, 0.0)
+    # Airflow runs nose -> airbox, the reverse of the duct segments' build order.
+    dirty: list[tuple[float, float, float]] = []
+    for segment in reversed(paths["dirty"]):
+        pts = list(reversed(sample_curve(segment, 24)))
+        dirty.extend(pts[1:] if dirty else pts)
+    centerlines["air_intake_dirty"] = dirty
 
-
-def _injector_nozzle_pose(number: int) -> tuple[bd.Vector, bd.Vector]:
-    """Return engine-mm nozzle tip origin and outward axis (pointing up/outward from head intake boss)."""
-    station = I.CYLINDERS[number]
-    _, (intake_pt, _) = pa30_routes.intake_endpoints(number)
-    side = station.bank_sign
-    # On IO-320 cylinder heads, the air-bleed injector nozzle threads into the upper side
-    # of the intake port boss (above the intake port, outboard of the pushrod shrouds).
-    origin = bd.Vector(intake_pt.X, side * 265.0, 42.0)
-    outward = bd.Vector(0.0, side * 0.35, 0.94).normalized()
-    return origin, outward
-
-
-def _build_intake_system(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build PA-30 23883 airbox + pleated filter + ducts and record exact airflow centerlines."""
+    inlet, outlet = paths["inlet"], paths["outlet"]
     pose = pa30_airbox_pose(PA30)
-    for item in pa30_airbox.build_airbox().children:
-        moved = item.moved(pose)
-        name = f"PA30_{item.label}"
-        parts.append(PlumbingPart(
-            name=name,
-            label=f"PA-30 {item.label.replace('_', ' ')}",
-            group="fuel-induction",
-            shape=moved,
-            color=_hex_to_rgb(item.color or METAL),
-        ))
+    core = (pose * bd.Vertex(0, 0, S.airbox_depth * 0.45)).center()
+    through_filter = bd.Edge.make_bezier(inlet, (inlet + core) * 0.5, (core + outlet) * 0.5, outlet)
+    _record(centerlines, "air_intake_filter", through_filter, 16)
 
-    ports = pa30_filter_ports(PA30)
-    inlet = ports["cowl_inlet"][0]
-    outlet = ports["plenum_outlet"][0]
-    servo, _ = pa30_servo_inlet()
-    nose = bd.Vector(PA30.nose_x - 5, -176, 112)
-    joints = (bd.Vector(-435, -274, 185), bd.Vector(-219, -147, 198))
-    stations = (nose, *reversed(joints), inlet + FRONT * 0.2)
+    clean = sample_curve(paths["filtered"], 40)
+    servo = paths["servo"]
+    clean.append((float(servo.X), float(servo.Y), float(servo.Z)))
+    centerlines["air_intake_clean"] = clean
 
-    dirty_pts: list[tuple[float, float, float]] = []
-    # Build dirty air duct segments (same exact geometry as firewall_forward._pa30_air)
-    raw_stations = (inlet + FRONT * 0.2, *joints, nose)
-    seg_curves = []
-    for index, (start, end) in enumerate(zip(raw_stations, raw_stations[1:]), 1):
-        handle = FRONT * (0.32 * (end.X - start.X))
-        path = bd.Edge.make_bezier(start, start + handle, end - handle, end)
-        seg_curves.append(path)
-        solid = sweep(f"PA30_dirty_air_duct_{index}", path, 59, 2, DUCT)
-        parts.append(PlumbingPart(
-            name=f"PA30_dirty_air_duct_{index}",
-            label=f"PA-30 intake air duct segment {index}",
-            group="fuel-induction",
-            shape=solid,
-            color=_hex_to_rgb(DUCT),
-        ))
-    # Sample dirty air centerline in airflow direction: nose -> airbox cowl_inlet
-    for seg in reversed(seg_curves):
-        pts = list(reversed(sample_curve(seg, 12)))
-        if dirty_pts:
-            pts = pts[1:]
-        dirty_pts.extend(pts)
-    centerlines["air_intake_dirty"] = dirty_pts
-
-    neck = round_tube(nose, nose + FRONT * 7, 73, 2)
-    parts.append(PlumbingPart(
-        name="PA30_nose_inlet_collar",
-        label="PA-30 cowl intake inlet collar",
-        group="fuel-induction",
-        shape=neck,
-        color=_hex_to_rgb(METAL),
-    ))
-
-    # Through-filter path inside the 23883 airbox (cowl_inlet -> filter core -> plenum_outlet)
-    airbox_center = (pose * bd.Vertex(0, 0, S.airbox_depth * 0.45)).center()
-    filter_wire = bd.Edge.make_bezier(
-        inlet,
-        (inlet + airbox_center) * 0.5,
-        (airbox_center + outlet) * 0.5,
-        outlet,
-    )
-    centerlines["air_intake_filter"] = sample_curve(filter_wire, 16)
-
-    # Filtered air duct from airbox plenum outlet -> alternate air plenum -> RSA-5AD1 servo inlet
-    plenum = servo - FRONT * 17
-    firewall = PA30.firewall_x
-    clean_path = bd.Edge.make_bezier(
-        outlet,
-        outlet + bd.Vector(0, 104, 0),
-        bd.Vector(firewall + 20, -175, 105),
-        bd.Vector(firewall + 20, -82, -158),
-        plenum - FRONT * 106,
-        plenum - FRONT * 0.18,
-    )
-    parts.append(PlumbingPart(
-        name="PA30_filtered_air_duct",
-        label="PA-30 filtered induction air duct",
-        group="fuel-induction",
-        shape=sweep("PA30_filtered_air_duct", clean_path, 68, 2.3, "#4a4a43"),
-        color=_hex_to_rgb("#4a4a43"),
-    ))
-    plenum_body = round_tube(plenum, servo - FRONT * 0.2, 80, 3)
-    parts.append(PlumbingPart(
-        name="PA30_alternate_air_plenum",
-        label="PA-30 alternate air plenum",
-        group="fuel-induction",
-        shape=plenum_body,
-        color=_hex_to_rgb(METAL),
-    ))
-    clean_pts = sample_curve(clean_path, 28)
-    clean_pts.append((float(servo.X), float(servo.Y), float(servo.Z)))
-    centerlines["air_intake_clean"] = clean_pts
-
-    # Exact CAD induction runner centerlines (from existing pa30_routes._intake)
-    for n in range(1, 5):
-        route = pa30_routes._intake(n)
-        centerlines[f"intake_runner_{n}"] = sample_curve(route.path, 24)
+    for n in I.CYLINDERS:
+        centerlines[f"intake_runner_{n}"] = sample_curve(pa30_routes.intake_route(n).path, 24)
 
 
-def _build_exhaust_system(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build all 4 PA-30 exhaust flanges + formed stainless stacks and record exact centerlines."""
-    specs = (
-        (1, 420, 155, -63, "23850-008_front"),
-        (2, 420, 155, 63, "23850-010_front"),
-        (3, 242, 145, -45, "23850-011_rear"),
-        (4, 242, 145, 45, "23850-012_rear"),
-    )
-    for n, length, drop, lateral, label in specs:
-        plane, _ = pa30_exhaust_baffles.stack_mate(n)
-        root = plane.origin
-        axis = plane.z_dir
-        flange_depth = 5.5
-        start = root + axis * flange_depth
-        end = root + bd.Vector(-length, lateral, -drop)
-        path = bd.Edge.make_bezier(
-            start, start + axis * 104, end + bd.Vector(length * 0.60, 0, 0), end,
-        )
-        flange, pipe = pa30_exhaust_baffles._stack(n, length, drop, lateral, label)
-        parts.append(PlumbingPart(
-            name=f"Exhaust_cyl_{n}_{flange.label}",
-            label=f"Cylinder {n} exhaust flange ({label})",
-            group="exhaust",
-            shape=flange,
-            color=_hex_to_rgb(Palette.DARK_STEEL),
-        ))
-        parts.append(PlumbingPart(
-            name=f"Exhaust_cyl_{n}_{pipe.label}",
-            label=f"Cylinder {n} exhaust stack ({label})",
-            group="exhaust",
-            shape=pipe,
-            color=_hex_to_rgb(STAINLESS),
-        ))
-        pts = [(float(root.X), float(root.Y), float(root.Z))]
-        pts.extend(sample_curve(path, 26))
-        # Short smooth discharge tail into ambient air along the final tangent
-        t_end = (path % 1.0).normalized()
-        exit_pt = end + t_end * 48.0
-        pts.append((float(exit_pt.X), float(exit_pt.Y), float(exit_pt.Z)))
+# ---------------------------------------------------------------------------
+# Exhaust
+# ---------------------------------------------------------------------------
+
+def _build_exhaust_system(parts, centerlines):
+    for n, length, drop, lateral, label, early, first_bend in pa30_exhaust_baffles.PA30_STACKS:
+        flange, pipe = pa30_exhaust_baffles.build_stack(n, length, drop, lateral, label, early, first_bend)
+        _part(parts, f"Exhaust_cyl_{n}_{flange.label}", f"Cylinder {n} exhaust flange ({label})",
+              "exhaust", flange, Palette.DARK_STEEL)
+        _part(parts, f"Exhaust_cyl_{n}_{pipe.label}", f"Cylinder {n} exhaust stack ({label})",
+              "exhaust", pipe, STAINLESS)
+        path = pa30_exhaust_baffles.stack_path(n, length, drop, lateral, early, first_bend)
+        ROUTE_PATHS[f"exhaust_stack_{n}"] = path
+        root = pa30_exhaust_baffles.stack_mate(n)[0].origin
+        pts = [(float(root.X), float(root.Y), float(root.Z)), *sample_curve(path, 26)]
+        tail = (path @ 1) + (path % 1).normalized() * 48.0
+        pts.append((float(tail.X), float(tail.Y), float(tail.Z)))
         centerlines[f"exhaust_stack_{n}"] = pts
 
 
-def _build_fuel_plumbing(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build fuel pump->servo hose, servo->divider hose, 4 stainless injector lines, nozzles & clamps."""
-    # 1. Fuel pump -> RSA-5AD1 unmetered inlet hose (exact positions from baseline GLB / pa30_accessories)
-    pump_out = bd.Vector(-612.0, 59.0, -172.0)
-    servo_in = bd.Vector(-614.0, -102.0, -245.0)
-    pump_pts = [
-        pump_out,
-        bd.Vector(-622.0, 10.0, -210.0),
-        bd.Vector(-620.0, -68.0, -236.0),
-        servo_in,
-    ]
-    pump_wire = _smooth_spline(pump_pts, (0, -1, -0.5), (0, -1, -0.2))
-    parts.append(PlumbingPart(
-        name="Fuel_hose_pump_to_servo",
-        label="Fuel pump to RSA-5AD1 unmetered supply hose",
-        group="fuel-induction",
-        shape=_pipe_solid(pump_wire, od=10.5, wall=2.0),
-        color=_hex_to_rgb(BRAIDED_HOSE),
-    ))
-    centerlines["fuel_pump_to_servo"] = sample_curve(pump_wire, 24)
+# ---------------------------------------------------------------------------
+# Fuel
+# ---------------------------------------------------------------------------
 
-    # 2. RSA-5AD1 metered fuel outlet -> top flow divider inlet hose
-    servo_out = bd.Vector(-632.0, -101.0, -215.0)
-    div_in, div_in_dir = _divider_inlet_world()
-    metered_pts = [
-        servo_out,
-        bd.Vector(-630.0, -115.0, -115.0),
-        bd.Vector(-585.0, -108.0, 20.0),
-        bd.Vector(-505.0, -75.0, 145.0),
-        bd.Vector(-415.0, -25.0, 185.0),
-        div_in,
-    ]
-    metered_wire = _smooth_spline(metered_pts)
-    parts.append(PlumbingPart(
-        name="Fuel_hose_servo_to_divider",
-        label="RSA-5AD1 metered fuel hose to flow divider",
-        group="fuel-induction",
-        shape=_pipe_solid(metered_wire, od=10.5, wall=2.0),
-        color=_hex_to_rgb(BRAIDED_HOSE),
-    ))
-    centerlines["fuel_servo_to_divider"] = sample_curve(metered_wire, 44)
+def injector_nozzle_pose(number: int) -> tuple[bd.Vector, bd.Vector]:
+    """Engine-mm nozzle seat and outward (upward) axis on cylinder `number`."""
+    return _station_point(number, cylinder_assembly.injector_connector())
 
-    # 3. Four cylinder air-bleed injector nozzles + stainless 1/8" lines + cushioned support clamps
-    cyl_to_outlet = {3: 1, 1: 2, 2: 3, 4: 4}
+
+def _build_fuel_plumbing(parts, centerlines):
+    pump = pa30_accessories.fuel_pump_ports()
+    servo = pa30_accessories.servo_fuel_ports()
+    divider = pa30_accessories.divider_ports()
+    od, wall = S.fuel_hose_od, S.fuel_hose_wall
+
+    # 1. Engine-driven pump outlet -> servo unmetered inlet. Both fittings face
+    #    starboard, so the hose loops aft and under the servo to reach its inlet.
+    start, start_dir = pump["outlet"]
+    end, end_dir = servo["unmetered_inlet"]
+    supply = _route(
+        [start, start + start_dir * 22,
+         bd.Vector(start.X - 18, end.Y - S.fuel_supply_hose_offset_y, end.Z + S.fuel_supply_hose_rise),
+         end + end_dir * 30, end],
+        start_dir, -end_dir,
+    )
+    _part(parts, "Fuel_hose_pump_to_servo", "Fuel pump to RSA-5AD1 unmetered supply hose",
+          "fuel-induction", sweep("Fuel_hose_pump_to_servo", supply, od, wall, BRAIDED_HOSE), BRAIDED_HOSE)
+    _record(centerlines, "fuel_pump_to_servo", supply, 32)
+
+    # 2. Servo metered outlet -> divider inlet, up the starboard side of the case.
+    start, start_dir = servo["metered_outlet"]
+    end, end_dir = divider["inlet"]
+    metered = _route(
+        [start, start + start_dir * 26,
+         bd.Vector(start.X + 30, -S.fuel_metered_hose_offset_y, start.Z + S.fuel_metered_hose_rise),
+         bd.Vector(end.X - S.fuel_metered_hose_climb_x, -S.fuel_metered_hose_offset_y, end.Z - 20),
+         bd.Vector(end.X - S.fuel_metered_hose_turn_x, -S.fuel_metered_hose_approach_y,
+                   end.Z + S.fuel_metered_hose_turn_rise),
+         end + end_dir * 45, end],
+        start_dir, -end_dir,
+    )
+    _part(parts, "Fuel_hose_servo_to_divider", "RSA-5AD1 metered fuel hose to flow divider",
+          "fuel-induction", sweep("Fuel_hose_servo_to_divider", metered, od, wall, BRAIDED_HOSE), BRAIDED_HOSE)
+    _record(centerlines, "fuel_servo_to_divider", metered, 48)
+
+    # 3. Nozzles, injector lines and line clamps.
     base_nozzle = fuel_distribution.nozzle()
+    for n, station in I.CYLINDERS.items():
+        seat, axis = injector_nozzle_pose(n)
+        placed = base_nozzle.moved(bd.Plane(seat, z_dir=axis).location)
+        _part(parts, f"Fuel_nozzle_2524864_cyl_{n}", f"Cylinder {n} air-bleed fuel injector nozzle",
+              "fuel-induction", placed, BRASS)
 
-    for n in range(1, 5):
-        nozzle_pt, nozzle_ax = _injector_nozzle_pose(n)
-        nozzle_plane = bd.Plane(nozzle_pt, z_dir=nozzle_ax)
-        placed_nozzle = base_nozzle.moved(nozzle_plane.location)
-        parts.append(PlumbingPart(
-            name=f"Fuel_nozzle_2524864_cyl_{n}",
-            label=f"Cylinder {n} air-bleed fuel injector nozzle",
-            group="fuel-induction",
-            shape=placed_nozzle,
-            color=_hex_to_rgb(BRASS),
-        ))
-
-        out_idx = cyl_to_outlet[n]
-        div_out, out_dir = _divider_outlet_world(out_idx)
-        side = I.CYLINDERS[n].bank_sign
-        nozzle_top = nozzle_pt + nozzle_ax * 37.0
-        mid_x = 0.50 * div_out.X + 0.50 * nozzle_top.X
-        # Fitting Tangency Rule: depart coaxially along out_dir and arrive coaxially along nozzle_ax
-        dep = div_out + out_dir * 20.0
-        arr = nozzle_top + nozzle_ax * 22.0
-        if n == 2:
-            line_pts = [
-                div_out,
-                dep,
-                bd.Vector(div_out.X + 52.0, 22.0, div_out.Z + 12.0),
-                bd.Vector(nozzle_top.X, side * 145.0, 178.0),
-                bd.Vector(nozzle_top.X, side * 235.0, 138.0),
-                arr,
-                nozzle_top,
-            ]
-        else:
-            line_pts = [
-                div_out,
-                dep,
-                bd.Vector(mid_x, side * 120.0, div_out.Z + 10.0),
-                bd.Vector(nozzle_top.X, side * 225.0, 142.0),
-                arr,
-                nozzle_top,
-            ]
-        line_wire = _smooth_spline(line_pts)
-        parts.append(PlumbingPart(
-            name=f"Fuel_injector_line_cyl_{n}",
-            label=f"Cylinder {n} stainless fuel injector line",
-            group="fuel-induction",
-            shape=_pipe_solid(line_wire, od=4.2, wall=0.8),
-            color=_hex_to_rgb(STAINLESS),
-        ))
-        clamp_pos = line_wire @ 0.56
-        clamp_tan = line_wire % 0.56
-        clamp_solid = _cushioned_p_clamp(clamp_pos, clamp_tan, tube_od=4.6, mount_dir=bd.Vector(0, 0, -1))
-        parts.append(PlumbingPart(
-            name=f"Fuel_line_clamp_cyl_{n}",
-            label=f"Cylinder {n} cushioned fuel line clamp",
-            group="fuel-induction",
-            shape=clamp_solid,
-            color=_hex_to_rgb(STRAP),
-        ))
-        centerlines[f"fuel_injector_line_{n}"] = sample_curve(line_wire, 64)
+        side = station.bank_sign
+        outlet, out_dir = divider[DIVIDER_OUTLET_FOR_CYLINDER[n]]
+        top = seat + axis * S.injector_nozzle_length
+        rise = S.injector_line_crown_height
+        points = [outlet, outlet + out_dir * 16]
+        if out_dir.Y * side < 0:
+            # The crossing line climbs over the divider cover before turning outboard.
+            points += [bd.Vector(outlet.X + 34, outlet.Y + side * 20, outlet.Z + 46),
+                       bd.Vector(outlet.X + 40, side * 60, outlet.Z + 40)]
+        points += [bd.Vector(0.5 * (outlet.X + top.X), side * S.injector_line_crown_y, rise),
+                   top + axis * S.injector_line_lead_in, top]
+        line = _route(points, out_dir, -axis)
+        _part(parts, f"Fuel_injector_line_cyl_{n}", f"Cylinder {n} stainless fuel injector line",
+              "fuel-induction", sweep(f"Fuel_injector_line_cyl_{n}", line, S.injector_line_od,
+                                      S.injector_line_wall, STAINLESS), STAINLESS)
+        u = S.injector_line_clamp_fraction
+        clamp = _cushioned_p_clamp(line @ u, line % u, S.injector_line_od + 0.4, bd.Vector(0, 0, -1))
+        _part(parts, f"Fuel_line_clamp_cyl_{n}", f"Cylinder {n} cushioned fuel line clamp",
+              "fuel-induction", clamp, STRAP)
+        _record(centerlines, f"fuel_injector_line_{n}", line, 64)
 
 
-def _build_clamped_ignition_harness(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Replace floating ignition leads with engine-hugging, clamped leads + 4 cushioned loop clamps."""
-    fit = PA30Fit()
-    clamp_model = pa30_exhaust_baffles.build_harness_clamp()
+# ---------------------------------------------------------------------------
+# Ignition
+# ---------------------------------------------------------------------------
 
-    for bank in (-1, 1):
-        for upper in (True, False):
-            hold = bd.Vector(-468.0, bank * (218.0 if upper else 272.0), 148.0 if upper else -148.0)
-            center = hold + bd.Vector(0, 0, 0.4)
-            orientation = bd.Plane(center, x_dir=(0, 0, -1), z_dir=(1, 0, 0)).location
-            tag = f"{'L' if bank > 0 else 'R'}_{'top' if upper else 'lower'}"
-            for child in clamp_model.children:
-                parts.append(PlumbingPart(
-                    name=f"Harness_clamp_{tag}_{child.label}",
-                    label=f"Ignition harness {tag.replace('_', ' ')} {child.label.replace('_', ' ')}",
-                    group="ignition",
-                    shape=child.moved(orientation),
-                    color=_hex_to_rgb(child.color or STRAP),
-                ))
-            stem = round_tube(
-                center + bd.Vector(0, 0, -12.0 if upper else 12.0),
-                center + bd.Vector(0, -bank * 24.0, -40.0 if upper else 40.0),
-                9.5, 1.5,
-            )
-            parts.append(PlumbingPart(
-                name=f"Harness_clamp_{tag}_stay",
-                label=f"Ignition harness {tag.replace('_', ' ')} support bracket",
-                group="ignition",
-                shape=stem,
-                color=_hex_to_rgb(STRAP),
-            ))
+def _elbow_terminal(number):
+    from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
 
-            stations = [(n, st) for n, st in I.CYLINDERS.items() if st.bank_sign == bank]
-            for j, (number, station) in enumerate(stations):
-                source, (target, approach) = pa30_routes.ignition_endpoints(fit, number, upper)
-                end = target + approach * 0.18
-                anchor = hold + bd.Vector(0, (2 * j - 1) * 3.0, 0)
-                # Fitting Tangency Rule: depart aft along -X from magneto tower, arrive along spark boot axis
-                dep = source - bd.Vector(18.0, 0.0, 0.0)
-                arr = end + approach * 20.0
-                if source.Y * bank < 0:
-                    points = [
-                        source,
-                        dep,
-                        bd.Vector(-712 - j * 10, 0.0, hold.Z * 0.65),
-                        bd.Vector(-605 + j * 10, bank * (175 + j * 12), hold.Z),
-                        anchor,
-                    ]
-                else:
-                    points = [
-                        source,
-                        dep,
-                        bd.Vector(-688 - j * 8, bank * (165 + j * 10), hold.Z * 0.55),
-                        bd.Vector(-590 + j * 10, bank * (200 + j * 10), hold.Z),
-                        anchor,
-                    ]
-                if end.X > anchor.X + 120:
-                    points.append(bd.Vector(0.5 * (anchor.X + end.X), bank * (245 if upper else 278), hold.Z))
-                points.extend((arr, end))
-                path = _smooth_spline(points)
-                level = "upper" if upper else "lower"
-                lead_name = f"Ignition_lead_cyl_{number}_{level}"
-                parts.append(PlumbingPart(
-                    name=lead_name,
-                    label=f"Cylinder {number} {level} shielded ignition lead",
-                    group="ignition",
-                    shape=_pipe_solid(path, od=S.ignition_lead_od),
-                    color=_hex_to_rgb("#262a30"),
-                    replace_existing=True,
-                ))
-                centerlines[f"ignition_lead_{number}_{level}"] = sample_curve(path, 80)
+    target, approach = connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(-1))
+    end = target + approach * .18
+    return (float(end.X), float(end.Y), float(end.Z))
 
 
-def _drain_elbow_connector(number: int) -> tuple[bd.Vector, bd.Vector]:
-    """Exact engine-mm (outlet_tip, outward_axis) of rocker_oil_drain_elbow_MS20823-6D."""
-    pose = cylinder_assembly.cylinder_mount_pose(I.CYLINDERS[number])
-    p0 = (pose * bd.Vertex(47.0, -48.0, cylinder_assembly.ROCKER_FACE - 12.0)).center()
-    p1 = (pose * bd.Vertex(47.0, -65.0, cylinder_assembly.ROCKER_FACE - 5.0)).center()
-    return p1, (p1 - p0).normalized()
+def _round_elbow(points, terminal, radius=4.0):
+    """Continue a lead centerline that ends at an elbow corner round a quarter bend into `terminal`."""
+    corner = bd.Vector(points[-1])
+    trimmed = [p for p in points if (bd.Vector(p) - corner).length > radius]
+    start = bd.Vector(trimmed[-1])
+    incoming = (corner - start).normalized()
+    outgoing = (bd.Vector(terminal) - corner).normalized()
+    a = corner - incoming * radius
+    centre = a + outgoing * radius
+    arc = []
+    for k in range(10):
+        t = math.radians(9 * (k + 1))
+        p = centre - outgoing * (radius * math.cos(t)) + incoming * (radius * math.sin(t))
+        arc.append((float(p.X), float(p.Y), float(p.Z)))
+    tail = corner + outgoing * radius
+    steps = max(1, math.ceil((bd.Vector(terminal) - tail).length / CENTERLINE_STEP_MM))
+    line = [tuple(float(c) for c in tail + (bd.Vector(terminal) - tail) * (i / steps)) for i in range(1, steps + 1)]
+    return [*trimmed, (float(a.X), float(a.Y), float(a.Z)), *arc, *line]
 
 
-def _build_oil_drainback_tubes(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build 4 rocker-box oil drainback tubes emerging tangentially from MS20823-6D elbows to the 74513 sump."""
+def _build_clamped_ignition_harness(parts, centerlines):
+    for clamp in firewall_forward.harness_clamps():
+        name = clamp.label.replace("Support_", "Harness_clamp_", 1)
+        _part(parts, name, f"Ignition harness {name.removeprefix('Harness_clamp_').replace('_', ' ')}",
+              "ignition", clamp, clamp.color or STRAP)
+    for number, upper, path in firewall_forward.harness_routes():
+        level = "upper" if upper else "lower"
+        name = f"Ignition_lead_cyl_{number}_{level}"
+        lead = sweep(name, path, firewall_forward.HARNESS_LEAD_OD, 0, LEAD)
+        _part(parts, name, f"Cylinder {number} {level} shielded ignition lead", "ignition", lead, LEAD,
+              replace_existing=True)
+        _record(centerlines, f"ignition_lead_{number}_{level}", path, 80)
+    for number, elbow in firewall_forward.harness_plug_elbows():
+        _part(parts, elbow.label.replace("Harness_elbow_", "Ignition_elbow_", 1),
+              f"Cylinder {number} lower plug terminal elbow", "ignition", elbow, LEAD)
+        # The pulse continues round the rigid elbow into the plug terminal.
+        key = f"ignition_lead_{number}_lower"
+        centerlines[key] = _round_elbow(centerlines[key], _elbow_terminal(number))
+
+
+# ---------------------------------------------------------------------------
+# Lubrication
+# ---------------------------------------------------------------------------
+
+def drain_elbow_outlet(number: int) -> tuple[bd.Vector, bd.Vector]:
+    """Engine-mm outlet tip and outward axis of cylinder `number`'s MS20823-6D drain elbow."""
+    return _station_point(number, cylinder_assembly.drain_connector())
+
+
+def drain_return_point(number: int) -> bd.Vector:
+    """Engine-mm return point on the 74513 sump side wall for cylinder `number`'s drain."""
+    side = I.CYLINDERS[number].bank_sign
+    x = getattr(S, f"drainback_return_x_cyl{number}")
+    z = getattr(S, f"drainback_return_z_cyl{number}")
+    probe = bd.Edge.make_line((x, side * 300.0, z), (x, 0.0, z))
+    hits = [v for item in oil_sump_accessory.sump_casting().intersect(probe) or []
+            for v in item.vertices()]
+    if not hits:
+        raise ValueError(f"Drain return for cylinder {number} misses the sump wall")
+    wall = max((v.Y * side for v in hits))
+    return bd.Vector(x, side * (wall - S.drainback_return_engagement), z)
+
+
+def _build_oil_drainback_tubes(parts, centerlines):
+    od, wall = S.drainback_tube_od, S.drainback_tube_wall
     for n, station in I.CYLINDERS.items():
         side = station.bank_sign
-        elbow_tip, elbow_ax = _drain_elbow_connector(n)
-        sump_boss = bd.Vector(max(-520.0, min(-330.0, elbow_tip.X - 40.0)), side * 108.0, -212.0)
-        # Fitting Tangency Rule: depart 22 mm strictly along elbow_ax (outward & downward) before curving to sump
-        dep = elbow_tip + elbow_ax * 22.0
-        pts = [
-            elbow_tip,
-            dep,
-            bd.Vector(0.75 * elbow_tip.X + 0.25 * sump_boss.X, side * 295.0, -135.0),
-            bd.Vector(0.35 * elbow_tip.X + 0.65 * sump_boss.X, side * 205.0, -190.0),
-            bd.Vector(sump_boss.X, side * 135.0, -210.0),
-            sump_boss,
+        tip, axis = drain_elbow_outlet(n)
+        end = drain_return_point(n)
+        corridor_y = side * getattr(S, f"drainback_corridor_y_cyl{n}")
+        corridor_z = getattr(S, f"drainback_corridor_z_cyl{n}")
+        # Out of the elbow, down to the outboard corridor, aft along it, then inboard
+        # to the sump wall square to its surface.
+        run = end.X - tip.X
+        points = [
+            tip, tip + axis * 22,
+            bd.Vector(tip.X + 0.15 * run, corridor_y, corridor_z + 30),
+            bd.Vector(tip.X + 0.45 * run, corridor_y, corridor_z),
+            bd.Vector(end.X, corridor_y - side * 40, 0.5 * (corridor_z + end.Z)),
+            bd.Vector(end.X, end.Y + side * 40, end.Z),
+            end,
         ]
-        wire = _smooth_spline(pts)
-        parts.append(PlumbingPart(
-            name=f"Oil_drainback_tube_cyl_{n}",
-            label=f"Cylinder {n} rocker-box oil drainback tube",
-            group="sump",
-            shape=_pipe_solid(wire, od=12.7, wall=1.6),
-            color=_hex_to_rgb(OIL_HOSE),
-        ))
-        for tag, u in (("upper", 0.06), ("lower", 0.93)):
-            clamp = _hose_clamp_band(wire @ u, wire % u, od=13.0)
-            parts.append(PlumbingPart(
-                name=f"Oil_drainback_clamp_cyl_{n}_{tag}",
-                label=f"Cylinder {n} oil drainback {tag} hose clamp",
-                group="sump",
-                shape=clamp,
-                color=_hex_to_rgb(STAINLESS),
-            ))
-        centerlines[f"oil_drainback_{n}"] = sample_curve(wire, 48)
+        path = _route(points, axis, bd.Vector(0, -side, 0))
+        _part(parts, f"Oil_drainback_tube_cyl_{n}", f"Cylinder {n} rocker-box oil drainback tube",
+              "sump", sweep(f"Oil_drainback_tube_cyl_{n}", path, od, wall, OIL_HOSE), OIL_HOSE)
+        for tag, u in (("upper", 0.04), ("lower", 0.97)):
+            band = _hose_clamp_band(path @ u, path % u, od)
+            _part(parts, f"Oil_drainback_clamp_cyl_{n}_{tag}", f"Cylinder {n} oil drainback {tag} hose clamp",
+                  "sump", band, STAINLESS)
+        _record(centerlines, f"oil_drainback_{n}", path, 48)
 
 
-def _spur_gear_solid(center_x: float, center_y: float, center_z: float,
-                     pitch_r: float, teeth: int, width: float, bore_r: float, phase_rad: float = 0.0) -> bd.Solid:
-    """Clean 3D spur gear impeller solid aligned along the X axis."""
-    addendum = pitch_r * 0.16
-    dedendum = pitch_r * 0.18
-    r_tip = pitch_r + addendum
-    r_root = pitch_r - dedendum
+def oil_pump_gear_axes() -> tuple[float, tuple[float, float], tuple[float, float]]:
+    """Engine-mm gear mid-plane X and the driving and driven gear axes (Y, Z)."""
+    face = oil_sump_accessory.oil_pump_face_x()
+    front, back = oil_pump_78528.pocket_depth_range()
+    dy, dz = oil_sump_accessory.oil_pump_drive_yz()
+    driven = oil_pump_78528.DRIVEN_BORE_YZ
+    return face + 0.5 * (front + back), (dy, dz), (dy + driven[0], dz + driven[1])
+
+
+def _spur_gear(x, y, z, pitch_r, teeth, width, bore_r, phase_rad) -> bd.Solid:
+    """Teaching spur gear about the engine X axis; one tooth centre sits at `phase_rad`."""
+    r_tip = pitch_r * (1 + S.oil_pump_gear_addendum_ratio)
+    r_root = pitch_r * (1 - S.oil_pump_gear_dedendum_ratio)
+    step = math.tau / teeth
+    # Tooth from 0.14 to 0.60 of the pitch at the root, flat top 0.24-0.50: centre 0.37.
+    start = phase_rad - 0.37 * step
     pts = []
     for i in range(teeth):
-        a0 = phase_rad + (i / teeth) * math.tau
-        step = math.tau / teeth
-        for frac, rad in ((0.00, r_root), (0.14, r_root), (0.24, r_tip), (0.50, r_tip), (0.60, r_root)):
-            ang = a0 + frac * step
-            pts.append((rad * math.cos(ang), rad * math.sin(ang)))
-    plane = bd.Plane((center_x, center_y, center_z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+        a0 = start + i * step
+        for frac, radius in ((0.00, r_root), (0.14, r_root), (0.24, r_tip), (0.50, r_tip), (0.60, r_root)):
+            pts.append((radius * math.cos(a0 + frac * step), radius * math.sin(a0 + frac * step)))
+    plane = bd.Plane((x, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     profile = bd.Polygon(*pts, align=None) - bd.Circle(bore_r)
-    return bd.extrude(plane * profile, amount=width, both=True)
+    return bd.extrude(plane * profile, amount=width / 2, both=True)
 
 
-def _build_oil_pump_gears(parts: list[PlumbingPart], centerlines: dict[str, list[tuple[float, float, float]]]):
-    """Build meshing 60746 driving & 78532 driven impeller gears inside the 78528 oil pump body."""
-    from engines.lycoming_io320_b1a.subassemblies import oil_pump_78528 as op
+def _build_oil_pump_gears(parts, centerlines):
+    x, drive, driven = oil_pump_gear_axes()
+    centre_distance = math.dist(drive, driven)
+    pitch_r = centre_distance / 2
+    teeth = OIL_PUMP_GEAR_TEETH
+    width = S.oil_pump_gear_width
+    # Line of centres in the gear plane (plane x = engine Y, plane y = engine Z).
+    theta = math.atan2(driven[1] - drive[1], driven[0] - drive[0])
+    step = math.tau / teeth
+    # A driving tooth on the line of centres meets a driven tooth gap (gap centre 0.87).
+    driving = _spur_gear(x, *drive, pitch_r, teeth, width, S.accessory_pump_drive_bore / 2, theta)
+    driven_gear = _spur_gear(x, *driven, pitch_r, teeth, width, S.oil_pump_driven_gear_bore / 2,
+                             theta + math.pi + 0.5 * step)
+    _part(parts, DRIVING_GEAR, "60746 Oil pump driving impeller gear", "accessory-housing", driving, "#8b9bb0")
+    _part(parts, DRIVEN_GEAR, "78532 Oil pump driven impeller gear", "accessory-housing", driven_gear, "#6e8096")
 
-    pump_x = -539.0
-    driven_y, driven_z = op._yz(op._DRIVEN_PIXEL)  # (-0.235, -29.375) mm
-    center_dist = math.hypot(driven_y, driven_z)
-    pitch_r = center_dist / 2.0  # ~14.69 mm
-    teeth = 9
-    width = 13.0
-
-    driving = _spur_gear_solid(pump_x, 0.0, 0.0, pitch_r, teeth, width, bore_r=5.5, phase_rad=0.0)
-    # Offset driven gear by half a tooth pitch so teeth mesh cleanly
-    driven = _spur_gear_solid(pump_x, driven_y, driven_z, pitch_r, teeth, width, bore_r=5.0,
-                              phase_rad=math.pi / teeth)
-
-    parts.append(PlumbingPart(
-        name="60746_Oil_pump_driving_gear",
-        label="60746 Oil pump driving impeller gear",
-        group="accessory-housing",
-        shape=driving,
-        color=_hex_to_rgb("#8b9bb0"),
-    ))
-    parts.append(PlumbingPart(
-        name="78532_Oil_pump_driven_gear",
-        label="78532 Oil pump driven impeller gear",
-        group="accessory-housing",
-        shape=driven,
-        color=_hex_to_rgb("#6e8096"),
-    ))
-
-    # Build two outer-periphery oil flow arcs splitting around BOTH gears (suction bottom -> discharge top)
-    r_flow = pitch_r + 3.2
-    left_arc, right_arc = [], []
-    # Trace from bottom of driven gear around left/right outer housing wall up to top of driving gear
+    # Oil is carried round the outside of both gears, from the suction side (below) to
+    # the discharge side (above); never through the mesh.
+    r_flow = pitch_r * (1 + S.oil_pump_gear_addendum_ratio) + 1.5
+    port, stbd = [], []
     for k in range(13):
         u = k / 12.0
-        ang = -math.pi / 2 + u * math.pi  # -90 deg (bottom) -> +90 deg (top)
-        # Blend smoothly from driven center (bottom half) to driving center (top half)
-        cy = driven_y * (1.0 - u)
-        cz = driven_z * (1.0 - u)
-        right_arc.append((pump_x, cy + r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
-        left_arc.append((pump_x, cy - r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
-    centerlines["oil_pump_periphery_port"] = right_arc
-    centerlines["oil_pump_periphery_stbd"] = left_arc
+        ang = -math.pi / 2 + u * math.pi
+        cy = driven[0] + (drive[0] - driven[0]) * u
+        cz = driven[1] + (drive[1] - driven[1]) * u
+        stbd.append((x, cy + r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
+        port.append((x, cy - r_flow * math.cos(ang), cz + r_flow * math.sin(ang)))
+    centerlines["oil_pump_periphery_port"] = port
+    centerlines["oil_pump_periphery_stbd"] = stbd
+    centerlines["oil_pump_driving_axis"] = [(x - 10, *drive), (x + 10, *drive)]
+    centerlines["oil_pump_driven_axis"] = [(x - 10, *driven), (x + 10, *driven)]
 
 
 def build_io320_system_plumbing() -> tuple[list[PlumbingPart], dict[str, list[tuple[float, float, float]]]]:
-    """Build all IO-320-B1A system plumbing solids and their exact CAD centerlines (engine mm)."""
+    """All IO-320-B1A system plumbing solids and their centerlines (engine mm)."""
     parts: list[PlumbingPart] = []
     centerlines: dict[str, list[tuple[float, float, float]]] = {}
     _build_intake_system(parts, centerlines)
@@ -592,11 +480,11 @@ def io320_system_plumbing_preview():
     parts, _ = build_io320_system_plumbing()
     children = []
     for p in parts:
-        s = p.shape
-        s.label = p.name
-        s.color = bd.Color(*p.color)
-        children.append(s)
-    return bd.Compound(label="IO-320-B1A complete system plumbing & clamped harness", children=children)
+        shape = p.shape
+        shape.label = p.name
+        shape.color = bd.Color(*p.color)
+        children.append(shape)
+    return bd.Compound(label="IO-320-B1A system plumbing and clamped harness", children=children)
 
 
 if __name__ == "__main__":

@@ -10,9 +10,9 @@ Visual inspection of the prior IO-320-B1A GLB identified missing conduits and un
 |---|---|---|
 | **Air / Induction (Filter to Cylinders)** | PA-30 `23883` airbox shell, service cover, annular pleated paper filter element, nose inlet collar, dirty-air duct, filtered-air duct, and alternate-air plenum mating to `RSA-5AD1` throttle body (`pa30_airbox.py`, `powerplants/firewall_forward.py`) | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
 | **Exhaust (Cylinders to Ambient)** | Four 2-bolt exhaust flanges & formed stainless stacks (`23850-008` Cyl 1, `23850-010` Cyl 2, `23850-011` Cyl 3, `23850-012` Cyl 4) from `pa30_exhaust_baffles.py` | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
-| **Fuel Injection Plumbing** | Four `2524864-2` style air-bleed injector nozzles at each cylinder intake-port boss; four Ø3.175 mm (`1/8"`) stainless injector lines from `divider_2524232_2_divider_outlet_1..4` to each nozzle; four cushioned line support clamps; Ø10 mm braided fuel pump→servo supply hose and servo→flow-divider metered fuel hose | Precision Airmotive 15-338E, Lycoming 60297-31 Fig. 7-2 & PC-303 Fig. 43 (reconstructed routing, illustrative clamp positions) |
-| **Ignition Harness & Retainers** | Replaces the 8 wide-arc floating leads (`Ignition_lead_cyl_1..4_upper/lower`) with engine-hugging leads routed through 4 bank-mounted cushioned loop clamps (`build_harness_clamp()`) and bracket stays | Lycoming PC-303 & PA-30 harness clamp study (`pa30_exhaust_baffles.py`, `firewall_forward.py`; illustrative clamp brackets) |
-| **Lubrication Drainback** | Four Ø12.7 mm (`1/2"`) oil drainback tubes with end hose clamps connecting each `Cylinder N · rocker_oil_drain_elbow_MS20823-6D` into the `74513` oil sump side return bosses | Lycoming 60297-31 & PC-303 wet-sump rocker drain circuit (reconstructed routing) |
+| **Fuel Injection Plumbing** | Four `2524864-2` style air-bleed injector nozzles at each cylinder intake-port boss; four Ø3.175 mm (`1/8"`) stainless injector lines from `divider_2524232_2_divider_outlet_1..4` to each nozzle; four cushioned line support clamps; Ø10.5 mm braided fuel pump→servo supply hose and servo→flow-divider metered fuel hose | Precision Airmotive 15-338E, Lycoming 60297-31 Fig. 7-2 & PC-303 Fig. 43 (reconstructed routing, illustrative clamp positions) |
+| **Ignition Harness & Retainers** | Replaces the 8 wide-arc floating leads (`Ignition_lead_cyl_1..4_upper/lower`) with engine-hugging leads routed through 4 bank-mounted cushioned loop clamps (`build_harness_clamp()`), bracket stays and 4 rigid lower-plug terminal elbows | Lycoming PC-303 & PA-30 harness clamp study (`pa30_exhaust_baffles.py`, `firewall_forward.py`; illustrative clamp brackets) |
+| **Lubrication Drainback** | Four Ø12.7 mm (`1/2"`) oil drainback tubes with end hose clamps connecting each `Cylinder N · rocker_oil_drain_elbow_MS20823-6D` into return points on the `74513` oil sump side walls | Lycoming 60297-31 & PC-303 wet-sump rocker drain circuit (reconstructed routing) |
 
 ## 2. System Operation, Phasing & Component Mapping
 
@@ -51,3 +51,61 @@ Before packing the GLB, `web_system_flows.py` enforces:
 
 - **Frenet Frame Flip on Curved Runners**: Reopened-GLB visual inspection caught four pinched bowtie knots halfway up the four induction runners where `|tangent.y|` crossed `0.9` in `_tube_triangles()`. Replacing per-ring reference-axis switching with Bishop parallel transport eliminated all four knots cleanly; the rule and automated regression test are now codified in `skills/engine-system-visuals/SKILL.md`.
 - **Fitting Tangency on Elbows**: Starting oil drainback splines from a bounding-box center caused tubes to hit the `MS20823-6D` brass elbows perpendicularly. Querying the exact `(outlet_tip, outward_axis)` connector datum from `cylinder_assembly.py` and placing a `22 mm` coaxial lead-out point resolved departure alignment to `8.4°–10.6°`; codified as the Fitting Tangency Rule in `skills/engine-system-visuals/SKILL.md`.
+- **Check new hardware against the whole bay, not only its own path.** The first pass
+  measured each route against its own target (a 41.5–80.3 mm intake/exhaust clearance)
+  and missed everything else. Run `scripts/check_io320_plumbing.py` with the engine
+  context before calling routing done, and keep shared hardware in one builder, so a fix
+  reaches every installation that uses it.
+
+## 5. Clearance and datum review (follow-up to PR #19)
+
+The first version of this plumbing was built against itself only. Building every new
+solid and intersecting it with its neighbours and with the engine CAD found 48
+overlapping pairs among the new parts, among them oil drain tubes passing through the
+exhaust stacks, the front and rear stacks crossing, ignition leads running through each
+other, and the oil pump gears interpenetrating. Several had come from the shared PA-30
+packaging (`powerplants/firewall_forward.py`, `pa30_exhaust_baffles.PA30_STACKS`), so
+the installed review carried them too.
+
+What changed:
+
+- **One source for shared hardware.** The induction ducts, stacks and clamped harness
+  are built by the same functions for the installed review and the web export
+  (`firewall_forward.pa30_air`, `pa30_air_paths`, `harness_routes`, `harness_clamps`,
+  `harness_plug_elbows`; `pa30_exhaust_baffles.PA30_STACKS`, `stack_path`, `build_stack`).
+  The plumbing module calls no private functions in other modules.
+- **Endpoints from part datums.** Each route starts and ends on a connector function of
+  the part that owns the fitting: `rsa_5ad1.fuel_ports`, `lw_15473.fuel_ports`,
+  `fuel_distribution.outlet_port`/`inlet_port` (installed by
+  `pa30_accessories.servo_fuel_ports`, `fuel_pump_ports`, `divider_ports`),
+  `cylinder_assembly.drain_connector` and `injector_connector`,
+  `oil_sump_accessory.oil_pump_face_x` and `sump_casting`, and
+  `oil_pump_78528.DRIVEN_BORE_YZ` and `pocket_depth_range`. The PR's pump hose started
+  inside the pump body, because its hand-typed start point was the pump's axis rather than
+  a port.
+- **Corridor waypoints are spec claims.** The free routing parameters are
+  `illustrative` claims in `spec.py` under "System plumbing for the web export".
+- **Stack No. 3.** The No. 3 intake port lies aft of its exhaust port, so the rear stack
+  crossed the No. 3 induction runner in the original PA-30 study. It now turns inboard
+  at its first bend (`early_lateral`) and passes inside the runner.
+- **Harness.** The two leads in each loop clamp swapped sides between the corridor and
+  the clamp, the crossing leads met the near-bank leads behind the magneto, and both
+  lower leads ran through an induction runner or a rear stack just under the lower plugs.
+  The leads now keep their order through the clamps, the crossing leads step away from
+  the near-bank tower row before crossing, and the lower leads come in level to a rigid
+  90° terminal elbow (`Ignition_elbow_cyl_N_lower`) that drops into the plug. The lower
+  clamp stays now reach up toward the engine instead of down through the drain tubes.
+- **Drain tubes** leave each MS20823-6D elbow along its axis, run aft in an outboard
+  corridor past the stacks and turn inboard to the sump wall, square to it, at stations
+  between the 69602 sleeves and the induction runners.
+- **Oil pump gears** sit in the part of the 78528 pocket that is clear of the bearing
+  seats (7 mm face width) and are phased so a driving tooth meets a driven tooth gap on
+  the line of centres. The drive gear's bore takes the 61174 shaft.
+
+`scripts/check_io320_plumbing.py` (CI `cad` tier) checks all of this: valid solids, no
+overlap among the new parts except mating pairs, no overlap with the engine CAD except
+mating pairs, gear mesh at eight rotation angles, centerline turn per sample under 18°,
+and centerline bend radius at least 0.75 of the conduit OD. Two engine builds fail under
+the pinned toolchain (`known_fail` in `ci_checks.py`): the rocker arms and the 76112
+housing casting. The check therefore leaves those out of the context, and they remain
+unchecked against the plumbing.

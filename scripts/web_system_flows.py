@@ -1015,16 +1015,21 @@ class SystemFlowBuilder:
         self.add_box_helper("Oil sump reservoir pool", "oil_pool", clip_id, pool_center, (0.28, 0.055, 0.19))
 
         # 2. Animate counter-rotating 60746 driving & 78532 driven impeller gears inside the 78528 pump
+        # Gear pivots come from the plumbing's CAD gear axes (glTF metres).
+        drive_axis = self.cad_lines.get("oil_pump_driving_axis")
+        driven_axis = self.cad_lines.get("oil_pump_driven_axis")
+        drive_pivot = _lerp(*drive_axis, 0.5) if drive_axis else (-0.539, 0.0, 0.0)
+        driven_pivot = _lerp(*driven_axis, 0.5) if driven_axis else (-0.539, -0.029375, 0.000235)
         if "60746_Oil_pump_driving_gear" in self.bake.names:
             idx_drv = self.bake.names["60746_Oil_pump_driving_gear"]
-            tracks.extend(self._spin_gear_tracks(idx_drv, (-0.539, 0.0, 0.0), turns=2.0, sign=1.0))
+            tracks.extend(self._spin_gear_tracks(idx_drv, drive_pivot, turns=2.0, sign=1.0))
         if "78532_Oil_pump_driven_gear" in self.bake.names:
             idx_drn = self.bake.names["78532_Oil_pump_driven_gear"]
-            tracks.extend(self._spin_gear_tracks(idx_drn, (-0.539, -0.029375, 0.000235), turns=2.0, sign=-1.0))
+            tracks.extend(self._spin_gear_tracks(idx_drn, driven_pivot, turns=2.0, sign=-1.0))
 
         # 3. Sump oil pool -> suction screen -> pickup passage to bottom of gear pump
-        pump_in = (-0.539, -0.047, 0.0)
-        pump_out = (-0.539, 0.018, 0.0)
+        pump_in = (drive_pivot[0], driven_pivot[1] - 0.0176, drive_pivot[2])
+        pump_out = (drive_pivot[0], drive_pivot[1] + 0.018, drive_pivot[2])
         self.add_stream(tracks, "Oil sump pickup", "oil_pulse", clip_id,
                         [pool_center, suction, (-0.535, -0.15, 0.02), pump_in],
                         count=3, size=0.0080, ribbon_style="oil_ribbon", ribbon_radius=0.0040)

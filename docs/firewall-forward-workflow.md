@@ -87,10 +87,11 @@ transfer size. On the physical Galaxy A16 reference phone, measure peak
 memory during decoding, then exercise playback, scrubbing, isolation and
 repeated model switches to check for stalls and WebGL context loss.
 
-The complete IO-320-B1A 11-clip export (with internals, plumbing, clamped
-harness, moving oil pump gears, and 8 system animations) transfers 8.28 MiB
-gzip (13.98 MiB decoded GLB), staying well within the 16 MiB transfer / 40 MiB
-decoded web budget.
+The 2026-12-01 IO-320-B1A 11-clip export (with internals, plumbing, clamped
+harness, moving oil pump gears and 8 system animations) transfers 8.28 MiB
+gzip (13.98 MiB decoded GLB, Drive file sizes), within the 16 MiB transfer /
+40 MiB decoded web budget. That archive predates the plumbing clearance fixes
+(`scripts/check_io320_plumbing.py`); a fresh bake is needed before release.
 
 ### Restore archived outputs in a later session
 
@@ -99,10 +100,10 @@ under the Lycoming project as the persistent location for these exports.
 Each dated revision pairs the engine GLBs and gzip copies with their matching
 motion contracts. The contract's `asset_sha256` verifies the unpacked GLB.
 Use a new dated folder for subsequent export backups and add its link here.
-Latest verified IO-320-B1A complete plumbing & 8-system archive:
+Latest IO-320-B1A complete plumbing & 8-system archive (built before the plumbing clearance fixes; superseded once rebaked):
 [2026-12-01 IO-320 Complete Plumbing & 8-System Animations](https://drive.google.com/drive/folders/1SbxA6ynotIlZcCbUXgw2ytTn5PHtpm9B)
 (`lycoming-io320-b1a`: 13.98 MiB GLB / 8.28 MiB gzip, 367 selectable parts,
-323 `motion_helper` nodes, 11 clips verified with 0 errors) and
+323 `motion_helper` nodes, 11 clips verified with 0 errors, as recorded by the exporting session) and
 [Reopened-GLB System Renders](https://drive.google.com/drive/folders/1UU0Diw9NCGaU_KJGfX0RrgJdJOvFltt0).
 The viewer support for the system markers is on the
 [4212PistonEngine branch](https://github.com/Gideonamani/4212PistonEngine/tree/lycoming-animated-exports).

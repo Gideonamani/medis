@@ -181,6 +181,29 @@ def spark_connector(side):
     return mouth + axis * S.spark_terminal_reach, axis
 
 
+_BASELINE_DRAIN = ((47, -48, ROCKER_FACE - 12), (47, -65, ROCKER_FACE - 5))
+
+
+def drain_connector(layout=BASELINE_ROCKER_BOX):
+    """Local outlet tip of the MS20823-6D rocker drain elbow and its outward axis."""
+    if layout.clearance_review:
+        face, axis = _review_drain_seat()
+        outlet_dir = (axis + bd.Vector(0, 0, 1)).normalized()
+        return face + axis * 5 + outlet_dir * 13, outlet_dir
+    inner, tip = (bd.Vector(p) for p in _BASELINE_DRAIN)
+    return tip, (tip - inner).normalized()
+
+
+def injector_connector():
+    """Local seat of the air-bleed injector nozzle on the head's upper intake side.
+
+    The nozzle axis is local +Y (engine +Z, up). The seat lies below the outer surface
+    so the 11 mm threaded shank is engaged in the boss.
+    """
+    return (bd.Vector(S.injector_seat_x, S.injector_seat_height, S.injector_seat_station),
+            bd.Vector(0, 1, 0))
+
+
 def _port_pad(x, start, thickness):
     _, mouth = _port_endpoints(x)
     plane = bd.Plane(origin=(mouth[0], mouth[1] + start, mouth[2]), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
@@ -715,7 +738,7 @@ def _head_dress(layout=BASELINE_ROCKER_BOX):
                 yield label_shape(stud, f"exhaust_pad_stud_{index}", Palette.DARK_STEEL)
     drain = (
         _review_drain_elbow() if layout.clearance_review
-        else _between(5.8, (47, -48, ROCKER_FACE - 12), (47, -65, ROCKER_FACE - 5), 3)
+        else _between(5.8, *_BASELINE_DRAIN, 3)
     )
     yield _named_solid(drain, "rocker_oil_drain_elbow_MS20823-6D", Palette.BRASS_FITTING)
 
