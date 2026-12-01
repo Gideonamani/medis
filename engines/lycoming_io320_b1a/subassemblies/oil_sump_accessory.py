@@ -305,6 +305,11 @@ def sump_components():
     )
 
 
+def sump_casting():
+    """The installed 74513 casting solid (engine mm)."""
+    return sump_components()[0]
+
+
 @model
 def build_oil_sump():
     return bd.Compound(label="IO-320-B1A 74513 oil sump", children=list(sump_components()))
@@ -381,8 +386,17 @@ def _accessory_pads():
     return solid, cuts
 
 
+def oil_pump_face_x():
+    """Engine-mm X of the 78528 body's open (aft) face; the body extends forward."""
+    return _HOUSING_INNER_BACK + 0.04
+
+
+def oil_pump_drive_yz():
+    return _PUMP_DRIVE_YZ
+
+
 def _pump_components():
-    face = _HOUSING_INNER_BACK + 0.04
+    face = oil_pump_face_x()
     front = face + S.accessory_pump_standoff
     body = pump_body().moved(bd.Location((face, *_PUMP_DRIVE_YZ)))
     pickup = _x_cylinder(_PUMP_OIL_IN_YZ, face - 1.0, face + 5.0, _PICKUP_DIAMETER)

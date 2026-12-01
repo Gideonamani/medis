@@ -7,11 +7,12 @@ from cad import model
 from core.castings import cyl_along, cyl_x, cyl_z
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
+from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector, _smooth_wire, ignition_endpoints
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly, pa30_airbox
 from engines.lycoming_io320_b1a.subassemblies.pa30_exhaust_baffles import (
-    _stack, build_bank_baffles, build_harness_clamp, stack_mate,
+    PA30_STACKS, build_bank_baffles, build_harness_clamp, build_stack, stack_mate,
 )
 from engines.lycoming_o320_d2j import engine as d2j
 from powerplants.geometry import styled, round_tube, sweep
@@ -140,20 +141,73 @@ def _wire_hold(bank, upper):
 
 
 
-def harness_and_clamps(d2j_harness=False, c172_heat_clearance=False):
+HARNESS_LEAD_OD = 4.6
+HARNESS_CROSSING_LIFT = 16.0
+HARNESS_RUN_OUT_SPLIT = 8.0
+HARNESS_LOWER_CORRIDOR_DROP = 50.0  # under the rear stacks' tails on the way to the clamp
+HARNESS_TOWER_LEAD_OUT = 14.0  # straight run out of the distributor tower
+HARNESS_PLUG_LEAD_IN = 30.0  # straight run into the plug terminal elbow
+HARNESS_ELBOW_DROP = 9.0  # lower terminal elbow, plug face to bend
+HARNESS_ELBOW_LEAD_IN = 24.0
+HARNESS_ELBOW_OD = 7.0
+HARNESS_LOWER_RISE = 20.0
+HARNESS_LOWER_RUN_OUT_X = 40.0
+# Two leads side by side in the loop clamp, 0.3 mm inside its cushion bore.
+HARNESS_LEAD_HALF_PITCH = S.nacelle_harness_clamp_id / 2 - HARNESS_LEAD_OD / 2 - 0.3
+
+
+def harness_clamp_holds():
+    """(tag, bank, upper, clamp centre) for the four bank-mounted loop clamps."""
+    for bank in (-1, 1):
+        for upper in (True, False):
+            tag = f"{'L' if bank > 0 else 'R'}_{'top' if upper else 'lower'}"
+            yield tag, bank, upper, _wire_hold(bank, upper) + bd.Vector(0, 0, .4)
+
+
+def harness_clamps():
+    """Loop clamps and their stays, one set per bank and level."""
     model = build_harness_clamp()
-    wires, clamps = [], []
+    clamps = []
+    for tag, bank, upper, center in harness_clamp_holds():
+        orientation = bd.Plane(center, x_dir=(0, 0, -1), z_dir=(1, 0, 0)).location
+        for part in model.children:
+            clamps.append(styled(part.moved(orientation), f"Support_{tag}_{part.label}", part.color))
+        # The stay runs from the clamp toward the engine: down from the upper clamps,
+        # up from the lower ones, clear of the oil drain tubes below.
+        reach = -1 if upper else 1
+        stem = round_tube(center + bd.Vector(0, 0, 13.8 * reach),
+                          center + bd.Vector(0, -bank * 22, 45 * reach), 10.5, 1.5)
+        clamps.append(styled(stem, f"Support_{tag}_bracket_stay", STRAP))
+    return clamps
+
+
+def harness_routes(d2j_harness=False, c172_heat_clearance=False):
+    """(cylinder, upper, path) for the eight clamped leads, magneto tower to plug terminal.
+
+    Upper leads end on the plug terminal. Lower leads end at a rigid 90 degree terminal
+    elbow (`harness_plug_elbows`): the plugs face down with an induction runner or a
+    rear stack close beneath, so the lead arrives level and the elbow drops into the plug.
+    """
+    return _harness(d2j_harness, c172_heat_clearance)[0]
+
+
+def harness_plug_elbows(d2j_harness=False, c172_heat_clearance=False):
+    """Rigid lower-plug terminal elbows as (cylinder, solid)."""
+    elbows = []
+    for number, end, corner, level in _harness(d2j_harness, c172_heat_clearance)[1]:
+        body = cyl_along(end, corner, HARNESS_ELBOW_OD).fuse(
+            bd.Solid.make_sphere(HARNESS_ELBOW_OD / 2, bd.Plane(corner)),
+            cyl_along(corner, corner - level * HARNESS_ELBOW_OD, HARNESS_ELBOW_OD),
+        )
+        elbows.append((number, styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148")))
+    return elbows
+
+
+def _harness(d2j_harness, c172_heat_clearance):
+    routes, elbows = [], []
     for bank in (-1, 1):
         for upper in (True, False):
             hold = _wire_hold(bank, upper)
-            center = hold + bd.Vector(0, 0, .4)
-            orientation = bd.Plane(center, x_dir=(0, 0, -1), z_dir=(1, 0, 0)).location
-            tag = f"{'L' if bank > 0 else 'R'}_{'top' if upper else 'lower'}"
-            for part in model.children:
-                clamps.append(styled(part.moved(orientation), f"Support_{tag}_{part.label}", part.color))
-            stem = round_tube(center + bd.Vector(0, 0, -13.8),
-                              center + bd.Vector(0, -bank * 22, -45), 10.5, 1.5)
-            clamps.append(styled(stem, f"Support_{tag}_bracket_stay", STRAP))
             stations = [(n, st) for n, st in I.CYLINDERS.items() if st.bank_sign == bank]
             for j, (number, station) in enumerate(stations):
                 target, approach = _connector(station, cylinder_assembly.spark_connector(1 if upper else -1))
@@ -162,23 +216,65 @@ def harness_and_clamps(d2j_harness=False, c172_heat_clearance=False):
                     source = d2j.ignition_pickup(number, upper)
                 else:
                     source, _ = ignition_endpoints(PA30Fit(), number, upper)
-                anchor = hold + bd.Vector(0, (2 * j - 1) * 2.75, 0)
-                points = [source, source - bd.Vector(26 + j * 14, 0, 0)]
+                # The rear cylinder's lead (j = 1) peels off first, so it rides on the
+                # outboard side of the clamp and passes over (upper) or under (lower)
+                # the front lead where the two cross behind the magneto.
+                anchor = hold + bd.Vector(0, bank * (2 * j - 1) * HARNESS_LEAD_HALF_PITCH, 0)
+                lift = bd.Vector(0, 0, (1 if upper else -1) * HARNESS_CROSSING_LIFT * j)
                 if source.Y * bank < 0:
-                    points.append(bd.Vector(-719 - j * 7, 0, hold.Z * .74))
+                    # Climb (or drop) clear of the near-bank towers before crossing over;
+                    # the rear lead stays forward of the front lead all the way across.
+                    # The far-bank takeoffs share each tower row's Y with a near-bank lead
+                    # 17 mm away in Z: step away from that row first, then cross aft of it.
+                    away = bd.Vector(0, 0, (-1 if upper else 1) * HARNESS_CROSSING_LIFT * (1 + j) * .75)
+                    points = [source, source - bd.Vector(HARNESS_TOWER_LEAD_OUT, 0, 0),
+                              source - bd.Vector(40, 0, 0) + away,
+                              source - bd.Vector(84 - j * 8, 0, 0) + away,
+                              bd.Vector(-719 + j * 10, 0, hold.Z * .74 + lift.Z)]
+                else:
+                    points = [source, source - bd.Vector(HARNESS_TOWER_LEAD_OUT, 0, 0),
+                              source - bd.Vector(40 + j * 14, 0, 0) + lift]
                 points.extend((
-                    bd.Vector(-643 + j * 12, bank * (185 + j * 14), hold.Z + (4 if upper else -15)),
+                    bd.Vector(-643, bank * (185 + j * 20), hold.Z + (4 if upper else -HARNESS_LOWER_CORRIDOR_DROP) + lift.Z),
                     anchor - bd.Vector(34, 0, 0), anchor, anchor + bd.Vector(27, 0, 0),
                 ))
                 if c172_heat_clearance and number == 3 and not upper:
                     points.extend((bd.Vector(end.X + 26, -330, -147), bd.Vector(end.X + 22, -282, -153)))
                 else:
-                    points.append(bd.Vector(end.X - 24, bank * (264 if upper else 318), hold.Z))
-                points.extend((end + approach * 17, end))
-                path = _smooth_wire(points, -FRONT, -approach)
-                wires.append(sweep(f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}",
-                                   path, 4.6, 0, "#303338"))
-    return wires, clamps
+                    run_out = (264 if upper else 318) + (2 * j - 1) * HARNESS_RUN_OUT_SPLIT
+                    # The front lead (j = 0) runs on past the rear lead's plug turn-off,
+                    # a little below it (below the PA-30 raw-air duct on the upper run).
+                    run_z = hold.Z - HARNESS_RUN_OUT_SPLIT * (1 - j)
+                    if not upper:
+                        # Induction runners and a rear stack pass close under the lower
+                        # plugs: both lower leads come in level, just under the cylinders.
+                        run_z += HARNESS_LOWER_RISE
+                    if j == 0:
+                        points.append(anchor + bd.Vector(62, 0, run_z - hold.Z))
+                    # The front lead's run-out waypoint lies well forward of that point.
+                    run_x = max(end.X - (40 if upper else HARNESS_LOWER_RUN_OUT_X), anchor.X + 60)
+                    points.append(bd.Vector(run_x, bank * run_out, run_z))
+                if upper:
+                    points.extend((end + approach * HARNESS_PLUG_LEAD_IN, end))
+                    arrival = -approach
+                else:
+                    corner = end + approach * HARNESS_ELBOW_DROP
+                    level = corner - points[-1]
+                    level = bd.Vector(level.X, level.Y, 0).normalized()
+                    points.extend((corner - level * HARNESS_ELBOW_LEAD_IN, corner))
+                    arrival = level
+                    elbows.append((number, end, corner, level))
+                routes.append((number, upper, _smooth_wire(points, -FRONT, arrival)))
+    return routes, elbows
+
+
+def harness_and_clamps(d2j_harness=False, c172_heat_clearance=False):
+    wires = [
+        sweep(f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}", path, HARNESS_LEAD_OD, 0, "#303338")
+        for number, upper, path in harness_routes(d2j_harness, c172_heat_clearance)
+    ]
+    wires += [elbow for _, elbow in harness_plug_elbows(d2j_harness, c172_heat_clearance)]
+    return wires, harness_clamps()
 
 
 def _bank_baffles():
@@ -193,12 +289,12 @@ def _bank_baffles():
     return parts
 
 
-def _pa30_air(layout):
-    pose = pa30_airbox_pose(layout)
-    pieces = [
-        styled(part.moved(pose), f"PA30_{part.label}", part.color)
-        for part in pa30_airbox.build_airbox().children
-    ]
+def pa30_air_paths(layout=PA30):
+    """Centerlines of the PA-30 induction ducts, in airflow order.
+
+    `dirty` runs from the cowl nose inlet to the airbox; `filtered` from the airbox
+    plenum outlet to the alternate-air plenum ahead of the servo.
+    """
     ports = pa30_filter_ports(layout)
     inlet = ports["cowl_inlet"][0]
     outlet = ports["plenum_outlet"][0]
@@ -206,25 +302,39 @@ def _pa30_air(layout):
     nose = bd.Vector(layout.nose_x - 5, -176, 112)
     joints = (bd.Vector(-435, -274, 185), bd.Vector(-219, -147, 198))
     stations = (inlet + FRONT * .2, *joints, nose)
-    parts = []
-    for index, (start, end) in enumerate(zip(stations, stations[1:]), 1):
+    dirty = []
+    for start, end in zip(stations, stations[1:]):
         handle = FRONT * (.32 * (end.X - start.X))
-        path = bd.Edge.make_bezier(start, start + handle, end - handle, end)
-        parts.append(sweep(f"PA30_dirty_air_duct_{index}", path, 59, 2, DUCT))
-    for index, joint in enumerate(joints, 1):
-        band = round_tube(joint - FRONT * 3, joint + FRONT * 3, 61, .7)
-        parts.append(styled(band, f"PA30_raw_air_hose_join_band_{index}", METAL))
-    neck = round_tube(nose, nose + FRONT * 7, 73, 2)
-    parts.append(styled(neck, "PA30_nose_inlet_collar", METAL))
-    # Approach the rear-facing injector through its own housing and door.
+        dirty.append(bd.Edge.make_bezier(start, start + handle, end - handle, end))
     plenum = servo - FRONT * 17
     firewall = layout.firewall_x
-    path = bd.Edge.make_bezier(
+    filtered = bd.Edge.make_bezier(
         outlet, outlet + bd.Vector(0, 104, 0),
         bd.Vector(firewall + 20, -175, 105), bd.Vector(firewall + 20, -82, -158),
         plenum - FRONT * 106, plenum - FRONT * .18,
     )
-    parts.append(sweep("PA30_filtered_air_duct", path, 68, 2.3, "#4a4a43"))
+    return {"inlet": inlet, "outlet": outlet, "servo": servo, "plenum": plenum, "nose": nose,
+            "joints": joints, "dirty": dirty, "filtered": filtered}
+
+
+def pa30_air(layout=PA30):
+    pose = pa30_airbox_pose(layout)
+    pieces = [
+        styled(part.moved(pose), f"PA30_{part.label}", part.color)
+        for part in pa30_airbox.build_airbox().children
+    ]
+    paths = pa30_air_paths(layout)
+    parts = [sweep(f"PA30_dirty_air_duct_{index}", path, 59, 2, DUCT)
+             for index, path in enumerate(paths["dirty"], 1)]
+    for index, joint in enumerate(paths["joints"], 1):
+        band = round_tube(joint - FRONT * 3, joint + FRONT * 3, 61, .7)
+        parts.append(styled(band, f"PA30_raw_air_hose_join_band_{index}", METAL))
+    nose = paths["nose"]
+    neck = round_tube(nose, nose + FRONT * 7, 73, 2)
+    parts.append(styled(neck, "PA30_nose_inlet_collar", METAL))
+    # Approach the rear-facing injector through its own housing and door.
+    servo, plenum = paths["servo"], paths["plenum"]
+    parts.append(sweep("PA30_filtered_air_duct", paths["filtered"], 68, 2.3, "#4a4a43"))
     plenum_body = round_tube(plenum, servo - FRONT * .2, 80, 3)
     door = _box((plenum.X + 9, 42, servo.Z), (15, 5, 44))
     parts.extend((styled(plenum_body, "PA30_alternate_air_plenum", METAL),
@@ -232,14 +342,11 @@ def _pa30_air(layout):
     return pieces + parts
 
 
+
 def _pa30_exhaust(layout):
-    specs = (
-        (1, 420, 155, -63, "23850-008_front"), (2, 420, 155, 63, "23850-010_front"),
-        (3, 242, 65, 27, "23850-011_rear"), (4, 242, 65, -27, "23850-012_rear"),
-    )
     parts = []
-    for n, length, drop, lateral, label in specs:
-        parts.extend(_stack(n, length, drop, lateral, label))
+    for n, length, drop, lateral, label, early, first_bend in PA30_STACKS:
+        parts.extend(build_stack(n, length, drop, lateral, label, early, first_bend))
         mate, _ = stack_mate(n)
         attach = mate.origin + bd.Vector(-length + 17, lateral, -drop)
         side = I.CYLINDERS[n].bank_sign
@@ -376,7 +483,7 @@ def service_envelopes(layout):
 def installation(layout):
     parts = [*_mount(layout), *_bank_baffles(), *_context(layout), *_cowl(layout), _spinner(layout)]
     if layout.airframe == PA30.airframe:
-        return [*parts, *_pa30_air(layout), *_pa30_exhaust(layout)]
+        return [*parts, *pa30_air(layout), *_pa30_exhaust(layout)]
     return [*parts, *_c172_air(layout), *_c172_exhaust()]
 
 

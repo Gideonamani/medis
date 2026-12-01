@@ -75,6 +75,24 @@ OUTLET_Z = 11
 INLET_ANGLE = 155
 INLET_Z = 1
 SCREW_LOCATIONS = ((18, 17), (-18, 17), (-18, -17), (18, -17))
+OUTLET_TIP_RADIUS = 40  # 25.5 mm seat + 4.5 ring + 5 hex + 5 nipple
+INLET_TIP_RADIUS = 39   # 25.5 mm seat + 4.5 ring + 9 hex
+
+
+def _radial_port(angle, z, radius):
+    heading = math.radians(angle)
+    direction = bd.Vector(math.cos(heading), math.sin(heading), 0)
+    return direction * radius + bd.Vector(0, 0, z), direction
+
+
+def outlet_port(index):
+    """Local tip and outward axis of outlet `index` (1-4) on the divider body."""
+    return _radial_port(OUTLET_ANGLES[index - 1], OUTLET_Z, OUTLET_TIP_RADIUS)
+
+
+def inlet_port():
+    """Local tip and outward axis of the metered fuel inlet."""
+    return _radial_port(INLET_ANGLE, INLET_Z, INLET_TIP_RADIUS)
 
 
 def build_divider_castings():

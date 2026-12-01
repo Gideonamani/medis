@@ -103,7 +103,7 @@ class Bake:
             self.binary.extend(packed)
         return self.accessors[key]
 
-    def clip(self, name, label, tracks, loop=False, note="", degrees=None):
+    def clip(self, name, label, tracks, loop=False, note="", degrees=None, stages=None, display=None):
         clip = {"name": name, "channels": [], "samplers": []}
         for node, path, times, values, interpolation in tracks:
             width = 4 if path == "rotation" else 3
@@ -113,33 +113,64 @@ class Bake:
                                      "interpolation": interpolation})
         self.doc["animations"].append(clip)
         motion = {"id": name, "label": label, "loop": loop,
-                  "stages": [{"progress": 0, "label": label, "note": note}]}
+                  "stages": list(stages) if stages else [{"progress": 0, "label": label, "note": note}]}
         if degrees:
             motion["degrees"] = degrees
+        if display:
+            motion["display"] = display
         self.motions.append(motion)
 
-    def marker(self, name, color, clip):
-        meshes = self.doc["meshes"]
-        materials = self.doc.setdefault("materials", [])
-        existing = next((i for i, item in enumerate(meshes) if item.get("name") == color), None)
-        if existing is None:
-            colors = {"oil": [1, .45, .02, 1], "fuel": [.05, 1, .36, 1], "voltage": [.27, .59, 1, 1],
-                      "spark": [1, .9, .25, 1]}
-            positions = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
-            faces = (0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5)
-            position = self.accessor(itertools.chain.from_iterable(positions[i] for i in faces), 3)
-            materials.append({"pbrMetallicRoughness": {"baseColorFactor": colors[color]},
-                              "extensions": {"KHR_materials_unlit": {}}})
-            used = self.doc.setdefault("extensionsUsed", [])
-            if "KHR_materials_unlit" not in used:
-                used.append("KHR_materials_unlit")
-            existing = len(meshes)
-            meshes.append({"name": color, "primitives": [{"attributes": {"POSITION": position},
-                                                           "material": len(materials) - 1}]})
+    def add_cad_mesh(self, shapes, color=(.55, .60, .65), tolerance=0.35, angular=0.30):
+        """Tessellate build123d shapes (engine mm) directly into this GLB's mesh & buffer."""
+        positions, indices = [], []
+        for shape in shapes:
+            if not shape.is_valid or any(solid.volume <= 0 for solid in shape.solids()):
+                raise ValueError(f"Invalid CAD shape: {getattr(shape, 'label', '<unnamed>')}")
+            vertices, triangles = shape.tessellate(tolerance, angular)
+            offset = len(positions)
+            positions.extend((v.X / 1000.0, v.Z / 1000.0, -v.Y / 1000.0) for v in vertices)
+            indices.extend(offset + i for tri in triangles for i in tri)
+        if not positions or not indices:
+            raise ValueError("CAD part has no triangles")
+        positions_id = self.accessor((v for p in positions for v in p), 3)
+        fmt, component = ("H", 5123) if max(indices) < 65535 else ("I", 5125)
+        data = struct.pack(f"<{len(indices)}{fmt}", *indices)
+        views = self.doc["bufferViews"]
+        accessors = self.doc["accessors"]
+        views.append({"buffer": 0, "byteOffset": len(self.binary), "byteLength": len(data), "target": 34963})
+        self.binary.extend(data + b"\x00" * (-len(data) % 4))
+        accessors.append({"bufferView": len(views) - 1, "componentType": component,
+                          "count": len(indices), "type": "SCALAR"})
+        mat_cache = getattr(self, "_cad_materials", None)
+        if mat_cache is None:
+            mat_cache = self._cad_materials = {}
+        rgb = tuple(round(float(c), 4) for c in color[:3])
+        if rgb not in mat_cache:
+            mat_cache[rgb] = len(self.doc.setdefault("materials", []))
+            self.doc["materials"].append({"pbrMetallicRoughness": {
+                "baseColorFactor": [*rgb, 1.0], "metallicFactor": 0.42, "roughnessFactor": 0.46}})
+        mesh_index = len(self.doc["meshes"])
+        self.doc["meshes"].append({"primitives": [{"attributes": {"POSITION": positions_id},
+                                                   "indices": len(accessors) - 1,
+                                                   "material": mat_cache[rgb]}]})
+        return mesh_index
+
+    def add_or_replace_part(self, name, label, group, mesh_index, description="Engine system component."):
+        """Append a new selectable part or replace an existing node's mesh in-place."""
+        if name in self.names:
+            index = self.names[name]
+            self.doc["nodes"][index] = {"name": name, "mesh": mesh_index, "extras": {"cad_part_id": name}}
+            for part in self.parts:
+                if part["id"] == name:
+                    part["label"] = label
+                    part["group"] = group
+                    break
+            return index
         index = len(self.doc["nodes"])
-        self.doc["nodes"].append({"name": name, "mesh": existing, "scale": [0, 0, 0],
-                                  "extras": {"motion_helper": clip}})
+        self.names[name] = index
+        self.doc["nodes"].append({"name": name, "mesh": mesh_index, "extras": {"cad_part_id": name}})
         self.scene["nodes"].append(index)
+        self.parts.append({"id": name, "label": label, "group": group, "description": description})
         return index
 
     def operating(self, core=None):
@@ -160,21 +191,48 @@ class Bake:
                 tracks.append((index, "translation", times, [rotate(spin, position) for spin in spins], "LINEAR"))
         if len(tracks) < 9:
             raise ValueError("Incomplete propeller drive binding")
+        stages = [
+            {"progress": 0, "label": "0° · Cyl 1 Firing TDC",
+             "note": "Cyl 1 begins power stroke; Cyl 2 intake, Cyl 3 compression, Cyl 4 exhaust."},
+            {"progress": 25, "label": "180° · Cyl 3 Firing TDC",
+             "note": "Cyl 3 begins power stroke; Cyl 4 intake, Cyl 2 compression, Cyl 1 exhaust."},
+            {"progress": 50, "label": "360° · Cyl 2 Firing TDC",
+             "note": "Cyl 2 begins power stroke; Cyl 1 intake, Cyl 4 compression, Cyl 3 exhaust."},
+            {"progress": 75, "label": "540° · Cyl 4 Firing TDC",
+             "note": "Cyl 4 begins power stroke; Cyl 3 intake, Cyl 1 compression, Cyl 2 exhaust."},
+        ]
         if core is None:
-            self.clip("operating-cycle", "Crank and propeller drive", tracks, True, degrees=720)
+            self.operating_tracks = list(tracks)
+            self.clip("operating-cycle", "Crank and propeller drive", tracks, True, degrees=720, stages=stages)
             return
-        self.clip("operating-cycle", "Four-stroke engine operation", tracks + core.tracks, degrees=720,
-                  note="Follow crankshaft, connecting rods, pistons, timing gears and pushrod valve gear.")
+        self.operating_tracks = tracks + core.tracks
         shells = [name for name in self.names if name.startswith("Crankcase_") or (
             name.startswith("Cylinder ") and ("nitrided_barrel" in name or "cast_head_" in name))]
-        self.motions[-1]["display"] = {"visiblePartIds": core.visible, "ghostPartIds": shells, "allowAssembled": True}
+        self.clip("operating-cycle", "Four-stroke engine operation", self.operating_tracks, degrees=720,
+                  stages=stages,
+                  display={"visiblePartIds": core.visible, "ghostPartIds": shells, "allowAssembled": True})
         self.motions[-1]["loopable"] = False
 
     def explode(self):
         directions = {"sump": (0, -.18, 0), "accessory-housing": (-.19, 0, 0),
                       "ignition": (-.16, .13, 0), "fuel-induction": (0, -.25, 0),
-                      "crankcase": (0, 0, 0)}
+                      "exhaust": (0, -.24, 0), "crankcase": (0, 0, 0)}
         forward = ("crankshaft_forging", "prop_bushing_", "72566_")
+        exploded_stages = [
+            {"progress": 0, "label": "Assembled", "note": "Every part in its assembled place."},
+            {"progress": 25, "label": "A quarter apart", "note": ""},
+            {"progress": 50, "label": "Half apart", "note": ""},
+            {"progress": 75, "label": "Three quarters apart", "note": ""},
+            {"progress": 100, "label": "Fully apart",
+             "note": "Every part at its illustrative separation. This is an overview, not a service procedure."},
+        ]
+        reassembly_stages = [
+            {"progress": 0, "label": "Fully apart", "note": "Every part at its illustrative separation."},
+            {"progress": 25, "label": "Three quarters apart", "note": ""},
+            {"progress": 50, "label": "Half apart", "note": ""},
+            {"progress": 75, "label": "A quarter apart", "note": ""},
+            {"progress": 100, "label": "Assembled", "note": "Every part back in its assembled place."},
+        ]
         for reverse in (False, True):
             tracks = []
             for part in self.parts:
@@ -193,76 +251,38 @@ class Bake:
                     values = (finish, start) if reverse else (start, finish)
                     tracks.append((index, "translation", (0, 4), values, "LINEAR"))
             self.clip("reassembly" if reverse else "exploded",
-                      "Reassembly overview" if reverse else "Exploded overview", tracks)
+                      "Reassembly overview" if reverse else "Exploded overview",
+                      tracks,
+                      stages=reassembly_stages if reverse else exploded_stages)
 
-    def pulse(self, tracks, name, color, points, start, end, size, flash=0):
-        clip = {"oil": "oil-flow", "fuel": "fuel-flow", "voltage": "ignition-and-spark",
-                "spark": "ignition-and-spark"}[color]
-        marker = self.marker(name, color, clip)
-        travel = [0]
-        for a, b in itertools.pairwise(points):
-            travel.append(travel[-1] + math.dist(a, b))
-        if travel[-1]:
-            times = [start + (end - start)*distance/travel[-1] for distance in travel]
-            tracks.append((marker, "translation", times, points, "LINEAR"))
+    def systems(self, injected, centerlines_mm=None):
+        from web_system_flows import SystemFlowBuilder
+
+        builder = SystemFlowBuilder(self, centerlines_mm=centerlines_mm)
+        builder.build_all(injected=injected, operating_tracks=getattr(self, "operating_tracks", None))
+        self.system_specs = builder.systems
+
+
+def apply_io320_plumbing(bake, catalogue):
+    """Append missing IO-320 intake/exhaust/fuel/oil hardware and replace floating ignition leads."""
+    from engines.lycoming_io320_b1a.assemblies.io320_system_plumbing import build_io320_system_plumbing
+
+    plumbing_parts, centerlines_mm = build_io320_system_plumbing()
+    group_ids = {g["id"] for g in catalogue["groups"]}
+    if "exhaust" not in group_ids:
+        catalogue["groups"].append({"id": "exhaust", "label": "Exhaust manifold and stacks"})
+    replaced = 0
+    added = 0
+    for item in plumbing_parts:
+        mesh_index = bake.add_cad_mesh([item.shape], color=item.color)
+        existed = item.name in bake.names
+        bake.add_or_replace_part(item.name, item.label, item.group, mesh_index)
+        if existed:
+            replaced += 1
         else:
-            self.doc["nodes"][marker]["translation"] = points[0]
-        events = [(0, 0), (start, size), (end + flash, 0), (DURATION, 0)]
-        events = sorted(dict(events).items())
-        tracks.append((marker, "scale", [t for t, _ in events],
-                       [(scale,)*3 for _, scale in events], "STEP"))
-
-    def systems(self, injected):
-        sump = self.center("74513_Oil_sump_casting" if injected else "LW-10828_sump_study")
-        pump = self.center("78528_Oil_pump_body")
-        filter_ = self.center("engine_oil_filter_77852_style_cast_adapter")
-        tracks = []
-        self.pulse(tracks, "Oil circulation", "oil", [sump, pump, filter_, (-.32, .025, 0), sump], .25, 7.9, .013)
-        self.clip("oil-flow", "Oil circulation", tracks, True,
-                  "Sump, pump, filter and gallery/return schematic. Filter bypass and individual passages are omitted.")
-
-        tracks = []
-        if injected:
-            inlet = self.center("servo_2524145_12_unmetered_fuel_inlet")
-            outlet = self.center("servo_2524145_12_metered_fuel_outlet")
-            divider = self.center("divider_2524232_2_schematic_metered_inlet")
-            pump = self.center("fuel_pump_HiP_reference_ribbed_fuel_chamber_with_port_bosses_1")
-            self.pulse(tracks, "Fuel supply", "fuel", [pump, inlet, outlet, divider], .15, 3, .013)
-        else:
-            bowl = self.center("10-5217_float_chamber")
-            throat = self.center("10-5217_updraft_air_body")
-            self.pulse(tracks, "Fuel from float bowl", "fuel", [bowl, throat, sump], .15, 3, .013)
-        for number in range(1, 5):
-            runner = self.center(f"Induction_runner_cyl_{number}" if injected else f"D2J_induction_pipe_cyl_{number}")
-            barrel = self.center(next(name for name in self.names if name.startswith(f"Cylinder {number} · ")))
-            if injected:
-                points = [self.center(f"divider_2524232_2_divider_outlet_{number}"), barrel]
-            else:
-                points = [sump, runner, barrel]
-            self.pulse(tracks, f"Fuel cylinder {number}", "fuel", points, 3, 7.8, .011)
-        note = ("Pump, injection servo, flow divider and cylinder branches." if injected else
-                "Float bowl and carburetor throat, then fuel-air mixture through the sump induction runners.")
-        self.clip("fuel-flow", "Fuel and induction", tracks, True, note)
-
-        tracks = []
-        for firing_index, number in enumerate((1, 3, 2, 4)):
-            # Shift the display phase so the first pulse can be shown before the first flash.
-            event = .6 + 2*firing_index
-            for upper in (True, False):
-                level = "upper" if upper else "lower"
-                plug = self.center(f"REM38E_cyl_{number}_{level}_terminal")
-                spark = self.center(f"Cylinder {number} · spark_plug_insert_{1 if upper else -1}_66796")
-                if injected:
-                    magneto = f"magneto_{1 if upper else 2}_4373_distributor_housing"
-                    lead = f"Ignition_lead_cyl_{number}_{level}"
-                else:
-                    magneto = f"Slick_{4251 if upper else 4250}_cover"
-                    lead = f"Harness_lead_cyl_{number}_{level}"
-                path = [self.center(magneto), self.center(lead), plug]
-                self.pulse(tracks, f"Voltage {number} {level}", "voltage", path, event-.45, event, .012)
-                self.pulse(tracks, f"Spark {number} {level}", "spark", [spark], event, event, .016, .14)
-        self.clip("ignition-and-spark", "Ignition voltage and spark", tracks, True,
-                  "Dual ignition follows firing order 1–3–2–4. Pulse duration and advance are illustrative.")
+            added += 1
+    print(f"IO-320 system plumbing: +{added} added, {replaced} replaced, {len(centerlines_mm)} CAD centerlines")
+    return centerlines_mm
 
 
 def write_export(model, binary, contract, out):
@@ -285,6 +305,8 @@ def main():
     parser.add_argument("catalogue", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--internals", action="store_true", help="Add operating internals from the source CAD")
+    parser.add_argument("--plumbing", action="store_true",
+                        help="Append IO-320 intake airbox, exhaust stacks, fuel/oil lines and clamped ignition harness")
     parser.add_argument("--optimize", action="store_true", help="Pack geometry and motion with the vendored web optimizer")
     args = parser.parse_args()
     source = args.source.read_bytes()
@@ -296,23 +318,30 @@ def main():
         parser.error("Expected a 4212 Lycoming part catalogue")
     bake = Bake(source, catalogue)
     core = None
+    centerlines_mm = None
     scope = SCOPE
-    if args.internals:
+    if args.internals or args.plumbing:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    if args.plumbing or (args.internals and model == "lycoming-io320-b1a"):
+        if model == "lycoming-io320-b1a":
+            centerlines_mm = apply_io320_plumbing(bake, catalogue)
+    if args.internals:
         from web_operating_core import OperatingCore
 
         core = OperatingCore(bake).build()
         catalogue["groups"].append({"id": "timing-train", "label": "Timing gears and camshaft"})
-        scope = ("Teaching reconstruction. The operating view exposes the cranktrain and valve gear. "
-                 "Valve timing, system paths and separation are illustrative.")
+        scope = ("Teaching reconstruction. The operating view exposes the cranktrain and valve gear, "
+                 "complete intake/exhaust/fuel/oil plumbing and clamped ignition harness. "
+                 "Valve timing, system paths, partial electrical scope and separation are illustrative.")
         if model == "lycoming-o320-d2j":
             scope += " The D2J uses the shared 320-family internal CAD as an illustrative reconstruction."
     bake.operating(core)
     bake.explode()
-    bake.systems(injected=model == "lycoming-io320-b1a")
+    bake.systems(injected=model == "lycoming-io320-b1a", centerlines_mm=centerlines_mm)
     contract = {"schema": "4212.animated-study/v1", "model": model, "scope": scope,
                 "reference": catalogue["source"], "groups": catalogue["groups"],
-                "parts": bake.parts, "motions": bake.motions}
+                "parts": bake.parts, "motions": bake.motions,
+                "systems": getattr(bake, "system_specs", [])}
     bake.scene.setdefault("extras", {})["study"] = {key: value for key, value in contract.items() if key != "parts"}
     binary = pack_glb(bake.doc, bake.binary)
     if args.optimize:

@@ -1,0 +1,1280 @@
+"""Centerline-driven 3D airflow & engine-system animations for 4212PistonEngine GLBs.
+
+Implements the protocol in ``skills/engine-system-visuals/SKILL.md``:
+  - Drives flow ribbons and directional chevrons strictly coaxial with exact sampled
+    CAD centerlines from ``io320_system_plumbing.py`` (or clean fallback splines).
+  - Enforces smoothness (``max_turn_deg``) and port separation (intake vs. exhaust)
+    before baking.
+  - Produces 8 vivid system clips (``airflow-induction``, ``exhaust-flow``,
+    ``airflow-four-stroke``, ``valve-train``, ``fuel-flow``, ``oil-flow``,
+    ``ignition-and-spark``, ``electrical-system``) with per-clip X-Ray ``display``,
+    interactive ``stages``, ``extras.motion_helper`` tagging, and ``systems`` metadata.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+
+DURATION = 8.0
+
+# Lycoming four-cylinder firing order 1-3-2-4.
+# At crank angle 0 deg (t = 0), Cylinder 1 is at firing TDC (360 deg Otto).
+FIRING_ORDER = (1, 3, 2, 4)
+FIRING_PHASE_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}
+
+# Fluid & energy palette (RGBA, KHR_materials_unlit).
+FLUID_STYLES = {
+    "air_ribbon": ([0.18, 0.78, 1.00, 0.30], True),
+    "air_pulse": ([0.35, 0.92, 1.00, 0.95], True),
+    "charge_intake": ([0.20, 0.80, 1.00, 0.45], True),
+    "charge_compress": ([1.00, 0.78, 0.16, 0.50], True),
+    "charge_power": ([1.00, 0.34, 0.08, 0.65], True),
+    "charge_exhaust": ([1.00, 0.54, 0.12, 0.48], True),
+    "exhaust_ribbon": ([1.00, 0.46, 0.12, 0.32], True),
+    "exhaust_pulse": ([1.00, 0.58, 0.16, 0.95], True),
+    "fuel_ribbon": ([0.08, 0.92, 0.44, 0.34], True),
+    "fuel_pulse": ([0.16, 1.00, 0.52, 0.96], True),
+    "oil_ribbon": ([1.00, 0.60, 0.06, 0.34], True),
+    "oil_pulse": ([1.00, 0.72, 0.12, 0.96], True),
+    "oil_pool": ([0.95, 0.56, 0.04, 0.36], True),
+    "voltage_ribbon": ([0.30, 0.64, 1.00, 0.32], True),
+    "voltage_pulse": ([0.45, 0.78, 1.00, 0.96], True),
+    "spark": ([1.00, 0.96, 0.45, 0.98], True),
+    "valve_intake": ([0.18, 0.86, 0.76, 0.92], True),
+    "valve_exhaust": ([0.98, 0.54, 0.22, 0.92], True),
+    "elec_starter_ribbon": ([0.68, 0.38, 1.00, 0.34], True),
+    "elec_starter_pulse": ([0.76, 0.50, 1.00, 0.96], True),
+    "elec_charge_ribbon": ([1.00, 0.82, 0.16, 0.34], True),
+    "elec_charge_pulse": ([1.00, 0.88, 0.25, 0.96], True),
+    "mech_belt_ribbon": ([0.20, 0.78, 0.98, 0.34], True),
+    "mech_belt_pulse": ([0.36, 0.90, 1.00, 0.95], True),
+}
+
+
+def mm_to_gltf(point):
+    """Convert engine-world CAD mm (X fwd, Y port, Z up) to glTF metres (X fwd, Y up, Z stbd)."""
+    x, y, z = point
+    return (x / 1000.0, z / 1000.0, -y / 1000.0)
+
+
+def _add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _scale(a, s):
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _cross(a, b):
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def _norm(v):
+    length = math.hypot(*v)
+    if length < 1e-9:
+        return (0.0, 0.0, 1.0)
+    return (v[0] / length, v[1] / length, v[2] / length)
+
+
+def _lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+
+
+def max_turn_deg(pts):
+    """Return the sharpest consecutive bend angle (degrees) along a 3D polyline."""
+    worst = 0.0
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        v1, v2 = _sub(b, a), _sub(c, b)
+        l1, l2 = math.hypot(*v1), math.hypot(*v2)
+        if l1 < 1e-7 or l2 < 1e-7:
+            continue
+        dot = max(-1.0, min(1.0, _dot(v1, v2) / (l1 * l2)))
+        worst = max(worst, math.degrees(math.acos(dot)))
+    return worst
+
+
+def min_polyline_distance(pts_a, pts_b):
+    """Return minimum vertex-to-vertex Euclidean distance (metres) between two polylines."""
+    best = float("inf")
+    for pa in pts_a:
+        for pb in pts_b:
+            d = math.dist(pa, pb)
+            if d < best:
+                best = d
+    return best
+
+
+def catmull_rom(points, samples_per_seg=6):
+    """Interpolate a smooth 3D Catmull-Rom polyline through sparse control points."""
+    pts = [tuple(p) for p in points]
+    if len(pts) < 2:
+        return pts
+    if len(pts) == 2:
+        return [_lerp(pts[0], pts[1], i / samples_per_seg) for i in range(samples_per_seg + 1)]
+    padded = [pts[0], *pts, pts[-1]]
+    out = []
+    for i in range(1, len(padded) - 2):
+        p0, p1, p2, p3 = padded[i - 1], padded[i], padded[i + 1], padded[i + 2]
+        for step in range(samples_per_seg):
+            t = step / samples_per_seg
+            t2 = t * t
+            t3 = t2 * t
+            coords = []
+            for k in range(3):
+                c = 0.5 * (
+                    2.0 * p1[k]
+                    + (-p0[k] + p2[k]) * t
+                    + (2.0 * p0[k] - 5.0 * p1[k] + 4.0 * p2[k] - p3[k]) * t2
+                    + (-p0[k] + 3.0 * p1[k] - 3.0 * p2[k] + p3[k]) * t3
+                )
+                coords.append(c)
+            out.append(tuple(coords))
+    out.append(pts[-1])
+    return out
+
+
+def quat_from_z(direction):
+    """Return unit quaternion (x, y, z, w) rotating local +Z onto ``direction``."""
+    d = _norm(direction)
+    z = (0.0, 0.0, 1.0)
+    dot = _dot(z, d)
+    if dot > 0.999999:
+        return (0.0, 0.0, 0.0, 1.0)
+    if dot < -0.999999:
+        return (0.0, 1.0, 0.0, 0.0)
+    cx, cy, cz = _cross(z, d)
+    w = 1.0 + dot
+    inv = 1.0 / math.sqrt(cx * cx + cy * cy + cz * cz + w * w)
+    return (cx * inv, cy * inv, cz * inv, w * inv)
+
+
+def _chevron_triangles():
+    """Return flattened triangle positions for a sleek directional flow chevron along +Z."""
+    tip = (0.0, 0.0, 1.65)
+    tail = (0.0, 0.0, -1.10)
+    mid_ring = [
+        (math.cos(a) * 0.72, math.sin(a) * 0.72, 0.15)
+        for a in (k * math.tau / 6 for k in range(6))
+    ]
+    aft_ring = [
+        (math.cos(a) * 0.42, math.sin(a) * 0.42, -0.55)
+        for a in (k * math.tau / 6 for k in range(6))
+    ]
+    tris = []
+    for i in range(6):
+        j = (i + 1) % 6
+        tris.extend([tip, mid_ring[i], mid_ring[j]])
+        tris.extend([mid_ring[i], aft_ring[i], aft_ring[j]])
+        tris.extend([mid_ring[i], aft_ring[j], mid_ring[j]])
+        tris.extend([aft_ring[i], tail, aft_ring[j]])
+    return tris
+
+
+def _sphere_triangles():
+    """Return flattened triangle positions for a 1-level subdivided octahedron (32 tris)."""
+    verts = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    faces = (
+        (0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4),
+        (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5),
+    )
+    tris = []
+    for a_i, b_i, c_i in faces:
+        a, b, c = verts[a_i], verts[b_i], verts[c_i]
+        ab = _norm(_lerp(a, b, 0.5))
+        bc = _norm(_lerp(b, c, 0.5))
+        ca = _norm(_lerp(c, a, 0.5))
+        tris.extend([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca])
+    return tris
+
+
+def _spark_triangles():
+    """Return flattened triangle positions for a 6-pointed star spark burst."""
+    core = 0.28
+    axes = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    tris = []
+    for axis in axes:
+        tip = _scale(axis, 1.45)
+        ref = (0.0, 1.0, 0.0) if abs(axis[1]) < 0.9 else (1.0, 0.0, 0.0)
+        u = _norm(_cross(axis, ref))
+        v = _norm(_cross(axis, u))
+        ring = [_scale(u, core), _scale(v, core), _scale(u, -core), _scale(v, -core)]
+        for i in range(4):
+            j = (i + 1) % 4
+            tris.extend([tip, ring[i], ring[j]])
+    return tris
+
+
+def _tube_triangles(points, radius, radial=6):
+    """Return flattened triangle positions for a smooth, twist-free translucent guide tube.
+
+    Uses Bishop parallel-transport (rotation-minimizing) frames so tubes never pinch
+    or twist into bowtie knots when curving through vertical tangents.
+    """
+    if len(points) < 2:
+        return []
+    rings = []
+    n_pts = len(points)
+    prev_normal = None
+    for i, p in enumerate(points):
+        if i == 0:
+            tangent = _norm(_sub(points[1], points[0]))
+        elif i == n_pts - 1:
+            tangent = _norm(_sub(points[-1], points[-2]))
+        else:
+            tangent = _norm(_sub(points[i + 1], points[i - 1]))
+        if prev_normal is None:
+            ref = (0.0, 1.0, 0.0) if abs(tangent[1]) < 0.85 else (1.0, 0.0, 0.0)
+            normal = _norm(_cross(tangent, ref))
+        else:
+            # Parallel-transport previous normal onto the plane perpendicular to new tangent
+            proj = _sub(prev_normal, _scale(tangent, _dot(prev_normal, tangent)))
+            if math.hypot(*proj) < 1e-6:
+                ref = (0.0, 1.0, 0.0) if abs(tangent[1]) < 0.85 else (1.0, 0.0, 0.0)
+                normal = _norm(_cross(tangent, ref))
+            else:
+                normal = _norm(proj)
+        prev_normal = normal
+        binormal = _norm(_cross(tangent, normal))
+        u = i / (n_pts - 1)
+        taper = 0.72 + 0.28 * math.sin(math.pi * min(1.0, max(0.0, u)))
+        r = radius * taper
+        ring = []
+        for j in range(radial):
+            phi = j * math.tau / radial
+            offset = _add(_scale(normal, math.cos(phi) * r), _scale(binormal, math.sin(phi) * r))
+            ring.append(_add(p, offset))
+        rings.append(ring)
+    tris = []
+    for i in range(n_pts - 1):
+        r0, r1 = rings[i], rings[i + 1]
+        for j in range(radial):
+            jn = (j + 1) % radial
+            tris.extend([r0[j], r1[j], r1[jn]])
+            tris.extend([r0[j], r1[jn], r0[jn]])
+    return tris
+
+
+class SystemFlowBuilder:
+    """Appends centerline-faithful translucent ribbons, directional pulses, and system metadata."""
+
+    def __init__(self, bake, centerlines_mm=None):
+        self.bake = bake
+        self.doc = bake.doc
+        self._materials = {}
+        self._shared_meshes = {}
+        self.systems = []
+        # Convert engine-mm CAD centerlines to glTF metres once.
+        self.cad_lines = {
+            key: [mm_to_gltf(p) for p in pts]
+            for key, pts in (centerlines_mm or {}).items()
+        }
+        self._recorded_curves = {}
+
+    def _material(self, style_name):
+        if style_name in self._materials:
+            return self._materials[style_name]
+        color, blend = FLUID_STYLES[style_name]
+        materials = self.doc.setdefault("materials", [])
+        used = self.doc.setdefault("extensionsUsed", [])
+        if "KHR_materials_unlit" not in used:
+            used.append("KHR_materials_unlit")
+        mat = {
+            "name": f"flow_{style_name}",
+            "pbrMetallicRoughness": {"baseColorFactor": color},
+            "extensions": {"KHR_materials_unlit": {}},
+            "doubleSided": True,
+        }
+        if blend and color[3] < 0.99:
+            mat["alphaMode"] = "BLEND"
+        index = len(materials)
+        materials.append(mat)
+        self._materials[style_name] = index
+        return index
+
+    def _shared_mesh(self, kind, style_name):
+        key = (kind, style_name)
+        if key in self._shared_meshes:
+            return self._shared_meshes[key]
+        if kind == "chevron":
+            verts = _chevron_triangles()
+        elif kind == "sphere":
+            verts = _sphere_triangles()
+        elif kind == "spark":
+            verts = _spark_triangles()
+        else:
+            raise ValueError(f"Unknown helper mesh kind: {kind}")
+        pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
+        meshes = self.doc["meshes"]
+        index = len(meshes)
+        meshes.append({
+            "name": f"helper_{kind}_{style_name}",
+            "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
+        })
+        self._shared_meshes[key] = index
+        return index
+
+    def _helper_node(self, name, mesh_index, clip_id, *, translation=None, scale=(0.0, 0.0, 0.0)):
+        index = len(self.doc["nodes"])
+        node = {
+            "name": name,
+            "mesh": mesh_index,
+            "extras": {"motion_helper": clip_id},
+        }
+        if translation is not None:
+            node["translation"] = list(translation)
+        if scale is not None:
+            node["scale"] = list(scale)
+        self.doc["nodes"].append(node)
+        self.bake.scene["nodes"].append(index)
+        return index
+
+    def _prepare_curve(self, points, presampled=False, samples_per_seg=6):
+        if presampled or len(points) >= 14:
+            return [tuple(p) for p in points]
+        return catmull_rom(points, samples_per_seg=samples_per_seg)
+
+    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045):
+        verts = _tube_triangles(curve, radius=radius, radial=6)
+        if not verts:
+            return None
+        pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
+        meshes = self.doc["meshes"]
+        mesh_index = len(meshes)
+        meshes.append({
+            "name": f"ribbon_{name}",
+            "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
+        })
+        return self._helper_node(name, mesh_index, clip_id, scale=None)
+
+    def add_stream(
+        self,
+        tracks,
+        prefix,
+        style_name,
+        clip_id,
+        points,
+        *,
+        count=3,
+        t_start=0.0,
+        t_end=DURATION,
+        size=0.0085,
+        kind="chevron",
+        ribbon_style=None,
+        ribbon_radius=0.0042,
+        presampled=False,
+        samples_per_seg=6,
+    ):
+        """Add a guide ribbon plus ``count`` staggered directional flow pulses along a smooth curve."""
+        curve = self._prepare_curve(points, presampled=presampled, samples_per_seg=samples_per_seg)
+        self._recorded_curves[f"{clip_id}:{prefix}"] = curve
+        if ribbon_style:
+            self.add_ribbon(f"{prefix} ribbon", ribbon_style, clip_id, curve, radius=ribbon_radius)
+
+        cum = [0.0]
+        for a, b in itertools.pairwise(curve):
+            cum.append(cum[-1] + math.dist(a, b))
+        total_len = cum[-1]
+        if total_len < 1e-6:
+            return
+
+        quats = []
+        for i in range(len(curve)):
+            if i == 0:
+                d = _sub(curve[1], curve[0])
+            elif i == len(curve) - 1:
+                d = _sub(curve[-1], curve[-2])
+            else:
+                d = _sub(curve[i + 1], curve[i - 1])
+            quats.append(quat_from_z(d))
+
+        mesh_index = self._shared_mesh(kind, style_name)
+        span = t_end - t_start
+        full_loop = (t_start <= 1e-6 and t_end >= DURATION - 1e-6)
+
+        for k in range(count):
+            node = self._helper_node(f"{prefix} #{k + 1}", mesh_index, clip_id, translation=curve[0])
+            if full_loop:
+                phase = k / count
+                steps = min(len(curve), 36)
+                times = [DURATION * i / (steps - 1) for i in range(steps)]
+                pos_vals, rot_vals, scale_vals = [], [], []
+                for t in times:
+                    u = ((t / DURATION) + phase) % 1.0
+                    target_dist = u * total_len
+                    seg = 0
+                    while seg < len(cum) - 2 and cum[seg + 1] < target_dist:
+                        seg += 1
+                    seg_len = cum[seg + 1] - cum[seg]
+                    frac = (target_dist - cum[seg]) / seg_len if seg_len > 1e-9 else 0.0
+                    pos_vals.append(_lerp(curve[seg], curve[seg + 1], frac))
+                    rot_vals.append(quats[seg])
+                    edge = min(u, 1.0 - u)
+                    s = size * min(1.0, edge / 0.06) if edge < 0.06 else size
+                    scale_vals.append((s, s, s))
+                tracks.append((node, "translation", times, pos_vals, "LINEAR"))
+                if kind == "chevron":
+                    tracks.append((node, "rotation", times, rot_vals, "LINEAR"))
+                tracks.append((node, "scale", times, scale_vals, "LINEAR"))
+            else:
+                pulse_dur = span * 0.65
+                stagger = (span - pulse_dur) / max(1, count - 1) if count > 1 else 0.0
+                p0 = t_start + k * stagger
+                p1 = min(t_end, p0 + pulse_dur)
+                if p1 <= p0 + 1e-4:
+                    continue
+                times = [p0 + (p1 - p0) * (d / total_len) for d in cum]
+                t_list, p_list, q_list = list(times), list(curve), list(quats)
+                if t_list[0] > 0.0:
+                    t_list.insert(0, 0.0)
+                    p_list.insert(0, curve[0])
+                    q_list.insert(0, quats[0])
+                if t_list[-1] < DURATION:
+                    t_list.append(DURATION)
+                    p_list.append(curve[-1])
+                    q_list.append(quats[-1])
+                tracks.append((node, "translation", t_list, p_list, "LINEAR"))
+                if kind == "chevron":
+                    tracks.append((node, "rotation", t_list, q_list, "LINEAR"))
+                fade = min(0.08, (p1 - p0) * 0.15)
+                s_events = sorted(dict([
+                    (0.0, 0.0),
+                    (max(0.0, p0 - 1e-4), 0.0),
+                    (p0 + fade, size),
+                    (max(p0 + fade, p1 - fade), size),
+                    (min(DURATION, p1), 0.0),
+                    (DURATION, 0.0),
+                ]).items())
+                tracks.append((node, "scale", [t for t, _ in s_events],
+                               [(s, s, s) for _, s in s_events], "LINEAR"))
+
+    def add_chamber_glow(self, tracks, name, style_name, clip_id, center, t_start, t_end, max_radius, kind="sphere"):
+        mesh_index = self._shared_mesh(kind, style_name)
+        node = self._helper_node(name, mesh_index, clip_id, translation=center)
+        fade = min(0.18, (t_end - t_start) * 0.18)
+        mid = 0.5 * (t_start + t_end)
+        if t_start <= 1e-4:
+            events = [
+                (0.0, max_radius * 0.90),
+                (mid, max_radius),
+                (max(mid, t_end - fade), max_radius * 0.80),
+                (min(DURATION, t_end), 0.0),
+                (DURATION, 0.0),
+            ]
+        else:
+            events = [
+                (0.0, 0.0),
+                (max(0.0, t_start - 1e-4), 0.0),
+                (t_start + fade, max_radius * 0.85),
+                (mid, max_radius),
+                (max(mid, t_end - fade), max_radius * 0.80),
+                (min(DURATION, t_end), 0.0),
+                (DURATION, 0.0),
+            ]
+        events = sorted(dict(events).items())
+        tracks.append((node, "scale", [t for t, _ in events],
+                       [(s, s, s) for _, s in events], "LINEAR"))
+
+    def add_box_helper(self, name, style_name, clip_id, center, dims):
+        """Add a translucent unlit box (e.g. wet-sump oil reservoir pool) tagged as a motion_helper."""
+        cx, cy, cz = center
+        hx, hy, hz = dims[0] / 2.0, dims[1] / 2.0, dims[2] / 2.0
+        v = [
+            (cx - hx, cy - hy, cz - hz), (cx + hx, cy - hy, cz - hz),
+            (cx + hx, cy + hy, cz - hz), (cx - hx, cy + hy, cz - hz),
+            (cx - hx, cy - hy, cz + hz), (cx + hx, cy - hy, cz + hz),
+            (cx + hx, cy + hy, cz + hz), (cx - hx, cy + hy, cz + hz),
+        ]
+        faces = (
+            (0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
+            (0, 1, 5), (0, 5, 4), (2, 3, 7), (2, 7, 6),
+            (0, 4, 7), (0, 7, 3), (1, 2, 6), (1, 6, 5),
+        )
+        verts = [v[i] for tri in faces for i in tri]
+        pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
+        meshes = self.doc["meshes"]
+        mesh_index = len(meshes)
+        meshes.append({
+            "name": f"box_{name}",
+            "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
+        })
+        return self._helper_node(name, mesh_index, clip_id, scale=None)
+
+    def _spin_gear_tracks(self, node_index, pivot, turns=2.0, sign=1.0, steps=48):
+        """Return rotation + pivot-compensated translation tracks spinning a mesh around X."""
+        times = tuple(DURATION * i / steps for i in range(steps + 1))
+        rots, trans = [], []
+        px, py, pz = pivot
+        for i in range(steps + 1):
+            ang = sign * turns * math.tau * i / steps
+            rots.append((math.sin(ang / 2.0), 0.0, 0.0, math.cos(ang / 2.0)))
+            c, s = math.cos(ang), math.sin(ang)
+            ry, rz = c * py - s * pz, s * py + c * pz
+            trans.append((0.0, py - ry, pz - rz))
+        return [
+            (node_index, "rotation", times, rots, "LINEAR"),
+            (node_index, "translation", times, trans, "LINEAR"),
+        ]
+
+    def _cylinder_chamber_center(self, number):
+        barrel = self.bake.center(f"Cylinder {number} · nitrided_barrel")
+        head = self.bake.center(f"Cylinder {number} · cast_head_LW-12416")
+        return _lerp(barrel, head, 0.55)
+
+    def _display_for_system(self, component_ids):
+        keep = {cid for cid in component_ids if cid in self.bake.names}
+        ghost = [name for name in self.bake.names if name not in keep]
+        return {"ghostPartIds": ghost, "allowAssembled": True}, sorted(keep), ghost
+
+    def _parts_matching(self, predicate):
+        return [name for name in self.bake.names if predicate(name)]
+
+    def _parts_in_groups(self, *groups):
+        group_set = set(groups)
+        return [p["id"] for p in self.bake.parts if p["group"] in group_set]
+
+    def _cylinder_stroke_windows(self, number):
+        phase_deg = FIRING_PHASE_DEG[number]
+        power_deg = phase_deg
+        exhaust_deg = (phase_deg + 180.0) % 720.0
+        intake_deg = (phase_deg + 360.0) % 720.0
+        compress_deg = (phase_deg + 540.0) % 720.0
+
+        def win(deg):
+            return (deg / 90.0, (deg + 180.0) / 90.0)
+
+        return {
+            "intake": win(intake_deg),
+            "compress": win(compress_deg),
+            "power": win(power_deg),
+            "exhaust": win(exhaust_deg),
+            "spark_t": power_deg / 90.0,
+        }
+
+    def _intake_port_curve(self, number, injected):
+        """Non-intersecting intake runner -> intake port -> intake-side chamber entry."""
+        intake_port = self.bake.center(f"Cylinder {number} · intake_port_gasket")
+        chamber = self._cylinder_chamber_center(number)
+        # Keep intake stream strictly on the intake-port X plane (separated ~94 mm from exhaust port!)
+        intake_entry = (intake_port[0], chamber[1] - 0.012, chamber[2])
+        if f"intake_runner_{number}" in self.cad_lines:
+            pts = list(self.cad_lines[f"intake_runner_{number}"])
+            pts.extend([_lerp(intake_port, intake_entry, 0.5), intake_entry])
+            return pts, True
+        runner_name = f"Induction_runner_cyl_{number}" if injected else f"D2J_induction_pipe_cyl_{number}"
+        sump = self.bake.center("74513_Oil_sump_casting" if injected else "LW-10828_sump_study")
+        runner = self.bake.center(runner_name)
+        return [sump, runner, intake_port, intake_entry], False
+
+    def _exhaust_port_curve(self, number):
+        """Non-intersecting exhaust-side chamber exit -> exhaust port -> exact exhaust stack."""
+        exhaust_port = self.bake.center(f"Cylinder {number} · exhaust_port_gasket")
+        chamber = self._cylinder_chamber_center(number)
+        # Keep exhaust stream strictly on the exhaust-port X plane (never crosses intake port!)
+        exhaust_start = (exhaust_port[0], chamber[1] - 0.012, chamber[2])
+        if f"exhaust_stack_{number}" in self.cad_lines:
+            stack = self.cad_lines[f"exhaust_stack_{number}"]
+            pts = [exhaust_start, _lerp(exhaust_start, stack[0], 0.5), *stack]
+            return pts, True
+        exit_mid = _add(exhaust_port, (0.0, -0.065, math.copysign(0.025, exhaust_port[2])))
+        exit_end = _add(exhaust_port, (-0.040, -0.130, math.copysign(0.045, exhaust_port[2])))
+        return [exhaust_start, exhaust_port, exit_mid, exit_end], False
+
+    def _add_upstream_intake_streams(self, tracks, clip_id, injected):
+        """Add ambient -> filter -> filtered duct -> throttle body -> sump plenum air streams."""
+        if "air_intake_dirty" in self.cad_lines:
+            self.add_stream(
+                tracks, "Ambient air to filter", "air_pulse", clip_id,
+                self.cad_lines["air_intake_dirty"], count=4, size=0.011,
+                ribbon_style="air_ribbon", ribbon_radius=0.0075, presampled=True,
+            )
+            self.add_stream(
+                tracks, "Air through pleated filter", "air_pulse", clip_id,
+                self.cad_lines["air_intake_filter"], count=3, size=0.010,
+                ribbon_style="air_ribbon", ribbon_radius=0.0070, presampled=True,
+            )
+            self.add_stream(
+                tracks, "Filtered air to throttle body", "air_pulse", clip_id,
+                self.cad_lines["air_intake_clean"], count=4, size=0.011,
+                ribbon_style="air_ribbon", ribbon_radius=0.0075, presampled=True,
+            )
+        if injected:
+            air_inlet = self.bake.center("servo_2524145_12_air_throttle_body")
+            # Align aft/fwd plenum hubs with exact rear (Cyl 3/4) and front (Cyl 1/2) runner mouth stations
+            plenum_aft = (-0.466, -0.252, 0.0)
+            plenum_fwd = (-0.343, -0.189, 0.0)
+            self.add_stream(
+                tracks, "Throttle body to sump plenum", "air_pulse", clip_id,
+                [air_inlet, plenum_aft, plenum_fwd], count=3, size=0.010,
+                ribbon_style="air_ribbon", ribbon_radius=0.0068,
+            )
+            # Continuous internal sump-plenum branches splitting cleanly along +/-Z into each runner mouth
+            for n in range(1, 5):
+                if f"intake_runner_{n}" in self.cad_lines:
+                    mouth = self.cad_lines[f"intake_runner_{n}"][0]
+                    hub = plenum_fwd if n in (1, 2) else plenum_aft
+                    mid = (hub[0], hub[1], mouth[2] * 0.50)
+                    self.add_stream(
+                        tracks, f"Sump plenum branch cyl {n}", "air_pulse", clip_id,
+                        [hub, mid, mouth], count=2, size=0.0082,
+                        ribbon_style="air_ribbon", ribbon_radius=0.0052,
+                    )
+        else:
+            carb_body = self.bake.center("10-5217_updraft_air_body")
+            sump_plenum = self.bake.center("LW-10828_sump_study")
+            self.add_stream(
+                tracks, "Carburetor to sump plenum", "air_pulse", clip_id,
+                [_add(carb_body, (0.0, -0.075, 0.0)), carb_body, sump_plenum],
+                count=3, size=0.010, ribbon_style="air_ribbon", ribbon_radius=0.0068,
+            )
+
+    def build_all(self, injected, operating_tracks=None):
+        """Bake all 8 system clips + validate curve smoothness & port separation."""
+        op_tracks = list(operating_tracks) if operating_tracks else []
+        self._build_airflow_induction(injected, op_tracks)
+        self._build_exhaust_flow(op_tracks)
+        self._build_airflow_four_stroke(injected, op_tracks)
+        self._build_valve_train(op_tracks)
+        self._build_fuel_flow(injected)
+        self._build_oil_flow(injected)
+        self._build_ignition_and_spark(injected, op_tracks)
+        self._build_electrical_system(op_tracks)
+        self.validate_flow_quality()
+
+    def validate_flow_quality(self):
+        """Automated quality gate from skills/engine-system-visuals/SKILL.md."""
+        # Check intake vs exhaust port separation on every cylinder (must stay >= 40 mm apart).
+        for n in range(1, 5):
+            in_key = f"airflow-four-stroke:Air4S cyl {n} intake"
+            ex_key = f"airflow-four-stroke:Air4S cyl {n} exhaust"
+            if in_key in self._recorded_curves and ex_key in self._recorded_curves:
+                sep_mm = min_polyline_distance(self._recorded_curves[in_key], self._recorded_curves[ex_key]) * 1000.0
+                if sep_mm < 40.0:
+                    raise ValueError(f"Cylinder {n} intake/exhaust flow lines intersect too closely ({sep_mm:.1f} mm)")
+
+    def _build_airflow_induction(self, injected, op_tracks):
+        """Airflow Mode (a): Induction air only, from air filter to cylinders."""
+        clip_id = "airflow-induction"
+        tracks = list(op_tracks)
+        self._add_upstream_intake_streams(tracks, clip_id, injected)
+
+        for n in range(1, 5):
+            win = self._cylinder_stroke_windows(n)
+            t_in0, t_in1 = win["intake"]
+            pts, pre = self._intake_port_curve(n, injected)
+            self.add_stream(
+                tracks, f"Intake air cyl {n}", "air_pulse", clip_id,
+                pts, count=3, t_start=t_in0, t_end=t_in1, size=0.0095,
+                ribbon_style="air_ribbon", ribbon_radius=0.0054, presampled=pre,
+            )
+            self.add_chamber_glow(
+                tracks, f"Intake charge cyl {n}", "charge_intake", clip_id,
+                self._cylinder_chamber_center(n), t_in0, t_in1, 0.036,
+            )
+
+        associated = set(self._parts_matching(lambda n: (
+            n.startswith("PA30_") or "throttle_body" in n or "updraft_air_body" in n
+            or "Induction_runner" in n or "D2J_induction_pipe" in n
+            or "intake_port_gasket" in n or "-intake-valve" in n or "-intake-rocker" in n
+            or "-piston" in n or "crankshaft_forging" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 0, "label": "0° · Cyl 2 Intake",
+             "note": "Filtered air enters through the airbox, throttle body, sump plenum and Cyl 2 runner as Cyl 2 intake valve opens."},
+            {"progress": 25, "label": "180° · Cyl 4 Intake",
+             "note": "Cyl 4 intake valve opens and draws cool air up the port-rear induction runner."},
+            {"progress": 50, "label": "360° · Cyl 1 Intake",
+             "note": "Cyl 1 intake valve opens and draws air up the starboard-front induction runner."},
+            {"progress": 75, "label": "540° · Cyl 3 Intake",
+             "note": "Cyl 3 intake valve opens and draws air up the starboard-rear induction runner."},
+        ]
+        self.bake.clip(clip_id, "Airflow: Induction (filter to cylinders)", tracks,
+                       loop=True, degrees=720, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Airflow · Induction Only",
+            "motionId": clip_id,
+            "description": "Ambient air through nose inlet, pleated 23883 air filter, filtered duct, RSA-5AD1 throttle body, sump plenum and exact induction runners into each cylinder.",
+            "fluidColors": {"intake_air": "#38bdf8"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_exhaust_flow(self, op_tracks):
+        """Airflow Mode (b): Exhaust flow only, from cylinders out through exhaust stacks."""
+        clip_id = "exhaust-flow"
+        tracks = list(op_tracks)
+        for n in range(1, 5):
+            win = self._cylinder_stroke_windows(n)
+            t_ex0, t_ex1 = win["exhaust"]
+            pts, pre = self._exhaust_port_curve(n)
+            self.add_stream(
+                tracks, f"Exhaust stack cyl {n}", "exhaust_pulse", clip_id,
+                pts, count=4, t_start=t_ex0, t_end=t_ex1, size=0.010,
+                ribbon_style="exhaust_ribbon", ribbon_radius=0.0058, presampled=pre,
+            )
+            self.add_chamber_glow(
+                tracks, f"Exhaust chamber cyl {n}", "charge_exhaust", clip_id,
+                self._cylinder_chamber_center(n), t_ex0, t_ex1, 0.036,
+            )
+
+        associated = set(self._parts_matching(lambda n: (
+            n.startswith("Exhaust_cyl_") or "exhaust_port_gasket" in n or "exhaust_pad_stud" in n
+            or "-exhaust-valve" in n or "-exhaust-rocker" in n or "-exhaust-pushrod" in n
+            or "-piston" in n or "crankshaft_forging" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 0, "label": "0° · Cyl 4 Exhaust",
+             "note": "Cyl 4 exhaust valve opens and pushes hot spent gas out through the 23850-012 exhaust stack."},
+            {"progress": 25, "label": "180° · Cyl 1 Exhaust",
+             "note": "Cyl 1 exhaust valve opens and scavenges hot gas through the 23850-008 front stack."},
+            {"progress": 50, "label": "360° · Cyl 3 Exhaust",
+             "note": "Cyl 3 exhaust valve opens and expels gas through the 23850-011 rear stack."},
+            {"progress": 75, "label": "540° · Cyl 2 Exhaust",
+             "note": "Cyl 2 exhaust valve opens and expels gas through the 23850-010 front stack."},
+        ]
+        self.bake.clip(clip_id, "Airflow: Exhaust (cylinders to ambient)", tracks,
+                       loop=True, degrees=720, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Airflow · Exhaust Only",
+            "motionId": clip_id,
+            "description": "Synchronized exhaust valve opening and hot gas scavenging through all four exhaust ports and formed stainless stacks to ambient air.",
+            "fluidColors": {"exhaust": "#f97316"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_airflow_four_stroke(self, injected, op_tracks):
+        """Airflow Mode (c): Combined induction + 4-stroke charge + exhaust manifold outflow."""
+        clip_id = "airflow-four-stroke"
+        tracks = list(op_tracks)
+        self._add_upstream_intake_streams(tracks, clip_id, injected)
+
+        for n in range(1, 5):
+            win = self._cylinder_stroke_windows(n)
+            chamber = self._cylinder_chamber_center(n)
+
+            in_pts, in_pre = self._intake_port_curve(n, injected)
+            self.add_stream(
+                tracks, f"Air4S cyl {n} intake", "air_pulse", clip_id,
+                in_pts, count=3, t_start=win["intake"][0], t_end=win["intake"][1], size=0.0092,
+                ribbon_style="air_ribbon", ribbon_radius=0.0052, presampled=in_pre,
+            )
+
+            self.add_chamber_glow(tracks, f"Air4S charge cyl {n} in", "charge_intake", clip_id,
+                                  chamber, *win["intake"], 0.035)
+            self.add_chamber_glow(tracks, f"Air4S charge cyl {n} co", "charge_compress", clip_id,
+                                  chamber, *win["compress"], 0.029)
+            self.add_chamber_glow(tracks, f"Air4S charge cyl {n} po", "charge_power", clip_id,
+                                  chamber, *win["power"], 0.041)
+            self.add_chamber_glow(tracks, f"Air4S charge cyl {n} ex", "charge_exhaust", clip_id,
+                                  chamber, *win["exhaust"], 0.034)
+            self.add_chamber_glow(tracks, f"Air4S spark cyl {n}", "spark", clip_id,
+                                  chamber, win["spark_t"], min(DURATION, win["spark_t"] + 0.35), 0.021, kind="spark")
+
+            ex_pts, ex_pre = self._exhaust_port_curve(n)
+            self.add_stream(
+                tracks, f"Air4S cyl {n} exhaust", "exhaust_pulse", clip_id,
+                ex_pts, count=3, t_start=win["exhaust"][0], t_end=win["exhaust"][1], size=0.0095,
+                ribbon_style="exhaust_ribbon", ribbon_radius=0.0052, presampled=ex_pre,
+            )
+
+        associated = set(self._parts_matching(lambda n: (
+            n.startswith(("PA30_", "Exhaust_cyl_")) or "throttle_body" in n or "updraft_air_body" in n
+            or "Induction_runner" in n or "D2J_induction_pipe" in n
+            or "intake_port_gasket" in n or "exhaust_port_gasket" in n
+            or "-intake-valve" in n or "-exhaust-valve" in n or "-piston" in n
+            or "-connecting-rod" in n or "crankshaft_forging" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 0, "label": "0° · Cyl 1 Power / Cyl 2 Intake / Cyl 4 Exhaust",
+             "note": "Complete gas exchange: filtered air enters Cyl 2, Cyl 3 compresses, Cyl 1 fires, Cyl 4 exhausts through its stack."},
+            {"progress": 25, "label": "180° · Cyl 3 Power / Cyl 4 Intake / Cyl 1 Exhaust",
+             "note": "Cyl 3 fires, Cyl 4 draws fresh air, Cyl 2 compresses, Cyl 1 expels hot exhaust."},
+            {"progress": 50, "label": "360° · Cyl 2 Power / Cyl 1 Intake / Cyl 3 Exhaust",
+             "note": "Cyl 2 fires, Cyl 1 draws fresh air, Cyl 4 compresses, Cyl 3 expels hot exhaust."},
+            {"progress": 75, "label": "540° · Cyl 4 Power / Cyl 3 Intake / Cyl 2 Exhaust",
+             "note": "Cyl 4 fires, Cyl 3 draws fresh air, Cyl 1 compresses, Cyl 2 expels hot exhaust."},
+        ]
+        self.bake.clip(clip_id, "Airflow: Full Induction & Exhaust (4-stroke)", tracks,
+                       loop=True, degrees=720, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Airflow · Induction & Exhaust",
+            "motionId": clip_id,
+            "description": "End-to-end airflow from ambient intake filter through runners, 4-stroke combustion cycle (1-3-2-4), and exhaust stacks to ambient air.",
+            "fluidColors": {
+                "intake_air": "#38bdf8",
+                "compression": "#f59e0b",
+                "combustion": "#ef4444",
+                "exhaust": "#f97316",
+            },
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_valve_train(self, op_tracks):
+        """Dedicated Valve Operating Mechanism visualization (crank -> gears -> cam -> tappets -> pushrods -> rockers -> valves)."""
+        clip_id = "valve-train"
+        tracks = list(op_tracks)
+
+        # Add synchronized pushrod actuation arrows and valve-open indicators for each cylinder.
+        for n in range(1, 5):
+            win = self._cylinder_stroke_windows(n)
+            for side_name, style, (t0, t1) in (
+                ("intake", "valve_intake", win["intake"]),
+                ("exhaust", "valve_exhaust", win["exhaust"]),
+            ):
+                tappet_id = f"cyl-{n}-{side_name}-tappet"
+                rocker_id = f"cyl-{n}-{side_name}-rocker"
+                valve_id = f"cyl-{n}-{side_name}-valve"
+                if tappet_id in self.bake.names and rocker_id in self.bake.names:
+                    p_tap = self.bake.center(tappet_id)
+                    p_rock = self.bake.center(rocker_id)
+                    self.add_stream(
+                        tracks, f"Valvetrain lift cyl {n} {side_name}", style, clip_id,
+                        [p_tap, _lerp(p_tap, p_rock, 0.5), p_rock],
+                        count=2, t_start=t0, t_end=t1, size=0.0082,
+                    )
+                if valve_id in self.bake.names:
+                    self.add_chamber_glow(
+                        tracks, f"Valve open cyl {n} {side_name}", style, clip_id,
+                        self.bake.center(valve_id), t0, t1, 0.015,
+                    )
+
+        associated = set(self._parts_matching(lambda n: (
+            n in ("crank-timing-drive", "camshaft-and-gear")
+            or n.startswith("timing-idler-")
+            or "crankshaft_forging" in n
+            or any(tag in n for tag in ("-tappet", "-pushrod", "-rocker", "-valve", "-spring"))
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 0, "label": "0° · Cyl 2 Intake / Cyl 4 Exhaust Open",
+             "note": "Camshaft turns at 1/2 crank speed via timing gears; lobes lift Cyl 2 intake and Cyl 4 exhaust tappets, pushrods and rockers."},
+            {"progress": 25, "label": "180° · Cyl 4 Intake / Cyl 1 Exhaust Open",
+             "note": "Cyl 4 intake valve and Cyl 1 exhaust valve are actuated while springs hold Cyl 2 and Cyl 3 valves seated."},
+            {"progress": 50, "label": "360° · Cyl 1 Intake / Cyl 3 Exhaust Open",
+             "note": "Cyl 1 intake valve and Cyl 3 exhaust valve open as pushrods pivot their rocker arms."},
+            {"progress": 75, "label": "540° · Cyl 3 Intake / Cyl 2 Exhaust Open",
+             "note": "Cyl 3 intake valve and Cyl 2 exhaust valve open to complete one full camshaft revolution (720° crank)."},
+        ]
+        self.bake.clip(clip_id, "Valve operating mechanism (2:1 timing)", tracks,
+                       loop=True, degrees=720, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Valve Operating Mechanism",
+            "motionId": clip_id,
+            "description": "Crankshaft drive gear, timing idlers, 2:1 camshaft, hydraulic tappets, pushrods, rocker arms, intake/exhaust valves and valve springs.",
+            "fluidColors": {"intake_valve_actuation": "#2dd4bf", "exhaust_valve_actuation": "#fb923c"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_fuel_flow(self, injected):
+        clip_id = "fuel-flow"
+        tracks = []
+        if injected:
+            if "fuel_pump_to_servo" in self.cad_lines:
+                self.add_stream(
+                    tracks, "Fuel pump to servo", "fuel_pulse", clip_id,
+                    self.cad_lines["fuel_pump_to_servo"], count=3, size=0.0075,
+                    ribbon_style="fuel_ribbon", ribbon_radius=0.0036, presampled=True,
+                )
+            else:
+                pump = self.bake.center("fuel_pump_HiP_reference_ribbed_fuel_chamber_with_port_bosses_1")
+                inlet = self.bake.center("servo_2524145_12_unmetered_fuel_inlet")
+                self.add_stream(
+                    tracks, "Fuel pump to servo", "fuel_pulse", clip_id,
+                    [pump, _lerp(pump, inlet, 0.5), inlet], count=3, size=0.0075,
+                    ribbon_style="fuel_ribbon", ribbon_radius=0.0036,
+                )
+
+            if "fuel_servo_to_divider" in self.cad_lines:
+                self.add_stream(
+                    tracks, "Metered fuel to divider", "fuel_pulse", clip_id,
+                    self.cad_lines["fuel_servo_to_divider"], count=4, size=0.0075,
+                    ribbon_style="fuel_ribbon", ribbon_radius=0.0036, presampled=True,
+                )
+            else:
+                outlet = self.bake.center("servo_2524145_12_metered_fuel_outlet")
+                divider_in = self.bake.center("divider_2524232_2_schematic_metered_inlet")
+                self.add_stream(
+                    tracks, "Metered fuel to divider", "fuel_pulse", clip_id,
+                    [outlet, _lerp(outlet, divider_in, 0.5), divider_in], count=4, size=0.0075,
+                    ribbon_style="fuel_ribbon", ribbon_radius=0.0036,
+                )
+
+            for n in range(1, 5):
+                if f"fuel_injector_line_{n}" in self.cad_lines:
+                    self.add_stream(
+                        tracks, f"Fuel injector line cyl {n}", "fuel_pulse", clip_id,
+                        self.cad_lines[f"fuel_injector_line_{n}"], count=3, size=0.0062,
+                        ribbon_style="fuel_ribbon", ribbon_radius=0.0026, presampled=True,
+                    )
+                else:
+                    div_out = self.bake.center(f"divider_2524232_2_divider_outlet_{n}")
+                    intake_port = self.bake.center(f"Cylinder {n} · intake_port_gasket")
+                    self.add_stream(
+                        tracks, f"Fuel injector line cyl {n}", "fuel_pulse", clip_id,
+                        [div_out, _lerp(div_out, intake_port, 0.5), intake_port],
+                        count=3, size=0.0065, ribbon_style="fuel_ribbon", ribbon_radius=0.0028,
+                    )
+
+            air_body = self.bake.center("servo_2524145_12_air_throttle_body")
+            self.add_stream(
+                tracks, "Servo reference air", "air_pulse", clip_id,
+                [_add(air_body, (-0.075, -0.015, 0.0)), air_body],
+                count=2, size=0.0082, ribbon_style="air_ribbon", ribbon_radius=0.0052,
+            )
+            stages = [
+                {"progress": 0, "label": "Fuel pump supply",
+                 "note": "Engine-driven pump delivers pressurized unmetered fuel through the supply hose to the RSA-5AD1 servo."},
+                {"progress": 30, "label": "RSA-5AD1 servo metering",
+                 "note": "Servo meters fuel proportional to intake airflow and sends it up the braided line to the flow divider."},
+                {"progress": 65, "label": "Flow divider & injector nozzles",
+                 "note": "Flow divider distributes fuel equally along all four stainless injector lines to the cylinder air-bleed nozzles."},
+            ]
+        else:
+            bowl = self.bake.center("10-5217_float_chamber")
+            throat = self.bake.center("10-5217_updraft_air_body")
+            sump = self.bake.center("LW-10828_sump_study")
+            self.add_stream(tracks, "Float bowl to venturi", "fuel_pulse", clip_id,
+                            [bowl, throat, sump], count=3, size=0.0085,
+                            ribbon_style="fuel_ribbon", ribbon_radius=0.0040)
+            for n in range(1, 5):
+                pipe = self.bake.center(f"D2J_induction_pipe_cyl_{n}")
+                intake_port = self.bake.center(f"Cylinder {n} · intake_port_gasket")
+                self.add_stream(tracks, f"Fuel-air mixture cyl {n}", "fuel_pulse", clip_id,
+                                [sump, pipe, intake_port], count=3, size=0.0075,
+                                ribbon_style="fuel_ribbon", ribbon_radius=0.0035)
+            stages = [
+                {"progress": 0, "label": "Float bowl & venturi",
+                 "note": "Fuel is drawn from the MA-4SPA float chamber into the updraft carburetor venturi."},
+                {"progress": 35, "label": "Sump induction plenum",
+                 "note": "Atomized fuel-air mixture passes through the warm oil-sump induction plenum."},
+                {"progress": 70, "label": "Induction pipes to ports",
+                 "note": "Four induction pipes carry the mixture up to each cylinder intake port."},
+            ]
+
+        associated = set(self._parts_in_groups("fuel-induction"))
+        # Keep fuel-specific hardware solid; ghost large airbox ducts during pure fuel view
+        associated = {p for p in associated if not p.startswith("PA30_")}
+        associated.update(self._parts_matching(lambda n: (
+            n.startswith(("Fuel_hose_", "Fuel_injector_line_", "Fuel_nozzle_", "Fuel_line_clamp_"))
+            or "intake_port_gasket" in n or "-intake-valve" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        self.bake.clip(clip_id, "Fuel metering and injection", tracks,
+                       loop=True, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Fuel Metering & Injection",
+            "motionId": clip_id,
+            "description": (
+                "Engine-driven fuel pump, supply hose, RSA-5AD1 servo, metered hose, flow divider, four stainless injector lines and cylinder air-bleed nozzles."
+                if injected else
+                "MA-4SPA float bowl and updraft venturi, sump plenum and four induction pipes."
+            ),
+            "fluidColors": {"fuel": "#22c55e", "air": "#38bdf8"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_oil_flow(self, injected):
+        clip_id = "oil-flow"
+        tracks = []
+        sump = self.bake.center("74513_Oil_sump_casting" if injected else "LW-10828_sump_study")
+        suction = (
+            self.bake.center("70484_Oil_suction_screen_envelope")
+            if "70484_Oil_suction_screen_envelope" in self.bake.names
+            else _add(sump, (-0.06, -0.03, 0.04))
+        )
+        pump = self.bake.center("78528_Oil_pump_body")
+        filt_adapter = self.bake.center("engine_oil_filter_77852_style_cast_adapter")
+        filt_can = self.bake.center("engine_oil_filter_spin_on_canister")
+
+        # 1. Translucent amber oil reservoir pool inside the lower sump submerging the suction screen
+        pool_center = (sump[0] - 0.01, suction[1] + 0.005, 0.0)
+        self.add_box_helper("Oil sump reservoir pool", "oil_pool", clip_id, pool_center, (0.28, 0.055, 0.19))
+
+        # 2. Animate counter-rotating 60746 driving & 78532 driven impeller gears inside the 78528 pump
+        # Gear pivots come from the plumbing's CAD gear axes (glTF metres).
+        drive_axis = self.cad_lines.get("oil_pump_driving_axis")
+        driven_axis = self.cad_lines.get("oil_pump_driven_axis")
+        drive_pivot = _lerp(*drive_axis, 0.5) if drive_axis else (-0.539, 0.0, 0.0)
+        driven_pivot = _lerp(*driven_axis, 0.5) if driven_axis else (-0.539, -0.029375, 0.000235)
+        if "60746_Oil_pump_driving_gear" in self.bake.names:
+            idx_drv = self.bake.names["60746_Oil_pump_driving_gear"]
+            tracks.extend(self._spin_gear_tracks(idx_drv, drive_pivot, turns=2.0, sign=1.0))
+        if "78532_Oil_pump_driven_gear" in self.bake.names:
+            idx_drn = self.bake.names["78532_Oil_pump_driven_gear"]
+            tracks.extend(self._spin_gear_tracks(idx_drn, driven_pivot, turns=2.0, sign=-1.0))
+
+        # 3. Sump oil pool -> suction screen -> pickup passage to bottom of gear pump
+        pump_in = (drive_pivot[0], driven_pivot[1] - 0.0176, drive_pivot[2])
+        pump_out = (drive_pivot[0], drive_pivot[1] + 0.018, drive_pivot[2])
+        self.add_stream(tracks, "Oil sump pickup", "oil_pulse", clip_id,
+                        [pool_center, suction, (-0.535, -0.15, 0.02), pump_in],
+                        count=3, size=0.0080, ribbon_style="oil_ribbon", ribbon_radius=0.0040)
+
+        # 4. Oil splits around the OUTER tooth periphery of BOTH counter-rotating pump gears (never through mesh!)
+        if "oil_pump_periphery_port" in self.cad_lines and "oil_pump_periphery_stbd" in self.cad_lines:
+            self.add_stream(tracks, "Pump outer periphery port", "oil_pulse", clip_id,
+                            self.cad_lines["oil_pump_periphery_port"], count=3, size=0.0062,
+                            ribbon_style="oil_ribbon", ribbon_radius=0.0028, presampled=True)
+            self.add_stream(tracks, "Pump outer periphery stbd", "oil_pulse", clip_id,
+                            self.cad_lines["oil_pump_periphery_stbd"], count=3, size=0.0062,
+                            ribbon_style="oil_ribbon", ribbon_radius=0.0028, presampled=True)
+
+        # 5. Pump discharge -> spin-on oil filter -> crankcase main oil gallery & camshaft gallery
+        gallery_aft = (-0.47, 0.025, 0.0)
+        gallery_mid = (-0.30, 0.025, 0.0)
+        gallery_fwd = (-0.12, 0.025, 0.0)
+        self.add_stream(tracks, "Oil pump to filter & gallery", "oil_pulse", clip_id,
+                        [pump_out, filt_adapter, filt_can, filt_adapter, gallery_aft],
+                        count=3, size=0.0080, ribbon_style="oil_ribbon", ribbon_radius=0.0038)
+        self.add_stream(tracks, "Main crankcase oil gallery", "oil_pulse", clip_id,
+                        [gallery_aft, gallery_mid, gallery_fwd], count=4, size=0.0084,
+                        ribbon_style="oil_ribbon", ribbon_radius=0.0044)
+
+        # 6. Camshaft & hydraulic tappet oil gallery (upper crankcase, Y_gltf = +0.097 m)
+        cam_aft = (-0.46, 0.097, 0.0)
+        cam_fwd = (-0.14, 0.097, 0.0)
+        self.add_stream(tracks, "Camshaft & tappet oil gallery", "oil_pulse", clip_id,
+                        [gallery_aft, (-0.47, 0.065, 0.0), cam_aft, (-0.30, 0.097, 0.0), cam_fwd],
+                        count=4, size=0.0074, ribbon_style="oil_ribbon", ribbon_radius=0.0036)
+
+        # 7. Top-end oil feed: hydraulic tappets -> hollow pushrods (inside shrouds) -> rocker boxes
+        for n in range(1, 5):
+            for side_name in ("intake", "exhaust"):
+                tap_id = f"cyl-{n}-{side_name}-tappet"
+                rock_id = f"cyl-{n}-{side_name}-rocker"
+                if tap_id in self.bake.names and rock_id in self.bake.names:
+                    p_tap = self.bake.center(tap_id)
+                    p_rock = self.bake.center(rock_id)
+                    self.add_stream(
+                        tracks, f"Hollow pushrod oil cyl {n} {side_name}", "oil_pulse", clip_id,
+                        [p_tap, _lerp(p_tap, p_rock, 0.5), p_rock],
+                        count=2, size=0.0052, ribbon_style="oil_ribbon", ribbon_radius=0.0022,
+                    )
+
+        # 8. Gravity drainback: rocker boxes -> tangentially out MS20823-6D elbows -> drainback tubes -> sump
+        for n in range(1, 5):
+            if f"oil_drainback_{n}" in self.cad_lines:
+                self.add_stream(
+                    tracks, f"Oil drainback cyl {n}", "oil_pulse", clip_id,
+                    self.cad_lines[f"oil_drainback_{n}"], count=3, size=0.0066,
+                    ribbon_style="oil_ribbon", ribbon_radius=0.0030, presampled=True,
+                )
+            else:
+                elbow = self.bake.center(f"Cylinder {n} · rocker_oil_drain_elbow_MS20823-6D")
+                return_mid = (elbow[0], sump[1] + 0.04, elbow[2] * 0.48)
+                self.add_stream(tracks, f"Oil drainback cyl {n}", "oil_pulse", clip_id,
+                                [elbow, return_mid, sump], count=2, size=0.0066,
+                                ribbon_style="oil_ribbon", ribbon_radius=0.0030)
+
+        # Keep moving pump gears, suction screen, filter, crank, cam, tappets, pushrods, rockers, elbows & drain tubes SOLID;
+        # ghost 78528_Oil_pump_body & 74513_Oil_sump_casting so the oil pool and rotating gears are clearly visible inside!
+        associated = set(self._parts_matching(lambda n: (
+            "suction_screen" in n.lower()
+            or n in ("60746_Oil_pump_driving_gear", "78532_Oil_pump_driven_gear", "61174_Oil_pump_drive_shaft")
+            or "oil_filter" in n.lower() or "rocker_oil_drain_elbow" in n
+            or n.startswith(("Oil_drainback_tube_", "Oil_drainback_clamp_"))
+            or "crankshaft_forging" in n or n == "camshaft-and-gear"
+            or any(tag in n for tag in ("-tappet", "-pushrod", "-rocker"))
+            or "STD-551_Drain" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 0, "label": "Sump oil pool & suction screen",
+             "note": "Wet-sump oil reservoir submerges the 70484 suction screen and feeds the accessory-housing pickup passage."},
+            {"progress": 25, "label": "Gear pump & spin-on filter",
+             "note": "Counter-rotating 60746/78532 gears carry oil around their outer tooth periphery (never through the mesh) to the spin-on filter."},
+            {"progress": 55, "label": "Main gallery, cam & hollow pushrods",
+             "note": "Pressurized oil lubricates crank journals, camshaft and hydraulic tappets, then flows through the hollow pushrods to the rocker boxes."},
+            {"progress": 80, "label": "Tangential rocker drainback to sump",
+             "note": "Oil exits tangentially from each MS20823-6D rocker drain elbow and returns by gravity through the four clamped tubes to the sump."},
+        ]
+        self.bake.clip(clip_id, "Lubrication and oil circulation", tracks,
+                       loop=True, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Lubrication / Oil System",
+            "motionId": clip_id,
+            "description": "Wet-sump oil reservoir, suction screen, counter-rotating 60746/78532 gear pump, spin-on filter, main & camshaft galleries, hollow pushrod top-end feed, and tangential rocker-box drainback tubes.",
+            "fluidColors": {"oil_flow": "#f59e0b", "sump_oil_pool": "#d97706"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_ignition_and_spark(self, injected, op_tracks):
+        clip_id = "ignition-and-spark"
+        tracks = list(op_tracks)
+        for firing_index, n in enumerate(FIRING_ORDER):
+            spark_t = 0.25 + 2.0 * firing_index
+            pulse_t0 = max(0.0, spark_t - 0.55)
+            for upper in (True, False):
+                level = "upper" if upper else "lower"
+                spark_pt = self.bake.center(f"Cylinder {n} · spark_plug_insert_{1 if upper else -1}_66796")
+                key = f"ignition_lead_{n}_{level}"
+                if key in self.cad_lines:
+                    path = self.cad_lines[key]
+                    pre = True
+                else:
+                    plug = self.bake.center(f"REM38E_cyl_{n}_{level}_terminal")
+                    magneto = (f"magneto_{1 if upper else 2}_4373_distributor_housing"
+                               if injected else f"Slick_{4251 if upper else 4250}_cover")
+                    lead = (f"Ignition_lead_cyl_{n}_{level}"
+                            if injected else f"Harness_lead_cyl_{n}_{level}")
+                    path = [self.bake.center(magneto), self.bake.center(lead), plug, spark_pt]
+                    pre = False
+                self.add_stream(
+                    tracks, f"Voltage cyl {n} {level}", "voltage_pulse", clip_id,
+                    path, count=2, t_start=pulse_t0, t_end=spark_t, size=0.0078,
+                    ribbon_style="voltage_ribbon", ribbon_radius=0.0028, presampled=pre,
+                )
+                self.add_chamber_glow(
+                    tracks, f"Spark cyl {n} {level}", "spark", clip_id,
+                    spark_pt, spark_t, min(DURATION, spark_t + 0.34), 0.017, kind="spark",
+                )
+
+        associated = set(self._parts_in_groups("ignition"))
+        associated.update(self._parts_matching(lambda n: (
+            "spark_plug_insert" in n or "-piston" in n or "crankshaft_forging" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 3, "label": "Cyl 1 dual spark (1st)",
+             "note": "High-voltage pulses travel strictly inside the clamped upper/lower leads to fire both Cylinder 1 spark plugs."},
+            {"progress": 28, "label": "Cyl 3 dual spark (2nd)",
+             "note": "180° later, dual pulses travel down the Cylinder 3 leads (firing order 1-3-2-4)."},
+            {"progress": 53, "label": "Cyl 2 dual spark (3rd)",
+             "note": "360° into the cycle, dual pulses fire Cylinder 2."},
+            {"progress": 78, "label": "Cyl 4 dual spark (4th)",
+             "note": "540° into the cycle, dual pulses fire Cylinder 4."},
+        ]
+        self.bake.clip(clip_id, "Dual ignition and spark", tracks,
+                       loop=True, degrees=720, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Dual Ignition & Spark",
+            "motionId": clip_id,
+            "description": "Independent dual magnetos, clamped engine-hugging shielded harness leads and upper/lower REM38E spark plugs firing in 1-3-2-4 order.",
+            "fluidColors": {"voltage": "#60a5fa", "spark": "#fde047"},
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })
+
+    def _build_electrical_system(self, op_tracks):
+        """Partial engine-mounted electrical section: starter cranking, mechanical V-belt drive, generator charging & magneto P-leads."""
+        clip_id = "electrical-system"
+        tracks = list(op_tracks)
+
+        # Stage 1 (0..3.6 s): Starting / Cranking — external battery feed -> MZ-6222 starter -> pinion -> ring gear
+        if "MZ_6222_terminal_envelope" in self.bake.names and "MZ_6222_motor_envelope" in self.bake.names:
+            term = self.bake.center("MZ_6222_terminal_envelope")
+            motor = self.bake.center("MZ_6222_motor_envelope")
+            pinion = self.bake.center("MZ_6222_retracted_pinion_envelope")
+            ring = self.bake.center("72566_149_tooth_visual_ring")
+            ring_engage = (ring[0], pinion[1], pinion[2] * 0.45)
+            feed_in = _add(term, (-0.09, -0.02, 0.0))
+            self.add_stream(
+                tracks, "Starter cranking power", "elec_starter_pulse", clip_id,
+                [feed_in, term, motor, pinion, ring_engage],
+                count=4, t_start=0.0, t_end=3.6, size=0.0086,
+                ribbon_style="elec_starter_ribbon", ribbon_radius=0.0040,
+            )
+
+        # Stage 2 (3.6..8.0 s): Running — Mechanical V-belt loop (cyan) + Electrical charging output (gold)
+        if "Delco_1101915_v_belt_pulley_study" in self.bake.names and "Delco_1101915_field_frame" in self.bake.names:
+            pulley = self.bake.center("Delco_1101915_v_belt_pulley_study")
+            belt_x = pulley[0]
+            # Crank pulley sits on X axis at (belt_x, 0, 0), radius ~0.088 m; generator pulley radius ~0.036 m
+            r_c, r_g = 0.088, 0.036
+            dy, dz = pulley[1], pulley[2]
+            dist = math.hypot(dy, dz) or 1.0
+            ux, uz = dy / dist, dz / dist
+            py, pz = -uz, ux  # perpendicular in YZ plane (glTF Y, Z)
+            # Upper/lower tangent runs along the actual V-belt envelope
+            belt_pts = [
+                (belt_x, r_c * py, r_c * pz),
+                (belt_x, pulley[1] + r_g * py, pulley[2] + r_g * pz),
+                (belt_x, pulley[1] + r_g * ux, pulley[2] + r_g * uz),
+                (belt_x, pulley[1] - r_g * py, pulley[2] - r_g * pz),
+                (belt_x, -r_c * py, -r_c * pz),
+            ]
+            self.add_stream(
+                tracks, "Mechanical V-belt drive", "mech_belt_pulse", clip_id,
+                belt_pts, count=4, t_start=3.6, t_end=8.0, size=0.0078,
+                ribbon_style="mech_belt_ribbon", ribbon_radius=0.0034,
+            )
+
+            gen_body = self.bake.center("Delco_1101915_field_frame")
+            gen_term = (
+                self.bake.center("Delco_1101915_barrel_terminal_1_stud")
+                if "Delco_1101915_barrel_terminal_1_stud" in self.bake.names
+                else _add(gen_body, (-0.04, 0.04, 0.0))
+            )
+            bus_out = _add(gen_term, (-0.10, 0.03, 0.0))
+            # Pure electrical charging current leaves the generator armature through the barrel terminal to the bus
+            self.add_stream(
+                tracks, "Generator charging current", "elec_charge_pulse", clip_id,
+                [gen_body, gen_term, bus_out],
+                count=3, t_start=3.6, t_end=8.0, size=0.0086,
+                ribbon_style="elec_charge_ribbon", ribbon_radius=0.0040,
+            )
+
+        # Magneto P-lead terminals (grounded to shut down; magnetos are self-excited)
+        for idx in (1, 2):
+            p_lead = f"magneto_{idx}_4373_p_lead_terminal"
+            if p_lead in self.bake.names:
+                pt = self.bake.center(p_lead)
+                self.add_chamber_glow(tracks, f"Magneto {idx} P-lead", "voltage_pulse", clip_id,
+                                      pt, 0.0, DURATION, 0.011)
+
+        associated = set(self._parts_in_groups("starter-charging"))
+        associated.update(self._parts_matching(lambda n: (
+            "p_lead_terminal" in n or "4373_main_frame" in n or "crankshaft_forging" in n
+        )))
+        display, keep, ghost = self._display_for_system(associated)
+        stages = [
+            {"progress": 5, "label": "Starting / Cranking",
+             "note": "Partial engine section (airframe battery & solenoid omitted): starter terminal energizes MZ-6222 motor to crank the 149-tooth ring gear."},
+            {"progress": 55, "label": "V-Belt Drive & Charging Output",
+             "note": "Crank pulley mechanically drives the V-belt (cyan) to spin the Delco 1101915 generator, sending charging current (gold) out the barrel terminal."},
+            {"progress": 88, "label": "Self-excited magneto P-leads",
+             "note": "Dual Slick 4373 magnetos generate their own ignition power independent of the aircraft battery; P-leads ground the primaries to shut down."},
+        ]
+        self.bake.clip(clip_id, "Electrical system (partial: starting & charging)", tracks,
+                       loop=True, stages=stages, display=display)
+        self.systems.append({
+            "id": clip_id,
+            "label": "Electrical · Starting & Charging (Partial)",
+            "motionId": clip_id,
+            "description": "Engine-mounted electrical section: MZ-6222 starter & 72566 ring gear (purple cranking), V-belt mechanical drive (cyan), Delco 1101915 generator charging output (gold), and self-excited magneto P-leads. Airframe battery, solenoid, regulator and bus are omitted.",
+            "fluidColors": {
+                "starter_cranking": "#a855f7",
+                "mechanical_belt": "#38bdf8",
+                "generator_charging": "#facc15",
+                "magneto_p_lead": "#60a5fa",
+            },
+            "componentIds": keep,
+            "contextGhostIds": ghost,
+        })

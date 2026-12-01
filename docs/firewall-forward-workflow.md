@@ -53,21 +53,21 @@ hash, and maps a motion ID to a glTF animation name. Nodes marked with
 `extras.motion_helper` carry the system markers and belong to the named clip.
 They are excluded from picking and shown as schematic overlays during that clip.
 
-The six clips show four-stroke operation, separation and reassembly, oil
-circulation, variant-specific fuel delivery, and dual ignition with spark in
-1–3–2–4 order. The operating view exposes the complete crankshaft, four
-pistons and connecting rods, camshaft and timing gears, and eight tappet,
-pushrod, rocker, valve and spring linkages. The crank and cam datums drive a
-720-degree clip with samples every five crank degrees. The rocker teaching
-mesh uses the source pivot, toe and socket datums with a simplified web. The
-exploded and assembled views use the same internal meshes. Both exports share the
-IO-320-derived internal CAD for teaching, with D2J internal geometry marked
-illustrative. The export shares piston and connecting rod geometry across all four
-stations while keeping each occurrence separately selectable.
-System routes use
-component locations as teaching waypoints. The clip timings, spark location
-and duration, and separation distances are illustrative. The separation
-does not establish a service procedure or clearance.
+The IO-320-B1A export (`--internals --plumbing --optimize`) appends the
+complete intake airbox/filter/ducts, four stainless exhaust stacks, fuel
+injector nozzles/lines/hoses/clamps, four rocker-box oil drainback tubes, and
+replaces the floating ignition leads with an engine-hugging clamped harness
+(`engines/lycoming_io320_b1a/assemblies/io320_system_plumbing.py`), then bakes
+eleven clips driven strictly by those exact CAD centerlines following
+`skills/engine-system-visuals/SKILL.md`: four-stroke operation
+(`operating-cycle`), three airflow modes (`airflow-induction`, `exhaust-flow`,
+`airflow-four-stroke`), valve operating mechanism (`valve-train`), fuel
+metering and injection (`fuel-flow`), lubrication and oil circulation
+(`oil-flow`), dual ignition and spark (`ignition-and-spark`), partial
+engine-mounted electrical starting/charging (`electrical-system`), and
+separation/reassembly (`exploded`, `reassembly`). Each system clip carries
+per-clip X-Ray `display`, interactive `stages`, `extras.motion_helper` ribbons
+and chevrons, and `systems` metadata in `4212.animated-study/v1`.
 
 ### Measuring phone cost
 
@@ -87,11 +87,11 @@ transfer size. On the physical Galaxy A16 reference phone, measure peak
 memory during decoding, then exercise playback, scrubbing, isolation and
 repeated model switches to check for stalls and WebGL context loss.
 
-The optimized operating drafts transfer 7.36 MiB (IO-320) and 6.54 MiB
-(O-320). The meshopt buffer views expand to 28.90 and 25.38 MiB respectively.
-The optimizer preserved the triangle sets. The added valve springs and tappets
-account for most of the extra triangles and are candidates for coarser
-tessellation in a phone-specific level of detail.
+The 2026-12-01 IO-320-B1A 11-clip export (with internals, plumbing, clamped
+harness, moving oil pump gears and 8 system animations) transfers 8.28 MiB
+gzip (13.98 MiB decoded GLB, Drive file sizes), within the 16 MiB transfer /
+40 MiB decoded web budget. That archive predates the plumbing clearance fixes
+(`scripts/check_io320_plumbing.py`); a fresh bake is needed before release.
 
 ### Restore archived outputs in a later session
 
@@ -100,5 +100,10 @@ under the Lycoming project as the persistent location for these exports.
 Each dated revision pairs the engine GLBs and gzip copies with their matching
 motion contracts. The contract's `asset_sha256` verifies the unpacked GLB.
 Use a new dated folder for subsequent export backups and add its link here.
+Latest IO-320-B1A complete plumbing & 8-system archive (built before the plumbing clearance fixes; superseded once rebaked):
+[2026-12-01 IO-320 Complete Plumbing & 8-System Animations](https://drive.google.com/drive/folders/1SbxA6ynotIlZcCbUXgw2ytTn5PHtpm9B)
+(`lycoming-io320-b1a`: 13.98 MiB GLB / 8.28 MiB gzip, 367 selectable parts,
+323 `motion_helper` nodes, 11 clips verified with 0 errors, as recorded by the exporting session) and
+[Reopened-GLB System Renders](https://drive.google.com/drive/folders/1UU0Diw9NCGaU_KJGfX0RrgJdJOvFltt0).
 The viewer support for the system markers is on the
 [4212PistonEngine branch](https://github.com/Gideonamani/4212PistonEngine/tree/lycoming-animated-exports).

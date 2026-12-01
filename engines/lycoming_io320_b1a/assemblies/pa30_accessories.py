@@ -106,13 +106,44 @@ def _servo(fit):
                              "servo_2524145_12", exterior)]
 
 
-def _pump():
+def _world_port(pose, local):
+    tip, axis = local
+    point = (pose * bd.Vertex(*tip)).center()
+    return point, ((pose * bd.Vertex(*(tip + axis))).center() - point).normalized()
+
+
+def servo_fuel_ports(fit=PA30Fit()):
+    """Engine-mm tips and outward axes of the installed RSA-5AD1 fuel fittings."""
+    return {name: _world_port(fit.servo.component, port) for name, port in rsa_5ad1.fuel_ports().items()}
+
+
+def _pump_pose():
     x = I.X_ACCESSORY_BACK - 11.5 - .08
+    y, z = I.FUEL_PUMP_MOUNT_YZ
+    return x, bd.Pos(x - S.rear_service_adaptor_depth + lw_15473.MOUNT_X, y, z - 73) * bd.Rot(Z=180)
+
+
+def fuel_pump_ports():
+    """Engine-mm tips and outward axes of the installed LW-15473 fuel ports."""
+    _, pose = _pump_pose()
+    return {name: _world_port(pose, port) for name, port in lw_15473.fuel_ports().items()}
+
+
+def divider_ports():
+    """Engine-mm tips and outward axes of the installed flow divider inlet and outlets 1-4."""
+    pose = bd.Pos(I.X_CENTER_MAIN_CENTER, 0, S.divider_install_height)
+    ports = {"inlet": _world_port(pose, fuel_distribution.inlet_port())}
+    for index in range(1, 5):
+        ports[index] = _world_port(pose, fuel_distribution.outlet_port(index))
+    return ports
+
+
+def _pump():
+    x, pose = _pump_pose()
     depth = S.rear_service_adaptor_depth
     y, z = I.FUEL_PUMP_MOUNT_YZ
     axes = ((-24, 0, 6.8), (24, 0, 6.8), (0, -26, 8), (0, 26, 8))
     plate = _axial_plate("HiP_fuel_pump_transition", _rear(x, (y, z)), (64, 68), depth, 32, axes)
-    pose = bd.Pos(x - depth + lw_15473.MOUNT_X, y, z - 73) * bd.Rot(Z=180)
     exterior = ("drive_housing", "vented_separator", "ribbed_fuel_chamber",
                 "lower_cover", "cover_screw")
     return [plate, *_placed(lw_15473.build_pump(), pose, "fuel_pump_HiP_reference", exterior)]

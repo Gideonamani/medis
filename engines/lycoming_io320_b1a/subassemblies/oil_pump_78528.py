@@ -43,6 +43,8 @@ def _yz(pixel, scale=1.0):
 
 
 PUMP_MOUNT_YZ = tuple(_yz(p) for p in _MOUNT_PIXELS)
+DRIVE_BORE_YZ = (0.0, 0.0)
+DRIVEN_BORE_YZ = _yz(_DRIVEN_PIXEL)
 
 
 def _depth(study_z):
@@ -60,6 +62,14 @@ def _bridge_section(station, length, width, radius):
     return (plane * bd.RectangleRounded(length, width, radius)).wire()
 
 
+_SEAT_STATIONS = (23, 24)
+
+
+def pocket_depth_range():
+    """Axial extent of the impeller pocket clear of the bearing seats, forward from the open face."""
+    return _depth(41), _depth(max(_SEAT_STATIONS))
+
+
 @memo
 def pump_body():
     """The cast body with its impeller pocket and two machined bore envelopes."""
@@ -69,7 +79,7 @@ def pump_body():
         ruled=True,
     )
     bridge = bd.Solid.make_loft([_bridge_section(17, 81, 22, 8), _bridge_section(10, 76, 12, 5)])
-    bores = ((0.0, 0.0), _yz(_DRIVEN_PIXEL))
+    bores = (DRIVE_BORE_YZ, DRIVEN_BORE_YZ)
     pilot_stock = [
         C.cyl_x(_depth(17), _depth(end), diameter, *yz)
         for yz, end, diameter in zip(bores, (9, 11), (24.0, 20.0), strict=True)
@@ -77,7 +87,7 @@ def pump_body():
     cavity = bd.Solid.make_loft([_profile(_POCKET, 41), _profile(_POCKET, 20, .94)], ruled=True)
     bearing_seats = [
         C.cyl_x(_depth(seat), _depth(19), diameter, *yz)
-        for yz, seat, diameter in zip(bores, (23, 24), (33.0, 34.0), strict=True)
+        for yz, seat, diameter in zip(bores, _SEAT_STATIONS, (33.0, 34.0), strict=True)
     ]
     drills = [
         C.cyl_x(-1.0, _depth(8), diameter, *yz)

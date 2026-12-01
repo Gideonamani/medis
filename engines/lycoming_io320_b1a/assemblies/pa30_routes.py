@@ -94,6 +94,11 @@ def _smooth_wire(points, start_axis, end_axis):
     return bd.Wire(segments)
 
 
+intake_route = _intake
+smooth_wire = _smooth_wire
+connector = _connector
+
+
 def _ignition(fit, number, upper):
     source, (target, axis) = ignition_endpoints(fit, number, upper)
     side = I.CYLINDERS[number].bank_sign

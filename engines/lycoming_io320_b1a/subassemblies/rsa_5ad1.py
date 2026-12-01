@@ -77,6 +77,20 @@ def fitting(y, z, length):
     return side(hexagon + cylinder(10, 6, length), 94, y, z) - side(cylinder(4, -1, length + 8), 94, y, z)
 
 
+UNMETERED_FITTING = (-15, AIR_AXIS - 9, 9)
+METERED_FITTING = (15, AIR_AXIS + 9, 7)
+FITTING_FACE_X = 94
+
+
+def fuel_ports():
+    """Local tips and outward axes of the unmetered inlet and metered outlet fittings."""
+    return {
+        name: (bd.Vector(FITTING_FACE_X + 6 + length, y, z), bd.Vector(1, 0, 0))
+        for name, (y, z, length) in (("unmetered_inlet", UNMETERED_FITTING),
+                                     ("metered_outlet", METERED_FITTING))
+    }
+
+
 def build_servo(cutaway=False):
     venturi_profile = [(29.1, 9), (29.1, 49), (28, 49), (24, 32), (24, 26), (28, 9)]
     cover = side(ring(68, 56, 0, 4.65) + cylinder(60, 4.65, 4), 85.35)
@@ -107,8 +121,8 @@ def build_servo(cutaway=False):
         (strainer_boss, "strainer_cast_boss_proxy", CAST, False),
         (strainer_cap, "strainer_access_cap", STEEL, False),
         (pressure_tap, "inlet_pressure_tap_plug", STEEL, False),
-        (fitting(-15, AIR_AXIS - 9, 9), "unmetered_fuel_inlet", BRASS, False),
-        (fitting(15, AIR_AXIS + 9, 7), "metered_fuel_outlet", BRASS, False),
+        (fitting(*UNMETERED_FITTING), "unmetered_fuel_inlet", BRASS, False),
+        (fitting(*METERED_FITTING), "metered_fuel_outlet", BRASS, False),
     ]
     children = []
     remove = bd.Pos(0, 100, 45) * bd.Box(300, 200, 230)
