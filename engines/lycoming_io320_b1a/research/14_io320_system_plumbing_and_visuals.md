@@ -1,0 +1,47 @@
+# IO-320-B1A Complete System Plumbing, Harness Clamping & Visual Animation Specification
+
+Research dossier following [`skills/engine-system-visuals/SKILL.md`](../../../skills/engine-system-visuals/SKILL.md) for the standalone **Lycoming IO-320-B1A** (PA-30 9525 configuration) interactive teaching model exported to `4212PistonEngine`.
+
+## 1. Missing Hardware Audit & Physical Additions
+
+Visual inspection of the prior IO-320-B1A GLB identified missing conduits and un-clamped harnesses that forced flow animations to float in open air. All physical additions below are generated parametrically in `build123d` via `engines/lycoming_io320_b1a/assemblies/io320_system_plumbing.py` and appended/replaced reproducibly during web motion baking:
+
+| System | Hardware Added / Replaced | Source Basis & Evidence |
+|---|---|---|
+| **Air / Induction (Filter to Cylinders)** | PA-30 `23883` airbox shell, service cover, annular pleated paper filter element, nose inlet collar, dirty-air duct, filtered-air duct, and alternate-air plenum mating to `RSA-5AD1` throttle body (`pa30_airbox.py`, `powerplants/firewall_forward.py`) | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
+| **Exhaust (Cylinders to Ambient)** | Four 2-bolt exhaust flanges & formed stainless stacks (`23850-008` Cyl 1, `23850-010` Cyl 2, `23850-011` Cyl 3, `23850-012` Cyl 4) from `pa30_exhaust_baffles.py` | Reconstructed / illustrative packaging from Piper 753-645 & dossier 12–13 |
+| **Fuel Injection Plumbing** | Four `2524864-2` style air-bleed injector nozzles at each cylinder intake-port boss; four Ø3.175 mm (`1/8"`) stainless injector lines from `divider_2524232_2_divider_outlet_1..4` to each nozzle; four cushioned line support clamps; Ø10 mm braided fuel pump→servo supply hose and servo→flow-divider metered fuel hose | Precision Airmotive 15-338E, Lycoming 60297-31 Fig. 7-2 & PC-303 Fig. 43 (reconstructed routing, illustrative clamp positions) |
+| **Ignition Harness & Retainers** | Replaces the 8 wide-arc floating leads (`Ignition_lead_cyl_1..4_upper/lower`) with engine-hugging leads routed through 4 bank-mounted cushioned loop clamps (`build_harness_clamp()`) and bracket stays | Lycoming PC-303 & PA-30 harness clamp study (`pa30_exhaust_baffles.py`, `firewall_forward.py`; illustrative clamp brackets) |
+| **Lubrication Drainback** | Four Ø12.7 mm (`1/2"`) oil drainback tubes with end hose clamps connecting each `Cylinder N · rocker_oil_drain_elbow_MS20823-6D` into the `74513` oil sump side return bosses | Lycoming 60297-31 & PC-303 wet-sump rocker drain circuit (reconstructed routing) |
+
+## 2. System Operation, Phasing & Component Mapping
+
+Lycoming 4-cylinder firing order is **`1–3–2–4`** (`60297-31`). At `0°` crank angle (`t = 0 s`), Cylinder 1 is at **firing TDC** (`360°` Otto):
+
+| Crank Angle | Cyl 1 | Cyl 3 | Cyl 2 | Cyl 4 |
+|---|---|---|---|---|
+| `0°–180°` | **Power** | Compression | **Intake** | **Exhaust** |
+| `180°–360°` | **Exhaust** | **Power** | Compression | **Intake** |
+| `360°–540°` | **Intake** | **Exhaust** | **Power** | Compression |
+| `540°–720°` | Compression | **Intake** | **Exhaust** | **Power** |
+
+Camshaft turns at exact **`2:1` reduction** (`360°` per `720°` crank cycle).
+
+### Systems Exported to `4212PistonEngine` (`4212.animated-study/v1`)
+
+1. **`airflow-induction`** (`720°`): Ambient air → nose inlet → dirty duct → `23883` pleated air filter → filtered duct → `RSA-5AD1` throttle body → `74513` sump plenum → exact `Induction_runner_cyl_1..4` centerlines → intake port gaskets → opening intake valves → cyan intake charge in `1–3–2–4` order.
+2. **`exhaust-flow`** (`720°`): Hot orange spent gas pushed past opening exhaust valves → `exhaust_port_gasket` → exact `23850-008..012` exhaust stack centerlines → ambient air discharge in `1–3–2–4` order.
+3. **`airflow-four-stroke`** (`720°`): Combined induction airflow (cyan) + in-cylinder 4-stroke charge transformation (intake cyan, compression gold, firing TDC spark star + red-orange power, exhaust amber) + exhaust stack outflow (orange), with strict port separation so intake and exhaust streams never cross.
+4. **`valve-train`** (`720°`): Crank timing drive gear → timing idlers → camshaft & cam gear (`2:1`) → 8 hydraulic tappets → 8 pushrods → 8 rocker arms & shafts → 8 intake/exhaust valves & springs, with synchronized pushrod-thrust & valve-open indicators.
+5. **`fuel-flow`** (continuous loop): `LW-15473` fuel pump → supply hose → `RSA-5AD1` servo (with reference air cue) → metered fuel hose → `2524232-2` flow divider → 4 stainless injector lines → 4 `2524864-2` cylinder head air-bleed nozzles.
+6. **`oil-flow`** (continuous loop): `74513` sump → `70484` suction screen → `78528` gear oil pump → `77852` spin-on oil filter → crankcase main oil gallery → crank/cam/tappet branches → 4 `MS20823-6D` rocker drain elbows → 4 oil drainback tubes → sump.
+7. **`ignition-and-spark`** (`720°`): Dual Slick `4373` magnetos → high-voltage blue pulses traveling **coaxially inside the 8 clamped ignition harness leads** → `REM38E` terminals → dual spark bursts at upper/lower spark plug inserts (`1–3–2–4`).
+8. **`electrical-system`** (partial engine-mounted section): Stage 1 (**Starting / Cranking**) energizes `MZ-6222` starter terminal → starter engages `72566` ring gear → cranks shaft; Stage 2 (**Running / Charging**) crank pulley drives V-belt → spins `Delco 1101915` generator pulley & armature → charging current exits generator terminal. Explicitly notes airframe battery, solenoid, voltage regulator, and bus are omitted, and magnetos are self-excited with P-leads to the ignition switch.
+9. **`operating-cycle`**, **`exploded`**, **`reassembly`**: Full internal cranktrain/valvetrain and overview separation/reassembly clips satisfying `releases/completeness.json`.
+
+## 3. Flow-Line Geometric Quality Gate
+
+Before packing the GLB, `web_system_flows.py` enforces:
+- High-density spline sampling (`>= 24` points per curved conduit) with `C¹` continuity and maximum consecutive turn angle `< 18°`.
+- Exact centerline extraction from the same `build123d` `Edge`/`Wire` paths used to sweep the physical ducts, runners, fuel lines, oil drainback tubes, ignition leads, and exhaust stacks (`< 0.5 mm` coaxial adherence).
+- Strict port separation on every cylinder: intake flow enters strictly along the intake port axis (`X_intake`, `Z_port -> Z_chamber`), while exhaust flow exits strictly along the distinct exhaust port axis (`X_exhaust`, `Z_chamber -> Z_port`, separated by `94 mm` along `X` on every cylinder head) — eliminating unnatural intake/exhaust crossings near the ports.
