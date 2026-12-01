@@ -45,3 +45,9 @@ Before packing the GLB, `web_system_flows.py` enforces:
 - High-density spline sampling (`>= 24` points per curved conduit) with `C¹` continuity and maximum consecutive turn angle `< 18°`.
 - Exact centerline extraction from the same `build123d` `Edge`/`Wire` paths used to sweep the physical ducts, runners, fuel lines, oil drainback tubes, ignition leads, and exhaust stacks (`< 0.5 mm` coaxial adherence).
 - Strict port separation on every cylinder: intake flow enters strictly along the intake port axis (`X_intake`, `Z_port -> Z_chamber`), while exhaust flow exits strictly along the distinct exhaust port axis (`X_exhaust`, `Z_chamber -> Z_port`, separated by `94 mm` along `X` on every cylinder head) — eliminating unnatural intake/exhaust crossings near the ports.
+- Twist-free ribbon geometry: all guide tubes use Bishop parallel-transport (rotation-minimizing) frames rather than per-ring reference-axis switching, eliminating Frenet frame-flip bowtie knots on vertical runner bends (`test_tube_triangles_twist_free_through_vertical`).
+
+## 4. Design Reflection
+
+- **Frenet Frame Flip on Curved Runners**: Reopened-GLB visual inspection caught four pinched bowtie knots halfway up the four induction runners where `|tangent.y|` crossed `0.9` in `_tube_triangles()`. Replacing per-ring reference-axis switching with Bishop parallel transport eliminated all four knots cleanly; the rule and automated regression test are now codified in `skills/engine-system-visuals/SKILL.md`.
+- **Fitting Tangency on Elbows**: Starting oil drainback splines from a bounding-box center caused tubes to hit the `MS20823-6D` brass elbows perpendicularly. Querying the exact `(outlet_tip, outward_axis)` connector datum from `cylinder_assembly.py` and placing a `22 mm` coaxial lead-out point resolved departure alignment to `8.4°–10.6°`; codified as the Fitting Tangency Rule in `skills/engine-system-visuals/SKILL.md`.

@@ -84,6 +84,10 @@ Run automated geometric checks on every generated flow curve **before** baking t
      - **Fuel lines vs. induction runners / oil drainbacks**: Maintain positive clearance outside intentional port meeting points.
 4. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
+5. **Twist-Free Ribbon Sweep — No Frenet / Reference-Axis Frame Flips (Mandatory)**:
+   - **Anti-pattern (NEVER DO THIS)**: Never compute each tube ring's normal independently by switching a fixed world up-vector (`ref = (0,1,0) if abs(tangent.y) < 0.9 else (1,0,0)`). Whenever a curved pipe (such as an induction runner rising into a vertical intake port) crosses that threshold, the ring normal jumps ~90°–180° in a single segment and twists the ribbon into a pinched **bowtie knot**.
+   - **Required algorithm (Bishop Parallel-Transport / Rotation-Minimizing Frame)**: Initialize `normal` once at ring `0`, then for every subsequent ring `i`, project `prev_normal` onto the plane perpendicular to the new `tangent` (`proj = prev_normal - tangent * dot(prev_normal, tangent); normal = normalize(proj); binormal = cross(tangent, normal)`).
+   - **Automated regression test**: Include a unit test sweeping a tube straight through a vertical tangent (`(0, sin(a), cos(a))` for `a in [0, pi]`) and asserting that no triangle edge stretches across the tube diameter (catches any ring twist immediately in CI).
 
 ---
 
