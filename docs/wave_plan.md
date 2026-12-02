@@ -56,6 +56,7 @@ Claim a component here before starting it, and keep the status current. One owne
 | Component or task | Branch | Owner | Status |
 |---|---|---|---|
 | Pipeline: pinned toolchain, CI, release descriptor, web export, status page | `claude/lycoming-io320-ttc-review-s3r8b8` | Claude session | In review |
+| Research and CAD review documentation | `codex/medis-research-qa-docs` | Codex | [Issue #29](https://github.com/Gideonamani/lycoming-io320-ttc/issues/29) |
 
 ## Where the plan ended up
 

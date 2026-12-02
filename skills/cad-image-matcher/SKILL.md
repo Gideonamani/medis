@@ -4,14 +4,13 @@ description: Quantitative visual matching and blind fresh-context critic workflo
 ---
 # CAD Image-Matcher & Blind Visual Critic Protocol
 
-Use this skill **before** declaring any engine casting, forging, or machined subassembly complete. It replaces subjective "looks okay" self-checks with objective silhouette alignment, edge-overlay diffs, quantitative error metrics, and blind fresh-context visual critique.
+Use this skill to compare castings, forgings, or machined subassemblies against applicable visual references. Follow the [photo-to-CAD registration workflow](../photo-to-cad/SKILL.md) and use the overlaid views to evaluate the features each source can show.
 
 ## Step 1: Reference Extraction & 2D Keypoint Calibration
 
-Before modeling any component:
-1. Render vector IPC figures from manufacturer manuals (`PC-O-320-B1A`, `PC-303`, `SB 475C`, `SI-1098Q`, `60297-31`) at `250–300 DPI` via PyMuPDF (`pymupdf`) or `pdftoppm`.
-2. Collect high-resolution **real hardware photographs** covering front, rear, side, top, bottom, and split-interior views, and visually inspect every downloaded photo via `view_file` to discard irrelevant thumbnails.
-3. Measure and calibrate exact 2D pixel keypoints on orthographic views against documented dimensions (`Ø130.175 mm` bore, `Ø140.0 mm` spigot, `Ø60.325 mm` main journal, `Ø53.975 mm` crankpin, `120.65 mm` prop flange BCD, `216.0 mm` deck-to-deck width, `13.962 in` SB475C Fig 7 thrust-to-pilot minimum, `7.132 in` cylinder pair pitch, `SI-1098Q` Tables 1–2 bushings). Record calibrated dimensions in `spec.py` and `interfaces.py`.
+1. Retrieve the applicable IPC, section views, or service drawings using the [research protocol](../engine-component-research/SKILL.md). Render the governing figures with an available PDF renderer. For dense figures, start at 250–300 DPI.
+2. Inspect photos of identified hardware in an available image viewer. Select views that show the relevant features. Record which features each view can establish.
+3. Calibrate named keypoints against a documented or measured reference dimension in the relevant plane. Record the transform, residuals, and projection limits in the dossier. Carry supported dimensions and datums into `spec.py` and `interfaces.py` with their evidence status. The IO-320 nose, bearing, and flange calibrations are examples in the [crankcase dossier](../../engines/lycoming_io320_b1a/research/crankcase.md).
 
 ## Step 2: Quantitative Image-Matching & 4-Panel Diagnostic Sheet (`scripts/image_match.py`)
 
@@ -37,12 +36,13 @@ Options:
 - `--ref-crop x0,y0,x1,y1` — normalized crop rectangle `[0..1]` isolating the hardware from callouts/background.
 - `--ref-rotate DEG` / `--ref-flip-h` — orient the reference cleanly to match the canonical camera view (keep flip/crop flags identical across passes for apples-to-apples tracking).
 - `--hide-parts p1,p2,...` — hide bolt-on hardware (gears, studs, fasteners) when overlaying against bare-part IPC drawings or OEM bare-casting photos.
-- `--align-search` — refine translation/scale within `±6%` to maximize silhouette IoU after aspect-preserving bounding-box alignment.
+- `--align-search` — optionally refine translation and scale within `±6%` during comparison setup. The script normalizes the reference and CAD bounding boxes even with this option off. Treat its score as a shape diagnostic.
+- For comparisons of physical size or datum placement, keep the reference, crop, mask, projection, and transform fixed across revisions. Use the fixed-datum overlay from [photo-to-CAD](../photo-to-cad/SKILL.md) for a +Z face, or register the matching projection against the documented datums and scale.
 
 Outputs in `--out-dir`:
 1. **`diagnostic_4panel.png`**: `[Reference Photo/IPC] | [Red/Cyan Edge-Overlay Diff] | [STEP Hidden-Line] | [Shaded GLB]` with stamped **Silhouette IoU**, **Bidirectional Chamfer Edge Distance (% of bbox diagonal)**, and **Aspect Ratio Error (%)**.
 2. **`metrics.json`**: machine-readable metric log to track whether each geometry edit improved resemblance or regressed it.
-3. **`critic_ref.png`** & **`critic_cad.png`**: clean unlabeled pair for the blind critic subagent.
+3. **`critic_ref.png`** & **`critic_cad.png`**: unlabeled reference and CAD renders for an independent reviewer.
 
 ### Color Coding in Panel 2 (Red/Cyan Edge-Overlay Diff)
 - **Red**: Reference edge / missing CAD silhouette mass (reference exists, CAD does not).
@@ -50,18 +50,17 @@ Outputs in `--out-dir`:
 - **Black / Dark Navy**: Exact overlapping edges.
 
 ### Mandatory Close-Up Reopened-GLB Inspection & Macro Pixel-Grid Calibration
-- Never judge a pass from distant whole-part views alone: always render **dedicated close-up `--preview` / `shaded` snapshots** (`cad glb snapshot`) of high-detail interfaces (flanges, gear stacks, starter/alternator pads, stepped bosses, rear accessory cavities, internal stepped grooves, bolt pockets) and inspect every single one via `view_file`.
-- For fine internal bores and grooves (e.g., captive oil-seal retaining ribs & circular oil-slinger trenches), crop a `4x` macro zoom from high-res studio interior photos and overlay a `40 px` calibration ruler grid scaled to a documented bore diameter (such as `Ø65.19 mm` main saddle) to measure axial/radial steps to `< 0.5 mm`.
-- Always include **Overhaul Manual `60294-7` section/cutaway figures** alongside `PC-O-320-B1A` IPC views and real multi-angle hardware photographs.
+- Render close-ups of the applicable interfaces from the reopened GLB and inspect them in an available image viewer. For hidden features, compare a CAD section or cutaway with a relevant source section or identified interior view.
+- A grid on a high-resolution crop can help read visible steps or bores. Report precision supported by the image resolution, projection, reference dimension, and datum residuals. Record a feature as provisional when a visible edge or silhouette only constrains its shape.
 - When rebuilding an existing part, render a matched **Before vs. After vs. Real Hardware evolution comparison sheet** (`comparison_evolution.png`) using the previous baseline GLB for the human approval gate.
 
 ## Step 3: Two-Stage Blind Fresh-Context Visual Critic Loop
 
-Run independent blind critic loops at **BOTH** stages (NEVER on self-review alone, and NEVER skip the Stage 2 hardware critic):
-1. **Stage 1 Critic (Bare Casting / Forging)**: Invoke a fresh-context `research` critic subagent on the bare casting 4-panel overlays + interior views + real photos/IPC until it returns `PASS — ready for Stage 2 hardware`.
-2. **Stage 2 Critic (Full OEM Hardware + Mated Cutaway)**: After installing studs, clamp bolts, dowels, plugs, bearings, and seals, invoke a **second fresh-context `research` critic subagent** on all orthographic overlays, IPC 3-panel sheets, hardware close-ups, section/groove checks, and mated cutaway previews. Stage 2 critics reliably catch subtle casting-to-hardware defects (recessed pockets exposing thru-studs, bolts clipping gasket faces, unshrouded clamp studs, missing intermediate seal-retaining ribs, or oversized non-deck stud protrusions) that bare-casting views hide.
-3. Do **not** tell the critic your code details, excuses, or previous edits. Ask it to act as an uncompromising aerospace foundry/machining visual inspector and list the **top 3 blocking defects** plus an overall verdict (`PASS` vs `FAIL`).
-4. Fix all blocking defects, re-verify **0 `[castings]` warnings**, **0 untriangulated GLB faces**, **`100%` STEP `BRepCheck=True`**, and **0 overlaps** (standalone AND mated), re-run `scripts/image_match.py`, and re-run a fresh blind critic until `PASS`:
-   - Orthographic IPC / clean side elevation target: **Silhouette IoU ≥ 0.78**, **Chamfer Edge Distance ≤ 3.0% diag**, **Aspect Ratio Error ≤ 4%** (bare casting; Stage 2 hardware protrusions like lifting eyes naturally widen aspect delta slightly).
-   - Isometric 3/4 IPC target: **Silhouette IoU ≥ 0.72**, **Chamfer Edge Distance ≤ 4.0% diag**.
+Arrange independent review of both the bare casting and the mated assembly. Use a reviewer who has not seen the modeler's decisions, such as a teammate or a fresh-context agent where available. Record any pending review.
+1. **Bare casting or forging** — Review the reference overlays and relevant interior views before adding hardware.
+2. **Hardware and mated cutaway** — Review the attached hardware, structure and clearances using matching orthographic views, close-ups, and sections. Check for faults such as exposed thru-studs, bolts clipping gasket faces, or missing retaining ribs.
+3. Give the reviewer the applicable references, comparison views, and scope. Ask for blocking defects with view or section locators and a verdict for each stage.
+4. Fix blocking defects, rerun the comparison and independent review, and record the applicable [geometry and export checks](../cad-visual-qa/SKILL.md). Set visual targets for each reference and part stage before comparing revisions. Example targets from the IO-320 casting workflow:
+   - Bare casting in an orthographic IPC or clean side view: silhouette IoU ≥ 0.78, Chamfer edge distance ≤ 3.0% of the bounding-box diagonal, and aspect ratio error ≤ 4%. Record expected silhouette changes when adding hardware.
+   - Three-quarter IPC view: silhouette IoU ≥ 0.72 and Chamfer edge distance ≤ 4.0% of the diagonal.
 

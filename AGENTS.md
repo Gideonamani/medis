@@ -7,8 +7,8 @@ It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence
 ## Core Principles
 
 1. **Research Before Sketching**
-   - Never write CAD geometry for a component until its research dossier (`engines/<engine>/research/<component>.md`) is complete.
-   - Extract exact dimensions, clearances, bolt circles, and part numbers from the manufacturer manuals in Google Drive, visually inspect rendered manual figures, and gather multi-angle reference photographs of real hardware to capture authentic casting contours, bosses, ribs, and flanges.
+   - Before sketching a component, use the [research protocol](skills/engine-component-research/SKILL.md) and [dossier template](docs/component-research-dossier-template.md). Record which interfaces are ready to model, which geometry is provisional, and which missing measurements block an interface or verification.
+   - Use applicable manufacturer and regulator publications for dimensions, clearances, bolt patterns, and part numbers. Check the project manifest for an archived copy. If the copy is missing, inaccessible, or unsuitable, retrieve the publication online and record the revision, applicability, and exact locator. Archive verified references in Drive with their provenance. Inspect the relevant figures and use identified hardware photos for features they can show.
    - For photo-based geometry, follow [the photo-to-CAD skill](skills/photo-to-cad/SKILL.md) and compare reopened exports against multiple reference views.
    - Tag every numerical parameter in `spec.py` with an explicit evidence category: `documented`, `derived`, `measured`, `reconstructed`, `illustrative`, or `unresolved`, along with exact source locators (document, section, table, page, or figure).
 
@@ -29,8 +29,8 @@ It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence
 4. **Validation Ladder (Mandatory Before Release)**
    - Solid validity (`is_valid`, positive volume, non-degenerate bounding box).
    - Dimensional assertions against `spec.py` (bore, stroke, flange pitch circles, overall envelope).
-   - Pairwise assembly interference checks for non-mating / clearance-fit pairs.
-   - Multi-angle visual inspection via `cad model snapshot` AND **reopened GLB** inspection via `cad mesh snapshot` on the exported `.glb` artifact.
+   - Pairwise assembly interference checks for non-mating and clearance-fit pairs. Record the checked pairs and poses, report tolerance, intentional contacts, and geometry excluded from the check.
+   - Record native CAD inspection, STEP round-trip checks when STEP is delivered, and **reopened GLB** inspection separately. Use the [visual QA skill](skills/cad-visual-qa/SKILL.md) for the commands and coverage.
 
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).

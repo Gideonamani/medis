@@ -2,7 +2,7 @@
 
 Scalable, research-driven parametric 3D CAD reconstruction of aircraft piston engines using [`earthtojake/text-to-cad`](https://github.com/earthtojake/text-to-cad) (`cad` + `build123d` + OpenCASCADE).
 
-First target engine: **Lycoming IO-320-B1A** (wide-flange, 160 HP, 8.5:1 CR, Type 1 dynafocal, Precision Airmotive RSA-5AD1 fuel injection).
+First target engine: **Lycoming IO-320-B1A** (wide-flange, 160 HP, 8.5:1 CR, Type 2 dynafocal, Precision Airmotive RSA-5AD1 fuel injection).
 
 ## Repository Layout
 
@@ -55,6 +55,10 @@ python3 scripts/qa_verify.py engines/lycoming_io320_b1a/subassemblies/crankshaft
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) has branch naming, work claims, merge rules, and the two GitHub settings only the owner can switch on.
 - [`releases/README.md`](releases/README.md) explains release descriptors and the web size budget.
 - The web viewer planned as Wave 4 in [`docs/wave_plan.md`](docs/wave_plan.md) has not been started.
+
+## Research and evidence
+
+Start with the [component research protocol](skills/engine-component-research/SKILL.md) and [dossier template](docs/component-research-dossier-template.md). The [parts catalog directory](docs/vector_ipc_catalog.md) links to publisher references.
 
 ## MEDIS component library
 

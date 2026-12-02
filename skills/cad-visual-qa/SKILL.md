@@ -5,7 +5,7 @@ description: Automated geometric and visual quality assurance ladder for text-to
 
 # CAD Geometric & Visual QA Ladder
 
-No part or assembly is considered complete until it passes **all 4 rungs** — including visual inspection on both the **reopened exported GLB** and a **Side-by-Side Source IPC Fidelity Sheet**.
+Record the outcome of each applicable rung before release. Keep native CAD, reopened STEP, reopened GLB, and installed service-access results separate. Record the revision and artifact for each result, and mark any check that is pending or out of scope with its reason.
 
 ## Rung 1: Geometric, STEP `BRepCheck` & Cross-Subassembly Interference Integrity
 
@@ -14,7 +14,7 @@ Run `python3 scripts/qa_verify.py <script_path> <model_name>`, `cad model interf
 2. **STEP Round-Trip `BRepCheck_Analyzer` & Exact Solid Count**: Re-import the exported `STEP/<name>.step` via `build123d.import_step()` and assert `len(solids) == expected` (catches disconnected floating casting islands), `is_valid == N/N`, and strict `OCP.BRepCheck.BRepCheck_Analyzer(s.wrapped).IsValid() == N/N` (catches bad BSPLINE faces that native `cad run` can miss).
 3. Every solid has a unique, non-empty `.label`.
 4. Overall bounding box (`X`, `Y`, `Z` extents) and key functional dimensions match `spec.py` tolerances.
-5. **Standalone AND Mated Interference**: Zero unintended pairwise interference (`0.000 mm³`) standalone AND when mated with already-approved neighboring subassemblies (e.g., crankshaft seated inside crankcase with main bearings, captive oil seal, dowels, and studs).
+5. **Standalone and mated interference**: Use exact solid intersections for the applicable pairs and poses. Record the check, reporting tolerance, intentional mating contacts, and any exclusions, including geometry that failed to build. Report no unintended overlap above the stated tolerance when the check supports that result. For example, the [IO-320 plumbing check](../../scripts/check_io320_plumbing.py) reports overlaps above 1.0 mm³ in its declared context and identifies the rocker gear and accessory housing casting it excludes. A mesh or bounding-box screen has its own coverage and result.
 
 ## Rung 2: Native Model Snapshots & Split-Open Mated Cutaway (`cad model snapshot`)
 
@@ -25,7 +25,7 @@ Generate clean orthogonal + studio-preview renders directly from the `cad` serve
 
 ## Rung 3: High-Res Reopened GLB Verification (`cad glb snapshot`)
 
-Export the actual `.glb` deliverable (`GLB/<engine>_<part>.glb` with `--tolerance 0.025 --angle 3.0`, verifying **0 untriangulated faces**) and **reopen the exported `.glb` file** with `cad glb snapshot` from 4 hero angles + tight interface close-ups stitched into `tmp/qa/<part>/reopened_glb_sheet.png` (using `--display shaded` for undersides to avoid studio-floor shadow blowout).
+Export the GLB at the tessellation settings appropriate to the deliverable and record those settings. A high-detail IO-320 example used `--tolerance 0.025 --angle 3.0`. Check for missing faces, then reopen the final file with `cad glb snapshot` and inspect multiple angles and tight interface close-ups. Use shaded mode if studio lighting obscures the underside.
 
 This catches export-only regressions that native OCCT views miss:
 - Inverted normals or missing faces after tessellation
@@ -35,7 +35,7 @@ This catches export-only regressions that native OCCT views miss:
 
 ## Rung 4: Side-by-Side IPC Source vs. STEP Wireframe vs. Shaded GLB (`--ref-image`)
 
-Pass the governing vector IPC figure (`PC-O-320-B1A` / `PC-303`) to `scripts/qa_verify.py`:
+Pass the applicable IPC figure, service section, or registered photo to `scripts/qa_verify.py`. Record the source, view, and features the comparison can verify. If a governing view is missing, record the affected features and the source needed.
 ```bash
 PYTHONPATH=. python3 scripts/qa_verify.py <script> <model> \
   --ref-image <ipc_figure.png> \
@@ -44,4 +44,4 @@ PYTHONPATH=. python3 scripts/qa_verify.py <script> <model> \
   --ref-crop "x0,y0,x1,y1" \
   --step-display hidden-line
 ```
-This renders BOTH the exported `.step` file via `cad step snapshot --display hidden-line` (crisp black-on-white CAD engineering line art revealing every chamfer, fillet boundary, oil hole, rib, and flange edge) AND the exported `.glb` via `cad glb snapshot --preview` from the **matching camera projection**, stitching a 3-panel `tmp/qa/<part>/fidelity_comparison.png` (**IPC Source | STEP Hidden-Line Wireframe | Shaded GLB**). For large multi-solid assemblies (`50+` parts), split heavy QA suites into bounded `< 5 min` batches (orthographic photo overlays separate from IPC/hero/close-up batches) so commands never hit background timeouts. Always inspect every contact sheet via `view_file` before syncing to Google Drive.
+The command renders the exported STEP and GLB from a matching camera projection and produces a three-panel fidelity sheet. Inspect the sheets in an available image viewer and archive them with the matching model revision. For large assemblies, split orthographic, source-comparison, and junction views into batches that fit your environment's execution limits.

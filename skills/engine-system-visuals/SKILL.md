@@ -37,7 +37,7 @@ Audit every physical component participating in the system against the manufactu
    - Never fake missing pipes or floating harnesses with disembodied animation lines.
 3. **Form-Fitting, Clamping & Fitting Tangency Rule**:
    - Flexible hoses, rigid stainless tubes, oil drainback lines, and ignition harnesses must follow the real engine contour and pass through physical clamps/retainers (`P-clamps`, cushioned Adel clamps, brackets) anchored to real engine bosses, shrouds, or baffle rails — never floating in wide arbitrary arcs.
-   - **Fitting Tangency Rule (Mandatory)**: Every conduit mating to a physical fitting (elbow barb, AN hex fitting, spark plug boot, distributor tower, flow divider outlet) MUST consume an explicit `(outlet_tip, outlet_axis)` connector datum from the host subassembly — **never** a bounding-box center — and place a tangent lead-out control point `15–25 mm` strictly along `+outlet_axis` at departure (and `+target_axis` at arrival) so every tube departs and arrives coaxially out of the fitting mouth rather than hitting the elbow side wall perpendicularly.
+   - **Fitting tangency**: Take the connector point and outward axis from the part that owns the fitting. Align the first and last straight segments with the respective fitting axes and choose their lengths for the hardware, bend radius, and available clearance. Straight lead-outs of 15–25 mm were a starting point on the IO-320 routing study.
 
 ---
 
@@ -83,14 +83,14 @@ Run automated geometric checks on every generated flow curve **before** baking t
      - **Upper vs. Lower ignition leads**: Keep upper and lower harnesses on their physically clamped upper/lower corridors with positive clearance.
      - **Fuel lines vs. induction runners / oil drainbacks**: Maintain positive clearance outside intentional port meeting points.
 4. **Solid Clearance Against the Whole Bay (Mandatory)**:
-   - Centerline audits miss tube radii and everything that is not a flow line. Intersect every new solid with every other new solid and with the engine CAD it is installed on (cylinders, case, sump, accessories, runners), allowing only listed mating pairs (a lead in its clamp, a nozzle in its boss, a tube on its fitting). For the IO-320 this is `scripts/check_io320_plumbing.py` (CI `cad` tier); the first pass without it shipped 48 overlapping pairs.
-   - Check bend radius as well as turn angle: a centerline radius under 0.75 × the conduit OD creases the tube, whatever the sampling density. Sample by arc length, adaptively, so the turn-angle gate measures the bend and not the sampling.
+   - Check the conduit solids, supports, and neighboring engine geometry with exact intersections for the declared pairs and poses. List intentional mates and any coverage gaps. The [IO-320 plumbing check](../../scripts/check_io320_plumbing.py) reports above 1.0 mm³ in its tested context. It found 48 overlapping pairs in the earlier routing pass.
+   - Check bend radius as well as turn angle. Use applicable bend limits for the modeled hardware. The IO-320 check uses a model threshold of 0.75 × conduit OD. Sample by arc length with enough resolution around bends to make the turn-angle result meaningful.
    - Take every endpoint from a connector function on the part that owns the fitting, never from coordinates read off an old export, and keep hardware shared with another installation in one builder so a clearance fix reaches both.
    - Moving gears: intersect the pair at several rotation angles and against their housing pocket.
    - Check inherited geometry too. Two of the collisions behind PR #20 were in shared PA-30 builders before the new plumbing existed (rear stack No. 3 through runner No. 3; harness leads swapping sides in their clamps).
-   - Short waypoint legs make tight bends: `smooth_wire` sizes each Bezier handle from the shorter neighbouring leg, so a sharp change of direction next to a short leg creases the tube. Lengthen the legs (straight lead-outs of 14 mm or more from towers and fittings) rather than adding waypoints.
+   - `smooth_wire` sizes Bézier handles from the shorter neighboring leg. A short leg near a sharp change in direction can crease the tube. Adjust the lead-out length or corridor and rerun the bend and clearance checks.
    - Bundled leads keep their order through every clamp: the lead that peels off first rides on the side it peels to. Where two leads must cross, separate them vertically and keep one ahead of the other all the way across.
-   - Where a real installation uses a rigid fitting (a 90-degree plug terminal elbow, a banjo, a tee), model the fitting and let the flexible line arrive square to it; do not make a hose or lead bend tighter than its OD to reach a port.
+   - Where the installation uses a rigid elbow, banjo, or tee, model the fitting and connect the flexible line coaxially. Check the flexible segment against its bend limit.
 5. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
 6. **Twist-Free Ribbon Sweep — No Frenet / Reference-Axis Frame Flips (Mandatory)**:
