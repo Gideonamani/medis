@@ -58,7 +58,7 @@ def build_ring(exploded=False):
         location = bd.Rot(Z=angle) * bd.Pos(X=52.5)
         support -= location * cylinder(12.5, 46, 22)
         hub_face -= location * cylinder(12.5, 64, 8)
-    ring = gear(TEETH, ROOT_RADIUS, TIP_RADIUS, 12) - cylinder(300, -1, 15)
+    ring = gear(TEETH, ROOT_RADIUS, TIP_RADIUS, 12, PITCH_RADIUS) - cylinder(300, -1, 15)
     # Turned edge breaks on the ring without altering tooth count.
     ring -= section([(155.5,0),(162,0),(162,1.15),(158.7,.8)])
     ring -= section([(155.5,12),(162,12),(162,10.85),(158.7,11.2)])

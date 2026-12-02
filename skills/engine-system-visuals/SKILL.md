@@ -87,6 +87,10 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - Check bend radius as well as turn angle: a centerline radius under 0.75 × the conduit OD creases the tube, whatever the sampling density. Sample by arc length, adaptively, so the turn-angle gate measures the bend and not the sampling.
    - Take every endpoint from a connector function on the part that owns the fitting, never from coordinates read off an old export, and keep hardware shared with another installation in one builder so a clearance fix reaches both.
    - Moving gears: intersect the pair at several rotation angles and against their housing pocket.
+   - Check inherited geometry too. Two of the collisions behind PR #20 were in shared PA-30 builders before the new plumbing existed (rear stack No. 3 through runner No. 3; harness leads swapping sides in their clamps).
+   - Short waypoint legs make tight bends: `smooth_wire` sizes each Bezier handle from the shorter neighbouring leg, so a sharp change of direction next to a short leg creases the tube. Lengthen the legs (straight lead-outs of 14 mm or more from towers and fittings) rather than adding waypoints.
+   - Bundled leads keep their order through every clamp: the lead that peels off first rides on the side it peels to. Where two leads must cross, separate them vertically and keep one ahead of the other all the way across.
+   - Where a real installation uses a rigid fitting (a 90-degree plug terminal elbow, a banjo, a tee), model the fitting and let the flexible line arrive square to it; do not make a hose or lead bend tighter than its OD to reach a port.
 5. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
 6. **Twist-Free Ribbon Sweep — No Frenet / Reference-Axis Frame Flips (Mandatory)**:

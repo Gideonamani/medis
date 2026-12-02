@@ -28,6 +28,8 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+
+from core.gears import involute_face
 from cad import model
 from cad.build123d import memo
 
@@ -108,36 +110,9 @@ def _gear_face(n_t: int, m: float, phase_deg: float, thickness: float = 0.47) ->
 
     Same addendum / dedendum as crankshaft._involute_spur_gear_face_yz (0.92 m / 1.15 m) so the
     three gears share one rack, but with 0.47-pitch teeth (the crank gear uses 0.515) so every
-    pair keeps positive backlash.
+    pair keeps positive backlash. Built by the shared `core.gears.involute_face`.
     """
-    r_p = 0.5 * n_t * m
-    alpha = math.radians(20.0)
-    r_b = r_p * math.cos(alpha)
-    r_tip = r_p + 0.92 * m
-    r_root = r_p - 1.15 * m
-    pitch = 2.0 * math.pi / n_t
-    inv = math.tan(alpha) - alpha
-    half_b = 0.5 * thickness * pitch + inv
-    ph = math.radians(phase_deg)
-
-    def inv_ang(r: float) -> float:
-        phi = math.acos(max(-1.0, min(1.0, r_b / r)))
-        return math.tan(phi) - phi
-
-    def pt(r: float, a: float) -> tuple[float, float]:
-        return (r * math.cos(a), r * math.sin(a))
-
-    r_s = [max(r_b, r_root + 0.2) + (r_tip - max(r_b, r_root + 0.2)) * k / 5.0 for k in range(6)]
-    pts: list[tuple[float, float]] = []
-    for i in range(n_t):
-        a0 = ph + i * pitch
-        left = [pt(r, a0 - (half_b - inv_ang(r))) for r in r_s]
-        right = [pt(r, a0 + (half_b - inv_ang(r))) for r in reversed(r_s)]
-        a_gap = a0 + 0.5 * pitch
-        pts.extend(left + right + [pt(r_root, a_gap - 0.18 * pitch), pt(r_root, a_gap + 0.18 * pitch)])
-    with bd.BuildSketch() as sk:
-        bd.Polygon(*pts, align=None)
-    return sk.face()
+    return involute_face(n_t, m, phase_deg=phase_deg, thickness=thickness)
 
 
 def _gear_ring(n_t: int, cy: float, cz: float, x0: float, x1: float, phase_deg: float) -> bd.Part:

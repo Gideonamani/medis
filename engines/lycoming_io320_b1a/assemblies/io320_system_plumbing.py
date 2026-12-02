@@ -28,6 +28,7 @@ import math
 import build123d as bd
 from cad import model
 
+from core.gears import involute_gear, module_for
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies import pa30_accessories, pa30_routes
@@ -412,21 +413,15 @@ def oil_pump_gear_axes() -> tuple[float, tuple[float, float], tuple[float, float
     return face + 0.5 * (front + back), (dy, dz), (dy + driven[0], dz + driven[1])
 
 
-def _spur_gear(x, y, z, pitch_r, teeth, width, bore_r, phase_rad) -> bd.Solid:
-    """Teaching spur gear about the engine X axis; one tooth centre sits at `phase_rad`."""
-    r_tip = pitch_r * (1 + S.oil_pump_gear_addendum_ratio)
-    r_root = pitch_r * (1 - S.oil_pump_gear_dedendum_ratio)
-    step = math.tau / teeth
-    # Tooth from 0.14 to 0.60 of the pitch at the root, flat top 0.24-0.50: centre 0.37.
-    start = phase_rad - 0.37 * step
-    pts = []
-    for i in range(teeth):
-        a0 = start + i * step
-        for frac, radius in ((0.00, r_root), (0.14, r_root), (0.24, r_tip), (0.50, r_tip), (0.60, r_root)):
-            pts.append((radius * math.cos(a0 + frac * step), radius * math.sin(a0 + frac * step)))
+def _pump_gear(x, y, z, module, teeth, width, bore, phase_rad) -> bd.Solid:
+    """Stub-tooth involute spur gear about the engine X axis; one tooth centre at `phase_rad`.
+
+    The profile plane's x and y are engine Y and Z, so `phase_rad` is measured from +Y toward +Z.
+    """
     plane = bd.Plane((x, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
-    profile = bd.Polygon(*pts, align=None) - bd.Circle(bore_r)
-    return bd.extrude(plane * profile, amount=width / 2, both=True)
+    return involute_gear(teeth, module, width, plane=plane, bore=bore, phase_deg=math.degrees(phase_rad),
+                         thickness=0.47, addendum=S.oil_pump_gear_addendum,
+                         dedendum=S.oil_pump_gear_dedendum)
 
 
 def _build_oil_pump_gears(parts, centerlines):
@@ -438,16 +433,17 @@ def _build_oil_pump_gears(parts, centerlines):
     # Line of centres in the gear plane (plane x = engine Y, plane y = engine Z).
     theta = math.atan2(driven[1] - drive[1], driven[0] - drive[0])
     step = math.tau / teeth
-    # A driving tooth on the line of centres meets a driven tooth gap (gap centre 0.87).
-    driving = _spur_gear(x, *drive, pitch_r, teeth, width, S.accessory_pump_drive_bore / 2, theta)
-    driven_gear = _spur_gear(x, *driven, pitch_r, teeth, width, S.oil_pump_driven_gear_bore / 2,
+    module = module_for(teeth, pitch_r)
+    # A driving tooth on the line of centres meets a driven tooth gap half a pitch round.
+    driving = _pump_gear(x, *drive, module, teeth, width, S.accessory_pump_drive_bore, theta)
+    driven_gear = _pump_gear(x, *driven, module, teeth, width, S.oil_pump_driven_gear_bore,
                              theta + math.pi + 0.5 * step)
     _part(parts, DRIVING_GEAR, "60746 Oil pump driving impeller gear", "accessory-housing", driving, "#8b9bb0")
     _part(parts, DRIVEN_GEAR, "78532 Oil pump driven impeller gear", "accessory-housing", driven_gear, "#6e8096")
 
     # Oil is carried round the outside of both gears, from the suction side (below) to
     # the discharge side (above); never through the mesh.
-    r_flow = pitch_r * (1 + S.oil_pump_gear_addendum_ratio) + 1.5
+    r_flow = pitch_r + S.oil_pump_gear_addendum * module + 1.5
     port, stbd = [], []
     for k in range(13):
         u = k / 12.0
