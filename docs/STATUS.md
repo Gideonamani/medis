@@ -9,7 +9,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | Engine | Subassembly modules | Assembly modules | `@model` entry points | Research dossiers | Configurations |
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | 31 | 8 | 57 | 22 | 2 |
-| `lycoming_o320_d2j` | 0 | 0 | 0 | 1 | 0 |
+| `lycoming_o320_d2j` | 5 | 1 | 6 | 4 | 0 |
 
 ## Specification evidence
 
@@ -25,6 +25,19 @@ Every number in an engine's `spec.py` carries an evidence category. Only documen
 | reconstructed | 64 | 24% |
 | illustrative | 107 | 40% |
 | unresolved | 1 | 0% |
+
+Unresolved: `tappet_guide_elevation`
+
+### `lycoming_o320_d2j` (76 claims, 68% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 36 | 47% |
+| derived | 6 | 8% |
+| measured | 10 | 13% |
+| reconstructed | 18 | 24% |
+| illustrative | 5 | 7% |
+| unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 

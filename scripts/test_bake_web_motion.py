@@ -159,7 +159,10 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertEqual(clip_ids, list(expected_clips))
 
         anim_names = [a["name"] for a in bake.doc["animations"]]
-        self.assertEqual(anim_names, clip_ids)
+        self.assertEqual(anim_names, [c for c in clip_ids if c != "reassembly"])
+        reasm = next(m for m in bake.motions if m["id"] == "reassembly")
+        self.assertEqual(reasm["clip"], "exploded")
+        self.assertTrue(reasm["reverse"])
 
         selectable = [n for n in bake.doc["nodes"] if "motion_helper" not in n.get("extras", {})]
         helpers = [n for n in bake.doc["nodes"] if "motion_helper" in n.get("extras", {})]

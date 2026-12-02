@@ -1,7 +1,7 @@
 {
   "schema": "lycoming.completeness/v1",
-  "rule": "A model made in this repository is complete only when its web GLB carries three baked glTF animation clips that really move parts: one for how it operates, one for how it comes apart, and one for how it goes back together. A release is refused unless every asset is complete, or each missing clip has a written waiver.",
-  "why": "4212PistonEngine plays animation clips that are baked into the GLB and listed as motions in the model's contract, bound to them by clip name. It does not require particular names: it recognises the pull-apart motion by 'explod' in its name (src/components/check/pull-apart.mjs) and plays every motion the contract lists. So a clip is found here by its role, in either naming style the viewer already uses: 'Exploded overview' or 'exploded', 'Reassembly overview' or 'reassembly', 'Operating mechanism' or 'operating-cycle'.",
+  "rule": "A model made in this repository is complete when its web GLB carries a verified operating clip and a verified exploded clip that really move parts. Reassembly is satisfied either by a dedicated reassembly clip or by viewer-side reverse playback of the verified exploded clip (4212.animated-study/v1 reverse: true). A release is refused unless every asset is complete, or each missing clip has a written waiver.",
+  "why": "4212PistonEngine plays animation clips baked into the GLB and listed as motions in the model's contract. Because reassembly is the exact time-reversal of exploded, animatedStudyAdapter.ts supports reverse: true on a single baked exploded clip (matching cylinderAdapter.ts), halving explode/reassembly buffer size while preserving both Exploded overview and Reassembly overview in the student UI.",
   "requirements": {
     "operating": {
       "match": "operat|cycle",
@@ -24,8 +24,9 @@
     "reassembly": {
       "match": "reassembl|collapse",
       "exclude": "",
+      "reverse_of": "exploded",
       "preferred": "Reassembly overview",
-      "meaning": "The collapse: the same parts returned to their assembled positions.",
+      "meaning": "The collapse: the same parts returned to their assembled positions (dedicated clip or viewer-side reverse of exploded).",
       "min_parts_moved": 2,
       "min_travel_mm": 1.0,
       "min_turn_deg": 1.0

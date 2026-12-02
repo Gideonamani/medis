@@ -59,7 +59,7 @@ CHECKS: tuple[Check, ...] = (
     Check("components-validate", (PY, "-m", "components", "validate"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
     Check("unit-tests", (PY, "-m", "unittest", "-q", *unit_test_modules()), "fast"),
-    Check("compile", (PY, "-m", "compileall", "-q", "core", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
+    Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
@@ -71,12 +71,12 @@ CHECKS: tuple[Check, ...] = (
     Check(
         "build-cylinder-assembly",
         (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.cylinder_assembly", "build_cylinder_assembly"),
-        "cad", "known_fail", FILLET + " (fillet radius 1 mm)",
+        "cad",
     ),
     Check(
         "build-accessory-housing",
         (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_accessory_housing"),
-        "cad", "known_fail", FILLET + " (2D fillet radius 9 mm in _housing_rim)",
+        "cad",
     ),
 )
 

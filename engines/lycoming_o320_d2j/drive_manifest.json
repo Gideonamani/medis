@@ -1,0 +1,89 @@
+{
+  "engine_id": "lycoming_o320_d2j",
+  "engine_name": "Lycoming O-320-D2J",
+  "drive_root_folder_id": "1-nGflY8Woiuu_9ULlKe3FAiv8_XYkyPy",
+  "drive_root_url": "https://drive.google.com/drive/folders/1-nGflY8Woiuu_9ULlKe3FAiv8_XYkyPy",
+  "manuals": {
+    "O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf": {
+      "drive_id": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+      "doc_no": "PC-O-320-D2J",
+      "pages": 66,
+      "sha256": "4629e1012ac7dc34eec638fbb43c1a928d537d8fa7fc2af9df74302dc8780e01",
+      "bytes": 4178509,
+      "applicability": "exact-model (O-320-D2J certified wide-cylinder-flange engine, Oct 2016 ATA-100 vector IPC)"
+    },
+    "O-320_Operators_Manual_60297-30.pdf": {
+      "drive_id": "1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X",
+      "doc_no": "60297-30",
+      "pages": 82,
+      "sha256": "78512ef5f9b61f01a50044dd53548248d99b61d20b29717b04fd77c0b33a6288",
+      "bytes": 6581219,
+      "applicability": "exact-model (O-320 series specifications, Table 1 O-320-D2J dimensions/weight/magnetos, Figs. 7-6/7-7)"
+    },
+    "O-IO-LIO-320_Parts_Catalog_PC-103.pdf": {
+      "drive_id": "1OcuBxSQyFJeY6bWRaemkY-tkaSZdWw_r",
+      "doc_no": "PC-103",
+      "pages": 169,
+      "sha256": "20d4aab6bee384da4ae923fc1ef26b59a11d69fe002d6fefa5280a212915eeda",
+      "bytes": 13428748,
+      "applicability": "family-reference (O/IO/LIO-320 cross-variant catalog)"
+    },
+    "Direct_Drive_Overhaul_Manual_60294-7-13.pdf": {
+      "drive_id": "1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy",
+      "doc_no": "60294-7-13",
+      "pages": 151,
+      "sha256": "7a01ffdfd4e99b783ee331690f3c63575d2a17c662c66be553e54370ebe696c2",
+      "bytes": 10271331,
+      "applicability": "family-reference (Direct drive overhaul manual covering O-320 & IO-320)"
+    },
+    "SSP-1776-5_Service_Table_of_Limits_Complete.pdf": {
+      "drive_id": "1S5FN7OZAKF5F0wySFQ6ZEF13l5DWof5W",
+      "doc_no": "SSP-1776-5",
+      "pages": 191,
+      "sha256": "488636c1e827a6616f31b68fe85bf89563bbeb7eaa8a153be38235c804ab3d1c",
+      "bytes": 7366261,
+      "applicability": "exact-family (Chart G** Wide Deck clearances and limits)"
+    },
+    "SI1098Q_Propeller_Flange_Bushing_Location.pdf": {
+      "drive_id": "1nySA7kmb5z21yNlkMmlCx_fDmrgk2ipt",
+      "doc_no": "SI-1098Q",
+      "pages": 12,
+      "sha256": "a006ecc43fe08c03c5704ea47faf95a53179c0ccd1d14fe90b2a116502c545da",
+      "bytes": 512063,
+      "applicability": "exact-model (0.38 in flange, LW-18817-S at A and 5x LW-18815-S at B-F)"
+    }
+  },
+  "subfolders": {
+    "PA30_and_C172P_Powerplant_Studies_Codex": "1mVLUxov16jOWIYNa6h34BtzFlhSjBX3E",
+    "4212_Public_Web_Exports": "1SY3fEhwldDl8UmZ1x0phalv7RiqYIejb",
+    "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB"
+  },
+  "artifacts": {
+    "lycoming-o320-d2j-operating-internals-20261202.glb.gz": {
+      "drive_id": "1UmtfmQO1nEo-0Y6NM1VGwgTH4mzhSNVG",
+      "parent_folder_id": "1SY3fEhwldDl8UmZ1x0phalv7RiqYIejb",
+      "transfer_bytes": 5246992,
+      "transfer_sha256": "9e5cc9eb4a5c3e7d3a673c528453f6e3bcee243dda476cbad7fe00db8368efa0",
+      "decoded_bytes": 8993564,
+      "decoded_sha256": "06bf5724b35b50634c6303238e7903322c18041ba5d50c9e59b8b2b58406c70c",
+      "parts_count": 554,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "medis_gates": "6/6 PASS (28/28 BOM, 554/554 grounded, 49/49 contacts + 4/4 68-deg flanges, 0.00 mm3 pushrod/tappet overlap, 56/56 bore envelopes, 6-zone visual audit)",
+      "anonymous_drive_verified": true
+    },
+    "o320_d2j_6zone_audit_sheet.png": {
+      "drive_id": "1ZiG-e9UzjZ4b5mNn4YCt3_Z1FrV0jLkH",
+      "parent_folder_id": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
+      "kind": "medis_gate6_closeup_audit"
+    },
+    "o320_d2j_full_engine_exploded_sheet.png": {
+      "drive_id": "1Cb_QfymOoNvcsYoiA_D3JJFw5N3sbFxB",
+      "parent_folder_id": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
+      "kind": "option_a_exploded_qa_sheet"
+    }
+  }
+}

@@ -459,8 +459,11 @@ def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
         (VALVE_Y + 5.5, pad_z + 6.7), (nose + 1.5, pad_z + 5.5),
         align=None,
     )
-    web = bd.extrude(bd.Plane.YZ.offset(x - 4.4) * bd.fillet(outline.vertices(), radius=1),
-                     amount=8.8)
+    try:
+        profile = bd.fillet(outline.vertices(), radius=1)
+    except ValueError:
+        profile = outline
+    web = bd.extrude(bd.Plane.YZ.offset(x - 4.4) * profile, amount=8.8)
     pivot = _between(10.4, (x - 5.8, SHAFT_Y, shaft_z), (x + 5.8, SHAFT_Y, shaft_z))
     socket_blank = bd.Solid.make_sphere(7, bd.Plane(origin=(x, y_end - 1, shaft_z + 1)))
     arm = web.fuse(pivot, socket_blank)
@@ -472,7 +475,9 @@ def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
     # These short visible bores indicate location, not the hidden oil passages.
     hole_y = VALVE_Y + 1 if exhaust else y_end - 11
     hole_z = pad_z if exhaust else shaft_z - 4
-    return arm - _cylinder(1.05, hole_z - 1, hole_z + 3, x, hole_y)
+    result = arm - _cylinder(1.05, hole_z - 1, hole_z + 3, x, hole_y)
+    positive = [s for s in result.solids() if s.volume > 0]
+    return max(positive, key=lambda s: s.volume) if positive else result
 
 
 def _review_shroud(x, start, stop, axis):

@@ -112,16 +112,33 @@ def assess_motion(measured: dict, policy: dict, waivers: list[dict] | None = Non
     for key in CLIP_KEYS:
         rule = policy["requirements"][key]
         clip = find_clip(measured.get("animations", []), rule)
-        parts = clip["parts"] if clip else []
-        moved = moved_parts(clip, rule) if clip else []
-        record = {
-            "clip": clip["name"] if clip else rule["preferred"],
-            "present": clip is not None,
-            "duration_s": clip["duration_s"] if clip else 0,
-            "parts_moved": len(moved),
-            "max_travel_mm": max((p["translation_mm"] for p in parts), default=0),
-            "max_turn_deg": max((p["rotation_deg"] for p in parts), default=0),
-        }
+        derived_from = None
+        if clip is None and rule.get("reverse_of") in requirements:
+            src_key = rule["reverse_of"]
+            src_rec = requirements[src_key]
+            if src_rec.get("status") == "met":
+                derived_from = src_key
+                record = {
+                    "clip": src_rec["clip"],
+                    "present": True,
+                    "derived_from": src_key,
+                    "reverse": True,
+                    "duration_s": src_rec["duration_s"],
+                    "parts_moved": src_rec["parts_moved"],
+                    "max_travel_mm": src_rec["max_travel_mm"],
+                    "max_turn_deg": src_rec["max_turn_deg"],
+                }
+        if derived_from is None:
+            parts = clip["parts"] if clip else []
+            moved = moved_parts(clip, rule) if clip else []
+            record = {
+                "clip": clip["name"] if clip else rule["preferred"],
+                "present": clip is not None,
+                "duration_s": clip["duration_s"] if clip else 0,
+                "parts_moved": len(moved),
+                "max_travel_mm": max((p["translation_mm"] for p in parts), default=0),
+                "max_turn_deg": max((p["rotation_deg"] for p in parts), default=0),
+            }
         waiver = next((w for w in waivers if w.get("requirement") == key), None)
         record["status"] = judge(record, rule, waiver)
         if record["status"] == "waived":

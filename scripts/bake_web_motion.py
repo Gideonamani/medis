@@ -84,6 +84,27 @@ class Bake:
         return tuple(a + b for a, b in zip(rotate(node.get("rotation", (0, 0, 0, 1)), midpoint),
                                           node.get("translation", (0, 0, 0))))
 
+    def bbox(self, name):
+        from core.explode_solver import BBox
+        node = self.doc["nodes"][self.names[name]]
+        positions = [self.doc["accessors"][p["attributes"]["POSITION"]]
+                     for p in self.doc["meshes"][node["mesh"]]["primitives"]]
+        scale = node.get("scale", (1, 1, 1))
+        rot = node.get("rotation", (0, 0, 0, 1))
+        trans = node.get("translation", (0, 0, 0))
+        lo_raw = [min(a["min"][i] for a in positions) * scale[i] for i in range(3)]
+        hi_raw = [max(a["max"][i] for a in positions) * scale[i] for i in range(3)]
+        corners = [
+            tuple(a + b for a, b in zip(rotate(rot, (x, y, z)), trans))
+            for x in (lo_raw[0], hi_raw[0])
+            for y in (lo_raw[1], hi_raw[1])
+            for z in (lo_raw[2], hi_raw[2])
+        ]
+        return BBox(
+            tuple(min(c[i] for c in corners) for i in range(3)),
+            tuple(max(c[i] for c in corners) for i in range(3)),
+        )
+
     def accessor(self, values, width):
         values = tuple(values)
         packed = struct.pack(f"<{len(values)}f", *values)
@@ -214,46 +235,72 @@ class Bake:
         self.motions[-1]["loopable"] = False
 
     def explode(self):
-        directions = {"sump": (0, -.18, 0), "accessory-housing": (-.19, 0, 0),
-                      "ignition": (-.16, .13, 0), "fuel-induction": (0, -.25, 0),
-                      "exhaust": (0, -.24, 0), "crankcase": (0, 0, 0)}
+        from core.explode_solver import ExplodeRule, solve_exploded_view
+
         forward = ("crankshaft_forging", "prop_bushing_", "72566_")
-        exploded_stages = [
-            {"progress": 0, "label": "Assembled", "note": "Every part in its assembled place."},
-            {"progress": 25, "label": "A quarter apart", "note": ""},
-            {"progress": 50, "label": "Half apart", "note": ""},
-            {"progress": 75, "label": "Three quarters apart", "note": ""},
-            {"progress": 100, "label": "Fully apart",
-             "note": "Every part at its illustrative separation. This is an overview, not a service procedure."},
-        ]
+        boxes = {part["id"]: self.bbox(part["id"]) for part in self.parts}
+        rules = []
+        for part in self.parts:
+            name, group = part["id"], part["group"]
+            center = self.center(name)
+            # glTF axes: X = engine +X (fwd), Y = engine +Z (up), Z = engine -Y (starboard)
+            if name.startswith(forward) or name == "crank-timing-drive" or "74414_support_Type2_prop_flange" in name:
+                rules.append(ExplodeRule(name, tier=0, axis=(0, 0, 0), group_key="anchor_crank"))
+            elif group in ("exhaust", "fuel-induction") or name.startswith(("Harness_", "Ignition_lead_", "D2J_induction_", "Induction_runner_", "69603_", "73346_", "71973_")):
+                axis = (0, -1, 0) if group in ("exhaust", "fuel-induction") else (0, 1, 0)
+                rules.append(ExplodeRule(name, tier=1, axis=axis, gap=0.030, group_key=f"t1_{group}"))
+            elif group in ("ignition", "electrical", "starter", "alternator") or name.startswith(("Slick_", "C172P_", "Delco_", "10-5217_", "66224_", "RSA_", "MZ_6222_")):
+                axis = (0, -1, 0) if name.startswith(("10-5217_", "66224_")) else (-1, 0, 0)
+                rules.append(ExplodeRule(name, tier=2, axis=axis, gap=0.030, group_key=f"t2_{group}"))
+            elif group in ("sump", "accessory-housing") or name.startswith(("LW-10828_", "74513_", "LW-13353_", "76112_", "21A21533", "73818_", "78528_", "70484_")):
+                axis = (0, -1, 0) if group == "sump" or name.startswith(("LW-10828_", "74513_", "LW-13353_", "70484_")) else (-1, 0, 0)
+                rules.append(ExplodeRule(name, tier=3, axis=axis, gap=0.030, group_key=f"t3_{group}"))
+            elif group.startswith("cylinder-"):
+                bank = 1.0 if center[2] >= 0 else -1.0
+                rules.append(ExplodeRule(name, tier=4, axis=(0, 0, bank), gap=0.035, group_key=f"t4_{group}"))
+            elif name.startswith("Crankcase_"):
+                bank = 1.0 if center[2] >= 0 else -1.0
+                rules.append(ExplodeRule(name, tier=5, axis=(0, 0, bank), gap=0.030, group_key=f"t5_case_{int(bank)}"))
+            else:
+                rules.append(ExplodeRule(name, tier=2, axis=(0, 1, 0), gap=0.025, group_key=f"t2_misc_{group}"))
+
+        sol = solve_exploded_view(boxes, rules, duration=5.0, samples_per_tier=6)
+        tier_labels = {
+            1: ("Plumbing & harness", "Exterior exhaust, induction, and ignition leads clear first."),
+            2: ("Bolt-on accessories", "Carburetor/servo, magnetos, and electrical accessories withdraw."),
+            3: ("Sump & accessory housing", "Oil sump and rear accessory housing separate along mating axes."),
+            4: ("Cylinder assemblies", "Cylinders withdraw outboard along their stud axes."),
+            5: ("Crankcase halves", "Crankcase halves split cleanly to expose the anchored cranktrain."),
+        }
+        exploded_stages = sol.stages(tier_labels)
         reassembly_stages = [
-            {"progress": 0, "label": "Fully apart", "note": "Every part at its illustrative separation."},
-            {"progress": 25, "label": "Three quarters apart", "note": ""},
-            {"progress": 50, "label": "Half apart", "note": ""},
-            {"progress": 75, "label": "A quarter apart", "note": ""},
-            {"progress": 100, "label": "Assembled", "note": "Every part back in its assembled place."},
+            {"progress": 100 - s["progress"], "label": s["label"], "note": s["note"]}
+            for s in reversed(exploded_stages)
         ]
-        for reverse in (False, True):
-            tracks = []
-            for part in self.parts:
-                name, group = part["id"], part["group"]
-                index = self.names[name]
-                center = self.center(name)
-                offset = directions.get(group, (0, .12, 0))
-                if group.startswith("cylinder-") or name.startswith("Crankcase_"):
-                    distance = .23 if group.startswith("cylinder-") else .09
-                    offset = (0, 0, math.copysign(distance, center[2]))
-                if name.startswith(forward) or name == "crank-timing-drive" or "74414_support_Type2_prop_flange" in name:
-                    offset = (.20, 0, 0)
-                if any(offset):
-                    start = self.transform(index, "translation", (0, 0, 0))
-                    finish = [a + b for a, b in zip(start, offset)]
-                    values = (finish, start) if reverse else (start, finish)
-                    tracks.append((index, "translation", (0, 4), values, "LINEAR"))
-            self.clip("reassembly" if reverse else "exploded",
-                      "Reassembly overview" if reverse else "Exploded overview",
-                      tracks,
-                      stages=reassembly_stages if reverse else exploded_stages)
+
+        tracks = []
+        for part in self.parts:
+            name = part["id"]
+            traj = sol.trajectories.get(name)
+            if traj is None or traj.tier == 0:
+                continue
+            if all(o == (0.0, 0.0, 0.0) for o in traj.offsets):
+                continue
+            index = self.names[name]
+            start = self.transform(index, "translation", (0, 0, 0))
+            values = tuple(tuple(a + b for a, b in zip(start, off)) for off in traj.offsets)
+            tracks.append((index, "translation", traj.times, values, "LINEAR"))
+
+        self.clip("exploded", "Exploded overview", tracks, stages=exploded_stages)
+        # Single-clip reassembly: played backwards in 4212PistonEngine without duplicating GLB keyframes.
+        self.motions.append({
+            "id": "reassembly",
+            "label": "Reassembly overview",
+            "clip": "exploded",
+            "reverse": True,
+            "loop": False,
+            "stages": reassembly_stages,
+        })
 
     def systems(self, injected, centerlines_mm=None):
         from web_system_flows import SystemFlowBuilder

@@ -1,0 +1,64 @@
+# MEDIS Exploded-View & Single-Clip Reassembly Standard (Option B)
+
+> **Status**: Adopted design standard for MEDIS (`lycoming-io320-ttc`) and the `4212PistonEngine` viewer. Implementation is scheduled for **Phase 3 (Web Export, Motion Baking & Completeness Gate)** alongside the linked cross-repo contract PR (`4212.animated-study/v1` + `releases/completeness.json`).
+
+---
+
+## 1. Single Baked Clip (`exploded`) + Viewer-Side Reverse Reassembly
+
+Baked glTF animations in web GLBs shall carry **one** separation clip (`exploded`) instead of duplicating all keyframe tracks in reverse for `reassembly`:
+
+- **Why**: `reassembly` is the exact time-reversal of `exploded`. Duplicating tracks doubles explode/reassembly keyframe buffer size and bake time with zero new geometric information.
+- **Contract Pattern** (`4212.animated-study/v1`, to be updated in linked PRs across `lycoming-io320-ttc` and `4212PistonEngine`):
+  - The GLB bakes `exploded` (`progress: 0` = Assembled → `progress: 100` = Fully apart).
+  - The contract lists `reassembly` with `"clip": "exploded", "reverse": true` and reversed stage labels (`100 → 0`).
+  - `animatedStudyAdapter.ts` evaluates `reverse: true` motions at `t = ((100 - progress) / 100) * clip.duration` (matching the existing `reverse: true` pattern in `cylinderAdapter.ts`).
+  - `releases/completeness.json` and `scripts/release_descriptor.py` accept a verified `exploded` clip plus a `reverse: true` reassembly binding as satisfying both separation and reassembly completeness.
+
+---
+
+## 2. Methodical Exploded-View Algorithm (Option B: Declarative Disassembly Tree + Bounding-Box Gap Solver)
+
+Every exploded view across engines (Lycoming 320/360/540, Continental) and standalone components (magnetos, carburetors, oil pumps, cylinders) follows five rules:
+
+### Rule 1 — Fixed Anchor Core
+Select one stationary anchor (for horizontally opposed engines: the **crankshaft + main axis**, or the fixed reference housing on a component) so the learner's spatial frame never drifts.
+
+### Rule 2 — Declarative Disassembly Precedence Tree (Outside-In)
+Each assembly declares a lightweight manifest (Python/JSON) assigning every part or subassembly to:
+- `tier` (integer `1..N`, strictly ordered from outermost to innermost — the reverse of physical assembly):
+  1. **Tier 1 — Exterior Plumbing & Harnesses**: ignition leads/clamps, exhaust risers/stacks, intake runners/hoses, fuel/oil lines, intercylinder baffles.
+  2. **Tier 2 — Bolt-On Accessories**: magnetos, starter, alternator/belt/brackets, carburetor/fuel servo, oil filter, vacuum pump.
+  3. **Tier 3 — Outer Housings & Covers**: rocker covers, oil sump + gasket (`LW-13353`), rear accessory housing + gasket (`73818`) + oil pump, starter ring gear support.
+  4. **Tier 4 — Major Subassemblies**: cylinder assemblies along cylinder axes (`±Y`), crankcase halves splitting along `±Y` after cylinders clear.
+  5. **Tier 5 — Internal Core**: pistons/conrods, camshaft/tappets, rear timing/idler gears along `-X`.
+- `parent` (mating neighbor the part must clear).
+- `axis` (unit extraction vector strictly along the physical mating/fastener withdrawal axis: `±X`, `±Y`, `±Z`, or stud axis; never arbitrary diagonals).
+- `sub_step` (optional 2-segment L-path: withdraw along flange normal `d1` to clear studs/spigots, then translate along `d2`).
+- `gap_mm` (uniform target clearance gap: default **`30 mm`** between major assemblies, **`12 mm`** between sub-parts such as gaskets/covers/fasteners).
+
+### Rule 3 — Staged Time Windows (Sequential, Not Simultaneous)
+Each tier moves within its own normalized time window (with smooth ease-in/out) so outer tiers finish clearing before inner tiers start:
+- Example 5-tier schedule: Tier 1 `0.00–0.20`, Tier 2 `0.20–0.40`, Tier 3 `0.40–0.65`, Tier 4 `0.65–0.85`, Tier 5 `0.85–1.00`.
+- Stage stops in the viewer (`Pull apart` slider & `MotionPanel` step buttons) map 1-to-1 to tier boundaries (`0%, 20%, 40%, 65%, 85%, 100%`).
+
+### Rule 4 — Bounding-Box Stack-Up (Zero Magic Distances)
+Along each explosion axis $\hat{d}$, parts are ordered innermost ($i = 0$) to outermost ($i = k$). Final translation magnitudes are computed automatically from actual 3D bounding boxes $B_i$ plus uniform gap $g$:
+$$\text{offset}_i = \max\!\left(\text{offset}_{i-1} + \text{clear\_distance}(B_{i-1}, B_i, \hat{d}) + g,\; \text{min\_escape}(B_i, \hat{d})\right)$$
+Nested subassemblies (e.g., rocker cover → rocker arms → cylinder head → barrel) inherit their parent's translation plus their own local clearance stack-up.
+
+### Rule 5 — Automated Transit & Final-Pose Collision Audit
+Before a baked exploded clip can pass QA:
+1. Sample **20–40 transit frames** across `[0, 1]` plus **every tier-boundary held pose**.
+2. Run AABB broad-phase + triangle-mesh narrow-phase overlap checks across all non-mating moving/stationary part pairs.
+3. Fail the check if any transit pass-through or final-pose overlap exceeds the tolerance threshold, reporting the exact colliding pair, timestamp, and axis needed to fix the manifest.
+
+---
+
+## 3. Rollout Alignment with Engine Roadmap
+
+- **Phase 2 (Current Next Step — Hardware Fidelity)**: Ensure every newly built O-320-D2J part (`LW-10828` sump, `LW-13353` gasket, `MA-4SPA` carb, Slick `4251` magnetos, bracketed alternator, flanged intake runners, oil drainbacks, clamped harness) is exported as a **separate, uniquely labelled solid** with a clean physical mating axis—no fused multi-part blobs.
+- **Phase 3 (Web Export, Plumbing & Completeness Gate)**:
+  1. Implement the shared MEDIS Explode Solver (`core/explode_solver.py`) and collision auditor (`scripts/check_exploded_motion.py`).
+  2. Open linked cross-repo PRs in `lycoming-io320-ttc` and `4212PistonEngine` adopting single-clip `exploded` + `reverse: true` reassembly in `4212.animated-study/v1` and `releases/completeness.json`.
+  3. Apply Option B first to the standalone **O-320-D2J** and **IO-320-B1A** web exports, then reuse across all follow-on engines (O-360, IO-540, Continental).

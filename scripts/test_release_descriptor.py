@@ -366,13 +366,17 @@ class Completeness(unittest.TestCase):
         self.assertEqual(self.problems(d), [])
 
     def test_a_missing_clip_blocks_release_and_names_the_requirement_and_the_clip(self):
-        for key in rd.CLIP_KEYS:
+        for key in ("operating", "exploded"):
             with self.subTest(missing=key):
                 d = self.released(**{key: False})
                 self.assertFalse(d["assets"][0]["motion"]["complete"])
                 text = "\n".join(self.problems(d))
                 self.assertIn(f"{key} is missing", text)
                 self.assertIn(POLICY["requirements"][key]["preferred"], text)
+        # Missing a separate baked reassembly clip is satisfied by reverse playback of exploded
+        d_single = self.released(reassembly=False)
+        self.assertTrue(d_single["assets"][0]["motion"]["complete"])
+        self.assertTrue(d_single["assets"][0]["motion"]["requirements"]["reassembly"]["reverse"])
 
     def test_a_model_with_no_clips_at_all_fails_all_three(self):
         d = self.released(operating=False, exploded=False, reassembly=False)
@@ -518,11 +522,13 @@ class RealMeasurements(unittest.TestCase):
         self.assertEqual([motion["requirements"][k]["clip"] for k in rd.CLIP_KEYS], ["operating-cycle", "exploded", "reassembly"])
         self.assertGreaterEqual(motion["requirements"]["operating"]["parts_moved"], 30)
 
-    def test_the_same_study_without_its_collapse_clip_is_not(self):
+    def test_the_same_study_without_its_collapse_clip_is_complete_via_reverse_exploded(self):
         without = {**self.oil_pump, "animations": [a for a in self.oil_pump["animations"] if a["name"] != "Reassembly overview"]}
         motion = rd.assess_motion(without, POLICY)
-        self.assertFalse(motion["complete"])
-        self.assertEqual(motion["requirements"]["reassembly"]["status"], "missing")
+        self.assertTrue(motion["complete"])
+        self.assertEqual(motion["requirements"]["reassembly"]["status"], "met")
+        self.assertEqual(motion["requirements"]["reassembly"]["derived_from"], "exploded")
+        self.assertTrue(motion["requirements"]["reassembly"]["reverse"])
 
 
 class CommittedDescriptors(unittest.TestCase):
