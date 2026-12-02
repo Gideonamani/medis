@@ -1,6 +1,6 @@
 # Design reflection template
 
-Use this after each research, modeling, or verification step. A few lines can capture what the next designer would otherwise have to rediscover. Keep the full source and dimension tables in the component dossier. At handoff, collect the useful entries in a reflection linked from the dossier or pull request.
+Use this after each research, modeling, or verification step. A few lines can capture what the next designer would otherwise have to rediscover. Keep the full source and dimension tables in the [component dossier](component-research-dossier-template.md). At handoff, collect the useful entries in a reflection linked from the dossier or pull request.
 
 ## Step and scope
 
