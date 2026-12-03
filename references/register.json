@@ -266,7 +266,8 @@
         "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py",
         "engines/lycoming_o320_d2j/subassemblies/accessory_housing.py",
         "engines/lycoming_o320_d2j/subassemblies/carburetor_ma4spa.py",
-        "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py"
+        "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md"
       ]
     },
     {
@@ -654,6 +655,162 @@
         "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
         "engines/lycoming_io320_b1a/spec.py",
         "engines/lycoming_io320_b1a/subassemblies/fuel_distribution.py"
+      ]
+    },
+    {
+      "id": "cessna-p696-12",
+      "doc_no": "P696-12",
+      "title": "Cessna 172 Series Illustrated Parts Catalog, Figure 68C excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "P696-12, 1975–1986",
+      "applicability": "Serial 17274010, stock 172P carbureted induction and exhaust",
+      "purpose": "Identifies the airbox, selector, early filter cover and adapter, shroud and flexible duct, including serial effectivity.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-02",
+        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 403–407."
+      },
+      "file": {
+        "name": "Cessna_P696-12_Figure_68C.pdf",
+        "bytes": 162100,
+        "sha256": "8d2624dd756ba2e2fa93a67017407c001db959dc7e6b7974f0f30b874b3f038c",
+        "pages": 5
+      },
+      "drive": {
+        "id": "1VMoTPs4DL9d6W00ISb7lGvnSdFsvgAFA",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Figure_68C.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "182yt79Gb_uPxz9STXYTuYZDYLuFKRA1y",
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_P696-12_Figure_68C.pdf"
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md"
+      ]
+    },
+    {
+      "id": "cessna-d2065-3-13",
+      "doc_no": "D2065-3-13",
+      "title": "Cessna 172 Series Service Manual, induction and carb heat excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-maintenance-manual",
+      "edition": "D2065-3-13, 1977–1986",
+      "applicability": "C172P induction service and carb heat on the No. 3 exhaust riser",
+      "purpose": "Establishes the selector function, filter service and trim procedures, and the distinction between the carb and cabin heat shrouds.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://intaerotechamt.com/Cessna/C172_7786_SM.pdf",
+        "retrieved": "2026-12-02",
+        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 290–293 and 305–306."
+      },
+      "file": {
+        "name": "Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf",
+        "bytes": 322443,
+        "sha256": "194c72ddd9932b3025852bf2fe8ca51a4fdc4f118b9010755f9b902094ca9222",
+        "pages": 6
+      },
+      "drive": {
+        "id": "141mS3X_BesL_mmrWFrGq2D7J2XdZN36z",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "12Qm2jF1mF5dQoTKNLa7L-Jkwz9r9NK73",
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md"
+      ]
+    },
+    {
+      "id": "cessna-172p-poh",
+      "doc_no": "172P POH",
+      "title": "Cessna 172P POH equipment list excerpt",
+      "publisher": "Cessna",
+      "kind": "operator-manual",
+      "edition": "Equipment list page 6-16 dated 12 May 1981",
+      "applicability": "Cessna 172P standard powerplant and accessory equipment",
+      "purpose": "Corroborates the Lycoming O-320-D2J and C294510-0301 filter in the standard equipment list, items A01-R and A05-R.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://www.cpaviation.com/images/downloads/Cessna%20172P.pdf",
+        "retrieved": "2026-12-02",
+        "provenance": "CP Aviation scan. Archived extract contains PDF pages 117–119."
+      },
+      "file": {
+        "name": "Cessna_172P_POH_Equipment_List.pdf",
+        "bytes": 69535,
+        "sha256": "f714db2142bba8df5246d94a6edf330ffd934afe70e2c7d90f15465948d1757d",
+        "pages": 3
+      },
+      "drive": {
+        "id": "1u9rIi4aPYOE6Gp3nlVis3DGXOUPFqrXj",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Equipment_List.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1tt3Lqp-91RQ-syxxYTaTeeMYKua8QkKa",
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_172P_POH_Equipment_List.pdf"
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md"
+      ]
+    },
+    {
+      "id": "cessna-172p-induction-photos",
+      "doc_no": "172P induction photos",
+      "title": "C172P intake component reference photo set",
+      "publisher": "BAS Part Sales and McFarlane Aviation",
+      "kind": "photo-set",
+      "edition": "Reference listings retrieved December 2026",
+      "applicability": "Same-number used airbox, replacement airbox and valve, compatible filter envelope",
+      "purpose": "Establishes the airbox silhouette and port orientation, selector hardware, and the compatible filter frame and retainer features.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": "https://baspartsales.com/0552164-4-cessna-172n-carburetor-airbox-assembly-cracked/",
+        "retrieved": "2026-12-02",
+        "provenance": "BAS serviced OEM specimen views and McFarlane Acorn airbox and flapper and Tempest filter product photos. Dossiers give the individual product URLs."
+      },
+      "file": {
+        "name": "C172P_Induction_Reference_Photos.zip",
+        "bytes": 2287206,
+        "sha256": "3a7a52348adc316110faccefc541d2d61323c0d8545372335754994a6cf816d3"
+      },
+      "drive": {
+        "id": "1FpnP0WdPSuC-tV-xIHA2aHsaPFeWJ9ky",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/C172P_Induction_Reference_Photos.zip"
+      },
+      "also_at": [
+        {
+          "drive_id": "1lSV4R30tde2U0hAHbkYKV8uOzEe1Z7sp",
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/C172P_Induction_Reference_Photos.zip"
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md"
       ]
     }
   ]

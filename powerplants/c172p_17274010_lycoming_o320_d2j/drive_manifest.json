@@ -1,0 +1,194 @@
+{
+  "engine_id": "lycoming_o320_d2j",
+  "airframe": "Cessna 172P",
+  "serial": "17274010",
+  "archive_source_branch": "component-assemblies",
+  "status": "draft",
+  "drive_root_folder_id": "1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_",
+  "powerplant_folder_id": "16JmdRdfi32XXvtKXQFqid1z7kfqLH2vY",
+  "drive_archive_folder_id": "1hMhUwhynSFF0FTLKJhQSzV0Incy3G75x",
+  "drive_archive_url": "https://drive.google.com/drive/folders/1hMhUwhynSFF0FTLKJhQSzV0Incy3G75x",
+  "folders": {
+    "research": "1aXcO402peI18lljEJgPKHy4sAuPNH3w6",
+    "model_exports": "1_gFG7LNMFZE-HDUL0aiKD40EUCKO3Bkm"
+  },
+  "research": {
+    "02_c172p_carb_heat_airbox.md": {
+      "drive_id": "1EVMM-U4CHhOBWwUfqKM9M8LnexbsApV6",
+      "url": "https://docs.google.com/document/d/1EVMM-U4CHhOBWwUfqKM9M8LnexbsApV6/edit?usp=drivesdk&ouid=104132217504457822363&rtpof=true&sd=true",
+      "mime_type": "text/markdown",
+      "bytes": 2979,
+      "sha256": "32c3cfa3b3eda01068d839ce062ce16515d92c50c28299b0a6d1aa2972d6ca06"
+    },
+    "03_c172p_induction_filter.md": {
+      "drive_id": "1ts3cKbpN3pbTg4YIViy6nVvsdFqB-Al2",
+      "url": "https://docs.google.com/document/d/1ts3cKbpN3pbTg4YIViy6nVvsdFqB-Al2/edit?usp=drivesdk&ouid=104132217504457822363&rtpof=true&sd=true",
+      "mime_type": "text/markdown",
+      "bytes": 2071,
+      "sha256": "87b00d5346d70a74a285fb10035b7aa81bfafa88c2ac24ff4f1197a63a5dd8d9"
+    },
+    "04_c172p_no3_carb_heat_shroud.md": {
+      "drive_id": "1Ovb7iRr7dVQzCKLmkwpRCtx0pdmaTlu7",
+      "url": "https://docs.google.com/document/d/1Ovb7iRr7dVQzCKLmkwpRCtx0pdmaTlu7/edit?usp=drivesdk&ouid=104132217504457822363&rtpof=true&sd=true",
+      "mime_type": "text/markdown",
+      "bytes": 2187,
+      "sha256": "b0f47c0923bb15f7e685e6650987fd0f8783193e0ccb1d8ac017c87175d7bc2b"
+    },
+    "05_c172p_induction_placement.md": {
+      "drive_id": "1s5EEH3bPqHqhNXHmp4ZXAaGdiUwtweIj",
+      "url": "https://docs.google.com/document/d/1s5EEH3bPqHqhNXHmp4ZXAaGdiUwtweIj/edit?usp=drivesdk&ouid=104132217504457822363&rtpof=true&sd=true",
+      "mime_type": "text/markdown",
+      "bytes": 3296,
+      "sha256": "0358635ffde12910279f4d8694b90d094188e25d37f5857bc8080578481c5ee1"
+    },
+    "C172P_Induction_Reference_Photos.zip": {
+      "drive_id": "1lSV4R30tde2U0hAHbkYKV8uOzEe1Z7sp",
+      "url": "https://drive.google.com/file/d/1lSV4R30tde2U0hAHbkYKV8uOzEe1Z7sp/view?usp=drivesdk",
+      "mime_type": "application/zip",
+      "bytes": 2287206,
+      "sha256": "3a7a52348adc316110faccefc541d2d61323c0d8545372335754994a6cf816d3"
+    },
+    "Cessna_172P_POH_Equipment_List.pdf": {
+      "drive_id": "1tt3Lqp-91RQ-syxxYTaTeeMYKua8QkKa",
+      "url": "https://drive.google.com/file/d/1tt3Lqp-91RQ-syxxYTaTeeMYKua8QkKa/view?usp=drivesdk",
+      "mime_type": "application/pdf",
+      "bytes": 69535,
+      "sha256": "f714db2142bba8df5246d94a6edf330ffd934afe70e2c7d90f15465948d1757d"
+    },
+    "Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf": {
+      "drive_id": "12Qm2jF1mF5dQoTKNLa7L-Jkwz9r9NK73",
+      "url": "https://drive.google.com/file/d/12Qm2jF1mF5dQoTKNLa7L-Jkwz9r9NK73/view?usp=drivesdk",
+      "mime_type": "application/pdf",
+      "bytes": 322443,
+      "sha256": "194c72ddd9932b3025852bf2fe8ca51a4fdc4f118b9010755f9b902094ca9222"
+    },
+    "Cessna_P696-12_Figure_68C.pdf": {
+      "drive_id": "182yt79Gb_uPxz9STXYTuYZDYLuFKRA1y",
+      "url": "https://drive.google.com/file/d/182yt79Gb_uPxz9STXYTuYZDYLuFKRA1y/view?usp=drivesdk",
+      "mime_type": "application/pdf",
+      "bytes": 162100,
+      "sha256": "8d2624dd756ba2e2fa93a67017407c001db959dc7e6b7974f0f30b874b3f038c"
+    }
+  },
+  "model_exports": {
+    "c172p_17274010_0552164-4_carb_heat_airbox_cold.glb": {
+      "drive_id": "1VC_XVuactlllwIGJMQwYoNDXbGqAfEnH",
+      "url": "https://drive.google.com/file/d/1VC_XVuactlllwIGJMQwYoNDXbGqAfEnH/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 696104,
+      "sha256": "cb65b56a90b9097796785d680af2a1b330b5242fe70713702c294b35310c2dfd"
+    },
+    "c172p_17274010_0552164-4_carb_heat_airbox_cold.step": {
+      "drive_id": "1P0rNxXEeEkMHW5Jagwcp_wmbdlM23LLa",
+      "url": "https://drive.google.com/file/d/1P0rNxXEeEkMHW5Jagwcp_wmbdlM23LLa/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 615787,
+      "sha256": "8aaf3208e83175720dacec8d96f60afb989cd4fe12bfd4a73265639defec7874"
+    },
+    "c172p_17274010_0552164-4_carb_heat_airbox_hot.glb": {
+      "drive_id": "1rixzNTscy7FUWylhmBM7xZKZEg0L2Iz_",
+      "url": "https://drive.google.com/file/d/1rixzNTscy7FUWylhmBM7xZKZEg0L2Iz_/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 696032,
+      "sha256": "804bf52b958e24a473a945532fe71a8a2d7100a4ef3facb9aecd83767e2f3bf8"
+    },
+    "c172p_17274010_0552164-4_carb_heat_airbox_hot.step": {
+      "drive_id": "1bUv9H9fP3aQGrMXjaiknJD8xC6MssgiJ",
+      "url": "https://drive.google.com/file/d/1bUv9H9fP3aQGrMXjaiknJD8xC6MssgiJ/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 615814,
+      "sha256": "b10631b64e02c0fcb728365985dd2dc58f788aef9173b24751bad452072c7e93"
+    },
+    "c172p_17274010_0554006-1_no3_carb_heat_shroud.glb": {
+      "drive_id": "14kmqkhrIETcemoEDtkXeaX_J6bnUxsqH",
+      "url": "https://drive.google.com/file/d/14kmqkhrIETcemoEDtkXeaX_J6bnUxsqH/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 299784,
+      "sha256": "864b8d2734f62a0093530292a1591b37a1daca757029e9b779946f52999baafc"
+    },
+    "c172p_17274010_0554006-1_no3_carb_heat_shroud.step": {
+      "drive_id": "1LT1UYVN1oekuLupgrl4TCvq2Ia6k2kmy",
+      "url": "https://drive.google.com/file/d/1LT1UYVN1oekuLupgrl4TCvq2Ia6k2kmy/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 314502,
+      "sha256": "1b8f6d7358cf761908ec9780adc3ae196af4798e3892fe0ea246a580fbee546b"
+    },
+    "c172p_17274010_0554006-1_no3_heat_delivery.glb": {
+      "drive_id": "1stJNwhayPL1AC3FP7Hi0ENk8eTnsbWGd",
+      "url": "https://drive.google.com/file/d/1stJNwhayPL1AC3FP7Hi0ENk8eTnsbWGd/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 738692,
+      "sha256": "c78dec0aefa2fd256b4991a61d9305ecba924601c424969acd91da6b654d8f9a"
+    },
+    "c172p_17274010_0554006-1_no3_heat_delivery.step": {
+      "drive_id": "1osZ7S3kPGmhFNufWsEsM8uL5FMXVZT4v",
+      "url": "https://drive.google.com/file/d/1osZ7S3kPGmhFNufWsEsM8uL5FMXVZT4v/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 447449,
+      "sha256": "2dda8f05740aee43fc63d3c159e2c732ad0cede53ab5b652519d325e8124acd2"
+    },
+    "c172p_17274010_C294510-0301_filter_withdrawal.glb": {
+      "drive_id": "1eckV3nuPkEQytf3Gg1SS6xpiHL8Vx7NY",
+      "url": "https://drive.google.com/file/d/1eckV3nuPkEQytf3Gg1SS6xpiHL8Vx7NY/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 789816,
+      "sha256": "dbc3b9e854574681c8a4679fa0c9f461e55d3f456c0366cc185f548610c70f95"
+    },
+    "c172p_17274010_C294510-0301_filter_withdrawal.step": {
+      "drive_id": "1ZKHC_C3WGdlBd-KOQOsKsycQLnqVuX8e",
+      "url": "https://drive.google.com/file/d/1ZKHC_C3WGdlBd-KOQOsKsycQLnqVuX8e/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 808922,
+      "sha256": "0a99dadaf0608d34ccb405a50a638c1dc71fe107958127117363baf48e3e3c15"
+    },
+    "c172p_17274010_C294510-0301_induction_filter.glb": {
+      "drive_id": "1L_8W6EXv0lJgZuJ0tfB6zpFD-X8C-ID8",
+      "url": "https://drive.google.com/file/d/1L_8W6EXv0lJgZuJ0tfB6zpFD-X8C-ID8/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 789632,
+      "sha256": "909c3e84b34c9687cc59a0c668d4b214c7a9885eada8c4e1cebb3c7653048774"
+    },
+    "c172p_17274010_C294510-0301_induction_filter.step": {
+      "drive_id": "1UFPkZxX7y0bW-obnsf42YWzlnItR5Q-e",
+      "url": "https://drive.google.com/file/d/1UFPkZxX7y0bW-obnsf42YWzlnItR5Q-e/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 808906,
+      "sha256": "495474ab1c590c78aed1c971c41f58a2981388c7cdd55a379aae7ba86c13d054"
+    },
+    "c172p_17274010_induction_placement_study.glb": {
+      "drive_id": "1iaZ-LPHBGJvU1O5RyWUwdJaY14Dh8Xdp",
+      "url": "https://drive.google.com/file/d/1iaZ-LPHBGJvU1O5RyWUwdJaY14Dh8Xdp/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 2534724,
+      "sha256": "0fd599eab1417c8e16fc0673e80985ddde838c8dc6f0e34468e7e480d8e4cc4d"
+    },
+    "c172p_17274010_induction_placement_study.step": {
+      "drive_id": "15NIBj7hj8tfzjxMczV-M3Ld8Mv74AwIX",
+      "url": "https://drive.google.com/file/d/15NIBj7hj8tfzjxMczV-M3Ld8Mv74AwIX/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 2052920,
+      "sha256": "71113d30f9d50c3f4c2556bab8823ebfb0e09b9e1d73e5b05e4e49b201cdf9d6"
+    },
+    "c172p_17274010_induction_qa.json": {
+      "drive_id": "1zSNXxcgFue-Wt6KW_D1hGuBQmqfn9_ZC",
+      "url": "https://drive.google.com/file/d/1zSNXxcgFue-Wt6KW_D1hGuBQmqfn9_ZC/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 4580,
+      "sha256": "ea32fec9d5fd09b9f6a6c80ac26e8714e787867cd3cb814b64a7d743c96e9069"
+    },
+    "c172p_17274010_induction_review.png": {
+      "drive_id": "1D3HMVe1wix_iAGkSEjUNXIT65ccwqxJI",
+      "url": "https://drive.google.com/file/d/1D3HMVe1wix_iAGkSEjUNXIT65ccwqxJI/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 808960,
+      "sha256": "ede354338e0864e5752a90c21de5ae14f65496036320631e234ad50b9f702c6a"
+    },
+    "c172p_17274010_induction_integration_qa_20261203.json": {
+      "drive_id": "1UItrfxgpwKw192QxYtr-KLm4sKtpDAA0",
+      "url": "https://drive.google.com/file/d/1UItrfxgpwKw192QxYtr-KLm4sKtpDAA0/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 4738,
+      "sha256": "60a767ad2a93ca390a8d4b0cf4dd46ea267a500420ecfa8e11fb5cd3b1858e5d"
+    }
+  }
+}
