@@ -26,7 +26,8 @@ First target engine: **Lycoming IO-320-B1A** (wide-flange, 160 HP, 8.5:1 CR, Typ
 ├── tools/
 │   └── web-export/           # 4212PistonEngine's GLB optimizer, vendored unmodified
 ├── releases/                 # Web size budget and release descriptors
-├── docs/                     # STATUS.md (generated), CONTRIBUTING.md, wave plan
+├── references/               # Register of every publication fetched for the designs, with purpose and Drive ID
+├── docs/                     # STATUS.md (generated), CONTRIBUTING.md, Drive layout, wave plan
 └── .github/
     └── workflows/ci.yml      # The same checks, on the locked toolchain
 ```

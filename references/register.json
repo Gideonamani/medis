@@ -1,0 +1,660 @@
+{
+  "schema": "medis.reference-register/v1",
+  "purpose": "Every publication, drawing or photo set fetched to design the 3D models in this repository: where it came from, why it was fetched, which models it supports and which files cite it.",
+  "drive_root": {
+    "name": "Lycoming TTC",
+    "id": "1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_"
+  },
+  "targets": {
+    "engines": [
+      {
+        "id": "lycoming_io320_b1a",
+        "repo_path": "engines/lycoming_io320_b1a",
+        "drive_folder_id": "1K8xogSl_TKnyWAmK7f7vLVBAU8TNmAW0"
+      },
+      {
+        "id": "lycoming_o320_d2j",
+        "repo_path": "engines/lycoming_o320_d2j",
+        "drive_folder_id": "1tkX3lJHgQlR4xsLy-UzunJAV8iyLHZrh"
+      }
+    ],
+    "powerplants": [
+      {
+        "id": "c172p_17274010_lycoming_o320_d2j",
+        "engine_id": "lycoming_o320_d2j",
+        "airframe": "Cessna 172P",
+        "serial": "17274010",
+        "repo_path": "powerplants/c172p_17274010_lycoming_o320_d2j",
+        "drive_folder_id": "16JmdRdfi32XXvtKXQFqid1z7kfqLH2vY"
+      },
+      {
+        "id": "pa30_30-1231_left_lycoming_io320_b1a",
+        "engine_id": "lycoming_io320_b1a",
+        "airframe": "Piper PA-30, left nacelle",
+        "serial": "30-1231",
+        "repo_path": "powerplants/pa30_30-1231_left_lycoming_io320_b1a",
+        "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
+      }
+    ]
+  },
+  "kinds": [
+    "accessory-manual",
+    "airframe-maintenance-manual",
+    "airframe-parts-catalog",
+    "installation-drawing",
+    "operator-manual",
+    "overhaul-manual",
+    "paper",
+    "parts-catalog",
+    "photo-set",
+    "service-instruction",
+    "service-letter",
+    "table-of-limits",
+    "type-certificate-data-sheet"
+  ],
+  "references": [
+    {
+      "id": "lyc-pc-303",
+      "doc_no": "PC-303",
+      "title": "IO, AIO, LIO & AEIO-320 Parts Catalog, wide cylinder flange",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "June 1976",
+      "applicability": "exact-family (wide-flange IO-320 including -B1A; check the dash-number column)",
+      "purpose": "Part numbers, quantities and exploded assembly figures for the IO-320-B1A: crankcase, crankshaft, cylinders, valve train, sump, accessory housing and fuel injection. Names every solid in the model and its assembly order.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/content/parts-catalog-io-aio-lio-aeio-320",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/IO-AIO-LIO-AEIO-320%2520Parts%2520Catalog%2520PC-303.pdf",
+        "retrieved": "2026-09-07",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V); SOURCES_ADDED_2026-09-07.md"
+      },
+      "file": {
+        "name": "IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf",
+        "bytes": 10731665,
+        "pages": 99,
+        "sha256": "25eae389c72aa8041a0e866db814d42724a415d8d7c91672620771f3b8c4007b"
+      },
+      "drive": {
+        "id": "1LUYUFUFHJxqa8g3SStGfNeTPWyQpAp1E",
+        "path": "Lycoming TTC/Reference/Lycoming/IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "components/README.md",
+        "components/catalogs/bendix_s20_pc303.py",
+        "components/magnetos/bendix/s20/10-51360-37/variant.json",
+        "docs/vector_ipc_catalog.md",
+        "docs/wave_plan.md",
+        "engines/lycoming_io320_b1a/configurations/pc303-bendix.json",
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/02_camshaft_and_rear_gears.md",
+        "engines/lycoming_io320_b1a/research/02_slick_4373_magneto.md",
+        "engines/lycoming_io320_b1a/research/03_bendix_s20_magneto.md",
+        "engines/lycoming_io320_b1a/research/03_dynafocal_type2_mounts.md",
+        "engines/lycoming_io320_b1a/research/04_crankshaft_and_camshaft.md",
+        "engines/lycoming_io320_b1a/research/05_valvetrain_cranktrain_integration.md",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
+        "engines/lycoming_io320_b1a/research/07_oil_sump_accessory_housing.md",
+        "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
+        "engines/lycoming_io320_b1a/research/08_cylinder_and_aft_assembly_reflection.md",
+        "engines/lycoming_io320_b1a/research/09_78528_oil_pump_integration.md",
+        "engines/lycoming_io320_b1a/research/10_pa30_9525_accessory_fit.md",
+        "engines/lycoming_io320_b1a/research/14_io320_system_plumbing_and_visuals.md",
+        "engines/lycoming_io320_b1a/research/crankcase.md",
+        "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/accessory_housing_oil_pump.py",
+        "engines/lycoming_io320_b1a/subassemblies/bendix_s20.py",
+        "engines/lycoming_io320_b1a/subassemblies/bendix_s20_catalog.py",
+        "engines/lycoming_io320_b1a/subassemblies/cylinder_assembly.py",
+        "engines/lycoming_io320_b1a/subassemblies/cylinder_figure21.py",
+        "engines/lycoming_io320_b1a/subassemblies/dynafocal_mount.py",
+        "engines/lycoming_io320_b1a/subassemblies/hydraulic_tappet.py",
+        "engines/lycoming_io320_b1a/subassemblies/piston_rod.py",
+        "engines/lycoming_io320_b1a/subassemblies/starter_ring_gear.py",
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
+        "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+        "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
+        "skills/engine-component-research/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-103",
+      "doc_no": "PC-103",
+      "title": "O-320, IO-320 & LIO-320 Parts Catalog, standard flange",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "April 1970",
+      "applicability": "family-reference (standard-flange O/IO/LIO-320)",
+      "purpose": "Cross-variant part lists and figures used where the exact-model catalogue is silent, such as the starter ring gear and fuel-servo fittings.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-IO-LIO-320%2520Parts%2520Catalog%2520PC-103.pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V)"
+      },
+      "file": {
+        "name": "O-IO-LIO-320_Parts_Catalog_PC-103.pdf",
+        "bytes": 13428748,
+        "pages": 169,
+        "sha256": "20d4aab6bee384da4ae923fc1ef26b59a11d69fe002d6fefa5280a212915eeda"
+      },
+      "drive": {
+        "id": "1iXNZ6Y_WiBBLPc2jfoKE3g5ocTYFMDCZ",
+        "path": "Lycoming TTC/Reference/Lycoming/O-IO-LIO-320_Parts_Catalog_PC-103.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1OcuBxSQyFJeY6bWRaemkY-tkaSZdWw_r",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/O-IO-LIO-320_Parts_Catalog_PC-103.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
+        "engines/lycoming_io320_b1a/subassemblies/starter_ring_gear.py"
+      ]
+    },
+    {
+      "id": "lyc-pc-o-320-b1a",
+      "doc_no": "PC-O-320-B1A",
+      "title": "O-320-B1A Illustrated Parts Catalog (vector ATA-100)",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": null,
+      "applicability": "similar-engine (carbureted O-320-B1A; shares crankcase, crankshaft, cylinder and valve-train drawings)",
+      "purpose": "Clean vector drawings of the shared crankcase, crankshaft, camshaft and cylinder parts, traced for shapes the IO-320 catalogue only shows as raster figures.",
+      "supports": [
+        "lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-11-26",
+        "provenance": "Drive upload time; the download address was not recorded"
+      },
+      "file": {
+        "name": "O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf",
+        "bytes": 4612705,
+        "pages": 71,
+        "sha256": "23239da3e7ec45154b112e942a25b779f3609a2794db08c68e1c71eac996786d"
+      },
+      "drive": {
+        "id": "1qm_HYr7fFBsFVlFJEYrvQQoyUDsbmo3L",
+        "path": "Lycoming TTC/Reference/Lycoming/O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "19POiD03APPvtQ-fADhdGK3lbK9ZEtxq2",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/vector_ipc_catalog.md",
+        "docs/wave_plan.md",
+        "engines/lycoming_io320_b1a/research/02_camshaft_and_rear_gears.md",
+        "engines/lycoming_io320_b1a/research/crankcase.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/camshaft.py",
+        "engines/lycoming_io320_b1a/subassemblies/crankshaft.py",
+        "skills/cad-visual-qa/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-o-320-d2j",
+      "doc_no": "PC-O-320-D2J",
+      "title": "O-320-D2J Illustrated Parts Catalog (vector ATA-100)",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "October 2016",
+      "applicability": "exact-model (O-320-D2J)",
+      "purpose": "Part numbers and figures for every solid in the standalone O-320-D2J: Type 1 dynafocal crankcase, sump, MA-4SPA carburetor, accessory housing, magnetos and harness.",
+      "supports": [
+        "lycoming_o320_d2j",
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-01",
+        "provenance": "Drive upload time; the download address was not recorded"
+      },
+      "file": {
+        "name": "O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf",
+        "bytes": 4178509,
+        "pages": 66,
+        "sha256": "4629e1012ac7dc34eec638fbb43c1a928d537d8fa7fc2af9df74302dc8780e01"
+      },
+      "drive": {
+        "id": "1oXslHhjFBcGOwTXqe9-Nr77oHMJ-PpPQ",
+        "path": "Lycoming TTC/Reference/Lycoming/O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/vector_ipc_catalog.md",
+        "engines/lycoming_o320_d2j/interfaces.py",
+        "engines/lycoming_o320_d2j/research/01_d2j_and_c172p.md",
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
+        "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+        "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
+        "engines/lycoming_o320_d2j/spec.py",
+        "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py",
+        "engines/lycoming_o320_d2j/subassemblies/accessory_housing.py",
+        "engines/lycoming_o320_d2j/subassemblies/carburetor_ma4spa.py",
+        "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py"
+      ]
+    },
+    {
+      "id": "lyc-60297-31",
+      "doc_no": "60297-31",
+      "title": "IO-320 Series Operator's Manual",
+      "publisher": "Lycoming",
+      "kind": "operator-manual",
+      "edition": "3rd edition, January 2007",
+      "applicability": "exact-family (IO-320 series)",
+      "purpose": "Specifications, operating limits and the Section 7 installation drawings (top, side and rear views) that set the IO-320-B1A envelope, mount ears and accessory positions.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/content/operator%27s-manual-IO-320-60297-31",
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2025-08/60297-31.pdf",
+        "retrieved": "2026-09-07",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V); SOURCES_ADDED_2026-09-07.md"
+      },
+      "file": {
+        "name": "IO-320_Operators_Manual_60297-31.pdf",
+        "bytes": 5828395,
+        "pages": 86,
+        "sha256": "a5e80e12f049b85af21e3b4ff062375e28fa7230e443792548d116db9578e1fd"
+      },
+      "drive": {
+        "id": "1KYC7p397ya9xK9u7tttlEq7Ri-02-aA5",
+        "path": "Lycoming TTC/Reference/Lycoming/IO-320_Operators_Manual_60297-31.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1SLZlcsdVaw_V0FmJqUIz6dojKpd-tCwO",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/IO-320_Operators_Manual_60297-31.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/vector_ipc_catalog.md",
+        "docs/wave_plan.md",
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/03_dynafocal_type2_mounts.md",
+        "engines/lycoming_io320_b1a/research/04_crankshaft_and_camshaft.md",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
+        "engines/lycoming_io320_b1a/research/07_oil_sump_accessory_housing.md",
+        "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
+        "engines/lycoming_io320_b1a/research/08_cylinder_and_aft_assembly_reflection.md",
+        "engines/lycoming_io320_b1a/research/10_pa30_9525_accessory_fit.md",
+        "engines/lycoming_io320_b1a/research/11_parametric_fit_and_routing.md",
+        "engines/lycoming_io320_b1a/research/14_io320_system_plumbing_and_visuals.md",
+        "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+        "skills/engine-component-research/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-60297-30",
+      "doc_no": "60297-30",
+      "title": "O-320 Series Operator's Manual",
+      "publisher": "Lycoming",
+      "kind": "operator-manual",
+      "edition": null,
+      "applicability": "exact-family (Table 1 lists the O-320-D2J)",
+      "purpose": "O-320-D2J dimensions, weight and magnetos (Table 1) and the installation drawings in Figures 7-6 and 7-7 that set the standalone envelope and mount positions.",
+      "supports": [
+        "lycoming_o320_d2j",
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-01",
+        "provenance": "Drive upload time; the download address was not recorded"
+      },
+      "file": {
+        "name": "O-320_Operators_Manual_60297-30.pdf",
+        "bytes": 6581219,
+        "pages": 82,
+        "sha256": "78512ef5f9b61f01a50044dd53548248d99b61d20b29717b04fd77c0b33a6288"
+      },
+      "drive": {
+        "id": "1tnW6EUVGaIfql10U3g-S4cZxOefrAxsZ",
+        "path": "Lycoming TTC/Reference/Lycoming/O-320_Operators_Manual_60297-30.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/O-320_Operators_Manual_60297-30.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/vector_ipc_catalog.md",
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
+        "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+        "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
+        "engines/lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "lyc-60294-7",
+      "doc_no": "60294-7-13",
+      "title": "Direct Drive Engine Overhaul Manual",
+      "publisher": "Lycoming",
+      "kind": "overhaul-manual",
+      "edition": "6th printing, revision 60294-7-13",
+      "applicability": "family-reference (direct-drive engines including the O-320 and IO-320)",
+      "purpose": "Disassembly and reassembly order, cross-sections and lubrication and valve-train diagrams. Sets the exploded and reassembly sequences and the internal oil passages.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://cdn.imagearchive.com/piperforum/data/attach/41/41725-Lycoming-Direct-Drive-Engine-Overhaul-Manual-Part-No.-60294-7-Rev.-No.-60294-7-13-Sixth-Printi...pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V); a third-party forum copy, not the manufacturer's site"
+      },
+      "file": {
+        "name": "Direct_Drive_Overhaul_Manual_60294-7-13.pdf",
+        "bytes": 10271331,
+        "pages": 151,
+        "sha256": "7a01ffdfd4e99b783ee331690f3c63575d2a17c662c66be553e54370ebe696c2"
+      },
+      "drive": {
+        "id": "1R2yH9I0XrAT7bYRJCTDFkP7NLL6ZDeuU",
+        "path": "Lycoming TTC/Reference/Lycoming/Direct_Drive_Overhaul_Manual_60294-7-13.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1nNQ2bfShw22J9qvDB_FjCZqtNSmVyYcy",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/Direct_Drive_Overhaul_Manual_60294-7-13.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/04_crankshaft_and_camshaft.md",
+        "engines/lycoming_io320_b1a/research/05_valvetrain_cranktrain_integration.md",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
+        "engines/lycoming_io320_b1a/research/07_oil_sump_accessory_housing.md",
+        "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
+        "engines/lycoming_io320_b1a/research/09_78528_oil_pump_integration.md",
+        "engines/lycoming_io320_b1a/research/crankcase.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/accessory_housing_oil_pump.py",
+        "engines/lycoming_io320_b1a/subassemblies/crankshaft.py",
+        "engines/lycoming_io320_b1a/subassemblies/piston_rod.py",
+        "skills/engine-component-research/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-ssp-1776-5",
+      "doc_no": "SSP-1776-5",
+      "title": "Service Table of Limits and Torque Value Recommendations",
+      "publisher": "Lycoming",
+      "kind": "table-of-limits",
+      "edition": "April 2020",
+      "applicability": "exact-family (wide-deck clearances and limits)",
+      "purpose": "Factory-new fits, clearances and shaft, bore and journal sizes. Gives the documented dimensions behind the clearance-fit pairs in the interference checks.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/SSP-1776-5%2520Table%2520of%2520Limits%2520-%2520Complete.pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V)"
+      },
+      "file": {
+        "name": "SSP-1776-5_Service_Table_of_Limits_Complete.pdf",
+        "bytes": 7366261,
+        "pages": 191,
+        "sha256": "488636c1e827a6616f31b68fe85bf89563bbeb7eaa8a153be38235c804ab3d1c"
+      },
+      "drive": {
+        "id": "1BW8IFJMg8fHzkHk2poPWDZGeieY8C5AN",
+        "path": "Lycoming TTC/Reference/Lycoming/SSP-1776-5_Service_Table_of_Limits_Complete.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1S5FN7OZAKF5F0wySFQ6ZEF13l5DWof5W",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/SSP-1776-5_Service_Table_of_Limits_Complete.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/vector_ipc_catalog.md",
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/02_camshaft_and_rear_gears.md",
+        "engines/lycoming_io320_b1a/research/03_bendix_s20_magneto.md",
+        "engines/lycoming_io320_b1a/research/04_crankshaft_and_camshaft.md",
+        "engines/lycoming_io320_b1a/research/05_valvetrain_cranktrain_integration.md",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
+        "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
+        "engines/lycoming_io320_b1a/research/crankcase.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/camshaft.py",
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
+        "engines/lycoming_o320_d2j/spec.py",
+        "skills/engine-component-research/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1098q",
+      "doc_no": "SI-1098Q",
+      "title": "Service Instruction SI-1098Q, Propeller Flange Bushing Location",
+      "publisher": "Lycoming",
+      "kind": "service-instruction",
+      "edition": "revision Q",
+      "applicability": "exact-model (flange thickness and bushing positions by dash number)",
+      "purpose": "Propeller flange bolt circle, thickness, indexing and bushing positions for the crankshaft flange, the engine's forward datum.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/SI1098Q%2520Propeller%2520Flange%2520Bushing%2520Location.pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V)"
+      },
+      "file": {
+        "name": "SI1098Q_Propeller_Flange_Bushing_Location.pdf",
+        "bytes": 512063,
+        "pages": 12,
+        "sha256": "a006ecc43fe08c03c5704ea47faf95a53179c0ccd1d14fe90b2a116502c545da"
+      },
+      "drive": {
+        "id": "1Ut2C0-T4ZJJALuq0N6fvBRLwOlvS-xE1",
+        "path": "Lycoming TTC/Reference/Lycoming/SI1098Q_Propeller_Flange_Bushing_Location.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1nySA7kmb5z21yNlkMmlCx_fDmrgk2ipt",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/SI1098Q_Propeller_Flange_Bushing_Location.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/04_crankshaft_and_camshaft.md",
+        "engines/lycoming_io320_b1a/research/10_pa30_9525_accessory_fit.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/crankshaft.py",
+        "engines/lycoming_o320_d2j/interfaces.py",
+        "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+        "engines/lycoming_o320_d2j/spec.py",
+        "skills/engine-component-research/SKILL.md"
+      ]
+    },
+    {
+      "id": "lyc-sl114bk",
+      "doc_no": "SL114BK",
+      "title": "Service Letter SL114BK, Reciprocating Engine and Accessory Maintenance Publications",
+      "publisher": "Lycoming",
+      "kind": "service-letter",
+      "edition": "December 2023",
+      "applicability": "index (every Lycoming dash number)",
+      "purpose": "Maps each dash number to its parts catalogue, operator manual and overhaul manual, so the right publication is chosen before modelling a new variant.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2024-02/SL114BK_Reciprocating_Engine_and_Accessory_Maintenance_Publications.pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V)"
+      },
+      "file": {
+        "name": "SL114BK_Maintenance_Publications_Index.pdf",
+        "bytes": 649585,
+        "pages": 24,
+        "sha256": "7df365f49fc9a81d99f081cc13e39637b64d5cbc24906b1b16229312193a477d"
+      },
+      "drive": {
+        "id": "1DHSlIjS4W315MaAzblYoPY7B8L6KbLV5",
+        "path": "Lycoming TTC/Reference/Lycoming/SL114BK_Maintenance_Publications_Index.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1UiBpxOdn0004hFTD6BeuzsgfkfM2KqGy",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/SL114BK_Maintenance_Publications_Index.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-1e12",
+      "doc_no": "TCDS 1E12",
+      "title": "Type Certificate Data Sheet 1E12 (IO-320, LIO-320, AIO-320, AEIO-320)",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": null,
+      "applicability": "exact-family (IO-320 series)",
+      "purpose": "Certified bore and stroke, compression ratio, weight, propeller flange and accessory-drive ratios and directions. Sets the governing dimensions in spec.py and the drive ratios in the motion clips.",
+      "supports": [
+        "lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://e23028d3f7.clvaw-cdnwnd.com/d4bb0b57adca708997a87d8572e19841/200009454-108d5108da/Type%20Certificate%201E12%20-%20Lycoming%20IO-LIO-320-B1A.pdf?ph=e23028d3f7",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V); a third-party copy, not the FAA DRS"
+      },
+      "file": {
+        "name": "FAA_TCDS_1E12_IO-320.pdf",
+        "bytes": 2533754,
+        "pages": 9,
+        "sha256": "d535b61cdfc02df5f337fad331c14d7de54775bbdf2b2f8884674984d0b12845"
+      },
+      "drive": {
+        "id": "1x9lez5ZTC7rh916Ggxff1ewynGkhYQbc",
+        "path": "Lycoming TTC/Reference/Lycoming/FAA_TCDS_1E12_IO-320.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1Q-lxP3Y6xXaiITbT63GYWkgBMisvzyyK",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/FAA_TCDS_1E12_IO-320.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_io320_b1a/research/03_bendix_s20_magneto.md",
+        "engines/lycoming_io320_b1a/research/03_dynafocal_type2_mounts.md",
+        "engines/lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "pa-15-338e",
+      "doc_no": "15-338E",
+      "title": "RSA-5 & RSA-10AD1 Fuel Injection Systems Operation and Service Manual",
+      "publisher": "Precision Airmotive",
+      "kind": "accessory-manual",
+      "edition": "15-338E",
+      "applicability": "exact-component (RSA-5AD1 servo and flow divider)",
+      "purpose": "Schematics and component details for the RSA-5AD1 servo, flow divider and nozzle lines on the IO-320-B1A, including the fuel system motion.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://precisionairmotive.com/wp-content/uploads/2019/06/15-338e.pdf",
+        "retrieved": "2026-11-26",
+        "provenance": "MANUALS_INDEX.md in the original folder (Drive 18AOiMsehtrCBnojDfxUpdLBxyDmmVe6V)"
+      },
+      "file": {
+        "name": "Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf",
+        "bytes": 4289345,
+        "pages": 40,
+        "sha256": "1bbb3e10af67693d447260680eee0554f26cec3bb8a795b95f56d816ec498894"
+      },
+      "drive": {
+        "id": "1ni8LRoX2oUra-MuVcYdPst_YD7nN_khz",
+        "path": "Lycoming TTC/Reference/Accessory makers/Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1FmyaNEw77ZvbWvmjFceL9MyQr3VVeFUv",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_IO-320/Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf",
+          "note": "Original copy, kept independently in the wider manuals library."
+        }
+      ],
+      "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
+      "cited_by": [
+        "docs/wave_plan.md",
+        "engines/lycoming_io320_b1a/research/12_pa30_nacelle_components.md",
+        "engines/lycoming_io320_b1a/research/14_io320_system_plumbing_and_visuals.md",
+        "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
+        "engines/lycoming_io320_b1a/spec.py",
+        "engines/lycoming_io320_b1a/subassemblies/fuel_distribution.py"
+      ]
+    }
+  ]
+}
