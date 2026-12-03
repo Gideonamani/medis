@@ -1,5 +1,6 @@
 """Mount poses and adjustable dimensions for the PA-30 accessory installation."""
 from dataclasses import dataclass
+from math import radians, sin
 
 import build123d as bd
 
@@ -10,6 +11,16 @@ from engines.lycoming_io320_b1a.spec import S
 def rear_pose(x, yz, clock=0):
     """Component +Z points aft from its mounting face. Clock is about that axis."""
     return bd.Pos(x, *yz) * bd.Rot(Y=-90) * bd.Rot(Z=clock)
+
+
+def starter_sole_pose():
+    """Register the draft MZ-6222 sole to the project crankcase pad."""
+    x = sum(I.STARTER_PAD_X_RANGE) / 2
+    y = sum(I.STARTER_PAD_Y_RANGE) / 2
+    tilt = I.STARTER_PAD_TILT_DEG
+    z = I.STARTER_PAD_Z_INNER + (y - I.STARTER_PAD_Y_RANGE[0]) * sin(radians(tilt))
+    sole = bd.Vector(I.MZ6222_SOLE_CENTER)
+    return bd.Pos(x, y, z) * bd.Rot(X=tilt) * bd.Pos(-sole)
 
 
 @dataclass(frozen=True)

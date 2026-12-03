@@ -59,6 +59,22 @@
     "QA_Renders": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB"
   },
   "artifacts": {
+    "lycoming-o320-d2j-operating-internals-20261202-mz6222.glb.gz": {
+      "drive_id": "1Ob0SMfmzMGDhQaHW7bYlrfboXb3ai3NU",
+      "parent_folder_id": "1SY3fEhwldDl8UmZ1x0phalv7RiqYIejb",
+      "transfer_bytes": 5309333,
+      "transfer_sha256": "733ab73a617a5b37778bf567823074c846b9f7f9b245796a176e4dd8fa71abf0",
+      "decoded_bytes": 9110116,
+      "decoded_sha256": "9926446406cf0040b8e51c6424bc48613684d2cbe6c8a26584cb94c2e155bb80",
+      "parts_count": 558,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "starter_component": "electro:MZ-6222 (9-solid photo-derived assembly from component-assemblies 27ce69a6)",
+      "anonymous_drive_verified": true
+    },
     "lycoming-o320-d2j-operating-internals-20261202.glb.gz": {
       "drive_id": "1UmtfmQO1nEo-0Y6NM1VGwgTH4mzhSNVG",
       "parent_folder_id": "1SY3fEhwldDl8UmZ1x0phalv7RiqYIejb",
@@ -74,6 +90,11 @@
       "reassembly": "reverse_of:exploded",
       "medis_gates": "6/6 PASS (28/28 BOM, 554/554 grounded, 49/49 contacts + 4/4 68-deg flanges, 0.00 mm3 pushrod/tappet overlap, 56/56 bore envelopes, 6-zone visual audit)",
       "anonymous_drive_verified": true
+    },
+    "o320_d2j_zone4_mz6222.png": {
+      "drive_id": "1eZVYOI_eXiDPLN7oSzK6W7y6BsF2nhJD",
+      "parent_folder_id": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
+      "kind": "medis_gate6_mz6222_closeup"
     },
     "o320_d2j_6zone_audit_sheet.png": {
       "drive_id": "1ZiG-e9UzjZ4b5mNn4YCt3_Z1FrV0jLkH",

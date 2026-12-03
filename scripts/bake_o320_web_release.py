@@ -754,6 +754,14 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
 def _semantic_material_name(cid: str) -> str | None:
     """Return Lycoming exporter semantic material name for 4212 Toy Plastic classification."""
     low = cid.lower()
+    if low == "mz_6222_motor_can":
+        return "Ignition jacket and belt · graphite"
+    if low in ("mz_6222_terminal_post", "mz_6222_terminal_insulator", "mz_6222_drive_bearing"):
+        return None
+    if low in ("mz_6222_drive_casting_and_mount", "mz_6222_brush_cap"):
+        return "Cylinder fins and cast parts · bare satin aluminum"
+    if low in ("mz_6222_drive_shaft", "mz_6222_sliding_pinion_study"):
+        return "Machined steel and stainless"
     if "gasket" in low or low.startswith(("lw-13353", "66224")) or "73818" in low:
         return "Rocker gasket · oxide red"
     if "nitrided_barrel" in low or "barrel" in low:
@@ -764,7 +772,7 @@ def _semantic_material_name(cid: str) -> str | None:
         return "Accessory hardware · zinc-plated steel"
     if any(k in low for k in ("crankcase", "acchousing__", "lw-10828", "rocker_cover", "shroud", "sump")):
         return "Crankcase and housing · charcoal enamel"
-    if any(k in low for k in ("cast_head", "casting", "10-5217", "d2j_induction", "73346_", "mz_6222", "75736_", "77852")):
+    if any(k in low for k in ("cast_head", "casting", "10-5217", "d2j_induction", "73346_", "75736_", "77852")):
         return "Cylinder fins and cast parts · bare satin aluminum"
     if any(k in low for k in ("crankshaft", "camshaft", "gear", "valve", "pushrod", "tappet", "ring", "shaft", "spring", "pin", "starterring")):
         return "Machined steel and stainless"
@@ -868,14 +876,15 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
         "schema": "4212.animated-study/v1",
         "model": "lycoming-o320-d2j",
         "scope": (
-            "Pure-CAD standalone Lycoming O-320-D2J reconstruction verified across all 6 MEDIS "
-            "assembly gates (554 solids, 0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact "
-            "LW-13353 rear-bay sump mate and 68° intake flanges). Operating kinematics show the "
-            "crankshaft, camshaft, 4 pistons/rods, 8 intake/exhaust valves (1-3-2-4 firing order), "
-            "starter ring gear and alternator drive; exploded separation follows MEDIS Option A "
-            "uniform parent-child orthogonal stacking, with reassembly played in reverse from the same clip."
+            f"Pure-CAD standalone Lycoming O-320-D2J reconstruction verified across all 6 MEDIS "
+            f"assembly gates ({len(part_names)} solids, photo-derived 9-solid Electro MZ-6222 starter, "
+            f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
+            f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
+            f"8 intake/exhaust valves (1-3-2-4 firing order), starter ring gear and alternator drive; "
+            f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
+            f"reassembly played in reverse from the same clip."
         ),
-        "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual & MEDIS 6-Gate Audit.",
+        "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit.",
         "groups": groups,
         "parts": parts,
         "motions": [
@@ -904,11 +913,11 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
                 "loop": False,
                 "stages": [
                     {"progress": 0, "label": "Assembled", "note": "Every part seated in its verified assembled place."},
-                    {"progress": 20, "label": "Tier 1 — Plumbing & external accessories", "note": "Harness, intake runners, drainbacks, magnetos, alternator, starter & MA-4SPA carb clear first."},
+                    {"progress": 20, "label": "Tier 1 — Plumbing & external accessories", "note": "Harness, intake runners, drainbacks, magnetos, alternator, MZ-6222 starter & MA-4SPA carb clear first."},
                     {"progress": 40, "label": "Tier 2 — Sump, accessory housing & ring gear", "note": "LW-10828 oil sump, 21A21533-05 accessory housing, oil filter & starter ring gear separate."},
                     {"progress": 60, "label": "Tier 3 — Cylinders & primary gaskets", "note": "4 finned cylinders, 8 REM38E spark plugs, LW-13353 & 73818 gaskets withdraw cleanly."},
                     {"progress": 80, "label": "Tier 4 — Crankcase halves & valvetrain", "note": "LW-18402-2 Type 1 (30°) crankcase halves split symmetrically; camshaft & tappets lift."},
-                    {"progress": 100, "label": "Fully apart", "note": "Tier 5: pistons & rods off crankshaft; all 554 parts separated with uniform parent-child clearance around the stationary crankshaft."},
+                    {"progress": 100, "label": "Fully apart", "note": f"Tier 5: pistons & rods off crankshaft; all {len(part_names)} parts separated with uniform parent-child clearance around the stationary crankshaft."},
                 ],
             },
             {

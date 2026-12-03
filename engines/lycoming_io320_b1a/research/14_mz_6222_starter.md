@@ -1,0 +1,96 @@
+# Electro MZ-6222 starter
+
+## Configuration and references
+
+Lycoming configuration 9525 identifies the 12 V Electro MZ-6222 on the
+IO-320-B1A for the PA-30 and specifies ring support 74414. PC-303 Fig. 6,
+p. 1-7, identifies its 12/14-pitch 72566 ring. PC-615-2C Fig. 20,
+p. 5-2, identifies the starter as Lycoming 31A22470 and shows the
+four-point mount. That figure depicts an IO-540 installation. Its geometry
+helps identify the starter casting and its 5/16-inch attachment hardware.
+The IO-320 project crankcase provides the draft installation stations.
+[Lycoming 9525](https://www.lycoming.com/engines/9525) ·
+[PC-303 Fig. 6](https://drive.google.com/file/d/1c7uUeYT5rKVlwM4lRhYhO1Q1VjzH4F2F/view) ·
+[PC-615-2C Fig. 20](https://www.lycoming.com/sites/default/files/attachments/IO-540-K1H5%2520Parts%2520Catalog%2520PC-615-2.pdf#page=49)
+
+Starman lot 123 shows a Kelly Aerospace MagnaFlite service specimen with
+MZ-6222 and 12 V legible on the nameplate in image 7. The specimen's
+condition and production revision are unspecified. Images 2 and 3 show
+both sides, 4 shows the mounting sole and drive window, 5 shows the
+terminal end, and 6 shows the drive-end boss. The existing project
+archive contains a standalone CAD study with an assembled STEP, exploded
+and cutaway views. Its motor housing OD is 78 mm in STEP. Use that CAD
+dimension as a scale assumption for the side profile. None of the photos
+contains a calibrated ruler. The previous CAD uses a coaxial drive, while
+the photographed drive-end boss is visibly offset toward the window.
+[Starman lot 123](https://www.proxibid.com/Airplanes-Helicopters/Aircraft-Parts-Accessories/MAGNIFLITE-LIGHTWEIGHT-STARTER-MZ-6222-UNKNOWN-REMOVAL-CONDITION/lotinformation/103431956) ·
+[Archived starter study](https://drive.google.com/drive/folders/1zVGE16SmGBB5Z89hCZE5fCECnGQCzybB)
+
+## Geometry and evidence
+
+| Feature | View and registration datum | Adopted value in mm | Evidence and limit |
+| --- | --- | --- | --- |
+| Motor can and aft cap | Image 3. Can diameter, brush-end seam and drive flange | 78 OD, 110 mm can length | OD inherited from prior CAD. Image 3 shows roughly 235 px of can height and 330 px of can length on a 1050 px copy. The implied length is about 110 mm. |
+| Drive housing and cover | Images 2, 3 and 6. Motor joint and nose end | 140 mm forward of the joint, maximum barrel OD 78 mm | Reconstructed. The corresponding image 3 length is about 430 px, about 143 mm at the inherited side-view scale. |
+| Motor-joint flange | Images 5 and 6. Motor axis and four points on a transverse flange | 96 mm square, 8 mm axial thickness | Reconstructed proportions. Fastener sizes and exact corner offsets are unresolved. |
+| Mounting foot | Image 4 and PC-615-2C Fig. 20. Four visible hole centers and contact perimeter | 96 × 94 mm sole, 80 × 74 mm centers, 8.8 mm draft bores | Four positions are documented by the catalog. Project case CAD supplies hole spacing. The 5/16 in hardware nominal is documented in the IO-540 figure and the CAD bore is illustrative. |
+| Recess and ribs | Images 2 and 4. Milled contact perimeter and central pocket | Shallow peripheral relief and a deeper blind pocket | Pocket shape is reconstructed. Hidden depths, cast wall thickness and mounting foot position are provisional. |
+| Drive-end bearing head | Images 4 and 6. Open window and protruding machined eccentric boss | Pinion axis 16 mm toward the mounting side | Reconstructed visually. The actual center distance and reduction internals require physical measurements or a section drawing. |
+| Pinion | Image 4 and PC-303 Fig. 6. Drive axis and ring face | Illustrative 10-tooth silhouette, 12 mm face, 17 mm trial translation | Ring designation is documented. Pinion tooth count, profile, travel and backlash remain unresolved. |
+| Terminal | Images 3 and 5. Rear cap with center boss, single post and insulator | Offset from motor axis by 25 mm laterally and 9 mm toward mount | Reconstructed clocking and appearance. Stud size, projection and cable clearance are provisional. |
+
+## Interface contract
+
+The local origin is the motor axis at the drive housing split. Local +X
+points forward to the pinion nose, +Z toward the sole and pinion window,
+and +Y completes the right-handed frame. The crankcase side of the sole
+and the four hole centers are defined in `interfaces.py`. The case
+registration uses the project pad center and tilt. The fixed drive shaft,
+sliding pinion and terminal have independent local axes, so the placement
+check can report the ring-plane and radial residuals without shifting the
+mount to force agreement.
+
+The first CAD pass covers the external casting, motor can, brush cap,
+terminal and drive envelope. The existing archive remains the reference
+for its illustrative motor and reduction internals. Definitive installed
+fit requires a measured sole-to-pinion centerline, hole pattern, axial
+travel and tooth geometry for the exact starter.
+
+## Verification and handoff
+
+`PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/mz_6222.py`
+opens the native model. From a Python environment with `cad` and
+`build123d`, run `python -m scripts.check_mz_6222 OUTPUT --case CASE_STEP`
+to regenerate the two poses and the report. Use the crankcase STEP
+identified by `io320_b1a_crankcase.step` in the drive manifest for the
+installed screen.
+
+The native model and both reopened STEP poses contain nine named valid
+solids. Exact standalone interference checks found zero positive-volume
+overlaps above 0.0001 mm³ in either pose. The assembled and trial-extended
+GLBs retained the nine labeled meshes and their materials. Native and
+reopened views confirm the offset nose, open drive window, terminal and
+four mounting points. The hardware photos also show scallops and bosses
+around the sole recess. The CAD uses a rounded recess and simplified web
+for this pass.
+
+With the sole on the project pad, both poses clear the 71 archived
+crankcase solids. The draft casting intersects the 72566 ring by
+87.47 mm³ in both poses. At 17 mm of illustrative travel the pinion tooth
+band overlaps the ring face by 7.92 mm axially, and the study tooth shapes
+intersect by 3.08 mm³ at the sampled phase. The modeled center distance
+is 172.10 mm, 3.41 mm above the sum of the assumed pitch radii. These are
+results for the modeled envelopes. The production drive geometry and
+mesh remain unverified. The PA-30 installation retains its existing
+clearance envelope.
+
+The motor and pinion axes need separate datums. The side profile alone
+could hide the offset that is visible in the drive-end photograph.
+Measure the pinion centerline and the axial window edges from the sole
+before revising the installed pose or using the detailed casting for
+nacelle clearance.
+
+The assembled and trial-extended STEP and GLB files, review sheet and
+fit report are archived as a draft set. All six were read back by file
+ID and matched the local filenames, sizes and destination.
+[MZ-6222 Model_Exports](https://drive.google.com/drive/folders/1zVGE16SmGBB5Z89hCZE5fCECnGQCzybB)

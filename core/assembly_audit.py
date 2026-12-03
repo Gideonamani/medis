@@ -279,27 +279,32 @@ def audit_gate2_grounding(
     """Gate 2: Physical contact-graph BFS from structural anchor + support-bridging check."""
     names = list(meshes.keys())
     adj: dict[str, list[str]] = {n: [] for n in names}
-    nearest: dict[str, tuple[float, str]] = {}
+    best_dist: dict[str, float] = {n: 1e9 for n in names}
+    best_nb: dict[str, str] = {n: "" for n in names}
 
-    for i, a_name in enumerate(names):
+    for i in range(len(names)):
+        a_name = names[i]
         a = meshes[a_name]
-        best_d = 1e9
-        best_b = ""
-        for j, b_name in enumerate(names):
-            if i == j:
-                continue
+        for j in range(i + 1, len(names)):
+            b_name = names[j]
             b = meshes[b_name]
             d_box = float(np.linalg.norm(np.maximum(0.0, np.maximum(a.lo_mm - b.hi_mm, b.lo_mm - a.hi_mm))))
-            if d_box > contact_tol_mm and d_box > best_d:
+            if d_box > contact_tol_mm and d_box > best_dist[a_name] and d_box > best_dist[b_name]:
                 continue
-            d = float(b.tree.query(a.verts_mm, k=1)[0].min())
-            if d < best_d:
-                best_d = d
-                best_b = b_name
+            if len(a.verts_mm) <= len(b.verts_mm):
+                d = float(b.tree.query(a.verts_mm, k=1)[0].min())
+            else:
+                d = float(a.tree.query(b.verts_mm, k=1)[0].min())
+            if d < best_dist[a_name]:
+                best_dist[a_name] = d
+                best_nb[a_name] = b_name
+            if d < best_dist[b_name]:
+                best_dist[b_name] = d
+                best_nb[b_name] = a_name
             if d <= contact_tol_mm:
                 adj[a_name].append(b_name)
                 adj[b_name].append(a_name)
-        nearest[a_name] = (best_d, best_b)
+    nearest = {n: (best_dist[n], best_nb[n]) for n in names}
 
     root_rx = re.compile(root_pattern, re.IGNORECASE)
     roots = [n for n in names if root_rx.search(n)]

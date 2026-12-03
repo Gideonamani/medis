@@ -6,13 +6,22 @@
   "family": "MZ",
   "model": "Electro MZ-6222",
   "part_number": "MZ-6222",
-  "aliases": [],
+  "aliases": ["31A22470"],
   "model_status": "catalog_only",
   "drive_folder_id": "1SSRrpQczYXpGYUutIcucLGOEkxXRRpm4",
   "identity_source": {
     "publication": "Lycoming Engine Finder",
     "locator": "Engine configuration 9525, STARTER field",
     "url": "https://www.lycoming.com/engines/9525"
+  },
+  "alias_source": {
+    "publication": "Lycoming PC-615-2C",
+    "locator": "p. 5-2, Figure 20, ref. 2, 31A22470",
+    "url": "https://www.lycoming.com/sites/default/files/attachments/IO-540-K1H5%2520Parts%2520Catalog%2520PC-615-2.pdf#page=49"
+  },
+  "draft_study": {
+    "entrypoint": "engines/lycoming_io320_b1a/subassemblies/mz_6222.py",
+    "evidence": "engines/lycoming_io320_b1a/research/14_mz_6222_starter.md"
   },
   "interfaces": {
     "mount": {"type": "mechanical", "geometry": "unresolved"},

@@ -151,28 +151,13 @@ def build_bracketed_alternator() -> list[bd.Solid]:
 
 @memo
 def build_o320_starter_motor() -> list[bd.Solid]:
-    """MZ-6222 / 76210 starter motor grounded onto crankcase STARTER_PAD with pinion at ring gear."""
-    fit = PA30Fit()
-    from engines.lycoming_io320_b1a.spec import S as S_B1A
-    from engines.lycoming_io320_b1a.subassemblies import starter_ring_gear
+    """Photo-derived 9-solid Electro MZ-6222 starter registered onto crankcase STARTER_PAD."""
+    from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
+    from engines.lycoming_io320_b1a.subassemblies import mz_6222
 
-    y = S_B1A.starter_preview_axis_y
-    radius = starter_ring_gear.PITCH_RADIUS + S_B1A.starter_preview_pinion_radius
-    z = -sqrt(radius * radius - y * y)
-    end = fit.pinion_plane_x - 19.0
-    back = end - S_B1A.starter_preview_motor_length
-
-    base = [p for p in _starter(fit) if p.label != "MZ_6222_terminal_envelope"]
-    # Ground terminal stud cleanly into the rear motor cap (zero floating gap)
-    terminal = styled(
-        C.cyl_x(back - 15.0, back + 2.0, 9.0, y + 21.0, z - 10.0),
-        "MZ_6222_terminal_envelope",
-        Palette.BRASS_FITTING,
-    )
-    # Bridge the starter motor envelope solidly into the crankcase forward-left STARTER_PAD (Z_min ~ -92 mm)
-    gusset = C.cyl_along((-94.0, y, z + 10.0), (-94.0, 94.0, -84.0), 36.0)
-    gusset_solid = styled(gusset, "MZ_6222_starter_mount_bracket", Palette.CAST_ALUMINUM)
-    return [*base, terminal, gusset_solid]
+    pose = starter_sole_pose()
+    starter = mz_6222.build_starter()
+    return [part.moved(pose) for part in starter.children]
 
 
 @memo

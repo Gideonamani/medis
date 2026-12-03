@@ -104,6 +104,17 @@ STARTER_PAD_Y_RANGE = DATUMS.starter_pad_y_range
 STARTER_PAD_Z_INNER = DATUMS.starter_pad_z_inner
 STARTER_PAD_TILT_DEG = DATUMS.starter_pad_tilt_deg
 
+# Draft MZ-6222 component frame. +X is toward the pinion and +Z toward the sole.
+# Use the crankcase CAD's 9 mm axial and 10 mm transverse corner offsets.
+MZ6222_SOLE_CENTER = (S.mz6222_sole_x, 0.0, S.mz6222_sole_z)
+MZ6222_PINION_AXIS = (1.0, 0.0, 0.0)
+MZ6222_PINION_YZ = (0.0, S.mz6222_pinion_offset)
+MZ6222_TERMINAL_YZ = (S.mz6222_terminal_y, S.mz6222_terminal_z)
+MZ6222_SOLE_HOLES = tuple(
+    (S.mz6222_sole_x + x, y, S.mz6222_sole_z)
+    for x in (-40.0, 40.0) for y in (-37.0, 37.0)
+)
+
 ALT_FWD_PAD_X_RANGE = DATUMS.alt_fwd_pad_x_range
 ALT_AFT_PAD_X_RANGE = DATUMS.alt_aft_pad_x_range
 ALT_PAD_Y_OUTER = DATUMS.alt_pad_y_outer

@@ -46,7 +46,7 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("ignition_leads", r"^Harness_lead_cyl_[1-4]_(upper|lower)$", 8, "8 ignition harness leads"),
     BomRule("harness_clamps", r"^Support_[LR]_(top|lower)_bracket_stay$", 4, "4 engine-grounded harness stays"),
     BomRule("starter_ring_gear", r"^StarterRing__", 2, "74414 support & 72566 149T ring gear"),
-    BomRule("starter_motor", r"^MZ_6222_motor_envelope$", 1, "PC-O-320-D2J Fig. 24 starter motor"),
+    BomRule("starter_motor", r"^MZ_6222_", 9, "Photo-derived 9-solid Electro MZ-6222 starter"),
     BomRule("accessory_housing", r"^AccHousing__21A21533-05_Accessory_housing_casting$", 1, "21A21533-05 casting"),
     BomRule("accessory_gasket", r"^AccHousing__73818_Accessory_housing_gasket$", 1, "73818 gasket"),
     BomRule("oil_pump", r"^AccHousing__78528_Oil_pump_body$", 1, "78528 oil pump"),
@@ -83,8 +83,6 @@ def o320_subsystem(name: str) -> str:
         return "spark_plug"
     if low.startswith("starterring__"):
         return "starter_ring"
-    if low == "mz_6222_starter_mount_bracket":
-        return "starter_mount"
     if low.startswith("mz_6222"):
         return "starter"
     if low.startswith("acchousing__"):
@@ -124,8 +122,8 @@ def build_o320_contact_rules() -> list[PairContactRule]:
         PairContactRule("66224 gasket <-> MA-4SPA carb", r"66224_Carburetor_gasket", r"10-5217_updraft_air_body", 1.5),
         PairContactRule("Throttle lever <-> MA-4SPA shaft", r"10-5217_throttle_control_lever", r"10-5217_throttle_butterfly", 1.5),
         PairContactRule("Mixture lever <-> MA-4SPA body", r"10-5217_mixture_control_lever", r"10-5217_updraft_air_body", 1.5),
-        PairContactRule("Starter bracket <-> crankcase", r"MZ_6222_starter_mount_bracket", r"Crankcase_Left", 2.5),
-        PairContactRule("Starter bracket <-> starter motor", r"MZ_6222_starter_mount_bracket", r"MZ_6222_motor_envelope", 2.5),
+        PairContactRule("MZ-6222 sole <-> crankcase", r"MZ_6222_drive_casting_and_mount", r"Crankcase_Left", 2.5),
+        PairContactRule("MZ-6222 motor can <-> drive casting", r"MZ_6222_motor_can", r"MZ_6222_drive_casting_and_mount", 1.5),
         PairContactRule("Alt fwd bracket <-> crankcase", r"C172P_alternator_forward_bracket", r"Crankcase_Right", 2.5),
         PairContactRule("Alt fwd bracket <-> ALX drive frame", r"C172P_alternator_forward_bracket", r"C172P_28V_alternator_drive_end_casting", 2.5),
         PairContactRule("Alt aft bracket <-> crankcase", r"C172P_alternator_aft_bracket", r"Crankcase_Right", 2.5),
