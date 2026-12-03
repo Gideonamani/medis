@@ -1,0 +1,31 @@
+# Cessna 172P lower-cowl induction filter
+
+Cessna P696-12 Fig. 68C identifies the stock C294510-0301 element and
+four S1853-1 fasteners. Usable-on code B covers serial 17274010 and
+calls out adapter pan 0552163-14 with cover 0552163-9. The figure
+connects this pan to the forward airbox collar with hose S2282-2.
+The POH equipment list confirms the filter number. [Cessna Fig. 68C](https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf#page=407) ·
+[172P POH equipment list](https://www.cpaviation.com/images/downloads/Cessna%20172P.pdf#page=118)
+
+The figure sets the filter face and the cover opening as the registration
+landmarks. The McFarlane cross-reference for Tempest AA10-7172 shows
+a rectangular face, inclined edges and four retained fasteners.
+Brackett publishes a compatible BA-5110A envelope of 6.5 by 6 by 1 in.
+Use the 165.10 by 152.40 by 25.40 mm comparator for the unmeasured
+OEM envelope. Use a pleated-media representation for the stock study.
+The taper, corner radii, stud station and face angle are
+reconstructions. The adapter pan has a rectangular mouth and a
+round outlet, inferred from the IPC and hose mate. [Tempest filter and applicability](https://www.mcfarlaneaviation.com/products/AA10-7172/) ·
+[Brackett BA-5110A comparator](https://www.brackettaerofilters.com/models/BA-5110A.html)
+
+P696-12 lists four AN509-10R8 screws for the early code-B cover.
+D2065-3-13 §11-46 describes a quick-release trim change with a broader
+serial threshold. The study uses the code-B cover screw layout and
+the four specified filter fasteners. The fitted retainer and the cowl
+contour need review on the aircraft. [Cessna service manual, p. 11-21](https://intaerotechamt.com/Cessna/C172_7786_SM.pdf#page=291)
+
+The local origin is the filter face center. +X is forward in the
+installation and along the draft withdrawal path. The bench service
+pose removes the cover and filter in sequence. The installed screen
+compares the element footprint and outlet face against the existing
+study's cowl and airbox datums.

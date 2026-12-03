@@ -72,7 +72,7 @@ The old root, [`Aircraft Reciprocating Engine Manuals / Lycoming_IO-320`](https:
 | `Cylinder_Assembly`, `Cylinder_Assembly_Codex`, `Crankshaft_and_Camshaft`, `Oil_Sump_and_Accessory_Housing_Codex` | `Engines/Lycoming IO-320-B1A/` |
 | `PA30_9525_Accessory_Fit_Codex` | `Engines/Lycoming IO-320-B1A/Configurations/piper-pa30-9525/` |
 | `PA30_Parametric_Routing_and_Finish_Codex`, `PA30_Nacelle_Component_Studies_Codex` | `Powerplants/Piper PA-30 30-1231 left – IO-320-B1A/` |
-| `PA30_and_C172P_Powerplant_Studies_Codex` | Split: each `*_powerplant.glb` and `C172P_17274010_Induction_Components` to its powerplant; `lycoming_o320_d2j_engine_study.glb` to `Engines/Lycoming O-320-D2J/Exports_GLB`; the rest to `Legacy/` |
+| `PA30_and_C172P_Powerplant_Studies_Codex` | The [C172P induction draft archive](https://drive.google.com/drive/folders/1hMhUwhynSFF0FTLKJhQSzV0Incy3G75x) moved to its serial-specific powerplant folder. Move each `*_powerplant.glb` to its powerplant, `lycoming_o320_d2j_engine_study.glb` to `Engines/Lycoming O-320-D2J/Exports_GLB`, and the remaining items to `Legacy/`. |
 | `Magneto_Bendix_S20`, `Magneto_Slick_4373` | `Component_Library/Magnetos/` |
 | `Component_Library`, `Web_Releases` | Top level, unchanged |
 | `Exports_GLB/Lycoming_320_Web_Exports` | `Web_Releases/` |
