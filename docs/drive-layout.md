@@ -6,6 +6,7 @@ The rule for choosing a folder: **file by the source of the evidence and the sco
 - A standalone engine, built from the engine maker's publications, goes under `Engines/`.
 - A firewall-forward installation, built from the airframe maker's publications for one aircraft serial, goes under `Powerplants/`.
 - A single accessory or part variant goes under `Component_Library/`.
+- A study that compares designs across engines (mount types, propeller attachments, pistons) goes under `Studies/<Topic>/`, matching `studies/<topic>/` in the repository.
 
 ```text
 Lycoming TTC/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
@@ -14,7 +15,8 @@ Lycoming TTC/                                           1GrCqNphvxalx5ckXIOEJApE
     Airframe/                                           1H2Yw7a82big-F2jOix4eLjSdsGg5DJeo
       Piper PA-30/                                      1KUQabRw_c0zAhmhNMfF6wZ3ojXNmE0q2
       Cessna 172P/                                      1ev3Eb63VmFelmnwxwQY9QOSkf2YdKrX7
-    Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix …
+    Accessory makers/                                   1f7fvz0PmyntA7WGQmNLb6GNi7tTOrUqc  Precision Airmotive, Slick, Bendix, Parker LORD …
+    Handbooks/                                          1nTiVG4JJLKzHGnI7z66K6FJzlKrsgvci  FAA handbooks and other general texts
   Engines/                                              1RH9sNamcNvHFQJoTixBCJqHEOq0KIrlz
     Lycoming IO-320-B1A/                                1K8xogSl_TKnyWAmK7f7vLVBAU8TNmAW0
       Research_Photos/                                  1qo2WFqJWoV001tGJScs9a5Dbj6PwiEpp
@@ -38,6 +40,12 @@ Lycoming TTC/                                           1GrCqNphvxalx5ckXIOEJApE
       Exports_STEP/                                     1YQ3UvKx8DJ1PMAVmp4CJJA3ujqsc_HkL
       Exports_GLB/                                      1NwhhuM3yG1AlclxZFQf1IE4aSGbDGUbg
       QA_Renders/                                       1_194VDlQw-VK0bEEv9UBHF5KJHu7MfiU
+  Studies/                                              1wpP5ePv3bc_qgMdxt-Ef-1zazp4g_l-l  cross-engine design studies, one folder per topic
+    Engine mounts/                                      1SgUziT-TIvpzh99JnM6ydxqVvLnC0_mD  studies/engine-mounts
+      Research_Photos/                                  1P2t9_UWRZoREke23aT8hwem-TH86ZBrK
+      Exports_STEP/                                     1_Q9L_7jUkRomqNLdTfJZdWFY9b2Qfd4y
+      Exports_GLB/                                      1D5F5E6Wf8XVQpiJ20gv8fLTHORoBeQ5s
+      QA_Renders/                                       1d3-Gy7Hce-2CnR13FXqPeKMW3-L3bm8O
   Component_Library/                                    (moved in from the old root, unchanged)
   Web_Releases/<release-id>/                            (moved in) only exports a release record points to
   Working/<YYYY-MM-DD> <Task>/Renders, Notes            1XoN9lCPnTomSp4gIGpqmUwysuAGFv7f7
