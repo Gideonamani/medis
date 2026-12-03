@@ -1,7 +1,7 @@
 """The reference register must account for every publication fetched to design the models.
 
 `references/register.json` records, for each manual, drawing, paper or photo set downloaded for this
-project: where it came from, why it was fetched, which engines or powerplants it supports, which files
+project: where it came from, why it was fetched, which engines, powerplants or studies it supports, which files
 cite it and where it is kept in Drive. These tests keep it in step with the Drive manifests and the
 research. Standard library only, so they run in `python scripts/ci_checks.py --fast`.
 """
@@ -52,7 +52,7 @@ class ReferenceRegisterTest(unittest.TestCase):
                 self.assertIn(ref["kind"], kinds)
                 # The point of the register: a document is here because the design needs it.
                 self.assertGreaterEqual(len(ref["purpose"].split()), 8, "say what the document is used for in the design")
-                self.assertTrue(ref["supports"], "name the engines or powerplants it supports")
+                self.assertTrue(ref["supports"], "name the engines, powerplants or studies it supports")
                 self.assertRegex(ref["source"]["retrieved"], DATE)
                 self.assertTrue(ref["source"]["provenance"])
                 if not (ref["source"].get("download_url") or ref["source"].get("landing_url")):
@@ -78,13 +78,14 @@ class ReferenceRegisterTest(unittest.TestCase):
         targets = self.register["targets"]
         engines = {t["id"] for t in targets["engines"]}
         powerplants = {t["id"] for t in targets["powerplants"]}
-        for target in targets["engines"]:
+        studies = {t["id"] for t in targets.get("studies", [])}
+        for target in targets["engines"] + targets.get("studies", []):
             self.assertTrue((ROOT / target["repo_path"]).is_dir(), target["repo_path"])
         for target in targets["powerplants"]:
             self.assertIn(target["engine_id"], engines)
         for ref in self.refs:
             for target in ref["supports"]:
-                self.assertIn(target, engines | powerplants, f"{ref['id']} supports an unknown target")
+                self.assertIn(target, engines | powerplants | studies, f"{ref['id']} supports an unknown target")
 
     def test_citations_point_at_real_files(self) -> None:
         for ref in self.refs:

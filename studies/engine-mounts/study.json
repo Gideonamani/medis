@@ -1,0 +1,30 @@
+{
+  "schema": "medis.study/v0",
+  "id": "engine-mounts",
+  "title": "Engine mount types and how a crankcase carries them",
+  "issue": "https://github.com/Gideonamani/lycoming-io320-ttc/issues/35",
+  "status": "research",
+  "question": "What mount types do Lycoming flat engines use, what features does each put on the crankcase, and how should those features be modelled so they read correctly and stay driven by evidence?",
+  "types": [
+    {"id": "conical", "label": "Conical", "axis": "parallel to the crankshaft", "angle_deg": 0, "evidence": "documented", "source": "lyc-ssp-110-3 PDF p.3", "example_models": ["O-320-A2D", "O-360-C1A", "O-360-D1A"]},
+    {"id": "dynafocal-type-1", "label": "Dynafocal Type 1", "axis": "canted in toward the crank axis", "angle_deg": 30, "evidence": "documented", "source": "lyc-ssp-110-3 PDF p.3 (four-cylinder)", "example_models": ["O-320-D1A", "O-320-D2J", "O-320-E1A", "IO-320-F1A"]},
+    {"id": "dynafocal-type-2", "label": "Dynafocal Type 2", "axis": "canted in toward the crank axis", "angle_deg": 18, "evidence": "documented", "source": "lyc-ssp-110-3 PDF p.3 (four-cylinder)", "example_models": ["IO-320-B1A", "IO-360-D1A", "IO-360-E1A"]},
+    {"id": "bed", "label": "Bed mount", "axis": "two pads at the rear of the sump, two vertical pads at the front of the crankcase", "angle_deg": null, "evidence": "documented", "source": "lyc-ssp-110-3 PDF p.3", "example_models": ["IO-360-B1G6 (provision)"]}
+  ],
+  "research": [
+    "studies/engine-mounts/research/01_mount_types.md",
+    "studies/engine-mounts/research/02_case_mount_features.md",
+    "studies/engine-mounts/research/03_modelling_reflection.md"
+  ],
+  "applies_to": ["lycoming_io320_b1a", "lycoming_o320_d2j"],
+  "exemplars": [],
+  "drive": {
+    "folder_id": "1SgUziT-TIvpzh99JnM6ydxqVvLnC0_mD",
+    "path": "Lycoming TTC/Studies/Engine mounts/",
+    "research_photos": [
+      {"name": "io320-b_fig7-6_rear_ears_type2.png", "id": "1s7_5nW_jL_NnUvS64DVPg6zYOiDBf2BB", "sha256": "1230a6d463200e5f64d4c09d1c3467cb38cb4d9d2aaeaebf7d93788501c4fa4f", "from": "lyc-60297-31 PDF p.77, Fig 7-6, 250 dpi crop"},
+      {"name": "o320-d-e_fig7-7_rear_ears_type1.png", "id": "1pdJBq7UFnw5XRzmZwqB5RAQnzeHhcfEw", "sha256": "7a2bc2304092c56a65031b8c60bb5e1e7d693a6b76225b30d197d7ad32719d7d", "from": "lyc-60297-30 PDF p.74, Fig 7-7, 250 dpi crop"},
+      {"name": "o320-a-b_fig7-5_rear_bosses_conical.png", "id": "1L0AG_4kBnIFFPZTwJiiqrW89Mq7hOmZ5", "sha256": "827e0f536150b8e73662a967999b6a22959377724b1dc35d2365219b668f07ed", "from": "lyc-60297-30 PDF p.72, Fig 7-5, 250 dpi crop"}
+    ]
+  }
+}

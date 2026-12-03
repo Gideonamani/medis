@@ -39,7 +39,7 @@ Contrast within the same family (`SSP-110-3` and `TCDS 1E12` Note 7): O-320-D1A 
 
 The installation drawing `60297-31` Fig 7-6 (p.7-9, rear view of a typical IO-320-B) shows four **cast ears at the rear corners of the crankcase**, standing out beyond the accessory housing. Each ear is:
 - a thick **cylindrical boss** with a single bolt bore;
-- carried on a **diagonal cast arm** springing from the case's rear-corner flange;
+- ~~carried on a **diagonal cast arm** springing from the case's rear-corner flange;~~ Corrected 2026-12-03: the ear is a lobe of the rear case outline, not a boss on an arm. Compare the conical, Type 1 and Type 2 rear views in [engine-mounts dossier 02](../../../studies/engine-mounts/research/02_case_mount_features.md#what-the-rear-views-show);
 - **canted**: the bore axis is not parallel to the crankshaft. It leans inward toward the crank axis as it runs forward, at 18° on this engine. The boss's two end faces are square to that canted axis, so the aft face is a flat, angled seat for the rubber isolator.
 
 `60297-31` Fig 7-5 (left side view) marks the engine **center of gravity** between the cylinders. Its value comes from TCDS `1E12` Note 9: **14.61 in aft of the prop flange front face, 1.02 in below and 0.08 in left of the crank centerline, 259 lb dry**.

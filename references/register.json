@@ -35,6 +35,14 @@
         "repo_path": "powerplants/pa30_30-1231_left_lycoming_io320_b1a",
         "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
       }
+    ],
+    "studies": [
+      {
+        "id": "engine-mounts",
+        "repo_path": "studies/engine-mounts",
+        "drive_folder_id": "1SgUziT-TIvpzh99JnM6ydxqVvLnC0_mD",
+        "issue": 35
+      }
     ]
   },
   "kinds": [
@@ -42,11 +50,13 @@
     "airframe-maintenance-manual",
     "airframe-parts-catalog",
     "installation-drawing",
+    "model-specification",
     "operator-manual",
     "overhaul-manual",
     "paper",
     "parts-catalog",
     "photo-set",
+    "product-brochure",
     "service-instruction",
     "service-letter",
     "table-of-limits",
@@ -279,6 +289,7 @@
       "applicability": "exact-family (IO-320 series)",
       "purpose": "Specifications, operating limits and the Section 7 installation drawings (top, side and rear views) that set the IO-320-B1A envelope, mount ears and accessory positions.",
       "supports": [
+        "engine-mounts",
         "lycoming_io320_b1a",
         "pa30_30-1231_left_lycoming_io320_b1a"
       ],
@@ -322,7 +333,9 @@
         "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
         "engines/lycoming_io320_b1a/spec.py",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "studies/engine-mounts/research/01_mount_types.md",
+        "studies/engine-mounts/research/02_case_mount_features.md"
       ]
     },
     {
@@ -335,14 +348,15 @@
       "applicability": "exact-family (Table 1 lists the O-320-D2J)",
       "purpose": "O-320-D2J dimensions, weight and magnetos (Table 1) and the installation drawings in Figures 7-6 and 7-7 that set the standalone envelope and mount positions.",
       "supports": [
-        "lycoming_o320_d2j",
-        "c172p_17274010_lycoming_o320_d2j"
+        "c172p_17274010_lycoming_o320_d2j",
+        "engine-mounts",
+        "lycoming_o320_d2j"
       ],
       "source": {
-        "landing_url": null,
-        "download_url": null,
+        "landing_url": "https://www.lycoming.com/content/operator's-manual-O-320-60297-30",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-320%2520Operator%2520Manual%252060297-30.pdf",
         "retrieved": "2026-12-01",
-        "provenance": "Drive upload time; the download address was not recorded"
+        "provenance": "Drive upload time; the download address was not recorded; download address found 2026-12-03, when a fresh download from it matched this SHA-256 and byte count"
       },
       "file": {
         "name": "O-320_Operators_Manual_60297-30.pdf",
@@ -367,7 +381,9 @@
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
-        "engines/lycoming_o320_d2j/spec.py"
+        "engines/lycoming_o320_d2j/spec.py",
+        "studies/engine-mounts/research/01_mount_types.md",
+        "studies/engine-mounts/research/02_case_mount_features.md"
       ]
     },
     {
@@ -654,6 +670,81 @@
         "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
         "engines/lycoming_io320_b1a/spec.py",
         "engines/lycoming_io320_b1a/subassemblies/fuel_distribution.py"
+      ]
+    },
+    {
+      "id": "lyc-ssp-110-3",
+      "doc_no": "SSP-110-3",
+      "title": "Certificated Aircraft Engines (model specifications)",
+      "publisher": "Lycoming",
+      "kind": "model-specification",
+      "edition": "SSP-110-3, July 2025",
+      "applicability": "all certificated Lycoming piston engines",
+      "purpose": "Defines conical, dynafocal Type 1 and Type 2 and bed mounts with their cant angles, and states which mount type each engine model has; sets the mount interface of every modelled engine.",
+      "supports": [
+        "engine-mounts",
+        "lycoming_io320_b1a",
+        "lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2025-07/SSP-110-3%20Certified%20Engines.pdf",
+        "retrieved": "2026-12-03",
+        "provenance": "Downloaded from lycoming.com for the engine-mounts study"
+      },
+      "file": {
+        "name": "SSP-110-3_Certificated_Engines.pdf",
+        "bytes": 910276,
+        "pages": 55,
+        "sha256": "88a773e041034a74d7247ca9b103925f52db5d90430e3f1fe9e8944ac5cf019e"
+      },
+      "drive": {
+        "id": "1kvGw3Tiq96z_dJ2wjD9KOwMKDhmvTEcN",
+        "path": "Lycoming TTC/Reference/Lycoming/SSP-110-3_Certificated_Engines.pdf"
+      },
+      "also_at": [],
+      "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
+      "cited_by": [
+        "studies/engine-mounts/research/01_mount_types.md",
+        "studies/engine-mounts/research/02_case_mount_features.md",
+        "engines/lycoming_io320_b1a/research/03_dynafocal_type2_mounts.md",
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md"
+      ]
+    },
+    {
+      "id": "lord-ga-rev9",
+      "doc_no": "LORD GA Products rev9",
+      "title": "Parker LORD Products for General Aviation",
+      "publisher": "Parker LORD",
+      "kind": "product-brochure",
+      "edition": "rev 9",
+      "applicability": "Lord bonded-sandwich engine mounts; application list by aircraft",
+      "purpose": "How a bonded-sandwich engine mounting assembly is built (two mountings and a spacer per ear), its inspection limits, and the Lord isolator part used on the PA-30 and Cessna 172P; sets what the case ear must provide.",
+      "supports": [
+        "engine-mounts",
+        "c172p_17274010_lycoming_o320_d2j",
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": "https://www.aircraftspruce.com/catalog/pdf/lordbrochure_rev9.pdf",
+        "retrieved": "2026-12-03",
+        "provenance": "Third-party copy hosted by Aircraft Spruce; the publisher's own address was not found"
+      },
+      "file": {
+        "name": "Parker_LORD_General_Aviation_Products_rev9.pdf",
+        "bytes": 322546,
+        "pages": 8,
+        "sha256": "b5a149c47a276808e6d5b36201acffc68da7482c954fb721a00ecae88c8595a4"
+      },
+      "drive": {
+        "id": "1aO3uHy5Sezvey4fbmo35uPPbFfXhYMlo",
+        "path": "Lycoming TTC/Reference/Accessory makers/Parker_LORD_General_Aviation_Products_rev9.pdf"
+      },
+      "also_at": [],
+      "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
+      "cited_by": [
+        "studies/engine-mounts/research/01_mount_types.md"
       ]
     }
   ]
