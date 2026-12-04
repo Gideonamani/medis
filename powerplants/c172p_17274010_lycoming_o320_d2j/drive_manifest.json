@@ -10,7 +10,12 @@
   "drive_archive_url": "https://drive.google.com/drive/folders/1hMhUwhynSFF0FTLKJhQSzV0Incy3G75x",
   "folders": {
     "research": "1aXcO402peI18lljEJgPKHy4sAuPNH3w6",
-    "model_exports": "1_gFG7LNMFZE-HDUL0aiKD40EUCKO3Bkm"
+    "model_exports": "1_gFG7LNMFZE-HDUL0aiKD40EUCKO3Bkm",
+    "research_photos": "1_aR8bH1PfG2LPpyHfrtoiH1U3REJDqBS",
+    "exports_step": "1rjHxcoaIHMhRQeA8RKGIJazRD--NTSDR",
+    "exports_glb": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+    "qa_renders": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+    "qa_renders_20261204_baffles_cowling": "1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -68,6 +73,13 @@
       "mime_type": "application/pdf",
       "bytes": 162100,
       "sha256": "8d2624dd756ba2e2fa93a67017407c001db959dc7e6b7974f0f30b874b3f038c"
+    },
+    "airforms_c172p_baffle_kit.jpg": {
+      "drive_id": "11LRfesIdVjyCRa9fYzbdpHbm0WW9w3V2",
+      "url": "https://drive.google.com/file/d/11LRfesIdVjyCRa9fYzbdpHbm0WW9w3V2/view?usp=drivesdk",
+      "mime_type": "image/jpeg",
+      "bytes": 49697,
+      "sha256": "9f16f40096b4ad95d06ca29a62d76b11ed4ad69a0fa36b6e4e015c05e5f71693"
     }
   },
   "model_exports": {
@@ -189,6 +201,185 @@
       "mime_type": "application/json",
       "bytes": 4738,
       "sha256": "60a767ad2a93ca390a8d4b0cf4dd46ea267a500420ecfa8e11fb5cd3b1858e5d"
+    }
+  },
+  "baffles_and_cowling_exports": {
+    "c172p_17274010_baffles_and_oil_cooler.step": {
+      "drive_id": "1NTQ-XQNQoZl6pgSENZhaTDoCt3KwJlaC",
+      "url": "https://drive.google.com/file/d/1NTQ-XQNQoZl6pgSENZhaTDoCt3KwJlaC/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "bytes": 2861942,
+      "sha256": "5b8be33e978979bd3dcba741a211a24900b834e73f711b52122f3942aef556af"
+    },
+    "c172p_17274010_baffles_and_oil_cooler.glb": {
+      "drive_id": "1fvyXXCKWyItMaKg-5MNi-yQ2Es7S1ChQ",
+      "url": "https://drive.google.com/file/d/1fvyXXCKWyItMaKg-5MNi-yQ2Es7S1ChQ/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1740560,
+      "sha256": "abb99a67c67ce636bb4b2620be999d4e7f2a9750badb2ff986ec1129d3904d1e"
+    },
+    "c172p_17274010_cowling_closed.step": {
+      "drive_id": "1uFrqalVe4NKnTih_v2rZJ6YKyoYqcL41",
+      "url": "https://drive.google.com/file/d/1uFrqalVe4NKnTih_v2rZJ6YKyoYqcL41/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "bytes": 3157032,
+      "sha256": "45bb1d1fecf411b70e54645260269ed9d6063e0aef3c5a4500c72932be532c55"
+    },
+    "c172p_17274010_cowling_closed.glb": {
+      "drive_id": "1BguWEJTisdDLF3RpSE7MGgQrP13v62om",
+      "url": "https://drive.google.com/file/d/1BguWEJTisdDLF3RpSE7MGgQrP13v62om/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1229040,
+      "sha256": "ed0106d71673608cab94b7a5d66f53dd3d13563071932dfceb10f34120ebc435"
+    },
+    "c172p_17274010_cowling_door_open.step": {
+      "drive_id": "1jiFuM4CL0R2dX1QlSx7bXKgPeSvibAry",
+      "url": "https://drive.google.com/file/d/1jiFuM4CL0R2dX1QlSx7bXKgPeSvibAry/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "bytes": 3157392,
+      "sha256": "c64d9c6053810515eb7422566edd4b5973603ea812b292c4b9b8f125c9b4354a"
+    },
+    "c172p_17274010_cowling_door_open.glb": {
+      "drive_id": "1tSXetaGhWuKP-ak7Vvb2_6aSSa3lj0FN",
+      "url": "https://drive.google.com/file/d/1tSXetaGhWuKP-ak7Vvb2_6aSSa3lj0FN/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1229292,
+      "sha256": "f54ac8167f87c8831655281d4ffbd1a24e7399169a101320f29195cca37e1710"
+    },
+    "c172p_17274010_baffles_and_cowling.step": {
+      "drive_id": "1kq15wmO2WYdy7xG_MklpSfwJPhh0-s5p",
+      "url": "https://drive.google.com/file/d/1kq15wmO2WYdy7xG_MklpSfwJPhh0-s5p/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "bytes": 6041654,
+      "sha256": "092e824dbb7219101e9e4c2c7ae6694664074f35a64f16476cc1f2b703dec457"
+    },
+    "c172p_17274010_baffles_and_cowling.glb": {
+      "drive_id": "1H3io5soWehu5i_QFElZyhJ0P0KPvls_j",
+      "url": "https://drive.google.com/file/d/1H3io5soWehu5i_QFElZyhJ0P0KPvls_j/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 2970876,
+      "sha256": "72ab771a21dc981cd05a14057628e9d28f628c38744609e659b9197f420816c5"
+    },
+    "c172p_17274010_issue37_filler_service_check.step": {
+      "drive_id": "1mU9hDeMpC4S1zMNffD6nvvNyo98QdEwg",
+      "url": "https://drive.google.com/file/d/1mU9hDeMpC4S1zMNffD6nvvNyo98QdEwg/view?usp=drivesdk",
+      "mime_type": "text/plain",
+      "bytes": 1951801,
+      "sha256": "e33769119ff678e3493120fc6acb7319cfde5c53343d56cf4838935c2b52488f"
+    },
+    "c172p_17274010_issue37_filler_service_check.glb": {
+      "drive_id": "11K72GjJhiEr2kSX-H2slqtSGHWwWP0HC",
+      "url": "https://drive.google.com/file/d/11K72GjJhiEr2kSX-H2slqtSGHWwWP0HC/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 889476,
+      "sha256": "9fe739a78bb822abcff2dcc5440de3b9552d2a80e6ac07142527f4329cdd1c3b"
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.glb": {
+      "drive_id": "1dxcUp2HWUIaMLuKls7NEeRLODSxdg3PV",
+      "url": "https://drive.google.com/file/d/1dxcUp2HWUIaMLuKls7NEeRLODSxdg3PV/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 18341016,
+      "sha256": "86419f32ce6c7b2fcae0a91ecae139cdd48fb148a1814d2a96816a373bc7b91b"
+    },
+    "c172p_17274010_baffles_cowling_qa.json": {
+      "drive_id": "1NRY0VH1JKFWgX7n_xaH6XvNrn7qiYcqU",
+      "url": "https://drive.google.com/file/d/1NRY0VH1JKFWgX7n_xaH6XvNrn7qiYcqU/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 8836,
+      "sha256": "8734909ccb427465295ce1421c3d387545a123713ed62d7d409d98466d6f0af7"
+    },
+    "issue37_red_vs_green_iso.png": {
+      "drive_id": "1moN-DcwP6galj7wAszUCHPb89XtZEfx2",
+      "url": "https://drive.google.com/file/d/1moN-DcwP6galj7wAszUCHPb89XtZEfx2/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 111761,
+      "sha256": "f171b761dd979541e301a879060901a051d5a431290c27419e11a5f8a2675a40"
+    },
+    "issue37_red_vs_green_aft.png": {
+      "drive_id": "1QgHNNpe8o_1uQZYg5MbZxp1f11xUn1pL",
+      "url": "https://drive.google.com/file/d/1QgHNNpe8o_1uQZYg5MbZxp1f11xUn1pL/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 138320,
+      "sha256": "6b94b94fbc7316fee6e65041997b4bebec97277a987d8c985d98180f8c8671ed"
+    }
+  },
+  "baffles_and_cowling_qa_renders": {
+    "baffles_iso_fwd_rh.png": {
+      "drive_id": "1AQ4v-GNhItKkyeKB0PzD5i3sEHHXUEDO",
+      "url": "https://drive.google.com/file/d/1AQ4v-GNhItKkyeKB0PzD5i3sEHHXUEDO/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 114543,
+      "sha256": "d7f9abd3ea21e9a46f1044fc3a08248d443344dec3cdbd62d02c6595ffa94b59"
+    },
+    "baffles_iso_rh.png": {
+      "drive_id": "1uffG0oGl8dWzS7-UTrpdxjjrJZLYRrK6",
+      "url": "https://drive.google.com/file/d/1uffG0oGl8dWzS7-UTrpdxjjrJZLYRrK6/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 137381,
+      "sha256": "60c6eb40911e0e3e8f30ce18afe84e7454299f1e5bb8e92b4f5f7160fb324c00"
+    },
+    "baffles_rear_rh.png": {
+      "drive_id": "1BxpevwMX-DPjix_RWdwYvdowPpQpdp0U",
+      "url": "https://drive.google.com/file/d/1BxpevwMX-DPjix_RWdwYvdowPpQpdp0U/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 113165,
+      "sha256": "9a79b8828f60964ff70e061b97769151bf5a724200b525e2ae3dccccf90917d3"
+    },
+    "cowling_door_open.png": {
+      "drive_id": "1RIh4pZMnMl3QVvrV9NBBDR1FsX-gehNn",
+      "url": "https://drive.google.com/file/d/1RIh4pZMnMl3QVvrV9NBBDR1FsX-gehNn/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 98850,
+      "sha256": "c88bd85e50a6e933a99fc5c93bf14f0d114df43cdd57aae3fc38edb02868d635"
+    },
+    "cowling_iso_front.png": {
+      "drive_id": "1kVQHzJrGk2IJKytZCuO12xfMPP3I2eAk",
+      "url": "https://drive.google.com/file/d/1kVQHzJrGk2IJKytZCuO12xfMPP3I2eAk/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 115920,
+      "sha256": "c76a1da7a3981fbdc49e7fdb53925200500424f14ad1df59e2ddab267739d6aa"
+    },
+    "cowling_iso_nose_rh.png": {
+      "drive_id": "1CDn7JU-2GTWzGtrQaqXU8ZvLf5tFY1d1",
+      "url": "https://drive.google.com/file/d/1CDn7JU-2GTWzGtrQaqXU8ZvLf5tFY1d1/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 176981,
+      "sha256": "196499ae75ec930028141bc6063cd5e811fb53619da4812d0ee484adb4808b57"
+    },
+    "cowling_nose.png": {
+      "drive_id": "1kTMm4ewg-uWbdkxF4JMjITJoBd26i-dS",
+      "url": "https://drive.google.com/file/d/1kTMm4ewg-uWbdkxF4JMjITJoBd26i-dS/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 135594,
+      "sha256": "35db5718e9a58f9ed17b7dc21a1aef6144c6f3630ae9dfd2e3d6e3b6a33c9815"
+    },
+    "cowling_side_rh.png": {
+      "drive_id": "1wPCHCtP-7pykYKvq0pJu8f4WAVVmp43m",
+      "url": "https://drive.google.com/file/d/1wPCHCtP-7pykYKvq0pJu8f4WAVVmp43m/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 122805,
+      "sha256": "fde2d5b6dae34ad1fee7e3d142e6c567645b51a7ff563f94183ffe9362ad7770"
+    },
+    "installed_engine_baffles_only_rh.png": {
+      "drive_id": "1Js577j6lywc42xSjcTNjAJb-hwvjLhIC",
+      "url": "https://drive.google.com/file/d/1Js577j6lywc42xSjcTNjAJb-hwvjLhIC/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 195895,
+      "sha256": "42a2aaf981165bd54078c0d017c82cb1b1567f2cc04d6abcf025d82fcc5d435e"
+    },
+    "installed_engine_open_top_rh.png": {
+      "drive_id": "12MUuMwQdO7AatgxN8oZIEMQ1NlJB4Gd9",
+      "url": "https://drive.google.com/file/d/12MUuMwQdO7AatgxN8oZIEMQ1NlJB4Gd9/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 177075,
+      "sha256": "c167d14fbc48bbd9c5f8adca7f2d801acc3b93a900ac98dbcdf677356c5c88d7"
+    },
+    "installed_engine_xray.png": {
+      "drive_id": "1toRQyQMQI9AujTQDiiiNm6v2vsOX3xDd",
+      "url": "https://drive.google.com/file/d/1toRQyQMQI9AujTQDiiiNm6v2vsOX3xDd/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 320258,
+      "sha256": "9ffaa52defff41eba038906657badb0aff91fdb7f8e90d03bdc7491fd195015d"
     }
   }
 }

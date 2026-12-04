@@ -785,7 +785,8 @@
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
       ]
     },
     {
@@ -825,7 +826,8 @@
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
       ]
     },
     {
@@ -863,7 +865,8 @@
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
       "cited_by": [
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
       ]
     },
     {
@@ -902,6 +905,70 @@
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-cowl-66a-67a",
+      "doc_no": "P696-12 Figures 66A and 67A",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, early 172P cowling excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Early 172P with single or dual cowl-mounted landing lights, including 17274010",
+      "purpose": "Identify 0552162-24/-35 cowling assemblies, nose caps, dual landing lights, 0552173-27 upper cowl oil access door, hinge, latch, doubler, and cooling exit lip.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-04",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 376–378 and 381–383, printed pp. 358–360 and 364–366."
+      },
+      "file": {
+        "name": "Cessna P696-12 - Early 172P cowling - Figures 66A and 67A.pdf",
+        "bytes": 699546,
+        "pages": 6,
+        "sha256": "8f7104f1ebc6ea8b28a1c31a8b168cb9d2d6b628675b16f9ede03369993f72f7"
+      },
+      "drive": {
+        "id": "1mUsJ54WvFMCpbsBh2mMqhv2PEAU5tSSk",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 - Early 172P cowling - Figures 66A and 67A.pdf"
+      },
+      "integrity_check": "2026-12-04: Drive metadata byte count and SHA-256 match the local file.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-baffles-71b",
+      "doc_no": "P696-12 Figure 71B",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, 172P engine baffles excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "172 serial 17274010 and on except 172Q, F17202040 and on",
+      "purpose": "Establish the complete 172P forward, side, and rear engine baffle assemblies, silicone seals, inter-cylinder tie fasteners, and RH rear baffle oil-cooler mount.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-04",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 425–427, printed pp. 408–410."
+      },
+      "file": {
+        "name": "Cessna P696-12 - 172P engine baffles - Figure 71B.pdf",
+        "bytes": 336519,
+        "pages": 3,
+        "sha256": "cc4e2c3b4554e3dd09f3a8d21732c4fe66bbcd0802cb136021135c396e869ae5"
+      },
+      "drive": {
+        "id": "1xnLxHCqir09oIJ1fDV_JqhFS1JSXi9mC",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 - 172P engine baffles - Figure 71B.pdf"
+      },
+      "integrity_check": "2026-12-04: Drive metadata byte count and SHA-256 match the local file.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
       ]
     }
   ]

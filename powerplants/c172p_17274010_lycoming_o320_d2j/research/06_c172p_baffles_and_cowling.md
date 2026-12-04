@@ -1,0 +1,176 @@
+# Cessna 172P Serial `17274010` — Engine Baffles, Oil Cooler & Cowling Research Dossier
+
+## 1. Scope & Applicability
+
+- **Target airframe:** Cessna Model 172P Skyhawk, serial **`17274010`** (N5208K, first 1981 production serial), landplane configuration without air conditioning.
+- **Target engine:** Lycoming **O-320-D2J** (160 hp @ 2,700 rpm, wide-deck crankcase, Type 1 30° dynafocal mounts, `LW-10828` sump, `10-5217` MA-4SPA updraft carburetor, Electro `MZ-6222` starter, Prestolite `ALX-8403` 28 V alternator, dual Slick `4251` magnetos).
+- **Primary authoritative publications (archived in `Lycoming TTC/Reference/Airframe/Cessna 172P/`):**
+  - **Cessna P696-12 Fig. 71B** (pp. 408–410, `cessna-p696-12-baffles-71b`): *Engine Baffles Installation — 172 Serial 17274010 & On Except 172Q* (Code A/B for `17274010`).
+  - **Cessna P696-12 Fig. 67A** (pp. 364–366, `cessna-p696-12-cowl-66a-67a`): *Engine Cowl Assembly — Dual Landing Light, 172 Serial 17267585 thru 17275034* (Code H/J for `17274010`; single-light alternative in Fig. 66A Code B/F).
+  - **Cessna P696-12 Fig. 68C** (pp. 386–390, `cessna-p696-12`): *Engine Installation — 172 Serial 17274010 & On*, items 19 (baffles), 23–29 (`8406J`/`8406R` oil cooler & `-8` hoses), 53–76 (carb airbox & `C294510-0301` lower-cowl filter).
+  - **Cessna Service Manual D2065-3-13** (`cessna-d2065-3-13`): §11-38 (oil cooler on aft face of RH rear vertical baffle), §11-45–46 (lower-cowl ram-air filter & airbox), §11-70–73 (transverse muffler & No. 3 carb-heat shroud).
+  - **Cessna 172P POH Section 6 Weight & Balance / Equipment List** (12 May 1981, pp. 6-15–6-17, `cessna-172p-poh`): exact airplane-datum stations (arms forward of firewall FS 0.0 in) for propeller, spinner, alternator, carb air filter, engine CG, oil cooler, vacuum pump, and firewall battery.
+- **Hardware & visual comparators:**
+  - Installed 1982 C172P `N65107` (O-320-D2J) photographs archived in `Powerplants/Cessna 172P 17274010 – O-320-D2J/Research_Photos/` (`N65107-starboard-side.jpg`, `N65107-starboard-front.jpg`, `N65107-rear-detail.jpg`, `N65107-cowling-halves.jpg`).
+  - Univair FAA-PMA oil door `U0552173-27` (`U0552173-27 - Univair cowl oil door.jpg`, published dimensions `5.95 × 6.55 × 1.2 in`).
+  - Airforms FAA-PMA `C-172P` engine baffle kit (`AF0555250-9`, `AF0555259-14`, `AF0555213-5`, `AF0555318-1`, `AF0555214-7`, `AF0555215-4`, `AF0555309-1`, `AF0555211-9`, `AF0555307-1`, `AF2455019-1`).
+  - Meggitt Troy / Stewart Warner `8406R` (Aero-Classics `8000075` / `8001733`) 7-row oil cooler specification (`7.75 × 4.75 × 3.50 in`).
+
+---
+
+## 2. Bill of Materials & Cooling Architecture
+
+The Cessna 172P uses a **pressurized downdraft upper-plenum cooling architecture**:
+1. Ram air enters through twin forward nosebowl cooling inlets flanking the McCauley spinner (`0550236-8`) into the upper cowling plenum above the four cylinders.
+2. Eight formed 6061-T6 aluminum baffle plates plus riveted fiberglass-reinforced silicone cowl seals enclose the entire upper plenum around the cylinder heads, crankcase spine, and aft/forward perimeter, forcing air **downward through the cylinder barrel and head cooling fins** and **aft through the rectangular window in the RH rear vertical baffle (`0555309-1`) into the Stewart Warner `8406R` oil cooler**.
+3. Warm exit air collects in the low-pressure lower cowling bay around the `LW-10828` sump, `MA-4SPA` carburetor/airbox, and transverse muffler, then exhausts out the bottom-aft cooling lip (`0552210-1`) around the nose-gear strut and exhaust tailpipe.
+
+### 2.1 Engine Baffles & Oil Cooler (P696-12 Fig. 71B & Fig. 68C)
+
+| Fig. Ref | Cessna P/N | Description | Engine Location / Mating Interface |
+| --- | --- | --- | --- |
+| 71B-34 | `0555250-9` | Baffle Assy — Fwd Vertical RH | Ahead of Cyl #1 (`X ≈ -82 mm`), stepped around `ALX-8403` alternator & belt; carries lower (`-5`), RH (`-6`), and upper (`-7`) cowl seals |
+| 71B-21 | `0555259-14` | Baffle Assy — Fwd Vertical LH | Ahead of Cyl #2 (`X = -142 mm`), 2 mm aft of `MZ-6222` drive casting; carries `0555259-6` circular rubber starter seal (`Ø82 mm` ID) around `Ø78 mm` motor can + lower (`-10`), LH (`-11`), upper (`-12`) cowl seals |
+| 71B-28 | `0555307-1` | Adaptor Assy — Fwd Center | Joins RH & LH forward vertical baffles beneath the crankcase nose (`2× AN500-416-10`) |
+| 71B-61 | `0555213-5` | Baffle Assy — RH #1 Cylinder | Outboard `-Y` vertical side wall scalloped deeply around #1 rocker cover; carries upper cowl seal `0555213-4` and lower barrel return |
+| 71B-70 | `0555318-1` | Baffle Assy — RH #3 Cylinder | Outboard `-Y` vertical side wall scalloped around #3 rocker cover; carries `CM2692-48-1S` circular inspection plug button, upper seal `0555318-3`, support `2455034-1` |
+| 71B-42 | `0555214-7` | Baffle Assy — LH #2 Cylinder | Outboard `+Y` vertical side wall scalloped around #2 rocker cover; carries upper seal `0555214-4` and lower barrel return |
+| 71B-53 | `0555215-4` | Baffle Assy — LH #4 Cylinder | Outboard `+Y` vertical side wall scalloped around #4 rocker cover; carries `CM2692-48-1S` plug button |
+| 71B-1 | `0555309-1` | Baffle Assy — Rear Vertical RH | Behind Cyl #3 (`X ≈ -456 mm`); rectangular oil-cooler window + 4-bolt flange (`AN3-40A` + `NAS43HT3-216` spacers), grommet `MS35489-18`, upper seal `0555310-3` |
+| 71B-16 | `0555211-9` | Baffle Assy — Rear Vertical LH (Code B) | Behind Cyl #4 (`X ≈ -514 mm`); upper seal `0555211-10`, breather/line grommet `MS35489-18` |
+| 71B-13 | `2455019-1` | Support Assy — Aft Baffle Center | Bridges RH (`X = -456`) and LH (`X = -514`) rear baffles across the crankcase top spine |
+| 71B-19/20 | `0450277-12` / `-15` | Inter-Cylinder Tie Fasteners | Retains Lycoming inter-cylinder barrel wraps beneath #1/#3 and #2/#4 barrels |
+| 68C-23 | `8406J` / `8406R` | Oil Cooler (Stewart Warner, 7-row) | Bolted to aft face of `0555309-1` (`X ∈ [-547, -458]`), `-8` elbows `MS20822-8` / `MS20825-8` on outboard `-Y` manifold |
+
+### 2.2 Engine Cowling Assembly (P696-12 Fig. 67A, Dual Landing Light, Code H/J)
+
+| Fig. Ref | Cessna P/N | Description | Key Structural / Interface Features |
+| --- | --- | --- | --- |
+| 67A-36 / -51 | `0552162-24` (`0552162-22` + `0552019-6`) | Cowl Assy — Upper (Code J) | Upper skin + upper nose cap; upper spinner arch, upper arches of LH/RH cooling inlets, twin crown stiffeners `0552010-47`, aft firewall channel `0552010-89`, LH/RH split doublers `0552010-87/-88`, `19× S1115-32` Camloc studs |
+| 67A-53 / -60 | `0552173-27` + `1552004-32` | Oil Access Door Assy + Doubler (Code J) | D-shaped `5.95 × 6.55 in` (`151.1 × 166.4 mm`) flush door on aft-starboard upper cowl shoulder; inboard fore-aft piano hinge (`1552004-22/-23`, spring `1552010-1`), outboard flush push-latch `KM610-064` |
+| 67A-1 / -20 | `0552162-35` (`0552162-15/-16` + `0552019-25`) | Cowl Assy — Lower (Code H) | Lower belly skin + lower nose cap; lower spinner arch, lower cooling-inlet arches, dual landing/taxi light recess `0552139-1`, ram-air filter scoop `0552163-3` & `0552163-14` adapter pan for `C294510-0301` (`165.1 × 152.4 mm`), lower aft cooling exit cutout + lip `0552210-1`, LH/RH firewall channels `0552010-92/-93` |
+| POH A41-R | `0550236-8` + `0550321-10` | Propeller Spinner Dome & Aft Bulkhead | Reference nose cap ahead of nosebowl (`X ≈ +68..+275 mm`), clears `74414` starter ring gear |
+
+---
+
+## 3. Evidence-Tagged Dimension Table
+
+| Parameter | Value (in) | Value (mm) | Evidence Status | Source Locator | Notes |
+| --- | ---: | ---: | --- | --- | --- |
+| Firewall datum station (`firewall_x`) | -31.10 | -790.0 | `reconstructed` | `powerplants/layouts.py` + POH Sec. 6 arms | Engine-world X; places oil cooler (`-11.7 in` arm) at `X ≈ -493 mm` behind Cyl #3 |
+| Cowl nosebowl front station (`nose_x`) | +2.44 | +62.0 | `derived` | `X_PROP_FLANGE_FRONT` (+34 mm) + `74414` ring gear (`X_max = +56.1 mm`) + 5.9 mm gap | Clears spinning starter ring gear behind nosebowl lip; matches POH aft spinner bulkhead `-37.3 in` |
+| Spinner cutout diameter (`spinner_cutout_dia`) | 10.24 | 260.1 | `reconstructed` | McCauley `0550236-8` / `0550321-10` 172P spinner dome | Centered on crankshaft axis `(Y=0, Z=0)` |
+| Cowl firewall half-width (`firewall_half_width`) | 19.69 | 500.0 | `reconstructed` | Cessna 172 fuselage cabin/firewall width (~39.4 in) & `N65107` photos | Rounded-shoulder superellipse (`n = 3.0`) matching 172P firewall perimeter |
+| Cowl firewall crown Z (`firewall_top_z`) | +12.01 | +305.0 | `reconstructed` | `powerplants/layouts.py` (`+307 mm`) & `N65107` firewall height | Clears upper accessory bay, oil filter, and dipstick cap |
+| Cowl firewall bottom Z (`firewall_bottom_z`) | -18.43 | -468.0 | `reconstructed` | Clears `MA-4SPA` carb (`-386.2 mm`), `0552164-4` airbox (`-486 mm`), muffler (`-366 mm`) | Belly drops smoothly to `-502 mm` under `X = -405 mm` airbox |
+| Cowl skin thickness (`cowl_skin_t`) | 0.110 | 2.80 | `illustrative` | Watertight CAD shell wall thickness (production 2024-T3 / fiberglass ~0.040–0.063 in) | Guarantees robust watertight OCCT hollow loft & STEP/GLB round-trip |
+| Cowl upper/lower split Z (`cowl_split_z`) | +0.47 | +12.0 | `reconstructed` | `powerplants/firewall_forward.py` & `N65107-cowling-halves.jpg` | Runs cleanly through center of twin nosebowl cooling inlets |
+| Carb air filter bezel recess W × H (`filter_aperture_w`, `_h`) | 7.17 × 6.73 | 182.0 × 171.0 | `derived` | Seats `0552163-9` removable bezel (`180 × 169 mm`) & `C294510-0301` (`165.1 × 152.4 mm`) flush | Fixes undersized `158 × 79 mm` draft aperture flagged in `05_c172p_induction_placement.md` |
+| Oil access door overall W × L (`oil_door_w`, `_l`) | 5.95 × 6.55 | 151.1 × 166.4 | `documented` | Univair `U0552173-27` (FAA-PMA for Cessna `0552173-27`) | D-shaped plate, hinged on inboard fore-aft edge, push-latch outboard |
+| Oil cooler core height (`cooler_height`) | 7.75 | 196.85 | `documented` | Stewart Warner `8406R` catalog (`Cat 25413`) & P696-12 Fig. 68C-23 | Mounted vertically on aft face of `0555309-1` (`Z ∈ [-98.4, +98.4]` aligned to #3 rocker cover per `N65107`) |
+| Oil cooler width (`cooler_width`) | 4.75 | 120.65 | `documented` | Stewart Warner `8406R` catalog (`Cat 25413`), 7 drawn-cup rows | Spans outboard `-Y` behind Cyl #3 head (`Y ∈ [-354.3, -233.7]`) |
+| Oil cooler depth (`cooler_depth`) | 3.50 | 88.90 | `documented` | Stewart Warner `8406R` catalog & `NAS43HT3-216` (3.375 in) spacer, Fig. 68C-24 | Aft of `0555309-1` (`X ∈ [-548.5, -459.6]`, center `-504.1 mm` vs POH `-492.8 mm`) |
+| Baffle aluminum sheet gage (`baffle_sheet_t`) | 0.040–0.063 | 1.60 | `reconstructed` | Airforms 6061-T6 baffle spec (`0.040–0.063 in`, modeled 1.6 mm) | Rigid aluminum sheet walls |
+| Baffle silicone seal thickness (`baffle_seal_t`) | 0.094 | 2.40 | `reconstructed` | Standard 3/32 in fiberglass-reinforced silicone cowl seal (`Cowl Saver`) | Flexible perimeter seal contoured to cowling inner OML |
+| RH fwd baffle plane (`baffle_rh_fwd_x`) | -3.23 | -82.0 | `derived` | Clears Cyl #1 head (`X_max = -91.0 mm`) by 9.0 mm; clears alternator fan/belt (`X_min = -39.9 mm`) | Rounded-rect cutout clears `ALX-8403` body (`X ∈ [-129, -42]`) |
+| LH fwd baffle plane (`baffle_lh_fwd_x`) | -5.59 | -142.0 | `derived` | Clears Cyl #2 head (`X_max = -149.0 mm`) by 7.0 mm; sits 2.0 mm aft of `MZ-6222` drive casting (`-140.0 mm`) | `0555259-6` circular rubber boot (`Ø82 mm` ID) seals pure `Ø78 mm` motor can |
+| RH rear baffle plane (`baffle_rh_aft_x`) | -17.95 | -456.0 | `derived` | Clears Cyl #3 head (`X_min = -450.2 mm`) by 5.8 mm; carries `8406R` oil cooler on aft face | Forward of `codex/issue-37` sidewall oil filler seat (`X = -475.0 mm`) |
+| LH rear baffle plane (`baffle_lh_aft_x`) | -20.24 | -514.0 | `derived` | Clears Cyl #4 head (`X_min = -508.2 mm`) by 5.8 mm | Steps over `21A21533-05` accessory housing crown (`Z_max = +178.8 mm`) |
+| Side rocker-cover baffle plane (`baffle_side_y`) | ±13.15 | ±334.0 | `derived` | Outboard of head fin outer wall, scalloped around rocker covers (`|Y| = 314..356.5`) | Rocker covers protrude cleanly outboard through U-cutouts as in `N65107` |
+
+---
+
+## 4. Visual Feature Checklist (From Fig. 71B, Fig. 67A, Airforms & `N65107`)
+
+- **Baffles (`c172p_baffles.py`):**
+  - Distinctly asymmetric staggered front & rear walls matching the 58 mm Lycoming bank stagger (RH forward `#1/#3`, LH aft `#2/#4`).
+  - Side plates (`0555213-5`, `0555318-1`, `0555214-7`, `0555215-4`) deeply U-scalloped around all four Lycoming rocker covers with top edge sloping up from front to rear, plus circular `CM2692-48-1S` plug buttons above Cylinders #3 and #4.
+  - RH forward baffle (`0555250-9`) stepped around the `ALX-8403` alternator & belt with full lower chin seal (`0555250-5`).
+  - LH forward baffle (`0555259-14`) featuring the circular riveted rubber boot (`0555259-6`) clearing the `MZ-6222` starter drive casting, joined to RH front by `0555307-1`.
+  - RH rear baffle (`0555309-1`) with rectangular oil-cooler airflow window, `8406R` 7-row gold-anodized oil cooler (`4× AN3-40A` bolts + spacers, outboard `-8` elbows), and `2455019-1` center bridge across the crankcase spine to LH rear baffle (`0555211-9`).
+  - Inter-cylinder barrel wrap baffles & lower tie rods (`0450277-12/-15`) closing the bottom gaps between `#1/#3` and `#2/#4`.
+  - Continuous black fiberglass-reinforced silicone cowl seals (`#22262b`) with riveted aluminum backing strips around the entire upper and lower nose perimeter, contoured directly from the analytic cowling inner skin.
+- **Cowling (`c172p_cowling.py`):**
+  - Authentic 172P rounded-trapezoid / superellipse fuselage-to-nosebowl loft (flat-crowned top, rounded shoulders, deep chin belly clearing `main`'s `MA-4SPA` carb & `0552164-4` airbox).
+  - Clean horizontal split at `Z = +12 mm` separating Upper Cowl (`0552162-24`) and Lower Cowl (`0552162-35`), with internal firewall channels, split-line doublers, and twin crown stiffeners (`0552010-47`).
+  - Nosebowl cutouts: circular `Ø260 mm` spinner opening, twin rounded cooling air inlets (`114 × 96 mm`) flanking the spinner, recessed dual landing/taxi light oval bezel (`0552139-1`, `196 × 92 mm`) with twin `PAR-36` lamps, and properly sized `182 × 171 mm` lower ram-air filter recess (`0552163-3`) seating the `180 × 169 mm` `0552163-9` removable bezel & `C294510-0301` (`165.1 × 152.4 mm`) element flush with zero interference.
+  - Hinged D-shaped `0552173-27` oil-access door (`151.1 × 166.4 mm`) + internal `1552004-32` doubler + inboard piano hinge + flush `KM610-064` latch on the aft-starboard upper cowl shoulder.
+  - Lower aft cooling-air exit + nose-gear arch cutout with flared `0552210-1` cooling lip clearing the transverse muffler and overboard tailpipe.
+
+---
+
+## 5. Interface Contract & Imported `codex/issue-37` Clearance Datum
+
+- **Engine coordinates (imported from `engines/lycoming_o320_d2j/interfaces.py`):**
+  - Origin `(0, 0, 0)` at crankshaft centerline on crankcase nose front face; `+X` forward, `+Y` port (LH, Cyls #2/#4), `-Y` starboard (RH, Cyls #1/#3), `+Z` up.
+  - Cylinders: `#1 (-180.0, -Y)`, `#2 (-238.0, +Y)`, `#3 (-361.2, -Y)`, `#4 (-419.2, +Y)`.
+  - Carburetor inlet flange (`main`): `(-405.0, 0.0, -386.2)` mm (vs. archived induction draft `(-320.0, 0.0, -333.0)` mm; our lower cowling clears `main`'s actual `MA-4SPA` + `0552164-4` airbox height).
+- **Imported `codex/issue-37` sidewall oil filler datum (clearance-check contract, zero collision with Issue #37):**
+  - Source: `codex/issue-37-crankcase-mount-ears` (`studies/engine-mounts/research/16_d2j_sidewall_filler_boss.md` & `17_d2j_dipstick_service.md`).
+  - Sidewall spotface seat: `(-474.97, -164.73, -58.0)` mm.
+  - Provisional axis unit vector: `(-0.410424, -0.612479, +0.675590)` (33.83° aft yaw, 42.5° elevation).
+  - Tube length (`56C23075`, PC-O-320-D2J Fig. 13): `10-9/16 in` (`268.29 mm`); older superseding reference `78626`: `15-1/8 in` (`384.18 mm`).
+  - `scripts/check_c172p_baffles_cowling.py` evaluates exact solid clearances of this imported filler tube and straight withdrawal envelope against `0555309-1` (RH rear baffle), `8406R` (oil cooler), closed upper cowl, and open `0552173-27` oil door, reporting signed clearances and any remaining alignment constraint back to Issue #37.
+
+---
+
+## 6. Verification & Clearance Audit (`scripts/check_c172p_baffles_cowling.py`)
+
+### 6.1 Native CAD, STEP Round-Trip & Reopened GLB Inspection
+
+| Artifact | Solids | Native `cad model interference` | Reopened STEP/GLB `BRepCheck` & Internal Overlaps | Bounding Box (mm) |
+| --- | ---: | --- | --- | --- |
+| `c172p_17274010_baffles_and_oil_cooler` (`c172p_engine_baffles`) | 44 | **OK** (`14` measured pairs, `0` overlaps, 9.66 s) | **44/44 valid**, `0` overlaps | `X[-555.5, -72.0]`, `Y[-392.5, +360.0]`, `Z[-414.0, +272.4]` |
+| `c172p_17274010_cowling_closed` (`c172p_engine_cowling`) | 17 | **OK** (`7` measured pairs, `0` overlaps, 11.73 s) | **17/17 valid**, `0` overlaps | `X[-794.0, +276.3]`, `Y[-500.6, +500.6]`, `Z[-528.8, +305.0]` |
+| `c172p_17274010_cowling_door_open` (`door_open_deg=90`) | 17 | — | **17/17 valid**, `0` overlaps | `X[-794.0, +276.3]`, `Y[-500.6, +500.6]`, `Z[-528.8, +438.5]` |
+| `c172p_17274010_baffles_and_cowling` (combined) | 61 | — | **61/61 valid**; cross-check `59` pairs, **`0` overlaps** | `X[-794.0, +276.3]`, `Y[-500.6, +500.6]`, `Z[-528.8, +305.0]` |
+
+### 6.2 Exact 3D Clearance Audit vs `main` Lycoming O-320-D2J Engine (`0568a44`)
+
+| `main` O-320-D2J Subassembly | Solids | vs Baffles + 8406R | vs Closed Cowling | Notes |
+| --- | ---: | --- | --- | --- |
+| Electro `MZ-6222` starter (PR #32) | 9 | **0 hits** | **0 hits** | `0555259-14` (`X = -142`) sits 2 mm aft of drive casting; `0555259-6` rubber collar (`Ø82`) clears `Ø78` motor can |
+| Prestolite `ALX-8403` alternator & V-belt | 29 | **0 hits** | **0 hits** | Rounded-rect window in `0555250-9` clears body & link; nosebowl clears belt |
+| `LW-10828` oil sump | 15 | **0 hits** | **0 hits** | Cleanly inside lower cowling bay |
+| `MA-4SPA` (`10-5217`) updraft carburetor | 8 | **0 hits** | **0 hits** | Inlet flange at `(-405.0, 0.0, -386.2)` |
+| `0552164-4` carb-heat airbox (at `main` carb datum) | 10 | **0 hits** | **0 hits** | Lower cowling belly drops to `Z = -502 mm`, clearing airbox (`Z_min = -486 mm`) |
+| `C294510-0301` filter + `0552163-9` cover (installed) | 12 | **0 hits** | **0 hits** | Seated flush at `X = +61, Z = -335` in `182 × 171 mm` nosebowl recess |
+| `C294510-0301` filter + `0552163-9` cover (withdrawn) | 12 | **0 hits** | **0 hits** | Forward pull completely unobstructed |
+| `21A21533-05` accessory housing | 9 | **0 hits** | **0 hits** | `0555211-9` steps over `+178.8 mm` housing crown |
+| Dual Slick `4251` magnetos | 16 | **0 hits** | **0 hits** | Clears rear baffles & firewall bulkhead (`X = -790 mm`) |
+| `77852` spin-on oil filter & breather | 9 | **0 hits** | **0 hits** | 74.5 mm clear ahead of firewall |
+| C172P transverse muffler, risers & tailpipe | 17 | **0 hits** | **0 hits** | Tailpipe exits cleanly through lower cooling exit arch ahead of `0552210-1` lip |
+| Cylinders #1, #2, #3, #4 (`CLEARANCE_REVIEW_ROCKER_BOX`) | 8 (2×4) | **0 hits** (all 4) | **0 hits** (all 4) | Rocker boxes project cleanly through U-scalloped side baffles; barrel wraps clear fins |
+| `LW-18402-2` O-320-D2J crankcase | 2 | **1 minor contact (`33.5 mm³`)** | **0 hits** (`21.62 mm` min radial margin) | Single edge contact where `0555309-1` rear RH baffle meets crankcase mounting shoulder |
+
+### 6.3 Imported `codex/issue-37` Sidewall Oil Filler & Dipstick Clearance Findings
+
+Evaluating `codex/issue-37`'s published sidewall filler datum (`seat = (-474.97, -164.73, -58.0)`, provisional `axis = (-0.410424, -0.612479, +0.675590)`, 33.83° aft yaw / 42.5° elevation) against our documented `8406R` oil cooler (`196.85 × 120.65 × 88.90 mm` on aft face of `0555309-1`) and `0552173-27` oil door (`5.95 × 6.55 in`) revealed two concrete constraints for Issue #37:
+1. **RH rear baffle (`0555309-1`):** Seated `56C23075` tube clears `0555309-1` cleanly by **`12.31 mm`** (`0.0 mm³` overlap).
+2. **`8406R` oil cooler & `0552173-27` door alignment:** Because the provisional `33.83°` yaw / `42.5°` elevation axis points too far outboard (`-0.6125` in Y), the seated tube intersects the aft-inboard half of the documented `8406R` oil cooler (`46,638 mm³`), and the straight withdrawal ray crosses the upper cowl skin at `(-641.66, -413.48, +216.38)` — outboard of `0552173-27` (`5,325 mm³` skin overlap).
+3. **Verified feasible axis target for Issue #37:** Keeping `codex/issue-37`'s exact crankcase seat `(-474.97, -164.73, -58.0)` and steepening the filler tube toward the aft-inboard quadrant of `0552173-27` (`axis ≈ (-0.435, -0.308, +0.846)`, `~57.8°` elevation, `~54.8°` aft-of-starboard yaw) clears `0555309-1` by `14.31 mm`, drops the `8406R` intersection by `99.97%` (down to a `<1 mm` tangent at `15.85 mm³`, so `yaw >= 56°` / `elev >= 58°` has full positive clearance), and withdraws straight through the open `0552173-27` door with **`0.0 mm³`** overlap against the upper cowl skin, open door, and `1552004-32` doubler (visualized side-by-side in `issue37_red_vs_green_iso.png` and `issue37_red_vs_green_aft.png`).
+
+### 6.4 Checks & Open Gaps
+- **Passed:** `.venv/bin/python scripts/ci_checks.py --fast` (5/5 pass, 103 unit tests including `test_c172p_housing_spec.py` and `test_reference_register.py`), `.venv/bin/python scripts/ci_checks.py --only firewall-forward` (pass), `cad run` + native `cad model interference` (0 overlaps on both baffles and cowling), full STEP/GLB round-trip & reopened visual inspection of 13 multi-angle renders (including installed `main` O-320-D2J engine).
+- **Not yet done / open for future work:**
+  - Production loft-table OML stations, Camloc fastener count/spacing, nosebowl cooling-inlet duct internal lips, and air-frame-measured oil-door chord coordinates remain `reconstructed` pending aircraft survey.
+  - Per `AGENTS.md` Principle 6, baked glTF animation clips (`operating`, `exploded`, `reassembly`) are not yet built for a `c172p-o320-d2j` web release (`PART_EXPLODE_VECTORS` are declared in both `c172p_baffles.py` and `c172p_cowling.py` to support future animation baking).
+
+---
+
+## 7. Design Reflection
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Built cowling & baffles from one shared analytic superellipse (`c172p_housing_datums.py`) using a 23-station `ruled=True` 4-quadrant BSpline loft instead of periodic smooth loft. | `reconstructed` OML; periodic smooth loft failed OCCT hollow cut (`484M mm³` solid), while 4-quadrant ruled loft cut cleanly to `8.3M mm³` and matched `H.cowl_upper_z()` to `<0.05 mm`. | Always derive flexible baffle seals from the exact same analytic inner-skin function as the cowling loft, and assert `skin.volume < 0.08 * outer.volume` after hollow shelling. | `baffles_vs_cowling_closed`: 59 pairs tested, `0` overlaps. |
+| Positioned `0555259-14` LH forward baffle at `X = -142.0 mm` (2 mm aft of `MZ-6222` drive casting, 7 mm ahead of Cyl #2 head) and folded top stiffening flanges forward. | `derived` from `main` PR #32 `MZ-6222` (`X_min_drive = -140.0`) and Cyl #1/#2 heads (`-91.0`, `-149.0`). | Always check aft-folded baffle flanges against cylinder head fins and place LH front dam cleanly behind the starter drive casting so only the cylindrical motor can passes through the rubber boot. | `starter_mz6222` & `cylinder_1..4` vs baffles: `0` hits. |
+| Sized lower nosebowl filter recess to `182 × 171 mm` (not `170 × 156 mm`) and dropped lower belly to `Z = -502 mm`. | `derived` from `c172p_induction_filter.py` `0552163-9` bezel (`180 × 169 mm`) and `main` `MA-4SPA` carb datum `(-405, 0, -386.2)`. | Size exterior service recesses to the removable cover bezel (not just the filter media) and size lower cowls against the active engine's actual carb flange datum rather than an earlier draft. | `airbox_0552164_4_at_main_carb`, `filter_C294510_installed`, and `filter_C294510_withdrawn` vs cowling: `0` hits. |
+| Audited imported `codex/issue-37` sidewall oil filler datum against documented `8406R` oil cooler (`7.75 × 4.75 × 3.50 in`) and `0552173-27` door (`5.95 × 6.55 in`). | `documented` cooler & door dimensions; `codex/issue-37` provisional `33.8°` yaw / `42.5°` elevation axis. | Import neighboring branches' interface datums as read-only clearance contracts so cross-subassembly conflicts (oil cooler vs filler tube yaw) are caught quantitatively without branch collisions. | Re-run `scripts/check_c172p_baffles_cowling.py` once Issue #37 locks its final sidewall filler axis (`~58°` elev / `~56°` aft yaw). |
+
+### Drive Archive Links (`Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/`)
+- **Powerplant folder:** [`Cessna 172P 17274010 – O-320-D2J`](https://drive.google.com/drive/folders/16JmdRdfi32XXvtKXQFqid1z7kfqLH2vY)
+- **Verified STEP exports:** [`Exports_STEP`](https://drive.google.com/drive/folders/1rjHxcoaIHMhRQeA8RKGIJazRD--NTSDR)
+- **Verified GLB exports (including installed engine visualization):** [`Exports_GLB`](https://drive.google.com/drive/folders/1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm)
+- **QA renders & audit JSON (`2026-12-04`):** [`QA_Renders / 2026-12-04 C172P Baffles and Cowling`](https://drive.google.com/drive/folders/1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr)
+- **Drive IDs & SHA-256 hashes:** recorded in [`powerplants/c172p_17274010_lycoming_o320_d2j/drive_manifest.json`](../drive_manifest.json).
+
