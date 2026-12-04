@@ -276,13 +276,11 @@
       "sha256": "8e58ba73afb9d069344fcae893c778e9d9eceba5471a9a50ea1c31151dd89cbb"
     },
     "c172p_17274010_installed_engine_baffles_cowling.glb": {
-      "drive_id": "1dxcUp2HWUIaMLuKls7NEeRLODSxdg3PV",
-      "url": "https://drive.google.com/file/d/1dxcUp2HWUIaMLuKls7NEeRLODSxdg3PV/view?usp=drivesdk",
+      "drive_id": "1XISUyndpUpfoQx8mPLec9QW6B--hhd2o",
+      "url": "https://drive.google.com/file/d/1XISUyndpUpfoQx8mPLec9QW6B--hhd2o/view?usp=drivesdk",
       "mime_type": "model/gltf-binary",
-      "bytes": 18341016,
-      "sha256": "86419f32ce6c7b2fcae0a91ecae139cdd48fb148a1814d2a96816a373bc7b91b",
-      "stale": true,
-      "note": "Predates the PR #40 review fixes (cooler ear, adapter laps, doubler, crankcase trim); the regenerated 18.4 MB file is over the 10 MB connector upload limit and is pending upload."
+      "bytes": 18380112,
+      "sha256": "de1fc6327c1782733b67ff8b0026fb3a4debcb10ac55dde966ca752417552321"
     },
     "c172p_17274010_baffles_cowling_qa.json": {
       "drive_id": "1N6aNpBjTHHwu6Zi-KldJ6ZxtbNzaq5NH",
@@ -306,6 +304,21 @@
       "bytes": 138320,
       "sha256": "6b94b94fbc7316fee6e65041997b4bebec97277a987d8c985d98180f8c8671ed",
       "note": "Renders of the issue #37 filler axes; the filler results are unchanged by the review fixes, but the 1552004-32 doubler shown is the old floating plate."
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.web.glb": {
+      "drive_id": "1WithQnwE-O9SKTr1Ya6xZTZ8OqOusghW",
+      "url": "https://drive.google.com/file/d/1WithQnwE-O9SKTr1Ya6xZTZ8OqOusghW/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 13011472,
+      "sha256": "a34aee7993b85b21d84b67207a9fa49d4c16d31c5bdee35039de5001023e3002",
+      "note": "Lossless meshopt pack of the installed GLB (tools/web-export/optimize_model.mjs): triangles unchanged, position error 3.8e-6 mm, round trip exact; 3.74 MB gzipped"
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.optimize_report.json": {
+      "drive_id": "1zIa87DG8CeCQxYEgHe6h_eNU4hKU0iNZ",
+      "url": "https://drive.google.com/file/d/1zIa87DG8CeCQxYEgHe6h_eNU4hKU0iNZ/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 880,
+      "sha256": "666d2bf717c05202369dc99f11d44fabceb2f54680f02d6dc459f61d920c5dea"
     }
   },
   "baffles_and_cowling_qa_renders": {
