@@ -53,7 +53,7 @@ Without `--ci-results` the descriptor records `validation.passed: false`, which 
 
 ## Completeness: operating, exploded and reassembly clips
 
-A model is complete only when its web GLB carries three baked glTF animation clips that really move parts:
+A model is complete only when its web GLB covers three clip roles that really move parts. Operating and exploded are baked clips; reassembly is a baked clip or, when none is found, the met exploded clip played in reverse (recorded with `derived_from: exploded`, `reverse: true`):
 
 | Requirement | Clip found by | Moves at least |
 |---|---|---|

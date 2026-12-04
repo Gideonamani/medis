@@ -13,7 +13,7 @@ Tick what applies; write "n/a" with a reason for what does not. See AGENTS.md.
 - [ ] Final reopened GLB inspected from several angles, including applicable junctions
 - [ ] Installed service access checked in the applicable panel and seal states
 - [ ] New numbers in `spec.py` carry an evidence category, applicable source revision, and exact locator
-- [ ] The model is **complete**: operating, exploded and reassembly clips baked in and measured (or a written waiver in the plan, with the approver). Say "not yet" if this PR leaves it incomplete: `docs/STATUS.md` will list it.
+- [ ] The model is **complete**: operating and exploded clips baked in, reassembly baked or declared as reverse of exploded, all measured (or a written waiver in the plan, with the approver). Say "not yet" if this PR leaves it incomplete: `docs/STATUS.md` will list it.
 
 ## Project records
 

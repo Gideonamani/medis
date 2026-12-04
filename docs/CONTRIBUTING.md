@@ -74,8 +74,8 @@ with `scripts/release_descriptor.py`, upload the files to Drive and record their
 `release_allowed` stays `false` until a person has checked the upload and the model; `verify` refuses `true` unless the
 record proves it.
 
-**No model is complete without motion.** The record must also show, for every asset, the three baked clips
-(operating, exploded and reassembly, found by name), each measured from the finished GLB to really move parts,
+**No model is complete without motion.** The record must also show, for every asset, the three clip roles
+(operating and exploded baked, reassembly baked or the exploded clip in reverse; found by name), each measured from the finished GLB to really move parts,
 or a written waiver with a reason and who approved it (AGENTS.md, principle 6; thresholds in `releases/completeness.json`).
 `docs/STATUS.md` has a Completeness table for every model and component variant: a **no** there means unfinished.
 

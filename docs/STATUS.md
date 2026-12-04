@@ -56,7 +56,7 @@ Unresolved: `tappet_guide_elevation`
 
 ## Completeness
 
-A model is complete only when its web GLB carries three baked animation clips that really move parts: **operating**, **exploded**, **reassembly**. Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). `waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.
+A model is complete only when its web GLB covers three clip roles that really move parts: **operating**, **exploded**, **reassembly** (reassembly may be the exploded clip played in reverse). Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). `waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.
 
 | Release | Asset | Operating | Exploded | Reassembly | Complete |
 |---|---|---|---|---|---|

@@ -143,9 +143,9 @@ def completeness_section(lib: Library) -> tuple[str, list[str]]:
         if not done:
             incomplete.append(f"`{ident}` (component variant: no complete web release)")
     text = ("## Completeness\n\n"
-            "A model is complete only when its web GLB carries three baked animation clips that really move parts: "
+            "A model is complete only when its web GLB covers three clip roles that really move parts: "
             + ", ".join(f"**{names[k].lower()}**" for k in CLIP_KEYS)
-            + ". Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). "
+            + " (reassembly may be the exploded clip played in reverse). Each is found by name and measured from the finished file, not claimed (`releases/completeness.json`, `scripts/release_descriptor.py`). "
             "`waived` means a written, approved waiver, never a present clip. Nothing is released until its row says yes.\n\n"
             + table(["Release", "Asset", *[names[k] for k in CLIP_KEYS], "Complete"], rows))
     if variants:
