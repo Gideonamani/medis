@@ -13,7 +13,9 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # A pull request that changes only Markdown (and the PR template) cannot change a CAD result, so it skips the CAD job.
+  # A pull request that changes only files no CAD check reads skips the CAD job. The list is deliberately short:
+  # Markdown anywhere, docs/, issue templates, the status-page generator, the reference register and Drive manifests.
+  # Anything else (code, spec.py, releases/*.json such as web-budget.json, workflows, tests) runs the CAD job.
   scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -32,7 +34,8 @@ jobs:
           cad=true
           if [ "$EVENT" = "pull_request" ]; then
             git diff --name-only "$BASE...$HEAD" | tee changed.txt
-            if [ -s changed.txt ] && ! grep -v -E '\.md$' changed.txt | grep -q .; then
+            no_cad='(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^scripts/generate_status\.py$|^references/register\.json$|(^|/)drive_manifest\.json$)'
+            if [ -s changed.txt ] && ! grep -v -E "$no_cad" changed.txt | grep -q .; then
               cad=false
             fi
           fi
