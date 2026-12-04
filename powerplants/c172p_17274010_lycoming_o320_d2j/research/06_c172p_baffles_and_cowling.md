@@ -68,7 +68,7 @@ The Cessna 172P uses a **pressurized downdraft upper-plenum cooling architecture
 | Carb air filter bezel recess W × H (`filter_aperture_w`, `_h`) | 7.17 × 6.73 | 182.0 × 171.0 | `derived` | Seats `0552163-9` removable bezel (`180 × 169 mm`) & `C294510-0301` (`165.1 × 152.4 mm`) flush | Fixes undersized `158 × 79 mm` draft aperture flagged in `05_c172p_induction_placement.md` |
 | Oil access door overall W × L (`oil_door_w`, `_l`) | 5.95 × 6.55 | 151.1 × 166.4 | `documented` | Univair `U0552173-27` (FAA-PMA for Cessna `0552173-27`) | D-shaped plate, hinged on inboard fore-aft edge, push-latch outboard |
 | Oil cooler core height (`cooler_height`) | 7.75 | 196.85 | `documented` | Stewart Warner `8406R` catalog (`Cat 25413`) & P696-12 Fig. 68C-23 | Mounted vertically on aft face of `0555309-1` (`Z ∈ [-98.4, +98.4]` aligned to #3 rocker cover per `N65107`) |
-| Oil cooler width (`cooler_width`) | 4.75 | 120.65 | `documented` | Stewart Warner `8406R` catalog (`Cat 25413`), 7 drawn-cup rows | Spans outboard `-Y` behind Cyl #3 head (`Y ∈ [-354.3, -233.7]`) |
+| Oil cooler width (`cooler_width`) | 4.75 | 120.65 | `documented` | Stewart Warner `8406R` catalog (`Cat 25413`), 7 drawn-cup rows | Spans outboard `-Y` behind Cyl #3 head (`Y ∈ [-354.3, -233.7]`); the outboard bolt row lands on a local ear of `0555309-1` and the air window stops 2 mm inboard of the dam edge, so no plenum air bypasses the core |
 | Oil cooler depth (`cooler_depth`) | 3.50 | 88.90 | `documented` | Stewart Warner `8406R` catalog & `NAS43HT3-216` (3.375 in) spacer, Fig. 68C-24 | Aft of `0555309-1` (`X ∈ [-548.5, -459.6]`, center `-504.1 mm` vs POH `-492.8 mm`) |
 | Baffle aluminum sheet gage (`baffle_sheet_t`) | 0.040–0.063 | 1.60 | `reconstructed` | Airforms 6061-T6 baffle spec (`0.040–0.063 in`, modeled 1.6 mm) | Rigid aluminum sheet walls |
 | Baffle silicone seal thickness (`baffle_seal_t`) | 0.094 | 2.40 | `reconstructed` | Standard 3/32 in fiberglass-reinforced silicone cowl seal (`Cowl Saver`) | Flexible perimeter seal contoured to cowling inner OML |
@@ -174,3 +174,20 @@ Evaluating `codex/issue-37`'s published sidewall filler datum (`seat = (-474.97,
 - **QA renders & audit JSON (`2026-12-04`):** [`QA_Renders / 2026-12-04 C172P Baffles and Cowling`](https://drive.google.com/drive/folders/1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr)
 - **Drive IDs & SHA-256 hashes:** recorded in [`powerplants/c172p_17274010_lycoming_o320_d2j/drive_manifest.json`](../drive_manifest.json).
 
+
+## PR #40 review fixes (2026-12-04)
+
+| Finding | Fix | Check |
+|---|---|---|
+| `8406R` hung past the `0555309-1` outboard edge (window open through the sheet edge, two nuts on air) | Cooler kept at `Y = -294` (`cooler_center_y`); the dam carries a local mounting ear out to the outboard nuts + 4 mm, and the air window stops 2 mm inboard of the dam edge | All four `MS21045L3` nuts sit 0.5 mm off the sheet face over sheet metal |
+| `0555307-1` tabs met both dams only along an edge | Each tab laps 18 mm onto the dam face that faces the bracket, from `H.BAFFLE_RH_FWD_X` / `H.BAFFLE_LH_FWD_X` | Face contact (distance 0.0 mm, zero overlap volume) with both dams |
+| `1552004-32` doubler was a flat plate 9–20 mm inside the curved skin | 2 mm layer between two inner lofts on the skin's own stations (0.1 mm rivet-line gap), 14 mm under the skin and 7 mm under the door | 0.10 mm to the upper skin and to the closed door |
+| `.solids()[0]` could drop boolean fragments | `_single_solid()` raises if a cut or split yields more than one solid | All cowl builds yield exactly one solid |
+| Crankcase-vs-cowl check measured the centreline only | Box-corner test first; when within 20 mm, exact BRepExtrema distance to the cowl inner skin | Corners 8.9 mm (proxy); exact clearance **54.19 mm**, all solids inside the cavity |
+| (found while re-checking) `0555309-1` clipped the crankcase in three slivers (33.5 mm³), present since the PR was opened | Sheet trimmed over the spine (Z 163 at Y 0..-14), off the Z 101–113 rib (edge at Y ≤ -138), and cut clear of the top boss at Y -157..-170 | 0 mm³; closest approach 1.4 mm (boss sloping away behind the sheet) |
+
+Also: `STARTER_AXIS_YZ` is derived from the MZ-6222 pose (72.5, -172.4); cooler position, inlet, oil-door hinge and seal dimensions are tagged claims in `spec.py`; the cowl station table moved to `spec.py` with one `reconstructed` tag.
+
+Full QA after the fixes (`scripts/check_c172p_baffles_cowling.py`, with cylinders): 44 + 17 + 17 reopened solids valid, 0 internal overlaps; baffles vs cowling 59 pairs, 0 overlaps; every engine group 0 hits against baffles and cowling. Issue #37 filler figures are unchanged (provisional axis 46,638 mm³ into the cooler; recommended axis 15.85 mm³ tangent). Exports are in Drive folder `2026-12-04 PR40 review fixes` (`1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i`), including the 18.4 MB installed GLB and its lossless meshopt pack (13.0 MB, 3.7 MB gzipped). Five QA renders are stale and pending.
+
+**Reflection.** A volume-overlap interference check cannot see a part that floats or meets its mate on an edge: check mounting by face contact (distance 0, opposed coplanar faces) and check supports by projecting fasteners onto the sheet. A bounding-box clearance proxy must test the box corners, and fall back to an exact distance only when the proxy is tight, so the slow check runs only when it is needed.

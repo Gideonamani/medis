@@ -46,6 +46,19 @@ from scripts.cad_component_exports import export_component, interferences
 STEM = "c172p_17274010"
 
 
+def cowl_inner_skin_faces(x_min: float, x_max: float) -> dict:
+    """The cowl inner-skin surface (and the cavity it bounds) between x_min and x_max."""
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import _XS_OUT
+
+    xs = [x for x in _XS_OUT if x_min <= x <= x_max]
+    cavity = bd.loft(
+        [H.cowl_section_face(H.interpolate_station(x), inset=H.COWL_SKIN_T, samples=32) for x in xs], ruled=True
+    )
+    # Drop the two planar end caps: only the skin counts for clearance.
+    skin = bd.Compound([f for f in cavity.faces() if abs(f.normal_at().X) < 0.99])
+    return {"cavity": cavity, "skin": skin}
+
+
 def _overlap_vol(a: bd.Shape, b: bd.Shape) -> float:
     bb_a, bb_b = a.bounding_box(), b.bounding_box()
     if any(min(hi, top) <= max(lo, bot) + 1e-4 for lo, hi, bot, top in zip(bb_a.min, bb_a.max, bb_b.min, bb_b.max)):
@@ -255,20 +268,37 @@ def _check_engine_fit(
         gparts = factory()
         vs_baffles = interferences([(a, b) for a in baffles.children for b in gparts])
         if gname == "crankcase_o320_d2j":
-            # Verify crankcase bounding envelope sits strictly inside analytic inner cowling skin
-            # with large positive margin (avoids slow 1000-face x 92-face OCCT BRepExtrema on hollow loft).
+            # Verify the crankcase bounding box sits strictly inside the analytic inner cowling skin
+            # (avoids slow 1000-face x 92-face OCCT BRepExtrema on hollow loft). The cowl section is
+            # convex and narrows toward its crown, belly and sides, so the box is inside only if its
+            # corners are: test the top and bottom at the box's widest |Y|, and the sides at the box's
+            # highest and lowest Z, at every sampled station and every loft station inside the box.
             bb = bd.Compound(children=gparts).bounding_box()
-            xs = [bb.min.X + (bb.max.X - bb.min.X) * i / 8 for i in range(9)]
-            min_top = min(H.cowl_upper_z(x, 0.0) - bb.max.Z for x in xs)
-            min_bot = min(bb.min.Z - H.cowl_lower_z(x, 0.0) for x in xs)
-            min_side = min(H.cowl_outer_half_y(x, 0.0) - max(abs(bb.min.Y), abs(bb.max.Y)) for x in xs)
+            xs = sorted({*(bb.min.X + (bb.max.X - bb.min.X) * i / 8 for i in range(9)),
+                         *(s.x for s in H.COWL_STATIONS if bb.min.X <= s.x <= bb.max.X)})
+            y_abs = max(abs(bb.min.Y), abs(bb.max.Y))
+            min_top = min(H.cowl_upper_z(x, y_abs) - bb.max.Z for x in xs)
+            min_bot = min(bb.min.Z - H.cowl_lower_z(x, y_abs) for x in xs)
+            min_side = min(min(H.cowl_outer_half_y(x, bb.max.Z), H.cowl_outer_half_y(x, bb.min.Z)) - y_abs for x in xs)
             min_margin = min(min_top, min_bot, min_side)
-            assert min_margin > 20.0, f"Crankcase too close to cowling inner skin: {min_margin:.1f} mm"
             vs_cowl = {
-                "method": "analytic_inner_skin_envelope_margin",
-                "min_radial_margin_mm": round(min_margin, 2),
+                "method": "analytic_inner_skin_bbox_corner_margin",
+                "bbox_corner_margin_mm": {"top": round(min_top, 2), "bottom": round(min_bot, 2), "side": round(min_side, 2)},
                 "overlaps_mm3": [],
             }
+            if min_margin <= 20.0:
+                # The box is only a cheap proxy (its corners stand proud of the casting). When it
+                # comes within 20 mm, measure the real distance from the crankcase solids to the
+                # cowl inner skin over the crankcase's X span (~5 min of BRepExtrema).
+                inner = cowl_inner_skin_faces(bb.min.X - 60.0, bb.max.X + 60.0)
+                cavity = inner["cavity"]
+                inside = all(cavity.is_inside(s.center()) for s in gparts)
+                min_margin = min(s.distance_to(inner["skin"]) for s in gparts)
+                vs_cowl["method"] = "exact_distance_to_cowl_inner_skin"
+                vs_cowl["all_solids_inside_cavity"] = inside
+                assert inside, "Crankcase solid lies outside the cowling cavity"
+            vs_cowl["min_radial_margin_mm"] = round(min_margin, 2)
+            assert min_margin > 20.0, f"Crankcase too close to cowling inner skin: {min_margin:.1f} mm"
         else:
             vs_cowl = interferences([(a, b) for a in cowl_closed.children for b in gparts])
         report[gname] = {

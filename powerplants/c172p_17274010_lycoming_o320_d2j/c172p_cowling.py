@@ -49,6 +49,15 @@ def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
     return bd.Compound(list(result)) if isinstance(result, bd.ShapeList) else result
 
 
+def _single_solid(result: bd.Shape | bd.ShapeList, what: str) -> bd.Solid:
+    """The one solid a boolean must produce; refuse to drop a second fragment silently."""
+    solids = _one_shape(result).solids()
+    if len(solids) != 1:
+        vols = ", ".join(f"{s.volume:.1f}" for s in sorted(solids, key=lambda s: -s.volume))
+        raise ValueError(f"{what}: expected 1 solid, got {len(solids)} (volumes mm3: {vols})")
+    return solids[0]
+
+
 def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Face:
     """D-shaped / tombstone oil access door profile matching Univair U0552173-27.
 
@@ -76,34 +85,39 @@ def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Fa
     return sk.face()
 
 
+# Dense ruled loft matches H.interpolate_station(x) smoothly (<0.05 mm) and guarantees clean hollow cut
+_XS_OUT = (
+    -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
+    -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
+    20.0, 38.0, 46.0, 52.0, 56.0, 59.0, 62.0,
+)
+
+
+def _inner_loft(inset: float) -> bd.Solid:
+    """Solid bounded by the cowl surface inset by `inset`, on the same ruled stations as the skin.
+
+    Inner cavity extends 6 mm aft past firewall (open rear) and stops 5.5 mm behind nose front face.
+    With inset = COWL_SKIN_T this is exactly the skin's inner face; a larger inset gives a surface
+    that follows it station by station (used for the 1552004-32 doubler).
+    """
+    st0 = H.COWL_STATIONS[0]
+    faces = [
+        H.cowl_section_face(
+            H.CowlStation(st0.x - 6.0, st0.half_width, st0.top_z, st0.bottom_z, st0.n_upper, st0.n_lower),
+            inset=inset,
+            samples=32,
+        ),
+        *[H.cowl_section_face(H.interpolate_station(x), inset=inset, samples=32) for x in _XS_OUT[1:-2]],
+        H.cowl_section_face(H.interpolate_station(H.NOSE_X - 5.5), inset=inset, samples=32),
+    ]
+    return bd.loft(faces, ruled=True)
+
+
 @memo
 def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     """Loft the watertight hollow Cessna 172P cowling skin & cut nose/exit openings."""
-    # Dense ruled loft matches H.interpolate_station(x) smoothly (<0.05 mm) and guarantees clean hollow cut
-    xs_out = (
-        -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
-        -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
-        20.0, 38.0, 46.0, 52.0, 56.0, 59.0, 62.0,
-    )
-    outer_faces = [H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in xs_out]
-
-    # Inner cavity extends 6 mm aft past firewall (open rear) and stops 5.5 mm behind nose front face
-    st0 = H.COWL_STATIONS[0]
-    inner_faces = [
-        H.cowl_section_face(
-            H.CowlStation(st0.x - 6.0, st0.half_width, st0.top_z, st0.bottom_z, st0.n_upper, st0.n_lower),
-            inset=H.COWL_SKIN_T,
-            samples=32,
-        ),
-        *[
-            H.cowl_section_face(H.interpolate_station(x), inset=H.COWL_SKIN_T, samples=32)
-            for x in xs_out[1:-2]
-        ],
-        H.cowl_section_face(H.interpolate_station(H.NOSE_X - 5.5), inset=H.COWL_SKIN_T, samples=32),
-    ]
-
-    outer = bd.loft(outer_faces, ruled=True)
-    inner = bd.loft(inner_faces, ruled=True)
+    outer = bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in _XS_OUT], ruled=True)
+    inner = _inner_loft(H.COWL_SKIN_T)
     skin = outer.cut(inner)
     assert skin.volume < 0.08 * outer.volume, f"Cowl shell hollow cut failed: {skin.volume:.0f} vs {outer.volume:.0f}"
 
@@ -137,8 +151,8 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     gap = 0.4
     upper_box = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z + gap / 2.0 + 360.0) * bd.Box(1100.0, 1300.0, 720.0)
     lower_box = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z - gap / 2.0 - 360.0) * bd.Box(1100.0, 1300.0, 720.0)
-    upper = _one_shape(skin.intersect(upper_box)).solids()[0]
-    lower = _one_shape(skin.intersect(lower_box)).solids()[0]
+    upper = _single_solid(skin.intersect(upper_box), "0552162-24 upper cowl")
+    lower = _single_solid(skin.intersect(lower_box), "0552162-35 lower cowl")
     return upper, lower
 
 
@@ -155,15 +169,20 @@ def _build_upper_cowl_parts() -> tuple[bd.Solid, list[bd.Solid], list[bd.Solid]]
     keep_prism = bd.extrude(door_keep_face, amount=80.0, both=True)
 
     # Extract curved flush oil door directly from the actual hollow cowling OML surface!
-    door_skin = _one_shape(upper_raw.intersect(keep_prism)).solids()[0]
-    upper_skin = upper_raw.cut(cut_prism).solids()[0]
+    door_skin = _single_solid(upper_raw.intersect(keep_prism), "0552173-27 oil door skin")
+    upper_skin = _single_solid(upper_raw.cut(cut_prism), "0552162-24 upper cowl with door cutout")
 
-    # Internal 1552004-32 oil-door perimeter doubler ring recessed cleanly inside curved upper skin
-    doubler_inner = bd.extrude(plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=-7.0), amount=80.0, both=True)
-    doubler_ring = bd.extrude(
-        plane.offset(-14.0) * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=14.0),
-        amount=2.0,
-    ).cut(doubler_inner, upper_skin, door_skin)
+    # Internal 1552004-32 oil-door perimeter doubler ring: a 2 mm layer that follows the curved inner
+    # skin (0.1 mm rivet-line gap), running 14 mm under the skin outside the door edge and 7 mm under
+    # the door inside it, so the closed door lands on it.
+    doubler_gap, doubler_t = 0.1, 2.0
+    layer = _inner_loft(H.COWL_SKIN_T + doubler_gap).cut(_inner_loft(H.COWL_SKIN_T + doubler_gap + doubler_t))
+    ring_outer = bd.extrude(plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=14.0), amount=80.0, both=True)
+    ring_inner = bd.extrude(plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=-7.0), amount=80.0, both=True)
+    upper_half = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z + 360.0) * bd.Box(1100.0, 1300.0, 720.0)
+    doubler_ring = _single_solid(
+        layer.intersect(ring_outer.cut(ring_inner), upper_half), "1552004-32 oil door doubler"
+    )
 
     # Internal twin longitudinal crown stiffeners 0552010-47 (visible in N65107-cowling-halves.jpg)
     stiffeners: list[bd.Solid] = []
@@ -185,7 +204,7 @@ def _build_upper_cowl_parts() -> tuple[bd.Solid, list[bd.Solid], list[bd.Solid]]
         bd.extrude(inner_aft.moved(bd.Location((0.5, 0.0, 0.0))), amount=15.0, dir=(1.0, 0.0, 0.0))
     )
     ch_upper_box = bd.Pos(-782.0, 0.0, H.COWL_SPLIT_Z + 1.5 + 350.0) * bd.Box(30.0, 1200.0, 700.0)
-    ch_upper = _one_shape(ch_ring.intersect(ch_upper_box)).cut(upper_skin).solids()[0]
+    ch_upper = _single_solid(_one_shape(ch_ring.intersect(ch_upper_box)).cut(upper_skin), "0552010-89 upper firewall channel")
 
     # Door piano hinge 1552004-22/-23 seated along outer hinge knuckle (clears skin & doubler open or closed)
     hinge_pivot = hinge_origin + plane.z_dir * 2.5
@@ -198,7 +217,7 @@ def _build_upper_cowl_parts() -> tuple[bd.Solid, list[bd.Solid], list[bd.Solid]]
     latch_z_oml = H.cowl_upper_z(latch_approx.X, latch_approx.Y, inset=0.0)
     latch_pt = bd.Vector(latch_approx.X, latch_approx.Y, latch_z_oml)
     latch_cut = bd.Solid.make_cylinder(13.4, 24.0, bd.Plane(latch_pt - plane.z_dir * 12.0, z_dir=plane.z_dir))
-    door_skin = door_skin.cut(latch_cut).solids()[0]
+    door_skin = _single_solid(door_skin.cut(latch_cut), "0552173-27 oil door with latch hole")
     latch_btn = bd.Solid.make_cylinder(13.0, 2.8, bd.Plane(latch_pt - plane.z_dir * 2.4, z_dir=plane.z_dir))
 
     door_parts = [

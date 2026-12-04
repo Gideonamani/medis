@@ -20,8 +20,10 @@ import math
 import build123d as bd
 
 from engines.lycoming_o320_d2j import interfaces as D2J_I
+from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_BAFFLES as B,
+    C172P_COWL_STATIONS,
     C172P_COWLING as C,
     C172P_OIL_COOLER as OC,
 )
@@ -40,21 +42,8 @@ class CowlStation:
 
 
 # Ordered aft-to-forward from firewall (X = -790) to nosebowl front face (X = +62).
-# Every station clears main's O-320-D2J engine, MZ-6222 starter, ALX-8403 alternator,
-# 74414 starter ring gear, LW-10828 sump, MA-4SPA carb + 0552164-4 airbox, muffler,
-# dual Slick magnetos, and 8406R oil cooler.
-COWL_STATIONS: tuple[CowlStation, ...] = (
-    CowlStation(-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
-    CowlStation(-620.0, 492.0, 290.0, -486.0, 2.95, 2.50),
-    CowlStation(-456.0, 478.0, 272.0, -502.0, 2.90, 2.45),
-    CowlStation(-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
-    CowlStation(-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
-    CowlStation(0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
-    CowlStation(38.0, 326.0, 185.0, -441.0, 2.45, 2.38),
-    CowlStation(52.0, 314.0, 179.0, -437.0, 2.42, 2.36),
-    CowlStation(59.0, 303.0, 173.0, -433.0, 2.40, 2.35),
-    CowlStation(62.0, 294.0, 168.0, -430.0, 2.38, 2.34),
-)
+# Values and their evidence tag live in spec.py (C172P_COWL_STATIONS).
+COWL_STATIONS: tuple[CowlStation, ...] = tuple(CowlStation(*row) for row in C172P_COWL_STATIONS)
 
 FIREWALL_X: float = C["firewall_x"].value
 NOSE_X: float = C["nose_x"].value
@@ -173,7 +162,7 @@ def cowl_outer_half_y(x: float, z: float, inset: float = COWL_SKIN_T) -> float:
 BAFFLE_SHEET_T: float = B["baffle_sheet_t"].value
 BAFFLE_SEAL_T: float = B["baffle_seal_t"].value
 BAFFLE_RH_FWD_X: float = B["baffle_rh_fwd_x"].value    # -82.0 (ahead of Cyl #1 head -91.0)
-BAFFLE_LH_FWD_X: float = B["baffle_lh_fwd_x"].value    # -136.0 (ahead of Cyl #2 head -149.0)
+BAFFLE_LH_FWD_X: float = B["baffle_lh_fwd_x"].value    # -142.0 (ahead of Cyl #2 head -149.0)
 BAFFLE_RH_AFT_X: float = B["baffle_rh_aft_x"].value    # -456.0 (behind Cyl #3 head -450.2)
 BAFFLE_LH_AFT_X: float = B["baffle_lh_aft_x"].value    # -514.0 (behind Cyl #4 head -508.2)
 BAFFLE_SIDE_Y: float = B["baffle_side_y"].value        # 334.0 (inboard of outer rocker covers)
@@ -182,27 +171,42 @@ BAFFLE_SIDE_Y: float = B["baffle_side_y"].value        # 334.0 (inboard of outer
 INTER_CYL_RH_X: float = 0.5 * (D2J_I.X_CYL1 + D2J_I.X_CYL3)  # -270.6 mm
 INTER_CYL_LH_X: float = 0.5 * (D2J_I.X_CYL2 + D2J_I.X_CYL4)  # -328.6 mm
 
+# Silicone seal geometry shared by every baffle
+SEAL_HEIGHT: float = B["seal_height"].value
+SEAL_CLEARANCE: float = B["seal_clearance"].value
+INSET_METAL: float = COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE  # metal lip inset from cowl OML
+INSET_SEAL: float = COWL_SKIN_T + SEAL_CLEARANCE                  # seal edge inset from cowl OML
+# Outboard edge of every vertical dam: 1 mm inboard of the side-baffle sheet
+DAM_OUTBOARD_Y: float = BAFFLE_SIDE_Y - BAFFLE_SHEET_T - 1.0      # 331.4 mm
+
 # Stewart Warner 8406R oil cooler mounted on aft face of RH rear baffle 0555309-1
 OIL_COOLER_W: float = OC["cooler_width"].value    # 120.65 mm (along Y)
 OIL_COOLER_H: float = OC["cooler_height"].value   # 196.85 mm (along Z)
 OIL_COOLER_D: float = OC["cooler_depth"].value    # 88.90 mm (along X aft of baffle)
 # Centered behind Cyl #3 head/barrel outboard of crankcase & filler bay (top aligned with #3 rocker cover per N65107)
-OIL_COOLER_CENTER_Y: float = -294.0
-OIL_COOLER_CENTER_Z: float = 0.0
+OIL_COOLER_CENTER_Y: float = OC["cooler_center_y"].value
+OIL_COOLER_CENTER_Z: float = OC["cooler_center_z"].value
+OIL_COOLER_WINDOW_MARGIN: float = OC["cooler_window_margin"].value
+# Outboard bolt row of the cooler (AN3 bolt + MS21045 nut, 5.25 mm nut radius); 0555309-1 carries an ear out to here
+OIL_COOLER_BOLT_DY: float = OIL_COOLER_W / 2.0 + 3.5
+OIL_COOLER_BOLT_DZ: float = OIL_COOLER_H / 2.0 - 12.0
+OIL_COOLER_NUT_R: float = 5.25
 OIL_COOLER_FWD_X: float = BAFFLE_RH_AFT_X - BAFFLE_SHEET_T - 2.0  # -459.6 mm
 
-# Electro MZ-6222 starter axis at LH forward baffle plane (from standalone_engine.py)
-STARTER_AXIS_YZ: tuple[float, float] = (72.5, -163.0)
+# Electro MZ-6222 motor-can axis (Y, Z): the can is revolved about local X at (0, 0) and the
+# starter pose only rotates about X, so the axis stays parallel to world X at this (Y, Z).
+_STARTER_AXIS_ORIGIN = (starter_sole_pose() * bd.Location((0.0, 0.0, 0.0))).position
+STARTER_AXIS_YZ: tuple[float, float] = (_STARTER_AXIS_ORIGIN.Y, _STARTER_AXIS_ORIGIN.Z)  # (72.5, -172.4)
 STARTER_SEAL_ID: float = B["starter_seal_id"].value
 
 # Nosebowl feature datums (P696-12 Fig. 67A, serial 17274010)
 SPINNER_CUTOUT_DIA: float = C["spinner_cutout_dia"].value
 SPINNER_BACKPLATE_X: float = C["spinner_backplate_x"].value
 SPINNER_LENGTH: float = C["spinner_length"].value
-COOLING_INLET_CENTER_Y: float = 205.0
-COOLING_INLET_CENTER_Z: float = 12.0
-COOLING_INLET_W: float = 114.0
-COOLING_INLET_H: float = 96.0
+COOLING_INLET_CENTER_Y: float = C["cooling_inlet_center_y"].value
+COOLING_INLET_CENTER_Z: float = C["cooling_inlet_center_z"].value
+COOLING_INLET_W: float = C["cooling_inlet_w"].value
+COOLING_INLET_H: float = C["cooling_inlet_h"].value
 LANDING_LIGHT_Z: float = C["landing_light_z"].value
 LANDING_LIGHT_W: float = C["landing_light_w"].value
 LANDING_LIGHT_H: float = C["landing_light_h"].value
@@ -216,7 +220,7 @@ OIL_DOOR_L: float = C["oil_door_l"].value              # 166.37 mm (inboard-outb
 OIL_DOOR_CENTER_X: float = C["oil_door_center_x"].value  # -615.0 mm
 # Inboard hinge sits near Y = -235 mm; door extends outboard along the starboard upper shoulder
 # to Y ~ -385 mm, covering both the N65107 door location and the issue #37 cap crossing.
-OIL_DOOR_HINGE_Y: float = -235.0
+OIL_DOOR_HINGE_Y: float = C["oil_door_hinge_y"].value
 
 
 def oil_door_frame() -> tuple[bd.Plane, bd.Vector, bd.Vector]:
