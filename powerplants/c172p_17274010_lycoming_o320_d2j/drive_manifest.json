@@ -10,7 +10,13 @@
   "drive_archive_url": "https://drive.google.com/drive/folders/1hMhUwhynSFF0FTLKJhQSzV0Incy3G75x",
   "folders": {
     "research": "1aXcO402peI18lljEJgPKHy4sAuPNH3w6",
-    "model_exports": "1_gFG7LNMFZE-HDUL0aiKD40EUCKO3Bkm"
+    "model_exports": "1_gFG7LNMFZE-HDUL0aiKD40EUCKO3Bkm",
+    "research_photos": "1_aR8bH1PfG2LPpyHfrtoiH1U3REJDqBS",
+    "exports_step": "1rjHxcoaIHMhRQeA8RKGIJazRD--NTSDR",
+    "exports_glb": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+    "qa_renders": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+    "qa_renders_20261204_baffles_cowling": "1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr",
+    "model_exports_20261204_pr40_review_fixes": "1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -68,6 +74,13 @@
       "mime_type": "application/pdf",
       "bytes": 162100,
       "sha256": "8d2624dd756ba2e2fa93a67017407c001db959dc7e6b7974f0f30b874b3f038c"
+    },
+    "airforms_c172p_baffle_kit.jpg": {
+      "drive_id": "11LRfesIdVjyCRa9fYzbdpHbm0WW9w3V2",
+      "url": "https://drive.google.com/file/d/11LRfesIdVjyCRa9fYzbdpHbm0WW9w3V2/view?usp=drivesdk",
+      "mime_type": "image/jpeg",
+      "bytes": 49697,
+      "sha256": "9f16f40096b4ad95d06ca29a62d76b11ed4ad69a0fa36b6e4e015c05e5f71693"
     }
   },
   "model_exports": {
@@ -189,6 +202,212 @@
       "mime_type": "application/json",
       "bytes": 4738,
       "sha256": "60a767ad2a93ca390a8d4b0cf4dd46ea267a500420ecfa8e11fb5cd3b1858e5d"
+    }
+  },
+  "baffles_and_cowling_exports": {
+    "c172p_17274010_baffles_and_oil_cooler.step": {
+      "drive_id": "1hikrXPp7kyxdjuUOaiyJkdd18_x3kLNQ",
+      "url": "https://drive.google.com/file/d/1hikrXPp7kyxdjuUOaiyJkdd18_x3kLNQ/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 2934130,
+      "sha256": "a5233ca6d9d676e2e390868cfe357b4068e788b1dacd070b9a80449828783dd5"
+    },
+    "c172p_17274010_baffles_and_oil_cooler.glb": {
+      "drive_id": "1Ug5HBpgICVQAO--oeQgucZE51fIHuGor",
+      "url": "https://drive.google.com/file/d/1Ug5HBpgICVQAO--oeQgucZE51fIHuGor/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1782320,
+      "sha256": "f7ee4505d8ec217fad8ff664d88e62283f21b41e9d9fdcdf42a9a782a808c480"
+    },
+    "c172p_17274010_cowling_closed.step": {
+      "drive_id": "1uAkOC-PzoTRZ8cnvGL8CuffrwaegMr8L",
+      "url": "https://drive.google.com/file/d/1uAkOC-PzoTRZ8cnvGL8CuffrwaegMr8L/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 3442543,
+      "sha256": "15a312275d6e3cd91abed1dfc3ecd2f050d0c6da1622bb7a1c503c8c259ad9ea"
+    },
+    "c172p_17274010_cowling_closed.glb": {
+      "drive_id": "1AnPFXQqrlz6sdeQC9EiVvL1MKTarTW5d",
+      "url": "https://drive.google.com/file/d/1AnPFXQqrlz6sdeQC9EiVvL1MKTarTW5d/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1245480,
+      "sha256": "e264ba668f2cf0b407ef164aed81d84631672dc443e9a233d8430f3db5e0f901"
+    },
+    "c172p_17274010_cowling_door_open.step": {
+      "drive_id": "1aeZxnTsDAwU9T0Znn4qGhRM2dDypPLzN",
+      "url": "https://drive.google.com/file/d/1aeZxnTsDAwU9T0Znn4qGhRM2dDypPLzN/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 3442903,
+      "sha256": "f46355ed2ec2275770ede2915c15ccc102ae226bdc887ac31147577433e53204"
+    },
+    "c172p_17274010_cowling_door_open.glb": {
+      "drive_id": "1wpWC_2EYJ7dQHxadQ85wlpCY2Q76uKP3",
+      "url": "https://drive.google.com/file/d/1wpWC_2EYJ7dQHxadQ85wlpCY2Q76uKP3/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1245728,
+      "sha256": "877e0d97b0598b8d7169b0006e57b854851b3839826c3564b960a94a814bc073"
+    },
+    "c172p_17274010_baffles_and_cowling.step": {
+      "drive_id": "1YAmIjOhQnlgpAj3BUKyWzQ_cFNf07FmK",
+      "url": "https://drive.google.com/file/d/1YAmIjOhQnlgpAj3BUKyWzQ_cFNf07FmK/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 6408156,
+      "sha256": "d56332cf2840802218a79ea80596fec1ae3715ac5d2830a87e18b73a1a6943e2"
+    },
+    "c172p_17274010_baffles_and_cowling.glb": {
+      "drive_id": "1FIWM1aKEggHMznBvFn2BZ4a_mPXQ0QUB",
+      "url": "https://drive.google.com/file/d/1FIWM1aKEggHMznBvFn2BZ4a_mPXQ0QUB/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 3029072,
+      "sha256": "168196378d7fdf8054e042e8205e9cc67b7aa8098e2dda36b3b57499d758d951"
+    },
+    "c172p_17274010_issue37_filler_service_check.step": {
+      "drive_id": "1EY90SIHM02m0L8xlcITWkp8n8B7Wti_q",
+      "url": "https://drive.google.com/file/d/1EY90SIHM02m0L8xlcITWkp8n8B7Wti_q/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 2308045,
+      "sha256": "a9334463681c6f6dfeadeef116a64d404aeb89d9a129776ed2f506e4e2908688"
+    },
+    "c172p_17274010_issue37_filler_service_check.glb": {
+      "drive_id": "1QI9PQ4CpWPTGg-8qzFXyTbwvH1JvZldx",
+      "url": "https://drive.google.com/file/d/1QI9PQ4CpWPTGg-8qzFXyTbwvH1JvZldx/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 947008,
+      "sha256": "8e58ba73afb9d069344fcae893c778e9d9eceba5471a9a50ea1c31151dd89cbb"
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.glb": {
+      "drive_id": "1XISUyndpUpfoQx8mPLec9QW6B--hhd2o",
+      "url": "https://drive.google.com/file/d/1XISUyndpUpfoQx8mPLec9QW6B--hhd2o/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 18380112,
+      "sha256": "de1fc6327c1782733b67ff8b0026fb3a4debcb10ac55dde966ca752417552321"
+    },
+    "c172p_17274010_baffles_cowling_qa.json": {
+      "drive_id": "1N6aNpBjTHHwu6Zi-KldJ6ZxtbNzaq5NH",
+      "url": "https://drive.google.com/file/d/1N6aNpBjTHHwu6Zi-KldJ6ZxtbNzaq5NH/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 8863,
+      "sha256": "e808e80edd251e847821f247cd8200bf04f236c01cfe79f1fe6823073f6b84b5"
+    },
+    "issue37_red_vs_green_iso.png": {
+      "drive_id": "1moN-DcwP6galj7wAszUCHPb89XtZEfx2",
+      "url": "https://drive.google.com/file/d/1moN-DcwP6galj7wAszUCHPb89XtZEfx2/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 111761,
+      "sha256": "f171b761dd979541e301a879060901a051d5a431290c27419e11a5f8a2675a40",
+      "note": "Renders of the issue #37 filler axes; the filler results are unchanged by the review fixes, but the 1552004-32 doubler shown is the old floating plate."
+    },
+    "issue37_red_vs_green_aft.png": {
+      "drive_id": "1QgHNNpe8o_1uQZYg5MbZxp1f11xUn1pL",
+      "url": "https://drive.google.com/file/d/1QgHNNpe8o_1uQZYg5MbZxp1f11xUn1pL/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 138320,
+      "sha256": "6b94b94fbc7316fee6e65041997b4bebec97277a987d8c985d98180f8c8671ed",
+      "note": "Renders of the issue #37 filler axes; the filler results are unchanged by the review fixes, but the 1552004-32 doubler shown is the old floating plate."
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.web.glb": {
+      "drive_id": "1WithQnwE-O9SKTr1Ya6xZTZ8OqOusghW",
+      "url": "https://drive.google.com/file/d/1WithQnwE-O9SKTr1Ya6xZTZ8OqOusghW/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 13011472,
+      "sha256": "a34aee7993b85b21d84b67207a9fa49d4c16d31c5bdee35039de5001023e3002",
+      "note": "Lossless meshopt pack of the installed GLB (tools/web-export/optimize_model.mjs): triangles unchanged, position error 3.8e-6 mm, round trip exact; 3.74 MB gzipped"
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.optimize_report.json": {
+      "drive_id": "1zIa87DG8CeCQxYEgHe6h_eNU4hKU0iNZ",
+      "url": "https://drive.google.com/file/d/1zIa87DG8CeCQxYEgHe6h_eNU4hKU0iNZ/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 880,
+      "sha256": "666d2bf717c05202369dc99f11d44fabceb2f54680f02d6dc459f61d920c5dea"
+    }
+  },
+  "baffles_and_cowling_qa_renders": {
+    "baffles_iso_fwd_rh.png": {
+      "drive_id": "1AQ4v-GNhItKkyeKB0PzD5i3sEHHXUEDO",
+      "url": "https://drive.google.com/file/d/1AQ4v-GNhItKkyeKB0PzD5i3sEHHXUEDO/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 114543,
+      "sha256": "d7f9abd3ea21e9a46f1044fc3a08248d443344dec3cdbd62d02c6595ffa94b59",
+      "stale": true,
+      "note": "Rendered before the PR #40 review fixes; re-render pending."
+    },
+    "baffles_iso_rh.png": {
+      "drive_id": "1uffG0oGl8dWzS7-UTrpdxjjrJZLYRrK6",
+      "url": "https://drive.google.com/file/d/1uffG0oGl8dWzS7-UTrpdxjjrJZLYRrK6/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 137381,
+      "sha256": "60c6eb40911e0e3e8f30ce18afe84e7454299f1e5bb8e92b4f5f7160fb324c00",
+      "stale": true,
+      "note": "Rendered before the PR #40 review fixes; re-render pending."
+    },
+    "baffles_rear_rh.png": {
+      "drive_id": "1BxpevwMX-DPjix_RWdwYvdowPpQpdp0U",
+      "url": "https://drive.google.com/file/d/1BxpevwMX-DPjix_RWdwYvdowPpQpdp0U/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 113165,
+      "sha256": "9a79b8828f60964ff70e061b97769151bf5a724200b525e2ae3dccccf90917d3",
+      "stale": true,
+      "note": "Rendered before the PR #40 review fixes; re-render pending."
+    },
+    "cowling_door_open.png": {
+      "drive_id": "1RIh4pZMnMl3QVvrV9NBBDR1FsX-gehNn",
+      "url": "https://drive.google.com/file/d/1RIh4pZMnMl3QVvrV9NBBDR1FsX-gehNn/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 98850,
+      "sha256": "c88bd85e50a6e933a99fc5c93bf14f0d114df43cdd57aae3fc38edb02868d635",
+      "stale": true,
+      "note": "Rendered before the PR #40 review fixes; re-render pending."
+    },
+    "cowling_iso_front.png": {
+      "drive_id": "1kVQHzJrGk2IJKytZCuO12xfMPP3I2eAk",
+      "url": "https://drive.google.com/file/d/1kVQHzJrGk2IJKytZCuO12xfMPP3I2eAk/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 115920,
+      "sha256": "c76a1da7a3981fbdc49e7fdb53925200500424f14ad1df59e2ddab267739d6aa"
+    },
+    "cowling_iso_nose_rh.png": {
+      "drive_id": "1CDn7JU-2GTWzGtrQaqXU8ZvLf5tFY1d1",
+      "url": "https://drive.google.com/file/d/1CDn7JU-2GTWzGtrQaqXU8ZvLf5tFY1d1/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 176981,
+      "sha256": "196499ae75ec930028141bc6063cd5e811fb53619da4812d0ee484adb4808b57"
+    },
+    "cowling_nose.png": {
+      "drive_id": "1kTMm4ewg-uWbdkxF4JMjITJoBd26i-dS",
+      "url": "https://drive.google.com/file/d/1kTMm4ewg-uWbdkxF4JMjITJoBd26i-dS/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 135594,
+      "sha256": "35db5718e9a58f9ed17b7dc21a1aef6144c6f3630ae9dfd2e3d6e3b6a33c9815"
+    },
+    "cowling_side_rh.png": {
+      "drive_id": "1wPCHCtP-7pykYKvq0pJu8f4WAVVmp43m",
+      "url": "https://drive.google.com/file/d/1wPCHCtP-7pykYKvq0pJu8f4WAVVmp43m/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 122805,
+      "sha256": "fde2d5b6dae34ad1fee7e3d142e6c567645b51a7ff563f94183ffe9362ad7770"
+    },
+    "installed_engine_baffles_only_rh.png": {
+      "drive_id": "1Js577j6lywc42xSjcTNjAJb-hwvjLhIC",
+      "url": "https://drive.google.com/file/d/1Js577j6lywc42xSjcTNjAJb-hwvjLhIC/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 195895,
+      "sha256": "42a2aaf981165bd54078c0d017c82cb1b1567f2cc04d6abcf025d82fcc5d435e",
+      "stale": true,
+      "note": "Rendered before the PR #40 review fixes; re-render pending."
+    },
+    "installed_engine_open_top_rh.png": {
+      "drive_id": "12MUuMwQdO7AatgxN8oZIEMQ1NlJB4Gd9",
+      "url": "https://drive.google.com/file/d/12MUuMwQdO7AatgxN8oZIEMQ1NlJB4Gd9/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 177075,
+      "sha256": "c167d14fbc48bbd9c5f8adca7f2d801acc3b93a900ac98dbcdf677356c5c88d7"
+    },
+    "installed_engine_xray.png": {
+      "drive_id": "1toRQyQMQI9AujTQDiiiNm6v2vsOX3xDd",
+      "url": "https://drive.google.com/file/d/1toRQyQMQI9AujTQDiiiNm6v2vsOX3xDd/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 320258,
+      "sha256": "9ffaa52defff41eba038906657badb0aff91fdb7f8e90d03bdc7491fd195015d"
     }
   }
 }

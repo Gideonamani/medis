@@ -1,0 +1,374 @@
+"""Cessna 172P (serial 17274010) Engine Cowling Assembly (P696-12 Fig. 67A).
+
+Models the early-1981 Cessna 172P (dual cowl-mounted landing lights, Code H/J for
+serial 17274010) upper and lower cowling halves, hinged oil access door (`0552173-27`),
+dual landing/taxi light bezel (`0552139-1`), properly sized `C294510-0301` ram-air
+filter scoop (`0552163-3`), lower cooling exit lip (`0552210-1`), internal structural
+channels/stiffeners, and reference McCauley spinner (`0550236-8`) + firewall bulkhead.
+
+All outer and inner mold line stations come from `c172p_housing_datums.py`, shared
+with `c172p_baffles.py` so the baffle silicone seals track the cowling inner skin.
+"""
+
+from __future__ import annotations
+
+import build123d as bd
+from cad import model
+from cad.build123d import memo
+
+from core import castings as C
+from core.materials import Palette
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+from powerplants.geometry import styled
+
+SYSTEM_TAG = "cowling"
+EXPLODE_VECTOR = (0, 0, 140)
+
+PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
+    "0552162-24": (0.0, 0.0, 260.0),
+    "0552173-27": (-20.0, -90.0, 340.0),
+    "1552004-32": (0.0, 0.0, 260.0),
+    "0552010-47": (0.0, 0.0, 260.0),
+    "0552010-89": (0.0, 0.0, 260.0),
+    "0552162-35": (0.0, 0.0, -240.0),
+    "0552139-1": (120.0, 0.0, -240.0),
+    "0552210-1": (-40.0, 0.0, -260.0),
+    "0550236-8": (240.0, 0.0, 0.0),
+    "Firewall": (-160.0, 0.0, 0.0),
+}
+
+COWL_WHITE = "#eceff2"       # Cessna Matterhorn white exterior paint
+COWL_ACCENT = "#cfd6dd"      # Internal stiffeners, channels, doublers
+BEZEL_DARK = "#2c3138"       # Dual landing light bezel & intake lip dark accent
+LAMP_GLASS = "#dce9f2"       # PAR-36 sealed-beam lens
+SPINNER_SILVER = "#c4ccd4"   # Polished aluminum McCauley 0550236-8 spinner
+FIREWALL_STEEL = "#9da5ae"   # Stainless firewall bulkhead
+
+
+def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
+    return bd.Compound(list(result)) if isinstance(result, bd.ShapeList) else result
+
+
+def _single_solid(result: bd.Shape | bd.ShapeList, what: str) -> bd.Solid:
+    """The one solid a boolean must produce; refuse to drop a second fragment silently."""
+    solids = _one_shape(result).solids()
+    if len(solids) != 1:
+        vols = ", ".join(f"{s.volume:.1f}" for s in sorted(solids, key=lambda s: -s.volume))
+        raise ValueError(f"{what}: expected 1 solid, got {len(solids)} (volumes mm3: {vols})")
+    return solids[0]
+
+
+def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Face:
+    """D-shaped / tombstone oil access door profile matching Univair U0552173-27.
+
+    Local coordinates on `oil_door_frame()`:
+      X in [-width/2, +width/2] along fore-aft hinge line
+      Y in [0, length] extending outboard down the starboard shoulder
+    """
+    hw = width / 2.0 + margin
+    r = hw * 0.88
+    y_start = -margin
+    y_straight_end = max(length + margin - r, y_start + 10.0)
+    y_tip = length + margin
+    with bd.BuildSketch() as sk:
+        with bd.BuildLine():
+            p0 = bd.Vector(-hw, y_start)
+            p1 = bd.Vector(hw, y_start)
+            p2 = bd.Vector(hw, y_straight_end)
+            p_tip = bd.Vector(0.0, y_tip)
+            p3 = bd.Vector(-hw, y_straight_end)
+            bd.Line(p0, p1)
+            bd.Line(p1, p2)
+            bd.ThreePointArc(p2, p_tip, p3)
+            bd.Line(p3, p0)
+        bd.make_face()
+    return sk.face()
+
+
+# Dense ruled loft matches H.interpolate_station(x) smoothly (<0.05 mm) and guarantees clean hollow cut
+_XS_OUT = (
+    -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
+    -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
+    20.0, 38.0, 46.0, 52.0, 56.0, 59.0, 62.0,
+)
+
+
+def _inner_loft(inset: float) -> bd.Solid:
+    """Solid bounded by the cowl surface inset by `inset`, on the same ruled stations as the skin.
+
+    Inner cavity extends 6 mm aft past firewall (open rear) and stops 5.5 mm behind nose front face.
+    With inset = COWL_SKIN_T this is exactly the skin's inner face; a larger inset gives a surface
+    that follows it station by station (used for the 1552004-32 doubler).
+    """
+    st0 = H.COWL_STATIONS[0]
+    faces = [
+        H.cowl_section_face(
+            H.CowlStation(st0.x - 6.0, st0.half_width, st0.top_z, st0.bottom_z, st0.n_upper, st0.n_lower),
+            inset=inset,
+            samples=32,
+        ),
+        *[H.cowl_section_face(H.interpolate_station(x), inset=inset, samples=32) for x in _XS_OUT[1:-2]],
+        H.cowl_section_face(H.interpolate_station(H.NOSE_X - 5.5), inset=inset, samples=32),
+    ]
+    return bd.loft(faces, ruled=True)
+
+
+@memo
+def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
+    """Loft the watertight hollow Cessna 172P cowling skin & cut nose/exit openings."""
+    outer = bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in _XS_OUT], ruled=True)
+    inner = _inner_loft(H.COWL_SKIN_T)
+    skin = outer.cut(inner)
+    assert skin.volume < 0.08 * outer.volume, f"Cowl shell hollow cut failed: {skin.volume:.0f} vs {outer.volume:.0f}"
+
+    nx = H.NOSE_X
+    cutters: list[bd.Shape] = []
+    # 1. Circular spinner cutout (Ø260 mm) centered on crankshaft axis
+    cutters.append(C.cyl_x(nx - 24.0, nx + 6.0, H.SPINNER_CUTOUT_DIA, 0.0, 0.0))
+
+    # 2. Twin nosebowl cooling air inlets (LH & RH flanking the spinner, split at Z=+12)
+    for side in (-1, 1):
+        p_inlet = bd.Plane((nx - 26.0, side * H.COOLING_INLET_CENTER_Y, H.COOLING_INLET_CENTER_Z),
+                           x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+        cutters.append(bd.extrude(p_inlet * bd.RectangleRounded(H.COOLING_INLET_W, H.COOLING_INLET_H, 28.0), amount=34.0))
+
+    # 3. Dual landing/taxi light housing recess (0552139-1) directly below spinner
+    p_light = bd.Plane((nx - 28.0, 0.0, H.LANDING_LIGHT_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    cutters.append(bd.extrude(p_light * bd.RectangleRounded(H.LANDING_LIGHT_W, H.LANDING_LIGHT_H, 40.0), amount=36.0))
+
+    # 4. Lower ram-air carburetor filter aperture (0552163-3, sized for C294510-0301 165.1 x 152.4 mm)
+    p_filter = bd.Plane((nx - 32.0, 0.0, H.FILTER_CENTER_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    cutters.append(bd.extrude(p_filter * bd.RectangleRounded(H.FILTER_APERTURE_W, H.FILTER_APERTURE_H, 10.0), amount=40.0))
+
+    # 5. Aft bottom cooling-air exit & nose-gear / exhaust-tailpipe arch cutout (Fig. 67A Detail B)
+    # Spans X in [-794, -460], Y in [-198, +198], Z below -400 mm (clears tailpipe at (-479, -171, -436))
+    p_exit = bd.Plane((-640.0, 0.0, -540.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
+    cutters.append(bd.extrude(p_exit * bd.RectangleRounded(360.0, 396.0, 72.0), amount=138.0))
+
+    skin = skin.cut(*cutters)
+
+    # Split cleanly at horizontal parting line Z = COWL_SPLIT_Z (+12.0 mm) with 0.4 mm seam gap
+    gap = 0.4
+    upper_box = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z + gap / 2.0 + 360.0) * bd.Box(1100.0, 1300.0, 720.0)
+    lower_box = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z - gap / 2.0 - 360.0) * bd.Box(1100.0, 1300.0, 720.0)
+    upper = _single_solid(skin.intersect(upper_box), "0552162-24 upper cowl")
+    lower = _single_solid(skin.intersect(lower_box), "0552162-35 lower cowl")
+    return upper, lower
+
+
+@memo
+def _build_upper_cowl_parts() -> tuple[bd.Solid, list[bd.Solid], list[bd.Solid]]:
+    """Return (upper_skin_with_door_cutout, closed_oil_door_parts, internal_upper_structure)."""
+    upper_raw, _ = _build_base_cowl_shell()
+    plane, hinge_origin, _ = H.oil_door_frame()
+
+    # Cut exact D-shaped oil access door out of upper cowl skin (0.8 mm seam kerf around door)
+    door_cut_face = plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=0.8)
+    door_keep_face = plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=0.0)
+    cut_prism = bd.extrude(door_cut_face, amount=80.0, both=True)
+    keep_prism = bd.extrude(door_keep_face, amount=80.0, both=True)
+
+    # Extract curved flush oil door directly from the actual hollow cowling OML surface!
+    door_skin = _single_solid(upper_raw.intersect(keep_prism), "0552173-27 oil door skin")
+    upper_skin = _single_solid(upper_raw.cut(cut_prism), "0552162-24 upper cowl with door cutout")
+
+    # Internal 1552004-32 oil-door perimeter doubler ring: a 2 mm layer that follows the curved inner
+    # skin (0.1 mm rivet-line gap), running 14 mm under the skin outside the door edge and 7 mm under
+    # the door inside it, so the closed door lands on it.
+    doubler_gap, doubler_t = 0.1, 2.0
+    layer = _inner_loft(H.COWL_SKIN_T + doubler_gap).cut(_inner_loft(H.COWL_SKIN_T + doubler_gap + doubler_t))
+    ring_outer = bd.extrude(plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=14.0), amount=80.0, both=True)
+    ring_inner = bd.extrude(plane * _d_door_sketch_2d(H.OIL_DOOR_W, H.OIL_DOOR_L, margin=-7.0), amount=80.0, both=True)
+    upper_half = bd.Pos(-360.0, 0.0, H.COWL_SPLIT_Z + 360.0) * bd.Box(1100.0, 1300.0, 720.0)
+    doubler_ring = _single_solid(
+        layer.intersect(ring_outer.cut(ring_inner), upper_half), "1552004-32 oil door doubler"
+    )
+
+    # Internal twin longitudinal crown stiffeners 0552010-47 (visible in N65107-cowling-halves.jpg)
+    stiffeners: list[bd.Solid] = []
+    for idx, y_stiff in enumerate((-115.0, 115.0), 1):
+        xs = [-765.0, -620.0, -456.0, -280.0, -120.0, 15.0]
+        top_pts = [(x, H.cowl_upper_z(x, y_stiff, inset=H.COWL_SKIN_T + 2.5)) for x in xs]
+        bot_pts = [(x, z - 11.0) for x, z in reversed(top_pts)]
+        pl = bd.Plane((0.0, y_stiff - 3.0, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
+        pts_3d = [pl.from_local_coords((x, -z, 0.0)) for x, z in (top_pts + bot_pts)]
+        face = bd.Face(bd.Wire.make_polygon(pts_3d + [pts_3d[0]]))
+        stiff = bd.extrude(face, amount=6.0, dir=(0.0, 1.0, 0.0)).cut(upper_skin)
+        stiffeners.append(styled(stiff, f"0552010-47_Upper_Crown_Stiffener_{idx}", COWL_ACCENT))
+
+    # Aft upper firewall channel 0552010-89 (U-lip inside aft rim X in [-788, -774])
+    st_aft = H.COWL_STATIONS[0]
+    outer_aft = H.cowl_section_face(st_aft, inset=H.COWL_SKIN_T + 2.0, samples=32)
+    inner_aft = H.cowl_section_face(st_aft, inset=H.COWL_SKIN_T + 15.0, samples=32)
+    ch_ring = bd.extrude(outer_aft.moved(bd.Location((1.5, 0.0, 0.0))), amount=13.0, dir=(1.0, 0.0, 0.0)).cut(
+        bd.extrude(inner_aft.moved(bd.Location((0.5, 0.0, 0.0))), amount=15.0, dir=(1.0, 0.0, 0.0))
+    )
+    ch_upper_box = bd.Pos(-782.0, 0.0, H.COWL_SPLIT_Z + 1.5 + 350.0) * bd.Box(30.0, 1200.0, 700.0)
+    ch_upper = _single_solid(_one_shape(ch_ring.intersect(ch_upper_box)).cut(upper_skin), "0552010-89 upper firewall channel")
+
+    # Door piano hinge 1552004-22/-23 seated along outer hinge knuckle (clears skin & doubler open or closed)
+    hinge_pivot = hinge_origin + plane.z_dir * 2.5
+    hinge_bar = bd.Solid.make_cylinder(
+        2.2, H.OIL_DOOR_W * 0.72,
+        bd.Plane(hinge_pivot - plane.x_dir * (H.OIL_DOOR_W * 0.36), z_dir=plane.x_dir),
+    )
+    # Place flush push-button latch KM610-064 cleanly seated in curved outer OML near outboard door tip
+    latch_approx = plane.from_local_coords((0.0, H.OIL_DOOR_L - 32.0, 0.0))
+    latch_z_oml = H.cowl_upper_z(latch_approx.X, latch_approx.Y, inset=0.0)
+    latch_pt = bd.Vector(latch_approx.X, latch_approx.Y, latch_z_oml)
+    latch_cut = bd.Solid.make_cylinder(13.4, 24.0, bd.Plane(latch_pt - plane.z_dir * 12.0, z_dir=plane.z_dir))
+    door_skin = _single_solid(door_skin.cut(latch_cut), "0552173-27 oil door with latch hole")
+    latch_btn = bd.Solid.make_cylinder(13.0, 2.8, bd.Plane(latch_pt - plane.z_dir * 2.4, z_dir=plane.z_dir))
+
+    door_parts = [
+        styled(door_skin, "0552173-27_Oil_Access_Door_Assembly", COWL_WHITE),
+        styled(hinge_bar, "1552004-22_Oil_Door_Piano_Hinge", Palette.MACHINED_STEEL),
+        styled(latch_btn, "KM610-064_Oil_Door_Flush_Latch", Palette.MACHINED_ALUMINUM),
+    ]
+
+    return (
+        upper_skin,
+        door_parts,
+        [
+            styled(doubler_ring, "1552004-32_Oil_Door_Internal_Doubler", COWL_ACCENT),
+            styled(ch_upper, "0552010-89_Upper_Cowl_Firewall_Channel", COWL_ACCENT),
+            *stiffeners,
+        ],
+    )
+
+
+@memo
+def _build_lower_cowl_parts() -> list[bd.Solid]:
+    """Return lower cowling skin (0552162-35), dual landing light assembly (0552139-1),
+    cooling exit lip (0552210-1), and lower firewall channel."""
+    _, lower_skin = _build_base_cowl_shell()
+    nx = H.NOSE_X
+
+    # 1. Dual Landing/Taxi Light Bezel & Twin PAR-36 Lamps (0552139-1, Fig. 67A Detail D)
+    # Fits cleanly inside the 196 x 92 mm nosebowl recess (1.0 mm perimeter clearance)
+    p_light = bd.Plane((nx - 42.0, 0.0, H.LANDING_LIGHT_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    housing_outer = bd.extrude(p_light * bd.RectangleRounded(H.LANDING_LIGHT_W - 2.0, H.LANDING_LIGHT_H - 2.0, 38.0), amount=36.0)
+    housing_inner = bd.extrude(p_light.offset(5.0) * bd.RectangleRounded(H.LANDING_LIGHT_W - 14.0, H.LANDING_LIGHT_H - 14.0, 32.0), amount=34.0)
+    bezel = housing_outer.cut(housing_inner, lower_skin)
+
+    lamps: list[bd.Solid] = []
+    for side, name in ((-1, "RH_Taxi"), (1, "LH_Landing")):
+        lamp = C.cyl_x(nx - 35.0, nx - 12.0, 74.0, side * 46.0, H.LANDING_LIGHT_Z)
+        lamps.append(styled(lamp, f"0552139-1_PAR36_Lamp_{name}", LAMP_GLASS))
+
+    # 2. Flared Lower Cooling Exit Lip 0552210-1 (Fig. 67A Detail B Landplane)
+    lip_pts_y = [-182.0 + 364.0 * i / 12 for i in range(13)]
+    lip_top = [(y, H.cowl_lower_z(-458.0, y, inset=0.0) - 1.2) for y in lip_pts_y]
+    lip_bot = [(y, H.cowl_lower_z(-458.0, y, inset=0.0) - 27.0) for y in reversed(lip_pts_y)]
+    pl_lip = bd.Plane((-458.0, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    lip_verts = [pl_lip.from_local_coords((y, z, 0.0)) for y, z in (lip_top + lip_bot)]
+    lip_face = bd.Face(bd.Wire.make_polygon(lip_verts + [lip_verts[0]]))
+    cooling_lip = bd.extrude(lip_face, amount=5.0, dir=(1.0, 0.0, 0.0)).cut(lower_skin)
+
+    # 3. Aft lower firewall channel (0552010-92/-93) split into LH & RH around cooling exit
+    st_aft = H.COWL_STATIONS[0]
+    outer_aft = H.cowl_section_face(st_aft, inset=H.COWL_SKIN_T + 2.0, samples=32)
+    inner_aft = H.cowl_section_face(st_aft, inset=H.COWL_SKIN_T + 15.0, samples=32)
+    ch_ring = bd.extrude(outer_aft.moved(bd.Location((1.5, 0.0, 0.0))), amount=13.0, dir=(1.0, 0.0, 0.0)).cut(
+        bd.extrude(inner_aft.moved(bd.Location((0.5, 0.0, 0.0))), amount=15.0, dir=(1.0, 0.0, 0.0))
+    )
+    ch_lower_box = bd.Pos(-782.0, 0.0, H.COWL_SPLIT_Z - 1.5 - 350.0) * bd.Box(30.0, 1200.0, 700.0)
+    exit_box = bd.Pos(-782.0, 0.0, -470.0) * bd.Box(40.0, 410.0, 150.0)
+    ch_lower = _one_shape(ch_ring.intersect(ch_lower_box)).cut(exit_box, lower_skin)
+    ch_parts = [
+        styled(s, f"0552010-92_Lower_Firewall_Channel_{i}", COWL_ACCENT)
+        for i, s in enumerate(ch_lower.solids(), 1)
+    ]
+
+    return [
+        styled(lower_skin, "0552162-35_Lower_Cowl_Assembly", COWL_WHITE),
+        styled(bezel, "0552139-1_Dual_Landing_Light_Housing", BEZEL_DARK),
+        *lamps,
+        styled(cooling_lip, "0552210-1_Lower_Cowl_Cooling_Exit_Lip", COWL_ACCENT),
+        *ch_parts,
+    ]
+
+
+@memo
+def _build_spinner_and_firewall() -> tuple[bd.Solid, bd.Solid]:
+    """Reference McCauley 0550236-8 spinner dome + stainless firewall bulkhead at X = -790 mm."""
+    # Parabolic/conical McCauley 0550236-8 spinner dome (Ø254 mm base, 208 mm long)
+    x0 = H.SPINNER_BACKPLATE_X
+    r_base = H.SPINNER_CUTOUT_DIA / 2.0 - 4.0  # 126 mm (4 mm radial gap to nosebowl lip)
+    length = H.SPINNER_LENGTH
+    # Smooth revolved dome profile
+    pts = [
+        (x0, 0.0),
+        (x0, r_base),
+        (x0 + length * 0.35, r_base * 0.78),
+        (x0 + length * 0.72, r_base * 0.44),
+        (x0 + length * 0.94, r_base * 0.14),
+        (x0 + length, 0.0),
+    ]
+    with bd.BuildSketch(bd.Plane.XZ) as sk:
+        with bd.BuildLine():
+            bd.Line((pts[0][0], 0.0), (pts[1][0], pts[1][1]))
+            bd.Spline(pts[1:])
+            bd.Line((pts[-1][0], 0.0), (pts[0][0], 0.0))
+        bd.make_face()
+    spinner = bd.revolve(sk.face(), axis=bd.Axis.X)
+
+    # Stainless firewall bulkhead plate at X in [-794.0, -790.5]
+    fw_face = H.cowl_section_face(H.COWL_STATIONS[0], inset=0.0, samples=32)
+    firewall = bd.extrude(fw_face.moved(bd.Location((-4.0, 0.0, 0.0))), amount=3.5)
+    return (
+        styled(spinner, "0550236-8_McCauley_Propeller_Spinner", SPINNER_SILVER),
+        styled(firewall, "Firewall_Bulkhead_FS0", FIREWALL_STEEL),
+    )
+
+
+def build_c172p_cowling(
+    *,
+    door_open_deg: float = 0.0,
+    include_upper: bool = True,
+    include_lower: bool = True,
+    include_spinner: bool = True,
+    include_firewall: bool = True,
+) -> bd.Compound:
+    """Build the Cessna 172P (17274010) Fig. 67A cowling assembly.
+
+    `door_open_deg`: rotation of the hinged `0552173-27` oil access door about its
+    inboard fore-aft piano hinge (`0.0` = flush closed, `90.0` = open for dipstick service).
+    """
+    parts: list[bd.Solid] = []
+    if include_upper:
+        upper_skin, door_parts, upper_internal = _build_upper_cowl_parts()
+        parts.append(styled(upper_skin, "0552162-24_Upper_Cowl_Assembly", COWL_WHITE))
+        if abs(door_open_deg) > 1e-6:
+            plane, hinge_origin, hinge_axis = H.oil_door_frame()
+            hinge_pivot = hinge_origin + plane.z_dir * 2.5
+            # Positive rotation about aft-pointing +X_local swings outboard (-Y) door UPWARD (+Z)
+            for dp in door_parts:
+                parts.append(styled(dp.rotate(bd.Axis(hinge_pivot, hinge_axis), door_open_deg), dp.label, dp.color))
+        else:
+            parts.extend(door_parts)
+        parts.extend(upper_internal)
+    if include_lower:
+        parts.extend(_build_lower_cowl_parts())
+    spinner, firewall = _build_spinner_and_firewall()
+    if include_spinner:
+        parts.append(spinner)
+    if include_firewall:
+        parts.append(firewall)
+    return bd.Compound(label="Cessna_172P_17274010_Engine_Cowling", children=parts)
+
+
+@model
+def c172p_engine_cowling() -> bd.Compound:
+    """Zero-argument `cad` entrypoint for Cessna 172P Fig. 67A cowling (closed)."""
+    return build_c172p_cowling(door_open_deg=0.0)
+
+
+@model
+def c172p_engine_cowling_service() -> bd.Compound:
+    """Zero-argument `cad` entrypoint for Cessna 172P cowling with oil door open 90 deg."""
+    return build_c172p_cowling(door_open_deg=90.0)
+
+
+if __name__ == "__main__":
+    c172p_engine_cowling()

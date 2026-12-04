@@ -58,6 +58,7 @@ Claim a component here before starting it, and keep the status current. One owne
 | Pipeline: pinned toolchain, CI, release descriptor, web export, status page | `claude/lycoming-io320-ttc-review-s3r8b8` | Claude session | In review |
 | Research and CAD review documentation | `codex/medis-research-qa-docs` | Codex | [Issue #29](https://github.com/Gideonamani/lycoming-io320-ttc/issues/29) |
 | Cessna 172P 17274010 induction drafts | `codex/c172p-induction` | Codex | [Issue #38](https://github.com/Gideonamani/lycoming-io320-ttc/issues/38) |
+| Cessna 172P 17274010 engine baffles, 8406R oil cooler & cowling | `antigravity/c172p-baffles-and-cowling` | Antigravity | In review ([PR #40](https://github.com/Gideonamani/lycoming-io320-ttc/pull/40)). Not complete: baffles and cowling ship only inside the C172P installation (`c172p-o320-d2j`), whose web GLB must carry the propeller-turning operating clip and an exploded clip (reassembly may be its reverse); see `docs/STATUS.md` |
 
 ## Where the plan ended up
 
