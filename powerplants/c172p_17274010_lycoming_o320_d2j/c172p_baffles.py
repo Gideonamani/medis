@@ -62,8 +62,8 @@ COOLER_GOLD = "#b79144"       # MIL-C-5541 Class 1A gold alodine aluminum oil co
 COOLER_CORE = "#7a6332"       # Louvered fin matrix recess
 FITTING_BLUE = "#395e8a"      # Anodized -8 AN / MS20822 elbow fitting
 
-SEAL_HEIGHT = 24.0            # Silicone seal protrusion above/around metal lip
-SEAL_CLEARANCE = 3.2          # Air clearance inside cowling inner OML (zero CAD interference)
+SEAL_HEIGHT = H.SEAL_HEIGHT          # Silicone seal protrusion above/around metal lip (spec.py)
+SEAL_CLEARANCE = H.SEAL_CLEARANCE    # Air clearance inside cowling inner OML (spec.py)
 STRIP_W = B["baffle_seal_strip_w"].value
 PLUG_DIA = B["plug_button_dia"].value
 
@@ -97,12 +97,12 @@ def _build_fwd_rh() -> list[bd.Solid]:
     t = H.BAFFLE_SHEET_T
     st = H.BAFFLE_SEAL_T
     x = H.BAFFLE_RH_FWD_X  # -82.0 mm (9 mm ahead of Cyl #1 head -91.0)
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
     # Outboard Y limit is min of side baffle (334) and cowl inner contour
     y_in = -54.0
-    y_out = -H.BAFFLE_SIDE_Y + t + 1.0  # -331.4 mm
+    y_out = -H.DAM_OUTBOARD_Y  # -331.4 mm
 
     # Bottom curve follows lower cowl inner skin minus seal height
     y_bot = _sample_range(y_in, y_out, 14)
@@ -172,11 +172,11 @@ def _build_fwd_lh() -> list[bd.Solid]:
     # X = -142.0 mm clears Cyl #2 head (-149.0) by 7 mm AND sits 2 mm aft of MZ-6222 drive casting
     # (-140.0), so only the clean cylindrical Ø78 mm motor can crosses this plane!
     x = H.BAFFLE_LH_FWD_X
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
     y_in = 22.0
-    y_out = H.BAFFLE_SIDE_Y - t - 1.0  # +331.4 mm
+    y_out = H.DAM_OUTBOARD_Y  # +331.4 mm
 
     y_bot = _sample_range(y_in, y_out, 14)
     bot_pts = [(y, max(H.cowl_lower_z(x, y, inset=inset_metal), -390.0)) for y in y_bot]
@@ -195,7 +195,7 @@ def _build_fwd_lh() -> list[bd.Solid]:
     sheet = _extrude_yz_polygon(x - t, t, poly)
 
     # Exact circular clearance cutout for Electro MZ-6222 motor can (center Y=72.5, Z=-172.4, OD=78 mm)
-    sy, sz = 72.5, -172.4
+    sy, sz = H.STARTER_AXIS_YZ
     starter_hole = C.cyl_x(x - t - 4.0, x + 4.0, 90.0, sy, sz)
     sheet = sheet.cut(starter_hole)
 
@@ -229,13 +229,27 @@ def _build_fwd_lh() -> list[bd.Solid]:
 
 @memo
 def _build_fwd_center_adapter() -> list[bd.Solid]:
-    """0555307-1 Forward Center Adapter Bracket joining RH (-82) & LH (-142) front dams."""
+    """0555307-1 Forward Center Adapter Bracket joining RH (-82) & LH (-142) front dams.
+
+    Each tab is a riveted lap: it lies flat against the dam face that faces the bracket and
+    overlaps the dam sheet by LAP mm in Y, so the bracket bears on both sheets (face contact,
+    zero volume overlap) instead of meeting them along an edge.
+    """
     t = H.BAFFLE_SHEET_T
-    # Bridges cleanly beneath the front crank bay (Z in [-270, -230], clearing MZ-6222 Z_min=-222.5
+    lap = 18.0           # rivet lap onto each dam sheet
+    web_y = -16.0        # web plane, between the RH dam's inboard edge (Y=-54) and the LH dam's (Y=+22)
+    z_c, h = -250.0, 36.0
+    # Bridges cleanly beneath the front crank bay (Z in [-268, -232], clearing MZ-6222 Z_min=-222.5
     # and alternator Z_min=-191.0)
-    web = bd.Pos(-112.0, -16.0, -250.0) * bd.Box(60.0, t, 36.0)
-    fwd_tab = bd.Pos(-82.0 - t / 2.0, -35.0, -250.0) * bd.Box(t, 38.0, 36.0)
-    aft_tab = bd.Pos(-142.0 + t / 2.0, 3.0, -250.0) * bd.Box(t, 38.0, 36.0)
+    x_rh_aft_face = H.BAFFLE_RH_FWD_X - t   # RH dam occupies X [x - t, x]
+    x_lh_fwd_face = H.BAFFLE_LH_FWD_X       # LH dam occupies X [x - t, x]
+    rh_inboard_y = -54.0                    # _build_fwd_rh y_in
+    lh_inboard_y = 22.0                     # _build_fwd_lh y_in
+    web = bd.Pos(0.5 * (x_rh_aft_face + x_lh_fwd_face), web_y, z_c) * bd.Box(x_rh_aft_face - x_lh_fwd_face, t, h)
+    fwd_y0, fwd_y1 = rh_inboard_y - lap, web_y + t / 2.0
+    fwd_tab = bd.Pos(x_rh_aft_face - t / 2.0, 0.5 * (fwd_y0 + fwd_y1), z_c) * bd.Box(t, fwd_y1 - fwd_y0, h)
+    aft_y0, aft_y1 = web_y - t / 2.0, lh_inboard_y + lap
+    aft_tab = bd.Pos(x_lh_fwd_face + t / 2.0, 0.5 * (aft_y0 + aft_y1), z_c) * bd.Box(t, aft_y1 - aft_y0, h)
     bracket = web.fuse(fwd_tab, aft_tab)
     return [styled(bracket, "0555307-1_Adapter_Fwd_Center_Baffle", BAFFLE_BRACKET)]
 
@@ -259,14 +273,14 @@ def _build_side_baffle(
     y_inner = side * H.BAFFLE_SIDE_Y  # ±334.0 mm
     y_ext_start = y_inner if side > 0 else y_inner - t
 
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
     # Top edge follows analytic cowling inner skin slope from aft to fwd
     xs = _sample_range(x_aft, x_fwd, 10)
     top_pts = [(x, H.cowl_upper_z(x, y_inner, inset=inset_metal)) for x in xs]
 
-    # Bottom edge sits at Z=-98 mm (just below head/rocker-box lower profile), with deep U-scallop
+    # Bottom edge sits at Z=-88 mm (just below head/rocker-box lower profile), with deep U-scallop
     # clearing the entire protruding rocker box & rocker cover (X in [x_cyl-73, x_cyl+73], Z in [-68, +68])
     z_bot = -88.0
     xc = st.x
@@ -333,14 +347,14 @@ def _build_side_baffle(
 @memo
 def _build_all_side_baffles() -> list[bd.Solid]:
     """Build all four cylinder side baffles joined seamlessly to front and rear dams."""
-    # Exact contiguous X spans with 0.5 mm assembly gap between front/rear plates (zero overlap)
+    # Exact contiguous X spans with 0.6 mm assembly gap between front/rear plates (zero overlap)
     gap = 0.6
     parts: list[bd.Solid] = []
     # RH bank: #1 (fwd) & #3 (aft), split at INTER_CYL_RH_X (-270.6)
     parts.extend(_build_side_baffle(1, "0555213-5", "0555213-4", H.INTER_CYL_RH_X + gap / 2, H.BAFFLE_RH_FWD_X - H.BAFFLE_SHEET_T - gap, False))
     parts.extend(_build_side_baffle(3, "0555318-1", "0555318-3", H.BAFFLE_RH_AFT_X + gap, H.INTER_CYL_RH_X - gap / 2, True))
     # LH bank: #2 (fwd) & #4 (aft), split at INTER_CYL_LH_X (-328.6)
-    parts.extend(_build_side_baffle(2, "0555214-7", "0555214-4", H.INTER_CYL_LH_X + gap / 2, -142.0 - H.BAFFLE_SHEET_T - gap, False))
+    parts.extend(_build_side_baffle(2, "0555214-7", "0555214-4", H.INTER_CYL_LH_X + gap / 2, H.BAFFLE_LH_FWD_X - H.BAFFLE_SHEET_T - gap, False))
     parts.extend(_build_side_baffle(4, "0555215-4", "0555215-seal", H.BAFFLE_LH_AFT_X + gap, H.INTER_CYL_LH_X - gap / 2, True))
     return parts
 
@@ -354,32 +368,64 @@ def _build_aft_rh() -> list[bd.Solid]:
     t = H.BAFFLE_SHEET_T
     st = H.BAFFLE_SEAL_T
     x = H.BAFFLE_RH_AFT_X  # -456.0 mm (5.8 mm aft of Cyl #3 head -450.2)
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
-    y_out = -H.BAFFLE_SIDE_Y + t + 1.0  # -331.4 mm
+    y_out = -H.DAM_OUTBOARD_Y  # -331.4 mm
     ys = _sample_range(y_out, -2.0, 14)
     top_pts = [(y, H.cowl_upper_z(x, y, inset=inset_metal)) for y in ys]
 
     # Step up over the crankcase top spine (|Y| < 126, Z_case_max ~ 154) and drop down behind Cyl #3
     # Lower edge (-108 mm) supports the full bottom mounting flange of the Stewart Warner 8406R oil cooler
+    #
+    # Cooler mounting ear: the outboard bolt row sits outboard of the dam edge, so the sheet carries a
+    # local ear (aft of the side baffle's aft end, which stops 0.6 mm forward of this sheet) out to the
+    # nuts plus EAR_MARGIN. The ear spans the cooler frame height only; the cooler air window itself
+    # stays inboard of y_out (see below).
+    ear_margin = 4.0
+    yc, zc = H.OIL_COOLER_CENTER_Y, H.OIL_COOLER_CENTER_Z
+    y_ear = yc - H.OIL_COOLER_BOLT_DY - H.OIL_COOLER_NUT_R - ear_margin
+    z_ear_top = zc + H.OIL_COOLER_H / 2.0 + 3.0 + ear_margin
+    z_ear_bot = max(zc - H.OIL_COOLER_H / 2.0 - 3.0 - ear_margin, -108.0)
+    # Trimmed to the O-320-D2J crankcase section at this plane (sliced at X=-456.8): the spine reaches
+    # Z=160 at Y=0 and Z=154.5 at Y=-10, and a rib at Z 101-113 runs out to Y=-134. These edges keep
+    # >=2 mm from the casting.
     poly = [
         *top_pts,
-        (-2.0, 158.0),
+        (-2.0, 163.0),
+        (-14.0, 163.0),
+        (-18.0, 158.0),
         (-128.0, 158.0),
-        (-134.0, 94.0),
+        (-130.0, 122.0),
+        (-138.0, 116.0),
+        (-139.0, 94.0),
         (-186.0, 86.0),
         (-190.0, -108.0),
         (y_out, -108.0),
+        (y_out, z_ear_bot),
+        (y_ear, z_ear_bot),
+        (y_ear, z_ear_top),
+        (y_out, z_ear_top),
     ]
     sheet = _extrude_yz_polygon(x - t, t, poly)
 
-    # Rectangular airflow cutout for Stewart Warner 8406R oil cooler (centered at Y=-294, Z=0)
-    oc_plane = bd.Plane((x - t - 4.0, H.OIL_COOLER_CENTER_Y, H.OIL_COOLER_CENTER_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
-    oc_window = bd.extrude(oc_plane * bd.RectangleRounded(H.OIL_COOLER_W - 22.0, H.OIL_COOLER_H - 36.0, 8.0), amount=t + 8.0)
+    # Rectangular airflow cutout for Stewart Warner 8406R oil cooler. Inboard it stops WINDOW_MARGIN inside
+    # the cooler edge; outboard it stops 2 mm inboard of the dam edge (y_out), so the window never opens
+    # onto the unpressurised side outboard of the side-baffle plane and all plenum air passes the core.
+    win_y_in = yc + H.OIL_COOLER_W / 2.0 - H.OIL_COOLER_WINDOW_MARGIN
+    win_y_out = max(yc - H.OIL_COOLER_W / 2.0 + H.OIL_COOLER_WINDOW_MARGIN, y_out + 2.0)
+    win_w = win_y_in - win_y_out
+    win_h = H.OIL_COOLER_H - 2.0 * H.OIL_COOLER_WINDOW_MARGIN - 14.0
+    oc_plane = bd.Plane((x - t - 4.0, 0.5 * (win_y_in + win_y_out), zc), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    oc_window = bd.extrude(oc_plane * bd.RectangleRounded(win_w, win_h, 8.0), amount=t + 8.0)
     # Inboard grommet hole MS35489-18 (oil pressure / breather line)
     grommet_cut = C.cyl_x(x - t - 4.0, x + 4.0, 22.0, -198.0, 132.0)
-    sheet = sheet.cut(oc_window, grommet_cut)
+    # Clearance cutout around the crankcase top boss that reaches this plane at Y -157..-170, Z 135..149.
+    # The boss then slopes away aft-inboard just behind the sheet; closest approach is 1.4 mm at (Y -151, Z 153).
+    # (and stands just aft of it out to Y=-154.6, Z=151), with >=2 mm all round
+    boss_plane = bd.Plane((x - t - 4.0, -163.5, 142.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    boss_cut = bd.extrude(boss_plane * bd.RectangleRounded(27.0, 28.0, 6.0), amount=t + 8.0)
+    sheet = sheet.cut(oc_window, grommet_cut, boss_cut)
 
     # Upper cowl seal 0555310-3 contoured to analytic upper cowl inner skin, notched for 0552010-47 crown stiffener
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
@@ -406,10 +452,10 @@ def _build_aft_lh() -> list[bd.Solid]:
     t = H.BAFFLE_SHEET_T
     st = H.BAFFLE_SEAL_T
     x = H.BAFFLE_LH_AFT_X  # -514.0 mm (5.8 mm aft of Cyl #4 head -508.2)
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
-    y_out = H.BAFFLE_SIDE_Y - t - 1.0  # +331.4 mm
+    y_out = H.DAM_OUTBOARD_Y  # +331.4 mm
     ys = _sample_range(2.0, y_out, 14)
     top_pts = [(y, H.cowl_upper_z(x, y, inset=inset_metal)) for y in ys]
 
@@ -450,8 +496,8 @@ def _build_aft_center_support() -> list[bd.Solid]:
     """2455019-1 Aft Baffle Center Spine Bridge connecting RH (-456) and LH (-514) rear dams."""
     t = H.BAFFLE_SHEET_T
     st = H.BAFFLE_SEAL_T
-    inset_metal = H.COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE
-    inset_seal = H.COWL_SKIN_T + SEAL_CLEARANCE
+    inset_metal = H.INSET_METAL
+    inset_seal = H.INSET_SEAL
 
     xs = _sample_range(H.BAFFLE_LH_AFT_X + 0.5, H.BAFFLE_RH_AFT_X - t - 0.5, 8)
     top_pts = [(x, H.cowl_upper_z(x, 0.0, inset=inset_metal)) for x in xs]
@@ -506,8 +552,8 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
     d = H.OIL_COOLER_D   # 88.90 mm along X
     x_fwd = H.OIL_COOLER_FWD_X  # -459.6 mm (2 mm aft of 0555309-1 aft face)
     x_mid = x_fwd - d / 2.0
-    yc = H.OIL_COOLER_CENTER_Y  # -290.0 mm
-    zc = H.OIL_COOLER_CENTER_Z  # +20.0 mm
+    yc = H.OIL_COOLER_CENTER_Y  # -294.0 mm
+    zc = H.OIL_COOLER_CENTER_Z  # 0.0 mm
 
     # Core housing body + 7 distinctive drawn-cup oil rows across Y (as in N65107-rear-detail.jpg)
     core_w = w - 12.0
@@ -545,8 +591,8 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
     body = core.fuse(side_in, side_out, top_bar, bot_bar, front_frame, *domes, *bosses)
 
     # 4x AN3-40A long mounting bolts & NAS43HT3-216 spacers through corners into 0555309-1
-    bolt_dy = w / 2.0 + 3.5
-    bolt_dz = h / 2.0 - 12.0
+    bolt_dy = H.OIL_COOLER_BOLT_DY
+    bolt_dz = H.OIL_COOLER_BOLT_DZ
     bolt_holes = []
     bolts: list[bd.Solid] = []
     for idx, (sy, sz) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1)), 1):
@@ -555,7 +601,7 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
         bolt_holes.append(C.cyl_x(x_fwd - d - 4.0, x_fwd + 4.0, 8.6, by, bz))
         spacer = C.cyl_x(x_fwd - d - 2.0, x_fwd - flange_t - 0.5, 8.0, by, bz)
         head = C.cyl_x(x_fwd - d - 7.0, x_fwd - d - 2.0, 11.0, by, bz)
-        nut = C.cyl_x(H.BAFFLE_RH_AFT_X + 0.5, H.BAFFLE_RH_AFT_X + 5.0, 10.5, by, bz)
+        nut = C.cyl_x(H.BAFFLE_RH_AFT_X + 0.5, H.BAFFLE_RH_AFT_X + 5.0, 2.0 * H.OIL_COOLER_NUT_R, by, bz)
         bolts.append(styled(spacer.fuse(head), f"AN3-40A_8406R_Mount_Bolt_{idx}", Palette.FASTENER_CADMIUM))
         bolts.append(styled(nut, f"MS21045L3_8406R_Mount_Nut_{idx}", Palette.FASTENER_CADMIUM))
     body = body.cut(*bolt_holes)

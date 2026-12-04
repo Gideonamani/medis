@@ -25,7 +25,10 @@ C172P_OIL_COOLER = {
     "cooler_width": in_claim("cooler_width", 4.75, EvidenceStatus.DOCUMENTED, "Stewart Warner 8406R catalog (Cat 25413), 7 drawn-cup rows"),
     "cooler_depth": in_claim("cooler_depth", 3.50, EvidenceStatus.DOCUMENTED, "Stewart Warner 8406R catalog & NAS43HT3-216 3.375 in mounting spacer, Fig. 68C-24"),
     "cooler_port_npt": in_claim("cooler_port_npt", 0.375, EvidenceStatus.DOCUMENTED, "Stewart Warner 8406R 3/8 NPT (-8 AN) inlet/outlet ports; Fig. 68C-26/-29"),
-    "cooler_poh_arm_fwd_firewall": in_claim("cooler_poh_arm_fwd_firewall", 11.7, EvidenceStatus.DOCUMENTED, "Cessna 172P POH Sec. 6 p. 6-16 item A17-R (8406J oil cooler arm -11.7 in)"),
+    "cooler_poh_arm_fwd_firewall": in_claim("cooler_poh_arm_fwd_firewall", 11.7, EvidenceStatus.DOCUMENTED, "Cessna 172P POH Sec. 6 p. 6-16 item A17-R (oil cooler arm -11.7 in; the POH item names the 8406J listing, P696-12 Fig. 68C-23 gives 8406R for 17274010)"),
+    "cooler_center_y": mm_claim("cooler_center_y", -294.0, EvidenceStatus.RECONSTRUCTED, "Behind Cyl #3 head on 0555309-1, outboard of the crankcase and oil-filler bay, N65107 rear-detail photo; the outboard bolt row lands on a local ear of the dam"),
+    "cooler_center_z": mm_claim("cooler_center_z", 0.0, EvidenceStatus.RECONSTRUCTED, "Top aligned with #3 rocker cover, N65107 rear-detail photo"),
+    "cooler_window_margin": mm_claim("cooler_window_margin", 11.0, EvidenceStatus.ILLUSTRATIVE, "0555309-1 cooler air window inset from cooler width/height edge per side (Fig. 71B shows a window inside the bolt pattern)"),
 }
 
 C172P_BAFFLES = {
@@ -38,6 +41,8 @@ C172P_BAFFLES = {
     "baffle_lh_aft_x": mm_claim("baffle_lh_aft_x", -514.0, EvidenceStatus.DERIVED, "0555211-9 rear dam (Code B): clears Cyl #4 head (-508.2 mm) by 5.8 mm"),
     "baffle_side_y": mm_claim("baffle_side_y", 334.0, EvidenceStatus.DERIVED, "0555213-5/-318-1/-214-7/-215-4 rocker-cover side baffle plane (rocker covers extend to |Y|=340-356.5 mm)"),
     "plug_button_dia": mm_claim("plug_button_dia", 38.1, EvidenceStatus.RECONSTRUCTED, "CM2692-48-1S 1.5 in circular baffle plug button on 0555318-1 & 0555215-4, Fig. 71B-59/-78"),
+    "seal_height": mm_claim("seal_height", 24.0, EvidenceStatus.ILLUSTRATIVE, "Silicone cowl seal protrusion beyond the metal baffle lip; Fig. 71B seals, height not dimensioned"),
+    "seal_clearance": mm_claim("seal_clearance", 3.2, EvidenceStatus.ILLUSTRATIVE, "Modelled air gap between seal edge and cowl inner skin (real seals lie against the skin under plenum pressure)"),
     "starter_seal_id": mm_claim("starter_seal_id", 82.0, EvidenceStatus.DERIVED, "0555259-6 rubber starter collar ID clearing Electro MZ-6222 Ø78 mm motor can by 2 mm radially"),
 }
 
@@ -61,6 +66,31 @@ C172P_COWLING = {
     "landing_light_h": mm_claim("landing_light_h", 92.0, EvidenceStatus.RECONSTRUCTED, "0552139-1 dual 4.5 in PAR-36 bezel height, Fig. 67A Detail D"),
     "oil_door_w": in_claim("oil_door_w", 5.95, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published fore-aft width 5.95 in"),
     "oil_door_l": in_claim("oil_door_l", 6.55, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published inboard-outboard span 6.55 in"),
+    "oil_door_hinge_y": mm_claim("oil_door_hinge_y", -235.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 inboard piano-hinge line on the aft-starboard upper shoulder, Fig. 67A & N65107"),
+    "cooling_inlet_center_y": mm_claim("cooling_inlet_center_y", 205.0, EvidenceStatus.RECONSTRUCTED, "Twin nosebowl cooling inlets flanking the spinner, Fig. 67A & N65107 front view"),
+    "cooling_inlet_center_z": mm_claim("cooling_inlet_center_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Inlets centred on the cowl parting line (cowl_split_z), Fig. 67A"),
+    "cooling_inlet_w": mm_claim("cooling_inlet_w", 114.0, EvidenceStatus.RECONSTRUCTED, "Nosebowl cooling inlet width, scaled from N65107 front view against the 260 mm spinner opening"),
+    "cooling_inlet_h": mm_claim("cooling_inlet_h", 96.0, EvidenceStatus.RECONSTRUCTED, "Nosebowl cooling inlet height, scaled from N65107 front view against the 260 mm spinner opening"),
     "oil_door_center_x": mm_claim("oil_door_center_x", -615.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 oil door fore-aft center ahead of firewall channel, Fig. 67A & N65107 + issue #37 crossing"),
 }
 
+
+# Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
+# One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
+# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware.
+C172P_COWL_STATIONS_EVIDENCE = (
+    EvidenceStatus.RECONSTRUCTED,
+    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x claims; production loft table unavailable",
+)
+C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+    (-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
+    (-620.0, 492.0, 290.0, -486.0, 2.95, 2.50),
+    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.45),
+    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
+    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
+    (0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
+    (38.0, 326.0, 185.0, -441.0, 2.45, 2.38),
+    (52.0, 314.0, 179.0, -437.0, 2.42, 2.36),
+    (59.0, 303.0, 173.0, -433.0, 2.40, 2.35),
+    (62.0, 294.0, 168.0, -430.0, 2.38, 2.34),
+)
