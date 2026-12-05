@@ -68,7 +68,7 @@ The 4212 contract (`4212.animated-study/v1`) verifies with no errors.
 
 ## Drive
 
-Folder `2026-12-05 Installation layered exposition` (`1ZZKY76Z3VfJX8sVuXokH3YErd_78KBhc`), with subfolders `Exports_GLB`, `Renders` and `Notes`. The IDs and hashes are in `drive_manifest.json` under `installation_story_exports`. The optimized GLB is stored xz-compressed (`.glb.xz`), because the Drive connector takes uploads only up to 10 MB.
+Folder `2026-12-05 Installation layered exposition` (`1ZZKY76Z3VfJX8sVuXokH3YErd_78KBhc`), with subfolders `Exports_GLB`, `Renders` and `Notes`. The IDs and hashes are in `drive_manifest.json` under `installation_story_exports`. The optimized GLB (`1ZfPpSfOnq9soqnmWaBQMapmlLHvEjtpa`) and the full-quality video (`1NX8mmvecjxjE3NYTr9qa2Q_Rs1i3JzgY`) were uploaded by hand, because the Drive connector takes uploads only up to 10 MB. A compressed copy (`.glb.xz`) and a smaller video re-encode are also there.
 
 ## Reflection
 
