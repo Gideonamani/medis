@@ -4,7 +4,8 @@ Models the early-1981 Cessna 172P (dual cowl-mounted landing lights, Code H/J fo
 serial 17274010) upper and lower cowling halves, hinged oil access door (`0552173-27`),
 dual landing/taxi light bezel (`0552139-1`), properly sized `C294510-0301` ram-air
 filter scoop (`0552163-3`), lower cooling exit lip (`0552210-1`), internal structural
-channels/stiffeners, and reference McCauley spinner (`0550236-8`) + firewall bulkhead.
+channels/stiffeners, and firewall bulkhead. The real McCauley propeller and `0550320`
+spinner live in `c172p_propeller.py`.
 
 All outer and inner mold line stations come from `c172p_housing_datums.py`, shared
 with `c172p_baffles.py` so the baffle silicone seals track the cowling inner skin.
@@ -33,7 +34,6 @@ PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "0552162-35": (0.0, 0.0, -240.0),
     "0552139-1": (120.0, 0.0, -240.0),
     "0552210-1": (-40.0, 0.0, -260.0),
-    "0550236-8": (240.0, 0.0, 0.0),
     "Firewall": (-160.0, 0.0, 0.0),
 }
 
@@ -41,7 +41,6 @@ COWL_WHITE = "#eceff2"       # Cessna Matterhorn white exterior paint
 COWL_ACCENT = "#cfd6dd"      # Internal stiffeners, channels, doublers
 BEZEL_DARK = "#2c3138"       # Dual landing light bezel & intake lip dark accent
 LAMP_GLASS = "#dce9f2"       # PAR-36 sealed-beam lens
-SPINNER_SILVER = "#c4ccd4"   # Polished aluminum McCauley 0550236-8 spinner
 FIREWALL_STEEL = "#9da5ae"   # Stainless firewall bulkhead
 
 
@@ -89,7 +88,7 @@ def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Fa
 _XS_OUT = (
     -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
     -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
-    20.0, 38.0, 46.0, 52.0, 56.0, 59.0, 62.0,
+    24.0, 48.0, 68.0, 80.0, 88.0, 94.0, 99.0, 103.0,
 )
 
 
@@ -290,36 +289,11 @@ def _build_lower_cowl_parts() -> list[bd.Solid]:
 
 
 @memo
-def _build_spinner_and_firewall() -> tuple[bd.Solid, bd.Solid]:
-    """Reference McCauley 0550236-8 spinner dome + stainless firewall bulkhead at X = -790 mm."""
-    # Parabolic/conical McCauley 0550236-8 spinner dome (Ø254 mm base, 208 mm long)
-    x0 = H.SPINNER_BACKPLATE_X
-    r_base = H.SPINNER_CUTOUT_DIA / 2.0 - 4.0  # 126 mm (4 mm radial gap to nosebowl lip)
-    length = H.SPINNER_LENGTH
-    # Smooth revolved dome profile
-    pts = [
-        (x0, 0.0),
-        (x0, r_base),
-        (x0 + length * 0.35, r_base * 0.78),
-        (x0 + length * 0.72, r_base * 0.44),
-        (x0 + length * 0.94, r_base * 0.14),
-        (x0 + length, 0.0),
-    ]
-    with bd.BuildSketch(bd.Plane.XZ) as sk:
-        with bd.BuildLine():
-            bd.Line((pts[0][0], 0.0), (pts[1][0], pts[1][1]))
-            bd.Spline(pts[1:])
-            bd.Line((pts[-1][0], 0.0), (pts[0][0], 0.0))
-        bd.make_face()
-    spinner = bd.revolve(sk.face(), axis=bd.Axis.X)
-
-    # Stainless firewall bulkhead plate at X in [-794.0, -790.5]
+def _build_firewall() -> bd.Solid:
+    """Stainless firewall bulkhead plate at X in [-794.0, -790.5]."""
     fw_face = H.cowl_section_face(H.COWL_STATIONS[0], inset=0.0, samples=32)
     firewall = bd.extrude(fw_face.moved(bd.Location((-4.0, 0.0, 0.0))), amount=3.5)
-    return (
-        styled(spinner, "0550236-8_McCauley_Propeller_Spinner", SPINNER_SILVER),
-        styled(firewall, "Firewall_Bulkhead_FS0", FIREWALL_STEEL),
-    )
+    return styled(firewall, "Firewall_Bulkhead_FS0", FIREWALL_STEEL)
 
 
 def build_c172p_cowling(
@@ -327,7 +301,6 @@ def build_c172p_cowling(
     door_open_deg: float = 0.0,
     include_upper: bool = True,
     include_lower: bool = True,
-    include_spinner: bool = True,
     include_firewall: bool = True,
 ) -> bd.Compound:
     """Build the Cessna 172P (17274010) Fig. 67A cowling assembly.
@@ -350,11 +323,8 @@ def build_c172p_cowling(
         parts.extend(upper_internal)
     if include_lower:
         parts.extend(_build_lower_cowl_parts())
-    spinner, firewall = _build_spinner_and_firewall()
-    if include_spinner:
-        parts.append(spinner)
     if include_firewall:
-        parts.append(firewall)
+        parts.append(_build_firewall())
     return bd.Compound(label="Cessna_172P_17274010_Engine_Cowling", children=parts)
 
 

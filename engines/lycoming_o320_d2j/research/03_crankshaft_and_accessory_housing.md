@@ -17,6 +17,7 @@ Per `PC-O-320-D2J` Fig. 4 (p.7) and `SI-1098Q` Tables 1–2:
   - Location `A` (0°, indexed): `1× LW-18817-S`, OD `0.6725–0.6730 in` (`17.088 mm`), Dim B length `1.01 in` (`25.654 mm`).
   - Locations `B, C, D, E, F` (60°–300°): `5× LW-18815-S`, OD `0.6255–0.6260 in` (`15.894 mm`), Dim B length `1.01 in` (`25.654 mm`).
 - **Starter Ring Gear**: `76628` support assembly + `72566` `12/14` pitch ring gear (same `72566` ring gear as IO-320-B1A).
+- **CAD Implementation (Issue #46, 2026-12-05)**: `engines/lycoming_io320_b1a/subassemblies/crankshaft.py` now accepts optional `interfaces`, `spec`, and `label` parameters (leaving default IO-320-B1A `build_crankshaft(0.0)` 100% volume/bbox-identical across all 12 solids), and `engines/lycoming_o320_d2j/assemblies/standalone_engine.py` builds the true O-320-D2J `13B47020` crankshaft (`X_PROP_FLANGE_BACK = 24.348 mm`, `X_PROP_FLANGE_FRONT = 34.000 mm`, `0.38 in` / `9.652 mm` thick; `1× LW-18817-S` + `5× LW-18815-S` bushings all ending uniformly at `X = 50.002 mm`; 12/12 valid solids, 0 internal overlaps, 0 overlaps vs `74414`/`72566` ring gear and C172P propeller, uniform `16.70 mm` bolt thread engagement).
 
 ---
 

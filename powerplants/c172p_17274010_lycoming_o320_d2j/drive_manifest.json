@@ -17,7 +17,10 @@
     "qa_renders": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
     "qa_renders_20261204_baffles_cowling": "1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr",
     "model_exports_20261204_pr40_review_fixes": "1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i",
-    "propeller_and_spinner_20261205": "1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM"
+    "propeller_and_spinner_20261205": "1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM",
+    "issue46_front_stack_and_prop_anim_20261205": "17Zz_FJkkQe-WStAS9sUeOqb_PJIsYkn3",
+    "issue46_front_stack_renders_20261205": "1rJYdOjSFFG2zRDOz1pqXfXsJuCemFqiw",
+    "issue46_front_stack_notes_20261205": "11OLWY74ZqLicVo-vbfjJFkl1P7oNM71p"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -491,6 +494,43 @@
       "mime_type": "application/json",
       "bytes": 2821,
       "sha256": "c29900a829cec58e245405bf20ebac663a759b93d07eb35819f2e841825439b2"
+    }
+  },
+  "issue46_front_stack_and_prop_anim_exports": {
+    "c172p-17274010-propeller-front-stack-animated.glb": {
+      "drive_id": "1ZuSA9FO5TgTY2ftarw9LVtZi9tyVF9-M",
+      "url": "https://drive.google.com/file/d/1ZuSA9FO5TgTY2ftarw9LVtZi9tyVF9-M/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 2439720,
+      "sha256": "f5bda57adbcb326e5c1d01a19a9ed55916faab56f4d95c57deeca012f95f7631"
+    },
+    "c172p-17274010-propeller-front-stack-animated.glb.gz": {
+      "drive_id": "1wTCURPK7grottSPFgdw6q_tcwSM7NbT3",
+      "url": "https://drive.google.com/file/d/1wTCURPK7grottSPFgdw6q_tcwSM7NbT3/view?usp=drivesdk",
+      "mime_type": "application/gzip",
+      "bytes": 1300698,
+      "sha256": "cd3aa1955cf73888a85d9cda1f30477d8c9ff4936310915fa2d413c2c4fda734"
+    },
+    "c172p-17274010-propeller-front-stack-animated-contract.json": {
+      "drive_id": "1edp8BQRjcI5sYt_i0z7fgs-cmKJMrolJ",
+      "url": "https://drive.google.com/file/d/1edp8BQRjcI5sYt_i0z7fgs-cmKJMrolJ/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 12142,
+      "sha256": "320f4066eef4f514688e847699d1cd5f4696be96d82604f27f3cb99cabf9a991"
+    },
+    "c172p_17274010_propeller_operation_disassembly_reassembly.mp4": {
+      "drive_id": "1-FiHjanUYOwJGSoYeXc3DRgsgMTT2Jpr",
+      "url": "https://drive.google.com/file/d/1-FiHjanUYOwJGSoYeXc3DRgsgMTT2Jpr/view?usp=drivesdk",
+      "mime_type": "video/mp4",
+      "bytes": 2371325,
+      "sha256": "d129f3758782701f54a1de7550ecb045c3e8e19a9e2340d2904652a0c5f1a294"
+    },
+    "c172p_17274010_propeller_front_stack_qa_sheet.png": {
+      "drive_id": "1ESGrUnZX3FTPiRxCcz69t5SSdHS1ZTBm",
+      "url": "https://drive.google.com/file/d/1ESGrUnZX3FTPiRxCcz69t5SSdHS1ZTBm/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 1287645,
+      "sha256": "d5f7365cec5961989210abd75594d38b7eb35e812b539db9dfe115f7b0edcae4"
     }
   }
 }

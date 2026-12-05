@@ -10,6 +10,7 @@
   - **Cessna P696-12 Fig. 68C** (pp. 386–390, `cessna-p696-12`): *Engine Installation — 172 Serial 17274010 & On*, items 19 (baffles), 23–29 (`8406J`/`8406R` oil cooler & `-8` hoses), 53–76 (carb airbox & `C294510-0301` lower-cowl filter).
   - **Cessna Service Manual D2065-3-13** (`cessna-d2065-3-13`): §11-38 (oil cooler on aft face of RH rear vertical baffle), §11-45–46 (lower-cowl ram-air filter & airbox), §11-70–73 (transverse muffler & No. 3 carb-heat shroud).
   - **Cessna 172P POH Section 6 Weight & Balance / Equipment List** (12 May 1981, pp. 6-15–6-17, `cessna-172p-poh`): exact airplane-datum stations (arms forward of firewall FS 0.0 in) for propeller, spinner, alternator, carb air filter, engine CG, oil cooler, vacuum pump, and firewall battery.
+  - **Cessna Single Engine Service Bulletin `SB08-53-01`** (28 January 2008, Fig. 3 Sheet 3 Detail C, p. 30, `cessna-sb08-53-01`, similar-model 172R/172S family reference): specifies *"Nose Cap to Aft Spinner Bulkhead Gap Must be 0.50 – 0.60 Inch"* (`12.70–15.24 mm`) and *"The propeller spacer must be centered in the nose cap spinner boss opening."*
 - **Hardware & visual comparators:**
   - Installed 1982 C172P `N65107` (O-320-D2J) photographs archived in `Powerplants/Cessna 172P 17274010 – O-320-D2J/Research_Photos/` (`N65107-starboard-side.jpg`, `N65107-starboard-front.jpg`, `N65107-rear-detail.jpg`, `N65107-cowling-halves.jpg`).
   - Univair FAA-PMA oil door `U0552173-27` (`U0552173-27 - Univair cowl oil door.jpg`, published dimensions `5.95 × 6.55 × 1.2 in`).
@@ -49,7 +50,8 @@ The Cessna 172P uses a **pressurized downdraft upper-plenum cooling architecture
 | 67A-36 / -51 | `0552162-24` (`0552162-22` + `0552019-6`) | Cowl Assy — Upper (Code J) | Upper skin + upper nose cap; upper spinner arch, upper arches of LH/RH cooling inlets, twin crown stiffeners `0552010-47`, aft firewall channel `0552010-89`, LH/RH split doublers `0552010-87/-88`, `19× S1115-32` Camloc studs |
 | 67A-53 / -60 | `0552173-27` + `1552004-32` | Oil Access Door Assy + Doubler (Code J) | D-shaped `5.95 × 6.55 in` (`151.1 × 166.4 mm`) flush door on aft-starboard upper cowl shoulder; inboard fore-aft piano hinge (`1552004-22/-23`, spring `1552010-1`), outboard flush push-latch `KM610-064` |
 | 67A-1 / -20 | `0552162-35` (`0552162-15/-16` + `0552019-25`) | Cowl Assy — Lower (Code H) | Lower belly skin + lower nose cap; lower spinner arch, lower cooling-inlet arches, dual landing/taxi light recess `0552139-1`, ram-air filter scoop `0552163-3` & `0552163-14` adapter pan for `C294510-0301` (`165.1 × 152.4 mm`), lower aft cooling exit cutout + lip `0552210-1`, LH/RH firewall channels `0552010-92/-93` |
-| POH A41-R | `0550236-8` + `0550321-10` | Propeller Spinner Dome & Aft Bulkhead | Reference nose cap ahead of nosebowl (`X ≈ +68..+275 mm`), clears `74414` starter ring gear |
+
+*(Note: The cowling module's earlier stand-in spinner solid was dropped in Issue #46; the real McCauley `1C160/DTM7557` propeller and `0550320` spinner live in `c172p_propeller.py`.)*
 
 ---
 
@@ -58,7 +60,8 @@ The Cessna 172P uses a **pressurized downdraft upper-plenum cooling architecture
 | Parameter | Value (in) | Value (mm) | Evidence Status | Source Locator | Notes |
 | --- | ---: | ---: | --- | --- | --- |
 | Firewall datum station (`firewall_x`) | -31.10 | -790.0 | `reconstructed` | `powerplants/layouts.py` + POH Sec. 6 arms | Engine-world X; places oil cooler (`-11.7 in` arm) at `X ≈ -493 mm` behind Cyl #3 |
-| Cowl nosebowl front station (`nose_x`) | +2.44 | +62.0 | `derived` | `X_PROP_FLANGE_FRONT` (+34 mm) + `74414` ring gear (`X_max = +56.1 mm`) + 5.9 mm gap | Clears spinning starter ring gear behind nosebowl lip; matches POH aft spinner bulkhead `-37.3 in` |
+| Cowl nosebowl front station (`nose_x`) | +4.06 | +103.0 | `derived` | `X_DOME_BASE` (`+116.81 mm`) minus `0.54 in` (`13.81 mm`) gap per `SB08-53-01` (`0.50–0.60 in`, similar-model 172R/172S) | Updated in Issue #46 (was `+62.0 mm` in PR #40); centers `C-4516` spacer in nosebowl opening and preserves all stations `X <= 0` |
+| Nosebowl-to-spinner gap (`nosebowl_to_spinner_gap`) | 0.55 | 13.97 | `reconstructed` | Cessna `SB08-53-01` Fig. 3 Sheet 3 Detail C (p. 30, `0.50–0.60 in`) & `D2065-3-13` Fig. 11-1 | Similar-model family reference; realized axial gap is `13.81 mm` (`0.544 in`) |
 | Spinner cutout diameter (`spinner_cutout_dia`) | 10.24 | 260.1 | `reconstructed` | McCauley `0550236-8` / `0550321-10` 172P spinner dome | Centered on crankshaft axis `(Y=0, Z=0)` |
 | Cowl firewall half-width (`firewall_half_width`) | 19.69 | 500.0 | `reconstructed` | Cessna 172 fuselage cabin/firewall width (~39.4 in) & `N65107` photos | Rounded-shoulder superellipse (`n = 3.0`) matching 172P firewall perimeter |
 | Cowl firewall crown Z (`firewall_top_z`) | +12.01 | +305.0 | `reconstructed` | `powerplants/layouts.py` (`+307 mm`) & `N65107` firewall height | Clears upper accessory bay, oil filter, and dipstick cap |
@@ -191,3 +194,15 @@ Also: `STARTER_AXIS_YZ` is derived from the MZ-6222 pose (72.5, -172.4); cooler 
 Full QA after the fixes (`scripts/check_c172p_baffles_cowling.py`, with cylinders): 44 + 17 + 17 reopened solids valid, 0 internal overlaps; baffles vs cowling 59 pairs, 0 overlaps; every engine group 0 hits against baffles and cowling. Issue #37 filler figures are unchanged (provisional axis 46,638 mm³ into the cooler; recommended axis 15.85 mm³ tangent). Exports are in Drive folder `2026-12-04 PR40 review fixes` (`1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i`), including the 18.4 MB installed GLB and its lossless meshopt pack (13.0 MB, 3.7 MB gzipped). Five QA renders are stale and pending.
 
 **Reflection.** A volume-overlap interference check cannot see a part that floats or meets its mate on an edge: check mounting by face contact (distance 0, opposed coplanar faces) and check supports by projecting fasteners onto the sheet. A bounding-box clearance proxy must test the box corners, and fall back to an exact distance only when the proxy is tight, so the slow check runs only when it is needed.
+
+## Issue #46 nosebowl-to-spinner revision (2026-12-05)
+
+- **Change:** Moved `nose_x` from `+62.0 mm` to `+103.0 mm` and extended forward `C172P_COWL_STATIONS` (`X = 48, 80, 94, 103 mm`) while keeping every station `X <= 0` identical to PR #40. Dropped the superseded stand-in spinner solid (`_build_spinner_and_firewall()` -> `_build_firewall()`, `include_spinner` removed) and its `spinner_backplate_x` / `spinner_length` claims (keeping `spinner_cutout_dia = 260.1 mm`).
+- **Evidence:** Cessna Single Engine Service Bulletin `SB08-53-01` (28 Jan 2008, Fig. 3 Sheet 3 Detail C, p. 30, similar-model 172R/172S family reference; archived in Drive `1w8YlNZ59cQWZn3oecHt72KVO8WvleDWP`, register `cessna-sb08-53-01`): *"Nose Cap to Aft Spinner Bulkhead Gap Must be 0.50 – 0.60 Inch"* (`12.70–15.24 mm`) and *"The propeller spacer must be centered in the nose cap spinner boss opening."*
+- **Verification:**
+  - `cowling_closed` and `cowling_door_open`: **16/16 valid** reopened STEP/GLB solids, `0` internal overlaps (`baffles_and_oil_cooler`: `44/44 valid`, `0` internal overlaps).
+  - `baffles_vs_cowling_closed`: `59` pairs tested, **`0` overlaps**.
+  - `main` O-320-D2J engine groups (`starter_mz6222`, `alternator_alx8403_and_belt`, `oil_sump_lw10828`, `carburetor_ma4spa`, `airbox_0552164_4_at_main_carb`, `filter_C294510_installed`, `filter_C294510_withdrawn`, `accessory_housing_21A21533`, `dual_slick_4251`, `oil_filter_77852_and_breather`, `c172_exhaust_and_muffler`, `cylinder_1..4`): **`0` hits** against baffles and **`0` hits** against the updated cowling.
+  - `crankcase_o320_d2j` (`X in [-506.0, 0.0]`): `0` hits vs baffles (`10` pairs), identical bbox corner margins (`top=8.90, bottom=255.57, side=37.03 mm`), `all_solids_inside_cavity = True`, and Issue #37 filler crossing/withdrawal unchanged (`0.0 mm³` open-door/doubler overlap on recommended axis). *(The standalone `BRepExtrema` exact-distance call timed out at the 600 s shell limit on the 2-vCPU VM; all stations `X <= 0` over the crankcase span are unchanged from PR #40's `54.19 mm` exact clearance.)*
+  - `check_c172p_propeller.py`: `0` overlaps across 24-angle cowling sweep (`204` pairs); realized axial gap from nosebowl (`+103.0 mm`) to `0550236-8` spinner skirt (`+116.80 mm`) is **`13.80 mm` (`0.543 in`)** and axial blade-to-nosebowl clearance is **`33.12 mm`**.
+

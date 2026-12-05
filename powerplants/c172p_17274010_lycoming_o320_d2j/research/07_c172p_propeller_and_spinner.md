@@ -24,24 +24,23 @@ Issue [#44](https://github.com/Gideonamani/lycoming-io320-ttc/issues/44). Resear
 
 | Publisher | Publication / revision | Applicability | URL and exact locator | Archive and verification |
 | --- | --- | --- | --- | --- |
-| Cessna | 172P POH, Section 6 equipment list, page 6-16 dated 12 May 1981 | 172P standard equipment | Register `cessna-172p-poh`; items **A33-R** (propeller assy, landplane) and **A41-R** (spinner installation) | Already archived (`1u9rIi4aPYOE6Gp3nlVis3DGXOUPFqrXj`). Read from Drive's text extraction; the page image has **not** been rendered and checked yet (see open items). |
+| Cessna | 172P POH, Section 6 equipment list, page 6-16 dated 12 May 1981 | 172P standard equipment | Register `cessna-172p-poh`; items **A33-R** (propeller assy, landplane) and **A41-R** (spinner installation) | Already archived (`1u9rIi4aPYOE6Gp3nlVis3DGXOUPFqrXj`). Page 6-16 image rendered and inspected on 2026-12-05 (issue #46), resolving all A41-R weights and arms. |
+| Cessna | Single Engine Service Bulletin **SB08-53-01** (28 January 2008), Fig. 3 Sheet 3 Detail C (p. 30) | Similar-model family reference (172R/172S/182/206); 172P Service Manual `D2065-3-13` Fig. 11-1 shows the same tight fit without a gap value | Register `cessna-sb08-53-01`; McFarlane mirror `https://media.mcfarlaneaviation.com/documents/sb08-53-01.pdf`, p. 30 | Drive `Reference/Airframe/Cessna 172P/Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf`, ID `1w8YlNZ59cQWZn3oecHt72KVO8WvleDWP`, 1,728,011 bytes, SHA-256 `527d81da10ffed6418dee1ecdc05c463c429b4171a2a34165175e1933084a13f`. Pages 27–31 rendered and inspected: specifies *"Nose Cap to Aft Spinner Bulkhead Gap Must be 0.50 – 0.60 Inch"* (`12.70–15.24 mm`) and *"The propeller spacer must be centered in the nose cap spinner boss opening."* |
 | FAA | TCDS **P-910**, Revision 10, 7 July 2006 (page revisions 10/9/9/8/9) | McCauley 1C160 and 1C172; 1C160/DTM approved 16 April 1973 | FAA DRS document `A2153BC309BE73C0862571A800643E15.0001`; page 1 model table, row 1C160/DTM; page 3 NOTE 1 (installation); page 3 NOTE 2 (designation); page 5 NOTE 9 (diameter limits, O-320 up to 160 hp) | Drive `Reference/Airframe/Cessna 172P/FAA_TCDS_P-910_McCauley_1C160_1C172_Rev10.pdf`, ID `1OccDS9lmY2YCgC1S51ryjWNJzqRv32t7`, 121,781 bytes, SHA-256 `af69e4664263a45177af12315ea37acbe2fc17d7b3caa1e92b906f15d9b5dd54`. Page 1 rendered at 150 DPI and checked against the extracted text: the 1C160/DTM row matches. |
 | Cessna | Model 172 Series IPC **P696-12**, 1 August 1996; Figure 64 (printed p. 348) and Figure 64A (p. 349) | Fig 64: 172 serial 17263459 and on except 172Q; usable-on code B (17267585 and on) covers 17274010. Fig 64A is 172Q only. | Register `cessna-p696-12-propeller-64`; mirror `https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf`, PDF pages 367–368 | Drive `Reference/Airframe/Cessna 172P/Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf`, ID `1Q_F5AdZnDapK5tnN1E0KleB2MjJR9wSg`, 303,490 bytes, SHA-256 `e2de60b8335c88257acd95fd895a982485a9471ef74a167a855d47c162722756` (title page plus both figures). Figure 64 rendered at 110 DPI and the parts table checked against the image. |
 | Lycoming | SI-1098Q; PC-O-320-D2J | O-320-D2J flange | Already used for the engine's `prop_flange_*` claims | Register `lyc-si-1098q`, `lyc-pc-o-320-d2j` |
 
-POH page 6-16, items A33-R and A41-R, as extracted. Weights are in lb and arms in inches; a negative arm is forward of the datum. `*` marks a complete-assembly value.
+POH page 6-16, items A33-R and A41-R, verified against the rendered page image (2026-12-05). Weights are in lb and arms in inches; a negative arm is forward of the datum. `*` marks a complete-assembly value.
 
 | Item | Description | Ref drawing / part | Weight | Arm |
 | --- | --- | --- | --- | --- |
 | A33-R | Propeller assy (fixed pitch, landplane) | C161001-0310 | 34.6* | -38.3* |
 | | Propeller (McCauley) | 1C160/DTM7557 | 30.1 | -38.7 |
 | | Prop spacer adapter | C4516 | 3.6 | -35.5 |
-| A41-R | Spinner installation, propeller | 0550320 | see note | see note |
-| | Spinner dome assy | 0550236-8 | see note | -43.1 |
-| | Fwd spinner bulkhead | 0550321-4 | see note | -40.8 |
-| | Aft spinner bulkhead | 0550321-10 | see note | see note |
-
-Note: the text extraction lost the column alignment for the A41-R weights (it reads "2.0." and "1.4*") and for the aft bulkhead arm. These cells are `unresolved` until the page image is checked.
+| A41-R | Spinner installation, propeller | 0550320 | 2.0* | -41.4* |
+| | Spinner dome assy | 0550236-8 | 1.2 | -43.1 |
+| | Fwd spinner bulkhead | 0550321-4 | 0.4 | -40.8 |
+| | Aft spinner bulkhead | 0550321-10 | 0.4 | -37.3 |
 
 TCDS P-910, page 1, row 1C160/DTM, verified against the rendered page:
 
@@ -132,9 +131,9 @@ The remaining differences are 6–13 mm, within what centres of mass of a dished
 
 **Open items, in priority order**
 1. ~~Cessna P696-12 propeller and spinner figure.~~ Done 2026-12-05: Figure 64 gives the parts, the stack order and the screw count (register `cessna-p696-12-propeller-64`). It does not dimension the dome or the bolts. *Still blocks:* bolt length (McCauley A2513-38 data or Dwg C-4518) and dome shape (photos with scale).
-2. **Render POH page 6-16.** Settle the A41-R weights and the aft bulkhead arm, which the text extraction garbled.
-3. **McCauley Drawing C-4518**, the installation drawing: spacer thickness, dowel and counterbore pattern, bolt torque. Not found online so far. *Upgrades* the spacer and hub split from `reconstructed`.
-4. ~~`firewall_x` revision to about −823 mm.~~ Withdrawn: the station check now includes the 74414 ring-gear support and agrees within 6–13 mm. **New:** the nosebowl front face (`nose_x` = +62, `derived` only as a minimum clearance to the ring gear) sits about 54 mm aft of the spinner skirt. On the real aircraft the gap is small. The cowl nose stations should be revisited before the installation assembly; see the verification section.
+2. ~~Render POH page 6-16.~~ Done 2026-12-05 (issue #46): A41-R weights and arms read directly from rendered page 6-16 (`2.0* lb @ -41.4* in`; dome `0550236-8` `1.2 lb @ -43.1 in`; fwd bulkhead `0550321-4` `0.4 lb @ -40.8 in`; aft bulkhead `0550321-10` `0.4 lb @ -37.3 in`).
+3. **McCauley Drawing C-4518**, the installation drawing: spacer thickness, dowel and counterbore pattern, bolt torque (note: Cessna `D2065-3-13` §13-5 gives 540–560 lb-in / 45–46.5 lb-ft). Not found online so far. *Upgrades* the spacer and hub split from `reconstructed`.
+4. ~~Nosebowl gap (`nose_x` = +62 -> 54.8 mm gap) and cowling stand-in spinner.~~ Done 2026-12-05 (issue #46): moved `nose_x` to `+103.0 mm` using Cessna `SB08-53-01` Fig. 3 Sheet 3 Detail C (`0.50–0.60 in` nose-cap to aft-spinner-bulkhead gap, similar-model 172R/172S reference) and dropped the cowling's stand-in spinner. Realized axial gap is `13.80 mm` (`0.543 in`).
 5. **Blade planform:** photos of a 1C160 DTM blade with a scale reference, or McCauley blade data. *Affects* appearance only.
 
 ## Model (2026-12-05)
@@ -150,14 +149,16 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 
 | Station | X (mm) |
 | --- | --- |
-| Crank flange front | 34.00 |
+| Crank flange back / front (O-320-D2J 0.38 in) | 24.35 / 34.00 |
+| Flange bushings (`LW-18817-S` / `LW-18815-S`) | 20.32 / 50.00 |
 | 74414 support face = spacer aft face | 56.08 |
+| C172P nosebowl front face (`nose_x`) | 103.00 |
 | Spacer front = aft bulkhead | 141.81 |
 | Hub aft / front | 143.41 / 230.72 |
 | Bolt heads, forward | 241.54 |
-| Dome skirt / tip | 116.8 / 446.8 |
+| Dome skirt / tip | 116.80 / 446.81 |
 
-**Bolts thread into the flange bushings.** Figure 64 lists no nuts. The engine model's drive bushings carry a 7/16-20 internal thread (about 10.0 mm bore, 11.11 mm counterbore at the front). The modelled bolt is a 7/16 in shank to the bushing front face (from `X_PROP_FLANGE_BACK` + Dim B), then a 0.3797 in minor-diameter core for an `illustrative` 16.7 mm (1.5 D) engagement. Length under the head comes out at about 200 mm, a consequence of the stack, not a claim.
+**Bolts thread into the flange bushings.** Figure 64 lists no nuts. The engine model's drive bushings carry a 7/16-20 internal thread (about 10.0 mm bore, 11.11 mm counterbore at the front). The modelled bolt is a 7/16 in shank to the bushing front face (from `X_PROP_FLANGE_BACK` + Dim B), then a 0.3797 in minor-diameter core for an `illustrative` 16.7 mm (1.5 D) engagement. Length under the head comes out at about 200.6 mm, a consequence of the stack, not a claim.
 
 **Blades.** The blades follow a helix of the documented 57 in pitch (17.9° at 0.75 R) and turn about +X with `CRANK_ROTATION_SIGN`. The leading edge leads the rotation and the cambered face points forward. The planform is `illustrative`.
 
@@ -179,34 +180,41 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 
 ## Verification and reflection
 
-`python scripts/check_c172p_propeller.py <out>` (in CI as `c172p-propeller`, without export). Run at commit 3f18769 (270 s):
-- **Validity:** 19 solids valid; STEP round trip and GLB export pass.
+`python scripts/check_c172p_propeller.py <out>` (in CI as `c172p-propeller`, without export). Re-verified on 2026-12-05 (issue #46) against the O-320-D2J `0.38 in` crank flange / `LW-18817-S` / `LW-18815-S` bushings and updated `nose_x = +103.0 mm` cowling:
+- **Validity:** 19 propeller/spinner solids valid; STEP round trip and GLB export pass.
 - **Dimensions:**
-  - hub plus spacer 173.037 mm = 6-13/16 in;
-  - bolt circle 120.65 mm on all six = engine `prop_flange_bcd`;
-  - tip radius 952.5 mm = 75 in / 2;
-  - spacer aft face = support face (56.08);
-  - bolt length under the head 200.6 mm.
+  - hub plus spacer `173.037 mm` = `6-13/16 in`;
+  - bolt circle `120.65 mm` on all six = engine `prop_flange_bcd`;
+  - O-320-D2J flange thickness `9.652 mm` (`0.38 in`, `X = [24.348, 34.000] mm`);
+  - all 6 D2J bushings (`prop_bushing_A_LW-18817-S` + 5× `LW-18815-S`) span `X = [20.318, 50.002] mm` with uniform `16.70 mm` bolt thread engagement (`8.95 mm` aft margin to flange back);
+  - tip radius `952.5 mm` = `75 in / 2`;
+  - spacer aft face = support face (`56.08 mm`);
+  - bolt length under the head `200.6 mm`.
 - **Interference:**
-  - inside the group: 63 pairs, 0 overlaps (also 0 in the exploded pose);
-  - against crankshaft, bushings, expansion plug, 74414 support and ring, crankcase, starter and alternator at crank 0°: 18 pairs after the bounding-box screen, 0 overlaps;
-  - against the fixed cowling (stand-in spinner excluded) at 0–345° in 15° steps: 204 pairs, 0 overlaps.
+  - inside the group: `63` pairs, `0` overlaps;
+  - against O-320-D2J crankshaft (`13B47020`), `LW-18817-S`/`LW-18815-S` bushings, expansion plug, `74414` support and `72566` ring, crankcase, starter and alternator at crank 0° (`25` engine parts): `18` pairs after bounding-box screen, `0` overlaps;
+  - against the fixed updated cowling (`nose_x = +103.0 mm`, stand-in spinner removed) at `0–345°` in `15°` steps: `204` pairs, `0` overlaps.
 - **Clearances (mm):**
-  - blade to nosebowl, axial: 74.1;
-  - dome skirt to nosebowl: 54.8;
-  - dome to blade: 8.2;
-  - forward bulkhead to blade: 14.5;
-  - aft bulkhead to blade: 0.58 (tight; illustrative geometry on both sides).
-- **Visual QA:** `scripts/qa_verify.py` with Fig. 64 as the reference panel. The figure is an exploded sketch, so the comparison confirms the parts and their order only.
-- **Archive:** Drive `Powerplants/Cessna 172P 17274010 – O-320-D2J/2026-12-05 C172P propeller and spinner/` (`1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM`). IDs and hashes are in `drive_manifest.json` under `propeller_and_spinner_exports`. The current exports are the `_v2` GLB and STEP (19 parts); the first 17-part exports are kept, renamed `SUPERSEDED`. The QA sheets show the 17-part model before the dowels and the open notches.
+  - `cowl_max_x`: `103.00`;
+  - blade to nosebowl, axial: `33.12` (was `74.1` before moving nosebowl forward);
+  - dome skirt to nosebowl, axial: **`13.80`** (`0.543 in`, centered in `SB08-53-01`'s `0.50–0.60 in` spec; was `54.8`);
+  - dome to blade: `8.21`;
+  - forward bulkhead to blade: `14.47`;
+  - aft bulkhead to blade: `0.58` (tight; illustrative geometry on both sides).
+- **Baked Animation & Video (2026-12-05, `scripts/bake_c172p_propeller_motion.py`):**
+  - 49-solid front-stack web GLB (`c172p-17274010-propeller-front-stack-animated.glb`, `2.33 MiB` decoded / `1.24 MiB` gzipped; `verify_4212_export.py` `errors: []`) with three verified baked glTF clips (`operating-cycle` 6 s / 33 moving parts; `exploded` 10 s / 36 moving parts / 7 IPC Fig. 64 stages + bolt unthreading + parted cowling exposing the D2J `0.38 in` flange & bushings; `reassembly` 10 s / 36 moving parts).
+  - Reopened baked GLB rendered to 6 QA keyframes + 2×3 contact sheet (`1ESGrUnZX3FTPiRxCcz69t5SSdHS1ZTBm`) and a 24 s 1280×720 H.264 MP4 video (`1-FiHjanUYOwJGSoYeXc3DRgsgMTT2Jpr`, `2.37 MB`).
+- **Archives:**
+  - Standalone propeller exports (issue #44): Drive `Powerplants/Cessna 172P 17274010 – O-320-D2J/2026-12-05 C172P propeller and spinner/` (`1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM`).
+  - Front-stack animated GLB, contract, video & QA renders (issue #46): Drive `Powerplants/Cessna 172P 17274010 – O-320-D2J/2026-12-05 Issue 46 Front Stack and Propeller Animation/` (`17Zz_FJkkQe-WStAS9sUeOqb_PJIsYkn3`). IDs and SHA-256 hashes are recorded in `drive_manifest.json`.
 
 **Not checked:**
 - ground clearance (no ground line in the engine frame);
-- the operating, exploded and reassembly clips (installation follow-up);
-- blade fidelity against photos.
+- blade fidelity against photos;
+- full powerplant installation animation combining the 554-solid engine internals, baffles, and propeller into one single web bundle (the front-stack animated GLB covers the propeller, spinner, spacer, ring gear, O-320-D2J crankshaft, and cowling).
 
-**Findings for other work** (both in issue #46):
-1. **Nosebowl gap.** The dome skirt sits 54.8 mm forward of the nosebowl (`nose_x` = +62). The real gap is small, so the cowl nose stations are probably too far aft. `nose_x` was `derived` only as a minimum clearance to the ring gear. The cowling's stand-in spinner (`spinner_backplate_x` = 68) is superseded by this module and should be dropped from the installation.
-2. **Engine model.** `standalone_o320_d2j_parts` builds the IO-320-B1A crankshaft: 0.27 in flange; 72063/4/5-S bushings, B and E ending at X 38.4. The O-320-D2J interfaces declare a 0.38 in flange with LW-18817-S / LW-18815-S bushings. The propeller uses the D2J datums. The checks pass against the B1A crank actually built, but the engine should build its own flange.
+**Issue #46 resolutions (2026-12-05):**
+1. **Nosebowl gap resolved:** `nose_x` moved from `+62.0 mm` to `+103.0 mm` (13.80 mm / 0.54 in axial gap to the `0550236-8` dome skirt per `SB08-53-01` Fig. 3 Sheet 3 Detail C) and the cowling's stand-in spinner (`spinner_backplate_x`, `spinner_length`) dropped.
+2. **O-320-D2J crank flange & bushings resolved:** `standalone_engine.py` and `check_c172p_propeller.py` now build the `0.38 in` (`9.652 mm`) D2J flange and 6 `LW-18817-S`/`LW-18815-S` bushings ending uniformly at `X = +50.002 mm`, while IO-320-B1A remains 100% volume/bbox-identical.
 
-**Reflection.** Cross-check positions against the weight-and-balance arms; they are an independent measurement of where parts sit. The first pass disagreed by a consistent 30–35 mm and pointed at the firewall datum. The real cause was a part left out of the stack, the ring-gear support. Before blaming a datum, list every part between the two faces being compared.
+**Reflection.** Cross-check positions against the weight-and-balance arms; they are an independent measurement of where parts sit. The first pass disagreed by a consistent 30–35 mm and pointed at the firewall datum. The real cause was a part left out of the stack, the ring-gear support. Before blaming a datum, list every part between the two faces being compared. Similarly, when baking exploded animations, compute axial travel from each solid's actual bounding-box extents (e.g., the dished `74414` ring-gear support extends 88.2 mm aft to `X = -32.12 mm`) and always visually inspect close-up reopened-GLB keyframes to verify mating features are fully clear.
