@@ -407,11 +407,86 @@ def _build_oblique_flying_web(
     return web
 
 
-def _build_revolved_front_nose(x_fl_b: float = I.X_PROP_FLANGE_BACK) -> bd.Part:
+# ---------------------------------------------------------------------------
+# Variant flange values (plain tuples, so `@memo` can key them by value)
+# ---------------------------------------------------------------------------
+
+# (x_front, x_back, od, bcd, pilot_od, bore_id, pilot_protrusion, bushing_id)
+FlangeValues = tuple[float, float, float, float, float, float, float, float]
+# (loc, part_no, clock_cw_from_pin1_deg, od, dim_b_len)
+BushingValues = tuple[tuple[str, str, float, float, float], ...]
+
+# Crank-body stations the forging shares with the IO-320-B1A: a variant whose interfaces
+# give different values needs its own forging model, so build_crankshaft refuses it.
+_SHARED_BODY_STATIONS = (
+    "X_FRONT_MAIN_END", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_CENTER_MAIN_START",
+    "X_CENTER_MAIN_END", "X_REAR_MAIN_START", "X_REAR_MAIN_END", "X_REAR_PILOT_SEAT",
+    "X_CRANK_GEAR_HUB_AFT", "X_CYL1", "X_CYL2", "X_CYL3", "X_CYL4",
+)
+_SHARED_BODY_SPEC = ("crank_radius", "crankpin_dia", "crankpin_width", "main_journal_dia")
+
+
+def flange_values(interfaces=I, spec=S) -> FlangeValues:
+    """Prop-flange values of a variant: each from its interfaces/spec, else the IO-320-B1A's.
+
+    Honoured: X_PROP_FLANGE_FRONT/BACK, prop_flange_od, prop_flange_bcd, prop_flange_pilot_od,
+    prop_flange_bore_id, prop_flange_pilot_protrusion and the bushing thread ID
+    (`prop_bushing_id`, else `prop_bolt_dia`). A field the variant spec does not define
+    falls back to the IO-320-B1A value.
+    """
+    def pick(name: str) -> float:
+        return float(getattr(spec, name, getattr(S, name)))
+
+    bushing_id = getattr(spec, "prop_bushing_id", None)
+    if bushing_id is None:
+        bushing_id = getattr(spec, "prop_bolt_dia", S.prop_bushing_id)
+    return (
+        float(interfaces.X_PROP_FLANGE_FRONT),
+        float(interfaces.X_PROP_FLANGE_BACK),
+        pick("prop_flange_od"),
+        pick("prop_flange_bcd"),
+        pick("prop_flange_pilot_od"),
+        pick("prop_flange_bore_id"),
+        pick("prop_flange_pilot_protrusion"),
+        float(bushing_id),
+    )
+
+
+def bushing_values(bushings) -> BushingValues:
+    """`PropFlangeBushingSpec` rows as plain tuples (loc, part_no, clock, od, dim_b_len)."""
+    return tuple(
+        (str(b.loc), str(b.part_no), float(b.clock_cw_from_pin1_deg), float(b.od), float(b.dim_b_len))
+        for b in bushings
+    )
+
+
+_B1A_FLANGE: FlangeValues = flange_values(I, S)
+_B1A_BUSHINGS: BushingValues = bushing_values(I.PROP_FLANGE_BUSHINGS)
+
+
+def _check_shared_body(interfaces, spec) -> None:
+    """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
+    for name in _SHARED_BODY_STATIONS:
+        theirs = getattr(interfaces, name, None)
+        if theirs is not None and abs(float(theirs) - float(getattr(I, name))) > 1e-6:
+            raise ValueError(
+                f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "
+                f"IO-320-B1A forging ({getattr(I, name)}); this builder only varies the prop flange"
+            )
+    for name in _SHARED_BODY_SPEC:
+        theirs = getattr(spec, name, None)
+        if theirs is not None and abs(float(theirs) - float(getattr(S, name))) > 1e-6:
+            raise ValueError(
+                f"build_crankshaft: spec.{name}={theirs} differs from the IO-320-B1A forging "
+                f"({getattr(S, name)}); this builder only varies the prop flange"
+            )
+
+
+def _build_revolved_front_nose(flange: FlangeValues = _B1A_FLANGE) -> bd.Part:
     """Revolved front nose matching Overhaul Manual `60294-7 Fig 7-12 / 7-13 / 7-17` & real photos:
 
     - Prominent `19.5 mm` thin-walled hollow Type-2 pilot sleeve (`Ø57.15 mm` OD / `Ø50.80 mm` ID).
-    - Flat Type-2 prop flange (`Ø152.4 mm`, `0.27"` on IO-320-B1A or `0.38"` on O-320-D2J via `x_fl_b`)
+    - Flat Type-2 prop flange (`Ø152.4 mm`, `0.27"` on IO-320-B1A or `0.38"` on O-320-D2J via `flange`)
       with crisp **`1.8 mm x 45°`** concentric outer perimeter front bevel (`clean_fig04_flange_only.png`, `Fig 7-12`).
     - Exact `0.50 in` (`12.7 mm`) concave rear flange fillet (`Fig 7-13`) into satin lathe-turned
       `Ø62.4 mm` forward seal neck.
@@ -419,11 +494,11 @@ def _build_revolved_front_nose(x_fl_b: float = I.X_PROP_FLANGE_BACK) -> bd.Part:
       integral oil-slinger lips (`OD = 82.6 mm`, `X = -11.5..-20.5`) -> smooth `R1.8 mm` fillet into
       `114 mm` mirror-ground front main journal.
     """
-    x_fl_f = I.X_PROP_FLANGE_FRONT                      # +34.0
-    x_hub_f = x_fl_f + S.prop_flange_pilot_protrusion   # +53.5 (19.5 mm hollow Type-2 pilot!)
-    r_hub_o = S.prop_flange_pilot_od / 2.0              # 28.575
-    r_hub_i = S.prop_flange_bore_id / 2.0               # 25.400
-    r_fl = S.prop_flange_od / 2.0                       # 76.200
+    x_fl_f, x_fl_b, fl_od, _bcd, pilot_od, bore_id, pilot_protrusion, _bushing_id = flange
+    x_hub_f = x_fl_f + pilot_protrusion                 # +53.5 (19.5 mm hollow Type-2 pilot!)
+    r_hub_o = pilot_od / 2.0                            # 28.575
+    r_hub_i = bore_id / 2.0                             # 25.400
+    r_fl = fl_od / 2.0                                  # 76.200
     r_neck = 31.2                                       # Ø62.4 mm forward seal neck
     r_slinger = 41.3                                    # Ø82.6 mm machined steel oil slinger lips
     r_groove = 32.0                                     # Deep machined slinger groove floor
@@ -726,8 +801,8 @@ def _style_crankshaft_faces(body: bd.Part) -> None:
 
 @memo
 def _build_forged_crankshaft_solid(
-    x_fl_b: float = I.X_PROP_FLANGE_BACK,
-    bushings: tuple = I.PROP_FLANGE_BUSHINGS,
+    flange: FlangeValues = _B1A_FLANGE,
+    bushings: BushingValues = _B1A_BUSHINGS,
 ) -> bd.Part:
     """Build the monolithic forged + ground 4340 steel crankshaft solid (`75008`)."""
     r_main = S.main_journal_dia / 2.0
@@ -736,7 +811,7 @@ def _build_forged_crankshaft_solid(
     R = S.crank_radius
 
     # 1. Revolved front nose + long front main journal
-    nose = _build_revolved_front_nose(x_fl_b)
+    nose = _build_revolved_front_nose(flange)
 
     # 2. Proud circular ground front thrust collar on Cheek 1 (Ø75 mm x 1.4 mm proud, chamfered rim)
     x_thr_f = I.X_FRONT_MAIN_END + 1.4
@@ -848,13 +923,14 @@ def _build_forged_crankshaft_solid(
     cuts: list[bd.Part] = []
 
     # (a) 6 Prop Flange Bushing Bores + Tucked Circular Timing Index Hole (SI-1098Q & Fig 4 inset!)
-    r_bcd = S.prop_flange_bcd / 2.0
-    for b in bushings:
-        by, bz = _bushing_yz(b.clock_cw_from_pin1_deg, r_bcd)
-        cuts.append(C.cyl_x(x_fl_b - 3.0, I.X_PROP_FLANGE_FRONT + 3.0, b.od, by, bz))
+    x_fl_f, x_fl_b = flange[0], flange[1]
+    r_bcd = flange[3] / 2.0
+    for _loc, _part_no, clock_deg, od, _len in bushings:
+        by, bz = _bushing_yz(clock_deg, r_bcd)
+        cuts.append(C.cyl_x(x_fl_b - 3.0, x_fl_f + 3.0, od, by, bz))
     # Crisp circular through-hole tucked closely inboard of indexed Bushing A (2.25 mm solid steel bridge!)
     iy, iz = _bushing_yz(0.0, r_bcd - 14.4)
-    cuts.append(C.cyl_x(x_fl_b - 3.0, I.X_PROP_FLANGE_FRONT + 3.0, 7.2, iy, iz))
+    cuts.append(C.cyl_x(x_fl_b - 3.0, x_fl_f + 3.0, 7.2, iy, iz))
 
     # (b) 4 Full-Through Circular Hollow Crankpin Lightening Bores (Ø1.00 in = 25.4 mm -> ~3.0x wall ratio!)
     pin_bore_d = S.crankpin_bore_id
@@ -932,9 +1008,8 @@ def _build_forged_crankshaft_solid(
 # ---------------------------------------------------------------------------
 
 def _build_prop_flange_bushings(
-    x_fl_b: float = I.X_PROP_FLANGE_BACK,
-    bushings: tuple = I.PROP_FLANGE_BUSHINGS,
-    prop_bushing_id: float = S.prop_bushing_id,
+    flange: FlangeValues = _B1A_FLANGE,
+    bushings: BushingValues = _B1A_BUSHINGS,
 ) -> list[bd.Part]:
     """Exact SI-1098Q Table 1 & 2 hardened press-fit drive bushings.
 
@@ -949,19 +1024,19 @@ def _build_prop_flange_bushings(
     the bright lathe-turned prop flange (`machined_steel`), with internal thread-relief lead-in step!
     """
     parts: list[bd.Part] = []
-    r_bcd = S.prop_flange_bcd / 2.0
+    x_fl_b, r_bcd, prop_bushing_id = flange[1], flange[3] / 2.0, flange[7]
     head_t = 4.0  # Prominent pressed rear retaining collar behind flange (Fig 4!)
     clr = 0.04
 
-    for b in bushings:
-        by, bz = _bushing_yz(b.clock_cw_from_pin1_deg, r_bcd)
-        r_od = b.od / 2.0 - clr
+    for loc, part_no, clock_deg, od, dim_b_len in bushings:
+        by, bz = _bushing_yz(clock_deg, r_bcd)
+        r_od = od / 2.0 - clr
         r_head = r_od + 3.5
         r_id = prop_bushing_id / 2.0 - 0.55     # 7/16-20 minor thread bore (5.00 mm)
         r_lead = r_id + 0.55                    # Thread-relief lead-in bore at front entrance
         x_rear = x_fl_b - head_t - 0.03
         x_seat = x_fl_b - 0.03
-        x_tip = x_fl_b + b.dim_b_len
+        x_tip = x_fl_b + dim_b_len
 
         prof = [
             (x_rear, r_id),
@@ -977,16 +1052,16 @@ def _build_prop_flange_bushings(
             (x_tip - 3.2, r_id),
         ]
         bush = C.revolve_x(prof).moved(bd.Location((0.0, by, bz)))
-        assert C.is_sound(bush), f"bushing {b.loc} unsound"
-        M.style(bush, f"prop_bushing_{b.loc}_{b.part_no}", "dark_steel")
+        assert C.is_sound(bush), f"bushing {loc} unsound"
+        M.style(bush, f"prop_bushing_{loc}_{part_no}", "dark_steel")
         parts.append(bush)
     return parts
 
 
-def _build_front_expansion_plug(x_fl_b: float = I.X_PROP_FLANGE_BACK) -> bd.Part:
+def _build_front_expansion_plug(flange: FlangeValues = _B1A_FLANGE) -> bd.Part:
     """STD-1211 2.00 in domed expansion plug seated DEEP inside the hollow Type-2 pilot bore."""
-    x_seat = x_fl_b - 3.5
-    r_plug = S.prop_flange_bore_id / 2.0 - 0.08
+    x_seat = flange[1] - 3.5
+    r_plug = flange[5] / 2.0 - 0.08
     with bd.BuildSketch(bd.Plane.XY) as sk:
         with bd.BuildLine():
             p0 = (x_seat, 0.0)
@@ -1303,23 +1378,24 @@ def build_crankshaft(
 
     Defaults to IO-320-B1A (`75012`, 0.27 in flange, `72065-S`/`72064-S`/`72063-S` bushings).
     Pass `interfaces` and `spec` (e.g. `engines.lycoming_o320_d2j.interfaces` and `.spec.S`)
-    to build variant-specific flange thickness and SI-1098Q drive bushings.
+    to build a variant's prop flange. Only the flange varies: the values `flange_values()`
+    lists, plus the variant's `PROP_FLANGE_BUSHINGS` and `CRANK_ROTATION_SIGN`. The crank
+    body (journals, cheeks, throws, rear gear) is the shared IO-320-B1A forging, and a
+    variant whose body stations differ is refused rather than built at B1A positions.
+
+    `label` defaults to the interfaces module's `CRANKSHAFT_LABEL` when it defines one,
+    else `io320_b1a_crankshaft_75012` for the B1A and `lycoming_crankshaft` otherwise.
     """
     iface = I if interfaces is None else interfaces
     sp = S if spec is None else spec
-    x_fl_b = iface.X_PROP_FLANGE_BACK
-    bushings = iface.PROP_FLANGE_BUSHINGS
-    if hasattr(sp, "prop_bushing_id"):
-        bushing_id = sp.prop_bushing_id
-    elif hasattr(sp, "prop_bolt_dia"):
-        bushing_id = sp.prop_bolt_dia
-    else:
-        bushing_id = S.prop_bushing_id
+    _check_shared_body(iface, sp)
+    flange = flange_values(iface, sp)
+    bushings = bushing_values(iface.PROP_FLANGE_BUSHINGS)
 
     children: list[bd.Shape] = [
-        _build_forged_crankshaft_solid(x_fl_b, bushings),
-        _build_front_expansion_plug(x_fl_b),
-        *_build_prop_flange_bushings(x_fl_b, bushings, bushing_id),
+        _build_forged_crankshaft_solid(flange, bushings),
+        _build_front_expansion_plug(flange),
+        *_build_prop_flange_bushings(flange, bushings),
         _build_rear_dowel(),
     ]
     if include_rear_gear:
@@ -1329,7 +1405,8 @@ def build_crankshaft(
     if abs(crank_deg) > 1e-6:
         children = [c.rotate(bd.Axis.X, iface.CRANK_ROTATION_SIGN * crank_deg) for c in children]
 
-    compound_label = label or ("io320_b1a_crankshaft_75012" if interfaces is None else "lycoming_crankshaft")
+    default_label = "io320_b1a_crankshaft_75012" if iface is I else "lycoming_crankshaft"
+    compound_label = label or getattr(iface, "CRANKSHAFT_LABEL", default_label)
     return bd.Compound(label=compound_label, children=children)
 
 

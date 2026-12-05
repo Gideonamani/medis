@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import unittest
 
 from core.evidence import EvidenceStatus
@@ -11,6 +12,8 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_INDUCTION,
     C172P_OIL_COOLER,
 )
+
+HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
 
 
 class C172PHousingSpecTest(unittest.TestCase):
@@ -59,6 +62,17 @@ class C172PHousingSpecTest(unittest.TestCase):
         gap_mm = x_dome_base - C172P_COWLING["nose_x"].value
         self.assertGreaterEqual(gap_mm, 12.70, f"Nosebowl-to-spinner gap {gap_mm:.2f} mm below 0.50 in")
         self.assertLessEqual(gap_mm, 15.24, f"Nosebowl-to-spinner gap {gap_mm:.2f} mm above 0.60 in")
+
+    @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
+    def test_nose_x_derived_from_spinner_stack_and_loft_ends_on_it(self) -> None:
+        """nose_x is derived from the spinner stack and the gap claim, and the cowl loft ends on it."""
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as PROP
+
+        realized = PROP.X_DOME_BASE - H.NOSE_X
+        self.assertAlmostEqual(realized, H.NOSEBOWL_TO_SPINNER_GAP, places=2)
+        self.assertAlmostEqual(H.NOSE_X, C172P_COWLING["nose_x"].value, places=6)
+        self.assertEqual(H.COWL_STATIONS[-1].x, H.NOSE_X)
 
     def test_documented_8406r_oil_cooler_and_oil_door_sizes(self) -> None:
         self.assertAlmostEqual(C172P_OIL_COOLER["cooler_height"].value, 7.75 * 25.4, places=2)

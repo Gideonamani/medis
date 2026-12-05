@@ -190,7 +190,15 @@ def _divider():
     return [bracket, *parts]
 
 
-def _ring_on_crank(fit):
+def _ring_on_crank(fit, crank_deg: float = 0.0, bushings=None):
+    """74414 support + 72566 ring gear bolted to the crank flange, turned with the crank.
+
+    The support is clamped between the crank flange and the propeller spacer and its
+    bores sit over the drive bushings, so it turns with the crankshaft. Pass the same
+    ``crank_deg`` given to ``build_crankshaft`` (rotation ``CRANK_ROTATION_SIGN *
+    crank_deg`` about +X) and the engine's ``PROP_FLANGE_BUSHINGS`` so the bores line
+    up with the bushings at every pose.
+    """
     model = starter_ring_gear.build_ring()
     # Remove the archived draft hub hole pattern and recut the installed support
     # with a clean hub land on the engine's indexed Type 2 prop flange stations.
@@ -201,12 +209,12 @@ def _ring_on_crank(fit):
     aft_lip = C.cyl_along((0, 0, -26), (0, 0, -18.2), 196)
     bores = [aft_lip, C.cyl_along((0, 0, 45), (0, 0, 72), 62.0),
              C.cyl_along((0, 0, -26), (0, 0, 48), S.prop_flange_od + .6)]
-    for bushing in I.PROP_FLANGE_BUSHINGS:
+    for bushing in (I.PROP_FLANGE_BUSHINGS if bushings is None else bushings):
         angle = radians(bushing.clock_cw_from_pin1_deg)
         radius = S.prop_flange_bcd / 2
         u, v = -radius * sin(angle), -radius * cos(angle)
         bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
-    installed = bd.Pos(X=fit.ring_origin_x) * bd.Rot(Y=90)
+    installed = bd.Rot(X=I.CRANK_ROTATION_SIGN * crank_deg) * bd.Pos(X=fit.ring_origin_x) * bd.Rot(Y=90)
     return [
         _part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),
         _part(ring.moved(installed), "72566_149_tooth_visual_ring", Palette.GEAR_STEEL),

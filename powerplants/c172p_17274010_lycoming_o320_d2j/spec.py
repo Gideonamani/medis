@@ -49,7 +49,7 @@ C172P_BAFFLES = {
 C172P_COWLING = {
     "firewall_x": mm_claim("firewall_x", -790.0, EvidenceStatus.RECONSTRUCTED, "C172P engine-frame firewall plane (powerplants/layouts.py; aligns POH Sec. 6 arms)"),
     "nosebowl_to_spinner_gap": in_claim("nosebowl_to_spinner_gap", 0.55, EvidenceStatus.RECONSTRUCTED, "Midpoint of 0.50-0.60 in nose-cap-to-aft-spinner-bulkhead gap in Cessna SB08-53-01 Fig. 3 Detail C (172R/172S similar-model family reference; D2065-3-13 Fig. 11-1 shows the same tight fit on 172P without a dimension)"),
-    "nose_x": mm_claim("nose_x", 103.0, EvidenceStatus.DERIVED, "0552019-6/-25 nosebowl front face: X_DOME_BASE (+116.81 mm) minus 0.54 in (13.81 mm) gap per SB08-53-01 Fig. 3 Detail C (0.50-0.60 in range); centers C-4516 spacer in nosebowl opening and clears 74414 ring gear (+56.1 mm)"),
+    # "nose_x" is derived from the spinner stack and the gap claim below C172P_PROPELLER.
     "spinner_cutout_dia": in_claim("spinner_cutout_dia", 10.24, EvidenceStatus.RECONSTRUCTED, "Nosebowl circular spinner boss opening (260.1 mm) clearing 0550236-8 / 0550321-10 spinner and centering C-4516 spacer (SB08-53-01 Fig. 3 Detail C)"),
     "cowl_skin_t": mm_claim("cowl_skin_t", 2.8, EvidenceStatus.ILLUSTRATIVE, "Watertight CAD shell wall thickness for 0552162-24/-35 cowling halves (nominal 0.040-0.063 in sheet)"),
     "cowl_split_z": mm_claim("cowl_split_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Horizontal upper/lower cowling parting line through twin cooling inlets, Fig. 67A & N65107"),
@@ -72,28 +72,6 @@ C172P_COWLING = {
     "cooling_inlet_h": mm_claim("cooling_inlet_h", 96.0, EvidenceStatus.RECONSTRUCTED, "Nosebowl cooling inlet height, scaled from N65107 front view against the 260 mm spinner opening"),
     "oil_door_center_x": mm_claim("oil_door_center_x", -615.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 oil door fore-aft center ahead of firewall channel, Fig. 67A & N65107 + issue #37 crossing"),
 }
-
-
-# Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
-# One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
-# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware,
-# extending forward to nose_x = +103.0 mm (0.54 in behind the 0550236-8 spinner skirt / 0550321-10 rim).
-C172P_COWL_STATIONS_EVIDENCE = (
-    EvidenceStatus.RECONSTRUCTED,
-    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (+103.0 mm, SB08-53-01 gap) claims; production loft table unavailable",
-)
-C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
-    (-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
-    (-620.0, 492.0, 290.0, -486.0, 2.95, 2.50),
-    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.45),
-    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
-    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
-    (0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
-    (48.0, 332.0, 188.0, -442.0, 2.48, 2.38),
-    (80.0, 314.0, 179.0, -437.0, 2.42, 2.36),
-    (94.0, 303.0, 173.0, -433.0, 2.40, 2.35),
-    (103.0, 294.0, 168.0, -430.0, 2.38, 2.34),
-)
 
 
 # Propeller C161001-0310 (McCauley 1C160/DTM7557 + C-4516 spacer) and spinner 0550320.
@@ -138,6 +116,53 @@ C172P_PROPELLER = {
 # Blade planform (radius mm, chord mm, thickness/chord, camber/chord), root to tip.
 # One evidence tag covers the table: no McCauley blade data was found; the planform is a
 # generic fixed-pitch shape scaled to the 75 in diameter, the root a round-ish shank.
+# Nosebowl front face, derived from the propeller stack and the SB08-53-01 gap claim: the
+# 0550236-8 dome skirt / 0550321-10 rim sits at X_DOME_BASE (see c172p_propeller.py), and the
+# nosebowl stands nosebowl_to_spinner_gap behind it.
+def _derive_nose_x() -> float:
+    from engines.lycoming_o320_d2j.interfaces import X_PROP_FLANGE_FRONT
+
+    x_dome_base = (
+        X_PROP_FLANGE_FRONT
+        + C172P_PROPELLER["ring_support_land_t"].value
+        + C172P_PROPELLER["spacer_t"].value
+        - C172P_PROPELLER["aft_bulkhead_rim"].value
+    )
+    return round(x_dome_base - C172P_COWLING["nosebowl_to_spinner_gap"].value, 3)
+
+
+C172P_COWLING["nose_x"] = mm_claim(
+    "nose_x",
+    _derive_nose_x(),
+    EvidenceStatus.DERIVED,
+    "0552019-6/-25 nosebowl front face: X_DOME_BASE = X_PROP_FLANGE_FRONT + ring_support_land_t + "
+    "spacer_t - aft_bulkhead_rim, minus nosebowl_to_spinner_gap (0.55 in, SB08-53-01 Fig. 3 Detail C); "
+    "centers the C-4516 spacer in the nosebowl opening and clears the 74414 ring gear (+56.1 mm)",
+)
+
+
+# Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
+# One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
+# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware,
+# extending forward to nose_x (0.55 in behind the 0550236-8 spinner skirt / 0550321-10 rim).
+C172P_COWL_STATIONS_EVIDENCE = (
+    EvidenceStatus.RECONSTRUCTED,
+    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; production loft table unavailable",
+)
+C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+    (-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
+    (-620.0, 492.0, 290.0, -486.0, 2.95, 2.50),
+    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.45),
+    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
+    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
+    (0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
+    (48.0, 332.0, 188.0, -442.0, 2.48, 2.38),
+    (80.0, 314.0, 179.0, -437.0, 2.42, 2.36),
+    (94.0, 303.0, 173.0, -433.0, 2.40, 2.35),
+    (C172P_COWLING["nose_x"].value, 294.0, 168.0, -430.0, 2.38, 2.34),
+)
+
+
 C172P_BLADE_STATIONS_EVIDENCE = (
     EvidenceStatus.ILLUSTRATIVE,
     "Generic fixed-pitch planform scaled to the 1C160/DTM 75 in diameter; McCauley blade data and photos with scale not yet found (dossier 07 open item 5)",

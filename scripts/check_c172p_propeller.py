@@ -40,6 +40,8 @@ from scripts.cad_component_exports import export_component, interferences, valid
 STEM = "c172p_17274010"
 TOL = 0.01
 SWEEP = range(0, 360, 15)
+# Crank poses at which the turning 74414 ring-gear support is checked against the crank.
+TURNED_POSES = (30.0, 137.0)
 
 # Faces that touch by design: the clamped stack, the bolts in their holes and bores, the
 # dome skirt on the aft bulkhead rim. Zero-volume contact passes the exact check anyway; this
@@ -62,7 +64,7 @@ def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid]]:
         ).leaves
     )
     parts = list(crank)
-    parts += _ring_on_crank(PA30Fit())
+    parts += _ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS)
     case = crankcase.build_crankcase(include_hardware=False)
     parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
     parts += acc.build_o320_starter_motor()
@@ -87,10 +89,21 @@ def _dims(parts: dict[str, bd.Solid], support: bd.Solid, crank_parts: list[bd.So
     bushing_min_x = [round(p.bounding_box().min.X, 3) for p in bushings]
     bushing_max_x = [round(p.bounding_box().max.X, 3) for p in bushings]
     bolts = [parts[f"A2513-38_Propeller_Bolt_{i}"] for i in range(1, 7)]
-    bolt_engagements = [
-        round(b.bounding_box().max.X - bolt.bounding_box().min.X, 2)
-        for b, bolt in zip(bushings, bolts)
-    ]
+
+    def _yz(solid: bd.Solid) -> tuple[float, float]:
+        c = solid.bounding_box().center()
+        return c.Y, c.Z
+
+    # Pair each bolt with the bushing it threads into by position on the bolt circle,
+    # not by list order, so mixed bushing lengths are measured against the right bolt.
+    bolt_engagements = []
+    for b in bushings:
+        by, bz = _yz(b)
+        bolt = min(bolts, key=lambda s: math.hypot(_yz(s)[0] - by, _yz(s)[1] - bz))
+        offset = math.hypot(_yz(bolt)[0] - by, _yz(bolt)[1] - bz)
+        if offset > 1.0:
+            raise AssertionError(f"{b.label}: nearest bolt {bolt.label} is {offset:.2f} mm off its axis")
+        bolt_engagements.append(round(b.bounding_box().max.X - bolt.bounding_box().min.X, 2))
 
     out = {
         "hub_plus_spacer_mm": round(stack, 3),
@@ -146,7 +159,9 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     parts = {p.label: p for p in group.children}
     labels = validate_parts(group.children)
 
-    support = next(p for p in _ring_on_crank(PA30Fit()) if p.label.startswith("74414"))
+    support = next(
+        p for p in _ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS) if p.label.startswith("74414")
+    )
     engine, crank_parts = _engine_front_parts()
     report: dict = {"parts": sorted(labels), "dimensions": _dims(parts, support, crank_parts)}
 
@@ -158,6 +173,23 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     # The engine's rotating parts turn with the propeller, so the pair is checked once at 0 deg.
     res = interferences([(a, b) for a in group.children for b in engine])
     report["engine"] = {"crank_deg": 0.0, "parts": len(engine), **res}
+
+    # The 74414 support turns with the crank: check it against the crank and its bushings at
+    # turned poses too (the standalone engine is built at 30 deg).
+    turned_hits, turned_tested = [], 0
+    for deg in TURNED_POSES:
+        crank_t = []
+        for p in crank_parts:
+            t = p.rotate(bd.Axis.X, D2J_I.CRANK_ROTATION_SIGN * deg)
+            t.label = p.label
+            crank_t.append(t)
+        ring_t = _ring_on_crank(PA30Fit(), deg, D2J_I.PROP_FLANGE_BUSHINGS)
+        res_t = interferences([(a, b) for a in ring_t for b in crank_t])
+        turned_tested += res_t["pairs_tested"]
+        turned_hits += [[deg, *hit] for hit in res_t["overlaps_mm3"]]
+    report["ring_on_turned_crank"] = {
+        "crank_deg": list(TURNED_POSES), "pairs_tested": turned_tested, "overlaps_mm3": turned_hits,
+    }
 
     # The cowl is fixed: sweep the turning group past it.
     sweep_hits = []
@@ -200,7 +232,12 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
         reopened = export_component(group, output_dir, STEM, "propeller_and_spinner")
         report["step_roundtrip_parts"] = len(reopened.children)
 
-    ok = not internal["overlaps_mm3"] and not report["engine"]["overlaps_mm3"] and not sweep_hits
+    ok = (
+        not internal["overlaps_mm3"]
+        and not report["engine"]["overlaps_mm3"]
+        and not sweep_hits
+        and not turned_hits
+    )
     report["status"] = "pass" if ok else "fail"
     return report
 
@@ -214,5 +251,6 @@ if __name__ == "__main__":
     (args.output_dir / f"{STEM}_propeller_check.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: result[k] for k in ("status", "dimensions", "internal", "clearances_mm")}, indent=2))
     print("engine:", {k: result["engine"][k] for k in ("parts", "pairs_tested", "overlaps_mm3")})
+    print("ring on turned crank:", result["ring_on_turned_crank"])
     print("cowl sweep:", result["cowl_sweep"]["pairs_tested_after_bbox_screen"], result["cowl_sweep"]["overlaps_mm3"][:10])
     raise SystemExit(0 if result["status"] == "pass" else 1)
