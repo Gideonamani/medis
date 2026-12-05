@@ -152,7 +152,7 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 | Crank flange back / front (O-320-D2J 0.38 in) | 24.35 / 34.00 |
 | Flange bushings (`LW-18817-S` / `LW-18815-S`) | 20.32 / 50.00 |
 | 74414 support face = spacer aft face | 56.08 |
-| C172P nosebowl front face (`nose_x`) | 103.00 |
+| C172P nosebowl front face (`nose_x`, derived from the spinner stack and the 0.55 in gap) | 102.84 |
 | Spacer front = aft bulkhead | 141.81 |
 | Hub aft / front | 143.41 / 230.72 |
 | Bolt heads, forward | 241.54 |
@@ -216,5 +216,10 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 **Issue #46 resolutions (2026-12-05):**
 1. **Nosebowl gap resolved:** `nose_x` moved from `+62.0 mm` to `+103.0 mm` (13.80 mm / 0.54 in axial gap to the `0550236-8` dome skirt per `SB08-53-01` Fig. 3 Sheet 3 Detail C) and the cowling's stand-in spinner (`spinner_backplate_x`, `spinner_length`) dropped.
 2. **O-320-D2J crank flange & bushings resolved:** `standalone_engine.py` and `check_c172p_propeller.py` now build the `0.38 in` (`9.652 mm`) D2J flange and 6 `LW-18817-S`/`LW-18815-S` bushings ending uniformly at `X = +50.002 mm`, while IO-320-B1A remains 100% volume/bbox-identical.
+
+**PR #47 review fixes (2026-12-05, `check_c172p_propeller.py` re-run, `status: pass`):**
+1. `nose_x` is now derived in `spec.py` from the spinner stack and the `nosebowl_to_spinner_gap` claim (`116.805 − 13.970 = 102.835 mm`), and the last cowl loft station uses the same value. Realized gap `13.97 mm` = the `0.55 in` claim (was `13.81 mm` from a typed-in `103.0`); `cowl_max_x 102.84`, blade to nosebowl `33.28 mm`.
+2. The `74414` support turns with the crank (`_ring_on_crank(fit, crank_deg, bushings)`). New check `ring_on_turned_crank`: support against the D2J crank and bushings at `30°` and `137°`, `18` pairs, `0` overlaps.
+3. Bolt engagement pairs each bolt with the bushing on its own axis (nearest in Y/Z, at most `1 mm` off), not by list order: `16.70 mm` on all six.
 
 **Reflection.** Cross-check positions against the weight-and-balance arms; they are an independent measurement of where parts sit. The first pass disagreed by a consistent 30–35 mm and pointed at the firewall datum. The real cause was a part left out of the stack, the ring-gear support. Before blaming a datum, list every part between the two faces being compared. Similarly, when baking exploded animations, compute axial travel from each solid's actual bounding-box extents (e.g., the dished `74414` ring-gear support extends 88.2 mm aft to `X = -32.12 mm`) and always visually inspect close-up reopened-GLB keyframes to verify mating features are fully clear.

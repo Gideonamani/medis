@@ -150,7 +150,7 @@ def standalone_o320_d2j_parts(
             )
         for plug in _spark_plugs():
             parts.extend(flatten_compound_preserving_transforms(plug, "SparkPlug", seen))
-        for ring_part in _ring_on_crank(PA30Fit()):
+        for ring_part in _ring_on_crank(PA30Fit(), crank_deg, I_D2J.PROP_FLANGE_BUSHINGS):
             parts.extend(flatten_compound_preserving_transforms(ring_part, "StarterRing", seen))
         for ah_part in accessory_housing.accessory_housing_components():
             parts.extend(flatten_compound_preserving_transforms(ah_part, "AccHousing", seen))

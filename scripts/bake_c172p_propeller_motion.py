@@ -7,7 +7,7 @@ Assembles the verified Cessna 172P front stack (49 labelled solids):
   - `74414` starter ring-gear support + `72566` 149-tooth ring gear (2 solids)
   - McCauley `1C160/DTM7557` propeller, `C-4516` spacer, `0550320` spinner dome/bulkheads,
     2x `A2973-6` dowels, 6x `A1638-11` washers, 6x `A2513-38` bolts (19 solids)
-  - Cessna 172P Fig. 67A engine cowling at `nose_x = +103.0 mm` (13.81 mm / 0.54 in
+  - Cessna 172P Fig. 67A engine cowling at `nose_x = +102.84 mm` (13.97 mm / 0.55 in
     SB08-53-01 gap to the spinner skirt; 16 solids, no stand-in spinner)
 
 Bakes three real glTF 2.0 animation clips directly into the GLB (meeting
@@ -80,7 +80,8 @@ OP_DURATION = 6.0
 EXP_DURATION = 10.0
 
 # Non-intersecting axial (+X) and vertical (±Z) disassembly schedule in metres.
-# Every axial displacement leaves >= 44 mm clear gap between consecutive parts along +X.
+# Every axial displacement leaves >= 55 mm clear gap between consecutive parts along +X
+# (smallest measured: 56.5 mm, aft bulkhead to dowels; ring support and ring gear move as one).
 # Times are (t_start, t_end) within [0.0, EXP_DURATION].
 _UPPER_COWL_PREFIXES = (
     "0552162-24_",
@@ -106,7 +107,7 @@ def build_front_stack_compound() -> bd.Compound:
             0.0, interfaces=D2J_I, spec=D2J_S, label="o320_d2j_crankshaft_13B47020"
         ).leaves
     )
-    ring = _ring_on_crank(PA30Fit())
+    ring = _ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS)
     prop = list(P.build_c172p_propeller().children)
     cowl = list(build_c172p_cowling(door_open_deg=0.0).children)
 
@@ -154,7 +155,7 @@ def _explode_spec(name: str) -> tuple[tuple[float, float, float], float, float, 
     if name == "0550236-8_Spinner_Dome":
         return ((1.065, 0.0, 0.0), 0.0, 1.4, 0.0)
     if name.startswith("A2513-38_"):
-        # Unthread 4 full revolutions CCW (viewed from front) while translating +875 mm
+        # Unthread 4 full revolutions CCW seen from the front (+deg about +X) while translating +875 mm
         return ((0.875, 0.0, 0.0), 1.4, 3.2, 4.0)
     if name.startswith("A1638-11_"):
         return ((0.615, 0.0, 0.0), 2.5, 3.5, 0.0)
@@ -274,9 +275,9 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
             pos_eng = (t0[0] + delta[0] * u, t0[1] + delta[1] * u, t0[2] + delta[2] * u)
             trans_fwd.extend(_to_gltf_t(pos_eng))
             if abs(spin_turns) > 1e-9:
-                # Unthread CCW viewed from front (+X) -> negative rotation about +X
-                # (right-hand rule: +X points forward, so CW looking aft = -deg about +X,
-                #  CCW looking aft = +deg about +X -> standard right-hand thread backs out!)
+                # A right-hand thread backs out turning CCW as seen from its head, i.e. by
+                # someone in front of the propeller looking aft along -X. By the right-hand
+                # rule (thumb along +X, towards that viewer) CCW is a positive angle about +X.
                 spin_deg = +360.0 * spin_turns * u
                 q_spin = _q_axis_x(spin_deg)
                 rots_fwd.extend(_to_gltf_r(_qmul(q_spin, r0)))
@@ -351,7 +352,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
             f"Cessna 172P (serial 17274010) McCauley 1C160/DTM7557 propeller and 0550320 spinner "
             f"front-stack installation ({len(part_names)} labelled solids) mounted on the Lycoming "
             f"O-320-D2J 0.38 in (9.652 mm) crankshaft flange with LW-18817-S / LW-18815-S drive "
-            f"bushings and the updated Fig. 67A cowling (nose_x = +103.0 mm, 13.81 mm / 0.54 in "
+            f"bushings and the updated Fig. 67A cowling (nose_x = +102.84 mm, 13.97 mm / 0.55 in "
             f"SB08-53-01 gap to spinner skirt). Includes operating rotation, staged IPC Fig. 64 / "
             f"D2065-3-13 Sec. 13-4 propeller disassembly with bolt unthreading, and full reassembly."
         ),
@@ -376,7 +377,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
                             "720 deg (2 full revolutions) continuous rotation of the 75 in McCauley "
                             "1C160/DTM7557 propeller, 0550320 spinner, C-4516 spacer, 74414/72566 "
                             "starter ring gear, and O-320-D2J crankshaft inside the fixed 172P nosebowl "
-                            "(13.81 mm / 0.54 in spinner-to-nosebowl gap)."
+                            "(13.97 mm / 0.55 in spinner-to-nosebowl gap)."
                         ),
                     }
                 ],
@@ -386,7 +387,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
                 "label": "Exploded overview",
                 "loop": False,
                 "stages": [
-                    {"progress": 0, "label": "Installed", "note": "Propeller & spinner seated at 13.81 mm (0.54 in) ahead of the C172P nosebowl."},
+                    {"progress": 0, "label": "Installed", "note": "Propeller & spinner seated at 13.97 mm (0.55 in) ahead of the C172P nosebowl."},
                     {"progress": 14, "label": "1. Spinner dome removed", "note": "0550236-8 dome slides forward off blade roots via open skirt notches (14x AN525-832R7 screws removed)."},
                     {"progress": 35, "label": "2. Bolts unthreaded & washers removed", "note": "Six 7/16-20 A2513-38 bolts unthread from the D2J LW-18817-S / LW-18815-S bushings with A1638-11 washers."},
                     {"progress": 46, "label": "3. Forward bulkhead removed", "note": "0550321-4 forward spinner bulkhead lifts off the propeller hub front face."},
@@ -408,7 +409,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
                     {"progress": 54, "label": "4. Propeller seated on dowels", "note": "1C160/DTM7557 hub seats flush against the aft bulkhead."},
                     {"progress": 65, "label": "5. Forward bulkhead seated", "note": "0550321-4 forward spinner bulkhead aligns on the hub front face."},
                     {"progress": 86, "label": "6. Washers & bolts torqued", "note": "6x A1638-11 washers and A2513-38 bolts thread into the D2J bushings (540-560 lb-in per D2065-3-13 Sec. 13-5)."},
-                    {"progress": 100, "label": "7. Spinner dome installed", "note": "0550236-8 spinner dome closes over both bulkheads at 13.81 mm ahead of the nosebowl."},
+                    {"progress": 100, "label": "7. Spinner dome installed", "note": "0550236-8 spinner dome closes over both bulkheads at 13.97 mm ahead of the nosebowl."},
                 ],
             },
         ],

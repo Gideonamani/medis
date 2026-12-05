@@ -85,6 +85,8 @@ X_CRANK_GEAR_HUB_AFT = DATUMS.x_crank_gear_hub_aft
 
 CYLINDERS: dict[int, CylinderStation] = DATUMS.cylinders
 PROP_FLANGE_BUSHINGS: tuple[PropFlangeBushingSpec, ...] = DATUMS.prop_flange_bushings
+# Compound label build_crankshaft gives this engine's crankshaft assembly.
+CRANKSHAFT_LABEL = "o320_d2j_crankshaft_13B47020"
 
 WIDE_DECK_STUD_PATTERN: list[tuple[float, float, float]] = list(DATUMS.wide_deck_stud_pattern)
 THRU_STUD_BULKHEAD_XS: tuple[float, float, float] = DATUMS.thru_stud_bulkhead_xs
