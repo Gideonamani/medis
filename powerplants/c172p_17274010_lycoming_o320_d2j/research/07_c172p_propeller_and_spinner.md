@@ -211,7 +211,7 @@ The stack is placed from `X_PROP_FLANGE_FRONT` and the 74414 support only. The b
 **Not checked:**
 - ground clearance (no ground line in the engine frame);
 - blade fidelity against photos;
-- full powerplant installation animation combining the 554-solid engine internals, baffles, and propeller into one single web bundle (the front-stack animated GLB covers the propeller, spinner, spacer, ring gear, O-320-D2J crankshaft, and cowling).
+- the full installation animation is now in [08_c172p_installation_layered_exposition.md](08_c172p_installation_layered_exposition.md) (issue #49); the front-stack GLB and video here still carry the old `nose_x = 103.0` and need a re-bake.
 
 **Issue #46 resolutions (2026-12-05):**
 1. **Nosebowl gap resolved:** `nose_x` moved from `+62.0 mm` to `+103.0 mm` (13.80 mm / 0.54 in axial gap to the `0550236-8` dome skirt per `SB08-53-01` Fig. 3 Sheet 3 Detail C) and the cowling's stand-in spinner (`spinner_backplate_x`, `spinner_length`) dropped.
