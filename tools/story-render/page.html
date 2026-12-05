@@ -1,0 +1,211 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const q = new URLSearchParams(location.search);
+const W = Number(q.get("w") || 1280), H = Number(q.get("h") || 720);
+
+try {
+  const story = await (await fetch("/story.json")).json();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  document.body.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.9;
+
+  // Studio backdrop: vertical gradient behind everything.
+  const bg = document.createElement("canvas");
+  bg.width = 4; bg.height = 256;
+  const g = bg.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "#5d6b78"); grad.addColorStop(0.55, "#a9b4bd"); grad.addColorStop(1, "#d9dee2");
+  g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
+  const bgTex = new THREE.CanvasTexture(bg);
+  bgTex.colorSpace = THREE.SRGBColorSpace;
+  scene.background = bgTex;
+
+  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  key.position.set(3, 5, 2);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xdde8ff, 0.9);
+  rim.position.set(-4, 2, -3);
+  scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x50555a, 0.5));
+
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync("/model.glb");
+  scene.add(gltf.scene);
+
+  // One material per mesh, so each part can fade on its own.
+  const parts = [];
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = o.material.clone();
+    o.material.side = THREE.DoubleSide;
+    const layer = (o.userData && o.userData.layer) || (o.parent && o.parent.userData && o.parent.userData.layer) || "";
+    const node = o.userData && o.userData.layer ? o : o.parent;
+    parts.push({ mesh: o, node, layer, rest: node.position.clone() });
+  });
+
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const actions = {};
+  for (const clip of gltf.animations) {
+    const a = mixer.clipAction(clip);
+    a.setLoop(THREE.LoopOnce, 1);
+    a.clampWhenFinished = true;
+    actions[clip.name] = a;
+  }
+
+  const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 60);
+  // Engine frame (+X forward, +Y left, +Z up, metres) to glTF (+Y up).
+  const e2g = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+  // Camera keys over the teardown time s (0..T): azimuth from +X towards +Y, elevation, distance, target.
+  const T = story.exploded_duration_s;
+  const KEYS = [
+    [0, 32, 16, 4.4, [-0.25, 0, -0.05]],
+    [5, 40, 20, 4.4, [-0.25, 0, -0.05]],
+    [10, 62, 26, 4.0, [-0.28, 0, 0.0]],
+    [16, 95, 30, 3.4, [-0.30, 0, 0.0]],
+    [22, 70, 24, 3.0, [-0.30, 0, 0.0]],
+    [29, 45, 22, 2.6, [-0.30, 0, 0.0]],
+    [33, 35, 14, 3.0, [-0.05, 0, 0.0]],
+    [37, 28, 12, 3.4, [0.25, 0, 0.0]],
+    [47, 62, 14, 3.6, [0.45, 0, 0.0]],
+    [48, 64, 14, 3.6, [0.45, 0, 0.0]],
+  ];
+  const ease = (u) => u * u * (3 - 2 * u);
+  function camAt(s, mirror) {
+    s = Math.min(Math.max(s, 0), T);
+    let i = 0;
+    while (i < KEYS.length - 2 && s > KEYS[i + 1][0]) i++;
+    const [a, b] = [KEYS[i], KEYS[i + 1]];
+    const u = ease((s - a[0]) / Math.max(1e-6, b[0] - a[0]));
+    const lerp = (x, y) => x + (y - x) * u;
+    const az = THREE.MathUtils.degToRad(lerp(a[1], b[1]) * (mirror ? -1 : 1));
+    const el = THREE.MathUtils.degToRad(lerp(a[2], b[2]));
+    const d = lerp(a[3], b[3]);
+    const tg = [0, 1, 2].map((k) => lerp(a[4][k], b[4][k]));
+    const pos = [tg[0] + d * Math.cos(el) * Math.cos(az), tg[1] + d * Math.cos(el) * Math.sin(az), tg[2] + d * Math.sin(el)];
+    camera.position.copy(e2g(...pos));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(e2g(...tg));
+  }
+
+  const smooth = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
+  function applyFades() {
+    for (const p of parts) {
+      if (p.layer === "crankshaft_propeller") { p.mesh.visible = true; continue; }
+      const dist = p.node.position.distanceTo(p.rest);
+      const op = 1 - smooth(0.12, 0.45, dist);
+      p.mesh.visible = op > 0.01;
+      const m = p.mesh.material;
+      const transparent = op < 0.999;
+      if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true; }
+      m.opacity = op;
+      m.depthWrite = !transparent;
+    }
+  }
+
+  const overlay = document.createElement("canvas");
+  overlay.width = W; overlay.height = H;
+  const ctx = overlay.getContext("2d");
+
+  function stageAt(clip, t) {
+    if (clip === "operating-cycle") return "Installed and running";
+    const s = clip === "reassembly" ? T - t : t;
+    for (const st of story.stages) if (s >= st.t0 && s <= st.t1) return st.label;
+    return "";
+  }
+  const STAGE_REVERSE = {
+    "Engine running, cowling closed": "Cowling closed, engine running",
+    "Cowling opens and moves away": "Cowling goes back on",
+    "Baffles and oil cooler move away": "Baffles and oil cooler go back",
+    "Intake and exhaust move away": "Intake and exhaust go back",
+    "Ignition harness, plugs and tubing move away": "Ignition harness, plugs and tubing go back",
+    "Accessories move away": "Accessories go back",
+    "Engine runs down and stops": "Engine starts",
+    "Cylinders, pistons and rods come off": "Pistons, rods and cylinders go back on",
+    "Crankcase parts": "Crankcase closes around the crankshaft",
+    "Crankshaft and propeller turn on their own": "Crankshaft and propeller turn on their own",
+    "Propeller comes off the crankshaft": "Propeller goes back on the crankshaft",
+    "Crankshaft alone": "Crankshaft alone",
+  };
+
+  function caption(clip, t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(renderer.domElement, 0, 0);
+    const pad = Math.round(H * 0.035);
+    ctx.font = `600 ${Math.round(H * 0.026)}px "DejaVu Sans", sans-serif`;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.textBaseline = "top";
+    ctx.fillText("Cessna 172P · Lycoming O-320-D2J · firewall forward", pad, pad);
+    ctx.font = `400 ${Math.round(H * 0.02)}px "DejaVu Sans", sans-serif`;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    const mode = clip === "reassembly" ? "Putting it back together" : clip === "exploded" ? "Taking it apart, layer by layer" : "Operating";
+    ctx.fillText(mode, pad, pad + Math.round(H * 0.036));
+    let label = stageAt(clip, t);
+    if (clip === "reassembly") label = STAGE_REVERSE[label] || label;
+    if (label) {
+      ctx.font = `600 ${Math.round(H * 0.03)}px "DejaVu Sans", sans-serif`;
+      const w = ctx.measureText(label).width + pad * 1.4;
+      const y = H - pad - Math.round(H * 0.06);
+      ctx.fillStyle = "rgba(20,28,38,0.62)";
+      ctx.fillRect(pad, y, w, Math.round(H * 0.06));
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, pad + pad * 0.7, y + Math.round(H * 0.03));
+    }
+  }
+
+  window.plan = (clips) => {
+    const durations = {};
+    for (const c of clips) {
+      if (!actions[c]) throw new Error(`no clip ${c}`);
+      durations[c] = actions[c].getClip().duration;
+    }
+    return { meshes: parts.length, durations };
+  };
+
+  let current = null;
+  window.renderAt = (clip, t, mime = "image/jpeg") => {
+    if (current !== clip) {
+      for (const a of Object.values(actions)) a.stop();
+      actions[clip].reset().play();
+      current = clip;
+    }
+    const dur = actions[clip].getClip().duration;
+    actions[clip].time = Math.min(t, dur - 1e-4);
+    mixer.update(0);
+    applyFades();
+    if (clip === "operating-cycle") camAt(0, false);
+    else camAt(clip === "reassembly" ? T - t : t, clip === "reassembly");
+    renderer.render(scene, camera);
+    caption(clip, t);
+    return overlay.toDataURL(mime, 0.92);
+  };
+  window.storyReady = true;
+} catch (e) {
+  window.storyError = String(e && e.stack || e);
+}
+</script>
+</body>
+</html>

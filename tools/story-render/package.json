@@ -1,0 +1,11 @@
+{
+  "name": "lycoming-story-render",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Renders a baked installation-story GLB to an MP4 with three.js in headless Chromium (pre-installed Playwright) and ffmpeg.",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

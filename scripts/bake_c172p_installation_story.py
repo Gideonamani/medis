@@ -1,0 +1,711 @@
+#!/usr/bin/env python3
+"""Bake the C172P (17274010) installation "layer by layer" study into an animated GLB.
+
+Starts from the whole firewall-forward installation (`c172p_installation.installation_parts`:
+O-320-D2J with its moving parts, propeller and spinner, cowling, baffles and oil cooler, airbox,
+filter and exhaust) and bakes three glTF clips:
+
+  1. `operating-cycle` (6 s, 720 deg, loops): everything installed and closed; propeller, spinner
+     and crankshaft turn, pistons, rods, valves and camshaft follow the crank, the alternator turns.
+  2. `exploded` (the layered teardown, `EXPLODED_DURATION` s), with the engine running at first:
+       0  running, cowling closed
+       1  cowling opens and moves away (upper up, lower down, firewall aft)
+       2  baffles and oil cooler move away
+       3  intake (airbox, filter, carburetor, runners) and exhaust move away
+       4  ignition harness, spark plugs and tubing move away
+       5  accessories move away (magnetos, alternator, starter, oil filter...)
+          the engine runs down and stops at its rest pose
+       6  cylinder assemblies slide off the pistons; rod caps drop; pistons and rods withdraw
+       7  crankcase halves part, camshaft lifts, sump and accessory housing move away
+       8  crankshaft and propeller, alone, turn two revolutions
+       9  propeller comes off the crank as in the front-stack study (spinner dome, bolts
+          unthreading, forward bulkhead, propeller, dowels and aft bulkhead, spacer, ring gear)
+  3. `reassembly`: the same path back. Positions retrace the exploded clip in reverse time, but the
+     crank still turns forwards (it is not the exploded clip played backwards).
+
+Every motion is a function of two things: the crank angle (which drives pistons, rods, valves,
+camshaft, alternator, propeller) and each part's exit path (a list of straight moves). The
+renderer `tools/story-render/render_story.mjs` turns the clips into a video and fades each layer
+out once it has moved clear.
+
+Usage:
+  python scripts/bake_c172p_installation_story.py --out <dir>             # build CAD, export, bake
+  python scripts/bake_c172p_installation_story.py --out <dir> --source <raw.glb>       # re-bake an exported GLB
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import math
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
+from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
+from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import layer_of  # noqa: E402
+from scripts.bake_o320_web_release import (  # noqa: E402
+    _FIRING_CRANK_DEG,
+    GlbAnimator,
+    _crankpin_and_rod_state,
+    _load_glb,
+    _merge_mesh_primitives,
+    _node_world_bbox_m,
+    _pack_glb,
+    _q_axis_x,
+    _qmul,
+    _qrot,
+    _recenter_node_mesh_to_pivot,
+    _sha256,
+    _smoothstep,
+    _valve_lift_m,
+)
+
+REST_CRANK_DEG = 30.0          # pose the CAD is built in (standalone engine rest pose)
+OP_DURATION = 6.0
+SAMPLE_HZ = 30.0               # keyframe rate while the crank turns (<= 6 deg a key at full speed)
+MOVE_SAMPLES = 10              # keys per straight move (smoothstep eased)
+SIGN = D2J_I.CRANK_ROTATION_SIGN
+
+# --------------------------------------------------------------------------- timeline (s)
+# Stage windows of the exploded clip; reassembly runs the same windows backwards.
+STAGES: list[tuple[str, float, float, str]] = [
+    ("running", 0.0, 5.0, "Engine running, cowling closed"),
+    ("cowling", 5.0, 9.5, "Cowling opens and moves away"),
+    ("baffles", 9.5, 12.5, "Baffles and oil cooler move away"),
+    ("intake_exhaust", 12.5, 15.5, "Intake and exhaust move away"),
+    ("harness_tubing", 15.5, 18.5, "Ignition harness, plugs and tubing move away"),
+    ("accessories", 18.5, 21.5, "Accessories move away"),
+    ("rundown", 21.5, 23.5, "Engine runs down and stops"),
+    ("cylinders", 23.5, 29.5, "Cylinders, pistons and rods come off"),
+    ("crankcase", 29.5, 33.0, "Crankcase parts"),
+    ("crank_spin", 33.0, 37.0, "Crankshaft and propeller turn on their own"),
+    ("propeller", 37.0, 47.0, "Propeller comes off the crankshaft"),
+    ("hold", 47.0, 48.0, "Crankshaft alone"),
+]
+EXPLODED_DURATION = STAGES[-1][2]
+STAGE = {name: (t0, t1) for name, t0, t1, _ in STAGES}
+
+# Crank turns (deg) in the two spinning spans: whole 4-stroke cycles, so the engine stops at its
+# rest pose and the pistons, valves and camshaft come back to where the CAD put them.
+RUN_SPAN = (0.0, STAGE["rundown"][1])
+RUN_DEG = 720.0 * 5
+SOLO_SPAN = STAGE["crank_spin"]
+SOLO_DEG = 720.0
+
+
+def _trapezoid(u: float, accel: float = 0.15) -> float:
+    """Position along a trapezoidal speed profile, 0..1 (smooth start, cruise, smooth stop)."""
+    u = min(max(u, 0.0), 1.0)
+    vmax = 1.0 / (1.0 - accel)
+    if u < accel:
+        return 0.5 * vmax * u * u / accel
+    if u <= 1.0 - accel:
+        return 0.5 * vmax * accel + vmax * (u - accel)
+    d = 1.0 - u
+    return 1.0 - 0.5 * vmax * d * d / accel
+
+
+def crank_angle_exploded(t: float) -> float:
+    """Crank angle (deg, from the rest pose) at time t of the exploded clip."""
+    a = RUN_DEG * _trapezoid((t - RUN_SPAN[0]) / (RUN_SPAN[1] - RUN_SPAN[0]))
+    if t > SOLO_SPAN[0]:
+        a += SOLO_DEG * _trapezoid((t - SOLO_SPAN[0]) / (SOLO_SPAN[1] - SOLO_SPAN[0]))
+    return a
+
+
+TOTAL_DEG = RUN_DEG + SOLO_DEG
+
+
+def crank_angle_reassembly(t: float) -> float:
+    """Crank angle in the reassembly clip: positions retrace, the crank still turns forwards."""
+    return TOTAL_DEG - crank_angle_exploded(EXPLODED_DURATION - t)
+
+
+def spin_sample_times(duration: float, spans: list[tuple[float, float]]) -> list[float]:
+    times = []
+    for a, b in spans:
+        n = max(2, int(math.ceil((b - a) * SAMPLE_HZ)))
+        times += [a + (b - a) * k / n for k in range(n + 1)]
+    return [t for t in times if 0.0 <= t <= duration]
+
+
+# --------------------------------------------------------------------------- exit paths
+@dataclass(frozen=True)
+class Move:
+    """Straight move `vec_m` (engine frame, metres) eased over [t0, t1] of the exploded clip."""
+
+    vec_m: tuple[float, float, float]
+    t0: float
+    t1: float
+
+
+@dataclass
+class Part:
+    old_idx: int
+    name: str
+    layer: str
+    center_m: tuple[float, float, float]
+    moves: list[Move] = field(default_factory=list)
+    spin: tuple[float, float, float] | None = None      # bolt unthreading: (turns, t0, t1)
+    kind: str = "static"                                  # crank | piston | rod | valve_i | valve_e | cam | alt | static
+    cyl: int = 0
+
+
+def _window(stage: str, a: float, b: float) -> tuple[float, float]:
+    """Sub-window [a, b] (fractions) of a stage."""
+    t0, t1 = STAGE[stage]
+    return t0 + (t1 - t0) * a, t0 + (t1 - t0) * b
+
+
+def _side(v: float) -> float:
+    return 1.0 if v >= 0.0 else -1.0
+
+
+def _prop_schedule(base: str) -> tuple[tuple[float, float, float], tuple[float, float], float] | None:
+    """Propeller removal (front-stack study order), mapped onto the `propeller` stage window.
+
+    Returns (move in metres, (t0, t1) fractions of the stage, unthreading turns)."""
+    if base == "0550236-8_Spinner_Dome":
+        return (1.065, 0, 0), (0.00, 0.14), 0.0
+    if base.startswith("A2513-38_"):
+        return (0.875, 0, 0), (0.14, 0.32), 4.0
+    if base.startswith("A1638-11_"):
+        return (0.615, 0, 0), (0.25, 0.35), 0.0
+    if base == "0550321-4_Spinner_Bulkhead_Fwd":
+        return (0.520, 0, 0), (0.35, 0.46), 0.0
+    if base.startswith("1C160_DTM7557_"):
+        return (0.460, 0, 0), (0.46, 0.60), 0.0
+    if base.startswith("A2973-6_"):
+        return (0.380, 0, 0), (0.60, 0.69), 0.0
+    if base == "0550321-10_Spinner_Bulkhead_Aft":
+        return (0.310, 0, 0), (0.63, 0.72), 0.0
+    if base == "C-4516_Propeller_Spacer":
+        return (0.225, 0, 0), (0.72, 0.85), 0.0
+    if base.startswith(("74414", "72566")):
+        return (0.165, 0, 0), (0.85, 1.00), 0.0
+    return None
+
+
+def plan_part(p: Part) -> None:
+    """Fill in `kind`, `moves` and `spin` for one part from its layer, name and position."""
+    low = p.name.lower()
+    cx, cy, cz = p.center_m
+
+    # --- motion driven by the crank angle
+    if p.layer == "crankshaft_propeller":
+        p.kind = "crank"
+        base = p.name.split("__", 1)[1] if "__" in p.name else p.name
+        sched = _prop_schedule(base)
+        if sched is not None:
+            vec, (a, b), turns = sched
+            t0, t1 = _window("propeller", a, b)
+            p.moves.append(Move(vec, t0, t1))
+            if turns:
+                p.spin = (turns, t0, t1)
+        return
+    for n in (1, 2, 3, 4):
+        if low.startswith(f"pistonrod_cyl{n}__"):
+            p.cyl = n
+            p.kind = "rod" if "conrod" in low else "piston"
+        if low.startswith(f"cylinder_{n}__"):
+            p.cyl = n
+            if "intake_" in low and any(k in low for k in ("valve_", "upper_retainer", "keeper_")):
+                p.kind = "valve_i"
+            elif "exhaust_" in low and any(k in low for k in ("valve_", "upper_retainer", "keeper_", "rotator_cap")):
+                p.kind = "valve_e"
+    if low.startswith("valvetrain__") and any(k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")):
+        p.kind = "cam"
+    if low in (
+        "c172p_28v_alternator_v_belt_pulley_study",
+        "c172p_28v_alternator_external_cooling_fan",
+        "c172p_28v_alternator_rotor_shaft",
+        "c172p_28v_alternator_claw_pole_rotor_envelope",
+    ):
+        p.kind = "alt"
+
+    # --- exit path by layer
+    L = p.layer
+    if L == "cowling":
+        if low.startswith("cowl__firewall"):
+            p.moves.append(Move((-0.70, 0, 0), *_window("cowling", 0.55, 1.0)))
+        elif cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low:
+            p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
+            p.moves.append(Move((0, 0, 0.80), *_window("cowling", 0.20, 0.65)))
+        else:
+            p.moves.append(Move((0, 0, -0.06), *_window("cowling", 0.15, 0.35)))
+            p.moves.append(Move((0, 0, -0.80), *_window("cowling", 0.35, 0.80)))
+    elif L == "baffles":
+        if "intercyl" in low or "inter_cyl" in low or "tie_rod" in low or "0450277" in low:
+            p.moves.append(Move((0, 0, -0.65), *_window("baffles", 0.0, 0.8)))
+        else:
+            p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
+            p.moves.append(Move((0, _side(cy) * 0.15, 0), *_window("baffles", 0.15, 1.0)))
+    elif L == "intake_exhaust":
+        late = low.startswith("exhaust__")
+        a, b = (0.0, 0.7) if late else (0.3, 1.0)
+        p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", a, b)))
+    elif L == "harness_tubing":
+        if low.startswith("sparkplug__"):
+            p.moves.append(Move((0, _side(cy) * 0.30, 0), *_window("harness_tubing", 0.35, 1.0)))
+        elif cz < -0.05:
+            p.moves.append(Move((0, 0, -0.55), *_window("harness_tubing", 0.0, 0.75)))
+        else:
+            p.moves.append(Move((0, 0, 0.60), *_window("harness_tubing", 0.0, 0.75)))
+    elif L == "accessories":
+        if cz > 0.10:
+            p.moves.append(Move((0, 0, 0.50), *_window("accessories", 0.0, 0.85)))
+        elif cx < -0.45:
+            p.moves.append(Move((-0.65, 0, 0), *_window("accessories", 0.0, 0.85)))
+        else:
+            p.moves.append(Move((0, _side(cy) * 0.25, -0.50), *_window("accessories", 0.15, 1.0)))
+    elif L == "cylinders":
+        n = p.cyl or _nearest_cylinder(cx)
+        bank = I_B1A.CYLINDERS[n].bank_sign
+        if low.startswith(f"pistonrod_cyl{n}__") and any(k in low for k in ("conrod_cap", "conrod_bolt", "conrod_nut")):
+            # Cap, bolts and nuts: away from the pin towards the crank axis, then down between
+            # the cheeks of their own throw.
+            p.moves.append(Move((0, -bank * 0.022, 0), *_window("cylinders", 0.45, 0.55)))
+            p.moves.append(Move((0, 0, -0.55), *_window("cylinders", 0.55, 0.75)))
+        elif low.startswith(f"pistonrod_cyl{n}__"):
+            p.moves.append(Move((0, bank * 0.38, 0), *_window("cylinders", 0.75, 1.0)))
+        else:
+            p.moves.append(Move((0, bank * 0.62, 0), *_window("cylinders", 0.0, 0.45)))
+    elif L == "crankcase":
+        if p.kind == "cam" or (low.startswith("valvetrain__") and cz > 0.03):
+            p.moves.append(Move((0, 0, 0.45), *_window("crankcase", 0.35, 1.0)))
+        elif low.startswith("acchousing__") or cx < -0.53:
+            p.moves.append(Move((-0.55, 0, 0), *_window("crankcase", 0.0, 0.6)))
+        elif cz < -0.09:
+            p.moves.append(Move((0, 0, -0.55), *_window("crankcase", 0.0, 0.6)))
+        elif low.startswith("valvetrain__"):
+            p.moves.append(Move((0, _side(cy) * 0.45, 0.25), *_window("crankcase", 0.35, 1.0)))
+        else:
+            p.moves.append(Move((0, _side(cy) * 0.55, 0), *_window("crankcase", 0.2, 1.0)))
+
+
+def _nearest_cylinder(x_m: float) -> int:
+    return min(I_B1A.CYLINDERS, key=lambda n: abs(I_B1A.CYLINDERS[n].x / 1000.0 - x_m))
+
+
+def displacement(p: Part, t: float) -> tuple[float, float, float]:
+    d = [0.0, 0.0, 0.0]
+    for m in p.moves:
+        if t <= m.t0:
+            continue
+        u = 1.0 if t >= m.t1 else _smoothstep((t - m.t0) / (m.t1 - m.t0))
+        for i in range(3):
+            d[i] += m.vec_m[i] * u
+    return d[0], d[1], d[2]
+
+
+def spin_deg(p: Part, t: float) -> float:
+    if p.spin is None:
+        return 0.0
+    turns, t0, t1 = p.spin
+    if t <= t0:
+        return 0.0
+    u = 1.0 if t >= t1 else _smoothstep((t - t0) / (t1 - t0))
+    # A right-hand thread backs out turning CCW seen from its head (from the front, looking aft):
+    # a positive angle about +X.
+    return 360.0 * turns * u
+
+
+# --------------------------------------------------------------------------- pose evaluation
+CAM_PIVOT = (0.0, 0.0, S_B1A.camshaft_z / 1000.0)
+ALT_PIVOT = (0.0, -0.137, -0.130)
+
+
+def pose(p: Part, t0, r0, theta: float, d, spin: float):
+    """Node (translation, rotation) in engine metres for crank angle `theta` (deg from rest)."""
+    crank_abs = REST_CRANK_DEG + theta
+    if p.kind == "crank":
+        q = _q_axis_x(SIGN * theta)
+        # Bolts are recentred on their own axis: spin about it first, then turn with the crank.
+        r = _qmul(q, _qmul(_q_axis_x(spin), r0)) if spin else _qmul(q, r0)
+        tt = _qrot(q, t0)
+        return (tt[0] + d[0], tt[1] + d[1], tt[2] + d[2]), r
+    if p.kind == "piston":
+        _, _, wy0, _ = _crankpin_and_rod_state(p.cyl, REST_CRANK_DEG)
+        _, _, wy, _ = _crankpin_and_rod_state(p.cyl, crank_abs)
+        return (t0[0] + d[0], t0[1] + (wy - wy0) + d[1], t0[2] + d[2]), r0
+    if p.kind == "rod":
+        st = I_B1A.CYLINDERS[p.cyl]
+        sx = st.x / 1000.0
+        py0, pz0, _, a0 = _crankpin_and_rod_state(p.cyl, REST_CRANK_DEG)
+        py, pz, _, a = _crankpin_and_rod_state(p.cyl, crank_abs)
+        q = _q_axis_x(a - a0)
+        rel = (t0[0] - sx, t0[1] - py0, t0[2] - pz0)
+        rt = _qrot(q, rel)
+        return (sx + rt[0] + d[0], py + rt[1] + d[1], pz + rt[2] + d[2]), _qmul(q, r0)
+    if p.kind in ("valve_i", "valve_e"):
+        st = I_B1A.CYLINDERS[p.cyl]
+        otto = (crank_abs - _FIRING_CRANK_DEG[p.cyl] + 360.0) % 720.0
+        lift = _valve_lift_m(otto, "intake" if p.kind == "valve_i" else "exhaust")
+        return (t0[0] + d[0], t0[1] - st.bank_sign * lift + d[1], t0[2] + d[2]), r0
+    if p.kind == "cam":
+        q = _q_axis_x(-SIGN * 0.5 * theta)
+        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
+    if p.kind == "alt":
+        q = _q_axis_x(SIGN * 3.0 * theta)
+        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
+    return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), r0
+
+
+def _crank_driven(p: Part) -> bool:
+    return p.kind != "static"
+
+
+# --------------------------------------------------------------------------- materials
+def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, float]:
+    """(material name, metallic, roughness) for a part: painted, polished, cast or steel."""
+    low = name.lower()
+    if low.startswith("prop__"):
+        if "spinner_dome" in low:
+            return "Spinner · polished aluminium", 1.0, 0.16
+        if "face_black" in low:
+            return "Propeller face · flat black", 0.0, 0.85
+        if "tip_stripe" in low:
+            return "Propeller tip stripe · white", 0.0, 0.45
+        if "camber_gray" in low or "mccauley_propeller" in low:
+            return "Propeller · gray enamel", 0.25, 0.5
+        if "bulkhead" in low:
+            return "Spinner bulkhead · bare aluminium", 0.9, 0.35
+        return "Propeller hardware · cadmium steel", 0.9, 0.3
+    if low.startswith("cowl__"):
+        if "livery_" in low:
+            return "Cowling livery · gloss enamel", 0.0, 0.25
+        if any(k in low for k in ("upper_cowl", "lower_cowl", "oil_access_door")):
+            return "Cowling · gloss white enamel", 0.0, 0.22
+        if "lamp" in low:
+            return "Landing lamp · glass", 0.0, 0.05
+        if "firewall" in low:
+            return "Firewall · stainless", 0.8, 0.4
+        return "Cowling structure · primed aluminium", 0.3, 0.55
+    if low.startswith("baffle__"):
+        if "seal" in low:
+            return "Baffle seal · silicone", 0.0, 0.8
+        return "Baffle · painted aluminium", 0.2, 0.5
+    if low.startswith("exhaust__"):
+        return "Exhaust · heat-tinted stainless", 0.8, 0.45
+    if any(k in low for k in ("bolt", "nut", "washer", "stud", "screw")):
+        return "Hardware · plated steel", 0.85, 0.35
+    if any(k in low for k in ("crankshaft", "camshaft", "valve", "pushrod", "piston", "conrod", "pin", "gear")):
+        return "Machined steel", 0.9, 0.3
+    if any(k in low for k in ("harness", "lead", "hose", "seal", "belt", "boot")):
+        return "Rubber and braid", 0.0, 0.75
+    return "Engine · enamel and castings", 0.35, 0.55
+
+
+def assign_materials(doc: dict) -> None:
+    """Give every node its own finish (metallic/roughness) while keeping its CAD colour."""
+    materials = doc.setdefault("materials", [])
+    cache: dict[tuple[int, str], int] = {}
+    for node in doc["nodes"]:
+        if "mesh" not in node:
+            continue
+        for prim in doc["meshes"][node["mesh"]]["primitives"]:
+            mid = prim.get("material")
+            if mid is None:
+                continue
+            base = materials[mid].get("pbrMetallicRoughness", {}).get("baseColorFactor", [0.8, 0.8, 0.8, 1])
+            fname, metal, rough = _finish(node["name"], tuple(base[:3]))
+            key = (mid, fname)
+            if key not in cache:
+                m = json.loads(json.dumps(materials[mid]))
+                m["name"] = fname
+                pbr = m.setdefault("pbrMetallicRoughness", {})
+                pbr["metallicFactor"] = metal
+                pbr["roughnessFactor"] = rough
+                cache[key] = len(materials)
+                materials.append(m)
+            prim["material"] = cache[key]
+
+
+# --------------------------------------------------------------------------- bake
+def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path) -> tuple[list[Part], dict]:
+    doc, binary = _load_glb(source_glb)
+    binary = _merge_mesh_primitives(doc, binary)
+    nodes = doc["nodes"]
+
+    scene_roots = doc["scenes"][doc.get("scene", 0)]["nodes"]
+    q_root, t_root = (0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)
+    if len(scene_roots) == 1 and "mesh" not in nodes[scene_roots[0]] and nodes[scene_roots[0]].get("children"):
+        root = nodes[scene_roots[0]]
+        q_root = tuple(root.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        t_root = tuple(root.get("translation", [0.0, 0.0, 0.0]))
+
+    def to_gltf_t(t):
+        rt = _qrot(q_root, t)
+        return (t_root[0] + rt[0], t_root[1] + rt[1], t_root[2] + rt[2])
+
+    def to_gltf_r(r):
+        return _qmul(q_root, r)
+
+    parts: list[Part] = []
+    missing = []
+    for old_idx, node in enumerate(nodes):
+        if "mesh" not in node:
+            continue
+        name = node["name"]
+        layer = layers.get(name) if layers else layer_of(name)
+        if layer is None:
+            missing.append(name)
+            continue
+        lo, hi = _node_world_bbox_m(doc, node)
+        c = tuple(0.5 * (lo[i] + hi[i]) for i in range(3))
+        p = Part(old_idx, name, layer, c)
+        plan_part(p)
+        parts.append(p)
+    if missing:
+        raise ValueError(f"{len(missing)} GLB nodes have no layer, e.g. {missing[:5]}")
+    names = [p.name for p in parts]
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate node names in the GLB")
+
+    # Bolts spin about their own axis while they unthread: put each node origin on that axis.
+    # The camshaft and alternator rotor turn about their own axes: same treatment.
+    for p in parts:
+        if p.spin is not None:
+            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, (0.0, p.center_m[1], p.center_m[2]))
+        elif p.kind == "cam":
+            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, CAM_PIVOT)
+        elif p.kind == "alt":
+            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, ALT_PIVOT)
+
+    def track(p: Part, times: list[float], theta_of, disp_of, spin_of):
+        node = nodes[p.old_idx]
+        t0 = tuple(node.get("translation", [0.0, 0.0, 0.0]))
+        r0 = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        trans, rots = [], []
+        for t in times:
+            tt, rr = pose(p, t0, r0, theta_of(t), disp_of(t), spin_of(t))
+            trans.extend(to_gltf_t(tt))
+            rots.extend(to_gltf_r(rr))
+        return trans, rots
+
+    def times_for(p: Part, duration: float, spin_spans, reverse: bool) -> list[float]:
+        ts = {0.0, duration}
+        if _crank_driven(p):
+            ts.update(spin_sample_times(duration, spin_spans))
+        for m in p.moves:
+            a, b = (duration - m.t1, duration - m.t0) if reverse else (m.t0, m.t1)
+            ts.update(a + (b - a) * k / MOVE_SAMPLES for k in range(MOVE_SAMPLES + 1))
+        if p.spin is not None:
+            _, a, b = p.spin
+            if reverse:
+                a, b = duration - b, duration - a
+            n = int((b - a) * SAMPLE_HZ * 2) + 2
+            ts.update(a + (b - a) * k / n for k in range(n + 1))
+        return sorted(ts)
+
+    # Clip 1: operating cycle, installed.
+    op_tracks = []
+    op_times = [OP_DURATION * k / 96 for k in range(97)]
+    for p in parts:
+        if not _crank_driven(p):
+            continue
+        trans, rots = track(p, op_times, lambda t: 720.0 * t / OP_DURATION, lambda t: (0, 0, 0), lambda t: 0.0)
+        op_tracks.append((p.old_idx, "translation", op_times, trans))
+        op_tracks.append((p.old_idx, "rotation", op_times, rots))
+
+    # Clips 2 and 3: layered teardown and the way back.
+    T = EXPLODED_DURATION
+    spans = [RUN_SPAN, SOLO_SPAN]
+    rev_spans = [(T - b, T - a) for a, b in spans]
+    exp_tracks, re_tracks = [], []
+    for p in parts:
+        if not p.moves and not _crank_driven(p):
+            continue
+        ts = times_for(p, T, spans, reverse=False)
+        trans, rots = track(p, ts, crank_angle_exploded, lambda t, p=p: displacement(p, t), lambda t, p=p: spin_deg(p, t))
+        exp_tracks.append((p.old_idx, "translation", ts, trans))
+        if _crank_driven(p) or p.spin is not None:
+            exp_tracks.append((p.old_idx, "rotation", ts, rots))
+        tr = times_for(p, T, rev_spans, reverse=True)
+        trans, rots = track(
+            p, tr, crank_angle_reassembly,
+            lambda t, p=p: displacement(p, T - t), lambda t, p=p: spin_deg(p, T - t),
+        )
+        re_tracks.append((p.old_idx, "translation", tr, trans))
+        if _crank_driven(p) or p.spin is not None:
+            re_tracks.append((p.old_idx, "rotation", tr, rots))
+
+    # Flatten: every part a direct scene child in glTF (Y-up) space.
+    index = {p.old_idx: i for i, p in enumerate(parts)}
+    new_nodes = []
+    for p in parts:
+        n = copy.deepcopy(nodes[p.old_idx])
+        t0 = tuple(n.get("translation", [0.0, 0.0, 0.0]))
+        r0 = tuple(n.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        n["translation"] = list(to_gltf_t(t0))
+        n["rotation"] = list(to_gltf_r(r0))
+        n.pop("children", None)
+        n["extras"] = {**(n.get("extras") or {}), "cad_part_id": p.name, "layer": p.layer}
+        new_nodes.append(n)
+    doc["nodes"] = new_nodes
+    doc["scenes"] = [{"name": "C172P_17274010_Installation_Story", "nodes": list(range(len(new_nodes)))}]
+    doc["scene"] = 0
+    doc["animations"] = []
+    assign_materials(doc)
+
+    def remap(tracks):
+        return [(index[i], path, ts, vals) for i, path, ts, vals in tracks]
+
+    anim = GlbAnimator(doc, binary)
+    anim.add_clip("operating-cycle", remap(op_tracks))
+    anim.add_clip("exploded", remap(exp_tracks))
+    anim.add_clip("reassembly", remap(re_tracks))
+    out_glb.parent.mkdir(parents=True, exist_ok=True)
+    out_glb.write_bytes(_pack_glb(doc, binary))
+
+    story = {
+        "rest_crank_deg": REST_CRANK_DEG,
+        "exploded_duration_s": T,
+        "stages": [{"id": s, "t0": a, "t1": b, "label": lbl} for s, a, b, lbl in STAGES],
+        "parts": {p.name: {"layer": p.layer, "kind": p.kind, "moves": [[*m.vec_m, m.t0, m.t1] for m in p.moves]} for p in parts},
+    }
+    print(f"Baked {out_glb.name}: {len(parts)} parts, tracks op={len(op_tracks)} exp={len(exp_tracks)} re={len(re_tracks)}, "
+          f"{out_glb.stat().st_size / 1e6:.1f} MB")
+    return parts, story
+
+
+# --------------------------------------------------------------------------- contract
+LAYER_LABELS = {
+    "cowling": "Cowling (Fig. 67A) with firewall",
+    "baffles": "Baffles (Fig. 71B) and 8406R oil cooler",
+    "intake_exhaust": "Intake (airbox, filter, carburetor, runners) and exhaust",
+    "harness_tubing": "Ignition harness, spark plugs and tubing",
+    "accessories": "Accessories (magnetos, alternator, starter, oil filter)",
+    "cylinders": "Cylinder assemblies, pistons and rods",
+    "crankcase": "Crankcase, camshaft, sump and accessory housing",
+    "crankshaft_propeller": "Crankshaft, starter ring gear, propeller and spinner",
+}
+
+
+def build_contract(parts: list[Part], glb: Path) -> dict:
+    def stages(reverse: bool):
+        out = []
+        for sid, a, b, label in STAGES:
+            if reverse:
+                prog = round(100 * (EXPLODED_DURATION - b) / EXPLODED_DURATION)
+            else:
+                prog = round(100 * a / EXPLODED_DURATION)
+            out.append({"progress": prog, "label": label, "note": f"Stage '{sid}', {a:.1f}-{b:.1f} s of the teardown."})
+        return sorted(out, key=lambda s: s["progress"])
+
+    return {
+        "schema": "4212.animated-study/v1",
+        "model": "c172p-17274010-installation-story",
+        "scope": (
+            f"Cessna 172P (serial 17274010) firewall-forward installation, {len(parts)} labelled solids: "
+            "Lycoming O-320-D2J with its moving parts, McCauley 1C160/DTM7557 propeller and 0550320 "
+            "spinner, Fig. 67A cowling, Fig. 71B baffles with the 8406R oil cooler, airbox, filter and "
+            "exhaust. The exploded clip takes it apart layer by layer down to the crankshaft and "
+            "propeller, then takes the propeller off; reassembly puts it back."
+        ),
+        "reference": (
+            "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 and 13; Lycoming "
+            "SI-1098Q; FAA TCDS P-910. Paint and decals are illustrative (see c172p_livery.py)."
+        ),
+        "groups": [{"id": k, "label": v} for k, v in LAYER_LABELS.items()],
+        "parts": [{"id": p.name, "label": p.name.replace("__", " · ").replace("_", " "), "group": p.layer} for p in parts],
+        "motions": [
+            {"id": "operating-cycle", "label": "Operating mechanism", "loop": True, "loopable": True, "degrees": 720,
+             "stages": [{"progress": 0, "label": "Installed and running",
+                         "note": "Two crank revolutions: propeller, spinner and crankshaft turn; pistons, rods, valves, camshaft and alternator follow."}]},
+            {"id": "exploded", "label": "Exploded overview", "loop": False, "stages": stages(False)},
+            {"id": "reassembly", "label": "Reassembly overview", "loop": False, "stages": stages(True)},
+        ],
+        "asset_sha256": _sha256(glb),
+    }
+
+
+# --------------------------------------------------------------------------- main
+def build_source(out: Path, name: str, engine_pickle: Path | None = None) -> tuple[Path, Path]:
+    import build123d as bd
+
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
+
+    print("Building the C172P installation (engine, propeller, cowling, baffles, induction, exhaust)...", flush=True)
+    engine = None
+    if engine_pickle is not None:
+        import pickle
+
+        engine = pickle.loads(engine_pickle.read_bytes())
+        print(f"Reusing {len(engine)} pickled standalone engine parts from {engine_pickle}", flush=True)
+    lps = installation_parts(engine_parts=engine)
+    layers = {lp.solid.label: lp.layer for lp in lps}
+    layers_path = out / f"{name}.layers.json"
+    layers_path.write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8")
+    raw = out / f"{name}.raw.glb"
+    compound = bd.Compound(label="Cessna_172P_17274010_Installation", children=[lp.solid for lp in lps])
+    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    print(f"Exported {raw.name}: {len(lps)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
+    return raw, layers_path
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--source", type=Path, help="static installation GLB already exported")
+    ap.add_argument("--layers", type=Path, help="optional layers JSON overriding c172p_installation.layer_of")
+    ap.add_argument("--name", default="c172p-17274010-installation-story")
+    ap.add_argument("--no-optimize", action="store_true")
+    ap.add_argument("--engine-pickle", type=Path, help="pickled standalone_o320_d2j_parts(crank_deg=30) to reuse")
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    if args.source:
+        raw = args.source
+    else:
+        raw, _ = build_source(args.out, args.name, args.engine_pickle)
+    # Layers are a function of the label (c172p_installation.layer_of); a layers file written
+    # with the source GLB overrides it only when given explicitly.
+    layers = json.loads(Path(args.layers).read_text()) if args.layers else None
+
+    unopt = args.out / f"{args.name}.unopt.glb"
+    parts, story = bake(raw, layers, unopt)
+    (args.out / f"{args.name}.story.json").write_text(json.dumps(story, indent=1) + "\n", encoding="utf-8")
+    if args.no_optimize:
+        return 0
+
+    from scripts.export_web import load_budget, optimize, summary as opt_summary
+    from scripts.verify_4212_export import verify as verify_4212
+
+    report = optimize(unopt, args.out, args.name, load_budget())
+    print(opt_summary(args.name, report))
+    opt_glb = Path(report["glb_path"])
+    insp = subprocess.run(
+        ["node", str(ROOT / "tools" / "web-export" / "inspect_motion.mjs"), str(opt_glb)],
+        cwd=ROOT / "tools" / "web-export", capture_output=True, text=True, check=True,
+    )
+    motion = json.loads(insp.stdout)
+    (args.out / f"{args.name}.motion.json").write_text(json.dumps(motion, indent=2) + "\n", encoding="utf-8")
+    for clip in motion["animations"]:
+        max_tr = max((q["translation_mm"] for q in clip["parts"]), default=0.0)
+        max_rot = max((q["rotation_deg"] for q in clip["parts"]), default=0.0)
+        print(f"  clip {clip['name']!r}: {clip['duration_s']} s, {len(clip['parts'])} moving parts, "
+              f"max {max_tr:.0f} mm, {max_rot:.0f} deg")
+    contract = build_contract(parts, opt_glb)
+    cpath = args.out / f"{args.name}-contract.json"
+    cpath.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
+    vrep = verify_4212(opt_glb, cpath)
+    (args.out / f"{args.name}.verify4212.json").write_text(json.dumps(vrep, indent=2) + "\n", encoding="utf-8")
+    print("verify_4212_export errors:", vrep["errors"])
+    if report["budget_violations"]:
+        print("BUDGET VIOLATION:", report["budget_violations"])
+        return 1
+    return 1 if vrep["errors"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
