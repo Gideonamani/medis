@@ -54,18 +54,23 @@ INTENTIONAL_CONTACTS = [
 ]
 
 
-def _engine_front_parts() -> list[bd.Solid]:
+def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid]]:
     """Front-of-engine solids at crank 0 deg (the propeller is checked at the matching pose)."""
-    parts = list(build_crankshaft(0.0).leaves)
+    crank = list(
+        build_crankshaft(
+            0.0, interfaces=D2J_I, spec=D2J_S, label="o320_d2j_crankshaft_13B47020"
+        ).leaves
+    )
+    parts = list(crank)
     parts += _ring_on_crank(PA30Fit())
     case = crankcase.build_crankcase(include_hardware=False)
     parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
     parts += acc.build_o320_starter_motor()
     parts += acc.build_bracketed_alternator()
-    return [p for p in parts if p.bounding_box().max.X > -60.0]
+    return [p for p in parts if p.bounding_box().max.X > -60.0], crank
 
 
-def _dims(parts: dict[str, bd.Solid], support: bd.Solid) -> dict:
+def _dims(parts: dict[str, bd.Solid], support: bd.Solid, crank_parts: list[bd.Solid]) -> dict:
     stack = (M.X_HUB_FWD - M.X_STACK_BASE) - P["aft_bulkhead_t"].value
     holes = M.bolt_positions_yz()
     bcd = [2 * math.hypot(y, z) for y, z in holes]
@@ -75,11 +80,28 @@ def _dims(parts: dict[str, bd.Solid], support: bd.Solid) -> dict:
     support_face = support.bounding_box().max.X
     spacer_aft = parts["C-4516_Propeller_Spacer"].bounding_box().min.X
     dome = parts["0550236-8_Spinner_Dome"].bounding_box()
+
+    # Verify O-320-D2J 0.38 in flange and LW-18817-S / LW-18815-S bushings (issue #46).
+    bushings = [p for p in crank_parts if p.label.startswith("prop_bushing_")]
+    bushing_labels = [p.label for p in bushings]
+    bushing_min_x = [round(p.bounding_box().min.X, 3) for p in bushings]
+    bushing_max_x = [round(p.bounding_box().max.X, 3) for p in bushings]
+    bolts = [parts[f"A2513-38_Propeller_Bolt_{i}"] for i in range(1, 7)]
+    bolt_engagements = [
+        round(b.bounding_box().max.X - bolt.bounding_box().min.X, 2)
+        for b, bolt in zip(bushings, bolts)
+    ]
+
     out = {
         "hub_plus_spacer_mm": round(stack, 3),
         "hub_plus_spacer_spec_mm": round(P["hub_plus_spacer_t"].value, 3),
         "bolt_circle_mm": [round(v, 3) for v in bcd],
         "engine_prop_flange_bcd_mm": round(D2J_S.prop_flange_bcd, 3),
+        "d2j_flange_thickness_mm": round(D2J_I.X_PROP_FLANGE_FRONT - D2J_I.X_PROP_FLANGE_BACK, 3),
+        "d2j_bushing_labels": bushing_labels,
+        "d2j_bushing_min_x_mm": bushing_min_x,
+        "d2j_bushing_max_x_mm": bushing_max_x,
+        "bolt_engagement_in_d2j_bushing_mm": bolt_engagements,
         "prop_tip_radius_mm": round(tip_radius, 2),
         "prop_radius_spec_mm": round(P["prop_diameter"].value / 2, 2),
         "support_face_x": round(support_face, 3),
@@ -88,7 +110,9 @@ def _dims(parts: dict[str, bd.Solid], support: bd.Solid) -> dict:
             round(M.X_WASHER_FWD - (xb - P["bolt_thread_engagement"].value), 1) for xb in M.bushing_front_x()
         ],
         "stations_x": {
+            "flange_back": round(D2J_I.X_PROP_FLANGE_BACK, 3),
             "flange_front": D2J_I.X_PROP_FLANGE_FRONT,
+            "bushing_front": round(max(bushing_max_x), 3),
             "spacer": [round(M.X_STACK_BASE, 2), round(M.X_SPACER_FWD, 2)],
             "hub": [round(M.X_HUB_AFT, 2), round(M.X_HUB_FWD, 2)],
             "bolt_heads_fwd": round(M.X_BOLT_HEAD_FWD, 2),
@@ -101,6 +125,18 @@ def _dims(parts: dict[str, bd.Solid], support: bd.Solid) -> dict:
     assert abs(tip_radius - P["prop_diameter"].value / 2) < 1.0, out
     assert abs(spacer_aft - support_face) < TOL, out
     assert P["bolt_dia"].value < P["bolt_hole_dia"].value, out
+    assert len(bushings) == 6, out
+    assert bushing_labels == [
+        "prop_bushing_A_LW-18817-S",
+        "prop_bushing_B_LW-18815-S",
+        "prop_bushing_C_LW-18815-S",
+        "prop_bushing_D_LW-18815-S",
+        "prop_bushing_E_LW-18815-S",
+        "prop_bushing_F_LW-18815-S",
+    ], out
+    assert all(abs(x - (D2J_I.X_PROP_FLANGE_BACK - 4.03)) < 0.05 for x in bushing_min_x), out
+    assert all(abs(x - (D2J_I.X_PROP_FLANGE_BACK + 1.01 * 25.4)) < TOL for x in bushing_max_x), out
+    assert all(abs(e - P["bolt_thread_engagement"].value) < 0.05 for e in bolt_engagements), out
     return out
 
 
@@ -111,15 +147,15 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     labels = validate_parts(group.children)
 
     support = next(p for p in _ring_on_crank(PA30Fit()) if p.label.startswith("74414"))
-    report: dict = {"parts": sorted(labels), "dimensions": _dims(parts, support)}
+    engine, crank_parts = _engine_front_parts()
+    report: dict = {"parts": sorted(labels), "dimensions": _dims(parts, support, crank_parts)}
 
     internal = interferences(list(combinations(group.children, 2)))
     report["internal"] = internal
 
-    cowl = [p for p in build_c172p_cowling(include_spinner=False).children]
+    cowl = [p for p in build_c172p_cowling().children]
     cowl_max_x = max(p.bounding_box().max.X for p in cowl)
     # The engine's rotating parts turn with the propeller, so the pair is checked once at 0 deg.
-    engine = _engine_front_parts()
     res = interferences([(a, b) for a in group.children for b in engine])
     report["engine"] = {"crank_deg": 0.0, "parts": len(engine), **res}
 
@@ -156,7 +192,6 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     }
     report["intentional_contacts"] = INTENTIONAL_CONTACTS
     report["excluded"] = [
-        "Cowling stand-in spinner (build_c172p_cowling include_spinner=False): superseded by this module",
         "Ground line: not in the engine frame yet",
         "Cylinders, induction and baffles: all aft of X = -60 mm, behind the nosebowl",
     ]

@@ -57,6 +57,7 @@
     "parts-catalog",
     "photo-set",
     "product-brochure",
+    "service-bulletin",
     "service-instruction",
     "service-letter",
     "table-of-limits",
@@ -1035,6 +1036,40 @@
       "integrity_check": "2026-12-05: Drive metadata byte count matches the local file; SHA-256 recorded before upload. Figure 64 page rendered at 110 DPI and the parts table checked against the image.",
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md"
+      ]
+    },
+    {
+      "id": "cessna-sb08-53-01",
+      "doc_no": "SB08-53-01",
+      "title": "Cessna Single Engine Service Bulletin SB08-53-01: Engine Cowling Alignment Inspection and Modification",
+      "publisher": "Cessna",
+      "kind": "service-bulletin",
+      "edition": "28 January 2008",
+      "applicability": "similar-model (172R/172S/182/206 family reference; used for Cessna's published nose-cap to aft-spinner-bulkhead gap 0.50–0.60 in where 172P D2065-3-13 Fig. 11-1 gives no gap dimension)",
+      "purpose": "Documents Cessna's 0.50–0.60 inch (12.70–15.24 mm) nose-cap to aft-spinner-bulkhead clearance requirement and spacer centering in the nosebowl opening (Fig. 3 Sheet 3 Detail C, p. 30), supporting moving the 172P cowling nose_x forward to +103.0 mm.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://media.mcfarlaneaviation.com/documents/sb08-53-01.pdf",
+        "retrieved": "2026-12-05",
+        "provenance": "McFarlane Aviation document mirror of Cessna SB08-53-01 (28 Jan 2008, 36 pages); Fig. 2 and Fig. 3 Sheets 1–4 (pp. 27–31) rendered and inspected."
+      },
+      "file": {
+        "name": "Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf",
+        "bytes": 1728011,
+        "pages": 36,
+        "sha256": "527d81da10ffed6418dee1ecdc05c463c429b4171a2a34165175e1933084a13f"
+      },
+      "drive": {
+        "id": "1w8YlNZ59cQWZn3oecHt72KVO8WvleDWP",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf"
+      },
+      "integrity_check": "2026-12-05: Uploaded to Reference/Airframe/Cessna 172P/; Drive file ID and SHA-256 verified against local file.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     }
   ]

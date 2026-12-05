@@ -48,10 +48,9 @@ C172P_BAFFLES = {
 
 C172P_COWLING = {
     "firewall_x": mm_claim("firewall_x", -790.0, EvidenceStatus.RECONSTRUCTED, "C172P engine-frame firewall plane (powerplants/layouts.py; aligns POH Sec. 6 arms)"),
-    "nose_x": mm_claim("nose_x", 62.0, EvidenceStatus.DERIVED, "0552019-6/-25 nosebowl front face: clears 74414 starter ring gear (X_max=+56.1 mm) by 5.9 mm"),
-    "spinner_backplate_x": mm_claim("spinner_backplate_x", 68.0, EvidenceStatus.DERIVED, "0550321-10 aft spinner bulkhead 6.0 mm forward of nosebowl front lip"),
-    "spinner_cutout_dia": in_claim("spinner_cutout_dia", 10.24, EvidenceStatus.RECONSTRUCTED, "McCauley 0550236-8 / 0550321-10 spinner dome clearance opening (260 mm) in nosebowl"),
-    "spinner_length": in_claim("spinner_length", 8.20, EvidenceStatus.RECONSTRUCTED, "0550236-8 spinner dome forward projection (POH Sec. 6 arms -37.3 to -43.1 in)"),
+    "nosebowl_to_spinner_gap": in_claim("nosebowl_to_spinner_gap", 0.55, EvidenceStatus.RECONSTRUCTED, "Midpoint of 0.50-0.60 in nose-cap-to-aft-spinner-bulkhead gap in Cessna SB08-53-01 Fig. 3 Detail C (172R/172S similar-model family reference; D2065-3-13 Fig. 11-1 shows the same tight fit on 172P without a dimension)"),
+    "nose_x": mm_claim("nose_x", 103.0, EvidenceStatus.DERIVED, "0552019-6/-25 nosebowl front face: X_DOME_BASE (+116.81 mm) minus 0.54 in (13.81 mm) gap per SB08-53-01 Fig. 3 Detail C (0.50-0.60 in range); centers C-4516 spacer in nosebowl opening and clears 74414 ring gear (+56.1 mm)"),
+    "spinner_cutout_dia": in_claim("spinner_cutout_dia", 10.24, EvidenceStatus.RECONSTRUCTED, "Nosebowl circular spinner boss opening (260.1 mm) clearing 0550236-8 / 0550321-10 spinner and centering C-4516 spacer (SB08-53-01 Fig. 3 Detail C)"),
     "cowl_skin_t": mm_claim("cowl_skin_t", 2.8, EvidenceStatus.ILLUSTRATIVE, "Watertight CAD shell wall thickness for 0552162-24/-35 cowling halves (nominal 0.040-0.063 in sheet)"),
     "cowl_split_z": mm_claim("cowl_split_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Horizontal upper/lower cowling parting line through twin cooling inlets, Fig. 67A & N65107"),
     "firewall_half_width": mm_claim("firewall_half_width", 500.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P firewall half-width (~39.4 in total), Fig. 67A & N65107"),
@@ -77,10 +76,11 @@ C172P_COWLING = {
 
 # Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
 # One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
-# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware.
+# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware,
+# extending forward to nose_x = +103.0 mm (0.54 in behind the 0550236-8 spinner skirt / 0550321-10 rim).
 C172P_COWL_STATIONS_EVIDENCE = (
     EvidenceStatus.RECONSTRUCTED,
-    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x claims; production loft table unavailable",
+    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (+103.0 mm, SB08-53-01 gap) claims; production loft table unavailable",
 )
 C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
     (-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
@@ -89,10 +89,10 @@ C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...]
     (-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
     (-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
     (0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
-    (38.0, 326.0, 185.0, -441.0, 2.45, 2.38),
-    (52.0, 314.0, 179.0, -437.0, 2.42, 2.36),
-    (59.0, 303.0, 173.0, -433.0, 2.40, 2.35),
-    (62.0, 294.0, 168.0, -430.0, 2.38, 2.34),
+    (48.0, 332.0, 188.0, -442.0, 2.48, 2.38),
+    (80.0, 314.0, 179.0, -437.0, 2.42, 2.36),
+    (94.0, 303.0, 173.0, -433.0, 2.40, 2.35),
+    (103.0, 294.0, 168.0, -430.0, 2.38, 2.34),
 )
 
 

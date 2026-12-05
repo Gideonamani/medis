@@ -201,8 +201,7 @@ STARTER_SEAL_ID: float = B["starter_seal_id"].value
 
 # Nosebowl feature datums (P696-12 Fig. 67A, serial 17274010)
 SPINNER_CUTOUT_DIA: float = C["spinner_cutout_dia"].value
-SPINNER_BACKPLATE_X: float = C["spinner_backplate_x"].value
-SPINNER_LENGTH: float = C["spinner_length"].value
+NOSEBOWL_TO_SPINNER_GAP: float = C["nosebowl_to_spinner_gap"].value
 COOLING_INLET_CENTER_Y: float = C["cooling_inlet_center_y"].value
 COOLING_INLET_CENTER_Z: float = C["cooling_inlet_center_z"].value
 COOLING_INLET_W: float = C["cooling_inlet_w"].value

@@ -35,6 +35,8 @@ from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
     cylinder_mount_pose,
 )
 from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
+from engines.lycoming_o320_d2j import interfaces as I_D2J
+from engines.lycoming_o320_d2j.spec import S as S_D2J
 from engines.lycoming_o320_d2j.subassemblies import (
     accessories_and_plumbing,
     accessory_housing,
@@ -112,7 +114,16 @@ def standalone_o320_d2j_parts(
 
     if include_core_and_cylinders:
         parts.extend(
-            flatten_compound_preserving_transforms(build_crankshaft(crank_deg), "Crankshaft", seen)
+            flatten_compound_preserving_transforms(
+                build_crankshaft(
+                    crank_deg,
+                    interfaces=I_D2J,
+                    spec=S_D2J,
+                    label="o320_d2j_crankshaft_13B47020",
+                ),
+                "Crankshaft",
+                seen,
+            )
         )
         parts.extend(
             flatten_compound_preserving_transforms(build_valvetrain(crank_deg), "Valvetrain", seen)

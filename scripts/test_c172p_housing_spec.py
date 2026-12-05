@@ -44,11 +44,21 @@ class C172PHousingSpecTest(unittest.TestCase):
         self.assertGreater(C172P_BAFFLES["baffle_rh_fwd_x"].value, C172P_BAFFLES["baffle_lh_fwd_x"].value)
         self.assertGreater(C172P_BAFFLES["baffle_rh_aft_x"].value, C172P_BAFFLES["baffle_lh_aft_x"].value)
         self.assertGreater(C172P_COWLING["nose_x"].value, 56.1, "Nosebowl front must clear 74414 starter ring gear")
-        self.assertGreater(
-            C172P_COWLING["spinner_backplate_x"].value,
-            C172P_COWLING["nose_x"].value + 4.0,
-            "Spinner backplate must sit forward of nosebowl front face",
+        self.assertNotIn("spinner_backplate_x", C172P_COWLING)
+        self.assertNotIn("spinner_length", C172P_COWLING)
+        # Nosebowl sits 0.50-0.60 in (12.70-15.24 mm) aft of the 0550236-8 dome skirt / 0550321-10 rim (SB08-53-01)
+        from engines.lycoming_o320_d2j import interfaces as D2J_I
+        from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PROPELLER as P
+
+        x_dome_base = (
+            D2J_I.X_PROP_FLANGE_FRONT
+            + P["ring_support_land_t"].value
+            + P["spacer_t"].value
+            - P["aft_bulkhead_rim"].value
         )
+        gap_mm = x_dome_base - C172P_COWLING["nose_x"].value
+        self.assertGreaterEqual(gap_mm, 12.70, f"Nosebowl-to-spinner gap {gap_mm:.2f} mm below 0.50 in")
+        self.assertLessEqual(gap_mm, 15.24, f"Nosebowl-to-spinner gap {gap_mm:.2f} mm above 0.60 in")
 
     def test_documented_8406r_oil_cooler_and_oil_door_sizes(self) -> None:
         self.assertAlmostEqual(C172P_OIL_COOLER["cooler_height"].value, 7.75 * 25.4, places=2)
