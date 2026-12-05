@@ -94,3 +94,61 @@ C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...]
     (59.0, 303.0, 173.0, -433.0, 2.40, 2.35),
     (62.0, 294.0, 168.0, -430.0, 2.38, 2.34),
 )
+
+
+# Propeller C161001-0310 (McCauley 1C160/DTM7557 + C-4516 spacer) and spinner 0550320.
+# Research: research/07_c172p_propeller_and_spinner.md (issue #44).
+_P910 = "FAA TCDS P-910 Rev 10, p. 1 model table, row 1C160/DTM"
+_FIG64 = "Cessna P696-12 IPC (1 Aug 1996) Fig. 64, printed p. 348"
+_SPIN = "0550236-8 is not dimensioned in any source found (IPC Fig. 64 is an undimensioned exploded view)"
+C172P_PROPELLER = {
+    "prop_diameter": in_claim("prop_diameter", 75.0, EvidenceStatus.DOCUMENTED, f"{_P910} (75 in max); designation DTM75xx, P-910 NOTE 2"),
+    "prop_pitch": in_claim("prop_pitch", 57.0, EvidenceStatus.DOCUMENTED, "1C160/DTM7557 designation: 75 in diameter, 57 in pitch (P-910 NOTE 2)"),
+    "hub_dia": in_claim("hub_dia", 6.25, EvidenceStatus.DOCUMENTED, f"{_P910}, hub diameter 6-1/4 in"),
+    "hub_plus_spacer_t": in_claim("hub_plus_spacer_t", 6.8125, EvidenceStatus.DOCUMENTED, f"{_P910}, hub thickness 6-13/16 in including the integral doweled spacer"),
+    "spacer_t": in_claim("spacer_t", 3.375, EvidenceStatus.RECONSTRUCTED, "C-4516 spacer: 6-13/16 in minus the 3-7/16 in hub of the spacerless sister models in P-910"),
+    "bolt_circle": in_claim("bolt_circle", 4.75, EvidenceStatus.DOCUMENTED, f"{_P910}, 6 holes on a 4-3/4 in bolt circle"),
+    "bolt_hole_dia": in_claim("bolt_hole_dia", 29.0 / 64.0, EvidenceStatus.DOCUMENTED, f"{_P910}, 6 holes of 29/64 in"),
+    "pilot_bore": in_claim("pilot_bore", 2.25, EvidenceStatus.DOCUMENTED, f"{_P910}, pilot hole 2-1/4 in"),
+    "bolt_dia": in_claim("bolt_dia", 7.0 / 16.0, EvidenceStatus.DOCUMENTED, f"P-910 NOTE 1 (6 x 7/16 in bolts); {_FIG64} item 2 A2513-38"),
+    "bolt_minor_dia": in_claim("bolt_minor_dia", 0.3797, EvidenceStatus.DOCUMENTED, "7/16-20 UNF external thread minor diameter (ASME B1.1); the flange drive bushings carry 7/16-20 internal threads in the engine model"),
+    "bolt_thread_engagement": mm_claim("bolt_thread_engagement", 16.7, EvidenceStatus.ILLUSTRATIVE, "A2513-38 thread engagement in the flange drive bushing, taken as 1.5 x diameter; Fig. 64 lists no nuts, so the bolts thread into the bushings; the length behind -38 is not published"),
+    "dowel_dia": in_claim("dowel_dia", 0.375, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 4 A2973-6 (2 per assembly), locates the hub on the spacer through the aft bulkhead; not dimensioned"),
+    "dowel_len": in_claim("dowel_len", 1.0, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 4 A2973-6, not dimensioned"),
+    "dowel_clock_deg": scalar_claim("dowel_clock_deg", 30.0, "deg", EvidenceStatus.ILLUSTRATIVE, "A2973-6 pair on the bolt circle midway between bolt holes, opposite each other; real positions per McCauley Dwg C-4518, not found"),
+    "bolt_head_af": in_claim("bolt_head_af", 0.625, EvidenceStatus.ILLUSTRATIVE, "A2513-38 hex head across flats, not published; 5/8 in assumed for a 7/16 in bolt"),
+    "bolt_head_h": in_claim("bolt_head_h", 0.30, EvidenceStatus.ILLUSTRATIVE, "A2513-38 head height, not published"),
+    "washer_od": in_claim("washer_od", 0.875, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 3 A1638-11, not dimensioned"),
+    "washer_t": in_claim("washer_t", 0.063, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 3 A1638-11, not dimensioned"),
+    "ring_support_land_t": mm_claim("ring_support_land_t", 22.08, EvidenceStatus.DERIVED, "74414 starter ring-gear support between the crank flange front face and the spacer: its forward hub face sits 22.08 mm ahead of X_PROP_FLANGE_FRONT in pa30_accessories._ring_on_crank (ring origin +0.08, hub face at local Z 70.0); the support itself is reconstructed"),
+    "aft_bulkhead_t": mm_claim("aft_bulkhead_t", 1.6, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 9 0550321-10, clamped between spacer and hub; gauge not published"),
+    "aft_bulkhead_rim": mm_claim("aft_bulkhead_rim", 25.0, EvidenceStatus.ILLUSTRATIVE, "0550321-10 aft-turned rim carrying the 8 NAS697A08 nutplates for the dome skirt; depth not published"),
+    "aft_rim_gap": mm_claim("aft_rim_gap", 0.5, EvidenceStatus.ILLUSTRATIVE, "Radial gap between the aft bulkhead rim and the dome skirt (they are screwed together; the gap keeps the solids apart)"),
+    "fwd_bulkhead_t": mm_claim("fwd_bulkhead_t", 1.6, EvidenceStatus.ILLUSTRATIVE, f"{_FIG64} item 7 0550321-4 on the hub front face; gauge not published"),
+    "fwd_bulkhead_dia": mm_claim("fwd_bulkhead_dia", 150.0, EvidenceStatus.ILLUSTRATIVE, "0550321-4 cup inside the blade roots (hub face radius 79.4 mm); size not published"),
+    "fwd_bulkhead_depth": mm_claim("fwd_bulkhead_depth", 35.0, EvidenceStatus.ILLUSTRATIVE, "0550321-4 forward-turned cup carrying the 6 NAS680A08 nutplates; depth not published"),
+    "spinner_base_dia": in_claim("spinner_base_dia", 10.0, EvidenceStatus.ILLUSTRATIVE, f"{_SPIN}; sized inside the 260 mm nosebowl opening (cowl spinner_cutout_dia)"),
+    "spinner_length": mm_claim("spinner_length", 330.0, EvidenceStatus.ILLUSTRATIVE, f"{_SPIN}; length/base ratio 1.3 taken from the Cessna 150 dome (15 in x 11-1/4 in, Aircraft Spruce 05-09030)"),
+    "spinner_skin_t": mm_claim("spinner_skin_t", 1.0, EvidenceStatus.ILLUSTRATIVE, "0550236-8 spun aluminium dome gauge, not published"),
+    "blade_cutout_clearance": mm_claim("blade_cutout_clearance", 4.0, EvidenceStatus.ILLUSTRATIVE, "Gap between the blade root and the dome cutout edge"),
+    "blade_clock_deg": scalar_claim("blade_clock_deg", 0.0, "deg", EvidenceStatus.ILLUSTRATIVE, "Blade A along +Z at the build pose; the indexed clock against LW-18817-S bushing A needs McCauley Dwg C-4518"),
+    "blade_stack_chord_frac": scalar_claim("blade_stack_chord_frac", 0.45, "1", EvidenceStatus.ILLUSTRATIVE, "Blade sections stacked at 45 % chord on the radial axis"),
+}
+
+# Blade planform (radius mm, chord mm, thickness/chord, camber/chord), root to tip.
+# One evidence tag covers the table: no McCauley blade data was found; the planform is a
+# generic fixed-pitch shape scaled to the 75 in diameter, the root a round-ish shank.
+C172P_BLADE_STATIONS_EVIDENCE = (
+    EvidenceStatus.ILLUSTRATIVE,
+    "Generic fixed-pitch planform scaled to the 1C160/DTM 75 in diameter; McCauley blade data and photos with scale not yet found (dossier 07 open item 5)",
+)
+C172P_BLADE_STATIONS: tuple[tuple[float, float, float, float], ...] = (
+    (75.0, 66.0, 0.60, 0.00),
+    (130.0, 92.0, 0.30, 0.02),
+    (220.0, 128.0, 0.16, 0.04),
+    (380.0, 146.0, 0.11, 0.04),
+    (560.0, 140.0, 0.085, 0.04),
+    (740.0, 122.0, 0.07, 0.035),
+    (880.0, 96.0, 0.06, 0.03),
+    (952.5, 50.0, 0.06, 0.02),
+)

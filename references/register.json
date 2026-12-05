@@ -866,7 +866,8 @@
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md"
       ]
     },
     {
@@ -969,6 +970,71 @@
       "integrity_check": "2026-12-04: Drive metadata byte count and SHA-256 match the local file.",
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-p-910",
+      "doc_no": "TCDS P-910",
+      "title": "Type Certificate Data Sheet P-910 (McCauley 1C160, 1C172)",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 10, 7 July 2006 (page revisions 10/9/9/8/9)",
+      "applicability": "exact-model (1C160/DTM, the 172P landplane propeller 1C160/DTM7557)",
+      "purpose": "Hub drilling, bolt circle, pilot hole, hub diameter and hub-plus-spacer thickness, installation note (C-4516 spacer, Dwg C-4518) and diameter limits for the 172P propeller; sets the propeller-to-flange stack.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": "https://drs.faa.gov/browse/excelExternalWindow/A2153BC309BE73C0862571A800643E15.0001",
+        "download_url": null,
+        "retrieved": "2026-12-04",
+        "provenance": "FAA Dynamic Regulatory System; the PDF is served by the DRS viewer through a session content URL, so the landing page is recorded instead"
+      },
+      "file": {
+        "name": "FAA_TCDS_P-910_McCauley_1C160_1C172_Rev10.pdf",
+        "bytes": 121781,
+        "pages": 5,
+        "sha256": "af69e4664263a45177af12315ea37acbe2fc17d7b3caa1e92b906f15d9b5dd54"
+      },
+      "drive": {
+        "id": "1OccDS9lmY2YCgC1S51ryjWNJzqRv32t7",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/FAA_TCDS_P-910_McCauley_1C160_1C172_Rev10.pdf"
+      },
+      "integrity_check": "2026-12-04: Drive metadata byte count matches the local file; SHA-256 recorded at download. Page 1 rendered at 150 DPI and the 1C160/DTM row checked against the text.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-propeller-64",
+      "doc_no": "P696-12 Figures 64 and 64A",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, propeller and spinner installation excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Figure 64: 172 serial 17263459 and on except 172Q (code B, 17267585 and on, covers 17274010). Figure 64A: 172Q only, kept for comparison.",
+      "purpose": "Propeller, spacer, spinner dome, forward and aft bulkheads, bolts, washers, dowels and screws for the 172P propeller and spinner, with the stack order shown in the exploded view.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-05",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Excerpt: PDF page 1 (title), PDF pages 367–368 (printed pp. 348–349). Full mirror file 18,582,241 bytes, SHA-256 e316cce3a144e0b35fb2d3d20825705b9620c5fc4200e45e10fde64f773578a7."
+      },
+      "file": {
+        "name": "Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf",
+        "bytes": 303490,
+        "pages": 3,
+        "sha256": "e2de60b8335c88257acd95fd895a982485a9471ef74a167a855d47c162722756"
+      },
+      "drive": {
+        "id": "1Q_F5AdZnDapK5tnN1E0KleB2MjJR9wSg",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf"
+      },
+      "integrity_check": "2026-12-05: Drive metadata byte count matches the local file; SHA-256 recorded before upload. Figure 64 page rendered at 110 DPI and the parts table checked against the image.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md"
       ]
     }
   ]

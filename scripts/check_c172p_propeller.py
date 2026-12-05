@@ -1,0 +1,183 @@
+"""Validate the Cessna 172P (17274010) propeller C161001-0310 and spinner 0550320.
+
+Validation ladder for issue #44:
+  1. Solid validity of every labelled part, STEP round trip and GLB export.
+  2. Dimensional assertions against `spec.py` and the O-320-D2J flange datums:
+     hub-plus-spacer stack 6-13/16 in, bolt circle = engine `prop_flange_bcd`,
+     prop diameter 75 in, spacer seated on the 74414 ring-gear support face.
+  3. Pairwise interference inside the group and against the front of the engine
+     (crankshaft and flange bushings, ring-gear support and ring, crankcase, starter,
+     alternator) at crank 0 deg, where the group turns with the crank, and the fixed cowling
+     (its stand-in spinner excluded) at 0-345 deg in 15 deg steps.
+  4. Clearances reported: blade and dome against the nosebowl, dome and bulkheads against
+     the blade roots.
+
+Not checked here: ground clearance (the airframe ground line is not in the engine frame yet).
+"""
+
+from __future__ import annotations
+
+import argparse
+from itertools import combinations
+import json
+import math
+from pathlib import Path
+
+import build123d as bd
+
+from core import castings as C
+from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
+from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
+from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from engines.lycoming_o320_d2j import interfaces as D2J_I
+from engines.lycoming_o320_d2j.spec import S as D2J_S
+from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as acc, crankcase
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as M
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PROPELLER as P
+from scripts.cad_component_exports import export_component, interferences, validate_parts
+
+STEM = "c172p_17274010"
+TOL = 0.01
+SWEEP = range(0, 360, 15)
+
+# Faces that touch by design: the clamped stack, the bolts in their holes and bores, the
+# dome skirt on the aft bulkhead rim. Zero-volume contact passes the exact check anyway; this
+# list only documents them in the report.
+INTENTIONAL_CONTACTS = [
+    "C-4516 spacer aft face on the 74414 support hub face",
+    "0550321-10 aft bulkhead between spacer and hub",
+    "0550321-4 forward bulkhead on the hub front face",
+    "A1638-11 washers on the forward bulkhead, A2513-38 heads on the washers",
+    "0550236-8 dome skirt on the aft bulkhead rim",
+    "A2973-6 dowels in their bores in spacer, aft bulkhead and hub",
+]
+
+
+def _engine_front_parts() -> list[bd.Solid]:
+    """Front-of-engine solids at crank 0 deg (the propeller is checked at the matching pose)."""
+    parts = list(build_crankshaft(0.0).leaves)
+    parts += _ring_on_crank(PA30Fit())
+    case = crankcase.build_crankcase(include_hardware=False)
+    parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
+    parts += acc.build_o320_starter_motor()
+    parts += acc.build_bracketed_alternator()
+    return [p for p in parts if p.bounding_box().max.X > -60.0]
+
+
+def _dims(parts: dict[str, bd.Solid], support: bd.Solid) -> dict:
+    stack = (M.X_HUB_FWD - M.X_STACK_BASE) - P["aft_bulkhead_t"].value
+    holes = M.bolt_positions_yz()
+    bcd = [2 * math.hypot(y, z) for y, z in holes]
+    prop = parts["1C160_DTM7557_McCauley_Propeller"]
+    pb = prop.bounding_box()
+    tip_radius = max(abs(pb.min.Z), abs(pb.max.Z))
+    support_face = support.bounding_box().max.X
+    spacer_aft = parts["C-4516_Propeller_Spacer"].bounding_box().min.X
+    dome = parts["0550236-8_Spinner_Dome"].bounding_box()
+    out = {
+        "hub_plus_spacer_mm": round(stack, 3),
+        "hub_plus_spacer_spec_mm": round(P["hub_plus_spacer_t"].value, 3),
+        "bolt_circle_mm": [round(v, 3) for v in bcd],
+        "engine_prop_flange_bcd_mm": round(D2J_S.prop_flange_bcd, 3),
+        "prop_tip_radius_mm": round(tip_radius, 2),
+        "prop_radius_spec_mm": round(P["prop_diameter"].value / 2, 2),
+        "support_face_x": round(support_face, 3),
+        "spacer_aft_x": round(spacer_aft, 3),
+        "bolt_length_under_head_mm": [
+            round(M.X_WASHER_FWD - (xb - P["bolt_thread_engagement"].value), 1) for xb in M.bushing_front_x()
+        ],
+        "stations_x": {
+            "flange_front": D2J_I.X_PROP_FLANGE_FRONT,
+            "spacer": [round(M.X_STACK_BASE, 2), round(M.X_SPACER_FWD, 2)],
+            "hub": [round(M.X_HUB_AFT, 2), round(M.X_HUB_FWD, 2)],
+            "bolt_heads_fwd": round(M.X_BOLT_HEAD_FWD, 2),
+            "dome": [round(dome.min.X, 2), round(dome.max.X, 2)],
+        },
+    }
+    assert abs(stack - P["hub_plus_spacer_t"].value) < TOL, out
+    assert all(abs(v - P["bolt_circle"].value) < TOL for v in bcd), out
+    assert abs(P["bolt_circle"].value - D2J_S.prop_flange_bcd) < TOL, out
+    assert abs(tip_radius - P["prop_diameter"].value / 2) < 1.0, out
+    assert abs(spacer_aft - support_face) < TOL, out
+    assert P["bolt_dia"].value < P["bolt_hole_dia"].value, out
+    return out
+
+
+def main(output_dir: Path, *, export: bool = True) -> dict:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    group = M.build_c172p_propeller()
+    parts = {p.label: p for p in group.children}
+    labels = validate_parts(group.children)
+
+    support = next(p for p in _ring_on_crank(PA30Fit()) if p.label.startswith("74414"))
+    report: dict = {"parts": sorted(labels), "dimensions": _dims(parts, support)}
+
+    internal = interferences(list(combinations(group.children, 2)))
+    report["internal"] = internal
+
+    cowl = [p for p in build_c172p_cowling(include_spinner=False).children]
+    cowl_max_x = max(p.bounding_box().max.X for p in cowl)
+    # The engine's rotating parts turn with the propeller, so the pair is checked once at 0 deg.
+    engine = _engine_front_parts()
+    res = interferences([(a, b) for a in group.children for b in engine])
+    report["engine"] = {"crank_deg": 0.0, "parts": len(engine), **res}
+
+    # The cowl is fixed: sweep the turning group past it.
+    sweep_hits = []
+    tested = 0
+    sign = D2J_I.CRANK_ROTATION_SIGN
+    for deg in SWEEP:
+        turned = [p.rotate(bd.Axis.X, sign * deg) for p in group.children]
+        for t, p in zip(turned, group.children):
+            t.label = p.label
+        res = interferences([(a, b) for a in turned for b in cowl])
+        tested += res["pairs_tested"]
+        sweep_hits += [[deg, *hit] for hit in res["overlaps_mm3"]]
+    report["cowl_sweep"] = {
+        "angles_deg": list(SWEEP),
+        "pairs_tested_after_bbox_screen": tested,
+        "overlaps_mm3": sweep_hits,
+    }
+
+    prop_min_x = parts["1C160_DTM7557_McCauley_Propeller"].bounding_box().min.X
+    dome = parts["0550236-8_Spinner_Dome"]
+    # Blades only: the forging minus a cylinder just larger than the hub.
+    blade = parts["1C160_DTM7557_McCauley_Propeller"].cut(
+        C.cyl_x(M.X_HUB_AFT - 60, M.X_HUB_FWD + 60, P["hub_dia"].value + 2.0)
+    )
+    report["clearances_mm"] = {
+        "cowl_max_x": round(cowl_max_x, 2),
+        "blade_aft_of_nosebowl_axial": round(prop_min_x - cowl_max_x, 2),
+        "dome_skirt_to_nosebowl_axial": round(dome.bounding_box().min.X - cowl_max_x, 2),
+        "dome_to_blade": round(dome.distance_to(blade), 2),
+        "fwd_bulkhead_to_blade": round(parts["0550321-4_Spinner_Bulkhead_Fwd"].distance_to(blade), 2),
+        "aft_bulkhead_to_blade": round(parts["0550321-10_Spinner_Bulkhead_Aft"].distance_to(blade), 2),
+    }
+    report["intentional_contacts"] = INTENTIONAL_CONTACTS
+    report["excluded"] = [
+        "Cowling stand-in spinner (build_c172p_cowling include_spinner=False): superseded by this module",
+        "Ground line: not in the engine frame yet",
+        "Cylinders, induction and baffles: all aft of X = -60 mm, behind the nosebowl",
+    ]
+
+    if export:
+        reopened = export_component(group, output_dir, STEM, "propeller_and_spinner")
+        report["step_roundtrip_parts"] = len(reopened.children)
+
+    ok = not internal["overlaps_mm3"] and not report["engine"]["overlaps_mm3"] and not sweep_hits
+    report["status"] = "pass" if ok else "fail"
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output_dir", type=Path)
+    parser.add_argument("--no-export", action="store_true")
+    args = parser.parse_args()
+    result = main(args.output_dir, export=not args.no_export)
+    (args.output_dir / f"{STEM}_propeller_check.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: result[k] for k in ("status", "dimensions", "internal", "clearances_mm")}, indent=2))
+    print("engine:", {k: result["engine"][k] for k in ("parts", "pairs_tested", "overlaps_mm3")})
+    print("cowl sweep:", result["cowl_sweep"]["pairs_tested_after_bbox_screen"], result["cowl_sweep"]["overlaps_mm3"][:10])
+    raise SystemExit(0 if result["status"] == "pass" else 1)

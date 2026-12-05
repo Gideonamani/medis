@@ -16,7 +16,8 @@
     "exports_glb": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
     "qa_renders": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
     "qa_renders_20261204_baffles_cowling": "1nnDl21H2FXgoxecIj8nzbREBRB_fUXCr",
-    "model_exports_20261204_pr40_review_fixes": "1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i"
+    "model_exports_20261204_pr40_review_fixes": "1gsvdYtPrbM4SoXNrGJTyQ4XRMjlqdi4i",
+    "propeller_and_spinner_20261205": "1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -408,6 +409,88 @@
       "mime_type": "image/png",
       "bytes": 320258,
       "sha256": "9ffaa52defff41eba038906657badb0aff91fdb7f8e90d03bdc7491fd195015d"
+    }
+  },
+  "propeller_and_spinner_exports": {
+    "orthogonal_sheet.png": {
+      "drive_id": "1mKAQgpzdXoJTlMY5u5iph_kmzeA_7uki",
+      "url": "https://drive.google.com/file/d/1mKAQgpzdXoJTlMY5u5iph_kmzeA_7uki/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 285288,
+      "sha256": "b79dd003c4c3e7bee69bfc650792d19df0fd2e954d3e8e8be171fb2ec783975d"
+    },
+    "fidelity_comparison.png": {
+      "drive_id": "18644Yac-DhK13oI6OUPJPsJp9v8JCMZO",
+      "url": "https://drive.google.com/file/d/18644Yac-DhK13oI6OUPJPsJp9v8JCMZO/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 126313,
+      "sha256": "b8c14b9db743d4b17000b14fa4b976aa312ead76c81e4e804c957df78e21267c"
+    },
+    "reopened_glb_sheet.png": {
+      "drive_id": "1X1sFcNuFPsK36vbiI2xpNdmSkcrgKQ6o",
+      "url": "https://drive.google.com/file/d/1X1sFcNuFPsK36vbiI2xpNdmSkcrgKQ6o/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 173525,
+      "sha256": "22e1da618f6020db23af170f19562b7bd5ba968e1661ad8010f16ac764dabca7"
+    },
+    "qa_summary.json": {
+      "drive_id": "134kdH1MHjFPcL9H9tUoI_An3ZlVPGsys",
+      "url": "https://drive.google.com/file/d/134kdH1MHjFPcL9H9tUoI_An3ZlVPGsys/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 896,
+      "sha256": "77c5d750df1c216921a1407547f9800b5eda01322d430eed6a6a586d359b0c74"
+    },
+    "fig64_vs_model_exploded.png": {
+      "drive_id": "1JWvAQd1xGAfaeCpUI7TB3KWfZMKdH95u",
+      "url": "https://drive.google.com/file/d/1JWvAQd1xGAfaeCpUI7TB3KWfZMKdH95u/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 552772,
+      "sha256": "e09c203265fd01115400e07e438dc392aa0085649fd7f6d2be1c7daa0610c291"
+    },
+    "SUPERSEDED c172p_17274010_propeller_and_spinner.glb": {
+      "drive_id": "1QbhNbDNE35VFWzJXPzBdz_n_95SInBUk",
+      "url": "https://drive.google.com/file/d/1QbhNbDNE35VFWzJXPzBdz_n_95SInBUk/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 2424904,
+      "sha256": "13db6e23ddb9112c16306c898071970aebfcc3a6fb3a0a9a4e017bf21c06be4d",
+      "superseded_by": "c172p_17274010_propeller_and_spinner_v2.glb"
+    },
+    "SUPERSEDED c172p_17274010_propeller_and_spinner.step": {
+      "drive_id": "1Y5tGJnl-ehHx3G9Wyl8YSyz3fvIMR6PB",
+      "url": "https://drive.google.com/file/d/1Y5tGJnl-ehHx3G9Wyl8YSyz3fvIMR6PB/view?usp=drivesdk",
+      "mime_type": "model/step",
+      "bytes": 1811222,
+      "sha256": "0bf4e05b0fe7f1a82533a57ba29047f643b98f198f88c4356f617833fbf2b5d0",
+      "superseded_by": "c172p_17274010_propeller_and_spinner_v2.step"
+    },
+    "SUPERSEDED c172p_17274010_propeller_check.json": {
+      "drive_id": "17U3aI4brNhNeBME9di-OqplOsgoMIS_i",
+      "url": "https://drive.google.com/file/d/17U3aI4brNhNeBME9di-OqplOsgoMIS_i/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 2616,
+      "sha256": "1e26897640923b076fe2904a5245091e2cf81b1ade3f2c9cb461d88321180e36",
+      "superseded_by": "c172p_17274010_propeller_check_v2.json"
+    },
+    "c172p_17274010_propeller_and_spinner_v2.glb": {
+      "drive_id": "17DSls9G-fVGdBeU78bJX3RAq7SllLDql",
+      "url": "https://drive.google.com/file/d/17DSls9G-fVGdBeU78bJX3RAq7SllLDql/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1784688,
+      "sha256": "9eae888b9973305a39b93808ab792e1355c7f97975b4217d38687415222b4d3a"
+    },
+    "c172p_17274010_propeller_and_spinner_v2.step": {
+      "drive_id": "1danVOhSbSypBqh0b4UGojTwFWmaJyON4",
+      "url": "https://drive.google.com/file/d/1danVOhSbSypBqh0b4UGojTwFWmaJyON4/view?usp=drivesdk",
+      "mime_type": "model/step",
+      "bytes": 1845131,
+      "sha256": "d07cc69f7784fc6a8eeae25b015ca8ac00a3de8cf64bbaa0beebe107b4a293bd"
+    },
+    "c172p_17274010_propeller_check_v2.json": {
+      "drive_id": "1pOYkjZ9a1JYof4yjs09jY3JahXy3W0GG",
+      "url": "https://drive.google.com/file/d/1pOYkjZ9a1JYof4yjs09jY3JahXy3W0GG/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 2821,
+      "sha256": "c29900a829cec58e245405bf20ebac663a759b93d07eb35819f2e841825439b2"
     }
   }
 }
