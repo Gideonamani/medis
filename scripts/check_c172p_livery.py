@@ -22,13 +22,29 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_propeller import build_c
 from scripts.cad_component_exports import interferences  # noqa: E402
 
 VOLUME_TOL = 1e-5  # relative
+VOLUME_EPS = 1e-7  # relative integration tolerance for the volumes compared
 PROP_DEG = 30.0
+
+
+def _volume(solid) -> float:
+    """Volume integrated to VOLUME_EPS.
+
+    `Solid.volume` uses OCCT's default integration, which on the trimmed spline cowl skin (nose-cap
+    roll-off, joint groove, fastener pockets) is off by a few hundred mm3: more than VOLUME_TOL, and
+    different for the whole skin and for its painted pieces even though they fill the same volume.
+    """
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(solid.wrapped, props, VOLUME_EPS, False)
+    return props.Mass()
 
 
 def _check(name: str, original, finished) -> dict:
     labels = [p.label for p in finished]
-    v0 = sum(p.volume for p in original)
-    v1 = sum(p.volume for p in finished)
+    v0 = sum(_volume(p) for p in original)
+    v1 = sum(_volume(p) for p in finished)
     painted = [p for p in finished if p.label not in {o.label for o in original} or p.label in (L.PROP_LABEL, L.UPPER_COWL, L.LOWER_COWL, L.OIL_DOOR)]
     res = interferences(list(combinations(painted, 2)))
     return {

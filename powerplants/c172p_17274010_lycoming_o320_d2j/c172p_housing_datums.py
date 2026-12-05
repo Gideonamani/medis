@@ -26,6 +26,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_COWL_STATIONS,
     C172P_COWLING as C,
     C172P_OIL_COOLER as OC,
+    nose_rolloff_stations,
 )
 
 
@@ -41,7 +42,7 @@ class CowlStation:
     n_lower: float = 2.45  # softly rounded lower belly / chin
 
 
-# Ordered aft-to-forward from firewall (X = -790) to nosebowl front face (X = +62).
+# Ordered aft-to-forward from firewall (X = -790) to nosebowl front face (nose_x).
 # Values and their evidence tag live in spec.py (C172P_COWL_STATIONS).
 COWL_STATIONS: tuple[CowlStation, ...] = tuple(CowlStation(*row) for row in C172P_COWL_STATIONS)
 
@@ -49,6 +50,39 @@ FIREWALL_X: float = C["firewall_x"].value
 NOSE_X: float = C["nose_x"].value
 COWL_SKIN_T: float = C["cowl_skin_t"].value
 COWL_SPLIT_Z: float = C["cowl_split_z"].value
+
+
+def inner_nose_stations(inset: float) -> tuple[CowlStation, ...]:
+    """Roll-off stations whose `cowl_section_face(st, inset)` lies `inset` inside the outer skin.
+
+    Use these (not `interpolate_station`) for any surface offset inside the nose-cap roll-off:
+    a radial inset there would thin the wall to nothing where the skin faces forward.
+    """
+    return tuple(CowlStation(*row) for row in nose_rolloff_stations(inset))
+
+
+def cowl_surface_point_normal(x: float, angle: float, inset: float = 0.0) -> tuple[bd.Vector, bd.Vector]:
+    """Point on the cowl surface at station X and polar parameter `angle`, with its outward normal.
+
+    The normal comes from finite differences along X and around the section. Valid aft of the
+    roll-off (X <= rolloff_start_x), where the stations interpolate linearly.
+    """
+
+    def pt(xx: float, aa: float) -> bd.Vector:
+        st = interpolate_station(xx)
+        hw = max(st.half_width - inset, 10.0)
+        h_up = max((st.top_z - COWL_SPLIT_Z) - inset, 10.0)
+        h_dn = max((COWL_SPLIT_Z - st.bottom_z) - inset, 10.0)
+        y, z = _superellipse_point(hw, COWL_SPLIT_Z, h_up, h_dn, st.n_upper, st.n_lower, aa)
+        return bd.Vector(xx, y, z)
+
+    p = pt(x, angle)
+    tx = pt(x + 1.0, angle) - pt(x - 1.0, angle)
+    ta = pt(x, angle + 0.002) - pt(x, angle - 0.002)
+    n = tx.cross(ta).normalized()
+    if n.dot(bd.Vector(0.0, p.Y, p.Z - COWL_SPLIT_Z)) < 0.0:
+        n = -n
+    return p, n
 
 
 def interpolate_station(x: float) -> CowlStation:
@@ -202,10 +236,17 @@ STARTER_SEAL_ID: float = B["starter_seal_id"].value
 # Nosebowl feature datums (P696-12 Fig. 67A, serial 17274010)
 SPINNER_CUTOUT_DIA: float = C["spinner_cutout_dia"].value
 NOSEBOWL_TO_SPINNER_GAP: float = C["nosebowl_to_spinner_gap"].value
-COOLING_INLET_CENTER_Y: float = C["cooling_inlet_center_y"].value
-COOLING_INLET_CENTER_Z: float = C["cooling_inlet_center_z"].value
-COOLING_INLET_W: float = C["cooling_inlet_w"].value
-COOLING_INLET_H: float = C["cooling_inlet_h"].value
+COOLING_INLET_WEB: float = C["cooling_inlet_web"].value
+COOLING_INLET_OUTER_Y: float = C["cooling_inlet_outer_y"].value
+COOLING_INLET_TOP_Z: float = C["cooling_inlet_top_z"].value
+COOLING_INLET_BOTTOM_Z: float = C["cooling_inlet_bottom_z"].value
+COOLING_INLET_CORNER_R: float = C["cooling_inlet_corner_r"].value
+COOLING_INLET_DUCT_DEPTH: float = C["cooling_inlet_duct_depth"].value
+NOSE_CAP_JOINT_X: float = C["nose_cap_joint_x"].value
+NOSE_CAP_SCREW_PITCH: float = C["nose_cap_screw_pitch"].value
+CAMLOC_COUNT_UPPER: int = int(C["camloc_count_upper"].value)
+CAMLOC_HEAD_DIA: float = C["camloc_head_dia"].value
+CAMLOC_SIDE_Z: float = C["camloc_side_z"].value
 LANDING_LIGHT_Z: float = C["landing_light_z"].value
 LANDING_LIGHT_W: float = C["landing_light_w"].value
 LANDING_LIGHT_H: float = C["landing_light_h"].value

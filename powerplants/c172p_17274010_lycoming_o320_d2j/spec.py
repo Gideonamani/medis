@@ -66,10 +66,20 @@ C172P_COWLING = {
     "oil_door_w": in_claim("oil_door_w", 5.95, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published fore-aft width 5.95 in"),
     "oil_door_l": in_claim("oil_door_l", 6.55, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published inboard-outboard span 6.55 in"),
     "oil_door_hinge_y": mm_claim("oil_door_hinge_y", -235.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 inboard piano-hinge line on the aft-starboard upper shoulder, Fig. 67A & N65107"),
-    "cooling_inlet_center_y": mm_claim("cooling_inlet_center_y", 205.0, EvidenceStatus.RECONSTRUCTED, "Twin nosebowl cooling inlets flanking the spinner, Fig. 67A & N65107 front view"),
-    "cooling_inlet_center_z": mm_claim("cooling_inlet_center_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Inlets centred on the cowl parting line (cowl_split_z), Fig. 67A"),
-    "cooling_inlet_w": mm_claim("cooling_inlet_w", 114.0, EvidenceStatus.RECONSTRUCTED, "Nosebowl cooling inlet width, scaled from N65107 front view against the 260 mm spinner opening"),
-    "cooling_inlet_h": mm_claim("cooling_inlet_h", 96.0, EvidenceStatus.RECONSTRUCTED, "Nosebowl cooling inlet height, scaled from N65107 front view against the 260 mm spinner opening"),
+    # Twin nose-cap cooling inlets (issue #51): each is the box below minus a disc concentric with the
+    # spinner opening, so the inboard edge hugs the spinner as on the real nose cap; the outboard edge
+    # lies beyond the front face and wraps round the rolled-over corner.
+    "cooling_inlet_web": mm_claim("cooling_inlet_web", 20.0, EvidenceStatus.RECONSTRUCTED, "Nose-cap web between the spinner opening and the inboard inlet edge (the passage; the 16 mm bell-mouth lip leaves a 4 mm face web), Fig. 67A item 51 and 172 front-view photos (inlets hug the spinner)"),
+    "cooling_inlet_outer_y": mm_claim("cooling_inlet_outer_y", 305.0, EvidenceStatus.RECONSTRUCTED, "Outboard inlet edge, wrapping into the rolled nose corner but kept inside the skin so the lip duct has an outer wall; about 0.6 spinner diameters wide at spinner height, scaled from 172 front-view photos against the 260.1 mm spinner opening"),
+    "cooling_inlet_top_z": mm_claim("cooling_inlet_top_z", 102.0, EvidenceStatus.RECONSTRUCTED, "Top of the inlet arch (upper nose cap 0552019-6), scaled from 172 front-view photos"),
+    "cooling_inlet_bottom_z": mm_claim("cooling_inlet_bottom_z", -88.0, EvidenceStatus.RECONSTRUCTED, "Floor of the inlet (lower nose cap 0552019-25 lip, Fig. 67A item 21), scaled from 172 front-view photos"),
+    "cooling_inlet_corner_r": mm_claim("cooling_inlet_corner_r", 45.0, EvidenceStatus.ILLUSTRATIVE, "Outboard corner radius of the inlet"),
+    "cooling_inlet_duct_depth": mm_claim("cooling_inlet_duct_depth", 38.0, EvidenceStatus.ILLUSTRATIVE, "Depth of the inlet lip/duct collar behind the front face; stops ahead of the 74414 ring gear (+56.1 mm)"),
+    "nose_cap_joint_x": mm_claim("nose_cap_joint_x", -60.0, EvidenceStatus.RECONSTRUCTED, "Nose cap to cowl skin lap joint, aft edge of the rolled nose, Fig. 67A items 20/51 and 172 photos (screw row around the nose cap)"),
+    "nose_cap_screw_pitch": mm_claim("nose_cap_screw_pitch", 95.0, EvidenceStatus.ILLUSTRATIVE, "Spacing of the nose-cap attach screws along the lap joint; count not given in Fig. 67A"),
+    "camloc_count_upper": scalar_claim("camloc_count_upper", 19, "1", EvidenceStatus.DOCUMENTED, "Fig. 67A upper cowl: 19 x S1115-32 Camloc studs (research/06 sec. 2.2)"),
+    "camloc_head_dia": mm_claim("camloc_head_dia", 13.0, EvidenceStatus.ILLUSTRATIVE, "S1115 stud head diameter, not published in Fig. 67A"),
+    "camloc_side_z": mm_claim("camloc_side_z", 30.0, EvidenceStatus.RECONSTRUCTED, "Camloc row along the upper cowl edge just above the parting line (Fig. 67A items 37/52)"),
     "oil_door_center_x": mm_claim("oil_door_center_x", -615.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 oil door fore-aft center ahead of firewall channel, Fig. 67A & N65107 + issue #37 crossing"),
 }
 
@@ -143,23 +153,80 @@ C172P_COWLING["nose_x"] = mm_claim(
 
 # Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
 # One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
-# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware,
-# extending forward to nose_x (0.55 in behind the 0550236-8 spinner skirt / 0550321-10 rim).
+# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware.
+# Aft of the crankcase nose (X <= 0) the stations are the PR #40 table (they carry the baffle
+# seals and the engine clearances); only the lower-section exponent n_lower was raised (issue #51)
+# so the lower cowl is broad with a flatter bottom instead of a V, which only moves the skin
+# outward. Ahead of X = 0 the nose cap rolls over into a smaller front face on a quarter-ellipse
+# (C172P_NOSE_CAP below), ending on nose_x (0.55 in behind the 0550236-8 spinner skirt).
 C172P_COWL_STATIONS_EVIDENCE = (
     EvidenceStatus.RECONSTRUCTED,
-    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; production loft table unavailable",
+    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; nose cap roll-off from C172P_NOSE_CAP; production loft table unavailable",
 )
+_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+    (-790.0, 500.0, 305.0, -468.0, 3.00, 3.05),
+    (-620.0, 492.0, 290.0, -486.0, 2.95, 3.00),
+    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.95),
+    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.90),
+    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.85),
+    (0.0, 354.0, 198.0, -448.0, 2.55, 2.80),
+)
+
+# Nose cap (0552019-6 upper / 0552019-25 lower) roll-off: the skin leaves the X = 0 section
+# tangent to the cowl and turns through a quarter-ellipse into the flat front face at nose_x.
+_NOSE_SRC = "P696-12 Fig. 67A nose caps (items 20/51) and front-view photos of 172 nose caps; scaled against the 260.1 mm spinner opening"
+C172P_NOSE_CAP = {
+    "rolloff_start_x": mm_claim("rolloff_start_x", 18.0, EvidenceStatus.RECONSTRUCTED, f"Station where the nose cap starts to roll over toward the spinner; {_NOSE_SRC}"),
+    "face_half_width": mm_claim("face_half_width", 265.0, EvidenceStatus.RECONSTRUCTED, f"Half-width of the flat front face around the spinner and inlets; the inlets wrap round the corner outboard of it; {_NOSE_SRC}"),
+    "face_top_z": mm_claim("face_top_z", 158.0, EvidenceStatus.RECONSTRUCTED, f"Front-face crown, 28 mm above the spinner opening; {_NOSE_SRC}"),
+    "face_bottom_z": mm_claim("face_bottom_z", -440.0, EvidenceStatus.DERIVED, "Blunt chin: front-face keel kept low enough that the 0552163-3 filter recess (bottom -420.5 mm) stays inside the face; Fig. 67A shows the lower nose cap nearly flat in front"),
+    "face_n_upper": scalar_claim("face_n_upper", 2.45, "1", EvidenceStatus.RECONSTRUCTED, f"Front-face upper superellipse exponent; {_NOSE_SRC}"),
+    "face_n_lower": scalar_claim("face_n_lower", 2.75, "1", EvidenceStatus.RECONSTRUCTED, f"Front-face lower superellipse exponent (broad chin); {_NOSE_SRC}"),
+    "rolloff_steps": scalar_claim("rolloff_steps", 9, "1", EvidenceStatus.ILLUSTRATIVE, "Number of loft stations through the roll-off (CAD discretisation, not a physical dimension)"),
+}
+
+
+def nose_rolloff_stations(inset: float = 0.0) -> tuple[tuple[float, float, float, float, float, float], ...]:
+    """Stations through the nose-cap roll-off, from rolloff_start_x to the front face.
+
+    The outer skin (inset 0) runs on quarter-ellipses x = x0 + R sin(t), v = v_face + (v0 - v_face) cos(t)
+    for each of half-width, top and bottom. With `inset` the same ellipses shrink by the inset on
+    both axes, so `cowl_section_face(station, inset)` of the returned stations lies a skin thickness
+    inside the outer surface everywhere, including where the roll-off faces forward (a plain radial
+    inset would thin the wall to nothing there).
+    """
+    from math import cos, pi, sin
+
+    nc = C172P_NOSE_CAP
+    x0 = nc["rolloff_start_x"].value
+    x_face = C172P_COWLING["nose_x"].value
+    a = _AFT_COWL_STATIONS[-1]
+    # Values at x0 on the straight run from the X = 0 station toward the old nose (354 -> 294 etc.)
+    hw0 = a[1] + (294.0 - a[1]) * x0 / x_face
+    top0 = a[2] + (168.0 - a[2]) * x0 / x_face
+    bot0 = a[3] + (-430.0 - a[3]) * x0 / x_face
+    face = (nc["face_half_width"].value, nc["face_top_z"].value, nc["face_bottom_z"].value)
+    n_face = (nc["face_n_upper"].value, nc["face_n_lower"].value)
+    steps = int(nc["rolloff_steps"].value)
+    split = C172P_COWLING["cowl_split_z"].value
+    out = []
+    for i in range(steps + 1):
+        t = 0.5 * pi * i / steps
+        x = x0 + (x_face - x0 - inset) * sin(t)
+        hw_in = face[0] + (hw0 - face[0] - inset) * cos(t)          # wanted (inset) half-width
+        up_in = face[1] + (top0 - face[1] - inset) * cos(t) - split  # wanted (inset) height above split
+        dn_in = split - face[2] + (face[2] - bot0 - inset) * cos(t)  # wanted (inset) depth below split
+        n_up = a[4] + (n_face[0] - a[4]) * i / steps
+        n_dn = a[5] + (n_face[1] - a[5]) * i / steps
+        # Undo the radial inset cowl_section_face applies, so the section lands on the ellipse.
+        out.append((x, hw_in + inset, split + up_in + inset, split - dn_in - inset, n_up, n_dn))
+    return tuple(out)
+
+
 C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
-    (-790.0, 500.0, 305.0, -468.0, 3.00, 2.55),
-    (-620.0, 492.0, 290.0, -486.0, 2.95, 2.50),
-    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.45),
-    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.45),
-    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.45),
-    (0.0, 354.0, 198.0, -448.0, 2.55, 2.40),
-    (48.0, 332.0, 188.0, -442.0, 2.48, 2.38),
-    (80.0, 314.0, 179.0, -437.0, 2.42, 2.36),
-    (94.0, 303.0, 173.0, -433.0, 2.40, 2.35),
-    (C172P_COWLING["nose_x"].value, 294.0, 168.0, -430.0, 2.38, 2.34),
+    _AFT_COWL_STATIONS + nose_rolloff_stations()
+    if C172P_NOSE_CAP["rolloff_start_x"].value > 0.0
+    else _AFT_COWL_STATIONS
 )
 
 

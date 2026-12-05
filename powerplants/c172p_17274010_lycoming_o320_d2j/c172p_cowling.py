@@ -1,17 +1,22 @@
 """Cessna 172P (serial 17274010) Engine Cowling Assembly (P696-12 Fig. 67A).
 
 Models the early-1981 Cessna 172P (dual cowl-mounted landing lights, Code H/J for
-serial 17274010) upper and lower cowling halves, hinged oil access door (`0552173-27`),
-dual landing/taxi light bezel (`0552139-1`), properly sized `C294510-0301` ram-air
-filter scoop (`0552163-3`), lower cooling exit lip (`0552210-1`), internal structural
-channels/stiffeners, and firewall bulkhead. The real McCauley propeller and `0550320`
-spinner live in `c172p_propeller.py`.
+serial 17274010) upper and lower cowling halves with their nose caps rolled over into the
+spinner (0552019-6 / -25), twin spinner-hugging cooling inlets with bell-mouth lips and short
+ducts, the nose-cap lap joint and its screw row, 19 S1115-32 Camloc quarter-turn studs, hinged
+oil access door (`0552173-27`), dual landing/taxi light bezel (`0552139-1`), `C294510-0301`
+ram-air filter recess (`0552163-3`), lower cooling exit lip (`0552210-1`), internal
+structural channels/stiffeners, and firewall bulkhead. The real McCauley propeller and
+`0550320` spinner live in `c172p_propeller.py`.
 
 All outer and inner mold line stations come from `c172p_housing_datums.py`, shared
 with `c172p_baffles.py` so the baffle silicone seals track the cowling inner skin.
+Research: research/06_c172p_baffles_and_cowling.md (issue #51 section for the nose cap).
 """
 
 from __future__ import annotations
+
+import math
 
 import build123d as bd
 from cad import model
@@ -35,6 +40,11 @@ PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "0552139-1": (120.0, 0.0, -240.0),
     "0552210-1": (-40.0, 0.0, -260.0),
     "Firewall": (-160.0, 0.0, 0.0),
+    "0552019-6": (60.0, 0.0, 260.0),
+    "0552019-25": (60.0, 0.0, -240.0),
+    "S1115-32": (0.0, 0.0, 300.0),
+    "Nose_Cap_Attach_Screw_Upper": (40.0, 0.0, 300.0),
+    "Nose_Cap_Attach_Screw_Lower": (40.0, 0.0, -280.0),
 }
 
 COWL_WHITE = "#eceff2"       # Cessna Matterhorn white exterior paint
@@ -42,6 +52,7 @@ COWL_ACCENT = "#cfd6dd"      # Internal stiffeners, channels, doublers
 BEZEL_DARK = "#2c3138"       # Dual landing light bezel & intake lip dark accent
 LAMP_GLASS = "#dce9f2"       # PAR-36 sealed-beam lens
 FIREWALL_STEEL = "#9da5ae"   # Stainless firewall bulkhead
+CAMLOC_STEEL = "#6f767d"     # Cadmium/black-oxide Camloc stud heads
 
 
 def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
@@ -84,38 +95,213 @@ def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Fa
     return sk.face()
 
 
-# Dense ruled loft matches H.interpolate_station(x) smoothly (<0.05 mm) and guarantees clean hollow cut
-_XS_OUT = (
+# Dense ruled loft: aft of the crankcase nose the samples interpolate the linear station run
+# (<0.05 mm from H.interpolate_station); ahead of it they are the nose-cap roll-off stations.
+_XS_AFT = (
     -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
     -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
-    24.0, 48.0, 68.0, 80.0, 88.0, 94.0, 99.0, H.NOSE_X,
 )
+_XS_OUT = (*_XS_AFT, *(st.x for st in H.COWL_STATIONS if st.x > 0.0))
+
+
+def _outer_loft() -> bd.Solid:
+    """Solid bounded by the cowl outer mould line, firewall to nose front face."""
+    return bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in _XS_OUT], ruled=True)
 
 
 def _inner_loft(inset: float) -> bd.Solid:
-    """Solid bounded by the cowl surface inset by `inset`, on the same ruled stations as the skin.
+    """Solid bounded by the cowl surface inset by `inset`, on the same stations as the skin.
 
-    Inner cavity extends 6 mm aft past firewall (open rear) and stops 5.5 mm behind nose front face.
+    The cavity runs 6 mm aft past the firewall (open rear). Through the nose-cap roll-off it
+    uses `H.inner_nose_stations(inset)`, which shrink the roll-off ellipses by the inset so the
+    wall keeps its thickness where the skin turns to face forward; the front wall is `inset` thick.
     With inset = COWL_SKIN_T this is exactly the skin's inner face; a larger inset gives a surface
-    that follows it station by station (used for the 1552004-32 doubler).
+    that follows it station by station (used for the 1552004-32 doubler and the inlet lips).
     """
     st0 = H.COWL_STATIONS[0]
+    nose = H.inner_nose_stations(inset)
     faces = [
         H.cowl_section_face(
             H.CowlStation(st0.x - 6.0, st0.half_width, st0.top_z, st0.bottom_z, st0.n_upper, st0.n_lower),
             inset=inset,
             samples=32,
         ),
-        *[H.cowl_section_face(H.interpolate_station(x), inset=inset, samples=32) for x in _XS_OUT[1:-2]],
-        H.cowl_section_face(H.interpolate_station(H.NOSE_X - 5.5), inset=inset, samples=32),
+        *[H.cowl_section_face(H.interpolate_station(x), inset=inset, samples=32) for x in _XS_AFT[1:] if x < nose[0].x],
+        *[H.cowl_section_face(st, inset=inset, samples=32) for st in nose],
     ]
     return bd.loft(faces, ruled=True)
+
+
+def _inlet_face(side: int, grow: float = 0.0) -> bd.Face:
+    """One cooling-inlet outline on the YZ plane at X = 0, grown outward by `grow` mm.
+
+    The inlet is a rounded box minus a disc concentric with the spinner opening, so its
+    inboard edge hugs the spinner; the corners where the arc meets the box are rounded.
+    """
+    r_in = H.SPINNER_CUTOUT_DIA / 2.0 + H.COOLING_INLET_WEB
+    y0, y1 = 0.0, H.COOLING_INLET_OUTER_Y  # inboard side lies inside the spinner disc and is cut away
+    z0, z1 = H.COOLING_INLET_BOTTOM_Z, H.COOLING_INLET_TOP_Z
+    with bd.BuildSketch() as sk:  # local x = world Y, local y = world Z
+        with bd.Locations(((y0 + y1) / 2.0, (z0 + z1) / 2.0)):
+            bd.RectangleRounded(y1 - y0, z1 - z0, H.COOLING_INLET_CORNER_R)
+        with bd.Locations((0.0, 0.0)):
+            bd.Circle(r_in, mode=bd.Mode.SUBTRACT)
+        corners = [v for v in sk.vertices() if abs(math.hypot(v.X, v.Y) - r_in) < 1.0]
+        bd.fillet(corners, radius=14.0)
+    face = sk.face()
+    if grow > 1e-6:
+        grown = bd.offset(face, amount=grow, kind=bd.Kind.ARC)
+        face = grown if isinstance(grown, bd.Face) else grown.faces()[0]
+    if side < 0:
+        face = face.mirror(bd.Plane.YZ)
+    return bd.Plane(origin=(0.0, 0.0, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0)) * face
+
+
+def _inlet_prism(side: int, grow: float, x0: float, x1: float) -> bd.Solid:
+    return bd.Solid.extrude(_inlet_face(side, grow).moved(bd.Location((x0, 0.0, 0.0))), bd.Vector(x1 - x0, 0.0, 0.0))
+
+
+# Inlet bell-mouth: the nose-cap skin turns inward on a quarter round of radius LIP_R (outline
+# grown by LIP_R at the face, back to the inlet outline LIP_R aft of it) and runs aft as a duct.
+LIP_R = 16.0
+
+
+def _inlet_lip_loft(side: int, outer_r: float, x_front: float, steps: int = 6) -> bd.Solid:
+    """Loft of outlines grown on a quarter circle centred LIP_R aft of the face, radius `outer_r`."""
+    nx = H.NOSE_X
+    xc, oc = nx - LIP_R, LIP_R  # quarter-circle centre (x, growth)
+    x_back = nx - H.COOLING_INLET_DUCT_DEPTH
+    secs = [(x_back, LIP_R - outer_r), (xc, LIP_R - outer_r)]
+    for i in range(1, steps + 1):
+        phi = 0.5 * math.pi * i / steps
+        x = xc + outer_r * math.sin(phi)
+        if x > x_front - 0.05:
+            break
+        secs.append((x, oc - outer_r * math.cos(phi)))
+    secs.append((x_front, oc - math.sqrt(max(outer_r**2 - (x_front - xc) ** 2, 0.0))))
+    faces = [_inlet_face(side, max(g, 0.0)).moved(bd.Location((x, 0.0, 0.0))) for x, g in secs]
+    return bd.loft(faces, ruled=True)
+
+
+@memo
+def _build_inlet_lips() -> list[bd.Solid]:
+    """Bell-mouth lip + short duct for each inlet, split at the parting line into nose-cap halves.
+
+    The lip fills the band between the passage (outline grown on a quarter round of LIP_R, meeting
+    the face at full growth) and the skin opening (outline grown by LIP_R), and is trimmed to the
+    cowl outer mould line so it finishes flush where the inlet wraps round the rolled corner.
+    """
+    nx, t = H.NOSE_X, H.COWL_SKIN_T
+    envelope = _outer_loft()
+    skin_shell = envelope.cut(_inner_loft(t))
+    out: list[bd.Solid] = []
+    for side, tag in ((1, "LH"), (-1, "RH")):
+        band = _inlet_prism(side, LIP_R, nx - H.COOLING_INLET_DUCT_DEPTH, nx)
+        passage = _inlet_lip_loft(side, LIP_R, nx)
+        # Back of the lip: same quarter round, t smaller, so the lip is a formed shell t thick.
+        # The lip also takes over the skin the opening removed (the front wall and, where the
+        # inlet wraps the rolled corner, the curved skin), so the nose cap stays closed round it.
+        back_keep = _inlet_lip_loft(side, LIP_R - t, nx - t)
+        keep = back_keep.fuse(_inlet_prism(side, LIP_R, nx - t, nx + 1.0), _one_shape(band.intersect(skin_shell)))
+        lip = _one_shape(_one_shape(band.cut(passage).intersect(keep)).intersect(envelope))
+        for half, zsign, name in (("upper", 1, "0552019-6_Upper_Nose_Cap_Inlet_Lip"), ("lower", -1, "0552019-25_Lower_Nose_Cap_Inlet_Lip")):
+            box_z = H.COWL_SPLIT_Z + zsign * (0.2 + 200.0)
+            piece = _one_shape(lip.intersect(bd.Pos(nx - 60.0, side * 250.0, box_z) * bd.Box(160.0, 500.0, 400.0)))
+            for i, solid in enumerate(sorted(piece.solids(), key=lambda s: -s.volume)):
+                if solid.volume < 1.0:
+                    continue
+                suffix = "" if i == 0 else f"_{i + 1}"
+                out.append(styled(solid, f"{name}_{tag}{suffix}", COWL_WHITE))
+    return out
+
+
+def _fastener_frames() -> list[tuple[str, bd.Vector, bd.Vector, float]]:
+    """(label, surface point, outward normal, head diameter) for every cowl fastener head.
+
+    19 x S1115-32 Camloc quarter-turn studs on the upper cowl (Fig. 67A): 6 a side along the
+    parting-line edge and 7 across the aft edge at the firewall channel; and the nose-cap attach
+    screws around the lap joint at `H.NOSE_CAP_JOINT_X`, upper and lower.
+    """
+    frames: list[tuple[str, bd.Vector, bd.Vector, float]] = []
+    # Camloc side rows: polar angle on each station that lands on Z = CAMLOC_SIDE_Z.
+    side_xs = (-735.0, -600.0, -460.0, -320.0, -185.0, -95.0)
+    for side, tag in ((-1, "RH"), (1, "LH")):
+        for i, x in enumerate(side_xs, 1):
+            st = H.interpolate_station(x)
+            v = (H.CAMLOC_SIDE_Z - H.COWL_SPLIT_Z) / (st.top_z - H.COWL_SPLIT_Z)
+            ang = math.asin(v ** (st.n_upper / 2.0))
+            ang = ang if side > 0 else math.pi - ang
+            p, n = H.cowl_surface_point_normal(x, ang)
+            frames.append((f"S1115-32_Camloc_Stud_{tag}_Side_{i}", p, n, H.CAMLOC_HEAD_DIA))
+    aft_n = H.CAMLOC_COUNT_UPPER - 2 * len(side_xs)
+    st = H.interpolate_station(-772.0)
+    for i in range(aft_n):
+        # Evenly across the crown between +/- 70 % of the half-width.
+        y = -0.70 * st.half_width + 1.40 * st.half_width * i / (aft_n - 1)
+        # Superellipse polar parameter for this Y on the upper half: y = sign(c)|c|^(2/n) * hw.
+        c = math.copysign((abs(y) / st.half_width) ** (st.n_upper / 2.0), y)
+        ang = math.atan2(math.sqrt(max(1.0 - c * c, 0.0)), c)
+        p, n = H.cowl_surface_point_normal(-772.0, ang)
+        frames.append((f"S1115-32_Camloc_Stud_Aft_{i + 1}", p, n, H.CAMLOC_HEAD_DIA))
+    # Nose-cap lap-joint screws, spaced by arc length round the section, clear of the parting line.
+    xj = H.NOSE_CAP_JOINT_X + 9.0
+    pts = [H.cowl_surface_point_normal(xj, 2.0 * math.pi * k / 720)[0] for k in range(721)]
+    arc = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        arc.append(arc[-1] + (b - a).length)
+    count = max(int(arc[-1] // H.NOSE_CAP_SCREW_PITCH), 8)
+    idx = 0
+    for j in range(count):
+        target = (j + 0.5) * arc[-1] / count
+        while arc[idx + 1] < target:
+            idx += 1
+        p, n = H.cowl_surface_point_normal(xj, 2.0 * math.pi * idx / 720)
+        if abs(p.Z - H.COWL_SPLIT_Z) < 22.0:
+            continue
+        half = "Upper" if p.Z > H.COWL_SPLIT_Z else "Lower"
+        frames.append((f"Nose_Cap_Attach_Screw_{half}_{j + 1}", p, n, 8.0))
+    return frames
+
+
+def _fastener_head(label: str, p: bd.Vector, n: bd.Vector, dia: float) -> tuple[bd.Solid, bd.Solid]:
+    """(head solid, pocket tool): a slotted head 0.6 mm sunk in its skin pocket, 0.9 mm proud.
+
+    Camloc studs sit in a flush grommet ring (a 1.4 mm wider counterbore) so the quarter-turn
+    head reads as a separate fastener; screws are plain slotted pan heads.
+    """
+    sink, proud = 0.6, 0.9
+    base = bd.Plane(origin=p - n * sink, z_dir=n)
+    head = bd.Solid.make_cylinder(dia / 2.0, sink + proud, base)
+    x_dir = base.x_dir
+    slot = bd.Solid.make_box(dia * 0.9, 1.4 if dia > 10 else 1.0, 0.6, bd.Plane(origin=p + n * (proud - 0.5) - x_dir * dia * 0.45 - base.y_dir * (0.7 if dia > 10 else 0.5), x_dir=x_dir, z_dir=n))
+    head = head.cut(slot)
+    pocket = bd.Solid.make_cylinder(dia / 2.0 + (0.7 if "Camloc" in label else 0.0), sink + proud + 2.0, base)
+    return head, pocket
+
+
+@memo
+def _build_fasteners() -> tuple[list[bd.Solid], list[bd.Solid]]:
+    """(heads, pocket tools) for every cowl fastener."""
+    heads, pockets = [], []
+    for label, p, n, dia in _fastener_frames():
+        head, pocket = _fastener_head(label, p, n, dia)
+        heads.append(styled(head, label, CAMLOC_STEEL if "Camloc" in label else Palette.FASTENER_CADMIUM))
+        pockets.append(pocket)
+    return heads, pockets
+
+
+def _joint_groove_tool() -> bd.Solid:
+    """0.8 mm deep, 3 mm wide ring groove marking the nose-cap lap joint on the outer skin."""
+    xj, w, d = H.NOSE_CAP_JOINT_X, 3.0, 0.8
+    slab = bd.Pos(xj, 0.0, 0.0) * bd.Box(w, 1400.0, 1400.0)
+    core = bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=d, samples=32) for x in (xj - w, xj + w)], ruled=True)
+    return slab.cut(core)
 
 
 @memo
 def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     """Loft the watertight hollow Cessna 172P cowling skin & cut nose/exit openings."""
-    outer = bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in _XS_OUT], ruled=True)
+    outer = _outer_loft()
     inner = _inner_loft(H.COWL_SKIN_T)
     skin = outer.cut(inner)
     assert skin.volume < 0.08 * outer.volume, f"Cowl shell hollow cut failed: {skin.volume:.0f} vs {outer.volume:.0f}"
@@ -125,11 +311,10 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     # 1. Circular spinner cutout (Ø260 mm) centered on crankshaft axis
     cutters.append(C.cyl_x(nx - 24.0, nx + 6.0, H.SPINNER_CUTOUT_DIA, 0.0, 0.0))
 
-    # 2. Twin nosebowl cooling air inlets (LH & RH flanking the spinner, split at Z=+12)
+    # 2. Twin nose-cap cooling inlets hugging the spinner, opened LIP_R wider for the bell-mouth lip.
+    #    The opening reaches the duct depth, where the lip shell takes over as the inlet wall.
     for side in (-1, 1):
-        p_inlet = bd.Plane((nx - 26.0, side * H.COOLING_INLET_CENTER_Y, H.COOLING_INLET_CENTER_Z),
-                           x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
-        cutters.append(bd.extrude(p_inlet * bd.RectangleRounded(H.COOLING_INLET_W, H.COOLING_INLET_H, 28.0), amount=34.0))
+        cutters.append(_inlet_prism(side, LIP_R, nx - H.COOLING_INLET_DUCT_DEPTH, nx + 8.0))
 
     # 3. Dual landing/taxi light housing recess (0552139-1) directly below spinner
     p_light = bd.Plane((nx - 28.0, 0.0, H.LANDING_LIGHT_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
@@ -143,6 +328,10 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     # Spans X in [-794, -460], Y in [-198, +198], Z below -400 mm (clears tailpipe at (-479, -171, -436))
     p_exit = bd.Plane((-640.0, 0.0, -540.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
     cutters.append(bd.extrude(p_exit * bd.RectangleRounded(360.0, 396.0, 72.0), amount=138.0))
+
+    # 6. Nose-cap lap-joint groove and the fastener pockets
+    cutters.append(_joint_groove_tool())
+    cutters.extend(_build_fasteners()[1])
 
     skin = skin.cut(*cutters)
 
@@ -321,8 +510,12 @@ def build_c172p_cowling(
         else:
             parts.extend(door_parts)
         parts.extend(upper_internal)
+        parts.extend(p for p in _build_inlet_lips() if p.label.startswith("0552019-6"))
+        parts.extend(h for h in _build_fasteners()[0] if "Camloc" in h.label or "_Upper_" in h.label)
     if include_lower:
         parts.extend(_build_lower_cowl_parts())
+        parts.extend(p for p in _build_inlet_lips() if p.label.startswith("0552019-25"))
+        parts.extend(h for h in _build_fasteners()[0] if "_Lower_" in h.label)
     if include_firewall:
         parts.append(_build_firewall())
     return bd.Compound(label="Cessna_172P_17274010_Engine_Cowling", children=parts)

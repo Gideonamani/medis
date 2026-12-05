@@ -24,7 +24,10 @@
     "issue49_installation_story_20261205": "1ZZKY76Z3VfJX8sVuXokH3YErd_78KBhc",
     "issue49_installation_story_exports_20261205": "1eTcWEF0tmkZaL2Qw6eCBFHx6OeHvmrxP",
     "issue49_installation_story_renders_20261205": "1bhtIg0PelItI2Nl0TpIBanSF2yP5nieP",
-    "issue49_installation_story_notes_20261205": "1jEZuweCVz1X5gXKQu3D5YU7gERLgI32-"
+    "issue49_installation_story_notes_20261205": "1jEZuweCVz1X5gXKQu3D5YU7gERLgI32-",
+    "issue51_cowling_nose_cap_20261205": "1VRyRO43veZHJtvLujm1YdX5T5lGrSK4S",
+    "issue51_cowling_nose_cap_renders_20261205": "1_Ca994u53-W39PliuRCick4_gzmvdMGJ",
+    "issue51_cowling_nose_cap_exports_20261205": "1sOEWBiC8YlUHT3VmTc4CgIcHINFZWrZt"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -596,6 +599,133 @@
       "mime_type": "image/png",
       "bytes": 678952,
       "sha256": "3252e944b3402f7379bd41972b146153fd78233723a98c8895bc122eab136f29"
+    }
+  },
+  "issue51_cowling_nose_cap_renders": {
+    "c172p_cowling_before_after.png": {
+      "drive_id": "1sm_JIFbzxZ-DVBqiGFHU8tWYCytc4cnM",
+      "url": "https://drive.google.com/file/d/1sm_JIFbzxZ-DVBqiGFHU8tWYCytc4cnM/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 982062,
+      "sha256": "1b7d9c1d8ecd72c71524ae9be8ffd02d410085672d9c67835a046040a8c4bb94",
+      "note": "Before (PR #48 flat nose) vs after (issue #51) front, iso and side; bottom row reopened installed GLB and closed cowl"
+    },
+    "fig67a_cowl_crop.png": {
+      "drive_id": "16jt-8uP5L62ZhBHhsQ08-XAFdgigUdyl",
+      "url": "https://drive.google.com/file/d/16jt-8uP5L62ZhBHhsQ08-XAFdgigUdyl/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 290446,
+      "sha256": "74ceed6287ffed69b9da0f6731950b0f196486dc77868d73e770b609f8a4ac7d",
+      "note": "P696-12 Fig. 67A (printed p. 364) at 250 dpi, cowl assembly: nose caps 20/51, inlet lips 21, Camloc rows 37/52"
+    },
+    "fig67a_details_cd_crop.png": {
+      "drive_id": "1azpdpoQ_TprdT9YTnkTJ3UkIw7bawlkI",
+      "url": "https://drive.google.com/file/d/1azpdpoQ_TprdT9YTnkTJ3UkIw7bawlkI/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 301835,
+      "sha256": "3905b144867650f29b987f0d5b03a643c5857e1b48fba6019220360d46457c78",
+      "note": "P696-12 Fig. 67A Details C (lower nose-cap intake grille) and D (oval twin landing-light bezel)"
+    },
+    "inlet_lip_closeups.png": {
+      "drive_id": "1tLq9Y1WY6DFlLIT5d4l25cIfAnagieqt",
+      "url": "https://drive.google.com/file/d/1tLq9Y1WY6DFlLIT5d4l25cIfAnagieqt/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 248208,
+      "sha256": "7894afb09f63b83f51ecf25e045b44ab130f15cae1993eb0226c943ad77db131",
+      "note": "Close-ups of the inlet bell-mouth lips (12 mm lip iteration; final lip radius 16 mm)"
+    }
+  },
+  "issue51_installation_story_exports": {
+    "_supersedes": "installation_story_exports (PR #50 bake, flat-nose cowling); the clip roles and contract shape are unchanged",
+    "c172p-17274010-installation-story.glb.xz": {
+      "drive_id": "1Ts42At_PT7570rHKcxFnKP73dyIem0mF",
+      "url": "https://drive.google.com/file/d/1Ts42At_PT7570rHKcxFnKP73dyIem0mF/view?usp=drivesdk",
+      "mime_type": "application/x-xz",
+      "bytes": 7296400,
+      "sha256": "7d27f6bc89493e1dd094b7de8fdd11af8986d9b7f197740956b6d7de5884cc0a",
+      "note": "xz of the optimized web GLB (17710068 bytes, sha256 9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951) baked with the issue #51 cowling; operating-cycle 6 s/158 parts, exploded and reassembly 48 s/744 parts, verify_4212_export errors []; the Drive connector takes at most 10 MB"
+    },
+    "c172p-17274010-installation-story-contract.json": {
+      "drive_id": "1-z6ov8s6sO0Qc8zOqbsJTpgWJ6dVydTg",
+      "url": "https://drive.google.com/file/d/1-z6ov8s6sO0Qc8zOqbsJTpgWJ6dVydTg/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 116224,
+      "sha256": "eb7378924b61ac8c007c2a9ffa812a9924c6e33ee56e330e267179c90d289549",
+      "note": "animated-study contract for the issue #51 bake"
+    },
+    "c172p-17274010-installation-story.verify4212.json": {
+      "drive_id": "1onpSPnfH3qd6OS4F9do7KdJyiHsPeQYH",
+      "url": "https://drive.google.com/file/d/1onpSPnfH3qd6OS4F9do7KdJyiHsPeQYH/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 669,
+      "sha256": "e0f7b367ef771d2345c909bfd0af9dde1adc47d473ecb8c1bfc92df44137ca67",
+      "note": "4212PistonEngine export check: 3 clips measured, 0 errors"
+    },
+    "c172p-17274010-installation-story.glb": {
+      "drive_id": null,
+      "mime_type": "model/gltf-binary",
+      "bytes": 17710068,
+      "sha256": "9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951",
+      "note": "optimized web GLB; over the connector's upload limit (the .xz copy is in Drive); pending manual upload, then fill drive_id"
+    }
+  },
+  "issue51_cowling_exports": {
+    "_note": "scripts/check_c172p_baffles_cowling.py exports for the issue #51 cowling (63/63 valid, 0 overlaps, 0 engine hits); Drive folder 2026-12-05 Issue51 Cowling Nose Cap/Exports",
+    "c172p_17274010_cowling_closed.glb": {
+      "drive_id": "11BtKhT-IU1CmXJxWjBaLZxCa11iOTJDA",
+      "url": "https://drive.google.com/file/d/11BtKhT-IU1CmXJxWjBaLZxCa11iOTJDA/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 4091608,
+      "sha256": "aea0f2bd89af94af49f7fdcd32b6cb9613b14e795ebe1ee94a17a33109f957d4"
+    },
+    "c172p_17274010_cowling_door_open.glb": {
+      "drive_id": "1KuXKZsZ9P4Fn3z3onZLJB3krteQ8UOnM",
+      "url": "https://drive.google.com/file/d/1KuXKZsZ9P4Fn3z3onZLJB3krteQ8UOnM/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 4091860,
+      "sha256": "f74ed2ffb6e512c1782be0af1e5fa6959b87c976a55c5a518cb9e845276da3c1"
+    },
+    "c172p_17274010_baffles_and_cowling.glb": {
+      "drive_id": "1VVfmyJ_9QfP4I10RZVDIX6mJrNI9svm7",
+      "url": "https://drive.google.com/file/d/1VVfmyJ_9QfP4I10RZVDIX6mJrNI9svm7/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 5869156,
+      "sha256": "b41742716bdfd062a4d7dc8a91287c31966789850e8dad71001b54052187ad18"
+    },
+    "c172p_17274010_baffles_cowling_qa.json": {
+      "drive_id": "1CFVfuDc_b0TBjZKRTwacQT43OjZYY5iA",
+      "url": "https://drive.google.com/file/d/1CFVfuDc_b0TBjZKRTwacQT43OjZYY5iA/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 8864,
+      "sha256": "3063e0718af5b547700a860b3c4adb24a77e1e822d529d314e654befa45196c0"
+    },
+    "c172p_17274010_cowling_closed.step": {
+      "drive_id": null,
+      "mime_type": "application/step",
+      "bytes": 9643047,
+      "sha256": "ffcf7c3bd8c0d6e8c3a0d017a3484c970573119baafaef8e6bb005a25b08eb68",
+      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+    },
+    "c172p_17274010_cowling_door_open.step": {
+      "drive_id": null,
+      "mime_type": "application/step",
+      "bytes": 9643462,
+      "sha256": "abe217bb5fee3c15153444b415756492c79f2db0cf6335e3b0edec1e1487b69c",
+      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+    },
+    "c172p_17274010_baffles_and_cowling.step": {
+      "drive_id": null,
+      "mime_type": "application/step",
+      "bytes": 12679981,
+      "sha256": "1ecca65b7a075672b85d2f6f77eaa2c3cc6620f7d016dcf513a9f6d432ea660e",
+      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+    },
+    "c172p_17274010_installed_engine_baffles_cowling.glb": {
+      "drive_id": null,
+      "mime_type": "model/gltf-binary",
+      "bytes": 20061564,
+      "sha256": "7e1823e81efe002f2dd9dfad8be7416b8bc9f037aeb93cf65b25c2387e8c7a85",
+      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
     }
   }
 }

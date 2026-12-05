@@ -12,7 +12,7 @@ Propeller (McCauley 1C160/DTM7557), after the usual metal-propeller finish:
 Cowling (Fig. 67A), a white aircraft with a two-colour side stripe:
   - upper and lower cowl gloss white;
   - a dark blue band with a gold pinstripe below it along both sides of the lower cowl, from
-    the firewall to just aft of the nosebowl;
+    the firewall to just aft of the nose-cap joint;
   - an "OIL" placard on the 0552173-27 oil access door.
 
 Evidence: the colours are illustrative. The black face / gray camber / white tip finish is the
@@ -31,7 +31,7 @@ import build123d as bd
 from core import castings as C
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as PROP
-from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BLADE_STATIONS, C172P_PROPELLER as P
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BLADE_STATIONS, C172P_COWLING, C172P_PROPELLER as P
 from powerplants.geometry import styled
 
 # --------------------------------------------------------------------------- colours (sRGB)
@@ -50,7 +50,7 @@ TIP_STRIPE = 4.0 * 25.4          # white tip band measured in from the tip
 SHANK_RADIUS = 125.0             # inside this radius the forging stays hub gray
 STRIPE_Z = (-95.0, -55.0)        # dark blue band, on the lower cowl sides
 PINSTRIPE_Z = (-112.0, -104.0)   # gold pinstripe
-STRIPE_X = (-789.0, -60.0)       # firewall channel to just aft of the nosebowl
+STRIPE_X = (-789.0, C172P_COWLING["nose_cap_joint_x"].value - 4.0)  # firewall channel to just aft of the nose-cap joint groove
 PLACARD_TEXT = "OIL"
 PLACARD_HEIGHT = 30.0
 PLACARD_DEPTH = 0.3             # inlay depth below the door's outer face

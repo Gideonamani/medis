@@ -206,3 +206,59 @@ Full QA after the fixes (`scripts/check_c172p_baffles_cowling.py`, with cylinder
   - `crankcase_o320_d2j` (`X in [-506.0, 0.0]`): `0` hits vs baffles (`10` pairs), identical bbox corner margins (`top=8.90, bottom=255.57, side=37.03 mm`), `all_solids_inside_cavity = True`, and Issue #37 filler crossing/withdrawal unchanged (`0.0 mm³` open-door/doubler overlap on recommended axis). *(The standalone `BRepExtrema` exact-distance call timed out at the 600 s shell limit on the 2-vCPU VM; all stations `X <= 0` over the crankcase span are unchanged from PR #40's `54.19 mm` exact clearance.)*
   - `check_c172p_propeller.py`: `0` overlaps across 24-angle cowling sweep (`204` pairs); realized axial gap from nosebowl (`+103.0 mm`) to `0550236-8` spinner skirt (`+116.80 mm`) is **`13.80 mm` (`0.543 in`)** and axial blade-to-nosebowl clearance is **`33.12 mm`**.
 
+
+## Issue #51 nose cap, inlet and fastener revision (2026-12-05)
+
+**Why.** Seen from the front, the cowling read as a flat plate with small square holes. P696-12 Fig. 67A (printed p. 364, re-inspected at 250 dpi from the archived `cessna-p696-12-cowl-66a-67a` source) and front-view photos of 172 nose caps show:
+
+- a rounded nose cap: items 51 (upper) and 20 (lower) roll over into the spinner;
+- large inlets that hug the spinner and wrap round the nose corners, with formed lips (item 21 on the lower nose cap);
+- a nose-cap lap joint with a screw row;
+- Camloc rows along the parting line (items 37/52) and the aft edge;
+- a lower cowl that is broad, with a flat bottom.
+
+**What changed** (`spec.py`, `c172p_housing_datums.py`, `c172p_cowling.py`):
+
+| Feature | Model | Evidence |
+| --- | --- | --- |
+| Nose cap roll-off | `C172P_NOSE_CAP`: from `X = 18 mm` the skin turns through a quarter-ellipse into a `530 × 598 mm` front face (half-width `265`, crown `+158`, keel `-440`) at `nose_x`. `nose_rolloff_stations(inset)` shrinks the ellipses by the inset, so the skin keeps its 2.8 mm wall where it faces forward. | `reconstructed` (Fig. 67A items 20/51, front-view photos); keel `derived` from the 0552163-3 filter recess |
+| Lower section | `n_lower` raised from 2.40–2.55 to 2.80–3.05 at every station. Stations at `X <= 0` keep their positions; the skin only moves outward. | `reconstructed`; crankcase bottom margin 255.6 → 269.1 mm |
+| Cooling inlets | A box (outboard edge `Y = ±305`, `Z -88…+102`, corner `R45`) minus a disc concentric with the spinner opening (`r = 130 + 20 mm` web). The inboard edge hugs the spinner and the outboard edge wraps into the rolled corner. | `reconstructed` (scaled against the 260.1 mm spinner opening); replaces `cooling_inlet_center_y/_z/_w/_h` (114 × 96 mm) |
+| Inlet bell-mouth lips | `0552019-6_Upper_Nose_Cap_Inlet_Lip_LH/RH` and `0552019-25_Lower_Nose_Cap_Inlet_Lip_LH/RH`. The skin opening is grown by `LIP_R = 16 mm`, and a 2.8 mm shell turns inward on a quarter round into a 38 mm duct. It stops at `X = +64.8`, ahead of the 74414 ring gear (`+56.1`), and is trimmed flush to the OML. | lip radius and depth `illustrative` |
+| Nose-cap joint | 3 × 0.8 mm groove at `X = -60`; 24 attach-screw heads (part number not given in Fig. 67A; modelled as slotted pan heads) at ~95 mm pitch (13 upper, 11 lower), kept 22 mm clear of the parting line | joint station `reconstructed`; screw pitch and count `illustrative` |
+| Quick-release fasteners | 19 × `S1115-32` Camloc quarter-turn studs (count `documented`, Fig. 67A): 6 a side along the upper cowl edge at `Z = +30` and 7 across the aft edge at `X = -772`. Slotted `Ø13` heads sit 0.6 mm deep in a grommet counterbore 1.4 mm wider and stand 0.9 mm proud. | positions `reconstructed`, head size `illustrative` |
+| Livery | Side stripe ends 4 mm aft of the joint groove (`X = -64`) | display only |
+
+**Verification** (`scripts/check_c172p_baffles_cowling.py`, with cylinders):
+
+- `cowling_closed` and `cowling_door_open`: 63/63 reopened STEP/GLB solids valid, 0 internal overlaps.
+- `baffles_vs_cowling_closed`: 59 pairs, 0 overlaps.
+- Every `main` engine group: 0 hits against baffles and cowling. The groups are the starter, alternator and belt, sump, carburetor, airbox, filter installed and withdrawn, accessory housing, magnetos, oil filter, exhaust, cylinders 1–4 and crankcase.
+- Crankcase: exact clearance to the inner skin 54.19 mm (unchanged), all solids inside the cavity; bounding-box corner margins top 8.90, bottom 269.09 (was 255.57), side 37.03 mm.
+- `check_c172p_propeller.py`: 24-angle cowl sweep, 204 pairs, 0 overlaps. Spinner skirt to nosebowl 13.97 mm (SB08-53-01: 12.70–15.24 mm); blade to nosebowl 33.28 mm.
+- `check_c172p_livery.py`: pass. The check now integrates volumes to 1e-7. OCCT's default volume integration was off by ~300 mm³ on the new trimmed spline skin, so whole and painted volumes disagreed by 3e-5 although the split itself balances to 0.02 mm³.
+- `scripts/ci_checks.py --fast`: 5/5 pass. `test_c172p_housing_spec`: 7 tests OK.
+
+**Open findings for the next pass:**
+
+1. **Landing-light lamp size.** Fig. 67A Detail D shows an oval twin-lamp bezel. PAR-36 lamps are 4.5 in (114 mm) across, but the model's lamps are Ø74 mm in a 196 × 92 mm bezel. Two 114 mm lamps do not fit between the spinner opening and the filter recess as they are stacked now, so lamp size and stack need re-measuring together.
+2. **Filter location.** Fig. 67A Detail C draws the intake grille (items 15/17) and its plate (18/19) in the underside of the lower nose cap. The model, following `05_c172p_induction_placement.md`, puts the `C294510-0301` filter face forward at `Z = -335`. This needs a check against the `0552163` drawings or photos before the chin is shaped further.
+3. **Chin rake.** The lower front face is still vertical. A raked chin would follow the photos better, but it moves the filter face, so it waits on finding 2.
+
+### Design reflection
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Nose cap modelled as a quarter-ellipse roll-off of the superellipse stations, with the inner surface built from the same ellipses shrunk by the skin thickness | `reconstructed` shape; the build gives one valid skin solid | Where a lofted skin turns to face along the loft axis, offset the defining curve, not the cross-section: a radial inset thins the wall to nothing there | `cowling_closed` 63/63 valid; front wall 2.8 mm |
+| Inlets cut through a rolled corner need a lip solid that also takes back the skin the opening removed | First try left a notch where the skin was cut aft of the lip | Cut an opening only as deep as the part that replaces its wall, and keep the outboard edge inside the envelope at the duct depth | Visual QA renders, Drive folder `2026-12-05 Issue51 Cowling Nose Cap/Renders` (`1_Ca994u53-W39PliuRCick4_gzmvdMGJ`) |
+| A volume-conservation check failed on a correct split | Precise integration: 0.02 mm³ balance; default integration: ~300 mm³ | Compare volumes of trimmed spline solids with an explicit integration tolerance | `check_c172p_livery.py` `VOLUME_EPS` |
+
+**Installation re-bake.** `scripts/bake_c172p_installation_story.py` was re-run with the new cowling, and the clips were measured on the reopened GLB:
+
+| Clip | Duration | Moving parts | Max travel | Max rotation |
+| --- | ---: | ---: | ---: | ---: |
+| `operating-cycle` | 6 s | 158 | 121 mm | 180° |
+| `exploded` | 48 s | 744 | 1065 mm | 180° |
+| `reassembly` | 48 s | 744 | 1065 mm | 180° |
+
+The 4212PistonEngine export check (`verify_4212_export`) reports no errors. The optimized GLB is 16.89 MiB (9.78 MiB gzipped), within budget, with an exact round trip. It is in Drive folder `2026-12-05 Issue51 Cowling Nose Cap/Exports` (`1sOEWBiC8YlUHT3VmTc4CgIcHINFZWrZt`) as `.glb.xz`, with its contract. The IDs are recorded in `drive_manifest.json` under `issue51_installation_story_exports`.
