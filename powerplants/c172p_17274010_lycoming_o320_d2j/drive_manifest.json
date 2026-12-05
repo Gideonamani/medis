@@ -20,7 +20,11 @@
     "propeller_and_spinner_20261205": "1jMOC9EbXZePvrj6TvlJLe1v3JfqFimPM",
     "issue46_front_stack_and_prop_anim_20261205": "17Zz_FJkkQe-WStAS9sUeOqb_PJIsYkn3",
     "issue46_front_stack_renders_20261205": "1rJYdOjSFFG2zRDOz1pqXfXsJuCemFqiw",
-    "issue46_front_stack_notes_20261205": "11OLWY74ZqLicVo-vbfjJFkl1P7oNM71p"
+    "issue46_front_stack_notes_20261205": "11OLWY74ZqLicVo-vbfjJFkl1P7oNM71p",
+    "issue49_installation_story_20261205": "1ZZKY76Z3VfJX8sVuXokH3YErd_78KBhc",
+    "issue49_installation_story_exports_20261205": "1eTcWEF0tmkZaL2Qw6eCBFHx6OeHvmrxP",
+    "issue49_installation_story_renders_20261205": "1bhtIg0PelItI2Nl0TpIBanSF2yP5nieP",
+    "issue49_installation_story_notes_20261205": "1jEZuweCVz1X5gXKQu3D5YU7gERLgI32-"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -531,6 +535,51 @@
       "mime_type": "image/png",
       "bytes": 1287645,
       "sha256": "d5f7365cec5961989210abd75594d38b7eb35e812b539db9dfe115f7b0edcae4"
+    }
+  },
+  "installation_story_exports": {
+    "c172p-17274010-installation-story.glb.xz": {
+      "drive_id": "13h78iOLpJTtKolrlpRvefBdnC2LcPrb1",
+      "url": "https://drive.google.com/file/d/13h78iOLpJTtKolrlpRvefBdnC2LcPrb1/view?usp=drivesdk",
+      "mime_type": "application/x-xz",
+      "bytes": 7126752,
+      "sha256": "be0501719b426c635e8477a1089da377b553ffa36b39bb0cceb44af95cad2f0c",
+      "note": "xz of the optimized GLB (17349944 bytes, sha256 836bfaf859b1abb0c32e04ca2768888d419e554af82ae0902d0bf0e24aca063f); the Drive connector takes at most 10 MB"
+    },
+    "c172p-17274010-installation-story-contract.json": {
+      "drive_id": "1AU_g88XQvDa5u2R_xmlr7sP9NVg-lXZq",
+      "url": "https://drive.google.com/file/d/1AU_g88XQvDa5u2R_xmlr7sP9NVg-lXZq/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 109141,
+      "sha256": "910e193e04fd713b971036950b3c4135d235e521c1810287ddb79c2b65bd6a51"
+    },
+    "c172p-17274010-installation-story.motion.json": {
+      "drive_id": "1JUh85GaI1YM7vTtxMtHme9hn5jNfAmj-",
+      "url": "https://drive.google.com/file/d/1JUh85GaI1YM7vTtxMtHme9hn5jNfAmj-/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 220044,
+      "sha256": "d3bc8b60313e2e47efb1dfdeb804e4768aeae3ded77a2114dd3699e4e0b76838"
+    },
+    "c172p-17274010-installation-story.story.json": {
+      "drive_id": "1CSvMHdQAi3VKBBH1v0OCk6SCl3eR4gRw",
+      "url": "https://drive.google.com/file/d/1CSvMHdQAi3VKBBH1v0OCk6SCl3eR4gRw/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 127180,
+      "sha256": "0b1afe52117663e7aa909dbd8cbe24c4b24333021994968201c6a6bb7ca4b385"
+    },
+    "c172p_17274010_installation_layered_exposition.mp4": {
+      "drive_id": "13boO--9TSPHnFuaGcoREYpTFPGdNVx6v",
+      "url": "https://drive.google.com/file/d/13boO--9TSPHnFuaGcoREYpTFPGdNVx6v/view?usp=drivesdk",
+      "mime_type": "video/mp4",
+      "bytes": 6733594,
+      "sha256": "40c292f7eb9fc74dc37bee74f03c1e8bff92be8c27f740532292ad8c9484c7b6"
+    },
+    "qa-stills-sheet.png": {
+      "drive_id": "18mhXQKwVlvDPbG9vbr2cq1Jz6ODOmUJA",
+      "url": "https://drive.google.com/file/d/18mhXQKwVlvDPbG9vbr2cq1Jz6ODOmUJA/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 678952,
+      "sha256": "3252e944b3402f7379bd41972b146153fd78233723a98c8895bc122eab136f29"
     }
   }
 }
