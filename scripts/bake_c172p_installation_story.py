@@ -630,27 +630,51 @@ def build_contract(parts: list[Part], glb: Path) -> dict:
 
 
 # --------------------------------------------------------------------------- main
-def build_source(out: Path, name: str, engine_pickle: Path | None = None) -> tuple[Path, Path]:
+def _engine_parts_cached(cache: Path | None):
+    """standalone_o320_d2j_parts(crank_deg=REST), kept as BREP files in `cache` between runs."""
+    import build123d as bd
+
+    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
+
+    index = cache / "index.json" if cache else None
+    if index is not None and index.exists():
+        rows = json.loads(index.read_text())
+        parts = []
+        for row in rows:
+            shape = bd.import_brep(str(cache / row["file"]))
+            shape.label = row["label"]
+            shape.color = bd.Color(*row["rgba"])
+            parts.append(shape)
+        print(f"Loaded {len(parts)} cached engine parts from {cache}", flush=True)
+        return parts
+    parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=REST_CRANK_DEG)
+    if cache is not None:
+        cache.mkdir(parents=True, exist_ok=True)
+        rows = []
+        for i, p in enumerate(parts):
+            name = f"{i:04d}.brep"
+            bd.export_brep(p, str(cache / name))
+            rgba = tuple(p.color) if p.color is not None else (0.7, 0.7, 0.7, 1.0)
+            rows.append({"file": name, "label": p.label, "rgba": list(rgba)})
+        index.write_text(json.dumps(rows) + "\n", encoding="utf-8")
+        print(f"Cached {len(parts)} engine parts in {cache}", flush=True)
+    return parts
+
+
+def build_source(out: Path, name: str, engine_cache: Path | None = None) -> Path:
     import build123d as bd
 
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
 
     print("Building the C172P installation (engine, propeller, cowling, baffles, induction, exhaust)...", flush=True)
-    engine = None
-    if engine_pickle is not None:
-        import pickle
-
-        engine = pickle.loads(engine_pickle.read_bytes())
-        print(f"Reusing {len(engine)} pickled standalone engine parts from {engine_pickle}", flush=True)
-    lps = installation_parts(engine_parts=engine)
+    lps = installation_parts(engine_parts=_engine_parts_cached(engine_cache))
     layers = {lp.solid.label: lp.layer for lp in lps}
-    layers_path = out / f"{name}.layers.json"
-    layers_path.write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8")
+    (out / f"{name}.layers.json").write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8")
     raw = out / f"{name}.raw.glb"
     compound = bd.Compound(label="Cessna_172P_17274010_Installation", children=[lp.solid for lp in lps])
     bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
     print(f"Exported {raw.name}: {len(lps)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    return raw, layers_path
+    return raw
 
 
 def main() -> int:
@@ -660,14 +684,14 @@ def main() -> int:
     ap.add_argument("--layers", type=Path, help="optional layers JSON overriding c172p_installation.layer_of")
     ap.add_argument("--name", default="c172p-17274010-installation-story")
     ap.add_argument("--no-optimize", action="store_true")
-    ap.add_argument("--engine-pickle", type=Path, help="pickled standalone_o320_d2j_parts(crank_deg=30) to reuse")
+    ap.add_argument("--engine-cache", type=Path, help="directory to keep the built engine in (BREP) between runs")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     if args.source:
         raw = args.source
     else:
-        raw, _ = build_source(args.out, args.name, args.engine_pickle)
+        raw = build_source(args.out, args.name, args.engine_cache)
     # Layers are a function of the label (c172p_installation.layer_of); a layers file written
     # with the source GLB overrides it only when given explicitly.
     layers = json.loads(Path(args.layers).read_text()) if args.layers else None

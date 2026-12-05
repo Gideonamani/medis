@@ -62,7 +62,15 @@ try {
     o.material.side = THREE.DoubleSide;
     const layer = (o.userData && o.userData.layer) || (o.parent && o.parent.userData && o.parent.userData.layer) || "";
     const node = o.userData && o.userData.layer ? o : o.parent;
-    parts.push({ mesh: o, node, layer, rest: node.position.clone() });
+    const id = (node.userData && node.userData.cad_part_id) || node.name;
+    const info = story.parts[id];
+    let travel = 0;
+    if (info) {
+      const v = [0, 0, 0];
+      for (const m of info.moves) for (let k = 0; k < 3; k++) v[k] += m[k];
+      travel = Math.hypot(v[0], v[1], v[2]);
+    }
+    parts.push({ mesh: o, node, layer, travel, rest: node.position.clone() });
   });
 
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -81,16 +89,16 @@ try {
   // Camera keys over the teardown time s (0..T): azimuth from +X towards +Y, elevation, distance, target.
   const T = story.exploded_duration_s;
   const KEYS = [
-    [0, 32, 16, 4.4, [-0.25, 0, -0.05]],
-    [5, 40, 20, 4.4, [-0.25, 0, -0.05]],
-    [10, 62, 26, 4.0, [-0.28, 0, 0.0]],
-    [16, 95, 30, 3.4, [-0.30, 0, 0.0]],
-    [22, 70, 24, 3.0, [-0.30, 0, 0.0]],
-    [29, 45, 22, 2.6, [-0.30, 0, 0.0]],
-    [33, 35, 14, 3.0, [-0.05, 0, 0.0]],
-    [37, 28, 12, 3.4, [0.25, 0, 0.0]],
-    [47, 62, 14, 3.6, [0.45, 0, 0.0]],
-    [48, 64, 14, 3.6, [0.45, 0, 0.0]],
+    [0, 32, 14, 3.9, [-0.22, 0, -0.05]],
+    [5, 40, 18, 3.9, [-0.25, 0, -0.05]],
+    [10, 62, 26, 3.6, [-0.28, 0, 0.0]],
+    [16, 95, 30, 3.0, [-0.30, 0, 0.0]],
+    [22, 70, 24, 2.7, [-0.30, 0, 0.0]],
+    [29, 45, 22, 2.4, [-0.28, 0, 0.0]],
+    [33, 35, 14, 2.6, [-0.10, 0, 0.0]],
+    [37, 30, 12, 2.9, [0.15, 0, 0.0]],
+    [47, 60, 12, 3.1, [0.35, 0, 0.0]],
+    [48, 62, 12, 3.1, [0.35, 0, 0.0]],
   ];
   const ease = (u) => u * u * (3 - 2 * u);
   function camAt(s, mirror) {
@@ -114,8 +122,11 @@ try {
   function applyFades() {
     for (const p of parts) {
       if (p.layer === "crankshaft_propeller") { p.mesh.visible = true; continue; }
+      // Fade over the part's own exit path: starts a sixth of the way out, gone by 60 %.
+      // (Turning parts pass through the rest point, so their travel is measured on the path.)
       const dist = p.node.position.distanceTo(p.rest);
-      const op = 1 - smooth(0.12, 0.45, dist);
+      const L = Math.max(p.travel, 0.05);
+      const op = p.travel > 0 ? 1 - smooth(0.16 * L, 0.6 * L, dist) : 1;
       p.mesh.visible = op > 0.01;
       const m = p.mesh.material;
       const transparent = op < 0.999;

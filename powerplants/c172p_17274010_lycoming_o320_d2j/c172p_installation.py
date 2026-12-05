@@ -72,8 +72,10 @@ class LayerPart:
 def _relabel(parts, prefix: str) -> list[bd.Solid]:
     out = []
     for p in parts:
-        for s in p.solids():
-            out.append(styled(s, f"{prefix}{p.label}", p.color))
+        solids = p.solids()
+        for i, s in enumerate(solids, 1):
+            suffix = "" if len(solids) == 1 else f"_s{i}"
+            out.append(styled(s, f"{prefix}{p.label}{suffix}", p.color))
     return out
 
 
@@ -130,9 +132,11 @@ def installation_parts(
     if engine_parts is None:
         engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg)
     for s in engine_parts:
-        for solid in s.solids():
-            labelled = styled(solid, s.label, s.color)
-            out.append(LayerPart(labelled, layer_of(s.label)))
+        solids = s.solids()
+        for i, solid in enumerate(solids, 1):
+            # A few engine parts (the conrod bolts) are two solids under one label.
+            label = s.label if len(solids) == 1 else f"{s.label}_s{i}"
+            out.append(LayerPart(styled(solid, label, s.color), layer_of(s.label)))
 
     prop = list(build_c172p_propeller(prop_deg=crank_deg).children)
     if livery:
