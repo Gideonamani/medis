@@ -32,7 +32,7 @@
         "engine_id": "lycoming_io320_b1a",
         "airframe": "Piper PA-30, left nacelle",
         "serial": "30-1231",
-        "repo_path": "powerplants/pa30_30-1231_left_lycoming_io320_b1a",
+        "repo_path": "powerplants/pa30_30_1231_left_lycoming_io320_b1a",
         "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
       }
     ],
@@ -1070,6 +1070,236 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/07_c172p_propeller_and_spinner.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "faa-tcds-a1ea",
+      "doc_no": "TCDS A1EA",
+      "title": "Type Certificate Data Sheet A1EA (Piper PA-30 & PA-39 Twin Comanche)",
+      "publisher": "FAA",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 18, 9 June 2011",
+      "applicability": "exact-model (Model PA-30 with IO-320-B1A and Hartzell HC-E2YL-2BS / 7663-4 propellers)",
+      "purpose": "Certificated propeller hub and blade models, 72–70 in diameter limits, 78 deg high / 12 deg low pitch at 30 in station, F-6-3 governor models, and airplane datum for PA-30 serial 30-1231.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://drs.faa.gov/browse/excelExternalWindow/50884682A9399A88862578AB0054C481.0001",
+        "download_url": "https://docs.northeastcomanche.org/tcds/a1ea-rev_18.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "FAA TCDS A1EA Rev. 18 mirrored by Northeast Comanche Tribe; cross-verified against FAA DRS."
+      },
+      "file": {
+        "name": "FAA_TCDS_A1EA_Rev18_Piper_PA30_PA39.pdf",
+        "bytes": 40052,
+        "pages": 9,
+        "sha256": "07a04b7f631b782411ca5c2fe2f544657fd277cf2426badfd571c857e29d330b"
+      },
+      "drive": {
+        "id": "1s7Z9b4An7CZuB-UYaeeglsP1Stva3DgO",
+        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/FAA_TCDS_A1EA_Rev18_Piper_PA30_PA39.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local file and SHA-256 verified.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "piper-753-646-powerplant",
+      "doc_no": "753-646 Figs. 35, 35A & 36",
+      "title": "Piper PA-30 and PA-39 Twin Comanche Parts Catalog, Power Plant, Propeller and Engine Nacelle excerpt",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-parts-catalog",
+      "edition": "September 1982 revision",
+      "applicability": "exact-serial (Code Y covers PA-30 serial 30-1231; Figs. 35, 35A and 36)",
+      "purpose": "Exploded drawings and part numbers for the PA-30 powerplant installation, Hartzell HC-E2YL-2BS / D-2483 propeller assembly, 23815-00 / 23818-00 / 23819-03 two-piece spinner, 23561-00 mount, 18622-00 oil cooler, and Tiger Shark nacelle panels.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://docs.northeastcomanche.org/piper/753_646-twin_comanche_parts_catalog-rev_198209.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Piper Parts Catalog 753-646 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1 and 218–235 via qpdf."
+      },
+      "file": {
+        "name": "Piper_753-646_IPC_1982_Figs_35_35A_36_Powerplant_Propeller_Nacelle.pdf",
+        "bytes": 597878,
+        "pages": 19,
+        "sha256": "487cf02f0d29f332aaef2c3fea739660855b16716ee8c98e7e593628df2636b7"
+      },
+      "drive": {
+        "id": "15OW3LoQDJjGX0o451bnAEAM-eS2a-b7r",
+        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-646_IPC_1982_Figs_35_35A_36_Powerplant_Propeller_Nacelle.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local excerpt and Figs. 35, 35A and 36 rendered and visually inspected.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "piper-753-645-sec2-sec8",
+      "doc_no": "753-645 Sec. II & VIII",
+      "title": "Piper PA-30 and PA-39 Twin Comanche Service Manual, Principal Dimensions, Stations, Cowling and Propeller excerpt",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "October 1998 revision",
+      "applicability": "exact-serial (PA-30 serial 30-1231)",
+      "purpose": "Principal dimensions, wing chords/dihedral/incidence, station diagrams (Figs. 2-1 to 2-8), vertical-split Tiger Shark nose cowl removal/installation, Fig. 8-2 flange stud indexing into short bushings, and Table VIII-I propeller pitch and torque specs.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://docs.northeastcomanche.org/piper/753_645-twin_comanche_service_manual-rev_19981001.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Piper Service Manual 753-645 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1, 21–39 and 331–348 via qpdf."
+      },
+      "file": {
+        "name": "Piper_753-645_SM_1998_Sec2_Sec8_Dimensions_Propeller_Cowling.pdf",
+        "bytes": 746592,
+        "pages": 38,
+        "sha256": "b14ee6edf95d29b3902d1e6dd5e020bec565b7c2861046070a5fd4bbdcc23169"
+      },
+      "drive": {
+        "id": "136LjMjzhmOB-T4JA5j6YOQGBKWMy_3wv",
+        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-645_SM_1998_Sec2_Sec8_Dimensions_Propeller_Cowling.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local excerpt and Figs. 2-1, 2-3, 2-4, 2-8 and 8-2 rendered and inspected.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "piper-753-644",
+      "doc_no": "753-644",
+      "title": "Piper Twin Comanche PA-30 Owner's Handbook",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "operator-manual",
+      "edition": "1963 (reprint 700505)",
+      "applicability": "exact-model (naturally aspirated PA-30 Twin Comanche)",
+      "purpose": "General aircraft specifications (72 in propeller, 36 ft span, 9.8 ft tread), powerplant description, cantilever cowls, left-rear-baffle oil cooler location, and full-feathering propeller operating procedures.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://docs.northeastcomanche.org/piper/753_644-aoh_pa_30-rev_1963.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Piper PA-30 Owner's Handbook 753-644 mirrored by Northeast Comanche Tribe."
+      },
+      "file": {
+        "name": "Piper_753-644_AOH_PA30_1963.pdf",
+        "bytes": 4574982,
+        "pages": 85,
+        "sha256": "297a4582dfa30458b2fbed2abc5f86bf6eeb30cbc3b14b69b7690db56fa5537f"
+      },
+      "drive": {
+        "id": "1rTmmDkNV9UNmZjanIzvXWQVUhDuhyJAy",
+        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-644_AOH_PA30_1963.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count and SHA-256 verified.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md"
+      ]
+    },
+    {
+      "id": "acorn-pa30-exhaust",
+      "doc_no": "Acorn PA30-39",
+      "title": "Acorn Welding Piper PA-30 / PA-39 Twin Comanche Exhaust Application Sheet",
+      "publisher": "Acorn Welding",
+      "kind": "accessory-manual",
+      "edition": null,
+      "applicability": "exact-model (PA-30 naturally aspirated 23850 individual stack set)",
+      "purpose": "Identifies early and late PA-30 individual exhaust stack part numbers (23850 series) and hanger layouts for the PA-30 left-nacelle installation.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://www.acornwelding.com/pdf/Piper/Piper%20Twins/PA30-39.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Downloaded directly from Acorn Welding aircraft exhaust catalog."
+      },
+      "file": {
+        "name": "Acorn_PA30-39_Exhaust_Application.pdf",
+        "bytes": 119103,
+        "pages": 1,
+        "sha256": "058add2cc211485d2d70f61171b4434e9806b527135d02166480ee950ff011ac"
+      },
+      "drive": {
+        "id": "1U6uiyHbz-zx4xFFFuGGaUE_fGlHsM005",
+        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Acorn_PA30-39_Exhaust_Application.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count and SHA-256 verified.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md"
+      ]
+    },
+    {
+      "id": "hartzell-115n",
+      "doc_no": "Manual 115N",
+      "title": "Hartzell Propeller Owner's Manual 115N (Compact Constant Speed and Feathering Propellers)",
+      "publisher": "Hartzell Propeller Inc.",
+      "kind": "accessory-manual",
+      "edition": "Revision 23, February 2018",
+      "applicability": "exact-model (HC-E2YL-2 extended-hub L-flange feathering propellers)",
+      "purpose": "Provides exact E-hub flange-to-parting-line extension (9.187 in, p. 2-16), L-flange 4.75 in BCD and blank angular indexing (0/180 deg non-counterbored stud holes), Table 3-4 E2YL mounting hardware (2x A-2247-1 studs + 4x B-6489-25 bolts), Fig. 3-4 hub-mounted bulkhead cross-section, and Fig. 3-14 two-piece spinner dome lock nuts.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://www.csobeech.com/files/HartzellOwnerManual-115N.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Hartzell Owner's Manual 115N Rev. 23 mirrored by CSOBeech; pages 2-16..2-19, 3-12, 3-18, 3-36, 3-42..3-44 and 3-63 rendered and inspected."
+      },
+      "file": {
+        "name": "Hartzell_Manual_115N_Rev23_Compact_Propeller_Owners_Manual.pdf",
+        "bytes": 3425189,
+        "pages": 272,
+        "sha256": "90eac1a235a24b8e61d80e182924354407575c579e894f35735a8c0c74ea642a"
+      },
+      "drive": {
+        "id": "1X2hLMi8MOSXC8UIrfmkPAnYz2LYMETRG",
+        "path": "Lycoming TTC/Reference/Accessory makers/Hartzell_Manual_115N_Rev23_Compact_Propeller_Owners_Manual.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Accessory makers/; Drive byte count and SHA-256 verified.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "hartzell-159-pa30",
+      "doc_no": "Manual 159 PA-30/39",
+      "title": "Hartzell Propeller Application Guide Manual 159 (Piper PA-30 & PA-39 excerpt)",
+      "publisher": "Hartzell Propeller Inc.",
+      "kind": "accessory-manual",
+      "edition": "Revision 82, November 2022",
+      "applicability": "exact-installation (IDS 802 & 803: Piper PA-30 / IO-320-B1A)",
+      "purpose": "Documents exact Hartzell PA-30 application setup: HC-E2YL-2BS(F)/F7663-4, 72–70 in diameter, 12.0 deg low / 17.5 deg startlock / 78.0 deg feather at 30 in radius, A-2476-8 spinner mounting kit, 2x A-2247-1 studs and 4x B-6489-25 bolts.",
+      "supports": [
+        "pa30_30-1231_left_lycoming_io320_b1a"
+      ],
+      "source": {
+        "download_url": "https://intaerotechamt.com/Props/159.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Hartzell Application Guide 159 Rev. 82 mirrored by IntAeroTech AMT; excerpted cover and PA-30/PA-39 IDS pages (PDF pp. 1, 1326–1330) via qpdf."
+      },
+      "file": {
+        "name": "Hartzell_Manual_159_Rev82_Piper_PA30_PA39_Excerpt.pdf",
+        "bytes": 184697,
+        "pages": 6,
+        "sha256": "93f0afff5ec2addabb178bfc7704bb1f593bf58979477fc26e965122d64666f4"
+      },
+      "drive": {
+        "id": "1sTpAiV8G_dwg0RI0GkNb-G6G5tCi0lYU",
+        "path": "Lycoming TTC/Reference/Accessory makers/Hartzell_Manual_159_Rev82_Piper_PA30_PA39_Excerpt.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Accessory makers/; Drive byte count and SHA-256 verified.",
+      "cited_by": [
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
       ]
     }
   ]
