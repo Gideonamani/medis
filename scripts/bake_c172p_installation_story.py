@@ -235,7 +235,7 @@ def plan_part(p: Part) -> None:
     # --- exit path by layer
     L = p.layer
     if L == "cowling":
-        if low.startswith("cowl__firewall"):
+        if low.startswith(("cowl__firewall", "firewall__")):
             p.moves.append(Move((-0.70, 0, 0), *_window("cowling", 0.55, 1.0)))
         elif cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low:
             p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
@@ -254,14 +254,23 @@ def plan_part(p: Part) -> None:
         a, b = (0.0, 0.7) if late else (0.3, 1.0)
         p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", a, b)))
     elif L == "harness_tubing":
-        if low.startswith("sparkplug__"):
+        if low.startswith("battery__"):
+            if "ka12" in low or "c611503" in low:
+                p.moves.append(Move((0, _side(cy) * 0.30, -0.50), *_window("harness_tubing", 0.0, 0.80)))
+            else:
+                p.moves.append(Move((-0.60, 0.25, 0), *_window("harness_tubing", 0.0, 0.80)))
+        elif low.startswith("sparkplug__"):
             p.moves.append(Move((0, _side(cy) * 0.30, 0), *_window("harness_tubing", 0.35, 1.0)))
         elif cz < -0.05:
             p.moves.append(Move((0, 0, -0.55), *_window("harness_tubing", 0.0, 0.75)))
         else:
             p.moves.append(Move((0, 0, 0.60), *_window("harness_tubing", 0.0, 0.75)))
     elif L == "accessories":
-        if cz > 0.10:
+        if low.startswith("mount__"):
+            p.moves.append(Move((-0.70, 0, 0), *_window("accessories", 0.10, 0.95)))
+        elif low.startswith("battery__"):
+            p.moves.append(Move((-0.65, 0.30, 0), *_window("accessories", 0.0, 0.85)))
+        elif cz > 0.10:
             p.moves.append(Move((0, 0, 0.50), *_window("accessories", 0.0, 0.85)))
         elif cx < -0.45:
             p.moves.append(Move((-0.65, 0, 0), *_window("accessories", 0.0, 0.85)))

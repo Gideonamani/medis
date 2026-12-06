@@ -27,7 +27,11 @@
     "issue49_installation_story_notes_20261205": "1jEZuweCVz1X5gXKQu3D5YU7gERLgI32-",
     "issue51_cowling_nose_cap_20261205": "1VRyRO43veZHJtvLujm1YdX5T5lGrSK4S",
     "issue51_cowling_nose_cap_renders_20261205": "1_Ca994u53-W39PliuRCick4_gzmvdMGJ",
-    "issue51_cowling_nose_cap_exports_20261205": "1sOEWBiC8YlUHT3VmTc4CgIcHINFZWrZt"
+    "issue51_cowling_nose_cap_exports_20261205": "1sOEWBiC8YlUHT3VmTc4CgIcHINFZWrZt",
+    "issue53_firewall_mount_battery_20261206": "1bTMnW2ceGNcAi77d0E3EXQh87Ym7iuQO",
+    "issue53_firewall_mount_battery_renders_20261206": "1koa4gCTyMjOaksqeMVMA3n7Z9FYT3ZjN",
+    "issue53_firewall_mount_battery_notes_20261206": "1-9cGlZH1xZ3T8Y7nkYIN5pgm-oGpVy9y",
+    "issue53_firewall_mount_battery_exports_20261206": "1tBLaaaqkxF4sv087Xn8NfN2rLY4i0dJm"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -731,6 +735,125 @@
       "bytes": 20061564,
       "sha256": "7e1823e81efe002f2dd9dfad8be7416b8bc9f037aeb93cf65b25c2387e8c7a85",
       "note": "uploaded by hand (over the connector's upload limit); Drive size matches"
+    }
+  },
+  "issue53_firewall_mount_battery_renders": {
+    "c172p_issue53_reopened_glb_qa_sheet.png": {
+      "drive_id": "1dDEpEFlvhvFL9qxV4_uuN8T3ZA7f-Bgr",
+      "url": "https://drive.google.com/file/d/1dDEpEFlvhvFL9qxV4_uuN8T3ZA7f-Bgr/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 795226,
+      "sha256": "4c84e41f754900f68200f95e68014ba41dd010c647983bba77503a5cb6668428"
+    },
+    "c172p_issue53_context_and_hardware_sheet.png": {
+      "drive_id": "1x-lqHrzKLywYX3WiW_IIDdoRi3HVf2kc",
+      "url": "https://drive.google.com/file/d/1x-lqHrzKLywYX3WiW_IIDdoRi3HVf2kc/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 1527292,
+      "sha256": "0eb235034ec3dbf2cf17e82831b1d4c25612fc74ff08cab9e2d60eb9f5a82c66"
+    },
+    "comb_front_port_iso.png": {
+      "drive_id": "1Z9G71wnNrll9RRmlQ2fjnh8P7_pnvZzf",
+      "url": "https://drive.google.com/file/d/1Z9G71wnNrll9RRmlQ2fjnh8P7_pnvZzf/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 159015,
+      "sha256": "4b8c6467277d88bb139d58db423d59be4b3a5512d590333dbac0e5205b8621fd"
+    },
+    "comb_port_battery_iso.png": {
+      "drive_id": "1FRuoiLq_ig8anHyxusLF-O41LCxke1-B",
+      "url": "https://drive.google.com/file/d/1FRuoiLq_ig8anHyxusLF-O41LCxke1-B/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 165989,
+      "sha256": "58f58121442c3ee63e4fce573a8edc40e015f578d33fea410393cc40c5eb1481"
+    },
+    "ctx_port_battery_iso.png": {
+      "drive_id": "1OVyyRJwNKHcYn4CKLjMpQh0GOLbsfxXX",
+      "url": "https://drive.google.com/file/d/1OVyyRJwNKHcYn4CKLjMpQh0GOLbsfxXX/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 218392,
+      "sha256": "2a0d89d1f0365f8d501127725600867ae1debdf38ed338b275809c7650513c79"
+    },
+    "ctx_port_iso.png": {
+      "drive_id": "1roQ1vpBe5oHxx8jzJwwXgMRYAnUY7hQe",
+      "url": "https://drive.google.com/file/d/1roQ1vpBe5oHxx8jzJwwXgMRYAnUY7hQe/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 213617,
+      "sha256": "8416f2946cabb6ac9ee8926bb085d65fc76d92023277ca26729c4a678ab86f11"
+    }
+  },
+  "issue53_firewall_mount_battery_notes": {
+    "issue53_visual_qa_notes.md": {
+      "drive_id": "1tLHvXRfIN01xeinXuYN6ZDURn-vzhXqm",
+      "url": "https://drive.google.com/file/d/1tLHvXRfIN01xeinXuYN6ZDURn-vzhXqm/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "bytes": 2118,
+      "sha256": "f4b8febfde825cf8f083d0f74320b99e5a5224af4efd97405f862179eb6705bb"
+    },
+    "c172p_17274010_firewall_mount_battery_qa.json": {
+      "drive_id": "18crgUGPfA-cVWuhAGbkxOJSc_HEMI9me",
+      "url": "https://drive.google.com/file/d/18crgUGPfA-cVWuhAGbkxOJSc_HEMI9me/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 2033,
+      "sha256": "5660ebeb17ddfde326105d22bde6a2bed9a145ca52efb38557b87f6d2c45db16"
+    }
+  },
+  "issue53_firewall_mount_battery_exports": {
+    "_note": "scripts/check_c172p_firewall_mount_battery.py exports for Issue #53 (148/148 solids valid, 713 pairs tested, 0 overlaps; web GLB 4.31 MB decoded / 2.01 MB gzip transfer); Drive folder 2026-12-06 Issue 53 Firewall Mount Battery/Exports",
+    "c172p_17274010_firewall_bulkhead.step": {
+      "drive_id": "1vMRc5J6W4rZvFQDTdTGr7ZWg7qP-_4Z5",
+      "url": "https://drive.google.com/file/d/1vMRc5J6W4rZvFQDTdTGr7ZWg7qP-_4Z5/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 1666148,
+      "sha256": "2f62d0e932d862e6ed2f06c0f21a60594cea93b0878f626406a0ee299329201f"
+    },
+    "c172p_17274010_firewall_bulkhead.glb": {
+      "drive_id": "1nS05aMdiVhiyR2ChHAAU568PM0ytJC-Z",
+      "url": "https://drive.google.com/file/d/1nS05aMdiVhiyR2ChHAAU568PM0ytJC-Z/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 1396180,
+      "sha256": "2fbea3de05336417d26a596a9d052df98cd105980aabc53f6f93df5a15858c3e"
+    },
+    "c172p_17274010_engine_mount_type1_isolators.step": {
+      "drive_id": "1aZRn1tpgOSxb3lK_tZAO_OoT-vG9Z3gF",
+      "url": "https://drive.google.com/file/d/1aZRn1tpgOSxb3lK_tZAO_OoT-vG9Z3gF/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 3169944,
+      "sha256": "238d208b4ea7d5b673e13759fb59a3be8e1389eb482aeec163b8ae86e88ba4b2"
+    },
+    "c172p_17274010_engine_mount_type1_isolators.glb": {
+      "drive_id": "1uhamV7xBEo_Do_N20NEc_f7BwxFfmoV7",
+      "url": "https://drive.google.com/file/d/1uhamV7xBEo_Do_N20NEc_f7BwxFfmoV7/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 3520160,
+      "sha256": "28912bd76e33d42965975b8e984b1e0239744a0592bb25be20971f90507127cb"
+    },
+    "c172p_17274010_battery_bay_24v.step": {
+      "drive_id": "1GUYcxO9MuN-7fHzSNVagdfx144BllmdT",
+      "url": "https://drive.google.com/file/d/1GUYcxO9MuN-7fHzSNVagdfx144BllmdT/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 984211,
+      "sha256": "d44f954f5ab2970208795561f70ef3a124a46a7527a32c3f061c1e2f76bddfe1"
+    },
+    "c172p_17274010_battery_bay_24v.glb": {
+      "drive_id": "1DhOgP1HwKoQ2ezjM0TTbNVuFML9Bp3Ze",
+      "url": "https://drive.google.com/file/d/1DhOgP1HwKoQ2ezjM0TTbNVuFML9Bp3Ze/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 5003004,
+      "sha256": "9e10374cdb1c7d965df6ae98c294493571886d83539f8a7f41147cfa3410b18f"
+    },
+    "c172p_17274010_firewall_mount_battery.step": {
+      "drive_id": "1p-_hmqUIxslGEVs2L3JOVlnq3Mpf4FCp",
+      "url": "https://drive.google.com/file/d/1p-_hmqUIxslGEVs2L3JOVlnq3Mpf4FCp/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 5864395,
+      "sha256": "366e0d8a1a0b69b732bd5c2912e8e3860b1dd9b832ea702a6f37f7250b840465"
+    },
+    "c172p_17274010_firewall_mount_battery.web.glb": {
+      "drive_id": "1K2Gwv0sAUJLUVGn4LnLFt7mNowwgGjFy",
+      "url": "https://drive.google.com/file/d/1K2Gwv0sAUJLUVGn4LnLFt7mNowwgGjFy/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 4515252,
+      "sha256": "72e370c7bb987ce399794805b667a5a79e2db618cb787dcd9c5151430d905884"
     }
   }
 }
