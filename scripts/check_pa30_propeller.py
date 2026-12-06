@@ -18,6 +18,12 @@ Validation ladder for issue #55:
      - Mated against IO-320-B1A front stack (crankshaft 75012 + SI-1098Q bushings,
        74414 support & 72566 ring gear, crankcase nose) at crank 0 deg
      - Exploded view (`explode=1.0`) non-overlapping check.
+     - Explode path: every pair of parts that move relative to each other is checked at poses
+       spaced at most EXPLODE_STEP_MM of relative travel apart over explode 0 -> 1. Parts move in
+       straight lines, so the same path played backwards (the reassembly clip) is clear too.
+  4. Spec-to-model checks: rear-hub ear stand-off = A-2246-4 spacer length, L-flange envelope =
+     hub_flange_od, rear spinner screw holes = spinner_rear_screw_count, cowl nose row =
+     spinner_cutout_dia.
 """
 
 from __future__ import annotations
@@ -26,11 +32,16 @@ import argparse
 from itertools import combinations
 import json
 import math
+import multiprocessing
+import os
 from pathlib import Path
+import time
 
 import build123d as bd
+from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepCheck import BRepCheck_Analyzer
 
+from core import castings as C
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
@@ -49,6 +60,7 @@ from scripts.cad_component_exports import export_component, interferences, valid
 
 STEM = "pa30_30_1231_left_propeller"
 TOL = 0.05
+EXPLODE_STEP_MM = 8.0
 
 INTENTIONAL_CONTACTS = [
     "D-2483 L-flange aft face flush on 74414 starter ring-gear support hub face (+56.08 mm)",
@@ -170,6 +182,148 @@ def _dims(parts: dict[str, bd.Solid], support: bd.Solid, crank_parts: list[bd.So
     return out
 
 
+def _overlap(a: bd.BoundBox, b: bd.BoundBox) -> bool:
+    return all(min(hi, top) > max(lo, bottom) + 1e-4 for lo, hi, bottom, top in zip(a.min, a.max, b.min, b.max))
+
+
+_SWEEP_PARTS: list[bd.Solid] = []  # the solids a sweep worker checks (solids do not pickle: their colours)
+
+
+def _sweep_init(build_kwargs: dict, labels: list[str]) -> None:
+    """Spawned worker: rebuild the same assembly once and check it matches the parent's."""
+    global _SWEEP_PARTS
+    _SWEEP_PARTS = list(M.build_pa30_propeller(**build_kwargs).children)
+    assert [p.label for p in _SWEEP_PARTS] == labels, "worker rebuilt a different assembly"
+
+
+def _sweep_pair(job: tuple[int, int, tuple[float, float, float], int]) -> tuple[int, list | None]:
+    """Sample one moving pair along its relative path: (exact checks run, worst overlap or None)."""
+    i, j, rel_xyz, steps = job
+    a, b = _SWEEP_PARTS[i], _SWEEP_PARTS[j]
+    rel = bd.Vector(*rel_xyz)
+    box_b = b.bounding_box()
+    poses = 0
+    worst = None
+    for k in range(1, steps + 1):
+        t = k / steps
+        moved = a.moved(bd.Pos(rel * t))
+        if not _overlap(moved.bounding_box(), box_b):
+            continue
+        poses += 1
+        crossing = moved.intersect(b)
+        volume = sum(s.volume for s in crossing.solids()) if crossing is not None else 0.0
+        if volume > 1e-4 and (worst is None or volume > worst[1]):
+            worst = (round(t, 4), round(volume, 4))
+    return poses, ([a.label, b.label, *worst] if worst else None)
+
+
+def explode_path_interferences(
+    group: bd.Compound, build_kwargs: dict | None = None, workers: int | None = None
+) -> dict:
+    """Check the straight-line explode path at intermediate poses, not only at explode=1.0.
+
+    Part p sits at explode * v_p. For a pair (a, b) only the relative vector v_a - v_b matters, so a is
+    moved by t * (v_a - v_b) against b in its assembled place. Pairs that share a vector never change.
+    Pairs whose swept bounding boxes never meet are skipped. The rest are sampled every
+    EXPLODE_STEP_MM of relative travel; t = 0 is the assembled pose, checked separately.
+    Pairs are independent, so they run in a pool of spawned processes (one per CPU by default), each
+    rebuilding `group` from `build_kwargs`. Forked workers deadlock in OCCT booleans, so spawn is used.
+    """
+    global _SWEEP_PARTS
+    parts = list(group.children)
+    vec = [bd.Vector(*M.explode_offset(p.label)) for p in parts]
+    boxes = [p.bounding_box() for p in parts]
+    jobs = []
+    for i, j in combinations(range(len(parts)), 2):
+        rel = vec[i] - vec[j]
+        if rel.length < 1e-9:
+            continue
+        lo = [min(v, v + d) for v, d in zip(boxes[i].min, rel)]
+        hi = [max(v, v + d) for v, d in zip(boxes[i].max, rel)]
+        if not all(min(h, top) > max(l, bottom) + 1e-4 for l, h, bottom, top in zip(lo, hi, boxes[j].min, boxes[j].max)):
+            continue
+        jobs.append((i, j, (rel.X, rel.Y, rel.Z), max(10, math.ceil(rel.length / EXPLODE_STEP_MM))))
+    # Longest paths first so the pool's tail stays short.
+    jobs.sort(key=lambda job: -job[3])
+    workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
+    if workers > 1:
+        labels = [p.label for p in parts]
+        ctx = multiprocessing.get_context("spawn")
+        with ctx.Pool(workers, initializer=_sweep_init, initargs=(build_kwargs or {}, labels)) as pool:
+            results = pool.map(_sweep_pair, jobs, chunksize=1)
+    else:
+        _SWEEP_PARTS = parts
+        try:
+            results = [_sweep_pair(job) for job in jobs]
+        finally:
+            _SWEEP_PARTS = []
+    hits = sorted(hit for _, hit in results if hit)
+    return {
+        "moving_pairs_swept": len(jobs),
+        "exact_intersections": sum(poses for poses, _ in results),
+        "max_step_mm": EXPLODE_STEP_MM,
+        "workers": workers,
+        "overlaps_at_explode_mm3": hits,
+    }
+
+
+def _screw_hole_count(solid: bd.Solid) -> int:
+    """Distinct radial spinner-screw holes: cylindrical faces of the screw-hole radius, grouped by clock angle."""
+    r = P["spinner_screw_hole_dia"].value / 2.0
+    angles = set()
+    for face in solid.faces():
+        if face.geom_type != bd.GeomType.CYLINDER:
+            continue
+        if abs(BRepAdaptor_Surface(face.wrapped).Cylinder().Radius() - r) < 1e-3:
+            c = face.center()
+            angles.add(round(math.degrees(math.atan2(c.Z, c.Y)) % 360.0))
+    return len(angles)
+
+
+def _spec_to_model(parts: dict[str, bd.Solid]) -> dict:
+    """Spec claims that size geometry are realised in the model (review of PR #59)."""
+    hub_rear = parts["D-2483_Hub_Rear_Half"]
+    spacer = parts["A-2246-4_Bulkhead_Spacer_1"]
+    sb = spacer.bounding_box()
+    spacer_len = sb.max.X - sb.min.X
+    # L-flange envelope: the flange slab fits inside Ø(hub_flange_od + 0.2) and pokes out of Ø(hub_flange_od - 0.2).
+    od = P["hub_flange_od"].value
+    slab = bd.Compound(hub_rear.intersect(bd.Pos((M.X_STACK_BASE + M.X_FLANGE_FWD) / 2, 0, 0) * bd.Box(
+        M.X_FLANGE_FWD - M.X_STACK_BASE - 2.0, 400, 400)).solids())
+
+    def _outside(dia: float) -> float:
+        rest = slab.cut(C.cyl_x(M.X_STACK_BASE - 5.0, M.X_FLANGE_FWD + 5.0, dia, 0.0, 0.0))
+        return sum(item.volume for item in rest.solids()) if rest is not None else 0.0
+
+    flange_outside_over = _outside(od + 0.2)
+    flange_outside_under = _outside(od - 0.2)
+    screw_holes = _screw_hole_count(parts["23818-00_Spinner_Dome"])
+    nutplate_holes = _screw_hole_count(parts["23815-00_Spinner_Bulkhead_Aft"])
+    nose = H.COWL_STATIONS[-1]
+    out = {
+        "bulkhead_spacer_len_mm": round(spacer_len, 3),
+        "bulkhead_spacer_len_spec_mm": P["bulkhead_spacer_len"].value,
+        "ear_aft_face_x_mm": round(M.X_EAR_AFT, 3),
+        "hub_flange_od_spec_mm": od,
+        "flange_volume_outside_od_plus_0p2_mm3": round(flange_outside_over, 4),
+        "flange_volume_outside_od_minus_0p2_mm3": round(flange_outside_under, 4),
+        "spinner_rear_screw_holes": screw_holes,
+        "bulkhead_nutplate_holes": nutplate_holes,
+        "spinner_rear_screw_count_spec": int(P["spinner_rear_screw_count"].value),
+        "spinner_rear_screw_rel_deg": M.spinner_rear_screw_rel_deg(),
+        "cowl_nose_half_width_mm": nose.half_width,
+        "cowl_nose_top_bottom_mm": [nose.top_z, nose.bottom_z],
+        "spinner_cutout_dia_spec_mm": N["spinner_cutout_dia"].value,
+        "nose_lip_radial_mm": round(N["spinner_cutout_dia"].value / 2 - P["spinner_base_dia"].value / 2, 3),
+    }
+    assert abs(spacer_len - P["bulkhead_spacer_len"].value) < 1e-6, out
+    assert flange_outside_over < 1e-3 < flange_outside_under, out
+    assert screw_holes == nutplate_holes == int(P["spinner_rear_screw_count"].value), out
+    for value in (nose.half_width, nose.top_z, -nose.bottom_z):
+        assert abs(2 * value - N["spinner_cutout_dia"].value) < 1e-9, out
+    return out
+
+
 def _check_step_roundtrip(step_path: Path, expected_solids: int) -> dict:
     imported = bd.import_step(str(step_path))
     solids = imported.solids()
@@ -205,6 +359,7 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
         "parts": sorted(labels),
         "intentional_contacts": INTENTIONAL_CONTACTS,
         "dimensions": _dims(parts, support, crank_parts),
+        "spec_to_model": _spec_to_model(parts),
     }
 
     # Internal interference across all 3 documented blade pitch settings (cruise 22°, low 12°, feather 78°).
@@ -232,13 +387,22 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     exp_res = interferences(list(combinations(exploded.children, 2)))
     assert not exp_res["overlaps_mm3"], f"Exploded interference: {exp_res['overlaps_mm3']}"
     report["exploded_internal"] = exp_res
+    t0 = time.monotonic()
+    path_res = explode_path_interferences(group)
+    print(
+        f"      Explode path: {path_res['moving_pairs_swept']} moving pairs, "
+        f"{path_res['exact_intersections']} exact checks in {time.monotonic() - t0:.0f}s",
+        flush=True,
+    )
+    assert not path_res["overlaps_at_explode_mm3"], f"Explode path interference: {path_res['overlaps_at_explode_mm3']}"
+    report["explode_path"] = path_res
 
     eng_res = interferences([(a, b) for a in group.children for b in engine])
     assert not eng_res["overlaps_mm3"], f"Engine-mated interference: {eng_res['overlaps_mm3']}"
     report["engine_mated"] = {"crank_deg": 0.0, "engine_parts": len(engine), **eng_res}
 
     if export:
-        print("[6/6] Exporting STEP/GLB (assembled, feathered 78°, exploded) & verifying STEP round-trip...", flush=True)
+        print("[6/6] Exporting STEP/GLB (assembled, feathered 78°, exploded, bare hub) & verifying STEP round-trip...", flush=True)
         reopened = export_component(group, output_dir, STEM, "assembled")
         report["step_roundtrip"] = _check_step_roundtrip(output_dir / f"{STEM}_assembled.step", len(labels))
         report["step_roundtrip_parts"] = len(reopened.children)
@@ -254,6 +418,8 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
             STEM,
             "exploded",
         )
+        # Bare hub (no spinner) for inspecting the D-2483 hub, B-2423-1 cylinder and flange hardware.
+        export_component(M.build_pa30_propeller(include_spinner=False), output_dir, STEM, "bare_hub")
         # Export mated preview GLB (propeller + spinner mounted on IO-320-B1A front stack) for visual QA.
         mated_children = list(group.children) + list(engine)
         mated_glb = output_dir / f"{STEM}_mated_preview.glb"
@@ -268,7 +434,7 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
 
     out_json = output_dir / f"{STEM}_qa.json"
     out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"PA-30 propeller QA PASSED ({len(labels)} solids, 0 overlaps across 12°/22°/78°, exploded & engine mate)", flush=True)
+    print(f"PA-30 propeller QA PASSED ({len(labels)} solids, 0 overlaps across 12°/22°/78°, explode path & engine mate)", flush=True)
     print(json.dumps(report["dimensions"], indent=2), flush=True)
     return report
 

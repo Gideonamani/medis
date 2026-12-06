@@ -21,6 +21,11 @@ _HZ159 = "Hartzell Application Guide 159 Rev 82, IDS 802 (p. 142)"
 _IPC35 = "Piper PA-30/39 Parts Catalog 753-646, Fig. 35 / 35A"
 _SM8 = "Piper PA-30/39 Service Manual 753-645, Sec. VIII"
 _TCB = "TCB Composite PA-30 23818-00 spinner specification & Piper 753-697 3-view cross-check"
+_3VIEW = (
+    "pa30b_3view_drawing.png (Piper 753-697 Owner's Handbook p. 5 3-view, 1105 x 1799 px), measured in "
+    "issue #55 review: top view scale 150 in tailplane span = 380.5 px (0.3942 in/px); front view scale "
+    "431.75 in span = 1090 px (0.3961 in/px)"
+)
 
 PA30_PROPELLER = {
     # --- Documented propeller envelope & pitch limits ---
@@ -64,7 +69,8 @@ PA30_PROPELLER = {
     ),
 
     # --- D-2483 extended hub & B-2423-1 hydraulic cylinder ---
-    "hub_flange_od": mm_claim("hub_flange_od", 156.0, REC, f"{_HZ115N} Fig. 3-9 APS6170 scalloped L-flange envelope over 120.65 mm BCD"),
+    "hub_flange_od": mm_claim("hub_flange_od", 156.0, REC, f"{_HZ115N} Fig. 3-9 APS6170 scalloped L-flange envelope over 120.65 mm BCD; sets the lobe diameter (hub_flange_od - bolt_circle)"),
+    "hub_flange_core_dia": mm_claim("hub_flange_core_dia", 128.0, REC, f"{_HZ115N} Fig. 3-9 APS6170 L-flange web diameter between the six bolt lobes"),
     "hub_flange_t": mm_claim("hub_flange_t", 22.0, REC, f"{_HZ115N} Fig. 3-4 & Fig. 3-9 L-flange pad thickness"),
     "hub_neck_od": mm_claim("hub_neck_od", 92.0, REC, f"{_HZ115N} Fig. 3-4 & p. 3-4.2 (clears 4.75 in BCD washers & 5/8 in crowfoot wrench)"),
     "hub_neck_id": mm_claim("hub_neck_id", 58.0, ILL, "Hollow extension bore housing the A-2273 feathering spring assembly (clears 57.15 mm pilot)"),
@@ -72,8 +78,25 @@ PA30_PROPELLER = {
     "hub_half_depth": mm_claim("hub_half_depth", 64.5, REC, f"{_HZ115N} Fig. 3-4 axial half-depth of D-2483 forged split hub about parting line"),
     "hub_socket_od": mm_claim("hub_socket_od", 104.0, REC, f"{_HZ115N} Fig. 3-4 & {_IPC35} Fig. 35A blade-retention socket outer diameter"),
     "hub_socket_span": mm_claim("hub_socket_span", 242.0, REC, f"{_HZ115N} Fig. 3-4 span across opposing D-2483 blade-retention sockets"),
+    "hub_socket_bore_dia": mm_claim("hub_socket_bore_dia", 59.0, REC, f"{_HZ115N} Fig. 3-4 D-2483 blade-retention bore (blade_shank_dia + 2.0 mm A-2202 split-bearing clearance per side)"),
+    "blade_shank_dia": mm_claim("blade_shank_dia", 55.0, REC, f"{_IPC35} Fig. 35A item 39 (7663-4 blade) cylindrical shank inside the D-2483 socket, scaled from {_HZ115N} Fig. 3-4"),
+    "blade_shank_r_inner": mm_claim("blade_shank_r_inner", 56.0, REC, "Radius of the 7663-4 shank butt inside the D-2483 hub (clears the Ø48 mm front-hub bore)"),
+    "blade_shank_r_outer": mm_claim("blade_shank_r_outer", 127.0, REC, "Radius where the 7663-4 cylindrical shank ends, just outside the D-2483 socket (121 mm)"),
     "hub_clamp_bolt_dia": in_claim("hub_clamp_bolt_dia", 0.375, REC, f"{_IPC35} Fig. 35A items 3/4/7 (6x A-2431, 4x A-2433 with AN960-616 3/8 in washers)"),
-    "bulkhead_spacer_len": mm_claim("bulkhead_spacer_len", 16.0, REC, f"{_IPC35} Fig. 35A item 5 (4x A-2246-4 aft spinner bulkhead standoffs) & {_HZ115N} Fig. 3-4"),
+    "hub_clamp_bolt_bcd": mm_claim("hub_clamp_bolt_bcd", 148.0, REC, f"6x A-2431 hub clamping bolts on the D-2483 rim outside the Ø127 mm B-2423-1 cylinder flange ({_HZ115N} Fig. 3-4)"),
+    "hub_clamp_bolt_hex_af": in_claim("hub_clamp_bolt_hex_af", 9.0 / 16.0, REC, "A-2431 / A-2433 / A-2043 hex across flats: 9/16 in, the standard hex for 3/8 in bolts (AN6 / MS21042-6 series)"),
+    "hub_clamp_bolt_head_h": mm_claim("hub_clamp_bolt_head_h", 6.5, ILL, "A-2431 / A-2433 hex head height (AN6 head is 0.235 in = 6.0 mm)"),
+    "hub_bolt_ear_dia": mm_claim("hub_bolt_ear_dia", 26.0, REC, f"D-2483 forged bosses around the 4x A-2433 bolt holes ({_IPC35} Fig. 35A)"),
+    "bulkhead_spacer_od": mm_claim("bulkhead_spacer_od", 18.0, ILL, "A-2246-4 spacer outside diameter over a 3/8 in bolt"),
+    "bulkhead_spacer_len": mm_claim(
+        "bulkhead_spacer_len",
+        16.0,
+        REC,
+        f"{_IPC35} Fig. 35A item 5 (4x A-2246-4 aft spinner bulkhead spacers; the IPC gives no length) & {_HZ115N} Fig. 3-4; "
+        "the rear hub's A-2433 ear aft faces are placed from this length",
+    ),
+    "o_ring_mean_dia": mm_claim("o_ring_mean_dia", 67.0, ILL, "C-3317-228 O-ring centreline in the D-2483 aft-face groove (groove 62-72 mm); the AS568-228 size would be 1.984 x 0.139 in, not checked against the Hartzell part"),
+    "o_ring_cs": mm_claim("o_ring_cs", 2.9, ILL, "C-3317-228 O-ring cross-section as modelled in the 3.2 mm deep groove"),
     "cylinder_od": mm_claim("cylinder_od", 120.0, REC, f"{_HZ115N} Fig. 3-4 & {_IPC35} Fig. 35A item 29 (B-2423-1 hydraulic feathering cylinder)"),
     "cylinder_len": mm_claim("cylinder_len", 171.0, REC, f"{_HZ115N} Fig. 3-4 B-2423-1 cylinder length forward of hub front face"),
     "cylinder_nose_boss_dia": mm_claim("cylinder_nose_boss_dia", 38.0, REC, f"{_HZ115N} Fig. 3-14 threaded nose boss carrying A-2405-1 stepped Lock Nut A"),
@@ -100,7 +123,23 @@ PA30_PROPELLER = {
     ),
     "dome_skirt_overlap_aft": mm_claim("dome_skirt_overlap_aft", 4.0, ILL, "23818-00 skirt extends 4 mm aft of 23815-00 web to X_DOME_BASE = +216.0 mm"),
     "aft_rim_gap": mm_claim("aft_rim_gap", 0.5, ILL, "Radial clearance keeping 23815-00 bulkhead and 23818-00 dome non-overlapping in CAD"),
-    "spinner_rear_screw_count": scalar_claim("spinner_rear_screw_count", 12, "1", D, f"{_TCB} (12 rear bulkhead screws)"),
+    "spinner_rear_screw_count": scalar_claim(
+        "spinner_rear_screw_count",
+        8,
+        "1",
+        REC,
+        "piper_23815-000_spinner_bulkhead.jpg: four riveted nutplate clusters (two anchors each), one outboard of each A-2433 hole; "
+        "piper_23818-000_spinner_dome.jpg: a screw hole beside each blade-cutout edge. Earlier '12 screws (TCB spec)' "
+        "could not be traced: no TCB document is in references/register.json and Piper 753-646 Fig. 35 lists no spinner screws",
+    ),
+    "spinner_rear_screw_pair_offset_deg": scalar_claim(
+        "spinner_rear_screw_pair_offset_deg",
+        8.0,
+        "deg",
+        REC,
+        "Each nutplate pair straddles its A-2433 station by +/- 8 deg (piper_23815-000_spinner_bulkhead.jpg cluster spread)",
+    ),
+    "spinner_screw_hole_dia": mm_claim("spinner_screw_hole_dia", 4.8, ILL, "Clearance hole for a No. 8 spinner screw through the 23818-00 skirt and 23815-00 lip"),
     "spinner_cap_screw_count": scalar_claim("spinner_cap_screw_count", 6, "1", REC, "Perimeter screws securing 23819-03 nose cap to 23818-00 forward lip (piper_23819-003_spinner_cap.jpg)"),
     "blade_cutout_width": mm_claim("blade_cutout_width", 136.0, REC, "Wide arched cutout in 23818-00 skirt clearing 7663-4 blade shank across 12-78 deg pitch travel (piper_23818-000_spinner_dome.jpg)"),
     "blade_cutout_fwd_extent": mm_claim("blade_cutout_fwd_extent", 68.0, REC, "Forward arch radius of 23818-00 blade cutout ahead of blade axis"),
@@ -139,11 +178,23 @@ PA30_NACELLE = {
         "spinner_cutout_dia",
         374.0,
         DRV,
-        "Tiger Shark nosebowl circular spinner boss OD matching 23818-00 spinner base (369.57 mm + radial lip clearance)",
+        "Tiger Shark nosebowl circular spinner boss OD: 23818-00 spinner base (369.57 mm) + 2.2 mm radial lip clearance; the last PA30_COWL_STATIONS row is built from it",
     ),
     "cowl_skin_t": mm_claim("cowl_skin_t", 2.8, ILL, "Watertight CAD shell wall thickness for Tiger Shark cowling panels"),
     "cowl_split_z": mm_claim("cowl_split_z", 10.0, REC, "Horizontal main-cowl side split reference Z (Piper 753-646 Fig. 36)"),
-    "firewall_half_width": mm_claim("firewall_half_width", 455.0, M, "Calibrated from Piper 753-697 3-view top planform (911 mm = 35.88 in nacelle width)"),
+    "firewall_half_width": mm_claim(
+        "firewall_half_width",
+        446.0,
+        M,
+        f"{_3VIEW}: nacelle width at the firewall station (top view rows 620-680 px) is 88-90 px outer edge to outer edge "
+        "(both nacelles), 34.7-35.5 in = 881-901 mm, so half-width 441-451 mm; midpoint used",
+    ),
+    "nacelle_max_half_width": mm_claim(
+        "nacelle_max_half_width",
+        451.0,
+        M,
+        f"{_3VIEW}: widest nacelle outline, front view 92 px and top view 90-91 px outer edges = 35.5-35.6 in = 902-905 mm",
+    ),
     "firewall_top_z": mm_claim("firewall_top_z", 275.0, REC, "PA-30 nacelle upper crown at firewall (pa30_nasa808_hangar_front_left.jpg & Fig. 36)"),
     "firewall_bottom_z": mm_claim("firewall_bottom_z", -305.0, REC, "PA-30 nacelle lower belly at firewall clearing IO-320-B1A sump & exhaust stacks"),
     "wing_nacelle_buttline": in_claim("wing_nacelle_buttline", 58.75, DRV, "Half of documented 9 ft 9.5 in (117.5 in) main gear / nacelle tread (Piper 753-645 Table II-I)"),
@@ -172,19 +223,36 @@ PA30_NACELLE["nose_x"] = mm_claim(
 
 # Superelliptical Tiger Shark nacelle OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower),
 # aft to forward. Low, wide "shark" oval over the cylinders tapering sharply ahead of X = 0 over the
-# 5-inch extended Hartzell hub into the circular Ø374 mm spinner boss at derived nose_x.
+# 5-inch extended Hartzell hub into the circular spinner boss (spinner_cutout_dia) at derived nose_x.
+# The firewall row, the widest row and the nose row are built from the claims above; the rows between
+# are reconstructed.
+#
+# This loft supersedes the PA30 envelope in powerplants/layouts.py for the Tiger Shark cowling and
+# baffles (issue #56). That older envelope belongs to the shared firewall-forward study
+# (powerplants/firewall_forward.py): its stations are illustrative and its nose (+27 mm) sits behind the
+# crank flange, which a 9.187 in extended E-hub cannot have. The two share only firewall_x, which
+# scripts/test_pa30_housing_spec.py holds equal.
 PA30_COWL_STATIONS_EVIDENCE = (
     REC,
-    "Calibrated to Piper 753-697 3-view top/front/side profiles, NASA 808 front view, N335BF quarter view, and Piper 753-646 Fig. 36; nose station uses derived nose_x",
+    "Calibrated to Piper 753-697 3-view top/front/side profiles, NASA 808 front view, N335BF quarter view, and Piper 753-646 Fig. 36; "
+    "firewall, widest and nose rows from the firewall_*, nacelle_max_half_width, nose_x and spinner_cutout_dia claims",
 )
+_NOSE_R = PA30_NACELLE["spinner_cutout_dia"].value / 2.0
 PA30_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
-    (-840.0, 455.0, 275.0, -305.0, 2.70, 2.60),  # firewall station
-    (-580.0, 458.0, 282.0, -318.0, 2.75, 2.65),  # accessory / aft-cylinder crown
-    (-280.0, 452.0, 272.0, -310.0, 2.75, 2.65),  # cylinder bank full width
+    (
+        PA30_NACELLE["firewall_x"].value,
+        PA30_NACELLE["firewall_half_width"].value,
+        PA30_NACELLE["firewall_top_z"].value,
+        PA30_NACELLE["firewall_bottom_z"].value,
+        2.70,
+        2.60,
+    ),  # firewall station
+    (-580.0, PA30_NACELLE["nacelle_max_half_width"].value, 282.0, -318.0, 2.75, 2.65),  # accessory / aft-cylinder crown
+    (-280.0, 448.0, 272.0, -310.0, 2.75, 2.65),  # cylinder bank full width
     (-80.0, 425.0, 248.0, -278.0, 2.60, 2.55),   # forward nose-cowl lap joint
     (50.0, 345.0, 218.0, -228.0, 2.35, 2.35),    # Tiger Shark nose taper over E-hub neck
     (145.0, 248.0, 198.0, -200.0, 2.10, 2.10),   # rapid roll-in behind spinner
-    (PA30_NACELLE["nose_x"].value, 192.0, 192.0, -192.0, 2.00, 2.00),  # circular spinner boss face
+    (PA30_NACELLE["nose_x"].value, _NOSE_R, _NOSE_R, -_NOSE_R, 2.00, 2.00),  # circular spinner boss face
 )
 
 ALL_CLAIMS = {

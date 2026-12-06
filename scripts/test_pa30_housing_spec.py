@@ -68,6 +68,41 @@ class PA30HousingSpecTest(unittest.TestCase):
         # Spinner boss diameter must clear 23818-00 spinner base OD
         self.assertGreater(PA30_NACELLE["spinner_cutout_dia"].value, PA30_PROPELLER["spinner_base_dia"].value)
 
+    def test_cowl_end_rows_are_built_from_their_claims(self) -> None:
+        """The firewall, widest and nose rows of the loft carry the claimed values (review of PR #59)."""
+        fw = PA30_COWL_STATIONS[0]
+        self.assertEqual(
+            fw[:4],
+            (
+                PA30_NACELLE["firewall_x"].value,
+                PA30_NACELLE["firewall_half_width"].value,
+                PA30_NACELLE["firewall_top_z"].value,
+                PA30_NACELLE["firewall_bottom_z"].value,
+            ),
+        )
+        self.assertEqual(max(row[1] for row in PA30_COWL_STATIONS), PA30_NACELLE["nacelle_max_half_width"].value)
+        nose = PA30_COWL_STATIONS[-1]
+        r = PA30_NACELLE["spinner_cutout_dia"].value / 2.0
+        self.assertEqual((nose[1], nose[2], nose[3]), (r, r, -r), "nose row must be the Ø spinner_cutout_dia circle")
+        self.assertEqual(nose[4], nose[5])
+        lip = r - PA30_PROPELLER["spinner_base_dia"].value / 2.0
+        self.assertGreater(lip, 0.0)
+        self.assertLess(lip, 5.0, "nosebowl boss should hug the 23818-00 skirt")
+
+    def test_spinner_screw_claims_are_consistent(self) -> None:
+        count = PA30_PROPELLER["spinner_rear_screw_count"]
+        self.assertEqual(count.value, 8)
+        self.assertNotEqual(count.status, EvidenceStatus.DOCUMENTED, "no archived source documents the screw count")
+        # L-flange lobes (hub_flange_od - bolt_circle) must seat the A-2482 / B-6526-7 washers.
+        self.assertGreater(PA30_PROPELLER["hub_flange_od"].value - PA30_PROPELLER["bolt_circle"].value, PA30_PROPELLER["washer_od"].value)
+
+    @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
+    def test_shares_firewall_with_legacy_firewall_forward_layout(self) -> None:
+        """layouts.PA30 (shared firewall-forward study) and this package must agree on the firewall plane."""
+        from powerplants.layouts import PA30
+
+        self.assertEqual(PA30.firewall_x, PA30_NACELLE["firewall_x"].value)
+
     @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
     def test_nose_x_derived_from_spinner_stack_and_loft_ends_on_it(self) -> None:
         """nose_x is derived from the Hartzell E-hub + 23818-00 spinner stack and the cowl loft ends on it."""

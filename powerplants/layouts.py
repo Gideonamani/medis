@@ -36,6 +36,11 @@ class Layout:
         return self.stations[-1].x
 
 
+# Illustrative envelope of the shared firewall-forward study (firewall_forward.py). For the Tiger Shark
+# cowling and baffles (issue #56) it is superseded by PA30_COWL_STATIONS in
+# powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py, whose nose sits ahead of the 9.187 in
+# extended Hartzell hub. The two share the firewall plane (-840 mm), held equal by
+# scripts/test_pa30_housing_spec.py.
 PA30 = Layout(
     "PA-30", "30-1231",
     (
