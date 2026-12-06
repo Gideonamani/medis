@@ -152,6 +152,18 @@ Validated with `scripts/check_pa30_propeller.py` and `scripts/test_pa30_housing_
    - Inspected all 3 multi-panel contact sheets rendered from reopened GLBs and STEP hidden-line (`pa30_propeller_reopened_glb_qa.png`, `pa30_propeller_reference_comparison.png`, `pa30_propeller_mated_io320_qa.png`), verifying ogive continuity, arched blade cutout clearance at `22°` and `78°`, bare `D-2483` hub + `B-2423-1` cylinder + `A-625` valve geometry, aft `"L"` flange + `C-3317-228` O-ring + `23815-00` bulkhead seating, and flush engine-stack mating.
 6. **Google Drive Archive:** All verified STEP files (`Exports_STEP`), GLBs (`Exports_GLB`), QA contact sheets (`QA_Renders`), and dated working folder `2026-12-06 Issue 55 PA-30 Propeller and Spinner` (`1_a6hswBY54D_C1rG5WGU9zbumdtU9Z3E`, with `Renders/` and `Notes/pa30_30_1231_left_propeller_qa.json`) are recorded with exact Drive IDs, byte sizes, and SHA-256 hashes in [`drive_manifest.json`](../drive_manifest.json).
 
+
+### 7a. Re-verification after the PR #59 review fixes
+
+`PYTHONPATH=. .venv/bin/python scripts/check_pa30_propeller.py` (full run with exports) passed on the fixed model:
+
+- `45/45` solids valid; STEP round-trip `45/45` solids, `is_valid` and `BRepCheck_Analyzer`.
+- Internal interference: `117` pairs at `22°`, `8` at `12°`, `14` at `78°`, all `0` overlaps. Exploded end pose: `35` pairs, `0`. Engine-mated (`crank_deg = 0°`, 12 front solids): `18` pairs, `0`.
+- **Explode path (new):** `129` moving pairs, `1014` exact intersections at ≤ 8 mm of relative travel, `0` overlaps. The first vectors failed this with 16 pairs.
+- **Spec to model (new):** spacer `16.000 mm` = claim; flange slab inside Ø156.2 and outside Ø155.8; `8` screw holes in the `23818-00` skirt and `8` matching nutplate holes in the `23815-00` lip; cowl nose row Ø374 mm (2.2 mm radial lip).
+- Fastener engagements unchanged: `16.0 mm` (A, C, D, F), `11.5 mm` (B, E).
+- Reopened GLB renders (assembled iso/rear/side, bare hub, explode `0.1`, `0.2` and `1.0`) inspected on one contact sheet. Exports, contact sheet and QA JSON are archived in `2026-12-06 PR 59 Review Fixes` (`1nnr99i_KbVNQwlkTcieKTHi9CdUXAR-r`); IDs and hashes are under `current_exports` in [`drive_manifest.json`](../drive_manifest.json). The 17 MB mated preview GLB was over the upload limit and is not yet archived for this revision.
+
 ---
 
 ## 8. Design Reflection (MEDIS)

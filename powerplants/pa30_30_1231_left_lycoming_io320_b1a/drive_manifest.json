@@ -141,5 +141,80 @@
       "sha256": "f336cf3fd2670169e3267dba7b1bbaef4b530d2830016ff94ef79b2dc31d8a67"
     }
   },
-  "research_photos_hashes_note": "SHA-256 and byte counts computed 2026-12-06 from the Drive copies downloaded by ID (byte counts matched the earlier record)."
+  "research_photos_hashes_note": "SHA-256 and byte counts computed 2026-12-06 from the Drive copies downloaded by ID (byte counts matched the earlier record).",
+  "current_exports": {
+    "note": "Exports of the PR #59 review fixes (commit on branch ccr-ebc3b426-kiz4a5), made by scripts/check_pa30_propeller.py. They supersede exports_step / exports_glb below, which predate the fixes (old explode vectors, Ø152.6 mm flange, 14.2 mm spacers, 8 screw holes without bulkhead nutplate holes).",
+    "folder_id": "1ur8u897QRp6mDfRS3kA4b0nv0n4p9dyM",
+    "step": {
+      "pa30_30_1231_left_propeller_assembled.step": {
+        "drive_id": "1mwb8wfkwIwi99fPUZDYExAB8iEwmxMFo",
+        "bytes": 5298009,
+        "sha256": "984eb3eed3a05dd2c39ae9b25037e17cdc15d492f6130f8ea8f87a55aab4a8b9"
+      },
+      "pa30_30_1231_left_propeller_feathered.step": {
+        "drive_id": "1WeE9W0MZqDhN_yHf8pf5myQ3zeq4dR4I",
+        "bytes": 5281911,
+        "sha256": "51de4ddab16fa9f22dbf52c6bdbefe5e6070e815dac95b6a20e0917d104c22f6"
+      },
+      "pa30_30_1231_left_propeller_exploded.step": {
+        "drive_id": "12Prpohd1hrHpurP5SXbBOQjqIpLNAhA5",
+        "bytes": 5298156,
+        "sha256": "fef6da1eb2817973d276ab5d088f583a2fcf54fcf7395cdb2fdcd779dd22cb0e"
+      },
+      "pa30_30_1231_left_propeller_bare_hub.step": {
+        "drive_id": "1cZnb7HMwtU7dU0eeXFQ0-OhQWdqLZypy",
+        "bytes": 3951074,
+        "sha256": "02def851e4802ba0b51150e3bd604c0617fd3e2d85d6b9a20bb0bc6e8feaca0e"
+      }
+    },
+    "glb": {
+      "pa30_30_1231_left_propeller_assembled.glb": {
+        "drive_id": "1CHmmSc3mgPfX_OV1OMNCXR3ZGVGVfW3O",
+        "bytes": 4823320,
+        "sha256": "ee3081b793a404b7cf84ef2c346e05bf51ceca26f2967876b9cc17336ea3c478"
+      },
+      "pa30_30_1231_left_propeller_feathered.glb": {
+        "drive_id": "1EU0aFds_klqcbWVwQ_1UvW2zKW4pr72M",
+        "bytes": 4762872,
+        "sha256": "c5c8552217c86c18cff12ea510e2d7f435c6e8e1b2d583ec1b09cf6deee95e25"
+      },
+      "pa30_30_1231_left_propeller_exploded.glb": {
+        "drive_id": "1FROoY8R7jEfAEQ8JRSBLTRlSWw6IX-Fy",
+        "bytes": 4814768,
+        "sha256": "f17265513014b54dacf5d831c84fc3e1614c88b3e97004cb181d3b35aa3cea71"
+      },
+      "pa30_30_1231_left_propeller_bare_hub.glb": {
+        "drive_id": "1n81u8XdO4QbrBAaYZarw5eKrh0tOqb4u",
+        "bytes": 3980252,
+        "sha256": "8e45b7c91ae5a2df376415386fc1563329f9bc00219ce5e5beb2a9c8d1a2b5b1"
+      }
+    },
+    "not_uploaded": {
+      "pa30_30_1231_left_propeller_mated_preview.glb": {
+        "bytes": 17131572,
+        "sha256": "a95e83b3e956d94261ab2dfc2c78a0589e029871aa36f3dae9901725eb1603aa",
+        "reason": "Over the 10 MB upload limit of the agent's Drive connector; regenerate with scripts/check_pa30_propeller.py and upload by hand. The archived copy in exports_glb is the pre-fix model."
+      }
+    }
+  },
+  "review_fixes_archive": {
+    "folder": "2026-12-06 PR 59 Review Fixes",
+    "folder_id": "1nnr99i_KbVNQwlkTcieKTHi9CdUXAR-r",
+    "exports_folder_id": "1ur8u897QRp6mDfRS3kA4b0nv0n4p9dyM",
+    "renders_folder_id": "1h9BLP8xX_2KIIxzSTZlq3jrgyZByAdJq",
+    "notes_folder_id": "12vnsPvSntQ7T_Zfi-nywODhxI_e892kp",
+    "contact_sheet": {
+      "name": "pa30_propeller_review_fixes_contact_sheet.png",
+      "drive_id": "1CImbp6cVc3UjO-W50dvQYfs2vA-YmHQr",
+      "bytes": 390082,
+      "sha256": "3fe877888a0e81401b9ea16daec9159f63ec0ccd77eb07528ad3b21396b5b1fd"
+    },
+    "qa_report_json": {
+      "name": "pa30_30_1231_left_propeller_qa.json",
+      "drive_id": "1AX6E-PsgoP1kPUJvn0B_J3QbkhO36aZp",
+      "bytes": 4721,
+      "sha256": "f6b9882654aadb9e8553a6c12af0bcd84e104a5d390b7772d3539cd5bbb05c5c"
+    }
+  },
+  "exports_step_superseded_by": "current_exports"
 }
