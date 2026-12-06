@@ -32,6 +32,8 @@ import argparse
 from itertools import combinations
 import json
 import math
+import multiprocessing
+import os
 from pathlib import Path
 import time
 
@@ -184,49 +186,83 @@ def _overlap(a: bd.BoundBox, b: bd.BoundBox) -> bool:
     return all(min(hi, top) > max(lo, bottom) + 1e-4 for lo, hi, bottom, top in zip(a.min, a.max, b.min, b.max))
 
 
-def explode_path_interferences(group: bd.Compound) -> dict:
+_SWEEP_PARTS: list[bd.Solid] = []  # the solids a sweep worker checks (solids do not pickle: their colours)
+
+
+def _sweep_init(build_kwargs: dict, labels: list[str]) -> None:
+    """Spawned worker: rebuild the same assembly once and check it matches the parent's."""
+    global _SWEEP_PARTS
+    _SWEEP_PARTS = list(M.build_pa30_propeller(**build_kwargs).children)
+    assert [p.label for p in _SWEEP_PARTS] == labels, "worker rebuilt a different assembly"
+
+
+def _sweep_pair(job: tuple[int, int, tuple[float, float, float], int]) -> tuple[int, list | None]:
+    """Sample one moving pair along its relative path: (exact checks run, worst overlap or None)."""
+    i, j, rel_xyz, steps = job
+    a, b = _SWEEP_PARTS[i], _SWEEP_PARTS[j]
+    rel = bd.Vector(*rel_xyz)
+    box_b = b.bounding_box()
+    poses = 0
+    worst = None
+    for k in range(1, steps + 1):
+        t = k / steps
+        moved = a.moved(bd.Pos(rel * t))
+        if not _overlap(moved.bounding_box(), box_b):
+            continue
+        poses += 1
+        crossing = moved.intersect(b)
+        volume = sum(s.volume for s in crossing.solids()) if crossing is not None else 0.0
+        if volume > 1e-4 and (worst is None or volume > worst[1]):
+            worst = (round(t, 4), round(volume, 4))
+    return poses, ([a.label, b.label, *worst] if worst else None)
+
+
+def explode_path_interferences(
+    group: bd.Compound, build_kwargs: dict | None = None, workers: int | None = None
+) -> dict:
     """Check the straight-line explode path at intermediate poses, not only at explode=1.0.
 
     Part p sits at explode * v_p. For a pair (a, b) only the relative vector v_a - v_b matters, so a is
     moved by t * (v_a - v_b) against b in its assembled place. Pairs that share a vector never change.
     Pairs whose swept bounding boxes never meet are skipped. The rest are sampled every
     EXPLODE_STEP_MM of relative travel; t = 0 is the assembled pose, checked separately.
+    Pairs are independent, so they run in a pool of spawned processes (one per CPU by default), each
+    rebuilding `group` from `build_kwargs`. Forked workers deadlock in OCCT booleans, so spawn is used.
     """
+    global _SWEEP_PARTS
     parts = list(group.children)
-    vec = {p.label: bd.Vector(*M.explode_offset(p.label)) for p in parts}
-    boxes = {p.label: p.bounding_box() for p in parts}
-    swept_pairs = 0
-    poses = 0
-    hits = []
-    for a, b in combinations(parts, 2):
-        rel = vec[a.label] - vec[b.label]
+    vec = [bd.Vector(*M.explode_offset(p.label)) for p in parts]
+    boxes = [p.bounding_box() for p in parts]
+    jobs = []
+    for i, j in combinations(range(len(parts)), 2):
+        rel = vec[i] - vec[j]
         if rel.length < 1e-9:
             continue
-        box_a = boxes[a.label]
-        lo = [min(v, v + d) for v, d in zip(box_a.min, rel)]
-        hi = [max(v, v + d) for v, d in zip(box_a.max, rel)]
-        box_b = boxes[b.label]
-        if not all(min(h, top) > max(l, bottom) + 1e-4 for l, h, bottom, top in zip(lo, hi, box_b.min, box_b.max)):
+        lo = [min(v, v + d) for v, d in zip(boxes[i].min, rel)]
+        hi = [max(v, v + d) for v, d in zip(boxes[i].max, rel)]
+        if not all(min(h, top) > max(l, bottom) + 1e-4 for l, h, bottom, top in zip(lo, hi, boxes[j].min, boxes[j].max)):
             continue
-        swept_pairs += 1
-        steps = max(10, math.ceil(rel.length / EXPLODE_STEP_MM))
-        worst = None
-        for i in range(1, steps + 1):
-            t = i / steps
-            moved = a.moved(bd.Pos(rel * t))
-            if not _overlap(moved.bounding_box(), box_b):
-                continue
-            poses += 1
-            crossing = moved.intersect(b)
-            volume = sum(s.volume for s in crossing.solids()) if crossing is not None else 0.0
-            if volume > 1e-4 and (worst is None or volume > worst[1]):
-                worst = (round(t, 4), round(volume, 4))
-        if worst:
-            hits.append([a.label, b.label, *worst])
+        jobs.append((i, j, (rel.X, rel.Y, rel.Z), max(10, math.ceil(rel.length / EXPLODE_STEP_MM))))
+    # Longest paths first so the pool's tail stays short.
+    jobs.sort(key=lambda job: -job[3])
+    workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
+    if workers > 1:
+        labels = [p.label for p in parts]
+        ctx = multiprocessing.get_context("spawn")
+        with ctx.Pool(workers, initializer=_sweep_init, initargs=(build_kwargs or {}, labels)) as pool:
+            results = pool.map(_sweep_pair, jobs, chunksize=1)
+    else:
+        _SWEEP_PARTS = parts
+        try:
+            results = [_sweep_pair(job) for job in jobs]
+        finally:
+            _SWEEP_PARTS = []
+    hits = sorted(hit for _, hit in results if hit)
     return {
-        "moving_pairs_swept": swept_pairs,
-        "exact_intersections": poses,
+        "moving_pairs_swept": len(jobs),
+        "exact_intersections": sum(poses for poses, _ in results),
         "max_step_mm": EXPLODE_STEP_MM,
+        "workers": workers,
         "overlaps_at_explode_mm3": hits,
     }
 
