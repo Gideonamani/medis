@@ -1,0 +1,281 @@
+"""Validate the Piper PA-30 (30-1231, left nacelle) Hartzell HC-E2YL-2BS propeller and
+two-piece Tiger Shark spinner (23815-00 / 23818-00 / 23819-03).
+
+Validation ladder for issue #55:
+  1. Solid validity (`is_valid`, positive volume, unique labels), STEP round-trip
+     (`BRepCheck_Analyzer` + exact solid count), and GLB export.
+  2. Dimensional assertions against `spec.py` and `IO-320-B1A` flange datums:
+     - E-hub flange-to-parting-line = 9.187 in (233.350 mm), Hartzell 115N p. 2-16
+     - Bolt circle = 4.750 in (120.65 mm) = IO-320-B1A `prop_flange_bcd`
+     - 2x A-2247-1 studs align with short bushings B & E (`72064-S`); 4x B-6489-25 bolts
+       align with long drive bushings A (`72065-S`) and C/D/F (`72063-S`)
+     - Propeller diameter = 72.00 in (tip radius 914.40 mm), TCDS A1EA
+     - D-2483 L-flange aft face seats flush on 74414 starter ring-gear support (+56.080 mm)
+     - 23818-00 main spinner dome OD = 14.55 in, length = 13.10 in; derived `nose_x` sits
+       exactly `nosebowl_to_spinner_gap` (0.50 in) aft of the spinner skirt.
+  3. Pairwise interference checks:
+     - Internal (assembled at cruise 22 deg, low pitch 12 deg, and feathered 78 deg)
+     - Mated against IO-320-B1A front stack (crankshaft 75012 + SI-1098Q bushings,
+       74414 support & 72566 ring gear, crankcase nose) at crank 0 deg
+     - Exploded view (`explode=1.0`) non-overlapping check.
+"""
+
+from __future__ import annotations
+
+import argparse
+from itertools import combinations
+import json
+import math
+from pathlib import Path
+
+import build123d as bd
+from OCP.BRepCheck import BRepCheck_Analyzer
+
+from engines.lycoming_io320_b1a import interfaces as I
+from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
+from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
+from engines.lycoming_io320_b1a.spec import S as B1A_S
+from engines.lycoming_io320_b1a.subassemblies.crankcase import build_crankcase
+from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
+    pa30_housing_datums as H,
+    pa30_propeller as M,
+)
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
+    PA30_NACELLE as N,
+    PA30_PROPELLER as P,
+)
+from scripts.cad_component_exports import export_component, interferences, validate_parts
+
+STEM = "pa30_30_1231_left_propeller"
+TOL = 0.05
+
+INTENTIONAL_CONTACTS = [
+    "D-2483 L-flange aft face flush on 74414 starter ring-gear support hub face (+56.08 mm)",
+    "C-3317-228 O-ring seated in D-2483 aft flange groove",
+    "2x A-2247-1 studs engaged in short 72064-S bushings (B, E); 4x B-6489-25 bolts engaged in long bushings (A, C, D, F)",
+    "D-2483 front and rear hub halves meeting at X_HUB_PARTING_LINE (+289.43 mm)",
+    "23815-00 aft spinner bulkhead clamped onto 4x A-2246-4 spacers via 4x A-2433 hub bolts and A-2043 nuts",
+    "23818-00 spinner dome forward web clamped between A-2405-1 Lock Nut A and A-2405-2 Lock Nut B",
+]
+
+
+def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid], bd.Solid]:
+    """Front-of-engine IO-320-B1A solids at crank 0 deg (builds 74414 ring gear once)."""
+    import time
+    t = time.monotonic()
+    crank = list(build_crankshaft(0.0).leaves)
+    print(f"      - crankshaft ({len(crank)} solids) in {time.monotonic() - t:.1f}s", flush=True)
+    t = time.monotonic()
+    ring_parts = _ring_on_crank(PA30Fit(), 0.0, I.PROP_FLANGE_BUSHINGS)
+    print(f"      - 74414/72566 ring ({len(ring_parts)} solids) in {time.monotonic() - t:.1f}s", flush=True)
+    support = next(p for p in ring_parts if p.label.startswith("74414"))
+    parts = list(crank) + list(ring_parts)
+    t = time.monotonic()
+    case = build_crankcase(include_hardware=False)
+    print(f"      - crankcase in {time.monotonic() - t:.1f}s", flush=True)
+    parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
+    return [p for p in parts if p.bounding_box().max.X > -60.0], crank, support
+
+
+def _yz(solid: bd.Solid) -> tuple[float, float]:
+    c = solid.bounding_box().center()
+    return c.Y, c.Z
+
+
+def _dims(parts: dict[str, bd.Solid], support: bd.Solid, crank_parts: list[bd.Solid]) -> dict:
+    hub_rear = parts["D-2483_Hub_Rear_Half"]
+    hub_front = parts["D-2483_Hub_Front_Half"]
+    dome = parts["23818-00_Spinner_Dome"]
+    cap = parts["23819-03_Spinner_Nose_Cap"]
+    b1 = parts["7663-4_Blade_1"]
+    b2 = parts["7663-4_Blade_2"]
+
+    e_hub_ext = M.X_HUB_PARTING_LINE - hub_rear.bounding_box().min.X
+    support_face = support.bounding_box().max.X
+    flange_aft = hub_rear.bounding_box().min.X
+
+    # Radial tip radius of blades (blades sit at BLADE_CLOCK_DEG = 60 deg & 240 deg).
+    tip_r = max(
+        math.hypot(v.Y, v.Z)
+        for blade in (b1, b2)
+        for v in blade.vertices()
+    )
+    dome_bb = dome.bounding_box()
+    cap_bb = cap.bounding_box()
+    dome_od = max(dome_bb.size.Y, dome_bb.size.Z)
+    dome_len = dome_bb.max.X - dome_bb.min.X
+    total_spinner_len = cap_bb.max.X - dome_bb.min.X
+    nose_gap = dome_bb.min.X - H.NOSE_X
+
+    # Verify exact pairing of studs (B, E short) and bolts (A, C, D, F long) to IO-320-B1A bushings.
+    bushings = [p for p in crank_parts if p.label.startswith("prop_bushing_")]
+    fasteners = {
+        loc: parts[f"A-2247-1_Flange_Stud_{loc}"] if loc in ("B", "E") else parts[f"B-6489-25_Flange_Bolt_{loc}"]
+        for loc in ("A", "B", "C", "D", "E", "F")
+    }
+    bcd_measured = [2.0 * math.hypot(*_yz(f)) for f in fasteners.values()]
+    engagements: dict[str, float] = {}
+    for b in bushings:
+        loc = b.label.split("_")[2]
+        f = fasteners[loc]
+        by, bz = _yz(b)
+        fy, fz = _yz(f)
+        offset = math.hypot(fy - by, fz - bz)
+        assert offset < 0.5, f"Fastener {f.label} misaligned with {b.label} by {offset:.2f} mm"
+        engagements[loc] = round(b.bounding_box().max.X - f.bounding_box().min.X, 2)
+
+    out = {
+        "e_hub_flange_to_parting_mm": round(e_hub_ext, 3),
+        "e_hub_flange_to_parting_spec_mm": round(P["hub_flange_to_parting_line"].value, 3),
+        "support_face_x_mm": round(support_face, 3),
+        "flange_aft_x_mm": round(flange_aft, 3),
+        "bolt_circle_mm": [round(v, 3) for v in bcd_measured],
+        "engine_prop_flange_bcd_mm": round(B1A_S.prop_flange_bcd, 3),
+        "fastener_engagements_mm": engagements,
+        "prop_tip_radius_mm": round(tip_r, 2),
+        "prop_radius_spec_mm": round(P["prop_diameter"].value / 2.0, 2),
+        "spinner_dome_od_mm": round(dome_od, 2),
+        "spinner_dome_od_spec_mm": round(P["spinner_base_dia"].value, 2),
+        "spinner_dome_len_mm": round(dome_len, 2),
+        "spinner_dome_len_spec_mm": round(P["spinner_dome_len"].value, 2),
+        "spinner_total_len_mm": round(total_spinner_len, 2),
+        "derived_nose_x_mm": round(H.NOSE_X, 3),
+        "nosebowl_to_spinner_gap_mm": round(nose_gap, 3),
+        "stations_x": {
+            "firewall_x": H.FIREWALL_X,
+            "flange_front": I.X_PROP_FLANGE_FRONT,
+            "stack_base": M.X_STACK_BASE,
+            "derived_nose_x": H.NOSE_X,
+            "dome_base": round(dome_bb.min.X, 2),
+            "aft_bulkhead": M.X_AFT_BULKHEAD,
+            "hub_parting_line": M.X_HUB_PARTING_LINE,
+            "hub_fwd": round(hub_front.bounding_box().max.X, 2),
+            "dome_fwd": round(dome_bb.max.X, 2),
+            "cap_tip": round(cap_bb.max.X, 2),
+        },
+    }
+
+    assert abs(e_hub_ext - P["hub_flange_to_parting_line"].value) < TOL, out
+    assert abs(flange_aft - support_face) < TOL, out
+    assert all(abs(v - B1A_S.prop_flange_bcd) < TOL for v in bcd_measured), out
+    assert abs(tip_r - P["prop_diameter"].value / 2.0) < 1.5, out
+    assert abs(dome_od - P["spinner_base_dia"].value) < 0.5, out
+    assert abs(dome_len - P["spinner_dome_len"].value) < 0.5, out
+    assert abs(nose_gap - N["nosebowl_to_spinner_gap"].value) < TOL, out
+    assert abs(engagements["B"] - P["stud_thread_engagement_short"].value) < 0.1, out
+    assert abs(engagements["E"] - P["stud_thread_engagement_short"].value) < 0.1, out
+    for loc in ("A", "C", "D", "F"):
+        assert abs(engagements[loc] - P["bolt_thread_engagement_long"].value) < 0.1, out
+    return out
+
+
+def _check_step_roundtrip(step_path: Path, expected_solids: int) -> dict:
+    imported = bd.import_step(str(step_path))
+    solids = imported.solids()
+    valid_bd = sum(1 for s in solids if s.is_valid)
+    valid_occt = sum(1 for s in solids if BRepCheck_Analyzer(s.wrapped).IsValid())
+    out = {
+        "step_solids": len(solids),
+        "expected_solids": expected_solids,
+        "is_valid": valid_bd,
+        "brep_check_valid": valid_occt,
+    }
+    assert len(solids) == expected_solids, out
+    assert valid_bd == expected_solids, out
+    assert valid_occt == expected_solids, out
+    return out
+
+
+def main(output_dir: Path, *, export: bool = True) -> dict:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    print("[1/6] Building and validating PA-30 Hartzell HC-E2YL-2BS propeller & Tiger Shark spinner...", flush=True)
+    group = M.build_pa30_propeller()
+    parts = {p.label: p for p in group.children}
+    labels = validate_parts(group.children)
+    print(f"      Validated {len(labels)} solids (is_valid + BRepCheck_Analyzer).", flush=True)
+
+    print("[2/6] Building IO-320-B1A front stack (crankshaft, 74414 ring gear, crankcase nose)...", flush=True)
+    engine, crank_parts, support = _engine_front_parts()
+    print(f"      Collected {len(engine)} engine front solids.", flush=True)
+
+    print("[3/6] Checking dimensional assertions against spec.py & IO-320-B1A flange datums...", flush=True)
+    report: dict = {
+        "parts_count": len(labels),
+        "parts": sorted(labels),
+        "intentional_contacts": INTENTIONAL_CONTACTS,
+        "dimensions": _dims(parts, support, crank_parts),
+    }
+
+    # Internal interference across all 3 documented blade pitch settings (cruise 22°, low 12°, feather 78°).
+    # Only the two 7663-4 blades move with collective pitch, so 12° and 78° check every pair involving a blade.
+    print("[4/6] Auditing internal interference across 22° cruise, 12° low, and 78° feather pitch...", flush=True)
+    pitch_checks = {}
+    res_cruise = interferences(list(combinations(group.children, 2)))
+    assert not res_cruise["overlaps_mm3"], f"Internal interference at cruise_22deg: {res_cruise['overlaps_mm3']}"
+    pitch_checks["cruise_22deg"] = res_cruise
+    for tag, pitch in (
+        ("low_12deg", P["pitch_low_deg"].value),
+        ("feather_78deg", P["pitch_feather_deg"].value),
+    ):
+        g = M.build_pa30_propeller(blade_pitch_deg=pitch)
+        blade_pairs = [
+            (a, b) for a, b in combinations(g.children, 2) if "7663-4_Blade" in a.label or "7663-4_Blade" in b.label
+        ]
+        res = interferences(blade_pairs)
+        pitch_checks[tag] = res
+        assert not res["overlaps_mm3"], f"Internal interference at {tag}: {res['overlaps_mm3']}"
+    report["internal_by_pitch"] = pitch_checks
+
+    print("[5/6] Auditing exploded view and IO-320-B1A engine-mated interferences...", flush=True)
+    exploded = M.build_pa30_propeller(explode=1.0)
+    exp_res = interferences(list(combinations(exploded.children, 2)))
+    assert not exp_res["overlaps_mm3"], f"Exploded interference: {exp_res['overlaps_mm3']}"
+    report["exploded_internal"] = exp_res
+
+    eng_res = interferences([(a, b) for a in group.children for b in engine])
+    assert not eng_res["overlaps_mm3"], f"Engine-mated interference: {eng_res['overlaps_mm3']}"
+    report["engine_mated"] = {"crank_deg": 0.0, "engine_parts": len(engine), **eng_res}
+
+    if export:
+        print("[6/6] Exporting STEP/GLB (assembled, feathered 78°, exploded) & verifying STEP round-trip...", flush=True)
+        reopened = export_component(group, output_dir, STEM, "assembled")
+        report["step_roundtrip"] = _check_step_roundtrip(output_dir / f"{STEM}_assembled.step", len(labels))
+        report["step_roundtrip_parts"] = len(reopened.children)
+        export_component(
+            M.build_pa30_propeller(blade_pitch_deg=P["pitch_feather_deg"].value),
+            output_dir,
+            STEM,
+            "feathered",
+        )
+        export_component(
+            exploded,
+            output_dir,
+            STEM,
+            "exploded",
+        )
+        # Export mated preview GLB (propeller + spinner mounted on IO-320-B1A front stack) for visual QA.
+        mated_children = list(group.children) + list(engine)
+        mated_glb = output_dir / f"{STEM}_mated_preview.glb"
+        bd.export_gltf(
+            bd.Compound(label="PA30_Propeller_Mated_on_IO320_B1A_Front", children=mated_children),
+            mated_glb,
+            binary=True,
+            linear_deflection=0.12,
+            angular_deflection=0.15,
+        )
+        report["mated_preview_glb"] = str(mated_glb)
+
+    out_json = output_dir / f"{STEM}_qa.json"
+    out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"PA-30 propeller QA PASSED ({len(labels)} solids, 0 overlaps across 12°/22°/78°, exploded & engine mate)", flush=True)
+    print(json.dumps(report["dimensions"], indent=2), flush=True)
+    return report
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("output_dir", type=Path, nargs="?", default=Path("tmp/qa/pa30_propeller"))
+    ap.add_argument("--no-export", action="store_true")
+    args = ap.parse_args()
+    main(args.output_dir, export=not args.no_export)

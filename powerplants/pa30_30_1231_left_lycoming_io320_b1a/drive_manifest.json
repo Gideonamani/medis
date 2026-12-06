@@ -1,0 +1,136 @@
+{
+  "powerplant_id": "pa30_30-1231_left_lycoming_io320_b1a",
+  "engine_id": "lycoming_io320_b1a",
+  "airframe": "Piper PA-30 Twin Comanche (Left Nacelle)",
+  "serial": "30-1231",
+  "registration": "N8121Y",
+  "drive_root_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX",
+  "drive_root_url": "https://drive.google.com/drive/folders/1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX",
+  "subfolders": {
+    "Research_Photos": "1gA1ok_onvAKwl75xDCPGi0tFKxOdlhCj",
+    "Exports_STEP": "1YQ3UvKx8DJ1PMAVmp4CJJA3ujqsc_HkL",
+    "Exports_GLB": "1NwhhuM3yG1AlclxZFQf1IE4aSGbDGUbg",
+    "QA_Renders": "1_194VDlQw-VK0bEEv9UBHF5KJHu7MfiU"
+  },
+  "research_photos": {
+    "pa30_nasa808_hangar_front_left.jpg": {
+      "drive_id": "1Z3j7lxFMM9oikGZFsvOiRUoJisSMx2my",
+      "bytes": 664397,
+      "source": "Wikimedia Commons / NASA Dryden E-37135 (public domain)",
+      "notes": "Head-on orthographic hangar view of PA-30 Twin Comanche showing Tiger Shark nacelle cross-section, twin cooling inlets, spinner and Hartzell 2-blade propellers."
+    },
+    "pa30_gavjj_left_nacelle.jpg": {
+      "drive_id": "1GvqHI9xjm2MYdTSajLcDpn6W4UFJgcaF",
+      "bytes": 434614,
+      "source": "Wikimedia Commons (G-AVJJ Piper Twin Comanche PA-30)",
+      "notes": "Right-quarter profile showing PA-30 nacelle side contour, wing-to-nacelle fairing, and 2-piece pointed spinner."
+    },
+    "pa30b_an1965215_front_quarter.jpg": {
+      "drive_id": "1qOtcmBa6HIKph-fNrDAcNZdUVVirNAdS",
+      "bytes": 379196,
+      "source": "Wikimedia Commons (N335BF Piper PA-30-160 Twin Comanche B)",
+      "notes": "High-resolution starboard side/front-quarter showing Tiger Shark nose cowl split seam, cooling inlet, spinner gap, and aft nacelle fairing."
+    },
+    "pa30_twin_comanche_exterior.jpg": {
+      "drive_id": "1NOTtNQ566LClPRK1uK4pBaNkNyAgM7Zf",
+      "bytes": 109659,
+      "source": "Wikimedia Commons (PA-30-TwinComanche.jpg)",
+      "notes": "Left-front three-quarter view in approach configuration clearly showing the left Tiger Shark nacelle, spinner, and wing root."
+    },
+    "pa30b_3view_drawing.png": {
+      "drive_id": "1l19Tfm8yWH8I7teni4mT82-XEOozJXlk",
+      "bytes": 122928,
+      "source": "Wikimedia Commons, from Piper 753-697 Twin Comanche B Owner's Handbook (1965, p. 5)",
+      "notes": "Dimensioned 3-view line drawing (wingspan 431-3/4 in, length 301-15/16 in, track 117-1/2 in) used to cross-check Tiger Shark nacelle width, nose taper, and spinner length/diameter."
+    },
+    "piper_23818-000_spinner_dome.jpg": {
+      "drive_id": "1N9r8YhXH1Kr3MbJp9NzhB0RwiYveIN1v",
+      "bytes": 151539,
+      "source": "eBay salvage specimen (Piper P/N 23818-000)",
+      "notes": "Real 23818-000 main spinner shell showing ogive taper, arched open blade cutouts with stiffened lip, 12 rear bulkhead screw holes, and stepped forward nose-cap flange."
+    },
+    "piper_23819-003_spinner_cap.jpg": {
+      "drive_id": "1noG4rIXpONm_xxoj77XmLghodiPJLsBx",
+      "bytes": 124530,
+      "source": "BAS Part Sales specimen (Piper P/N 23819-003)",
+      "notes": "Real 23819-003 removable forward spinner nose cap showing parabolic profile, perimeter screw holes, and center tip hole."
+    },
+    "piper_23815-000_spinner_bulkhead.jpg": {
+      "drive_id": "19D3xrPAWbQ7dS_LfPYGZYoBrp7bRZjQA",
+      "bytes": 33607,
+      "source": "DFW Airparts specimen (Piper P/N 23815-000)",
+      "notes": "Real 23815-000 annular rear spinner bulkhead showing large central hub-neck bore, four inner A-2433 hub-bolt mounting holes, and riveted perimeter stiffeners."
+    }
+  },
+  "working_archive": {
+    "issue_55_folder_id": "1_a6hswBY54D_C1rG5WGU9zbumdtU9Z3E",
+    "renders_folder_id": "1P6Tr5wRypahl6UQmRZcRMGWts55K9kQD",
+    "notes_folder_id": "1ko7HzNKQMReRpvDNJ-oWHEKTLuTeVQdq",
+    "qa_report_json": {
+      "drive_id": "19denv1ZS1ghTpKNMtRvqdCFsy80gh3GF",
+      "bytes": 3848,
+      "sha256": "a545ec56325838e8d226db08bbc258e0827a28eef84af4c552011408fb131fca"
+    }
+  },
+  "exports_step": {
+    "pa30_30_1231_left_propeller_assembled.step": {
+      "drive_id": "1jzx-MWzq_dyjDh_QNh-jM5EwbjHwth5i",
+      "bytes": 4687801,
+      "sha256": "9376717f22224e08b83e8ff2fafbdd028125ef54009deaa298beee356990209f"
+    },
+    "pa30_30_1231_left_propeller_feathered.step": {
+      "drive_id": "1HJJQFghevyh0V4KDIwRZx_pgIm9fZPcE",
+      "bytes": 4671703,
+      "sha256": "517feb5da75807a0174a9bd04e484473b011410762f3ebb8b08ea1d1510f6096"
+    },
+    "pa30_30_1231_left_propeller_exploded.step": {
+      "drive_id": "1D3OMTqFEUiLIa27dQnOR6uGm1B6_Fe5o",
+      "bytes": 4687946,
+      "sha256": "998ed9afe4b9c08d70c86b9a6cdbe46b238e8b066beda3de70f147568f3d3732"
+    }
+  },
+  "exports_glb": {
+    "pa30_30_1231_left_propeller_assembled.glb": {
+      "drive_id": "147nCQHj4fP3NCWTwcL7cPsPI36wWE1B8",
+      "bytes": 4618340,
+      "sha256": "1cf65510f96b7177cec7b447c28575f9b27bc69ff45f5e78a95c0166cfde33c8"
+    },
+    "pa30_30_1231_left_propeller_feathered.glb": {
+      "drive_id": "1QiIbwJzHsIMBCRHD1DbUZRQIYHV213XN",
+      "bytes": 4557888,
+      "sha256": "d6e9a23958b72743f2117521b5ef2c8b61321386ff56a13067f2b44ac3ec919b"
+    },
+    "pa30_30_1231_left_propeller_exploded.glb": {
+      "drive_id": "1QKWevjnP7VcydDk7z6FYTUyheI4DkIrn",
+      "bytes": 4609680,
+      "sha256": "960debba621911c51be45f88b1369dd5ad696d31722412a9d24d0553b21df315"
+    },
+    "pa30_30_1231_left_propeller_bare_hub.glb": {
+      "drive_id": "1KYTy1RlkW1SsYeji64pPRzTDolgrSO82",
+      "bytes": 3979500,
+      "sha256": "aa081ae6e247fa1b7df547d9ec70f8292aa1fbaed33969fcba3159f0722f65b9"
+    },
+    "pa30_30_1231_left_propeller_mated_preview.glb": {
+      "drive_id": "1_JykHqwMsZGSs-lyJf3Jaz1FFrtB3tL6",
+      "bytes": 16977340,
+      "sha256": "948ec48001982c927481af3b4b3273ce98c37c8983e6c752826b91d4475dd20f"
+    }
+  },
+  "qa_renders": {
+    "pa30_propeller_reopened_glb_qa.png": {
+      "drive_id": "1n8eRnhKm-V8It7UVfeKMGKMF_JtsTF3V",
+      "bytes": 328921,
+      "sha256": "2d3272681f9b3e02be03747865e4dbe245cff0c2e97e24f48f4f0137610057e8"
+    },
+    "pa30_propeller_reference_comparison.png": {
+      "drive_id": "1z2xMaqBlgjsI23PmL6gI7Qa7dSD4MFI4",
+      "bytes": 647729,
+      "sha256": "d163a18d111453e1edee7c67a5840386de86237217ecc91d1b46487bf3f22733"
+    },
+    "pa30_propeller_mated_io320_qa.png": {
+      "drive_id": "1BjaR2zmXp2mioX_9i2c9QndHKSCWg2TF",
+      "bytes": 177374,
+      "sha256": "f336cf3fd2670169e3267dba7b1bbaef4b530d2830016ff94ef79b2dc31d8a67"
+    }
+  }
+}
