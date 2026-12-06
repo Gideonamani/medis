@@ -662,11 +662,12 @@
       "note": "4212PistonEngine export check: 3 clips measured, 0 errors"
     },
     "c172p-17274010-installation-story.glb": {
-      "drive_id": null,
+      "drive_id": "18VYxydOxKypT32Ppuww493TPlXXpjahN",
+      "url": "https://drive.google.com/file/d/18VYxydOxKypT32Ppuww493TPlXXpjahN/view?usp=drivesdk",
       "mime_type": "model/gltf-binary",
       "bytes": 17710068,
       "sha256": "9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951",
-      "note": "optimized web GLB; over the connector's upload limit (the .xz copy is in Drive); pending manual upload, then fill drive_id"
+      "note": "optimized web GLB; uploaded by hand (over the connector's upload limit). Drive size matches"
     }
   },
   "issue51_cowling_exports": {
@@ -700,32 +701,36 @@
       "sha256": "3063e0718af5b547700a860b3c4adb24a77e1e822d529d314e654befa45196c0"
     },
     "c172p_17274010_cowling_closed.step": {
-      "drive_id": null,
+      "drive_id": "1hYWSgIyttZMCoF4Ks1SWv_Z8npSLhxmG",
+      "url": "https://drive.google.com/file/d/1hYWSgIyttZMCoF4Ks1SWv_Z8npSLhxmG/view?usp=drivesdk",
       "mime_type": "application/step",
       "bytes": 9643047,
       "sha256": "ffcf7c3bd8c0d6e8c3a0d017a3484c970573119baafaef8e6bb005a25b08eb68",
-      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+      "note": "uploaded by hand (over the connector's upload limit); Drive size matches"
     },
     "c172p_17274010_cowling_door_open.step": {
-      "drive_id": null,
+      "drive_id": "1dK_YNfQQg6bTwrl37ODC0ICMy3hr37fu",
+      "url": "https://drive.google.com/file/d/1dK_YNfQQg6bTwrl37ODC0ICMy3hr37fu/view?usp=drivesdk",
       "mime_type": "application/step",
       "bytes": 9643462,
       "sha256": "abe217bb5fee3c15153444b415756492c79f2db0cf6335e3b0edec1e1487b69c",
-      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+      "note": "uploaded by hand (over the connector's upload limit); Drive size matches"
     },
     "c172p_17274010_baffles_and_cowling.step": {
-      "drive_id": null,
+      "drive_id": "1beZnmb3gsEoADv-Z0C2IM_0wTy2PxXO4",
+      "url": "https://drive.google.com/file/d/1beZnmb3gsEoADv-Z0C2IM_0wTy2PxXO4/view?usp=drivesdk",
       "mime_type": "application/step",
       "bytes": 12679981,
       "sha256": "1ecca65b7a075672b85d2f6f77eaa2c3cc6620f7d016dcf513a9f6d432ea660e",
-      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+      "note": "uploaded by hand (over the connector's upload limit); Drive size matches"
     },
     "c172p_17274010_installed_engine_baffles_cowling.glb": {
-      "drive_id": null,
+      "drive_id": "1hdYVuxTdW0u1iVJOn-JLIXRFJIPoau5A",
+      "url": "https://drive.google.com/file/d/1hdYVuxTdW0u1iVJOn-JLIXRFJIPoau5A/view?usp=drivesdk",
       "mime_type": "model/gltf-binary",
       "bytes": 20061564,
       "sha256": "7e1823e81efe002f2dd9dfad8be7416b8bc9f037aeb93cf65b25c2387e8c7a85",
-      "note": "over the connector's upload limit; pending manual upload to the Exports folder, then fill drive_id and check size and hash"
+      "note": "uploaded by hand (over the connector's upload limit); Drive size matches"
     }
   }
 }
