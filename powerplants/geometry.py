@@ -12,6 +12,17 @@ def styled(shape, label, color):
     return label_shape(solids[0], label, color)
 
 
+def single_solid(result, what=""):
+    """The one solid a boolean must give. Refuse to drop a fragment, as `.solids()[0]` would."""
+    if isinstance(result, bd.ShapeList):
+        result = bd.Compound(list(result))
+    solids = result.solids()
+    if len(solids) != 1:
+        vols = ", ".join(f"{s.volume:.1f}" for s in sorted(solids, key=lambda s: -s.volume))
+        raise ValueError(f"{what or 'boolean'}: expected 1 solid, got {len(solids)} (volumes mm3: {vols})")
+    return solids[0]
+
+
 def round_tube(start, end, outside, wall):
     a, b = bd.Vector(start), bd.Vector(end)
     axis = (b - a).normalized()

@@ -38,7 +38,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_ENGINE_MOUNT as EM,
     C172P_FIREWALL as FW,
 )
-from powerplants.geometry import styled, sweep
+from powerplants.geometry import single_solid, styled, sweep
 
 SYSTEM_TAG = "engine_mount"
 EXPLODE_VECTOR = (-120.0, 0.0, 0.0)
@@ -63,7 +63,7 @@ def _aft_point(ear: D2J_I.DynafocalEar, s_aft: float) -> bd.Vector:
 def _annulus(ear: D2J_I.DynafocalEar, s0: float, s1: float, od: float, idd: float) -> bd.Solid:
     outer = C.cyl_along(_aft_point(ear, s0), _aft_point(ear, s1), od)
     bore = C.cyl_along(_aft_point(ear, s0 - 1.5), _aft_point(ear, s1 + 1.5), idd)
-    return _one_shape(outer.cut(bore)).solids()[0]
+    return single_solid(outer.cut(bore))
 
 
 def _hex_on_ear(ear: D2J_I.DynafocalEar, s0: float, s1: float, af: float, bore_d: float = 0.0) -> bd.Solid:
@@ -72,7 +72,7 @@ def _hex_on_ear(ear: D2J_I.DynafocalEar, s0: float, s1: float, af: float, bore_d
     part = C.locate(h, _aft_point(ear, s0), aft_dir)
     if bore_d > 0.0:
         part = _one_shape(part.cut(C.cyl_along(_aft_point(ear, s0 - 1.5), _aft_point(ear, s1 + 1.5), bore_d)))
-    return part.solids()[0]
+    return single_solid(part, "hex on ear")
 
 
 def _cup_rim_anchor(ear: D2J_I.DynafocalEar, target: bd.Vector, s_cup: float, cup_od: float, tube_od: float) -> bd.Vector:
@@ -233,7 +233,8 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
         bkt_root = c_bot + (fw_l - c_bot) * t_bkt
         bkt_tip = bd.Vector(bkt_root.X, bkt_root.Y + sy * 12.0, EM["cowl_bracket_z"].value)
         pieces.append(C.cyl_along(bkt_root, bkt_tip, 12.0))
-        pieces.append(bd.Pos(bkt_tip.X, bkt_tip.Y, bkt_tip.Z - 4.0) * bd.Box(24.0, 26.0, 6.0))
+        # Pad welded on the rod tip (it overlaps the rod by 1 mm, so the truss stays one solid)
+        pieces.append(bd.Pos(bkt_tip.X, bkt_tip.Y, bkt_tip.Z - 2.0) * bd.Box(24.0, 26.0, 6.0))
 
     # Fuse the entire welded tubular steel mount into one continuous solid, then bore & face-spot
     # the 4 dynafocal cups (so isolator plates seat flat) and 4 firewall lugs (so washers/nuts clear)
@@ -257,7 +258,7 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
         C.cyl_x(x_lug_aft - 12.0, x_lug_aft - 0.1, 30.0, pt.Y, pt.Z)
         for _, pt in fw_lugs
     ]
-    truss = _one_shape(truss_raw.cut(*cup_bores, *cup_face_reliefs, *lug_bores, *lug_face_reliefs)).solids()[0]
+    truss = single_solid(truss_raw.cut(*cup_bores, *cup_face_reliefs, *lug_bores, *lug_face_reliefs))
 
     # 8. Four firewall mount attach bolts (AN6-27A upper / AN6-23A lower), washers & MS20365-624C nuts
     bolt_parts: list[bd.Solid] = [styled(truss, "0551023-1_Engine_Mount_Truss", MOUNT_ENAMEL)]
@@ -270,14 +271,14 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
         nut_x0 = x_lug_fwd + 3.4
         bolt_head = C.locate(hex_head(14.3, 6.0), bd.Vector(head_x0, pt.Y, pt.Z), bd.Vector(1.0, 0.0, 0.0))
         bolt_shank = C.cyl_x(head_x0 + 5.8, nut_x0 + 10.0, fw_bolt_d, pt.Y, pt.Z)
-        bolt = _one_shape(C.fuse_all([bolt_head, bolt_shank])).solids()[0]
-        washer = _one_shape(
+        bolt = single_solid(C.fuse_all([bolt_head, bolt_shank]))
+        washer = single_solid(
             C.cyl_x(x_lug_fwd + 0.5, x_lug_fwd + 2.9, 22.0, pt.Y, pt.Z).cut(
                 C.cyl_x(x_lug_fwd - 1.0, x_lug_fwd + 4.0, fw_bolt_d + 0.6, pt.Y, pt.Z)
             )
-        ).solids()[0]
+        )
         nut = C.locate(hex_head(14.3, 8.0), bd.Vector(nut_x0, pt.Y, pt.Z), bd.Vector(1.0, 0.0, 0.0))
-        nut = _one_shape(nut.cut(C.cyl_x(nut_x0 - 1.0, nut_x0 + 10.0, fw_bolt_d + 0.4, pt.Y, pt.Z))).solids()[0]
+        nut = single_solid(nut.cut(C.cyl_x(nut_x0 - 1.0, nut_x0 + 10.0, fw_bolt_d + 0.4, pt.Y, pt.Z)))
         bolt_parts.extend([
             styled(bolt, f"{pn}_Firewall_Mount_Bolt_{tag}", CADMIUM_GOLD),
             styled(washer, f"S1450_Firewall_Mount_Washer_{tag}", CADMIUM_GOLD),
@@ -329,21 +330,21 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
         #    - Forward elastomer pilot seated inside the Ø40 crankcase counterbore (OD 39.2 mm, s_aft 2.0..39.4)
         #    - Stepped outer silver bonded plate aft of crankcase rear wall (OD 62.0 mm, s_aft 39.6..42.4)
         #    - Cup-seated elastomer body (OD 52.0 mm, s_aft 42.6..59.2)
-        fwd_elast = C.fuse_all([
-            _annulus(ear, 2.0, s_cup_fwd - 3.6, 39.2, spacer_od + 0.6),
-            _annulus(ear, s_cup_fwd - 0.4, s_cup - 0.8, body_od, spacer_od + 0.6),
-        ])
+        # The bonded plate sits between the pilot and the body, so they are two elastomer solids.
+        fwd_pilot = _annulus(ear, 2.0, s_cup_fwd - 3.6, 39.2, spacer_od + 0.6)
+        fwd_body = _annulus(ear, s_cup_fwd - 0.4, s_cup - 0.8, body_od, spacer_od + 0.6)
         fwd_plate = _annulus(ear, s_cup_fwd - 3.4, s_cup_fwd - 0.6, flange_od, spacer_od + 0.6)
-        parts.append(styled(fwd_elast.solids()[0], f"J-9613-49_Isolator_Fwd_Elastomer_{n}", LORD_ELASTOMER))
+        parts.append(styled(fwd_pilot, f"J-9613-49_Isolator_Fwd_Elastomer_Pilot_{n}", LORD_ELASTOMER))
+        parts.append(styled(fwd_body, f"J-9613-49_Isolator_Fwd_Elastomer_Body_{n}", LORD_ELASTOMER))
         parts.append(styled(fwd_plate, f"J-9613-49_Isolator_Fwd_Plate_{n}", LORD_BONDED_PLATE))
 
-        # 3. Aft bonded-sandwich isolator half (cup midpoint to aft snubber washer)
-        aft_elast = C.fuse_all([
-            _annulus(ear, s_cup + 0.8, s_cup_aft + 0.4, body_od, spacer_od + 0.6),
-            _annulus(ear, s_cup_aft + 3.4, s_cup_aft + 12.0, flange_od - 4.0, spacer_od + 0.6),
-        ])
+        # 3. Aft bonded-sandwich isolator half (cup midpoint to aft snubber washer): cup-seated body,
+        #    bonded plate, then the snubber pad behind it (two elastomer solids again)
+        aft_body = _annulus(ear, s_cup + 0.8, s_cup_aft + 0.4, body_od, spacer_od + 0.6)
+        aft_pad = _annulus(ear, s_cup_aft + 3.4, s_cup_aft + 12.0, flange_od - 4.0, spacer_od + 0.6)
         aft_plate = _annulus(ear, s_cup_aft + 0.6, s_cup_aft + 3.2, flange_od, spacer_od + 0.6)
-        parts.append(styled(aft_elast.solids()[0], f"J-9613-49_Isolator_Aft_Elastomer_{n}", LORD_ELASTOMER))
+        parts.append(styled(aft_body, f"J-9613-49_Isolator_Aft_Elastomer_Body_{n}", LORD_ELASTOMER))
+        parts.append(styled(aft_pad, f"J-9613-49_Isolator_Aft_Elastomer_Pad_{n}", LORD_ELASTOMER))
         parts.append(styled(aft_plate, f"J-9613-49_Isolator_Aft_Plate_{n}", LORD_BONDED_PLATE))
 
         # 4. Aft large gold snubber washer (S1450-7N32-125, 2.00 in OD) + AN7-45A bolt head & shank
@@ -360,10 +361,10 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
         # AN7-45A bolt (7/16-20 x 4-5/8 in = 117.48 mm nominal shank length)
         s_head0 = s_aft_w0 + snub_t + 0.4
         s_head1 = s_head0 + 8.0
-        bolt = C.fuse_all([
+        bolt = single_solid(C.fuse_all([
             _hex_on_ear(ear, s_head0, s_head1, af=15.9),
             C.cyl_along(_aft_point(ear, -26.5), _aft_point(ear, s_head0 + 0.2), bolt_d),
-        ]).solids()[0]
+        ]), f"AN7-45A bolt {n}")
         parts.append(styled(bolt, f"AN7-45A_Engine_Mount_Bolt_{n}", CADMIUM_GOLD))
 
     return parts

@@ -127,3 +127,54 @@ Inspecting `P696-12` and `D2065-3-13` revealed two critical serial-`17274010` re
     - `Firewall__` (`0553006-207`, nose-gear trunnion fittings, grommets, shock mounts) -> `"cowling"` layer (exits aft `-X` as already anticipated by `bake_c172p_installation_story.py` line 238, updated to also match `PREFIX_FIREWALL`).
     - `Mount__` (`0551023-1` truss, Lord `J-9613-49` isolator stacks, firewall/engine bolts, ground strap) -> `"accessories"` or dedicated aft-moving structure in `"crankcase"` / `"cowling"` — specifically `"accessories"` (leaves aft `-X` before cylinders/crankcase part, cleanly exposing the rear crankcase ears!).
     - `Battery__` (`0553022-1` tray, `C614002-0101` battery, `0935` cover, contactors, external-power receptacle, heavy cables) -> `"accessories"` (moves aft/port with firewall electrical bay) or `"harness_tubing"` for heavy cables.
+    - Changed by the PR #63 review (§6.2): the AN6 mount-to-firewall hardware moves to `"cowling"` and leaves before the firewall. The battery bay is `"baffles"` and leaves as one rigid group. `KA12` and `C611503` are `"intake_exhaust"`.
+
+---
+
+## 6. PR #63 review fixes
+
+A review of PR #63 found five important problems. They were fixed in a follow-up pull request into `antigravity/issue-53-c172p-firewall-mount-battery`. The two tools that found them are now in the repository: `scripts/audit_dropped_solids.py` and `scripts/check_c172p_story_paths.py`.
+
+### 6.1 Solids silently dropped by `.solids()[0]`
+
+`scripts/audit_dropped_solids.py` found five builder sites that dropped solids (volumes in mm³). The review had found four of them by reading the code; the audit found the truss:
+
+| Site | Solids the boolean gave | Kept | Cause and fix |
+| --- | --- | --- | --- |
+| `0553022-1` tray (`c172p_battery_bay.py`) | 72 138, 29 332, 12 111, 12 111 | pan only | Gusset plane `x_dir=+X, z_dir=+Y` has local y = world −Z, so the gussets were drawn 520–600 mm above the tray, and the firewall flange was cut off from the pan. Now `z_dir=−Y`, origin `gy + 1.5`. Drawn in place, the full-length gussets reached Z −301 and hit the vent tube (159 mm³), the receptacle shroud (823 mm³) and the truss (74 mm³), so they are now short triangles near the firewall and the flange stops at Z −278. The tray is one solid of 90 623 mm³, Z −278 … −238.5. |
+| `2542` wing nuts | 397, 397 | one half | The 7.2 mm bore is wider than the 7.0 mm wing bar. A Ø12 boss now carries the wings. |
+| `0551023-1` truss | 1 131 750, 3 744, 3 744 | truss | The cowl-bracket pads floated 1 mm below the bracket rods. They now overlap the rod tips by 1 mm. |
+| `J-9613-49` forward elastomer ×4 | 24 886, 21 778 | body only | The pilot and the body are separated by the bonded plate, so each is now its own labelled solid (`…_Fwd_Elastomer_Pilot_*`, `…_Fwd_Elastomer_Body_*`). |
+| `J-9613-49` aft elastomer ×4 | 24 886, 17 351 | body only | The same, as `…_Aft_Elastomer_Body_*` and `…_Aft_Elastomer_Pad_*`. |
+
+Every boolean in the three modules now goes through `powerplants.geometry.single_solid`, which raises on a second solid. The audit reports `0 site(s)`.
+
+The guard caught one more drop on its first run: `C.fuse_all([pan, flange, *gussets])` printed "multi-fuse unsound; going pairwise … dropped operand" and returned the tray without its gussets, because each gusset's lower edge lay in the flange's bottom face. A plain `fuse` of the same pair worked. The gusset tip now stops 1 mm above that face, and `fuse_all` keeps all four operands.
+
+### 6.2 Exit paths in the `exploded` clip
+
+`scripts/check_c172p_story_paths.py` poses each moving pair at most 8 mm of relative travel apart along the whole clip. It sweeps every pair that includes a `Firewall__`, `Mount__` or `Battery__` part against the 899-part installation. On the PR's plan it found **92 pass-throughs**: the three in the review and 89 more of the same kind.
+
+| Review finding | Fix |
+| --- | --- |
+| Battery-bay cables through the contactor hoods | The battery bay (tray, battery, cover, contactors and hoods, fuse bracket, receptacle, and the short cables PA23, PA26, PC8, PC13, the ground strap and the vent tube) leaves as **one rigid group**, (−0.65, +0.30, 0) m, early in the baffles stage once the firewall has gone. Its parts never move relative to each other. |
+| Firewall through the AN6 mount bolts | The AN6 nuts and washers come off forward and go outboard (upper) or down (lower; the MS3506-1 receptacle is outboard of the lower lugs). The bolts withdraw aft 1.8 m, ahead of the firewall all the way. The firewall parks 1.6 m aft, behind everything that later moves aft. |
+| Isolator hardware through the crankcase ears | Each cup is captive between the isolator's bonded plates, and the four ear axes are canted differently, so no straight truss move clears a stack. The forward nut and washer back off 12 mm along the ear axis and go outboard. The bolt, snubber and spacer withdraw aft along the ear axis. The aft half, forward body and forward plate ride out with the truss. The pilot follows along its axis once the truss has gone. |
+
+On the shipped plan the sweep reports **18 hits** (1165 moving pairs, 47 849 exact intersections, step ≤ 8 mm, tolerance 1 mm³). None is one of the three above. All 18 belong to the open items in §6.3: KA12 ×4, C611503 ↔ truss ×1, lower leads ↔ truss ×4, and forward nuts and washers ×9 (up to 157 mm³ each).
+
+### 6.3 Open items (not fixed by the review pull request)
+
+- **Truss ↔ ignition leads ↔ long cables.** The lower ignition leads and the `KA12` and `C611503` cables lie on the truss's lower tubes, so they cannot come down while the truss is there. The upper and lower leads wrap round behind the isolator stacks to the magnetos, so the truss cannot go aft while the leads are there. Both orders were swept: with the mount before the harness there were 60+ lead hits, and with it after, the lead and cable hits listed above remain. It needs a design change: a multi-segment exit for the leads, or re-routed cables and leads.
+- **`KA12` route.** It is threaded between induction pipe #2, the lower harness loop clamp and exhaust riser #2. No straight exit was found among 16 candidates; the best, (0, +0.5, −0.3) m, grazes the pipe (296 mm³) and the clamp (≈130 mm³).
+- **No room to back the forward `MS20365-720C` nuts off the `AN7-45A` bolts.** A nut has to travel about 9.6 mm along the ear axis to clear the bolt tip. On the upper ears the cylinder #4 pushrod shroud is in the way (≈120 mm³), and on the lower ears the crankcase (≈120 mm³). Either the forward bolt protrusion or the nut stack is too long, or the surrounding geometry is placed too close.
+- The nits from the review are still open: the starter and alternator terminal coordinates in `c172p_battery_bay.py`, the new check script missing from `scripts/ci_checks.py`, the spec/code/dossier disagreements (`ur_h`, cup OD and depth, `battery_center_y`, the `build_lord_j9613_49_stack` reference in §5), and the G-242 battery dimensions tagged `documented` without a register entry.
+
+### 6.4 Design reflection
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Four booleans dropped pieces silently; a flipped sketch plane moved gussets 560 mm | `audit_dropped_solids.py`: 5 sites → 0, `derived` | Never take `[0]` of a boolean; use `single_solid`. For `bd.Plane(x_dir, z_dir)`, local y = z × x: check the sketch's bounding box | `audit_dropped_solids.py` over every new builder ([agent-pr-review](../../../skills/agent-pr-review/SKILL.md)) |
+| `fuse_all` dropped an operand that shared a face with another | `single_solid` raised on the tray, `derived` | Don't let fuse operands meet in a coplanar face: overlap them or keep them apart. A warning in the build log is a failure, not noise | `single_solid` on every `fuse_all` result |
+| A clear end pose hid 92 pass-throughs | `check_c172p_story_paths.py`, `derived` | Parts fixed to each other leave as one rigid group. Hardware that passes through a part with a different exit axis comes out along its own axis first. A part parked outboard is in the way of anything that moves outboard later: park beyond the last mover, or ride with the parent | `check_c172p_story_paths.py`; `--try` to test a path |
+| Lead, cable and truss exits depend on each other in a circle | §6.3, `unresolved` | Plan the exit path of a part when routing it, not after; a cable laid on a structure needs a path off it before the structure moves | Re-route or multi-segment paths in the next PR |
