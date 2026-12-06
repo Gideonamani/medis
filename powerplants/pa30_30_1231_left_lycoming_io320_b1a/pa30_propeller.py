@@ -65,6 +65,8 @@ X_DOME_FWD = X_DOME_BASE + P["spinner_dome_len"].value                          
 X_CAP_BASE = X_DOME_FWD + 0.25                                                      # +548.990 hairline seam
 X_CAP_TIP = X_DOME_FWD + P["spinner_cap_len"].value                                 # +660.740 (total 17.51 in)
 X_CYL_FWD = X_HUB_FWD + P["cylinder_len"].value                                     # +524.930
+SPACER_GAP = 0.1  # modelling gap at each end of an A-2246-4 spacer
+X_EAR_AFT = X_AFT_BULKHEAD_FWD + SPACER_GAP + P["bulkhead_spacer_len"].value + SPACER_GAP  # +238.600
 
 PROP_RADIUS = P["prop_diameter"].value / 2.0
 BOLT_RADIUS = P["bolt_circle"].value / 2.0
@@ -72,16 +74,25 @@ DOME_RADIUS = P["spinner_base_dia"].value / 2.0
 SKIN = P["spinner_skin_t"].value
 BLADE_CLOCK_DEG = P["blade_clock_deg"].value
 
-# Exploded offsets along +X (mm) in Piper Fig. 8-2 / Fig. 35A teardown order.
-# Aft bulkhead (23815-00), A-2246-4 spacers, and A-2043 nuts slide cleanly aft over the narrow Ø92 mm
-# E-hub neck behind the D-2483 rear hub ears; every part clears its neighbors with >= 20 mm margin.
+# Exploded offsets along +X (mm) in Piper Fig. 8-2 / Fig. 35A teardown order. Every part moves in a
+# straight line, explode * vector, so a part that sits ahead of another along +X must move at least as
+# far, or the two pass through each other part-way (checked at intermediate poses by
+# scripts/check_pa30_propeller.py, both directions, since reassembly is this path reversed).
+# - A-2247-1 flange studs stay put: they are screwed into the crankshaft's short bushings B and E
+#   (Piper 753-645 Fig. 8-2), and the L-flange slides forward off them.
+# - The flange hardware sits on the L-flange's forward face inside the 5 in hub extension, between the
+#   flange and the hub body flare (+217 mm). It moves forward with the rear hub plus a short lift
+#   (washers +40 mm, castle nuts and bolt heads +80 mm), staying inside that pocket: on the real E-hub the
+#   bolts and nuts are reached through the extension, not drawn out past the hub body.
+# - The 23815-00 bulkhead, A-2246-4 spacers and A-2043 nuts sit radially outside the Ø92 mm neck, flare
+#   and L-flange, which pass forward through the Ø174 mm bulkhead bore.
 PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "C-3317-228": (0.0, 0.0, 0.0),
-    "A-2247-1": (55.0, 0.0, 0.0),
-    "B-6489-25": (55.0, 0.0, 0.0),
-    "A-2482": (100.0, 0.0, 0.0),
-    "B-6526-7": (100.0, 0.0, 0.0),
-    "A-2498": (125.0, 0.0, 0.0),
+    "A-2247-1": (0.0, 0.0, 0.0),
+    "B-6489-25": (320.0, 0.0, 0.0),
+    "A-2482": (280.0, 0.0, 0.0),
+    "B-6526-7": (280.0, 0.0, 0.0),
+    "A-2498": (320.0, 0.0, 0.0),
     "A-2043": (115.0, 0.0, 0.0),
     "23815-00": (140.0, 0.0, 0.0),
     "A-2246-4": (195.0, 0.0, 0.0),
@@ -109,7 +120,8 @@ def explode_offset(label: str) -> tuple[float, float, float]:
 
 
 def spinner_outer_radius(x: float) -> float:
-    """Continuous Tiger Shark ogive radius from X_DOME_BASE (184.785 mm) to X_CAP_TIP (0 mm)."""
+    """Continuous Tiger Shark ogive radius: DOME_RADIUS (184.785 mm) at X_DOME_BASE (+216.0 mm),
+    falling to 0 at X_CAP_TIP (+660.74 mm)."""
     total = X_CAP_TIP - X_DOME_BASE
     t = max(0.0, min(1.0, (x - X_DOME_BASE) / total))
     if t >= 1.0:
@@ -141,24 +153,54 @@ def _blade_axis_vec(clock_deg: float = BLADE_CLOCK_DEG) -> tuple[bd.Vector, bd.V
     return blade_dir, tang_dir
 
 
+# Angles of the four A-2433 bulkhead bolts, measured from blade #1 (+/- 38 deg from the transverse axis).
+BULKHEAD_BOLT_REL_DEG = (38.0, 142.0, 218.0, 322.0)
+
+
 def _bulkhead_bolt_positions_yz() -> list[tuple[float, float]]:
     """Four A-2433 hub-bolt / A-2246-4 spacer stations carrying the 23815-00 aft bulkhead."""
     r = P["aft_bulkhead_bolt_bcd"].value / 2.0
     out = []
     # Four symmetric stations flanking the two blade sockets (+/- 38 deg from the transverse axis).
-    for offset in (38.0, 142.0, 218.0, 322.0):
+    for offset in BULKHEAD_BOLT_REL_DEG:
         a = math.radians(BLADE_CLOCK_DEG + offset)
         out.append((-r * math.cos(a), r * math.sin(a)))
     return out
 
 
 def _hub_clamp_only_bolt_positions_yz() -> list[tuple[float, float]]:
-    """Six A-2431 hub clamping bolts on the outer hub rim (r = 74 mm), clear of cylinder flange and blade sockets."""
+    """Six A-2431 hub clamping bolts on the outer hub rim (hub_clamp_bolt_bcd), clear of cylinder flange and blade sockets."""
+    r = P["hub_clamp_bolt_bcd"].value / 2.0
     out = []
     for angle_off in (52.0, 90.0, 128.0, 232.0, 270.0, 308.0):
         a = math.radians(BLADE_CLOCK_DEG + angle_off)
-        out.append((-74.0 * math.cos(a), 74.0 * math.sin(a)))
+        out.append((-r * math.cos(a), r * math.sin(a)))
     return out
+
+
+def spinner_rear_screw_rel_deg() -> list[float]:
+    """Rear spinner screw angles from blade #1: a nutplate pair straddling each A-2433 station."""
+    off = P["spinner_rear_screw_pair_offset_deg"].value
+    out = sorted(a + s * off for a in BULKHEAD_BOLT_REL_DEG for s in (-1.0, 1.0))
+    assert len(out) == int(P["spinner_rear_screw_count"].value)
+    return out
+
+
+def _rear_screw_holes() -> list[bd.Solid]:
+    """Radial No. 8 screw holes through the 23818-00 skirt and the 23815-00 lip nutplates."""
+    x = X_AFT_BULKHEAD + 6.0
+    holes = []
+    for rel in spinner_rear_screw_rel_deg():
+        ang = math.radians(BLADE_CLOCK_DEG + rel)
+        dy, dz = -math.cos(ang), math.sin(ang)
+        holes.append(
+            C.cyl_along(
+                bd.Vector(x, dy * (DOME_RADIUS - 12.0), dz * (DOME_RADIUS - 12.0)),
+                bd.Vector(x, dy * (DOME_RADIUS + 8.0), dz * (DOME_RADIUS + 8.0)),
+                P["spinner_screw_hole_dia"].value,
+            )
+        )
+    return holes
 
 
 def _disc(x0: float, x1: float, dia: float) -> bd.Solid:
@@ -178,9 +220,11 @@ def _hex_prism_x(x0: float, x1: float, af: float, y: float = 0.0, z: float = 0.0
 @memo
 def _l_flange_blank() -> bd.Solid:
     """Scalloped 6-lobe SAE No. 2 'L' flange (Hartzell 115N Fig. 3-9 APS6170)."""
-    core = _disc(X_STACK_BASE, X_FLANGE_FWD, 128.0)
+    core = _disc(X_STACK_BASE, X_FLANGE_FWD, P["hub_flange_core_dia"].value)
+    # Lobes centred on the bolt circle, sized so the scalloped envelope equals hub_flange_od.
+    lobe_dia = P["hub_flange_od"].value - P["bolt_circle"].value
     lobes = [
-        C.cyl_x(X_STACK_BASE, X_FLANGE_FWD, 32.0, y, z)
+        C.cyl_x(X_STACK_BASE, X_FLANGE_FWD, lobe_dia, y, z)
         for _, _, y, z, _, _ in bushing_records()
     ]
     return core.fuse(*lobes).clean()
@@ -222,9 +266,10 @@ def _hub_rear_half() -> bd.Solid:
     rear_clip = bd.Pos(X_HUB_PARTING_LINE - 120.0, 0, 0) * bd.Box(240.0, 320.0, 320.0)
     rear_arm = _one(arm.intersect(rear_clip))
 
-    # Four forged bolt ears at the A-2433 aft-bulkhead mounting stations.
+    # Four forged bolt ears at the A-2433 aft-bulkhead mounting stations; their aft faces seat the
+    # A-2246-4 spacers, so they sit bulkhead_spacer_len ahead of the 23815-00 bulkhead.
     ear_solids = [
-        C.cyl_x(X_HUB_BODY_AFT + 12.0, X_HUB_PARTING_LINE, 26.0, y, z)
+        C.cyl_x(X_EAR_AFT, X_HUB_PARTING_LINE, P["hub_bolt_ear_dia"].value, y, z)
         for y, z in _bulkhead_bolt_positions_yz()
     ]
     for y, z in _bulkhead_bolt_positions_yz():
@@ -250,12 +295,12 @@ def _hub_rear_half() -> bd.Solid:
     ]
     for _, _, y, z, _, _ in bushing_records():
         cuts.append(C.cyl_x(X_STACK_BASE - 1.0, X_FLANGE_FWD + 2.0, P["bolt_hole_dia"].value, y, z))
-    # Blade root sockets (clearing 55 mm Y-shank with 2.0 mm bearing clearance).
+    # Blade root sockets (hub_socket_bore_dia clears the blade_shank_dia Y-shank by 2.0 mm per side).
     cuts.append(
         C.cyl_along(
             bd.Vector(X_HUB_PARTING_LINE, 0, 0) - b_dir * (half_span + 2.0),
             bd.Vector(X_HUB_PARTING_LINE, 0, 0) + b_dir * (half_span + 2.0),
-            59.0,
+            P["hub_socket_bore_dia"].value,
         )
     )
     clamp_hole = P["hub_clamp_bolt_dia"].value + 0.5
@@ -293,7 +338,7 @@ def _hub_front_half() -> bd.Solid:
     fwd_arm = _one(arm.intersect(fwd_clip))
 
     ear_solids = [
-        C.cyl_x(X_HUB_PARTING_LINE + 0.05, X_HUB_FWD - 12.0, 26.0, y, z)
+        C.cyl_x(X_HUB_PARTING_LINE + 0.05, X_HUB_FWD - 12.0, P["hub_bolt_ear_dia"].value, y, z)
         for y, z in _bulkhead_bolt_positions_yz()
     ]
     for y, z in _bulkhead_bolt_positions_yz():
@@ -313,7 +358,7 @@ def _hub_front_half() -> bd.Solid:
         C.cyl_along(
             bd.Vector(X_HUB_PARTING_LINE, 0, 0) - b_dir * (half_span + 2.0),
             bd.Vector(X_HUB_PARTING_LINE, 0, 0) + b_dir * (half_span + 2.0),
-            59.0,
+            P["hub_socket_bore_dia"].value,
         ),
     ]
     clamp_hole = P["hub_clamp_bolt_dia"].value + 0.5
@@ -405,9 +450,9 @@ def _blade_section_wire(r: float, chord: float, t_ratio: float, camber: float, p
 def _blade_solid(pitch_deg: float) -> bd.Solid:
     """One 7663-4 aluminum constant-speed blade (Y-shank root + lofted twisted blade) along +Z."""
     shank = C.cyl_along(
-        bd.Vector(X_HUB_PARTING_LINE, 0.0, 56.0),
-        bd.Vector(X_HUB_PARTING_LINE, 0.0, 127.0),
-        55.0,
+        bd.Vector(X_HUB_PARTING_LINE, 0.0, P["blade_shank_r_inner"].value),
+        bd.Vector(X_HUB_PARTING_LINE, 0.0, P["blade_shank_r_outer"].value),
+        P["blade_shank_dia"].value,
     )
     sections = [_blade_section_wire(r, c, tr, cam, pitch_deg) for r, c, tr, cam in PA30_BLADE_STATIONS]
     foil = bd.Solid.make_loft(sections, ruled=False)
@@ -442,6 +487,7 @@ def _aft_spinner_bulkhead() -> bd.Solid:
     bulkhead = bd.revolve(bd.Face(bd.Wire.make_polygon(pts, close=True)), axis=bd.Axis.X)
     bolt_hole = P["hub_clamp_bolt_dia"].value + 0.6
     cuts = [C.cyl_x(X_AFT_BULKHEAD - 2.0, X_AFT_BULKHEAD_FWD + 2.0, bolt_hole, y, z) for y, z in _bulkhead_bolt_positions_yz()]
+    cuts += _rear_screw_holes()  # nutplate holes in the lip, matching the 23818-00 skirt screws
     return _one(bulkhead.cut(*cuts))
 
 
@@ -487,19 +533,9 @@ def _spinner_dome_23818() -> bd.Solid:
         cutout = cyl_arch.fuse(aft_slot).rotate(bd.Axis.X, 90.0 - clock)
         cuts.append(cutout)
 
-    # 12 perimeter rear screw holes (TCB spec & piper_23818-000_spinner_dome.jpg).
-    for i in range(int(P["spinner_rear_screw_count"].value)):
-        ang = math.radians(BLADE_CLOCK_DEG + 15.0 + i * 30.0)
-        dy, dz = -math.cos(ang), math.sin(ang)
-        rel = (i * 30.0 + 15.0) % 180.0
-        if 25.0 <= rel <= 155.0:
-            cuts.append(
-                C.cyl_along(
-                    bd.Vector(X_AFT_BULKHEAD + 6.0, dy * (DOME_RADIUS - 15.0), dz * (DOME_RADIUS - 15.0)),
-                    bd.Vector(X_AFT_BULKHEAD + 6.0, dy * (DOME_RADIUS + 10.0), dz * (DOME_RADIUS + 10.0)),
-                    4.8,
-                )
-            )
+    # Rear screw holes in the skirt, one nutplate pair straddling each A-2433 station
+    # (spinner_rear_screw_count; piper_23815-000 / 23818-000 photos), all clear of the blade cutouts.
+    cuts += _rear_screw_holes()
 
     dome = shell.cut(*cuts)
     return _one(dome)
@@ -574,15 +610,15 @@ def _hub_clamp_hardware() -> list[bd.Solid]:
     """4x A-2433 bulkhead-carrying hub bolts + A-2246-4 spacers + A-2043 nuts, and 6x A-2431 hub bolts."""
     parts: list[bd.Solid] = []
     d = P["hub_clamp_bolt_dia"].value
-    af = 14.3  # 9/16 in hex for 3/8-24 hub bolts
-    hh = 6.5
+    af = P["hub_clamp_bolt_hex_af"].value
+    hh = P["hub_clamp_bolt_head_h"].value
 
     # 4 longer A-2433 bolts pass from hub front face aft through hub ears, A-2246-4 spacers, and 23815-00 bulkhead.
     for i, (y, z) in enumerate(_bulkhead_bolt_positions_yz(), 1):
         x_head_aft = X_HUB_FWD - 11.8
-        x_spacer_fwd = X_HUB_BODY_AFT + 11.8
-        x_spacer_aft = X_AFT_BULKHEAD_FWD + 0.1
-        spacer = C.cyl_x(x_spacer_aft, x_spacer_fwd, 18.0, y, z).cut(
+        x_spacer_aft = X_AFT_BULKHEAD_FWD + SPACER_GAP
+        x_spacer_fwd = x_spacer_aft + P["bulkhead_spacer_len"].value
+        spacer = C.cyl_x(x_spacer_aft, x_spacer_fwd, P["bulkhead_spacer_od"].value, y, z).cut(
             C.cyl_x(x_spacer_aft - 1.0, x_spacer_fwd + 1.0, d + 0.4, y, z)
         )
         parts.append(styled(spacer, f"A-2246-4_Bulkhead_Spacer_{i}", BULKHEAD_ALUMINUM))
@@ -626,8 +662,8 @@ def _cylinder_nose_hardware() -> list[bd.Solid]:
 
 def _o_ring() -> bd.Solid:
     """C-3317-228 propeller-to-engine O-ring seated in the aft L-flange groove."""
-    r_major = 33.5
-    r_minor = 1.45
+    r_major = P["o_ring_mean_dia"].value / 2.0
+    r_minor = P["o_ring_cs"].value / 2.0
     circle = bd.Plane((X_STACK_BASE + 1.6, r_major, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0)) * bd.Circle(r_minor)
     return styled(bd.revolve(circle, axis=bd.Axis.X).solids()[0], "C-3317-228_Hub_O_Ring", O_RING_RUBBER)
 

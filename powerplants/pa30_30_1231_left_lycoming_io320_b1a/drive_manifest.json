@@ -16,50 +16,58 @@
     "pa30_nasa808_hangar_front_left.jpg": {
       "drive_id": "1Z3j7lxFMM9oikGZFsvOiRUoJisSMx2my",
       "bytes": 664397,
+      "sha256": "5e74c77a5b89ac6e2c6a07931c8200ccf4b4a2138554ec181d39ebc19349e854",
       "source": "Wikimedia Commons / NASA Dryden E-37135 (public domain)",
       "notes": "Head-on orthographic hangar view of PA-30 Twin Comanche showing Tiger Shark nacelle cross-section, twin cooling inlets, spinner and Hartzell 2-blade propellers."
     },
     "pa30_gavjj_left_nacelle.jpg": {
       "drive_id": "1GvqHI9xjm2MYdTSajLcDpn6W4UFJgcaF",
       "bytes": 434614,
+      "sha256": "dd494ff36b53fafed8a8c383b8edb490f45d54a933033acd0b5cbfdef313f8eb",
       "source": "Wikimedia Commons (G-AVJJ Piper Twin Comanche PA-30)",
       "notes": "Right-quarter profile showing PA-30 nacelle side contour, wing-to-nacelle fairing, and 2-piece pointed spinner."
     },
     "pa30b_an1965215_front_quarter.jpg": {
       "drive_id": "1qOtcmBa6HIKph-fNrDAcNZdUVVirNAdS",
       "bytes": 379196,
+      "sha256": "8044a8ec038965502bc32f949c3e6023c94e63b0679c6489d60c824e6a5a0f2e",
       "source": "Wikimedia Commons (N335BF Piper PA-30-160 Twin Comanche B)",
       "notes": "High-resolution starboard side/front-quarter showing Tiger Shark nose cowl split seam, cooling inlet, spinner gap, and aft nacelle fairing."
     },
     "pa30_twin_comanche_exterior.jpg": {
       "drive_id": "1NOTtNQ566LClPRK1uK4pBaNkNyAgM7Zf",
       "bytes": 109659,
+      "sha256": "8902b317f39ab43a2445428829b9c724c4e9327a831a147d38ca1ba484d88169",
       "source": "Wikimedia Commons (PA-30-TwinComanche.jpg)",
       "notes": "Left-front three-quarter view in approach configuration clearly showing the left Tiger Shark nacelle, spinner, and wing root."
     },
     "pa30b_3view_drawing.png": {
       "drive_id": "1l19Tfm8yWH8I7teni4mT82-XEOozJXlk",
       "bytes": 122928,
+      "sha256": "a35ed679305490bfce8c32d4a93dbda11733e32df5d78677fe0f8de6261e0cc8",
       "source": "Wikimedia Commons, from Piper 753-697 Twin Comanche B Owner's Handbook (1965, p. 5)",
       "notes": "Dimensioned 3-view line drawing (wingspan 431-3/4 in, length 301-15/16 in, track 117-1/2 in) used to cross-check Tiger Shark nacelle width, nose taper, and spinner length/diameter."
     },
     "piper_23818-000_spinner_dome.jpg": {
       "drive_id": "1N9r8YhXH1Kr3MbJp9NzhB0RwiYveIN1v",
       "bytes": 151539,
+      "sha256": "e37d282113ca4e2aa4c6e01ad5de25f95245bf20d6dbd35dbe9f6a0b940c35a6",
       "source": "eBay salvage specimen (Piper P/N 23818-000)",
-      "notes": "Real 23818-000 main spinner shell showing ogive taper, arched open blade cutouts with stiffened lip, 12 rear bulkhead screw holes, and stepped forward nose-cap flange."
+      "notes": "Real 23818-000 main spinner shell showing ogive taper, arched open blade cutouts with stiffened lip, a rear screw hole beside each cutout edge, and stepped forward nose-cap flange."
     },
     "piper_23819-003_spinner_cap.jpg": {
       "drive_id": "1noG4rIXpONm_xxoj77XmLghodiPJLsBx",
       "bytes": 124530,
+      "sha256": "a60adf66b91c3b9dd9073e6b565c7204c7a3274bd2acec9c34969be0c0aed3df",
       "source": "BAS Part Sales specimen (Piper P/N 23819-003)",
       "notes": "Real 23819-003 removable forward spinner nose cap showing parabolic profile, perimeter screw holes, and center tip hole."
     },
     "piper_23815-000_spinner_bulkhead.jpg": {
       "drive_id": "19D3xrPAWbQ7dS_LfPYGZYoBrp7bRZjQA",
       "bytes": 33607,
+      "sha256": "acb184be6fef6b3513bcffee7651738fd9c6839f05328e119ea52f491f455e9a",
       "source": "DFW Airparts specimen (Piper P/N 23815-000)",
-      "notes": "Real 23815-000 annular rear spinner bulkhead showing large central hub-neck bore, four inner A-2433 hub-bolt mounting holes, and riveted perimeter stiffeners."
+      "notes": "Real 23815-000 annular rear spinner bulkhead showing large central hub-neck bore, four inner A-2433 hub-bolt mounting holes, and four riveted nutplate clusters (two anchors each) outboard of them: the 8 rear spinner screws."
     }
   },
   "working_archive": {
@@ -132,5 +140,6 @@
       "bytes": 177374,
       "sha256": "f336cf3fd2670169e3267dba7b1bbaef4b530d2830016ff94ef79b2dc31d8a67"
     }
-  }
+  },
+  "research_photos_hashes_note": "SHA-256 and byte counts computed 2026-12-06 from the Drive copies downloaded by ID (byte counts matched the earlier record)."
 }

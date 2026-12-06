@@ -52,6 +52,7 @@ Before a baked exploded clip can pass QA:
 1. Sample **20–40 transit frames** across `[0, 1]` plus **every tier-boundary held pose**.
 2. Run AABB broad-phase + triangle-mesh narrow-phase overlap checks across all non-mating moving/stationary part pairs.
 3. Fail the check if any transit pass-through or final-pose overlap exceeds the tolerance threshold, reporting the exact colliding pair, timestamp, and axis needed to fix the manifest.
+4. With a single straight-line explode (each part at `explode × vector`), a part that sits ahead of another along the axis must move at least as far, or the two pass through each other early in the clip even when the end pose is clear. A pairwise check needs only the relative vector of each pair; pairs that share a vector never change. `explode_path_interferences()` in `scripts/check_pa30_propeller.py` does this with exact solids at ≤ 8 mm of relative travel per sample, and found 16 such pass-throughs that its `explode = 1.0` check had passed (PR #59 review).
 
 ---
 
