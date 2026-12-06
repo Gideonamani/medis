@@ -44,6 +44,11 @@ python scripts/generate_status.py       # if you changed the registry, a spec.py
 CI runs the same commands. A check marked `known_fail` in `scripts/ci_checks.py` is a build that fails under the pinned
 toolchain for a written reason; it does not block you, but if you fix it, CI will tell you to promote it to `pass`.
 
+In CI the CAD checks run as parallel shards (`python scripts/ci_checks.py --list` shows each check's shard). A check that
+takes more than a few minutes should get a shard of its own (`shard=` in `CHECKS`); the matrix picks it up by itself.
+The `verify` job merges the shards into the single `ci-results` artifact a release descriptor cites, and fails if a check
+is missing or ran twice. To run one shard locally: `python scripts/ci_checks.py --shard pa30-propeller`.
+
 Also tick the validation ladder in the pull request template: solid validity, dimensions against `spec.py`, interference
 checks, and the reopened GLB views. Tag every new number in `spec.py` with an evidence category and a source locator.
 

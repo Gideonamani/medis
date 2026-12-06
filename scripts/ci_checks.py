@@ -5,6 +5,8 @@
     python scripts/ci_checks.py                 # everything, including the CAD builds (needs requirements.lock installed)
     python scripts/ci_checks.py --only firewall-forward --only build-oil-sump
     python scripts/ci_checks.py --list
+    python scripts/ci_checks.py --shard pa30-propeller     # one CI shard (see SHARDS)
+    python scripts/ci_checks.py --merge build/ci-shards/*/ci-results.json --out build/ci
 
 Every check declares what is expected of it:
 
@@ -14,6 +16,10 @@ Every check declares what is expected of it:
                  ``pass`` and the regression guard is not lost.
 
 Results are written to ``<out>/ci-results.json`` together with the exact toolchain, so a release descriptor can cite them.
+
+CI runs the CAD checks as parallel shards: each slow check gets a shard of its own and every other check goes in the
+``general`` shard. The ``scope`` job reads ``--list-shards`` to build its matrix, so a new check is never left out, and
+``--merge`` puts the shard results back into one ``ci-results.json``. The merge fails when a check is missing or ran twice.
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ class Check:
     expect: str = "pass"
     reason: str = ""
     timeout: int = 900
+    shard: str = "general"  # the CI job that runs it; give a check its own shard once it takes minutes
 
 
 def unit_test_modules() -> list[str]:
@@ -65,10 +72,10 @@ CHECKS: tuple[Check, ...] = (
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),
     Check("firewall-forward", (PY, "scripts/check_firewall_forward.py", "{out}/firewall_forward"), "cad"),
-    Check("io320-plumbing", (PY, "scripts/check_io320_plumbing.py", "{out}/io320_plumbing.json"), "cad"),
-    Check("c172p-propeller", (PY, "scripts/check_c172p_propeller.py", "{out}/c172p_propeller", "--no-export"), "cad"),
-    Check("pa30-propeller", (PY, "scripts/check_pa30_propeller.py", "{out}/pa30_propeller", "--no-export"), "cad"),
-    Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad"),
+    Check("io320-plumbing", (PY, "scripts/check_io320_plumbing.py", "{out}/io320_plumbing.json"), "cad", shard="io320-plumbing"),
+    Check("c172p-propeller", (PY, "scripts/check_c172p_propeller.py", "{out}/c172p_propeller", "--no-export"), "cad", shard="c172p-propeller"),
+    Check("pa30-propeller", (PY, "scripts/check_pa30_propeller.py", "{out}/pa30_propeller", "--no-export"), "cad", shard="pa30-propeller"),
+    Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
     Check("motion-inspector", (PY, "scripts/check_motion_inspector.py"), "node"),
     Check(
@@ -82,6 +89,9 @@ CHECKS: tuple[Check, ...] = (
         "cad",
     ),
 )
+
+
+SHARDS: tuple[str, ...] = tuple(dict.fromkeys(c.shard for c in CHECKS))
 
 
 def toolchain() -> dict[str, str | None]:
@@ -144,9 +154,50 @@ def select(args: argparse.Namespace) -> list[Check]:
     unknown = set(args.only or ()) - {c.name for c in CHECKS}
     if unknown:
         sys.exit(f"Unknown check(s): {', '.join(sorted(unknown))}. Use --list.")
+    if args.shard:
+        if args.shard not in SHARDS:
+            sys.exit(f"Unknown shard {args.shard!r}. Shards: {', '.join(SHARDS)}.")
+        chosen = [c for c in chosen if c.shard == args.shard]
     if args.fast:
         chosen = [c for c in chosen if c.kind == "fast"]
     return chosen
+
+
+def merge(paths: list[Path], out: Path, require_all: bool) -> int:
+    """Combine shard results into one ci-results.json, in CHECKS order. Every check must appear exactly once."""
+    documents = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    seen: dict[str, list[dict]] = {}
+    for doc in documents:
+        if doc.get("schema") != SCHEMA:
+            sys.exit(f"Not a {SCHEMA} document: {doc.get('schema')!r}")
+        for r in doc["checks"]:
+            seen.setdefault(r["name"], []).append(r)
+    problems = [f"{name} ran {len(rs)} times" for name, rs in seen.items() if len(rs) > 1]
+    problems += [f"{c.name} (shard {c.shard}) has no result" for c in CHECKS if c.name not in seen]
+    problems += [f"{name} is not a known check" for name in seen if name not in {c.name for c in CHECKS}]
+    # The runner pool mixes kernel builds, so `platform` may differ between identical installs: record each one,
+    # but require Python and every package version to match.
+    toolchains = {json.dumps({k: v for k, v in d["toolchain"].items() if k != "platform"}, sort_keys=True) for d in documents}
+    if len(toolchains) > 1:
+        problems.append(f"the shards ran on different toolchains: {sorted(toolchains)}")
+    platforms = sorted({d["toolchain"].get("platform") for d in documents if d["toolchain"].get("platform")})
+    results = [seen[c.name][0] for c in CHECKS if c.name in seen]
+    bad = [r for r in results if r["outcome"] in ("FAIL", "XPASS") or (require_all and r["outcome"] == "SKIPPED")]
+    passed = not bad and not problems and all(d["passed"] for d in documents)
+    out.mkdir(parents=True, exist_ok=True)
+    merged_toolchain = dict(documents[0]["toolchain"]) if documents else toolchain()
+    if len(platforms) > 1:
+        merged_toolchain["platforms"] = platforms
+    document = {"schema": SCHEMA, "toolchain": merged_toolchain, "passed": passed, "checks": results}
+    if problems:
+        document["merge_problems"] = problems
+    (out / "ci-results.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    for r in results:
+        print(f"  {r['outcome']:11s} {r['name']} ({r['seconds']} s)")
+    for problem in problems:
+        print(f"  MERGE       {problem}")
+    print(f"\n{'PASSED' if passed else 'FAILED'}: merged {len(documents)} shard(s)  ->  {out / 'ci-results.json'}")
+    return 0 if passed else 1
 
 
 def main() -> int:
@@ -154,14 +205,22 @@ def main() -> int:
     parser.add_argument("--fast", action="store_true", help="only the checks that need no CAD runtime")
     parser.add_argument("--only", action="append", metavar="NAME", help="run just this check (repeatable)")
     parser.add_argument("--list", action="store_true", help="list the checks and exit")
+    parser.add_argument("--shard", metavar="NAME", help="run only the checks in this CI shard")
+    parser.add_argument("--list-shards", action="store_true", help="print the shard names as a JSON list and exit")
+    parser.add_argument("--merge", nargs="+", type=Path, metavar="RESULTS", help="merge shard ci-results.json files into --out")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "ci", help="directory for outputs and ci-results.json")
     parser.add_argument("--require-all", action="store_true", help="a check that cannot run (missing toolchain) fails instead of being skipped")
     args = parser.parse_args()
 
     if args.list:
         for c in CHECKS:
-            print(f"{c.name:26s} {c.kind:5s} {c.expect:10s} {c.reason}")
+            print(f"{c.name:26s} {c.kind:5s} {c.shard:16s} {c.expect:10s} {c.reason}")
         return 0
+    if args.list_shards:
+        print(json.dumps(list(SHARDS)))
+        return 0
+    if args.merge:
+        return merge(args.merge, args.out.resolve(), args.require_all)
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)

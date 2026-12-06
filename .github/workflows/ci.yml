@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       cad: ${{ steps.scope.outputs.cad }}
+      shards: ${{ steps.shards.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +42,12 @@ jobs:
           fi
           echo "cad=$cad"
           echo "cad=$cad" >> "$GITHUB_OUTPUT"
+      # The CAD shards are declared in scripts/ci_checks.py (standard library only), so a new check cannot miss the matrix.
+      - id: shards
+        run: |
+          shards=$(python3 scripts/ci_checks.py --list-shards)
+          echo "shards=$shards"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
   # Registry, spec invariants, unit tests, compile, status page. Standard library only: no CAD runtime, no installs.
   fast:
@@ -60,12 +67,20 @@ jobs:
           path: build/ci-fast/ci-results.json
           retention-days: 14
 
-  # The CAD builds and geometry checks, on exactly the toolchain in requirements.lock.
+  # The CAD builds and geometry checks, on exactly the toolchain in requirements.lock. They run as parallel shards:
+  # each slow check has a shard of its own and the rest share `general` (the `shard` field in scripts/ci_checks.py).
+  # Wall time is the slowest shard (pa30-propeller, about 7–10 min) instead of the sum of all checks (21–30 min).
   cad:
     needs: scope
     if: needs.scope.outputs.cad == 'true'
+    name: cad (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.scope.outputs.shards) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Safety net: the same check has run 1.4x slower on one runner than on another.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -95,22 +110,40 @@ jobs:
           cad server start
           cad doctor
       - name: Checks and builds
-        run: python scripts/ci_checks.py --require-all --out build/ci
+        run: python scripts/ci_checks.py --shard "${{ matrix.shard }}" --require-all --out build/ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ci-results
+          name: ci-results-shard-${{ matrix.shard }}
           path: build/ci/ci-results.json
           retention-days: 14
 
-  # The one check to require in branch protection. It passes when everything that applied has passed.
+  # The one check to require in branch protection. It passes when everything that applied has passed, and it merges
+  # the CAD shard results into one ci-results.json, failing if any check is missing or ran twice.
   verify:
     needs: [scope, fast, cad]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        if: needs.scope.outputs.cad == 'true'
+      - uses: actions/download-artifact@v4
+        if: needs.scope.outputs.cad == 'true'
+        with:
+          pattern: ci-results-shard-*
+          path: build/ci-shards
+      - name: Merge the CAD shard results
+        if: needs.scope.outputs.cad == 'true'
+        run: python3 scripts/ci_checks.py --merge build/ci-shards/*/ci-results.json --require-all --out build/ci
+      - uses: actions/upload-artifact@v4
+        if: always() && needs.scope.outputs.cad == 'true'
+        with:
+          name: ci-results
+          path: build/ci/ci-results.json
+          retention-days: 14
       - name: Require every job that applied
+        if: always()
         env:
           SCOPE: ${{ needs.scope.result }}
           FAST: ${{ needs.fast.result }}
