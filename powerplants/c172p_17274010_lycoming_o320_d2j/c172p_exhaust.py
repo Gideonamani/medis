@@ -103,6 +103,34 @@ def _filleted_wire(
     return bd.Wire(edges)
 
 
+# Swept parts allowed a bend tighter than their tube radius, each with the reason it is still open.
+# Anything else raises in `tube_sweep`; scripts/check_c172p_part2_plumbing_exhaust.py prints this
+# list and fails if it grows.
+KNOWN_TIGHT_BENDS = {
+    "S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT": (
+        "#67 review: 29.9 mm bend on a 40.1 mm tube radius at the return bend; the corridor between "
+        "riser #3, the 0551023-1 lower-right diagonal and the valve box needs a reroute checked "
+        "against Fig. 74 and the N65107 photos"
+    ),
+}
+
+
+def tube_sweep(name: str, wire: bd.Wire, od: float, wall: float, color: str) -> bd.Solid:
+    """`sweep()` that refuses a bend tighter than the tube's outer radius.
+
+    `_filleted_wire` shrinks a bend to fit short legs, and a centreline arc tighter than the tube
+    radius makes `Solid.sweep` fold back through itself. OCCT still calls the result valid, so the
+    #67 review found it only from the volume (the S1053K24T27.00 duct came out 9x too heavy).
+    """
+    radii = [e.radius for e in wire.edges() if e.geom_type == bd.GeomType.CIRCLE]
+    if radii and min(radii) < od / 2.0 - 1e-6 and name not in KNOWN_TIGHT_BENDS:
+        raise ValueError(
+            f"{name}: bend radius {min(radii):.1f} mm is tighter than the tube radius {od / 2.0:.1f} mm, "
+            "so the sweep would fold through itself; lengthen the legs or ease the bend"
+        )
+    return sweep(name, wire, od, wall, color)
+
+
 def _stub_anchor(cyl_num: int) -> tuple[bd.Vector, bd.Vector]:
     """Return (stub_outer_tip, inward_axis) for cylinder `cyl_num` on the 1754001 muffler end cap."""
     mx = EX["muffler_x"].value
@@ -311,7 +339,7 @@ def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
         # Analytical Line+Arc riser sweep
         pts, t0, t1 = _riser_waypoints(n)
         wire = _filleted_wire(pts, start_tan=t0, end_tan=t1, bend_r=30.0)
-        riser = sweep(riser_pns[n], wire, r_od, r_wall, EXHAUST_STAINLESS)
+        riser = tube_sweep(riser_pns[n], wire, r_od, r_wall, EXHAUST_STAINLESS)
         parts.append(riser)
 
         # 1555014-2 twin-half slip clamp bridging riser-to-muffler end stub (+0.6 mm radial clearance)

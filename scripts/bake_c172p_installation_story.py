@@ -534,13 +534,20 @@ def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, flo
     if low.startswith("exhaust__"):
         return "Exhaust · heat-tinted stainless", 0.8, 0.45
     if low.startswith("ducting__"):
-        if any(k in low for k in ("scat", "hose", "blast_tube")):
-            return "Ducting · silicone SCAT and neoprene", 0.0, 0.82
+        # Clamps first: "S1891-48_Cold_Hose_Clamp" also contains "hose" (#67 review).
+        if "ms21919" in low:
+            return "Hardware · cushioned clamp", 0.0, 0.7
         if "clamp" in low:
             return "Hardware · stainless clamp", 0.85, 0.35
+        if any(k in low for k in ("scat", "hose", "blast_tube")):
+            return "Ducting · silicone SCAT and neoprene", 0.0, 0.82
         return "Ducting · formed sheet metal", 0.78, 0.42
     if low.startswith("plumbing__"):
-        if any(k in low for k in ("s2495", "s1495", "cable", "clamp")):
+        if "ms21919" in low:
+            return "Hardware · cushioned clamp", 0.0, 0.7
+        if "nas397" in low or "0716136" in low:
+            return "Hardware · plated steel", 0.85, 0.35
+        if any(k in low for k in ("s2495", "s1495", "cable")):
             return "Plumbing · firesleeve and rubber", 0.0, 0.78
         if any(k in low for k in ("ms20822", "an818")):
             return "Plumbing · anodized AN fitting", 0.85, 0.28

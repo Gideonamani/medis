@@ -123,6 +123,27 @@ def _build_context() -> dict[str, list[bd.Solid]]:
     }
 
 
+def RIGID_GROUPS(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound):
+    """(compound, prefix, carrier, riders): parts clamped or threaded onto a hose or duct."""
+    D, P = INST.PREFIX_DUCTING, INST.PREFIX_PLUMBING
+    return (
+        (duc, D, "S2282-2_Cold_Ram_Air_Hose", ("S1891-48_Cold_Hose_Clamp_Filter", "S1891-48_Cold_Hose_Clamp_Airbox")),
+        (duc, D, "S1053K20T_Carb_Heat_SCAT_Duct", ("S1891-48_Carb_Heat_Clamp_Shroud", "S1891-48_Carb_Heat_Clamp_Airbox")),
+        (duc, D, "S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", ("S1891-48_Cabin_Fresh_Clamp_Baffle", "S1891-48_Cabin_Fresh_Clamp_Shroud")),
+        (
+            duc,
+            D,
+            "S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT",
+            ("S1891-48_Cabin_Hot_Clamp_Shroud", "S1891-48_Cabin_Hot_Clamp_ValveBox", "MS21919DG48_Cabin_Hot_Mid_Clamp"),
+        ),
+        (plm, P, "S2495-8-0306_Oil_Cooler_Return_Hose", ("AN818-8_Oil_Return_Nut_Cooler", "AN818-8_Oil_Return_Nut_Engine", "MS21919DG12_Oil_Return_Clamp")),
+        (plm, P, "S2495-8-0272_Oil_Cooler_Supply_Hose", ("AN818-8_Oil_Supply_Nut_Engine", "AN818-8_Oil_Supply_Nut_Cooler", "MS21919DG12_Oil_Supply_Clamp")),
+        (plm, P, "S1495-12_Crankcase_Breather_Hose", ("NAS397-18_Breather_Hose_Clamp",)),
+        (plm, P, "0500118-167_Crankcase_Breather_Tube", ("MS21919DG12_Breather_Clamp_Upper", "MS21919DG12_Breather_Clamp_Lower")),
+        (plm, P, "S2495-8-0184_Fuel_Strainer_to_Carb_Hose", ("AN818-8_Fuel_Hose_Nut_Strainer", "AN818-8_Fuel_Hose_Nut_Carb")),
+    )
+
+
 def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound, *, check_story: bool) -> dict:
     """Verify key Part 2 geometric datums against spec.py and installation layers."""
     exh_map = {c.label: c for c in exh.children}
@@ -163,6 +184,29 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
                 assert part.moves, f"Story baker produced no exit moves for {full_name}"
                 dx, dy, dz = STORY.displacement(part, STORY.EXPLODED_DURATION)
                 assert math.sqrt(dx * dx + dy * dy + dz * dz) > 0.4, f"Too-short exit move for {full_name}"
+
+        # Hoses, ducts and the clamps and nuts on them leave as one rigid group: the same layer and
+        # the same moves, so a band cannot pass through the duct it holds (#67 review: the cabin
+        # SCAT ducts stayed in intake_exhaust while their clamps left with the baffles).
+        def _plan(label: str, comp: bd.Compound, prefix: str) -> tuple[str, list]:
+            child = {c.label: c for c in comp.children}[label]
+            c = child.bounding_box().center()
+            part = STORY.Part(0, prefix + label, INST.layer_of(prefix + label), (c.X / 1000.0, c.Y / 1000.0, c.Z / 1000.0))
+            STORY.plan_part(part)
+            return part.layer, [(m.vec_m, m.t0, m.t1) for m in part.moves]
+
+        for comp, prefix, carrier, riders in RIGID_GROUPS(exh, duc, plm):
+            ref = _plan(carrier, comp, prefix)
+            for rider in riders:
+                got = _plan(rider, comp, prefix)
+                assert got == ref, f"{prefix}{rider} {got} does not leave with {prefix}{carrier} {ref}"
+
+    # Bends tighter than the tube radius raise in tube_sweep except for the named open items (#67 review).
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import KNOWN_TIGHT_BENDS
+
+    assert set(KNOWN_TIGHT_BENDS) <= {"S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT"}, sorted(KNOWN_TIGHT_BENDS)
+    for name, why in KNOWN_TIGHT_BENDS.items():
+        print(f"  OPEN tight bend allowed: {name}: {why}")
 
     return {
         "muffler_tailpipe_exit_z_mm": round(muf_bb.min.Z, 2),

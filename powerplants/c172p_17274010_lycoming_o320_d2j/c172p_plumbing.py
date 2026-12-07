@@ -30,10 +30,10 @@ from core.materials import Palette
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
-from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire, tube_sweep
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PLUMBING as PL
-from powerplants.geometry import round_tube, single_solid, styled, sweep
+from powerplants.geometry import round_tube, single_solid, styled
 
 SYSTEM_TAG = "plumbing"
 EXPLODE_VECTOR = (-140.0, 0.0, -80.0)
@@ -103,7 +103,7 @@ def _build_oil_cooler_hoses() -> list[bd.Solid]:
         p1_ret,
     ]
     ret_wire = _filleted_wire(ret_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=36.0)
-    parts.append(sweep("S2495-8-0306_Oil_Cooler_Return_Hose", ret_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
+    parts.append(tube_sweep("S2495-8-0306_Oil_Cooler_Return_Hose", ret_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
     parts.append(_an8_nut("AN818-8_Oil_Return_Nut_Cooler", p0_ret, bd.Vector(-1.0, 0.0, 0.0), hose_od))
     parts.append(_an8_nut("AN818-8_Oil_Return_Nut_Engine", p1_ret, bd.Vector(-1.0, 0.0, 0.0), hose_od))
     parts.append(_adel_clamp("MS21919DG12_Oil_Return_Clamp", bd.Vector(-716.0, -32.0, +118.0), bd.Vector(0.0, 1.0, 0.0), hose_od))
@@ -122,7 +122,7 @@ def _build_oil_cooler_hoses() -> list[bd.Solid]:
         p1_sup,
     ]
     sup_wire = _filleted_wire(sup_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=34.0)
-    parts.append(sweep("S2495-8-0272_Oil_Cooler_Supply_Hose", sup_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
+    parts.append(tube_sweep("S2495-8-0272_Oil_Cooler_Supply_Hose", sup_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
     parts.append(_an8_nut("AN818-8_Oil_Supply_Nut_Engine", p0_sup, bd.Vector(-1.0, 0.0, 0.0), hose_od))
     parts.append(_an8_nut("AN818-8_Oil_Supply_Nut_Cooler", p1_sup, bd.Vector(-1.0, 0.0, 0.0), hose_od))
     sup_mid_dir = (bd.Vector(-684.0, -310.0, +35.0) - bd.Vector(-684.0, -190.0, -30.0)).normalized()
@@ -149,7 +149,7 @@ def _build_crankcase_breather() -> list[bd.Solid]:
         p_join,
     ]
     hose_wire = _filleted_wire(hose_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=30.0)
-    parts.append(sweep("S1495-12_Crankcase_Breather_Hose", hose_wire, hose_od, 2.0, BREATHER_RUBBER))
+    parts.append(tube_sweep("S1495-12_Crankcase_Breather_Hose", hose_wire, hose_od, 2.0, BREATHER_RUBBER))
 
     # NAS397-18 hose clamp at breather hose-to-tube joint (+0.6 mm radial clearance)
     clamp_join = round_tube(p_join + bd.Vector(0.0, 0.0, 4.0), p_join + bd.Vector(0.0, 0.0, 14.0), hose_od + 2.8, 0.8)
@@ -163,7 +163,7 @@ def _build_crankcase_breather() -> list[bd.Solid]:
         bd.Vector(-662.0, +144.0, -478.0),
     ]
     tube_wire = _filleted_wire(tube_pts, start_tan=bd.Vector(0.0, 0.0, -1.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=36.0)
-    parts.append(sweep("0500118-167_Crankcase_Breather_Tube", tube_wire, tube_od, 1.6, ALUMINUM_TUBE))
+    parts.append(tube_sweep("0500118-167_Crankcase_Breather_Tube", tube_wire, tube_od, 1.6, ALUMINUM_TUBE))
     parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Upper", bd.Vector(-666.0, +158.0, -140.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
     parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Lower", bd.Vector(-666.0, +158.0, -295.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
 
@@ -211,7 +211,7 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
         bd.Vector(xc + 4.0, yc, -476.0),
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "0500118-95_Fuel_Strainer_Drain_Tube",
             _filleted_wire(drain_pts, start_tan=bd.Vector(0.0, 0.0, -1.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=18.0),
             drain_od,
@@ -243,7 +243,7 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
         p_carb_fuel,
     ]
     fuel_wire = _filleted_wire(fuel_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=22.0)
-    parts.append(sweep("S2495-8-0184_Fuel_Strainer_to_Carb_Hose", fuel_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
+    parts.append(tube_sweep("S2495-8-0184_Fuel_Strainer_to_Carb_Hose", fuel_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
     parts.append(_an8_nut("AN818-8_Fuel_Hose_Nut_Strainer", p_str_fuel, bd.Vector(1.0, 0.0, 0.0), hose_od))
     parts.append(_an8_nut("AN818-8_Fuel_Hose_Nut_Carb", p_carb_fuel, bd.Vector(-1.0, 0.0, 0.0), hose_od))
 
@@ -268,7 +268,7 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         th_end,
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_Throttle_Control_Cable",
             _filleted_wire(th_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
             cab_od,
@@ -287,7 +287,7 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         mx_end,
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_Mixture_Control_Cable",
             _filleted_wire(mx_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
             cab_od,
@@ -306,7 +306,7 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         ch_end,
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_Carb_Heat_Control_Cable",
             _filleted_wire(ch_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
             cab_od,

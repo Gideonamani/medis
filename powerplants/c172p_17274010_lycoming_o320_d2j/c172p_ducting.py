@@ -33,13 +33,14 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
     _filleted_wire,
+    tube_sweep,
     muffler_shroud_ports,
     riser_3_shroud_pose,
 )
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_FIREWALL as FW
-from powerplants.geometry import round_tube, single_solid, styled, sweep
+from powerplants.geometry import round_tube, single_solid, styled
 
 SYSTEM_TAG = "ducting"
 EXPLODE_VECTOR = (0.0, -140.0, -120.0)
@@ -136,7 +137,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
         p1_cold,
     ]
     cold_wire = _filleted_wire(cold_pts, start_tan=None, end_tan=None, bend_r=52.0)
-    parts.append(sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK))
+    parts.append(tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK))
     parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Filter", p0_cold, f_n, cold_od))
     parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Airbox", p1_cold, c_n, cold_od))
 
@@ -157,7 +158,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
         p1_ch,
     ]
     ch_wire = _filleted_wire(ch_pts, start_tan=None, end_tan=None, bend_r=46.0)
-    parts.append(sweep("S1053K20T_Carb_Heat_SCAT_Duct", ch_wire, ch_od, wall, SCAT_ORANGE))
+    parts.append(tube_sweep("S1053K20T_Carb_Heat_SCAT_Duct", ch_wire, ch_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Shroud", p0_ch, s_dir, ch_od))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Airbox", p1_ch, h_n, ch_od))
 
@@ -186,15 +187,17 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     # (Y=-192) and forward of the mount cross-tie into the top-aft-center shroud inlet with straight tangent entry
     fr_pts = [
         p0_fr,
-        bd.Vector(-568.0, y_baf_port, z_baf_port),
-        bd.Vector(-644.0, -192.0, z_baf_port),
+        # -560 / -196 (were -568 / -192): a longer diagonal leg leaves room for a 34.9 mm bend at
+        # the -644 corner, which had been squeezed to 32.4 mm, under the 33.8 mm tube radius (#67 review).
+        bd.Vector(-560.0, y_baf_port, z_baf_port),
+        bd.Vector(-644.0, -196.0, z_baf_port),
         bd.Vector(-622.0, -192.0, -70.0),
         bd.Vector(-608.0, -24.0, -165.0),
         p1_fr + fr_dir * 55.0,
         p1_fr,
     ]
     fr_wire = _filleted_wire(fr_pts, start_tan=None, end_tan=None, bend_r=44.0)
-    parts.append(sweep("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", fr_wire, fr_od, wall, SCAT_ORANGE))
+    parts.append(tube_sweep("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", fr_wire, fr_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", p0_fr, bd.Vector(-1.0, 0.0, 0.0), fr_od))
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", p1_fr, fr_dir, fr_od))
 
@@ -207,6 +210,9 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     p0_hot = hot_world + hot_dir * 2.0
     p1_hot = vb_world + vb_dir * 3.5
     p_diag_knee = p1_hot + vb_dir * 82.0
+    # The return bend at (-565, -315, -262) is tighter (29.9 mm) than the 40.1 mm tube radius, so the
+    # sweep folds through itself (KNOWN_TIGHT_BENDS in c172p_exhaust.py). Routes that fix the bend run
+    # into the 0551023-1 lower-right diagonal or riser #3 (#67 review); open for a reroute.
     hot_pts = [
         p0_hot,
         p0_hot + hot_dir * 42.0,
@@ -215,7 +221,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
         p1_hot,
     ]
     hot_wire = _filleted_wire(hot_pts, start_tan=None, end_tan=None, bend_r=48.0)
-    parts.append(sweep("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_wire, hot_od, wall, SCAT_ORANGE))
+    parts.append(tube_sweep("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_wire, hot_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_Shroud", p0_hot, hot_dir, hot_od))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_ValveBox", p1_hot, vb_dir, hot_od))
     # Mid-span cushioned support clamp (MS21919DG48 / Fig. 68C-42) centered on the straight diagonal run
@@ -242,7 +248,7 @@ def _build_cooling_blast_tubes() -> list[bd.Solid]:
         bd.Vector(-618.0, -96.0, 46.0),
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_RH_Magneto_Blast_Tube",
             _filleted_wire(rh_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=24.0),
             od,
@@ -260,7 +266,7 @@ def _build_cooling_blast_tubes() -> list[bd.Solid]:
         bd.Vector(-618.0, +96.0, 46.0),
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_LH_Magneto_Blast_Tube",
             _filleted_wire(lh_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=24.0),
             od,
@@ -278,7 +284,7 @@ def _build_cooling_blast_tubes() -> list[bd.Solid]:
         bd.Vector(-226.0, -162.0, -124.0),
     ]
     parts.append(
-        sweep(
+        tube_sweep(
             "C172P_ALX8403_Alternator_Blast_Tube",
             _filleted_wire(alt_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 1.0, 0.0), bend_r=22.0),
             od,

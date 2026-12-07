@@ -135,7 +135,10 @@ def layer_of(name: str) -> str:
         if any(k in low for k in ("0753011-1", "1253037-1")):
             # Starboard firewall warm-air valve box leaves aft with the firewall.
             return "cowling"
-        if any(k in low for k in ("0555309_cabin_heat", "s1053k20t18.50", "cabin_fresh", "s1053k24t27.00", "cabin_hot", "blast_tube")):
+        # Labels spell the dash numbers with underscores (S1053K20T18_50, S1053K24T27_00): the
+        # #67 review found the dotted keywords matched only the clamps, so the ducts were left
+        # behind in intake_exhaust while their clamps left with the baffles.
+        if any(k in low for k in ("0555309_cabin_heat", "s1053k20t18_50", "cabin_fresh", "s1053k24t27_00", "cabin_hot", "blast_tube")):
             # Cabin-heat SCAT ducts and blast tubes disconnect cleanly at the baffles stage.
             return "baffles"
         return "intake_exhaust"
