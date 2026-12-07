@@ -28,3 +28,6 @@ dist/
 
 # CI and release outputs (scripts/ci_checks.py, scripts/release_descriptor.py)
 build/
+
+# Built-geometry cache for checks (scripts/geometry_cache.py; CI restores it with actions/cache)
+.cache/

@@ -26,6 +26,7 @@ from pathlib import Path
 import build123d as bd
 
 from core import castings as C
+from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
 from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
@@ -36,6 +37,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as M
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PROPELLER as P
 from scripts.cad_component_exports import export_component, interferences, validate_parts
+from scripts.geometry_cache import cached_parts
 
 STEM = "c172p_17274010"
 TOL = 0.01
@@ -56,20 +58,37 @@ INTENTIONAL_CONTACTS = [
 ]
 
 
-def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid]]:
-    """Front-of-engine solids at crank 0 deg (the propeller is checked at the matching pose)."""
+def _build_engine_front() -> dict[str, list[bd.Solid]]:
+    """O-320-D2J solids at crank 0 deg that the propeller mates to. The rear timing gear is not built: it sits
+    500 mm aft of the flange, outside the X > -60 window this check uses."""
     crank = list(
         build_crankshaft(
-            0.0, interfaces=D2J_I, spec=D2J_S, label="o320_d2j_crankshaft_13B47020"
+            0.0, include_rear_gear=False, interfaces=D2J_I, spec=D2J_S, label="o320_d2j_crankshaft_13B47020"
         ).leaves
     )
-    parts = list(crank)
-    parts += _ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS)
+    ring = list(_ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS))
     case = crankcase.build_crankcase(include_hardware=False)
-    parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
-    parts += acc.build_o320_starter_motor()
-    parts += acc.build_bracketed_alternator()
-    return [p for p in parts if p.bounding_box().max.X > -60.0], crank
+    case_parts = list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
+    accessories = [*acc.build_o320_starter_motor(), *acc.build_bracketed_alternator()]
+    return {"crank": crank, "ring": ring, "case": case_parts, "accessories": accessories}
+
+
+def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid], list[bd.Solid]]:
+    """Front-of-engine solids (X > -60), the crankshaft parts and the 74414 ring parts at crank 0 deg, reused from
+    the geometry cache when no engine source changed (scripts/geometry_cache.py)."""
+    g = cached_parts("o320_d2j_front_stack_crank0", _build_engine_front)
+    parts = g["crank"] + g["ring"] + g["case"] + g["accessories"]
+    return [p for p in parts if p.bounding_box().max.X > -60.0], g["crank"], g["ring"]
+
+
+def _turned(parts: list[bd.Solid], deg: float) -> list[bd.Solid]:
+    """Parts turned with the crank by deg about +X, labels kept."""
+    out = []
+    for p in parts:
+        t = p.rotate(bd.Axis.X, D2J_I.CRANK_ROTATION_SIGN * deg)
+        t.label = p.label
+        out.append(t)
+    return out
 
 
 def _dims(parts: dict[str, bd.Solid], support: bd.Solid, crank_parts: list[bd.Solid]) -> dict:
@@ -159,10 +178,8 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     parts = {p.label: p for p in group.children}
     labels = validate_parts(group.children)
 
-    support = next(
-        p for p in _ring_on_crank(PA30Fit(), 0.0, D2J_I.PROP_FLANGE_BUSHINGS) if p.label.startswith("74414")
-    )
-    engine, crank_parts = _engine_front_parts()
+    engine, crank_parts, ring_parts = _engine_front_parts()
+    support = next(p for p in ring_parts if p.label.startswith("74414"))
     report: dict = {"parts": sorted(labels), "dimensions": _dims(parts, support, crank_parts)}
 
     internal = interferences(list(combinations(group.children, 2)))
@@ -175,15 +192,14 @@ def main(output_dir: Path, *, export: bool = True) -> dict:
     report["engine"] = {"crank_deg": 0.0, "parts": len(engine), **res}
 
     # The 74414 support turns with the crank: check it against the crank and its bushings at
-    # turned poses too (the standalone engine is built at 30 deg).
+    # turned poses too (the standalone engine is built at 30 deg). _ring_on_crank applies the crank
+    # turn as its outermost transform (with the same CRANK_ROTATION_SIGN), so turning the 0 deg ring
+    # is the same placement without rebuilding it.
+    assert I_B1A.CRANK_ROTATION_SIGN == D2J_I.CRANK_ROTATION_SIGN, "_ring_on_crank turns by the B1A sign"
     turned_hits, turned_tested = [], 0
     for deg in TURNED_POSES:
-        crank_t = []
-        for p in crank_parts:
-            t = p.rotate(bd.Axis.X, D2J_I.CRANK_ROTATION_SIGN * deg)
-            t.label = p.label
-            crank_t.append(t)
-        ring_t = _ring_on_crank(PA30Fit(), deg, D2J_I.PROP_FLANGE_BUSHINGS)
+        crank_t = _turned(crank_parts, deg)
+        ring_t = _turned(ring_parts, deg)
         res_t = interferences([(a, b) for a in ring_t for b in crank_t])
         turned_tested += res_t["pairs_tested"]
         turned_hits += [[deg, *hit] for hit in res_t["overlaps_mm3"]]

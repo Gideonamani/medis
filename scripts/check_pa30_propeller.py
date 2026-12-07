@@ -57,6 +57,7 @@ from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_PROPELLER as P,
 )
 from scripts.cad_component_exports import export_component, interferences, validate_parts
+from scripts.geometry_cache import cached_parts
 
 STEM = "pa30_30_1231_left_propeller"
 TOL = 0.05
@@ -72,22 +73,29 @@ INTENTIONAL_CONTACTS = [
 ]
 
 
-def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid], bd.Solid]:
-    """Front-of-engine IO-320-B1A solids at crank 0 deg (builds 74414 ring gear once)."""
-    import time
+def _build_engine_front() -> dict[str, list[bd.Solid]]:
+    """IO-320-B1A solids at crank 0 deg that the propeller mates to. The rear timing gear is not built: it sits
+    500 mm aft of the flange, outside the X > -60 window this check uses."""
     t = time.monotonic()
-    crank = list(build_crankshaft(0.0).leaves)
+    crank = list(build_crankshaft(0.0, include_rear_gear=False).leaves)
     print(f"      - crankshaft ({len(crank)} solids) in {time.monotonic() - t:.1f}s", flush=True)
     t = time.monotonic()
-    ring_parts = _ring_on_crank(PA30Fit(), 0.0, I.PROP_FLANGE_BUSHINGS)
+    ring_parts = list(_ring_on_crank(PA30Fit(), 0.0, I.PROP_FLANGE_BUSHINGS))
     print(f"      - 74414/72566 ring ({len(ring_parts)} solids) in {time.monotonic() - t:.1f}s", flush=True)
-    support = next(p for p in ring_parts if p.label.startswith("74414"))
-    parts = list(crank) + list(ring_parts)
     t = time.monotonic()
     case = build_crankcase(include_hardware=False)
     print(f"      - crankcase in {time.monotonic() - t:.1f}s", flush=True)
-    parts += list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
-    return [p for p in parts if p.bounding_box().max.X > -60.0], crank, support
+    case_parts = list(case.leaves) if hasattr(case, "leaves") else list(case.solids())
+    return {"crank": crank, "ring": ring_parts, "case": case_parts}
+
+
+def _engine_front_parts() -> tuple[list[bd.Solid], list[bd.Solid], bd.Solid]:
+    """Front-of-engine solids (X > -60), the crankshaft parts and the 74414 support, reused from the geometry
+    cache when no engine source changed (scripts/geometry_cache.py)."""
+    g = cached_parts("io320_b1a_front_stack_crank0", _build_engine_front)
+    support = next(p for p in g["ring"] if p.label.startswith("74414"))
+    parts = g["crank"] + g["ring"] + g["case"]
+    return [p for p in parts if p.bounding_box().max.X > -60.0], g["crank"], support
 
 
 def _yz(solid: bd.Solid) -> tuple[float, float]:
@@ -201,15 +209,22 @@ def _sweep_pair(job: tuple[int, int, tuple[float, float, float], int]) -> tuple[
     i, j, rel_xyz, steps = job
     a, b = _SWEEP_PARTS[i], _SWEEP_PARTS[j]
     rel = bd.Vector(*rel_xyz)
-    box_b = b.bounding_box()
+    box_a, box_b = a.bounding_box(), b.bounding_box()
     poses = 0
     worst = None
     for k in range(1, steps + 1):
         t = k / steps
-        moved = a.moved(bd.Pos(rel * t))
-        if not _overlap(moved.bounding_box(), box_b):
+        # The move is a pure translation, so a's box is box_a shifted by the same offset: the same poses are
+        # selected as boxing the moved solid (measured: 1014 of 1014, boxes within 3e-13 mm) without the
+        # 5422 OCCT box computations that cost more CPU than every exact intersection together.
+        off = (rel.X * t, rel.Y * t, rel.Z * t)
+        if not all(
+            min(hi + d, top) > max(lo + d, bottom) + 1e-4
+            for lo, hi, d, bottom, top in zip(box_a.min, box_a.max, off, box_b.min, box_b.max)
+        ):
             continue
         poses += 1
+        moved = a.moved(bd.Pos(rel * t))
         crossing = moved.intersect(b)
         volume = sum(s.volume for s in crossing.solids()) if crossing is not None else 0.0
         if volume > 1e-4 and (worst is None or volume > worst[1]):

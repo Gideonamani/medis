@@ -78,4 +78,7 @@ def main(out: Path) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/c172p_livery.json")))
+    from scripts.check_memo import run_memo
+
+    with run_memo():  # @memo builders (cowl shell, inlet lips, ...) built once per run, as in a cad model build
+        raise SystemExit(main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/c172p_livery.json")))

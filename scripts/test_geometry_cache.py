@@ -1,0 +1,149 @@
+"""scripts/geometry_cache.py: a hit returns the stored solids, and any changed input is a miss."""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
+
+
+@unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
+class GeometryCacheTest(unittest.TestCase):
+    def setUp(self) -> None:
+        import build123d as bd
+
+        from scripts import geometry_cache as G
+
+        self.bd, self.G = bd, G
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root, True)
+        (self.root / "requirements.lock").write_text("pkg==1\n")
+        (self.root / "engine.py").write_text("SIZE = 10\n")
+        patches = [
+            mock.patch.object(G, "ROOT", self.root),
+            mock.patch.object(G, "_dependencies", lambda build: ({"builder": "v1"}, {"engine.py"})),
+            mock.patch.dict(os.environ, {"CAD_GEOMETRY_CACHE_DIR": str(self.root / "cache"), "CAD_GEOMETRY_CACHE": "1"}),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.calls = 0
+
+    def _build(self, size: float = 10.0) -> dict:
+        bd = self.bd
+        self.calls += 1
+        a = bd.Solid.make_box(size, 2, 3).moved(bd.Pos(5, -7, 1) * bd.Rot(Z=30))
+        a.label, a.color = "box_a", bd.Color(0.2, 0.4, 0.6, 1.0)
+        b = bd.Solid.make_cylinder(4, 9)
+        b.label = "cyl_b"
+        with bd.BuildPart() as builder:  # engine builders return Part as often as Solid (CI run on #64)
+            bd.Box(3, 3, 3)
+        c = builder.part.moved(bd.Pos(X=20))
+        c.label = "part_c"
+        d = bd.Cylinder(2, 5)  # a Part subclass (CI on #64: the starter motor's 'MZ_6222_drive_shaft')
+        d.label = "cylinder_d"
+        return {"first": [a], "second": [b, c, d]}
+
+    def _get(self, *args) -> dict:
+        with mock.patch("builtins.print"):
+            return self.G.cached_parts("unit", self._build, *args)
+
+    def test_hit_returns_the_same_labelled_solids(self) -> None:
+        built = self._get()
+        loaded = self._get()
+        self.assertEqual(self.calls, 1, "second call must load, not build")
+        for group in built:
+            for x, y in zip(built[group], loaded[group]):
+                self.assertEqual(x.label, y.label)
+                self.assertTrue(isinstance(y, type(y)) and isinstance(x, type(y)), (type(x), type(y)))
+                self.assertAlmostEqual(x.volume, y.volume, places=6)
+                self.assertEqual([round(v, 6) for v in (*x.bounding_box().min, *x.bounding_box().max)],
+                                 [round(v, 6) for v in (*y.bounding_box().min, *y.bounding_box().max)])
+        self.assertEqual(tuple(loaded["first"][0].color), tuple(built["first"][0].color))
+
+    def test_changed_source_lock_or_arguments_is_a_miss(self) -> None:
+        self._get()
+        (self.root / "engine.py").write_text("SIZE = 11\n")
+        self._get()
+        self.assertEqual(self.calls, 2, "an edited source must rebuild")
+        (self.root / "requirements.lock").write_text("pkg==2\n")
+        self._get()
+        self.assertEqual(self.calls, 3, "a toolchain change must rebuild")
+        self._get(12.0)
+        self.assertEqual(self.calls, 4, "different arguments must rebuild")
+        self._get(12.0)
+        self.assertEqual(self.calls, 4)
+
+    def test_damaged_entry_is_rebuilt_not_trusted(self) -> None:
+        self._get()
+        brep = next((self.root / "cache" / "unit").glob("first-*.brep"))
+        brep.write_text("not a brep")
+        self.assertEqual(self._get()["first"][0].label, "box_a")
+        self.assertEqual(self.calls, 2)
+
+    def test_disabled_cache_always_builds(self) -> None:
+        with mock.patch.dict(os.environ, {"CAD_GEOMETRY_CACHE": "0"}):
+            self._get()
+            self._get()
+        self.assertEqual(self.calls, 2)
+        self.assertFalse((self.root / "cache").exists())
+
+    def test_changed_builder_is_a_miss(self) -> None:
+        self._get()
+        with mock.patch.object(self.G, "_dependencies", lambda build: ({"builder": "v2"}, {"engine.py"})):
+            self._get()
+        self.assertEqual(self.calls, 2, "an edited builder (or a constant it reads) must rebuild")
+
+
+def _helper_for_dependency_test() -> float:
+    return _CONSTANT_FOR_DEPENDENCY_TEST * 2
+
+
+_CONSTANT_FOR_DEPENDENCY_TEST = 4.5
+
+
+def _builder_for_dependency_test() -> dict:
+    from engines.lycoming_io320_b1a.subassemblies import crankcase  # noqa: F401  (an import inside the body)
+
+    return {"x": [_helper_for_dependency_test()]}
+
+
+@unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
+class GeometryCacheDependencyTest(unittest.TestCase):
+    """What a builder can reach is its key (real repository files, no mocks)."""
+
+    def test_engine_code_importing_powerplants_is_tracked(self) -> None:
+        """Regression: keying on loaded modules outside powerplants/ missed powerplants.geometry, which the O-320
+        starter motor and alternator builders import, so an edit there would have reused stale geometry."""
+        from scripts import check_c172p_propeller as C
+        from scripts.geometry_cache import _dependencies
+
+        own, files = _dependencies(C._build_engine_front)
+        self.assertIn("powerplants/geometry.py", files)
+        self.assertIn("engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py", files)
+        self.assertIn("engines/lycoming_io320_b1a/subassemblies/crankshaft.py", files)
+        self.assertIn("scripts/check_c172p_propeller.py::_build_engine_front", own)
+        # The propeller under test is not an input of the engine it bolts to.
+        self.assertNotIn("powerplants/c172p_17274010_lycoming_o320_d2j/c172p_propeller.py", files)
+
+    def test_helpers_constants_and_body_imports_are_tracked(self) -> None:
+        from scripts.geometry_cache import _dependencies
+
+        own, files = _dependencies(_builder_for_dependency_test)
+        keys = set(own)
+        here = "scripts/test_geometry_cache.py"
+        self.assertIn(f"{here}::_builder_for_dependency_test", keys)
+        self.assertIn(f"{here}::_helper_for_dependency_test", keys, "a helper in the builder's file is followed")
+        self.assertEqual(own[f"{here}::_helper_for_dependency_test:_CONSTANT_FOR_DEPENDENCY_TEST"], "4.5")
+        self.assertIn("engines/lycoming_io320_b1a/subassemblies/crankcase.py", files, "imports inside a body count")
+        self.assertIn("engines/lycoming_io320_b1a/__init__.py", files, "package __init__ files count")
+
+
+if __name__ == "__main__":
+    unittest.main()

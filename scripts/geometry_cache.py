@@ -1,0 +1,284 @@
+"""Reuse built solids across check runs when nothing they were built from has changed.
+
+A check that needs geometry it does not test (the engine a propeller bolts to, say) can spend minutes rebuilding it.
+``cached_parts`` builds it once, writes each solid as BREP with its class, label and colour, and on the next run loads
+it instead, provided every input is byte-for-byte the same. The inputs are what the builder can reach:
+
+* the source of the builder and of every function in its own file that it calls, and the value of every constant
+  of that file they read; a name its file binds any other way puts the whole file in the key;
+* every repository module the builder's file imports for them (top-level imports of a name they use, and imports
+  inside their bodies), with the whole static import closure of each: every module those import, at any depth and
+  from inside function bodies too, and the packages' ``__init__`` files;
+* ``requirements.lock``, the Python version, this file, the entry's name and the build arguments.
+
+Python sources are the inputs: a builder that read a data file would need the file in its key, and none of the
+engine builders does (they make their geometry in code). The inputs are compared again on every load, so a stale entry
+is never returned: it misses and is rebuilt. Loaded solids are checked (valid, same solid count, volume and bounding
+box as stored) before use. ``CAD_GEOMETRY_CACHE=0`` disables the cache and ``CAD_GEOMETRY_CACHE_DIR`` moves it (default
+``.cache/cad-geometry``; CI keeps it in ``actions/cache``).
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import inspect
+import json
+import os
+import platform
+import shutil
+import textwrap
+import time
+from pathlib import Path
+from typing import Callable
+
+import build123d as bd
+
+ROOT = Path(__file__).resolve().parents[1]
+FORMAT = 3
+# Builders return Solid, Part and Part subclasses (Cylinder, Box, ...). Each shape is stored as the first of these base
+# classes it is an instance of and restored as that class; the checks use only the methods these provide.
+KINDS = {"Solid": bd.Solid, "Part": bd.Part, "Compound": bd.Compound}
+_SKIP = (".venv", "node_modules", ".cache", "build")
+_TOL = 1e-6
+
+
+def _kind(shape) -> str | None:
+    return next((name for name, cls in KINDS.items() if isinstance(shape, cls)), None)
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("CAD_GEOMETRY_CACHE_DIR", ROOT / ".cache" / "cad-geometry"))
+
+
+def enabled() -> bool:
+    return os.environ.get("CAD_GEOMETRY_CACHE", "1") != "0"
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _rel(path: Path) -> str | None:
+    """ROOT-relative posix path of a repository source, or None outside it (the standard library, site-packages)."""
+    try:
+        rel = path.resolve().relative_to(ROOT)
+    except ValueError:
+        return None
+    return None if rel.parts[0] in _SKIP else rel.as_posix()
+
+
+def _module_file(name: str) -> str | None:
+    """The repository file of module ``name`` (its ``__init__.py`` for a package), or None."""
+    path = ROOT.joinpath(*name.split("."))
+    for candidate in (path.with_suffix(".py"), path / "__init__.py"):
+        if candidate.is_file():
+            return _rel(candidate)
+    if name.split(".")[0] in {p.name for p in ROOT.iterdir() if p.is_dir()}:
+        return None  # a repository package name that is not a module file (a missing optional import)
+    try:
+        spec = importlib.util.find_spec(name)
+    except (ImportError, ValueError):
+        return None
+    return _rel(Path(spec.origin)) if spec and spec.origin and spec.origin.endswith(".py") else None
+
+
+def _module_name(rel: str) -> str:
+    parts = rel[:-3].split("/")
+    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+
+
+def _imported(node: ast.AST, package: str) -> list[str]:
+    """Absolute module names an import statement may load: the module, and ``module.name`` for submodules."""
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names]
+    if isinstance(node, ast.ImportFrom):
+        base = node.module or ""
+        if node.level:
+            parent = package.split(".")[: len(package.split(".")) - node.level + 1] if package else []
+            base = ".".join([*parent, base] if base else parent)
+        return [base, *(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")]
+    return []
+
+
+def _closure(modules: set[str]) -> set[str]:
+    """Repository files reachable from ``modules`` by static imports at any depth, with their packages' __init__."""
+    files: set[str] = set()
+    todo = list(modules)
+    while todo:
+        name = todo.pop()
+        parts = name.split(".")
+        for k in range(1, len(parts) + 1):
+            rel = _module_file(".".join(parts[:k]))
+            if rel is None or rel in files:
+                continue
+            files.add(rel)
+            package = _module_name(rel) if rel.endswith("__init__.py") else _module_name(rel).rpartition(".")[0]
+            tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                todo.extend(_imported(node, package))
+    return files
+
+
+def _simple(value) -> bool:
+    if isinstance(value, (int, float, str, bool, bytes, type(None))):
+        return True
+    return isinstance(value, (tuple, frozenset)) and all(_simple(v) for v in value)
+
+
+def _bindings(tree: ast.Module, package: str) -> dict[str, list[str]]:
+    """Top-level names a file binds by import, with the modules each may come from."""
+    out: dict[str, list[str]] = {}
+    for node in tree.body:
+        for alias in getattr(node, "names", []) if isinstance(node, (ast.Import, ast.ImportFrom)) else []:
+            bound = alias.asname or alias.name.split(".")[0]
+            if isinstance(node, ast.Import):
+                out[bound] = [alias.name if alias.asname else alias.name.split(".")[0]]
+            else:
+                base = _imported(node, package)[0]
+                out[bound] = [base, f"{base}.{alias.name}"]
+    return out
+
+
+def _dependencies(build: Callable) -> tuple[dict[str, str], set[str]]:
+    """What ``build`` can reach: {description: source or value} for its own file's functions and constants, and the
+    repository files of every module it uses, with their import closures."""
+    own: dict[str, str] = {}
+    modules: set[str] = set()
+    whole: set[str] = set()
+    trees: dict[str, tuple[ast.Module, str]] = {}
+    seen: set[int] = set()
+
+    def visit(fn) -> None:
+        fn = inspect.unwrap(fn)
+        if id(fn) in seen:
+            return
+        seen.add(id(fn))
+        file = inspect.getsourcefile(fn)
+        rel = _rel(Path(file)) if file else None
+        if rel is None:
+            raise TypeError(f"{fn!r}: the geometry cache needs a builder defined in this repository")
+        if rel not in trees:
+            trees[rel] = (ast.parse((ROOT / rel).read_text(encoding="utf-8")), _module_name(rel).rpartition(".")[0])
+        tree, package = trees[rel]
+        source = textwrap.dedent(inspect.getsource(fn))
+        own[f"{rel}::{fn.__qualname__}"] = source
+        for node in ast.walk(ast.parse(source)):
+            modules.update(_imported(node, package))
+        bound = _bindings(tree, package)
+        refs = inspect.getclosurevars(fn)
+        for name, value in {**refs.globals, **refs.nonlocals}.items():
+            if name in bound:
+                modules.update(bound[name])
+            elif inspect.isfunction(value) and inspect.getsourcefile(value) == file:
+                visit(value)
+            elif _simple(value):
+                own[f"{rel}::{fn.__qualname__}:{name}"] = repr(value)
+            else:  # a class or object the file defines itself: key on the whole file
+                whole.add(rel)
+
+    visit(build)
+    files = _closure(modules) | whole
+    return own, files
+
+
+def _fixed_inputs(name: str, args: tuple) -> dict:
+    return {
+        "format": FORMAT,
+        "name": name,
+        "args": repr(args),
+        "python": platform.python_version(),
+        "requirements.lock": _sha(ROOT / "requirements.lock"),
+        "geometry_cache.py": _sha(Path(__file__)),
+    }
+
+
+def _inputs_match(manifest: dict, name: str, args: tuple, own: dict[str, str]) -> str | None:
+    """None when every recorded input is unchanged, else the first difference."""
+    if manifest.get("fixed") != _fixed_inputs(name, args):
+        return "toolchain, arguments or cache format changed"
+    if manifest.get("own") != own:
+        changed = sorted(set(own.items()) ^ set(manifest.get("own", {}).items()))
+        return f"builder changed ({changed[0][0] if changed else 'functions'})"
+    for rel, digest in manifest["sources"].items():
+        path = ROOT / rel
+        if not path.exists() or _sha(path) != digest:
+            return f"{rel} changed"
+    return None
+
+
+def _box(solid: bd.Shape) -> list[float]:
+    box = solid.bounding_box()
+    return [*box.min, *box.max]
+
+
+def _color(solid: bd.Shape) -> list[float] | None:
+    color = getattr(solid, "color", None)
+    return [float(v) for v in color] if color is not None else None
+
+
+def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tuple, own: dict[str, str],
+           files: set[str]) -> None:
+    tmp = entry.with_name(entry.name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    records: dict[str, list[dict]] = {}
+    for group, solids in groups.items():
+        records[group] = []
+        for k, solid in enumerate(solids):
+            file = f"{group}-{k:03d}.brep"
+            assert bd.export_brep(solid, tmp / file), f"could not write {file}"
+            records[group].append({"file": file, "kind": _kind(solid), "label": solid.label,
+                                   "color": _color(solid), "solids": len(solid.solids()), "volume": solid.volume,
+                                   "box": _box(solid)})
+    manifest = {"fixed": _fixed_inputs(name, args), "own": own, "sources": {rel: _sha(ROOT / rel) for rel in sorted(files)},
+                "groups": records}
+    (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
+    shutil.rmtree(entry, ignore_errors=True)
+    tmp.rename(entry)
+
+
+def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
+    groups: dict[str, list[bd.Shape]] = {}
+    for group, records in manifest["groups"].items():
+        groups[group] = []
+        for rec in records:
+            solid = KINDS[rec["kind"]](bd.import_brep(entry / rec["file"]).wrapped)
+            solid.label = rec["label"]
+            if rec["color"] is not None:
+                solid.color = bd.Color(*rec["color"])
+            ok = solid.is_valid and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
+            ok = ok and all(abs(a - b) <= 1e-6 for a, b in zip(_box(solid), rec["box"]))
+            if not ok:
+                raise ValueError(f"{rec['file']} ({rec['label']}) did not reload as stored")
+            groups[group].append(solid)
+    return groups
+
+
+def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *args) -> dict[str, list[bd.Shape]]:
+    """``build(*args)`` -> {group: [solids]}, reused from the cache when no input changed (module docstring)."""
+    entry = cache_dir() / name
+    own, files = _dependencies(build)
+    if enabled() and (entry / "manifest.json").exists():
+        try:
+            manifest = json.loads((entry / "manifest.json").read_text(encoding="utf-8"))
+            why = _inputs_match(manifest, name, args, own)
+            if why is None:
+                t = time.monotonic()
+                groups = _load(entry, manifest)
+                print(f"      geometry cache hit: {name} ({sum(map(len, groups.values()))} solids, "
+                      f"{len(manifest['sources'])} sources unchanged) in {time.monotonic() - t:.1f}s", flush=True)
+                return groups
+            print(f"      geometry cache miss: {name}: {why}", flush=True)
+        except Exception as exc:  # a damaged entry is rebuilt, never trusted
+            print(f"      geometry cache miss: {name}: unreadable entry ({exc})", flush=True)
+    groups = build(*args)
+    for solids in groups.values():
+        for solid in solids:
+            if _kind(solid) is None or not solid.solids():
+                raise TypeError(f"{name}: cache only {'/'.join(KINDS)} shapes holding solids, "
+                                f"got {type(solid).__name__} {getattr(solid, 'label', None)!r}")
+    if enabled():
+        _store(entry, groups, name, args, own, files)
+    return groups

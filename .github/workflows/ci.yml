@@ -109,6 +109,16 @@ jobs:
         run: |
           cad server start
           cad doctor
+      # Engine geometry the checks need but do not change (scripts/geometry_cache.py). The helper re-hashes every
+      # source it was built from on load, so an out-of-date entry is rebuilt, never used: the key here only picks the
+      # newest entry. A pull request reads main's entries; a failed job saves nothing.
+      - name: Restore built engine geometry
+        uses: actions/cache@v4
+        with:
+          path: .cache/cad-geometry
+          key: cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-${{ github.sha }}
+          restore-keys: |
+            cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-
       - name: Checks and builds
         run: python scripts/ci_checks.py --shard "${{ matrix.shard }}" --require-all --out build/ci
       - uses: actions/upload-artifact@v4

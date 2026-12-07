@@ -49,6 +49,17 @@ takes more than a few minutes should get a shard of its own (`shard=` in `CHECKS
 The `verify` job merges the shards into the single `ci-results` artifact a release descriptor cites, and fails if a check
 is missing or ran twice. To run one shard locally: `python scripts/ci_checks.py --shard pa30-propeller`.
 
+A check that needs geometry it does not test, such as the engine a propeller bolts to, should build it through
+`scripts/geometry_cache.py` (`cached_parts`). It reuses the solids while everything the builder can reach is unchanged:
+the builder's own source and the helpers and constants of its file it uses, the full import closure of every module it
+imports, `requirements.lock` and the Python version. Anything else rebuilds them; CI keeps the cache between runs. A
+check script should also run inside `scripts/check_memo.py`'s `run_memo()`: `cad` memoises `@memo` builders only inside
+a model build, so without it a check rebuilds the same part every time it is asked for.
+
+Before adding a check, profile it: build only what it tests, and do not repeat an OCCT call (a bounding box, a boolean,
+a rebuild) whose result is already known. OCCT's booleans already use every CPU, so a process pool does not make them
+faster. `CAD_GEOMETRY_CACHE=0` and `CAD_RUN_MEMO=0` turn the two off.
+
 Also tick the validation ladder in the pull request template: solid validity, dimensions against `spec.py`, interference
 checks, and the reopened GLB views. Tag every new number in `spec.py` with an evidence category and a source locator.
 

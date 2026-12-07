@@ -119,6 +119,28 @@ def _clearance(a, b):
 def engine_context():
     """Engine CAD the plumbing is installed on, as (label, solid) pairs in engine mm.
 
+    The check does not test this geometry, only the plumbing against it, so it is reused from the geometry
+    cache while nothing it is built from has changed (scripts/geometry_cache.py).
+    """
+    from geometry_cache import cached_parts
+
+    solids = cached_parts("io320_b1a_plumbing_engine_context", _build_engine_context)["context"]
+    return [(solid.label, solid) for solid in solids]
+
+
+def _build_engine_context():
+    """The context solids, each a new placement carrying its pair label (a builder's own result is not relabelled)."""
+    solids = []
+    for label, solid in _engine_context_items():
+        placed = solid.moved(bd.Location())
+        placed.label = label
+        solids.append(placed)
+    return {"context": solids}
+
+
+def _engine_context_items():
+    """Engine CAD the plumbing is installed on, as (label, solid) pairs in engine mm.
+
     Two builds fail under the pinned toolchain (`known_fail` in ci_checks.py): the
     rocker arms' 1 mm web fillet and the 76112 housing rim's 9 mm 2D fillet. The
     context therefore leaves out the rocker gear and the accessory housing casting,
@@ -292,4 +314,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from check_memo import run_memo
+
+    with run_memo():  # @memo builders (the 74513 sump, ...) built once per run, as in a cad model build
+        main()
