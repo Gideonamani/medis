@@ -41,7 +41,7 @@ from core.materials import Palette
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BATTERY_BAY as BB
-from powerplants.geometry import styled, sweep
+from powerplants.geometry import single_solid, styled, sweep
 
 SYSTEM_TAG = "electrical"
 EXPLODE_VECTOR = (-140.0, 120.0, 0.0)
@@ -170,17 +170,26 @@ def _build_tray_and_battery() -> list[bd.Solid]:
     tray_outer = bd.Pos(tray_xc, yc, zb - t - 0.5 + (lip_h + t) / 2.0) * bd.Box(tray_len, tray_w, lip_h + t)
     tray_cavity = bd.Pos(tray_xc + 1.0, yc, zb + lip_h / 2.0) * bd.Box(tray_len - 2.0 * t, tray_w - 2.0 * t, lip_h + 2.0)
     light_hole = C.cyl_z(zb - t - 4.0, zb + 4.0, 62.0, xc, yc)
-    # Firewall mounting flange & twin triangular gussets kept strictly inside 0552010-92 channel
-    fw_flange = bd.Pos(x_fw + 2.6, yc - 6.0, zb - 14.0) * bd.Box(4.0, tray_w - 6.0, 54.0)
+    # Firewall mounting flange & twin triangular gussets kept strictly inside 0552010-92 channel.
+    # The gussets tie the flange to the pan (which starts 16.5 mm off the firewall) and stop above
+    # the S1775-3 vent tube (Z <= -281.6), the MS3506-1 shroud (Z <= -280) and the truss's lower
+    # tube; the flange stops above the vent tube too (PR #63 review).
+    z_pan_bottom = zb - t - 0.5 + 1.0  # 1 mm into the 2 mm floor, so the fuse joins them
+    z_low = zb - 18.0
+    fw_flange = bd.Pos(x_fw + 2.6, yc - 6.0, 0.5 * (z_low + zb + 13.0)) * bd.Box(4.0, tray_w - 6.0, zb + 13.0 - z_low)
     gussets: list[bd.Shape] = []
     for sy in (-1, 1):
         gy = yc - 6.0 + sy * (tray_w / 2.0 - 9.0)
         g_pts = [
-            (x_fw + 4.0, zb - t - 0.5),
-            (x_tray_fwd - 10.0, zb - t - 0.5),
-            (x_fw + 4.0, zb - 40.0),
+            (x_fw + 4.0, z_pan_bottom),
+            (x_fw + 44.0, z_pan_bottom),
+            (x_fw + 4.0, z_low + 1.0),  # off the flange's bottom face: coplanar faces make fuse_all drop it
         ]
-        g_plane = bd.Plane((0.0, gy - 1.5, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
+        # z_dir -Y makes the plane's local y world +Z, so the points above are world (X, Z). The
+        # points wind clockwise in that frame, so the face normal is +Y and the 3 mm slab spans
+        # gy + 1.5 to gy + 4.5 (measured). (With z_dir +Y, local y is world -Z and the gussets
+        # landed 520-600 mm above the tray, leaving the flange cut off from the pan.)
+        g_plane = bd.Plane((0.0, gy + 1.5, 0.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, -1.0, 0.0))
         g_face = g_plane * bd.Polygon(*g_pts, align=None)
         gussets.append(bd.extrude(g_face, amount=3.0))
 
@@ -189,14 +198,14 @@ def _build_tray_and_battery() -> list[bd.Solid]:
         C.cyl_z(zb - t - 8.0, zb + lip_h + 4.0, 7.6, xc + dx, yc)
         for dx in (+rod_dx, -rod_dx)
     ]
-    tray = _one_shape(C.fuse_all([tray_outer.cut(tray_cavity, light_hole), fw_flange, *gussets]).cut(*rod_holes)).solids()[0]
+    tray = single_solid(C.fuse_all([tray_outer.cut(tray_cavity, light_hole), fw_flange, *gussets]).cut(*rod_holes))
     parts.append(styled(tray, "0553022-1_Battery_Tray_Assembly", TRAY_STEEL))
 
     # 2. C614002-0101 (Gill G-242) 24 V 12-Cell Manifold Battery (POH arm -5.0 in -> X = -663 mm)
     case_h = bh - 32.0
     case_body = bd.Pos(xc, yc, zb + 0.5 + case_h / 2.0) * bd.Box(bl, bw, case_h)
     case_lip = bd.Pos(xc, yc, zb + 0.5 + case_h - 8.0) * bd.Box(bl + 2.4, bw + 2.4, 16.0)
-    bat_case = _one_shape(C.fuse_all([case_body, case_lip])).solids()[0]
+    bat_case = single_solid(C.fuse_all([case_body, case_lip]))
     parts.append(styled(bat_case, "C614002-0101_Battery_24V_G242_Case", BATTERY_RED))
 
     # 12 cell vent caps (2 rows x 6 cells along X) + positive/negative lead terminal posts
@@ -215,21 +224,25 @@ def _build_tray_and_battery() -> list[bd.Solid]:
     ear_fwd = bd.Pos(xc + bl / 2.0 + 5.0, yc, manifold_z0 + 5.0) * bd.Box(16.0, 24.0, 6.0)
     ear_aft = bd.Pos(xc - bl / 2.0 - 5.0, yc, manifold_z0 + 5.0) * bd.Box(16.0, 24.0, 6.0)
     cover_holes = [C.cyl_z(manifold_z0 - 2.0, manifold_z0 + 14.0, 7.6, xc + dx, yc) for dx in (+rod_dx, -rod_dx)]
-    cover = _one_shape(C.fuse_all([manifold, ear_fwd, ear_aft]).cut(*cover_holes)).solids()[0]
+    cover = single_solid(C.fuse_all([manifold, ear_fwd, ear_aft]).cut(*cover_holes))
 
     for idx, cap in enumerate(cap_pieces, 1):
-        parts.append(styled(cap.solids()[0], f"C614002-0101_Cell_Cap_{idx:02d}", BATTERY_CAP_BLACK))
+        parts.append(styled(cap, f"C614002-0101_Cell_Cap_{idx:02d}", BATTERY_CAP_BLACK))
     parts.append(styled(cover, "0935_Battery_Manifold_Hold_Down_Cover", COVER_DARK))
 
     # Twin S2480-1 hold-down rods & bored 2542 wing nuts clamping 0935 cover to 0553022-1 tray
     for tag, dx_rod in (("Fwd", +rod_dx), ("Aft", -rod_dx)):
         rx = xc + dx_rod
         rod = C.cyl_z(zb - t - 4.0, manifold_z0 + 18.0, 6.35, rx, yc)
-        wing = _one_shape(
-            (bd.Pos(rx, yc, manifold_z0 + 12.8) * bd.Box(7.0, 22.0, 7.0)).cut(
-                C.cyl_z(manifold_z0 + 8.0, manifold_z0 + 18.0, 7.2, rx, yc)
-            )
-        ).solids()[0]
+        # Central boss around the rod with the two wings either side; the 7.2 mm bore is wider
+        # than the 7.0 mm wing bar, so without the boss the bore cut the nut in two.
+        wing = single_solid(
+            C.fuse_all([
+                bd.Pos(rx, yc, manifold_z0 + 12.8) * bd.Box(7.0, 22.0, 7.0),
+                C.cyl_z(manifold_z0 + 9.3, manifold_z0 + 16.3, 12.0, rx, yc),
+            ]).cut(C.cyl_z(manifold_z0 + 8.0, manifold_z0 + 18.0, 7.2, rx, yc)),
+            f"2542 wing nut {tag}",
+        )
         parts.append(styled(rod, f"S2480-1_Battery_Hold_Down_Rod_{tag}", CADMIUM_GOLD))
         parts.append(styled(wing, f"2542_Battery_Hold_Down_Wing_Nut_{tag}", CADMIUM_GOLD))
 
@@ -282,12 +295,12 @@ def _build_contactors_and_ext_power(*, include_ext_power: bool = True) -> list[b
         cap = C.cyl_z(row_z + c_h / 2.0 - 16.0, row_z + c_h / 2.0, c_dia - 4.0, x_can_c, cy)
         stud1 = C.cyl_z(row_z + c_h / 2.0, row_z + c_h / 2.0 + 14.0, 8.0, x_can_c, cy - 13.0)
         stud2 = C.cyl_z(row_z + c_h / 2.0, row_z + c_h / 2.0 + 14.0, 8.0, x_can_c, cy + 13.0)
-        body = _one_shape(C.fuse_all([bkt, can, cap, stud1, stud2])).solids()[0]
+        body = single_solid(C.fuse_all([bkt, can, cap, stud1, stud2]))
         parts.append(styled(body, label, CONTACTOR_BODY))
 
         hood_out = bd.Pos(x_can_c, cy, row_z + c_h / 2.0 + 10.0) * bd.Box(c_dia + 6.0, c_dia + 6.0, 26.0)
         hood_in = bd.Pos(x_can_c + 6.0, cy, row_z + c_h / 2.0 + 8.0) * bd.Box(c_dia + 12.0, c_dia + 1.0, 24.0)
-        hood = _one_shape(hood_out.cut(hood_in)).solids()[0]
+        hood = single_solid(hood_out.cut(hood_in))
         parts.append(styled(hood, f"0712765-3_Cover_{label.split('_', 1)[1]}", NYLON_COVER))
 
     # 2. Fuse & Diode Mounting Bracket (0712031-1, Fig. 96A-42) inboard of Master Contactor
@@ -320,7 +333,7 @@ def _build_contactors_and_ext_power(*, include_ext_power: bool = True) -> list[b
         shroud_in = bd.extrude(shroud_pl * bd.SlotOverall(ext_w - 8.0, ext_h - 8.0), amount=ext_d - 10.0).moved(
             bd.Location((0.0, 3.0, 0.0))
         )
-        shroud = _one_shape(shroud_out.cut(shroud_in)).solids()[0]
+        shroud = single_solid(shroud_out.cut(shroud_in))
         parts.append(styled(shroud, "MS3506-1_Ext_Power_Receptacle_Shroud", RECEPTACLE_OD))
 
         for p_label, px, pdia in (

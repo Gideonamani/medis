@@ -135,8 +135,8 @@ def _assert_specs_and_datums(fw: bd.Compound, mnt: bd.Compound, bat: bd.Compound
     # 4. Verify c172p_installation layer_of + story baker plan_part for every new solid
     for prefix, comp, expected_layers in (
         (INST.PREFIX_FIREWALL, fw, {"cowling"}),
-        (INST.PREFIX_MOUNT, mnt, {"accessories"}),
-        (INST.PREFIX_BATTERY, bat, {"accessories", "harness_tubing"}),
+        (INST.PREFIX_MOUNT, mnt, {"accessories", "cowling"}),
+        (INST.PREFIX_BATTERY, bat, {"baffles", "intake_exhaust"}),
     ):
         for child in comp.children:
             full_name = f"{prefix}{child.label}"

@@ -114,11 +114,18 @@ def _engine_layer(name: str) -> str:
 
 def layer_of(name: str) -> str:
     """Teardown layer of any installation part, from its label."""
+    if name.startswith(PREFIX_MOUNT) and "_Firewall_Mount_" in name:
+        # AN6 bolts, washers and nuts through the firewall leave with it, before the firewall moves.
+        return "cowling"
     if name.startswith(PREFIX_BATTERY):
+        # The two long cables run forward through the engine to the starter and alternator and
+        # leave with the intake and exhaust they are threaded past. Everything else on the
+        # battery bay, its own short cables included, leaves as one rigid group in the baffles
+        # stage, as soon as the firewall has gone.
         low = name.lower()
-        if any(k in low for k in ("cable", "ground_strap", "vent_acid_drain")):
-            return "harness_tubing"
-        return "accessories"
+        if "ka12" in low or "c611503" in low:
+            return "intake_exhaust"
+        return "baffles"
     for prefix, layer in (
         (PREFIX_PROP, ROTATING),
         (PREFIX_COWL, "cowling"),
@@ -162,7 +169,7 @@ def installation_parts(
     out += [LayerPart(p, "cowling") for p in _relabel(cowl, PREFIX_COWL)]
 
     out += [LayerPart(p, "cowling") for p in _relabel(build_c172p_firewall().children, PREFIX_FIREWALL)]
-    out += [LayerPart(p, "accessories") for p in _relabel(build_c172p_engine_mount().children, PREFIX_MOUNT)]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_engine_mount().children, PREFIX_MOUNT)]
     out += [
         LayerPart(p, layer_of(p.label))
         for p in _relabel(build_c172p_battery_bay().children, PREFIX_BATTERY)

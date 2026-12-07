@@ -35,7 +35,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_ENGINE_MOUNT as EM,
     C172P_FIREWALL as FW,
 )
-from powerplants.geometry import styled
+from powerplants.geometry import single_solid, styled
 
 SYSTEM_TAG = "firewall"
 EXPLODE_VECTOR = (-180.0, 0.0, 0.0)
@@ -120,24 +120,24 @@ def _build_bulkhead_and_pans() -> list[bd.Solid]:
     ]
 
     # Cut recesses & bolt holes from flat bulkhead sheet
-    main_sheet = _one_shape(base_plate.cut(upper_cut, lower_cut, *bolt_holes)).solids()[0]
+    main_sheet = single_solid(base_plate.cut(upper_cut, lower_cut, *bolt_holes))
 
     # Build recessed upper pan (0513352-3) open on +X, extending aft to x_aft - ur_d (0.3 mm aft of sheet)
     pan_t = 2.0
     ur_outer = bd.Pos(x_aft - 0.3 - ur_d / 2.0, 0.0, ur_zc) * bd.Box(ur_d, ur_w + 2.0 * pan_t, ur_h + 2.0 * pan_t)
     ur_inner = bd.Pos(x_aft - 0.3 - (ur_d - pan_t) / 2.0 + 1.0, 0.0, ur_zc) * bd.Box(ur_d - pan_t + 2.0, ur_w, ur_h)
-    upper_pan = _one_shape(ur_outer.cut(ur_inner)).solids()[0]
+    upper_pan = single_solid(ur_outer.cut(ur_inner))
 
     # Build sealed recessed lower tunnel pan (0513109-4, Fig. 27A — fireproof stainless pocket behind nose-gear strut)
     lt_outer = bd.Pos(x_aft - 0.3 - lt_d / 2.0, 0.0, lt_zc) * bd.Box(lt_d, lt_w + 2.0 * pan_t, lt_h + 2.0 * pan_t)
     lt_inner = bd.Pos(x_aft - 0.3 - (lt_d - pan_t) / 2.0 + 1.0, 0.0, lt_zc) * bd.Box(lt_d - pan_t + 2.0, lt_w, lt_h)
-    lower_pan = _one_shape(lt_outer.cut(lt_inner)).solids()[0]
+    lower_pan = single_solid(lt_outer.cut(lt_inner))
 
     # Aft-turned perimeter cowl-attach flange ring (X in [x_aft - flange_d, x_aft - 0.3])
     inner_face = H.cowl_section_face(st0, inset=inset + 14.0, samples=32)
     ring_out = bd.extrude(outer_face.moved(bd.Location((x_aft - flange_d - st0.x, 0.0, 0.0))), amount=flange_d - 0.3)
     ring_in = bd.extrude(inner_face.moved(bd.Location((x_aft - flange_d - 1.0 - st0.x, 0.0, 0.0))), amount=flange_d + 2.0)
-    perim_flange = _one_shape(ring_out.cut(ring_in)).solids()[0]
+    perim_flange = single_solid(ring_out.cut(ring_in))
 
     # Mid-firewall horizontal & vertical structural stiffeners on aft side (0513327-1/-2, 0553006-4)
     # Kept strictly clear of 0513109-66 heater duct (Z in [-145, -85]) and perimeter shock mounts
@@ -184,7 +184,7 @@ def _build_heater_duct_and_shock_mounts() -> list[bd.Solid]:
         flange = C.cyl_x(x_fwd + 0.4, x_fwd + 4.0, 66.0, y_ad, hz)
         collar = C.cyl_x(x_fwd + 4.0, x_fwd + 28.0, 52.0, y_ad, hz)
         bore = C.cyl_x(x_fwd - 1.0, x_fwd + 30.0, 46.0, y_ad, hz)
-        adapter = _one_shape(C.fuse_all([flange, collar]).cut(bore)).solids()[0]
+        adapter = single_solid(C.fuse_all([flange, collar]).cut(bore))
         parts.append(styled(adapter, f"1253031-3_Heater_Hose_Adapter_{idx}", STAINLESS_FLANGE))
 
     # 2. 11 perimeter cowl shock-mount brackets (0453003-1/-9/-14 + S1115-29 rubber cushions, Fig. 27A)
@@ -222,11 +222,11 @@ def _build_heater_duct_and_shock_mounts() -> list[bd.Solid]:
         # Forward reinforcement pad/spacer (X in [x_fwd + 0.4, x_fwd + 8.0])
         pad = C.cyl_x(x_fwd + 0.4, x_fwd + 8.0, 44.0, y, z)
         hole = C.cyl_x(x_fwd - 1.0, x_fwd + 10.0, bolt_id, y, z)
-        spacer = _one_shape(pad.cut(hole)).solids()[0]
+        spacer = single_solid(pad.cut(hole))
         parts.append(styled(spacer, f"0513109-10_Mount_Reinforcement_Spacer_{tag}", STAINLESS_FLANGE))
         # Aft corner backing doubler plate (X in [x_aft - 6.0, x_aft - 0.4])
         dbl = bd.Pos(x_aft - 3.2, y, z) * bd.Box(5.2, 56.0, 56.0)
-        dbl = _one_shape(dbl.cut(C.cyl_x(x_aft - 8.0, x_aft + 1.0, bolt_id, y, z))).solids()[0]
+        dbl = single_solid(dbl.cut(C.cyl_x(x_aft - 8.0, x_aft + 1.0, bolt_id, y, z)))
         parts.append(styled(dbl, f"0513109_Mount_Backing_Doubler_{tag}", STAINLESS_FLANGE))
 
     # 4. Firewall pass-through grommets & split shields (P696-12 Fig. 28)
@@ -238,7 +238,7 @@ def _build_heater_duct_and_shock_mounts() -> list[bd.Solid]:
     )
     for label, gy, gz, od, idd in grommets:
         ring = C.cyl_x(x_fwd + 0.4, x_fwd + 9.0, od, gy, gz)
-        ring = _one_shape(ring.cut(C.cyl_x(x_fwd - 1.0, x_fwd + 11.0, idd, gy, gz))).solids()[0]
+        ring = single_solid(ring.cut(C.cyl_x(x_fwd - 1.0, x_fwd + 11.0, idd, gy, gz)))
         parts.append(styled(ring, label, GROMMET_RUBBER))
 
     return parts
@@ -265,7 +265,7 @@ def _build_nose_gear_trunnion(*, include_stub: bool = True) -> list[bd.Solid]:
         arm_pieces.extend([arm, foot])
     aft_trim = bd.Pos(x_fwd - 60.0, 0.0, p_up.Z) * bd.Box(120.8, 340.0, 120.0)
     up_bore = C.cyl_along(p_up - axis_dn * 40.0, p_up + axis_dn * 40.0, bore_d)
-    upper_fitting = _one_shape(C.fuse_all(arm_pieces).cut(aft_trim, up_bore)).solids()[0]
+    upper_fitting = single_solid(C.fuse_all(arm_pieces).cut(aft_trim, up_bore))
     parts.append(styled(upper_fitting, "0543013-1_Nose_Gear_Upper_Fitting", CAST_TRUNNION))
 
     # 2. Lower Nose Gear Fitting (0543016-1, Fig. 23A-14 & D2065-3-13 Fig. 5-7 item 8)
@@ -285,7 +285,7 @@ def _build_nose_gear_trunnion(*, include_stub: bool = True) -> list[bd.Solid]:
         lo_arms.extend([ear, leg, foot])
     lo_aft_trim = bd.Pos(x_fwd - 60.0, 0.0, p_lo.Z) * bd.Box(120.8, 360.0, 100.0)
     lo_fwd_trim = bd.Pos(split_plane_x + 59.4, 0.0, p_lo.Z) * bd.Box(120.0, 360.0, 100.0)
-    lower_fitting = _one_shape(C.fuse_all(lo_arms).cut(lo_aft_trim, lo_fwd_trim, lo_bore)).solids()[0]
+    lower_fitting = single_solid(C.fuse_all(lo_arms).cut(lo_aft_trim, lo_fwd_trim, lo_bore))
     parts.append(styled(lower_fitting, "0543016-1_Nose_Gear_Lower_Fitting", CAST_TRUNNION))
 
     # Front removable Strut Clamp Cap (Fig. 5-7 item 14) with 1.2 mm gap per shim spec
@@ -293,7 +293,7 @@ def _build_nose_gear_trunnion(*, include_stub: bool = True) -> list[bd.Solid]:
     for sy in (-1, 1):
         cap_ear = bd.Pos(split_plane_x + 9.6, sy * (lo_collar_od / 2.0 + 9.0), p_lo.Z) * bd.Box(16.0, 20.0, lo_h)
         cap_pieces.append(cap_ear)
-    clamp_cap = _one_shape(C.fuse_all(cap_pieces).cut(lo_bore)).solids()[0]
+    clamp_cap = single_solid(C.fuse_all(cap_pieces).cut(lo_bore))
     parts.append(styled(clamp_cap, "0543016_Nose_Gear_Strut_Clamp_Cap", CAST_TRUNNION))
 
     # 2 x AN3-5A clamp cap bolts (front of ears)
@@ -310,7 +310,7 @@ def _build_nose_gear_trunnion(*, include_stub: bool = True) -> list[bd.Solid]:
         oleo_barrel = C.cyl_along(p_top, p_bot, oleo_od)
         # Top cap & air-service valve hex boss (Fig. 5-7 item 2)
         cap_boss = C.cyl_along(p_top - axis_dn * 14.0, p_top, 22.0)
-        oleo = _one_shape(C.fuse_all([oleo_barrel, cap_boss])).solids()[0]
+        oleo = single_solid(C.fuse_all([oleo_barrel, cap_boss]))
         parts.append(styled(oleo, "0543000_Nose_Gear_Upper_Strut_Stub", OLEO_STEEL))
 
     return parts
