@@ -1,0 +1,71 @@
+# Cessna 172P (`17274010`) Firewall-Forward Part 2: Exhaust (`1754001`), SCAT & Ram-Air Ducting, Oil-Cooler `-8` Hoses, Breather, and Firewall Fuel & Cabin-Heat Hardware
+
+- **Target airframe & engine:** Cessna 172P serial `17274010` (N5208K, 1981 model year), Lycoming `O-320-D2J`
+- **Issue:** `#54` (Part 2, following Part 1 `#53` / PR `#63` & `#65`)
+- **Date:** 2026-12-07
+- **Coordinate frame:** Millimetres, `+X` forward, `+Y` port (pilot's left), `+Z` up, origin on crankshaft centerline at forward crankcase nose face.
+
+---
+
+## 1. Primary Sources Archived & Registered
+
+| Register ID | Document & Applicability | Drive ID (`Reference/Airframe/Cessna 172P/`) | Design Purpose |
+|---|---|---|---|
+| `cessna-p696-12-fig68c-70-exhaust-plumbing` | Cessna `P696-12` (1996) Fig. 68C (`17274010 & ON`) & Fig. 70 (pp. 386–390, 398–399) | `1CEBkcNThTKU5-zZjWwJyozHEymDelydu` | `1754001-20` transverse muffler, `0554001-9` cabin-heat shroud, risers `1754007/8/9/10-1`, `1555014-2` slip clamps, `S2495-8-0306` / `-0272` oil-cooler `-8` hoses, `S1495-12` / `0500118-167` crankcase breather, `S2282-2` cold ram-air hose, `0554006-1` + `S1053K20T` carb-heat duct, control linkages. |
+| `cessna-p696-12-fig74-87a-88-cabinheat-fuel` | Cessna `P696-12` (1996) Fig. 74 (`17272885 & ON`, Code E `17263459–17275314`), Fig. 87A (`17267585–17275034`), Fig. 88 (pp. 421–423, 474–477, 486–487) | `1MpuhtQRKHXflnkfn93Xr6kekUHs6xgtf` | `0753011-1` starboard firewall warm-air valve box (`1253032-1` body, `0753010-1` seat, `1253034-1` valve plate), `S1053K20T18.50` fresh-air & `S1053K24T27.00` hot-air cabin-heat SCAT ducts, `0756005-8` lower firewall fuel strainer / gascolator (`0756008-1` bowl, `0716136-1` brackets, `0500118-95` drain), and `S2495-8-0184` fuel supply hose to `MA-4SPA`. |
+| `cessna-d2065-3-13-exhaust-cabinheat` | Cessna `D2065-3-13` §11-70 Exhaust System & §14 Heating and Defrosting Systems (Fig. 14-1, pp. 11-35–11-36, 14-1–14-3) | `1vodtABcX3Yl2KNkzFXBjhyS02oOvzHZ-` | Confirms muffler shroud geometry, overboard tailpipe weldment, No. 3 riser carb-heat jacket, and `17267585–17275034` single firewall warm-air valve box (Detail A) feeding the `0513109-66` horizontal cabin distribution duct (`1980 & ON` layout). |
+
+---
+
+## 2. Key Engineering Findings Verified from Primary Figures
+
+### 2.1 Exhaust System (`P696-12` Fig. 70 & Fig. 68C Sh. 1–2)
+- **End-entry transverse muffler (`1754001-18` / `-25`):** Unlike the earlier illustrative vertical-inlet `_c172_exhaust()` in `powerplants/firewall_forward.py`, Fig. 70 and Fig. 68C Sheet 2 show that the authentic `1754001` transverse muffler has **twin axial side-by-side end stubs on EACH end cap** (RH end receives `#1` `1754010-1` and `#3` `1754007-1`; LH end receives `#2` `1754009-1` and `#4` `1754008-1`), clamped with 8 × `1555014-2` twin-half slip clamps (`AN3-4A` / `NAS1149F0363P` / `MS20365-1032C`).
+- **Cabin-heat shroud (`0554001-5` / `-9`):** Wraps the cylindrical muffler barrel with `0554003-1` inlet collar (`S1021Z8-8` screws) receiving fresh cooling air from the rear baffle (`S1053K20T18.50`) and a hot-air outlet collar feeding the starboard firewall warm-air valve box (`S1053K24T27.00`).
+- **Overboard tailpipe:** Welded to the bottom-starboard of the muffler barrel and exits downward through the lower cowl cooling exit, clear of the `0543016-1` nose-gear lower fitting, `0551023-1` mount truss cross-tie bar, and `0552164-4` carb airbox.
+- **No. 3 riser carb-heat shroud (`0554006-1` + `2 × AN737TW66`):** Mounted directly on the straight descending portion of the `#3` (RH Aft, `1754007-1`) riser, reusing the validated `build_shroud()` from `c172p_heat_shroud.py`.
+
+### 2.2 Induction, Cabin-Heat & Accessory Cooling Ducting (`P696-12` Fig. 68C, Fig. 71B, Fig. 74; `D2065-3-13` Fig. 14-1)
+- **Cold ram-air transition (`S2282-2` + `2 × S1891-48`):** Connects the `0552163-14` lower-cowl filter adapter pan (`(+12.4, 0, -367.0)` mm, facing `-X`, `Ø76 mm`) cleanly aft and slightly down to the `0552164-4` carb airbox cold collar (`(-288.0, 0, -443.2)` mm at `main`'s `MA-4SPA` inlet `(-405.0, 0, -386.2)` mm), staying inside the lower cowl skin (`Z_bottom = -446..-500 mm`).
+- **Carburetor heat duct (`S1053K20T`, `Ø63.5 mm` = `2.50 in` ID + `2 × S1891-48`):** Connects `0554006-1` No. 3 riser shroud pickup collar cleanly downward/inboard to the `0552164-4` airbox starboard hot collar (`(-477.0, -77.0, -441.2)` mm).
+- **Cabin-heat SCAT ducts & starboard firewall valve box (`Fig. 74`):**
+  - Fresh-air supply duct `S1053K20T18.50` (`2.50 in` ID, `18.5 in` = `469.9 mm` spec length, `2 × S1891-48`): drops from the RH rear baffle (`0555309-1`) fresh-air takeoff collar inboard of the `8406R` oil cooler down to the muffler heater shroud inlet (`0554003-1`).
+  - Hot-air delivery duct `S1053K24T27.00` (`3.00 in` ID, `27.0 in` = `685.8 mm` spec length, `2 × S1891-48`): sweeps aft and upward from the muffler shroud outlet collar to the starboard firewall warm-air valve box **`0753011-1`** (`1253032-1` body, `0753010-1` seat, `1253034-1` damper plate, `1253037-1` control arm) seated on the starboard firewall heater opening (`1253031-3` adapter station at `Y = -215 mm, Z = -115 mm`).
+- **Accessory cooling blast tubes (`illustrative` routing anchored to rear baffle / alternator & Slick 4251 magnetos):** Compact `Ø19 mm` (`0.75 in`) cooling blast tubes feeding cooling air from the rear vertical baffles toward the `ALX-8403` rear brush end and `Slick 4251` magneto distributor housings.
+
+### 2.3 Oil-Cooler `-8` Hoses, Crankcase Breather & Firewall Fuel Strainer (`P696-12` Fig. 68C, Fig. 87A, Fig. 88)
+- **Oil-cooler braided `-8` fire-sleeved hoses (`Fig. 68C-25..-29`):**
+  - **`S2495-8-0306`** (`30.6 in` = `777.2 mm` documented length, `-8` hose `Ø19.0 mm` firesleeve OD): connects lower `8406R` cooler elbow (`MS20822-8_8406R_Elbow_Bot_In`, aft flare `(-526.1, -382.5, -74.4)`) arching smoothly over the rear accessory case to the upper-left `21A21533-05` oil-cooler return boss (`(X_ACCESSORY_BACK - 6.5, +76.0, +72.0)` = `(-566.5, +76.0, +72.0)`), matching the upper arch in Fig. 68C Sheet 1.
+  - **`S2495-8-0272`** (`27.2 in` = `690.9 mm` documented length, `-8` hose): connects lower-right `21A21533-05` oil-cooler supply boss (`(X_ACCESSORY_BACK - 8.5, -89.0, -66.0)` = `(-568.5, -89.0, -66.0)`) diagonally up-right to the upper `8406R` cooler elbow (`MS20822-8_8406R_Elbow_Top_Out`, aft flare `(-526.1, -382.5, +74.4)`), crossing cleanly beneath `S2495-8-0306` as drawn in Fig. 68C Sheet 1, with `MS21919DG12` Adel cushion clamps.
+- **Crankcase breather (`Fig. 68C-31..-35`):**
+  - **`S1495-12`** (`15.0 in` = `381.0 mm`, `3/4 in` ID rubber hose, `2 × NAS397-18` clamps) leaves the existing `breather_draft_elbow` (`(-582, +42, +146)`) arching aft/port (`+Y`) around the left magneto and upper-left mount strut, joining **`0500118-167`** rigid aluminum breather tube (`Ø19.05 mm` = `3/4 in` OD) clamped (`2 × MS21919DG12`) along the lower-port engine mount leg and terminating cleanly at the lower cowl exit (`Z ≈ -432 mm`), clear of exhaust and battery bay.
+- **Firewall Fuel Strainer / Gascolator & Carburetor Supply Hose (`Fig. 87A-68..-73`, `Fig. 88`):**
+  - **`0756005-8` Fuel Strainer Assembly** (`0756005-2` cast top body, `0756008-1` cylindrical bowl `Ø54 mm`, `S1573-3` bottom nut, `2 × 0716136-1` firewall mounting brackets, `0756010-6` top drain plunger + `0756012-1` spring, `0500118-95` overboard drain tube) bolted on the lower-starboard-center firewall (`X ≈ -750 mm, Y = -165 mm, Z = -315 mm`, directly beneath `S354-3_Lower_Pass_Through_Grommet` at `(-790.1, -165.0, -245.0)` — matching Fig. 68C Sh. 1 callout `18` and Fig. 87A-69 `S354-3 GROMMET`).
+  - **`S2495-8-0184`** (`18.4 in` = `467.4 mm`, `-8` fire-sleeved fuel hose) from the strainer `MS20822-8D` outlet elbow forward to the `MA-4SPA` `10-5217_fuel_inlet_fitting` (`(-457, -45, -338)`), clearing the muffler and nose-gear trunnion.
+- **Engine Control Cables (`Fig. 68C-42..-47`, `-61`):** Throttle, mixture, and carb-heat Bowden control cables routed cleanly from firewall pass-throughs to `10-5217_throttle_control_lever`, `10-5217_mixture_control_lever`, and `0552164-4` airbox control arm.
+
+---
+
+## 3. Ready / Provisional / Unresolved Matrix
+
+| Interface / Feature | Status | Basis & Source Locator |
+|---|---|---|
+| `1754001` muffler end-entry architecture, 4 risers, `1555014-2` clamps, `0554001-9` shroud | **Ready (`reconstructed` envelope, `documented` P/Ns)** | `P696-12` Fig. 70, Fig. 68C Sh. 1–2; `D2065-3-13` §11-71. Exact internal diffuser baffles are not modeled (exterior teaching model). |
+| `S2282-2` cold ram-air hose & `S1053K20T` carb-heat duct | **Ready (`documented` diameters/P/Ns, `derived` routes)** | `P696-12` Fig. 68C-52/-68; anchored to `0552163-14`, `0552164-4` at `d2j_eng.carb_inlet()`, and `0554006-1` on riser `#3`. |
+| `0753011-1` cabin-heat valve box & `S1053K20T18.50` / `S1053K24T27.00` SCAT ducts | **Ready (`documented` P/Ns & hose lengths, `reconstructed` valve box dims)** | `P696-12` Fig. 74-1..-19 (Codes B/E); `D2065-3-13` Fig. 14-1 (`17267585–17275034`). |
+| `S2495-8-0306` / `-0272` oil-cooler `-8` hoses & `S1495-12` / `0500118-167` breather | **Ready (`documented` P/Ns & lengths, `derived` routes)** | `P696-12` Fig. 68C-25..-35; anchored to `8406R` elbows in `c172p_baffles.py`, `21A21533-05` bosses `(+76,+72)` / `(-89,-66)`, and `breather_draft_elbow`. |
+| `0756005-8` fuel strainer & `S2495-8-0184` carb supply hose | **Ready (`documented` P/Ns & hose length, `reconstructed` bowl/body envelope)** | `P696-12` Fig. 87A-68..-73, Fig. 88; anchored to firewall `S354-3` grommet station and `10-5217_fuel_inlet_fitting`. |
+| Magneto/alternator blast tubes & throttle/mixture/carb-heat cables | **Provisional (`illustrative` routing)** | Anchored to real baffle/firewall/carb lever datums; exact Adel clamp clip positions on engine mount tubes are illustrative. |
+
+---
+
+## 4. Teardown Layer Integration Plan (`c172p_installation.py` & `bake_c172p_installation_story.py`)
+- **`Exhaust__`** (`c172p_exhaust.py`, replacing `_c172_exhaust()`): `"intake_exhaust"` layer — risers, `0554006-1` shroud, `1754001` muffler, `0554001-9` heater shroud, slip clamps, and tailpipe exit downward (`-Z`), after cowling and baffles have cleared.
+- **`Ducting__`** (`c172p_ducting.py`):
+  - Cold ram-air `S2282-2`, carb-heat `S1053K20T`, cabin-heat `S1053K20T18.50` / `S1053K24T27.00` → `"intake_exhaust"` layer (exit cleanly `-Z` / `-Y` ahead of or with exhaust/airbox).
+  - Starboard firewall `0753011-1` warm-air valve box → `"cowling"` layer (stays mounted on firewall and leaves aft `-X` together with `Firewall__`!).
+  - Cooling blast tubes → `"harness_tubing"` layer (exit aft/outboard).
+- **`Plumbing__`** (`c172p_plumbing.py`):
+  - Oil-cooler `-8` hoses (`S2495-8-0306` / `-0272`), crankcase breather (`S1495-12` / `0500118-167`), carb fuel supply hose (`S2495-8-0184`), and control cables → `"harness_tubing"` layer (exit aft/outboard cleanly after `intake_exhaust` has left and before `accessories` / `Mount__`!).
+  - Firewall `0756005-8` fuel strainer / gascolator + drain tube → `"cowling"` layer (stays mounted on firewall and leaves aft `-X` together with `Firewall__`, or `"accessories"` — leaving with `Firewall__` guarantees zero collision with `Mount__`!).
+- Every boolean uses `single_solid()` (`powerplants/geometry.py`) and every hose/duct/riser uses analytical `Line` + tangent `ThreePointArc` wire sweeps to keep `audit_dropped_solids.py` at 0 and total web GLB well inside the `16 MiB` transfer / `40 MiB` decoded budget.

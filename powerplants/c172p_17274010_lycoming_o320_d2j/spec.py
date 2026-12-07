@@ -330,3 +330,54 @@ C172P_BATTERY_BAY = {
     "heavy_cable_od": mm_claim("heavy_cable_od", 10.5, EvidenceStatus.RECONSTRUCTED, f"AWG 2-4 insulated starter/battery cables 0570311-PA26/-PA23/-KA12 ({_FIG96A} Code H)"),
 }
 
+_FIG70 = "Cessna P696-12 (1996) Fig. 70 pp. 398-399"
+_FIG74 = "Cessna P696-12 (1996) Fig. 74 pp. 421-423"
+_FIG87A = "Cessna P696-12 (1996) Fig. 87A pp. 474-477 (17267585-17275034)"
+_FIG88 = "Cessna P696-12 (1996) Fig. 88 pp. 486-487"
+
+C172P_EXHAUST = {
+    "muffler_x": mm_claim("muffler_x", -582.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centerline X clearing 0552164-4 carb airbox (X >= -513 mm) forward and 0543016-1 nose-gear clamp (X <= -662 mm) aft ({_FIG70}, {_FIG68C})"),
+    "muffler_z": mm_claim("muffler_z", -366.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centerline Z clearing LW-10828 oil sump (Z >= -301 mm) above and lower cowl bottom (Z ~ -490 mm) below ({_FIG70}, {_FIG68C})"),
+    "muffler_od": mm_claim("muffler_od", 104.0, EvidenceStatus.RECONSTRUCTED, f"1754001-18/-25 cylindrical transverse muffler barrel OD ({_FIG70} item 1, {_D2065} §11-71)"),
+    "muffler_half_span": mm_claim("muffler_half_span", 166.0, EvidenceStatus.RECONSTRUCTED, f"1754001 muffler barrel half-length along Y between twin axial end-entry caps ({_FIG70} item 1)"),
+    "muffler_stub_len": mm_claim("muffler_stub_len", 42.0, EvidenceStatus.RECONSTRUCTED, f"1754001 axial end-entry inlet stub projection beyond end cap ({_FIG70} item 1)"),
+    "muffler_stub_x_sep": mm_claim("muffler_stub_x_sep", 46.0, EvidenceStatus.RECONSTRUCTED, f"1754001 twin side-by-side end stub X center-to-center spacing (fwd/aft risers, {_FIG70} item 1)"),
+    "shroud_od": mm_claim("shroud_od", 122.0, EvidenceStatus.RECONSTRUCTED, f"0554001-5/-9 cabin-heat muffler shroud outer diameter ({_FIG70} item 2)"),
+    "shroud_half_span": mm_claim("shroud_half_span", 148.0, EvidenceStatus.RECONSTRUCTED, f"0554001-9 heater shroud half-length leaving muffler end-cap welds exposed for inspection ({_FIG70} item 2, {_D2065} §11-73)"),
+    "riser_od": in_claim("riser_od", 1.50, EvidenceStatus.RECONSTRUCTED, f"1754007/8/9/10-1 stainless exhaust riser tube OD 1.50 in ({_FIG70} items 10-13)"),
+    "riser_wall": mm_claim("riser_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Exhaust riser stainless wall thickness ({_FIG70} items 10-13)"),
+    "tailpipe_od": in_claim("tailpipe_od", 2.00, EvidenceStatus.RECONSTRUCTED, f"1754001 welded overboard exhaust tailpipe OD 2.00 in exiting lower cowl ({_FIG70} item 1, {_FIG68C} Sh. 1)"),
+    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -590.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z projecting ~130 mm below lower cowl cooling exit lip ({_FIG68C} item 21, N65107 starboard photo)"),
+    "slip_clamp_od": mm_claim("slip_clamp_od", 43.0, EvidenceStatus.RECONSTRUCTED, f"1555014-2 twin-half riser-to-muffler slip clamp OD ({_FIG70} item 14)"),
+}
+
+C172P_DUCTING = {
+    "cold_hose_od": mm_claim("cold_hose_od", 79.0, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose OD mating 76 mm collars ({_FIG68C} item 68)"),
+    "carb_heat_duct_id": in_claim("carb_heat_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T flexible carburetor heat SCAT duct 2.50 in nominal ID ({_FIG68C} item 52)"),
+    "cabin_fresh_duct_id": in_claim("cabin_fresh_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 cabin-heat fresh-air baffle-to-shroud SCAT duct 2.50 in ID ({_FIG74} item 19, Code B)"),
+    "cabin_fresh_duct_len": in_claim("cabin_fresh_duct_len", 18.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 documented bulk hose length 18.50 in ({_FIG74} item 19, Code B 17267585 & on)"),
+    "cabin_hot_duct_id": in_claim("cabin_hot_duct_id", 3.00, EvidenceStatus.DOCUMENTED, f"S1053K24T27.00 cabin-heat shroud-to-firewall SCAT duct 3.00 in ID ({_FIG74} item 13)"),
+    "cabin_hot_duct_len": in_claim("cabin_hot_duct_len", 27.00, EvidenceStatus.DOCUMENTED, f"S1053K24T27.00 documented bulk hose length 27.00 in ({_FIG74} item 13)"),
+    "scat_wall": mm_claim("scat_wall", 2.0, EvidenceStatus.ILLUSTRATIVE, f"Wire-reinforced silicone-fiberglass SCAT duct wall thickness ({_FIG74} items 13/19)"),
+    "valve_box_w": mm_claim("valve_box_w", 92.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 / 1253032-1 starboard firewall warm-air valve box width along Y ({_FIG74} Detail A Code E, {_D2065} Fig. 14-1)"),
+    "valve_box_h": mm_claim("valve_box_h", 86.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box height along Z ({_FIG74} Detail A Code E)"),
+    "valve_box_depth": mm_claim("valve_box_depth", 78.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box forward projection from firewall ({_FIG74} Detail A Code E)"),
+    "blast_tube_od": in_claim("blast_tube_od", 0.75, EvidenceStatus.ILLUSTRATIVE, "Accessory cooling blast tube OD feeding rear baffle plenum air to ALX-8403 alternator & Slick 4251 magnetos"),
+}
+
+C172P_PLUMBING = {
+    "oil_hose_cooler_to_eng_len": in_claim("oil_hose_cooler_to_eng_len", 30.6, EvidenceStatus.DOCUMENTED, f"S2495-8-0306 -8 braided fire-sleeved oil hose length 30.6 in, cooler to engine ({_FIG68C} item 25)"),
+    "oil_hose_eng_to_cooler_len": in_claim("oil_hose_eng_to_cooler_len", 27.2, EvidenceStatus.DOCUMENTED, f"S2495-8-0272 -8 braided fire-sleeved oil hose length 27.2 in, engine to cooler ({_FIG68C} item 28)"),
+    "an8_firesleeve_od": mm_claim("an8_firesleeve_od", 19.0, EvidenceStatus.RECONSTRUCTED, f"Aeroquip -8 (1/2 in nominal) braided hose with orange silicone firesleeve OD ({_FIG68C} items 25/28, {_FIG87A} item 72)"),
+    "breather_hose_len": in_claim("breather_hose_len", 15.0, EvidenceStatus.DOCUMENTED, f"S1495-12 crankcase breather flexible connector hose 15.00 in ({_FIG68C} item 34)"),
+    "breather_tube_od": in_claim("breather_tube_od", 0.75, EvidenceStatus.DOCUMENTED, f"0500118-167 rigid aluminum crankcase breather tube 3/4 in OD, MS21919DG12 clamp ({_FIG68C} items 31-33)"),
+    "fuel_hose_len": in_claim("fuel_hose_len", 18.4, EvidenceStatus.DOCUMENTED, f"S2495-8-0184 -8 fire-sleeved fuel hose length 18.4 in, strainer to carburetor ({_FIG87A} item 72)"),
+    "strainer_bowl_od": mm_claim("strainer_bowl_od", 54.0, EvidenceStatus.RECONSTRUCTED, f"0756005-8 / 0756008-1 cast aluminum firewall fuel strainer bowl OD ({_FIG88} item 3)"),
+    "strainer_total_h": mm_claim("strainer_total_h", 142.0, EvidenceStatus.RECONSTRUCTED, f"0756005-8 fuel strainer overall height incl. top body, bowl & drain nut ({_FIG88})"),
+    "strainer_center_y": mm_claim("strainer_center_y", -118.0, EvidenceStatus.DERIVED, f"0756005-8 fuel strainer Y on lower starboard firewall inboard of lower-right 0551023-1 mount diagonal and outboard of nose-gear clamp ({_FIG68C} item 18, {_FIG87A} item 69)"),
+    "strainer_center_z": mm_claim("strainer_center_z", -352.0, EvidenceStatus.DERIVED, f"0756005-8 fuel strainer center Z on lower starboard firewall clearing lower-right mount diagonal and draining through lower cowl exit ({_FIG87A} Detail C, {_FIG88})"),
+    "strainer_drain_od": in_claim("strainer_drain_od", 0.25, EvidenceStatus.RECONSTRUCTED, f"0500118-95 fuel strainer overboard drain line OD ({_FIG87A} item 70)"),
+    "control_cable_od": mm_claim("control_cable_od", 6.5, EvidenceStatus.ILLUSTRATIVE, f"Throttle, mixture, and carb-heat Bowden control cable conduit OD ({_FIG68C} items 42/44/61)"),
+}
+
+

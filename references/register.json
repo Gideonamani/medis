@@ -1467,6 +1467,105 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
+    },
+    {
+      "id": "cessna-p696-12-fig68c-70-exhaust-plumbing",
+      "doc_no": "P696-12 Figures 68C, 70",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, Engine Installation (17274010 & On) & Exhaust System Assembly excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Exact serial 17274010: Fig. 68C (17274010 & on except 172Q) and Fig. 70 (1754001-20 exhaust system)",
+      "purpose": "Documents the 1754001 transverse muffler (twin axial end stubs), 0554001-9 heater shroud, risers 1754007/8/9/10-1, 1555014-2 slip clamps, S2495-8-0306/-0272 oil-cooler hoses, S1495-12/0500118-167 crankcase breather, S2282-2 ram-air hose, 0554006-1 + S1053K20T carb-heat duct, and engine control linkages.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-07",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Extracted 7-page PDF covering Fig. 68C (pp. 386-390, PDF pp. 403-407) and Fig. 70 (pp. 398-399, PDF pp. 415-416)."
+      },
+      "file": {
+        "name": "Cessna_P696-12_Fig68C_70_Exhaust_OilHoses_Breather.pdf",
+        "bytes": 206030,
+        "pages": 7,
+        "sha256": "6c19a1ec886c46f54ee394a91002c7febee38645de3440de02b5f58d78493763"
+      },
+      "drive": {
+        "id": "1CEBkcNThTKU5-zZjWwJyozHEymDelydu",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig68C_70_Exhaust_OilHoses_Breather.pdf"
+      },
+      "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (206,030 B) and SHA-256 verified against local extract; figures visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/10_c172p_plumbing_ducting_exhaust.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-fig74-87a-88-cabinheat-fuel",
+      "doc_no": "P696-12 Figures 74, 87A, 88",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, Cabin Heating, Fuel System (17267585\u201317275034) & Fuel Strainer excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Exact serial 17274010: Fig. 74 (Codes B/D/E), Fig. 87A (17267585 thru 17275034), and Fig. 88 (0756005-8 fuel strainer)",
+      "purpose": "Documents the 0753011-1 starboard firewall warm-air valve box, S1053K20T18.50 fresh-air & S1053K24T27.00 hot-air SCAT ducts, 0756005-8 firewall fuel strainer/gascolator with 0716136-1 brackets & 0500118-95 drain, and S2495-8-0184 fuel supply hose to the MA-4SPA carburetor.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-07",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Extracted 9-page PDF covering Fig. 74 (pp. 421-423, PDF pp. 438-440), Fig. 87A (pp. 474-477, PDF pp. 488-491), and Fig. 88 (pp. 486-487, PDF pp. 500-501)."
+      },
+      "file": {
+        "name": "Cessna_P696-12_Fig74_87A_88_CabinHeat_FuelStrainer.pdf",
+        "bytes": 236152,
+        "pages": 9,
+        "sha256": "b4a2b31d9200f65db17e53f4286a954a5ed62856941f34cb6876c1585835ff8c"
+      },
+      "drive": {
+        "id": "1MpuhtQRKHXflnkfn93Xr6kekUHs6xgtf",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig74_87A_88_CabinHeat_FuelStrainer.pdf"
+      },
+      "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (236,152 B) and SHA-256 verified against local extract; figures visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/10_c172p_plumbing_ducting_exhaust.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-d2065-3-13-exhaust-cabinheat",
+      "doc_no": "D2065-3-13 \u00a711-70 & \u00a714",
+      "title": "Cessna 100 Series (1977\u20131986) Service Manual, Exhaust System & Heating/Defrosting Systems excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-maintenance-manual",
+      "edition": "Revision 1",
+      "applicability": "Exact serial 17274010: \u00a711-70 Exhaust System and Fig. 14-1 (17267585 thru 17275034, Beginning with 1980 Models)",
+      "purpose": "Documents exhaust muffler/shroud/tailpipe construction, No. 3 riser carb-heat jacket, and the single starboard firewall warm-air valve box feeding the aft horizontal cabin heater duct.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://www.c-172.com/manuals/Cessna%20172%20Service%20Manual%201977-1986.pdf",
+        "retrieved": "2026-12-07",
+        "provenance": "Manufacturer Service Manual D2065-3-13. Extracted 5-page PDF covering \u00a711-70\u201311-75 (pp. 11-35\u201311-36, PDF pp. 305-306) and \u00a714 Fig. 14-1 (pp. 14-1\u201314-3, PDF pp. 365-367)."
+      },
+      "file": {
+        "name": "Cessna_D2065-3-13_Sec11_14_Exhaust_CabinHeat.pdf",
+        "bytes": 324122,
+        "pages": 5,
+        "sha256": "cc4c44fbe68ff492cff8efc4f92ae76795a6a521e95660070b6e28d8ab7549af"
+      },
+      "drive": {
+        "id": "1vodtABcX3Yl2KNkzFXBjhyS02oOvzHZ-",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Sec11_14_Exhaust_CabinHeat.pdf"
+      },
+      "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (324,122 B) and SHA-256 verified against local extract; figures visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/10_c172p_plumbing_ducting_exhaust.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
     }
   ]
 }

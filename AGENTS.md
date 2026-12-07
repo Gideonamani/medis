@@ -31,6 +31,7 @@ It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence
    - Dimensional assertions against `spec.py` (bore, stroke, flange pitch circles, overall envelope).
    - Pairwise assembly interference checks for non-mating and clearance-fit pairs. Record the checked pairs and poses, report tolerance, intentional contacts, and geometry excluded from the check.
    - Record native CAD inspection, STEP round-trip checks when STEP is delivered, and **reopened GLB** inspection separately. Use the [visual QA skill](skills/cad-visual-qa/SKILL.md) for the commands and coverage.
+   - **Static Visual Freeze before motion/baking:** Complete full-context reopened-GLB static renders (assembled/cowling-on, service/cowling-off placed side-by-side against primary IPC figures and hardware photos, open-bay/close-up junctions, and a fast glTF-node static exploded preview) and resolve visual discrepancies *before* running swept-path checks or baking glTF animations.
 
 5. **Cloud-First Storage (Git + Google Drive)**
    - **GitHub** stores: Python CAD modules, `core/` library, `skills/`, `spec.py`, `interfaces.py`, Markdown research dossiers, QA scripts, viewer code, and `drive_manifest.json` (Drive IDs + SHA-256 hashes).
@@ -45,7 +46,7 @@ It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence
    - The only exception is a **written waiver** in the release plan (`"waivers": [{"requirement", "reason", "approved_by"}]`) for a part that genuinely has nothing to show, such as a gasket's operating motion. It names who approved it, and the status page keeps listing it as waived. "No time" and "later" are not reasons.
    - `docs/STATUS.md` lists every released or planned model and component variant with its three roles. A model that is not complete there is not finished, whatever its geometry checks say.
    - **Installations.** A firewall-forward installation's operating clip is the propeller and spinner turning on the crank flange (with the engine's internal cycle when it is exported). Parts that do not move when the engine runs, such as baffles and cowling, are released only inside the installation and need no clips of their own; opening a service door or removing a cowl is maintenance, not operating.
-   - Plan for it from the start: a subassembly that cannot be exploded (no `EXPLODE_VECTOR`, parts fused into one solid) or cannot show its motion (the moving parts are not separate, labelled solids) needs a new design, not a late fix. Operating motion needs the moving parts exported: an exterior-only export of an engine cannot have a piston stroke.
+   - Plan for it from the start: a subassembly that cannot be exploded (no `EXPLODE_VECTOR`, parts fused into one solid) or cannot show its motion (the moving parts are not separate, labelled solids) needs a new design, not a late fix. Operating motion needs the moving parts exported: an exterior-only export of an engine cannot have a piston stroke. Design for motion up front, **but freeze static geometry through side-by-side visual review (Principle 4) before running path sweeps or baking clips** so visual geometry changes do not invalidate animation work.
 
 ## Working with several agents (cloud only)
 

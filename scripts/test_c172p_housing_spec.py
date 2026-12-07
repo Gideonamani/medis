@@ -10,10 +10,13 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_BAFFLES,
     C172P_BATTERY_BAY,
     C172P_COWLING,
+    C172P_DUCTING,
     C172P_ENGINE_MOUNT,
+    C172P_EXHAUST,
     C172P_FIREWALL,
     C172P_INDUCTION,
     C172P_OIL_COOLER,
+    C172P_PLUMBING,
 )
 
 HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
@@ -28,6 +31,9 @@ class C172PHousingSpecTest(unittest.TestCase):
             ("C172P_FIREWALL", C172P_FIREWALL),
             ("C172P_ENGINE_MOUNT", C172P_ENGINE_MOUNT),
             ("C172P_BATTERY_BAY", C172P_BATTERY_BAY),
+            ("C172P_EXHAUST", C172P_EXHAUST),
+            ("C172P_DUCTING", C172P_DUCTING),
+            ("C172P_PLUMBING", C172P_PLUMBING),
         ):
             for key, claim in group.items():
                 with self.subTest(group=group_name, key=key):
@@ -128,6 +134,29 @@ class C172PHousingSpecTest(unittest.TestCase):
         self.assertGreater(bat_x - bat_half_l, C172P_COWLING["firewall_x"].value + 10.0)
         self.assertLess(bat_x + bat_half_l, C172P_BAFFLES["baffle_lh_aft_x"].value - 20.0)
         self.assertAlmostEqual(C172P_BATTERY_BAY["vent_drain_len"].value, 22.0 * 25.4, places=2)
+
+    def test_part2_exhaust_ducting_and_plumbing_invariants(self) -> None:
+        """Verify P696-12 Fig. 68C/70/74/87A/88 Part 2 documented specs and clearances."""
+        from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
+            C172P_DUCTING,
+            C172P_EXHAUST,
+            C172P_PLUMBING,
+        )
+
+        # End-entry 1754001 muffler & 0554001-9 shroud clearance invariants
+        self.assertGreater(C172P_EXHAUST["shroud_od"].value, C172P_EXHAUST["muffler_od"].value + 12.0)
+        self.assertLess(C172P_EXHAUST["shroud_half_span"].value, C172P_EXHAUST["muffler_half_span"].value)
+        self.assertLess(C172P_EXHAUST["muffler_x"].value + C172P_EXHAUST["shroud_od"].value / 2.0, -513.0)
+        self.assertGreater(C172P_EXHAUST["muffler_x"].value - C172P_EXHAUST["shroud_od"].value / 2.0, -660.0)
+        # Documented P696-12 Fig. 68C / 74 / 87A hose & duct nominal lengths/IDs
+        self.assertAlmostEqual(C172P_DUCTING["carb_heat_duct_id"].value, 2.50 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_DUCTING["cabin_fresh_duct_len"].value, 18.50 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_DUCTING["cabin_hot_duct_id"].value, 3.00 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_DUCTING["cabin_hot_duct_len"].value, 27.00 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_PLUMBING["oil_hose_cooler_to_eng_len"].value, 30.6 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_PLUMBING["oil_hose_eng_to_cooler_len"].value, 27.2 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_PLUMBING["breather_hose_len"].value, 15.0 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_PLUMBING["fuel_hose_len"].value, 18.4 * 25.4, places=2)
 
 
 if __name__ == "__main__":

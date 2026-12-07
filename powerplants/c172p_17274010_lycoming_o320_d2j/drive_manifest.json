@@ -31,7 +31,11 @@
     "issue53_firewall_mount_battery_20261206": "1bTMnW2ceGNcAi77d0E3EXQh87Ym7iuQO",
     "issue53_firewall_mount_battery_renders_20261206": "1koa4gCTyMjOaksqeMVMA3n7Z9FYT3ZjN",
     "issue53_firewall_mount_battery_notes_20261206": "1-9cGlZH1xZ3T8Y7nkYIN5pgm-oGpVy9y",
-    "issue53_firewall_mount_battery_exports_20261206": "1tBLaaaqkxF4sv087Xn8NfN2rLY4i0dJm"
+    "issue53_firewall_mount_battery_exports_20261206": "1tBLaaaqkxF4sv087Xn8NfN2rLY4i0dJm",
+    "issue54_static_fwf_plumbing_exhaust_20261207": "1xSe1t_SVmk-_IC4A-6HGYSA9V62KsUFA",
+    "issue54_static_fwf_plumbing_exhaust_renders_20261207": "1DP31-pMOR81VDOeHZE8lE_R0883vG8rT",
+    "issue54_static_fwf_plumbing_exhaust_notes_20261207": "1R86zAwWDdy604qswVSlA9W9DZChHE6MV",
+    "issue54_static_fwf_plumbing_exhaust_exports_20261207": "1hKyttHDtH-xF4REDes6usoHk2ONTaM-j"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -854,6 +858,111 @@
       "mime_type": "model/gltf-binary",
       "bytes": 4515252,
       "sha256": "72e370c7bb987ce399794805b667a5a79e2db618cb787dcd9c5151430d905884"
+    }
+  },
+  "issue54_static_fwf_plumbing_exhaust_renders": {
+    "sheet_A_cowling_on.png": {
+      "drive_id": "1OVr3Sd0w4ittRJNsdV8eE8df98VVcgTi",
+      "url": "https://drive.google.com/file/d/1OVr3Sd0w4ittRJNsdV8eE8df98VVcgTi/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 480596,
+      "sha256": "2a525043748eaeb03818e326bd3647d52ada49a117dd4d1aac849986be1757eb"
+    },
+    "sheet_B_cowling_off_vs_ref.png": {
+      "drive_id": "1SZYtY2BDBpkxIdmsukCrR0iv5tDMQEne",
+      "url": "https://drive.google.com/file/d/1SZYtY2BDBpkxIdmsukCrR0iv5tDMQEne/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 1498101,
+      "sha256": "788e524c38ab3c615629c7dbd1a3971cfc2634c2df1bfa3772e56e6a86bc7b43"
+    },
+    "sheet_C_open_engine_bay.png": {
+      "drive_id": "1FIBhPcIyYMBMpaas1CZG3SCLND3mVYWt",
+      "url": "https://drive.google.com/file/d/1FIBhPcIyYMBMpaas1CZG3SCLND3mVYWt/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 693184,
+      "sha256": "ff6b609ef7d3b51557fbe34bc2172cd3e8e1020575501a8e1b03dc9059830642"
+    },
+    "sheet_D_exploded_fwf.png": {
+      "drive_id": "1Plfdt_Qk36Ltsnt_gObxQAikEWYHzTX2",
+      "url": "https://drive.google.com/file/d/1Plfdt_Qk36Ltsnt_gObxQAikEWYHzTX2/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 927629,
+      "sha256": "ffe8a13bf2a43b2b10ba3cb65bcba0647545aeac0c6bb076873c0c23d51d460f"
+    }
+  },
+  "issue54_static_fwf_plumbing_exhaust_notes": {
+    "c172p_17274010_part2_plumbing_exhaust_qa.json": {
+      "drive_id": "1kHwjenXz-5fbGEfKGYwOkNn2Id2hIQ8P",
+      "url": "https://drive.google.com/file/d/1kHwjenXz-5fbGEfKGYwOkNn2Id2hIQ8P/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 2088,
+      "sha256": "81b3bc14cbdbfbe4fd3011846ed869d2ec731f08aee3c4da6a9a45fc2801a3b0"
+    },
+    "C172P_Issue54_Full_Build_Visual_Review.md": {
+      "drive_id": "1F4gb4WWL9IC56A8cyPEKLR7HPUHO-Nm5",
+      "url": "https://drive.google.com/file/d/1F4gb4WWL9IC56A8cyPEKLR7HPUHO-Nm5/view?usp=drivesdk",
+      "mime_type": "text/markdown",
+      "bytes": 4817,
+      "sha256": "98170fafe4609449dc5b19ff75dfe19455debf8fe5e387ece420bcf344d33617"
+    }
+  },
+  "issue54_static_fwf_plumbing_exhaust_exports": {
+    "_note": "scripts/check_c172p_part2_plumbing_exhaust.py exports for Issue #54 Static Visual Freeze (64/64 Part 2 solids valid, 946/946 full-installation solids, 0 dropped solids, 0 static overlaps across all 14 clearance matrices including full O-320-D2J engine core; combined web GLB 6.24 MiB decoded / 3.40 MiB gzip transfer); Drive folder 2026-12-07 Issue 54 Static FWF Plumbing Exhaust/Exports",
+    "c172p_17274010_exhaust_1754001.step": {
+      "drive_id": "1n8vUEFMGY5FRgXaCY57vkSy0p1SLNo6k",
+      "url": "https://drive.google.com/file/d/1n8vUEFMGY5FRgXaCY57vkSy0p1SLNo6k/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 1672681,
+      "sha256": "2a35776be2b0b6a698f6c440f6f60784a2295fc513882609c0995cea83d97818"
+    },
+    "c172p_17274010_exhaust_1754001.glb": {
+      "drive_id": "1EgrY8Hs0WSRNtTxNpYDdO1hDtOm2bSFb",
+      "url": "https://drive.google.com/file/d/1EgrY8Hs0WSRNtTxNpYDdO1hDtOm2bSFb/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 5794676,
+      "sha256": "0cd42217105cef41055997993fc1b519078b3f89de3f77409e7eef5f736a6087"
+    },
+    "c172p_17274010_ducting_cabin_heat.step": {
+      "drive_id": "1IhfxQVpFGpQkUwk1ZPFyroqQRdsn10EG",
+      "url": "https://drive.google.com/file/d/1IhfxQVpFGpQkUwk1ZPFyroqQRdsn10EG/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 715613,
+      "sha256": "5c27d33746f7171cc9bb2bda89839788768b8320bddf140a969c4fd8ac831519"
+    },
+    "c172p_17274010_ducting_cabin_heat.glb": {
+      "drive_id": "1D0LroTC8oy8NzxFkOJLlIx2Sh6YtxI6M",
+      "url": "https://drive.google.com/file/d/1D0LroTC8oy8NzxFkOJLlIx2Sh6YtxI6M/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 4922796,
+      "sha256": "eaeb12f4c007b0641f2f2255c9ef37e0467270a8cff304aa58387cfa986937dd"
+    },
+    "c172p_17274010_plumbing_oil_fuel_controls.step": {
+      "drive_id": "1Zk0Zp_ZPT5l4LKefjPB3dbAvWtHBazeQ",
+      "url": "https://drive.google.com/file/d/1Zk0Zp_ZPT5l4LKefjPB3dbAvWtHBazeQ/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 687926,
+      "sha256": "d2f03f6c50d250125ff747b6d742534e92fde7632c1827e7f9f0029279d47d5e"
+    },
+    "c172p_17274010_plumbing_oil_fuel_controls.glb": {
+      "drive_id": "1VazeGo7hEdqU2jNGcDuuDVxi0XYMLwKo",
+      "url": "https://drive.google.com/file/d/1VazeGo7hEdqU2jNGcDuuDVxi0XYMLwKo/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 4375400,
+      "sha256": "d34277e8bf449c7828c4cd76d9ea741323ca9b2a2fe3b36e0465192617ecd5d3"
+    },
+    "c172p_17274010_part2_exhaust_ducting_plumbing.step": {
+      "drive_id": "1uAeayIIJXzWoHLIr67CPe8BaGTGE2pXr",
+      "url": "https://drive.google.com/file/d/1uAeayIIJXzWoHLIr67CPe8BaGTGE2pXr/view?usp=drivesdk",
+      "mime_type": "application/step",
+      "bytes": 3121027,
+      "sha256": "5180278ec2879bdb92154f8f6898ce176caf44979a76fe725a2215c4a8a3ce21"
+    },
+    "c172p_17274010_part2_exhaust_ducting_plumbing.web.glb": {
+      "drive_id": "1J0VU_8WUnBSckQ8H5le4wlGodS82qQ7o",
+      "url": "https://drive.google.com/file/d/1J0VU_8WUnBSckQ8H5le4wlGodS82qQ7o/view?usp=drivesdk",
+      "mime_type": "model/gltf-binary",
+      "bytes": 6545440,
+      "sha256": "cb5a2b4f301caffd8da205e453d6ed0ad7aef72f1c9f2744e6ca8f7da2492ade"
     }
   }
 }
