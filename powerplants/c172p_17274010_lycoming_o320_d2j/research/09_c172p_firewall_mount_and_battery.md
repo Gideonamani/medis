@@ -161,7 +161,7 @@ The guard caught one more drop on its first run: `C.fuse_all([pan, flange, *guss
 | Firewall through the AN6 mount bolts | The AN6 nuts and washers come off forward and go outboard (upper) or down (lower; the MS3506-1 receptacle is outboard of the lower lugs). The bolts withdraw aft 1.8 m, ahead of the firewall all the way. The firewall parks 1.6 m aft, behind everything that later moves aft. |
 | Isolator hardware through the crankcase ears | Each cup is captive between the isolator's bonded plates, and the four ear axes are canted differently, so no straight truss move clears a stack. The forward nut and washer back off 12 mm along the ear axis and go outboard. The bolt, snubber and spacer withdraw aft along the ear axis. The aft half, forward body and forward plate ride out with the truss. The pilot follows along its axis once the truss has gone. |
 
-On the shipped plan the sweep reports **18 hits** (1165 moving pairs, 47 849 exact intersections, step ≤ 8 mm, tolerance 1 mm³). None is one of the three above. All 18 belong to the open items in §6.3: KA12 ×4, C611503 ↔ truss ×1, lower leads ↔ truss ×4, and forward nuts and washers ×9 (up to 157 mm³ each).
+On the shipped plan the sweep reports **18 hits** (1165 moving pairs, 47 835 exact intersections, step ≤ 8 mm, tolerance 1 mm³). None is one of the three above. All 18 belong to the open items in §6.3: KA12 ×4, C611503 ↔ truss ×1, lower leads ↔ truss ×4, and forward nuts and washers ×9 (up to 157 mm³ each).
 
 ### 6.3 Open items (not fixed by the review pull request)
 
