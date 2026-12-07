@@ -28,8 +28,11 @@ from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o3
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_livery as LIVERY
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import build_c172p_baffles
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_battery_bay import build_c172p_battery_bay
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_carb_airbox import build_airbox
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_mount import build_c172p_engine_mount
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import build_c172p_firewall
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import build_filter
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_propeller import build_c172p_propeller
 from powerplants.firewall_forward import _c172_exhaust
@@ -56,6 +59,9 @@ ROTATING = "crankshaft_propeller"
 # Name prefixes given to each source, so every node name says where it came from.
 PREFIX_PROP = "Prop__"
 PREFIX_COWL = "Cowl__"
+PREFIX_FIREWALL = "Firewall__"
+PREFIX_MOUNT = "Mount__"
+PREFIX_BATTERY = "Battery__"
 PREFIX_BAFFLE = "Baffle__"
 PREFIX_INDUCTION = "Induction__"
 PREFIX_EXHAUST = "Exhaust__"
@@ -108,9 +114,23 @@ def _engine_layer(name: str) -> str:
 
 def layer_of(name: str) -> str:
     """Teardown layer of any installation part, from its label."""
+    if name.startswith(PREFIX_MOUNT) and "_Firewall_Mount_" in name:
+        # AN6 bolts, washers and nuts through the firewall leave with it, before the firewall moves.
+        return "cowling"
+    if name.startswith(PREFIX_BATTERY):
+        # The two long cables run forward through the engine to the starter and alternator and
+        # leave with the intake and exhaust they are threaded past. Everything else on the
+        # battery bay, its own short cables included, leaves as one rigid group in the baffles
+        # stage, as soon as the firewall has gone.
+        low = name.lower()
+        if "ka12" in low or "c611503" in low:
+            return "intake_exhaust"
+        return "baffles"
     for prefix, layer in (
         (PREFIX_PROP, ROTATING),
         (PREFIX_COWL, "cowling"),
+        (PREFIX_FIREWALL, "cowling"),
+        (PREFIX_MOUNT, "accessories"),
         (PREFIX_BAFFLE, "baffles"),
         (PREFIX_INDUCTION, "intake_exhaust"),
         (PREFIX_EXHAUST, "intake_exhaust"),
@@ -143,10 +163,17 @@ def installation_parts(
         prop = LIVERY.finished_propeller(prop, crank_deg)
     out += [LayerPart(p, ROTATING) for p in _relabel(prop, PREFIX_PROP)]
 
-    cowl = list(build_c172p_cowling(door_open_deg=0.0).children)
+    cowl = list(build_c172p_cowling(door_open_deg=0.0, include_firewall=False).children)
     if livery:
         cowl = LIVERY.finished_cowling(cowl)
     out += [LayerPart(p, "cowling") for p in _relabel(cowl, PREFIX_COWL)]
+
+    out += [LayerPart(p, "cowling") for p in _relabel(build_c172p_firewall().children, PREFIX_FIREWALL)]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_engine_mount().children, PREFIX_MOUNT)]
+    out += [
+        LayerPart(p, layer_of(p.label))
+        for p in _relabel(build_c172p_battery_bay().children, PREFIX_BATTERY)
+    ]
 
     out += [LayerPart(p, "baffles") for p in _relabel(build_c172p_baffles(include_oil_cooler=True).children, PREFIX_BAFFLE)]
 

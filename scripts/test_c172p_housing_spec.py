@@ -8,7 +8,10 @@ import unittest
 from core.evidence import EvidenceStatus
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_BAFFLES,
+    C172P_BATTERY_BAY,
     C172P_COWLING,
+    C172P_ENGINE_MOUNT,
+    C172P_FIREWALL,
     C172P_INDUCTION,
     C172P_OIL_COOLER,
 )
@@ -22,6 +25,9 @@ class C172PHousingSpecTest(unittest.TestCase):
             ("C172P_BAFFLES", C172P_BAFFLES),
             ("C172P_OIL_COOLER", C172P_OIL_COOLER),
             ("C172P_COWLING", C172P_COWLING),
+            ("C172P_FIREWALL", C172P_FIREWALL),
+            ("C172P_ENGINE_MOUNT", C172P_ENGINE_MOUNT),
+            ("C172P_BATTERY_BAY", C172P_BATTERY_BAY),
         ):
             for key, claim in group.items():
                 with self.subTest(group=group_name, key=key):
@@ -100,6 +106,28 @@ class C172PHousingSpecTest(unittest.TestCase):
         )
         poh_cooler_x = C172P_COWLING["firewall_x"].value + C172P_OIL_COOLER["cooler_poh_arm_fwd_firewall"].value
         self.assertLess(abs(cooler_center_x - poh_cooler_x), 15.0)
+
+    def test_firewall_mount_and_battery_documented_invariants(self) -> None:
+        """Verify documented P696-12 / POH Sec. 6 / Parker LORD invariants for 17274010."""
+        from engines.lycoming_o320_d2j import interfaces as D2J_I
+
+        # Firewall perimeter clears 2.8 mm cowl skin; 11 landplane shock mounts
+        self.assertGreater(C172P_FIREWALL["firewall_oml_inset"].value, C172P_COWLING["cowl_skin_t"].value)
+        self.assertEqual(int(C172P_FIREWALL["cowl_shock_mount_count"].value), 11)
+        # Type 1 (30 deg) dynafocal, AN7-45A (7/16 x 4-5/8 in), S1450-7N32-125 (2.00 x 0.125 in), Lord B_min = 1.22 in
+        self.assertAlmostEqual(C172P_ENGINE_MOUNT["dynafocal_cant_deg"].value, 30.0, places=3)
+        self.assertAlmostEqual(C172P_ENGINE_MOUNT["engine_bolt_dia"].value, 0.4375 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_ENGINE_MOUNT["engine_bolt_len"].value, 4.625 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_ENGINE_MOUNT["snubber_washer_od"].value, 2.00 * 25.4, places=2)
+        self.assertAlmostEqual(C172P_ENGINE_MOUNT["lord_sandwich_min_b"].value, 1.22 * 25.4, places=2)
+        self.assertLess(C172P_ENGINE_MOUNT["lord_spacer_od"].value, D2J_I.DYNAFOCAL_BORE_LAND)
+        self.assertLess(C172P_ENGINE_MOUNT["lord_body_od"].value, C172P_ENGINE_MOUNT["cup_id"].value)
+        # POH Sec. 6 battery (-5.0 in) and ext power (-2.6 in) arms sit cleanly between firewall and #4 rear baffle
+        bat_x = C172P_COWLING["firewall_x"].value + C172P_BATTERY_BAY["battery_poh_arm_fwd_firewall"].value
+        bat_half_l = C172P_BATTERY_BAY["battery_len"].value / 2.0
+        self.assertGreater(bat_x - bat_half_l, C172P_COWLING["firewall_x"].value + 10.0)
+        self.assertLess(bat_x + bat_half_l, C172P_BAFFLES["baffle_lh_aft_x"].value - 20.0)
+        self.assertAlmostEqual(C172P_BATTERY_BAY["vent_drain_len"].value, 22.0 * 25.4, places=2)
 
 
 if __name__ == "__main__":

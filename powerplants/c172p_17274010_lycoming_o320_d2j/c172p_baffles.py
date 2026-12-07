@@ -469,9 +469,16 @@ def _build_aft_lh() -> list[bd.Solid]:
     ]
     sheet = _extrude_yz_polygon(x - t, t, poly)
 
-    # Breather/blast pass-through grommet MS35489-18 matching AF0555211-9
+    # Breather/blast pass-through grommet MS35489-18 matching AF0555211-9, plus authentic
+    # inboard semicircular relief cutout around the upper-left Type 1 dynafocal mount ear & Lord J-9613-49 cup
     grommet_cut = C.cyl_x(x - t - 4.0, x + 4.0, 24.0, 215.0, 142.0)
-    sheet = sheet.cut(grommet_cut)
+    ul_ear = D2J_I.dynafocal_ear(+1, True)
+    ear_relief = C.cyl_along(
+        bd.Vector(*ul_ear.point_along(-10.0)),
+        bd.Vector(*ul_ear.point_along(-75.0)),
+        76.0,
+    )
+    sheet = sheet.cut(grommet_cut, ear_relief)
 
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
     seal_bot = [(y, H.cowl_upper_z(x, y, inset=inset_metal) - STRIP_W) for y in reversed(ys)]

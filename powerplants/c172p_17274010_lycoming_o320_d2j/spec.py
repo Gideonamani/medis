@@ -244,3 +244,89 @@ C172P_BLADE_STATIONS: tuple[tuple[float, float, float, float], ...] = (
     (880.0, 96.0, 0.06, 0.03),
     (952.5, 50.0, 0.06, 0.02),
 )
+
+
+# ---------------------------------------------------------------------------
+# Firewall bulkhead (0553006-207), nose-gear trunnion (0543013-1 / 0543016-1),
+# Type 1 (30 deg) mount truss (0551023-1), Lord J-9613-49 isolators, and
+# 24 V port-upper firewall battery bay (0553022-1 / C614002-0101 / S2475-1).
+# Research: research/09_c172p_firewall_mount_and_battery.md (issue #53).
+# ---------------------------------------------------------------------------
+_FIG27A = "Cessna P696-12 IPC (1 Aug 1996) Fig. 27A (17274010 & on), printed pp. 129-132"
+_FIG23A = "Cessna P696-12 IPC (1 Aug 1996) Fig. 23A (17272885 & on, Code C), printed pp. 107-109"
+_FIG68C = "Cessna P696-12 IPC (1 Aug 1996) Fig. 68C (17274010 & on), printed pp. 386-388"
+_FIG96A = "Cessna P696-12 IPC (1 Aug 1996) Fig. 96A (Codes A/G/H/P/U/V for 17274010), printed pp. 523-529"
+_D2065 = "Cessna D2065-3-13 Service Manual (1977-1986)"
+_LORD = "Parker LORD Products for General Aviation rev 9, pp. 3-4"
+_POH6 = "Cessna 172P POH Section 6 Equipment List (12 May 1981), pp. 6-16 to 6-17"
+
+C172P_FIREWALL = {
+    "firewall_sheet_t": mm_claim("firewall_sheet_t", 2.0, EvidenceStatus.ILLUSTRATIVE, f"0553006-208/-209 stainless firewall sheets ({_FIG27A}); nominal 0.016-0.020 in modeled at 2.0 mm for watertight CAD/GLB"),
+    "firewall_oml_inset": mm_claim("firewall_oml_inset", 3.6, EvidenceStatus.DERIVED, "Perimeter inset from COWL_STATIONS[0] OML so stainless bulkhead clears 2.8 mm cowling skin cleanly by 0.8 mm"),
+    "perimeter_flange_depth": mm_claim("perimeter_flange_depth", 24.0, EvidenceStatus.RECONSTRUCTED, f"Aft-turned perimeter cowl-attach lip & channel around 0553006-207 ({_FIG27A})"),
+    "cowl_shock_mount_count": scalar_claim("cowl_shock_mount_count", 11, "1", EvidenceStatus.DOCUMENTED, f"Landplane perimeter cowl shock mounts: 7 x 0453003-1 + 2 x 0453003-9 upper + 2 x 0453003-14 lower with S1115-29 ({_FIG27A}, Code C)"),
+    "lower_tunnel_width": mm_claim("lower_tunnel_width", 230.0, EvidenceStatus.RECONSTRUCTED, f"0513109-4 lower center recessed nose-gear/tunnel pan width ({_FIG27A} item 2)"),
+    "lower_tunnel_depth": mm_claim("lower_tunnel_depth", 46.0, EvidenceStatus.RECONSTRUCTED, f"0513109-4 aft recess depth clearing nose-gear steering collar ({_FIG27A} item 2, {_D2065} Fig. 5-7)"),
+    "lower_tunnel_top_z": mm_claim("lower_tunnel_top_z", -185.0, EvidenceStatus.RECONSTRUCTED, f"Top ledge of 0513109-4 pan below 0543013-1 upper nose-gear fitting ({_FIG27A} item 2, {_D2065} Fig. 5-7)"),
+    "upper_recess_width": mm_claim("upper_recess_width", 220.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan recess width ({_FIG27A} item 4)"),
+    "upper_recess_height": mm_claim("upper_recess_height", 130.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan height ({_FIG27A} item 4)"),
+    "upper_recess_depth": mm_claim("upper_recess_depth", 28.0, EvidenceStatus.RECONSTRUCTED, f"0513352-3 upper center firewall pan aft recess depth ({_FIG27A} item 4)"),
+    "heater_duct_z": mm_claim("heater_duct_z", -115.0, EvidenceStatus.RECONSTRUCTED, f"0513109-66 horizontal cabin-heater duct centerline across mid firewall ({_FIG27A} item 5)"),
+    "ng_upper_bore_dia": in_claim("ng_upper_bore_dia", 2.375, EvidenceStatus.RECONSTRUCTED, f"0543013-1 upper nose-gear fitting trunnion bore ID ({_FIG23A} item 26, BAS 0543013-1 photo, {_D2065} Fig. 5-7 item 4)"),
+    "ng_upper_z": mm_claim("ng_upper_z", -210.0, EvidenceStatus.RECONSTRUCTED, f"0543013-1 upper nose-gear trunnion saddle Z on firewall above 0513109-4 pan ({_D2065} Fig. 5-7 inset)"),
+    "ng_lower_z": mm_claim("ng_lower_z", -428.0, EvidenceStatus.RECONSTRUCTED, f"0543016-1 lower nose-gear steering-collar fitting Z at lower firewall keel ({_FIG23A} item 14, {_D2065} Fig. 5-7 item 8)"),
+    "ng_collar_span": in_claim("ng_collar_span", 5.225, EvidenceStatus.DOCUMENTED, f"Midpoint of 5.15-5.30 in lower nose-gear steering collar vertical span ({_D2065} Fig. 5-7 Section D-D, p. 5-22)"),
+    "ng_strut_fwd_offset": mm_claim("ng_strut_fwd_offset", 62.0, EvidenceStatus.RECONSTRUCTED, f"Nose-gear oleo cylinder centerline forward of firewall face inside 0543013-1 / 0543016-1 saddles (BAS 0543013-1 photo, {_D2065} Fig. 5-7)"),
+    "ng_strut_rake_deg": scalar_claim("ng_strut_rake_deg", 6.0, "deg", EvidenceStatus.RECONSTRUCTED, f"Forward rake of nose-gear upper oleo stub ahead of lower firewall ({_D2065} Fig. 5-7)"),
+}
+
+C172P_ENGINE_MOUNT = {
+    "dynafocal_cant_deg": scalar_claim("dynafocal_cant_deg", 30.0, "deg", EvidenceStatus.DOCUMENTED, "Lycoming SSP-110-3 p. 3 four-cylinder Type 1 dynafocal cant angle; matches D2J_I.DYNAFOCAL_EARS"),
+    "engine_bolt_dia": in_claim("engine_bolt_dia", 7.0 / 16.0, EvidenceStatus.DOCUMENTED, f"AN7-45A engine-to-mount bolt diameter 7/16 in ({_FIG68C} items 8-9)"),
+    "engine_bolt_len": in_claim("engine_bolt_len", 4.625, EvidenceStatus.DOCUMENTED, f"AN7-45A engine-to-mount bolt nominal length 4-5/8 in ({_FIG68C} items 8-9, AN7 standard)"),
+    "snubber_washer_od": in_claim("snubber_washer_od", 2.00, EvidenceStatus.DOCUMENTED, f"S1450-7N32-125 large snubber washer 32/16 = 2.00 in OD ({_FIG68C} item 12, Lord J-9613-49 photo)"),
+    "snubber_washer_t": in_claim("snubber_washer_t", 0.125, EvidenceStatus.DOCUMENTED, f"S1450-7N32-125 snubber washer 0.125 in thickness ({_FIG68C} item 12)"),
+    "engine_washer_od": in_claim("engine_washer_od", 0.750, EvidenceStatus.DOCUMENTED, f"NAS1149F0732P 7/16 flat washer OD ({_FIG68C} item 10)"),
+    "engine_washer_t": in_claim("engine_washer_t", 0.032, EvidenceStatus.DOCUMENTED, f"NAS1149F0732P 7/16 flat washer thickness ({_FIG68C} item 10)"),
+    "lord_sandwich_min_b": in_claim("lord_sandwich_min_b", 1.22, EvidenceStatus.DOCUMENTED, f"J-9612 / J-9613-49 minimum installed bonded-sandwich thickness B ({_LORD})"),
+    "lord_eccentricity_max_a": in_claim("lord_eccentricity_max_a", 0.08, EvidenceStatus.DOCUMENTED, f"J-9612 / J-9613-49 maximum eccentricity A ({_LORD})"),
+    "lord_flange_od": mm_claim("lord_flange_od", 62.0, EvidenceStatus.RECONSTRUCTED, "Lord J-9613-49 (C299501-0101) outer bonded plate diameter clearing LW-10828 sump flange, scaled from Aircraft Spruce J-9613-49 photo"),
+    "lord_body_od": mm_claim("lord_body_od", 52.0, EvidenceStatus.RECONSTRUCTED, "Lord J-9613-49 elastomeric body OD seating inside 0551023-1 mount cup"),
+    "lord_spacer_od": mm_claim("lord_spacer_od", 27.6, EvidenceStatus.RECONSTRUCTED, "Internal steel damper/spacer sleeve OD clearing D2J_I.DYNAFOCAL_BORE_LAND (28.0 mm)"),
+    "cup_od": mm_claim("cup_od", 64.0, EvidenceStatus.RECONSTRUCTED, "0551023-1 welded steel dynafocal mount cup OD (~2.52 in), scaled from FCA/AWI 0551023-1 photos"),
+    "cup_id": mm_claim("cup_id", 54.0, EvidenceStatus.RECONSTRUCTED, "0551023-1 mount cup bore ID seating Lord J-9613-49 bonded sandwiches"),
+    "cup_depth": mm_claim("cup_depth", 34.0, EvidenceStatus.RECONSTRUCTED, "0551023-1 mount cup axial length along canted ear axis"),
+    "cup_center_s_aft": mm_claim("cup_center_s_aft", 60.0, EvidenceStatus.DERIVED, "Distance aft of D2J_I.DYNAFOCAL_EARS barrel center to cup midpoint so 64 mm cup clears crankcase rear wall (X=-506 mm) at 30 deg cant and matches documented AN7-45A (4-5/8 in) bolt length"),
+    "main_tube_od": in_claim("main_tube_od", 0.750, EvidenceStatus.RECONSTRUCTED, "0551023-1 4130 chromoly V-struts and upper/side ring arcs (3/4 in OD, scaled from FCA 0551023-1 photo)"),
+    "brace_tube_od": in_claim("brace_tube_od", 0.625, EvidenceStatus.RECONSTRUCTED, "0551023-1 4130 chromoly lower cross-tie bar and secondary braces (5/8 in OD, FCA 0551023-1 photo)"),
+    "fw_bolt_dia": in_claim("fw_bolt_dia", 0.375, EvidenceStatus.DOCUMENTED, f"AN6-27A upper / AN6-23A lower mount-to-firewall bolt diameter 3/8 in ({_FIG68C} item 2, {_D2065} Fig. 11-2)"),
+    "fw_upper_bolt_len": in_claim("fw_upper_bolt_len", 2.875, EvidenceStatus.DOCUMENTED, f"AN6-27A upper mount-to-firewall bolt nominal length 2-7/8 in ({_FIG68C} item 2)"),
+    "fw_lower_bolt_len": in_claim("fw_lower_bolt_len", 2.375, EvidenceStatus.DOCUMENTED, f"AN6-23A lower mount-to-firewall bolt nominal length 2-3/8 in ({_FIG68C} item 2)"),
+    "fw_upper_y": mm_claim("fw_upper_y", 405.0, EvidenceStatus.RECONSTRUCTED, f"Upper-mid firewall mount attach lug |Y| on 0553006-207 sides, inside cowl skin ({_FIG27A}, FCA 0551023-1 photo)"),
+    "fw_upper_z": mm_claim("fw_upper_z", 18.0, EvidenceStatus.RECONSTRUCTED, f"Upper-mid firewall mount attach lug Z at vertical midpoint of upper/lower cups, matching 0551023-1 outward V-strut triangle (FCA 0551023-1 photo)"),
+    "fw_lower_y": mm_claim("fw_lower_y", 315.0, EvidenceStatus.RECONSTRUCTED, f"Lower firewall mount attach lug |Y| outboard of 0513109-4 nose-gear pan ({_FIG27A} items 19-21, FCA 0551023-1 photo)"),
+    "fw_lower_z": mm_claim("fw_lower_z", -335.0, EvidenceStatus.RECONSTRUCTED, f"Lower firewall mount attach lug Z inside lower cowl cheek ({_FIG27A} items 19-21, FCA 0551023-1 photo)"),
+    "cowl_bracket_z": mm_claim("cowl_bracket_z", -360.0, EvidenceStatus.RECONSTRUCTED, "Lower cowl support tie brackets on lower mount truss clearing transverse muffler and lower cowling"),
+}
+
+C172P_BATTERY_BAY = {
+    "battery_poh_arm_fwd_firewall": in_claim("battery_poh_arm_fwd_firewall", 5.0, EvidenceStatus.DOCUMENTED, f"C614002-0101 24 V standard battery arm -5.0 in fwd of firewall, 23.2 lb ({_POH6} item C01-R)"),
+    "ext_power_poh_arm_fwd_firewall": in_claim("ext_power_poh_arm_fwd_firewall", 2.6, EvidenceStatus.DOCUMENTED, f"0501104-1 optional ground service plug receptacle arm -2.6 in fwd of firewall, 3.1 lb ({_POH6} item C07-A)"),
+    "battery_len": in_claim("battery_len", 7.15, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V 12-cell manifold battery body length (Textron Aviation G-242 spec)"),
+    "battery_width": in_claim("battery_width", 5.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery body depth/width across 2 cell rows (Textron Aviation G-242 spec)"),
+    "battery_height": in_claim("battery_height", 7.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery overall height incl. manifold cover (Textron Aviation / SkyGeek G-242 spec)"),
+    "battery_center_y": mm_claim("battery_center_y", 352.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline clearing port V-struts, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
+    "battery_base_z": mm_claim("battery_base_z", -260.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
+    "tray_sheet_t": mm_claim("tray_sheet_t", 2.0, EvidenceStatus.ILLUSTRATIVE, f"0553022-1 stamped stainless battery tray wall thickness ({_FIG23A} item 28A)"),
+    "vent_short_len": in_claim("vent_short_len", 2.00, EvidenceStatus.DOCUMENTED, f"S1775-3 upper battery manifold vent tube length 2.00 in ({_FIG96A} item 10)"),
+    "vent_drain_len": in_claim("vent_drain_len", 22.00, EvidenceStatus.DOCUMENTED, f"S1775-3 overboard battery acid drain tube length 22.00 in ({_FIG96A} item 14, Code H for 17274010)"),
+    "vent_tube_od": in_claim("vent_tube_od", 0.50, EvidenceStatus.RECONSTRUCTED, f"S1775-3 acid-resistant vent/drain hose OD ({_FIG96A} items 10/14, MS21919DG13 clamp)"),
+    "contactor_dia": mm_claim("contactor_dia", 56.0, EvidenceStatus.RECONSTRUCTED, f"S2475-1 (White-Rodgers 124-1) master/ext-power & S2443-1 starter contactor can OD ({_FIG96A} items 19A/21/33A, AirPower S2475-2 spec)"),
+    "contactor_height": mm_claim("contactor_height", 74.0, EvidenceStatus.RECONSTRUCTED, f"S2475-1 / S2443-1 contactor body height incl. terminal studs ({_FIG96A} Sheet 3)"),
+    "contactor_row_z": mm_claim("contactor_row_z", 156.0, EvidenceStatus.RECONSTRUCTED, f"Firewall contactor row Z on port-upper firewall above port V-strut and battery ({_FIG96A} Sheet 3, {_D2065} §16-25)"),
+    "ext_power_width": mm_claim("ext_power_width", 78.0, EvidenceStatus.RECONSTRUCTED, f"MS3506-1 (AN2551) 3-pin oval external-power receptacle flange width (Aircraft Spruce MS3506-1 photo, {_D2065} Fig. 16-3 Detail A)"),
+    "ext_power_height": mm_claim("ext_power_height", 44.0, EvidenceStatus.RECONSTRUCTED, f"MS3506-1 oval external-power shroud height (Aircraft Spruce MS3506-1 photo)"),
+    "ext_power_depth": mm_claim("ext_power_depth", 68.0, EvidenceStatus.RECONSTRUCTED, f"MS3506-1 receptacle body length projecting outboard below 0553022-1 battery tray ({_D2065} Fig. 16-3 Detail A)"),
+    "heavy_cable_od": mm_claim("heavy_cable_od", 10.5, EvidenceStatus.RECONSTRUCTED, f"AWG 2-4 insulated starter/battery cables 0570311-PA26/-PA23/-KA12 ({_FIG96A} Code H)"),
+}
+

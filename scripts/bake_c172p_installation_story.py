@@ -234,21 +234,55 @@ def plan_part(p: Part) -> None:
 
     # --- exit path by layer
     L = p.layer
+    if low.startswith("mount__") and "_firewall_mount_" not in low:
+        _plan_mount_part(p, low)
+        return
     if L == "cowling":
-        if low.startswith("cowl__firewall"):
-            p.moves.append(Move((-0.70, 0, 0), *_window("cowling", 0.55, 1.0)))
+        if low.startswith("mount__") and "firewall_mount_bolt" in low:
+            # AN6 mount-to-firewall bolts: their heads are aft of the firewall, so they withdraw
+            # aft along their own axis, ahead of the firewall all the way (farther, earlier).
+            p.moves.append(Move((-1.80, 0, 0), *_window("cowling", 0.60, 0.80)))
+        elif low.startswith("mount__") and ("firewall_mount_nut" in low or "firewall_mount_washer" in low):
+            # Nut and washer off the forward end of the bolt first, then outboard.
+            p.moves.append(Move((0.03, 0, 0), *_window("cowling", 0.45, 0.52)))
+            if cz > 0:
+                p.moves.append(Move((0, _side(cy) * 0.40, 0), *_window("cowling", 0.52, 0.62)))
+            else:  # outboard of the lower lugs is the MS3506-1 receptacle
+                p.moves.append(Move((0, 0, -0.40), *_window("cowling", 0.52, 0.62)))
+        elif low.startswith(("cowl__firewall", "firewall__")):
+            # Far aft (1.6 m), behind where the mount, battery bay and accessories stop.
+            p.moves.append(Move((-1.60, 0, 0), *_window("cowling", 0.75, 1.0)))
         elif cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low:
             p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
             p.moves.append(Move((0, 0, 0.80), *_window("cowling", 0.20, 0.65)))
         else:
             p.moves.append(Move((0, 0, -0.06), *_window("cowling", 0.15, 0.35)))
             p.moves.append(Move((0, 0, -0.80), *_window("cowling", 0.35, 0.80)))
+    elif L == "baffles" and low.startswith("battery__"):
+        # The battery bay (tray, battery, contactors and hoods, receptacle, and the short cables
+        # between them) leaves as one rigid group as soon as the firewall has gone, before the
+        # mount and the lower ignition leads: its parts never move relative to each other, so a
+        # cable cannot pass through a contactor or its hood.
+        p.moves.append(Move((-0.65, 0.30, 0), *_window("baffles", 0.0, 0.30)))
+    elif L == "baffles" and ("0555211-9_baffle_rear_vertical_lh" in low or "ms35489-18_grommet_rear_lh" in low):
+        # Its notch (and the grommet in it) closes round the upper-left isolator stack and truss
+        # cup: it waits until the pilot, the last piece of that stack, has gone.
+        p.moves.append(Move((0, 0, 0.60), *_window("accessories", MOUNT_PILOT[2], 1.0)))
     elif L == "baffles":
         if "intercyl" in low or "inter_cyl" in low or "tie_rod" in low or "0450277" in low:
             p.moves.append(Move((0, 0, -0.65), *_window("baffles", 0.0, 0.8)))
         else:
             p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
             p.moves.append(Move((0, _side(cy) * 0.15, 0), *_window("baffles", 0.15, 1.0)))
+    elif L == "intake_exhaust" and low.startswith("battery__"):
+        # KA12 (starter) and C611503 (alternator B-lead) run below the exhaust risers and intake
+        # flanges: they go first, ahead of both. C611503 goes straight down. KA12 is threaded
+        # between induction pipe #2, the lower harness loop clamp and riser #2: outboard and down
+        # is the least bad straight path, and it still grazes the pipe and clamp (open item).
+        if "ka12" in low:
+            p.moves.append(Move((0, 0.50, -0.30), *_window("intake_exhaust", 0.0, 0.25)))
+        else:
+            p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", 0.0, 0.25)))
     elif L == "intake_exhaust":
         late = low.startswith("exhaust__")
         a, b = (0.0, 0.7) if late else (0.3, 1.0)
@@ -261,7 +295,10 @@ def plan_part(p: Part) -> None:
         else:
             p.moves.append(Move((0, 0, 0.60), *_window("harness_tubing", 0.0, 0.75)))
     elif L == "accessories":
-        if cz > 0.10:
+        if "breather_draft" in low:
+            # Under the truss's arched top tube: up only once the truss has gone.
+            p.moves.append(Move((0, 0, 0.50), *_window("accessories", MOUNT_TRUSS_WINDOW[1], 0.95)))
+        elif cz > 0.10:
             p.moves.append(Move((0, 0, 0.50), *_window("accessories", 0.0, 0.85)))
         elif cx < -0.45:
             p.moves.append(Move((-0.65, 0, 0), *_window("accessories", 0.0, 0.85)))
@@ -290,6 +327,88 @@ def plan_part(p: Part) -> None:
             p.moves.append(Move((0, _side(cy) * 0.45, 0.25), *_window("crankcase", 0.35, 1.0)))
         else:
             p.moves.append(Move((0, _side(cy) * 0.55, 0), *_window("crankcase", 0.2, 1.0)))
+
+
+# The 0551023-1 mount and its four Lord J-9613-49 isolator stacks leave in the accessories stage,
+# after the ignition leads: the leads wrap round behind the isolators to the magnetos, so the truss
+# cannot go aft while they are there. (The lower leads and the long starter and alternator cables
+# also lie on the truss's lower tubes, so they cannot come down cleanly before it goes either; that
+# circle is an open item, see the C172P firewall/mount dossier, PR #63 review fixes.)
+# Each truss cup is captive between an isolator's forward and aft bonded plates, and the four ear
+# axes are canted differently, so no straight move clears a stack that is still in the crankcase
+# ear. What passes through the ear comes out along the ear axis first; the rest of each stack never
+# moves relative to the truss and rides out with it; the pilot, which sits in the ear's counterbore
+# behind the forward plate, follows along its axis once the truss has gone:
+#   forward nut and washer        off the bolt (along the axis, toward the engine), then wait
+#   AN7 bolt, snubber, spacer      out along the axis, away from the engine, then with the truss
+#   aft half, forward body and plate, ground strap   with the truss
+#   pilot                          out along the axis, then aft, short of where the truss stops
+MOUNT_STAGE = "accessories"
+MOUNT_TRUSS_MOVE = (-0.70, 0.0, 0.0)
+MOUNT_TRUSS_WINDOW = (0.30, 0.62)
+MOUNT_RIDES_WITH_TRUSS = (
+    "isolator_aft_elastomer_pad_",
+    "isolator_aft_plate_",
+    "isolator_aft_elastomer_body_",
+    "isolator_fwd_elastomer_body_",
+    "isolator_fwd_plate_",
+    "ground_strap",
+    "engine_mount_truss",
+)
+MOUNT_AXIAL: tuple[tuple[str, float, float, float], ...] = (
+    # (label key, metres along the ear axis away from the engine, window); outside in
+    ("an7-45a_engine_mount_bolt_", 0.32, 0.06, 0.16),
+    ("s1450-7n32-125_snubber_washer_aft_", 0.30, 0.14, 0.22),
+    ("spacer_sleeve_", 0.28, 0.20, 0.30),
+)
+MOUNT_NUT_OFF = (0.012, 0.00, 0.04)     # along the axis toward the engine: clear of the bolt tip
+MOUNT_PILOT = (0.12, 0.62, 0.70)        # along the axis, after the truss
+MOUNT_PILOT_AWAY = (-0.40, 0.70, 0.85)  # then aft, stopping short of the parked truss
+
+
+def _ear_for(low: str):
+    for ear in D2J_I.DYNAFOCAL_EARS:
+        if low.endswith("_" + ear.name):
+            return ear
+    raise ValueError(f"no dynafocal ear named in {low!r}")
+
+
+# Once off the bolt, the forward nut and washer go 1 m outboard, beyond where the cylinders and
+# crankcase halves stop. (x, outboard, z) in metres. Straight up or down hits the pushrod shrouds,
+# sump and crankcase.
+MOUNT_NUT_AWAY = (0.0, 1.0, -0.05)
+MOUNT_NUT_AWAY_WINDOW = (0.16, 0.30)   # after the bolt has gone: outboard has a component back along the axis
+
+
+def _plan_mount_part(p: Part, low: str) -> None:
+    """Exit path of a `Mount__` part in `MOUNT_STAGE` (see the notes above)."""
+    def w(a: float, b: float) -> tuple[float, float]:
+        return _window(MOUNT_STAGE, a, b)
+
+    truss = Move(MOUNT_TRUSS_MOVE, *w(*MOUNT_TRUSS_WINDOW))
+    if any(k in low for k in MOUNT_RIDES_WITH_TRUSS):
+        p.moves.append(truss)
+        return
+    ear = _ear_for(low)
+    aft = tuple(-c for c in ear.axis)            # unit, along the ear axis away from the engine
+    if "ms20365-720c_engine_mount_nut_" in low or "nas1149f0732p_washer_fwd_" in low:
+        d, a, b = MOUNT_NUT_OFF
+        p.moves.append(Move(tuple(d * c for c in ear.axis), *w(a, b)))
+        x, out, z = MOUNT_NUT_AWAY
+        p.moves.append(Move((x, out * ear.sign_y, z), *w(*MOUNT_NUT_AWAY_WINDOW)))
+        return
+    for key, dist, a, b in MOUNT_AXIAL:
+        if key in low:
+            p.moves.append(Move(tuple(dist * c for c in aft), *w(a, b)))
+            p.moves.append(truss)
+            return
+    if "isolator_fwd_elastomer_pilot_" in low:
+        d, a, b = MOUNT_PILOT
+        p.moves.append(Move(tuple(d * c for c in aft), *w(a, b)))
+        dx, a, b = MOUNT_PILOT_AWAY
+        p.moves.append(Move((dx, 0, 0), *w(a, b)))
+        return
+    raise ValueError(f"no exit path for mount part {p.name!r}")
 
 
 def _nearest_cylinder(x_m: float) -> int:

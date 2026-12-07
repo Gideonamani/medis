@@ -746,7 +746,8 @@
       "also_at": [],
       "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
       "cited_by": [
-        "studies/engine-mounts/research/01_mount_types.md"
+        "studies/engine-mounts/research/01_mount_types.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md"
       ]
     },
     {
@@ -755,7 +756,7 @@
       "title": "Cessna 172 Series Illustrated Parts Catalog, Figure 68C excerpt",
       "publisher": "Cessna",
       "kind": "airframe-parts-catalog",
-      "edition": "P696-12, 1975–1986",
+      "edition": "P696-12, 1975\u20131986",
       "applicability": "Serial 17274010, stock 172P carbureted induction and exhaust",
       "purpose": "Identifies the airbox, selector, early filter cover and adapter, shroud and flexible duct, including serial effectivity.",
       "supports": [
@@ -764,7 +765,7 @@
       "source": {
         "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
         "retrieved": "2026-12-02",
-        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 403–407."
+        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 403\u2013407."
       },
       "file": {
         "name": "Cessna_P696-12_Figure_68C.pdf",
@@ -779,7 +780,7 @@
       "also_at": [
         {
           "drive_id": "182yt79Gb_uPxz9STXYTuYZDYLuFKRA1y",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_P696-12_Figure_68C.pdf"
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_P696-12_Figure_68C.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -787,7 +788,8 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md"
       ]
     },
     {
@@ -796,7 +798,7 @@
       "title": "Cessna 172 Series Service Manual, induction and carb heat excerpt",
       "publisher": "Cessna",
       "kind": "airframe-maintenance-manual",
-      "edition": "D2065-3-13, 1977–1986",
+      "edition": "D2065-3-13, 1977\u20131986",
       "applicability": "C172P induction service and carb heat on the No. 3 exhaust riser",
       "purpose": "Establishes the selector function, filter service and trim procedures, and the distinction between the carb and cabin heat shrouds.",
       "supports": [
@@ -805,7 +807,7 @@
       "source": {
         "download_url": "https://intaerotechamt.com/Cessna/C172_7786_SM.pdf",
         "retrieved": "2026-12-02",
-        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 290–293 and 305–306."
+        "provenance": "Third-party scan mirror. Archived extract contains PDF pages 290\u2013293 and 305\u2013306."
       },
       "file": {
         "name": "Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf",
@@ -820,7 +822,7 @@
       "also_at": [
         {
           "drive_id": "12Qm2jF1mF5dQoTKNLa7L-Jkwz9r9NK73",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -846,7 +848,7 @@
       "source": {
         "download_url": "https://www.cpaviation.com/images/downloads/Cessna%20172P.pdf",
         "retrieved": "2026-12-02",
-        "provenance": "CP Aviation scan. Archived extract contains PDF pages 117–119."
+        "provenance": "CP Aviation scan. Archived extract contains PDF pages 117\u2013119."
       },
       "file": {
         "name": "Cessna_172P_POH_Equipment_List.pdf",
@@ -861,7 +863,7 @@
       "also_at": [
         {
           "drive_id": "1tt3Lqp-91RQ-syxxYTaTeeMYKua8QkKa",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_172P_POH_Equipment_List.pdf"
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_172P_POH_Equipment_List.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -900,7 +902,7 @@
       "also_at": [
         {
           "drive_id": "1lSV4R30tde2U0hAHbkYKV8uOzEe1Z7sp",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/C172P_17274010_Induction_Components/Research/C172P_Induction_Reference_Photos.zip"
+          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/C172P_Induction_Reference_Photos.zip"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -924,7 +926,7 @@
       "source": {
         "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
         "retrieved": "2026-12-04",
-        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 376–378 and 381–383, printed pp. 358–360 and 364–366."
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 376\u2013378 and 381\u2013383, printed pp. 358\u2013360 and 364\u2013366."
       },
       "file": {
         "name": "Cessna P696-12 - Early 172P cowling - Figures 66A and 67A.pdf",
@@ -956,7 +958,7 @@
       "source": {
         "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
         "retrieved": "2026-12-04",
-        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 425–427, printed pp. 408–410."
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. PDF pages 425\u2013427, printed pp. 408\u2013410."
       },
       "file": {
         "name": "Cessna P696-12 - 172P engine baffles - Figure 71B.pdf",
@@ -1021,7 +1023,7 @@
       "source": {
         "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
         "retrieved": "2026-12-05",
-        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Excerpt: PDF page 1 (title), PDF pages 367–368 (printed pp. 348–349). Full mirror file 18,582,241 bytes, SHA-256 e316cce3a144e0b35fb2d3d20825705b9620c5fc4200e45e10fde64f773578a7."
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Excerpt: PDF page 1 (title), PDF pages 367\u2013368 (printed pp. 348\u2013349). Full mirror file 18,582,241 bytes, SHA-256 e316cce3a144e0b35fb2d3d20825705b9620c5fc4200e45e10fde64f773578a7."
       },
       "file": {
         "name": "Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf",
@@ -1045,15 +1047,15 @@
       "publisher": "Cessna",
       "kind": "service-bulletin",
       "edition": "28 January 2008",
-      "applicability": "similar-model (172R/172S/182/206 family reference; used for Cessna's published nose-cap to aft-spinner-bulkhead gap 0.50–0.60 in where 172P D2065-3-13 Fig. 11-1 gives no gap dimension)",
-      "purpose": "Documents Cessna's 0.50–0.60 inch (12.70–15.24 mm) nose-cap to aft-spinner-bulkhead clearance requirement and spacer centering in the nosebowl opening (Fig. 3 Sheet 3 Detail C, p. 30), supporting moving the 172P cowling nose_x forward to +103.0 mm.",
+      "applicability": "similar-model (172R/172S/182/206 family reference; used for Cessna's published nose-cap to aft-spinner-bulkhead gap 0.50\u20130.60 in where 172P D2065-3-13 Fig. 11-1 gives no gap dimension)",
+      "purpose": "Documents Cessna's 0.50\u20130.60 inch (12.70\u201315.24 mm) nose-cap to aft-spinner-bulkhead clearance requirement and spacer centering in the nosebowl opening (Fig. 3 Sheet 3 Detail C, p. 30), supporting moving the 172P cowling nose_x forward to +103.0 mm.",
       "supports": [
         "c172p_17274010_lycoming_o320_d2j"
       ],
       "source": {
         "download_url": "https://media.mcfarlaneaviation.com/documents/sb08-53-01.pdf",
         "retrieved": "2026-12-05",
-        "provenance": "McFarlane Aviation document mirror of Cessna SB08-53-01 (28 Jan 2008, 36 pages); Fig. 2 and Fig. 3 Sheets 1–4 (pp. 27–31) rendered and inspected."
+        "provenance": "McFarlane Aviation document mirror of Cessna SB08-53-01 (28 Jan 2008, 36 pages); Fig. 2 and Fig. 3 Sheets 1\u20134 (pp. 27\u201331) rendered and inspected."
       },
       "file": {
         "name": "Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf",
@@ -1080,7 +1082,7 @@
       "kind": "type-certificate-data-sheet",
       "edition": "Revision 18, 9 June 2011",
       "applicability": "exact-model (Model PA-30 with IO-320-B1A and Hartzell HC-E2YL-2BS / 7663-4 propellers)",
-      "purpose": "Certificated propeller hub and blade models, 72–70 in diameter limits, 78 deg high / 12 deg low pitch at 30 in station, F-6-3 governor models, and airplane datum for PA-30 serial 30-1231.",
+      "purpose": "Certificated propeller hub and blade models, 72\u201370 in diameter limits, 78 deg high / 12 deg low pitch at 30 in station, F-6-3 governor models, and airplane datum for PA-30 serial 30-1231.",
       "supports": [
         "pa30_30-1231_left_lycoming_io320_b1a"
       ],
@@ -1121,7 +1123,7 @@
       "source": {
         "download_url": "https://docs.northeastcomanche.org/piper/753_646-twin_comanche_parts_catalog-rev_198209.pdf",
         "retrieved": "2026-12-06",
-        "provenance": "Piper Parts Catalog 753-646 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1 and 218–235 via qpdf."
+        "provenance": "Piper Parts Catalog 753-646 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1 and 218\u2013235 via qpdf."
       },
       "file": {
         "name": "Piper_753-646_IPC_1982_Figs_35_35A_36_Powerplant_Propeller_Nacelle.pdf",
@@ -1154,7 +1156,7 @@
       "source": {
         "download_url": "https://docs.northeastcomanche.org/piper/753_645-twin_comanche_service_manual-rev_19981001.pdf",
         "retrieved": "2026-12-06",
-        "provenance": "Piper Service Manual 753-645 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1, 21–39 and 331–348 via qpdf."
+        "provenance": "Piper Service Manual 753-645 mirrored by Northeast Comanche Tribe; excerpted PDF pages 1, 21\u201339 and 331\u2013348 via qpdf."
       },
       "file": {
         "name": "Piper_753-645_SM_1998_Sec2_Sec8_Dimensions_Propeller_Cowling.pdf",
@@ -1277,14 +1279,14 @@
       "kind": "accessory-manual",
       "edition": "Revision 82, November 2022",
       "applicability": "exact-installation (IDS 802 & 803: Piper PA-30 / IO-320-B1A)",
-      "purpose": "Documents exact Hartzell PA-30 application setup: HC-E2YL-2BS(F)/F7663-4, 72–70 in diameter, 12.0 deg low / 17.5 deg startlock / 78.0 deg feather at 30 in radius, A-2476-8 spinner mounting kit, 2x A-2247-1 studs and 4x B-6489-25 bolts.",
+      "purpose": "Documents exact Hartzell PA-30 application setup: HC-E2YL-2BS(F)/F7663-4, 72\u201370 in diameter, 12.0 deg low / 17.5 deg startlock / 78.0 deg feather at 30 in radius, A-2476-8 spinner mounting kit, 2x A-2247-1 studs and 4x B-6489-25 bolts.",
       "supports": [
         "pa30_30-1231_left_lycoming_io320_b1a"
       ],
       "source": {
         "download_url": "https://intaerotechamt.com/Props/159.pdf",
         "retrieved": "2026-12-06",
-        "provenance": "Hartzell Application Guide 159 Rev. 82 mirrored by IntAeroTech AMT; excerpted cover and PA-30/PA-39 IDS pages (PDF pp. 1, 1326–1330) via qpdf."
+        "provenance": "Hartzell Application Guide 159 Rev. 82 mirrored by IntAeroTech AMT; excerpted cover and PA-30/PA-39 IDS pages (PDF pp. 1, 1326\u20131330) via qpdf."
       },
       "file": {
         "name": "Hartzell_Manual_159_Rev82_Piper_PA30_PA39_Excerpt.pdf",
@@ -1300,6 +1302,170 @@
       "cited_by": [
         "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
         "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-firewall-ng-23a-27a-28-37",
+      "doc_no": "P696-12 Figures 23A, 27A, 28, 37",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, firewall, nose-gear trunnion, and battery tray excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Exact serial 17274010: Fig. 23A (17272885 & on, Code C), Fig. 27A (17274010 & on), Fig. 28, Fig. 37",
+      "purpose": "Identifies the 0553006-207 firewall bulkhead, 0513109-4 lower tunnel pan, perimeter cowl shock-mount brackets, firewall-mounted 0543013-1 upper and 0543016-1 lower nose-gear fittings, and 0553022-1 open battery tray.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Extracted 12-page PDF covering title page plus Fig. 23A (pp. 107\u2013109), Fig. 27A (pp. 129\u2013132), Fig. 28 (p. 133), and Fig. 37 (pp. 158\u2013159)."
+      },
+      "file": {
+        "name": "Cessna_P696-12_Fig23A_27A_28_37_Firewall_NoseGear_BatteryTray.pdf",
+        "bytes": 286458,
+        "pages": 12,
+        "sha256": "8dc25f6ca111e93c7395f0f269edd78345283ece83cec36481f80bed235b7c58"
+      },
+      "drive": {
+        "id": "1v7zbJzDhXvykqH-HPLFpa5Q17NZB5GM-",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig23A_27A_28_37_Firewall_NoseGear_BatteryTray.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (286,458 B) and SHA-256 verified against local extract; figures visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-p696-12-electrical-96a",
+      "doc_no": "P696-12 Figure 96A",
+      "title": "Cessna Model 172 Series Illustrated Parts Catalog, 24-volt firewall electrical & battery installation excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "1 August 1996",
+      "applicability": "Exact serial 17274010 (Fig. 96A Codes A, E, G, H, P, U, V)",
+      "purpose": "Documents the C614002-0101 24 V manifold battery, 0935 hold-down cover, S1775-3 vent/drain tubes, S2475-1 master/external-power contactors, S2443-1 starter contactor, 0712765-3 covers, 0712031-1 fuse bracket, and Code H heavy starter/ground cables.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/Cessna-172-1975-1986-compressed-1.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Manufacturer IPC mirrored by Thrust Institute. Extracted 8-page PDF covering title page plus Fig. 96A Sheets & tables (printed pp. 523\u2013529)."
+      },
+      "file": {
+        "name": "Cessna_P696-12_Fig96A_Electrical_24V_Battery_Contactors.pdf",
+        "bytes": 233479,
+        "pages": 8,
+        "sha256": "6976a5f35e2bf6f9551e6c4de25f0defb26b6f808364517024f07982a370a84a"
+      },
+      "drive": {
+        "id": "1t6lpbqIsO7ajMOfgdtIOvMq6gvhOyOsx",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig96A_Electrical_24V_Battery_Contactors.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (233,479 B) and SHA-256 verified against local extract; Sheet 3 and parts tables visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-d2065-3-13-mount-ng-battery",
+      "doc_no": "D2065-3-13 \u00a7\u00a75, 11, 11A, 16",
+      "title": "Cessna 172 Series Service Manual, nose gear, engine mount, shock mounts, battery & ground service excerpt",
+      "publisher": "Cessna",
+      "kind": "airframe-maintenance-manual",
+      "edition": "D2065-3-13, 1977\u20131986 (incl. Rev 3 / TR-4 1996)",
+      "applicability": "Cessna 172P (1981 & on, serial 17274010)",
+      "purpose": "Establishes firewall-mounted nose-gear upper/lower trunnion attachment (Fig. 5-7), engine-mount/isolator stackup and bolt torques (Fig. 11-2, 11A-1), discontinuation of the enclosed battery box after 17272884 (\u00a716-20), and 1981 ground service receptacle Detail A (Fig. 16-3).",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://intaerotechamt.com/Cessna/C172_7786_SM.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "Third-party scan mirror of D2065-3-13. Extracted 17-page PDF covering title page, \u00a75 nose gear (pp. 5-21\u20135-23), \u00a711 engine mount & Fig. 11-2 (pp. 11-1\u201311-12), \u00a711A Fig. 11A-1 shock mounts, and \u00a716 battery/contactors/Fig. 16-3."
+      },
+      "file": {
+        "name": "Cessna_D2065-3-13_Mount_NoseGear_Battery_ExtPower.pdf",
+        "bytes": 2168926,
+        "pages": 17,
+        "sha256": "4296573c9be74d2c92a2a9e684691d234ec5946a5afc0eaea4942c1770432673"
+      },
+      "drive": {
+        "id": "1wslb1eQwQkU0D7a-Dko-K-Or2UKC6qvL",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Mount_NoseGear_Battery_ExtPower.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (2,168,926 B) and SHA-256 verified against local extract; key diagrams visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-172p-poh-sec6-arms",
+      "doc_no": "172P POH Sec. 6 pp. 6-16\u20136-17",
+      "title": "Cessna 172P POH Section 6 Equipment List (Powerplant & Electrical Arms)",
+      "publisher": "Cessna",
+      "kind": "operator-manual",
+      "edition": "12 May 1981",
+      "applicability": "Exact model Cessna 172P standard and optional firewall-forward equipment",
+      "purpose": "Documents exact longitudinal arms forward of the firewall datum for the C614002-0101 24 V battery (-5.0 in, 23.2 lb) and optional 0501104-1 ground service plug receptacle (-2.6 in, 3.1 lb) alongside the O-320-D2J engine (-19.6 in) and oil cooler (-11.7 in).",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "download_url": "https://www.cpaviation.com/images/downloads/Cessna%20172P.pdf",
+        "retrieved": "2026-12-06",
+        "provenance": "CP Aviation scan of 1981 Cessna 172P POH; extracted 2-page PDF of printed pp. 6-16 and 6-17."
+      },
+      "file": {
+        "name": "Cessna_172P_POH_Sec6_p6-16_6-17_Powerplant_Electrical_Arms.pdf",
+        "bytes": 50603,
+        "pages": 2,
+        "sha256": "f58374e8d8c33587d632f4af64db0b556e5b0941d197aea139e1444183d336fe"
+      },
+      "drive": {
+        "id": "1zamA0h-cNtF-H6LrJSVsI7eKfCUEREAO",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Sec6_p6-16_6-17_Powerplant_Electrical_Arms.pdf"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (50,603 B) and SHA-256 verified; both pages rendered at 150 DPI and read.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "cessna-172p-firewall-mount-battery-photos",
+      "doc_no": "172P firewall/mount/battery photos",
+      "title": "Cessna 172P 0551023-1 mount, Lord J-9613-49, 0543013-1 nose-gear fitting, Gill G-242 & MS3506-1 hardware photo set",
+      "publisher": "FCA Air Parts, AWI, PlaneExhaust, BAS Part Sales, Aircraft Spruce",
+      "kind": "photo-set",
+      "edition": "Reference photos retrieved December 2026",
+      "applicability": "Exact part numbers 0551023-1, J-9613-49, 0543013-1, G-242, MS3506-1 for Cessna 172P (17274010)",
+      "purpose": "Establishes the real 3D tube topology of the 0551023-1 engine mount (arched upper bridge, twin side arcs, V-struts, lower tie bar), Lord J-9613-49 bonded-sandwich geometry, 0543013-1 firewall trunnion saddle, Gill G-242 12-cell layout, and MS3506-1 receptacle housing.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": "https://flyingcolorsairparts.com/motor-mounts/",
+        "retrieved": "2026-12-06",
+        "provenance": "Curated 7-image ZIP of exact-P/N OEM/PMA hardware photos from FCA Air Parts (0551023-1), AWI (0551023-1), PlaneExhaust (0551023-1), BAS Part Sales (0543013-1), and Aircraft Spruce (J-9613-49, Gill G-242, MS3506-1)."
+      },
+      "file": {
+        "name": "C172P_Firewall_Mount_Battery_Reference_Photos.zip",
+        "bytes": 990304,
+        "sha256": "0adff6bb0b91ab4127888137d044b86bdcf2eec7b430c6139a48cb2b1d084eea"
+      },
+      "drive": {
+        "id": "116uBQ2XeyVNUgsut-lXheqq3ewnNnhbY",
+        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/C172P_Firewall_Mount_Battery_Reference_Photos.zip"
+      },
+      "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (990,304 B) and SHA-256 verified; every photo visually inspected.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     }
   ]
