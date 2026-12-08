@@ -39,7 +39,7 @@ from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
 )
 from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
 from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly, slick_4373
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
 from powerplants.geometry import round_tube, styled, sweep
@@ -289,34 +289,114 @@ def build_oil_drainback_tubes() -> list[bd.Solid]:
     return parts
 
 
+def harness_lead_routes():
+    """(cylinder, upper, wire) for the eight D2J leads, magneto tower to plug terminal (#70).
+
+    Waypoints from `engines/lycoming_o320_d2j/harness_routes.py` (standard Lycoming wiring diagram,
+    routed through the C172P bay), rounded into fixed-radius bends.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
+
+    out = []
+    for (number, upper), pts in sorted(HR.ROUTES.items(), key=lambda kv: (not kv[0][1], kv[0][0])):
+        pts = [bd.Vector(*p) for p in pts]
+        if upper:
+            _, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1))
+            arrival = -approach
+        else:
+            arrival = -bd.Vector(*HR.elbow_axis(number))
+        out.append((number, upper, _filleted_wire(pts, bd.Vector(-1, 0, 0), arrival, bend_r=HR.BEND_R)))
+    return out
+
+
+def harness_plug_elbows_d2j() -> list[bd.Solid]:
+    """Rigid 90 degree terminal elbows on the four lower plugs; the lead arrives level along `elbow_axis`."""
+    elbows = []
+    for number, station in I.CYLINDERS.items():
+        target, approach = _connector(station, cylinder_assembly.spark_connector(-1))
+        end = target + approach * 0.18
+        corner = end + approach * HR.ELBOW_DROP
+        level = -bd.Vector(*HR.elbow_axis(number))
+        body = C.cyl_along(end, corner, HR.ELBOW_OD).fuse(
+            bd.Solid.make_sphere(HR.ELBOW_OD / 2, bd.Plane(corner)),
+            C.cyl_along(corner, corner - level * HR.ELBOW_OD, HR.ELBOW_OD),
+        )
+        elbows.append(styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148"))
+    return elbows
+
+
+def _ring(center: bd.Vector, axis: bd.Vector, length: float, od: float, id_: float) -> bd.Solid:
+    u = axis.normalized()
+    return round_tube(center - u * (length / 2), center + u * (length / 2), od, (od - id_) / 2)
+
+
+def harness_clips() -> list[bd.Solid]:
+    """One-wire clips (01P19762-1-43 bag, LW-16266-25-25) on stays to the crankcase, one per bank and level.
+
+    Each clip rings one lead at `HR.CLIPS[tag]` and its stay runs to the given crankcase foot point.
+    """
+    wires = {(n, up): w for n, up, w in harness_lead_routes()}
+    parts = []
+    for tag, (lead, station, foot) in HR.CLIPS.items():
+        w = wires[lead]
+        target = bd.Vector(*station)
+        u = min((k / 2000 for k in range(2001)), key=lambda q: ((w @ q) - target).length)
+        c, t = w @ u, w % u
+        cushion_id = HR.LEAD_OD + 1.0
+        parts.append(styled(_ring(c, t, 8.0, cushion_id + 3.0, cushion_id), f"Support_{tag}_Harness_loop_clamp_cushion", Palette.RUBBER_HOSE))
+        parts.append(styled(_ring(c, t, 6.0, cushion_id + 5.0, cushion_id + 3.0), f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
+        f = bd.Vector(*foot)
+        tn = t.normalized()
+        r = (f - c) - tn * (f - c).dot(tn)
+        r = r.normalized()
+        # The stay leaves the strap radially (square to the lead) and runs to the foot on the casting surface.
+        start = c + r * ((cushion_id + 5.0) / 2 - 0.4)
+        stay = C.cyl_along(start, f, 5.0)
+        parts.append(styled(stay, f"Support_{tag}_bracket_stay", Palette.MACHINED_ALUMINUM))
+    return parts
+
+
+def harness_cable_plates() -> list[bd.Solid]:
+    """LW-M-2375 two-wire spark-plug cable plates (01P19762-1-43 bag, 2 sets) at the rear-baffle pass-throughs.
+
+    A pair of plates either side of the baffle sheet clamps the bank's two upper leads; each plate has two
+    lead holes. Their use at the C172P rear baffles is `reconstructed` (PC-O-320-D2J Fig. 21 names the part
+    only).
+    """
+    parts = []
+    for bank, (x, y, z) in HR.PASSAGES.items():
+        tag = "R" if bank < 0 else "L"
+        for side, x0 in (("aft", x - 0.05 - 2.0), ("fwd", x + HR.SHEET_T + 0.05)):
+            plate = bd.Pos(x0 + 1.0, y, z) * bd.Box(2.0, 22.0, 30.0)
+            for dz in (-HR.LEAD_PITCH / 2, HR.LEAD_PITCH / 2):
+                plate = plate.cut(C.cyl_x(x0 - 1.0, x0 + 3.0, HR.LEAD_OD + 0.6, y, z + dz))
+            parts.append(styled(plate, f"LW-M-2375_Harness_cable_plate_{tag}_{side}", CLAMP_METAL))
+    return parts
+
+
 @memo
 def build_o320_standalone_harness() -> list[bd.Solid]:
-    """Engine-grounded O-320-D2J ignition harness with 5/8"-24 spark-plug B-nuts & Adel clamps.
+    """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts, clips and cable plates.
 
-    Replaces the floating PA-30 airframe cooling-baffle stays with standalone engine-mounted
-    brackets anchored directly onto the crankcase spine (top leads) and crankcase/sump lower
-    flange (lower leads), centered directly on the actual X=-488 wire bundle coordinates.
+    Standard Lycoming wiring (60297-30 Fig. 5-1): upper leads on the magneto's own bank, lower leads crossed
+    behind the magnetos. Routes from `harness_routes.py`, derived in the C172P (17274010) bay.
     """
-    from powerplants.firewall_forward import harness_plug_elbows, harness_routes
-
     parts: list[bd.Solid] = []
 
     # 1. Swept ignition leads (Slick 4251 towers -> all 8 REM38E plugs)
-    routes = harness_routes(d2j_harness=True, c172_heat_clearance=False)
-    for number, upper, path in routes:
+    for number, upper, path in harness_lead_routes():
         parts.append(
             sweep(
                 f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}",
                 path,
-                6.2,
+                HR.LEAD_OD,
                 0.0,
                 Palette.RUBBER_HOSE,
             )
         )
 
     # 2. Rigid lower spark-plug elbows
-    for _, elbow in harness_plug_elbows(d2j_harness=True, c172_heat_clearance=False):
-        parts.append(elbow)
+    parts.extend(harness_plug_elbows_d2j())
 
     # 3. 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel
     for n, station in I.CYLINDERS.items():
@@ -330,29 +410,9 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
             level = "upper" if side > 0 else "lower"
             parts.append(styled(bnut_cyl.fuse(bnut_hex), f"Harness_bnut_cyl_{n}_{level}", Palette.MACHINED_STEEL))
 
-    # 4. Physically grounded standalone Adel clamp brackets centered directly on the X=-488 wire bundles
-    for bank, tag in ((-1, "R"), (1, "L")):
-        # Upper bundle passes X=-488 at Y=bank*231.5, Z=+151.7 -> stay bolts onto crankcase upper spine (Y=bank*55, Z=+148)
-        top_clamp_pt = bd.Vector(-488.0, bank * 231.5, 151.7)
-        top_case_root = bd.Vector(-488.0, bank * 52.0, 142.0)
-        top_cushion = C.cyl_along(top_clamp_pt - bd.Vector(6.0, 0.0, 0.0), top_clamp_pt + bd.Vector(6.0, 0.0, 0.0), 20.0)
-        top_strap = C.cyl_along(top_clamp_pt - bd.Vector(5.0, 0.0, 0.0), top_clamp_pt + bd.Vector(5.0, 0.0, 0.0), 23.0)
-        top_arm = C.cyl_along(top_case_root, top_clamp_pt, 10.0)
-        top_foot = bd.Pos(-488.0, bank * 52.0, 142.0) * bd.Box(22.0, 18.0, 22.0)
-        parts.append(styled(top_cushion, f"Support_{tag}_top_Harness_loop_clamp_cushion", Palette.RUBBER_HOSE))
-        parts.append(styled(top_strap, f"Support_{tag}_top_Harness_loop_clamp_strap", CLAMP_METAL))
-        parts.append(styled(top_arm.fuse(top_foot), f"Support_{tag}_top_bracket_stay", Palette.MACHINED_ALUMINUM))
-
-        # Lower bundle passes X=-488 at Y=bank*322.8, Z=-151.0 -> stay bolts onto crankcase lower rail (Y=bank*108, Z=-144)
-        low_clamp_pt = bd.Vector(-488.0, bank * 322.8, -151.0)
-        low_case_root = bd.Vector(-488.0, bank * 108.0, -142.0)
-        low_cushion = C.cyl_along(low_clamp_pt - bd.Vector(6.0, 0.0, 0.0), low_clamp_pt + bd.Vector(6.0, 0.0, 0.0), 20.0)
-        low_strap = C.cyl_along(low_clamp_pt - bd.Vector(5.0, 0.0, 0.0), low_clamp_pt + bd.Vector(5.0, 0.0, 0.0), 23.0)
-        low_arm = C.cyl_along(low_case_root, low_clamp_pt, 10.0)
-        low_foot = bd.Pos(-488.0, bank * 108.0, -142.0) * bd.Box(22.0, 18.0, 22.0)
-        parts.append(styled(low_cushion, f"Support_{tag}_lower_Harness_loop_clamp_cushion", Palette.RUBBER_HOSE))
-        parts.append(styled(low_strap, f"Support_{tag}_lower_Harness_loop_clamp_strap", CLAMP_METAL))
-        parts.append(styled(low_arm.fuse(low_foot), f"Support_{tag}_lower_bracket_stay", Palette.MACHINED_ALUMINUM))
+    # 4. Clips on stays to the crankcase, and the rear-baffle cable plates
+    parts.extend(harness_clips())
+    parts.extend(harness_cable_plates())
 
     return parts
 

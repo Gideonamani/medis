@@ -134,27 +134,13 @@ def _build_harness():
 
 
 # Overlaps accepted for now, each with its reason; the check fails on any overlap not listed here. Add an
-# entry only with the owner's agreement and an issue number. The owner agreed on PR #76 to list these 17 so
-# CI tracks new overlaps while they stay open. The harness entries are still a release blocker (#70), not an
-# accepted state. Each entry is printed as KNOWN, and a NOTE appears once it no longer occurs, so remove it then.
+# entry only with the owner's agreement and an issue number. The owner agreed on PR #76 to list 17 so CI
+# tracks new overlaps while they stay open; the 14 ignition-harness entries were cleared by the re-derived
+# harness (#70). Each entry is printed as KNOWN, and a NOTE appears once it no longer occurs, so remove it then.
 KNOWN_OVERLAPS: dict[tuple[str, str], str] = {
     ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "0570311-KA12_Cable_Starter_Contactor_to_MZ6222"): "#77: KA12 forward run grazes riser 2 (37 mm3 at #76)",
     ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "68760_oil_drain_tube_cyl_2"): "#77: engine-model oil-drain tube under the exhaust port flange (138 mm3 at #76)",
     ("1754008-1_Exhaust_Riser_Cyl4_LH_Aft", "68761_oil_drain_tube_cyl_4"): "#77: engine-model oil-drain tube under the exhaust port flange (200 mm3 at #76)",
-    ("1754007-1_Exhaust_Riser_Cyl3_RH_Aft", "Harness_lead_cyl_1_lower"): "#70: ignition harness not yet re-derived (196 mm3 at #76)",
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (161 mm3 at #76)",
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_4_lower"): "#70: ignition harness not yet re-derived (280 mm3 at #76)",
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_1_upper"): "#70: ignition harness not yet re-derived (1176 mm3 at #76)",
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_3_upper"): "#70: ignition harness not yet re-derived (661 mm3 at #76)",
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_2_upper"): "#70: ignition harness not yet re-derived (1121 mm3 at #76)",
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_4_upper"): "#70: ignition harness not yet re-derived (696 mm3 at #76)",
-    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_1_upper"): "#70: ignition harness not yet re-derived (101 mm3 at #76)",
-    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_4_upper"): "#70: ignition harness not yet re-derived (1 mm3 at #76)",
-    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_1_lower"): "#70: ignition harness not yet re-derived (526 mm3 at #76)",
-    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_3_lower"): "#70: ignition harness not yet re-derived (496 mm3 at #76)",
-    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (275 mm3 at #76)",
-    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_4_lower"): "#70: ignition harness not yet re-derived (179 mm3 at #76)",
-    ("MS21919DG12_Breather_Clamp_Upper", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (16 mm3 at #76)",
 }
 
 
