@@ -162,6 +162,13 @@ def riser_3_shroud_pose() -> tuple[bd.Location, bd.Vector, bd.Vector]:
     return loc, pickup_pt, pickup_dir
 
 
+# Spigot tip distance from the shroud surface along each port axis (mm). The hot-air spigot leaves the
+# shroud about 55 deg off its surface normal, so a slipped-on 3 in duct needs a long standoff before its
+# end clears the shroud and the muffler end cap (#67 review follow-up).
+SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 40.0}
+HOT_OUTLET_DIR = (-0.45, -0.25, 0.86)
+
+
 def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
     """Shared world port datums (origin, outward_dir, nominal_id_mm) on the 0554001-9 heater shroud."""
     mx = EX["muffler_x"].value
@@ -173,12 +180,15 @@ def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
     # Fresh-air inlet collar on top-aft-center of shroud (receives inboard S1053K20T18_50 from RH rear baffle)
     fresh_surf = bd.Vector(mx, -16.0, mz) + bd.Vector(-0.36, 0.0, +0.933).normalized() * shroud_r
     fresh_dir = bd.Vector(-0.08, -0.10, +0.99).normalized()
-    fresh_origin = fresh_surf + fresh_dir * 26.0
+    fresh_origin = fresh_surf + fresh_dir * SHROUD_SPIGOT_STANDOFF["fresh_inlet"]
 
     # Hot-air outlet collar on top-aft-starboard of shroud (88 mm from fresh_inlet; feeds diagonal S1053K24T27_00 to 0753011-1)
     hot_surf = bd.Vector(mx, -104.0, mz) + bd.Vector(-0.24, 0.0, +0.971).normalized() * shroud_r
-    hot_dir = bd.Vector(+0.10, -0.78, +0.62).normalized()
-    hot_origin = hot_surf + hot_dir * 40.0
+    # About 20 deg off the shroud surface normal, up and slightly aft and outboard. The earlier
+    # (0.10, -0.78, 0.62) left the surface 55 deg off normal, pointing at the 0551023-1 lower-right
+    # diagonal, so the duct needed a hairpin and its end dug into the shroud (#67 review follow-up).
+    hot_dir = bd.Vector(*HOT_OUTLET_DIR).normalized()
+    hot_origin = hot_surf + hot_dir * SHROUD_SPIGOT_STANDOFF["hot_outlet"]
 
     return {
         "fresh_inlet": (fresh_origin, fresh_dir, fresh_id),
@@ -298,10 +308,14 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
     ports = muffler_shroud_ports()
     collars: list[bd.Shape] = []
     collar_bores: list[bd.Shape] = []
-    for p_origin, p_dir, p_id in ports.values():
-        p_base = p_origin - p_dir * 42.0
-        collars.append(C.cyl_along(p_base, p_origin, p_id + 2.0 * s_wall))
-        collar_bores.append(C.cyl_along(p_base - p_dir * 2.0, p_origin + p_dir * 2.0, p_id))
+    for p_key, (p_origin, p_dir, p_id) in ports.items():
+        # Slip-fit spigot: OD = duct ID - scat_slip_clearance, so the SCAT slides scat_insertion mm over
+        # it under its clamp. It was a butt joint (collar OD = duct OD, duct starting 2 mm past the tip),
+        # which rendered as a hose only touching the collar (#67 review follow-up).
+        p_base = p_origin - p_dir * (SHROUD_SPIGOT_STANDOFF[p_key] + 2.0)
+        spigot_od = p_id - DU["scat_slip_clearance"].value
+        collars.append(C.cyl_along(p_base, p_origin, spigot_od))
+        collar_bores.append(C.cyl_along(p_base - p_dir * 2.0, p_origin + p_dir * 2.0, spigot_od - 2.0 * DU["spigot_wall"].value))
 
     shroud_raw = C.fuse_all([shroud_shell, *collars]).cut(shroud_in, barrel_clear, *collar_bores)
     shroud = single_solid(shroud_raw, "0554001-9_Muffler_Cabin_Heat_Shroud")

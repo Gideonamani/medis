@@ -362,6 +362,9 @@ C172P_DUCTING = {
     "valve_box_w": mm_claim("valve_box_w", 92.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 / 1253032-1 starboard firewall warm-air valve box width along Y ({_FIG74} Detail A Code E, {_D2065} Fig. 14-1)"),
     "valve_box_h": mm_claim("valve_box_h", 86.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box height along Z ({_FIG74} Detail A Code E)"),
     "valve_box_depth": mm_claim("valve_box_depth", 78.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box forward projection from firewall ({_FIG74} Detail A Code E)"),
+    "scat_slip_clearance": mm_claim("scat_slip_clearance", 0.6, EvidenceStatus.ILLUSTRATIVE, f"Diametral clearance of a sheet-metal duct spigot inside the nominal SCAT ID (S1053K20T / S1053K24T slip-on fit, {_FIG74} items 13/19)"),
+    "scat_insertion": mm_claim("scat_insertion", 28.0, EvidenceStatus.ILLUSTRATIVE, f"Length a SCAT duct end overlaps its spigot under the S1891-48 clamp ({_FIG74} items 13/19)"),
+    "spigot_wall": mm_claim("spigot_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Sheet-metal wall of the 0554001-9 shroud, 0555309-1 baffle and 0753011-1 valve-box duct spigots ({_FIG74})"),
     "blast_tube_od": in_claim("blast_tube_od", 0.75, EvidenceStatus.ILLUSTRATIVE, "Accessory cooling blast tube OD feeding rear baffle plenum air to ALX-8403 alternator & Slick 4251 magnetos"),
 }
 
