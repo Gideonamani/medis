@@ -40,7 +40,7 @@ REDESIGNED = (
     "Ducting__S1053K24T27_00", "Ducting__S1053K20T18_50", "Ducting__S1891-48_Cabin", "Ducting__MS21919DG48_Cabin",
     "Ducting__0753011-1", "Ducting__1253037-1", "Ducting__0555309", "Exhaust__0554001-9",
 )
-REGION = ((-800.0, -470.0, -500.0), (-300.0, 200.0, 220.0))
+REGION = ((-800.0, -470.0, -500.0), (-300.0, 470.0, 220.0))
 
 
 def unit(v):
@@ -89,28 +89,17 @@ def shroud_mesh():
     return mesh_from_shape(C.cyl_along(bd.Vector(mx, -span, mz), bd.Vector(mx, span, mz), 2 * r), 1.0)
 
 
-def valve_box(collar: str):
-    """Valve-box body (as an obstacle mesh) and its collar port for a collar orientation."""
-    import build123d as bd
+def valve_box(collar: str = "model"):
+    """Valve-box body (obstacle mesh) and its collar port, taken from the model itself.
 
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
-    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
-    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_FIREWALL as FW
+    `c172p_ducting._valve_box_inlet_datum` and `_build_cabin_heat_valve_box` are the single source, so the
+    router and the model cannot disagree about where the collar is. `collar` is kept for older callers.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_ducting as D
 
-    x_base = FIREWALL_FWD_X + 28.6
-    y_box, z_box = -215.0, FW["heater_duct_z"].value
-    w, h = DU["valve_box_w"].value, DU["valve_box_h"].value
-    body = bd.Pos(x_base + 20.0, y_box, z_box) * bd.Box(40.0, w, h)
-    cx = x_base + 22.0
-    axis = {"down": (0.0, 0.0, -1.0), "down_inboard": tuple(unit((0.0, 0.7, -0.7))), "inboard": (0.0, 1.0, 0.0)}[collar]
-    if collar == "down":
-        face = np.array([cx, y_box, z_box - h / 2])
-    elif collar == "inboard":
-        face = np.array([cx, y_box + w / 2, z_box])
-    else:
-        face = np.array([cx, y_box + w / 2 - 12.0, z_box - h / 2 + 12.0])
-    tip = face + np.array(axis) * 30.0
-    return mesh_from_shape(body, 0.5), Port(tuple(tip), axis)
+    box = [s for s in D._build_cabin_heat_valve_box() if s.label.startswith("0753011")][0]
+    tip, axis = D._valve_box_inlet_datum()
+    return mesh_from_shape(box, 0.5), Port((tip.X, tip.Y, tip.Z), (axis.X, axis.Y, axis.Z))
 
 
 def baffle_port():

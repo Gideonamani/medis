@@ -22,6 +22,8 @@ Coordinates: millimetres, +X forward, +Y port (left), +Z up.
 
 from __future__ import annotations
 
+import math
+
 import build123d as bd
 from cad import model
 from cad.build123d import memo
@@ -37,6 +39,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
     muffler_shroud_ports,
     riser_3_shroud_pose,
 )
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_FIREWALL as FW
@@ -60,66 +63,114 @@ def _clamp_band(name: str, origin: bd.Vector, axis: bd.Vector, od: float) -> bd.
     return styled(single_solid(band, name), name, CLAMP_STEEL)
 
 
-# Spigot tip distance along its axis from the point where the axis leaves the hood centre (mm). The axis
-# is 44 deg off the hood face normal, so the slipped-on duct end needs this reach to clear the hood.
-VALVE_BOX_SPIGOT_REACH = 65.0
-
-# Straight run of the hot-air duct beyond the shroud outlet and valve-box spigot tips before its two
-# bends (mm), set so both bends stay at or above the 40.1 mm tube radius and clear the mount.
-HOT_DUCT_LEGS = (40.0, 60.0)
+def _valve_box_geometry() -> dict[str, float]:
+    x_fw = FIREWALL_FWD_X
+    return {
+        "x_base": x_fw + 28.6,  # seat flange against the 1253031-3 adapter (X_max = x_fw + 28.0)
+        "y_box": -215.0,  # aligned with 1253031-3_Heater_Hose_Adapter_1 in c172p_firewall.py
+        "z_box": FW["heater_duct_z"].value,
+        "w": DU["valve_box_w"].value,
+        "h": DU["valve_box_h"].value,
+        "depth": DU["valve_box_depth"].value,
+    }
 
 
 def _valve_box_inlet_datum() -> tuple[bd.Vector, bd.Vector]:
-    """Return (inlet_tip, outward_dir) of the 0753011-1 starboard firewall warm-air valve box."""
-    x_fw = FIREWALL_FWD_X
-    y_box = -215.0  # aligned with 1253031-3_Heater_Hose_Adapter_1 in c172p_firewall.py
-    z_box = FW["heater_duct_z"].value  # -115.0 mm
-    depth = DU["valve_box_depth"].value  # 78.0 mm
-    # Valve box sits immediately ahead of 1253031-3 adapter (X_max = x_fw + 28.0 = -762.5 mm)
-    x_base = x_fw + 28.6
-    # Forward, inboard and down toward the shroud outlet, 32 deg off the hood face normal (was
-    # (0.72, -0.52, -0.46), 44 deg off normal and aimed outboard, away from the outlet).
-    inlet_dir = bd.Vector(0.85, 0.25, -0.46).normalized()
-    # The spigot axis leaves the hood at its centre height: from z_box - 12 its lower rim ran out of the
-    # 76 mm hood and the spigot only half met the box (#67 review follow-up).
-    inlet_tip = bd.Vector(x_base + depth * 0.45, y_box, z_box) + inlet_dir * VALVE_BOX_SPIGOT_REACH
-    return inlet_tip, inlet_dir
+    """Return (spigot_tip, outward_axis) of the 0753011-1 valve body's hose collar.
+
+    D2065-3-13 Fig. 14-1 Detail A (17267585 thru 17275034): the valve body is a hood whose rectangular
+    opening mates to the seat on the firewall, and the round hose collar is on its end face, axis
+    parallel to the firewall. Here the collar is on the inboard end face, toward the duct's approach.
+    """
+    g = _valve_box_geometry()
+    x_c = g["x_base"] + 4.0 + 0.5 * _hood_depth(g)
+    if VALVE_COLLAR_FACE == "inboard":
+        face = bd.Vector(x_c, g["y_box"] + 0.5 * (g["w"] - 10.0), g["z_box"])
+        axis = bd.Vector(0.0, 1.0, 0.0)
+    elif VALVE_COLLAR_FACE == "down":  # bottom end face
+        face = bd.Vector(x_c, g["y_box"], g["z_box"] - 0.5 * _hood_height(g))
+        axis = bd.Vector(0.0, 0.0, -1.0)
+    else:  # "inboard_down": lower inboard corner, 45 deg, still parallel to the firewall
+        axis = bd.Vector(0.0, 1.0, -1.0).normalized()
+        half = min(0.5 * (g["w"] - 10.0), 0.5 * _hood_height(g))
+        face = bd.Vector(x_c, g["y_box"], g["z_box"]) + axis * (half * math.sqrt(2.0) * 0.85)
+    return face + axis * VALVE_COLLAR_REACH, axis
+
+
+def _hood_depth(g: dict[str, float]) -> float:
+    """Hood projection from the seat flange (X): `valve_box_depth - 4`, or deeper when the collar is on the
+    bottom face, so the hood stands 4 mm proud of the collar fore and aft."""
+    spigot_od = DU["cabin_hot_duct_id"].value - DU["scat_slip_clearance"].value
+    base = g["depth"] - 4.0
+    return max(base, spigot_od + 8.0) if VALVE_COLLAR_FACE in ("down", "inboard_down") else base
+
+
+def _hood_height(g: dict[str, float]) -> float:
+    # At least 4 mm proud of the collar on each side: at h - 10 = 76 mm the hood was within 0.2 mm of
+    # the 75.6 mm collar and OCCT dropped the collar from the fuse.
+    spigot_od = DU["cabin_hot_duct_id"].value - DU["scat_slip_clearance"].value
+    return max(g["h"] - 10.0, spigot_od + 8.0)
+
+
+# The fresh-air inlet spigot leaves the shroud 20 deg off normal under the sump, so a full-length slip
+# overlap puts the duct end into the shroud; this end overlaps less (mm, illustrative).
+FRESH_SHROUD_INSERTION = 12.0
+
+# Collar tip distance beyond the hood face (mm, illustrative) and which end face carries the collar.
+# Both faces keep the collar axis parallel to the firewall (Fig. 14-1 Detail A).
+VALVE_COLLAR_REACH = 40.0
+VALVE_COLLAR_FACE = "inboard"
 
 
 @memo
 def _build_cabin_heat_valve_box() -> list[bd.Solid]:
-    """Build 0753011-1 starboard firewall warm-air valve box (P696-12 Fig. 74 Detail A Code E)."""
-    x_fw = FIREWALL_FWD_X
-    y_box = -215.0
-    z_box = FW["heater_duct_z"].value
-    w = DU["valve_box_w"].value
-    h = DU["valve_box_h"].value
-    depth = DU["valve_box_depth"].value
+    """Build 0753011-1 starboard firewall warm-air valve box (P696-12 Fig. 74 Detail A, D2065-3-13 Fig. 14-1)."""
+    g = _valve_box_geometry()
+    x_base, y_box, z_box, w, h, depth = g["x_base"], g["y_box"], g["z_box"], g["w"], g["h"], g["depth"]
     hot_id = DU["cabin_hot_duct_id"].value  # 76.2 mm (3.00 in)
 
-    x_base = x_fw + 28.6
-    # Rectangular mounting seat flange (0753010-1) + tapered hood body (1253032-1)
+    # Seat flange (0753010-1) and hood (1253032-1) projecting `valve_box_depth` from the firewall, deep
+    # enough to carry the 3 in collar on its end face (#67 review follow-up; it was 36 mm deep).
     flange = bd.Pos(x_base + 2.0, y_box, z_box) * bd.Box(4.0, w, h)
-    hood = bd.Pos(x_base + 4.0 + 18.0, y_box, z_box) * bd.Box(36.0, w - 10.0, h - 10.0)
-    inlet_tip, inlet_dir = _valve_box_inlet_datum()
-    # Slip-fit spigot rooted 40 mm back along its axis, inside the hood, and fused to it, so the hood and
-    # spigot read as one formed part; the bore opens the spigot into the box.
+    tip, axis = _valve_box_inlet_datum()
     spigot_od = hot_id - DU["scat_slip_clearance"].value
-    collar_wall = C.cyl_along(inlet_tip - inlet_dir * (VALVE_BOX_SPIGOT_REACH + 6.0), inlet_tip, spigot_od)
-    spigot_bore = C.cyl_along(inlet_tip - inlet_dir * (VALVE_BOX_SPIGOT_REACH - 4.0), inlet_tip + inlet_dir * 2.0, spigot_od - 2.0 * DU["spigot_wall"].value)
+    hood_h = _hood_height(g)
+    hood_d = _hood_depth(g)
+    hood = bd.Pos(x_base + 4.0 + 0.5 * hood_d, y_box, z_box) * bd.Box(hood_d, w - 10.0, hood_h)
+    centre = bd.Vector(tip.X, y_box, z_box)
+    collar = C.cyl_along(centre, tip, spigot_od)
+    collar_bore = C.cyl_along(tip - axis * (VALVE_COLLAR_REACH + 12.0), tip + axis * 2.0, spigot_od - 2.0 * DU["spigot_wall"].value)
     back_bore = C.cyl_x(x_base - 2.0, x_base + 24.0, 44.0, y_box, z_box)
 
-    box_raw = C.fuse_all([flange, hood, collar_wall]).cut(back_bore, spigot_bore)
+    box_raw = C.fuse_all([flange, hood, collar]).cut(back_bore, collar_bore)
     box = single_solid(box_raw, "0753011-1_Firewall_Cabin_Heat_Valve_Box")
 
-    # External hinged control arm (1253037-1) cleanly outside inboard (+Y) wall of valve box
-    arm = bd.Pos(x_base + 22.0, y_box + w / 2.0 + 7.0, z_box + 8.0) * bd.Box(8.0, 10.0, 34.0)
+    # External control arm (1253037-1) on the outboard end face, clear of the hose collar.
+    arm = bd.Pos(x_base + 22.0, y_box - (w - 10.0) / 2.0 - 5.0, z_box + 8.0) * bd.Box(8.0, 10.0, 34.0)
     arm_s = single_solid(arm, "1253037-1_Cabin_Heat_Valve_Arm")
 
     return [
         styled(box, "0753011-1_Firewall_Cabin_Heat_Valve_Box", VALVE_BOX_METAL),
         styled(arm_s, "1253037-1_Cabin_Heat_Valve_Arm", CADMIUM_GOLD),
     ]
+
+
+def _spline_duct(name: str, points: list[bd.Vector], od: float, wall: float, color: str) -> bd.Solid:
+    """Hollow SCAT duct swept along an interpolating spline, refusing a bend tighter than the duct."""
+    edge = bd.Edge.make_spline(points)
+    samples = [edge @ t for t in [i / 400 for i in range(401)]]
+    tightest = math.inf
+    for a, b, c in zip(samples, samples[1:], samples[2:]):
+        ab, bc, ca = (b - a).length, (c - b).length, (a - c).length
+        cross = (b - a).cross(c - a).length
+        if cross > 1e-9:
+            tightest = min(tightest, ab * bc * ca / (2.0 * cross))
+    if tightest < 0.5 * od:
+        raise ValueError(f"{name}: spline bend radius {tightest:.1f} mm is tighter than the duct radius {0.5 * od:.1f} mm")
+    wire = bd.Wire([edge])
+    plane = bd.Plane(wire @ 0, z_dir=wire % 0)
+    solid = bd.Solid.sweep(bd.Wire.make_circle(0.5 * od, plane), wire, [bd.Wire.make_circle(0.5 * od - wall, plane)])
+    return styled(single_solid(solid, name), name, color)
 
 
 @memo
@@ -202,7 +253,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     # Both ends slide `insertion` mm over their spigots (baffle collar, shroud inlet) instead of butting
     # against the spigot tips (#67 review follow-up).
     p0_fr = bd.Vector(x_baf_aft - 34.0 + insertion, y_baf_port, z_baf_port)
-    p1_fr = fr_world - fr_dir * insertion
+    p1_fr = fr_world - fr_dir * FRESH_SHROUD_INSERTION
     # Clears upper-right isolator & diagonal aft to X=-644, then drops cleanly behind 0555309-1 outboard of right Slick 4251
     # (Y=-192) and forward of the mount cross-tie into the top-aft-center shroud inlet with straight tangent entry
     fr_pts = [
@@ -221,32 +272,31 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     # Clamp bands (4-13 mm along the axis from the point given) sit over the middle of each overlap.
     aft = bd.Vector(-1.0, 0.0, 0.0)
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", bd.Vector(x_baf_aft - 34.0 + insertion / 2.0 + 8.5, y_baf_port, z_baf_port), aft, fr_od))
-    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", fr_world - fr_dir * (insertion / 2.0 + 8.5), fr_dir, fr_od))
+    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", fr_world - fr_dir * (FRESH_SHROUD_INSERTION / 2.0 + 8.5), fr_dir, fr_od))
 
-    # 4. Cabin Heat Hot-Air SCAT Duct (S1053K24T27.00, Fig. 74-13 & Fig. 68C-43, 3.00 in ID)
-    #    From the 0554001-9 shroud outlet (up, slightly aft) over the 0551023-1 lower-right diagonal to the
-    #    0753011-1 valve box inlet (facing forward, inboard and down). Two bends, each at least the tube
-    #    radius (tube_sweep checks), replace the earlier hairpin under the diagonal (#67 review follow-up).
+    # 4. Cabin Heat Hot-Air SCAT Duct (S1053K24T27.00, Fig. 74-13, 3.00 in ID)
+    #    Spline through the router's interior waypoints (c172p_cabin_heat_routes.py), with straight legs
+    #    sliding `insertion` mm over the shroud outlet and valve-body collar.
     hot_world, hot_dir, hot_id = shroud_ports["hot_outlet"]
     hot_od = hot_id + 2.0 * wall  # 80.2 mm
     vb_world, vb_dir = _valve_box_inlet_datum()
     hot_dir = hot_dir.normalized()
     insertion = DU["scat_insertion"].value
-    shroud_leg, box_leg = HOT_DUCT_LEGS
-
-    # Both ends slide `insertion` mm over their spigots.
-    p0_hot = hot_world - hot_dir * insertion
-    p1_hot = vb_world - vb_dir * insertion
-    p_a = hot_world + hot_dir * shroud_leg
-    p_b = vb_world + vb_dir * box_leg
-    hot_pts = [p0_hot, p_a, p_b, p1_hot]
-    hot_wire = _filleted_wire(hot_pts, start_tan=None, end_tan=None, bend_r=48.0, straight_ends=insertion + 6.0)
-    parts.append(tube_sweep("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_wire, hot_od, wall, SCAT_ORANGE))
+    lead = ROUTES.SPIGOT_LEAD
+    # Mid points pin each straight lead: an interpolating spline through three collinear points can still
+    # curve at the middle one.
+    head = [hot_world - hot_dir * insertion, hot_world - hot_dir * (insertion / 2.0), hot_world,
+            hot_world + hot_dir * (lead / 2.0), hot_world + hot_dir * lead]
+    tail = [vb_world + vb_dir * lead, vb_world + vb_dir * (lead / 2.0), vb_world,
+            vb_world - vb_dir * (insertion / 2.0), vb_world - vb_dir * insertion]
+    hot_pts = head + [bd.Vector(*p) for p in ROUTES.HOT_AIR_SCAT_WAYPOINTS] + tail
+    hot_duct = _spline_duct("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_pts, hot_od, wall, SCAT_ORANGE)
+    parts.append(hot_duct)
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_Shroud", hot_world - hot_dir * (insertion / 2.0 + 8.5), hot_dir, hot_od))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_ValveBox", vb_world - vb_dir * (insertion / 2.0 + 8.5), vb_dir, hot_od))
-    # Mid-span cushioned support clamp (MS21919DG48 / Fig. 68C-42) at the middle of the straight run
-    run = (p_b - p_a).normalized()
-    mid_c = (p_a + p_b) * 0.5
+    # Mid-span cushioned support clamp (MS21919DG48 / Fig. 68C-42) at the middle of the duct
+    spine = bd.Edge.make_spline(hot_pts)
+    mid_c, run = spine @ 0.5, (spine % 0.5).normalized()
     mid_clamp = round_tube(mid_c - run * 6.0, mid_c + run * 6.0, hot_od + 5.2, 1.8)
     parts.append(styled(single_solid(mid_clamp, "MS21919DG48_Cabin_Hot_Mid_Clamp"), "MS21919DG48_Cabin_Hot_Mid_Clamp", BLAST_TUBE_BLACK))
 

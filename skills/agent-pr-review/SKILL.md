@@ -24,7 +24,8 @@ Check out the head branch and read the whole diff. With Claude Code, run the `co
 5. **Shared datums.** Mating coordinates come from `interfaces.py` or `spec.py`, never from literals in a part file.
 6. **CI.** A new `check_*.py` script must be registered in `scripts/ci_checks.py`.
 7. **Swept tubes and keyword maps** (found in the #67 review). OCCT reports a sweep as valid even when its centreline bend is tighter than the tube radius, and the result can be several times too heavy. For every hose, duct or riser, compare the smallest arc radius with OD/2, and the volume with π(R² − r²)·L. Run any label-keyword mapping, such as `layer_of` or `_finish`, over the real labels, not over the part numbers as printed: `S1053K24T27.00` is labelled `S1053K24T27_00`.
-8. **Completeness.** Look for `EXPLODE_VECTOR` or exit paths, and for separately labelled moving parts, as AGENTS.md requires.
+8. **Fuse logs and unchecked context.** Grep the build log for `dropped operand` / `unsound`: `fuse_all` can lose a feature that is tangent or coplanar to its host, and `audit_dropped_solids.py` does not see that. Also check that the PR's check script includes every neighbour the new parts can touch. The C172P Part 2 check left out the ignition harness, which hid 25 overlaps (#70).
+9. **Completeness.** Look for `EXPLODE_VECTOR` or exit paths, and for separately labelled moving parts, as AGENTS.md requires.
 
 When a path is wrong, `scripts/check_c172p_story_paths.py --try LABEL JSON` sweeps one part along candidate paths against everything else's planned motion, which is quicker than editing the baker and re-running. Rules that held in the #63 review:
 

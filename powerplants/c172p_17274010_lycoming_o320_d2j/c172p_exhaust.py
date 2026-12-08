@@ -116,13 +116,7 @@ def _filleted_wire(
 # Swept parts allowed a bend tighter than their tube radius, each with the reason it is still open.
 # Anything else raises in `tube_sweep`; scripts/check_c172p_part2_plumbing_exhaust.py prints this
 # list and fails if it grows.
-KNOWN_TIGHT_BENDS = {
-    "S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT": (
-        "#67 review: 29.9 mm bend on a 40.1 mm tube radius at the return bend; the corridor between "
-        "riser #3, the 0551023-1 lower-right diagonal and the valve box needs a reroute checked "
-        "against Fig. 74 and the N65107 photos"
-    ),
-}
+KNOWN_TIGHT_BENDS: dict[str, str] = {}
 
 
 def tube_sweep(name: str, wire: bd.Wire, od: float, wall: float, color: str) -> bd.Solid:
@@ -172,11 +166,14 @@ def riser_3_shroud_pose() -> tuple[bd.Location, bd.Vector, bd.Vector]:
     return loc, pickup_pt, pickup_dir
 
 
-# Spigot tip distance from the shroud surface along each port axis (mm). The hot-air spigot leaves the
-# shroud about 55 deg off its surface normal, so a slipped-on 3 in duct needs a long standoff before its
-# end clears the shroud and the muffler end cap (#67 review follow-up).
-SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 60.0}
-HOT_OUTLET_DIR = (-0.18, -0.56, 0.81)
+# Spigot tip distance from the shroud surface along each port axis (mm).
+SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 40.0}
+# Hot-air outlet: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z about
+# the shroud axis). Aft and 20 deg up at the port end: the only outlet the passage router could connect
+# to the valve box without collision in this model (#67 review follow-up; c172p_cabin_heat_routes.py).
+# The real aircraft takes the hot air off the starboard end (dossier 10): open discrepancy.
+HOT_OUTLET_Y = 100.0
+HOT_OUTLET_PHI_DEG = 160.0
 
 
 def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
@@ -189,15 +186,16 @@ def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
 
     # Fresh-air inlet collar on top-aft-center of shroud (receives inboard S1053K20T18_50 from RH rear baffle)
     fresh_surf = bd.Vector(mx, -16.0, mz) + bd.Vector(-0.36, 0.0, +0.933).normalized() * shroud_r
+    # 20 deg off the surface normal: a radial inlet has no room to leave under the LW-10828 sump (the
+    # shroud top is about 4 mm below it), so the slip overlap at this end is shortened instead
+    # (FRESH_SHROUD_INSERTION in c172p_ducting.py; #67 review follow-up).
     fresh_dir = bd.Vector(-0.08, -0.10, +0.99).normalized()
     fresh_origin = fresh_surf + fresh_dir * SHROUD_SPIGOT_STANDOFF["fresh_inlet"]
 
-    # Hot-air outlet collar on top-aft-starboard of shroud (88 mm from fresh_inlet; feeds diagonal S1053K24T27_00 to 0753011-1)
-    hot_surf = bd.Vector(mx, -104.0, mz) + bd.Vector(-0.24, 0.0, +0.971).normalized() * shroud_r
-    # About 20 deg off the shroud surface normal, up and slightly aft and outboard. The earlier
-    # (0.10, -0.78, 0.62) left the surface 55 deg off normal, pointing at the 0551023-1 lower-right
-    # diagonal, so the duct needed a hairpin and its end dug into the shroud (#67 review follow-up).
-    hot_dir = bd.Vector(*HOT_OUTLET_DIR).normalized()
+    # Hot-air outlet collar, radial at the port end (see HOT_OUTLET_Y / HOT_OUTLET_PHI_DEG).
+    phi = math.radians(HOT_OUTLET_PHI_DEG)
+    hot_dir = bd.Vector(math.cos(phi), 0.0, math.sin(phi))
+    hot_surf = bd.Vector(mx, HOT_OUTLET_Y, mz) + hot_dir * shroud_r
     hot_origin = hot_surf + hot_dir * SHROUD_SPIGOT_STANDOFF["hot_outlet"]
 
     return {
@@ -322,7 +320,9 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
         # Slip-fit spigot: OD = duct ID - scat_slip_clearance, so the SCAT slides scat_insertion mm over
         # it under its clamp. It was a butt joint (collar OD = duct OD, duct starting 2 mm past the tip),
         # which rendered as a hose only touching the collar (#67 review follow-up).
-        p_base = p_origin - p_dir * (SHROUD_SPIGOT_STANDOFF[p_key] + 2.0)
+        # Rooted 1 mm into the 2 mm shell wall: at 2 mm the base was coplanar with the inner surface and
+        # OCCT dropped the spigot from the fuse.
+        p_base = p_origin - p_dir * (SHROUD_SPIGOT_STANDOFF[p_key] + 1.0)
         spigot_od = p_id - DU["scat_slip_clearance"].value
         collars.append(C.cyl_along(p_base, p_origin, spigot_od))
         collar_bores.append(C.cyl_along(p_base - p_dir * 2.0, p_origin + p_dir * 2.0, spigot_od - 2.0 * DU["spigot_wall"].value))

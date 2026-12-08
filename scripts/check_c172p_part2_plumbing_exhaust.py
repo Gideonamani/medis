@@ -123,6 +123,50 @@ def _build_context() -> dict[str, list[bd.Solid]]:
     }
 
 
+def _build_harness():
+    return {"harness": _flatten_labeled(acc.build_o320_standalone_harness())}
+
+
+# Overlaps accepted for now, each with its reason. The check fails on any overlap not listed here, and
+# prints a NOTE for a listed pair that no longer occurs (remove it then). Issue #70 tracks clearing them.
+_FRESH_HARNESS = (
+    "#70: fresh-air SCAT and its 0555309 baffle collar sit in the RH upper harness loop; N65107 takes the "
+    "fresh air from the port rear baffle, which this model cannot reach yet (dossier 10)"
+)
+_LEAD3 = (
+    "#70: No. 3 lower lead route is reconstructed from the PA-30 harness; it passes just forward of the "
+    "0753011-1 hood and the hot-air SCAT end on its collar"
+)
+_PRE67 = "#70: pre-existing from #67, harness never checked; hand-placed hose/breather/riser vs reconstructed leads"
+KNOWN_OVERLAPS: dict[tuple[str, str], str] = {
+    ("0555309_Cabin_Heat_Baffle_Collar", "Harness_lead_cyl_1_upper"): _FRESH_HARNESS,
+    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
+    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_Harness_loop_clamp_strap"): _FRESH_HARNESS,
+    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_bracket_stay"): _FRESH_HARNESS,
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_1_upper"): _FRESH_HARNESS,
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_3_upper"): _FRESH_HARNESS,
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_Harness_loop_clamp_strap"): _FRESH_HARNESS,
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_bracket_stay"): _FRESH_HARNESS,
+    ("S1891-48_Cabin_Fresh_Clamp_Baffle", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
+    ("0753011-1_Firewall_Cabin_Heat_Valve_Box", "Harness_lead_cyl_3_lower"): _LEAD3,
+    ("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "Harness_lead_cyl_3_lower"): _LEAD3,
+    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "Harness_lead_cyl_2_lower"): _PRE67,
+    ("1754008-1_Exhaust_Riser_Cyl4_LH_Aft", "Support_L_lower_bracket_stay"): _PRE67,
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_1_upper"): _PRE67,
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_3_upper"): _PRE67,
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_2_upper"): _PRE67,
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_4_upper"): _PRE67,
+    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_1_upper"): _PRE67,
+    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_4_upper"): _PRE67,
+    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_1_lower"): _PRE67,
+    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_3_lower"): _PRE67,
+    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_2_lower"): _PRE67,
+    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_4_lower"): _PRE67,
+    ("MS21919DG12_Breather_Clamp_Upper", "Harness_lead_cyl_2_lower"): _PRE67,
+}
+
+
 def RIGID_GROUPS(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound):
     """(compound, prefix, carrier, riders): parts clamped or threaded onto a hose or duct."""
     D, P = INST.PREFIX_DUCTING, INST.PREFIX_PLUMBING
@@ -204,7 +248,7 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     # Bends tighter than the tube radius raise in tube_sweep except for the named open items (#67 review).
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import KNOWN_TIGHT_BENDS
 
-    assert set(KNOWN_TIGHT_BENDS) <= {"S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT"}, sorted(KNOWN_TIGHT_BENDS)
+    assert not KNOWN_TIGHT_BENDS, sorted(KNOWN_TIGHT_BENDS)
     for name, why in KNOWN_TIGHT_BENDS.items():
         print(f"  OPEN tight bend allowed: {name}: {why}")
 
@@ -307,6 +351,9 @@ def main() -> int:
         "part2_vs_induction": interferences(product(part2_all, ctx["induction"])),
         "part2_vs_cowling_closed": interferences(product(part2_all, ctx["cowling"])),
         "part2_vs_engine_accessories_sump_carb": interferences(product(part2_all, ctx["engine_acc"])),
+        # The ignition harness was missing from this check, so the fresh-air SCAT's pass through the
+        # No. 1/No. 3 upper leads went unreported (#67 review follow-up).
+        "part2_vs_ignition_harness": interferences(product(part2_all, cached_parts("o320_d2j_ignition_harness_v1", _build_harness)["harness"])),
     }
 
     if args.with_engine_full:
@@ -320,13 +367,20 @@ def main() -> int:
 
     total_overlaps = 0
     total_tested = 0
+    known_seen = set()
     for key, res in checks.items():
-        n_hits = len(res["overlaps_mm3"])
-        total_overlaps += n_hits
+        hits = [h for h in res["overlaps_mm3"] if (h[0], h[1]) not in KNOWN_OVERLAPS]
+        total_overlaps += len(hits)
         total_tested += res["pairs_tested"]
-        print(f"  [{key}] tested={res['pairs_tested']}, overlaps={n_hits}", flush=True)
+        print(f"  [{key}] tested={res['pairs_tested']}, overlaps={len(hits)}", flush=True)
         for hit in res["overlaps_mm3"]:
-            print(f"      OVERLAP {hit[0]} <-> {hit[1]}: {hit[2]} mm^3", flush=True)
+            if (hit[0], hit[1]) in KNOWN_OVERLAPS:
+                known_seen.add((hit[0], hit[1]))
+                print(f"      KNOWN   {hit[0]} <-> {hit[1]}: {hit[2]} mm^3 ({KNOWN_OVERLAPS[(hit[0], hit[1])]})", flush=True)
+            else:
+                print(f"      OVERLAP {hit[0]} <-> {hit[1]}: {hit[2]} mm^3", flush=True)
+    for pair in sorted(set(KNOWN_OVERLAPS) - known_seen):
+        print(f"      NOTE: known overlap {pair[0]} <-> {pair[1]} no longer occurs; remove it from KNOWN_OVERLAPS", flush=True)
     assert total_tested > 200, f"Unexpectedly few bounding-box pairs tested: {total_tested}"
 
     qa = {
@@ -351,7 +405,7 @@ def main() -> int:
     if total_overlaps > 0:
         print(f"FAIL: {total_overlaps} interference(s) detected!", file=sys.stderr)
         return 1
-    print("PASS: All solid validity, STEP round-trip, GLB, datum, and 3D clearance checks passed with 0 overlaps.", flush=True)
+    print(f"PASS: All solid validity, STEP round-trip, GLB, datum, and 3D clearance checks passed: 0 new overlaps, {len(known_seen)} known (KNOWN_OVERLAPS, issue #70).")
     return 0
 
 

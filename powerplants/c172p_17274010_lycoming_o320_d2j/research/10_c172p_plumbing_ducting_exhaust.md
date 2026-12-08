@@ -104,3 +104,32 @@ Collected to replace the hand-placed SCAT routes, which the #67 review found sel
 - The starboard outboard corridor the photos show is blocked in the model. The only free corridor runs up the port side of the firewall and across behind the engine. A route through it clears every solid (58 mm minimum bend), but it is not the real routing.
 - The likely cause is the muffler and shroud placement (`muffler_x`, `muffler_z`, both `derived` in #67), possibly together with the mount's lower-right diagonal. Re-derive the muffler position from the tailpipe exit before routing again.
 - The current fresh-air duct passes through the No. 1 and No. 3 upper ignition leads (centreline 19.7 mm from the lead, duct radius 33.75 mm). The Part 2 check does not include the harness in its engine context, so it reported 0 overlaps.
+
+### What was built (2026-12-08) and the discrepancies kept open
+
+The owner chose to proceed with the current muffler and bay layout and to record the discrepancies. Campus aircraft and engine photographs are planned and will drive the polish.
+
+**Built:**
+- **Valve body 0753011-1.** Hood deepened to `valve_box_depth` (78 mm; it was 36 mm). Its 3 in collar sits on the **inboard end face**, axis parallel to the firewall, as in Fig. 14-1 Detail A. It was a forward collar at 44°. The hood stands at least 4 mm proud of the collar: when they were within 0.2 mm, OCCT dropped the collar from the fuse.
+- **Heater shroud 0554001-9.** Hot-air outlet moved to the port end (Y +100), facing aft and 20° up. Spigots are rooted 1 mm into the 2 mm wall: a base coplanar with the inner surface was dropped from the fuse.
+- **Hot-air SCAT S1053K24T27.00.** Spline through the router's interior waypoints (`c172p_cabin_heat_routes.py`), with straight 28 mm slip overlaps over both spigots. Tightest bend 48 mm against a 40.1 mm duct radius. Centreline about 530 mm against the 686 mm documented hose.
+- **Fresh-air SCAT S1053K20T18.50.** Hand route kept, with slip overlaps (12 mm at the angled shroud inlet).
+- **Part 2 check.** Now tests the ignition harness. `KNOWN_OVERLAPS` lists the 25 accepted pairs against issue #70, and any new overlap fails.
+
+**Open discrepancies (model vs N65107 and the Cessna figures):**
+
+| Item | Model | Real aircraft | Blocked by |
+|---|---|---|---|
+| Hot-air duct route | Port end of shroud, up the port side of the firewall, across behind the engine | Starboard end, down the starboard side outboard of the mount (Fig. 68C sh. 1, N65107) | No. 3 riser and slip clamp at the muffler's starboard end cap; lower cowl below it |
+| Fresh-air source | Reconstructed RH rear-baffle collar, through the RH upper harness loop | Top of the port (LH) rear baffle, near-vertical drop by the firewall (N65107) | Port rear baffle and harness area has 0–26 mm of clearance for a 2.5 in duct |
+| Muffler position | X −582, 4 mm under the sump | Uncertain: Fig. 66A/67A Detail B puts the tailpipe at the aft cooling exit, but N65107's lower cowl has a forward round opening | Needs a view of the lower cowl or tailpipe |
+| Oil cooler | On the RH rear baffle (Fig. 71B) | Several photographed 172s have it on the firewall | Model follows Fig. 71B for 17274010; check the campus aircraft |
+| Ignition harness | PA-30-derived routes; 25 overlaps (#70) | Leads routed around hoses and ducts | Re-derive the harness |
+| Teardown exit paths | 79 sweep hits from #67 remain | — | Re-plan after the routes settle |
+
+## Design reflection (cabin-heat routing)
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+|---|---|---|---|
+| Hand-placed SCAT waypoints were replaced by a passage router (voxel clearance field, A* search, shortcut, spline, clearance-gradient relaxation, then an exact OCCT check). | `derived` (router) + `documented` (Fig. 14-1/74) + photos (N65107). The router also showed *why* the real route is closed in the model: the No. 3 riser at the muffler end cap, and the sump 4 mm above the shroud. | Route every flexible line with `core/routing/passage.py` and keep the waypoints in a data module, not in the part file. Model a duct end as a slip fit over its spigot (OD = duct ID − clearance, with an overlap), never as a butt joint. Map free space before moving parts: a widest-path query names the bottleneck. | `scripts/route_c172p_cabin_heat.py`; Part 2 check (bend guard, harness matrix, `KNOWN_OVERLAPS`). |
+| Two fuses dropped an operand silently (valve-box collar 0.2 mm from the hood; shroud spigot base coplanar with the wall). | `measured`: `[castings] fuse_all: dropped operand` in the build log. | Keep fused features at least 1 mm away from tangent or coplanar contact. Grep the build log for `dropped operand` as well as running the dropped-solid audit, because the audit only catches `.solids()[0]`. | Grep the build log in the agent-pr-review checklist. |
