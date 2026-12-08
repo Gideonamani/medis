@@ -130,7 +130,9 @@ class C172PHousingSpecTest(unittest.TestCase):
         self.assertLess(C172P_ENGINE_MOUNT["lord_body_od"].value, C172P_ENGINE_MOUNT["cup_id"].value)
         # POH Sec. 6 battery (-5.0 in) and ext power (-2.6 in) arms sit cleanly between firewall and #4 rear baffle
         bat_x = C172P_COWLING["firewall_x"].value + C172P_BATTERY_BAY["battery_poh_arm_fwd_firewall"].value
-        bat_half_l = C172P_BATTERY_BAY["battery_len"].value / 2.0
+        # #75: the long side runs across the bay, so the fore-aft extent is the 5.11 in width
+        long_y = C172P_BATTERY_BAY["battery_long_axis_y"].value >= 0.5
+        bat_half_l = C172P_BATTERY_BAY["battery_width" if long_y else "battery_len"].value / 2.0
         self.assertGreater(bat_x - bat_half_l, C172P_COWLING["firewall_x"].value + 10.0)
         self.assertLess(bat_x + bat_half_l, C172P_BAFFLES["baffle_lh_aft_x"].value - 20.0)
         self.assertAlmostEqual(C172P_BATTERY_BAY["vent_drain_len"].value, 22.0 * 25.4, places=2)

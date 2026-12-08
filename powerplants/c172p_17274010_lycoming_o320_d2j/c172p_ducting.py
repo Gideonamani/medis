@@ -171,13 +171,26 @@ def _bent_duct(name: str, pts: list[bd.Vector], bend_r: float, od: float, wall: 
 
 def fresh_takeoff_datum() -> tuple[bd.Vector, bd.Vector]:
     """(spigot tip, outward axis) of the cabin fresh-air takeoff collar on the aft face of a rear baffle."""
-    side, y, z = ROUTES.FRESH_TAKEOFF
+    side, y, z, *pitch = ROUTES.FRESH_TAKEOFF
     x_aft = (H.BAFFLE_LH_AFT_X if side == "lh" else H.BAFFLE_RH_AFT_X) - H.BAFFLE_SHEET_T
-    return bd.Vector(x_aft - FRESH_COLLAR_LEN, y, z), bd.Vector(-1.0, 0.0, 0.0)
+    p = pitch[0] if pitch else 0.0
+    a = math.radians(p)
+    axis = bd.Vector(-math.cos(a), 0.0, -math.sin(a))
+    return bd.Vector(x_aft, y, z) + axis * fresh_collar_len(p), axis
 
 
-# Fresh-air takeoff collar projection aft of the baffle (mm, illustrative).
+# Fresh-air takeoff collar projection aft of the baffle (mm, illustrative), for a collar square to the baffle.
 FRESH_COLLAR_LEN = 34.0
+
+
+def fresh_collar_len(pitch_deg: float = 0.0) -> float:
+    """Collar length along its axis: long enough that the SCAT end sliding `scat_insertion` mm over it clears the
+    baffle face by 4 mm when the collar is pitched (its upper rim leans toward the face by R tan(pitch))."""
+    if pitch_deg <= 0.0:
+        return FRESH_COLLAR_LEN
+    a = math.radians(pitch_deg)
+    r_scat = 0.5 * DU["cabin_fresh_duct_id"].value + DU["scat_wall"].value + 0.5
+    return max(FRESH_COLLAR_LEN, DU["scat_insertion"].value + r_scat * math.tan(a) + 4.0 / math.cos(a))
 
 
 @memo
@@ -241,7 +254,15 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     spigot_wall = DU["spigot_wall"].value
     insertion = DU["scat_insertion"].value
     bf_tip, bf_dir = fresh_takeoff_datum()
-    baf_collar = round_tube(bf_tip, bf_tip - bf_dir * (FRESH_COLLAR_LEN - 0.5), fr_id - DU["scat_slip_clearance"].value, spigot_wall)
+    # A pitched collar meets the baffle face in an ellipse: run it past the face, then trim it 0.5 mm aft of the sheet.
+    collar_id = fr_id - DU["scat_slip_clearance"].value
+    pitch_tan = math.hypot(bf_dir.Y, bf_dir.Z) / max(abs(bf_dir.X), 1e-6)
+    collar_len = fresh_collar_len(math.degrees(math.atan(pitch_tan)))
+    overrun = (collar_id / 2.0) * pitch_tan + 1.0
+    baf_collar = round_tube(bf_tip, bf_tip - bf_dir * (collar_len + overrun), collar_id, spigot_wall)
+    x_face = bf_tip.X - bf_dir.X * collar_len - 0.5
+    trim = bd.Pos(x_face - 200.0, bf_tip.Y, bf_tip.Z) * bd.Box(400.0, 400.0, 400.0)
+    baf_collar = baf_collar.intersect(trim)
     parts.append(styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL))
     fr_pts = bent_duct_points(bf_tip, bf_dir, fr_world, fr_dir, ROUTES.FRESH_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
                               a_over=insertion, b_over=insertion)

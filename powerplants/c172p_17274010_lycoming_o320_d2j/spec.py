@@ -327,9 +327,13 @@ C172P_BATTERY_BAY = {
     "ext_power_poh_arm_fwd_firewall": in_claim("ext_power_poh_arm_fwd_firewall", 2.6, EvidenceStatus.DOCUMENTED, f"0501104-1 optional ground service plug receptacle arm -2.6 in fwd of firewall, 3.1 lb ({_POH6} item C07-A)"),
     "battery_len": in_claim("battery_len", 7.15, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V 12-cell manifold battery body length (Textron Aviation G-242 spec)"),
     "battery_width": in_claim("battery_width", 5.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery body depth/width across 2 cell rows (Textron Aviation G-242 spec)"),
+    # #75: the N65107 port-rear photo (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk) shows the red case with its short
+    # (5.11 in) side running fore-aft and its long side across the bay, leaving the gap aft of the rear baffle
+    # where the fresh-air SCAT drops. 1 = long side along Y (transverse), 0 = long side along X.
+    "battery_long_axis_y": scalar_claim("battery_long_axis_y", 1.0, "1", EvidenceStatus.RECONSTRUCTED, "N65107 port-rear cowling-off photo: battery long side across the bay (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk; issue #75)"),
     "battery_height": in_claim("battery_height", 7.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery overall height incl. manifold cover (Textron Aviation / SkyGeek G-242 spec)"),
-    "battery_center_y": mm_claim("battery_center_y", 352.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline clearing port V-struts, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
-    "battery_base_z": mm_claim("battery_base_z", -260.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
+    "battery_center_y": mm_claim("battery_center_y", 366.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline (transverse case, #75) clearing the inboard lower truss tube, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
+    "battery_base_z": mm_claim("battery_base_z", -255.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
     "tray_sheet_t": mm_claim("tray_sheet_t", 2.0, EvidenceStatus.ILLUSTRATIVE, f"0553022-1 stamped stainless battery tray wall thickness ({_FIG23A} item 28A)"),
     "vent_short_len": in_claim("vent_short_len", 2.00, EvidenceStatus.DOCUMENTED, f"S1775-3 upper battery manifold vent tube length 2.00 in ({_FIG96A} item 10)"),
     "vent_drain_len": in_claim("vent_drain_len", 22.00, EvidenceStatus.DOCUMENTED, f"S1775-3 overboard battery acid drain tube length 22.00 in ({_FIG96A} item 14, Code H for 17274010)"),

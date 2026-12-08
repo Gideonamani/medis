@@ -41,6 +41,8 @@ import numpy as np  # noqa: E402
 from core.routing.passage import Port, build_grid, mesh_from_shape, route  # noqa: E402
 
 REGION = ((-830.0, -480.0, -640.0), (60.0, 480.0, 240.0))
+# Fresh-inlet spigot standoff, as c172p_exhaust.SHROUD_SPIGOT_STANDOFF["fresh_inlet"] (#75).
+FRESH_STANDOFF = 36.0
 # Exhaust and cabin-heat parts are rebuilt for each candidate; everything else in the bay is an obstacle.
 REBUILT = (
     "Exhaust__1754", "Exhaust__0554001-9", "Exhaust__1555014", "Exhaust__77611",
@@ -307,6 +309,17 @@ def baffle_ports():
             out[f"lh_rear_baffle_y{y:+.0f}_z{z:.0f}"] = Port((lh - 34.0, y, z), (-1.0, 0.0, 0.0))
     for y in (-220.0, -290.0):
         out[f"rh_rear_baffle_y{y:+.0f}_z110"] = Port((rh - 34.0, y, 110.0), (-1.0, 0.0, 0.0))
+    # #75: collars at the top of the LH rear baffle, pitched down from aft so the duct can drop down the aft face
+    # in front of the battery (N65107 port rear).
+    # The collar's footprint on the face reaches r / cos(pitch) above its axis, so z stays below the seal strip.
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import fresh_collar_len
+
+    for y in (+270.0, +290.0):
+        for z in (145.0, 155.0, 165.0):
+            for pitch in (35.0, 40.0, 45.0, 50.0):
+                ax = (-math.cos(math.radians(pitch)), 0.0, -math.sin(math.radians(pitch)))
+                ln = fresh_collar_len(pitch)
+                out[f"lh_rear_baffle_top_y{y:+.0f}_z{z:.0f}_p{pitch:.0f}"] = Port((lh + ln * ax[0], y, z + ln * ax[2]), ax)
     return out
 
 
@@ -418,7 +431,7 @@ def study(parts, name: str, mx: float, mz: float | None, h: float, margin: float
         for y in (-100.0, -40.0, 40.0, 100.0):
             for phi in (60.0, 90.0, 120.0):
                 try:
-                    r = route(grid, bp, shroud_port(lay, y, phi, 26.0), fresh_od, margin=margin, straight=30.0, end_margin=2.0, end_zone=70.0)
+                    r = route(grid, bp, shroud_port(lay, y, phi, FRESH_STANDOFF), fresh_od, margin=margin, straight=30.0, end_margin=2.0, end_zone=70.0)
                 except ValueError as e:
                     if "start" in str(e):
                         print(f"  fresh {src}: takeoff blocked ({e})", flush=True)
@@ -583,7 +596,7 @@ def final(parts, h: float, margin: float, harness_free: bool = True, reuse: Path
             if hots and abs(y - hots[0]["y"]) < 0.5 * (hot_od + fresh_od) + 8.0:
                 continue
             for phi in (90.0, 135.0):
-                rep = best_duct(grid, bp, shroud_port(lay, y, phi, 26.0), fresh_od, margin, 15.0, fresh_doc, 2 * ins, DUCT_BEND_R["fresh"])
+                rep = best_duct(grid, bp, shroud_port(lay, y, phi, FRESH_STANDOFF), fresh_od, margin, 15.0, fresh_doc, 2 * ins, DUCT_BEND_R["fresh"])
                 if rep:
                     fresh.append({"source": src, "y": y, "phi": phi, **rep})
     fresh.sort(key=lambda d: (not d["ok"], d["min_clearance_mm"] < 2.0, d["length_error"]))

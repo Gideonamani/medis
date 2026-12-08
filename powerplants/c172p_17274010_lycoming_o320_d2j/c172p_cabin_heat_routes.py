@@ -27,8 +27,12 @@ FRESH_INLET_PHI_DEG = 180.0
 # 0753011-1 valve-body collar face (D2065-3-13 Fig. 14-1 Detail A: on an end face, axis parallel to the firewall).
 VALVE_COLLAR_FACE = "outboard_down"  # lower outboard corner: the duct arrives outboard of the mount tube
 
-# Fresh-air takeoff collar: rear baffle ("lh" port / "rh" starboard), Y and Z of its axis (mm).
-FRESH_TAKEOFF = ("lh", 290.0, 110.0)
+# Fresh-air takeoff collar: rear baffle ("lh" port / "rh" starboard), Y and Z (mm) where its axis meets the baffle's aft
+# face, and the collar's pitch below aft (deg). N65107 port rear (#75): the duct leaves the top of the port rear baffle and
+# drops straight down its aft face, in front of the battery; pitching the collar down lets it turn within the
+# 82 mm gap between the baffle and the battery case (illustrative pitch). Z 155 keeps the collar's footprint
+# (r / cos(pitch) above the axis) below the 0555211-10 seal strip.
+FRESH_TAKEOFF = ("lh", 290.0, 155.0, 50.0)
 
 # Free corners (mm, world axes) between the straight spigot leads.
 # Hot: -2.8 mm grid clearance (5 mm voxels), hose 756 mm against 686 mm documented.
@@ -37,12 +41,14 @@ HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
     (-490.6, -231.9, -485.3),
     (-695.2, -355.2, -279.9),
 )
-# Fresh: PROVISIONAL. No clear route exists in the modelled bay: the battery box and its forward hold-down
-# sit directly aft of the port rear baffle, where N65107 shows the duct dropping. This is the best
-# bend-valid route forward of the firewall (-29.6 mm grid clearance, hose 848 mm
-# against 470 mm documented); its overlaps fail the Part 2 check until the battery position and takeoff are re-checked (#75).
+# Fresh (#75): from the pitched collar at the top of the LH rear baffle, back over the battery's forward hold-down, then
+# straight down in front of the transverse battery and forward under the baffle to the shroud's port end
+# (N65107 port rear). +5.2 mm grid clearance (5 mm voxels); hose 683 mm against 470 mm documented: the
+# forward muffler (#71) puts the inlet about 480 mm below, 150 mm forward and 180 mm inboard of the takeoff, so the documented
+# length cannot reach it.
 FRESH_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-658.5, 289.1, 107.8),
-    (-714.8, 198.8, -88.9),
-    (-453.4, 108.8, -339.8),
+    (-592.4, 291.2, 41.6),
+    (-526.0, 276.7, -209.9),
+    (-465.1, 206.9, -328.2),
+    (-430.9, 124.5, -329.3),
 )

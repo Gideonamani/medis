@@ -195,7 +195,7 @@ def riser_3_shroud_pose() -> tuple[bd.Location, bd.Vector, bd.Vector]:
 
 
 # Spigot tip distance from the shroud surface along each port axis (mm).
-SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 40.0}
+SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 36.0, "hot_outlet": 40.0}  # beyond the 28 mm SCAT insertion (#75)
 # Shroud collars: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z about the
 # shroud axis), chosen by the #71 study (scripts/study_c172p_muffler_position.py --final) for the routed
 # SCAT ducts in c172p_cabin_heat_routes.py.

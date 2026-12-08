@@ -171,12 +171,24 @@ A bottom view of a 172P lower cowl would settle the hole's exact station; none i
 
 | Item | Exact overlap | Cause | Next |
 |---|---|---|---|
-| Fresh-air SCAT S1053K20T18.50 (provisional route) | Sump 4,615 mm³, mount truss 3,284 mm³, breather tube 874 mm³, KA12 cable 435 mm³, harness, throttle cable, shroud | N65107 shows the duct dropping from the port rear baffle beside the firewall. In the model the Part 1 battery box (forward hold-down rod, cover, KA12 cable at about X −555, Y +350) fills that space, and the rear LH baffle ends at Y +331, so no takeoff sits outboard of it. Even a straight line from the modelled takeoff to the shroud's port end is longer than the documented 470 mm. | Re-check the battery box position (dossier 09) and the takeoff collar against N65107 (#75) |
+| ~~Fresh-air SCAT S1053K20T18.50 (provisional route)~~ | Resolved in #75, below | | |
 | Risers 2 and 4 vs the 68760 / 68761 oil-drain tubes | 138 and 200 mm³ | The engine model's drain tubes pass 7–17 mm under the exhaust port flanges, inside the riser radius, at any muffler position | Engine-model fix |
 | Riser 2 vs the 0570311-KA12 starter cable | 37 mm³ | Graze; the cable is thinner than the 5 mm grid resolves | Nudge riser 2 or the cable |
 | Riser 3 vs the cylinder 1 lower lead | 196 mm³ | Ignition harness | #70 |
 
 **Context gap found.** The Part 2 check's engine context lacked the induction pipes, intake hoses and oil-drain tubes, so the old (A) exhaust's overlaps went unreported: riser 2 into the No. 2 induction pipe (683 mm³), riser 3 into induction pipe 1 (730 mm³), and the carb-heat SCAT into the No. 3 intake hose (846 mm³). The check now includes `engine_induction_drains`.
+
+## Fresh-air SCAT and battery (#75, 2026-12-08)
+
+Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk`):
+
+1. **Takeoff at the top of the LH rear baffle.** `FRESH_TAKEOFF = ("lh", 290, 155, 50)`. The collar axis meets the 0555211-9 aft face at Y +290, Z +155 and is pitched 50° below aft (`illustrative`). The pitch lets the duct turn down inside the 82 mm gap between the baffle and the battery case. The collar length comes from `fresh_collar_len(pitch)`: 75 mm, so the SCAT end and its clamp clear the face. Z 155 keeps the collar's footprint (r / cos 50° = 49 mm above its axis) below the 0555211-10 seal strip. At Z 180 the collar cut the seal (269 mm³).
+2. **Battery turned transverse.** The short side now runs fore-aft and the case front is at X −598 (dossier 09 §7).
+3. **Route straight down the baffle face.** `scripts/study_c172p_muffler_position.py` ports `lh_rear_baffle_top_*`: 21 collar stations (Y 270 / 290, Z 145–165, pitch 35–50°) were tried, each with 4 starting routes. The best was Y +290, Z 155, 50°: +5.2 mm grid clearance (5 mm voxels), every bend at 42 mm. The duct backs over the battery's forward hold-down, drops in front of the case, and runs forward under the baffle (whose sheet stops at Z −96 there) to the shroud's port end. The shroud fresh-inlet spigot grew from 26 to 36 mm, past the 28 mm SCAT insertion; the shorter spigot put the SCAT end into the shroud (167–170 mm³).
+
+**Exact OCCT check** (cached bay with the rebuilt battery bay, cowl rebuilt): the fresh SCAT, collar and clamps have no overlaps except the No. 2 and No. 4 lower ignition leads (161 and 280 mm³, #70). Before, they overlapped the sump, mount truss, breather, KA12, throttle cable, shroud and seal.
+
+**Hose length.** The route is 683 mm against 470 mm documented (18.5 in). The takeoff is about 480 mm above, 150 mm aft and 180 mm outboard of the shroud inlet, so the documented hose cannot reach it at the forward muffler position (#71). Either the 18.5 in figure is for another shroud position or a stretched SCAT, or the inlet is higher than modelled. Keep it open with the muffler position.
 
 ## Design reflection (muffler position, #71)
 
