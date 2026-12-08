@@ -175,8 +175,8 @@ def riser_3_shroud_pose() -> tuple[bd.Location, bd.Vector, bd.Vector]:
 # Spigot tip distance from the shroud surface along each port axis (mm). The hot-air spigot leaves the
 # shroud about 55 deg off its surface normal, so a slipped-on 3 in duct needs a long standoff before its
 # end clears the shroud and the muffler end cap (#67 review follow-up).
-SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 40.0}
-HOT_OUTLET_DIR = (-0.45, -0.25, 0.86)
+SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 60.0}
+HOT_OUTLET_DIR = (-0.18, -0.56, 0.81)
 
 
 def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:

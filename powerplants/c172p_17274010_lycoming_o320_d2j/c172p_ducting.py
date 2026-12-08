@@ -62,11 +62,11 @@ def _clamp_band(name: str, origin: bd.Vector, axis: bd.Vector, od: float) -> bd.
 
 # Spigot tip distance along its axis from the point where the axis leaves the hood centre (mm). The axis
 # is 44 deg off the hood face normal, so the slipped-on duct end needs this reach to clear the hood.
-VALVE_BOX_SPIGOT_REACH = 34.0
+VALVE_BOX_SPIGOT_REACH = 65.0
 
 # Straight run of the hot-air duct beyond the shroud outlet and valve-box spigot tips before its two
 # bends (mm), set so both bends stay at or above the 40.1 mm tube radius and clear the mount.
-HOT_DUCT_LEGS = (45.0, 60.0)
+HOT_DUCT_LEGS = (40.0, 60.0)
 
 
 def _valve_box_inlet_datum() -> tuple[bd.Vector, bd.Vector]:
