@@ -124,7 +124,7 @@ The owner chose to proceed with the current muffler and bay layout and to record
 | Fresh-air source | Reconstructed RH rear-baffle collar, through the RH upper harness loop | Top of the port (LH) rear baffle, near-vertical drop by the firewall (N65107) | Port rear baffle and harness area has 0–26 mm of clearance for a 2.5 in duct |
 | Muffler position | X −582, 4 mm under the sump | Uncertain: Fig. 66A/67A Detail B puts the tailpipe at the aft cooling exit, but N65107's lower cowl has a forward round opening | **Resolved in #71:** moved forward to X −265 (see "Muffler position (#71)" below) |
 | Oil cooler | On the RH rear baffle (Fig. 71B) | Several photographed 172s have it on the firewall | Model follows Fig. 71B for 17274010; check the campus aircraft |
-| Ignition harness | PA-30-derived routes; 25 overlaps (#70) | Leads routed around hoses and ducts | Re-derive the harness |
+| Ignition harness | **Resolved in #70:** re-derived leads, 0 overlaps with Part 2 ([dossier 12](12_c172p_ignition_harness.md)) | Leads routed around hoses and ducts | — |
 | Teardown exit paths | 79 sweep hits from #67 remain | — | Re-plan after the routes settle |
 
 ## Design reflection (cabin-heat routing)
@@ -174,7 +174,7 @@ A bottom view of a 172P lower cowl would settle the hole's exact station; none i
 | ~~Fresh-air SCAT S1053K20T18.50 (provisional route)~~ | Resolved in #75, below | | |
 | Risers 2 and 4 vs the 68760 / 68761 oil-drain tubes | 138 and 200 mm³ | The engine model's drain tubes pass 7–17 mm under the exhaust port flanges, inside the riser radius, at any muffler position | Engine-model fix |
 | Riser 2 vs the 0570311-KA12 starter cable | 37 mm³ | Graze; the cable is thinner than the 5 mm grid resolves | Nudge riser 2 or the cable |
-| Riser 3 vs the cylinder 1 lower lead | 196 mm³ | Ignition harness | #70 |
+| ~~Riser 3 vs the cylinder 1 lower lead~~ | 196 mm³ | Ignition harness | Resolved in #70 ([dossier 12](12_c172p_ignition_harness.md)) |
 
 **Context gap found.** The Part 2 check's engine context lacked the induction pipes, intake hoses and oil-drain tubes, so the old (A) exhaust's overlaps went unreported: riser 2 into the No. 2 induction pipe (683 mm³), riser 3 into induction pipe 1 (730 mm³), and the carb-heat SCAT into the No. 3 intake hose (846 mm³). The check now includes `engine_induction_drains`.
 
@@ -202,7 +202,7 @@ Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqb
 - **Flanged collar.** The 0555309 collar gets a 1.6 mm riveted flange, flat on the aft face, 8 mm around the collar's elliptical footprint (`illustrative`), bored on the same axis. To keep that flange 9 mm below the 0555211-10 seal strip, the takeoff moved from Z 155 to Z 145. The #75 study already had a route for Z 145: +5.3 mm grid clearance, hose 685 mm.
 - **Plenum side clear.** A 59.7 mm cylinder running 60 mm forward and up from the sheet's forward face touches no solid in the cached installation, apart from the baffle itself and the cowl. Its end (X −477, Z +191) is forward of the rear baffle, above the No. 4 head and 58 mm under the upper cowl, so the collar draws from the pressurised plenum the nose inlets feed.
 - **Hose length.** The documented 470 mm cannot reach. The straight line from the collar tip to the shroud's fresh-inlet tip is 494 mm, so the shortest possible hose is 550 mm once the 28 mm insertion at each end is added. The routed hose is 685 mm (+46 %). The documented 18.5 in suggests that Cessna's shroud inlet sits higher, or closer to the port rear baffle, than the forward muffler (#71) puts it. Another possibility is that the length is a cut length for a hose that stretches when installed. Neither is shown by a source found so far. Next evidence: a photo of the shroud's port end and its fresh-air collar on a 17274010-range aircraft.
-- **Harness.** The duct still touches the No. 2 and No. 4 lower leads (#70). The 7 RH upper-loop overlaps from the old RH collar have been gone since #75.
+- **Harness.** The duct still touches the No. 2 and No. 4 lower leads (#70). The 7 RH upper-loop overlaps from the old RH collar have been gone since #75. *Update:* the re-derived harness clears the duct, neither of which moved ([dossier 12](12_c172p_ignition_harness.md)).
 
 ## Design reflection (muffler position, #71)
 
