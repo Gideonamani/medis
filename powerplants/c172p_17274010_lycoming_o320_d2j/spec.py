@@ -163,13 +163,26 @@ C172P_COWL_STATIONS_EVIDENCE = (
     EvidenceStatus.RECONSTRUCTED,
     "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; nose cap roll-off from C172P_NOSE_CAP; production loft table unavailable",
 )
-_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+_AFT_COWL_STATIONS_PR40: tuple[tuple[float, float, float, float, float, float], ...] = (
     (-790.0, 500.0, 305.0, -468.0, 3.00, 3.05),
     (-620.0, 492.0, 290.0, -486.0, 2.95, 3.00),
     (-456.0, 478.0, 272.0, -502.0, 2.90, 2.95),
     (-280.0, 452.0, 250.0, -496.0, 2.85, 2.90),
     (-120.0, 405.0, 222.0, -468.0, 2.70, 2.85),
     (0.0, 354.0, 198.0, -448.0, 2.55, 2.80),
+)
+# PROVISIONAL (#71): extra keel drop (mm) of the lower cowl at each aft station, so the cabin-heat SCATs
+# fit under the forward 1754001 muffler. The PR #40 keel is nearly flat from the firewall to the nose and
+# leaves no room below the 0554001-9 shroud; the real 172P lower cowl sweeps down from the spinner to a
+# deeper belly. This is a stand-in until the cowl is re-lofted from the Fig. 67A profile and photos
+# (follow-up issue); the firewall and nose stations are unchanged.
+C172P_PROVISIONAL_BELLY_DROP_EVIDENCE = (
+    EvidenceStatus.ILLUSTRATIVE,
+    "Sized by scripts/study_c172p_muffler_position.py so the S1053K24T hot and S1053K20T fresh SCATs clear the lower cowl (#71); not measured; replace with a lofted lower cowl",
+)
+C172P_PROVISIONAL_BELLY_DROP: dict[float, float] = {-620.0: 45.0, -456.0: 75.0, -280.0: 70.0, -120.0: 40.0}
+_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = tuple(
+    (x, hw, top, bot - C172P_PROVISIONAL_BELLY_DROP.get(x, 0.0), nu, nl) for x, hw, top, bot, nu, nl in _AFT_COWL_STATIONS_PR40
 )
 
 # Nose cap (0552019-6 upper / 0552019-25 lower) roll-off: the skin leaves the X = 0 section
@@ -347,9 +360,10 @@ C172P_EXHAUST = {
     "riser_od": in_claim("riser_od", 1.50, EvidenceStatus.RECONSTRUCTED, f"1754007/8/9/10-1 stainless exhaust riser tube OD 1.50 in ({_FIG70} items 10-13)"),
     "riser_wall": mm_claim("riser_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Exhaust riser stainless wall thickness ({_FIG70} items 10-13)"),
     "tailpipe_od": in_claim("tailpipe_od", 2.00, EvidenceStatus.RECONSTRUCTED, f"1754001 welded overboard exhaust tailpipe OD 2.00 in exiting lower cowl ({_FIG70} item 1, {_FIG68C} Sh. 1)"),
-    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -590.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z projecting ~130 mm below lower cowl cooling exit lip ({_FIG68C} item 21, N65107 starboard photo)"),
+    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -640.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z, about 100 mm below the lower cowl skin at the tailpipe hole (-538 mm with the provisional #71 belly drop) ({_FIG68C} item 21, N65107 starboard photo)"),
     "tailpipe_y": mm_claim("tailpipe_y", -112.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe root station on the starboard half of the muffler barrel ({_FIG68C} Sh. 1 item 21 starboard photo; N65107 lower cowl hole starboard of centre, Research_Photos id 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA)"),
-    "tailpipe_rake_x": mm_claim("tailpipe_rake_x", 6.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe exit tip from the muffler centreline; equal to the 6 mm root offset, so the tailpipe drops vertically and the lower cowl lowers straight off it ({_FIG68C} Sh. 1 item 21 drops near-vertically)"),
+    "tailpipe_root_x": mm_claim("tailpipe_root_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe root forward of the muffler barrel axis, so it clears the aft-and-down 0554001-9 hot-air collar beside it at the starboard end (#71); {_FIG68C} Sh. 1 item 21 shows the root on the underside, not its exact station"),
+    "tailpipe_rake_x": mm_claim("tailpipe_rake_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe exit tip from the muffler centreline; equal to tailpipe_root_x, so the tailpipe drops vertically and the lower cowl lowers straight off it ({_FIG68C} Sh. 1 item 21 drops near-vertically)"),
     "slip_clamp_od": mm_claim("slip_clamp_od", 43.0, EvidenceStatus.RECONSTRUCTED, f"1555014-2 twin-half riser-to-muffler slip clamp OD ({_FIG70} item 14)"),
 }
 

@@ -140,13 +140,13 @@ def tube_sweep(name: str, wire: bd.Wire, od: float, wall: float, color: str) -> 
 def tailpipe_axis(mx: float | None = None, mz: float | None = None) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
     """(top, exit tip) of the welded overboard tailpipe axis for a muffler at (mx, mz) (default: spec.py).
 
-    The tailpipe leaves the bottom of the barrel on the starboard side and drops through the lower cowl,
-    raked slightly aft (P696-12 Fig. 68C sheet 1, item 21). The lower cowl's tailpipe hole is cut on this
+    The tailpipe leaves the bottom of the barrel on the starboard side, `tailpipe_root_x` forward of the
+    barrel axis, and drops through the lower cowl (P696-12 Fig. 68C sheet 1, item 21). The lower cowl's tailpipe hole is cut on this
     axis (c172p_cowling.py), so the two cannot disagree.
     """
     mx = EX["muffler_x"].value if mx is None else mx
     mz = EX["muffler_z"].value if mz is None else mz
-    top = (mx + 6.0, EX["tailpipe_y"].value, mz - 0.5 * EX["muffler_od"].value + 12.0)
+    top = (mx + EX["tailpipe_root_x"].value, EX["tailpipe_y"].value, mz - 0.5 * EX["muffler_od"].value + 12.0)
     bot = (mx + EX["tailpipe_rake_x"].value, EX["tailpipe_y"].value, EX["tailpipe_exit_z"].value)
     return top, bot
 

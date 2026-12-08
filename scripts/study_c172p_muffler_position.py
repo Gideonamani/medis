@@ -101,7 +101,7 @@ def obstacle_meshes(parts, lo, hi, skip: tuple[str, ...] = ()):
 
 
 def seal_cowl(grid):
-    """Mark every voxel outside the cowling's inner skin as solid and recompute the clearance field.
+    """Mark every voxel outside the cowling's inner skin, or aft of the firewall, as solid and recompute the clearance field.
 
     The cowl is in the grid only as a thin shell, so the distance transform would otherwise count the air
     outside it as free and let a route leave the cowl and come back in.
@@ -115,7 +115,7 @@ def seal_cowl(grid):
     outside = np.zeros(grid.shape, bool)
     for i in range(nx):
         x = grid.origin[0] + i * grid.h
-        if x > H.NOSE_X:
+        if x > H.NOSE_X or x < H.FIREWALL_X:
             outside[i] = True
             continue
         lo = np.array([H.cowl_lower_z(x, y) for y in ys])
@@ -302,8 +302,8 @@ def baffle_ports():
     rh = H.BAFFLE_RH_AFT_X - H.BAFFLE_SHEET_T
     lh = H.BAFFLE_LH_AFT_X - H.BAFFLE_SHEET_T
     out = {"rh_rear_baffle_y-256_z148": Port((rh - 34.0, -256.0, 148.0), (-1.0, 0.0, 0.0))}
-    for y in (+220.0, +256.0, +290.0):
-        for z in (110.0, 148.0):
+    for y in (+220.0, +256.0, +290.0, +340.0, +380.0, +410.0):
+        for z in (60.0, 110.0, 148.0):
             out[f"lh_rear_baffle_y{y:+.0f}_z{z:.0f}"] = Port((lh - 34.0, y, z), (-1.0, 0.0, 0.0))
     for y in (-220.0, -290.0):
         out[f"rh_rear_baffle_y{y:+.0f}_z110"] = Port((rh - 34.0, y, 110.0), (-1.0, 0.0, 0.0))

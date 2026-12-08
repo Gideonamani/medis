@@ -19,25 +19,30 @@ SPIGOT_LEAD = 15.0
 DUCT_BEND_R = {"hot": 50.0, "fresh": 42.0}
 
 # 0554001-9 shroud collars: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z).
-HOT_OUTLET_Y = 110.0
-HOT_OUTLET_PHI_DEG = 180.0
-FRESH_INLET_Y = -16.0
-FRESH_INLET_PHI_DEG = 110.0
+HOT_OUTLET_Y = -110.0  # starboard end, aft and down (Fig. 68C sh. 1, N65107: the hot SCAT runs down the starboard side)
+HOT_OUTLET_PHI_DEG = 225.0
+FRESH_INLET_Y = 110.0  # port end, facing aft (N65107 port rear: air enters at the port end)
+FRESH_INLET_PHI_DEG = 180.0
 
 # 0753011-1 valve-body collar face (D2065-3-13 Fig. 14-1 Detail A: on an end face, axis parallel to the firewall).
-VALVE_COLLAR_FACE = "down"
+VALVE_COLLAR_FACE = "outboard_down"  # lower outboard corner: the duct arrives outboard of the mount tube
 
 # Fresh-air takeoff collar: rear baffle ("lh" port / "rh" starboard), Y and Z of its axis (mm).
-FRESH_TAKEOFF = ("rh", -256.0, 148.0)
+FRESH_TAKEOFF = ("lh", 290.0, 110.0)
 
 # Free corners (mm, world axes) between the straight spigot leads.
+# Hot: -2.8 mm grid clearance (5 mm voxels), hose 756 mm against 686 mm documented.
 HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-434.9, 101.6, -315.2),
-    (-526.0, 77.7, -203.4),
-    (-634.5, -24.3, -318.6),
-    (-707.8, -196.8, -308.6),
+    (-427.0, -125.8, -514.9),
+    (-490.6, -231.9, -485.3),
+    (-695.2, -355.2, -279.9),
 )
+# Fresh: PROVISIONAL. No clear route exists in the modelled bay: the battery box and its forward hold-down
+# sit directly aft of the port rear baffle, where N65107 shows the duct dropping. This is the best
+# bend-valid route forward of the firewall (-29.6 mm grid clearance, hose 848 mm
+# against 470 mm documented); its overlaps are listed in the Part 2 check until the battery position is re-checked.
 FRESH_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-644.0, -196.0, 148.0),
-    (-608.0, -24.0, -165.0),
+    (-658.5, 289.1, 107.8),
+    (-714.8, 198.8, -88.9),
+    (-453.4, 108.8, -339.8),
 )
