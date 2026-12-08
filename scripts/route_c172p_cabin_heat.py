@@ -40,7 +40,7 @@ REDESIGNED = (
     "Ducting__S1053K24T27_00", "Ducting__S1053K20T18_50", "Ducting__S1891-48_Cabin", "Ducting__MS21919DG48_Cabin",
     "Ducting__0753011-1", "Ducting__1253037-1", "Ducting__0555309", "Exhaust__0554001-9",
 )
-REGION = ((-800.0, -360.0, -480.0), (-440.0, 200.0, 220.0))
+REGION = ((-800.0, -470.0, -500.0), (-300.0, 200.0, 220.0))
 
 
 def unit(v):

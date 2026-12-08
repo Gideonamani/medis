@@ -238,12 +238,27 @@ def route(grid: Grid, a: Port, b: Port, od: float, *, margin: float = 6.0, strai
 
 
 def mesh_from_shape(shape, tolerance: float = 1.0) -> np.ndarray:
-    """(n, 3, 3) triangle array from a build123d shape (mm)."""
-    verts, faces = shape.tessellate(tolerance)
-    v = np.array([(p.X, p.Y, p.Z) for p in verts], float)
-    f = np.array(faces, int)
-    return v[f] if len(f) else np.zeros((0, 3, 3))
+    """(n, 3, 3) triangle array from a build123d shape (mm).
 
+    Falls back to face-by-face tessellation, skipping faces OCCT cannot mesh (degenerate decal or
+    sliver faces), so one bad face does not drop the whole obstacle.
+    """
+    def tri(sh):
+        verts, faces = sh.tessellate(tolerance)
+        v = np.array([(p.X, p.Y, p.Z) for p in verts], float)
+        f = np.array(faces, int)
+        return v[f] if len(f) else np.zeros((0, 3, 3))
+
+    try:
+        return tri(shape)
+    except Exception:
+        out = []
+        for face in shape.faces():
+            try:
+                out.append(tri(face))
+            except Exception:
+                continue
+        return np.concatenate(out) if out else np.zeros((0, 3, 3))
 
 def clearance_gradient(grid: Grid, p) -> np.ndarray:
     """Unit direction of increasing clearance at world point p (central differences)."""

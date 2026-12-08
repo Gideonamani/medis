@@ -81,3 +81,26 @@ The review was posted on #67 and the fixes went into the follow-up pull request 
 - **Open: hose lengths.** The modelled centrelines do not match the documented lengths: hot SCAT 350 mm against 685.8 mm, fresh SCAT 681 against 469.9, S2495-8-0272 522 against 690.9, S1495-12 270 against 381.0, S2495-8-0184 502 against 467.4, S2495-8-0306 749 against 777.2. Until the routes are redrawn against Fig. 68C, Fig. 74 and the N65107 photos, the §3 rows should read "documented P/Ns, lengths not yet matched".
 - **Open: exit paths.** At the PR head, `check_c172p_story_paths.py --focus Ducting__ Plumbing__ Exhaust__` gives 79 hits. Among them: the -8 oil hoses pass through the mount truss (about 4.6 cm³ each), the fresh SCAT through the 8406R cooler, and the muffler through S2495-8-0184 (39 cm³). The valve box and strainer also leave aft with the firewall while the hot duct and fuel hose are still on them. The baker needs a new plan for these parts before the installation clip can be called complete.
 - **Open: smaller mismatches.** The strainer is placed at Z −364 mm, but `spec.py` gives −352. §2.3 gives a third position, Y −165 / Z −315. §4 puts the blast tubes and oil hoses in `harness_tubing`, but the code puts them in `baffles`.
+
+## Cabin-heat SCAT routing evidence (2026-12-08, PR #67 follow-up)
+
+Collected to replace the hand-placed SCAT routes, which the #67 review found self-folded (hot duct) and through the ignition harness (fresh duct). All sources are in the project Drive; hashes for the PDFs match `references/register.json`.
+
+| Source | What it shows | Use |
+|---|---|---|
+| D2065-3-13 Fig. 14-1 Detail A (● 17267585 thru 17275034, which covers 17274010) | The valve body is a rounded hood. Its rectangular opening mates to the seat on the firewall, and **its round hose collar is on the end face, with its axis parallel to the firewall**. | The modelled 0753011-1 collar, which points forward at 44°, is wrong. The collar faces along the firewall (down or inboard). |
+| P696-12 Fig. 74 (17272885 & on) | Hose 13, S1053K24T 27.0 in, rises from the muffler shroud into valve 1. Hose 19, S1053K20T 18.5 in, is the fresh-air hose to the shroud. | Documented lengths: 686 mm hot, 470 mm fresh. |
+| P696-12 Fig. 68C sheet 1 (starboard photo) | A large flexible duct runs from the firewall at mid-height, forward and down the starboard side, to below the engine. | Hot duct runs on the starboard side, outboard. |
+| N65107 starboard-side and starboard-front (`Research_Photos`, ids `1GV19GjoVxfnp8NOZSaqJIosWKDCVjHTu`, `1aZlup1_GEht91LIMdFp-9KQ7rgT5tcDE`) | The 3 in orange SCAT leaves the starboard firewall at mid-height and runs forward and down, **outboard of the mount tubes**, to below cylinder 3. | Same as Fig. 68C. The duct reaches the bottom well forward of the firewall. |
+| N65107 port rear (`N65107-port-rear-fresh-air-scat.jpg`, id `1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk`, SHA-256 `5df0c076…7e08`, supplied by the project owner 2026-12-08) | A 2 in orange SCAT drops almost vertically from the top of the **left (port) rear baffle**, beside the firewall, to the bottom of the engine. Its drop of about 450 mm matches the 470 mm documented fresh-air hose. | The fresh-air source is the **port** rear baffle, not the starboard one. Air enters the shroud at the port end and leaves at the starboard end. |
+| N65107 starboard front quarter (`N65107-starboard-front-quarter.jpg`, id `1i94IY1SMGFVmTXoyc8vyhZqumhjJIPq1`, SHA-256 `8c39fd57…0adc`) | Front view, cowling off. | Context only. |
+| N65107 cowling halves (id `1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA`) | The lower cowl has a round opening about a quarter to a third of the way aft of the nose. If that is the tailpipe exit, the muffler sits much further forward than the modelled X −582. | **Unresolved:** check against a bottom view of the lower cowl. |
+
+**Applicability caveat.** Registry aggregators give N65107 as serial 17275686, and one lists it at 180 hp. That serial is in the ✱ (17275035 & on) valve-body range, which differs from the ● body for 17274010, and 180 hp suggests an engine conversion. Use N65107 for routing and orientation, and the Cessna figures for 17274010 part shapes.
+
+**Model consequences, found with the passage router (`core/routing/passage.py`, `scripts/route_c172p_cabin_heat.py`):**
+
+- In the current model the shroud top sits about 4 mm under the oil sump, and the mount's lower cross tube and lower-right node sit right behind it. No outlet on the top half of the shroud has room.
+- The starboard outboard corridor the photos show is blocked in the model. The only free corridor runs up the port side of the firewall and across behind the engine. A route through it clears every solid (58 mm minimum bend), but it is not the real routing.
+- The likely cause is the muffler and shroud placement (`muffler_x`, `muffler_z`, both `derived` in #67), possibly together with the mount's lower-right diagonal. Re-derive the muffler position from the tailpipe exit before routing again.
+- The current fresh-air duct passes through the No. 1 and No. 3 upper ignition leads (centreline 19.7 mm from the lead, duct radius 33.75 mm). The Part 2 check does not include the harness in its engine context, so it reported 0 overlaps.
