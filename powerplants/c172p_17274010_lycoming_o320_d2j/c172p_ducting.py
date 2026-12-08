@@ -35,11 +35,12 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
     _filleted_wire,
-    tube_sweep,
     muffler_shroud_ports,
     riser_3_shroud_pose,
+    tube_sweep,
 )
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as EXR
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_FIREWALL as FW
@@ -90,8 +91,11 @@ def _valve_box_inlet_datum() -> tuple[bd.Vector, bd.Vector]:
     elif VALVE_COLLAR_FACE == "down":  # bottom end face
         face = bd.Vector(x_c, g["y_box"], g["z_box"] - 0.5 * _hood_height(g))
         axis = bd.Vector(0.0, 0.0, -1.0)
-    else:  # "inboard_down": lower inboard corner, 45 deg, still parallel to the firewall
-        axis = bd.Vector(0.0, 1.0, -1.0).normalized()
+    elif VALVE_COLLAR_FACE == "outboard":
+        face = bd.Vector(x_c, g["y_box"] - 0.5 * (g["w"] - 10.0), g["z_box"])
+        axis = bd.Vector(0.0, -1.0, 0.0)
+    else:  # "inboard_down" / "outboard_down": a lower corner, 45 deg, still parallel to the firewall
+        axis = bd.Vector(0.0, 1.0 if VALVE_COLLAR_FACE == "inboard_down" else -1.0, -1.0).normalized()
         half = min(0.5 * (g["w"] - 10.0), 0.5 * _hood_height(g))
         face = bd.Vector(x_c, g["y_box"], g["z_box"]) + axis * (half * math.sqrt(2.0) * 0.85)
     return face + axis * VALVE_COLLAR_REACH, axis
@@ -102,7 +106,7 @@ def _hood_depth(g: dict[str, float]) -> float:
     bottom face, so the hood stands 4 mm proud of the collar fore and aft."""
     spigot_od = DU["cabin_hot_duct_id"].value - DU["scat_slip_clearance"].value
     base = g["depth"] - 4.0
-    return max(base, spigot_od + 8.0) if VALVE_COLLAR_FACE in ("down", "inboard_down") else base
+    return max(base, spigot_od + 8.0) if VALVE_COLLAR_FACE in ("down", "inboard_down", "outboard_down") else base
 
 
 def _hood_height(g: dict[str, float]) -> float:
@@ -112,14 +116,10 @@ def _hood_height(g: dict[str, float]) -> float:
     return max(g["h"] - 10.0, spigot_od + 8.0)
 
 
-# The fresh-air inlet spigot leaves the shroud 20 deg off normal under the sump, so a full-length slip
-# overlap puts the duct end into the shroud; this end overlaps less (mm, illustrative).
-FRESH_SHROUD_INSERTION = 12.0
-
 # Collar tip distance beyond the hood face (mm, illustrative) and which end face carries the collar.
 # Both faces keep the collar axis parallel to the firewall (Fig. 14-1 Detail A).
 VALVE_COLLAR_REACH = 40.0
-VALVE_COLLAR_FACE = "inboard"
+VALVE_COLLAR_FACE = ROUTES.VALVE_COLLAR_FACE
 
 
 @memo
@@ -145,8 +145,9 @@ def _build_cabin_heat_valve_box() -> list[bd.Solid]:
     box_raw = C.fuse_all([flange, hood, collar]).cut(back_bore, collar_bore)
     box = single_solid(box_raw, "0753011-1_Firewall_Cabin_Heat_Valve_Box")
 
-    # External control arm (1253037-1) on the outboard end face, clear of the hose collar.
-    arm = bd.Pos(x_base + 22.0, y_box - (w - 10.0) / 2.0 - 5.0, z_box + 8.0) * bd.Box(8.0, 10.0, 34.0)
+    # External control arm (1253037-1) on the end face away from the hose collar.
+    arm_side = 1.0 if VALVE_COLLAR_FACE.startswith("outboard") else -1.0
+    arm = bd.Pos(x_base + 22.0, y_box + arm_side * ((w - 10.0) / 2.0 + 5.0), z_box + 8.0) * bd.Box(8.0, 10.0, 34.0)
     arm_s = single_solid(arm, "1253037-1_Cabin_Heat_Valve_Arm")
 
     return [
@@ -155,22 +156,41 @@ def _build_cabin_heat_valve_box() -> list[bd.Solid]:
     ]
 
 
-def _spline_duct(name: str, points: list[bd.Vector], od: float, wall: float, color: str) -> bd.Solid:
-    """Hollow SCAT duct swept along an interpolating spline, refusing a bend tighter than the duct."""
-    edge = bd.Edge.make_spline(points)
-    samples = [edge @ t for t in [i / 400 for i in range(401)]]
-    tightest = math.inf
-    for a, b, c in zip(samples, samples[1:], samples[2:]):
-        ab, bc, ca = (b - a).length, (c - b).length, (a - c).length
-        cross = (b - a).cross(c - a).length
-        if cross > 1e-9:
-            tightest = min(tightest, ab * bc * ca / (2.0 * cross))
-    if tightest < 0.5 * od:
-        raise ValueError(f"{name}: spline bend radius {tightest:.1f} mm is tighter than the duct radius {0.5 * od:.1f} mm")
-    wire = bd.Wire([edge])
-    plane = bd.Plane(wire @ 0, z_dir=wire % 0)
-    solid = bd.Solid.sweep(bd.Wire.make_circle(0.5 * od, plane), wire, [bd.Wire.make_circle(0.5 * od - wall, plane)])
-    return styled(single_solid(solid, name), name, color)
+def bent_duct_points(a_tip: bd.Vector, a_dir: bd.Vector, b_tip: bd.Vector, b_dir: bd.Vector, corners, *, lead: float,
+                     a_over: float = 0.0, b_over: float = 0.0) -> list[bd.Vector]:
+    """Polyline of a routed duct: `a_over` / `b_over` mm slid over each spigot, `lead` mm straight beyond each tip,
+    and the router's free corners between (the same points `scripts/study_c172p_muffler_position.py` optimises)."""
+    a_dir, b_dir = a_dir.normalized(), b_dir.normalized()
+    return [a_tip - a_dir * a_over, a_tip + a_dir * lead, *(bd.Vector(*c) for c in corners), b_tip + b_dir * lead, b_tip - b_dir * b_over]
+
+
+def _bent_duct(name: str, pts: list[bd.Vector], bend_r: float, od: float, wall: float, color: str) -> bd.Solid:
+    """Duct swept along straight runs and `bend_r` arcs (refusing a bend tighter than the duct)."""
+    return tube_sweep(name, _filleted_wire(pts, bend_r=bend_r), od, wall, color)
+
+
+def fresh_takeoff_datum() -> tuple[bd.Vector, bd.Vector]:
+    """(spigot tip, outward axis) of the cabin fresh-air takeoff collar on the aft face of a rear baffle."""
+    side, y, z, *pitch = ROUTES.FRESH_TAKEOFF
+    x_aft = (H.BAFFLE_LH_AFT_X if side == "lh" else H.BAFFLE_RH_AFT_X) - H.BAFFLE_SHEET_T
+    p = pitch[0] if pitch else 0.0
+    a = math.radians(p)
+    axis = bd.Vector(-math.cos(a), 0.0, -math.sin(a))
+    return bd.Vector(x_aft, y, z) + axis * fresh_collar_len(p), axis
+
+
+# Fresh-air takeoff collar projection aft of the baffle (mm, illustrative), for a collar square to the baffle.
+FRESH_COLLAR_LEN = 34.0
+
+
+def fresh_collar_len(pitch_deg: float = 0.0) -> float:
+    """Collar length along its axis: long enough that the SCAT end sliding `scat_insertion` mm over it clears the
+    baffle face by 4 mm when the collar is pitched (its upper rim leans toward the face by R tan(pitch))."""
+    if pitch_deg <= 0.0:
+        return FRESH_COLLAR_LEN
+    a = math.radians(pitch_deg)
+    r_scat = 0.5 * DU["cabin_fresh_duct_id"].value + DU["scat_wall"].value + 0.5
+    return max(FRESH_COLLAR_LEN, DU["scat_insertion"].value + r_scat * math.tan(a) + 4.0 / math.cos(a))
 
 
 @memo
@@ -217,85 +237,56 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     ch_od = DU["carb_heat_duct_id"].value + 2.0 * wall  # 67.5 mm
     p0_ch = s_world + s_dir * 2.0
     p1_ch = h_world + h_n * 2.0
-    # Drop cleanly at X=-477, Y=-208 (outboard of 78914 & sump, >8 mm clear of #1/#3 risers at Y=-286)
-    ch_pts = [
-        p0_ch,
-        p0_ch + s_dir * 86.0,
-        bd.Vector(p1_ch.X, -216.0, p1_ch.Z),
-        p1_ch,
-    ]
-    ch_wire = _filleted_wire(ch_pts, start_tan=None, end_tan=None, bend_r=46.0)
-    parts.append(tube_sweep("S1053K20T_Carb_Heat_SCAT_Duct", ch_wire, ch_od, wall, SCAT_ORANGE))
+    # Routed with the passage router from the jacket pickup on riser 3 to the airbox hot collar (#71 study).
+    ch_pts = bent_duct_points(p0_ch, s_dir, p1_ch, h_n, EXR.CARB_HEAT_SCAT_CORNERS, lead=EXR.CARB_HEAT_LEAD)
+    parts.append(_bent_duct("S1053K20T_Carb_Heat_SCAT_Duct", ch_pts, EXR.CARB_HEAT_BEND_R, ch_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Shroud", p0_ch, s_dir, ch_od))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Airbox", p1_ch, h_n, ch_od))
 
     # 3. Cabin Heat Fresh-Air SCAT Duct (S1053K20T18.50, Fig. 74-19 Code B)
-    #    From 0555309-1 RH rear baffle takeoff collar (above 8406R oil cooler) -> 0554001-9 shroud fresh inlet
+    #    From the rear-baffle takeoff collar (ROUTES.FRESH_TAKEOFF) -> 0554001-9 shroud fresh inlet
     shroud_ports = muffler_shroud_ports()
     fr_world, fr_dir, fr_id = shroud_ports["fresh_inlet"]
     fr_od = fr_id + 2.0 * wall  # 67.5 mm
 
-    # Baffle takeoff flange seated 0.5 mm aft of 0555309-1 (X=-457.6) at the inboard upper edge (Y=-252, Z=+146),
-    # clearing MS35489-18 grommet and upper-right isolator while leaving the 8406R oil cooler face open for X-crossed hoses
-    x_baf_aft = H.BAFFLE_RH_AFT_X - H.BAFFLE_SHEET_T
-    y_baf_port = -256.0
-    z_baf_port = +148.0
+    # Takeoff collar on the aft face of a rear baffle (ROUTES.FRESH_TAKEOFF), the duct routed from it to the
+    # shroud inlet with the passage router (#71 study), sliding `insertion` mm over both spigots.
     spigot_wall = DU["spigot_wall"].value
     insertion = DU["scat_insertion"].value
-    baf_collar = round_tube(
-        bd.Vector(x_baf_aft - 34.0, y_baf_port, z_baf_port),
-        bd.Vector(x_baf_aft - 0.5, y_baf_port, z_baf_port),
-        fr_id - DU["scat_slip_clearance"].value,
-        spigot_wall,
-    )
+    bf_tip, bf_dir = fresh_takeoff_datum()
+    # A pitched collar meets the baffle face in an ellipse: run it past the face, then trim it 0.5 mm aft of the sheet.
+    collar_id = fr_id - DU["scat_slip_clearance"].value
+    pitch_tan = math.hypot(bf_dir.Y, bf_dir.Z) / max(abs(bf_dir.X), 1e-6)
+    collar_len = fresh_collar_len(math.degrees(math.atan(pitch_tan)))
+    overrun = (collar_id / 2.0) * pitch_tan + 1.0
+    baf_collar = round_tube(bf_tip, bf_tip - bf_dir * (collar_len + overrun), collar_id, spigot_wall)
+    x_face = bf_tip.X - bf_dir.X * collar_len - 0.5
+    trim = bd.Pos(x_face - 200.0, bf_tip.Y, bf_tip.Z) * bd.Box(400.0, 400.0, 400.0)
+    baf_collar = baf_collar.intersect(trim)
     parts.append(styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL))
-
-    # Both ends slide `insertion` mm over their spigots (baffle collar, shroud inlet) instead of butting
-    # against the spigot tips (#67 review follow-up).
-    p0_fr = bd.Vector(x_baf_aft - 34.0 + insertion, y_baf_port, z_baf_port)
-    p1_fr = fr_world - fr_dir * FRESH_SHROUD_INSERTION
-    # Clears upper-right isolator & diagonal aft to X=-644, then drops cleanly behind 0555309-1 outboard of right Slick 4251
-    # (Y=-192) and forward of the mount cross-tie into the top-aft-center shroud inlet with straight tangent entry
-    fr_pts = [
-        p0_fr,
-        # -560 / -196 (were -568 / -192): a longer diagonal leg leaves room for a 34.9 mm bend at
-        # the -644 corner, which had been squeezed to 32.4 mm, under the 33.8 mm tube radius (#67 review).
-        bd.Vector(-560.0, y_baf_port, z_baf_port),
-        bd.Vector(-644.0, -196.0, z_baf_port),
-        bd.Vector(-622.0, -192.0, -70.0),
-        bd.Vector(-608.0, -24.0, -165.0),
-        fr_world + fr_dir * 57.0,
-        p1_fr,
-    ]
-    fr_wire = _filleted_wire(fr_pts, start_tan=None, end_tan=None, bend_r=44.0)
-    parts.append(tube_sweep("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", fr_wire, fr_od, wall, SCAT_ORANGE))
+    fr_pts = bent_duct_points(bf_tip, bf_dir, fr_world, fr_dir, ROUTES.FRESH_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
+                              a_over=insertion, b_over=insertion)
+    parts.append(_bent_duct("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", fr_pts, ROUTES.DUCT_BEND_R["fresh"], fr_od, wall, SCAT_ORANGE))
     # Clamp bands (4-13 mm along the axis from the point given) sit over the middle of each overlap.
-    aft = bd.Vector(-1.0, 0.0, 0.0)
-    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", bd.Vector(x_baf_aft - 34.0 + insertion / 2.0 + 8.5, y_baf_port, z_baf_port), aft, fr_od))
-    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", fr_world - fr_dir * (FRESH_SHROUD_INSERTION / 2.0 + 8.5), fr_dir, fr_od))
+    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", bf_tip - bf_dir * (insertion / 2.0 + 8.5), bf_dir, fr_od))
+    parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", fr_world - fr_dir * (insertion / 2.0 + 8.5), fr_dir, fr_od))
 
     # 4. Cabin Heat Hot-Air SCAT Duct (S1053K24T27.00, Fig. 74-13, 3.00 in ID)
-    #    Spline through the router's interior waypoints (c172p_cabin_heat_routes.py), with straight legs
-    #    sliding `insertion` mm over the shroud outlet and valve-body collar.
+    #    Routed corners (c172p_cabin_heat_routes.py), with straight legs sliding `insertion` mm over the shroud
+    #    outlet and valve-body collar.
     hot_world, hot_dir, hot_id = shroud_ports["hot_outlet"]
     hot_od = hot_id + 2.0 * wall  # 80.2 mm
     vb_world, vb_dir = _valve_box_inlet_datum()
     hot_dir = hot_dir.normalized()
     insertion = DU["scat_insertion"].value
-    lead = ROUTES.SPIGOT_LEAD
-    # Mid points pin each straight lead: an interpolating spline through three collinear points can still
-    # curve at the middle one.
-    head = [hot_world - hot_dir * insertion, hot_world - hot_dir * (insertion / 2.0), hot_world,
-            hot_world + hot_dir * (lead / 2.0), hot_world + hot_dir * lead]
-    tail = [vb_world + vb_dir * lead, vb_world + vb_dir * (lead / 2.0), vb_world,
-            vb_world - vb_dir * (insertion / 2.0), vb_world - vb_dir * insertion]
-    hot_pts = head + [bd.Vector(*p) for p in ROUTES.HOT_AIR_SCAT_WAYPOINTS] + tail
-    hot_duct = _spline_duct("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_pts, hot_od, wall, SCAT_ORANGE)
+    hot_pts = bent_duct_points(hot_world, hot_dir, vb_world, vb_dir, ROUTES.HOT_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
+                               a_over=insertion, b_over=insertion)
+    hot_duct = _bent_duct("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_pts, ROUTES.DUCT_BEND_R["hot"], hot_od, wall, SCAT_ORANGE)
     parts.append(hot_duct)
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_Shroud", hot_world - hot_dir * (insertion / 2.0 + 8.5), hot_dir, hot_od))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_ValveBox", vb_world - vb_dir * (insertion / 2.0 + 8.5), vb_dir, hot_od))
     # Mid-span cushioned support clamp (MS21919DG48 / Fig. 68C-42) at the middle of the duct
-    spine = bd.Edge.make_spline(hot_pts)
+    spine = _filleted_wire(hot_pts, bend_r=ROUTES.DUCT_BEND_R["hot"])
     mid_c, run = spine @ 0.5, (spine % 0.5).normalized()
     mid_clamp = round_tube(mid_c - run * 6.0, mid_c + run * 6.0, hot_od + 5.2, 1.8)
     parts.append(styled(single_solid(mid_clamp, "MS21919DG48_Cabin_Hot_Mid_Clamp"), "MS21919DG48_Cabin_Hot_Mid_Clamp", BLAST_TUBE_BLACK))

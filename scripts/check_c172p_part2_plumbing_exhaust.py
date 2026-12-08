@@ -120,6 +120,12 @@ def _build_context() -> dict[str, list[bd.Solid]]:
             + _flatten_labeled(sump.sump_components())
             + _flatten_labeled(carb.carburetor_components())
         ),
+        # The intake runners and hoses and the oil drain-back tubes run under the cylinders, where the risers
+        # and the carb-heat duct pass. They were missing from this context, so the #71 study found riser and
+        # duct overlaps with them (up to 846 mm^3) that this check had not reported.
+        "engine_induction_drains": (
+            _flatten_labeled(acc.build_intake_runners_and_hardware()) + _flatten_labeled(acc.build_oil_drainback_tubes())
+        ),
     }
 
 
@@ -127,10 +133,29 @@ def _build_harness():
     return {"harness": _flatten_labeled(acc.build_o320_standalone_harness())}
 
 
-# Overlaps accepted for now, each with its reason; the check fails on any overlap not listed here. It is
-# deliberately empty: the 25 ignition-harness overlaps found in the #67 review follow-up are a release
-# blocker (#70), not an accepted state. Add an entry only with the owner's agreement and an issue number.
-KNOWN_OVERLAPS: dict[tuple[str, str], str] = {}
+# Overlaps accepted for now, each with its reason; the check fails on any overlap not listed here. Add an
+# entry only with the owner's agreement and an issue number. The owner agreed on PR #76 to list these 17 so
+# CI tracks new overlaps while they stay open. The harness entries are still a release blocker (#70), not an
+# accepted state. Each entry is printed as KNOWN, and a NOTE appears once it no longer occurs, so remove it then.
+KNOWN_OVERLAPS: dict[tuple[str, str], str] = {
+    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "0570311-KA12_Cable_Starter_Contactor_to_MZ6222"): "#77: KA12 forward run grazes riser 2 (37 mm3 at #76)",
+    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "68760_oil_drain_tube_cyl_2"): "#77: engine-model oil-drain tube under the exhaust port flange (138 mm3 at #76)",
+    ("1754008-1_Exhaust_Riser_Cyl4_LH_Aft", "68761_oil_drain_tube_cyl_4"): "#77: engine-model oil-drain tube under the exhaust port flange (200 mm3 at #76)",
+    ("1754007-1_Exhaust_Riser_Cyl3_RH_Aft", "Harness_lead_cyl_1_lower"): "#70: ignition harness not yet re-derived (196 mm3 at #76)",
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (161 mm3 at #76)",
+    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_4_lower"): "#70: ignition harness not yet re-derived (280 mm3 at #76)",
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_1_upper"): "#70: ignition harness not yet re-derived (1176 mm3 at #76)",
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_3_upper"): "#70: ignition harness not yet re-derived (661 mm3 at #76)",
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_2_upper"): "#70: ignition harness not yet re-derived (1121 mm3 at #76)",
+    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_4_upper"): "#70: ignition harness not yet re-derived (696 mm3 at #76)",
+    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_1_upper"): "#70: ignition harness not yet re-derived (101 mm3 at #76)",
+    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_4_upper"): "#70: ignition harness not yet re-derived (1 mm3 at #76)",
+    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_1_lower"): "#70: ignition harness not yet re-derived (526 mm3 at #76)",
+    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_3_lower"): "#70: ignition harness not yet re-derived (496 mm3 at #76)",
+    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (275 mm3 at #76)",
+    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_4_lower"): "#70: ignition harness not yet re-derived (179 mm3 at #76)",
+    ("MS21919DG12_Breather_Clamp_Upper", "Harness_lead_cyl_2_lower"): "#70: ignition harness not yet re-derived (16 mm3 at #76)",
+}
 
 
 def RIGID_GROUPS(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound):
@@ -166,7 +191,17 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     muf_bb = muf.bounding_box()
     shr_bb = shr.bounding_box()
     assert abs(muf_bb.min.Z - EX["tailpipe_exit_z"].value) < 5.0, muf_bb.min.Z
-    assert shr_bb.max.X < -513.0, f"Shroud X_max={shr_bb.max.X:.1f} must clear airbox (-513 mm)"
+    # The shroud body is centred on the muffler datum; its collars stand out from it, so test the forward
+    # and top extents of the body (no collar faces forward-up at the chosen stations) rather than the box centre.
+    half_od = 0.5 * EX["shroud_od"].value
+    assert abs(shr_bb.max.X - (EX["muffler_x"].value + half_od)) < 3.0 and abs(shr_bb.max.Z - (EX["muffler_z"].value + half_od)) < 3.0, shr_bb
+    # #71: the muffler sits forward under the cylinders, ahead of the LW-10828 sump (X <= -309), and its
+    # vertical tailpipe leaves through its own lower-cowl hole, not the aft cooling exit (X -820..-460).
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis
+
+    tp_top, tp_bot = tailpipe_axis()
+    assert shr_bb.max.X > -309.0 and not (-820.0 <= tp_bot[0] <= -460.0), (shr_bb.max.X, tp_bot)
+    assert abs(tp_top[0] - tp_bot[0]) < 0.5 and abs(tp_top[1] - tp_bot[1]) < 0.5, "tailpipe must drop vertically so the lower cowl lowers off it"
     assert sum(1 for k in exh_map if k.startswith("0554006-1_")) == 2, list(exh_map)
     assert sum(1 for k in exh_map if k.startswith("AN737TW66_")) == 2, list(exh_map)
 
@@ -221,6 +256,7 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     return {
         "muffler_tailpipe_exit_z_mm": round(muf_bb.min.Z, 2),
         "shroud_x_span_mm": [round(shr_bb.min.X, 2), round(shr_bb.max.X, 2)],
+        "tailpipe_exit_xyz_mm": [round(v, 1) for v in tp_bot],
         "valve_box_x_min_mm": round(vb.bounding_box().min.X, 2),
         "fuel_strainer_center_xyz_mm": [
             round(st.bounding_box().center().X, 2),
@@ -300,7 +336,7 @@ def main() -> int:
             print(f"Optimized combined Part 2 web GLB: {web_glb.stat().st_size / 1e6:.2f} MB", flush=True)
 
     # Pairwise 3D interference audit (cached context reloads in ~2 s after initial run)
-    ctx = cached_parts("c172p_part2_context_v1", _build_context)
+    ctx = cached_parts("c172p_part2_context_v2", _build_context)
     part2_all = exh_parts + duc_parts + plm_parts
 
     checks: dict[str, dict] = {
@@ -317,6 +353,7 @@ def main() -> int:
         "part2_vs_induction": interferences(product(part2_all, ctx["induction"])),
         "part2_vs_cowling_closed": interferences(product(part2_all, ctx["cowling"])),
         "part2_vs_engine_accessories_sump_carb": interferences(product(part2_all, ctx["engine_acc"])),
+        "part2_vs_engine_induction_drains": interferences(product(part2_all, ctx["engine_induction_drains"])),
         # The ignition harness was missing from this check, so the fresh-air SCAT's pass through the
         # No. 1/No. 3 upper leads went unreported (#67 review follow-up).
         "part2_vs_ignition_harness": interferences(product(part2_all, cached_parts("o320_d2j_ignition_harness_v1", _build_harness)["harness"])),

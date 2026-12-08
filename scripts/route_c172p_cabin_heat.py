@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Route the C172P cabin-heat SCAT ducts with the MEDIS passage router (core/routing/passage.py).
 
+SUPERSEDED (#71): this was the #67 study for the aft muffler position, and its spline routes are no longer
+used. Routes now come from scripts/study_c172p_muffler_position.py (fixed-radius bent tubes, cowl-sealed
+grid). Kept for the record of the #67 findings in dossier 10.
+
 Evaluates candidate port placements for the S1053K24T27.00 hot-air duct (0554001-9 shroud outlet to
 the 0753011-1 valve-box collar) and the S1053K20T18.50 fresh-air duct (0555309-1 baffle collar to the
 shroud inlet), against every other installation solid near the aft engine bay, and prints each

@@ -32,6 +32,8 @@ from core import castings as C
 from core.materials import Palette
 from engines.lycoming_io320_b1a.subassemblies.pa30_exhaust_baffles import stack_mate
 from engines.lycoming_o320_d2j import interfaces as D2J_I
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES_CABIN
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as ROUTES
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_heat_shroud import build_shroud
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
@@ -135,6 +137,20 @@ def tube_sweep(name: str, wire: bd.Wire, od: float, wall: float, color: str) -> 
     return sweep(name, wire, od, wall, color)
 
 
+def tailpipe_axis(mx: float | None = None, mz: float | None = None) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """(top, exit tip) of the welded overboard tailpipe axis for a muffler at (mx, mz) (default: spec.py).
+
+    The tailpipe leaves the bottom of the barrel on the starboard side, `tailpipe_root_x` forward of the
+    barrel axis, and drops through the lower cowl (P696-12 Fig. 68C sheet 1, item 21). The lower cowl's tailpipe hole is cut on this
+    axis (c172p_cowling.py), so the two cannot disagree.
+    """
+    mx = EX["muffler_x"].value if mx is None else mx
+    mz = EX["muffler_z"].value if mz is None else mz
+    top = (mx + EX["tailpipe_root_x"].value, EX["tailpipe_y"].value, mz - 0.5 * EX["muffler_od"].value + 12.0)
+    bot = (mx + EX["tailpipe_rake_x"].value, EX["tailpipe_y"].value, EX["tailpipe_exit_z"].value)
+    return top, bot
+
+
 def _stub_anchor(cyl_num: int) -> tuple[bd.Vector, bd.Vector]:
     """Return (stub_outer_tip, inward_axis) for cylinder `cyl_num` on the 1754001 muffler end cap."""
     mx = EX["muffler_x"].value
@@ -150,53 +166,60 @@ def _stub_anchor(cyl_num: int) -> tuple[bd.Vector, bd.Vector]:
     return tip, inward
 
 
+def _longest_straight(cyl_num: int) -> tuple[bd.Vector, bd.Vector, float]:
+    """(start, unit direction, length) of the longest straight run of riser `cyl_num`, between its bends."""
+    pts, _, _ = _riser_waypoints(cyl_num)
+    wire = _filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
+    best = max((e for e in wire.edges() if e.geom_type == bd.GeomType.LINE), key=lambda e: e.length)
+    a, b = best @ 0.0, best @ 1.0
+    return a, (b - a).normalized(), best.length
+
+
 def riser_3_shroud_pose() -> tuple[bd.Location, bd.Vector, bd.Vector]:
-    """Return (shroud_location, pickup_world_origin, pickup_world_dir) for 0554006-1 on #3 riser."""
-    # Centering the 84 mm 0554006-1 carb-heat jacket at Z = -240 mm (Z in [-282, -198]) keeps it
-    # cleanly below REM38E #3 lower spark plug (Z_min = -125.5 mm) and C611503 B-lead (Z_min = -195.8 mm),
-    # while remaining on the straight vertical leg of #3 riser above its lower bend (Z = -284 mm).
-    mate, _ = stack_mate(3)
-    center = bd.Vector(mate.origin.X, mate.origin.Y, -240.0)
-    axis = bd.Vector(0.0, 0.0, -1.0)
-    outward = bd.Vector(-0.935, 0.355, 0.0).normalized()
+    """Return (shroud_location, pickup_world_origin, pickup_world_dir) for 0554006-1 on #3 riser.
+
+    The 84 mm 0554006-1 jacket is centred on the longest straight run of riser 3 (P696-12 Fig. 68C item 52
+    pickup; D2065-3-13 §11-70), so it follows the riser when the route changes. Its pickup collar faces
+    `ROUTES.CARB_HEAT_PICKUP_DIR` (toward the 0552164-4 airbox hot collar), squared to the riser axis.
+    """
+    a, axis, length = _longest_straight(3)
+    if length < ROUTES.CARB_HEAT_JACKET_SEAT:
+        raise ValueError(f"riser 3 longest straight run is {length:.0f} mm, under the {ROUTES.CARB_HEAT_JACKET_SEAT:.0f} mm jacket seat")
+    center = a + axis * (0.5 * length)
+    want = bd.Vector(*ROUTES.CARB_HEAT_PICKUP_DIR)
+    outward = (want - axis * want.dot(axis)).normalized()
     loc = bd.Plane(center, x_dir=axis, z_dir=outward).location
     # Pickup tip in shroud local coords is (4, 0, 67), normal (0, 0, 1) -> world
     pickup_pt = (loc * bd.Location((4.0, 0.0, 67.0))).position
-    pickup_dir = outward
-    return loc, pickup_pt, pickup_dir
+    return loc, pickup_pt, outward
 
 
 # Spigot tip distance from the shroud surface along each port axis (mm).
-SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 26.0, "hot_outlet": 40.0}
-# Hot-air outlet: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z about
-# the shroud axis). Aft and 20 deg up at the port end: the only outlet the passage router could connect
-# to the valve box without collision in this model (#67 review follow-up; c172p_cabin_heat_routes.py).
-# The real aircraft takes the hot air off the starboard end (dossier 10): open discrepancy.
-HOT_OUTLET_Y = 100.0
-HOT_OUTLET_PHI_DEG = 160.0
+SHROUD_SPIGOT_STANDOFF = {"fresh_inlet": 36.0, "hot_outlet": 40.0}  # beyond the 28 mm SCAT insertion (#75)
+# Shroud collars: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z about the
+# shroud axis), chosen by the #71 study (scripts/study_c172p_muffler_position.py --final) for the routed
+# SCAT ducts in c172p_cabin_heat_routes.py.
+HOT_OUTLET_Y = ROUTES_CABIN.HOT_OUTLET_Y
+HOT_OUTLET_PHI_DEG = ROUTES_CABIN.HOT_OUTLET_PHI_DEG
+FRESH_INLET_Y = ROUTES_CABIN.FRESH_INLET_Y
+FRESH_INLET_PHI_DEG = ROUTES_CABIN.FRESH_INLET_PHI_DEG
+
+
+def _shroud_collar(y: float, phi_deg: float, standoff: float) -> tuple[bd.Vector, bd.Vector]:
+    """(spigot tip, outward axis) of a radial collar on the 0554001-9 shroud."""
+    mx, mz = EX["muffler_x"].value, EX["muffler_z"].value
+    phi = math.radians(phi_deg)
+    n = bd.Vector(math.cos(phi), 0.0, math.sin(phi))
+    return bd.Vector(mx, y, mz) + n * (0.5 * EX["shroud_od"].value + standoff), n
 
 
 def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
     """Shared world port datums (origin, outward_dir, nominal_id_mm) on the 0554001-9 heater shroud."""
-    mx = EX["muffler_x"].value
-    mz = EX["muffler_z"].value
-    shroud_r = 0.5 * EX["shroud_od"].value
     fresh_id = DU["cabin_fresh_duct_id"].value  # 63.5 mm (2.50 in)
     hot_id = DU["cabin_hot_duct_id"].value      # 76.2 mm (3.00 in)
 
-    # Fresh-air inlet collar on top-aft-center of shroud (receives inboard S1053K20T18_50 from RH rear baffle)
-    fresh_surf = bd.Vector(mx, -16.0, mz) + bd.Vector(-0.36, 0.0, +0.933).normalized() * shroud_r
-    # 20 deg off the surface normal: a radial inlet has no room to leave under the LW-10828 sump (the
-    # shroud top is about 4 mm below it), so the slip overlap at this end is shortened instead
-    # (FRESH_SHROUD_INSERTION in c172p_ducting.py; #67 review follow-up).
-    fresh_dir = bd.Vector(-0.08, -0.10, +0.99).normalized()
-    fresh_origin = fresh_surf + fresh_dir * SHROUD_SPIGOT_STANDOFF["fresh_inlet"]
-
-    # Hot-air outlet collar, radial at the port end (see HOT_OUTLET_Y / HOT_OUTLET_PHI_DEG).
-    phi = math.radians(HOT_OUTLET_PHI_DEG)
-    hot_dir = bd.Vector(math.cos(phi), 0.0, math.sin(phi))
-    hot_surf = bd.Vector(mx, HOT_OUTLET_Y, mz) + hot_dir * shroud_r
-    hot_origin = hot_surf + hot_dir * SHROUD_SPIGOT_STANDOFF["hot_outlet"]
+    fresh_origin, fresh_dir = _shroud_collar(FRESH_INLET_Y, FRESH_INLET_PHI_DEG, SHROUD_SPIGOT_STANDOFF["fresh_inlet"])
+    hot_origin, hot_dir = _shroud_collar(HOT_OUTLET_Y, HOT_OUTLET_PHI_DEG, SHROUD_SPIGOT_STANDOFF["hot_outlet"])
 
     return {
         "fresh_inlet": (fresh_origin, fresh_dir, fresh_id),
@@ -205,60 +228,16 @@ def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
 
 
 def _riser_waypoints(cyl_num: int) -> tuple[list[bd.Vector], bd.Vector, bd.Vector]:
-    """Compute collision-free waypoints for each riser from `stack_mate(n)` to its muffler end stub."""
+    """Polyline of riser `cyl_num`: straight down out of its `stack_mate(n)` port, through the routed corners
+    in `c172p_exhaust_routes.py`, and straight into its muffler end stub. Each corner is rounded at
+    `ROUTES.RISER_BEND_R` by `_filleted_wire`."""
     mate, _ = stack_mate(cyl_num)
     start = mate.origin + mate.z_dir * 5.2  # 0.2 mm below 5 mm exhaust flange
     tip, inward = _stub_anchor(cyl_num)
     # Riser stops 1.5 mm outboard of the muffler stub tip so the 1555014-2 slip clamp bridges cleanly
     end = tip - inward * 1.5
-
-    mx = EX["muffler_x"].value
-    mz = EX["muffler_z"].value
-    dx = 0.5 * EX["muffler_stub_x_sep"].value
-
-    # Forward risers (#1, #2) run at lower elevation Z = -366 mm into X = mx + 23 = -559 mm;
-    # aft risers (#3, #4) stay above them until X = -568 mm (aft of #1/#2 turn),
-    # then drop diagonally into X = mx - 23 = -605 mm aft end stubs.
-    if cyl_num == 1:
-        pts = [
-            start,
-            bd.Vector(start.X, -280.6, -265.0),
-            bd.Vector(-185.0, -286.0, mz),
-            bd.Vector(mx + dx, -286.0, mz),
-            end,
-        ]
-    elif cyl_num == 3:
-        # Run at Y=-286, Z=-314 to stay clear of S1053K20T carb-heat SCAT (inboard) and fresh-air SCAT (above)
-        pts = [
-            start,
-            bd.Vector(start.X, -280.6, -314.0),
-            bd.Vector(-568.0, -286.0, -314.0),
-            bd.Vector(mx - dx, -286.0, mz),
-            end,
-        ]
-    elif cyl_num == 2:
-        # Gentle 45 deg forward-outboard jog clears 0570311-KA12 starter cable (X in [-335,-255], Z=-173)
-        # while keeping every straight run >= 48 mm so torus bend radius stays >= 26 mm > riser_od/2
-        pts = [
-            start,
-            bd.Vector(start.X, +280.6, -138.0),
-            bd.Vector(-225.0, +304.0, -198.0),
-            bd.Vector(-230.0, +296.0, -295.0),
-            bd.Vector(-300.0, +286.0, mz),
-            bd.Vector(mx + dx, +286.0, mz),
-            end,
-        ]
-    else:
-        # Straight 68 mm vertical drop clears 77611 flange; Z=-298, Y=+262 clears battery tray (Y>=278, Z>=-278)
-        # and drops aft of #2 riser turn at X=-568 into X=-605 aft stub
-        pts = [
-            start,
-            bd.Vector(start.X, +280.6, -158.0),
-            bd.Vector(start.X, +264.0, -298.0),
-            bd.Vector(-568.0, +264.0, -298.0),
-            bd.Vector(mx - dx, +264.0, mz),
-            end,
-        ]
+    lead = ROUTES.RISER_LEAD
+    pts = [start, start + mate.z_dir * lead, *(bd.Vector(*c) for c in ROUTES.RISER_CORNERS[cyl_num]), end - inward * lead, end]
     return pts, mate.z_dir, inward
 
 
@@ -274,7 +253,6 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
     r_od = EX["riser_od"].value
     r_wall = EX["riser_wall"].value
     tp_od = EX["tailpipe_od"].value
-    tp_exit_z = EX["tailpipe_exit_z"].value
 
     # 1. 1754001 transverse muffler barrel + end-cap weld beads + 4 twin axial end stubs + welded tailpipe
     barrel = C.cyl_along(bd.Vector(mx, -half_span, mz), bd.Vector(mx, +half_span, mz), m_od)
@@ -291,9 +269,8 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
             stubs.append(C.cyl_along(p_in, p_out, r_od))
             stub_bores.append(C.cyl_along(p_in, p_out + bd.Vector(0.0, sy * 2.0, 0.0), r_od - 2.0 * r_wall))
 
-    # Welded overboard tailpipe exiting bottom-starboard through lower cowl cooling exit (~130 mm projection)
-    tp_top = bd.Vector(mx + 6.0, -112.0, mz - 0.5 * m_od + 12.0)
-    tp_bot = bd.Vector(mx + 34.0, -118.0, tp_exit_z)
+    # Welded overboard tailpipe leaving the bottom-starboard of the barrel (see tailpipe_axis)
+    tp_top, tp_bot = (bd.Vector(*p) for p in tailpipe_axis(mx, mz))
     tp_axis = (tp_bot - tp_top).normalized()
     tailpipe_out = C.cyl_along(tp_top, tp_bot, tp_od)
     tailpipe_bore = C.cyl_along(tp_top + tp_axis * 10.0, tp_bot + tp_axis * 3.0, tp_od - 3.6)
@@ -361,8 +338,8 @@ def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
         parts.append(styled(flange, f"77611_Exhaust_Flange_Cyl{n}", FLANGE_STEEL))
 
         # Analytical Line+Arc riser sweep
-        pts, t0, t1 = _riser_waypoints(n)
-        wire = _filleted_wire(pts, start_tan=t0, end_tan=t1, bend_r=30.0)
+        pts, _, _ = _riser_waypoints(n)
+        wire = _filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
         riser = tube_sweep(riser_pns[n], wire, r_od, r_wall, EXHAUST_STAINLESS)
         parts.append(riser)
 

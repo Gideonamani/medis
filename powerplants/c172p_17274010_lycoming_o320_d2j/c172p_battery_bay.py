@@ -130,17 +130,21 @@ def _battery_datums() -> dict[str, float]:
     """Derived coordinates for the battery bay anchored to POH Sec. 6 arms and firewall face."""
     x_bat_c = H.FIREWALL_X + BB["battery_poh_arm_fwd_firewall"].value  # -790 + 127 = -663.0 mm
     x_ext_c = H.FIREWALL_X + BB["ext_power_poh_arm_fwd_firewall"].value  # -790 + 66.04 = -723.96 mm
-    bat_l = BB["battery_len"].value     # 181.61 mm along X
-    bat_w = BB["battery_width"].value   # 129.79 mm along Y
+    # bat_l / bat_w are the case's X and Y extents. The long (7.15 in) side runs across the bay (#75, N65107
+    # port-rear photo), so X gets the 5.11 in side and the case front sits at about X -598.
+    long_y = BB["battery_long_axis_y"].value >= 0.5
+    bat_l = BB["battery_width" if long_y else "battery_len"].value   # 129.79 mm along X (transverse)
+    bat_w = BB["battery_len" if long_y else "battery_width"].value   # 181.61 mm along Y (transverse)
     bat_h = BB["battery_height"].value  # 180.59 mm along Z (incl. manifold/caps)
-    y_c = BB["battery_center_y"].value  # +370.0 mm
-    z_base = BB["battery_base_z"].value  # -260.0 mm
+    y_c = BB["battery_center_y"].value  # +366.0 mm
+    z_base = BB["battery_base_z"].value  # -255.0 mm
     return {
         "x_bat_c": x_bat_c,
         "x_ext_c": x_ext_c,
         "bat_l": bat_l,
         "bat_w": bat_w,
         "bat_h": bat_h,
+        "long_y": float(long_y),
         "y_c": y_c,
         "z_base": z_base,
     }
@@ -164,7 +168,7 @@ def _build_tray_and_battery() -> list[bd.Solid]:
     x_tray_fwd = xc + bl / 2.0 + 11.0
     tray_len = x_tray_fwd - x_tray_aft
     tray_xc = 0.5 * (x_tray_aft + x_tray_fwd)
-    tray_w = bw + 12.0
+    tray_w = bw + 8.0  # 4 mm each side: the transverse case leaves little room between the truss and the cowl
     lip_h = 22.0
 
     tray_outer = bd.Pos(tray_xc, yc, zb - t - 0.5 + (lip_h + t) / 2.0) * bd.Box(tray_len, tray_w, lip_h + t)
@@ -176,10 +180,13 @@ def _build_tray_and_battery() -> list[bd.Solid]:
     # tube; the flange stops above the vent tube too (PR #63 review).
     z_pan_bottom = zb - t - 0.5 + 1.0  # 1 mm into the 2 mm floor, so the fuse joins them
     z_low = zb - 18.0
-    fw_flange = bd.Pos(x_fw + 2.6, yc - 6.0, 0.5 * (z_low + zb + 13.0)) * bd.Box(4.0, tray_w - 6.0, zb + 13.0 - z_low)
+    # The flange stops inboard of the S1775-3 vent drop (Y 424 behind the tray), so it is offset inboard of the tray.
+    fl_w = tray_w - 50.0
+    fl_yc = yc - tray_w / 2.0 + 3.0 + fl_w / 2.0
+    fw_flange = bd.Pos(x_fw + 2.6, fl_yc, 0.5 * (z_low + zb + 13.0)) * bd.Box(4.0, fl_w, zb + 13.0 - z_low)
     gussets: list[bd.Shape] = []
     for sy in (-1, 1):
-        gy = yc - 6.0 + sy * (tray_w / 2.0 - 9.0)
+        gy = fl_yc + sy * (fl_w / 2.0 - 9.0)
         g_pts = [
             (x_fw + 4.0, z_pan_bottom),
             (x_fw + 44.0, z_pan_bottom),
@@ -208,13 +215,14 @@ def _build_tray_and_battery() -> list[bd.Solid]:
     bat_case = single_solid(C.fuse_all([case_body, case_lip]))
     parts.append(styled(bat_case, "C614002-0101_Battery_24V_G242_Case", BATTERY_RED))
 
-    # 12 cell vent caps (2 rows x 6 cells along X) + positive/negative lead terminal posts
+    # 12 cell vent caps (2 rows x 6 cells along the long side) + positive/negative lead terminal posts
     z_case_top = zb + 0.5 + case_h
     cap_pieces: list[bd.Shape] = []
+    long_side = bw if d["long_y"] else bl
     for ix in range(6):
-        cx_cell = xc - 0.5 * bl + 18.0 + ix * ((bl - 36.0) / 5.0)
+        s_cell = -0.5 * long_side + 18.0 + ix * ((long_side - 36.0) / 5.0)
         for iy in (-1, 1):
-            cy_cell = yc + iy * 24.0
+            cx_cell, cy_cell = (xc + iy * 24.0, yc + s_cell) if d["long_y"] else (xc + s_cell, yc + iy * 24.0)
             cap_pieces.append(C.cyl_z(z_case_top + 0.3, z_case_top + 22.0, 20.0, cx_cell, cy_cell))
 
     # Manifold vent plenum bar capping the 12 cells (0935 GLTC manifold cover, Fig. 96A-5),
@@ -314,8 +322,8 @@ def _build_contactors_and_ext_power(*, include_ext_power: bool = True) -> list[b
     # 3. Optional External Power / Ground Service Plug Receptacle (0501104-1, POH C07-A, arm -2.6 in)
     if include_ext_power:
         x_ext = d["x_ext_c"]  # -723.96 mm (-2.6 in fwd of firewall)
-        z_ext = d["z_base"] - 42.0  # -302.0 mm (directly below battery tray, inside port lower cheek)
-        y_ext_in = d["y_c"] - 6.0   # +346.0 mm (shroud tip at +414 mm, clearing lower cowl cheek cleanly)
+        z_ext = -302.0     # below the battery tray, inside the port lower cheek (fixed when the battery turned, #75)
+        y_ext_in = 346.0   # shroud tip at +414 mm, clearing the lower cowl cheek
         ext_w = BB["ext_power_width"].value   # 78.0 mm along X
         ext_h = BB["ext_power_height"].value  # 44.0 mm along Z
         ext_d = BB["ext_power_depth"].value   # 68.0 mm projecting outboard (+Y)
@@ -421,13 +429,15 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
     )
 
     # 4. 0570311-KA12 Heavy Starter Cable (Starter Contactor -> MZ-6222 starter terminal at (-253, +97, -162))
-    #    Drops down clear of mount struts, sweeps outboard/under Cyl #4/#2 risers, then enters axially (+X)
-    #    behind the MZ-6222 terminal post (X = -253.0) with a 2.0 mm flat axial clearance
+    #    Crosses over the battery, drops forward of it outboard of the fresh-air SCAT (which runs down the LH rear
+    #    baffle's aft face, #75), sweeps under the Cyl #4/#2 risers, then enters axially (+X) behind the
+    #    MZ-6222 terminal post (X = -253.0) with a 2.0 mm flat axial clearance
     ka12_pts = [
         bd.Vector(x_can, 298.0, z_cont_bot),
-        bd.Vector(-700.0, 290.0, 96.0),
-        bd.Vector(-620.0, 275.0, 132.0),
-        bd.Vector(-555.0, 325.0, -90.0),
+        bd.Vector(-715.0, 320.0, 105.0),  # over the truss's upper port tube
+        bd.Vector(-660.0, 372.0, 55.0),
+        bd.Vector(-575.0, 378.0, -50.0),
+        bd.Vector(-495.0, 352.0, -160.0),
         bd.Vector(-430.0, 325.0, -180.0),
         bd.Vector(-305.0, 325.0, -180.0),
         bd.Vector(-295.0, 135.0, -166.0),
@@ -467,7 +477,7 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
             bd.Vector(x_fw + 10.5, 358.0, 40.0),
             bd.Vector(x_fw + 10.5, 345.0, -110.0),
             bd.Vector(x_fw + 10.5, 316.0, -296.0),
-            bd.Vector(d["x_ext_c"] - 16.0, d["y_c"] - 22.0, d["z_base"] - 42.0),
+            bd.Vector(d["x_ext_c"] - 16.0, 346.0 - 16.0, -302.0),
         ]
         parts.append(
             sweep(

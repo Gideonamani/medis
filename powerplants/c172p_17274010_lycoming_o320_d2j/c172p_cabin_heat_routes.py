@@ -1,31 +1,54 @@
 """Routed centrelines for the C172P cabin-heat SCAT ducts (derived with the MEDIS passage router).
 
-The S1053K24T27.00 hot-air duct's interior waypoints below were found by `core/routing/passage.py`
-through `scripts/route_c172p_cabin_heat.py`: voxel clearance field (4 mm pitch) of every installation
-solid near the aft bay, A* with 4 mm margin beyond the duct radius (2 mm within 70 mm of each spigot),
-line-of-sight shortcut, spline smoothing and clearance-gradient relaxation. The duct leaves the
-0554001-9 shroud's aft-up outlet at its port end, climbs the port side of the firewall, crosses behind
-the engine above the mount's lower cross tube, and enters the 0753011-1 valve body's inboard end-face
-collar. Route run of 2026-12-08: search margin 4 mm, straight 50 mm, minimum bend 48 mm, 0 exact
-overlaps except a 378 mm^3 graze of the reconstructed No. 3 lower ignition lead (KNOWN_OVERLAPS in the
-Part 2 check). `c172p_ducting.py` adds the straight legs over each spigot from the port datums, so only the
-free interior points are stored here.
+Found by `scripts/study_c172p_muffler_position.py --final` for the muffler position chosen in #71
+(`muffler_x`, `muffler_z` in spec.py): the passage router (`core/routing/passage.py`) finds a clear corridor
+through every installation solid except the ignition harness (re-derived in #70), and the corners are then
+optimised for clearance with every bend held at `DUCT_BEND_R` (`bent_tube`). `c172p_ducting.py` adds the
+straight runs over each spigot from the port datums, so only the free corners are stored here.
 
-Evidence status: `derived` routing in the modelled bay. It is NOT the routing of the real aircraft:
-P696-12 Fig. 68C sheet 1 and the N65107 photographs show the hot duct running down the starboard side,
-outboard of the mount. In this model that corridor is closed by the No. 3 riser and slip clamp at the
-muffler's starboard end cap and by the lower cowl (dossier 10, "Cabin-heat SCAT routing evidence").
-Re-run the router after the muffler, risers or mount are re-derived.
+Evidence status: `derived` routing in the modelled bay, with documented hose lengths to compare against
+(P696-12 Fig. 74 items 13 and 19: 27.0 in hot, 18.5 in fresh). Re-run the study after the muffler, risers,
+mount or harness change.
 """
 
 from __future__ import annotations
 
-# Interior spline points (mm, world axes), between the straight spigot legs.
-HOT_AIR_SCAT_WAYPOINTS: tuple[tuple[float, float, float], ...] = (
-    (-732.0, 114.0, -252.0),
-    (-720.0, 126.0, -208.0),
-    (-720.0, 38.0, -108.0),
-)
-
-# Lead (mm) of straight duct beyond each spigot tip before the spline turns.
+# Lead (mm) of straight duct beyond each spigot tip before the first bend.
 SPIGOT_LEAD = 15.0
+# Centreline bend radius (mm) of each duct: 1.25 x its outside radius (illustrative).
+DUCT_BEND_R = {"hot": 50.0, "fresh": 42.0}
+
+# 0554001-9 shroud collars: station along the shroud (Y, mm) and radial direction (deg from +X toward +Z).
+HOT_OUTLET_Y = -110.0  # starboard end, aft and down (Fig. 68C sh. 1, N65107: the hot SCAT runs down the starboard side)
+HOT_OUTLET_PHI_DEG = 225.0
+FRESH_INLET_Y = 110.0  # port end, facing aft (N65107 port rear: air enters at the port end)
+FRESH_INLET_PHI_DEG = 180.0
+
+# 0753011-1 valve-body collar face (D2065-3-13 Fig. 14-1 Detail A: on an end face, axis parallel to the firewall).
+VALVE_COLLAR_FACE = "outboard_down"  # lower outboard corner: the duct arrives outboard of the mount tube
+
+# Fresh-air takeoff collar: rear baffle ("lh" port / "rh" starboard), Y and Z (mm) where its axis meets the baffle's aft
+# face, and the collar's pitch below aft (deg). N65107 port rear (#75): the duct leaves the top of the port rear baffle and
+# drops straight down its aft face, in front of the battery; pitching the collar down lets it turn within the
+# 82 mm gap between the baffle and the battery case (illustrative pitch). Z 155 keeps the collar's footprint
+# (r / cos(pitch) above the axis) below the 0555211-10 seal strip.
+FRESH_TAKEOFF = ("lh", 290.0, 155.0, 50.0)
+
+# Free corners (mm, world axes) between the straight spigot leads.
+# Hot: -2.8 mm grid clearance (5 mm voxels), hose 756 mm against 686 mm documented.
+HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
+    (-427.0, -125.8, -514.9),
+    (-490.6, -231.9, -485.3),
+    (-695.2, -355.2, -279.9),
+)
+# Fresh (#75): from the pitched collar at the top of the LH rear baffle, back over the battery's forward hold-down, then
+# straight down in front of the transverse battery and forward under the baffle to the shroud's port end
+# (N65107 port rear). +5.2 mm grid clearance (5 mm voxels); hose 683 mm against 470 mm documented: the
+# forward muffler (#71) puts the inlet about 480 mm below, 150 mm forward and 180 mm inboard of the takeoff, so the documented
+# length cannot reach it.
+FRESH_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
+    (-592.4, 291.2, 41.6),
+    (-526.0, 276.7, -209.9),
+    (-465.1, 206.9, -328.2),
+    (-430.9, 124.5, -329.3),
+)

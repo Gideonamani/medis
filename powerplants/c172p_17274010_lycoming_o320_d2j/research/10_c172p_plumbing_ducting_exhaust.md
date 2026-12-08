@@ -122,7 +122,7 @@ The owner chose to proceed with the current muffler and bay layout and to record
 |---|---|---|---|
 | Hot-air duct route | Port end of shroud, up the port side of the firewall, across behind the engine | Starboard end, down the starboard side outboard of the mount (Fig. 68C sh. 1, N65107) | No. 3 riser and slip clamp at the muffler's starboard end cap; lower cowl below it |
 | Fresh-air source | Reconstructed RH rear-baffle collar, through the RH upper harness loop | Top of the port (LH) rear baffle, near-vertical drop by the firewall (N65107) | Port rear baffle and harness area has 0–26 mm of clearance for a 2.5 in duct |
-| Muffler position | X −582, 4 mm under the sump | Uncertain: Fig. 66A/67A Detail B puts the tailpipe at the aft cooling exit, but N65107's lower cowl has a forward round opening | Needs a view of the lower cowl or tailpipe |
+| Muffler position | X −582, 4 mm under the sump | Uncertain: Fig. 66A/67A Detail B puts the tailpipe at the aft cooling exit, but N65107's lower cowl has a forward round opening | **Resolved in #71:** moved forward to X −265 (see "Muffler position (#71)" below) |
 | Oil cooler | On the RH rear baffle (Fig. 71B) | Several photographed 172s have it on the firewall | Model follows Fig. 71B for 17274010; check the campus aircraft |
 | Ignition harness | PA-30-derived routes; 25 overlaps (#70) | Leads routed around hoses and ducts | Re-derive the harness |
 | Teardown exit paths | 79 sweep hits from #67 remain | — | Re-plan after the routes settle |
@@ -133,3 +133,78 @@ The owner chose to proceed with the current muffler and bay layout and to record
 |---|---|---|---|
 | Hand-placed SCAT waypoints were replaced by a passage router (voxel clearance field, A* search, shortcut, spline, clearance-gradient relaxation, then an exact OCCT check). | `derived` (router) + `documented` (Fig. 14-1/74) + photos (N65107). The router also showed *why* the real route is closed in the model: the No. 3 riser at the muffler end cap, and the sump 4 mm above the shroud. | Route every flexible line with `core/routing/passage.py` and keep the waypoints in a data module, not in the part file. Model a duct end as a slip fit over its spigot (OD = duct ID − clearance, with an overlap), never as a butt joint. Map free space before moving parts: a widest-path query names the bottleneck. | `scripts/route_c172p_cabin_heat.py`; Part 2 check (bend guard, harness matrix, `KNOWN_OVERLAPS`). |
 | Two fuses dropped an operand silently (valve-box collar 0.2 mm from the hood; shroud spigot base coplanar with the wall). | `measured`: `[castings] fuse_all: dropped operand` in the build log. | Keep fused features at least 1 mm away from tangent or coplanar contact. Grep the build log for `dropped operand` as well as running the dropped-solid audit, because the audit only catches `.solids()[0]`. | Grep the build log in the agent-pr-review checklist. |
+
+## Muffler position (#71, 2026-12-08)
+
+**Decision: the 1754001 muffler and 0554001-9 shroud sit forward under the cylinders, at `muffler_x` −265, `muffler_z` −326 (`derived`).** Position A (X −582, under the sump, tailpipe through the aft cooling exit) is retired.
+
+### Evidence
+
+| Source | What it shows | Points to |
+|---|---|---|
+| P696-12 Fig. 68C sheet 1, starboard photo, item 21 (PDF hash matches `references/register.json`) | The tailpipe drops near-vertically from under the gap between cylinders 1 and 3, about X −250 to −300 in the engine frame. | B (forward) |
+| N65107 cowling halves (`Research_Photos` id `1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA`) | A round hole in the lower cowl starboard of centre, about a third of the cowl length aft of the nose (foreshortened view). | B |
+| Owner photo attached to #71 | The tailpipe drops just behind the nose-gear strut. | B |
+| Fig. 66A / 67A Detail B | The aft cooling exit; it does not show a tailpipe passing through it. | Neither, on its own |
+
+A bottom view of a 172P lower cowl would settle the hole's exact station; none is archived yet.
+
+### Candidates (`scripts/study_c172p_muffler_position.py`, voxel grid h = 5 mm, then exact OCCT checks)
+
+| Candidate | Muffler envelope | Tailpipe crosses the lower cowl at | Hot / fresh SCAT (grid) | Result |
+|---|---|---|---|---|
+| A: X −582, Z −366 | Clear (6.1 mm) | 0.746 of cowl length, through the cooling exit | Hot 678 mm; every fresh takeoff blocked | Contradicts all three photos |
+| B1: X −330 | 213,000 mm³ into the sump, and into the carburettor (exact) | 0.457 | — | Impossible |
+| B2: X −290 | Clear, but 2.3 mm from the float chamber (exact) | 0.416 | Hot 873+ mm; fresh 1,045+ mm | Too tight |
+| B3: X −250 | Clear (10.7 mm) | 0.372 | Hot 855+ mm; fresh 1,053+ mm | Clear |
+| **Chosen: X −265, Z −326** | More than 15 mm to the sump, carburettor, airbox support and S2282-2 hose | (−240, −112, about −550), 0.40 of the cowl length | See below | Matches Fig. 68C and N65107 |
+
+### What was rebuilt
+
+- **Risers** are fixed-radius bent tubes: straight runs with 30 mm centreline bends, at least the 19.05 mm tube radius. The corners are optimised for clearance (`bent_tube`: Nelder-Mead on the grid clearance field) and stored in `c172p_exhaust_routes.py`. Riser 3 is routed for the 78 mm 0554006-1 jacket over its longest straight (109 mm against the 96 mm seat), not just for the 38.1 mm riser.
+- **Carb-heat SCAT** S1053K20T: pickup direction chosen from 24 around riser 3; 326 mm long, 42 mm bends, 5 mm grid clearance; **0 exact overlaps**.
+- **Hot-air SCAT** S1053K24T27.00: leaves the starboard end of the shroud aft and down (Y −110, 225°), runs down the starboard side outboard of the mount, and enters the 0753011-1 valve body at a new `outboard_down` collar. The collar sits on the lower outboard corner, axis parallel to the firewall (D2065-3-13 Fig. 14-1 Detail A). The control arm moves to the inboard face. Hose 756 mm against 686 mm documented (+10 %); **0 exact overlaps**.
+- **Tailpipe** is vertical (`tailpipe_root_x` = `tailpipe_rake_x` = 25 mm, `illustrative`), so the lower cowl lowers straight off it. Its root moved forward to clear the hot collar. The exit tip is 100 mm below the cowl (`tailpipe_exit_z` −640), and the lower cowl has a matching hole on the tailpipe axis.
+- **Lower cowl, PROVISIONAL** (`C172P_PROVISIONAL_BELLY_DROP`, `illustrative`): the PR #40 keel was nearly flat and left no room under the shroud. Four aft stations are lowered (X −620: 45 mm, −456: 75 mm, −280: 70 mm, −120: 40 mm); the firewall and nose stations are unchanged. It is a stand-in until the cowl is re-lofted as a streamlined fairing (#74).
+
+### Open blockers
+
+| Item | Exact overlap | Cause | Next |
+|---|---|---|---|
+| ~~Fresh-air SCAT S1053K20T18.50 (provisional route)~~ | Resolved in #75, below | | |
+| Risers 2 and 4 vs the 68760 / 68761 oil-drain tubes | 138 and 200 mm³ | The engine model's drain tubes pass 7–17 mm under the exhaust port flanges, inside the riser radius, at any muffler position | Engine-model fix |
+| Riser 2 vs the 0570311-KA12 starter cable | 37 mm³ | Graze; the cable is thinner than the 5 mm grid resolves | Nudge riser 2 or the cable |
+| Riser 3 vs the cylinder 1 lower lead | 196 mm³ | Ignition harness | #70 |
+
+**Context gap found.** The Part 2 check's engine context lacked the induction pipes, intake hoses and oil-drain tubes, so the old (A) exhaust's overlaps went unreported: riser 2 into the No. 2 induction pipe (683 mm³), riser 3 into induction pipe 1 (730 mm³), and the carb-heat SCAT into the No. 3 intake hose (846 mm³). The check now includes `engine_induction_drains`.
+
+## Fresh-air SCAT and battery (#75, 2026-12-08)
+
+Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk`):
+
+1. **Takeoff at the top of the LH rear baffle.** `FRESH_TAKEOFF = ("lh", 290, 155, 50)`. The collar axis meets the 0555211-9 aft face at Y +290, Z +155 and is pitched 50° below aft (`illustrative`). The pitch lets the duct turn down inside the 82 mm gap between the baffle and the battery case. The collar length comes from `fresh_collar_len(pitch)`: 75 mm, so the SCAT end and its clamp clear the face. Z 155 keeps the collar's footprint (r / cos 50° = 49 mm above its axis) below the 0555211-10 seal strip. At Z 180 the collar cut the seal (269 mm³).
+2. **Battery turned transverse.** The short side now runs fore-aft and the case front is at X −598 (dossier 09 §7).
+3. **Route straight down the baffle face.** `scripts/study_c172p_muffler_position.py` ports `lh_rear_baffle_top_*`: 21 collar stations (Y 270 / 290, Z 145–165, pitch 35–50°) were tried, each with 4 starting routes. The best was Y +290, Z 155, 50°: +5.2 mm grid clearance (5 mm voxels), every bend at 42 mm. The duct backs over the battery's forward hold-down, drops in front of the case, and runs forward under the baffle (whose sheet stops at Z −96 there) to the shroud's port end. The shroud fresh-inlet spigot grew from 26 to 36 mm, past the 28 mm SCAT insertion; the shorter spigot put the SCAT end into the shroud (167–170 mm³).
+
+**Exact OCCT check** (cached bay with the rebuilt battery bay, cowl rebuilt): the fresh SCAT, collar and clamps have no overlaps except the No. 2 and No. 4 lower ignition leads (161 and 280 mm³, #70). Before, they overlapped the sump, mount truss, breather, KA12, throttle cable, shroud and seal.
+
+**Hose length.** The route is 683 mm against 470 mm documented (18.5 in). The takeoff is about 480 mm above, 150 mm aft and 180 mm outboard of the shroud inlet, so the documented hose cannot reach it at the forward muffler position (#71). Either the 18.5 in figure is for another shroud position or a stretched SCAT, or the inlet is higher than modelled. Keep it open with the muffler position.
+
+**Renders (reopened GLB, 2026-12-08).** Drive `2026-12-08 Muffler position (#71)/Renders/` (`1-2_ohL1Q5oYPdvdX5edSvIRPZXkAy2mc`): sheet E, N65107 photos vs CAD (`1ux_m6oE2BZHFFZhFlI8TjvBhaW02btbY`, SHA-256 `99c0dda1…18f2`); sheet F, junction close-ups (`1eFO_8qCSGZx-SVYHQb7lJlVHGZlA-apm`, `cd34b7f7…2943`); Gate 2 sheets A–D from `scripts/render_c172p_static_review.py` (`1d12I8wZaWEsCdo5lUysZRy8o2Y7hNA7v`, `1T3J4zefCHZT0OtYd9aXoWC9BEzzmo07h`, `12BosPiaU6PvHLY_dTclEpnp6cftVFQzG`, `12Pijc3Myf0oGF65hXun1RnNIX7GdmVUq`).
+
+**Fidelity findings from sheet E** (for the owner's review, not yet acted on):
+- Port: in the photo the duct runs almost vertically, close against the baffle's outboard aft edge, from the very top corner. The model's duct leaves 40 mm inboard of that edge and crosses diagonally forward under cylinders 2 and 4. The photo's duct also reads thinner against the baffle than the 2.5 in modelled.
+- Starboard: in the photo the hot SCAT climbs aft from under the cylinders to the firewall at about mid-height. The model's hot SCAT stays low and enters the 0753011-1 valve near the bottom of the firewall. The valve box height needs checking against the photo.
+
+## Design reflection (muffler position, #71)
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+|---|---|---|---|
+| Spline routes with clearance relaxation were replaced by **bent tubes**: polylines rounded at a fixed bend radius, corners optimised for clearance. | `derived`. Spline smoothing gave 3–13 mm bends on 38 mm tubes. A sweep with a bend tighter than its radius folds through itself and reports bogus overlaps as large as a neighbour's whole volume. | Route rigid tubes and SCAT as line-and-arc at a fixed bend radius at least the tube radius. Rank candidates by a valid bend before clearance. Score only the free part of a route, not the fixed leads inside their own clamps. | `bent_tube` in `scripts/study_c172p_muffler_position.py`; `tube_sweep` refuses tight bends. |
+| A thin cowl shell made the outside of the cowl look like free space. | `measured`: duct candidates reached Z −600 and X −850. | Seal the routing grid outside the enclosure (cowl inner skin, firewall) before routing. | `seal_cowl`. |
+| A part seated on a tube (the carb-heat jacket) has to be in the tube's clearance. | `measured`: the jacket overlapped induction pipes 1 and 3 and the B-lead while riser 3 itself was clean. | Route a carrier tube for the widest part it carries over that stretch. | `bent_tube(seat_od=, seat_len=)`. |
+| A whole-bay check needs the whole bay. | `measured`: the 846 mm³ intake-hose overlap went unreported. | When a check's context is a subset, list what it leaves out and add every part a route can reach. | `engine_induction_drains` context in the Part 2 check. |
+| A routing job lost all its output at the 30-minute background limit. | `measured`. | Run long geometry jobs detached with `python -u` into a log, checkpoint after every stage, and resume. | AGENTS.md and CONTRIBUTING "Long-running jobs". |
+| Free space was mapped before parts were moved. | `measured`: ASCII clearance slices showed the hot duct's real pinch points (lower cowl, S2495-8-0184 fuel hose, mount tube at the valve) and the fresh duct's (battery hold-down). | Map clearance slices and name the nearest parts at each pinch before tuning a route or moving a part. | Probe scripts archived with the #71 notes. |
+
+**Working files (Drive).** The folder `Powerplants/Cessna 172P 17274010 – O-320-D2J/2026-12-08 Muffler position (#71)/` (id `1XKB81OUP2aRgH20qUi58-0xWDQUV8dn8`) holds `c172p_issue71_routing_notes_20261208.tar.gz` (id `1WcUi3DjAhy0EOpBt7AotWu0TOi8NP02i`, SHA-256 `fe9cc229f5b7e2b362cb50f7f2ec4292169eff3a58eb5bd6b08b82ee7bed696e`). It contains the candidate study JSONs, the tuning checkpoints, the clearance-slice maps and probes, the exact-overlap logs, and the Part 2 and cowl QA reports.

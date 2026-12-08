@@ -109,7 +109,7 @@ Inspecting `P696-12` and `D2065-3-13` revealed two critical serial-`17274010` re
 | Mount 4130 main strut / ring tube OD | `0.750` / `0.625` | `19.05` / `15.88` | `reconstructed` | `0551023-1` 4130 chromoly specs & `0551023-1_fca.jpg` ratios | Main V-struts & arch `3/4 in` (`19.05 mm`), cross-tie / braces `5/8 in` (`15.88 mm`) |
 | Firewall attach lug YZ coordinates | `±15.75 × (+5.9 / -12.6)` | `Y = ±400`, `Z = +150 / -320` | `reconstructed` | Scaled from `0551023-1_fca.jpg` & Fig. 27A-19/-20/-21 corners | Inside cowling OML at `X = -790` with positive margin (`> 25 mm`) |
 | Battery `C614002-0101` (`G-242`) POH arm | `-5.0` fwd of FW | `X = -663.0` | `documented` | 172P POH Sec. 6 p. 6-17 item `C01-R` (`-5.0 in`, `23.2 lb`) | Center of battery `127.0 mm` ahead of firewall (`-790 + 127 = -663 mm`) |
-| Battery `G-242` (`C614002-0101`) body L × W × H | `7.15 × 5.11 × 7.11` | `181.6 × 129.8 × 180.6` | `documented` | Textron Aviation & SkyGeek `G-242` specs (`7.4 × 5.13 × 7.32 in` w/ caps) | Oriented with `7.15 in` fore-aft (or transverse — verified for cowl & mount clearance below) |
+| Battery `G-242` (`C614002-0101`) body L × W × H | `7.15 × 5.11 × 7.11` | `181.6 × 129.8 × 180.6` | `documented` | Textron Aviation & SkyGeek `G-242` specs (`7.4 × 5.13 × 7.32 in` w/ caps) | Transverse since #75: `5.11 in` fore-aft, `7.15 in` across (`battery_long_axis_y`, `reconstructed`, N65107 port rear) |
 | Battery vent/drain tube `S1775-3` lengths | `2.00` & `22.00` | `50.8` & `558.8` | `documented` | `P696-12` Fig. 96A-10 (`2.00 in`) & `-14` Code H (`22.00 in`) | Acid-resistant flexible drain routed down aft of firewall cheek |
 | Contactor `S2475-1` / `S2443-1` envelope | `3.1 × 3.4 × 4.25` | `~62 Ø × 78 H` | `reconstructed` | AirPower `S2475-2` spec & White-Rodgers `124-1` geometry | Three vertical cylindrical solenoids on port-upper firewall above battery |
 | Ext. power receptacle `0501104-1` POH arm | `-2.6` fwd of FW | `X = -724.0` | `documented` | 172P POH Sec. 6 p. 6-17 item `C07-A` (`-2.6 in`, `3.1 lb`) | `MS3506-1` 3-pin oval housing below battery tray, facing port (`+Y`) |
@@ -178,3 +178,23 @@ On the shipped plan the sweep reports **18 hits** (1165 moving pairs, 47 835 exa
 | `fuse_all` dropped an operand that shared a face with another | `single_solid` raised on the tray, `derived` | Don't let fuse operands meet in a coplanar face: overlap them or keep them apart. A warning in the build log is a failure, not noise | `single_solid` on every `fuse_all` result |
 | A clear end pose hid 92 pass-throughs | `check_c172p_story_paths.py`, `derived` | Parts fixed to each other leave as one rigid group. Hardware that passes through a part with a different exit axis comes out along its own axis first. A part parked outboard is in the way of anything that moves outboard later: park beyond the last mover, or ride with the parent | `check_c172p_story_paths.py`; `--try` to test a path |
 | Lead, cable and truss exits depend on each other in a circle | §6.3, `unresolved` | Plan the exit path of a part when routing it, not after; a cable laid on a structure needs a path off it before the structure moves | Re-route or multi-segment paths in the next PR |
+
+## 7. Battery turned transverse (#75, 2026-12-08)
+
+The N65107 port-rear photo (Drive `1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk`) shows the red G-242 case with its short side fore-aft, close behind the port rear baffle. The fresh-air SCAT drops down the baffle's aft face in front of it. The model had the 7.15 in side fore-aft, which filled that gap (dossier 10, "Open blockers").
+
+| Parameter | Before | Now | Evidence |
+|---|---|---|---|
+| `battery_long_axis_y` (new) | long side along X | `1` (long side along Y) | `reconstructed`: N65107 port rear |
+| Case X extent | 181.6 mm (X −753.8 to −572.2) | 129.8 mm (X −727.9 to −598.1) | The centre stays on the documented POH arm, X −663 |
+| `battery_center_y` | 352 | 366 | `reconstructed`: the wider case met the inboard lower truss tube (1,113 mm³ tray, 279 mm³ case at Y 255–269). At 366 it clears the tube, and the tray clears the port cowl skin by about 4 mm |
+| `battery_base_z` | −260 | −255 | `reconstructed`, as above |
+| Tray margin | 6 mm each side | 4 mm each side (`illustrative`) | Room between the truss tube and the cowl |
+| 0553022-1 firewall flange | centred on the tray | offset inboard, 50 mm narrower | It stops inboard of the S1775-3 vent drop at Y 424 |
+| MS3506-1 receptacle | `y_c − 6`, `z_base − 42` | fixed at Y 346, Z −302 | Unchanged position, no longer tied to the battery |
+| 0570311-KA12 starter cable | dropped at X −555, Y +325 | over the truss's upper port tube, then down forward of the battery outboard of the fresh SCAT (Y 372–378) | Clears the truss, the battery and the duct |
+
+The 12 cell caps now run 6 × 2 along the long (Y) side. `scripts/check_c172p_firewall_mount_battery.py`: see the PR #76 description for the run.
+
+Still open: the KA12 cable's forward run (X −305 to −295, unchanged) passes through the D2J No. 2 induction pipe (511 mm³). This was already in the cached installation before #75. The firewall/mount/battery check does not test the battery bay against the induction pipes.
+
