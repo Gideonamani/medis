@@ -40,7 +40,7 @@ HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
 # Fresh: PROVISIONAL. No clear route exists in the modelled bay: the battery box and its forward hold-down
 # sit directly aft of the port rear baffle, where N65107 shows the duct dropping. This is the best
 # bend-valid route forward of the firewall (-29.6 mm grid clearance, hose 848 mm
-# against 470 mm documented); its overlaps are listed in the Part 2 check until the battery position is re-checked.
+# against 470 mm documented); its overlaps fail the Part 2 check until the battery position and takeoff are re-checked (#75).
 FRESH_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
     (-658.5, 289.1, 107.8),
     (-714.8, 198.8, -88.9),

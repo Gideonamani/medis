@@ -175,7 +175,7 @@ _AFT_COWL_STATIONS_PR40: tuple[tuple[float, float, float, float, float, float], 
 # fit under the forward 1754001 muffler. The PR #40 keel is nearly flat from the firewall to the nose and
 # leaves no room below the 0554001-9 shroud; the real 172P lower cowl sweeps down from the spinner to a
 # deeper belly. This is a stand-in until the cowl is re-lofted from the Fig. 67A profile and photos
-# (follow-up issue); the firewall and nose stations are unchanged.
+# (#74); the firewall and nose stations are unchanged.
 C172P_PROVISIONAL_BELLY_DROP_EVIDENCE = (
     EvidenceStatus.ILLUSTRATIVE,
     "Sized by scripts/study_c172p_muffler_position.py so the S1053K24T hot and S1053K20T fresh SCATs clear the lower cowl (#71); not measured; replace with a lofted lower cowl",

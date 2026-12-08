@@ -172,7 +172,10 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     muf_bb = muf.bounding_box()
     shr_bb = shr.bounding_box()
     assert abs(muf_bb.min.Z - EX["tailpipe_exit_z"].value) < 5.0, muf_bb.min.Z
-    assert abs(shr_bb.center().X - EX["muffler_x"].value) < 1.0 and abs(shr_bb.center().Z - EX["muffler_z"].value) < 1.0, shr_bb.center()
+    # The shroud body is centred on the muffler datum; its collars stand out from it, so test the forward
+    # and top extents of the body (no collar faces forward-up at the chosen stations) rather than the box centre.
+    half_od = 0.5 * EX["shroud_od"].value
+    assert abs(shr_bb.max.X - (EX["muffler_x"].value + half_od)) < 3.0 and abs(shr_bb.max.Z - (EX["muffler_z"].value + half_od)) < 3.0, shr_bb
     # #71: the muffler sits forward under the cylinders, ahead of the LW-10828 sump (X <= -309), and its
     # vertical tailpipe leaves through its own lower-cowl hole, not the aft cooling exit (X -820..-460).
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis

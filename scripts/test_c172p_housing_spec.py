@@ -146,8 +146,13 @@ class C172PHousingSpecTest(unittest.TestCase):
         # End-entry 1754001 muffler & 0554001-9 shroud clearance invariants
         self.assertGreater(C172P_EXHAUST["shroud_od"].value, C172P_EXHAUST["muffler_od"].value + 12.0)
         self.assertLess(C172P_EXHAUST["shroud_half_span"].value, C172P_EXHAUST["muffler_half_span"].value)
-        self.assertLess(C172P_EXHAUST["muffler_x"].value + C172P_EXHAUST["shroud_od"].value / 2.0, -513.0)
-        self.assertGreater(C172P_EXHAUST["muffler_x"].value - C172P_EXHAUST["shroud_od"].value / 2.0, -660.0)
+        # #71: forward under the cylinders (Fig. 68C sh. 1, N65107), not under the sump: X -330 runs into the
+        # sump and carburettor, and the tailpipe must miss the aft cooling exit (X -820..-460).
+        self.assertGreater(C172P_EXHAUST["muffler_x"].value, -300.0)
+        self.assertLess(C172P_EXHAUST["muffler_x"].value, -200.0)
+        tail_x = C172P_EXHAUST["muffler_x"].value + C172P_EXHAUST["tailpipe_rake_x"].value
+        self.assertFalse(-820.0 <= tail_x <= -460.0)
+        self.assertEqual(C172P_EXHAUST["tailpipe_root_x"].value, C172P_EXHAUST["tailpipe_rake_x"].value)  # vertical
         # Documented P696-12 Fig. 68C / 74 / 87A hose & duct nominal lengths/IDs
         self.assertAlmostEqual(C172P_DUCTING["carb_heat_duct_id"].value, 2.50 * 25.4, places=2)
         self.assertAlmostEqual(C172P_DUCTING["cabin_fresh_duct_len"].value, 18.50 * 25.4, places=2)
