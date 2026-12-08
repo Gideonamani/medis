@@ -51,8 +51,14 @@ def _filleted_wire(
     start_tan: bd.Vector | None = None,
     end_tan: bd.Vector | None = None,
     bend_r: float = 34.0,
+    straight_ends: float | None = None,
 ) -> bd.Wire:
-    """Analytical Line + tangent ThreePointArc wire (pure cylindrical + toroidal pipe faces)."""
+    """Analytical Line + tangent ThreePointArc wire (pure cylindrical + toroidal pipe faces).
+
+    Each bend is shortened to fit 42 % of its shorter leg. With `straight_ends` (mm), the first and last
+    bends may instead use their whole end leg except `straight_ends` mm kept straight at the end, and two
+    bends share a middle leg half each, for a duct that must run straight over a spigot and then turn.
+    """
     pts = [points[0]]
     if start_tan is not None:
         t0 = start_tan.normalized()
@@ -84,6 +90,10 @@ def _filleted_wire(
             continue
         tan_d = bend_r / math.tan(half_ang)
         max_d = 0.42 * min((p_cur - prev_end).length, v_out.length)
+        if straight_ends is not None:
+            room_in = (p_cur - prev_end).length - straight_ends if i == 1 else 0.5 * (p_cur - prev_end).length
+            room_out = v_out.length - straight_ends if i == len(pts) - 2 else 0.5 * v_out.length
+            max_d = max(0.0, min(room_in, room_out))
         if tan_d > max_d:
             tan_d = max_d
             r_eff = tan_d * math.tan(half_ang)

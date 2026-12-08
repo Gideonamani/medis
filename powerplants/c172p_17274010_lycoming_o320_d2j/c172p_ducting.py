@@ -240,7 +240,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     p_a = hot_world + hot_dir * shroud_leg
     p_b = vb_world + vb_dir * box_leg
     hot_pts = [p0_hot, p_a, p_b, p1_hot]
-    hot_wire = _filleted_wire(hot_pts, start_tan=None, end_tan=None, bend_r=48.0)
+    hot_wire = _filleted_wire(hot_pts, start_tan=None, end_tan=None, bend_r=48.0, straight_ends=insertion + 6.0)
     parts.append(tube_sweep("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_wire, hot_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_Shroud", hot_world - hot_dir * (insertion / 2.0 + 8.5), hot_dir, hot_od))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_ValveBox", vb_world - vb_dir * (insertion / 2.0 + 8.5), vb_dir, hot_od))
