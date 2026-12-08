@@ -190,6 +190,12 @@ Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqb
 
 **Hose length.** The route is 683 mm against 470 mm documented (18.5 in). The takeoff is about 480 mm above, 150 mm aft and 180 mm outboard of the shroud inlet, so the documented hose cannot reach it at the forward muffler position (#71). Either the 18.5 in figure is for another shroud position or a stretched SCAT, or the inlet is higher than modelled. Keep it open with the muffler position.
 
+**Renders (reopened GLB, 2026-12-08).** Drive `2026-12-08 Muffler position (#71)/Renders/` (`1-2_ohL1Q5oYPdvdX5edSvIRPZXkAy2mc`): sheet E, N65107 photos vs CAD (`1ux_m6oE2BZHFFZhFlI8TjvBhaW02btbY`, SHA-256 `99c0dda1…18f2`); sheet F, junction close-ups (`1eFO_8qCSGZx-SVYHQb7lJlVHGZlA-apm`, `cd34b7f7…2943`); Gate 2 sheets A–D from `scripts/render_c172p_static_review.py` (`1d12I8wZaWEsCdo5lUysZRy8o2Y7hNA7v`, `1T3J4zefCHZT0OtYd9aXoWC9BEzzmo07h`, `12BosPiaU6PvHLY_dTclEpnp6cftVFQzG`, `12Pijc3Myf0oGF65hXun1RnNIX7GdmVUq`).
+
+**Fidelity findings from sheet E** (for the owner's review, not yet acted on):
+- Port: in the photo the duct runs almost vertically, close against the baffle's outboard aft edge, from the very top corner. The model's duct leaves 40 mm inboard of that edge and crosses diagonally forward under cylinders 2 and 4. The photo's duct also reads thinner against the baffle than the 2.5 in modelled.
+- Starboard: in the photo the hot SCAT climbs aft from under the cylinders to the firewall at about mid-height. The model's hot SCAT stays low and enters the 0753011-1 valve near the bottom of the firewall. The valve box height needs checking against the photo.
+
 ## Design reflection (muffler position, #71)
 
 | What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
