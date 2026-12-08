@@ -171,12 +171,9 @@ def _bent_duct(name: str, pts: list[bd.Vector], bend_r: float, od: float, wall: 
 
 def fresh_takeoff_datum() -> tuple[bd.Vector, bd.Vector]:
     """(spigot tip, outward axis) of the cabin fresh-air takeoff collar on the aft face of a rear baffle."""
-    side, y, z, *pitch = ROUTES.FRESH_TAKEOFF
-    x_aft = (H.BAFFLE_LH_AFT_X if side == "lh" else H.BAFFLE_RH_AFT_X) - H.BAFFLE_SHEET_T
-    p = pitch[0] if pitch else 0.0
-    a = math.radians(p)
-    axis = bd.Vector(-math.cos(a), 0.0, -math.sin(a))
-    return bd.Vector(x_aft, y, z) + axis * fresh_collar_len(p), axis
+    face, axis, _bore = H.fresh_takeoff_face()
+    p = math.degrees(math.atan2(math.hypot(axis.Y, axis.Z), -axis.X))
+    return face + axis * fresh_collar_len(p), axis
 
 
 # Fresh-air takeoff collar projection aft of the baffle (mm, illustrative), for a collar square to the baffle.
@@ -262,7 +259,17 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     baf_collar = round_tube(bf_tip, bf_tip - bf_dir * (collar_len + overrun), collar_id, spigot_wall)
     x_face = bf_tip.X - bf_dir.X * collar_len - 0.5
     trim = bd.Pos(x_face - 200.0, bf_tip.Y, bf_tip.Z) * bd.Box(400.0, 400.0, 400.0)
-    baf_collar = baf_collar.intersect(trim)
+    baf_collar = single_solid(baf_collar.intersect(trim), "0555309 collar trimmed at the baffle face")
+    # #72: riveted flange flat on the baffle's aft face (0.2 mm off it), around the collar's elliptical footprint,
+    # bored on the collar axis so the collar opens through the cut in the sheet into the plenum (illustrative).
+    face_pt, _axis, bore = H.fresh_takeoff_face()
+    cos_p = max(abs(bf_dir.X), 1e-6)
+    fl_t, fl_margin = 1.6, 8.0
+    fl_plane = bd.Plane((face_pt.X - 0.2, face_pt.Y, face_pt.Z), x_dir=(0.0, 1.0, 0.0), z_dir=(-1.0, 0.0, 0.0))
+    flange = bd.extrude(fl_plane * bd.Ellipse(collar_id / 2.0 + fl_margin, collar_id / (2.0 * cos_p) + fl_margin), amount=fl_t)
+    bore_cut = C.cyl_along(face_pt + bf_dir * -20.0, face_pt + bf_dir * (collar_len + 5.0), bore)
+    flange = single_solid(flange, "0555309 collar flange")
+    baf_collar = single_solid(C.fuse_all([baf_collar, flange]).cut(bore_cut), "0555309_Cabin_Heat_Baffle_Collar")
     parts.append(styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL))
     fr_pts = bent_duct_points(bf_tip, bf_dir, fr_world, fr_dir, ROUTES.FRESH_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
                               a_over=insertion, b_over=insertion)

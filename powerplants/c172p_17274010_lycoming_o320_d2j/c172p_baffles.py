@@ -478,7 +478,11 @@ def _build_aft_lh() -> list[bd.Solid]:
         bd.Vector(*ul_ear.point_along(-75.0)),
         76.0,
     )
-    sheet = sheet.cut(grommet_cut, ear_relief)
+    # #72: cabin-heat fresh-air takeoff hole on the collar axis (ROUTES.FRESH_TAKEOFF via H.fresh_takeoff_face),
+    # so the 0555309 collar draws from the pressurised plenum above the cylinders.
+    tk_face, tk_axis, tk_bore = H.fresh_takeoff_face()
+    takeoff_hole = C.cyl_along(tk_face - tk_axis * (t / max(abs(tk_axis.X), 1e-6) + 40.0), tk_face + tk_axis * 20.0, tk_bore)
+    sheet = sheet.cut(grommet_cut, ear_relief, takeoff_hole)
 
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
     seal_bot = [(y, H.cowl_upper_z(x, y, inset=inset_metal) - STRIP_W) for y in reversed(ys)]

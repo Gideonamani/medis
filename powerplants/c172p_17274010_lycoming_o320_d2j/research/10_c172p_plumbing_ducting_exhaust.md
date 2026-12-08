@@ -196,6 +196,14 @@ Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqb
 - Port: in the photo the duct runs almost vertically, close against the baffle's outboard aft edge, from the very top corner. The model's duct leaves 40 mm inboard of that edge and crosses diagonally forward under cylinders 2 and 4. The photo's duct also reads thinner against the baffle than the 2.5 in modelled.
 - Starboard: in the photo the hot SCAT climbs aft from under the cylinders to the firewall at about mid-height. The model's hot SCAT stays low and enters the 0753011-1 valve near the bottom of the firewall. The valve box height needs checking against the photo.
 
+## Fresh-air takeoff opens into the plenum (#72, 2026-12-08)
+
+- **Hole through the sheet.** The 0555211-9 LH rear baffle is now cut on the collar axis (`H.fresh_takeoff_face()`, shared by the baffle and the collar). The bore is 59.7 mm: the S1053K20T 2.50 in ID, less the slip clearance and the spigot wall. The pitched axis makes the hole an ellipse. Before this, the collar was a tube stuck to the sheet with nothing behind it.
+- **Flanged collar.** The 0555309 collar gets a 1.6 mm riveted flange, flat on the aft face, 8 mm around the collar's elliptical footprint (`illustrative`), bored on the same axis. To keep that flange 9 mm below the 0555211-10 seal strip, the takeoff moved from Z 155 to Z 145. The #75 study already had a route for Z 145: +5.3 mm grid clearance, hose 685 mm.
+- **Plenum side clear.** A 59.7 mm cylinder running 60 mm forward and up from the sheet's forward face touches no solid in the cached installation, apart from the baffle itself and the cowl. Its end (X −477, Z +191) is forward of the rear baffle, above the No. 4 head and 58 mm under the upper cowl, so the collar draws from the pressurised plenum the nose inlets feed.
+- **Hose length.** The documented 470 mm cannot reach. The straight line from the collar tip to the shroud's fresh-inlet tip is 494 mm, so the shortest possible hose is 550 mm once the 28 mm insertion at each end is added. The routed hose is 685 mm (+46 %). The documented 18.5 in suggests that Cessna's shroud inlet sits higher, or closer to the port rear baffle, than the forward muffler (#71) puts it. Another possibility is that the length is a cut length for a hose that stretches when installed. Neither is shown by a source found so far. Next evidence: a photo of the shroud's port end and its fresh-air collar on a 17274010-range aircraft.
+- **Harness.** The duct still touches the No. 2 and No. 4 lower leads (#70). The 7 RH upper-loop overlaps from the old RH collar have been gone since #75.
+
 ## Design reflection (muffler position, #71)
 
 | What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |

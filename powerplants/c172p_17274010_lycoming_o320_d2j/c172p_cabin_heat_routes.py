@@ -30,9 +30,9 @@ VALVE_COLLAR_FACE = "outboard_down"  # lower outboard corner: the duct arrives o
 # Fresh-air takeoff collar: rear baffle ("lh" port / "rh" starboard), Y and Z (mm) where its axis meets the baffle's aft
 # face, and the collar's pitch below aft (deg). N65107 port rear (#75): the duct leaves the top of the port rear baffle and
 # drops straight down its aft face, in front of the battery; pitching the collar down lets it turn within the
-# 82 mm gap between the baffle and the battery case (illustrative pitch). Z 155 keeps the collar's footprint
-# (r / cos(pitch) above the axis) below the 0555211-10 seal strip.
-FRESH_TAKEOFF = ("lh", 290.0, 155.0, 50.0)
+# 82 mm gap between the baffle and the battery case (illustrative pitch). Z 145 keeps the collar's riveted flange
+# (r / cos(pitch) + 8 mm above the axis) 9 mm below the 0555211-10 seal strip (#72).
+FRESH_TAKEOFF = ("lh", 290.0, 145.0, 50.0)
 
 # Free corners (mm, world axes) between the straight spigot leads.
 # Hot: -2.8 mm grid clearance (5 mm voxels), hose 756 mm against 686 mm documented.
@@ -43,12 +43,12 @@ HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
 )
 # Fresh (#75): from the pitched collar at the top of the LH rear baffle, back over the battery's forward hold-down, then
 # straight down in front of the transverse battery and forward under the baffle to the shroud's port end
-# (N65107 port rear). +5.2 mm grid clearance (5 mm voxels); hose 683 mm against 470 mm documented: the
+# (N65107 port rear). +5.3 mm grid clearance (5 mm voxels); hose 685 mm against 470 mm documented: the
 # forward muffler (#71) puts the inlet about 480 mm below, 150 mm forward and 180 mm inboard of the takeoff, so the documented
 # length cannot reach it.
 FRESH_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-592.4, 291.2, 41.6),
-    (-526.0, 276.7, -209.9),
-    (-465.1, 206.9, -328.2),
-    (-430.9, 124.5, -329.3),
+    (-590.0, 291.5, 37.2),
+    (-529.8, 273.4, -198.7),
+    (-466.4, 218.7, -333.9),
+    (-446.9, 125.9, -335.2),
 )
