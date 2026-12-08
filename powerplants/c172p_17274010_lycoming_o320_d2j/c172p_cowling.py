@@ -25,6 +25,8 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
 from powerplants.geometry import styled
 
 SYSTEM_TAG = "cowling"
@@ -46,6 +48,10 @@ PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "Nose_Cap_Attach_Screw_Upper": (40.0, 0.0, 300.0),
     "Nose_Cap_Attach_Screw_Lower": (40.0, 0.0, -280.0),
 }
+
+# Lower-cowl tailpipe opening: 2.00 in tailpipe plus 19 mm radial clearance (illustrative), so the cowl
+# lowers off the pipe and the pipe can move on its isolators.
+TAILPIPE_HOLE_DIA = EX["tailpipe_od"].value + 38.0
 
 COWL_WHITE = "#eceff2"       # Cessna Matterhorn white exterior paint
 COWL_ACCENT = "#cfd6dd"      # Internal stiffeners, channels, doublers
@@ -324,10 +330,19 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     p_filter = bd.Plane((nx - 32.0, 0.0, H.FILTER_CENTER_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
     cutters.append(bd.extrude(p_filter * bd.RectangleRounded(H.FILTER_APERTURE_W, H.FILTER_APERTURE_H, 10.0), amount=40.0))
 
-    # 5. Aft bottom cooling-air exit & nose-gear / exhaust-tailpipe arch cutout (Fig. 67A Detail B)
-    # Spans X in [-794, -460], Y in [-198, +198], Z below -400 mm (clears tailpipe at (-479, -171, -436))
+    # 5. Aft bottom cooling-air exit & nose-gear arch cutout (Fig. 67A Detail B)
+    # Spans X in [-820, -460], Y in [-198, +198], Z below -400 mm
     p_exit = bd.Plane((-640.0, 0.0, -540.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
     cutters.append(bd.extrude(p_exit * bd.RectangleRounded(360.0, 396.0, 72.0), amount=138.0))
+
+    # 5b. Overboard tailpipe opening, cut on the tailpipe's own axis (c172p_exhaust.tailpipe_axis) wherever
+    #     the tailpipe crosses the lower skin outside the cooling exit: the round starboard hole about a third
+    #     aft of the nose in the N65107 lower cowl (Research_Photos 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA; #71).
+    #     The tailpipe is vertical, so the lower cowl lowers straight off it.
+    tp_top, tp_bot = (bd.Vector(*p) for p in tailpipe_axis())
+    if not (-820.0 <= tp_bot.X <= -460.0):
+        tp_dir = (tp_bot - tp_top).normalized()
+        cutters.append(C.cyl_along(tp_top, tp_bot + tp_dir * 20.0, TAILPIPE_HOLE_DIA))
 
     # 6. Nose-cap lap-joint groove and the fastener pockets
     cutters.append(_joint_groove_tool())

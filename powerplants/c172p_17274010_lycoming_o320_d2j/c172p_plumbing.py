@@ -155,8 +155,8 @@ def _build_crankcase_breather() -> list[bd.Solid]:
     clamp_join = round_tube(p_join + bd.Vector(0.0, 0.0, 4.0), p_join + bd.Vector(0.0, 0.0, 14.0), hose_od + 2.8, 0.8)
     parts.append(styled(single_solid(clamp_join, "NAS397-18_Breather_Hose_Clamp"), "NAS397-18_Breather_Hose_Clamp", Palette.MACHINED_STEEL))
 
-    # Rigid 0500118-167 aluminum breather tube descending straight aft of muffler shroud (X_min=-643)
-    # and inboard of throttle/mixture cables (Y=+195) through the lower cowl exit
+    # Rigid 0500118-167 aluminum breather tube descending straight, inboard of the throttle/mixture
+    # cables (Y=+195), through the lower cowl exit
     tube_pts = [
         p_join - bd.Vector(0.0, 0.0, 1.5),
         bd.Vector(-666.0, +158.0, -365.0),
@@ -231,8 +231,8 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
     p_str_fuel = bd.Vector(x_out + 19.5, yc, z_top_mid)                  # (-699.5, -118.0, -318.0)
 
     hose_od = PL["an8_firesleeve_od"].value
-    # 30 mm straight lead-out clears AN818-8 nut; drops cleanly beneath muffler shroud (Z=-448 < -427)
-    # outboard of tailpipe (Y=-165 vs -114) and rises ahead of muffler (X=-518) into MA-4SPA fuel inlet
+    # 30 mm straight lead-out clears AN818-8 nut; drops to Z=-448 at Y=-165 and rises aft of the airbox
+    # (X=-518) into the MA-4SPA fuel inlet (the muffler is forward under the cylinders, #71)
     fuel_pts = [
         p_str_fuel,
         bd.Vector(-668.0, -118.0, -318.0),
@@ -277,7 +277,7 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         )
     )
 
-    # 2. Mixture control cable -> 10-5217_mixture_control_lever (runs at Z=-402 below muffler port stubs & slip clamps)
+    # 2. Mixture control cable -> 10-5217_mixture_control_lever (runs aft at Z=-402)
     mx_end = bd.Vector(carb_pt.X - 32.0, +35.0, carb_pt.Z + 38.0)  # (-437.0, +35.0, -348.2)
     mx_pts = [
         bd.Vector(x_fw + 2.0, +190.0, -402.0),

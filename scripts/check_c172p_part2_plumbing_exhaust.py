@@ -120,6 +120,12 @@ def _build_context() -> dict[str, list[bd.Solid]]:
             + _flatten_labeled(sump.sump_components())
             + _flatten_labeled(carb.carburetor_components())
         ),
+        # The intake runners and hoses and the oil drain-back tubes run under the cylinders, where the risers
+        # and the carb-heat duct pass. They were missing from this context, so the #71 study found riser and
+        # duct overlaps with them (up to 846 mm^3) that this check had not reported.
+        "engine_induction_drains": (
+            _flatten_labeled(acc.build_intake_runners_and_hardware()) + _flatten_labeled(acc.build_oil_drainback_tubes())
+        ),
     }
 
 
@@ -166,7 +172,14 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     muf_bb = muf.bounding_box()
     shr_bb = shr.bounding_box()
     assert abs(muf_bb.min.Z - EX["tailpipe_exit_z"].value) < 5.0, muf_bb.min.Z
-    assert shr_bb.max.X < -513.0, f"Shroud X_max={shr_bb.max.X:.1f} must clear airbox (-513 mm)"
+    assert abs(shr_bb.center().X - EX["muffler_x"].value) < 1.0 and abs(shr_bb.center().Z - EX["muffler_z"].value) < 1.0, shr_bb.center()
+    # #71: the muffler sits forward under the cylinders, ahead of the LW-10828 sump (X <= -309), and its
+    # vertical tailpipe leaves through its own lower-cowl hole, not the aft cooling exit (X -820..-460).
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis
+
+    tp_top, tp_bot = tailpipe_axis()
+    assert shr_bb.max.X > -309.0 and not (-820.0 <= tp_bot[0] <= -460.0), (shr_bb.max.X, tp_bot)
+    assert abs(tp_top[0] - tp_bot[0]) < 0.5 and abs(tp_top[1] - tp_bot[1]) < 0.5, "tailpipe must drop vertically so the lower cowl lowers off it"
     assert sum(1 for k in exh_map if k.startswith("0554006-1_")) == 2, list(exh_map)
     assert sum(1 for k in exh_map if k.startswith("AN737TW66_")) == 2, list(exh_map)
 
@@ -221,6 +234,7 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
     return {
         "muffler_tailpipe_exit_z_mm": round(muf_bb.min.Z, 2),
         "shroud_x_span_mm": [round(shr_bb.min.X, 2), round(shr_bb.max.X, 2)],
+        "tailpipe_exit_xyz_mm": [round(v, 1) for v in tp_bot],
         "valve_box_x_min_mm": round(vb.bounding_box().min.X, 2),
         "fuel_strainer_center_xyz_mm": [
             round(st.bounding_box().center().X, 2),
@@ -300,7 +314,7 @@ def main() -> int:
             print(f"Optimized combined Part 2 web GLB: {web_glb.stat().st_size / 1e6:.2f} MB", flush=True)
 
     # Pairwise 3D interference audit (cached context reloads in ~2 s after initial run)
-    ctx = cached_parts("c172p_part2_context_v1", _build_context)
+    ctx = cached_parts("c172p_part2_context_v2", _build_context)
     part2_all = exh_parts + duc_parts + plm_parts
 
     checks: dict[str, dict] = {
@@ -317,6 +331,7 @@ def main() -> int:
         "part2_vs_induction": interferences(product(part2_all, ctx["induction"])),
         "part2_vs_cowling_closed": interferences(product(part2_all, ctx["cowling"])),
         "part2_vs_engine_accessories_sump_carb": interferences(product(part2_all, ctx["engine_acc"])),
+        "part2_vs_engine_induction_drains": interferences(product(part2_all, ctx["engine_induction_drains"])),
         # The ignition harness was missing from this check, so the fresh-air SCAT's pass through the
         # No. 1/No. 3 upper leads went unreported (#67 review follow-up).
         "part2_vs_ignition_harness": interferences(product(part2_all, cached_parts("o320_d2j_ignition_harness_v1", _build_harness)["harness"])),

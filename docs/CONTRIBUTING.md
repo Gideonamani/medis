@@ -101,3 +101,16 @@ These are GitHub settings, so no file in the repository can turn them on:
 
 1. **Settings, General, Pull Requests: "Automatically delete head branches".**
 2. **Settings, Branches: protect `main` and require the `verify` check** (the last job of the CI workflow).
+
+## Long-running jobs
+
+Geometry work here is slow: the C172P installation takes about 8 minutes to build and a routing study can take an hour. An agent's foreground command that outlives the tool's time limit is moved to a tracked background task, and that task is killed after 30 minutes. A job killed that way loses everything it held in memory, and a pipe such as `| grep` holds back all its output until the job ends. The #71 muffler study lost a 40-minute run like this.
+
+1. **Start it detached, unbuffered, into a log** in your scratch directory:
+   ```bash
+   nohup .venv/bin/python -u scripts/study_c172p_muffler_position.py --parts-cache "$S/inst.pkl" --final --json "$S/final.json" > "$S/final.log" 2>&1 &
+   ```
+2. **Checkpoint.** A long script writes its results file after each stage, not only at the end (`--json` in the study and the story-path sweep), and can pick up from it (`--reuse-risers`, `--parts-cache`). Build expensive inputs once and reuse them (`--parts-cache`, `scripts/geometry_cache.py`).
+3. **Watch the log, not the job.** Wait on a condition that matches the finish and every failure, e.g. `until grep -qE "^exit|Traceback" log || ! pgrep -f script >/dev/null; do sleep 5; done`, and filter only the log (`grep --line-buffered`).
+4. **One geometry job at a time.** The container has about 15 GB, and two installation-sized jobs can run out of memory, which also kills a job without a message.
+

@@ -336,8 +336,8 @@ _FIG87A = "Cessna P696-12 (1996) Fig. 87A pp. 474-477 (17267585-17275034)"
 _FIG88 = "Cessna P696-12 (1996) Fig. 88 pp. 486-487"
 
 C172P_EXHAUST = {
-    "muffler_x": mm_claim("muffler_x", -582.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centerline X clearing 0552164-4 carb airbox (X >= -513 mm) forward and 0543016-1 nose-gear clamp (X <= -662 mm) aft ({_FIG70}, {_FIG68C})"),
-    "muffler_z": mm_claim("muffler_z", -366.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centerline Z clearing LW-10828 oil sump (Z >= -301 mm) above and lower cowl bottom (Z ~ -490 mm) below ({_FIG70}, {_FIG68C})"),
+    "muffler_x": mm_claim("muffler_x", -265.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centreline X: forward under the cylinders, ahead of the LW-10828 sump (X <= -309), so the vertical tailpipe drops below the gap between cylinders 1 and 3 ({_FIG68C} Sh. 1 starboard photo, item 21, PDF p. 1) and through the starboard lower-cowl hole about a third aft of the nose (N65107 lower cowl, Research_Photos 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA); position chosen in the #71 study (scripts/study_c172p_muffler_position.py), which ruled out X -330 (into sump and carburetor) and kept X -290 to 2 mm of the float chamber"),
+    "muffler_z": mm_claim("muffler_z", -326.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centreline Z at X -265: the shroud keeps more than 15 mm to the sump, carburetor, airbox support and S2282-2 hose (exact check, #71 study) ({_FIG70}, {_FIG68C} Sh. 1)"),
     "muffler_od": mm_claim("muffler_od", 104.0, EvidenceStatus.RECONSTRUCTED, f"1754001-18/-25 cylindrical transverse muffler barrel OD ({_FIG70} item 1, {_D2065} §11-71)"),
     "muffler_half_span": mm_claim("muffler_half_span", 166.0, EvidenceStatus.RECONSTRUCTED, f"1754001 muffler barrel half-length along Y between twin axial end-entry caps ({_FIG70} item 1)"),
     "muffler_stub_len": mm_claim("muffler_stub_len", 42.0, EvidenceStatus.RECONSTRUCTED, f"1754001 axial end-entry inlet stub projection beyond end cap ({_FIG70} item 1)"),
@@ -348,6 +348,8 @@ C172P_EXHAUST = {
     "riser_wall": mm_claim("riser_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Exhaust riser stainless wall thickness ({_FIG70} items 10-13)"),
     "tailpipe_od": in_claim("tailpipe_od", 2.00, EvidenceStatus.RECONSTRUCTED, f"1754001 welded overboard exhaust tailpipe OD 2.00 in exiting lower cowl ({_FIG70} item 1, {_FIG68C} Sh. 1)"),
     "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -590.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z projecting ~130 mm below lower cowl cooling exit lip ({_FIG68C} item 21, N65107 starboard photo)"),
+    "tailpipe_y": mm_claim("tailpipe_y", -112.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe root station on the starboard half of the muffler barrel ({_FIG68C} Sh. 1 item 21 starboard photo; N65107 lower cowl hole starboard of centre, Research_Photos id 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA)"),
+    "tailpipe_rake_x": mm_claim("tailpipe_rake_x", 6.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe exit tip from the muffler centreline; equal to the 6 mm root offset, so the tailpipe drops vertically and the lower cowl lowers straight off it ({_FIG68C} Sh. 1 item 21 drops near-vertically)"),
     "slip_clamp_od": mm_claim("slip_clamp_od", 43.0, EvidenceStatus.RECONSTRUCTED, f"1555014-2 twin-half riser-to-muffler slip clamp OD ({_FIG70} item 14)"),
 }
 
