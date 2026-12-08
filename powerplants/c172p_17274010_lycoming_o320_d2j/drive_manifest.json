@@ -35,7 +35,10 @@
     "issue54_static_fwf_plumbing_exhaust_20261207": "1xSe1t_SVmk-_IC4A-6HGYSA9V62KsUFA",
     "issue54_static_fwf_plumbing_exhaust_renders_20261207": "1DP31-pMOR81VDOeHZE8lE_R0883vG8rT",
     "issue54_static_fwf_plumbing_exhaust_notes_20261207": "1R86zAwWDdy604qswVSlA9W9DZChHE6MV",
-    "issue54_static_fwf_plumbing_exhaust_exports_20261207": "1hKyttHDtH-xF4REDes6usoHk2ONTaM-j"
+    "issue54_static_fwf_plumbing_exhaust_exports_20261207": "1hKyttHDtH-xF4REDes6usoHk2ONTaM-j",
+    "pr67_review_fixes_20261208": "18oA1oi5lLvYYRaoHu0GDqztCxeJN3ZGj",
+    "pr67_review_fixes_renders_20261208": "1BTaYG1dwBeAqX0kbPS2dDT2YGNRRpmie",
+    "pr67_review_fixes_notes_20261208": "1XjqKPEhYi0lFJyGt8LsaX0ud3o1b6VLU"
   },
   "research": {
     "02_c172p_carb_heat_airbox.md": {
@@ -963,6 +966,68 @@
       "mime_type": "model/gltf-binary",
       "bytes": 6545440,
       "sha256": "cb5a2b4f301caffd8da205e453d6ed0ad7aef72f1c9f2744e6ca8f7da2492ade"
+    }
+  },
+  "pr67_review_fixes_renders": {
+    "_note": "scripts/render_c172p_static_review.py at claude/pr67-review-fixes e78e082 (946 solids, reopened GLBs, cad glb snapshot; no reference photos passed, so Sheet B is CAD only), plus sheet E: Part 2 ducting, plumbing, exhaust and 0551023-1 mount alone from six angles. Drive folder 2026-12-08 PR 67 Review Fixes/Renders",
+    "sheet_A_cowling_on.png": {
+      "drive_id": "1Em4siwo1v-d48otWNtqrJcfnREyrkudu",
+      "url": "https://drive.google.com/file/d/1Em4siwo1v-d48otWNtqrJcfnREyrkudu/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 480642,
+      "sha256": "0fecfb3f193fe8117f0a40cab411218d74c722a14765f7cccb07ab279fd1b3fc"
+    },
+    "sheet_B_cowling_off_vs_ref.png": {
+      "drive_id": "1Q8iIqYvch1h9tULW9x0ovwigGdbaEo4M",
+      "url": "https://drive.google.com/file/d/1Q8iIqYvch1h9tULW9x0ovwigGdbaEo4M/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 636070,
+      "sha256": "9cd688965dc92df5d50fd4667e05d55c870a2e8c9aeb9aa87ce7a8cc36b4cc82"
+    },
+    "sheet_C_open_engine_bay.png": {
+      "drive_id": "19OY1lMaO_U5F-nQ04GZyAdjWsC8gyVEe",
+      "url": "https://drive.google.com/file/d/19OY1lMaO_U5F-nQ04GZyAdjWsC8gyVEe/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 692831,
+      "sha256": "3e4f267def202d1f648de6ebe0408f20bba9541a6aafcb96af633274e5b522d8"
+    },
+    "sheet_D_exploded_fwf.png": {
+      "drive_id": "1PAAEZFVG-WrAjSSyMG-_4tG8wJ-pbR2R",
+      "url": "https://drive.google.com/file/d/1PAAEZFVG-WrAjSSyMG-_4tG8wJ-pbR2R/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 922129,
+      "sha256": "5febf2db1284ae48400ff7b16b7295d0375e3a8ca405d7a9ff6c3831ed6245fa"
+    },
+    "sheet_E_part2_review_closeup.png": {
+      "drive_id": "1iOsqMpd6YCYvQpMO7hg0NQMszK377F7o",
+      "url": "https://drive.google.com/file/d/1iOsqMpd6YCYvQpMO7hg0NQMszK377F7o/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 1025734,
+      "sha256": "01f18f391b565d97adf05db2c9c698232794d1813a79d25b28e3fdf27ecfa921"
+    }
+  },
+  "pr67_review_fixes_notes": {
+    "_note": "Review QA records. pr67_head: check_c172p_story_paths.py --focus Ducting__ Plumbing__ Exhaust__ at d073f69 (79 hits). pr68: the same sweep focused on the cabin SCAT ducts and clamps at e78e082 (17 hits), and check_c172p_part2_plumbing_exhaust.py --no-export (PASS, 0 overlaps). Drive folder 2026-12-08 PR 67 Review Fixes/Notes",
+    "pr67_head_path_sweep_ducting_plumbing_exhaust.json": {
+      "drive_id": "19knbqfSF1WWEKUbk0ubyF1DLa__TCiwi",
+      "url": "https://drive.google.com/file/d/19knbqfSF1WWEKUbk0ubyF1DLa__TCiwi/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 10746,
+      "sha256": "5ae38dbed887fa6d0c6a97e6bab313b226befe7a40122d021f112a34b2d04a3f"
+    },
+    "pr68_path_sweep_cabin_scat.json": {
+      "drive_id": "1rncWu_On2gH2saStsw6FyyctSobdG3_X",
+      "url": "https://drive.google.com/file/d/1rncWu_On2gH2saStsw6FyyctSobdG3_X/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 2691,
+      "sha256": "acdc377c7f4b6e50a448ff90560b3f2ca5819daa5be1e368c216314ed2e13dd5"
+    },
+    "pr68_part2_plumbing_exhaust_qa.json": {
+      "drive_id": "1QjXBlKUXlcN3r4C2dmFJVrGwSwVkzVU0",
+      "url": "https://drive.google.com/file/d/1QjXBlKUXlcN3r4C2dmFJVrGwSwVkzVU0/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 1594,
+      "sha256": "2d06508492dbeb0f73609f2a86657064e9533b83957e36e375b0ef00ee74c8f4"
     }
   }
 }
