@@ -127,44 +127,10 @@ def _build_harness():
     return {"harness": _flatten_labeled(acc.build_o320_standalone_harness())}
 
 
-# Overlaps accepted for now, each with its reason. The check fails on any overlap not listed here, and
-# prints a NOTE for a listed pair that no longer occurs (remove it then). Issue #70 tracks clearing them.
-_FRESH_HARNESS = (
-    "#70: fresh-air SCAT and its 0555309 baffle collar sit in the RH upper harness loop; N65107 takes the "
-    "fresh air from the port rear baffle, which this model cannot reach yet (dossier 10)"
-)
-_LEAD3 = (
-    "#70: No. 3 lower lead route is reconstructed from the PA-30 harness; it passes just forward of the "
-    "0753011-1 hood and the hot-air SCAT end on its collar"
-)
-_PRE67 = "#70: pre-existing from #67, harness never checked; hand-placed hose/breather/riser vs reconstructed leads"
-KNOWN_OVERLAPS: dict[tuple[str, str], str] = {
-    ("0555309_Cabin_Heat_Baffle_Collar", "Harness_lead_cyl_1_upper"): _FRESH_HARNESS,
-    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
-    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_Harness_loop_clamp_strap"): _FRESH_HARNESS,
-    ("0555309_Cabin_Heat_Baffle_Collar", "Support_R_top_bracket_stay"): _FRESH_HARNESS,
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_1_upper"): _FRESH_HARNESS,
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Harness_lead_cyl_3_upper"): _FRESH_HARNESS,
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_Harness_loop_clamp_strap"): _FRESH_HARNESS,
-    ("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "Support_R_top_bracket_stay"): _FRESH_HARNESS,
-    ("S1891-48_Cabin_Fresh_Clamp_Baffle", "Support_R_top_Harness_loop_clamp_cushion"): _FRESH_HARNESS,
-    ("0753011-1_Firewall_Cabin_Heat_Valve_Box", "Harness_lead_cyl_3_lower"): _LEAD3,
-    ("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "Harness_lead_cyl_3_lower"): _LEAD3,
-    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "Harness_lead_cyl_2_lower"): _PRE67,
-    ("1754008-1_Exhaust_Riser_Cyl4_LH_Aft", "Support_L_lower_bracket_stay"): _PRE67,
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_1_upper"): _PRE67,
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_3_upper"): _PRE67,
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_2_upper"): _PRE67,
-    ("S2495-8-0306_Oil_Cooler_Return_Hose", "Harness_lead_cyl_4_upper"): _PRE67,
-    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_1_upper"): _PRE67,
-    ("MS21919DG12_Oil_Return_Clamp", "Harness_lead_cyl_4_upper"): _PRE67,
-    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_1_lower"): _PRE67,
-    ("S2495-8-0272_Oil_Cooler_Supply_Hose", "Harness_lead_cyl_3_lower"): _PRE67,
-    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_2_lower"): _PRE67,
-    ("0500118-167_Crankcase_Breather_Tube", "Harness_lead_cyl_4_lower"): _PRE67,
-    ("MS21919DG12_Breather_Clamp_Upper", "Harness_lead_cyl_2_lower"): _PRE67,
-}
+# Overlaps accepted for now, each with its reason; the check fails on any overlap not listed here. It is
+# deliberately empty: the 25 ignition-harness overlaps found in the #67 review follow-up are a release
+# blocker (#70), not an accepted state. Add an entry only with the owner's agreement and an issue number.
+KNOWN_OVERLAPS: dict[tuple[str, str], str] = {}
 
 
 def RIGID_GROUPS(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound):
@@ -405,7 +371,7 @@ def main() -> int:
     if total_overlaps > 0:
         print(f"FAIL: {total_overlaps} interference(s) detected!", file=sys.stderr)
         return 1
-    print(f"PASS: All solid validity, STEP round-trip, GLB, datum, and 3D clearance checks passed: 0 new overlaps, {len(known_seen)} known (KNOWN_OVERLAPS, issue #70).")
+    print(f"PASS: All solid validity, STEP round-trip, GLB, datum, and 3D clearance checks passed: 0 overlaps, {len(known_seen)} listed in KNOWN_OVERLAPS.")
     return 0
 
 
