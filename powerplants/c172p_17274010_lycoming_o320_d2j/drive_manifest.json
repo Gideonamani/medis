@@ -969,7 +969,7 @@
     }
   },
   "pr67_review_fixes_renders": {
-    "_note": "scripts/render_c172p_static_review.py at claude/pr67-review-fixes e78e082 (946 solids, reopened GLBs, cad glb snapshot; no reference photos passed, so Sheet B is CAD only), plus sheet E: Part 2 ducting, plumbing, exhaust and 0551023-1 mount alone from six angles. Drive folder 2026-12-08 PR 67 Review Fixes/Renders",
+    "_note": "scripts/render_c172p_static_review.py at claude/pr67-review-fixes e78e082 (946 solids, reopened GLBs, cad glb snapshot; no reference photos passed, so Sheet B is CAD only), plus sheet E: Part 2 ducting, plumbing, exhaust and 0551023-1 mount alone from six angles. Drive folder 2026-12-08 PR 67 Review Fixes/Renders Sheets F (routed cabin-heat SCATs with mount, risers and ignition leads) and G (SCAT junctions before/after slip fits) added 2026-12-08 at 27fdca6.",
     "sheet_A_cowling_on.png": {
       "drive_id": "1Em4siwo1v-d48otWNtqrJcfnREyrkudu",
       "url": "https://drive.google.com/file/d/1Em4siwo1v-d48otWNtqrJcfnREyrkudu/view?usp=drivesdk",
@@ -1004,6 +1004,20 @@
       "mime_type": "image/png",
       "bytes": 1025734,
       "sha256": "01f18f391b565d97adf05db2c9c698232794d1813a79d25b28e3fdf27ecfa921"
+    },
+    "sheet_F_cabin_heat_routed.png": {
+      "drive_id": "1DBLItycTW03-mqUitAdrxPlH05xzt5bR",
+      "url": "https://drive.google.com/file/d/1DBLItycTW03-mqUitAdrxPlH05xzt5bR/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 630921,
+      "sha256": "af177122ddd44f35f6a4e761f1a012d8a591198557b90cdb3d2e0a28fd19162d"
+    },
+    "sheet_G_scat_junctions_before_after.png": {
+      "drive_id": "1eyUPIpx4phBUVhzekBmrMIH_hhLZXrCk",
+      "url": "https://drive.google.com/file/d/1eyUPIpx4phBUVhzekBmrMIH_hhLZXrCk/view?usp=drivesdk",
+      "mime_type": "image/png",
+      "bytes": 558465,
+      "sha256": "b006bcfadbd25e6bdc8127f71aa4218dfeb60dc6df77f25c619062865608a9f8"
     }
   },
   "pr67_review_fixes_notes": {
@@ -1028,6 +1042,13 @@
       "mime_type": "application/json",
       "bytes": 1594,
       "sha256": "2d06508492dbeb0f73609f2a86657064e9533b83957e36e375b0ef00ee74c8f4"
+    },
+    "pr68_cabin_heat_part2_qa.json": {
+      "drive_id": "1ozPaHJc4gsO6kIeG-TgTUemNexNsLJHV",
+      "url": "https://drive.google.com/file/d/1ozPaHJc4gsO6kIeG-TgTUemNexNsLJHV/view?usp=drivesdk",
+      "mime_type": "application/json",
+      "bytes": 4952,
+      "sha256": "b9094cc7b6f1c556f4ee022882cc9870b0df5c4ee9f8a5a77d65b7e2ca05cdeb"
     }
   }
 }
