@@ -110,13 +110,20 @@ _NEIGHBOURS = np.array([(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k 
 
 
 def astar(grid: Grid, start: Vec3, goal: Vec3, required: float, *, clearance_weight: float = 400.0, turn_weight: float = 2.0,
-          max_expansions: int = 3_000_000) -> list[np.ndarray] | None:
+          max_expansions: int = 3_000_000, end_required: float | None = None, end_zone: float = 0.0) -> list[np.ndarray] | None:
     """Lowest-cost voxel path (world points) keeping clearance >= `required` mm, or None.
 
-    States are voxels; the turn penalty uses the direction the voxel was reached from.
+    States are voxels; the turn penalty uses the direction the voxel was reached from. Within
+    `end_zone` mm of the start and goal the lower `end_required` applies, because a duct leaving a
+    spigot is necessarily close to the part that carries it.
     """
     s, g = grid.to_index(start), grid.to_index(goal)
     free = grid.clearance >= required
+    if end_required is not None and end_zone > 0:
+        ii = np.indices(grid.shape, dtype=np.float32)
+        for c in (s, g):
+            d2 = sum((ii[k] - c[k]) ** 2 for k in range(3)) * grid.h ** 2
+            free |= (d2 <= end_zone ** 2) & (grid.clearance >= end_required)
     for name, idx in (("start", s), ("goal", g)):
         if not free[idx]:
             raise ValueError(f"{name} {grid.to_world(idx).round(1)} has clearance {grid.clearance[idx]:.1f} mm < required {required:.1f} mm")
@@ -201,21 +208,30 @@ class Route:
     min_clearance: float
 
 
-def route(grid: Grid, a: Port, b: Port, od: float, *, margin: float = 6.0, straight: float = 40.0, **astar_kw) -> Route | None:
+def route(grid: Grid, a: Port, b: Port, od: float, *, margin: float = 6.0, straight: float = 40.0,
+          shortcut_margin: float | None = None, end_margin: float | None = None, end_zone: float = 0.0,
+          **astar_kw) -> Route | None:
     """Route a duct of outside diameter `od` from port a to port b.
 
     The duct leaves each port straight along its axis for `straight` mm before the searched path; the
     returned waypoints start and end at the port tips (the caller adds the overlap over the spigots).
+    The search keeps OD/2 + `margin` from every surface; `shortcut_margin` (default: `margin`) sets the
+    clearance used when straightening the voxel path into a few waypoints. `end_margin` applies instead
+    of `margin` within `end_zone` mm of each end.
     """
     required = 0.5 * od + margin
     ta, tb = np.asarray(a.tip, float), np.asarray(b.tip, float)
     sa = ta + np.asarray(a.axis, float) * straight
     sb = tb + np.asarray(b.axis, float) * straight
-    path = astar(grid, sa, sb, required, **astar_kw)
+    end_req = None if end_margin is None else 0.5 * od + end_margin
+    path = astar(grid, sa, sb, required, end_required=end_req, end_zone=end_zone, **astar_kw)
     if path is None:
         return None
     path[0], path[-1] = sa, sb
-    pts = [ta] + shortcut(grid, path, required) + [tb]
+    # Straightening may run a little closer than the search did (`shortcut_margin`), which removes the
+    # voxel staircase in tight passages; the exact solid check afterwards is the judge.
+    sc_req = required if shortcut_margin is None else 0.5 * od + shortcut_margin
+    pts = [ta] + shortcut(grid, path, sc_req) + [tb]
     length = float(sum(np.linalg.norm(q - p) for p, q in zip(pts, pts[1:])))
     clear = min(grid.clearance_at(p + (q - p) * t) for p, q in zip(pts, pts[1:]) for t in np.linspace(0, 1, 12))
     return Route(pts, length, clear)
@@ -227,3 +243,57 @@ def mesh_from_shape(shape, tolerance: float = 1.0) -> np.ndarray:
     v = np.array([(p.X, p.Y, p.Z) for p in verts], float)
     f = np.array(faces, int)
     return v[f] if len(f) else np.zeros((0, 3, 3))
+
+
+def clearance_gradient(grid: Grid, p) -> np.ndarray:
+    """Unit direction of increasing clearance at world point p (central differences)."""
+    p = np.asarray(p, float)
+    g = np.array([grid.clearance_at(p + e * grid.h) - grid.clearance_at(p - e * grid.h) for e in np.eye(3)])
+    n = np.linalg.norm(g)
+    return g / n if n > 1e-9 else np.zeros(3)
+
+
+def relax(grid: Grid, ctrl: list[np.ndarray], required: float, evaluate, *, fixed: int = 4, iterations: int = 40,
+          step: float = 3.0, min_radius: float | None = None) -> tuple[list[np.ndarray], dict]:
+    """Push the free control points of a smooth centreline away from obstacles.
+
+    `ctrl` are interpolation points of the centreline; the first and last `fixed` points (the straight
+    spigot legs) never move. `evaluate(ctrl)` returns (samples (n, 3), radii (n,)) along the curve it
+    builds from the points. Each round, every sample closer than `required` pulls its nearest free
+    control point `step` mm up the clearance gradient; a sample whose radius is under `min_radius` pulls
+    its nearest free control point toward the mean of that point's neighbours, which flattens the bend.
+    """
+    pts = [np.asarray(q, float).copy() for q in ctrl]
+    free_idx = list(range(fixed, len(pts) - fixed))
+    report = {}
+    for it in range(iterations):
+        samples, radii = evaluate(pts)
+        # Samples governed by the fixed spigot legs are close to their parts by design: ignore them.
+        all_pts = np.array(pts)
+        nearest = np.argmin(np.linalg.norm(samples[:, None, :] - all_pts[None, :, :], axis=2), axis=1)
+        active = (nearest >= fixed) & (nearest < len(pts) - fixed)
+        clear = np.array([grid.clearance_at(q) for q in samples])
+        tight = (clear < required) & active
+        sharp = ((radii < min_radius) & active) if min_radius else np.zeros(len(samples), bool)
+        report = {"iterations": it, "min_clearance": float(clear[active].min()) if active.any() else float("nan"), "min_radius": float(radii.min()),
+                  "tight_samples": int(tight.sum()), "sharp_samples": int(sharp.sum())}
+        if not tight.any() and not sharp.any():
+            break
+        if not free_idx:
+            break
+        moves = {i: np.zeros(3) for i in free_idx}
+        counts = {i: 0 for i in free_idx}
+        free_pts = np.array([pts[i] for i in free_idx])
+        for q, t, s in zip(samples, tight, sharp):
+            if not (t or s):
+                continue
+            j = free_idx[int(np.argmin(np.linalg.norm(free_pts - q, axis=1)))]
+            if t:
+                moves[j] += clearance_gradient(grid, q) * step
+            if s:
+                moves[j] += (0.5 * (pts[j - 1] + pts[j + 1]) - pts[j]) * 0.25
+            counts[j] += 1
+        for j in free_idx:
+            if counts[j]:
+                pts[j] = pts[j] + moves[j] / counts[j]
+    return pts, report
