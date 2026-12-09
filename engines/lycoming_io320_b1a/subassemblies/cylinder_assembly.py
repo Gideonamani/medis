@@ -465,7 +465,11 @@ def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
         profile = outline
     web = bd.extrude(bd.Plane.YZ.offset(x - 4.4) * profile, amount=8.8)
     pivot = _between(10.4, (x - 5.8, SHAFT_Y, shaft_z), (x + 5.8, SHAFT_Y, shaft_z))
-    socket_blank = bd.Solid.make_sphere(7, bd.Plane(origin=(x, y_end - 1, shaft_z + 1)))
+    # Keep the sphere's poles on the shaft axis (X). With the default +Z poles the
+    # north pole lands exactly on the web vertex (y_end - 1, shaft_z + 8): the fuse
+    # then drops part of the socket (~230 mm3 short on every rocker) and the
+    # pushrod-bore cut leaves invalid sphere faces on the O-320 review exhaust arm.
+    socket_blank = bd.Solid.make_sphere(7, bd.Plane(origin=(x, y_end - 1, shaft_z + 1), z_dir=(1, 0, 0)))
     arm = web.fuse(pivot, socket_blank)
     arm = arm - _between(S.head_rocker_arm_bush_od / 2,
                           (x - 7, SHAFT_Y, shaft_z), (x + 7, SHAFT_Y, shaft_z))
