@@ -5,7 +5,7 @@
 - **Where did it come from?** The publisher, edition, landing page, download address and date retrieved. If the address was never recorded, the entry says so.
 - **Why was it fetched?** `purpose` says what the design uses it for: which dimensions, interfaces, part numbers or sequences. `supports` names the engines, powerplants and studies it serves.
 - **Is it the same file?** The SHA-256, byte count and page count of the copy consulted.
-- **Where is it, and who cites it?** The Drive ID of the copy in `Lycoming TTC/Reference/`, any other copy (`also_at`), and the repository files that cite it (`cited_by`).
+- **Where is it, and who cites it?** The Drive ID of the copy in `MEDIS/Reference/`, any other copy (`also_at`), and the repository files that cite it (`cited_by`).
 
 A document in the `Reference/` library without an entry here was not fetched for this project, or its purpose was never recorded. Treat it as unverified until it has an entry.
 
@@ -19,7 +19,7 @@ A document in the `Reference/` library without an entry here was not fetched for
 6. Cite it from the dossier or `spec.py` by document number and locator, then add that file to `cited_by`.
 7. Run `python -m unittest scripts.test_reference_register`. It fails when:
    - an entry has no purpose, source, hash or target
-   - an entry's primary copy is outside `Lycoming TTC/Reference/`
+   - an entry's primary copy is outside `MEDIS/Reference/`
    - a cited file no longer exists
    - an engine's `drive_manifest.json` lists a manual the register doesn't know about
 

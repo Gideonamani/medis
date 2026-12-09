@@ -2,7 +2,7 @@
   "schema": "medis.reference-register/v1",
   "purpose": "Every publication, drawing or photo set fetched to design the 3D models in this repository: where it came from, why it was fetched, which models it supports and which files cite it.",
   "drive_root": {
-    "name": "Lycoming TTC",
+    "name": "MEDIS",
     "id": "1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_"
   },
   "targets": {
@@ -91,7 +91,7 @@
       },
       "drive": {
         "id": "1LUYUFUFHJxqa8g3SStGfNeTPWyQpAp1E",
-        "path": "Lycoming TTC/Reference/Lycoming/IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf"
+        "path": "MEDIS/Reference/Lycoming/IO-AIO-LIO-AEIO-320_Parts_Catalog_PC-303.pdf"
       },
       "also_at": [
         {
@@ -167,7 +167,7 @@
       },
       "drive": {
         "id": "1iXNZ6Y_WiBBLPc2jfoKE3g5ocTYFMDCZ",
-        "path": "Lycoming TTC/Reference/Lycoming/O-IO-LIO-320_Parts_Catalog_PC-103.pdf"
+        "path": "MEDIS/Reference/Lycoming/O-IO-LIO-320_Parts_Catalog_PC-103.pdf"
       },
       "also_at": [
         {
@@ -208,7 +208,7 @@
       },
       "drive": {
         "id": "1qm_HYr7fFBsFVlFJEYrvQQoyUDsbmo3L",
-        "path": "Lycoming TTC/Reference/Lycoming/O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf"
+        "path": "MEDIS/Reference/Lycoming/O-320-B1A_Illustrated_Parts_Catalog_PC-O-320-B1A.pdf"
       },
       "also_at": [
         {
@@ -256,7 +256,7 @@
       },
       "drive": {
         "id": "1oXslHhjFBcGOwTXqe9-Nr77oHMJ-PpPQ",
-        "path": "Lycoming TTC/Reference/Lycoming/O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf"
+        "path": "MEDIS/Reference/Lycoming/O-320-D2J_Illustrated_Parts_Catalog_PC-O-320-D2J.pdf"
       },
       "also_at": [
         {
@@ -312,7 +312,7 @@
       },
       "drive": {
         "id": "1KYC7p397ya9xK9u7tttlEq7Ri-02-aA5",
-        "path": "Lycoming TTC/Reference/Lycoming/IO-320_Operators_Manual_60297-31.pdf"
+        "path": "MEDIS/Reference/Lycoming/IO-320_Operators_Manual_60297-31.pdf"
       },
       "also_at": [
         {
@@ -371,7 +371,7 @@
       },
       "drive": {
         "id": "1tnW6EUVGaIfql10U3g-S4cZxOefrAxsZ",
-        "path": "Lycoming TTC/Reference/Lycoming/O-320_Operators_Manual_60297-30.pdf"
+        "path": "MEDIS/Reference/Lycoming/O-320_Operators_Manual_60297-30.pdf"
       },
       "also_at": [
         {
@@ -421,7 +421,7 @@
       },
       "drive": {
         "id": "1R2yH9I0XrAT7bYRJCTDFkP7NLL6ZDeuU",
-        "path": "Lycoming TTC/Reference/Lycoming/Direct_Drive_Overhaul_Manual_60294-7-13.pdf"
+        "path": "MEDIS/Reference/Lycoming/Direct_Drive_Overhaul_Manual_60294-7-13.pdf"
       },
       "also_at": [
         {
@@ -477,7 +477,7 @@
       },
       "drive": {
         "id": "1BW8IFJMg8fHzkHk2poPWDZGeieY8C5AN",
-        "path": "Lycoming TTC/Reference/Lycoming/SSP-1776-5_Service_Table_of_Limits_Complete.pdf"
+        "path": "MEDIS/Reference/Lycoming/SSP-1776-5_Service_Table_of_Limits_Complete.pdf"
       },
       "also_at": [
         {
@@ -531,7 +531,7 @@
       },
       "drive": {
         "id": "1Ut2C0-T4ZJJALuq0N6fvBRLwOlvS-xE1",
-        "path": "Lycoming TTC/Reference/Lycoming/SI1098Q_Propeller_Flange_Bushing_Location.pdf"
+        "path": "MEDIS/Reference/Lycoming/SI1098Q_Propeller_Flange_Bushing_Location.pdf"
       },
       "also_at": [
         {
@@ -580,7 +580,7 @@
       },
       "drive": {
         "id": "1DHSlIjS4W315MaAzblYoPY7B8L6KbLV5",
-        "path": "Lycoming TTC/Reference/Lycoming/SL114BK_Maintenance_Publications_Index.pdf"
+        "path": "MEDIS/Reference/Lycoming/SL114BK_Maintenance_Publications_Index.pdf"
       },
       "also_at": [
         {
@@ -620,7 +620,7 @@
       },
       "drive": {
         "id": "1x9lez5ZTC7rh916Ggxff1ewynGkhYQbc",
-        "path": "Lycoming TTC/Reference/Lycoming/FAA_TCDS_1E12_IO-320.pdf"
+        "path": "MEDIS/Reference/Lycoming/FAA_TCDS_1E12_IO-320.pdf"
       },
       "also_at": [
         {
@@ -664,7 +664,7 @@
       },
       "drive": {
         "id": "1ni8LRoX2oUra-MuVcYdPst_YD7nN_khz",
-        "path": "Lycoming TTC/Reference/Accessory makers/Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Precision_Airmotive_RSA-5_RSA-10AD1_Manual_15-338E.pdf"
       },
       "also_at": [
         {
@@ -711,7 +711,7 @@
       },
       "drive": {
         "id": "1kvGw3Tiq96z_dJ2wjD9KOwMKDhmvTEcN",
-        "path": "Lycoming TTC/Reference/Lycoming/SSP-110-3_Certificated_Engines.pdf"
+        "path": "MEDIS/Reference/Lycoming/SSP-110-3_Certificated_Engines.pdf"
       },
       "also_at": [],
       "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
@@ -750,7 +750,7 @@
       },
       "drive": {
         "id": "1aO3uHy5Sezvey4fbmo35uPPbFfXhYMlo",
-        "path": "Lycoming TTC/Reference/Accessory makers/Parker_LORD_General_Aviation_Products_rev9.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Parker_LORD_General_Aviation_Products_rev9.pdf"
       },
       "also_at": [],
       "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
@@ -784,12 +784,12 @@
       },
       "drive": {
         "id": "1VMoTPs4DL9d6W00ISb7lGvnSdFsvgAFA",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Figure_68C.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_P696-12_Figure_68C.pdf"
       },
       "also_at": [
         {
           "drive_id": "182yt79Gb_uPxz9STXYTuYZDYLuFKRA1y",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_P696-12_Figure_68C.pdf"
+          "path": "MEDIS/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_P696-12_Figure_68C.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -826,12 +826,12 @@
       },
       "drive": {
         "id": "141mS3X_BesL_mmrWFrGq2D7J2XdZN36z",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
       },
       "also_at": [
         {
           "drive_id": "12Qm2jF1mF5dQoTKNLa7L-Jkwz9r9NK73",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
+          "path": "MEDIS/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_D2065-3-13_Induction_and_Carb_Heat.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -867,12 +867,12 @@
       },
       "drive": {
         "id": "1u9rIi4aPYOE6Gp3nlVis3DGXOUPFqrXj",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Equipment_List.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Equipment_List.pdf"
       },
       "also_at": [
         {
           "drive_id": "1tt3Lqp-91RQ-syxxYTaTeeMYKua8QkKa",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_172P_POH_Equipment_List.pdf"
+          "path": "MEDIS/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/Cessna_172P_POH_Equipment_List.pdf"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -906,12 +906,12 @@
       },
       "drive": {
         "id": "1FpnP0WdPSuC-tV-xIHA2aHsaPFeWJ9ky",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/C172P_Induction_Reference_Photos.zip"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/C172P_Induction_Reference_Photos.zip"
       },
       "also_at": [
         {
           "drive_id": "1lSV4R30tde2U0hAHbkYKV8uOzEe1Z7sp",
-          "path": "Lycoming TTC/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/C172P_Induction_Reference_Photos.zip"
+          "path": "MEDIS/Powerplants/Cessna 172P 17274010 \u2013 O-320-D2J/C172P_17274010_Induction_Components/Research/C172P_Induction_Reference_Photos.zip"
         }
       ],
       "integrity_check": "2026-12-03: Drive parent, byte count and SHA-256 verified against the original archive.",
@@ -945,7 +945,7 @@
       },
       "drive": {
         "id": "1mUsJ54WvFMCpbsBh2mMqhv2PEAU5tSSk",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 - Early 172P cowling - Figures 66A and 67A.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna P696-12 - Early 172P cowling - Figures 66A and 67A.pdf"
       },
       "integrity_check": "2026-12-04: Drive metadata byte count and SHA-256 match the local file.",
       "cited_by": [
@@ -977,7 +977,7 @@
       },
       "drive": {
         "id": "1xnLxHCqir09oIJ1fDV_JqhFS1JSXi9mC",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 - 172P engine baffles - Figure 71B.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna P696-12 - 172P engine baffles - Figure 71B.pdf"
       },
       "integrity_check": "2026-12-04: Drive metadata byte count and SHA-256 match the local file.",
       "cited_by": [
@@ -1010,7 +1010,7 @@
       },
       "drive": {
         "id": "1OccDS9lmY2YCgC1S51ryjWNJzqRv32t7",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/FAA_TCDS_P-910_McCauley_1C160_1C172_Rev10.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/FAA_TCDS_P-910_McCauley_1C160_1C172_Rev10.pdf"
       },
       "integrity_check": "2026-12-04: Drive metadata byte count matches the local file; SHA-256 recorded at download. Page 1 rendered at 150 DPI and the 1C160/DTM row checked against the text.",
       "cited_by": [
@@ -1042,7 +1042,7 @@
       },
       "drive": {
         "id": "1Q_F5AdZnDapK5tnN1E0KleB2MjJR9wSg",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna P696-12 IPC 1996 - Fig 64 64A Propeller Installation.pdf"
       },
       "integrity_check": "2026-12-05: Drive metadata byte count matches the local file; SHA-256 recorded before upload. Figure 64 page rendered at 110 DPI and the parts table checked against the image.",
       "cited_by": [
@@ -1074,7 +1074,7 @@
       },
       "drive": {
         "id": "1w8YlNZ59cQWZn3oecHt72KVO8WvleDWP",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_SB08-53-01_Engine_Cowling_Alignment.pdf"
       },
       "integrity_check": "2026-12-05: Uploaded to Reference/Airframe/Cessna 172P/; Drive file ID and SHA-256 verified against local file.",
       "cited_by": [
@@ -1109,7 +1109,7 @@
       },
       "drive": {
         "id": "1s7Z9b4An7CZuB-UYaeeglsP1Stva3DgO",
-        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/FAA_TCDS_A1EA_Rev18_Piper_PA30_PA39.pdf"
+        "path": "MEDIS/Reference/Airframe/Piper PA-30/FAA_TCDS_A1EA_Rev18_Piper_PA30_PA39.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local file and SHA-256 verified.",
       "cited_by": [
@@ -1142,7 +1142,7 @@
       },
       "drive": {
         "id": "15OW3LoQDJjGX0o451bnAEAM-eS2a-b7r",
-        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-646_IPC_1982_Figs_35_35A_36_Powerplant_Propeller_Nacelle.pdf"
+        "path": "MEDIS/Reference/Airframe/Piper PA-30/Piper_753-646_IPC_1982_Figs_35_35A_36_Powerplant_Propeller_Nacelle.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local excerpt and Figs. 35, 35A and 36 rendered and visually inspected.",
       "cited_by": [
@@ -1175,7 +1175,7 @@
       },
       "drive": {
         "id": "136LjMjzhmOB-T4JA5j6YOQGBKWMy_3wv",
-        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-645_SM_1998_Sec2_Sec8_Dimensions_Propeller_Cowling.pdf"
+        "path": "MEDIS/Reference/Airframe/Piper PA-30/Piper_753-645_SM_1998_Sec2_Sec8_Dimensions_Propeller_Cowling.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local excerpt and Figs. 2-1, 2-3, 2-4, 2-8 and 8-2 rendered and inspected.",
       "cited_by": [
@@ -1208,7 +1208,7 @@
       },
       "drive": {
         "id": "1rTmmDkNV9UNmZjanIzvXWQVUhDuhyJAy",
-        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Piper_753-644_AOH_PA30_1963.pdf"
+        "path": "MEDIS/Reference/Airframe/Piper PA-30/Piper_753-644_AOH_PA30_1963.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count and SHA-256 verified.",
       "cited_by": [
@@ -1240,7 +1240,7 @@
       },
       "drive": {
         "id": "1U6uiyHbz-zx4xFFFuGGaUE_fGlHsM005",
-        "path": "Lycoming TTC/Reference/Airframe/Piper PA-30/Acorn_PA30-39_Exhaust_Application.pdf"
+        "path": "MEDIS/Reference/Airframe/Piper PA-30/Acorn_PA30-39_Exhaust_Application.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count and SHA-256 verified.",
       "cited_by": [
@@ -1272,7 +1272,7 @@
       },
       "drive": {
         "id": "1X2hLMi8MOSXC8UIrfmkPAnYz2LYMETRG",
-        "path": "Lycoming TTC/Reference/Accessory makers/Hartzell_Manual_115N_Rev23_Compact_Propeller_Owners_Manual.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_Manual_115N_Rev23_Compact_Propeller_Owners_Manual.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Accessory makers/; Drive byte count and SHA-256 verified.",
       "cited_by": [
@@ -1305,7 +1305,7 @@
       },
       "drive": {
         "id": "1sTpAiV8G_dwg0RI0GkNb-G6G5tCi0lYU",
-        "path": "Lycoming TTC/Reference/Accessory makers/Hartzell_Manual_159_Rev82_Piper_PA30_PA39_Excerpt.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Hartzell_Manual_159_Rev82_Piper_PA30_PA39_Excerpt.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Accessory makers/; Drive byte count and SHA-256 verified.",
       "cited_by": [
@@ -1338,7 +1338,7 @@
       },
       "drive": {
         "id": "1v7zbJzDhXvykqH-HPLFpa5Q17NZB5GM-",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig23A_27A_28_37_Firewall_NoseGear_BatteryTray.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig23A_27A_28_37_Firewall_NoseGear_BatteryTray.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (286,458 B) and SHA-256 verified against local extract; figures visually inspected.",
       "cited_by": [
@@ -1371,7 +1371,7 @@
       },
       "drive": {
         "id": "1t6lpbqIsO7ajMOfgdtIOvMq6gvhOyOsx",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig96A_Electrical_24V_Battery_Contactors.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig96A_Electrical_24V_Battery_Contactors.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (233,479 B) and SHA-256 verified against local extract; Sheet 3 and parts tables visually inspected.",
       "cited_by": [
@@ -1404,7 +1404,7 @@
       },
       "drive": {
         "id": "1wslb1eQwQkU0D7a-Dko-K-Or2UKC6qvL",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Mount_NoseGear_Battery_ExtPower.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Mount_NoseGear_Battery_ExtPower.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (2,168,926 B) and SHA-256 verified against local extract; key diagrams visually inspected.",
       "cited_by": [
@@ -1437,7 +1437,7 @@
       },
       "drive": {
         "id": "1zamA0h-cNtF-H6LrJSVsI7eKfCUEREAO",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Sec6_p6-16_6-17_Powerplant_Electrical_Arms.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Sec6_p6-16_6-17_Powerplant_Electrical_Arms.pdf"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (50,603 B) and SHA-256 verified; both pages rendered at 150 DPI and read.",
       "cited_by": [
@@ -1469,7 +1469,7 @@
       },
       "drive": {
         "id": "116uBQ2XeyVNUgsut-lXheqq3ewnNnhbY",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/C172P_Firewall_Mount_Battery_Reference_Photos.zip"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/C172P_Firewall_Mount_Battery_Reference_Photos.zip"
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (990,304 B) and SHA-256 verified; every photo visually inspected.",
       "cited_by": [
@@ -1502,7 +1502,7 @@
       },
       "drive": {
         "id": "1CEBkcNThTKU5-zZjWwJyozHEymDelydu",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig68C_70_Exhaust_OilHoses_Breather.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig68C_70_Exhaust_OilHoses_Breather.pdf"
       },
       "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (206,030 B) and SHA-256 verified against local extract; figures visually inspected.",
       "cited_by": [
@@ -1535,7 +1535,7 @@
       },
       "drive": {
         "id": "1MpuhtQRKHXflnkfn93Xr6kekUHs6xgtf",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig74_87A_88_CabinHeat_FuelStrainer.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_P696-12_Fig74_87A_88_CabinHeat_FuelStrainer.pdf"
       },
       "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (236,152 B) and SHA-256 verified against local extract; figures visually inspected.",
       "cited_by": [
@@ -1568,7 +1568,7 @@
       },
       "drive": {
         "id": "1vodtABcX3Yl2KNkzFXBjhyS02oOvzHZ-",
-        "path": "Lycoming TTC/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Sec11_14_Exhaust_CabinHeat.pdf"
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_D2065-3-13_Sec11_14_Exhaust_CabinHeat.pdf"
       },
       "integrity_check": "2026-12-07: Uploaded to Reference/Airframe/Cessna 172P/; byte count (324,122 B) and SHA-256 verified against local extract; figures visually inspected.",
       "cited_by": [
@@ -1603,7 +1603,7 @@
       },
       "drive": {
         "id": "1bCzMSm670uIlUjXULTMfB1sjgyTPXFY5",
-        "path": "Lycoming TTC/Reference/Accessory makers/Champion_Slick_L-1318H_Application_and_Parts_Catalog.pdf"
+        "path": "MEDIS/Reference/Accessory makers/Champion_Slick_L-1318H_Application_and_Parts_Catalog.pdf"
       },
       "integrity_check": "2026-12-08: Uploaded to Reference/Accessory makers/; Drive byte count matches. SHA-256 recorded at download.",
       "cited_by": [

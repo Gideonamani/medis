@@ -26,7 +26,7 @@ Issue [#55](https://github.com/Gideonamani/lycoming-io320-ttc/issues/55). Resear
 
 ## 2. Authoritative Sources & Archived References
 
-All seven governing publications were retrieved, verified by SHA-256 and page count, uploaded to `Lycoming TTC/Reference/`, and registered in [`references/register.json`](../../../references/register.json):
+All seven governing publications were retrieved, verified by SHA-256 and page count, uploaded to `MEDIS/Reference/`, and registered in [`references/register.json`](../../../references/register.json):
 
 | Register ID | Document | Applicability | Exact Locators Used | Drive Copy |
 | --- | --- | --- | --- | --- |

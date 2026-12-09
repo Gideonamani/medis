@@ -4,7 +4,7 @@
 
 - **Target airframe:** Cessna Model 172P Skyhawk, serial **`17274010`** (N5208K, first 1981 production serial), landplane configuration without air conditioning.
 - **Target engine:** Lycoming **O-320-D2J** (160 hp @ 2,700 rpm, wide-deck crankcase, Type 1 30° dynafocal mounts, `LW-10828` sump, `10-5217` MA-4SPA updraft carburetor, Electro `MZ-6222` starter, Prestolite `ALX-8403` 28 V alternator, dual Slick `4251` magnetos).
-- **Primary authoritative publications (archived in `Lycoming TTC/Reference/Airframe/Cessna 172P/`):**
+- **Primary authoritative publications (archived in `MEDIS/Reference/Airframe/Cessna 172P/`):**
   - **Cessna P696-12 Fig. 71B** (pp. 408–410, `cessna-p696-12-baffles-71b`): *Engine Baffles Installation — 172 Serial 17274010 & On Except 172Q* (Code A/B for `17274010`).
   - **Cessna P696-12 Fig. 67A** (pp. 364–366, `cessna-p696-12-cowl-66a-67a`): *Engine Cowl Assembly — Dual Landing Light, 172 Serial 17267585 thru 17275034* (Code H/J for `17274010`; single-light alternative in Fig. 66A Code B/F).
   - **Cessna P696-12 Fig. 68C** (pp. 386–390, `cessna-p696-12`): *Engine Installation — 172 Serial 17274010 & On*, items 19 (baffles), 23–29 (`8406J`/`8406R` oil cooler & `-8` hoses), 53–76 (carb airbox & `C294510-0301` lower-cowl filter).
@@ -170,7 +170,7 @@ Evaluating `codex/issue-37`'s published sidewall filler datum (`seat = (-474.97,
 | Sized lower nosebowl filter recess to `182 × 171 mm` (not `170 × 156 mm`) and dropped lower belly to `Z = -502 mm`. | `derived` from `c172p_induction_filter.py` `0552163-9` bezel (`180 × 169 mm`) and `main` `MA-4SPA` carb datum `(-405, 0, -386.2)`. | Size exterior service recesses to the removable cover bezel (not just the filter media) and size lower cowls against the active engine's actual carb flange datum rather than an earlier draft. | `airbox_0552164_4_at_main_carb`, `filter_C294510_installed`, and `filter_C294510_withdrawn` vs cowling: `0` hits. |
 | Audited imported `codex/issue-37` sidewall oil filler datum against documented `8406R` oil cooler (`7.75 × 4.75 × 3.50 in`) and `0552173-27` door (`5.95 × 6.55 in`). | `documented` cooler & door dimensions; `codex/issue-37` provisional `33.8°` yaw / `42.5°` elevation axis. | Import neighboring branches' interface datums as read-only clearance contracts so cross-subassembly conflicts (oil cooler vs filler tube yaw) are caught quantitatively without branch collisions. | Re-run `scripts/check_c172p_baffles_cowling.py` once Issue #37 locks its final sidewall filler axis (`~58°` elev / `~56°` aft yaw). |
 
-### Drive Archive Links (`Lycoming TTC/Powerplants/Cessna 172P 17274010 – O-320-D2J/`)
+### Drive Archive Links (`MEDIS/Powerplants/Cessna 172P 17274010 – O-320-D2J/`)
 - **Powerplant folder:** [`Cessna 172P 17274010 – O-320-D2J`](https://drive.google.com/drive/folders/16JmdRdfi32XXvtKXQFqid1z7kfqLH2vY)
 - **Verified STEP exports:** [`Exports_STEP`](https://drive.google.com/drive/folders/1rjHxcoaIHMhRQeA8RKGIJazRD--NTSDR)
 - **Verified GLB exports (including installed engine visualization):** [`Exports_GLB`](https://drive.google.com/drive/folders/1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm)

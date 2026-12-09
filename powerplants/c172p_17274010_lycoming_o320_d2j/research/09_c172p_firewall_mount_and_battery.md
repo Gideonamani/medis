@@ -8,7 +8,7 @@
 
 ## 1. Authoritative References & Serial Effectivity
 
-Every publication consulted for serial `17274010` is archived in Google Drive under `Lycoming TTC/Reference/Airframe/Cessna 172P/` (or `Accessory makers/`) and registered in `references/register.json`:
+Every publication consulted for serial `17274010` is archived in Google Drive under `MEDIS/Reference/Airframe/Cessna 172P/` (or `Accessory makers/`) and registered in `references/register.json`:
 
 | Register ID | Publication | Applicability to `17274010` | Locators Inspected Visually |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Drive layout
 
-The project's Google Drive root is [`Code Projects / Lycoming TTC`](https://drive.google.com/drive/folders/1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_). Git holds code, records and the IDs below. Drive holds publications, photographs, CAD exports, renders and working files (AGENTS.md, principle 5).
+The project's Google Drive root is [`Code Projects / MEDIS`](https://drive.google.com/drive/folders/1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_). Git holds code, records and the IDs below. Drive holds publications, photographs, CAD exports, renders and working files (AGENTS.md, principle 5). It was called `Lycoming TTC` until 2026-12-09; the folder ID did not change.
 
 The rule for choosing a folder: **file by the source of the evidence and the scope of the model.**
 - A standalone engine, built from the engine maker's publications, goes under `Engines/`.
@@ -9,7 +9,7 @@ The rule for choosing a folder: **file by the source of the evidence and the sco
 - A study that compares designs across engines (mount types, propeller attachments, pistons) goes under `Studies/<Topic>/`, matching `studies/<topic>/` in the repository.
 
 ```text
-Lycoming TTC/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
+MEDIS/                                           1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_
   Reference/                                            1o-Nyqmr86STIdSe8VASCbqCYnyPBfS1e  publications, each in references/register.json
     Lycoming/                                           1wf0V-j3AJZWpF-E-cLIup7WY99Ih8NkU  Lycoming catalogues, manuals, SIs, SLs; FAA TCDS
     Airframe/                                           1H2Yw7a82big-F2jOix4eLjSdsGg5DJeo
