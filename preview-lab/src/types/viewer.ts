@@ -39,36 +39,19 @@ export interface EngineeringHierarchy {
   orderedSystemIds: string[];
 }
 
-export type QualityTier = 'eco' | 'balanced' | 'hd';
-
-export type AssetVariant = 'lite' | 'hd';
-
 export interface PerformanceDiagnostics {
   fileTransferBytes: number;
   fileDecodedBytes: number;
   loadTimeMs: number;
-  fromCache: boolean;
-  assetVariant: AssetVariant;
   meshCount: number;
   triangleCount: number;
   drawCalls: number;
-  batchedBuckets: number;
-  interactionCulledCount: number;
-  interiorCulledCount: number;
-  /** Active-interaction FPS (measured strictly across active frames, never diluted by idle sleep). */
   fps: number;
-  /** Rolling active frame-to-frame interval in milliseconds. */
-  frameTimeMs: number;
-  /** Last frame CPU/WebGL render submit time in milliseconds. */
-  renderTimeMs: number;
-  isIdle: boolean;
   textureCount: number;
   geometryCount: number;
   estimatedGpuMb: number;
   pixelRatio: number;
-  msaaEnabled: boolean;
-  qualityTier: QualityTier;
-  autoDowngraded: boolean;
+  qualityTier: 'high' | 'balanced' | 'mobile-eco';
 }
 
 export type PresetViewId =
