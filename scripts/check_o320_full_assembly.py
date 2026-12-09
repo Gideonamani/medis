@@ -36,6 +36,7 @@ from core.assembly_audit import (
     KinematicRule,
     PairContactRule,
     audit_gate1_bom,
+    audit_gate1_solid_validity,
     audit_gate2_grounding,
     audit_gate3_interfaces,
     audit_gate5_kinematics,
@@ -275,7 +276,7 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
         produced.replace(write_glb)
         (write_glb.parent / f"{write_glb.stem}_full.step").unlink(missing_ok=True)
         print(f"Wrote {write_glb}", flush=True)
-    return meshes, write_glb
+    return meshes, write_glb, parts
 
 
 def main() -> int:
@@ -294,9 +295,10 @@ def main() -> int:
     if glb is not None:
         meshes = load_glb_meshes_mm(glb)
         target = glb.name
+        parts = None
         print(f"Loaded {len(meshes)} meshes from {glb} in {time.monotonic() - t0:.0f} s", flush=True)
     else:
-        meshes, glb = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache)
+        meshes, glb, parts = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache)
         target = f"standalone O-320-D2J model (crank {args.crank_deg:g} deg)"
     if args.zones_out is not None and glb is None:
         parser.error("--zones-out renders a GLB: pass --glb or --write-glb")
@@ -314,6 +316,10 @@ def main() -> int:
     t_gates = time.monotonic()
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))
+    if parts is not None:
+        report.gates.append(audit_gate1_solid_validity(parts))
+    else:
+        print("Gate 1 solid validity not run: a GLB holds meshes, not B-Rep solids (run without --glb)", flush=True)
     report.gates.append(
         audit_gate2_grounding(
             meshes,
