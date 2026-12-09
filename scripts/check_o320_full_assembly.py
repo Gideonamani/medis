@@ -254,7 +254,7 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
     with run_memo():
         for name, build, build_args in standalone_groups(include_crankcase_hardware=False, crank_deg=crank_deg):
             tg = time.monotonic()
-            group = cached_list(f"o320_d2j_standalone__{name}", build, *build_args)
+            group = cached_list(f"o320_d2j_standalone__{name}", build, *build_args, as_stored=True)
             print(f"  group {name}: {len(group)} parts in {time.monotonic() - tg:.0f} s", flush=True)
             parts.extend(group)
     print(f"Built {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)

@@ -94,6 +94,31 @@ class GeometryCacheTest(unittest.TestCase):
         self.assertEqual(self.calls, 2)
         self.assertFalse((self.root / "cache").exists())
 
+    def test_as_stored_miss_returns_what_a_hit_returns(self) -> None:
+        import io
+
+        def brep(shape) -> bytes:
+            b = io.BytesIO()
+            self.bd.export_brep(shape, b)
+            return b.getvalue()
+
+        with mock.patch("builtins.print"):
+            missed = self.G.cached_parts("unit", self._build, as_stored=True)
+            hit = self.G.cached_parts("unit", self._build, as_stored=True)
+        self.assertEqual(self.calls, 1)
+        for group in missed:
+            for x, y in zip(missed[group], hit[group]):
+                self.assertEqual(x.label, y.label)
+                self.assertEqual(brep(x), brep(y), "a check meshing these must see the same BREP on every run")
+
+    def test_part_built_invalid_is_cached_as_invalid(self) -> None:
+        with mock.patch.object(self.bd.Shape, "is_valid", new_callable=mock.PropertyMock, return_value=False):
+            self._get()
+            self._get()
+        self.assertEqual(self.calls, 1, "an invalid part that reloads just as invalid is a hit")
+        self._get()
+        self.assertEqual(self.calls, 2, "a part stored invalid that reloads valid did not reload as stored")
+
     def test_changed_builder_is_a_miss(self) -> None:
         self._get()
         with mock.patch.object(self.G, "_dependencies", lambda build: ({"builder": "v2"}, {"engine.py"})):
