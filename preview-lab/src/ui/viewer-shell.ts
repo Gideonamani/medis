@@ -7,12 +7,19 @@ import type {
   VisualizationMode,
 } from '../types/scene-state.ts';
 import type {
+  AssetVariant,
   EngineeringHierarchy,
   FeedbackCategory,
   PerformanceDiagnostics,
   PresetViewId,
+  QualityTier,
 } from '../types/viewer.ts';
-import { ModelAssetLoader } from '../assets/model-loader.ts';
+import {
+  detectDefaultAssetVariant,
+  ModelAssetLoader,
+  selectModelAssetSource,
+} from '../assets/model-loader.ts';
+import { clearAssetCache } from '../assets/asset-cache.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import {
@@ -80,6 +87,7 @@ export class ViewerShell {
   private activeClipPlaying = false;
   private activeClipReversed = false;
 
+  private assetVariant: AssetVariant = 'hd';
   private diagnostics: PerformanceDiagnostics | null = null;
   private toastTimer: number | null = null;
   private disposed = false;
@@ -102,6 +110,7 @@ export class ViewerShell {
     this.onNavigateLibrary = params.onNavigateLibrary;
     this.onNavigatePipeline = params.onNavigatePipeline;
     this.onSwitchModel = params.onSwitchModel;
+    this.assetVariant = detectDefaultAssetVariant(params.entry);
   }
 
   async mount(): Promise<void> {
@@ -116,6 +125,10 @@ export class ViewerShell {
         if (this.activeTab === 'stats') {
           this.renderInspectorBody();
         }
+      },
+      onQualityAutoDowngraded: (from, to, avgFrameMs) => {
+        this.showToast(`Auto-switched to ${to.toUpperCase()} quality from ${from.toUpperCase()} (${avgFrameMs} ms/frame)`);
+        this.syncChrome();
       },
       onAnimationTime: (time, duration) => {
         this.activeClipTime = time;
@@ -198,6 +211,12 @@ export class ViewerShell {
       )
       .join('');
 
+    const { source: initialAssetSource, resolvedVariant: initialVariant } = selectModelAssetSource(
+      this.entry,
+      this.assetVariant
+    );
+    const hasMobileLod = Boolean(this.entry.assetMobile);
+
     this.host.innerHTML = `
       <div class="viewer-root">
         <div class="viewer-canvas-host" data-canvas-host="1"></div>
@@ -225,10 +244,22 @@ export class ViewerShell {
           </div>
 
           <div class="glass-bar">
+            ${
+              hasMobileLod
+                ? `<button
+                    class="icon-btn ${initialVariant === 'lite' ? 'active' : ''}"
+                    data-btn="lod-toggle"
+                    title="Switch between Mobile Lite LOD and Full HD geometry"
+                    style="font-family:var(--font-mono); font-size:0.74rem; padding:0 8px;"
+                  >
+                    ${initialVariant === 'lite' ? 'Lite' : 'HD'}
+                  </button>`
+                : ''
+            }
             <button class="icon-btn" data-btn="undo" title="Undo visibility change (Ctrl+Z)" disabled>
               ${icons.undo(17)}<span class="hide-mobile">Undo</span>
             </button>
-            <button class="icon-btn" data-btn="redo" title="Redo visibility change (Ctrl+Y)" disabled>
+            <button class="icon-btn hide-mobile" data-btn="redo" title="Redo visibility change (Ctrl+Y)" disabled>
               ${icons.redo(17)}
             </button>
             <button class="icon-btn" data-btn="restore-all" title="Restore all hidden components" disabled>
@@ -293,8 +324,8 @@ export class ViewerShell {
         <div class="loading-overlay" data-loading-overlay="1">
           <div class="loading-card">
             <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(this.entry.name)}</div>
-            <div style="font-size:0.77rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">
-              ${escapeHtml(this.entry.designation)} · ${formatMb(this.entry.asset.transferBytes)} (.gz)
+            <div style="font-size:0.77rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;" data-loading-sub="1">
+              ${escapeHtml(this.entry.designation)} · ${formatMb(initialAssetSource.transferBytes)} (${initialVariant === 'lite' ? 'Mobile Lite' : 'HD'})
             </div>
             <div class="loading-bar-bg">
               <div class="loading-bar-fill" data-loading-fill="1" style="width:6%;"></div>
@@ -306,34 +337,87 @@ export class ViewerShell {
     `;
   }
 
-  private async loadActiveModel(): Promise<void> {
+  private async switchAssetVariant(nextVariant: AssetVariant): Promise<void> {
+    if (!this.entry.assetMobile || this.assetVariant === nextVariant) return;
+    const preserved = this.hierarchy ? this.captureCurrentSceneState() : null;
+    const previousVariant = this.assetVariant;
+    this.assetVariant = nextVariant;
+    // Keep the model that is already shown if the other variant fails to load (PR #25 review).
+    const outcome = await this.loadActiveModel(preserved, { keepCurrentOnError: true });
+    if (outcome !== 'loaded') {
+      this.assetVariant = previousVariant;
+      if (!this.disposed) {
+        this.syncChrome();
+        if (outcome === 'failed') {
+          this.showToast(
+            `Could not load ${nextVariant === 'lite' ? 'Mobile Lite' : 'HD'} geometry; kept ${previousVariant === 'lite' ? 'Mobile Lite' : 'HD'}`
+          );
+        }
+      }
+      return;
+    }
+    if (!this.disposed) {
+      this.showToast(
+        nextVariant === 'lite'
+          ? 'Switched to Mobile Lite LOD'
+          : 'Loaded Full HD geometry'
+      );
+    }
+  }
+
+  private async loadActiveModel(
+    restoreState: SceneStateV1 | null = this.initialState,
+    opts: { keepCurrentOnError?: boolean } = {}
+  ): Promise<'loaded' | 'aborted' | 'failed'> {
     const overlay = this.host.querySelector<HTMLElement>('[data-loading-overlay]');
     const fill = this.host.querySelector<HTMLElement>('[data-loading-fill]');
     const msg = this.host.querySelector<HTMLElement>('[data-loading-msg]');
+    const sub = this.host.querySelector<HTMLElement>('[data-loading-sub]');
+
+    const { source: activeAssetSource, resolvedVariant } = selectModelAssetSource(
+      this.entry,
+      this.assetVariant
+    );
+    this.assetVariant = resolvedVariant;
+    if (overlay) overlay.style.display = 'flex';
+    if (fill) fill.style.width = '6%';
+    if (sub) {
+      sub.textContent = `${this.entry.designation} · ${formatMb(activeAssetSource.transferBytes)} (${resolvedVariant === 'lite' ? 'Mobile Lite' : 'HD'})`;
+    }
 
     try {
-      const bundle = await this.loader.loadModel(this.entry, this.registry, (p) => {
-        if (fill) fill.style.width = `${p.percent}%`;
-        if (msg) msg.textContent = p.message;
-      });
-      if (this.disposed || !this.sceneManager) return;
+      const bundle = await this.loader.loadModel(
+        this.entry,
+        this.registry,
+        (p) => {
+          if (fill) fill.style.width = `${p.percent}%`;
+          if (msg) msg.textContent = p.message;
+        },
+        { variant: this.assetVariant }
+      );
+      if (this.disposed || !this.sceneManager) return 'aborted';
 
+      this.assetVariant = bundle.assetVariant;
       this.hierarchy = buildEngineeringHierarchy(bundle.gltf.scene, bundle.contract);
-      this.visualManager.attachHierarchy(this.hierarchy);
-      this.sceneManager.setModel(
+      const batcher = this.sceneManager.setModel(
         bundle.gltf.scene,
         bundle.gltf.animations,
+        this.hierarchy,
         {
           transferBytes: bundle.transferBytes,
           decodedBytes: bundle.decodedBytes,
           loadTimeMs: bundle.loadTimeMs,
+          fromCache: bundle.fromCache,
+          assetVariant: bundle.assetVariant,
         },
         this.entry.defaultView
       );
+      this.visualManager.attachHierarchy(this.hierarchy, batcher);
+      this.sceneManager.requestRender();
 
-      // Hydrate shareable URL scene state if present.
-      if (this.initialState) {
-        this.applySceneState(this.initialState);
+      // Hydrate shareable URL scene state or preserved LOD-switch state if present.
+      if (restoreState) {
+        this.applySceneState(restoreState);
       }
 
       this.diagnostics = this.sceneManager.getDiagnostics();
@@ -342,13 +426,35 @@ export class ViewerShell {
       (window as unknown as Record<string, unknown>).__MEDIS_LAB__ = {
         ready: true,
         modelId: this.entry.id,
+        assetVariant: this.assetVariant,
         getDiagnostics: () => this.sceneManager?.getDiagnostics() ?? null,
         getPartsCount: () => this.hierarchy?.parts.size ?? 0,
+        getSubassemblySummary: () =>
+          this.hierarchy
+            ? Array.from(this.hierarchy.subassemblies.values()).map((s) => ({
+                id: s.id,
+                label: s.label,
+                count: s.partIds.length,
+              }))
+            : [],
         getHiddenCount: () => this.history.hiddenCount,
         getSelectedId: () => this.selectedAnchorPartId,
         captureCanvasPng: () => this.sceneManager?.captureScreenshot() ?? null,
+        selectPartById: (id: string | null) => this.selectPartById(id),
         hidePartById: (id: string) => this.history.hide([id], `Hide ${id}`),
+        restoreAll: () => this.history.restoreAll(),
         undo: () => this.history.undo(),
+        setQualityTier: (tier: QualityTier) => {
+          this.sceneManager?.setQualityTier(tier, true);
+          this.syncChrome();
+        },
+        setAssetVariant: (variant: AssetVariant) => this.switchAssetVariant(variant),
+        pickAtViewportFraction: (fx: number, fy: number) => {
+          if (!this.sceneManager || !this.hierarchy) return null;
+          const rect = this.sceneManager.canvas.getBoundingClientRect();
+          const mesh = this.sceneManager.pickMeshAt(rect.left + rect.width * fx, rect.top + rect.height * fy);
+          return mesh ? this.hierarchy.meshToPartId.get(mesh) ?? null : null;
+        },
         setVizMode: (m: VisualizationMode) => {
           this.vizMode = m;
           this.visualManager.setVisualizationMode(m);
@@ -358,8 +464,13 @@ export class ViewerShell {
         applyPreset: (p: PresetViewId) => this.sceneManager?.applyPresetView(p, false),
         getShareUrl: () => buildShareableUrl(this.captureCurrentSceneState(), window.location.href),
       };
+      return 'loaded';
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (err instanceof DOMException && err.name === 'AbortError') return 'aborted';
+      if (opts.keepCurrentOnError && this.hierarchy) {
+        if (overlay) overlay.style.display = 'none';
+        return 'failed';
+      }
       const errMsg = err instanceof Error ? err.message : String(err);
       if (overlay) {
         overlay.innerHTML = `
@@ -383,6 +494,7 @@ export class ViewerShell {
         });
       }
     }
+    return 'failed';
   }
 
   private applySceneState(state: SceneStateV1): void {
@@ -438,6 +550,7 @@ export class ViewerShell {
         this.activeClipDuration = info.duration;
         this.activeClipReversed = Boolean(state.animation.reversed);
         this.activeClipPlaying = Boolean(state.animation.playing);
+        this.visualManager.setAnimationMoving(true);
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
       }
@@ -593,6 +706,7 @@ export class ViewerShell {
     this.vizMode = 'solid';
     this.visualManager.setVisualizationMode('solid');
     this.visualManager.setSelection([]);
+    this.visualManager.setAnimationMoving(false);
     if (this.sceneManager) {
       const planes = this.sceneManager.updateSectionPlane({ axis: 'none', position: 0, inverted: false });
       this.visualManager.setClippingPlanes(planes);
@@ -612,6 +726,10 @@ export class ViewerShell {
     this.host.querySelector<HTMLSelectElement>('[data-model-switch]')?.addEventListener('change', (e) => {
       const nextId = (e.target as HTMLSelectElement).value;
       if (nextId && nextId !== this.entry.id) this.onSwitchModel(nextId);
+    });
+    this.host.querySelector('[data-btn="lod-toggle"]')?.addEventListener('click', () => {
+      const next: AssetVariant = this.assetVariant === 'lite' ? 'hd' : 'lite';
+      void this.switchAssetVariant(next);
     });
 
     this.host.querySelector('[data-btn="undo"]')?.addEventListener('click', () => {
@@ -744,6 +862,7 @@ export class ViewerShell {
     const restoreBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="restore-all"]');
     const drawerBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="drawer"]');
     const projBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="proj"]');
+    const lodBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="lod-toggle"]');
     const drawer = this.host.querySelector<HTMLElement>('[data-drawer]');
 
     if (undoBtn) undoBtn.disabled = !this.history.canUndo;
@@ -759,6 +878,14 @@ export class ViewerShell {
     if (projBtn && this.sceneManager) {
       projBtn.textContent = this.sceneManager.projectionMode === 'orthographic' ? 'Ortho' : 'Persp';
       projBtn.classList.toggle('active', this.sceneManager.projectionMode === 'orthographic');
+    }
+    if (lodBtn && this.entry.assetMobile) {
+      lodBtn.textContent = this.assetVariant === 'lite' ? 'Lite' : 'HD';
+      lodBtn.classList.toggle('active', this.assetVariant === 'lite');
+      lodBtn.title =
+        this.assetVariant === 'lite'
+          ? `Mobile Lite LOD (${formatMb(this.entry.assetMobile.transferBytes)}) — tap to load Full HD (${formatMb(this.entry.asset.transferBytes)})`
+          : `Full HD (${formatMb(this.entry.asset.transferBytes)}) — tap to switch to Mobile Lite (${formatMb(this.entry.assetMobile.transferBytes)})`;
     }
 
     this.host.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((b) => {
@@ -1167,6 +1294,7 @@ export class ViewerShell {
 
   private renderViewTab(body: HTMLElement): void {
     const sec = this.sceneManager?.currentSectionState ?? { axis: 'none' as SectionAxis, position: 0, inverted: false };
+    const quality = this.sceneManager?.currentQualityTier ?? 'hd';
     const presets: Array<{ id: PresetViewId; label: string }> = [
       { id: 'front', label: 'Front' },
       { id: 'rear', label: 'Rear' },
@@ -1175,6 +1303,24 @@ export class ViewerShell {
       { id: 'port', label: 'Port (LH)' },
       { id: 'starboard', label: 'Stbd (RH)' },
     ];
+
+    const lodSection = this.entry.assetMobile
+      ? `
+      <div class="inspector-section">
+        <div class="inspector-label">
+          <span>Model Detail (LOD)</span>
+          <span style="font-family:var(--font-mono);">${this.assetVariant === 'lite' ? 'Mobile Lite' : 'Full HD'}</span>
+        </div>
+        <div class="segmented" style="width:100%;">
+          <button data-set-lod="lite" style="flex:1;" class="${this.assetVariant === 'lite' ? 'active' : ''}">
+            Lite (${formatMb(this.entry.assetMobile.transferBytes)})
+          </button>
+          <button data-set-lod="hd" style="flex:1;" class="${this.assetVariant === 'hd' ? 'active' : ''}">
+            HD (${formatMb(this.entry.asset.transferBytes)})
+          </button>
+        </div>
+      </div>`
+      : '';
 
     const animSection =
       this.entry.animations.length > 0
@@ -1233,6 +1379,17 @@ export class ViewerShell {
       </div>
 
       <div class="inspector-section">
+        <div class="inspector-label"><span>Rendering Quality</span><span style="font-family:var(--font-mono);">${quality.toUpperCase()}</span></div>
+        <div class="segmented" style="width:100%;">
+          <button data-set-quality="eco" style="flex:1;" class="${quality === 'eco' ? 'active' : ''}" title="Lightweight Lambert/Phong + 2-light rig, DPR <= 1.25">Eco</button>
+          <button data-set-quality="balanced" style="flex:1;" class="${quality === 'balanced' ? 'active' : ''}" title="PBR materials + 4-light rig, DPR <= 1.5">Balanced</button>
+          <button data-set-quality="hd" style="flex:1;" class="${quality === 'hd' ? 'active' : ''}" title="Full PBR + crisp DPR <= 2.0">HD</button>
+        </div>
+      </div>
+
+      ${lodSection}
+
+      <div class="inspector-section">
         <div class="inspector-label"><span>Projection</span></div>
         <div class="segmented">
           <button data-set-proj="perspective" class="${this.sceneManager?.projectionMode !== 'orthographic' ? 'active' : ''}">Perspective</button>
@@ -1267,6 +1424,20 @@ export class ViewerShell {
       });
     });
     body.querySelector('[data-view-fit]')?.addEventListener('click', () => this.sceneManager?.fitToView(true));
+    body.querySelectorAll<HTMLButtonElement>('[data-set-quality]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tier = btn.dataset.setQuality as QualityTier;
+        this.sceneManager?.setQualityTier(tier, true);
+        this.showToast(`Quality tier: ${tier.toUpperCase()}`);
+        this.syncChrome();
+      });
+    });
+    body.querySelectorAll<HTMLButtonElement>('[data-set-lod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lod = btn.dataset.setLod as AssetVariant;
+        void this.switchAssetVariant(lod);
+      });
+    });
     body.querySelectorAll<HTMLButtonElement>('[data-set-proj]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.sceneManager?.setProjection(btn.dataset.setProj as 'perspective' | 'orthographic');
@@ -1314,6 +1485,7 @@ export class ViewerShell {
           this.activeClipReversed = rev;
           this.activeClipTime = rev ? info.duration : 0;
           this.activeClipPlaying = true;
+          this.visualManager.setAnimationMoving(true);
           this.sceneManager.setAnimationPlaying(true);
           this.syncChrome();
         }
@@ -1340,28 +1512,92 @@ export class ViewerShell {
       return;
     }
 
+    const fpsDisplay =
+      d.fps > 0
+        ? d.isIdle
+          ? `Idle · last ${d.fps} fps (${d.frameTimeMs.toFixed(1)} ms)`
+          : `${d.fps} fps (${d.frameTimeMs.toFixed(1)} ms)`
+        : d.renderTimeMs > 0
+          ? `Idle (${d.renderTimeMs.toFixed(1)} ms/frame)`
+          : 'Idle (on-demand)';
+
+    const drawCallSummary =
+      d.batchedBuckets > 0
+        ? `${d.drawCalls.toLocaleString()} (${d.batchedBuckets} BatchedMesh buckets)`
+        : d.drawCalls.toLocaleString();
+
+    const transferSummary = d.fromCache
+      ? `${formatMb(d.fileTransferBytes)} (Cached · 0 B net)`
+      : `${formatMb(d.fileTransferBytes)} (Network)`;
+
     body.innerHTML = `
       <div class="inspector-section">
-        <div class="inspector-label"><span>Live Performance Diagnostics</span><span>${escapeHtml(d.qualityTier)}</span></div>
+        <div class="inspector-label">
+          <span>Quality &amp; LOD</span>
+          <span>${escapeHtml(d.qualityTier.toUpperCase())}${d.autoDowngraded ? ' · Auto' : ''}</span>
+        </div>
+        <div class="segmented" style="width:100%; margin-bottom:8px;">
+          <button data-stats-quality="eco" style="flex:1;" class="${d.qualityTier === 'eco' ? 'active' : ''}">Eco</button>
+          <button data-stats-quality="balanced" style="flex:1;" class="${d.qualityTier === 'balanced' ? 'active' : ''}">Balanced</button>
+          <button data-stats-quality="hd" style="flex:1;" class="${d.qualityTier === 'hd' ? 'active' : ''}">HD</button>
+        </div>
+        ${
+          this.entry.assetMobile
+            ? `
+          <div style="display:flex; gap:6px; align-items:center; justify-content:space-between; font-size:0.75rem;">
+            <span style="color:var(--text-secondary);">Active Geometry: <strong>${d.assetVariant === 'lite' ? 'Mobile Lite LOD' : 'Full HD'}</strong></span>
+            <button class="btn btn-sm" data-stats-lod="1">
+              Switch to ${d.assetVariant === 'lite' ? `HD (${formatMb(this.entry.asset.transferBytes)})` : `Lite (${formatMb(this.entry.assetMobile.transferBytes)})`}
+            </button>
+          </div>`
+            : ''
+        }
+      </div>
+
+      <div class="inspector-section">
+        <div class="inspector-label"><span>Live Performance Diagnostics</span><span>${d.isIdle ? 'Idle' : 'Active'}</span></div>
         <table class="diag-table">
-          <tr><td>Transfer size (.glb.gz)</td><td>${formatMb(d.fileTransferBytes)}</td></tr>
+          <tr><td>Transfer (.glb.gz)</td><td>${escapeHtml(transferSummary)}</td></tr>
           <tr><td>Decoded GLB size</td><td>${formatMb(d.fileDecodedBytes)}</td></tr>
           <tr><td>Load &amp; decode time</td><td>${(d.loadTimeMs / 1000).toFixed(2)} s</td></tr>
-          <tr><td>Mesh count</td><td>${d.meshCount.toLocaleString()}</td></tr>
-          <tr><td>Engineering parts</td><td>${(this.hierarchy?.parts.size ?? 0).toLocaleString()}</td></tr>
+          <tr><td>Active FPS / frame</td><td>${escapeHtml(fpsDisplay)}</td></tr>
+          <tr><td>Render submit time</td><td>${d.renderTimeMs.toFixed(1)} ms</td></tr>
+          <tr><td>Active draw calls</td><td>${escapeHtml(drawCallSummary)}</td></tr>
+          <tr><td>Engineering parts</td><td>${(this.hierarchy?.parts.size ?? 0).toLocaleString()} (${d.meshCount.toLocaleString()} meshes)</td></tr>
           <tr><td>Triangle count</td><td>${d.triangleCount.toLocaleString()}</td></tr>
-          <tr><td>Active draw calls</td><td>${d.drawCalls.toLocaleString()}</td></tr>
-          <tr><td>Frames per second</td><td>${d.fps > 0 ? `${d.fps} fps` : 'Idle (on-demand)'}</td></tr>
+          <tr><td>Culled (orbit / cowl)</td><td>${d.interactionCulledCount} / ${d.interiorCulledCount}</td></tr>
           <tr><td>Textures / Geometries</td><td>${d.textureCount} / ${d.geometryCount}</td></tr>
           <tr><td>Estimated GPU buffers</td><td>~${d.estimatedGpuMb.toFixed(1)} MB</td></tr>
-          <tr><td>Effective pixel ratio</td><td>${d.pixelRatio.toFixed(2)}×</td></tr>
+          <tr><td>Pixel ratio / MSAA</td><td>${d.pixelRatio.toFixed(2)}× · ${d.msaaEnabled ? 'MSAA On' : 'MSAA Off'}</td></tr>
         </table>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-sm" data-clear-cache="1">Clear Asset Cache</button>
+        </div>
       </div>
       <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.45;">
-        Rendering runs on demand when the scene is idle to reduce GPU heat and battery usage on student smartphones.
-        Independent part selectability is preserved via Meshopt buffer sharing without merging unrelated solids.
+        Dynamic resolution scales DPR to 0.75–0.85× while orbiting and restores crisp resting DPR on release.
+        Static parts pack into <code>THREE.BatchedMesh</code> buckets while keeping 100% independent part selection, highlighting, and hiding.
       </div>
     `;
+
+    body.querySelectorAll<HTMLButtonElement>('[data-stats-quality]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tier = btn.dataset.statsQuality as QualityTier;
+        this.sceneManager?.setQualityTier(tier, true);
+        this.showToast(`Quality tier: ${tier.toUpperCase()}`);
+        this.syncChrome();
+      });
+    });
+
+    body.querySelector('[data-stats-lod]')?.addEventListener('click', () => {
+      const next: AssetVariant = this.assetVariant === 'lite' ? 'hd' : 'lite';
+      void this.switchAssetVariant(next);
+    });
+
+    body.querySelector('[data-clear-cache]')?.addEventListener('click', async () => {
+      await clearAssetCache();
+      this.showToast('Cleared persistent asset cache');
+    });
   }
 
   private takeScreenshot(): void {

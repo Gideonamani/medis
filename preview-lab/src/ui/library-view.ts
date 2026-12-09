@@ -237,7 +237,7 @@ function renderModelCard(m: PreviewModelEntry): string {
         <div class="model-meta-grid">
           <div>Revision: <strong>${escapeHtml(m.revision)}</strong></div>
           <div>Updated: <strong>${escapeHtml(m.lastUpdated)}</strong></div>
-          <div>Transfer: <strong>${formatBytes(m.asset.transferBytes)}</strong> (.gz)</div>
+          <div>Transfer: <strong>${formatBytes(m.asset.transferBytes)}</strong>${m.assetMobile ? ` · Lite <strong>${formatBytes(m.assetMobile.transferBytes)}</strong>` : ' (.gz)'}</div>
           <div>Parts: <strong>${m.metrics.partsCount.toLocaleString()}</strong> · ${(m.metrics.triangleCount / 1000).toFixed(0)}k tris</div>
         </div>
         <div class="completeness-row" title="MEDIS Definition of Complete (operating / exploded / reassembly clips)">

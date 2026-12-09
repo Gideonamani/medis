@@ -41,7 +41,18 @@
         "decodedSha256": "9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951",
         "encoding": "gzip",
         "driveId": "1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story.glb.gz",
+        "triangleCount": 1932940
+      },
+      "assetMobile": {
+        "file": "c172p-17274010-installation-story-mobile-lite.glb.gz",
+        "transferBytes": 3065169,
+        "decodedBytes": 5916156,
+        "sha256": "9849fcdc925581c3dd3627a7d213eb08be7ffbe3de5fece66dc165822329e50f",
+        "decodedSha256": "1f4548c3da5c52ae8655c24e94e8fe55b45fb85646a6acc52947ce106916e223",
+        "encoding": "gzip",
+        "driveId": "1x8x3ibnhSNPV6L1cKSAigb9ueafaru4c",
+        "triangleCount": 378138
       },
       "contract": {
         "file": "c172p-17274010-installation-story-contract.json",
@@ -61,6 +72,17 @@
           "url": "https://drive.google.com/file/d/1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS/view",
           "publicAccess": true,
           "note": "744 solids with operating-cycle, exploded & reassembly clips."
+        },
+        {
+          "revision": "rev-2026.12.06-issue51-mobile-lite",
+          "label": "Mobile Lite LOD Export (MeshoptSimplifier .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 3065169,
+          "sha256": "9849fcdc925581c3dd3627a7d213eb08be7ffbe3de5fece66dc165822329e50f",
+          "driveId": "1x8x3ibnhSNPV6L1cKSAigb9ueafaru4c",
+          "url": "https://drive.google.com/file/d/1x8x3ibnhSNPV6L1cKSAigb9ueafaru4c/view",
+          "publicAccess": true,
+          "note": "378k triangles (-80.4%), all 744 independent solids & 3 animation clips preserved."
         },
         {
           "revision": "rev-2026.12.06-issue51",
@@ -145,7 +167,18 @@
         "decodedSha256": "9926446406cf0040b8e51c6424bc48613684d2cbe6c8a26584cb94c2e155bb80",
         "encoding": "gzip",
         "driveId": "1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals.glb.gz",
+        "triangleCount": 990605
+      },
+      "assetMobile": {
+        "file": "lycoming-o320-d2j-operating-internals-mobile-lite.glb.gz",
+        "transferBytes": 2354286,
+        "decodedBytes": 4169184,
+        "sha256": "bcc9c89172e7ac103e05133e92b85db4f0d767ab067a6aca4a61f623c173c5da",
+        "decodedSha256": "2c40ef96b729c0e6bae84be58243a3fdccc6864174a3cbc089b36d202289b118",
+        "encoding": "gzip",
+        "driveId": "1Xgk-kBegnn9xXDD8ZUQg-dQVIJcQMatf",
+        "triangleCount": 348538
       },
       "archives": [
         {
@@ -158,6 +191,17 @@
           "url": "https://drive.google.com/file/d/1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H/view",
           "publicAccess": true,
           "note": "558 solids with operating-cycle and exploded clips."
+        },
+        {
+          "revision": "rev-2026.12.02-mz6222-mobile-lite",
+          "label": "Mobile Lite LOD Export (MeshoptSimplifier .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 2354286,
+          "sha256": "bcc9c89172e7ac103e05133e92b85db4f0d767ab067a6aca4a61f623c173c5da",
+          "driveId": "1Xgk-kBegnn9xXDD8ZUQg-dQVIJcQMatf",
+          "url": "https://drive.google.com/file/d/1Xgk-kBegnn9xXDD8ZUQg-dQVIJcQMatf/view",
+          "publicAccess": true,
+          "note": "348.5k triangles (-64.8%), all 558 independent solids & operating/exploded clips preserved."
         },
         {
           "revision": "rev-2026.12.02-baseline",

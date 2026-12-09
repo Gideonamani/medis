@@ -28,8 +28,8 @@ import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { NodeIO, PropertyType } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
-import { dedup, reorder, weld } from '@gltf-transform/functions';
-import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { dedup, reorder, simplify, weld } from '@gltf-transform/functions';
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { ready as resampleReady, resample as resampleWasm } from 'keyframe-resample';
 
 export const DEFAULTS = Object.freeze({
@@ -40,6 +40,14 @@ export const DEFAULTS = Object.freeze({
   animationMantissaBits: 16,
   /** How many times a track's tolerance is divided by four before giving up. */
   animationRetries: 6,
+  /** Opt-in Mobile Lite LOD decimation via MeshoptSimplifier (never merges unrelated solids). */
+  mobileLod: false,
+  /** Target triangle ceiling when mobileLod is enabled (must stay under 400k for budget smartphones). */
+  mobileTargetTriangles: 350_000,
+  /** Maximum normalized geometric error allowed during Mobile Lite simplification. */
+  mobileSimplifyError: 0.008,
+  /** Optional explicit simplification ratio override in (0, 1]. */
+  mobileSimplifyRatio: undefined,
 });
 
 /** The most a position may move, as a fraction of the model's longest side. 1e-5 of a 300 mm engine is 3 micrometres. */
@@ -283,7 +291,12 @@ const uniqueAccessors = (document, pick) => {
 
 export async function optimizeModel(inputBytes, options = {}) {
   const settings = { ...DEFAULTS, ...options };
-  await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, resampleReady]);
+  await Promise.all([
+    MeshoptDecoder.ready,
+    MeshoptEncoder.ready,
+    settings.mobileLod ? MeshoptSimplifier.ready : Promise.resolve(),
+    resampleReady,
+  ]);
   let bytes = inputBytes;
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = zlib.gunzipSync(bytes);
   const document = await io().readBinary(new Uint8Array(bytes));
@@ -293,16 +306,78 @@ export async function optimizeModel(inputBytes, options = {}) {
 
   const countVertices = () => document.getRoot().listMeshes().flatMap((mesh) => mesh.listPrimitives()).reduce((sum, prim) => sum + prim.getAttribute('POSITION').getCount(), 0);
   const countTriangles = () => document.getRoot().listMeshes().flatMap((mesh) => mesh.listPrimitives()).reduce((sum, prim) => sum + (prim.getIndices() ?? prim.getAttribute('POSITION')).getCount() / 3, 0);
+  const nodeNamesBefore = document.getRoot().listNodes().map((n) => n.getName());
+  const meshCountBefore = document.getRoot().listMeshes().length;
+
   report.verticesBefore = countVertices();
   report.triangles = countTriangles();
 
-  // 1. Lossless: weld and reorder, then prove the surfaces are unchanged.
-  const before = fingerprints(document);
-  await document.transform(weld({ overwrite: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }));
-  const after = fingerprints(document);
-  report.verticesAfter = countVertices();
-  report.trianglesUnchanged = JSON.stringify(before) === JSON.stringify(after) && countTriangles() === report.triangles;
-  if (!report.trianglesUnchanged) throw new Error('Welding or reordering changed the surface: a triangle fingerprint differs.');
+  if (settings.mobileLod) {
+    // 1. Mobile Lite LOD: weld first, then simplify per-primitive via MeshoptSimplifier without merging any nodes/meshes.
+    await document.transform(weld({ overwrite: true }));
+    const trisBefore = report.triangles;
+    const targetTris = Math.max(10_000, settings.mobileTargetTriangles);
+    const autoRatio =
+      typeof settings.mobileSimplifyRatio === 'number'
+        ? settings.mobileSimplifyRatio
+        : Math.min(1, Math.max(0.08, (targetTris / Math.max(1, trisBefore)) * 0.85));
+
+    let errorBound = settings.mobileSimplifyError;
+    if (trisBefore > targetTris) {
+      await document.transform(
+        simplify({ simplifier: MeshoptSimplifier, ratio: autoRatio, error: errorBound, lockBorder: false })
+      );
+      // If still above the 400k mobile ceiling, run one tightened follow-up pass with slightly relaxed error bound.
+      if (countTriangles() > Math.max(targetTris * 1.12, 395_000)) {
+        errorBound = Math.min(0.025, errorBound * 1.6);
+        const secondRatio = Math.min(0.95, Math.max(0.15, targetTris / Math.max(1, countTriangles())));
+        await document.transform(
+          simplify({ simplifier: MeshoptSimplifier, ratio: secondRatio, error: errorBound, lockBorder: false })
+        );
+      }
+    }
+    await document.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));
+
+    const nodeNamesAfter = document.getRoot().listNodes().map((n) => n.getName());
+    const meshCountAfter = document.getRoot().listMeshes().length;
+    const emptyPrimitives = document
+      .getRoot()
+      .listMeshes()
+      .flatMap((m) => m.listPrimitives())
+      .filter((p) => (p.getIndices() ?? p.getAttribute('POSITION')).getCount() < 3).length;
+
+    if (nodeNamesAfter.length !== nodeNamesBefore.length || JSON.stringify(nodeNamesAfter) !== JSON.stringify(nodeNamesBefore)) {
+      throw new Error(`Mobile LOD changed scene node graph (${nodeNamesBefore.length} -> ${nodeNamesAfter.length}); unrelated solids must never merge.`);
+    }
+    if (meshCountAfter !== meshCountBefore) {
+      throw new Error(`Mobile LOD changed mesh count (${meshCountBefore} -> ${meshCountAfter}); every part boundary must remain independent.`);
+    }
+    if (emptyPrimitives > 0) {
+      throw new Error(`Mobile LOD produced ${emptyPrimitives} degenerate/empty primitive(s).`);
+    }
+
+    report.verticesAfter = countVertices();
+    report.trianglesAfter = Math.round(countTriangles());
+    report.trianglesUnchanged = false;
+    report.mobileLod = {
+      enabled: true,
+      trianglesBefore: Math.round(trisBefore),
+      trianglesAfter: report.trianglesAfter,
+      triangleReductionPct: Number((((trisBefore - report.trianglesAfter) / Math.max(1, trisBefore)) * 100).toFixed(2)),
+      nodesPreserved: nodeNamesAfter.length,
+      meshesPreserved: meshCountAfter,
+      ratio: Number(autoRatio.toFixed(4)),
+      error: errorBound,
+    };
+  } else {
+    // 1. Lossless: weld and reorder, then prove the surfaces are unchanged.
+    const before = fingerprints(document);
+    await document.transform(weld({ overwrite: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }));
+    const after = fingerprints(document);
+    report.verticesAfter = countVertices();
+    report.trianglesUnchanged = JSON.stringify(before) === JSON.stringify(after) && countTriangles() === report.triangles;
+    if (!report.trianglesUnchanged) throw new Error('Welding or reordering changed the surface: a triangle fingerprint differs.');
+  }
 
   // 2. Normals to 12-bit integers.
   report.normalErrorDegrees = Math.max(0, ...uniqueAccessors(document, (primitive, add) => add(primitive.getAttribute('NORMAL'))).map((accessor) => quantizeNormals(accessor, settings.normalBits)));
@@ -400,17 +475,27 @@ function sameValues(x, y) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [input, output, ...rest] = process.argv.slice(2);
   if (!input || !output) {
-    console.error('usage: node scripts/optimize_model.mjs <in.glb|in.glb.gz> <out.glb> [--report report.json] [--gzip out.glb.gz]');
+    console.error('usage: node scripts/optimize_model.mjs <in.glb|in.glb.gz> <out.glb> [--report report.json] [--gzip out.glb.gz] [--mobile-lod] [--target-triangles 350000] [--simplify-error 0.008] [--simplify-ratio 0.2]');
     process.exit(2);
   }
   const flag = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
-  const { glb, gzip, report } = await optimizeModel(new Uint8Array(fs.readFileSync(input)));
+  const mobileLod = rest.includes('--mobile-lod');
+  const cliOptions = { mobileLod };
+  if (flag('--target-triangles')) cliOptions.mobileTargetTriangles = Number(flag('--target-triangles'));
+  if (flag('--simplify-error')) cliOptions.mobileSimplifyError = Number(flag('--simplify-error'));
+  if (flag('--simplify-ratio')) cliOptions.mobileSimplifyRatio = Number(flag('--simplify-ratio'));
+
+  const { glb, gzip, report } = await optimizeModel(new Uint8Array(fs.readFileSync(input)), cliOptions);
   fs.writeFileSync(output, glb);
   if (flag('--gzip')) fs.writeFileSync(flag('--gzip'), gzip);
   if (flag('--report')) fs.writeFileSync(flag('--report'), `${JSON.stringify(report, null, 2)}\n`);
   const mb = (bytes) => (bytes / 1048576).toFixed(2);
-  console.log(`${input}\n  decoded ${mb(report.sourceBytes)} -> ${mb(report.optimizedBytes)} MB; transfer (gzip) ${mb(report.sourceGzipBytes)} -> ${mb(report.gzipBytes)} MB`);
-  console.log(`  vertices ${report.verticesBefore} -> ${report.verticesAfter} (merged), triangles ${report.triangles} unchanged: ${report.trianglesUnchanged}; accessors ${report.accessorsBeforeSharing} -> ${report.accessorsAfterSharing} once identical data is shared`);
+  console.log(`${input}${mobileLod ? ' [MOBILE-LOD]' : ''}\n  decoded ${mb(report.sourceBytes)} -> ${mb(report.optimizedBytes)} MB; transfer (gzip) ${mb(report.sourceGzipBytes)} -> ${mb(report.gzipBytes)} MB`);
+  if (report.mobileLod) {
+    console.log(`  mobile-lod triangles ${report.mobileLod.trianglesBefore} -> ${report.mobileLod.trianglesAfter} (-${report.mobileLod.triangleReductionPct}%); nodes preserved ${report.mobileLod.nodesPreserved}, meshes preserved ${report.mobileLod.meshesPreserved}`);
+  } else {
+    console.log(`  vertices ${report.verticesBefore} -> ${report.verticesAfter} (merged), triangles ${report.triangles} unchanged: ${report.trianglesUnchanged}; accessors ${report.accessorsBeforeSharing} -> ${report.accessorsAfterSharing} once identical data is shared`);
+  }
   console.log(`  position error ${report.positionErrorAbsolute.toExponential(2)} (${(report.positionErrorRelativeToModel * 100).toExponential(2)}% of the model), normal error ${report.normalErrorDegrees.toFixed(4)} deg`);
   if (report.animation) console.log(`  animation keys ${report.animation.keysBefore} -> ${report.animation.keysAfter}; rotation error ${report.animation.rotationDegrees.toFixed(5)} deg, translation error ${(report.animation.translationRelativeToModel * 100).toExponential(2)}% of the model`);
   console.log(`  round trip exact: ${report.roundTripExact}; sha256 ${report.optimizedSha256}`);

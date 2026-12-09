@@ -151,6 +151,18 @@ async function main() {
       driveId: model.asset.driveId,
       externalUrl: model.asset.externalUrl,
     });
+    if (model.assetMobile) {
+      queue.push({
+        kind: 'mobile-lod',
+        targetDir: MODELS_DIR,
+        file: model.assetMobile.file,
+        expectedBytes: model.assetMobile.transferBytes,
+        expectedSha256: model.assetMobile.sha256,
+        releaseUrl: model.assetMobile.releaseUrl,
+        driveId: model.assetMobile.driveId,
+        externalUrl: model.assetMobile.externalUrl,
+      });
+    }
     if (model.contract) {
       queue.push({
         kind: 'contract',

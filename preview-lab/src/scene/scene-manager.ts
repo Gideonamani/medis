@@ -5,14 +5,30 @@ import type {
   ProjectionMode,
   SectionPlaneState,
 } from '../types/scene-state.ts';
-import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
+import type {
+  AssetVariant,
+  EngineeringHierarchy,
+  PerformanceDiagnostics,
+  PresetViewId,
+  QualityTier,
+} from '../types/viewer.ts';
 import { disposeObject3D } from '../assets/model-loader.ts';
+import { RenderBatcher } from './render-batcher.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
   onDiagnostics?: (diag: PerformanceDiagnostics) => void;
   onCameraSettled?: () => void;
   onAnimationTime?: (time: number, duration: number) => void;
+  onQualityAutoDowngraded?: (from: QualityTier, to: QualityTier, avgFrameMs: number) => void;
+}
+
+export interface ModelLoadStats {
+  transferBytes: number;
+  decodedBytes: number;
+  loadTimeMs: number;
+  fromCache: boolean;
+  assetVariant: AssetVariant;
 }
 
 interface CameraTransition {
@@ -24,29 +40,68 @@ interface CameraTransition {
   durationMs: number;
 }
 
-function detectQualityTier(): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
-  const isTouch =
-    typeof window !== 'undefined' &&
-    ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+interface QualityPreset {
+  restMaxDpr: number;
+  interactDpr: number;
+  ecoMaterials: boolean;
+  twoLightRig: boolean;
+  cullRadiusPx: number;
+}
+
+const QUALITY_PRESETS: Record<QualityTier, QualityPreset> = {
+  eco: {
+    restMaxDpr: 1.25,
+    interactDpr: 0.75,
+    ecoMaterials: true,
+    twoLightRig: true,
+    cullRadiusPx: 4.5,
+  },
+  balanced: {
+    restMaxDpr: 1.5,
+    interactDpr: 0.85,
+    ecoMaterials: false,
+    twoLightRig: false,
+    cullRadiusPx: 4.0,
+  },
+  hd: {
+    restMaxDpr: 2.0,
+    interactDpr: 0.85,
+    ecoMaterials: false,
+    twoLightRig: false,
+    cullRadiusPx: 3.5,
+  },
+};
+
+const AUTO_DOWNGRADE_FRAME_MS = 50;
+const MAX_COUNTED_FRAME_INTERVAL_MS = 500;
+const AUTO_DOWNGRADE_MIN_SAMPLES = 6;
+const AUTO_DOWNGRADE_COOLDOWN_MS = 2000;
+
+export function detectInitialQualityTier(): QualityTier {
+  if (typeof window === 'undefined') return 'hd';
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const isNarrow = window.innerWidth <= 820;
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency ?? 4 : 4;
   const mem =
     typeof navigator !== 'undefined'
       ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
       : 4;
 
-  if (isTouch && (cores <= 4 || mem <= 4)) {
-    return { tier: 'mobile-eco', maxDpr: 1.5 };
+  if ((isTouch || isNarrow) && (cores <= 6 || mem <= 6 || isNarrow)) {
+    return 'eco';
   }
   if (isTouch) {
-    return { tier: 'balanced', maxDpr: 1.75 };
+    return 'balanced';
   }
-  return { tier: 'high', maxDpr: 2 };
+  return 'hd';
 }
 
 /**
- * Manages the Three.js WebGLRenderer, neutral engineering lighting, dual
- * Perspective/Orthographic cameras, OrbitControls, on-demand rendering loop,
- * clipping plane, animation playback, raycast picking, screenshots, and live diagnostics.
+ * Manages the Three.js WebGLRenderer, adaptive Eco/Balanced/HD quality tiers,
+ * dynamic interaction resolution scaling, BatchedMesh static draw-call packing,
+ * interaction-time micro-hardware culling, dual Perspective/Orthographic cameras,
+ * OrbitControls, on-demand rendering loop, clipping plane, animation playback,
+ * raycast picking, screenshots, and accurate active-interaction FPS diagnostics.
  */
 export class SceneManager {
   readonly container: HTMLElement;
@@ -63,9 +118,15 @@ export class SceneManager {
   private readonly pointerNdc = new THREE.Vector2();
 
   private modelRoot: THREE.Object3D | null = null;
+  private renderBatcher: RenderBatcher | null = null;
   private modelBounds = new THREE.Box3();
   private modelCenter = new THREE.Vector3();
   private modelRadius = 1;
+
+  private hemiLight!: THREE.HemisphereLight;
+  private keyLight!: THREE.DirectionalLight;
+  private fillLight!: THREE.DirectionalLight;
+  private rimLight!: THREE.DirectionalLight;
 
   private mixer: THREE.AnimationMixer | null = null;
   private clips = new Map<string, THREE.AnimationClip>();
@@ -78,17 +139,39 @@ export class SceneManager {
   private sectionState: SectionPlaneState = { axis: 'none', position: 0, inverted: false };
   private gridHelper: THREE.GridHelper | null = null;
 
-  private qualityInfo = detectQualityTier();
+  // Quality & dynamic resolution scaling state
+  private qualityTier: QualityTier = detectInitialQualityTier();
+  private readonly msaaEnabled: boolean;
+  private userPinnedQuality = false;
+  private autoDowngraded = false;
+  private lastDowngradeAt = 0;
+  private isInteracting = false;
+  private restoreDprTimer: number | null = null;
+  private lastInteractCullUpdate = 0;
+
   private rafId: number | null = null;
   private needsRender = true;
   private lastFrameTime = performance.now();
   private transition: CameraTransition | null = null;
 
-  // Performance metrics tracking
-  private frameCounter = 0;
-  private fpsWindowStart = performance.now();
-  private currentFps = 0;
-  private lastLoadStats = { transferBytes: 0, decodedBytes: 0, loadTimeMs: 0 };
+  // Active-interaction FPS & frame-time diagnostics (never diluted by idle sleep)
+  /** True when the previous tick requested the next RAF, so the gap to this frame is a real frame interval. */
+  private scheduledFramePreviousTick = false;
+  private lastActiveRenderTimestamp = 0;
+  private readonly activeFrameIntervals: number[] = [];
+  private activeFps = 0;
+  private avgFrameTimeMs = 0;
+  private lastRenderTimeMs = 0;
+  private isIdle = true;
+  private lastDiagEmit = 0;
+
+  private lastLoadStats: ModelLoadStats = {
+    transferBytes: 0,
+    decodedBytes: 0,
+    loadTimeMs: 0,
+    fromCache: false,
+    assetVariant: 'hd',
+  };
   private cachedMeshCount = 0;
   private cachedTriangleCount = 0;
   private cachedTextureCount = 0;
@@ -113,16 +196,16 @@ export class SceneManager {
     this.orthoCamera = new THREE.OrthographicCamera(-aspect, aspect, 1, -1, -5000, 5000);
     this.activeCamera = this.perspCamera;
 
+    // Eco disables MSAA at WebGL context creation to eliminate mobile tile-memory resolve overhead.
+    this.msaaEnabled = this.qualityTier !== 'eco';
     this.renderer = new THREE.WebGLRenderer({
-      antialias: this.qualityInfo.tier !== 'mobile-eco',
+      antialias: this.msaaEnabled,
       alpha: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.qualityInfo.maxDpr));
     this.renderer.setSize(width, height, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.localClippingEnabled = true;
 
@@ -150,14 +233,26 @@ export class SceneManager {
       TWO: THREE.TOUCH.DOLLY_PAN,
     };
 
+    this.controls.addEventListener('start', () => {
+      this.beginInteractionPerformanceMode();
+    });
     this.controls.addEventListener('change', () => {
+      if (this.isInteracting) {
+        const now = performance.now();
+        if (now - this.lastInteractCullUpdate >= 140) {
+          this.lastInteractCullUpdate = now;
+          this.refreshInteractionCulling();
+        }
+      }
       this.requestRender();
     });
     this.controls.addEventListener('end', () => {
+      this.scheduleEndInteractionPerformanceMode();
       this.options.onCameraSettled?.();
     });
 
     this.setupLighting();
+    this.applyQualityTierSettings();
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.container);
@@ -173,8 +268,31 @@ export class SceneManager {
     return this.projection;
   }
 
+  get currentQualityTier(): QualityTier {
+    return this.qualityTier;
+  }
+
   get currentSectionState(): SectionPlaneState {
     return { ...this.sectionState };
+  }
+
+  get batcher(): RenderBatcher | null {
+    return this.renderBatcher;
+  }
+
+  setQualityTier(tier: QualityTier, userSelected = true): void {
+    if (userSelected) {
+      this.userPinnedQuality = true;
+    }
+    if (this.qualityTier === tier) {
+      this.options.onDiagnostics?.(this.getDiagnostics());
+      return;
+    }
+    this.qualityTier = tier;
+    this.activeFrameIntervals.length = 0;
+    this.applyQualityTierSettings();
+    this.requestRender();
+    this.options.onDiagnostics?.(this.getDiagnostics());
   }
 
   setBackgroundTheme(dark: boolean): void {
@@ -190,9 +308,10 @@ export class SceneManager {
   setModel(
     root: THREE.Object3D,
     animations: THREE.AnimationClip[],
-    loadStats: { transferBytes: number; decodedBytes: number; loadTimeMs: number },
+    hierarchy: EngineeringHierarchy,
+    loadStats: ModelLoadStats,
     defaultView?: { azimuthDeg?: number; elevationDeg?: number; distanceScale?: number }
-  ): void {
+  ): RenderBatcher {
     this.clearModel();
 
     this.modelRoot = root;
@@ -206,9 +325,9 @@ export class SceneManager {
     this.modelCenter.copy(sphere.center);
     this.modelRadius = Math.max(sphere.radius, 0.05);
 
-    // Configure camera clip planes & orbit bounds proportionally to model scale (works for mm or m exports!).
-    this.perspCamera.near = Math.max(this.modelRadius * 0.002, 0.001);
-    this.perspCamera.far = Math.max(this.modelRadius * 80, 100);
+    // Tighter near/far ratio (10,000:1 vs 40,000:1) improves mobile depth precision on thin propeller tips.
+    this.perspCamera.near = Math.max(this.modelRadius * 0.005, 0.005);
+    this.perspCamera.far = Math.max(this.modelRadius * 50, 100);
     this.perspCamera.updateProjectionMatrix();
 
     this.orthoCamera.near = -this.modelRadius * 40;
@@ -219,6 +338,12 @@ export class SceneManager {
     this.controls.maxDistance = this.modelRadius * 12;
 
     this.createFloorGrid(false);
+
+    // Build static BatchedMesh buckets & culling metadata before first render.
+    const batcher = new RenderBatcher(root, hierarchy, this.modelRadius);
+    batcher.setEcoMaterials(QUALITY_PRESETS[this.qualityTier].ecoMaterials);
+    this.renderBatcher = batcher;
+    this.scene.add(batcher.group);
 
     // Prepare animations.
     this.clips.clear();
@@ -233,6 +358,11 @@ export class SceneManager {
     this.lastLoadStats = loadStats;
     this.computeStaticGeometryStats(root);
 
+    // Reset active FPS rolling window for the freshly loaded model.
+    this.activeFrameIntervals.length = 0;
+    this.activeFps = 0;
+    this.avgFrameTimeMs = 0;
+
     // Frame model with default engineering isometric angle.
     const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
     const el = ((defaultView?.elevationDeg ?? 22) * Math.PI) / 180;
@@ -244,6 +374,7 @@ export class SceneManager {
     );
     this.setCameraPose(pos, this.modelCenter, false);
     this.requestRender();
+    return batcher;
   }
 
   clearModel(): void {
@@ -256,6 +387,11 @@ export class SceneManager {
     this.activeAction = null;
     this.activeClipName = null;
 
+    if (this.renderBatcher) {
+      this.scene.remove(this.renderBatcher.group);
+      this.renderBatcher.dispose();
+      this.renderBatcher = null;
+    }
     if (this.modelRoot) {
       this.scene.remove(this.modelRoot);
       disposeObject3D(this.modelRoot);
@@ -312,7 +448,6 @@ export class SceneManager {
     const c = this.modelCenter;
     let dir: THREE.Vector3;
 
-    // glTF exports from build123d/MEDIS are Y-up (+Y up, +X forward, +Z starboard or port).
     switch (preset) {
       case 'front':
         dir = new THREE.Vector3(1, 0.04, 0);
@@ -356,7 +491,10 @@ export class SceneManager {
     if (meshes.length === 0) return;
     const box = new THREE.Box3();
     for (const m of meshes) {
-      if (m.visible) box.expandByObject(m);
+      const batched = this.renderBatcher?.hasMesh(m) ?? false;
+      if (batched ? this.renderBatcher!.isMeshUserVisible(m) : m.visible) {
+        box.expandByObject(m);
+      }
     }
     if (box.isEmpty()) return;
 
@@ -408,7 +546,7 @@ export class SceneManager {
 
   /**
    * Raycasts at viewport client coordinates and returns the nearest VISIBLE mesh hit.
-   * Respects clipping plane so hidden/clipped geometry never blocks internal parts.
+   * Works seamlessly with BatchedMesh (`hit.batchId` -> original mesh) and clipping planes.
    */
   pickMeshAt(clientX: number, clientY: number): THREE.Mesh | null {
     if (!this.modelRoot) return null;
@@ -419,13 +557,17 @@ export class SceneManager {
     this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 
     this.raycaster.setFromCamera(this.pointerNdc, this.activeCamera);
-    const hits = this.raycaster.intersectObject(this.modelRoot, true);
+    const clipPlane = this.sectionState.axis !== 'none' ? this.sectionPlane : null;
 
-    const clipActive = this.sectionState.axis !== 'none';
+    if (this.renderBatcher) {
+      return this.renderBatcher.pickMesh(this.raycaster, clipPlane);
+    }
+
+    const hits = this.raycaster.intersectObject(this.modelRoot, true);
     for (const hit of hits) {
       const mesh = hit.object as THREE.Mesh;
       if (!mesh.isMesh || !mesh.visible) continue;
-      if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
+      if (clipPlane && clipPlane.distanceToPoint(hit.point) < 0) continue;
       return mesh;
     }
     return null;
@@ -480,7 +622,9 @@ export class SceneManager {
     this.activeClipName = clipName;
     this.isReversedAnimation = reversed;
 
+    this.renderBatcher?.setAnimationActive(true);
     this.mixer.update(0);
+    this.syncBatchedAnimationMatrices();
     this.requestRender();
     return { duration: clip.duration };
   }
@@ -503,6 +647,7 @@ export class SceneManager {
     this.activeAction.time = clamped;
     this.activeAction.paused = true;
     this.mixer.update(0);
+    this.syncBatchedAnimationMatrices();
     this.activeAction.paused = !this.isPlayingAnimation;
     this.options.onAnimationTime?.(clamped, dur);
     this.requestRender();
@@ -515,6 +660,10 @@ export class SceneManager {
       this.activeAction = null;
     }
     this.activeClipName = null;
+    if (this.renderBatcher) {
+      this.renderBatcher.setAnimationActive(false);
+      this.syncBatchedAnimationMatrices();
+    }
     this.requestRender();
   }
 
@@ -540,15 +689,25 @@ export class SceneManager {
       fileTransferBytes: this.lastLoadStats.transferBytes,
       fileDecodedBytes: this.lastLoadStats.decodedBytes,
       loadTimeMs: this.lastLoadStats.loadTimeMs,
+      fromCache: this.lastLoadStats.fromCache,
+      assetVariant: this.lastLoadStats.assetVariant,
       meshCount: this.cachedMeshCount,
       triangleCount: this.cachedTriangleCount,
       drawCalls: info.render.calls,
-      fps: this.currentFps,
+      batchedBuckets: this.renderBatcher?.bucketCount ?? 0,
+      interactionCulledCount: this.renderBatcher?.interactionCulledCount ?? 0,
+      interiorCulledCount: this.renderBatcher?.interiorCulledCount ?? 0,
+      fps: this.activeFps,
+      frameTimeMs: Number(this.avgFrameTimeMs.toFixed(1)),
+      renderTimeMs: Number(this.lastRenderTimeMs.toFixed(1)),
+      isIdle: this.isIdle,
       textureCount: this.cachedTextureCount,
       geometryCount: this.cachedGeometryCount,
       estimatedGpuMb: this.cachedEstimatedGpuMb,
       pixelRatio: this.renderer.getPixelRatio(),
-      qualityTier: this.qualityInfo.tier,
+      msaaEnabled: this.msaaEnabled,
+      qualityTier: this.qualityTier,
+      autoDowngraded: this.autoDowngraded,
     };
   }
 
@@ -565,11 +724,110 @@ export class SceneManager {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    if (this.restoreDprTimer !== null) {
+      window.clearTimeout(this.restoreDprTimer);
+      this.restoreDprTimer = null;
+    }
     this.resizeObserver.disconnect();
     this.clearModel();
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  private beginInteractionPerformanceMode(): void {
+    if (this.restoreDprTimer !== null) {
+      window.clearTimeout(this.restoreDprTimer);
+      this.restoreDprTimer = null;
+    }
+    if (!this.isInteracting) {
+      this.isInteracting = true;
+      this.applyActivePixelRatio();
+      this.refreshInteractionCulling();
+      this.requestRender();
+    }
+  }
+
+  private scheduleEndInteractionPerformanceMode(): void {
+    if (this.restoreDprTimer !== null) {
+      window.clearTimeout(this.restoreDprTimer);
+    }
+    // Brief debounce keeps rapid multi-stroke touch gestures from thrashing DPR.
+    this.restoreDprTimer = window.setTimeout(() => {
+      this.restoreDprTimer = null;
+      this.isInteracting = false;
+      this.applyActivePixelRatio();
+      this.renderBatcher?.clearInteractionCulling();
+      this.requestRender();
+    }, 110);
+  }
+
+  private refreshInteractionCulling(): void {
+    if (!this.renderBatcher) return;
+    const preset = QUALITY_PRESETS[this.qualityTier];
+    this.renderBatcher.updateInteractionCulling(
+      this.activeCamera,
+      this.container.clientHeight,
+      preset.cullRadiusPx
+    );
+  }
+
+  private applyQualityTierSettings(): void {
+    const preset = QUALITY_PRESETS[this.qualityTier];
+    this.applyActivePixelRatio();
+
+    // 2-light rig in Eco mode cuts fragment lighting ALU by ~50% while maintaining bright clarity.
+    if (preset.twoLightRig) {
+      this.hemiLight.intensity = 1.38;
+      this.keyLight.intensity = 1.55;
+      this.fillLight.visible = false;
+      this.rimLight.visible = false;
+      this.renderer.toneMapping = THREE.NoToneMapping;
+    } else {
+      this.hemiLight.intensity = 1.15;
+      this.keyLight.intensity = 1.45;
+      this.fillLight.visible = true;
+      this.rimLight.visible = true;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    }
+
+    this.renderBatcher?.setEcoMaterials(preset.ecoMaterials);
+  }
+
+  private applyActivePixelRatio(): void {
+    const nativeDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const preset = QUALITY_PRESETS[this.qualityTier];
+    const targetDpr = this.isInteracting
+      ? Math.min(nativeDpr, preset.interactDpr)
+      : Math.min(nativeDpr, preset.restMaxDpr);
+
+    if (Math.abs(this.renderer.getPixelRatio() - targetDpr) > 0.01) {
+      this.renderer.setPixelRatio(targetDpr);
+    }
+  }
+
+  private syncBatchedAnimationMatrices(): void {
+    if (!this.modelRoot || !this.renderBatcher) return;
+    this.modelRoot.updateMatrixWorld(true);
+    this.renderBatcher.syncMatricesFromSource();
+  }
+
+  private maybeAutoDowngradeQuality(now: number): void {
+    if (this.userPinnedQuality || this.qualityTier === 'eco') return;
+    if (this.activeFrameIntervals.length < AUTO_DOWNGRADE_MIN_SAMPLES) return;
+    if (now - this.lastDowngradeAt < AUTO_DOWNGRADE_COOLDOWN_MS) return;
+
+    if (this.avgFrameTimeMs > AUTO_DOWNGRADE_FRAME_MS) {
+      const prev = this.qualityTier;
+      const next: QualityTier = prev === 'hd' ? 'balanced' : 'eco';
+      const triggerMs = this.avgFrameTimeMs;
+      this.qualityTier = next;
+      this.autoDowngraded = true;
+      this.lastDowngradeAt = now;
+      this.activeFrameIntervals.length = 0;
+      this.applyQualityTierSettings();
+      this.options.onQualityAutoDowngraded?.(prev, next, Math.round(triggerMs));
+    }
   }
 
   private tick = (now: number): void => {
@@ -606,6 +864,7 @@ export class SceneManager {
     // 3. Animation playback.
     if (this.mixer && this.isPlayingAnimation && this.activeAction) {
       this.mixer.update(dt);
+      this.syncBatchedAnimationMatrices();
       const dur = this.activeAction.getClip().duration;
       this.options.onAnimationTime?.(this.activeAction.time, dur);
       keepGoing = true;
@@ -615,21 +874,43 @@ export class SceneManager {
     // 4. Render frame only if dirty (on-demand rendering saves mobile battery).
     if (this.needsRender) {
       this.needsRender = false;
+      const renderStart = performance.now();
       this.renderer.render(this.scene, this.activeCamera);
+      this.lastRenderTimeMs = performance.now() - renderStart;
 
-      this.frameCounter += 1;
-      if (now - this.fpsWindowStart >= 600) {
-        this.currentFps = Math.round((this.frameCounter * 1000) / (now - this.fpsWindowStart));
-        this.frameCounter = 0;
-        this.fpsWindowStart = now;
+      // Record strictly active-interaction frame intervals (ignore idle sleep gaps).
+      // Count only back-to-back RAF frames: a pause while a finger or button is held still
+      // stops the RAF loop, and that gap is not render cost (PR #25 review).
+      if (this.scheduledFramePreviousTick && this.lastActiveRenderTimestamp > 0) {
+        const frameInterval = now - this.lastActiveRenderTimestamp;
+        if (frameInterval > 1 && frameInterval < MAX_COUNTED_FRAME_INTERVAL_MS) {
+          this.activeFrameIntervals.push(frameInterval);
+          if (this.activeFrameIntervals.length > 20) {
+            this.activeFrameIntervals.shift();
+          }
+          const sum = this.activeFrameIntervals.reduce((a, b) => a + b, 0);
+          this.avgFrameTimeMs = sum / this.activeFrameIntervals.length;
+          this.activeFps = Math.min(240, Math.round(1000 / this.avgFrameTimeMs));
+          this.maybeAutoDowngradeQuality(now);
+        }
+      }
+      this.lastActiveRenderTimestamp = now;
+
+      if (now - this.lastDiagEmit >= 250) {
+        this.lastDiagEmit = now;
+        this.isIdle = !keepGoing;
         this.options.onDiagnostics?.(this.getDiagnostics());
       }
     }
 
+    const activeNext = keepGoing || this.needsRender || this.isInteracting;
+    this.isIdle = !activeNext;
+
+    this.scheduledFramePreviousTick = keepGoing || this.needsRender;
     if (keepGoing || this.needsRender) {
       this.rafId = requestAnimationFrame(this.tick);
     } else {
-      // Emit a fresh snapshot when settling so draw calls & triangle counts are always up to date.
+      // Emit a fresh snapshot when settling so draw calls, DPR, & last active FPS are up to date.
       this.options.onDiagnostics?.(this.getDiagnostics());
     }
   };
@@ -665,21 +946,21 @@ export class SceneManager {
   }
 
   private setupLighting(): void {
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
-    hemi.position.set(0, 10, 0);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
+    this.hemiLight.position.set(0, 10, 0);
+    this.scene.add(this.hemiLight);
 
-    const key = new THREE.DirectionalLight(0xfffcf5, 1.45);
-    key.position.set(6, 10, 8);
-    this.scene.add(key);
+    this.keyLight = new THREE.DirectionalLight(0xfffcf5, 1.45);
+    this.keyLight.position.set(6, 10, 8);
+    this.scene.add(this.keyLight);
 
-    const fill = new THREE.DirectionalLight(0xdbeafe, 0.72);
-    fill.position.set(-8, 4, -6);
-    this.scene.add(fill);
+    this.fillLight = new THREE.DirectionalLight(0xdbeafe, 0.72);
+    this.fillLight.position.set(-8, 4, -6);
+    this.scene.add(this.fillLight);
 
-    const rim = new THREE.DirectionalLight(0xf1f5f9, 0.55);
-    rim.position.set(0, -6, 6);
-    this.scene.add(rim);
+    this.rimLight = new THREE.DirectionalLight(0xf1f5f9, 0.55);
+    this.rimLight.position.set(0, -6, 6);
+    this.scene.add(this.rimLight);
   }
 
   private createFloorGrid(dark: boolean): void {

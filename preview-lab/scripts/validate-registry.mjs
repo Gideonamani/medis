@@ -74,6 +74,26 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     }
     totalStagedBytes += m.asset?.transferBytes ?? 0;
 
+    if (m.assetMobile) {
+      if (!m.assetMobile.file) errors.push(`${pfx}: missing assetMobile.file`);
+      if (!SHA256_RE.test(m.assetMobile.sha256 ?? '')) errors.push(`${pfx}: invalid assetMobile.sha256`);
+      if (m.assetMobile.decodedSha256 && !SHA256_RE.test(m.assetMobile.decodedSha256)) {
+        errors.push(`${pfx}: invalid assetMobile.decodedSha256`);
+      }
+      if (!(m.assetMobile.transferBytes > 0)) errors.push(`${pfx}: assetMobile.transferBytes must be > 0`);
+      if (!(m.assetMobile.decodedBytes > 0)) errors.push(`${pfx}: assetMobile.decodedBytes must be > 0`);
+      if (m.assetMobile.transferBytes > 4 * 1024 * 1024) {
+        errors.push(`${pfx}: assetMobile.transferBytes (${m.assetMobile.transferBytes}) exceeds 4 MiB Mobile Lite ceiling`);
+      }
+      if (m.assetMobile.triangleCount !== undefined && m.assetMobile.triangleCount > 400_000) {
+        errors.push(`${pfx}: assetMobile.triangleCount (${m.assetMobile.triangleCount}) exceeds 400k Mobile Lite ceiling`);
+      }
+      if (!m.assetMobile.releaseUrl && !m.assetMobile.driveId && !m.assetMobile.externalUrl) {
+        errors.push(`${pfx}: assetMobile must define at least one persistent source (driveId, releaseUrl, or externalUrl)`);
+      }
+      totalStagedBytes += m.assetMobile.transferBytes ?? 0;
+    }
+
     if (m.contract) {
       if (!SHA256_RE.test(m.contract.sha256 ?? '')) {
         errors.push(`${pfx}: invalid contract.sha256`);
