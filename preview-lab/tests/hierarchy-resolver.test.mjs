@@ -35,11 +35,16 @@ test('parses C172P double-underscore identifiers with contract group mapping', (
   assert.equal(parsed.partNumber, 'LW-18817-S');
 });
 
-test('parses IO-320 middot identifiers and infers engineering system', () => {
+test('parses IO-320 middot identifiers (both raw and GLTFLoader-sanitized) and infers engineering system', () => {
   const parsed = parseEngineeringIdentifier('Cylinder 1 · cast_head_LW-12416');
   assert.equal(parsed.subassemblyLabel, 'Cylinder 1');
   assert.equal(parsed.systemId, 'cylinders_valvetrain');
   assert.equal(parsed.partNumber, 'LW-12416');
+
+  const sanitized = parseEngineeringIdentifier('Cylinder_1_·_cast_head_LW-12416');
+  assert.equal(sanitized.subassemblyLabel, 'Cylinder 1');
+  assert.equal(sanitized.systemId, 'cylinders_valvetrain');
+  assert.equal(sanitized.partNumber, 'LW-12416');
 });
 
 test('groups Bendix PC-303 cutaway parts into functional magneto subassemblies', () => {
@@ -79,3 +84,32 @@ test('merges multi-primitive GLTFLoader meshes under XCAF placeholder groups int
   assert.ok(part);
   assert.equal(part.meshes.length, 4);
 });
+
+test('maps unprefixed C172P and O-320-D2J parts into meaningful subassemblies instead of General', () => {
+  const cases = [
+    ['10-5217_updraft_air_body', 'Carburetor MA 4SPA'],
+    ['31C-15_Carb_stud_1', 'Carburetor MA 4SPA'],
+    ['D2J_induction_pipe_cyl_1', 'Induction Pipes'],
+    ['73346_intake_bolt_cyl_3_1', 'Induction Pipes'],
+    ['Slick_4251_left_main_frame', 'Left Magneto Slick 4251'],
+    ['Slick_4251_right_distributor_housing', 'Right Magneto Slick 4251'],
+    ['C172P_28V_alternator_stator_band', 'Alternator and Drive'],
+    ['MZ_6222_motor_can', 'Starter MZ 6222'],
+    ['75736_Oil_dipstick_cap', 'Oil Filler and Dipstick'],
+    ['engine_oil_filter_spin_on_canister', 'Oil Filter Assembly'],
+    ['breather_draft_elbow', 'Crankcase Breather'],
+    ['68759_oil_drain_tube_cyl_1', 'Oil Drain Tubes'],
+    ['Harness_lead_cyl_1_upper', 'Ignition Harness'],
+    ['Support_R_top_bracket_stay', 'Ignition Harness'],
+    ['crankshaft_forging_75008', 'Crankshaft'],
+    ['cyl-2-piston', 'Cylinder 2'],
+    ['cyl-4-exhaust-valve', 'Cylinder 4'],
+  ];
+
+  for (const [partId, expectedSub] of cases) {
+    const parsed = parseEngineeringIdentifier(partId);
+    assert.equal(parsed.subassemblyLabel, expectedSub, `expected ${partId} -> ${expectedSub}`);
+    assert.notEqual(parsed.subassemblyLabel, 'General');
+  }
+});
+

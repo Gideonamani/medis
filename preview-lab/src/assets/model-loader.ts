@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
+import type { ModelAssetSource, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
+import type { AssetVariant } from '../types/viewer.ts';
 import type { StudyContract } from '../selection/hierarchy-resolver.ts';
+import { readCachedBytes, writeCachedBytes } from './asset-cache.ts';
 
 export interface LoadProgress {
   phase: 'downloading' | 'decompressing' | 'parsing' | 'ready';
@@ -19,6 +21,39 @@ export interface LoadedModelBundle {
   loadTimeMs: number;
   transferBytes: number;
   decodedBytes: number;
+  fromCache: boolean;
+  assetVariant: AssetVariant;
+  assetSource: ModelAssetSource;
+}
+
+/**
+ * Returns true when running on a touch/mobile device or narrow mobile viewport.
+ */
+export function isMobileViewportOrTouch(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  return isTouch || window.innerWidth <= 820;
+}
+
+/**
+ * Picks the recommended asset variant for the current device.
+ * Touch/mobile devices default to Mobile Lite LOD when available.
+ */
+export function detectDefaultAssetVariant(entry: PreviewModelEntry): AssetVariant {
+  if (entry.assetMobile && isMobileViewportOrTouch()) {
+    return 'lite';
+  }
+  return 'hd';
+}
+
+export function selectModelAssetSource(
+  entry: PreviewModelEntry,
+  variant: AssetVariant
+): { source: ModelAssetSource; resolvedVariant: AssetVariant } {
+  if (variant === 'lite' && entry.assetMobile) {
+    return { source: entry.assetMobile, resolvedVariant: 'lite' };
+  }
+  return { source: entry.asset, resolvedVariant: 'hd' };
 }
 
 /**
@@ -112,6 +147,10 @@ export function disposeObject3D(root: THREE.Object3D): void {
   const textures = new Set<THREE.Texture>();
 
   root.traverse((obj) => {
+    const batched = obj as THREE.BatchedMesh;
+    if (batched.isBatchedMesh) {
+      batched.dispose();
+    }
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
     if (mesh.geometry) geometries.add(mesh.geometry);
@@ -130,6 +169,35 @@ export function disposeObject3D(root: THREE.Object3D): void {
   for (const tex of textures) tex.dispose();
   for (const mat of materials) mat.dispose();
   for (const geo of geometries) geo.dispose();
+}
+
+async function loadContractWithCache(
+  entry: PreviewModelEntry,
+  registry: ModelRegistry,
+  signal: AbortSignal
+): Promise<StudyContract | null> {
+  const contract = entry.contract;
+  if (!contract) return null;
+
+  const cached = await readCachedBytes(contract.sha256, contract.file, contract.bytes);
+  if (cached) {
+    try {
+      return JSON.parse(new TextDecoder().decode(cached)) as StudyContract;
+    } catch {
+      // Fall through to network fetch if cached JSON is malformed.
+    }
+  }
+
+  try {
+    const url = resolveAssetUrl(contract.file, registry, contract.externalUrl);
+    const res = await fetch(url, { signal, cache: 'force-cache' });
+    if (!res.ok) return null;
+    const raw = new Uint8Array(await res.arrayBuffer());
+    void writeCachedBytes(contract.sha256, contract.file, raw, 'application/json');
+    return JSON.parse(new TextDecoder().decode(raw)) as StudyContract;
+  } catch {
+    return null;
+  }
 }
 
 export class ModelAssetLoader {
@@ -151,48 +219,67 @@ export class ModelAssetLoader {
   async loadModel(
     entry: PreviewModelEntry,
     registry: ModelRegistry,
-    onProgress?: (progress: LoadProgress) => void
+    onProgress?: (progress: LoadProgress) => void,
+    options?: { variant?: AssetVariant }
   ): Promise<LoadedModelBundle> {
     this.abortPending();
     const abort = new AbortController();
     this.activeAbort = abort;
 
+    const requestedVariant = options?.variant ?? detectDefaultAssetVariant(entry);
+    const { source: activeAsset, resolvedVariant } = selectModelAssetSource(entry, requestedVariant);
+
     const startTime = performance.now();
-    const assetUrl = resolveAssetUrl(entry.asset.file, registry, entry.asset.externalUrl);
+    const assetUrl = resolveAssetUrl(activeAsset.file, registry, activeAsset.externalUrl);
 
     onProgress?.({
       phase: 'downloading',
       loadedBytes: 0,
-      totalBytes: entry.asset.transferBytes,
-      percent: 0,
-      message: `Downloading ${entry.name}…`,
+      totalBytes: activeAsset.transferBytes,
+      percent: 4,
+      message: `Checking device cache for ${entry.name} (${resolvedVariant === 'lite' ? 'Mobile Lite' : 'HD'})…`,
     });
 
-    // Fetch optional study contract in parallel (non-fatal if absent).
-    const contractPromise: Promise<StudyContract | null> = entry.contract
-      ? fetch(resolveAssetUrl(entry.contract.file, registry, entry.contract.externalUrl), {
-          signal: abort.signal,
-          cache: 'force-cache',
-        })
-          .then((res) => (res.ok ? (res.json() as Promise<StudyContract>) : null))
-          .catch(() => null)
-      : Promise.resolve(null);
+    // Fetch optional study contract in parallel (non-fatal if absent, also SHA-256 cached).
+    const contractPromise = loadContractWithCache(entry, registry, abort.signal);
 
-    const rawBytes = await fetchWithProgress(
-      assetUrl,
-      entry.asset.transferBytes,
-      abort.signal,
-      (loaded, total) => {
-        const pct = total > 0 ? Math.min(75, Math.round((loaded / total) * 75)) : 25;
-        onProgress?.({
-          phase: 'downloading',
-          loadedBytes: loaded,
-          totalBytes: total,
-          percent: pct,
-          message: `Downloading ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB…`,
-        });
-      }
-    );
+    // 1. Check SHA-256 keyed CacheStorage first (0 bytes network transfer on repeat visits).
+    let rawBytes = await readCachedBytes(activeAsset.sha256, activeAsset.file, activeAsset.transferBytes);
+    let fromCache = rawBytes !== null;
+
+    if (fromCache && rawBytes) {
+      onProgress?.({
+        phase: 'downloading',
+        loadedBytes: rawBytes.byteLength,
+        totalBytes: rawBytes.byteLength,
+        percent: 75,
+        message: `Loaded ${(rawBytes.byteLength / 1048576).toFixed(2)} MB from device cache (0 B network)…`,
+      });
+    } else {
+      rawBytes = await fetchWithProgress(
+        assetUrl,
+        activeAsset.transferBytes,
+        abort.signal,
+        (loaded, total) => {
+          const pct = total > 0 ? Math.min(75, Math.round((loaded / total) * 75)) : 25;
+          onProgress?.({
+            phase: 'downloading',
+            loadedBytes: loaded,
+            totalBytes: total,
+            percent: pct,
+            message: `Downloading ${resolvedVariant === 'lite' ? 'Lite ' : ''}${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB…`,
+          });
+        }
+      );
+      fromCache = false;
+      // Persist in CacheStorage keyed by immutable SHA-256 (fire-and-forget).
+      void writeCachedBytes(
+        activeAsset.sha256,
+        activeAsset.file,
+        rawBytes,
+        activeAsset.encoding === 'gzip' ? 'application/gzip' : 'model/gltf-binary'
+      );
+    }
 
     if (abort.signal.aborted) {
       throw new DOMException('Model load aborted', 'AbortError');
@@ -204,7 +291,7 @@ export class ModelAssetLoader {
       totalBytes: rawBytes.byteLength,
       percent: 82,
       message:
-        entry.asset.encoding === 'gzip' || isGzipPayload(rawBytes)
+        activeAsset.encoding === 'gzip' || isGzipPayload(rawBytes)
           ? 'Decompressing gzip archive…'
           : 'Preparing GLB buffer…',
     });
@@ -236,11 +323,12 @@ export class ModelAssetLoader {
       throw new DOMException('Model load aborted', 'AbortError');
     }
 
-    // Ensure every mesh has clean double-sided cutaway safety and valid bounding spheres.
+    // Ensure every mesh has valid bounding spheres & boxes for culling and fast raycasting.
     gltf.scene.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (mesh.isMesh && mesh.geometry) {
         mesh.geometry.computeBoundingSphere();
+        mesh.geometry.computeBoundingBox();
       }
     });
 
@@ -250,7 +338,7 @@ export class ModelAssetLoader {
       loadedBytes: rawBytes.byteLength,
       totalBytes: rawBytes.byteLength,
       percent: 100,
-      message: `Loaded in ${(loadTimeMs / 1000).toFixed(2)}s`,
+      message: `Loaded in ${(loadTimeMs / 1000).toFixed(2)}s${fromCache ? ' (cached)' : ''}`,
     });
 
     if (this.activeAbort === abort) {
@@ -264,6 +352,9 @@ export class ModelAssetLoader {
       loadTimeMs,
       transferBytes: rawBytes.byteLength,
       decodedBytes: glbBuffer.byteLength,
+      fromCache,
+      assetVariant: resolvedVariant,
+      assetSource: activeAsset,
     };
   }
 }

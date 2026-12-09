@@ -1291,16 +1291,16 @@ button {
   }
 
   .viewer-model-name {
-    max-width: 118px;
-    font-size: 0.78rem;
+    max-width: 98px;
+    font-size: 0.76rem;
   }
 
   .viewer-model-sub {
-    max-width: 118px;
+    max-width: 98px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.66rem;
+    font-size: 0.65rem;
   }
 
   .hide-mobile {

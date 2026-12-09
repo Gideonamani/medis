@@ -122,10 +122,12 @@ export function parseEngineeringIdentifier(
     const idx = partId.indexOf('__');
     subassemblyRaw = partId.slice(0, idx);
     localPartRaw = partId.slice(idx + 2);
-  } else if (partId.includes(' · ')) {
-    const idx = partId.indexOf(' · ');
-    subassemblyRaw = partId.slice(0, idx);
-    localPartRaw = partId.slice(idx + 3);
+  } else if (/[\s_]+·[\s_]+/.test(partId)) {
+    const m = partId.match(/^(.*?)[\s_]+·[\s_]+(.*)$/);
+    if (m) {
+      subassemblyRaw = m[1];
+      localPartRaw = m[2];
+    }
   } else if (/^pc303_\d+_/i.test(partId)) {
     // Bendix S-20 PC-303 catalog naming: group by functional subassembly
     const lower = partId.toLowerCase();
@@ -146,6 +148,33 @@ export function parseEngineeringIdentifier(
     else if (partId.startsWith('F_6_3A_')) subassemblyRaw = 'Propeller_Governor';
     else if (partId.startsWith('Crankcase_')) subassemblyRaw = 'Crankcase';
     else subassemblyRaw = 'Oil_Sump_and_Drain';
+  } else if (/^(31C-15_Carb_|66224_Carburetor|10-5217_)/i.test(partId)) {
+    subassemblyRaw = 'Carburetor_MA_4SPA';
+  } else if (/^(69603_intake_|D2J_induction_pipe_|73346_intake_)/i.test(partId)) {
+    subassemblyRaw = 'Induction_Pipes';
+  } else if (/^Slick_4251_left_/i.test(partId)) {
+    subassemblyRaw = 'Left_Magneto_Slick_4251';
+  } else if (/^Slick_4251_right_/i.test(partId)) {
+    subassemblyRaw = 'Right_Magneto_Slick_4251';
+  } else if (/^C172P_(?:28V_)?alternator_/i.test(partId)) {
+    subassemblyRaw = 'Alternator_and_Drive';
+  } else if (/^MZ_6222_/i.test(partId)) {
+    subassemblyRaw = 'Starter_MZ_6222';
+  } else if (/^75736_Oil_/i.test(partId)) {
+    subassemblyRaw = 'Oil_Filler_and_Dipstick';
+  } else if (/^(?:engine_)?oil_filter_/i.test(partId)) {
+    subassemblyRaw = 'Oil_Filter_Assembly';
+  } else if (/^breather_/i.test(partId)) {
+    subassemblyRaw = 'Crankcase_Breather';
+  } else if (/^(?:68759|68760|68761)_oil_drain_tube_/i.test(partId)) {
+    subassemblyRaw = 'Oil_Drain_Tubes';
+  } else if (/^(?:Harness_|Support_[RL]_(?:top|lower)_)/i.test(partId)) {
+    subassemblyRaw = 'Ignition_Harness';
+  } else if (/^crankshaft_/i.test(partId)) {
+    subassemblyRaw = 'Crankshaft';
+  } else if (/^cyl-([1-4])-/i.test(partId)) {
+    const cylMatch = partId.match(/^cyl-([1-4])-/i);
+    subassemblyRaw = `Cylinder_${cylMatch![1]}`;
   }
 
   const subassemblyId = subassemblyRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
