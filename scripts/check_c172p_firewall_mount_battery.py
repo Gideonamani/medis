@@ -52,7 +52,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_ENGINE_MOUNT,
     C172P_FIREWALL,
 )
-from powerplants.firewall_forward import _c172_exhaust  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust  # noqa: E402
 from scripts import bake_c172p_installation_story as STORY  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 
@@ -248,7 +248,9 @@ def main() -> int:
 
     baffles_parts = _flatten_labeled(build_c172p_baffles(include_oil_cooler=True))
     cowl_parts = _flatten_labeled(build_c172p_cowling(door_open_deg=0.0, include_firewall=False))
-    exh_parts = _flatten_labeled(_c172_exhaust())
+    # The installation's Part 2 exhaust (P696-12 Fig. 70), not the generic firewall_forward study exhaust,
+    # which is not in the C172P installation (#15: the KA12 route clears the real riser 2 by 16 mm).
+    exh_parts = _flatten_labeled(build_c172p_exhaust())
     acc_parts = (
         _flatten_labeled(ah.accessory_housing_components())
         + _flatten_labeled(acc.build_dual_slick_4251())
