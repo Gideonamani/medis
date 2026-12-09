@@ -247,6 +247,9 @@ def main() -> int:
     ap.add_argument("--heat-margin", type=float, default=0.0,
                     help="extra clearance (mm) around the exhaust risers and muffler, on top of the search margin "
                     "(#15: AC 43.13-1B para 8-18f, leads as far from the exhaust as possible)")
+    ap.add_argument("--heat-exempt", type=float, default=30.0,
+                    help="no heat margin within this distance (mm) of a routed lead's plug tip; full margin from "
+                    "heat-exempt + heat-margin out")
     ap.add_argument("--keep-others", action="store_true",
                     help="keep the stored routes of the leads not in --order as obstacles (re-route some leads only)")
     a = ap.parse_args()
@@ -270,8 +273,15 @@ def main() -> int:
     if a.heat_margin:
         hot = np.array([any(k in x for k in EXHAUST) for x in labels] + [False])  # near == -1 -> last entry
         mask = hot[near]
-        grid.clearance[mask] = np.maximum(grid.clearance[mask] - a.heat_margin, 0.0)
-        print(f"heat margin {a.heat_margin} mm around {int(hot.sum())} exhaust parts", flush=True)
+        # No margin at the plug tips of the leads being routed: a lower plug sits beside its riser, so the full
+        # margin would close the plug itself. It ramps up from heat_exempt mm out to the full margin.
+        cells = grid.origin + np.argwhere(mask) * grid.h
+        tips = np.array([lead_ports(int(t[0]), t[1] == "U")[1].tip for t in a.order.split(",")], float)
+        d_tip = np.min(np.linalg.norm(cells[:, None, :] - tips[None, :, :], axis=2), axis=1)
+        cut = np.clip(d_tip - a.heat_exempt, 0.0, a.heat_margin)
+        grid.clearance[mask] = np.maximum(grid.clearance[mask] - cut, 0.0)
+        print(f"heat margin {a.heat_margin} mm around {int(hot.sum())} exhaust parts, none within "
+              f"{a.heat_exempt} mm of a plug tip", flush=True)
     if a.keep_others:
         from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as acc
 
