@@ -95,3 +95,69 @@ test('RenderBatcher packs same-material meshes, preserves per-part raycast & vis
 
   batcher.dispose();
 });
+
+test('RenderBatcher keeps appearance-bearing materials unbatched and reports user visibility (PR #25 review)', () => {
+  const root = new THREE.Group();
+  const plain = makeBoxMesh('Engine__plain_part', 0.2, 0.2, 0.2, [0, 0, 0], 0x999999);
+  const twin = makeBoxMesh('Engine__plain_twin', 0.2, 0.2, 0.2, [0.5, 0, 0], 0x999999);
+  const lens = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshPhysicalMaterial({ transmission: 0.9 }));
+  lens.name = 'Engine__landing_light_lens';
+  const glow = makeBoxMesh('Engine__glow_part', 0.1, 0.1, 0.1, [0, 0.5, 0], 0x999999);
+  glow.material.emissiveIntensity = 3;
+  const painted = makeBoxMesh('Engine__vertex_painted', 0.1, 0.1, 0.1, [0, -0.5, 0], 0x999999);
+  painted.material.vertexColors = true;
+  const unlit = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial({ color: 0x999999 }));
+  unlit.name = 'Engine__unlit_marker';
+  root.add(plain, twin, lens, glow, painted, unlit);
+  root.updateMatrixWorld(true);
+
+  const batcher = new RenderBatcher(root, buildEngineeringHierarchy(root), 1.0);
+  assert.equal(batcher.hasMesh(plain), true);
+  assert.equal(batcher.hasMesh(twin), true);
+  for (const m of [lens, glow, painted, unlit]) {
+    assert.equal(batcher.hasMesh(m), false, `${m.name} must stay unbatched`);
+    assert.equal(m.visible, true);
+  }
+
+  // Hidden batched parts must not count as shown (used by focus framing).
+  assert.equal(batcher.isMeshUserVisible(plain), true);
+  batcher.setMeshState(plain, false, false);
+  assert.equal(batcher.isMeshUserVisible(plain), false);
+  batcher.dispose();
+});
+
+test('RenderBatcher disables object-level culling while animating and refreshes rest bounds after (PR #25 review)', () => {
+  const root = new THREE.Group();
+  const a = makeBoxMesh('Engine__spinner', 0.2, 0.2, 0.2, [0, 0, 0], 0x777777);
+  const b = makeBoxMesh('Engine__blade', 0.2, 0.2, 0.2, [0.4, 0, 0], 0x777777);
+  root.add(a, b);
+  root.updateMatrixWorld(true);
+  const batcher = new RenderBatcher(root, buildEngineeringHierarchy(root), 1.0);
+  const bm = batcher.group.children[0];
+  assert.equal(bm.frustumCulled, true);
+
+  batcher.setAnimationActive(true);
+  assert.equal(bm.frustumCulled, false);
+  assert.equal(bm.perObjectFrustumCulled, false);
+
+  // Explode far forward: the bucket must still be drawable (not culled by its rest sphere).
+  a.position.set(50, 0, 0);
+  b.position.set(50.4, 0, 0);
+  root.updateMatrixWorld(true);
+  batcher.syncMatricesFromSource();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  cam.position.set(50, 0, 3);
+  cam.lookAt(50, 0, 0);
+  cam.updateMatrixWorld(true);
+  const frustum = new THREE.Frustum().setFromProjectionMatrix(
+    new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+  );
+  assert.ok(!bm.frustumCulled || frustum.intersectsObject(bm));
+
+  // Leaving the parts parked away from rest: bounds are refreshed before culling is re-enabled.
+  batcher.setAnimationActive(false);
+  batcher.syncMatricesFromSource();
+  assert.equal(bm.frustumCulled, true);
+  assert.ok(frustum.intersectsObject(bm), 'refreshed bounding sphere must cover the parked parts');
+  batcher.dispose();
+});

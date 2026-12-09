@@ -73,6 +73,13 @@ function isBatchableMesh(mesh: THREE.Mesh): THREE.MeshStandardMaterial | null {
   // Skip textured or natively transparent materials so they preserve exact visual fidelity.
   if (mat.map || mat.normalMap || mat.roughnessMap || mat.metalnessMap || mat.alphaMap) return null;
   if (mat.transparent || mat.opacity < 0.99) return null;
+  // Bucket materials copy only color, metalness, roughness, side and emissive colour, so any
+  // other appearance input would be silently dropped. Keep such meshes unbatched (PR #25 review).
+  if (!(mat as THREE.MeshStandardMaterial).isMeshStandardMaterial) return null;
+  if ((mat as unknown as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) return null;
+  if (mat.emissiveMap || mat.aoMap || mat.bumpMap || mat.lightMap || mat.displacementMap || mat.envMap) return null;
+  if (mat.vertexColors || mat.flatShading || mat.alphaTest > 0) return null;
+  if (mat.emissiveIntensity !== 1) return null;
   return mat;
 }
 
@@ -140,6 +147,11 @@ export class RenderBatcher {
     return this.meshToRecord.has(mesh);
   }
 
+  /** True when a batched part is shown by the user (not hidden), whatever its render path. */
+  isMeshUserVisible(mesh: THREE.Mesh): boolean {
+    return this.meshToRecord.get(mesh)?.userVisible ?? false;
+  }
+
   /**
    * Updates a batched mesh's visibility and whether its original THREE.Mesh
    * should take over rendering (for selection glow or per-part translucency).
@@ -171,7 +183,11 @@ export class RenderBatcher {
   }
 
   setClippingPlanes(planes: THREE.Plane[]): void {
+    const same =
+      planes.length === this.clippingPlanes.length &&
+      planes.every((pl, i) => pl === this.clippingPlanes[i] || pl.equals(this.clippingPlanes[i]));
     this.clippingPlanes = planes;
+    if (same) return;
     this.refreshBucketMaterials();
   }
 
@@ -185,6 +201,9 @@ export class RenderBatcher {
     for (const bucket of this.buckets) {
       // Disable static per-object frustum culling while parts move far from rest bounds.
       bucket.batchedMesh.perObjectFrustumCulled = !active;
+      // The object-level bounding sphere is computed at rest and setMatrixAt never refreshes it,
+      // so an exploded part far from rest would cull its whole bucket (PR #25 review).
+      bucket.batchedMesh.frustumCulled = !active;
     }
     if (active) {
       this.clearInteractionCulling();
@@ -195,6 +214,13 @@ export class RenderBatcher {
   syncMatricesFromSource(): void {
     for (const rec of this.meshToRecord.values()) {
       rec.bucket.batchedMesh.setMatrixAt(rec.instanceId, rec.mesh.matrixWorld);
+    }
+    if (!this.isAnimationActive) {
+      // Back at rest: refresh the bounds used for object-level culling before it is re-enabled.
+      for (const bucket of this.buckets) {
+        bucket.batchedMesh.computeBoundingBox();
+        bucket.batchedMesh.computeBoundingSphere();
+      }
     }
   }
 

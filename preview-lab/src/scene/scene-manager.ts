@@ -73,6 +73,7 @@ const QUALITY_PRESETS: Record<QualityTier, QualityPreset> = {
 };
 
 const AUTO_DOWNGRADE_FRAME_MS = 50;
+const MAX_COUNTED_FRAME_INTERVAL_MS = 500;
 const AUTO_DOWNGRADE_MIN_SAMPLES = 6;
 const AUTO_DOWNGRADE_COOLDOWN_MS = 2000;
 
@@ -154,7 +155,8 @@ export class SceneManager {
   private transition: CameraTransition | null = null;
 
   // Active-interaction FPS & frame-time diagnostics (never diluted by idle sleep)
-  private wasActivePreviousTick = false;
+  /** True when the previous tick requested the next RAF, so the gap to this frame is a real frame interval. */
+  private scheduledFramePreviousTick = false;
   private lastActiveRenderTimestamp = 0;
   private readonly activeFrameIntervals: number[] = [];
   private activeFps = 0;
@@ -489,7 +491,8 @@ export class SceneManager {
     if (meshes.length === 0) return;
     const box = new THREE.Box3();
     for (const m of meshes) {
-      if (m.visible || this.renderBatcher?.hasMesh(m)) {
+      const batched = this.renderBatcher?.hasMesh(m) ?? false;
+      if (batched ? this.renderBatcher!.isMeshUserVisible(m) : m.visible) {
         box.expandByObject(m);
       }
     }
@@ -876,9 +879,11 @@ export class SceneManager {
       this.lastRenderTimeMs = performance.now() - renderStart;
 
       // Record strictly active-interaction frame intervals (ignore idle sleep gaps).
-      if (this.wasActivePreviousTick && this.lastActiveRenderTimestamp > 0) {
+      // Count only back-to-back RAF frames: a pause while a finger or button is held still
+      // stops the RAF loop, and that gap is not render cost (PR #25 review).
+      if (this.scheduledFramePreviousTick && this.lastActiveRenderTimestamp > 0) {
         const frameInterval = now - this.lastActiveRenderTimestamp;
-        if (frameInterval > 1 && frameInterval < 500) {
+        if (frameInterval > 1 && frameInterval < MAX_COUNTED_FRAME_INTERVAL_MS) {
           this.activeFrameIntervals.push(frameInterval);
           if (this.activeFrameIntervals.length > 20) {
             this.activeFrameIntervals.shift();
@@ -899,9 +904,9 @@ export class SceneManager {
     }
 
     const activeNext = keepGoing || this.needsRender || this.isInteracting;
-    this.wasActivePreviousTick = activeNext;
     this.isIdle = !activeNext;
 
+    this.scheduledFramePreviousTick = keepGoing || this.needsRender;
     if (keepGoing || this.needsRender) {
       this.rafId = requestAnimationFrame(this.tick);
     } else {
