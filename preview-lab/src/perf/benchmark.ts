@@ -60,6 +60,8 @@ export interface BenchResult {
   flags: string[];
   device: Record<string, string | number | boolean | null>;
   phases: PhaseResult[];
+  /** Refine-at-rest timing (flag `still`). */
+  still?: { samples: number; totalMs: number; stepMsMedian: number };
 }
 
 const PHASES: PhaseSpec[] = [
