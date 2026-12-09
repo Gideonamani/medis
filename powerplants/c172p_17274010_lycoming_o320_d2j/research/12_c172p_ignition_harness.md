@@ -60,10 +60,10 @@ The engine-line drawing that comes with the attaching bag is not available. It i
   - Lead OD, bend radius and hole size, all `illustrative`.
 - **Open measurements and findings.**
   1. **The engine-line drawing** from bag 01P19762-1-43. It gives the clip stations and the baffle passage.
-  2. **Slick distributor housings.** Leads 1U, 4U, 2L and 3L overlap the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. Their tower positions are the inboard towers, outside the cover's single outlet recess. The old harness used the same towers, and this pair was never checked. The fix belongs to the magneto model: an outlet per tower, or a harness cap.
-  3. **Drain tube 3.** The No. 3 lower elbow overlaps the 68761 oil-drain tube by 26.5 mm³ in every one of the 16 directions, and its B-nut overlaps it by 3.3 mm³. This is the drain-tube placement already tracked in #77.
+  2. **Slick distributor housings.** *Closed 2026-12-09 (#15).* Leads 1U, 4U, 2L and 3L overlapped the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. `build_dual_slick_4251` now cuts one outlet bore per tower (lead OD + 2 × 0.5 mm, 45 mm deep, both `illustrative`). The exact check leaves only the pre-existing 0.95 mm³ seat of each housing on its `p_lead_terminal`.
+  3. **Drain tube 3.** *Closed 2026-12-09 (#15).* The No. 3 lower elbow overlapped the 68761 oil-drain tube by 26.5 mm³, and its B-nut by 3.3 mm³. The drain tubes were re-routed from new sump stations (`engines/lycoming_o320_d2j/drain_routes.py`; dossier 04, "Drain-tube routes and sump stations"). They now clear the elbow.
   4. **D2065 §11A-8.** Whether this C172P was built with the optional diagram.
-  5. **Exhaust heat clearance.** Lead 4 lower is 4.4 mm from riser 4 (see Verification). It needs a documented heat-clearance figure, and then a re-route with the risers inflated by that margin.
+  5. **Exhaust heat clearance.** *Re-routed 2026-12-09 (#15); the figure stays open.* AC 43.13-1B Chg 1 para 8-18f (p. 8-15; `faa-ac-43-13-1b` in the reference register) asks that leads be "positioned as far away from the exhaust manifold as possible", with no number. Lead 4L was routed again with the other leads kept as obstacles and a 25 mm margin around the risers and muffler (`illustrative`), tapered to none within 30 mm of the plug tip, because the lower plug sits beside its riser. Its gap to riser 4 is now **13.4 mm** (it was 4.4 mm). The nearest approach is in the last stretch to the plug. A larger gap would need a different elbow exit direction at plug 4 (`ELBOW_AXIS_DEG`). Keep this open until a figure is documented, for example from the Slick harness instructions.
 
 ## Verification and reflection
 
