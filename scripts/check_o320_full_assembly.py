@@ -5,8 +5,14 @@ with O-320-D2J's declarative BOM contract, grounding graph, mating interfaces, B
 clearance checks, kinematic bore rules, and 6-zone close-up junction sheet.
 
 Usage:
+    .venv/bin/python scripts/check_o320_full_assembly.py                      # from the model, incremental
     .venv/bin/python scripts/check_o320_full_assembly.py --glb path/to/o320_full.glb
-    .venv/bin/python scripts/check_o320_full_assembly.py --glb path/to/o320_full.glb --zones-out zones.png
+    .venv/bin/python scripts/check_o320_full_assembly.py --write-glb out.glb --zones-out zones.png
+
+Without `--glb` the audit builds the engine itself and reads each part back from its own GLB
+(`scripts/audit_mesh_cache.py`): groups whose sources are unchanged are reloaded from the geometry cache,
+and parts whose BREP is unchanged are not re-meshed, so a run after a small change takes minutes, not the
+~40 min a full GLB export and reopen takes. The gates see the same reopened meshes either way.
 """
 
 from __future__ import annotations
@@ -14,7 +20,10 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
+
+import build123d as bd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -230,14 +239,64 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
 ]
 
 
+def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bool):
+    """Build the engine group by group through the geometry cache and read each part back through the mesh cache."""
+    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+    from scripts.audit_mesh_cache import prune, reopened_meshes
+    from scripts.check_memo import run_memo
+    from scripts.geometry_cache import cached_list
+
+    t = time.monotonic()
+    parts = []
+    with run_memo():
+        for name, build, build_args in standalone_groups(include_crankcase_hardware=False, crank_deg=crank_deg):
+            tg = time.monotonic()
+            group = cached_list(f"o320_d2j_standalone__{name}", build, *build_args)
+            print(f"  group {name}: {len(group)} parts in {time.monotonic() - tg:.0f} s", flush=True)
+            parts.extend(group)
+    print(f"Built {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)
+    used: set[str] = set()
+    meshes, stats = reopened_meshes(parts, used=used)
+    shown = ", ".join(stats["miss_labels"][:12]) + (" ..." if stats["misses"] > 12 else "")
+    print(f"Reopened meshes: {stats['hits']} cached, {stats['misses']} meshed ({shown}) in {stats['seconds']:.0f} s",
+          flush=True)
+    if prune_cache:
+        print(f"Pruned {prune(used)} unused cached meshes", flush=True)
+    if write_glb is not None:
+        from scripts.cad_component_exports import export_component
+
+        write_glb.parent.mkdir(parents=True, exist_ok=True)
+        export_component(bd.Compound(label="Lycoming_O320_D2J_Standalone", children=parts), write_glb.parent,
+                         write_glb.stem, "full")
+        produced = write_glb.parent / f"{write_glb.stem}_full.glb"
+        produced.replace(write_glb)
+        (write_glb.parent / f"{write_glb.stem}_full.step").unlink(missing_ok=True)
+        print(f"Wrote {write_glb}", flush=True)
+    return meshes, write_glb
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--glb", type=Path, required=True, help="Reopened full O-320-D2J GLB to audit")
+    parser.add_argument("--glb", type=Path, default=None, help="Audit this reopened full O-320-D2J GLB instead of the model")
+    parser.add_argument("--crank-deg", type=float, default=30.0, help="Crank angle of the model build (default 30)")
+    parser.add_argument("--write-glb", type=Path, default=None,
+                        help="Also export the full GLB here (slow: every part is meshed again); needed for --zones-out")
+    parser.add_argument("--prune-cache", action="store_true", help="Delete cached meshes this run did not use")
     parser.add_argument("--zones-out", type=Path, default=None, help="Optional PNG path for Gate 6 6-zone sheet")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON path for audit report")
     args = parser.parse_args()
 
-    meshes = load_glb_meshes_mm(args.glb)
+    t0 = time.monotonic()
+    glb = args.glb
+    if glb is not None:
+        meshes = load_glb_meshes_mm(glb)
+        target = glb.name
+        print(f"Loaded {len(meshes)} meshes from {glb} in {time.monotonic() - t0:.0f} s", flush=True)
+    else:
+        meshes, glb = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache)
+        target = f"standalone O-320-D2J model (crank {args.crank_deg:g} deg)"
+    if args.zones_out is not None and glb is None:
+        parser.error("--zones-out renders a GLB: pass --glb or --write-glb")
     part_names = list(meshes.keys())
 
     # Extra Gate 3 numerical checks: belt X alignment & zero duplicate intake gaskets
@@ -249,7 +308,8 @@ def main() -> int:
     dup_gaskets = [n for n in part_names if n.startswith("71973_intake_gasket_cyl_")]
     extra_checks.append(("Zero duplicate 71973 intake gaskets", not dup_gaskets, f"Found duplicate gaskets: {dup_gaskets}"))
 
-    report = AuditReport(target=args.glb.name, part_count=len(meshes))
+    t_gates = time.monotonic()
+    report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))
     report.gates.append(
         audit_gate2_grounding(
@@ -285,6 +345,7 @@ def main() -> int:
     report.gates.append(audit_gate5_kinematics(meshes, build_o320_kinematic_rules()))
 
     print(report.format_text())
+    print(f"Gates 1-5 in {time.monotonic() - t_gates:.0f} s; total {time.monotonic() - t0:.0f} s", flush=True)
 
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
@@ -292,7 +353,7 @@ def main() -> int:
 
     if args.zones_out is not None:
         render_six_zone_sheet(
-            args.glb,
+            glb,
             O320_JUNCTION_ZONES,
             args.zones_out,
             cad_bin=REPO / ".venv" / "bin" / "cad",

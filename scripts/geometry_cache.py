@@ -256,8 +256,16 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
     return groups
 
 
-def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *args) -> dict[str, list[bd.Shape]]:
-    """``build(*args)`` -> {group: [solids]}, reused from the cache when no input changed (module docstring)."""
+def cached_list(name: str, build: Callable[..., list[bd.Shape]], *args) -> list[bd.Shape]:
+    """``build(*args)`` -> [solids], reused from the cache when no input changed: `cached_parts` for a builder that
+    returns a list."""
+    return cached_parts(name, build, *args, as_list=True)["parts"]
+
+
+def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *args, as_list: bool = False) -> dict[str, list[bd.Shape]]:
+    """``build(*args)`` -> {group: [solids]}, reused from the cache when no input changed (module docstring).
+
+    With ``as_list`` the builder returns a list, stored as the group ``parts``."""
     entry = cache_dir() / name
     own, files = _dependencies(build)
     if enabled() and (entry / "manifest.json").exists():
@@ -274,6 +282,8 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
         except Exception as exc:  # a damaged entry is rebuilt, never trusted
             print(f"      geometry cache miss: {name}: unreadable entry ({exc})", flush=True)
     groups = build(*args)
+    if as_list:
+        groups = {"parts": list(groups)}
     for solids in groups.values():
         for solid in solids:
             if _kind(solid) is None or not solid.solids():

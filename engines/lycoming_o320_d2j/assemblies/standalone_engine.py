@@ -99,6 +99,105 @@ def flatten_compound_preserving_transforms(
     return out
 
 
+def _flat(shapes, prefix: str) -> list[bd.Shape]:
+    """Flatten one group's compounds under `prefix`; labels are unique within the prefix."""
+    seen: dict[str, int] = {}
+    out: list[bd.Shape] = []
+    for shape in shapes:
+        out.extend(flatten_compound_preserving_transforms(shape, prefix, seen))
+    return out
+
+
+# Each group is built by its own zero-state function, so a caller can rebuild only the groups whose sources changed
+# (`scripts/geometry_cache.py` keys each function on its own source and import closure). The labels each group makes
+# carry their own prefix, so building the groups separately gives the same labels as building them together.
+def group_crankcase(include_crankcase_hardware: bool = False) -> list[bd.Shape]:
+    return _flat([crankcase.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
+
+
+def group_crankshaft(crank_deg: float = 30.0) -> list[bd.Shape]:
+    shaft = build_crankshaft(crank_deg, interfaces=I_D2J, spec=S_D2J, label="o320_d2j_crankshaft_13B47020")
+    return _flat([shaft], "Crankshaft")
+
+
+def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
+    return _flat([build_valvetrain(crank_deg)], "Valvetrain")
+
+
+def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
+    """Each bank's piston and rod, then its cylinder, in cylinder order."""
+    base_cyl = build_cylinder_assembly(
+        None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX
+    )
+    out: list[bd.Shape] = []
+    for n in (1, 2, 3, 4):
+        out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg)], f"PistonRod_Cyl{n}"))
+        out.extend(_flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}"))
+    return out
+
+
+def group_spark_plugs() -> list[bd.Shape]:
+    return _flat(_spark_plugs(), "SparkPlug")
+
+
+def group_starter_ring(crank_deg: float = 30.0) -> list[bd.Shape]:
+    return _flat(_ring_on_crank(PA30Fit(), crank_deg, I_D2J.PROP_FLANGE_BUSHINGS), "StarterRing")
+
+
+def group_accessory_housing() -> list[bd.Shape]:
+    return _flat(accessory_housing.accessory_housing_components(), "AccHousing")
+
+
+def group_sump_and_carburetor() -> list[bd.Shape]:
+    return [*oil_sump_lw10828.sump_components(), *carburetor_ma4spa.carburetor_components()]
+
+
+def group_accessories() -> list[bd.Shape]:
+    """Magnetos, alternator, starter, filler, filter and breather (`accessories_and_plumbing`)."""
+    A = accessories_and_plumbing
+    return [
+        *A.build_dual_slick_4251(),
+        *A.build_bracketed_alternator(),
+        *A.build_o320_starter_motor(),
+        *A.build_o320_oil_filler_and_dipstick(),
+        *A.build_o320_oil_filter_and_breather(),
+    ]
+
+
+def group_induction_and_drains() -> list[bd.Shape]:
+    A = accessories_and_plumbing
+    return [*A.build_intake_runners_and_hardware(), *A.build_oil_drainback_tubes()]
+
+
+def group_harness() -> list[bd.Shape]:
+    return list(accessories_and_plumbing.build_o320_standalone_harness())
+
+
+def standalone_groups(
+    *,
+    include_crankcase_hardware: bool = False,
+    include_core_and_cylinders: bool = True,
+    crank_deg: float = 30.0,
+) -> list[tuple[str, object, tuple]]:
+    """(name, group function, its arguments) in assembly order; `standalone_o320_d2j_parts` concatenates them."""
+    core = [
+        ("crankshaft", group_crankshaft, (crank_deg,)),
+        ("valvetrain", group_valvetrain, (crank_deg,)),
+        ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg,)),
+        ("spark_plugs", group_spark_plugs, ()),
+        ("starter_ring", group_starter_ring, (crank_deg,)),
+        ("accessory_housing", group_accessory_housing, ()),
+    ]
+    return [
+        ("crankcase", group_crankcase, (include_crankcase_hardware,)),
+        *(core if include_core_and_cylinders else []),
+        ("sump_and_carburetor", group_sump_and_carburetor, ()),
+        ("accessories", group_accessories, ()),
+        ("induction_and_drains", group_induction_and_drains, ()),
+        ("harness", group_harness, ()),
+    ]
+
+
 def standalone_o320_d2j_parts(
     *,
     include_crankcase_hardware: bool = False,
@@ -106,69 +205,12 @@ def standalone_o320_d2j_parts(
     crank_deg: float = 30.0,
 ) -> list[bd.Shape]:
     """Return every standalone O-320-D2J solid as a separate uniquely labelled part."""
-    seen: dict[str, int] = {}
-    parts: list[bd.Shape] = []
-
-    case = crankcase.build_crankcase(include_hardware=include_crankcase_hardware)
-    parts.extend(flatten_compound_preserving_transforms(case, "Crankcase", seen))
-
-    if include_core_and_cylinders:
-        parts.extend(
-            flatten_compound_preserving_transforms(
-                build_crankshaft(
-                    crank_deg,
-                    interfaces=I_D2J,
-                    spec=S_D2J,
-                    label="o320_d2j_crankshaft_13B47020",
-                ),
-                "Crankshaft",
-                seen,
-            )
-        )
-        parts.extend(
-            flatten_compound_preserving_transforms(build_valvetrain(crank_deg), "Valvetrain", seen)
-        )
-        base_cyl = build_cylinder_assembly(
-            None,
-            cover=True,
-            piston=False,
-            crank_deg=crank_deg,
-            hardware=True,
-            rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX,
-        )
-        for cyl_no in (1, 2, 3, 4):
-            parts.extend(
-                flatten_compound_preserving_transforms(
-                    build_piston_rod_at_cylinder(cyl_no, crank_deg),
-                    f"PistonRod_Cyl{cyl_no}",
-                    seen,
-                )
-            )
-            placed_cyl = base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[cyl_no]))
-            parts.extend(
-                flatten_compound_preserving_transforms(placed_cyl, f"Cylinder_{cyl_no}", seen)
-            )
-        for plug in _spark_plugs():
-            parts.extend(flatten_compound_preserving_transforms(plug, "SparkPlug", seen))
-        for ring_part in _ring_on_crank(PA30Fit(), crank_deg, I_D2J.PROP_FLANGE_BUSHINGS):
-            parts.extend(flatten_compound_preserving_transforms(ring_part, "StarterRing", seen))
-        for ah_part in accessory_housing.accessory_housing_components():
-            parts.extend(flatten_compound_preserving_transforms(ah_part, "AccHousing", seen))
-
-    for item in (
-        *list(oil_sump_lw10828.sump_components()),
-        *carburetor_ma4spa.carburetor_components(),
-        *accessories_and_plumbing.build_dual_slick_4251(),
-        *accessories_and_plumbing.build_bracketed_alternator(),
-        *accessories_and_plumbing.build_o320_starter_motor(),
-        *accessories_and_plumbing.build_o320_oil_filler_and_dipstick(),
-        *accessories_and_plumbing.build_o320_oil_filter_and_breather(),
-        *accessories_and_plumbing.build_intake_runners_and_hardware(),
-        *accessories_and_plumbing.build_oil_drainback_tubes(),
-        *accessories_and_plumbing.build_o320_standalone_harness(),
-    ):
-        parts.append(item)
-    return parts
+    groups = standalone_groups(
+        include_crankcase_hardware=include_crankcase_hardware,
+        include_core_and_cylinders=include_core_and_cylinders,
+        crank_deg=crank_deg,
+    )
+    return [part for _name, build, args in groups for part in build(*args)]
 
 
 @model
