@@ -1,0 +1,97 @@
+# C172P 17274010: O-320-D2J ignition harness (#70)
+
+## Scope and applicability
+
+- **Engine.** Lycoming O-320-D2J, with Slick 4371 magnetos (66GC20SFNN) and REM38E plugs (PC-O-320-D2J Fig. 21).
+- **Harness.** Slick M4002, which is M2513 (left) plus M2512 (right). Source: L-1318H p. 5-32. The IPC calls them items 7 and 8 (67P20408 / 67P20409, PC-O-320-D2J Fig. 21).
+- **Installation.** Cessna 172P 17274010 with the 1754001 muffler. This is the only installation of the D2J in this repository, so the routing is derived in its bay and used by the standalone D2J too.
+- **CAD scope.**
+  - Eight leads, swept from the distributor tower to the plug terminal.
+  - The lower terminal elbows and the B-nuts.
+  - Four single-wire loop clamps on stays to the crankcase. These replace the old Adel brackets at X −488.
+  - Four LW-M-2375 two-wire cable plates where the upper leads pass the rear vertical baffles.
+  - 22 mm holes cut in those baffle sheets.
+- **Not in scope.**
+  - The magneto internals.
+  - Lead lengths as part numbers. The lengths are only what the routes measure.
+  - The Slick distributor housings, beyond reporting where they clash (see Open measurements).
+
+## Sources and reference views
+
+| Publisher / specimen | Publication / revision | Applicable | Locator | Archive and verification |
+| --- | --- | --- | --- | --- |
+| Lycoming | 60297-30, O-320 Operator's Manual | O-320 series | Fig. 5-1, standard ignition wiring diagram; Fig. 5-2, the optional one | `lyc-60297-30` in `references/register.json` (sha 78512ef5…). Both figures inspected. |
+| Lycoming | 60294-7, Overhaul Manual | O-320/IO-320 series | Fig. 4-7 (standard) = 60297-30 Fig. 5-1; Fig. 4-8 (optional) | `lyc-60294-7` (sha 7a01ffdf…) |
+| Lycoming | PC-O-320-D2J, October 2016 | exact model | Fig. 21: items 7–8 harness, magnetos, plugs. Attaching bag 01P19762-1-43 holds 4 × LW-16266-25-25 single-wire clips, 3 × LW-14060 two-wire clips, 1 × LW-16266-25-50 four-wire clip, STD-1874 screws, 8 straps and 2 × LW-M-2375 two-wire cable plate sets, fitted "per engine line drawing included in each bag" | `lyc-pc-o-320-d2j` (sha 4629e101…) |
+| Champion Aerospace (Slick) | L-1318H Consolidated Application Data, Rev. H (1 Mar 2009) | Slick magnetos and harnesses | p. 5-32 (O-320-D2J → M4002); §0.3 (5 mm wire); §0.3.1 (coiled conductor, "allows for tight bending radii", no figure) | `slick-l-1318h`: Drive 1bCzMSm670uIlUjXULTMfB1sjgyTPXFY5, sha 658538e2…. The title page carries a **proprietary legend**. It is archived for internal reference only. Do not redistribute it. |
+| Cessna | D2065 §11A-8 | 172P | Earlier models cited it for the optional (crossed-upper) diagram | **Unresolved.** The Drive copy's text stops before §11A, and c-172.com refused the download (403). |
+
+The engine-line drawing that comes with the attaching bag is not available. It is the only source for the clip stations.
+
+## Claims and mating interfaces
+
+| Claim | Value | Status | Source | Check |
+| --- | --- | --- | --- | --- |
+| Magneto ↔ plug assignment | Upper leads go to their own bank; lower leads cross behind the magnetos | `documented` | 60297-30 Fig. 5-1 / 60294-7 Fig. 4-7 | `engine.ignition_pickup`. The owner chose the standard diagram on 2026-12-08. |
+| Lead OD `harness_lead_od` | 6.2 mm | `illustrative` | L-1318H §0.3: 5 mm wire, plus braid and jacket | Part 2 harness matrix |
+| Bend radius `harness_bend_r` | 18 mm centreline | `illustrative` | L-1318H §0.3.1, "tight bending radii", no number given | Router finalize pass; filleted sweep |
+| Baffle passage hole `harness_passage_hole_d` | 22 mm | `illustrative` | PC-O-320-D2J Fig. 21, LW-M-2375 plate. The hole size is not given. | Exact check: lead ↔ baffle sheet clear |
+| Passage stations `PASSAGES` | RH (−457.6, −270.0, 150.0), LH (−515.6, 238.0, 101.0) | `derived` | Router `--explore-baffles` (sheet crossings of the free routes) | `_harness_passage_cut` asserts the station lies on the sheet |
+| Lead routes `ROUTES` | 8 polylines, 437–757 mm | `derived` | `scripts/study_c172p_ignition_harness.py`: 2 mm grid, 4 mm search margin, straightened at 1.5 mm | Grid evaluation, exact OCCT check, Part 2 check |
+| Lower elbow directions `ELBOW_AXIS_DEG` | 1: 135°, 2: 270°, 3: 45°, 4: 292.5° | `derived` | The clearest of 16 directions at each plug | Elbows clear everything except drain tube 3 (#77 family) |
+| Clip stations `CLIPS` | R/L top and lower | `reconstructed` | The bag holds 4 single-wire clips. The stations were picked where the lead has ≥ 4.8 mm clearance and a short stay to the case. | `check_o320_full_assembly.py`: stays touch Crankcase_Right/Left |
+| Tower lead-out | 28 mm | `derived` | Clears the cap face at X −646 | Router start-point clearance |
+
+**Mating stacks.**
+
+- **Tower end.** The lead starts on the distributor tower axis, at the pickup from `engine.ignition_pickup`. The start tangent is −X.
+- **Upper plug end.** The B-nut seats on the plug terminal. The lead ends on the approach axis.
+- **Lower plug end.** The lead runs into the elbow, and the elbow sits on the plug.
+- **Baffle passage.** The cable plates sit 0.05 mm off each face of the 1.6 mm sheet. The two leads are 9.2 mm apart in Z: the front-cylinder lead is above and the rear-cylinder lead is below.
+
+## Readiness and handoff
+
+- **Ready.**
+  - The topology.
+  - The harness part numbers.
+  - The routes in the C172P bay, clear of riser 3, the 0272/0306 hoses and their clamps, the breather tube and its clamp, the fresh SCAT and the battery. None of these was moved.
+- **Provisional.**
+  - The clip stations and the passage positions. The engine-line drawing would settle both.
+  - Lead OD, bend radius and hole size, all `illustrative`.
+- **Open measurements and findings.**
+  1. **The engine-line drawing** from bag 01P19762-1-43. It gives the clip stations and the baffle passage.
+  2. **Slick distributor housings.** Leads 1U, 4U, 2L and 3L overlap the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. Their tower positions are the inboard towers, outside the cover's single outlet recess. The old harness used the same towers, and this pair was never checked. The fix belongs to the magneto model: an outlet per tower, or a harness cap.
+  3. **Drain tube 3.** The No. 3 lower elbow overlaps the 68761 oil-drain tube by 26.5 mm³ in every one of the 16 directions, and its B-nut overlaps it by 3.3 mm³. This is the drain-tube placement already tracked in #77.
+  4. **D2065 §11A-8.** Whether this C172P was built with the optional diagram.
+  5. **Exhaust heat clearance.** Lead 4 lower is 4.4 mm from riser 4 (see Verification). It needs a documented heat-clearance figure, and then a re-route with the risers inflated by that margin.
+
+## Verification and reflection
+
+Run on 2026-12-08 against branch `claude/issue70-harness` (PR #79). The caches came from `scripts/bake_c172p_installation_story.py` (`_engine_parts_cached`) and `INST.installation_parts`.
+
+| Check | Result | Coverage and limits |
+| --- | --- | --- |
+| `scripts/check_c172p_part2_plumbing_exhaust.py` | PASS: 0 overlaps, 3 KNOWN (#77), no NOTE lines | `part2_vs_ignition_harness`: 90 exact pairs. All 14 #70 entries printed their NOTE and are removed. |
+| Exact OCCT, harness vs whole cached bay (rebuilt baffles) + harness self-pairs | 916 pairs | Remaining: the intended seats (B-nut ↔ plug, lead ↔ own B-nut/elbow, elbow ↔ B-nut, clip ↔ stay at 0.6–10 mm³, stay feet in the case at ≤ 1.5 mm³), the distributor housings (item 2) and drain tube 3 (item 3) |
+| `scripts/check_c172p_baffles_cowling.py` | Reopened STEP/GLB valid; 0 internal overlaps; baffles vs cowling 0; engine fit 0 hits | The rear sheets now carry the 22 mm passage holes |
+| `scripts/check_c172p_firewall_mount_battery.py` | PASS, 0 overlaps | — |
+| `scripts/check_firewall_forward.py` | Reopened STEP valid (D2J, PA-30, C172P additions) | Picks up the `ignition_pickup` flip |
+| `scripts/check_o320_full_assembly.py` | Gates 1, 2 and 5 PASS. Gate 3 failed only on the top R stay: 2.56 mm against 2.5 mm. | The foot moved onto a case mesh sample, and the audit's metric now reads 0.06 mm. The full audit was not re-run after that change, because the 71 MB GLB export takes about 40 min. |
+| `python scripts/ci_checks.py --fast` | PASS (after `generate_status.py`) | — |
+
+**Reopened-GLB close-ups**, from `scripts/render_c172p_harness_closeups.py`. Drive folder `2026-12-08 Ignition harness (#70)` (`1yo5HBCKooIzWxLnL2FJ_2rmsd1CHgZuH`):
+
+- `Renders/` (`1mNnXWP9pH2fag-GD3jYL_8rmcUxHuSwj`): one sheet per lead, plus `sheet_overview.png` (`1gr1ypynOQgEY6MnbBpiD0N6_IlpTU5LN`).
+- `Notes/` (`1EyQKUNpa42E7c82ed3DGA8qlNWVZYwtC`): `REVIEW_NOTES.md` (`18qgq4-QhIheddjG-oH-UIQhy0JRKgipR`) and `closeups.json` (`1PSZk5UjvWvwX1ADfW4hIIcuy2HMfvs9l`), the nearest gap from each lead to each neighbour group.
+
+**Finding from the close-ups: heat clearance.** Lead 4 lower passes **4.4 mm** over the bend of riser 4. The other lower leads keep 28–36 mm from their nearest riser. The router enforced only interference clearance. A heat-clearance margin around the exhaust is the next refinement; no source for its size has been found yet.
+
+### Reflection (2026-12-08)
+
+| What happened | Evidence | Practice to keep | Check |
+| --- | --- | --- | --- |
+| The harness had been carried over from the PA-30, and no check covered it against the mount, baffles, drain tubes or magnetos. The old upper leads passed straight through the rear baffle sheets. | The old route evaluation, and the explore run with no rear baffles | A part with no interference matrix is not checked. Give every flexible line a matrix against everything near it before calling its route done. | Part 2 harness matrix; `exact_harness` scratch check |
+| Routing the leads one at a time let each new lead cross a lead already routed, or the fixed tower leg of a lead not yet routed. | First routing pass | Route several flexible lines in sequence. Reserve the fixed end legs of every line first, and add each routed line as an obstacle. | `study_c172p_ignition_harness.py` (`fixed_legs`, `add_tube`) |
+| The real harness crosses the baffles through cable plates. Treating the sheets as walls left no route. | `--explore-baffles` sheet crossings, and LW-M-2375 in the bag | When the router finds no path, map where the free path crosses a thin part. Then look for the hardware a real installation uses there, before moving parts. | `PASSAGES` + `_harness_passage_cut` |
+| A* on the full 2 mm grid took about 6 min per lead. | Logs | Search on a 2× coarse grid, then shortcut and check on the fine grid. | `route_lead` in the study script (coarse A*, fine shortcut) |
+| A cited publication (D2065 §11A-8) had never been read, and it decided the topology. | Drive copy ends before §11A | Before a citation decides a design, open it and record the page. Otherwise mark it unresolved and fall back to a document that was inspected. | Dossier sources table |

@@ -30,9 +30,14 @@ def build_induction_runners():
 
 
 def ignition_pickup(number, upper):
-    """Map the stock magneto-to-bank/level assignment from D2065 §11A-8."""
+    """Magneto tower feeding one plug: the standard Lycoming wiring diagram (60297-30 Fig. 5-1; 60294-7 Fig. 4-7).
+
+    Each magneto's upper leads go to its own bank and its lower leads cross to the other bank. Before #70 this
+    followed the optional diagram (Fig. 5-2 / 4-8, upper leads crossed), citing D2065-3-13 §11A-8, which is not
+    in the archived extracts (`unresolved` until that page is read).
+    """
     bank = I.CYLINDERS[number].bank_sign
-    magneto_side = -bank if upper else bank
+    magneto_side = bank if upper else -bank
     y, z, _ = I.MAGNETO_MOUNTS_YZC[0 if magneto_side > 0 else 1]
     return bd.Vector(I.X_ACCESSORY_BACK - 78.2, y + (8 if number < 3 else -8), z + (9 if upper else -9))
 

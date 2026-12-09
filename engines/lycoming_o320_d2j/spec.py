@@ -174,6 +174,22 @@ SPEC.update({
         "intake_hose_len", 1.75, EvidenceStatus.DOCUMENTED,
         "PC-O-320-D2J Fig. 12 item 2 (69603 hose 1-3/4 long)", "1-3/4 in",
     ),
+    # Ignition harness (#70): Slick M4002 = M2513 left + M2512 right (L-1318H p. 5-32; PC-O-320-D2J Fig. 21)
+    "harness_lead_od": mm_claim(
+        "harness_lead_od", 6.2, EvidenceStatus.ILLUSTRATIVE,
+        "Champion L-1318H Rev. H §0.3 (Slick 5 mm ignition wire, braid and optional silicone jacket)",
+        "5 mm wire", "Swept lead OD; 6.2 mm kept from the pre-#70 model so the B-nut contacts stay as checked.",
+    ),
+    "harness_bend_r": mm_claim(
+        "harness_bend_r", 18.0, EvidenceStatus.ILLUSTRATIVE,
+        "Champion L-1318H Rev. H §0.3.1 (coiled conductor 'allows for tight bending radii'; no figure given)",
+        "", "Centreline bend radius of the swept leads, 3 x OD.",
+    ),
+    "harness_passage_hole_d": mm_claim(
+        "harness_passage_hole_d", 22.0, EvidenceStatus.ILLUSTRATIVE,
+        "PC-O-320-D2J Fig. 21, 01P19762-1-43 bag: LW-M-2375 plates, spark plug cable, 2 wire (2 sets)",
+        "", "Hole in each C172P rear vertical baffle for the bank's two upper leads; plate use is reconstructed.",
+    ),
     "oil_level_tube_len": in_claim(
         "oil_level_tube_len", 10.5625, EvidenceStatus.DOCUMENTED,
         "PC-O-320-D2J Fig. 13 item 1 (56C23075 tube 10-9/16 long)", "10-9/16 in",
