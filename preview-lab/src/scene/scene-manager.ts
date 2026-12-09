@@ -7,6 +7,9 @@ import type {
 } from '../types/scene-state.ts';
 import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
 import { disposeObject3D } from '../assets/model-loader.ts';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
+import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -79,6 +82,8 @@ export class SceneManager {
   private gridHelper: THREE.GridHelper | null = null;
 
   private qualityInfo = detectQualityTier();
+  readonly flags: RenderFlags = currentRenderFlags();
+  private benchActive = false;
   private rafId: number | null = null;
   private needsRender = true;
   private lastFrameTime = performance.now();
@@ -113,13 +118,15 @@ export class SceneManager {
     this.orthoCamera = new THREE.OrthographicCamera(-aspect, aspect, 1, -1, -5000, 5000);
     this.activeCamera = this.perspCamera;
 
+    // Experiment flags (issue #29) override the tier defaults only when set in the URL.
     this.renderer = new THREE.WebGLRenderer({
-      antialias: this.qualityInfo.tier !== 'mobile-eco',
+      antialias: this.flags.aa ?? this.qualityInfo.tier !== 'mobile-eco',
       alpha: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
+      ...(this.flags.prec ? { precision: this.flags.prec } : {}),
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.qualityInfo.maxDpr));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.flags.dpr ?? this.qualityInfo.maxDpr));
     this.renderer.setSize(width, height, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -158,6 +165,8 @@ export class SceneManager {
     });
 
     this.setupLighting();
+    if (this.flags.env) this.setupEnvironment();
+    if (!this.flags.glass) document.documentElement.classList.add('medis-no-glass');
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.container);
@@ -553,10 +562,45 @@ export class SceneManager {
   }
 
   requestRender(): void {
+    if (this.benchActive) return;
     this.needsRender = true;
     if (this.rafId === null) {
       this.lastFrameTime = performance.now();
       this.rafId = requestAnimationFrame(this.tick);
+    }
+  }
+
+  /**
+   * Runs the fixed-path benchmark (issue #29). Normal on-demand rendering is suspended while it
+   * runs, and the camera pose is restored afterwards.
+   */
+  async runBenchmark(meta: { modelId: string; onStatus?: (t: string) => void }): Promise<BenchResult | null> {
+    if (!this.modelRoot || this.benchActive) return null;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.transition = null;
+    const savedPos = this.activeCamera.position.clone();
+    const savedTarget = this.controls.target.clone();
+    this.benchActive = true;
+    this.controls.enabled = false;
+    try {
+      return await runBenchmark(
+        {
+          renderer: this.renderer,
+          scene: this.scene,
+          camera: this.activeCamera,
+          center: this.modelCenter.clone(),
+          radius: this.modelRadius,
+          onStatus: meta.onStatus,
+        },
+        { modelId: meta.modelId, flags: this.flags, build: typeof __MEDIS_BUILD__ === 'string' ? __MEDIS_BUILD__ : 'local' }
+      );
+    } finally {
+      this.benchActive = false;
+      this.controls.enabled = true;
+      this.setCameraPose(savedPos, savedTarget, false);
     }
   }
 
@@ -680,6 +724,16 @@ export class SceneManager {
     const rim = new THREE.DirectionalLight(0xf1f5f9, 0.55);
     rim.position.set(0, -6, 6);
     this.scene.add(rim);
+  }
+
+  /** Pre-filtered environment for PBR reflections (flag `env`, issue #29). Built once; one cube texture. */
+  private setupEnvironment(): void {
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    this.scene.environmentIntensity = this.flags.envIntensity;
+    room.dispose();
+    pmrem.dispose();
   }
 
   private createFloorGrid(dark: boolean): void {
