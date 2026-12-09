@@ -73,6 +73,7 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("intake_flanges", r"^73346_intake_flange_cyl_[1-4]$", 4, "4x 73346 68-deg intake flanges"),
     BomRule("intake_bolts", r"^73346_intake_bolt_cyl_[1-4]_[12]$", 8, "8x coaxial intake flange bolts"),
     BomRule("oil_drainbacks", r"^(68759|68760|68761)_oil_drain_tube_cyl_[1-4]$", 4, "4x oil drainback tubes"),
+    BomRule("oil_drain_hoses", r"^STD-2180_drain_hose_cyl_[1-4]$", 4, "4x STD-2180 drain hoses on the sump nipples"),
 ]
 
 
@@ -153,7 +154,9 @@ def build_o320_contact_rules() -> list[PairContactRule]:
             PairContactRule(f"Cyl {n} lower B-nut <-> plug elbow", f"Harness_bnut_cyl_{n}_lower", f"Harness_elbow_cyl_{n}_lower", 1.5),
             PairContactRule(f"Cyl {n} 73346 flange <-> head gasket", f"73346_intake_flange_cyl_{n}", f"Cylinder_{n}__intake_port_gasket", 1.5),
             PairContactRule(f"Cyl {n} oil drain <-> head elbow", f"(68759|68760|68761)_oil_drain_tube_cyl_{n}", f"Cylinder_{n}__rocker_oil_drain_elbow", 2.0),
-            PairContactRule(f"Cyl {n} oil drain <-> LW-10828 sump", f"(68759|68760|68761)_oil_drain_tube_cyl_{n}", r"LW-10828_Oil_sump_casting", 3.0),
+            # The rigid tube ends inside its STD-2180 hose; the hose is what seats on the sump (#15, Fig. 11).
+            PairContactRule(f"Cyl {n} oil drain <-> STD-2180 hose", f"(68759|68760|68761)_oil_drain_tube_cyl_{n}", f"STD-2180_drain_hose_cyl_{n}", 2.0),
+            PairContactRule(f"Cyl {n} STD-2180 hose <-> LW-10828 sump", f"STD-2180_drain_hose_cyl_{n}", r"LW-10828_Oil_sump_casting", 3.0),
         ])
     return rules
 
