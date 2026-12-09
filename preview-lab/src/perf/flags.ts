@@ -6,6 +6,9 @@
  *
  *   #/viewer/<model-id>?bench=1&aa=1&dpr=1.5&env=1&glass=0
  *
+ * `q=next` is the candidate quality-first default measured on the owner's phone (issue #29):
+ * glass=0, env=1, aa=0, dpr=1.5, still=1, tier=stable. Individual flags override the preset.
+ *
  * Flags are read from the hash query once, when the viewer opens.
  */
 
@@ -24,11 +27,19 @@ export interface RenderFlags {
   glass: boolean;
   /** Shader precision override. */
   prec: 'highp' | 'mediump' | null;
+  /** Refine at rest: jittered temporal supersampling when the view is still. */
+  still: boolean;
+  /** Quality tier detection: 'stable' ignores hardwareConcurrency/deviceMemory (randomised by Brave). */
+  tier: 'stable' | null;
   /** Raw list of the flags that were set, for result records. */
   setKeys: string[];
 }
 
-const KNOWN_KEYS = ['bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec'] as const;
+const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', 'still', 'tier'] as const;
+
+const PRESETS: Record<string, Record<string, string>> = {
+  next: { glass: '0', env: '1', aa: '0', dpr: '1.5', still: '1', tier: 'stable' },
+};
 
 function parseBool(v: string | null): boolean | null {
   if (v === null) return null;
@@ -40,6 +51,11 @@ function parseBool(v: string | null): boolean | null {
 export function parseRenderFlags(hash: string): RenderFlags {
   const query = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : '';
   const p = new URLSearchParams(query);
+  const preset = PRESETS[p.get('q') ?? ''];
+  if (preset) {
+    for (const [k, v] of Object.entries(preset)) if (!p.has(k)) p.set(k, v);
+  }
+  const explicit = new URLSearchParams(query);
   const dprRaw = p.get('dpr');
   const dpr = dprRaw !== null && Number.isFinite(Number(dprRaw)) ? Math.min(4, Math.max(0.25, Number(dprRaw))) : null;
   const precRaw = p.get('prec');
@@ -52,7 +68,9 @@ export function parseRenderFlags(hash: string): RenderFlags {
     envIntensity: Number.isFinite(Number(p.get('envi'))) && p.get('envi') !== null ? Math.min(3, Math.max(0, Number(p.get('envi')))) : 0.6,
     glass: parseBool(p.get('glass')) ?? true,
     prec,
-    setKeys: KNOWN_KEYS.filter((k) => p.has(k)).map((k) => `${k}=${p.get(k)}`),
+    still: parseBool(p.get('still')) ?? false,
+    tier: p.get('tier') === 'stable' ? 'stable' : null,
+    setKeys: KNOWN_KEYS.filter((k) => explicit.has(k)).map((k) => `${k}=${explicit.get(k)}`),
   };
 }
 

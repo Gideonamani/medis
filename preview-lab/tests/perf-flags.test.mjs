@@ -35,3 +35,18 @@ test('summarize gives nearest-rank percentiles', () => {
   assert.equal(s.mean, 50.5);
   assert.equal(summarize([]).n, 0);
 });
+
+test('q=next preset expands to the quality-first candidate, and explicit flags override it', () => {
+  const f = parseRenderFlags('#/viewer/x?q=next&bench=1');
+  assert.equal(f.glass, false);
+  assert.equal(f.env, true);
+  assert.equal(f.aa, false);
+  assert.equal(f.dpr, 1.5);
+  assert.equal(f.still, true);
+  assert.equal(f.tier, 'stable');
+  assert.deepEqual(f.setKeys, ['q=next', 'bench=1']);
+  const g = parseRenderFlags('#/viewer/x?q=next&aa=1&dpr=1.75');
+  assert.equal(g.aa, true);
+  assert.equal(g.dpr, 1.75);
+  assert.equal(parseRenderFlags('#/viewer/x').still, false);
+});

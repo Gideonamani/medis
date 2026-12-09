@@ -10,6 +10,7 @@ import { disposeObject3D } from '../assets/model-loader.ts';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
 import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
+import { StillRefiner } from '../perf/still-refiner.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -27,10 +28,15 @@ interface CameraTransition {
   durationMs: number;
 }
 
-function detectQualityTier(): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
+function detectQualityTier(stable = false): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
   const isTouch =
     typeof window !== 'undefined' &&
     ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  // tier=stable (issue #29): Brave randomises hardwareConcurrency and deviceMemory per session,
+  // so the same phone landed on different tiers. Decide by input type only.
+  if (stable) {
+    return isTouch ? { tier: 'balanced', maxDpr: 1.75 } : { tier: 'high', maxDpr: 2 };
+  }
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency ?? 4 : 4;
   const mem =
     typeof navigator !== 'undefined'
@@ -81,8 +87,9 @@ export class SceneManager {
   private sectionState: SectionPlaneState = { axis: 'none', position: 0, inverted: false };
   private gridHelper: THREE.GridHelper | null = null;
 
-  private qualityInfo = detectQualityTier();
   readonly flags: RenderFlags = currentRenderFlags();
+  private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
+  private refiner: StillRefiner | null = null;
   private benchActive = false;
   private rafId: number | null = null;
   private needsRender = true;
@@ -166,6 +173,7 @@ export class SceneManager {
 
     this.setupLighting();
     if (this.flags.env) this.setupEnvironment();
+    if (this.flags.still && StillRefiner.isSupported(this.renderer)) this.refiner = new StillRefiner(this.renderer, 8);
     if (!this.flags.glass) document.documentElement.classList.add('medis-no-glass');
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -540,7 +548,10 @@ export class SceneManager {
   /** Renders one synchronous frame and captures a PNG data URL (zero persistent drawing-buffer overhead). */
   captureScreenshot(): string {
     this.renderer.render(this.scene, this.activeCamera);
-    return this.renderer.domElement.toDataURL('image/png');
+    const url = this.renderer.domElement.toDataURL('image/png');
+    // The capture overwrote the refined still image; refine it again.
+    if (this.refiner) this.requestRender();
+    return url;
   }
 
   getDiagnostics(): PerformanceDiagnostics {
@@ -564,6 +575,7 @@ export class SceneManager {
   requestRender(): void {
     if (this.benchActive) return;
     this.needsRender = true;
+    this.refiner?.restart();
     if (this.rafId === null) {
       this.lastFrameTime = performance.now();
       this.rafId = requestAnimationFrame(this.tick);
@@ -586,7 +598,7 @@ export class SceneManager {
     this.benchActive = true;
     this.controls.enabled = false;
     try {
-      return await runBenchmark(
+      const result = await runBenchmark(
         {
           renderer: this.renderer,
           scene: this.scene,
@@ -597,6 +609,11 @@ export class SceneManager {
         },
         { modelId: meta.modelId, flags: this.flags, build: typeof __MEDIS_BUILD__ === 'string' ? __MEDIS_BUILD__ : 'local' }
       );
+      if (this.refiner) {
+        meta.onStatus?.('Benchmark: refine at rest…');
+        result.still = await this.measureRefine();
+      }
+      return result;
     } finally {
       this.benchActive = false;
       this.controls.enabled = true;
@@ -604,7 +621,32 @@ export class SceneManager {
     }
   }
 
+  /** Times a full refine-at-rest sequence from the current view (benchmark only). */
+  private async measureRefine(): Promise<{ samples: number; totalMs: number; stepMsMedian: number }> {
+    const refiner = this.refiner!;
+    refiner.restart();
+    const steps: number[] = [];
+    const t0 = performance.now();
+    while (!refiner.done) {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      const s0 = performance.now();
+      refiner.step(this.scene, this.activeCamera);
+      steps.push(performance.now() - s0);
+    }
+    // Wait for the GPU to finish the last frame before stopping the clock.
+    const gl = this.renderer.getContext();
+    gl.finish();
+    const totalMs = performance.now() - t0;
+    steps.sort((a, b) => a - b);
+    return {
+      samples: refiner.samples,
+      totalMs: Math.round(totalMs),
+      stepMsMedian: Math.round(steps[Math.floor(steps.length / 2)] * 100) / 100,
+    };
+  }
+
   dispose(): void {
+    this.refiner?.dispose();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -657,8 +699,10 @@ export class SceneManager {
     }
 
     // 4. Render frame only if dirty (on-demand rendering saves mobile battery).
+    let renderedThisTick = false;
     if (this.needsRender) {
       this.needsRender = false;
+      renderedThisTick = true;
       this.renderer.render(this.scene, this.activeCamera);
 
       this.frameCounter += 1;
@@ -668,6 +712,13 @@ export class SceneManager {
         this.fpsWindowStart = now;
         this.options.onDiagnostics?.(this.getDiagnostics());
       }
+    }
+
+    // 5. Refine at rest (flag `still`): once nothing moves, fold in jittered samples, one per frame.
+    if (this.refiner && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
+      // Never two full renders in one frame: if this tick already rendered, start on the next one.
+      if (!renderedThisTick) this.refiner.step(this.scene, this.activeCamera);
+      if (!this.refiner.done) keepGoing = true;
     }
 
     if (keepGoing || this.needsRender) {

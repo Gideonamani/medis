@@ -71,14 +71,15 @@ Status: **flagged** = shipped behind a flag and waiting for phone numbers; **pla
 
 | Technique | Principle | Expected gain | Complexity | Device support | Fidelity impact | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| MSAA back on (`aa=1`) | On tile-based GPUs (Mali, Adreno, PowerVR), multisample resolve happens in on-chip tile memory, so 4× MSAA costs little bandwidth. Pixel count (DPR) is the costly axis. | Small cost (expected < 10%); a large quality gain | trivial | WebGL2 everywhere | **better** | flagged |
+| MSAA back on (`aa=1`) | On tile-based GPUs the resolve can happen on-chip, but Chromium resolves the WebGL default framebuffer with an extra blit. | Expected small; **measured ≈ +8 ms** at 1.5× on the owner's phone | trivial | WebGL2 everywhere | **better** | measured: too costly for motion frames; replaced by refine at rest |
 | DPR cap tuning (`dpr`) | Fragment cost scales with pixel count. 1.5× with MSAA usually looks better than 2× without it. | Large *if* fill-bound | trivial | all | depends on value | flagged |
 | Environment reflections (`env`) | A PMREM pre-filtered cube map gives image-based lighting for metals (split-sum approximation, Karis 2013). It is built once. | Small cost; fixes black metals | low | WebGL2 | **better** | flagged |
 | Remove backdrop blur (`glass=0`) | A blur under fixed UI over a changing canvas is a full compositor pass per frame on the GPU, competing with WebGL. | Small to moderate on low-end phones | trivial | all | UI only (bars are already 88% opaque) | flagged |
-| `mediump` fragment precision (`prec`) | FP16 ALUs are twice as fast and use half the registers on Mali and Adreno. | Moderate on Mali if ALU-bound | trivial | all; artefact risk on large world coordinates | must check for banding or shimmer | flagged |
+| `mediump` fragment precision (`prec`) | FP16 ALUs are twice as fast and use half the registers on Mali and Adreno. | Moderate on Mali if ALU-bound | trivial | all; artefact risk on large world coordinates | **visible artefacts** | measured: **rejected** (speckles and dashes on the cowl, blade and spinner) |
 | Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | planned (`batch=1`) |
 | Enclosure occlusion culling | With the cowling closed and opaque, about 460 interior parts of the C172P cannot be seen. Skip them until a cowl is hidden or made translucent, a section cut is on, or a clip plays. | Large for the installation model | low to medium (#25 code) | all | none, given the right restore conditions | planned |
-| Refine at rest | Render at the capped DPR while moving. When idle, render at full DPR and accumulate jittered frames (temporal supersampling), as CAD viewers do. | Same motion cost; a **better** still image than today | medium | all | **better** | planned |
+| Refine at rest (`still=1`) | While moving: no MSAA at the capped DPR. When idle: 8 frames with Halton(2,3) sub-pixel jitter, a running average in a half-float target, then tone mapping and sRGB in an output pass (the background is pre-compensated through the inverse of three's ACES, so colours match the normal render exactly). | Removes the MSAA cost (≈ 8 ms) from motion frames; about 8 extra renders once per stop | medium | WebGL2 + `EXT_color_buffer_half_float` (falls back to off) | **better** still image; aliased edges only while moving | flagged (`q=next`) |
+| Stable tier (`tier=stable`) | Choose the tier by input type only. Brave randomises the core count and memory. | Consistency, not speed | trivial | all | none | flagged (`q=next`) |
 | GPU ID-buffer picking | Render part IDs into a 1×1 scissored target on tap, instead of a CPU raycast over 1.9 M triangles. | Instant taps; frees the main thread | medium | all | none | planned |
 | Mesh-attribute packing | KHR_mesh_quantization is already used. Check the vertex fetch format: Int16 normals and positions are already halved. | Small (bandwidth) | low | all | none (lossless at export precision) | to investigate |
 
@@ -103,6 +104,37 @@ Append one row per measured run (or link the JSON). A technique moves to **measu
 | Date | Device | Build | Model | Flags | orbit fps | closeup fps | CPU ms p50 | GPU ms p50 | Draw calls | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-10 | headless SwiftShader (container) | local | C172P | default | 2.9 | 3.0 | 4.6 | n/a | 745 | harness check only; software rendering, not a performance figure |
+| 2026-12-10 | owner's Android phone, Brave (90 Hz display) | 3264eb31 | C172P | default (tier balanced: MSAA 4, 1.75×, glass on) | 21.5 | 20.8 | 9.1 | n/a | 745 | baseline |
+| 2026-12-10 | same | 3264eb31 | C172P | `dpr=1` (MSAA 4) | 33.6 | 29.6 | 9.2 | n/a | 745 | pixel count matters: 0.85 M → 0.28 M px saves ~17 ms |
+| 2026-12-10 | same | 3264eb31 | C172P | `dpr=2` (MSAA 4) | 21.1 | 19.0 | 10.6 | n/a | 745 | ≈ baseline (frame times land on 90 Hz multiples) |
+| 2026-12-10 | same | 3264eb31 | C172P | `aa=1` (= baseline config) | 23.2 | 21.1 | 10.6 | n/a | 745 | repeat of the baseline: run-to-run noise ≈ ±2 fps |
+| 2026-12-10 | same | 3264eb31 | C172P | `glass=0` (tier mobile-eco: MSAA 0, 1.5×) | **52.6** | 42.8 | 8.8 | n/a | 745 | fastest config; 0 of 421 frames > 50 ms |
+| 2026-12-10 | same | 3264eb31 | C172P | `env=1` (MSAA 0, 1.5×, glass on) | 33.0 | 27.4 | 9.5 | n/a | 745 | spinner renders as metal |
+| 2026-12-10 | same | 3264eb31 | C172P | `prec=mediump` (MSAA 0, 1.5×, glass on) | 38.8 | 32.6 | 8.7 | n/a | 745 | **rejected:** visible speckle and dash artefacts on the cowl, blade and spinner |
+| 2026-12-10 | same | 3264eb31 | C172P | `aa=1&env=1&glass=0` (1.5×) | 32.0 | 25.6 | 12.5 | n/a | 745 | MSAA 4 + env, no glass |
+| 2026-12-10 | headless SwiftShader | local | C172P | `q=next` refine at rest | – | – | – | – | 745 | 8 samples, 4.5 ms CPU per step; refined image matches the normal render exactly in colour (background, cowl, stripe pixels identical) |
+
+**Findings from the 2026-12-10 phone matrix**
+
+- *Brave randomises `hardwareConcurrency` and `deviceMemory`* (7 cores / 8 GB in one session, 6 / 4 in another), and the GPU string reads "Brave". The quality tier therefore flipped between `balanced` (MSAA 4, 1.75×) and `mobile-eco` (MSAA 0, 1.5×) on the same phone. Runs must pin `aa` and `dpr`, and `tier=stable` decides the tier by input type only.
+- *The display refreshes at 90 Hz*, so frame intervals land on multiples of 11.1 ms. Report frame times, not just fps.
+- Estimated costs per frame on this phone (confounded by the random tier and possible thermal drift; the clean control `aa=0&dpr=1.5` is still to run):
+
+  | Item | Cost |
+  | --- | --- |
+  | `backdrop-filter` glass over the canvas | ≈ +7 ms or more |
+  | 4× MSAA at 1.5× | ≈ +8 ms. Chromium resolves WebGL MSAA with an extra full-screen blit, so it is **not** free here despite the tile-based GPU |
+  | `env` reflections | ≈ +4 ms |
+- The page's CPU submit time is 9–12 ms in every configuration: the draw-call floor (745 calls) that batching and culling address next.
+
+**Decision (candidate `q=next`):**
+1. Remove the glass blur over the canvas.
+2. Turn on `env` reflections (a quality fix).
+3. No MSAA while moving, at 1.5×.
+4. Refine at rest with 8 jittered samples (smoother than 4× MSAA).
+5. Stable tier detection.
+
+It becomes the default only after a phone run and a visual sign-off.
 
 ## 5. Design reflection
 
