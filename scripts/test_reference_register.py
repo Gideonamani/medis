@@ -71,7 +71,7 @@ class ReferenceRegisterTest(unittest.TestCase):
         for ref in self.refs:
             with self.subTest(ref=ref["id"]):
                 self.assertRegex(ref["drive"]["id"], DRIVE_ID)
-                self.assertTrue(ref["drive"]["path"].startswith("Lycoming TTC/Reference/"), ref["drive"]["path"])
+                self.assertTrue(ref["drive"]["path"].startswith("MEDIS/Reference/"), ref["drive"]["path"])
                 self.assertTrue(ref["drive"]["path"].endswith(ref["file"]["name"]))
 
     def test_supported_targets_exist(self) -> None:
