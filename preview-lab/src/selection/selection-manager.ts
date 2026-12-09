@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { VisualizationMode } from '../types/scene-state.ts';
 import type { EngineeringHierarchy } from '../types/viewer.ts';
-import type { RenderBatcher } from '../scene/render-batcher.ts';
 
 interface MaterialRecord {
   original: THREE.Material | THREE.Material[];
@@ -11,16 +10,11 @@ interface MaterialRecord {
  * Non-destructive visual state controller for selection highlighting, translucency,
  * X-ray, wireframe, isolation, visibility, and section clipping planes.
  *
- * Coordinates seamlessly with `RenderBatcher`:
- * - Non-selected, opaque batched parts render inside `THREE.BatchedMesh` (~10–20 draw calls).
- * - Selected or individually translucent parts temporarily promote to their original
- *   `THREE.Mesh` with full emissive glow / alpha ordering while hiding their batched slot.
- * - X-ray, wireframe, and section clipping apply directly to shared bucket materials
- *   without cloning hundreds of per-part materials.
+ * Original materials from the GLB are preserved untouched in `originals` and
+ * restored whenever highlighting or overrides are cleared.
  */
 export class SelectionVisualManager {
   private hierarchy: EngineeringHierarchy | null = null;
-  private batcher: RenderBatcher | null = null;
   private readonly originals = new Map<THREE.Mesh, MaterialRecord>();
   private readonly managedClones = new Set<THREE.Material>();
 
@@ -30,23 +24,15 @@ export class SelectionVisualManager {
   private isolatedPartIds: Set<string> | null = null;
   private vizMode: VisualizationMode = 'solid';
   private clippingPlanes: THREE.Plane[] = [];
-  private hasMovingAnimation = false;
 
-  attachHierarchy(hierarchy: EngineeringHierarchy, batcher: RenderBatcher | null = null): void {
+  attachHierarchy(hierarchy: EngineeringHierarchy): void {
     this.dispose();
     this.hierarchy = hierarchy;
-    this.batcher = batcher;
     for (const part of hierarchy.parts.values()) {
       for (const mesh of part.meshes) {
         this.originals.set(mesh, { original: mesh.material });
       }
     }
-    this.refresh();
-  }
-
-  setBatcher(batcher: RenderBatcher | null): void {
-    this.batcher = batcher;
-    this.refresh();
   }
 
   setSelection(partIds: Iterable<string>): void {
@@ -76,12 +62,6 @@ export class SelectionVisualManager {
     this.refresh();
   }
 
-  setAnimationMoving(moving: boolean): void {
-    if (this.hasMovingAnimation === moving) return;
-    this.hasMovingAnimation = moving;
-    this.refreshInteriorCulling();
-  }
-
   isPartVisible(partId: string): boolean {
     if (this.hiddenPartIds.has(partId)) return false;
     if (this.isolatedPartIds !== null && !this.isolatedPartIds.has(partId)) return false;
@@ -94,36 +74,16 @@ export class SelectionVisualManager {
 
     const hasClipping = this.clippingPlanes.length > 0;
 
-    if (this.batcher) {
-      this.batcher.setVisualizationMode(this.vizMode);
-      this.batcher.setClippingPlanes(this.clippingPlanes);
-    }
-
     for (const part of this.hierarchy.parts.values()) {
       const visible = this.isPartVisible(part.id);
       const selected = this.selectedPartIds.has(part.id);
       const partTranslucent = this.translucentPartIds.has(part.id);
 
       for (const mesh of part.meshes) {
+        mesh.visible = visible;
+        if (!visible) continue;
+
         const record = this.originals.get(mesh);
-        const isBatched = Boolean(this.batcher && this.batcher.hasMesh(mesh));
-
-        if (isBatched && this.batcher) {
-          // Promote to original mesh only when selected or individually translucent.
-          const useOverrideMesh = visible && (selected || partTranslucent);
-          this.batcher.setMeshState(mesh, visible, useOverrideMesh);
-          if (!useOverrideMesh) {
-            if (record) {
-              mesh.material = record.original;
-              mesh.renderOrder = 0;
-            }
-            continue;
-          }
-        } else {
-          mesh.visible = visible;
-          if (!visible) continue;
-        }
-
         if (!record) continue;
 
         const needsOverride =
@@ -186,20 +146,6 @@ export class SelectionVisualManager {
           : applyToMaterial(record.original);
       }
     }
-
-    this.refreshInteriorCulling();
-  }
-
-  private refreshInteriorCulling(): void {
-    if (!this.batcher) return;
-    this.batcher.updateInteriorCulling({
-      hiddenPartIds: this.hiddenPartIds,
-      translucentPartIds: this.translucentPartIds,
-      isolatedPartIds: this.isolatedPartIds,
-      vizMode: this.vizMode,
-      hasClipping: this.clippingPlanes.length > 0,
-      hasMovingAnimation: this.hasMovingAnimation,
-    });
   }
 
   dispose(): void {
@@ -216,8 +162,6 @@ export class SelectionVisualManager {
     this.hiddenPartIds.clear();
     this.translucentPartIds.clear();
     this.isolatedPartIds = null;
-    this.hasMovingAnimation = false;
-    this.batcher = null;
     this.hierarchy = null;
   }
 

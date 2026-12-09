@@ -44,8 +44,6 @@ export interface ModelAssetSource {
   driveId?: string;
   /** Optional custom external URL (e.g., future Cloudflare R2 object URL). */
   externalUrl?: string;
-  /** Optional triangle count for this specific LOD variant. */
-  triangleCount?: number;
 }
 
 export interface ContractAssetSource {
@@ -116,8 +114,6 @@ export interface PreviewModelEntry {
   /** Optional release target in 4212PistonEngine. */
   productionTarget?: string;
   asset: ModelAssetSource;
-  /** Optional Mobile Lite LOD asset (< 400k triangles, < 4 MB .glb.gz) preserving every individual part node. */
-  assetMobile?: ModelAssetSource;
   contract?: ContractAssetSource;
   /** Previous revisions and Google Drive download archives for students/reviewers. */
   archives?: ArchiveDownloadEntry[];

@@ -93,12 +93,8 @@ class VendoredOptimizer(unittest.TestCase):
         provenance = json.loads((tool / "provenance.json").read_text(encoding="utf-8"))
         digest = hashlib.sha256((tool / provenance["file"]).read_bytes()).hexdigest()
         self.assertEqual(digest, provenance["sha256"],
-                         "optimize_model.mjs hash disagrees with provenance.json. Update provenance.json intentionally.")
-        if provenance["modified"]:
-            self.assertTrue(
-                isinstance(provenance.get("local_changes"), str) and len(provenance["local_changes"].strip()) > 0,
-                "modified=true in provenance.json must document local_changes.",
-            )
+                         "optimize_model.mjs was edited. Copy it unchanged from 4212PistonEngine and update provenance.json.")
+        self.assertFalse(provenance["modified"])
 
     def test_the_dependencies_are_pinned_exactly(self):
         package = json.loads((ROOT / "tools" / "web-export" / "package.json").read_text(encoding="utf-8"))

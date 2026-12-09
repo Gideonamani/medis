@@ -109,24 +109,7 @@
               "encoding": { "enum": ["gzip", "identity"] },
               "releaseUrl": { "type": "string", "format": "uri" },
               "driveId": { "type": "string" },
-              "externalUrl": { "type": "string", "format": "uri" },
-              "triangleCount": { "type": "integer", "minimum": 1 }
-            }
-          },
-          "assetMobile": {
-            "type": "object",
-            "required": ["file", "transferBytes", "decodedBytes", "sha256", "encoding"],
-            "properties": {
-              "file": { "type": "string" },
-              "transferBytes": { "type": "integer", "minimum": 1 },
-              "decodedBytes": { "type": "integer", "minimum": 1 },
-              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-              "decodedSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-              "encoding": { "enum": ["gzip", "identity"] },
-              "releaseUrl": { "type": "string", "format": "uri" },
-              "driveId": { "type": "string" },
-              "externalUrl": { "type": "string", "format": "uri" },
-              "triangleCount": { "type": "integer", "minimum": 1 }
+              "externalUrl": { "type": "string", "format": "uri" }
             }
           },
           "contract": {
