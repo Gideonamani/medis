@@ -32,6 +32,7 @@ import {
 } from '../feedback/feedback-reporter.ts';
 import { ComponentContextMenu } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuideModal } from './gesture-guide.ts';
+import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { icons } from './icons.ts';
 
 type InspectorTab = 'inspect' | 'parts' | 'history' | 'view' | 'stats';
@@ -163,13 +164,18 @@ export class ViewerShell {
 
     await this.loadActiveModel();
 
-    if (!this.disposed && shouldAutoShowGestureGuide()) {
+    if (!this.disposed && this.sceneManager?.flags.bench) {
+      // Benchmark mode (issue #29): no gesture guide; run the fixed camera path once loaded.
+      window.setTimeout(() => void this.runBenchmark(), 600);
+    } else if (!this.disposed && shouldAutoShowGestureGuide()) {
       showGestureGuideModal();
     }
   }
 
   dispose(): void {
     this.disposed = true;
+    document.querySelector('[data-bench-card]')?.remove();
+    showBenchStatus(null);
     document.body.classList.remove('viewer-locked');
     this.loader.abortPending();
     this.contextMenu.hide();
@@ -304,6 +310,19 @@ export class ViewerShell {
         </div>
       </div>
     `;
+  }
+
+  private async runBenchmark(): Promise<void> {
+    if (this.disposed || !this.sceneManager) return;
+    const result = await this.sceneManager.runBenchmark({
+      modelId: this.entry.id,
+      onStatus: (t) => showBenchStatus(t),
+    });
+    showBenchStatus(null);
+    if (!result || this.disposed) return;
+    (window as unknown as Record<string, unknown>).__MEDIS_BENCH__ = result;
+    console.info('[medis-bench]', JSON.stringify(result));
+    showBenchCard(result, { rerun: () => void this.runBenchmark() });
   }
 
   private async loadActiveModel(): Promise<void> {
