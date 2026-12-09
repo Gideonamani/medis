@@ -110,7 +110,7 @@ SHARDS: tuple[str, ...] = tuple(dict.fromkeys(c.shard for c in CHECKS))
 
 # Path-scoped runs (see the module docstring). NO_CAD matches the files no check reads; keep it in step with the
 # `scope` job in .github/workflows/ci.yml. GLOBAL_TRIGGERS run every check whenever they change.
-NO_CAD = re.compile(r"(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^scripts/generate_status\.py$|^references/register\.json$|(^|/)drive_manifest\.json$)")
+NO_CAD = re.compile(r"(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/workflows/(preview-lab|stage-preview-assets)\.yml$|^preview-lab/|^scripts/generate_status\.py$|^references/register\.json$|(^|/)drive_manifest\.json$)")
 GLOBAL_TRIGGERS = ("requirements.lock", "requirements.in", ".python-version", ".github/", "tools/", "scripts/ci_checks.py")
 PACKAGES = ("core", "families", "components", "engines", "powerplants", "accessories", "scripts")
 MODULE_NAME = re.compile(r"^(%s)(\.[A-Za-z_][A-Za-z0-9_]*)+$" % "|".join(PACKAGES))

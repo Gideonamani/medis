@@ -1,0 +1,416 @@
+{
+  "schema": "medis.preview-registry/v1",
+  "generatedAt": "2026-12-09T08:40:00Z",
+  "repository": "Gideonamani/medis",
+  "releaseTag": "preview-latest",
+  "assetBaseUrl": "./assets/models/",
+  "productionPlatform": {
+    "name": "4212PistonEngine",
+    "repository": "Gideonamani/4212PistonEngine",
+    "url": "https://gideonamani.github.io/4212PistonEngine/"
+  },
+  "models": [
+    {
+      "id": "c172p-o320-d2j-installation",
+      "name": "Cessna 172P Powerplant Installation",
+      "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
+      "category": "Powerplant Installation",
+      "revision": "rev-2026.12.06-issue51",
+      "status": "Under Review",
+      "evidenceTier": "reconstructed",
+      "lastUpdated": "2026-12-06",
+      "featured": true,
+      "summary": "Complete 744-solid firewall-forward installation combining the Lycoming O-320-D2J engine with moving internals, McCauley 1C160/DTM7557 propeller and 0550320 spinner, Fig. 67A cowling, Fig. 71B baffles, 8406R oil cooler, carb-heat airbox, filter, and exhaust.",
+      "engineeringScope": "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 & 13; Lycoming PC-O-320-D2J & SI-1098Q; FAA TCDS P-910. Includes operating-cycle, layered exploded, and reassembly animations.",
+      "disclaimer": "Staging engineering preview for visual QA and collaborative dismantling exploration. Exploratory component hiding is not an approved maintenance procedure; paint, decals, and marked provisional geometry are illustrative.",
+      "thumbnail": "./thumbnails/c172p-o320-d2j-installation.png",
+      "thumbnailAsset": {
+        "file": "c172p-o320-d2j-installation.png",
+        "bytes": 168426,
+        "sha256": "2a3f4f567c910e8409b6a1938a31630033307fa84d60981d1987ac314a7aabb9",
+        "driveId": "1jsskE_RWmZ2iy6CYyZDS1AkEfu1LLvhe"
+      },
+      "sourcePath": "powerplants/c172p_17274010_lycoming_o320_d2j/",
+      "trackingIssues": [8, 11, 14, 15],
+      "productionTarget": "4212PistonEngine / c172p-o320-d2j",
+      "asset": {
+        "file": "c172p-17274010-installation-story.glb.gz",
+        "transferBytes": 10274500,
+        "decodedBytes": 17710068,
+        "sha256": "e4cffc2d10230c2c6b329b0f2f67ff7a286e47effefb61f69803b8f8a6efd48a",
+        "decodedSha256": "9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951",
+        "encoding": "gzip",
+        "driveId": "1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story.glb.gz"
+      },
+      "contract": {
+        "file": "c172p-17274010-installation-story-contract.json",
+        "bytes": 116224,
+        "sha256": "eb7378924b61ac8c007c2a9ffa812a9924c6e33ee56e330e267179c90d289549",
+        "driveId": "1aZ0PRikIKQcnpTUFQUP0EUEfQnKr3w_6",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-contract.json"
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.06-issue51",
+          "label": "Current Web Export (Meshopt .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 10274500,
+          "sha256": "e4cffc2d10230c2c6b329b0f2f67ff7a286e47effefb61f69803b8f8a6efd48a",
+          "driveId": "1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS",
+          "url": "https://drive.google.com/file/d/1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS/view",
+          "publicAccess": true,
+          "note": "744 solids with operating-cycle, exploded & reassembly clips."
+        },
+        {
+          "revision": "rev-2026.12.06-issue51",
+          "label": "Animated Study Contract JSON (4212.animated-study/v1)",
+          "format": "Contract JSON",
+          "bytes": 116224,
+          "sha256": "eb7378924b61ac8c007c2a9ffa812a9924c6e33ee56e330e267179c90d289549",
+          "driveId": "1aZ0PRikIKQcnpTUFQUP0EUEfQnKr3w_6",
+          "url": "https://drive.google.com/file/d/1aZ0PRikIKQcnpTUFQUP0EUEfQnKr3w_6/view",
+          "publicAccess": true,
+          "note": "Part catalogue and 8 system group mappings."
+        }
+      ],
+      "metrics": {
+        "nodeCount": 744,
+        "meshCount": 744,
+        "triangleCount": 1932940,
+        "materialCount": 173,
+        "textureCount": 0,
+        "partsCount": 744
+      },
+      "animations": [
+        {
+          "name": "operating-cycle",
+          "role": "operating",
+          "durationSec": 6,
+          "channels": 316
+        },
+        {
+          "name": "exploded",
+          "role": "exploded",
+          "durationSec": 48,
+          "channels": 902
+        },
+        {
+          "name": "reassembly",
+          "role": "reassembly",
+          "durationSec": 48,
+          "channels": 902
+        }
+      ],
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "present",
+        "complete": true
+      },
+      "defaultView": {
+        "azimuthDeg": 36,
+        "elevationDeg": 18,
+        "distanceScale": 2.4
+      }
+    },
+    {
+      "id": "lycoming-o320-d2j",
+      "name": "Lycoming O-320-D2J Engine",
+      "designation": "O-320-D2J · 160 HP Wide-Deck Carbureted",
+      "category": "Piston Engine",
+      "revision": "rev-2026.12.02-mz6222",
+      "status": "Validated",
+      "evidenceTier": "reconstructed",
+      "lastUpdated": "2026-12-02",
+      "featured": true,
+      "summary": "Four-cylinder horizontally opposed Lycoming O-320-D2J engine with 558 labelled solids, operating internal kinematics (crankshaft, connecting rods, pistons, camshaft, tappets, pushrods, rockers, valves), and photo-derived Electro MZ-6222 starter.",
+      "engineeringScope": "Lycoming PC-O-320-D2J, Operator's Manual 60297-30, SSP-1776-5 Chart G**, SI-1098Q. 66% spec claims documented/derived/measured; 6/6 MEDIS static gates passed (28/28 BOM, 0.00 mm³ pushrod/tappet overlap).",
+      "disclaimer": "Validated staging build with operating-cycle and exploded animations (reverse playback for reassembly). Tappet guide elevation remains unresolved in spec.py; not for airworthiness or maintenance certification.",
+      "thumbnail": "./thumbnails/lycoming-o320-d2j.png",
+      "thumbnailAsset": {
+        "file": "lycoming-o320-d2j.png",
+        "bytes": 219150,
+        "sha256": "2ae2072cc4d294ef98fc6df6c8180ac55c0b6f6aad179811c67a81498bb57eb7",
+        "driveId": "1NDDS4wI7QbtAgMOpFOf-uG3urAiwWCZe"
+      },
+      "sourcePath": "engines/lycoming_o320_d2j/",
+      "trackingIssues": [3, 4, 7],
+      "productionTarget": "4212PistonEngine / lycoming-o320-d2j",
+      "asset": {
+        "file": "lycoming-o320-d2j-operating-internals.glb.gz",
+        "transferBytes": 5309333,
+        "decodedBytes": 9110116,
+        "sha256": "733ab73a617a5b37778bf567823074c846b9f7f9b245796a176e4dd8fa71abf0",
+        "decodedSha256": "9926446406cf0040b8e51c6424bc48613684d2cbe6c8a26584cb94c2e155bb80",
+        "encoding": "gzip",
+        "driveId": "1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals.glb.gz"
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.02-mz6222",
+          "label": "Current Web Export with MZ-6222 Starter (Meshopt .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 5309333,
+          "sha256": "733ab73a617a5b37778bf567823074c846b9f7f9b245796a176e4dd8fa71abf0",
+          "driveId": "1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H",
+          "url": "https://drive.google.com/file/d/1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H/view",
+          "publicAccess": true,
+          "note": "558 solids with operating-cycle and exploded clips."
+        },
+        {
+          "revision": "rev-2026.12.02-baseline",
+          "label": "Previous Revision — Pre-MZ-6222 Starter Baseline (.glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 5246992,
+          "sha256": "9e5cc9eb4a5c3e7d3a673c528453f6e3bcee243dda476cbad7fe00db8368efa0",
+          "driveId": "1UmtfmQO1nEo-0Y6NM1VGwgTH4mzhSNVG",
+          "url": "https://drive.google.com/file/d/1UmtfmQO1nEo-0Y6NM1VGwgTH4mzhSNVG/view",
+          "publicAccess": true,
+          "note": "554 solids, 6/6 MEDIS static gates passed (archived on Google Drive)."
+        }
+      ],
+      "metrics": {
+        "nodeCount": 558,
+        "meshCount": 563,
+        "triangleCount": 990605,
+        "materialCount": 299,
+        "textureCount": 0,
+        "partsCount": 558
+      },
+      "animations": [
+        {
+          "name": "operating-cycle",
+          "role": "operating",
+          "durationSec": 8,
+          "channels": 170
+        },
+        {
+          "name": "exploded",
+          "role": "exploded",
+          "durationSec": 6,
+          "channels": 546
+        },
+        {
+          "name": "reassembly (reverse)",
+          "role": "reassembly",
+          "durationSec": 6,
+          "reverseOf": "exploded"
+        }
+      ],
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "reverse",
+        "complete": true
+      },
+      "defaultView": {
+        "azimuthDeg": 42,
+        "elevationDeg": 22,
+        "distanceScale": 2.45
+      }
+    },
+    {
+      "id": "lycoming-io320-b1a",
+      "name": "Lycoming IO-320-B1A Engine",
+      "designation": "IO-320-B1A · Fuel-Injected (PA-30 9525 Spec)",
+      "category": "Piston Engine",
+      "revision": "rev-2026.12.01-meshopt",
+      "status": "Under Review",
+      "evidenceTier": "reconstructed",
+      "lastUpdated": "2026-12-01",
+      "featured": false,
+      "summary": "Fuel-injected Lycoming IO-320-B1A engine configured with the Piper PA-30 9525 accessory suite: RSA-5AD1 fuel servo, flow divider, stainless injector lines, dual magnetos, propeller governor, and crankcase reference finish.",
+      "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Lossless meshopt pack (26.1 MB raw -> 5.77 MB gzip transfer) preserving all 239 individual part nodes.",
+      "disclaimer": "Packaging and visual study under engineering review. Operating, exploded, and reassembly clips are not yet baked for this configuration; starter envelope remains provisional.",
+      "thumbnail": "./thumbnails/lycoming-io320-b1a.png",
+      "thumbnailAsset": {
+        "file": "lycoming-io320-b1a.png",
+        "bytes": 236620,
+        "sha256": "b58b487b25adaf0eed6fb7285513fa7dface213d9bac9fcdbdc5e6eec158998d",
+        "driveId": "1A_MIyx6AAmawvv9sfuUzzBXQ8-f_ZSyg"
+      },
+      "sourcePath": "engines/lycoming_io320_b1a/",
+      "trackingIssues": [3, 4, 6, 7],
+      "productionTarget": "4212PistonEngine / lycoming-io320-b1a",
+      "asset": {
+        "file": "lycoming-io320-b1a-pa30.glb.gz",
+        "transferBytes": 5772068,
+        "decodedBytes": 9438760,
+        "sha256": "953ac9586c57a4d791d6b59912aef2abde4ddebd5a15ef33de76a9c8caff8f39",
+        "decodedSha256": "13cc41120746bb2c3aa94aa77b6c6ab1152f4f5a197fc0fc65ae7d5a3e1218d0",
+        "encoding": "gzip",
+        "driveId": "11SfBe31qZQzp6h8n4aCaFVbUBFj7_Wo3",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-io320-b1a-pa30.glb.gz"
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.01-meshopt",
+          "label": "Current Web Export (Meshopt .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 5772068,
+          "sha256": "953ac9586c57a4d791d6b59912aef2abde4ddebd5a15ef33de76a9c8caff8f39",
+          "driveId": "11SfBe31qZQzp6h8n4aCaFVbUBFj7_Wo3",
+          "url": "https://drive.google.com/file/d/11SfBe31qZQzp6h8n4aCaFVbUBFj7_Wo3/view",
+          "publicAccess": true,
+          "note": "Lossless meshopt export of 239 individual part nodes."
+        }
+      ],
+      "metrics": {
+        "nodeCount": 239,
+        "meshCount": 239,
+        "triangleCount": 1055031,
+        "materialCount": 35,
+        "textureCount": 0,
+        "partsCount": 239
+      },
+      "animations": [],
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "defaultView": {
+        "azimuthDeg": 40,
+        "elevationDeg": 20,
+        "distanceScale": 2.45
+      }
+    },
+    {
+      "id": "pa30-io320-b1a-left",
+      "name": "Piper PA-30 Left Powerplant Study",
+      "designation": "PA-30 Twin Comanche (S/N 30-1231) · Left IO-320-B1A",
+      "category": "Powerplant Installation",
+      "revision": "rev-2026.12.01-meshopt",
+      "status": "Experimental",
+      "evidenceTier": "illustrative",
+      "lastUpdated": "2026-12-01",
+      "featured": false,
+      "summary": "Firewall-forward powerplant packaging study of the left Lycoming IO-320-B1A installation inside a Piper PA-30 Twin Comanche nacelle (320 labelled solids including nacelle envelope, ducting, mounts, and accessories).",
+      "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Lossless meshopt pack (28.2 MB raw -> 6.25 MB gzip transfer).",
+      "disclaimer": "Experimental study model. Cowl, firewall, ducts, and Type 2 (18 deg) dynafocal mount supports remain in active redesign under issues #9 and #10; illustrative geometry only.",
+      "thumbnail": "./thumbnails/pa30-io320-b1a-left.png",
+      "thumbnailAsset": {
+        "file": "pa30-io320-b1a-left.png",
+        "bytes": 129282,
+        "sha256": "b3a185fbdc0af8ee410af5839e4253d6d7076418c4d356087d4cc57ed5d437a2",
+        "driveId": "1En3esD7i9d5Qro0f2zdLQJCMYGgv44lv"
+      },
+      "sourcePath": "powerplants/pa30_30_1231_left_lycoming_io320_b1a/",
+      "trackingIssues": [5, 9, 10],
+      "productionTarget": "4212PistonEngine / pa30-io320-b1a-left",
+      "asset": {
+        "file": "pa30-io320-b1a-left-powerplant.glb.gz",
+        "transferBytes": 6247217,
+        "decodedBytes": 10229596,
+        "sha256": "0cd2ff58d191210a47d0867e05490795ec356a24f15e5fe0f20b3e475a3176f1",
+        "decodedSha256": "6af0a4375e4d8a97583d00832c94a679a658a577b8f62301695351dfef19dfc5",
+        "encoding": "gzip",
+        "driveId": "14nHJHQydpAHH-RVMNciOkkwewvDVqP4G",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/pa30-io320-b1a-left-powerplant.glb.gz"
+      },
+      "archives": [
+        {
+          "revision": "rev-2026.12.01-meshopt",
+          "label": "Current Web Export (Meshopt .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 6247217,
+          "sha256": "0cd2ff58d191210a47d0867e05490795ec356a24f15e5fe0f20b3e475a3176f1",
+          "driveId": "14nHJHQydpAHH-RVMNciOkkwewvDVqP4G",
+          "url": "https://drive.google.com/file/d/14nHJHQydpAHH-RVMNciOkkwewvDVqP4G/view",
+          "publicAccess": true,
+          "note": "Experimental left nacelle packaging study (320 solids)."
+        }
+      ],
+      "metrics": {
+        "nodeCount": 320,
+        "meshCount": 320,
+        "triangleCount": 1139378,
+        "materialCount": 54,
+        "textureCount": 0,
+        "partsCount": 320
+      },
+      "animations": [],
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "defaultView": {
+        "azimuthDeg": 34,
+        "elevationDeg": 18,
+        "distanceScale": 2.45
+      }
+    },
+    {
+      "id": "bendix-s20-magneto-cutaway",
+      "name": "Bendix S-20 Magneto Cutaway",
+      "designation": "Bendix S4LN-21 · P/N 10-51360-37 (v0.2.0)",
+      "category": "Accessory Component",
+      "revision": "v0.2.0-meshopt",
+      "status": "Under Review",
+      "evidenceTier": "reconstructed",
+      "lastUpdated": "2026-12-01",
+      "featured": false,
+      "summary": "Sectioned internal cutaway of the Bendix S-20 (S4LN-21) high-tension aircraft magneto exposing the rotating magnet, ignition coil, distributor gear, breaker cam, impulse coupling, and PC-303 Figure 24 internal hardware.",
+      "engineeringScope": "Lycoming PC-303 Fig. 24 (pp. 4-3 to 4-6), component variant bendix:10-51360-37 release 0.2.0. Section-cut faces marked in cutaway red (#c62828) and grouped with host part boundaries.",
+      "disclaimer": "Educational component cutaway under review. 16 recorded static overlap pairs and provisional slotted mounting flange; glTF operating/exploded clips pending for full MEDIS release completeness.",
+      "thumbnail": "./thumbnails/bendix-s20-magneto-cutaway.png",
+      "thumbnailAsset": {
+        "file": "bendix-s20-magneto-cutaway.png",
+        "bytes": 123838,
+        "sha256": "3cd41009b84ccf26ed6036e8f02dde81e9023493fc3881352a75805b80a5da4e",
+        "driveId": "1rdzhmyacasDBcSb8QuEOY8ZBr1D1NRAC"
+      },
+      "sourcePath": "components/magnetos/bendix/s20/10-51360-37/",
+      "trackingIssues": [],
+      "productionTarget": "4212PistonEngine / bendix-s20-magneto",
+      "asset": {
+        "file": "bendix-s20-magneto-cutaway.glb.gz",
+        "transferBytes": 1157867,
+        "decodedBytes": 2807960,
+        "sha256": "f86f1990761850983a9f763445e3ff07d40eb0e15ebb886c2a76af3054bc41bb",
+        "decodedSha256": "1338281d751c0aeb6a4ea7cbae2d82f3f79ab04b0e376583c521893021f92d01",
+        "encoding": "gzip",
+        "driveId": "11BnmlqG1hmAR9fElYNm1i5B107Lp9C4h",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-cutaway.glb.gz"
+      },
+      "archives": [
+        {
+          "revision": "v0.2.0-meshopt",
+          "label": "Current Cutaway Web Export (Meshopt .glb.gz)",
+          "format": "GLB.gz",
+          "bytes": 1157867,
+          "sha256": "f86f1990761850983a9f763445e3ff07d40eb0e15ebb886c2a76af3054bc41bb",
+          "driveId": "11BnmlqG1hmAR9fElYNm1i5B107Lp9C4h",
+          "url": "https://drive.google.com/file/d/11BnmlqG1hmAR9fElYNm1i5B107Lp9C4h/view",
+          "publicAccess": true,
+          "note": "Sectioned v0.2.0 cutaway compressed from 5.33 MB raw."
+        }
+      ],
+      "metrics": {
+        "nodeCount": 87,
+        "meshCount": 83,
+        "triangleCount": 219594,
+        "materialCount": 10,
+        "textureCount": 0,
+        "partsCount": 56
+      },
+      "animations": [],
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "defaultView": {
+        "azimuthDeg": 45,
+        "elevationDeg": 20,
+        "distanceScale": 2.3
+      }
+    }
+  ]
+}

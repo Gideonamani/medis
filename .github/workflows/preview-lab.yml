@@ -1,0 +1,118 @@
+name: Deploy MEDIS 3D Model Preview Lab (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preview-lab/**'
+      - '.github/workflows/preview-lab.yml'
+  pull_request:
+    paths:
+      - 'preview-lab/**'
+      - '.github/workflows/preview-lab.yml'
+  workflow_dispatch:
+    inputs:
+      asset_mirror_url:
+        description: 'Optional override asset mirror base URL (e.g., Cloudflare R2 bucket URL)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-preview-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Validate, fetch verified Drive assets & build Preview Lab
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enforce zero CAD, GLB, or Preview Lab media binaries in Git
+        run: |
+          BAD=$(git ls-files | grep -E '\.(glb|glb\.gz|glb\.xz|gltf|step|stp|stl|3mf|mp4)$|^preview-lab/public/(assets/models|thumbnails)/' || true)
+          if [ -n "$BAD" ]; then
+            echo "ERROR: Binary CAD/model or Preview Lab media files must live on Google Drive, never in Git:"
+            echo "$BAD"
+            exit 1
+          fi
+          echo "OK: Repository is free of tracked CAD/GLB/media binaries."
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: preview-lab/package-lock.json
+
+      - name: Install Preview Lab dependencies
+        working-directory: preview-lab
+        run: npm ci
+
+      - name: Validate registries, size budgets & run unit tests
+        working-directory: preview-lab
+        run: npm test
+
+      - name: Type-check TypeScript
+        working-directory: preview-lab
+        run: npm run lint
+
+      - name: Restore cached Preview Lab Drive assets & thumbnails
+        uses: actions/cache@v4
+        with:
+          path: |
+            preview-lab/public/assets/models
+            preview-lab/public/thumbnails
+          key: preview-lab-assets-${{ hashFiles('preview-lab/registry/models.json') }}
+
+      - name: Fetch and SHA-256 verify latest models & thumbnails from Google Drive
+        working-directory: preview-lab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MEDIS_ASSET_MIRROR_URL: ${{ inputs.asset_mirror_url || vars.MEDIS_ASSET_MIRROR_URL || '' }}
+        run: node scripts/fetch-assets.mjs --max-total-mb 100
+
+      - name: Build static Preview Lab distribution
+        working-directory: preview-lab
+        env:
+          PREVIEW_LAB_BASE: './'
+        run: npm run build
+
+      - name: Enforce tight GitHub Pages artifact size ceiling (< 120 MB)
+        working-directory: preview-lab
+        run: |
+          TOTAL_BYTES=$(du -sb dist | cut -f1)
+          TOTAL_MB=$(awk "BEGIN { printf \"%.2f\", $TOTAL_BYTES / 1048576 }")
+          echo "Built preview-lab/dist total size: ${TOTAL_MB} MB"
+          if [ "$TOTAL_BYTES" -gt 125829120 ]; then
+            echo "ERROR: Preview Lab Pages artifact (${TOTAL_MB} MB) exceeds 120 MB safety ceiling."
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-lab/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

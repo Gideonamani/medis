@@ -5,12 +5,16 @@
 /3MF/
 /DXF/
 *.glb
+*.glb.gz
+*.glb.xz
 *.gltf
 *.step
 *.stp
 *.stl
 *.3mf
 *.xbf
+preview-lab/public/assets/models/
+preview-lab/public/thumbnails/
 
 # Downloaded reference images & manuals (stored in Google Drive)
 research_assets/

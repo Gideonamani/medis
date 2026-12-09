@@ -1,0 +1,85 @@
+# MEDIS — Interactive 3D Model Preview Lab
+
+A lightweight, modular, responsive GitHub Pages web application for staging, inspecting, progressively dismantling, and reviewing MEDIS-generated 3D engineering models before they are formally validated and released to [4212PistonEngine](https://gideonamani.github.io/4212PistonEngine/).
+
+> **Model once. Explore freely. Question intelligently. Improve collaboratively.**
+
+## What This App Provides
+
+1. **3D Model Library (`#/library`)** — Machine-readable catalog (`registry/models.json`) with category/status filters (`Experimental`, `Under Review`, `Validated`, `Released`), transfer/decoded sizes, revision IDs, MEDIS completeness indicators (`operating` / `exploded` / `reassembly`), and real 3D preview thumbnails.
+2. **Development & Release Pipeline Dashboard (`#/pipeline`)** — Tracks every 3D model in development (`registry/pipeline.json`) across the 7 MEDIS release stages, showing completed milestones, remaining work, active blockers, completeness gates, and direct links to GitHub Issues.
+3. **Interactive 3D Inspection Viewer (`#/viewer/<id>`)** — Nearly full-screen Three.js viewport with desktop & mobile gestures, single-click selection, double-click progressive component hiding, reversible undo/redo visibility history, 3-level engineering selection (`Part` / `Subassembly` / `System`), Solid / X-Ray / Wireframe / Isolate modes, Perspective & Orthographic cameras, 6 preset engineering views, X/Y/Z clipping planes, baked animation playback, live performance diagnostics, shareable `medis.scene-state/v1` URLs, PNG screenshot capture, and zero-secret GitHub Issue feedback drafts.
+
+---
+
+## Local Setup & Development
+
+Requires Node.js 22+.
+
+```bash
+cd preview-lab
+npm ci
+
+# Fetch and SHA-256-verify the staged .glb.gz models into public/assets/models/ (gitignored)
+npm run fetch:assets
+
+# Validate registries and run unit tests
+npm test
+
+# Start local dev server (http://localhost:5173)
+npm run dev
+```
+
+To test the exact production build (as deployed to GitHub Pages):
+
+```bash
+npm run build
+npm run preview
+```
+
+---
+
+## Registering a New or Revised Model
+
+Adding a newly generated model requires **zero changes to viewer code** and **zero binary/media commits to Git**:
+
+1. **Optimize & compress the exported GLB** using MEDIS's lossless Meshopt pipeline (preserves all node names, hierarchy, and animations):
+   ```bash
+   node tools/web-export/optimize_model.mjs \
+     path/to/raw_model.glb \
+     path/to/model.web.glb \
+     --gzip path/to/model.web.glb.gz
+   ```
+   Ensure the model fits the MEDIS web budget (`<= 16 MiB` transfer `.glb.gz`, `<= 40 MiB` decoded `.glb`).
+2. **Archive the `.glb.gz`, optional contract JSON, and rendered thumbnail PNG on Google Drive** under `MEDIS/Web_Releases/<release-id>/` (shared read-only for public teaching/preview exports). Move any superseded revision into the model's `archives[]` array so students can still download previous versions directly from Google Drive.
+3. **Update `preview-lab/registry/models.json`** with the new revision's `driveId`, `transferBytes`, `decodedBytes`, `sha256`, `thumbnailAsset`, `archives`, `metrics`, `animations`, and `completeness`.
+4. **Update `preview-lab/registry/pipeline.json`** to record completed milestones and remaining tasks for the Development Dashboard.
+5. **Validate**:
+   ```bash
+   cd preview-lab
+   npm run validate:registry
+   npm run fetch:assets
+   npm test
+   ```
+
+---
+
+## GitHub Pages Deployment, Zero-Media Git Policy & Asset Caps
+
+- **Zero binaries or media in Git:** `.gitignore` ignores `*.glb`, `*.glb.gz`, `*.glb.xz`, `preview-lab/public/assets/models/`, and `preview-lab/public/thumbnails/`. CI ([`.github/workflows/preview-lab.yml`](../.github/workflows/preview-lab.yml)) enforces this with an automated tracked-file check — Git holds strictly code, JSON manifests, and Markdown docs.
+- **Google Drive is the permanent archive of record:** Every current and historical `.glb.gz`, native CAD/STEP archive, thumbnail, and PR checkpoint image lives on Google Drive. During GitHub Pages builds, `scripts/fetch-assets.mjs` downloads **only the latest active model pack + thumbnails** from Google Drive into the ephemeral Pages artifact (`actions/upload-pages-artifact` + `actions/deploy-pages`), verifying exact byte sizes and SHA-256 hashes.
+- **Hard size caps:** `validate-registry.mjs` and CI enforce **`<= 16 MiB` per model** (`.glb.gz`), **`<= 40 MiB` decoded**, and **`<= 100 MiB` total active pack** (`<= 120 MB` built `dist/`). Today's 5-model pack + 5 thumbnails is **28.4 MB** total.
+- **No accumulating GitHub Releases:** [`.github/workflows/stage-preview-assets.yml`](../.github/workflows/stage-preview-assets.yml) (`workflow_dispatch`, optional) maintains **one single rolling tag (`preview-latest`)** that prunes retired assets and overwrites in place, so old GLBs never accumulate on GitHub.
+- **PR checkpoint images on Google Drive (for `#12`):** Upload before/after/diff PNG sheets to Google Drive, commit only a small JSON checkpoint record (Drive IDs + SHA-256), and embed public Drive thumbnails in PR Markdown (`https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w1600`) with zero media stored in Git.
+- **One-time repository setting:** In GitHub → **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**. The site publishes at `https://gideonamani.github.io/medis/`.
+- **Future Cloudflare R2 / CDN migration:** Set `assetBaseUrl` in `registry/models.json` or `MEDIS_ASSET_MIRROR_URL` in repository variables — no viewer code changes needed.
+
+---
+
+## Documentation
+
+- [Repository Assessment & Architecture](../docs/preview-lab/ARCHITECTURE_AND_ASSESSMENT.md)
+- [Desktop & Mobile Gesture Specification](../docs/preview-lab/GESTURES_AND_INTERACTION.md)
+- [Performance Assessment & Measurements](../docs/preview-lab/PERFORMANCE_ASSESSMENT.md)
+- [Testing & Validation Checklist](../docs/preview-lab/TESTING_CHECKLIST.md)
+- [JSON Schemas](./registry/schema/) (`preview-registry.v1`, `dev-pipeline.v1`, `scene-state.v1`, `release-handoff.v1`)

@@ -1,0 +1,25 @@
+{
+  "name": "medis-preview-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MEDIS Interactive 3D Model Preview Lab and Development Pipeline Dashboard",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "lint": "tsc --noEmit",
+    "validate:registry": "node scripts/validate-registry.mjs",
+    "fetch:assets": "node scripts/fetch-assets.mjs",
+    "test": "node scripts/validate-registry.mjs && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/three": "^0.186.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.5"
+  }
+}

@@ -1,0 +1,714 @@
+{
+  "schema": "medis.dev-pipeline/v1",
+  "updatedAt": "2026-12-09T08:00:00Z",
+  "repository": "Gideonamani/medis",
+  "workflowStages": [
+    "Research & Spec",
+    "Parametric CAD",
+    "Static Visual Freeze",
+    "Interference & Clearance QA",
+    "Motion & Animation Baking",
+    "Preview Lab Review",
+    "4212PistonEngine Release"
+  ],
+  "models": [
+    {
+      "id": "c172p-o320-d2j-installation",
+      "name": "Cessna 172P Firewall-Forward Installation",
+      "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
+      "category": "Powerplant Installation",
+      "status": "Under Review",
+      "previewModelId": "c172p-o320-d2j-installation",
+      "currentStage": "Preview Lab Review",
+      "progressPercent": 78,
+      "lastUpdated": "2026-12-09",
+      "evidenceSummary": "Cessna P696-12 IPC Figs. 64/67A/68C/71B, D2065-3-13, Lycoming PC-O-320-D2J & SI-1098Q; 946 solids in latest static branch (744 solids in staged animated GLB).",
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "present",
+        "complete": true
+      },
+      "relatedIssues": [8, 11, 14, 15],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-12-03",
+          "summary": "Airframe & engine dossiers, POH equipment list, Fig. 64/67A/68C/71B extractions archived.",
+          "evidence": "powerplants/c172p_17274010_lycoming_o320_d2j/research/"
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "done",
+          "date": "2026-12-07",
+          "summary": "Core engine, McCauley propeller/spinner, cowling, baffles, oil cooler, firewall, Type 1 mount, battery bay, exhaust, SCAT ducts & plumbing modeled.",
+          "evidence": "946 valid solids across Part 1 & Part 2 assemblies"
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "in_progress",
+          "date": "2026-12-08",
+          "summary": "Sheets A–G reviewed; aerodynamic lofted cowling redesign (#14) and drain-tube / KA12 cable routing fix (#15 / PR #18) in progress.",
+          "issueNumber": 14
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Part 2 static overlaps cleared (0/14 matrices); resolving riser 2/4 vs oil-drain tubes, KA12 starter cable clearance (#15), and 18 explode-path hits (#11).",
+          "issueNumber": 15
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "done",
+          "date": "2026-12-06",
+          "summary": "Issue #51 story bake verified (operating-cycle 6s, exploded 48s, reassembly 48s; 0 verify_4212_export errors). Will re-bake after #14/#15/#11 merge.",
+          "evidence": "c172p-17274010-installation-story.verify4212.json"
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Staged in MEDIS Preview Lab for interactive progressive dismantling, routing QA, and student/reviewer feedback."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Pending final re-bake with lofted cowling, zero explode-path hits, and formal release descriptor verification."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "McCauley 1C160/DTM7557 propeller, spinner & animated front stack",
+          "category": "done",
+          "date": "2026-12-05",
+          "detail": "Verified against P696-12 Fig. 64 & SI-1098Q."
+        },
+        {
+          "title": "Firewall bulkhead, Type 1 dynafocal mount & 24V battery bay (148 solids, 0 overlaps)",
+          "category": "done",
+          "date": "2026-12-06"
+        },
+        {
+          "title": "Part 2 exhaust, SCAT cabin-heat ducts & oil/fuel plumbing static freeze",
+          "category": "done",
+          "date": "2026-12-07",
+          "detail": "64/64 Part 2 solids valid; 0 static overlaps across 14 clearance matrices."
+        },
+        {
+          "title": "Layered installation story GLB baked with 3 complete clips & study contract",
+          "category": "done",
+          "date": "2026-12-06",
+          "detail": "10.27 MB gzip transfer, 744 labelled solids, 8 system groups."
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Resolve riser 2/4 vs oil-drain tubes & KA12 starter cable clearance",
+          "category": "blocker",
+          "issueNumber": 15,
+          "detail": "Active draft PR #18 on branch claude/issue15-drain-tubes-ka12."
+        },
+        {
+          "title": "Redesign cowling as aerodynamic lofted fairing replacing provisional belly drop",
+          "category": "remaining",
+          "issueNumber": 14
+        },
+        {
+          "title": "Clear 18 explode-path collisions & promote firewall/mount checks to CI",
+          "category": "remaining",
+          "issueNumber": 11
+        },
+        {
+          "title": "Re-bake final 946-solid web GLB and publish release descriptor for 4212PistonEngine",
+          "category": "remaining"
+        }
+      ]
+    },
+    {
+      "id": "lycoming-o320-d2j",
+      "name": "Lycoming O-320-D2J Standalone Engine",
+      "designation": "O-320-D2J · 160 HP Wide-Deck",
+      "category": "Piston Engine",
+      "status": "Validated",
+      "previewModelId": "lycoming-o320-d2j",
+      "currentStage": "Preview Lab Review",
+      "progressPercent": 88,
+      "lastUpdated": "2026-12-09",
+      "evidenceSummary": "79 spec claims — 66% documented, derived, or measured (1 unresolved: tappet_guide_elevation). 6/6 MEDIS static gates passed.",
+      "completeness": {
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "reverse",
+        "complete": true
+      },
+      "relatedIssues": [3, 4, 7],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-11-28",
+          "summary": "6 Lycoming publications archived (PC-O-320-D2J, 60297-30, SSP-1776-5, SI-1098Q)."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "done",
+          "date": "2026-12-02",
+          "summary": "558 labelled solids including wide-deck cylinders, sump, carbureted induction, moving internals & MZ-6222 starter."
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "done",
+          "date": "2026-12-02",
+          "summary": "6-zone close-up visual audit & full-engine exploded QA sheet verified."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "done",
+          "date": "2026-12-02",
+          "summary": "6/6 MEDIS gates passed: 28/28 BOM, 554/554 grounded, 49/49 contacts, 0.00 mm³ pushrod/tappet overlap."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "done",
+          "date": "2026-12-02",
+          "summary": "operating-cycle (8s, 170 channels) and exploded (6s, 546 channels; reverse reassembly) baked & meshopt-packed (5.31 MB gzip)."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Available in Preview Lab for inspection before formal io320-engines-web-0.1.0 release sign-off."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Build formal release descriptor via scripts/release_descriptor.py and sync contract to 4212PistonEngine."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "All 6 MEDIS geometric & visual gates passed (0.00 mm³ pushrod/tappet overlap)",
+          "category": "done",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "Operating internal kinematics & exploded animation baked and verified",
+          "category": "done",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "Photo-derived Electro MZ-6222 starter integrated",
+          "category": "done",
+          "date": "2026-12-02"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Verify camshaft lobe timing angles against Lycoming timing source",
+          "category": "remaining",
+          "issueNumber": 4
+        },
+        {
+          "title": "Rebuild crankcase mount ears from bolt face outward (Type 1 30°)",
+          "category": "remaining",
+          "issueNumber": 7
+        },
+        {
+          "title": "Confirm forward crank-bay belly shape & resolve tappet_guide_elevation",
+          "category": "remaining",
+          "issueNumber": 3
+        },
+        {
+          "title": "Cut formal MEDIS release descriptor & publish to 4212PistonEngine",
+          "category": "remaining"
+        }
+      ]
+    },
+    {
+      "id": "lycoming-io320-b1a",
+      "name": "Lycoming IO-320-B1A Standalone Engine",
+      "designation": "IO-320-B1A · Fuel-Injected (PA-30 9525)",
+      "category": "Piston Engine",
+      "status": "Under Review",
+      "previewModelId": "lycoming-io320-b1a",
+      "currentStage": "Static Visual Freeze",
+      "progressPercent": 58,
+      "lastUpdated": "2026-12-09",
+      "evidenceSummary": "285 spec claims — 33% documented/derived/measured (23 research dossiers, 32 subassembly modules, 58 @model entrypoints).",
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [3, 4, 6, 7],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-11-25",
+          "summary": "23 component research dossiers covering crankcase, cylinders, RSA-5AD1 servo, flow divider, magnetos, governor, sump."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "done",
+          "date": "2026-12-01",
+          "summary": "32 subassembly modules & 8 assembly modules built; 239-part PA-30 reference-finish GLB exported."
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Meshopt-optimized (5.77 MB gzip) and staged in Preview Lab for visual review; crankcase mount ear study (#6/#7) pending."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "in_progress",
+          "summary": "Routing and accessory fit checks active in CI (`pa30-routes`, `build-oil-sump`); starter station unpinned."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake operating-cycle (moving internals), exploded, and reassembly clips required by MEDIS completeness policy."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Static assembly inspectable in Preview Lab; awaiting animated build."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Blocked until all 3 motion roles are baked and measured."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "23 research dossiers & 32 parametric subassembly modules built",
+          "category": "done",
+          "date": "2026-12-01"
+        },
+        {
+          "title": "Lossless meshopt web GLB generated (26.1 MB -> 5.77 MB gzip)",
+          "category": "done",
+          "date": "2026-12-09"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Rebuild Type 2 (18°) crankcase mount ears from bolt face outward",
+          "category": "remaining",
+          "issueNumber": 7
+        },
+        {
+          "title": "Bake operating-cycle, exploded, and reassembly clips",
+          "category": "blocker",
+          "detail": "Required by MEDIS Definition of Complete (AGENTS.md §6)."
+        },
+        {
+          "title": "Pin verified Electro MZ-6222 starter release to piper-pa30-9525 station",
+          "category": "remaining"
+        }
+      ]
+    },
+    {
+      "id": "pa30-io320-b1a-left",
+      "name": "Piper PA-30 Left Nacelle Powerplant",
+      "designation": "PA-30 (S/N 30-1231, N8121Y) · Left IO-320-B1A",
+      "category": "Powerplant Installation",
+      "status": "Experimental",
+      "previewModelId": "pa30-io320-b1a-left",
+      "currentStage": "Parametric CAD",
+      "progressPercent": 42,
+      "lastUpdated": "2026-12-09",
+      "evidenceSummary": "Hartzell propeller & 2-piece spinner verified against Piper photos & IPC (PR #59); Tiger Shark cowling & Type 2 mount truss in development.",
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [5, 9, 10],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-12-06",
+          "summary": "NASA/Wikimedia PA-30 reference photos, Piper 753-697 3-view, and spinner hardware photos archived."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "in_progress",
+          "date": "2026-12-06",
+          "summary": "Part 1 (Hartzell prop + spinner) complete; Part 2 (Tiger Shark cowling, baffles, exhaust, #9) & Part 3 (Type 2 18° mount truss & firewall, #10) remaining.",
+          "issueNumber": 9
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "remaining",
+          "summary": "Static review sheets required after Part 2 & Part 3 integration."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "remaining",
+          "summary": "Full nacelle clearance audit once mount truss and exhaust are installed."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake propeller operating spin, feathering study, and layered nacelle explosion."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Early packaging study staged in Preview Lab for visibility; clearly marked Experimental."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Pending Parts 2 & 3, static freeze, and animation completeness."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "Part 1: Hartzell 2-blade feathering propeller & Piper 2-piece spinner (PR #59 fixes)",
+          "category": "done",
+          "date": "2026-12-06"
+        },
+        {
+          "title": "Initial 320-part packaging study optimized (28.2 MB -> 6.25 MB gzip) for Preview Lab",
+          "category": "done",
+          "date": "2026-12-09"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Part 2: Tiger Shark cowling, aft nacelle pod, full baffles/oil cooler & airbox/exhaust",
+          "category": "remaining",
+          "issueNumber": 9
+        },
+        {
+          "title": "Part 3: Type 2 (18°) dynafocal mount truss, nacelle firewall & layered installation story",
+          "category": "remaining",
+          "issueNumber": 10
+        },
+        {
+          "title": "Replace illustrative dynafocal isolator stack with sourced Parker LORD geometry",
+          "category": "remaining",
+          "issueNumber": 5
+        }
+      ]
+    },
+    {
+      "id": "bendix-s20-magneto-cutaway",
+      "name": "Bendix S-20 (S4LN-21) Magneto",
+      "designation": "Component Variant · bendix:10-51360-37",
+      "category": "Accessory Component",
+      "status": "Under Review",
+      "previewModelId": "bendix-s20-magneto-cutaway",
+      "currentStage": "Interference & Clearance QA",
+      "progressPercent": 65,
+      "lastUpdated": "2026-12-09",
+      "evidenceSummary": "Lycoming PC-303 Fig. 24 crosswalk complete; release 0.2.0 refined cutaway staged (1.16 MB gzip).",
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-11-20",
+          "summary": "PC-303 Fig. 24 crosswalk & dossier 03 completed."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "done",
+          "date": "2026-12-01",
+          "summary": "v0.2.0 assembled & red-section cutaway exported with 83 meshes."
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "done",
+          "date": "2026-12-01",
+          "summary": "Figure 24 visual comparison & annotated QA sheets archived."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "in_progress",
+          "summary": "16 recorded static overlap pairs & provisional slotted mounting flange to resolve."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake glTF operating rotation (magnet, distributor gear, cam), exploded, and reassembly clips into web GLB."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "in_progress",
+          "date": "2026-12-09",
+          "summary": "Cutaway model live in Preview Lab with cutaway-face boundary grouping."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Awaiting baked glTF clips (io320-web-0.1.0 currently shows 0/3 clips)."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "PC-303 Fig. 24 crosswalk & v0.2.0 refined cutaway geometry",
+          "category": "done",
+          "date": "2026-12-01"
+        },
+        {
+          "title": "Lossless meshopt web GLB staged (5.33 MB -> 1.16 MB gzip)",
+          "category": "done",
+          "date": "2026-12-09"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Resolve 16 static overlap pairs & verify slotted dog-ear flange geometry",
+          "category": "remaining"
+        },
+        {
+          "title": "Bake glTF operating, exploded, and reassembly clips (currently Blender-only MP4)",
+          "category": "blocker"
+        }
+      ]
+    },
+    {
+      "id": "champion-slick-4373-magneto",
+      "name": "Champion Slick 4373 Magneto",
+      "designation": "Component Variant · champion:4373",
+      "category": "Accessory Component",
+      "status": "Experimental",
+      "currentStage": "Parametric CAD",
+      "progressPercent": 45,
+      "lastUpdated": "2026-12-01",
+      "evidenceSummary": "Champion L-1363J §11.2 identity verified; v0.1.0 assembled/cutaway/exploded GLBs archived on Drive.",
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-11-22",
+          "summary": "Champion L-1363J & dossier 02 completed."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "done",
+          "date": "2026-11-28",
+          "summary": "v0.1.0 assembled, cutaway, and exploded static GLBs exported."
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "in_progress",
+          "summary": "Review sheets archived; awaiting Preview Lab staging & mount verification."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "remaining",
+          "summary": "Pairwise interference check and mount interface verification pending."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake operating, exploded, and reassembly clips."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "remaining",
+          "summary": "Stage meshopt-optimized GLB in next preview-assets release."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Blocked until completeness clips and QA pass."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "Champion L-1363J specification & v0.1.0 static cutaway/exploded exports",
+          "category": "done",
+          "date": "2026-11-28"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Optimize & stage Slick 4373 cutaway in Preview Lab",
+          "category": "remaining"
+        },
+        {
+          "title": "Bake operating, exploded, and reassembly clips",
+          "category": "blocker"
+        }
+      ]
+    },
+    {
+      "id": "electro-mz6222-starter",
+      "name": "Electro MZ-6222 Lightweight Starter",
+      "designation": "Component Variant · electro:MZ-6222 (31A22470)",
+      "category": "Accessory Component",
+      "status": "Experimental",
+      "currentStage": "Research & Spec",
+      "progressPercent": 28,
+      "lastUpdated": "2026-12-02",
+      "evidenceSummary": "Catalog-only in components registry; 9-solid photo-derived draft study integrated into O-320-D2J.",
+      "completeness": {
+        "operating": "missing",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "in_progress",
+          "date": "2026-12-02",
+          "summary": "Lycoming PC-615-2C & Engine Finder 9525 identity recorded; mount/pinion/supply interfaces remain unresolved."
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "in_progress",
+          "summary": "Draft 9-solid photo-derived study exists in engines/lycoming_io320_b1a/subassemblies/mz_6222.py."
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "remaining",
+          "summary": "Promote from catalog_only to modeled component release once mount & pinion dimensions are verified."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "remaining",
+          "summary": "Verify starter ring-gear pinion engagement clearance."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake pinion engagement + exploded/reassembly clips."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "remaining",
+          "summary": "Pending standalone component export."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Pending promotion from catalog_only."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "Dossier 14 & draft 9-solid photo-derived geometry",
+          "category": "done",
+          "date": "2026-12-02"
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Resolve mount, pinion engagement, and terminal dimensions from hardware photos/specs",
+          "category": "blocker"
+        },
+        {
+          "title": "Promote from catalog_only to versioned component release",
+          "category": "remaining"
+        }
+      ]
+    },
+    {
+      "id": "engine-mounts-study",
+      "name": "Lycoming Engine Mounts Comparative Study",
+      "designation": "Cross-Engine Study · Conical vs Dynafocal Type 1 (30°) & Type 2 (18°)",
+      "category": "Subassembly",
+      "status": "Experimental",
+      "currentStage": "Research & Spec",
+      "progressPercent": 22,
+      "lastUpdated": "2026-12-08",
+      "evidenceSummary": "Lycoming SSP-110-3 & Operator Manual Figs. 7-5/7-6/7-7 archived; 3 research documents completed.",
+      "completeness": {
+        "operating": "waived",
+        "exploded": "missing",
+        "reassembly": "missing",
+        "complete": false
+      },
+      "relatedIssues": [5, 6, 7],
+      "milestones": [
+        {
+          "stage": "Research & Spec",
+          "state": "done",
+          "date": "2026-12-08",
+          "summary": "3 research notes & 250-dpi figure crops archived for conical, Type 1, Type 2, and bed mounts.",
+          "issueNumber": 6
+        },
+        {
+          "stage": "Parametric CAD",
+          "state": "remaining",
+          "summary": "Rebuild crankcase rear mount ears from the bolt face outward across all 3 mount families (#7).",
+          "issueNumber": 7
+        },
+        {
+          "stage": "Static Visual Freeze",
+          "state": "remaining",
+          "summary": "Side-by-side comparison renders against Figs. 7-5, 7-6, 7-7."
+        },
+        {
+          "stage": "Interference & Clearance QA",
+          "state": "remaining",
+          "summary": "Verify isolator stack & mount-ring bolt clearance (#5)."
+        },
+        {
+          "stage": "Motion & Animation Baking",
+          "state": "remaining",
+          "summary": "Bake isolator stack exploded/reassembly comparison (operating motion waived for static structural mount)."
+        },
+        {
+          "stage": "Preview Lab Review",
+          "state": "remaining",
+          "summary": "Stage comparative study exemplar GLBs in Preview Lab."
+        },
+        {
+          "stage": "4212PistonEngine Release",
+          "state": "remaining",
+          "summary": "Target for 4212PistonEngine#148 comparative mounts module."
+        }
+      ],
+      "completedItems": [
+        {
+          "title": "Comparative research dossiers (01–03) & Lycoming figure crops archived",
+          "category": "done",
+          "date": "2026-12-08",
+          "issueNumber": 6
+        }
+      ],
+      "remainingItems": [
+        {
+          "title": "Build parametric conical, Type 1 (30°), and Type 2 (18°) crankcase ear exemplars",
+          "category": "remaining",
+          "issueNumber": 7
+        },
+        {
+          "title": "Replace illustrative dynafocal isolator stacks with sourced geometry",
+          "category": "remaining",
+          "issueNumber": 5
+        }
+      ]
+    }
+  ]
+}
