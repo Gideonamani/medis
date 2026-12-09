@@ -2,7 +2,7 @@
   "schema": "medis.study/v0",
   "id": "engine-mounts",
   "title": "Engine mount types and how a crankcase carries them",
-  "issue": "https://github.com/Gideonamani/lycoming-io320-ttc/issues/35",
+  "issue": "https://github.com/Gideonamani/medis/issues/6",
   "status": "research",
   "question": "What mount types do Lycoming flat engines use, what features does each put on the crankcase, and how should those features be modelled so they read correctly and stay driven by evidence?",
   "types": [

@@ -33,5 +33,5 @@ Lycoming_IO-320/
    - Bind the release in `docs/drive-asset-manifest.json` (the old file goes to `previous_web_releases`), `web/<model>-contract.json` and `src/data/models.json` (Drive ID, sizes, `?v=`, counts).
    - **Refresh the model's Explore gallery preview:** `node scripts/render_model_preview.mjs <model-id> --record`. Look at the result before committing. A menu tile that still shows the previous model is a defect: `scripts/test_thumbnails.mjs` fails until the preview's recorded `model_version` matches the registry.
    - Run that repository's checks (`npm run lint`, `npm test`, `npm run build`, and e2e; `npm run e2e:models` locally for a model change, the full matrix in CI).
-   - Link the matching lycoming-io320-ttc pull request in the title or description (shared release records change in the open).
+   - Link the matching medis pull request in the title or description (shared release records change in the open).
    - Update the current-release link in the relevant workflow notes when the viewer release lands. Label older instructions or artifacts as superseded and point to the replacement.

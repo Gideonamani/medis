@@ -1,8 +1,10 @@
-# Engineering & Repository Standards (`lycoming-io320-ttc`)
+# Engineering & Repository Standards (`medis`)
 
 This repository holds parametric `text-to-cad` (`build123d` / OpenCASCADE) engine models, evidence-tagged specifications, research dossiers, verification scripts, and custom workflow skills. It is designed to scale across multiple reciprocating and aircraft engine families and subassemblies.
 
-It is also the home of **MEDIS**, the Mechanical Engineering Design Intelligence System: the general tools, skills, checks and release records that understand, change and create mechanical designs, with the Lycoming engines as their first project. The original MEDIS repository (`EngineReverseEngineering_MEDIS`) lived on a local machine that was lost; none of its scripts or documents survived. What it did is being recreated here, so a reference to it elsewhere describes how earlier models were made, not a tool that can be run.
+This is the home of **MEDIS**, the Mechanical Engineering Design Intelligence System: the general tools, skills, checks and release records that understand, change and create mechanical designs, with the Lycoming engines as their first project. The original MEDIS repository (`EngineReverseEngineering_MEDIS`) lived on a local machine that was lost; none of its scripts or documents survived. What it did is being recreated here, so a reference to it elsewhere describes how earlier models were made, not a tool that can be run.
+
+This repository is public. It continues the private [lycoming-io320-ttc](https://github.com/Gideonamani/lycoming-io320-ttc) repository, now a read-only archive, with the full history carried over and personal contact details removed. Issues still open there were carried over (medis #3–#15). Links to `lycoming-io320-ttc` issues and pull requests in older documents are historical records that only the owner can open: do not rewrite them, and never open new work there. Never commit personal contact details; use the GitHub noreply address in commits.
 
 ## Core Principles
 

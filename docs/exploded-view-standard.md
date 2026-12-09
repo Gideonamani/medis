@@ -1,6 +1,6 @@
 # MEDIS Exploded-View & Single-Clip Reassembly Standard (Option B)
 
-> **Status**: Adopted design standard for MEDIS (`lycoming-io320-ttc`) and the `4212PistonEngine` viewer. Implementation is scheduled for **Phase 3 (Web Export, Motion Baking & Completeness Gate)** alongside the linked cross-repo contract PR (`4212.animated-study/v1` + `releases/completeness.json`).
+> **Status**: Adopted design standard for MEDIS (`medis`) and the `4212PistonEngine` viewer. Implementation is scheduled for **Phase 3 (Web Export, Motion Baking & Completeness Gate)** alongside the linked cross-repo contract PR (`4212.animated-study/v1` + `releases/completeness.json`).
 
 ---
 
@@ -9,7 +9,7 @@
 Baked glTF animations in web GLBs shall carry **one** separation clip (`exploded`) instead of duplicating all keyframe tracks in reverse for `reassembly`:
 
 - **Why**: `reassembly` is the exact time-reversal of `exploded`. Duplicating tracks doubles explode/reassembly keyframe buffer size and bake time with zero new geometric information.
-- **Contract Pattern** (`4212.animated-study/v1`, to be updated in linked PRs across `lycoming-io320-ttc` and `4212PistonEngine`):
+- **Contract Pattern** (`4212.animated-study/v1`, to be updated in linked PRs across `medis` and `4212PistonEngine`):
   - The GLB bakes `exploded` (`progress: 0` = Assembled → `progress: 100` = Fully apart).
   - The contract lists `reassembly` with `"clip": "exploded", "reverse": true` and reversed stage labels (`100 → 0`).
   - `animatedStudyAdapter.ts` evaluates `reverse: true` motions at `t = ((100 - progress) / 100) * clip.duration` (matching the existing `reverse: true` pattern in `cylinderAdapter.ts`).
@@ -61,5 +61,5 @@ Before a baked exploded clip can pass QA:
 - **Phase 2 (Current Next Step — Hardware Fidelity)**: Ensure every newly built O-320-D2J part (`LW-10828` sump, `LW-13353` gasket, `MA-4SPA` carb, Slick `4251` magnetos, bracketed alternator, flanged intake runners, oil drainbacks, clamped harness) is exported as a **separate, uniquely labelled solid** with a clean physical mating axis—no fused multi-part blobs.
 - **Phase 3 (Web Export, Plumbing & Completeness Gate)**:
   1. Implement the shared MEDIS Explode Solver (`core/explode_solver.py`) and collision auditor (`scripts/check_exploded_motion.py`).
-  2. Open linked cross-repo PRs in `lycoming-io320-ttc` and `4212PistonEngine` adopting single-clip `exploded` + `reverse: true` reassembly in `4212.animated-study/v1` and `releases/completeness.json`.
+  2. Open linked cross-repo PRs in `medis` and `4212PistonEngine` adopting single-clip `exploded` + `reverse: true` reassembly in `4212.animated-study/v1` and `releases/completeness.json`.
   3. Apply Option B first to the standalone **O-320-D2J** and **IO-320-B1A** web exports, then reuse across all follow-on engines (O-360, IO-540, Continental).
