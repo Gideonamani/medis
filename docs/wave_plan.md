@@ -1,4 +1,4 @@
-# Wave-Based Engineering Execution Plan (`lycoming-io320-ttc`)
+# Wave-Based Engineering Execution Plan (`medis`)
 
 This repository uses **Wave Execution**: independent subassemblies sharing locked interface contracts (`spec.py` + `interfaces.py`) are researched, sculpted, and verified **in parallel**, separated by strict **Integration & Visual-QA Gates**.
 

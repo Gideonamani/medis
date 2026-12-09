@@ -1,4 +1,4 @@
-# Top-level CAD toolchain for lycoming-io320-ttc: the one line that decides which cad, build123d and OCP everyone uses.
+# Top-level CAD toolchain for medis: the one line that decides which cad, build123d and OCP everyone uses.
 # cad 0.11.20 resolves build123d 0.13.0 and cadquery-ocp-novtk 8.0.1.1 (see requirements.lock).
 #
 # To change it, edit this file, regenerate the lock, and run `python scripts/ci_checks.py` before opening a PR:
