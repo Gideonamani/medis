@@ -1,0 +1,748 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type {
+  AnimationPlaybackState,
+  ProjectionMode,
+  SectionPlaneState,
+} from '../types/scene-state.ts';
+import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
+import { disposeObject3D } from '../assets/model-loader.ts';
+
+export interface SceneManagerOptions {
+  container: HTMLElement;
+  onDiagnostics?: (diag: PerformanceDiagnostics) => void;
+  onCameraSettled?: () => void;
+  onAnimationTime?: (time: number, duration: number) => void;
+}
+
+interface CameraTransition {
+  startPos: THREE.Vector3;
+  endPos: THREE.Vector3;
+  startTarget: THREE.Vector3;
+  endTarget: THREE.Vector3;
+  startTime: number;
+  durationMs: number;
+}
+
+function detectQualityTier(): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
+  const isTouch =
+    typeof window !== 'undefined' &&
+    ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency ?? 4 : 4;
+  const mem =
+    typeof navigator !== 'undefined'
+      ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
+      : 4;
+
+  if (isTouch && (cores <= 4 || mem <= 4)) {
+    return { tier: 'mobile-eco', maxDpr: 1.5 };
+  }
+  if (isTouch) {
+    return { tier: 'balanced', maxDpr: 1.75 };
+  }
+  return { tier: 'high', maxDpr: 2 };
+}
+
+/**
+ * Manages the Three.js WebGLRenderer, neutral engineering lighting, dual
+ * Perspective/Orthographic cameras, OrbitControls, on-demand rendering loop,
+ * clipping plane, animation playback, raycast picking, screenshots, and live diagnostics.
+ */
+export class SceneManager {
+  readonly container: HTMLElement;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene: THREE.Scene;
+
+  private perspCamera: THREE.PerspectiveCamera;
+  private orthoCamera: THREE.OrthographicCamera;
+  private activeCamera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
+  private projection: ProjectionMode = 'perspective';
+
+  readonly controls: OrbitControls;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly pointerNdc = new THREE.Vector2();
+
+  private modelRoot: THREE.Object3D | null = null;
+  private modelBounds = new THREE.Box3();
+  private modelCenter = new THREE.Vector3();
+  private modelRadius = 1;
+
+  private mixer: THREE.AnimationMixer | null = null;
+  private clips = new Map<string, THREE.AnimationClip>();
+  private activeAction: THREE.AnimationAction | null = null;
+  private activeClipName: string | null = null;
+  private isPlayingAnimation = false;
+  private isReversedAnimation = false;
+
+  private sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+  private sectionState: SectionPlaneState = { axis: 'none', position: 0, inverted: false };
+  private gridHelper: THREE.GridHelper | null = null;
+
+  private qualityInfo = detectQualityTier();
+  private rafId: number | null = null;
+  private needsRender = true;
+  private lastFrameTime = performance.now();
+  private transition: CameraTransition | null = null;
+
+  // Performance metrics tracking
+  private frameCounter = 0;
+  private fpsWindowStart = performance.now();
+  private currentFps = 0;
+  private lastLoadStats = { transferBytes: 0, decodedBytes: 0, loadTimeMs: 0 };
+  private cachedMeshCount = 0;
+  private cachedTriangleCount = 0;
+  private cachedTextureCount = 0;
+  private cachedGeometryCount = 0;
+  private cachedEstimatedGpuMb = 0;
+
+  private readonly resizeObserver: ResizeObserver;
+  private readonly options: SceneManagerOptions;
+
+  constructor(options: SceneManagerOptions) {
+    this.options = options;
+    this.container = options.container;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0xedf1f6);
+
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    const aspect = width / height;
+
+    this.perspCamera = new THREE.PerspectiveCamera(38, aspect, 0.01, 5000);
+    this.orthoCamera = new THREE.OrthographicCamera(-aspect, aspect, 1, -1, -5000, 5000);
+    this.activeCamera = this.perspCamera;
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: this.qualityInfo.tier !== 'mobile-eco',
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.qualityInfo.maxDpr));
+    this.renderer.setSize(width, height, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.localClippingEnabled = true;
+
+    const canvas = this.renderer.domElement;
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    canvas.style.touchAction = 'none';
+    this.container.appendChild(canvas);
+
+    this.controls = new OrbitControls(this.activeCamera, canvas);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.08;
+    this.controls.rotateSpeed = 0.85;
+    this.controls.panSpeed = 0.85;
+    this.controls.zoomSpeed = 1.0;
+    this.controls.screenSpacePanning = true;
+    this.controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.PAN,
+    };
+    this.controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
+
+    this.controls.addEventListener('change', () => {
+      this.requestRender();
+    });
+    this.controls.addEventListener('end', () => {
+      this.options.onCameraSettled?.();
+    });
+
+    this.setupLighting();
+
+    this.resizeObserver = new ResizeObserver(() => this.handleResize());
+    this.resizeObserver.observe(this.container);
+
+    this.requestRender();
+  }
+
+  get canvas(): HTMLCanvasElement {
+    return this.renderer.domElement;
+  }
+
+  get projectionMode(): ProjectionMode {
+    return this.projection;
+  }
+
+  get currentSectionState(): SectionPlaneState {
+    return { ...this.sectionState };
+  }
+
+  setBackgroundTheme(dark: boolean): void {
+    this.scene.background = new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
+    if (this.gridHelper) {
+      this.scene.remove(this.gridHelper);
+      this.gridHelper.dispose();
+      this.createFloorGrid(dark);
+    }
+    this.requestRender();
+  }
+
+  setModel(
+    root: THREE.Object3D,
+    animations: THREE.AnimationClip[],
+    loadStats: { transferBytes: number; decodedBytes: number; loadTimeMs: number },
+    defaultView?: { azimuthDeg?: number; elevationDeg?: number; distanceScale?: number }
+  ): void {
+    this.clearModel();
+
+    this.modelRoot = root;
+    this.scene.add(root);
+
+    // Compute exact model bounding box & framing metrics.
+    root.updateMatrixWorld(true);
+    this.modelBounds.setFromObject(root);
+    const sphere = new THREE.Sphere();
+    this.modelBounds.getBoundingSphere(sphere);
+    this.modelCenter.copy(sphere.center);
+    this.modelRadius = Math.max(sphere.radius, 0.05);
+
+    // Configure camera clip planes & orbit bounds proportionally to model scale (works for mm or m exports!).
+    this.perspCamera.near = Math.max(this.modelRadius * 0.002, 0.001);
+    this.perspCamera.far = Math.max(this.modelRadius * 80, 100);
+    this.perspCamera.updateProjectionMatrix();
+
+    this.orthoCamera.near = -this.modelRadius * 40;
+    this.orthoCamera.far = this.modelRadius * 40;
+    this.orthoCamera.updateProjectionMatrix();
+
+    this.controls.minDistance = this.modelRadius * 0.15;
+    this.controls.maxDistance = this.modelRadius * 12;
+
+    this.createFloorGrid(false);
+
+    // Prepare animations.
+    this.clips.clear();
+    if (animations.length > 0) {
+      this.mixer = new THREE.AnimationMixer(root);
+      for (const clip of animations) {
+        this.clips.set(clip.name, clip);
+      }
+    }
+
+    // Measure static geometry stats for diagnostics.
+    this.lastLoadStats = loadStats;
+    this.computeStaticGeometryStats(root);
+
+    // Frame model with default engineering isometric angle.
+    const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
+    const el = ((defaultView?.elevationDeg ?? 22) * Math.PI) / 180;
+    const dist = this.modelRadius * (defaultView?.distanceScale ?? 2.6);
+    const pos = new THREE.Vector3(
+      this.modelCenter.x + dist * Math.cos(el) * Math.cos(az),
+      this.modelCenter.y + dist * Math.sin(el),
+      this.modelCenter.z + dist * Math.cos(el) * Math.sin(az)
+    );
+    this.setCameraPose(pos, this.modelCenter, false);
+    this.requestRender();
+  }
+
+  clearModel(): void {
+    this.stopAnimation();
+    if (this.mixer) {
+      this.mixer.stopAllAction();
+      this.mixer = null;
+    }
+    this.clips.clear();
+    this.activeAction = null;
+    this.activeClipName = null;
+
+    if (this.modelRoot) {
+      this.scene.remove(this.modelRoot);
+      disposeObject3D(this.modelRoot);
+      this.modelRoot = null;
+    }
+    if (this.gridHelper) {
+      this.scene.remove(this.gridHelper);
+      this.gridHelper.dispose();
+      this.gridHelper = null;
+    }
+    this.requestRender();
+  }
+
+  setProjection(mode: ProjectionMode): void {
+    if (this.projection === mode) return;
+    const prevPos = this.activeCamera.position.clone();
+    const target = this.controls.target.clone();
+    const dist = prevPos.distanceTo(target);
+
+    this.projection = mode;
+    if (mode === 'orthographic') {
+      const aspect = Math.max(1, this.container.clientWidth) / Math.max(1, this.container.clientHeight);
+      const halfH = dist * Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov * 0.5));
+      this.orthoCamera.left = -halfH * aspect;
+      this.orthoCamera.right = halfH * aspect;
+      this.orthoCamera.top = halfH;
+      this.orthoCamera.bottom = -halfH;
+      this.orthoCamera.zoom = 1;
+      this.orthoCamera.position.copy(prevPos);
+      this.orthoCamera.lookAt(target);
+      this.orthoCamera.updateProjectionMatrix();
+      this.activeCamera = this.orthoCamera;
+    } else {
+      const halfH = (this.orthoCamera.top - this.orthoCamera.bottom) / (2 * this.orthoCamera.zoom);
+      const newDist = Math.max(
+        this.controls.minDistance,
+        halfH / Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov * 0.5))
+      );
+      const dir = prevPos.sub(target).normalize();
+      this.perspCamera.position.copy(target).addScaledVector(dir, newDist);
+      this.perspCamera.lookAt(target);
+      this.perspCamera.updateProjectionMatrix();
+      this.activeCamera = this.perspCamera;
+    }
+
+    this.controls.object = this.activeCamera;
+    this.controls.target.copy(target);
+    this.controls.update();
+    this.requestRender();
+  }
+
+  applyPresetView(preset: PresetViewId, animate = true): void {
+    const dist = this.modelRadius * 2.55;
+    const c = this.modelCenter;
+    let dir: THREE.Vector3;
+
+    // glTF exports from build123d/MEDIS are Y-up (+Y up, +X forward, +Z starboard or port).
+    switch (preset) {
+      case 'front':
+        dir = new THREE.Vector3(1, 0.04, 0);
+        break;
+      case 'rear':
+        dir = new THREE.Vector3(-1, 0.04, 0);
+        break;
+      case 'top':
+        dir = new THREE.Vector3(0.02, 1, 0.02);
+        break;
+      case 'bottom':
+        dir = new THREE.Vector3(0.02, -1, 0.02);
+        break;
+      case 'port':
+        dir = new THREE.Vector3(0, 0.06, -1);
+        break;
+      case 'starboard':
+        dir = new THREE.Vector3(0, 0.06, 1);
+        break;
+      case 'iso':
+      default:
+        dir = new THREE.Vector3(0.75, 0.42, 0.65);
+        break;
+    }
+
+    dir.normalize();
+    const pos = c.clone().addScaledVector(dir, dist);
+    this.setCameraPose(pos, c, animate);
+  }
+
+  fitToView(animate = true): void {
+    if (!this.modelRoot) return;
+    const dir = this.activeCamera.position.clone().sub(this.controls.target);
+    if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
+    dir.normalize();
+    const pos = this.modelCenter.clone().addScaledVector(dir, this.modelRadius * 2.55);
+    this.setCameraPose(pos, this.modelCenter, animate);
+  }
+
+  focusOnMeshes(meshes: THREE.Mesh[], animate = true): void {
+    if (meshes.length === 0) return;
+    const box = new THREE.Box3();
+    for (const m of meshes) {
+      if (m.visible) box.expandByObject(m);
+    }
+    if (box.isEmpty()) return;
+
+    const sphere = new THREE.Sphere();
+    box.getBoundingSphere(sphere);
+    const radius = Math.max(sphere.radius, this.modelRadius * 0.06);
+    const dir = this.activeCamera.position.clone().sub(this.controls.target);
+    if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
+    dir.normalize();
+
+    const dist = Math.max(radius * 3.0, this.controls.minDistance * 1.15);
+    const pos = sphere.center.clone().addScaledVector(dir, dist);
+    this.setCameraPose(pos, sphere.center, animate);
+  }
+
+  setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false): void {
+    if (!animate) {
+      this.transition = null;
+      this.activeCamera.position.copy(pos);
+      this.controls.target.copy(target);
+      if (this.projection === 'orthographic') {
+        this.syncOrthoFrustumToDistance(pos.distanceTo(target));
+      }
+      this.controls.update();
+      this.requestRender();
+      return;
+    }
+
+    this.transition = {
+      startPos: this.activeCamera.position.clone(),
+      endPos: pos.clone(),
+      startTarget: this.controls.target.clone(),
+      endTarget: target.clone(),
+      startTime: performance.now(),
+      durationMs: 360,
+    };
+    this.requestRender();
+  }
+
+  getCameraState(): { pos: [number, number, number]; target: [number, number, number]; projection: ProjectionMode } {
+    const p = this.activeCamera.position;
+    const t = this.controls.target;
+    return {
+      pos: [p.x, p.y, p.z],
+      target: [t.x, t.y, t.z],
+      projection: this.projection,
+    };
+  }
+
+  /**
+   * Raycasts at viewport client coordinates and returns the nearest VISIBLE mesh hit.
+   * Respects clipping plane so hidden/clipped geometry never blocks internal parts.
+   */
+  pickMeshAt(clientX: number, clientY: number): THREE.Mesh | null {
+    if (!this.modelRoot) return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+
+    this.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+    this.raycaster.setFromCamera(this.pointerNdc, this.activeCamera);
+    const hits = this.raycaster.intersectObject(this.modelRoot, true);
+
+    const clipActive = this.sectionState.axis !== 'none';
+    for (const hit of hits) {
+      const mesh = hit.object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.visible) continue;
+      if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
+      return mesh;
+    }
+    return null;
+  }
+
+  updateSectionPlane(next: SectionPlaneState): THREE.Plane[] {
+    this.sectionState = { ...next };
+    if (next.axis === 'none' || this.modelBounds.isEmpty()) {
+      this.requestRender();
+      return [];
+    }
+
+    const normal = new THREE.Vector3(
+      next.axis === 'x' ? 1 : 0,
+      next.axis === 'y' ? 1 : 0,
+      next.axis === 'z' ? 1 : 0
+    );
+    if (next.inverted) normal.negate();
+
+    const minVal = this.modelBounds.min[next.axis];
+    const maxVal = this.modelBounds.max[next.axis];
+    const t = (next.position + 1) * 0.5;
+    const coord = THREE.MathUtils.lerp(minVal, maxVal, t);
+
+    const pointOnPlane = this.modelCenter.clone();
+    pointOnPlane[next.axis] = coord;
+    this.sectionPlane.setFromNormalAndCoplanarPoint(normal, pointOnPlane);
+    this.requestRender();
+    return [this.sectionPlane];
+  }
+
+  // --- Animation playback ---
+
+  selectClip(clipName: string, reversed = false): { duration: number } | null {
+    if (!this.mixer) return null;
+    const clip = this.clips.get(clipName);
+    if (!clip) return null;
+
+    if (this.activeAction) {
+      this.activeAction.stop();
+    }
+    const action = this.mixer.clipAction(clip);
+    action.reset();
+    action.clampWhenFinished = true;
+    action.loop = THREE.LoopRepeat;
+    action.timeScale = reversed ? -1 : 1;
+    action.time = reversed ? clip.duration : 0;
+    action.play();
+    action.paused = !this.isPlayingAnimation;
+
+    this.activeAction = action;
+    this.activeClipName = clipName;
+    this.isReversedAnimation = reversed;
+
+    this.mixer.update(0);
+    this.requestRender();
+    return { duration: clip.duration };
+  }
+
+  setAnimationPlaying(playing: boolean): void {
+    this.isPlayingAnimation = playing;
+    if (this.activeAction) {
+      this.activeAction.paused = !playing;
+      if (playing && !this.activeAction.isRunning()) {
+        this.activeAction.play();
+      }
+    }
+    this.requestRender();
+  }
+
+  seekAnimation(timeSec: number): void {
+    if (!this.mixer || !this.activeAction) return;
+    const dur = this.activeAction.getClip().duration;
+    const clamped = Math.max(0, Math.min(dur, timeSec));
+    this.activeAction.time = clamped;
+    this.activeAction.paused = true;
+    this.mixer.update(0);
+    this.activeAction.paused = !this.isPlayingAnimation;
+    this.options.onAnimationTime?.(clamped, dur);
+    this.requestRender();
+  }
+
+  stopAnimation(): void {
+    this.isPlayingAnimation = false;
+    if (this.activeAction) {
+      this.activeAction.stop();
+      this.activeAction = null;
+    }
+    this.activeClipName = null;
+    this.requestRender();
+  }
+
+  getAnimationState(): AnimationPlaybackState | null {
+    if (!this.activeAction || !this.activeClipName) return null;
+    return {
+      clip: this.activeClipName,
+      time: this.activeAction.time,
+      playing: this.isPlayingAnimation,
+      reversed: this.isReversedAnimation,
+    };
+  }
+
+  /** Renders one synchronous frame and captures a PNG data URL (zero persistent drawing-buffer overhead). */
+  captureScreenshot(): string {
+    this.renderer.render(this.scene, this.activeCamera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
+  getDiagnostics(): PerformanceDiagnostics {
+    const info = this.renderer.info;
+    return {
+      fileTransferBytes: this.lastLoadStats.transferBytes,
+      fileDecodedBytes: this.lastLoadStats.decodedBytes,
+      loadTimeMs: this.lastLoadStats.loadTimeMs,
+      meshCount: this.cachedMeshCount,
+      triangleCount: this.cachedTriangleCount,
+      drawCalls: info.render.calls,
+      fps: this.currentFps,
+      textureCount: this.cachedTextureCount,
+      geometryCount: this.cachedGeometryCount,
+      estimatedGpuMb: this.cachedEstimatedGpuMb,
+      pixelRatio: this.renderer.getPixelRatio(),
+      qualityTier: this.qualityInfo.tier,
+    };
+  }
+
+  requestRender(): void {
+    this.needsRender = true;
+    if (this.rafId === null) {
+      this.lastFrameTime = performance.now();
+      this.rafId = requestAnimationFrame(this.tick);
+    }
+  }
+
+  dispose(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.resizeObserver.disconnect();
+    this.clearModel();
+    this.controls.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+
+  private tick = (now: number): void => {
+    this.rafId = null;
+    const dt = Math.min((now - this.lastFrameTime) / 1000, 0.1);
+    this.lastFrameTime = now;
+
+    let keepGoing = false;
+
+    // 1. Camera transition interpolation.
+    if (this.transition) {
+      const t = Math.min(1, (now - this.transition.startTime) / this.transition.durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      this.activeCamera.position.lerpVectors(this.transition.startPos, this.transition.endPos, eased);
+      this.controls.target.lerpVectors(this.transition.startTarget, this.transition.endTarget, eased);
+      if (this.projection === 'orthographic') {
+        this.syncOrthoFrustumToDistance(this.activeCamera.position.distanceTo(this.controls.target));
+      }
+      if (t >= 1) {
+        this.transition = null;
+      } else {
+        keepGoing = true;
+      }
+      this.needsRender = true;
+    }
+
+    // 2. OrbitControls damping.
+    const moved = this.controls.update();
+    if (moved) {
+      keepGoing = true;
+      this.needsRender = true;
+    }
+
+    // 3. Animation playback.
+    if (this.mixer && this.isPlayingAnimation && this.activeAction) {
+      this.mixer.update(dt);
+      const dur = this.activeAction.getClip().duration;
+      this.options.onAnimationTime?.(this.activeAction.time, dur);
+      keepGoing = true;
+      this.needsRender = true;
+    }
+
+    // 4. Render frame only if dirty (on-demand rendering saves mobile battery).
+    if (this.needsRender) {
+      this.needsRender = false;
+      this.renderer.render(this.scene, this.activeCamera);
+
+      this.frameCounter += 1;
+      if (now - this.fpsWindowStart >= 600) {
+        this.currentFps = Math.round((this.frameCounter * 1000) / (now - this.fpsWindowStart));
+        this.frameCounter = 0;
+        this.fpsWindowStart = now;
+        this.options.onDiagnostics?.(this.getDiagnostics());
+      }
+    }
+
+    if (keepGoing || this.needsRender) {
+      this.rafId = requestAnimationFrame(this.tick);
+    } else {
+      // Emit a fresh snapshot when settling so draw calls & triangle counts are always up to date.
+      this.options.onDiagnostics?.(this.getDiagnostics());
+    }
+  };
+
+  private handleResize(): void {
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    const aspect = width / height;
+
+    this.perspCamera.aspect = aspect;
+    this.perspCamera.updateProjectionMatrix();
+
+    if (this.projection === 'orthographic') {
+      const halfH = (this.orthoCamera.top - this.orthoCamera.bottom) / 2;
+      this.orthoCamera.left = -halfH * aspect;
+      this.orthoCamera.right = halfH * aspect;
+      this.orthoCamera.updateProjectionMatrix();
+    }
+
+    this.renderer.setSize(width, height, false);
+    this.requestRender();
+  }
+
+  private syncOrthoFrustumToDistance(dist: number): void {
+    const aspect = Math.max(1, this.container.clientWidth) / Math.max(1, this.container.clientHeight);
+    const halfH = dist * Math.tan(THREE.MathUtils.degToRad(this.perspCamera.fov * 0.5));
+    this.orthoCamera.left = -halfH * aspect;
+    this.orthoCamera.right = halfH * aspect;
+    this.orthoCamera.top = halfH;
+    this.orthoCamera.bottom = -halfH;
+    this.orthoCamera.zoom = 1;
+    this.orthoCamera.updateProjectionMatrix();
+  }
+
+  private setupLighting(): void {
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.15);
+    hemi.position.set(0, 10, 0);
+    this.scene.add(hemi);
+
+    const key = new THREE.DirectionalLight(0xfffcf5, 1.45);
+    key.position.set(6, 10, 8);
+    this.scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0xdbeafe, 0.72);
+    fill.position.set(-8, 4, -6);
+    this.scene.add(fill);
+
+    const rim = new THREE.DirectionalLight(0xf1f5f9, 0.55);
+    rim.position.set(0, -6, 6);
+    this.scene.add(rim);
+  }
+
+  private createFloorGrid(dark: boolean): void {
+    if (this.modelBounds.isEmpty()) return;
+    const size = this.modelRadius * 4.2;
+    const grid = new THREE.GridHelper(
+      size,
+      18,
+      dark ? 0x334155 : 0xcbd5e1,
+      dark ? 0x1e293b : 0xdce4ee
+    );
+    grid.position.set(
+      this.modelCenter.x,
+      this.modelBounds.min.y - this.modelRadius * 0.04,
+      this.modelCenter.z
+    );
+    this.gridHelper = grid;
+    this.scene.add(grid);
+  }
+
+  private computeStaticGeometryStats(root: THREE.Object3D): void {
+    let meshCount = 0;
+    let triangleCount = 0;
+    let gpuBytes = 0;
+    const geos = new Set<THREE.BufferGeometry>();
+    const texs = new Set<THREE.Texture>();
+
+    root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      meshCount += 1;
+      const geo = mesh.geometry;
+      if (geo) {
+        const idx = geo.getIndex();
+        const pos = geo.getAttribute('position');
+        triangleCount += Math.round((idx ? idx.count : pos ? pos.count : 0) / 3);
+        if (!geos.has(geo)) {
+          geos.add(geo);
+          if (idx) gpuBytes += idx.array.byteLength;
+          for (const attr of Object.values(geo.attributes)) {
+            gpuBytes += attr.array.byteLength;
+          }
+        }
+      }
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        for (const v of Object.values(mat)) {
+          if (v && typeof v === 'object' && (v as THREE.Texture).isTexture && !texs.has(v as THREE.Texture)) {
+            texs.add(v as THREE.Texture);
+            const img = (v as THREE.Texture).image as { width?: number; height?: number } | undefined;
+            if (img?.width && img?.height) {
+              gpuBytes += img.width * img.height * 4;
+            }
+          }
+        }
+      }
+    });
+
+    this.cachedMeshCount = meshCount;
+    this.cachedTriangleCount = triangleCount;
+    this.cachedGeometryCount = geos.size;
+    this.cachedTextureCount = texs.size;
+    this.cachedEstimatedGpuMb = Number((gpuBytes / 1048576).toFixed(2));
+  }
+}

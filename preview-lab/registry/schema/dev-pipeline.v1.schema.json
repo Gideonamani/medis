@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gideonamani.github.io/medis/schema/dev-pipeline.v1.schema.json",
+  "title": "MEDIS Development & Release Pipeline (v1)",
+  "type": "object",
+  "required": ["schema", "updatedAt", "repository", "workflowStages", "models"],
+  "properties": {
+    "schema": { "const": "medis.dev-pipeline/v1" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "repository": { "type": "string" },
+    "workflowStages": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "type": "string" }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "designation",
+          "category",
+          "status",
+          "currentStage",
+          "progressPercent",
+          "lastUpdated",
+          "completeness",
+          "milestones",
+          "completedItems",
+          "remainingItems"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "designation": { "type": "string" },
+          "category": { "type": "string" },
+          "status": { "enum": ["Experimental", "Under Review", "Validated", "Released"] },
+          "previewModelId": { "type": "string" },
+          "currentStage": { "type": "string" },
+          "progressPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+          "lastUpdated": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "evidenceSummary": { "type": "string" },
+          "relatedIssues": { "type": "array", "items": { "type": "integer" } },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["stage", "state", "summary"],
+              "properties": {
+                "stage": { "type": "string" },
+                "state": { "enum": ["done", "in_progress", "blocked", "remaining", "waived"] },
+                "date": { "type": "string" },
+                "summary": { "type": "string" },
+                "evidence": { "type": "string" },
+                "issueNumber": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

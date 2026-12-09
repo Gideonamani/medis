@@ -1,0 +1,54 @@
+name: Sync Rolling Preview-Latest Fallback Release (Optional)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stage:
+    name: Refresh single rolling preview-latest tag (prunes old assets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate registry & budgets
+        working-directory: preview-lab
+        run: node scripts/validate-registry.mjs
+
+      - name: Fetch and SHA-256 verify latest models from Google Drive
+        working-directory: preview-lab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fetch-assets.mjs --max-total-mb 100
+
+      - name: Overwrite single rolling preview-latest tag & prune retired assets
+        working-directory: preview-lab
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="preview-latest"
+          echo "Syncing single rolling tag ($TAG) — previous versions remain archived on Google Drive only."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Prune any stale assets that are no longer in the active latest registry
+            CURRENT=$(ls public/assets/models)
+            EXISTING=$(gh release view "$TAG" --json assets -q '.assets[].name')
+            for asset in $EXISTING; do
+              if ! echo "$CURRENT" | grep -Fxq "$asset"; then
+                echo "Pruning retired asset from $TAG: $asset"
+                gh release delete-asset "$TAG" "$asset" --yes
+              fi
+            done
+            gh release upload "$TAG" public/assets/models/* --clobber
+          else
+            gh release create "$TAG" public/assets/models/* \
+              --prerelease \
+              --title "MEDIS Preview Lab — Rolling Latest Fallback" \
+              --notes "Single rolling fallback cache containing ONLY the latest active web-optimized (.glb.gz) models for the MEDIS Preview Lab. All historical revisions, native STEP/CAD sources, and QA media live permanently on Google Drive."
+          fi

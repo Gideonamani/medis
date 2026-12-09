@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gideonamani.github.io/medis/schema/release-handoff.v1.schema.json",
+  "title": "MEDIS to 4212PistonEngine Approved Release Handoff (v1)",
+  "description": "Standardized release manifest communicating validated, approved MEDIS model versions, verified asset URLs, component metadata contracts, and measured animations to the 4212PistonEngine production learning platform. Experimental models are never emitted here.",
+  "type": "object",
+  "required": ["schema", "releaseId", "approvedAt", "approvedBy", "sourceCommit", "models"],
+  "properties": {
+    "schema": { "const": "medis.release-handoff/v1" },
+    "releaseId": { "type": "string" },
+    "approvedAt": { "type": "string", "format": "date-time" },
+    "approvedBy": { "type": "string" },
+    "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "status", "assetUrl", "sha256", "bytes", "completeness"],
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "status": { "enum": ["Validated", "Released"] },
+          "assetUrl": { "type": "string", "format": "uri" },
+          "contractUrl": { "type": "string", "format": "uri" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "decodedSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "animations": { "type": "array", "items": { "type": "string" } },
+          "completeness": {
+            "type": "object",
+            "required": ["operating", "exploded", "reassembly", "complete"],
+            "properties": {
+              "operating": { "enum": ["present", "waived"] },
+              "exploded": { "enum": ["present", "waived"] },
+              "reassembly": { "enum": ["present", "reverse", "waived"] },
+              "complete": { "const": true }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gideonamani.github.io/medis/schema/preview-registry.v1.schema.json",
+  "title": "MEDIS Preview Lab Model Registry (v1)",
+  "type": "object",
+  "required": ["schema", "generatedAt", "repository", "releaseTag", "assetBaseUrl", "models"],
+  "properties": {
+    "schema": { "const": "medis.preview-registry/v1" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "repository": { "type": "string" },
+    "releaseTag": { "type": "string" },
+    "assetBaseUrl": { "type": "string" },
+    "productionPlatform": {
+      "type": "object",
+      "required": ["name", "repository", "url"],
+      "properties": {
+        "name": { "type": "string" },
+        "repository": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "designation",
+          "category",
+          "revision",
+          "status",
+          "evidenceTier",
+          "lastUpdated",
+          "summary",
+          "thumbnail",
+          "sourcePath",
+          "asset",
+          "metrics",
+          "animations",
+          "completeness"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "name": { "type": "string" },
+          "designation": { "type": "string" },
+          "category": {
+            "enum": [
+              "Powerplant Installation",
+              "Piston Engine",
+              "Subassembly",
+              "Accessory Component"
+            ]
+          },
+          "revision": { "type": "string" },
+          "status": { "enum": ["Experimental", "Under Review", "Validated", "Released"] },
+          "evidenceTier": {
+            "enum": ["documented", "derived", "measured", "reconstructed", "illustrative"]
+          },
+          "lastUpdated": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "featured": { "type": "boolean" },
+          "summary": { "type": "string" },
+          "engineeringScope": { "type": "string" },
+          "disclaimer": { "type": "string" },
+          "thumbnail": { "type": "string" },
+          "thumbnailAsset": {
+            "type": "object",
+            "required": ["file", "bytes", "sha256", "driveId"],
+            "properties": {
+              "file": { "type": "string" },
+              "bytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "driveId": { "type": "string" },
+              "releaseUrl": { "type": "string", "format": "uri" },
+              "externalUrl": { "type": "string", "format": "uri" }
+            }
+          },
+          "sourcePath": { "type": "string" },
+          "trackingIssues": { "type": "array", "items": { "type": "integer" } },
+          "productionTarget": { "type": "string" },
+          "archives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["revision", "label", "format", "driveId", "url", "publicAccess"],
+              "properties": {
+                "revision": { "type": "string" },
+                "label": { "type": "string" },
+                "format": { "enum": ["GLB.gz", "GLB", "STEP", "Contract JSON", "Drive Folder"] },
+                "bytes": { "type": "integer", "minimum": 1 },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "driveId": { "type": "string" },
+                "url": { "type": "string", "format": "uri" },
+                "publicAccess": { "type": "boolean" },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "asset": {
+            "type": "object",
+            "required": ["file", "transferBytes", "decodedBytes", "sha256", "encoding"],
+            "properties": {
+              "file": { "type": "string" },
+              "transferBytes": { "type": "integer", "minimum": 1 },
+              "decodedBytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "decodedSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "encoding": { "enum": ["gzip", "identity"] },
+              "releaseUrl": { "type": "string", "format": "uri" },
+              "driveId": { "type": "string" },
+              "externalUrl": { "type": "string", "format": "uri" }
+            }
+          },
+          "contract": {
+            "type": "object",
+            "required": ["file", "bytes", "sha256"],
+            "properties": {
+              "file": { "type": "string" },
+              "bytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "releaseUrl": { "type": "string", "format": "uri" },
+              "driveId": { "type": "string" },
+              "externalUrl": { "type": "string", "format": "uri" }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "required": ["nodeCount", "meshCount", "triangleCount", "materialCount", "textureCount", "partsCount"],
+            "properties": {
+              "nodeCount": { "type": "integer", "minimum": 0 },
+              "meshCount": { "type": "integer", "minimum": 0 },
+              "triangleCount": { "type": "integer", "minimum": 0 },
+              "materialCount": { "type": "integer", "minimum": 0 },
+              "textureCount": { "type": "integer", "minimum": 0 },
+              "partsCount": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "animations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "role", "durationSec"],
+              "properties": {
+                "name": { "type": "string" },
+                "role": { "enum": ["operating", "exploded", "reassembly", "other"] },
+                "durationSec": { "type": "number", "minimum": 0 },
+                "channels": { "type": "integer", "minimum": 0 },
+                "reverseOf": { "type": "string" }
+              }
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "required": ["operating", "exploded", "reassembly", "complete"],
+            "properties": {
+              "operating": { "enum": ["present", "missing", "waived"] },
+              "exploded": { "enum": ["present", "missing", "waived"] },
+              "reassembly": { "enum": ["present", "reverse", "missing", "waived"] },
+              "complete": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

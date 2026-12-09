@@ -18,6 +18,16 @@ class AffectedChecks(unittest.TestCase):
     def test_docs_only_runs_no_cad(self) -> None:
         self.assertEqual(C.affected_checks(["README.md", "docs/STATUS.md", "references/register.json"]), set())
 
+    def test_preview_lab_only_runs_no_cad(self) -> None:
+        self.assertEqual(
+            C.affected_checks([
+                "preview-lab/src/main.ts",
+                "preview-lab/registry/models.json",
+                ".github/workflows/preview-lab.yml",
+            ]),
+            set(),
+        )
+
     def test_global_triggers_run_everything(self) -> None:
         for path in ("requirements.lock", ".github/workflows/ci.yml", "tools/web-export/package-lock.json", "scripts/ci_checks.py"):
             self.assertIsNone(C.affected_checks([path]), path)

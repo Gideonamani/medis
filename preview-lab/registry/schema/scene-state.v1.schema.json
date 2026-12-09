@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gideonamani.github.io/medis/schema/scene-state.v1.schema.json",
+  "title": "MEDIS Shareable Scene State (v1)",
+  "description": "Versioned 3D perspective schema designed for Preview Lab shareable links, interactive IPC pages, and forward compatibility with 4212PistonEngine v=1 view-state URLs.",
+  "type": "object",
+  "required": ["schema", "v", "model"],
+  "properties": {
+    "schema": { "const": "medis.scene-state/v1" },
+    "v": { "const": 1 },
+    "model": { "type": "string" },
+    "rev": { "type": "string" },
+    "camera": {
+      "type": "object",
+      "required": ["pos", "target"],
+      "properties": {
+        "pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "target": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+        "projection": { "enum": ["perspective", "orthographic"] }
+      }
+    },
+    "selected": { "type": ["string", "null"] },
+    "selectionLevel": { "enum": ["part", "subassembly", "system"] },
+    "hidden": { "type": "array", "items": { "type": "string" } },
+    "translucent": { "type": "array", "items": { "type": "string" } },
+    "isolated": { "type": "array", "items": { "type": "string" } },
+    "vizMode": { "enum": ["solid", "xray", "wireframe"] },
+    "section": {
+      "type": "object",
+      "required": ["axis", "position", "inverted"],
+      "properties": {
+        "axis": { "enum": ["none", "x", "y", "z"] },
+        "position": { "type": "number", "minimum": -1, "maximum": 1 },
+        "inverted": { "type": "boolean" }
+      }
+    },
+    "animation": {
+      "type": ["object", "null"],
+      "properties": {
+        "clip": { "type": "string" },
+        "time": { "type": "number", "minimum": 0 },
+        "playing": { "type": "boolean" },
+        "reversed": { "type": "boolean" }
+      }
+    }
+  }
+}

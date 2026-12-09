@@ -55,7 +55,8 @@ Its first project is the **Lycoming 320 family of aircraft piston engines** and 
 ├── releases/          # Release descriptors, completeness thresholds, web size budget
 ├── scripts/           # Checks, CI runner, status page, web export, release descriptor, Drive sync
 ├── tools/web-export/  # 4212PistonEngine's GLB optimizer and motion inspector
-└── docs/              # STATUS.md (generated), CONTRIBUTING.md, Drive layout, templates
+├── preview-lab/       # Interactive 3D Model Preview Lab & Development Pipeline Dashboard (GitHub Pages)
+└── docs/              # STATUS.md (generated), CONTRIBUTING.md, Drive layout, Preview Lab docs, templates
 ```
 
 ## Quickstart
