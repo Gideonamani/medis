@@ -60,10 +60,10 @@ The engine-line drawing that comes with the attaching bag is not available. It i
   - Lead OD, bend radius and hole size, all `illustrative`.
 - **Open measurements and findings.**
   1. **The engine-line drawing** from bag 01P19762-1-43. It gives the clip stations and the baffle passage.
-  2. **Slick distributor housings.** Leads 1U, 4U, 2L and 3L overlap the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. Their tower positions are the inboard towers, outside the cover's single outlet recess. The old harness used the same towers, and this pair was never checked. The fix belongs to the magneto model: an outlet per tower, or a harness cap.
-  3. **Drain tube 3.** The No. 3 lower elbow overlaps the 68761 oil-drain tube by 26.5 mm³ in every one of the 16 directions, and its B-nut overlaps it by 3.3 mm³. This is the drain-tube placement already tracked in #77.
+  2. **Slick distributor housings.** *Closed 2026-12-09 (#15).* Leads 1U, 4U, 2L and 3L overlapped the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. `build_dual_slick_4251` now cuts one outlet bore per tower (lead OD + 2 × 0.5 mm, 45 mm deep, both `illustrative`). The exact check leaves only the pre-existing 0.95 mm³ seat of each housing on its `p_lead_terminal`.
+  3. **Drain tube 3.** *Closed 2026-12-09 (#15).* The No. 3 lower elbow overlapped the 68761 oil-drain tube by 26.5 mm³, and its B-nut by 3.3 mm³. The drain tubes were re-routed from new sump stations (`engines/lycoming_o320_d2j/drain_routes.py`; dossier 04, "Drain-tube routes and sump stations"). They now clear the elbow.
   4. **D2065 §11A-8.** Whether this C172P was built with the optional diagram.
-  5. **Exhaust heat clearance.** Lead 4 lower is 4.4 mm from riser 4 (see Verification). It needs a documented heat-clearance figure, and then a re-route with the risers inflated by that margin.
+  5. **Exhaust heat clearance.** *Re-routed 2026-12-09 (#15); the figure stays open.* AC 43.13-1B Chg 1 para 8-18f (p. 8-15; `faa-ac-43-13-1b` in the reference register) asks that leads be "positioned as far away from the exhaust manifold as possible", with no number. Lead 4L was routed again with the other leads kept as obstacles and a 25 mm margin around the risers and muffler (`illustrative`), tapered to none within 30 mm of the plug tip, because the lower plug sits beside its riser. Its gap to riser 4 is now **13.4 mm** (it was 4.4 mm). The nearest approach is in the last stretch to the plug. A larger gap would need a different elbow exit direction at plug 4 (`ELBOW_AXIS_DEG`). Keep this open until a figure is documented, for example from the Slick harness instructions.
 
 ## Verification and reflection
 
@@ -85,6 +85,34 @@ Run on 2026-12-08 against branch `claude/issue70-harness` (PR #79). The caches c
 - `Notes/` (`1EyQKUNpa42E7c82ed3DGA8qlNWVZYwtC`): `REVIEW_NOTES.md` (`18qgq4-QhIheddjG-oH-UIQhy0JRKgipR`) and `closeups.json` (`1PSZk5UjvWvwX1ADfW4hIIcuy2HMfvs9l`), the nearest gap from each lead to each neighbour group.
 
 **Finding from the close-ups: heat clearance.** Lead 4 lower passes **4.4 mm** over the bend of riser 4. The other lower leads keep 28–36 mm from their nearest riser. The router enforced only interference clearance. A heat-clearance margin around the exhaust is the next refinement; no source for its size has been found yet.
+
+### Re-run after #15 (2026-12-09)
+
+Run on branch `claude/issue15-drain-tubes-ka12` (PR #18), against the installation rebuilt with the new drain tubes, KA12, cut distributor housings, 4L route and L_lower stay foot.
+
+| Check | Result | Coverage and limits |
+| --- | --- | --- |
+| `scripts/check_c172p_part2_plumbing_exhaust.py` | PASS: 0 overlaps, 0 KNOWN | `part2_vs_ignition_harness` 90 pairs; `part2_vs_engine_induction_drains` 64 pairs. The three #77 entries are removed. |
+| `scripts/check_c172p_firewall_mount_battery.py` | PASS, 0 overlaps | Now tested against the installation's Part 2 exhaust; the generic `firewall_forward._c172_exhaust` it used is not in the C172P installation. New pairs: battery bay vs induction pipes and drain tubes (41), vs the harness (154). |
+| `scripts/check_firewall_forward.py` | Reopened STEP valid: D2J 116, PA-30 93, C172P 81 solids | — |
+| `scripts/check_o320_full_assembly.py` (model mode, incremental) | **PASS**: Gates 1, 2, 3 (57/57, both moved stay feet included) and 5 | Cold 865 s, warm 380 s (build and mesh 486 s → 22 s; the gates take about 360 s every run). After the L_lower move only that stay was meshed again. The full GLB was not exported, so no Gate 6 sheet. |
+| `scripts/check_o320_full_assembly.py` after #20 (model mode, crank 30°) | **PASS**: Gate 1 BOM 29/29, Gate 1 Solid Validity **562/562** (new), Gate 2 562/562 grounded, Gate 3 57/57, Gate 5 56 parts / 8 rules | The run above had no solid-validity check: the four `Cylinder_n__rocker_2` solids were invalid, and the same audit with the old rocker gives 558/562. #20 moved the rocker socket sphere's pole off a web vertex (`cylinder_assembly._rocker_arm`), and every rocker gained the ~230 mm³ the fuse had dropped. Run at `ce0a163`; the merge `7c1a1b5` adds only this dossier, so the geometry is the same. Cold 1003 s. |
+| Exact OCCT, harness vs the whole rebuilt bay + self-pairs | 925 pairs; only intended seats | B-nut ↔ plug, lead ↔ own B-nut/elbow, elbow ↔ B-nut, clip ↔ stay 0.5–10.3 mm³, stay feet in the case 1.5–16 mm³ (R_top and L_lower were moved onto case mesh samples, so they sit deeper). No housing or drain-tube overlap remains. |
+| Lower leads to the nearest exhaust part, exact | 1L 33.7, 2L 28.1, 3L 36.5, **4L 13.4 mm** (was 4.4) | Upper leads ≥ 185 mm |
+| `python scripts/ci_checks.py --fast` | PASS (5 checks) | — |
+
+**Reopened-GLB close-ups**, Drive folder `2026-12-09 Drain tubes, KA12 and harness (#15)` (`1cs_9pYYLm1jiToNJwtx_j_K06ea9CuMt`):
+
+- `Renders/` (`1zo34NK2YA-Vz-VricehNa_zB_U4mTHdn`): one sheet per lead (4L: `165GpmAOCfyghsrYnVH0RX6ffJ1iQ9gg1`), `sheet_overview.png` (`1ADW_emUBnaFWuiB-z3kzRezU4RO8oVAh`), `sheet_drains_ka12.png` (`1aTTQOogPB3bLbyV7xKNQKCqbSEhXQTBX`) and `sheet_drains_overview.png` (`14XDug5Ca4C-Ru7V-KBhVEzcfypaDOVce`).
+- `Notes/` (`10vt1-gHoMDo3Ulp8x_6KuWHEdKUc8v8s`): `closeups.json` (`1Kjs_weN2txrvp9lVaDuI9IKgh3jyKf9A`), `drains_ka12.json` (`1RS83H2abUYz_KVYePWmcPUCSk_D5teFD`) and `REVIEW_NOTES.md` (`1_5IiqIdVTmrFzq59m9a1pZnGsV4e3aiK`).
+
+### Reflection (2026-12-09)
+
+| What happened | Evidence | Practice to keep | Check |
+| --- | --- | --- | --- |
+| A flat 25 mm heat margin closed lead 4L's own plug, because a lower plug sits beside its riser, and the router found no route. | `harness_4l.log`: goal clearance 0.0 mm | Taper a keep-away margin to nothing near a line's fixed ends, and report the gap actually reached, not the margin asked for. | `--heat-margin`, `--heat-exempt` in the study script |
+| The battery-bay check tested KA12 against the generic firewall-forward study exhaust, not the installation's, and flagged a hit that the real riser does not have. | 339 mm³ vs `C172P_exhaust_riser_2`; 16 mm to `1754009-1` | Check against the parts the release contains. An old study model kept as a neighbour can raise false hits or hide real ones. | `check_c172p_firewall_mount_battery.py` |
+| The incremental audit meshed built shapes on a cold run and reloaded shapes on a warm run. 166 parts were meshed again, and a stay gap moved across its 2.5 mm limit. | Runs on 2026-12-09 | A cache must give the same geometry on a hit and a miss: return the stored form both times. Vertex-sampled gaps near a limit move with the tessellation. | `cached_list(..., as_stored=True)`; `test_as_stored_miss_returns_what_a_hit_returns` |
 
 ### Reflection (2026-12-08)
 

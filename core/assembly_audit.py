@@ -267,6 +267,38 @@ def audit_gate1_bom(part_names: list[str], rules: list[BomRule]) -> GateResult:
     )
 
 
+def audit_gate1_solid_validity(parts: list, *, min_volume_mm3: float = 1e-6) -> GateResult:
+    """Gate 1 (solids): every part is a valid B-Rep solid with positive volume and a non-degenerate box.
+
+    `parts` are the labelled build123d shapes as built (or as reloaded from the geometry cache), not reopened meshes:
+    a GLB cannot show an invalid B-Rep, so this runs only where the audit has the solids. Duck-typed (`label`,
+    `is_valid`, `volume`, `bounding_box()`) so the fast tests need no CAD runtime.
+    """
+    failures: list[str] = []
+    invalid = 0
+    for index, part in enumerate(parts):
+        name = getattr(part, "label", None) or f"<unlabelled part {index}>"
+        problems = []
+        if not part.is_valid:
+            invalid += 1
+            problems.append("is_valid False")
+        volume = float(part.volume)
+        if not volume > min_volume_mm3:
+            problems.append(f"volume {volume:.3g} mm³")
+        box = part.bounding_box()
+        if min(box.size.X, box.size.Y, box.size.Z) <= 0:
+            problems.append(f"degenerate box {box.size.X:.3g} x {box.size.Y:.3g} x {box.size.Z:.3g} mm")
+        if problems:
+            failures.append(f"{name}: {', '.join(problems)}")
+    return GateResult(
+        gate="Gate 1 — Solid Validity",
+        passed=not failures,
+        summary=f"{len(parts) - len(failures)}/{len(parts)} solids valid with positive volume",
+        failures=failures,
+        metrics={"solids": len(parts), "invalid": invalid, "failed": len(failures)},
+    )
+
+
 def audit_gate2_grounding(
     meshes: dict[str, MeshNode],
     *,

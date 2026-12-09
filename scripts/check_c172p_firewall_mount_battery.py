@@ -52,7 +52,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_ENGINE_MOUNT,
     C172P_FIREWALL,
 )
-from powerplants.firewall_forward import _c172_exhaust  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust  # noqa: E402
 from scripts import bake_c172p_installation_story as STORY  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 
@@ -248,7 +248,9 @@ def main() -> int:
 
     baffles_parts = _flatten_labeled(build_c172p_baffles(include_oil_cooler=True))
     cowl_parts = _flatten_labeled(build_c172p_cowling(door_open_deg=0.0, include_firewall=False))
-    exh_parts = _flatten_labeled(_c172_exhaust())
+    # The installation's Part 2 exhaust (P696-12 Fig. 70), not the generic firewall_forward study exhaust,
+    # which is not in the C172P installation (#15: the KA12 route clears the real riser 2 by 16 mm).
+    exh_parts = _flatten_labeled(build_c172p_exhaust())
     acc_parts = (
         _flatten_labeled(ah.accessory_housing_components())
         + _flatten_labeled(acc.build_dual_slick_4251())
@@ -270,6 +272,13 @@ def main() -> int:
         "new_vs_cowling_closed": interferences(product(new_all, cowl_parts)),
         "new_vs_exhaust": interferences(product(new_all, exh_parts)),
         "new_vs_engine_accessories_sump_carb": interferences(product(new_all, acc_parts)),
+        # The KA12 starter cable runs forward under the No. 2 cylinder to the MZ-6222, past the intake pipes, the
+        # oil drain-back tubes and the lower harness leads. None of them was in this matrix, so its 511 mm^3 pass
+        # through induction pipe 2 went unreported (#15, was lycoming-io320-ttc#77).
+        "new_vs_engine_induction_drains": interferences(
+            product(new_all, _flatten_labeled(acc.build_intake_runners_and_hardware()) + _flatten_labeled(acc.build_oil_drainback_tubes()))
+        ),
+        "new_vs_ignition_harness": interferences(product(new_all, _flatten_labeled(acc.build_o320_standalone_harness()))),
     }
     if args.with_crankcase:
         from engines.lycoming_o320_d2j.subassemblies import crankcase as d2j_cc

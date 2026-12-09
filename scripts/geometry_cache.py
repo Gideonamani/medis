@@ -231,6 +231,7 @@ def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tupl
             assert bd.export_brep(solid, tmp / file), f"could not write {file}"
             records[group].append({"file": file, "kind": _kind(solid), "label": solid.label,
                                    "color": _color(solid), "solids": len(solid.solids()), "volume": solid.volume,
+                                   "valid": solid.is_valid,
                                    "box": _box(solid)})
     manifest = {"fixed": _fixed_inputs(name, args), "own": own, "sources": {rel: _sha(ROOT / rel) for rel in sorted(files)},
                 "groups": records}
@@ -248,7 +249,8 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
             solid.label = rec["label"]
             if rec["color"] is not None:
                 solid.color = bd.Color(*rec["color"])
-            ok = solid.is_valid and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
+            # it must reload as valid as it was built (a part built invalid stays a finding of the checks, not the cache)
+            ok = solid.is_valid == rec.get("valid", True) and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
             ok = ok and all(abs(a - b) <= 1e-6 for a, b in zip(_box(solid), rec["box"]))
             if not ok:
                 raise ValueError(f"{rec['file']} ({rec['label']}) did not reload as stored")
@@ -256,8 +258,19 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
     return groups
 
 
-def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *args) -> dict[str, list[bd.Shape]]:
-    """``build(*args)`` -> {group: [solids]}, reused from the cache when no input changed (module docstring)."""
+def cached_list(name: str, build: Callable[..., list[bd.Shape]], *args, as_stored: bool = False) -> list[bd.Shape]:
+    """``build(*args)`` -> [solids], reused from the cache when no input changed: `cached_parts` for a builder that
+    returns a list."""
+    return cached_parts(name, build, *args, as_list=True, as_stored=as_stored)["parts"]
+
+
+def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *args, as_list: bool = False,
+                 as_stored: bool = False) -> dict[str, list[bd.Shape]]:
+    """``build(*args)`` -> {group: [solids]}, reused from the cache when no input changed (module docstring).
+
+    With ``as_list`` the builder returns a list, stored as the group ``parts``. With ``as_stored`` a miss returns the
+    solids read back from the entry it just wrote, so a run sees the same BREP whether the cache hit or missed: a
+    check that meshes the parts then meshes identical geometry on every run (`audit_mesh_cache.py`)."""
     entry = cache_dir() / name
     own, files = _dependencies(build)
     if enabled() and (entry / "manifest.json").exists():
@@ -274,6 +287,8 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
         except Exception as exc:  # a damaged entry is rebuilt, never trusted
             print(f"      geometry cache miss: {name}: unreadable entry ({exc})", flush=True)
     groups = build(*args)
+    if as_list:
+        groups = {"parts": list(groups)}
     for solids in groups.values():
         for solid in solids:
             if _kind(solid) is None or not solid.solids():
@@ -281,4 +296,6 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
                                 f"got {type(solid).__name__} {getattr(solid, 'label', None)!r}")
     if enabled():
         _store(entry, groups, name, args, own, files)
+        if as_stored:
+            return _load(entry, json.loads((entry / "manifest.json").read_text(encoding="utf-8")))
     return groups

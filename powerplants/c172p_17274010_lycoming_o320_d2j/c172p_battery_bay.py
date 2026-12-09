@@ -62,6 +62,21 @@ COPPER_BRAID = "#b67444"
 CADMIUM_GOLD = Palette.FASTENER_CADMIUM
 
 
+# 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222
+# terminal post, entered axially (+X). The waypoints between are `derived` by `scripts/study_c172p_drain_ka12.py`
+# (MEDIS passage router) clear of riser 2, the No. 2 induction pipe, drain tube 2 and the lower harness leads.
+KA12_AFT = ((-430.0, 325.0, -180.0), (1.0, 0.0, 0.0))  # (point, travel direction)
+KA12_AFT_LEG = 10.0  # straight run kept after KA12_AFT, mm
+KA12_TERMINAL = (-255.0, 97.0, -162.2)  # MZ-6222 terminal post entry
+KA12_TERMINAL_LEG = 18.0  # straight axial run into the terminal, mm
+KA12_FORWARD_RUN: tuple[tuple[float, float, float], ...] = (
+    (-420.0, 325.0, -180.0),
+    (-370.0, 272.0, -192.0),
+    (-338.0, 240.0, -164.0),
+    (-273.0, 97.0, -162.2),
+)
+
+
 def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
     return bd.Compound(list(result)) if isinstance(result, bd.ShapeList) else result
 
@@ -438,10 +453,9 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
         bd.Vector(-660.0, 372.0, 55.0),
         bd.Vector(-575.0, 378.0, -50.0),
         bd.Vector(-495.0, 352.0, -160.0),
-        bd.Vector(-430.0, 325.0, -180.0),
-        bd.Vector(-305.0, 325.0, -180.0),
-        bd.Vector(-295.0, 135.0, -166.0),
-        bd.Vector(-255.0, 97.0, -162.2),
+        bd.Vector(*KA12_AFT[0]),
+        *(bd.Vector(*p) for p in KA12_FORWARD_RUN),
+        bd.Vector(*KA12_TERMINAL),
     ]
     parts.append(
         sweep(

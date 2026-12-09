@@ -14,6 +14,7 @@ try:
         MeshNode,
         PairContactRule,
         audit_gate1_bom,
+        audit_gate1_solid_validity,
         audit_gate2_grounding,
         audit_gate3_interfaces,
         audit_gate5_kinematics,
@@ -107,6 +108,33 @@ class TestMedisAssemblyAudit(unittest.TestCase):
         res = audit_gate3_interfaces(meshes, [], flange_rules=[rule])
         self.assertFalse(res.passed)
         self.assertIn("44.0°", res.failures[0])
+
+
+    def test_gate1_solid_validity_names_invalid_and_empty_parts(self) -> None:
+        class Size:
+            def __init__(self, x, y, z):
+                self.X, self.Y, self.Z = x, y, z
+
+        class Box:
+            def __init__(self, size):
+                self.size = Size(*size)
+
+        class Part:
+            def __init__(self, label, valid=True, volume=10.0, size=(1, 2, 3)):
+                self.label, self.is_valid, self.volume, self._size = label, valid, volume, size
+
+            def bounding_box(self):
+                return Box(self._size)
+
+        good = audit_gate1_solid_validity([Part("a"), Part("b")])
+        self.assertTrue(good.passed)
+        bad = audit_gate1_solid_validity([
+            Part("ok"), Part("Cylinder_1__rocker_2", valid=False), Part("empty", volume=0.0), Part("flat", size=(1, 0, 3)),
+        ])
+        self.assertFalse(bad.passed)
+        self.assertEqual(bad.metrics["invalid"], 1)
+        self.assertEqual(bad.metrics["failed"], 3)
+        self.assertIn("Cylinder_1__rocker_2: is_valid False", bad.failures[0])
 
 
 if __name__ == "__main__":

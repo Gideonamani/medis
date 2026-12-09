@@ -42,7 +42,7 @@ from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder
 from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
-from powerplants.geometry import round_tube, styled, sweep
+from powerplants.geometry import round_tube, single_solid, styled, sweep
 
 CLAMP_METAL = "#9aa4ae"
 ROCKER_LAYOUT = cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX
@@ -69,11 +69,35 @@ def build_dual_slick_4251() -> list[bd.Solid]:
             cooler = C.cyl_x(I.X_ACCESSORY_BACK - 9.5, I.X_ACCESSORY_BACK + 2.0, 26.0, -89.0, -66.0)
             adapter = styled(adapter.cut(cooler), adaptor_label, Palette.CAST_ALUMINUM)
         parts.append(adapter)
-        parts.extend(_placed(
+        for part in _placed(
             exterior, stack.component, name,
             ("main_frame", "data_plate", "distributor_housing", "cover_fastener", "p_lead_terminal"),
-        ))
+        ):
+            if part.label.endswith("_distributor_housing"):
+                part = styled(single_solid(part.cut(*_harness_outlets(y, z))), part.label, part.color)
+            parts.append(part)
     return parts
+
+
+HARNESS_OUTLET_CLEARANCE = 0.5  # radial, around each lead in its outlet (`illustrative`)
+HARNESS_OUTLET_DEPTH = 45.0  # bore length aft of the tower pickup, through the housing wall, mm (`illustrative`)
+
+
+def _harness_outlets(y: float, z: float) -> list[bd.Solid]:
+    """One bore per distributor tower, along the lead's aft lead-out, through the housing (#15).
+
+    The M4002 harness's leads leave each Slick distributor block through their own outlets in the harness cap
+    (L-1318H harness listing; the cap's outlet layout is `illustrative`). The modelled 4373 cover has a single
+    outlet recess, so the two inboard towers' leads ran through the housing wall (about 122 mm^3 each, #70).
+    The towers are the 2 x 2 pattern of `engine.ignition_pickup` (+-8 mm in Y, +-9 mm in Z).
+    """
+    x0 = I.X_ACCESSORY_BACK - 78.2
+    d = HR.LEAD_OD + 2.0 * HARNESS_OUTLET_CLEARANCE
+    return [
+        C.cyl_x(x0 - HARNESS_OUTLET_DEPTH, x0 + 1.0, d, y + dy, z + dz)
+        for dy in (-8.0, 8.0)
+        for dz in (-9.0, 9.0)
+    ]
 
 
 @memo
@@ -256,36 +280,53 @@ def build_intake_runners_and_hardware() -> list[bd.Solid]:
     return parts
 
 
+DRAIN_TUBE_OD = 9.525  # 3/8 in OD stainless oil drainback tube (PC-O-320-D2J Fig. 11; STD-2180 is 3/8 in ID)
+DRAIN_HEAD_LEG = 12.0  # straight tube out of the MS20823-6D elbow's B-nut, mm (`illustrative`)
+DRAIN_SUMP_LEG = 36.0  # straight tube end, to just past the STD-2180 hose (1-7/8 in long) it slips into, mm (`illustrative`)
+DRAIN_BEND_R = 19.0  # centreline bend radius, 2 x OD (`illustrative`: no bend radius is published)
+DRAIN_HOSE_INSERT = 10.0  # tube end inside the STD-2180 hose, beyond the casting face, mm (`illustrative`)
+
+
+def drain_tube_ends(n: int):
+    """(head start, elbow outlet axis, sump end, nipple axis) of drain tube `n`, world mm.
+
+    The head start is 4 mm inside the elbow tip (solid contact with the fitting). The sump end is the tube's end
+    inside its STD-2180 hose, `DRAIN_HOSE_INSERT` mm out from the STD-684 nipple's casting face
+    (`drain_routes.SUMP_NIPPLES`); the tube enters along the nipple axis, which points out of the casting.
+    """
+    from engines.lycoming_o320_d2j.drain_routes import SUMP_NIPPLES
+
+    head_tip, head_out = _connector(I.CYLINDERS[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
+    face, axis = (bd.Vector(*v) for v in SUMP_NIPPLES[n])
+    return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
+
+
 @memo
 def build_oil_drainback_tubes() -> list[bd.Solid]:
     """Four rocker-box oil drainback tubes (68759, 68760, 2x 68761) + STD-2180 sleeves (Fig. 11).
 
-    Anchored directly at `drain_connector(CLEARANCE_REVIEW_ROCKER_BOX)` and seated cleanly into
-    the `LW-10828` upper sump flank return ports on both starboard (-Y) and port (+Y) banks.
+    Each tube runs from the `MS20823-6D` elbow under its head (`drain_connector(CLEARANCE_REVIEW_ROCKER_BOX)`)
+    to its STD-2180 hose on the `LW-10828` sump, along the waypoints in `drain_routes.DRAIN_ROUTES`
+    (`derived` by `scripts/study_c172p_drain_ka12.py`: Fig. 11 draws the tube leaving the head toward the
+    crankcase, and the router finds that path clear of the risers, intake pipes and harness).
     """
+    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
+
     part_numbers = {1: "68759", 2: "68760", 3: "68761", 4: "68761"}
-    # LW-10828 rear-bay sump spans X=[-557, -309]; Cyl #1 drains aft into forward-starboard wall at X=-324
-    sump_x_by_cyl = {1: -324.0, 2: -324.0, 3: -426.0, 4: -464.0}
     parts: list[bd.Solid] = []
-    for n, station in I.CYLINDERS.items():
-        side = station.bank_sign
+    for n in I.CYLINDERS:
         pn = part_numbers[n]
-        head_tip, head_out = _connector(station, cylinder_assembly.drain_connector(ROCKER_LAYOUT))
-        # Pull tube start 4 mm into the MS20823-6D drain elbow tip for solid contact
-        head_start = head_tip - head_out * 4.0
-        sump_end = bd.Vector(sump_x_by_cyl[n], side * 114.0, I.SUMP_FLANGE_Z - 26.0)
-        path = bd.Edge.make_bezier(
-            head_start,
-            head_start + head_out * 28.0 + bd.Vector(0.0, 0.0, -18.0),
-            sump_end + bd.Vector(0.0, side * 58.0, -10.0),
-            sump_end,
-        )
-        tube_od = 9.525  # 3/8 in OD stainless oil drainback tube (PC-O-320-D2J Fig. 11)
-        parts.append(sweep(f"{pn}_oil_drain_tube_cyl_{n}", path, tube_od, 1.4, Palette.STAINLESS_TUBE))
-        # STD-2180 rubber coupling sleeve seated directly on the sump return port & drain tube end
-        sleeve_a = sump_end - bd.Vector(0.0, side * 4.0, 0.0)
-        sleeve_b = sump_end + bd.Vector(0.0, side * 24.0, 0.0)
-        parts.append(styled(round_tube(sleeve_a, sleeve_b, tube_od + 6.0, 3.4), f"STD-2180_drain_hose_cyl_{n}", Palette.RUBBER_HOSE))
+        head_start, head_out, sump_end, axis = drain_tube_ends(n)
+        mid = [bd.Vector(*p) for p in DRAIN_ROUTES[n]]
+        pts = [head_start, head_start + head_out * DRAIN_HEAD_LEG, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
+        path = _filleted_wire(pts, bend_r=DRAIN_BEND_R)
+        parts.append(sweep(f"{pn}_oil_drain_tube_cyl_{n}", path, DRAIN_TUBE_OD, 1.4, Palette.STAINLESS_TUBE))
+        # STD-2180 hose (3/8 in ID x 1-7/8 in, Fig. 11 item 2) over the STD-684 nipple and the tube end, seated
+        # 0.5 mm into the casting face where the nipple threads in (the nipple itself is not modelled)
+        sleeve_a = sump_end - axis * (DRAIN_HOSE_INSERT + 0.5)
+        sleeve_b = sleeve_a + axis * 47.6
+        parts.append(styled(round_tube(sleeve_a, sleeve_b, DRAIN_TUBE_OD + 6.0, 3.4), f"STD-2180_drain_hose_cyl_{n}", Palette.RUBBER_HOSE))
     return parts
 
 

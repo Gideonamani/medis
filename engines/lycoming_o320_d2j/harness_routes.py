@@ -36,7 +36,10 @@ def elbow_axis(number: int) -> tuple[float, float, float]:
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
 
 # (cylinder, upper) -> waypoints from scripts/study_c172p_ignition_harness.py (2026-12-08, 2 mm grid, 4 mm search
-# margin, straightened at 1.5 mm), tower tip first.
+# margin, straightened at 1.5 mm), tower tip first. (4, False) was re-routed on 2026-12-09 (#15) with the other
+# leads kept as obstacles and a heat margin around the risers and muffler (`--heat-margin 25`, none within 30 mm of
+# the plug tip). The margin's size is `illustrative`: AC 43.13-1B Chg 1 para 8-18f (p. 8-15) asks only that leads
+# run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
 ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
     (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -118.0, 28.0), (-540.0, -234.0, 112.0), (-476.0, -270.0, 156.0), (-473.6, -270.0, 154.6), (-440.0, -270.0, 154.6), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
     (1, False): ((-631.8, 104.0, -18.0), (-659.8, 104.0, -18.0), (-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
@@ -45,7 +48,7 @@ ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
     (3, True): ((-631.8, -104.0, -4.0), (-659.8, -104.0, -4.0), (-656.0, -150.0, 4.0), (-512.0, -270.0, 144.0), (-492.0, -270.0, 144.0), (-488.0, -270.0, 144.0), (-484.0, -270.0, 144.0), (-473.6, -270.0, 145.4), (-440.0, -270.0, 145.4), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
     (3, False): ((-631.8, 88.0, -18.0), (-659.8, 88.0, -18.0), (-640.0, -56.0, -60.0), (-608.0, -88.0, -88.0), (-496.0, -200.0, -96.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
     (4, True): ((-631.8, 88.0, 0.0), (-659.8, 88.0, 0.0), (-656.0, 112.0, 32.0), (-531.6, 238.0, 96.4), (-498.0, 238.0, 96.4), (-496.0, 242.0, 96.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
-    (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-644.0, 28.0, -156.0), (-504.0, 168.0, -168.0), (-432.0, 204.0, -136.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
+    (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
 }
 
 # One-wire clips (01P19762-1-43 bag: 4 x LW-16266-25-25), one per bank and level, each on a stay to the
@@ -54,11 +57,13 @@ ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
 # (scripts/study_c172p_ignition_harness.py --clips). The real clip stations are on the bag's line drawing,
 # which is not available (`unresolved`). The R_top foot was moved 4.7 mm along the case surface from the router's
 # point. Both lie on the BREP, but the original read 2.56 mm in the GLB audit, whose case samples are about 5 mm apart.
+# The L_lower foot was moved 4.9 mm the same way (2026-12-09, #15): it read 2.58 mm once the audit meshed the
+# cached BREP on every run.
 CLIPS = {
     "R_top": ((1, True), (-586.1, -187.9, 78.6), (-503.7, -157.3, 99.5)),
     "L_top": ((2, True), (-502.8, 238.0, 105.6), (-485.7, 172.3, 118.9)),
     "R_lower": ((1, False), (-511.9, -164.1, -96.0), (-506.0, -160.6, -97.7)),
-    "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-480.8, 151.2, -79.9)),
+    "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-482.0, 146.9, -82.1)),
 }
 
 # Two-lead pass-through in each C172P rear vertical baffle (0555309-1 RH, 0555211-9 LH), carrying that
