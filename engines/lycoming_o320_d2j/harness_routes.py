@@ -57,11 +57,13 @@ ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
 # (scripts/study_c172p_ignition_harness.py --clips). The real clip stations are on the bag's line drawing,
 # which is not available (`unresolved`). The R_top foot was moved 4.7 mm along the case surface from the router's
 # point. Both lie on the BREP, but the original read 2.56 mm in the GLB audit, whose case samples are about 5 mm apart.
+# The L_lower foot was moved 4.9 mm the same way (2026-12-09, #15): it read 2.58 mm once the audit meshed the
+# cached BREP on every run.
 CLIPS = {
     "R_top": ((1, True), (-586.1, -187.9, 78.6), (-503.7, -157.3, 99.5)),
     "L_top": ((2, True), (-502.8, 238.0, 105.6), (-485.7, 172.3, 118.9)),
     "R_lower": ((1, False), (-511.9, -164.1, -96.0), (-506.0, -160.6, -97.7)),
-    "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-480.8, 151.2, -79.9)),
+    "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-482.0, 146.9, -82.1)),
 }
 
 # Two-lead pass-through in each C172P rear vertical baffle (0555309-1 RH, 0555211-9 LH), carrying that
