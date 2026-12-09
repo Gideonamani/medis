@@ -49,6 +49,21 @@ takes more than a few minutes should get a shard of its own (`shard=` in `CHECKS
 The `verify` job merges the shards into the single `ci-results` artifact a release descriptor cites, and fails if a check
 is missing or ran twice. To run one shard locally: `python scripts/ci_checks.py --shard pa30-propeller`.
 
+On a pull request CI runs only the CAD checks your change can reach: the static import closure of each check, worked out
+by `scripts/ci_checks.py` with the standard library alone. The rest are recorded as `unaffected`. When in doubt it runs
+more, never less: the lock file, workflows, `tools/`, a deleted module, or a data file in a folder with no Python runs
+everything. Pushes to `main`, manual runs and the weekly schedule always run everything. To run what CI will run for your
+branch:
+
+```bash
+git diff --name-only origin/main...HEAD > changed.txt
+python scripts/ci_checks.py --changed changed.txt --plan    # which shards, which checks are unaffected
+python scripts/ci_checks.py --changed changed.txt           # run them
+```
+
+The toolchain (`.venv`) and the web-export optimizer (`node_modules`) are cached whole in CI, keyed on `requirements.lock`,
+the Python version and `package-lock.json`, so a shard starts on its checks without reinstalling.
+
 A check that needs geometry it does not test, such as the engine a propeller bolts to, should build it through
 `scripts/geometry_cache.py` (`cached_parts`). It reuses the solids while everything the builder can reach is unchanged:
 the builder's own source and the helpers and constants of its file it uses, the full import closure of every module it

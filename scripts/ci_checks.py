@@ -20,15 +20,29 @@ Results are written to ``<out>/ci-results.json`` together with the exact toolcha
 CI runs the CAD checks as parallel shards: each slow check gets a shard of its own and every other check goes in the
 ``general`` shard. The ``scope`` job reads ``--list-shards`` to build its matrix, so a new check is never left out, and
 ``--merge`` puts the shard results back into one ``ci-results.json``. The merge fails when a check is missing or ran twice.
+
+On a pull request CI runs only the CAD checks a change can reach (``--changed``). Each check's reach is the static
+import closure of its entry script and module arguments (``ast``, stdlib only): a changed ``.py`` file selects the
+checks whose closure holds it, and a changed data file selects the checks with a module in its project folder
+(``engines/<engine>``, ``powerplants/<installation>``) or top-level package. Anything the
+graph cannot vouch for runs every check: the toolchain lock, workflows, ``tools/``, this file, a deleted or renamed
+module, and a data file in a folder with no Python. A skipped check is recorded as ``unaffected``, so the merge still
+sees every check once. Pushes to ``main``, manual runs and the weekly schedule always run everything.
+
+    python scripts/ci_checks.py --changed changed.txt --plan          # {"cad": ..., "shards": [...], "unaffected": [...]}
+    python scripts/ci_checks.py --changed changed.txt --shard general # run the affected checks of one shard
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
+import functools
 import importlib.metadata as metadata
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -94,6 +108,106 @@ CHECKS: tuple[Check, ...] = (
 
 SHARDS: tuple[str, ...] = tuple(dict.fromkeys(c.shard for c in CHECKS))
 
+# Path-scoped runs (see the module docstring). NO_CAD matches the files no check reads; keep it in step with the
+# `scope` job in .github/workflows/ci.yml. GLOBAL_TRIGGERS run every check whenever they change.
+NO_CAD = re.compile(r"(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^scripts/generate_status\.py$|^references/register\.json$|(^|/)drive_manifest\.json$)")
+GLOBAL_TRIGGERS = ("requirements.lock", "requirements.in", ".python-version", ".github/", "tools/", "scripts/ci_checks.py")
+PACKAGES = ("core", "families", "components", "engines", "powerplants", "accessories", "scripts")
+MODULE_NAME = re.compile(r"^(%s)(\.[A-Za-z_][A-Za-z0-9_]*)+$" % "|".join(PACKAGES))
+
+
+def _module_files(name: str) -> list[Path]:
+    """Repository files that importing `name` executes: each package __init__ on the way and the module itself."""
+    parts = name.split(".")
+    if parts[0] not in PACKAGES:
+        # Several scripts put scripts/ on sys.path and import a sibling by its bare name (`from export_web import ...`).
+        sibling = SCRIPTS / f"{parts[0]}.py"
+        return [sibling] if sibling.is_file() else []
+    files = []
+    for i in range(1, len(parts) + 1):
+        base = ROOT.joinpath(*parts[:i])
+        for candidate in (base / "__init__.py", base.with_suffix(".py")):
+            if candidate.is_file():
+                files.append(candidate)
+    return files
+
+
+def _imported_names(path: Path) -> set[str]:
+    rel = path.relative_to(ROOT).with_suffix("")
+    package = list(rel.parts[:-1])  # the package a relative import starts from, for a module and an __init__ alike
+    names: set[str] = set()
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
+    except (SyntaxError, UnicodeDecodeError):
+        return names
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                anchor_parts = package[: len(package) - (node.level - 1)] if node.level > 1 else package
+                base = ".".join([*anchor_parts, *([base] if base else [])])
+            if base:
+                names.add(base)
+                names.update(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and MODULE_NAME.match(node.value):
+            names.add(node.value)  # importlib.import_module("engines....") and module names passed as arguments
+    return names
+
+
+@functools.lru_cache(maxsize=None)
+def check_closure(check: Check) -> frozenset[Path]:
+    """Every repository .py file the check can import, by static analysis of its entry points."""
+    todo: list[Path] = []
+    argv = list(check.argv)
+    for i, part in enumerate(argv):
+        if part.endswith(".py") and (ROOT / part).is_file():
+            todo.append(ROOT / part)
+        elif MODULE_NAME.match(part) or (i > 0 and argv[i - 1] == "-m" and part in PACKAGES):
+            todo += _module_files(part)
+            main = ROOT.joinpath(*part.split("."), "__main__.py")
+            if main.is_file():
+                todo.append(main)
+    seen: set[Path] = set()
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for name in _imported_names(path):
+            todo += _module_files(name)
+    return frozenset(seen)
+
+
+def affected_checks(changed: list[str]) -> set[str] | None:
+    """Names of the checks a change can reach, or None when every check must run."""
+    relevant = [f.strip() for f in changed if f.strip() and not NO_CAD.search(f.strip())]
+    if any(f == g or f.startswith(g) for f in relevant for g in GLOBAL_TRIGGERS):
+        return None
+    closures = {c.name: check_closure(c) for c in CHECKS}
+    hit = {c.name for c in CHECKS if c.kind == "fast"} if relevant else set()
+    for f in relevant:
+        path = ROOT / f
+        if f.endswith(".py"):
+            if not path.is_file():
+                return None  # deleted or renamed: an unchanged importer may now be broken
+            hit.update(name for name, files in closures.items() if path in files)
+        else:
+            # A data file belongs to its project folder (engines/<engine>, powerplants/<installation>, ...) or its
+            # top-level package: any module there may read it, wherever in the folder it sits.
+            parts = Path(f).parts
+            nested = parts[0] in ("engines", "powerplants", "families", "components", "accessories") and len(parts) > 2
+            anchor = ROOT.joinpath(*parts[:2]) if nested else ROOT / parts[0]
+            if len(parts) < 2 or not anchor.is_dir() or not any(anchor.rglob("*.py")):
+                return None  # a data file no module sits beside: any check might read it
+            hit.update(name for name, files in closures.items() if any(anchor in p.parents for p in files))
+    return hit
+
+
+def read_changed(path: Path | None) -> set[str] | None:
+    return None if path is None else affected_checks(path.read_text(encoding="utf-8").splitlines())
+
 
 def toolchain() -> dict[str, str | None]:
     def version(name: str) -> str | None:
@@ -117,9 +231,11 @@ def cad_available() -> bool:
 
 def ensure_cad_server() -> None:
     """The @model builds need the cad server. Starting it when it is already running is harmless."""
-    if shutil.which("cad") is None:
+    beside = Path(sys.executable).parent / "cad"  # the venv's own CLI, when the venv is not activated
+    cad = str(beside) if beside.is_file() else shutil.which("cad")
+    if cad is None:
         return
-    subprocess.run(["cad", "server", "start"], cwd=ROOT, capture_output=True, text=True, timeout=120, check=False)
+    subprocess.run([cad, "server", "start"], cwd=ROOT, capture_output=True, text=True, timeout=120, check=False)
 
 
 def run_check(check: Check, out: Path) -> dict:
@@ -164,6 +280,11 @@ def select(args: argparse.Namespace) -> list[Check]:
     return chosen
 
 
+def unaffected_result(check: Check) -> dict:
+    return {"name": check.name, "kind": check.kind, "expect": check.expect, "outcome": "unaffected", "exit_code": None,
+            "seconds": 0.0, "reason": check.reason, "detail": "not reachable from the changed files (--changed)"}
+
+
 def merge(paths: list[Path], out: Path, require_all: bool) -> int:
     """Combine shard results into one ci-results.json, in CHECKS order. Every check must appear exactly once."""
     documents = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
@@ -178,15 +299,16 @@ def merge(paths: list[Path], out: Path, require_all: bool) -> int:
     problems += [f"{name} is not a known check" for name in seen if name not in {c.name for c in CHECKS}]
     # The runner pool mixes kernel builds, so `platform` may differ between identical installs: record each one,
     # but require Python and every package version to match.
-    toolchains = {json.dumps({k: v for k, v in d["toolchain"].items() if k != "platform"}, sort_keys=True) for d in documents}
+    ran = [d for d in documents if not d.get("scope_only")] or documents
+    toolchains = {json.dumps({k: v for k, v in d["toolchain"].items() if k != "platform"}, sort_keys=True) for d in ran}
     if len(toolchains) > 1:
         problems.append(f"the shards ran on different toolchains: {sorted(toolchains)}")
-    platforms = sorted({d["toolchain"].get("platform") for d in documents if d["toolchain"].get("platform")})
+    platforms = sorted({d["toolchain"].get("platform") for d in ran if d["toolchain"].get("platform")})
     results = [seen[c.name][0] for c in CHECKS if c.name in seen]
     bad = [r for r in results if r["outcome"] in ("FAIL", "XPASS") or (require_all and r["outcome"] == "SKIPPED")]
     passed = not bad and not problems and all(d["passed"] for d in documents)
     out.mkdir(parents=True, exist_ok=True)
-    merged_toolchain = dict(documents[0]["toolchain"]) if documents else toolchain()
+    merged_toolchain = dict(ran[0]["toolchain"]) if documents else toolchain()
     if len(platforms) > 1:
         merged_toolchain["platforms"] = platforms
     document = {"schema": SCHEMA, "toolchain": merged_toolchain, "passed": passed, "checks": results}
@@ -201,6 +323,23 @@ def merge(paths: list[Path], out: Path, require_all: bool) -> int:
     return 0 if passed else 1
 
 
+def plan(affected: set[str] | None, out: Path) -> int:
+    """The CAD matrix for a change: the shards with an affected CAD check. The unaffected checks of the other shards
+    are written to <out>/ci-results.json (scope_only) so the merge still sees every check exactly once."""
+    cad_checks = [c for c in CHECKS if c.kind != "fast"]
+    if affected is None:
+        shards, skipped = list(SHARDS), []
+    else:
+        shards = [s for s in SHARDS if any(c.shard == s and c.name in affected for c in cad_checks)]
+        skipped = [c for c in CHECKS if c.shard not in shards]
+    out.mkdir(parents=True, exist_ok=True)
+    document = {"schema": SCHEMA, "toolchain": toolchain(), "passed": True, "scope_only": True,
+                "checks": [unaffected_result(c) for c in skipped]}
+    (out / "ci-results.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"cad": bool(shards), "shards": shards, "unaffected": [c.name for c in skipped]}))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fast", action="store_true", help="only the checks that need no CAD runtime")
@@ -211,6 +350,8 @@ def main() -> int:
     parser.add_argument("--merge", nargs="+", type=Path, metavar="RESULTS", help="merge shard ci-results.json files into --out")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "ci", help="directory for outputs and ci-results.json")
     parser.add_argument("--require-all", action="store_true", help="a check that cannot run (missing toolchain) fails instead of being skipped")
+    parser.add_argument("--changed", type=Path, metavar="FILE", help="file listing the changed paths: run only the checks they can reach")
+    parser.add_argument("--plan", action="store_true", help="with --changed: print the CAD plan as JSON and write the unaffected shards' results")
     args = parser.parse_args()
 
     if args.list:
@@ -222,11 +363,19 @@ def main() -> int:
         return 0
     if args.merge:
         return merge(args.merge, args.out.resolve(), args.require_all)
+    if args.plan:
+        return plan(read_changed(args.changed), args.out.resolve())
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     checks = select(args)
+    affected = read_changed(args.changed)
     results: list[dict] = []
+    if affected is not None:
+        for check in [c for c in checks if c.name not in affected]:
+            results.append(unaffected_result(check))
+            print(f"  unaffected  {check.name}", flush=True)
+        checks = [c for c in checks if c.name in affected]
     server_started = False
     for check in checks:
         missing = None

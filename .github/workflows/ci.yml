@@ -13,41 +13,46 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # A pull request that changes only files no CAD check reads skips the CAD job. The list is deliberately short:
-  # Markdown anywhere, docs/, issue templates, the status-page generator, the reference register and Drive manifests.
-  # Anything else (code, spec.py, releases/*.json such as web-budget.json, workflows, tests) runs the CAD job.
+  # On a pull request only the CAD shards the change can reach run (scripts/ci_checks.py --plan: the static import
+  # closure of each check, stdlib only). Files no check reads (Markdown, docs/, the register, Drive manifests ...) run no
+  # CAD at all; the lock file, workflows, tools/ and data-only folders run everything. The unaffected checks are recorded
+  # as `unaffected` so `verify` still sees every check once. Pushes to main, manual runs and the schedule run everything.
   scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      cad: ${{ steps.scope.outputs.cad }}
-      shards: ${{ steps.shards.outputs.shards }}
+      cad: ${{ steps.plan.outputs.cad }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - id: scope
+      - id: plan
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          cad=true
+          changed=()
           if [ "$EVENT" = "pull_request" ]; then
             git diff --name-only "$BASE...$HEAD" | tee changed.txt
-            no_cad='(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^scripts/generate_status\.py$|^references/register\.json$|(^|/)drive_manifest\.json$)'
-            if [ -s changed.txt ] && ! grep -v -E "$no_cad" changed.txt | grep -q .; then
-              cad=false
-            fi
+            changed=(--changed changed.txt)
           fi
-          echo "cad=$cad"
-          echo "cad=$cad" >> "$GITHUB_OUTPUT"
-      # The CAD shards are declared in scripts/ci_checks.py (standard library only), so a new check cannot miss the matrix.
-      - id: shards
-        run: |
-          shards=$(python3 scripts/ci_checks.py --list-shards)
-          echo "shards=$shards"
-          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+          plan=$(python3 scripts/ci_checks.py "${changed[@]}" --plan --out build/ci-scope)
+          echo "$plan"
+          echo "cad=$(echo "$plan" | python3 -c 'import json,sys; print(str(json.load(sys.stdin)["cad"]).lower())')" >> "$GITHUB_OUTPUT"
+          echo "shards=$(echo "$plan" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["shards"]))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-results-shard-scope
+          path: build/ci-scope/ci-results.json
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: changed-files
+          path: changed.txt
+          retention-days: 14
 
   # Registry, spec invariants, unit tests, compile, status page. Standard library only: no CAD runtime, no installs.
   fast:
@@ -84,26 +89,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
+        id: python
         with:
           python-version-file: .python-version
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: tools/web-export/package-lock.json
-      - name: Cache downloaded wheels
+      # The installed toolchain is cached whole: a hit skips the install and the shard starts on its checks at once.
+      # The key holds everything the environment is made from; uv still enforces the lock's hashes on a miss.
+      - name: Restore the installed CAD toolchain
+        id: venv
         uses: actions/cache@v4
         with:
-          path: ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('requirements.lock') }}
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-uv0.11.32
       - name: Install the locked CAD toolchain (hashes enforced)
+        if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m pip install --quiet uv==0.11.32
           uv venv .venv
+          uv pip install --python .venv/bin/python --require-hashes -r requirements.lock
+      - name: Use the toolchain
+        run: |
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
-          uv pip install --require-hashes -r requirements.lock
+      - name: Restore the web-export optimizer
+        id: node_modules
+        uses: actions/cache@v4
+        with:
+          path: tools/web-export/node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('tools/web-export/package-lock.json') }}
       - name: Install the web-export optimizer
+        if: steps.node_modules.outputs.cache-hit != 'true'
         run: npm ci --prefix tools/web-export
       - name: Start the cad server
         run: |
@@ -119,8 +136,15 @@ jobs:
           key: cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-${{ github.sha }}
           restore-keys: |
             cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: changed-files
       - name: Checks and builds
-        run: python scripts/ci_checks.py --shard "${{ matrix.shard }}" --require-all --out build/ci
+        run: |
+          changed=()
+          if [ -f changed.txt ]; then changed=(--changed changed.txt); fi
+          python scripts/ci_checks.py --shard "${{ matrix.shard }}" "${changed[@]}" --require-all --out build/ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
