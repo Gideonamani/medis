@@ -60,3 +60,22 @@ Measured on the production Vite bundle (`preview-lab/dist/`) in headless Google 
   - Folder: `MEDIS/Working/2026-12-09 Preview Lab Mobile Performance (#24)/` (`1fjHKku8Lpq1Dtpuvvnt9gFdR6-ad47On`)
   - Renders: `Renders/` (`1tbqqsfT_KwrY2wCjSH-ZFzScbn5iwKhK`)
 - **What was NOT checked in this container:** Real physical Android smartphone GPU FPS and 4G cellular transfer time cannot be measured inside the Linux headless container (SwiftShader software WebGL renders on CPU). Once merged and deployed to GitHub Pages, record live Android Brave before/after FPS and 4G load time from the updated `Stats` tab to close out the physical-device benchmark column.
+
+---
+
+## 4. PR #25 review fixes
+
+Review by Claude Code (scheduled agent-PR watch). Fixes in `claude/pr25-review-fixes`, merged into `antigravity/preview-lab-mobile-perf-24`.
+
+1. **Spurious auto-downgrade.** `tick` counted the gap after a still-held drag (no RAF requested) as one frame interval, so a few pauses of about 300 ms pushed the average above 50 ms and stepped HD → Balanced → Eco on fast desktops. Now an interval counts only when the previous tick requested the next RAF (`scheduledFramePreviousTick`).
+2. **Focus framed hidden parts.** `focusOnMeshes` used `hasMesh` (true for every batched part). It now uses `RenderBatcher.isMeshUserVisible`.
+3. **Batched materials dropped appearance.** Bucket materials copy only colour, metalness, roughness, side and emissive colour. `isBatchableMesh` now leaves unbatched any non-`MeshStandardMaterial`, any `MeshPhysicalMaterial`, emissive/AO/bump/light/displacement/env maps, vertex colours, flat shading, `alphaTest` and `emissiveIntensity ≠ 1`. On the staged models this affects the two `KHR_materials_clearcoat` materials on both PA-30 GLBs (19 of 239 and 19 of 320 primitives, which were losing their clearcoat). The C172P, O-320-D2J and Bendix S-20 GLBs use none of these, so their batching is unchanged.
+4. **Exploded parts vanished.** `BatchedMesh.frustumCulled` used the bounding sphere from rest, which `setMatrixAt` never refreshes. Object-level culling is now off while a clip is active, and the bounds are recomputed when matrices are synced at rest.
+5. **A failed Lite/HD switch replaced a working model.** `switchAssetVariant` now keeps the previous variant and the loaded model, and shows a toast instead of the error overlay. An aborted switch no longer shows the "Switched" toast.
+6. Nit: `setClippingPlanes` no longer marks every bucket material for update when the planes did not change.
+
+Regression tests: two new cases in `tests/render-batcher.test.mjs`. They fail on the PR head and pass with the fixes.
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Draw-call batching silently changed the look of some parts and culled exploded parts | measured: glTF material scan of the 7 staged GLBs (2 clearcoat materials on PA-30); three r186 `Frustum.intersectsObject` uses `BatchedMesh.boundingSphere`, and `setMatrixAt` never invalidates it | A batcher must reject every material input its bucket material does not copy, and must turn off object-level culling (or refresh the bounds) whenever instance matrices move | `node --test tests/render-batcher.test.mjs`; open item: put clearcoat in the bucket key so the PA-30 enamel parts batch again |

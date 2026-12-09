@@ -340,8 +340,22 @@ export class ViewerShell {
   private async switchAssetVariant(nextVariant: AssetVariant): Promise<void> {
     if (!this.entry.assetMobile || this.assetVariant === nextVariant) return;
     const preserved = this.hierarchy ? this.captureCurrentSceneState() : null;
+    const previousVariant = this.assetVariant;
     this.assetVariant = nextVariant;
-    await this.loadActiveModel(preserved);
+    // Keep the model that is already shown if the other variant fails to load (PR #25 review).
+    const outcome = await this.loadActiveModel(preserved, { keepCurrentOnError: true });
+    if (outcome !== 'loaded') {
+      this.assetVariant = previousVariant;
+      if (!this.disposed) {
+        this.syncChrome();
+        if (outcome === 'failed') {
+          this.showToast(
+            `Could not load ${nextVariant === 'lite' ? 'Mobile Lite' : 'HD'} geometry; kept ${previousVariant === 'lite' ? 'Mobile Lite' : 'HD'}`
+          );
+        }
+      }
+      return;
+    }
     if (!this.disposed) {
       this.showToast(
         nextVariant === 'lite'
@@ -351,7 +365,10 @@ export class ViewerShell {
     }
   }
 
-  private async loadActiveModel(restoreState: SceneStateV1 | null = this.initialState): Promise<void> {
+  private async loadActiveModel(
+    restoreState: SceneStateV1 | null = this.initialState,
+    opts: { keepCurrentOnError?: boolean } = {}
+  ): Promise<'loaded' | 'aborted' | 'failed'> {
     const overlay = this.host.querySelector<HTMLElement>('[data-loading-overlay]');
     const fill = this.host.querySelector<HTMLElement>('[data-loading-fill]');
     const msg = this.host.querySelector<HTMLElement>('[data-loading-msg]');
@@ -378,7 +395,7 @@ export class ViewerShell {
         },
         { variant: this.assetVariant }
       );
-      if (this.disposed || !this.sceneManager) return;
+      if (this.disposed || !this.sceneManager) return 'aborted';
 
       this.assetVariant = bundle.assetVariant;
       this.hierarchy = buildEngineeringHierarchy(bundle.gltf.scene, bundle.contract);
@@ -447,8 +464,13 @@ export class ViewerShell {
         applyPreset: (p: PresetViewId) => this.sceneManager?.applyPresetView(p, false),
         getShareUrl: () => buildShareableUrl(this.captureCurrentSceneState(), window.location.href),
       };
+      return 'loaded';
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (err instanceof DOMException && err.name === 'AbortError') return 'aborted';
+      if (opts.keepCurrentOnError && this.hierarchy) {
+        if (overlay) overlay.style.display = 'none';
+        return 'failed';
+      }
       const errMsg = err instanceof Error ? err.message : String(err);
       if (overlay) {
         overlay.innerHTML = `
@@ -472,6 +494,7 @@ export class ViewerShell {
         });
       }
     }
+    return 'failed';
   }
 
   private applySceneState(state: SceneStateV1): void {
