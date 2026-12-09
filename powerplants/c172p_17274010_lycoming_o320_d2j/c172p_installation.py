@@ -31,11 +31,13 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import build_c17
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_battery_bay import build_c172p_battery_bay
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_carb_airbox import build_airbox
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import build_c172p_ducting
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_mount import build_c172p_engine_mount
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import build_c172p_firewall
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import build_filter
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import build_c172p_plumbing
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_propeller import build_c172p_propeller
-from powerplants.firewall_forward import _c172_exhaust
 from powerplants.geometry import styled
 
 SYSTEM_TAG = "installation"
@@ -65,6 +67,8 @@ PREFIX_BATTERY = "Battery__"
 PREFIX_BAFFLE = "Baffle__"
 PREFIX_INDUCTION = "Induction__"
 PREFIX_EXHAUST = "Exhaust__"
+PREFIX_DUCTING = "Ducting__"
+PREFIX_PLUMBING = "Plumbing__"
 
 
 @dataclass(frozen=True)
@@ -126,6 +130,29 @@ def layer_of(name: str) -> str:
         if "ka12" in low or "c611503" in low:
             return "intake_exhaust"
         return "baffles"
+    if name.startswith(PREFIX_DUCTING):
+        low = name.lower()
+        if any(k in low for k in ("0753011-1", "1253037-1")):
+            # Starboard firewall warm-air valve box leaves aft with the firewall.
+            return "cowling"
+        # Labels spell the dash numbers with underscores (S1053K20T18_50, S1053K24T27_00): the
+        # #67 review found the dotted keywords matched only the clamps, so the ducts were left
+        # behind in intake_exhaust while their clamps left with the baffles.
+        if any(k in low for k in ("0555309_cabin_heat", "s1053k20t18_50", "cabin_fresh", "s1053k24t27_00", "cabin_hot", "blast_tube")):
+            # Cabin-heat SCAT ducts and blast tubes disconnect cleanly at the baffles stage.
+            return "baffles"
+        return "intake_exhaust"
+    if name.startswith(PREFIX_PLUMBING):
+        low = name.lower()
+        if any(k in low for k in ("0756005-8", "0716136-1", "0756010-6", "0500118-95", "ms20822-8d")):
+            # Firewall-mounted fuel strainer assembly leaves aft with the firewall.
+            return "cowling"
+        if any(k in low for k in ("s2495-8-0306", "s2495-8-0272", "oil_return_nut", "oil_supply_nut", "oil_return_clamp", "oil_supply_clamp")):
+            # -8 oil cooler hoses disconnect right before the 8406R oil cooler lifts out with baffles.
+            return "baffles"
+        if any(k in low for k in ("s2495-8-0184", "fuel_hose_nut", "control_cable")):
+            return "intake_exhaust"
+        return "harness_tubing"
     for prefix, layer in (
         (PREFIX_PROP, ROTATING),
         (PREFIX_COWL, "cowling"),
@@ -186,7 +213,9 @@ def installation_parts(
         styled(pose * p, f"{PREFIX_INDUCTION}{p.label}", p.color) for pose, children in poses for p in children
     ]
     out += [LayerPart(p, "intake_exhaust") for p in induction]
-    out += [LayerPart(p, "intake_exhaust") for p in _relabel(_c172_exhaust(), PREFIX_EXHAUST)]
+    out += [LayerPart(p, "intake_exhaust") for p in _relabel(build_c172p_exhaust().children, PREFIX_EXHAUST)]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_ducting().children, PREFIX_DUCTING)]
+    out += [LayerPart(p, layer_of(p.label)) for p in _relabel(build_c172p_plumbing().children, PREFIX_PLUMBING)]
 
     labels = [lp.solid.label for lp in out]
     dupes = {x for x in labels if labels.count(x) > 1}

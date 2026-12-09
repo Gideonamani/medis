@@ -425,7 +425,9 @@ def _build_aft_rh() -> list[bd.Solid]:
     # (and stands just aft of it out to Y=-154.6, Z=151), with >=2 mm all round
     boss_plane = bd.Plane((x - t - 4.0, -163.5, 142.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
     boss_cut = bd.extrude(boss_plane * bd.RectangleRounded(27.0, 28.0, 6.0), amount=t + 8.0)
-    sheet = sheet.cut(oc_window, grommet_cut, boss_cut)
+    # #70: two-lead ignition-harness pass-through; the LW-M-2375 cable plates clamp it (harness_routes.PASSAGES)
+    harness_cut = _harness_passage_cut(-1, x, t)
+    sheet = sheet.cut(oc_window, grommet_cut, boss_cut, harness_cut)
 
     # Upper cowl seal 0555310-3 contoured to analytic upper cowl inner skin, notched for 0552010-47 crown stiffener
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
@@ -444,6 +446,15 @@ def _build_aft_rh() -> list[bd.Solid]:
         styled(seal, "0555310-3_Seal_Rear_RH_Upper", BAFFLE_SEAL),
         styled(grommet, "MS35489-18_Grommet_Rear_RH", BAFFLE_SEAL),
     ]
+
+
+def _harness_passage_cut(bank: int, x: float, t: float) -> bd.Solid:
+    """Hole for the bank's two upper ignition leads (O-320-D2J harness_routes.PASSAGES, #70)."""
+    from engines.lycoming_o320_d2j import harness_routes as HR
+
+    px, y, z = HR.PASSAGES[bank]
+    assert abs(px - (x - t)) < 0.05, (px, x - t)
+    return C.cyl_x(x - t - 4.0, x + 4.0, HR.PASSAGE_HOLE_D, y, z)
 
 
 @memo
@@ -478,7 +489,13 @@ def _build_aft_lh() -> list[bd.Solid]:
         bd.Vector(*ul_ear.point_along(-75.0)),
         76.0,
     )
-    sheet = sheet.cut(grommet_cut, ear_relief)
+    # #72: cabin-heat fresh-air takeoff hole on the collar axis (ROUTES.FRESH_TAKEOFF via H.fresh_takeoff_face),
+    # so the 0555309 collar draws from the pressurised plenum above the cylinders.
+    tk_face, tk_axis, tk_bore = H.fresh_takeoff_face()
+    takeoff_hole = C.cyl_along(tk_face - tk_axis * (t / max(abs(tk_axis.X), 1e-6) + 40.0), tk_face + tk_axis * 20.0, tk_bore)
+    # #70: two-lead ignition-harness pass-through; the LW-M-2375 cable plates clamp it (harness_routes.PASSAGES)
+    harness_cut = _harness_passage_cut(1, x, t)
+    sheet = sheet.cut(grommet_cut, ear_relief, takeoff_hole, harness_cut)
 
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
     seal_bot = [(y, H.cowl_upper_z(x, y, inset=inset_metal) - STRIP_W) for y in reversed(ys)]

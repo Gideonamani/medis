@@ -163,13 +163,26 @@ C172P_COWL_STATIONS_EVIDENCE = (
     EvidenceStatus.RECONSTRUCTED,
     "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; nose cap roll-off from C172P_NOSE_CAP; production loft table unavailable",
 )
-_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
+_AFT_COWL_STATIONS_PR40: tuple[tuple[float, float, float, float, float, float], ...] = (
     (-790.0, 500.0, 305.0, -468.0, 3.00, 3.05),
     (-620.0, 492.0, 290.0, -486.0, 2.95, 3.00),
     (-456.0, 478.0, 272.0, -502.0, 2.90, 2.95),
     (-280.0, 452.0, 250.0, -496.0, 2.85, 2.90),
     (-120.0, 405.0, 222.0, -468.0, 2.70, 2.85),
     (0.0, 354.0, 198.0, -448.0, 2.55, 2.80),
+)
+# PROVISIONAL (#71): extra keel drop (mm) of the lower cowl at each aft station, so the cabin-heat SCATs
+# fit under the forward 1754001 muffler. The PR #40 keel is nearly flat from the firewall to the nose and
+# leaves no room below the 0554001-9 shroud; the real 172P lower cowl sweeps down from the spinner to a
+# deeper belly. This is a stand-in until the cowl is re-lofted from the Fig. 67A profile and photos
+# (#74); the firewall and nose stations are unchanged.
+C172P_PROVISIONAL_BELLY_DROP_EVIDENCE = (
+    EvidenceStatus.ILLUSTRATIVE,
+    "Sized by scripts/study_c172p_muffler_position.py so the S1053K24T hot and S1053K20T fresh SCATs clear the lower cowl (#71); not measured; replace with a lofted lower cowl",
+)
+C172P_PROVISIONAL_BELLY_DROP: dict[float, float] = {-620.0: 45.0, -456.0: 75.0, -280.0: 70.0, -120.0: 40.0}
+_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = tuple(
+    (x, hw, top, bot - C172P_PROVISIONAL_BELLY_DROP.get(x, 0.0), nu, nl) for x, hw, top, bot, nu, nl in _AFT_COWL_STATIONS_PR40
 )
 
 # Nose cap (0552019-6 upper / 0552019-25 lower) roll-off: the skin leaves the X = 0 section
@@ -314,9 +327,13 @@ C172P_BATTERY_BAY = {
     "ext_power_poh_arm_fwd_firewall": in_claim("ext_power_poh_arm_fwd_firewall", 2.6, EvidenceStatus.DOCUMENTED, f"0501104-1 optional ground service plug receptacle arm -2.6 in fwd of firewall, 3.1 lb ({_POH6} item C07-A)"),
     "battery_len": in_claim("battery_len", 7.15, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V 12-cell manifold battery body length (Textron Aviation G-242 spec)"),
     "battery_width": in_claim("battery_width", 5.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery body depth/width across 2 cell rows (Textron Aviation G-242 spec)"),
+    # #75: the N65107 port-rear photo (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk) shows the red case with its short
+    # (5.11 in) side running fore-aft and its long side across the bay, leaving the gap aft of the rear baffle
+    # where the fresh-air SCAT drops. 1 = long side along Y (transverse), 0 = long side along X.
+    "battery_long_axis_y": scalar_claim("battery_long_axis_y", 1.0, "1", EvidenceStatus.RECONSTRUCTED, "N65107 port-rear cowling-off photo: battery long side across the bay (Drive 1WBUzw6dqbPq0FMKHREhGBwc70Ts7YUPk; issue #75)"),
     "battery_height": in_claim("battery_height", 7.11, EvidenceStatus.DOCUMENTED, "Gill G-242 / C614002-0101 24 V battery overall height incl. manifold cover (Textron Aviation / SkyGeek G-242 spec)"),
-    "battery_center_y": mm_claim("battery_center_y", 352.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline clearing port V-struts, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
-    "battery_base_z": mm_claim("battery_base_z", -260.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
+    "battery_center_y": mm_claim("battery_center_y", 366.0, EvidenceStatus.RECONSTRUCTED, f"Port (+Y) cantilevered 0553022-1 battery tray centerline (transverse case, #75) clearing the inboard lower truss tube, 0552010-92 firewall channel, and port cowl inner skin ({_FIG23A} Detail E, {_FIG96A} Sheet 3)"),
+    "battery_base_z": mm_claim("battery_base_z", -255.0, EvidenceStatus.RECONSTRUCTED, f"0553022-1 open battery tray deck Z on port firewall between upper-mid and lower mount V-struts, centered at POH -5.0 in arm ({_FIG23A} Sheet 1, {_FIG96A} Sheet 3)"),
     "tray_sheet_t": mm_claim("tray_sheet_t", 2.0, EvidenceStatus.ILLUSTRATIVE, f"0553022-1 stamped stainless battery tray wall thickness ({_FIG23A} item 28A)"),
     "vent_short_len": in_claim("vent_short_len", 2.00, EvidenceStatus.DOCUMENTED, f"S1775-3 upper battery manifold vent tube length 2.00 in ({_FIG96A} item 10)"),
     "vent_drain_len": in_claim("vent_drain_len", 22.00, EvidenceStatus.DOCUMENTED, f"S1775-3 overboard battery acid drain tube length 22.00 in ({_FIG96A} item 14, Code H for 17274010)"),
@@ -329,4 +346,61 @@ C172P_BATTERY_BAY = {
     "ext_power_depth": mm_claim("ext_power_depth", 68.0, EvidenceStatus.RECONSTRUCTED, f"MS3506-1 receptacle body length projecting outboard below 0553022-1 battery tray ({_D2065} Fig. 16-3 Detail A)"),
     "heavy_cable_od": mm_claim("heavy_cable_od", 10.5, EvidenceStatus.RECONSTRUCTED, f"AWG 2-4 insulated starter/battery cables 0570311-PA26/-PA23/-KA12 ({_FIG96A} Code H)"),
 }
+
+_FIG70 = "Cessna P696-12 (1996) Fig. 70 pp. 398-399"
+_FIG74 = "Cessna P696-12 (1996) Fig. 74 pp. 421-423"
+_FIG87A = "Cessna P696-12 (1996) Fig. 87A pp. 474-477 (17267585-17275034)"
+_FIG88 = "Cessna P696-12 (1996) Fig. 88 pp. 486-487"
+
+C172P_EXHAUST = {
+    "muffler_x": mm_claim("muffler_x", -265.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centreline X: forward under the cylinders, ahead of the LW-10828 sump (X <= -309), so the vertical tailpipe drops below the gap between cylinders 1 and 3 ({_FIG68C} Sh. 1 starboard photo, item 21, PDF p. 1) and through the starboard lower-cowl hole about a third aft of the nose (N65107 lower cowl, Research_Photos 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA); position chosen in the #71 study (scripts/study_c172p_muffler_position.py), which ruled out X -330 (into sump and carburetor) and kept X -290 to 2 mm of the float chamber"),
+    "muffler_z": mm_claim("muffler_z", -326.0, EvidenceStatus.DERIVED, f"1754001 transverse muffler centreline Z at X -265: the shroud keeps more than 15 mm to the sump, carburetor, airbox support and S2282-2 hose (exact check, #71 study) ({_FIG70}, {_FIG68C} Sh. 1)"),
+    "muffler_od": mm_claim("muffler_od", 104.0, EvidenceStatus.RECONSTRUCTED, f"1754001-18/-25 cylindrical transverse muffler barrel OD ({_FIG70} item 1, {_D2065} §11-71)"),
+    "muffler_half_span": mm_claim("muffler_half_span", 166.0, EvidenceStatus.RECONSTRUCTED, f"1754001 muffler barrel half-length along Y between twin axial end-entry caps ({_FIG70} item 1)"),
+    "muffler_stub_len": mm_claim("muffler_stub_len", 42.0, EvidenceStatus.RECONSTRUCTED, f"1754001 axial end-entry inlet stub projection beyond end cap ({_FIG70} item 1)"),
+    "muffler_stub_x_sep": mm_claim("muffler_stub_x_sep", 46.0, EvidenceStatus.RECONSTRUCTED, f"1754001 twin side-by-side end stub X center-to-center spacing (fwd/aft risers, {_FIG70} item 1)"),
+    "shroud_od": mm_claim("shroud_od", 122.0, EvidenceStatus.RECONSTRUCTED, f"0554001-5/-9 cabin-heat muffler shroud outer diameter ({_FIG70} item 2)"),
+    "shroud_half_span": mm_claim("shroud_half_span", 148.0, EvidenceStatus.RECONSTRUCTED, f"0554001-9 heater shroud half-length leaving muffler end-cap welds exposed for inspection ({_FIG70} item 2, {_D2065} §11-73)"),
+    "riser_od": in_claim("riser_od", 1.50, EvidenceStatus.RECONSTRUCTED, f"1754007/8/9/10-1 stainless exhaust riser tube OD 1.50 in ({_FIG70} items 10-13)"),
+    "riser_wall": mm_claim("riser_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Exhaust riser stainless wall thickness ({_FIG70} items 10-13)"),
+    "tailpipe_od": in_claim("tailpipe_od", 2.00, EvidenceStatus.RECONSTRUCTED, f"1754001 welded overboard exhaust tailpipe OD 2.00 in exiting lower cowl ({_FIG70} item 1, {_FIG68C} Sh. 1)"),
+    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -640.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z, about 100 mm below the lower cowl skin at the tailpipe hole (-538 mm with the provisional #71 belly drop) ({_FIG68C} item 21, N65107 starboard photo)"),
+    "tailpipe_y": mm_claim("tailpipe_y", -112.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe root station on the starboard half of the muffler barrel ({_FIG68C} Sh. 1 item 21 starboard photo; N65107 lower cowl hole starboard of centre, Research_Photos id 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA)"),
+    "tailpipe_root_x": mm_claim("tailpipe_root_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe root forward of the muffler barrel axis, so it clears the aft-and-down 0554001-9 hot-air collar beside it at the starboard end (#71); {_FIG68C} Sh. 1 item 21 shows the root on the underside, not its exact station"),
+    "tailpipe_rake_x": mm_claim("tailpipe_rake_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe exit tip from the muffler centreline; equal to tailpipe_root_x, so the tailpipe drops vertically and the lower cowl lowers straight off it ({_FIG68C} Sh. 1 item 21 drops near-vertically)"),
+    "slip_clamp_od": mm_claim("slip_clamp_od", 43.0, EvidenceStatus.RECONSTRUCTED, f"1555014-2 twin-half riser-to-muffler slip clamp OD ({_FIG70} item 14)"),
+}
+
+C172P_DUCTING = {
+    "cold_hose_od": mm_claim("cold_hose_od", 79.0, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose OD mating 76 mm collars ({_FIG68C} item 68)"),
+    "carb_heat_duct_id": in_claim("carb_heat_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T flexible carburetor heat SCAT duct 2.50 in nominal ID ({_FIG68C} item 52)"),
+    "cabin_fresh_duct_id": in_claim("cabin_fresh_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 cabin-heat fresh-air baffle-to-shroud SCAT duct 2.50 in ID ({_FIG74} item 19, Code B)"),
+    "cabin_fresh_duct_len": in_claim("cabin_fresh_duct_len", 18.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 documented bulk hose length 18.50 in ({_FIG74} item 19, Code B 17267585 & on)"),
+    "cabin_hot_duct_id": in_claim("cabin_hot_duct_id", 3.00, EvidenceStatus.DOCUMENTED, f"S1053K24T27.00 cabin-heat shroud-to-firewall SCAT duct 3.00 in ID ({_FIG74} item 13)"),
+    "cabin_hot_duct_len": in_claim("cabin_hot_duct_len", 27.00, EvidenceStatus.DOCUMENTED, f"S1053K24T27.00 documented bulk hose length 27.00 in ({_FIG74} item 13)"),
+    "scat_wall": mm_claim("scat_wall", 2.0, EvidenceStatus.ILLUSTRATIVE, f"Wire-reinforced silicone-fiberglass SCAT duct wall thickness ({_FIG74} items 13/19)"),
+    "valve_box_w": mm_claim("valve_box_w", 92.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 / 1253032-1 starboard firewall warm-air valve box width along Y ({_FIG74} Detail A Code E, {_D2065} Fig. 14-1)"),
+    "valve_box_h": mm_claim("valve_box_h", 86.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box height along Z ({_FIG74} Detail A Code E)"),
+    "valve_box_depth": mm_claim("valve_box_depth", 78.0, EvidenceStatus.RECONSTRUCTED, f"0753011-1 warm-air valve box forward projection from firewall ({_FIG74} Detail A Code E)"),
+    "scat_slip_clearance": mm_claim("scat_slip_clearance", 0.6, EvidenceStatus.ILLUSTRATIVE, f"Diametral clearance of a sheet-metal duct spigot inside the nominal SCAT ID (S1053K20T / S1053K24T slip-on fit, {_FIG74} items 13/19)"),
+    "scat_insertion": mm_claim("scat_insertion", 28.0, EvidenceStatus.ILLUSTRATIVE, f"Length a SCAT duct end overlaps its spigot under the S1891-48 clamp ({_FIG74} items 13/19)"),
+    "spigot_wall": mm_claim("spigot_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Sheet-metal wall of the 0554001-9 shroud, 0555309-1 baffle and 0753011-1 valve-box duct spigots ({_FIG74})"),
+    "blast_tube_od": in_claim("blast_tube_od", 0.75, EvidenceStatus.ILLUSTRATIVE, "Accessory cooling blast tube OD feeding rear baffle plenum air to ALX-8403 alternator & Slick 4251 magnetos"),
+}
+
+C172P_PLUMBING = {
+    "oil_hose_cooler_to_eng_len": in_claim("oil_hose_cooler_to_eng_len", 30.6, EvidenceStatus.DOCUMENTED, f"S2495-8-0306 -8 braided fire-sleeved oil hose length 30.6 in, cooler to engine ({_FIG68C} item 25)"),
+    "oil_hose_eng_to_cooler_len": in_claim("oil_hose_eng_to_cooler_len", 27.2, EvidenceStatus.DOCUMENTED, f"S2495-8-0272 -8 braided fire-sleeved oil hose length 27.2 in, engine to cooler ({_FIG68C} item 28)"),
+    "an8_firesleeve_od": mm_claim("an8_firesleeve_od", 19.0, EvidenceStatus.RECONSTRUCTED, f"Aeroquip -8 (1/2 in nominal) braided hose with orange silicone firesleeve OD ({_FIG68C} items 25/28, {_FIG87A} item 72)"),
+    "breather_hose_len": in_claim("breather_hose_len", 15.0, EvidenceStatus.DOCUMENTED, f"S1495-12 crankcase breather flexible connector hose 15.00 in ({_FIG68C} item 34)"),
+    "breather_tube_od": in_claim("breather_tube_od", 0.75, EvidenceStatus.DOCUMENTED, f"0500118-167 rigid aluminum crankcase breather tube 3/4 in OD, MS21919DG12 clamp ({_FIG68C} items 31-33)"),
+    "fuel_hose_len": in_claim("fuel_hose_len", 18.4, EvidenceStatus.DOCUMENTED, f"S2495-8-0184 -8 fire-sleeved fuel hose length 18.4 in, strainer to carburetor ({_FIG87A} item 72)"),
+    "strainer_bowl_od": mm_claim("strainer_bowl_od", 54.0, EvidenceStatus.RECONSTRUCTED, f"0756005-8 / 0756008-1 cast aluminum firewall fuel strainer bowl OD ({_FIG88} item 3)"),
+    "strainer_total_h": mm_claim("strainer_total_h", 142.0, EvidenceStatus.RECONSTRUCTED, f"0756005-8 fuel strainer overall height incl. top body, bowl & drain nut ({_FIG88})"),
+    "strainer_center_y": mm_claim("strainer_center_y", -118.0, EvidenceStatus.DERIVED, f"0756005-8 fuel strainer Y on lower starboard firewall inboard of lower-right 0551023-1 mount diagonal and outboard of nose-gear clamp ({_FIG68C} item 18, {_FIG87A} item 69)"),
+    "strainer_center_z": mm_claim("strainer_center_z", -352.0, EvidenceStatus.DERIVED, f"0756005-8 fuel strainer center Z on lower starboard firewall clearing lower-right mount diagonal and draining through lower cowl exit ({_FIG87A} Detail C, {_FIG88})"),
+    "strainer_drain_od": in_claim("strainer_drain_od", 0.25, EvidenceStatus.RECONSTRUCTED, f"0500118-95 fuel strainer overboard drain line OD ({_FIG87A} item 70)"),
+    "control_cable_od": mm_claim("control_cable_od", 6.5, EvidenceStatus.ILLUSTRATIVE, f"Throttle, mixture, and carb-heat Bowden control cable conduit OD ({_FIG68C} items 42/44/61)"),
+}
+
 

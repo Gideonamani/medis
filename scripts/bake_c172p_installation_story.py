@@ -249,8 +249,8 @@ def plan_part(p: Part) -> None:
                 p.moves.append(Move((0, _side(cy) * 0.40, 0), *_window("cowling", 0.52, 0.62)))
             else:  # outboard of the lower lugs is the MS3506-1 receptacle
                 p.moves.append(Move((0, 0, -0.40), *_window("cowling", 0.52, 0.62)))
-        elif low.startswith(("cowl__firewall", "firewall__")):
-            # Far aft (1.6 m), behind where the mount, battery bay and accessories stop.
+        elif low.startswith(("cowl__firewall", "firewall__", "ducting__", "plumbing__")):
+            # Firewall and its forward-mounted valve box / fuel strainer leave aft together (1.6 m).
             p.moves.append(Move((-1.60, 0, 0), *_window("cowling", 0.75, 1.0)))
         elif cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low:
             p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
@@ -264,6 +264,20 @@ def plan_part(p: Part) -> None:
         # mount and the lower ignition leads: its parts never move relative to each other, so a
         # cable cannot pass through a contactor or its hood.
         p.moves.append(Move((-0.65, 0.30, 0), *_window("baffles", 0.0, 0.30)))
+    elif L == "baffles" and low.startswith("plumbing__"):
+        # -8 oil cooler hoses detach aft before the 8406R oil cooler lifts out with the baffles.
+        p.moves.append(Move((-0.85, 0, 0), *_window("baffles", 0.0, 0.14)))
+    elif L == "baffles" and low.startswith("ducting__"):
+        if "0555309_cabin_heat" in low:
+            # Baffle takeoff collar rides up with 0555309-1 RH rear baffle.
+            p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
+            p.moves.append(Move((0, -0.15, 0), *_window("baffles", 0.15, 1.0)))
+        elif "alternator_blast_tube" in low:
+            p.moves.append(Move((0, -0.45, -0.45), *_window("baffles", 0.0, 0.14)))
+        elif "magneto_blast_tube" in low:
+            p.moves.append(Move((-0.65, 0, 0.35), *_window("baffles", 0.0, 0.14)))
+        else:
+            p.moves.append(Move((-0.85, -0.15, 0), *_window("baffles", 0.0, 0.14)))
     elif L == "baffles" and ("0555211-9_baffle_rear_vertical_lh" in low or "ms35489-18_grommet_rear_lh" in low):
         # Its notch (and the grommet in it) closes round the upper-left isolator stack and truss
         # cup: it waits until the pilot, the last piece of that stack, has gone.
@@ -283,12 +297,16 @@ def plan_part(p: Part) -> None:
             p.moves.append(Move((0, 0.50, -0.30), *_window("intake_exhaust", 0.0, 0.25)))
         else:
             p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", 0.0, 0.25)))
+    elif L == "intake_exhaust" and low.startswith("plumbing__"):
+        p.moves.append(Move((-0.55, 0, -0.45), *_window("intake_exhaust", 0.0, 0.35)))
     elif L == "intake_exhaust":
-        late = low.startswith("exhaust__")
-        a, b = (0.0, 0.7) if late else (0.3, 1.0)
+        early = low.startswith(("exhaust__", "ducting__"))
+        a, b = (0.0, 0.7) if early else (0.3, 1.0)
         p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", a, b)))
     elif L == "harness_tubing":
-        if low.startswith("sparkplug__"):
+        if low.startswith("plumbing__"):
+            p.moves.append(Move((-0.75, 0, 0), *_window("harness_tubing", 0.0, 0.70)))
+        elif low.startswith("sparkplug__"):
             p.moves.append(Move((0, _side(cy) * 0.30, 0), *_window("harness_tubing", 0.35, 1.0)))
         elif cz < -0.05:
             p.moves.append(Move((0, 0, -0.55), *_window("harness_tubing", 0.0, 0.75)))
@@ -515,6 +533,27 @@ def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, flo
         return "Baffle · painted aluminium", 0.2, 0.5
     if low.startswith("exhaust__"):
         return "Exhaust · heat-tinted stainless", 0.8, 0.45
+    if low.startswith("ducting__"):
+        # Clamps first: "S1891-48_Cold_Hose_Clamp" also contains "hose" (#67 review).
+        if "ms21919" in low:
+            return "Hardware · cushioned clamp", 0.0, 0.7
+        if "clamp" in low:
+            return "Hardware · stainless clamp", 0.85, 0.35
+        if any(k in low for k in ("scat", "hose", "blast_tube")):
+            return "Ducting · silicone SCAT and neoprene", 0.0, 0.82
+        return "Ducting · formed sheet metal", 0.78, 0.42
+    if low.startswith("plumbing__"):
+        if "ms21919" in low:
+            return "Hardware · cushioned clamp", 0.0, 0.7
+        if "nas397" in low or "0716136" in low:
+            return "Hardware · plated steel", 0.85, 0.35
+        if any(k in low for k in ("s2495", "s1495", "cable")):
+            return "Plumbing · firesleeve and rubber", 0.0, 0.78
+        if any(k in low for k in ("ms20822", "an818")):
+            return "Plumbing · anodized AN fitting", 0.85, 0.28
+        if "0500118" in low:
+            return "Plumbing · bare aluminium tube", 0.88, 0.32
+        return "Plumbing · cast aluminium strainer", 0.55, 0.45
     if any(k in low for k in ("bolt", "nut", "washer", "stud", "screw")):
         return "Hardware · plated steel", 0.85, 0.35
     if any(k in low for k in ("crankshaft", "camshaft", "valve", "pushrod", "piston", "conrod", "pin", "gear")):
@@ -727,13 +766,16 @@ def build_contract(parts: list[Part], glb: Path) -> dict:
         "scope": (
             f"Cessna 172P (serial 17274010) firewall-forward installation, {len(parts)} labelled solids: "
             "Lycoming O-320-D2J with its moving parts, McCauley 1C160/DTM7557 propeller and 0550320 "
-            "spinner, Fig. 67A cowling, Fig. 71B baffles with the 8406R oil cooler, airbox, filter and "
-            "exhaust. The exploded clip takes it apart layer by layer down to the crankshaft and "
-            "propeller, then takes the propeller off; reassembly puts it back."
+            "spinner, Fig. 67A cowling, 0553006-207 firewall, 0551023-1 Type 1 mount with J-9613-49 "
+            "isolators, 24 V battery bay, Fig. 71B baffles with 8406R oil cooler, airbox, filter, "
+            "Fig. 70 1754001 end-entry exhaust and 0554001-9 shroud, Fig. 74 SCAT ducts and 0753011-1 "
+            "valve box, -8 oil cooler hoses, breather, 0756005-8 fuel strainer and engine controls. "
+            "The exploded clip takes it apart layer by layer down to the crankshaft and propeller, "
+            "then takes the propeller off; reassembly puts it back."
         ),
         "reference": (
-            "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 and 13; Lycoming "
-            "SI-1098Q; FAA TCDS P-910. Paint and decals are illustrative (see c172p_livery.py)."
+            "Cessna P696-12 IPC Figs. 64, 67A, 68C, 70, 71B, 74, 87A, 88; Cessna D2065-3-13 Secs. 11, "
+            "13 and 14; Lycoming SI-1098Q; FAA TCDS P-910. Paint and decals are illustrative (see c172p_livery.py)."
         ),
         "groups": [{"id": k, "label": v} for k, v in LAYER_LABELS.items()],
         "parts": [{"id": p.name, "label": p.name.replace("__", " · ").replace("_", " "), "group": p.layer} for p in parts],

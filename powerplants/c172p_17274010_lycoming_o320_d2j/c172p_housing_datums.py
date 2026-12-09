@@ -330,3 +330,24 @@ CODEX_ISSUE37_SIDEWALL_FILLER = SidewallFillerDatum(
     sump_plane_z_mm=D2J_I.SUMP_FLANGE_Z,
     probe_below_sump_mm=25.0,
 )
+
+
+# ---------------------------------------------------------------------------
+# Cabin-heat fresh-air takeoff through a rear baffle (#72)
+# ---------------------------------------------------------------------------
+def fresh_takeoff_face() -> tuple[bd.Vector, bd.Vector, float]:
+    """(point where the collar axis meets the baffle's aft face, outward collar axis, bore diameter).
+
+    The rear baffle is cut on this axis so the collar opens into the pressurised plenum above the cylinders,
+    and the collar (c172p_ducting) stands on the same point. Bore: the S1053K20T 2.50 in ID less the slip
+    clearance and the spigot wall, so the hole matches the collar's inside.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES
+    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
+
+    side, y, z, *pitch = ROUTES.FRESH_TAKEOFF
+    x_aft = (BAFFLE_LH_AFT_X if side == "lh" else BAFFLE_RH_AFT_X) - BAFFLE_SHEET_T
+    a = math.radians(pitch[0] if pitch else 0.0)
+    axis = bd.Vector(-math.cos(a), 0.0, -math.sin(a))
+    bore = DU["cabin_fresh_duct_id"].value - DU["scat_slip_clearance"].value - 2.0 * DU["spigot_wall"].value
+    return bd.Vector(x_aft, y, z), axis, bore

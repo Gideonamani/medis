@@ -45,3 +45,16 @@ PYTHONPATH=. python3 scripts/qa_verify.py <script> <model> \
   --step-display hidden-line
 ```
 The command renders the exported STEP and GLB from a matching camera projection and produces a three-panel fidelity sheet. Inspect the sheets in an available image viewer and archive them with the matching model revision. For large assemblies, split orthographic, source-comparison, and junction views into batches that fit your environment's execution limits.
+
+## Hard Gate: Static Visual Freeze Before Motion & Animation Baking
+
+Never proceed to swept-path teardown checks (`check_*_story_paths.py`) or glTF animation baking (`bake_*_story.py`) until the static geometry has passed **Rungs 1–4** in full assembly context:
+
+1. **Full-context static clearance freeze**: `0` dropped solids, STEP round-trip `BRepCheck_Analyzer` pass, and `0` static overlaps against the complete mated assembly (including full engine core, not only simplified context subsets).
+2. **Four-sheet static visual pack (reopened GLBs, never CAD in isolation)**:
+   - **Sheet A (Assembled / Closed Envelope)**: verify exterior silhouette, livery/exits, and zero bleed-through (e.g., cowling ON).
+   - **Sheet B (Service / Cowling-OFF Side-by-Side vs. References)**: matched camera angles placed directly adjacent to primary IPC drawings and real hardware photographs so routing, proportions, and clearances are judged against evidence, not in isolation.
+   - **Sheet C (Open Bay / Junction Close-Ups)**: covers/baffles hidden to verify internal collars, fittings, clamps, and tight corridors.
+   - **Sheet D (Fast Static Exploded Preview)**: translate glTF node transforms directly on the static GLB (`< 1 s`, no full bake) to verify exploded layer readability and catch gross nesting/collisions before spending compute on OCCT path sweeps.
+3. **Iterate & freeze**: Fix every visual or proportional discrepancy against references and re-verify Rungs 1–4 before entering the animation/story-baking phase. For major installations, static-freeze PRs may be reviewed and merged ahead of the follow-up animation-baking pass.
+
