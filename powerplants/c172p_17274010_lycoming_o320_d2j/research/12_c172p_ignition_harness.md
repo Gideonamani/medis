@@ -86,6 +86,33 @@ Run on 2026-12-08 against branch `claude/issue70-harness` (PR #79). The caches c
 
 **Finding from the close-ups: heat clearance.** Lead 4 lower passes **4.4 mm** over the bend of riser 4. The other lower leads keep 28–36 mm from their nearest riser. The router enforced only interference clearance. A heat-clearance margin around the exhaust is the next refinement; no source for its size has been found yet.
 
+### Re-run after #15 (2026-12-09)
+
+Run on branch `claude/issue15-drain-tubes-ka12` (PR #18), against the installation rebuilt with the new drain tubes, KA12, cut distributor housings, 4L route and L_lower stay foot.
+
+| Check | Result | Coverage and limits |
+| --- | --- | --- |
+| `scripts/check_c172p_part2_plumbing_exhaust.py` | PASS: 0 overlaps, 0 KNOWN | `part2_vs_ignition_harness` 90 pairs; `part2_vs_engine_induction_drains` 64 pairs. The three #77 entries are removed. |
+| `scripts/check_c172p_firewall_mount_battery.py` | PASS, 0 overlaps | Now tested against the installation's Part 2 exhaust; the generic `firewall_forward._c172_exhaust` it used is not in the C172P installation. New pairs: battery bay vs induction pipes and drain tubes (41), vs the harness (154). |
+| `scripts/check_firewall_forward.py` | Reopened STEP valid: D2J 116, PA-30 93, C172P 81 solids | — |
+| `scripts/check_o320_full_assembly.py` (model mode, incremental) | **PASS**: Gates 1, 2, 3 (57/57, both moved stay feet included) and 5 | Cold 865 s, warm 380 s (build and mesh 486 s → 22 s; the gates take about 360 s every run). After the L_lower move only that stay was meshed again. The full GLB was not exported, so no Gate 6 sheet. |
+| Exact OCCT, harness vs the whole rebuilt bay + self-pairs | 925 pairs; only intended seats | B-nut ↔ plug, lead ↔ own B-nut/elbow, elbow ↔ B-nut, clip ↔ stay 0.5–10.3 mm³, stay feet in the case 1.5–16 mm³ (R_top and L_lower were moved onto case mesh samples, so they sit deeper). No housing or drain-tube overlap remains. |
+| Lower leads to the nearest exhaust part, exact | 1L 33.7, 2L 28.1, 3L 36.5, **4L 13.4 mm** (was 4.4) | Upper leads ≥ 185 mm |
+| `python scripts/ci_checks.py --fast` | PASS (5 checks) | — |
+
+**Reopened-GLB close-ups**, Drive folder `2026-12-09 Drain tubes, KA12 and harness (#15)` (`1cs_9pYYLm1jiToNJwtx_j_K06ea9CuMt`):
+
+- `Renders/` (`1zo34NK2YA-Vz-VricehNa_zB_U4mTHdn`): one sheet per lead (4L: `165GpmAOCfyghsrYnVH0RX6ffJ1iQ9gg1`), `sheet_overview.png` (`1ADW_emUBnaFWuiB-z3kzRezU4RO8oVAh`), `sheet_drains_ka12.png` (`1aTTQOogPB3bLbyV7xKNQKCqbSEhXQTBX`) and `sheet_drains_overview.png` (`14XDug5Ca4C-Ru7V-KBhVEzcfypaDOVce`).
+- `Notes/` (`10vt1-gHoMDo3Ulp8x_6KuWHEdKUc8v8s`): `closeups.json` (`1Kjs_weN2txrvp9lVaDuI9IKgh3jyKf9A`), `drains_ka12.json` (`1RS83H2abUYz_KVYePWmcPUCSk_D5teFD`) and `REVIEW_NOTES.md` (`1_5IiqIdVTmrFzq59m9a1pZnGsV4e3aiK`).
+
+### Reflection (2026-12-09)
+
+| What happened | Evidence | Practice to keep | Check |
+| --- | --- | --- | --- |
+| A flat 25 mm heat margin closed lead 4L's own plug, because a lower plug sits beside its riser, and the router found no route. | `harness_4l.log`: goal clearance 0.0 mm | Taper a keep-away margin to nothing near a line's fixed ends, and report the gap actually reached, not the margin asked for. | `--heat-margin`, `--heat-exempt` in the study script |
+| The battery-bay check tested KA12 against the generic firewall-forward study exhaust, not the installation's, and flagged a hit that the real riser does not have. | 339 mm³ vs `C172P_exhaust_riser_2`; 16 mm to `1754009-1` | Check against the parts the release contains. An old study model kept as a neighbour can raise false hits or hide real ones. | `check_c172p_firewall_mount_battery.py` |
+| The incremental audit meshed built shapes on a cold run and reloaded shapes on a warm run. 166 parts were meshed again, and a stay gap moved across its 2.5 mm limit. | Runs on 2026-12-09 | A cache must give the same geometry on a hit and a miss: return the stored form both times. Vertex-sampled gaps near a limit move with the tessellation. | `cached_list(..., as_stored=True)`; `test_as_stored_miss_returns_what_a_hit_returns` |
+
 ### Reflection (2026-12-08)
 
 | What happened | Evidence | Practice to keep | Check |
