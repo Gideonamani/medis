@@ -39,20 +39,26 @@ from core.routing.passage import Grid, Port, _sample_triangles, astar, mesh_from
 
 LO, HI = np.array([-820.0, -480.0, -340.0]), np.array([-40.0, 480.0, 280.0])
 HARNESS = ("Harness_", "Support_")
+EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffler_Cabin_Heat_Shroud", "0554006-1_")
 REAR_BAFFLES = ("0555309-1_Baffle_Rear_Vertical_RH", "0555211-9_Baffle_Rear_Vertical_LH")
 # x of the aft face of each rear vertical baffle sheet (c172p_baffles), by bank sign
 BAFFLE_X = {-1: -457.0, 1: -515.0}
 
 
-def sample_surfaces(parts_cache: Path, out: Path, step: float = 1.8) -> None:
-    """Surface samples of every non-harness part in the region, with a label index per sample."""
+def sample_surfaces(parts_cache: Path, out: Path, step: float = 1.8, skip: tuple[str, ...] | None = None) -> None:
+    """Surface samples of every part in the region, with a label index per sample.
+
+    Leaves out the harness, or with `skip` the parts whose label contains any of those strings instead.
+    """
     import build123d as bd
 
     rows = pickle.load(parts_cache.open("rb"))
     pts, idx, labels = [], [], []
     for label, _layer, w in rows:
         s = w if isinstance(w, bd.Shape) else bd.Solid(w)
-        if label.split("__", 1)[-1].startswith(HARNESS):
+        if skip is None and label.split("__", 1)[-1].startswith(HARNESS):
+            continue
+        if skip is not None and any(k in label for k in skip):
             continue
         bb = s.bounding_box()
         if bb.max.X < LO[0] or bb.min.X > HI[0] or bb.max.Y < LO[1] or bb.min.Y > HI[1] or bb.max.Z < LO[2] or bb.min.Z > HI[2]:
@@ -238,6 +244,11 @@ def main() -> int:
                     help="route the upper leads in one leg with the rear baffles left out, and report where each "
                     "crosses its sheet (how harness_routes.PASSAGES were chosen)")
     ap.add_argument("--clips", action="store_true", help="list clip stations for the stored routes and stop")
+    ap.add_argument("--heat-margin", type=float, default=0.0,
+                    help="extra clearance (mm) around the exhaust risers and muffler, on top of the search margin "
+                    "(#15: AC 43.13-1B para 8-18f, leads as far from the exhaust as possible)")
+    ap.add_argument("--keep-others", action="store_true",
+                    help="keep the stored routes of the leads not in --order as obstacles (re-route some leads only)")
     a = ap.parse_args()
     from engines.lycoming_o320_d2j import harness_routes as HR
 
@@ -255,7 +266,19 @@ def main() -> int:
     if not grid_path.exists():
         make_grid(samples, grid_path, skip=REAR_BAFFLES if a.explore_baffles else ())
         print(f"grid in {time.time() - t0:.0f} s", flush=True)
-    grid, _, _ = load_grid(grid_path)
+    grid, near, labels = load_grid(grid_path)
+    if a.heat_margin:
+        hot = np.array([any(k in x for k in EXHAUST) for x in labels] + [False])  # near == -1 -> last entry
+        mask = hot[near]
+        grid.clearance[mask] = np.maximum(grid.clearance[mask] - a.heat_margin, 0.0)
+        print(f"heat margin {a.heat_margin} mm around {int(hot.sum())} exhaust parts", flush=True)
+    if a.keep_others:
+        from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as acc
+
+        routed = {(int(t[0]), t[1] == "U") for t in a.order.split(",")}
+        for n, up, wire in acc.harness_lead_routes():
+            if (n, up) not in routed:
+                add_tube(grid, [np.array(tuple(wire @ (k / 80))) for k in range(81)], HR.LEAD_OD / 2)
     base = Grid(grid.origin, grid.h, grid.shape, None, grid.clearance.copy())
     polylines, fixed = {}, {}
     od = HR.LEAD_OD

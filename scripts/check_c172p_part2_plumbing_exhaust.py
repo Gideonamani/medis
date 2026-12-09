@@ -134,14 +134,11 @@ def _build_harness():
 
 
 # Overlaps accepted for now, each with its reason; the check fails on any overlap not listed here. Add an
-# entry only with the owner's agreement and an issue number. The owner agreed on PR #76 to list 17 so CI
-# tracks new overlaps while they stay open; the 14 ignition-harness entries were cleared by the re-derived
-# harness (#70). Each entry is printed as KNOWN, and a NOTE appears once it no longer occurs, so remove it then.
-KNOWN_OVERLAPS: dict[tuple[str, str], str] = {
-    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "0570311-KA12_Cable_Starter_Contactor_to_MZ6222"): "#77: KA12 forward run grazes riser 2 (37 mm3 at #76)",
-    ("1754009-1_Exhaust_Riser_Cyl2_LH_Fwd", "68760_oil_drain_tube_cyl_2"): "#77: engine-model oil-drain tube under the exhaust port flange (138 mm3 at #76)",
-    ("1754008-1_Exhaust_Riser_Cyl4_LH_Aft", "68761_oil_drain_tube_cyl_4"): "#77: engine-model oil-drain tube under the exhaust port flange (200 mm3 at #76)",
-}
+# entry only with the owner's agreement and an issue number. Each entry is printed as KNOWN, and a NOTE appears once
+# it no longer occurs, so remove it then. The owner agreed on PR #76 to list 17; the 14 ignition-harness entries
+# were cleared by the re-derived harness (#70), and the last three (riser 2/4 against drain tubes 2/4, and the
+# KA12 cable against riser 2) by the routed drain tubes and KA12 forward run (#15).
+KNOWN_OVERLAPS: dict[tuple[str, str], str] = {}
 
 
 def RIGID_GROUPS(exh: bd.Compound, duc: bd.Compound, plm: bd.Compound):

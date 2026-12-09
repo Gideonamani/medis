@@ -47,6 +47,7 @@
   },
   "kinds": [
     "accessory-manual",
+    "advisory-circular",
     "airframe-maintenance-manual",
     "airframe-parts-catalog",
     "installation-drawing",
@@ -1610,6 +1611,39 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
         "engines/lycoming_o320_d2j/harness_routes.py",
         "engines/lycoming_o320_d2j/spec.py"
+      ]
+    },
+    {
+      "id": "faa-ac-43-13-1b",
+      "doc_no": "AC 43.13-1B",
+      "title": "Acceptable Methods, Techniques, and Practices - Aircraft Inspection and Repair (with Change 1)",
+      "publisher": "FAA",
+      "kind": "advisory-circular",
+      "edition": "9/8/98, Change 1 (AFS-640)",
+      "applicability": "general (civil aircraft maintenance practice; used where the engine and airframe makers give no figure)",
+      "purpose": "Para 8-18f (p. 8-15): ignition leads positioned as far from the exhaust manifold as possible and supported against whipping. The basis for re-routing the C172P lead 4L away from riser 4 with an exhaust margin; the AC gives no number, so the margin is illustrative.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": "https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/99861",
+        "download_url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf",
+        "retrieved": "2026-12-09",
+        "provenance": "FAA document library, retrieved for #15. The full file (21,101,662 bytes, 646 pages, sha256 8dc99dd41334381b287ae02d03dc29928d9eacb1035b67aa24c5a0525324ee73) is over the Drive connector's upload limit, so the archived file is an excerpt: the cover page and pp. 8-14/8-15 (PDF pages 1, 394-395)."
+      },
+      "file": {
+        "name": "AC_43.13-1B_chg1_excerpt_para8-18.pdf",
+        "bytes": 3734229,
+        "pages": 3,
+        "sha256": "8efed38f41b93dbf80979c7e9f801f5628e7f604f3af594219c0f48e3e0ecb30"
+      },
+      "drive": {
+        "id": "1uZ2bUWOf48xVvn9VOGDsT9D3Zfr8zEWy",
+        "path": "MEDIS/Reference/Handbooks/AC_43.13-1B_chg1_excerpt_para8-18.pdf"
+      },
+      "integrity_check": "2026-12-09: excerpt cut with poppler (pdfseparate/pdfunite) from the full file whose hash is in source.provenance; text of para 8-18f checked in both.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md"
       ]
     }
   ]

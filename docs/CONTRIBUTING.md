@@ -71,6 +71,14 @@ imports, `requirements.lock` and the Python version. Anything else rebuilds them
 check script should also run inside `scripts/check_memo.py`'s `run_memo()`: `cad` memoises `@memo` builders only inside
 a model build, so without it a check rebuilds the same part every time it is asked for.
 
+A check over a whole engine should also split its build into groups and its meshing into parts, so that a run after a
+small change pays only for what changed. `scripts/check_o320_full_assembly.py` is the pattern. It builds the groups
+`standalone_engine.standalone_groups` lists, each through `geometry_cache.cached_list`. It then reads each solid back
+through `scripts/audit_mesh_cache.py`, keyed on the SHA-256 of the solid's BREP, and re-meshes a part only when
+that hash, the deflections, the loader or the toolchain changed. A change to one subassembly module rebuilds that
+module's groups and re-meshes only the parts whose geometry moved. The reopened meshes are identical to what a full GLB
+gives (`scripts/test_audit_mesh_cache.py`). `--prune-cache` removes the mesh entries the run did not use.
+
 Before adding a check, profile it: build only what it tests, and do not repeat an OCCT call (a bounding box, a boolean,
 a rebuild) whose result is already known. OCCT's booleans already use every CPU, so a process pool does not make them
 faster. `CAD_GEOMETRY_CACHE=0` and `CAD_RUN_MEMO=0` turn the two off.

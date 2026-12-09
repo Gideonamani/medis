@@ -270,6 +270,13 @@ def main() -> int:
         "new_vs_cowling_closed": interferences(product(new_all, cowl_parts)),
         "new_vs_exhaust": interferences(product(new_all, exh_parts)),
         "new_vs_engine_accessories_sump_carb": interferences(product(new_all, acc_parts)),
+        # The KA12 starter cable runs forward under the No. 2 cylinder to the MZ-6222, past the intake pipes, the
+        # oil drain-back tubes and the lower harness leads. None of them was in this matrix, so its 511 mm^3 pass
+        # through induction pipe 2 went unreported (#15, was lycoming-io320-ttc#77).
+        "new_vs_engine_induction_drains": interferences(
+            product(new_all, _flatten_labeled(acc.build_intake_runners_and_hardware()) + _flatten_labeled(acc.build_oil_drainback_tubes()))
+        ),
+        "new_vs_ignition_harness": interferences(product(new_all, _flatten_labeled(acc.build_o320_standalone_harness()))),
     }
     if args.with_crankcase:
         from engines.lycoming_o320_d2j.subassemblies import crankcase as d2j_cc
