@@ -31,15 +31,30 @@ export interface RenderFlags {
   still: boolean;
   /** Quality tier detection: 'stable' ignores hardwareConcurrency/deviceMemory (randomised by Brave). */
   tier: 'stable' | null;
+  /** Camera damping time constant in ms (frame-rate independent). null = three.js per-frame default. */
+  damp: number | null;
+  /** Preset in effect ('next', 'legacy', 'desktop'), explicit or chosen by default. */
+  preset: string;
   /** Raw list of the flags that were set, for result records. */
   setKeys: string[];
 }
 
-const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', 'still', 'tier'] as const;
+const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', 'still', 'tier', 'damp'] as const;
 
+/**
+ * Presets (issue #29). Defaults since the 2026-12-10 phone sign-off: touch devices get `next`,
+ * desktop gets `desktop` (its MSAA path unchanged, plus the reflections fix). `q=legacy` restores
+ * the behaviour before #29 for A/B runs.
+ */
 const PRESETS: Record<string, Record<string, string>> = {
-  next: { glass: '0', env: '1', aa: '0', dpr: '1.5', still: '1', tier: 'stable' },
+  next: { glass: '0', env: '1', aa: '0', dpr: '1.5', still: '1', tier: 'stable', damp: '50' },
+  desktop: { env: '1', tier: 'stable' },
+  legacy: {},
 };
+
+function detectTouch(): boolean {
+  return typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+}
 
 function parseBool(v: string | null): boolean | null {
   if (v === null) return null;
@@ -48,10 +63,12 @@ function parseBool(v: string | null): boolean | null {
   return null;
 }
 
-export function parseRenderFlags(hash: string): RenderFlags {
+export function parseRenderFlags(hash: string, isTouch = false): RenderFlags {
   const query = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : '';
   const p = new URLSearchParams(query);
-  const preset = PRESETS[p.get('q') ?? ''];
+  const requested = p.get('q');
+  const presetName = requested && PRESETS[requested] ? requested : isTouch ? 'next' : 'desktop';
+  const preset = PRESETS[presetName];
   if (preset) {
     for (const [k, v] of Object.entries(preset)) if (!p.has(k)) p.set(k, v);
   }
@@ -70,10 +87,12 @@ export function parseRenderFlags(hash: string): RenderFlags {
     prec,
     still: parseBool(p.get('still')) ?? false,
     tier: p.get('tier') === 'stable' ? 'stable' : null,
+    damp: p.get('damp') !== null && Number.isFinite(Number(p.get('damp'))) && Number(p.get('damp')) > 0 ? Math.min(1000, Number(p.get('damp'))) : null,
+    preset: presetName,
     setKeys: KNOWN_KEYS.filter((k) => explicit.has(k)).map((k) => `${k}=${explicit.get(k)}`),
   };
 }
 
 export function currentRenderFlags(): RenderFlags {
-  return parseRenderFlags(typeof window === 'undefined' ? '' : window.location.hash);
+  return parseRenderFlags(typeof window === 'undefined' ? '' : window.location.hash, detectTouch());
 }

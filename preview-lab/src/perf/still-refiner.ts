@@ -82,6 +82,7 @@ export class StillRefiner {
   private readonly size = new THREE.Vector2();
   private readonly bgCompensated = new THREE.Color();
   private bgKey = '';
+  lastSceneCalls = 0;
 
   static isSupported(renderer: THREE.WebGLRenderer): boolean {
     return renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
@@ -161,6 +162,7 @@ export class StillRefiner {
     }
     r.setRenderTarget(this.sampleTarget);
     r.render(scene, camera);
+    this.lastSceneCalls = r.info.render.calls;
     scene.background = bg;
     camera.clearViewOffset();
 

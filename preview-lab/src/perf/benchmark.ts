@@ -261,7 +261,11 @@ export async function runBenchmark(
     at: new Date().toISOString(),
     build: meta.build,
     modelId: meta.modelId,
-    flags: meta.flags.setKeys.filter((k) => !k.startsWith('bench=')),
+    // Name the preset in effect even when it was chosen by default (issue #29).
+    flags: [
+      ...(meta.flags.setKeys.some((k) => k.startsWith('q=')) ? [] : [`q=${meta.flags.preset}(default)`]),
+      ...meta.flags.setKeys.filter((k) => !k.startsWith('bench=')),
+    ],
     device: collectDeviceInfo(renderer),
     phases: results,
   };
