@@ -18,6 +18,7 @@ export interface SceneManagerOptions {
   onDiagnostics?: (diag: PerformanceDiagnostics) => void;
   onCameraSettled?: () => void;
   onAnimationTime?: (time: number, duration: number) => void;
+  onRender?: () => void;
 }
 
 interface CameraTransition {
@@ -25,6 +26,8 @@ interface CameraTransition {
   endPos: THREE.Vector3;
   startTarget: THREE.Vector3;
   endTarget: THREE.Vector3;
+  startZoom?: number;
+  endZoom?: number;
   startTime: number;
   durationMs: number;
 }
@@ -201,9 +204,23 @@ export class SceneManager {
   setBackgroundTheme(dark: boolean): void {
     this.scene.background = new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
     if (this.gridHelper) {
+      const wasVisible = this.gridHelper.visible;
       this.scene.remove(this.gridHelper);
       this.gridHelper.dispose();
       this.createFloorGrid(dark);
+      if (this.gridHelper) this.gridHelper.visible = wasVisible;
+    }
+    this.requestRender();
+  }
+
+  setBackgroundColor(hex: number): void {
+    this.scene.background = new THREE.Color(hex);
+    this.requestRender();
+  }
+
+  setFloorGridVisible(visible: boolean): void {
+    if (this.gridHelper) {
+      this.gridHelper.visible = visible;
     }
     this.requestRender();
   }
@@ -424,6 +441,80 @@ export class SceneManager {
       pos: [p.x, p.y, p.z],
       target: [t.x, t.y, t.z],
       projection: this.projection,
+    };
+  }
+
+  /**
+   * Positions the camera to an exact IPC print orientation (orthographic by default)
+   * with explicit `up` vector and orthographic `zoom`.
+   */
+  setPrintCamera(
+    cam: {
+      pos: [number, number, number];
+      target: [number, number, number];
+      up?: [number, number, number];
+      zoom?: number;
+      projection?: ProjectionMode;
+    },
+    animate = false
+  ): void {
+    const targetMode: ProjectionMode = cam.projection ?? 'orthographic';
+    if (this.projection !== targetMode) {
+      this.setProjection(targetMode);
+    }
+    const up = cam.up ?? [0, 1, 0];
+    this.perspCamera.up.set(up[0], up[1], up[2]);
+    this.orthoCamera.up.set(up[0], up[1], up[2]);
+
+    const posVec = new THREE.Vector3(cam.pos[0], cam.pos[1], cam.pos[2]);
+    const targetVec = new THREE.Vector3(cam.target[0], cam.target[1], cam.target[2]);
+    const targetZoom = cam.zoom && cam.zoom > 0 ? cam.zoom : 1;
+
+    if (!animate) {
+      this.transition = null;
+      this.activeCamera.position.copy(posVec);
+      this.controls.target.copy(targetVec);
+      if (this.projection === 'orthographic') {
+        this.syncOrthoFrustumToDistance(posVec.distanceTo(targetVec));
+        this.orthoCamera.zoom = targetZoom;
+        this.orthoCamera.updateProjectionMatrix();
+      }
+      this.controls.update();
+      this.requestRender();
+      return;
+    }
+
+    this.transition = {
+      startPos: this.activeCamera.position.clone(),
+      endPos: posVec,
+      startTarget: this.controls.target.clone(),
+      endTarget: targetVec,
+      startZoom: this.projection === 'orthographic' ? this.orthoCamera.zoom : undefined,
+      endZoom: this.projection === 'orthographic' ? targetZoom : undefined,
+      startTime: performance.now(),
+      durationMs: 360,
+    };
+    this.requestRender();
+  }
+
+  /**
+   * Projects a 3D world position into CSS pixel coordinates inside the renderer container.
+   */
+  projectWorldToViewport(point: THREE.Vector3): { x: number; y: number; visible: boolean } {
+    const projected = point.clone().project(this.activeCamera);
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
+    const visible =
+      projected.z >= -1 &&
+      projected.z <= 1 &&
+      projected.x >= -1.05 &&
+      projected.x <= 1.05 &&
+      projected.y >= -1.05 &&
+      projected.y <= 1.05;
+    return {
+      x: (projected.x * 0.5 + 0.5) * width,
+      y: (-projected.y * 0.5 + 0.5) * height,
+      visible,
     };
   }
 
@@ -679,6 +770,14 @@ export class SceneManager {
       this.controls.target.lerpVectors(this.transition.startTarget, this.transition.endTarget, eased);
       if (this.projection === 'orthographic') {
         this.syncOrthoFrustumToDistance(this.activeCamera.position.distanceTo(this.controls.target));
+        if (this.transition.startZoom !== undefined && this.transition.endZoom !== undefined) {
+          this.orthoCamera.zoom = THREE.MathUtils.lerp(
+            this.transition.startZoom,
+            this.transition.endZoom,
+            eased
+          );
+          this.orthoCamera.updateProjectionMatrix();
+        }
       }
       if (t >= 1) {
         this.transition = null;
@@ -714,6 +813,7 @@ export class SceneManager {
       renderedThisTick = true;
       this.renderer.render(this.scene, this.activeCamera);
       this.lastSceneCalls = this.renderer.info.render.calls;
+      this.options.onRender?.();
 
       this.frameCounter += 1;
       if (now - this.fpsWindowStart >= 600) {

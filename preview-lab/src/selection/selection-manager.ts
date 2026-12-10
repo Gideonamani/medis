@@ -23,6 +23,7 @@ export class SelectionVisualManager {
   private translucentPartIds = new Set<string>();
   private isolatedPartIds: Set<string> | null = null;
   private vizMode: VisualizationMode = 'solid';
+  private technicalMode = false;
   private clippingPlanes: THREE.Plane[] = [];
 
   attachHierarchy(hierarchy: EngineeringHierarchy): void {
@@ -54,6 +55,12 @@ export class SelectionVisualManager {
   setVisualizationMode(mode: VisualizationMode): void {
     if (this.vizMode === mode) return;
     this.vizMode = mode;
+    this.refresh();
+  }
+
+  setTechnicalMode(enabled: boolean): void {
+    if (this.technicalMode === enabled) return;
+    this.technicalMode = enabled;
     this.refresh();
   }
 
@@ -90,6 +97,7 @@ export class SelectionVisualManager {
           selected ||
           partTranslucent ||
           this.vizMode !== 'solid' ||
+          this.technicalMode ||
           hasClipping;
 
         if (!needsOverride) {
@@ -99,7 +107,19 @@ export class SelectionVisualManager {
         }
 
         const applyToMaterial = (base: THREE.Material): THREE.Material => {
-          const clone = base.clone();
+          let clone: THREE.Material;
+          if (this.technicalMode) {
+            clone = new THREE.MeshStandardMaterial({
+              color: selected ? 0xbae6fd : 0xf8fafc,
+              roughness: 0.92,
+              metalness: 0.0,
+              polygonOffset: true,
+              polygonOffsetFactor: 1,
+              polygonOffsetUnits: 1,
+            });
+          } else {
+            clone = base.clone();
+          }
           this.managedClones.add(clone);
 
           const std = clone as THREE.MeshStandardMaterial;
@@ -120,14 +140,14 @@ export class SelectionVisualManager {
             mesh.renderOrder = 1;
           } else if (partTranslucent) {
             clone.transparent = true;
-            clone.opacity = selected ? 0.42 : 0.25;
+            clone.opacity = selected ? 0.42 : this.technicalMode ? 0.14 : 0.22;
             clone.depthWrite = false;
             mesh.renderOrder = 1;
           } else {
             mesh.renderOrder = selected ? 2 : 0;
           }
 
-          if (selected) {
+          if (selected && !this.technicalMode) {
             if ('emissive' in std && std.emissive) {
               std.emissive.setHex(0x0ea5e9);
               std.emissiveIntensity = 0.55;
@@ -135,6 +155,9 @@ export class SelectionVisualManager {
             if ('color' in std && std.color) {
               std.color.lerp(new THREE.Color(0x38bdf8), 0.28);
             }
+          } else if (selected && this.technicalMode) {
+            std.emissive.setHex(0x0284c7);
+            std.emissiveIntensity = 0.18;
           }
 
           clone.needsUpdate = true;

@@ -1,0 +1,120 @@
+import cylinderPistonValve from '../../../engines/lycoming_o320_d2j/ipc/figures/cylinder-piston-valve.json';
+import oilSumpCarburetorInduction from '../../../engines/lycoming_o320_d2j/ipc/figures/oil-sump-carburetor-induction.json';
+import type { IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
+import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../state/scene-serializer.ts';
+
+const ALL_IPC_FIGURES: IpcFigureV1[] = [
+  cylinderPistonValve as unknown as IpcFigureV1,
+  oilSumpCarburetorInduction as unknown as IpcFigureV1,
+];
+
+export const DEFAULT_IPC_ENGINE_ID = 'lycoming-o320-d2j';
+
+export function getAllIpcFigures(): IpcFigureV1[] {
+  return ALL_IPC_FIGURES;
+}
+
+export function getIpcFiguresForEngine(engineId: string): IpcFigureV1[] {
+  return ALL_IPC_FIGURES.filter((f) => f.engineId === engineId);
+}
+
+export function findIpcFigure(engineId: string, figureId?: string): IpcFigureV1 | null {
+  const figs = getIpcFiguresForEngine(engineId);
+  if (figs.length === 0) return null;
+  if (!figureId) return figs[0];
+  return figs.find((f) => f.figureId === figureId) ?? figs[0];
+}
+
+export function hasIpcForEngine(engineId: string): boolean {
+  return ALL_IPC_FIGURES.some((f) => f.engineId === engineId);
+}
+
+/**
+ * Parses deep-link IPC query parameters (`?item=4&explode=0.85&style=technical&callouts=1&context=0`)
+ * alongside optional `medis.scene-state/v1` camera parameters (`cam`, `proj`).
+ */
+export function parseIpcQueryParams(engineId: string, params: URLSearchParams): IpcQueryState {
+  const result: IpcQueryState = {};
+
+  const itemRaw = params.get('item');
+  if (itemRaw && itemRaw.trim().length > 0) {
+    result.item = itemRaw.trim();
+  }
+
+  const explodeRaw = params.get('explode');
+  if (explodeRaw !== null) {
+    const val = Number(explodeRaw);
+    if (Number.isFinite(val)) {
+      result.explode = Math.max(0, Math.min(1, val));
+    }
+  }
+
+  const styleRaw = params.get('style');
+  if (styleRaw === 'shaded' || styleRaw === 'technical') {
+    result.style = styleRaw as IpcViewStyle;
+  }
+
+  const calloutsRaw = params.get('callouts');
+  if (calloutsRaw === '0' || calloutsRaw === 'false') {
+    result.callouts = false;
+  } else if (calloutsRaw === '1' || calloutsRaw === 'true') {
+    result.callouts = true;
+  }
+
+  const contextRaw = params.get('context');
+  if (contextRaw === '1' || contextRaw === 'true') {
+    result.context = true;
+  } else if (contextRaw === '0' || contextRaw === 'false') {
+    result.context = false;
+  }
+
+  const sceneState = deserializeSceneStateFromParams(engineId, params);
+  if (sceneState?.camera) {
+    result.camera = sceneState.camera;
+  }
+
+  return result;
+}
+
+/**
+ * Builds a shareable deep-link URL `#/ipc/<engineId>/<figureId>?...` compatible with
+ * `medis.scene-state/v1` camera parameters.
+ */
+export function buildIpcShareUrl(options: {
+  baseHref: string;
+  figure: IpcFigureV1;
+  selectedItemNumber?: number | null;
+  explode: number;
+  style: IpcViewStyle;
+  callouts: boolean;
+  context: boolean;
+  camera?: {
+    pos: [number, number, number];
+    target: [number, number, number];
+    projection?: 'perspective' | 'orthographic';
+  };
+}): string {
+  const url = new URL(options.baseHref);
+  const params = options.camera
+    ? serializeSceneStateToParams({
+        schema: 'medis.scene-state/v1',
+        v: 1,
+        model: options.figure.engineId,
+        camera: options.camera,
+      })
+    : new URLSearchParams();
+
+  if (options.selectedItemNumber !== null && options.selectedItemNumber !== undefined) {
+    params.set('item', String(options.selectedItemNumber));
+  }
+  params.set('explode', String(Math.round(options.explode * 100) / 100));
+  if (options.style !== 'shaded') params.set('style', options.style);
+  if (!options.callouts) params.set('callouts', '0');
+  if (options.context) params.set('context', '1');
+
+  url.search = '';
+  url.hash = `#/ipc/${encodeURIComponent(options.figure.engineId)}/${encodeURIComponent(
+    options.figure.figureId
+  )}?${params.toString()}`;
+  return url.toString();
+}

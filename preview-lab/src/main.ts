@@ -4,9 +4,16 @@ import pipelineData from '../registry/pipeline.json';
 import type { ModelRegistry } from './types/registry.ts';
 import type { DevelopmentPipeline } from './types/pipeline.ts';
 import { deserializeSceneStateFromParams } from './state/scene-serializer.ts';
+import {
+  DEFAULT_IPC_ENGINE_ID,
+  findIpcFigure,
+  getIpcFiguresForEngine,
+  parseIpcQueryParams,
+} from './ipc/ipc-catalog.ts';
 import { renderLibraryView } from './ui/library-view.ts';
 import { renderPipelineDashboard } from './ui/pipeline-dashboard.ts';
 import { ViewerShell } from './ui/viewer-shell.ts';
+import { IpcViewerShell } from './ui/ipc-viewer-shell.ts';
 import { icons } from './ui/icons.ts';
 
 const registry = registryData as unknown as ModelRegistry;
@@ -14,11 +21,13 @@ const pipeline = pipelineData as unknown as DevelopmentPipeline;
 
 const appRoot = document.getElementById('app')!;
 let activeViewer: ViewerShell | null = null;
+let activeIpcViewer: IpcViewerShell | null = null;
 
 type ParsedRoute =
   | { view: 'library' }
   | { view: 'pipeline' }
-  | { view: 'viewer'; modelId: string; params: URLSearchParams };
+  | { view: 'viewer'; modelId: string; params: URLSearchParams }
+  | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
 
 function parseHashRoute(): ParsedRoute {
   const rawHash = window.location.hash.replace(/^#/, '') || '/library';
@@ -33,6 +42,16 @@ function parseHashRoute(): ParsedRoute {
     return {
       view: 'viewer',
       modelId: decodeURIComponent(segments[1]),
+      params,
+    };
+  }
+  if (segments[0] === 'ipc') {
+    const engineId = segments[1] ? decodeURIComponent(segments[1]) : DEFAULT_IPC_ENGINE_ID;
+    const figureId = segments[2] ? decodeURIComponent(segments[2]) : undefined;
+    return {
+      view: 'ipc',
+      engineId,
+      figureId,
       params,
     };
   }
@@ -64,6 +83,9 @@ function renderSiteHeader(active: 'library' | 'pipeline'): HTMLElement {
         <button class="nav-tab ${active === 'library' ? 'active' : ''}" data-nav="library">
           ${icons.grid(16)} 3D Model Library
         </button>
+        <button class="nav-tab" data-nav="ipc">
+          ${icons.layers(16)} 3D Parts Catalog (IPC)
+        </button>
         <button class="nav-tab ${active === 'pipeline' ? 'active' : ''}" data-nav="pipeline">
           ${icons.timeline(16)} Dev Pipeline &amp; Timeline
         </button>
@@ -86,17 +108,68 @@ function renderSiteHeader(active: 'library' | 'pipeline'): HTMLElement {
   `;
 
   header.querySelector('[data-nav="library"]')?.addEventListener('click', () => navigateTo('#/library'));
+  header
+    .querySelector('[data-nav="ipc"]')
+    ?.addEventListener('click', () => navigateTo(`#/ipc/${encodeURIComponent(DEFAULT_IPC_ENGINE_ID)}/cylinder-piston-valve`));
   header.querySelector('[data-nav="pipeline"]')?.addEventListener('click', () => navigateTo('#/pipeline'));
   return header;
 }
 
 function renderRoute(): void {
+  const route = parseHashRoute();
+
+  // Fast path: switching between IPC figures on the SAME engine reuses the loaded GLB in memory.
+  if (route.view === 'ipc') {
+    const engineId =
+      getIpcFiguresForEngine(route.engineId).length > 0
+        ? route.engineId
+        : DEFAULT_IPC_ENGINE_ID;
+    const figure = findIpcFigure(engineId, route.figureId);
+    const entry = registry.models.find((m) => m.id === engineId) ?? registry.models[0];
+
+    if (figure && activeIpcViewer && activeIpcViewer.currentEngineId === engineId) {
+      activeIpcViewer.switchFigure(figure, parseIpcQueryParams(engineId, route.params));
+      return;
+    }
+
+    if (activeViewer) {
+      activeViewer.dispose();
+      activeViewer = null;
+    }
+    if (activeIpcViewer) {
+      activeIpcViewer.dispose();
+      activeIpcViewer = null;
+    }
+
+    appRoot.innerHTML = '';
+    if (figure) {
+      activeIpcViewer = new IpcViewerShell({
+        host: appRoot,
+        registry,
+        entry,
+        figures: getIpcFiguresForEngine(engineId),
+        initialFigure: figure,
+        initialQuery: parseIpcQueryParams(engineId, route.params),
+        onNavigateLibrary: () => navigateTo('#/library'),
+        onNavigatePipeline: () => navigateTo('#/pipeline'),
+        onOpenFullViewer: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
+        onSelectFigure: (figId) =>
+          navigateTo(`#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(figId)}`),
+      });
+      void activeIpcViewer.mount();
+      return;
+    }
+  }
+
   if (activeViewer) {
     activeViewer.dispose();
     activeViewer = null;
   }
+  if (activeIpcViewer) {
+    activeIpcViewer.dispose();
+    activeIpcViewer = null;
+  }
 
-  const route = parseHashRoute();
   appRoot.innerHTML = '';
 
   if (route.view === 'viewer') {
@@ -117,7 +190,7 @@ function renderRoute(): void {
     return;
   }
 
-  appRoot.appendChild(renderSiteHeader(route.view));
+  appRoot.appendChild(renderSiteHeader(route.view === 'pipeline' ? 'pipeline' : 'library'));
   const mainHost = document.createElement('div');
   appRoot.appendChild(mainHost);
 
@@ -131,6 +204,12 @@ function renderRoute(): void {
 
   renderLibraryView(mainHost, registry, pipeline, {
     onOpenModel: (id) => navigateTo(`#/viewer/${encodeURIComponent(id)}`),
+    onOpenIpc: (id) => {
+      const firstFig = findIpcFigure(id);
+      if (firstFig) {
+        navigateTo(`#/ipc/${encodeURIComponent(id)}/${encodeURIComponent(firstFig.figureId)}`);
+      }
+    },
     onOpenPipeline: () => navigateTo('#/pipeline'),
   });
 }

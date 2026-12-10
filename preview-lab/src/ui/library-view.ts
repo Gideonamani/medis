@@ -1,5 +1,6 @@
 import type { DevelopmentStatus, ModelCategory, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import type { DevelopmentPipeline } from '../types/pipeline.ts';
+import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { icons } from './icons.ts';
 
 function formatBytes(bytes: number): string {
@@ -35,6 +36,7 @@ export function renderLibraryView(
   pipeline: DevelopmentPipeline,
   handlers: {
     onOpenModel: (modelId: string) => void;
+    onOpenIpc?: (modelId: string) => void;
     onOpenPipeline: () => void;
   }
 ): void {
@@ -169,6 +171,13 @@ export function renderLibraryView(
       });
     });
 
+    container.querySelectorAll<HTMLButtonElement>('[data-open-ipc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.openIpc;
+        if (id) handlers.onOpenIpc?.(id);
+      });
+    });
+
     container.querySelector('[data-open-pipeline]')?.addEventListener('click', () => {
       handlers.onOpenPipeline();
     });
@@ -262,9 +271,18 @@ function renderModelCard(m: PreviewModelEntry): string {
                 : ''
             }
           </div>
-          <button class="btn btn-primary btn-sm" data-open-model="${escapeHtml(m.id)}">
-            ${icons.cube(15)} Open in 3D Viewer
-          </button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${
+              hasIpcForEngine(m.id)
+                ? `<button class="btn btn-sm" data-open-ipc="${escapeHtml(m.id)}" title="Open Interactive 3D Illustrated Parts Catalog">
+                    ${icons.layers(14)} 3D IPC
+                  </button>`
+                : ''
+            }
+            <button class="btn btn-primary btn-sm" data-open-model="${escapeHtml(m.id)}">
+              ${icons.cube(15)} Open in 3D Viewer
+            </button>
+          </div>
         </div>
       </div>
     </article>
