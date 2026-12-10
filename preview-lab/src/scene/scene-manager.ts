@@ -90,6 +90,8 @@ export class SceneManager {
   readonly flags: RenderFlags = currentRenderFlags();
   private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
   private refiner: StillRefiner | null = null;
+  /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
+  private lastSceneCalls = 0;
   private benchActive = false;
   private rafId: number | null = null;
   private needsRender = true;
@@ -562,7 +564,7 @@ export class SceneManager {
       loadTimeMs: this.lastLoadStats.loadTimeMs,
       meshCount: this.cachedMeshCount,
       triangleCount: this.cachedTriangleCount,
-      drawCalls: info.render.calls,
+      drawCalls: this.lastSceneCalls || info.render.calls,
       fps: this.currentFps,
       textureCount: this.cachedTextureCount,
       geometryCount: this.cachedGeometryCount,
@@ -682,7 +684,10 @@ export class SceneManager {
       this.needsRender = true;
     }
 
-    // 2. OrbitControls damping.
+    // 2. OrbitControls damping. With `damp` (issue #29) the factor follows elapsed time, so the
+    // camera trails the finger by ~damp ms at any frame rate (three's default 0.08/frame is
+    // ~270 ms of lag at 45 fps).
+    if (this.flags.damp) this.controls.dampingFactor = 1 - Math.exp((-dt * 1000) / this.flags.damp);
     const moved = this.controls.update();
     if (moved) {
       keepGoing = true;
@@ -704,6 +709,7 @@ export class SceneManager {
       this.needsRender = false;
       renderedThisTick = true;
       this.renderer.render(this.scene, this.activeCamera);
+      this.lastSceneCalls = this.renderer.info.render.calls;
 
       this.frameCounter += 1;
       if (now - this.fpsWindowStart >= 600) {
@@ -717,7 +723,10 @@ export class SceneManager {
     // 5. Refine at rest (flag `still`): once nothing moves, fold in jittered samples, one per frame.
     if (this.refiner && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
       // Never two full renders in one frame: if this tick already rendered, start on the next one.
-      if (!renderedThisTick) this.refiner.step(this.scene, this.activeCamera);
+      if (!renderedThisTick) {
+        this.refiner.step(this.scene, this.activeCamera);
+        this.lastSceneCalls = this.refiner.lastSceneCalls;
+      }
       if (!this.refiner.done) keepGoing = true;
     }
 

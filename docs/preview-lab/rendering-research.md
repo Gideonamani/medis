@@ -78,8 +78,9 @@ Status: **flagged** = shipped behind a flag and waiting for phone numbers; **pla
 | `mediump` fragment precision (`prec`) | FP16 ALUs are twice as fast and use half the registers on Mali and Adreno. | Moderate on Mali if ALU-bound | trivial | all; artefact risk on large world coordinates | **visible artefacts** | measured: **rejected** (speckles and dashes on the cowl, blade and spinner) |
 | Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | planned (`batch=1`) |
 | Enclosure occlusion culling | With the cowling closed and opaque, about 460 interior parts of the C172P cannot be seen. Skip them until a cowl is hidden or made translucent, a section cut is on, or a clip plays. | Large for the installation model | low to medium (#25 code) | all | none, given the right restore conditions | planned |
-| Refine at rest (`still=1`) | While moving: no MSAA at the capped DPR. When idle: 8 frames with Halton(2,3) sub-pixel jitter, a running average in a half-float target, then tone mapping and sRGB in an output pass (the background is pre-compensated through the inverse of three's ACES, so colours match the normal render exactly). | Removes the MSAA cost (≈ 8 ms) from motion frames; about 8 extra renders once per stop | medium | WebGL2 + `EXT_color_buffer_half_float` (falls back to off) | **better** still image; aliased edges only while moving | flagged (`q=next`) |
-| Stable tier (`tier=stable`) | Choose the tier by input type only. Brave randomises the core count and memory. | Consistency, not speed | trivial | all | none | flagged (`q=next`) |
+| Refine at rest (`still=1`) | While moving: no MSAA at the capped DPR. When idle: 8 frames with Halton(2,3) sub-pixel jitter, a running average in a half-float target, then tone mapping and sRGB in an output pass (the background is pre-compensated through the inverse of three's ACES, so colours match the normal render exactly). | Removes the MSAA cost (≈ 8 ms) from motion frames; about 8 extra renders once per stop | medium | WebGL2 + `EXT_color_buffer_half_float` (falls back to off) | **better** still image; aliased edges only while moving | **default on touch** |
+| Stable tier (`tier=stable`) | Choose the tier by input type only. Brave randomises the core count and memory. | Consistency, not speed | trivial | all | none | **default** |
+| Time-based camera damping (`damp`) | Damping factor `1 − e^(−dt/τ)` instead of a fixed per-frame 0.08, so the camera trails the finger by about τ regardless of fps | Felt latency 270 ms → ~50 ms at 45 fps | trivial | all | none | **default on touch** (τ = 50 ms), pending the owner's feel test |
 | GPU ID-buffer picking | Render part IDs into a 1×1 scissored target on tap, instead of a CPU raycast over 1.9 M triangles. | Instant taps; frees the main thread | medium | all | none | planned |
 | Mesh-attribute packing | KHR_mesh_quantization is already used. Check the vertex fetch format: Int16 normals and positions are already halved. | Small (bandwidth) | low | all | none (lossless at export precision) | to investigate |
 
@@ -114,6 +115,9 @@ Append one row per measured run (or link the JSON). A technique moves to **measu
 | 2026-12-10 | same | 3264eb31 | C172P | `aa=1&env=1&glass=0` (1.5×) | 32.0 | 25.6 | 12.5 | n/a | 745 | MSAA 4 + env, no glass |
 | 2026-12-10 | headless SwiftShader | local | C172P | `q=next` refine at rest | – | – | – | – | 745 | 8 samples, 4.5 ms CPU per step; refined image matches the normal render exactly in colour (background, cowl, stripe pixels identical) |
 
+| 2026-12-10 | owner's Android phone, Brave | 11929038 | C172P | `aa=0&dpr=1.5` (control: glass on, env off) | 31.8 | 29.6 | 8.5 | n/a | 745 | 36/255 frames > 50 ms |
+| 2026-12-10 | same | 11929038 | C172P | **`q=next`** (glass off, env on, no MSAA, 1.5×, refine at rest) | **47.5** | **37.8** | 10.1 | n/a | 745 | 3/380 frames > 50 ms; refine at rest 8 samples in **204 ms** (7.4 ms CPU per step); owner: "looks similar (high res)", but interaction "still feels laggy" |
+
 **Findings from the 2026-12-10 phone matrix**
 
 - *Brave randomises `hardwareConcurrency` and `deviceMemory`* (7 cores / 8 GB in one session, 6 / 4 in another), and the GPU string reads "Brave". The quality tier therefore flipped between `balanced` (MSAA 4, 1.75×) and `mobile-eco` (MSAA 0, 1.5×) on the same phone. Runs must pin `aa` and `dpr`, and `tier=stable` decides the tier by input type only.
@@ -135,6 +139,14 @@ Append one row per measured run (or link the JSON). A technique moves to **measu
 5. Stable tier detection.
 
 It becomes the default only after a phone run and a visual sign-off.
+
+**Control result and default change (2026-12-10, second session).**
+- The control `aa=0&dpr=1.5` (31.8 fps) against `q=next` (47.5 fps) isolates the glass blur at about **10 ms per frame** (33 → 22 ms median); the reflections cost little.
+- The owner signed off on the look, so `q=next` became the **default on touch devices**. Desktop keeps its MSAA path and gains `env=1` (preset `desktop`). `q=legacy` restores the behaviour before #29 for A/B runs.
+
+**Felt lag: camera damping, not only frame rate.** OrbitControls damping is per frame: each frame closes 8% of the remaining gap. At 45 fps the camera's time constant is about 270 ms (200 ms at 60 fps), so the view visibly trails the finger. New flag `damp=<ms>` makes the factor time-based (`1 − e^(−dt/τ)`). `q=next` uses τ = 50 ms: close tracking with a short glide, the same at any frame rate. Input-to-photon latency is not measured by the harness. The owner's feel test is the check.
+
+**Diagnostics fix.** With refine at rest, the last render is the single output pass, so the Stats tab showed "Active draw calls 1". It now reports the draw calls of the last scene render.
 
 ## 5. Design reflection
 
