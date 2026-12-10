@@ -148,9 +148,95 @@ It becomes the default only after a phone run and a visual sign-off.
 
 **Diagnostics fix.** With refine at rest, the last render is the single output pass, so the Stats tab showed "Active draw calls 1". It now reports the draw calls of the last scene render.
 
-## 5. Design reflection
+## 5. Status and roadmap (paused 2026-12-10)
+
+### 5.1 Where we are
+
+`q=next` has been the default on touch devices since #33, with the damping hotfix in #34.
+
+| Metric (owner's phone, Brave, 90 Hz, C172P HD, 745 draws, 1.93 M tris) | Before #29 | Now |
+| --- | --- | --- |
+| Orbit fps (mean) | 21.5 | 47.5 |
+| Frame interval p50 / p90 | 44 / 78 ms | 22 / 33 ms |
+| Orbit frames > 50 ms | 69 / 172 | 3 / 380 |
+| Camera lag behind the finger (damping time constant) | ≈ 270 ms | ≈ 50 ms |
+| Still image | MSAA off (or 4× MSAA, depending on Brave's random tier); metals black | 8-sample refine at rest in 204 ms; metals reflect |
+| Owner's verdict | "looks like crap" (#25) / laggy | "tolerable, grease smooth; not yet silky" |
+
+**What "silky" means, as a number.** At 90 Hz the frame budget is 11.1 ms. A *steady* 60 fps (16.7 ms, no 33 ms frames) feels smooth. A frame rate that alternates between 22 and 33 ms reads as judder even at a similar average. Targets for the next phase, on the owner's phone:
+
+| Target | Value |
+| --- | --- |
+| Orbit p90 frame | ≤ 16.7 ms |
+| Frames ≥ 33 ms during orbit | 0 |
+| Close-up p90 frame | ≤ 22 ms |
+| Refine at rest | ≤ 250 ms |
+| Camera lag | ≤ 50 ms |
+
+All of this with no visual regression against the current still image.
+
+**What we still do not know:**
+- *GPU time.* Brave hides `EXT_disjoint_timer_query_webgl2` and the GPU name. The page-side CPU is 9–12 ms in every run. The rest of the 22 ms is GPU, or Chrome's GPU process working through 745 draws, and we cannot yet split it.
+- *Overdraw.* The interior of the closed cowling may be shaded and then overwritten.
+- *Thermal drift* over a 15-minute session.
+
+### 5.2 Next step: measure better (cheap, do first)
+
+1. **Run the harness in Chrome on the same phone**, and in Brave with Shields off for the site. Both should expose the real GPU name and, where the driver allows, GPU timer queries. That turns "22 ms somewhere" into a CPU/GPU split.
+2. **Subtraction probes** (diagnostic flags; never defaults). Each one removes a single cost, so the frame-time change measures that cost:
+   - `diag=clear`: clear only, no scene. Gives the compositor and present floor.
+   - `diag=basic`: override all materials with an unlit material. Fragment shading cost.
+   - `diag=depth`: depth-only pre-pass, then shading with `depthFunc EQUAL`. Overdraw cost.
+   - `diag=halfcalls`: draw every other mesh. Per-draw scaling.
+3. **Repeat each run 3×, after a 2-minute cool-down, with `aa` and `dpr` pinned.** Report the median of the three and the spread. Within-session noise was about ±2 fps.
+4. **Desktop remote trace** (optional, needs a computer): `chrome://inspect` → Performance trace of the phone tab. It shows the GPU-process command buffer time and the compositor directly.
+
+### 5.3 Short term: fidelity-neutral (order = expected gain ÷ effort)
+
+| # | Technique | Targets | Expected | Fidelity | Effort | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Draw-call batching** (`BatchedMesh`; the #25 batcher with the #26 fixes; materials it cannot reproduce stay unbatched) | CPU submit 9–12 ms; GPU-process command overhead; state changes | CPU ≈ 10 → 2–3 ms; probably the largest remaining win | none (per-part picking, visibility and highlight kept through instance IDs) | medium | next (`batch=1`) |
+| 2 | **Exterior visibility culling** (draft #31: per-mesh ID renders from exterior viewpoints; skip never-seen meshes while the model is intact) | triangles (≈ half on the C172P), overdraw | large on the installation model; model-agnostic | none, *proved* by a headless pixel-diff of full vs culled renders from random exterior views (must be 0 px) | medium | drafted |
+| 3 | **Lean lighting** (`lights=lean`): environment map + 1 key light, instead of hemisphere + 3 directional + environment | per-fragment light loop (4 → 1 punctual lights) | moderate if fragment-bound | must match side-by-side: tune the env intensity and key light against the current look | low | idea |
+| 4 | **Steady frame pacing**: a controller that adapts the *moving* DPR (for example 1.25–1.5×) to hold an even cadence (16.7 ms) instead of alternating 22/33 ms; refine at rest restores full quality | judder | perceived smoothness more than fps | moving frames only; the still image is unchanged | low–medium | idea |
+| 5 | **Low-latency input**: `pointerrawupdate` / coalesced events, `getPredictedEvents()` for touch, and the `desynchronized: true` context hint (Chrome) | input-to-photon latency | feel | none | low | idea |
+| 6 | **Vertex-cache and overdraw ordering at export**: `reorder` currently targets `size`; add `meshopt_optimizeVertexCache` and `meshopt_optimizeOverdraw` (lossless triangle reordering, checked by the existing triangle fingerprint) | vertex shading; early-z rejection | small to moderate on GPU; slightly larger files | none (same triangles, proven by the fingerprint) | low | idea |
+| 7 | **GPU ID-buffer picking** | tap latency (CPU raycast over 1.9 M tris) | taps feel instant | none | medium | planned |
+| 8 | **No per-frame allocations**: audit `tick`, damping, the refiner and selection refresh for garbage | GC pauses (the occasional > 50 ms frame) | fewer spikes | none | low | idea |
+
+Each item ships behind a flag that defaults to off. It becomes a default only after a phone run (3× median, pinned flags) **and** a visual side-by-side.
+
+### 5.4 Medium term
+
+- **Workers.** meshopt decode, hierarchy resolution and BVH builds (`three-mesh-bvh`) in a Web Worker for faster loads without main-thread jank. Optionally render in an `OffscreenCanvas` worker, so UI work never blocks a frame.
+- **Engineering-aware LOD**, only if the probes show triangle-bound frames *after* batching and culling. Simplification (QEM) with an explicit screen-space error bound (< 0.5 px at the current view) and **locked** feature edges, mating faces, bores and fastener heads. The verification report gives the maximum deviation in mm per part. The lesson of #25 stands: no unbounded decimation.
+- **Baked feature edges.** Crease and silhouette lines extracted at export give a crisp CAD read at any shading cost.
+- **Edge-preserving upscaling for motion frames** (FSR 1-style EASU + RCAS) as an alternative to a lower moving DPR, compared side by side with plain bilinear.
+
+### 5.5 Long term
+
+- **WebGPU path** (three `WebGPURenderer`, with WebGL2 fallback):
+  - render bundles (static draws recorded once);
+  - GPU-driven frustum and Hi-Z occlusion culling with indirect draws;
+  - a visibility buffer (per-pixel part IDs, which also give picking for free).
+
+  Device support must be feature-detected. The owner's browser reports a frozen "Android 10; K" user-agent, so the real OS and GPU are unknown.
+- **Cluster (meshlet) LOD** (meshoptimizer cluster builder; a Nanite-style hierarchy) with sub-pixel error, selected on the GPU.
+
+### 5.6 Process rules learned in this phase
+
+1. **Measure on the target device; pin every variable.** Brave randomised the tier, so unpinned runs compared different configurations (§4).
+2. **Report frame times on the display's grid.** At 90 Hz, intervals are multiples of 11.1 ms.
+3. **Never mix clocks.** `performance.now()` and rAF timestamps differ, and a negative `dt` blew up the time-based damping (#34).
+4. **A smoke test must drive the real input path.** #33 shipped after a preset-jump smoke test that never dragged. Add a small headless drag regression (Bendix model, 360×640, 1× DPR) that asserts the camera distance stays within ±5% after repeated drags and pauses.
+5. **A fidelity change needs the owner's eye on a real screen.** Headless renders found the colour bugs in refine at rest, but only the phone showed the #25 regression.
+
+## 6. Design reflection
 
 | What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
 | --- | --- | --- | --- |
 | #25 traded visual quality for speed (MSAA off, Lambert, decimated LOD), and was reverted after a phone check | measured: owner's phone screenshots (#28, #29) | Measure the bottleneck on the target device before choosing a technique; ship optimisations behind flags whose default is the current behaviour; a fidelity loss needs a stated error bound | `?bench=1` run matrix (§1) on the owner's phone before any default changes |
 | Metals rendered black on the baseline | derived: no `scene.environment` in `scene-manager.ts`; headless A/B with `env=1` | PBR metals need an environment map; check new materials under an environment as well as punctual lights | `env=1` visual check on a phone |
+| The time-based damping shipped in #33 made the camera fly off on the phone | measured: owner's report; cause derived from the code (rAF timestamp earlier than `performance.now()` → negative `dt` → negative damping factor → divergence); unit-tested in #34 | Use one clock for frame timing; clamp `dt` and every derived gain to its stable range; smoke-test with real drags | `tests/damping.test.mjs`; the planned headless drag regression (§5.6) |
+| Brave's fingerprint protection changed the quality tier and hid the GPU | measured: core count and memory differed between sessions on the same phone (7/8, 6/4, 5/8) | Never choose rendering quality from `hardwareConcurrency` or `deviceMemory`; record pinned flags in every benchmark | `tier=stable` (default); the bench card shows the device line |
+
