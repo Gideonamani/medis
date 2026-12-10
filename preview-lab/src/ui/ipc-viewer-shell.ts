@@ -67,6 +67,7 @@ export class IpcViewerShell {
   private explodeFactor = 0.85;
   private viewStyle: IpcViewStyle = 'shaded';
   private showCallouts = true;
+  private showLeaders = true;
   private showContext = false;
 
   private selectedItemId: string | null = null;
@@ -116,6 +117,7 @@ export class IpcViewerShell {
       params.initialQuery.explode ?? params.initialFigure.defaultExplode ?? 0.85;
     this.viewStyle = params.initialQuery.style ?? 'shaded';
     this.showCallouts = params.initialQuery.callouts ?? true;
+    this.showLeaders = params.initialQuery.leaders ?? true;
     this.showContext = params.initialQuery.context ?? false;
   }
 
@@ -178,6 +180,7 @@ export class IpcViewerShell {
     this.explodeFactor = query.explode ?? nextFigure.defaultExplode ?? 0.85;
     if (query.style !== undefined) this.viewStyle = query.style;
     if (query.callouts !== undefined) this.showCallouts = query.callouts;
+    if (query.leaders !== undefined) this.showLeaders = query.leaders;
     if (query.context !== undefined) this.showContext = query.context;
 
     this.selectedItemId = null;
@@ -736,21 +739,33 @@ export class IpcViewerShell {
 
   private updateCalloutPositions(): void {
     const layer = this.host.querySelector<HTMLElement>('[data-ipc-callouts-layer]');
+    const svg = this.host.querySelector<SVGSVGElement>('[data-ipc-leaders-svg]');
     if (!layer || !this.sceneManager || !this.hierarchy) return;
 
     layer.style.display = this.showCallouts ? 'block' : 'none';
+    if (svg) {
+      svg.style.display = this.showCallouts && this.showLeaders ? 'block' : 'none';
+      if (!this.showCallouts || !this.showLeaders) {
+        svg.innerHTML = '';
+      }
+    }
     if (!this.showCallouts) return;
 
     const canvasHost = this.host.querySelector<HTMLElement>('[data-ipc-canvas-host]');
-    const isCompact = (canvasHost?.clientWidth ?? 800) < 560;
-    const minSpacingPx = isCompact ? 30 : 22;
+    const width = Math.max(1, canvasHost?.clientWidth ?? 800);
+    const height = Math.max(1, canvasHost?.clientHeight ?? 600);
+    const isCompact = width < 560;
+    const minSpacingPx = this.showLeaders ? (isCompact ? 26 : 29) : isCompact ? 30 : 22;
 
     // Project anchors, giving selected item highest priority so it is never decluttered away.
     const projected: Array<{
       itemId: string;
-      x: number;
-      y: number;
+      ax: number;
+      ay: number;
+      lx: number;
+      ly: number;
       priority: number;
+      isSelected: boolean;
     }> = [];
 
     const box = new THREE.Box3();
@@ -791,12 +806,160 @@ export class IpcViewerShell {
 
       projected.push({
         itemId: anchor.item.id,
-        x: screen.x,
-        y: screen.y,
+        ax: screen.x,
+        ay: screen.y,
+        lx: screen.x,
+        ly: screen.y,
         priority: isSelected ? 2 : 1,
+        isSelected,
       });
     }
 
+    if (projected.length === 0) {
+      if (svg) svg.innerHTML = '';
+      return;
+    }
+
+    // --- Mode A: IPC Pointer / Leader Lines (labels pushed outside assembly perimeter) ---
+    if (this.showLeaders) {
+      let bMinX = Infinity;
+      let bMaxX = -Infinity;
+      let bMinY = Infinity;
+      let bMaxY = -Infinity;
+      for (const p of projected) {
+        if (p.ax < bMinX) bMinX = p.ax;
+        if (p.ax > bMaxX) bMaxX = p.ax;
+        if (p.ay < bMinY) bMinY = p.ay;
+        if (p.ay > bMaxY) bMaxY = p.ay;
+      }
+      const cx = (bMinX + bMaxX) * 0.5;
+      const cy = (bMinY + bMaxY) * 0.5;
+      const padX = isCompact ? 36 : 64;
+      const padY = isCompact ? 34 : 56;
+      const halfW = Math.max(48, (bMaxX - bMinX) * 0.5 + padX);
+      const halfH = Math.max(48, (bMaxY - bMinY) * 0.5 + padY);
+
+      const safeLeft = isCompact ? 20 : 28;
+      const safeRight = width - (isCompact ? 20 : 28);
+      const safeTop = isCompact ? 92 : 62;
+      const safeBottom = height - (isCompact ? 68 : 76);
+
+      const clampLabel = (p: { lx: number; ly: number }): void => {
+        p.lx = Math.max(safeLeft, Math.min(safeRight, p.lx));
+        p.ly = Math.max(safeTop, Math.min(safeBottom, p.ly));
+      };
+
+      // Initial radial projection onto expanded perimeter box around the assembly silhouette.
+      for (let i = 0; i < projected.length; i += 1) {
+        const p = projected[i];
+        let dx = p.ax - cx;
+        let dy = p.ay - cy;
+        if (Math.hypot(dx, dy) < 12) {
+          // Deterministic fan-out for parts sitting right at the assembly centroid
+          const angle = -Math.PI * 0.5 + (i % 6) * 0.55;
+          dx = Math.cos(angle);
+          dy = Math.sin(angle);
+        }
+        const tx = Math.abs(dx) > 1e-4 ? halfW / Math.abs(dx) : Infinity;
+        const ty = Math.abs(dy) > 1e-4 ? halfH / Math.abs(dy) : Infinity;
+        const scale = Math.min(tx, ty);
+        p.lx = cx + dx * scale;
+        p.ly = cy + dy * scale;
+        clampLabel(p);
+      }
+
+      // Fast iterative repulsion so perimeter callout numbers never stack on top of one another.
+      const relaxDist = minSpacingPx + 2;
+      const relaxDistSq = relaxDist * relaxDist;
+      for (let iter = 0; iter < 10; iter += 1) {
+        for (let i = 0; i < projected.length; i += 1) {
+          const a = projected[i];
+          for (let j = i + 1; j < projected.length; j += 1) {
+            const b = projected[j];
+            let dx = b.lx - a.lx;
+            let dy = b.ly - a.ly;
+            let distSq = dx * dx + dy * dy;
+            if (distSq < relaxDistSq) {
+              if (distSq < 1e-3) {
+                dx = 1;
+                dy = 0.5;
+                distSq = 1.25;
+              }
+              const dist = Math.sqrt(distSq);
+              const push = (relaxDist - dist) * 0.52;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.lx -= nx * push;
+              a.ly -= ny * push;
+              b.lx += nx * push;
+              b.ly += ny * push;
+              clampLabel(a);
+              clampLabel(b);
+            }
+          }
+        }
+      }
+
+      projected.sort((a, b) => b.priority - a.priority);
+      const placed: typeof projected = [];
+      const minDistSq = (minSpacingPx - 4) * (minSpacingPx - 4);
+
+      for (const p of projected) {
+        const btn = this.calloutButtons.get(p.itemId);
+        if (!btn) continue;
+        let overlaps = false;
+        if (p.priority < 2) {
+          for (const q of placed) {
+            const dx = p.lx - q.lx;
+            const dy = p.ly - q.ly;
+            if (dx * dx + dy * dy < minDistSq) {
+              overlaps = true;
+              break;
+            }
+          }
+        }
+        if (overlaps) {
+          btn.style.display = 'none';
+        } else {
+          placed.push(p);
+          btn.classList.add('ipc-leader-label');
+          btn.style.display = 'flex';
+          btn.style.transform = `translate(-50%, -50%) translate3d(${p.lx.toFixed(1)}px, ${p.ly.toFixed(1)}px, 0)`;
+        }
+      }
+
+      // Render crisp SVG leader lines (white halo + dark ink line + surface anchor dot).
+      // Draw non-selected first so the active selected leader line always sits on top.
+      if (svg) {
+        svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        const drawOrder = [...placed].sort((a, b) => Number(a.isSelected) - Number(b.isSelected));
+        const partsSvg: string[] = [];
+        for (const p of drawOrder) {
+          const dist = Math.hypot(p.lx - p.ax, p.ly - p.ay);
+          const side = p.lx >= p.ax ? 1 : -1;
+          const tail = dist > 26 ? 12 : 0;
+          const ex = p.lx - side * tail;
+          const ey = p.ly;
+          const pts =
+            tail > 0
+              ? `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`
+              : `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`;
+          const cls = p.isSelected ? ' selected' : '';
+          partsSvg.push(
+            `<g class="ipc-leader-group${cls}">` +
+              `<polyline class="ipc-leader-halo" points="${pts}" />` +
+              `<polyline class="ipc-leader-line" points="${pts}" />` +
+              `<circle class="ipc-leader-dot-halo" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="4.0" />` +
+              `<circle class="ipc-leader-dot" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="2.4" />` +
+              `</g>`
+          );
+        }
+        svg.innerHTML = partsSvg.join('');
+      }
+      return;
+    }
+
+    // --- Mode B: Direct On-Part Centroid Pins ---
     projected.sort((a, b) => b.priority - a.priority);
     const placed: Array<{ x: number; y: number }> = [];
     const minDistSq = minSpacingPx * minSpacingPx;
@@ -807,8 +970,8 @@ export class IpcViewerShell {
       let overlaps = false;
       if (p.priority < 2) {
         for (const q of placed) {
-          const dx = p.x - q.x;
-          const dy = p.y - q.y;
+          const dx = p.ax - q.x;
+          const dy = p.ay - q.y;
           if (dx * dx + dy * dy < minDistSq) {
             overlaps = true;
             break;
@@ -818,9 +981,10 @@ export class IpcViewerShell {
       if (overlaps) {
         btn.style.display = 'none';
       } else {
-        placed.push({ x: p.x, y: p.y });
+        placed.push({ x: p.ax, y: p.ay });
+        btn.classList.remove('ipc-leader-label');
         btn.style.display = 'flex';
-        btn.style.transform = `translate(-50%, -50%) translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        btn.style.transform = `translate(-50%, -50%) translate3d(${p.ax.toFixed(1)}px, ${p.ay.toFixed(1)}px, 0)`;
       }
     }
   }
@@ -872,6 +1036,7 @@ export class IpcViewerShell {
         <div class="ipc-split">
           <section class="ipc-stage" aria-label="Interactive 3D IPC Diagram">
             <div class="ipc-canvas-host" data-ipc-canvas-host></div>
+            <svg class="ipc-leaders-svg" data-ipc-leaders-svg aria-hidden="true"></svg>
             <div class="ipc-callouts-layer" data-ipc-callouts-layer></div>
 
             <div class="ipc-stage-toolbar">
@@ -884,8 +1049,11 @@ export class IpcViewerShell {
               <button class="btn btn-sm" data-ipc-toggle-style title="Switch Shaded PBR / Technical Line illustration">
                 Technical Line
               </button>
-              <button class="btn btn-sm active" data-ipc-toggle-callouts title="Toggle 3D callout index balloons">
+              <button class="btn btn-sm active" data-ipc-toggle-callouts title="Toggle 3D callout index numbers">
                 Callouts
+              </button>
+              <button class="btn btn-sm active" data-ipc-toggle-leaders title="Toggle IPC pointer leader lines vs on-part pins">
+                Leader Lines
               </button>
               <button class="btn btn-sm" data-ipc-toggle-context title="Toggle ghosted surrounding engine context">
                 Context
@@ -1266,6 +1434,11 @@ export class IpcViewerShell {
       calloutBtn.classList.toggle('active', this.showCallouts);
     }
 
+    const leadersBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-leaders]');
+    if (leadersBtn) {
+      leadersBtn.classList.toggle('active', this.showCallouts && this.showLeaders);
+    }
+
     const ctxBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-context]');
     if (ctxBtn) {
       ctxBtn.classList.toggle('active', this.showContext);
@@ -1333,6 +1506,7 @@ export class IpcViewerShell {
         explode: this.explodeFactor,
         style: this.viewStyle,
         callouts: this.showCallouts,
+        leaders: this.showLeaders,
         context: this.showContext,
         camera: this.sceneManager?.getCameraState(),
       });
@@ -1371,6 +1545,17 @@ export class IpcViewerShell {
       this.showCallouts = !this.showCallouts;
       this.syncToolbarState();
       this.updateCalloutPositions();
+    });
+    this.host.querySelector('[data-ipc-toggle-leaders]')?.addEventListener('click', () => {
+      if (!this.showCallouts) {
+        this.showCallouts = true;
+        this.showLeaders = true;
+      } else {
+        this.showLeaders = !this.showLeaders;
+      }
+      this.syncToolbarState();
+      this.updateCalloutPositions();
+      this.showToast(this.showLeaders ? 'IPC leader-line pointers enabled' : 'Direct on-part pins enabled');
     });
     this.host.querySelector('[data-ipc-toggle-context]')?.addEventListener('click', () => {
       this.showContext = !this.showContext;

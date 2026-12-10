@@ -1500,12 +1500,64 @@ button {
   inset: 0;
 }
 
+.ipc-leaders-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+
+.ipc-leader-halo {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ipc-leader-line {
+  fill: none;
+  stroke: #334155;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ipc-leader-dot-halo {
+  fill: rgba(255, 255, 255, 0.92);
+}
+
+.ipc-leader-dot {
+  fill: #0f172a;
+}
+
+.ipc-leader-group.selected .ipc-leader-line {
+  stroke: #0284c7;
+  stroke-width: 2.1;
+}
+
+.ipc-leader-group.selected .ipc-leader-dot {
+  fill: #0284c7;
+}
+
 .ipc-callouts-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
   z-index: 6;
+}
+
+.ipc-callout-balloon.ipc-leader-label {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-width: 1.25px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
 }
 
 .ipc-callout-balloon {

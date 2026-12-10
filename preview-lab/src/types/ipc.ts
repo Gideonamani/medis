@@ -82,6 +82,7 @@ export interface IpcQueryState {
   explode?: number;
   style?: IpcViewStyle;
   callouts?: boolean;
+  leaders?: boolean;
   context?: boolean;
   camera?: {
     pos: [number, number, number];

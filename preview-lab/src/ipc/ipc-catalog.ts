@@ -61,6 +61,13 @@ export function parseIpcQueryParams(engineId: string, params: URLSearchParams): 
     result.callouts = true;
   }
 
+  const leadersRaw = params.get('leaders');
+  if (leadersRaw === '0' || leadersRaw === 'false') {
+    result.leaders = false;
+  } else if (leadersRaw === '1' || leadersRaw === 'true') {
+    result.leaders = true;
+  }
+
   const contextRaw = params.get('context');
   if (contextRaw === '1' || contextRaw === 'true') {
     result.context = true;
@@ -87,6 +94,7 @@ export function buildIpcShareUrl(options: {
   explode: number;
   style: IpcViewStyle;
   callouts: boolean;
+  leaders?: boolean;
   context: boolean;
   camera?: {
     pos: [number, number, number];
@@ -110,6 +118,7 @@ export function buildIpcShareUrl(options: {
   params.set('explode', String(Math.round(options.explode * 100) / 100));
   if (options.style !== 'shaded') params.set('style', options.style);
   if (!options.callouts) params.set('callouts', '0');
+  if (options.leaders === false) params.set('leaders', '0');
   if (options.context) params.set('context', '1');
 
   url.search = '';
