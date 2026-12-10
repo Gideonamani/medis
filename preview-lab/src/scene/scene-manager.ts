@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
 import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
+import { timeBasedDampingFactor } from '../perf/damping.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -95,7 +96,8 @@ export class SceneManager {
   private benchActive = false;
   private rafId: number | null = null;
   private needsRender = true;
-  private lastFrameTime = performance.now();
+  /** rAF timestamp of the previous tick; -1 after an idle wake-up (first tick then uses 1/60 s). */
+  private lastFrameTime = -1;
   private transition: CameraTransition | null = null;
 
   // Performance metrics tracking
@@ -579,7 +581,9 @@ export class SceneManager {
     this.needsRender = true;
     this.refiner?.restart();
     if (this.rafId === null) {
-      this.lastFrameTime = performance.now();
+      // Do not mix clocks: rAF timestamps can be earlier than performance.now() taken here, which
+      // made dt negative and the time-based damping factor negative (camera flew off, #29).
+      this.lastFrameTime = -1;
       this.rafId = requestAnimationFrame(this.tick);
     }
   }
@@ -662,7 +666,7 @@ export class SceneManager {
 
   private tick = (now: number): void => {
     this.rafId = null;
-    const dt = Math.min((now - this.lastFrameTime) / 1000, 0.1);
+    const dt = this.lastFrameTime < 0 ? 1 / 60 : Math.min(Math.max((now - this.lastFrameTime) / 1000, 0), 0.1);
     this.lastFrameTime = now;
 
     let keepGoing = false;
@@ -687,7 +691,7 @@ export class SceneManager {
     // 2. OrbitControls damping. With `damp` (issue #29) the factor follows elapsed time, so the
     // camera trails the finger by ~damp ms at any frame rate (three's default 0.08/frame is
     // ~270 ms of lag at 45 fps).
-    if (this.flags.damp) this.controls.dampingFactor = 1 - Math.exp((-dt * 1000) / this.flags.damp);
+    if (this.flags.damp) this.controls.dampingFactor = timeBasedDampingFactor(dt, this.flags.damp);
     const moved = this.controls.update();
     if (moved) {
       keepGoing = true;
