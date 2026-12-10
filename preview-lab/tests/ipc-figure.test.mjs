@@ -92,3 +92,19 @@ test('IPC crosswalk validator catches qtyPerAssy mismatch, unmapped glbNodeIds, 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('assembly items catalogued once (carburetor Fig. 20-2) have no occurrence stepper; multi-instance rows still step', async () => {
+  const { getSteppableOccurrenceCount } = await import('../src/ipc/ipc-occurrence.ts');
+  const root = path.resolve(import.meta.dirname, '../../engines/lycoming_o320_d2j/ipc/figures');
+  const oil = JSON.parse(fs.readFileSync(path.join(root, 'oil-sump-carburetor-induction.json'), 'utf8'));
+  const cyl = JSON.parse(fs.readFileSync(path.join(root, 'cylinder-piston-valve.json'), 'utf8'));
+  const carb = oil.items.find((i) => i.partNumber === '61B26214');
+  assert.ok(carb.glbNodeIds.length > 1, 'carburetor is drawn by several GLB nodes');
+  assert.equal(getSteppableOccurrenceCount(carb), 1);
+  for (const it of [...oil.items, ...cyl.items]) {
+    if (it.modeledOccurrences === 1) assert.equal(getSteppableOccurrenceCount(it), 1, it.id);
+  }
+  const screws = cyl.items.find((i) => i.id === 'fig10-8');
+  assert.equal(getSteppableOccurrenceCount(screws), 6);
+  assert.equal(screws.qtyPerAssy, 24);
+});

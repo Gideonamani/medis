@@ -8,6 +8,7 @@ import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
+import { getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { icons } from './icons.ts';
 
 function escapeHtml(text: string): string {
@@ -580,7 +581,11 @@ export class IpcViewerShell {
     const occIdx = item.glbNodeIds
       .map((id) => this.resolveRuntimeId(id))
       .indexOf(partId);
-    this.selectItem(item.id, occIdx >= 0 && item.glbNodeIds.length > 1 ? occIdx : -1, true);
+    this.selectItem(
+      item.id,
+      occIdx >= 0 && getSteppableOccurrenceCount(item) > 1 ? occIdx : -1,
+      true
+    );
   }
 
   private handleCanvasDoubleClick(clientX: number, clientY: number): void {
@@ -611,7 +616,9 @@ export class IpcViewerShell {
     if (!item) return;
     this.selectedItemId = item.id;
     this.occurrenceIndex =
-      occIndex >= 0 && occIndex < item.glbNodeIds.length ? occIndex : -1;
+      occIndex >= 0 && getSteppableOccurrenceCount(item) > 1 && occIndex < item.glbNodeIds.length
+        ? occIndex
+        : -1;
 
     this.applyVisibilityAndVisuals();
     this.renderSelectedActionBar();
@@ -679,7 +686,7 @@ export class IpcViewerShell {
   private stepOccurrence(delta: number): void {
     if (!this.selectedItemId) return;
     const item = this.itemsById.get(this.selectedItemId);
-    if (!item || item.glbNodeIds.length <= 1) return;
+    if (!item || getSteppableOccurrenceCount(item) <= 1) return;
     const n = item.glbNodeIds.length;
     if (this.occurrenceIndex < 0) {
       this.occurrenceIndex = delta > 0 ? 0 : n - 1;
@@ -1221,7 +1228,7 @@ export class IpcViewerShell {
 
     const isHidden = this.hiddenItemIds.has(item.id);
     const isIsolated = this.isolatedItemId === item.id;
-    const occCount = item.glbNodeIds.length;
+    const occCount = getSteppableOccurrenceCount(item);
     const occLabel =
       this.occurrenceIndex >= 0
         ? `${this.occurrenceIndex + 1} / ${occCount}`
@@ -1336,7 +1343,7 @@ export class IpcViewerShell {
         const isHidden = this.hiddenItemIds.has(item.id);
         const indentPad = (item.indent ?? 0) * 14;
         const occBadge =
-          item.modeled && item.glbNodeIds.length > 1
+          item.modeled && getSteppableOccurrenceCount(item) > 1
             ? `<span class="ipc-occ-chip" title="${item.glbNodeIds.length} 3D nodes in this figure">×${item.glbNodeIds.length} 3D</span>`
             : '';
         const statusChip = item.modeled
