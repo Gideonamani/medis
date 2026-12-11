@@ -13,9 +13,9 @@ The standalone static review GLB reopened with 572 meshes and all 572 native sol
 
 ## Installed scope and hold points
 
-- Check the redesigned Type 1 bore axes against the 0551023-1 truss and stock J-9613-49 isolators under [#7](https://github.com/Gideonamani/medis/issues/7).
+- The C172P mount datums now follow the redesigned Type 1 bore axes, which sat 9.7 mm (upper) and 3.2 mm (lower) off the truss axes before; `scripts/check_d2j_casting_rebuild.py` fails if they drift apart. Confirm the 0551023-1 truss and stock J-9613-49 isolator fit under [#7](https://github.com/Gideonamani/medis/issues/7).
 - Resolve the seated filler overlap of 35.1 mm³ at the affected 8406R mounting bolt. Straight withdrawal with the oil door open cleared the checked installed geometry. The fully withdrawn tip passed the outer door by 3.0 mm.
-- Confirm the cooler elbow drillings, flare clocking and early 172P lower tee. Resolve support anchors, sleeve size, coupling tool access and service movement before promoting the route study to [#8](https://github.com/Gideonamani/medis/issues/8). After the static freeze, use the same exported run for both oil states.
+- The installed S2495-8 hoses now run from the rebuilt housing lands to the upper 8406R elbow and the early 172P lower MS20825-8 tee, on the refitted study routes (`INSTALLED_REFIT`). Confirm the elbow drillings and flare clocking, and resolve support anchors, sleeve size, coupling tool access and service movement under [#8](https://github.com/Gideonamani/medis/issues/8). After the static freeze, use the same exported run for both oil states.
 - The hot sequence follows the lower housing connection through the supply hose to the upper cooler inlet, then from the lower outlet through the return hose to the upper housing connection. The cold sequence bypasses the cooler. Put **schematic** on pump passages, thermostatic valve drilling and motion, internal fittings and cooler core, and filter-to-engine galleries without traced bore geometry.
 - Recheck the installed disassembly and reassembly paths under [#11](https://github.com/Gideonamani/medis/issues/11). The standalone and installed path results apply to their own GLBs.
 

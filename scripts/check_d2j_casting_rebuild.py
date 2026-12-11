@@ -15,6 +15,10 @@ from engines.lycoming_o320_d2j.subassemblies import accessory_housing, crankcase
 from scripts.cad_component_exports import export_component, interferences
 from scripts.check_memo import run_memo
 
+MOUNT_AXIS_TOLERANCE_MM = 0.05
+MOUNT_AXIS_TOLERANCE_DEG = 0.05
+MOUNT_DIAMETERS = {round(rear_casting.BORE_DIAMETER, 4), round(rear_casting.RELIEF_DIAMETER, 4)}
+
 
 def _faces_at(shape, coordinate, station):
     return [face for face in shape.faces().filter_by(bd.GeomType.PLANE)
@@ -37,6 +41,7 @@ def _gasket_support(gasket, mating, coordinate, station):
 
 def _mount_report(case):
     results = {}
+    # DYNAFOCAL_EARS is what the C172P truss, isolators and AN7 bolts follow; the drilled bores must lie on it.
     for legacy in I.DYNAFOCAL_EARS:
         label = legacy.name
         z = next(z for _, z in rear_casting.MOUTHS_YZ if z * legacy.sign_z > 0)
@@ -57,8 +62,8 @@ def _mount_report(case):
             "face_center_mm": list(frame.origin),
             "axis": list(frame.z_dir),
             "diameters_mm": sorted(set(coaxial)),
-            "offset_to_current_truss_axis_mm": delta.cross(legacy_axis).length,
-            "angle_to_current_truss_axis_deg": degrees(acos(max(-1, min(1, legacy_axis.dot(frame.z_dir))))),
+            "offset_to_truss_axis_mm": delta.cross(legacy_axis).length,
+            "angle_to_truss_axis_deg": degrees(acos(max(-1, min(1, legacy_axis.dot(frame.z_dir))))),
         }
     return results
 
@@ -92,7 +97,12 @@ def main():
     (args.out / "casting-rebuild.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2), flush=True)
     return int(any(hit[2] > 1.0 for hit in report["interference"]["overlaps_mm3"])
-               or any(len(mount["diameters_mm"]) != 2 for mount in report["type_1_mounts"].values()))
+               # Each mouth needs its drilled bore and relief. Other coaxial faces are allowed: once the ears sit on the
+               # bores, the family case's 66 mm sump shield around the lower bore is coaxial with it too.
+               or any(not MOUNT_DIAMETERS <= set(mount["diameters_mm"]) for mount in report["type_1_mounts"].values())
+               or any(mount["offset_to_truss_axis_mm"] > MOUNT_AXIS_TOLERANCE_MM
+                      or mount["angle_to_truss_axis_deg"] > MOUNT_AXIS_TOLERANCE_DEG
+                      for mount in report["type_1_mounts"].values()))
 
 
 if __name__ == "__main__":

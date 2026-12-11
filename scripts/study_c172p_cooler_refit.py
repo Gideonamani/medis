@@ -57,7 +57,7 @@ def main():
     previous = None
     results = []
     for route, (_, _, angle, inlet, outlet, interior), length_goal, port_suffix in zip(
-        routes, _CANDIDATES, (690.88, 777.24), ('Top_Out', 'Lower_Tee_Trial'), strict=True
+        routes, _CANDIDATES, (690.88, 777.24), ('Top_Out', 'Lower_Tee'), strict=True
     ):
         parts = [p for group in context.values() for p in group if not p.label.endswith(port_suffix)]
         mesh = cloud(parts)
@@ -79,17 +79,23 @@ def main():
             acc = degree * (degree - 1) * b2 @ np.diff(poles, n=2, axis=0)
             bend = 1 / (np.linalg.norm(np.cross(slope, acc), axis=1) / np.linalg.norm(slope, axis=1)**3).max()
             length = np.linalg.norm(np.diff(points, axis=0), axis=1).sum()
-            return points, bend, length, poles
+            corner = seat + [-standoff, 0, 0]
+            # The engine elbow body: shoulder from 10 mm off the land to its corner, then the outlet leg.
+            elbow = np.vstack((seat + np.outer(np.linspace(10, standoff, 6), [-1, 0, 0]),
+                               corner + np.outer(np.linspace(0, 23, 5), axis)))
+            return points, bend, length, poles, elbow
 
         def loss(values):
-            points, bend, length, _ = evaluate(values)
+            points, bend, length, _, elbow = evaluate(values)
             route_gap = mesh.query(points)[0]
+            elbow_gap = mesh.query(elbow)[0]
             wrench_gap = mesh.query(points[:5])[0]
             pair_gap = previous.query(points)[0] if previous is not None else 100.0
             return (
                 0.025 * (length-length_goal)**2 + 0.09 * max(121-bend, 0)**2
                 + 1.5*np.square(np.maximum(16-route_gap, 0)).sum()
                 + 3.0*np.square(np.maximum(18-wrench_gap, 0)).sum()
+                + 3.0*np.square(np.maximum(11-elbow_gap, 0)).sum()
                 + 1.4*np.square(np.maximum(31-pair_gap, 0)).sum()
                 + 0.0006*np.square(values[4:]).sum()
             )
@@ -98,10 +104,11 @@ def main():
         bounds = [(np.deg2rad(angle)-1.55, np.deg2rad(angle)+1.55), (24, 66), (40, 260), (40, 260)]
         bounds.extend([(-105, 105)]*interior.size)
         optimization = differential_evolution(loss, bounds, x0=seed, seed=37, maxiter=120, popsize=7, polish=True)
-        points, bend, length, poles = evaluate(optimization.x)
+        points, bend, length, poles, elbow = evaluate(optimization.x)
         previous = cKDTree(points)
         result = dict(flow=route.flow, parameters=optimization.x.tolist(), bend_radius_mm=bend,
                       length_mm=length, sampled_gap_mm=float(mesh.query(points)[0].min()),
+                      sampled_elbow_gap_mm=float(mesh.query(elbow)[0].min()),
                       control_points_mm=poles.tolist(), loss=float(optimization.fun))
         results.append(result)
         (out / 'refit.json').write_text(json.dumps(results, indent=2) + '\n')
