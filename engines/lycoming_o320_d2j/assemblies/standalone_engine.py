@@ -10,7 +10,7 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
   - 8× `REM38E` upper & lower spark plugs with `5/8"-24` harness B-nut coupling collars
   - `74414` / `72566` starter ring gear + `MZ-6222` / `76210` starter motor
   - `21A21533-05` rear accessory housing + `73818` gasket + `78528` oil pump + O-320 covers
-  - `75736` oil filler/dipstick tube + `77852` spin-on oil filter + crankcase breather elbow
+  - `56C23075` oil filler tube and `LW-14798` dipstick + `77852` spin-on oil filter + crankcase breather elbow
   - `LW-10828` oil sump + `LW-13353` gasket + `78914` sleeves + `70484` screen + drains
   - `61B26214` / `10-5217` MA-4SPA updraft carburetor + `66224` gasket + grounded levers
   - Dual Slick `4251` impulse-coupling magnetos + pilot adapters

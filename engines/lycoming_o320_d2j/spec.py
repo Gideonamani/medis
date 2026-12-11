@@ -11,6 +11,47 @@ from __future__ import annotations
 from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim
 from engines.lycoming_io320_b1a.spec import SPEC as _IO320_SPEC
 
+# Former Issue 37, revised filler archive: d2j-revised-filler-checks.json and
+# d2j-revised-filler-installed.glb. Closeout CAD: case-guide-exit-r1.2.step.
+_FILLER_STUDY = "Former Issue 37 revised filler archive (reconstructed CAD, dossier 05)"
+_FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructed CAD, dossier 05)"
+FILLER = {
+    "seat_x": mm_claim("seat_x", -474.9738107142857, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "seat_y": mm_claim("seat_y", -164.72664642857143, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "seat_z": mm_claim("seat_z", -58.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "elevation": Claim("elevation", 58.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "aft_yaw": Claim("aft_yaw", 58.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "counterbore_depth": mm_claim("counterbore_depth", 18.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
+    "counterbore_radius": mm_claim("counterbore_radius", 14.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
+    "guide_radius": mm_claim("guide_radius", 6.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
+    "guide_exit_depth": mm_claim("guide_exit_depth", 90.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
+    "guide_exit_blend": mm_claim("guide_exit_blend", 1.2, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
+    "guide_breakthrough_depth": mm_claim(
+        "guide_breakthrough_depth", 98.0, EvidenceStatus.RECONSTRUCTED,
+        "Dossier 05: runout through the back wall of the current case behind the archived exit",
+    ),
+    "tube_length": in_claim("tube_length", 10 + 9 / 16, EvidenceStatus.DOCUMENTED, "PC-O-320-D2J Fig. 13 item 1, p. 25"),
+    "probe_below_sump": mm_claim("probe_below_sump", 25.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "service_travel": mm_claim("service_travel", 535.8276143064179, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "service_cap_diameter": mm_claim("service_cap_diameter", 44.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "service_cap_height": mm_claim("service_cap_height", 36.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+}
+# Revolved cast boss depth and radius, measured from the archived STEP's edges.
+# The annular seat is depth zero. Dimensions describe the archived model.
+FILLER_BOSS_PROFILE = ((0.0, 20.5), (12.0, 22.5), (37.0, 24.0), (60.0, 22.0), (78.0, 17.0), (90.0, 14.5))
+
+_REAR_LAND_STUDY = "Former Issue 37 corrected rear casting and cooler land checks (dossier 05)"
+COOLER_LANDS = {
+    "Supply": {
+        key: mm_claim(f"supply_{key}", value, EvidenceStatus.RECONSTRUCTED, _REAR_LAND_STUDY)
+        for key, value in zip(("y", "z", "diameter", "aft_projection"), (-25.0, -13.0, 24.0, 5.0), strict=True)
+    },
+    "Return": {
+        key: mm_claim(f"return_{key}", value, EvidenceStatus.RECONSTRUCTED, _REAR_LAND_STUDY)
+        for key, value in zip(("y", "z", "diameter", "aft_projection"), (90.0, 116.0, 27.0, 5.0), strict=True)
+    },
+}
+
 # Shared wide-deck 320-family dimensions confirmed across PC-O-320-D2J & SSP-1776-5.
 _SHARED_KEYS = (
     "cylinder_count",

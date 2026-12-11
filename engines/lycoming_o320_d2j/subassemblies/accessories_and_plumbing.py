@@ -7,7 +7,7 @@ Engine-mounted standalone hardware adhering to the MEDIS 6-Gate Verification Sta
     slotted adjusting link, and aligned V-belt (`PC-O-320-D2J` Fig. 1)
   - `MZ-6222` / `76210` starter motor grounded to crankcase `STARTER_PAD` with pinion
     tangent to the `72566` 149-tooth starter ring gear (`PC-O-320-D2J` Fig. 24)
-  - `75736` oil filler/dipstick tube (`PC-O-320-D2J` Fig. 13), `77852` spin-on oil filter
+  - `56C23075` oil filler tube and `LW-14798` dipstick (`PC-O-320-D2J` Fig. 13), `77852` spin-on oil filter
     (`PC-O-320-D2J` Fig. 16), and crankcase breather elbow
   - `74084` stainless intake pipes with `69603` hoses, gripping `LW-15592` clamps, and
     `73346` 2-bolt upper flanges clocked to the exact `68°` cylinder-head bolt pattern
@@ -28,10 +28,10 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
-from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, rear_pose
+from core.primitives import hex_bolt_with_washer
+from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, RearStack, rear_pose
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
     _axial_plate,
-    _box,
     _breather,
     _filter,
     _placed,
@@ -42,6 +42,7 @@ from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder
 from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
+from engines.lycoming_o320_d2j.subassemblies.oil_filler import build_oil_filler_and_dipstick as build_o320_oil_filler_and_dipstick
 from powerplants.geometry import round_tube, single_solid, styled, sweep
 
 CLAMP_METAL = "#9aa4ae"
@@ -54,8 +55,8 @@ def build_dual_slick_4251() -> list[bd.Solid]:
     fit = PA30Fit()
     exterior = slick_4373.build_slick_4373()
     parts: list[bd.Solid] = []
-    for index, (y, z, clock) in enumerate(I.MAGNETO_MOUNTS_YZC, 1):
-        stack = fit.magneto(index - 1)
+    for y, z, clock in I.MAGNETO_MOUNTS_YZC:
+        stack = RearStack(I.X_ACCESSORY_BACK - 7.08, (y, z), fit.magneto_depth, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
         axes = tuple((43.0 * sin(radians(a)), 43.0 * cos(radians(a)), 7.2) for a in (clock + 90, clock + 270))
         side_tag = "left" if y > 0 else "right"
@@ -65,9 +66,6 @@ def build_dual_slick_4251() -> list[bd.Solid]:
             adaptor_label, rear_pose(mount, (y, z)), (92.0, 92.0),
             depth, 61.0, axes, round_pad=True,
         )
-        if y < 0:
-            cooler = C.cyl_x(I.X_ACCESSORY_BACK - 9.5, I.X_ACCESSORY_BACK + 2.0, 26.0, -89.0, -66.0)
-            adapter = styled(adapter.cut(cooler), adaptor_label, Palette.CAST_ALUMINUM)
         parts.append(adapter)
         for part in _placed(
             exterior, stack.component, name,
@@ -126,35 +124,13 @@ def build_bracketed_alternator() -> list[bd.Solid]:
         ),
     )
 
-    # Exact world coordinates of the ALX-8403 cast mounting ear bores (charging_variants.py: r=61, rear_z=76)
-    front_pivot = (pose * bd.Location((69.0, 0.0, 4.0))).position
-    rear_pivot = (pose * bd.Location((69.0, 0.0, 72.0))).position
-    front_adj = (pose * bd.Location((-66.0, 0.0, 4.0))).position
-
-    # Forward & aft crankcase pad brackets (PC-O-320-D2J Fig. 1 items 1 & 2):
-    # Seat upper faces flush into the LW-18402-2 crankcase belly/pads (Z_min ~ -96 mm) and bridge onto pivot ears.
-    fwd_shoe = _box(-116.0, -96.0, I.ALT_FWD_PAD_Z - 11.5, 38.0, 52.0, 34.0)
-    aft_shoe = _box(-221.0, -96.0, I.ALT_AFT_PAD_Z - 11.5, 47.0, 52.0, 34.0)
-    fwd_arm = C.cyl_along((-92.0, -68.0, I.ALT_FWD_PAD_Z - 2.0), (front_pivot.X, front_pivot.Y, front_pivot.Z), 14.0)
-    fwd_boss = C.cyl_x(front_pivot.X - 7.0, front_pivot.X + 7.0, 21.0, front_pivot.Y, front_pivot.Z)
-    aft_arm = C.cyl_along((-192.0, -68.0, I.ALT_AFT_PAD_Z - 2.0), (rear_pivot.X, rear_pivot.Y, rear_pivot.Z), 14.0)
-    aft_boss = C.cyl_x(rear_pivot.X - 7.0, rear_pivot.X + 7.0, 21.0, rear_pivot.Y, rear_pivot.Z)
-    fwd_bracket = styled(fwd_shoe.fuse(fwd_arm, fwd_boss), "C172P_alternator_forward_bracket", Palette.MACHINED_ALUMINUM)
-    aft_bracket = styled(aft_shoe.fuse(aft_arm, aft_boss), "C172P_alternator_aft_bracket", Palette.MACHINED_ALUMINUM)
-    hinge_bolt = styled(
-        C.cyl_x(rear_pivot.X - 10.0, front_pivot.X + 10.0, 10.0, front_pivot.Y, front_pivot.Z),
-        "C172P_alternator_hinge_bolt",
-        Palette.DARK_STEEL,
-    )
-
-    # Curved slotted adjusting link rooted solidly into crankcase nose wall (-62, -52, -68) -> ALX-8403 front_adj ear
-    link_path = bd.Edge.make_bezier(
-        bd.Vector(-62.0, -52.0, -68.0),
-        bd.Vector(-46.0, -165.0, -56.0),
-        bd.Vector(-46.0, -210.0, -88.0),
-        bd.Vector(front_adj.X, front_adj.Y, front_adj.Z),
-    )
-    adj_link = sweep("C172P_alternator_adjusting_link", link_path, 12.0, 0.0, Palette.DARK_STEEL)
+    # Register the eyes to the ALX end-frame faces and the shoes to the current case pads.
+    front_pivot = (pose * bd.Location((69.0, 0.0, 0.0))).position
+    rear_pivot = (pose * bd.Location((69.0, 0.0, 76.0))).position
+    front_adj = (pose * bd.Location((-66.0, 0.0, 0.0))).position
+    fwd = _alternator_bracket("forward", I.ALT_FWD_PAD_Z, I.ALT_PAD_BOLT_XS[0], front_pivot, +1)
+    aft = _alternator_bracket("aft", I.ALT_AFT_PAD_Z, I.ALT_PAD_BOLT_XS[1], rear_pivot, -1)
+    adjusting = _alternator_adjusting_link(front_adj)
 
     # V-belt aligned to starter ring-gear pulley groove & alternator pulley
     belt_w = 10.0
@@ -170,7 +146,91 @@ def build_bracketed_alternator() -> list[bd.Solid]:
             bd.Circle(30.5)
         bd.make_hull()
     belt = styled(bd.extrude(outer.sketch - inner.sketch, amount=belt_w), "C172P_alternator_belt", Palette.RUBBER_HOSE)
-    return [*alt_parts, fwd_bracket, aft_bracket, hinge_bolt, adj_link, belt]
+    return [*alt_parts, *fwd, *aft, *adjusting, belt]
+
+
+def _alternator_bolt(
+    name: str, seat: bd.Vector, head_dir: tuple, diameter: float, length: float, *, head_width: float | None = None
+) -> bd.Solid:
+    bolt = hex_bolt_with_washer(diameter, length, head_width or 1.6 * diameter, 0.55 * diameter)
+    return styled(C.locate(bolt, seat, head_dir), name, Palette.DARK_STEEL)
+
+
+def _alternator_bracket(name, z, bolt_xs, frame, direction) -> list[bd.Solid]:
+    """Reconstruct the measured pad shoe and round arm from the bracket-fit GLB."""
+    pad_y = I.ALT_PAD_BOLT_Y
+    shoe_t = 8.0
+    xc = sum(bolt_xs) / len(bolt_xs)
+    shoe = bd.Pos(xc, pad_y, z - shoe_t / 2) * bd.Box(bolt_xs[-1] - bolt_xs[0] + 16.0, 28.0, shoe_t)
+    axis = bd.Vector(direction, 0, 0)
+    # The archived 14 mm forward eye intersects the current belt by 86 mm³.
+    eye_length = 9.0 if direction > 0 else 14.0
+    eye_end = frame + axis * eye_length
+    eye_mid = frame + axis * (eye_length / 2.0)
+    eye = C.cyl_along(frame, eye_end, 21.0)
+    # Keep the last leg on the shoe side of the ear face. An interpolating
+    # spline through the nominal station can overshoot into the casting.
+    arm_root = bd.Vector(xc, pad_y - 7.0, z - 5.0)
+    arm_start = bd.Vector(xc + 5.0, -47.0, frame.Z - 2.0)
+    arm_x = eye_mid.X + (0.5 if direction > 0 else 0.0)
+    bend_r = 8.0
+    bend_start = bd.Vector(arm_x - bend_r, -47.0, frame.Z)
+    bend_end = bd.Vector(arm_x, -47.0 - bend_r, frame.Z)
+    quadrant = bend_r / sqrt(2.0)
+    arm_path = bd.Wire([
+        bd.Edge.make_bezier(arm_root, (xc, -42.0, z - 10.0), (xc, -47.0, arm_start.Z), arm_start),
+        bd.Edge.make_bezier(arm_start, arm_start + bd.Vector(15.0, 0, 0),
+                            bend_start - bd.Vector(15.0, 0, 0), bend_start),
+        bd.Edge.make_three_point_arc(bend_start, (bend_start.X + quadrant, bend_end.Y + quadrant, frame.Z), bend_end),
+        bd.Edge.make_line(bend_end, (arm_x, frame.Y + 6.0, frame.Z)),
+    ])
+    arm_diameter = 9.0 if direction > 0 else 10.0
+    arm = sweep("bracket arm", arm_path, arm_diameter, 0.0, Palette.MACHINED_ALUMINUM)
+    bores = [C.cyl_z(z - shoe_t - 1.0, z + 1.0, 8.5, x, pad_y) for x in bolt_xs]
+    pivot_bore = C.cyl_along(frame - axis, eye_end + axis, 10.2)
+    prefix = f"C172P_alternator_{name}"
+    solid = styled(shoe.fuse(arm, eye).cut(*bores, pivot_bore), f"{prefix}_bracket", Palette.MACHINED_ALUMINUM)
+    if direction > 0:
+        # The forward bolt enters from the ear side so its head stays out of the belt plane.
+        pivot_bolt = _alternator_bolt(f"{prefix}_pivot_bolt", frame - axis * 6.0, tuple(-axis),
+                                     9.5, 15.0, head_width=13.0)
+    else:
+        pivot_bolt = _alternator_bolt(f"{prefix}_pivot_bolt", eye_end, tuple(axis), 9.5, 20.0)
+    return [
+        solid,
+        *[
+            _alternator_bolt(f"{prefix}_pad_bolt_{n}", bd.Vector(x, pad_y, z - shoe_t), (0, 0, -1), 7.9375, 23.8125)
+            for n, x in enumerate(bolt_xs, 1)
+        ],
+        pivot_bolt,
+    ]
+
+
+def _alternator_adjusting_link(frame: bd.Vector) -> list[bd.Solid]:
+    """Reconstruct the link between the starboard case boss and slotted drive-frame eye."""
+    root = bd.Vector(*I.ALT_ADJUSTING_BOSS)
+    outward = bd.Vector(0, -1, 0)
+    front = bd.Vector(1, 0, 0)
+    eye = frame + front
+    root_eye = round_tube(root, root + outward * 7.0, 16.0, 3.75)
+    tip_eye = C.cyl_along(eye, eye + front * 8.0, 15.0)
+    path = bd.Edge.make_bezier(
+        root + outward * 5.0,
+        bd.Vector(root.X + 7.0, root.Y - 49.0, root.Z + 6.0),
+        bd.Vector(eye.X + 4.0, eye.Y - 5.0, frame.Z + 37.0),
+        eye + bd.Vector(4.0, 0, 3.0),
+    )
+    arm = sweep("adjusting link arm", path, 8.5, 0.0, Palette.DARK_STEEL)
+    slot_plane = bd.Plane(eye - front, x_dir=(0, 0, 1), z_dir=front)
+    slot = bd.extrude(slot_plane * bd.SlotCenterToCenter(2.0, 8.2), amount=10.0)
+    root_bore = C.cyl_along(root - outward, root + outward * 13.0, 8.5)
+    link = styled(root_eye.fuse(arm, tip_eye).cut(root_bore, slot), "C172P_alternator_adjusting_link", Palette.DARK_STEEL)
+    washer = styled(round_tube(frame, eye, 15.0, 3.4), "C172P_alternator_adjusting_spacer", Palette.MACHINED_STEEL)
+    return [
+        link, washer,
+        _alternator_bolt("C172P_alternator_adjusting_boss_bolt", root + outward * 7.0, tuple(outward), 7.9375, 22.225),
+        _alternator_bolt("C172P_alternator_adjusting_slot_bolt", eye + front * 8.0, tuple(front), 7.9375, 15.0),
+    ]
 
 
 @memo
@@ -182,22 +242,6 @@ def build_o320_starter_motor() -> list[bd.Solid]:
     pose = starter_sole_pose()
     starter = mz_6222.build_starter()
     return [part.moved(pose) for part in starter.children]
-
-
-@memo
-def build_o320_oil_filler_and_dipstick() -> list[bd.Solid]:
-    """75736 oil filler neck and dipstick cap rising from crankcase rear-left filler boss (Fig. 13)."""
-    base_pt = bd.Vector(-448.0, 62.0, 128.0)
-    top_pt = bd.Vector(-438.0, 96.0, 212.0)
-    neck = C.cyl_along(base_pt, top_pt, 30.0)
-    collar = C.cyl_along(base_pt - bd.Vector(0.0, 0.0, 14.0), base_pt + bd.Vector(0.0, 0.0, 6.0), 38.0)
-    cap_dir = (top_pt - base_pt).normalized()
-    cap = C.cyl_along(top_pt - cap_dir * 4.0, top_pt + cap_dir * 22.0, 36.0)
-    handle = C.cyl_along(top_pt + cap_dir * 20.0 - bd.Vector(16.0, 0.0, 0.0), top_pt + cap_dir * 20.0 + bd.Vector(16.0, 0.0, 0.0), 9.0)
-    return [
-        styled(neck.fuse(collar), "75736_Oil_filler_tube", Palette.CAST_ALUMINUM),
-        styled(cap.fuse(handle), "75736_Oil_dipstick_cap", Palette.DARK_STEEL),
-    ]
 
 
 @memo
@@ -341,6 +385,13 @@ def harness_lead_routes():
     out = []
     for (number, upper), pts in sorted(HR.ROUTES.items(), key=lambda kv: (not kv[0][1], kv[0][0])):
         pts = [bd.Vector(*p) for p in pts]
+        # Translate the factory tower lead-out to the revised magneto register.
+        # The #18 rear-bay, hot-side and plug approach control points stay put.
+        index = 0 if pts[0].Y > 0 else 1
+        y, z, _ = I.MAGNETO_MOUNTS_YZC[index]
+        old_y, old_z, _ = I.LEGACY_MAGNETO_MOUNTS_YZC[index]
+        shift = bd.Vector(0.0, y - old_y, z - old_z)
+        pts[:2] = [point + shift for point in pts[:2]]
         if upper:
             _, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1))
             arrival = -approach

@@ -55,6 +55,7 @@ Claim a component here before starting it, and keep the status current. One owne
 
 | Component or task | Branch | Owner | Status |
 |---|---|---|---|
+| O-320-D2J filler, alternator and cooler accessory port | `codex/d2j-accessory-port` | Codex | In progress. Installation routing in [#8](https://github.com/Gideonamani/medis/issues/8), rear casting and mount stack in [#7](https://github.com/Gideonamani/medis/issues/7), installed teardown in [#11](https://github.com/Gideonamani/medis/issues/11). |
 | Pipeline: pinned toolchain, CI, release descriptor, web export, status page | `claude/lycoming-io320-ttc-review-s3r8b8` | Claude session | In review |
 | Research and CAD review documentation | `codex/medis-research-qa-docs` | Codex | [Issue #29](https://github.com/Gideonamani/lycoming-io320-ttc/issues/29) |
 | Cessna 172P 17274010 induction drafts | `codex/c172p-induction` | Codex | [Issue #38](https://github.com/Gideonamani/lycoming-io320-ttc/issues/38) |

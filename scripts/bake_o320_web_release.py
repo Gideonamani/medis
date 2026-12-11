@@ -37,11 +37,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.spec import S as S_B1A
+from engines.lycoming_o320_d2j import interfaces as I_D2J
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 
 REST_CRANK_DEG = 30.0
 OP_DURATION = 8.0
 EXP_DURATION = 6.0
+OIL_FILLER_PREFIXES = ("56c23075_", "72059_", "74065_", "lw-14798_", "75736_")
 
 
 def _sha256(path: Path) -> str:
@@ -180,7 +182,7 @@ def classify_explode_group(name: str) -> str:
         return "starter_ring"
     if low.startswith("mz_6222"):
         return "starter"
-    if low.startswith("75736_"):
+    if low.startswith(OIL_FILLER_PREFIXES):
         return "oil_filler"
     if low.startswith("acchousing__73818"):
         return "acc_gasket"
@@ -253,7 +255,9 @@ def compute_option_a_offsets(g: dict) -> dict[str, tuple[float, float, float]]:
     place_after("drain_r", "intake_r", (0.0, -1.0, 0.0), 0.045)
 
     place_after("valvetrain", "crankshaft", (0.0, 0.0, 1.0), 0.055)
-    place_after("oil_filler", "valvetrain", (0.0, 0.0, 1.0), 0.045)
+    new_filler = any(name.lower().startswith("56c23075_") for name in node_boxes)
+    filler_axis = I_D2J.OIL_FILLER_AXIS if new_filler else (0.0, 0.0, 1.0)
+    place_after("oil_filler", "valvetrain", filler_axis, 0.045)
     place_after("harness", "oil_filler", (0.0, 0.0, 1.0), 0.055)
 
     place_after("starter_ring", "crankshaft", (1.0, 0.0, 0.0), 0.050)
@@ -772,7 +776,7 @@ def _semantic_material_name(cid: str) -> str | None:
         return "Accessory hardware · zinc-plated steel"
     if any(k in low for k in ("crankcase", "acchousing__", "lw-10828", "rocker_cover", "shroud", "sump")):
         return "Crankcase and housing · charcoal enamel"
-    if any(k in low for k in ("cast_head", "casting", "10-5217", "d2j_induction", "73346_", "75736_", "77852")):
+    if any(k in low for k in ("cast_head", "casting", "10-5217", "d2j_induction", "73346_", "56c23075_", "75736_", "77852")):
         return "Cylinder fins and cast parts · bare satin aluminum"
     if any(k in low for k in ("crankshaft", "camshaft", "gear", "valve", "pushrod", "tappet", "ring", "shaft", "spring", "pin", "starterring")):
         return "Machined steel and stainless"
@@ -811,7 +815,9 @@ def _contract_group_for(name: str) -> str:
             low.startswith((f"cylinder {n} ", f"cylinder_{n}__", f"pistonrod_cyl{n}__", f"cyl-{n}-", f"sparkplug__rem38e_cyl_{n}"))
         ):
             return f"cylinder-{n}"
-    if low.startswith(("lw-10828", "lw-13353", "78914", "70484", "lw-12545", "std-111", "std-551", "31c-15", "68759_", "68760_", "68761_", "std-2180_", "75736_")) or any(k in low for k in ("filter", "canister", "77852", "53e22144", "76510")):
+    sump_prefixes = ("lw-10828", "lw-13353", "78914", "70484", "lw-12545", "std-111", "std-551",
+                     "31c-15", "68759_", "68760_", "68761_", "std-2180_", *OIL_FILLER_PREFIXES)
+    if low.startswith(sump_prefixes) or any(k in low for k in ("filter", "canister", "77852", "53e22144", "76510")):
         return "sump"
     if low.startswith("acchousing__") or "breather" in low:
         return "accessory-housing"

@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import math
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import build123d as bd
 from cad import model
@@ -32,6 +34,16 @@ from core.materials import paint_faces, style
 from contextlib import contextmanager
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
+
+
+@dataclass(frozen=True)
+class RearMountGeometry:
+    """Alternate rear stock and matching mount machining for a case study."""
+
+    stock: Callable[[int], bd.Solid]
+    machine: Callable[[bd.Solid, int], bd.Solid]
+    joint_land: Callable[[int], bd.Solid] | None = None
+    bolt_centers: Callable[[int], tuple[tuple[float, float], ...]] | None = None
 
 
 @contextmanager
@@ -589,7 +601,9 @@ def _build_rear_sump_skirt(side: int) -> bd.Solid:
     return C.fuse_all([sump_flange, skirt_loft, *scallops, *side_bosses])
 
 
-def _build_rear_accessory_flange_and_dynafocal(side: int) -> bd.Solid:
+def _build_rear_accessory_flange_and_dynafocal(
+    side: int, mount_stock: bd.Solid | None = None,
+) -> bd.Solid:
     """Build the 100% solid sculpted rear accessory flange with:
     - Authentic lean 12.0 mm thick hourglass perimeter flange (X = -506..-494) keeping
       Cyl #4's aft wide-deck pad (-492.85) & rear thru-studs 100% intact & unobstructed!
@@ -656,7 +670,7 @@ def _build_rear_accessory_flange_and_dynafocal(side: int) -> bd.Solid:
     # --- 3. Integral 18-deg No. 2 Dynafocal Corner Mount Bosses (FLUSH inside X = -506.0!) ---
     # Aft rim tip sits at X = -491.5 - 6.0*0.951 - 28*0.309 = -505.85 mm (<= -506.0 -> ZERO aft protrusion!)
     dyna_barrels: list[bd.Solid] = []
-    for is_upper in (True, False):
+    for is_upper in (True, False) if mount_stock is None else ():
         axis = _dynafocal_axis(side, is_upper)
         center = _dynafocal_center(side, is_upper)
         p_fwd = center - axis * I.DYNAFOCAL_BARREL_FWD
@@ -736,7 +750,8 @@ def _build_rear_accessory_flange_and_dynafocal(side: int) -> bd.Solid:
         C.cyl_x(x_rear + 8.5, x_rear + 26.0, 18.0, y=side * 58.0, z=-94.0),
     ]
 
-    return C.fuse_all([rear_plate, rear_blend, cam_collar, main_boss, *dyna_barrels, *idler_pieces, *plug_bosses, *ribs])
+    rear_stock = [rear_plate, rear_blend] if mount_stock is None else [mount_stock]
+    return C.fuse_all([*rear_stock, cam_collar, main_boss, *dyna_barrels, *idler_pieces, *plug_bosses, *ribs])
 
 
 def _tappet_cast_boss(guide: I.TappetGuide) -> bd.Solid:
@@ -776,7 +791,7 @@ def _tappet_guide_tool(guide: I.TappetGuide) -> bd.Solid:
     return C.locate(shape, guide.point(0), guide.direction, (1, 0, 0)).solids()[0]
 
 
-def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
+def _build_decks_tappets_and_side_bosses(side: int, *, legacy_filler: bool = True) -> list[bd.Solid]:
     """Build OEM scalloped wide-deck cylinder pads, inter-cylinder horizontal tie-bars,
     drafted cast tappet tunnels sweeping from the cam spine to the outer shoulder,
     broad left-front firing-order web, unobstructed starter housing (Z=-108), raised
@@ -931,15 +946,20 @@ def _build_decks_tappets_and_side_bosses(side: int) -> list[bd.Solid]:
         ox, oz = -452.0, +90.0
         pieces.append(_cone_y(ox, oz, side * 80.0, side * 134.0, 48.0, 42.0))
 
-        fx, fy, fz = I.OIL_FILLER_BOSS_XYZ  # (-460, -105, -68)
-        f_dir = bd.Vector(0.18, -math.cos(math.radians(35.0)), math.sin(math.radians(35.0))).normalized()
-        p_f0 = bd.Vector(fx, -82.0, fz - 12.0)
-        pieces.append(C.cyl_along(p_f0, p_f0 + f_dir * 52.0, 44.0))
-        pieces.append(_extrude_xz_u(
-            side,
-            [(fx - 14.0, fz - 28.0), (fx + 18.0, fz - 28.0), (fx + 14.0, fz + 8.0), (fx - 12.0, fz + 4.0)],
-            94.0, 126.0, corner_r=5.0,
-        ))
+        if hasattr(I, "OIL_FILLER_BOSS_PROFILE"):
+            profile = I.OIL_FILLER_BOSS_PROFILE
+            stock = C.revolve_x([(0.0, 0.0), *profile, (profile[-1][0], 0.0)])
+            pieces.append(_orient_x_solid(stock, bd.Vector(*I.OIL_FILLER_BOSS_XYZ), -bd.Vector(*I.OIL_FILLER_AXIS)))
+        elif legacy_filler:
+            fx, _, fz = I.OIL_FILLER_BOSS_XYZ  # (-460, -105, -68)
+            f_dir = bd.Vector(0.18, -math.cos(math.radians(35.0)), math.sin(math.radians(35.0))).normalized()
+            p_f0 = bd.Vector(fx, -82.0, fz - 12.0)
+            pieces.append(C.cyl_along(p_f0, p_f0 + f_dir * 52.0, 44.0))
+            pieces.append(_extrude_xz_u(
+                side,
+                [(fx - 14.0, fz - 28.0), (fx + 18.0, fz - 28.0), (fx + 14.0, fz + 8.0), (fx - 12.0, fz + 4.0)],
+                94.0, 126.0, corner_r=5.0,
+            ))
 
     return pieces
 
@@ -977,7 +997,7 @@ def _rod_sweep_troughs(side: int) -> list[bd.Solid]:
     return out
 
 
-def _build_internal_cavities(side: int) -> list[bd.Solid]:
+def _build_internal_cavities(side: int, joint_land: bd.Solid | None = None) -> list[bd.Solid]:
     """Carve authentic watertight internal crank/cam bays (with full running clearance
     around the approved Phase A Crankshaft cheeks & thrust fillet!), softly flared open
     oil-sump bay with contoured low-profile split-seam webs, deeply recessed rear gear
@@ -1167,19 +1187,17 @@ def _build_internal_cavities(side: int) -> list[bd.Solid]:
             C.cyl_x(x_rear + 6.5, x_rear + 24.0, 24.0, y=-101.0, z=+93.2),
         ])
     rear_cav_clean = C.cut_all(rear_cav, prot_pieces)
-    cavities.append(rear_cav_clean)
 
     # Scalloped corner lightening pockets beside upper & lower dynafocal rings (8.5 mm deep inside 12 mm flange!)
-    cavities.append(_extrude_uz_x(
-        side,
-        [(94.0, +106.0), (118.0, +134.0), (88.0, +144.0)],
-        x_rear - 3.0, x_rear + 8.5, corner_r=3.5, skip_u0=False,
-    ))
-    cavities.append(_extrude_uz_x(
-        side,
-        [(106.0, -138.0), (120.0, -100.0), (102.0, -94.0), (102.0, -138.0)],
-        x_rear - 3.0, x_rear + 8.5, corner_r=3.0, skip_u0=False,
-    ))
+    rear_pockets = [
+        rear_cav_clean,
+        _extrude_uz_x(side, [(94.0, +106.0), (118.0, +134.0), (88.0, +144.0)],
+                      x_rear - 3.0, x_rear + 8.5, corner_r=3.5, skip_u0=False),
+        _extrude_uz_x(side, [(106.0, -138.0), (120.0, -100.0), (102.0, -94.0), (102.0, -138.0)],
+                      x_rear - 3.0, x_rear + 8.5, corner_r=3.0, skip_u0=False),
+    ]
+    for pocket in rear_pockets:
+        cavities.extend(pocket.cut(joint_land).solids() if joint_land is not None else [pocket])
 
     # --- 6. Front Main Clamp-Bolt Recessed Wrench Pockets & Perimeter Bolt Spotfaces ---
     for bx, bz in I.FRONT_MAIN_CLAMP_BOLT_XZS:
@@ -1229,7 +1247,10 @@ def _build_internal_cavities(side: int) -> list[bd.Solid]:
     return cavities
 
 
-def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
+def _build_precision_bores(
+    side: int, *, legacy_mounts: bool = True, legacy_filler: bool = True,
+    rear_bolt_centers: tuple[tuple[float, float], ...] | None = None,
+) -> tuple[list[bd.Solid], list[bd.Solid]]:
     """Build all CNC-machined precision bores in two clean non-coplanar batches."""
     x_rear = I.X_CRANKCASE_REAR          # -506.0
     deck_u = S.crankcase_deck_half_width # 108.0
@@ -1321,7 +1342,7 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
     holes.append(C.cyl_x(-14.0, +4.0, 6.5, y=side * u_side_ear, z=z_side_ear))
 
     # --- 7. Rear Flush-Integrated 18-deg No. 2 Dynafocal Through-Bores (100% OPEN past X=-506!) ---
-    for is_upper in (True, False):
+    for is_upper in (True, False) if legacy_mounts else ():
         axis = _dynafocal_axis(side, is_upper)
         center = _dynafocal_center(side, is_upper)
         primary.append(C.fuse_all([
@@ -1355,8 +1376,10 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
 
     # Rear perimeter accessory-housing gasket bolt holes
-    for pu, pz in I.ACCESSORY_CASE_BOLT_YZ:
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=side * pu, z=pz))
+    if rear_bolt_centers is None:
+        rear_bolt_centers = tuple((side * u, z) for u, z in I.ACCESSORY_CASE_BOLT_YZ)
+    for y, z in rear_bolt_centers:
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=y, z=z))
 
     # --- 9. Oil Sump Perimeter Bolt Holes (matched exactly to scalloped flange ears!) ---
     for sx, su in I.SUMP_CASE_BOLT_XY:
@@ -1375,10 +1398,11 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
                 holes.append(C.cyl_along(p + n_pad * 4.0, p - n_pad * 24.0, 8.0))
         holes.append(_cyl_y(I.THRU_STUD_BULKHEAD_XS[0] - 18.0, -66.0, +86.0, +110.0, 7.5))
     else:
-        for ax in (-88.0, -108.0):
-            holes.append(C.cyl_along((ax, -18.0, I.ALT_FWD_PAD_Z - 4.0), (ax, -18.0, I.ALT_FWD_PAD_Z + 20.0), 8.2))
-        for ax in (-182.0, -210.0):
-            holes.append(C.cyl_along((ax, -18.0, I.ALT_AFT_PAD_Z - 4.0), (ax, -18.0, I.ALT_AFT_PAD_Z + 20.0), 8.2))
+        pad_bolts = getattr(I, "ALT_PAD_BOLT_XS", ((-88.0, -108.0), (-182.0, -210.0)))
+        pad_y = getattr(I, "ALT_PAD_BOLT_Y", -18.0)
+        for bolt_xs, pad_z in zip(pad_bolts, (I.ALT_FWD_PAD_Z, I.ALT_AFT_PAD_Z), strict=True):
+            for ax in bolt_xs:
+                holes.append(C.cyl_z(pad_z - 4.0, pad_z + 20.0, 8.2, ax, pad_y))
         # Alternator adjusting-link boss tapped bore (extends cleanly past u=96 face!)
         holes.append(_cyl_y(-75.0, -36.0, -54.0, -102.0, 8.2))
         # Front-right prop-gov oil passage bore (extends cleanly past extended 62 mm boss face!)
@@ -1390,10 +1414,13 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
             _cyl_y(ox, oz, -94.0, -142.0, 26.0),
             _cyl_y(ox, oz, -126.0, -142.0, 31.0),
         ]))
-        fx, fy, fz = I.OIL_FILLER_BOSS_XYZ
-        f_dir = bd.Vector(0.18, -math.cos(math.radians(35.0)), math.sin(math.radians(35.0))).normalized()
-        p_f0 = bd.Vector(fx, -68.0, fz - 18.0)
-        primary.append(C.cyl_along(p_f0, p_f0 + f_dir * 78.0, 26.0))
+        if hasattr(I, "OIL_FILLER_BOSS_PROFILE"):
+            primary.append(_sidewall_filler_cutter())
+        elif legacy_filler:
+            fx, _, fz = I.OIL_FILLER_BOSS_XYZ
+            f_dir = bd.Vector(0.18, -math.cos(math.radians(35.0)), math.sin(math.radians(35.0))).normalized()
+            p_f0 = bd.Vector(fx, -68.0, fz - 18.0)
+            primary.append(C.cyl_along(p_f0, p_f0 + f_dir * 78.0, 26.0))
 
     x_mid = 0.5 * (cyls[0].x + cyls[1].x)
     holes.append(_cyl_y(x_mid, +78.0, side * 86.0, side * 112.0, 8.0))
@@ -1402,6 +1429,27 @@ def _build_precision_bores(side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
         holes.append(_cyl_y(rear_cyl_x + dx, -110.0, side * 120.0, side * 156.0, 8.0))
 
     return primary, holes
+
+
+def _sidewall_filler_cutter() -> bd.Solid:
+    """Cut the seating bore and guide with a tangent circular runout at the inner exit."""
+    f = I.FILLER
+    depth = f["counterbore_depth"].value
+    counterbore = f["counterbore_radius"].value
+    guide = f["guide_radius"].value
+    exit_depth = f["guide_exit_depth"].value
+    blend = f["guide_exit_blend"].value
+    breakthrough = f["guide_breakthrough_depth"].value
+    blend_start = (exit_depth - blend, guide)
+    blend_end = (exit_depth, guide + blend)
+    diagonal = blend / math.sqrt(2.0)
+    profile = [
+        *bd.Polyline((-1.0, 0.0), (-1.0, counterbore), (depth, counterbore), (depth, guide), blend_start).edges(),
+        bd.Edge.make_three_point_arc(blend_start, (blend_start[0] + diagonal, blend_end[1] - diagonal), blend_end),
+        *bd.Polyline(blend_end, (breakthrough, blend_end[1]), (breakthrough, 0.0), (-1.0, 0.0)).edges(),
+    ]
+    cutter = bd.revolve(bd.make_face(profile), axis=bd.Axis.X)
+    return _orient_x_solid(cutter, bd.Vector(*I.OIL_FILLER_BOSS_XYZ), -bd.Vector(*I.OIL_FILLER_AXIS))
 
 
 # ---------------------------------------------------------------------------
@@ -1504,7 +1552,9 @@ def _classify_machined_faces(part: bd.Shape, side: int) -> list[bd.Face]:
 # Master Bare Crankcase Half Builder (Two-Stage Foundry -> Machine Shop)
 # ---------------------------------------------------------------------------
 
-def build_crankcase_half(side: int) -> bd.Solid:
+def build_crankcase_half(
+    side: int, *, rear_mount: RearMountGeometry | None = None, legacy_filler: bool = True,
+) -> bd.Solid:
     """Build ONE sand-cast & CNC-machined wide-deck crankcase half (`side=+1` Left, `-1` Right)."""
     assert side in (+1, -1)
 
@@ -1516,8 +1566,12 @@ def build_crankcase_half(side: int) -> bd.Solid:
         # ==================================================================
         barrel_and_nose = _build_main_barrel_and_nose(side)
         sump_skirt = _build_rear_sump_skirt(side)
-        rear_flange = _build_rear_accessory_flange_and_dynafocal(side)
-        decks_and_bosses = _build_decks_tappets_and_side_bosses(side)
+        stock = rear_mount.stock(side) if rear_mount else None
+        rear_flange = _build_rear_accessory_flange_and_dynafocal(side, stock)
+        joint_land = rear_mount.joint_land(side) if rear_mount and rear_mount.joint_land else None
+        if joint_land is not None:
+            rear_flange = C.fuse_all([rear_flange, joint_land])
+        decks_and_bosses = _build_decks_tappets_and_side_bosses(side, legacy_filler=legacy_filler)
 
         blank = C.fuse_all([barrel_and_nose, sump_skirt, rear_flange, *_rod_sweep_blisters(side)])
         mid = len(decks_and_bosses) // 2
@@ -1525,7 +1579,7 @@ def build_crankcase_half(side: int) -> bd.Solid:
         blank = C.fuse_all([blank, *decks_and_bosses[mid:]])
 
         # Carve watertight internal sand-core cavities
-        cavities = _build_internal_cavities(side) + _rod_sweep_troughs(side)
+        cavities = _build_internal_cavities(side, joint_land) + _rod_sweep_troughs(side)
         cast_shell = C.cut_all(blank, cavities)
 
         # ==================================================================
@@ -1559,9 +1613,14 @@ def build_crankcase_half(side: int) -> bd.Solid:
         part = C.machined_face(part, C.frame((I.X_CRANKCASE_REAR, 0.0, 0.0), z_dir=(-1.0, 0.0, 0.0)))
 
         # 5. Precision CNC Bores in 2 clean non-coplanar batches
-        primary_bores, fastener_holes = _build_precision_bores(side)
+        rear_bolt_centers = rear_mount.bolt_centers(side) if rear_mount and rear_mount.bolt_centers else None
+        primary_bores, fastener_holes = _build_precision_bores(
+            side, legacy_mounts=rear_mount is None, legacy_filler=legacy_filler, rear_bolt_centers=rear_bolt_centers,
+        )
         part = C.cut_all(part, primary_bores)
         part = C.cut_all(part, fastener_holes)
+        if rear_mount:
+            part = rear_mount.machine(part, side)
     finally:
         C.BOP_CHECK = prev_bop
 
@@ -2052,10 +2111,13 @@ def build_crankcase_hardware() -> list[bd.Solid]:
     return hw
 
 
-def build_crankcase_half_for(side: int, interfaces_mod, spec_accessor) -> bd.Solid:
+def build_crankcase_half_for(
+    side: int, interfaces_mod, spec_accessor, *, rear_mount: RearMountGeometry | None = None,
+    legacy_filler: bool = True,
+) -> bd.Solid:
     """Build ONE wide-deck crankcase half for a specific engine variant's datums & spec."""
     with _bind_variant(interfaces_mod, spec_accessor):
-        return build_crankcase_half(side)
+        return build_crankcase_half(side, rear_mount=rear_mount, legacy_filler=legacy_filler)
 
 
 def build_crankcase_hardware_for(interfaces_mod, spec_accessor) -> list[bd.Solid]:
@@ -2070,11 +2132,12 @@ def build_crankcase_for(
     *,
     include_hardware: bool = False,
     label: str = "Lycoming_Crankcase",
+    rear_mount: RearMountGeometry | None = None,
 ) -> bd.Compound:
     """Build a complete Lycoming parallel-valve 4-cylinder crankcase assembly for any variant."""
     with _bind_variant(interfaces_mod, spec_accessor):
-        left_half = build_crankcase_half(+1)
-        right_half = build_crankcase_half(-1)
+        left_half = build_crankcase_half(+1, rear_mount=rear_mount)
+        right_half = build_crankcase_half(-1, rear_mount=rear_mount)
         children: list[bd.Shape] = [left_half, right_half]
         if include_hardware:
             children.extend(build_crankcase_hardware())

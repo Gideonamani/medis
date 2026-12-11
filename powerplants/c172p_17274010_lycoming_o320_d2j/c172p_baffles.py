@@ -23,6 +23,8 @@ Parts produced (each as a separate, uniquely labelled, valid solid):
 
 from __future__ import annotations
 
+from math import cos, sin
+
 import build123d as bd
 from cad import model
 from cad.build123d import memo
@@ -630,20 +632,45 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
         bolts.append(styled(nut, f"MS21045L3_8406R_Mount_Nut_{idx}", Palette.FASTENER_CADMIUM))
     body = body.cut(*bolt_holes)
 
-    # Top & bottom MS20822-8 / MS20825-8 90-degree -8 AN elbows on outboard manifold face
-    fittings: list[bd.Solid] = []
-    for tag, pz in (("Top_Out", port_zs[0]), ("Bot_In", port_zs[1])):
-        y_base = yc - w / 2.0 - 12.2
-        stem = bd.Solid.make_cylinder(9.0, 16.0, bd.Plane((x_mid, y_base, pz), z_dir=(0.0, -1.0, 0.0)))
-        corner = bd.Solid.make_sphere(10.0, bd.Plane((x_mid, y_base - 16.0, pz)))
-        flare = C.cyl_x(x_mid - 22.0, x_mid, 16.0, y_base - 16.0, pz)
-        fittings.append(styled(stem.fuse(corner, flare), f"MS20822-8_8406R_Elbow_{tag}", FITTING_BLUE))
+    # Upper MS20822-8 90-degree -8 AN elbow on the outboard manifold face; the lower port carries the
+    # serial-applicable MS20825-8 tee and capped spare leg (P696-12 Fig. 68C, dossier 05_d2j_accessory_port).
+    y_base = yc - w / 2.0 - 12.2
+    pz = port_zs[0]
+    stem = bd.Solid.make_cylinder(9.0, 16.0, bd.Plane((x_mid, y_base, pz), z_dir=(0.0, -1.0, 0.0)))
+    corner = bd.Solid.make_sphere(10.0, bd.Plane((x_mid, y_base - 16.0, pz)))
+    flare = C.cyl_x(x_mid - 22.0, x_mid, 16.0, y_base - 16.0, pz)
+    fittings = [styled(stem.fuse(corner, flare), "MS20822-8_8406R_Elbow_Top_Out", FITTING_BLUE), *oil_cooler_lower_tee()]
 
     return [
         styled(body, "8406R_Stewart_Warner_Oil_Cooler", COOLER_GOLD),
         *bolts,
         *fittings,
     ]
+
+
+# Lower tee clocking and branch length, reconstructed from the refinement STEP in dossier 05.
+COOLER_TEE_DIRECTION = bd.Vector(-cos(0.9110666409243566), 0.0, sin(0.9110666409243566))
+COOLER_TEE_BRANCH = 30.2
+
+
+def oil_cooler_port(flow: str) -> bd.Vector:
+    """Centre of the 8406R outboard fitting corner: the upper port feeds the cooler, the lower port returns."""
+    x = H.OIL_COOLER_FWD_X - H.OIL_COOLER_D / 2.0
+    y = H.OIL_COOLER_CENTER_Y - H.OIL_COOLER_W / 2.0 - 28.2
+    z = H.OIL_COOLER_H / 2.0 - 24.0
+    return bd.Vector(x, y, H.OIL_COOLER_CENTER_Z + (z if flow == "Supply" else -z))
+
+
+def oil_cooler_lower_tee() -> list[bd.Solid]:
+    """The serial-applicable lower MS20825-8 tee and 0556018-2 spare-leg cap."""
+    center = oil_cooler_port("Return")
+    tee = C.cyl_along(center + bd.Vector(0, 16, 0), center, 18.0).fuse(
+        bd.Solid.make_sphere(10.0, bd.Plane(center)),
+        C.cyl_along(center - COOLER_TEE_DIRECTION * 15.0, center + COOLER_TEE_DIRECTION * COOLER_TEE_BRANCH, 16.0),
+    )
+    cap = C.cyl_along(center - COOLER_TEE_DIRECTION * 15.0, center - COOLER_TEE_DIRECTION * 22.0, 19.0)
+    return [styled(tee, "MS20825-8_8406R_Lower_Tee", FITTING_BLUE),
+            styled(cap, "0556018-2_8406R_Tee_Cap", FITTING_BLUE)]
 
 
 def build_c172p_baffles(*, include_oil_cooler: bool = True) -> bd.Compound:

@@ -8,6 +8,7 @@ and 12-bolt crankcase rear interface.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from math import cos, radians, sin
 
 import build123d as bd
@@ -16,6 +17,7 @@ from core import castings as C
 from core.engine_interface import AccessoryHousingOptions, PadMode
 from core.materials import Palette
 from engines.lycoming_io320_b1a.subassemblies.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
+from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS
 from families.lycoming_parallel_valve.sump_interface import (
     GASKET_COLOR,
     PICKUP_DIAMETER,
@@ -41,12 +43,19 @@ _PUMP_DRIVE_YZ = (0.0, 0.0)
 _PUMP_OIL_IN_YZ = (-13.0, -40.0)
 
 
-def _case_face_bolts(datums, x0: float, x1: float) -> list[bd.Solid]:
-    return [
-        x_cylinder((side * y, z), x0, x1, datums.rear_casting_bolt_clearance)
-        for y, z in datums.accessory_case_bolt_yz
-        for side in (1, -1)
-    ]
+@dataclass(frozen=True)
+class AccessoryHousingCasting:
+    """Variant shell and seal with the same pump and drive interfaces."""
+
+    shell: bd.Solid
+    gasket: bd.Solid
+    bolt_centers_yz: tuple[tuple[float, float], ...]
+    cooler_seats: tuple[tuple[tuple[float, float], float, float, float], ...]
+    side_webs: tuple[bd.Solid, ...] = ()
+
+
+def _case_face_bolts(datums, centers, x0: float, x1: float) -> list[bd.Solid]:
+    return [x_cylinder(yz, x0, x1, datums.rear_casting_bolt_clearance) for yz in centers]
 
 
 def _housing_rim(datums, x: float, inset: float = 0.0, foot: bool = True) -> bd.Wire:
@@ -103,19 +112,12 @@ def oil_pump_drive_yz() -> tuple[float, float]:
     return _PUMP_DRIVE_YZ
 
 
-def build_accessory_housing_components(
-    datums,
-    spec,
-    options: AccessoryHousingOptions | None = None,
-):
-    """Build the rear accessory housing, 73818 gasket, oil pump body, drive shaft, and optional covers."""
-    opts = options or AccessoryHousingOptions()
+def _default_casting(datums, spec) -> AccessoryHousingCasting:
     x_rear = datums.x_crankcase_rear
     z_flange = datums.sump_flange_z
     x_front = x_rear - datums.rear_casting_gasket
     back = datums.x_accessory_back
     inner_back = back + spec.accessory_wall_thickness
-    tach_yz = (0.0, spec.camshaft_z)
 
     outer = loft(
         _housing_rim(datums, back, 11.0),
@@ -136,6 +138,38 @@ def build_accessory_housing_components(
             (back + 1.0, -114), (x_front, -114), (x_front, 114), (back + 1.0, 114)
         )], 6.0),
     )
+    outer_gasket = bd.Solid.extrude(bd.Face(_housing_rim(datums, x_front)), (datums.rear_casting_gasket, 0, 0))
+    inner_gasket = bd.Solid.extrude(bd.Face(_housing_rim(datums, x_front - 1.0, 11.3, foot=False)), (3.0, 0, 0))
+    centers = tuple((side * y, z) for y, z in datums.accessory_case_bolt_yz for side in (1, -1))
+    gasket = single(
+        outer_gasket.fuse(*[
+            x_cylinder(yz, x_front, x_rear, 18.0) for yz in centers
+        ]).cut(inner_gasket, *_case_face_bolts(datums, centers, x_front - 1.0, x_rear + 1.0)),
+        "73818",
+    )
+    return AccessoryHousingCasting(
+        single(outer.fuse(foot).cut(recess), "accessory shell"), gasket, centers,
+        tuple((yz, 23.0, hole, projection) for yz, hole, projection in reversed(OIL_COOLER_PORTS.values())),
+        tuple(C.cyl_along((x_front - 4.8, side * 112.0, -34.0),
+                          (x_front - 4.8, side * 142.0, -34.0), 9.0) for side in (1, -1)),
+    )
+
+
+def build_accessory_housing_components(
+    datums,
+    spec,
+    options: AccessoryHousingOptions | None = None,
+    *,
+    casting: AccessoryHousingCasting | None = None,
+):
+    """Build the rear accessory housing, 73818 gasket, oil pump body, drive shaft, and optional covers."""
+    opts = options or AccessoryHousingOptions()
+    casting = casting or _default_casting(datums, spec)
+    z_flange = datums.sump_flange_z
+    x_front = datums.x_crankcase_rear - datums.rear_casting_gasket
+    back = datums.x_accessory_back
+    inner_back = back + spec.accessory_wall_thickness
+    tach_yz = (0.0, spec.camshaft_z)
 
     stock, drills, covers = [], [], []
     for y, z, clock in datums.magneto_mounts_yzc:
@@ -161,13 +195,13 @@ def build_accessory_housing_components(
 
     for yz, diameter, hole, projection in (
         ((35.0, 140.0), 27.0, 11.5, 9.0),
-        ((76.0, 72.0), 23.0, 11.0, 6.5),
-        ((-89.0, -66.0), 23.0, 10.0, 8.5),
+        *casting.cooler_seats,
         ((-88.0, 99.0), 17.0, 5.5, 6.0),
         (datums.oil_screen_mount_yz, 56.0, 22.0, 8.0),
     ):
         stock.append(x_cylinder(yz, back - projection, back + 3.0, diameter))
-        drills.append(x_cylinder(yz, back - projection - 1.0, back + 3.3, hole))
+        if hole:
+            drills.append(x_cylinder(yz, back - projection - 1.0, back + 3.3, hole))
 
     stock.extend([
         x_cylinder(tach_yz, back - 13.0, back + 3.0, 30.0),
@@ -198,46 +232,29 @@ def build_accessory_housing_components(
         duct([(web_x, -22.0, 40.0), (web_x + 4, -32.0, 15.0), (web_x + 4, -23.0, -31.0), (web_x, -15.0, -60.0)], 19.0),
     ]
     ear_bosses = [
-        x_cylinder((side * y, z), x_front - 10.0, x_front, 19.0)
-        for y, z in datums.accessory_case_bolt_yz
-        for side in (1, -1)
-    ]
-    ear_ribs = [
-        C.cyl_along((x_front - 4.8, side * 112.0, -34.0), (x_front - 4.8, side * 142.0, -34.0), 9.0)
-        for side in (1, -1)
+        x_cylinder(yz, x_front - 10.0, x_front, 19.0)
+        for yz in casting.bolt_centers_yz
     ]
     lower_holes = [
         z_cylinder(xy, z_flange - 1.0, z_flange + 12.0, datums.rear_casting_bolt_clearance)
         for xy in pair(datums.accessory_sump_bolt_xy)
     ]
     fixture_stock = [z_cylinder(xy, z_flange, z_flange + 13.0, 20.0) for xy in pair(datums.accessory_sump_bolt_xy)]
-    blank = single(outer.fuse(foot).cut(recess), "accessory shell")
-    housing = blank.fuse(*stock).fuse(gallery, *ribs).fuse(*ear_bosses, *ear_ribs, *fixture_stock)
+    housing = casting.shell.fuse(*stock).fuse(gallery, *ribs).fuse(*ear_bosses, *casting.side_webs, *fixture_stock)
     housing = single(housing.clean(), f"{opts.part_number} casting stock")
     housing = single(
         housing.cut(
             *drills, *lower_holes, gallery_relief, duct(path, PICKUP_DIAMETER),
-            *_case_face_bolts(datums, x_front - 60.0, x_front + 1.0),
+            *_case_face_bolts(datums, casting.bolt_centers_yz, x_front - 60.0, x_front + 1.0),
             bd.Solid.make_box(165.0, 330.0, 45.0, bd.Plane((back - 35.0, -165.0, z_flange - 45.0))),
         ),
         opts.part_number,
     )
 
-    outer_gasket = bd.Solid.extrude(bd.Face(_housing_rim(datums, x_front)), (datums.rear_casting_gasket, 0, 0))
-    inner_gasket = bd.Solid.extrude(bd.Face(_housing_rim(datums, x_front - 1.0, 11.3, foot=False)), (3.0, 0, 0))
-    gasket = single(
-        outer_gasket.fuse(*[
-            x_cylinder((side * y, z), x_front, x_rear, 18.0)
-            for y, z in datums.accessory_case_bolt_yz
-            for side in (1, -1)
-        ]).cut(inner_gasket, *_case_face_bolts(datums, x_front - 1.0, x_rear + 1.0)),
-        "73818",
-    )
-
     pump_parts = build_pump_components(datums, spec)
     return (
         style(housing, f"{opts.part_number}_Accessory_housing_casting", Palette.ALODINE_TAN),
-        style(gasket, "73818_Accessory_housing_gasket", GASKET_COLOR),
+        style(casting.gasket, "73818_Accessory_housing_gasket", GASKET_COLOR),
         *pump_parts,
         *covers,
     )

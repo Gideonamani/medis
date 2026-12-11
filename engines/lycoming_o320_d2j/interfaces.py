@@ -9,6 +9,9 @@ Instantiates `families.lycoming_parallel_valve.datums` with:
 
 from __future__ import annotations
 
+from dataclasses import replace
+from math import cos, hypot, radians, sin, tan
+
 from core.engine_interface import (
     AccessoryHousingOptions,
     CylinderStation,
@@ -18,8 +21,10 @@ from core.engine_interface import (
     PropFlangeBushingSpec,
     TappetGuide,
 )
-from engines.lycoming_o320_d2j.spec import S
-from families.lycoming_parallel_valve.datums import build_lycoming_4cyl_datums
+from engines.lycoming_o320_d2j.rear_casting_traces import REAR_GASKET_TRACE
+from engines.lycoming_o320_d2j.rear_mount_datums import rebuilt_ear_axes
+from engines.lycoming_o320_d2j.spec import COOLER_LANDS, FILLER, FILLER_BOSS_PROFILE as OIL_FILLER_BOSS_PROFILE, S
+from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS, build_lycoming_4cyl_datums
 
 _FT = S.prop_flange_thickness
 _D2J_BUSHINGS: tuple[PropFlangeBushingSpec, ...] = (
@@ -31,13 +36,30 @@ _D2J_BUSHINGS: tuple[PropFlangeBushingSpec, ...] = (
     PropFlangeBushingSpec("F", "LW-18815-S", 300.0, S.bushing_lw18815_od, S.bushing_lw18815_len, _FT),
 )
 
-DATUMS = build_lycoming_4cyl_datums(
+_FAMILY_DATUMS = build_lycoming_4cyl_datums(
     S,
     mount_type=MountType.DYNAFOCAL_TYPE1_30DEG,
     prop_flange_bushings=_D2J_BUSHINGS,
     dynafocal_ear_x_offset=S.dynafocal_ear_x_offset,
     dynafocal_barrel_od=S.dynafocal_barrel_od,
     dynafocal_barrel_aft=S.dynafocal_barrel_aft,
+)
+# The family's generic Type 1 ear stations, kept for comparison. The rebuilt LW-18402-2 halves drill their
+# through-bores on the traced mouths instead (dossier 05), so the ears every consumer reads (C172P truss,
+# isolators, AN7 bolts, baffles) are moved onto those bore axes. Each ear keeps the family's barrel-centre
+# station, X_CRANKCASE_REAR + DYNAFOCAL_EAR_X_OFFSET, so cup and bolt offsets along the axis mean the same.
+LEGACY_DYNAFOCAL_EARS: tuple[DynafocalEar, ...] = _FAMILY_DATUMS.dynafocal_ears
+_REBUILT_EARS = rebuilt_ear_axes(
+    _FAMILY_DATUMS.x_crankcase_rear, S.dynafocal_cant_deg,
+    _FAMILY_DATUMS.x_crankcase_rear + _FAMILY_DATUMS.dynafocal_ear_x_offset,
+)
+_EARS = tuple(DynafocalEar(ear.name, *_REBUILT_EARS[ear.name]) for ear in LEGACY_DYNAFOCAL_EARS)
+DATUMS = replace(
+    _FAMILY_DATUMS,
+    dynafocal_ears=_EARS,
+    x_dynafocal_focal_point=sum(
+        e.center[0] + hypot(e.center[1], e.center[2]) / tan(radians(S.dynafocal_cant_deg)) for e in _EARS
+    ) / len(_EARS),
 )
 
 ACCESSORY_HOUSING_OPTIONS = AccessoryHousingOptions(
@@ -116,7 +138,24 @@ ACCESSORY_SUMP_BOLT_XY = DATUMS.accessory_sump_bolt_xy
 REAR_CASTING_GASKET = DATUMS.rear_casting_gasket
 
 X_ACCESSORY_BACK = DATUMS.x_accessory_back
-MAGNETO_MOUNTS_YZC = DATUMS.magneto_mounts_yzc
+LEGACY_MAGNETO_MOUNTS_YZC = DATUMS.magneto_mounts_yzc
+_housing_view = REAR_GASKET_TRACE["housing_service_view"]
+_tach_x, _tach_y = _housing_view["tach_center_px"]
+_service_view_scale = (S.camshaft_z - SUMP_FLANGE_Z) / _housing_view["tach_to_foot_px"]
+MAGNETO_MOUNTS_YZC = tuple(
+    ((x - _tach_x) * _service_view_scale, S.camshaft_z - (y - _tach_y) * _service_view_scale, clock)
+    for (x, y), (_, _, clock) in zip(
+        (_housing_view["port_register_px"], _housing_view["starboard_register_px"]),
+        LEGACY_MAGNETO_MOUNTS_YZC,
+        strict=True,
+    )
+)
+# Reconstructed rear lands from the corrected casing study. The hole
+# diameter, thread and actual seating depth await the stock mapping in #7.
+REBUILT_COOLER_LANDS = {
+    flow: ((land["y"].value, land["z"].value), land["diameter"].value, land["aft_projection"].value)
+    for flow, land in COOLER_LANDS.items()
+}
 VACUUM_MOUNT_YZ = DATUMS.vacuum_mount_yz
 GOVERNOR_MOUNT_YZ = DATUMS.governor_mount_yz
 FUEL_PUMP_MOUNT_YZ = DATUMS.fuel_pump_mount_yz
@@ -139,6 +178,9 @@ ALT_AFT_PAD_X_RANGE = DATUMS.alt_aft_pad_x_range
 ALT_PAD_Y_OUTER = DATUMS.alt_pad_y_outer
 ALT_FWD_PAD_Z = DATUMS.alt_fwd_pad_z
 ALT_AFT_PAD_Z = DATUMS.alt_aft_pad_z
+ALT_PAD_BOLT_XS = ((-108.0, -88.0), (-210.0, -182.0))
+ALT_PAD_BOLT_Y = -18.0
+ALT_ADJUSTING_BOSS = (-75.0, -96.0, -36.0)
 
 CRANK_GEAR_TEETH = DATUMS.crank_gear_teeth
 IDLER_GEAR_TEETH = DATUMS.idler_gear_teeth
@@ -170,5 +212,9 @@ def dynafocal_ear(side: int, is_upper: bool) -> DynafocalEar:
 X_DYNAFOCAL_FOCAL_POINT = DATUMS.x_dynafocal_focal_point
 
 OIL_RELIEF_BOSS_XYZ = DATUMS.oil_relief_boss_xyz
-OIL_FILLER_BOSS_XYZ = DATUMS.oil_filler_boss_xyz
 GOV_OIL_BOSS_XYZ = DATUMS.gov_oil_boss_xyz
+
+OIL_FILLER_BOSS_XYZ = tuple(FILLER[f"seat_{axis}"].value for axis in "xyz")
+_elevation = radians(FILLER["elevation"].value)
+_yaw = radians(FILLER["aft_yaw"].value)
+OIL_FILLER_AXIS = (-cos(_elevation) * sin(_yaw), -cos(_elevation) * cos(_yaw), sin(_elevation))

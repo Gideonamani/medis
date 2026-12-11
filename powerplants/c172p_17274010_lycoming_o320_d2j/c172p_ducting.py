@@ -31,6 +31,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import engine as d2j_eng
+from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
@@ -308,41 +309,28 @@ def _build_cooling_blast_tubes() -> list[bd.Solid]:
     wall = 1.6
     parts: list[bd.Solid] = []
 
-    # 1. RH Magneto blast tube: inboard and above upper-right isolator (|Y| in [129,194], Z in [111,172])
-    x_rh_aft = H.BAFFLE_RH_AFT_X - H.BAFFLE_SHEET_T
-    rh_pts = [
-        bd.Vector(x_rh_aft - 1.5, -82.0, 184.0),
-        bd.Vector(-598.0, -82.0, 184.0),
-        bd.Vector(-618.0, -96.0, 82.0),
-        bd.Vector(-618.0, -96.0, 46.0),
-    ]
-    parts.append(
-        tube_sweep(
-            "C172P_RH_Magneto_Blast_Tube",
-            _filleted_wire(rh_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=24.0),
+    # Keep the baffle takeoffs fixed in the airframe. Carry the outlet and its
+    # terminal bend with the housing register, preserving the aim and stand-off.
+    for index, (side, sign, baffle_x) in enumerate((
+        ("LH", +1, H.BAFFLE_LH_AFT_X),
+        ("RH", -1, H.BAFFLE_RH_AFT_X),
+    )):
+        y, z, _ = D2J_I.MAGNETO_MOUNTS_YZC[index]
+        _, original_z, _ = D2J_I.LEGACY_MAGNETO_MOUNTS_YZC[index]
+        rise = z - original_z
+        points = [
+            bd.Vector(baffle_x - H.BAFFLE_SHEET_T - 1.5, sign * 82.0, 184.0),
+            bd.Vector(-598.0, sign * 82.0, 184.0),
+            bd.Vector(-618.0, y, 82.0 + rise),
+            bd.Vector(-618.0, y, 46.0 + rise),
+        ]
+        parts.append(tube_sweep(
+            f"C172P_{side}_Magneto_Blast_Tube",
+            _filleted_wire(points, start_tan=bd.Vector(-1, 0, 0), end_tan=bd.Vector(0, 0, -1), bend_r=24.0),
             od,
             wall,
             BLAST_TUBE_BLACK,
-        )
-    )
-
-    # 2. LH Magneto blast tube: symmetric inboard/above upper-left isolator
-    x_lh_aft = H.BAFFLE_LH_AFT_X - H.BAFFLE_SHEET_T
-    lh_pts = [
-        bd.Vector(x_lh_aft - 1.5, +82.0, 184.0),
-        bd.Vector(-598.0, +82.0, 184.0),
-        bd.Vector(-618.0, +96.0, 82.0),
-        bd.Vector(-618.0, +96.0, 46.0),
-    ]
-    parts.append(
-        tube_sweep(
-            "C172P_LH_Magneto_Blast_Tube",
-            _filleted_wire(lh_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=24.0),
-            od,
-            wall,
-            BLAST_TUBE_BLACK,
-        )
-    )
+        ))
 
     # 3. ALX-8403 Alternator cooling blast tube (from 0555250-9 RH front baffle below #1 head fins toward rear vents)
     x_rh_fwd = H.BAFFLE_RH_FWD_X - H.BAFFLE_SHEET_T
