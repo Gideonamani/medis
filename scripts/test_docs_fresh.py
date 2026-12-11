@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GUIDES = ["README.md", "AGENTS.md", "components/README.md", "docs/CONTRIBUTING.md"]
+GUIDES = ["README.md", "AGENTS.md", "components/README.md", "docs/CONTRIBUTING.md", "docs/STUDENT_GUIDE.md"]
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "build", ".pytest_cache"}
 FILE_SUFFIXES = (".py", ".md", ".json", ".lock", ".txt", ".yml", ".yaml", ".in", ".mjs")
 # Things a guide may mention that are not committed paths: command output, and GitHub `owner/repo` names.

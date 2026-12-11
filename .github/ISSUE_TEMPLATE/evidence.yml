@@ -1,0 +1,49 @@
+name: Evidence (photo, measurement or manual page)
+description: Send a photo, a measurement or a manual or parts-catalogue reference that can make a model more accurate.
+title: "[Evidence] "
+labels: ["documentation", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Real photos and measurements are what make these models trustworthy.
+        Please leave out personal details (names, phone numbers, addresses) and do not attach pages you are not allowed to share.
+  - type: input
+    id: engine
+    attributes:
+      label: Engine or aircraft
+      description: For example O-320-D2J, IO-320-B1A, Cessna 172P.
+    validations:
+      required: true
+  - type: input
+    id: part
+    attributes:
+      label: Part
+      description: Its name, and its part number if you know it.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of evidence is this?
+      options:
+        - documented (from a manual, drawing or parts catalogue)
+        - measured (I measured a real part)
+        - photo of a real part or engine
+        - correction to a parts catalogue (IPC) entry
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: The evidence
+      description: |
+        The value and unit, the tool you measured with and how many times, or the document, page and figure.
+        Drag photos straight into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: What the model shows now (optional)
+      description: If you compared it in the Preview Lab, say what differs. A screenshot helps.

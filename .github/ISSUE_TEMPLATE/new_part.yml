@@ -1,0 +1,35 @@
+name: New part
+description: Propose a part, accessory or assembly that is not modelled yet.
+title: "[New part] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: part
+    attributes:
+      label: Part name and number
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: Engine, aircraft or assembly it belongs to
+    validations:
+      required: true
+  - type: textarea
+    id: interfaces
+    attributes:
+      label: What it attaches to
+      description: Mounting pads, bolt patterns, ports, hoses or brackets it connects with.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Manuals, drawings, parts-catalogue figures, photos or measurements you will work from.
+    validations:
+      required: true
+  - type: checkboxes
+    id: doing
+    attributes:
+      label: Who will do it
+      options:
+        - label: I would like to model this part myself
