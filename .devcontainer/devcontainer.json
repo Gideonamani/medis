@@ -1,0 +1,33 @@
+{
+  // A ready-to-use MEDIS workspace for GitHub Codespaces or VS Code Dev Containers.
+  // It installs exactly what CI installs (see .github/workflows/ci.yml): Python 3.13, the hash-locked CAD toolchain in
+  // .venv, and the web-export optimizer. Nothing here changes CI.
+  "name": "MEDIS",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": ".venv/bin/cad server start",
+  "remoteEnv": {
+    "VIRTUAL_ENV": "${containerWorkspaceFolder}/.venv",
+    "PATH": "${containerWorkspaceFolder}/.venv/bin:${containerEnv:PATH}",
+    "PYTHONPATH": "${containerWorkspaceFolder}"
+  },
+  "forwardPorts": [3245, 5173],
+  "portsAttributes": {
+    "3245": { "label": "cad viewer (links from cad run)", "onAutoForward": "silent" },
+    "5173": { "label": "Preview Lab (npm run dev)", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python"
+      }
+    },
+    "codespaces": {
+      "openFiles": ["docs/STUDENT_GUIDE.md"]
+    }
+  }
+}

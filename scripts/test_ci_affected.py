@@ -18,6 +18,10 @@ class AffectedChecks(unittest.TestCase):
     def test_docs_only_runs_no_cad(self) -> None:
         self.assertEqual(C.affected_checks(["README.md", "docs/STATUS.md", "references/register.json"]), set())
 
+    def test_dev_container_only_runs_no_cad(self) -> None:
+        # The Codespace setup installs the same lock CI does but never runs in CI.
+        self.assertEqual(C.affected_checks([".devcontainer/devcontainer.json", ".devcontainer/setup.sh"]), set())
+
     def test_preview_lab_only_runs_no_cad(self) -> None:
         self.assertEqual(
             C.affected_checks([
