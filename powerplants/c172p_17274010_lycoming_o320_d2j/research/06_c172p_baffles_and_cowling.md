@@ -318,3 +318,14 @@ The 4212PistonEngine export check (`verify_4212_export`) reports no errors. The 
 | Derived `filter_pose()` and `landing_light_plane()` from `chin_surface_frame()` on the keel Bezier, trimmed `S2282-2` flush to the angled filter collar plane, and derived `tailpipe_exit_z` relative to the cowl keel. | `reconstructed` chin rake from `N2462E`, `LN-MTX`, `C-GDHO`, and Fig. 67A Details C & D. | Anchor surface-mounted nose features and exhaust protrusion to analytic guide-curve frames so re-lofting the fairing never detaches ducts, lamps, or bezels; trim curved-chin hose starts flush to the collar plane. | `c172p-part2-plumbing-exhaust`, `c172p-propeller`, `c172p-livery`, and `check_c172p_baffles_cowling.py`. |
 
 
+
+### PR #42 review fixes
+
+Review of the G2 cowl fairing (agent-pr-review). Dropped-fragment audit over `build_c172p_cowling` and `build_c172p_ducting`: `0 site(s)`. Findings and fixes:
+
+- **CI registration (important).** `scripts/check_c172p_cowl_shape.py` was not in `scripts/ci_checks.py`, so the curvature rule could regress unnoticed. Registered as `c172p-cowl-shape` (shard `c172p-part2`). Its docstring also promised per-station cross-section checks it does not perform; the docstring now says so.
+- **Not fixed, open:** the `Cowl__` swept-path check and the installation clip re-bake are deferred by the author pending the static visual freeze; the model is not complete until they run. `research/10_c172p_plumbing_ducting_exhaust.md` still describes `C172P_PROVISIONAL_BELLY_DROP` (a historical record of #71; left as is).
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Registered the cowl-shape check in CI. | `scripts/check_c172p_cowl_shape.py` run in review: passes, collar lip 17.95 mm. | Register every new `check_*.py` in the same PR that adds it. | `python scripts/ci_checks.py --only c172p-cowl-shape` |

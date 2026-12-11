@@ -3,8 +3,8 @@
 Verifies:
 1. Crown, keel, and half-width Bezier guide curves have strictly monotonic signed curvature
    (zero unintended inflection points / curvature reversals) across the full firewall-to-nose span.
-2. Cross-sections at every sampled station are convex and match the fixed firewall perimeter
-   (X = -790) and nosebowl spinner collar (X = nose_x) with zero flat bulkhead.
+2. The nosebowl collar at nose_x ends within 25 mm of the spinner opening (no flat bulkhead).
+   (Per-station cross-section convexity is not checked here.)
 3. Generates a publication-quality curvature-comb diagnostic sheet (`cowl_curvature_combs.png`)
    showing crown, keel, half-width, and representative YZ cross-sections.
 """
