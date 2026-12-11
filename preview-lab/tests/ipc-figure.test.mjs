@@ -92,3 +92,41 @@ test('IPC crosswalk validator catches qtyPerAssy mismatch, unmapped glbNodeIds, 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('assembly items catalogued once (carburetor Fig. 20-2) have no occurrence stepper; multi-instance rows still step', async () => {
+  const { getSteppableOccurrenceCount } = await import('../src/ipc/ipc-occurrence.ts');
+  const root = path.resolve(import.meta.dirname, '../../engines/lycoming_o320_d2j/ipc/figures');
+  const oil = JSON.parse(fs.readFileSync(path.join(root, 'oil-sump-carburetor-induction.json'), 'utf8'));
+  const cyl = JSON.parse(fs.readFileSync(path.join(root, 'cylinder-piston-valve.json'), 'utf8'));
+  const carb = oil.items.find((i) => i.partNumber === '61B26214');
+  assert.ok(carb.glbNodeIds.length > 1, 'carburetor is drawn by several GLB nodes');
+  assert.equal(getSteppableOccurrenceCount(carb), 1);
+  for (const it of [...oil.items, ...cyl.items]) {
+    if (it.modeledOccurrences === 1) assert.equal(getSteppableOccurrenceCount(it), 1, it.id);
+  }
+  const screws = cyl.items.find((i) => i.id === 'fig10-8');
+  assert.equal(getSteppableOccurrenceCount(screws), 6);
+  assert.equal(screws.qtyPerAssy, 24);
+});
+
+test('"N shown in this view" is separate from Qty/Assy; one-assembly rows explode as one unit', async () => {
+  const { describeShownInView } = await import('../src/ipc/ipc-occurrence.ts');
+  const root = path.resolve(import.meta.dirname, '../../engines/lycoming_o320_d2j/ipc/figures');
+  const cyl = JSON.parse(fs.readFileSync(path.join(root, 'cylinder-piston-valve.json'), 'utf8'));
+  const oil = JSON.parse(fs.readFileSync(path.join(root, 'oil-sump-carburetor-induction.json'), 'utf8'));
+  assert.equal(describeShownInView(cyl.items.find((i) => i.id === 'fig10-8')), '6 shown in this view');
+  assert.equal(describeShownInView(oil.items.find((i) => i.partNumber === '61B26214')), null);
+  for (const fig of [cyl, oil]) {
+    for (const it of fig.items.filter((i) => i.modeledOccurrences === 1 && !i.explodeSeparated)) {
+      const offs = new Set(it.glbNodeIds.map((n) => JSON.stringify(fig.explodeOffsets[n])));
+      assert.equal(offs.size, 1, `${it.id} nodes explode together`);
+    }
+  }
+  const bad = structuredClone(oil);
+  const carb = bad.items.find((i) => i.partNumber === '61B26214');
+  bad.explodeOffsets[carb.glbNodeIds[0]] = [0, -0.3, 0];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'medis-ipc-asm-'));
+  fs.writeFileSync(path.join(dir, 'f.json'), JSON.stringify(bad));
+  const res = validateIpcFigures({ figurePaths: [path.join(dir, "f.json")] });
+  assert.ok(res.errors.some((e) => /one assembly/.test(e)), JSON.stringify(res.errors).slice(0, 300));
+});

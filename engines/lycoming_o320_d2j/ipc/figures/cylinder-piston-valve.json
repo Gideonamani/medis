@@ -793,7 +793,8 @@
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Matched forging and bearing cap modeled as 2 solids per connecting rod assembly."
+      "explodeSeparated": true,
+      "notes": "Matched forging and bearing cap modeled as 2 solids per connecting rod assembly. Exploded view deliberately pulls the cap 0.1 beyond the forging so the bearing shells between them stay visible; selection, hide and isolate still act on the whole assembly."
     },
     {
       "id": "fig7-2",
