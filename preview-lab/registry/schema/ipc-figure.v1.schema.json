@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gideonamani.github.io/medis/schema/ipc-figure.v1.schema.json",
+  "title": "MEDIS Interactive 3D Illustrated Parts Catalog Figure (v1)",
+  "description": "Versioned descriptor binding a single shared MEDIS engine GLB to an ATA-100 Illustrated Parts Catalog figure view: orthographic print camera, visible & ghosted context part sets, per-part explode vectors, and a synchronized Parts Table with Lycoming P/N crosswalks and MEDIS evidence tiers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "v",
+    "engineId",
+    "figureId",
+    "ataSection",
+    "title",
+    "disclaimer",
+    "sourceLocator",
+    "printCamera",
+    "visibleParts",
+    "contextParts",
+    "explodeOffsets",
+    "items"
+  ],
+  "properties": {
+    "schema": { "const": "medis.ipc-figure/v1" },
+    "v": { "const": 1 },
+    "engineId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Registry model ID in preview-lab/registry/models.json (e.g., lycoming-o320-d2j)."
+    },
+    "figureId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "URL-safe slug for the IPC figure route (#/ipc/<engineId>/<figureId>)."
+    },
+    "ataSection": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ATA-100 chapter-section code(s), e.g. '72-30' or '72-50 / 73-10 / 72-30'."
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "summary": { "type": "string" },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Explicit non-airworthiness educational and engineering reference notice."
+    },
+    "sourceLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publication", "revision", "effectivity", "section", "figure", "pages"],
+      "properties": {
+        "publication": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "effectivity": { "type": "string", "minLength": 1 },
+        "section": { "type": "string", "minLength": 1 },
+        "figure": { "type": "string", "minLength": 1 },
+        "pages": { "type": "string", "minLength": 1 },
+        "driveArchiveId": {
+          "type": "string",
+          "description": "Private Google Drive ID of the reference manual for internal QA (never published publicly)."
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "figure", "title", "diagramPage", "partsListPage"],
+            "properties": {
+              "section": { "type": "string", "minLength": 1 },
+              "figure": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 },
+              "diagramPage": { "type": "integer", "minimum": 1 },
+              "partsListPage": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "figureScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stationScale", "label"],
+      "properties": {
+        "stationScale": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Multiplier from this figure's shown assembly to full-engine qtyPerAssy (e.g. 4 when showing 1 representative cylinder of a 4-cylinder engine; 1 for full-engine figures)."
+        },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "printCamera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pos", "target", "up", "zoom"],
+      "properties": {
+        "projection": {
+          "enum": ["orthographic", "perspective"],
+          "default": "orthographic"
+        },
+        "pos": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "target": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "defaultExplode": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.85,
+      "description": "Initial Assembled (0) -> Figure-Exploded (1) slider value on page load."
+    },
+    "visibleParts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Exact GLB node IDs belonging to the active IPC figure."
+    },
+    "contextParts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Optional surrounding GLB node IDs rendered ghosted/translucent when Context View is enabled."
+    },
+    "explodeOffsets": {
+      "type": "object",
+      "description": "Per-node world-space [dx, dy, dz] displacement vectors (meters, glTF Y-up) at explode = 1.0.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "itemNumber",
+          "figureCallout",
+          "partNumber",
+          "nomenclature",
+          "qtyPerAssy",
+          "glbNodeIds",
+          "modeled",
+          "status",
+          "evidenceTier"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "itemNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Sequential 3D callout balloon index shown on this figure page."
+          },
+          "figureCallout": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact PC-O-320-D2J figure & item reference (e.g., 'Fig. 8-1', 'Fig. 14-2')."
+          },
+          "partNumber": { "type": "string", "minLength": 1 },
+          "nomenclature": { "type": "string", "minLength": 1 },
+          "indent": { "type": "integer", "minimum": 0, "maximum": 4, "default": 0 },
+          "qtyPerAssy": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              { "const": "AR" }
+            ],
+            "description": "Full-engine Units per Assembly from the IPC table (or 'AR' for As Required)."
+          },
+          "modeledOccurrences": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of physical occurrences modeled in this figure (defaults to glbNodeIds.length; set explicitly when one assembly spans multiple child solids)."
+          },
+          "explodeSeparated": { "type": "boolean", "description": "true when the exploded view deliberately pulls the nodes of this one-assembly row apart (e.g. a bolted cap, to expose parts between); requires a note." },
+          "glbNodeIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "modeled": { "type": "boolean" },
+          "status": { "enum": ["modeled", "catalog-only"] },
+          "evidenceTier": {
+            "enum": [
+              "documented",
+              "derived",
+              "measured",
+              "reconstructed",
+              "illustrative",
+              "unresolved"
+            ]
+          },
+          "calloutAnchorNodeId": {
+            "type": "string",
+            "description": "Optional preferred glbNodeId for projecting the 3D callout balloon."
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

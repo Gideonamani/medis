@@ -1,0 +1,100 @@
+# Interactive 3D Illustrated Parts Catalog (3D IPC) — Architecture, Layout Modes & Design Reflection
+
+- **Tracking Issue / PR:** `Gideonamani/medis#23` / PR #36 (`antigravity/ipc-o320-d2j-phase1`)
+- **Primary Reference:** Lycoming `PC-O-320-D2J` (Oct 21, 2016, 66-page ATA-100 vector IPC, private on Google Drive `1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91`)
+- **Live Preview Lab Route:** `#/ipc/lycoming-o320-d2j/<figureId>`
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-09 O-320-D2J 3D IPC Phase 1 (PR 36)`](https://drive.google.com/drive/folders/1RznRO72EcVnGV0Cav920uyh3_qACdJDy) (`1RznRO72EcVnGV0Cav920uyh3_qACdJDy`)
+  - PDF Report: [`MEDIS_PR36_O320_D2J_3D_IPC_Phase1_Report.pdf`](https://drive.google.com/file/d/1mi5jo7k7ngAP7IfU8u32v0NyEMGTpxA4/view) (`1mi5jo7k7ngAP7IfU8u32v0NyEMGTpxA4`)
+  - Folders: `Notes/` (`1B8Fx87cW2ellMEhu6N1j_1CfN9pvFWGu`), `Renders/` (`1mt2dWn8nHQM1JDmQYDdrZsMYY3qN_4Nk`)
+  - Renders (Drive file IDs, from the PR #36 archive comment):
+
+    | File | Drive ID |
+    |---|---|
+    | `desktop_pilot1_shaded.png` | `1whYhOteRCFeuvBnpblgFmdn6muzBd7vy` |
+    | `desktop_pilot1_technical.png` | `1VBkQ8twspynD4Esi8rcxZ4bGJFV9xeM8` |
+    | `desktop_pilot2_shaded.png` | `1lDEEwXM-8F-vfmio6iyLJxMgyapwMFS4` |
+    | `desktop_pilot2_technical_context.png` | `11BbSVbOVu5bvY9SWBEJ-0yxF3RSw-xTW` |
+    | `mobile_pilot2_diagram.png` | `1xg2gRlw8A7bEylPtjTniGgJhNY4aFlBx` |
+    | `mobile_pilot2_table.png` | `1BwCF5LK6Z-tfxPLQJVc7cB2-g-p_Utkl` |
+
+    SHA-256 hashes are not recorded: the files were not available in this session to hash.
+  - Renders folder: `1mt2dWn8nHQM1JDmQYDdrZsMYY3qN_4Nk` (6 desktop + mobile headless Chromium captures)
+
+> **Non-Airworthiness Educational Notice:** The copyrighted `PC-O-320-D2J` PDF remains private on Google Drive for internal engineering QA. All public 3D IPC views render 100% original MEDIS 3D and technical-line visuals paired with exact `PC-O-320-D2J` section/figure/page citations and Lycoming part-number crosswalks. Never use as a substitute for current FAA-approved manufacturer publications.
+
+---
+
+## 1. Architecture & Core Decisions
+
+1. **Single Shared Engine GLB + Lightweight Figure Manifests (`medis.ipc-figure/v1`):**
+   - Every IPC figure for an engine reuses the single staged engine GLB (`lycoming-o320-d2j-operating-internals.glb.gz`, 558 labelled solids, 5.06 MiB transfer) with **zero extra GLBs**.
+   - Switching between figures on the same engine (`IpcViewerShell.switchFigure`) reuses the loaded Three.js scene graph in memory—swapping `visibleParts`, `contextParts`, `explodeOffsets`, `printCamera`, 3D callout anchors, and the synchronized Parts Table without re-downloading or re-parsing the asset.
+2. **Formal Schema & Automated GLB Crosswalk Validation:**
+   - Schema: `preview-lab/registry/schema/ipc-figure.v1.schema.json`.
+   - Validator: `preview-lab/scripts/validate-ipc.mjs` (executed automatically in `preview-lab` `npm test` and tested in `preview-lab/tests/ipc-figure.test.mjs`).
+   - Enforces schema structure, disjoint `visibleParts` / `contextParts`, explicit `catalog-only` status for unmodeled small hardware (`glbNodeIds: []`), quantity reconciliation (`modeledOccurrences × figureScope.stationScale === qtyPerAssy`), and live GLB node existence against the glTF JSON chunk when the staged `.glb.gz` is present.
+3. **Deep-Linkable State Compatible with `medis.scene-state/v1`:**
+   - Route format: `#/ipc/<engineId>/<figureId>?item=<callout|id|pn>&explode=<0..1>&style=shaded|technical&callouts=1|0&leaders=1|0&context=1|0&cam=<pos|target>&proj=orthographic|perspective`.
+
+---
+
+## 2. Supported Layout, Visual & Annotation Modes
+
+The 3D IPC viewer (`preview-lab/src/ui/ipc-viewer-shell.ts`) supports composable layout, annotation, rendering, and assembly modes so students and engineers can inspect parts either in classic printed-manual style or as a full interactive 3D assembly.
+
+### 2.1 Responsive Viewport Layouts
+
+| Layout | Breakpoint | Behavior |
+| --- | --- | --- |
+| **Desktop Split View** | `> 960px` | Two-column CSS grid (`1.35fr` 3D IPC stage left, `0.95fr` / min `410px` synchronized Parts Table right) with sticky table headers, live search/filter pills (`All`, `Modeled`, `Catalog only`), and inline Selected Item Action Bar. |
+| **Mobile Tabbed Layout** | `<= 960px` | Segmented tab switcher (`3D Diagram` \| `Parts Table (N)`) giving full viewport space to either the 3D diagram or the Parts Table with a compact 2-line clamped educational notice and `0px` horizontal overflow. Selecting **Focus** from the Parts Table automatically switches back to the `3D Diagram` tab and frames the part. |
+
+### 2.2 Annotation / Callout Layout Styles
+
+| Annotation Style | Controls / URL Query | Visual & Interaction Behavior | Best Use Case |
+| --- | --- | --- | --- |
+| **Perimeter Leader Lines** *(default)* | `Callouts: ON`, `Leader Lines: ON` (`?callouts=1&leaders=1`) | Projects callout index numbers (`1, 2, 3…`) radially outside the assembly's 2D screen bounding box, runs a 10-iteration overlap-relaxation pass so labels never stack, and draws haloed SVG elbow pointer lines + surface anchor dots (`<svg class="ipc-leaders-svg">`) directly to each 3D part. Selected item's leader line, dot, and label highlight in accent blue (`#0284c7`) and draw on top. | Classic printed `PC-O-320-D2J` manual look; keeps part geometry unobstructed while showing all callout numbers cleanly around the silhouette. |
+| **Direct On-Part Centroid Pins** | `Callouts: ON`, `Leader Lines: OFF` (`?callouts=1&leaders=0`) | Places compact numbered circular badges directly at each visible part's projected 3D bounding-box center with screen-space minimum-distance decluttering (`22px` desktop / `30px` mobile; selected item always preserved). SVG leader layer is cleared and hidden. | Close-up zoomed inspection, orbiting tightly around a subassembly, or when the user prefers zero leader lines crossing the model. |
+| **Unannotated Clean 3D** | `Callouts: OFF` (`?callouts=0`) | Hides both the SVG leader layer and all numbered callout badges. Clicking **Leader Lines** while Callouts are off automatically re-enables both. | Clean geometry/finish visual QA and unobstructed screenshots. |
+
+### 2.3 Rendering, Camera & Assembly State Modes
+
+| Dimension | Modes | Controls / URL Query | Notes |
+| --- | --- | --- | --- |
+| **Visual Style** | **Shaded 3D (PBR)** *(default)* vs. **Technical Line** | `Technical Line` / `Shaded 3D` toggle (`?style=shaded\|technical`) | Technical Line sets a white paper canvas (`#ffffff`), matte technical fill (`SelectionVisualManager.setTechnicalMode(true)`), and crisp dark-ink `THREE.EdgesGeometry` crease overlays (`26°` threshold; accent blue on selected parts). |
+| **Camera Projection** | **Orthographic Print View** *(default)* vs. **Perspective** | `Ortho` / `Persp` toggle + `Print View` reset (`?proj=orthographic\|perspective`) | Opens in exact orthographic `printCamera` (`pos`, `target`, `up`, `zoom`) matching the printed manual figure; full `OrbitControls` orbit/zoom/pan remains active, with 1-click **Print View** or triple-tap reset. |
+| **Explosion State** | **Assembled (`0%`) ↔ Figure-Exploded (`100%`)** | Range slider + `Assembled` / `Exploded` snap buttons (`?explode=0..1`, default `0.85`) | Interpolates every visible figure node from captured GLB rest positions along per-part world-space `explodeOffsets` aligned to the printed IPC explosion axes. |
+| **Engine Context** | **Figure Only** *(default)* vs. **Ghosted Context** | `Context` toggle (`?context=0\|1`) | Renders surrounding `contextParts[]` (e.g., crankcase halves, adjacent cylinders) as translucent ghosted structure for installation orientation without obstructing the active figure. |
+| **Part Visibility & Multi-Occurrence** | **Highlight All**, **Step (`1 / N`)**, **Focus**, **Isolate**, **Hide**, **Show All** | Selected Item Action Bar + 3D click / double-click | Clicking a 3D solid selects its table row; clicking a table row highlights all installed 3D occurrences (`glbNodeIds[]`). Multi-occurrence items (e.g., 6 rocker cover screws, 4 intake pipes, 7 carburetor sub-solids) expose a `◀ All (N) / 1 / N ▶` stepper that highlights and focuses each installed instance. |
+
+---
+
+## 3. Phase 1 Pilot Figures (`PC-O-320-D2J`)
+
+| Pilot | Manifest | `PC-O-320-D2J` Citation | Scope | 3D Nodes | Parts Table Rows | GLB Crosswalk |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Pilot 1:** Cylinder, Piston & Valve Assembly | `engines/lycoming_o320_d2j/ipc/figures/cylinder-piston-valve.json` | ATA 72-30, Figs. 7–10 (pp. 12–19) | Station #1 representative (`stationScale: 4`) | 71 visible + 6 context | 48 (42 modeled, 6 catalog-only) | 77/77 verified |
+| **Pilot 2:** Oil Sump (`LW-10828`), Carburetor (`MA-4SPA`) & Induction | `engines/lycoming_o320_d2j/ipc/figures/oil-sump-carburetor-induction.json` | ATA 72-50 Fig. 14, ATA 73-10 Fig. 20, ATA 72-30 Fig. 12 (pp. 22–23, 26–27, 38–39) | Full engine 1:1 (`stationScale: 1`) | 55 visible + 6 context | 24 (16 modeled, 8 catalog-only) | 61/61 verified |
+
+---
+
+## 4. Design Reflection
+
+Following [`docs/design-reflection-template.md`](../design-reflection-template.md):
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| **Three.js `GLTFLoader` node-name sanitization broke space-containing glTF IDs** (`Cylinder 1 · cast_head_LW-12416` → `Cylinder_1_·_cast_head_LW-12416`), hiding Cylinder #1 barrel/head on the first browser QA capture. | `measured` (headless Chromium visual QA on Pilot 1 + Three.js `PropertyBinding.sanitizeNodeName`). | Keep authoritative raw glTF node names in `medis.ipc-figure/v1` manifests (so binary GLB validation in `validate-ipc.mjs` stays exact), and resolve runtime Three.js node/hierarchy IDs through `THREE.PropertyBinding.sanitizeNodeName` in `IpcViewerShell.resolveRuntimeId`. | Headless browser QA asserting Pilot 1 renders ≥ 30 visible callouts including barrel/head/valves/rocker cover. |
+| **`.loading-overlay.hidden` lacked `display: none` in `styles.css`**, causing the blurred overlay to intercept pointer events after GLB load. | `measured` (Playwright click timeout on `[data-ipc-toggle-style]`). | Always pair state-toggled overlays with explicit `display: none !important; pointer-events: none !important;` rules and verify real pointer clicks in headless browser QA—not just DOM presence. | Automated Playwright click tests on stage toolbar buttons after loading overlay hides. |
+| **Synchronous callout projection on `switchFigure()`** prevented a 1-frame empty callout state immediately after switching figures. | `measured` (Playwright evaluation right after `[data-ipc-next]` click). | Call `updateCalloutPositions()` synchronously at the end of `switchFigure()` in addition to the `SceneManager.onRender` hook. | Playwright assertion verifying `visible_balloons` and `.ipc-leader-line` counts match immediately after figure switch. |
+| **Systematic Drive QA archiving + design doc missed on initial PR open** and added in follow-up commits. | `documented` (`AGENTS.md` Principle 5 & Design Reflection). | Before opening any feature PR with visual QA renders, archive renders + summary PDF to `MEDIS/Working/<YYYY-MM-DD> <Task>/`, add a short design reflection in `docs/`, and link Drive IDs in the initial PR description. | Checklist item before `gh pr create`. |
+
+## PR #36 review fixes
+
+- Rows catalogued once (`modeledOccurrences: 1`, e.g. carburetor 61B26214) select, isolate and hide as a whole; no occurrence stepper. Rows with real instances step, labelled "N shown in this view" beside the catalogue `Qty/Assy` (Fig. 10-8: 6 shown, Qty/Assy 24).
+- One-assembly rows explode as one unit (checked by `validate-ipc.mjs`). The carburetor's seven nodes already shared one offset. The one exception is the connecting rod assembly (Fig. 7-1), whose cap is pulled 0.1 beyond the forging to show the bearing shells; it carries `explodeSeparated: true` and a note.
+
+| Decision / failure / finding | Evidence | Reusable practice | Where applied |
+|---|---|---|---|
+| Node count was used as the instance count, so one catalogued assembly looked like several parts. | `getSteppableOccurrenceCount` and its test | Count instances from the catalogue (`modeledOccurrences`), not from drawn nodes. | `preview-lab/src/ipc/ipc-occurrence.ts` |
+| An "explodes as a unit" rule found an exception (rod cap) that reading the data had missed. | `validate-ipc.mjs` failed on fig7-1 | Encode a catalogue rule in the validator and make exceptions explicit in the data. | `explodeSeparated` field |
