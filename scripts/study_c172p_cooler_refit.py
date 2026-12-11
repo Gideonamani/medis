@@ -57,7 +57,7 @@ def main():
     previous = None
     results = []
     for route, (_, _, angle, inlet, outlet, interior), length_goal, port_suffix in zip(
-        routes, _CANDIDATES, (690.88, 777.24), ('Top_Out', 'Bot_In'), strict=True
+        routes, _CANDIDATES, (690.88, 777.24), ('Top_Out', 'Lower_Tee_Trial'), strict=True
     ):
         parts = [p for group in context.values() for p in group if not p.label.endswith(port_suffix)]
         mesh = cloud(parts)
@@ -66,13 +66,14 @@ def main():
         degree = len(interior) + 3
         b, b1, b2 = basis(degree), basis(degree - 1), basis(degree - 2)
         seat, end = np.array(tuple(route.seat)), np.array(tuple(route.curve @ 1))
+        end_direction = np.array(tuple(route.cooler_direction))
 
         def evaluate(values):
             clock, standoff, h1, h2 = values[:4]
             axis = np.array([0, -np.cos(clock), np.sin(clock)])
             start = seat + [-standoff, 0, 0] + 23 * axis
             poles = np.vstack((start, start + h1 * axis,
-                              interior + np.array(values[4:]).reshape(-1, 3), end + [-h2, 0, 0], end))
+                              interior + np.array(values[4:]).reshape(-1, 3), end + h2 * end_direction, end))
             points = b @ poles
             slope = degree * b1 @ np.diff(poles, axis=0)
             acc = degree * (degree - 1) * b2 @ np.diff(poles, n=2, axis=0)

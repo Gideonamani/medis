@@ -24,7 +24,7 @@ The [dated Drive gallery](https://drive.google.com/drive/folders/1sAkk9eFxaVVB0-
 
 ## Full casting swap
 
-The D2J crankcase builder now substitutes the archived Type 1 rear stock for both halves, cuts each ear from its own face, and leaves the corrected gasket land in the rear pocket tools. The 21A21533-05 uses the recovered drafted shell, sump foot, asymmetric gasket and projected register centers. The existing pump, drive, and external covers still come from the family builder. The D2J sump and the four drain-tube routes retain the current PR #18 design. The magneto tower lead-out points follow the relocated magnetos. The downstream harness waypoints, 4L heat-margin route, KA12 cable and incremental assembly audit retain their existing designs.
+The D2J crankcase builder now substitutes the archived Type 1 rear stock for both halves, cuts each ear from its own face, and leaves the corrected gasket land in the rear pocket tools. The 21A21533-05 uses the recovered drafted shell, sump foot, asymmetric gasket and projected register centers. The existing pump, drive, and external covers still come from the family builder. The D2J sump and the four drain-tube routes retain the current PR #18 design. The magneto tower lead-out points follow the relocated magnetos. The downstream harness waypoints, 4L heat-margin route, KA12 cable and incremental assembly audit retain their existing designs. The magneto blast-tube outlets follow the shifted registers after the first installed CI run found three contacts. Their baffle takeoffs stay at the existing airframe stations.
 
 The rear pads for the cooler are at (-558.65, -25, -13) mm supply and (-558.65, 90, 116) mm return. The archived casting has solid trial lands. Thread, drilling, engagement, and final fitting clocking remain open. Couplings in the fit study seat on the outer lands as envelopes. The photographed reliefs on the 73818 are retained on the gasket. Their mating dowel coordinates or socket depth require a matched specimen.
 
@@ -33,3 +33,10 @@ The C172P truss still uses its current modeled mount stations. The rebuilt case 
 ## Engine-core substitution
 
 A shared engine frame and fixed airframe model make this tractable as a parameterized integration. The substitution changes the Type 1 face locations, the magneto registers, the rear gasket and bosses, and the cooler fittings. The firewall, cowl, propeller axis and exhaust routing constrain what can be reused. Reuse is highest for variants with the same mount pattern, flange location and service interfaces. A core with a different mount type or sump, induction or accessory-port arrangement needs a new installation configuration for those systems and a fresh clearance, access and teardown pass.
+
+## Rebuild and release review
+
+- `PYTHONPATH=. .venv/bin/python scripts/check_d2j_casting_rebuild.py --out build/d2j-castings` rebuilds the six-solid rear joint, reopens both export formats and reports the seat faces, bore sizes, gasket support and comparison with the production truss axes.
+- `PYTHONPATH=. .venv/bin/python scripts/check_d2j_accessories.py --out build/d2j-accessories --installed` checks the seated and withdrawn gage, the current oil door and the ALX fasteners and rotating clearances.
+- `PYTHONPATH=. .venv/bin/python scripts/study_c172p_cooler_refit.py --out build/d2j-routing` checks route candidates on sampled surfaces. Pass its `refit.json` to `scripts/check_c172p_oil_cooler_study.py --refit` for exact solid overlap checks, bend radii, tool envelope screens, and an exchange model of the current trial. The return uses the re-indexed early-airframe MS20825-8 lower tee and its capped leg.
+- See the [draft release review](../../../releases/o320-d2j-casting-and-accessory-review.md) for the standalone and installed release gates.
