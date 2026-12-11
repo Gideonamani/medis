@@ -17,6 +17,7 @@ from scripts.check_memo import run_memo
 
 MOUNT_AXIS_TOLERANCE_MM = 0.05
 MOUNT_AXIS_TOLERANCE_DEG = 0.05
+MOUNT_DIAMETERS = {round(rear_casting.BORE_DIAMETER, 4), round(rear_casting.RELIEF_DIAMETER, 4)}
 
 
 def _faces_at(shape, coordinate, station):
@@ -96,7 +97,9 @@ def main():
     (args.out / "casting-rebuild.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2), flush=True)
     return int(any(hit[2] > 1.0 for hit in report["interference"]["overlaps_mm3"])
-               or any(len(mount["diameters_mm"]) != 2 for mount in report["type_1_mounts"].values())
+               # Each mouth needs its drilled bore and relief. Other coaxial faces are allowed: once the ears sit on the
+               # bores, the family case's 66 mm sump shield around the lower bore is coaxial with it too.
+               or any(not MOUNT_DIAMETERS <= set(mount["diameters_mm"]) for mount in report["type_1_mounts"].values())
                or any(mount["offset_to_truss_axis_mm"] > MOUNT_AXIS_TOLERANCE_MM
                       or mount["angle_to_truss_axis_deg"] > MOUNT_AXIS_TOLERANCE_DEG
                       for mount in report["type_1_mounts"].values()))
