@@ -24,7 +24,6 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_oil_cooler_study import 
     BEND_COMPARATOR,
     SCREEN_OD,
     cooler_routes,
-    trial_lower_tee,
 )
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import build_c172p_plumbing
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PLUMBING as PL
@@ -69,10 +68,7 @@ def _context() -> dict[str, list[bd.Solid]]:
         "firewall": list(build_c172p_firewall().children),
         "battery_and_cables": list(build_c172p_battery_bay().children),
         "cowl": list(build_c172p_cowling(include_firewall=False).children),
-        "baffles_and_cooler": [
-            *[part for part in build_c172p_baffles().children if part.label != "MS20822-8_8406R_Elbow_Bot_In"],
-            *trial_lower_tee(),
-        ],
+        "baffles_and_cooler": list(build_c172p_baffles().children),
         "ducts_and_blast_tubes": list(build_c172p_ducting().children),
         "exhaust": list(build_c172p_exhaust().children),
         "breather_fuel_and_controls": [

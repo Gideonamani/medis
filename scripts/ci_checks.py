@@ -76,6 +76,9 @@ def unit_test_modules() -> list[str]:
 
 FILLET = "Fillet algorithm failed under cad 0.11.20 / build123d 0.13.0 / OCP 8.0.1.1; it failed the same way on main before CI existed."
 
+D2J_FILLER_HOLD = ("The seated 56C23075 filler tube meets AN3-40A 8406R mount bolt 2 by 35.1 mm^3, a hold point in "
+                   "releases/o320-d2j-casting-and-accessory-review.md; promote to pass once it is resolved.")
+
 CHECKS: tuple[Check, ...] = (
     Check("components-validate", (PY, "-m", "components", "validate"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
@@ -89,6 +92,10 @@ CHECKS: tuple[Check, ...] = (
     Check("io320-plumbing", (PY, "scripts/check_io320_plumbing.py", "{out}/io320_plumbing.json"), "cad", shard="io320-plumbing"),
     Check("c172p-propeller", (PY, "scripts/check_c172p_propeller.py", "{out}/c172p_propeller", "--no-export"), "cad", shard="c172p-propeller"),
     Check("pa30-propeller", (PY, "scripts/check_pa30_propeller.py", "{out}/pa30_propeller", "--no-export"), "cad", shard="pa30-propeller"),
+    Check("d2j-castings", (PY, "scripts/check_d2j_casting_rebuild.py", "--out", "{out}/d2j_castings"), "cad", shard="d2j-castings"),
+    Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
+    Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
+          "cad", "known_fail", D2J_FILLER_HOLD, timeout=1800, shard="d2j-accessories"),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2", "--no-export"), "cad", shard="c172p-part2"),
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),

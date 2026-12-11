@@ -5,25 +5,22 @@ See dossier 05 for the reconstructed trace and unresolved stock interfaces.
 """
 from __future__ import annotations
 
-import math
-
 import build123d as bd
 from cad.build123d import memo
 from shapely.geometry import Polygon, box
 
 from core import castings
 from core.image_sketch import ImageSketch
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, rear_mount_datums
 from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_HALF_WIDTH_Y, SUMP_FLANGE_Z, X_CRANKCASE_REAR
-from engines.lycoming_o320_d2j.rear_casting_traces import MOUNT_TRACE, REAR_GASKET_TRACE
+from engines.lycoming_o320_d2j.rear_casting_traces import REAR_GASKET_TRACE
 from engines.lycoming_o320_d2j.spec import S
 from families.lycoming_parallel_valve import accessory_housing, crankcase, sump_interface
 
 # The calibrated port outlines and chamfer lines come from Superior Fig. 3-4.
-MOUNT_SKETCH = ImageSketch.from_document(MOUNT_TRACE)
+MOUNT_SKETCH = rear_mount_datums.MOUNT_SKETCH
 
-# Lycoming Fig. 7-7 projected mouth locations (reconstructed).
-MOUTHS_YZ = ((152.0, 124.0), (152.0, -118.0))
+MOUTHS_YZ = rear_mount_datums.MOUTHS_YZ
 # Superior Section C-C values are comparator inputs. The land was digitized
 # from the vector section using the .439 in bore as the scale reference.
 BORE_DIAMETER = 0.439 * 25.4
@@ -52,18 +49,9 @@ def mount_profile(offset: float, outline) -> bd.Face:
 
 
 def ear_frame(y: float, z: float) -> bd.Plane:
-    trace_name = "upper_chamfer" if z > 0 else "lower_chamfer"
-    (ya, za), (yb, zb) = MOUNT_SKETCH.points_mm(trace_name)
-    side = math.copysign(1, y)
-    tangent = bd.Vector(0, side * (yb - ya), zb - za)
-    inward = bd.Vector(1, 0, 0).cross(tangent).normalized()
-    if inward.Y * side > 0:
-        inward = -inward
-    tilt = math.radians(S.dynafocal_cant_deg)
-    axis = bd.Vector(math.cos(tilt), 0, 0) + inward * math.sin(tilt)
-    break_to_mouth = bd.Vector(0, side * ya - y, za - z).dot(inward)
-    seat_x = X_CRANKCASE_REAR + break_to_mouth * math.tan(tilt)
-    return castings.frame((seat_x, y, z), axis, inward)
+    """Seat-face frame of a Type 1 mouth: the same datum `interfaces.DYNAFOCAL_EARS` is built from."""
+    origin, axis, inward = rear_mount_datums.ear_seat(y, z, X_CRANKCASE_REAR, S.dynafocal_cant_deg)
+    return castings.frame(origin, axis, inward)
 
 
 def build_port_stock() -> bd.Solid:

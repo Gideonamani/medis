@@ -13,7 +13,12 @@ from cad.build123d import memo
 
 from core import castings as C
 from engines.lycoming_o320_d2j import interfaces as D2J
-from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import (
+    COOLER_TEE_BRANCH,
+    COOLER_TEE_DIRECTION,
+    oil_cooler_lower_tee,
+    oil_cooler_port,
+)
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import _adel_clamp, _an8_nut, FIRESLEEVE_ORANGE, FITTING_BLUE
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PLUMBING as PL
 from powerplants.geometry import styled, sweep
@@ -27,9 +32,6 @@ _SLEEVE_ID = 10.4
 _ADAPTER_LEG = 24.0
 _ELBOW_LEG = 23.0
 _COOLER_DIRECTION = bd.Vector(-1, 0, 0)
-_TEE_CLOCK = 0.9110666409243566
-_TEE_DIRECTION = bd.Vector(-cos(_TEE_CLOCK), 0.0, sin(_TEE_CLOCK))
-_TEE_BRANCH = 30.2  # Reconstructed from the refinement STEP in dossier 05.
 _CANDIDATES = (
     # Flow, -8 hose ID, engine clock, handle lengths and interior Bezier poles.
     ("Supply", "S2495-8-0272", -88.295, 172.72, 182.03, (
@@ -39,6 +41,14 @@ _CANDIDATES = (
         (-710.3492, -15.7467, 312.4195), (-794.1345, -181.5111, 304.1569),
         (-634.6964, -245.4319, 117.4476), (-696.6771, -209.4454, 106.2444),
     )),
+)
+
+
+# The installed routes: scripts/study_c172p_cooler_refit.py output (clock rad, standoff and handles mm, pole
+# offsets mm) refitted with the engine elbow screened. scripts/check_c172p_oil_cooler_study.py --refit reports them.
+INSTALLED_REFIT = (
+    ("Supply", (-1.555450, 31.986865, 195.467080, 174.490830, 2.797600, 1.300790, 1.336933, -4.334803, -2.026807, -1.952178)),
+    ("Return", (1.965217, 24.104772, 155.852704, 146.664276, -35.770103, 21.712755, 61.011110, 65.681925, 83.179728, -47.800721, 40.272280, -6.540345, 3.767114, 49.750055, -0.167156, 30.188970)),
 )
 
 
@@ -78,26 +88,6 @@ class CoolerRoute:
         ]
 
 
-def _cooler_manifold_elbow(flow: str) -> bd.Vector:
-    x = H.OIL_COOLER_FWD_X - H.OIL_COOLER_D / 2.0
-    y = H.OIL_COOLER_CENTER_Y - H.OIL_COOLER_W / 2.0 - 28.2
-    z = H.OIL_COOLER_H / 2.0 - 24.0
-    return bd.Vector(x, y, H.OIL_COOLER_CENTER_Z + (z if flow == "Supply" else -z))
-
-
-@memo
-def trial_lower_tee() -> list[bd.Solid]:
-    """Model the serial-applicable lower MS20825-8 tee and 0556018-2 spare-leg cap."""
-    center = _cooler_manifold_elbow("Return")
-    blank = C.cyl_along(center + bd.Vector(0, 16, 0), center, 18.0).fuse(
-        bd.Solid.make_sphere(10.0, bd.Plane(center)),
-        C.cyl_along(center - _TEE_DIRECTION * 15.0, center + _TEE_DIRECTION * _TEE_BRANCH, 16.0),
-    )
-    cap = C.cyl_along(center - _TEE_DIRECTION * 15.0, center - _TEE_DIRECTION * 22.0, 19.0)
-    return [styled(blank, "MS20825-8_8406R_Lower_Tee_Trial", FITTING_BLUE),
-            styled(cap, "0556018-2_8406R_Tee_Cap_Trial", FITTING_BLUE)]
-
-
 @memo
 def cooler_routes(refits: tuple[tuple[str, tuple[float, ...]], ...] = ()) -> tuple[CoolerRoute, ...]:
     """Build the candidate centerlines from current component interfaces."""
@@ -114,8 +104,8 @@ def cooler_routes(refits: tuple[tuple[str, tuple[float, ...]], ...] = ()) -> tup
         seat = bd.Vector(D2J.X_ACCESSORY_BACK - projection, *yz)
         axis = bd.Vector(0, -cos(clock), sin(clock))
         start = seat + _COOLER_DIRECTION * standoff + axis * _ELBOW_LEG
-        direction, branch = (_COOLER_DIRECTION, 22.0) if flow == "Supply" else (_TEE_DIRECTION, _TEE_BRANCH)
-        end = _cooler_manifold_elbow(flow) + direction * branch
+        direction, branch = (_COOLER_DIRECTION, 22.0) if flow == "Supply" else (COOLER_TEE_DIRECTION, COOLER_TEE_BRANCH)
+        end = oil_cooler_port(flow) + direction * branch
         curve = bd.Edge.make_bezier(start, start + inlet_handle * axis, *interior,
                                     end + outlet_handle * direction, end)
         routes.append(CoolerRoute(flow, pn, seat, axis, standoff, direction, curve))
@@ -129,7 +119,7 @@ def c172p_oil_cooler_study() -> bd.Compound:
     hoses = [
         part for route in cooler_routes() for part in (route.elbow(), route.hose(diameter), *route.hardware())
     ]
-    return bd.Compound(label="C172P_Oil_Cooler_Route_Study", children=[*hoses, *trial_lower_tee()])
+    return bd.Compound(label="C172P_Oil_Cooler_Route_Study", children=[*hoses, *oil_cooler_lower_tee()])
 
 
 if __name__ == "__main__":

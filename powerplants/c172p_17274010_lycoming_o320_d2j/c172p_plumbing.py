@@ -2,9 +2,9 @@
 
 Models the P696-12 Fig. 68C / Fig. 87A / Fig. 88 firewall-forward fluid plumbing and controls:
   - Braided `-8` orange fire-sleeved oil-cooler hoses (`S2495-8-0306` 30.6 in cooler-to-engine
-    return arch & `S2495-8-0272` 27.2 in engine-to-cooler supply diagonal) with `MS20822-8` AN-8
-    fittings and `MS21919DG12` Adel cushion clamps connecting `8406R` oil cooler elbows to the
-    `21A21533-05` accessory housing oil-cooler bosses (`(+76, +72)` and `(-89, -66)`)
+    return arch & `S2495-8-0272` 27.2 in engine-to-cooler supply diagonal) with `MS20823-8` engine
+    elbows and `MS21919DG12` Adel cushion clamps connecting the `8406R` upper elbow and lower `MS20825-8` tee
+    to the rebuilt `21A21533-05` housing cooler lands (supply `(-25, -13)`, return `(+90, +116)`)
   - Crankcase breather system (`S1495-12` 15.0 in rubber connector hose + `2 x NAS397-18` clamps
     + `0500118-167` 3/4 in aluminum overboard breather tube + `2 x MS21919DG12` cushion clamps)
     routed from `breather_draft_elbow` around the port accessory bay down through the lower cowl exit
@@ -28,12 +28,10 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import engine as d2j_eng
-from engines.lycoming_o320_d2j import interfaces as D2J_I
-from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire, tube_sweep
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PLUMBING as PL
-from powerplants.geometry import round_tube, single_solid, styled
+from powerplants.geometry import round_tube, single_solid, styled, sweep
 
 SYSTEM_TAG = "plumbing"
 EXPLODE_VECTOR = (-140.0, 0.0, -80.0)
@@ -46,6 +44,7 @@ STRAINER_BODY = "#bfc6ce"       # 0756005-8 cast aluminum gascolator body & bowl
 ADEL_CLAMP_CUSHION = "#2e343b"  # MS21919DG12 cushion clamp
 CONTROL_CONDUIT = "#343a42"     # Bowden engine control cable sheath
 CADMIUM_GOLD = Palette.FASTENER_CADMIUM
+HOSE_ID = 10.4  # -8 firesleeved hose bore used by the cooler study sweep
 
 
 def _an8_nut(name: str, center: bd.Vector, axis: bd.Vector, hose_od: float) -> bd.Solid:
@@ -66,71 +65,32 @@ def _adel_clamp(name: str, center: bd.Vector, axis: bd.Vector, tube_od: float) -
 
 @memo
 def _build_oil_cooler_hoses() -> list[bd.Solid]:
-    """Build S2495-8-0306 (cooler->engine) and S2495-8-0272 (engine->cooler) -8 firesleeved hoses."""
-    parts: list[bd.Solid] = []
+    """Build S2495-8-0272 (engine->cooler) and S2495-8-0306 (cooler->engine) -8 firesleeved hoses.
+
+    Both run from the 21A21533-05 housing lands (REBUILT_COOLER_LANDS) on the routes the cooler study
+    refitted against the installed C172P context. The supply hose feeds the upper 8406R elbow; the return hose
+    leaves the lower MS20825-8 tee. Land drilling, elbow clocking, support anchors and coupling tool access stay
+    open in the release review.
+    """
+    # Imported here: the study builds its elbows and hardware with this module's nut and clamp helpers.
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_oil_cooler_study import INSTALLED_REFIT, cooler_routes
+
     hose_od = PL["an8_firesleeve_od"].value  # 19.0 mm
-
-    # Exact 8406R outboard MS20822-8 elbow aft flare coordinates (from c172p_baffles._build_oil_cooler_8406r)
-    x_mid = H.OIL_COOLER_FWD_X - H.OIL_COOLER_D / 2.0
-    x_flare = x_mid - 22.0  # -526.05 mm
-    y_flare = H.OIL_COOLER_CENTER_Y - H.OIL_COOLER_W / 2.0 - 12.2 - 16.0  # -382.525 mm
-    z_top = H.OIL_COOLER_CENTER_Z + H.OIL_COOLER_H / 2.0 - 24.0  # +74.425 mm
-    z_bot = H.OIL_COOLER_CENTER_Z - H.OIL_COOLER_H / 2.0 + 24.0  # -74.425 mm
-
-    # Engine 21A21533-05 accessory housing oil-cooler bosses (families/lycoming_parallel_valve/accessory_housing.py)
-    x_acc = D2J_I.X_ACCESSORY_BACK  # -560.0 mm
-    ret_yz, _, ret_projection = D2J_I.OIL_COOLER_PORTS["Return"]
-    sup_yz, _, sup_projection = D2J_I.OIL_COOLER_PORTS["Supply"]
-    ret_boss = bd.Vector(x_acc - ret_projection, *ret_yz)
-    sup_boss = bd.Vector(x_acc - sup_projection, *sup_yz)
-
-    # Engine-side MS20822-8 fittings (13.2 mm AN-8 shank clears Slick 4251 right pilot adapter at Z_min=-59.0)
-    ret_fit = C.cyl_x(ret_boss.X - 20.0, ret_boss.X - 0.5, 13.2, ret_boss.Y, ret_boss.Z)
-    sup_fit = C.cyl_x(sup_boss.X - 20.0, sup_boss.X - 0.5, 13.2, sup_boss.Y, sup_boss.Z)
-    parts.append(styled(single_solid(ret_fit, "MS20822-8_Engine_Oil_Return_Fitting"), "MS20822-8_Engine_Oil_Return_Fitting", FITTING_BLUE))
-    parts.append(styled(single_solid(sup_fit, "MS20822-8_Engine_Oil_Supply_Fitting"), "MS20822-8_Engine_Oil_Supply_Fitting", FITTING_BLUE))
-
-    # 1. S2495-8-0306 (30.6 in, Cooler Bottom -> Engine Upper-Left Return Boss, Fig. 68C-25 & N65107 rear photo)
-    #    Sweeps smoothly aft-inboard-upward directly behind the 8406R oil cooler, passing over the 77852 oil filter
-    p0_ret = bd.Vector(x_flare - 1.5, y_flare, z_bot)
-    p1_ret = bd.Vector(ret_boss.X - 21.5, ret_boss.Y, ret_boss.Z)
-    ret_pts = [
-        p0_ret,
-        bd.Vector(-562.0, y_flare, z_bot),
-        bd.Vector(-652.0, -310.0, -18.0),
-        bd.Vector(-654.0, -278.0, +52.0),
-        bd.Vector(-716.0, -140.0, +118.0),
-        bd.Vector(-716.0, +76.0, +118.0),
-        bd.Vector(-648.0, +76.0, +72.0),
-        p1_ret,
-    ]
-    ret_wire = _filleted_wire(ret_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=36.0)
-    parts.append(tube_sweep("S2495-8-0306_Oil_Cooler_Return_Hose", ret_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
-    parts.append(_an8_nut("AN818-8_Oil_Return_Nut_Cooler", p0_ret, bd.Vector(-1.0, 0.0, 0.0), hose_od))
-    parts.append(_an8_nut("AN818-8_Oil_Return_Nut_Engine", p1_ret, bd.Vector(-1.0, 0.0, 0.0), hose_od))
-    parts.append(_adel_clamp("MS21919DG12_Oil_Return_Clamp", bd.Vector(-716.0, -32.0, +118.0), bd.Vector(0.0, 1.0, 0.0), hose_od))
-
-    # 2. S2495-8-0272 (27.2 in, Engine Lower-Right Supply Boss -> Cooler Top, Fig. 68C-24 & N65107 X-cross)
-    #    Crosses 28 mm aft of S2495-8-0306 behind the 8406R oil cooler (clean air gap at X-crossing)
-    p0_sup = bd.Vector(sup_boss.X - 21.5, sup_boss.Y, sup_boss.Z)
-    p1_sup = bd.Vector(x_flare - 1.5, y_flare, z_top)
-    sup_pts = [
-        p0_sup,
-        bd.Vector(-684.0, -89.0, -70.0),
-        bd.Vector(-684.0, -190.0, -30.0),
-        bd.Vector(-684.0, -310.0, +35.0),
-        bd.Vector(-615.0, y_flare, z_top),
-        bd.Vector(-558.0, y_flare, z_top),
-        p1_sup,
-    ]
-    sup_wire = _filleted_wire(sup_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=34.0)
-    parts.append(tube_sweep("S2495-8-0272_Oil_Cooler_Supply_Hose", sup_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
-    parts.append(_an8_nut("AN818-8_Oil_Supply_Nut_Engine", p0_sup, bd.Vector(-1.0, 0.0, 0.0), hose_od))
-    parts.append(_an8_nut("AN818-8_Oil_Supply_Nut_Cooler", p1_sup, bd.Vector(-1.0, 0.0, 0.0), hose_od))
-    sup_mid_dir = (bd.Vector(-684.0, -310.0, +35.0) - bd.Vector(-684.0, -190.0, -30.0)).normalized()
-    sup_mid_pt = (bd.Vector(-684.0, -190.0, -30.0) + bd.Vector(-684.0, -310.0, +35.0)) * 0.5
-    parts.append(_adel_clamp("MS21919DG12_Oil_Supply_Clamp", sup_mid_pt, sup_mid_dir, hose_od))
-
+    names = {
+        "Supply": ("S2495-8-0272_Oil_Cooler_Supply_Hose", "AN818-8_Oil_Supply_Nut_Engine",
+                   "AN818-8_Oil_Supply_Nut_Cooler", "MS21919DG12_Oil_Supply_Clamp"),
+        "Return": ("S2495-8-0306_Oil_Cooler_Return_Hose", "AN818-8_Oil_Return_Nut_Engine",
+                   "AN818-8_Oil_Return_Nut_Cooler", "MS21919DG12_Oil_Return_Clamp"),
+    }
+    parts: list[bd.Solid] = []
+    for route in cooler_routes(INSTALLED_REFIT):
+        hose, engine_nut, cooler_nut, clamp = names[route.flow]
+        parts.append(styled(route.elbow(), f"MS20823-8_Engine_Oil_{route.flow}_Elbow", FITTING_BLUE))
+        parts.append(sweep(hose, route.curve, hose_od, (hose_od - HOSE_ID) / 2.0, FIRESLEEVE_ORANGE))
+        # The engine B-nut threads onto the elbow outlet, so it sits back along that leg, not on the bending hose.
+        parts.append(_an8_nut(engine_nut, route.curve @ 0, -route.engine_direction, hose_od))
+        parts.append(_an8_nut(cooler_nut, route.curve @ 1, route.cooler_direction, hose_od))
+        parts.append(_adel_clamp(clamp, route.curve @ 0.5, route.curve % 0.5, hose_od))
     return parts
 
 

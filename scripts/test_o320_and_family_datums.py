@@ -44,6 +44,20 @@ class FamilyDatumTests(unittest.TestCase):
         # Type 1 (30 deg) focal point must sit closer to engine CG than Type 2 (18 deg).
         self.assertLess(D2J_I.X_DYNAFOCAL_FOCAL_POINT, IO_I.X_DYNAFOCAL_FOCAL_POINT)
 
+    def test_o320_d2j_mount_ears_lie_on_rebuilt_bores(self):
+        # The C172P truss follows DYNAFOCAL_EARS; the rebuilt LW-18402-2 halves drill on rear_mount_datums.
+        from engines.lycoming_o320_d2j import rear_mount_datums as RM
+
+        for ear in D2J_I.DYNAFOCAL_EARS:
+            y, z = next((ear.sign_y * y, z) for y, z in RM.MOUTHS_YZ if z * ear.sign_z > 0)
+            origin, axis, _ = RM.ear_seat(y, z, D2J_I.X_CRANKCASE_REAR, D2J_S.dynafocal_cant_deg)
+            delta = [c - o for c, o in zip(ear.center, origin)]
+            along = sum(d * a for d, a in zip(delta, axis))
+            offset = math.dist(delta, [along * a for a in axis])
+            self.assertLess(offset, 1e-6, ear.name)
+            self.assertAlmostEqual(sum(a * b for a, b in zip(axis, ear.axis)), 1.0, places=9)
+            self.assertAlmostEqual(ear.center[0], D2J_I.X_CRANKCASE_REAR + D2J_I.DYNAFOCAL_EAR_X_OFFSET, places=6)
+
     def test_o320_and_io320_share_lw13353_sump_interface(self):
         self.assertEqual(D2J_I.SUMP_FLANGE_Z, IO_I.SUMP_FLANGE_Z)
         self.assertEqual(D2J_I.SUMP_FLANGE_X_MIN, IO_I.SUMP_FLANGE_X_MIN)
