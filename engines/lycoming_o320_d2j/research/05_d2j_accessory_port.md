@@ -28,6 +28,8 @@ The D2J crankcase builder now substitutes the archived Type 1 rear stock for bot
 
 The rear pads for the cooler are at (-558.65, -25, -13) mm supply and (-558.65, 90, 116) mm return. The archived casting has solid trial lands. Thread, drilling, engagement, and final fitting clocking remain open. Couplings in the fit study seat on the outer lands as envelopes. The photographed reliefs on the 73818 are retained on the gasket. Their mating dowel coordinates or socket depth require a matched specimen.
 
+The left top and lower harness stays were 1.80 mm and 8.38 mm from the rebuilt casting with their original feet. The port projects both feet to the nearest surface on the reopened case STEP. The clamp stations and downstream lead routes retain the PR #18 waypoints.
+
 The C172P truss still uses its current modeled mount stations. The rebuilt case has independently reconstructed facet and bore datums. Confirm the stock isolator stack and relative mount axis alignment under [MEDIS #7](https://github.com/Gideonamani/medis/issues/7). Keep installed routing and tool access under [#8](https://github.com/Gideonamani/medis/issues/8) and independently check both teardown directions under [#11](https://github.com/Gideonamani/medis/issues/11).
 
 ## Engine-core substitution
