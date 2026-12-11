@@ -100,7 +100,7 @@ def _build_context() -> dict[str, list[bd.Solid]]:
     carb_pt, _ = d2j_eng.carb_inlet()
     ind_children = [
         *[bd.Pos(*carb_pt) * c for c in build_airbox().children],
-        *[bd.Pos(H.NOSE_X - 1.0, 0.0, H.FILTER_CENTER_Z) * c for c in build_filter(service=False).children],
+        *[H.filter_pose() * c for c in build_filter(service=False).children],
     ]
     for c, orig in zip(ind_children, [*build_airbox().children, *build_filter(service=False).children]):
         c.label = orig.label

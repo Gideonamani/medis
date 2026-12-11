@@ -156,96 +156,161 @@ C172P_COWLING["nose_x"] = mm_claim(
 )
 
 
-# Superelliptical cowl OML stations (x, half_width, top_z, bottom_z, n_upper, n_lower), aft to forward.
-# One evidence tag covers the whole table: no Cessna loft table is available, so the stations are
-# fitted to the Fig. 67A profile and N65107 photos and sized to clear the installed D2J hardware.
-# Aft of the crankcase nose (X <= 0) the stations are the PR #40 table (they carry the baffle
-# seals and the engine clearances); only the lower-section exponent n_lower was raised (issue #51)
-# so the lower cowl is broad with a flatter bottom instead of a V, which only moves the skin
-# outward. Ahead of X = 0 the nose cap rolls over into a smaller front face on a quarter-ellipse
-# (C172P_NOSE_CAP below), ending on nose_x (0.55 in behind the 0550236-8 spinner skirt).
-C172P_COWL_STATIONS_EVIDENCE = (
-    EvidenceStatus.RECONSTRUCTED,
-    "Fitted to P696-12 Fig. 67A side/plan profile and N65107 photos; end stations match firewall_* and nose_x (derived from the spinner stack and the SB08-53-01 gap) claims; nose cap roll-off from C172P_NOSE_CAP; production loft table unavailable",
+# G2 Bezier guide curves for the Cessna 172P streamlined cowling OML (issue #14).
+# Each guide curve is a 2D Bezier in (X_mm, value_mm) from firewall (X = -790.0) to the
+# nosebowl spinner collar (X = nose_x = +102.835). No Cessna production loft table is
+# available; control points are fitted to the calibrated N2462E true side profile
+# (4.75 mm/px), 1981 172P POH Section 1 Fig. 1-1 Three View (cessna-172p-poh-sec1-threeview),
+# P696-12 Fig. 67A (items 20/51), and multi-angle 172P photos (LN-MTX, C-GDHO, PH-WVO,
+# 0552019-4/-6), while preserving the fixed firewall perimeter (firewall_*), nose_x
+# (SB08-53-01 gap), spinner opening (260.1 mm), and internal hardware clearances.
+# Curvature sign is strictly monotonic along crown, keel, and half-width (zero reversals).
+_GUIDE_SRC = (
+    "Calibrated N2462E true side profile (4.75 mm/px), 1981 172P POH Sec. 1 Fig. 1-1 Three View "
+    "(cessna-172p-poh-sec1-threeview), P696-12 Fig. 67A items 20/51, and 172P hardware photos "
+    "(LN-MTX, C-GDHO, PH-WVO, 0552019-4/-6); production loft table unavailable"
 )
-_AFT_COWL_STATIONS_PR40: tuple[tuple[float, float, float, float, float, float], ...] = (
-    (-790.0, 500.0, 305.0, -468.0, 3.00, 3.05),
-    (-620.0, 492.0, 290.0, -486.0, 2.95, 3.00),
-    (-456.0, 478.0, 272.0, -502.0, 2.90, 2.95),
-    (-280.0, 452.0, 250.0, -496.0, 2.85, 2.90),
-    (-120.0, 405.0, 222.0, -468.0, 2.70, 2.85),
-    (0.0, 354.0, 198.0, -448.0, 2.55, 2.80),
-)
-# PROVISIONAL (#71): extra keel drop (mm) of the lower cowl at each aft station, so the cabin-heat SCATs
-# fit under the forward 1754001 muffler. The PR #40 keel is nearly flat from the firewall to the nose and
-# leaves no room below the 0554001-9 shroud; the real 172P lower cowl sweeps down from the spinner to a
-# deeper belly. This is a stand-in until the cowl is re-lofted from the Fig. 67A profile and photos
-# (#74); the firewall and nose stations are unchanged.
-C172P_PROVISIONAL_BELLY_DROP_EVIDENCE = (
-    EvidenceStatus.ILLUSTRATIVE,
-    "Sized by scripts/study_c172p_muffler_position.py so the S1053K24T hot and S1053K20T fresh SCATs clear the lower cowl (#71); not measured; replace with a lofted lower cowl",
-)
-C172P_PROVISIONAL_BELLY_DROP: dict[float, float] = {-620.0: 45.0, -456.0: 75.0, -280.0: 70.0, -120.0: 40.0}
-_AFT_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = tuple(
-    (x, hw, top, bot - C172P_PROVISIONAL_BELLY_DROP.get(x, 0.0), nu, nl) for x, hw, top, bot, nu, nl in _AFT_COWL_STATIONS_PR40
-)
+C172P_COWL_STATIONS_EVIDENCE = (EvidenceStatus.RECONSTRUCTED, _GUIDE_SRC)
 
-# Nose cap (0552019-6 upper / 0552019-25 lower) roll-off: the skin leaves the X = 0 section
-# tangent to the cowl and turns through a quarter-ellipse into the flat front face at nose_x.
-_NOSE_SRC = "P696-12 Fig. 67A nose caps (items 20/51) and front-view photos of 172 nose caps; scaled against the 260.1 mm spinner opening"
-C172P_NOSE_CAP = {
-    "rolloff_start_x": mm_claim("rolloff_start_x", 18.0, EvidenceStatus.RECONSTRUCTED, f"Station where the nose cap starts to roll over toward the spinner; {_NOSE_SRC}"),
-    "face_half_width": mm_claim("face_half_width", 265.0, EvidenceStatus.RECONSTRUCTED, f"Half-width of the flat front face around the spinner and inlets; the inlets wrap round the corner outboard of it; {_NOSE_SRC}"),
-    "face_top_z": mm_claim("face_top_z", 158.0, EvidenceStatus.RECONSTRUCTED, f"Front-face crown, 28 mm above the spinner opening; {_NOSE_SRC}"),
-    "face_bottom_z": mm_claim("face_bottom_z", -440.0, EvidenceStatus.DERIVED, "Blunt chin: front-face keel kept low enough that the 0552163-3 filter recess (bottom -420.5 mm) stays inside the face; Fig. 67A shows the lower nose cap nearly flat in front"),
-    "face_n_upper": scalar_claim("face_n_upper", 2.45, "1", EvidenceStatus.RECONSTRUCTED, f"Front-face upper superellipse exponent; {_NOSE_SRC}"),
-    "face_n_lower": scalar_claim("face_n_lower", 2.75, "1", EvidenceStatus.RECONSTRUCTED, f"Front-face lower superellipse exponent (broad chin); {_NOSE_SRC}"),
-    "rolloff_steps": scalar_claim("rolloff_steps", 9, "1", EvidenceStatus.ILLUSTRATIVE, "Number of loft stations through the roll-off (CAD discretisation, not a physical dimension)"),
+_X_FW = C172P_COWLING["firewall_x"].value
+_X_NOSE = C172P_COWLING["nose_x"].value
+_R_COLLAR = 148.0  # Ø260.1 mm spinner opening (R = 130.05 mm) + ~18 mm rolled collar lip
+
+C172P_COWL_GUIDE_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
+    # Crown Z(X): gentle convex arch from firewall (+305) to spinner collar top (+140),
+    # leaving the spinner skirt smoothly (~19 deg) as a continuation of the spinner cone.
+    "crown": (
+        (_X_FW, C172P_COWLING["firewall_top_z"].value),
+        (-520.0, 292.0),
+        (-220.0, 258.0),
+        (15.0, 204.0),
+        (_X_NOSE, 140.0),
+    ),
+    # Keel Z(X): sweeps from firewall (-468) down to a full smooth belly (~-552 around X=-420)
+    # enclosing the forward 1754001 muffler, 0554001-9 shroud and cabin-heat SCATs, then curves
+    # smoothly upward through the raked chin (filter scoop & dual landing lights) to spinner collar (-140).
+    "keel": (
+        (_X_FW, C172P_COWLING["firewall_bottom_z"].value),
+        (-560.0, -610.0),
+        (-210.0, -645.0),
+        (45.0, -458.0),
+        (100.0, -248.0),
+        (_X_NOSE, -140.0),
+    ),
+    # Maximum half-breadth |Y|(X): starts at firewall (500), tapers smoothly aft-to-mid, rounds
+    # broadly over the nose cheeks so twin cooling inlets (outer Y ~295) sit inside the skin,
+    # then wraps cleanly into the circular spinner collar (148).
+    "half_width": (
+        (_X_FW, C172P_COWLING["firewall_half_width"].value),
+        (-490.0, 496.0),
+        (-130.0, 456.0),
+        (68.0, 392.0),
+        (102.6, 285.0),
+        (_X_NOSE, _R_COLLAR),
+    ),
+    # Vertical centerline of maximum half-breadth Z_mid(X): +12 mm (cowl split line) at firewall
+    # through mid-cowl, smoothly centering on crankshaft axis (Z = 0) at nose_x so the spinner
+    # collar is concentric with the Ø260.1 mm spinner opening.
+    "z_mid": (
+        (_X_FW, C172P_COWLING["cowl_split_z"].value),
+        (-450.0, C172P_COWLING["cowl_split_z"].value),
+        (-100.0, 10.0),
+        (55.0, 4.0),
+        (_X_NOSE, 0.0),
+    ),
+    # Cross-section superellipse exponents (upper/lower): squarer at firewall (3.00/3.05),
+    # smoothly circular (2.00/2.00) at the nosebowl spinner collar.
+    "n_upper": (
+        (_X_FW, 3.00),
+        (-350.0, 2.88),
+        (10.0, 2.45),
+        (_X_NOSE, 2.00),
+    ),
+    "n_lower": (
+        (_X_FW, 3.05),
+        (-350.0, 2.95),
+        (10.0, 2.55),
+        (_X_NOSE, 2.00),
+    ),
+}
+
+C172P_COWL_GUIDE_CLAIMS = {
+    "spinner_collar_radius": mm_claim("spinner_collar_radius", _R_COLLAR, EvidenceStatus.RECONSTRUCTED, f"Rolled nosebowl collar outer radius around Ø260.1 mm spinner opening; {_GUIDE_SRC}"),
+    "crown_nose_z": mm_claim("crown_nose_z", 140.0, EvidenceStatus.RECONSTRUCTED, f"Crown Z at nose_x (10 mm lip above spinner opening); {_GUIDE_SRC}"),
+    "keel_nose_z": mm_claim("keel_nose_z", -140.0, EvidenceStatus.RECONSTRUCTED, f"Keel Z at nose_x (10 mm lip below spinner opening, no flat bulkhead); {_GUIDE_SRC}"),
 }
 
 
-def nose_rolloff_stations(inset: float = 0.0) -> tuple[tuple[float, float, float, float, float, float], ...]:
-    """Stations through the nose-cap roll-off, from rolloff_start_x to the front face.
+def eval_bezier_2d(pts: tuple[tuple[float, float], ...], t: float) -> tuple[float, float]:
+    """Evaluate a 2D Bezier curve at parameter t in [0, 1]."""
+    from math import comb
 
-    The outer skin (inset 0) runs on quarter-ellipses x = x0 + R sin(t), v = v_face + (v0 - v_face) cos(t)
-    for each of half-width, top and bottom. With `inset` the same ellipses shrink by the inset on
-    both axes, so `cowl_section_face(station, inset)` of the returned stations lies a skin thickness
-    inside the outer surface everywhere, including where the roll-off faces forward (a plain radial
-    inset would thin the wall to nothing there).
-    """
-    from math import cos, pi, sin
-
-    nc = C172P_NOSE_CAP
-    x0 = nc["rolloff_start_x"].value
-    x_face = C172P_COWLING["nose_x"].value
-    a = _AFT_COWL_STATIONS[-1]
-    # Values at x0 on the straight run from the X = 0 station toward the old nose (354 -> 294 etc.)
-    hw0 = a[1] + (294.0 - a[1]) * x0 / x_face
-    top0 = a[2] + (168.0 - a[2]) * x0 / x_face
-    bot0 = a[3] + (-430.0 - a[3]) * x0 / x_face
-    face = (nc["face_half_width"].value, nc["face_top_z"].value, nc["face_bottom_z"].value)
-    n_face = (nc["face_n_upper"].value, nc["face_n_lower"].value)
-    steps = int(nc["rolloff_steps"].value)
-    split = C172P_COWLING["cowl_split_z"].value
-    out = []
-    for i in range(steps + 1):
-        t = 0.5 * pi * i / steps
-        x = x0 + (x_face - x0 - inset) * sin(t)
-        hw_in = face[0] + (hw0 - face[0] - inset) * cos(t)          # wanted (inset) half-width
-        up_in = face[1] + (top0 - face[1] - inset) * cos(t) - split  # wanted (inset) height above split
-        dn_in = split - face[2] + (face[2] - bot0 - inset) * cos(t)  # wanted (inset) depth below split
-        n_up = a[4] + (n_face[0] - a[4]) * i / steps
-        n_dn = a[5] + (n_face[1] - a[5]) * i / steps
-        # Undo the radial inset cowl_section_face applies, so the section lands on the ellipse.
-        out.append((x, hw_in + inset, split + up_in + inset, split - dn_in - inset, n_up, n_dn))
-    return tuple(out)
+    n = len(pts) - 1
+    x = 0.0
+    y = 0.0
+    om = 1.0 - t
+    for i, (px, py) in enumerate(pts):
+        b = comb(n, i) * (om ** (n - i)) * (t ** i)
+        x += b * px
+        y += b * py
+    return x, y
 
 
-C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = (
-    _AFT_COWL_STATIONS + nose_rolloff_stations()
-    if C172P_NOSE_CAP["rolloff_start_x"].value > 0.0
-    else _AFT_COWL_STATIONS
-)
+def eval_bezier_deriv_2d(pts: tuple[tuple[float, float], ...], t: float) -> tuple[float, float]:
+    """First derivative (dx/dt, dy/dt) of a 2D Bezier curve at parameter t in [0, 1]."""
+    from math import comb
+
+    n = len(pts) - 1
+    dx = 0.0
+    dy = 0.0
+    om = 1.0 - t
+    for i in range(n):
+        b = n * comb(n - 1, i) * (om ** (n - 1 - i)) * (t ** i)
+        dx += b * (pts[i + 1][0] - pts[i][0])
+        dy += b * (pts[i + 1][1] - pts[i][1])
+    return dx, dy
+
+
+def bezier_value_at_x(pts: tuple[tuple[float, float], ...], x_target: float) -> float:
+    """Invert strictly monotonic X(t) of a 2D Bezier guide curve to return Y at x_target."""
+    if x_target <= pts[0][0]:
+        return pts[0][1]
+    if x_target >= pts[-1][0]:
+        return pts[-1][1]
+    lo, hi = 0.0, 1.0
+    for _ in range(56):
+        mid = 0.5 * (lo + hi)
+        xm, _ = eval_bezier_2d(pts, mid)
+        if xm < x_target:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-8:
+            break
+    return eval_bezier_2d(pts, 0.5 * (lo + hi))[1]
+
+
+def eval_cowl_station_tuple(x: float) -> tuple[float, float, float, float, float, float]:
+    """Return (x, half_width, top_z, bottom_z, n_upper, n_lower) evaluated on the G2 guide curves."""
+    g = C172P_COWL_GUIDE_CURVES
+    return (
+        x,
+        bezier_value_at_x(g["half_width"], x),
+        bezier_value_at_x(g["crown"], x),
+        bezier_value_at_x(g["keel"], x),
+        bezier_value_at_x(g["n_upper"], x),
+        bezier_value_at_x(g["n_lower"], x),
+    )
+
+
+def _sample_cowl_stations() -> tuple[tuple[float, float, float, float, float, float], ...]:
+    """Ordered aft-to-forward OML station samples on the G2 guide curves, firewall to nose_x."""
+    xs_aft = (-790.0, -700.0, -610.0, -520.0, -430.0, -340.0, -250.0, -160.0, -80.0, -20.0, 20.0)
+    xs_nose = (45.0, 65.0, 80.0, 90.0, 96.5, 100.2, 102.0, _X_NOSE)
+    return tuple(eval_cowl_station_tuple(x) for x in (*xs_aft, *xs_nose))
+
+
+C172P_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] = _sample_cowl_stations()
 
 
 C172P_BLADE_STATIONS_EVIDENCE = (
@@ -369,12 +434,30 @@ C172P_EXHAUST = {
     "riser_od": in_claim("riser_od", 1.50, EvidenceStatus.RECONSTRUCTED, f"1754007/8/9/10-1 stainless exhaust riser tube OD 1.50 in ({_FIG70} items 10-13)"),
     "riser_wall": mm_claim("riser_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Exhaust riser stainless wall thickness ({_FIG70} items 10-13)"),
     "tailpipe_od": in_claim("tailpipe_od", 2.00, EvidenceStatus.RECONSTRUCTED, f"1754001 welded overboard exhaust tailpipe OD 2.00 in exiting lower cowl ({_FIG70} item 1, {_FIG68C} Sh. 1)"),
-    "tailpipe_exit_z": mm_claim("tailpipe_exit_z", -640.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe exit tip Z, about 100 mm below the lower cowl skin at the tailpipe hole (-538 mm with the provisional #71 belly drop) ({_FIG68C} item 21, N65107 starboard photo)"),
+    "tailpipe_protrusion_below_cowl": mm_claim("tailpipe_protrusion_below_cowl", 100.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe protrusion below the lower cowl outer skin at the tailpipe hole ({_FIG68C} item 21, N65107 & N2462E starboard photos)"),
     "tailpipe_y": mm_claim("tailpipe_y", -112.0, EvidenceStatus.RECONSTRUCTED, f"Overboard tailpipe root station on the starboard half of the muffler barrel ({_FIG68C} Sh. 1 item 21 starboard photo; N65107 lower cowl hole starboard of centre, Research_Photos id 1psvXaORc7k3NPSzWR2sC70b0Iri6O5YA)"),
     "tailpipe_root_x": mm_claim("tailpipe_root_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe root forward of the muffler barrel axis, so it clears the aft-and-down 0554001-9 hot-air collar beside it at the starboard end (#71); {_FIG68C} Sh. 1 item 21 shows the root on the underside, not its exact station"),
     "tailpipe_rake_x": mm_claim("tailpipe_rake_x", 25.0, EvidenceStatus.ILLUSTRATIVE, f"X offset of the tailpipe exit tip from the muffler centreline; equal to tailpipe_root_x, so the tailpipe drops vertically and the lower cowl lowers straight off it ({_FIG68C} Sh. 1 item 21 drops near-vertically)"),
     "slip_clamp_od": mm_claim("slip_clamp_od", 43.0, EvidenceStatus.RECONSTRUCTED, f"1555014-2 twin-half riser-to-muffler slip clamp OD ({_FIG70} item 14)"),
 }
+
+
+def _derive_tailpipe_exit_z() -> float:
+    tail_x = C172P_EXHAUST["muffler_x"].value + C172P_EXHAUST["tailpipe_rake_x"].value
+    tail_y = C172P_EXHAUST["tailpipe_y"].value
+    _, hw, _, bot, _, n_dn = eval_cowl_station_tuple(tail_x)
+    z_mid = bezier_value_at_x(C172P_COWL_GUIDE_CURVES["z_mid"], tail_x)
+    u = min(abs(tail_y) / max(hw, 10.0), 0.995)
+    cowl_z = z_mid - (z_mid - bot) * ((1.0 - u**n_dn) ** (1.0 / n_dn))
+    return round(cowl_z - C172P_EXHAUST["tailpipe_protrusion_below_cowl"].value, 1)
+
+
+C172P_EXHAUST["tailpipe_exit_z"] = mm_claim(
+    "tailpipe_exit_z",
+    _derive_tailpipe_exit_z(),
+    EvidenceStatus.DERIVED,
+    f"Derived from the G2 cowling lower skin at (muffler_x + tailpipe_rake_x, tailpipe_y) minus tailpipe_protrusion_below_cowl (100 mm) ({_FIG68C} item 21, N2462E & N65107 starboard photos)",
+)
 
 C172P_DUCTING = {
     "cold_hose_od": mm_claim("cold_hose_od", 79.0, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose OD mating 76 mm collars ({_FIG68C} item 68)"),
