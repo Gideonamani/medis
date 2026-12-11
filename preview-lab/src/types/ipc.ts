@@ -49,6 +49,8 @@ export interface IpcFigureItem {
   indent?: number;
   qtyPerAssy: number | 'AR';
   modeledOccurrences?: number;
+  /** One-assembly row whose nodes the exploded view deliberately separates (needs `notes`). */
+  explodeSeparated?: boolean;
   glbNodeIds: string[];
   modeled: boolean;
   status: IpcItemStatus;

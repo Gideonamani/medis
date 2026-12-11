@@ -8,7 +8,7 @@ import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
-import { getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
+import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { icons } from './icons.ts';
 
 function escapeHtml(text: string): string {
@@ -1232,7 +1232,7 @@ export class IpcViewerShell {
     const occLabel =
       this.occurrenceIndex >= 0
         ? `${this.occurrenceIndex + 1} / ${occCount}`
-        : `All (${occCount})`;
+        : `All ${occCount} shown`;
 
     bar.classList.remove('hidden');
     bar.innerHTML = `
@@ -1254,7 +1254,11 @@ export class IpcViewerShell {
             </div>
             <div class="ipc-sel-name">${escapeHtml(item.nomenclature)} · Qty/Assy: <strong>${escapeHtml(
               String(item.qtyPerAssy)
-            )}</strong></div>
+            )}</strong>${
+              item.modeled && describeShownInView(item)
+                ? ` · <strong>${escapeHtml(describeShownInView(item) ?? '')}</strong>`
+                : ''
+            }</div>
             ${item.notes ? `<div class="ipc-sel-note">${escapeHtml(item.notes)}</div>` : ''}
           </div>
         </div>
@@ -1344,7 +1348,7 @@ export class IpcViewerShell {
         const indentPad = (item.indent ?? 0) * 14;
         const occBadge =
           item.modeled && getSteppableOccurrenceCount(item) > 1
-            ? `<span class="ipc-occ-chip" title="${item.glbNodeIds.length} 3D nodes in this figure">×${item.glbNodeIds.length} 3D</span>`
+            ? `<span class="ipc-occ-chip" title="${getSteppableOccurrenceCount(item)} shown in this view (Qty/Assy ${escapeHtml(String(item.qtyPerAssy))})">×${getSteppableOccurrenceCount(item)} shown</span>`
             : '';
         const statusChip = item.modeled
           ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${escapeHtml(

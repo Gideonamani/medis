@@ -5,6 +5,19 @@
 - **Live Preview Lab Route:** `#/ipc/lycoming-o320-d2j/<figureId>`
 - **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-09 O-320-D2J 3D IPC Phase 1 (PR 36)`](https://drive.google.com/drive/folders/1RznRO72EcVnGV0Cav920uyh3_qACdJDy) (`1RznRO72EcVnGV0Cav920uyh3_qACdJDy`)
   - PDF Report: [`MEDIS_PR36_O320_D2J_3D_IPC_Phase1_Report.pdf`](https://drive.google.com/file/d/1mi5jo7k7ngAP7IfU8u32v0NyEMGTpxA4/view) (`1mi5jo7k7ngAP7IfU8u32v0NyEMGTpxA4`)
+  - Folders: `Notes/` (`1B8Fx87cW2ellMEhu6N1j_1CfN9pvFWGu`), `Renders/` (`1mt2dWn8nHQM1JDmQYDdrZsMYY3qN_4Nk`)
+  - Renders (Drive file IDs, from the PR #36 archive comment):
+
+    | File | Drive ID |
+    |---|---|
+    | `desktop_pilot1_shaded.png` | `1whYhOteRCFeuvBnpblgFmdn6muzBd7vy` |
+    | `desktop_pilot1_technical.png` | `1VBkQ8twspynD4Esi8rcxZ4bGJFV9xeM8` |
+    | `desktop_pilot2_shaded.png` | `1lDEEwXM-8F-vfmio6iyLJxMgyapwMFS4` |
+    | `desktop_pilot2_technical_context.png` | `11BbSVbOVu5bvY9SWBEJ-0yxF3RSw-xTW` |
+    | `mobile_pilot2_diagram.png` | `1xg2gRlw8A7bEylPtjTniGgJhNY4aFlBx` |
+    | `mobile_pilot2_table.png` | `1BwCF5LK6Z-tfxPLQJVc7cB2-g-p_Utkl` |
+
+    SHA-256 hashes are not recorded: the files were not available in this session to hash.
   - Renders folder: `1mt2dWn8nHQM1JDmQYDdrZsMYY3qN_4Nk` (6 desktop + mobile headless Chromium captures)
 
 > **Non-Airworthiness Educational Notice:** The copyrighted `PC-O-320-D2J` PDF remains private on Google Drive for internal engineering QA. All public 3D IPC views render 100% original MEDIS 3D and technical-line visuals paired with exact `PC-O-320-D2J` section/figure/page citations and Lycoming part-number crosswalks. Never use as a substitute for current FAA-approved manufacturer publications.
@@ -75,3 +88,13 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 | **`.loading-overlay.hidden` lacked `display: none` in `styles.css`**, causing the blurred overlay to intercept pointer events after GLB load. | `measured` (Playwright click timeout on `[data-ipc-toggle-style]`). | Always pair state-toggled overlays with explicit `display: none !important; pointer-events: none !important;` rules and verify real pointer clicks in headless browser QA—not just DOM presence. | Automated Playwright click tests on stage toolbar buttons after loading overlay hides. |
 | **Synchronous callout projection on `switchFigure()`** prevented a 1-frame empty callout state immediately after switching figures. | `measured` (Playwright evaluation right after `[data-ipc-next]` click). | Call `updateCalloutPositions()` synchronously at the end of `switchFigure()` in addition to the `SceneManager.onRender` hook. | Playwright assertion verifying `visible_balloons` and `.ipc-leader-line` counts match immediately after figure switch. |
 | **Systematic Drive QA archiving + design doc missed on initial PR open** and added in follow-up commits. | `documented` (`AGENTS.md` Principle 5 & Design Reflection). | Before opening any feature PR with visual QA renders, archive renders + summary PDF to `MEDIS/Working/<YYYY-MM-DD> <Task>/`, add a short design reflection in `docs/`, and link Drive IDs in the initial PR description. | Checklist item before `gh pr create`. |
+
+## PR #36 review fixes
+
+- Rows catalogued once (`modeledOccurrences: 1`, e.g. carburetor 61B26214) select, isolate and hide as a whole; no occurrence stepper. Rows with real instances step, labelled "N shown in this view" beside the catalogue `Qty/Assy` (Fig. 10-8: 6 shown, Qty/Assy 24).
+- One-assembly rows explode as one unit (checked by `validate-ipc.mjs`). The carburetor's seven nodes already shared one offset. The one exception is the connecting rod assembly (Fig. 7-1), whose cap is pulled 0.1 beyond the forging to show the bearing shells; it carries `explodeSeparated: true` and a note.
+
+| Decision / failure / finding | Evidence | Reusable practice | Where applied |
+|---|---|---|---|
+| Node count was used as the instance count, so one catalogued assembly looked like several parts. | `getSteppableOccurrenceCount` and its test | Count instances from the catalogue (`modeledOccurrences`), not from drawn nodes. | `preview-lab/src/ipc/ipc-occurrence.ts` |
+| An "explodes as a unit" rule found an exception (rod cap) that reading the data had missed. | `validate-ipc.mjs` failed on fig7-1 | Encode a catalogue rule in the validator and make exceptions explicit in the data. | `explodeSeparated` field |

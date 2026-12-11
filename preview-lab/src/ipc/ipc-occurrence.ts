@@ -12,3 +12,15 @@ export function getSteppableOccurrenceCount(
   if (item.modeledOccurrences !== undefined && item.modeledOccurrences <= 1) return 1;
   return Math.max(1, nodes);
 }
+
+/**
+ * Text for "how many of this row are drawn here", kept apart from the catalogue quantity.
+ * Returns null when the view shows exactly the catalogued quantity (or the quantity is "AR").
+ */
+export function describeShownInView(
+  item: Pick<IpcFigureItem, 'glbNodeIds' | 'modeledOccurrences' | 'qtyPerAssy'>
+): string | null {
+  const shown = getSteppableOccurrenceCount(item);
+  if (typeof item.qtyPerAssy === 'number' && shown === item.qtyPerAssy) return null;
+  return `${shown} shown in this view`;
+}

@@ -200,6 +200,7 @@
             "minimum": 0,
             "description": "Number of physical occurrences modeled in this figure (defaults to glbNodeIds.length; set explicitly when one assembly spans multiple child solids)."
           },
+          "explodeSeparated": { "type": "boolean", "description": "true when the exploded view deliberately pulls the nodes of this one-assembly row apart (e.g. a bolted cap, to expose parts between); requires a note." },
           "glbNodeIds": {
             "type": "array",
             "uniqueItems": true,

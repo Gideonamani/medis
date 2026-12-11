@@ -236,6 +236,21 @@ export function validateIpcFigures(options = {}) {
       }
     }
 
+    // A row catalogued once (modeledOccurrences: 1) is one assembly: its nodes explode as one unit.
+    if (Array.isArray(fig.items) && fig.explodeOffsets && typeof fig.explodeOffsets === 'object') {
+      for (const item of fig.items) {
+        if (item?.modeledOccurrences !== 1 || !Array.isArray(item.glbNodeIds)) continue;
+        if (item.explodeSeparated === true) {
+          if (!item.notes) errors.push(`${pfx}: item ${item.id} sets explodeSeparated but has no notes explaining why`);
+          continue;
+        }
+        const keys = new Set(item.glbNodeIds.map((id) => JSON.stringify(fig.explodeOffsets[id] ?? null)));
+        if (keys.size > 1) {
+          errors.push(`${pfx}: item ${item.id} is one assembly (modeledOccurrences: 1) but its glbNodeIds have different explodeOffsets`);
+        }
+      }
+    }
+
     // figureScope
     const stationScale = fig.figureScope?.stationScale ?? 1;
     if (!Number.isInteger(stationScale) || stationScale < 1) {
