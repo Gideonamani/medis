@@ -79,8 +79,10 @@ def _build_oil_cooler_hoses() -> list[bd.Solid]:
 
     # Engine 21A21533-05 accessory housing oil-cooler bosses (families/lycoming_parallel_valve/accessory_housing.py)
     x_acc = D2J_I.X_ACCESSORY_BACK  # -560.0 mm
-    ret_boss = bd.Vector(x_acc - 6.5, +76.0, +72.0)   # upper-left oil cooler return boss
-    sup_boss = bd.Vector(x_acc - 8.5, -89.0, -66.0)   # lower-right oil cooler supply boss
+    ret_yz, _, ret_projection = D2J_I.OIL_COOLER_PORTS["Return"]
+    sup_yz, _, sup_projection = D2J_I.OIL_COOLER_PORTS["Supply"]
+    ret_boss = bd.Vector(x_acc - ret_projection, *ret_yz)
+    sup_boss = bd.Vector(x_acc - sup_projection, *sup_yz)
 
     # Engine-side MS20822-8 fittings (13.2 mm AN-8 shank clears Slick 4251 right pilot adapter at Z_min=-59.0)
     ret_fit = C.cyl_x(ret_boss.X - 20.0, ret_boss.X - 0.5, 13.2, ret_boss.Y, ret_boss.Z)

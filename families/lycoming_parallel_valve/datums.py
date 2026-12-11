@@ -20,6 +20,14 @@ from core.engine_interface import (
 )
 
 
+# Current rear-housing cooler bosses. Each entry gives (Y, Z), bore diameter,
+# and projection aft from the housing back plane, in engine millimetres.
+OIL_COOLER_PORTS = {
+    "Supply": ((-89.0, -66.0), 10.0, 8.5),
+    "Return": ((76.0, 72.0), 11.0, 6.5),
+}
+
+
 @dataclass(frozen=True)
 class Lycoming4CylDatums:
     """Complete mating-datum skeleton for a Lycoming parallel-valve 4-cylinder engine."""

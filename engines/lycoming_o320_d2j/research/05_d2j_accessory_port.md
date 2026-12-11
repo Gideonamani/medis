@@ -1,13 +1,14 @@
 # O-320-D2J accessory port from former Issue 37
 
-Scope covers the LW-18402-2 case sidewall filler and ALX-8403 installation, plus the serial 17274010 cooler circuit. The port starts at MEDIS main `a21d446`. [MEDIS PR #18](https://github.com/Gideonamani/medis/pull/18) is the baseline for the drainbacks, KA12, harness and incremental assembly audit.
+Scope covers both redesigned LW-18402-2 crankcase halves, the 21A21533-05 accessory housing and 73818 gasket, the sidewall filler and ALX-8403 installation, and the serial 17274010 cooler circuit. The port starts at MEDIS main `a21d446`. [MEDIS PR #18](https://github.com/Gideonamani/medis/pull/18) is the baseline for the drainbacks, KA12, harness and incremental assembly audit.
 
 ## Source recovery
 
-The former `codex/issue-7-d2j-closeout` branch and `8125e13` commit did not resolve locally or on GitHub. The archived MEDIS bundles list older main and CI refs. The fallback packages carry exchange geometry, render checkpoints, measurements and some routing utilities. They omit the original parametric case boss and alternator builders, the complete cooler generator and the oil-state baking source.
+The former `codex/issue-7-d2j-closeout` branch and `8125e13` commit did not resolve locally or on GitHub. The archived MEDIS bundles list older main and CI refs. The earlier private Issue 37 branch resolves at [e971bd2](https://github.com/Gideonamani/lycoming-io320-ttc/commit/e971bd2), with parametric builders for both redesigned crankcase halves and the accessory housing, the corrected 73818 gasket and the original source traces. The later fallback packages carry exchange geometry, render checkpoints, measurements and some routing utilities. They omit the final blended filler and alternator builders, the complete late cooler generator and the oil-state baker.
 
 | Evidence | Modeling use |
 | --- | --- |
+| [Corrected datum study](https://drive.google.com/file/d/1vcSi90Jyy8EEBlTgs6h2fg1aUaL_M3kQ/view), `d2j-rear-casting-rebuild.step`, `dowel-orientation-audit.json` | Six-solid reference assembly, Type 1 through-bores and counterbores, gasket handedness, rear bolt openings and housing register locations. Dowel seats are unresolved. |
 | [Closeout CAD and checks](https://drive.google.com/file/d/1C2CPwE6UgzIM8t0i_9pC2r7Auq5QENwT/view), `case-guide-exit-r1.2.step`, `wall/filler-wall-checks.json` | Recover turned boss stations, counterbore and 1.2 mm guide runout. Reference the prior wall and mount-relief checks. |
 | [Revised filler study](https://drive.google.com/file/d/1Kb4IIWR_aiqcZS1OLsCwH1CuAW487OIq/view), `d2j-revised-filler-installed.glb`, `d2j-revised-filler-checks.json` | Recover the 58°/58° orientation, short-tube geometry and full-size withdrawal allowance. Earlier orientation and long-tube tests remain archived. |
 | [Refined routing and oil states](https://drive.google.com/file/d/1c2fSN2Yjcp8uKWVUUDExbwrboLcoHyg_/view), `alt-repro/alternator-bracket-fit.glb` | Recover bracket shoe and eye extents, the link pose, the trial hose controls and the intended hot and cold flow sequences. |
@@ -20,3 +21,15 @@ The old filler was already visible in a C172P audit as an imported proxy, while 
 ## Review record
 
 The [dated Drive gallery](https://drive.google.com/drive/folders/1sAkk9eFxaVVB0-MYXMY6EINkWZdcD2zv) holds this port's checkpoints. [Earlier iterations](https://drive.google.com/drive/folders/1Io-J6odWopKNO8HlQQDppC6z04az6jxw) remain in their source archive. [Archived CI results](https://drive.google.com/file/d/1WtHZ3SmzUTKpxY3PTVZYd1sdzQUDyBCd/view) record 18/18 on the former branch.
+
+## Full casting swap
+
+The D2J crankcase builder now substitutes the archived Type 1 rear stock for both halves, cuts each ear from its own face, and leaves the corrected gasket land in the rear pocket tools. The 21A21533-05 uses the recovered drafted shell, sump foot, asymmetric gasket and projected register centers. The existing pump, drive, and external covers still come from the family builder. The D2J sump and the four drain-tube routes retain the current PR #18 design. The magneto tower lead-out points follow the relocated magnetos. The downstream harness waypoints, 4L heat-margin route, KA12 cable and incremental assembly audit retain their existing designs.
+
+The rear pads for the cooler are at (-558.65, -25, -13) mm supply and (-558.65, 90, 116) mm return. The archived casting has solid trial lands. Thread, drilling, engagement, and final fitting clocking remain open. Couplings in the fit study seat on the outer lands as envelopes. The photographed reliefs on the 73818 are retained on the gasket. Their mating dowel coordinates or socket depth require a matched specimen.
+
+The C172P truss still uses its current modeled mount stations. The rebuilt case has independently reconstructed facet and bore datums. Confirm the stock isolator stack and relative mount axis alignment under [MEDIS #7](https://github.com/Gideonamani/medis/issues/7). Keep installed routing and tool access under [#8](https://github.com/Gideonamani/medis/issues/8) and independently check both teardown directions under [#11](https://github.com/Gideonamani/medis/issues/11).
+
+## Engine-core substitution
+
+A shared engine frame and fixed airframe model make this tractable as a parameterized integration. The substitution changes the Type 1 face locations, the magneto registers, the rear gasket and bosses, and the cooler fittings. The firewall, cowl, propeller axis and exhaust routing constrain what can be reused. Reuse is highest for variants with the same mount pattern, flange location and service interfaces. A core with a different mount type or sump, induction or accessory-port arrangement needs a new installation configuration for those systems and a fresh clearance, access and teardown pass.

@@ -67,7 +67,7 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("magnetos", r"^Slick_4251_(left|right)_distributor_housing$", 2, "Dual Slick 4251 magnetos"),
     BomRule("alternator_frames", r"^C172P_28V_alternator_(drive|rear)_end_casting$", 2, "ALX-8403 front/rear castings"),
     BomRule("alternator_fan_pulley_belt", r"^C172P_(28V_alternator_external_cooling_fan|28V_alternator_v_belt_pulley_study|alternator_belt)$", 3, "Fan, pulley & V-belt"),
-    BomRule("oil_filler_dipstick", r"^75736_Oil_(filler_tube|dipstick_cap)$", 2, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
+    BomRule("oil_filler_dipstick", r"^(56C23075_Oil_filler_tube|72059_Oil_filler_gasket|74065_Oil_gage_seal|LW-14798_Oil_level_gage)$", 4, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
     BomRule("oil_filter", r"(oil_filter|spin_on_canister)", 2, "PC-O-320-D2J Fig. 16 oil filter"),
     BomRule("breather", r"breather_draft_elbow", 1, "Crankcase breather elbow"),
     BomRule("intake_runners", r"^D2J_induction_pipe_cyl_[1-4]$", 4, "4x 74084 intake pipes"),
@@ -116,7 +116,7 @@ def o320_subsystem(name: str) -> str:
         return "harness"
     if low.startswith("support_"):
         return "harness_support"
-    if low.startswith("75736_"):
+    if low.startswith(("56c23075_", "72059_", "74065_", "lw-14798_")):
         return "oil_filler"
     if "filter" in low or "canister" in low or "77852" in low or "53e22144" in low or "76510" in low:
         return "oil_filter"
@@ -141,7 +141,7 @@ def build_o320_contact_rules() -> list[PairContactRule]:
         PairContactRule("Alt aft bracket <-> ALX rear frame", r"C172P_alternator_aft_bracket", r"C172P_28V_alternator_rear_end_casting", 2.5),
         PairContactRule("Alt adj link <-> crankcase", r"C172P_alternator_adjusting_link", r"Crankcase_Right", 4.0),
         PairContactRule("Alt adj link <-> ALX drive frame", r"C172P_alternator_adjusting_link", r"C172P_28V_alternator_drive_end_casting", 3.0),
-        PairContactRule("Oil filler tube <-> crankcase", r"75736_Oil_filler_tube", r"Crankcase_Left", 2.5),
+        PairContactRule("Oil filler tube <-> crankcase", r"56C23075_Oil_filler_tube", r"Crankcase_Right", 2.5),
         PairContactRule("Top R harness stay <-> crankcase", r"Support_R_top_bracket_stay", r"Crankcase_Right", 2.5),
         PairContactRule("Top L harness stay <-> crankcase", r"Support_L_top_bracket_stay", r"Crankcase_Left", 2.5),
         PairContactRule("Lower R harness stay <-> crankcase", r"Support_R_lower_bracket_stay", r"Crankcase_Right", 2.5),
@@ -226,7 +226,7 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
     ),
     JunctionZone(
         "5. Standalone Harness Clamps, Oil Filler & Rear Acc Housing",
-        "Engine-grounded Adel stays bolted to crankcase, 75736 oil filler, 77852 filter, Slick 4251s",
+        "Engine-grounded Adel stays bolted to crankcase, 56C23075 oil filler, 77852 filter, Slick 4251s",
         center_mm=(-505.0, 60.0, 45.0),
         radius_mm=210.0,
         camera="148:24",

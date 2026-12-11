@@ -7,18 +7,26 @@ governor-drive pad cover) and `73818` gasket.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import build123d as bd
 from cad import model
 from cad.build123d import memo
 
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
+from engines.lycoming_o320_d2j.subassemblies.oil_sump_lw10828 import sump_components
+from engines.lycoming_o320_d2j.subassemblies.rear_casting import make_housing_casting
 from families.lycoming_parallel_valve.accessory_housing import build_accessory_housing_components
 
 
 @memo
 def accessory_housing_components():
-    return build_accessory_housing_components(I.DATUMS, S, options=I.ACCESSORY_HOUSING_OPTIONS)
+    _, sump_gasket, *_ = sump_components()
+    datums = replace(I.DATUMS, magneto_mounts_yzc=I.MAGNETO_MOUNTS_YZC)
+    return build_accessory_housing_components(
+        datums, S, options=I.ACCESSORY_HOUSING_OPTIONS, casting=make_housing_casting(sump_gasket),
+    )
 
 
 @model
