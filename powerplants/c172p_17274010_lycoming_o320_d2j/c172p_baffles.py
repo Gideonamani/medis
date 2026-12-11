@@ -420,16 +420,14 @@ def _build_aft_rh() -> list[bd.Solid]:
     win_h = H.OIL_COOLER_H - 2.0 * H.OIL_COOLER_WINDOW_MARGIN - 14.0
     oc_plane = bd.Plane((x - t - 4.0, 0.5 * (win_y_in + win_y_out), zc), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
     oc_window = bd.extrude(oc_plane * bd.RectangleRounded(win_w, win_h, 8.0), amount=t + 8.0)
-    # Inboard grommet hole MS35489-18 (oil pressure / breather line)
-    grommet_cut = C.cyl_x(x - t - 4.0, x + 4.0, 22.0, -198.0, 132.0)
+    # Inboard MS35489-18 grommet: the RH bank's two upper ignition leads (cyl 1, 3) pass through it (#40)
+    grommet_cut, grommet = _rear_grommet(-1, x, t)
     # Clearance cutout around the crankcase top boss that reaches this plane at Y -157..-170, Z 135..149.
     # The boss then slopes away aft-inboard just behind the sheet; closest approach is 1.4 mm at (Y -151, Z 153).
     # (and stands just aft of it out to Y=-154.6, Z=151), with >=2 mm all round
     boss_plane = bd.Plane((x - t - 4.0, -163.5, 142.0), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
     boss_cut = bd.extrude(boss_plane * bd.RectangleRounded(27.0, 28.0, 6.0), amount=t + 8.0)
-    # #70: two-lead ignition-harness pass-through; the LW-M-2375 cable plates clamp it (harness_routes.PASSAGES)
-    harness_cut = _harness_passage_cut(-1, x, t)
-    sheet = sheet.cut(oc_window, grommet_cut, boss_cut, harness_cut)
+    sheet = sheet.cut(oc_window, grommet_cut, boss_cut)
 
     # Upper cowl seal 0555310-3 contoured to analytic upper cowl inner skin, notched for 0552010-47 crown stiffener
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
@@ -437,12 +435,6 @@ def _build_aft_rh() -> list[bd.Solid]:
     stiff_notch_rh = bd.Pos(x - t - st / 2.0, -115.0, H.cowl_upper_z(x, -115.0, inset=H.COWL_SKIN_T) - 7.0) * bd.Box(st + 6.0, 9.0, 18.0)
     seal = _extrude_yz_polygon(x - t - st - 0.2, st, seal_top + seal_bot).cut(stiff_notch_rh)
 
-    grommet = C.cyl_x(x - t - 2.0, x + 2.0, 28.0, -198.0, 132.0).cut(
-        C.cyl_x(x - t - 3.0, x + 3.0, 17.0, -198.0, 132.0),
-        C.cyl_x(x - t - 0.1, x + 0.1, 30.0, -198.0, 132.0).cut(
-            C.cyl_x(x - t - 0.5, x + 0.5, 21.6, -198.0, 132.0)
-        ),
-    )
     return [
         styled(sheet, "0555309-1_Baffle_Rear_Vertical_RH", BAFFLE_ALUMINUM),
         styled(seal, "0555310-3_Seal_Rear_RH_Upper", BAFFLE_SEAL),
@@ -450,13 +442,35 @@ def _build_aft_rh() -> list[bd.Solid]:
     ]
 
 
-def _harness_passage_cut(bank: int, x: float, t: float) -> bd.Solid:
-    """Hole for the bank's two upper ignition leads (O-320-D2J harness_routes.PASSAGES, #70)."""
+# (y, z) of the MS35489-18 grommet in each rear vertical baffle, by bank sign (`reconstructed`, Fig. 71B: RH inboard
+# above the 8406R cooler, LH outboard of the accessory housing crown). The bank's two upper ignition leads pass
+# through it (#40); O-320-D2J harness_routes.PASSAGES carries the same centres.
+REAR_GROMMET_YZ = {-1: (-198.0, 132.0), 1: (215.0, 142.0)}
+GROMMET_ID = B["ms35489_18_id"].value
+GROMMET_OD = B["ms35489_18_od"].value
+GROMMET_GROOVE_D = B["ms35489_18_groove_d"].value
+
+
+def _rear_grommet(bank: int, x: float, t: float) -> tuple[bd.Solid, bd.Solid]:
+    """(sheet hole, grommet) of the MS35489-18 in a rear vertical baffle whose forward face is at `x`.
+
+    The hole is the grommet's groove diameter. The grommet's flanges (OD) stand 2 mm proud of each face of the
+    sheet; its groove is 0.1 mm wider than the sheet each side and 0.2 mm smaller in radius than the hole, so it
+    has no solid overlap with the sheet.
+    """
     from engines.lycoming_o320_d2j import harness_routes as HR
 
-    px, y, z = HR.PASSAGES[bank]
-    assert abs(px - (x - t)) < 0.05, (px, x - t)
-    return C.cyl_x(x - t - 4.0, x + 4.0, HR.PASSAGE_HOLE_D, y, z)
+    y, z = REAR_GROMMET_YZ[bank]
+    px, py, pz = HR.PASSAGES[bank]
+    assert abs(px - (x - t)) < 0.05 and abs(py - y) < 0.05 and abs(pz - z) < 0.05, (HR.PASSAGES[bank], x - t, y, z)
+    hole = C.cyl_x(x - t - 4.0, x + 4.0, GROMMET_GROOVE_D, y, z)
+    grommet = C.cyl_x(x - t - 2.0, x + 2.0, GROMMET_OD, y, z).cut(
+        C.cyl_x(x - t - 3.0, x + 3.0, GROMMET_ID, y, z),
+        C.cyl_x(x - t - 0.1, x + 0.1, GROMMET_OD + 2.0, y, z).cut(
+            C.cyl_x(x - t - 0.5, x + 0.5, GROMMET_GROOVE_D - 0.4, y, z)
+        ),
+    )
+    return hole, grommet
 
 
 @memo
@@ -482,9 +496,10 @@ def _build_aft_lh() -> list[bd.Solid]:
     ]
     sheet = _extrude_yz_polygon(x - t, t, poly)
 
-    # Breather/blast pass-through grommet MS35489-18 matching AF0555211-9, plus authentic
-    # inboard semicircular relief cutout around the upper-left Type 1 dynafocal mount ear & Lord J-9613-49 cup
-    grommet_cut = C.cyl_x(x - t - 4.0, x + 4.0, 24.0, 215.0, 142.0)
+    # MS35489-18 grommet matching AF0555211-9: the LH bank's two upper ignition leads (cyl 2, 4) pass through it
+    # (#40). Plus the inboard semicircular relief cutout around the upper-left Type 1 dynafocal mount ear and
+    # Lord J-9613-49 cup.
+    grommet_cut, grommet = _rear_grommet(1, x, t)
     ul_ear = D2J_I.dynafocal_ear(+1, True)
     ear_relief = C.cyl_along(
         bd.Vector(*ul_ear.point_along(-10.0)),
@@ -495,21 +510,13 @@ def _build_aft_lh() -> list[bd.Solid]:
     # so the 0555309 collar draws from the pressurised plenum above the cylinders.
     tk_face, tk_axis, tk_bore = H.fresh_takeoff_face()
     takeoff_hole = C.cyl_along(tk_face - tk_axis * (t / max(abs(tk_axis.X), 1e-6) + 40.0), tk_face + tk_axis * 20.0, tk_bore)
-    # #70: two-lead ignition-harness pass-through; the LW-M-2375 cable plates clamp it (harness_routes.PASSAGES)
-    harness_cut = _harness_passage_cut(1, x, t)
-    sheet = sheet.cut(grommet_cut, ear_relief, takeoff_hole, harness_cut)
+    sheet = sheet.cut(grommet_cut, ear_relief, takeoff_hole)
 
     seal_top = [(y, H.cowl_upper_z(x, y, inset=inset_seal)) for y in ys]
     seal_bot = [(y, H.cowl_upper_z(x, y, inset=inset_metal) - STRIP_W) for y in reversed(ys)]
     stiff_notch_lh = bd.Pos(x - t - st / 2.0, 115.0, H.cowl_upper_z(x, 115.0, inset=H.COWL_SKIN_T) - 7.0) * bd.Box(st + 6.0, 9.0, 18.0)
     seal = _extrude_yz_polygon(x - t - st - 0.2, st, seal_top + seal_bot).cut(stiff_notch_lh)
 
-    grommet = C.cyl_x(x - t - 2.0, x + 2.0, 30.0, 215.0, 142.0).cut(
-        C.cyl_x(x - t - 3.0, x + 3.0, 18.0, 215.0, 142.0),
-        C.cyl_x(x - t - 0.1, x + 0.1, 32.0, 215.0, 142.0).cut(
-            C.cyl_x(x - t - 0.5, x + 0.5, 23.6, 215.0, 142.0)
-        ),
-    )
     return [
         styled(sheet, "0555211-9_Baffle_Rear_Vertical_LH", BAFFLE_ALUMINUM),
         styled(seal, "0555211-10_Seal_Rear_LH_Upper", BAFFLE_SEAL),

@@ -3,9 +3,9 @@
 
 The leads follow the standard Lycoming wiring diagram (60297-30 Fig. 5-1; 60294-7 Fig. 4-7): each magneto's
 upper leads stay on its own bank and its lower leads cross behind the magnetos to the other bank. The upper
-leads reach the upper plugs through a two-lead pass-through in each rear vertical baffle, whose position this
-study chooses (the rear baffles are left out of the grid and the pass-through goes where the route crosses
-the sheet).
+leads reach the upper plugs through the MS35489-18 grommet in each rear vertical baffle (#40): both leads of a bank
+run straight through it and fan out either side (`harness_routes.passage_points`). `--explore-baffles` leaves the
+rear baffles out of the grid and reports where free routes cross the sheets.
 
 Method (`core/routing/passage.py`): the installation's surfaces, harness excluded, are sampled into a voxel
 clearance grid. Each lead is routed in turn with A*, from the magneto tower (leaving aft, straight) to the
@@ -301,19 +301,21 @@ def main() -> int:
         for t in tags:
             if t[1] == "U":
                 runs[t] = tuple(np.asarray(tuple(v), float) for v in HR.passage_points(int(t[0])))
-                legs[t].append(runs[t])
+                legs[t].extend(zip(runs[t][:-1], runs[t][1:]))
     for tag in tags:
         number, upper = int(tag[0]), tag[1] == "U"
         name = f"cyl_{number}_{'upper' if upper else 'lower'}"
         start, end, straight_end = ports[tag]
         others = [seg for t, ls in legs.items() if t != tag for seg in ls]
         if tag in runs:
-            pa, pf = runs[tag]
-            run = float(np.linalg.norm(pf - pa))
-            # leg 1: tower -> the aft point pa, then straight through the sheet to pf; leg 2: pf -> plug
-            p1, m1, c1 = route_lead(grid, start, Port(tuple(pf), (-1.0, 0.0, 0.0)), od, HR.TOWER_LEAD_OUT, run, others)
-            p2, m2, c2 = route_lead(grid, Port(tuple(pa), (1.0, 0.0, 0.0)), end, od, run, straight_end, others)
-            pts, m, clear = (None, None, None) if p1 is None or p2 is None else (p1 + p2[2:], min(m1, m2), min(c1, c2))
+            oa, ia, i_f, of = runs[tag]
+            # leg 1: tower -> the aft fan point oa, then in to ia; straight through the grommet to i_f;
+            # leg 2: out to the forward fan point of, then -> plug
+            p1, m1, c1 = route_lead(grid, start, Port(tuple(ia), tuple((oa - ia) / np.linalg.norm(oa - ia))), od,
+                                    HR.TOWER_LEAD_OUT, float(np.linalg.norm(oa - ia)), others)
+            p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))), end, od,
+                                    float(np.linalg.norm(of - i_f)), straight_end, others)
+            pts, m, clear = (None, None, None) if p1 is None or p2 is None else (p1 + p2, min(m1, m2), min(c1, c2))
         else:
             pts, m, clear = route_lead(grid, start, end, od, HR.TOWER_LEAD_OUT, straight_end, others)
         if pts is None:

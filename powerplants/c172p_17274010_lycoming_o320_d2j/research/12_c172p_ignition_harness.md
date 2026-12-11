@@ -9,8 +9,7 @@
   - Eight leads, swept from the distributor tower to the plug terminal.
   - The lower terminal elbows and the B-nuts.
   - Four single-wire loop clamps on stays to the crankcase. These replace the old Adel brackets at X −488.
-  - Four LW-M-2375 two-wire cable plates where the upper leads pass the rear vertical baffles.
-  - 22 mm holes cut in those baffle sheets.
+  - The upper leads pass the rear vertical baffles through the MS35489-18 grommet already in each sheet (#40).
 - **Not in scope.**
   - The magneto internals.
   - Lead lengths as part numbers. The lengths are only what the routes measure.
@@ -35,9 +34,10 @@ The engine-line drawing that comes with the attaching bag is not available. It i
 | Magneto ↔ plug assignment | Upper leads go to their own bank; lower leads cross behind the magnetos | `documented` | 60297-30 Fig. 5-1 / 60294-7 Fig. 4-7 | `engine.ignition_pickup`. The owner chose the standard diagram on 2026-12-08. |
 | Lead OD `harness_lead_od` | 6.2 mm | `illustrative` | L-1318H §0.3: 5 mm wire, plus braid and jacket | Part 2 harness matrix |
 | Bend radius `harness_bend_r` | 18 mm centreline | `illustrative` | L-1318H §0.3.1, "tight bending radii", no number given | Router finalize pass; filleted sweep |
-| Baffle passage hole `harness_passage_hole_d` | 22 mm | `illustrative` | PC-O-320-D2J Fig. 21, LW-M-2375 plate. The hole size is not given. | Exact check: lead ↔ baffle sheet clear |
-| Passage stations `PASSAGES` | RH (−457.6, −270.0, 150.0), LH (−515.6, 238.0, 101.0) | `derived` | Router `--explore-baffles` (sheet crossings of the free routes) | `_harness_passage_cut` asserts the station lies on the sheet |
-| Lead routes `ROUTES` | 8 polylines, 437–757 mm | `derived` | `scripts/study_c172p_ignition_harness.py`: 2 mm grid, 4 mm search margin, straightened at 1.5 mm | Grid evaluation, exact OCCT check, Part 2 check |
+| Baffle grommet MS35489-18 | 5/8 in ID, 1-1/2 in OD, 1-1/4 in groove (panel hole) | `documented` | MS35489 dimension table (vendor listing); C172P spec `ms35489_18_*` | Part 2 harness matrix: leads ↔ grommet and sheet |
+| Passage stations `PASSAGES` | RH (−457.6, −198.0, 132.0), LH (−515.6, 215.0, 142.0) | `reconstructed` | The grommet centres in `c172p_baffles.REAR_GROMMET_YZ` (Fig. 71B) | `_rear_grommet` asserts the station is the grommet centre on the sheet |
+| Lead spacing through a grommet `LEAD_PITCH` | 7.4 mm, one lead above the other; they fan to 14 mm 16 mm each side of the sheet | `derived` / `illustrative` | Lead OD + 1.2 mm, leaving 1.15 mm to the 15.9 mm ID | `passage_points`; Part 2 harness matrix |
+| Lead routes `ROUTES` | 8 polylines; the upper leads, re-routed through the grommets on 2026-12-11 (#40), are 452–637 mm | `derived` | `scripts/study_c172p_ignition_harness.py`: 2 mm grid, 4 mm search margin, straightened at 1.5 mm | Grid evaluation, exact OCCT check, Part 2 check |
 | Lower elbow directions `ELBOW_AXIS_DEG` | 1: 135°, 2: 270°, 3: 45°, 4: 292.5° | `derived` | The clearest of 16 directions at each plug | Elbows clear everything except drain tube 3 (#77 family) |
 | Clip stations `CLIPS` | R/L top and lower | `reconstructed` | The bag holds 4 single-wire clips. The stations were picked where the lead has ≥ 4.8 mm clearance and a short stay to the case. | `check_o320_full_assembly.py`: stays touch Crankcase_Right/Left |
 | Tower lead-out | 28 mm | `derived` | Clears the cap face at X −646 | Router start-point clearance |
@@ -47,7 +47,7 @@ The engine-line drawing that comes with the attaching bag is not available. It i
 - **Tower end.** The lead starts on the distributor tower axis, at the pickup from `engine.ignition_pickup`. The start tangent is −X.
 - **Upper plug end.** The B-nut seats on the plug terminal. The lead ends on the approach axis.
 - **Lower plug end.** The lead runs into the elbow, and the elbow sits on the plug.
-- **Baffle passage.** The cable plates sit 0.05 mm off each face of the 1.6 mm sheet. The two leads are 9.2 mm apart in Z: the front-cylinder lead is above and the rear-cylinder lead is below.
+- **Baffle passage.** The two upper leads of a bank pass straight through the MS35489-18 grommet in the rear vertical baffle, 7.4 mm apart in Z: the front-cylinder lead is above and the rear-cylinder lead is below. The grommet's groove sits in a 31.75 mm hole in the 1.6 mm sheet. The LW-M-2375 cable plates in the attaching bag are no longer modelled at the baffle; where they go is open until the bag's line drawing is found.
 
 ## Readiness and handoff
 
@@ -120,6 +120,6 @@ Run on branch `claude/issue15-drain-tubes-ka12` (PR #18), against the installati
 | --- | --- | --- | --- |
 | The harness had been carried over from the PA-30, and no check covered it against the mount, baffles, drain tubes or magnetos. The old upper leads passed straight through the rear baffle sheets. | The old route evaluation, and the explore run with no rear baffles | A part with no interference matrix is not checked. Give every flexible line a matrix against everything near it before calling its route done. | Part 2 harness matrix; `exact_harness` scratch check |
 | Routing the leads one at a time let each new lead cross a lead already routed, or the fixed tower leg of a lead not yet routed. | First routing pass | Route several flexible lines in sequence. Reserve the fixed end legs of every line first, and add each routed line as an obstacle. | `study_c172p_ignition_harness.py` (`fixed_legs`, `add_tube`) |
-| The real harness crosses the baffles through cable plates. Treating the sheets as walls left no route. | `--explore-baffles` sheet crossings, and LW-M-2375 in the bag | When the router finds no path, map where the free path crosses a thin part. Then look for the hardware a real installation uses there, before moving parts. | `PASSAGES` + `_harness_passage_cut` |
+| Treating the rear baffle sheets as walls left no route, so new holes with LW-M-2375 cable plates were cut where the free routes crossed. Each sheet already carried an MS35489-18 grommet that nothing passed through, and the leads now use it (#40). | `--explore-baffles` sheet crossings; issue #40 | When the router finds no path, map where the free path crosses a thin part. Then look first for a hole or grommet the real part already has there, before adding new hardware or moving parts. | `PASSAGES` + `_rear_grommet` |
 | A* on the full 2 mm grid took about 6 min per lead. | Logs | Search on a 2× coarse grid, then shortcut and check on the fine grid. | `route_lead` in the study script (coarse A*, fine shortcut) |
 | A cited publication (D2065 §11A-8) had never been read, and it decided the topology. | Drive copy ends before §11A | Before a citation decides a design, open it and record the page. Otherwise mark it unresolved and fall back to a document that was inspected. | Dossier sources table |

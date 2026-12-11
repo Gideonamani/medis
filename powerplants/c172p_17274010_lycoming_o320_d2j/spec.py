@@ -44,6 +44,11 @@ C172P_BAFFLES = {
     "seal_height": mm_claim("seal_height", 24.0, EvidenceStatus.ILLUSTRATIVE, "Silicone cowl seal protrusion beyond the metal baffle lip; Fig. 71B seals, height not dimensioned"),
     "seal_clearance": mm_claim("seal_clearance", 3.2, EvidenceStatus.ILLUSTRATIVE, "Modelled air gap between seal edge and cowl inner skin (real seals lie against the skin under plenum pressure)"),
     "starter_seal_id": mm_claim("starter_seal_id", 82.0, EvidenceStatus.DERIVED, "0555259-6 rubber starter collar ID clearing Electro MZ-6222 Ø78 mm motor can by 2 mm radially"),
+    # MS35489-18 rubber grommet in each rear vertical baffle (Fig. 71B: 0555309-1 RH, 0555211-9 LH). The two upper
+    # ignition leads of each bank pass through it (issue #40); the sheet hole is the groove diameter.
+    "ms35489_18_id": in_claim("ms35489_18_id", 0.625, EvidenceStatus.DOCUMENTED, "MS35489-18 grommet dimension table (vendor listing): 5/8 in ID"),
+    "ms35489_18_od": in_claim("ms35489_18_od", 1.5, EvidenceStatus.DOCUMENTED, "MS35489-18 grommet dimension table (vendor listing): 1-1/2 in OD"),
+    "ms35489_18_groove_d": in_claim("ms35489_18_groove_d", 1.25, EvidenceStatus.DOCUMENTED, "MS35489-18 grommet dimension table (vendor listing): 1-1/4 in groove diameter (panel hole)"),
 }
 
 C172P_COWLING = {
