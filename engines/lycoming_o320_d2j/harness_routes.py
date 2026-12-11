@@ -40,14 +40,16 @@ BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py,
 # leads kept as obstacles and a heat margin around the risers and muffler (`--heat-margin 25`, none within 30 mm of
 # the plug tip). The margin's size is `illustrative`: AC 43.13-1B Chg 1 para 8-18f (p. 8-15) asks only that leads
 # run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
+# The four upper leads were re-routed on 2026-12-11 (#40) through the MS35489-18 grommets in the rear baffles
+# (`passage_points`), with the lower leads kept as obstacles and the same heat margin.
 ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
-    (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -118.0, 28.0), (-540.0, -234.0, 112.0), (-476.0, -270.0, 156.0), (-473.6, -270.0, 154.6), (-440.0, -270.0, 154.6), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
+    (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
     (1, False): ((-631.8, 104.0, -18.0), (-659.8, 104.0, -18.0), (-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
-    (2, True): ((-631.8, 104.0, 0.0), (-659.8, 104.0, 0.0), (-660.0, 132.0, 28.0), (-540.0, 240.0, 100.0), (-531.6, 238.0, 105.6), (-498.0, 238.0, 105.6), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
+    (2, True): ((-631.8, 104.0, 0.0), (-659.8, 104.0, 0.0), (-660.0, 132.0, 50.0), (-556.0, 216.0, 150.0), (-531.6, 215.0, 149.0), (-519.6, 215.0, 145.7), (-510.0, 215.0, 145.7), (-498.0, 215.0, 149.0), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
     (2, False): ((-631.8, -88.0, -22.0), (-659.8, -88.0, -22.0), (-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), (-524.0, 152.0, -72.0), (-460.0, 152.0, -72.0), (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
-    (3, True): ((-631.8, -104.0, -4.0), (-659.8, -104.0, -4.0), (-656.0, -150.0, 4.0), (-512.0, -270.0, 144.0), (-492.0, -270.0, 144.0), (-488.0, -270.0, 144.0), (-484.0, -270.0, 144.0), (-473.6, -270.0, 145.4), (-440.0, -270.0, 145.4), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
+    (3, True): ((-631.8, -104.0, -4.0), (-659.8, -104.0, -4.0), (-660.0, -134.0, 50.0), (-616.0, -170.0, 78.0), (-516.0, -174.0, 82.0), (-473.6, -198.0, 125.0), (-461.6, -198.0, 128.3), (-452.0, -198.0, 128.3), (-440.0, -198.0, 125.0), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
     (3, False): ((-631.8, 88.0, -18.0), (-659.8, 88.0, -18.0), (-640.0, -56.0, -60.0), (-608.0, -88.0, -88.0), (-496.0, -200.0, -96.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
-    (4, True): ((-631.8, 88.0, 0.0), (-659.8, 88.0, 0.0), (-656.0, 112.0, 32.0), (-531.6, 238.0, 96.4), (-498.0, 238.0, 96.4), (-496.0, 242.0, 96.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
+    (4, True): ((-631.8, 88.0, 0.0), (-659.8, 88.0, 0.0), (-656.0, 136.0, 70.0), (-588.0, 204.0, 130.0), (-568.0, 216.0, 130.0), (-531.6, 215.0, 135.0), (-519.6, 215.0, 138.3), (-510.0, 215.0, 138.3), (-498.0, 215.0, 135.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
     (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
 }
 
@@ -55,40 +57,43 @@ ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
 # crankcase: tag -> ((cylinder, upper), point on the lead, foot point on the crankcase half). `derived`: the
 # point of the lead nearest its crankcase half whose stay keeps >= 4.8 mm (upper) from everything else on the 2 mm grid
 # (scripts/study_c172p_ignition_harness.py --clips). The real clip stations are on the bag's line drawing,
-# which is not available (`unresolved`). The R_top foot was moved 4.7 mm along the case surface from the router's
-# point. Both lie on the BREP, but the original read 2.56 mm in the GLB audit, whose case samples are about 5 mm apart.
-# PR #18 moved the L_lower foot 4.9 mm on the former casting. Both left feet are
-# projected from the PR #18 positions to the rebuilt Type 1 case (dossier 05).
-# Keep the lead and clamp station unchanged on each lead.
+# which is not available (`unresolved`).
+# The R_top and L_top stations were picked again on 2026-12-11 for the re-routed upper leads (#40), each foot projected
+# onto the BREP of its crankcase half.
+# PR #18 moved the L_lower foot 4.9 mm on the former casting; it is projected from the PR #18 position to the
+# rebuilt Type 1 case (dossier 05).
 CLIPS = {
-    "R_top": ((1, True), (-586.1, -187.9, 78.6), (-503.7, -157.3, 99.5)),
-    "L_top": ((2, True), (-502.8, 238.0, 105.6), (-486.8439, 169.4416, 119.1028)),
+    "R_top": ((1, True), (-511.2, -174.5, 99.2), (-504.7, -166.7615, 98.5101)),
+    "L_top": ((2, True), (-474.2, 223.3, 148.9), (-487.0034, 170.3849, 131.5011)),
     "R_lower": ((1, False), (-511.9, -164.1, -96.0), (-506.0, -160.6, -97.7)),
     "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-491.5056, 143.8971, -84.4227)),
 }
 
-# Two-lead pass-through in each C172P rear vertical baffle (0555309-1 RH, 0555211-9 LH), carrying that
-# bank's two upper leads into the plenum. (x of the sheet's aft face, y, z) of the hole centre, world mm.
-# x: c172p_housing_datums BAFFLE_RH_AFT_X / BAFFLE_LH_AFT_X less the 1.6 mm sheet. y, z: `derived`. The
-# study routed the upper leads with the rear baffles left out and these are where the routes cross the
-# sheets (LH), or the clearest point above the 8406R oil-cooler window (RH: 48 mm all round). The cable
-# plates are the 01P19762-1-43 bag's LW-M-2375 "plates, spark plug cable, 2 wire" (PC-O-320-D2J Fig. 21),
-# whose use at the baffle is `reconstructed`.
-PASSAGES = {-1: (-457.6, -270.0, 150.0), 1: (-515.6, 238.0, 101.0)}
+# Each bank's two upper leads enter the plenum through the MS35489-18 grommet in its C172P rear vertical baffle
+# (0555309-1 RH, 0555211-9 LH; issue #40). (x of the sheet's aft face, y, z) of the grommet centre, world mm.
+# x: c172p_housing_datums BAFFLE_RH_AFT_X / BAFFLE_LH_AFT_X less the 1.6 mm sheet. y, z: the grommet centres of
+# c172p_baffles.REAR_GROMMET_YZ (`reconstructed`), which asserts they match. The grommet's ID is 5/8 in (15.9 mm).
+PASSAGES = {-1: (-457.6, -198.0, 132.0), 1: (-515.6, 215.0, 142.0)}
 SHEET_T = 1.6
-PASSAGE_HOLE_D = S.harness_passage_hole_d  # hole in the sheet (spec.py, `illustrative`)
-LEAD_PITCH = 9.2  # the two leads through one pass-through, one above the other, mm (`derived`: OD + 3)
-PASSAGE_STRAIGHT = 16.0  # straight lead each side of the sheet, mm (`illustrative`)
+GROMMET_ID = 15.875  # MS35489-18, 5/8 in (C172P spec ms35489_18_id, `documented`)
+LEAD_PITCH = 7.4  # the two leads through one grommet, one above the other, mm (`derived`: OD + 1.2, 1.15 mm to the ID)
+GROMMET_STRAIGHT = 4.0  # straight lead each side of the sheet, past the grommet's 2 mm flange, mm (`illustrative`)
+PASSAGE_STRAIGHT = 16.0  # where the two leads have fanned out each side of the sheet, mm from it (`illustrative`)
+FAN_PITCH = 14.0  # lead spacing at PASSAGE_STRAIGHT, mm (`illustrative`: room for the router's 2 mm grid)
 
 
 def passage_points(number: int):
-    """(aft point, forward point) of an upper lead's straight run through its bank's pass-through.
+    """Points of an upper lead's run through its bank's grommet: aft fan, aft straight, forward straight, forward fan.
 
-    The front cylinder's lead (1 or 2) runs above the rear cylinder's lead.
+    Both leads run straight and LEAD_PITCH apart through the grommet, and fan out to FAN_PITCH apart
+    PASSAGE_STRAIGHT mm either side of the sheet. The front cylinder's lead (1 or 2) runs above the rear one's.
     """
     import build123d as bd
 
     bank = -1 if number in (1, 3) else 1
     x, y, z = PASSAGES[bank]
-    dz = LEAD_PITCH / 2 * (1 if number in (1, 2) else -1)
-    return bd.Vector(x - PASSAGE_STRAIGHT, y, z + dz), bd.Vector(x + SHEET_T + PASSAGE_STRAIGHT, y, z + dz)
+    up = 1 if number in (1, 2) else -1
+    near, far = up * LEAD_PITCH / 2, up * FAN_PITCH / 2
+    fwd = x + SHEET_T
+    return (bd.Vector(x - PASSAGE_STRAIGHT, y, z + far), bd.Vector(x - GROMMET_STRAIGHT, y, z + near),
+            bd.Vector(fwd + GROMMET_STRAIGHT, y, z + near), bd.Vector(fwd + PASSAGE_STRAIGHT, y, z + far))

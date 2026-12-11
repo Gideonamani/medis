@@ -14,13 +14,17 @@ from engines.lycoming_io320_b1a.spec import SPEC as _IO320_SPEC
 # Former Issue 37, revised filler archive: d2j-revised-filler-checks.json and
 # d2j-revised-filler-installed.glb. Closeout CAD: case-guide-exit-r1.2.step.
 _FILLER_STUDY = "Former Issue 37 revised filler archive (reconstructed CAD, dossier 05)"
+# The study's 58 deg / 58 deg axis put the 56C23075 bead 35.1 mm3 into C172P 8406R mount bolt 2. Tilting it about
+# the same seat to 62 deg elevation and 55 deg aft yaw (4.3 deg) clears that bolt by 2.0 mm and keeps the service
+# cap allowance 1.8 mm from the opened oil door. More aft yaw clears the bolt sooner but runs the cap into the door.
+_FILLER_TILT = _FILLER_STUDY + ", tilted 4.3 deg to clear the C172P 8406R mount bolt 2 (2.0 mm) and the open oil door (1.8 mm)"
 _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructed CAD, dossier 05)"
 FILLER = {
     "seat_x": mm_claim("seat_x", -474.9738107142857, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
     "seat_y": mm_claim("seat_y", -164.72664642857143, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
     "seat_z": mm_claim("seat_z", -58.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
-    "elevation": Claim("elevation", 58.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
-    "aft_yaw": Claim("aft_yaw", 58.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
+    "elevation": Claim("elevation", 62.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
+    "aft_yaw": Claim("aft_yaw", 55.0, "deg", EvidenceStatus.RECONSTRUCTED, _FILLER_TILT),
     "counterbore_depth": mm_claim("counterbore_depth", 18.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
     "counterbore_radius": mm_claim("counterbore_radius", 14.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
     "guide_radius": mm_claim("guide_radius", 6.0, EvidenceStatus.RECONSTRUCTED, _FILLER_STEP),
@@ -225,11 +229,6 @@ SPEC.update({
         "harness_bend_r", 18.0, EvidenceStatus.ILLUSTRATIVE,
         "Champion L-1318H Rev. H §0.3.1 (coiled conductor 'allows for tight bending radii'; no figure given)",
         "", "Centreline bend radius of the swept leads, 3 x OD.",
-    ),
-    "harness_passage_hole_d": mm_claim(
-        "harness_passage_hole_d", 22.0, EvidenceStatus.ILLUSTRATIVE,
-        "PC-O-320-D2J Fig. 21, 01P19762-1-43 bag: LW-M-2375 plates, spark plug cable, 2 wire (2 sets)",
-        "", "Hole in each C172P rear vertical baffle for the bank's two upper leads; plate use is reconstructed.",
     ),
     "oil_level_tube_len": in_claim(
         "oil_level_tube_len", 10.5625, EvidenceStatus.DOCUMENTED,

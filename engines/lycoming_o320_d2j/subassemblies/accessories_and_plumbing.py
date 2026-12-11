@@ -448,27 +448,9 @@ def harness_clips() -> list[bd.Solid]:
     return parts
 
 
-def harness_cable_plates() -> list[bd.Solid]:
-    """LW-M-2375 two-wire spark-plug cable plates (01P19762-1-43 bag, 2 sets) at the rear-baffle pass-throughs.
-
-    A pair of plates either side of the baffle sheet clamps the bank's two upper leads; each plate has two
-    lead holes. Their use at the C172P rear baffles is `reconstructed` (PC-O-320-D2J Fig. 21 names the part
-    only).
-    """
-    parts = []
-    for bank, (x, y, z) in HR.PASSAGES.items():
-        tag = "R" if bank < 0 else "L"
-        for side, x0 in (("aft", x - 0.05 - 2.0), ("fwd", x + HR.SHEET_T + 0.05)):
-            plate = bd.Pos(x0 + 1.0, y, z) * bd.Box(2.0, 22.0, 30.0)
-            for dz in (-HR.LEAD_PITCH / 2, HR.LEAD_PITCH / 2):
-                plate = plate.cut(C.cyl_x(x0 - 1.0, x0 + 3.0, HR.LEAD_OD + 0.6, y, z + dz))
-            parts.append(styled(plate, f"LW-M-2375_Harness_cable_plate_{tag}_{side}", CLAMP_METAL))
-    return parts
-
-
 @memo
 def build_o320_standalone_harness() -> list[bd.Solid]:
-    """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts, clips and cable plates.
+    """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts and clips.
 
     Standard Lycoming wiring (60297-30 Fig. 5-1): upper leads on the magneto's own bank, lower leads crossed
     behind the magnetos. Routes from `harness_routes.py`, derived in the C172P (17274010) bay.
@@ -502,9 +484,9 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
             level = "upper" if side > 0 else "lower"
             parts.append(styled(bnut_cyl.fuse(bnut_hex), f"Harness_bnut_cyl_{n}_{level}", Palette.MACHINED_STEEL))
 
-    # 4. Clips on stays to the crankcase, and the rear-baffle cable plates
+    # 4. Clips on stays to the crankcase. The upper leads pass the rear baffles through their MS35489-18
+    # grommets (C172P baffles, #40).
     parts.extend(harness_clips())
-    parts.extend(harness_cable_plates())
 
     return parts
 

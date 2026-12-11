@@ -69,7 +69,7 @@ def collect(parts_pickle: Path):
     context = []
     for label, _layer, shape in rows:
         short = label.split("__", 1)[-1]
-        if short.startswith(("Harness_", "Support_", "LW-M-2375")) or "Baffle" in label:
+        if short.startswith(("Harness_", "Support_", "MS35489-18")) or "Baffle" in label:
             continue
         s = shape if isinstance(shape, bd.Shape) else bd.Solid(shape)
         s.label = short
