@@ -59,5 +59,5 @@ CARB_HEAT_LEAD = 24.0
 CARB_HEAT_BEND_R = 42.0
 CARB_HEAT_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
     (-450.4, -253.9, -316.4),
-    (-444.3, -183.7, -419.3),
+    (-458.3, -183.7, -409.3),
 )

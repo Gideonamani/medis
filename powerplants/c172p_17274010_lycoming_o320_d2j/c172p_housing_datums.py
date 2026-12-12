@@ -382,8 +382,11 @@ def filter_plane(inset: float = 0.0) -> bd.Plane:
     return bd.Plane(origin=pt - n * inset, x_dir=(0.0, 1.0, 0.0), z_dir=n)
 
 
+FILTER_FACE_OFFSET = C["filter_offset"].value - C["filter_face_inset"].value
+
+
 def filter_pose() -> bd.Location:
-    """World pose of the C294510-0301 filter & 0552163-9 bezel flush on the curved lower chin.
+    """World pose of the C294510-0301 filter & 0552163-9 bezel on the raised tangent seat.
 
     In c172p_induction_filter.py the filter face sits on local X = 0 facing +X, with +Y port
     and +Z up. Rotating about world Y by the chin downward tilt aligns local +X with the chin's
@@ -393,7 +396,7 @@ def filter_pose() -> bd.Location:
     # Outward normal in XZ is (n.X, 0, n.Z) with n.X > 0, n.Z < 0.
     # Rotation about +Y by angle +theta maps (1, 0, 0) -> (cos theta, 0, -sin theta).
     tilt_deg = math.degrees(math.atan2(-n.Z, n.X))
-    return bd.Pos(pt - n * 1.0) * bd.Rot(0.0, tilt_deg, 0.0)
+    return bd.Pos(pt + n * FILTER_FACE_OFFSET) * bd.Rot(0.0, tilt_deg, 0.0)
 
 # Oil access door 0552173-27 (Univair U0552173-27: 5.95 x 6.55 in) on aft-starboard upper cowl
 OIL_DOOR_W: float = C["oil_door_w"].value              # 151.13 mm (fore-aft X)

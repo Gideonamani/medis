@@ -27,6 +27,8 @@ from core.materials import Palette
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING as CW, C172P_INDUCTION as INDUCTION
 from powerplants.geometry import styled
 
 SYSTEM_TAG = "cowling"
@@ -39,6 +41,7 @@ PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "0552010-47": (0.0, 0.0, 260.0),
     "0552010-89": (0.0, 0.0, 260.0),
     "0552162-35": (0.0, 0.0, -240.0),
+    "Filter_Seat": (0.0, 0.0, -240.0),
     "0552139-1": (120.0, 0.0, -240.0),
     "0552210-1": (-40.0, 0.0, -260.0),
     "Firewall": (-160.0, 0.0, 0.0),
@@ -119,15 +122,21 @@ def _inner_loft(inset: float) -> bd.Solid:
 def _inlet_face(side: int, grow: float = 0.0) -> bd.Face:
     """One cooling-inlet outline on the YZ plane at X = 0, grown outward by `grow` mm.
 
-    The inlet is a rounded box minus a disc concentric with the spinner opening, so its
+    The inlet is a rounded, tapered cheek minus a disc concentric with the spinner opening, so its
     inboard edge hugs the spinner; the corners where the arc meets the box are rounded.
     """
     r_in = H.SPINNER_CUTOUT_DIA / 2.0 + H.COOLING_INLET_WEB
     y0, y1 = 0.0, H.COOLING_INLET_OUTER_Y  # inboard side lies inside the spinner disc and is cut away
     z0, z1 = H.COOLING_INLET_BOTTOM_Z, H.COOLING_INLET_TOP_Z
     with bd.BuildSketch() as sk:  # local x = world Y, local y = world Z
-        with bd.Locations(((y0 + y1) / 2.0, (z0 + z1) / 2.0)):
-            bd.RectangleRounded(y1 - y0, z1 - z0, H.COOLING_INLET_CORNER_R)
+        # Project the sloping rims back through the spinner cut, keeping the
+        # nominal roof and floor levels at the spinner-side end of the opening.
+        rise = CW["inlet_floor_rise"].value
+        drop = CW["inlet_roof_drop"].value
+        ratio = r_in / (y1 - r_in)
+        bd.Polygon((y0, z0 - ratio * rise), (y1, z0 + rise),
+                   (y1, z1 - drop), (y0, z1 + ratio * drop), align=None)
+        bd.fillet([v for v in sk.vertices() if v.X > y1 - 1], radius=H.COOLING_INLET_CORNER_R)
         with bd.Locations((0.0, 0.0)):
             bd.Circle(r_in, mode=bd.Mode.SUBTRACT)
         corners = [v for v in sk.vertices() if abs(math.hypot(v.X, v.Y) - r_in) < 1.0]
@@ -310,8 +319,8 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
 
     # 5. Aft bottom cooling-air exit & nose-gear arch cutout (Fig. 67A Detail B)
     # Spans X in [-820, -460], Y in [-198, +198], Z below -400 mm
-    p_exit = bd.Plane((-640.0, 0.0, -540.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
-    cutters.append(bd.extrude(p_exit * bd.RectangleRounded(360.0, 396.0, 72.0), amount=138.0))
+    p_exit = bd.Plane((-640.0, 0.0, -600.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 0.0, 1.0))
+    cutters.append(bd.extrude(p_exit * bd.RectangleRounded(360.0, 396.0, 72.0), amount=198.0))
 
     # 5b. Overboard tailpipe opening, cut on the tailpipe's own axis (c172p_exhaust.tailpipe_axis) wherever
     #     the tailpipe crosses the lower skin outside the cooling exit: the round starboard hole about a third
@@ -419,6 +428,36 @@ def _build_upper_cowl_parts() -> tuple[bd.Solid, list[bd.Solid], list[bd.Solid]]
 
 
 @memo
+def _filter_seat() -> list[bd.Solid]:
+    """Lower-cowl surround and seal, in the installed filter coordinate frame."""
+    back = -CW["filter_cover_back"].value
+    seal_t = CW["filter_seal_t"].value
+    seat_x = back - seal_t
+    rear = -INDUCTION["filter_depth"].value
+    flange = CW["filter_flange"].value
+    pose = H.filter_pose()
+
+    def ring(x, length, width, height, radius):
+        outer = bd.extrude(C.yz_plane(x) * bd.RectangleRounded(width, height, radius), amount=length)
+        bore = bd.extrude(C.yz_plane(x - 1) * bd.RectangleRounded(167, 155, 5), amount=length + 2)
+        holes = [C.cyl_x(x - 1, x + length + 1, 5.2, y, z) for y, z in IND.FILTER_COVER_SCREW_YZ]
+        return _single_solid(outer.cut(bore, *holes), "filter ring")
+
+    # A narrow sleeve lands on the pan rim inside the aperture. Trim only
+    # the wider exterior flange to the actual curved outer mould line.
+    w, h = H.FILTER_APERTURE_W, H.FILTER_APERTURE_H
+    sleeve = pose * ring(rear, seat_x - rear, w - 2, h - 2, 8)
+    outer = bd.extrude(C.yz_plane(-55) * bd.RectangleRounded(w + 2*flange, h + 2*flange, 18),
+                       amount=55 + seat_x)
+    inner = bd.extrude(C.yz_plane(-56) * bd.RectangleRounded(w - 3, h - 3, 8), amount=60)
+    skirt = (pose * _single_solid(outer.cut(inner), "seat skirt")).cut(_outer_loft())
+    seat = _single_solid(sleeve.fuse(*_one_shape(skirt).solids()), "filter surround")
+    seal = pose * ring(seat_x, seal_t, w - 2, h - 2, 8)
+    return [styled(seat, "Filter_Seat_Surround", COWL_WHITE),
+            styled(seal, "Filter_Seat_Seal", BEZEL_DARK)]
+
+
+@memo
 def _build_lower_cowl_parts() -> list[bd.Solid]:
     """Return lower cowling skin (0552162-35), dual landing light assembly (0552139-1),
     cooling exit lip (0552210-1), and lower firewall channel."""
@@ -467,6 +506,7 @@ def _build_lower_cowl_parts() -> list[bd.Solid]:
         styled(lower_skin, "0552162-35_Lower_Cowl_Assembly", COWL_WHITE),
         styled(bezel, "0552139-1_Dual_Landing_Light_Housing", BEZEL_DARK),
         *lamps,
+        *_filter_seat(),
         styled(cooling_lip, "0552210-1_Lower_Cowl_Cooling_Exit_Lip", COWL_ACCENT),
         *ch_parts,
     ]

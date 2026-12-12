@@ -60,8 +60,16 @@ C172P_COWLING = {
     "cowl_split_z": mm_claim("cowl_split_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Horizontal upper/lower cowling parting line through twin cooling inlets, Fig. 67A & N65107"),
     "firewall_half_width": mm_claim("firewall_half_width", 500.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P firewall half-width (~39.4 in total), Fig. 67A & N65107"),
     "firewall_top_z": mm_claim("firewall_top_z", 305.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P upper firewall crown Z (layouts.py +307 mm)"),
-    "firewall_bottom_z": mm_claim("firewall_bottom_z", -550.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P lower firewall keel: the lower cowl runs nearly level from the firewall (N2462E side photo), so the firewall bottom is set at the keel depth that clears the muffler, shroud, SCATs & cooling exit lip 0552210-1 instead of bulging below it (was -468 with a belly); no dimensioned drawing"),
+    "firewall_bottom_z": mm_claim("firewall_bottom_z", -550.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P lower firewall keel: the lower cowl runs nearly level from the firewall (PH-WVO starboard reference, research/06), so the firewall bottom is set at the keel depth that clears the muffler, shroud, SCATs & cooling exit lip 0552210-1 instead of bulging below it (was -468 with a belly); no dimensioned drawing"),
     "belly_max_drop_z": mm_claim("belly_max_drop_z", -502.0, EvidenceStatus.DERIVED, "Lower belly drop clearing main MA-4SPA carb (-386.2 mm) + 0552164-4 airbox (-486 mm)"),
+    "filter_offset": mm_claim("filter_offset", 12.0, EvidenceStatus.ILLUSTRATIVE, "Outward normal shift from original installation, research/03 combined validation"),
+    "filter_face_inset": mm_claim("filter_face_inset", 1.0, EvidenceStatus.RECONSTRUCTED, "Original cover face to element datum, research/03"),
+    "filter_seal_t": mm_claim("filter_seal_t", 1.5, EvidenceStatus.ILLUSTRATIVE, "Seated seal envelope, research/03"),
+    "filter_cover_back": mm_claim("filter_cover_back", 7.0, EvidenceStatus.RECONSTRUCTED, "0552163-9 trim back from element face, research/03"),
+    "filter_flange": mm_claim("filter_flange", 8.0, EvidenceStatus.ILLUSTRATIVE, "Surround overlap beyond cutout, research/03"),
+    "filter_seat_depth": mm_claim("filter_seat_depth", 8.0, EvidenceStatus.ILLUSTRATIVE, "Cover screw engagement envelope behind trim, research/03"),
+    "inlet_roof_drop": mm_claim("inlet_roof_drop", 20.0, EvidenceStatus.ILLUSTRATIVE, "PH-WVO3 and LN-MTX2 upper rim taper, research/06 area 4"),
+    "inlet_floor_rise": mm_claim("inlet_floor_rise", 8.0, EvidenceStatus.ILLUSTRATIVE, "PH-WVO3 lower cheek return, research/06 area 4"),
     "filter_aperture_w": mm_claim("filter_aperture_w", 182.0, EvidenceStatus.DERIVED, "0552163-3 lower-cowl recess seating 0552163-9 removable bezel (180 x 169 mm) & C294510-0301 element (165.1 x 152.4 mm)"),
     "filter_aperture_h": mm_claim("filter_aperture_h", 171.0, EvidenceStatus.DERIVED, "0552163-3 lower-cowl recess seating 0552163-9 removable bezel (180 x 169 mm) & C294510-0301 element (165.1 x 152.4 mm)"),
     "filter_center_z": mm_claim("filter_center_z", -335.0, EvidenceStatus.RECONSTRUCTED, "C294510-0301 lower chin intake center below dual landing lights (Z in [-420.5, -249.5]), Fig. 67A"),
@@ -71,14 +79,14 @@ C172P_COWLING = {
     "oil_door_w": in_claim("oil_door_w", 5.95, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published fore-aft width 5.95 in"),
     "oil_door_l": in_claim("oil_door_l", 6.55, EvidenceStatus.DOCUMENTED, "Univair U0552173-27 (FAA-PMA for Cessna 0552173-27) published inboard-outboard span 6.55 in"),
     "oil_door_hinge_y": mm_claim("oil_door_hinge_y", -235.0, EvidenceStatus.RECONSTRUCTED, "0552173-27 inboard piano-hinge line on the aft-starboard upper shoulder, Fig. 67A & N65107"),
-    # Twin nose-cap cooling inlets (issue #51): each is the box below minus a disc concentric with the
+    # Twin nose-cap cooling inlets (issue #51): each is a tapered opening minus a disc concentric with the
     # spinner opening, so the inboard edge hugs the spinner as on the real nose cap; the outboard edge
     # lies beyond the front face and wraps round the rolled-over corner.
     "cooling_inlet_web": mm_claim("cooling_inlet_web", 20.0, EvidenceStatus.RECONSTRUCTED, "Nose-cap web between the spinner opening and the inboard inlet edge (the passage; the 16 mm bell-mouth lip leaves a 4 mm face web), Fig. 67A item 51 and 172 front-view photos (inlets hug the spinner)"),
     "cooling_inlet_outer_y": mm_claim("cooling_inlet_outer_y", 305.0, EvidenceStatus.RECONSTRUCTED, "Outboard inlet edge, wrapping into the rolled nose corner but kept inside the skin so the lip duct has an outer wall; about 0.6 spinner diameters wide at spinner height, scaled from 172 front-view photos against the 260.1 mm spinner opening"),
     "cooling_inlet_top_z": mm_claim("cooling_inlet_top_z", 102.0, EvidenceStatus.RECONSTRUCTED, "Top of the inlet arch (upper nose cap 0552019-6), scaled from 172 front-view photos"),
     "cooling_inlet_bottom_z": mm_claim("cooling_inlet_bottom_z", -88.0, EvidenceStatus.RECONSTRUCTED, "Floor of the inlet (lower nose cap 0552019-25 lip, Fig. 67A item 21), scaled from 172 front-view photos"),
-    "cooling_inlet_corner_r": mm_claim("cooling_inlet_corner_r", 45.0, EvidenceStatus.ILLUSTRATIVE, "Outboard corner radius of the inlet"),
+    "cooling_inlet_corner_r": mm_claim("cooling_inlet_corner_r", 60.0, EvidenceStatus.ILLUSTRATIVE, "Outboard corner radius of the inlet"),
     "cooling_inlet_duct_depth": mm_claim("cooling_inlet_duct_depth", 38.0, EvidenceStatus.ILLUSTRATIVE, "Depth of the inlet lip/duct collar behind the front face; stops ahead of the 74414 ring gear (+56.1 mm)"),
     "nose_cap_joint_x": mm_claim("nose_cap_joint_x", -60.0, EvidenceStatus.RECONSTRUCTED, "Nose cap to cowl skin lap joint, aft edge of the rolled nose, Fig. 67A items 20/51 and 172 photos (screw row around the nose cap)"),
     "nose_cap_screw_pitch": mm_claim("nose_cap_screw_pitch", 95.0, EvidenceStatus.ILLUSTRATIVE, "Spacing of the nose-cap attach screws along the lap joint; count not given in Fig. 67A"),
@@ -159,14 +167,14 @@ C172P_COWLING["nose_x"] = mm_claim(
 # G2 Bezier guide curves for the Cessna 172P streamlined cowling OML (issue #14).
 # Each guide curve is a 2D Bezier in (X_mm, value_mm) from firewall (X = -790.0) to the
 # nosebowl spinner collar (X = nose_x = +102.835). No Cessna production loft table is
-# available; control points are fitted to the calibrated N2462E true side profile
-# (4.75 mm/px), 1981 172P POH Section 1 Fig. 1-1 Three View (cessna-172p-poh-sec1-threeview),
+# available. PH-WVO is the primary silhouette. N2462E (172N) is historical only.
+# Additional sources include 1981 172P POH Section 1 Fig. 1-1 Three View (cessna-172p-poh-sec1-threeview),
 # P696-12 Fig. 67A (items 20/51), and multi-angle 172P photos (LN-MTX, C-GDHO, PH-WVO,
 # 0552019-4/-6), while preserving the fixed firewall perimeter (firewall_*), nose_x
 # (SB08-53-01 gap), spinner opening (260.1 mm), and internal hardware clearances.
 # Curvature sign is strictly monotonic along crown, keel, and half-width (zero reversals).
 _GUIDE_SRC = (
-    "Calibrated N2462E true side profile (4.75 mm/px), 1981 172P POH Sec. 1 Fig. 1-1 Three View "
+    "PH-WVO (research/06, N2462E comparison superseded), 1981 172P POH Sec. 1 Fig. 1-1 Three View "
     "(cessna-172p-poh-sec1-threeview), P696-12 Fig. 67A items 20/51, and 172P hardware photos "
     "(LN-MTX, C-GDHO, PH-WVO, 0552019-4/-6); production loft table unavailable"
 )
@@ -187,12 +195,12 @@ C172P_COWL_GUIDE_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
         (_X_NOSE, 140.0),
     ),
     # Keel Z(X): nearly level from the firewall (-550) under the 1754001 muffler, 0554001-9 shroud and
-    # cabin-heat SCATs (no belly bulge, per the N2462E side photo), then curves
+    # cabin heat ducts (shallow relief, research/06 and 10), then curves
     # smoothly upward through the raked chin (filter scoop & dual landing lights) to spinner collar (-140).
     "keel": (
         (_X_FW, C172P_COWLING["firewall_bottom_z"].value),
-        (-540.0, -560.0),
-        (-240.0, -566.0),
+        (-540.0, -580.0),
+        (-240.0, -586.0),
         (30.0, -470.0),
         (100.0, -248.0),
         (_X_NOSE, -140.0),

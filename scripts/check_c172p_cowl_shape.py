@@ -137,7 +137,7 @@ def run_shape_check(out_dir: Path) -> dict:
     draw.text((20, 12), "Cessna 172P (17274010) Streamlined Cowling — G2 Guide Curve Curvature Combs (#14)", fill=(15, 23, 42))
 
     _draw_comb(draw, (20, 44, 690, 480), *curves["crown"], title="Crown Z(X) — Firewall (+305) to Spinner Collar (+140)", curve_color=(2, 132, 199), comb_color=(56, 189, 248))
-    _draw_comb(draw, (710, 44, 1380, 480), *curves["keel"], title="Keel / Chin Z(X) — Firewall (-468) to Spinner Collar (-140)", curve_color=(220, 38, 38), comb_color=(248, 113, 113))
+    _draw_comb(draw, (710, 44, 1380, 480), *curves["keel"], title="Keel / Chin Z(X) — Firewall (-550) to Spinner Collar (-140)", curve_color=(220, 38, 38), comb_color=(248, 113, 113))
     _draw_comb(draw, (20, 500, 690, 940), *curves["half_width"], title="Max Half-Breadth |Y|(X) — Firewall (500) to Spinner Collar (148)", curve_color=(22, 163, 74), comb_color=(74, 222, 128))
 
     # Panel 4: YZ cross-sections at representative stations
