@@ -1,5 +1,27 @@
 # Cessna 172P lower-cowl induction filter
 
+## Implemented revision, 12 December 2026
+
+[Geometry d0383f9](https://github.com/Gideonamani/medis/commit/d0383f9bb94716a3975d852941d7c4673ea2064c) · [CAD, visual comparison and reports](https://drive.google.com/drive/folders/17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1)
+
+Gideonamani/medis, 172P 17274010, O-320-D2J, closed cowl, installed datums, no trial overrides. This update supersedes the Route E trial below for the branch model. Geometry remains provisional.
+
+The 12 mm outward shift uses the revised chin normal in c172p_housing_datums.filter_pose. After the original 1 mm inset the element plane stands 11 mm proud. Its origin is (37.045, 0, −341.666) mm at 37.300° about Y. The contoured surround meets the adapter pan. The 1.5 mm seal touches the cover and the seat. These are intentional contacts. The offset, surround, screw engagement and seal are illustrative. Compression, retention and sealing performance remain unverified.
+
+Installed and withdrawn endpoints against shell, baffles, airbox and ducting passed 39 and 18 screened pair checks. Internal checks passed 24 and 13. No continuous withdrawal sweep. The smallest selected gap is clamp to pan at 1.692 mm. See dossier 10 for tolerances and other gaps.
+
+## Combined validation, 12 December 2026
+
+[Combined report and experiment](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890) · [Route E and measured distances](10_c172p_plumbing_ducting_exhaust.md)
+
+On 79ca5e1 the illustrative 12 mm normal offset moved the filter 9.370 mm forward and 7.497 mm down. The cold hose was rebuilt from the shifted outlet to the original airbox. Exact checks against the cowl, baffles, airbox and duct group found zero hits in 15 screened installed pairs and 11 withdrawn pairs (75 mm element and 130 mm cover travel). The two poses were checked separately. These supplemental counts overlap the main audit. The cutout is unchanged, so the filter needs a supporting surround, seal and fastener design. Continuous removal and retention remain unresolved.
+
+## 2026-12-12 review of 79ca5e1
+
+[Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)
+
+The reconstructed filter face already follows the local tangent at Z −335 mm with 1 mm inset. Forward-only shifts of 10 and 20 mm cleared pairs 2 and 4 but left 104.87 and 84.56 mm³ in pair 3. Moving the filter and hose start 12 mm outward along the normal (+9.37 X, −7.50 Z) left measured static gaps of 1.37, 2.03 and 7.70 mm for pairs 2–4. No shifted filter collision against the cowl or baffles was detected. The seated interface is unresolved. A new surround, fasteners, seal, retention and withdrawal checks are needed. The offset is illustrative, not a documented dimension.
+
 Cessna P696-12 Fig. 68C identifies the stock C294510-0301 element and
 four S1853-1 fasteners. Usable-on code B covers serial 17274010 and
 calls out adapter pan 0552163-14 with cover 0552163-9. The figure

@@ -6,7 +6,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
-from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_INDUCTION as S
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING as COWL, C172P_INDUCTION as S
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as I
 from powerplants.geometry import styled
 
@@ -51,13 +51,15 @@ def _filter():
 
 @memo
 def _cover():
-    cover = bd.extrude(_profile(-7, 180, 169, 8), amount=8).cut(
-        bd.extrude(_profile(-8, 166, 153.4, 5), amount=10),
-        *_holes(-8, 2, 5.2, I.FILTER_COVER_SCREW_YZ),
+    back = COWL["filter_cover_back"].value
+    screw_start = -back - COWL["filter_seat_depth"].value
+    cover = bd.extrude(_profile(-back, 180, 169, 8), amount=back + 1).cut(
+        bd.extrude(_profile(-back - 1, 166, 153.4, 5), amount=back + 3),
+        *_holes(-back - 1, 2, 5.2, I.FILTER_COVER_SCREW_YZ),
     )
     parts = [styled(cover, "0552163-9_code_B_removable_cover", Palette.MACHINED_ALUMINUM)]
     for number, (y, z) in enumerate(I.FILTER_COVER_SCREW_YZ, start=1):
-        pin = C.cyl_x(-7, 1.1, 4.9, y, z)
+        pin = C.cyl_x(screw_start, 1.1, 4.9, y, z)
         head = C.cyl_x(1, 2.5, 8, y, z)
         slot = bd.Pos(2.4, y, z) * bd.Box(1.1, 6, 1.2)
         parts.append(styled(pin.fuse(head).cut(slot), f"AN509-10R8_cover_screw_{number}",

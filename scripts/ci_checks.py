@@ -94,6 +94,7 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2", "--no-export"), "cad", shard="c172p-part2"),
+    Check("c172p-cowl-shape", (PY, "scripts/check_c172p_cowl_shape.py", "--out", "{out}/c172p_cowl_shape"), "cad", shard="c172p-part2"),
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
     Check("motion-inspector", (PY, "scripts/check_motion_inspector.py"), "node"),

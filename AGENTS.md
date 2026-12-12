@@ -50,6 +50,11 @@ This repository is public. It continues the private [lycoming-io320-ttc](https:/
    - **Installations.** A firewall-forward installation's operating clip is the propeller and spinner turning on the crank flange (with the engine's internal cycle when it is exported). Parts that do not move when the engine runs, such as baffles and cowling, are released only inside the installation and need no clips of their own; opening a service door or removing a cowl is maintenance, not operating.
    - Plan for it from the start: a subassembly that cannot be exploded (no `EXPLODE_VECTOR`, parts fused into one solid) or cannot show its motion (the moving parts are not separate, labelled solids) needs a new design, not a late fix. Operating motion needs the moving parts exported: an exterior-only export of an engine cannot have a piston stroke. Design for motion up front, **but freeze static geometry through side-by-side visual review (Principle 4) before running path sweeps or baking clips** so visual geometry changes do not invalidate animation work.
 
+7. **Verify design applicability before reporting a finding**
+   - Before reporting interference, declaring a regression or proposing a correction, identify the repository and tested commit, variant or serial range, assembly configuration and pose. Record any experimental overrides and the source of the mating datums in the check report or dossier.
+   - Trace both sides of the interface to the installed assembly. Verify that the test fixture, cached geometry and exports represent that revision and configuration. Check recent merges for superseded definitions and compare the dedicated installed check on the same revision when available.
+   - Keep historical fixtures explicitly opt-in and label their results separately. If sources disagree or applicability cannot be established, mark the finding unresolved and reconcile the evidence before changing geometry. Preserve the comparison and its disposition in the dossier.
+
 ## Working with several agents (cloud only)
 
 Claude Code, OpenAI Codex and Google Antigravity all work on this repository, each in its own cloud container. Nothing lives on a local machine, and a container is thrown away after its session: anything left only there is lost.

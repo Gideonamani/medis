@@ -207,7 +207,7 @@ def installation_parts(
     carb_pt, _ = d2j_eng.carb_inlet()
     poses = (
         (bd.Pos(*carb_pt), build_airbox().children),
-        (bd.Pos(H.NOSE_X - 1.0, 0.0, H.FILTER_CENTER_Z), build_filter(service=False).children),
+        (H.filter_pose(), build_filter(service=False).children),
     )
     induction = [
         styled(pose * p, f"{PREFIX_INDUCTION}{p.label}", p.color) for pose, children in poses for p in children
