@@ -45,6 +45,7 @@ Its first project is the **Lycoming 320 family of aircraft piston engines** and 
 
 ```text
 ├── AGENTS.md          # The rules every agent follows (CLAUDE.md imports it)
+├── LICENSE            # Apache-2.0 for code; models and docs are CC BY-SA 4.0 (see NOTICE)
 ├── skills/            # Research, photo-to-CAD, visual QA, firewall-forward review, release and archive skills
 ├── core/              # Engine-agnostic CAD primitives, evidence ledger, kinematics, QA
 ├── components/        # Component library: variant records, release pins, catalogue lookups
@@ -77,6 +78,13 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 New here, or helping without code? Start with [`docs/STUDENT_GUIDE.md`](docs/STUDENT_GUIDE.md).
 
 Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) before opening a pull request. It covers branch naming, how to claim work, long-running geometry jobs and merge rules.
+
+## Licence
+
+The code is under the [Apache License 2.0](LICENSE). The models it produces and the documentation are under
+[Creative Commons Attribution-ShareAlike 4.0](LICENSE-CC-BY-SA-4.0.txt): share and adapt them, credit "the MEDIS
+contributors" with a link here, and share your changes the same way. [`NOTICE`](NOTICE) says which files fall under
+which licence. The manuals and photos the models are based on belong to their publishers and are not in this repository.
 
 ## Related
 

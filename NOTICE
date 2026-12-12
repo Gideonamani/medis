@@ -1,0 +1,25 @@
+MEDIS: Mechanical Engineering Design Intelligence System
+Copyright 2026 the MEDIS contributors
+https://github.com/Gideonamani/medis
+
+This repository is under two licences.
+
+Code: Apache License 2.0 (LICENSE)
+  All source code: the Python that builds the models and runs the checks (core/, families/, components/, engines/,
+  powerplants/, accessories/, studies/, scripts/), the web tools (tools/, preview-lab/), the scripts in skills/ and the
+  GitHub workflows.
+
+Models and documentation: Creative Commons Attribution-ShareAlike 4.0 International (LICENSE-CC-BY-SA-4.0.txt)
+  The models those builders produce (STEP, GLB, renders, motion clips and the Preview Lab's assets), and the
+  documentation: README files, docs/, research dossiers, design reflections and the images made for this project.
+  When you share a model or a page from it, credit "the MEDIS contributors" with a link to this repository, and
+  share your changes under the same licence.
+
+Not covered by either licence
+  The manuals, drawings, catalogues and photographs listed in references/register.json belong to their publishers
+  and photographers. They are not stored in this repository; the register records where each came from and why it
+  was used. Short quotations and part numbers in the research dossiers are used to cite those sources.
+
+  Lycoming, Cessna, Piper, Slick, Bendix, Marvel-Schebler, Electro Systems, Plane Power and other names are
+  trademarks of their owners. They are used only to identify the parts modelled. MEDIS is not affiliated with or
+  endorsed by any of them. The models are for teaching: they are not approved data for maintaining an aircraft.
