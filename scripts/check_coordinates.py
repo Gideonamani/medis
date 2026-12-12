@@ -23,7 +23,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
+import json
+import os
 import re
+import subprocess
+import tokenize
 import sys
 from pathlib import Path
 
@@ -34,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 CONSUMERS = ("powerplants/**/*.py", "engines/*/*routes*.py")
 SKIP_PARTS = {"__pycache__", "research"}
 CALLS = {"Vector", "Location", "Pos", "Vec", "Point"}
-OK = re.compile(r"#\s*xyz-ok\b")
+OK = re.compile(r"#\s*xyz-ok:\s*\S")
 ALLOWANCE_FILE = ROOT / "scripts" / "coordinate_allowance.py"
 
 
@@ -60,7 +65,8 @@ def _triple(values: list[ast.AST]) -> bool:
 def literal_triples(source: str) -> list[tuple[int, str]]:
     """(line, text) of each counted literal triple in a Python source, skipping lines marked ``# xyz-ok``."""
     tree = ast.parse(source)
-    lines = source.splitlines()
+    exemptions = {t.start[0] for t in tokenize.generate_tokens(io.StringIO(source).readline)
+                  if t.type == tokenize.COMMENT and OK.match(t.string)}
     found: list[tuple[int, str]] = []
     for node in ast.walk(tree):
         hit = False
@@ -72,7 +78,7 @@ def literal_triples(source: str) -> list[tuple[int, str]]:
         if not hit:
             continue
         end = getattr(node, "end_lineno", node.lineno) or node.lineno
-        if any(OK.search(lines[k - 1]) for k in range(node.lineno, end + 1) if 0 < k <= len(lines)):
+        if any(k in exemptions for k in range(node.lineno, end + 1)):
             continue
         found.append((node.lineno, ast.get_source_segment(source, node) or ""))
     return sorted(found)
@@ -109,6 +115,28 @@ def evaluate(current: dict[str, int], allowance: dict[str, int]) -> tuple[list[s
     return failures, notes
 
 
+def pr_base_file(relative: str) -> str | None:
+    """Read the event's pinned base from a shallow Actions checkout."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+        return None
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    sha = event["pull_request"]["base"]["sha"]
+    git = ["git", "-C", str(ROOT)]
+    if subprocess.run([*git, "cat-file", "-e", sha], stderr=subprocess.DEVNULL).returncode:
+        subprocess.run([*git, "fetch", "--no-tags", "--depth=1", "origin", sha], check=True)
+    if not subprocess.check_output([*git, "ls-tree", sha, "--", relative]):
+        return None  # The PR introducing the file has no earlier snapshot.
+    return subprocess.check_output([*git, "show", f"{sha}:{relative}"], encoding="utf-8")
+
+
+def allowance_increases(current: dict[str, int], source: str) -> list[str]:
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "ALLOWANCE":
+            previous = ast.literal_eval(node.value)
+            return evaluate(current, previous)[0]
+    raise ValueError("Missing ALLOWANCE in base file")
+
+
 def write_allowance(current: dict[str, int]) -> None:
     body = "".join(f"    {rel!r}: {n},\n" for rel, n in sorted(current.items()))
     ALLOWANCE_FILE.write_text(
@@ -134,6 +162,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     current = counts()
     if args.write_allowance:
+        failures, _ = evaluate(current, load_allowance())
+        if failures:
+            for failure in failures:
+                print(f"FAIL: {failure}")
+            return 1
         write_allowance(current)
         print(f"Wrote {ALLOWANCE_FILE.relative_to(ROOT)}: {sum(current.values())} coordinates in {len(current)} files")
         return 0
