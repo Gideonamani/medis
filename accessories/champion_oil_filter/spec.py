@@ -1,0 +1,72 @@
+"""Evidence-tagged dimensions for the Champion CH48000-series spin-on oil filters (millimetres).
+
+Catalogue dimensions come from Champion's applications chart, "Dimensional Data" table, columns A to D:
+https://www.aircraftspruce.com/catalog/pdf/championoilfilterref.pdf
+The CH48111-1 length and diameter also match Boeing Distribution's listing:
+https://shop.boeing.com/aviation-supply/p/CH48111-1=2G
+Everything the chart does not give (gasket, base plate, seam, dome, tab plate, label) is reconstructed from the
+Aircraft Spruce 08-00910 product photos of the CH48111-1 and scaled from the catalogue diameter:
+https://www.aircraftspruce.com/catalog/pnpages/08-00910.php
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim
+
+D = EvidenceStatus.DOCUMENTED
+REC = EvidenceStatus.RECONSTRUCTED
+ILL = EvidenceStatus.ILLUSTRATIVE
+
+CHART = "Champion applications chart, Dimensional Data table"
+PHOTOS = "Aircraft Spruce 08-00910 CH48111-1 photos, scaled from the 3.71 in diameter"
+
+# Shared by the whole series (the chart prints the same B, C and D for all three).
+SERIES: dict[str, Claim] = {
+    "diameter": in_claim("diameter", 3.71, D, f"{CHART}, column D"),
+    "hex_height": in_claim("hex_height", 0.43, D, f"{CHART}, column B"),
+    "hex_across_flats": in_claim("hex_across_flats", 1.00, D, f"{CHART}, column C (1.00 in hex)"),
+    "thread_major": in_claim("thread_major", 0.75, D, f"{CHART}, 3/4-16-UNF thread"),
+    "can_wall": mm_claim("can_wall", 0.8, ILL, "Drawn steel can wall, chosen to read as sheet metal"),
+    "seam_height": mm_claim("seam_height", 6.5, REC, f"{PHOTOS}: rolled base seam"),
+    "seam_radial": mm_claim("seam_radial", 3.0, REC, f"{PHOTOS}: rolled base seam"),
+    "base_plate_thickness": mm_claim("base_plate_thickness", 2.0, ILL, "Stamped steel base plate"),
+    "gasket_od": mm_claim("gasket_od", 73.0, REC, f"{PHOTOS}; sits on the 77852 adapter's 72 mm seal land"),
+    "gasket_id": mm_claim("gasket_id", 63.0, REC, f"{PHOTOS}"),
+    "gasket_height": mm_claim("gasket_height", 3.2, REC, f"{PHOTOS}: black gasket ring proud of the base plate"),
+    "inlet_hole_count": Claim("inlet_hole_count", 8, "count", REC, f"{PHOTOS}: ring of inlet holes in the base plate"),
+    "inlet_hole_d": mm_claim("inlet_hole_d", 9.0, REC, PHOTOS),
+    "inlet_hole_pcd": mm_claim("inlet_hole_pcd", 46.0, REC, PHOTOS),
+    "hub_od": mm_claim("hub_od", 30.0, REC, f"{PHOTOS}: raised centre hub around the stud"),
+    "stud_length": mm_claim("stud_length", 14.0, ILL, "Thread engagement into the 77852 adapter; no published length"),
+    "shoulder_radius": mm_claim("shoulder_radius", 14.0, REC, f"{PHOTOS}: rounded dome shoulder"),
+    "tab_plate_thickness": mm_claim("tab_plate_thickness", 1.2, REC, f"{PHOTOS}: thin plate under the hex"),
+    "tab_plate_d": mm_claim("tab_plate_d", 38.0, REC, PHOTOS),
+    "tab_reach": mm_claim("tab_reach", 27.0, REC, f"{PHOTOS}: two safety-wire tabs, opposite each other"),
+    "tab_hole_d": mm_claim("tab_hole_d", 3.2, REC, PHOTOS),
+}
+
+
+@dataclass(frozen=True)
+class FilterVariant:
+    part_number: str
+    length: Claim          # chart column A, taken as gasket face to top of the hex
+    thread_class: str      # 2A: the filter carries the male stud
+
+
+VARIANTS: dict[str, FilterVariant] = {
+    "CH48111-1": FilterVariant("CH48111-1", in_claim("length", 5.73, D, f"{CHART}, column A (CH48111-1)"), "2A"),
+    "CH48110-1": FilterVariant("CH48110-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48110-1)"), "2A"),
+    "CH48108-1": FilterVariant("CH48108-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48108-1)"), "2B"),
+}
+
+# Engine applications, from the same chart.
+APPLICATIONS = {
+    "lycoming_o320_d2j": "CH48111-1",   # Cessna 172P O-320-D2J row
+    "lycoming_io320_b1a": "CH48110-1",  # Piper PA-30 / PA-39 IO-320 rows
+}
+
+
+def mm(name: str) -> float:
+    return float(SERIES[name].value)

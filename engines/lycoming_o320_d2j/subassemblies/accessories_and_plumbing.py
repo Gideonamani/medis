@@ -26,6 +26,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_bolt_with_washer
@@ -247,7 +248,7 @@ def build_o320_starter_motor() -> list[bd.Solid]:
 @memo
 def build_o320_oil_filter_and_breather() -> list[bd.Solid]:
     """77852 spin-on oil filter adapter/canister (Fig. 16) and rear crankcase breather elbow."""
-    return [*list(_filter()), *list(_breather())]
+    return [*list(_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"])), *list(_breather())]
 
 
 @memo
