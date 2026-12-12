@@ -107,6 +107,9 @@ CHECKS: tuple[Check, ...] = (
         (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_accessory_housing"),
         "cad",
     ),
+    # Report only: lists the O-320-D2J parts a change moved or reshaped against the committed baseline. Never fails.
+    Check("change-report", (PY, "scripts/change_report.py", "--out", "{out}/change_report"), "cad", timeout=2400,
+          shard="change-report"),
 )
 
 
