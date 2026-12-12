@@ -1503,5 +1503,61 @@
         }
       ]
     }
+  },
+  "issue14_inlet_and_duct_trials": {
+    "baseline": "79ca5e16e475db6ab81149b8f264d44c98ba18f1",
+    "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+    "scope": "Design trials only. Plumbing JSON is the rejected lowering and hose-only trial. Baffles JSON includes a superseded issue 37 comparison. See the installed accessory check for current filler status.",
+    "files": [
+      {
+        "path": "05-nose.png",
+        "file_id": "1xs8Ex-ISspTPXJjxXgscf2bm2kzoqNO4",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 643701,
+        "sha256": "d15da9c3cc8970c68736ae09bb5ea315970d803d2535ce9c2109453b31dbfd4d"
+      },
+      {
+        "path": "06-filter.png",
+        "file_id": "112VvG1fDsaJ07IRXntVARywP_9gIYjjP",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 172855,
+        "sha256": "984c3bb2f86c62d49cbfeb36f2b60207aca4485587c69df98bae6905c4686c44"
+      },
+      {
+        "path": "07-heat.png",
+        "file_id": "15UejBDo60m4jvZdDfSg1FXC2WVJPGDO5",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 328018,
+        "sha256": "39f345cb655ec6008e80f44320c3121e04ea5154b48ae4cbb9f075695ae1386b"
+      },
+      {
+        "path": "Nose-and-ducts.pdf",
+        "file_id": "1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 679098,
+        "sha256": "821e7a894fee5df932b1c9c52f4569486cb592dfa59df4fd312e608add1ca026"
+      },
+      {
+        "path": "79ca5e1-trials.zip",
+        "file_id": "18s-2PZDD28ioCP5fPNS-V-OOpEz2zcWl",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 7019,
+        "sha256": "604d869845b2d38fa288bc1090b275e6aa10c613d61d114f8fbaba275325724c"
+      },
+      {
+        "path": "c172p_17274010_part2_plumbing_exhaust_qa.json",
+        "file_id": "1H3dPNqHuo2Et9Pm-gOYzDo3rhQf61Txh",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 2142,
+        "sha256": "d815eeca341b04cbb9cfb62867e31169abac0ae21a03452dc3b0bfde67a38e12"
+      },
+      {
+        "path": "c172p_17274010_baffles_cowling_qa.json",
+        "file_id": "1xghr_IUK_02JHDkNuxBfAbP3oEX0bfci",
+        "folder_id": "1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf",
+        "bytes": 8871,
+        "sha256": "27be68d9c1e5df023dd98f6d8c3b15161afa889d40634aafe588075ad8b726b5"
+      }
+    ]
   }
 }

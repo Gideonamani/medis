@@ -1,5 +1,15 @@
 # Cessna 172P Serial `17274010` — Engine Baffles, Oil Cooler & Cowling Research Dossier
 
+## 2026-12-12 review of 79ca5e1
+
+[Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)
+
+**Area 4, cooling inlets.** PH-WVO3 (Alec Wilson, pixels x 1810–2090 and y 357–540) shows the lip and cheek with partial propeller occlusion. LN-MTX2 (x 1430–2020, y 1470–1830) helps resolve the outside radius. The front projection of the reopened STEP hides aft faces to expose the openings. Test a downward sweep of the roof toward the cheek, softened lower outboard transition and smooth return into the baffle passage. The sketch is illustrative. Preserve the spinner web and check throat area, lip depth, split line and baffle interfaces before adopting it. No aerodynamic verification.
+
+**Filler status correction.** [PR #41](https://github.com/Gideonamani/medis/pull/41) merged at 86d825b, an ancestor of both 79ca5e1 and main eae11be. The D2J spec uses 62° elevation and 55° aft yaw. The installed check uses oil_filler.AXIS and SEAT and [passed on the PR #46 test merge](https://github.com/Gideonamani/medis/actions/runs/48917854743/job/150449316662). The archived baffle audit checked 16 engine groups without overlap but also replayed a superseded issue #37 axis from c172p_housing_datums.py. Its cooler and access-opening hits apply only to that fixture. Keep them separate from installed results. The updated CLI requires --historical-issue37 to replay it.
+
+**Review practice.** Record the tested commit, variant, pose and source of each interface. Before declaring a regression, compare that source with the installed assembly and its dedicated check on the same revision. Mark historical fixtures explicitly and resolve conflicts before recommending geometry changes.
+
 ## 2026-12-12 applicability correction and static review (#14, #8)
 
 This review supersedes earlier use of N2462E as a 172P silhouette. Preserve the historical measurements for reproducibility. No geometry changed.

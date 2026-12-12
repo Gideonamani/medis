@@ -1,5 +1,11 @@
 # Cessna 172P lower-cowl induction filter
 
+## 2026-12-12 review of 79ca5e1
+
+[Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)
+
+The reconstructed filter face already follows the local tangent at Z −335 mm with 1 mm inset. Forward-only shifts of 10 and 20 mm cleared pairs 2 and 4 but left 104.87 and 84.56 mm³ in pair 3. Moving the filter and hose start 12 mm outward along the normal (+9.37 X, −7.50 Z) left measured static gaps of 1.37, 2.03 and 7.70 mm for pairs 2–4. No shifted filter collision against the cowl or baffles was detected. The seated interface is unresolved. A new surround, fasteners, seal, retention and withdrawal checks are needed. The offset is illustrative, not a documented dimension.
+
 Cessna P696-12 Fig. 68C identifies the stock C294510-0301 element and
 four S1853-1 fasteners. Usable-on code B covers serial 17274010 and
 calls out adapter pan 0552163-14 with cover 0552163-9. The figure

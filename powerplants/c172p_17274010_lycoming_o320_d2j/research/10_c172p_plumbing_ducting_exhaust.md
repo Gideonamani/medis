@@ -1,5 +1,13 @@
 # Cessna 172P (`17274010`) Firewall-Forward Part 2: Exhaust (`1754001`), SCAT & Ram-Air Ducting, Oil-Cooler `-8` Hoses, Breather, and Firewall Fuel & Cabin-Heat Hardware
 
+## 2026-12-12 review of 79ca5e1
+
+[Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)
+
+The rejected combined trial cleared the original four pairs but introduced a 53.49 mm³ clamp-to-filter-pan hit and a 5808.58 mm³ cabin duct-to-cowl hit. Do not adopt it. See the induction filter dossier for the outward trial.
+
+**Alternative heat routing E.** In world mm the second carb heat corner becomes (−469.3, −183.7, −409.3) and the first hot cabin corner (−417, −150, −489). Endpoints and cowl stayed fixed. The two rebuilt ducts and mid clamp were valid. Exact checks found 0 overlaps in 86 screened pairs and 0.925 mm minimum duct-to-duct distance. These are derived static results for an illustrative route. No combined run with the shifted filter, dynamic margin, full-engine recheck or release approval. A more extreme aft move hit the fuel hose. Check neighboring systems each time the bend changes.
+
 - **Target airframe & engine:** Cessna 172P serial `17274010` (N5208K, 1981 model year), Lycoming `O-320-D2J`
 - **Issue:** `#54` (Part 2, following Part 1 `#53` / PR `#63` & `#65`)
 - **Date:** 2026-12-07
