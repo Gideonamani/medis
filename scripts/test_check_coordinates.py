@@ -44,7 +44,22 @@ class LiteralTripleTests(unittest.TestCase):
         self.assertEqual([line for line, _ in C.literal_triples(source)], [4])
 
 
+    def test_exemption_needs_a_comment_with_a_source(self):
+        for tail in ("# xyz-ok", "# xyz-ok:   ", ", '# xyz-ok: manual'"):
+            self.assertEqual(len(C.literal_triples("p = (1, 2, 3) " + tail)), 1)
+
+
 class EvaluateTests(unittest.TestCase):
+    def test_allowance_only_decreases(self):
+        source = "ALLOWANCE: dict[str, int] = {'a.py': 2}"
+        self.assertFalse(C.allowance_increases({"a.py": 1}, source))
+        self.assertEqual(len(C.allowance_increases({"a.py": 3, "b.py": 1}, source)), 2)
+
+    def test_pr_allowance_against_base(self):
+        source = C.pr_base_file("scripts/coordinate_allowance.py")
+        if source is not None:
+            self.assertEqual(C.allowance_increases(C.load_allowance(), source), [])
+
     def test_over_allowance_and_new_files_fail(self):
         failures, notes = C.evaluate({"a.py": 5, "new.py": 1}, {"a.py": 4})
         self.assertEqual(len(failures), 2)
