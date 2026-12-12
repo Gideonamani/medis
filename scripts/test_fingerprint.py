@@ -111,5 +111,35 @@ class FingerprintGeometryTests(unittest.TestCase):
         self.assertAlmostEqual(report.moved[0].shift[0], 3.0)
 
 
+class PullRequestReportTests(unittest.TestCase):
+    def test_updated_snapshot_cannot_hide_pr_impact(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from scripts import change_report as report
+
+        def snapshot(parts):
+            return json.dumps({"schema": report.SCHEMA, "crank_deg": 30, "parts": parts})
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            baseline = root / "fingerprints.json"
+            current = {"part": fp(volume=1200)}
+            baseline.write_text(snapshot(current))
+            with (patch.object(report, "REPO", root), patch.object(report, "BASELINE", baseline),
+                  patch.object(report, "build_parts", return_value=[]),
+                  patch.object(report, "fingerprint_parts", return_value=current),
+                  patch.object(report, "pr_base_file", return_value=snapshot({"part": fp()})),
+                  patch.dict(report.os.environ, {"GITHUB_STEP_SUMMARY": ""}), patch("builtins.print")):
+                self.assertEqual(report.main(["--out", folder]), 0)
+            payload = json.loads((root / "change_report.json").read_text())
+            self.assertEqual(len(payload["changed"]), 1)
+            self.assertEqual(payload["submitted_snapshot"]["changed"], [])
+            summary = (root / "change_report.md").read_text()
+            self.assertIn("PR impact", summary)
+            self.assertIn("Submitted snapshot consistency", summary)
+
+
 if __name__ == "__main__":
     unittest.main()

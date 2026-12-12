@@ -10,7 +10,8 @@ parts that moved or turned, and parts added or removed. It never fails the run: 
 
 When a change is meant to move parts, run ``--update`` and commit the new baseline in the same pull request. The
 baseline's own diff then shows the same thing, and the next pull request is compared with the new geometry.
-On GitHub Actions the report is also added to the job summary.
+On pull requests the primary report uses the target commit. A separate comparison checks the submitted snapshot.
+Both comparisons appear in the Actions job summary.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -72,6 +74,20 @@ def dumps_baseline(record: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def pr_base_file(relative: str) -> str | None:
+    """Read the event's pinned base from a shallow Actions checkout."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+        return None
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    sha = event["pull_request"]["base"]["sha"]
+    git = ["git", "-C", str(REPO)]
+    if subprocess.run([*git, "cat-file", "-e", sha], stderr=subprocess.DEVNULL).returncode:
+        subprocess.run([*git, "fetch", "--no-tags", "--depth=1", "origin", sha], check=True)
+    if not subprocess.check_output([*git, "ls-tree", sha, "--", relative]):
+        return None  # The PR introducing the file has no earlier snapshot.
+    return subprocess.check_output([*git, "show", f"{sha}:{relative}"], encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--update", action="store_true", help="write a new baseline instead of comparing")
@@ -103,12 +119,24 @@ def main(argv: list[str] | None = None) -> int:
             print(f"note: baseline crank angle {base.get('crank_deg')} differs from this build's {args.crank_deg}")
         report = compare(base["parts"], current)
         text = markdown(report, title="O-320-D2J change report", baseline=f"`{rel}`")
+    payload = report.to_dict() if report else {"schema": "medis.change-report/v1", "baseline": None}
+    if args.baseline.resolve() == BASELINE:
+        source = pr_base_file(BASELINE.relative_to(REPO).as_posix())
+        if source is not None:
+            target = json.loads(source)
+            if target.get("schema") != SCHEMA or target.get("crank_deg") != args.crank_deg:
+                raise SystemExit("PR base has an incompatible fingerprint schema or crank angle")
+            impact = compare(target["parts"], current)
+            text = (markdown(impact, title="O-320-D2J PR impact", baseline="the PR base commit")
+                    + "\n" + text.replace("O-320-D2J change report", "Submitted snapshot consistency", 1))
+            payload = {**impact.to_dict(), "baseline": "pr-base", "submitted_snapshot": payload}
+        elif os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            text = "No snapshot on the PR base. Only the submitted snapshot was checked.\n\n" + text
     print(text)
 
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "change_report.md").write_text(text, encoding="utf-8")
-        payload = report.to_dict() if report else {"schema": "medis.change-report/v1", "baseline": None}
         (args.out / "change_report.json").write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
