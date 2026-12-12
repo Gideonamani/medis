@@ -1,5 +1,11 @@
 # Cessna 172P lower-cowl induction filter
 
+## Combined validation, 12 December 2026
+
+[Combined report and experiment](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890) · [Route E and measured distances](10_c172p_plumbing_ducting_exhaust.md)
+
+On 79ca5e1 the illustrative 12 mm normal offset moved the filter 9.370 mm forward and 7.497 mm down. The cold hose was rebuilt from the shifted outlet to the original airbox. Exact checks against the cowl, baffles, airbox and duct group found zero hits in 15 screened installed pairs and 11 withdrawn pairs (75 mm element and 130 mm cover travel). The two poses were checked separately. These supplemental counts overlap the main audit. The cutout is unchanged, so the filter needs a supporting surround, seal and fastener design. Continuous removal and retention remain unresolved.
+
 ## 2026-12-12 review of 79ca5e1
 
 [Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)

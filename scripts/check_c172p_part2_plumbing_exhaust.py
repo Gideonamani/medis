@@ -391,7 +391,9 @@ def main() -> int:
     if total_overlaps > 0:
         print(f"FAIL: {total_overlaps} interference(s) detected!", file=sys.stderr)
         return 1
-    print(f"PASS: All solid validity, STEP round-trip, GLB, datum, and 3D clearance checks passed: 0 overlaps, {len(known_seen)} listed in KNOWN_OVERLAPS.")
+    export_status = "skipped" if args.no_export else "passed"
+    print(f"PASS: Native solid and datum checks passed. {total_tested} pairs tested, "
+          f"0 unexpected overlaps, {len(known_seen)} known. STEP and GLB checks {export_status}.")
     return 0
 
 

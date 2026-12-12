@@ -1,5 +1,31 @@
 # Cessna 172P (`17274010`) Firewall-Forward Part 2: Exhaust (`1754001`), SCAT & Ram-Air Ducting, Oil-Cooler `-8` Hoses, Breather, and Firewall Fuel & Cabin-Heat Hardware
 
+## Combined validation, 12 December 2026
+
+[CAD sections, trial inputs and raw reports](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890) · [Filter interface](03_c172p_induction_filter.md)
+
+**Decision.** Keep the combined configuration experimental. All four original intersections cleared, but the cabin heat duct almost touches the lower cowl. Prioritize the two nearby pairs below before freezing the routing.
+
+**Applicability.** Gideonamani/medis 79ca5e16e475db6ab81149b8f264d44c98ba18f1 (PR #46), Cessna 172P serial 17274010, O-320-D2J, closed cowl. Verified identical CAD sources on the research branch at c556c44. The baseline installation and the active PR #41 filler correction are retained. The historical issue #37 fixture does not participate. No new inlet or chin geometry was introduced.
+
+**Inputs.** Rebuilt the installed filter and hose start 12 mm along the outward normal at the chin centerline filter station. Route E replaces the second carb heat corner with (−469.3, −183.7, −409.3) mm and the first cabin heat corner with (−417, −150, −489) mm. All values are illustrative experimental overrides of c172p_housing_datums.filter_pose, c172p_exhaust_routes.CARB_HEAT_SCAT_CORNERS and c172p_cabin_heat_routes.HOT_AIR_SCAT_CORNERS. The shared baseline context was loaded before the overrides. Rebuilt the induction context separately to prevent reuse of the old filter location.
+
+**Native results.** The standard Part 2 check validated 64 solids and found zero overlaps across 616 screened pairs, compared with four in the baseline. Screening used 0.0001 mm per axis and reported intersections above 0.0001 mm³. The candidate had 29 baffle group and 75 closed-cowl tests versus 30 and 74 previously. The totals coincide despite different screened sets. No exceptions were applied.
+
+| Selected interfaces | Derived minimum gap, mm |
+|---|---:|
+| Carb heat duct to cabin heat duct | 0.925 |
+| Cold hose to left baffle | 1.369 |
+| Cold hose to center adapter | 2.030 |
+| Filter clamp to center adapter | 7.704 |
+| Filter clamp to adapter pan | 1.413 |
+| Carb heat duct to fuel hose | 0.412 |
+| Cabin heat duct to lower cowl | 0.016 |
+
+These are native solid distances for the listed pairs only. The last two closest points lie near (−505.3, −146.7, −413.9) and (−482.0, −245.1, −516.6) mm respectively. No allowance for motion, tolerances or heat was established. This run excludes the optional full engine and used --no-export. The legacy CLI success sentence overstated coverage. The JSON exports object is empty. No STEP or GLB verification was performed on this variant.
+
+**Takeaway.** A zero overlap count can coexist with near contact. Record distances to the neighbors affected by rerouting and test combined positions with the actual induction assembly.
+
 ## 2026-12-12 review of 79ca5e1
 
 [Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)

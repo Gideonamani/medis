@@ -1559,5 +1559,47 @@
         "sha256": "27be68d9c1e5df023dd98f6d8c3b15161afa889d40634aafe588075ad8b726b5"
       }
     ]
+  },
+  "combined_filter_route_e_20261212": {
+    "baseline": "79ca5e16e475db6ab81149b8f264d44c98ba18f1",
+    "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+    "scope": "Static 12 mm normal filter offset and route E. Experimental only. Native solids, no exports. See dossier 10.",
+    "files": [
+      {
+        "path": "08-combined.png",
+        "file_id": "1EQ1BtWF7OrVAPhz_MM5Fx776Dfdbr25Y",
+        "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+        "bytes": 231764,
+        "sha256": "ab8e21f3fb81c08a425c0d283b4f01ed2cfef89b2861c5e5a75c00144f738b98"
+      },
+      {
+        "path": "09-sections.png",
+        "file_id": "1IAlym51F1bGYQXIzxq17X_vS-v-D9ATy",
+        "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+        "bytes": 150384,
+        "sha256": "4e1fcd58bb5a1c5d14bc55de8faa0f3347d9bf205a675cb27731a971e59f429e"
+      },
+      {
+        "path": "10-neighbors.png",
+        "file_id": "1UJW0T8t_YOG-I5ImzH-5x46ulMMlIPC6",
+        "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+        "bytes": 163557,
+        "sha256": "0a1113f3d2a4c8489c5aebaadc8364942d568ef8ea841c96a1fd59cafabeed48"
+      },
+      {
+        "path": "Combined-clearances.pdf",
+        "file_id": "1vlV8BnWQAfI91ONIgc7caZeB8oA3NDZP",
+        "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+        "bytes": 94111,
+        "sha256": "086a55a042dedab04f0725cb9f8de1fc936959fa5615c1ea00458949c15ee8aa"
+      },
+      {
+        "path": "Combined-validation-data.zip",
+        "file_id": "1Sh9Y6eCVttHW-gcRCqrxONWhcDNE481o",
+        "folder_id": "13O3IrPDa-CRATLWlG_VWcItDrzPsg890",
+        "bytes": 6972,
+        "sha256": "3686f81b8dc0b6bac69167ff9eda652be8f7643a39a1733e7a06115216aae796"
+      }
+    ]
   }
 }

@@ -1,5 +1,11 @@
 # Cessna 172P Serial `17274010` — Engine Baffles, Oil Cooler & Cowling Research Dossier
 
+## Combined validation, 12 December 2026
+
+[Combined static clearance study](10_c172p_plumbing_ducting_exhaust.md) · [Visuals and QA](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890)
+
+The unchanged closed cowl at 79ca5e1 cleared 75 screened Part 2 pairs with the 12 mm offset and route E. The cabin heat duct has only 0.016 mm modeled separation at the lower skin. Keep the trial provisional. No inlet or external loft changes were included.
+
 ## 2026-12-12 review of 79ca5e1
 
 [Visual comparison](https://drive.google.com/file/d/1hA8Avb3aZ_1yTX21NxfK5g3LZGUyCv8e/view) · [QA and experiment files](https://drive.google.com/drive/folders/1CnuFz8Mjn7gL_gQztRQpxtlQJ5lS4Zgf)
