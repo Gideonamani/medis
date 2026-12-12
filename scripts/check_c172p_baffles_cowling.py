@@ -7,7 +7,8 @@ Runs the MEDIS geometric validation ladder:
      MZ-6222 starter, ALX-8403 alternator, LW-10828 sump, MA-4SPA carb, 0552164-4 airbox
      at main's carb datum, C294510-0301 filter & forward pull, 21A21533-05 accessory housing,
      dual Slick 4251 magnetos, 77852 oil filter, C172P exhaust/muffler)
-  4. Imported `codex/issue-37` sidewall oil filler & dipstick withdrawal clearance check
+  4. Optional historical comparison only (--historical-issue37). For current filler
+     service use d2j-accessories-installed. The old fixture is compared
      against 0555309-1 RH rear baffle, 8406R oil cooler, and 0552173-27 oil access door
 """
 
@@ -41,6 +42,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import 
 )
 from powerplants.firewall_forward import _c172_exhaust
 from powerplants.geometry import styled
+from scripts.filler_review import record_filler_scope
 from scripts.cad_component_exports import export_component, interferences
 
 STEM = "c172p_17274010"
@@ -314,7 +316,7 @@ def _check_engine_fit(
     return report, vis_engine_parts
 
 
-def run(output_dir: Path, *, include_cylinders: bool = True) -> dict:
+def run(output_dir: Path, *, include_cylinders: bool = True, historical_issue37: bool = False) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     report: dict = {"exports": {}, "cross_checks": {}}
     reopened = {}
@@ -355,8 +357,10 @@ def run(output_dir: Path, *, include_cylinders: bool = True) -> dict:
     engine_report, vis_engine_parts = _check_engine_fit(baffles_re, cowl_re, include_cylinders=include_cylinders)
     report["engine_fit"] = engine_report
 
-    print("Running imported codex/issue-37 sidewall oil filler & door check...", flush=True)
-    report["issue37_sidewall_filler_check"] = _check_issue37_filler(baffles_re, cowl_re, cowl_open_re, output_dir)
+    record_filler_scope(
+        report, lambda: _check_issue37_filler(baffles_re, cowl_re, cowl_open_re, output_dir),
+        include_history=historical_issue37,
+    )
 
     # Export combined baffles + cowling GLB/STEP from fresh builds (safe from anytree re-parenting)
     combined = bd.Compound(
@@ -398,5 +402,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output_dir", type=Path)
     parser.add_argument("--skip-cylinders", action="store_true", help="Skip slow 4-cylinder fin build during quick iteration")
+    parser.add_argument("--historical-issue37", action="store_true",
+                        help="Replay the obsolete #37 fixture for historical comparison only")
     args = parser.parse_args()
-    run(args.output_dir, include_cylinders=not args.skip_cylinders)
+    run(args.output_dir, include_cylinders=not args.skip_cylinders, historical_issue37=args.historical_issue37)
