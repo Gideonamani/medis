@@ -47,6 +47,13 @@ python scripts/ci_checks.py             # also builds the models and runs the ge
 python scripts/generate_status.py       # if you changed the registry, a spec.py, a configuration or a drive manifest
 ```
 
+The fast checks include `scripts/check_coordinates.py`. In files that place parts on an engine (`powerplants/` and the
+engines' route files) it counts typed XYZ coordinates such as `(212.0, -48.5, 96.0)`, because a typed point stays put
+when the part it hangs on is redesigned. Today's are grandfathered per file in `scripts/coordinate_allowance.py`, and a
+file may not go over its count. Take a new point from a datum or a skeleton frame instead (or a port, once parts publish
+them), or end the line with `# xyz-ok: <source>` when the number is a fixed fact from a manual. When you remove some,
+lower the count with `python scripts/check_coordinates.py --write-allowance`.
+
 CI runs the same commands. A check marked `known_fail` in `scripts/ci_checks.py` is a build that fails under the pinned
 toolchain for a written reason; it does not block you, but if you fix it, CI will tell you to promote it to `pass`.
 
