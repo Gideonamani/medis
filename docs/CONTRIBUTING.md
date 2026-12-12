@@ -4,6 +4,9 @@ Short rules that keep parallel work from colliding. They come from what went wro
 branches rebuilt crankcase and cylinder work that other branches then landed, one integration branch carried 58 commits
 for three days, and the CAD builds depended on whichever `cad` happened to be installed.
 
+Students and first-time contributors: [`docs/STUDENT_GUIDE.md`](STUDENT_GUIDE.md) explains the ways to help, with or
+without code, and the issue forms to use.
+
 ## Before you start
 
 1. **Claim the work.** Add a row to *Work claims* in [`docs/wave_plan.md`](wave_plan.md): component, branch, owner,

@@ -1,0 +1,3 @@
+# Asks the repository owner to review every pull request. GitHub reads this file from docs/ as well as .github/;
+# keeping it here leaves it out of the full CAD run that any change under .github/ triggers.
+* @Gideonamani

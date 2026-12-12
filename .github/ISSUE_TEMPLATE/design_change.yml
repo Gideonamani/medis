@@ -1,0 +1,35 @@
+name: Design change
+description: Suggest changing an existing part, interface or assembly.
+title: "[Design] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: part
+    attributes:
+      label: Part or assembly to change
+      description: Its name, or its file path if you know it (for example engines/lycoming_o320_d2j/subassemblies/crankcase.py).
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: The change
+      description: What should be different, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Manual page and figure, measurement or photo that supports the change. Say if it is documented, measured, derived or reconstructed.
+  - type: textarea
+    id: affects
+    attributes:
+      label: What else it might move
+      description: Parts that bolt to, sit against or route past this one. A guess is fine.
+  - type: checkboxes
+    id: doing
+    attributes:
+      label: Who will do it
+      options:
+        - label: I would like to make this change myself

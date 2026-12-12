@@ -1,0 +1,9 @@
+# Blank issues stay on: the Preview Lab's Report button opens a pre-filled blank issue.
+blank_issues_enabled: true
+contact_links:
+  - name: How to help (student guide)
+    url: https://github.com/Gideonamani/medis/blob/main/docs/STUDENT_GUIDE.md
+    about: Ways to help, with or without code.
+  - name: Look at the models (Preview Lab)
+    url: https://gideonamani.github.io/medis/
+    about: View every model in your browser or on your phone.

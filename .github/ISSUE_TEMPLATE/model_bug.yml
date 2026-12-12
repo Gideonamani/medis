@@ -1,0 +1,34 @@
+name: Model bug
+description: Something in a 3D model or the Preview Lab looks wrong, overlaps or is missing.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model's name in the Preview Lab, or paste the viewer link (it keeps your camera view).
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong
+      description: For example two parts overlap, a part floats, a part is missing, or the viewer will not load.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: How the real part looks or fits. A photo or manual reference helps a lot.
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image here.
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser (if it is a viewer problem)
+      description: For example Android phone, Chrome.

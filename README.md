@@ -74,6 +74,8 @@ python scripts/ci_checks.py --changed <(git diff --name-only origin/main...)   #
 PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
 ```
 
+New here, or helping without code? Start with [`docs/STUDENT_GUIDE.md`](docs/STUDENT_GUIDE.md).
+
 Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) before opening a pull request. It covers branch naming, how to claim work, long-running geometry jobs and merge rules.
 
 ## Related
