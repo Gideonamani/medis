@@ -60,7 +60,7 @@ C172P_COWLING = {
     "cowl_split_z": mm_claim("cowl_split_z", 12.0, EvidenceStatus.RECONSTRUCTED, "Horizontal upper/lower cowling parting line through twin cooling inlets, Fig. 67A & N65107"),
     "firewall_half_width": mm_claim("firewall_half_width", 500.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P firewall half-width (~39.4 in total), Fig. 67A & N65107"),
     "firewall_top_z": mm_claim("firewall_top_z", 305.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P upper firewall crown Z (layouts.py +307 mm)"),
-    "firewall_bottom_z": mm_claim("firewall_bottom_z", -468.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P lower firewall keel clearing muffler & cooling exit lip 0552210-1"),
+    "firewall_bottom_z": mm_claim("firewall_bottom_z", -550.0, EvidenceStatus.RECONSTRUCTED, "Cessna 172P lower firewall keel: the lower cowl runs nearly level from the firewall (N2462E side photo), so the firewall bottom is set at the keel depth that clears the muffler, shroud, SCATs & cooling exit lip 0552210-1 instead of bulging below it (was -468 with a belly); no dimensioned drawing"),
     "belly_max_drop_z": mm_claim("belly_max_drop_z", -502.0, EvidenceStatus.DERIVED, "Lower belly drop clearing main MA-4SPA carb (-386.2 mm) + 0552164-4 airbox (-486 mm)"),
     "filter_aperture_w": mm_claim("filter_aperture_w", 182.0, EvidenceStatus.DERIVED, "0552163-3 lower-cowl recess seating 0552163-9 removable bezel (180 x 169 mm) & C294510-0301 element (165.1 x 152.4 mm)"),
     "filter_aperture_h": mm_claim("filter_aperture_h", 171.0, EvidenceStatus.DERIVED, "0552163-3 lower-cowl recess seating 0552163-9 removable bezel (180 x 169 mm) & C294510-0301 element (165.1 x 152.4 mm)"),
@@ -186,14 +186,14 @@ C172P_COWL_GUIDE_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
         (15.0, 204.0),
         (_X_NOSE, 140.0),
     ),
-    # Keel Z(X): sweeps from firewall (-468) down to a full smooth belly (~-552 around X=-420)
-    # enclosing the forward 1754001 muffler, 0554001-9 shroud and cabin-heat SCATs, then curves
+    # Keel Z(X): nearly level from the firewall (-550) under the 1754001 muffler, 0554001-9 shroud and
+    # cabin-heat SCATs (no belly bulge, per the N2462E side photo), then curves
     # smoothly upward through the raked chin (filter scoop & dual landing lights) to spinner collar (-140).
     "keel": (
         (_X_FW, C172P_COWLING["firewall_bottom_z"].value),
-        (-560.0, -610.0),
-        (-210.0, -645.0),
-        (45.0, -458.0),
+        (-540.0, -560.0),
+        (-240.0, -566.0),
+        (30.0, -470.0),
         (100.0, -248.0),
         (_X_NOSE, -140.0),
     ),

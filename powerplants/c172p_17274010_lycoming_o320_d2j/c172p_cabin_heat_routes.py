@@ -37,7 +37,7 @@ FRESH_TAKEOFF = ("lh", 290.0, 145.0, 50.0)
 # Free corners (mm, world axes) between the straight spigot leads.
 # Hot: updated for the #14 streamlined G2 cowling keel and 0552210-1 exit lip clearance.
 HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-427.0, -130.0, -512.0),
+    (-427.0, -130.0, -490.0),
     (-495.0, -242.0, -478.0),
     (-695.2, -355.2, -279.9),
 )
