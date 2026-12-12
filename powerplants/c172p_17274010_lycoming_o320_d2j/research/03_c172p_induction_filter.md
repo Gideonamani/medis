@@ -1,5 +1,15 @@
 # Cessna 172P lower-cowl induction filter
 
+## Implemented revision, 12 December 2026
+
+[Geometry d0383f9](https://github.com/Gideonamani/medis/commit/d0383f9bb94716a3975d852941d7c4673ea2064c) · [CAD, visual comparison and reports](https://drive.google.com/drive/folders/17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1)
+
+Gideonamani/medis, 172P 17274010, O-320-D2J, closed cowl, installed datums, no trial overrides. This update supersedes the Route E trial below for the branch model. Geometry remains provisional.
+
+The 12 mm outward shift uses the revised chin normal in c172p_housing_datums.filter_pose. After the original 1 mm inset the element plane stands 11 mm proud. Its origin is (37.045, 0, −341.666) mm at 37.300° about Y. The contoured surround meets the adapter pan. The 1.5 mm seal touches the cover and the seat. These are intentional contacts. The offset, surround, screw engagement and seal are illustrative. Compression, retention and sealing performance remain unverified.
+
+Installed and withdrawn endpoints against shell, baffles, airbox and ducting passed 39 and 18 screened pair checks. Internal checks passed 24 and 13. No continuous withdrawal sweep. The smallest selected gap is clamp to pan at 1.692 mm. See dossier 10 for tolerances and other gaps.
+
 ## Combined validation, 12 December 2026
 
 [Combined report and experiment](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890) · [Route E and measured distances](10_c172p_plumbing_ducting_exhaust.md)

@@ -1601,5 +1601,81 @@
         "sha256": "3686f81b8dc0b6bac69167ff9eda652be8f7643a39a1733e7a06115216aae796"
       }
     ]
+  },
+  "cowl_design_update_20261212": {
+    "tested_commit": "d0383f9bb94716a3975d852941d7c4673ea2064c",
+    "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+    "files": [
+      {
+        "path": "C172P-redesign.pdf",
+        "file_id": "1GmC0VJ8mOninH5hCpdv-gmIMlUh2lXfa",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 983053,
+        "sha256": "dd53d3d323cb51c7f7edc76c31d28e8fe9b89870f0b856f160f295f9db616b10"
+      },
+      {
+        "path": "11-inlets.png",
+        "file_id": "1w8EC8K15vCjqMudvo2ixHYIzCWwtBiIn",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 613451,
+        "sha256": "dfec727d06b3722ea0e70a6f2fb1a298eee1d1e826b41733110c2bd3f07056b0"
+      },
+      {
+        "path": "12-seat.png",
+        "file_id": "1_3gM4d71NFdQKSWpaSQCaeTKxQRg7bVa",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 524411,
+        "sha256": "74f4806aa1f76d19ec3348911629c5324621f6410f001a7c9bc1ccad190dfb22"
+      },
+      {
+        "path": "13-gaps.png",
+        "file_id": "1sZl9ei1X4kzfEhUAGghEdlQoEmPlyA2v",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 171193,
+        "sha256": "5e6cb56a1c86de8360233be8a9c2c371d4822a95f2e550c1a5b408508bc07086"
+      },
+      {
+        "path": "14-ducts.png",
+        "file_id": "1uw8Fq_MjxS-Yc21kND3HOi52ZfMhKyKK",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 285012,
+        "sha256": "ea782ed783d165499675688e6b4e8305e3f0ed3f9679710c9ac498fb3ae840ff"
+      },
+      {
+        "path": "C172P-redesign-QA.zip",
+        "file_id": "1MmD5-12dcgSJByYJdNlcxMxOKe-1ebB4",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 39077,
+        "sha256": "ef233b0aed181dee4b20b279d23cb4f57733ea8f72fca9cf4a88e18d27f1339b"
+      },
+      {
+        "path": "c172p_cowl_review.step",
+        "file_id": "10huX7DMinL35gIEa2_LBBa2dffiLy9sz",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 10933375,
+        "sha256": "1cea2e5fa16e0e7956ac7146b171a1fa02dced6c7bd55d85ba3864e1510dc63a"
+      },
+      {
+        "path": "c172p_cowl_review.glb",
+        "file_id": "1Vhwfn_20uhVQMkNG6M7AkSOuT1kF2qO_",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 10572588,
+        "sha256": "e486038dd9af823bd83349dbe962ba3eecc2b16473fb6be01ddc546dad2097a4"
+      },
+      {
+        "path": "c172p_seat_filter.step",
+        "file_id": "1eyWJQ4bcl6JtEWysf3PtVC4IpNv3_OAd",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 1325399,
+        "sha256": "0b035efc7d9dd1893cd81b0bbaaf757f71def627aa8cda0d7634722b9dad131f"
+      },
+      {
+        "path": "c172p_seat_filter.glb",
+        "file_id": "1Rlx08Nax7hGlu8D8jrO6m-wFpwbuHbEm",
+        "folder_id": "17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1",
+        "bytes": 1305176,
+        "sha256": "9fb57b2db2e8d7fa66ad60168cf3b6e1e91f5b923e42f3f4417f123dbd9d7907"
+      }
+    ]
   }
 }

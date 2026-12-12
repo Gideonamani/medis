@@ -1,5 +1,17 @@
 # Cessna 172P Serial `17274010` — Engine Baffles, Oil Cooler & Cowling Research Dossier
 
+## Implemented revision, 12 December 2026
+
+[Geometry d0383f9](https://github.com/Gideonamani/medis/commit/d0383f9bb94716a3975d852941d7c4673ea2064c) · [CAD, visual comparison and reports](https://drive.google.com/drive/folders/17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1)
+
+Gideonamani/medis, 172P 17274010, O-320-D2J, closed cowl, installed datums, no trial overrides. This update supersedes the Route E trial below for the branch model. Geometry remains provisional.
+
+PH-WVO remains the primary 172P silhouette. LN-MTX supports the nose comparison. N2462E is a 172N and its archived profiles provide historical context only. The reconstructed keel control points at X −540 and −240 move down 20 mm each, with crown, end stations, width and spinner collar retained. This changes the chin tangent and the tailpipe exit datum. All three guide curves pass the curvature check. The resulting duct margin is recorded in dossier 10.
+
+The inlet roof drops 20 mm and the floor rises 8 mm toward each outer cheek, with a 60 mm outer radius. These dimensions are illustrative photo interpretations. Each nominal inlet face falls from 30,351 to 27,850 mm² (8.2%). Validate cooling and baffle sealing before accepting the smaller opening. No aerodynamic performance is inferred from area.
+
+Reopened GLB front and side views show the changed cheeks and raised filter seat. Native baffle to shell and shell internal checks passed 60 and 75 screened pairs. Livery passed. This focused inspection excludes full aircraft static freeze, motion and propeller sweep.
+
 ## Combined validation, 12 December 2026
 
 [Combined static clearance study](10_c172p_plumbing_ducting_exhaust.md) · [Visuals and QA](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890)

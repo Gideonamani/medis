@@ -1,5 +1,27 @@
 # Cessna 172P (`17274010`) Firewall-Forward Part 2: Exhaust (`1754001`), SCAT & Ram-Air Ducting, Oil-Cooler `-8` Hoses, Breather, and Firewall Fuel & Cabin-Heat Hardware
 
+## Implemented revision, 12 December 2026
+
+[Geometry d0383f9](https://github.com/Gideonamani/medis/commit/d0383f9bb94716a3975d852941d7c4673ea2064c) · [CAD, visual comparison and reports](https://drive.google.com/drive/folders/17WfShga7e2iv-xilKEEAnbeZ5oIQo2P1)
+
+Gideonamani/medis, 172P 17274010, O-320-D2J, closed cowl, installed datums, no trial overrides. This update supersedes the Route E trial below for the branch model. Geometry remains provisional.
+
+Illustrative bend coordinates in installed mm are (−458.3, −183.7, −409.3) at the second carb heat corner and (−417, −150, −496), (−495, −242, −484) on the cabin heat duct. The revised keel and the shared filter pose in dossiers 06 and 03 drive the installed interfaces. The tailpipe exit now follows the belly to Z −610.8 mm.
+
+| Pair | Route E, mm | Updated, mm |
+|---|---:|---:|
+| Cabin heat to lower cowl | 0.016 | 5.678 |
+| Carb heat to fuel hose | 0.412 | 5.794 |
+| Heat ducts | 0.925 | 4.968 |
+| Cold hose to LH baffle | 1.369 | 1.756 |
+| Cold hose to adapter | 2.030 | 3.870 |
+| Filter clamp to adapter | 7.704 | 9.680 |
+| Filter clamp to pan | 1.413 | 1.692 |
+
+Native measurements are computed results. The Part 2 check with --no-export passed 64 solids, datums and 616 screened pairs with zero overlaps. The supplementary check (python -m scripts.check_c172p_cowl_revision build/redesign) reused the source-verified 427-solid context, passed 229 additional pair tests and exported the 97-part closed cowl, filter, ducts and fuel hose review subset. STEP round-trip validated solids and names. Reopened GLB inspection covered the shell, seat and heat crossing. Raw reports retain group counts and closest points. The supplemental screen skips bounding-box overlap at or below 0.0001 mm and reports common volume above 0.0001 mm³.
+
+Use the tighter clamp and baffle gaps for follow-up on assembly variation. No allowance is established for engine movement, heat, hose flex or tolerances. No operational release.
+
 ## Combined validation, 12 December 2026
 
 [CAD sections, trial inputs and raw reports](https://drive.google.com/drive/folders/13O3IrPDa-CRATLWlG_VWcItDrzPsg890) · [Filter interface](03_c172p_induction_filter.md)
