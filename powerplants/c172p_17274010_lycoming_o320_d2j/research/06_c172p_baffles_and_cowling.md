@@ -262,3 +262,59 @@ Full QA after the fixes (`scripts/check_c172p_baffles_cowling.py`, with cylinder
 | `reassembly` | 48 s | 744 | 1065 mm | 180° |
 
 The 4212PistonEngine export check (`verify_4212_export`) reports no errors. The optimized GLB is 16.89 MiB (9.78 MiB gzipped), within budget, with an exact round trip. It is in Drive folder `2026-12-05 Issue51 Cowling Nose Cap/Exports` (`1sOEWBiC8YlUHT3VmTc4CgIcHINFZWrZt`) as `.glb.xz`, with its contract. The IDs are recorded in `drive_manifest.json` under `issue51_installation_story_exports`.
+
+---
+
+## Issue #14 aerodynamic fairing redesign (2026-12-11)
+
+**Why.** The Issue #51 cowling still terminated in a `530 × 598 mm` flat vertical bulkhead at `nose_x = +102.835 mm`, used piecewise-linear hand-placed stations aft of `X = 0` with no curvature control, and relied on `C172P_PROVISIONAL_BELLY_DROP` (`-75 mm` local bulge at `X = -456 mm`) to enclose the forward muffler and cabin-heat SCAT ducts.
+
+### New evidence collected and archived
+
+- **1981 Cessna 172P POH Section 1 General (30 May 1980, pp. 1-1 to 1-4, Fig. 1-1 Three View):** excerpted and archived in `MEDIS/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Sec1_ThreeView_1980.pdf` (Drive `1qTaFDiTT1t3U8HSNNjCxLt9HH0m4L-dj`, SHA-256 `def7d61a5c312523e175b3bf303a5ee6067144fae1879337ccd4368ff4f81485`, register `cessna-172p-poh-sec1-threeview`). Provides documented overall length (`26'-11"`, `8204.2 mm`), height (`8'-9 1/2"`), `75 in` propeller diameter, `11-3/4 in` propeller ground clearance, and side/plan/front cowling proportions.
+- **Curated cowling-on multi-angle photo pack** archived in `MEDIS/Powerplants/Cessna 172P 17274010 – O-320-D2J/Research_Photos/Cowl_Streamlining_Issue14/` (Drive `1PuqjmcNMCRsi8leuqUcwafpM3DcRQVRj`):
+  - `cessna_172n_n2462e_fdk_md1.jpg` (`1CqQHb_XGM-GgkSSz0SqmU_dw4jG4p3f0`) — true starboard orthographic side profile (dual nose landing lights, Fig. 67A cowling); calibrated against overall length (`8204.2 mm`) and firewall-to-nosebowl length (`892.835 mm`) to `4.75 mm/px`.
+  - `cessna_172p_skyhawk_ii_an1548240.jpg` (`1ljeEmwfVpSqERVXb4Ma7A4Iv2tTJIVav`) — true port side profile (`RA-0657G`).
+  - `c172p_ph_wvo_17274784.jpg` (`1yCJU7FCi2ZAHQkc7ii6CUeWBkUp4zxVQ`) — 1981 172P c/n `17274784` (`PH-WVO`), port side/3-4.
+  - `c172p_oh_cam_an1372483.jpg` (`17htLeCAS37C08ZjmP_5wgAZAnK0-tNBd`) — 1981 172P c/n `17274753` (`OH-CAM`), starboard high 3/4 front.
+  - `c172p_follo_03.jpg` (`1yMdyJevVjTzUvBn9fjFpuS_wuXdRz3MN`) — 172P (`LN-MTX`) low 3/4 front in flight showing curved chin, carb air filter scoop, cooling exit lip, and exhaust tailpipe.
+  - `cessna_172p_an2001416.jpg` (`1WqL7TYSOhmL8ItVVs6rNPDJ6Apn2zbV3`) — 172P (`C-GDHO`) low 3/4 front showing dual landing lights (`0552139-1`) and filter scoop (`0552163-3`).
+  - `c172p_oh_cmp_03.jpg` (`1pmk5xFQfKxx6TIpCzgpYkWr5BdP0U8uw`) — 172P (`OH-CMP`) underside in flight.
+  - `nosecap_lower_0552019_4.jpg` (`1kKlfUh_FVmbwCbXbkBWKzzLS_-tqXZjc`) & `upper_cowl_0552019_6.jpg` (`1cH3A7NVu7_Dr8ELyV8fppBAT7mbuxUXG`) — OEM fiberglass lower and upper nose cap hardware photos showing the compound-curved spinner collar and wide rolled cooling-inlet cheeks.
+- **Cessna production loft table & spinner `0550236-8` drawing:** no Cessna loft/station table or dimensioned spinner drawing was found online; spinner dimensions remain `illustrative` (`Ø10.0 in × 330 mm`, cross-checked against calibrated `N2462E`: `~252 mm × 334 mm`).
+
+### G2 guide-curve fairing model (`spec.py`, `c172p_housing_datums.py`, `c172p_cowling.py`)
+
+- **Replaced** `_AFT_COWL_STATIONS_PR40`, `C172P_PROVISIONAL_BELLY_DROP`, `C172P_NOSE_CAP`, and `nose_rolloff_stations` with six G2 Bezier guide curves in `C172P_COWL_GUIDE_CURVES` (`crown`, `keel`, `half_width`, `z_mid`, `n_upper`, `n_lower`), all `reconstructed` from the calibrated `N2462E` side profile, 1981 POH Three View, Fig. 67A, and multi-angle 172P photos.
+- **No flat front bulkhead:** at `nose_x = +102.835 mm`, the OML converges to a circular collar (`half_width = 148 mm`, `top_z = +140 mm`, `bottom_z = -140 mm`, `z_mid = 0.0 mm`, `n_upper = n_lower = 2.00`) concentric with the `Ø260.1 mm` spinner opening.
+- **Curvature QA (`scripts/check_c172p_cowl_shape.py`):** strictly monotonic signed curvature across all 200 interior samples on `crown` (`κ ∈ [-0.005436, -0.000195]`), `keel` (`κ ∈ [+0.001425, +0.003313]`), and `half_width` (`κ ∈ [-0.005335, -0.000273]`) — zero curvature reversals; nose collar lip beyond spinner `17.95 mm` (`<= 25 mm`).
+- **Exact wall thickness across curved nose/chin:** `_inner_loft(inset)` uses 2D Minkowski erosion (`_erode_upper`, `_erode_lower`) along the guide curves with strictly monotonic cosine-clustered X stations, keeping a uniform `2.8 mm` wall everywhere while shelling cleanly to a single valid solid (`63/63` valid solids).
+- **Curved-chin features, ducting & relative tailpipe:** `chin_surface_frame()`, `landing_light_plane()`, `filter_plane()`, and `filter_pose()` seat the `0552139-1` dual landing lights and `C294510-0301` / `0552163-3` carb air filter flush on the raked lower chin. `S2282-2_Cold_Ram_Air_Hose` transitions smoothly from the tilted `0552163-14` filter collar (trimmed flush to the collar plane) into the airbox cold port, `HOT_AIR_SCAT_CORNERS` routes clear of both the carb-heat SCAT and deepened keel, and `tailpipe_exit_z` (`-632.7 mm`) is `derived` as `100 mm` below the new cowl keel at the tailpipe hole.
+
+### Verification & QA Archive
+
+| Check | Result | Key Metrics |
+| --- | --- | --- |
+| `scripts/ci_checks.py --fast` | **PASS (5/5)** | 152 unit tests, reference register, spec invariants, compile, status-fresh |
+| `scripts/check_c172p_cowl_shape.py` | **PASS** | Monotonic curvature on `crown`, `keel`, `half_width`; collar lip `17.95 mm` |
+| `scripts/ci_checks.py --only c172p-part2-plumbing-exhaust` | **PASS (152.8 s)** | 64 valid solids; `0/617` overlaps (`0/75` vs closed cowling, `0/13` vs induction, `0/29` vs baffles) |
+| `scripts/ci_checks.py --only c172p-propeller` | **PASS (495.9 s)** | 24-angle cowl sweep, 0 overlaps, SB08-53-01 spinner gap verified |
+| `scripts/ci_checks.py --only c172p-livery` | **PASS (335.9 s)** | Painted-skin split & volume conservation pass on lofted G2 fairing |
+| `scripts/check_c172p_baffles_cowling.py` | **PASS (1131 s)** | `108/108` valid reopened STEP/GLB solids (`63/63` closed & door-open cowl), `0/60` baffles vs cowl, `0` hits across all 16 engine/accessory/cylinder/crankcase/filter/oil-door fits |
+| `scripts/check_c172p_firewall_mount_battery.py --no-export` | **0/169 cowl overlaps** | `new_vs_cowling_closed=0` (2 pre-existing unrelated overlaps between engine mount/isolator and `Harness_lead_cyl_3_lower`) |
+| Installation clip re-bake & full `Cowl__` swept-path check | **Deferred pending static visual freeze** | Per `AGENTS.md` Principle 4, static geometry is frozen and reviewed visually before running multi-hour swept-path checks or re-baking the 48 s installation clips |
+
+- **Archived QA renders & diagnostics** in Google Drive folder `MEDIS/Powerplants/Cessna 172P 17274010 – O-320-D2J/QA_Renders/2026-12-11 Issue14 Cowl Streamlining/` (`1CsZvUe51vI89IVfbr19fa2fMhAmmIyiO`):
+  - `cowl_vs_photos_comparison_v2.png` (`1fLrAHhU4GT68usToM1hKzsFuK8yhhYtU`) — 4-row side-by-side reopened-GLB vs calibrated real aircraft photos (`N2462E`, `LN-MTX`, `PH-WVO`, `OH-CMP`)
+  - `cowl_curvature_combs.png` (`1dqPuC8k42jSmRz1r_8IMmOTSM1KsOrzy`) & `cowl_shape_report.json` (`1gc10VTEQfV5XsQ0qzAqSL7KM2PI_Szub`)
+  - `n2462e_curve_overlay.png` (`1JFhKGhjxfG1LWQLVnVpR0YnXcGuJiJbp`)
+  - Reopened-GLB renders: `side_starboard.png` (`1WF_aKcS9kBrM0MBzoQMXK1kfarE942y8`), `side_port.png` (`19RFMJPNyMid0k1pyDLT_jZojojvRPD4C`), `front.png` (`1W7pCteBRs-lQQ0OrLdAV8YA_UZ5dZkhK`), `low_34_starboard.png` (`1-fCpbqoFtgKan2_9PMkMVbhd_VeO4O0u`), `high_34_starboard.png` (`1Dl18vDcbS06U_rdA4-0eajJgfsqB-SMj`), `high_34_port.png` (`1cu0MtsvWasEifdTDkH--pAFUc2n5eVBr`), `bottom.png` (`18yIuyeo4TTnbC3t8DVUwdLUAK92HfgZk`)
+
+### Design reflection
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Replaced piecewise-linear stations + quarter-ellipse nose cap with G2 Bezier guide curves and 2D Minkowski normal-offset shelling (`_erode_upper`/`_erode_lower`). | `reconstructed` from calibrated `N2462E` (`4.75 mm/px`), 1981 POH Sec. 1 Three View, and Fig. 67A; monotonic curvature verified numerically. | Use 2D Minkowski erosion of guide curves to build strictly monotonic-X inner lofts for compound-curved fairings: it maintains exact wall thickness even at steep/vertical nose tangents without folding or breaking OCCT shelling. | `scripts/check_c172p_cowl_shape.py` asserts monotonic curvature and `<= 25 mm` spinner-collar lip. |
+| Derived `filter_pose()` and `landing_light_plane()` from `chin_surface_frame()` on the keel Bezier, trimmed `S2282-2` flush to the angled filter collar plane, and derived `tailpipe_exit_z` relative to the cowl keel. | `reconstructed` chin rake from `N2462E`, `LN-MTX`, `C-GDHO`, and Fig. 67A Details C & D. | Anchor surface-mounted nose features and exhaust protrusion to analytic guide-curve frames so re-lofting the fairing never detaches ducts, lamps, or bezels; trim curved-chin hose starts flush to the collar plane. | `c172p-part2-plumbing-exhaust`, `c172p-propeller`, `c172p-livery`, and `check_c172p_baffles_cowling.py`. |
+
+

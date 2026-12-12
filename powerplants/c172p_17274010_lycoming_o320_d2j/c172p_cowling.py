@@ -101,41 +101,19 @@ def _d_door_sketch_2d(width: float, length: float, margin: float = 0.0) -> bd.Fa
     return sk.face()
 
 
-# Dense ruled loft: aft of the crankcase nose the samples interpolate the linear station run
-# (<0.05 mm from H.interpolate_station); ahead of it they are the nose-cap roll-off stations.
-_XS_AFT = (
-    -790.0, -735.0, -675.0, -620.0, -565.0, -510.0, -456.0, -400.0,
-    -340.0, -280.0, -225.0, -170.0, -120.0, -75.0, -35.0, 0.0,
-)
-_XS_OUT = (*_XS_AFT, *(st.x for st in H.COWL_STATIONS if st.x > 0.0))
-
-
 def _outer_loft() -> bd.Solid:
-    """Solid bounded by the cowl outer mould line, firewall to nose front face."""
-    return bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=32) for x in _XS_OUT], ruled=True)
+    """Solid bounded by the cowl outer mould line, firewall to nosebowl spinner collar."""
+    return bd.loft([H.cowl_section_face(st, inset=0.0, samples=32) for st in H.cowl_loft_stations(0.0)], ruled=True)
 
 
 def _inner_loft(inset: float) -> bd.Solid:
-    """Solid bounded by the cowl surface inset by `inset`, on the same stations as the skin.
+    """Solid bounded by the cowl surface inset by `inset`, using exact 2D Minkowski normal offset.
 
-    The cavity runs 6 mm aft past the firewall (open rear). Through the nose-cap roll-off it
-    uses `H.inner_nose_stations(inset)`, which shrink the roll-off ellipses by the inset so the
-    wall keeps its thickness where the skin turns to face forward; the front wall is `inset` thick.
-    With inset = COWL_SKIN_T this is exactly the skin's inner face; a larger inset gives a surface
-    that follows it station by station (used for the 1552004-32 doubler and the inlet lips).
+    The cavity runs 6 mm aft past the firewall (open rear) and stops `inset` aft of `nose_x`
+    so the wall keeps its thickness everywhere across the curved nose cap and chin.
     """
-    st0 = H.COWL_STATIONS[0]
-    nose = H.inner_nose_stations(inset)
-    faces = [
-        H.cowl_section_face(
-            H.CowlStation(st0.x - 6.0, st0.half_width, st0.top_z, st0.bottom_z, st0.n_upper, st0.n_lower),
-            inset=inset,
-            samples=32,
-        ),
-        *[H.cowl_section_face(H.interpolate_station(x), inset=inset, samples=32) for x in _XS_AFT[1:] if x < nose[0].x],
-        *[H.cowl_section_face(st, inset=inset, samples=32) for st in nose],
-    ]
-    return bd.loft(faces, ruled=True)
+    stations = H.cowl_loft_stations(inset, aft_extension=6.0)
+    return bd.loft([H.cowl_section_face(st, inset=0.0, samples=32) for st in stations], ruled=True)
 
 
 def _inlet_face(side: int, grow: float = 0.0) -> bd.Face:
@@ -234,7 +212,7 @@ def _fastener_frames() -> list[tuple[str, bd.Vector, bd.Vector, float]]:
     for side, tag in ((-1, "RH"), (1, "LH")):
         for i, x in enumerate(side_xs, 1):
             st = H.interpolate_station(x)
-            v = (H.CAMLOC_SIDE_Z - H.COWL_SPLIT_Z) / (st.top_z - H.COWL_SPLIT_Z)
+            v = (H.CAMLOC_SIDE_Z - st.z_mid) / (st.top_z - st.z_mid)
             ang = math.asin(v ** (st.n_upper / 2.0))
             ang = ang if side > 0 else math.pi - ang
             p, n = H.cowl_surface_point_normal(x, ang)
@@ -322,13 +300,13 @@ def _build_base_cowl_shell() -> tuple[bd.Solid, bd.Solid]:
     for side in (-1, 1):
         cutters.append(_inlet_prism(side, LIP_R, nx - H.COOLING_INLET_DUCT_DEPTH, nx + 8.0))
 
-    # 3. Dual landing/taxi light housing recess (0552139-1) directly below spinner
-    p_light = bd.Plane((nx - 28.0, 0.0, H.LANDING_LIGHT_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
-    cutters.append(bd.extrude(p_light * bd.RectangleRounded(H.LANDING_LIGHT_W, H.LANDING_LIGHT_H, 40.0), amount=36.0))
+    # 3. Dual landing/taxi light housing recess (0552139-1) directly below spinner on curved chin
+    p_light = H.landing_light_plane(inset=32.0)
+    cutters.append(bd.extrude(p_light * bd.RectangleRounded(H.LANDING_LIGHT_W, H.LANDING_LIGHT_H, 40.0), amount=64.0))
 
     # 4. Lower ram-air carburetor filter aperture (0552163-3, sized for C294510-0301 165.1 x 152.4 mm)
-    p_filter = bd.Plane((nx - 32.0, 0.0, H.FILTER_CENTER_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
-    cutters.append(bd.extrude(p_filter * bd.RectangleRounded(H.FILTER_APERTURE_W, H.FILTER_APERTURE_H, 10.0), amount=40.0))
+    p_filter = H.filter_plane(inset=36.0)
+    cutters.append(bd.extrude(p_filter * bd.RectangleRounded(H.FILTER_APERTURE_W, H.FILTER_APERTURE_H, 10.0), amount=72.0))
 
     # 5. Aft bottom cooling-air exit & nose-gear arch cutout (Fig. 67A Detail B)
     # Spans X in [-820, -460], Y in [-198, +198], Z below -400 mm
@@ -448,15 +426,17 @@ def _build_lower_cowl_parts() -> list[bd.Solid]:
     nx = H.NOSE_X
 
     # 1. Dual Landing/Taxi Light Bezel & Twin PAR-36 Lamps (0552139-1, Fig. 67A Detail D)
-    # Fits cleanly inside the 196 x 92 mm nosebowl recess (1.0 mm perimeter clearance)
-    p_light = bd.Plane((nx - 42.0, 0.0, H.LANDING_LIGHT_Z), x_dir=(0.0, 1.0, 0.0), z_dir=(1.0, 0.0, 0.0))
+    # Seated flush on the curved lower chin inside the 196 x 92 mm recess (1.0 mm perimeter clearance)
+    p_light = H.landing_light_plane(inset=34.0)
     housing_outer = bd.extrude(p_light * bd.RectangleRounded(H.LANDING_LIGHT_W - 2.0, H.LANDING_LIGHT_H - 2.0, 38.0), amount=36.0)
     housing_inner = bd.extrude(p_light.offset(5.0) * bd.RectangleRounded(H.LANDING_LIGHT_W - 14.0, H.LANDING_LIGHT_H - 14.0, 32.0), amount=34.0)
-    bezel = housing_outer.cut(housing_inner, lower_skin)
+    bezel = _one_shape(housing_outer.cut(housing_inner, lower_skin)).intersect(_outer_loft())
 
     lamps: list[bd.Solid] = []
+    p_lamp = H.landing_light_plane(inset=26.0)
     for side, name in ((-1, "RH_Taxi"), (1, "LH_Landing")):
-        lamp = C.cyl_x(nx - 35.0, nx - 12.0, 74.0, side * 46.0, H.LANDING_LIGHT_Z)
+        lamp_plane = bd.Plane(origin=p_lamp.from_local_coords((side * 46.0, 0.0, 0.0)), x_dir=p_lamp.x_dir, z_dir=p_lamp.z_dir)
+        lamp = bd.Solid.make_cylinder(37.0, 22.0, lamp_plane)
         lamps.append(styled(lamp, f"0552139-1_PAR36_Lamp_{name}", LAMP_GLASS))
 
     # 2. Flared Lower Cooling Exit Lip 0552210-1 (Fig. 67A Detail B Landplane)

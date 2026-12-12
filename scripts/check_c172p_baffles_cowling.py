@@ -48,11 +48,9 @@ STEM = "c172p_17274010"
 
 def cowl_inner_skin_faces(x_min: float, x_max: float) -> dict:
     """The cowl inner-skin surface (and the cavity it bounds) between x_min and x_max."""
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import _XS_OUT
-
-    xs = [x for x in _XS_OUT if x_min <= x <= x_max]
+    stations = [st for st in H.cowl_loft_stations(inset=H.COWL_SKIN_T) if x_min <= st.x <= x_max]
     cavity = bd.loft(
-        [H.cowl_section_face(H.interpolate_station(x), inset=H.COWL_SKIN_T, samples=32) for x in xs], ruled=True
+        [H.cowl_section_face(st, samples=32) for st in stations], ruled=True
     )
     # Drop the two planar end caps: only the skin counts for clearance.
     skin = bd.Compound([f for f in cavity.faces() if abs(f.normal_at().X) < 0.99])
@@ -215,7 +213,7 @@ def _check_engine_fit(
     """Audit exact 3D interference between baffles/cowling and main's O-320-D2J engine."""
     carb_pt, _ = d2j_eng.carb_inlet()
     # Seat C294510-0301 + 0552163-9 removable cover bezel flush in the 182 x 171 mm nosebowl recess
-    filter_pose = bd.Pos(H.NOSE_X - 1.0, 0.0, H.FILTER_CENTER_Z)
+    filter_pose = H.filter_pose()
 
     group_factories: list[tuple[str, object]] = [
         ("starter_mz6222", lambda: acc.build_o320_starter_motor()),

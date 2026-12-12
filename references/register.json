@@ -1645,6 +1645,40 @@
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md"
       ]
+    },
+    {
+      "id": "cessna-172p-poh-sec1-threeview",
+      "doc_no": "D1175-13 (Sec. 1)",
+      "title": "Cessna Model 172P Skyhawk Pilot's Operating Handbook — Section 1 General (Fig. 1-1 Three View & Descriptive Data)",
+      "publisher": "Cessna",
+      "kind": "operator-manual",
+      "edition": "30 May 1980 (1981 Model 172P)",
+      "applicability": "exact-model (1981 Model 172P, Lycoming O-320-D2J, McCauley 1C160/DTM7557)",
+      "purpose": "Section 1 Fig. 1-1 Three View (p. 1-2) and Descriptive Data (pp. 1-3 to 1-4): overall length (26 ft 11 in), height (8 ft 9-1/2 in), 75 in propeller diameter, 11-3/4 in propeller ground clearance, and side/plan/front cowling proportions for calibrating photos and designing the G2 cowling guide curves (issue #14).",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": "https://www.befa.org/wp-content/uploads/2019/12/POH-Cessna-172P.pdf",
+        "download_url": "https://www.befa.org/wp-content/uploads/2019/12/POH-Cessna-172P.pdf",
+        "retrieved": "2026-12-11",
+        "provenance": "Third-party copy of 1981 Model 172P POH (30 May 1980) hosted by Boeing Employees Flying Association (befa.org), retrieved for #14. Excerpted to PDF pages 4-6 (Section 1 cover, pp. 1-2/1-3 Three View & Engine/Propeller Descriptive Data, pp. 1-4/1-5) with poppler pdfseparate/pdfunite."
+      },
+      "file": {
+        "name": "Cessna_172P_POH_Sec1_ThreeView_1980.pdf",
+        "bytes": 186630,
+        "pages": 3,
+        "sha256": "def7d61a5c312523e175b3bf303a5ee6067144fae1879337ccd4368ff4f81485"
+      },
+      "drive": {
+        "id": "1qTaFDiTT1t3U8HSNNjCxLt9HH0m4L-dj",
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_172P_POH_Sec1_ThreeView_1980.pdf"
+      },
+      "integrity_check": "2026-12-11: excerpt cut with poppler (pdfseparate/pdfunite), SHA-256 computed locally, uploaded to MEDIS/Reference/Airframe/Cessna 172P/ and byte count verified by Drive ID.",
+      "cited_by": [
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
+      ]
     }
   ]
 }

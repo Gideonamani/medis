@@ -23,11 +23,20 @@ from engines.lycoming_o320_d2j import interfaces as D2J_I
 from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_BAFFLES as B,
+    C172P_COWL_GUIDE_CURVES as _GUIDES,
     C172P_COWL_STATIONS,
     C172P_COWLING as C,
     C172P_OIL_COOLER as OC,
-    nose_rolloff_stations,
+    bezier_value_at_x,
+    eval_bezier_2d,
+    eval_bezier_deriv_2d,
+    eval_cowl_station_tuple,
 )
+
+FIREWALL_X: float = C["firewall_x"].value
+NOSE_X: float = C["nose_x"].value
+COWL_SKIN_T: float = C["cowl_skin_t"].value
+COWL_SPLIT_Z: float = C["cowl_split_z"].value
 
 
 @dataclass(frozen=True)
@@ -40,69 +49,172 @@ class CowlStation:
     bottom_z: float
     n_upper: float = 2.85  # >2 flattens crown & rounds shoulders like a real 172P cowl
     n_lower: float = 2.45  # softly rounded lower belly / chin
+    z_mid: float = COWL_SPLIT_Z  # Z of maximum half-breadth (+12 aft -> 0 at spinner collar)
 
 
-# Ordered aft-to-forward from firewall (X = -790) to nosebowl front face (nose_x).
-# Values and their evidence tag live in spec.py (C172P_COWL_STATIONS).
-COWL_STATIONS: tuple[CowlStation, ...] = tuple(CowlStation(*row) for row in C172P_COWL_STATIONS)
-
-FIREWALL_X: float = C["firewall_x"].value
-NOSE_X: float = C["nose_x"].value
-COWL_SKIN_T: float = C["cowl_skin_t"].value
-COWL_SPLIT_Z: float = C["cowl_split_z"].value
+# Ordered aft-to-forward from firewall (X = -790) to nosebowl spinner collar (nose_x).
+# Sampled directly from the G2 Bezier guide curves in spec.py (C172P_COWL_GUIDE_CURVES).
+COWL_STATIONS: tuple[CowlStation, ...] = tuple(
+    CowlStation(*row, z_mid=bezier_value_at_x(_GUIDES["z_mid"], row[0])) for row in C172P_COWL_STATIONS
+)
 
 
-def inner_nose_stations(inset: float) -> tuple[CowlStation, ...]:
-    """Roll-off stations whose `cowl_section_face(st, inset)` lies `inset` inside the outer skin.
+def interpolate_station(x: float) -> CowlStation:
+    """Smooth G2 evaluation of cowling cross-section parameters at X from guide curves."""
+    xc = min(max(x, FIREWALL_X), NOSE_X)
+    _, hw, top_z, bot_z, n_up, n_dn = eval_cowl_station_tuple(xc)
+    z_mid = bezier_value_at_x(_GUIDES["z_mid"], xc)
+    return CowlStation(x=xc, half_width=hw, top_z=top_z, bottom_z=bot_z, n_upper=n_up, n_lower=n_dn, z_mid=z_mid)
 
-    Use these (not `interpolate_station`) for any surface offset inside the nose-cap roll-off:
-    a radial inset there would thin the wall to nothing where the skin faces forward.
+
+def _erode_upper(curve_key: str, x: float, inset: float) -> float:
+    """Exact 2D Minkowski inward offset of an upper/outer guide curve at station X."""
+    pts = _GUIDES[curve_key]
+    if inset <= 1e-9:
+        return bezier_value_at_x(pts, x)
+    dx_max = min(inset, NOSE_X - x)
+    dx_min = max(-inset, FIREWALL_X - x)
+    if dx_max < dx_min:
+        return bezier_value_at_x(pts, x) - inset
+    best = float("inf")
+    samples = 24
+    for i in range(samples + 1):
+        dx = dx_min + (dx_max - dx_min) * i / samples
+        v = bezier_value_at_x(pts, x + dx) - math.sqrt(max(inset * inset - dx * dx, 0.0))
+        if v < best:
+            best = v
+    return best
+
+
+def _erode_lower(curve_key: str, x: float, inset: float) -> float:
+    """Exact 2D Minkowski inward offset of a lower guide curve at station X."""
+    pts = _GUIDES[curve_key]
+    if inset <= 1e-9:
+        return bezier_value_at_x(pts, x)
+    dx_max = min(inset, NOSE_X - x)
+    dx_min = max(-inset, FIREWALL_X - x)
+    if dx_max < dx_min:
+        return bezier_value_at_x(pts, x) + inset
+    best = float("-inf")
+    samples = 24
+    for i in range(samples + 1):
+        dx = dx_min + (dx_max - dx_min) * i / samples
+        v = bezier_value_at_x(pts, x + dx) + math.sqrt(max(inset * inset - dx * dx, 0.0))
+        if v > best:
+            best = v
+    return best
+
+
+def cowl_loft_stations(inset: float = 0.0, *, aft_extension: float = 0.0) -> tuple[CowlStation, ...]:
+    """Dense aft-to-forward loft stations with exact normal-offset wall thickness `inset`.
+
+    Uses 2D Minkowski erosion along the crown, keel, and half-width Bezier guide curves so the
+    inner loft keeps a uniform wall thickness even where the nose and chin curve steeply forward,
+    while keeping strictly monotonic X stations for clean OCCT ruled lofting and shelling.
     """
-    return tuple(CowlStation(*row) for row in nose_rolloff_stations(inset))
+    x_end = NOSE_X - inset
+    xs_aft = (-790.0, -700.0, -610.0, -520.0, -430.0, -340.0, -250.0, -160.0, -80.0, -15.0)
+    # Cosine-clustered nose stations concentrating resolution into the rounded nose cap and chin
+    # without creating sub-millimetre sliver bands that slow down OCCT booleans.
+    n_nose = 8
+    xs_nose = tuple(
+        -15.0 + (x_end + 15.0) * math.sin(0.5 * math.pi * i / n_nose)
+        for i in range(1, n_nose + 1)
+    )
+    xs = (*[x for x in xs_aft if x < x_end - 2.0], *xs_nose)
+
+    out: list[CowlStation] = []
+    if aft_extension > 0.0:
+        st0 = interpolate_station(FIREWALL_X)
+        out.append(
+            CowlStation(
+                x=FIREWALL_X - aft_extension,
+                half_width=max(st0.half_width - inset, 10.0),
+                top_z=st0.top_z - inset,
+                bottom_z=st0.bottom_z + inset,
+                n_upper=st0.n_upper,
+                n_lower=st0.n_lower,
+                z_mid=st0.z_mid,
+            )
+        )
+    for x in xs:
+        st = interpolate_station(x)
+        if inset <= 1e-9:
+            out.append(st)
+        else:
+            hw = max(_erode_upper("half_width", x, inset), 10.0)
+            top = _erode_upper("crown", x, inset)
+            bot = _erode_lower("keel", x, inset)
+            z_mid = min(max(st.z_mid, bot + 10.0), top - 10.0)
+            out.append(
+                CowlStation(
+                    x=x,
+                    half_width=hw,
+                    top_z=max(top, z_mid + 10.0),
+                    bottom_z=min(bot, z_mid - 10.0),
+                    n_upper=st.n_upper,
+                    n_lower=st.n_lower,
+                    z_mid=z_mid,
+                )
+            )
+    return tuple(out)
 
 
 def cowl_surface_point_normal(x: float, angle: float, inset: float = 0.0) -> tuple[bd.Vector, bd.Vector]:
-    """Point on the cowl surface at station X and polar parameter `angle`, with its outward normal.
-
-    The normal comes from finite differences along X and around the section. Valid aft of the
-    roll-off (X <= rolloff_start_x), where the stations interpolate linearly.
-    """
+    """Point on the cowl surface at station X and polar parameter `angle`, with its outward normal."""
 
     def pt(xx: float, aa: float) -> bd.Vector:
         st = interpolate_station(xx)
         hw = max(st.half_width - inset, 10.0)
-        h_up = max((st.top_z - COWL_SPLIT_Z) - inset, 10.0)
-        h_dn = max((COWL_SPLIT_Z - st.bottom_z) - inset, 10.0)
-        y, z = _superellipse_point(hw, COWL_SPLIT_Z, h_up, h_dn, st.n_upper, st.n_lower, aa)
+        h_up = max((st.top_z - st.z_mid) - inset, 10.0)
+        h_dn = max((st.z_mid - st.bottom_z) - inset, 10.0)
+        y, z = _superellipse_point(hw, st.z_mid, h_up, h_dn, st.n_upper, st.n_lower, aa)
         return bd.Vector(xx, y, z)
 
     p = pt(x, angle)
-    tx = pt(x + 1.0, angle) - pt(x - 1.0, angle)
+    dx = 0.5
+    xa = max(x - dx, FIREWALL_X)
+    xb = min(x + dx, NOSE_X)
+    tx = pt(xb, angle) - pt(xa, angle)
     ta = pt(x, angle + 0.002) - pt(x, angle - 0.002)
     n = tx.cross(ta).normalized()
-    if n.dot(bd.Vector(0.0, p.Y, p.Z - COWL_SPLIT_Z)) < 0.0:
+    if n.dot(bd.Vector(0.0, p.Y, p.Z - interpolate_station(x).z_mid)) < 0.0:
         n = -n
     return p, n
 
 
-def interpolate_station(x: float) -> CowlStation:
-    """Piecewise-linear interpolation of cowling cross-section parameters at X."""
-    if x <= COWL_STATIONS[0].x:
-        return COWL_STATIONS[0]
-    if x >= COWL_STATIONS[-1].x:
-        return COWL_STATIONS[-1]
-    for a, b in zip(COWL_STATIONS, COWL_STATIONS[1:]):
-        if a.x <= x <= b.x:
-            t = (x - a.x) / (b.x - a.x)
-            return CowlStation(
-                x=x,
-                half_width=a.half_width + t * (b.half_width - a.half_width),
-                top_z=a.top_z + t * (b.top_z - a.top_z),
-                bottom_z=a.bottom_z + t * (b.bottom_z - a.bottom_z),
-                n_upper=a.n_upper + t * (b.n_upper - a.n_upper),
-                n_lower=a.n_lower + t * (b.n_lower - a.n_lower),
-            )
-    return COWL_STATIONS[-1]
+def chin_surface_frame(z_target: float) -> tuple[bd.Vector, bd.Vector, bd.Vector]:
+    """Return (point, outward_normal, up_tangent) on the centerline lower chin at world Z = z_target.
+
+    Inverts the forward/rising branch of the keel Bezier curve so nose features (dual landing lights
+    and ram-air filter scoop) seat flush on the curved chin with exact surface orientation.
+    """
+    pts = _GUIDES["keel"]
+    # Find the parameter t_min where the keel reaches its lowest Z (minimum)
+    t_min = 0.5
+    z_min = float("inf")
+    for i in range(101):
+        t = i / 100.0
+        _, z = eval_bezier_2d(pts, t)
+        if z < z_min:
+            z_min, t_min = z, t
+    # Bisect on [t_min, 1.0] where Z increases monotonically toward the spinner collar
+    lo, hi = t_min, 1.0
+    for _ in range(56):
+        mid = 0.5 * (lo + hi)
+        _, zm = eval_bezier_2d(pts, mid)
+        if zm < z_target:
+            lo = mid
+        else:
+            hi = mid
+    t = 0.5 * (lo + hi)
+    x, z = eval_bezier_2d(pts, t)
+    dx, dz = eval_bezier_deriv_2d(pts, t)
+    # Forward-up tangent along chin in XZ plane: (+dx, 0, +dz)
+    up_tan = bd.Vector(dx, 0.0, dz).normalized()
+    # Outward normal points forward and down: (+dz, 0, -dx)
+    normal = bd.Vector(dz, 0.0, -dx).normalized()
+    return bd.Vector(x, 0.0, z), normal, up_tan
 
 
 def _superellipse_point(
@@ -127,7 +239,7 @@ def _superellipse_point(
 
 def cowl_profile_yz(station: CowlStation, inset: float = 0.0, samples: int = 72) -> list[tuple[float, float]]:
     """Closed list of (y, z) points describing the outer or inset cowling cross-section."""
-    z_mid = COWL_SPLIT_Z
+    z_mid = station.z_mid
     hw = max(station.half_width - inset, 10.0)
     h_up = max((station.top_z - z_mid) - inset, 10.0)
     h_dn = max((z_mid - station.bottom_z) - inset, 10.0)
@@ -156,36 +268,39 @@ def cowl_section_face(station: CowlStation, inset: float = 0.0, samples: int = 3
 def cowl_upper_z(x: float, y: float, inset: float = COWL_SKIN_T) -> float:
     """Analytic Z of the upper cowling inner (or outer) skin at world (x, y)."""
     st = interpolate_station(x)
+    z_mid = st.z_mid
     hw = max(st.half_width - inset, 10.0)
-    h_up = max((st.top_z - COWL_SPLIT_Z) - inset, 10.0)
+    h_up = max((st.top_z - z_mid) - inset, 10.0)
     u = min(abs(y) / hw, 0.995)
     # Superellipse: |y/hw|^n + |(z - z_mid)/h_up|^n = 1
     v = (1.0 - u ** st.n_upper) ** (1.0 / st.n_upper)
-    return COWL_SPLIT_Z + h_up * v
+    return z_mid + h_up * v
 
 
 def cowl_lower_z(x: float, y: float, inset: float = COWL_SKIN_T) -> float:
     """Analytic Z of the lower cowling inner (or outer) skin at world (x, y)."""
     st = interpolate_station(x)
+    z_mid = st.z_mid
     hw = max(st.half_width - inset, 10.0)
-    h_dn = max((COWL_SPLIT_Z - st.bottom_z) - inset, 10.0)
+    h_dn = max((z_mid - st.bottom_z) - inset, 10.0)
     u = min(abs(y) / hw, 0.995)
     v = (1.0 - u ** st.n_lower) ** (1.0 / st.n_lower)
-    return COWL_SPLIT_Z - h_dn * v
+    return z_mid - h_dn * v
 
 
 def cowl_outer_half_y(x: float, z: float, inset: float = COWL_SKIN_T) -> float:
     """Analytic |Y| of the cowling inner (or outer) skin at world (x, z)."""
     st = interpolate_station(x)
+    z_mid = st.z_mid
     hw = max(st.half_width - inset, 10.0)
-    if z >= COWL_SPLIT_Z:
-        h = max((st.top_z - COWL_SPLIT_Z) - inset, 10.0)
+    if z >= z_mid:
+        h = max((st.top_z - z_mid) - inset, 10.0)
         n = st.n_upper
-        u = min((z - COWL_SPLIT_Z) / h, 0.995)
+        u = min((z - z_mid) / h, 0.995)
     else:
-        h = max((COWL_SPLIT_Z - st.bottom_z) - inset, 10.0)
+        h = max((z_mid - st.bottom_z) - inset, 10.0)
         n = st.n_lower
-        u = min((COWL_SPLIT_Z - z) / h, 0.995)
+        u = min((z_mid - z) / h, 0.995)
     v = (1.0 - u**n) ** (1.0 / n)
     return hw * v
 
@@ -253,6 +368,32 @@ LANDING_LIGHT_H: float = C["landing_light_h"].value
 FILTER_CENTER_Z: float = C["filter_center_z"].value
 FILTER_APERTURE_W: float = C["filter_aperture_w"].value
 FILTER_APERTURE_H: float = C["filter_aperture_h"].value
+
+
+def landing_light_plane(inset: float = 0.0) -> bd.Plane:
+    """Local plane tangent to the curved lower chin at LANDING_LIGHT_Z (z_dir = outward normal)."""
+    pt, n, _ = chin_surface_frame(LANDING_LIGHT_Z)
+    return bd.Plane(origin=pt - n * inset, x_dir=(0.0, 1.0, 0.0), z_dir=n)
+
+
+def filter_plane(inset: float = 0.0) -> bd.Plane:
+    """Local plane tangent to the curved lower chin at FILTER_CENTER_Z (z_dir = outward normal)."""
+    pt, n, _ = chin_surface_frame(FILTER_CENTER_Z)
+    return bd.Plane(origin=pt - n * inset, x_dir=(0.0, 1.0, 0.0), z_dir=n)
+
+
+def filter_pose() -> bd.Location:
+    """World pose of the C294510-0301 filter & 0552163-9 bezel flush on the curved lower chin.
+
+    In c172p_induction_filter.py the filter face sits on local X = 0 facing +X, with +Y port
+    and +Z up. Rotating about world Y by the chin downward tilt aligns local +X with the chin's
+    outward normal so the bezel seats flush and service withdrawal slides straight out.
+    """
+    pt, n, _ = chin_surface_frame(FILTER_CENTER_Z)
+    # Outward normal in XZ is (n.X, 0, n.Z) with n.X > 0, n.Z < 0.
+    # Rotation about +Y by angle +theta maps (1, 0, 0) -> (cos theta, 0, -sin theta).
+    tilt_deg = math.degrees(math.atan2(-n.Z, n.X))
+    return bd.Pos(pt - n * 1.0) * bd.Rot(0.0, tilt_deg, 0.0)
 
 # Oil access door 0552173-27 (Univair U0552173-27: 5.95 x 6.55 in) on aft-starboard upper cowl
 OIL_DOOR_W: float = C["oil_door_w"].value              # 151.13 mm (fore-aft X)

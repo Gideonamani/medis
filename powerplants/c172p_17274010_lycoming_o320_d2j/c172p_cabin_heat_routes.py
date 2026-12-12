@@ -35,10 +35,10 @@ VALVE_COLLAR_FACE = "outboard_down"  # lower outboard corner: the duct arrives o
 FRESH_TAKEOFF = ("lh", 290.0, 145.0, 50.0)
 
 # Free corners (mm, world axes) between the straight spigot leads.
-# Hot: -2.8 mm grid clearance (5 mm voxels), hose 756 mm against 686 mm documented.
+# Hot: updated for the #14 streamlined G2 cowling keel and 0552210-1 exit lip clearance.
 HOT_AIR_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-427.0, -125.8, -514.9),
-    (-490.6, -231.9, -485.3),
+    (-427.0, -130.0, -512.0),
+    (-495.0, -242.0, -478.0),
     (-695.2, -355.2, -279.9),
 )
 # Fresh (#75): from the pitched collar at the top of the LH rear baffle, back over the battery's forward hold-down, then
