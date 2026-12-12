@@ -296,12 +296,19 @@ def main() -> int:
     tags = a.order.split(",")
     ports = {t: lead_ports(int(t[0]), t[1] == "U") for t in tags}
     legs = {t: fixed_legs(p[0], p[1], HR.TOWER_LEAD_OUT, p[2]) for t, p in ports.items()}
-    runs = {}
+    runs, clip_runs = {}, {}
+    clipped = {cyl: tag for tag, (cyl, _) in HR.ROCKER_CLIPS.items()}  # upper lead of the cylinder -> clip tag
     if not a.explore_baffles:
         for t in tags:
             if t[1] == "U":
                 runs[t] = tuple(np.asarray(tuple(v), float) for v in HR.passage_points(int(t[0])))
                 legs[t].extend(zip(runs[t][:-1], runs[t][1:]))
+                if int(t[0]) in clipped:
+                    # the top clip on the rocker cover screw: a straight run through the loop, entered from the
+                    # grommet side
+                    ent, ext = HR.clip_points(clipped[int(t[0])], HR.passage_points(int(t[0]))[-1])
+                    clip_runs[t] = (np.asarray(tuple(ent), float), np.asarray(tuple(ext), float))
+                    legs[t].append(clip_runs[t])
     for tag in tags:
         number, upper = int(tag[0]), tag[1] == "U"
         name = f"cyl_{number}_{'upper' if upper else 'lower'}"
@@ -313,8 +320,23 @@ def main() -> int:
             # leg 2: out to the forward fan point of, then -> plug
             p1, m1, c1 = route_lead(grid, start, Port(tuple(ia), tuple((oa - ia) / np.linalg.norm(oa - ia))), od,
                                     HR.TOWER_LEAD_OUT, float(np.linalg.norm(oa - ia)), others)
-            p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))), end, od,
-                                    float(np.linalg.norm(of - i_f)), straight_end, others)
+            if tag in clip_runs:
+                # leg 2 ends at the clip's entry, leg 3 runs from its exit to the plug
+                ce, cx = clip_runs[tag]
+                u = (cx - ce) / np.linalg.norm(cx - ce)
+                p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))),
+                                        Port(tuple(ce), tuple(-u)), od, float(np.linalg.norm(of - i_f)), HR.CLIP_LEAD_OUT, others)
+                # from the clip on, the fixed curve of HR.clip_leg (the router has no bend radius); it starts at
+                # the entry's lead-out point, which ends leg 2
+                if p2 is not None:
+                    import build123d as bd
+
+                    a_pt = np.asarray(end.tip, float) + np.asarray(end.axis, float) * straight_end
+                    leg3 = HR.clip_leg(clipped[number], bd.Vector(*i_f), bd.Vector(*a_pt), bd.Vector(*end.tip))
+                    p2 = list(p2[:-1]) + [np.asarray(tuple(v), float) for v in leg3[1:]]
+            else:
+                p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))), end,
+                                        od, float(np.linalg.norm(of - i_f)), straight_end, others)
             pts, m, clear = (None, None, None) if p1 is None or p2 is None else (p1 + p2, min(m1, m2), min(c1, c2))
         else:
             pts, m, clear = route_lead(grid, start, end, od, HR.TOWER_LEAD_OUT, straight_end, others)
@@ -335,9 +357,13 @@ def main() -> int:
         polylines[name] = [np.asarray(p, float) for p in pts]
         # indices that must stay: tower tip and lead-out end, the pass-through run, the plug lead-in, the tip
         f = {0, 1, len(pts) - 2, len(pts) - 1}
-        if tag in runs:
-            for v in runs[tag]:
-                f.add(int(np.argmin([np.linalg.norm(np.asarray(p) - v) for p in pts])))
+        for v in runs.get(tag, ()):
+            f.add(int(np.argmin([np.linalg.norm(np.asarray(p) - v) for p in pts])))
+        if tag in clip_runs:
+            # the clip leg is fixed from the entry's lead-out point on (HR.clip_leg)
+            ce = clip_runs[tag][0]
+            k = int(np.argmin([np.linalg.norm(np.asarray(p) - ce) for p in pts]))
+            f.update(range(k - 1, len(pts)))
         fixed[name] = sorted(f)
         length = float(sum(np.linalg.norm(q - p) for p, q in zip(pts, pts[1:])))
         out[name] = {"margin": m, "length": round(length), "grid_clearance": round(clear - od / 2, 1),
@@ -349,6 +375,10 @@ def main() -> int:
         length = float(sum(np.linalg.norm(q - p) for p, q in zip(pts, pts[1:])))
         out[name]["waypoints"] = [np.round(p, 1).tolist() for p in pts]
         out[name]["length"] = round(length)
+        if f"{name[4]}U" in clip_runs and name.endswith("upper"):
+            # the ROUTES entry stops before the clip leg, which HR.route_points adds back
+            leg = 2 + (HR.CLIP_CURVE_STEPS - 1) + 2
+            out[name]["routes_entry"] = out[name]["waypoints"][:-leg] + out[name]["waypoints"][-2:]
         print(f"final {name}: {len(pts)} pts, {length:.0f} mm", flush=True)
     a.json.write_text(json.dumps(out, indent=1) + "\n")
     return 0

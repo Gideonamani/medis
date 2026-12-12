@@ -42,6 +42,10 @@ BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py,
 # run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
 # The four upper leads were re-routed on 2026-12-11 (#40) through the MS35489-18 grommets in the rear baffles
 # (`passage_points`), with the lower leads kept as obstacles and the same heat margin.
+# (3, True) and (4, True) also run through their top clips on the rocker cover (`ROCKER_CLIPS`, 2026-12-12): their
+# entries here stop at the grommet's forward fan point and the plug lead-in, and `route_points` adds the clip run
+# and the curve from the clip to the plug (`clip_leg`). The router (`--order 3U,4U --keep-others`) ran the
+# grommet-to-clip leg straight, so no waypoint was added there.
 ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
     (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
     (1, False): ((-631.8, 104.0, -18.0), (-659.8, 104.0, -18.0), (-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
@@ -53,18 +57,106 @@ ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
     (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
 }
 
-# One-wire clips (01P19762-1-43 bag: 4 x LW-16266-25-25), one per bank and level, each on a stay to the
-# crankcase: tag -> ((cylinder, upper), point on the lead, foot point on the crankcase half). `derived`: the
-# point of the lead nearest its crankcase half whose stay keeps >= 4.8 mm (upper) from everything else on the 2 mm grid
-# (scripts/study_c172p_ignition_harness.py --clips). The real clip stations are on the bag's line drawing,
-# which is not available (`unresolved`).
-# The R_top and L_top stations were picked again on 2026-12-11 for the re-routed upper leads (#40), each foot projected
-# onto the BREP of its crankcase half.
+# Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the
+# 01P19762-1-43 attaching bag: 4 x LW-16266-25-25 one-wire clips, 3 x LW-14060 two-wire, 1 x LW-16266-25-50
+# four-wire, 6 x STD-1874 "SCREW, 1/4 lock (rocker box)" with STD-8 washers, 3 x STD-1916 1/4-20 x 1-1/8 fillister
+# screws, zip straps and 2 x LW-M-2375 cable plate sets, and no bracket or stay (`documented`). The clips therefore
+# bolt straight to 1/4-in screw holes, the rocker box cover screws among them. Which screws is on the bag's
+# engine line drawing, not available (`unresolved`); 60294-7-13 para 4-8 also says attaching points vary by
+# installation. Each top clip here takes the top cover screw (hole 6, cover-local (0, +55)) of its bank's rear
+# cylinder, with that cylinder's upper lead through it (`reconstructed`). The STD-1874 replaces the STD-1925 at
+# that hole, lifted by the clip's tab.
+# tag -> (cylinder, cover hole index, 1-based as in cylinder_assembly._cover_hole_centers)
+ROCKER_CLIPS = {"R_top": (3, 6), "L_top": (4, 6)}
+CLIP_TAB_T = 1.6  # two 0.8 mm strap layers in the tab (`illustrative`)
+CLIP_TAB_W = 9.5  # strap and tab width (`illustrative`)
+CLIP_HOLE_D = 6.6  # tab hole for the 1/4-20 screw (`illustrative`)
+CLIP_REACH = 16.5  # screw hole centre to loop centre along the tab, mm (`derived`: the loop clears the flange edge)
+CLIP_TAB_PAST = 3.0  # tab length past the loop centre, mm (`illustrative`)
+CLIP_RUN = 9.0  # straight lead each side of the loop centre, mm (`illustrative`: past the cushion ends)
+CLIP_LEAD_OUT = 10.0  # further straight run out of the clip before the router takes over, mm (`illustrative`)
+
+
+def rocker_clip(tag: str):
+    """World pose of a top clip on its rocker cover screw.
+
+    Returns (hole, out, up, along, centre): the screw hole centre on the cover flange's outer face, the screw's
+    outward axis, the tab direction (cover-local +y, toward the upper plug), the lead direction through the
+    loop (cover-local +x) and the loop centre. The tab runs up off the flange's top edge and the loop hangs on its
+    inner side, above the cover inside the side baffle, where the upper lead runs; the cover itself sits outboard
+    of the baffle through the baffle's cutout, so a loop on the outer side would cut the baffle sheet.
+    """
+    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
+    from engines.lycoming_o320_d2j import interfaces as I
+    import build123d as bd
+
+    cyl, hole_index = ROCKER_CLIPS[tag]
+    hx, hy = CA._cover_hole_centers()[hole_index - 1]
+    face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
+    st = I.CYLINDERS[cyl]
+    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))
+    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))
+    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))
+    r_out = (LEAD_OD + 1.0 + 5.0) / 2  # strap OD of the loop, as harness_clips builds it
+    centre = hole + up * CLIP_REACH - out * (r_out - 0.4)  # strap overlaps the tab 0.4 mm
+    return hole, out, up, along, centre
+
+
+CLIP_CURVE = (45.0, 70.0)  # control lengths of the clip-to-plug curve: along the clip, up the plug axis, mm
+CLIP_CURVE_STEPS = 8  # waypoints the curve is sampled into (`derived`: at least 7.8 mm centreline clearance on the
+# 2 mm grid of scripts/study_c172p_ignition_harness.py; the router has no bend radius, and its straight shortcut
+# from the clip met the plug lead-in at about 150 degrees)
+
+
+def clip_points(tag: str, entry_from=None):
+    """(entry, exit) of the lead's straight run through a top clip.
+
+    The lead runs through the loop along `along`, from the end nearer `entry_from` (the grommet side).
+    """
+    _, _, _, along, c = rocker_clip(tag)
+    a, b = c - along * CLIP_RUN, c + along * CLIP_RUN
+    if entry_from is not None and (b - entry_from).length < (a - entry_from).length:
+        a, b = b, a
+    return a, b
+
+
+def clip_leg(tag: str, entry_from, approach, tip):
+    """Points of an upper lead from its top clip to the plug tip.
+
+    The clip's straight run with CLIP_LEAD_OUT more each side, then a cubic curve that leaves the clip along its
+    loop, rises over the plug and comes down the plug's lead-in from `approach` to `tip`.
+    """
+    e, x = clip_points(tag, entry_from)
+    d = (x - e).normalized()
+    axis = (approach - tip).normalized()
+    xo = x + d * CLIP_LEAD_OUT
+    b = (xo, xo + d * CLIP_CURVE[0], approach + axis * CLIP_CURVE[1], approach)
+    curve = []
+    for k in range(1, CLIP_CURVE_STEPS):
+        t = k / CLIP_CURVE_STEPS
+        curve.append(b[0] * (1 - t) ** 3 + b[1] * (3 * (1 - t) ** 2 * t) + b[2] * (3 * (1 - t) * t ** 2) + b[3] * t ** 3)
+    return [e - d * CLIP_LEAD_OUT, xo, *curve, approach, tip]
+
+
+def route_points(number: int, upper: bool):
+    """Waypoints of one lead as build123d vectors: ROUTES, with the top clip's run and curve where it has one."""
+    import build123d as bd
+
+    pts = [bd.Vector(*p) for p in ROUTES[(number, upper)]]
+    tag = next((t for t, (cyl, _) in ROCKER_CLIPS.items() if upper and cyl == number), None)
+    if tag is None:
+        return pts
+    return pts[:-2] + clip_leg(tag, pts[-3], pts[-2], pts[-1])
+
+
+# The lower clips are one-wire clips on stays to the crankcase: tag -> ((cylinder, upper), point on the lead,
+# foot point on the crankcase half). `derived`: the point of the lead nearest its crankcase half whose stay keeps
+# clear of everything else on the 2 mm grid (scripts/study_c172p_ignition_harness.py --clips). The bag holds no
+# stay, so these are stand-ins until the line drawing names their screws (`unresolved`).
 # PR #18 moved the L_lower foot 4.9 mm on the former casting; it is projected from the PR #18 position to the
 # rebuilt Type 1 case (dossier 05).
 CLIPS = {
-    "R_top": ((1, True), (-511.2, -174.5, 99.2), (-504.7, -166.7615, 98.5101)),
-    "L_top": ((2, True), (-474.2, 223.3, 148.9), (-487.0034, 170.3849, 131.5011)),
     "R_lower": ((1, False), (-511.9, -164.1, -96.0), (-506.0, -160.6, -97.7)),
     "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-491.5056, 143.8971, -84.4227)),
 }

@@ -129,10 +129,15 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
     base_cyl = build_cylinder_assembly(
         None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX
     )
+    from engines.lycoming_o320_d2j import harness_routes as HR
+
+    # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
+    clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole in HR.ROCKER_CLIPS.values()}
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg)], f"PistonRod_Cyl{n}"))
-        out.extend(_flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}"))
+        out.extend(p for p in _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
+                   if p.label not in clip_screws)
     return out
 
 
