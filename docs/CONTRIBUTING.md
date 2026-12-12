@@ -92,6 +92,13 @@ that hash, the deflections, the loader or the toolchain changed. A change to one
 module's groups and re-meshes only the parts whose geometry moved. The reopened meshes are identical to what a full GLB
 gives (`scripts/test_audit_mesh_cache.py`). `--prune-cache` removes the mesh entries the run did not use.
 
+Every pull request that can reach the O-320-D2J also gets a change report (`scripts/change_report.py`, its own CI
+shard). It builds the engine through the same caches, fingerprints each of its parts (`core/fingerprint.py`: volume,
+area, centroid, bounding box) and compares them with `engines/lycoming_o320_d2j/fingerprints.json`. The job summary
+lists the parts whose shape changed, the parts that moved or turned, and the parts added or removed. It never fails the
+run. When your change is meant to move parts, run `python scripts/change_report.py --update` and commit the new
+baseline with it, so the baseline's diff shows the same parts and the next pull request starts from your geometry.
+
 Before adding a check, profile it: build only what it tests, and do not repeat an OCCT call (a bounding box, a boolean,
 a rebuild) whose result is already known. OCCT's booleans already use every CPU, so a process pool does not make them
 faster. `CAD_GEOMETRY_CACHE=0` and `CAD_RUN_MEMO=0` turn the two off.
