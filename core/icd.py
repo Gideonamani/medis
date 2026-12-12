@@ -2,7 +2,7 @@
 
 An ICD lists a part's ports, surface anchors and envelopes in the part's own coordinates, with no geometry kernel
 involved. Writing one per part (and committing it) makes interface changes reviewable: `diff_icd(old, new)` names
-every port that moved, was added or was removed, which tells a reviewer which consumers a redesign reaches.
+every port, anchor or envelope that changed, which tells a reviewer which consumers a redesign reaches.
 
 `SCHEMA` is a JSON Schema (draft 2020-12) for the `medis.icd/v1` format; `python -m core.icd --schema` prints it for
 other tools. `validate()` checks a document against it with no third-party package.
@@ -168,6 +168,16 @@ def validate(doc: Any) -> list[str]:
             dupes = sorted({n for n in names if names.count(n) > 1})
             if dupes:
                 errors.append(f"$.{section}: duplicate names {dupes}")
+            for i, item in enumerate(doc.get(section, [])):
+                try:
+                    if section == "anchors":
+                        SurfaceAnchor.from_dict(item).frame()
+                    elif section == "envelopes":
+                        Envelope.from_dict(item)
+                    else:
+                        Frame.from_dict(item["frame"])
+                except ValueError as exc:
+                    errors.append(f"{section}[{i}]: {exc}")
     return errors
 
 
@@ -255,7 +265,32 @@ def diff_icd(old: dict, new: dict, tol_mm: float = 1e-3, tol_deg: float = 1e-3) 
                 fields.append("bolts")
         if fields:
             changed.append((name, fields))
-    return {"added": sorted(b.keys() - a.keys()), "removed": sorted(a.keys() - b.keys()), "moved": moved, "changed": changed}
+    added = sorted(b.keys() - a.keys())
+    removed = sorted(a.keys() - b.keys())
+    # Qualify non-port names because the three namespaces may overlap.
+    for section, prefix in (("anchors", "anchor"), ("envelopes", "envelope")):
+        before = {v["name"]: v for v in old.get(section, [])}
+        after = {v["name"]: v for v in new.get(section, [])}
+        added.extend(f"{prefix}:{n}" for n in sorted(after.keys() - before.keys()))
+        removed.extend(f"{prefix}:{n}" for n in sorted(before.keys() - after.keys()))
+        for name in sorted(before.keys() & after.keys()):
+            left, right = before[name], after[name]
+            label = f"{prefix}:{name}"
+            if section == "anchors":
+                off = math.dist(left["point"], right["point"])
+                ang = angle_deg(left["normal"], right["normal"])
+            else:
+                fa, fb = Frame.from_dict(left["frame"]), Frame.from_dict(right["frame"])
+                off = math.dist(fa.origin, fb.origin)
+                ang = max(angle_deg(fa.z_axis, fb.z_axis), angle_deg(fa.x_axis, fb.x_axis))
+                fields = [k for k in ("lo", "hi") if math.dist(left[k], right[k]) > tol_mm]
+                if left["purpose"] != right["purpose"]:
+                    fields.append("purpose")
+                if fields:
+                    changed.append((label, fields))
+            if off > tol_mm or ang > tol_deg:
+                moved.append((label, round(off, 4), round(ang, 4)))
+    return {"added": added, "removed": removed, "moved": moved, "changed": changed}
 
 
 def impact_summary(diff: dict[str, list]) -> str:

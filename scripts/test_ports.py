@@ -184,7 +184,7 @@ class PartTests(unittest.TestCase):
         self.assertTrue(sump_new.placement.is_close(sump_old.placement))
 
         diff = icd.diff_icd(old.icd(), new.icd())
-        self.assertEqual([m[0] for m in diff["moved"]], ["magneto_pad"])
+        self.assertEqual([m[0] for m in diff["moved"]], ["magneto_pad", "envelope:magneto_swing"])
         self.assertEqual(diff["added"] + diff["removed"], [])
         self.assertEqual(placements_differ(list(old.ports.values()), list(new.ports.values())), ["magneto_pad"])
 
@@ -267,6 +267,35 @@ class Build123dInteropTests(unittest.TestCase):
         mag = Part.build("magneto", ports=MAGNETO.ports.values(), solids=[body]).attached("flange", pad)
         (moved,) = mag.located_solids()
         self.assertTrue(close(tuple(moved.center()), mag.placement.to_world((-20, 0, 0)), 1e-6))
+
+
+class InterfaceCoverageTests(unittest.TestCase):
+    def document(self):
+        return Part.build("case", ports=[Port("pad", WORLD)],
+                          anchors=[SurfaceAnchor("clip", (0, 0, 0), (0, 0, 1))],
+                          envelopes=[Envelope("box", WORLD, (0, 0, 0), (1, 1, 1))]).icd()
+
+    def test_geometry_validation(self):
+        doc = self.document()
+        doc["ports"][0]["frame"]["z_axis"] = [0, 0, 0]
+        doc["anchors"][0]["normal"] = [0, 0, 0]
+        doc["envelopes"][0]["lo"][0] = 2
+        self.assertEqual(len(icd.validate(doc)), 3)
+        doc = self.document()
+        doc["envelopes"][0]["frame"]["x_axis"] = [0, 0, 1]
+        self.assertTrue(icd.validate(doc))
+
+    def test_non_port_changes(self):
+        old, new = self.document(), self.document()
+        new["anchors"][0]["point"][0] = 10
+        new["envelopes"][0]["hi"][0] = 2
+        new["envelopes"][0]["frame"]["x_axis"] = [0, 1, 0]
+        diff = icd.diff_icd(old, new)
+        self.assertEqual(diff["moved"], [("anchor:clip", 10, 0), ("envelope:box", 0, 90)])
+        self.assertEqual(diff["changed"], [("envelope:box", ["hi"])])
+        del new["anchors"], new["envelopes"]
+        self.assertEqual(icd.diff_icd(old, new)["removed"], ["anchor:clip", "envelope:box"])
+        self.assertEqual(icd.diff_icd(new, old)["added"], ["anchor:clip", "envelope:box"])
 
 
 if __name__ == "__main__":
