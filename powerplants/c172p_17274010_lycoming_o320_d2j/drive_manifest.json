@@ -1050,5 +1050,227 @@
       "bytes": 4952,
       "sha256": "b9094cc7b6f1c556f4ee022882cc9870b0df5c4ee9f8a5a77d65b7e2ca05cdeb"
     }
+  },
+  "issue14_profile_review_20261212": {
+    "reviewed_head": "79ca5e16e475db6ab81149b8f264d44c98ba18f1",
+    "scope": "Issue 14, 2026-12-12. PH-WVO primary. N2462E 172N comparator only. Existing Drive ZIP indexed at container level only. Attachment equivalence and extraction unresolved.",
+    "files": [
+      {
+        "name": "C172P-cowling-2026-12-12.zip",
+        "file_id": "1Ag6Um2FFO9VaHyul-ZSFIJYGVuT8V5fR",
+        "folder_id": "16JmdRdfi32XXvtKXQFqid1z7kfqLH2vY",
+        "bytes": 19462238,
+        "sha256": "9d47aa6cdc5c5836fb19c8659787090add3c621a376f1f2a34daa96939fe2923",
+        "url": "https://drive.google.com/file/d/1Ag6Um2FFO9VaHyul-ZSFIJYGVuT8V5fR/view"
+      },
+      {
+        "name": "c172p_ph_wvo_17274784.jpg",
+        "file_id": "1yCJU7FCi2ZAHQkc7ii6CUeWBkUp4zxVQ",
+        "folder_id": "1PuqjmcNMCRsi8leuqUcwafpM3DcRQVRj",
+        "bytes": 401264,
+        "sha256": "76028419ff9e98ac501d2f7e3992dcddef311d84772728bc72a4aab6f0fec242",
+        "url": "https://drive.google.com/file/d/1yCJU7FCi2ZAHQkc7ii6CUeWBkUp4zxVQ/view"
+      },
+      {
+        "name": "cessna_172n_n2462e_fdk_md1.jpg",
+        "file_id": "1CqQHb_XGM-GgkSSz0SqmU_dw4jG4p3f0",
+        "folder_id": "1PuqjmcNMCRsi8leuqUcwafpM3DcRQVRj",
+        "bytes": 550879,
+        "sha256": "761a2bca0fb590d707b4b2ec873f055930426d37fc6b3fba4a802448c9cfaf28",
+        "url": "https://drive.google.com/file/d/1CqQHb_XGM-GgkSSz0SqmU_dw4jG4p3f0/view"
+      },
+      {
+        "name": "side_port.png",
+        "file_id": "19RFMJPNyMid0k1pyDLT_jZojojvRPD4C",
+        "folder_id": "1CsZvUe51vI89IVfbr19fa2fMhAmmIyiO",
+        "bytes": 103818,
+        "sha256": "b501103a3a306121eb7b1e0e2530dbae836cc67b9e3e81689dafc837011ff7bd",
+        "url": "https://drive.google.com/file/d/19RFMJPNyMid0k1pyDLT_jZojojvRPD4C/view"
+      },
+      {
+        "name": "cowl_vs_photos_comparison_v2.png",
+        "file_id": "1fLrAHhU4GT68usToM1hKzsFuK8yhhYtU",
+        "folder_id": "1CsZvUe51vI89IVfbr19fa2fMhAmmIyiO",
+        "bytes": 1515344,
+        "sha256": "392049e6ea47fe4e1e5d0da8d59a4592fbe09fb178e6a7819c1e74f3364a51f9",
+        "url": "https://drive.google.com/file/d/1fLrAHhU4GT68usToM1hKzsFuK8yhhYtU/view"
+      },
+      {
+        "name": "prof.py",
+        "file_id": "1KPw3oHZNfhqnE5AqWIQPciSPRFXP4Ezo",
+        "folder_id": "1KWkDoJ7aULnV5aVks7t9u2FLf2V542Ba",
+        "bytes": 689,
+        "sha256": "605e092005545c32df0b47d4f309792c0e294d45c3474f5c45d3a450cb0c3519",
+        "url": "https://drive.google.com/file/d/1KPw3oHZNfhqnE5AqWIQPciSPRFXP4Ezo/view"
+      },
+      {
+        "name": "seg.py",
+        "file_id": "1hlBT77Qx2MqH3llCtVHi1pHnhMlgrcCz",
+        "folder_id": "1KWkDoJ7aULnV5aVks7t9u2FLf2V542Ba",
+        "bytes": 1668,
+        "sha256": "1d8aa7952b42569d2e22ae69e9c677289577c6f109d93e6a708018fd084328f0",
+        "url": "https://drive.google.com/file/d/1hlBT77Qx2MqH3llCtVHi1pHnhMlgrcCz/view"
+      },
+      {
+        "name": "cowl_profile_study_notes.md",
+        "file_id": "1rb7rVaftXsQa5gGtvEYIzxQ7iJKqHc4x",
+        "folder_id": "1KWkDoJ7aULnV5aVks7t9u2FLf2V542Ba",
+        "bytes": 3056,
+        "sha256": "6db632c5a5e18a3f6aaad7e168260f6661b8697a4a45ad46d274e0f014951967",
+        "url": "https://drive.google.com/file/d/1rb7rVaftXsQa5gGtvEYIzxQ7iJKqHc4x/view"
+      },
+      {
+        "name": "n2462e_photo_crop_source.png",
+        "file_id": "1pT9WjFcJkoTKY0QXqT2xznXbSSEvThhI",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 1245567,
+        "sha256": "f0887d01fd72d59783fb9b6f19701b33153fc878bd68f1e50a55f7c9d975a940",
+        "url": "https://drive.google.com/file/d/1pT9WjFcJkoTKY0QXqT2xznXbSSEvThhI/view"
+      },
+      {
+        "name": "n2462e_background_masked_grabcut.png",
+        "file_id": "1Vdscl_QNmRM7HnDq3SoOXpiW7Yjivxhi",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 815097,
+        "sha256": "f494d5a71acac5db7fa3efc6a0bba39adc6f548bbf5c242e5666285e7b6e85a3",
+        "url": "https://drive.google.com/file/d/1Vdscl_QNmRM7HnDq3SoOXpiW7Yjivxhi/view"
+      },
+      {
+        "name": "n2462e_cowl_mask_binary_grabcut.png",
+        "file_id": "1F_8nBzLWdSeYpZ0m3WiuQWDeWezmJxKp",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 4661,
+        "sha256": "e7cd7561e24e20405f5a6eebf17c75a94cf5f4f41e49b41bc44e069309f3f504",
+        "url": "https://drive.google.com/file/d/1F_8nBzLWdSeYpZ0m3WiuQWDeWezmJxKp/view"
+      },
+      {
+        "name": "side_profile_photo_vs_design_first_pass.png",
+        "file_id": "1yFZhAODxW--5KCLGYZ1j-GPdaMRU0rl7",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 829392,
+        "sha256": "f7ee30f90b5e7913a6f60c9eef35057ad1e4d44b81023294c798460f6e4efb1e",
+        "url": "https://drive.google.com/file/d/1yFZhAODxW--5KCLGYZ1j-GPdaMRU0rl7/view"
+      },
+      {
+        "name": "n2462e_cowl_hand_traced_masks.png",
+        "file_id": "1V3qx90_m0ANI9gJHa_3bDvOCuemgkhtP",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 903153,
+        "sha256": "8105c75f83f6f040a9574e908390d6f6d6ec2e7cc8fac33adf398e9da7013ae7",
+        "url": "https://drive.google.com/file/d/1V3qx90_m0ANI9gJHa_3bDvOCuemgkhtP/view"
+      },
+      {
+        "name": "cowl_overlay_on_masked_photo.png",
+        "file_id": "1KKeSbDqKRjK_4jEHCOTTw4snf6lnv6tk",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 572409,
+        "sha256": "3212b17aed9f74ef3d990cd40ae90d45b3dd0927b24b70d1cc210b5140008db1",
+        "url": "https://drive.google.com/file/d/1KKeSbDqKRjK_4jEHCOTTw4snf6lnv6tk/view"
+      },
+      {
+        "name": "cowl_profile_study.png",
+        "file_id": "1rCLrheyXy2zl8_CX89CLqppiwWa_EET8",
+        "folder_id": "1VnSdQRQPL3sUd-3dOnYfc7ZgOjPVW6uO",
+        "bytes": 138169,
+        "sha256": "b0557d2279323b66d260da8f96a5091085f8d365aa2433deb61986cb5cbb0219",
+        "url": "https://drive.google.com/file/d/1rCLrheyXy2zl8_CX89CLqppiwWa_EET8/view"
+      },
+      {
+        "name": "profile.json",
+        "file_id": "1RPqbmQzp7JAaHehpxwQd5PdLQ5Ya9NId",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 70106,
+        "sha256": "2520f84ec4d991897e07c0ac86d3a2b6c02e1cc8437a82db7ac958e46838ad16",
+        "url": "https://drive.google.com/file/d/1RPqbmQzp7JAaHehpxwQd5PdLQ5Ya9NId/view"
+      },
+      {
+        "name": "config.json",
+        "file_id": "1M3BLSuC0ToqoHAJdoJg3UjoZTL-ElT1L",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 884,
+        "sha256": "343c084c1af8b92c4aa556424129688ee533d5e72305eb7ee63074260964926a",
+        "url": "https://drive.google.com/file/d/1M3BLSuC0ToqoHAJdoJg3UjoZTL-ElT1L/view"
+      },
+      {
+        "name": "plot_v2.py",
+        "file_id": "1r2HakhjwR4at_WXKdOiswS3LOBhXHuQH",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 2948,
+        "sha256": "4ed407c450d1b7df7679591c8c647c24ce86b326022525ca9f9f3fd75dec4df4",
+        "url": "https://drive.google.com/file/d/1r2HakhjwR4at_WXKdOiswS3LOBhXHuQH/view"
+      },
+      {
+        "name": "profile_tool.py",
+        "file_id": "1PhZa0kIR8xn8oMu_e04vZ7WEEsOdVfFo",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 3290,
+        "sha256": "ff979afd542fdd5a67c59bf36bda950040c3cbc74906be8759cd3b1ec853a5ce",
+        "url": "https://drive.google.com/file/d/1PhZa0kIR8xn8oMu_e04vZ7WEEsOdVfFo/view"
+      },
+      {
+        "name": "commons_172P_candidates.md",
+        "file_id": "1EnNjocEMrsqSIPQY1cs8KAOynaShzk9o",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 1793,
+        "sha256": "4d5535b0f99341d2ae2f3b66455af1ddd44a201d5526acba859c17182e94e710",
+        "url": "https://drive.google.com/file/d/1EnNjocEMrsqSIPQY1cs8KAOynaShzk9o/view"
+      },
+      {
+        "name": "notes_v2.md",
+        "file_id": "1zUlb2x5Hj5QIEWVOFFASf_Azh0FLpjuf",
+        "folder_id": "1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2",
+        "bytes": 3043,
+        "sha256": "bae09ab16ade836f3fbf7c76d6ebf822861af1d1e3622e8a66c9a5daeadc4bac",
+        "url": "https://drive.google.com/file/d/1zUlb2x5Hj5QIEWVOFFASf_Azh0FLpjuf/view"
+      },
+      {
+        "name": "v2_mask_binary.png",
+        "file_id": "1-rAON0-IL2Marc2_k1hsfiB15kDjN6St",
+        "folder_id": "16A3IahaH-KabZIdRnS-W6a642nt7DfH1",
+        "bytes": 4731,
+        "sha256": "f0b08b50ce24de635db27e77a72b5dbb92546c734ec16735ffbb0c0192dbbc93",
+        "url": "https://drive.google.com/file/d/1-rAON0-IL2Marc2_k1hsfiB15kDjN6St/view"
+      },
+      {
+        "name": "v2_masked_edges.png",
+        "file_id": "1mdeo3nxlOD4l6puxHtlWvgrQJCA7yrza",
+        "folder_id": "16A3IahaH-KabZIdRnS-W6a642nt7DfH1",
+        "bytes": 820540,
+        "sha256": "e4714e2ccd4adc7d5765ae051e258570d32700701569f1c833dd8e7f6caebf0e",
+        "url": "https://drive.google.com/file/d/1mdeo3nxlOD4l6puxHtlWvgrQJCA7yrza/view"
+      },
+      {
+        "name": "overlay_v2.png",
+        "file_id": "17CmY4preACV4I9bNS6-FhlQ-2wNAiIv0",
+        "folder_id": "16A3IahaH-KabZIdRnS-W6a642nt7DfH1",
+        "bytes": 570074,
+        "sha256": "86cdd79e7d5d61c21ec405bb4097b496e70092ccde3d6c49f4fb1cde0c59b99e",
+        "url": "https://drive.google.com/file/d/17CmY4preACV4I9bNS6-FhlQ-2wNAiIv0/view"
+      },
+      {
+        "name": "cowl_profile_study_v2.png",
+        "file_id": "1G1_xzv5X8pyfLg1pe1oDwwmtBzSZ7RX7",
+        "folder_id": "16A3IahaH-KabZIdRnS-W6a642nt7DfH1",
+        "bytes": 127087,
+        "sha256": "c920e9b9ba98424166aa1baee63a845c8a88159f9ef827bbff12f7ce8ad74e61",
+        "url": "https://drive.google.com/file/d/1G1_xzv5X8pyfLg1pe1oDwwmtBzSZ7RX7/view"
+      },
+      {
+        "name": "c172p_oh_cmp_03.jpg",
+        "file_id": "1pmk5xFQfKxx6TIpCzgpYkWr5BdP0U8uw",
+        "folder_id": "1PuqjmcNMCRsi8leuqUcwafpM3DcRQVRj",
+        "bytes": 168031,
+        "sha256": "e839ca89860b540d48ceeef49ae4cca6048778429457b1e709e17e266014f789",
+        "url": "https://drive.google.com/file/d/1pmk5xFQfKxx6TIpCzgpYkWr5BdP0U8uw/view"
+      },
+      {
+        "name": "side_starboard.png",
+        "file_id": "1WF_aKcS9kBrM0MBzoQMXK1kfarE942y8",
+        "folder_id": "1CsZvUe51vI89IVfbr19fa2fMhAmmIyiO",
+        "bytes": 116165,
+        "sha256": "89a25982b0016f0db119e87bb76aa8d109c8d0833c77c04f500f5713c45c39ec",
+        "url": "https://drive.google.com/file/d/1WF_aKcS9kBrM0MBzoQMXK1kfarE942y8/view"
+      }
+    ]
   }
 }

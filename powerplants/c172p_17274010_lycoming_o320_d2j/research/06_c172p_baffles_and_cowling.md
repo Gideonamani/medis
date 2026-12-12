@@ -1,5 +1,47 @@
 # Cessna 172P Serial `17274010` — Engine Baffles, Oil Cooler & Cowling Research Dossier
 
+## 2026-12-12 applicability correction and static review (#14, #8)
+
+This review supersedes earlier use of N2462E as a 172P silhouette. Preserve the historical measurements for reproducibility. No geometry changed.
+
+### Reference selection
+
+- [PH-WVO](https://drive.google.com/file/d/1yCJU7FCi2ZAHQkc7ii6CUeWBkUp4zxVQ/view), 172P serial 17274784, is the primary silhouette reference. Its port view shows a shallow crown, a relatively flat aft underside and a concentrated turn into the rising chin. The oblique camera and shadow under the nose limit precise registration. [OH-CMP](https://drive.google.com/file/d/1pmk5xFQfKxx6TIpCzgpYkWr5BdP0U8uw/view) helps check the rounded underside and aft transition from below. Neither photo establishes production stations for 17274010.
+- N2462E is a **172N** per the project owner's FAA confirmation. Registry record not independently retrieved in this review. Claude's [v1](https://drive.google.com/drive/folders/1D5RP2-41BHkiyEAPOhw-Bvu6cK6wja-2) and [v2](https://drive.google.com/drive/folders/1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2) share a photograph, scale and datum. Both are `measured` on that image only. V2 masks the exhaust and interpolates across its root. Do not transfer its keel depth, chin angle or crown offsets to the 172P. The Commons list contains leads only.
+
+### Proposed profile for review
+
+The [earlier side render](https://drive.google.com/file/d/1WF_aKcS9kBrM0MBzoQMXK1kfarE942y8/view) shows a pronounced mid-belly. PR #46 head `79ca5e16` already flattens it. The following values are `derived` from that head's `spec.py` C172P_COWL_GUIDE_CURVES using the study's +102.835 mm nose datum. Invert X(t) by bisection and evaluate Z and tangent angle from +X, rounded to nearest mm and degree.
+
+| X mm | Crown Z mm | Crown angle | Keel Z mm | Keel angle |
+|---:|---:|---:|---:|---:|
+| -600 | 292 | -5° | -554 | 1° |
+| -400 | 271 | -7° | -539 | 8° |
+| -200 | 239 | -11° | -490 | 21° |
+| -100 | 217 | -14° | -442 | 31° |
+| 0 | 188 | -19° | -365 | 46° |
+| 50 | 169 | -24° | -302 | 57° |
+| 90 | 149 | -32° | -216 | 73° |
+
+**Candidate, reconstructed.** Keep the aft keel and firewall anchors for the first comparison. Move some of the final chin turn aft to give a straighter rising face, with a short smooth blend to the fixed spinner collar. Test a gentler change in crown slope forward of X = −200. Keep width and spinner gap fixed. Absolute depths, radii and control points remain `unresolved`. Compare camera-matched port and underside projections of the reopened export against PH-WVO and OH-CMP before adopting a fit. Mask the exhaust, gear and shadows. Check filter, lights, hose clamp and tailpipe positions after any refit.
+
+### Static clearance record
+
+[CI rerun](https://github.com/Gideonamani/medis/actions/runs/48917854743/job/150670851561) on PR #46 test merge `2ccf1c59` passed c172p-cowl-shape and failed c172p-part2-plumbing-exhaust with four interferences. Closed cowling against Part 2 had 0 hits in 74 tested pairs. The bounding-box screen uses 0.0001 mm and the reporting threshold is 0.0001 mm³ (scripts/cad_component_exports.py, interferences). This test does not establish positive clearance margins.
+
+| Pair | Intersection mm³, derived from CAD |
+|---|---:|
+| Carb heat SCAT vs cabin hot-air SCAT | ~1304 |
+| Cold ram hose vs LH forward vertical baffle | ~19 |
+| Cold ram hose vs forward center adapter | ~123 |
+| Filter clamp vs forward center adapter | 17.0318 |
+
+The [PR record](https://github.com/Gideonamani/medis/pull/46) supplies the first three rounded values. The rerun log prints the total and the clamp value. Resolve duct separation and cold hose routing with its clamp before static acceptance. Earlier CI passed propeller and livery. Standalone baffles/cowling, reopened STEP/GLB and motion are outside this rerun. Hold sweeps until static review passes.
+
+**Archive status.** See `drive_manifest.json` section `issue14_profile_review_20261212`. The existing ZIP in the powerplant folder is indexed by Drive metadata only. Its contents and equivalence to the chat attachment remain unverified.
+
+**Takeaway.** Check aircraft variant before fitting a silhouette. A cleaner edge mask reduces tracing error but leaves variant and camera uncertainty intact.
+
 ## 1. Scope & Applicability
 
 - **Target airframe:** Cessna Model 172P Skyhawk, serial **`17274010`** (N5208K, first 1981 production serial), landplane configuration without air conditioning.
