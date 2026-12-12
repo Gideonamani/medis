@@ -1053,7 +1053,7 @@
   },
   "issue14_profile_review_20261212": {
     "reviewed_head": "79ca5e16e475db6ab81149b8f264d44c98ba18f1",
-    "scope": "Issue 14, 2026-12-12. PH-WVO primary. N2462E 172N comparator only. Existing Drive ZIP indexed at container level only. Attachment equivalence and extraction unresolved.",
+    "scope": "Issue 14, 2026-12-12. PH-WVO primary. N2462E 172N comparator only. ZIP verified byte-for-byte by SHA-256, all 18 members archived separately.",
     "files": [
       {
         "name": "C172P-cowling-2026-12-12.zip",
@@ -1271,6 +1271,237 @@
         "sha256": "89a25982b0016f0db119e87bb76aa8d109c8d0833c77c04f500f5713c45c39ec",
         "url": "https://drive.google.com/file/d/1WF_aKcS9kBrM0MBzoQMXK1kfarE942y8/view"
       }
-    ]
+    ],
+    "verified_archive_and_visual_review": {
+      "review_folder": "1_h9YLP1c2aD9avuK15g7p_PXvnAEymR3",
+      "folders": {
+        "Comparisons": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+        "Studies": "1E_zwAyJiQGqttJSSL8LXxCyiBs0DnYfV",
+        "Research_Photos": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+        "QA_Renders": "11WGhmuQHlUrv89SEx_NVYV3RrOZTSvao",
+        "Dossiers": "1LG_KjMYeaVcrjfwLXjLLu4WodpeLfoJw",
+        "QA_Renders/b41076c": "1iZX-K-IFyylyDwEl8Hzh0mrroShu_JMi",
+        "QA_Renders/79ca5e1": "1WyPINAbT8ZvrlLvPGsxDchysBZifQYNC"
+      },
+      "files": [
+        {
+          "path": "Dossiers/06_c172p_baffles_and_cowling.md",
+          "file_id": "1Gh0MUY2hYS26pQ2j2O0ai_z_Wah5vBd9",
+          "folder_id": "1LG_KjMYeaVcrjfwLXjLLu4WodpeLfoJw",
+          "bytes": 52295,
+          "sha256": "76d5ba162079c87a9ef545272937f9cea473e755af8c114a3a32fa4c47139a92"
+        },
+        {
+          "path": "Dossiers/06a_c172p_profile_review.md",
+          "file_id": "1g9H6eWSO3kke4qaILip2HHVaxbsiJqp8",
+          "folder_id": "1LG_KjMYeaVcrjfwLXjLLu4WodpeLfoJw",
+          "bytes": 4400,
+          "sha256": "6889edd686f9cc28341caef79f05c9a127e3401d6f6a96cff888a3f95b9144de"
+        },
+        {
+          "path": "QA_Renders/79ca5e1/cowl_curvature_combs.png",
+          "file_id": "1D4wCnFUeca9NNN3LpivBJwDguUtcPiPR",
+          "folder_id": "1WyPINAbT8ZvrlLvPGsxDchysBZifQYNC",
+          "bytes": 37122,
+          "sha256": "c0e3a0580b43c8790d418e615b0a68257b4eed34c81b5574cb099b3901b46fed"
+        },
+        {
+          "path": "QA_Renders/79ca5e1/cowl_shape_report.json",
+          "file_id": "1gsFST0X6-2mnM3zBosbyZhnegTrxlR_M",
+          "folder_id": "1WyPINAbT8ZvrlLvPGsxDchysBZifQYNC",
+          "bytes": 882,
+          "sha256": "fd77a18e043baee541f125d44ce7c716593054fe50eb923086ceab99055eb95f"
+        },
+        {
+          "path": "QA_Renders/b41076c/cowl_curvature_combs.png",
+          "file_id": "1ZyPi8Qo8pjOHArKJSvWr5fXrJoZwdmHg",
+          "folder_id": "1iZX-K-IFyylyDwEl8Hzh0mrroShu_JMi",
+          "bytes": 38105,
+          "sha256": "49b52bd3f7e7cba15763d3f9c5566e0e1b25bcf88f0351f0cd6b89255c62cf04"
+        },
+        {
+          "path": "QA_Renders/b41076c/cowl_shape_report.json",
+          "file_id": "1VY626D5xYnk2z7z36YWc7qvwlOdhtsiD",
+          "folder_id": "1iZX-K-IFyylyDwEl8Hzh0mrroShu_JMi",
+          "bytes": 883,
+          "sha256": "3c1c3335452d31f499f87dd70c73c933d226be6f49ea46f989e9daf984a3c3c3"
+        },
+        {
+          "path": "Research_Photos/LN-MTX2.jpg",
+          "file_id": "1r4cF5gMn6WQh8NLfUToINvaPNkDlYKSj",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 4431226,
+          "sha256": "03036371a3ec6da1d1c18c6efbc985cfd5d6d24d455e7ed682ba66e984c59ad8"
+        },
+        {
+          "path": "Research_Photos/PH-WVO3.jpg",
+          "file_id": "1OUT3tVN2JjhI0WG0K25wG1ttN2gbOusx",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 430332,
+          "sha256": "743644a255c2c0b23a44168c0b5bdd0841abf132b1ee3492a7b890743d1c6e76"
+        },
+        {
+          "path": "Research_Photos/PH-WVO4.jpg",
+          "file_id": "1zmwqUVaUTFoHxPfRnGjsavb_nT14L5hr",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 8821964,
+          "sha256": "6ed74b6dece0c90d64e7a5ba42c0504a844f0aad4ef695d3857418ddcf84d9f7"
+        },
+        {
+          "path": "Research_Photos/C-GDHO1.jpg",
+          "file_id": "1E_0mHcu1is3kEBGEEf_-oB6yUhr229LY",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 638790,
+          "sha256": "faf814e5e00bbedb234d5aa0d69dcc397d5ebc9072e42d59cb2de028c0f57045"
+        },
+        {
+          "path": "Research_Photos/PH-WVO0.jpg",
+          "file_id": "1W7HfE7eoUrCY5KFFU76ZRtiXWo5Q8266",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 401264,
+          "sha256": "76028419ff9e98ac501d2f7e3992dcddef311d84772728bc72a4aab6f0fec242"
+        },
+        {
+          "path": "Research_Photos/PH-WVO2.jpg",
+          "file_id": "1Igm1Q7hh7viC8dOhezmFapUFioefcPay",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 420511,
+          "sha256": "ecff3efe7d1ea716bc94e39f8967b32594e381a6ebe7ed21661c6a76bdfc1828"
+        },
+        {
+          "path": "Research_Photos/PH-WVO1.jpg",
+          "file_id": "1ceOhCCdzX0fWK0l7HQ6fITUVwExcmrs6",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 949850,
+          "sha256": "a30c57d871627b8a4ef764afe2db48b8f12c11d574baa912747827069c647cf5"
+        },
+        {
+          "path": "Research_Photos/OH-CMP3.jpg",
+          "file_id": "1Iju67vnYsyp9ZCCX2EniUnh6wQQ_lC1I",
+          "folder_id": "17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz",
+          "bytes": 3480108,
+          "sha256": "be3fb2d75c4ba6fa48a60b91f9fbc186ce0fd0c071eb8a410a5367f698613651"
+        },
+        {
+          "path": "Studies/refine.py",
+          "file_id": "1Q3yQZSaftEG5sdyrFqtLuleWu53ocL6z",
+          "folder_id": "1E_zwAyJiQGqttJSSL8LXxCyiBs0DnYfV",
+          "bytes": 870,
+          "sha256": "781b079930392af27386490ae32dd567b035464348ae75d84691990bd91d0f02"
+        },
+        {
+          "path": "Studies/all.py",
+          "file_id": "1fIL7poaXX-4-RqRPnJiMZb-8Jeawo0Id",
+          "folder_id": "1E_zwAyJiQGqttJSSL8LXxCyiBs0DnYfV",
+          "bytes": 857,
+          "sha256": "1774e5597b5e8d522280bc97815315fece0a92f58ecb7ecdbc5cd07329ad312d"
+        },
+        {
+          "path": "Studies/measure.py",
+          "file_id": "1TJKC1Nlj-KVZxtyihLU-5j5_ahHYiImw",
+          "folder_id": "1E_zwAyJiQGqttJSSL8LXxCyiBs0DnYfV",
+          "bytes": 756,
+          "sha256": "4bef587c232e74b1024c73d0e9be78a387458cd2d05701ecbb90e477b51bdd36"
+        },
+        {
+          "path": "README.txt",
+          "file_id": "1adt6c2XQnH7x3pbkmIJ0_cfZDSuJQUTY",
+          "folder_id": "1_h9YLP1c2aD9avuK15g7p_PXvnAEymR3",
+          "bytes": 409,
+          "sha256": "8c3725c5450842d7951f5f8cf03f162198d24ab6847dcd92ba4310de1c8fed29"
+        },
+        {
+          "path": "01-side-by-side.png",
+          "file_id": "1JnxtpBAb6plPDcJ1G6WrrtNUtwpnehKk",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 582288,
+          "sha256": "9cff2e4174fdd793e6245117c03be036a032be9e479d592d1ed78e8719402d29"
+        },
+        {
+          "path": "02-curves.png",
+          "file_id": "1eVWDYGF0EO8kUzmxAJKqPKFlVCOKKHGx",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 207053,
+          "sha256": "7d76e08a0eefeb8165892ca0a959f72128afc840cbedd6d67aa626cdf2dc034f"
+        },
+        {
+          "path": "03-conflicts.png",
+          "file_id": "1K4TnPobII9FZr2gysMydY26P7L_FyLIQ",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 287675,
+          "sha256": "fafb6f6d91b2fe2f02c8d5ce3a9ee5df54eadb235566848e13edf488746ef59b"
+        },
+        {
+          "path": "C172P-review.pdf",
+          "file_id": "1AhghEHRzGoxcjxxBbMUqr8_0FZomWkj5",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 583291,
+          "sha256": "3d0395f07029836baebae216c6a399872c37935ad4c1106be8684c66d110c437"
+        },
+        {
+          "path": "04-location.png",
+          "file_id": "1LrD8UzVYaUKTHl7oz2O1Foy4WJSMc7Xl",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 228685,
+          "sha256": "8e5ffa10683a80dc15a35bdda610cc8f736659dc455054f119e1f0b91aab4c8b"
+        },
+        {
+          "path": "C172P-illustrated-review.pdf",
+          "file_id": "1QuyxkBE9nOmxJLMjwjUpC4tJ6jXDMeiq",
+          "folder_id": "1z05hpS_8Zzm2Gu92n_ZDK-4lYOXHJIN_",
+          "bytes": 677415,
+          "sha256": "35b87c40fc58a685d7107c4c94ad117f4855f3bdabfa2d5d29cb62cbecaf0fe9"
+        },
+        {
+          "path": "c172p_17274010_baffles_and_oil_cooler.glb",
+          "file_id": "1Do9kOv4y9xYV1TEx1dWHjI0BzZEwNG2S",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 1813848,
+          "sha256": "4e77880d27aaface7ec0b0cc6f671fe879b4cafe8989974281adc980ef3819b4"
+        },
+        {
+          "path": "c172p_17274010_baffles_and_oil_cooler.step",
+          "file_id": "1sK6wyUjYzhk81-SJ7zwIDu-eVji6oOVV",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 3186843,
+          "sha256": "af3001fc18f7b047d494fa38a8cca1e10cb946af6e5cc71146dc0841f8bf4523"
+        },
+        {
+          "path": "c172p_17274010_cowling_closed.glb",
+          "file_id": "1feqxrxRxT18-pcFFkKdAViQP93sSSGYL",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 3185932,
+          "sha256": "2042d3b91ba03bdab22741dc3adaca6a1ca6eac80b4f3260b01aff7d84ca57c5"
+        },
+        {
+          "path": "c172p_17274010_cowling_closed.step",
+          "file_id": "1k9kojLp9dfzZHCHMgeshimb1-2wdsq_q",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 8536771,
+          "sha256": "183abe866ca8c318badab8cca0c6ea5a079b825def6746ec621bfdc3ca174ee6"
+        },
+        {
+          "path": "c172p_17274010_cowling_door_open.glb",
+          "file_id": "1JrOIIvEo4YJvnmP22UInMxb6IJRUcD-g",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 3186684,
+          "sha256": "5c986aca1fdde39e6540b894d9972cee5f44d68bdd721ed1ac3ecac7ceba79f4"
+        },
+        {
+          "path": "c172p_17274010_cowling_door_open.step",
+          "file_id": "1_TYHPU7mUVmPxJHwzQrv30rS17KMkVL_",
+          "folder_id": "1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2",
+          "bytes": 8537248,
+          "sha256": "d63e3e64f0fcf071a6034c6bacb3e5582d7a4c18ec97efbad09c3ba60d092d93"
+        },
+        {
+          "path": "c172p_17274010_part2_plumbing_exhaust_qa.json",
+          "file_id": "1bQCmBZdiF60ya1RUGcRgOIezqyMu1hVW",
+          "folder_id": "1WyPINAbT8ZvrlLvPGsxDchysBZifQYNC",
+          "bytes": 2400,
+          "sha256": "976de84c431237c5a3c4f26f536e54e564b32476c6e9e4841c3bccd7b9285233"
+        }
+      ]
+    }
   }
 }

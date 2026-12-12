@@ -7,7 +7,7 @@ This review supersedes earlier use of N2462E as a 172P silhouette. Preserve the 
 ### Reference selection
 
 - [PH-WVO](https://drive.google.com/file/d/1yCJU7FCi2ZAHQkc7ii6CUeWBkUp4zxVQ/view), 172P serial 17274784, is the primary silhouette reference. Its port view shows a shallow crown, a relatively flat aft underside and a concentrated turn into the rising chin. The oblique camera and shadow under the nose limit precise registration. [OH-CMP](https://drive.google.com/file/d/1pmk5xFQfKxx6TIpCzgpYkWr5BdP0U8uw/view) helps check the rounded underside and aft transition from below. Neither photo establishes production stations for 17274010.
-- N2462E is a **172N** per the project owner's FAA confirmation. Registry record not independently retrieved in this review. Claude's [v1](https://drive.google.com/drive/folders/1D5RP2-41BHkiyEAPOhw-Bvu6cK6wja-2) and [v2](https://drive.google.com/drive/folders/1hrCLBFFXv4B2axQ3r4ze7jOrgu-coXZ2) share a photograph, scale and datum. Both are `measured` on that image only. V2 masks the exhaust and interpolates across its root. Do not transfer its keel depth, chin angle or crown offsets to the 172P. The Commons list contains leads only.
+- N2462E is a **172N** per the project owner's FAA confirmation. Registry record not independently retrieved in this review. Claude's [v1](https://drive.google.com/drive/folders/1D5RP2-41BHkiyEAPOhw-Bvu6cK6wja-2) and [v2](https://drive.google.com/drive/folders/1pCr3E-i9HoqOhd_auwU370uztiQjqYNo) share a photograph, scale and datum. Both are `measured` on that image only. V2 masks the exhaust and interpolates across its root. Do not transfer its keel depth, chin angle or crown offsets to the 172P. The Commons list contains leads only.
 
 ### Proposed profile for review
 
@@ -23,7 +23,7 @@ The [earlier side render](https://drive.google.com/file/d/1WF_aKcS9kBrM0MBzoQMXK
 | 50 | 169 | -24° | -302 | 57° |
 | 90 | 149 | -32° | -216 | 73° |
 
-**Candidate, reconstructed.** Keep the aft keel and firewall anchors for the first comparison. Move some of the final chin turn aft to give a straighter rising face, with a short smooth blend to the fixed spinner collar. Test a gentler change in crown slope forward of X = −200. Keep width and spinner gap fixed. Absolute depths, radii and control points remain `unresolved`. Compare camera-matched port and underside projections of the reopened export against PH-WVO and OH-CMP before adopting a fit. Mask the exhaust, gear and shadows. Check filter, lights, hose clamp and tailpipe positions after any refit.
+**Candidate, reconstructed.** Keep the aft keel and firewall anchors for the first comparison. Move some of the final chin turn aft to give a straighter rising face, with a short smooth blend to the fixed spinner collar. Keep the crown fixed during this first trial. A separate crown change needs stronger evidence. Keep width and spinner gap fixed. Absolute depths, radii and control points remain `unresolved`. Compare camera-matched port and underside projections of the reopened export against PH-WVO and OH-CMP before adopting a fit. Mask the exhaust, gear and shadows. Check filter, lights, hose clamp and tailpipe positions after any refit.
 
 ### Static clearance record
 
@@ -38,7 +38,17 @@ The [earlier side render](https://drive.google.com/file/d/1WF_aKcS9kBrM0MBzoQMXK
 
 The [PR record](https://github.com/Gideonamani/medis/pull/46) supplies the first three rounded values. The rerun log prints the total and the clamp value. Resolve duct separation and cold hose routing with its clamp before static acceptance. Earlier CI passed propeller and livery. Standalone baffles/cowling, reopened STEP/GLB and motion are outside this rerun. Hold sweeps until static review passes.
 
-**Archive status.** See `drive_manifest.json` section `issue14_profile_review_20261212`. The existing ZIP in the powerplant folder is indexed by Drive metadata only. Its contents and equivalence to the chat attachment remain unverified.
+### Visual comparison and archive verification
+
+[Illustrated review](https://drive.google.com/file/d/1QuyxkBE9nOmxJLMjwjUpC4tJ6jXDMeiq/view) · [Photo set](https://drive.google.com/drive/folders/17PIz8etW2cXtEeVVPRqVzPD_XWT-n0Jz) · [Working archive](https://drive.google.com/drive/folders/1_h9YLP1c2aD9avuK15g7p_PXvnAEymR3) · [STEP and GLB](https://drive.google.com/drive/folders/1Y4gNlXxMrBrQEu6uJqAOt7IqpZTP5ex2)
+
+The attachment matched the existing Drive ZIP by SHA-256. All 18 members were archived separately and verified. See `issue14_profile_review_20261212.verified_archive_and_visual_review` in the powerplant manifest. Original dossiers remain historical snapshots.
+
+Use Alec Wilson’s [PH-WVO starboard view](https://commons.wikimedia.org/wiki/File:PH-WVO_(35854176456).jpg) as the primary side reference. Reserve the opposite view for confirmation. The comparison uses image columns 1750–2200 and rows 395–755 of PH-WVO2.jpg beside an orthographic projection of the reopened closed STEP. The two views are independently framed. No camera fit, scale transfer or dimensional residual is claimed. Treat the filter, exhaust and sloping aft seam separately from bare skin.
+
+The dotted trial is `illustrative`. To reproduce the plot in mm, add 49 × 1.55 × q × [4q(1−q)]³ to the 79ca5e1 keel Z with q = clamp((X + 320)/422.835, 0, 1). This display choice holds both endpoints fixed. It is neither a measured offset nor a validated loft. Only consider a refit if the chin discrepancy persists across camera-matched views.
+
+**Additional checks on 79ca5e1.** Reopened baffles and cooler (45 solids), closed cowl (63) and door at 90° (63) each showed zero internal overlaps. Baffles versus closed cowl had zero hits in 60 tested pairs. The [local plumbing rerun](https://drive.google.com/file/d/1bQCmBZdiF60ya1RUGcRgOIezqyMu1hVW/view) confirmed all four failures and 0/74 closed-cowl hits. The installed and withdrawn filter poses had no hits against baffles or cowl. Independent CAD intersections for the four pairs above measured 1303.8943, 19.0516, 123.2513 and 17.0318 mm³ in table order. The red areas show the Boolean intersections projected through the parts. Their apparent areas are view dependent. These checks do not cover removal paths.
 
 **Takeaway.** Check aircraft variant before fitting a silhouette. A cleaner edge mask reduces tracing error but leaves variant and camera uncertainty intact.
 
