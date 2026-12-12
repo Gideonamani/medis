@@ -28,6 +28,9 @@ without code, and the issue forms to use.
 
 Install exactly what CI installs. Never `pip install cad` unpinned.
 
+The quickest route is a GitHub Codespace (**Code**, then **Codespaces**): [`.devcontainer/setup.sh`](../.devcontainer/setup.sh)
+installs the steps below, starts the cad server and runs the fast checks. On your own computer:
+
 ```bash
 uv venv && source .venv/bin/activate          # Python 3.13, see .python-version
 uv pip install --require-hashes -r requirements.lock
