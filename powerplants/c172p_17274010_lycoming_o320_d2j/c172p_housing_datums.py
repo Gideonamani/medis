@@ -373,13 +373,13 @@ FILTER_APERTURE_H: float = C["filter_aperture_h"].value
 def landing_light_plane(inset: float = 0.0) -> bd.Plane:
     """Local plane tangent to the curved lower chin at LANDING_LIGHT_Z (z_dir = outward normal)."""
     pt, n, _ = chin_surface_frame(LANDING_LIGHT_Z)
-    return bd.Plane(origin=pt - n * inset, x_dir=(0.0, 1.0, 0.0), z_dir=n)
+    return bd.Plane(origin=pt - n * inset, x_dir=bd.Axis.Y.direction, z_dir=n)
 
 
 def filter_plane(inset: float = 0.0) -> bd.Plane:
     """Local plane tangent to the curved lower chin at FILTER_CENTER_Z (z_dir = outward normal)."""
     pt, n, _ = chin_surface_frame(FILTER_CENTER_Z)
-    return bd.Plane(origin=pt - n * inset, x_dir=(0.0, 1.0, 0.0), z_dir=n)
+    return bd.Plane(origin=pt - n * inset, x_dir=bd.Axis.Y.direction, z_dir=n)
 
 
 FILTER_FACE_OFFSET = C["filter_offset"].value - C["filter_face_inset"].value

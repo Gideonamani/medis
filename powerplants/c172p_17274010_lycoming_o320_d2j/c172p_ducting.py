@@ -217,7 +217,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     # and 0555307-1 forward center adapter while entering the airbox collar axially.
     cold_edge = bd.Edge.make_spline(
         [p0_cold, bd.Vector(-155.0, -28.0, -380.0), p1_cold],
-        tangents=[bd.Vector(-1.0, 0.0, 0.25).normalized(), -c_n],
+        tangents=[(-bd.Axis.X.direction + 0.25 * bd.Axis.Z.direction).normalized(), -c_n],
     )
     cold_wire = bd.Wire([cold_edge])
     cold_hose_raw = tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK)
