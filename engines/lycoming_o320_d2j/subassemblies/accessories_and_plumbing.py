@@ -26,6 +26,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.slick_4373 import geometry as slick_4373
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_bolt_with_washer
@@ -38,7 +39,7 @@ from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
     _starter,
 )
 from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
-from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly, slick_4373
+from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly
 from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
@@ -237,7 +238,7 @@ def _alternator_adjusting_link(frame: bd.Vector) -> list[bd.Solid]:
 def build_o320_starter_motor() -> list[bd.Solid]:
     """Photo-derived 9-solid Electro MZ-6222 starter registered onto crankcase STARTER_PAD."""
     from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
-    from engines.lycoming_io320_b1a.subassemblies import mz_6222
+    from accessories.electro_mz_6222 import geometry as mz_6222
 
     pose = starter_sole_pose()
     starter = mz_6222.build_starter()

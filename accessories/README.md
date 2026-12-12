@@ -1,15 +1,26 @@
-# Shared Multi-Engine Vendor Accessories (`accessories/`)
+# Shared accessories (`accessories/`)
 
-Aircraft piston engine accessories are standardized across many engine families (e.g., Bendix `S4LN-20/21` magnetos, Precision Airmotive `RSA-5AD1` fuel servos, Prestolite 12V starters, Lycoming-mount alternators, AC mechanical fuel pumps).
+Vendor accessories such as magnetos, starters, alternators and oil filters fit many engine families. Their geometry lives here, outside any one engine folder, so every engine model builds the same part from the same code.
 
-Each accessory gets its own dedicated research dossier, real-hardware reference photo pack, parametric `build123d` module, and side-by-side IPC fidelity sheet in **Wave 3**:
+## What is here
 
-- `accessories/bendix_rsa5_injector/` — Precision Airmotive / Bendix RSA-5AD1 fuel injector servo, flow divider (`75278`/`77548`), and nozzles (`74151`)
-- `accessories/bendix_s4ln_magneto/` — Bendix `S4LN-21` (impulse) & `S4LN-20` magnetos, distributor blocks, and shielded harness fittings
-- `accessories/prestolite_starter/` — Prestolite 12V direct-drive starter (`76211`)
-- `accessories/lycoming_alternator/` — Belt-driven 12V alternator (`78312`) & pulley
-- `accessories/ac_fuel_pump/` — Engine-driven mechanical diaphragm fuel pump
-- `accessories/lycoming_oil_pump/` — Dual-spur engine oil pump rotor/housing set
+| Package | Part | Used by |
+| --- | --- | --- |
+| `slick_4373/` | Champion Slick 4373 magneto: `geometry.py` (exterior, cutaway, exploded) and `spec.py` | IO-320-B1A (PA-30), O-320-D2J (stands in for the Slick 4251) |
+| `bendix_s20/` | Bendix S4LN-21, LW-51360-37: `geometry.py` and the PC-303 `catalog.py` | IO-320-B1A PC-303 configuration, `components/catalogs/bendix_s20_pc303.py` |
+| `electro_mz_6222/` | Electro MZ-6222 starter, photo-derived exterior with a sliding pinion study | IO-320-B1A, O-320-D2J |
+| `plane_power_10_1051/` | Plane-Power 10-1051 alternator: `geometry.py` and the photo-led `photo.py` | Standalone studies |
 
-## Standard Local Coordinate Contract
-Every accessory module exposes its geometry with its **mounting flange mating face at `X = 0`**, drive shaft axis along `X`, and bolt-pattern center at `(0, 0, 0)` so any engine assembly can mount it cleanly via a single `Location` from `interfaces.py`.
+Each package keeps the research dossier where it was, under `engines/lycoming_io320_b1a/research/`.
+
+## Old import paths
+
+The modules used to live in `engines/lycoming_io320_b1a/subassemblies/`. Those names still work: each old file now hands back the module here, so `from engines.lycoming_io320_b1a.subassemblies import slick_4373` returns `accessories.slick_4373.geometry`. New code imports from `accessories` directly.
+
+The `cad` entry points stay where they were (`slick_4373_models.py`, `bendix_s20_models.py`, `mz_6222.py`), because `cad` names a model by the file it is defined in. Keeping them there keeps the model IDs, the release records and the `cad run` commands in the dossiers unchanged.
+
+## Local coordinate contract
+
+New accessories put their **mounting face at `X = 0`**, with the drive or mounting axis along `X` and the bolt-pattern centre at the origin, so an engine assembly places them with one `Location` from its `interfaces.py`, or by mating the part's `core.ports` port.
+
+Not every moved package meets this yet. The MZ-6222 still reads its pad and pinion positions from the IO-320-B1A `interfaces.py` and `spec.py`. Moving those numbers into the package, behind a port, is follow-up work.
