@@ -59,7 +59,7 @@ The O-320-D2J is the pilot (plan item 9). `engines/lycoming_o320_d2j/ports.py` p
 | Part | Ports and anchors | Who reads them |
 |---|---|---|
 | `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); anchors `harness_stay_R_lower`, `harness_stay_L_lower` | accessory housing (seats on the face); lower harness clips |
-| `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle) | magnetos, harness lead start points, the ignition pickup, the C172P blast tubes |
+| `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle) | magnetos, harness lead start points, the ignition pickup |
 
 The consumers read the pads through `ports.magneto_mounts_yzc()`, `magneto_pad_x()` and `register_shift()`, so no
 file outside `interfaces.py` and `ports.py` copies the magneto coordinates any more (`scripts/test_port_pilot.py`

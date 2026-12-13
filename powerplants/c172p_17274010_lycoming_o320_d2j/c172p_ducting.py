@@ -1,4 +1,4 @@
-"""Cessna 172P (serial 17274010) Induction, Cabin-Heat SCAT & Accessory Cooling Ducting.
+"""Cessna 172P (serial 17274010) Induction & Cabin-Heat SCAT Ducting.
 
 Models the P696-12 Fig. 68C / Fig. 74 / D2065-3-13 Fig. 14-1 air ducting and starboard firewall
 warm-air valve box forward of the firewall:
@@ -13,8 +13,8 @@ warm-air valve box forward of the firewall:
     RH rear baffle takeoff collar to `0554001-9` muffler heater shroud fresh-air inlet
   - `S1053K24T27.00` (3.00 in ID, 27.0 in spec) cabin-heat hot-air SCAT duct from `0554001-9`
     muffler shroud outlet aft/up to `0753011-1` starboard firewall warm-air valve box
-  - Illustrative `0.75 in` OD cooling blast tubes feeding rear baffle plenum air toward the dual
-    `Slick 4251` magnetos and `ALX-8403` alternator rear cooling vents
+
+No magneto or alternator blast tubes: P696-12 Fig. 71B and Fig. 68C list none for the 172P (issue #71).
 
 Research: `research/10_c172p_plumbing_ducting_exhaust.md` (issue #54).
 Coordinates: millimetres, +X forward, +Y port (left), +Z up.
@@ -31,7 +31,6 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import engine as d2j_eng
-from engines.lycoming_o320_d2j import ports as D2J_P
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
@@ -52,7 +51,7 @@ EXPLODE_VECTOR = (0.0, -140.0, -120.0)
 
 SCAT_ORANGE = "#a84a2c"         # Wire-reinforced silicone-fiberglass SCAT / SCEET orange-red
 COLD_HOSE_BLACK = "#2f353b"     # S2282-2 black neoprene-coated flexible ram-air hose
-BLAST_TUBE_BLACK = "#383e45"    # 0.75 in SCAT/flexible cooling blast tube
+CUSHION_BLACK = "#383e45"       # MS21919 cushioned clamp
 VALVE_BOX_METAL = "#b6bec7"     # 0753011-1 / 1253032-1 stainless/alclad warm-air valve box
 CLAMP_STEEL = Palette.MACHINED_STEEL
 CADMIUM_GOLD = Palette.FASTENER_CADMIUM
@@ -302,67 +301,16 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     spine = _filleted_wire(hot_pts, bend_r=ROUTES.DUCT_BEND_R["hot"])
     mid_c, run = spine @ 0.5, (spine % 0.5).normalized()
     mid_clamp = round_tube(mid_c - run * 6.0, mid_c + run * 6.0, hot_od + 5.2, 1.8)
-    parts.append(styled(single_solid(mid_clamp, "MS21919DG48_Cabin_Hot_Mid_Clamp"), "MS21919DG48_Cabin_Hot_Mid_Clamp", BLAST_TUBE_BLACK))
-
-    return parts
-
-
-@memo
-def _build_cooling_blast_tubes() -> list[bd.Solid]:
-    """Build illustrative 0.75 in accessory cooling blast tubes for dual Slick 4251 magnetos & ALX-8403."""
-    od = DU["blast_tube_od"].value  # 19.05 mm
-    wall = 1.6
-    parts: list[bd.Solid] = []
-
-    # Keep the baffle takeoffs fixed in the airframe. Carry the outlet and its terminal bend with the
-    # housing's magneto pad port, preserving the aim and stand-off it was authored with.
-    for index, (side, sign, baffle_x) in enumerate((
-        ("LH", +1, H.BAFFLE_LH_AFT_X),
-        ("RH", -1, H.BAFFLE_RH_AFT_X),
-    )):
-        y, _, _ = D2J_P.magneto_mounts_yzc()[index]
-        _, rise = D2J_P.register_shift(index)
-        points = [
-            bd.Vector(baffle_x - H.BAFFLE_SHEET_T - 1.5, sign * 82.0, 184.0),
-            bd.Vector(-598.0, sign * 82.0, 184.0),
-            bd.Vector(-618.0, y, 82.0 + rise),
-            bd.Vector(-618.0, y, 46.0 + rise),
-        ]
-        parts.append(tube_sweep(
-            f"C172P_{side}_Magneto_Blast_Tube",
-            _filleted_wire(points, start_tan=bd.Vector(-1, 0, 0), end_tan=bd.Vector(0, 0, -1), bend_r=24.0),
-            od,
-            wall,
-            BLAST_TUBE_BLACK,
-        ))
-
-    # 3. ALX-8403 Alternator cooling blast tube (from 0555250-9 RH front baffle below #1 head fins toward rear vents)
-    x_rh_fwd = H.BAFFLE_RH_FWD_X - H.BAFFLE_SHEET_T
-    alt_pts = [
-        bd.Vector(x_rh_fwd - 1.5, -206.0, -114.0),
-        bd.Vector(-165.0, -214.0, -116.0),
-        bd.Vector(-212.0, -196.0, -122.0),
-        bd.Vector(-226.0, -162.0, -124.0),
-    ]
-    parts.append(
-        tube_sweep(
-            "C172P_ALX8403_Alternator_Blast_Tube",
-            _filleted_wire(alt_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 1.0, 0.0), bend_r=22.0),
-            od,
-            wall,
-            BLAST_TUBE_BLACK,
-        )
-    )
+    parts.append(styled(single_solid(mid_clamp, "MS21919DG48_Cabin_Hot_Mid_Clamp"), "MS21919DG48_Cabin_Hot_Mid_Clamp", CUSHION_BLACK))
 
     return parts
 
 
 def build_c172p_ducting() -> bd.Compound:
-    """Build all Cessna 172P (17274010) induction, cabin-heat SCAT ducts, valve box, and blast tubes."""
+    """Build all Cessna 172P (17274010) induction and cabin-heat SCAT ducts and the warm-air valve box."""
     parts: list[bd.Solid] = [
         *_build_cabin_heat_valve_box(),
         *_build_induction_and_cabin_ducts(),
-        *_build_cooling_blast_tubes(),
     ]
     return bd.Compound(label="Cessna_172P_17274010_Ducting_and_Cabin_Heat", children=parts)
 

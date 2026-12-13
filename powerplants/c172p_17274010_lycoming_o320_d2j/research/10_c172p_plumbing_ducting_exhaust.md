@@ -87,7 +87,7 @@ The rejected combined trial cleared the original four pairs but introduced a 53.
 - **Cabin-heat SCAT ducts & starboard firewall valve box (`Fig. 74`):**
   - Fresh-air supply duct `S1053K20T18.50` (`2.50 in` ID, `18.5 in` = `469.9 mm` spec length, `2 × S1891-48`): drops from the RH rear baffle (`0555309-1`) fresh-air takeoff collar inboard of the `8406R` oil cooler down to the muffler heater shroud inlet (`0554003-1`).
   - Hot-air delivery duct `S1053K24T27.00` (`3.00 in` ID, `27.0 in` = `685.8 mm` spec length, `2 × S1891-48`): sweeps aft and upward from the muffler shroud outlet collar to the starboard firewall warm-air valve box **`0753011-1`** (`1253032-1` body, `0753010-1` seat, `1253034-1` damper plate, `1253037-1` control arm) seated on the starboard firewall heater opening (`1253031-3` adapter station at `Y = -215 mm, Z = -115 mm`).
-- **Accessory cooling blast tubes (`illustrative` routing anchored to rear baffle / alternator & Slick 4251 magnetos):** Compact `Ø19 mm` (`0.75 in`) cooling blast tubes feeding cooling air from the rear vertical baffles toward the `ALX-8403` rear brush end and `Slick 4251` magneto distributor housings.
+- **No accessory cooling blast tubes (removed, issue #71):** the model once carried `illustrative` `0.75 in` tubes from the rear baffles to the `Slick 4251` magnetos and from the RH forward baffle to the `ALX-8403`. Neither `P696-12` Fig. 71B (172P engine baffles) nor Fig. 68C (induction and air ducts) lists a magneto or alternator blast tube; the only tube in the Fig. 71B baffle list is `NAS463W416`, the battery cooling tube (not modelled yet).
 
 ### 2.3 Oil-Cooler `-8` Hoses, Crankcase Breather & Firewall Fuel Strainer (`P696-12` Fig. 68C, Fig. 87A, Fig. 88)
 - **Oil-cooler braided `-8` fire-sleeved hoses (`Fig. 68C-25..-29`):**
@@ -111,7 +111,7 @@ The rejected combined trial cleared the original four pairs but introduced a 53.
 | `0753011-1` cabin-heat valve box & `S1053K20T18.50` / `S1053K24T27.00` SCAT ducts | **Ready (`documented` P/Ns & hose lengths, `reconstructed` valve box dims)** | `P696-12` Fig. 74-1..-19 (Codes B/E); `D2065-3-13` Fig. 14-1 (`17267585–17275034`). |
 | `S2495-8-0306` / `-0272` oil-cooler `-8` hoses & `S1495-12` / `0500118-167` breather | **Ready (`documented` P/Ns & lengths, `derived` routes)** | `P696-12` Fig. 68C-25..-35; anchored to the `8406R` upper elbow and lower tee in `c172p_baffles.py`, the rebuilt `21A21533-05` lands `(-25,-13)` / `(+90,+116)`, and `breather_draft_elbow`. |
 | `0756005-8` fuel strainer & `S2495-8-0184` carb supply hose | **Ready (`documented` P/Ns & hose length, `reconstructed` bowl/body envelope)** | `P696-12` Fig. 87A-68..-73, Fig. 88; anchored to firewall `S354-3` grommet station and `10-5217_fuel_inlet_fitting`. |
-| Magneto/alternator blast tubes & throttle/mixture/carb-heat cables | **Provisional (`illustrative` routing)** | Anchored to real baffle/firewall/carb lever datums; exact Adel clamp clip positions on engine mount tubes are illustrative. |
+| Throttle/mixture/carb-heat cables | **Provisional (`illustrative` routing)** | Anchored to real baffle/firewall/carb lever datums; exact Adel clamp clip positions on engine mount tubes are illustrative. |
 
 ---
 
@@ -120,7 +120,6 @@ The rejected combined trial cleared the original four pairs but introduced a 53.
 - **`Ducting__`** (`c172p_ducting.py`):
   - Cold ram-air `S2282-2`, carb-heat `S1053K20T`, cabin-heat `S1053K20T18.50` / `S1053K24T27.00` → `"intake_exhaust"` layer (exit cleanly `-Z` / `-Y` ahead of or with exhaust/airbox).
   - Starboard firewall `0753011-1` warm-air valve box → `"cowling"` layer (stays mounted on firewall and leaves aft `-X` together with `Firewall__`!).
-  - Cooling blast tubes → `"harness_tubing"` layer (exit aft/outboard).
 - **`Plumbing__`** (`c172p_plumbing.py`):
   - Oil-cooler `-8` hoses (`S2495-8-0306` / `-0272`), crankcase breather (`S1495-12` / `0500118-167`), carb fuel supply hose (`S2495-8-0184`), and control cables → `"harness_tubing"` layer (exit aft/outboard cleanly after `intake_exhaust` has left and before `accessories` / `Mount__`!).
   - Firewall `0756005-8` fuel strainer / gascolator + drain tube → `"cowling"` layer (stays mounted on firewall and leaves aft `-X` together with `Firewall__`, or `"accessories"` — leaving with `Firewall__` guarantees zero collision with `Mount__`!).
