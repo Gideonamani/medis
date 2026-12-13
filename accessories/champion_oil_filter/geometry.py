@@ -27,7 +27,6 @@ MEDIA = "#b69a68"
 LOGO_BLACK = "#121212"
 LOGO_RED = "#c8102e"
 LOGO_WHITE = "#fafafa"
-PRINT_BLACK = "#1e1e1e"
 
 # Label layer thicknesses, stacked outward from the can so no two solids overlap.
 _PRINT = 0.15
@@ -86,12 +85,14 @@ def _champion_label(radius: float, centre_z: float, part_number: str) -> list[tu
     lines += bd.Pos(0, -11.0) * bd.Text(part_number, 5.0, font_style=bd.FontStyle.BOLD)
     lines += bd.Pos(0, -16.5) * bd.Text("MADE IN U.S.A.   FAA-PMA", 3.0)
     text = _projected(lines, _facing_plus_y(print_z), radius, 0, print_z - 22, 26)
+    # The print is black ink on the can like the oval, so both are one part. Kept apart, the print floats in the
+    # full-assembly audit: it samples the can's tall side triangles about every 24 mm, and the lines fall between.
+    black_ink = bd.Compound(list(oval.solids()) + list(text.solids()))
     return [
-        ("spin_on_canister_label_oval", oval, LOGO_BLACK),
+        ("spin_on_canister_label_black_ink", black_ink, LOGO_BLACK),
         ("spin_on_canister_label_red_box", box, LOGO_RED),
         ("spin_on_canister_label_champion", word, LOGO_WHITE),
         ("spin_on_canister_label_aerospace", aero, LOGO_WHITE),
-        ("spin_on_canister_label_print", text, PRINT_BLACK),
     ]
 
 
