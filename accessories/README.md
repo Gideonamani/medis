@@ -10,6 +10,7 @@ Vendor accessories such as magnetos, starters, alternators and oil filters fit m
 | `bendix_s20/` | Bendix S4LN-21, LW-51360-37: `geometry.py` and the PC-303 `catalog.py` | IO-320-B1A PC-303 configuration, `components/catalogs/bendix_s20_pc303.py` |
 | `electro_mz_6222/` | Electro MZ-6222 starter, photo-derived exterior with a sliding pinion study | IO-320-B1A, O-320-D2J |
 | `plane_power_10_1051/` | Plane-Power 10-1051 alternator: `geometry.py` and the photo-led `photo.py` | Standalone studies |
+| `champion_oil_filter/` | Champion spin-on oil filters, CH48111-1 and CH48110-1: `spec.py`, `geometry.py` and the `models.py` entry points | O-320-D2J (CH48111-1), IO-320-B1A (CH48110-1) |
 
 Each package keeps the research dossier where it was, under `engines/lycoming_io320_b1a/research/`.
 
