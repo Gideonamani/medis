@@ -7,6 +7,7 @@ Access numeric values via `SPEC["key"].value` or the convenience float attribute
 from __future__ import annotations
 
 from core.evidence import Claim, EvidenceStatus, IN, in_claim, mm_claim, scalar_claim
+from families.lycoming_parallel_valve.baseline_spec import BASELINE
 
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
@@ -16,12 +17,11 @@ ILL = EvidenceStatus.ILLUSTRATIVE
 U = EvidenceStatus.UNRESOLVED
 
 SPEC: dict[str, Claim] = {
+    # Wide-deck parallel-valve family dimensions shared with the O-320-D2J live in the family baseline.
+    **BASELINE,
     # ------------------------------------------------------------------
     # Engine Ratings & Overall Envelope (60297-31 Table 1 & Sec 2, TCDS 1E12)
     # ------------------------------------------------------------------
-    "rated_hp": scalar_claim("rated_hp", 160.0, "hp", D, "60297-31 Sec 2 p.2-1; TCDS 1E12"),
-    "rated_rpm": scalar_claim("rated_rpm", 2700.0, "rpm", D, "60297-31 Sec 2 p.2-1; TCDS 1E12"),
-    "compression_ratio": scalar_claim("compression_ratio", 8.5, ":1", D, "60297-31 Sec 2 p.2-1"),
     "displacement_ci": scalar_claim("displacement_ci", 319.8, "in^3", D, "60297-31 Sec 2 p.2-1"),
     "bore": in_claim("bore", 5.125, D, "60297-31 Sec 2 p.2-1; TCDS 1E12"),
     "stroke": in_claim(
@@ -31,26 +31,15 @@ SPEC: dict[str, Claim] = {
         "60297-31 Sec 2 p.2-1; TCDS 1E12",
         notes="Matches 319.8 cu in displacement across 4 cylinders.",
     ),
-    "crank_radius": in_claim("crank_radius", 3.875 / 2.0, DRV, "stroke / 2 (1.9375 in = 49.2125 mm)"),
     "overall_length": in_claim("overall_length", 33.59, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_width": in_claim("overall_width", 32.24, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
     "overall_height": in_claim("overall_height", 19.22, D, "60297-31 Table 1 p.1-3 (IO-320-B1A)"),
 
     # Rear induction and accessory castings, first reconstruction.
     "oil_capacity": scalar_claim("oil_capacity", 8.0, "US qt", D, "60297-31 Sec 2 p.2-8"),
-    "sump_aft_extension": mm_claim("sump_aft_extension", 47.0, REC, "60297-31 Fig. 7-5 scaled side silhouette; project rear case plane"),
-    "sump_depth_aft": mm_claim("sump_depth_aft", 150.0, REC, "60297-31 Fig. 7-5 scaled side silhouette"),
-    "sump_flange_thickness": mm_claim("sump_flange_thickness", 7.5, REC, "PC-303 Fig. 37 and supplied photo, rim proportion"),
-    "sump_wall_thickness": mm_claim("sump_wall_thickness", 5.5, ILL, "PC-303 Fig. 37 casting form; no section measurement"),
     "sump_outlet_outer": mm_claim("sump_outlet_outer", 48.0, REC, "60297-31 Fig. 7-5 pipe silhouette; PC-303 Fig. 37 item 3"),
     "sump_outlet_bore": mm_claim("sump_outlet_bore", 39.0, ILL, "Wall allowance at reconstructed 69602 connections"),
     "sump_servo_bore": mm_claim("sump_servo_bore", 54.0, REC, "60297-31 Figs. 7-5/6 and PC-303 Fig. 37 opening proportion"),
-    "sump_screen_seal_id": in_claim("sump_screen_seal_id", 1.0, D, "PC-303 Fig. 39 STD-111 gasket ID and LW-12545 plug nominal thread"),
-    "accessory_housing_depth": mm_claim("accessory_housing_depth", 47.0, REC, "60297-31 Fig. 7-5 and PC-303 Fig. 9; excludes rear pad projections"),
-    "accessory_wall_thickness": mm_claim("accessory_wall_thickness", 6.5, ILL, "PC-303 Fig. 9 and supplied photo; no section measurement"),
-    "accessory_mag_register": mm_claim("accessory_mag_register", 76.0, REC, "PC-303 Fig. 9 opening ratios and 60297-31 Fig. 7-6"),
-    "accessory_mag_center_spacing": mm_claim("accessory_mag_center_spacing", 192.0, REC, "Scaled 60297-31 Fig. 7-6 upper rough estimate, adjusted to current case flange envelope"),
-    "accessory_pump_standoff": mm_claim("accessory_pump_standoff", 13.0, ILL, "PC-303 Fig. 10 packaging estimate, clears current crank drive hub"),
     "accessory_pump_photo_scale": scalar_claim(
         "accessory_pump_photo_scale", .235, "mm/px", REC, "78528 component study, 480 px Safe Skies face view"
     ),
@@ -126,26 +115,11 @@ SPEC: dict[str, Claim] = {
     "main_journal_dia": in_claim(
         "main_journal_dia", 2.375, D, "SSP-1776-5 Ref 500 Chart G (2.3745-2.3760 in)"
     ),
-    "front_main_case_bore": in_claim(
-        "front_main_case_bore", 2.5665, D, "SSP-1776-5 Ref 500 Chart G** (2.566-2.567 in)"
-    ),
-    "center_rear_main_case_bore": in_claim(
-        "center_rear_main_case_bore", 2.6870, D, "SSP-1776-5 Ref 500 Chart G** (2.6865-2.6875 in)"
-    ),
-    "crankpin_dia": in_claim(
-        "crankpin_dia", 2.125, D, "SSP-1776-5 Ref 501 Chart G (2.1235-2.1250 in)"
-    ),
-    "crankpin_width": mm_claim(
-        "crankpin_width", 36.0, REC, "Calibrated from AirPower side photo & PC-O-320-B1A Fig 4 + Ref 502 side clearance"
-    ),
     "crankpin_bore_id": in_claim(
         "crankpin_bore_id",
         1.000,
         M,
         "Calibrated from real O-320 crankshaft photos (drive_crankshaft_real_ebay, redtag) & PC-O-320-B1A Fig 4 (~1.00 in = 25.4 mm bore giving ~3.0x cheek-to-bore wall ratio)",
-    ),
-    "crank_web_thickness": mm_claim(
-        "crank_web_thickness", 18.0, M, "Calibrated from SB-475C Fig 7 & AirPower real crank profile (Cheeks 1 & 6)"
     ),
     "crank_center_web_thickness": mm_claim(
         "crank_center_web_thickness", 20.575, DRV, "Derived from 7.132 in pitch - stagger - pin width - center main"
@@ -153,20 +127,8 @@ SPEC: dict[str, Claim] = {
     "crank_flying_web_gap": mm_claim(
         "crank_flying_web_gap", 22.0, DRV, "cyl_bank_stagger_x (58.0) - crankpin_width (36.0); oblique flying web body"
     ),
-    "crank_thrust_to_rear_pilot": in_claim(
-        "crank_thrust_to_rear_pilot",
-        14.016,
-        D,
-        "SB-475C Fig 7 (4-cylinder minimum 13.962 in = 354.63 mm; nominal 14.016 in = 356.00 mm)",
-    ),
     "front_main_annular_groove": in_claim(
         "front_main_annular_groove", 1.12, D, "PMA Crankcase Spec AEL13884 (long front main)"
-    ),
-    "front_oil_seal_bore": in_claim(
-        "front_oil_seal_bore",
-        3.310,
-        D,
-        "SI-1324D / LW-13792 (P50 oversize 3.357-3.362 in -> standard 3.307-3.312 in = 84.07 mm)",
     ),
     "oil_slinger_od": mm_claim(
         "oil_slinger_od", 85.0, M, "Calibrated from AirPower real side photo (52 px * 1.636 mm/px) & PC-O-320-B1A Fig 4"
@@ -174,17 +136,8 @@ SPEC: dict[str, Claim] = {
     "crank_fwd_neck_dia": mm_claim(
         "crank_fwd_neck_dia", 64.0, M, "Calibrated from AirPower side photo & PC-O-320-B1A Fig 4 forward seal neck"
     ),
-    "prop_flange_bcd": in_claim(
-        "prop_flange_bcd", 4.750, D, "SI-1098Q p.1 & p.4 (Type 2 prop flange for IO-320-B1A)"
-    ),
-    "prop_flange_od": in_claim(
-        "prop_flange_od", 6.000, M, "AS-127 Type 2 flange envelope; verified 380/150 ratio on PC-O-320-B1A Fig 4"
-    ),
     "prop_flange_thickness": in_claim(
         "prop_flange_thickness", 0.27, D, "SI-1098Q Table 1 p.4 (IO-320-B1A standard 0.27 in / 6.86 mm flange)"
-    ),
-    "prop_flange_pilot_od": in_claim(
-        "prop_flange_pilot_od", 2.250, D, "AS-127 Type 2 hollow propeller hub pilot (57.15 mm)"
     ),
     "prop_flange_bore_id": in_claim(
         "prop_flange_bore_id", 2.000, D, "PC-O-320-B1A Fig 4 item 7 STD-1211 2.00 in expansion plug (50.80 mm)"
@@ -217,12 +170,6 @@ SPEC: dict[str, Claim] = {
     "prop_bushing_id": in_claim(
         "prop_bushing_id", 0.4375, D, "SI-1098Q Table 2 p.10 (7/16-20 prop bolt thread size = 11.11 mm)"
     ),
-    "crank_nose_protrusion": mm_claim(
-        "crank_nose_protrusion",
-        34.0,
-        M,
-        "Forward face of prop flange ahead of crankcase nose X=0 (pilot reaches +53.5 mm; flange back +27.14 mm -> 37.14 mm to oil slinger at -10.0 mm per 60294-7 Fig 7-13, Fig 7-17 & AirPower photo)",
-    ),
     # Rear Crankshaft Counterbore, Dowel & 13S19646 Timing Gear (SB-475C Figs 1-6)
     "crank_rear_counterbore_id": in_claim(
         "crank_rear_counterbore_id", 2.126, D, "SB-475C Fig 1 & p.2 (2.125-2.126 in = 54.00 mm pilot counterbore)"
@@ -244,9 +191,6 @@ SPEC: dict[str, Claim] = {
     ),
     "crank_gear_scallop_apex_r": in_claim(
         "crank_gear_scallop_apex_r", 0.78, D, "SB-475C Fig 5 (0.78 in = 19.81 mm from gear axis to scallop apex)"
-    ),
-    "crank_gear_hub_od": in_claim(
-        "crank_gear_hub_od", 1.31, D, "SB-475C Fig 5 (13S19646 slotted rear hub OD = 1.31 in = 33.27 mm)"
     ),
     "crank_gear_hub_bore": in_claim(
         "crank_gear_hub_bore",
@@ -301,67 +245,11 @@ SPEC: dict[str, Claim] = {
     # ------------------------------------------------------------------
     # Crankcase & Camshaft Datums (SB-475C Fig 7, PC-O-320-B1A Figs 2 & 6, Real Photos)
     # ------------------------------------------------------------------
-    "crankcase_deck_half_width": mm_claim(
-        "crankcase_deck_half_width",
-        108.0,
-        DRV,
-        "PC-303 Fig 1 stud 75154 (10-1/32 in thru-stud across 216 mm wide-deck case)",
-    ),
-    "crankcase_length": mm_claim(
-        "crankcase_length",
-        506.0,
-        M,
-        "20.5 mm front oil seal/slinger + 123.5 mm front main + 356.0 mm SB-475C Fig 7 thrust-to-pilot + 6.0 mm rear flange (19.92 in; matches 60297-31 29.56 in total length)",
-    ),
-    "crankcase_cyl_spigot_bore": mm_claim(
-        "crankcase_cyl_spigot_bore",
-        139.0,
-        M,
-        "Measured on airparts_1946_01.jpg wide-deck spigot bore (314 px * 0.4418 = 138.7 mm = 5.46 in; clears 5.375 in base O-ring 71481)",
-    ),
-    "cyl_bank_pitch_x": in_claim(
-        "cyl_bank_pitch_x",
-        7.132,
-        D,
-        "SB-475C Fig 7 exact cylinder-pair increment (21.094 - 13.962 = 7.132 in = 181.15 mm; verified on Fig 6, AirPower crank & Airparts 72082/72081 case)",
-    ),
-    "cyl_bank_stagger_x": mm_claim(
-        "cyl_bank_stagger_x",
-        58.0,
-        M,
-        "Calibrated between PC-O-320-B1A Fig 6 (55 mm) & AirPower real crank side photo (60 mm)",
-    ),
-    "camshaft_z": in_claim(
-        "camshaft_z",
-        4.500,
-        M,
-        "Calibrated from kitplanes_case_split.jpg & airparts_1946_04/08 (114.14 mm = 4.494 in; matches 9-DP 15T/29T/30T gear train)",
-    ),
-    "camshaft_journal_dia": in_claim(
-        "camshaft_journal_dia", 1.375 - 0.003, DRV,
-        "Journals run directly in the 1.375 in crankcase cam bores (camshaft_case_bore) with ~0.003 in diametral clearance",
-        notes="Was 1.125 in (reconstructed), which left a 0.125 in radial gap in the 1.375 in case bore.",
-    ),
-    "camshaft_case_bore": in_claim(
-        "camshaft_case_bore", 1.375, M, "Direct-drive Lycoming 4-cyl camshaft journal bore in crankcase (airparts_1946_04/08)"
-    ),
-    "sump_flange_z": mm_claim(
-        "sump_flange_z",
-        -152.0,
-        M,
-        "Rear-half open oil-sump mating flange plane calibrated from airparts_1946_01/03/04 overlay diffs (-152 mm feet, -140 mm rear center inverted-U lip)",
-    ),
     "crankcase_top_spine_z": mm_claim(
         "crankcase_top_spine_z",
         158.0,
         M,
         "Flat horizontal top mating spine above camshaft tunnel (calibrated from airparts_1946_08 = 156.4 mm & 01_right = 158 mm; rear gable peaks 174 mm)",
-    ),
-    "crankcase_rear_peak_z": mm_claim(
-        "crankcase_rear_peak_z",
-        174.0,
-        M,
-        "Rear accessory flange shallow gable roof apex (calibrated from airparts_1946_04 = 173.8 mm & 08_rint = 176.3 mm)",
     ),
     "dynafocal_type2_cant_deg": scalar_claim(
         "dynafocal_type2_cant_deg",
@@ -370,26 +258,13 @@ SPEC: dict[str, Claim] = {
         D,
         "IO-320-B1A (LW-13810) No. 2 dynafocal mount convergence angle (18 deg vs Type 1 30 deg; PC-303 Fig 1 p.1-1)",
     ),
-    "cyl_stud_large_dia": in_claim("cyl_stud_large_dia", 0.500, D, "PC-303 Fig 1 (1/2-20 / 1/2-13 studs)"),
-    "cyl_stud_small_dia": in_claim("cyl_stud_small_dia", 0.375, D, "PC-303 Fig 1 (3/8-16 studs)"),
     "tappet_body_od": in_claim(
         "tappet_body_od", 0.7173, D, "SSP-1776-5 Ref 511 Chart G (Flat tappet OD 0.7169-0.7177 in)"
     ),
-    "tappet_bore_id": in_claim(
-        "tappet_bore_id", 0.7193, D, "SSP-1776-5 Ref 511 Chart G (Crankcase flat tappet bore 0.7187-0.7200 in)"
-    ),
-    "tappet_foot_dia": mm_claim("tappet_foot_dia", 33, REC, "72877 BAS and Safe Skies photos scaled with the SSP-1776-5 guide land"),
     "tappet_foot_thickness": mm_claim("tappet_foot_thickness", 6, REC, "72877 BAS and Safe Skies axial silhouettes"),
-    "tappet_foot_pocket_end": mm_claim("tappet_foot_pocket_end", 31.5, DRV, "Draft sweep: 22.9 mm maximum cam-face station plus 6 mm foot, 2 mm foot root, and 0.6 mm axial allowance"),
-    "tappet_foot_pocket_radial_allowance": mm_claim("tappet_foot_pocket_radial_allowance", .75, ILL, "Radial CAD allowance around the photo-scaled mushroom foot; casting pocket dimensions remain provisional"),
     "tappet_body_length": mm_claim("tappet_body_length", 87, REC, "72877 BAS and Safe Skies axial silhouettes"),
     "tappet_oil_band_start": mm_claim("tappet_oil_band_start", 32, REC, "72877 BAS and Safe Skies scale from cam face"),
     "tappet_oil_band_end": mm_claim("tappet_oil_band_end", 38, REC, "72877 BAS and Safe Skies scale from cam face"),
-    "tappet_guide_elevation": scalar_claim("tappet_guide_elevation", 0, "deg", U, "Airparts 1946_01, _05, _09 and 60294-7 Fig. 6-9. Nominal estimate; precision-bore angle requires a measured datum"),
-    "tappet_cast_draft": scalar_claim("tappet_cast_draft", 3, "deg", REC, "Airparts 1946_07 exposed upper casting contours in the top view"),
-    "tappet_cast_lip_od": mm_claim("tappet_cast_lip_od", 33, REC, "Airparts 1946_01 cast lip, scaled by the cylinder pitch"),
-    "tappet_shroud_seat_dia": mm_claim("tappet_shroud_seat_dia", 24, REC, "Airparts 1946_01 machined shroud entrance, scaled by the cylinder pitch"),
-    "tappet_shroud_seat_depth": mm_claim("tappet_shroud_seat_depth", 9, ILL, "60294-7 Fig. 6-9 shows separate shroud seat and ground guide; actual seat depth unresolved"),
     "tappet_plunger_body_clearance": mm_claim("tappet_plunger_body_clearance", .08, DRV, "Nominal CAD diametral target within SSP-1776-5 Part I Ref. 512 straight-body manufacturer range, .0010–.0047 in"),
     "tappet_socket_projection": mm_claim("tappet_socket_projection", 12, REC, "60294-7 Fig. 6-9 socket projection beyond end of follower body"),
     "tappet_socket_ball_radius": mm_claim("tappet_socket_ball_radius", 4.8, ILL, "Existing raised cylinder rod end and 60294-7 Fig. 6-9 socket profile"),

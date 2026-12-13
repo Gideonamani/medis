@@ -9,7 +9,7 @@ O-320-D2J-specific dimension with its primary source locator (PC-O-320-D2J,
 from __future__ import annotations
 
 from core.evidence import Claim, EvidenceStatus, in_claim, mm_claim
-from engines.lycoming_io320_b1a.spec import SPEC as _IO320_SPEC
+from families.lycoming_parallel_valve.baseline_spec import BASELINE
 
 # Former Issue 37, revised filler archive: d2j-revised-filler-checks.json and
 # d2j-revised-filler-installed.glb. Closeout CAD: case-guide-exit-r1.2.step.
@@ -56,65 +56,8 @@ COOLER_LANDS = {
     },
 }
 
-# Shared wide-deck 320-family dimensions confirmed across PC-O-320-D2J & SSP-1776-5.
-_SHARED_KEYS = (
-    "cylinder_count",
-    "compression_ratio",
-    "rated_hp",
-    "rated_rpm",
-    "displacement_cuin",
-    "oil_capacity_qt",
-    "crank_radius",
-    "crank_nose_protrusion",
-    "prop_flange_od",
-    "prop_flange_bcd",
-    "prop_flange_pilot_od",
-    "crank_web_thickness",
-    "crankpin_width",
-    "crankpin_dia",
-    "cyl_bank_stagger_x",
-    "cyl_bank_pitch_x",
-    "crank_thrust_to_rear_pilot",
-    "crank_front_main_dia",
-    "crank_center_main_dia",
-    "crank_rear_main_dia",
-    "crank_gear_hub_od",
-    "crankcase_length",
-    "crankcase_deck_half_width",
-    "crankcase_rear_peak_z",
-    "crankcase_cyl_spigot_bore",
-    "front_oil_seal_bore",
-    "front_main_case_bore",
-    "center_rear_main_case_bore",
-    "camshaft_case_bore",
-    "cyl_stud_large_dia",
-    "cyl_stud_small_dia",
-    "camshaft_z",
-    "camshaft_journal_dia",
-    "tappet_bore_dia",
-    "tappet_bore_id",
-    "tappet_cast_draft",
-    "tappet_cast_lip_od",
-    "tappet_foot_dia",
-    "tappet_foot_pocket_end",
-    "tappet_foot_pocket_radial_allowance",
-    "tappet_shroud_seat_dia",
-    "tappet_shroud_seat_depth",
-    "tappet_guide_elevation",
-    "sump_flange_z",
-    "sump_flange_thickness",
-    "sump_wall_thickness",
-    "sump_aft_extension",
-    "sump_depth_aft",
-    "sump_screen_seal_id",
-    "accessory_housing_depth",
-    "accessory_wall_thickness",
-    "accessory_mag_center_spacing",
-    "accessory_mag_register",
-    "accessory_pump_standoff",
-)
-
-SPEC: dict[str, Claim] = {k: _IO320_SPEC[k] for k in _SHARED_KEYS if k in _IO320_SPEC}
+# Shared wide-deck parallel-valve family dimensions, confirmed across PC-O-320-D2J & SSP-1776-5.
+SPEC: dict[str, Claim] = dict(BASELINE)
 
 # O-320-D2J separately sourced and variant-specific claims.
 SPEC.update({
@@ -180,7 +123,7 @@ SPEC.update({
     ),
     # LW-10828 oil sump & 10-5217 MA-4SPA carburetor (PC-O-320-D2J Figs. 12, 14, 20)
     "sump_top_z": mm_claim(
-        "sump_top_z", _IO320_SPEC["sump_flange_z"].value, EvidenceStatus.DERIVED,
+        "sump_top_z", BASELINE["sump_flange_z"].value, EvidenceStatus.DERIVED,
         "PC-O-320-D2J Fig. 14: shared LW-13353 sump gasket & rear-half crankcase flange",
     ),
     "sump_low_z": mm_claim(
