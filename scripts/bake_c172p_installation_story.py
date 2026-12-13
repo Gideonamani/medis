@@ -237,7 +237,13 @@ def plan_part(p: Part) -> None:
     if low.startswith("mount__") and "_firewall_mount_" not in low:
         _plan_mount_part(p, low)
         return
-    if L == "cowling":
+    # The filter cover screws engage the raised seat. Keep the whole pan and
+    # element on the lower cowl while retaining their induction catalogue group.
+    chin_filter = low.startswith((
+        "induction__0552163-", "induction__c294510-", "induction__s1853-1_filter_fastener_",
+        "induction__an509-10r8_cover_screw_",
+    ))
+    if L == "cowling" or chin_filter:
         if low.startswith("mount__") and "firewall_mount_bolt" in low:
             # AN6 mount-to-firewall bolts: their heads are aft of the firewall, so they withdraw
             # aft along their own axis, ahead of the firewall all the way (farther, earlier).
@@ -252,7 +258,7 @@ def plan_part(p: Part) -> None:
         elif low.startswith(("cowl__firewall", "firewall__", "ducting__", "plumbing__")):
             # Firewall and its forward-mounted valve box / fuel strainer leave aft together (1.6 m).
             p.moves.append(Move((-1.60, 0, 0), *_window("cowling", 0.75, 1.0)))
-        elif cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low:
+        elif not chin_filter and (cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low):
             p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
             p.moves.append(Move((0, 0, 0.80), *_window("cowling", 0.20, 0.65)))
         else:
