@@ -2,7 +2,7 @@
 
 from cad import model
 
-from engines.lycoming_io320_b1a.subassemblies.bendix_s20 import (
+from accessories.bendix_s20.geometry import (
     build_bendix_s20,
     build_bendix_s20_cutaway,
 )

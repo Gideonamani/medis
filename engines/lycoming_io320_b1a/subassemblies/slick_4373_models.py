@@ -2,7 +2,7 @@
 
 from cad import model
 
-from engines.lycoming_io320_b1a.subassemblies.slick_4373 import build_slick_4373
+from accessories.slick_4373.geometry import build_slick_4373
 
 
 @model
