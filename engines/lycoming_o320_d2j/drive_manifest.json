@@ -105,6 +105,24 @@
       "drive_id": "1Cb_QfymOoNvcsYoiA_D3JJFw5N3sbFxB",
       "parent_folder_id": "1FVdZnbT-YrkQHA84dXjvJVFmWeQh6WkB",
       "kind": "option_a_exploded_qa_sheet"
+    },
+    "lycoming-o320-d2j-operating-internals-bd241ab.glb.gz": {
+      "drive_id": "1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl",
+      "parent_folder_id": "1SY3fEhwldDl8UmZ1x0phalv7RiqYIejb",
+      "source_commit": "bd241ab",
+      "transfer_bytes": 9970124,
+      "transfer_sha256": "6a9060a490b173577411a606a88983b7d87a5d0f57d36660a1b1181909955282",
+      "decoded_bytes": 16575160,
+      "decoded_sha256": "424ca372ed41963117e2fd8482a2b537f1073dc8c24609d4afdea1afe8b84666",
+      "parts_count": 574,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "contract_drive_id": "1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj",
+      "contract_sha256": "ae97b6533cf79bb9fcc32c4a66122bb357575173817f2c9a096005ff70e0b8f0",
+      "anonymous_drive_verified": true
     }
   }
 }

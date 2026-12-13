@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-13T00:29:00Z",
+  "generatedAt": "2026-12-13T12:40:00Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -147,35 +147,60 @@
       "name": "Lycoming O-320-D2J Engine",
       "designation": "O-320-D2J · 160 HP Wide-Deck Carbureted",
       "category": "Piston Engine",
-      "revision": "rev-2026.12.02-mz6222",
+      "revision": "rev-2026.12.13-bd241ab",
       "status": "Validated",
       "evidenceTier": "reconstructed",
-      "lastUpdated": "2026-12-02",
+      "lastUpdated": "2026-12-13",
       "featured": true,
-      "summary": "Four-cylinder horizontally opposed Lycoming O-320-D2J engine with 558 labelled solids, operating internal kinematics (crankshaft, connecting rods, pistons, camshaft, tappets, pushrods, rockers, valves), and photo-derived Electro MZ-6222 starter.",
+      "summary": "Complete 574-part pure-CAD standalone Lycoming O-320-D2J engine synced to main (bd241ab): redesigned LW-18402-2 Type 1 dynafocal crankcase & accessory housing, LW-18817-S/LW-18815-S prop bushings, Champion CH48000 spin-on oil filter, 56C23075 oil filler & LW-14798 gage, updated harness rocker-box clips, and Electro MZ-6222 starter.",
       "engineeringScope": "Lycoming PC-O-320-D2J, Operator's Manual 60297-30, SSP-1776-5 Chart G**, SI-1098Q. 66% spec claims documented/derived/measured; 6/6 MEDIS static gates passed (28/28 BOM, 0.00 mm³ pushrod/tappet overlap).",
       "disclaimer": "Validated staging build with operating-cycle and exploded animations (reverse playback for reassembly). Tappet guide elevation remains unresolved in spec.py; not for airworthiness or maintenance certification.",
-      "thumbnail": "./thumbnails/lycoming-o320-d2j.png",
+      "thumbnail": "./thumbnails/lycoming-o320-d2j-bd241ab.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-d2j.png",
-        "bytes": 219150,
-        "sha256": "2ae2072cc4d294ef98fc6df6c8180ac55c0b6f6aad179811c67a81498bb57eb7",
-        "driveId": "1NDDS4wI7QbtAgMOpFOf-uG3urAiwWCZe"
+        "file": "lycoming-o320-d2j-bd241ab.png",
+        "bytes": 118572,
+        "sha256": "5c9e37569e8b6bea8d2fcb4d3c2ba27acac8e5e6f3c857e77535b66d199c929c",
+        "driveId": "1mn9jQMr062HLpkHZuy4kuDBAiRo_dwMi"
       },
       "sourcePath": "engines/lycoming_o320_d2j/",
-      "trackingIssues": [3, 4, 7],
+      "trackingIssues": [
+        3,
+        4,
+        7
+      ],
       "productionTarget": "4212PistonEngine / lycoming-o320-d2j",
       "asset": {
-        "file": "lycoming-o320-d2j-operating-internals.glb.gz",
-        "transferBytes": 5309333,
-        "decodedBytes": 9110116,
-        "sha256": "733ab73a617a5b37778bf567823074c846b9f7f9b245796a176e4dd8fa71abf0",
-        "decodedSha256": "9926446406cf0040b8e51c6424bc48613684d2cbe6c8a26584cb94c2e155bb80",
+        "file": "lycoming-o320-d2j-operating-internals-bd241ab.glb.gz",
+        "transferBytes": 9970124,
+        "decodedBytes": 16575160,
+        "sha256": "6a9060a490b173577411a606a88983b7d87a5d0f57d36660a1b1181909955282",
+        "decodedSha256": "424ca372ed41963117e2fd8482a2b537f1073dc8c24609d4afdea1afe8b84666",
         "encoding": "gzip",
-        "driveId": "1t6pBHyhGJXa6gRYLp4Jl7C6gomlQZu8H",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals.glb.gz"
+        "driveId": "1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl"
       },
       "archives": [
+        {
+          "revision": "rev-2026.12.13-bd241ab",
+          "label": "Current Web Export (Meshopt .glb.gz · 574 parts, synced to bd241ab)",
+          "format": "GLB.gz",
+          "bytes": 9970124,
+          "sha256": "6a9060a490b173577411a606a88983b7d87a5d0f57d36660a1b1181909955282",
+          "driveId": "1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl",
+          "url": "https://drive.google.com/file/d/1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl/view",
+          "publicAccess": true,
+          "note": "574-part standalone O-320-D2J rebuilt from main (bd241ab) with redesigned D2J crankcase, Champion CH48000 filter, updated harness clips, operating-cycle & exploded clips."
+        },
+        {
+          "revision": "rev-2026.12.13-bd241ab",
+          "label": "Animated Study Contract (JSON)",
+          "format": "JSON",
+          "bytes": 157693,
+          "sha256": "ae97b6533cf79bb9fcc32c4a66122bb357575173817f2c9a096005ff70e0b8f0",
+          "driveId": "1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj",
+          "url": "https://drive.google.com/file/d/1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj/view",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to bd241ab GLB."
+        },
         {
           "revision": "rev-2026.12.02-mz6222",
           "label": "Current Web Export with MZ-6222 Starter (Meshopt .glb.gz)",
@@ -200,12 +225,12 @@
         }
       ],
       "metrics": {
-        "nodeCount": 558,
-        "meshCount": 563,
-        "triangleCount": 990605,
-        "materialCount": 299,
+        "nodeCount": 574,
+        "meshCount": 574,
+        "triangleCount": 2012860,
+        "materialCount": 105,
         "textureCount": 0,
-        "partsCount": 558
+        "partsCount": 574
       },
       "animations": [
         {
@@ -237,6 +262,12 @@
         "azimuthDeg": 42,
         "elevationDeg": 22,
         "distanceScale": 2.45
+      },
+      "contract": {
+        "file": "lycoming-o320-d2j-operating-internals-bd241ab-contract.json",
+        "bytes": 157693,
+        "sha256": "ae97b6533cf79bb9fcc32c4a66122bb357575173817f2c9a096005ff70e0b8f0",
+        "driveId": "1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj"
       }
     },
     {
@@ -260,7 +291,12 @@
         "driveId": "1A_MIyx6AAmawvv9sfuUzzBXQ8-f_ZSyg"
       },
       "sourcePath": "engines/lycoming_io320_b1a/",
-      "trackingIssues": [3, 4, 6, 7],
+      "trackingIssues": [
+        3,
+        4,
+        6,
+        7
+      ],
       "productionTarget": "4212PistonEngine / lycoming-io320-b1a",
       "asset": {
         "file": "lycoming-io320-b1a-pa30.glb.gz",
@@ -327,7 +363,11 @@
         "driveId": "1En3esD7i9d5Qro0f2zdLQJCMYGgv44lv"
       },
       "sourcePath": "powerplants/pa30_30_1231_left_lycoming_io320_b1a/",
-      "trackingIssues": [5, 9, 10],
+      "trackingIssues": [
+        5,
+        9,
+        10
+      ],
       "productionTarget": "4212PistonEngine / pa30-io320-b1a-left",
       "asset": {
         "file": "pa30-io320-b1a-left-powerplant.glb.gz",

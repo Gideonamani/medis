@@ -51,8 +51,12 @@
   "visibleParts": [
     "C172P_alternator_forward_bracket",
     "C172P_alternator_aft_bracket",
+    "C172P_alternator_forward_pad_bolt_1",
+    "C172P_alternator_forward_pad_bolt_2",
+    "C172P_alternator_aft_pad_bolt_1",
     "C172P_alternator_adjusting_link",
-    "C172P_alternator_hinge_bolt"
+    "C172P_alternator_adjusting_slot_bolt",
+    "C172P_alternator_adjusting_boss_bolt"
   ],
   "contextParts": [
     "C172P_28V_alternator_drive_end_casting",
@@ -70,7 +74,11 @@
     "C172P_alternator_belt",
     "StarterRing__74414_support_Type2_prop_flange",
     "StarterRing__72566_149_tooth_visual_ring",
-    "Crankcase_Right_Half_72082"
+    "Crankcase_Right_Half_72082",
+    "C172P_alternator_aft_pad_bolt_2",
+    "C172P_alternator_forward_pivot_bolt",
+    "C172P_alternator_aft_pivot_bolt",
+    "C172P_alternator_adjusting_spacer"
   ],
   "explodeOffsets": {
     "C172P_alternator_forward_bracket": [
@@ -83,15 +91,35 @@
       -0.02,
       0.03
     ],
+    "C172P_alternator_forward_pad_bolt_1": [
+      0.09,
+      -0.03,
+      0.055
+    ],
+    "C172P_alternator_forward_pad_bolt_2": [
+      0.09,
+      -0.03,
+      0.055
+    ],
+    "C172P_alternator_aft_pad_bolt_1": [
+      -0.09,
+      -0.03,
+      0.055
+    ],
     "C172P_alternator_adjusting_link": [
       0.015,
       0.055,
       0.055
     ],
-    "C172P_alternator_hinge_bolt": [
-      0.095,
-      -0.055,
-      0.065
+    "C172P_alternator_adjusting_slot_bolt": [
+      0.045,
+      0.085,
+      0.085
+    ],
+    "C172P_alternator_adjusting_boss_bolt": [
+      -0.015,
+      0.085,
+      0.085
     ]
   },
   "items": [
@@ -163,10 +191,16 @@
       "nomenclature": "BOLT, 5/16-18 x 15/16 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "C172P_alternator_forward_pad_bolt_1",
+        "C172P_alternator_forward_pad_bolt_2",
+        "C172P_alternator_aft_pad_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "modeledOccurrences": 3,
+      "calloutAnchorNodeId": "C172P_alternator_forward_pad_bolt_1"
     },
     {
       "id": "fig1-6",
@@ -207,12 +241,12 @@
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "C172P_alternator_hinge_bolt"
+        "C172P_alternator_adjusting_slot_bolt"
       ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed",
-      "notes": "Mapped to modeled alternator hinge/pivot bolt."
+      "notes": "Mapped to modeled alternator adjusting-link slot bolt."
     },
     {
       "id": "fig1-9",
@@ -235,10 +269,14 @@
       "nomenclature": "BOLT, 5/16-18 x 7/8 long, hex. head, drilled",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "C172P_alternator_adjusting_boss_bolt"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "modeledOccurrences": 1,
+      "notes": "Mapped to modeled alternator adjusting-link boss bolt."
     }
   ]
 }

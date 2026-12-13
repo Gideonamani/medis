@@ -142,3 +142,32 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 - **ATA-Chapter Grouped Selector:** `preview-lab/src/ui/ipc-viewer-shell.ts` now groups individual figures by ATA chapter (`24-20` through `80-10`) above `Combined System Views`, bringing the O-320-D2J 3D IPC to **18 GLB-verified figures** (13 individual + 5 combined) reusing the single staged O-320-D2J GLB.
 - **Design Reflection:** Computing world-space bounds after applying each glTF node's `-90°` X-axis quaternion avoided axis-swap mistakes, and inspecting every headless Technical Line screenshot caught tight initial `printCamera.zoom` values on 8 of 9 figures before PR open.
 
+---
+
+## 7. Preview Lab Sync to `bd241ab` (574 Parts) & Session Lessons Learned (2026-12-13)
+
+### Sync Summary (Principle 8 — Preview Freshness)
+- **Root Cause Caught:** During Wave 1 visual review, the user spotted that the Power Section IPC view still showed the older Dec 2 crankcase (`rev-2026.12.02-mz6222`, 558 parts). While `c172p-o320-d2j-installation` had been republished on `2026-12-13`, the standalone `lycoming-o320-d2j` entry in `preview-lab/registry/models.json` was 11 days stale and missed PR #38 (redesigned D2J crankcase & accessory housing), #40 (tilted `56C23075` oil filler & rear grommet lead routing), PR #55 (Champion `CH48000` spin-on oil filter & rocker-box harness clips replacing top stays), and PR #61 (crankcase port pilot).
+- **Rebuilt & Verified Artifacts (commit `bd241ab`, 574 parts, within `releases/web-budget.json`):**
+  - Web GLB (`.glb.gz`, `9,970,124` B transfer / `16,575,160` B decoded, `operating-cycle` + `exploded` verified): Drive ID `1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl` (`sha256: 6a9060a490b173577411a606a88983b7d87a5d0f57d36660a1b1181909955282`)
+  - Animated Study Contract (`lycoming-o320-d2j-operating-internals-bd241ab-contract.json`): Drive ID `1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj` (`sha256: ae97b6533cf79bb9fcc32c4a66122bb357575173817f2c9a096005ff70e0b8f0`)
+  - Studio Thumbnail (`lycoming-o320-d2j-bd241ab.png`, 960×540): Drive ID `1mn9jQMr062HLpkHZuy4kuDBAiRo_dwMi` (`sha256: 5c9e37569e8b6bea8d2fcb4d3c2ba27acac8e5e6f3c857e77535b66d199c929c`)
+  - Synced QA Renders Archive: [`MEDIS/Working/2026-12-13 O-320-D2J Preview Lab Sync (bd241ab)`](https://drive.google.com/drive/folders/1EsQAQeASxAgRw3aJ776gx_e21Uw88opr) (`1EsQAQeASxAgRw3aJ776gx_e21Uw88opr`)
+- **IPC Manifest Updates from 558 → 574 Node Diff:**
+  - `fig01-alternator-mounting`: mapped 5 newly modeled alternator pad & adjusting-link bolts (`4/10` → `6/10` modeled) alongside redesigned tubular brackets.
+  - `fig04-crankshaft-assembly` & `power-section-assembly`: updated prop flange bushings to exact `PC-O-320-D2J` P/Ns (`LW-18817-S`, `LW-18815-S`).
+  - `fig19-oil-filter-cooler-breather` & `accessory-section-assembly`: added 8 Champion `CH48000` canister detail nodes (base hub, threaded stud, base seam, safety-wire tab plate, and 4 label solids).
+  - `fig21-magnetos-harnesses-plugs` & `ignition-system`: replaced removed `Support_L/R_top_bracket_stay` blocks with `Support_L/R_top_rocker_box_screw_STD-1874`.
+  - Bonus for Wave 2: `Fig. 13` (Oil Level Gage) is now **4/4 (100% modeled)** in the new GLB (`56C23075`, `72059`, `74065`, `LW-14798`).
+
+### Consolidated Session Findings & Lessons Learned
+
+| Decision / failure / finding | Evidence | Reusable practice | Where applied |
+|---|---|---|---|
+| **Stale Preview Lab GLB masked 11 days of CAD redesigns** (`lycoming-o320-d2j` stayed at `2026-12-02` while `c172p` updated `2026-12-13`). | `preview-lab/registry/models.json` vs. `git log` (PRs #38, #40, #55, #61) + user visual catch on Power Section. | Check `models.json` `lastUpdated` / commit hash against `main` *before* authoring IPC manifests or running CAD fidelity audits (#65); enforce Principle 8 sync whenever standalone CAD changes land. | `preview-lab/registry/models.json`, `engines/lycoming_o320_d2j/drive_manifest.json` |
+| **Detached `nohup` builds + `geometry_cache` saved 12 minutes on re-export** when `export_component` hit a multi-solid assertion on `PistonRod_Cyl1__conrod_bolt_1`. | `sync.log` (756s cold build → 33s warm cache hit across all 574 parts). | Always run full-engine CAD builds detached with `nohup` into scratch logs (`AGENTS.md`), rely on `build/geometry_cache/` for fast iteration, and export multi-solid full-engine compounds via `bd.export_gltf` before `bake_o320_web_release.py`. | `scripts/check_o320_full_assembly.py`, `scripts/bake_o320_web_release.py` |
+| **Automated glTF node-diff immediately surfaced every manifest migration** (`13` removed, `29` added) and verified `18/18` manifests in <1s. | `validate-ipc.mjs --require-glb` (`30/30` tests pass on 574-part GLB). | Whenever republishing a GLB used by 3D IPC figures, diff old vs. new glTF node sets first and gate the PR on `validate-ipc.mjs --require-glb`. | `preview-lab/scripts/validate-ipc.mjs`, `engines/lycoming_o320_d2j/ipc/figures/*.json` |
+| **First-visit UI overlays can silently pollute automated thumbnails** unless explicitly stripped and visually inspected. | Initial `lycoming-o320-d2j-bd241ab.png` captured the onboarding modal; second pass captured inspector chrome; third pass stripped all non-canvas siblings. | Hide all non-canvas DOM siblings before capturing Preview Lab thumbnails and always visually inspect the PNG before uploading to Drive. | Thumbnail capture workflow + Drive archive |
+| **Separate PRs per milestone kept QA legible and zero-regression** (PR #36 Phase 1 → PR #63 Polish & 7 Figs → PR #66 Wave 1 → Sync PR → Wave 2). | Clean green CI on every PR + focused Drive QA archives per milestone. | Decouple viewer UX, manifest waves, GLB republishing, and CAD redesigns (#65) into focused PRs. | `#23`, `#65`, PRs #36, #63, #66 |
+
+

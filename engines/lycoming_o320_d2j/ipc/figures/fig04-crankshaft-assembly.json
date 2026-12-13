@@ -52,12 +52,12 @@
     "crankshaft_forging_75008",
     "Crankshaft__rear_stepped_dowel_STD1065",
     "Crankshaft__front_expansion_plug_STD1211",
-    "Crankshaft__prop_bushing_A_72065-S",
-    "Crankshaft__prop_bushing_B_72064-S",
-    "Crankshaft__prop_bushing_C_72063-S",
-    "Crankshaft__prop_bushing_D_72063-S",
-    "Crankshaft__prop_bushing_E_72064-S",
-    "Crankshaft__prop_bushing_F_72063-S",
+    "Crankshaft__prop_bushing_A_LW-18817-S",
+    "Crankshaft__prop_bushing_B_LW-18815-S",
+    "Crankshaft__prop_bushing_C_LW-18815-S",
+    "Crankshaft__prop_bushing_D_LW-18815-S",
+    "Crankshaft__prop_bushing_E_LW-18815-S",
+    "Crankshaft__prop_bushing_F_LW-18815-S",
     "Crankshaft__rear_timing_gear_13S19646",
     "Crankshaft__rear_gear_lockplate_LW18639",
     "Crankshaft__rear_gear_bolt_STD2246",
@@ -79,32 +79,32 @@
       0,
       0
     ],
-    "Crankshaft__prop_bushing_A_72065-S": [
+    "Crankshaft__prop_bushing_A_LW-18817-S": [
       0.065,
       0,
       0
     ],
-    "Crankshaft__prop_bushing_B_72064-S": [
+    "Crankshaft__prop_bushing_B_LW-18815-S": [
       0.065,
       0,
       0
     ],
-    "Crankshaft__prop_bushing_C_72063-S": [
+    "Crankshaft__prop_bushing_C_LW-18815-S": [
       0.065,
       0,
       0
     ],
-    "Crankshaft__prop_bushing_D_72063-S": [
+    "Crankshaft__prop_bushing_D_LW-18815-S": [
       0.065,
       0,
       0
     ],
-    "Crankshaft__prop_bushing_E_72064-S": [
+    "Crankshaft__prop_bushing_E_LW-18815-S": [
       0.065,
       0,
       0
     ],
-    "Crankshaft__prop_bushing_F_72063-S": [
+    "Crankshaft__prop_bushing_F_LW-18815-S": [
       0.065,
       0,
       0
@@ -200,12 +200,11 @@
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "Crankshaft__prop_bushing_A_72065-S"
+        "Crankshaft__prop_bushing_A_LW-18817-S"
       ],
       "modeled": true,
       "status": "modeled",
-      "evidenceTier": "documented",
-      "notes": "GLB node retains earlier 72065-S label; PC-O-320-D2J lists LW-18817-S (indexed long bushing)."
+      "evidenceTier": "documented"
     },
     {
       "id": "fig4-5",
@@ -217,17 +216,16 @@
       "qtyPerAssy": 5,
       "modeledOccurrences": 5,
       "glbNodeIds": [
-        "Crankshaft__prop_bushing_B_72064-S",
-        "Crankshaft__prop_bushing_C_72063-S",
-        "Crankshaft__prop_bushing_D_72063-S",
-        "Crankshaft__prop_bushing_E_72064-S",
-        "Crankshaft__prop_bushing_F_72063-S"
+        "Crankshaft__prop_bushing_B_LW-18815-S",
+        "Crankshaft__prop_bushing_C_LW-18815-S",
+        "Crankshaft__prop_bushing_D_LW-18815-S",
+        "Crankshaft__prop_bushing_E_LW-18815-S",
+        "Crankshaft__prop_bushing_F_LW-18815-S"
       ],
-      "calloutAnchorNodeId": "Crankshaft__prop_bushing_B_72064-S",
+      "calloutAnchorNodeId": "Crankshaft__prop_bushing_B_LW-18815-S",
       "modeled": true,
       "status": "modeled",
-      "evidenceTier": "documented",
-      "notes": "GLB nodes retain earlier 72063-S/72064-S labels; PC-O-320-D2J consolidates as 5× LW-18815-S."
+      "evidenceTier": "documented"
     },
     {
       "id": "fig4-6",
