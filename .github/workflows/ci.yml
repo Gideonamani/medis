@@ -63,6 +63,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version-file: .python-version
+      # The part-versions check compares each part record with the PR's base branch, so fetch that branch's tip.
+      - name: Fetch the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          echo "PART_VERSIONS_BASE=origin/${BASE_REF}" >> "$GITHUB_ENV"
       - name: Fast checks
         run: python scripts/ci_checks.py --fast --out build/ci-fast
       - uses: actions/upload-artifact@v4

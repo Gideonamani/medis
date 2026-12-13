@@ -1,0 +1,30 @@
+{
+  "schema": "medis.part/v1",
+  "name": "o320-d2j-crankcase",
+  "title": "O-320-D2J crankcase, Type 1 dynafocal wide deck",
+  "part_number": "LW-18402-2",
+  "version": "1.0.0",
+  "ata": "72-00",
+  "effectivity": [
+    "Lycoming O-320-D2J"
+  ],
+  "source": "engines.lycoming_o320_d2j.ports:crankcase",
+  "interface_hash": "sha256:344e64cba1f5beab",
+  "interfaces": {
+    "anchor:harness_stay_L_lower": "sha256:50c63d40bfdb31dd",
+    "anchor:harness_stay_R_lower": "sha256:19199eb6b9ff33d9",
+    "port:accessory_face": "sha256:3be1df20d8a72c96"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "interface_hash": "sha256:344e64cba1f5beab",
+      "interfaces": {
+        "anchor:harness_stay_L_lower": "sha256:50c63d40bfdb31dd",
+        "anchor:harness_stay_R_lower": "sha256:19199eb6b9ff33d9",
+        "port:accessory_face": "sha256:3be1df20d8a72c96"
+      }
+    }
+  ],
+  "notes": "Publishes the rear accessory face and the lower harness stay anchors (item 9 pilot)."
+}
