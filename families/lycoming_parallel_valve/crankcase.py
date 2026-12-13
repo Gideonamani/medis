@@ -31,7 +31,6 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import paint_faces, style
-from families.lycoming_parallel_valve.baseline_spec import BASELINE
 
 
 @dataclass(frozen=True)
@@ -977,7 +976,6 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 # Rod big-end sweep under the closed forward belly (research/05): throws 1 & 2 swing their rod caps to
 # ~Z -99.7 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough
 # (floor -100.5, |Y| <= 36) is cut under each forward throw and backed by a 4.5 mm cast blister (bottom -105).
-_ROD_SWEEP_HALF_X = 0.5 * float(BASELINE["crankpin_width"].value)     # 18.0: rod big end is 35.4 wide
 _ROD_SWEEP_HALF_Y = 36.0
 _ROD_SWEEP_FLOOR_Z = -100.5
 _ROD_BLISTER_Z = -105.0
@@ -988,7 +986,7 @@ def _rod_sweep_blisters(v: Variant, side: int) -> list[bd.Solid]:
     out: list[bd.Solid] = []
     for n in (1, 2):
         x = I.CYLINDERS[n].x
-        box = bd.Box(2.0 * (_ROD_SWEEP_HALF_X + 4.0), _ROD_SWEEP_HALF_Y + 5.0, 9.0,
+        box = bd.Box(v.spec.crankpin_width + 8.0, _ROD_SWEEP_HALF_Y + 5.0, 9.0,
                      align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
         out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z))))
     return out
@@ -999,7 +997,7 @@ def _rod_sweep_troughs(v: Variant, side: int) -> list[bd.Solid]:
     out: list[bd.Solid] = []
     for n in (1, 2):
         x = I.CYLINDERS[n].x
-        box = bd.Box(2.0 * _ROD_SWEEP_HALF_X, _ROD_SWEEP_HALF_Y + 9.0, -_ROD_SWEEP_FLOOR_Z - 80.0,
+        box = bd.Box(v.spec.crankpin_width, _ROD_SWEEP_HALF_Y + 9.0, -_ROD_SWEEP_FLOOR_Z - 80.0,
                      align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
         out.append(box.moved(bd.Location((x, -side * 9.0, _ROD_SWEEP_FLOOR_Z))))
     return out

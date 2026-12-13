@@ -236,7 +236,7 @@ def build_part(part_number: str = "CH48111-1", cutaway: bool = False) -> Part:
     Place it on an adapter with `core.ports.mate(adapter_seal_port, part.port("seal"))`.
     """
     length = float(VARIANTS[part_number].length.value)
-    radius = mm("diameter") / 2
+    radius = mm("diameter") / 2 + 3 * _PRINT  # include all three printed layers
     stud = mm("stud_length") if VARIANTS[part_number].thread_class == "2A" else 0.0
     can = Envelope("can", Frame(), (-stud, -radius, -radius), (length, radius, radius), "keep_out")
     return Part.build(

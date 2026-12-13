@@ -97,9 +97,7 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-sump-interface", (PY, "scripts/check_o320_sump_interface.py", "{out}/d2j_sump_interface"), "cad",
           shard="d2j-sump-interface"),
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
-          "cad", "known_fail",
-          "Gates 2 and 3 fail on main: the top harness stays sit 2.78 mm (R) and 3.99 mm (L) off the crankcase "
-          "(limit 2.50 mm), and the left stay bridges only the crankcase. Promote to pass once the stays are fixed.",
+          "cad",
           timeout=2400, shard="d2j-full-assembly"),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2", "--no-export"), "cad", shard="c172p-part2"),
     Check("c172p-cowl-shape", (PY, "scripts/check_c172p_cowl_shape.py", "--out", "{out}/c172p_cowl_shape"), "cad", shard="c172p-part2"),
