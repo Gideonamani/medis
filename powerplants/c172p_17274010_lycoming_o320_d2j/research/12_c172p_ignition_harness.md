@@ -8,7 +8,7 @@
 - **CAD scope.**
   - Eight leads, swept from the distributor tower to the plug terminal.
   - The lower terminal elbows and the B-nuts.
-  - Four single-wire loop clamps on stays to the crankcase. These replace the old Adel brackets at X −488.
+  - Four single-wire loop clamps. The two top ones sit under a top rocker cover screw of each bank's rear cylinder, with an STD-1874 screw from the bag (2026-12-12). The two lower ones are on stays to the crankcase, which replaced the old Adel brackets at X −488.
   - The upper leads pass the rear vertical baffles through the MS35489-18 grommet already in each sheet (#40).
 - **Not in scope.**
   - The magneto internals.
@@ -20,7 +20,7 @@
 | Publisher / specimen | Publication / revision | Applicable | Locator | Archive and verification |
 | --- | --- | --- | --- | --- |
 | Lycoming | 60297-30, O-320 Operator's Manual | O-320 series | Fig. 5-1, standard ignition wiring diagram; Fig. 5-2, the optional one | `lyc-60297-30` in `references/register.json` (sha 78512ef5…). Both figures inspected. |
-| Lycoming | 60294-7, Overhaul Manual | O-320/IO-320 series | Fig. 4-7 (standard) = 60297-30 Fig. 5-1; Fig. 4-8 (optional) | `lyc-60294-7` (sha 7a01ffdf…) |
+| Lycoming | 60294-7, Overhaul Manual | O-320/IO-320 series | Fig. 4-7 (standard) = 60297-30 Fig. 5-1; Fig. 4-8 (optional). Para 4-8 note: the harness attaching points differ by installation, so the manual gives none | `lyc-60294-7` (sha 7a01ffdf…) |
 | Lycoming | PC-O-320-D2J, October 2016 | exact model | Fig. 21: items 7–8 harness, magnetos, plugs. Attaching bag 01P19762-1-43 holds 4 × LW-16266-25-25 single-wire clips, 3 × LW-14060 two-wire clips, 1 × LW-16266-25-50 four-wire clip, STD-1874 screws, 8 straps and 2 × LW-M-2375 two-wire cable plate sets, fitted "per engine line drawing included in each bag" | `lyc-pc-o-320-d2j` (sha 4629e101…) |
 | Champion Aerospace (Slick) | L-1318H Consolidated Application Data, Rev. H (1 Mar 2009) | Slick magnetos and harnesses | p. 5-32 (O-320-D2J → M4002); §0.3 (5 mm wire); §0.3.1 (coiled conductor, "allows for tight bending radii", no figure) | `slick-l-1318h`: Drive 1bCzMSm670uIlUjXULTMfB1sjgyTPXFY5, sha 658538e2…. The title page carries a **proprietary legend**. It is archived for internal reference only. Do not redistribute it. |
 | Cessna | D2065 §11A-8 | 172P | Earlier models cited it for the optional (crossed-upper) diagram | **Unresolved.** The Drive copy's text stops before §11A, and c-172.com refused the download (403). |
@@ -39,7 +39,9 @@ The engine-line drawing that comes with the attaching bag is not available. It i
 | Lead spacing through a grommet `LEAD_PITCH` | 7.4 mm, one lead above the other; they fan to 14 mm 16 mm each side of the sheet | `derived` / `illustrative` | Lead OD + 1.2 mm, leaving 1.15 mm to the 15.9 mm ID | `passage_points`; Part 2 harness matrix |
 | Lead routes `ROUTES` | 8 polylines; the upper leads, re-routed through the grommets on 2026-12-11 (#40), are 452–637 mm | `derived` | `scripts/study_c172p_ignition_harness.py`: 2 mm grid, 4 mm search margin, straightened at 1.5 mm | Grid evaluation, exact OCCT check, Part 2 check |
 | Lower elbow directions `ELBOW_AXIS_DEG` | 1: 135°, 2: 270°, 3: 45°, 4: 292.5° | `derived` | The clearest of 16 directions at each plug | Elbows clear everything except drain tube 3 (#77 family) |
-| Clip stations `CLIPS` | R/L top and lower | `reconstructed` | The bag holds 4 single-wire clips. The stations were picked where the lead has ≥ 4.8 mm clearance and a short stay to the case. | `check_o320_full_assembly.py`: stays touch Crankcase_Right/Left |
+| Top clips `ROCKER_CLIPS` | Under rocker cover screw 6 (the top one) of cylinders 3 and 4, with an STD-1874 1/4 lock screw (rocker box) in place of the STD-1925 | `reconstructed` | Bag 01P19762-1-43 (PC-O-320-D2J Fig. 21) holds the clips and 6 × STD-1874 "rocker box" screws, and no bracket or stay. A forum report on Superior engines (not Lycoming) says the top leads clip at the top rocker cover screws and bend into the plug. The loop hangs on the tab's inner side, above the cover inside the side baffle, because the cover passes out through the baffle's cutout. Tab reach and loop size are `illustrative` | `check_o320_full_assembly.py`: strap ↔ rocker cover, screw ↔ strap, 2 screws in the BOM |
+| Clip-to-plug curve `clip_leg` | Cubic, 45 mm along the clip, 70 mm up the plug axis, 8 samples | `derived` | At least 7.8 mm centreline clearance on the router's 2 mm grid; the router has no bend radius | Part 2 harness matrix |
+| Lower clip stations `CLIPS` | R/L lower | `reconstructed` | The bag holds 4 single-wire clips. The stations were picked where the lead has ≥ 4.8 mm clearance and a short stay to the case. The bag holds no stay, so the stays stand in until the line drawing names their screws | `check_o320_full_assembly.py`: stays touch Crankcase_Right/Left |
 | Tower lead-out | 28 mm | `derived` | Clears the cap face at X −646 | Router start-point clearance |
 
 **Mating stacks.**
@@ -59,7 +61,7 @@ The engine-line drawing that comes with the attaching bag is not available. It i
   - The clip stations and the passage positions. The engine-line drawing would settle both.
   - Lead OD, bend radius and hole size, all `illustrative`.
 - **Open measurements and findings.**
-  1. **The engine-line drawing** from bag 01P19762-1-43. It gives the clip stations and the baffle passage.
+  1. **The engine-line drawing** from bag 01P19762-1-43. It gives the clip stations and the baffle passage. *Top clips moved 2026-12-12:* until then the two top clips were on stays to the crankcase that the full-assembly check failed (left stay under-grounded; right 2.78 mm and left 3.99 mm off the case). They now sit under the top rocker cover screws of cylinders 3 and 4, which matches the bag's STD-1874 "rocker box" screws.
   2. **Slick distributor housings.** *Closed 2026-12-09 (#15).* Leads 1U, 4U, 2L and 3L overlapped the left and right `Slick_4251_*_distributor_housing` solids by about 122 mm³ each. `build_dual_slick_4251` now cuts one outlet bore per tower (lead OD + 2 × 0.5 mm, 45 mm deep, both `illustrative`). The exact check leaves only the pre-existing 0.95 mm³ seat of each housing on its `p_lead_terminal`.
   3. **Drain tube 3.** *Closed 2026-12-09 (#15).* The No. 3 lower elbow overlapped the 68761 oil-drain tube by 26.5 mm³, and its B-nut by 3.3 mm³. The drain tubes were re-routed from new sump stations (`engines/lycoming_o320_d2j/drain_routes.py`; dossier 04, "Drain-tube routes and sump stations"). They now clear the elbow.
   4. **D2065 §11A-8.** Whether this C172P was built with the optional diagram.

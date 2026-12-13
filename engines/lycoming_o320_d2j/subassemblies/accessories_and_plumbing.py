@@ -384,8 +384,8 @@ def harness_lead_routes():
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
 
     out = []
-    for (number, upper), pts in sorted(HR.ROUTES.items(), key=lambda kv: (not kv[0][1], kv[0][0])):
-        pts = [bd.Vector(*p) for p in pts]
+    for number, upper in sorted(HR.ROUTES, key=lambda k: (not k[1], k[0])):
+        pts = HR.route_points(number, upper)
         # Translate the factory tower lead-out to the revised magneto register.
         # The #18 rear-bay, hot-side and plug approach control points stay put.
         index = 0 if pts[0].Y > 0 else 1
@@ -423,21 +423,55 @@ def _ring(center: bd.Vector, axis: bd.Vector, length: float, od: float, id_: flo
     return round_tube(center - u * (length / 2), center + u * (length / 2), od, (od - id_) / 2)
 
 
-def harness_clips() -> list[bd.Solid]:
-    """One-wire clips (01P19762-1-43 bag, LW-16266-25-25) on stays to the crankcase, one per bank and level.
+def _clip_loop(w, target: bd.Vector, tag: str):
+    """Cushion and strap rings of a one-wire clip at the point of wire `w` nearest `target`."""
+    u = min((k / 2000 for k in range(2001)), key=lambda q: ((w @ q) - target).length)
+    c, t = w @ u, w % u
+    cushion_id = HR.LEAD_OD + 1.0
+    cushion = styled(_ring(c, t, 8.0, cushion_id + 3.0, cushion_id), f"Support_{tag}_Harness_loop_clamp_cushion",
+                     Palette.RUBBER_HOSE)
+    strap = _ring(c, t, 6.0, cushion_id + 5.0, cushion_id + 3.0)
+    return c, t, cushion_id, cushion, strap
 
-    Each clip rings one lead at `HR.CLIPS[tag]` and its stay runs to the given crankcase foot point.
+
+def rocker_clip_screw(tag: str) -> bd.Solid:
+    """STD-1874 rocker box screw (01P19762-1-43 bag) holding a top clip: the STD-1925 lifted by the clip's tab."""
+    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
+
+    cyl, hole_index = HR.ROCKER_CLIPS[tag]
+    hx, hy = CA._cover_hole_centers()[hole_index - 1]
+    face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
+    local = CA._cover_screw(hx, hy, face + HR.CLIP_TAB_T)
+    return styled(local.moved(CA.cylinder_mount_pose(I.CYLINDERS[cyl])), f"Support_{tag}_rocker_box_screw_STD-1874",
+                  Palette.PLATED_BOLT_STEEL)
+
+
+def harness_clips() -> list[bd.Solid]:
+    """One-wire clips (01P19762-1-43 bag, LW-16266-25-25), one per bank and level.
+
+    The top clips bolt under a rocker cover screw of their bank's rear cylinder (`HR.ROCKER_CLIPS`): the strap's
+    two ends form a flat tab under the STD-1874 screw, and the loop holds that cylinder's upper lead. The lower
+    clips ring their lead at `HR.CLIPS[tag]` with a stay to the given crankcase foot point.
     """
     wires = {(n, up): w for n, up, w in harness_lead_routes()}
     parts = []
+    for tag, (cyl, _) in HR.ROCKER_CLIPS.items():
+        hole, out, up, along, centre = HR.rocker_clip(tag)
+        c, t, cushion_id, cushion, strap = _clip_loop(wires[(cyl, True)], centre, tag)
+        # The tab: both strap ends, flat on the cover flange, from past the screw hole up off the flange edge to the loop.
+        tab_len = HR.CLIP_REACH + HR.CLIP_TAB_PAST + HR.CLIP_HOLE_D / 2 + 1.0  # 1 mm past the hole: clear of the raised panel
+        tab_mid = hole + up * (HR.CLIP_REACH + HR.CLIP_TAB_PAST - tab_len / 2) + out * (HR.CLIP_TAB_T / 2)
+        plane = bd.Plane(origin=tab_mid, x_dir=along, z_dir=out)
+        tab = plane * bd.Box(HR.CLIP_TAB_W, tab_len, HR.CLIP_TAB_T)
+        tab = tab - bd.Solid.make_cylinder(HR.CLIP_HOLE_D / 2, 10, bd.Plane(origin=hole - out * 2, z_dir=out))
+        strap = strap.fuse(tab)
+        parts.append(cushion)
+        parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
+        parts.append(rocker_clip_screw(tag))
     for tag, (lead, station, foot) in HR.CLIPS.items():
-        w = wires[lead]
-        target = bd.Vector(*station)
-        u = min((k / 2000 for k in range(2001)), key=lambda q: ((w @ q) - target).length)
-        c, t = w @ u, w % u
-        cushion_id = HR.LEAD_OD + 1.0
-        parts.append(styled(_ring(c, t, 8.0, cushion_id + 3.0, cushion_id), f"Support_{tag}_Harness_loop_clamp_cushion", Palette.RUBBER_HOSE))
-        parts.append(styled(_ring(c, t, 6.0, cushion_id + 5.0, cushion_id + 3.0), f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
+        c, t, cushion_id, cushion, strap = _clip_loop(wires[lead], bd.Vector(*station), tag)
+        parts.append(cushion)
+        parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
         f = bd.Vector(*foot)
         tn = t.normalized()
         r = (f - c) - tn * (f - c).dot(tn)
