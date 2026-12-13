@@ -16,11 +16,17 @@ test('PC-O-320-D2J IPC figure manifests pass schema, qty reconciliation, and GLB
   assert.ok(keys.has('lycoming-o320-d2j/fig07-connecting-rods-pistons-rings'));
   assert.ok(keys.has('lycoming-o320-d2j/fig14-oil-sump-suction-screen'));
 
+  let totalModeled = 0;
   let totalCatalogOnly = 0;
   for (const s of result.summary) {
-    assert.ok(s.modeledItems > 0, `${s.figureKey}: expected modeled items`);
+    assert.ok(
+      s.modeledItems > 0 || (s.contextParts > 0 && s.catalogOnlyItems > 0),
+      `${s.figureKey}: expected modeled items or context-backed catalog-only gap tracker`
+    );
+    totalModeled += s.modeledItems;
     totalCatalogOnly += s.catalogOnlyItems;
   }
+  assert.ok(totalModeled > 0, 'expected modeled rows across IPC catalog');
   assert.ok(totalCatalogOnly > 0, 'expected explicit catalog-only rows across IPC catalog');
 });
 

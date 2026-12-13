@@ -198,8 +198,8 @@ export function validateIpcFigures(options = {}) {
 
     // visibleParts & contextParts
     const visibleSet = new Set();
-    if (!Array.isArray(fig.visibleParts) || fig.visibleParts.length === 0) {
-      errors.push(`${pfx}: visibleParts must be a non-empty string array`);
+    if (!Array.isArray(fig.visibleParts)) {
+      errors.push(`${pfx}: visibleParts must be a string array`);
     } else {
       for (const id of fig.visibleParts) {
         if (typeof id !== 'string' || !id) {
@@ -227,6 +227,10 @@ export function validateIpcFigures(options = {}) {
           contextSet.add(id);
         }
       }
+    }
+
+    if (visibleSet.size === 0 && contextSet.size === 0) {
+      errors.push(`${pfx}: figure must list at least one visiblePart or contextPart`);
     }
 
     // explodeOffsets

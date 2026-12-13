@@ -2168,3 +2168,93 @@ button {
   }
 }
 
+/* Global Numerical Index & Catalog Coverage Modal (PC-O-320-D2J Wave 2) */
+.ipc-index-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ipc-index-backdrop.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.ipc-index-dialog {
+  width: min(860px, 100%);
+  max-height: min(84vh, 760px);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ipc-index-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ipc-index-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ipc-index-sub {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.ipc-coverage-bar-wrap {
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ipc-coverage-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.ipc-coverage-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7, #16a34a);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.ipc-index-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #f8fafc;
+  flex-wrap: wrap;
+}
+
+.ipc-index-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+

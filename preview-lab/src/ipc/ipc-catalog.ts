@@ -1,12 +1,21 @@
 import fig01AlternatorMounting from '../../../engines/lycoming_o320_d2j/ipc/figures/fig01-alternator-mounting.json';
+import fig02CrankcaseAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig02-crankcase-assembly.json';
+import fig03CrankcaseRelated from '../../../engines/lycoming_o320_d2j/ipc/figures/fig03-crankcase-related-parts.json';
 import fig04CrankshaftAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig04-crankshaft-assembly.json';
 import fig05IdlersTachCamshaft from '../../../engines/lycoming_o320_d2j/ipc/figures/fig05-idlers-tach-camshaft.json';
+import fig06CrankcaseAttaching from '../../../engines/lycoming_o320_d2j/ipc/figures/fig06-crankcase-attaching-parts.json';
 import fig07ConnectingRods from '../../../engines/lycoming_o320_d2j/ipc/figures/fig07-connecting-rods-pistons-rings.json';
 import fig08CylinderAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig08-cylinder-assembly.json';
 import fig09ValveAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig09-valve-assembly.json';
 import fig10CylinderRelated from '../../../engines/lycoming_o320_d2j/ipc/figures/fig10-cylinder-related-parts.json';
+import fig11DrainTubesBaffles from '../../../engines/lycoming_o320_d2j/ipc/figures/fig11-drain-tubes-baffles.json';
 import fig12IntakePipes from '../../../engines/lycoming_o320_d2j/ipc/figures/fig12-intake-pipes.json';
+import fig13OilLevelGage from '../../../engines/lycoming_o320_d2j/ipc/figures/fig13-oil-level-gage.json';
 import fig14OilSump from '../../../engines/lycoming_o320_d2j/ipc/figures/fig14-oil-sump-suction-screen.json';
+import fig15AccessoryHousing from '../../../engines/lycoming_o320_d2j/ipc/figures/fig15-accessory-housing.json';
+import fig16OilPumpAttaching from '../../../engines/lycoming_o320_d2j/ipc/figures/fig16-oil-pump-attaching-parts.json';
+import fig17FuelPumpCover from '../../../engines/lycoming_o320_d2j/ipc/figures/fig17-fuel-pump-cover.json';
+import fig18GovernorVacuum from '../../../engines/lycoming_o320_d2j/ipc/figures/fig18-governor-vacuum-covers.json';
 import fig19OilFilterCooler from '../../../engines/lycoming_o320_d2j/ipc/figures/fig19-oil-filter-cooler-breather.json';
 import fig20Carburetor from '../../../engines/lycoming_o320_d2j/ipc/figures/fig20-carburetor-assembly.json';
 import fig21MagnetosHarnesses from '../../../engines/lycoming_o320_d2j/ipc/figures/fig21-magnetos-harnesses-plugs.json';
@@ -20,16 +29,25 @@ import type { IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../state/scene-serializer.ts';
 
 const ALL_IPC_FIGURES: IpcFigureV1[] = [
-  // Individual 1:1 PC-O-320-D2J figures (ordered by ATA figure number)
+  // Individual 1:1 PC-O-320-D2J figures (all 22/22 figures in ATA order)
   fig01AlternatorMounting as unknown as IpcFigureV1,
+  fig02CrankcaseAssembly as unknown as IpcFigureV1,
+  fig03CrankcaseRelated as unknown as IpcFigureV1,
   fig04CrankshaftAssembly as unknown as IpcFigureV1,
   fig05IdlersTachCamshaft as unknown as IpcFigureV1,
+  fig06CrankcaseAttaching as unknown as IpcFigureV1,
   fig07ConnectingRods as unknown as IpcFigureV1,
   fig08CylinderAssembly as unknown as IpcFigureV1,
   fig09ValveAssembly as unknown as IpcFigureV1,
   fig10CylinderRelated as unknown as IpcFigureV1,
+  fig11DrainTubesBaffles as unknown as IpcFigureV1,
   fig12IntakePipes as unknown as IpcFigureV1,
+  fig13OilLevelGage as unknown as IpcFigureV1,
   fig14OilSump as unknown as IpcFigureV1,
+  fig15AccessoryHousing as unknown as IpcFigureV1,
+  fig16OilPumpAttaching as unknown as IpcFigureV1,
+  fig17FuelPumpCover as unknown as IpcFigureV1,
+  fig18GovernorVacuum as unknown as IpcFigureV1,
   fig19OilFilterCooler as unknown as IpcFigureV1,
   fig20Carburetor as unknown as IpcFigureV1,
   fig21MagnetosHarnesses as unknown as IpcFigureV1,

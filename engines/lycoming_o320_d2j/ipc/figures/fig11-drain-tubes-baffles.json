@@ -1,0 +1,248 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig11-drain-tubes-baffles",
+  "ataSection": "72-30",
+  "viewType": "individual",
+  "title": "Figure 11 — Cylinder Head Drain Tubes and Intercylinder Cooling Baffles",
+  "subtitle": "ATA 72-30 (pp. 20–21) · 4/9 Modeled (All 4 Drain Tubes & Hoses; Baffles Pending #65)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 11 (Cylinder Head Drain Tubes and Intercylinder Cooling Baffles, pp. 20–21). Models all 4 cylinder oil drainback tubes (68759, 68760, 68761 ×2) and 4 drain hoses (STD-2180); intercylinder cooling baffles (72569), retainers, hooks, nipples, and clamps are tracked in #65.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-30 Fig. 11 (pp. 20–21).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines",
+    "section": "72-30 Cylinder Section",
+    "figure": "Figure 11",
+    "pages": "pp. 20–21",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-30",
+        "figure": "Figure 11",
+        "title": "Cylinder Head Drain Tubes and Intercylinder Cooling Baffles",
+        "diagramPage": 20,
+        "partsListPage": 21
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      -0.35,
+      0.72
+    ],
+    "target": [
+      -0.32,
+      -0.14,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.92,
+    "notes": "Lower-starboard 3/4 orthographic view highlighting all 4 cylinder oil drain tubes and sump return hoses."
+  },
+  "defaultExplode": 0.75,
+  "visibleParts": [
+    "68759_oil_drain_tube_cyl_1",
+    "68760_oil_drain_tube_cyl_2",
+    "68761_oil_drain_tube_cyl_3",
+    "68761_oil_drain_tube_cyl_4",
+    "STD-2180_drain_hose_cyl_1",
+    "STD-2180_drain_hose_cyl_2",
+    "STD-2180_drain_hose_cyl_3",
+    "STD-2180_drain_hose_cyl_4"
+  ],
+  "contextParts": [
+    "LW-10828_Oil_sump_casting",
+    "Cylinder 1 · cast_head_LW-12416",
+    "Cylinder 2 · cast_head_LW-12416",
+    "Cylinder 3 · cast_head_LW-12416",
+    "Cylinder 4 · cast_head_LW-12416"
+  ],
+  "explodeOffsets": {
+    "68759_oil_drain_tube_cyl_1": [
+      0.02,
+      -0.04,
+      0.06
+    ],
+    "STD-2180_drain_hose_cyl_1": [
+      0.02,
+      -0.075,
+      0.02
+    ],
+    "68760_oil_drain_tube_cyl_2": [
+      0.02,
+      -0.04,
+      -0.06
+    ],
+    "STD-2180_drain_hose_cyl_2": [
+      0.02,
+      -0.075,
+      -0.02
+    ],
+    "68761_oil_drain_tube_cyl_3": [
+      -0.02,
+      -0.04,
+      0.06
+    ],
+    "STD-2180_drain_hose_cyl_3": [
+      -0.02,
+      -0.075,
+      0.02
+    ],
+    "68761_oil_drain_tube_cyl_4": [
+      -0.02,
+      -0.04,
+      -0.06
+    ],
+    "STD-2180_drain_hose_cyl_4": [
+      -0.02,
+      -0.075,
+      -0.02
+    ]
+  },
+  "items": [
+    {
+      "id": "fig11-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 11-1",
+      "partNumber": "STD-684",
+      "nomenclature": "NIPPLE, Straight, 3/8 I.D. hose",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 11-2",
+      "partNumber": "STD-2180",
+      "nomenclature": "HOSE, 3/8 I.D. x 1-7/8 long",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "modeledOccurrences": 4,
+      "glbNodeIds": [
+        "STD-2180_drain_hose_cyl_1",
+        "STD-2180_drain_hose_cyl_2",
+        "STD-2180_drain_hose_cyl_3",
+        "STD-2180_drain_hose_cyl_4"
+      ],
+      "calloutAnchorNodeId": "STD-2180_drain_hose_cyl_1",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 11-3",
+      "partNumber": "LW-15592-5-05",
+      "nomenclature": "CLAMP, Hose",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 11-4",
+      "partNumber": "68759",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinder no. 1",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "68759_oil_drain_tube_cyl_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 11-5",
+      "partNumber": "68760",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinder no. 2",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "68760_oil_drain_tube_cyl_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 11-6",
+      "partNumber": "68761",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinders no. 3 & 4",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "modeledOccurrences": 2,
+      "glbNodeIds": [
+        "68761_oil_drain_tube_cyl_3",
+        "68761_oil_drain_tube_cyl_4"
+      ],
+      "calloutAnchorNodeId": "68761_oil_drain_tube_cyl_3",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 11-7",
+      "partNumber": "72569",
+      "nomenclature": "BAFFLE ASSEMBLY, Intercylinder",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Present in C172P installation GLB; porting to standalone O-320-D2J tracked in #65."
+    },
+    {
+      "id": "fig11-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 11-8",
+      "partNumber": "71611",
+      "nomenclature": "RETAINER, Intercylinder baffle",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 11-9",
+      "partNumber": "71610",
+      "nomenclature": "HOOK, Intercylinder baffle retainer",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}

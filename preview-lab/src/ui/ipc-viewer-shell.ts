@@ -94,6 +94,8 @@ export class IpcViewerShell {
   // Parts Table UI state
   private searchQuery = '';
   private statusFilter: StatusFilter = 'all';
+  private globalIndexQuery = '';
+  private globalIndexFilter: StatusFilter = 'all';
   private mobilePane: MobilePane = 'diagram';
 
   // Lookup maps rebuilt whenever figure changes
@@ -136,7 +138,7 @@ export class IpcViewerShell {
     this.viewStyle = params.initialQuery.style ?? 'shaded';
     this.showCallouts = params.initialQuery.callouts ?? true;
     this.showLeaders = params.initialQuery.leaders ?? true;
-    this.showContext = params.initialQuery.context ?? false;
+    this.showContext = params.initialQuery.context ?? params.initialFigure.visibleParts.length === 0;
   }
 
   get currentEngineId(): string {
@@ -199,7 +201,11 @@ export class IpcViewerShell {
     if (query.style !== undefined) this.viewStyle = query.style;
     if (query.callouts !== undefined) this.showCallouts = query.callouts;
     if (query.leaders !== undefined) this.showLeaders = query.leaders;
-    if (query.context !== undefined) this.showContext = query.context;
+    if (query.context !== undefined) {
+      this.showContext = query.context;
+    } else if (nextFigure.visibleParts.length === 0) {
+      this.showContext = true;
+    }
 
     this.selectedItemId = null;
     this.occurrenceIndex = -1;
@@ -1036,6 +1042,10 @@ export class IpcViewerShell {
           </div>
 
           <div class="ipc-topbar-right">
+            <button class="btn btn-sm" data-ipc-open-index title="Search Part Numbers across all 22 PC-O-320-D2J figures & view catalog coverage (I)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span class="hide-mobile">P/N Index</span>
+            </button>
             <button class="btn btn-sm hide-mobile" data-ipc-toggle-table title="Hide or show the Parts Table (T)">
               ${icons.layers(14)} Hide Table
             </button>
@@ -1155,6 +1165,49 @@ export class IpcViewerShell {
               </table>
             </div>
           </aside>
+        </div>
+
+        <div class="ipc-index-backdrop hidden" data-ipc-index-modal role="dialog" aria-modal="true" aria-label="Global Numerical Index and Catalog Coverage">
+          <div class="ipc-index-dialog">
+            <div class="ipc-index-header">
+              <div>
+                <h3>Numerical Index &amp; Catalog Coverage</h3>
+                <p class="ipc-index-sub" data-ipc-coverage-summary></p>
+              </div>
+              <button class="btn btn-sm" data-ipc-close-index aria-label="Close Numerical Index">
+                ${icons.close(16)}
+              </button>
+            </div>
+            <div class="ipc-coverage-bar-wrap" data-ipc-coverage-bar></div>
+            <div class="ipc-index-controls">
+              <input
+                type="search"
+                class="ipc-search-input"
+                placeholder="Search any Lycoming P/N (e.g. LW-14798, 72569), description, or Fig. #…"
+                data-ipc-global-search
+                aria-label="Search all 22 IPC figures"
+              />
+              <div class="ipc-filter-pills">
+                <button class="pill active" data-ipc-global-filter="all">All</button>
+                <button class="pill" data-ipc-global-filter="modeled">Modeled</button>
+                <button class="pill" data-ipc-global-filter="catalog-only">Catalog only</button>
+              </div>
+            </div>
+            <div class="ipc-index-scroll">
+              <table class="ipc-table">
+                <thead>
+                  <tr>
+                    <th style="width:120px;">Part No.</th>
+                    <th>Nomenclature</th>
+                    <th style="width:155px;">Figure / Ref</th>
+                    <th style="width:46px;text-align:right;">Qty</th>
+                    <th style="width:92px;">Status</th>
+                  </tr>
+                </thead>
+                <tbody data-ipc-global-tbody></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     `;
@@ -1690,6 +1743,30 @@ export class IpcViewerShell {
       });
     });
 
+    // Global P/N Numerical Index modal
+    this.host.querySelector('[data-ipc-open-index]')?.addEventListener('click', () => {
+      this.openGlobalIndexModal();
+    });
+    this.host.querySelector('[data-ipc-close-index]')?.addEventListener('click', () => {
+      this.closeGlobalIndexModal();
+    });
+    this.host.querySelector('[data-ipc-index-modal]')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeGlobalIndexModal();
+    });
+    this.host.querySelector<HTMLInputElement>('[data-ipc-global-search]')?.addEventListener('input', (e) => {
+      this.globalIndexQuery = (e.target as HTMLInputElement).value;
+      this.renderGlobalIndexResults();
+    });
+    this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-global-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.globalIndexFilter = (btn.dataset.ipcGlobalFilter as StatusFilter) ?? 'all';
+        this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-global-filter]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        this.renderGlobalIndexResults();
+      });
+    });
+
     // Mobile tab switcher
     this.host.querySelectorAll<HTMLButtonElement>('[data-mobile-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1701,6 +1778,104 @@ export class IpcViewerShell {
     // Keep pipeline callback referenced if needed for future header shortcut
     void this.onNavigatePipeline;
     void this.mobilePane;
+  }
+
+  private openGlobalIndexModal(): void {
+    const modal = this.host.querySelector<HTMLElement>('[data-ipc-index-modal]');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    this.renderGlobalIndexResults();
+    const input = this.host.querySelector<HTMLInputElement>('[data-ipc-global-search]');
+    input?.focus();
+  }
+
+  private closeGlobalIndexModal(): void {
+    this.host.querySelector<HTMLElement>('[data-ipc-index-modal]')?.classList.add('hidden');
+  }
+
+  private renderGlobalIndexResults(): void {
+    const individualFigs = this.figures.filter((f) => (f.viewType ?? 'individual') === 'individual');
+    let totalItems = 0;
+    let totalModeled = 0;
+    for (const fig of individualFigs) {
+      totalItems += fig.items.length;
+      totalModeled += fig.items.filter((i) => i.modeled).length;
+    }
+    const totalCatalogOnly = totalItems - totalModeled;
+    const pct = totalItems > 0 ? Math.round((totalModeled / totalItems) * 100) : 0;
+
+    const summaryEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-summary]');
+    if (summaryEl) {
+      summaryEl.textContent = `${individualFigs.length} Individual PC-O-320-D2J Figures · ${totalModeled}/${totalItems} catalog rows modeled (${pct}%) · ${totalCatalogOnly} catalog-only`;
+    }
+    const barEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-bar]');
+    if (barEl) {
+      barEl.innerHTML = `<div class="ipc-coverage-track"><div class="ipc-coverage-fill" style="width:${pct}%"></div></div>`;
+    }
+
+    const tbody = this.host.querySelector<HTMLElement>('[data-ipc-global-tbody]');
+    if (!tbody) return;
+    const q = this.globalIndexQuery.trim().toLowerCase();
+
+    const rows: Array<{ fig: IpcFigureV1; item: IpcFigureItem }> = [];
+    for (const fig of individualFigs) {
+      for (const item of fig.items) {
+        if (this.globalIndexFilter === 'modeled' && !item.modeled) continue;
+        if (this.globalIndexFilter === 'catalog-only' && item.modeled) continue;
+        if (q) {
+          const hay = `${item.partNumber} ${item.nomenclature} ${item.figureCallout} ${fig.title} ${fig.ataSection}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        rows.push({ fig, item });
+      }
+    }
+
+    rows.sort((a, b) => a.item.partNumber.localeCompare(b.item.partNumber));
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">No matching part numbers across ${individualFigs.length} figures.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        ({ fig, item }) => `
+        <tr class="ipc-row ${item.modeled ? '' : 'catalog-only'}" data-global-fig="${escapeHtml(fig.figureId)}" data-global-item="${item.itemNumber}">
+          <td class="ipc-col-pn"><code>${escapeHtml(item.partNumber)}</code></td>
+          <td class="ipc-col-name">${escapeHtml(item.nomenclature)}</td>
+          <td class="ipc-col-ref">ATA ${escapeHtml(fig.ataSection)} · ${escapeHtml(item.figureCallout)}</td>
+          <td class="ipc-col-qty">${escapeHtml(String(item.qtyPerAssy))}</td>
+          <td>${
+            item.modeled
+              ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">Modeled</span>`
+              : `<span class="ipc-catalog-badge">Catalog only</span>`
+          }</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    tbody.querySelectorAll<HTMLTableRowElement>('tr[data-global-fig]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const figId = tr.dataset.globalFig;
+        const itemNum = tr.dataset.globalItem;
+        if (!figId) return;
+        this.closeGlobalIndexModal();
+        if (figId === this.figure.figureId) {
+          if (itemNum) this.selectItemByQueryToken(itemNum, true);
+        } else {
+          const targetFig = this.figures.find((f) => f.figureId === figId);
+          if (targetFig) {
+            this.switchFigure(targetFig, itemNum ? { item: itemNum } : {});
+            window.history.replaceState(
+              null,
+              '',
+              `#/ipc/${encodeURIComponent(this.entry.id)}/${encodeURIComponent(figId)}${itemNum ? `?item=${encodeURIComponent(itemNum)}` : ''}`
+            );
+          }
+        }
+      });
+    });
   }
 
   private showToast(message: string): void {

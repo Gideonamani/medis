@@ -1,0 +1,269 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig03-crankcase-related-parts",
+  "ataSection": "72-20",
+  "viewType": "individual",
+  "title": "Figure 3 — Crankcase Related Parts",
+  "subtitle": "ATA 72-20 (pp. 4–5) · 1/11 Modeled (8× Tappet Bodies; Bearings & Relief Valve Pending #65)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 3 (Crankcase Related Parts, pp. 4–5). Models all 8 flat-tappet hydraulic lifter bodies (15B26262); crankshaft main bearings, front crank oil seal (LW-13792), and oil pressure relief valve assembly (77808) are flagged catalog-only for CAD modeling in #65.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 3 (pp. 4–5).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines",
+    "section": "72-20 Power Section",
+    "figure": "Figure 3",
+    "pages": "pp. 4–5",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-20",
+        "figure": "Figure 3",
+        "title": "Crankcase Related Parts",
+        "diagramPage": 4,
+        "partsListPage": 5
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      0.34,
+      0.56
+    ],
+    "target": [
+      -0.3,
+      0.11,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.15,
+    "notes": "Elevated starboard isometric view of the 8 hydraulic tappet bodies positioned in the upper crankcase bores."
+  },
+  "defaultExplode": 0.75,
+  "visibleParts": [
+    "Valvetrain__tappet_body_72877",
+    "Valvetrain__tappet_body_72877_2",
+    "Valvetrain__tappet_body_72877_3",
+    "Valvetrain__tappet_body_72877_4",
+    "Valvetrain__tappet_body_72877_5",
+    "Valvetrain__tappet_body_72877_6",
+    "Valvetrain__tappet_body_72877_7",
+    "Valvetrain__tappet_body_72877_8"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082",
+    "Valvetrain__camshaft_LW18840"
+  ],
+  "explodeOffsets": {
+    "Valvetrain__tappet_body_72877": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_2": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_3": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_4": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_5": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_6": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_7": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_8": [
+      0,
+      0.02,
+      -0.05
+    ]
+  },
+  "items": [
+    {
+      "id": "fig3-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 3-1",
+      "partNumber": "1028-B",
+      "nomenclature": "BALL, 11/16 diameter",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig3-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 3-2",
+      "partNumber": "61084",
+      "nomenclature": "SPRING, Oil pressure relief valve (select per SSP-1776)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig3-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 3-3",
+      "partNumber": "06E19769-1.25",
+      "nomenclature": "GASKET, 1-1/4 I.D., annular",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig3-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 3-4",
+      "partNumber": "77808",
+      "nomenclature": "VALVE ASSEMBLY, Oil pressure relief",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "High-priority missing CAD component tracked in #65."
+    },
+    {
+      "id": "fig3-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 3-5",
+      "partNumber": "18D26098",
+      "nomenclature": "BEARING, Crankshaft (4 halves)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "High-priority missing CAD component tracked in #65."
+    },
+    {
+      "id": "fig3-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 3-6",
+      "partNumber": "18A26093",
+      "nomenclature": "BEARING, Crankshaft (2 halves)",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "High-priority missing CAD component tracked in #65."
+    },
+    {
+      "id": "fig3-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 3-7",
+      "partNumber": "LW-13792",
+      "nomenclature": "SEAL, Crankshaft oil (front)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "High-priority missing CAD component tracked in #65."
+    },
+    {
+      "id": "fig3-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 3-8",
+      "partNumber": "72075",
+      "nomenclature": "SEAL, Oil, 3/32 section x 15/32 I.D.",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig3-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 3-9",
+      "partNumber": "72091",
+      "nomenclature": "RING, Oil seal, 23/64 I.D. x 7/64 diameter",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig3-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 3-10",
+      "partNumber": "15B26262",
+      "nomenclature": "BODY, Hydraulic tappet (FT)",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "modeledOccurrences": 8,
+      "glbNodeIds": [
+        "Valvetrain__tappet_body_72877",
+        "Valvetrain__tappet_body_72877_2",
+        "Valvetrain__tappet_body_72877_3",
+        "Valvetrain__tappet_body_72877_4",
+        "Valvetrain__tappet_body_72877_5",
+        "Valvetrain__tappet_body_72877_6",
+        "Valvetrain__tappet_body_72877_7",
+        "Valvetrain__tappet_body_72877_8"
+      ],
+      "calloutAnchorNodeId": "Valvetrain__tappet_body_72877",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "GLB nodes retain earlier 72877 tappet body label; PC-O-320-D2J Fig. 3-10 lists 15B26262 (FT)."
+    },
+    {
+      "id": "fig3-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 3-11",
+      "partNumber": "LRT23381",
+      "nomenclature": "BODY ASSEMBLY, Hydraulic tappet (RT alternate)",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}
