@@ -9,7 +9,18 @@ import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
+import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { icons } from './icons.ts';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+interface LeaderSvgEntry {
+  g: SVGGElement;
+  halo: SVGPolylineElement;
+  line: SVGPolylineElement;
+  dotHalo: SVGCircleElement;
+  dot: SVGCircleElement;
+}
 
 function escapeHtml(text: string): string {
   return text
@@ -59,6 +70,8 @@ export class IpcViewerShell {
   /** Rest local positions captured immediately after GLB load for smooth explode interpolation. */
   private readonly basePositions = new Map<string, THREE.Vector3>();
   private readonly nodesByName = new Map<string, THREE.Object3D>();
+  /** Cached local-space bounding-box center per part ID so 60fps callout projection never scans vertices. */
+  private readonly partLocalCenters = new Map<string, { mesh: THREE.Mesh; center: THREE.Vector3 }>();
   /** Managed dark-ink edge line segments used in Technical Line view mode. */
   private readonly edgeOverlays = new Map<THREE.Mesh, THREE.LineSegments>();
   private edgeMaterialDefault: THREE.LineBasicMaterial | null = null;
@@ -70,6 +83,7 @@ export class IpcViewerShell {
   private showCallouts = true;
   private showLeaders = true;
   private showContext = false;
+  private tableCollapsed = false;
 
   private selectedItemId: string | null = null;
   /** -1 = all installed occurrences selected; 0..N-1 = single stepped occurrence index. */
@@ -87,7 +101,10 @@ export class IpcViewerShell {
   private itemsById = new Map<string, IpcFigureItem>();
   private calloutAnchors: CalloutAnchor[] = [];
   private calloutButtons = new Map<string, HTMLButtonElement>();
+  private leaderSvgPool = new Map<string, LeaderSvgEntry>();
+  private smoothedLabelPos = new Map<string, { x: number; y: number }>();
 
+  private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   private toastTimer: number | null = null;
   private disposed = false;
 
@@ -223,12 +240,17 @@ export class IpcViewerShell {
     if (query.item) {
       this.selectItemByQueryToken(query.item, true);
     }
-    this.updateCalloutPositions();
+    this.smoothedLabelPos.clear();
+    this.updateCalloutPositions(true);
   }
 
   dispose(): void {
     this.disposed = true;
     document.body.classList.remove('viewer-locked');
+    if (this.keyHandler) {
+      window.removeEventListener('keydown', this.keyHandler);
+      this.keyHandler = null;
+    }
     if (this.toastTimer !== null) {
       window.clearTimeout(this.toastTimer);
     }
@@ -242,7 +264,10 @@ export class IpcViewerShell {
     this.hierarchy = null;
     this.basePositions.clear();
     this.nodesByName.clear();
+    this.partLocalCenters.clear();
     this.calloutButtons.clear();
+    this.leaderSvgPool.clear();
+    this.smoothedLabelPos.clear();
   }
 
   private async loadEngineAsset(): Promise<void> {
@@ -263,6 +288,7 @@ export class IpcViewerShell {
       this.captureBasePositions(root);
 
       this.hierarchy = buildEngineeringHierarchy(root, bundle.contract);
+      this.cachePartLocalCenters(this.hierarchy);
       this.visualManager.attachHierarchy(this.hierarchy);
       this.rebuildFigureLookups();
 
@@ -335,6 +361,28 @@ export class IpcViewerShell {
         this.basePositions.set(obj.name, obj.position.clone());
       }
     });
+  }
+
+  /**
+   * Computes each part's local-space bounding-box center once on model load.
+   * During 60fps orbit/explode, projecting a callout transforms just 1 Vector3 via matrixWorld
+   * instead of scanning tens of thousands of vertices per frame.
+   */
+  private cachePartLocalCenters(hierarchy: EngineeringHierarchy): void {
+    this.partLocalCenters.clear();
+    const tmpBox = new THREE.Box3();
+    for (const part of hierarchy.parts.values()) {
+      const primaryMesh = part.meshes[0];
+      if (!primaryMesh || !primaryMesh.geometry) continue;
+      if (!primaryMesh.geometry.boundingBox) {
+        primaryMesh.geometry.computeBoundingBox();
+      }
+      if (!primaryMesh.geometry.boundingBox) continue;
+      tmpBox.copy(primaryMesh.geometry.boundingBox);
+      const center = new THREE.Vector3();
+      tmpBox.getCenter(center);
+      this.partLocalCenters.set(part.id, { mesh: primaryMesh, center });
+    }
   }
 
   private resetAllNodePositions(): void {
@@ -477,7 +525,10 @@ export class IpcViewerShell {
   private applyViewStyleVisuals(): void {
     const isTech = this.viewStyle === 'technical';
     this.visualManager.setTechnicalMode(isTech);
-    this.sceneManager?.setBackgroundColor(isTech ? 0xffffff : 0xedf1f6);
+    // Suspend temporal jitter on mobile in Technical Line mode so 1px ink EdgesGeometry lines stay crisp,
+    // and use ACES-safe off-white paper (#f8fafc) instead of clipping at pure #ffffff.
+    this.sceneManager?.setRefinerSuspended(isTech);
+    this.sceneManager?.setBackgroundColor(isTech ? 0xf8fafc : 0xedf1f6);
     this.syncTechnicalEdgeOverlays(this.getActiveSelectedNodeIds());
     this.sceneManager?.requestRender();
   }
@@ -498,7 +549,7 @@ export class IpcViewerShell {
       this.edgeMaterialDefault = new THREE.LineBasicMaterial({
         color: 0x0f172a,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.88,
       });
     }
     if (!this.edgeMaterialSelected) {
@@ -712,9 +763,13 @@ export class IpcViewerShell {
 
   private rebuildCalloutElements(): void {
     const layer = this.host.querySelector<HTMLElement>('[data-ipc-callouts-layer]');
+    const svg = this.host.querySelector<SVGSVGElement>('[data-ipc-leaders-svg]');
     if (!layer) return;
     layer.innerHTML = '';
     this.calloutButtons.clear();
+    this.leaderSvgPool.clear();
+    this.smoothedLabelPos.clear();
+    if (svg) svg.innerHTML = '';
 
     for (const anchor of this.calloutAnchors) {
       const btn = document.createElement('button');
@@ -733,18 +788,57 @@ export class IpcViewerShell {
       });
       layer.appendChild(btn);
       this.calloutButtons.set(anchor.item.id, btn);
+
+      if (svg) {
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'ipc-leader-group');
+        g.style.display = 'none';
+
+        const halo = document.createElementNS(SVG_NS, 'polyline');
+        halo.setAttribute('class', 'ipc-leader-halo');
+
+        const line = document.createElementNS(SVG_NS, 'polyline');
+        line.setAttribute('class', 'ipc-leader-line');
+
+        const dotHalo = document.createElementNS(SVG_NS, 'circle');
+        dotHalo.setAttribute('class', 'ipc-leader-dot-halo');
+        dotHalo.setAttribute('r', '4.0');
+
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('class', 'ipc-leader-dot');
+        dot.setAttribute('r', '2.4');
+
+        g.append(halo, line, dotHalo, dot);
+        svg.appendChild(g);
+        this.leaderSvgPool.set(anchor.item.id, { g, halo, line, dotHalo, dot });
+      }
     }
     this.updateCalloutActiveStyles();
-    this.updateCalloutPositions();
+    this.updateCalloutPositions(true);
   }
 
   private updateCalloutActiveStyles(): void {
     for (const [itemId, btn] of this.calloutButtons.entries()) {
-      btn.classList.toggle('active', itemId === this.selectedItemId);
+      const active = itemId === this.selectedItemId;
+      btn.classList.toggle('active', active);
+      const entry = this.leaderSvgPool.get(itemId);
+      if (entry) {
+        entry.g.classList.toggle('selected', active);
+        if (active && entry.g.parentNode) {
+          // Bring selected leader line to top of SVG stacking order without recreating nodes
+          entry.g.parentNode.appendChild(entry.g);
+        }
+      }
     }
   }
 
-  private updateCalloutPositions(): void {
+  private hideAllLeaderLines(): void {
+    for (const entry of this.leaderSvgPool.values()) {
+      entry.g.style.display = 'none';
+    }
+  }
+
+  private updateCalloutPositions(snap = false): void {
     const layer = this.host.querySelector<HTMLElement>('[data-ipc-callouts-layer]');
     const svg = this.host.querySelector<SVGSVGElement>('[data-ipc-leaders-svg]');
     if (!layer || !this.sceneManager || !this.hierarchy) return;
@@ -753,7 +847,7 @@ export class IpcViewerShell {
     if (svg) {
       svg.style.display = this.showCallouts && this.showLeaders ? 'block' : 'none';
       if (!this.showCallouts || !this.showLeaders) {
-        svg.innerHTML = '';
+        this.hideAllLeaderLines();
       }
     }
     if (!this.showCallouts) return;
@@ -762,52 +856,49 @@ export class IpcViewerShell {
     const width = Math.max(1, canvasHost?.clientWidth ?? 800);
     const height = Math.max(1, canvasHost?.clientHeight ?? 600);
     const isCompact = width < 560;
-    const minSpacingPx = this.showLeaders ? (isCompact ? 26 : 29) : isCompact ? 30 : 22;
 
-    // Project anchors, giving selected item highest priority so it is never decluttered away.
+    // Fast O(N) projection using cached local bounding-box centroids (zero per-vertex loops!).
     const projected: Array<{
       itemId: string;
       ax: number;
       ay: number;
-      lx: number;
-      ly: number;
       priority: number;
       isSelected: boolean;
     }> = [];
 
-    const box = new THREE.Box3();
-    const center = new THREE.Vector3();
+    const worldCenter = new THREE.Vector3();
 
     for (const anchor of this.calloutAnchors) {
       const btn = this.calloutButtons.get(anchor.item.id);
       if (!btn) continue;
 
       const isSelected = anchor.item.id === this.selectedItemId;
-      // Pick active occurrence anchor if selected & stepped, otherwise figure default anchor.
       const preferredNodeId =
         isSelected && this.occurrenceIndex >= 0 && anchor.nodeIds[this.occurrenceIndex]
           ? anchor.nodeIds[this.occurrenceIndex]
           : anchor.anchorNodeId;
 
-      const part = this.hierarchy.parts.get(preferredNodeId);
-      if (!part || !this.visualManager.isPartVisible(preferredNodeId)) {
+      if (!this.visualManager.isPartVisible(preferredNodeId)) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
-      box.makeEmpty();
-      for (const m of part.meshes) {
-        if (m.visible) box.expandByObject(m);
-      }
-      if (box.isEmpty()) {
+      const cached = this.partLocalCenters.get(preferredNodeId);
+      if (!cached || !cached.mesh.visible) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
-      box.getCenter(center);
-      const screen = this.sceneManager.projectWorldToViewport(center);
+      worldCenter.copy(cached.center).applyMatrix4(cached.mesh.matrixWorld);
+      const screen = this.sceneManager.projectWorldToViewport(worldCenter);
       if (!screen.visible) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
@@ -815,158 +906,83 @@ export class IpcViewerShell {
         itemId: anchor.item.id,
         ax: screen.x,
         ay: screen.y,
-        lx: screen.x,
-        ly: screen.y,
         priority: isSelected ? 2 : 1,
         isSelected,
       });
     }
 
     if (projected.length === 0) {
-      if (svg) svg.innerHTML = '';
+      this.hideAllLeaderLines();
       return;
     }
 
-    // --- Mode A: IPC Pointer / Leader Lines (labels pushed outside assembly perimeter) ---
+    // --- Mode A: Systematic Full-Perimeter Angular Ring Leader Lines (zero crossings) ---
     if (this.showLeaders) {
-      let bMinX = Infinity;
-      let bMaxX = -Infinity;
-      let bMinY = Infinity;
-      let bMaxY = -Infinity;
-      for (const p of projected) {
-        if (p.ax < bMinX) bMinX = p.ax;
-        if (p.ax > bMaxX) bMaxX = p.ax;
-        if (p.ay < bMinY) bMinY = p.ay;
-        if (p.ay > bMaxY) bMaxY = p.ay;
-      }
-      const cx = (bMinX + bMaxX) * 0.5;
-      const cy = (bMinY + bMaxY) * 0.5;
-      const padX = isCompact ? 36 : 64;
-      const padY = isCompact ? 34 : 56;
-      const halfW = Math.max(48, (bMaxX - bMinX) * 0.5 + padX);
-      const halfH = Math.max(48, (bMaxY - bMinY) * 0.5 + padY);
-
-      const safeLeft = isCompact ? 20 : 28;
-      const safeRight = width - (isCompact ? 20 : 28);
-      const safeTop = isCompact ? 92 : 62;
-      const safeBottom = height - (isCompact ? 68 : 76);
-
-      const clampLabel = (p: { lx: number; ly: number }): void => {
-        p.lx = Math.max(safeLeft, Math.min(safeRight, p.lx));
-        p.ly = Math.max(safeTop, Math.min(safeBottom, p.ly));
-      };
-
-      // Initial radial projection onto expanded perimeter box around the assembly silhouette.
-      for (let i = 0; i < projected.length; i += 1) {
-        const p = projected[i];
-        let dx = p.ax - cx;
-        let dy = p.ay - cy;
-        if (Math.hypot(dx, dy) < 12) {
-          // Deterministic fan-out for parts sitting right at the assembly centroid
-          const angle = -Math.PI * 0.5 + (i % 6) * 0.55;
-          dx = Math.cos(angle);
-          dy = Math.sin(angle);
-        }
-        const tx = Math.abs(dx) > 1e-4 ? halfW / Math.abs(dx) : Infinity;
-        const ty = Math.abs(dy) > 1e-4 ? halfH / Math.abs(dy) : Infinity;
-        const scale = Math.min(tx, ty);
-        p.lx = cx + dx * scale;
-        p.ly = cy + dy * scale;
-        clampLabel(p);
-      }
-
-      // Fast iterative repulsion so perimeter callout numbers never stack on top of one another.
-      const relaxDist = minSpacingPx + 2;
-      const relaxDistSq = relaxDist * relaxDist;
-      for (let iter = 0; iter < 10; iter += 1) {
-        for (let i = 0; i < projected.length; i += 1) {
-          const a = projected[i];
-          for (let j = i + 1; j < projected.length; j += 1) {
-            const b = projected[j];
-            let dx = b.lx - a.lx;
-            let dy = b.ly - a.ly;
-            let distSq = dx * dx + dy * dy;
-            if (distSq < relaxDistSq) {
-              if (distSq < 1e-3) {
-                dx = 1;
-                dy = 0.5;
-                distSq = 1.25;
-              }
-              const dist = Math.sqrt(distSq);
-              const push = (relaxDist - dist) * 0.52;
-              const nx = dx / dist;
-              const ny = dy / dist;
-              a.lx -= nx * push;
-              a.ly -= ny * push;
-              b.lx += nx * push;
-              b.ly += ny * push;
-              clampLabel(a);
-              clampLabel(b);
-            }
-          }
-        }
-      }
-
-      projected.sort((a, b) => b.priority - a.priority);
-      const placed: typeof projected = [];
-      const minDistSq = (minSpacingPx - 4) * (minSpacingPx - 4);
-
-      for (const p of projected) {
-        const btn = this.calloutButtons.get(p.itemId);
-        if (!btn) continue;
-        let overlaps = false;
-        if (p.priority < 2) {
-          for (const q of placed) {
-            const dx = p.lx - q.lx;
-            const dy = p.ly - q.ly;
-            if (dx * dx + dy * dy < minDistSq) {
-              overlaps = true;
-              break;
-            }
-          }
-        }
-        if (overlaps) {
-          btn.style.display = 'none';
-        } else {
-          placed.push(p);
-          btn.classList.add('ipc-leader-label');
-          btn.style.display = 'flex';
-          btn.style.transform = `translate(-50%, -50%) translate3d(${p.lx.toFixed(1)}px, ${p.ly.toFixed(1)}px, 0)`;
-        }
-      }
-
-      // Render crisp SVG leader lines (white halo + dark ink line + surface anchor dot).
-      // Draw non-selected first so the active selected leader line always sits on top.
       if (svg) {
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-        const drawOrder = [...placed].sort((a, b) => Number(a.isSelected) - Number(b.isSelected));
-        const partsSvg: string[] = [];
-        for (const p of drawOrder) {
-          const dist = Math.hypot(p.lx - p.ax, p.ly - p.ay);
-          const side = p.lx >= p.ax ? 1 : -1;
-          const tail = dist > 26 ? 12 : 0;
-          const ex = p.lx - side * tail;
-          const ey = p.ly;
+      }
+      const layout = computePerimeterLeaderLayout(projected, {
+        width,
+        height,
+        isCompact,
+        minSpacingPx: isCompact ? 27 : 33,
+      });
+
+      const visibleIds = new Set<string>();
+      const lerpFactor = snap ? 1.0 : 0.36;
+
+      for (const p of layout) {
+        const btn = this.calloutButtons.get(p.itemId);
+        if (!btn) continue;
+        visibleIds.add(p.itemId);
+
+        // Smooth damping keeps perimeter callouts gliding systematically while orbiting
+        const prev = this.smoothedLabelPos.get(p.itemId);
+        const lx = prev && !snap ? prev.x + (p.lx - prev.x) * lerpFactor : p.lx;
+        const ly = prev && !snap ? prev.y + (p.ly - prev.y) * lerpFactor : p.ly;
+        this.smoothedLabelPos.set(p.itemId, { x: lx, y: ly });
+
+        btn.classList.add('ipc-leader-label');
+        btn.style.display = 'flex';
+        btn.style.transform = `translate(-50%, -50%) translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+
+        const svgEntry = this.leaderSvgPool.get(p.itemId);
+        if (svgEntry) {
+          const dist = Math.hypot(lx - p.ax, ly - p.ay);
+          let ex = lx;
+          let ey = ly;
+          if (dist > 26) {
+            if (p.edge === 'left') ex = lx + 12;
+            else if (p.edge === 'right') ex = lx - 12;
+            else if (p.edge === 'top') ey = ly + 10;
+            else ey = ly - 10;
+          }
           const pts =
-            tail > 0
-              ? `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`
-              : `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`;
-          const cls = p.isSelected ? ' selected' : '';
-          partsSvg.push(
-            `<g class="ipc-leader-group${cls}">` +
-              `<polyline class="ipc-leader-halo" points="${pts}" />` +
-              `<polyline class="ipc-leader-line" points="${pts}" />` +
-              `<circle class="ipc-leader-dot-halo" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="4.0" />` +
-              `<circle class="ipc-leader-dot" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="2.4" />` +
-              `</g>`
-          );
+            dist > 26
+              ? `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`
+              : `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`;
+          svgEntry.halo.setAttribute('points', pts);
+          svgEntry.line.setAttribute('points', pts);
+          svgEntry.dotHalo.setAttribute('cx', p.ax.toFixed(1));
+          svgEntry.dotHalo.setAttribute('cy', p.ay.toFixed(1));
+          svgEntry.dot.setAttribute('cx', p.ax.toFixed(1));
+          svgEntry.dot.setAttribute('cy', p.ay.toFixed(1));
+          svgEntry.g.classList.toggle('selected', p.isSelected);
+          svgEntry.g.style.display = '';
         }
-        svg.innerHTML = partsSvg.join('');
+      }
+
+      // Hide any pooled SVG entries not in current visible set
+      for (const [itemId, entry] of this.leaderSvgPool.entries()) {
+        if (!visibleIds.has(itemId)) {
+          entry.g.style.display = 'none';
+        }
       }
       return;
     }
 
     // --- Mode B: Direct On-Part Centroid Pins ---
+    const minSpacingPx = isCompact ? 30 : 22;
     projected.sort((a, b) => b.priority - a.priority);
     const placed: Array<{ x: number; y: number }> = [];
     const minDistSq = minSpacingPx * minSpacingPx;
@@ -1020,6 +1036,9 @@ export class IpcViewerShell {
           </div>
 
           <div class="ipc-topbar-right">
+            <button class="btn btn-sm hide-mobile" data-ipc-toggle-table title="Hide or show the Parts Table (T)">
+              ${icons.layers(14)} Hide Table
+            </button>
             <button class="btn btn-sm hide-mobile" data-ipc-open-viewer title="Open full 3D Engine Viewer">
               ${icons.cube(14)} Full 3D Viewer
             </button>
@@ -1149,16 +1168,32 @@ export class IpcViewerShell {
 
     const select = this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]');
     if (select) {
-      select.innerHTML = this.figures
-        .map(
-          (f, idx) =>
-            `<option value="${escapeHtml(f.figureId)}" ${
-              f.figureId === this.figure.figureId ? 'selected' : ''
-            }>${idx + 1}/${this.figures.length} · ATA ${escapeHtml(f.ataSection)} — ${escapeHtml(
-              f.title
-            )}</option>`
-        )
-        .join('');
+      const individual = this.figures.filter((f) => (f.viewType ?? 'individual') === 'individual');
+      const combined = this.figures.filter((f) => f.viewType === 'combined');
+      const renderOpt = (f: IpcFigureV1): string => {
+        const modeled = f.items.filter((i) => i.modeled).length;
+        const missing = f.items.length - modeled;
+        const cov = missing > 0 ? `[${modeled}/${f.items.length} · ${missing} missing]` : `[${modeled}/${f.items.length}]`;
+        return `<option value="${escapeHtml(f.figureId)}" ${
+          f.figureId === this.figure.figureId ? 'selected' : ''
+        }>ATA ${escapeHtml(f.ataSection)} · ${escapeHtml(f.title)} ${cov}</option>`;
+      };
+      const groups: string[] = [];
+      if (individual.length > 0) {
+        groups.push(
+          `<optgroup label="Individual PC-O-320-D2J Figures (${individual.length})">${individual
+            .map(renderOpt)
+            .join('')}</optgroup>`
+        );
+      }
+      if (combined.length > 0) {
+        groups.push(
+          `<optgroup label="Combined System Views (${combined.length})">${combined
+            .map(renderOpt)
+            .join('')}</optgroup>`
+        );
+      }
+      select.innerHTML = groups.join('');
     }
 
     const disclaimer = this.host.querySelector<HTMLElement>('[data-ipc-disclaimer]');
@@ -1461,7 +1496,25 @@ export class IpcViewerShell {
       showAllBtn.classList.toggle('hidden', !anyModified);
     }
 
+    const tableBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-table]');
+    if (tableBtn) {
+      tableBtn.innerHTML = `${icons.layers(14)} ${this.tableCollapsed ? 'Show Table' : 'Hide Table'}`;
+      tableBtn.classList.toggle('active', this.tableCollapsed);
+    }
+
     this.syncExplodeUi();
+  }
+
+  private togglePartsTable(): void {
+    this.tableCollapsed = !this.tableCollapsed;
+    const shell = this.host.querySelector<HTMLElement>('.ipc-shell');
+    if (shell) shell.classList.toggle('table-collapsed', this.tableCollapsed);
+    this.syncToolbarState();
+    requestAnimationFrame(() => {
+      this.smoothedLabelPos.clear();
+      this.sceneManager?.requestRender();
+      this.updateCalloutPositions(true);
+    });
   }
 
   private setMobilePane(pane: MobilePane): void {
@@ -1476,7 +1529,7 @@ export class IpcViewerShell {
     if (pane === 'diagram') {
       requestAnimationFrame(() => {
         this.sceneManager?.requestRender();
-        this.updateCalloutPositions();
+        this.updateCalloutPositions(true);
       });
     }
   }
@@ -1485,9 +1538,23 @@ export class IpcViewerShell {
     this.host.querySelector('[data-ipc-nav="library"]')?.addEventListener('click', () => {
       this.onNavigateLibrary();
     });
+    this.host.querySelector('[data-ipc-toggle-table]')?.addEventListener('click', () => {
+      this.togglePartsTable();
+    });
     this.host.querySelector('[data-ipc-open-viewer]')?.addEventListener('click', () => {
       this.onOpenFullViewer(this.entry.id);
     });
+
+    this.keyHandler = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 't' || e.key === 'T') {
+        if (window.innerWidth > 960) {
+          this.togglePartsTable();
+        }
+      }
+    };
+    window.addEventListener('keydown', this.keyHandler);
 
     // Figure pager & dropdown
     this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]')?.addEventListener('change', (e) => {

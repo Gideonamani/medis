@@ -4,6 +4,7 @@
   "engineId": "lycoming-o320-d2j",
   "figureId": "oil-sump-carburetor-induction",
   "ataSection": "72-50 / 73-10 / 72-30",
+  "viewType": "combined",
   "title": "Oil Sump (LW-10828), Carburetor (MA-4SPA) & Induction System",
   "subtitle": "Oil Sump, Oil Suction Screen, Updraft Carburetor & Four-Cylinder Intake Pipes",
   "summary": "Consolidated interactive 3D IPC figure covering Lycoming O-320-D2J Oil Sump Assembly & Oil Suction Screen (ATA 72-50 Fig. 14), Carburetor Assembly (ATA 73-10 Fig. 20), and Intake Pipes & Attaching Parts (ATA 72-30 Fig. 12). All four induction runner legs and full-engine sump/carburetor components are mapped 1:1 against the staged O-320-D2J GLB.",

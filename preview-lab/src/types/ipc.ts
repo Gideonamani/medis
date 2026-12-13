@@ -7,6 +7,8 @@ export type IpcItemStatus = 'modeled' | 'catalog-only';
 
 export type IpcViewStyle = 'shaded' | 'technical';
 
+export type IpcViewType = 'individual' | 'combined';
+
 export interface IpcSourceReference {
   section: string;
   figure: string;
@@ -65,6 +67,7 @@ export interface IpcFigureV1 {
   engineId: string;
   figureId: string;
   ataSection: string;
+  viewType?: IpcViewType;
   title: string;
   subtitle?: string;
   summary?: string;

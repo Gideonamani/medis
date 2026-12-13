@@ -147,6 +147,13 @@ export function validateIpcFigures(options = {}) {
     if (!fig.ataSection || typeof fig.ataSection !== 'string') {
       errors.push(`${pfx}: missing ataSection`);
     }
+    if (
+      fig.viewType !== undefined &&
+      fig.viewType !== 'individual' &&
+      fig.viewType !== 'combined'
+    ) {
+      errors.push(`${pfx}: invalid viewType "${fig.viewType}"`);
+    }
     if (!fig.title || typeof fig.title !== 'string') {
       errors.push(`${pfx}: missing title`);
     }

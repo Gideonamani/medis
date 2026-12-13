@@ -1486,6 +1486,18 @@ button {
   overflow: hidden;
 }
 
+.ipc-shell.table-collapsed .ipc-split {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ipc-shell.table-collapsed .ipc-stage {
+  border-right: none;
+}
+
+.ipc-shell.table-collapsed .ipc-table-pane {
+  display: none;
+}
+
 .ipc-stage {
   position: relative;
   min-width: 0;

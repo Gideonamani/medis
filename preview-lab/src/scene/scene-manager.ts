@@ -94,6 +94,7 @@ export class SceneManager {
   readonly flags: RenderFlags = currentRenderFlags();
   private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
   private refiner: StillRefiner | null = null;
+  private refinerSuspended = false;
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
   private benchActive = false;
@@ -160,10 +161,11 @@ export class SceneManager {
     this.controls.rotateSpeed = 0.85;
     this.controls.panSpeed = 0.85;
     this.controls.zoomSpeed = 1.0;
+    this.controls.enablePan = true;
     this.controls.screenSpacePanning = true;
     this.controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
-      MIDDLE: THREE.MOUSE.DOLLY,
+      MIDDLE: THREE.MOUSE.PAN,
       RIGHT: THREE.MOUSE.PAN,
     };
     this.controls.touches = {
@@ -222,6 +224,15 @@ export class SceneManager {
     if (this.gridHelper) {
       this.gridHelper.visible = visible;
     }
+    this.requestRender();
+  }
+
+  /**
+   * Suspends StillRefiner temporal jitter (used in Technical Line mode on touch devices
+   * so 1px WebGL EdgesGeometry ink lines stay crisp without sub-pixel averaging fade).
+   */
+  setRefinerSuspended(suspended: boolean): void {
+    this.refinerSuspended = suspended;
     this.requestRender();
   }
 
@@ -475,7 +486,11 @@ export class SceneManager {
       this.activeCamera.position.copy(posVec);
       this.controls.target.copy(targetVec);
       if (this.projection === 'orthographic') {
-        this.syncOrthoFrustumToDistance(posVec.distanceTo(targetVec));
+        const dist = posVec.distanceTo(targetVec);
+        const clipHalf = Math.max(dist * 4, this.modelRadius * 5);
+        this.orthoCamera.near = -clipHalf;
+        this.orthoCamera.far = clipHalf;
+        this.syncOrthoFrustumToDistance(dist);
         this.orthoCamera.zoom = targetZoom;
         this.orthoCamera.updateProjectionMatrix();
       }
@@ -825,7 +840,7 @@ export class SceneManager {
     }
 
     // 5. Refine at rest (flag `still`): once nothing moves, fold in jittered samples, one per frame.
-    if (this.refiner && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
+    if (this.refiner && !this.refinerSuspended && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
       // Never two full renders in one frame: if this tick already rendered, start on the next one.
       if (!renderedThisTick) {
         this.refiner.step(this.scene, this.activeCamera);
