@@ -82,7 +82,20 @@ export class IpcViewerShell {
   private viewStyle: IpcViewStyle = 'shaded';
   private showCallouts = true;
   private showLeaders = true;
-  private showContext = false;
+  private contextPreference = false;
+
+  private get showContext(): boolean {
+    return this.figure.visibleParts.length === 0 || this.contextPreference;
+  }
+
+  private fidelityLabel(item: IpcFigureItem): string {
+    switch (item.fidelity) {
+      case 'variant': return 'Variant';
+      case 'substitute': return 'Substitute';
+      case 'verify-pn': return 'Verify P/N';
+      default: return '';
+    }
+  }
   private tableCollapsed = false;
 
   private selectedItemId: string | null = null;
@@ -138,7 +151,7 @@ export class IpcViewerShell {
     this.viewStyle = params.initialQuery.style ?? 'shaded';
     this.showCallouts = params.initialQuery.callouts ?? true;
     this.showLeaders = params.initialQuery.leaders ?? true;
-    this.showContext = params.initialQuery.context ?? params.initialFigure.visibleParts.length === 0;
+    this.contextPreference = params.initialQuery.context ?? false;
   }
 
   get currentEngineId(): string {
@@ -202,9 +215,7 @@ export class IpcViewerShell {
     if (query.callouts !== undefined) this.showCallouts = query.callouts;
     if (query.leaders !== undefined) this.showLeaders = query.leaders;
     if (query.context !== undefined) {
-      this.showContext = query.context;
-    } else if (nextFigure.visibleParts.length === 0) {
-      this.showContext = true;
+      this.contextPreference = query.context;
     }
 
     this.selectedItemId = null;
@@ -565,8 +576,9 @@ export class IpcViewerShell {
       });
     }
 
+    const outlineParts = this.figure.visibleParts.length ? this.figure.visibleParts : this.figure.contextParts;
     const figureSet = new Set(
-      this.figure.visibleParts.map((id) => this.resolveRuntimeId(id))
+      outlineParts.map((id) => this.resolveRuntimeId(id))
     );
 
     for (const part of this.hierarchy.parts.values()) {
@@ -1350,7 +1362,7 @@ export class IpcViewerShell {
               <code>${escapeHtml(item.partNumber)}</code>
               <span class="ipc-sel-ref">${escapeHtml(item.figureCallout)}</span>
               <span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${escapeHtml(
-                item.evidenceTier
+                this.fidelityLabel(item) || item.evidenceTier
               )}</span>
               ${
                 !item.modeled
@@ -1458,7 +1470,7 @@ export class IpcViewerShell {
             : '';
         const statusChip = item.modeled
           ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${escapeHtml(
-              item.evidenceTier
+              this.fidelityLabel(item) || item.evidenceTier
             )}</span>`
           : `<span class="ipc-catalog-badge">Catalog only</span>`;
 
@@ -1558,6 +1570,7 @@ export class IpcViewerShell {
 
     const ctxBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-context]');
     if (ctxBtn) {
+      ctxBtn.disabled = this.figure.visibleParts.length === 0;
       ctxBtn.classList.toggle('active', this.showContext);
     }
 
@@ -1617,8 +1630,18 @@ export class IpcViewerShell {
     });
 
     this.keyHandler = (e: KeyboardEvent) => {
+      const modal = this.host.querySelector('[data-ipc-index-modal]');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') this.closeGlobalIndexModal();
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || (e.target as HTMLElement)?.isContentEditable) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        this.openGlobalIndexModal();
+      }
       if (e.key === 't' || e.key === 'T') {
         if (window.innerWidth > 960) {
           this.togglePartsTable();
@@ -1707,7 +1730,7 @@ export class IpcViewerShell {
       this.showToast(this.showLeaders ? 'IPC leader-line pointers enabled' : 'Direct on-part pins enabled');
     });
     this.host.querySelector('[data-ipc-toggle-context]')?.addEventListener('click', () => {
-      this.showContext = !this.showContext;
+      this.contextPreference = !this.contextPreference;
       this.applyVisibilityAndVisuals();
       this.syncToolbarState();
       this.showToast(this.showContext ? 'Ghosted engine context shown' : 'Engine context hidden');
@@ -1791,6 +1814,7 @@ export class IpcViewerShell {
 
   private closeGlobalIndexModal(): void {
     this.host.querySelector<HTMLElement>('[data-ipc-index-modal]')?.classList.add('hidden');
+    this.host.querySelector<HTMLButtonElement>('[data-ipc-open-index]')?.focus();
   }
 
   private renderGlobalIndexResults(): void {
@@ -1806,7 +1830,7 @@ export class IpcViewerShell {
 
     const summaryEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-summary]');
     if (summaryEl) {
-      summaryEl.textContent = `${individualFigs.length} Individual PC-O-320-D2J Figures · ${totalModeled}/${totalItems} catalog rows modeled (${pct}%) · ${totalCatalogOnly} catalog-only`;
+      summaryEl.textContent = `${individualFigs.length} Individual PC-O-320-D2J Figures · ${totalModeled}/${totalItems} catalog rows with geometry (${pct}%) · ${totalCatalogOnly} catalog-only`;
     }
     const barEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-bar]');
     if (barEl) {
@@ -1847,7 +1871,7 @@ export class IpcViewerShell {
           <td class="ipc-col-qty">${escapeHtml(String(item.qtyPerAssy))}</td>
           <td>${
             item.modeled
-              ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">Modeled</span>`
+              ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${this.fidelityLabel(item) || "Modeled"}</span>`
               : `<span class="ipc-catalog-badge">Catalog only</span>`
           }</td>
         </tr>
