@@ -1,5 +1,5 @@
 MEDIS: Mechanical Engineering Design Intelligence System
-Copyright 2026 the MEDIS contributors
+Copyright 2026 PuduKodKod
 https://github.com/Gideonamani/medis
 
 This repository is under two licences.
@@ -7,12 +7,13 @@ This repository is under two licences.
 Code: Apache License 2.0 (LICENSE)
   All source code: the Python that builds the models and runs the checks (core/, families/, components/, engines/,
   powerplants/, accessories/, studies/, scripts/), the web tools (tools/, preview-lab/), the scripts in skills/ and the
-  GitHub workflows.
+  GitHub workflows. The model source code (the parametric builders, ports, part records and their data files) is code,
+  so it is under Apache-2.0 too; only the models it produces fall under the second licence.
 
 Models and documentation: Creative Commons Attribution-ShareAlike 4.0 International (LICENSE-CC-BY-SA-4.0.txt)
   The models those builders produce (STEP, GLB, renders, motion clips and the Preview Lab's assets), and the
   documentation: README files, docs/, research dossiers, design reflections and the images made for this project.
-  When you share a model or a page from it, credit "the MEDIS contributors" with a link to this repository, and
+  When you share a model or a page from it, credit "PuduKodKod (MEDIS)" with a link to this repository, and
   share your changes under the same licence.
 
 Not covered by either licence

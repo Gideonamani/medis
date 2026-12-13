@@ -81,9 +81,10 @@ Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) before opening a pull reques
 
 ## Licence
 
-The code is under the [Apache License 2.0](LICENSE). The models it produces and the documentation are under
-[Creative Commons Attribution-ShareAlike 4.0](LICENSE-CC-BY-SA-4.0.txt): share and adapt them, credit "the MEDIS
-contributors" with a link here, and share your changes the same way. [`NOTICE`](NOTICE) says which files fall under
+Copyright 2026 PuduKodKod. The code, including the model source code that builds the parts, is under the
+[Apache License 2.0](LICENSE). The models it produces and the documentation are under
+[Creative Commons Attribution-ShareAlike 4.0](LICENSE-CC-BY-SA-4.0.txt): share and adapt them, credit "PuduKodKod
+(MEDIS)" with a link here, and share your changes the same way. [`NOTICE`](NOTICE) says which files fall under
 which licence. The manuals and photos the models are based on belong to their publishers and are not in this repository.
 
 ## Related
