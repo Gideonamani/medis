@@ -60,7 +60,8 @@ def build_dual_slick_4251() -> list[bd.Solid]:
     for y, z, clock in P.magneto_mounts_yzc():
         stack = RearStack(P.magneto_pad_x(), (y, z), fit.magneto_depth, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
-        axes = tuple((43.0 * sin(radians(a)), 43.0 * cos(radians(a)), 7.2) for a in (clock + 90, clock + 270))
+        r = P.MAGNETO_STUD_PCD / 2
+        axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
         side_tag = "left" if y > 0 else "right"
         name = f"Slick_4251_{side_tag}"
         adaptor_label = f"{name}_pilot_adapter"
@@ -91,7 +92,7 @@ def _harness_outlets(y: float, z: float) -> list[bd.Solid]:
     outlet recess, so the two inboard towers' leads ran through the housing wall (about 122 mm^3 each, #70).
     The towers are the 2 x 2 pattern of `engine.ignition_pickup` (+-8 mm in Y, +-9 mm in Z).
     """
-    x0 = I.X_ACCESSORY_BACK - 78.2
+    x0 = P.magneto_tower_x()
     d = HR.LEAD_OD + 2.0 * HARNESS_OUTLET_CLEARANCE
     return [
         C.cyl_x(x0 - HARNESS_OUTLET_DEPTH, x0 + 1.0, d, y + dy, z + dz)

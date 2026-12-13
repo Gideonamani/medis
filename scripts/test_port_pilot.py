@@ -19,11 +19,15 @@ class PortPilotTest(unittest.TestCase):
             for g, w in zip(got, want, strict=True):
                 self.assertAlmostEqual(g, w, places=9)
         self.assertAlmostEqual(P.magneto_pad_x(), I.X_ACCESSORY_BACK - P.MAGNETO_PAD_STANDOFF, places=9)
+        self.assertAlmostEqual(P.magneto_tower_x(), I.X_ACCESSORY_BACK - 78.2, places=9)
 
     def test_housing_seats_on_crankcase_face(self) -> None:
         case = P.crankcase()
         housing = P.installed_housing()
-        self.assertTrue(check_mate(case.port("accessory_face"), housing.port("case_face")).ok())
+        report = check_mate(case.port("accessory_face"), housing.port("case_face"))
+        self.assertTrue(report.ok())
+        self.assertTrue(report.hole_count_matches)
+        self.assertAlmostEqual(report.worst_hole_mm, 0.0, places=6)  # the bolt circles register
         self.assertTrue(housing.placement.is_close(P.accessory_housing().placement))  # as built: no move
 
     def test_crankcase_face_carries_the_housing_bolts(self) -> None:
@@ -73,7 +77,7 @@ class PortPilotTest(unittest.TestCase):
                 if path in allowed:
                     continue
                 text = path.read_text(encoding="utf-8")
-                if "MAGNETO_MOUNTS_YZC" in text:
+                if "MAGNETO_MOUNTS_YZC" in text or "X_ACCESSORY_BACK - 78.2" in text:
                     offenders.append(str(path.relative_to(repo)))
         self.assertEqual(offenders, [])
 

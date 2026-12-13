@@ -39,7 +39,7 @@ def ignition_pickup(number, upper):
     bank = I.CYLINDERS[number].bank_sign
     magneto_side = bank if upper else -bank
     y, z, _ = P.magneto_mounts_yzc()[0 if magneto_side > 0 else 1]
-    return bd.Vector(I.X_ACCESSORY_BACK - 78.2, y + (8 if number < 3 else -8), z + (9 if upper else -9))
+    return bd.Vector(P.magneto_tower_x(), y + (8 if number < 3 else -8), z + (9 if upper else -9))
 
 
 def build_accessory_envelopes():
