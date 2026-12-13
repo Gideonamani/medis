@@ -35,6 +35,7 @@ from engines.lycoming_o320_d2j import interfaces as I
 MAGNETO_PAD_STANDOFF = 7.08
 MAGNETO_STUD_PCD = 86.0  # two studs 43 mm from the register centre, at the register clock +-90 deg
 MAGNETO_STUD_D = 7.2
+MAGNETO_TOWER_AFT_OF_PAD = 78.2 - MAGNETO_PAD_STANDOFF  # towers sit 78.2 mm aft of X_ACCESSORY_BACK
 
 _AFT = (-1.0, 0.0, 0.0)
 _FWD = (1.0, 0.0, 0.0)
@@ -96,7 +97,10 @@ def crankcase() -> Part:
 def accessory_housing() -> Part:
     """The 21A21533-05 housing in its own coordinates (world, when seated on the crankcase as built)."""
     dy, dz = _params.magneto_register_offset
-    case_face = Port("case_face", Frame((I.X_CRANKCASE_REAR, 0.0, 0.0), _FWD, _UP), kind="flange")
+    # Facing forward, local (u, v) is (world z, -world y): the same holes as the crankcase face, seen from the
+    # other side, so check_mate can compare the bolt circles.
+    case_bolts = BoltPattern(tuple((z, -y) for y, z in I.ACCESSORY_CASE_BOLT_YZ), I.REAR_CASTING_BOLT_CLEARANCE)
+    case_face = Port("case_face", Frame((I.X_CRANKCASE_REAR, 0.0, 0.0), _FWD, _UP), kind="flange", bolts=case_bolts)
     pads = []
     for (y, z, clock), side in zip(I.MAGNETO_MOUNTS_YZC, ("left", "right"), strict=True):
         frame = Frame((I.X_ACCESSORY_BACK - MAGNETO_PAD_STANDOFF, y + dy, z + dz), _AFT, _clock_axis(clock))
@@ -135,6 +139,11 @@ def magneto_mounts_yzc() -> tuple[tuple[float, float, float], ...]:
 def magneto_pad_x() -> float:
     """World X of the magneto pad face."""
     return magneto_pad("left").frame.origin[0]
+
+
+def magneto_tower_x() -> float:
+    """World X of the magneto distributor towers, where the harness leads leave: 71.12 mm aft of the pad face."""
+    return magneto_pad_x() - MAGNETO_TOWER_AFT_OF_PAD
 
 
 def register_shift(index: int) -> tuple[float, float]:
