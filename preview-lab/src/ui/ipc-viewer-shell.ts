@@ -1168,28 +1168,46 @@ export class IpcViewerShell {
 
     const select = this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]');
     if (select) {
+      const ATA_LABELS: Record<string, string> = {
+        '24-20': 'ATA 24-20 · AC Generation (Alternator)',
+        '72-20': 'ATA 72-20 · Power Section',
+        '72-30': 'ATA 72-30 · Cylinder Section',
+        '72-50': 'ATA 72-50 · Lubrication & Induction',
+        '72-60': 'ATA 72-60 · Accessory Drives',
+        '73-10': 'ATA 73-10 · Fuel & Carburetor',
+        '74-20': 'ATA 74-20 · Ignition Distribution',
+        '80-10': 'ATA 80-10 · Cranking (Starter)',
+      };
       const individual = this.figures.filter((f) => (f.viewType ?? 'individual') === 'individual');
       const combined = this.figures.filter((f) => f.viewType === 'combined');
-      const renderOpt = (f: IpcFigureV1): string => {
+      const renderOpt = (f: IpcFigureV1, includeAta = false): string => {
         const modeled = f.items.filter((i) => i.modeled).length;
         const missing = f.items.length - modeled;
         const cov = missing > 0 ? `[${modeled}/${f.items.length} · ${missing} missing]` : `[${modeled}/${f.items.length}]`;
+        const prefix = includeAta ? `ATA ${escapeHtml(f.ataSection)} · ` : '';
         return `<option value="${escapeHtml(f.figureId)}" ${
           f.figureId === this.figure.figureId ? 'selected' : ''
-        }>ATA ${escapeHtml(f.ataSection)} · ${escapeHtml(f.title)} ${cov}</option>`;
+        }>${prefix}${escapeHtml(f.title)} ${cov}</option>`;
       };
       const groups: string[] = [];
-      if (individual.length > 0) {
+      const byAta = new Map<string, IpcFigureV1[]>();
+      for (const f of individual) {
+        const bucket = byAta.get(f.ataSection);
+        if (bucket) bucket.push(f);
+        else byAta.set(f.ataSection, [f]);
+      }
+      for (const [ata, list] of byAta.entries()) {
+        const label = ATA_LABELS[ata] ?? `ATA ${ata}`;
         groups.push(
-          `<optgroup label="Individual PC-O-320-D2J Figures (${individual.length})">${individual
-            .map(renderOpt)
+          `<optgroup label="${escapeHtml(label)} (${list.length})">${list
+            .map((f) => renderOpt(f, false))
             .join('')}</optgroup>`
         );
       }
       if (combined.length > 0) {
         groups.push(
           `<optgroup label="Combined System Views (${combined.length})">${combined
-            .map(renderOpt)
+            .map((f) => renderOpt(f, true))
             .join('')}</optgroup>`
         );
       }

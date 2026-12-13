@@ -1,0 +1,316 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig05-idlers-tach-camshaft",
+  "ataSection": "72-20",
+  "viewType": "individual",
+  "title": "Figure 5 — Crankshaft Idler Gears, Tachometer Drive and Camshaft",
+  "subtitle": "ATA 72-20 (pp. 8–9) · 6/9 Modeled (17 GLB Solids)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 5 (Crankshaft Idler Gears, Tachometer Drive and Camshaft, pp. 8–9). Models the LW-18840 camshaft with 30T gear & bolts, both 29T idler gears & bushings, idler shafts, drilled bolts, slotted shear nut, and tachometer drive shaft.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 5 (pp. 8–9).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines",
+    "section": "72-20 Power Section",
+    "figure": "Figure 5",
+    "pages": "pp. 8–9",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-20",
+        "figure": "Figure 5",
+        "title": "Crankshaft Idler Gears, Tachometer Drive and Camshaft",
+        "diagramPage": 8,
+        "partsListPage": 9
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.88,
+      0.28,
+      0.42
+    ],
+    "target": [
+      -0.34,
+      0.01,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.78,
+    "notes": "Aft-starboard 3/4 orthographic view highlighting the rear idler gear train, tachometer drive shaft, and camshaft gear."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "Valvetrain__idler_gear_UL_75072_29T",
+    "Valvetrain__idler_bushing_77309_UL_75072",
+    "Valvetrain__idler_gear_LR_74996_29T",
+    "Valvetrain__idler_bushing_77309_LR_74996",
+    "Valvetrain__tachometer_drive_shaft_76121",
+    "Valvetrain__idler_shaft_LW13796_UL_75072",
+    "Valvetrain__idler_shaft_LW13796_LR_74996",
+    "Valvetrain__idler_shaft_bolt_LW31H_UL_75072_2",
+    "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1",
+    "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2",
+    "Valvetrain__idler_stud_nut_STD2168_UL_75072",
+    "Valvetrain__camshaft_LW18840",
+    "Valvetrain__camshaft_gear_LW18840_30T",
+    "Valvetrain__cam_gear_bolt_1",
+    "Valvetrain__cam_gear_bolt_2",
+    "Valvetrain__cam_gear_bolt_3",
+    "Valvetrain__cam_gear_bolt_4"
+  ],
+  "contextParts": [
+    "crankshaft_forging_75008",
+    "Crankshaft__rear_timing_gear_13S19646"
+  ],
+  "explodeOffsets": {
+    "Valvetrain__camshaft_LW18840": [
+      0.02,
+      0.035,
+      0
+    ],
+    "Valvetrain__camshaft_gear_LW18840_30T": [
+      -0.045,
+      0.035,
+      0
+    ],
+    "Valvetrain__cam_gear_bolt_1": [
+      -0.095,
+      0.035,
+      0
+    ],
+    "Valvetrain__cam_gear_bolt_2": [
+      -0.095,
+      0.035,
+      0
+    ],
+    "Valvetrain__cam_gear_bolt_3": [
+      -0.095,
+      0.035,
+      0
+    ],
+    "Valvetrain__cam_gear_bolt_4": [
+      -0.095,
+      0.035,
+      0
+    ],
+    "Valvetrain__idler_shaft_LW13796_UL_75072": [
+      -0.02,
+      0.02,
+      -0.025
+    ],
+    "Valvetrain__idler_bushing_77309_UL_75072": [
+      -0.06,
+      0.02,
+      -0.025
+    ],
+    "Valvetrain__idler_gear_UL_75072_29T": [
+      -0.085,
+      0.02,
+      -0.025
+    ],
+    "Valvetrain__idler_stud_nut_STD2168_UL_75072": [
+      -0.14,
+      0.02,
+      -0.025
+    ],
+    "Valvetrain__idler_shaft_bolt_LW31H_UL_75072_2": [
+      -0.14,
+      0.02,
+      -0.025
+    ],
+    "Valvetrain__idler_shaft_LW13796_LR_74996": [
+      -0.02,
+      -0.025,
+      0.025
+    ],
+    "Valvetrain__idler_bushing_77309_LR_74996": [
+      -0.06,
+      -0.025,
+      0.025
+    ],
+    "Valvetrain__idler_gear_LR_74996_29T": [
+      -0.085,
+      -0.025,
+      0.025
+    ],
+    "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1": [
+      -0.14,
+      -0.025,
+      0.025
+    ],
+    "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2": [
+      -0.14,
+      -0.025,
+      0.025
+    ],
+    "Valvetrain__tachometer_drive_shaft_76121": [
+      -0.145,
+      0.035,
+      0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig5-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 5-1",
+      "partNumber": "74996",
+      "nomenclature": "GEAR ASSEMBLY, Crankshaft idler, plain",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "modeledOccurrences": 2,
+      "glbNodeIds": [
+        "Valvetrain__idler_gear_UL_75072_29T",
+        "Valvetrain__idler_bushing_77309_UL_75072",
+        "Valvetrain__idler_gear_LR_74996_29T",
+        "Valvetrain__idler_bushing_77309_LR_74996"
+      ],
+      "calloutAnchorNodeId": "Valvetrain__idler_gear_LR_74996_29T",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Two 29T idler gear assemblies (upper-left & lower-right) with pressed 77309 bronze bushings."
+    },
+    {
+      "id": "fig5-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 5-2",
+      "partNumber": "76121",
+      "nomenclature": "SHAFT ASSEMBLY, Tachometer",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Valvetrain__tachometer_drive_shaft_76121"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 5-3",
+      "partNumber": "LW-18667",
+      "nomenclature": "PIN, 3/16 diameter x 2-11/32 long",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 5-4",
+      "partNumber": "STD-2231",
+      "nomenclature": "RING, Internal retaining (13/16)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 5-5",
+      "partNumber": "LW-13796",
+      "nomenclature": "SHAFT, Crankshaft idler gear",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "modeledOccurrences": 2,
+      "glbNodeIds": [
+        "Valvetrain__idler_shaft_LW13796_UL_75072",
+        "Valvetrain__idler_shaft_LW13796_LR_74996"
+      ],
+      "calloutAnchorNodeId": "Valvetrain__idler_shaft_LW13796_LR_74996",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 5-6",
+      "partNumber": "LW-31H0.88",
+      "nomenclature": "BOLT, 5/16-18 x 7/8 long, hex. head, drilled",
+      "indent": 0,
+      "qtyPerAssy": 3,
+      "modeledOccurrences": 3,
+      "glbNodeIds": [
+        "Valvetrain__idler_shaft_bolt_LW31H_UL_75072_2",
+        "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1",
+        "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2"
+      ],
+      "calloutAnchorNodeId": "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 5-7",
+      "partNumber": "STD-2168",
+      "nomenclature": "NUT, 5/16-18 NC-3 slotted shear",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Valvetrain__idler_stud_nut_STD2168_UL_75072"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig5-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 5-8",
+      "partNumber": "LW-18840",
+      "nomenclature": "CAMSHAFT ASSEMBLY (FT)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "Valvetrain__camshaft_LW18840",
+        "Valvetrain__camshaft_gear_LW18840_30T",
+        "Valvetrain__cam_gear_bolt_1",
+        "Valvetrain__cam_gear_bolt_2",
+        "Valvetrain__cam_gear_bolt_3",
+        "Valvetrain__cam_gear_bolt_4"
+      ],
+      "calloutAnchorNodeId": "Valvetrain__camshaft_LW18840",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Flat-tappet camshaft LW-18840 modeled with separate 30T gear and 4 retaining bolts exploded aft for visual clarity (roller-tappet 15M23452 is alternate)."
+    },
+    {
+      "id": "fig5-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 5-9",
+      "partNumber": "76118",
+      "nomenclature": "SPACER, Tachometer shaft centering",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}
