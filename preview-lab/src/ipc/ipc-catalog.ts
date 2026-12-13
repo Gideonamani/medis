@@ -1,9 +1,25 @@
+import fig07ConnectingRods from '../../../engines/lycoming_o320_d2j/ipc/figures/fig07-connecting-rods-pistons-rings.json';
+import fig08CylinderAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig08-cylinder-assembly.json';
+import fig09ValveAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig09-valve-assembly.json';
+import fig10CylinderRelated from '../../../engines/lycoming_o320_d2j/ipc/figures/fig10-cylinder-related-parts.json';
+import fig12IntakePipes from '../../../engines/lycoming_o320_d2j/ipc/figures/fig12-intake-pipes.json';
+import fig14OilSump from '../../../engines/lycoming_o320_d2j/ipc/figures/fig14-oil-sump-suction-screen.json';
+import fig20Carburetor from '../../../engines/lycoming_o320_d2j/ipc/figures/fig20-carburetor-assembly.json';
 import cylinderPistonValve from '../../../engines/lycoming_o320_d2j/ipc/figures/cylinder-piston-valve.json';
 import oilSumpCarburetorInduction from '../../../engines/lycoming_o320_d2j/ipc/figures/oil-sump-carburetor-induction.json';
 import type { IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../state/scene-serializer.ts';
 
 const ALL_IPC_FIGURES: IpcFigureV1[] = [
+  // Individual 1:1 PC-O-320-D2J figures (ordered by ATA figure number)
+  fig07ConnectingRods as unknown as IpcFigureV1,
+  fig08CylinderAssembly as unknown as IpcFigureV1,
+  fig09ValveAssembly as unknown as IpcFigureV1,
+  fig10CylinderRelated as unknown as IpcFigureV1,
+  fig12IntakePipes as unknown as IpcFigureV1,
+  fig14OilSump as unknown as IpcFigureV1,
+  fig20Carburetor as unknown as IpcFigureV1,
+  // Combined multi-figure system views
   cylinderPistonValve as unknown as IpcFigureV1,
   oilSumpCarburetorInduction as unknown as IpcFigureV1,
 ];
@@ -30,7 +46,7 @@ export function hasIpcForEngine(engineId: string): boolean {
 }
 
 /**
- * Parses deep-link IPC query parameters (`?item=4&explode=0.85&style=technical&callouts=1&context=0`)
+ * Parses deep-link IPC query parameters (`?item=4&explode=0.85&style=technical&callouts=1&leaders=1&context=0`)
  * alongside optional `medis.scene-state/v1` camera parameters (`cam`, `proj`).
  */
 export function parseIpcQueryParams(engineId: string, params: URLSearchParams): IpcQueryState {

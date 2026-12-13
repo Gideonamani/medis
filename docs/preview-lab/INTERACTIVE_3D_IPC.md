@@ -88,6 +88,28 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 | **`.loading-overlay.hidden` lacked `display: none` in `styles.css`**, causing the blurred overlay to intercept pointer events after GLB load. | `measured` (Playwright click timeout on `[data-ipc-toggle-style]`). | Always pair state-toggled overlays with explicit `display: none !important; pointer-events: none !important;` rules and verify real pointer clicks in headless browser QA—not just DOM presence. | Automated Playwright click tests on stage toolbar buttons after loading overlay hides. |
 | **Synchronous callout projection on `switchFigure()`** prevented a 1-frame empty callout state immediately after switching figures. | `measured` (Playwright evaluation right after `[data-ipc-next]` click). | Call `updateCalloutPositions()` synchronously at the end of `switchFigure()` in addition to the `SceneManager.onRender` hook. | Playwright assertion verifying `visible_balloons` and `.ipc-leader-line` counts match immediately after figure switch. |
 | **Systematic Drive QA archiving + design doc missed on initial PR open** and added in follow-up commits. | `documented` (`AGENTS.md` Principle 5 & Design Reflection). | Before opening any feature PR with visual QA renders, archive renders + summary PDF to `MEDIS/Working/<YYYY-MM-DD> <Task>/`, add a short design reflection in `docs/`, and link Drive IDs in the initial PR description. | Checklist item before `gh pr create`. |
+| **Per-frame `Box3.expandByObject` + `svg.innerHTML` caused orbit lag** and unordered radial repulsion let leader lines cross during rotation. | `measured` (live user testing + `leader-layout.test.mjs`). | Pre-cache local mesh bounding-box centroids once on GLB load (`partLocalCenters`), pool persistent SVG `<g>/<polyline>/<circle>` elements (`leaderSvgPool`), and sort anchors strictly by clockwise perimeter arc-length (`preview-lab/src/ipc/leader-layout.ts`) with smooth damping during live 3D rotation. | `preview-lab/tests/leader-layout.test.mjs` asserts zero intersecting rays + safe viewport bounds. |
+| **Mobile Technical Line divergence vs. PC** caused by `q=next` (`aa: false`, `still: true`) running `StillRefiner` temporal jitter on 1px WebGL `EdgesGeometry` lines + `inverseAcesFilmic([1,1,1])` + wide `±40×` ortho clip planes. | `measured` (mobile testing vs. desktop + `still-refiner.ts` & `flags.ts` audit). | Suspend `StillRefiner` (`SceneManager.setRefinerSuspended(true)`) in Technical Line mode, tighten orthographic `near`/`far` planes to figure distance, use `polygonOffset (2, 2)`, and render on ACES-safe `#f8fafc` paper. | Headless Chromium mobile QA (`390×844`, `has_touch=True`) on `?style=technical`. |
+
+---
+
+## 5. Phase 1.5 Polish & Individual Figures Update (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Polish and Individual Figures`](https://drive.google.com/drive/folders/1DDQLX9q69Y38lWCId5Tirm6oTEqrI9vZ) (`1DDQLX9q69Y38lWCId5Tirm6oTEqrI9vZ`)
+  - PDF Report: [`MEDIS_O320_D2J_3D_IPC_Polish_and_Individual_Figures_Report.pdf`](https://drive.google.com/file/d/1_OLianaHIdrpunTPMFspZmsi8mb3wXwY/view) (`1_OLianaHIdrpunTPMFspZmsi8mb3wXwY`)
+  - Renders (`1lZwd2lPxSMa0vKq2TFqWys_jJVVj-zHJ`): `v2_desktop_combined_tech_ring.png` (`1sWYXrxbzS_xIoMgXvgVModrsxFk67axk`), `v2_desktop_fig08_tech.png` (`1eDU-CZx4UtL5CA0j81U2AKAP6zOfufMO`), `v2_desktop_fig08_fullwidth.png` (`1nA8OoYCgzMg6flcUl7pfj3bKEHiE49TI`), `v2_mobile_fig14_technical.png` (`1QvE-15VSoAdB2H69mgnOxhzwudaHuLHl`)
+- **7 Individual `PC-O-320-D2J` Figure Manifests (`viewType: "individual"`)** added alongside the 2 combined views, grouped via `<optgroup>` with modeled/missing coverage badges:
+  - `fig07-connecting-rods-pistons-rings` (10/10 modeled)
+  - `fig08-cylinder-assembly` (10/16 modeled · 6 catalog-only)
+  - `fig09-valve-assembly` (16/21 modeled · 5 catalog-only, including Cylinder #1 hydraulic lifter plungers & pushrod sockets)
+  - `fig10-cylinder-related-parts` (9/12 modeled · 3 catalog-only)
+  - `fig12-intake-pipes` (6/8 modeled · 2 catalog-only)
+  - `fig14-oil-sump-suction-screen` (8/15 modeled · 7 catalog-only)
+  - `fig20-carburetor-assembly` (2/5 modeled · 3 catalog-only)
+- **Pan / Drag & Full-Width Controls:**
+  - Desktop panning via **Middle-mouse drag** (`THREE.MOUSE.PAN`), **Right-mouse drag**, and **`Shift + Left-Drag`**; touch panning via **two-finger drag**.
+  - Desktop **Hide Table / Show Table** top-bar button (+ `T` keyboard shortcut) expanding the 3D IPC canvas to full viewport width.
+
 
 ## PR #36 review fixes
 

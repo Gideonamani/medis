@@ -114,8 +114,8 @@ export class SelectionVisualManager {
               roughness: 0.92,
               metalness: 0.0,
               polygonOffset: true,
-              polygonOffsetFactor: 1,
-              polygonOffsetUnits: 1,
+              polygonOffsetFactor: 2,
+              polygonOffsetUnits: 2,
             });
           } else {
             clone = base.clone();

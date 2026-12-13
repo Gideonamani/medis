@@ -1,0 +1,151 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig20-carburetor-assembly",
+  "ataSection": "73-10",
+  "viewType": "individual",
+  "title": "Figure 20 — Carburetor Assembly",
+  "subtitle": "ATA 73-10 (pp. 38–39) · MA-4SPA / LVC-5-4PA (AV 10-5217)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 20 (Carburetor Assembly, pp. 38–39). Shows carburetor gasket (1) and 7-solid MA-4SPA carburetor assembly (2), with attaching washers and nuts (3–5) explicitly flagged catalog-only.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 73-10 Fig. 20 (pp. 38–39).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines (Wide Cylinder Flange)",
+    "section": "73-10 Fuel Distribution",
+    "figure": "Figure 20",
+    "pages": "pp. 38–39",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "73-10",
+        "figure": "Figure 20",
+        "title": "Carburetor Assembly",
+        "diagramPage": 38,
+        "partsListPage": 39
+      }
+    ]
+  },
+  "figureScope": {
+    "stationScale": 1,
+    "label": "Full-engine assembly (1:1 installed quantities)"
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [-0.68, -0.18, 0.28],
+    "target": [-0.405, -0.32, 0.0],
+    "up": [0, 1, 0],
+    "zoom": 1.45,
+    "notes": "Matches PC-O-320-D2J Fig. 20 orthographic 3/4 isometric view looking down at the carburetor mounting flange and gasket."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "66224_Carburetor_gasket",
+    "10-5217_updraft_air_body",
+    "10-5217_throttle_butterfly",
+    "10-5217_float_chamber",
+    "10-5217_fuel_inlet_fitting",
+    "10-5217_bowl_drain_plug",
+    "10-5217_throttle_control_lever",
+    "10-5217_mixture_control_lever"
+  ],
+  "contextParts": [
+    "LW-10828_Oil_sump_casting",
+    "31C-15_Carb_stud_1",
+    "31C-15_Carb_stud_2",
+    "31C-15_Carb_stud_3",
+    "31C-15_Carb_stud_4"
+  ],
+  "explodeOffsets": {
+    "66224_Carburetor_gasket": [0, 0.055, 0],
+    "10-5217_updraft_air_body": [0, -0.02, 0],
+    "10-5217_throttle_butterfly": [0, -0.02, 0],
+    "10-5217_float_chamber": [0, -0.02, 0],
+    "10-5217_fuel_inlet_fitting": [0, -0.02, 0],
+    "10-5217_bowl_drain_plug": [0, -0.02, 0],
+    "10-5217_throttle_control_lever": [0, -0.02, 0],
+    "10-5217_mixture_control_lever": [0, -0.02, 0]
+  },
+  "items": [
+    {
+      "id": "fig20-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 20-1",
+      "partNumber": "66224",
+      "nomenclature": "GASKET, Carburetor",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": ["66224_Carburetor_gasket"],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig20-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 20-2",
+      "partNumber": "61B26214",
+      "nomenclature": "CARBURETOR, LVC-5-4PA, V AV 10-5217 (MA-4SPA)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "10-5217_updraft_air_body",
+        "10-5217_throttle_butterfly",
+        "10-5217_float_chamber",
+        "10-5217_fuel_inlet_fitting",
+        "10-5217_bowl_drain_plug",
+        "10-5217_throttle_control_lever",
+        "10-5217_mixture_control_lever"
+      ],
+      "calloutAnchorNodeId": "10-5217_updraft_air_body",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Vendor Prime Manufacturer assembly (Code V) modeled as 7 sub-solids."
+    },
+    {
+      "id": "fig20-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 20-3",
+      "partNumber": "STD-35",
+      "nomenclature": "WASHER, 5/16 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Catalog-only carburetor attaching hardware."
+    },
+    {
+      "id": "fig20-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 20-4",
+      "partNumber": "STD-475",
+      "nomenclature": "WASHER, 5/16 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Catalog-only carburetor attaching hardware."
+    },
+    {
+      "id": "fig20-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 20-5",
+      "partNumber": "STD-1410",
+      "nomenclature": "NUT, 5/16-18 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Catalog-only carburetor attaching hardware."
+    }
+  ]
+}

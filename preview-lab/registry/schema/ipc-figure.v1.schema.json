@@ -38,6 +38,11 @@
       "minLength": 1,
       "description": "ATA-100 chapter-section code(s), e.g. '72-30' or '72-50 / 73-10 / 72-30'."
     },
+    "viewType": {
+      "enum": ["individual", "combined"],
+      "default": "individual",
+      "description": "Whether this manifest corresponds 1:1 to a single printed IPC figure ('individual') or consolidates multiple related figures into a system view ('combined')."
+    },
     "title": { "type": "string", "minLength": 1 },
     "subtitle": { "type": "string" },
     "summary": { "type": "string" },

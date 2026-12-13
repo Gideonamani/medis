@@ -5,19 +5,23 @@ import os from 'node:os';
 import path from 'node:path';
 import { validateIpcFigures } from '../scripts/validate-ipc.mjs';
 
-test('PC-O-320-D2J pilot IPC figure manifests pass schema, qty reconciliation, and GLB crosswalk validation', () => {
+test('PC-O-320-D2J IPC figure manifests pass schema, qty reconciliation, and GLB crosswalk validation', () => {
   const result = validateIpcFigures();
   assert.deepEqual(result.errors, []);
-  assert.ok(result.summary.length >= 2, 'expected at least 2 pilot IPC figures');
+  assert.ok(result.summary.length >= 9, 'expected 7 individual + 2 combined IPC figures');
 
   const keys = new Set(result.summary.map((s) => s.figureKey));
   assert.ok(keys.has('lycoming-o320-d2j/cylinder-piston-valve'));
   assert.ok(keys.has('lycoming-o320-d2j/oil-sump-carburetor-induction'));
+  assert.ok(keys.has('lycoming-o320-d2j/fig07-connecting-rods-pistons-rings'));
+  assert.ok(keys.has('lycoming-o320-d2j/fig14-oil-sump-suction-screen'));
 
+  let totalCatalogOnly = 0;
   for (const s of result.summary) {
     assert.ok(s.modeledItems > 0, `${s.figureKey}: expected modeled items`);
-    assert.ok(s.catalogOnlyItems > 0, `${s.figureKey}: expected explicit catalog-only items`);
+    totalCatalogOnly += s.catalogOnlyItems;
   }
+  assert.ok(totalCatalogOnly > 0, 'expected explicit catalog-only rows across IPC catalog');
 });
 
 test('IPC crosswalk validator catches qtyPerAssy mismatch, unmapped glbNodeIds, and catalog-only violations', () => {

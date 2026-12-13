@@ -4,6 +4,7 @@
   "engineId": "lycoming-o320-d2j",
   "figureId": "cylinder-piston-valve",
   "ataSection": "72-30",
+  "viewType": "combined",
   "title": "Cylinder, Piston & Valve Assembly",
   "subtitle": "Wide-Deck Nitrided Cylinder, Piston/Connecting Rod & Valvetrain (Station #1 Representative)",
   "summary": "Consolidated interactive 3D IPC figure covering Lycoming O-320-D2J ATA 72-30 Figures 7, 8, 9, and 10 on Cylinder #1 (starboard forward, 1 of 4 identical stations). Explodes along the printed manual axes so piston, rings, valves, springs, keepers, rockers, pushrods, and rocker box hardware can be inspected without visual clutter.",
