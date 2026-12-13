@@ -55,6 +55,12 @@ This repository is public. It continues the private [lycoming-io320-ttc](https:/
    - Trace both sides of the interface to the installed assembly. Verify that the test fixture, cached geometry and exports represent that revision and configuration. Check recent merges for superseded definitions and compare the dedicated installed check on the same revision when available.
    - Keep historical fixtures explicitly opt-in and label their results separately. If sources disagree or applicability cannot be established, mark the finding unresolved and reconcile the evidence before changing geometry. Preserve the comparison and its disposition in the dossier.
 
+8. **Keep every published Preview Lab model synchronized with validated geometry**
+   - After engineering CI passes for a geometry change on `main`, automatically identify every affected preview, including assemblies that consume shared parts. If dependency coverage is uncertain, rebuild all potentially affected models.
+   - Build each complete preview and its matching contract from the tested commit. Reopen the exported model, render its thumbnail, and validate the geometry, viewer, thumbnail and any clips under the existing QA rules. Preserve evidence classifications and release status.
+   - Archive a new version in Drive, verify SHA-256 hashes, and record the source commit, Drive IDs and hashes in the manifest and Preview Lab registry. Publish the matching assets together and verify the deployed library card and viewer. Prevent older runs from overwriting newer revisions.
+   - Track preview publication separately from engineering CI. If automation is unavailable, fails or awaits review, keep the last verified preview, report the stale revision and pending step, and complete the same checks before publishing. A green engineering build alone does not establish preview freshness.
+
 ## Working with several agents (cloud only)
 
 Claude Code, OpenAI Codex and Google Antigravity all work on this repository, each in its own cloud container. Nothing lives on a local machine, and a container is thrown away after its session: anything left only there is lost.
