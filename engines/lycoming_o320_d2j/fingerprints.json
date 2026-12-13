@@ -568,9 +568,8 @@
  "engine_oil_filter_spin_on_canister": {"area": 83459.5143, "box": [-758.1, -47.117, 7.883, -633.18, 47.117, 102.117], "centroid": [-702.9474, -0.0, 55.0], "solids": 1, "volume": 33289.3395},
  "engine_oil_filter_spin_on_canister_base_seam": {"area": 5036.9004, "box": [-633.18, -47.117, 7.883, -626.68, 47.117, 102.117], "centroid": [-629.93, -0.0, 55.0], "solids": 1, "volume": 5266.2759},
  "engine_oil_filter_spin_on_canister_label_aerospace": {"area": 100.3405, "box": [-697.0126, 45.5293, 42.3013, -693.8038, 47.417, 67.6357], "centroid": [-695.4327, 46.7604, 55.0128], "solids": 9, "volume": 5.925},
+ "engine_oil_filter_spin_on_canister_label_black_ink": {"area": 3585.3747, "box": [-718.9504, 37.135, 26.0, -662.6314, 47.267, 84.0], "centroid": [-700.1151, 44.7538, 55.051], "solids": 53, "volume": 260.5108},
  "engine_oil_filter_spin_on_canister_label_champion": {"area": 243.3688, "box": [-708.6856, 43.4812, 36.1576, -703.1848, 47.567, 73.9144], "centroid": [-705.9931, 46.1583, 54.5075], "solids": 8, "volume": 15.7841},
- "engine_oil_filter_spin_on_canister_label_oval": {"area": 3294.2676, "box": [-718.9504, 37.135, 26.0, -684.9504, 47.267, 84.0], "centroid": [-701.9501, 44.7061, 54.9995], "solids": 1, "volume": 245.2234},
- "engine_oil_filter_spin_on_canister_label_print": {"area": 291.107, "box": [-676.718, 39.4271, 29.3032, -662.6314, 47.267, 80.7976], "centroid": [-670.6789, 45.52, 55.8772], "solids": 52, "volume": 15.2875},
  "engine_oil_filter_spin_on_canister_label_red_box": {"area": 883.1003, "box": [-710.4004, 42.8272, 35.0, -699.9004, 47.417, 75.0], "centroid": [-705.1504, 45.8552, 55.0], "solids": 1, "volume": 65.0427},
  "engine_oil_filter_spin_on_canister_tab_plate": {"area": 2878.245, "box": [-759.3, -19.0, 23.5, -758.1, 19.0, 86.5], "centroid": [-758.7, 0.0, 55.0], "solids": 1, "volume": 1594.6465},
  "oil_filter_housing_transition": {"area": 15412.1314, "box": [-579.68, -38.0, 16.0, -561.73, 38.0, 94.0], "centroid": [-572.9689, 1.4021, 53.7977], "solids": 1, "volume": 53362.1785}
