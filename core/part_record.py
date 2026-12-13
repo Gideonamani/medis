@@ -6,13 +6,14 @@ model asks before reusing the part: what is it (part number, ATA chapter), which
 
 Versions are semantic, and the rule is about interfaces, not looks:
 
-* **major**: a published port or anchor moved, turned, was renamed or removed (the interface hash changed);
-* **minor**: geometry changed inside the part's interfaces, or a port was added;
+* **major**: a published port, anchor or envelope moved, turned, changed its bolts or size, was renamed or removed;
+* **minor**: a new port, anchor or envelope was added (nobody reads it yet), or geometry changed inside the interfaces;
 * **patch**: colour, label, documentation.
 
-The interface hash is computed from the part's ICD (`core.icd`), so it changes exactly when a port, anchor or envelope
-does. A record whose part publishes ports names the builder (`"source": "package.module:function"`, returning a
-`core.part.Part`); `scripts/check_part_versions.py` rebuilds the ICD, compares the hash and enforces the major-bump
+The record keeps one short hash per published interface (`interfaces`) and one over all of them (`interface_hash`),
+computed from the part's ICD (`core.icd`). Comparing the per-interface hashes tells an addition (minor) from a change
+or removal (major). A record whose part publishes ports names the builder (`"source": "package.module:function"`,
+returning a `core.part.Part`); `scripts/check_part_versions.py` rebuilds the ICD, compares the hashes and enforces the
 rule. A consumer declares `"requires": {"<record name>": "^1"}`; when a part's major goes up, every consumer whose range
 no longer matches is listed so it gets a look.
 
@@ -40,7 +41,8 @@ _SOURCE = re.compile(r"^[A-Za-z_][\w.]*:[A-Za-z_]\w*$")
 _HASH = re.compile(r"^sha256:[0-9a-f]{16}$")
 
 KEYS = {"schema", "name", "title", "part_number", "version", "ata", "effectivity", "source", "interface_hash",
-        "history", "requires", "consumes", "notes"}
+        "interfaces", "history", "requires", "consumes", "notes"}
+_ITEM = re.compile(r"^(port|anchor|envelope):[A-Za-z0-9_.\-]+$")
 REQUIRED = ("schema", "name", "title", "version", "ata", "effectivity")
 
 
@@ -118,15 +120,44 @@ def _round(value: Any, places: int) -> Any:
     return value
 
 
-def interface_hash(icd: dict) -> str:
-    """A short fingerprint of an ICD's ports, anchors and envelopes; the part header (number, revision) is left out."""
-    body = {k: icd.get(k, []) for k in ("ports", "anchors", "envelopes")}
-    body = _round(body, HASH_PLACES)
-    for key in ("ports", "anchors", "envelopes"):
-        for item in body[key]:
-            item.pop("source", None)  # evidence notes are documentation, not interface
-    text = json.dumps(body, sort_keys=True, separators=(",", ":"))
+def _short(obj: Any) -> str:
+    text = json.dumps(obj, sort_keys=True, separators=(",", ":"))
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def interface_map(icd: dict) -> dict[str, str]:
+    """One short hash per published interface, keyed 'port:<name>', 'anchor:<name>' or 'envelope:<name>'.
+
+    Positions are rounded to 0.001; the evidence note (`source`) is documentation and is left out.
+    """
+    out = {}
+    for key, kind in (("ports", "port"), ("anchors", "anchor"), ("envelopes", "envelope")):
+        for item in icd.get(key, []):
+            body = {k: v for k, v in _round(item, HASH_PLACES).items() if k != "source"}
+            out[f"{kind}:{item['name']}"] = _short(body)
+    return dict(sorted(out.items()))
+
+
+def interface_hash(icd: dict) -> str:
+    """A short fingerprint over all of an ICD's interfaces; the part header (number, revision) is left out."""
+    return _short(interface_map(icd))
+
+
+def classify(old: dict[str, str], new: dict[str, str]) -> tuple[str, list[str], list[str]]:
+    """('none' | 'added' | 'breaking', names added, names changed or removed) between two interface maps."""
+    added = sorted(set(new) - set(old))
+    broken = sorted(k for k in old if new.get(k) != old[k])
+    return ("breaking" if broken else "added" if added else "none"), added, broken
+
+
+def required_bump(change: str, version: str) -> str:
+    """The lowest version that a change needs, from `version`."""
+    major, minor, _ = parse_version(version)
+    if change == "breaking":
+        return f"{major + 1}.0.0"
+    if change == "added":
+        return f"{major}.{minor + 1}.0"
+    return version
 
 
 # ---------------------------------------------------------------------------------------------------- records
@@ -147,7 +178,8 @@ class PartRecord:
 
     @property
     def requires(self) -> dict[str, str]:
-        return dict(self.data.get("requires", {}))
+        req = self.data.get("requires", {})
+        return dict(req) if isinstance(req, dict) else {}
 
     @property
     def source(self) -> str:
@@ -157,8 +189,9 @@ class PartRecord:
         module, func = self.source.split(":")
         return getattr(importlib.import_module(module), func)()
 
-    def computed_hash(self) -> str:
-        return interface_hash(self.build().icd())
+    def computed(self) -> tuple[str, dict[str, str]]:
+        icd = self.build().icd()
+        return interface_hash(icd), interface_map(icd)
 
 
 def load(path: Path) -> PartRecord:
@@ -199,18 +232,24 @@ def validate(data: dict) -> list[str]:
             problems.append("source must be 'package.module:function'")
         if not _HASH.match(str(data.get("interface_hash", ""))):
             problems.append("a record with a source needs interface_hash 'sha256:<16 hex>'")
+        if not _valid_map(data.get("interfaces")):
+            problems.append("a record with a source needs interfaces {'port:<name>': 'sha256:<16 hex>', ...}")
         history = data.get("history")
         if not (isinstance(history, list) and history):
             problems.append("a record with a source needs a history (one entry per version that changed the hash)")
         else:
             for i, entry in enumerate(history):
-                if set(entry) != {"version", "interface_hash"} or not _SEMVER.match(str(entry.get("version", ""))) \
-                        or not _HASH.match(str(entry.get("interface_hash", ""))):
-                    problems.append(f"history[{i}] must be {{version, interface_hash}}")
-    elif "interface_hash" in data or "history" in data:
-        problems.append("interface_hash and history need a source to compute them from")
+                if not isinstance(entry, dict) or set(entry) != {"version", "interface_hash", "interfaces"} \
+                        or not _SEMVER.match(str(entry.get("version", ""))) \
+                        or not _HASH.match(str(entry.get("interface_hash", ""))) or not _valid_map(entry.get("interfaces")):
+                    problems.append(f"history[{i}] must be {{version, interface_hash, interfaces}}")
+    elif {"interface_hash", "interfaces", "history"} & set(data):
+        problems.append("interface_hash, interfaces and history need a source to compute them from")
     req = data.get("requires", {})
-    if not isinstance(req, dict) or not all(isinstance(v, str) and valid_range(v) for v in req.values()):
+    if not isinstance(req, dict):
+        problems.append("requires must map record names to version ranges such as '^1'")
+        req = {}
+    elif not all(isinstance(v, str) and valid_range(v) for v in req.values()):
         problems.append("requires must map record names to version ranges such as '^1'")
     consumes = data.get("consumes", {})
     if not isinstance(consumes, dict) or not all(
@@ -219,47 +258,64 @@ def validate(data: dict) -> list[str]:
     return problems
 
 
+def _valid_map(m: Any) -> bool:
+    return isinstance(m, dict) and all(_ITEM.match(str(k)) and _HASH.match(str(v)) for k, v in m.items())
+
+
+def _entry_ok(e: Any) -> bool:
+    return isinstance(e, dict) and _SEMVER.match(str(e.get("version", ""))) is not None \
+        and _valid_map(e.get("interfaces"))
+
+
+def version_ok(data: dict) -> bool:
+    return isinstance(data, dict) and _SEMVER.match(str(data.get("version", ""))) is not None
+
+
 def history_problems(data: dict) -> list[str]:
-    """The major-bump rule, checked inside one record: each new interface hash comes with a higher major."""
+    """The version rule, checked inside one record: a changed or removed interface needs a higher major, an added one
+    at least a higher minor, and the record's current hashes are those of its last entry."""
     history = data.get("history") or []
-    problems = []
-    try:
-        versions = [parse_version(e["version"]) for e in history]
-    except (KeyError, ValueError):
+    if not isinstance(history, list) or not all(_entry_ok(e) for e in history):
         return []  # validate() reports the shape
-    for (prev, a), (cur, b) in zip(zip(versions, history), zip(versions[1:], history[1:])):
+    problems = []
+    for a, b in zip(history, history[1:]):
+        prev, cur = parse_version(a["version"]), parse_version(b["version"])
+        change, added, broken = classify(a["interfaces"], b["interfaces"])
         if cur <= prev:
             problems.append(f"history goes backwards: {a['version']} then {b['version']}")
-        elif a["interface_hash"] != b["interface_hash"] and cur[0] <= prev[0]:
-            problems.append(f"the interface changed between {a['version']} and {b['version']} without a major bump")
-        elif a["interface_hash"] == b["interface_hash"] and cur[0] > prev[0]:
-            problems.append(f"{b['version']} bumps major but the interface did not change; drop the entry or use a minor")
+        elif cur < parse_version(required_bump(change, a["version"])):
+            what = f"changed or removed {', '.join(broken)}" if broken else f"added {', '.join(added)}"
+            problems.append(f"{b['version']} {what} but needs at least {required_bump(change, a['version'])}")
+        elif change != "breaking" and cur[0] > prev[0]:
+            problems.append(f"{b['version']} bumps major but no interface changed or went; use a minor")
     if history:
         last = history[-1]
-        if last.get("interface_hash") != data.get("interface_hash"):
-            problems.append("interface_hash must equal the last history entry")
-        try:
-            if parse_version(data.get("version", "")) < parse_version(last.get("version", "")) or \
-                    parse_version(data["version"])[0] != parse_version(last["version"])[0]:
-                problems.append(f"version {data.get('version')} must keep the major of the last history entry "
-                                f"({last.get('version')}) and not be older")
-        except ValueError:
-            pass
+        if last["interfaces"] != data.get("interfaces") or last.get("interface_hash") != data.get("interface_hash"):
+            problems.append("interfaces and interface_hash must equal the last history entry")
+        if version_ok(data):
+            now, then = parse_version(data["version"]), parse_version(last["version"])
+            if now < then or now[0] != then[0]:
+                problems.append(f"version {data['version']} must keep the major of the last history entry "
+                                f"({last['version']}) and not be older")
     return problems
 
 
 def compare_with_base(old: dict, new: dict) -> list[str]:
-    """The major-bump rule against the same record on the base branch."""
-    if not old or "interface_hash" not in old or "interface_hash" not in new:
+    """The version rule against the same record on the base branch."""
+    if not old or not version_ok(old) or not version_ok(new) or "interface_hash" not in old:
         return []
-    try:
-        before, after = parse_version(old["version"]), parse_version(new["version"])
-    except (KeyError, ValueError):
-        return []
-    if old["interface_hash"] != new["interface_hash"] and after[0] <= before[0]:
-        return [f"the interface changed since the base branch ({old['version']} -> {new['version']}): bump the major"]
+    before, after = parse_version(old["version"]), parse_version(new["version"])
     if after < before:
         return [f"version went backwards since the base branch ({old['version']} -> {new['version']})"]
+    if _valid_map(old.get("interfaces")) and _valid_map(new.get("interfaces")):
+        change, added, broken = classify(old["interfaces"], new["interfaces"])
+    else:
+        change, added, broken = ("breaking" if old["interface_hash"] != new.get("interface_hash") else "none"), [], []
+    need = required_bump(change, old["version"])
+    if after < parse_version(need):
+        what = f"changed or removed {', '.join(broken)}" if broken else \
+            f"added {', '.join(added)}" if added else "changed its interfaces"
+        return [f"since the base branch the part {what}: {old['version']} -> {new['version']}, needs at least {need}"]
     return []
 
 
@@ -268,6 +324,7 @@ def consumers_of(records: Iterable[PartRecord], name: str) -> list[PartRecord]:
 
 
 __all__ = [
-    "SCHEMA_ID", "SUFFIX", "PartRecord", "compare_with_base", "consumers_of", "discover", "history_problems",
-    "interface_hash", "load", "parse_version", "satisfies", "valid_range", "validate",
+    "SCHEMA_ID", "SUFFIX", "PartRecord", "classify", "compare_with_base", "consumers_of", "discover",
+    "history_problems", "interface_hash", "interface_map", "load", "parse_version", "required_bump", "satisfies",
+    "valid_range", "validate", "version_ok",
 ]

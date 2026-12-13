@@ -9,11 +9,21 @@
     "Lycoming O-320-D2J"
   ],
   "source": "engines.lycoming_o320_d2j.ports:accessory_housing",
-  "interface_hash": "sha256:cd61e3f2e35ab3ee",
+  "interface_hash": "sha256:97a7c029c446a235",
+  "interfaces": {
+    "port:case_face": "sha256:4425f05102da33f6",
+    "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
+    "port:magneto_pad_right": "sha256:436bb4ff3a4dd369"
+  },
   "history": [
     {
       "version": "1.0.0",
-      "interface_hash": "sha256:cd61e3f2e35ab3ee"
+      "interface_hash": "sha256:97a7c029c446a235",
+      "interfaces": {
+        "port:case_face": "sha256:4425f05102da33f6",
+        "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
+        "port:magneto_pad_right": "sha256:436bb4ff3a4dd369"
+      }
     }
   ],
   "requires": {

@@ -52,13 +52,21 @@ class Hash(unittest.TestCase):
         self.assertNotEqual(R.interface_hash(ICD), R.interface_hash(renamed))
 
 
+A, B, X = ("sha256:" + c * 16 for c in "abc")
+
+
 def record(**changes) -> dict:
-    h = "sha256:" + "a" * 16
     data = {"schema": R.SCHEMA_ID, "name": "p", "title": "P", "version": "1.0.0", "ata": "72-00",
-            "effectivity": ["O-320"], "source": "m:f", "interface_hash": h,
-            "history": [{"version": "1.0.0", "interface_hash": h}]}
+            "effectivity": ["O-320"], "source": "m:f", "interface_hash": X, "interfaces": {"port:pad": A},
+            "history": [{"version": "1.0.0", "interface_hash": X, "interfaces": {"port:pad": A}}]}
     data.update(changes)
     return data
+
+
+def two_step(version: str, interfaces: dict) -> dict:
+    return record(version=version, interfaces=interfaces, history=[
+        {"version": "1.0.0", "interface_hash": X, "interfaces": {"port:pad": A}},
+        {"version": version, "interface_hash": X, "interfaces": interfaces}])
 
 
 class Rules(unittest.TestCase):
@@ -69,21 +77,31 @@ class Rules(unittest.TestCase):
         for word in ("version", "ata", "effectivity", "colour", "requires"):
             self.assertIn(word, problems)
 
-    def test_history_needs_a_major_for_a_new_hash(self):
-        a, b = "sha256:" + "a" * 16, "sha256:" + "b" * 16
-        minor = record(version="1.1.0", interface_hash=b, history=[{"version": "1.0.0", "interface_hash": a},
-                                                                   {"version": "1.1.0", "interface_hash": b}])
-        major = record(version="2.0.1", interface_hash=b, history=[{"version": "1.0.0", "interface_hash": a},
-                                                                   {"version": "2.0.0", "interface_hash": b}])
-        self.assertTrue(any("without a major bump" in p for p in R.history_problems(minor)))
-        self.assertEqual(R.history_problems(major), [])
+    def test_classify(self):
+        self.assertEqual(R.classify({"port:a": A}, {"port:a": A})[0], "none")
+        self.assertEqual(R.classify({"port:a": A}, {"port:a": A, "port:b": B}), ("added", ["port:b"], []))
+        self.assertEqual(R.classify({"port:a": A}, {"port:a": B})[0], "breaking")
+        self.assertEqual(R.classify({"port:a": A, "port:b": B}, {"port:a": A}), ("breaking", [], ["port:b"]))
+
+    def test_a_changed_port_needs_a_major(self):
+        self.assertTrue(any("needs at least 2.0.0" in p for p in R.history_problems(two_step("1.1.0", {"port:pad": B}))))
+        self.assertEqual(R.history_problems(two_step("2.0.0", {"port:pad": B})), [])
+
+    def test_an_added_port_needs_only_a_minor(self):
+        added = {"port:pad": A, "port:new": B}
+        self.assertEqual(R.history_problems(two_step("1.1.0", added)), [])
+        self.assertTrue(any("needs at least 1.1.0" in p for p in R.history_problems(two_step("1.0.1", added))))
+        self.assertTrue(any("use a minor" in p for p in R.history_problems(two_step("2.0.0", added))))
 
     def test_against_the_base_commit(self):
         old = record()
-        sneaky = record(version="1.1.0", interface_hash="sha256:" + "b" * 16)
-        honest = record(version="2.0.0", interface_hash="sha256:" + "b" * 16)
+        sneaky = record(version="1.1.0", interfaces={"port:pad": B})
+        honest = record(version="2.0.0", interfaces={"port:pad": B})
+        added = record(version="1.1.0", interfaces={"port:pad": A, "port:new": B})
         self.assertTrue(R.compare_with_base(old, sneaky))
         self.assertEqual(R.compare_with_base(old, honest), [])
+        self.assertEqual(R.compare_with_base(old, added), [])
+        self.assertTrue(R.compare_with_base(old, record(version="1.0.1", interfaces={"port:pad": A, "port:new": B})))
         self.assertEqual(R.compare_with_base(old, record(version="1.0.1")), [])
 
 
@@ -98,16 +116,29 @@ class Repository(unittest.TestCase):
         records = R.discover(REPO)
         with P.port_params(magneto_register_offset=(0.0, 3.0)):
             problems, _ = C.check(records, base=None)
-            self.assertTrue(any("o320-d2j-accessory-housing changed" in p and "2.0.0" in p for p in problems),
-                            problems)
+            self.assertTrue(any("o320-d2j-accessory-housing changed or removed port:magneto_pad_left" in p
+                                and "Bump to 2.0.0" in p for p in problems), problems)
             housing = next(r for r in records if r.name == "o320-d2j-accessory-housing")
-            new = R.interface_hash(P.accessory_housing().icd())
-            housing.data.update(version="2.0.0", interface_hash=new)
-            housing.data["history"] = housing.data["history"] + [{"version": "2.0.0", "interface_hash": new}]
+            icd = P.accessory_housing().icd()
+            new, new_map = R.interface_hash(icd), R.interface_map(icd)
+            housing.data.update(version="2.0.0", interface_hash=new, interfaces=new_map)
+            housing.data["history"] = housing.data["history"] + [
+                {"version": "2.0.0", "interface_hash": new, "interfaces": new_map}]
             problems, _ = C.check(records, base=None)
         stale = sorted(p.split(":")[0] for p in problems)
         self.assertEqual(len(stale), 3, problems)  # magnetos, harness, blast tubes: each requires ^1
         self.assertTrue(all("now 2.0.0" in p for p in problems), problems)
+
+    def test_malformed_records_are_reported_not_crashed_on(self):
+        records = R.discover(REPO)
+        housing = next(r for r in records if r.name == "o320-d2j-accessory-housing")
+        magnetos = next(r for r in records if r.name == "o320-d2j-magnetos")
+        housing.data["version"] = "1.0"
+        magnetos.data["requires"] = {"o320-d2j-accessory-housing": "one"}
+        problems, _ = C.check(records, base=None)
+        text = " ".join(problems)
+        self.assertIn("version must be MAJOR.MINOR.PATCH", text)
+        self.assertIn("requires must map", text)
 
     def test_consumed_names_must_exist(self):
         records = R.discover(REPO)
