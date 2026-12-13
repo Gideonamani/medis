@@ -10,6 +10,8 @@ python -m components installation lycoming_io320_b1a pc303-bendix --station magn
 python -m components installation lycoming_io320_b1a piper-pa30-9525 --station starter
 python -m components used-in LW-51360-37
 python -m components used-in 4373
+python -m components installation lycoming_o320_d2j cessna-172p-17274010
+python -m components used-in LW-13216
 python -m components callout LW-51360-37 pc303-fig24 48
 python -m components callout LW-51360-37 pc303-fig24 53
 python -m components callout LW-51360-37 pc303-fig24 53 --numbering table
@@ -54,6 +56,8 @@ usage-B assembly.
 | Bendix S-20 S4LN-21, `10-51360-37` | `0.1.0` Figure 24 study and `0.2.0` refined cutaway | Historical PC-303 IO-320-B1A pair, pinned to `0.2.0` |
 | Champion Slick `4373` | `0.1.0` | Lycoming 9525 IO-320-B1A installation for Piper PA-30, with SI 1443T effectivity |
 | Electro `MZ-6222` | Catalog only | Lycoming 9525 lists the 12 V engine supply and ring gear `74414`. Mount, pinion dimensions and CAD are pending. |
+| Champion Slick `4251` | Catalog only | Both stations of the O-320-D2J configuration for Cessna 172P 17274010. The model shows the Slick `4373` exterior there until 4251 geometry is measured. |
+| Champion `CH48111-1` (`LW-13216`) | Catalog only | Oil filter station of the same O-320-D2J configuration. |
 
 The [Drive component library](https://drive.google.com/drive/folders/1J5_LLeApNFfEdbMtzmWl6jMsezOCOHOH) is browsable by category,
 family and part number. The release folders contain indexes into previously

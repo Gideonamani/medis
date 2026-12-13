@@ -1,0 +1,45 @@
+{
+  "engine_id": "lycoming_o320_d2j",
+  "id": "cessna-172p-17274010",
+  "title": "O-320-D2J accessory configuration for Cessna 172P serial 17274010",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-O-320-D2J",
+      "locator": "Figure 19 (oil filter and cooler) and Figure 21 (magnetos)",
+      "url": "https://www.lycoming.com/sites/default/files/attachments/O-320-D2J%2520Parts%2520Catalog%2520PC-O-320-D2J.pdf"
+    },
+    {
+      "publication": "Lycoming 60297-30 O-320 Operator's Manual",
+      "locator": "Section 1, Table 1, O-320-D2J magnetos",
+      "url": "https://drive.google.com/file/d/1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X/view"
+    },
+    {
+      "publication": "Champion Aerospace aircraft engine applications chart",
+      "locator": "Cessna 172P, O-320-D2J row",
+      "url": "https://www.aircraftspruce.com/catalog/pdf/championoilfilterref.pdf"
+    }
+  ],
+  "effectivity": "The engine the repository installs in the Cessna 172P powerplant (powerplants/c172p_17274010_lycoming_o320_d2j). Both magneto stations carry impulse couplings on the O-320-D2J. Cessna 172P Section 11A, which assigns the magnetos, has not been read. Verify the specific airframe and configuration.",
+  "stations": {
+    "magneto_left": {"variant_id": "champion:4251", "release": null, "placement": "unverified"},
+    "magneto_right": {"variant_id": "champion:4251", "release": null, "placement": "unverified"},
+    "oil_filter": {"variant_id": "champion:CH48111-1", "release": null, "placement": "unverified"}
+  },
+  "installation_parts": [
+    {"part_number": "61665", "name": "Impulse-coupling magneto gear", "quantity": 2},
+    {"part_number": "62224", "name": "Magneto and adapter gasket", "quantity": 2},
+    {"part_number": "77852", "name": "Oil filter base", "quantity": 1}
+  ],
+  "pending_stations": {
+    "starter": "The model places an Electro MZ-6222 study at the starter pad. That record is a 12 V starter from the Lycoming 9525 listing, and the 172P is a 28 V aircraft, so the D2J starter identity still needs a source.",
+    "alternator": "The model builds a Prestolite ALX-8403 28 V alternator. No library record or source for its identity is indexed yet.",
+    "vacuum_pump": "PC-O-320-D2J Figure 18 lists a pad cover, with an Airborne 211CC pump on the 172P. Not indexed yet."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py",
+    "entrypoint": "build_dual_slick_4251",
+    "evidence": "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+    "placement_status": "static_cad_draft"
+  }
+}
