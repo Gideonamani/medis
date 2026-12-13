@@ -1,5 +1,15 @@
 # Cessna 172P 17274010: installation story and livery
 
+## Preview Lab refresh, 13 December 2026
+
+**Under review.** [CAD 882710c](https://github.com/Gideonamani/medis/commit/882710c) for serial 17274010 and O-320-D2J, rest angle 30°, closed cowling with livery. The [integration run](https://github.com/Gideonamani/medis/actions/runs/49044032618) passed all 14 jobs, including the required D2J full-assembly audit. The revised inlet, seat, heat ducts and clearance limits are recorded in dossiers 03, 06 and 10. Dossier 12 covers the rocker clips. The standalone catalog identities and the 4251 stand-in still carry the qualifications in the engine configuration.
+
+**Native and static review.** The complete installation has 1,033 individually labelled solids, built from 575 engine entries (including compound parts) and 384 airframe-side solids. The installed Champion assembly passed 56 exact intersections after bounding-box screening against the airframe, with no common volumes above 0.0001 mm³. Static GLB inspection covered the installed profile, nose, exposed installation, open bay, intake seat, plumbing and exploded view. Reference material includes P696-12 Fig. 67A and PH-WVO. The projected opening reduction is illustrative and cooling performance remains unverified.
+
+**Animation correction.** In the original path, at 5.9 s the surrounding seat dropped 9.375 mm while the induction cover remained in place, producing 14,066 mm³ of intersection. [Motion revision c3d1615](https://github.com/Gideonamani/medis/commit/c3d1615) makes all 12 filter parts, the seal and the surround share the lower cowling's translation. The regression test checks this invariant and keeps the airbox independent. Motion is illustrative. This check covers the rigid seating interface only. The wider teardown paths, thermal margins and engine movement remain open for engineering review.
+
+**Preview scope.** [Open the installation](https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation). The model includes a six-second operating cycle and 48-second exploded and reassembly clips. [QA archive](https://drive.google.com/drive/folders/18QqTMZZGmew5m2jqOzdst_ljElyNq2JQ) and [published asset build](https://github.com/Gideonamani/medis/actions/runs/49045771504). The Drive manifest records the individual checksums. Production release remains pending.
+
 The whole firewall-forward installation in one animated GLB, taken apart layer by layer and put back together. This covers the O-320-D2J engine with its internals, the propeller and spinner, the cowling, baffles, induction and exhaust. It also covers the propeller and cowling paint and decals.
 
 Issue #49, PR #50 (branch `claude/c172p-layered-exposition`).
@@ -9,9 +19,9 @@ Issue #49, PR #50 (branch `claude/c172p-layered-exposition`).
 | Stage (exploded clip, s) | What moves | How |
 | --- | --- | --- |
 | 0–5 | engine running, cowling closed | crank, pistons, rods, valves, cam (½ speed), alternator (3×) and propeller turn |
-| 5–9.5 | cowling | the upper cowl lifts and the lower cowl drops; the firewall-side pieces go aft, then fade |
+| 5–9.5 | cowling | the upper cowl lifts and the lower cowl drops with its intake filter, while the firewall-side pieces go aft |
 | 9.5–12.5 | baffles and oil cooler | the upper baffles lift and spread outboard; the inter-cylinder baffles drop |
-| 12.5–15.5 | intake and exhaust | they drop clear below the engine |
+| 12.5–15.5 | intake and exhaust | the airbox, runners and exhaust drop below the engine |
 | 15.5–18.5 | ignition harness, plugs and tubing | plugs go out sideways and the leads go up or down |
 | 18.5–21.5 | accessories | magnetos, starter, alternator, pumps and filter |
 | 21.5–23.5 | the engine runs down | the speed profile eases to a stop at the rest pose (30°) |

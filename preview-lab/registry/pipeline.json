@@ -1,6 +1,6 @@
 {
   "schema": "medis.dev-pipeline/v1",
-  "updatedAt": "2026-12-09T08:00:00Z",
+  "updatedAt": "2026-12-13T00:29:00Z",
   "repository": "Gideonamani/medis",
   "workflowStages": [
     "Research & Spec",
@@ -21,15 +21,20 @@
       "previewModelId": "c172p-o320-d2j-installation",
       "currentStage": "Preview Lab Review",
       "progressPercent": 78,
-      "lastUpdated": "2026-12-09",
-      "evidenceSummary": "Cessna P696-12 IPC Figs. 64/67A/68C/71B, D2065-3-13, Lycoming PC-O-320-D2J & SI-1098Q; 946 solids in latest static branch (744 solids in staged animated GLB).",
+      "lastUpdated": "2026-12-13",
+      "evidenceSummary": "Cessna P696-12 IPC Figs. 64/67A/68C/71B, D2065-3-13, Lycoming PC-O-320-D2J and SI-1098Q. CAD 882710c, motion c3d1615, 1033 labelled solids in Preview Lab.",
       "completeness": {
         "operating": "present",
         "exploded": "present",
         "reassembly": "present",
         "complete": true
       },
-      "relatedIssues": [8, 11, 14, 15],
+      "relatedIssues": [
+        8,
+        11,
+        14,
+        15
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
@@ -41,41 +46,41 @@
         {
           "stage": "Parametric CAD",
           "state": "done",
-          "date": "2026-12-07",
-          "summary": "Core engine, McCauley propeller/spinner, cowling, baffles, oil cooler, firewall, Type 1 mount, battery bay, exhaust, SCAT ducts & plumbing modeled.",
-          "evidence": "946 valid solids across Part 1 & Part 2 assemblies"
+          "date": "2026-12-13",
+          "summary": "Integrated the revised cowl, heat ducts, induction filter seat, harness and Champion filter.",
+          "evidence": "1033 labelled solids in the installation export"
         },
         {
           "stage": "Static Visual Freeze",
           "state": "in_progress",
-          "date": "2026-12-08",
-          "summary": "Sheets A–G reviewed; aerodynamic lofted cowling redesign (#14) and drain-tube / KA12 cable routing fix (#15 / PR #18) in progress.",
+          "date": "2026-12-13",
+          "summary": "Reviewed reopened installed, exposed, open-bay and exploded views against the reference material.",
           "issueNumber": 14
         },
         {
           "stage": "Interference & Clearance QA",
           "state": "in_progress",
-          "date": "2026-12-09",
-          "summary": "Part 2 static overlaps cleared (0/14 matrices); resolving riser 2/4 vs oil-drain tubes, KA12 starter cable clearance (#15), and 18 explode-path hits (#11).",
+          "date": "2026-12-13",
+          "summary": "Static CI and installed filter checks passed. Validate motion clearances, tolerances and cooling before release.",
           "issueNumber": 15
         },
         {
           "stage": "Motion & Animation Baking",
           "state": "done",
-          "date": "2026-12-06",
-          "summary": "Issue #51 story bake verified (operating-cycle 6s, exploded 48s, reassembly 48s; 0 verify_4212_export errors). Will re-bake after #14/#15/#11 merge.",
-          "evidence": "c172p-17274010-installation-story.verify4212.json"
+          "date": "2026-12-13",
+          "summary": "Verified operating, exploded and reassembly clips and the matching part catalogue.",
+          "evidence": "c172p-17274010-installation-story-882710c.verify4212.json"
         },
         {
           "stage": "Preview Lab Review",
           "state": "in_progress",
-          "date": "2026-12-09",
-          "summary": "Staged in MEDIS Preview Lab for interactive progressive dismantling, routing QA, and student/reviewer feedback."
+          "date": "2026-12-13",
+          "summary": "Updated the library card and viewer together for revision 882710c."
         },
         {
           "stage": "4212PistonEngine Release",
           "state": "remaining",
-          "summary": "Pending final re-bake with lofted cowling, zero explode-path hits, and formal release descriptor verification."
+          "summary": "Pending motion clearance review and formal release verification."
         }
       ],
       "completedItems": [
@@ -101,27 +106,32 @@
           "category": "done",
           "date": "2026-12-06",
           "detail": "10.27 MB gzip transfer, 744 labelled solids, 8 system groups."
+        },
+        {
+          "title": "Published revised cowling and integrated powerplant to Preview Lab",
+          "category": "done",
+          "date": "2026-12-13",
+          "detail": "1033 labelled solids with three motion clips and a matching study contract."
         }
       ],
       "remainingItems": [
         {
-          "title": "Resolve riser 2/4 vs oil-drain tubes & KA12 starter cable clearance",
+          "title": "Review the latest installed drain and KA12 routing during dismantling",
           "category": "blocker",
-          "issueNumber": 15,
-          "detail": "Active draft PR #18 on branch claude/issue15-drain-tubes-ka12."
+          "issueNumber": 15
         },
         {
-          "title": "Redesign cowling as aerodynamic lofted fairing replacing provisional belly drop",
+          "title": "Evaluate inlet cooling and dynamic clearance around the revised filter and hose clamps",
           "category": "remaining",
           "issueNumber": 14
         },
         {
-          "title": "Clear 18 explode-path collisions & promote firewall/mount checks to CI",
+          "title": "Recheck remaining exploded paths and promote firewall and mount checks to CI",
           "category": "remaining",
           "issueNumber": 11
         },
         {
-          "title": "Re-bake final 946-solid web GLB and publish release descriptor for 4212PistonEngine",
+          "title": "Validate and publish a formal release descriptor for 4212PistonEngine",
           "category": "remaining"
         }
       ]

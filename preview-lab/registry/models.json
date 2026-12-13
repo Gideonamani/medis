@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-09T08:40:00Z",
+  "generatedAt": "2026-12-13T00:29:00Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -15,45 +15,73 @@
       "name": "Cessna 172P Powerplant Installation",
       "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
       "category": "Powerplant Installation",
-      "revision": "rev-2026.12.06-issue51",
+      "revision": "rev-2026.12.13-882710c",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
-      "lastUpdated": "2026-12-06",
+      "lastUpdated": "2026-12-13",
       "featured": true,
-      "summary": "Complete 744-solid firewall-forward installation combining the Lycoming O-320-D2J engine with moving internals, McCauley 1C160/DTM7557 propeller and 0550320 spinner, Fig. 67A cowling, Fig. 71B baffles, 8406R oil cooler, carb-heat airbox, filter, and exhaust.",
+      "summary": "1,033 labelled solids in the Cessna 172P firewall-forward installation. Inspect the redesigned cowling and raised intake filter, revised heat ducts, harness clips and Champion oil filter around the operating O-320-D2J.",
       "engineeringScope": "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 & 13; Lycoming PC-O-320-D2J & SI-1098Q; FAA TCDS P-910. Includes operating-cycle, layered exploded, and reassembly animations.",
-      "disclaimer": "Staging engineering preview for visual QA and collaborative dismantling exploration. Exploratory component hiding is not an approved maintenance procedure; paint, decals, and marked provisional geometry are illustrative.",
-      "thumbnail": "./thumbnails/c172p-o320-d2j-installation.png",
+      "disclaimer": "Reconstructed educational preview. Separation paths are illustrative. Cooling, dynamic clearances and maintenance procedures remain unverified.",
+      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-882710c.png",
       "thumbnailAsset": {
-        "file": "c172p-o320-d2j-installation.png",
-        "bytes": 168426,
-        "sha256": "2a3f4f567c910e8409b6a1938a31630033307fa84d60981d1987ac314a7aabb9",
-        "driveId": "1jsskE_RWmZ2iy6CYyZDS1AkEfu1LLvhe"
+        "file": "c172p-o320-d2j-installation-882710c.png",
+        "bytes": 78152,
+        "sha256": "bac2bfd36b6fdff1159529f45f3b7f0ab8fac043843e50939c52740b511f2349",
+        "driveId": "1Lz1eqmsM4h0eBg6SaJvAdUhmGtBC3TVC",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-882710c.png"
       },
       "sourcePath": "powerplants/c172p_17274010_lycoming_o320_d2j/",
-      "trackingIssues": [8, 11, 14, 15],
+      "trackingIssues": [
+        8,
+        11,
+        14,
+        15
+      ],
       "productionTarget": "4212PistonEngine / c172p-o320-d2j",
       "asset": {
-        "file": "c172p-17274010-installation-story.glb.gz",
-        "transferBytes": 10274500,
-        "decodedBytes": 17710068,
-        "sha256": "e4cffc2d10230c2c6b329b0f2f67ff7a286e47effefb61f69803b8f8a6efd48a",
-        "decodedSha256": "9ac92a1604507043ed204b6470155cc357232563d2e3cf016fbaca414c6a0951",
+        "file": "c172p-17274010-installation-story-882710c.glb.gz",
+        "transferBytes": 10919981,
+        "decodedBytes": 19223140,
+        "sha256": "502e4769c2a3fcdc0b253b37477ac97b230bb3db9c7a2b0e890dcdcaede77082",
+        "decodedSha256": "166d7547fa3def3fe098b6249d8846c1b7778bd758049cb6e5f54db6d4c707d5",
         "encoding": "gzip",
-        "driveId": "1R8DEWjjHNvb3ZGmUoHUvslgVApuGEFOS",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story.glb.gz"
+        "driveId": "10QyRzL4CrLbW9-o-1U0QmUdd2oBAxaG1",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-882710c.glb.gz"
       },
       "contract": {
-        "file": "c172p-17274010-installation-story-contract.json",
-        "bytes": 116224,
-        "sha256": "eb7378924b61ac8c007c2a9ffa812a9924c6e33ee56e330e267179c90d289549",
-        "driveId": "1aZ0PRikIKQcnpTUFQUP0EUEfQnKr3w_6",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-contract.json"
+        "file": "c172p-17274010-installation-story-882710c-contract.json",
+        "bytes": 164888,
+        "sha256": "ea82043a4b83362ac7c985913539d954c0edd1c5a50a799ab42405fc93d728e2",
+        "driveId": "1_XCI2iRULSl4YP3AOkG7gz-Y7CEXdQK0",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-882710c-contract.json"
       },
       "archives": [
         {
+          "revision": "rev-2026.12.13-882710c",
+          "label": "Web model",
+          "format": "GLB.gz",
+          "bytes": 10919981,
+          "sha256": "502e4769c2a3fcdc0b253b37477ac97b230bb3db9c7a2b0e890dcdcaede77082",
+          "driveId": "10QyRzL4CrLbW9-o-1U0QmUdd2oBAxaG1",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-882710c.glb.gz",
+          "publicAccess": true,
+          "note": "CAD 882710c, motion c3d1615. Verified Drive archive and public Preview Lab mirror."
+        },
+        {
+          "revision": "rev-2026.12.13-882710c",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 164888,
+          "sha256": "ea82043a4b83362ac7c985913539d954c0edd1c5a50a799ab42405fc93d728e2",
+          "driveId": "1_XCI2iRULSl4YP3AOkG7gz-Y7CEXdQK0",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-882710c-contract.json",
+          "publicAccess": true,
+          "note": "CAD 882710c, motion c3d1615. Verified Drive archive and public Preview Lab mirror."
+        },
+        {
           "revision": "rev-2026.12.06-issue51",
-          "label": "Current Web Export (Meshopt .glb.gz)",
+          "label": "Previous Web Export (Meshopt .glb.gz)",
           "format": "GLB.gz",
           "bytes": 10274500,
           "sha256": "e4cffc2d10230c2c6b329b0f2f67ff7a286e47effefb61f69803b8f8a6efd48a",
@@ -75,12 +103,12 @@
         }
       ],
       "metrics": {
-        "nodeCount": 744,
-        "meshCount": 744,
-        "triangleCount": 1932940,
-        "materialCount": 173,
+        "nodeCount": 1033,
+        "meshCount": 1033,
+        "triangleCount": 2038972,
+        "materialCount": 258,
         "textureCount": 0,
-        "partsCount": 744
+        "partsCount": 1033
       },
       "animations": [
         {
@@ -93,13 +121,13 @@
           "name": "exploded",
           "role": "exploded",
           "durationSec": 48,
-          "channels": 902
+          "channels": 1191
         },
         {
           "name": "reassembly",
           "role": "reassembly",
           "durationSec": 48,
-          "channels": 902
+          "channels": 1191
         }
       ],
       "completeness": {

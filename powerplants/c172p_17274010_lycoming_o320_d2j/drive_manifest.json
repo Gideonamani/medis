@@ -1677,5 +1677,88 @@
         "sha256": "9fb57b2db2e8d7fa66ad60168cf3b6e1e91f5b923e42f3f4417f123dbd9d7907"
       }
     ]
+  },
+  "preview_lab_c172p_20261213": {
+    "scope": "Educational Preview Lab only",
+    "tested_geometry": "882710caa3106d68aaf2330a339ed34cb445dd92",
+    "motion": "c3d16159775696826ee26cf09ae22d6e289de58b",
+    "integration_run": 49044032618,
+    "public_asset_run": 49045771504,
+    "public_assets_and_decoded_model": [
+      {
+        "path": "c172p-17274010-installation-story-882710c.glb.gz",
+        "file_id": "10QyRzL4CrLbW9-o-1U0QmUdd2oBAxaG1",
+        "folder_id": "14_-_h8cxmX32UY9fyCSte6oq9ArWLxMA",
+        "bytes": 10919981,
+        "sha256": "502e4769c2a3fcdc0b253b37477ac97b230bb3db9c7a2b0e890dcdcaede77082"
+      },
+      {
+        "path": "c172p-17274010-installation-story-882710c-contract.json",
+        "file_id": "1_XCI2iRULSl4YP3AOkG7gz-Y7CEXdQK0",
+        "folder_id": "14_-_h8cxmX32UY9fyCSte6oq9ArWLxMA",
+        "bytes": 164888,
+        "sha256": "ea82043a4b83362ac7c985913539d954c0edd1c5a50a799ab42405fc93d728e2"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-882710c.png",
+        "file_id": "1Lz1eqmsM4h0eBg6SaJvAdUhmGtBC3TVC",
+        "folder_id": "14_-_h8cxmX32UY9fyCSte6oq9ArWLxMA",
+        "bytes": 78152,
+        "sha256": "bac2bfd36b6fdff1159529f45f3b7f0ab8fac043843e50939c52740b511f2349"
+      },
+      {
+        "path": "c172p-17274010-installation-story-882710c.glb",
+        "file_id": "1wsGKQKI-b3WU2HbVdS_2paJwXvT3L8iS",
+        "folder_id": "14_-_h8cxmX32UY9fyCSte6oq9ArWLxMA",
+        "bytes": 19223140,
+        "sha256": "166d7547fa3def3fe098b6249d8846c1b7778bd758049cb6e5f54db6d4c707d5"
+      }
+    ],
+    "local_review_build": [
+      {
+        "path": "c172p-17274010-installation-story-882710c.glb.gz",
+        "file_id": "1G3wIf1jXpKRvNq_7LsgMyrHR6kbFvjxT",
+        "folder_id": "1HWMPOXzMvYfXyFZw-Qt3Pj07Oq4ycj_e",
+        "bytes": 9620314,
+        "sha256": "101ccdda1717805fd906645a284377c1612ef922da6642cee56b9718801480fe"
+      },
+      {
+        "path": "c172p-17274010-installation-story-882710c-contract.json",
+        "file_id": "1roCbh2zimxscCD0_1fgZMlRuGdEPU8FL",
+        "folder_id": "1HWMPOXzMvYfXyFZw-Qt3Pj07Oq4ycj_e",
+        "bytes": 164888,
+        "sha256": "2d9deb675892d0373c5f023c1ea2dfccd737ae78cffa6a5aa26180412702ea6c"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-882710c.png",
+        "file_id": "1y6wr3gHaA3FP8ESL3Hpugs1jq4BsxkIN",
+        "folder_id": "1HWMPOXzMvYfXyFZw-Qt3Pj07Oq4ycj_e",
+        "bytes": 78141,
+        "sha256": "c6bd060c7fe7749766b843572d9f39341bf81194a83941326a33cff481cdf193"
+      },
+      {
+        "path": "c172p-17274010-installation-story-882710c.glb",
+        "file_id": "194elXzVQ7CptAaqkcNkesmvBDDIh62wh",
+        "folder_id": "1P37Wt1h5iG3rsZj8GAYJqPqMveHUk-nK",
+        "bytes": 17404524,
+        "sha256": "beea3d924ce7db60c1da493cc325009b9fcdd6da210e6c306efdecaf86250bab"
+      }
+    ],
+    "qa": [
+      {
+        "path": "C172P-882710c-review.zip",
+        "file_id": "1EvZOqG7SCHTmSTv3jtB95tr4I5mQA72i",
+        "folder_id": "18QqTMZZGmew5m2jqOzdst_ljElyNq2JQ",
+        "bytes": 1332554,
+        "sha256": "c24fb4b0e78d4587db8e1337e07dce1487811753d01bdc968b0fc310be5c6c26"
+      },
+      {
+        "path": "C172P-comparison.png",
+        "file_id": "1ZLfOlfUO_xxCX5nn8C4m38VE1_hEuFpz",
+        "folder_id": "18QqTMZZGmew5m2jqOzdst_ljElyNq2JQ",
+        "bytes": 994666,
+        "sha256": "77c0f911e5f19e8cc8dabfc2b1fef739ef487b5bd71349fdb4fe45fc96308bae"
+      }
+    ]
   }
 }
