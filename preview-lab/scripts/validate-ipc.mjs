@@ -303,6 +303,10 @@ export function validateIpcFigures(options = {}) {
         if (!VALID_EVIDENCE_TIERS.has(item.evidenceTier)) {
           errors.push(`${ipfx}: invalid evidenceTier "${item.evidenceTier}"`);
         }
+        if (item.fidelity !== undefined &&
+            (!item.modeled || !['variant', 'substitute', 'verify-pn'].includes(item.fidelity))) {
+          errors.push((ipfx + ': invalid fidelity for modeled status'));
+        }
         if (!VALID_STATUSES.has(item.status)) {
           errors.push(`${ipfx}: invalid status "${item.status}"`);
         }
@@ -404,6 +408,8 @@ export function validateIpcFigures(options = {}) {
 
     summary.push({
       figureKey: figKey,
+      viewType: fig.viewType ?? 'individual',
+      sourceFigure: fig.sourceLocator?.figure,
       title: fig.title,
       visibleParts: visibleSet.size,
       contextParts: contextSet.size,

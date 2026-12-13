@@ -20,6 +20,10 @@
     "explodeOffsets",
     "items"
   ],
+  "anyOf": [
+    { "properties": { "visibleParts": { "minItems": 1 } } },
+    { "properties": { "contextParts": { "minItems": 1 } } }
+  ],
   "properties": {
     "schema": { "const": "medis.ipc-figure/v1" },
     "v": { "const": 1 },
@@ -212,6 +216,7 @@
             "items": { "type": "string", "minLength": 1 }
           },
           "modeled": { "type": "boolean" },
+          "fidelity": { "enum": ["variant", "substitute", "verify-pn"] },
           "status": { "enum": ["modeled", "catalog-only"] },
           "evidenceTier": {
             "enum": [
