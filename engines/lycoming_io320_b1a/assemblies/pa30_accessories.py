@@ -21,11 +21,14 @@ from engines.lycoming_io320_b1a.subassemblies import (
 )
 
 
-def _part(shape, label, color=Palette.MACHINED_ALUMINUM):
+def _part(shape, label, color=Palette.MACHINED_ALUMINUM, many=False):
     solids = shape.solids()
-    if len(solids) != 1:
+    if many and len(solids) > 1:
+        part = bd.Compound(list(solids))  # printed lettering: one leaf of several solids
+    elif len(solids) != 1:
         raise ValueError(f"{label} must be one solid, got {len(solids)}")
-    part = solids[0]
+    else:
+        part = solids[0]
     part.label = label
     part.color = color if isinstance(color, bd.Color) else bd.Color(color)
     return part
@@ -46,8 +49,8 @@ def _placed(model, pose, name, prefixes):
             # Bake placement into the B-Rep so repeated variants retain distinct
             # occurrence names when the STEP exporter indexes their geometry.
             occurrence = BRepBuilderAPI_Transform(item.wrapped, pose.wrapped.Transformation(), True)
-            placed = bd.Solid(occurrence.Shape())
-            leaves.append(_part(placed, f"{name}_{item.label}", item.color or Palette.MACHINED_ALUMINUM))
+            placed = bd.Shape.cast(occurrence.Shape())
+            leaves.append(_part(placed, f"{name}_{item.label}", item.color or Palette.MACHINED_ALUMINUM, many=True))
     if not leaves:
         raise ValueError(f"Missing exterior geometry for {name}")
     return leaves
@@ -160,7 +163,7 @@ def _service_pad(name, yz, projection, size, register, bolt_pitch, clock, parts,
     return [plate, *exterior]
 
 
-def _filter():
+def _filter(part_number=oil_filter_bypass.DEFAULT_FILTER):
     x = I.X_ACCESSORY_BACK - 8.0 - .08
     yz = I.OIL_SCREEN_MOUNT_YZ
     depth = S.filter_adaptor_depth
@@ -174,7 +177,7 @@ def _filter():
     plate = _part(neck.fuse(flange.cut(vacuum_edge)), "oil_filter_housing_transition")
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",
                 "53E22144_", "76510_", "canister_wrench")
-    return [plate, *_placed(oil_filter_bypass.build_oil_filter(), _rear(x - depth - 6.95, yz),
+    return [plate, *_placed(oil_filter_bypass.build_oil_filter(part_number=part_number), _rear(x - depth - 6.95, yz),
                             "engine_oil_filter", exterior)]
 
 
