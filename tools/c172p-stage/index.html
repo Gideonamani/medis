@@ -1,0 +1,23 @@
+<!doctype html><style>body{margin:0}</style><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+document.body.appendChild(r.domElement);
+const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture
+window.render=async (url,v,scale,at,clip,t)=>{
+ let {scene:model,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)
+ let s=new T.Scene();s.add(model); if(clip){let mixer=new T.AnimationMixer(model);let action=mixer.clipAction(animations.find(x=>x.name===clip));action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();mixer.setTime(t)}let b=new T.Box3().setFromObject(s,true), c=b.getCenter(new T.Vector3)
+ let cam=new T.OrthographicCamera(-1.6*scale,1.6*scale,scale,-scale,.01,80)
+ if(at)c.set(...at)
+ cam.position.copy(c).add(new T.Vector3(...v).normalize().multiplyScalar(9));cam.lookAt(c);
+ s.background=new T.Color(0xeaf0f6);s.environment=env;s.environmentIntensity=.34;
+ const light=new T.DirectionalLight(0xfff7ee,1.15);light.position.set(3,5,3);s.add(light,new T.HemisphereLight(0xffffff,0xcad6e6,.62))
+ r.setSize(960,600);r.render(s,cam);
+ let result=[b.min.toArray(),b.max.toArray(),r.info.render.triangles,animations.map(x=>x.name)]
+ s.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose()})
+ return result
+}
+</script>

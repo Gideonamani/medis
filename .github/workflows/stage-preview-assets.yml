@@ -1,54 +1,87 @@
-name: Sync Rolling Preview-Latest Fallback Release (Optional)
-
+name: Stage reviewed C172P Preview Lab assets
 on:
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  stage:
-    name: Refresh single rolling preview-latest tag (prunes old assets)
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version-file: .python-version
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Validate registry & budgets
-        working-directory: preview-lab
-        run: node scripts/validate-registry.mjs
-
-      - name: Fetch and SHA-256 verify latest models from Google Drive
-        working-directory: preview-lab
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/fetch-assets.mjs --max-total-mb 100
-
-      - name: Overwrite single rolling preview-latest tag & prune retired assets
-        working-directory: preview-lab
+      # The installed toolchain is cached whole: a hit skips the install and the shard starts on its checks at once.
+      # The key holds everything the environment is made from; uv still enforces the lock's hashes on a miss.
+      - name: Restore the installed CAD toolchain
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-uv0.11.32
+      - name: Install the locked CAD toolchain (hashes enforced)
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --quiet uv==0.11.32
+          uv venv .venv
+          uv pip install --python .venv/bin/python --require-hashes -r requirements.lock
+      - name: Use the toolchain
+        run: |
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Restore the web-export optimizer
+        id: node_modules
+        uses: actions/cache@v4
+        with:
+          path: tools/web-export/node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('tools/web-export/package-lock.json') }}
+      - name: Install the web-export optimizer
+        if: steps.node_modules.outputs.cache-hit != 'true'
+        run: npm ci --prefix tools/web-export
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/cad-geometry
+          key: cad-geometry-d2j-full-assembly-${{ hashFiles('requirements.lock') }}-882710caa3106d68aaf2330a339ed34cb445dd92
+      - name: Export the complete reviewed installation
+        run: |
+          mkdir -p build/preview/qa build/stage
+          PYTHONPATH=. python -u tools/c172p-stage/static.py
+          python scripts/bake_c172p_installation_story.py --source build/preview/source.glb --out build/preview --name c172p-17274010-installation-story-882710c
+      - name: Render the optimized model
+        run: |
+          npm ci --prefix preview-lab
+          npm install --ignore-scripts --prefix tools/c172p-stage playwright-core@1.56.1
+          cp tools/c172p-stage/index.html build/preview/
+          cd build/preview
+          ln -s "$GITHUB_WORKSPACE/preview-lab/node_modules/three" three
+          python -m http.server 8745 --bind 127.0.0.1 &
+          sleep 1
+          node ../../tools/c172p-stage/render.cjs '[["thumb","c172p-17274010-installation-story-882710c",[1,0.38,1.1],0.951]]'
+          cp qa/thumb.png ../stage/c172p-o320-d2j-installation-882710c.png
+          cp *.glb.gz *-contract.json ../stage/
+          sha256sum ../stage/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c172p-preview
+          path: build/stage/
+          if-no-files-found: error
+  stage:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: c172p-preview
+          path: stage
+      - name: Stage the C172P preview in the rolling mirror
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="preview-latest"
-          echo "Syncing single rolling tag ($TAG) — previous versions remain archived on Google Drive only."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            # Prune any stale assets that are no longer in the active latest registry
-            CURRENT=$(find public/assets/models public/thumbnails -type f -printf "%f\n")
-            EXISTING=$(gh release view "$TAG" --json assets -q '.assets[].name')
-            for asset in $EXISTING; do
-              if ! echo "$CURRENT" | grep -Fxq "$asset"; then
-                echo "Pruning retired asset from $TAG: $asset"
-                gh release delete-asset "$TAG" "$asset" --yes
-              fi
-            done
-            gh release upload "$TAG" public/assets/models/* public/thumbnails/* --clobber
-          else
-            gh release create "$TAG" public/assets/models/* public/thumbnails/* \
-              --prerelease \
-              --title "MEDIS Preview Lab — Rolling Latest Fallback" \
-              --notes "Single rolling fallback cache containing ONLY the latest active web-optimized models, contracts and thumbnails for the MEDIS Preview Lab. All historical revisions, native STEP/CAD sources, and QA media live permanently on Google Drive."
-          fi
+          gh release create preview-latest --repo "$GITHUB_REPOSITORY" --target 96116d8b15bba7e17eafd7b8250213d4f9940d57 --prerelease --latest=false --title 'MEDIS Preview Lab — Rolling Latest Fallback' --notes 'Cessna 172P educational preview for visual review. The model does not establish service procedures or operating clearances.' stage/*
