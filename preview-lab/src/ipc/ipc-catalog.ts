@@ -1,27 +1,45 @@
+import fig01AlternatorMounting from '../../../engines/lycoming_o320_d2j/ipc/figures/fig01-alternator-mounting.json';
+import fig04CrankshaftAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig04-crankshaft-assembly.json';
+import fig05IdlersTachCamshaft from '../../../engines/lycoming_o320_d2j/ipc/figures/fig05-idlers-tach-camshaft.json';
 import fig07ConnectingRods from '../../../engines/lycoming_o320_d2j/ipc/figures/fig07-connecting-rods-pistons-rings.json';
 import fig08CylinderAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig08-cylinder-assembly.json';
 import fig09ValveAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/fig09-valve-assembly.json';
 import fig10CylinderRelated from '../../../engines/lycoming_o320_d2j/ipc/figures/fig10-cylinder-related-parts.json';
 import fig12IntakePipes from '../../../engines/lycoming_o320_d2j/ipc/figures/fig12-intake-pipes.json';
 import fig14OilSump from '../../../engines/lycoming_o320_d2j/ipc/figures/fig14-oil-sump-suction-screen.json';
+import fig19OilFilterCooler from '../../../engines/lycoming_o320_d2j/ipc/figures/fig19-oil-filter-cooler-breather.json';
 import fig20Carburetor from '../../../engines/lycoming_o320_d2j/ipc/figures/fig20-carburetor-assembly.json';
+import fig21MagnetosHarnesses from '../../../engines/lycoming_o320_d2j/ipc/figures/fig21-magnetos-harnesses-plugs.json';
+import fig22StarterMotor from '../../../engines/lycoming_o320_d2j/ipc/figures/fig22-starter-motor.json';
+import powerSectionAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/power-section-assembly.json';
 import cylinderPistonValve from '../../../engines/lycoming_o320_d2j/ipc/figures/cylinder-piston-valve.json';
 import oilSumpCarburetorInduction from '../../../engines/lycoming_o320_d2j/ipc/figures/oil-sump-carburetor-induction.json';
+import accessorySectionAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/accessory-section-assembly.json';
+import ignitionSystem from '../../../engines/lycoming_o320_d2j/ipc/figures/ignition-system.json';
 import type { IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../state/scene-serializer.ts';
 
 const ALL_IPC_FIGURES: IpcFigureV1[] = [
   // Individual 1:1 PC-O-320-D2J figures (ordered by ATA figure number)
+  fig01AlternatorMounting as unknown as IpcFigureV1,
+  fig04CrankshaftAssembly as unknown as IpcFigureV1,
+  fig05IdlersTachCamshaft as unknown as IpcFigureV1,
   fig07ConnectingRods as unknown as IpcFigureV1,
   fig08CylinderAssembly as unknown as IpcFigureV1,
   fig09ValveAssembly as unknown as IpcFigureV1,
   fig10CylinderRelated as unknown as IpcFigureV1,
   fig12IntakePipes as unknown as IpcFigureV1,
   fig14OilSump as unknown as IpcFigureV1,
+  fig19OilFilterCooler as unknown as IpcFigureV1,
   fig20Carburetor as unknown as IpcFigureV1,
+  fig21MagnetosHarnesses as unknown as IpcFigureV1,
+  fig22StarterMotor as unknown as IpcFigureV1,
   // Combined multi-figure system views
+  powerSectionAssembly as unknown as IpcFigureV1,
   cylinderPistonValve as unknown as IpcFigureV1,
   oilSumpCarburetorInduction as unknown as IpcFigureV1,
+  accessorySectionAssembly as unknown as IpcFigureV1,
+  ignitionSystem as unknown as IpcFigureV1,
 ];
 
 export const DEFAULT_IPC_ENGINE_ID = 'lycoming-o320-d2j';

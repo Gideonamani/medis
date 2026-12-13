@@ -120,3 +120,25 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 |---|---|---|---|
 | Node count was used as the instance count, so one catalogued assembly looked like several parts. | `getSteppableOccurrenceCount` and its test | Count instances from the catalogue (`modeledOccurrences`), not from drawn nodes. | `preview-lab/src/ipc/ipc-occurrence.ts` |
 | An "explodes as a unit" rule found an exception (rod cap) that reading the data had missed. | `validate-ipc.mjs` failed on fig7-1 | Encode a catalogue rule in the validator and make exceptions explicit in the data. | `explodeSeparated` field |
+
+---
+
+## 6. Wave 1 High-Readiness Figures & ATA-Chapter Selector (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Wave 1`](https://drive.google.com/drive/folders/1DD0LDVan8mO6EbmMvPMjnCfwlyqjXK3M) (`1DD0LDVan8mO6EbmMvPMjnCfwlyqjXK3M`)
+  - PDF Report: [`O-320-D2J_3D_IPC_Wave1_Report.pdf`](https://drive.google.com/file/d/1ObbW-Ew9EUJtfSQ6MhDh9dERnC4WNh7V/view) (`1ObbW-Ew9EUJtfSQ6MhDh9dERnC4WNh7V`)
+  - Renders Folder (`1oulGrwBR5zBScOLxixCnDuRlkNGw0IDj`): 14 desktop (`1440×900` Technical Line + Shaded) & mobile (`390×844` Technical Line) QA screenshots.
+- **6 New Individual `PC-O-320-D2J` Figure Manifests (`viewType: "individual"`):**
+  - `fig01-alternator-mounting` (ATA 24-20, 4/10 modeled + 16 context nodes; C172P bracket alignment tracked in #65)
+  - `fig04-crankshaft-assembly` (ATA 72-20, 10/10 modeled, 14 GLB solids)
+  - `fig05-idlers-tach-camshaft` (ATA 72-20, 6/9 modeled, 17 GLB solids)
+  - `fig19-oil-filter-cooler-breather` (ATA 72-60, 4/14 modeled, 9 GLB solids)
+  - `fig21-magnetos-harnesses-plugs` (ATA 74-20, 5/13 modeled, 64 GLB solids; Slick 4251 vs. 4371 tracked in #65)
+  - `fig22-starter-motor` (ATA 80-10, 1/5 modeled, 9 GLB solids; Electro MZ-6222 vs. Sky-Tec 149NL tracked in #65)
+- **3 New Combined System Views (`viewType: "combined"`):**
+  - `power-section-assembly` (ATA 72-20 · Figs. 2, 4 & 5: split crankcase, crankshaft, camshaft & idlers)
+  - `ignition-system` (ATA 74-20 · Fig. 21 + cylinder heads context)
+  - `accessory-section-assembly` (ATA 72-60 · Figs. 15–19: housing, gasket, oil pump, pad covers, oil filter & breather)
+- **ATA-Chapter Grouped Selector:** `preview-lab/src/ui/ipc-viewer-shell.ts` now groups individual figures by ATA chapter (`24-20` through `80-10`) above `Combined System Views`, bringing the O-320-D2J 3D IPC to **18 GLB-verified figures** (13 individual + 5 combined) reusing the single staged O-320-D2J GLB.
+- **Design Reflection:** Computing world-space bounds after applying each glTF node's `-90°` X-axis quaternion avoided axis-swap mistakes, and inspecting every headless Technical Line screenshot caught tight initial `printCamera.zoom` values on 8 of 9 figures before PR open.
+

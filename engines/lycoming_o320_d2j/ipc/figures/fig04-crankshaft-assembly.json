@@ -1,0 +1,314 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig04-crankshaft-assembly",
+  "ataSection": "72-20",
+  "viewType": "individual",
+  "title": "Figure 4 — Crankshaft Assembly and Related Parts",
+  "subtitle": "ATA 72-20 (pp. 6–7) · 10/10 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 4 (Crankshaft Assembly and Related Parts, pp. 6–7). All 10 printed catalog items (14 GLB solids) are modeled: forged crankshaft, propeller flange bushings, expansion plug, starter ring gear & support, stepped dowel, rear timing gear, lockplate, and bolt.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 4 (pp. 6–7).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines",
+    "section": "72-20 Power Section",
+    "figure": "Figure 4",
+    "pages": "pp. 6–7",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-20",
+        "figure": "Figure 4",
+        "title": "Crankshaft Assembly and Related Parts",
+        "diagramPage": 6,
+        "partsListPage": 7
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.46,
+      0.24,
+      0.72
+    ],
+    "target": [
+      -0.21,
+      0.0,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.95,
+    "notes": "Forward-starboard isometric orthographic view matching PC-O-320-D2J Fig. 4: propeller flange & starter ring gear forward-right (+X), rear timing gear aft-left (-X)."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "crankshaft_forging_75008",
+    "Crankshaft__rear_stepped_dowel_STD1065",
+    "Crankshaft__front_expansion_plug_STD1211",
+    "Crankshaft__prop_bushing_A_72065-S",
+    "Crankshaft__prop_bushing_B_72064-S",
+    "Crankshaft__prop_bushing_C_72063-S",
+    "Crankshaft__prop_bushing_D_72063-S",
+    "Crankshaft__prop_bushing_E_72064-S",
+    "Crankshaft__prop_bushing_F_72063-S",
+    "Crankshaft__rear_timing_gear_13S19646",
+    "Crankshaft__rear_gear_lockplate_LW18639",
+    "Crankshaft__rear_gear_bolt_STD2246",
+    "StarterRing__74414_support_Type2_prop_flange",
+    "StarterRing__72566_149_tooth_visual_ring"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082"
+  ],
+  "explodeOffsets": {
+    "crankshaft_forging_75008": [
+      0,
+      0,
+      0
+    ],
+    "Crankshaft__front_expansion_plug_STD1211": [
+      0.16,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_A_72065-S": [
+      0.065,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_B_72064-S": [
+      0.065,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_C_72063-S": [
+      0.065,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_D_72063-S": [
+      0.065,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_E_72064-S": [
+      0.065,
+      0,
+      0
+    ],
+    "Crankshaft__prop_bushing_F_72063-S": [
+      0.065,
+      0,
+      0
+    ],
+    "StarterRing__74414_support_Type2_prop_flange": [
+      0.105,
+      0,
+      0
+    ],
+    "StarterRing__72566_149_tooth_visual_ring": [
+      0.145,
+      0,
+      0
+    ],
+    "Crankshaft__rear_stepped_dowel_STD1065": [
+      -0.045,
+      0,
+      0
+    ],
+    "Crankshaft__rear_timing_gear_13S19646": [
+      -0.085,
+      0,
+      0
+    ],
+    "Crankshaft__rear_gear_lockplate_LW18639": [
+      -0.125,
+      0,
+      0
+    ],
+    "Crankshaft__rear_gear_bolt_STD2246": [
+      -0.16,
+      0,
+      0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig4-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 4-1",
+      "partNumber": "13B47020",
+      "nomenclature": "CRANKSHAFT ASSEMBLY",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "crankshaft_forging_75008"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "GLB node retains forging base number 75008; PC-O-320-D2J assembly P/N is 13B47020."
+    },
+    {
+      "id": "fig4-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 4-2",
+      "partNumber": "STD-1065",
+      "nomenclature": "DOWEL, Stepped, 5/16-1/4 diameter",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__rear_stepped_dowel_STD1065"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig4-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 4-3",
+      "partNumber": "STD-1211",
+      "nomenclature": "PLUG, 2.00 diameter, expansion",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__front_expansion_plug_STD1211"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig4-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 4-4",
+      "partNumber": "LW-18817-S",
+      "nomenclature": "BUSHING, Propeller flange, long",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__prop_bushing_A_72065-S"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "GLB node retains earlier 72065-S label; PC-O-320-D2J lists LW-18817-S (indexed long bushing)."
+    },
+    {
+      "id": "fig4-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 4-5",
+      "partNumber": "LW-18815-S",
+      "nomenclature": "BUSHING, Propeller flange, short",
+      "indent": 1,
+      "qtyPerAssy": 5,
+      "modeledOccurrences": 5,
+      "glbNodeIds": [
+        "Crankshaft__prop_bushing_B_72064-S",
+        "Crankshaft__prop_bushing_C_72063-S",
+        "Crankshaft__prop_bushing_D_72063-S",
+        "Crankshaft__prop_bushing_E_72064-S",
+        "Crankshaft__prop_bushing_F_72063-S"
+      ],
+      "calloutAnchorNodeId": "Crankshaft__prop_bushing_B_72064-S",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "GLB nodes retain earlier 72063-S/72064-S labels; PC-O-320-D2J consolidates as 5× LW-18815-S."
+    },
+    {
+      "id": "fig4-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 4-6",
+      "partNumber": "13S19646",
+      "nomenclature": "GEAR, Crankshaft",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__rear_timing_gear_13S19646"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig4-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 4-7",
+      "partNumber": "LW-18639",
+      "nomenclature": "LOCKPLATE, Crankshaft gear",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__rear_gear_lockplate_LW18639"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig4-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 4-8",
+      "partNumber": "STD-2246",
+      "nomenclature": "BOLT, 5/16-24 x 1.00 long",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Crankshaft__rear_gear_bolt_STD2246"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig4-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 4-9",
+      "partNumber": "76628",
+      "nomenclature": "SUPPORT ASSEMBLY, Starter ring gear",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "StarterRing__74414_support_Type2_prop_flange"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "GLB node retains 74414 label; PC-O-320-D2J lists 76628 support assembly."
+    },
+    {
+      "id": "fig4-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 4-10",
+      "partNumber": "72566",
+      "nomenclature": "GEAR, Starter ring, 12/14 pitch",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "StarterRing__72566_149_tooth_visual_ring"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    }
+  ]
+}

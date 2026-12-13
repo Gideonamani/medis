@@ -1,0 +1,385 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "accessory-section-assembly",
+  "ataSection": "72-60",
+  "viewType": "combined",
+  "title": "Accessory Section — Housing, Oil Pump, Filter & Pad Covers",
+  "subtitle": "Combined System View · PC-O-320-D2J Figs. 15–19",
+  "summary": "Combined ATA 72-60 accessory section uniting the accessory housing casting & gasket (Fig. 15), oil pump body & drive shaft (Fig. 16), fuel pump & governor pad covers (Figs. 17–18), and oil filter base, spin-on canister, vernatherm valve & breather elbow (Fig. 19).",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D combined system visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Figs. 15–19.",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engine",
+    "section": "72-60 Accessory Drives",
+    "figure": "Figs. 15–19 (Combined)",
+    "pages": "pp. 28–37",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-60",
+        "figure": "Figure 15",
+        "title": "Accessory Housing Assembly",
+        "diagramPage": 28,
+        "partsListPage": 29
+      },
+      {
+        "section": "72-60",
+        "figure": "Figure 16",
+        "title": "Oil Pump Assembly and Accessory Housing Attaching Parts",
+        "diagramPage": 30,
+        "partsListPage": 31
+      },
+      {
+        "section": "72-60",
+        "figure": "Figure 17",
+        "title": "Fuel Pump Cover and Attaching Parts",
+        "diagramPage": 32,
+        "partsListPage": 33
+      },
+      {
+        "section": "72-60",
+        "figure": "Figure 18",
+        "title": "Propeller Governor Drive Cover, Vacuum Pump Drive and Cover",
+        "diagramPage": 34,
+        "partsListPage": 35
+      },
+      {
+        "section": "72-60",
+        "figure": "Figure 19",
+        "title": "Oil Filter Assembly, Oil Cooler and Breather Fittings",
+        "diagramPage": 36,
+        "partsListPage": 37
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -1.18,
+      0.24,
+      0.48
+    ],
+    "target": [
+      -0.65,
+      0.01,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.95,
+    "notes": "Aft-starboard 3/4 orthographic view exposing the accessory housing rear face, oil pump, pad covers, and spin-on oil filter."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "AccHousing__73818_Accessory_housing_gasket",
+    "AccHousing__21A21533-05_Accessory_housing_casting",
+    "AccHousing__78528_Oil_pump_body",
+    "AccHousing__61174_Oil_pump_drive_shaft",
+    "AccHousing__Oil_pump_fastener_1",
+    "AccHousing__Oil_pump_fastener_2",
+    "AccHousing__Oil_pump_fastener_3",
+    "AccHousing__03D23350_Fuel_pump_pad_cover",
+    "AccHousing__69106_Governor_pad_cover",
+    "oil_filter_housing_transition",
+    "engine_oil_filter_77852_style_cast_adapter",
+    "engine_oil_filter_canister_base",
+    "engine_oil_filter_filter_base_seal",
+    "engine_oil_filter_spin_on_canister",
+    "engine_oil_filter_canister_wrench_nut",
+    "engine_oil_filter_53E22144_thermostatic_valve",
+    "engine_oil_filter_76510_valve_gasket",
+    "breather_draft_elbow"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082"
+  ],
+  "explodeOffsets": {
+    "AccHousing__73818_Accessory_housing_gasket": [
+      0.045,
+      0,
+      0
+    ],
+    "AccHousing__21A21533-05_Accessory_housing_casting": [
+      0,
+      0,
+      0
+    ],
+    "AccHousing__61174_Oil_pump_drive_shaft": [
+      0.02,
+      -0.02,
+      0
+    ],
+    "AccHousing__78528_Oil_pump_body": [
+      -0.075,
+      -0.02,
+      0
+    ],
+    "AccHousing__Oil_pump_fastener_1": [
+      -0.115,
+      -0.02,
+      0
+    ],
+    "AccHousing__Oil_pump_fastener_2": [
+      -0.115,
+      -0.02,
+      0
+    ],
+    "AccHousing__Oil_pump_fastener_3": [
+      -0.115,
+      -0.02,
+      0
+    ],
+    "AccHousing__03D23350_Fuel_pump_pad_cover": [
+      -0.05,
+      -0.04,
+      -0.08
+    ],
+    "AccHousing__69106_Governor_pad_cover": [
+      -0.04,
+      0.055,
+      -0.065
+    ],
+    "oil_filter_housing_transition": [
+      -0.05,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_77852_style_cast_adapter": [
+      -0.05,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_canister_base": [
+      -0.135,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_filter_base_seal": [
+      -0.135,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_spin_on_canister": [
+      -0.135,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_canister_wrench_nut": [
+      -0.135,
+      0.02,
+      0.015
+    ],
+    "engine_oil_filter_53E22144_thermostatic_valve": [
+      -0.08,
+      0.03,
+      0.085
+    ],
+    "engine_oil_filter_76510_valve_gasket": [
+      -0.08,
+      0.03,
+      0.085
+    ],
+    "breather_draft_elbow": [
+      -0.04,
+      0.08,
+      -0.035
+    ]
+  },
+  "items": [
+    {
+      "id": "acc-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 15-1",
+      "partNumber": "21A21533-05",
+      "nomenclature": "ACCESSORY HOUSING ASSEMBLY",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__21A21533-05_Accessory_housing_casting"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 15-2",
+      "partNumber": "73818",
+      "nomenclature": "GASKET, Accessory housing",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__73818_Accessory_housing_gasket"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 16-1",
+      "partNumber": "78528",
+      "nomenclature": "BODY ASSEMBLY, Oil pump (with fasteners)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "AccHousing__78528_Oil_pump_body",
+        "AccHousing__Oil_pump_fastener_1",
+        "AccHousing__Oil_pump_fastener_2",
+        "AccHousing__Oil_pump_fastener_3"
+      ],
+      "calloutAnchorNodeId": "AccHousing__78528_Oil_pump_body",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Oil pump body and 3 fasteners explode aft; internal impellers LW-18109/LW-18110 tracked in #65."
+    },
+    {
+      "id": "acc-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 16-3",
+      "partNumber": "61174",
+      "nomenclature": "SHAFT, Oil pump drive",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__61174_Oil_pump_drive_shaft"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 17-2",
+      "partNumber": "03D23350",
+      "nomenclature": "COVER, Fuel pump pad",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__03D23350_Fuel_pump_pad_cover"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 18-2",
+      "partNumber": "69106",
+      "nomenclature": "COVER, Governor drive",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__69106_Governor_pad_cover"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 19-6",
+      "partNumber": "77852",
+      "nomenclature": "OIL FILTER BASE ASSEMBLY",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "oil_filter_housing_transition",
+        "engine_oil_filter_77852_style_cast_adapter"
+      ],
+      "calloutAnchorNodeId": "engine_oil_filter_77852_style_cast_adapter",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 19-7",
+      "partNumber": "LW-13216",
+      "nomenclature": "OIL FILTER, Long CH48111-1",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "engine_oil_filter_canister_base",
+        "engine_oil_filter_filter_base_seal",
+        "engine_oil_filter_spin_on_canister",
+        "engine_oil_filter_canister_wrench_nut"
+      ],
+      "calloutAnchorNodeId": "engine_oil_filter_spin_on_canister",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 19-13",
+      "partNumber": "53E22144",
+      "nomenclature": "VALVE ASSEMBLY, Temperature control, oil cooler bypass",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "engine_oil_filter_53E22144_thermostatic_valve",
+        "engine_oil_filter_76510_valve_gasket"
+      ],
+      "calloutAnchorNodeId": "engine_oil_filter_53E22144_thermostatic_valve",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "acc-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 19-3",
+      "partNumber": "71140",
+      "nomenclature": "FITTING, Breather",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "breather_draft_elbow"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "acc-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 18-6..17",
+      "partNumber": "61098 / 72970 / 60430",
+      "nomenclature": "VACUUM PUMP DRIVE ADAPTER, GEAR & COVER",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Entire vacuum pump drive adapter, driven gear, and cover assembly tracked for CAD modeling in #65."
+    }
+  ]
+}
