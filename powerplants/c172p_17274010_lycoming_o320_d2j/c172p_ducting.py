@@ -31,7 +31,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import engine as d2j_eng
-from engines.lycoming_o320_d2j import interfaces as D2J_I
+from engines.lycoming_o320_d2j import ports as D2J_P
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
@@ -314,15 +314,14 @@ def _build_cooling_blast_tubes() -> list[bd.Solid]:
     wall = 1.6
     parts: list[bd.Solid] = []
 
-    # Keep the baffle takeoffs fixed in the airframe. Carry the outlet and its
-    # terminal bend with the housing register, preserving the aim and stand-off.
+    # Keep the baffle takeoffs fixed in the airframe. Carry the outlet and its terminal bend with the
+    # housing's magneto pad port, preserving the aim and stand-off it was authored with.
     for index, (side, sign, baffle_x) in enumerate((
         ("LH", +1, H.BAFFLE_LH_AFT_X),
         ("RH", -1, H.BAFFLE_RH_AFT_X),
     )):
-        y, z, _ = D2J_I.MAGNETO_MOUNTS_YZC[index]
-        _, original_z, _ = D2J_I.LEGACY_MAGNETO_MOUNTS_YZC[index]
-        rise = z - original_z
+        y, _, _ = D2J_P.magneto_mounts_yzc()[index]
+        _, rise = D2J_P.register_shift(index)
         points = [
             bd.Vector(baffle_x - H.BAFFLE_SHEET_T - 1.5, sign * 82.0, 184.0),
             bd.Vector(-598.0, sign * 82.0, 184.0),

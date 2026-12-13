@@ -13,7 +13,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies.oil_sump_lw10828 import sump_components
 from engines.lycoming_o320_d2j.subassemblies.rear_casting import make_housing_casting
@@ -23,7 +23,9 @@ from families.lycoming_parallel_valve.accessory_housing import build_accessory_h
 @memo
 def accessory_housing_components():
     _, sump_gasket, *_ = sump_components()
-    datums = replace(I.DATUMS, magneto_mounts_yzc=I.MAGNETO_MOUNTS_YZC)
+    # The casting's magneto bores sit on the pads the housing publishes, so the magnetos and everything aimed at
+    # them follow the same register.
+    datums = replace(I.DATUMS, magneto_mounts_yzc=P.magneto_mounts_yzc())
     return build_accessory_housing_components(
         datums, S, options=I.ACCESSORY_HOUSING_OPTIONS, casting=make_housing_casting(sump_gasket),
     )

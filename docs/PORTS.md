@@ -54,5 +54,28 @@ Every consumer of a moved port needs a look; consumers of unchanged ports do not
 
 ## Status
 
-This is the foundation only: no existing part publishes ports yet. The first candidates are the interfaces that had to
-be re-seated by hand when the D2J crankcase changed: the magneto mounts and the harness clips.
+The O-320-D2J is the pilot (plan item 9). `engines/lycoming_o320_d2j/ports.py` publishes:
+
+| Part | Ports and anchors | Who reads them |
+|---|---|---|
+| `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); anchors `harness_stay_R_lower`, `harness_stay_L_lower` | accessory housing (seats on the face); lower harness clips |
+| `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle) | magnetos, harness lead start points, the ignition pickup, the C172P blast tubes |
+
+The consumers read the pads through `ports.magneto_mounts_yzc()`, `magneto_pad_x()` and `register_shift()`, so no
+file outside `interfaces.py` and `ports.py` copies the magneto coordinates any more (`scripts/test_port_pilot.py`
+checks that).
+
+To see what a change reaches, set a parameter and rebuild:
+
+```python
+from engines.lycoming_o320_d2j import ports as P
+with P.port_params(magneto_register_offset=(0.0, 3.0)):   # both registers 3 mm higher on the casting
+    ...  # build; every consumer follows
+```
+
+`python scripts/prove_port_pilot.py` does that for the whole engine and compares it with the committed fingerprints:
+it passes when the housing casting, both magnetos and the eight harness leads change and nothing else does. It takes
+several minutes, so it is not in CI.
+
+The upper harness stays and the rocker-cover clips still read their own coordinates from `harness_routes.py`; they
+are the next candidates, with the cylinder heads publishing anchors.
