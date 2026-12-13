@@ -5,7 +5,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.subassemblies import (
     accessories_and_plumbing,
     carburetor_ma4spa,
@@ -38,7 +38,7 @@ def ignition_pickup(number, upper):
     """
     bank = I.CYLINDERS[number].bank_sign
     magneto_side = bank if upper else -bank
-    y, z, _ = I.MAGNETO_MOUNTS_YZC[0 if magneto_side > 0 else 1]
+    y, z, _ = P.magneto_mounts_yzc()[0 if magneto_side > 0 else 1]
     return bd.Vector(I.X_ACCESSORY_BACK - 78.2, y + (8 if number < 3 else -8), z + (9 if upper else -9))
 
 

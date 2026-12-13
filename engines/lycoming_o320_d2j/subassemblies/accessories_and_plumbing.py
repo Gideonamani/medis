@@ -1,7 +1,7 @@
 """Lycoming O-320-D2J Accessories & Engine-Mounted Plumbing (PC-O-320-D2J Figs. 1, 11–13, 16, 20–24).
 
 Engine-mounted standalone hardware adhering to the MEDIS 6-Gate Verification Standard:
-  - Dual Slick `4251` impulse-coupling magnetos anchored to `MAGNETO_MOUNTS_YZC`
+  - Dual Slick `4251` impulse-coupling magnetos seated on the housing's magneto pad ports (`ports.py`)
   - Complete Prestolite `ALX-8403` 28 V alternator (cast end frames, 12-blade fan, stator,
     pulley, brush holder, output/field studs) + crankcase-grounded brackets, hinge bolt,
     slotted adjusting link, and aligned V-belt (`PC-O-320-D2J` Fig. 1)
@@ -41,7 +41,7 @@ from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
 )
 from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
 from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly
-from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I
+from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
 from engines.lycoming_o320_d2j.subassemblies.oil_filler import build_oil_filler_and_dipstick as build_o320_oil_filler_and_dipstick
@@ -57,8 +57,8 @@ def build_dual_slick_4251() -> list[bd.Solid]:
     fit = PA30Fit()
     exterior = slick_4373.build_slick_4373()
     parts: list[bd.Solid] = []
-    for y, z, clock in I.MAGNETO_MOUNTS_YZC:
-        stack = RearStack(I.X_ACCESSORY_BACK - 7.08, (y, z), fit.magneto_depth, 90 if y > 0 else -90)
+    for y, z, clock in P.magneto_mounts_yzc():
+        stack = RearStack(P.magneto_pad_x(), (y, z), fit.magneto_depth, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
         axes = tuple((43.0 * sin(radians(a)), 43.0 * cos(radians(a)), 7.2) for a in (clock + 90, clock + 270))
         side_tag = "left" if y > 0 else "right"
@@ -387,12 +387,10 @@ def harness_lead_routes():
     out = []
     for number, upper in sorted(HR.ROUTES, key=lambda k: (not k[1], k[0])):
         pts = HR.route_points(number, upper)
-        # Translate the factory tower lead-out to the revised magneto register.
+        # Carry the tower lead-out with its magneto pad port; the routes were authored at the older register.
         # The #18 rear-bay, hot-side and plug approach control points stay put.
-        index = 0 if pts[0].Y > 0 else 1
-        y, z, _ = I.MAGNETO_MOUNTS_YZC[index]
-        old_y, old_z, _ = I.LEGACY_MAGNETO_MOUNTS_YZC[index]
-        shift = bd.Vector(0.0, y - old_y, z - old_z)
+        dy, dz = P.register_shift(0 if pts[0].Y > 0 else 1)
+        shift = bd.Vector(0.0, dy, dz)
         pts[:2] = [point + shift for point in pts[:2]]
         if upper:
             _, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1))
@@ -452,7 +450,7 @@ def harness_clips() -> list[bd.Solid]:
 
     The top clips bolt under a rocker cover screw of their bank's rear cylinder (`HR.ROCKER_CLIPS`): the strap's
     two ends form a flat tab under the STD-1874 screw, and the loop holds that cylinder's upper lead. The lower
-    clips ring their lead at `HR.CLIPS[tag]` with a stay to the given crankcase foot point.
+    clips ring their lead at `HR.CLIPS[tag]` with a stay to the crankcase's harness stay anchor (`ports.py`).
     """
     wires = {(n, up): w for n, up, w in harness_lead_routes()}
     parts = []
@@ -469,7 +467,8 @@ def harness_clips() -> list[bd.Solid]:
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
         parts.append(rocker_clip_screw(tag))
-    for tag, (lead, station, foot) in HR.CLIPS.items():
+    for tag, (lead, station, _) in HR.CLIPS.items():
+        foot = P.harness_stay_foot(tag)
         c, t, cushion_id, cushion, strap = _clip_loop(wires[lead], bd.Vector(*station), tag)
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
