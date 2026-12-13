@@ -56,6 +56,7 @@ export interface IpcFigureItem {
   glbNodeIds: string[];
   modeled: boolean;
   status: IpcItemStatus;
+  fidelity?: 'variant' | 'substitute' | 'verify-pn';
   evidenceTier: IpcEvidenceTier;
   calloutAnchorNodeId?: string;
   notes?: string;

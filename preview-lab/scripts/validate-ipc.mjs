@@ -198,8 +198,8 @@ export function validateIpcFigures(options = {}) {
 
     // visibleParts & contextParts
     const visibleSet = new Set();
-    if (!Array.isArray(fig.visibleParts) || fig.visibleParts.length === 0) {
-      errors.push(`${pfx}: visibleParts must be a non-empty string array`);
+    if (!Array.isArray(fig.visibleParts)) {
+      errors.push(`${pfx}: visibleParts must be a string array`);
     } else {
       for (const id of fig.visibleParts) {
         if (typeof id !== 'string' || !id) {
@@ -227,6 +227,10 @@ export function validateIpcFigures(options = {}) {
           contextSet.add(id);
         }
       }
+    }
+
+    if (visibleSet.size === 0 && contextSet.size === 0) {
+      errors.push(`${pfx}: figure must list at least one visiblePart or contextPart`);
     }
 
     // explodeOffsets
@@ -298,6 +302,10 @@ export function validateIpcFigures(options = {}) {
         }
         if (!VALID_EVIDENCE_TIERS.has(item.evidenceTier)) {
           errors.push(`${ipfx}: invalid evidenceTier "${item.evidenceTier}"`);
+        }
+        if (item.fidelity !== undefined &&
+            (!item.modeled || !['variant', 'substitute', 'verify-pn'].includes(item.fidelity))) {
+          errors.push((ipfx + ': invalid fidelity for modeled status'));
         }
         if (!VALID_STATUSES.has(item.status)) {
           errors.push(`${ipfx}: invalid status "${item.status}"`);
@@ -400,6 +408,8 @@ export function validateIpcFigures(options = {}) {
 
     summary.push({
       figureKey: figKey,
+      viewType: fig.viewType ?? 'individual',
+      sourceFigure: fig.sourceLocator?.figure,
       title: fig.title,
       visibleParts: visibleSet.size,
       contextParts: contextSet.size,

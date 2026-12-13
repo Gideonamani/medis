@@ -170,4 +170,25 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 | **First-visit UI overlays can silently pollute automated thumbnails** unless explicitly stripped and visually inspected. | Initial `lycoming-o320-d2j-bd241ab.png` captured the onboarding modal; second pass captured inspector chrome; third pass stripped all non-canvas siblings. | Hide all non-canvas DOM siblings before capturing Preview Lab thumbnails and always visually inspect the PNG before uploading to Drive. | Thumbnail capture workflow + Drive archive |
 | **Separate PRs per milestone kept QA legible and zero-regression** (PR #36 Phase 1 → PR #63 Polish & 7 Figs → PR #66 Wave 1 → Sync PR → Wave 2). | Clean green CI on every PR + focused Drive QA archives per milestone. | Decouple viewer UX, manifest waves, GLB republishing, and CAD redesigns (#65) into focused PRs. | `#23`, `#65`, PRs #36, #63, #66 |
 
+---
+
+## 8. Wave 2 — Complete 22/22 `PC-O-320-D2J` Figures & Global Numerical Index (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Wave 2`](https://drive.google.com/drive/folders/15d2TFnhlOaWPTtl8ptV2p48K0FBb91fN) (`15d2TFnhlOaWPTtl8ptV2p48K0FBb91fN`)
+  - PDF Report: [`O-320-D2J_3D_IPC_Wave2_Report.pdf`](https://drive.google.com/file/d/1oKHSIZat6Kae-0KovTwXaRYpAr36BTeB/view) (`1oKHSIZat6Kae-0KovTwXaRYpAr36BTeB`)
+  - Renders Folder (`1B74phzMFP2o5KZaal0gMPMkY1symyQts`): 12 desktop (`1440×900`) & mobile (`390×844`) QA screenshots including all 9 Wave 2 figures and the Global Numerical Index modal.
+- **9 Remaining Individual `PC-O-320-D2J` Figures Added (All 22/22 Figures + 5 Combined Views = 27 GLB-Verified Pages):**
+  - `fig02-crankcase-assembly` (ATA 72-20 · 1/15 modeled — redesigned `LW-18402-2` split crankcase halves)
+  - `fig03-crankcase-related-parts` (ATA 72-20 · 1/11 modeled — 8× tappet bodies; main bearings, front oil seal & relief valve tracked in #65)
+  - `fig06-crankcase-attaching-parts` (ATA 72-20 · 0/18 modeled — CAD gap tracker with auto-enabled ghosted crankcase context)
+  - `fig11-drain-tubes-baffles` (ATA 72-30 · 4/9 modeled — all 4 drain tubes & hoses; intercylinder baffles tracked in #65)
+  - `fig13-oil-level-gage` (ATA 72-50 · **4/4 = 100% modeled** — `56C23075`, `72059`, `74065`, `LW-14798`)
+  - `fig15-accessory-housing` (ATA 72-60 · 2/9 modeled — `21A21533-05` casting & `73818` gasket)
+  - `fig16-oil-pump-attaching-parts` (ATA 72-60 · 3/13 modeled — pump body, drive shaft & 3 fasteners; impellers tracked in #65)
+  - `fig17-fuel-pump-cover` (ATA 72-60 · 1/5 modeled — `03D23350` pad cover)
+  - `fig18-governor-vacuum-covers` (ATA 72-60 · 1/17 modeled — `69106` governor cover; vacuum pump drive tracked in #65)
+- **Global Numerical Index & Catalog Coverage Modal (`P/N Index`):** Mirroring `PC-O-320-D2J` pp. 48–52, indexes all **249 catalog rows** across all **22 individual figures** (`110/249` modeled = `44%`, `139` catalog-only), with live P/N & nomenclature filtering, status pills, and single-click jump directly to any figure/item on the already-loaded 574-part GLB.
+- **Zero-Modeled Gap-Tracker Support:** `ipc-figure.v1.schema.json`, `validate-ipc.mjs`, `ipc-figure.test.mjs`, and `IpcViewerShell` now allow `visibleParts: []` when `contextParts.length > 0` and auto-enable ghosted context so unmodeled fastener figures like Fig. 6 serve as live spatial CAD gap trackers.
+
+
 
