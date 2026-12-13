@@ -32,8 +32,14 @@ def airbox_ports():
 
 
 def filter_outlet():
-    x = -CLAIMS["filter_depth"].value - CLAIMS["pan_depth"].value
-    return bd.Vector(x, 0, -32), bd.Vector(-1, 0, 0), CLAIMS["cold_od"].value
+    """Round outlet of the deep 0552163-14 pan, in filter-local coordinates: centre, aft direction, OD."""
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import deep_pan_frames
+
+    f = deep_pan_frames()
+    to_local = f["pose"].inverse()
+    origin = (to_local * bd.Location(tuple(f["outlet"]))).position
+    tip = (to_local * bd.Location(tuple(f["outlet"] + f["aft"]))).position
+    return origin, (tip - origin).normalized(), CLAIMS["cold_od"].value
 
 
 def shroud_outlet():

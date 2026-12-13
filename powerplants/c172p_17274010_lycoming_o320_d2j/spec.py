@@ -14,7 +14,17 @@ C172P_INDUCTION = {
     "filter_width": in_claim("filter_width", 6.5, EvidenceStatus.RECONSTRUCTED, "Brackett BA-5110A compatible assembly, comparator for C294510-0301"),
     "filter_height": in_claim("filter_height", 6, EvidenceStatus.RECONSTRUCTED, "Brackett BA-5110A compatible assembly, comparator for C294510-0301"),
     "filter_depth": in_claim("filter_depth", 1, EvidenceStatus.RECONSTRUCTED, "Brackett BA-5110A compatible assembly, comparator for C294510-0301"),
-    "pan_depth": mm_claim("pan_depth", 64, EvidenceStatus.ILLUSTRATIVE, "0552163-14 shaped pan and hose departure, Fig. 68C detail A"),
+    # Deep 0552163-14 pan (Fig. 68C detail A, item 70): a funnel from the filter mouth down to a round
+    # outlet coaxial with the 0552164-4 cold collar, joined by the short straight S2282-2 boot (item 68).
+    # The spine is set from the collar; the offsets are packaging values that clear the lower cowl
+    # (>= 9 mm) and the 0554001-9 muffler shroud (~20 mm) in the installed model.
+    "pan_mouth_run": mm_claim("pan_mouth_run", 45, EvidenceStatus.ILLUSTRATIVE, "Straight run of the deep 0552163-14 pan normal to the filter face before it turns down"),
+    "pan_bend_lead": mm_claim("pan_bend_lead", 148, EvidenceStatus.ILLUSTRATIVE, "Deep pan spine waypoint, forward of the cold collar mouth"),
+    "pan_bend_rise": mm_claim("pan_bend_rise", 48, EvidenceStatus.ILLUSTRATIVE, "Deep pan spine waypoint, above the cold collar axis"),
+    "pan_outlet_lead": mm_claim("pan_outlet_lead", 53, EvidenceStatus.ILLUSTRATIVE, "Deep pan round section, forward of the cold collar mouth"),
+    "pan_neck": mm_claim("pan_neck", 22, EvidenceStatus.ILLUSTRATIVE, "Straight round neck of the deep pan that the S2282-2 boot sleeves over"),
+    "pan_sheet": mm_claim("pan_sheet", 1.5, EvidenceStatus.ILLUSTRATIVE, "Formed aluminium sheet assumption for 0552163-14"),
+    "boot_overlap": mm_claim("boot_overlap", 18, EvidenceStatus.ILLUSTRATIVE, "S2282-2 boot length over the pan neck and over the 0552164-4 collar, each end"),
     "shroud_span": mm_claim("shroud_span", 84, EvidenceStatus.RECONSTRUCTED, "0554006-1 jacket drawn at No. 3 riser in Fig. 68C and SM Fig. 11-5"),
     "shroud_od": mm_claim("shroud_od", 78, EvidenceStatus.RECONSTRUCTED, "0554006-1 package over the project 35 mm riser"),
     "shroud_sheet": mm_claim("shroud_sheet", 1.2, EvidenceStatus.ILLUSTRATIVE, "0554006-1 formed sheet assumption"),
@@ -468,7 +478,7 @@ C172P_EXHAUST["tailpipe_exit_z"] = mm_claim(
 )
 
 C172P_DUCTING = {
-    "cold_hose_od": mm_claim("cold_hose_od", 79.0, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose OD mating 76 mm collars ({_FIG68C} item 68)"),
+    "cold_hose_od": mm_claim("cold_hose_od", 80.4, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air boot OD: 76.4 mm ID sleeved over the 76 mm pan neck and airbox collar, 2 mm wall ({_FIG68C} item 68)"),
     "carb_heat_duct_id": in_claim("carb_heat_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T flexible carburetor heat SCAT duct 2.50 in nominal ID ({_FIG68C} item 52)"),
     "cabin_fresh_duct_id": in_claim("cabin_fresh_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 cabin-heat fresh-air baffle-to-shroud SCAT duct 2.50 in ID ({_FIG74} item 19, Code B)"),
     "cabin_fresh_duct_len": in_claim("cabin_fresh_duct_len", 18.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 documented bulk hose length 18.50 in ({_FIG74} item 19, Code B 17267585 & on)"),

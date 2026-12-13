@@ -11,17 +11,24 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_heat_shroud import build
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import build_filter
 from powerplants.firewall_forward import _c172_heat_frames
 from powerplants.geometry import sweep
-from powerplants.layouts import C172, point
+from powerplants.layouts import point
 
 SYSTEM_TAG = "induction_fuel"
 EXPLODE_VECTOR = (82, 0, 0)
 
 
 def installation_poses():
+    from engines.lycoming_o320_d2j.engine import carb_inlet
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_housing_datums import filter_pose
+
     center, axis, outward, _ = _c172_heat_frames()
+    airbox = bd.Pos(*I.ARCHIVED_CARB_MATE)
+    carb_pt, _ = carb_inlet()
     return {
-        "airbox": bd.Pos(*I.ARCHIVED_CARB_MATE),
-        "filter": bd.Pos(C172.nose_x - 5, 0, C172.inlet_z),
+        "airbox": airbox,
+        # The deep 0552163-14 pan is shaped around the installed muffler and cowl, so the
+        # filter keeps its installed place relative to the airbox here too.
+        "filter": airbox * bd.Pos(*carb_pt).inverse() * filter_pose(),
         "shroud": bd.Plane(center, x_dir=axis, z_dir=outward).location,
     }
 
@@ -43,6 +50,10 @@ def installation_ports():
 def _hose_path(source, destination, source_lead, destination_lead):
     start, s_dir, _ = source
     end, e_dir, _ = destination
+    run = end - start
+    if (s_dir + e_dir).length < 1e-6 and s_dir.cross(run).length < 1e-6:
+        # A short straight boot, as from the deep pan's round outlet to the airbox collar.
+        return bd.Edge.make_line(start + s_dir * .10, end + e_dir * .10)
     return bd.Edge.make_bezier(start + s_dir * .10, start + s_dir * source_lead,
                                end + e_dir * destination_lead, end + e_dir * .10)
 
@@ -52,7 +63,7 @@ def build_ducts():
     ports = installation_ports()
     groups = {}
     for kind, upstream, downstream, leads, part_name, color in (
-        ("cold", "filter", "cold", (90, 90), "S2282-2_cold_air_hose_study", "#313940"),
+        ("cold", "filter", "cold", (8, 8), "S2282-2_cold_air_hose_study", "#313940"),
         ("heat", "shroud", "heat", (105, 170), "S1053K20T_flexible_carb_heat_duct", "#a65336"),
     ):
         source, destination = ports[upstream], ports[downstream]

@@ -2,8 +2,8 @@
 
 Models the P696-12 Fig. 68C / Fig. 74 / D2065-3-13 Fig. 14-1 air ducting and starboard firewall
 warm-air valve box forward of the firewall:
-  - `S2282-2` cold ram-air transition hose (`2 x S1891-48` clamps) from `0552163-14` lower-cowl
-    filter adapter pan to `0552164-4` carb airbox cold collar at `main`'s `MA-4SPA` inlet datum
+  - `S2282-2` cold ram-air boot (`2 x S1891-48` clamps): short and straight, sleeved over the deep
+    `0552163-14` lower-cowl filter pan's round neck and the coaxial `0552164-4` carb airbox cold collar
   - `S1053K20T` (2.50 in ID) carburetor heat SCAT duct (`2 x S1891-48` clamps) from `0554006-1`
     No. 3 riser shroud pickup collar to `0552164-4` airbox starboard hot collar
   - `0753011-1` starboard firewall cabin-heat warm-air valve box (`1253032-1` hood, `0753010-1`
@@ -43,7 +43,9 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as EXR
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import deep_pan_frames
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_INDUCTION as IND_S
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_FIREWALL as FW
 from powerplants.geometry import round_tube, single_solid, styled
 
@@ -197,41 +199,21 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     parts: list[bd.Solid] = []
     wall = DU["scat_wall"].value
 
-    # 1. Cold Ram-Air Transition Hose (S2282-2, Fig. 68C-68) from filter pan to carb airbox cold collar
-    filter_pose = H.filter_pose()
-    f_loc, f_dir, f_dia = IND.filter_outlet()
-    f_world = (filter_pose * bd.Location(tuple(f_loc))).position
-    f_tip = (filter_pose * bd.Location(tuple(f_loc + f_dir))).position
-    f_n = (f_tip - f_world).normalized()
-
-    carb_pt, _ = d2j_eng.carb_inlet()
-    airbox_pose = bd.Pos(*carb_pt)
-    c_loc, c_dir, c_dia = IND.airbox_ports()["cold"]
-    c_world = (airbox_pose * bd.Location(tuple(c_loc))).position
-    c_n = bd.Vector(*c_dir).normalized()
-
-    cold_od = DU["cold_hose_od"].value  # 79.0 mm
-    p0_cold = f_world + f_n * 2.0
-    p1_cold = c_world + c_n * 2.0
-    # Slight starboard jog (Y=-28 mm) and gentle exit tangent clear 0555259-14/-10 LH front baffle
-    # and 0555307-1 forward center adapter while entering the airbox collar axially.
-    cold_edge = bd.Edge.make_spline(
-        [p0_cold, bd.Vector(-155.0, -28.0, -380.0), p1_cold],
-        tangents=[(-bd.Axis.X.direction + 0.25 * bd.Axis.Z.direction).normalized(), -c_n],
-    )
-    cold_wire = bd.Wire([cold_edge])
-    cold_hose_raw = tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK)
-    # Trim the start end square to the curved-chin filter adapter collar plane (0552163-14).
-    cold_hose = single_solid(
-        cold_hose_raw.split(bd.Plane(origin=p0_cold, z_dir=f_n), keep=bd.Keep.TOP),
-        "S2282-2_Cold_Ram_Air_Hose",
-    )
-    parts.append(styled(cold_hose, "S2282-2_Cold_Ram_Air_Hose", COLD_HOSE_BLACK))
-    clamp_a, clamp_b = 12.0 / cold_edge.length, 21.0 / cold_edge.length
-    parts.append(tube_sweep("S1891-48_Cold_Hose_Clamp_Filter", bd.Wire([cold_edge.trim(clamp_a, clamp_b)]), cold_od + 2.4, 0.8, Palette.MACHINED_STEEL))
-    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Airbox", p1_cold, c_n, cold_od))
+    # 1. Cold Ram-Air Boot (S2282-2, Fig. 68C-68): a short straight boot sleeved over the deep
+    #    0552163-14 pan's round neck and the 0552164-4 airbox cold collar, which share one axis.
+    pan = deep_pan_frames()
+    cold_od = DU["cold_hose_od"].value
+    overlap = IND_S["boot_overlap"].value
+    boot_start = pan["outlet"] - pan["aft"] * overlap
+    boot_end = pan["collar"] + pan["aft"] * overlap
+    parts.append(styled(single_solid(round_tube(boot_start, boot_end, cold_od, wall), "S2282-2_Cold_Ram_Air_Hose"),
+                        "S2282-2_Cold_Ram_Air_Hose", COLD_HOSE_BLACK))
+    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Filter", boot_start, pan["aft"], cold_od))
+    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Airbox", boot_end, -pan["aft"], cold_od))
 
     # 2. Carburetor Heat Flexible Duct (S1053K20T, Fig. 68C-52) from 0554006-1 No. 3 shroud to airbox hot collar
+    carb_pt, _ = d2j_eng.carb_inlet()
+    airbox_pose = bd.Pos(*carb_pt)
     _, s_world, s_dir = riser_3_shroud_pose()
     h_loc, h_dir, h_dia = IND.airbox_ports()["heat"]
     h_world = (airbox_pose * bd.Location(tuple(h_loc))).position

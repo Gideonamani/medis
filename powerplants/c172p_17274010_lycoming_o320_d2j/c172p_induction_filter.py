@@ -1,5 +1,7 @@
 """C294510-0301 filter, early-serial trim and 0552163-14 adapter."""
 
+import math
+
 import build123d as bd
 from cad import model
 from cad.build123d import memo
@@ -67,26 +69,87 @@ def _cover():
     return parts
 
 
+def _smooth(u):
+    return u * u * (3 - 2 * u)
+
+
+@memo
+def deep_pan_frames():
+    """World points of the deep 0552163-14 pan (Fig. 68C detail A, item 70).
+
+    Returns the filter mouth centre and its inward normal, the spine, and the round outlet: the centre of
+    the neck's aft end and the aft unit direction. The spine leaves the filter face square, runs
+    `pan_mouth_run` along its normal, then turns down to the cold collar axis of the 0552164-4 airbox.
+    """
+    from engines.lycoming_o320_d2j.engine import carb_inlet
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+
+    pose = H.filter_pose()
+    face_x = -S["filter_depth"].value - 1.5  # inside the 3 mm bezel rim, so rim and funnel fuse cleanly
+    mouth = (pose * bd.Location((face_x, 0, 0))).position
+    inward = ((pose * bd.Location((face_x - 1, 0, 0))).position - mouth).normalized()
+    carb_pt, _ = carb_inlet()
+    c_loc, c_dir, _ = I.airbox_ports()["cold"]
+    collar = (bd.Pos(*carb_pt) * bd.Location(tuple(c_loc))).position
+    forward = bd.Vector(*c_dir).normalized()
+    up = bd.Axis.Z.direction
+    run_end = mouth + inward * S["pan_mouth_run"].value
+    bend = collar + forward * S["pan_bend_lead"].value + up * S["pan_bend_rise"].value
+    round_start = collar + forward * S["pan_outlet_lead"].value
+    spine = bd.Edge.make_spline([run_end, bend, round_start], tangents=[inward, -forward])
+    outlet = round_start - forward * S["pan_neck"].value
+    return {"pose": pose, "mouth": mouth, "inward": inward, "run_end": run_end, "spine": spine,
+            "round_start": round_start, "outlet": outlet, "aft": -forward, "collar": collar}
+
+
+def _section(origin, normal, width, height, k):
+    """One closed B-spline section: a squared superellipse at k=0 easing to a circle at k=1.
+
+    A single-edge section keeps the swept funnel one smooth face from the rectangular filter mouth to the
+    round neck, so it meshes lightly and leaves no sliver faces where rounded corners would meet a circle.
+    """
+    power = 8.0 + (2.0 - 8.0) * k
+    a, b = width / 2, height / 2
+    pts = []
+    for i in range(48):
+        t = 2 * math.pi * i / 48
+        c, s = math.cos(t), math.sin(t)
+        pts.append((a * math.copysign(abs(c) ** (2 / power), c), b * math.copysign(abs(s) ** (2 / power), s), 0))
+    plane = bd.Plane(origin=origin, x_dir=bd.Axis.Y.direction, z_dir=normal)
+    wire = bd.Wire([bd.Edge.make_spline([plane.from_local_coords(p) for p in pts], periodic=True)])
+    return bd.Face(wire)
+
+
+def _pan_body(off):
+    """The pan's outer (off=0) or inner (off=sheet) solid in world coordinates."""
+    f = deep_pan_frames()
+    width, height = S["filter_width"].value - 3, S["filter_height"].value - 2.4
+    d = S["cold_od"].value
+
+    def section(origin, normal, k):
+        return _section(origin, normal, width + (d - width) * k - 2 * off, height + (d - height) * k - 2 * off, k)
+
+    start = f["mouth"] - f["inward"] * (3.0 if off else 0.0)
+    end = f["outlet"] + f["aft"] * (1.0 if off else 0.0)
+    sections = [section(start, f["inward"], 0), section(f["run_end"], f["inward"], 0)]
+    steps = 6
+    for i in range(1, steps + 1):
+        u = i / steps
+        sections.append(section(f["spine"].position_at(u), f["spine"].tangent_at(u), _smooth(min(1.0, 3 * u))))
+    sections.append(section(end, f["aft"], 1))
+    path = bd.Wire([bd.Edge.make_line(start, f["run_end"]), f["spine"], bd.Edge.make_line(f["round_start"], end)])
+    return bd.sweep(sections, path=path, multisection=True).solids()[0]
+
+
 @memo
 def _pan():
+    """Deep 0552163-14 pan in filter-local coordinates: bezel rim, funnel and round neck."""
     front_x = -S["filter_depth"].value
-    outlet, _, diameter = I.filter_outlet()
-
-    def outlet_profile(x, r):
-        return bd.Pos(Z=outlet.Z) * (C.yz_plane(x) * bd.Circle(r))
-
-    collar_x = outlet.X + 15
+    to_local = deep_pan_frames()["pose"].inverse()
     rim = bd.extrude(_profile(front_x - 3, 174, 162, 7), amount=3)
-    outer = bd.loft([outlet_profile(collar_x, diameter / 2), _profile(front_x - 3, 162, 150)],
-                    ruled=True)
-    end = C.cyl_x(outlet.X, collar_x + .2, diameter, 0, outlet.Z)
-    lip = 1.5
-    inner = bd.loft([outlet_profile(collar_x, diameter / 2 - lip),
-                     _profile(front_x - 3, 158, 146), _profile(front_x + 1, 158, 146)],
-                    ruled=True)
-    bore = C.cyl_x(outlet.X - 1, collar_x + .2, diameter - 2 * lip, 0, outlet.Z)
-    return styled(rim.fuse(outer, end).cut(inner, bore), "0552163-14_code_B_adapter_pan",
-                  "#8d999c")
+    sheet = S["pan_sheet"].value
+    pan = rim.fuse(to_local * _pan_body(0)).cut(to_local * _pan_body(sheet)).clean()
+    return styled(pan, "0552163-14_code_B_adapter_pan", "#8d999c")
 
 
 def build_filter(service=False):
