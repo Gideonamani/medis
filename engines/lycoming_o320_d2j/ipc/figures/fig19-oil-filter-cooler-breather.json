@@ -57,7 +57,15 @@
     "engine_oil_filter_spin_on_canister",
     "engine_oil_filter_canister_wrench_nut",
     "engine_oil_filter_53E22144_thermostatic_valve",
-    "engine_oil_filter_76510_valve_gasket"
+    "engine_oil_filter_76510_valve_gasket",
+    "engine_oil_filter_canister_base_hub",
+    "engine_oil_filter_canister_base_threaded_stud",
+    "engine_oil_filter_spin_on_canister_base_seam",
+    "engine_oil_filter_spin_on_canister_label_aerospace",
+    "engine_oil_filter_spin_on_canister_label_black_ink",
+    "engine_oil_filter_spin_on_canister_label_champion",
+    "engine_oil_filter_spin_on_canister_label_red_box",
+    "engine_oil_filter_spin_on_canister_tab_plate"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -107,6 +115,46 @@
       -0.055,
       0.02,
       0.065
+    ],
+    "engine_oil_filter_canister_base_hub": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_canister_base_threaded_stud": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_base_seam": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_label_aerospace": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_label_black_ink": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_label_champion": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_label_red_box": [
+      -0.095,
+      0,
+      0
+    ],
+    "engine_oil_filter_spin_on_canister_tab_plate": [
+      -0.095,
+      0,
+      0
     ]
   },
   "items": [
@@ -209,7 +257,15 @@
         "engine_oil_filter_canister_base",
         "engine_oil_filter_filter_base_seal",
         "engine_oil_filter_spin_on_canister",
-        "engine_oil_filter_canister_wrench_nut"
+        "engine_oil_filter_canister_wrench_nut",
+        "engine_oil_filter_canister_base_hub",
+        "engine_oil_filter_canister_base_threaded_stud",
+        "engine_oil_filter_spin_on_canister_base_seam",
+        "engine_oil_filter_spin_on_canister_label_aerospace",
+        "engine_oil_filter_spin_on_canister_label_black_ink",
+        "engine_oil_filter_spin_on_canister_label_champion",
+        "engine_oil_filter_spin_on_canister_label_red_box",
+        "engine_oil_filter_spin_on_canister_tab_plate"
       ],
       "calloutAnchorNodeId": "engine_oil_filter_spin_on_canister",
       "modeled": true,

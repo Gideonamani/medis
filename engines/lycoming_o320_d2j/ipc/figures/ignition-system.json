@@ -85,13 +85,13 @@
     "Harness_bnut_cyl_2_upper",
     "Harness_bnut_cyl_4_lower",
     "Harness_bnut_cyl_4_upper",
-    "Support_R_top_bracket_stay",
+    "Support_R_top_rocker_box_screw_STD-1874",
     "Support_R_lower_bracket_stay",
     "Support_R_top_Harness_loop_clamp_cushion",
     "Support_R_top_Harness_loop_clamp_strap",
     "Support_R_lower_Harness_loop_clamp_cushion",
     "Support_R_lower_Harness_loop_clamp_strap",
-    "Support_L_top_bracket_stay",
+    "Support_L_top_rocker_box_screw_STD-1874",
     "Support_L_lower_bracket_stay",
     "Support_L_top_Harness_loop_clamp_cushion",
     "Support_L_top_Harness_loop_clamp_strap",
@@ -304,7 +304,7 @@
       0.03,
       -0.055
     ],
-    "Support_R_top_bracket_stay": [
+    "Support_R_top_rocker_box_screw_STD-1874": [
       0,
       0.05,
       0.075
@@ -334,7 +334,7 @@
       0.05,
       0.075
     ],
-    "Support_L_top_bracket_stay": [
+    "Support_L_top_rocker_box_screw_STD-1874": [
       0,
       0.05,
       -0.075
@@ -557,20 +557,20 @@
       "modeledOccurrences": 1,
       "explodeSeparated": true,
       "glbNodeIds": [
-        "Support_R_top_bracket_stay",
+        "Support_R_top_rocker_box_screw_STD-1874",
         "Support_R_lower_bracket_stay",
         "Support_R_top_Harness_loop_clamp_cushion",
         "Support_R_top_Harness_loop_clamp_strap",
         "Support_R_lower_Harness_loop_clamp_cushion",
         "Support_R_lower_Harness_loop_clamp_strap",
-        "Support_L_top_bracket_stay",
+        "Support_L_top_rocker_box_screw_STD-1874",
         "Support_L_lower_bracket_stay",
         "Support_L_top_Harness_loop_clamp_cushion",
         "Support_L_top_Harness_loop_clamp_strap",
         "Support_L_lower_Harness_loop_clamp_cushion",
         "Support_L_lower_Harness_loop_clamp_strap"
       ],
-      "calloutAnchorNodeId": "Support_R_top_bracket_stay",
+      "calloutAnchorNodeId": "Support_R_top_rocker_box_screw_STD-1874",
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed",

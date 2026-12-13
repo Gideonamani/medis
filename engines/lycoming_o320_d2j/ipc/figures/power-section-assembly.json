@@ -67,12 +67,12 @@
     "Crankcase_Right_Half_72082",
     "crankshaft_forging_75008",
     "Crankshaft__front_expansion_plug_STD1211",
-    "Crankshaft__prop_bushing_A_72065-S",
-    "Crankshaft__prop_bushing_B_72064-S",
-    "Crankshaft__prop_bushing_C_72063-S",
-    "Crankshaft__prop_bushing_D_72063-S",
-    "Crankshaft__prop_bushing_E_72064-S",
-    "Crankshaft__prop_bushing_F_72063-S",
+    "Crankshaft__prop_bushing_A_LW-18817-S",
+    "Crankshaft__prop_bushing_B_LW-18815-S",
+    "Crankshaft__prop_bushing_C_LW-18815-S",
+    "Crankshaft__prop_bushing_D_LW-18815-S",
+    "Crankshaft__prop_bushing_E_LW-18815-S",
+    "Crankshaft__prop_bushing_F_LW-18815-S",
     "Crankshaft__rear_stepped_dowel_STD1065",
     "Crankshaft__rear_timing_gear_13S19646",
     "Crankshaft__rear_gear_lockplate_LW18639",
@@ -122,32 +122,32 @@
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_A_72065-S": [
+    "Crankshaft__prop_bushing_A_LW-18817-S": [
       0.07,
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_B_72064-S": [
+    "Crankshaft__prop_bushing_B_LW-18815-S": [
       0.07,
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_C_72063-S": [
+    "Crankshaft__prop_bushing_C_LW-18815-S": [
       0.07,
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_D_72063-S": [
+    "Crankshaft__prop_bushing_D_LW-18815-S": [
       0.07,
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_E_72064-S": [
+    "Crankshaft__prop_bushing_E_LW-18815-S": [
       0.07,
       -0.02,
       0
     ],
-    "Crankshaft__prop_bushing_F_72063-S": [
+    "Crankshaft__prop_bushing_F_LW-18815-S": [
       0.07,
       -0.02,
       0
@@ -316,12 +316,12 @@
       "modeledOccurrences": 7,
       "glbNodeIds": [
         "Crankshaft__front_expansion_plug_STD1211",
-        "Crankshaft__prop_bushing_A_72065-S",
-        "Crankshaft__prop_bushing_B_72064-S",
-        "Crankshaft__prop_bushing_C_72063-S",
-        "Crankshaft__prop_bushing_D_72063-S",
-        "Crankshaft__prop_bushing_E_72064-S",
-        "Crankshaft__prop_bushing_F_72063-S"
+        "Crankshaft__prop_bushing_A_LW-18817-S",
+        "Crankshaft__prop_bushing_B_LW-18815-S",
+        "Crankshaft__prop_bushing_C_LW-18815-S",
+        "Crankshaft__prop_bushing_D_LW-18815-S",
+        "Crankshaft__prop_bushing_E_LW-18815-S",
+        "Crankshaft__prop_bushing_F_LW-18815-S"
       ],
       "calloutAnchorNodeId": "Crankshaft__front_expansion_plug_STD1211",
       "modeled": true,
