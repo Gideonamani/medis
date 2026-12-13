@@ -4,11 +4,12 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 
+from accessories.slick_4373 import geometry as slick_4373
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
-from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly, oil_sump_accessory, slick_4373
+from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly, oil_sump_accessory
 
 
 @dataclass(frozen=True)

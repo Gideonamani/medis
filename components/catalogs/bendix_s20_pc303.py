@@ -1,6 +1,6 @@
 """Read the PC-303 usage-B crosswalk without importing the CAD kernel."""
 
-from engines.lycoming_io320_b1a.subassemblies.bendix_s20_catalog import (
+from accessories.bendix_s20.catalog import (
     CATALOG_ONLY,
     ITEMS,
     USAGE_A_ONLY,

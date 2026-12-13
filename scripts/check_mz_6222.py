@@ -11,7 +11,8 @@ from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, starter_sole_pose
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies import mz_6222, starter_ring_gear
+from accessories.electro_mz_6222 import geometry as mz_6222
+from engines.lycoming_io320_b1a.subassemblies import starter_ring_gear
 
 from scripts.cad_component_exports import export_component, interferences
 

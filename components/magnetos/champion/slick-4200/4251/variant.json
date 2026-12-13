@@ -1,0 +1,28 @@
+{
+  "id": "champion:4251",
+  "category": "magnetos",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "Slick 4200",
+  "model": "Champion Slick 4251",
+  "part_number": "4251",
+  "aliases": [],
+  "model_status": "catalog_only",
+  "identity_source": {
+    "publication": "Lycoming PC-O-320-D2J",
+    "locator": "Figure 21, magneto installation, with 60297-30 Section 1 Table 1",
+    "url": "https://www.lycoming.com/sites/default/files/attachments/O-320-D2J%2520Parts%2520Catalog%2520PC-O-320-D2J.pdf"
+  },
+  "dossier": "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+  "geometry_stand_in": {
+    "variant_id": "champion:4373",
+    "release": "0.1.0",
+    "note": "The O-320-D2J model builds the Slick 4373 exterior at both 4251 stations (build_dual_slick_4251). No 4251 geometry has been measured."
+  },
+  "interfaces": {
+    "mount": {"type": "mechanical", "geometry": "unresolved"},
+    "drive": {"type": "rotational", "form": "Impulse-coupled shaft", "geometry": "unresolved"},
+    "p_lead": {"type": "electrical", "form": "Ground terminal"},
+    "high_voltage_outputs": {"type": "electrical", "count": 4, "cylinder_mapping": null}
+  }
+}

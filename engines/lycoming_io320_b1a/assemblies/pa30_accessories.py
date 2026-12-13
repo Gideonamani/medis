@@ -11,12 +11,13 @@ from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 
 from core import castings as C
 from core.materials import Palette
+from accessories.slick_4373 import geometry as slick_4373
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, rear_pose as _rear
 from engines.lycoming_io320_b1a.subassemblies import (
     charging_variants, cylinder_assembly, fuel_distribution, governor_vacuum_pump, lw_15473,
-    oil_filter_bypass, rsa_5ad1, slick_4373, starter_ring_gear,
+    oil_filter_bypass, rsa_5ad1, starter_ring_gear,
 )
 
 
