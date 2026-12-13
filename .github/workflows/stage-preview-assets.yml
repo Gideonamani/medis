@@ -37,7 +37,7 @@ jobs:
           echo "Syncing single rolling tag ($TAG) — previous versions remain archived on Google Drive only."
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Prune any stale assets that are no longer in the active latest registry
-            CURRENT=$(ls public/assets/models)
+            CURRENT=$(find public/assets/models public/thumbnails -type f -printf "%f\n")
             EXISTING=$(gh release view "$TAG" --json assets -q '.assets[].name')
             for asset in $EXISTING; do
               if ! echo "$CURRENT" | grep -Fxq "$asset"; then
@@ -45,10 +45,10 @@ jobs:
                 gh release delete-asset "$TAG" "$asset" --yes
               fi
             done
-            gh release upload "$TAG" public/assets/models/* --clobber
+            gh release upload "$TAG" public/assets/models/* public/thumbnails/* --clobber
           else
-            gh release create "$TAG" public/assets/models/* \
+            gh release create "$TAG" public/assets/models/* public/thumbnails/* \
               --prerelease \
               --title "MEDIS Preview Lab — Rolling Latest Fallback" \
-              --notes "Single rolling fallback cache containing ONLY the latest active web-optimized (.glb.gz) models for the MEDIS Preview Lab. All historical revisions, native STEP/CAD sources, and QA media live permanently on Google Drive."
+              --notes "Single rolling fallback cache containing ONLY the latest active web-optimized models, contracts and thumbnails for the MEDIS Preview Lab. All historical revisions, native STEP/CAD sources, and QA media live permanently on Google Drive."
           fi
