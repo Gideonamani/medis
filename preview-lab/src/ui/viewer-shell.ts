@@ -106,6 +106,7 @@ export class ViewerShell {
   private presetView: PresetViewId | null = 'iso';
   private partsOpen = this.wide.matches;
   private sectionOpen = false;
+  private motionsOpen = false;
   private partSearch = '';
 
   private activeClipName: string | null = null;
@@ -120,6 +121,7 @@ export class ViewerShell {
   private readonly themeHandler = () => this.sceneManager?.setBackgroundTheme(isDarkTheme());
   private readonly layoutHandler = () => {
     this.partsOpen = this.wide.matches;
+    this.motionsOpen = false;
     this.syncChrome();
   };
 
@@ -251,7 +253,10 @@ export class ViewerShell {
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
-              <div class="v-notice" data-notice="1" role="status" hidden></div>
+              <div class="v-float">
+                <div class="v-notice" data-notice="1" role="status" hidden></div>
+                ${this.playerMarkup()}
+              </div>
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
@@ -271,6 +276,25 @@ export class ViewerShell {
     `;
     this.root = this.host.querySelector<HTMLElement>('.v-root')!;
     this.root.prepend(this.header);
+  }
+
+  private motionButtons(): string {
+    return this.motions.map((m) => `<button data-act="motion" data-id="${m.role}">${m.label}</button>`).join('');
+  }
+
+  /** Phones only: the motion picker, and a slim player that stays while a motion is open. */
+  private playerMarkup(): string {
+    if (!this.motions.length) return '';
+    return `
+      <div class="v-chooser v-segmented" data-chooser="1" role="group" aria-label="Motion" hidden>
+        ${this.motionButtons()}
+      </div>
+      <div class="v-player" data-player="1" hidden>
+        <button class="icon-link" data-act="play"></button>
+        <button class="v-player-name" data-act="motions" data-player-name="1"></button>
+        <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
+        <button class="icon-link" data-act="motion-stop" aria-label="Close the motion">${icons.close(18)}</button>
+      </div>`;
   }
 
   private async loadActiveModel(): Promise<void> {
@@ -563,6 +587,7 @@ export class ViewerShell {
   private resetEntireScene(): void {
     this.selectedAnchorPartId = null;
     this.sectionOpen = false;
+    this.motionsOpen = false;
     this.presetView = 'iso';
     this.visualManager.setSelection([]);
     this.setVizMode('solid');
@@ -621,7 +646,18 @@ export class ViewerShell {
     this.activeClipDuration = info.duration;
     this.activeClipTime = motion.reversed ? info.duration : 0;
     this.activeClipPlaying = play;
+    this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
+    this.syncChrome();
+  }
+
+  /** Stops the motion and returns the model to rest. */
+  private closeMotion(): void {
+    this.sceneManager?.stopAnimation();
+    this.activeClipName = null;
+    this.activeClipPlaying = false;
+    this.activeClipTime = 0;
+    this.motionsOpen = false;
     this.syncChrome();
   }
 
@@ -642,12 +678,12 @@ export class ViewerShell {
   }
 
   private syncScrubber(): void {
-    const slider = this.host.querySelector<HTMLInputElement>('[data-scrub]');
-    if (!slider || slider.matches(':active')) return;
     const progress = this.activeClipName
       ? clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed)
       : 0;
-    slider.value = String(Math.round(progress * 1000));
+    for (const slider of this.host.querySelectorAll<HTMLInputElement>('[data-scrub]')) {
+      if (!slider.matches(':active')) slider.value = String(Math.round(progress * 1000));
+    }
   }
 
   private act(action: string, id = ''): void {
@@ -661,14 +697,19 @@ export class ViewerShell {
       case 'motion':
         this.selectMotion(id, true);
         break;
+      case 'motions':
+        this.motionsOpen = !this.motionsOpen;
+        this.syncChrome();
+        break;
+      case 'motion-stop':
+        this.closeMotion();
+        break;
       case 'viz':
         this.setVizMode(id as VisualizationMode);
         break;
-      case 'xray':
-        this.setVizMode(this.vizMode === 'xray' ? 'solid' : 'xray');
-        break;
       case 'parts':
         this.partsOpen = !this.partsOpen;
+        this.motionsOpen = false;
         if (!this.wide.matches) this.sectionOpen = false;
         this.syncChrome();
         break;
@@ -780,7 +821,10 @@ export class ViewerShell {
       }
       if (e.key === 'Escape') {
         this.contextMenu.hide();
-        if (this.selectedAnchorPartId) this.selectPartById(null);
+        if (this.motionsOpen) {
+          this.motionsOpen = false;
+          this.syncChrome();
+        } else if (this.selectedAnchorPartId) this.selectPartById(null);
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -822,6 +866,20 @@ export class ViewerShell {
       else this.renderDock(bottom);
     }
     this.renderNotice();
+    this.renderPlayer();
+    this.syncControls();
+  }
+
+  private renderPlayer(): void {
+    const chooser = this.root.querySelector<HTMLElement>('[data-chooser]');
+    const player = this.root.querySelector<HTMLElement>('[data-player]');
+    if (!chooser || !player) return;
+    const active = this.motions.find(
+      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
+    );
+    chooser.hidden = this.wide.matches || !this.motionsOpen;
+    player.hidden = this.wide.matches || !this.activeClipName;
+    player.querySelector('[data-player-name]')!.textContent = active?.label ?? 'Motion';
   }
 
   private showPanel(side: HTMLElement, panel: Panel | null): void {
@@ -841,13 +899,16 @@ export class ViewerShell {
   }
 
   private renderDock(container: HTMLElement): void {
-    if (container.dataset.panel !== 'dock') {
-      container.dataset.panel = 'dock';
-      const motion = this.motions.length
+    const wide = this.wide.matches;
+    const kind = wide ? 'dock-wide' : 'dock';
+    if (container.dataset.panel === kind) return;
+    container.dataset.panel = kind;
+    const motion =
+      wide && this.motions.length
         ? `
         <div class="v-motion">
           <div class="v-segmented" role="group" aria-label="Motion">
-            ${this.motions.map((m) => `<button data-act="motion" data-id="${m.role}">${m.label}</button>`).join('')}
+            ${this.motionButtons()}
           </div>
           <div class="v-scrub">
             <button class="icon-link" data-act="play"></button>
@@ -855,44 +916,45 @@ export class ViewerShell {
           </div>
         </div>`
         : '';
-      container.innerHTML = `
-        <div class="v-dock">
-          ${motion}
-          <div class="v-tools">
-            <button data-act="parts">${icons.layers(22)}<span>Parts</span></button>
-            <button data-act="xray">${icons.eye(22)}<span>X-ray</span></button>
-            <button data-act="views">${icons.cube(22)}<span>Views</span></button>
-            <button data-act="report">${icons.flag(22)}<span>Report</span></button>
-          </div>
-          <div class="v-desk-tools">
-            <div class="v-segmented" role="group" aria-label="Display">
-              ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
-            </div>
-            <button class="v-tool" data-act="parts">${icons.layers(18)} Parts</button>
-            <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
-            <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
-            <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
-            <button class="v-tool" data-act="more">${icons.sliders(18)} More</button>
-          </div>
+    container.innerHTML = `
+      <div class="v-dock">
+        ${motion}
+        <div class="v-tools">
+          <button data-act="parts">${icons.layers(22)}<span>Parts</span></button>
+          ${this.motions.length ? `<button data-act="motions">${icons.play(22)}<span>Motions</span></button>` : ''}
+          <button data-act="views">${icons.cube(22)}<span>Views</span></button>
+          <button data-act="report">${icons.flag(22)}<span>Report</span></button>
         </div>
-      `;
-    }
+        <div class="v-desk-tools">
+          <div class="v-segmented" role="group" aria-label="Display">
+            ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
+          </div>
+          <button class="v-tool" data-act="parts">${icons.layers(18)} Parts</button>
+          <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
+          <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
+          <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
+          <button class="v-tool" data-act="more">${icons.sliders(18)} More</button>
+        </div>
+      </div>
+    `;
+  }
 
+  /** Pressed states and the play button, wherever those controls currently are. */
+  private syncControls(): void {
     const press = (selector: string, on: boolean) =>
-      container.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
+      this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
     for (const motion of this.motions) {
       const chosen = this.activeClipName
         ? this.activeClipName === motion.clip && this.activeClipReversed === motion.reversed
-        : motion === this.motions[0];
+        : this.wide.matches && motion === this.motions[0];
       press(`[data-act="motion"][data-id="${motion.role}"]`, chosen);
     }
-    const play = container.querySelector('[data-act="play"]');
-    if (play) {
+    this.root.querySelectorAll('[data-act="play"]').forEach((play) => {
       play.innerHTML = this.activeClipPlaying ? icons.pause(22) : icons.play(22);
       play.setAttribute('aria-label', this.activeClipPlaying ? 'Pause' : 'Play');
-    }
+    });
     for (const mode of VIZ_MODES) press(`[data-act="viz"][data-id="${mode.id}"]`, this.vizMode === mode.id);
-    press('[data-act="xray"]', this.vizMode === 'xray');
+    press('.v-tools [data-act="motions"]', this.motionsOpen || this.activeClipName !== null);
     press('.v-desk-tools [data-act="parts"]', this.partsOpen);
     press('[data-act="section"]', this.sectionOpen);
     this.syncScrubber();

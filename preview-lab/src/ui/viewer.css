@@ -83,18 +83,72 @@
   font-weight: 500;
 }
 
-.v-notice {
+/* Floats over the model, above the dock or panel: the visibility bar and the motion player. */
+.v-float {
   position: absolute;
-  right: 16px;
+  right: 12px;
   bottom: 8px;
-  left: 16px;
+  left: 12px;
   z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.v-float > * {
+  width: 100%;
+  max-width: 440px;
+  pointer-events: auto;
+}
+
+.v-chooser {
+  background: var(--surface-elevated);
+}
+
+.v-chooser[hidden],
+.v-player[hidden] {
+  display: none;
+}
+
+.v-player {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+}
+
+.v-player .icon-link {
+  flex: none;
+}
+
+.v-player-name {
+  flex: none;
+  min-height: var(--touch-min);
+  padding: 0 6px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.v-player input {
+  flex: 1;
+  min-width: 0;
+  height: var(--touch-min);
+  accent-color: var(--text-primary);
+}
+
+.v-notice {
   display: flex;
   align-items: center;
   gap: 4px;
-  max-width: 440px;
   min-height: 48px;
-  margin: 0 auto;
   padding: 0 8px 0 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -137,7 +191,7 @@
 }
 
 .v-dock {
-  padding: 12px var(--gutter) 8px;
+  padding: 2px var(--gutter) 4px;
 }
 
 .v-segmented {
