@@ -84,7 +84,7 @@ export function renderLibraryView(
               Explore parametric aircraft piston engines and complete firewall-forward installations directly in the browser.
               Progressively hide outer cowlings, baffles, and housings to inspect internal geometry, check routing clearances,
               and report observations before models are approved for
-              <a href="${escapeHtml(registry.productionPlatform.url)}" target="_blank" rel="noopener" style="color:#7dd3fc;">
+              <a href="${escapeHtml(registry.productionPlatform.url)}" target="_blank" rel="noopener" style="color:var(--accent-text);">
                 ${escapeHtml(registry.productionPlatform.name)}
               </a>.
             </p>

@@ -11,6 +11,7 @@ import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { icons } from './icons.ts';
+import { themeColor } from './theme.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -545,7 +546,8 @@ export class IpcViewerShell {
     // Suspend temporal jitter on mobile in Technical Line mode so 1px ink EdgesGeometry lines stay crisp,
     // and use ACES-safe off-white paper (#f8fafc) instead of clipping at pure #ffffff.
     this.sceneManager?.setRefinerSuspended(isTech);
-    this.sceneManager?.setBackgroundColor(isTech ? 0xf8fafc : 0xedf1f6);
+    this.host.querySelector('.ipc-stage')?.classList.toggle('is-paper', isTech);
+    this.sceneManager?.setBackgroundColor(isTech ? 0xf8fafc : themeColor('surface-base', 0x082028).getHex());
     this.syncTechnicalEdgeOverlays(this.getActiveSelectedNodeIds());
     this.sceneManager?.requestRender();
   }

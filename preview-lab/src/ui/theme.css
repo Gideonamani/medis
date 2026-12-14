@@ -1,0 +1,131 @@
+/*
+ * Design tokens for the three Preview Lab themes. The values mirror the colour
+ * variables in the MEDIS design file; change them there and here together.
+ */
+:root,
+:root[data-theme='teal-dark'] {
+  color-scheme: dark;
+  --surface-base: #082028;
+  --surface-elevated: #102932;
+  --surface-subtle: #0e2c32;
+  --border: #34505a;
+  --text-primary: #f4fafa;
+  --text-secondary: #c6d6d9;
+  --text-muted: #8fa8ae;
+  --accent-fill: #098180;
+  --accent-on: #ffffff;
+  --accent-text: #5fe6e8;
+  --action-fill: #098180;
+  --action-on: #ffffff;
+  --selection-fill: #0a8584;
+  --selection-outline: #5fe6e8;
+  --status-exp-bg: #3a2e12;
+  --status-exp-fg: #f3c15a;
+  --status-rev-bg: #10304a;
+  --status-rev-fg: #7cc4f2;
+  --status-val-bg: #123a2a;
+  --status-val-fg: #6edc9c;
+  --status-rel-bg: #0f3b3a;
+  --status-rel-fg: #5ee0d2;
+  --danger-bg: #4a1a1f;
+  --danger: #ff9a9a;
+}
+
+:root[data-theme='warm-light'] {
+  color-scheme: light;
+  --surface-base: #f4f1eb;
+  --surface-elevated: #faf8f4;
+  --surface-subtle: #e6e1d8;
+  --border: #d6d1c7;
+  --text-primary: #1d1a17;
+  --text-secondary: #4a4540;
+  --text-muted: #66605a;
+  --accent-fill: #7c6a58;
+  --accent-on: #ffffff;
+  --accent-text: #6b5645;
+  --action-fill: #3c3937;
+  --action-on: #ffffff;
+  --selection-fill: #0b7dc4;
+  --selection-outline: #075c93;
+  --status-exp-bg: #f5e6c4;
+  --status-exp-fg: #7a4a0a;
+  --status-rev-bg: #dce8f0;
+  --status-rev-fg: #1f5473;
+  --status-val-bg: #ddebd9;
+  --status-val-fg: #2c6a3a;
+  --status-rel-bg: #d2e8e3;
+  --status-rel-fg: #1e6558;
+  --danger-bg: #f4dad6;
+  --danger: #9b2c26;
+}
+
+:root[data-theme='blue-dark'] {
+  color-scheme: dark;
+  --surface-base: #051b2d;
+  --surface-elevated: #0d263b;
+  --surface-subtle: #082b42;
+  --border: #335f7f;
+  --text-primary: #f5fbfe;
+  --text-secondary: #bfd9e6;
+  --text-muted: #8db0c4;
+  --accent-fill: #0a78bc;
+  --accent-on: #ffffff;
+  --accent-text: #7fe3f8;
+  --action-fill: #0a78bc;
+  --action-on: #ffffff;
+  --selection-fill: #0b7dc4;
+  --selection-outline: #7fe3f8;
+  --status-exp-bg: #3a2e12;
+  --status-exp-fg: #f3c15a;
+  --status-rev-bg: #10304a;
+  --status-rev-fg: #7cc4f2;
+  --status-val-bg: #123a2a;
+  --status-val-fg: #6edc9c;
+  --status-rel-bg: #0f3b3a;
+  --status-rel-fg: #5ee0d2;
+  --danger-bg: #4a1a1f;
+  --danger: #ff9a9a;
+}
+
+:root {
+  --action-pressed: color-mix(in srgb, var(--action-fill), #000 20%);
+
+  /* Names the existing styles use, expressed in the tokens above. */
+  --bg-page: var(--surface-base);
+  --bg-surface: var(--surface-elevated);
+  --bg-subtle: var(--surface-subtle);
+  --bg-glass: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
+  --bg-glass-strong: color-mix(in srgb, var(--surface-elevated) 96%, transparent);
+  --border-strong: color-mix(in srgb, var(--border), var(--text-muted) 40%);
+  --accent: var(--accent-text);
+  --accent-hover: var(--accent-text);
+  --accent-soft: color-mix(in srgb, var(--accent-fill) 24%, transparent);
+  --danger-soft: var(--danger-bg);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 -6px 20px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --gutter: 20px;
+  --touch-min: 44px;
+  --font-sans: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Technical Line view is ink on paper in every theme. */
+.ipc-stage.is-paper {
+  --surface-base: #f8fafc;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #e0f2fe;
+  --border: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-text: #0369a1;
+  --selection-fill: #0284c7;
+  --selection-outline: #0369a1;
+  color: var(--text-primary);
+}
