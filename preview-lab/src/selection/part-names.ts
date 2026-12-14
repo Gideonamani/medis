@@ -57,6 +57,7 @@ const WORDS: Record<string, string> = {
 /** A token that is a part number: has a digit and either a hyphen or is a long number, or is a letter-digit code. */
 function isPartNumber(token: string): boolean {
   if (!/\d/.test(token)) return false;
+  if (MODEL_TAG_RE.test(token)) return false; // C172P, D2J: the model, not a part
   if (/^(cyl\d+|s\d{1,2})$/i.test(token)) return false; // cylinder number, label stroke number
   if (/^\d+v$/i.test(token)) return false; // 28V
   if (/^\d{1,4}$/.test(token)) return false; // counters, angles, model numbers like Slick 4251
@@ -113,13 +114,16 @@ function cleanWords(text: string, takeCounter: boolean): CleanName {
   const partNumbers: string[] = [];
   const rest: string[] = [];
   let afterPartNumber = false;
-  for (const t of tokens) {
+  for (const [i, t] of tokens.entries()) {
     if (isPartNumber(t)) {
       partNumbers.push(t);
       afterPartNumber = true;
       continue;
     }
-    if (afterPartNumber && /^0\d?$/.test(t)) partNumbers[partNumbers.length - 1] += `-${t}`;
+    // "S1053K24T27_00_Cabin..." carries a dash number; a zero-padded token at the very end is a counter
+    // ("..._Cell_Cap_01", "AN960-416_01").
+    const last = i === tokens.length - 1;
+    if (afterPartNumber && !last && /^0\d?$/.test(t)) partNumbers[partNumbers.length - 1] += `-${t}`;
     else rest.push(t);
     afterPartNumber = false;
   }
@@ -127,9 +131,10 @@ function cleanWords(text: string, takeCounter: boolean): CleanName {
   while (rest.length > 1 && /^s\d{1,2}$/i.test(rest[rest.length - 1])) rest.pop();
 
   let ordinal: number | undefined;
-  if (takeCounter && rest.length > 1) {
+  // A name that is only a part number and a counter ("AN960-416_01") still has a counter.
+  if (takeCounter && (rest.length > 1 || (rest.length === 1 && partNumbers.length > 0))) {
     const last = rest[rest.length - 1];
-    const prev = rest[rest.length - 2];
+    const prev = rest[rest.length - 2] ?? '';
     // A small trailing integer is a counter, unless it is the cylinder's own number ("cyl 2").
     if (/^\d{1,2}$/.test(last) && Number(last) > 0 && Number(last) <= 24 && !/^cyl$/i.test(prev)) {
       ordinal = Number(last);

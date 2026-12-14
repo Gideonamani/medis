@@ -336,7 +336,9 @@ export function buildEngineeringHierarchy(
   for (const [id, { label, partNumber }] of named) {
     const part = parts.get(id)!;
     part.label = label;
-    if (partNumber) part.partNumber = partNumber;
+    // The plain-name parser owns the part number of a renamed part, including "none": the id-wide guess
+    // would read a model tag such as C172P as one.
+    part.partNumber = partNumber;
   }
 
   // Preserve contract system order when available, then alphabetical for any extras.

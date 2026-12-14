@@ -95,3 +95,27 @@ test('a tapped label print selects the filter can, which shows a plain name', ()
   assert.equal(washer.partNumber, 'A1638-11');
   assert.equal(washer.subassemblyLabel, 'Propeller');
 });
+
+test('model tags are never part numbers, and a renamed part keeps no stale guess', () => {
+  assert.deepEqual(cleanPartName('C172P_28V_alternator_external_cooling_fan').partNumbers, []);
+  assert.deepEqual(cleanPartName('Ducting__C172P_ALX8403_Alternator_Blast_Tube').partNumbers, ['ALX8403']);
+  const mesh = (name) => ({ isMesh: true, name, parent: null });
+  const fan = mesh('C172P_28V_alternator_external_cooling_fan');
+  const cable = mesh('C172P_tachometer_drive_cable');
+  const root = { name: 'Scene', traverse: (fn) => { fn(root); [fan, cable].forEach(fn); } };
+  const h = buildEngineeringHierarchy(root, { parts: [{ id: fan.name, label: fan.name.replace(/_/g, ' ') }] });
+  assert.equal(h.parts.get(fan.name).partNumber, undefined);
+  assert.equal(h.parts.get(cable.name).label, 'Tachometer drive cable');
+  assert.equal(h.parts.get(cable.name).partNumber, undefined);
+});
+
+test('a zero-padded counter at the end is a counter; one inside the name is a dash number', () => {
+  const end = cleanPartName('Mount__AN960-416_Washer_01');
+  assert.deepEqual([end.partNumbers, end.ordinal], [['AN960-416'], 1]);
+  const afterNumber = cleanPartName('Mount__AN960-416_01');
+  assert.deepEqual([afterNumber.partNumbers, afterNumber.ordinal], [['AN960-416'], 1]);
+  const caps = cleanPartName('Battery__C614002-0101_Cell_Cap_06');
+  assert.deepEqual([caps.partNumbers, caps.ordinal], [['C614002-0101'], 6]);
+  const dash = cleanPartName('Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT');
+  assert.deepEqual([dash.partNumbers, dash.ordinal], [['S1053K24T27-00'], undefined]);
+});
