@@ -78,7 +78,7 @@ Status: **flagged** = shipped behind a flag and waiting for phone numbers; **pla
 | Environment reflections (`env`) | A PMREM pre-filtered cube map gives image-based lighting for metals (split-sum approximation, Karis 2013). It is built once. | Small cost; fixes black metals | low | WebGL2 | **better** | flagged |
 | Remove backdrop blur (`glass=0`) | A blur under fixed UI over a changing canvas is a full compositor pass per frame on the GPU, competing with WebGL. | Small to moderate on low-end phones | trivial | all | UI only (bars are already 88% opaque) | flagged |
 | `mediump` fragment precision (`prec`) | FP16 ALUs are twice as fast and use half the registers on Mali and Adreno. | Moderate on Mali if ALU-bound | trivial | all; artefact risk on large world coordinates | **visible artefacts** | measured: **rejected** (speckles and dashes on the cowl, blade and spinner) |
-| Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | built, off by default (`batch=1`); see §5.3 |
+| Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | **measured: slower on the owner's phone**; stays off (`batch=1`); see §4 |
 | Enclosure occlusion culling | With the cowling closed and opaque, about 460 interior parts of the C172P cannot be seen. Skip them until a cowl is hidden or made translucent, a section cut is on, or a clip plays. | Large for the installation model | low to medium (#25 code) | all | none, given the right restore conditions | planned |
 | Refine at rest (`still=1`) | While moving: no MSAA at the capped DPR. When idle: 8 frames with Halton(2,3) sub-pixel jitter, a running average in a half-float target, then tone mapping and sRGB in an output pass (the background is pre-compensated through the inverse of three's ACES, so colours match the normal render exactly). | Removes the MSAA cost (≈ 8 ms) from motion frames; about 8 extra renders once per stop | medium | WebGL2 + `EXT_color_buffer_half_float` (falls back to off) | **better** still image; aliased edges only while moving | **default on touch** |
 | Stable tier (`tier=stable`) | Choose the tier by input type only. Brave randomises the core count and memory. | Consistency, not speed | trivial | all | none | **default** |
@@ -119,6 +119,10 @@ Append one row per measured run (or link the JSON). A technique moves to **measu
 
 | 2026-12-10 | owner's Android phone, Brave | 11929038 | C172P | `aa=0&dpr=1.5` (control: glass on, env off) | 31.8 | 29.6 | 8.5 | n/a | 745 | 36/255 frames > 50 ms |
 | 2026-12-10 | same | 11929038 | C172P | **`q=next`** (glass off, env on, no MSAA, 1.5×, refine at rest) | **47.5** | **37.8** | 10.1 | n/a | 745 | 3/380 frames > 50 ms; refine at rest 8 samples in **204 ms** (7.4 ms CPU per step); owner: "looks similar (high res)", but interaction "still feels laggy" |
+| 2026-12-14 | owner's Android phone, Chrome (Mali-G57 MC2, 576×825) | 7ecb94fc | C172P | default | 53.5 | 37.5 | 15.1 | n/a | 1,034 | median of 3; running 54.2, exploding 61.2 fps |
+| 2026-12-14 | same | 7ecb94fc | C172P | `batch=1` | 48.6 | 34.3 | 4.2 | n/a | 2 | median of 3; running 49.5, exploding 56.2 fps; **slower** |
+| 2026-12-14 | same phone, Brave (576×910) | 7ecb94fc | C172P | default | 49.2 | 36.8 | 13.0 | n/a | 1,034 | median of 3; running 51.5, exploding 58.5 fps |
+| 2026-12-14 | same | 7ecb94fc | C172P | `batch=1` | 44.7 | 34.1 | 4.1 | n/a | 2 | median of 3; running 46.1, exploding 53.7 fps; **slower** |
 
 **Findings from the 2026-12-10 phone matrix**
 
@@ -197,7 +201,7 @@ All of this with no visual regression against the current still image.
 
 | # | Technique | Targets | Expected | Fidelity | Effort | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Draw-call batching** (`BatchedMesh`; the #25 batcher with the #26 fixes; materials it cannot reproduce stay unbatched) | CPU submit 9–12 ms; GPU-process command overhead; state changes | CPU ≈ 10 → 2–3 ms; probably the largest remaining win | none (per-part picking, visibility and highlight kept through instance IDs) | medium | built behind `batch=1` (#85); awaiting a phone run |
+| 1 | **Draw-call batching** (`BatchedMesh`; the #25 batcher with the #26 fixes; materials it cannot reproduce stay unbatched) | CPU submit 9–12 ms; GPU-process command overhead; state changes | CPU ≈ 10 → 2–3 ms; probably the largest remaining win | none (per-part picking, visibility and highlight kept through instance IDs) | medium | built (#85), measured 2026-12-14: no gain, stays off |
 | 2 | **Exterior visibility culling** (draft #31: per-mesh ID renders from exterior viewpoints; skip never-seen meshes while the model is intact) | triangles (≈ half on the C172P), overdraw | large on the installation model; model-agnostic | none, *proved* by a headless pixel-diff of full vs culled renders from random exterior views (must be 0 px) | medium | drafted |
 | 3 | **Lean lighting** (`lights=lean`): environment map + 1 key light, instead of hemisphere + 3 directional + environment | per-fragment light loop (4 → 1 punctual lights) | moderate if fragment-bound | must match side-by-side: tune the env intensity and key light against the current look | low | idea |
 | 4 | **Steady frame pacing**: a controller that adapts the *moving* DPR (for example 1.25–1.5×) to hold an even cadence (16.7 ms) instead of alternating 22/33 ms; refine at rest restores full quality | judder | perceived smoothness more than fps | moving frames only; the still image is unchanged | low–medium | idea |
@@ -218,14 +222,14 @@ Each item ships behind a flag that defaults to off. It becomes a default only af
 | PA-30 left powerplant | 321 → 4 |
 | IO-320-B1A | 240 → 4 |
 
-Draw-call counts include the floor grid. Images were compared pixel by pixel in seven preset views per model, and on the C172P also with parts hidden and selected, the exploded clip paused halfway, a section cut, X-ray and wireframe. They match apart from scattered edge pixels (at worst 0.013 % of the frame differing by more than 8 of 255). The comparison was made on a desktop GPU; no phone has run it yet.
+Draw-call counts include the floor grid. Images were compared pixel by pixel in seven preset views per model, and on the C172P also with parts hidden and selected, the exploded clip paused halfway, a section cut, X-ray and wireframe. They match apart from scattered edge pixels (at worst 0.013 % of the frame differing by more than 8 of 255). The comparison was made on a desktop GPU.
 
-**To decide the default**, on the phone, three runs of each after a two-minute cool-down:
+**Result on the phone (2026-12-14, #85; rows in §4).** Batching cut the page's CPU time per frame from 13–15 ms to about 4 ms, and the frame rate *fell* by 7–11 % (medians) in all four phases, in both browsers. **It stays off.** So the page's CPU was not what held the frame rate back: with 4 ms of CPU the median frame still takes 22 ms or more. The limit is in the GPU or in the browser's GPU process. A likely reason for the loss, not confirmed, is that a batched draw looks up each instance's transform, colour and finish in textures for every vertex, about 2 M triangles of them on a two-core GPU. Chrome names the GPU (Mali-G57 MC2) and offers no timer queries, so GPU time still cannot be read. Batching is worth measuring again only if the GPU work falls so far that the 13–15 ms of CPU becomes the longer side.
 
-- `https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation?bench=1`
-- `https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation?bench=1&batch=1`
+**Next measurement:** three runs in Chrome of `https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation?bench=1&dpr=1`, against the default rows above.
 
-Make it the default only if the `running`, `exploding` and `orbit` rates improve and `…?batch=1` looks the same on the screen.
+- Much faster: the frame is bound by pixels. Try a lower resolution while moving (row 4), keeping the sharp refine at rest.
+- About the same: it is bound by geometry. Try skipping the parts hidden inside the closed cowling (row 2).
 
 ### 5.4 Medium term
 
@@ -260,5 +264,6 @@ Make it the default only if the `running`, `exploding` and `orbit` rates improve
 | Metals rendered black on the baseline | derived: no `scene.environment` in `scene-manager.ts`; headless A/B with `env=1` | PBR metals need an environment map; check new materials under an environment as well as punctual lights | `env=1` visual check on a phone |
 | The time-based damping shipped in #33 made the camera fly off on the phone | measured: owner's report; cause derived from the code (rAF timestamp earlier than `performance.now()` → negative `dt` → negative damping factor → divergence); unit-tested in #34 | Use one clock for frame timing; clamp `dt` and every derived gain to its stable range; smoke-test with real drags | `tests/damping.test.mjs`; the planned headless drag regression (§5.6) |
 | Draw-call batching first changed which skin showed on the propeller blades (black through grey along the edges) | measured: pixel comparison and a ray at the differing pixels; the blade's two skins coincide, so the one drawn last wins | A batcher must keep three.js's draw order (material, then depth). Grouping by finish cannot do that across groups, so keep the finish per instance and draw one batch | compare `batch=0` and `batch=1` renders pixel by pixel when materials or models change; `tests/draw-batcher.test.mjs` |
+| Draw-call batching took the C172P from 1,034 draws to 2 and CPU time from about 14 ms to 4 ms, and made the owner's phone slower | measured: three runs each way in Chrome and Brave, 2026-12-14 (§4) | Find out which side, page CPU or GPU, takes longer before optimising either; a high draw-call count or CPU time alone does not show the CPU is the limit | the `dpr=1` run in §5.3, and the subtraction probes in §5.2, before the next build |
 | Brave's fingerprint protection changed the quality tier and hid the GPU | measured: core count and memory differed between sessions on the same phone (7/8, 6/4, 5/8) | Never choose rendering quality from `hardwareConcurrency` or `deviceMemory`; record pinned flags in every benchmark | `tier=stable` (default); the bench card shows the device line |
 
