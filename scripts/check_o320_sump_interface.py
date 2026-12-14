@@ -16,13 +16,12 @@ from OCP.BRepCheck import BRepCheck_Analyzer
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core import castings as C
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.subassemblies import (
     carburetor_ma4spa,
     crankcase as d2j_crankcase,
     oil_sump_lw10828,
 )
-from families.lycoming_parallel_valve import sump_interface as _sump
 
 LIMIT = 0.1  # mm^3 numerical overlap allowance
 
@@ -43,11 +42,14 @@ def _overlap(a, b) -> float:
 def check_sump_bolts(sump_body, gasket, case_halves):
     """Probe all 14 crankcase sump-bay bolts & 6 accessory-housing sump bolts."""
     findings = []
-    for x, y in _sump.pair(I.SUMP_CASE_BOLT_XY + I.ACCESSORY_SUMP_BOLT_XY):
-        z = I.SUMP_FLANGE_Z
+    # The holes come from the ports: the crankcase rail and the housing's lower face (engines/lycoming_o320_d2j/ports.py).
+    z = P.sump_flange_z()
+    case_holes = [(x, y) for x, y, _ in P.crankcase().port("sump_rail").world_holes()]
+    housing_holes = [(x, y) for x, y, _ in P.installed_housing().port("sump_face").world_holes()]
+    for x, y in case_holes + housing_holes:
         probe = C.cyl_along((x, y, z - 5.0), (x, y, z + 4.0), 6.0)
         targets = [sump_body, gasket]
-        if (x, abs(y)) in I.SUMP_CASE_BOLT_XY:
+        if (x, y) in case_holes:
             targets.extend(case_halves)
         hit = max(_overlap(probe, s) for s in targets)
         if hit > LIMIT:

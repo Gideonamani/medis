@@ -1,0 +1,26 @@
+{
+  "schema": "medis.part/v1",
+  "name": "c172p-rh-aft-baffle",
+  "title": "C172P rear vertical baffle, right hand (oil cooler face)",
+  "part_number": "0555309-1",
+  "version": "1.0.0",
+  "ata": "71-60",
+  "effectivity": [
+    "Cessna 172P serial 17274010"
+  ],
+  "source": "powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ports:rh_aft_baffle",
+  "interface_hash": "sha256:2f851a1c8fec7b3a",
+  "interfaces": {
+    "port:oil_cooler_mount": "sha256:ec4f0653020d6056"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "interface_hash": "sha256:2f851a1c8fec7b3a",
+      "interfaces": {
+        "port:oil_cooler_mount": "sha256:ec4f0653020d6056"
+      }
+    }
+  ],
+  "notes": "Publishes the aft face the 8406R oil cooler bolts to."
+}

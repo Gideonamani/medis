@@ -1,0 +1,26 @@
+{
+  "schema": "medis.part/v1",
+  "name": "c172p-oil-cooler-hoses",
+  "title": "C172P oil cooler hoses, accessory housing to 8406R",
+  "part_number": "",
+  "version": "1.0.0",
+  "ata": "79-20",
+  "effectivity": [
+    "Cessna 172P serial 17274010"
+  ],
+  "requires": {
+    "o320-d2j-accessory-housing": "^1",
+    "c172p-oil-cooler-8406r": "^1"
+  },
+  "consumes": {
+    "o320-d2j-accessory-housing": [
+      "oil_cooler_supply",
+      "oil_cooler_return"
+    ],
+    "c172p-oil-cooler-8406r": [
+      "supply",
+      "return"
+    ]
+  },
+  "notes": "The two -8 AN firesleeved hoses of the cooler study and c172p_plumbing: they run from the housing's cooler lands to the cooler's hose ports."
+}

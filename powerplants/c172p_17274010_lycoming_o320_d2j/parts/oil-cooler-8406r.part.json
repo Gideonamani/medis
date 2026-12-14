@@ -1,0 +1,38 @@
+{
+  "schema": "medis.part/v1",
+  "name": "c172p-oil-cooler-8406r",
+  "title": "Stewart Warner 8406R oil cooler",
+  "part_number": "8406R",
+  "version": "1.0.0",
+  "ata": "79-20",
+  "effectivity": [
+    "Cessna 172P serial 17274010"
+  ],
+  "source": "powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ports:oil_cooler",
+  "interface_hash": "sha256:f6085d4761058192",
+  "interfaces": {
+    "port:mount": "sha256:4aa141e327d35842",
+    "port:return": "sha256:d959782450ed36c3",
+    "port:supply": "sha256:62951814cb3049a4"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "interface_hash": "sha256:f6085d4761058192",
+      "interfaces": {
+        "port:mount": "sha256:4aa141e327d35842",
+        "port:return": "sha256:d959782450ed36c3",
+        "port:supply": "sha256:62951814cb3049a4"
+      }
+    }
+  ],
+  "requires": {
+    "c172p-rh-aft-baffle": "^1"
+  },
+  "consumes": {
+    "c172p-rh-aft-baffle": [
+      "oil_cooler_mount"
+    ]
+  },
+  "notes": "Bolts to the RH rear baffle on four AN3 bolts and spacers; publishes its upper (supply) and lower (return) -8 AN hose ports."
+}

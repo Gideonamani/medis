@@ -23,8 +23,6 @@ Parts produced (each as a separate, uniquely labelled, valid solid):
 
 from __future__ import annotations
 
-from math import cos, sin
-
 import build123d as bd
 from cad import model
 from cad.build123d import memo
@@ -32,7 +30,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import interfaces as D2J_I
-from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H, c172p_ports as CP
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BAFFLES as B
 from powerplants.geometry import styled
 
@@ -624,13 +622,10 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
     body = core.fuse(side_in, side_out, top_bar, bot_bar, front_frame, *domes, *bosses)
 
     # 4x AN3-40A long mounting bolts & NAS43HT3-216 spacers through corners into 0555309-1
-    bolt_dy = H.OIL_COOLER_BOLT_DY
-    bolt_dz = H.OIL_COOLER_BOLT_DZ
+    # The bolt holes are the cooler's published mount port, seated on the baffle (c172p_ports.py).
     bolt_holes = []
     bolts: list[bd.Solid] = []
-    for idx, (sy, sz) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1)), 1):
-        by = yc + sy * bolt_dy
-        bz = zc + sz * bolt_dz
+    for idx, (by, bz) in enumerate(CP.cooler_mount_bolts(), 1):
         bolt_holes.append(C.cyl_x(x_fwd - d - 4.0, x_fwd + 4.0, 8.6, by, bz))
         spacer = C.cyl_x(x_fwd - d - 2.0, x_fwd - flange_t - 0.5, 8.0, by, bz)
         head = C.cyl_x(x_fwd - d - 7.0, x_fwd - d - 2.0, 11.0, by, bz)
@@ -655,17 +650,16 @@ def _build_oil_cooler_8406r() -> list[bd.Solid]:
     ]
 
 
-# Lower tee clocking and branch length, reconstructed from the refinement STEP in dossier 05.
-COOLER_TEE_DIRECTION = bd.Vector(-cos(0.9110666409243566), 0.0, sin(0.9110666409243566))
-COOLER_TEE_BRANCH = 30.2
+# Lower tee clocking and branch length, reconstructed from the refinement STEP in dossier 05 (c172p_ports.py).
+COOLER_TEE_DIRECTION = bd.Vector(*CP.TEE_DIRECTION)
+COOLER_TEE_BRANCH = CP.TEE_BRANCH
 
 
 def oil_cooler_port(flow: str) -> bd.Vector:
-    """Centre of the 8406R outboard fitting corner: the upper port feeds the cooler, the lower port returns."""
-    x = H.OIL_COOLER_FWD_X - H.OIL_COOLER_D / 2.0
-    y = H.OIL_COOLER_CENTER_Y - H.OIL_COOLER_W / 2.0 - 28.2
-    z = H.OIL_COOLER_H / 2.0 - 24.0
-    return bd.Vector(x, y, H.OIL_COOLER_CENTER_Z + (z if flow == "Supply" else -z))
+    """Centre of the 8406R outboard fitting corner: the upper port feeds the cooler, the lower port returns.
+
+    Read from the cooler's published `supply` / `return` ports (c172p_ports.py)."""
+    return bd.Vector(*CP.cooler_port(flow).frame.origin)
 
 
 def oil_cooler_lower_tee() -> list[bd.Solid]:

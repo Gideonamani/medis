@@ -1,0 +1,50 @@
+{
+  "schema": "medis.part/v1",
+  "name": "o320-d2j-oil-sump",
+  "title": "O-320-D2J oil sump with carburetor pad and intake connections",
+  "part_number": "LW-10828",
+  "version": "1.0.0",
+  "ata": "79-10",
+  "effectivity": [
+    "Lycoming O-320-D2J"
+  ],
+  "source": "engines.lycoming_o320_d2j.ports:oil_sump",
+  "interface_hash": "sha256:d7dd6f652f3db343",
+  "interfaces": {
+    "port:carb_pad": "sha256:7c76cadf85ff4a5c",
+    "port:intake_cyl_1": "sha256:12b9f57526e8bcb8",
+    "port:intake_cyl_2": "sha256:2c2b81c24ed362a7",
+    "port:intake_cyl_3": "sha256:2c0de218fdfc6af2",
+    "port:intake_cyl_4": "sha256:b4ff152ed8246613",
+    "port:rail_accessory": "sha256:3de0974c3bcacc9d",
+    "port:rail_case": "sha256:3b2a0a41147feb01"
+  },
+  "history": [
+    {
+      "version": "1.0.0",
+      "interface_hash": "sha256:d7dd6f652f3db343",
+      "interfaces": {
+        "port:carb_pad": "sha256:7c76cadf85ff4a5c",
+        "port:intake_cyl_1": "sha256:12b9f57526e8bcb8",
+        "port:intake_cyl_2": "sha256:2c2b81c24ed362a7",
+        "port:intake_cyl_3": "sha256:2c0de218fdfc6af2",
+        "port:intake_cyl_4": "sha256:b4ff152ed8246613",
+        "port:rail_accessory": "sha256:3de0974c3bcacc9d",
+        "port:rail_case": "sha256:3b2a0a41147feb01"
+      }
+    }
+  ],
+  "requires": {
+    "o320-d2j-crankcase": "^1",
+    "o320-d2j-accessory-housing": "^1"
+  },
+  "consumes": {
+    "o320-d2j-crankcase": [
+      "sump_rail"
+    ],
+    "o320-d2j-accessory-housing": [
+      "sump_face"
+    ]
+  },
+  "notes": "Seats on the crankcase sump rail and the accessory housing's lower face through the LW-13353 gasket; publishes the carburetor pad and the four intake connections."
+}
