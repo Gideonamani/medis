@@ -6,12 +6,21 @@ import type { RenderFlags } from './flags.ts';
  *
  * Drives the camera along a deterministic path, renders every animation frame, and records:
  *  - frame interval (rAF timestamp delta): what the user feels, capped by display refresh;
- *  - CPU submit time (time inside renderer.render): JS scene traversal + WebGL call cost;
+ *  - CPU time per frame (posing a motion, then renderer.render): JS work + WebGL call cost;
  *  - GPU time (EXT_disjoint_timer_query_webgl2), when the browser exposes it;
  *  - draw calls and triangles actually submitted per frame.
  *
  * The same path runs for every flag combination, so results are directly comparable.
  */
+
+export type MotionRole = 'operating' | 'exploded';
+
+export interface BenchMotion {
+  has: (role: MotionRole) => boolean;
+  /** Puts the model `progress` (0 to 1) of the way through the motion. */
+  pose: (role: MotionRole, progress: number) => void;
+  end: () => void;
+}
 
 export interface BenchContext {
   renderer: THREE.WebGLRenderer;
@@ -19,6 +28,7 @@ export interface BenchContext {
   camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
   center: THREE.Vector3;
   radius: number;
+  motion?: BenchMotion;
   /** Called with a status line while the benchmark runs. */
   onStatus?: (text: string) => void;
 }
@@ -27,6 +37,8 @@ interface PhaseSpec {
   name: string;
   durationMs: number;
   measured: boolean;
+  /** Motion played during the phase; a model without it skips the phase. */
+  motion?: MotionRole;
   /** t in [0,1] -> azimuth (deg), elevation (deg), distance (in model radii). */
   pose: (t: number) => { az: number; el: number; dist: number };
 }
@@ -75,6 +87,10 @@ const PHASES: PhaseSpec[] = [
     measured: true,
     pose: (t) => ({ az: 20 + 100 * t, el: 8 + 30 * Math.sin(Math.PI * t), dist: 1.15 }),
   },
+  // Parts moving while the camera turns slowly: the engine running, then coming apart. Each phase
+  // plays its whole clip, so a long disassembly is measured at every stage (faster than real time).
+  { name: 'running', motion: 'operating', durationMs: 6000, measured: true, pose: (t) => ({ az: 40 + 60 * t, el: 22, dist: 2.6 }) },
+  { name: 'exploding', motion: 'exploded', durationMs: 6000, measured: true, pose: (t) => ({ az: 40 + 60 * t, el: 22, dist: 3.2 }) },
 ];
 
 export function summarize(values: number[]): Summary {
@@ -170,6 +186,7 @@ export function collectDeviceInfo(renderer: THREE.WebGLRenderer): BenchResult['d
     fragmentHighpBits: hp ? hp.precision : null,
     shaderPrecision: renderer.capabilities.precision,
     timerQuery: Boolean(gl.getExtension('EXT_disjoint_timer_query_webgl2')),
+    multiDraw: Boolean(gl.getExtension('WEBGL_multi_draw')),
   };
 }
 
@@ -185,6 +202,7 @@ export async function runBenchmark(
 
   for (let pi = 0; pi < PHASES.length; pi += 1) {
     const phase = PHASES[pi];
+    if (phase.motion && !ctx.motion?.has(phase.motion)) continue;
     ctx.onStatus?.(`Benchmark: ${phase.name}…`);
     const intervals: number[] = [];
     const cpu: number[] = [];
@@ -209,6 +227,7 @@ export async function runBenchmark(
 
         timer.poll();
         const c0 = performance.now();
+        if (phase.motion) ctx.motion?.pose(phase.motion, t);
         timer.begin(pi);
         renderer.render(scene, camera);
         timer.end();
@@ -226,6 +245,8 @@ export async function runBenchmark(
       };
       requestAnimationFrame(frame);
     });
+
+    if (phase.motion) ctx.motion?.end();
 
     if (phase.measured) {
       const iv = summarize(intervals);
