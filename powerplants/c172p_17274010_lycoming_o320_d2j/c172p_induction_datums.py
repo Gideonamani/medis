@@ -31,9 +31,30 @@ def airbox_ports():
     }
 
 
+def filter_neck_root():
+    """Centre of the 0552163-14 pan's round neck where it leaves the shaped pan, filter-local."""
+    x = -CLAIMS["filter_depth"].value - CLAIMS["pan_depth"].value + CLAIMS["pan_neck"].value
+    return bd.Vector(x, 0, -32)
+
+
 def filter_outlet():
-    x = -CLAIMS["filter_depth"].value - CLAIMS["pan_depth"].value
-    return bd.Vector(x, 0, -32), bd.Vector(-1, 0, 0), CLAIMS["cold_od"].value
+    """Pan neck end: centre, outward unit direction and OD, filter-local.
+
+    The neck points aft and `pan_outlet_pitch` below level in the installed aircraft, toward the
+    lower airbox cold collar, so the S2282-2 hose runs clear of the forward baffles.
+    """
+    import math
+
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_housing_datums import filter_pose
+
+    pitch = math.radians(CLAIMS["pan_outlet_pitch"].value)
+    aft, down = -bd.Vector(*bd.Axis.X.direction), -bd.Vector(*bd.Axis.Z.direction)
+    to_local = filter_pose().inverse()
+    zero = (to_local * bd.Location(bd.Vector())).position
+    tip = (to_local * bd.Location(aft * math.cos(pitch) + down * math.sin(pitch))).position
+    direction = (tip - zero).normalized()
+    root = filter_neck_root()
+    return root + direction * CLAIMS["pan_neck"].value, direction, CLAIMS["cold_od"].value
 
 
 def shroud_outlet():

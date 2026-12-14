@@ -70,22 +70,22 @@ def _cover():
 @memo
 def _pan():
     front_x = -S["filter_depth"].value
-    outlet, _, diameter = I.filter_outlet()
+    outlet, direction, diameter = I.filter_outlet()
+    root = I.filter_neck_root()
 
-    def outlet_profile(x, r):
-        return bd.Pos(Z=outlet.Z) * (C.yz_plane(x) * bd.Circle(r))
+    def neck_profile(r):
+        return bd.Plane(origin=root, x_dir=bd.Axis.Y.direction, z_dir=direction) * bd.Circle(r)
 
-    collar_x = outlet.X + 15
-    rim = bd.extrude(_profile(front_x - 3, 174, 162, 7), amount=3)
-    outer = bd.loft([outlet_profile(collar_x, diameter / 2), _profile(front_x - 3, 162, 150)],
-                    ruled=True)
-    end = C.cyl_x(outlet.X, collar_x + .2, diameter, 0, outlet.Z)
     lip = 1.5
-    inner = bd.loft([outlet_profile(collar_x, diameter / 2 - lip),
-                     _profile(front_x - 3, 158, 146), _profile(front_x + 1, 158, 146)],
-                    ruled=True)
-    bore = C.cyl_x(outlet.X - 1, collar_x + .2, diameter - 2 * lip, 0, outlet.Z)
-    return styled(rim.fuse(outer, end).cut(inner, bore), "0552163-14_code_B_adapter_pan",
+    rim = bd.extrude(_profile(front_x - 3, 174, 162, 7), amount=3)
+    outer = bd.loft([neck_profile(diameter / 2), _profile(front_x - 3, 162, 150)], ruled=True)
+    inner = bd.loft([neck_profile(diameter / 2 - lip), _profile(front_x - 3, 158, 146),
+                     _profile(front_x + 1, 158, 146)], ruled=True)
+    neck = bd.Solid.make_cylinder(diameter / 2, (outlet - root).length + .2,
+                                  bd.Plane(origin=root - direction * .2, z_dir=direction))
+    bore = bd.Solid.make_cylinder(diameter / 2 - lip, (outlet - root).length + 1.4,
+                                  bd.Plane(origin=root - direction * .4, z_dir=direction))
+    return styled(rim.fuse(outer, neck).cut(inner, bore), "0552163-14_code_B_adapter_pan",
                   "#8d999c")
 
 
