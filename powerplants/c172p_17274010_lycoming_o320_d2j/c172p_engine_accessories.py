@@ -53,9 +53,9 @@ def tach_cable_points() -> list[bd.Vector]:
     gy, gz = TACH_GROMMET_YZ
     return [
         start,
-        bd.Vector(x0 - 50.0, y0 + 15.0, z0 - 4.0),
+        bd.Vector(x0 - 50.0, y0, z0 + 6.0),
         # stays above the lowered oil filter can until it is aft of it, then drops to the grommet
-        bd.Vector(FIREWALL_FWD_X + 40.0, gy + 15.0, gz + 20.0),
+        bd.Vector(FIREWALL_FWD_X + 30.0, gy, gz + 28.0),
         bd.Vector(FIREWALL_FWD_X - 8.0, gy, gz),
     ]
 

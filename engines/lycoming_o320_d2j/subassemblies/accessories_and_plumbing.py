@@ -247,7 +247,7 @@ def build_o320_starter_motor() -> list[bd.Solid]:
 
 
 def _filter(part_number: str) -> list[bd.Solid]:
-    """77852 adapter on a transition plate that carries the canister `canister_drop` below the screen land.
+    """77852 adapter on a transition plate that carries the canister below and to port of the screen land.
 
     The plate's neck sits on the round pressure-screen land as on the IO-320 study; the 77852 adapter, its bypass
     valve and the Champion canister bolt to the plate's lower end (PC-O-320-D2J Fig. 19).
@@ -256,14 +256,15 @@ def _filter(part_number: str) -> list[bd.Solid]:
     from engines.lycoming_io320_b1a.spec import S as IO_S
 
     drop = OIL_FILTER["canister_drop"].value
+    shift = OIL_FILTER["canister_shift_port"].value
     x = I.X_ACCESSORY_BACK - 8.0 - .08
     y, z = I.OIL_SCREEN_MOUNT_YZ
     depth = IO_S.filter_adaptor_depth
     face = rear_pose(x - depth + .05, (y, z))
     neck = C.cyl_x(x - depth, x, 52, y, z).cut(C.cyl_x(x - depth - 1, x + 1, 22, y, z))
-    blank = bd.Pos(-drop / 2, 0, 0) * bd.extrude(bd.RectangleRounded(78 + drop, 76, 76 * .15), amount=7.0)
+    blank = bd.Pos(-drop / 2, shift / 2, 0) * bd.extrude(bd.RectangleRounded(78 + drop, 76 + shift, 76 * .15), amount=7.0)
     holes = [C.cyl_along((0, 0, -1), (0, 0, 8), 22)]
-    holes += [C.cyl_along((u - drop, v, -1), (u - drop, v, 8), 7.2) for u in (-34, 14) for v in (-27, 27)]
+    holes += [C.cyl_along((u - drop, v + shift, -1), (u - drop, v + shift, 8), 7.2) for u in (-34, 14) for v in (-27, 27)]
     plate = blank.cut(*holes).moved(face)
     vacuum_edge = C.cyl_x(x - depth - 9, x - depth + 2, 87, *I.VACUUM_MOUNT_YZ)
     plate = styled(single_solid(neck.fuse(plate).cut(vacuum_edge), "oil_filter_housing_transition"),
@@ -271,7 +272,7 @@ def _filter(part_number: str) -> list[bd.Solid]:
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",
                 "53E22144_", "76510_", "canister_wrench")
     return [plate, *_placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
-                            rear_pose(x - depth - 6.95, (y, z - drop)), "engine_oil_filter", exterior)]
+                            rear_pose(x - depth - 6.95, (y + shift, z - drop)), "engine_oil_filter", exterior)]
 
 
 @memo
