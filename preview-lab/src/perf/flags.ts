@@ -50,7 +50,7 @@ const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', '
  */
 const PRESETS: Record<string, Record<string, string>> = {
   next: { glass: '0', env: '1', aa: '0', dpr: '1.5', still: '1', tier: 'stable', damp: '50' },
-  desktop: { env: '1', tier: 'stable' },
+  desktop: { env: '1', tier: 'stable', damp: '50' },
   legacy: {},
 };
 

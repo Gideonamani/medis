@@ -12,7 +12,7 @@ test('defaults: desktop keeps MSAA path plus reflections; touch gets q=next; q=l
   assert.equal(d.env, true);
   assert.equal(d.glass, true);
   assert.equal(d.still, false);
-  assert.equal(d.damp, null);
+  assert.equal(d.damp, 50);
   assert.deepEqual(d.setKeys, []);
 
   const t = parseRenderFlags('#/viewer/c172p-o320-d2j-installation', true);
