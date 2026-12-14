@@ -4,6 +4,7 @@ import type {
   EngineeringHierarchy,
   EngineeringPartNode,
 } from '../types/viewer.ts';
+import { cleanAssemblyName, decorationOwner, plainNames } from './part-names.ts';
 
 export interface ContractGroup {
   id: string;
@@ -118,6 +119,7 @@ export function parseEngineeringIdentifier(
   let subassemblyRaw = 'General';
   let localPartRaw = partId;
 
+  const sep = partId.includes('__') ? '__' : partId.includes(' · ') ? ' · ' : null;
   if (partId.includes('__')) {
     const idx = partId.indexOf('__');
     subassemblyRaw = partId.slice(0, idx);
@@ -149,7 +151,8 @@ export function parseEngineeringIdentifier(
   }
 
   const subassemblyId = subassemblyRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
-  const subassemblyLabel = humanizeIdentifier(subassemblyRaw);
+  // An assembly taken from the solid name ("PistonRod_Cyl4__...") reads in plain words ("Piston rod, cylinder 4").
+  const subassemblyLabel = sep ? cleanAssemblyName(subassemblyRaw) : humanizeIdentifier(subassemblyRaw);
 
   let systemId: string;
   let systemLabel: string;
@@ -205,6 +208,7 @@ export function buildEngineeringHierarchy(
   }
 
   let anonymousCounter = 0;
+  const contractLabels = new Map<string, string | undefined>();
 
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
@@ -270,6 +274,7 @@ export function buildEngineeringHierarchy(
         anchor: mesh,
       };
       parts.set(parsed.partId, partNode);
+      contractLabels.set(parsed.partId, contractPart?.label);
 
       // Register in subassembly group.
       let sub = subassemblies.get(parsed.subassemblyId);
@@ -302,6 +307,37 @@ export function buildEngineeringHierarchy(
     partNode.meshes.push(mesh);
     meshToPartId.set(mesh, parsed.partId);
   });
+
+  // A label print or logo on a part is picked as that part: tapping the print on a filter can names the can.
+  for (const id of Array.from(parts.keys())) {
+    const owner = decorationOwner(id, (other) => other !== id && parts.has(other));
+    if (!owner) continue;
+    const deco = parts.get(id)!;
+    const host = parts.get(owner)!;
+    for (const m of deco.meshes) {
+      host.meshes.push(m);
+      meshToPartId.set(m, owner);
+    }
+    parts.delete(id);
+    for (const group of [subassemblies.get(deco.subassemblyId), systems.get(deco.systemId)]) {
+      if (group) group.partIds = group.partIds.filter((p) => p !== id);
+    }
+  }
+  for (const map of [subassemblies, systems]) {
+    for (const [id, group] of map) if (group.partIds.length === 0) map.delete(id);
+  }
+
+  // Labels that are only the solid name spelt out become plain names with the part number on its own.
+  const named = plainNames(
+    Array.from(parts.values())
+      .filter((p) => !/^pc303_/i.test(p.id))
+      .map((p) => ({ id: p.id, assembly: p.subassemblyId, label: contractLabels.get(p.id) }))
+  );
+  for (const [id, { label, partNumber }] of named) {
+    const part = parts.get(id)!;
+    part.label = label;
+    if (partNumber) part.partNumber = partNumber;
+  }
 
   // Preserve contract system order when available, then alphabetical for any extras.
   const orderedSystemIds: string[] = [];
