@@ -1,0 +1,860 @@
+/* The parts catalogue: drawing, parts table and the search across figures. */
+
+.ipc-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--surface-base);
+  color: var(--text-primary);
+}
+
+.ipc-shell > .app-header {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* --- Header --- */
+.ipc-topbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ipc-topbar-left,
+.ipc-topbar-center,
+.ipc-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ipc-topbar-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.ipc-engine-title {
+  min-width: 0;
+}
+
+.ipc-engine-title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ipc-pub-meta {
+  display: block;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ipc-figure-select {
+  width: 280px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.ipc-mobile-tabs {
+  display: none;
+  flex-shrink: 0;
+  margin: 8px var(--gutter) 0;
+}
+
+.ipc-mobile-tabs button[aria-selected='true'] {
+  background: var(--text-primary);
+  color: var(--surface-base);
+}
+
+.ipc-disclaimer-bar {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 6px var(--gutter);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* --- Layout --- */
+.ipc-split {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.35fr) minmax(410px, 0.95fr);
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+}
+
+.ipc-shell.table-collapsed .ipc-split {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ipc-shell.table-collapsed .ipc-table-pane {
+  display: none;
+}
+
+.ipc-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-base);
+}
+
+.ipc-canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
+/* --- Leader lines and callouts --- */
+.ipc-leaders-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ipc-leader-halo {
+  fill: none;
+  stroke: var(--surface-base);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ipc-leader-line {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ipc-leader-dot-halo {
+  fill: var(--surface-base);
+}
+
+.ipc-leader-dot {
+  fill: var(--text-primary);
+}
+
+.ipc-leader-group.selected .ipc-leader-line {
+  stroke: var(--selection-outline);
+  stroke-width: 2;
+}
+
+.ipc-leader-group.selected .ipc-leader-dot {
+  fill: var(--selection-outline);
+}
+
+.ipc-callouts-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ipc-callout-balloon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1.25px solid var(--text-primary);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: auto;
+}
+
+.ipc-callout-balloon.ipc-leader-label {
+  min-width: 22px;
+  height: 22px;
+}
+
+.ipc-callout-balloon:hover {
+  z-index: 3;
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+}
+
+.ipc-callout-balloon.active {
+  z-index: 4;
+  border-color: #ffffff;
+  background: var(--selection-fill);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px var(--selection-outline);
+}
+
+/* --- Drawing controls --- */
+.ipc-stage-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ipc-stage-toolbar .v-tool {
+  background: var(--surface-elevated);
+  pointer-events: auto;
+}
+
+.ipc-stage-toolbar .v-tool.hidden {
+  display: none;
+}
+
+.ipc-stage-toolbar .v-tool:disabled {
+  opacity: 0.45;
+}
+
+.loading-overlay.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.ipc-bottom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+}
+
+.ipc-pick {
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px var(--gutter);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.ipc-pick:disabled {
+  background: var(--surface-base);
+  cursor: default;
+}
+
+.ipc-explode-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-base);
+}
+
+.ipc-explode-slider-wrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-min);
+}
+
+.ipc-explode-slider-wrap input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--text-primary);
+}
+
+.ipc-explode-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ipc-explode-pct {
+  width: 40px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* --- Parts table --- */
+.ipc-table-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--surface-elevated);
+}
+
+.ipc-figure-meta {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ipc-figure-meta p {
+  margin: 0;
+}
+
+.ipc-figure-meta .ipc-figure-sub {
+  margin-bottom: 2px;
+  color: var(--text-secondary);
+}
+
+.ipc-selected-bar {
+  flex-shrink: 0;
+  max-height: 40%;
+  overflow-y: auto;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.ipc-selected-bar.hidden {
+  display: none;
+}
+
+.ipc-sel-top,
+.ipc-sel-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ipc-sel-top {
+  justify-content: space-between;
+}
+
+.ipc-sel-identity {
+  min-width: 0;
+}
+
+.ipc-sel-top .icon-link {
+  flex: none;
+}
+
+.ipc-sel-pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ipc-sel-pn strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ipc-sel-ref,
+.ipc-sel-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ipc-sel-name {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ipc-sel-note {
+  margin-top: 4px;
+}
+
+.ipc-sel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ipc-sel-actions .v-tool.active {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--surface-base);
+}
+
+.ipc-occ-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.ipc-sel-catalog-msg {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ipc-sel-clear-text {
+  display: none;
+}
+
+/* The same details as a sheet on phones: the sheet's own title and close button stand in. */
+.sheet .ipc-sel-label,
+.sheet .ipc-sel-top [data-sel-clear] {
+  display: none;
+}
+
+.sheet .ipc-sel-clear-text {
+  display: block;
+  margin-top: 8px;
+}
+
+.ipc-table-controls {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ipc-search-input {
+  flex: 1;
+  min-width: 150px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+.ipc-filter {
+  display: flex;
+  gap: 2px;
+}
+
+.ipc-filter button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ipc-filter button[aria-pressed='true'] {
+  background: var(--text-primary);
+  color: var(--surface-base);
+}
+
+.ipc-table-scroll,
+.ipc-index-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ipc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.ipc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.ipc-table th.ipc-col-qty,
+.ipc-table td.ipc-col-qty {
+  text-align: right;
+}
+
+.ipc-row {
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.ipc-row:hover,
+.ipc-row.selected {
+  background: var(--surface-subtle);
+}
+
+.ipc-row.is-hidden {
+  opacity: 0.55;
+}
+
+.ipc-row td {
+  padding: 8px;
+  vertical-align: top;
+}
+
+.ipc-row.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--selection-outline);
+}
+
+.ipc-row small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ipc-row td.ipc-col-name {
+  padding-left: calc(8px + var(--indent, 0px));
+}
+
+.ipc-col-ref,
+.ipc-col-evidence {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.ipc-col-pn {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.ipc-col-qty {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ipc-balloon-mini {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1.25px solid var(--text-secondary);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ipc-balloon-mini.muted {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.ipc-row.selected .ipc-balloon-mini {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+
+.ipc-empty {
+  padding: 24px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --- All parts: search across figures --- */
+.ipc-index-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.ipc-index-backdrop.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.ipc-index-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  max-height: min(84vh, 760px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+.ipc-index-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+}
+
+.ipc-index-header h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.ipc-index-sub {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ipc-coverage-bar-wrap {
+  padding: 0 16px 8px;
+}
+
+.ipc-coverage-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+
+.ipc-coverage-fill {
+  height: 100%;
+  background: var(--accent-text);
+}
+
+.ipc-index-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* --- Narrow screens: one pane at a time, and the table as a list --- */
+@media (min-width: 961px) {
+  .ipc-narrow {
+    display: none !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .ipc-wide,
+  .ipc-topbar-center,
+  .ipc-stage-toolbar,
+  .ipc-pub-meta,
+  .ipc-figure-meta,
+  .ipc-selected-bar {
+    display: none !important;
+  }
+
+  .ipc-mobile-tabs {
+    display: flex;
+  }
+
+  .ipc-pick {
+    display: flex;
+  }
+
+  .ipc-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface-base);
+  }
+
+  /* The search box takes a whole line; the filters sit under it. */
+  .ipc-search-input {
+    flex-basis: 100%;
+  }
+
+  .ipc-split {
+    position: relative;
+    display: block;
+  }
+
+  .ipc-stage,
+  .ipc-table-pane {
+    position: absolute;
+    inset: 0;
+    border-left: 0;
+  }
+
+  .ipc-table-pane {
+    background: var(--surface-base);
+  }
+
+  .ipc-shell[data-mobile-pane='diagram'] .ipc-table-pane,
+  .ipc-shell[data-mobile-pane='table'] .ipc-stage {
+    display: none;
+  }
+
+  .ipc-index-backdrop {
+    padding: 0;
+  }
+
+  .ipc-index-dialog {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border-radius: 0;
+  }
+
+  /* Number, name over part number, quantity. */
+  .ipc-table thead {
+    display: none;
+  }
+
+  .ipc-table,
+  .ipc-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .ipc-table tr.ipc-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number name quantity'
+      'number part quantity';
+    column-gap: 8px;
+    align-content: center;
+    min-height: 56px;
+    padding: 8px var(--gutter);
+  }
+
+  .ipc-index-scroll .ipc-table tr.ipc-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name quantity'
+      'part quantity'
+      'figure quantity';
+  }
+
+  .ipc-table tr.ipc-row.selected {
+    box-shadow: inset 3px 0 0 var(--selection-outline);
+  }
+
+  .ipc-table tr.ipc-row td {
+    display: block;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-num {
+    grid-area: number;
+    align-self: center;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-name {
+    grid-area: name;
+    padding-left: var(--indent, 0px);
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-pn {
+    grid-area: part;
+    padding-left: var(--indent, 0px);
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-ref {
+    grid-area: figure;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-qty {
+    grid-area: quantity;
+    align-self: center;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-col-qty::before {
+    content: '× ';
+    color: var(--text-muted);
+  }
+
+  .ipc-table td.ipc-col-evidence {
+    display: none !important;
+  }
+
+  .ipc-table td.ipc-empty {
+    display: block;
+  }
+}
+
+/* A phone held sideways: every row of chrome costs drawing height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ipc-shell > .app-header {
+    display: none;
+  }
+
+  .ipc-topbar {
+    min-height: 48px;
+  }
+
+  .ipc-mobile-tabs {
+    margin-top: 4px;
+  }
+
+  .ipc-mobile-tabs button {
+    min-height: 32px;
+  }
+
+  .ipc-disclaimer-bar {
+    padding-block: 2px;
+  }
+
+  .ipc-bottom {
+    display: flex;
+  }
+
+  .ipc-pick {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+  }
+
+  .ipc-explode-bar {
+    flex: 1;
+  }
+}

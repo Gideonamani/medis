@@ -6,7 +6,7 @@ import type {
   SelectionLevel,
   VisualizationMode,
 } from '../types/scene-state.ts';
-import type { EngineeringHierarchy, FeedbackCategory, PresetViewId } from '../types/viewer.ts';
+import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
 import { ModelAssetLoader } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
@@ -18,20 +18,15 @@ import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
-import {
-  buildGitHubIssueDraftUrl,
-  createFeedbackReport,
-  FEEDBACK_CATEGORIES,
-  formatFeedbackMarkdown,
-  triggerDataUrlDownload,
-  triggerFileDownload,
-} from '../feedback/feedback-reporter.ts';
+import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
 import { ComponentContextMenu } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
+import { openReportSheet } from './report-sheet.ts';
 import { isDarkTheme, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
@@ -90,7 +85,6 @@ export class ViewerShell {
   private readonly entry: PreviewModelEntry;
   private readonly initialState: SceneStateV1 | null;
   private readonly header: HTMLElement;
-  private readonly onNavigateLibrary: () => void;
   private readonly onSwitchModel: (modelId: string) => void;
 
   private readonly loader = new ModelAssetLoader();
@@ -135,7 +129,6 @@ export class ViewerShell {
     entry: PreviewModelEntry;
     initialState: SceneStateV1 | null;
     header: HTMLElement;
-    onNavigateLibrary: () => void;
     onSwitchModel: (modelId: string) => void;
   }) {
     this.host = params.host;
@@ -143,7 +136,6 @@ export class ViewerShell {
     this.entry = params.entry;
     this.initialState = params.initialState;
     this.header = params.header;
-    this.onNavigateLibrary = params.onNavigateLibrary;
     this.onSwitchModel = params.onSwitchModel;
     this.motions = motionsFor(params.entry.animations);
   }
@@ -283,6 +275,17 @@ export class ViewerShell {
 
   private async loadActiveModel(): Promise<void> {
     const overlay = this.host.querySelector<HTMLElement>('[data-loading-overlay]');
+    if (overlay) {
+      const allowed = await confirmDownload(
+        overlay,
+        this.entry.id,
+        this.entry.asset.transferBytes,
+        () => {
+          window.location.hash = `#/model/${encodeURIComponent(this.entry.id)}`;
+        }
+      );
+      if (!allowed || this.disposed) return;
+    }
     const fill = this.host.querySelector<HTMLElement>('[data-loading-fill]');
     const msg = this.host.querySelector<HTMLElement>('[data-loading-msg]');
 
@@ -329,24 +332,11 @@ export class ViewerShell {
       };
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
-      const errMsg = err instanceof Error ? err.message : String(err);
       if (overlay) {
-        overlay.innerHTML = `
-          <div class="loading-card">
-            <div class="loading-title" style="color:var(--danger);">Unable to load 3D model</div>
-            <p class="loading-note">${escapeHtml(errMsg)}</p>
-            <p class="loading-note">
-              For local development, run <code>npm run fetch:assets</code> inside <code>preview-lab/</code> to fetch verified release GLBs.
-            </p>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button class="btn btn-sm" data-err-back="1">Back to Explore</button>
-              <button class="btn btn-primary btn-sm" data-err-retry="1">Retry</button>
-            </div>
-          </div>
-        `;
-        overlay.querySelector('[data-err-back]')?.addEventListener('click', () => this.onNavigateLibrary());
-        overlay.querySelector('[data-err-retry]')?.addEventListener('click', () => {
-          this.onSwitchModel(this.entry.id);
+        showLoadError(overlay, {
+          error: err,
+          repository: this.registry.repository,
+          onRetry: () => this.onSwitchModel(this.entry.id),
         });
       }
     }
@@ -537,7 +527,7 @@ export class ViewerShell {
         },
         onFocus: () => this.focusSelected(),
         onRestore: () => this.history.restoreAll(),
-        onReportIssue: () => this.openFeedbackModal(),
+        onReportIssue: () => this.openReport(),
         onClose: () => {},
       }
     );
@@ -690,7 +680,7 @@ export class ViewerShell {
         this.openView();
         break;
       case 'report':
-        this.openFeedbackModal();
+        this.openReport();
         break;
       case 'section':
         if (this.sectionOpen) this.closeSection(true);
@@ -1230,89 +1220,16 @@ export class ViewerShell {
     showToast('Picture saved');
   }
 
-  private openFeedbackModal(): void {
+  private openReport(): void {
     const state = this.captureCurrentSceneState();
-    const shareUrl = buildShareableUrl(state, window.location.href);
     const target = this.getActiveSelectionTarget();
-
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
-    backdrop.innerHTML = `
-      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Report observation or design issue">
-        <div class="modal-head">
-          <h3>Report Observation / Propose Improvement</h3>
-          <button class="icon-btn" data-close="1">${icons.close(18)}</button>
-        </div>
-        <p style="margin:0 0 12px; font-size:0.81rem; color:var(--text-secondary);">
-          Automatically captures model <strong>${escapeHtml(this.entry.id)}</strong> (<code>${escapeHtml(this.entry.revision)}</code>),
-          ${target ? `component <strong>${escapeHtml(target.targetLabel)}</strong>, ` : ''}and your exact shareable 3D perspective. No login or API token is stored in the browser.
-        </p>
-        <div class="form-field">
-          <label for="fb-cat">Contribution Category</label>
-          <select id="fb-cat" data-fb-cat="1">
-            ${FEEDBACK_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fb-desc">Observation / Engineering Description</label>
-          <textarea id="fb-desc" data-fb-desc="1" placeholder="Describe the geometry discrepancy, missing hardware, routing conflict, or suggested improvement…"></textarea>
-        </div>
-        <div class="form-field">
-          <label for="fb-ref">Supporting Reference (Optional — IPC figure, manual page, photo)</label>
-          <input id="fb-ref" type="text" data-fb-ref="1" placeholder="e.g., Cessna P696-12 Fig. 68C, Lycoming PC-O-320-D2J p. 3-4" />
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button class="btn btn-sm" data-fb-shot="1">${icons.camera(14)} Save Screenshot</button>
-          <button class="btn btn-sm" data-fb-md="1">Download Report (.md)</button>
-          <button class="btn btn-sm" data-fb-json="1">Download JSON</button>
-          <button class="btn btn-primary btn-sm" data-fb-gh="1">Open GitHub Issue Draft ${icons.externalLink(13)}</button>
-        </div>
-      </div>
-    `;
-
-    const buildReport = () =>
-      createFeedbackReport({
-        repository: this.registry.repository,
-        entry: this.entry,
-        category: (backdrop.querySelector<HTMLSelectElement>('[data-fb-cat]')?.value as FeedbackCategory) ?? 'Geometry inaccuracies',
-        description: backdrop.querySelector<HTMLTextAreaElement>('[data-fb-desc]')?.value ?? '',
-        referenceEvidence: backdrop.querySelector<HTMLInputElement>('[data-fb-ref]')?.value ?? '',
-        selectedComponentId: target?.targetId ?? null,
-        selectedComponentLabel: target?.targetLabel ?? null,
-        shareableUrl: shareUrl,
-        sceneState: state,
-      });
-
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop || (e.target as HTMLElement).closest('[data-close]')) {
-        backdrop.remove();
-      }
+    openReportSheet({
+      repository: this.registry.repository,
+      entry: this.entry,
+      part: target ? { id: target.targetId, label: target.targetLabel } : null,
+      state,
+      shareUrl: buildShareableUrl(state, window.location.href),
+      onSavePicture: () => this.takeScreenshot(),
     });
-    backdrop.querySelector('[data-fb-shot]')?.addEventListener('click', () => this.takeScreenshot());
-    backdrop.querySelector('[data-fb-md]')?.addEventListener('click', () => {
-      const report = buildReport();
-      triggerFileDownload(
-        `medis-feedback-${this.entry.id}.md`,
-        formatFeedbackMarkdown(report),
-        'text/markdown'
-      );
-      showToast('Downloaded Markdown feedback report');
-    });
-    backdrop.querySelector('[data-fb-json]')?.addEventListener('click', () => {
-      const report = buildReport();
-      triggerFileDownload(
-        `medis-feedback-${this.entry.id}.json`,
-        JSON.stringify(report, null, 2),
-        'application/json'
-      );
-      showToast('Downloaded JSON feedback report');
-    });
-    backdrop.querySelector('[data-fb-gh]')?.addEventListener('click', () => {
-      const report = buildReport();
-      const issueUrl = buildGitHubIssueDraftUrl(report);
-      window.open(issueUrl, '_blank', 'noopener');
-    });
-
-    document.body.appendChild(backdrop);
   }
 }

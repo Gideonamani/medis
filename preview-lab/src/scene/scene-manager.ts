@@ -13,6 +13,7 @@ import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
+import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -433,7 +434,7 @@ export class SceneManager {
   }
 
   setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false): void {
-    if (!animate) {
+    if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(pos);
       this.controls.target.copy(target);
@@ -492,7 +493,7 @@ export class SceneManager {
     const targetVec = new THREE.Vector3(cam.target[0], cam.target[1], cam.target[2]);
     const targetZoom = cam.zoom && cam.zoom > 0 ? cam.zoom : 1;
 
-    if (!animate) {
+    if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(posVec);
       this.controls.target.copy(targetVec);

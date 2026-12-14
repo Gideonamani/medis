@@ -10,7 +10,7 @@ export type ThemeId = (typeof THEMES)[number]['id'];
 
 // index.html reads the same key before first paint.
 export const THEME_STORAGE_KEY = 'medis.theme';
-const DEFAULT_THEME: ThemeId = 'teal-dark';
+export const DEFAULT_THEME: ThemeId = 'teal-dark';
 
 export function isThemeId(value: unknown): value is ThemeId {
   return THEMES.some((theme) => theme.id === value);
@@ -33,13 +33,13 @@ export function themeColor(token: string, fallback: number): THREE.Color {
 /** Fired after the theme changes, for things CSS cannot restyle (the 3D backdrop). */
 export const THEME_EVENT = 'medis:theme';
 
-export function applyTheme(theme: ThemeId): void {
+export function applyTheme(theme: ThemeId, save = true): void {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   const base = getComputedStyle(document.documentElement).getPropertyValue('--surface-base').trim();
   if (meta && base) meta.setAttribute('content', base);
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    if (save) window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Private browsing can refuse storage; the theme then lasts for this visit only.
   }
