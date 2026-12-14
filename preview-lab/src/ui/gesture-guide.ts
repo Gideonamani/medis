@@ -1,29 +1,38 @@
+import { mouseArt, touchArt } from './gesture-art.ts';
 import { openSheet } from './sheet.ts';
 
-const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v1';
+/** v2: the taps changed, so people who saw the first guide are shown this one once. */
+const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v2';
 
-const TOUCH: Array<[string, string]> = [
-  ['Drag', 'Rotate'],
-  ['Pinch', 'Zoom'],
-  ['Drag with two fingers', 'Pan'],
-  ['Tap a part', 'Select it'],
-  ['Double-tap a part', 'Hide it'],
-  ['Double-tap empty space', 'Bring it back'],
-  ['Tap empty space', 'Hide or show controls'],
-  ['Touch and hold', 'Part options'],
+/** Drawing, what it does, how to do it. */
+type Card = [string, string, string];
+
+const TOUCH: Card[] = [
+  [touchArt.rotate, 'Rotate', 'Drag'],
+  [touchArt.zoom, 'Zoom', 'Pinch'],
+  [touchArt.pan, 'Pan', 'Drag two fingers'],
+  [touchArt.select, 'Select', 'Tap a part'],
+  [touchArt.hide, 'Hide', 'Double-tap a part'],
+  [touchArt.restore, 'Bring back', 'Double-tap empty space'],
+  [touchArt.clear, 'Clear the screen', 'Tap empty space'],
+  [touchArt.options, 'Options', 'Touch and hold'],
 ];
 
-const MOUSE: Array<[string, string]> = [
-  ['Drag', 'Rotate'],
-  ['Scroll', 'Zoom'],
-  ['Right-drag', 'Pan'],
-  ['Click a part', 'Select it'],
-  ['Double-click a part', 'Hide it'],
-  ['Double-click empty space', 'Bring it back'],
-  ['Click empty space', 'Hide or show controls'],
-  ['Right-click', 'Part options'],
-  ['F', 'Focus on the selection'],
+const MOUSE: Card[] = [
+  [mouseArt.rotate, 'Rotate', 'Drag'],
+  [mouseArt.zoom, 'Zoom', 'Scroll'],
+  [mouseArt.pan, 'Pan', 'Right-drag'],
+  [mouseArt.select, 'Select', 'Click a part'],
+  [mouseArt.hide, 'Hide', 'Double-click a part'],
+  [mouseArt.restore, 'Bring back', 'Double-click empty space'],
+  [mouseArt.clear, 'Clear the screen', 'Click empty space'],
+  [mouseArt.options, 'Options', 'Right-click'],
+];
+
+const KEYS: Array<[string, string]> = [
+  ['F', 'Focus'],
   ['Ctrl+Z', 'Undo'],
+  ['Esc', 'Back'],
 ];
 
 export function shouldAutoShowGestureGuide(): boolean {
@@ -44,13 +53,18 @@ export function markGestureGuideSeen(): void {
 
 export function showGestureGuide(): void {
   const touch = window.matchMedia('(pointer: coarse)').matches;
-  const { body } = openSheet(touch ? 'Gestures' : 'Mouse and keys', markGestureGuideSeen);
+  const { body } = openSheet('How to move around', markGestureGuideSeen);
   body.innerHTML = `
-    <dl class="record">
+    <ul class="guide-grid">
       ${(touch ? TOUCH : MOUSE)
-        .map(([how, what]) => `<div class="record-row"><dt>${how}</dt><dd>${what}</dd></div>`)
+        .map(([art, what, how]) => `<li>${art}<strong>${what}</strong><small>${how}</small></li>`)
         .join('')}
-    </dl>
+    </ul>
+    ${
+      touch
+        ? ''
+        : `<p class="guide-keys">${KEYS.map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join('')}</p>`
+    }
     <p class="fine-print">Hiding parts is for looking inside. It is not an approved disassembly procedure.</p>
     <button class="button-primary sheet-action" data-close="1">Got it</button>
   `;

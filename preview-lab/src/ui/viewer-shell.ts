@@ -259,6 +259,7 @@ export class ViewerShell {
             <header class="v-top">
               <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
               <h1 class="v-title">${escapeHtml(shortName(this.entry))}</h1>
+              <button class="icon-link" data-act="help" aria-label="How to move around">${icons.help(22)}</button>
               <button class="icon-link" data-act="share" aria-label="Share this view">${icons.share(22)}</button>
             </header>
             <div class="v-stage">
@@ -751,6 +752,9 @@ export class ViewerShell {
 
   private act(action: string, id = ''): void {
     switch (action) {
+      case 'help':
+        showGestureGuide();
+        break;
       case 'share':
         this.openShare();
         break;
