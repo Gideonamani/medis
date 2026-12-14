@@ -30,7 +30,8 @@ const MOUSE: Card[] = [
 ];
 
 const KEYS: Array<[string, string]> = [
-  ['F', 'Focus'],
+  ['F', 'Full screen'],
+  ['C', 'Focus'],
   ['Ctrl+Z', 'Undo'],
   ['Esc', 'Back'],
 ];

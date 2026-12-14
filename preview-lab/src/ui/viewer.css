@@ -68,6 +68,10 @@
   pointer-events: none;
 }
 
+.v-axes[hidden] {
+  display: none;
+}
+
 .v-axes line {
   stroke: var(--text-primary);
   stroke-width: 1.2;
