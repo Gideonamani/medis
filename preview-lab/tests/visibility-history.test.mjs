@@ -50,3 +50,30 @@ test('isolation and translucency participate in undo/redo and reset cleanly', ()
   assert.equal(h.isolatedIds, null);
   assert.equal(h.canUndo, false);
 });
+
+test('restoreLastHidden walks back through hides, one group per call', () => {
+  const h = new VisibilityHistory();
+  assert.equal(h.restoreLastHidden(), null);
+  h.hide(['cowl'], 'Hide Cowl');
+  h.hide(['mag_left', 'mag_right'], 'Hide Magnetos');
+  h.toggleTranslucent(['case'], 'Translucent Case');
+
+  assert.equal(h.restoreLastHidden(), 'Hide Magnetos', 'skips the later see-through change');
+  assert.deepEqual(Array.from(h.hiddenIds), ['cowl']);
+  assert.equal(h.translucentIds.has('case'), true);
+
+  assert.equal(h.restoreLastHidden(), 'Hide Cowl');
+  assert.equal(h.hiddenCount, 0);
+  assert.equal(h.restoreLastHidden(), null);
+});
+
+test('restoreLastHidden leaves isolation and brings back a shared view at once', () => {
+  const h = new VisibilityHistory();
+  h.isolate(['crankshaft'], 'Isolate Crankshaft');
+  assert.equal(h.restoreLastHidden(), 'Isolate Crankshaft');
+  assert.equal(h.isolatedIds, null);
+
+  h.hydrate({ hidden: ['cowl', 'baffle'] });
+  assert.equal(h.restoreLastHidden(), 'Hide');
+  assert.equal(h.hiddenCount, 0);
+});
