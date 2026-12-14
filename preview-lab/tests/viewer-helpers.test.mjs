@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  clipProgress,
+  clipTime,
+  findCatalogueItem,
+  motionsFor,
+  visibilityLabel,
+} from '../src/ui/viewer-helpers.ts';
+
+const same = (id) => id;
+const row = (id, glbNodeIds, modeled = true) => ({ id, glbNodeIds, modeled });
+
+test('motions list only the roles a model has, in order', () => {
+  assert.deepEqual(motionsFor([]), []);
+  const motions = motionsFor([
+    { name: 'exploded', role: 'exploded', durationSec: 6 },
+    { name: 'operating-cycle', role: 'operating', durationSec: 8 },
+    { name: 'reassembly (reverse)', role: 'reassembly', durationSec: 6, reverseOf: 'exploded' },
+  ]);
+  assert.deepEqual(
+    motions.map((m) => [m.role, m.clip, m.reversed]),
+    [
+      ['operating', 'operating-cycle', false],
+      ['exploded', 'exploded', false],
+      ['reassembly', 'exploded', true],
+    ]
+  );
+});
+
+test('the scrubber runs forwards for a clip played backwards', () => {
+  assert.equal(clipProgress(2, 8, false), 0.25);
+  assert.equal(clipProgress(8, 8, true), 0);
+  assert.equal(clipTime(0, 8, true), 8);
+  assert.equal(clipTime(0.25, 8, false), 2);
+  assert.equal(clipProgress(1, 0, false), 0);
+});
+
+test('the hidden-parts line names the last thing hidden', () => {
+  const state = { hidden: 3, translucent: 0, isolated: 0, lastAction: 'Hide Cowling' };
+  assert.equal(visibilityLabel(state), 'Cowling hidden');
+  assert.equal(visibilityLabel({ ...state, lastAction: 'Restore x' }), '3 parts hidden');
+  assert.equal(visibilityLabel({ ...state, isolated: 1 }), 'Showing only 1 part');
+  assert.equal(visibilityLabel({ ...state, hidden: 0 }), 'All parts shown');
+});
+
+test('a catalogue row must describe everything selected', () => {
+  const figures = [
+    {
+      figureId: 'combined',
+      viewType: 'combined',
+      items: [row('all-heads', ['head1', 'head2'])],
+    },
+    {
+      figureId: 'fig8',
+      viewType: 'individual',
+      items: [row('head', ['head1', 'head2']), row('seat', ['seat1']), row('unmodelled', ['head1'], false)],
+    },
+  ];
+  // The single figure's row wins over the same row in a combined view.
+  assert.equal(findCatalogueItem(figures, ['head1'], same).item.id, 'head');
+  assert.equal(findCatalogueItem(figures, ['head1', 'head2'], same).figureId, 'fig8');
+  assert.equal(findCatalogueItem(figures, ['seat1'], same).item.id, 'seat');
+  // A head and a seat together are no single catalogue item.
+  assert.equal(findCatalogueItem(figures, ['head1', 'seat1'], same), null);
+  assert.equal(findCatalogueItem(figures, ['bolt'], same), null);
+  assert.equal(findCatalogueItem(figures, [], same), null);
+});

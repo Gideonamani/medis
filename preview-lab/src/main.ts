@@ -152,8 +152,8 @@ function renderRoute(): void {
       registry,
       entry,
       initialState,
+      header: createAppHeader('explore', shellInfo),
       onNavigateLibrary: () => navigateTo('#/library'),
-      onNavigatePipeline: () => navigateTo('#/pipeline'),
       onSwitchModel: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
     });
     void activeViewer.mount();

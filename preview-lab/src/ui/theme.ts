@@ -30,6 +30,9 @@ export function themeColor(token: string, fallback: number): THREE.Color {
   return new THREE.Color(value || fallback);
 }
 
+/** Fired after the theme changes, for things CSS cannot restyle (the 3D backdrop). */
+export const THEME_EVENT = 'medis:theme';
+
 export function applyTheme(theme: ThemeId): void {
   document.documentElement.dataset.theme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -40,4 +43,5 @@ export function applyTheme(theme: ThemeId): void {
   } catch {
     // Private browsing can refuse storage; the theme then lasts for this visit only.
   }
+  window.dispatchEvent(new Event(THEME_EVENT));
 }

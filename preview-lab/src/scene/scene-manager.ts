@@ -290,7 +290,7 @@ export class SceneManager {
     // Frame model with default engineering isometric angle.
     const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
     const el = ((defaultView?.elevationDeg ?? 22) * Math.PI) / 180;
-    const dist = this.modelRadius * (defaultView?.distanceScale ?? 2.6);
+    const dist = this.modelRadius * (defaultView?.distanceScale ?? 2.6) * this.frameScale();
     const pos = new THREE.Vector3(
       this.modelCenter.x + dist * Math.cos(el) * Math.cos(az),
       this.modelCenter.y + dist * Math.sin(el),
@@ -361,8 +361,14 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** Portrait screens are narrower than the model is wide, so named views stand further back. */
+  private frameScale(): number {
+    const aspect = this.perspCamera.aspect;
+    return aspect >= 1 ? 1 : Math.min(1.45, Math.pow(1 / aspect, 0.75));
+  }
+
   applyPresetView(preset: PresetViewId, animate = true): void {
-    const dist = this.modelRadius * 2.55;
+    const dist = this.modelRadius * 2.55 * this.frameScale();
     const c = this.modelCenter;
     let dir: THREE.Vector3;
 
@@ -402,7 +408,7 @@ export class SceneManager {
     const dir = this.activeCamera.position.clone().sub(this.controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
     dir.normalize();
-    const pos = this.modelCenter.clone().addScaledVector(dir, this.modelRadius * 2.55);
+    const pos = this.modelCenter.clone().addScaledVector(dir, this.modelRadius * 2.55 * this.frameScale());
     this.setCameraPose(pos, this.modelCenter, animate);
   }
 
@@ -658,6 +664,42 @@ export class SceneManager {
       playing: this.isPlayingAnimation,
       reversed: this.isReversedAnimation,
     };
+  }
+
+  /** Small square pictures of the model from each preset, for the camera view picker. */
+  renderViewThumbnails(presets: PresetViewId[], size = 144): string[] {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context || !this.modelRoot) return [];
+    // Draw square views with the perspective camera into a corner of the canvas, then restore.
+    const saved = this.getCameraState();
+    const view = this.renderer.getSize(new THREE.Vector2());
+    const side = Math.min(view.x, view.y);
+    const restore = { camera: this.activeCamera, projection: this.projection, aspect: this.perspCamera.aspect };
+    this.activeCamera = this.perspCamera;
+    this.projection = 'perspective';
+    this.perspCamera.aspect = 1;
+    this.perspCamera.updateProjectionMatrix();
+    this.renderer.setViewport(0, 0, side, side);
+    const source = this.renderer.domElement;
+    const pixels = side * this.renderer.getPixelRatio();
+    const urls = presets.map((preset) => {
+      this.applyPresetView(preset, false);
+      this.renderer.render(this.scene, this.activeCamera);
+      context.clearRect(0, 0, size, size);
+      context.drawImage(source, 0, source.height - pixels, pixels, pixels, 0, 0, size, size);
+      return canvas.toDataURL('image/png');
+    });
+    this.renderer.setViewport(0, 0, view.x, view.y);
+    this.perspCamera.aspect = restore.aspect;
+    this.perspCamera.updateProjectionMatrix();
+    this.activeCamera = restore.camera;
+    this.projection = restore.projection;
+    this.setCameraPose(new THREE.Vector3(...saved.pos), new THREE.Vector3(...saved.target), false);
+    this.renderer.render(this.scene, this.activeCamera);
+    this.requestRender();
+    return urls;
   }
 
   /** Renders one synchronous frame and captures a PNG data URL (zero persistent drawing-buffer overhead). */
