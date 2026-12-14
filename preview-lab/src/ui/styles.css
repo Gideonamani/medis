@@ -2,6 +2,7 @@
 @import './viewer.css';
 @import './pages.css';
 @import './ipc.css';
+@import './arcade.css';
 
 * {
   box-sizing: border-box;

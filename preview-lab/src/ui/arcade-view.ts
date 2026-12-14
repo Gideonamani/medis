@@ -1,0 +1,79 @@
+import { currentDayStreak, dayKey, QUESTION_SECONDS, ROUND_LENGTH, type ArcadeMode } from '../arcade/arcade-game.ts';
+import { loadStats, setTimedRounds, timedRounds } from '../arcade/arcade-store.ts';
+import { icons } from './icons.ts';
+
+export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; long: string }[] = [
+  {
+    mode: 'find',
+    title: 'Find the part',
+    short: 'See a name, tap the part',
+    long: 'See a name, then click that part on the model.',
+  },
+  {
+    mode: 'job',
+    title: 'What does this?',
+    short: 'Read the job, tap the part that does it',
+    long: 'Read a job description, then click the part that does it.',
+  },
+];
+
+/** Listed so students know what is coming; see issue #53. */
+const UPCOMING = ['Trace the flow', 'Teardown order', 'Fault finder', 'Spot the defect', 'IPC match'];
+
+export function renderArcadeView(container: HTMLElement): void {
+  const stats = loadStats();
+  const best = Math.max(stats.best.find ?? -1, stats.best.job ?? -1);
+  const stat = (value: string | number, label: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+
+  container.innerHTML = `
+    <main class="arcade">
+      <h1>Arcade <span>Practise on the engine</span></h1>
+      <dl class="stat-strip">
+        ${stat(currentDayStreak(stats, dayKey(new Date())), 'day streak')}
+        ${stat(best < 0 ? '–' : `${best}/${ROUND_LENGTH}`, 'personal best')}
+        ${stat(stats.rounds, stats.rounds === 1 ? 'round' : 'rounds')}
+      </dl>
+
+      <button class="menu-row arcade-timed" role="switch" aria-checked="${timedRounds()}">
+        <span class="menu-row-text">Timed round<small>${QUESTION_SECONDS} seconds a question</small></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+
+      <section class="arcade-games" aria-label="Games">
+        <h2>Games</h2>
+        <ul>
+          ${ARCADE_GAMES.map(
+            (game, index) => `
+            <li>
+              <a class="arcade-game" href="#/arcade/${game.mode}">
+                <span class="menu-row-text">
+                  <strong>${game.title}</strong>
+                  <small class="narrow-text">${game.short}</small>
+                  <small class="wide-text">${game.long}</small>
+                </span>
+                <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">Play</span>
+                ${icons.chevron(18)}
+              </a>
+            </li>`
+          ).join('')}
+        </ul>
+      </section>
+
+      <details class="arcade-upcoming">
+        <summary>Upcoming games (${UPCOMING.length}) <span></span></summary>
+        <ul>${UPCOMING.map((name) => `<li>${name}</li>`).join('')}</ul>
+      </details>
+      <section class="arcade-later">
+        <h2>Coming later</h2>
+        <p>${UPCOMING.join(' · ')}</p>
+      </section>
+    </main>
+  `;
+
+  const timed = container.querySelector<HTMLButtonElement>('.arcade-timed')!;
+  timed.addEventListener('click', () => {
+    const on = timed.getAttribute('aria-checked') !== 'true';
+    timed.setAttribute('aria-checked', String(on));
+    setTimedRounds(on);
+  });
+}

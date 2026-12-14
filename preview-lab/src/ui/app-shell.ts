@@ -2,7 +2,7 @@ import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
 import { openSettingsSheet } from './settings-sheet.ts';
 
-export type AppSection = 'explore' | 'manuals' | null;
+export type AppSection = 'explore' | 'manuals' | 'arcade' | null;
 
 export interface AppShellInfo {
   modelsInDevelopment: number;
@@ -12,6 +12,7 @@ export interface AppShellInfo {
 const SECTIONS = [
   { id: 'explore', label: 'Explore', hash: '#/library', icon: icons.cube },
   { id: 'manuals', label: 'Manuals', hash: '#/manuals', icon: icons.book },
+  { id: 'arcade', label: 'Arcade', hash: '#/arcade', icon: icons.gamepad },
 ] as const;
 
 function sectionLinks(active: AppSection, withIcons: boolean): string {

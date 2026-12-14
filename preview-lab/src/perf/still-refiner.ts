@@ -51,7 +51,9 @@ export function acesFilmic(rgb: number[], exposure: number): number[] {
  * path tone-maps everything in the output pass, so the background is pre-compensated.
  */
 export function inverseAcesFilmic(target: number[], exposure: number): number[] {
-  let x = target.slice();
+  // Start above the toe of the curve: near black it clamps to zero, where there is no slope to
+  // follow and the dark theme backdrops would come back darker than they went in.
+  let x = target.map((v) => Math.max(v, 0.05));
   for (let it = 0; it < 40; it += 1) {
     const f = acesFilmic(x, exposure);
     const err = f.map((v, i) => target[i] - v);

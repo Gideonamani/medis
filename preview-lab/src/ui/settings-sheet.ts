@@ -43,7 +43,7 @@ export function openSettingsSheet(): void {
         reportsMobileData() ? 'Over 5 MB on mobile data' : 'This browser does not say when it is on mobile data'
       )}
       <button class="menu-row" data-setting="clear">
-        <span class="menu-row-text">Clear saved data<small>Theme, settings and the gesture guide on this device</small></span>
+        <span class="menu-row-text">Clear saved data<small>Theme, settings, Arcade scores and the gesture guide on this device</small></span>
       </button>
     </div>
   `;

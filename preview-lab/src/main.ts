@@ -22,6 +22,8 @@ import { createAppHeader, createTabBar, type AppSection } from './ui/app-shell.t
 import { renderModelDetailView } from './ui/model-detail-view.ts';
 import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
 import { renderAboutView } from './ui/about-view.ts';
+import { renderArcadeView } from './ui/arcade-view.ts';
+import { ArcadePlay } from './ui/arcade-play.ts';
 import { applyMotionPreference } from './ui/preferences.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
 
@@ -35,12 +37,14 @@ const shellInfo = {
 };
 let activeViewer: ViewerShell | null = null;
 let activeIpcViewer: IpcViewerShell | null = null;
+let activeArcade: ArcadePlay | null = null;
 
 type ParsedRoute =
   | { view: 'library' }
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
+  | { view: 'arcade'; game?: 'find' | 'job' }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -59,6 +63,9 @@ function parseHashRoute(): ParsedRoute {
   }
   if (segments[0] === 'about') {
     return { view: 'about' };
+  }
+  if (segments[0] === 'arcade') {
+    return { view: 'arcade', game: segments[1] === 'find' || segments[1] === 'job' ? segments[1] : undefined };
   }
   if (segments[0] === 'model' && segments[1]) {
     return { view: 'model', modelId: decodeURIComponent(segments[1]) };
@@ -99,6 +106,8 @@ function wideHeader(active: AppSection): HTMLElement {
 
 function renderRoute(): void {
   const route = parseHashRoute();
+  activeArcade?.dispose();
+  activeArcade = null;
 
   // Fast path: switching between IPC figures on the SAME engine reuses the loaded GLB in memory.
   if (route.view === 'ipc') {
@@ -173,6 +182,19 @@ function renderRoute(): void {
   window.scrollTo(0, 0);
   const mainHost = document.createElement('div');
 
+  if (route.view === 'arcade' && route.game) {
+    appRoot.appendChild(mainHost);
+    activeArcade = new ArcadePlay({
+      host: mainHost,
+      registry,
+      mode: route.game,
+      header: wideHeader('arcade'),
+      onExit: () => navigateTo('#/arcade'),
+    });
+    void activeArcade.mount();
+    return;
+  }
+
   if (route.view === 'model') {
     const model = registry.models.find((m) => m.id === route.modelId);
     if (model) {
@@ -197,11 +219,16 @@ function renderRoute(): void {
     return;
   }
 
-  const section: AppSection = route.view === 'manuals' ? 'manuals' : 'explore';
+  const section: AppSection =
+    route.view === 'manuals' || route.view === 'arcade' ? route.view : 'explore';
   appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
 
   if (route.view === 'manuals') {
     renderManualsView(mainHost, registry);
+    return;
+  }
+  if (route.view === 'arcade') {
+    renderArcadeView(mainHost);
     return;
   }
 
