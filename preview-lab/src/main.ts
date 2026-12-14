@@ -11,15 +11,18 @@ import {
   DEFAULT_IPC_ENGINE_ID,
   findIpcFigure,
   getIpcFiguresForEngine,
+  hasIpcForEngine,
   parseIpcQueryParams,
 } from './ipc/ipc-catalog.ts';
 import { renderLibraryView } from './ui/library-view.ts';
-import { renderPipelineDashboard } from './ui/pipeline-dashboard.ts';
+import { renderPipelineView } from './ui/pipeline-view.ts';
 import { ViewerShell } from './ui/viewer-shell.ts';
 import { IpcViewerShell } from './ui/ipc-viewer-shell.ts';
 import { createAppHeader, createTabBar, type AppSection } from './ui/app-shell.ts';
 import { renderModelDetailView } from './ui/model-detail-view.ts';
-import { renderManualsView } from './ui/manuals-view.ts';
+import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
+import { renderAboutView } from './ui/about-view.ts';
+import { applyMotionPreference } from './ui/preferences.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
 
 const registry = registryData as unknown as ModelRegistry;
@@ -29,7 +32,6 @@ const appRoot = document.getElementById('app')!;
 const shellInfo = {
   modelsInDevelopment: pipeline.models.length,
   repository: registry.repository,
-  productionPlatform: registry.productionPlatform,
 };
 let activeViewer: ViewerShell | null = null;
 let activeIpcViewer: IpcViewerShell | null = null;
@@ -37,7 +39,8 @@ let activeIpcViewer: IpcViewerShell | null = null;
 type ParsedRoute =
   | { view: 'library' }
   | { view: 'pipeline' }
-  | { view: 'manuals' }
+  | { view: 'manuals'; engineId?: string }
+  | { view: 'about' }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -52,7 +55,10 @@ function parseHashRoute(): ParsedRoute {
     return { view: 'pipeline' };
   }
   if (segments[0] === 'manuals') {
-    return { view: 'manuals' };
+    return { view: 'manuals', engineId: segments[1] ? decodeURIComponent(segments[1]) : undefined };
+  }
+  if (segments[0] === 'about') {
+    return { view: 'about' };
   }
   if (segments[0] === 'model' && segments[1]) {
     return { view: 'model', modelId: decodeURIComponent(segments[1]) };
@@ -83,6 +89,12 @@ function navigateTo(hash: string): void {
   } else {
     window.location.hash = hash;
   }
+}
+
+function wideHeader(active: AppSection): HTMLElement {
+  const header = createAppHeader(active, shellInfo);
+  header.classList.add('wide-only');
+  return header;
 }
 
 function renderRoute(): void {
@@ -120,9 +132,8 @@ function renderRoute(): void {
         figures: getIpcFiguresForEngine(engineId),
         initialFigure: figure,
         initialQuery: parseIpcQueryParams(engineId, route.params),
-        onNavigateLibrary: () => navigateTo('#/library'),
-        onNavigatePipeline: () => navigateTo('#/pipeline'),
         onOpenFullViewer: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
+        header: wideHeader('manuals'),
         onSelectFigure: (figId) =>
           navigateTo(`#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(figId)}`),
       });
@@ -153,7 +164,6 @@ function renderRoute(): void {
       entry,
       initialState,
       header: createAppHeader('explore', shellInfo),
-      onNavigateLibrary: () => navigateTo('#/library'),
       onSwitchModel: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
     });
     void activeViewer.mount();
@@ -172,17 +182,24 @@ function renderRoute(): void {
     }
   }
 
-  const section: AppSection =
-    route.view === 'pipeline' ? null : route.view === 'manuals' ? 'manuals' : 'explore';
-  appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
-
-  if (route.view === 'pipeline') {
-    renderPipelineDashboard(mainHost, pipeline, {
-      onOpenModel: (id) => navigateTo(`#/viewer/${encodeURIComponent(id)}`),
-      onOpenLibrary: () => navigateTo('#/library'),
-    });
+  // Pages one level down have their own back header on phones; wide screens keep the app header.
+  if (route.view === 'pipeline' || route.view === 'about') {
+    mainHost.className = 'sub-page';
+    appRoot.append(wideHeader(null), mainHost);
+    if (route.view === 'pipeline') renderPipelineView(mainHost, pipeline, registry.repository);
+    else renderAboutView(mainHost, registry);
     return;
   }
+  if (route.view === 'manuals' && route.engineId && hasIpcForEngine(route.engineId)) {
+    mainHost.className = 'sub-page';
+    appRoot.append(wideHeader('manuals'), mainHost);
+    renderFigureListView(mainHost, registry, route.engineId);
+    return;
+  }
+
+  const section: AppSection = route.view === 'manuals' ? 'manuals' : 'explore';
+  appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
+
   if (route.view === 'manuals') {
     renderManualsView(mainHost, registry);
     return;
@@ -192,5 +209,6 @@ function renderRoute(): void {
 }
 
 applyTheme(currentTheme());
+applyMotionPreference();
 window.addEventListener('hashchange', renderRoute);
 renderRoute();

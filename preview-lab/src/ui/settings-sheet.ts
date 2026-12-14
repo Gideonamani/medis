@@ -1,9 +1,25 @@
+import {
+  askBigDownloads,
+  clearSavedData,
+  reduceMotion,
+  reportsMobileData,
+  setAskBigDownloads,
+  setReduceMotion,
+  applyMotionPreference,
+} from './preferences.ts';
 import { openSheet } from './sheet.ts';
-import { THEMES, applyTheme, currentTheme, isThemeId } from './theme.ts';
+import { DEFAULT_THEME, THEMES, applyTheme, currentTheme, isThemeId } from './theme.ts';
+import { showToast } from './toast.ts';
 
 export function openSettingsSheet(): void {
-  const { body } = openSheet('Settings');
+  const { body, close } = openSheet('Settings');
   const active = currentTheme();
+  const toggle = (name: string, on: boolean, title: string, note: string) => `
+    <button class="menu-row" role="switch" aria-checked="${on}" data-setting="${name}">
+      <span class="menu-row-text">${title}<small>${note}</small></span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>`;
+
   body.innerHTML = `
     <fieldset class="segmented-field">
       <legend>Theme</legend>
@@ -17,9 +33,39 @@ export function openSettingsSheet(): void {
         ).join('')}
       </div>
     </fieldset>
+    <h3 class="sheet-subtitle">Motion and data</h3>
+    <div class="menu-list">
+      ${toggle('motion', reduceMotion(), 'Reduce motion', 'Camera views change without gliding')}
+      ${toggle(
+        'download',
+        askBigDownloads(),
+        'Ask before big downloads',
+        reportsMobileData() ? 'Over 5 MB on mobile data' : 'This browser does not say when it is on mobile data'
+      )}
+      <button class="menu-row" data-setting="clear">
+        <span class="menu-row-text">Clear saved data<small>Theme, settings and the gesture guide on this device</small></span>
+      </button>
+    </div>
   `;
+
   body.addEventListener('change', (event) => {
     const value = (event.target as HTMLInputElement).value;
     if (isThemeId(value)) applyTheme(value);
+  });
+  body.addEventListener('click', (event) => {
+    const row = (event.target as HTMLElement).closest<HTMLElement>('[data-setting]');
+    if (!row) return;
+    if (row.dataset.setting === 'clear') {
+      clearSavedData();
+      applyTheme(DEFAULT_THEME, false);
+      applyMotionPreference();
+      close();
+      showToast('Saved data cleared');
+      return;
+    }
+    const on = row.getAttribute('aria-checked') !== 'true';
+    row.setAttribute('aria-checked', String(on));
+    if (row.dataset.setting === 'motion') setReduceMotion(on);
+    else setAskBigDownloads(on);
   });
 }

@@ -7,7 +7,6 @@ export type AppSection = 'explore' | 'manuals' | null;
 export interface AppShellInfo {
   modelsInDevelopment: number;
   repository: string;
-  productionPlatform: { name: string; url: string };
 }
 
 const SECTIONS = [
@@ -36,12 +35,12 @@ function openMenu(info: AppShellInfo): void {
   body.innerHTML = `
     <nav class="menu-list" aria-label="More">
       ${row('#/pipeline', icons.timeline(22), 'Pipeline', `${info.modelsInDevelopment} models in development`)}
+      ${row(`${repo}/issues`, icons.alert(22), 'Known issues', 'Open reports on GitHub', true)}
       ${row(`${repo}/issues/new/choose`, icons.flag(22), 'Report an issue', 'Opens GitHub', true)}
       <button class="menu-row" data-open-settings="1">
         ${icons.sliders(22)}<span class="menu-row-text">Settings</span>${icons.chevron(18)}
       </button>
-      ${row(info.productionPlatform.url, icons.cube(22), info.productionPlatform.name, 'The released teaching site', true)}
-      ${row(repo, icons.layers(22), 'Source code', 'GitHub', true)}
+      ${row('#/about', icons.help(22), 'About')}
     </nav>
     <p class="fine-print">MEDIS Preview Lab shows work in progress for review. Educational reference, not for airworthiness or maintenance.</p>
   `;
