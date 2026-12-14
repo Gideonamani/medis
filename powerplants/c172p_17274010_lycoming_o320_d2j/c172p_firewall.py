@@ -54,6 +54,17 @@ CADMIUM_GOLD = Palette.FASTENER_CADMIUM
 FIREWALL_FWD_X: float = H.FIREWALL_X - 0.5  # -790.5 mm
 
 
+# P696-12 Fig. 28 firewall pass-through grommets: (label, Y, Z, OD, bore), on the forward face of the sheet.
+# Positions are illustrative. The tach grommet sits at Z 100 so the cable runs straight in over the top of the
+# lowered oil filter can (can top about Z 86 on the centreline, aft face 32 mm forward of the firewall).
+FIREWALL_GROMMETS = (
+    ("NAS557-4A_Tachometer_Grommet", 0.0, 100.0, 26.0, 11.0),
+    ("NAS557-10A_Wire_Bundle_Grommet_Top", 125.0, 225.0, 32.0, 16.0),
+    ("NAS557-10A_Wire_Bundle_Grommet_RH", -260.0, 160.0, 32.0, 16.0),
+    ("S354-3_Lower_Pass_Through_Grommet", -165.0, -245.0, 24.0, 10.0),
+)
+
+
 def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
     return bd.Compound(list(result)) if isinstance(result, bd.ShapeList) else result
 
@@ -119,8 +130,11 @@ def _build_bulkhead_and_pans() -> list[bd.Solid]:
         for _, y, z in _firewall_corners()
     ]
 
-    # Cut recesses & bolt holes from flat bulkhead sheet
-    main_sheet = single_solid(base_plate.cut(upper_cut, lower_cut, *bolt_holes))
+    # Pass-through holes behind the P696-12 grommets, at each grommet's bore, so what runs through them clears the sheet
+    grommet_holes = [C.cyl_x(x_aft - 2.0, x_fwd + 2.0, idd, gy, gz) for _, gy, gz, _, idd in FIREWALL_GROMMETS]
+
+    # Cut recesses, bolt holes and grommet holes from flat bulkhead sheet
+    main_sheet = single_solid(base_plate.cut(upper_cut, lower_cut, *bolt_holes, *grommet_holes))
 
     # Build recessed upper pan (0513352-3) open on +X, extending aft to x_aft - ur_d (0.3 mm aft of sheet)
     pan_t = 2.0
@@ -230,13 +244,7 @@ def _build_heater_duct_and_shock_mounts() -> list[bd.Solid]:
         parts.append(styled(dbl, f"0513109_Mount_Backing_Doubler_{tag}", STAINLESS_FLANGE))
 
     # 4. Firewall pass-through grommets & split shields (P696-12 Fig. 28)
-    grommets = (
-        ("NAS557-4A_Tachometer_Grommet", 0.0, 75.0, 26.0, 11.0),
-        ("NAS557-10A_Wire_Bundle_Grommet_Top", 125.0, 225.0, 32.0, 16.0),
-        ("NAS557-10A_Wire_Bundle_Grommet_RH", -260.0, 160.0, 32.0, 16.0),
-        ("S354-3_Lower_Pass_Through_Grommet", -165.0, -245.0, 24.0, 10.0),
-    )
-    for label, gy, gz, od, idd in grommets:
+    for label, gy, gz, od, idd in FIREWALL_GROMMETS:
         ring = C.cyl_x(x_fwd + 0.4, x_fwd + 9.0, od, gy, gz)
         ring = single_solid(ring.cut(C.cyl_x(x_fwd - 1.0, x_fwd + 11.0, idd, gy, gz)))
         parts.append(styled(ring, label, GROMMET_RUBBER))
