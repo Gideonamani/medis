@@ -108,9 +108,9 @@ def rocker_clip(tag: str):
     hx, hy = CA._cover_hole_centers()[hole_index - 1]
     face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
     st = I.CYLINDERS[cyl]
-    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))
-    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))
-    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))
+    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
     r_out = (LEAD_OD + 1.0 + 5.0) / 2  # strap OD of the loop, as harness_clips builds it
     centre = hole + up * CLIP_REACH - out * (r_out - 0.4)  # strap overlaps the tab 0.4 mm
     return hole, out, up, along, centre
