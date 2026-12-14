@@ -72,6 +72,11 @@ const AXES: Array<[string, THREE.Vector3]> = [
 
 type Panel = 'parts' | 'part' | 'section';
 
+/** A second tap within this time makes a double tap. */
+const DOUBLE_TAP_MS = 300;
+/** What a single tap leads to waits this long, so a double tap can cancel it. */
+const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+
 interface PartGroup {
   key: string;
   label: string;
@@ -108,6 +113,12 @@ export class ViewerShell {
   private sectionOpen = false;
   private motionsOpen = false;
   private partSearch = '';
+  /** Controls hidden, leaving only the model. */
+  private immersive = false;
+  private immersiveHintShown = false;
+  private pendingTap: number | null = null;
+  /** The part under the last single tap. A double tap acts on it, even if the view has shifted. */
+  private tappedPartId: string | null = null;
 
   private activeClipName: string | null = null;
   private activeClipDuration = 0;
@@ -172,16 +183,15 @@ export class ViewerShell {
       this.syncChrome();
     });
 
-    const gestures = attachCanvasGestures(this.sceneManager.canvas, {
-      onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
-      onDoubleTap: (pt) => this.handlePickHide(pt.clientX, pt.clientY),
-      onTripleTap: () => {
-        if (this.history.undo()) {
-          showToast('Undid the last hide');
-        }
+    const gestures = attachCanvasGestures(
+      this.sceneManager.canvas,
+      {
+        onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
+        onDoubleTap: () => this.handleDoubleTap(),
+        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
       },
-      onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
-    });
+      { multiTapWindowMs: DOUBLE_TAP_MS }
+    );
     this.disposeGestures = gestures.dispose;
     // After the camera is dragged the picker no longer matches a named view.
     this.sceneManager.canvas.addEventListener('pointermove', (e) => {
@@ -206,6 +216,7 @@ export class ViewerShell {
 
   dispose(): void {
     this.disposed = true;
+    this.cancelPendingTap();
     document.querySelector('[data-bench-card]')?.remove();
     showBenchStatus(null);
     document.body.classList.remove('viewer-locked');
@@ -480,7 +491,8 @@ export class ViewerShell {
     return this.selectedAnchorPartId ? this.resolveTarget(this.selectedAnchorPartId) : null;
   }
 
-  private selectPartById(partId: string | null): void {
+  /** `sync: false` highlights the part but leaves the controls as they are for now. */
+  private selectPartById(partId: string | null, sync = true): void {
     this.selectedAnchorPartId = partId;
     if (!partId || !this.hierarchy) {
       this.visualManager.setSelection([]);
@@ -494,31 +506,81 @@ export class ViewerShell {
 
     this.visualManager.setSelection(resolved.partIds);
     this.sceneManager?.requestRender();
-    this.syncChrome();
+    if (sync) this.syncChrome();
   }
 
+  /**
+   * One tap, one layer: a part is selected; empty space unselects, then closes the motion picker,
+   * then hides or shows the controls. An open Parts list or section panel keeps them in place.
+   */
   private handlePickSelect(clientX: number, clientY: number): void {
+    const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
+    this.contextMenu.dismissedAt = 0;
     this.contextMenu.hide();
+    this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    this.selectPartById(mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null);
+    const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
+    this.tappedPartId = partId;
+
+    if (partId) {
+      // Highlight at once. The details wait: opening them resizes the view under a second tap.
+      this.selectPartById(partId, false);
+      this.pendingTap = window.setTimeout(() => {
+        this.pendingTap = null;
+        this.setImmersive(false);
+        this.syncChrome();
+      }, TAP_SETTLE_MS);
+    } else if (dismissedMenu) {
+      return;
+    } else if (this.selectedAnchorPartId) {
+      this.selectPartById(null);
+    } else if (this.motionsOpen) {
+      this.motionsOpen = false;
+      this.syncChrome();
+    } else if (!this.partsOpen && !this.sectionOpen) {
+      this.pendingTap = window.setTimeout(() => {
+        this.pendingTap = null;
+        this.setImmersive(!this.immersive);
+      }, TAP_SETTLE_MS);
+    }
   }
 
-  private handlePickHide(clientX: number, clientY: number): void {
+  /** Double tap: hides the part first tapped, or on empty space brings the last one back. */
+  private handleDoubleTap(): void {
+    this.cancelPendingTap();
     this.contextMenu.hide();
-    if (!this.sceneManager || !this.hierarchy) return;
-    const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    if (!mesh) return;
-    const partId = this.hierarchy.meshToPartId.get(mesh);
-    if (!partId) return;
+    const partId = this.tappedPartId;
+    this.tappedPartId = null;
+    if (partId) {
+      const resolved = this.resolveTarget(partId);
+      if (resolved) this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
+      return;
+    }
+    const undone = this.history.restoreLastHidden();
+    if (undone) {
+      showToast(undone.startsWith('Hide ') ? `${undone.slice(5)} brought back` : 'Brought back');
+    }
+  }
 
-    const resolved = this.resolveTarget(partId);
-    if (!resolved) return;
+  private cancelPendingTap(): void {
+    if (this.pendingTap !== null) window.clearTimeout(this.pendingTap);
+    this.pendingTap = null;
+  }
 
-    this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
+  private setImmersive(on: boolean): void {
+    if (this.immersive === on) return;
+    this.immersive = on;
+    this.root.classList.toggle('is-immersive', on);
+    if (on && !this.immersiveHintShown) {
+      this.immersiveHintShown = true;
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
+    }
   }
 
   private handleContextAction(clientX: number, clientY: number): void {
+    this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
     if (mesh) {
@@ -585,6 +647,7 @@ export class ViewerShell {
   }
 
   private resetEntireScene(): void {
+    this.setImmersive(false);
     this.selectedAnchorPartId = null;
     this.sectionOpen = false;
     this.motionsOpen = false;
@@ -821,7 +884,9 @@ export class ViewerShell {
       }
       if (e.key === 'Escape') {
         this.contextMenu.hide();
-        if (this.motionsOpen) {
+        if (this.immersive) {
+          this.setImmersive(false);
+        } else if (this.motionsOpen) {
           this.motionsOpen = false;
           this.syncChrome();
         } else if (this.selectedAnchorPartId) this.selectPartById(null);

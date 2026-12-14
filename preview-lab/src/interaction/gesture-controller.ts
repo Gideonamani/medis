@@ -66,8 +66,8 @@ const DEFAULT_TIMERS: TimerAdapter = {
  * Guarantees:
  * - Dragging, orbiting, panning, wheel zooming, or multi-touch pinching never emits a tap.
  * - Single tap fires immediately for snappy selection feedback.
- * - Double tap waits `tripleTapGraceMs` before firing so a triple-tap ALWAYS cancels
- *   the pending hide action instead of hiding and then immediately undoing.
+ * - With an `onTripleTap` callback, double tap waits `tripleTapGraceMs` so a triple-tap ALWAYS
+ *   cancels the pending action. Without one, double tap fires at once.
  * - Right-click without drag (desktop) and stationary long-press (touch) emit `onContextAction`.
  * - Pointer cancellation, window blur, or multi-touch interruption cleanly resets state.
  */
@@ -289,6 +289,14 @@ export class GestureRecognizer {
     this.tapCount += 1;
     this.lastTapAt = now;
     this.lastTapPoint = point;
+
+    if (this.tapCount === 2 && this.callbacks.onDoubleTap && !this.callbacks.onTripleTap) {
+      // Nothing to wait for: act at once.
+      this.tapCount = 0;
+      this.lastTapPoint = null;
+      this.callbacks.onDoubleTap(point);
+      return;
+    }
 
     if (this.tapCount === 2) {
       // Defer double-tap hide until the triple-tap grace window expires.

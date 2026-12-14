@@ -8,6 +8,8 @@ const TOUCH: Array<[string, string]> = [
   ['Drag with two fingers', 'Pan'],
   ['Tap a part', 'Select it'],
   ['Double-tap a part', 'Hide it'],
+  ['Double-tap empty space', 'Bring it back'],
+  ['Tap empty space', 'Hide or show controls'],
   ['Touch and hold', 'Part options'],
 ];
 
@@ -17,6 +19,8 @@ const MOUSE: Array<[string, string]> = [
   ['Right-drag', 'Pan'],
   ['Click a part', 'Select it'],
   ['Double-click a part', 'Hide it'],
+  ['Double-click empty space', 'Bring it back'],
+  ['Click empty space', 'Hide or show controls'],
   ['Right-click', 'Part options'],
   ['F', 'Focus on the selection'],
   ['Ctrl+Z', 'Undo'],

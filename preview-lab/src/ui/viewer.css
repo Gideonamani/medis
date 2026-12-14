@@ -574,6 +574,19 @@
   overflow-wrap: anywhere;
 }
 
+/* Controls hidden: only the model (and the orientation triad) remain. */
+.v-root.is-immersive > .app-header,
+.v-root.is-immersive .v-top,
+.v-root.is-immersive .v-bottom,
+.v-root.is-immersive .v-float,
+.v-root.is-immersive .v-side {
+  display: none;
+}
+
+.v-root.is-immersive .v-main {
+  display: flex;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .switch::after {
     transition: none;
