@@ -49,7 +49,7 @@ const TABS: Array<{ id: InputKind; label: string; cards: Card[] }> = [
 
 const KEYS: Array<[string, string]> = [
   ['F', 'Full screen'],
-  ['C', 'Focus'],
+  ['C', 'Focus mode'],
   ['Ctrl+Z', 'Undo'],
   ['Esc', 'Back'],
 ];

@@ -445,7 +445,11 @@ export class SceneManager {
     this.setCameraPose(pos, this.modelCenter, animate);
   }
 
-  focusOnMeshes(meshes: THREE.Mesh[], animate = true): void {
+  /**
+   * With `glideMs` the move is slower and stops further back, keeping the part's surroundings in
+   * sight. `seen` says the reader is looking at the part already, as when they tapped it.
+   */
+  focusOnMeshes(meshes: THREE.Mesh[], animate = true, glideMs?: number, seen = false): void {
     if (meshes.length === 0) return;
     const box = new THREE.Box3();
     for (const m of meshes) {
@@ -453,19 +457,62 @@ export class SceneManager {
     }
     if (box.isEmpty()) return;
 
+    const gentle = glideMs !== undefined;
     const sphere = new THREE.Sphere();
     box.getBoundingSphere(sphere);
-    const radius = Math.max(sphere.radius, this.modelRadius * 0.06);
+    const radius = Math.max(sphere.radius, this.modelRadius * (gentle ? 0.12 : 0.06));
     const dir = this.activeCamera.position.clone().sub(this.controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
     dir.normalize();
 
-    const dist = Math.max(radius * 3.0, this.controls.minDistance * 1.15);
+    const near = Math.max(radius * (gentle ? 4.5 : 3.0), this.controls.minDistance * 1.15);
+    // A tall screen is narrow: stand further back, as the other views do.
+    // Never further out than the view of the whole model.
+    let dist = gentle ? Math.min(near, this.modelRadius * 2.55) * this.frameScale() : near;
+    // A part behind others cannot be seen by going closer: centre on it and keep the distance, and
+    // never push the camera into what covers it.
+    if (gentle && !seen && this.isCovered(sphere.center, dir, meshes)) {
+      const cover = this.outermost(sphere.center, dir)?.distance ?? 0;
+      const now = this.activeCamera.position.distanceTo(this.controls.target);
+      dist = Math.max(now, cover + this.modelRadius * 0.7);
+    }
     const pos = sphere.center.clone().addScaledVector(dir, dist);
-    this.setCameraPose(pos, sphere.center, animate);
+    this.setCameraPose(pos, sphere.center, animate, glideMs);
   }
 
-  /** `glideMs` asks for a slower move of that length, going round the model. */
+  /** The first thing a camera looking along `-dir` meets on its way to `point`, and how far out it is. */
+  private outermost(point: THREE.Vector3, dir: THREE.Vector3): { mesh: THREE.Mesh; distance: number } | null {
+    if (!this.modelRoot) return null;
+    // Cast from outside inwards, so one-sided surfaces count.
+    const reach = this.modelRadius * 4;
+    this.raycaster.set(point.clone().addScaledVector(dir, reach), dir.clone().negate());
+    const clipActive = this.sectionState.axis !== 'none';
+    for (const hit of this.raycaster.intersectObject(this.modelRoot, true)) {
+      const mesh = hit.object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.visible) continue;
+      if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
+      return { mesh, distance: reach - hit.distance };
+    }
+    return null;
+  }
+
+  /** Whether other parts hide all of a few points spread over these meshes, seen from `dir`. */
+  private isCovered(centre: THREE.Vector3, dir: THREE.Vector3, meshes: THREE.Mesh[]): boolean {
+    const points = [centre];
+    const shown = meshes.filter((mesh) => mesh.visible);
+    for (let i = 0; i < 4; i += 1) {
+      const mesh = shown[Math.floor((i * shown.length) / 4)];
+      const position = mesh?.geometry.getAttribute('position');
+      if (!position) continue;
+      const vertex = Math.floor(((i + 0.5) * position.count) / 4);
+      points.push(new THREE.Vector3().fromBufferAttribute(position, vertex).applyMatrix4(mesh.matrixWorld));
+    }
+    return points.every((point) => {
+      const first = this.outermost(point, dir);
+      return first !== null && !meshes.includes(first.mesh);
+    });
+  }
+
   setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false, glideMs?: number): void {
     if (!animate || reduceMotion()) {
       this.transition = null;

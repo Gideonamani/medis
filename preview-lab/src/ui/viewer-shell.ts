@@ -27,7 +27,7 @@ import { icons } from './icons.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
-import { setShowFloorGrid, setShowTriad, showFloorGrid, showTriad } from './preferences.ts';
+import { focusMode, setFocusMode, setShowFloorGrid, setShowTriad, showFloorGrid, showTriad } from './preferences.ts';
 import { isDarkTheme, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
@@ -78,6 +78,8 @@ type Panel = 'parts' | 'part' | 'section';
 const DOUBLE_TAP_MS = 300;
 /** What a single tap leads to waits this long, so a double tap can cancel it. */
 const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+/** How long the view takes to move to a part in Focus mode. */
+const FOCUS_GLIDE_MS = 650;
 
 interface PartGroup {
   key: string;
@@ -100,6 +102,8 @@ export class ViewerShell {
   private readonly contextMenu = new ComponentContextMenu();
   private readonly motions: Motion[];
   private readonly wide = window.matchMedia('(min-width: 821px) and (min-height: 521px)');
+  /** A phone on its side: the panels have their own column beside the model. */
+  private readonly sideways = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
 
   private root!: HTMLElement;
   private sceneManager: SceneManager | null = null;
@@ -282,6 +286,7 @@ export class ViewerShell {
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
               </div>
+              <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
@@ -295,7 +300,6 @@ export class ViewerShell {
             </div>
             <div class="v-bottom" data-bottom="1"></div>
           </div>
-          <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
         </div>
       </div>
     `;
@@ -372,6 +376,7 @@ export class ViewerShell {
         getPartsCount: () => this.hierarchy?.parts.size ?? 0,
         getHiddenCount: () => this.history.hiddenCount,
         getSelectedId: () => this.selectedAnchorPartId,
+        getCamera: () => this.sceneManager?.getCameraState() ?? null,
         captureCanvasPng: () => this.sceneManager?.captureScreenshot() ?? null,
         hidePartById: (id: string) => this.history.hide([id], `Hide ${id}`),
         undo: () => this.history.undo(),
@@ -544,6 +549,8 @@ export class ViewerShell {
         this.pendingTap = null;
         this.setImmersive(false);
         this.syncChrome();
+        // Not before: a view that moves on the first tap would carry the part from under a second.
+        this.followSelection(true);
       }, TAP_SETTLE_MS);
     } else if (dismissedMenu) {
       return;
@@ -626,7 +633,7 @@ export class ViewerShell {
         onToggleTranslucent: () => {
           this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
         },
-        onFocus: () => this.focusSelected(),
+        onFocus: () => this.changeFocusMode(true),
         onRestore: () => this.history.restoreAll(),
         onReportIssue: () => this.openReport(),
         onClose: () => {},
@@ -643,22 +650,34 @@ export class ViewerShell {
     const target = this.getActiveSelectionTarget();
     if (!target) return;
     this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
-    this.focusSelected();
+    this.followSelection();
   }
 
-  private focusSelected(): void {
+  /** Selecting only highlights a part, unless Focus mode is on. `seen`: it was tapped on the model. */
+  private followSelection(seen = false): void {
+    if (!focusMode()) return;
+    // The highlight and details appear first: looking for what covers a part takes a moment.
+    requestAnimationFrame(() => window.setTimeout(() => this.focusSelected(seen), 0));
+  }
+
+  private focusSelected(seen = false): void {
     if (!this.sceneManager || !this.hierarchy) return;
     const target = this.getActiveSelectionTarget();
-    if (!target) {
-      this.sceneManager.fitToView(true);
-      return;
-    }
+    if (!target) return;
     const meshes: THREE.Mesh[] = [];
     for (const id of target.partIds) {
       const p = this.hierarchy.parts.get(id);
       if (p) meshes.push(...p.meshes);
     }
-    this.sceneManager.focusOnMeshes(meshes, true);
+    this.sceneManager.focusOnMeshes(meshes, true, FOCUS_GLIDE_MS, seen);
+  }
+
+  /** Turning it on moves to the part already selected; turning it off leaves the view as it is. */
+  private changeFocusMode(on: boolean): void {
+    setFocusMode(on);
+    if (on) this.focusSelected();
+    showToast(on ? 'Focus mode on: the view moves to what you select' : 'Focus mode off');
+    this.syncChrome();
   }
 
   private resetEntireScene(): void {
@@ -865,7 +884,7 @@ export class ViewerShell {
         this.isolateSelection();
         break;
       case 'focus':
-        this.focusSelected();
+        this.changeFocusMode(!focusMode());
         break;
       case 'undo':
         this.history.undo();
@@ -930,7 +949,7 @@ export class ViewerShell {
         e.preventDefault();
         if (!e.repeat) this.toggleFullscreen();
       } else if (e.key.toLowerCase() === 'c') {
-        this.focusSelected();
+        if (!e.repeat) this.changeFocusMode(!focusMode());
       } else if (e.key.toLowerCase() === 'h') {
         this.hideSelection();
       } else if (e.key.toLowerCase() === 'i') {
@@ -962,12 +981,40 @@ export class ViewerShell {
           : selected
             ? 'part'
             : null;
-      if (panel) this.renderPanel(bottom, panel);
-      else this.renderDock(bottom);
+      this.renderBottom(bottom, panel);
     }
+    if (wide) this.floatPanel(this.root.querySelector<HTMLElement>('[data-bottom]')!, 0);
     this.renderNotice();
     this.renderPlayer();
     this.syncControls();
+  }
+
+  /**
+   * The dock, or the panel that takes its place. A part's details float up over the model, so
+   * selecting never resizes the view. The parts list and section cut are opened on purpose and get
+   * room of their own.
+   */
+  private renderBottom(bottom: HTMLElement, panel: Panel | null): void {
+    const over = panel === 'part' && !this.sideways.matches;
+    this.floatPanel(bottom, 0);
+    let dockHeight = 0;
+    if (!panel || over) {
+      this.renderDock(bottom);
+      dockHeight = bottom.offsetHeight;
+    }
+    if (!panel) return;
+    this.renderPanel(bottom, panel);
+    if (over) this.floatPanel(bottom, dockHeight);
+  }
+
+  /** Holds the bottom bar at `height` with its panel rising above it; 0 lets it size itself. */
+  private floatPanel(bottom: HTMLElement, height: number): void {
+    const stage = this.root.querySelector<HTMLElement>('.v-stage')!;
+    bottom.classList.toggle('is-over', height > 0);
+    bottom.style.height = height > 0 ? `${height}px` : '';
+    const panel = bottom.firstElementChild as HTMLElement | null;
+    const rise = height > 0 && panel ? Math.max(0, panel.offsetHeight - height) : 0;
+    stage.style.setProperty('--rise', `${rise}px`);
   }
 
   private renderPlayer(): void {
@@ -1056,6 +1103,7 @@ export class ViewerShell {
     press('.v-tools [data-act="motions"]', this.motionsOpen || this.activeClipName !== null);
     press('.v-desk-tools [data-act="parts"]', this.partsOpen);
     press('[data-act="section"]', this.sectionOpen);
+    press('.v-part-actions [data-act="focus"]', focusMode());
     this.syncScrubber();
   }
 
@@ -1164,7 +1212,7 @@ export class ViewerShell {
     this.selectionLevel = this.listLevel;
     if (!this.wide.matches) this.partsOpen = false;
     this.selectPartById(group.ids[0]);
-    this.focusSelected();
+    this.followSelection();
   }
 
   private toggleGroup(key: string): void {
@@ -1225,7 +1273,7 @@ export class ViewerShell {
           <div class="v-part-actions">
             <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>
             <button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>
-            <button class="v-tool" data-act="focus">${icons.focus(18)} Focus</button>
+            <button class="v-tool" data-act="focus" aria-pressed="${focusMode()}">${icons.focus(18)} Focus</button>
           </div>
           ${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
           <button class="text-button sheet-center" data-act="report">Report an issue</button>
@@ -1325,6 +1373,7 @@ export class ViewerShell {
       fullscreen: document.fullscreenElement !== null,
       triad: showTriad(),
       floor: showFloorGrid(),
+      focus: focusMode(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1344,6 +1393,7 @@ export class ViewerShell {
         setShowTriad(on);
         this.syncTriad();
       },
+      onFocus: (on) => this.changeFocusMode(on),
       onFloor: (on) => {
         setShowFloorGrid(on);
         this.sceneManager?.setFloorGridVisible(on);
