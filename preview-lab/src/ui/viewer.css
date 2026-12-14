@@ -608,6 +608,10 @@
   font-size: 13px;
 }
 
+.guide-keys[hidden] {
+  display: none;
+}
+
 .guide-keys kbd {
   padding: 2px 6px;
   border: 1px solid var(--border-strong);

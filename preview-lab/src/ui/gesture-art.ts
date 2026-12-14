@@ -48,6 +48,30 @@ export const touchArt = {
   options: svg(`${part(20, 22)}${finger(33, 36)}<path class="guide-ring" d="M33 26a10 10 0 1 1-10 10" /><path d="M52 16h20M52 28h20M52 40h13" />`),
 };
 
+/** A touchpad with fingertips on it. */
+const pad = (x: number, fingers: number[]) =>
+  `<rect x="${x - 17}" y="11" width="34" height="34" rx="6" />` +
+  fingers.map((dx) => `<circle class="guide-hot" cx="${x + dx}" cy="28" r="4" />`).join('');
+
+/** One ring round a fingertip for a tap, two for a double tap. */
+const padRings = (x: number, count: 1 | 2) =>
+  `<circle class="guide-ring" cx="${x}" cy="28" r="7.5" />` +
+  (count === 2 ? `<circle class="guide-ring" cx="${x}" cy="28" r="11" />` : '');
+
+/** The Shift key. */
+const shiftKey = '<rect x="3" y="18" width="20" height="20" rx="4" /><path d="M13 23l-6 6h3.5v5h5v-5h3.5Z" />';
+
+export const touchpadArt = {
+  rotate: svg(`${pad(40, [0])}<path d="M18 30a22 18 0 0 1 8-17M62 30a22 18 0 0 0-8-17" />${arrow(19, 25, 18, 33)}${arrow(61, 25, 62, 33)}`),
+  zoom: svg(`${pad(30, [-6, 6])}${arrow(60, 26, 60, 10)}${arrow(60, 30, 60, 46)}`),
+  pan: svg(`${shiftKey}${pad(44, [0])}${arrow(65, 28, 77, 28)}`),
+  select: svg(`${pad(22, [0])}${padRings(22, 1)}${part(58, 28)}`),
+  hide: svg(`${pad(22, [0])}${padRings(22, 2)}${part(58, 28, true)}`),
+  restore: svg(`${pad(22, [0])}${padRings(22, 2)}${arrow(42, 28, 48, 28)}${part(64, 28)}`),
+  clear: svg(`${pad(20, [0])}${padRings(20, 1)}<g transform="translate(20 0)">${screen}</g>`),
+  options: svg(`${pad(22, [-5, 5])}<rect x="44" y="12" width="28" height="32" rx="4" /><path d="M50 20h16M50 28h16M50 36h10" />`),
+};
+
 export const mouseArt = {
   rotate: svg(`${mouse(40, 'left')}<path d="M18 30a22 18 0 0 1 8-17M62 30a22 18 0 0 0-8-17" />${arrow(19, 25, 18, 33)}${arrow(61, 25, 62, 33)}`),
   zoom: svg(`${mouse(34, 'wheel')}${arrow(58, 26, 58, 10)}${arrow(58, 30, 58, 46)}`),

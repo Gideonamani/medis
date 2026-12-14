@@ -2,6 +2,7 @@
 const MOTION_KEY = 'medis.reduce-motion';
 const DOWNLOAD_KEY = 'medis.ask-big-downloads';
 const TRIAD_KEY = 'medis.show-triad';
+const FLOOR_KEY = 'medis.show-floor';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -42,6 +43,14 @@ export function showTriad(): boolean {
 
 export function setShowTriad(on: boolean): void {
   write(TRIAD_KEY, on ? '1' : '0');
+}
+
+export function showFloorGrid(): boolean {
+  return read(FLOOR_KEY) !== '0';
+}
+
+export function setShowFloorGrid(on: boolean): void {
+  write(FLOOR_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

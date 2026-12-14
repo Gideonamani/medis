@@ -5,9 +5,9 @@ import { kindLine, shortDetail, shortName, statusLine } from './model-text.ts';
 
 const FILTERS: Array<{ label: string; categories: ModelCategory[] | null }> = [
   { label: 'All', categories: null },
+  { label: 'Powerplants', categories: ['Powerplant Installation'] },
   { label: 'Engines', categories: ['Piston Engine'] },
-  { label: 'Installations', categories: ['Powerplant Installation'] },
-  { label: 'Parts', categories: ['Subassembly', 'Accessory Component'] },
+  { label: 'Accessories', categories: ['Accessory Component', 'Subassembly'] },
 ];
 
 const detailHash = (model: PreviewModelEntry) => `#/model/${encodeURIComponent(model.id)}`;

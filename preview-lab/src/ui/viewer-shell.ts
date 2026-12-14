@@ -27,7 +27,7 @@ import { icons } from './icons.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
-import { setShowTriad, showTriad } from './preferences.ts';
+import { setShowFloorGrid, setShowTriad, showFloorGrid, showTriad } from './preferences.ts';
 import { isDarkTheme, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
@@ -175,6 +175,7 @@ export class ViewerShell {
         this.syncScrubber();
       },
     });
+    this.sceneManager.setFloorGridVisible(showFloorGrid());
 
     this.history.subscribe((ev) => {
       this.visualManager.setVisibilityState({
@@ -1323,6 +1324,7 @@ export class ViewerShell {
       canIsolate: target !== null,
       fullscreen: document.fullscreenElement !== null,
       triad: showTriad(),
+      floor: showFloorGrid(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1341,6 +1343,10 @@ export class ViewerShell {
       onTriad: (on) => {
         setShowTriad(on);
         this.syncTriad();
+      },
+      onFloor: (on) => {
+        setShowFloorGrid(on);
+        this.sceneManager?.setFloorGridVisible(on);
       },
     });
   }

@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { PropertyBinding } from 'three';
+import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS } from '../src/arcade/arcade-parts.ts';
+
+const registry = JSON.parse(readFileSync(new URL('../registry/models.json', import.meta.url), 'utf8'));
+const entry = registry.models.find((model) => model.id === ARCADE_MODEL_ID);
+
+test('the Arcade model is published', () => {
+  assert.ok(entry, `${ARCADE_MODEL_ID} is not in registry/models.json`);
+});
+
+const file = new URL(`../public/assets/models/${entry?.asset.file}`, import.meta.url);
+
+/** The node tree of a .glb, from its JSON chunk. */
+function readGltf(url) {
+  const bytes = gunzipSync(readFileSync(url));
+  return JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+}
+
+test(
+  'every Arcade question still finds its part in the published model',
+  { skip: !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+  () => {
+    const gltf = readGltf(file);
+    const found = new Set();
+    // As the game does it: covers come off, then each mesh takes the nearest name that matches.
+    const visit = (index, above) => {
+      const node = gltf.nodes[index];
+      const name = PropertyBinding.sanitizeNodeName(node.name ?? '');
+      if (ARCADE_HIDDEN.test(name)) return;
+      const names = [name, ...above];
+      if (node.mesh !== undefined) {
+        for (const candidate of names) {
+          const match = ARCADE_PARTS.find((part) => part.match.test(candidate));
+          if (match) {
+            found.add(match.id);
+            break;
+          }
+        }
+      }
+      for (const child of node.children ?? []) visit(child, names);
+    };
+    for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
+    const missing = ARCADE_PARTS.filter((part) => !found.has(part.id)).map((part) => part.id);
+    assert.deepEqual(missing, [], `no part in ${entry.asset.file} for: ${missing.join(', ')}`);
+  }
+);

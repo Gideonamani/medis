@@ -77,6 +77,11 @@ jobs:
           MEDIS_ASSET_MIRROR_URL: ${{ inputs.asset_mirror_url || vars.MEDIS_ASSET_MIRROR_URL || '' }}
         run: node scripts/fetch-assets.mjs --max-total-mb 100
 
+      # Needs the models, so it cannot run with the other tests above.
+      - name: Check the Arcade questions against the published model
+        working-directory: preview-lab
+        run: node --test tests/arcade-model.test.mjs
+
       - name: Build static Preview Lab distribution
         working-directory: preview-lab
         env:

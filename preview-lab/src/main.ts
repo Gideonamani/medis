@@ -25,6 +25,7 @@ import { renderAboutView } from './ui/about-view.ts';
 import { renderArcadeView } from './ui/arcade-view.ts';
 import { ArcadePlay } from './ui/arcade-play.ts';
 import { applyMotionPreference } from './ui/preferences.ts';
+import { watchInput } from './ui/input-kind.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
 
 const registry = registryData as unknown as ModelRegistry;
@@ -237,5 +238,6 @@ function renderRoute(): void {
 
 applyTheme(currentTheme());
 applyMotionPreference();
+watchInput();
 window.addEventListener('hashchange', renderRoute);
 renderRoute();
