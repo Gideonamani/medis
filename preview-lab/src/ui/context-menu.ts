@@ -56,7 +56,7 @@ export class ComponentContextMenu {
       <button class="context-menu-item" role="menuitem" data-act="translucent">
         ${icons.ghost(15)} ${target.isTranslucent ? 'Make opaque' : 'Make translucent'}
       </button>
-      <button class="context-menu-item" role="menuitem" data-act="focus">${icons.focus(15)} Focus (F)</button>
+      <button class="context-menu-item" role="menuitem" data-act="focus">${icons.focus(15)} Focus (C)</button>
       ${
         target.hasHiddenOrIsolated
           ? `<button class="context-menu-item" role="menuitem" data-act="restore">${icons.eye(15)} Restore all</button>`

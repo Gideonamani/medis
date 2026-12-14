@@ -40,7 +40,8 @@ export function openViewSheet(options: {
   sectionOn: boolean;
   isolated: boolean;
   canIsolate: boolean;
-  canFullscreen: boolean;
+  fullscreen: boolean;
+  triad: boolean;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -50,22 +51,25 @@ export function openViewSheet(options: {
   onGestures: () => void;
   onStats: () => void;
   onFullscreen: () => void;
+  onTriad: (on: boolean) => void;
 }): void {
   const { body, close } = openSheet('View');
   const canToggleIsolate = options.canIsolate || options.isolated;
+  const keys = window.matchMedia('(pointer: fine)').matches;
   body.innerHTML = `
     <div class="v-segmented" role="group" aria-label="Display">
       ${VIZ_MODES.map((m) => `<button data-row="viz" data-id="${m.id}" aria-pressed="${m.id === options.viz}">${m.label}</button>`).join('')}
     </div>
     <div class="menu-list">
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
+      ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
+      ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
       ${toggle('section', 'Section cut', 'Slice the model along one axis', options.sectionOn)}
       ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Tap a part first', options.isolated, !canToggleIsolate)}
       ${row('reset', icons.reset(22), 'Reset view')}
       ${row('gestures', icons.help(22), 'How to move around')}
       <a class="menu-row" href="${options.aboutHash}">${icons.book(22)}<span class="menu-row-text">About this model</span></a>
       ${row('stats', icons.activity(22), 'Performance')}
-      ${options.canFullscreen ? row('fullscreen', icons.fullscreen(22), 'Full screen') : ''}
     </div>
   `;
   body.addEventListener('click', (event) => {
@@ -88,6 +92,7 @@ export function openViewSheet(options: {
     else if (action === 'gestures') options.onGestures();
     else if (action === 'stats') options.onStats();
     else if (action === 'fullscreen') options.onFullscreen();
+    else if (action === 'triad') options.onTriad(!checked);
   });
 }
 

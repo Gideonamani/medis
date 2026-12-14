@@ -27,6 +27,7 @@ import { icons } from './icons.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
+import { setShowTriad, showTriad } from './preferences.ts';
 import { isDarkTheme, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
@@ -116,6 +117,8 @@ export class ViewerShell {
   /** Controls hidden, leaving only the model. */
   private immersive = false;
   private immersiveHintShown = false;
+  /** The view was cleared by asking for full screen, so asking again brings it all back. */
+  private askedFullscreen = false;
   private pendingTap: number | null = null;
   /** The part under the last single tap. A double tap acts on it, even if the view has shifted. */
   private tappedPartId: string | null = null;
@@ -129,6 +132,10 @@ export class ViewerShell {
   private disposed = false;
 
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
+  private readonly fullscreenHandler = () => {
+    if (!document.fullscreenElement) this.setImmersive(false);
+  };
   private readonly themeHandler = () => this.sceneManager?.setBackgroundTheme(isDarkTheme());
   private readonly layoutHandler = () => {
     this.partsOpen = this.wide.matches;
@@ -202,6 +209,8 @@ export class ViewerShell {
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
     this.wide.addEventListener('change', this.layoutHandler);
+    document.addEventListener('fullscreenchange', this.fullscreenHandler);
+    this.syncTriad();
     this.syncChrome();
 
     await this.loadActiveModel();
@@ -228,6 +237,8 @@ export class ViewerShell {
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
     this.wide.removeEventListener('change', this.layoutHandler);
+    document.removeEventListener('fullscreenchange', this.fullscreenHandler);
+    if (document.fullscreenElement) void document.exitFullscreen();
     this.disposeGestures?.();
     this.visualManager.dispose();
     this.sceneManager?.dispose();
@@ -536,10 +547,10 @@ export class ViewerShell {
       return;
     } else if (this.selectedAnchorPartId) {
       this.selectPartById(null);
-    } else if (this.motionsOpen) {
+    } else if (this.motionsOpen && !this.immersive) {
       this.motionsOpen = false;
       this.syncChrome();
-    } else if (!this.partsOpen && !this.sectionOpen) {
+    } else if (this.immersive || (!this.partsOpen && !this.sectionOpen)) {
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
         this.setImmersive(!this.immersive);
@@ -572,6 +583,7 @@ export class ViewerShell {
   private setImmersive(on: boolean): void {
     if (this.immersive === on) return;
     this.immersive = on;
+    if (!on) this.askedFullscreen = false;
     this.root.classList.toggle('is-immersive', on);
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
@@ -667,6 +679,25 @@ export class ViewerShell {
     this.history.reset();
     this.syncChrome();
     showToast('View reset');
+  }
+
+  /**
+   * Only the model: hides the controls, and takes the whole screen where the browser allows it
+   * (an iPhone does not). The page, not the viewer, goes full screen so sheets and messages show.
+   */
+  private toggleFullscreen(): void {
+    if (document.fullscreenElement || this.askedFullscreen) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      this.setImmersive(false);
+    } else {
+      this.setImmersive(true);
+      this.askedFullscreen = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }
+
+  private syncTriad(): void {
+    this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
   }
 
   private setVizMode(mode: VisualizationMode): void {
@@ -781,10 +812,6 @@ export class ViewerShell {
         this.syncChrome();
         break;
       case 'views':
-        if (this.wide.matches) this.openCamera();
-        else this.openView();
-        break;
-      case 'more':
         this.openView();
         break;
       case 'report':
@@ -899,6 +926,8 @@ export class ViewerShell {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
+        if (!e.repeat) this.toggleFullscreen();
+      } else if (e.key.toLowerCase() === 'c') {
         this.focusSelected();
       } else if (e.key.toLowerCase() === 'h') {
         this.hideSelection();
@@ -1002,7 +1031,6 @@ export class ViewerShell {
           <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
           <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
           <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
-          <button class="v-tool" data-act="more">${icons.sliders(18)} More</button>
         </div>
       </div>
     `;
@@ -1241,10 +1269,11 @@ export class ViewerShell {
     const translucent = this.history.translucentIds.size;
     const isolated = this.history.isolatedIds?.size ?? 0;
     const changed = hidden + translucent + isolated > 0;
+    // The bar is there only while something is hidden or see-through, to keep the model clear.
     const cut =
       !this.sectionOpen && (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none';
 
-    if (changed || this.history.canUndo || this.history.canRedo) {
+    if (changed) {
       const log = this.history.getUndoHistoryPreview();
       const label = visibilityLabel({
         hidden,
@@ -1257,7 +1286,7 @@ export class ViewerShell {
         <span>${escapeHtml(label)}</span>
         <button class="icon-link" data-act="undo" aria-label="Undo" ${this.history.canUndo ? '' : 'disabled'}>${icons.undo(20)}</button>
         <button class="icon-link" data-act="redo" aria-label="Redo" ${this.history.canRedo ? '' : 'disabled'}>${icons.redo(20)}</button>
-        <button class="text-button" data-act="show-all" ${changed ? '' : 'disabled'}>Show all</button>
+        <button class="text-button" data-act="show-all">Show all</button>
       `;
     } else if (cut) {
       notice.hidden = false;
@@ -1292,7 +1321,8 @@ export class ViewerShell {
       sectionOn: (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none',
       isolated: this.history.isolatedIds !== null,
       canIsolate: target !== null,
-      canFullscreen: this.wide.matches && document.fullscreenEnabled,
+      fullscreen: document.fullscreenElement !== null,
+      triad: showTriad(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1307,9 +1337,10 @@ export class ViewerShell {
         const diagnostics = this.sceneManager?.getDiagnostics();
         if (diagnostics) openPerformanceSheet(diagnostics, this.hierarchy?.parts.size ?? 0);
       },
-      onFullscreen: () => {
-        if (document.fullscreenElement) void document.exitFullscreen?.();
-        else this.root.requestFullscreen?.().catch(() => {});
+      onFullscreen: () => this.toggleFullscreen(),
+      onTriad: (on) => {
+        setShowTriad(on);
+        this.syncTriad();
       },
     });
   }

@@ -1,6 +1,7 @@
 /** Settings the reader chooses, kept on this device only. */
 const MOTION_KEY = 'medis.reduce-motion';
 const DOWNLOAD_KEY = 'medis.ask-big-downloads';
+const TRIAD_KEY = 'medis.show-triad';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -33,6 +34,14 @@ export function applyMotionPreference(): void {
 export function setReduceMotion(on: boolean): void {
   write(MOTION_KEY, on ? '1' : '0');
   applyMotionPreference();
+}
+
+export function showTriad(): boolean {
+  return read(TRIAD_KEY) !== '0';
+}
+
+export function setShowTriad(on: boolean): void {
+  write(TRIAD_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

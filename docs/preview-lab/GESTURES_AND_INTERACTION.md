@@ -14,7 +14,8 @@
 | **Undo** | `Ctrl+Z` / `Cmd+Z` | Undo button | Bar over the model |
 | **Redo** | `Ctrl+Y` / `Ctrl+Shift+Z` | Redo button | Top-bar **Redo** button |
 | **Component actions** | Right-click (no drag) | Stationary long press (520 ms) | Inspector panel & Mobile bottom sheet |
-| **Focus on component** | `F` key | Focus button | Context menu & Inspector Focus action |
+| **Focus on component** | `C` key | Focus button | Context menu & Inspector Focus action |
+| **Full screen** | `F` key, `Escape` to leave | Views → Full screen | Controls only hide where the browser has no full screen (iPhone) |
 | **Isolate component** | `I` key | Isolate button | Context menu & Inspector Isolate action |
 | **Clear selection** | `Escape` / click empty space | Tap empty space | Close button on Mobile bottom sheet |
 
