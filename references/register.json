@@ -391,6 +391,7 @@
         "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
         "engines/lycoming_o320_d2j/spec.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
+        "preview-lab/src/arcade/arcade-parts.ts",
         "studies/engine-mounts/research/01_mount_types.md",
         "studies/engine-mounts/research/02_case_mount_features.md"
       ]
@@ -840,7 +841,8 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/03_c172p_induction_filter.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
+        "preview-lab/src/arcade/arcade-parts.ts"
       ]
     },
     {

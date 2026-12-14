@@ -8,6 +8,8 @@ export const icons = {
   search: (s = 18) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', s),
   download: (s = 18) => svg('<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>', s),
   menu: (s = 18) => svg('<path d="M4 9h16"/><path d="M10 15h10"/>', s),
+  gamepad: (s = 18) =>
+    svg('<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M6 12.5h4"/><path d="M8 10.5v4"/><path d="M15.5 11.5h.01"/><path d="M18 13.5h.01"/>', s),
   cube: (s = 18) =>
     svg('<path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/>', s),
   grid: (s = 18) =>

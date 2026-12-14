@@ -1,0 +1,525 @@
+/* The Arcade: its home page and the game screen. */
+
+.button-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.button-outline:hover {
+  background: var(--surface-subtle);
+  text-decoration: none;
+}
+
+.button-outline:disabled {
+  opacity: 0.45;
+}
+
+/* --- Home --- */
+.arcade {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 0 calc(80px + env(safe-area-inset-bottom));
+}
+
+.arcade h1 {
+  margin: 0;
+  padding: 12px var(--gutter);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.arcade h1 span {
+  margin-left: 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.arcade h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.arcade ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arcade .arcade-timed {
+  width: calc(100% - 2 * var(--gutter));
+  min-height: 60px;
+  margin: 0 var(--gutter);
+}
+
+.arcade-games {
+  padding: 12px var(--gutter) 0;
+}
+
+.arcade-game {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.arcade-game:hover {
+  text-decoration: none;
+}
+
+.arcade-game strong {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.arcade .wide-text,
+.arcade .arcade-play-cue,
+.arcade-later {
+  display: none;
+}
+
+.arcade-upcoming {
+  padding: 0 var(--gutter);
+}
+
+.arcade-upcoming summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.arcade-upcoming summary::-webkit-details-marker {
+  display: none;
+}
+
+.arcade-upcoming summary span::after {
+  content: 'Show';
+  color: var(--accent-text);
+  font-size: 14px;
+}
+
+.arcade-upcoming[open] summary span::after {
+  content: 'Hide';
+}
+
+.arcade-upcoming li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 821px) {
+  .arcade {
+    max-width: 880px;
+    padding: 32px var(--gutter) 48px;
+  }
+
+  .arcade h1 {
+    padding: 0;
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .arcade h1 span {
+    display: block;
+    margin: 0 0 12px;
+  }
+
+  .arcade .stat-strip {
+    justify-content: flex-start;
+    gap: 24px;
+    width: fit-content;
+    padding: 0 12px;
+  }
+
+  .arcade-games {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .arcade-games h2 {
+    display: none;
+  }
+
+  .arcade-games ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  .arcade-game {
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    padding: 20px;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-elevated);
+  }
+
+  .arcade-game:hover {
+    background: var(--surface-subtle);
+  }
+
+  .arcade-game strong {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .arcade-game .menu-row-text small {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .arcade-game > svg,
+  .arcade .narrow-text,
+  .arcade-upcoming {
+    display: none;
+  }
+
+  .arcade .wide-text {
+    display: block;
+  }
+
+  .arcade .arcade-play-cue {
+    display: flex;
+    min-width: 160px;
+    min-height: 44px;
+  }
+
+  .arcade .arcade-timed {
+    width: 100%;
+    margin: 0;
+  }
+
+  .arcade-later {
+    display: block;
+    margin-top: 32px;
+  }
+
+  .arcade-later p {
+    margin: 8px 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+}
+
+/* --- Game screen --- */
+.quiz {
+  display: grid;
+  grid-template-areas:
+    'head'
+    'top'
+    'stage'
+    'panel';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(160px, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.quiz .quiz-head {
+  grid-area: head;
+  width: 100%;
+}
+
+.quiz-top {
+  grid-area: top;
+  padding: 0 var(--gutter);
+}
+
+.quiz-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.quiz-meta strong {
+  margin-right: auto;
+  font-weight: 500;
+}
+
+.quiz-meta span {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-bar {
+  height: 3px;
+  margin: 8px 0 16px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.quiz-bar div {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text-primary);
+}
+
+.quiz-question {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.quiz-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+}
+
+.quiz-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.quiz-overlay.is-state {
+  overflow-y: auto;
+  background: var(--surface-base);
+}
+
+.quiz-overlay.is-ready {
+  display: none;
+}
+
+.quiz-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 55dvh;
+  overflow-y: auto;
+  padding: 8px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+}
+
+.quiz-panel:empty {
+  display: none;
+}
+
+.quiz-panel > * {
+  flex: none;
+}
+
+.quiz-panel.is-answered {
+  padding-top: 20px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-elevated);
+}
+
+.quiz-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.quiz-verdict.is-right svg {
+  color: var(--status-val-fg);
+}
+
+.quiz-verdict.is-wrong svg {
+  color: var(--danger);
+}
+
+.quiz-answer {
+  margin: 0;
+}
+
+.quiz-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.quiz-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.quiz-panel .quiz-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Round complete */
+.quiz.is-results {
+  grid-template-areas:
+    'head'
+    'stage'
+    'panel';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.quiz.is-results .quiz-top {
+  display: none;
+}
+
+.quiz-results {
+  grid-area: stage;
+  z-index: 31;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface-base);
+}
+
+.quiz-results[hidden] {
+  display: none;
+}
+
+.quiz-results h1 {
+  margin: 8px var(--gutter) 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 40px;
+}
+
+.quiz-results h1 + p {
+  margin: 4px var(--gutter) 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.quiz-results h2 {
+  margin: 12px var(--gutter) 4px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.quiz-results ul {
+  margin: 0;
+  padding: 0 var(--gutter);
+  list-style: none;
+}
+
+.quiz-show {
+  font-size: 14px;
+}
+
+.quiz-clean {
+  margin: 16px var(--gutter);
+  color: var(--text-secondary);
+}
+
+/* Wide screens and phones held sideways: the model on the left, the question beside it. */
+@media (min-width: 821px), (orientation: landscape) and (max-height: 520px) {
+  .quiz {
+    grid-template-areas:
+      'stage top'
+      'stage panel';
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 380px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app-header ~ .quiz {
+    height: calc(100dvh - 57px - env(safe-area-inset-top));
+  }
+
+  /* The way back sits over the model. */
+  .quiz .quiz-head {
+    grid-area: stage;
+    position: static;
+    z-index: 32;
+    align-self: start;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    background: transparent;
+  }
+
+  .quiz-top {
+    padding-top: 16px;
+    background: var(--surface-elevated);
+  }
+
+  .quiz-panel {
+    max-height: none;
+    min-height: 0;
+    padding-top: 16px;
+    background: var(--surface-elevated);
+  }
+
+  .quiz-panel.is-answered {
+    border-radius: 0;
+  }
+
+  /* Buttons rest at the bottom; the panel still scrolls if they do not fit. */
+  .quiz-panel > :first-child {
+    margin-top: auto;
+  }
+
+  .quiz.is-results {
+    grid-template-areas:
+      'head'
+      'stage'
+      'panel';
+    grid-template-columns: minmax(0, 640px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-content: center;
+  }
+
+  .quiz.is-results .quiz-head {
+    grid-area: head;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .quiz.is-results .quiz-panel {
+    background: transparent;
+  }
+}
+
+/* A phone held sideways has no height to spare for the app header. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-header.wide-only:has(~ .quiz) {
+    display: none;
+  }
+
+  .app-header ~ .quiz {
+    height: 100dvh;
+  }
+
+  .quiz-question {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .quiz-panel > .button-primary,
+  .quiz-panel > .button-outline,
+  .quiz-pair > .button-outline {
+    min-height: 44px;
+  }
+}
