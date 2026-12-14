@@ -2,6 +2,7 @@ const svg = (paths: string, size = 18) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 export const icons = {
+  menu: (s = 18) => svg('<path d="M4 9h16"/><path d="M10 15h10"/>', s),
   cube: (s = 18) =>
     svg('<path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/>', s),
   grid: (s = 18) =>

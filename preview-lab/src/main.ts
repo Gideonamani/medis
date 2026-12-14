@@ -1,3 +1,6 @@
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-700.css';
 import './ui/styles.css';
 import registryData from '../registry/models.json';
 import pipelineData from '../registry/pipeline.json';
@@ -15,6 +18,8 @@ import { renderPipelineDashboard } from './ui/pipeline-dashboard.ts';
 import { ViewerShell } from './ui/viewer-shell.ts';
 import { IpcViewerShell } from './ui/ipc-viewer-shell.ts';
 import { icons } from './ui/icons.ts';
+import { openSettingsSheet } from './ui/settings-sheet.ts';
+import { applyTheme, currentTheme } from './ui/theme.ts';
 
 const registry = registryData as unknown as ModelRegistry;
 const pipeline = pipelineData as unknown as DevelopmentPipeline;
@@ -103,6 +108,7 @@ function renderSiteHeader(active: 'library' | 'pipeline'): HTMLElement {
         >
           4212PistonEngine ${icons.externalLink(13)}
         </a>
+        <button class="menu-btn" data-settings="1" aria-label="Settings">${icons.menu(22)}</button>
       </div>
     </div>
   `;
@@ -112,6 +118,7 @@ function renderSiteHeader(active: 'library' | 'pipeline'): HTMLElement {
     .querySelector('[data-nav="ipc"]')
     ?.addEventListener('click', () => navigateTo(`#/ipc/${encodeURIComponent(DEFAULT_IPC_ENGINE_ID)}/cylinder-piston-valve`));
   header.querySelector('[data-nav="pipeline"]')?.addEventListener('click', () => navigateTo('#/pipeline'));
+  header.querySelector('[data-settings]')?.addEventListener('click', () => openSettingsSheet());
   return header;
 }
 
@@ -214,5 +221,6 @@ function renderRoute(): void {
   });
 }
 
+applyTheme(currentTheme());
 window.addEventListener('hashchange', renderRoute);
 renderRoute();

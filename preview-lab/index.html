@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta
       name="description"
       content="MEDIS Interactive 3D Model Preview Lab — stage, inspect, explore, and validate parametric aircraft piston engine assemblies before release to 4212PistonEngine."
     />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#082028" />
+    <script>
+      // Set the saved theme before first paint (same key as src/ui/theme.ts).
+      try {
+        var saved = localStorage.getItem('medis.theme');
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
     <title>MEDIS — Interactive 3D Model Preview Lab</title>
   </head>
   <body>

@@ -12,6 +12,7 @@ import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
 import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
+import { isDarkTheme, themeColor } from '../ui/theme.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -123,7 +124,7 @@ export class SceneManager {
     this.container = options.container;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xedf1f6);
+    this.scene.background = themeColor('surface-base', 0x082028);
 
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
@@ -204,7 +205,11 @@ export class SceneManager {
   }
 
   setBackgroundTheme(dark: boolean): void {
-    this.scene.background = new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
+    // The theme's own backdrop, or the opposite neutral when the viewer's backdrop button asks for it.
+    this.scene.background =
+      dark === isDarkTheme()
+        ? themeColor('surface-base', 0x082028)
+        : new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
     if (this.gridHelper) {
       const wasVisible = this.gridHelper.visible;
       this.scene.remove(this.gridHelper);
@@ -267,7 +272,7 @@ export class SceneManager {
     this.controls.minDistance = this.modelRadius * 0.15;
     this.controls.maxDistance = this.modelRadius * 12;
 
-    this.createFloorGrid(false);
+    this.createFloorGrid(isDarkTheme());
 
     // Prepare animations.
     this.clips.clear();

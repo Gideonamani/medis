@@ -22,6 +22,7 @@ import {
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
+import { isDarkTheme } from './theme.ts';
 import {
   buildGitHubIssueDraftUrl,
   createFeedbackReport,
@@ -70,7 +71,7 @@ export class ViewerShell {
   private selectedAnchorPartId: string | null = null;
   private selectionLevel: SelectionLevel = 'part';
   private vizMode: VisualizationMode = 'solid';
-  private darkCanvas = false;
+  private darkCanvas = isDarkTheme();
   private drawerOpen = window.innerWidth > 900;
   private activeTab: InspectorTab = 'inspect';
   private partSearch = '';
@@ -934,7 +935,7 @@ export class ViewerShell {
         <div style="font-size:0.79rem; color:var(--text-secondary); line-height:1.5; margin-bottom:8px;">
           ${escapeHtml(this.entry.engineeringScope)}
         </div>
-        <div style="padding:8px 10px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.75rem; line-height:1.45;">
+        <div style="padding:8px 10px; border-radius:8px; background:var(--status-exp-bg); color:var(--status-exp-fg); font-size:0.75rem; line-height:1.45;">
           ${escapeHtml(this.entry.disclaimer)}
         </div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
