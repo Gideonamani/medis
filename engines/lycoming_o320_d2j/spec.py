@@ -19,6 +19,14 @@ _FILLER_STUDY = "Former Issue 37 revised filler archive (reconstructed CAD, doss
 # cap allowance 1.8 mm from the opened oil door. More aft yaw clears the bolt sooner but runs the cap into the door.
 _FILLER_TILT = _FILLER_STUDY + ", tilted 4.3 deg to clear the C172P 8406R mount bolt 2 (2.0 mm) and the open oil door (1.8 mm)"
 _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructed CAD, dossier 05)"
+# IPC Fig. 19 draws the 77852 adapter carrying the spin-on canister below its mounting gasket. Dropping the canister
+# axis this far below the pressure-screen land clears the airframe 211CC vacuum pump on the Fig. 18 pad and the
+# 76121 tachometer drive boss above it (vacuum pump about 3 mm clear).
+OIL_FILTER = {
+    "canister_drop": mm_claim("canister_drop", 24.0, EvidenceStatus.ILLUSTRATIVE,
+                              "PC-O-320-D2J Fig. 19 77852 adapter offset read from the isometric; sized to clear the "
+                              "Fig. 18 vacuum pump and the tachometer drive"),
+}
 FILLER = {
     "seat_x": mm_claim("seat_x", -474.9738107142857, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),
     "seat_y": mm_claim("seat_y", -164.72664642857143, EvidenceStatus.RECONSTRUCTED, _FILLER_STUDY),

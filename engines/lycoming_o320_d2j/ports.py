@@ -36,6 +36,14 @@ MAGNETO_STUD_PCD = 86.0  # two studs 43 mm from the register centre, at the regi
 MAGNETO_STUD_D = 7.2
 MAGNETO_TOWER_AFT_OF_PAD = 78.2 - MAGNETO_PAD_STANDOFF  # towers sit 78.2 mm aft of X_ACCESSORY_BACK
 
+# Vacuum pump pad and tach drive boss on the housing back, as the casting builds them (accessory_housing pad_defs).
+VACUUM_PAD_PROJECTION = 12.0  # pad face aft of X_ACCESSORY_BACK
+VACUUM_PAD_ANGLE_DEG = -8.0   # stud square turned about +X
+VACUUM_PAD_THROUGH = 32.0
+VACUUM_STUD_HOLE = 6.8
+TACH_BOSS_PROJECTION = 13.0
+TACH_BORE = 13.0
+
 _AFT = (-1.0, 0.0, 0.0)
 _FWD = (1.0, 0.0, 0.0)
 _UP = (0.0, 0.0, 1.0)
@@ -108,7 +116,19 @@ def accessory_housing() -> Part:
             bolts=BoltPattern.circular(2, MAGNETO_STUD_PCD, MAGNETO_STUD_D, start_deg=90.0),
             source="rear_casting_traces housing_service_view (reconstructed)",
         ))
-    return Part.build("o320_d2j_accessory_housing", ports=[case_face, *pads], part_number="21A21533-05")
+    # The vacuum pump pad and the tachometer drive: where the C172P's 211CC pump (on its 61098 drive adapter) and the
+    # tach cable attach. Same faces and holes as the casting's pad_defs and tach boss in
+    # families/lycoming_parallel_valve/accessory_housing.py; the pad's studs are turned -8 deg about +X there.
+    vy, vz = I.VACUUM_MOUNT_YZ
+    vac_clock = math.radians(VACUUM_PAD_ANGLE_DEG)
+    vac_frame = Frame((I.X_ACCESSORY_BACK - VACUUM_PAD_PROJECTION, vy, vz), _AFT,
+                      (0.0, math.cos(vac_clock), math.sin(vac_clock)))
+    vacuum = Port("vacuum_pad", vac_frame, kind="pad", size=VACUUM_PAD_THROUGH,
+                  bolts=BoltPattern(((20.0, 20.0), (-20.0, 20.0), (-20.0, -20.0), (20.0, -20.0)), VACUUM_STUD_HOLE),
+                  source="families accessory_housing pad_defs (vacuum)")
+    tach = Port("tach_drive", Frame((I.X_ACCESSORY_BACK - TACH_BOSS_PROJECTION, 0.0, I.S.camshaft_z), _AFT, _UP),
+                kind="boss", size=TACH_BORE, source="families accessory_housing tach boss (camshaft axis)")
+    return Part.build("o320_d2j_accessory_housing", ports=[case_face, *pads, vacuum, tach], part_number="21A21533-05")
 
 
 def installed_housing() -> Part:
