@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
 import { runBenchmark, type BenchMotion, type BenchResult, type MotionRole } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
+import { FrameLoop } from '../perf/frame-loop.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
 import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
@@ -103,7 +104,14 @@ export class SceneManager {
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
   private benchActive = false;
-  private rafId: number | null = null;
+  private readonly loop = new FrameLoop(
+    (now) => this.tick(now),
+    // Do not mix clocks: rAF timestamps can be earlier than performance.now() taken on waking,
+    // which made dt negative and the time-based damping factor negative (camera flew off, #29).
+    () => {
+      this.lastFrameTime = -1;
+    }
+  );
   private needsRender = true;
   /** rAF timestamp of the previous tick; -1 after an idle wake-up (first tick then uses 1/60 s). */
   private lastFrameTime = -1;
@@ -156,6 +164,8 @@ export class SceneManager {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.localClippingEnabled = true;
+    // Asking for each new shader's log makes the driver finish it there and then.
+    this.renderer.debug.checkShaderErrors = false;
 
     const canvas = this.renderer.domElement;
     canvas.style.width = '100%';
@@ -746,12 +756,7 @@ export class SceneManager {
     if (this.benchActive) return;
     this.needsRender = true;
     this.refiner?.restart();
-    if (this.rafId === null) {
-      // Do not mix clocks: rAF timestamps can be earlier than performance.now() taken here, which
-      // made dt negative and the time-based damping factor negative (camera flew off, #29).
-      this.lastFrameTime = -1;
-      this.rafId = requestAnimationFrame(this.tick);
-    }
+    this.loop.request();
   }
 
   /**
@@ -760,10 +765,7 @@ export class SceneManager {
    */
   async runBenchmark(meta: { modelId: string; onStatus?: (t: string) => void }): Promise<BenchResult | null> {
     if (!this.modelRoot || this.benchActive) return null;
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.loop.stop();
     this.transition = null;
     const savedPos = this.activeCamera.position.clone();
     const savedTarget = this.controls.target.clone();
@@ -854,19 +856,17 @@ export class SceneManager {
 
   dispose(): void {
     this.refiner?.dispose();
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
     this.resizeObserver.disconnect();
     this.clearModel();
+    // After clearModel, which asks for a redraw.
+    this.loop.stop();
     this.controls.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
 
-  private tick = (now: number): void => {
-    this.rafId = null;
+  /** One frame. Returns whether another is needed. */
+  private tick(now: number): boolean {
     const dt = this.lastFrameTime < 0 ? 1 / 60 : Math.min(Math.max((now - this.lastFrameTime) / 1000, 0), 0.1);
     this.lastFrameTime = now;
 
@@ -944,13 +944,10 @@ export class SceneManager {
       if (!this.refiner.done) keepGoing = true;
     }
 
-    if (keepGoing || this.needsRender) {
-      this.rafId = requestAnimationFrame(this.tick);
-    } else {
-      // Emit a fresh snapshot when settling so draw calls & triangle counts are always up to date.
-      this.options.onDiagnostics?.(this.getDiagnostics());
-    }
-  };
+    // Emit a fresh snapshot when settling so draw calls & triangle counts are always up to date.
+    if (!keepGoing && !this.needsRender) this.options.onDiagnostics?.(this.getDiagnostics());
+    return keepGoing || this.needsRender;
+  }
 
   private handleResize(): void {
     const width = Math.max(1, this.container.clientWidth);

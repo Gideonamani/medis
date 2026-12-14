@@ -392,6 +392,9 @@
   align-items: center;
   padding-right: 8px;
   border-bottom: 1px solid var(--border);
+  /* Rows scrolled out of sight are not laid out or painted: large models have over 1,000. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 53px;
 }
 
 .v-row-main {
