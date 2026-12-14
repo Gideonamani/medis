@@ -137,7 +137,9 @@ def _pump_z_up() -> list[tuple[str, bd.Shape, str]]:
         barb = bd.Pos(0, y) * _cyl(12.7, length + 13.0, 16.0)
         return (hexpart + barb) - bd.Pos(0, y) * _cyl(7.0, length + 5.0, 26.0)
 
-    coupling = _cyl(pump_mm("drive_coupling_d"), -pump_mm("drive_coupling_length"), pump_mm("drive_coupling_length"))
+    # The coupling runs from its reach into the adapter back through the flange bore to the pump's shaft face.
+    reach = pump_mm("drive_coupling_length")
+    coupling = _cyl(pump_mm("drive_coupling_d"), -reach, reach + flange_t)
     return [
         ("211CC_Dry_air_pump_body", stator, PUMP_BLACK),
         ("211CC_End_cover", cover, COVER_GREY),

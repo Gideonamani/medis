@@ -22,12 +22,12 @@ from accessories.airborne_211cc import geometry as pump_geo
 from core import castings as C
 from engines.lycoming_o320_d2j import ports as D2J_P
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire, tube_sweep
-from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X, FIREWALL_GROMMETS
 from powerplants.geometry import single_solid, styled
 
 SYSTEM_TAG = "engine_accessories"
 
-TACH_GROMMET_YZ = (0.0, 75.0)  # NAS557-4A in c172p_firewall.py
+TACH_GROMMET_YZ = next((gy, gz) for label, gy, gz, _, _ in FIREWALL_GROMMETS if label.startswith("NAS557-4A"))
 TACH_NUT_OD = 25.0             # knurled cable housing nut (5/8-18 thread), reconstructed
 TACH_NUT_LENGTH = 16.0
 TACH_FERRULE_OD = 14.0
@@ -54,8 +54,9 @@ def tach_cable_points() -> list[bd.Vector]:
     return [
         start,
         bd.Vector(x0 - 50.0, y0, z0 + 6.0),
-        # stays above the lowered oil filter can until it is aft of it, then drops to the grommet
-        bd.Vector(FIREWALL_FWD_X + 30.0, gy, gz + 28.0),
+        # settles onto the grommet axis forward of the oil filter can, then runs straight aft over the can's top,
+        # through the NAS557-4A grommet and the firewall hole
+        bd.Vector(FIREWALL_FWD_X + 100.0, gy, gz),
         bd.Vector(FIREWALL_FWD_X - 8.0, gy, gz),
     ]
 

@@ -41,7 +41,10 @@ PUMP: dict[str, Claim] = {
     "flange_thickness": mm_claim("flange_thickness", 7.0, REC, PHOTOS),
     "stud_square": mm_claim("stud_square", 40.0, REC, "Four mounting holes on the adapter's 40 mm stud square"),
     "hole_d": mm_claim("hole_d", 8.4, REC, "Clearance for 5/16 in studs"),
-    "neck_diameter": mm_claim("neck_diameter", 62.0, REC, f"{PHOTOS}: drive-end neck behind the flange"),
+    "neck_diameter": mm_claim("neck_diameter", 40.0, REC,
+                              f"{PHOTOS}: drive-end neck behind the flange, kept inside the four stud nuts on the "
+                              "40 mm stud square so they can be fitted and torqued (62 mm scaled from the photos "
+                              "buried the nuts)"),
     "neck_length": mm_claim("neck_length", 9.0, REC, PHOTOS),
     "stator_length": mm_claim("stator_length", 66.0, REC, f"{PHOTOS}: finned stator housing"),
     "fin_count": Claim("fin_count", 7, "count", REC, f"{PHOTOS}: circumferential cooling fins on the stator"),
