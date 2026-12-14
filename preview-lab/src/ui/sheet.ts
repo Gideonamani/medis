@@ -6,8 +6,9 @@ export interface Sheet {
 }
 
 /** Bottom sheet on phones, dialog on wider screens. Closes on backdrop, Escape and navigation. */
-export function openSheet(title: string): Sheet {
-  document.querySelector('.sheet-backdrop')?.remove();
+export function openSheet(title: string, onClose?: () => void): Sheet {
+  // Close the open sheet properly so its listeners go with it.
+  document.querySelector<HTMLElement>('.sheet-backdrop [data-close]')?.click();
   const opener = document.activeElement as HTMLElement | null;
   const backdrop = document.createElement('div');
   backdrop.className = 'sheet-backdrop';
@@ -28,6 +29,7 @@ export function openSheet(title: string): Sheet {
     window.removeEventListener('hashchange', close);
     backdrop.remove();
     opener?.focus();
+    onClose?.();
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') close();
