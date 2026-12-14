@@ -2,6 +2,11 @@ const svg = (paths: string, size = 18) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 export const icons = {
+  book: (s = 18) =>
+    svg('<path d="M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5Z"/><path d="M12 6v14"/>', s),
+  chevron: (s = 18) => svg('<path d="m9 5 7 7-7 7"/>', s),
+  search: (s = 18) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', s),
+  download: (s = 18) => svg('<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>', s),
   menu: (s = 18) => svg('<path d="M4 9h16"/><path d="M10 15h10"/>', s),
   cube: (s = 18) =>
     svg('<path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/>', s),
