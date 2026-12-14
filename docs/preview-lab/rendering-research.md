@@ -12,13 +12,15 @@ Tracking issue: #29. User-facing goal: #24. This replaces the approach of #25, w
 
 ## 1. Measurement method
 
-The benchmark harness is in `preview-lab/src/perf/`. Add `bench=1` to a viewer URL. After the model loads, the viewer drives the camera along a fixed path and shows a result card that can be screenshotted. "Copy JSON" copies the full record (`medis-preview-bench/v1`).
+The benchmark harness is in `preview-lab/src/perf/`. Add `bench=1` to a viewer URL. After the model loads, the viewer drives the camera along a fixed path, then plays the operating and exploded clips (each whole clip in 6 s), and shows a result card that can be screenshotted. "Copy JSON" copies the full record (`medis-preview-bench/v1`).
 
 | Phase | Path | What it stresses |
 | --- | --- | --- |
 | warm-up | 1.5 s, 40° orbit, not measured | shader compile, first uploads |
 | orbit | 8 s, full 360° at 2.6 model radii, 22° elevation | whole model in view: draw calls and vertices (CPU and vertex bound) |
 | closeup | 6 s, 100° sweep at 1.15 radii | screen filled: fragments and fill rate (GPU and bandwidth bound) |
+| running | 6 s, 60° of orbit while the operating clip plays once | parts moving: matrix updates on top of drawing |
+| exploding | 6 s, the same from farther out while the exploded clip plays through (48 s on the C172P, so faster than real time) | every part moving and spread out |
 
 Per phase, the card shows:
 - fps (mean of frame intervals);
@@ -76,7 +78,7 @@ Status: **flagged** = shipped behind a flag and waiting for phone numbers; **pla
 | Environment reflections (`env`) | A PMREM pre-filtered cube map gives image-based lighting for metals (split-sum approximation, Karis 2013). It is built once. | Small cost; fixes black metals | low | WebGL2 | **better** | flagged |
 | Remove backdrop blur (`glass=0`) | A blur under fixed UI over a changing canvas is a full compositor pass per frame on the GPU, competing with WebGL. | Small to moderate on low-end phones | trivial | all | UI only (bars are already 88% opaque) | flagged |
 | `mediump` fragment precision (`prec`) | FP16 ALUs are twice as fast and use half the registers on Mali and Adreno. | Moderate on Mali if ALU-bound | trivial | all; artefact risk on large world coordinates | **visible artefacts** | measured: **rejected** (speckles and dashes on the cowl, blade and spinner) |
-| Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | planned (`batch=1`) |
+| Draw-call batching (`BatchedMesh`) | 745 draws → about 20 multi-draws. Removes per-draw driver and three.js overhead, which is usually the budget-Android bottleneck. Keeps per-part picking, visibility and highlight through instance IDs. | Large if CPU-bound (#25 showed it) | medium (the #25 batcher plus the #26 fixes) | WebGL2 + `WEBGL_multi_draw` (wide on Android) | none, when materials it cannot reproduce stay unbatched (#26 finding 3) | built, off by default (`batch=1`); see §5.3 |
 | Enclosure occlusion culling | With the cowling closed and opaque, about 460 interior parts of the C172P cannot be seen. Skip them until a cowl is hidden or made translucent, a section cut is on, or a clip plays. | Large for the installation model | low to medium (#25 code) | all | none, given the right restore conditions | planned |
 | Refine at rest (`still=1`) | While moving: no MSAA at the capped DPR. When idle: 8 frames with Halton(2,3) sub-pixel jitter, a running average in a half-float target, then tone mapping and sRGB in an output pass (the background is pre-compensated through the inverse of three's ACES, so colours match the normal render exactly). | Removes the MSAA cost (≈ 8 ms) from motion frames; about 8 extra renders once per stop | medium | WebGL2 + `EXT_color_buffer_half_float` (falls back to off) | **better** still image; aliased edges only while moving | **default on touch** |
 | Stable tier (`tier=stable`) | Choose the tier by input type only. Brave randomises the core count and memory. | Consistency, not speed | trivial | all | none | **default** |
@@ -195,7 +197,7 @@ All of this with no visual regression against the current still image.
 
 | # | Technique | Targets | Expected | Fidelity | Effort | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Draw-call batching** (`BatchedMesh`; the #25 batcher with the #26 fixes; materials it cannot reproduce stay unbatched) | CPU submit 9–12 ms; GPU-process command overhead; state changes | CPU ≈ 10 → 2–3 ms; probably the largest remaining win | none (per-part picking, visibility and highlight kept through instance IDs) | medium | next (`batch=1`) |
+| 1 | **Draw-call batching** (`BatchedMesh`; the #25 batcher with the #26 fixes; materials it cannot reproduce stay unbatched) | CPU submit 9–12 ms; GPU-process command overhead; state changes | CPU ≈ 10 → 2–3 ms; probably the largest remaining win | none (per-part picking, visibility and highlight kept through instance IDs) | medium | built behind `batch=1` (#85); awaiting a phone run |
 | 2 | **Exterior visibility culling** (draft #31: per-mesh ID renders from exterior viewpoints; skip never-seen meshes while the model is intact) | triangles (≈ half on the C172P), overdraw | large on the installation model; model-agnostic | none, *proved* by a headless pixel-diff of full vs culled renders from random exterior views (must be 0 px) | medium | drafted |
 | 3 | **Lean lighting** (`lights=lean`): environment map + 1 key light, instead of hemisphere + 3 directional + environment | per-fragment light loop (4 → 1 punctual lights) | moderate if fragment-bound | must match side-by-side: tune the env intensity and key light against the current look | low | idea |
 | 4 | **Steady frame pacing**: a controller that adapts the *moving* DPR (for example 1.25–1.5×) to hold an even cadence (16.7 ms) instead of alternating 22/33 ms; refine at rest restores full quality | judder | perceived smoothness more than fps | moving frames only; the still image is unchanged | low–medium | idea |
@@ -205,6 +207,25 @@ All of this with no visual regression against the current still image.
 | 8 | **No per-frame allocations**: audit `tick`, damping, the refiner and selection refresh for garbage | GC pauses (the occasional > 50 ms frame) | fewer spikes | none | low | idea |
 
 Each item ships behind a flag that defaults to off. It becomes a default only after a phone run (3× median, pinned flags) **and** a visual side-by-side.
+
+**Draw-call batching as built (#85, 2026-12-14).** `src/scene/draw-batcher.ts`. Meshes whose materials differ only in colour, metalness and roughness share one `BatchedMesh`, with those three kept per instance. The source meshes stay in the scene for hiding, highlighting, animation and picking; one that is given another material (selected, see-through, X-ray, wireframe, section cut) is drawn by itself.
+
+| Model | Draw calls, `batch=0` → `batch=1` (desktop, whole model in view) |
+| --- | --- |
+| C172P installation | 1,034 → 2 |
+| O-320-D2J internals | 575 → 2 |
+| Bendix S-20 cutaway | 1,447 → 2 |
+| PA-30 left powerplant | 321 → 4 |
+| IO-320-B1A | 240 → 4 |
+
+Draw-call counts include the floor grid. Images were compared pixel by pixel in seven preset views per model, and on the C172P also with parts hidden and selected, the exploded clip paused halfway, a section cut, X-ray and wireframe. They match apart from scattered edge pixels (at worst 0.013 % of the frame differing by more than 8 of 255). The comparison was made on a desktop GPU; no phone has run it yet.
+
+**To decide the default**, on the phone, three runs of each after a two-minute cool-down:
+
+- `https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation?bench=1`
+- `https://gideonamani.github.io/medis/#/viewer/c172p-o320-d2j-installation?bench=1&batch=1`
+
+Make it the default only if the `running`, `exploding` and `orbit` rates improve and `…?batch=1` looks the same on the screen.
 
 ### 5.4 Medium term
 
@@ -238,5 +259,6 @@ Each item ships behind a flag that defaults to off. It becomes a default only af
 | #25 traded visual quality for speed (MSAA off, Lambert, decimated LOD), and was reverted after a phone check | measured: owner's phone screenshots (#28, #29) | Measure the bottleneck on the target device before choosing a technique; ship optimisations behind flags whose default is the current behaviour; a fidelity loss needs a stated error bound | `?bench=1` run matrix (§1) on the owner's phone before any default changes |
 | Metals rendered black on the baseline | derived: no `scene.environment` in `scene-manager.ts`; headless A/B with `env=1` | PBR metals need an environment map; check new materials under an environment as well as punctual lights | `env=1` visual check on a phone |
 | The time-based damping shipped in #33 made the camera fly off on the phone | measured: owner's report; cause derived from the code (rAF timestamp earlier than `performance.now()` → negative `dt` → negative damping factor → divergence); unit-tested in #34 | Use one clock for frame timing; clamp `dt` and every derived gain to its stable range; smoke-test with real drags | `tests/damping.test.mjs`; the planned headless drag regression (§5.6) |
+| Draw-call batching first changed which skin showed on the propeller blades (black through grey along the edges) | measured: pixel comparison and a ray at the differing pixels; the blade's two skins coincide, so the one drawn last wins | A batcher must keep three.js's draw order (material, then depth). Grouping by finish cannot do that across groups, so keep the finish per instance and draw one batch | compare `batch=0` and `batch=1` renders pixel by pixel when materials or models change; `tests/draw-batcher.test.mjs` |
 | Brave's fingerprint protection changed the quality tier and hid the GPU | measured: core count and memory differed between sessions on the same phone (7/8, 6/4, 5/8) | Never choose rendering quality from `hardwareConcurrency` or `deviceMemory`; record pinned flags in every benchmark | `tier=stable` (default); the bench card shows the device line |
 

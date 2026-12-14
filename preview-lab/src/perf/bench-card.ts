@@ -14,6 +14,9 @@ interface HistoryRow {
   flags: string;
   orbitFps: number;
   closeFps: number;
+  /** Frame rates with parts moving; absent in runs recorded before they were measured. */
+  runFps?: number;
+  explodeFps?: number;
   cpu: number;
   gpu: number | null;
   calls: number;
@@ -50,6 +53,8 @@ export function toHistoryRow(r: BenchResult): HistoryRow {
     flags: r.flags.join(' ') || 'default',
     orbitFps: orbit?.fps ?? 0,
     closeFps: close?.fps ?? 0,
+    runFps: r.phases.find((p) => p.name === 'running')?.fps,
+    explodeFps: r.phases.find((p) => p.name === 'exploding')?.fps,
     cpu: orbit?.cpuMs.median ?? 0,
     gpu: orbit?.gpuMs?.median ?? null,
     calls: orbit?.drawCalls ?? 0,
@@ -75,7 +80,7 @@ export function showBenchCard(result: BenchResult, actions: { rerun: () => void 
   const histRows = recent
     .map(
       (h, i) => `<tr${i === 0 ? ' style="font-weight:700"' : ''}><td>${esc(h.flags)}</td><td>${h.orbitFps}</td>
-        <td>${h.closeFps}</td><td>${h.cpu}</td><td>${h.gpu ?? '–'}</td><td>${h.calls}</td></tr>`
+        <td>${h.closeFps}</td><td>${h.runFps ?? '–'}</td><td>${h.explodeFps ?? '–'}</td><td>${h.cpu}</td><td>${h.gpu ?? '–'}</td><td>${h.calls}</td></tr>`
     )
     .join('');
 
@@ -91,14 +96,14 @@ export function showBenchCard(result: BenchResult, actions: { rerun: () => void 
       [data-bench-card] td,[data-bench-card] th{border-bottom:1px solid #e2e8f0;padding:3px 4px;text-align:right;white-space:nowrap}
       [data-bench-card] td:first-child,[data-bench-card] th:first-child{text-align:left;white-space:normal}
       [data-bench-card] th{color:#475569;font-weight:600}
-      [data-bench-card] button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;margin-right:6px}
+      [data-bench-card] button{font:inherit;color:inherit;padding:7px 12px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;margin-right:6px}
     </style>
     <div style="font-weight:700;font-size:14px">MEDIS bench · ${esc(result.modelId)}</div>
     <div>build ${esc(result.build)} · flags: <b>${esc(result.flags.join(' ') || 'default')}</b></div>
-    <div>${esc(String(d.gpu))} · buffer ${esc(String(d.drawingBuffer))} @${d.rendererPixelRatio}× · MSAA ${d.msaaSamples} · ${esc(String(d.shaderPrecision))} · cores ${d.cores ?? '?'} · mem ${d.deviceMemoryGb ?? '?'} GB · timer ${d.timerQuery ? 'yes' : 'no'}</div>
+    <div>${esc(String(d.gpu))} · buffer ${esc(String(d.drawingBuffer))} @${d.rendererPixelRatio}× · MSAA ${d.msaaSamples} · ${esc(String(d.shaderPrecision))} · cores ${d.cores ?? '?'} · mem ${d.deviceMemoryGb ?? '?'} GB · timer ${d.timerQuery ? 'yes' : 'no'} · multi-draw ${d.multiDraw ? 'yes' : 'no'}</div>
     <div style="overflow-x:auto"><table><tr><th>phase</th><th>fps</th><th>ms p50/p90</th><th>cpu ms</th><th>gpu ms</th><th>&gt;50ms</th><th>calls</th><th>tris</th></tr>${phaseRows}</table></div>
-    <div style="font-weight:700">Recent runs on this model (newest first)</div>
-    <div style="overflow-x:auto"><table><tr><th>flags</th><th>orbit fps</th><th>close fps</th><th>cpu</th><th>gpu</th><th>calls</th></tr>${histRows}</table></div>
+    <div style="font-weight:700">Recent runs on this model, fps (newest first)</div>
+    <div style="overflow-x:auto"><table><tr><th>flags</th><th>orbit</th><th>close</th><th>run</th><th>explode</th><th>cpu</th><th>gpu</th><th>calls</th></tr>${histRows}</table></div>
     <div><button data-b="copy">Copy JSON</button><button data-b="rerun">Run again</button><button data-b="close">Close</button>
     <span data-b="msg" style="color:#047857"></span></div>`;
   document.body.appendChild(card);

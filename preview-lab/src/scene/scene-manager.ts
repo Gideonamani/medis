@@ -9,10 +9,11 @@ import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
 import { disposeObject3D } from '../assets/model-loader.ts';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
-import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
+import { runBenchmark, type BenchMotion, type BenchResult, type MotionRole } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
+import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
 import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
@@ -96,6 +97,8 @@ export class SceneManager {
   readonly flags: RenderFlags = currentRenderFlags();
   private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
   private refiner: StillRefiner | null = null;
+  /** Draw-call batching, when the `batch` flag is on. */
+  private batcher: DrawBatcher | null = null;
   private refinerSuspended = false;
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
@@ -126,6 +129,10 @@ export class SceneManager {
 
     this.scene = new THREE.Scene();
     this.scene.background = themeColor('surface-base', 0x082028);
+    // Runs for every render (frames, refinement, screenshots), after matrices are updated.
+    this.scene.onBeforeRender = () => this.batcher?.sync();
+    // Batched source meshes sit on their own layer and must still be tappable.
+    this.raycaster.layers.enable(BATCH_SOURCE_LAYER);
 
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
@@ -287,6 +294,8 @@ export class SceneManager {
     // Measure static geometry stats for diagnostics.
     this.lastLoadStats = loadStats;
     this.computeStaticGeometryStats(root);
+    // Built now, while every mesh still wears its loaded material.
+    if (this.flags.batch) this.batcher = new DrawBatcher(this.scene, root);
 
     // Frame model with default engineering isometric angle.
     const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
@@ -310,6 +319,9 @@ export class SceneManager {
     this.clips.clear();
     this.activeAction = null;
     this.activeClipName = null;
+
+    this.batcher?.dispose();
+    this.batcher = null;
 
     if (this.modelRoot) {
       this.scene.remove(this.modelRoot);
@@ -757,6 +769,9 @@ export class SceneManager {
     const savedTarget = this.controls.target.clone();
     this.benchActive = true;
     this.controls.enabled = false;
+    const playback = this.getAnimationState();
+    this.stopAnimation();
+    const motion = this.benchMotion();
     try {
       const result = await runBenchmark(
         {
@@ -765,6 +780,7 @@ export class SceneManager {
           camera: this.activeCamera,
           center: this.modelCenter.clone(),
           radius: this.modelRadius,
+          motion,
           onStatus: meta.onStatus,
         },
         { modelId: meta.modelId, flags: this.flags, build: typeof __MEDIS_BUILD__ === 'string' ? __MEDIS_BUILD__ : 'local' }
@@ -775,10 +791,41 @@ export class SceneManager {
       }
       return result;
     } finally {
+      motion.end();
       this.benchActive = false;
       this.controls.enabled = true;
       this.setCameraPose(savedPos, savedTarget, false);
+      if (playback) {
+        this.isPlayingAnimation = playback.playing;
+        this.selectClip(playback.clip, playback.reversed);
+        this.seekAnimation(playback.time);
+      }
     }
+  }
+
+  /** Poses the model at a point in a clip, so every benchmark run shows the same movement. */
+  private benchMotion(): BenchMotion {
+    const find = (role: MotionRole) =>
+      [...this.clips.values()].find((clip) => clip.name.toLowerCase().includes(role === 'operating' ? 'operating' : 'explode'));
+    let action: THREE.AnimationAction | null = null;
+    return {
+      has: (role) => Boolean(this.mixer && find(role)),
+      pose: (role, progress) => {
+        const clip = find(role);
+        if (!this.mixer || !clip) return;
+        if (action?.getClip() !== clip) {
+          action?.stop();
+          action = this.mixer.clipAction(clip);
+          action.reset().play();
+        }
+        action.time = progress * clip.duration;
+        this.mixer.update(0);
+      },
+      end: () => {
+        action?.stop();
+        action = null;
+      },
+    };
   }
 
   /** Times a full refine-at-rest sequence from the current view (benchmark only). */

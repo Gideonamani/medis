@@ -73,3 +73,11 @@ test('q=next preset expands to the quality-first candidate, and explicit flags o
   assert.equal(parseRenderFlags('#/viewer/x', false).still, false);
   assert.equal(parseRenderFlags('#/viewer/x?q=next&damp=0').damp, null);
 });
+
+test('draw-call batching is off unless asked for (issue #29)', () => {
+  assert.equal(parseRenderFlags('#/viewer/x', true).batch, false);
+  assert.equal(parseRenderFlags('#/viewer/x', false).batch, false);
+  const on = parseRenderFlags('#/viewer/x?batch=1&bench=1', true);
+  assert.equal(on.batch, true);
+  assert.deepEqual(on.setKeys, ['bench=1', 'batch=1']);
+});
