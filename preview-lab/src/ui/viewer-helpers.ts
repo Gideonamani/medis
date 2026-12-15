@@ -82,6 +82,48 @@ export function findCatalogueItem(
   return best;
 }
 
+export interface SelectAllState {
+  checked: boolean;
+  indeterminate: boolean;
+  visibleCount: number;
+  hiddenCount: number;
+  totalCount: number;
+  label: string;
+}
+
+/**
+ * Computes tri-state checkbox state and label for the Parts / Assemblies / Systems
+ * bulk visibility toggle, scoped to the currently listed (possibly filtered) items.
+ */
+export function selectAllState(options: {
+  listedIds: readonly string[];
+  isHidden: (id: string) => boolean;
+  filtered: boolean;
+  matchedGroups: number;
+}): SelectAllState {
+  const uniqueIds = Array.from(new Set(options.listedIds));
+  const totalCount = uniqueIds.length;
+  let hiddenCount = 0;
+  for (const id of uniqueIds) {
+    if (options.isHidden(id)) hiddenCount += 1;
+  }
+  const visibleCount = totalCount - hiddenCount;
+  const checked = totalCount > 0 && hiddenCount === 0;
+  const indeterminate = visibleCount > 0 && hiddenCount > 0;
+
+  let label: string;
+  if (options.filtered) {
+    const base = `Show all matching (${options.matchedGroups.toLocaleString('en-US')})`;
+    label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
+  } else if (hiddenCount > 0) {
+    label = `All parts (${hiddenCount.toLocaleString('en-US')} hidden)`;
+  } else {
+    label = `All parts (${totalCount.toLocaleString('en-US')})`;
+  }
+
+  return { checked, indeterminate, visibleCount, hiddenCount, totalCount, label };
+}
+
 const listRows = new WeakMap<Element, string[]>();
 
 /**

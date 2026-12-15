@@ -49,6 +49,7 @@ import {
   findCatalogueItem,
   motionsFor,
   patchList,
+  selectAllState,
   visibilityLabel,
   type Motion,
 } from './viewer-helpers.ts';
@@ -959,6 +960,12 @@ export class ViewerShell {
         this.syncChrome();
       }
     });
+    this.root.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.matches('[data-select-all]')) {
+        this.toggleAllListed();
+      }
+    });
   }
 
   private bindKeyboardShortcuts(): void {
@@ -1200,6 +1207,10 @@ export class ViewerShell {
           <div class="v-segmented" role="group" aria-label="Group parts by">
             ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
+          <label class="v-select-all" data-select-all-row hidden>
+            <input type="checkbox" data-select-all="1" />
+            <span data-select-all-label></span>
+          </label>
           <div class="v-panel-scroll"><ul class="v-list"></ul></div>
         </div>
       `;
@@ -1213,34 +1224,40 @@ export class ViewerShell {
       .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
 
-    const query = this.partSearch.trim().toLowerCase();
-    const matches = (group: PartGroup) =>
-      !query ||
-      group.label.toLowerCase().includes(query) ||
-      group.ids.some((id) => {
-        const part = this.hierarchy!.parts.get(id);
-        return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
-      });
+    const filteredGroups = this.filteredPartGroups();
+    const allListedIds = filteredGroups.flatMap((group) => group.ids);
+    const selectAll = selectAllState({
+      listedIds: allListedIds,
+      isHidden: (id) => this.isPartHidden(id),
+      filtered: this.partSearch.trim().length > 0,
+      matchedGroups: filteredGroups.length,
+    });
+    const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
+    const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
+    const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
+    selectAllRow.hidden = filteredGroups.length === 0;
+    selectAllBox.checked = selectAll.checked;
+    selectAllBox.indeterminate = selectAll.indeterminate;
+    selectAllLabel.textContent = selectAll.label;
+
     const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
-    const rows = this.partGroups()
-      .filter(matches)
-      .map((group) => {
-        const hidden = group.ids.every((id) => this.history.hiddenIds.has(id));
-        const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
-        const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
-          .filter(Boolean)
-          .join(' · ');
-        const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
-        return `
-          <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
-            <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
-              <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
-            </button>
-            <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
-              ${hidden ? icons.eyeOff(20) : icons.eye(20)}
-            </button>
-          </li>`;
-      });
+    const rows = filteredGroups.map((group) => {
+      const hidden = group.ids.every((id) => this.isPartHidden(id));
+      const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
+      const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
+        .filter(Boolean)
+        .join(' · ');
+      const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
+      return `
+        <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
+          <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
+            <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+          </button>
+          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
+            ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+          </button>
+        </li>`;
+    });
 
     patchList(
       container.querySelector<HTMLElement>('.v-list')!,
@@ -1248,11 +1265,50 @@ export class ViewerShell {
     );
   }
 
+  private isPartHidden(id: string): boolean {
+    return (
+      this.history.hiddenIds.has(id) ||
+      (this.history.isolatedIds !== null && !this.history.isolatedIds.has(id))
+    );
+  }
+
+  private filteredPartGroups(): PartGroup[] {
+    const query = this.partSearch.trim().toLowerCase();
+    const matches = (group: PartGroup) =>
+      !query ||
+      group.label.toLowerCase().includes(query) ||
+      group.ids.some((id) => {
+        const part = this.hierarchy?.parts.get(id);
+        return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
+      });
+    return this.partGroups().filter(matches);
+  }
+
+  private toggleAllListed(): void {
+    const groups = this.filteredPartGroups();
+    const allListedIds = Array.from(new Set(groups.flatMap((group) => group.ids)));
+    if (allListedIds.length === 0) return;
+
+    const query = this.partSearch.trim();
+    const anyVisible = allListedIds.some((id) => !this.isPartHidden(id));
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+
+    if (anyVisible) {
+      const label = query ? `Hide ${allListedIds.length} matching` : 'Hide all parts';
+      this.history.hide(allListedIds, label, { materializeIsolationFrom });
+    } else {
+      const label = query ? `Show ${allListedIds.length} matching` : 'Show all parts';
+      this.history.restore(allListedIds, label, { materializeIsolationFrom });
+    }
+  }
+
   private pickGroup(key: string): void {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
-    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`);
+    if (group.ids.every((id) => this.isPartHidden(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`, {
+        materializeIsolationFrom: this.hierarchy?.parts.keys(),
+      });
     }
     this.selectionLevel = this.listLevel;
     if (!this.wide.matches) this.partsOpen = false;
@@ -1263,10 +1319,11 @@ export class ViewerShell {
   private toggleGroup(key: string): void {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
-    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`);
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+    if (group.ids.every((id) => this.isPartHidden(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`, { materializeIsolationFrom });
     } else {
-      this.history.hide(group.ids, `Hide ${group.label}`);
+      this.history.hide(group.ids, `Hide ${group.label}`, { materializeIsolationFrom });
     }
   }
 
