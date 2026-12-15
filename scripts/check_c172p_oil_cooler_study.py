@@ -69,7 +69,7 @@ def _context() -> dict[str, list[bd.Solid]]:
         "battery_and_cables": list(build_c172p_battery_bay().children),
         "cowl": list(build_c172p_cowling(include_firewall=False).children),
         "baffles_and_cooler": list(build_c172p_baffles().children),
-        "ducts_and_blast_tubes": list(build_c172p_ducting().children),
+        "ducts": list(build_c172p_ducting().children),
         "exhaust": list(build_c172p_exhaust().children),
         "breather_fuel_and_controls": [
             p for p in build_c172p_plumbing().children
@@ -151,7 +151,7 @@ def main():
             "Filter adapter, main galleries and top-end feeds",
         ]
         target.write_text(json.dumps(report, indent=2) + "\n")
-        surrounding = [context["housing"][0], *context["mount"], *context["ducts_and_blast_tubes"],
+        surrounding = [context["housing"][0], *context["mount"], *context["ducts"],
                        *[p for p in context["baffles_and_cooler"] if p.label.startswith(
                            ("8406R", "MS20822-8_8406R", "MS20825-8_8406R", "0556018-2_8406R")
                        )]]

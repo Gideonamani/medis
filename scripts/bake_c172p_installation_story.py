@@ -278,10 +278,6 @@ def plan_part(p: Part) -> None:
             # Baffle takeoff collar rides up with 0555309-1 RH rear baffle.
             p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
             p.moves.append(Move((0, -0.15, 0), *_window("baffles", 0.15, 1.0)))
-        elif "alternator_blast_tube" in low:
-            p.moves.append(Move((0, -0.45, -0.45), *_window("baffles", 0.0, 0.14)))
-        elif "magneto_blast_tube" in low:
-            p.moves.append(Move((-0.65, 0, 0.35), *_window("baffles", 0.0, 0.14)))
         else:
             p.moves.append(Move((-0.85, -0.15, 0), *_window("baffles", 0.0, 0.14)))
     elif L == "baffles" and ("0555211-9_baffle_rear_vertical_lh" in low or "ms35489-18_grommet_rear_lh" in low):
@@ -545,7 +541,7 @@ def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, flo
             return "Hardware · cushioned clamp", 0.0, 0.7
         if "clamp" in low:
             return "Hardware · stainless clamp", 0.85, 0.35
-        if any(k in low for k in ("scat", "hose", "blast_tube")):
+        if any(k in low for k in ("scat", "hose")):
             return "Ducting · silicone SCAT and neoprene", 0.0, 0.82
         return "Ducting · formed sheet metal", 0.78, 0.42
     if low.startswith("plumbing__"):

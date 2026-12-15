@@ -8,7 +8,6 @@ at a magneto pad reads it here, instead of copying the register into its own fil
   - the two Slick 4251 magnetos and their pilot adapters (`accessories_and_plumbing.build_dual_slick_4251`)
   - the harness leads' tower lead-outs (`accessories_and_plumbing.harness_lead_routes`)
   - the ignition tower pickups (`engine.ignition_pickup`)
-  - the C172P magneto blast-tube outlets (`powerplants/.../c172p_ducting.py`)
 
 Before this, each of those either read `interfaces.MAGNETO_MOUNTS_YZC` or worked out its own shift from the older
 register (`LEGACY_MAGNETO_MOUNTS_YZC`) by hand, which is how PR #38 had to re-seat them.
@@ -147,8 +146,8 @@ def magneto_tower_x() -> float:
 
 
 def register_shift(index: int) -> tuple[float, float]:
-    """(dy, dz) of magneto register `index` (0 left, 1 right) from the register the harness routes and the blast
-    tubes were authored against (`LEGACY_MAGNETO_MOUNTS_YZC`). Their magneto end moves by this; the rest stays."""
+    """(dy, dz) of magneto register `index` (0 left, 1 right) from the register the harness routes were
+    authored against (`LEGACY_MAGNETO_MOUNTS_YZC`). Their magneto end moves by this; the rest stays."""
     y, z, _ = magneto_mounts_yzc()[index]
     old_y, old_z, _ = I.LEGACY_MAGNETO_MOUNTS_YZC[index]
     return (y - old_y, z - old_z)
