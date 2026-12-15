@@ -209,26 +209,23 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     c_world = (airbox_pose * bd.Location(tuple(c_loc))).position
     c_n = bd.Vector(*c_dir).normalized()
 
-    cold_od = DU["cold_hose_od"].value  # 79.0 mm
-    p0_cold = f_world + f_n * 2.0
-    p1_cold = c_world + c_n * 2.0
-    # Slight starboard jog (Y=-28 mm) and gentle exit tangent clear 0555259-14/-10 LH front baffle
-    # and 0555307-1 forward center adapter while entering the airbox collar axially.
-    cold_edge = bd.Edge.make_spline(
-        [p0_cold, bd.Vector(-155.0, -28.0, -380.0), p1_cold],
-        tangents=[(-bd.Axis.X.direction + 0.25 * bd.Axis.Z.direction).normalized(), -c_n],
-    )
-    cold_wire = bd.Wire([cold_edge])
-    cold_hose_raw = tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK)
-    # Trim the start end square to the curved-chin filter adapter collar plane (0552163-14).
-    cold_hose = single_solid(
-        cold_hose_raw.split(bd.Plane(origin=p0_cold, z_dir=f_n), keep=bd.Keep.TOP),
-        "S2282-2_Cold_Ram_Air_Hose",
-    )
-    parts.append(styled(cold_hose, "S2282-2_Cold_Ram_Air_Hose", COLD_HOSE_BLACK))
-    clamp_a, clamp_b = 12.0 / cold_edge.length, 21.0 / cold_edge.length
-    parts.append(tube_sweep("S1891-48_Cold_Hose_Clamp_Filter", bd.Wire([cold_edge.trim(clamp_a, clamp_b)]), cold_od + 2.4, 0.8, Palette.MACHINED_STEEL))
-    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Airbox", p1_cold, c_n, cold_od))
+    cold_od = DU["cold_hose_od"].value  # 80.4 mm: 76.4 mm ID sleeved over both 76 mm necks
+    sleeve_pan, sleeve_airbox = 13.0, 18.0
+    # One straight run between two wide bends (R ~1.2 D). The run passes ~40 mm to starboard of the
+    # centreline, under the 0555307-1 forward centre adapter and the 0555259-14 LH front baffle and
+    # over the 0554001-9 muffler shroud.
+    cold_pts = [
+        f_world - f_n * sleeve_pan,
+        f_world + f_n * 31.0,
+        bd.Vector(-165.6, -41.6, -390.1),  # xyz-ok: route point fitted between baffles and muffler shroud
+        c_world + c_n * 38.0,
+        c_world - c_n * sleeve_airbox,
+    ]
+    cold_wire = _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
+    parts.append(tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK))
+    # Square S1891-48 clamps over each sleeved neck.
+    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Filter", f_world, -f_n, cold_od))
+    parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Airbox", c_world, -c_n, cold_od))
 
     # 2. Carburetor Heat Flexible Duct (S1053K20T, Fig. 68C-52) from 0554006-1 No. 3 shroud to airbox hot collar
     _, s_world, s_dir = riser_3_shroud_pose()
