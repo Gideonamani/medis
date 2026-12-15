@@ -1,6 +1,7 @@
 import { icons } from './icons.ts';
 
 export interface ContextMenuActionHandlers {
+  onDetails: () => void;
   onHide: () => void;
   onIsolate: () => void;
   onToggleTranslucent: () => void;
@@ -51,6 +52,7 @@ export class ComponentContextMenu {
         <div class="context-menu-title">${escapeHtml(target.label)}</div>
         <div class="context-menu-sub">${escapeHtml(target.levelLabel)} · ${escapeHtml(target.id)}</div>
       </div>
+      <button class="context-menu-item" role="menuitem" data-act="details">${icons.book(15)} Details</button>
       <button class="context-menu-item" role="menuitem" data-act="hide">${icons.eyeOff(15)} Hide</button>
       <button class="context-menu-item" role="menuitem" data-act="isolate">${icons.isolate(15)} Isolate</button>
       <button class="context-menu-item" role="menuitem" data-act="translucent">
@@ -79,7 +81,8 @@ export class ComponentContextMenu {
       if (!btn) return;
       const act = btn.dataset.act;
       this.hide();
-      if (act === 'hide') handlers.onHide();
+      if (act === 'details') handlers.onDetails();
+      else if (act === 'hide') handlers.onHide();
       else if (act === 'isolate') handlers.onIsolate();
       else if (act === 'translucent') handlers.onToggleTranslucent();
       else if (act === 'focus') handlers.onFocus();

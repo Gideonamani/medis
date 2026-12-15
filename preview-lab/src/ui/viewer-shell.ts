@@ -27,7 +27,16 @@ import { icons } from './icons.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
-import { focusMode, setFocusMode, setShowFloorGrid, setShowTriad, showFloorGrid, showTriad } from './preferences.ts';
+import {
+  focusMode,
+  selectionDetails,
+  setFocusMode,
+  setSelectionDetails,
+  setShowFloorGrid,
+  setShowTriad,
+  showFloorGrid,
+  showTriad,
+} from './preferences.ts';
 import { isDarkTheme, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
@@ -111,6 +120,8 @@ export class ViewerShell {
   private hierarchy: EngineeringHierarchy | null = null;
 
   private selectedAnchorPartId: string | null = null;
+  /** On-demand part details override when Selection Details preference is off. */
+  private partDetailsForced = false;
   private selectionLevel: SelectionLevel = 'part';
   private listLevel: SelectionLevel = 'system';
   private vizMode: VisualizationMode = 'solid';
@@ -513,6 +524,7 @@ export class ViewerShell {
   /** `sync: false` highlights the part but leaves the controls as they are for now. */
   private selectPartById(partId: string | null, sync = true): void {
     this.selectedAnchorPartId = partId;
+    this.partDetailsForced = false;
     if (!partId || !this.hierarchy) {
       // Nothing left to move to.
       this.sceneManager?.cancelFocus();
@@ -549,7 +561,7 @@ export class ViewerShell {
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        this.setImmersive(false);
+        if (selectionDetails()) this.setImmersive(false);
         this.syncChrome();
         // Not before: a view that moves on the first tap would carry the part from under a second.
         this.followSelection(true);
@@ -630,6 +642,7 @@ export class ViewerShell {
         hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
       },
       {
+        onDetails: () => this.openSelectionDetails(),
         onHide: () => this.hideSelection(),
         onIsolate: () => this.isolateSelection(),
         onToggleTranslucent: () => {
@@ -641,6 +654,15 @@ export class ViewerShell {
         onClose: () => {},
       }
     );
+  }
+
+  private openSelectionDetails(): void {
+    if (!this.getActiveSelectionTarget()) return;
+    this.partDetailsForced = true;
+    this.sectionOpen = false;
+    if (!this.wide.matches) this.partsOpen = false;
+    this.setImmersive(false);
+    this.syncChrome();
   }
 
   private hideSelection(): void {
@@ -967,10 +989,11 @@ export class ViewerShell {
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
     const selected = this.getActiveSelectionTarget() !== null;
+    const showDetails = selected && (selectionDetails() || this.partDetailsForced);
 
     if (wide) {
       this.showPanel(left, this.partsOpen ? 'parts' : null);
-      this.showPanel(right, this.sectionOpen ? 'section' : selected ? 'part' : null);
+      this.showPanel(right, this.sectionOpen ? 'section' : showDetails ? 'part' : null);
       this.renderDock(bottom);
     } else {
       this.showPanel(left, null);
@@ -979,7 +1002,7 @@ export class ViewerShell {
         ? 'section'
         : this.partsOpen
           ? 'parts'
-          : selected
+          : showDetails
             ? 'part'
             : null;
       this.renderBottom(bottom, panel);
@@ -1375,6 +1398,7 @@ export class ViewerShell {
       triad: showTriad(),
       floor: showFloorGrid(),
       focus: focusMode(),
+      selectionDetails: selectionDetails(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1395,6 +1419,11 @@ export class ViewerShell {
         this.syncTriad();
       },
       onFocus: (on) => this.changeFocusMode(on),
+      onSelectionDetails: (on) => {
+        setSelectionDetails(on);
+        if (!on) this.partDetailsForced = false;
+        this.syncChrome();
+      },
       onFloor: (on) => {
         setShowFloorGrid(on);
         this.sceneManager?.setFloorGridVisible(on);
