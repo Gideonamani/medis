@@ -16,7 +16,11 @@ interface MaterialRecord {
 export class SelectionVisualManager {
   private hierarchy: EngineeringHierarchy | null = null;
   private readonly originals = new Map<THREE.Mesh, MaterialRecord>();
-  private readonly managedClones = new Set<THREE.Material>();
+  /**
+   * Changed looks, made once per loaded material and state and then reused. Making them afresh on
+   * every change (one per mesh) stalled the page for up to a second on large models.
+   */
+  private readonly variants = new Map<THREE.Material, Map<number, THREE.Material>>();
 
   private selectedPartIds = new Set<string>();
   private hiddenPartIds = new Set<string>();
@@ -65,6 +69,11 @@ export class SelectionVisualManager {
   }
 
   setClippingPlanes(planes: THREE.Plane[]): void {
+    // The scene moves its plane in place and the shader reads it every frame, so materials only
+    // change when a cut starts or ends.
+    const same =
+      planes.length === this.clippingPlanes.length && planes.every((plane, i) => plane === this.clippingPlanes[i]);
+    if (same) return;
     this.clippingPlanes = planes;
     this.refresh();
   }
@@ -77,14 +86,14 @@ export class SelectionVisualManager {
 
   refresh(): void {
     if (!this.hierarchy) return;
-    this.disposeClones();
 
     const hasClipping = this.clippingPlanes.length > 0;
 
     for (const part of this.hierarchy.parts.values()) {
       const visible = this.isPartVisible(part.id);
       const selected = this.selectedPartIds.has(part.id);
-      const partTranslucent = this.translucentPartIds.has(part.id);
+      const translucent = this.translucentPartIds.has(part.id);
+      const dimmed = this.vizMode === 'xray' && !selected;
 
       for (const mesh of part.meshes) {
         mesh.visible = visible;
@@ -94,11 +103,7 @@ export class SelectionVisualManager {
         if (!record) continue;
 
         const needsOverride =
-          selected ||
-          partTranslucent ||
-          this.vizMode !== 'solid' ||
-          this.technicalMode ||
-          hasClipping;
+          selected || translucent || this.vizMode !== 'solid' || this.technicalMode || hasClipping;
 
         if (!needsOverride) {
           mesh.material = record.original;
@@ -106,69 +111,83 @@ export class SelectionVisualManager {
           continue;
         }
 
-        const applyToMaterial = (base: THREE.Material): THREE.Material => {
-          let clone: THREE.Material;
-          if (this.technicalMode) {
-            clone = new THREE.MeshStandardMaterial({
-              color: selected ? 0xbae6fd : 0xf8fafc,
-              roughness: 0.92,
-              metalness: 0.0,
-              polygonOffset: true,
-              polygonOffsetFactor: 2,
-              polygonOffsetUnits: 2,
-            });
-          } else {
-            clone = base.clone();
-          }
-          this.managedClones.add(clone);
-
-          const std = clone as THREE.MeshStandardMaterial;
-          if (hasClipping) {
-            clone.clippingPlanes = this.clippingPlanes;
-            clone.clipShadows = true;
-            clone.side = THREE.DoubleSide;
-          }
-
-          if (this.vizMode === 'wireframe' && 'wireframe' in std) {
-            std.wireframe = true;
-          }
-
-          if (this.vizMode === 'xray' && !selected) {
-            clone.transparent = true;
-            clone.opacity = 0.16;
-            clone.depthWrite = false;
-            mesh.renderOrder = 1;
-          } else if (partTranslucent) {
-            clone.transparent = true;
-            clone.opacity = selected ? 0.42 : this.technicalMode ? 0.14 : 0.22;
-            clone.depthWrite = false;
-            mesh.renderOrder = 1;
-          } else {
-            mesh.renderOrder = selected ? 2 : 0;
-          }
-
-          if (selected && !this.technicalMode) {
-            if ('emissive' in std && std.emissive) {
-              std.emissive.setHex(0x0ea5e9);
-              std.emissiveIntensity = 0.55;
-            }
-            if ('color' in std && std.color) {
-              std.color.lerp(new THREE.Color(0x38bdf8), 0.28);
-            }
-          } else if (selected && this.technicalMode) {
-            std.emissive.setHex(0x0284c7);
-            std.emissiveIntensity = 0.18;
-          }
-
-          clone.needsUpdate = true;
-          return clone;
-        };
-
+        mesh.renderOrder = dimmed || translucent ? 1 : selected ? 2 : 0;
+        const state = { selected, translucent, dimmed, clipped: hasClipping };
         mesh.material = Array.isArray(record.original)
-          ? record.original.map(applyToMaterial)
-          : applyToMaterial(record.original);
+          ? record.original.map((base) => this.variant(base, state))
+          : this.variant(record.original, state);
       }
     }
+  }
+
+  private variant(
+    base: THREE.Material,
+    state: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean }
+  ): THREE.Material {
+    const { selected, translucent, dimmed, clipped } = state;
+    const wireframe = this.vizMode === 'wireframe';
+    const key = [selected, translucent, dimmed, clipped, wireframe, this.technicalMode].reduce(
+      (bits, on, i) => bits | (on ? 1 << i : 0),
+      0
+    );
+    let byState = this.variants.get(base);
+    if (!byState) this.variants.set(base, (byState = new Map()));
+    let made = byState.get(key);
+    if (!made) {
+      made = this.makeVariant(base, state);
+      byState.set(key, made);
+    }
+    if (clipped) made.clippingPlanes = this.clippingPlanes;
+    return made;
+  }
+
+  private makeVariant(
+    base: THREE.Material,
+    { selected, translucent, dimmed, clipped }: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean }
+  ): THREE.Material {
+    const clone: THREE.Material = this.technicalMode
+      ? new THREE.MeshStandardMaterial({
+          color: selected ? 0xbae6fd : 0xf8fafc,
+          roughness: 0.92,
+          metalness: 0.0,
+          polygonOffset: true,
+          polygonOffsetFactor: 2,
+          polygonOffsetUnits: 2,
+        })
+      : base.clone();
+
+    const std = clone as THREE.MeshStandardMaterial;
+    if (clipped) {
+      clone.clipShadows = true;
+      clone.side = THREE.DoubleSide;
+    }
+
+    if (this.vizMode === 'wireframe' && 'wireframe' in std) std.wireframe = true;
+
+    if (dimmed) {
+      clone.transparent = true;
+      clone.opacity = 0.16;
+      clone.depthWrite = false;
+    } else if (translucent) {
+      clone.transparent = true;
+      clone.opacity = selected ? 0.42 : this.technicalMode ? 0.14 : 0.22;
+      clone.depthWrite = false;
+    }
+    // three.js draws a see-through, two-sided surface in two passes and rebuilds its shader settings
+    // for each, on every frame: with a thousand parts that froze the page. One pass looks the same.
+    if (clone.transparent) clone.forceSinglePass = true;
+
+    if (selected && !this.technicalMode) {
+      if ('emissive' in std && std.emissive) {
+        std.emissive.setHex(0x0ea5e9);
+        std.emissiveIntensity = 0.55;
+      }
+      if ('color' in std && std.color) std.color.lerp(new THREE.Color(0x38bdf8), 0.28);
+    } else if (selected) {
+      std.emissive.setHex(0x0284c7);
+      std.emissiveIntensity = 0.18;
+    }
+    return clone;
   }
 
   dispose(): void {
@@ -179,19 +198,15 @@ export class SelectionVisualManager {
         mesh.renderOrder = 0;
       }
     }
-    this.disposeClones();
+    for (const byState of this.variants.values()) {
+      for (const material of byState.values()) material.dispose();
+    }
+    this.variants.clear();
     this.originals.clear();
     this.selectedPartIds.clear();
     this.hiddenPartIds.clear();
     this.translucentPartIds.clear();
     this.isolatedPartIds = null;
     this.hierarchy = null;
-  }
-
-  private disposeClones(): void {
-    for (const mat of this.managedClones) {
-      mat.dispose();
-    }
-    this.managedClones.clear();
   }
 }

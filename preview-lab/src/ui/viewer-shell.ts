@@ -35,6 +35,7 @@ import {
   clipTime,
   findCatalogueItem,
   motionsFor,
+  patchList,
   visibilityLabel,
   type Motion,
 } from './viewer-helpers.ts';
@@ -1147,11 +1148,10 @@ export class ViewerShell {
           </li>`;
       });
 
-    const scroller = container.querySelector<HTMLElement>('.v-panel-scroll')!;
-    const scrollTop = scroller.scrollTop;
-    container.querySelector('.v-list')!.innerHTML =
-      rows.join('') || (this.hierarchy ? '<li class="empty-note">No parts match.</li>' : '');
-    scroller.scrollTop = scrollTop;
+    patchList(
+      container.querySelector<HTMLElement>('.v-list')!,
+      rows.length ? rows : this.hierarchy ? ['<li class="empty-note">No parts match.</li>'] : []
+    );
   }
 
   private pickGroup(key: string): void {

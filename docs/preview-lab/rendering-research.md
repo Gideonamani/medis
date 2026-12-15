@@ -261,4 +261,23 @@ Make it the default only if the `running`, `exploding` and `orbit` rates improve
 | The time-based damping shipped in #33 made the camera fly off on the phone | measured: owner's report; cause derived from the code (rAF timestamp earlier than `performance.now()` → negative `dt` → negative damping factor → divergence); unit-tested in #34 | Use one clock for frame timing; clamp `dt` and every derived gain to its stable range; smoke-test with real drags | `tests/damping.test.mjs`; the planned headless drag regression (§5.6) |
 | Draw-call batching first changed which skin showed on the propeller blades (black through grey along the edges) | measured: pixel comparison and a ray at the differing pixels; the blade's two skins coincide, so the one drawn last wins | A batcher must keep three.js's draw order (material, then depth). Grouping by finish cannot do that across groups, so keep the finish per instance and draw one batch | compare `batch=0` and `batch=1` renders pixel by pixel when materials or models change; `tests/draw-batcher.test.mjs` |
 | Brave's fingerprint protection changed the quality tier and hid the GPU | measured: core count and memory differed between sessions on the same phone (7/8, 6/4, 5/8) | Never choose rendering quality from `hardwareConcurrency` or `deviceMemory`; record pinned flags in every benchmark | `tier=stable` (default); the bench card shows the device line |
+| Rotating froze the page: a frame that found the camera still moving scheduled two next frames, so renders doubled every frame. Present since the first viewer, and read for months as "laggy" rendering | measured: up to 441 full redraws inside one frame (§7); cause read in `scene-manager.ts`; unit-tested | Keep at most one animation frame waiting (`perf/frame-loop.ts`). Before tuning render cost, count renders per displayed frame | `tests/frame-loop.test.mjs`; renders per frame must be 1–2 while dragging |
+| `?bench=1` scored this build well while it was unusable | derived: the benchmark turns the controls off and suspends normal rendering, so it never ran the faulty path | A benchmark that replaces the app's loop measures the GPU, not the app. Also drive real pointer input through the real loop | drag with real input events, as in §7 |
 
+## 7. The drag freeze (2026-12-15)
+
+Measured on the owner's laptop (Intel UHD, the GPU Chrome uses), headless Chrome, 1,033-part C172P, with real mouse or touch events sent through the DevTools protocol. "Phone" is that laptop's GPU drawing at phone size with touch input and the touch preset: it shows the bug, not a phone's speed.
+
+| While dragging | Before | After |
+| --- | --- | --- |
+| Desktop, rotate | 11 fps, worst frame 1.7 s | 52 fps, worst 68 ms |
+| Desktop, rotate during explode | 0.4 fps, worst 6.4 s | 45 fps, worst 67 ms |
+| Phone size, rotate | 14 fps, worst 413 ms | 56 fps, worst 29 ms |
+| Phone size, rotate during explode | 1.7 fps, worst 1.7 s | 54 fps, worst 69 ms |
+| Camera still moving after release (desktop) | 0.9 s | 0.16 s (`damp=50`, as on touch) |
+
+Smaller stalls found the same way, on desktop: the section slider went from 0.18 s a step to 0.05 s, X-ray from 1.0 s to 0.6 s, a tap in X-ray from 1.3 s to 0.2 s, hiding a part from 0.3 s to 0.12 s, and rotating in X-ray from 8 to 17 fps. Causes: every change copied a material for each part; see-through two-sided surfaces drew in two passes, rebuilding their shader settings for each; and the 1,033-row parts list was rewritten whole.
+
+Still slow: switching X-ray on the first time (about 0.6 s, new shaders) and rotating in X-ray (17 fps, about 1,000 see-through surfaces drawn one at a time).
+
+**Two checks after review.** One-pass drawing of see-through surfaces was compared with two-pass from the seven preset angles in X-ray, in X-ray with a section cut along x, and from three angles with a cut along y (17 views, propeller held still): at most 0.012% of pixels differ, a few hundred isolated ones. Asking the driver for each shader's log is off because it stalls the page; `?shaderlog=1` on the address turns it back on when a shader fails to build.

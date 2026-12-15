@@ -81,3 +81,21 @@ export function findCatalogueItem(
   }
   return best;
 }
+
+const listRows = new WeakMap<Element, string[]>();
+
+/**
+ * Writes a long list's rows, touching only those that changed. Rebuilding all 1,033 rows of a large
+ * model on every selection held the page for a fifth of a second.
+ */
+export function patchList(list: Element, rows: string[]): void {
+  const drawn = listRows.get(list);
+  if (drawn && drawn.length === rows.length && list.children.length === rows.length) {
+    rows.forEach((row, i) => {
+      if (row !== drawn[i]) list.children[i].outerHTML = row.trim();
+    });
+  } else {
+    list.innerHTML = rows.join('');
+  }
+  listRows.set(list, rows);
+}
