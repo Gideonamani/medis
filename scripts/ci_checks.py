@@ -94,6 +94,9 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
+    # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
+    Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
+          shard="d2j-sump-interface"),
     # The O-320-D2J standalone engine: sump and carburetor fit against the crankcase, then the full assembly gates.
     Check("d2j-sump-interface", (PY, "scripts/check_o320_sump_interface.py", "{out}/d2j_sump_interface"), "cad",
           shard="d2j-sump-interface"),
