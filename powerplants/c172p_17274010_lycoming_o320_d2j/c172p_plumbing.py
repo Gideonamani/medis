@@ -39,6 +39,7 @@ EXPLODE_VECTOR = (-140.0, 0.0, -80.0)
 FIRESLEEVE_ORANGE = "#c85224"   # Aeroquip S2495-8 orange silicone firesleeve
 FITTING_BLUE = "#395e8a"        # Anodized -8 AN / MS20822 elbow & B-nut
 BREATHER_RUBBER = "#282c32"     # S1495-12 black rubber breather hose
+BREATHER_RUN_Y = 164.0  # Y of the breather hose and tube vertical run, mm (`illustrative`)
 ALUMINUM_TUBE = "#c8cfd6"       # 0500118-167 / -95 bare 6061/5052 aluminum tubing
 STRAINER_BODY = "#bfc6ce"       # 0756005-8 cast aluminum gascolator body & bowl
 ADEL_CLAMP_CUSHION = "#2e343b"  # MS21919DG12 cushion clamp
@@ -102,12 +103,14 @@ def _build_crankcase_breather() -> list[bd.Solid]:
     hose_od = tube_od + 4.0                 # 23.05 mm rubber connector hose OD
 
     # Starts cleanly 3.3 mm aft of existing breather_draft_elbow (X_min = -601.2 mm)
+    # BREATHER_RUN_Y: the vertical run sits outboard of the Slick 4371 left harness plate (#114, radius 27 about
+    # Y 122.6, so out to Y 149.6); with the 23.05 mm hose that leaves about 3 mm (was 158, a 3 mm overlap).
     p_start = bd.Vector(-604.5, +52.0, +146.0)
-    p_join = bd.Vector(-666.0, +158.0, -28.0)
+    p_join = bd.Vector(-666.0, BREATHER_RUN_Y, -28.0)
     hose_pts = [
         p_start,
         bd.Vector(-642.0, +52.0, +146.0),
-        bd.Vector(-666.0, +158.0, +92.0),
+        bd.Vector(-666.0, BREATHER_RUN_Y, +92.0),
         p_join,
     ]
     hose_wire = _filleted_wire(hose_pts, start_tan=bd.Vector(-1.0, 0.0, 0.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=30.0)
@@ -121,13 +124,13 @@ def _build_crankcase_breather() -> list[bd.Solid]:
     # cables (Y=+195), through the lower cowl exit
     tube_pts = [
         p_join - bd.Vector(0.0, 0.0, 1.5),
-        bd.Vector(-666.0, +158.0, -365.0),
+        bd.Vector(-666.0, BREATHER_RUN_Y, -365.0),
         bd.Vector(-662.0, +144.0, -478.0),
     ]
     tube_wire = _filleted_wire(tube_pts, start_tan=bd.Vector(0.0, 0.0, -1.0), end_tan=bd.Vector(0.0, 0.0, -1.0), bend_r=36.0)
     parts.append(tube_sweep("0500118-167_Crankcase_Breather_Tube", tube_wire, tube_od, 1.6, ALUMINUM_TUBE))
-    parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Upper", bd.Vector(-666.0, +158.0, -140.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
-    parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Lower", bd.Vector(-666.0, +158.0, -295.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
+    parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Upper", bd.Vector(-666.0, BREATHER_RUN_Y, -140.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
+    parts.append(_adel_clamp("MS21919DG12_Breather_Clamp_Lower", bd.Vector(-666.0, BREATHER_RUN_Y, -295.0), bd.Vector(0.0, 0.0, 1.0), tube_od))
 
     return parts
 
