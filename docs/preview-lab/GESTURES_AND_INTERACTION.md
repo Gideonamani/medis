@@ -29,7 +29,11 @@ Selecting a part only highlights it: a tap, a pick from the Parts list and Isola
 where it is, and a part's details float over the model without resizing it. **Focus mode** (off
 unless switched on, and remembered on the device) also moves the view to what is selected. A part
 you can see is brought closer. A part hidden behind others is only centred, because going closer
-would push the view into what covers it.
+would push the view into what covers it. What hides a part is a shown, solid surface that a section
+cut has not removed: X-ray and ghosted (isolated) surfaces are seen through, so an isolated or X-rayed
+part is zoomed to. Telling the two apart takes a few rays through the model, one per frame, so the
+page never stops for them. Turning Focus mode off, taking hold of the view, or deselecting ends a
+move on its way.
 
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 

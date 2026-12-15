@@ -514,6 +514,8 @@ export class ViewerShell {
   private selectPartById(partId: string | null, sync = true): void {
     this.selectedAnchorPartId = partId;
     if (!partId || !this.hierarchy) {
+      // Nothing left to move to.
+      this.sceneManager?.cancelFocus();
       this.visualManager.setSelection([]);
       this.sceneManager?.requestRender();
       this.syncChrome();
@@ -655,9 +657,7 @@ export class ViewerShell {
 
   /** Selecting only highlights a part, unless Focus mode is on. `seen`: it was tapped on the model. */
   private followSelection(seen = false): void {
-    if (!focusMode()) return;
-    // The highlight and details appear first: looking for what covers a part takes a moment.
-    requestAnimationFrame(() => window.setTimeout(() => this.focusSelected(seen), 0));
+    if (focusMode()) this.focusSelected(seen);
   }
 
   private focusSelected(seen = false): void {
@@ -672,10 +672,11 @@ export class ViewerShell {
     this.sceneManager.focusOnMeshes(meshes, true, FOCUS_GLIDE_MS, seen);
   }
 
-  /** Turning it on moves to the part already selected; turning it off leaves the view as it is. */
+  /** Turning it on moves to the part already selected; turning it off stops a move on its way. */
   private changeFocusMode(on: boolean): void {
     setFocusMode(on);
     if (on) this.focusSelected();
+    else this.sceneManager?.cancelFocus();
     showToast(on ? 'Focus mode on: the view moves to what you select' : 'Focus mode off');
     this.syncChrome();
   }
