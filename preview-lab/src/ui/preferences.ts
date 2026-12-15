@@ -4,6 +4,7 @@ const DOWNLOAD_KEY = 'medis.ask-big-downloads';
 const TRIAD_KEY = 'medis.show-triad';
 const FLOOR_KEY = 'medis.show-floor';
 const FOCUS_KEY = 'medis.focus-mode';
+const SELECTION_DETAILS_KEY = 'medis.selection-details';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -61,6 +62,15 @@ export function focusMode(): boolean {
 
 export function setFocusMode(on: boolean): void {
   write(FOCUS_KEY, on ? '1' : '0');
+}
+
+/** Whether tapping a part opens the selection details card. On by default. */
+export function selectionDetails(): boolean {
+  return read(SELECTION_DETAILS_KEY) !== '0';
+}
+
+export function setSelectionDetails(on: boolean): void {
+  write(SELECTION_DETAILS_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

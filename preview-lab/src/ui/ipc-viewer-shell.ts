@@ -70,10 +70,6 @@ export class IpcViewerShell {
   private readonly nodesByName = new Map<string, THREE.Object3D>();
   /** Cached local-space bounding-box center per part ID so 60fps callout projection never scans vertices. */
   private readonly partLocalCenters = new Map<string, { mesh: THREE.Mesh; center: THREE.Vector3 }>();
-  /** Managed dark-ink edge line segments used in Technical Line view mode. */
-  private readonly edgeOverlays = new Map<THREE.Mesh, THREE.LineSegments>();
-  private edgeMaterialDefault: THREE.LineBasicMaterial | null = null;
-  private edgeMaterialSelected: THREE.LineBasicMaterial | null = null;
 
   // Interactive IPC figure state
   private explodeFactor = 0.85;
@@ -289,7 +285,6 @@ export class IpcViewerShell {
       this.keyHandler = null;
     }
     this.partSheet?.close();
-    this.disposeEdgeOverlays();
     this.loader.abortPending();
     this.disposeGestures?.();
     this.visualManager.dispose();
@@ -539,7 +534,6 @@ export class IpcViewerShell {
     });
     this.visualManager.setSelection(activeSelectedNodes);
 
-    this.syncTechnicalEdgeOverlays(activeSelectedNodes);
     this.sceneManager?.requestRender();
     this.updateCalloutPositions();
   }
@@ -556,81 +550,16 @@ export class IpcViewerShell {
 
   private applyViewStyleVisuals(): void {
     const isTech = this.viewStyle === 'technical';
+    const outlineParts = this.figure.visibleParts.length ? this.figure.visibleParts : this.figure.contextParts;
+    const figureSet = new Set(outlineParts.map((id) => this.resolveRuntimeId(id)));
+    this.visualManager.setEdgeOverlayFilter(isTech ? (partId) => figureSet.has(partId) : null);
     this.visualManager.setTechnicalMode(isTech);
     // Suspend temporal jitter on mobile in Technical Line mode so 1px ink EdgesGeometry lines stay crisp,
     // and use ACES-safe off-white paper (#f8fafc) instead of clipping at pure #ffffff.
     this.sceneManager?.setRefinerSuspended(isTech);
     this.host.querySelector('.ipc-stage')?.classList.toggle('is-paper', isTech);
     this.sceneManager?.setBackgroundColor(isTech ? 0xf8fafc : themeColor('surface-base', 0x082028).getHex());
-    this.syncTechnicalEdgeOverlays(this.getActiveSelectedNodeIds());
     this.sceneManager?.requestRender();
-  }
-
-  private syncTechnicalEdgeOverlays(selectedNodeIds: string[]): void {
-    const isTech = this.viewStyle === 'technical';
-    const selectedSet = new Set(selectedNodeIds);
-
-    if (!isTech) {
-      for (const line of this.edgeOverlays.values()) {
-        line.visible = false;
-      }
-      return;
-    }
-
-    if (!this.hierarchy) return;
-    if (!this.edgeMaterialDefault) {
-      this.edgeMaterialDefault = new THREE.LineBasicMaterial({
-        color: 0x0f172a,
-        transparent: true,
-        opacity: 0.88,
-      });
-    }
-    if (!this.edgeMaterialSelected) {
-      this.edgeMaterialSelected = new THREE.LineBasicMaterial({
-        color: 0x0284c7,
-        transparent: false,
-      });
-    }
-
-    const outlineParts = this.figure.visibleParts.length ? this.figure.visibleParts : this.figure.contextParts;
-    const figureSet = new Set(
-      outlineParts.map((id) => this.resolveRuntimeId(id))
-    );
-
-    for (const part of this.hierarchy.parts.values()) {
-      const inFigure = figureSet.has(part.id);
-      const isVisible = inFigure && this.visualManager.isPartVisible(part.id);
-      const isSelected = selectedSet.has(part.id);
-
-      for (const mesh of part.meshes) {
-        let line = this.edgeOverlays.get(mesh);
-        if (!isVisible) {
-          if (line) line.visible = false;
-          continue;
-        }
-        if (!line) {
-          const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 26);
-          line = new THREE.LineSegments(edgesGeo, this.edgeMaterialDefault);
-          line.raycast = () => {};
-          mesh.add(line);
-          this.edgeOverlays.set(mesh, line);
-        }
-        line.visible = true;
-        line.material = isSelected ? this.edgeMaterialSelected : this.edgeMaterialDefault;
-      }
-    }
-  }
-
-  private disposeEdgeOverlays(): void {
-    for (const [mesh, line] of this.edgeOverlays.entries()) {
-      mesh.remove(line);
-      line.geometry.dispose();
-    }
-    this.edgeOverlays.clear();
-    this.edgeMaterialDefault?.dispose();
-    this.edgeMaterialSelected?.dispose();
-    this.edgeMaterialDefault = null;
-    this.edgeMaterialSelected = null;
   }
 
   private resetToPrintView(animate: boolean): void {

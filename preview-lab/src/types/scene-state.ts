@@ -1,4 +1,4 @@
-export type VisualizationMode = 'solid' | 'xray' | 'wireframe';
+export type VisualizationMode = 'solid' | 'xray' | 'lines';
 
 export type SelectionLevel = 'part' | 'subassembly' | 'system';
 

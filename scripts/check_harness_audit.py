@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.routing.audit import (  # noqa: E402
-    Allowance, KnownFailure, Lead, Limits, SharedZone, Station, audit, sample_surface, sample_wire,
+    Allowance, KnownFailure, Lead, Limits, SharedZone, Station, audit, sample_wire, split_context,
 )
 
 
@@ -65,8 +65,9 @@ D2J_ALLOWANCES = (
     Allowance("Harness_lead_cyl_*_lower", "Harness_elbow_cyl_{n}_lower", -1.0,
               "a lower lead ends inside its own terminal elbow"),
     Allowance("Harness_lead_cyl_*", "Harness_bnut_cyl_{n}_{level}", -1.0, "a lead ends inside its own plug's B-nut"),
-    Allowance("Harness_lead_cyl_*", "*spark_plug*", -1.0, "a lead ends on its own plug's terminal"),
-    Allowance("Harness_lead_cyl_*", "*REM38E*", -1.0, "a lead ends on its own plug's terminal"),
+    Allowance("Harness_lead_cyl_*", "Cylinder_{n}__spark_plug_insert_{side}_*", -1.0,
+              "a lead ends in the insert of its own plug"),
+    Allowance("Harness_lead_cyl_*", "*REM38E_cyl_{n}_{level}_*", -1.0, "a lead ends on its own plug's terminal"),
     Allowance("Harness_lead_cyl_*", "Slick_4371_*_output_socket_*", 0.4,
               "a lead leaves its magneto outlet through the socket bore, 0.5 mm round the lead"),
     Allowance("Harness_lead_cyl_*", "Slick_4371_*_harness_plate", 0.4,
@@ -183,11 +184,8 @@ def audit_d2j(limits: Limits):
     leads = _d2j_leads()
     print(f"Built {len(leads)} leads in {time.monotonic() - t:.0f} s", flush=True)
     groups = _d2j_context()
-    hot = {s.label: sample_surface(s, 1.0) for g in groups.values() for s in g
-           if any(k in (s.label or "") for k in D2J_EXHAUST)}
-    parts = [(g, s.label or "unlabelled", s) for g, solids in groups.items() for s in solids
-             if not any(k in (s.label or "") for k in D2J_EXHAUST)]
-    print(f"Context: {len(parts)} parts, {len(hot)} exhaust parts", flush=True)
+    parts, hot = split_context(groups, D2J_EXHAUST)  # exhaust is a part too: see `split_context`
+    print(f"Context: {len(parts)} parts, {len(hot)} of them exhaust", flush=True)
     stale = [str(d) for d in HR.stale_stations()]
     return audit("O-320-D2J (C172P 17274010)", leads, zones=_d2j_zones(), parts=parts, exhaust=hot,
                  allowances=D2J_ALLOWANCES,
@@ -235,15 +233,22 @@ def _io320_leads():
     from powerplants.geometry import sweep
 
     holds = {(bank, upper): centre for _, bank, upper, centre in FF.harness_clamp_holds()}
+    routes, elbows = FF._harness(False, False)  # the same call `harness_routes` and `harness_plug_elbows` make
+    arm = {number: level for number, _end, _corner, level in elbows}  # each lower elbow's horizontal arm direction
     leads, zones = [], []
-    for number, upper, wire in FF.harness_routes():
+    for number, upper, wire in routes:
         label = f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}"
         source, _ = ignition_endpoints(PA30Fit(), number, upper)
         start = Station("magneto takeoff", _vec(source), (-1.0, 0.0, 0.0))
         target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
         tip = target + approach * 0.18
-        end_pt = wire @ 1
-        end = Station("plug terminal" if upper else "lower terminal elbow", _vec(end_pt), _vec(wire % 1))
+        # The end station comes from the cylinder's plug port and the elbow's arm, never from the wire itself: a lead
+        # that stops short of its plug or elbow, or arrives crooked, must show as a miss.
+        if upper:
+            end = Station("plug terminal", _vec(tip), _vec(-approach))
+        else:
+            corner = tip + approach * FF.HARNESS_ELBOW_DROP
+            end = Station("lower terminal elbow", _vec(corner), _vec(arm[number]))
         bank = I.CYLINDERS[number].bank_sign
         hold = holds[(bank, upper)]
         # Two leads share each loop clamp, side by side at HARNESS_LEAD_HALF_PITCH either side of its centre.
@@ -281,11 +286,8 @@ def audit_io320(limits: Limits):
     leads, zones = _io320_leads()
     groups = _io320_context()
     groups["harness"] = [*FF.harness_clamps(), *[e for _, e in FF.harness_plug_elbows()]]
-    hot = {s.label: sample_surface(s, 1.0) for g in groups.values() for s in g
-           if any(k in (s.label or "") for k in IO320_EXHAUST)}
-    parts = [(g, s.label or "unlabelled", s) for g, solids in groups.items() for s in solids
-             if not any(k in (s.label or "") for k in IO320_EXHAUST)]
-    print(f"Context: {len(parts)} parts, {len(hot)} exhaust parts", flush=True)
+    parts, hot = split_context(groups, IO320_EXHAUST)  # exhaust is a part too: see `split_context`
+    print(f"Context: {len(parts)} parts, {len(hot)} of them exhaust", flush=True)
     return audit("IO-320-B1A (PA-30)", leads, zones=zones, parts=parts, exhaust=hot, allowances=IO320_ALLOWANCES,
                  known=IO320_KNOWN, limits=limits)
 
