@@ -47,7 +47,7 @@ EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffle
 # Harness parts that move with the routes or hold the leads (the clamps set the lead spacing in their own slots):
 # left out of the obstacles. The terminal elbows, B-nuts and rocker cover
 # screws stay: they do not move.
-SKIP = ("Harness_lead_", "_Harness_loop_clamp_", "_lower_bracket_stay", "_Harness_clamp_", "_clamp_stay")
+SKIP = ("Harness_lead_", "_Harness_loop_clamp_", "_Harness_clamp_", "_clamp_stay")
 
 
 def _skip(label: str) -> bool:

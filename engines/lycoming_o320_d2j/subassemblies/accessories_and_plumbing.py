@@ -20,7 +20,7 @@ Engine-mounted standalone hardware adhering to the MEDIS 6-Gate Verification Sta
 
 from __future__ import annotations
 
-from math import atan2, cos, degrees, radians, sin, sqrt
+from math import atan2, ceil, cos, degrees, radians, sin, sqrt
 
 import build123d as bd
 from cad import model
@@ -380,12 +380,24 @@ def build_oil_drainback_tubes() -> list[bd.Solid]:
     return parts
 
 
+TERMINAL_EDGE_MM = 4.0  # longest edge of a lead's last straight leg (see `_arc_wire`)
+
+
 def _arc_wire(f) -> bd.Wire:
-    """A build123d wire of a `core.routing.harness.Fillet`: its lines and its arcs of exactly the bend radius."""
+    """A build123d wire of a `core.routing.harness.Fillet`: its lines and its arcs of exactly the bend radius.
+
+    The last straight leg, which runs into the plug's B-nut, is split into edges of at most `TERMINAL_EDGE_MM`. The
+    shape is the same; the split only gives its reopened mesh a ring of vertices every few millimetres, so the
+    full-assembly contact gate, which measures between mesh samples, sees the lead entering the B-nut.
+    """
     edges = []
-    for piece in f.pieces():
+    pieces = list(f.pieces())
+    for k, piece in enumerate(pieces):
         if piece[0] == "line":
-            edges.append(bd.Edge.make_line(bd.Vector(*piece[1]), bd.Vector(*piece[2])))
+            a, b = bd.Vector(*piece[1]), bd.Vector(*piece[2])
+            cuts = max(1, ceil((b - a).length / TERMINAL_EDGE_MM)) if k == len(pieces) - 1 else 1
+            ends = [a + (b - a) * (j / cuts) for j in range(cuts + 1)]
+            edges.extend(bd.Edge.make_line(p, q) for p, q in zip(ends, ends[1:]))
         else:
             edges.append(bd.Edge.make_three_point_arc(*(bd.Vector(*q) for q in piece[1:4])))
     return bd.Wire(edges)

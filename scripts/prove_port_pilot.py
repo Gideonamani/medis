@@ -28,12 +28,11 @@ EXPECTED = (
     r"^Slick_4371_right_main_frame$",
     r"^Harness_lead_cyl_\d_(upper|lower)$",  # all eight leads start at a magneto tower
 )
-# Parts that may change because a lead moved: the loop clamps that hold the leads, and the lower stays that reach from
-# the crankcase anchor (which stays put) to the clamp. The rest of each magneto moves with its frame.
+# Parts that may change because a lead moved: the top loop clips that ring the upper leads. The lower clamps (#116)
+# sit at stations on the housing and crankcase, so they stay put. The rest of each magneto moves with its frame.
 FOLLOWERS = (
     r"^Slick_4371_(left|right)_",
-    r"^Support_[LR]_(top|lower)_Harness_loop_clamp_(strap|cushion)$",
-    r"^Support_[LR]_lower_bracket_stay$",
+    r"^Support_[LR]_top_Harness_loop_clamp_(strap|cushion)$",
     r"^Harness_",
 )
 

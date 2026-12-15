@@ -54,7 +54,8 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("spark_plugs", r"^SparkPlug__REM38E_cyl_[1-4]_(upper|lower)_terminal", 8, "8 REM38E spark plugs"),
     BomRule("spark_plug_bnuts", r"^Harness_bnut_cyl_[1-4]_(upper|lower)$", 8, "8 5/8-24 harness B-nut collars"),
     BomRule("ignition_leads", r"^Harness_lead_cyl_[1-4]_(upper|lower)$", 8, "8 ignition harness leads"),
-    BomRule("harness_clamps", r"^Support_[LR]_lower_bracket_stay$", 2, "2 engine-grounded lower harness stays"),
+    BomRule("harness_clamps", r"^Support_(rear_crossover_clamp|rail_clamp_[LR])_clamp_stay$", 3,
+            "3 engine-grounded lower harness clamp stays: the rear crossover clamp and a rail clamp per case half (#116)"),
     BomRule("harness_rocker_clips", r"^Support_[LR]_top_rocker_box_screw_STD-1874$", 2,
             "2 top harness clips on rocker box screws (01P19762-1-43 bag)"),
     BomRule("starter_ring_gear", r"^StarterRing__", 2, "74414 support & 72566 149T ring gear"),
@@ -148,8 +149,14 @@ def build_o320_contact_rules() -> list[PairContactRule]:
         PairContactRule("Top L harness clip <-> cyl 4 rocker cover", r"Support_L_top_Harness_loop_clamp_strap", r"Cylinder_4__rocker_cover_61247", 2.5),
         PairContactRule("Top R clip screw <-> clip", r"Support_R_top_rocker_box_screw_STD-1874", r"Support_R_top_Harness_loop_clamp_strap", 2.5),
         PairContactRule("Top L clip screw <-> clip", r"Support_L_top_rocker_box_screw_STD-1874", r"Support_L_top_Harness_loop_clamp_strap", 2.5),
-        PairContactRule("Lower R harness stay <-> crankcase", r"Support_R_lower_bracket_stay", r"Crankcase_Right", 2.5),
-        PairContactRule("Lower L harness stay <-> crankcase", r"Support_L_lower_bracket_stay", r"Crankcase_Left", 2.5),
+        PairContactRule("Crossover clamp stay <-> accessory housing", r"Support_rear_crossover_clamp_clamp_stay",
+                        r"21A21533-05_Accessory_housing_casting", 2.5),
+        PairContactRule("Crossover clamp stay <-> cushion", r"Support_rear_crossover_clamp_clamp_stay",
+                        r"Support_rear_crossover_clamp_Harness_clamp_cushion", 2.5),
+        PairContactRule("R rail clamp stay <-> crankcase", r"Support_rail_clamp_R_clamp_stay", r"Crankcase_Right", 2.5),
+        PairContactRule("R rail clamp stay <-> cushion", r"Support_rail_clamp_R_clamp_stay", r"Support_rail_clamp_R_Harness_clamp_cushion", 2.5),
+        PairContactRule("L rail clamp stay <-> crankcase", r"Support_rail_clamp_L_clamp_stay", r"Crankcase_Left", 2.5),
+        PairContactRule("L rail clamp stay <-> cushion", r"Support_rail_clamp_L_clamp_stay", r"Support_rail_clamp_L_Harness_clamp_cushion", 2.5),
     ]
     for n in (1, 2, 3, 4):
         rules.extend([
@@ -230,7 +237,7 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
     ),
     JunctionZone(
         "5. Standalone Harness Clamps, Oil Filler & Rear Acc Housing",
-        "Lower harness stays on the crankcase, 56C23075 oil filler, oil filter, Slick 4371s (top clips are on the rear rocker covers)",
+        "Lower harness clamps on the accessory housing and crankcase, 56C23075 oil filler, oil filter, Slick 4371s (top clips are on the rear rocker covers)",
         center_mm=(-505.0, 60.0, 45.0),
         radius_mm=210.0,
         camera="148:24",
