@@ -13,6 +13,7 @@ test('defaults: desktop keeps MSAA path plus reflections; touch gets q=next; q=l
   assert.equal(d.glass, true);
   assert.equal(d.still, false);
   assert.equal(d.damp, 50);
+  assert.equal(d.shaderlog, false);
   assert.deepEqual(d.setKeys, []);
 
   const t = parseRenderFlags('#/viewer/c172p-o320-d2j-installation', true);
@@ -47,6 +48,7 @@ test('render flags parse overrides and clamp values', () => {
   assert.equal(f.prec, 'mediump');
   assert.deepEqual(f.setKeys, ['q=legacy', 'bench=1', 'aa=1', 'dpr=9', 'env=on', 'envi=0.8', 'glass=0', 'prec=medium']);
   assert.equal(parseRenderFlags('#/viewer/x?aa=0').aa, false);
+  assert.equal(parseRenderFlags('#/viewer/x?shaderlog=1').shaderlog, true);
 });
 
 test('summarize gives nearest-rank percentiles', () => {

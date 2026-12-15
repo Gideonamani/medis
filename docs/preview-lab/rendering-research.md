@@ -280,3 +280,4 @@ Smaller stalls found the same way, on desktop: the section slider went from 0.18
 
 Still slow: switching X-ray on the first time (about 0.6 s, new shaders) and rotating in X-ray (17 fps, about 1,000 see-through surfaces drawn one at a time).
 
+**Two checks after review.** One-pass drawing of see-through surfaces was compared with two-pass from the seven preset angles in X-ray, in X-ray with a section cut along x, and from three angles with a cut along y (17 views, propeller held still): at most 0.012% of pixels differ, a few hundred isolated ones. Asking the driver for each shader's log is off because it stalls the page; `?shaderlog=1` on the address turns it back on when a shader fails to build.
