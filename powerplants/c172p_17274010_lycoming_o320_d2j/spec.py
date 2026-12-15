@@ -481,7 +481,6 @@ C172P_DUCTING = {
     "scat_slip_clearance": mm_claim("scat_slip_clearance", 0.6, EvidenceStatus.ILLUSTRATIVE, f"Diametral clearance of a sheet-metal duct spigot inside the nominal SCAT ID (S1053K20T / S1053K24T slip-on fit, {_FIG74} items 13/19)"),
     "scat_insertion": mm_claim("scat_insertion", 28.0, EvidenceStatus.ILLUSTRATIVE, f"Length a SCAT duct end overlaps its spigot under the S1891-48 clamp ({_FIG74} items 13/19)"),
     "spigot_wall": mm_claim("spigot_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Sheet-metal wall of the 0554001-9 shroud, 0555309-1 baffle and 0753011-1 valve-box duct spigots ({_FIG74})"),
-    "blast_tube_od": in_claim("blast_tube_od", 0.75, EvidenceStatus.ILLUSTRATIVE, "Accessory cooling blast tube OD feeding rear baffle plenum air to ALX-8403 alternator & Slick 4251 magnetos"),
 }
 
 C172P_PLUMBING = {

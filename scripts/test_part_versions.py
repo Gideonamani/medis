@@ -126,7 +126,7 @@ class Repository(unittest.TestCase):
                 {"version": "2.0.0", "interface_hash": new, "interfaces": new_map}]
             problems, _ = C.check(records, base=None)
         stale = sorted(p.split(":")[0] for p in problems)
-        self.assertEqual(len(stale), 3, problems)  # magnetos, harness, blast tubes: each requires ^1
+        self.assertEqual(len(stale), 2, problems)  # magnetos and harness: each requires ^1
         self.assertTrue(all("now 2.0.0" in p for p in problems), problems)
 
     def test_malformed_records_are_reported_not_crashed_on(self):

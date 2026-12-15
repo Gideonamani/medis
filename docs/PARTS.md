@@ -70,6 +70,6 @@ history. In CI the fast job fetches the pull request's base branch for this; loc
 
 ## Status
 
-Records exist for the item 9 pilot: the O-320-D2J crankcase and accessory housing (both publish ports), and three
-consumers (the magnetos, the ignition harness and the C172P magneto blast tubes). Other parts get records as they
+Records exist for the item 9 pilot: the O-320-D2J crankcase and accessory housing (both publish ports), and two
+consumers (the magnetos and the ignition harness). Other parts get records as they
 start publishing ports.

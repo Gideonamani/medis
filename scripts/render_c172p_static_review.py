@@ -217,7 +217,7 @@ def main() -> int:
             (ren / "open_bay_rh_side.png", "Starboard Side (Cyls #1/#3, X-Crossed Oil Hoses, Diagonal Hot SCAT, Strainer)"),
             (ren / "open_bay_rh_aft_3q.png", "Starboard Aft 3/4 (Aft Bay Routing Through Engine Mount Truss)"),
             (ren / "open_bay_lh_aft_3q.png", "Port Aft 3/4 (Battery Bay, Breather, Control Cables, Cyls #2/#4, Risers)"),
-            (ren / "open_bay_top.png", "Top Plan View (Full Engine Core, Magneto Blast Tubes, Oil Hoses, Mount Arch)"),
+            (ren / "open_bay_top.png", "Top Plan View (Full Engine Core, Oil Hoses, Mount Arch)"),
         ],
         args.out / "sheet_C_open_engine_bay.png",
     )
