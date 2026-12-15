@@ -64,6 +64,10 @@ from scripts.cad_component_exports import export_component, interferences, valid
 from scripts.geometry_cache import cached_parts  # noqa: E402
 
 STEM = "c172p_17274010"
+# GLB mesh settings for the Part 2 exports (mm, radians). The default 0.10 rad meshed each -8 oil cooler hose with
+# about 60,000 vertices and took the web GLB past its 8 MiB limit (issue #73); 0.2 mm / 0.2 rad sits in the range the
+# other review exports in scripts/ use. The STEP files are exact either way.
+PART2_MESH = {"linear_deflection": 0.2, "angular_deflection": 0.2}
 
 
 def _flatten_labeled(obj, fallback: str = "") -> list[bd.Solid]:
@@ -284,7 +288,7 @@ def main() -> int:
             ("ducting_cabin_heat", duc),
             ("plumbing_oil_fuel_controls", plm),
         ):
-            export_component(comp, out_dir, STEM, name)
+            export_component(comp, out_dir, STEM, name, **PART2_MESH)
             step_path = out_dir / f"{STEM}_{name}.step"
             glb_path = out_dir / f"{STEM}_{name}.glb"
             export_report[name] = {
@@ -302,7 +306,7 @@ def main() -> int:
             label="Cessna_172P_17274010_Part2_Exhaust_Ducting_Plumbing",
             children=[*exh_parts, *duc_parts, *plm_parts],
         )
-        export_component(combined, out_dir, STEM, "part2_exhaust_ducting_plumbing")
+        export_component(combined, out_dir, STEM, "part2_exhaust_ducting_plumbing", **PART2_MESH)
         comb_glb = out_dir / f"{STEM}_part2_exhaust_ducting_plumbing.glb"
         comb_step = out_dir / f"{STEM}_part2_exhaust_ducting_plumbing.step"
         export_report["part2_exhaust_ducting_plumbing"] = {
