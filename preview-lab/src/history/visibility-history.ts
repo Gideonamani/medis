@@ -80,10 +80,12 @@ export class VisibilityHistory {
   }
 
   /** Hide one or more engineering component IDs. */
-  hide(ids: string[], label?: string): boolean {
+  hide(ids: string[], label?: string, options?: { clearIsolation?: boolean }): boolean {
+    const clearIso = Boolean(options?.clearIsolation) && this.isolated !== null;
     const toAdd = ids.filter((id) => !this.hidden.has(id));
-    if (toAdd.length === 0) return false;
+    if (toAdd.length === 0 && !clearIso) return false;
     this.pushUndo(label ?? `Hide ${toAdd.length === 1 ? toAdd[0] : `${toAdd.length} parts`}`);
+    if (clearIso) this.isolated = null;
     for (const id of toAdd) {
       this.hidden.add(id);
       this.translucent.delete(id);
@@ -93,10 +95,12 @@ export class VisibilityHistory {
   }
 
   /** Restore one or more previously hidden component IDs. */
-  restore(ids: string[], label?: string): boolean {
+  restore(ids: string[], label?: string, options?: { clearIsolation?: boolean }): boolean {
+    const clearIso = Boolean(options?.clearIsolation) && this.isolated !== null;
     const toRemove = ids.filter((id) => this.hidden.has(id) || this.translucent.has(id));
-    if (toRemove.length === 0 && this.isolated === null) return false;
+    if (toRemove.length === 0 && !clearIso && this.isolated === null) return false;
     this.pushUndo(label ?? `Restore ${toRemove.length === 1 ? toRemove[0] : `${toRemove.length} parts`}`);
+    if (clearIso) this.isolated = null;
     for (const id of toRemove) {
       this.hidden.delete(id);
       this.translucent.delete(id);

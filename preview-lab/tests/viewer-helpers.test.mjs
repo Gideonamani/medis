@@ -5,6 +5,7 @@ import {
   clipTime,
   findCatalogueItem,
   motionsFor,
+  selectAllState,
   visibilityLabel,
 } from '../src/ui/viewer-helpers.ts';
 
@@ -65,4 +66,60 @@ test('a catalogue row must describe everything selected', () => {
   assert.equal(findCatalogueItem(figures, ['head1', 'seat1'], same), null);
   assert.equal(findCatalogueItem(figures, ['bolt'], same), null);
   assert.equal(findCatalogueItem(figures, [], same), null);
+});
+
+test('selectAllState computes checked, indeterminate, unchecked, and filtered labels', () => {
+  const hidden = new Set();
+  const isHidden = (id) => hidden.has(id);
+
+  // All visible -> checked
+  const allVis = selectAllState({
+    listedIds: ['a', 'b', 'c'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 3,
+    levelPlural: 'parts',
+  });
+  assert.equal(allVis.checked, true);
+  assert.equal(allVis.indeterminate, false);
+  assert.equal(allVis.label, 'All parts (3)');
+
+  // Some hidden -> indeterminate
+  hidden.add('b');
+  const mixed = selectAllState({
+    listedIds: ['a', 'b', 'c'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 3,
+    levelPlural: 'parts',
+  });
+  assert.equal(mixed.checked, false);
+  assert.equal(mixed.indeterminate, true);
+  assert.equal(mixed.label, 'All parts (1 hidden)');
+
+  // All hidden -> unchecked
+  hidden.add('a');
+  hidden.add('c');
+  const noneVis = selectAllState({
+    listedIds: ['a', 'b', 'c'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 3,
+    levelPlural: 'parts',
+  });
+  assert.equal(noneVis.checked, false);
+  assert.equal(noneVis.indeterminate, false);
+  assert.equal(noneVis.label, 'All parts (3 hidden)');
+
+  // Filtered subset -> scoped label
+  const filtered = selectAllState({
+    listedIds: ['a', 'b'],
+    isHidden: (id) => id === 'a',
+    filtered: true,
+    matchedGroups: 2,
+    levelPlural: 'parts',
+  });
+  assert.equal(filtered.checked, false);
+  assert.equal(filtered.indeterminate, true);
+  assert.equal(filtered.label, 'Show all matching (2) · 1 hidden');
 });

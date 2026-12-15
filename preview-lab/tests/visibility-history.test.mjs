@@ -77,3 +77,23 @@ test('restoreLastHidden leaves isolation and brings back a shared view at once',
   assert.equal(h.restoreLastHidden(), 'Hide');
   assert.equal(h.hiddenCount, 0);
 });
+
+test('bulk hide and restore with clearIsolation reverse in a single undo step', () => {
+  const h = new VisibilityHistory();
+  h.isolate(['crankshaft'], 'Isolate Crankshaft');
+
+  assert.equal(h.hide(['crankshaft', 'cowl', 'baffle'], 'Hide all parts', { clearIsolation: true }), true);
+  assert.equal(h.isolatedIds, null);
+  assert.equal(h.hiddenCount, 3);
+
+  // Single undo returns directly to the isolated state.
+  assert.equal(h.undo(), true);
+  assert.deepEqual(Array.from(h.isolatedIds ?? []), ['crankshaft']);
+  assert.equal(h.hiddenCount, 0);
+
+  // Restore with clearIsolation also reverses in one step.
+  assert.equal(h.restore(['cowl', 'baffle'], 'Show matching', { clearIsolation: true }), true);
+  assert.equal(h.isolatedIds, null);
+  assert.equal(h.undo(), true);
+  assert.deepEqual(Array.from(h.isolatedIds ?? []), ['crankshaft']);
+});
