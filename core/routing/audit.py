@@ -445,6 +445,9 @@ def split_context(groups: dict[str, Sequence[Any]], exhaust_keys: Sequence[str],
     `exhaust_gap` inside a lead's plug terminal zone. Leaving the exhaust out of `parts` would let a lead cut straight
     through a riser inside that zone, where neither rule would look."""
     parts = [(group, s.label or "unlabelled", s) for group, solids in groups.items() for s in solids]
-    hot = {s.label: sample_surface(s, step) for solids in groups.values() for s in solids
-           if any(k in (s.label or "") for k in exhaust_keys)}
-    return parts, hot
+    sampled: dict[str, list[np.ndarray]] = {}
+    for solids in groups.values():
+        for s in solids:
+            if any(k in (s.label or "") for k in exhaust_keys):
+                sampled.setdefault(s.label, []).append(sample_surface(s, step))  # solids sharing a label pool their points
+    return parts, {label: np.concatenate(chunks) for label, chunks in sampled.items()}
