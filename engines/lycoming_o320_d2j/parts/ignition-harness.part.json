@@ -8,8 +8,8 @@
     "Lycoming O-320-D2J"
   ],
   "requires": {
-    "o320-d2j-accessory-housing": "^1",
-    "o320-d2j-crankcase": "^1"
+    "o320-d2j-accessory-housing": "^2",
+    "o320-d2j-crankcase": "^2"
   },
   "consumes": {
     "o320-d2j-accessory-housing": [
@@ -19,9 +19,7 @@
     ],
     "o320-d2j-crankcase": [
       "harness_rail_clamp_L",
-      "harness_rail_clamp_R",
-      "harness_stay_L_lower",
-      "harness_stay_R_lower"
+      "harness_rail_clamp_R"
     ]
   }
 }

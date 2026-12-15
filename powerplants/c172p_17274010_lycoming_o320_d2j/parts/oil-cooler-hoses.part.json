@@ -9,7 +9,7 @@
     "Cessna 172P serial 17274010"
   ],
   "requires": {
-    "o320-d2j-accessory-housing": "^1",
+    "o320-d2j-accessory-housing": "^2",
     "c172p-oil-cooler-8406r": "^1"
   },
   "consumes": {

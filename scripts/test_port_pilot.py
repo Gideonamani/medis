@@ -59,7 +59,7 @@ class PortPilotTest(unittest.TestCase):
     def test_register_offset_reaches_every_consumer_value(self) -> None:
         base = P.magneto_mounts_yzc()
         base_shift = [P.register_shift(i) for i in (0, 1)]
-        base_feet = {t: P.harness_stay_foot(t) for t in ("R_lower", "L_lower")}
+        base_feet = {b: P.harness_clamp_anchor(f"rail_{b}").point for b in ("R", "L")}
         with P.port_params(magneto_register_offset=(1.5, 3.0)):
             moved = P.magneto_mounts_yzc()
             for (y0, z0, c0), (y1, z1, c1) in zip(base, moved, strict=True):
@@ -72,7 +72,7 @@ class PortPilotTest(unittest.TestCase):
                 self.assertAlmostEqual(dz - base_shift[i][1], 3.0, places=9)
             # The crankcase did not change, so its anchors stay put.
             for tag, foot in base_feet.items():
-                self.assertEqual(P.harness_stay_foot(tag), foot)
+                self.assertEqual(P.harness_clamp_anchor(f"rail_{tag}").point, foot)
         self.assertEqual(P.magneto_mounts_yzc(), base)  # the override is undone
 
     def test_no_consumer_reads_the_register_directly(self) -> None:

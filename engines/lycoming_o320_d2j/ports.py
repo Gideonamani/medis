@@ -1,6 +1,6 @@
 """O-320-D2J crankcase and accessory housing as port-publishing parts (plan item 9, the port pilot).
 
-The crankcase publishes the face the accessory housing bolts to and the anchors of the two lower harness stays. The
+The crankcase publishes the face the accessory housing bolts to and the anchors of the two lower harness rail clamps. The
 housing attaches to that face (`core.ports.mate`) and publishes the two magneto pads. Everything that sits on or aims
 at a magneto pad reads it here, instead of copying the register into its own file:
 
@@ -112,15 +112,17 @@ def params() -> PilotParams:
 # the four-wire clip is the crossover clamp that holds the four lower leads where they cross behind the magnetos, and
 # two of the two-wire clips hold each bank's pair of lower leads on the crankcase above the sump rail. Where they sit
 # is on the bag's line drawing, not available (`reconstructed`: the clearest spots on the parts, found on a 1.5 mm
-# clearance field of the C172P bay on 2026-12-15, at least 21 mm from every other part).
+# clearance field of the C172P bay on 2026-12-15). The crossover clamp stands down and aft from the bottom of the
+# housing's aft face, below the sump flange: higher up, the leads leaving it sideways run into the governor and fuel
+# pump pads (under 1 mm at the first spot tried), and here every lead has at least 8 mm as it leaves.
 # (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
-HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, 0.0, I.SUMP_FLANGE_Z + 24.0),
-                           (I.X_ACCESSORY_BACK - 11.4, 0.0, I.SUMP_FLANGE_Z + 24.0))
+HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, 0.0, I.SUMP_FLANGE_Z + 8.0),
+                           (I.X_ACCESSORY_BACK - 20.0, 0.0, I.SUMP_FLANGE_Z - 6.0))
 HARNESS_RAIL_CLAMPS = {
     "R": ((I.X_CRANKCASE_REAR + 64.4, -165.0, I.SUMP_FLANGE_Z + 32.4),
           (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),
     "L": ((I.X_CRANKCASE_REAR + 67.0, 150.0, I.SUMP_FLANGE_Z + 34.9),
-          (I.X_CRANKCASE_REAR + 71.0, 163.0, I.SUMP_FLANGE_Z + 29.0)),
+          (I.X_CRANKCASE_REAR + 71.0, 168.0, I.SUMP_FLANGE_Z + 29.0)),
 }
 
 
@@ -131,17 +133,11 @@ def _clock_axis(clock_deg: float) -> Vec3:
 
 
 def crankcase() -> Part:
-    """The crankcase halves: the accessory housing face and the lower harness stay anchors, in world coordinates."""
-    from engines.lycoming_o320_d2j import harness_routes as HR
-
+    """The crankcase halves: the accessory housing face, the sump rail and the lower harness rail clamp anchors, in world coordinates."""
     face = Frame((I.X_CRANKCASE_REAR, 0.0, 0.0), _AFT, _UP)
     # Local (u, v) of a port on this face is (world z, world y).
     bolts = BoltPattern(tuple((z, y) for y, z in I.ACCESSORY_CASE_BOLT_YZ), I.REAR_CASTING_BOLT_CLEARANCE)
     anchors = [
-        SurfaceAnchor(f"harness_stay_{tag}", foot, unit(sub(on_lead, foot)), "harness_routes CLIP_FEET (derived)")
-        for tag, ((_, _), on_lead, foot) in HR.CLIPS.items()
-    ]
-    anchors += [
         SurfaceAnchor(f"harness_rail_clamp_{bank}", foot, unit(sub(centre, foot)),
                       "HARNESS_RAIL_CLAMPS (reconstructed, issue #116)")
         for bank, (foot, centre) in HARNESS_RAIL_CLAMPS.items()
@@ -316,11 +312,6 @@ def clamp_standoff(name: str) -> float:
     return math.dist(foot, centre)
 
 
-def harness_stay_foot(tag: str) -> Vec3:
-    """Foot point of a lower harness stay on the crankcase (`R_lower` or `L_lower`), world mm."""
-    return crankcase().anchor(f"harness_stay_{tag}").point
-
-
 __all__ = [
     "CARB_STUD_OFFSETS_XY",
     "MAGNETO_PAD_STANDOFF",
@@ -331,7 +322,6 @@ __all__ = [
     "crankcase",
     "harness_clamp_anchor",
     "clamp_standoff",
-    "harness_stay_foot",
     "installed_housing",
     "installed_sump",
     "intake_outlet",

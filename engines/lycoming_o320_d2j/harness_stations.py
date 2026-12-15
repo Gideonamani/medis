@@ -5,7 +5,8 @@ Issue #116, section 1. Each station is worked out from its parent part's publish
 
   magneto_socket_<tag>   the harness plate outlet a lead leaves, straight aft (Slick 4371, `socket_center`)
   rear_crossover_clamp   LW-16266-25-50 four-wire clip on the accessory housing's aft face, under the magnetos:
-                         the four lower leads cross the engine through it, 1L, 2L, 3L, 4L from the top
+                         the four lower leads cross the engine through it, 1L, 3L, 2L, 4L from the top: each
+                         bank's pair side by side, as they leave it in their trunk to that bank's rail clamp
   rail_clamp_R / _L      LW-14060 two-wire clips on the crankcase above the sump rail: 1L over 3L on the right,
                          2L over 4L on the left, both running forward
   baffle_grommet_R / _L  the MS35489-18 grommet in each C172P rear vertical baffle: the bank's two upper leads, the
@@ -16,8 +17,7 @@ Issue #116, section 1. Each station is worked out from its parent part's publish
   lower_elbow_<n>        the corner of the lower plug's 90 degree terminal elbow, the lead arriving along its axis
 
 `lead_stations(number, upper)` lists a lead's stations in route order, each turned so its tangent is the direction
-that lead runs. The lower leads' crossover and rail clamps are where they will be clamped once the routes run clamp
-to clamp (section 3); today's routes do not pass them yet, and the harness audit lists that as a known failure.
+that lead runs. The routes (`harness_routes.py`) run straight through each station and from one to the next.
 
 Tags: `1U` is cylinder 1's upper lead, `3L` cylinder 3's lower lead.
 """
@@ -62,7 +62,7 @@ def rear_crossover_clamp() -> HarnessStation:
     # 2L and 4L the other way (`lead_stations` turns it for them).
     return HarnessStation(
         "rear_crossover_clamp", "clamp", "o320-d2j-accessory-housing", _clamp_centre("crossover"), _STBD,
-        _UP, bundle_slots(("1L", "2L", "3L", "4L"), HR.LEAD_PITCH), hardware="LW-16266-25-50 four-wire clip",
+        _UP, bundle_slots(("1L", "3L", "2L", "4L"), HR.LEAD_PITCH), hardware="LW-16266-25-50 four-wire clip",
         evidence="reconstructed", source="ports.HARNESS_CROSSOVER_CLAMP; bag 01P19762-1-43 (PC-O-320-D2J Fig. 21)")
 
 
@@ -134,7 +134,6 @@ def _square(a):
 
 def lead_stations(number: int, upper: bool) -> list[HarnessStation]:
     """A lead's stations in route order, magneto socket first, each turned to the direction this lead runs."""
-    t = tag(number, upper)
     if upper:
         clip = next((c for c, (cyl, _) in HR.ROCKER_CLIPS.items() if cyl == number), None)
         mid = [baffle_grommet(bank_of(number))] + ([rocker_clip(clip)] if clip else [])

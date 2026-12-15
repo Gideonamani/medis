@@ -43,7 +43,8 @@ class D2JStationTest(unittest.TestCase):
         self.assertEqual(set(HS.rail_clamp("R").slots), {"1L", "3L"})
         self.assertEqual(set(HS.rail_clamp("L").slots), {"2L", "4L"})
         cross = HS.rear_crossover_clamp().slots
-        self.assertEqual(sorted(cross, key=cross.get, reverse=True), ["1L", "2L", "3L", "4L"])  # top to bottom
+        # top to bottom: each bank's pair side by side, as the pair leaves the clamp together in its trunk
+        self.assertEqual(sorted(cross, key=cross.get, reverse=True), ["1L", "3L", "2L", "4L"])
 
     def test_clamps_sit_on_their_parts(self):
         for name, st in (("crossover", HS.rear_crossover_clamp()), ("rail_R", HS.rail_clamp("R")),

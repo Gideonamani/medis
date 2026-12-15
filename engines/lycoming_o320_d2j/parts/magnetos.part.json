@@ -9,7 +9,7 @@
     "Lycoming O-320-D2J"
   ],
   "requires": {
-    "o320-d2j-accessory-housing": "^1"
+    "o320-d2j-accessory-housing": "^2"
   },
   "consumes": {
     "o320-d2j-accessory-housing": [
