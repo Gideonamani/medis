@@ -79,11 +79,26 @@ export class VisibilityHistory {
     return this.undoStack;
   }
 
-  /** Hide one or more engineering component IDs. */
-  hide(ids: string[], label?: string): boolean {
+  /**
+   * Hide one or more engineering component IDs.
+   * When `materializeIsolationFrom` is provided and isolation is active, all non-isolated IDs are
+   * first materialized into `hidden` and isolation is cleared in the same undoable step so hiding
+   * a subset never unexpectedly reveals non-isolated parts.
+   */
+  hide(ids: string[], label?: string, options?: { materializeIsolationFrom?: Iterable<string> }): boolean {
+    const materializeFrom = this.isolated !== null ? options?.materializeIsolationFrom : undefined;
     const toAdd = ids.filter((id) => !this.hidden.has(id));
-    if (toAdd.length === 0) return false;
+    if (toAdd.length === 0 && !materializeFrom) return false;
     this.pushUndo(label ?? `Hide ${toAdd.length === 1 ? toAdd[0] : `${toAdd.length} parts`}`);
+    if (materializeFrom && this.isolated !== null) {
+      for (const id of materializeFrom) {
+        if (!this.isolated.has(id)) {
+          this.hidden.add(id);
+          this.translucent.delete(id);
+        }
+      }
+      this.isolated = null;
+    }
     for (const id of toAdd) {
       this.hidden.add(id);
       this.translucent.delete(id);
@@ -92,11 +107,27 @@ export class VisibilityHistory {
     return true;
   }
 
-  /** Restore one or more previously hidden component IDs. */
-  restore(ids: string[], label?: string): boolean {
-    const toRemove = ids.filter((id) => this.hidden.has(id) || this.translucent.has(id));
-    if (toRemove.length === 0 && this.isolated === null) return false;
+  /**
+   * Restore one or more previously hidden component IDs.
+   * When `materializeIsolationFrom` is provided and isolation is active, non-isolated IDs stay
+   * hidden (materialized into `hidden`) while only `ids` are revealed, in one undoable step.
+   */
+  restore(ids: string[], label?: string, options?: { materializeIsolationFrom?: Iterable<string> }): boolean {
+    const materializeFrom = this.isolated !== null ? options?.materializeIsolationFrom : undefined;
+    const toRemove = ids.filter(
+      (id) => this.hidden.has(id) || this.translucent.has(id) || (this.isolated !== null && !this.isolated.has(id))
+    );
+    if (toRemove.length === 0 && !materializeFrom) return false;
     this.pushUndo(label ?? `Restore ${toRemove.length === 1 ? toRemove[0] : `${toRemove.length} parts`}`);
+    if (materializeFrom && this.isolated !== null) {
+      for (const id of materializeFrom) {
+        if (!this.isolated.has(id)) {
+          this.hidden.add(id);
+          this.translucent.delete(id);
+        }
+      }
+      this.isolated = null;
+    }
     for (const id of toRemove) {
       this.hidden.delete(id);
       this.translucent.delete(id);

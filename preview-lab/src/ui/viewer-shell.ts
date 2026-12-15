@@ -14,7 +14,11 @@ import {
   buildEngineeringHierarchy,
   resolveSelectionTargetIds,
 } from '../selection/hierarchy-resolver.ts';
-import { SelectionVisualManager } from '../selection/selection-manager.ts';
+import {
+  DARK_LINES_PALETTE,
+  LIGHT_LINES_PALETTE,
+  SelectionVisualManager,
+} from '../selection/selection-manager.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
@@ -27,8 +31,17 @@ import { icons } from './icons.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
-import { focusMode, setFocusMode, setShowFloorGrid, setShowTriad, showFloorGrid, showTriad } from './preferences.ts';
-import { isDarkTheme, THEME_EVENT } from './theme.ts';
+import {
+  focusMode,
+  selectionDetails,
+  setFocusMode,
+  setSelectionDetails,
+  setShowFloorGrid,
+  setShowTriad,
+  showFloorGrid,
+  showTriad,
+} from './preferences.ts';
+import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
   clipProgress,
@@ -36,6 +49,7 @@ import {
   findCatalogueItem,
   motionsFor,
   patchList,
+  selectAllState,
   visibilityLabel,
   type Motion,
 } from './viewer-helpers.ts';
@@ -111,6 +125,8 @@ export class ViewerShell {
   private hierarchy: EngineeringHierarchy | null = null;
 
   private selectedAnchorPartId: string | null = null;
+  /** On-demand part details override when Selection Details preference is off. */
+  private partDetailsForced = false;
   private selectionLevel: SelectionLevel = 'part';
   private listLevel: SelectionLevel = 'system';
   private vizMode: VisualizationMode = 'solid';
@@ -141,7 +157,11 @@ export class ViewerShell {
   private readonly fullscreenHandler = () => {
     if (!document.fullscreenElement) this.setImmersive(false);
   };
-  private readonly themeHandler = () => this.sceneManager?.setBackgroundTheme(isDarkTheme());
+  private readonly themeHandler = () => {
+    this.sceneManager?.setBackgroundTheme(isDarkTheme());
+    this.syncLinesPalette();
+    if (this.vizMode === 'lines') this.sceneManager?.requestRender();
+  };
   private readonly layoutHandler = () => {
     this.partsOpen = this.wide.matches;
     this.motionsOpen = false;
@@ -405,7 +425,9 @@ export class ViewerShell {
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
+      this.syncLinesPalette();
       this.visualManager.setVisualizationMode(state.vizMode);
+      this.sceneManager.setRefinerSuspended(state.vizMode === 'lines');
     }
 
     const validPart = (id: string) => this.hierarchy!.parts.has(id);
@@ -513,6 +535,7 @@ export class ViewerShell {
   /** `sync: false` highlights the part but leaves the controls as they are for now. */
   private selectPartById(partId: string | null, sync = true): void {
     this.selectedAnchorPartId = partId;
+    this.partDetailsForced = false;
     if (!partId || !this.hierarchy) {
       // Nothing left to move to.
       this.sceneManager?.cancelFocus();
@@ -549,7 +572,7 @@ export class ViewerShell {
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        this.setImmersive(false);
+        if (selectionDetails()) this.setImmersive(false);
         this.syncChrome();
         // Not before: a view that moves on the first tap would carry the part from under a second.
         this.followSelection(true);
@@ -630,6 +653,7 @@ export class ViewerShell {
         hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
       },
       {
+        onDetails: () => this.openSelectionDetails(),
         onHide: () => this.hideSelection(),
         onIsolate: () => this.isolateSelection(),
         onToggleTranslucent: () => {
@@ -641,6 +665,15 @@ export class ViewerShell {
         onClose: () => {},
       }
     );
+  }
+
+  private openSelectionDetails(): void {
+    if (!this.getActiveSelectionTarget()) return;
+    this.partDetailsForced = true;
+    this.sectionOpen = false;
+    if (!this.wide.matches) this.partsOpen = false;
+    this.setImmersive(false);
+    this.syncChrome();
   }
 
   private hideSelection(): void {
@@ -722,9 +755,20 @@ export class ViewerShell {
     this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
   }
 
+  private syncLinesPalette(): void {
+    const dark = isDarkTheme();
+    const fill = dark ? themeColor('surface-base', 0x0f172a).getHex() : 0xf8fafc;
+    this.visualManager.setLinesPalette(
+      dark ? { ...DARK_LINES_PALETTE, fill } : { ...LIGHT_LINES_PALETTE, fill }
+    );
+  }
+
   private setVizMode(mode: VisualizationMode): void {
     this.vizMode = mode;
+    this.syncLinesPalette();
     this.visualManager.setVisualizationMode(mode);
+    // Suspend temporal still-refinement jitter in Lines mode so 1px feature edges stay crisp.
+    this.sceneManager?.setRefinerSuspended(mode === 'lines');
     this.sceneManager?.requestRender();
     this.syncChrome();
   }
@@ -916,6 +960,12 @@ export class ViewerShell {
         this.syncChrome();
       }
     });
+    this.root.addEventListener('change', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.matches('[data-select-all]')) {
+        this.toggleAllListed();
+      }
+    });
   }
 
   private bindKeyboardShortcuts(): void {
@@ -967,10 +1017,11 @@ export class ViewerShell {
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
     const selected = this.getActiveSelectionTarget() !== null;
+    const showDetails = selected && (selectionDetails() || this.partDetailsForced);
 
     if (wide) {
       this.showPanel(left, this.partsOpen ? 'parts' : null);
-      this.showPanel(right, this.sectionOpen ? 'section' : selected ? 'part' : null);
+      this.showPanel(right, this.sectionOpen ? 'section' : showDetails ? 'part' : null);
       this.renderDock(bottom);
     } else {
       this.showPanel(left, null);
@@ -979,7 +1030,7 @@ export class ViewerShell {
         ? 'section'
         : this.partsOpen
           ? 'parts'
-          : selected
+          : showDetails
             ? 'part'
             : null;
       this.renderBottom(bottom, panel);
@@ -1156,6 +1207,10 @@ export class ViewerShell {
           <div class="v-segmented" role="group" aria-label="Group parts by">
             ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
+          <label class="v-select-all" data-select-all-row hidden>
+            <input type="checkbox" data-select-all="1" />
+            <span data-select-all-label></span>
+          </label>
           <div class="v-panel-scroll"><ul class="v-list"></ul></div>
         </div>
       `;
@@ -1169,34 +1224,40 @@ export class ViewerShell {
       .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
 
-    const query = this.partSearch.trim().toLowerCase();
-    const matches = (group: PartGroup) =>
-      !query ||
-      group.label.toLowerCase().includes(query) ||
-      group.ids.some((id) => {
-        const part = this.hierarchy!.parts.get(id);
-        return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
-      });
+    const filteredGroups = this.filteredPartGroups();
+    const allListedIds = filteredGroups.flatMap((group) => group.ids);
+    const selectAll = selectAllState({
+      listedIds: allListedIds,
+      isHidden: (id) => this.isPartHidden(id),
+      filtered: this.partSearch.trim().length > 0,
+      matchedGroups: filteredGroups.length,
+    });
+    const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
+    const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
+    const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
+    selectAllRow.hidden = filteredGroups.length === 0;
+    selectAllBox.checked = selectAll.checked;
+    selectAllBox.indeterminate = selectAll.indeterminate;
+    selectAllLabel.textContent = selectAll.label;
+
     const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
-    const rows = this.partGroups()
-      .filter(matches)
-      .map((group) => {
-        const hidden = group.ids.every((id) => this.history.hiddenIds.has(id));
-        const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
-        const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
-          .filter(Boolean)
-          .join(' · ');
-        const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
-        return `
-          <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
-            <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
-              <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
-            </button>
-            <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
-              ${hidden ? icons.eyeOff(20) : icons.eye(20)}
-            </button>
-          </li>`;
-      });
+    const rows = filteredGroups.map((group) => {
+      const hidden = group.ids.every((id) => this.isPartHidden(id));
+      const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
+      const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
+        .filter(Boolean)
+        .join(' · ');
+      const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
+      return `
+        <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
+          <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
+            <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+          </button>
+          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
+            ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+          </button>
+        </li>`;
+    });
 
     patchList(
       container.querySelector<HTMLElement>('.v-list')!,
@@ -1204,11 +1265,50 @@ export class ViewerShell {
     );
   }
 
+  private isPartHidden(id: string): boolean {
+    return (
+      this.history.hiddenIds.has(id) ||
+      (this.history.isolatedIds !== null && !this.history.isolatedIds.has(id))
+    );
+  }
+
+  private filteredPartGroups(): PartGroup[] {
+    const query = this.partSearch.trim().toLowerCase();
+    const matches = (group: PartGroup) =>
+      !query ||
+      group.label.toLowerCase().includes(query) ||
+      group.ids.some((id) => {
+        const part = this.hierarchy?.parts.get(id);
+        return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
+      });
+    return this.partGroups().filter(matches);
+  }
+
+  private toggleAllListed(): void {
+    const groups = this.filteredPartGroups();
+    const allListedIds = Array.from(new Set(groups.flatMap((group) => group.ids)));
+    if (allListedIds.length === 0) return;
+
+    const query = this.partSearch.trim();
+    const anyVisible = allListedIds.some((id) => !this.isPartHidden(id));
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+
+    if (anyVisible) {
+      const label = query ? `Hide ${allListedIds.length} matching` : 'Hide all parts';
+      this.history.hide(allListedIds, label, { materializeIsolationFrom });
+    } else {
+      const label = query ? `Show ${allListedIds.length} matching` : 'Show all parts';
+      this.history.restore(allListedIds, label, { materializeIsolationFrom });
+    }
+  }
+
   private pickGroup(key: string): void {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
-    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`);
+    if (group.ids.every((id) => this.isPartHidden(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`, {
+        materializeIsolationFrom: this.hierarchy?.parts.keys(),
+      });
     }
     this.selectionLevel = this.listLevel;
     if (!this.wide.matches) this.partsOpen = false;
@@ -1219,10 +1319,11 @@ export class ViewerShell {
   private toggleGroup(key: string): void {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
-    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`);
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+    if (group.ids.every((id) => this.isPartHidden(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`, { materializeIsolationFrom });
     } else {
-      this.history.hide(group.ids, `Hide ${group.label}`);
+      this.history.hide(group.ids, `Hide ${group.label}`, { materializeIsolationFrom });
     }
   }
 
@@ -1375,6 +1476,7 @@ export class ViewerShell {
       triad: showTriad(),
       floor: showFloorGrid(),
       focus: focusMode(),
+      selectionDetails: selectionDetails(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1395,6 +1497,11 @@ export class ViewerShell {
         this.syncTriad();
       },
       onFocus: (on) => this.changeFocusMode(on),
+      onSelectionDetails: (on) => {
+        setSelectionDetails(on);
+        if (!on) this.partDetailsForced = false;
+        this.syncChrome();
+      },
       onFloor: (on) => {
         setShowFloorGrid(on);
         this.sceneManager?.setFloorGridVisible(on);
