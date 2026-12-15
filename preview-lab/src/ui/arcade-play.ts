@@ -39,6 +39,9 @@ export interface ArcadePlayOptions {
   onExit: () => void;
 }
 
+/** How long the view takes to swing round to an answer. */
+const REVEAL_GLIDE_MS = 1100;
+
 interface Target {
   part: ArcadePart;
   /** Ids of the model's parts that count as this answer. */
@@ -198,7 +201,7 @@ export class ArcadePlay {
   }
 
   /** Looks at `target` from `direction`, far enough for a sphere of `radius` to fit the stage. */
-  private look(target: THREE.Vector3, direction: THREE.Vector3, radius: number, animate: boolean): void {
+  private look(target: THREE.Vector3, direction: THREE.Vector3, radius: number, glide: boolean): void {
     const stage = this.el('.quiz-canvas');
     const aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
     // The camera's vertical angle is 38°; a tall stage is narrower than that across.
@@ -207,7 +210,8 @@ export class ArcadePlay {
     this.sceneManager?.setCameraPose(
       target.clone().addScaledVector(direction.clone().normalize(), distance),
       target,
-      animate
+      glide,
+      glide ? REVEAL_GLIDE_MS : undefined
     );
   }
 
@@ -264,7 +268,8 @@ export class ArcadePlay {
       outward.normalize().add(new THREE.Vector3(0, 0.45, 0));
     }
     this.focused = true;
-    this.look(sphere.center, outward, Math.max(sphere.radius * 1.25, this.radius * 0.55), true);
+    // Close enough to pick the part out, far enough to see where it sits.
+    this.look(sphere.center, outward, Math.max(sphere.radius * 1.6, this.radius * 0.72), true);
   }
 
   private startQuestion(): void {
@@ -469,6 +474,8 @@ export class ArcadePlay {
       <p class="quiz-answer">${escapeHtml(target.part.job)}</p>
       <p class="quiz-note">${escapeHtml(target.part.hint)}</p>
       <button class="button-primary" data-do="results">Back to results</button>`;
+    // Start from the whole engine, so showing an answer is always the same move in.
+    this.resetView();
     this.highlight(target.partIds, true);
   }
 

@@ -1,7 +1,7 @@
 import type { DevelopmentStatus, ModelCategory, PreviewModelEntry } from '../types/registry.ts';
 
 const KIND: Record<ModelCategory, string> = {
-  'Powerplant Installation': 'Installation',
+  'Powerplant Installation': 'Powerplant',
   'Piston Engine': 'Engine',
   Subassembly: 'Subassembly',
   'Accessory Component': 'Cutaway',

@@ -1,4 +1,5 @@
-import { mouseArt, touchArt } from './gesture-art.ts';
+import { mouseArt, touchArt, touchpadArt } from './gesture-art.ts';
+import { inputTracker, type InputKind } from './input-kind.ts';
 import { openSheet } from './sheet.ts';
 
 /** v2: the taps changed, so people who saw the first guide are shown this one once. */
@@ -29,6 +30,23 @@ const MOUSE: Card[] = [
   [mouseArt.options, 'Options', 'Right-click'],
 ];
 
+const TOUCHPAD: Card[] = [
+  [touchpadArt.rotate, 'Rotate', 'Click and drag'],
+  [touchpadArt.zoom, 'Zoom', 'Scroll with two fingers, or pinch'],
+  [touchpadArt.pan, 'Pan', 'Shift and drag'],
+  [touchpadArt.select, 'Select', 'Click a part'],
+  [touchpadArt.hide, 'Hide', 'Double-click a part'],
+  [touchpadArt.restore, 'Bring back', 'Double-click empty space'],
+  [touchpadArt.clear, 'Clear the screen', 'Click empty space'],
+  [touchpadArt.options, 'Options', 'Click with two fingers'],
+];
+
+const TABS: Array<{ id: InputKind; label: string; cards: Card[] }> = [
+  { id: 'touch', label: 'Touchscreen', cards: TOUCH },
+  { id: 'mouse', label: 'Mouse', cards: MOUSE },
+  { id: 'touchpad', label: 'Touchpad', cards: TOUCHPAD },
+];
+
 const KEYS: Array<[string, string]> = [
   ['F', 'Full screen'],
   ['C', 'Focus'],
@@ -53,20 +71,31 @@ export function markGestureGuideSeen(): void {
 }
 
 export function showGestureGuide(): void {
-  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const start = inputTracker.current(coarse);
   const { body } = openSheet('How to move around', markGestureGuideSeen);
   body.innerHTML = `
-    <ul class="guide-grid">
-      ${(touch ? TOUCH : MOUSE)
-        .map(([art, what, how]) => `<li>${art}<strong>${what}</strong><small>${how}</small></li>`)
-        .join('')}
-    </ul>
-    ${
-      touch
-        ? ''
-        : `<p class="guide-keys">${KEYS.map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join('')}</p>`
-    }
+    <div class="v-segmented" role="group" aria-label="What you are using">
+      ${TABS.map((t) => `<button data-tab="${t.id}" aria-pressed="${t.id === start}">${t.label}</button>`).join('')}
+    </div>
+    <ul class="guide-grid"></ul>
+    <p class="guide-keys">${KEYS.map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join('')}</p>
     <p class="fine-print">Hiding parts is for looking inside. It is not an approved disassembly procedure.</p>
     <button class="button-primary sheet-action" data-close="1">Got it</button>
   `;
+  const show = (id: InputKind) => {
+    body.querySelector('.guide-grid')!.innerHTML = TABS.find((t) => t.id === id)!
+      .cards.map(([art, what, how]) => `<li>${art}<strong>${what}</strong><small>${how}</small></li>`)
+      .join('');
+    // The keys are for whoever has a keyboard in reach.
+    body.querySelector<HTMLElement>('.guide-keys')!.hidden = id === 'touch';
+    body
+      .querySelectorAll<HTMLElement>('[data-tab]')
+      .forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.tab === id)));
+  };
+  body.addEventListener('click', (event) => {
+    const tab = (event.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+    if (tab) show(tab.dataset.tab as InputKind);
+  });
+  show(start);
 }

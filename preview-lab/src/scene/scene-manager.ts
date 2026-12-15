@@ -13,6 +13,7 @@ import { runBenchmark, type BenchMotion, type BenchResult, type MotionRole } fro
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { FrameLoop } from '../perf/frame-loop.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
+import { easeInOut, orbitBetween } from './camera-glide.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
 import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
 import { reduceMotion } from '../ui/preferences.ts';
@@ -34,6 +35,8 @@ interface CameraTransition {
   endZoom?: number;
   startTime: number;
   durationMs: number;
+  /** Go round the model, slow at both ends, instead of straight across. */
+  glide?: boolean;
 }
 
 function detectQualityTier(stable = false): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
@@ -94,6 +97,7 @@ export class SceneManager {
   private sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
   private sectionState: SectionPlaneState = { axis: 'none', position: 0, inverted: false };
   private gridHelper: THREE.GridHelper | null = null;
+  private floorGridWanted = true;
 
   readonly flags: RenderFlags = currentRenderFlags();
   private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
@@ -196,6 +200,10 @@ export class SceneManager {
     this.controls.addEventListener('change', () => {
       this.requestRender();
     });
+    // Taking hold of the view ends any move in progress.
+    this.controls.addEventListener('start', () => {
+      this.transition = null;
+    });
     this.controls.addEventListener('end', () => {
       this.options.onCameraSettled?.();
     });
@@ -244,7 +252,9 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** Holds for the models loaded afterwards too. */
   setFloorGridVisible(visible: boolean): void {
+    this.floorGridWanted = visible;
     if (this.gridHelper) {
       this.gridHelper.visible = visible;
     }
@@ -456,7 +466,8 @@ export class SceneManager {
     this.setCameraPose(pos, sphere.center, animate);
   }
 
-  setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false): void {
+  /** `glideMs` asks for a slower move of that length, going round the model. */
+  setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false, glideMs?: number): void {
     if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(pos);
@@ -475,7 +486,8 @@ export class SceneManager {
       startTarget: this.controls.target.clone(),
       endTarget: target.clone(),
       startTime: performance.now(),
-      durationMs: 360,
+      durationMs: glideMs ?? 360,
+      glide: glideMs !== undefined,
     };
     this.requestRender();
   }
@@ -875,10 +887,22 @@ export class SceneManager {
 
     // 1. Camera transition interpolation.
     if (this.transition) {
-      const t = Math.min(1, (now - this.transition.startTime) / this.transition.durationMs);
-      const eased = 1 - Math.pow(1 - t, 3);
-      this.activeCamera.position.lerpVectors(this.transition.startPos, this.transition.endPos, eased);
-      this.controls.target.lerpVectors(this.transition.startTarget, this.transition.endTarget, eased);
+      // The frame's clock can read a little earlier than the one that started the move.
+      const t = Math.min(1, Math.max(0, (now - this.transition.startTime) / this.transition.durationMs));
+      const { startPos, endPos, startTarget, endTarget, glide } = this.transition;
+      const eased = glide ? easeInOut(t) : 1 - Math.pow(1 - t, 3);
+      if (glide) {
+        orbitBetween(
+          { position: startPos, target: startTarget },
+          { position: endPos, target: endTarget },
+          eased,
+          this.activeCamera.position,
+          this.controls.target
+        );
+      } else {
+        this.activeCamera.position.lerpVectors(startPos, endPos, eased);
+        this.controls.target.lerpVectors(startTarget, endTarget, eased);
+      }
       if (this.projection === 'orthographic') {
         this.syncOrthoFrustumToDistance(this.activeCamera.position.distanceTo(this.controls.target));
         if (this.transition.startZoom !== undefined && this.transition.endZoom !== undefined) {
@@ -1023,6 +1047,7 @@ export class SceneManager {
       this.modelCenter.z
     );
     this.gridHelper = grid;
+    grid.visible = this.floorGridWanted;
     this.scene.add(grid);
   }
 

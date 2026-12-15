@@ -42,6 +42,7 @@ export function openViewSheet(options: {
   canIsolate: boolean;
   fullscreen: boolean;
   triad: boolean;
+  floor: boolean;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -52,6 +53,7 @@ export function openViewSheet(options: {
   onStats: () => void;
   onFullscreen: () => void;
   onTriad: (on: boolean) => void;
+  onFloor: (on: boolean) => void;
 }): void {
   const { body, close } = openSheet('View');
   const canToggleIsolate = options.canIsolate || options.isolated;
@@ -64,6 +66,7 @@ export function openViewSheet(options: {
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
+      ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
       ${toggle('section', 'Section cut', 'Slice the model along one axis', options.sectionOn)}
       ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Tap a part first', options.isolated, !canToggleIsolate)}
       ${row('reset', icons.reset(22), 'Reset view')}
@@ -93,6 +96,7 @@ export function openViewSheet(options: {
     else if (action === 'stats') options.onStats();
     else if (action === 'fullscreen') options.onFullscreen();
     else if (action === 'triad') options.onTriad(!checked);
+    else if (action === 'floor') options.onFloor(!checked);
   });
 }
 
