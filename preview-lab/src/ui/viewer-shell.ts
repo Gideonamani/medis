@@ -14,7 +14,11 @@ import {
   buildEngineeringHierarchy,
   resolveSelectionTargetIds,
 } from '../selection/hierarchy-resolver.ts';
-import { SelectionVisualManager } from '../selection/selection-manager.ts';
+import {
+  DARK_LINES_PALETTE,
+  LIGHT_LINES_PALETTE,
+  SelectionVisualManager,
+} from '../selection/selection-manager.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
@@ -37,7 +41,7 @@ import {
   showFloorGrid,
   showTriad,
 } from './preferences.ts';
-import { isDarkTheme, THEME_EVENT } from './theme.ts';
+import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
   clipProgress,
@@ -152,7 +156,11 @@ export class ViewerShell {
   private readonly fullscreenHandler = () => {
     if (!document.fullscreenElement) this.setImmersive(false);
   };
-  private readonly themeHandler = () => this.sceneManager?.setBackgroundTheme(isDarkTheme());
+  private readonly themeHandler = () => {
+    this.sceneManager?.setBackgroundTheme(isDarkTheme());
+    this.syncLinesPalette();
+    if (this.vizMode === 'lines') this.sceneManager?.requestRender();
+  };
   private readonly layoutHandler = () => {
     this.partsOpen = this.wide.matches;
     this.motionsOpen = false;
@@ -416,7 +424,9 @@ export class ViewerShell {
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
+      this.syncLinesPalette();
       this.visualManager.setVisualizationMode(state.vizMode);
+      this.sceneManager.setRefinerSuspended(state.vizMode === 'lines');
     }
 
     const validPart = (id: string) => this.hierarchy!.parts.has(id);
@@ -744,9 +754,20 @@ export class ViewerShell {
     this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
   }
 
+  private syncLinesPalette(): void {
+    const dark = isDarkTheme();
+    const fill = dark ? themeColor('surface-base', 0x0f172a).getHex() : 0xf8fafc;
+    this.visualManager.setLinesPalette(
+      dark ? { ...DARK_LINES_PALETTE, fill } : { ...LIGHT_LINES_PALETTE, fill }
+    );
+  }
+
   private setVizMode(mode: VisualizationMode): void {
     this.vizMode = mode;
+    this.syncLinesPalette();
     this.visualManager.setVisualizationMode(mode);
+    // Suspend temporal still-refinement jitter in Lines mode so 1px feature edges stay crisp.
+    this.sceneManager?.setRefinerSuspended(mode === 'lines');
     this.sceneManager?.requestRender();
     this.syncChrome();
   }

@@ -3,7 +3,6 @@ import type {
   SceneStateV1,
   SectionAxis,
   SelectionLevel,
-  VisualizationMode,
 } from '../types/scene-state.ts';
 
 function roundSig(n: number, digits = 5): number {
@@ -174,8 +173,10 @@ export function deserializeSceneStateFromParams(
   }
 
   const viz = params.get('viz');
-  if (viz === 'solid' || viz === 'xray' || viz === 'wireframe') {
-    state.vizMode = viz as VisualizationMode;
+  if (viz === 'solid' || viz === 'xray' || viz === 'lines') {
+    state.vizMode = viz;
+  } else if (viz === 'wireframe') {
+    state.vizMode = 'lines';
   }
 
   const secRaw = params.get('sec');

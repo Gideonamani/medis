@@ -59,3 +59,19 @@ test('ignores malformed or unsupported version parameters gracefully', () => {
   assert.equal(partial.vizMode, undefined);
   assert.equal(partial.section, undefined);
 });
+
+test('supports viz=lines and maps legacy viz=wireframe URLs to lines', () => {
+  const lines = deserializeSceneStateFromParams('m1', new URLSearchParams('v=1&viz=lines'));
+  assert.equal(lines?.vizMode, 'lines');
+
+  const legacy = deserializeSceneStateFromParams('m1', new URLSearchParams('v=1&viz=wireframe'));
+  assert.equal(legacy?.vizMode, 'lines');
+
+  const params = serializeSceneStateToParams({
+    schema: 'medis.scene-state/v1',
+    v: 1,
+    model: 'm1',
+    vizMode: 'lines',
+  });
+  assert.equal(params.get('viz'), 'lines');
+});
