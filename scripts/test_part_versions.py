@@ -114,22 +114,23 @@ class Repository(unittest.TestCase):
         from engines.lycoming_o320_d2j import ports as P
 
         records = R.discover(REPO)
+        housing = next(r for r in records if r.name == "o320-d2j-accessory-housing")
+        bumped = f"{int(housing.data['version'].split('.')[0]) + 1}.0.0"
         with P.port_params(magneto_register_offset=(0.0, 3.0)):
             problems, _ = C.check(records, base=None)
             self.assertTrue(any("o320-d2j-accessory-housing changed or removed port:magneto_pad_left" in p
-                                and "Bump to 2.0.0" in p for p in problems), problems)
-            housing = next(r for r in records if r.name == "o320-d2j-accessory-housing")
+                                and f"Bump to {bumped}" in p for p in problems), problems)
             icd = P.accessory_housing().icd()
             new, new_map = R.interface_hash(icd), R.interface_map(icd)
-            housing.data.update(version="2.0.0", interface_hash=new, interfaces=new_map)
+            housing.data.update(version=bumped, interface_hash=new, interfaces=new_map)
             housing.data["history"] = housing.data["history"] + [
-                {"version": "2.0.0", "interface_hash": new, "interfaces": new_map}]
+                {"version": bumped, "interface_hash": new, "interfaces": new_map}]
             problems, _ = C.check(records, base=None)
         stale = sorted(p.split(":")[0] for p in problems)
-        # Every record that requires the housing ^1 (magnetos, harness, sump, cooler hoses) is now stale.
+        # Every record that requires the housing's current major (magnetos, harness, sump, cooler hoses) is now stale.
         self.assertEqual(len(stale), len(R.consumers_of(records, "o320-d2j-accessory-housing")), problems)
         self.assertGreaterEqual(len(stale), 2, problems)
-        self.assertTrue(all("now 2.0.0" in p for p in problems), problems)
+        self.assertTrue(all(f"now {bumped}" in p for p in problems), problems)
 
     def test_malformed_records_are_reported_not_crashed_on(self):
         records = R.discover(REPO)
