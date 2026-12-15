@@ -13,6 +13,16 @@ test('the Arcade model is published', () => {
 });
 
 const file = new URL(`../public/assets/models/${entry?.asset.file}`, import.meta.url);
+// Where the models have just been fetched (CI), a missing file is a failure, never a skip.
+const required = process.env.MEDIS_REQUIRE_MODELS === '1';
+
+test(
+  'the published Arcade model has been downloaded',
+  { skip: !required && 'only required where the models are fetched (MEDIS_REQUIRE_MODELS=1)' },
+  () => {
+    assert.ok(existsSync(file), `${entry?.asset.file} is missing: the asset fetch did not bring it`);
+  }
+);
 
 /** The node tree of a .glb, from its JSON chunk. */
 function readGltf(url) {
@@ -22,7 +32,7 @@ function readGltf(url) {
 
 test(
   'every Arcade question still finds its part in the published model',
-  { skip: !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+  { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
   () => {
     const gltf = readGltf(file);
     const found = new Set();
