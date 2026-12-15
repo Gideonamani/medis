@@ -40,8 +40,12 @@ def interferences(pairs):
     return {"pairs_tested": tested, "overlaps_mm3": hits}
 
 
-def export_component(model, directory, stem, name):
-    """Export STEP and GLB, check their parts, and return the reopened STEP."""
+def export_component(model, directory, stem, name, *, linear_deflection=.08, angular_deflection=.10):
+    """Export STEP and GLB, check their parts, and return the reopened STEP.
+
+    The two deflections set how finely the GLB is meshed (mm and radians). The defaults are the fine
+    settings every caller used before; a large assembly bound for the web viewer can pass coarser ones.
+    """
     parts = model.children
     labels = validate_parts(parts)
     step = directory / f"{stem}_{name}.step"
@@ -59,7 +63,8 @@ def export_component(model, directory, stem, name):
         leaf.label, leaf.color = part.label, part.color
         meshes.append(leaf)
     mesh_model = bd.Compound(label=model.label, children=meshes)
-    assert bd.export_gltf(mesh_model, glb, binary=True, linear_deflection=.08, angular_deflection=.10)
+    assert bd.export_gltf(mesh_model, glb, binary=True,
+                          linear_deflection=linear_deflection, angular_deflection=angular_deflection)
     with glb.open("rb") as stream:
         magic, version, size, length, kind = struct.unpack("<4sIII4s", stream.read(20))
         assert (magic, version, size, kind) == (b"glTF", 2, glb.stat().st_size, b"JSON")
