@@ -41,10 +41,20 @@ MAGNETO_TOWER_AFT_OF_PAD = ADAPTER_DEPTH + MAG.SOCKET_Z
 
 
 def socket_center(number, upper):
+    """World centre of the harness plate socket that carries one lead, at the tower station.
+
+    Each plate has its two own-bank upper leads on the top row and its two crossing lower leads on the bottom row
+    (PC-O-320-D/E installation drawing Fig. 7-7, rear view). The distributor fires its four outlets in turn around
+    the plate, so the outlets run in firing order 1-3-2-4 around the square and cylinders 1 and 2 sit diagonally,
+    never side by side (`derived`; which corner carries No. 1 is `reconstructed`). Seen from aft that puts:
+    right magneto  top 3U 1U(outboard), bottom 2L 4L(outboard); left magneto  top 4U(outboard) 2U, bottom 1L(outboard) 3L.
+    """
     bank = I.CYLINDERS[number].bank_sign
     side = bank if upper else -bank
     y, z, _ = magneto_mounts_yzc()[0 if side > 0 else 1]
-    return (magneto_tower_x(), y + side * MAG.BLOCK_X + (1 if number < 3 else -1)*MAG.HALF_PITCH_Y,
+    # Front cylinders (1, 2) to +Y on the bottom row and to -Y on the top row: diagonal on both plates.
+    dy = (1 if number < 3 else -1) * (-1 if upper else 1) * MAG.HALF_PITCH_Y
+    return (magneto_tower_x(), y + side * MAG.BLOCK_X + dy,
             z + (1 if upper else -1)*MAG.HALF_PITCH_VERTICAL)
 
 
