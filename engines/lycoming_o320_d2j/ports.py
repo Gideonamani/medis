@@ -5,7 +5,7 @@ housing attaches to that face (`core.ports.mate`) and publishes the two magneto 
 at a magneto pad reads it here, instead of copying the register into its own file:
 
   - the housing casting's magneto bores (`subassemblies/accessory_housing.py`)
-  - the two Slick 4251 magnetos and their pilot adapters (`accessories_and_plumbing.build_dual_slick_4251`)
+  - the two Slick 4371 magnetos and their pilot adapters (`accessories_and_plumbing.build_dual_slick_4371`)
   - the harness leads' tower lead-outs (`accessories_and_plumbing.harness_lead_routes`)
   - the ignition tower pickups (`engine.ignition_pickup`)
 
@@ -25,17 +25,28 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Iterator
 
+from accessories.slick_4300 import spec as MAG
 from core.part import Part
 from core.ports import BoltPattern, Frame, Port, SurfaceAnchor, Vec3, sub, unit
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
 # Magneto pad face: the 21A21533-05 register seat the pilot adapter bears on, aft of the housing back face, mm
-# (the `RearStack` mount station build_dual_slick_4251 has always used).
+# (the `RearStack` mount station build_dual_slick_4371 has always used).
 MAGNETO_PAD_STANDOFF = 7.08
 MAGNETO_STUD_PCD = 86.0  # two studs 43 mm from the register centre, at the register clock +-90 deg
 MAGNETO_STUD_D = 7.2
-MAGNETO_TOWER_AFT_OF_PAD = 78.2 - MAGNETO_PAD_STANDOFF  # towers sit 78.2 mm aft of X_ACCESSORY_BACK
+ADAPTER_DEPTH = 12.0  # existing illustrative pilot adapter, mm
+MAGNETO_TOWER_AFT_OF_PAD = ADAPTER_DEPTH + MAG.SOCKET_Z
+
+
+def socket_center(number, upper):
+    bank = I.CYLINDERS[number].bank_sign
+    side = bank if upper else -bank
+    y, z, _ = magneto_mounts_yzc()[0 if side > 0 else 1]
+    return (magneto_tower_x(), y + side * MAG.BLOCK_X + (1 if number < 3 else -1)*MAG.HALF_PITCH_Y,
+            z + (1 if upper else -1)*MAG.HALF_PITCH_VERTICAL)
+
 
 # Vacuum pump pad and tach drive boss on the housing back, as the casting builds them (accessory_housing pad_defs).
 VACUUM_PAD_PROJECTION = 12.0  # pad face aft of X_ACCESSORY_BACK
@@ -188,7 +199,7 @@ def magneto_pad_x() -> float:
 
 
 def magneto_tower_x() -> float:
-    """World X of the magneto distributor towers, where the harness leads leave: 71.12 mm aft of the pad face."""
+    """World X of the magneto distributor towers, where the harness leads leave: aft of the pad face."""
     return magneto_pad_x() - MAGNETO_TOWER_AFT_OF_PAD
 
 
@@ -264,6 +275,7 @@ def harness_stay_foot(tag: str) -> Vec3:
 __all__ = [
     "CARB_STUD_OFFSETS_XY",
     "MAGNETO_PAD_STANDOFF",
+    "socket_center",
     "PilotParams",
     "accessory_housing",
     "carb_pad",

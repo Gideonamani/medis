@@ -14,11 +14,11 @@ or -> lower terminal-elbow corner (lower), world mm.
 
 from __future__ import annotations
 
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 
 LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
-TOWER_LEAD_OUT = 28.0  # straight run out of the distributor tower and clear of the cap face (X -646), mm (`derived`)
+TOWER_LEAD_OUT = 37.0  # allow for ferrules and tangent setback at first bend, mm (`derived`)
 PLUG_LEAD_IN = 30.0  # straight run into the upper plug terminal, mm (`illustrative`)
 ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
 ELBOW_LEAD_IN = 24.0  # straight lead into the lower elbow, mm (`illustrative`)
@@ -37,7 +37,7 @@ def elbow_axis(number: int) -> tuple[float, float, float]:
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
 
 # (cylinder, upper) -> waypoints from scripts/study_c172p_ignition_harness.py (2026-12-08, 2 mm grid, 4 mm search
-# margin, straightened at 1.5 mm), tower tip first. (4, False) was re-routed on 2026-12-09 (#15) with the other
+# margin, straightened at 1.5 mm), after the live tower lead-out. (4, False) was re-routed on 2026-12-09 (#15) with the other
 # leads kept as obstacles and a heat margin around the risers and muffler (`--heat-margin 25`, none within 30 mm of
 # the plug tip). The margin's size is `illustrative`: AC 43.13-1B Chg 1 para 8-18f (p. 8-15) asks only that leads
 # run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
@@ -59,15 +59,16 @@ _LEAD_2L_FLANGE_HOP = tuple(
                      (46.0, 152.0, -78.0))
 )
 
+# Fixed waypoints after the two live socket points.
 ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
-    (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
-    (1, False): ((-631.8, 104.0, -18.0), (-659.8, 104.0, -18.0), (-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
-    (2, True): ((-631.8, 104.0, 0.0), (-659.8, 104.0, 0.0), (-660.0, 132.0, 50.0), (-556.0, 216.0, 150.0), (-531.6, 215.0, 149.0), (-519.6, 215.0, 145.7), (-510.0, 215.0, 145.7), (-498.0, 215.0, 149.0), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
-    (2, False): ((-631.8, -88.0, -22.0), (-659.8, -88.0, -22.0), (-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), *_LEAD_2L_FLANGE_HOP, (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
-    (3, True): ((-631.8, -104.0, -4.0), (-659.8, -104.0, -4.0), (-660.0, -134.0, 50.0), (-616.0, -170.0, 78.0), (-516.0, -174.0, 82.0), (-473.6, -198.0, 125.0), (-461.6, -198.0, 128.3), (-452.0, -198.0, 128.3), (-440.0, -198.0, 125.0), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
-    (3, False): ((-631.8, 88.0, -18.0), (-659.8, 88.0, -18.0), (-640.0, -56.0, -60.0), (-608.0, -88.0, -86.0), (-496.0, -200.0, -88.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
-    (4, True): ((-631.8, 88.0, 0.0), (-659.8, 88.0, 0.0), (-656.0, 136.0, 70.0), (-588.0, 204.0, 130.0), (-568.0, 216.0, 130.0), (-531.6, 215.0, 135.0), (-519.6, 215.0, 138.3), (-510.0, 215.0, 138.3), (-498.0, 215.0, 135.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
-    (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
+    (1, True): ((-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
+    (1, False): ((-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
+    (2, True): ((-660.0, 132.0, 50.0), (-556.0, 216.0, 150.0), (-531.6, 215.0, 149.0), (-519.6, 215.0, 145.7), (-510.0, 215.0, 145.7), (-498.0, 215.0, 149.0), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
+    (2, False): ((-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), *_LEAD_2L_FLANGE_HOP, (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
+    (3, True): ((-660.0, -134.0, 50.0), (-616.0, -170.0, 78.0), (-516.0, -174.0, 82.0), (-473.6, -198.0, 125.0), (-461.6, -198.0, 128.3), (-452.0, -198.0, 128.3), (-440.0, -198.0, 125.0), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
+    (3, False): ((-640.0, -56.0, -60.0), (-608.0, -88.0, -86.0), (-496.0, -200.0, -88.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
+    (4, True): ((-656.0, 136.0, 70.0), (-588.0, 204.0, 130.0), (-568.0, 216.0, 130.0), (-531.6, 215.0, 135.0), (-519.6, 215.0, 138.3), (-510.0, 215.0, 138.3), (-498.0, 215.0, 135.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
+    (4, False): ((-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
 }
 
 # Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the
@@ -101,7 +102,7 @@ def rocker_clip(tag: str):
     """
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
     from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
-    from engines.lycoming_o320_d2j import interfaces as I
+    from engines.lycoming_o320_d2j import interfaces as I, ports as P
     import build123d as bd
 
     cyl, hole_index = ROCKER_CLIPS[tag]
@@ -156,7 +157,9 @@ def route_points(number: int, upper: bool):
     """Waypoints of one lead as build123d vectors: ROUTES, with the top clip's run and curve where it has one."""
     import build123d as bd
 
-    pts = [bd.Vector(*p) for p in ROUTES[(number, upper)]]
+    pickup = bd.Vector(*P.socket_center(number, upper))
+    pts = [pickup, pickup - bd.Vector(TOWER_LEAD_OUT, 0, 0)]
+    pts.extend(bd.Vector(*p) for p in ROUTES[(number, upper)])
     tag = next((t for t, (cyl, _) in ROCKER_CLIPS.items() if upper and cyl == number), None)
     if tag is None:
         return pts

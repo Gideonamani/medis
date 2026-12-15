@@ -11,7 +11,7 @@ Runs the MEDIS geometric validation ladder for Issue #53:
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (internal, cross-module, and against C172P baffles,
      8406R oil cooler, closed cowling without placeholder firewall, exhaust/muffler, O-320-D2J
-     accessory housing, dual Slick 4251 magnetos, oil filter/breather, MZ-6222 starter,
+     accessory housing, dual Slick 4371 magnetos, oil filter/breather, MZ-6222 starter,
      ALX-8403 alternator, LW-10828 sump, MA-4SPA carburetor, and optional crankcase).
 """
 
@@ -253,7 +253,7 @@ def main() -> int:
     exh_parts = _flatten_labeled(build_c172p_exhaust())
     acc_parts = (
         _flatten_labeled(ah.accessory_housing_components())
-        + _flatten_labeled(acc.build_dual_slick_4251())
+        + _flatten_labeled(acc.build_dual_slick_4371())
         + _flatten_labeled(acc.build_o320_oil_filter_and_breather())
         + _flatten_labeled(acc.build_o320_starter_motor())
         + _flatten_labeled(acc.build_bracketed_alternator())

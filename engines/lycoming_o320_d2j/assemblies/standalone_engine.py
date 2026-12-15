@@ -13,7 +13,7 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
   - `56C23075` oil filler tube and `LW-14798` dipstick + `77852` spin-on oil filter + crankcase breather elbow
   - `LW-10828` oil sump + `LW-13353` gasket + `78914` sleeves + `70484` screen + drains
   - `61B26214` / `10-5217` MA-4SPA updraft carburetor + `66224` gasket + grounded levers
-  - Dual Slick `4251` impulse-coupling magnetos + pilot adapters
+  - Dual Slick `4371` impulse-coupling magnetos + pilot adapters
   - Complete Prestolite `ALX-8403` 28 V alternator + crankcase-grounded brackets & V-belt
   - `74084` intake pipes with exact `68°` clocked `73346` flanges + `68759/68760/68761` drainbacks
   - Engine-grounded standalone O-320 ignition harness (zero floating airframe baffle stays)
@@ -161,7 +161,7 @@ def group_accessories() -> list[bd.Shape]:
     """Magnetos, alternator, starter, filler, filter and breather (`accessories_and_plumbing`)."""
     A = accessories_and_plumbing
     return [
-        *A.build_dual_slick_4251(),
+        *A.build_dual_slick_4371(),
         *A.build_bracketed_alternator(),
         *A.build_o320_starter_motor(),
         *A.build_o320_oil_filler_and_dipstick(),
@@ -176,6 +176,14 @@ def group_induction_and_drains() -> list[bd.Shape]:
 
 def group_harness() -> list[bd.Shape]:
     return list(accessories_and_plumbing.build_o320_standalone_harness())
+
+
+@model
+def d2j_ignition():
+    """Review Figure 21 at installed coordinates without the rest of the engine."""
+    return bd.Compound(label="D2J ignition", children=[
+        *accessories_and_plumbing.build_dual_slick_4371(), *group_harness(), *group_spark_plugs(),
+    ])
 
 
 def standalone_groups(

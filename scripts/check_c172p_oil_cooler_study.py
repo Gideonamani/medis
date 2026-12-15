@@ -75,7 +75,7 @@ def _context() -> dict[str, list[bd.Solid]]:
             p for p in build_c172p_plumbing().children
             if "Oil_" not in p.label and not p.label.startswith(("S2495-8-0272", "S2495-8-0306"))
         ],
-        "harness": [*accessories.build_o320_standalone_harness(), *accessories.build_dual_slick_4251()],
+        "harness": [*accessories.build_o320_standalone_harness(), *accessories.build_dual_slick_4371()],
         "filter_and_breather": accessories.build_o320_oil_filter_and_breather(),
         "dipstick_withdrawal": [
             styled(part, f"Dipstick_{name}_withdrawal", "#e58c28")

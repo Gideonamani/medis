@@ -1140,7 +1140,7 @@ class SystemFlowBuilder:
                 else:
                     plug = self.bake.center(f"REM38E_cyl_{n}_{level}_terminal")
                     magneto = (f"magneto_{1 if upper else 2}_4373_distributor_housing"
-                               if injected else f"Slick_{4251 if upper else 4250}_cover")
+                               if injected else f"Slick_4371_{'left' if (n % 2 == 0) == upper else 'right'}_harness_plate")
                     lead = (f"Ignition_lead_cyl_{n}_{level}"
                             if injected else f"Harness_lead_cyl_{n}_{level}")
                     path = [self.bake.center(magneto), self.bake.center(lead), plug, spark_pt]

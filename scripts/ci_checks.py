@@ -94,6 +94,7 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
+    Check("d2j-ignition", (PY, "scripts/check_d2j_ignition.py"), "cad", shard="d2j-sump-interface"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

@@ -44,7 +44,7 @@ Inspection of `PC-O-320-D2J` Fig. 15 (p.28–29) resolves the exact O-320-D2J ac
 - **Vacuum Pump Pad (Fig. 18)**: `61098` adapter + `72970` driven gear + `61183` / `8313` gaskets + `60430` cover (or `Airborne 211CC` vacuum pump on C172P).
 - **Oil Pump (Fig. 16)**: `78531` oil pump body + `61174` drive shaft + `05K19423-S` impeller kit (`LW-18109` driving + `LW-18110` driven impellers).
 - **Oil Filter & Cooler (Fig. 19)**: `77852` oil filter base + `LW-13216` (`CH48111-1`) spin-on filter + `53E22144` vernatherm valve + `71140` breather fitting + `2× MS20823-8` cooler elbows.
-- **Magnetos (`60297-30` Table 1 & `PC-O-320-D2J` Fig. 21)**: **Dual Slick `4251` impulse-coupling magnetos** (`2× 61665` impulse coupling gears, `2× 62224` gaskets) — both left and right stations carry impulse couplings on the O-320-D2J (unlike `-D2G` which uses `4051` + `4050`).
+- **Magnetos**. The 60297-30 Table 1 baseline uses two Slick 4251s. The October 2016 PC-O-320-D2J Fig. 21 item 6 specifies two Slick 4371s. The [catalog exterior study](06_slick_4371.md) follows this latter configuration.
 
 ---
 

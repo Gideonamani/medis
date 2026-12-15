@@ -13,7 +13,7 @@ Runs the MEDIS geometric validation ladder for Issue #54:
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (self, cross-module, and against Part 1 firewall,
      engine mount, battery bay, Fig. 71B baffles & 8406R oil cooler, induction airbox & filter,
-     closed Fig. 67A cowling, and O-320-D2J accessory housing, dual Slick 4251 magnetos, oil
+     closed Fig. 67A cowling, and O-320-D2J accessory housing, dual Slick 4371 magnetos, oil
      filter/breather, MZ-6222 starter, ALX-8403 alternator, LW-10828 sump, and MA-4SPA carb).
 """
 
@@ -117,7 +117,7 @@ def _build_context() -> dict[str, list[bd.Solid]]:
         "cowling": _flatten_labeled(build_c172p_cowling(door_open_deg=0.0, include_firewall=False)),
         "engine_acc": (
             _flatten_labeled(ah.accessory_housing_components())
-            + _flatten_labeled(acc.build_dual_slick_4251())
+            + _flatten_labeled(acc.build_dual_slick_4371())
             + _flatten_labeled(acc.build_o320_oil_filter_and_breather())
             + _flatten_labeled(acc.build_o320_starter_motor())
             + _flatten_labeled(acc.build_bracketed_alternator())
