@@ -33,6 +33,12 @@ function escapeHtml(text: string): string {
 export class ComponentContextMenu {
   private el: HTMLDivElement | null = null;
   private dismissHandler: ((e: PointerEvent) => void) | null = null;
+  /** When a press outside last closed the menu; that press should do nothing else. */
+  dismissedAt = 0;
+
+  get isOpen(): boolean {
+    return this.el !== null;
+  }
 
   show(x: number, y: number, target: ContextMenuTarget, handlers: ContextMenuActionHandlers): void {
     this.hide();
@@ -50,7 +56,7 @@ export class ComponentContextMenu {
       <button class="context-menu-item" role="menuitem" data-act="translucent">
         ${icons.ghost(15)} ${target.isTranslucent ? 'Make opaque' : 'Make translucent'}
       </button>
-      <button class="context-menu-item" role="menuitem" data-act="focus">${icons.focus(15)} Focus (F)</button>
+      <button class="context-menu-item" role="menuitem" data-act="focus">${icons.focus(15)} Focus (C)</button>
       ${
         target.hasHiddenOrIsolated
           ? `<button class="context-menu-item" role="menuitem" data-act="restore">${icons.eye(15)} Restore all</button>`
@@ -83,6 +89,7 @@ export class ComponentContextMenu {
 
     this.dismissHandler = (e: PointerEvent) => {
       if (this.el && !this.el.contains(e.target as Node)) {
+        this.dismissedAt = performance.now();
         this.hide();
         handlers.onClose();
       }

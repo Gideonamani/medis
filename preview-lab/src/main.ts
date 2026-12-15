@@ -1,3 +1,6 @@
+import '@fontsource/roboto/latin-400.css';
+import '@fontsource/roboto/latin-500.css';
+import '@fontsource/roboto/latin-700.css';
 import './ui/styles.css';
 import registryData from '../registry/models.json';
 import pipelineData from '../registry/pipeline.json';
@@ -8,24 +11,41 @@ import {
   DEFAULT_IPC_ENGINE_ID,
   findIpcFigure,
   getIpcFiguresForEngine,
+  hasIpcForEngine,
   parseIpcQueryParams,
 } from './ipc/ipc-catalog.ts';
 import { renderLibraryView } from './ui/library-view.ts';
-import { renderPipelineDashboard } from './ui/pipeline-dashboard.ts';
+import { renderPipelineView } from './ui/pipeline-view.ts';
 import { ViewerShell } from './ui/viewer-shell.ts';
 import { IpcViewerShell } from './ui/ipc-viewer-shell.ts';
-import { icons } from './ui/icons.ts';
+import { createAppHeader, createTabBar, type AppSection } from './ui/app-shell.ts';
+import { renderModelDetailView } from './ui/model-detail-view.ts';
+import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
+import { renderAboutView } from './ui/about-view.ts';
+import { renderArcadeView } from './ui/arcade-view.ts';
+import { ArcadePlay } from './ui/arcade-play.ts';
+import { applyMotionPreference } from './ui/preferences.ts';
+import { applyTheme, currentTheme } from './ui/theme.ts';
 
 const registry = registryData as unknown as ModelRegistry;
 const pipeline = pipelineData as unknown as DevelopmentPipeline;
 
 const appRoot = document.getElementById('app')!;
+const shellInfo = {
+  modelsInDevelopment: pipeline.models.length,
+  repository: registry.repository,
+};
 let activeViewer: ViewerShell | null = null;
 let activeIpcViewer: IpcViewerShell | null = null;
+let activeArcade: ArcadePlay | null = null;
 
 type ParsedRoute =
   | { view: 'library' }
   | { view: 'pipeline' }
+  | { view: 'manuals'; engineId?: string }
+  | { view: 'about' }
+  | { view: 'arcade'; game?: 'find' | 'job' }
+  | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
 
@@ -37,6 +57,18 @@ function parseHashRoute(): ParsedRoute {
 
   if (segments[0] === 'pipeline') {
     return { view: 'pipeline' };
+  }
+  if (segments[0] === 'manuals') {
+    return { view: 'manuals', engineId: segments[1] ? decodeURIComponent(segments[1]) : undefined };
+  }
+  if (segments[0] === 'about') {
+    return { view: 'about' };
+  }
+  if (segments[0] === 'arcade') {
+    return { view: 'arcade', game: segments[1] === 'find' || segments[1] === 'job' ? segments[1] : undefined };
+  }
+  if (segments[0] === 'model' && segments[1]) {
+    return { view: 'model', modelId: decodeURIComponent(segments[1]) };
   }
   if (segments[0] === 'viewer' && segments[1]) {
     return {
@@ -66,57 +98,16 @@ function navigateTo(hash: string): void {
   }
 }
 
-function renderSiteHeader(active: 'library' | 'pipeline'): HTMLElement {
-  const header = document.createElement('header');
-  header.className = 'site-header';
-  header.innerHTML = `
-    <div class="site-header-inner">
-      <div class="brand">
-        <div class="brand-mark">${icons.cube(18)}</div>
-        <div>
-          MEDIS Preview Lab
-          <span class="brand-sub">Mechanical Engineering Design Intelligence System</span>
-        </div>
-      </div>
-
-      <nav class="nav-tabs" aria-label="Primary navigation">
-        <button class="nav-tab ${active === 'library' ? 'active' : ''}" data-nav="library">
-          ${icons.grid(16)} 3D Model Library
-        </button>
-        <button class="nav-tab" data-nav="ipc">
-          ${icons.layers(16)} 3D Parts Catalog (IPC)
-        </button>
-        <button class="nav-tab ${active === 'pipeline' ? 'active' : ''}" data-nav="pipeline">
-          ${icons.timeline(16)} Dev Pipeline &amp; Timeline
-        </button>
-      </nav>
-
-      <div class="header-meta">
-        <span class="staging-pill" title="Experimental staging previews — separate from 4212PistonEngine production">
-          <span class="staging-dot"></span> Staging Environment
-        </span>
-        <a
-          class="btn btn-sm hide-mobile"
-          href="${registry.productionPlatform.url}"
-          target="_blank"
-          rel="noopener"
-        >
-          4212PistonEngine ${icons.externalLink(13)}
-        </a>
-      </div>
-    </div>
-  `;
-
-  header.querySelector('[data-nav="library"]')?.addEventListener('click', () => navigateTo('#/library'));
-  header
-    .querySelector('[data-nav="ipc"]')
-    ?.addEventListener('click', () => navigateTo(`#/ipc/${encodeURIComponent(DEFAULT_IPC_ENGINE_ID)}/cylinder-piston-valve`));
-  header.querySelector('[data-nav="pipeline"]')?.addEventListener('click', () => navigateTo('#/pipeline'));
+function wideHeader(active: AppSection): HTMLElement {
+  const header = createAppHeader(active, shellInfo);
+  header.classList.add('wide-only');
   return header;
 }
 
 function renderRoute(): void {
   const route = parseHashRoute();
+  activeArcade?.dispose();
+  activeArcade = null;
 
   // Fast path: switching between IPC figures on the SAME engine reuses the loaded GLB in memory.
   if (route.view === 'ipc') {
@@ -150,9 +141,8 @@ function renderRoute(): void {
         figures: getIpcFiguresForEngine(engineId),
         initialFigure: figure,
         initialQuery: parseIpcQueryParams(engineId, route.params),
-        onNavigateLibrary: () => navigateTo('#/library'),
-        onNavigatePipeline: () => navigateTo('#/pipeline'),
         onOpenFullViewer: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
+        header: wideHeader('manuals'),
         onSelectFigure: (figId) =>
           navigateTo(`#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(figId)}`),
       });
@@ -182,37 +172,70 @@ function renderRoute(): void {
       registry,
       entry,
       initialState,
-      onNavigateLibrary: () => navigateTo('#/library'),
-      onNavigatePipeline: () => navigateTo('#/pipeline'),
+      header: createAppHeader('explore', shellInfo),
       onSwitchModel: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
     });
     void activeViewer.mount();
     return;
   }
 
-  appRoot.appendChild(renderSiteHeader(route.view === 'pipeline' ? 'pipeline' : 'library'));
+  window.scrollTo(0, 0);
   const mainHost = document.createElement('div');
-  appRoot.appendChild(mainHost);
 
-  if (route.view === 'pipeline') {
-    renderPipelineDashboard(mainHost, pipeline, {
-      onOpenModel: (id) => navigateTo(`#/viewer/${encodeURIComponent(id)}`),
-      onOpenLibrary: () => navigateTo('#/library'),
+  if (route.view === 'arcade' && route.game) {
+    appRoot.appendChild(mainHost);
+    activeArcade = new ArcadePlay({
+      host: mainHost,
+      registry,
+      mode: route.game,
+      header: wideHeader('arcade'),
+      onExit: () => navigateTo('#/arcade'),
     });
+    void activeArcade.mount();
     return;
   }
 
-  renderLibraryView(mainHost, registry, pipeline, {
-    onOpenModel: (id) => navigateTo(`#/viewer/${encodeURIComponent(id)}`),
-    onOpenIpc: (id) => {
-      const firstFig = findIpcFigure(id);
-      if (firstFig) {
-        navigateTo(`#/ipc/${encodeURIComponent(id)}/${encodeURIComponent(firstFig.figureId)}`);
-      }
-    },
-    onOpenPipeline: () => navigateTo('#/pipeline'),
-  });
+  if (route.view === 'model') {
+    const model = registry.models.find((m) => m.id === route.modelId);
+    if (model) {
+      appRoot.appendChild(mainHost);
+      renderModelDetailView(mainHost, registry, model);
+      return;
+    }
+  }
+
+  // Pages one level down have their own back header on phones; wide screens keep the app header.
+  if (route.view === 'pipeline' || route.view === 'about') {
+    mainHost.className = 'sub-page';
+    appRoot.append(wideHeader(null), mainHost);
+    if (route.view === 'pipeline') renderPipelineView(mainHost, pipeline, registry.repository);
+    else renderAboutView(mainHost, registry);
+    return;
+  }
+  if (route.view === 'manuals' && route.engineId && hasIpcForEngine(route.engineId)) {
+    mainHost.className = 'sub-page';
+    appRoot.append(wideHeader('manuals'), mainHost);
+    renderFigureListView(mainHost, registry, route.engineId);
+    return;
+  }
+
+  const section: AppSection =
+    route.view === 'manuals' || route.view === 'arcade' ? route.view : 'explore';
+  appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
+
+  if (route.view === 'manuals') {
+    renderManualsView(mainHost, registry);
+    return;
+  }
+  if (route.view === 'arcade') {
+    renderArcadeView(mainHost);
+    return;
+  }
+
+  renderLibraryView(mainHost, registry, pipeline.models.length);
 }
 
+applyTheme(currentTheme());
+applyMotionPreference();
 window.addEventListener('hashchange', renderRoute);
 renderRoute();

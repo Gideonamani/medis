@@ -1,0 +1,134 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig17-fuel-pump-cover",
+  "ataSection": "72-60",
+  "viewType": "individual",
+  "title": "Figure 17 — Fuel Pump Cover and Attaching Parts",
+  "subtitle": "ATA 72-60 (pp. 32–33) · 1/5 Modeled (Pad Cover Plate)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 17 (Fuel Pump Cover and Attaching Parts, pp. 32–33). Models the 03D23350 fuel pump pad cover plate on the lower-left accessory housing pad; gasket (60096) and 2 mounting bolts/washers are catalog-only.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 17 (pp. 32–33).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engine",
+    "section": "72-60 Accessory Drives",
+    "figure": "Figure 17",
+    "pages": "pp. 32–33",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-60",
+        "figure": "Figure 17",
+        "title": "Fuel Pump Cover and Attaching Parts",
+        "diagramPage": 32,
+        "partsListPage": 33
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.88,
+      -0.02,
+      -0.34
+    ],
+    "target": [
+      -0.59,
+      -0.1,
+      -0.06
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.85,
+    "notes": "Aft-port 3/4 view focusing on the lower-left fuel pump pad cover."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "AccHousing__03D23350_Fuel_pump_pad_cover"
+  ],
+  "contextParts": [
+    "AccHousing__21A21533-05_Accessory_housing_casting"
+  ],
+  "explodeOffsets": {
+    "AccHousing__03D23350_Fuel_pump_pad_cover": [
+      -0.045,
+      0,
+      -0.02
+    ]
+  },
+  "items": [
+    {
+      "id": "fig17-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 17-1",
+      "partNumber": "60096",
+      "nomenclature": "GASKET, Fuel pump",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig17-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 17-2",
+      "partNumber": "03D23350",
+      "nomenclature": "COVER, Fuel pump",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__03D23350_Fuel_pump_pad_cover"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig17-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 17-3",
+      "partNumber": "STD-678",
+      "nomenclature": "WASHER, 3/8 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig17-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 17-4",
+      "partNumber": "STD-33",
+      "nomenclature": "WASHER, 3/8 plain",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig17-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 17-5",
+      "partNumber": "LW-38-0.75",
+      "nomenclature": "BOLT, 3/8-16 x 3/4 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}

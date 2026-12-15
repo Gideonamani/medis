@@ -1,6 +1,40 @@
-import { icons } from './icons.ts';
+import { mouseArt, touchArt } from './gesture-art.ts';
+import { openSheet } from './sheet.ts';
 
-const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v1';
+/** v2: the taps changed, so people who saw the first guide are shown this one once. */
+const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v2';
+
+/** Drawing, what it does, how to do it. */
+type Card = [string, string, string];
+
+const TOUCH: Card[] = [
+  [touchArt.rotate, 'Rotate', 'Drag'],
+  [touchArt.zoom, 'Zoom', 'Pinch'],
+  [touchArt.pan, 'Pan', 'Drag two fingers'],
+  [touchArt.select, 'Select', 'Tap a part'],
+  [touchArt.hide, 'Hide', 'Double-tap a part'],
+  [touchArt.restore, 'Bring back', 'Double-tap empty space'],
+  [touchArt.clear, 'Clear the screen', 'Tap empty space'],
+  [touchArt.options, 'Options', 'Touch and hold'],
+];
+
+const MOUSE: Card[] = [
+  [mouseArt.rotate, 'Rotate', 'Drag'],
+  [mouseArt.zoom, 'Zoom', 'Scroll'],
+  [mouseArt.pan, 'Pan', 'Right-drag'],
+  [mouseArt.select, 'Select', 'Click a part'],
+  [mouseArt.hide, 'Hide', 'Double-click a part'],
+  [mouseArt.restore, 'Bring back', 'Double-click empty space'],
+  [mouseArt.clear, 'Clear the screen', 'Click empty space'],
+  [mouseArt.options, 'Options', 'Right-click'],
+];
+
+const KEYS: Array<[string, string]> = [
+  ['F', 'Full screen'],
+  ['C', 'Focus'],
+  ['Ctrl+Z', 'Undo'],
+  ['Esc', 'Back'],
+];
 
 export function shouldAutoShowGestureGuide(): boolean {
   try {
@@ -18,65 +52,21 @@ export function markGestureGuideSeen(): void {
   }
 }
 
-export function showGestureGuideModal(onClose?: () => void): void {
-  const existing = document.querySelector('[data-gesture-modal]');
-  if (existing) existing.remove();
-
-  const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop';
-  backdrop.dataset.gestureModal = '1';
-  backdrop.innerHTML = `
-    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Viewer navigation and gesture guide">
-      <div class="modal-head">
-        <h3>Navigation &amp; Progressive Dismantling Guide</h3>
-        <button class="icon-btn" data-close="1" aria-label="Close guide">${icons.close(18)}</button>
-      </div>
-      <p style="margin:0 0 12px; font-size:0.84rem; color:var(--text-secondary); line-height:1.5;">
-        Explore internal engine geometry by progressively hiding outer covers, baffles, and housings.
-        Every hide operation is reversible without modifying the model.
-        <em>Note: exploratory hiding is for visual inspection only and is distinct from approved maintenance disassembly procedures.</em>
-      </p>
-      <table class="gesture-table">
-        <thead>
-          <tr>
-            <th>Interaction</th>
-            <th>Desktop</th>
-            <th>Mobile / Touch</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Rotate</td><td>Left mouse drag</td><td>One-finger drag</td></tr>
-          <tr><td>Pan</td><td>Right mouse drag</td><td>Two-finger drag</td></tr>
-          <tr><td>Zoom</td><td>Mouse scroll</td><td>Pinch</td></tr>
-          <tr><td>Select component</td><td>Single click</td><td>Single tap</td></tr>
-          <tr><td>Hide component</td><td>Double click</td><td>Double tap</td></tr>
-          <tr><td>Undo latest hide</td><td>Ctrl+Z / Triple click*</td><td>Undo button / Triple tap*</td></tr>
-          <tr><td>Component actions</td><td>Right-click</td><td>Long press</td></tr>
-          <tr><td>Focus on component</td><td><code>F</code> key</td><td>Focus button</td></tr>
-          <tr><td>Clear selection</td><td><code>Esc</code> / empty click</td><td>Empty space tap</td></tr>
-        </tbody>
-      </table>
-      <p style="margin:0 0 14px; font-size:0.76rem; color:var(--text-muted);">
-        *Triple-click / triple-tap is an experimental shortcut; double-tap waits briefly so a triple-tap never hides by accident.
-        Always-visible <strong>Undo</strong>, <strong>Redo</strong>, and <strong>Restore All</strong> buttons remain in the top bar.
-      </p>
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="btn btn-primary" data-close="1">Start Exploring</button>
-      </div>
-    </div>
-  `;
-
-  const close = () => {
-    markGestureGuideSeen();
-    backdrop.remove();
-    onClose?.();
-  };
-
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop || (e.target as HTMLElement).closest('[data-close]')) {
-      close();
+export function showGestureGuide(): void {
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const { body } = openSheet('How to move around', markGestureGuideSeen);
+  body.innerHTML = `
+    <ul class="guide-grid">
+      ${(touch ? TOUCH : MOUSE)
+        .map(([art, what, how]) => `<li>${art}<strong>${what}</strong><small>${how}</small></li>`)
+        .join('')}
+    </ul>
+    ${
+      touch
+        ? ''
+        : `<p class="guide-keys">${KEYS.map(([key, what]) => `<span><kbd>${key}</kbd> ${what}</span>`).join('')}</p>`
     }
-  });
-
-  document.body.appendChild(backdrop);
+    <p class="fine-print">Hiding parts is for looking inside. It is not an approved disassembly procedure.</p>
+    <button class="button-primary sheet-action" data-close="1">Got it</button>
+  `;
 }

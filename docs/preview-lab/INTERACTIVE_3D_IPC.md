@@ -88,6 +88,28 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 | **`.loading-overlay.hidden` lacked `display: none` in `styles.css`**, causing the blurred overlay to intercept pointer events after GLB load. | `measured` (Playwright click timeout on `[data-ipc-toggle-style]`). | Always pair state-toggled overlays with explicit `display: none !important; pointer-events: none !important;` rules and verify real pointer clicks in headless browser QA—not just DOM presence. | Automated Playwright click tests on stage toolbar buttons after loading overlay hides. |
 | **Synchronous callout projection on `switchFigure()`** prevented a 1-frame empty callout state immediately after switching figures. | `measured` (Playwright evaluation right after `[data-ipc-next]` click). | Call `updateCalloutPositions()` synchronously at the end of `switchFigure()` in addition to the `SceneManager.onRender` hook. | Playwright assertion verifying `visible_balloons` and `.ipc-leader-line` counts match immediately after figure switch. |
 | **Systematic Drive QA archiving + design doc missed on initial PR open** and added in follow-up commits. | `documented` (`AGENTS.md` Principle 5 & Design Reflection). | Before opening any feature PR with visual QA renders, archive renders + summary PDF to `MEDIS/Working/<YYYY-MM-DD> <Task>/`, add a short design reflection in `docs/`, and link Drive IDs in the initial PR description. | Checklist item before `gh pr create`. |
+| **Per-frame `Box3.expandByObject` + `svg.innerHTML` caused orbit lag** and unordered radial repulsion let leader lines cross during rotation. | `measured` (live user testing + `leader-layout.test.mjs`). | Pre-cache local mesh bounding-box centroids once on GLB load (`partLocalCenters`), pool persistent SVG `<g>/<polyline>/<circle>` elements (`leaderSvgPool`), and sort anchors strictly by clockwise perimeter arc-length (`preview-lab/src/ipc/leader-layout.ts`) with smooth damping during live 3D rotation. | `preview-lab/tests/leader-layout.test.mjs` asserts zero intersecting rays + safe viewport bounds. |
+| **Mobile Technical Line divergence vs. PC** caused by `q=next` (`aa: false`, `still: true`) running `StillRefiner` temporal jitter on 1px WebGL `EdgesGeometry` lines + `inverseAcesFilmic([1,1,1])` + wide `±40×` ortho clip planes. | `measured` (mobile testing vs. desktop + `still-refiner.ts` & `flags.ts` audit). | Suspend `StillRefiner` (`SceneManager.setRefinerSuspended(true)`) in Technical Line mode, tighten orthographic `near`/`far` planes to figure distance, use `polygonOffset (2, 2)`, and render on ACES-safe `#f8fafc` paper. | Headless Chromium mobile QA (`390×844`, `has_touch=True`) on `?style=technical`. |
+
+---
+
+## 5. Phase 1.5 Polish & Individual Figures Update (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Polish and Individual Figures`](https://drive.google.com/drive/folders/1DDQLX9q69Y38lWCId5Tirm6oTEqrI9vZ) (`1DDQLX9q69Y38lWCId5Tirm6oTEqrI9vZ`)
+  - PDF Report: [`MEDIS_O320_D2J_3D_IPC_Polish_and_Individual_Figures_Report.pdf`](https://drive.google.com/file/d/1_OLianaHIdrpunTPMFspZmsi8mb3wXwY/view) (`1_OLianaHIdrpunTPMFspZmsi8mb3wXwY`)
+  - Renders (`1lZwd2lPxSMa0vKq2TFqWys_jJVVj-zHJ`): `v2_desktop_combined_tech_ring.png` (`1sWYXrxbzS_xIoMgXvgVModrsxFk67axk`), `v2_desktop_fig08_tech.png` (`1eDU-CZx4UtL5CA0j81U2AKAP6zOfufMO`), `v2_desktop_fig08_fullwidth.png` (`1nA8OoYCgzMg6flcUl7pfj3bKEHiE49TI`), `v2_mobile_fig14_technical.png` (`1QvE-15VSoAdB2H69mgnOxhzwudaHuLHl`)
+- **7 Individual `PC-O-320-D2J` Figure Manifests (`viewType: "individual"`)** added alongside the 2 combined views, grouped via `<optgroup>` with modeled/missing coverage badges:
+  - `fig07-connecting-rods-pistons-rings` (10/10 modeled)
+  - `fig08-cylinder-assembly` (10/16 modeled · 6 catalog-only)
+  - `fig09-valve-assembly` (16/21 modeled · 5 catalog-only, including Cylinder #1 hydraulic lifter plungers & pushrod sockets)
+  - `fig10-cylinder-related-parts` (9/12 modeled · 3 catalog-only)
+  - `fig12-intake-pipes` (6/8 modeled · 2 catalog-only)
+  - `fig14-oil-sump-suction-screen` (8/15 modeled · 7 catalog-only)
+  - `fig20-carburetor-assembly` (2/5 modeled · 3 catalog-only)
+- **Pan / Drag & Full-Width Controls:**
+  - Desktop panning via **Middle-mouse drag** (`THREE.MOUSE.PAN`), **Right-mouse drag**, and **`Shift + Left-Drag`**; touch panning via **two-finger drag**.
+  - Desktop **Hide Table / Show Table** top-bar button (+ `T` keyboard shortcut) expanding the 3D IPC canvas to full viewport width.
+
 
 ## PR #36 review fixes
 
@@ -98,3 +120,75 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 |---|---|---|---|
 | Node count was used as the instance count, so one catalogued assembly looked like several parts. | `getSteppableOccurrenceCount` and its test | Count instances from the catalogue (`modeledOccurrences`), not from drawn nodes. | `preview-lab/src/ipc/ipc-occurrence.ts` |
 | An "explodes as a unit" rule found an exception (rod cap) that reading the data had missed. | `validate-ipc.mjs` failed on fig7-1 | Encode a catalogue rule in the validator and make exceptions explicit in the data. | `explodeSeparated` field |
+
+---
+
+## 6. Wave 1 High-Readiness Figures & ATA-Chapter Selector (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Wave 1`](https://drive.google.com/drive/folders/1DD0LDVan8mO6EbmMvPMjnCfwlyqjXK3M) (`1DD0LDVan8mO6EbmMvPMjnCfwlyqjXK3M`)
+  - PDF Report: [`O-320-D2J_3D_IPC_Wave1_Report.pdf`](https://drive.google.com/file/d/1ObbW-Ew9EUJtfSQ6MhDh9dERnC4WNh7V/view) (`1ObbW-Ew9EUJtfSQ6MhDh9dERnC4WNh7V`)
+  - Renders Folder (`1oulGrwBR5zBScOLxixCnDuRlkNGw0IDj`): 14 desktop (`1440×900` Technical Line + Shaded) & mobile (`390×844` Technical Line) QA screenshots.
+- **6 New Individual `PC-O-320-D2J` Figure Manifests (`viewType: "individual"`):**
+  - `fig01-alternator-mounting` (ATA 24-20, 4/10 modeled + 16 context nodes; C172P bracket alignment tracked in #65)
+  - `fig04-crankshaft-assembly` (ATA 72-20, 10/10 modeled, 14 GLB solids)
+  - `fig05-idlers-tach-camshaft` (ATA 72-20, 6/9 modeled, 17 GLB solids)
+  - `fig19-oil-filter-cooler-breather` (ATA 72-60, 4/14 modeled, 9 GLB solids)
+  - `fig21-magnetos-harnesses-plugs` (ATA 74-20, 5/13 modeled, 64 GLB solids; Slick 4251 vs. 4371 tracked in #65)
+  - `fig22-starter-motor` (ATA 80-10, 1/5 modeled, 9 GLB solids; Electro MZ-6222 vs. Sky-Tec 149NL tracked in #65)
+- **3 New Combined System Views (`viewType: "combined"`):**
+  - `power-section-assembly` (ATA 72-20 · Figs. 2, 4 & 5: split crankcase, crankshaft, camshaft & idlers)
+  - `ignition-system` (ATA 74-20 · Fig. 21 + cylinder heads context)
+  - `accessory-section-assembly` (ATA 72-60 · Figs. 15–19: housing, gasket, oil pump, pad covers, oil filter & breather)
+- **ATA-Chapter Grouped Selector:** `preview-lab/src/ui/ipc-viewer-shell.ts` now groups individual figures by ATA chapter (`24-20` through `80-10`) above `Combined System Views`, bringing the O-320-D2J 3D IPC to **18 GLB-verified figures** (13 individual + 5 combined) reusing the single staged O-320-D2J GLB.
+- **Design Reflection:** Computing world-space bounds after applying each glTF node's `-90°` X-axis quaternion avoided axis-swap mistakes, and inspecting every headless Technical Line screenshot caught tight initial `printCamera.zoom` values on 8 of 9 figures before PR open.
+
+---
+
+## 7. Preview Lab Sync to `bd241ab` (574 Parts) & Session Lessons Learned (2026-12-13)
+
+### Sync Summary (Principle 8 — Preview Freshness)
+- **Root Cause Caught:** During Wave 1 visual review, the user spotted that the Power Section IPC view still showed the older Dec 2 crankcase (`rev-2026.12.02-mz6222`, 558 parts). While `c172p-o320-d2j-installation` had been republished on `2026-12-13`, the standalone `lycoming-o320-d2j` entry in `preview-lab/registry/models.json` was 11 days stale and missed PR #38 (redesigned D2J crankcase & accessory housing), #40 (tilted `56C23075` oil filler & rear grommet lead routing), PR #55 (Champion `CH48000` spin-on oil filter & rocker-box harness clips replacing top stays), and PR #61 (crankcase port pilot).
+- **Rebuilt & Verified Artifacts (commit `bd241ab`, 574 parts, within `releases/web-budget.json`):**
+  - Web GLB (`.glb.gz`, `9,970,124` B transfer / `16,575,160` B decoded, `operating-cycle` + `exploded` verified): Drive ID `1HKeCU3UDPcUnVIKK8UnyB5B0idfqCGTl` (`sha256: 6a9060a490b173577411a606a88983b7d87a5d0f57d36660a1b1181909955282`)
+  - Animated Study Contract (`lycoming-o320-d2j-operating-internals-bd241ab-contract.json`): Drive ID `1DnBc5oe55ZxToEJD2XYb9ZbntbyJ2Ouj` (`sha256: ae97b6533cf79bb9fcc32c4a66122bb357575173817f2c9a096005ff70e0b8f0`)
+  - Studio Thumbnail (`lycoming-o320-d2j-bd241ab.png`, 960×540): Drive ID `1mn9jQMr062HLpkHZuy4kuDBAiRo_dwMi` (`sha256: 5c9e37569e8b6bea8d2fcb4d3c2ba27acac8e5e6f3c857e77535b66d199c929c`)
+  - Synced QA Renders Archive: [`MEDIS/Working/2026-12-13 O-320-D2J Preview Lab Sync (bd241ab)`](https://drive.google.com/drive/folders/1EsQAQeASxAgRw3aJ776gx_e21Uw88opr) (`1EsQAQeASxAgRw3aJ776gx_e21Uw88opr`)
+- **IPC Manifest Updates from 558 → 574 Node Diff:**
+  - `fig01-alternator-mounting`: mapped 5 newly modeled alternator pad & adjusting-link bolts (`4/10` → `6/10` modeled) alongside redesigned tubular brackets.
+  - `fig04-crankshaft-assembly` & `power-section-assembly`: updated prop flange bushings to exact `PC-O-320-D2J` P/Ns (`LW-18817-S`, `LW-18815-S`).
+  - `fig19-oil-filter-cooler-breather` & `accessory-section-assembly`: added 8 Champion `CH48000` canister detail nodes (base hub, threaded stud, base seam, safety-wire tab plate, and 4 label solids).
+  - `fig21-magnetos-harnesses-plugs` & `ignition-system`: replaced removed `Support_L/R_top_bracket_stay` blocks with `Support_L/R_top_rocker_box_screw_STD-1874`.
+  - Bonus for Wave 2: `Fig. 13` (Oil Level Gage) is now **4/4 (100% modeled)** in the new GLB (`56C23075`, `72059`, `74065`, `LW-14798`).
+
+### Consolidated Session Findings & Lessons Learned
+
+| Decision / failure / finding | Evidence | Reusable practice | Where applied |
+|---|---|---|---|
+| **Stale Preview Lab GLB masked 11 days of CAD redesigns** (`lycoming-o320-d2j` stayed at `2026-12-02` while `c172p` updated `2026-12-13`). | `preview-lab/registry/models.json` vs. `git log` (PRs #38, #40, #55, #61) + user visual catch on Power Section. | Check `models.json` `lastUpdated` / commit hash against `main` *before* authoring IPC manifests or running CAD fidelity audits (#65); enforce Principle 8 sync whenever standalone CAD changes land. | `preview-lab/registry/models.json`, `engines/lycoming_o320_d2j/drive_manifest.json` |
+| **Detached `nohup` builds + `geometry_cache` saved 12 minutes on re-export** when `export_component` hit a multi-solid assertion on `PistonRod_Cyl1__conrod_bolt_1`. | `sync.log` (756s cold build → 33s warm cache hit across all 574 parts). | Always run full-engine CAD builds detached with `nohup` into scratch logs (`AGENTS.md`), rely on `build/geometry_cache/` for fast iteration, and export multi-solid full-engine compounds via `bd.export_gltf` before `bake_o320_web_release.py`. | `scripts/check_o320_full_assembly.py`, `scripts/bake_o320_web_release.py` |
+| **Automated glTF node-diff immediately surfaced every manifest migration** (`13` removed, `29` added) and verified `18/18` manifests in <1s. | `validate-ipc.mjs --require-glb` (`30/30` tests pass on 574-part GLB). | Whenever republishing a GLB used by 3D IPC figures, diff old vs. new glTF node sets first and gate the PR on `validate-ipc.mjs --require-glb`. | `preview-lab/scripts/validate-ipc.mjs`, `engines/lycoming_o320_d2j/ipc/figures/*.json` |
+| **First-visit UI overlays can silently pollute automated thumbnails** unless explicitly stripped and visually inspected. | Initial `lycoming-o320-d2j-bd241ab.png` captured the onboarding modal; second pass captured inspector chrome; third pass stripped all non-canvas siblings. | Hide all non-canvas DOM siblings before capturing Preview Lab thumbnails and always visually inspect the PNG before uploading to Drive. | Thumbnail capture workflow + Drive archive |
+| **Separate PRs per milestone kept QA legible and zero-regression** (PR #36 Phase 1 → PR #63 Polish & 7 Figs → PR #66 Wave 1 → Sync PR → Wave 2). | Clean green CI on every PR + focused Drive QA archives per milestone. | Decouple viewer UX, manifest waves, GLB republishing, and CAD redesigns (#65) into focused PRs. | `#23`, `#65`, PRs #36, #63, #66 |
+
+---
+
+## 8. Wave 2 — Complete 22/22 `PC-O-320-D2J` Figures & Global Numerical Index (2026-12-13)
+
+- **Archived QA Report & Renders (Google Drive):** [`MEDIS/Working/2026-12-13 O-320-D2J 3D IPC Wave 2`](https://drive.google.com/drive/folders/15d2TFnhlOaWPTtl8ptV2p48K0FBb91fN) (`15d2TFnhlOaWPTtl8ptV2p48K0FBb91fN`)
+  - PDF Report: [`O-320-D2J_3D_IPC_Wave2_Report.pdf`](https://drive.google.com/file/d/1oKHSIZat6Kae-0KovTwXaRYpAr36BTeB/view) (`1oKHSIZat6Kae-0KovTwXaRYpAr36BTeB`)
+  - Renders Folder (`1B74phzMFP2o5KZaal0gMPMkY1symyQts`): 12 desktop (`1440×900`) & mobile (`390×844`) QA screenshots including all 9 Wave 2 figures and the Global Numerical Index modal.
+- **9 Remaining Individual `PC-O-320-D2J` Figures Added (All 22/22 Figures + 5 Combined Views = 27 GLB-Verified Pages):**
+  - `fig02-crankcase-assembly` (ATA 72-20 · 1/15 modeled — redesigned `LW-18402-2` split crankcase halves)
+  - `fig03-crankcase-related-parts` (ATA 72-20 · 1/11 modeled — 8× tappet bodies; main bearings, front oil seal & relief valve tracked in #65)
+  - `fig06-crankcase-attaching-parts` (ATA 72-20 · 0/18 modeled — CAD gap tracker with auto-enabled ghosted crankcase context)
+  - `fig11-drain-tubes-baffles` (ATA 72-30 · 4/9 modeled — all 4 drain tubes & hoses; intercylinder baffles tracked in #65)
+  - `fig13-oil-level-gage` (ATA 72-50 · **4/4 = 100% modeled** — `56C23075`, `72059`, `74065`, `LW-14798`)
+  - `fig15-accessory-housing` (ATA 72-60 · 2/9 modeled — `21A21533-05` casting & `73818` gasket)
+  - `fig16-oil-pump-attaching-parts` (ATA 72-60 · 3/13 modeled — pump body, drive shaft & 3 fasteners; impellers tracked in #65)
+  - `fig17-fuel-pump-cover` (ATA 72-60 · 1/5 modeled — `03D23350` pad cover)
+  - `fig18-governor-vacuum-covers` (ATA 72-60 · 1/17 modeled — `69106` governor cover; vacuum pump drive tracked in #65)
+- **Global Numerical Index & Catalog Coverage Modal (`P/N Index`):** Mirroring `PC-O-320-D2J` pp. 48–52, indexes all **249 catalog rows** across all **22 individual figures** (`110/249` modeled = `44%`, `139` catalog-only), with live P/N & nomenclature filtering, status pills, and single-click jump directly to any figure/item on the already-loaded 574-part GLB.
+- **Zero-Modeled Gap-Tracker Support:** `ipc-figure.v1.schema.json`, `validate-ipc.mjs`, `ipc-figure.test.mjs`, and `IpcViewerShell` now allow `visibleParts: []` when `contextParts.length > 0` and auto-enable ghosted context so unmodeled fastener figures like Fig. 6 serve as live spatial CAD gap trackers.
+
+
+

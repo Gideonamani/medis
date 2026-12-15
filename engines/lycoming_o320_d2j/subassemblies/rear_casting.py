@@ -11,7 +11,7 @@ from shapely.geometry import Polygon, box
 
 from core import castings
 from core.image_sketch import ImageSketch
-from engines.lycoming_o320_d2j import interfaces as I, rear_mount_datums
+from engines.lycoming_o320_d2j import interfaces as I, ports, rear_mount_datums
 from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_HALF_WIDTH_Y, SUMP_FLANGE_Z, X_CRANKCASE_REAR
 from engines.lycoming_o320_d2j.rear_casting_traces import REAR_GASKET_TRACE
 from engines.lycoming_o320_d2j.spec import S
@@ -200,9 +200,10 @@ def make_housing_casting(sump_gasket: bd.Solid) -> accessory_housing.AccessoryHo
     ledge = extrusion(joint_land(), HOUSING_X - HOUSING_LIP_DEPTH_MM, HOUSING_X)
     foot = [bd.Solid.extrude(face, (0, 0, 10)) for face in foot_faces]
     body = sump_interface.single(shell.fuse(ledge).cut(recess).fuse(*foot), "photo-led housing shell")
+    # The two oil cooler lands are the housing's published ports (engines/lycoming_o320_d2j/ports.py).
     cooler_lands = tuple(
-        (yz, diameter, 0.0, projection)
-        for yz, diameter, projection in reversed(I.REBUILT_COOLER_LANDS.values())
+        ((land.frame.origin[1], land.frame.origin[2]), land.size, 0.0, I.X_ACCESSORY_BACK - land.frame.origin[0])
+        for land in (ports.oil_cooler_land(flow) for flow in ("Return", "Supply"))
     )
     return accessory_housing.AccessoryHousingCasting(body, make_gasket(), BOLT_CENTERS, cooler_lands)
 

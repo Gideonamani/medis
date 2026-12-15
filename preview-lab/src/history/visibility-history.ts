@@ -156,6 +156,40 @@ export class VisibilityHistory {
     return true;
   }
 
+  /**
+   * Brings back what was hidden or isolated most recently and is still so, one step per call,
+   * whatever else happened since. Parts hidden by a shared link come back together.
+   * Returns the label of the action it reversed, or null when nothing is hidden.
+   */
+  restoreLastHidden(): string | null {
+    const states = [...this.undoStack, this.captureSnapshot(this.lastAction)];
+    for (let i = states.length - 1; i > 0; i--) {
+      const before = states[i - 1];
+      const after = states[i];
+      const wasHidden = new Set(before.hidden);
+      const added = after.hidden.filter((id) => !wasHidden.has(id) && this.hidden.has(id));
+      if (added.length > 0) {
+        this.restore(added, `Show ${added.length} part(s)`);
+        return before.actionLabel;
+      }
+      const isolatedHere =
+        after.isolated !== null && String(after.isolated) !== String(before.isolated);
+      if (isolatedHere && this.isolated !== null) {
+        this.clearIsolation();
+        return before.actionLabel;
+      }
+    }
+    if (this.isolated !== null) {
+      this.clearIsolation();
+      return 'Isolate';
+    }
+    if (this.hidden.size > 0) {
+      this.restore(Array.from(this.hidden), 'Show hidden parts');
+      return 'Hide';
+    }
+    return null;
+  }
+
   /** Undo the latest visibility change. */
   undo(): boolean {
     const prev = this.undoStack.pop();

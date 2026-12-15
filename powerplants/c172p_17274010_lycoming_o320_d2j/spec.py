@@ -15,6 +15,10 @@ C172P_INDUCTION = {
     "filter_height": in_claim("filter_height", 6, EvidenceStatus.RECONSTRUCTED, "Brackett BA-5110A compatible assembly, comparator for C294510-0301"),
     "filter_depth": in_claim("filter_depth", 1, EvidenceStatus.RECONSTRUCTED, "Brackett BA-5110A compatible assembly, comparator for C294510-0301"),
     "pan_depth": mm_claim("pan_depth", 64, EvidenceStatus.ILLUSTRATIVE, "0552163-14 shaped pan and hose departure, Fig. 68C detail A"),
+    "pan_neck": mm_claim("pan_neck", 15, EvidenceStatus.ILLUSTRATIVE, "0552163-14 round hose neck length under the S2282-2 sleeve and clamp"),
+    "pan_outlet_pitch": scalar_claim("pan_outlet_pitch", 18, "deg", EvidenceStatus.ILLUSTRATIVE,
+                                     "0552163-14 neck aimed aft and this far below level, toward the lower 0552164-4 cold collar, "
+                                     "clears the 0555307-1 and 0555259-14 forward baffles with the S2282-2 hose (Fig. 68C detail A)"),
     "shroud_span": mm_claim("shroud_span", 84, EvidenceStatus.RECONSTRUCTED, "0554006-1 jacket drawn at No. 3 riser in Fig. 68C and SM Fig. 11-5"),
     "shroud_od": mm_claim("shroud_od", 78, EvidenceStatus.RECONSTRUCTED, "0554006-1 package over the project 35 mm riser"),
     "shroud_sheet": mm_claim("shroud_sheet", 1.2, EvidenceStatus.ILLUSTRATIVE, "0554006-1 formed sheet assumption"),
@@ -468,7 +472,7 @@ C172P_EXHAUST["tailpipe_exit_z"] = mm_claim(
 )
 
 C172P_DUCTING = {
-    "cold_hose_od": mm_claim("cold_hose_od", 79.0, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose OD mating 76 mm collars ({_FIG68C} item 68)"),
+    "cold_hose_od": mm_claim("cold_hose_od", 80.4, EvidenceStatus.DERIVED, f"S2282-2 cold ram-air flexible transition hose: 76.4 mm ID sleeved over the 76 mm pan neck and airbox collar, 2 mm wall ({_FIG68C} item 68)"),
     "carb_heat_duct_id": in_claim("carb_heat_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T flexible carburetor heat SCAT duct 2.50 in nominal ID ({_FIG68C} item 52)"),
     "cabin_fresh_duct_id": in_claim("cabin_fresh_duct_id", 2.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 cabin-heat fresh-air baffle-to-shroud SCAT duct 2.50 in ID ({_FIG74} item 19, Code B)"),
     "cabin_fresh_duct_len": in_claim("cabin_fresh_duct_len", 18.50, EvidenceStatus.DOCUMENTED, f"S1053K20T18.50 documented bulk hose length 18.50 in ({_FIG74} item 19, Code B 17267585 & on)"),
@@ -481,7 +485,6 @@ C172P_DUCTING = {
     "scat_slip_clearance": mm_claim("scat_slip_clearance", 0.6, EvidenceStatus.ILLUSTRATIVE, f"Diametral clearance of a sheet-metal duct spigot inside the nominal SCAT ID (S1053K20T / S1053K24T slip-on fit, {_FIG74} items 13/19)"),
     "scat_insertion": mm_claim("scat_insertion", 28.0, EvidenceStatus.ILLUSTRATIVE, f"Length a SCAT duct end overlaps its spigot under the S1891-48 clamp ({_FIG74} items 13/19)"),
     "spigot_wall": mm_claim("spigot_wall", 1.6, EvidenceStatus.ILLUSTRATIVE, f"Sheet-metal wall of the 0554001-9 shroud, 0555309-1 baffle and 0753011-1 valve-box duct spigots ({_FIG74})"),
-    "blast_tube_od": in_claim("blast_tube_od", 0.75, EvidenceStatus.ILLUSTRATIVE, "Accessory cooling blast tube OD feeding rear baffle plenum air to ALX-8403 alternator & Slick 4251 magnetos"),
 }
 
 C172P_PLUMBING = {

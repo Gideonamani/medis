@@ -14,6 +14,7 @@ or -> lower terminal-elbow corner (lower), world mm.
 
 from __future__ import annotations
 
+from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
 LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
@@ -42,17 +43,29 @@ BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py,
 # run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
 # The four upper leads were re-routed on 2026-12-11 (#40) through the MS35489-18 grommets in the rear baffles
 # (`passage_points`), with the lower leads kept as obstacles and the same heat margin.
+# (2, False) and (3, False) were moved by hand on 2026-12-14: (2, False) went through the crankcase's rear flange
+# (x -506 to -495, out to y 158 at z -72) and now rises over it to z -46, between the flange and the LH rear baffle,
+# and comes back down to its L_lower clip; (3, False) cut the lower right J-9613-49 isolator plate and now runs 8 mm
+# higher past it. Both keep at least 4 mm from every other part in the C172P bay.
 # (3, True) and (4, True) also run through their top clips on the rocker cover (`ROCKER_CLIPS`, 2026-12-12): their
 # entries here stop at the grommet's forward fan point and the plug lead-in, and `route_points` adds the clip run
 # and the curve from the clip to the plug (`clip_leg`). The router (`--order 3U,4U --keep-others`) ran the
 # grommet-to-clip leg straight, so no waypoint was added there.
+# The (2, False) hop over the crankcase's rear flange, from the crankcase rear face (x -506) forward: aft of the LH
+# rear baffle, over the flange top at z -46, and down past the L_lower clip. Measured from the face so it moves with it.
+_LEAD_2L_FLANGE_HOP = tuple(
+    (I.X_CRANKCASE_REAR + dx, y, z)
+    for dx, y, z in ((-24.0, 150.0, -54.0), (2.0, 153.0, -46.0), (18.0, 154.0, -52.0), (34.0, 152.0, -74.0),
+                     (46.0, 152.0, -78.0))
+)
+
 ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
     (1, True): ((-631.8, -88.0, -4.0), (-659.8, -88.0, -4.0), (-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
     (1, False): ((-631.8, 104.0, -18.0), (-659.8, 104.0, -18.0), (-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
     (2, True): ((-631.8, 104.0, 0.0), (-659.8, 104.0, 0.0), (-660.0, 132.0, 50.0), (-556.0, 216.0, 150.0), (-531.6, 215.0, 149.0), (-519.6, 215.0, 145.7), (-510.0, 215.0, 145.7), (-498.0, 215.0, 149.0), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
-    (2, False): ((-631.8, -88.0, -22.0), (-659.8, -88.0, -22.0), (-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), (-524.0, 152.0, -72.0), (-460.0, 152.0, -72.0), (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
+    (2, False): ((-631.8, -88.0, -22.0), (-659.8, -88.0, -22.0), (-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), *_LEAD_2L_FLANGE_HOP, (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
     (3, True): ((-631.8, -104.0, -4.0), (-659.8, -104.0, -4.0), (-660.0, -134.0, 50.0), (-616.0, -170.0, 78.0), (-516.0, -174.0, 82.0), (-473.6, -198.0, 125.0), (-461.6, -198.0, 128.3), (-452.0, -198.0, 128.3), (-440.0, -198.0, 125.0), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
-    (3, False): ((-631.8, 88.0, -18.0), (-659.8, 88.0, -18.0), (-640.0, -56.0, -60.0), (-608.0, -88.0, -88.0), (-496.0, -200.0, -96.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
+    (3, False): ((-631.8, 88.0, -18.0), (-659.8, 88.0, -18.0), (-640.0, -56.0, -60.0), (-608.0, -88.0, -86.0), (-496.0, -200.0, -88.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
     (4, True): ((-631.8, 88.0, 0.0), (-659.8, 88.0, 0.0), (-656.0, 136.0, 70.0), (-588.0, 204.0, 130.0), (-568.0, 216.0, 130.0), (-531.6, 215.0, 135.0), (-519.6, 215.0, 138.3), (-510.0, 215.0, 138.3), (-498.0, 215.0, 135.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
     (4, False): ((-631.8, -104.0, -22.0), (-659.8, -104.0, -22.0), (-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
 }
@@ -95,9 +108,9 @@ def rocker_clip(tag: str):
     hx, hy = CA._cover_hole_centers()[hole_index - 1]
     face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
     st = I.CYLINDERS[cyl]
-    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))
-    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))
-    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))
+    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
     r_out = (LEAD_OD + 1.0 + 5.0) / 2  # strap OD of the loop, as harness_clips builds it
     centre = hole + up * CLIP_REACH - out * (r_out - 0.4)  # strap overlaps the tab 0.4 mm
     return hole, out, up, along, centre

@@ -197,3 +197,21 @@ test('pointercancel and wheel zoom abort pending multi-tap sequences', () => {
   clock.advance(600);
   assert.deepEqual(events, ['single']);
 });
+
+test('without a triple-tap callback, a double tap fires at once', () => {
+  const clock = createFakeTimers();
+  const events = [];
+  const rec = new GestureRecognizer(
+    { onSingleTap: () => events.push('single'), onDoubleTap: () => events.push('double') },
+    {},
+    clock.timers
+  );
+
+  tap(rec);
+  clock.advance(100);
+  tap(rec);
+  assert.deepEqual(events, ['single', 'double']);
+  clock.advance(100);
+  tap(rec);
+  assert.deepEqual(events, ['single', 'double', 'single'], 'a third tap starts over');
+});

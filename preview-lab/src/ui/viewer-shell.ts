@@ -6,12 +6,7 @@ import type {
   SelectionLevel,
   VisualizationMode,
 } from '../types/scene-state.ts';
-import type {
-  EngineeringHierarchy,
-  FeedbackCategory,
-  PerformanceDiagnostics,
-  PresetViewId,
-} from '../types/viewer.ts';
+import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
 import { ModelAssetLoader } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
@@ -22,31 +17,72 @@ import {
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
-import {
-  buildGitHubIssueDraftUrl,
-  createFeedbackReport,
-  FEEDBACK_CATEGORIES,
-  formatFeedbackMarkdown,
-  triggerDataUrlDownload,
-  triggerFileDownload,
-} from '../feedback/feedback-reporter.ts';
+import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
+import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
 import { ComponentContextMenu } from './context-menu.ts';
-import { shouldAutoShowGestureGuide, showGestureGuideModal } from './gesture-guide.ts';
+import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
+import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { confirmDownload, showLoadError } from './load-state.ts';
+import { shortName } from './model-text.ts';
+import { openReportSheet } from './report-sheet.ts';
+import { setShowTriad, showTriad } from './preferences.ts';
+import { isDarkTheme, THEME_EVENT } from './theme.ts';
+import { showToast } from './toast.ts';
+import {
+  clipProgress,
+  clipTime,
+  findCatalogueItem,
+  motionsFor,
+  visibilityLabel,
+  type Motion,
+} from './viewer-helpers.ts';
+import {
+  CAMERA_VIEWS,
+  VIZ_MODES,
+  openCameraSheet,
+  openPerformanceSheet,
+  openShareSheet,
+  openViewSheet,
+} from './viewer-sheets.ts';
 
-type InspectorTab = 'inspect' | 'parts' | 'history' | 'view' | 'stats';
+/** Models that share part ids with an engine whose catalogue exists. */
+const CATALOGUE_ENGINE: Record<string, string> = {
+  'c172p-o320-d2j-installation': 'lycoming-o320-d2j',
+};
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+const LEVELS: Array<{ id: SelectionLevel; label: string }> = [
+  { id: 'part', label: 'Part' },
+  { id: 'subassembly', label: 'Assembly' },
+  { id: 'system', label: 'System' },
+];
 
-function formatMb(bytes: number): string {
-  return `${(bytes / 1048576).toFixed(2)} MB`;
+const SECTION_AXES: Array<{ id: SectionAxis; label: string }> = [
+  { id: 'x', label: 'Front–back' },
+  { id: 'y', label: 'Top–bottom' },
+  { id: 'z', label: 'Left–right' },
+];
+
+/** Aircraft directions in the model's coordinates (glTF Y-up, +X forward, -Z left). */
+const AXES: Array<[string, THREE.Vector3]> = [
+  ['UP', new THREE.Vector3(0, 1, 0)],
+  ['LEFT', new THREE.Vector3(0, 0, -1)],
+  ['FWD', new THREE.Vector3(1, 0, 0)],
+];
+
+type Panel = 'parts' | 'part' | 'section';
+
+/** A second tap within this time makes a double tap. */
+const DOUBLE_TAP_MS = 300;
+/** What a single tap leads to waits this long, so a double tap can cancel it. */
+const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+
+interface PartGroup {
+  key: string;
+  label: string;
+  note: string;
+  ids: string[];
 }
 
 export class ViewerShell {
@@ -54,26 +90,38 @@ export class ViewerShell {
   private readonly registry: ModelRegistry;
   private readonly entry: PreviewModelEntry;
   private readonly initialState: SceneStateV1 | null;
-  private readonly onNavigateLibrary: () => void;
-  private readonly onNavigatePipeline: () => void;
+  private readonly header: HTMLElement;
   private readonly onSwitchModel: (modelId: string) => void;
 
   private readonly loader = new ModelAssetLoader();
   private readonly history = new VisibilityHistory();
   private readonly visualManager = new SelectionVisualManager();
   private readonly contextMenu = new ComponentContextMenu();
+  private readonly motions: Motion[];
+  private readonly wide = window.matchMedia('(min-width: 821px) and (min-height: 521px)');
 
+  private root!: HTMLElement;
   private sceneManager: SceneManager | null = null;
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
 
   private selectedAnchorPartId: string | null = null;
   private selectionLevel: SelectionLevel = 'part';
+  private listLevel: SelectionLevel = 'system';
   private vizMode: VisualizationMode = 'solid';
-  private darkCanvas = false;
-  private drawerOpen = window.innerWidth > 900;
-  private activeTab: InspectorTab = 'inspect';
+  private presetView: PresetViewId | null = 'iso';
+  private partsOpen = this.wide.matches;
+  private sectionOpen = false;
+  private motionsOpen = false;
   private partSearch = '';
+  /** Controls hidden, leaving only the model. */
+  private immersive = false;
+  private immersiveHintShown = false;
+  /** The view was cleared by asking for full screen, so asking again brings it all back. */
+  private askedFullscreen = false;
+  private pendingTap: number | null = null;
+  /** The part under the last single tap. A double tap acts on it, even if the view has shifted. */
+  private tappedPartId: string | null = null;
 
   private activeClipName: string | null = null;
   private activeClipDuration = 0;
@@ -81,28 +129,35 @@ export class ViewerShell {
   private activeClipPlaying = false;
   private activeClipReversed = false;
 
-  private diagnostics: PerformanceDiagnostics | null = null;
-  private toastTimer: number | null = null;
   private disposed = false;
 
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
+  private readonly fullscreenHandler = () => {
+    if (!document.fullscreenElement) this.setImmersive(false);
+  };
+  private readonly themeHandler = () => this.sceneManager?.setBackgroundTheme(isDarkTheme());
+  private readonly layoutHandler = () => {
+    this.partsOpen = this.wide.matches;
+    this.motionsOpen = false;
+    this.syncChrome();
+  };
 
   constructor(params: {
     host: HTMLElement;
     registry: ModelRegistry;
     entry: PreviewModelEntry;
     initialState: SceneStateV1 | null;
-    onNavigateLibrary: () => void;
-    onNavigatePipeline: () => void;
+    header: HTMLElement;
     onSwitchModel: (modelId: string) => void;
   }) {
     this.host = params.host;
     this.registry = params.registry;
     this.entry = params.entry;
     this.initialState = params.initialState;
-    this.onNavigateLibrary = params.onNavigateLibrary;
-    this.onNavigatePipeline = params.onNavigatePipeline;
+    this.header = params.header;
     this.onSwitchModel = params.onSwitchModel;
+    this.motions = motionsFor(params.entry.animations);
   }
 
   async mount(): Promise<void> {
@@ -112,23 +167,11 @@ export class ViewerShell {
     const canvasHost = this.host.querySelector<HTMLElement>('[data-canvas-host]')!;
     this.sceneManager = new SceneManager({
       container: canvasHost,
-      onDiagnostics: (diag) => {
-        this.diagnostics = diag;
-        if (this.activeTab === 'stats') {
-          this.renderInspectorBody();
-        }
-      },
+      onRender: () => this.updateAxes(),
       onAnimationTime: (time, duration) => {
         this.activeClipTime = time;
         this.activeClipDuration = duration;
-        const slider = this.host.querySelector<HTMLInputElement>('[data-anim-slider]');
-        const label = this.host.querySelector<HTMLElement>('[data-anim-time]');
-        if (slider && duration > 0) {
-          slider.value = String(time);
-        }
-        if (label) {
-          label.textContent = `${time.toFixed(1)}s / ${duration.toFixed(1)}s`;
-        }
+        this.syncScrubber();
       },
     });
 
@@ -147,20 +190,28 @@ export class ViewerShell {
       this.syncChrome();
     });
 
-    const gestures = attachCanvasGestures(this.sceneManager.canvas, {
-      onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
-      onDoubleTap: (pt) => this.handlePickHide(pt.clientX, pt.clientY),
-      onTripleTap: () => {
-        if (this.history.undo()) {
-          this.showToast('Undo latest hide (triple-tap shortcut)');
-        }
+    const gestures = attachCanvasGestures(
+      this.sceneManager.canvas,
+      {
+        onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
+        onDoubleTap: () => this.handleDoubleTap(),
+        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
       },
-      onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
-    });
+      { multiTapWindowMs: DOUBLE_TAP_MS }
+    );
     this.disposeGestures = gestures.dispose;
+    // After the camera is dragged the picker no longer matches a named view.
+    this.sceneManager.canvas.addEventListener('pointermove', (e) => {
+      if (e.buttons) this.presetView = null;
+    });
 
-    this.bindStaticButtons();
+    this.bindChrome();
     this.bindKeyboardShortcuts();
+    window.addEventListener(THEME_EVENT, this.themeHandler);
+    this.wide.addEventListener('change', this.layoutHandler);
+    document.addEventListener('fullscreenchange', this.fullscreenHandler);
+    this.syncTriad();
+    this.syncChrome();
 
     await this.loadActiveModel();
 
@@ -168,12 +219,13 @@ export class ViewerShell {
       // Benchmark mode (issue #29): no gesture guide; run the fixed camera path once loaded.
       window.setTimeout(() => void this.runBenchmark(), 600);
     } else if (!this.disposed && shouldAutoShowGestureGuide()) {
-      showGestureGuideModal();
+      showGestureGuide();
     }
   }
 
   dispose(): void {
     this.disposed = true;
+    this.cancelPendingTap();
     document.querySelector('[data-bench-card]')?.remove();
     showBenchStatus(null);
     document.body.classList.remove('viewer-locked');
@@ -183,10 +235,10 @@ export class ViewerShell {
       window.removeEventListener('keydown', this.keyHandler);
       this.keyHandler = null;
     }
-    if (this.toastTimer !== null) {
-      window.clearTimeout(this.toastTimer);
-      this.toastTimer = null;
-    }
+    window.removeEventListener(THEME_EVENT, this.themeHandler);
+    this.wide.removeEventListener('change', this.layoutHandler);
+    document.removeEventListener('fullscreenchange', this.fullscreenHandler);
+    if (document.fullscreenElement) void document.exitFullscreen();
     this.disposeGestures?.();
     this.visualManager.dispose();
     this.sceneManager?.dispose();
@@ -194,122 +246,6 @@ export class ViewerShell {
     this.hierarchy = null;
     delete (window as unknown as Record<string, unknown>).__MEDIS_LAB__;
     this.host.innerHTML = '';
-  }
-
-  private renderShellSkeleton(): void {
-    const modelOptions = this.registry.models
-      .map(
-        (m) =>
-          `<option value="${escapeHtml(m.id)}" ${m.id === this.entry.id ? 'selected' : ''}>${escapeHtml(m.name)} (${escapeHtml(m.status)})</option>`
-      )
-      .join('');
-
-    this.host.innerHTML = `
-      <div class="viewer-root">
-        <div class="viewer-canvas-host" data-canvas-host="1"></div>
-
-        <header class="viewer-topbar">
-          <div class="glass-bar">
-            <button class="icon-btn" data-btn="back" title="Back to Model Library" aria-label="Back to Model Library">
-              ${icons.arrowLeft(18)}
-            </button>
-            <div class="viewer-model-title">
-              <div class="viewer-model-name">${escapeHtml(this.entry.name)}</div>
-              <div class="viewer-model-sub">
-                <span>${escapeHtml(this.entry.revision)}</span>
-                <span class="hide-mobile">· ${escapeHtml(this.entry.status)}</span>
-              </div>
-            </div>
-            <select
-              data-model-switch="1"
-              aria-label="Switch 3D model"
-              class="hide-mobile"
-              style="border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:0.76rem; background:var(--bg-surface); color:var(--text-primary); max-width:190px;"
-            >
-              ${modelOptions}
-            </select>
-          </div>
-
-          <div class="glass-bar">
-            <button class="icon-btn" data-btn="undo" title="Undo visibility change (Ctrl+Z)" disabled>
-              ${icons.undo(17)}<span class="hide-mobile">Undo</span>
-            </button>
-            <button class="icon-btn" data-btn="redo" title="Redo visibility change (Ctrl+Y)" disabled>
-              ${icons.redo(17)}
-            </button>
-            <button class="icon-btn" data-btn="restore-all" title="Restore all hidden components" disabled>
-              ${icons.eye(17)}<span class="hide-mobile">Restore</span>
-            </button>
-            <span class="bar-divider hide-mobile"></span>
-            <button class="icon-btn" data-btn="share" title="Copy shareable scene URL">
-              ${icons.share(17)}
-            </button>
-            <button class="icon-btn hide-mobile" data-btn="screenshot" title="Capture PNG screenshot">
-              ${icons.camera(17)}
-            </button>
-            <button class="icon-btn" data-btn="feedback" title="Report observation or design issue">
-              ${icons.flag(17)}
-            </button>
-            <button class="icon-btn hide-mobile" data-btn="guide" title="Navigation & gesture guide">
-              ${icons.help(17)}
-            </button>
-            <button class="icon-btn ${this.drawerOpen ? 'active' : ''}" data-btn="drawer" title="Toggle inspector panel">
-              ${icons.panelRight(17)}
-            </button>
-          </div>
-        </header>
-
-        <div class="viewer-status-strip" data-status-strip="1"></div>
-
-        <div class="viewer-bottom-dock">
-          <div class="glass-bar" style="flex-wrap:nowrap;">
-            <div class="segmented" role="group" aria-label="Selection granularity" data-level-group="1">
-              <button data-level="part" class="active" title="Select individual part">Part</button>
-              <button data-level="subassembly" title="Select subassembly group">Subassy</button>
-              <button data-level="system" title="Select top-level engineering system">System</button>
-            </div>
-            <span class="bar-divider"></span>
-            <div class="segmented" role="group" aria-label="Visualisation mode" data-viz-group="1">
-              <button data-viz="solid" class="active" title="Solid shaded view">Solid</button>
-              <button data-viz="xray" title="Translucent X-ray view">X-Ray</button>
-              <button data-viz="wireframe" title="Wireframe mesh view">Wire</button>
-            </div>
-            <span class="bar-divider"></span>
-            <button class="icon-btn" data-btn="fit" title="Fit entire model to view">${icons.focus(17)}</button>
-            <button class="icon-btn hide-mobile" data-btn="proj" title="Toggle Perspective / Orthographic projection">Persp</button>
-            <button class="icon-btn hide-mobile" data-btn="theme" title="Toggle neutral light / dark backdrop">${icons.sunMoon(17)}</button>
-            <button class="icon-btn hide-mobile" data-btn="fullscreen" title="Fullscreen mode">${icons.fullscreen(17)}</button>
-            <button class="icon-btn" data-btn="reset" title="Reset entire scene">${icons.reset(17)}</button>
-          </div>
-        </div>
-
-        <aside class="inspector-drawer ${this.drawerOpen ? '' : 'collapsed'}" data-drawer="1" aria-label="Engineering inspector">
-          <div class="inspector-tabs" role="tablist">
-            <button class="inspector-tab active" data-tab="inspect">Inspect</button>
-            <button class="inspector-tab" data-tab="parts">Parts</button>
-            <button class="inspector-tab" data-tab="history">Hidden</button>
-            <button class="inspector-tab" data-tab="view">View</button>
-            <button class="inspector-tab" data-tab="stats">Stats</button>
-          </div>
-          <div class="inspector-body" data-inspector-body="1"></div>
-        </aside>
-
-        <div class="mobile-sheet" data-mobile-sheet="1" style="display:none;"></div>
-
-        <div class="loading-overlay" data-loading-overlay="1">
-          <div class="loading-card">
-            <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(this.entry.name)}</div>
-            <div style="font-size:0.77rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">
-              ${escapeHtml(this.entry.designation)} · ${formatMb(this.entry.asset.transferBytes)} (.gz)
-            </div>
-            <div class="loading-bar-bg">
-              <div class="loading-bar-fill" data-loading-fill="1" style="width:6%;"></div>
-            </div>
-            <div style="font-size:0.8rem; color:var(--text-secondary);" data-loading-msg="1">Initializing loader…</div>
-          </div>
-        </div>
-      </div>
-    `;
   }
 
   private async runBenchmark(): Promise<void> {
@@ -325,8 +261,78 @@ export class ViewerShell {
     showBenchCard(result, { rerun: () => void this.runBenchmark() });
   }
 
+  private renderShellSkeleton(): void {
+    this.host.innerHTML = `
+      <div class="v-root">
+        <div class="v-body">
+          <aside class="v-side v-side-left" data-left="1" aria-label="Parts" hidden></aside>
+          <div class="v-main">
+            <header class="v-top">
+              <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
+              <h1 class="v-title">${escapeHtml(shortName(this.entry))}</h1>
+              <button class="icon-link" data-act="help" aria-label="How to move around">${icons.help(22)}</button>
+              <button class="icon-link" data-act="share" aria-label="Share this view">${icons.share(22)}</button>
+            </header>
+            <div class="v-stage">
+              <div class="viewer-canvas-host" data-canvas-host="1"></div>
+              <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
+              <div class="v-float">
+                <div class="v-notice" data-notice="1" role="status" hidden></div>
+                ${this.playerMarkup()}
+              </div>
+              <div class="loading-overlay" data-loading-overlay="1">
+                <div class="loading-card">
+                  <div class="loading-title">${escapeHtml(this.entry.name)}</div>
+                  <div class="loading-note">${formatMb(this.entry.asset.transferBytes)} download</div>
+                  <div class="loading-bar-bg">
+                    <div class="loading-bar-fill" data-loading-fill="1" style="width:6%;"></div>
+                  </div>
+                  <div class="loading-note" data-loading-msg="1">Starting…</div>
+                </div>
+              </div>
+            </div>
+            <div class="v-bottom" data-bottom="1"></div>
+          </div>
+          <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
+        </div>
+      </div>
+    `;
+    this.root = this.host.querySelector<HTMLElement>('.v-root')!;
+    this.root.prepend(this.header);
+  }
+
+  private motionButtons(): string {
+    return this.motions.map((m) => `<button data-act="motion" data-id="${m.role}">${m.label}</button>`).join('');
+  }
+
+  /** Phones only: the motion picker, and a slim player that stays while a motion is open. */
+  private playerMarkup(): string {
+    if (!this.motions.length) return '';
+    return `
+      <div class="v-chooser v-segmented" data-chooser="1" role="group" aria-label="Motion" hidden>
+        ${this.motionButtons()}
+      </div>
+      <div class="v-player" data-player="1" hidden>
+        <button class="icon-link" data-act="play"></button>
+        <button class="v-player-name" data-act="motions" data-player-name="1"></button>
+        <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
+        <button class="icon-link" data-act="motion-stop" aria-label="Close the motion">${icons.close(18)}</button>
+      </div>`;
+  }
+
   private async loadActiveModel(): Promise<void> {
     const overlay = this.host.querySelector<HTMLElement>('[data-loading-overlay]');
+    if (overlay) {
+      const allowed = await confirmDownload(
+        overlay,
+        this.entry.id,
+        this.entry.asset.transferBytes,
+        () => {
+          window.location.hash = `#/model/${encodeURIComponent(this.entry.id)}`;
+        }
+      );
+      if (!allowed || this.disposed) return;
+    }
     const fill = this.host.querySelector<HTMLElement>('[data-loading-fill]');
     const msg = this.host.querySelector<HTMLElement>('[data-loading-msg]');
 
@@ -355,7 +361,6 @@ export class ViewerShell {
         this.applySceneState(this.initialState);
       }
 
-      this.diagnostics = this.sceneManager.getDiagnostics();
       if (overlay) overlay.style.display = 'none';
       this.syncChrome();
       (window as unknown as Record<string, unknown>).__MEDIS_LAB__ = {
@@ -368,37 +373,17 @@ export class ViewerShell {
         captureCanvasPng: () => this.sceneManager?.captureScreenshot() ?? null,
         hidePartById: (id: string) => this.history.hide([id], `Hide ${id}`),
         undo: () => this.history.undo(),
-        setVizMode: (m: VisualizationMode) => {
-          this.vizMode = m;
-          this.visualManager.setVisualizationMode(m);
-          this.sceneManager?.requestRender();
-          this.syncChrome();
-        },
+        setVizMode: (m: VisualizationMode) => this.setVizMode(m),
         applyPreset: (p: PresetViewId) => this.sceneManager?.applyPresetView(p, false),
         getShareUrl: () => buildShareableUrl(this.captureCurrentSceneState(), window.location.href),
       };
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
-      const errMsg = err instanceof Error ? err.message : String(err);
       if (overlay) {
-        overlay.innerHTML = `
-          <div class="loading-card">
-            <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">Unable to load 3D model</div>
-            <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 12px; line-height:1.45;">
-              ${escapeHtml(errMsg)}
-            </p>
-            <p style="font-size:0.76rem; color:var(--text-muted); margin:0 0 14px;">
-              For local development, run <code>npm run fetch:assets</code> inside <code>preview-lab/</code> to fetch verified release GLBs.
-            </p>
-            <div style="display:flex; gap:8px; justify-content:flex-end;">
-              <button class="btn btn-sm" data-err-back="1">Back to Library</button>
-              <button class="btn btn-primary btn-sm" data-err-retry="1">Retry</button>
-            </div>
-          </div>
-        `;
-        overlay.querySelector('[data-err-back]')?.addEventListener('click', () => this.onNavigateLibrary());
-        overlay.querySelector('[data-err-retry]')?.addEventListener('click', () => {
-          this.onSwitchModel(this.entry.id);
+        showLoadError(overlay, {
+          error: err,
+          repository: this.registry.repository,
+          onRetry: () => this.onSwitchModel(this.entry.id),
         });
       }
     }
@@ -409,6 +394,7 @@ export class ViewerShell {
 
     if (state.selectionLevel) {
       this.selectionLevel = state.selectionLevel;
+      this.listLevel = state.selectionLevel;
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
@@ -431,7 +417,7 @@ export class ViewerShell {
     });
 
     if (state.selected && validPart(state.selected)) {
-      this.selectPartById(state.selected, false);
+      this.selectPartById(state.selected);
     }
 
     if (state.section && state.section.axis !== 'none') {
@@ -440,6 +426,7 @@ export class ViewerShell {
     }
 
     if (state.camera) {
+      this.presetView = null;
       if (state.camera.projection) {
         this.sceneManager.setProjection(state.camera.projection);
       }
@@ -457,15 +444,16 @@ export class ViewerShell {
         this.activeClipDuration = info.duration;
         this.activeClipReversed = Boolean(state.animation.reversed);
         this.activeClipPlaying = Boolean(state.animation.playing);
+        this.activeClipTime = state.animation.time;
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
       }
     }
 
     if (skippedCount > 0) {
-      this.showToast(`Loaded shared view (${skippedCount} part ID(s) changed in this revision)`);
+      showToast(`Opened the shared view (${skippedCount} parts changed in this revision)`);
     } else if (state.camera || hidden.length > 0 || state.selected) {
-      this.showToast('Restored shared engineering perspective');
+      showToast('Opened the shared view');
     }
   }
 
@@ -491,12 +479,32 @@ export class ViewerShell {
     };
   }
 
-  private getActiveSelectionTarget(): { targetId: string; targetLabel: string; partIds: string[] } | null {
-    if (!this.hierarchy || !this.selectedAnchorPartId) return null;
-    return resolveSelectionTargetIds(this.hierarchy, this.selectedAnchorPartId, this.selectionLevel);
+  private resolveTarget(partId: string): { targetId: string; targetLabel: string; partIds: string[] } | null {
+    if (!this.hierarchy) return null;
+    const target = resolveSelectionTargetIds(this.hierarchy, partId, this.selectionLevel);
+    // "General" is the placeholder for parts with no assembly of their own.
+    const part = this.hierarchy.parts.get(partId);
+    if (target?.targetLabel === 'General' && part) {
+      const label = this.hasNamedAssemblies(part.systemId)
+        ? `${part.systemLabel}, other parts`
+        : part.systemLabel;
+      return { ...target, targetLabel: label };
+    }
+    return target;
   }
 
-  private selectPartById(partId: string | null, announce = false): void {
+  private hasNamedAssemblies(systemId: string): boolean {
+    return Array.from(this.hierarchy?.parts.values() ?? []).some(
+      (part) => part.systemId === systemId && part.subassemblyLabel !== 'General'
+    );
+  }
+
+  private getActiveSelectionTarget(): { targetId: string; targetLabel: string; partIds: string[] } | null {
+    return this.selectedAnchorPartId ? this.resolveTarget(this.selectedAnchorPartId) : null;
+  }
+
+  /** `sync: false` highlights the part but leaves the controls as they are for now. */
+  private selectPartById(partId: string | null, sync = true): void {
     this.selectedAnchorPartId = partId;
     if (!partId || !this.hierarchy) {
       this.visualManager.setSelection([]);
@@ -510,40 +518,82 @@ export class ViewerShell {
 
     this.visualManager.setSelection(resolved.partIds);
     this.sceneManager?.requestRender();
-    if (announce) {
-      this.showToast(`Selected ${resolved.targetLabel}`);
-    }
-    this.syncChrome();
+    if (sync) this.syncChrome();
   }
 
+  /**
+   * One tap, one layer: a part is selected; empty space unselects, then closes the motion picker,
+   * then hides or shows the controls. An open Parts list or section panel keeps them in place.
+   */
   private handlePickSelect(clientX: number, clientY: number): void {
+    const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
+    this.contextMenu.dismissedAt = 0;
     this.contextMenu.hide();
+    this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    if (!mesh) {
+    const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
+    this.tappedPartId = partId;
+
+    if (partId) {
+      // Highlight at once. The details wait: opening them resizes the view under a second tap.
+      this.selectPartById(partId, false);
+      this.pendingTap = window.setTimeout(() => {
+        this.pendingTap = null;
+        this.setImmersive(false);
+        this.syncChrome();
+      }, TAP_SETTLE_MS);
+    } else if (dismissedMenu) {
+      return;
+    } else if (this.selectedAnchorPartId) {
       this.selectPartById(null);
+    } else if (this.motionsOpen && !this.immersive) {
+      this.motionsOpen = false;
+      this.syncChrome();
+    } else if (this.immersive || (!this.partsOpen && !this.sectionOpen)) {
+      this.pendingTap = window.setTimeout(() => {
+        this.pendingTap = null;
+        this.setImmersive(!this.immersive);
+      }, TAP_SETTLE_MS);
+    }
+  }
+
+  /** Double tap: hides the part first tapped, or on empty space brings the last one back. */
+  private handleDoubleTap(): void {
+    this.cancelPendingTap();
+    this.contextMenu.hide();
+    const partId = this.tappedPartId;
+    this.tappedPartId = null;
+    if (partId) {
+      const resolved = this.resolveTarget(partId);
+      if (resolved) this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
       return;
     }
-    const partId = this.hierarchy.meshToPartId.get(mesh) ?? null;
-    this.selectPartById(partId);
+    const undone = this.history.restoreLastHidden();
+    if (undone) {
+      showToast(undone.startsWith('Hide ') ? `${undone.slice(5)} brought back` : 'Brought back');
+    }
   }
 
-  private handlePickHide(clientX: number, clientY: number): void {
-    this.contextMenu.hide();
-    if (!this.sceneManager || !this.hierarchy) return;
-    const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    if (!mesh) return;
-    const partId = this.hierarchy.meshToPartId.get(mesh);
-    if (!partId) return;
+  private cancelPendingTap(): void {
+    if (this.pendingTap !== null) window.clearTimeout(this.pendingTap);
+    this.pendingTap = null;
+  }
 
-    const resolved = resolveSelectionTargetIds(this.hierarchy, partId, this.selectionLevel);
-    if (!resolved) return;
-
-    this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
-    this.showToast(`Hidden: ${resolved.targetLabel} (Ctrl+Z or Undo to restore)`);
+  private setImmersive(on: boolean): void {
+    if (this.immersive === on) return;
+    this.immersive = on;
+    if (!on) this.askedFullscreen = false;
+    this.root.classList.toggle('is-immersive', on);
+    if (on && !this.immersiveHintShown) {
+      this.immersiveHintShown = true;
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
+    }
   }
 
   private handleContextAction(clientX: number, clientY: number): void {
+    this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
     if (mesh) {
@@ -553,7 +603,7 @@ export class ViewerShell {
 
     const target = this.getActiveSelectionTarget();
     if (!target) {
-      this.showToast('Click or tap a component first for contextual actions');
+      showToast('Tap a part first');
       return;
     }
 
@@ -569,27 +619,29 @@ export class ViewerShell {
         hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
       },
       {
-        onHide: () => {
-          this.history.hide(target.partIds, `Hide ${target.targetLabel}`);
-          this.showToast(`Hidden: ${target.targetLabel}`);
-        },
-        onIsolate: () => {
-          this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
-          this.focusSelected();
-          this.showToast(`Isolated: ${target.targetLabel}`);
-        },
+        onHide: () => this.hideSelection(),
+        onIsolate: () => this.isolateSelection(),
         onToggleTranslucent: () => {
           this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
         },
         onFocus: () => this.focusSelected(),
-        onRestore: () => {
-          this.history.restoreAll();
-          this.showToast('Restored all components');
-        },
-        onReportIssue: () => this.openFeedbackModal(),
+        onRestore: () => this.history.restoreAll(),
+        onReportIssue: () => this.openReport(),
         onClose: () => {},
       }
     );
+  }
+
+  private hideSelection(): void {
+    const target = this.getActiveSelectionTarget();
+    if (target) this.history.hide(target.partIds, `Hide ${target.targetLabel}`);
+  }
+
+  private isolateSelection(): void {
+    const target = this.getActiveSelectionTarget();
+    if (!target) return;
+    this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
+    this.focusSelected();
   }
 
   private focusSelected(): void {
@@ -608,101 +660,239 @@ export class ViewerShell {
   }
 
   private resetEntireScene(): void {
+    this.setImmersive(false);
     this.selectedAnchorPartId = null;
-    this.vizMode = 'solid';
-    this.visualManager.setVisualizationMode('solid');
+    this.sectionOpen = false;
+    this.motionsOpen = false;
+    this.presetView = 'iso';
     this.visualManager.setSelection([]);
+    this.setVizMode('solid');
     if (this.sceneManager) {
-      const planes = this.sceneManager.updateSectionPlane({ axis: 'none', position: 0, inverted: false });
-      this.visualManager.setClippingPlanes(planes);
+      this.setSection('none');
       this.sceneManager.stopAnimation();
       this.activeClipName = null;
       this.activeClipPlaying = false;
+      this.activeClipTime = 0;
       this.sceneManager.setProjection('perspective');
       this.sceneManager.applyPresetView('iso', true);
     }
     this.history.reset();
     this.syncChrome();
-    this.showToast('Scene reset to default view');
+    showToast('View reset');
   }
 
-  private bindStaticButtons(): void {
-    this.host.querySelector('[data-btn="back"]')?.addEventListener('click', () => this.onNavigateLibrary());
-    this.host.querySelector<HTMLSelectElement>('[data-model-switch]')?.addEventListener('change', (e) => {
-      const nextId = (e.target as HTMLSelectElement).value;
-      if (nextId && nextId !== this.entry.id) this.onSwitchModel(nextId);
-    });
+  /**
+   * Only the model: hides the controls, and takes the whole screen where the browser allows it
+   * (an iPhone does not). The page, not the viewer, goes full screen so sheets and messages show.
+   */
+  private toggleFullscreen(): void {
+    if (document.fullscreenElement || this.askedFullscreen) {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      this.setImmersive(false);
+    } else {
+      this.setImmersive(true);
+      this.askedFullscreen = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }
 
-    this.host.querySelector('[data-btn="undo"]')?.addEventListener('click', () => {
-      if (this.history.undo()) this.showToast('Undid visibility change');
+  private syncTriad(): void {
+    this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
+  }
+
+  private setVizMode(mode: VisualizationMode): void {
+    this.vizMode = mode;
+    this.visualManager.setVisualizationMode(mode);
+    this.sceneManager?.requestRender();
+    this.syncChrome();
+  }
+
+  private setSection(axis: SectionAxis, position?: number, inverted?: boolean): void {
+    if (!this.sceneManager) return;
+    const current = this.sceneManager.currentSectionState;
+    const planes = this.sceneManager.updateSectionPlane({
+      axis,
+      position: axis === 'none' ? 0 : (position ?? current.position),
+      inverted: inverted ?? current.inverted,
     });
-    this.host.querySelector('[data-btn="redo"]')?.addEventListener('click', () => {
-      if (this.history.redo()) this.showToast('Redid visibility change');
+    this.visualManager.setClippingPlanes(planes);
+  }
+
+  private openSection(): void {
+    if (!this.sceneManager) return;
+    this.sectionOpen = true;
+    if (this.sceneManager.currentSectionState.axis === 'none') this.setSection('z', 0);
+    this.syncChrome();
+  }
+
+  private closeSection(keepCut: boolean): void {
+    this.sectionOpen = false;
+    if (!keepCut) this.setSection('none');
+    this.syncChrome();
+  }
+
+  private selectMotion(role: string, play: boolean): void {
+    const motion = this.motions.find((m) => m.role === role);
+    if (!motion || !this.sceneManager) return;
+    const info = this.sceneManager.selectClip(motion.clip, motion.reversed);
+    if (!info) return;
+    this.activeClipName = motion.clip;
+    this.activeClipReversed = motion.reversed;
+    this.activeClipDuration = info.duration;
+    this.activeClipTime = motion.reversed ? info.duration : 0;
+    this.activeClipPlaying = play;
+    this.motionsOpen = false;
+    this.sceneManager.setAnimationPlaying(play);
+    this.syncChrome();
+  }
+
+  /** Stops the motion and returns the model to rest. */
+  private closeMotion(): void {
+    this.sceneManager?.stopAnimation();
+    this.activeClipName = null;
+    this.activeClipPlaying = false;
+    this.activeClipTime = 0;
+    this.motionsOpen = false;
+    this.syncChrome();
+  }
+
+  private togglePlay(): void {
+    if (!this.activeClipName) {
+      this.selectMotion(this.motions[0]?.role ?? '', true);
+      return;
+    }
+    this.activeClipPlaying = !this.activeClipPlaying;
+    this.sceneManager?.setAnimationPlaying(this.activeClipPlaying);
+    this.syncChrome();
+  }
+
+  private scrub(progress: number): void {
+    if (!this.activeClipName) this.selectMotion(this.motions[0]?.role ?? '', false);
+    this.activeClipTime = clipTime(progress, this.activeClipDuration, this.activeClipReversed);
+    this.sceneManager?.seekAnimation(this.activeClipTime);
+  }
+
+  private syncScrubber(): void {
+    const progress = this.activeClipName
+      ? clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed)
+      : 0;
+    for (const slider of this.host.querySelectorAll<HTMLInputElement>('[data-scrub]')) {
+      if (!slider.matches(':active')) slider.value = String(Math.round(progress * 1000));
+    }
+  }
+
+  private act(action: string, id = ''): void {
+    switch (action) {
+      case 'help':
+        showGestureGuide();
+        break;
+      case 'share':
+        this.openShare();
+        break;
+      case 'play':
+        this.togglePlay();
+        break;
+      case 'motion':
+        this.selectMotion(id, true);
+        break;
+      case 'motions':
+        this.motionsOpen = !this.motionsOpen;
+        this.syncChrome();
+        break;
+      case 'motion-stop':
+        this.closeMotion();
+        break;
+      case 'viz':
+        this.setVizMode(id as VisualizationMode);
+        break;
+      case 'parts':
+        this.partsOpen = !this.partsOpen;
+        this.motionsOpen = false;
+        if (!this.wide.matches) this.sectionOpen = false;
+        this.syncChrome();
+        break;
+      case 'views':
+        this.openView();
+        break;
+      case 'report':
+        this.openReport();
+        break;
+      case 'section':
+        if (this.sectionOpen) this.closeSection(true);
+        else this.openSection();
+        break;
+      case 'section-off':
+        this.closeSection(false);
+        break;
+      case 'section-done':
+        this.closeSection(true);
+        break;
+      case 'section-axis':
+        this.setSection(id as SectionAxis);
+        this.syncChrome();
+        break;
+      case 'section-flip':
+        this.setSection(
+          this.sceneManager?.currentSectionState.axis ?? 'none',
+          undefined,
+          !this.sceneManager?.currentSectionState.inverted
+        );
+        break;
+      case 'reset':
+        this.resetEntireScene();
+        break;
+      case 'level':
+        this.listLevel = id as SelectionLevel;
+        this.selectionLevel = this.listLevel;
+        if (this.selectedAnchorPartId) this.selectPartById(this.selectedAnchorPartId);
+        else this.syncChrome();
+        break;
+      case 'pick':
+        this.pickGroup(id);
+        break;
+      case 'vis':
+        this.toggleGroup(id);
+        break;
+      case 'close-part':
+        this.selectPartById(null);
+        break;
+      case 'hide':
+        this.hideSelection();
+        break;
+      case 'isolate':
+        this.isolateSelection();
+        break;
+      case 'focus':
+        this.focusSelected();
+        break;
+      case 'undo':
+        this.history.undo();
+        break;
+      case 'redo':
+        this.history.redo();
+        break;
+      case 'show-all':
+        this.history.restoreAll();
+        break;
+    }
+  }
+
+  private bindChrome(): void {
+    // Listeners sit on the viewer root, which goes away with the viewer.
+    this.root.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      if (button && !button.disabled) this.act(button.dataset.act!, button.dataset.id);
     });
-    this.host.querySelector('[data-btn="restore-all"]')?.addEventListener('click', () => {
-      if (this.history.restoreAll()) this.showToast('Restored all components');
-    });
-    this.host.querySelector('[data-btn="share"]')?.addEventListener('click', () => this.openShareModal());
-    this.host.querySelector('[data-btn="screenshot"]')?.addEventListener('click', () => this.takeScreenshot());
-    this.host.querySelector('[data-btn="feedback"]')?.addEventListener('click', () => this.openFeedbackModal());
-    this.host.querySelector('[data-btn="guide"]')?.addEventListener('click', () => showGestureGuideModal());
-    this.host.querySelector('[data-btn="drawer"]')?.addEventListener('click', () => {
-      this.drawerOpen = !this.drawerOpen;
-      this.syncChrome();
-    });
-    this.host.querySelector('[data-btn="fit"]')?.addEventListener('click', () => {
-      this.sceneManager?.fitToView(true);
-    });
-    this.host.querySelector('[data-btn="proj"]')?.addEventListener('click', () => {
-      if (!this.sceneManager) return;
-      const next = this.sceneManager.projectionMode === 'perspective' ? 'orthographic' : 'perspective';
-      this.sceneManager.setProjection(next);
-      this.syncChrome();
-      this.showToast(`Projection: ${next}`);
-    });
-    this.host.querySelector('[data-btn="theme"]')?.addEventListener('click', () => {
-      this.darkCanvas = !this.darkCanvas;
-      this.sceneManager?.setBackgroundTheme(this.darkCanvas);
-    });
-    this.host.querySelector('[data-btn="fullscreen"]')?.addEventListener('click', () => {
-      const root = this.host.querySelector('.viewer-root');
-      if (!root) return;
-      if (!document.fullscreenElement) {
-        root.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
+    this.root.addEventListener('input', (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.matches('[data-scrub]')) {
+        this.scrub(Number(input.value) / 1000);
+      } else if (input.matches('[data-section-pos]')) {
+        this.setSection(this.sceneManager?.currentSectionState.axis ?? 'none', Number(input.value));
+      } else if (input.matches('[data-search]')) {
+        this.partSearch = input.value;
+        this.syncChrome();
       }
-    });
-    this.host.querySelector('[data-btn="reset"]')?.addEventListener('click', () => this.resetEntireScene());
-
-    // Selection granularity segmented control
-    this.host.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.selectionLevel = (btn.dataset.level as SelectionLevel) ?? 'part';
-        if (this.selectedAnchorPartId) {
-          this.selectPartById(this.selectedAnchorPartId);
-        } else {
-          this.syncChrome();
-        }
-      });
-    });
-
-    // Visualization mode segmented control
-    this.host.querySelectorAll<HTMLButtonElement>('[data-viz]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.vizMode = (btn.dataset.viz as VisualizationMode) ?? 'solid';
-        this.visualManager.setVisualizationMode(this.vizMode);
-        this.sceneManager?.requestRender();
-        this.syncChrome();
-      });
-    });
-
-    // Inspector tabs
-    this.host.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.activeTab = (btn.dataset.tab as InspectorTab) ?? 'inspect';
-        this.syncChrome();
-      });
     });
   }
 
@@ -710,677 +900,478 @@ export class ViewerShell {
     this.keyHandler = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.querySelector('.sheet-backdrop, .modal-backdrop')) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        if (e.shiftKey) {
-          if (this.history.redo()) this.showToast('Redid visibility change');
-        } else if (this.history.undo()) {
-          this.showToast('Undid visibility change');
-        }
+        if (e.shiftKey) this.history.redo();
+        else this.history.undo();
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        if (this.history.redo()) this.showToast('Redid visibility change');
+        this.history.redo();
         return;
       }
       if (e.key === 'Escape') {
         this.contextMenu.hide();
-        if (this.selectedAnchorPartId) {
-          this.selectPartById(null);
-        }
+        if (this.immersive) {
+          this.setImmersive(false);
+        } else if (this.motionsOpen) {
+          this.motionsOpen = false;
+          this.syncChrome();
+        } else if (this.selectedAnchorPartId) this.selectPartById(null);
         return;
       }
-      if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
+        if (!e.repeat) this.toggleFullscreen();
+      } else if (e.key.toLowerCase() === 'c') {
         this.focusSelected();
-        return;
-      }
-      if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey) {
-        const target = this.getActiveSelectionTarget();
-        if (target) {
-          this.history.hide(target.partIds, `Hide ${target.targetLabel}`);
-          this.showToast(`Hidden: ${target.targetLabel}`);
-        }
-        return;
-      }
-      if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.metaKey) {
-        const target = this.getActiveSelectionTarget();
-        if (target) {
-          this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
-          this.focusSelected();
-          this.showToast(`Isolated: ${target.targetLabel}`);
-        }
+      } else if (e.key.toLowerCase() === 'h') {
+        this.hideSelection();
+      } else if (e.key.toLowerCase() === 'i') {
+        this.isolateSelection();
       }
     };
     window.addEventListener('keydown', this.keyHandler);
   }
 
   private syncChrome(): void {
-    const undoBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="undo"]');
-    const redoBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="redo"]');
-    const restoreBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="restore-all"]');
-    const drawerBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="drawer"]');
-    const projBtn = this.host.querySelector<HTMLButtonElement>('[data-btn="proj"]');
-    const drawer = this.host.querySelector<HTMLElement>('[data-drawer]');
+    if (!this.root) return;
+    const wide = this.wide.matches;
+    const left = this.root.querySelector<HTMLElement>('[data-left]')!;
+    const right = this.root.querySelector<HTMLElement>('[data-right]')!;
+    const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
+    const selected = this.getActiveSelectionTarget() !== null;
 
-    if (undoBtn) undoBtn.disabled = !this.history.canUndo;
-    if (redoBtn) redoBtn.disabled = !this.history.canRedo;
-    if (restoreBtn) {
-      restoreBtn.disabled =
-        this.history.hiddenCount === 0 &&
-        this.history.translucentIds.size === 0 &&
-        this.history.isolatedIds === null;
+    if (wide) {
+      this.showPanel(left, this.partsOpen ? 'parts' : null);
+      this.showPanel(right, this.sectionOpen ? 'section' : selected ? 'part' : null);
+      this.renderDock(bottom);
+    } else {
+      this.showPanel(left, null);
+      this.showPanel(right, null);
+      const panel: Panel | null = this.sectionOpen
+        ? 'section'
+        : this.partsOpen
+          ? 'parts'
+          : selected
+            ? 'part'
+            : null;
+      if (panel) this.renderPanel(bottom, panel);
+      else this.renderDock(bottom);
     }
-    if (drawerBtn) drawerBtn.classList.toggle('active', this.drawerOpen);
-    if (drawer) drawer.classList.toggle('collapsed', !this.drawerOpen);
-    if (projBtn && this.sceneManager) {
-      projBtn.textContent = this.sceneManager.projectionMode === 'orthographic' ? 'Ortho' : 'Persp';
-      projBtn.classList.toggle('active', this.sceneManager.projectionMode === 'orthographic');
-    }
-
-    this.host.querySelectorAll<HTMLButtonElement>('[data-level]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.level === this.selectionLevel);
-    });
-    this.host.querySelectorAll<HTMLButtonElement>('[data-viz]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.viz === this.vizMode);
-    });
-    this.host.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.tab === this.activeTab);
-    });
-
-    this.renderStatusStrip();
-    this.renderInspectorBody();
-    this.renderMobileBottomSheet();
+    this.renderNotice();
+    this.renderPlayer();
+    this.syncControls();
   }
 
-  private renderStatusStrip(): void {
-    const strip = this.host.querySelector<HTMLElement>('[data-status-strip]');
-    if (!strip) return;
-
-    const target = this.getActiveSelectionTarget();
-    const chips: string[] = [];
-
-    if (target) {
-      chips.push(
-        `<span class="status-chip"><strong>${escapeHtml(target.targetLabel)}</strong> <span style="color:var(--text-muted);">(${escapeHtml(this.selectionLevel)}${target.partIds.length > 1 ? ` · ${target.partIds.length}` : ''})</span></span>`
-      );
-    }
-    if (this.history.hiddenCount > 0) {
-      chips.push(
-        `<span class="status-chip" style="cursor:pointer;" data-open-hidden="1">${icons.eyeOff(14)} <strong>${this.history.hiddenCount}</strong> hidden</span>`
-      );
-    }
-    if (this.history.isolatedIds) {
-      chips.push(
-        `<span class="status-chip" style="cursor:pointer;" data-clear-iso="1">${icons.isolate(14)} Isolated (${this.history.isolatedIds.size}) · Exit</span>`
-      );
-    }
-    if (this.vizMode !== 'solid') {
-      chips.push(`<span class="status-chip">Mode: <strong>${escapeHtml(this.vizMode.toUpperCase())}</strong></span>`);
-    }
-
-    strip.innerHTML = chips.join('');
-    strip.querySelector('[data-open-hidden]')?.addEventListener('click', () => {
-      this.drawerOpen = true;
-      this.activeTab = 'history';
-      this.syncChrome();
-    });
-    strip.querySelector('[data-clear-iso]')?.addEventListener('click', () => {
-      this.history.clearIsolation();
-    });
+  private renderPlayer(): void {
+    const chooser = this.root.querySelector<HTMLElement>('[data-chooser]');
+    const player = this.root.querySelector<HTMLElement>('[data-player]');
+    if (!chooser || !player) return;
+    const active = this.motions.find(
+      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
+    );
+    chooser.hidden = this.wide.matches || !this.motionsOpen;
+    player.hidden = this.wide.matches || !this.activeClipName;
+    player.querySelector('[data-player-name]')!.textContent = active?.label ?? 'Motion';
   }
 
-  private renderMobileBottomSheet(): void {
-    const sheet = this.host.querySelector<HTMLElement>('[data-mobile-sheet]');
-    if (!sheet) return;
-    const isNarrow = window.innerWidth <= 820;
-    const target = this.getActiveSelectionTarget();
-
-    if (!isNarrow || !target || this.drawerOpen) {
-      sheet.style.display = 'none';
-      return;
+  private showPanel(side: HTMLElement, panel: Panel | null): void {
+    side.hidden = panel === null;
+    if (panel) {
+      this.renderPanel(side, panel);
+    } else {
+      side.innerHTML = '';
+      delete side.dataset.panel;
     }
+  }
 
-    const allTrans = target.partIds.every((id) => this.history.translucentIds.has(id));
-    sheet.style.display = 'block';
-    sheet.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div style="min-width:0;">
-          <div style="font-weight:700; font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(target.targetLabel)}</div>
-          <div style="font-size:0.71rem; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(this.selectionLevel)} · ${target.partIds.length} part(s)</div>
+  private renderPanel(container: HTMLElement, panel: Panel): void {
+    if (panel === 'parts') this.renderPartsPanel(container);
+    else if (panel === 'part') this.renderPartPanel(container);
+    else this.renderSectionPanel(container);
+  }
+
+  private renderDock(container: HTMLElement): void {
+    const wide = this.wide.matches;
+    const kind = wide ? 'dock-wide' : 'dock';
+    if (container.dataset.panel === kind) return;
+    container.dataset.panel = kind;
+    const motion =
+      wide && this.motions.length
+        ? `
+        <div class="v-motion">
+          <div class="v-segmented" role="group" aria-label="Motion">
+            ${this.motionButtons()}
+          </div>
+          <div class="v-scrub">
+            <button class="icon-link" data-act="play"></button>
+            <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
+          </div>
+        </div>`
+        : '';
+    container.innerHTML = `
+      <div class="v-dock">
+        ${motion}
+        <div class="v-tools">
+          <button data-act="parts">${icons.layers(22)}<span>Parts</span></button>
+          ${this.motions.length ? `<button data-act="motions">${icons.play(22)}<span>Motions</span></button>` : ''}
+          <button data-act="views">${icons.cube(22)}<span>Views</span></button>
+          <button data-act="report">${icons.flag(22)}<span>Report</span></button>
         </div>
-        <button class="icon-btn" data-ms-close="1" aria-label="Clear selection">${icons.close(16)}</button>
-      </div>
-      <div class="mobile-sheet-actions">
-        <button class="btn btn-sm" data-ms="hide">${icons.eyeOff(14)} Hide</button>
-        <button class="btn btn-sm" data-ms="isolate">${icons.isolate(14)} Isolate</button>
-        <button class="btn btn-sm" data-ms="trans">${icons.ghost(14)} ${allTrans ? 'Opaque' : 'Ghost'}</button>
-        <button class="btn btn-sm" data-ms="focus">${icons.focus(14)} Focus</button>
-        <button class="btn btn-sm" data-ms="report">${icons.flag(14)} Issue</button>
+        <div class="v-desk-tools">
+          <div class="v-segmented" role="group" aria-label="Display">
+            ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
+          </div>
+          <button class="v-tool" data-act="parts">${icons.layers(18)} Parts</button>
+          <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
+          <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
+          <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
+        </div>
       </div>
     `;
-
-    sheet.querySelector('[data-ms-close]')?.addEventListener('click', () => this.selectPartById(null));
-    sheet.querySelector('[data-ms="hide"]')?.addEventListener('click', () => {
-      this.history.hide(target.partIds, `Hide ${target.targetLabel}`);
-    });
-    sheet.querySelector('[data-ms="isolate"]')?.addEventListener('click', () => {
-      this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
-      this.focusSelected();
-    });
-    sheet.querySelector('[data-ms="trans"]')?.addEventListener('click', () => {
-      this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
-    });
-    sheet.querySelector('[data-ms="focus"]')?.addEventListener('click', () => this.focusSelected());
-    sheet.querySelector('[data-ms="report"]')?.addEventListener('click', () => this.openFeedbackModal());
   }
 
-  private renderInspectorBody(): void {
-    const body = this.host.querySelector<HTMLElement>('[data-inspector-body]');
-    if (!body) return;
-
-    if (this.activeTab === 'inspect') this.renderInspectTab(body);
-    else if (this.activeTab === 'parts') this.renderPartsTab(body);
-    else if (this.activeTab === 'history') this.renderHistoryTab(body);
-    else if (this.activeTab === 'view') this.renderViewTab(body);
-    else this.renderStatsTab(body);
+  /** Pressed states and the play button, wherever those controls currently are. */
+  private syncControls(): void {
+    const press = (selector: string, on: boolean) =>
+      this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
+    for (const motion of this.motions) {
+      const chosen = this.activeClipName
+        ? this.activeClipName === motion.clip && this.activeClipReversed === motion.reversed
+        : this.wide.matches && motion === this.motions[0];
+      press(`[data-act="motion"][data-id="${motion.role}"]`, chosen);
+    }
+    this.root.querySelectorAll('[data-act="play"]').forEach((play) => {
+      play.innerHTML = this.activeClipPlaying ? icons.pause(22) : icons.play(22);
+      play.setAttribute('aria-label', this.activeClipPlaying ? 'Pause' : 'Play');
+    });
+    for (const mode of VIZ_MODES) press(`[data-act="viz"][data-id="${mode.id}"]`, this.vizMode === mode.id);
+    press('.v-tools [data-act="motions"]', this.motionsOpen || this.activeClipName !== null);
+    press('.v-desk-tools [data-act="parts"]', this.partsOpen);
+    press('[data-act="section"]', this.sectionOpen);
+    this.syncScrubber();
   }
 
-  private renderInspectTab(body: HTMLElement): void {
+  private partGroups(): PartGroup[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    if (this.listLevel === 'system') {
+      return hierarchy.orderedSystemIds.map((id) => {
+        const system = hierarchy.systems.get(id)!;
+        return { key: id, label: system.label, note: '', ids: system.partIds };
+      });
+    }
+    if (this.listLevel === 'subassembly') {
+      return Array.from(hierarchy.subassemblies, ([key, group]) => {
+        const part = hierarchy.parts.get(group.partIds[0]);
+        const system = part?.systemLabel ?? '';
+        // Parts without their own assembly are all called "General"; name those by their system.
+        return group.label === 'General'
+          ? {
+              key,
+              label: system,
+              note: part && this.hasNamedAssemblies(part.systemId) ? 'Other parts' : '',
+              ids: group.partIds,
+            }
+          : { key, label: group.label, note: system, ids: group.partIds };
+      }).sort((a, b) => a.label.localeCompare(b.label));
+    }
+    return Array.from(hierarchy.parts.values(), (part) => ({
+      key: part.id,
+      label: part.label,
+      note: part.subassemblyLabel === 'General' ? part.systemLabel : part.subassemblyLabel,
+      ids: [part.id],
+    }));
+  }
+
+  private renderPartsPanel(container: HTMLElement): void {
+    if (container.dataset.panel !== 'parts') {
+      container.dataset.panel = 'parts';
+      container.innerHTML = `
+        <div class="v-panel v-panel-parts">
+          <div class="v-panel-head">
+            <h2>Parts</h2>
+            <button class="icon-link" data-act="parts" aria-label="Close parts">${icons.close(20)}</button>
+          </div>
+          <label class="v-search">
+            ${icons.search(18)}
+            <input type="search" data-search="1" aria-label="Search parts" />
+          </label>
+          <div class="v-segmented" role="group" aria-label="Group parts by">
+            ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
+          </div>
+          <div class="v-panel-scroll"><ul class="v-list"></ul></div>
+        </div>
+      `;
+      container.querySelector<HTMLInputElement>('[data-search]')!.value = this.partSearch;
+    }
+
+    container.querySelector<HTMLInputElement>('[data-search]')!.placeholder = this.hierarchy
+      ? `Search ${this.hierarchy.parts.size.toLocaleString()} parts`
+      : 'Loading parts…';
+    container
+      .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
+
+    const query = this.partSearch.trim().toLowerCase();
+    const matches = (group: PartGroup) =>
+      !query ||
+      group.label.toLowerCase().includes(query) ||
+      group.ids.some((id) => {
+        const part = this.hierarchy!.parts.get(id);
+        return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
+      });
+    const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
+    const rows = this.partGroups()
+      .filter(matches)
+      .map((group) => {
+        const hidden = group.ids.every((id) => this.history.hiddenIds.has(id));
+        const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
+        const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
+          .filter(Boolean)
+          .join(' · ');
+        const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
+        return `
+          <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
+            <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
+              <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+            </button>
+            <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
+              ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+            </button>
+          </li>`;
+      });
+
+    const scroller = container.querySelector<HTMLElement>('.v-panel-scroll')!;
+    const scrollTop = scroller.scrollTop;
+    container.querySelector('.v-list')!.innerHTML =
+      rows.join('') || (this.hierarchy ? '<li class="empty-note">No parts match.</li>' : '');
+    scroller.scrollTop = scrollTop;
+  }
+
+  private pickGroup(key: string): void {
+    const group = this.partGroups().find((g) => g.key === key);
+    if (!group) return;
+    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`);
+    }
+    this.selectionLevel = this.listLevel;
+    if (!this.wide.matches) this.partsOpen = false;
+    this.selectPartById(group.ids[0]);
+    this.focusSelected();
+  }
+
+  private toggleGroup(key: string): void {
+    const group = this.partGroups().find((g) => g.key === key);
+    if (!group) return;
+    if (group.ids.every((id) => this.history.hiddenIds.has(id))) {
+      this.history.restore(group.ids, `Show ${group.label}`);
+    } else {
+      this.history.hide(group.ids, `Hide ${group.label}`);
+    }
+  }
+
+  private renderPartPanel(container: HTMLElement): void {
     const target = this.getActiveSelectionTarget();
     const part = this.selectedAnchorPartId ? this.hierarchy?.parts.get(this.selectedAnchorPartId) : null;
-    const allTrans = target ? target.partIds.every((id) => this.history.translucentIds.has(id)) : false;
+    if (!target || !part) return;
+    container.dataset.panel = 'part';
 
-    body.innerHTML = `
-      <div class="inspector-section">
-        <div class="inspector-label">
-          <span>Selected Component</span>
-          <span style="font-family:var(--font-mono);">${escapeHtml(this.selectionLevel)}</span>
+    const engineId = hasIpcForEngine(this.entry.id) ? this.entry.id : CATALOGUE_ENGINE[this.entry.id];
+    const found = engineId
+      ? findCatalogueItem(
+          getAllIpcFigures().filter((f) => f.engineId === engineId),
+          target.partIds,
+          (id) => THREE.PropertyBinding.sanitizeNodeName(id)
+        )
+      : null;
+
+    const single = target.partIds.length === 1;
+    const record = (label: string, value: string) =>
+      `<div class="record-row"><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
+    const rows = found
+      ? [
+          record('Part number', found.item.partNumber),
+          record('Quantity', String(found.item.qtyPerAssy)),
+          record('Catalogue figure', found.item.figureCallout),
+          record('Evidence', found.item.evidenceTier.replace(/^./, (c) => c.toUpperCase())),
+        ]
+      : [
+          single && part.partNumber ? record('Part number', part.partNumber) : '',
+          this.selectionLevel === 'system' ? '' : record('System', part.systemLabel),
+          this.selectionLevel === 'system' || part.subassemblyLabel === 'General'
+            ? ''
+            : record('Assembly', part.subassemblyLabel),
+          single ? '' : record('Parts', String(target.partIds.length)),
+        ];
+    const catalogueHash = found
+      ? `#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(found.figureId)}?item=${encodeURIComponent(found.item.id)}`
+      : '';
+
+    container.innerHTML = `
+      <div class="v-panel">
+        <div class="v-panel-head">
+          <h2>${escapeHtml(target.targetLabel)}</h2>
+          <button class="icon-link" data-act="close-part" aria-label="Close">${icons.close(20)}</button>
         </div>
-        ${
-          target && part
-            ? `
-          <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${escapeHtml(target.targetLabel)}</div>
-          <div style="font-size:0.74rem; color:var(--text-muted); font-family:var(--font-mono); word-break:break-all; margin-bottom:8px;">
-            ID: ${escapeHtml(target.targetId)}
+        <div class="v-panel-scroll">
+          <dl class="record">${rows.join('')}</dl>
+          <div class="v-part-actions">
+            <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>
+            <button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>
+            <button class="v-tool" data-act="focus">${icons.focus(18)} Focus</button>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;">
-            <span class="badge badge-neutral">System: ${escapeHtml(part.systemLabel)}</span>
-            <span class="badge badge-neutral">Subassy: ${escapeHtml(part.subassemblyLabel)}</span>
-            ${part.partNumber ? `<span class="badge badge-under-review">P/N ${escapeHtml(part.partNumber)}</span>` : ''}
+          ${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
+          <button class="text-button sheet-center" data-act="report">Report an issue</button>
+        </div>
+      </div>
+    `;
+  }
+
+  private renderSectionPanel(container: HTMLElement): void {
+    const section = this.sceneManager?.currentSectionState;
+    if (!section) return;
+    if (container.dataset.panel !== 'section') {
+      container.dataset.panel = 'section';
+      container.innerHTML = `
+        <div class="v-panel">
+          <div class="v-panel-head">
+            <h2>Section cut</h2>
+            <button class="icon-link" data-act="section-off" aria-label="Remove the cut">${icons.close(20)}</button>
           </div>
-          <p style="margin:0 0 12px; font-size:0.79rem; color:var(--text-secondary); line-height:1.45;">
-            ${escapeHtml(part.description ?? '')}
-          </p>
-          <div class="action-grid">
-            <button class="btn btn-sm" data-ia="hide">${icons.eyeOff(15)} Hide</button>
-            <button class="btn btn-sm" data-ia="isolate">${icons.isolate(15)} Isolate</button>
-            <button class="btn btn-sm" data-ia="trans">${icons.ghost(15)} ${allTrans ? 'Opaque' : 'Translucent'}</button>
-            <button class="btn btn-sm" data-ia="focus">${icons.focus(15)} Focus (F)</button>
-            <button class="btn btn-sm" data-ia="restore">${icons.eye(15)} Restore All</button>
-            <button class="btn btn-sm" data-ia="report">${icons.flag(15)} Report Issue</button>
-          </div>`
-            : `<p style="margin:0; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">
-                Single-click or tap any part to inspect its engineering ID, system, and subassembly.
-                Double-click/tap a component to hide it and reveal internal assemblies underneath.
-              </p>`
-        }
-      </div>
+          <div class="v-segmented" role="group" aria-label="Cut direction">
+            ${SECTION_AXES.map((a) => `<button data-act="section-axis" data-id="${a.id}">${a.label}</button>`).join('')}
+          </div>
+          <label class="v-position">
+            <span>Position</span>
+            <input type="range" data-section-pos="1" min="-1" max="1" step="0.01" value="${section.position}" />
+          </label>
+          <div class="v-pair">
+            <button class="v-tool" data-act="section-flip">Flip side</button>
+            <button class="button-primary" data-act="section-done">Done</button>
+          </div>
+        </div>
+      `;
+    }
+    container
+      .querySelectorAll<HTMLButtonElement>('[data-act="section-axis"]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === section.axis)));
+  }
 
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Model Record</span><span>${escapeHtml(this.entry.status)}</span></div>
-        <div style="font-size:0.79rem; color:var(--text-secondary); line-height:1.5; margin-bottom:8px;">
-          ${escapeHtml(this.entry.engineeringScope)}
-        </div>
-        <div style="padding:8px 10px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:0.75rem; line-height:1.45;">
-          ${escapeHtml(this.entry.disclaimer)}
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm" data-ia="pipeline">${icons.timeline(14)} View Dev Timeline</button>
-          <a class="btn btn-sm" href="https://github.com/${escapeHtml(this.registry.repository)}/tree/main/${escapeHtml(this.entry.sourcePath)}" target="_blank" rel="noopener">
-            CAD Source ${icons.externalLink(13)}
-          </a>
-        </div>
-      </div>
+  private renderNotice(): void {
+    const notice = this.root.querySelector<HTMLElement>('[data-notice]')!;
+    const hidden = this.history.hiddenCount;
+    const translucent = this.history.translucentIds.size;
+    const isolated = this.history.isolatedIds?.size ?? 0;
+    const changed = hidden + translucent + isolated > 0;
+    // The bar is there only while something is hidden or see-through, to keep the model clear.
+    const cut =
+      !this.sectionOpen && (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none';
 
-      ${
-        this.entry.archives && this.entry.archives.length > 0
-          ? `
-      <div class="inspector-section">
-        <div class="inspector-label">
-          <span>Archives &amp; Downloads (Google Drive)</span>
-          <span>${this.entry.archives.length}</span>
-        </div>
-        <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; line-height:1.4;">
-          GitHub Pages serves only the latest web export. Previous revisions and archives stay publicly accessible on Google Drive.
-        </div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          ${this.entry.archives
-            .map(
-              (arch) => `
-            <a
-              href="${escapeHtml(arch.url)}"
-              target="_blank"
-              rel="noopener"
-              style="display:block; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg-surface); color:var(--text-primary); text-decoration:none;"
-            >
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:600; font-size:0.78rem;">
-                <span>${escapeHtml(arch.label)}</span>
-                <span style="color:var(--accent); flex-shrink:0;">${icons.externalLink(13)}</span>
-              </div>
-              <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">
-                ${escapeHtml(arch.revision)} · ${escapeHtml(arch.format)}${arch.bytes ? ` · ${formatMb(arch.bytes)}` : ''}
-              </div>
-              ${arch.note ? `<div style="font-size:0.73rem; color:var(--text-secondary); margin-top:3px;">${escapeHtml(arch.note)}</div>` : ''}
-            </a>`
-            )
-            .join('')}
-        </div>
-      </div>`
-          : ''
-      }
-    `;
-
-    body.querySelector('[data-ia="pipeline"]')?.addEventListener('click', () => this.onNavigatePipeline());
-    if (target) {
-      body.querySelector('[data-ia="hide"]')?.addEventListener('click', () => {
-        this.history.hide(target.partIds, `Hide ${target.targetLabel}`);
+    if (changed) {
+      const log = this.history.getUndoHistoryPreview();
+      const label = visibilityLabel({
+        hidden,
+        translucent,
+        isolated,
+        lastAction: log[log.length - 1]?.actionLabel ?? '',
       });
-      body.querySelector('[data-ia="isolate"]')?.addEventListener('click', () => {
-        this.history.isolate(target.partIds, `Isolate ${target.targetLabel}`);
-        this.focusSelected();
-      });
-      body.querySelector('[data-ia="trans"]')?.addEventListener('click', () => {
-        this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
-      });
-      body.querySelector('[data-ia="focus"]')?.addEventListener('click', () => this.focusSelected());
-      body.querySelector('[data-ia="restore"]')?.addEventListener('click', () => this.history.restoreAll());
-      body.querySelector('[data-ia="report"]')?.addEventListener('click', () => this.openFeedbackModal());
+      notice.hidden = false;
+      notice.innerHTML = `
+        <span>${escapeHtml(label)}</span>
+        <button class="icon-link" data-act="undo" aria-label="Undo" ${this.history.canUndo ? '' : 'disabled'}>${icons.undo(20)}</button>
+        <button class="icon-link" data-act="redo" aria-label="Redo" ${this.history.canRedo ? '' : 'disabled'}>${icons.redo(20)}</button>
+        <button class="text-button" data-act="show-all">Show all</button>
+      `;
+    } else if (cut) {
+      notice.hidden = false;
+      notice.innerHTML = `<span>Section cut on</span><button class="text-button" data-act="section-off">Remove</button>`;
+    } else {
+      notice.hidden = true;
+      notice.innerHTML = '';
     }
   }
 
-  private renderPartsTab(body: HTMLElement): void {
-    if (!this.hierarchy) {
-      body.innerHTML = '<div style="color:var(--text-muted);">Loading assembly hierarchy…</div>';
-      return;
-    }
+  private updateAxes(): void {
+    const svg = this.host.querySelector('[data-axes]');
+    const camera = this.sceneManager?.getCameraState();
+    if (!svg || !camera) return;
+    const forward = new THREE.Vector3(...camera.target).sub(new THREE.Vector3(...camera.pos)).normalize();
+    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+    const up = new THREE.Vector3().crossVectors(right, forward);
+    svg.innerHTML = AXES.map(([label, axis]) => {
+      const x = 30 + axis.dot(right) * 20;
+      const y = 36 - axis.dot(up) * 20;
+      const anchor = x < 28 ? 'end' : 'start';
+      const dx = x < 28 ? -4 : 4;
+      return `<line x1="30" y1="36" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8"/><text x="${(x + dx).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}">${label}</text>`;
+    }).join('');
+  }
 
-    const q = this.partSearch.trim().toLowerCase();
-    const groupsHtml = this.hierarchy.orderedSystemIds
-      .map((sysId) => {
-        const sys = this.hierarchy!.systems.get(sysId)!;
-        const matchingParts = sys.partIds
-          .map((pid) => this.hierarchy!.parts.get(pid)!)
-          .filter((p) => {
-            if (!q) return true;
-            return (
-              p.label.toLowerCase().includes(q) ||
-              p.id.toLowerCase().includes(q) ||
-              p.subassemblyLabel.toLowerCase().includes(q)
-            );
-          });
-        if (matchingParts.length === 0) return '';
-
-        const hiddenInSys = matchingParts.filter((p) => this.history.hiddenIds.has(p.id)).length;
-
-        return `
-          <details class="tree-group" ${q ? 'open' : ''}>
-            <summary>
-              <span>${escapeHtml(sys.label)}</span>
-              <span style="display:inline-flex; align-items:center; gap:6px;">
-                <span style="font-size:0.7rem; color:var(--text-muted);">${matchingParts.length - hiddenInSys}/${matchingParts.length}</span>
-                <button class="btn btn-sm" style="padding:2px 6px; font-size:0.7rem;" data-sys-toggle="${escapeHtml(sysId)}" title="Toggle system visibility">
-                  ${hiddenInSys === matchingParts.length ? 'Show' : 'Hide'}
-                </button>
-              </span>
-            </summary>
-            <div class="tree-part-list">
-              ${matchingParts
-                .map((p) => {
-                  const isHidden = this.history.hiddenIds.has(p.id);
-                  const isSel = this.selectedAnchorPartId === p.id;
-                  return `
-                    <div class="tree-part-row ${isSel ? 'selected' : ''} ${isHidden ? 'hidden-part' : ''}">
-                      <span class="tree-part-name" data-tree-sel="${escapeHtml(p.id)}" title="${escapeHtml(p.id)}">${escapeHtml(p.label)}</span>
-                      <button class="icon-btn" style="height:24px; min-width:24px; padding:0;" data-tree-vis="${escapeHtml(p.id)}" title="${isHidden ? 'Restore part' : 'Hide part'}">
-                        ${isHidden ? icons.eye(14) : icons.eyeOff(14)}
-                      </button>
-                    </div>`;
-                })
-                .join('')}
-            </div>
-          </details>
-        `;
-      })
-      .join('');
-
-    body.innerHTML = `
-      <div style="margin-bottom:10px;">
-        <input
-          type="search"
-          data-part-search="1"
-          class="search-input"
-          style="width:100%; min-width:0;"
-          placeholder="Filter ${this.hierarchy.parts.size} parts or P/N…"
-          value="${escapeHtml(this.partSearch)}"
-        />
-      </div>
-      ${groupsHtml || '<div style="color:var(--text-muted); text-align:center; padding:18px;">No matching parts.</div>'}
-    `;
-
-    const search = body.querySelector<HTMLInputElement>('[data-part-search]');
-    search?.addEventListener('input', () => {
-      this.partSearch = search.value;
-      this.renderPartsTab(body);
-      const next = body.querySelector<HTMLInputElement>('[data-part-search]');
-      if (next) {
-        next.focus();
-        next.setSelectionRange(this.partSearch.length, this.partSearch.length);
-      }
-    });
-
-    body.querySelectorAll<HTMLButtonElement>('[data-sys-toggle]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const sysId = btn.dataset.sysToggle!;
-        const sys = this.hierarchy?.systems.get(sysId);
-        if (!sys) return;
-        const allHidden = sys.partIds.every((id) => this.history.hiddenIds.has(id));
-        if (allHidden) {
-          this.history.restore(sys.partIds, `Restore ${sys.label}`);
-        } else {
-          this.history.hide(sys.partIds, `Hide ${sys.label}`);
-        }
-      });
-    });
-
-    body.querySelectorAll<HTMLElement>('[data-tree-sel]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const pid = el.dataset.treeSel!;
-        if (this.history.hiddenIds.has(pid)) {
-          this.history.restore([pid], `Restore ${pid}`);
-        }
-        this.selectPartById(pid);
-        this.focusSelected();
-      });
-    });
-
-    body.querySelectorAll<HTMLButtonElement>('[data-tree-vis]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pid = btn.dataset.treeVis!;
-        if (this.history.hiddenIds.has(pid)) {
-          this.history.restore([pid], `Restore ${pid}`);
-        } else {
-          this.history.hide([pid], `Hide ${pid}`);
-        }
-      });
+  private openView(): void {
+    const target = this.getActiveSelectionTarget();
+    openViewSheet({
+      viz: this.vizMode,
+      cameraLabel: CAMERA_VIEWS.find((v) => v.id === this.presetView)?.label ?? 'Custom',
+      sectionOn: (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none',
+      isolated: this.history.isolatedIds !== null,
+      canIsolate: target !== null,
+      fullscreen: document.fullscreenElement !== null,
+      triad: showTriad(),
+      aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
+      onViz: (mode) => this.setVizMode(mode),
+      onCamera: () => this.openCamera(),
+      onSection: (on) => (on ? this.openSection() : this.closeSection(false)),
+      onIsolate: (on) => {
+        if (on) this.isolateSelection();
+        else this.history.clearIsolation();
+      },
+      onReset: () => this.resetEntireScene(),
+      onGestures: () => showGestureGuide(),
+      onStats: () => {
+        const diagnostics = this.sceneManager?.getDiagnostics();
+        if (diagnostics) openPerformanceSheet(diagnostics, this.hierarchy?.parts.size ?? 0);
+      },
+      onFullscreen: () => this.toggleFullscreen(),
+      onTriad: (on) => {
+        setShowTriad(on);
+        this.syncTriad();
+      },
     });
   }
 
-  private renderHistoryTab(body: HTMLElement): void {
-    const hiddenIds = Array.from(this.history.hiddenIds);
-    const undoLog = this.history.getUndoHistoryPreview();
-
-    body.innerHTML = `
-      <div class="inspector-section">
-        <div class="inspector-label">
-          <span>Hidden Components (${hiddenIds.length})</span>
-          <button class="btn btn-sm" data-hist-all="1" ${hiddenIds.length === 0 && !this.history.isolatedIds ? 'disabled' : ''}>Restore All</button>
-        </div>
-        ${
-          hiddenIds.length > 0
-            ? `<div style="display:flex; flex-direction:column; gap:5px; max-height:240px; overflow-y:auto;">
-                ${hiddenIds
-                  .map((id) => {
-                    const label = this.hierarchy?.parts.get(id)?.label ?? id;
-                    return `
-                      <div class="tree-part-row" style="border:1px solid var(--border); background:var(--bg-surface);">
-                        <span class="tree-part-name" title="${escapeHtml(id)}">${escapeHtml(label)}</span>
-                        <button class="btn btn-sm" style="padding:3px 8px;" data-restore-one="${escapeHtml(id)}">Restore</button>
-                      </div>`;
-                  })
-                  .join('')}
-              </div>`
-            : '<div style="color:var(--text-muted); font-size:0.79rem;">No components hidden yet. Double-click or double-tap any part to peel back layers.</div>'
-        }
-      </div>
-
-      <div class="inspector-section">
-        <div class="inspector-label">
-          <span>Undo / Redo Stack</span>
-          <span style="font-family:var(--font-mono);">${this.history.undoCount} undo · ${this.history.redoCount} redo</span>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button class="btn btn-sm" style="flex:1;" data-hist-undo="1" ${this.history.canUndo ? '' : 'disabled'}>${icons.undo(14)} Undo</button>
-          <button class="btn btn-sm" style="flex:1;" data-hist-redo="1" ${this.history.canRedo ? '' : 'disabled'}>${icons.redo(14)} Redo</button>
-          <button class="btn btn-sm" data-hist-reset="1" title="Reset entire scene">${icons.reset(14)}</button>
-        </div>
-        ${
-          undoLog.length > 0
-            ? `<ol style="margin:0; padding-left:18px; font-size:0.76rem; color:var(--text-secondary); max-height:150px; overflow-y:auto;">
-                ${undoLog
-                  .slice(-12)
-                  .reverse()
-                  .map((s) => `<li style="margin-bottom:3px;">${escapeHtml(s.actionLabel)}</li>`)
-                  .join('')}
-              </ol>`
-            : '<div style="color:var(--text-muted); font-size:0.77rem;">History is independent of camera orbit/zoom.</div>'
-        }
-      </div>
-    `;
-
-    body.querySelector('[data-hist-all]')?.addEventListener('click', () => this.history.restoreAll());
-    body.querySelector('[data-hist-undo]')?.addEventListener('click', () => this.history.undo());
-    body.querySelector('[data-hist-redo]')?.addEventListener('click', () => this.history.redo());
-    body.querySelector('[data-hist-reset]')?.addEventListener('click', () => this.resetEntireScene());
-    body.querySelectorAll<HTMLButtonElement>('[data-restore-one]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.restoreOne!;
-        this.history.restore([id], `Restore ${this.hierarchy?.parts.get(id)?.label ?? id}`);
-      });
+  private openCamera(): void {
+    openCameraSheet({
+      current: this.presetView,
+      orthographic: this.sceneManager?.projectionMode === 'orthographic',
+      renderThumbnails: (views) => this.sceneManager?.renderViewThumbnails(views) ?? [],
+      onView: (view) => {
+        this.presetView = view;
+        this.sceneManager?.applyPresetView(view, true);
+      },
+      onProjection: (orthographic) =>
+        this.sceneManager?.setProjection(orthographic ? 'orthographic' : 'perspective'),
+      onFit: () => this.sceneManager?.fitToView(true),
     });
   }
 
-  private renderViewTab(body: HTMLElement): void {
-    const sec = this.sceneManager?.currentSectionState ?? { axis: 'none' as SectionAxis, position: 0, inverted: false };
-    const presets: Array<{ id: PresetViewId; label: string }> = [
-      { id: 'front', label: 'Front' },
-      { id: 'rear', label: 'Rear' },
-      { id: 'top', label: 'Top' },
-      { id: 'bottom', label: 'Bottom' },
-      { id: 'port', label: 'Port (LH)' },
-      { id: 'starboard', label: 'Stbd (RH)' },
-    ];
-
-    const animSection =
-      this.entry.animations.length > 0
-        ? `
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Baked Animations</span><span>${this.entry.animations.length} clip(s)</span></div>
-        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
-          ${this.entry.animations
-            .map((clip) => {
-              const targetClip = clip.reverseOf ?? clip.name;
-              const isReverse = Boolean(clip.reverseOf);
-              const isSelected =
-                this.activeClipName === targetClip && this.activeClipReversed === isReverse;
-              return `
-                <button
-                  class="btn btn-sm ${isSelected ? 'btn-primary' : ''}"
-                  data-clip-name="${escapeHtml(targetClip)}"
-                  data-clip-rev="${isReverse ? '1' : '0'}"
-                >
-                  ${icons.play(14)} ${escapeHtml(clip.name)} (${clip.durationSec}s)
-                </button>`;
-            })
-            .join('')}
-        </div>
-        ${
-          this.activeClipName
-            ? `
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button class="btn btn-sm" data-anim-toggle="1">${this.activeClipPlaying ? icons.pause(14) : icons.play(14)}</button>
-            <input type="range" data-anim-slider="1" min="0" max="${this.activeClipDuration}" step="0.05" value="${this.activeClipTime}" style="flex:1;" />
-            <span data-anim-time="1" style="font-family:var(--font-mono); font-size:0.72rem; min-width:74px; text-align:right;">
-              ${this.activeClipTime.toFixed(1)}s / ${this.activeClipDuration.toFixed(1)}s
-            </span>
-          </div>`
-            : ''
-        }
-      </div>`
-        : `
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Animations</span><span>None baked</span></div>
-        <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.45;">
-          This staging GLB contains static verified geometry only. MEDIS does not synthesize arbitrary unverified exploded or functional animations.
-        </div>
-      </div>`;
-
-    body.innerHTML = `
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Preset Engineering Views</span></div>
-        <div class="preset-grid" style="margin-bottom:8px;">
-          ${presets.map((p) => `<button class="btn btn-sm" data-preset="${p.id}">${p.label}</button>`).join('')}
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" style="flex:1;" data-preset="iso">Isometric</button>
-          <button class="btn btn-sm" style="flex:1;" data-view-fit="1">Fit View</button>
-        </div>
-      </div>
-
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Projection</span></div>
-        <div class="segmented">
-          <button data-set-proj="perspective" class="${this.sceneManager?.projectionMode !== 'orthographic' ? 'active' : ''}">Perspective</button>
-          <button data-set-proj="orthographic" class="${this.sceneManager?.projectionMode === 'orthographic' ? 'active' : ''}">Orthographic</button>
-        </div>
-      </div>
-
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Section / Clipping Plane</span><span>${sec.axis.toUpperCase()}</span></div>
-        <div class="segmented" style="margin-bottom:8px;">
-          ${(['none', 'x', 'y', 'z'] as SectionAxis[])
-            .map((ax) => `<button data-sec-axis="${ax}" class="${sec.axis === ax ? 'active' : ''}">${ax === 'none' ? 'Off' : ax.toUpperCase()}</button>`)
-            .join('')}
-        </div>
-        ${
-          sec.axis !== 'none'
-            ? `
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="range" data-sec-pos="1" min="-1" max="1" step="0.01" value="${sec.position}" style="flex:1;" />
-            <button class="btn btn-sm" data-sec-inv="1">${sec.inverted ? 'Flipped' : 'Flip'}</button>
-          </div>`
-            : ''
-        }
-      </div>
-
-      ${animSection}
-    `;
-
-    body.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.sceneManager?.applyPresetView(btn.dataset.preset as PresetViewId, true);
-      });
+  private openShare(): void {
+    const state = this.captureCurrentSceneState();
+    openShareSheet({
+      url: buildShareableUrl(state, window.location.href),
+      onSavePicture: () => this.takeScreenshot(),
+      onSaveScene: () =>
+        triggerFileDownload(
+          `${this.entry.id}-scene-state.json`,
+          JSON.stringify(state, null, 2),
+          'application/json'
+        ),
     });
-    body.querySelector('[data-view-fit]')?.addEventListener('click', () => this.sceneManager?.fitToView(true));
-    body.querySelectorAll<HTMLButtonElement>('[data-set-proj]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.sceneManager?.setProjection(btn.dataset.setProj as 'perspective' | 'orthographic');
-        this.syncChrome();
-      });
-    });
-
-    body.querySelectorAll<HTMLButtonElement>('[data-sec-axis]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!this.sceneManager) return;
-        const axis = btn.dataset.secAxis as SectionAxis;
-        const planes = this.sceneManager.updateSectionPlane({
-          axis,
-          position: axis === 'none' ? 0 : sec.position,
-          inverted: sec.inverted,
-        });
-        this.visualManager.setClippingPlanes(planes);
-        this.syncChrome();
-      });
-    });
-
-    body.querySelector<HTMLInputElement>('[data-sec-pos]')?.addEventListener('input', (e) => {
-      if (!this.sceneManager) return;
-      const pos = Number((e.target as HTMLInputElement).value);
-      const planes = this.sceneManager.updateSectionPlane({ ...sec, position: pos });
-      this.visualManager.setClippingPlanes(planes);
-    });
-
-    body.querySelector('[data-sec-inv]')?.addEventListener('click', () => {
-      if (!this.sceneManager) return;
-      const planes = this.sceneManager.updateSectionPlane({ ...sec, inverted: !sec.inverted });
-      this.visualManager.setClippingPlanes(planes);
-      this.syncChrome();
-    });
-
-    body.querySelectorAll<HTMLButtonElement>('[data-clip-name]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!this.sceneManager) return;
-        const name = btn.dataset.clipName!;
-        const rev = btn.dataset.clipRev === '1';
-        const info = this.sceneManager.selectClip(name, rev);
-        if (info) {
-          this.activeClipName = name;
-          this.activeClipDuration = info.duration;
-          this.activeClipReversed = rev;
-          this.activeClipTime = rev ? info.duration : 0;
-          this.activeClipPlaying = true;
-          this.sceneManager.setAnimationPlaying(true);
-          this.syncChrome();
-        }
-      });
-    });
-
-    body.querySelector('[data-anim-toggle]')?.addEventListener('click', () => {
-      this.activeClipPlaying = !this.activeClipPlaying;
-      this.sceneManager?.setAnimationPlaying(this.activeClipPlaying);
-      this.syncChrome();
-    });
-
-    body.querySelector<HTMLInputElement>('[data-anim-slider]')?.addEventListener('input', (e) => {
-      const val = Number((e.target as HTMLInputElement).value);
-      this.activeClipTime = val;
-      this.sceneManager?.seekAnimation(val);
-    });
-  }
-
-  private renderStatsTab(body: HTMLElement): void {
-    const d = this.diagnostics ?? this.sceneManager?.getDiagnostics();
-    if (!d) {
-      body.innerHTML = '<div style="color:var(--text-muted);">Waiting for first rendered frame…</div>';
-      return;
-    }
-
-    body.innerHTML = `
-      <div class="inspector-section">
-        <div class="inspector-label"><span>Live Performance Diagnostics</span><span>${escapeHtml(d.qualityTier)}</span></div>
-        <table class="diag-table">
-          <tr><td>Transfer size (.glb.gz)</td><td>${formatMb(d.fileTransferBytes)}</td></tr>
-          <tr><td>Decoded GLB size</td><td>${formatMb(d.fileDecodedBytes)}</td></tr>
-          <tr><td>Load &amp; decode time</td><td>${(d.loadTimeMs / 1000).toFixed(2)} s</td></tr>
-          <tr><td>Mesh count</td><td>${d.meshCount.toLocaleString()}</td></tr>
-          <tr><td>Engineering parts</td><td>${(this.hierarchy?.parts.size ?? 0).toLocaleString()}</td></tr>
-          <tr><td>Triangle count</td><td>${d.triangleCount.toLocaleString()}</td></tr>
-          <tr><td>Active draw calls</td><td>${d.drawCalls.toLocaleString()}</td></tr>
-          <tr><td>Frames per second</td><td>${d.fps > 0 ? `${d.fps} fps` : 'Idle (on-demand)'}</td></tr>
-          <tr><td>Textures / Geometries</td><td>${d.textureCount} / ${d.geometryCount}</td></tr>
-          <tr><td>Estimated GPU buffers</td><td>~${d.estimatedGpuMb.toFixed(1)} MB</td></tr>
-          <tr><td>Effective pixel ratio</td><td>${d.pixelRatio.toFixed(2)}×</td></tr>
-        </table>
-      </div>
-      <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.45;">
-        Rendering runs on demand when the scene is idle to reduce GPU heat and battery usage on student smartphones.
-        Independent part selectability is preserved via Meshopt buffer sharing without merging unrelated solids.
-      </div>
-    `;
   }
 
   private takeScreenshot(): void {
@@ -1388,157 +1379,19 @@ export class ViewerShell {
     const dataUrl = this.sceneManager.captureScreenshot();
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     triggerDataUrlDownload(`${this.entry.id}-${stamp}.png`, dataUrl);
-    this.showToast('Screenshot saved as PNG');
+    showToast('Picture saved');
   }
 
-  private openShareModal(): void {
+  private openReport(): void {
     const state = this.captureCurrentSceneState();
-    const url = buildShareableUrl(state, window.location.href);
-
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
-    backdrop.innerHTML = `
-      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Share engineering perspective">
-        <div class="modal-head">
-          <h3>Shareable Engineering Perspective</h3>
-          <button class="icon-btn" data-close="1">${icons.close(18)}</button>
-        </div>
-        <p style="margin:0 0 10px; font-size:0.83rem; color:var(--text-secondary);">
-          Reproduces this exact camera angle, hidden parts (${state.hidden?.length ?? 0}), selection, visualisation mode, clipping plane, and animation frame using schema <code>medis.scene-state/v1</code>.
-        </p>
-        <div class="form-field">
-          <label>Shareable URL</label>
-          <input type="text" readonly value="${escapeHtml(url)}" data-share-url="1" />
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button class="btn btn-sm" data-dl-json="1">Download Scene JSON</button>
-          <button class="btn btn-primary btn-sm" data-copy-url="1">Copy Shareable Link</button>
-        </div>
-      </div>
-    `;
-
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop || (e.target as HTMLElement).closest('[data-close]')) {
-        backdrop.remove();
-      }
-    });
-    backdrop.querySelector('[data-copy-url]')?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(url);
-        this.showToast('Shareable link copied to clipboard');
-      } catch {
-        const inp = backdrop.querySelector<HTMLInputElement>('[data-share-url]');
-        inp?.select();
-        this.showToast('Select & copy the link above');
-      }
-    });
-    backdrop.querySelector('[data-dl-json]')?.addEventListener('click', () => {
-      triggerFileDownload(
-        `${this.entry.id}-scene-state.json`,
-        JSON.stringify(state, null, 2),
-        'application/json'
-      );
-    });
-    document.body.appendChild(backdrop);
-  }
-
-  private openFeedbackModal(): void {
-    const state = this.captureCurrentSceneState();
-    const shareUrl = buildShareableUrl(state, window.location.href);
     const target = this.getActiveSelectionTarget();
-
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
-    backdrop.innerHTML = `
-      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Report observation or design issue">
-        <div class="modal-head">
-          <h3>Report Observation / Propose Improvement</h3>
-          <button class="icon-btn" data-close="1">${icons.close(18)}</button>
-        </div>
-        <p style="margin:0 0 12px; font-size:0.81rem; color:var(--text-secondary);">
-          Automatically captures model <strong>${escapeHtml(this.entry.id)}</strong> (<code>${escapeHtml(this.entry.revision)}</code>),
-          ${target ? `component <strong>${escapeHtml(target.targetLabel)}</strong>, ` : ''}and your exact shareable 3D perspective. No login or API token is stored in the browser.
-        </p>
-        <div class="form-field">
-          <label for="fb-cat">Contribution Category</label>
-          <select id="fb-cat" data-fb-cat="1">
-            ${FEEDBACK_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fb-desc">Observation / Engineering Description</label>
-          <textarea id="fb-desc" data-fb-desc="1" placeholder="Describe the geometry discrepancy, missing hardware, routing conflict, or suggested improvement…"></textarea>
-        </div>
-        <div class="form-field">
-          <label for="fb-ref">Supporting Reference (Optional — IPC figure, manual page, photo)</label>
-          <input id="fb-ref" type="text" data-fb-ref="1" placeholder="e.g., Cessna P696-12 Fig. 68C, Lycoming PC-O-320-D2J p. 3-4" />
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-          <button class="btn btn-sm" data-fb-shot="1">${icons.camera(14)} Save Screenshot</button>
-          <button class="btn btn-sm" data-fb-md="1">Download Report (.md)</button>
-          <button class="btn btn-sm" data-fb-json="1">Download JSON</button>
-          <button class="btn btn-primary btn-sm" data-fb-gh="1">Open GitHub Issue Draft ${icons.externalLink(13)}</button>
-        </div>
-      </div>
-    `;
-
-    const buildReport = () =>
-      createFeedbackReport({
-        repository: this.registry.repository,
-        entry: this.entry,
-        category: (backdrop.querySelector<HTMLSelectElement>('[data-fb-cat]')?.value as FeedbackCategory) ?? 'Geometry inaccuracies',
-        description: backdrop.querySelector<HTMLTextAreaElement>('[data-fb-desc]')?.value ?? '',
-        referenceEvidence: backdrop.querySelector<HTMLInputElement>('[data-fb-ref]')?.value ?? '',
-        selectedComponentId: target?.targetId ?? null,
-        selectedComponentLabel: target?.targetLabel ?? null,
-        shareableUrl: shareUrl,
-        sceneState: state,
-      });
-
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop || (e.target as HTMLElement).closest('[data-close]')) {
-        backdrop.remove();
-      }
+    openReportSheet({
+      repository: this.registry.repository,
+      entry: this.entry,
+      part: target ? { id: target.targetId, label: target.targetLabel } : null,
+      state,
+      shareUrl: buildShareableUrl(state, window.location.href),
+      onSavePicture: () => this.takeScreenshot(),
     });
-    backdrop.querySelector('[data-fb-shot]')?.addEventListener('click', () => this.takeScreenshot());
-    backdrop.querySelector('[data-fb-md]')?.addEventListener('click', () => {
-      const report = buildReport();
-      triggerFileDownload(
-        `medis-feedback-${this.entry.id}.md`,
-        formatFeedbackMarkdown(report),
-        'text/markdown'
-      );
-      this.showToast('Downloaded Markdown feedback report');
-    });
-    backdrop.querySelector('[data-fb-json]')?.addEventListener('click', () => {
-      const report = buildReport();
-      triggerFileDownload(
-        `medis-feedback-${this.entry.id}.json`,
-        JSON.stringify(report, null, 2),
-        'application/json'
-      );
-      this.showToast('Downloaded JSON feedback report');
-    });
-    backdrop.querySelector('[data-fb-gh]')?.addEventListener('click', () => {
-      const report = buildReport();
-      const issueUrl = buildGitHubIssueDraftUrl(report);
-      window.open(issueUrl, '_blank', 'noopener');
-    });
-
-    document.body.appendChild(backdrop);
-  }
-
-  private showToast(message: string): void {
-    const prev = document.querySelector('.toast');
-    if (prev) prev.remove();
-    const el = document.createElement('div');
-    el.className = 'toast';
-    el.textContent = message;
-    document.body.appendChild(el);
-    if (this.toastTimer !== null) window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => {
-      el.remove();
-      this.toastTimer = null;
-    }, 2800);
   }
 }

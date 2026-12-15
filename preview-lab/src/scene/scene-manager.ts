@@ -9,9 +9,12 @@ import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
 import { disposeObject3D } from '../assets/model-loader.ts';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
-import { runBenchmark, type BenchResult } from '../perf/benchmark.ts';
+import { runBenchmark, type BenchMotion, type BenchResult, type MotionRole } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
+import { isDarkTheme, themeColor } from '../ui/theme.ts';
+import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
+import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
@@ -94,6 +97,9 @@ export class SceneManager {
   readonly flags: RenderFlags = currentRenderFlags();
   private qualityInfo = detectQualityTier(this.flags.tier === 'stable');
   private refiner: StillRefiner | null = null;
+  /** Draw-call batching, when the `batch` flag is on. */
+  private batcher: DrawBatcher | null = null;
+  private refinerSuspended = false;
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
   private benchActive = false;
@@ -122,7 +128,11 @@ export class SceneManager {
     this.container = options.container;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xedf1f6);
+    this.scene.background = themeColor('surface-base', 0x082028);
+    // Runs for every render (frames, refinement, screenshots), after matrices are updated.
+    this.scene.onBeforeRender = () => this.batcher?.sync();
+    // Batched source meshes sit on their own layer and must still be tappable.
+    this.raycaster.layers.enable(BATCH_SOURCE_LAYER);
 
     const width = Math.max(1, this.container.clientWidth);
     const height = Math.max(1, this.container.clientHeight);
@@ -160,10 +170,11 @@ export class SceneManager {
     this.controls.rotateSpeed = 0.85;
     this.controls.panSpeed = 0.85;
     this.controls.zoomSpeed = 1.0;
+    this.controls.enablePan = true;
     this.controls.screenSpacePanning = true;
     this.controls.mouseButtons = {
       LEFT: THREE.MOUSE.ROTATE,
-      MIDDLE: THREE.MOUSE.DOLLY,
+      MIDDLE: THREE.MOUSE.PAN,
       RIGHT: THREE.MOUSE.PAN,
     };
     this.controls.touches = {
@@ -202,7 +213,11 @@ export class SceneManager {
   }
 
   setBackgroundTheme(dark: boolean): void {
-    this.scene.background = new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
+    // The theme's own backdrop, or the opposite neutral when the viewer's backdrop button asks for it.
+    this.scene.background =
+      dark === isDarkTheme()
+        ? themeColor('surface-base', 0x082028)
+        : new THREE.Color(dark ? 0x0f172a : 0xedf1f6);
     if (this.gridHelper) {
       const wasVisible = this.gridHelper.visible;
       this.scene.remove(this.gridHelper);
@@ -222,6 +237,15 @@ export class SceneManager {
     if (this.gridHelper) {
       this.gridHelper.visible = visible;
     }
+    this.requestRender();
+  }
+
+  /**
+   * Suspends StillRefiner temporal jitter (used in Technical Line mode on touch devices
+   * so 1px WebGL EdgesGeometry ink lines stay crisp without sub-pixel averaging fade).
+   */
+  setRefinerSuspended(suspended: boolean): void {
+    this.refinerSuspended = suspended;
     this.requestRender();
   }
 
@@ -256,7 +280,7 @@ export class SceneManager {
     this.controls.minDistance = this.modelRadius * 0.15;
     this.controls.maxDistance = this.modelRadius * 12;
 
-    this.createFloorGrid(false);
+    this.createFloorGrid(isDarkTheme());
 
     // Prepare animations.
     this.clips.clear();
@@ -270,11 +294,13 @@ export class SceneManager {
     // Measure static geometry stats for diagnostics.
     this.lastLoadStats = loadStats;
     this.computeStaticGeometryStats(root);
+    // Built now, while every mesh still wears its loaded material.
+    if (this.flags.batch) this.batcher = new DrawBatcher(this.scene, root);
 
     // Frame model with default engineering isometric angle.
     const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
     const el = ((defaultView?.elevationDeg ?? 22) * Math.PI) / 180;
-    const dist = this.modelRadius * (defaultView?.distanceScale ?? 2.6);
+    const dist = this.modelRadius * (defaultView?.distanceScale ?? 2.6) * this.frameScale();
     const pos = new THREE.Vector3(
       this.modelCenter.x + dist * Math.cos(el) * Math.cos(az),
       this.modelCenter.y + dist * Math.sin(el),
@@ -293,6 +319,9 @@ export class SceneManager {
     this.clips.clear();
     this.activeAction = null;
     this.activeClipName = null;
+
+    this.batcher?.dispose();
+    this.batcher = null;
 
     if (this.modelRoot) {
       this.scene.remove(this.modelRoot);
@@ -345,8 +374,14 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** Portrait screens are narrower than the model is wide, so named views stand further back. */
+  private frameScale(): number {
+    const aspect = this.perspCamera.aspect;
+    return aspect >= 1 ? 1 : Math.min(1.45, Math.pow(1 / aspect, 0.75));
+  }
+
   applyPresetView(preset: PresetViewId, animate = true): void {
-    const dist = this.modelRadius * 2.55;
+    const dist = this.modelRadius * 2.55 * this.frameScale();
     const c = this.modelCenter;
     let dir: THREE.Vector3;
 
@@ -386,7 +421,7 @@ export class SceneManager {
     const dir = this.activeCamera.position.clone().sub(this.controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
     dir.normalize();
-    const pos = this.modelCenter.clone().addScaledVector(dir, this.modelRadius * 2.55);
+    const pos = this.modelCenter.clone().addScaledVector(dir, this.modelRadius * 2.55 * this.frameScale());
     this.setCameraPose(pos, this.modelCenter, animate);
   }
 
@@ -411,7 +446,7 @@ export class SceneManager {
   }
 
   setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false): void {
-    if (!animate) {
+    if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(pos);
       this.controls.target.copy(target);
@@ -470,12 +505,16 @@ export class SceneManager {
     const targetVec = new THREE.Vector3(cam.target[0], cam.target[1], cam.target[2]);
     const targetZoom = cam.zoom && cam.zoom > 0 ? cam.zoom : 1;
 
-    if (!animate) {
+    if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(posVec);
       this.controls.target.copy(targetVec);
       if (this.projection === 'orthographic') {
-        this.syncOrthoFrustumToDistance(posVec.distanceTo(targetVec));
+        const dist = posVec.distanceTo(targetVec);
+        const clipHalf = Math.max(dist * 4, this.modelRadius * 5);
+        this.orthoCamera.near = -clipHalf;
+        this.orthoCamera.far = clipHalf;
+        this.syncOrthoFrustumToDistance(dist);
         this.orthoCamera.zoom = targetZoom;
         this.orthoCamera.updateProjectionMatrix();
       }
@@ -640,6 +679,42 @@ export class SceneManager {
     };
   }
 
+  /** Small square pictures of the model from each preset, for the camera view picker. */
+  renderViewThumbnails(presets: PresetViewId[], size = 144): string[] {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context || !this.modelRoot) return [];
+    // Draw square views with the perspective camera into a corner of the canvas, then restore.
+    const saved = this.getCameraState();
+    const view = this.renderer.getSize(new THREE.Vector2());
+    const side = Math.min(view.x, view.y);
+    const restore = { camera: this.activeCamera, projection: this.projection, aspect: this.perspCamera.aspect };
+    this.activeCamera = this.perspCamera;
+    this.projection = 'perspective';
+    this.perspCamera.aspect = 1;
+    this.perspCamera.updateProjectionMatrix();
+    this.renderer.setViewport(0, 0, side, side);
+    const source = this.renderer.domElement;
+    const pixels = side * this.renderer.getPixelRatio();
+    const urls = presets.map((preset) => {
+      this.applyPresetView(preset, false);
+      this.renderer.render(this.scene, this.activeCamera);
+      context.clearRect(0, 0, size, size);
+      context.drawImage(source, 0, source.height - pixels, pixels, pixels, 0, 0, size, size);
+      return canvas.toDataURL('image/png');
+    });
+    this.renderer.setViewport(0, 0, view.x, view.y);
+    this.perspCamera.aspect = restore.aspect;
+    this.perspCamera.updateProjectionMatrix();
+    this.activeCamera = restore.camera;
+    this.projection = restore.projection;
+    this.setCameraPose(new THREE.Vector3(...saved.pos), new THREE.Vector3(...saved.target), false);
+    this.renderer.render(this.scene, this.activeCamera);
+    this.requestRender();
+    return urls;
+  }
+
   /** Renders one synchronous frame and captures a PNG data URL (zero persistent drawing-buffer overhead). */
   captureScreenshot(): string {
     this.renderer.render(this.scene, this.activeCamera);
@@ -694,6 +769,9 @@ export class SceneManager {
     const savedTarget = this.controls.target.clone();
     this.benchActive = true;
     this.controls.enabled = false;
+    const playback = this.getAnimationState();
+    this.stopAnimation();
+    const motion = this.benchMotion();
     try {
       const result = await runBenchmark(
         {
@@ -702,6 +780,7 @@ export class SceneManager {
           camera: this.activeCamera,
           center: this.modelCenter.clone(),
           radius: this.modelRadius,
+          motion,
           onStatus: meta.onStatus,
         },
         { modelId: meta.modelId, flags: this.flags, build: typeof __MEDIS_BUILD__ === 'string' ? __MEDIS_BUILD__ : 'local' }
@@ -712,10 +791,41 @@ export class SceneManager {
       }
       return result;
     } finally {
+      motion.end();
       this.benchActive = false;
       this.controls.enabled = true;
       this.setCameraPose(savedPos, savedTarget, false);
+      if (playback) {
+        this.isPlayingAnimation = playback.playing;
+        this.selectClip(playback.clip, playback.reversed);
+        this.seekAnimation(playback.time);
+      }
     }
+  }
+
+  /** Poses the model at a point in a clip, so every benchmark run shows the same movement. */
+  private benchMotion(): BenchMotion {
+    const find = (role: MotionRole) =>
+      [...this.clips.values()].find((clip) => clip.name.toLowerCase().includes(role === 'operating' ? 'operating' : 'explode'));
+    let action: THREE.AnimationAction | null = null;
+    return {
+      has: (role) => Boolean(this.mixer && find(role)),
+      pose: (role, progress) => {
+        const clip = find(role);
+        if (!this.mixer || !clip) return;
+        if (action?.getClip() !== clip) {
+          action?.stop();
+          action = this.mixer.clipAction(clip);
+          action.reset().play();
+        }
+        action.time = progress * clip.duration;
+        this.mixer.update(0);
+      },
+      end: () => {
+        action?.stop();
+        action = null;
+      },
+    };
   }
 
   /** Times a full refine-at-rest sequence from the current view (benchmark only). */
@@ -825,7 +935,7 @@ export class SceneManager {
     }
 
     // 5. Refine at rest (flag `still`): once nothing moves, fold in jittered samples, one per frame.
-    if (this.refiner && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
+    if (this.refiner && !this.refinerSuspended && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
       // Never two full renders in one frame: if this tick already rendered, start on the next one.
       if (!renderedThisTick) {
         this.refiner.step(this.scene, this.activeCamera);

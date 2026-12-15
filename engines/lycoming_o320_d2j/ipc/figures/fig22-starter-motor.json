@@ -1,0 +1,196 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig22-starter-motor",
+  "ataSection": "80-10",
+  "viewType": "individual",
+  "title": "Figure 22 — Starter Motor and Attaching Parts",
+  "subtitle": "ATA 80-10 (pp. 42–43) · 1/5 Modeled (9 GLB Solids)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 22 (Starter Motor and Attaching Parts, pp. 42–43). Models the 9-solid starter assembly (C172P Electro MZ-6222 geometry; D2J IPC Sky-Tec 149NL variant comparison tracked in #65) engaging the starter ring gear.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 80-10 Fig. 22 (pp. 42–43).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engine",
+    "section": "80-10 Cranking",
+    "figure": "Figure 22",
+    "pages": "pp. 42–43",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "80-10",
+        "figure": "Figure 22",
+        "title": "Starter Motor and Attaching Parts",
+        "diagramPage": 42,
+        "partsListPage": 43
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      -0.05,
+      -0.52
+    ],
+    "target": [
+      -0.11,
+      -0.16,
+      -0.07
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.95,
+    "notes": "Forward-port 3/4 orthographic view of the lower-left starter motor and pinion drive."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "MZ_6222_drive_casting_and_mount",
+    "MZ_6222_drive_shaft",
+    "MZ_6222_drive_bearing",
+    "MZ_6222_sliding_pinion_study",
+    "MZ_6222_motor_can",
+    "MZ_6222_brush_cap",
+    "MZ_6222_terminal_insulator",
+    "MZ_6222_terminal_post",
+    "MZ_6222_terminal_nut"
+  ],
+  "contextParts": [
+    "StarterRing__74414_support_Type2_prop_flange",
+    "StarterRing__72566_149_tooth_visual_ring",
+    "Crankcase_Left_Half_72081"
+  ],
+  "explodeOffsets": {
+    "MZ_6222_drive_casting_and_mount": [
+      0.02,
+      0,
+      0
+    ],
+    "MZ_6222_drive_bearing": [
+      0.055,
+      0,
+      0
+    ],
+    "MZ_6222_drive_shaft": [
+      0.085,
+      0,
+      0
+    ],
+    "MZ_6222_sliding_pinion_study": [
+      0.115,
+      0,
+      0
+    ],
+    "MZ_6222_motor_can": [
+      -0.035,
+      0,
+      0
+    ],
+    "MZ_6222_brush_cap": [
+      -0.085,
+      0,
+      0
+    ],
+    "MZ_6222_terminal_insulator": [
+      -0.085,
+      -0.025,
+      -0.025
+    ],
+    "MZ_6222_terminal_post": [
+      -0.085,
+      -0.04,
+      -0.04
+    ],
+    "MZ_6222_terminal_nut": [
+      -0.085,
+      -0.055,
+      -0.055
+    ]
+  },
+  "items": [
+    {
+      "id": "fig22-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 22-1",
+      "fidelity": "variant",
+      "partNumber": "31B23592",
+      "nomenclature": "STARTER-12-24V-12/14P (Sky-Tec 149NL)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "MZ_6222_drive_casting_and_mount",
+        "MZ_6222_drive_shaft",
+        "MZ_6222_drive_bearing",
+        "MZ_6222_sliding_pinion_study",
+        "MZ_6222_motor_can",
+        "MZ_6222_brush_cap",
+        "MZ_6222_terminal_insulator",
+        "MZ_6222_terminal_post",
+        "MZ_6222_terminal_nut"
+      ],
+      "calloutAnchorNodeId": "MZ_6222_motor_can",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Sub-solids explode axially to show pinion, drive housing, motor can, and brush cap. GLB models C172P-installed Electro MZ-6222 starter whereas PC-O-320-D2J Fig. 22-1 lists Sky-Tec 149NL (31B23592); variant audit tracked in #65."
+    },
+    {
+      "id": "fig22-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 22-2",
+      "partNumber": "STD-35",
+      "nomenclature": "WASHER, 5/16 plain (Kelly starters only)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig22-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 22-3",
+      "partNumber": "STD-475",
+      "nomenclature": "WASHER, 5/16 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig22-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 22-4",
+      "partNumber": "LW-31-0.94",
+      "nomenclature": "BOLT, 5/16-18 x 15/16 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig22-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 22-5",
+      "partNumber": "STD-1410",
+      "nomenclature": "NUT, 5/16-18 plain",
+      "indent": 0,
+      "qtyPerAssy": 3,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}

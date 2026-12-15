@@ -1,290 +1,120 @@
-import type { DevelopmentStatus, ModelCategory, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
-import type { DevelopmentPipeline } from '../types/pipeline.ts';
-import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
+import type { ModelCategory, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
+import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { kindLine, shortDetail, shortName, statusLine } from './model-text.ts';
 
-function formatBytes(bytes: number): string {
-  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(2)} MB`;
-  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${bytes} B`;
+const FILTERS: Array<{ label: string; categories: ModelCategory[] | null }> = [
+  { label: 'All', categories: null },
+  { label: 'Engines', categories: ['Piston Engine'] },
+  { label: 'Installations', categories: ['Powerplant Installation'] },
+  { label: 'Parts', categories: ['Subassembly', 'Accessory Component'] },
+];
+
+const detailHash = (model: PreviewModelEntry) => `#/model/${encodeURIComponent(model.id)}`;
+
+function thumbnail(model: PreviewModelEntry, alt: string, eager = false): string {
+  return `<img src="${escapeHtml(model.thumbnail)}" alt="${escapeHtml(alt)}" ${eager ? '' : 'loading="lazy"'} onerror="this.style.visibility='hidden'" />`;
 }
 
-function statusBadgeClass(status: DevelopmentStatus): string {
-  switch (status) {
-    case 'Experimental':
-      return 'badge-experimental';
-    case 'Under Review':
-      return 'badge-under-review';
-    case 'Validated':
-      return 'badge-validated';
-    case 'Released':
-      return 'badge-released';
-  }
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function modelRow(model: PreviewModelEntry): string {
+  return `
+    <li>
+      <a class="model-item" href="${detailHash(model)}">
+        <span class="thumb-tile">${thumbnail(model, '')}</span>
+        <span class="model-item-text">
+          <span class="model-item-name">${escapeHtml(shortName(model))}</span>
+          <span class="model-item-kind">${escapeHtml(kindLine(model))}</span>
+          ${statusLine(model.status)}
+        </span>
+      </a>
+    </li>`;
 }
 
 export function renderLibraryView(
   container: HTMLElement,
   registry: ModelRegistry,
-  pipeline: DevelopmentPipeline,
-  handlers: {
-    onOpenModel: (modelId: string) => void;
-    onOpenIpc?: (modelId: string) => void;
-    onOpenPipeline: () => void;
-  }
+  modelsInDevelopment: number
 ): void {
-  let selectedCategory: ModelCategory | 'All' = 'All';
-  let selectedStatus: DevelopmentStatus | 'All' = 'All';
-  let searchQuery = '';
-
-  const categories: Array<ModelCategory | 'All'> = [
-    'All',
-    'Powerplant Installation',
-    'Piston Engine',
-    'Accessory Component',
-  ];
-  const statuses: Array<DevelopmentStatus | 'All'> = [
-    'All',
-    'Experimental',
-    'Under Review',
-    'Validated',
-    'Released',
-  ];
-
   const featured = registry.models.find((m) => m.featured) ?? registry.models[0];
-  const totalTransferBytes = registry.models.reduce((acc, m) => acc + m.asset.transferBytes, 0);
-  const completeCount = registry.models.filter((m) => m.completeness.complete).length;
+  const totalBytes = registry.models.reduce((sum, m) => sum + m.asset.transferBytes, 0);
+  let filter = FILTERS[0];
+  let query = '';
 
-  function render(): void {
-    const filtered = registry.models.filter((m) => {
-      if (selectedCategory !== 'All' && m.category !== selectedCategory) return false;
-      if (selectedStatus !== 'All' && m.status !== selectedStatus) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        const hay = `${m.name} ${m.designation} ${m.id} ${m.summary} ${m.revision}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    container.innerHTML = `
-      <main class="page-main">
-        <section class="hero-banner">
+  container.innerHTML = `
+    <main class="explore">
+      <section class="explore-hero">
+        <div class="explore-intro">
+          <h1>Tinker in 3D</h1>
+          <p>Interactive aircraft systems, components and maintenance learning models.</p>
+        </div>
+        <div class="thumb-tile explore-picture">${thumbnail(featured, `${featured.name} preview`, true)}</div>
+        <div class="explore-featured">
           <div>
-            <div class="hero-kicker">MEDIS Staging &amp; Visual QA Environment</div>
-            <h1>Interactive 3D Engineering Preview Lab</h1>
-            <p>
-              Explore parametric aircraft piston engines and complete firewall-forward installations directly in the browser.
-              Progressively hide outer cowlings, baffles, and housings to inspect internal geometry, check routing clearances,
-              and report observations before models are approved for
-              <a href="${escapeHtml(registry.productionPlatform.url)}" target="_blank" rel="noopener" style="color:#7dd3fc;">
-                ${escapeHtml(registry.productionPlatform.name)}
-              </a>.
-            </p>
-            <div class="hero-actions">
-              ${
-                featured
-                  ? `<button class="btn btn-primary" data-open-model="${escapeHtml(featured.id)}">
-                      ${icons.cube(16)} Open ${escapeHtml(featured.name)}
-                    </button>`
-                  : ''
-              }
-              <button class="btn btn-ghost-light" data-open-pipeline="1">
-                ${icons.timeline(16)} View Development Pipeline (${pipeline.models.length} models)
-              </button>
-            </div>
+            <div class="model-item-name">${escapeHtml(shortName(featured))}</div>
+            <div class="model-item-kind">${escapeHtml(featured.designation.split('·').pop()!.trim())}</div>
           </div>
-          <div class="hero-stats">
-            <div class="hero-stat">
-              <div class="hero-stat-val">${registry.models.length}</div>
-              <div class="hero-stat-lbl">Staged 3D Previews</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat-val">${pipeline.models.length}</div>
-              <div class="hero-stat-lbl">Models in Dev Pipeline</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat-val">${completeCount} / ${registry.models.length}</div>
-              <div class="hero-stat-lbl">Motion-Complete Builds</div>
-            </div>
-            <div class="hero-stat">
-              <div class="hero-stat-val">${formatBytes(totalTransferBytes)}</div>
-              <div class="hero-stat-lbl">Total Compressed Pack</div>
-            </div>
-          </div>
-        </section>
-
-        <section class="filter-bar">
-          <div class="filter-group" aria-label="Category filter">
-            ${categories
-              .map(
-                (cat) => `
-              <button class="chip-btn ${selectedCategory === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
-                ${escapeHtml(cat)}
-              </button>`
-              )
-              .join('')}
-          </div>
-          <div class="filter-group" aria-label="Status filter">
-            ${statuses
-              .map(
-                (st) => `
-              <button class="chip-btn ${selectedStatus === st ? 'active' : ''}" data-status="${escapeHtml(st)}">
-                ${escapeHtml(st)}
-              </button>`
-              )
-              .join('')}
-            <input
-              type="search"
-              class="search-input"
-              placeholder="Search models, parts, revisions…"
-              value="${escapeHtml(searchQuery)}"
-              data-search="1"
-              aria-label="Search models"
-            />
-          </div>
-        </section>
-
-        <section class="model-grid">
-          ${
-            filtered.length > 0
-              ? filtered.map((m) => renderModelCard(m)).join('')
-              : `<div style="grid-column: 1 / -1; text-align:center; padding: 48px 16px; color: var(--text-muted);">
-                  No models match the active filters.
-                </div>`
-          }
-        </section>
-      </main>
-    `;
-
-    container.querySelectorAll<HTMLButtonElement>('[data-open-model]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.openModel;
-        if (id) handlers.onOpenModel(id);
-      });
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-open-ipc]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.openIpc;
-        if (id) handlers.onOpenIpc?.(id);
-      });
-    });
-
-    container.querySelector('[data-open-pipeline]')?.addEventListener('click', () => {
-      handlers.onOpenPipeline();
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedCategory = (btn.dataset.cat as ModelCategory | 'All') ?? 'All';
-        render();
-      });
-    });
-
-    container.querySelectorAll<HTMLButtonElement>('[data-status]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedStatus = (btn.dataset.status as DevelopmentStatus | 'All') ?? 'All';
-        render();
-      });
-    });
-
-    const searchEl = container.querySelector<HTMLInputElement>('[data-search]');
-    if (searchEl) {
-      searchEl.addEventListener('input', () => {
-        searchQuery = searchEl.value;
-        render();
-        const fresh = container.querySelector<HTMLInputElement>('[data-search]');
-        if (fresh) {
-          fresh.focus();
-          fresh.setSelectionRange(searchQuery.length, searchQuery.length);
-        }
-      });
-    }
-  }
-
-  render();
-}
-
-function renderModelCard(m: PreviewModelEntry): string {
-  const opClass = m.completeness.operating === 'present' ? 'ok' : m.completeness.operating === 'waived' ? 'waived' : 'missing';
-  const exClass = m.completeness.exploded === 'present' ? 'ok' : m.completeness.exploded === 'waived' ? 'waived' : 'missing';
-  const reClass =
-    m.completeness.reassembly === 'present' || m.completeness.reassembly === 'reverse'
-      ? 'ok'
-      : m.completeness.reassembly === 'waived'
-        ? 'waived'
-        : 'missing';
-
-  return `
-    <article class="model-card">
-      <div class="model-thumb">
-        <img
-          src="${escapeHtml(m.thumbnail)}"
-          alt="${escapeHtml(m.name)} preview render"
-          loading="lazy"
-          onerror="this.style.display='none'"
-        />
-        <div class="model-thumb-badges">
-          <span class="badge ${statusBadgeClass(m.status)}">${escapeHtml(m.status)}</span>
-          <span class="badge badge-neutral">${escapeHtml(m.category)}</span>
+          <a class="button-primary" href="${detailHash(featured)}">Explore model</a>
         </div>
-      </div>
-      <div class="model-card-body">
-        <div>
-          <h2 class="model-card-title">${escapeHtml(m.name)}</h2>
-          <div class="model-card-designation">${escapeHtml(m.designation)}</div>
+      </section>
+
+      <dl class="stat-strip">
+        <div><dt>models</dt><dd>${registry.models.length}</dd></div>
+        <div><dt>in development</dt><dd>${modelsInDevelopment}</dd></div>
+        <div><dt>total size</dt><dd>${formatMb(totalBytes)}</dd></div>
+      </dl>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="section-head">
+          <h2 id="library-title">Model library</h2>
+          <button class="text-button view-all">View all</button>
         </div>
-        <p class="model-card-summary">${escapeHtml(m.summary)}</p>
-        <div class="model-meta-grid">
-          <div>Revision: <strong>${escapeHtml(m.revision)}</strong></div>
-          <div>Updated: <strong>${escapeHtml(m.lastUpdated)}</strong></div>
-          <div>Transfer: <strong>${formatBytes(m.asset.transferBytes)}</strong> (.gz)</div>
-          <div>Parts: <strong>${m.metrics.partsCount.toLocaleString()}</strong> · ${(m.metrics.triangleCount / 1000).toFixed(0)}k tris</div>
-        </div>
-        <div class="completeness-row" title="MEDIS Definition of Complete (operating / exploded / reassembly clips)">
-          <span class="role-pill ${opClass}">Operating: ${escapeHtml(m.completeness.operating)}</span>
-          <span class="role-pill ${exClass}">Exploded: ${escapeHtml(m.completeness.exploded)}</span>
-          <span class="role-pill ${reClass}">Reassembly: ${escapeHtml(m.completeness.reassembly)}</span>
-        </div>
-        <div class="model-card-footer">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="badge badge-neutral" title="Primary spec evidence tier">Evidence: ${escapeHtml(m.evidenceTier)}</span>
-            ${
-              m.archives && m.archives.length > 0
-                ? `<a
-                    class="badge badge-neutral"
-                    href="${escapeHtml(m.archives[0].url)}"
-                    target="_blank"
-                    rel="noopener"
-                    title="Download latest or archived model from Google Drive (${m.archives.length} archive link(s))"
-                  >
-                    Drive (${m.archives.length}) ${icons.externalLink(11)}
-                  </a>`
-                : ''
-            }
+        <div class="library-tools">
+          <div class="chip-row" role="group" aria-label="Filter by kind">
+            ${FILTERS.map(
+              (f, i) => `<button class="chip" data-filter="${i}" aria-pressed="${f === filter}">${f.label}</button>`
+            ).join('')}
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            ${
-              hasIpcForEngine(m.id)
-                ? `<button class="btn btn-sm" data-open-ipc="${escapeHtml(m.id)}" title="Open Interactive 3D Illustrated Parts Catalog">
-                    ${icons.layers(14)} 3D IPC
-                  </button>`
-                : ''
-            }
-            <button class="btn btn-primary btn-sm" data-open-model="${escapeHtml(m.id)}">
-              ${icons.cube(15)} Open in 3D Viewer
-            </button>
-          </div>
+          <label class="search-field">
+            ${icons.search(18)}
+            <input type="search" placeholder="Search models and parts" aria-label="Search models and parts" />
+          </label>
         </div>
-      </div>
-    </article>
+        <ul class="model-list"></ul>
+      </section>
+    </main>
   `;
+
+  const list = container.querySelector<HTMLUListElement>('.model-list')!;
+  const renderList = () => {
+    const needle = query.trim().toLowerCase();
+    const shown = registry.models.filter((m) => {
+      if (filter.categories && !filter.categories.includes(m.category)) return false;
+      if (!needle) return true;
+      const text = `${m.name} ${m.designation} ${shortDetail(m)} ${m.id} ${m.summary} ${m.revision} ${m.status}`;
+      return text.toLowerCase().includes(needle);
+    });
+    list.innerHTML = shown.length
+      ? shown.map(modelRow).join('')
+      : '<li class="empty-note">No models match.</li>';
+  };
+
+  container.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((button) => {
+    button.addEventListener('click', () => {
+      filter = FILTERS[Number(button.dataset.filter)];
+      container
+        .querySelectorAll<HTMLButtonElement>('[data-filter]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      renderList();
+    });
+  });
+  container.querySelector<HTMLInputElement>('.search-field input')!.addEventListener('input', (event) => {
+    query = (event.target as HTMLInputElement).value;
+    renderList();
+  });
+  container.querySelector('.view-all')!.addEventListener('click', () => {
+    container.querySelector<HTMLButtonElement>('[data-filter="0"]')!.click();
+    container.querySelector('.library')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  renderList();
 }

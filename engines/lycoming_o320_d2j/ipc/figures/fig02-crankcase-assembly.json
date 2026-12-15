@@ -1,0 +1,275 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig02-crankcase-assembly",
+  "ataSection": "72-20",
+  "viewType": "individual",
+  "title": "Figure 2 — Crankcase Assembly",
+  "subtitle": "ATA 72-20 (pp. 2–3) · 1/15 Modeled (Redesigned LW-18402-2 Halves)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 2 (Crankcase Assembly, pp. 2–3). Models the redesigned LW-18402-2 left and right wide-deck crankcase halves (split laterally to inspect main bearing webs & tappet bores); studs, dowels, heli-coils, and NPT plugs are listed catalog-only.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 2 (pp. 2–3).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engines",
+    "section": "72-20 Power Section",
+    "figure": "Figure 2",
+    "pages": "pp. 2–3",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "72-20",
+        "figure": "Figure 2",
+        "title": "Crankcase Assembly",
+        "diagramPage": 2,
+        "partsListPage": 3
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.46,
+      0.3,
+      0.72
+    ],
+    "target": [
+      -0.25,
+      0.01,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.92,
+    "notes": "Forward-starboard isometric view splitting the matched left & right crankcase halves laterally."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082"
+  ],
+  "contextParts": [
+    "crankshaft_forging_75008",
+    "Valvetrain__camshaft_LW18840"
+  ],
+  "explodeOffsets": {
+    "Crankcase_Left_Half_72081": [
+      0,
+      0,
+      -0.14
+    ],
+    "Crankcase_Right_Half_72082": [
+      0,
+      0,
+      0.14
+    ]
+  },
+  "items": [
+    {
+      "id": "fig2-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 2-1",
+      "partNumber": "LW-18402-2",
+      "nomenclature": "CRANKCASE ASSEMBLY",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "Crankcase_Left_Half_72081",
+        "Crankcase_Right_Half_72082"
+      ],
+      "calloutAnchorNodeId": "Crankcase_Right_Half_72082",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Matched left (72081) and right (72082) castings split laterally along the parting plane to reveal interior webs (roller-tappet alternate LW-18402-5)."
+    },
+    {
+      "id": "fig2-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 2-2",
+      "partNumber": "75154",
+      "nomenclature": "STUD, 1/2-13 x 10-1/32 long",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 2-3",
+      "partNumber": "50-15",
+      "nomenclature": "STUD, 1/2-13 x 1-7/8 long",
+      "indent": 1,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 2-4",
+      "partNumber": "38-13",
+      "nomenclature": "STUD, 3/8-16 x 1-5/8 long",
+      "indent": 1,
+      "qtyPerAssy": 19,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 2-5",
+      "partNumber": "38D-17",
+      "nomenclature": "STUD, 3/8-16 x 2-1/8 long, drilled",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 2-6",
+      "partNumber": "31C-12",
+      "nomenclature": "STUD, 5/16-18 x 1-1/2 long",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 2-7",
+      "partNumber": "31C-13",
+      "nomenclature": "STUD, 5/16-18 x 1-5/8 long",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 2-8",
+      "partNumber": "STD-557",
+      "nomenclature": "DOWEL, 1/2 diameter x 11/16 long, hollow",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 2-9",
+      "partNumber": "STD-514",
+      "nomenclature": "DOWEL, 5/16 diameter x 1/2 long",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 2-10",
+      "partNumber": "STD-1623",
+      "nomenclature": "INSERT, 1/4-20 Heli-coil x 3/8 long",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 2-11",
+      "partNumber": "LW-13793",
+      "nomenclature": "STUD, 5/16-18 x 15/16 long, drilled",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-12",
+      "itemNumber": 12,
+      "figureCallout": "Fig. 2-12",
+      "partNumber": "69796",
+      "nomenclature": "DOWEL, Crankshaft bearing",
+      "indent": 1,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-13",
+      "itemNumber": 13,
+      "figureCallout": "Fig. 2-13",
+      "partNumber": "38-22",
+      "nomenclature": "STUD, 3/8-16 x 2-3/4 long",
+      "indent": 1,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-14",
+      "itemNumber": 14,
+      "figureCallout": "Fig. 2-14",
+      "partNumber": "1102",
+      "nomenclature": "PLUG, 1/8-27 NPT, allen head",
+      "indent": 0,
+      "qtyPerAssy": 5,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig2-15",
+      "itemNumber": 15,
+      "figureCallout": "Fig. 2-15",
+      "partNumber": "STD-1339",
+      "nomenclature": "PLUG, 1/16-27 NPT, allen head",
+      "indent": 0,
+      "qtyPerAssy": 5,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    }
+  ]
+}

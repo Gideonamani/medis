@@ -1,0 +1,698 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-d2j",
+  "figureId": "fig21-magnetos-harnesses-plugs",
+  "ataSection": "74-20",
+  "viewType": "individual",
+  "title": "Figure 21 — Magnetos, Magneto Drives, Harnesses and Spark Plugs",
+  "subtitle": "ATA 74-20 (pp. 40–41) · 5/13 Modeled (64 GLB Solids)",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 21 (Magnetos, Magneto Drives, Harnesses and Spark Plugs, pp. 40–41). Models dual magnetos (Slick 4251 geometry vs. D2J IPC Slick 4371 — variant audit in #65), left & right ignition harnesses, 4 harness support clamps/stays, and all 8 Champion REM38E spark plugs.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 74-20 Fig. 21 (pp. 40–41).",
+  "sourceLocator": {
+    "publication": "PC-O-320-D2J",
+    "revision": "October 21, 2016",
+    "effectivity": "O-320-D2J Engine",
+    "section": "74-20 Distribution",
+    "figure": "Figure 21",
+    "pages": "pp. 40–41",
+    "driveArchiveId": "1OmABl0OnvwrH8z-4qhJ3-BdudxkzfF91",
+    "references": [
+      {
+        "section": "74-20",
+        "figure": "Figure 21",
+        "title": "Magnetos, Magneto Drives, Harnesses and Spark Plugs",
+        "diagramPage": 40,
+        "partsListPage": 41
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.95,
+      0.42,
+      0.72
+    ],
+    "target": [
+      -0.34,
+      0.0,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.68,
+    "notes": "Aft-starboard 3/4 orthographic view showing both magnetos, full harness routing, and all 8 spark plugs."
+  },
+  "defaultExplode": 0.75,
+  "visibleParts": [
+    "Slick_4251_left_pilot_adapter",
+    "Slick_4251_left_main_frame",
+    "Slick_4251_left_data_plate",
+    "Slick_4251_left_p_lead_terminal",
+    "Slick_4251_left_distributor_housing",
+    "Slick_4251_left_cover_fastener_1",
+    "Slick_4251_left_cover_fastener_2",
+    "Slick_4251_left_cover_fastener_3",
+    "Slick_4251_right_pilot_adapter",
+    "Slick_4251_right_main_frame",
+    "Slick_4251_right_data_plate",
+    "Slick_4251_right_p_lead_terminal",
+    "Slick_4251_right_distributor_housing",
+    "Slick_4251_right_cover_fastener_1",
+    "Slick_4251_right_cover_fastener_2",
+    "Slick_4251_right_cover_fastener_3",
+    "Harness_lead_cyl_1_upper",
+    "Harness_lead_cyl_3_upper",
+    "Harness_lead_cyl_1_lower",
+    "Harness_lead_cyl_3_lower",
+    "Harness_elbow_cyl_1_lower",
+    "Harness_elbow_cyl_3_lower",
+    "Harness_bnut_cyl_1_lower",
+    "Harness_bnut_cyl_1_upper",
+    "Harness_bnut_cyl_3_lower",
+    "Harness_bnut_cyl_3_upper",
+    "Harness_lead_cyl_2_upper",
+    "Harness_lead_cyl_4_upper",
+    "Harness_lead_cyl_2_lower",
+    "Harness_lead_cyl_4_lower",
+    "Harness_elbow_cyl_2_lower",
+    "Harness_elbow_cyl_4_lower",
+    "Harness_bnut_cyl_2_lower",
+    "Harness_bnut_cyl_2_upper",
+    "Harness_bnut_cyl_4_lower",
+    "Harness_bnut_cyl_4_upper",
+    "Support_R_top_rocker_box_screw_STD-1874",
+    "Support_R_lower_bracket_stay",
+    "Support_R_top_Harness_loop_clamp_cushion",
+    "Support_R_top_Harness_loop_clamp_strap",
+    "Support_R_lower_Harness_loop_clamp_cushion",
+    "Support_R_lower_Harness_loop_clamp_strap",
+    "Support_L_top_rocker_box_screw_STD-1874",
+    "Support_L_lower_bracket_stay",
+    "Support_L_top_Harness_loop_clamp_cushion",
+    "Support_L_top_Harness_loop_clamp_strap",
+    "Support_L_lower_Harness_loop_clamp_cushion",
+    "Support_L_lower_Harness_loop_clamp_strap",
+    "SparkPlug__REM38E_cyl_1_lower_shell",
+    "SparkPlug__REM38E_cyl_1_lower_terminal",
+    "SparkPlug__REM38E_cyl_1_upper_shell",
+    "SparkPlug__REM38E_cyl_1_upper_terminal",
+    "SparkPlug__REM38E_cyl_3_lower_shell",
+    "SparkPlug__REM38E_cyl_3_lower_terminal",
+    "SparkPlug__REM38E_cyl_3_upper_shell",
+    "SparkPlug__REM38E_cyl_3_upper_terminal",
+    "SparkPlug__REM38E_cyl_2_lower_shell",
+    "SparkPlug__REM38E_cyl_2_lower_terminal",
+    "SparkPlug__REM38E_cyl_2_upper_shell",
+    "SparkPlug__REM38E_cyl_2_upper_terminal",
+    "SparkPlug__REM38E_cyl_4_lower_shell",
+    "SparkPlug__REM38E_cyl_4_lower_terminal",
+    "SparkPlug__REM38E_cyl_4_upper_shell",
+    "SparkPlug__REM38E_cyl_4_upper_terminal"
+  ],
+  "contextParts": [
+    "AccHousing__21A21533-05_Accessory_housing_casting",
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082"
+  ],
+  "explodeOffsets": {
+    "Slick_4251_left_pilot_adapter": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_main_frame": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_data_plate": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_p_lead_terminal": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_distributor_housing": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_cover_fastener_1": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_cover_fastener_2": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_left_cover_fastener_3": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4251_right_pilot_adapter": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_main_frame": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_data_plate": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_p_lead_terminal": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_distributor_housing": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_cover_fastener_1": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_cover_fastener_2": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4251_right_cover_fastener_3": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Harness_lead_cyl_1_upper": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_lead_cyl_3_upper": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_lead_cyl_1_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_lead_cyl_3_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_elbow_cyl_1_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_elbow_cyl_3_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_bnut_cyl_1_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_bnut_cyl_1_upper": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_bnut_cyl_3_lower": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_bnut_cyl_3_upper": [
+      0,
+      0.03,
+      0.055
+    ],
+    "Harness_lead_cyl_2_upper": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_lead_cyl_4_upper": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_lead_cyl_2_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_lead_cyl_4_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_elbow_cyl_2_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_elbow_cyl_4_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_bnut_cyl_2_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_bnut_cyl_2_upper": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_bnut_cyl_4_lower": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Harness_bnut_cyl_4_upper": [
+      0,
+      0.03,
+      -0.055
+    ],
+    "Support_R_top_rocker_box_screw_STD-1874": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_R_lower_bracket_stay": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_R_top_Harness_loop_clamp_cushion": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_R_top_Harness_loop_clamp_strap": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_R_lower_Harness_loop_clamp_cushion": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_R_lower_Harness_loop_clamp_strap": [
+      0,
+      0.05,
+      0.075
+    ],
+    "Support_L_top_rocker_box_screw_STD-1874": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "Support_L_lower_bracket_stay": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "Support_L_top_Harness_loop_clamp_cushion": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "Support_L_top_Harness_loop_clamp_strap": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "Support_L_lower_Harness_loop_clamp_cushion": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "Support_L_lower_Harness_loop_clamp_strap": [
+      0,
+      0.05,
+      -0.075
+    ],
+    "SparkPlug__REM38E_cyl_1_lower_shell": [
+      0,
+      -0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_1_lower_terminal": [
+      0,
+      -0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_1_upper_shell": [
+      0,
+      0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_1_upper_terminal": [
+      0,
+      0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_3_lower_shell": [
+      0,
+      -0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_3_lower_terminal": [
+      0,
+      -0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_3_upper_shell": [
+      0,
+      0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_3_upper_terminal": [
+      0,
+      0.035,
+      0.08
+    ],
+    "SparkPlug__REM38E_cyl_2_lower_shell": [
+      0,
+      -0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_2_lower_terminal": [
+      0,
+      -0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_2_upper_shell": [
+      0,
+      0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_2_upper_terminal": [
+      0,
+      0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_4_lower_shell": [
+      0,
+      -0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_4_lower_terminal": [
+      0,
+      -0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_4_upper_shell": [
+      0,
+      0.035,
+      -0.08
+    ],
+    "SparkPlug__REM38E_cyl_4_upper_terminal": [
+      0,
+      0.035,
+      -0.08
+    ]
+  },
+  "items": [
+    {
+      "id": "fig21-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 21-1",
+      "partNumber": "61665",
+      "nomenclature": "GEAR, Magneto, impulse coupling",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 21-2",
+      "partNumber": "MS-9245-44",
+      "nomenclature": "COTTER PIN, 3/32 diameter x 5/8 long",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 21-3",
+      "partNumber": "62224",
+      "nomenclature": "GASKET, Magneto adapter",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 21-4",
+      "partNumber": "LW-12706",
+      "nomenclature": "ADAPTER, Magneto, impulse coupling",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 21-5",
+      "partNumber": "LW-12681",
+      "nomenclature": "GASKET, Magneto",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 21-6",
+      "fidelity": "variant",
+      "partNumber": "66GC20SFNN",
+      "nomenclature": "MAGNETO, Impulse, Slick 4371",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "modeledOccurrences": 2,
+      "glbNodeIds": [
+        "Slick_4251_left_pilot_adapter",
+        "Slick_4251_left_main_frame",
+        "Slick_4251_left_data_plate",
+        "Slick_4251_left_p_lead_terminal",
+        "Slick_4251_left_distributor_housing",
+        "Slick_4251_left_cover_fastener_1",
+        "Slick_4251_left_cover_fastener_2",
+        "Slick_4251_left_cover_fastener_3",
+        "Slick_4251_right_pilot_adapter",
+        "Slick_4251_right_main_frame",
+        "Slick_4251_right_data_plate",
+        "Slick_4251_right_p_lead_terminal",
+        "Slick_4251_right_distributor_housing",
+        "Slick_4251_right_cover_fastener_1",
+        "Slick_4251_right_cover_fastener_2",
+        "Slick_4251_right_cover_fastener_3"
+      ],
+      "calloutAnchorNodeId": "Slick_4251_right_main_frame",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "GLB models dual Slick 4251 magnetos; PC-O-320-D2J Fig. 21-6 specifies Slick 4371 (66GC20SFNN). Variant alignment tracked in #65."
+    },
+    {
+      "id": "fig21-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 21-7",
+      "partNumber": "67P20408",
+      "nomenclature": "HARNESS ASSEMBLY, Right, Slick M2512",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Harness_lead_cyl_1_upper",
+        "Harness_lead_cyl_3_upper",
+        "Harness_lead_cyl_1_lower",
+        "Harness_lead_cyl_3_lower",
+        "Harness_elbow_cyl_1_lower",
+        "Harness_elbow_cyl_3_lower",
+        "Harness_bnut_cyl_1_lower",
+        "Harness_bnut_cyl_1_upper",
+        "Harness_bnut_cyl_3_lower",
+        "Harness_bnut_cyl_3_upper"
+      ],
+      "calloutAnchorNodeId": "Harness_lead_cyl_1_upper",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 21-8",
+      "partNumber": "67P20409",
+      "nomenclature": "HARNESS ASSEMBLY, Left, Slick M2513",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "Harness_lead_cyl_2_upper",
+        "Harness_lead_cyl_4_upper",
+        "Harness_lead_cyl_2_lower",
+        "Harness_lead_cyl_4_lower",
+        "Harness_elbow_cyl_2_lower",
+        "Harness_elbow_cyl_4_lower",
+        "Harness_bnut_cyl_2_lower",
+        "Harness_bnut_cyl_2_upper",
+        "Harness_bnut_cyl_4_lower",
+        "Harness_bnut_cyl_4_upper"
+      ],
+      "calloutAnchorNodeId": "Harness_lead_cyl_2_upper",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 21-9",
+      "partNumber": "66M21195",
+      "nomenclature": "CLAMP, Magneto",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 21-10",
+      "partNumber": "STD-475",
+      "nomenclature": "WASHER, 5/16 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 21-11",
+      "partNumber": "STD-1410",
+      "nomenclature": "NUT, 5/16-18 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-12",
+      "itemNumber": 12,
+      "figureCallout": "Fig. 21-12",
+      "partNumber": "1182-E7",
+      "nomenclature": "SPARK PLUG, Champion REM38E",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "modeledOccurrences": 8,
+      "glbNodeIds": [
+        "SparkPlug__REM38E_cyl_1_lower_shell",
+        "SparkPlug__REM38E_cyl_1_lower_terminal",
+        "SparkPlug__REM38E_cyl_1_upper_shell",
+        "SparkPlug__REM38E_cyl_1_upper_terminal",
+        "SparkPlug__REM38E_cyl_3_lower_shell",
+        "SparkPlug__REM38E_cyl_3_lower_terminal",
+        "SparkPlug__REM38E_cyl_3_upper_shell",
+        "SparkPlug__REM38E_cyl_3_upper_terminal",
+        "SparkPlug__REM38E_cyl_2_lower_shell",
+        "SparkPlug__REM38E_cyl_2_lower_terminal",
+        "SparkPlug__REM38E_cyl_2_upper_shell",
+        "SparkPlug__REM38E_cyl_2_upper_terminal",
+        "SparkPlug__REM38E_cyl_4_lower_shell",
+        "SparkPlug__REM38E_cyl_4_lower_terminal",
+        "SparkPlug__REM38E_cyl_4_upper_shell",
+        "SparkPlug__REM38E_cyl_4_upper_terminal"
+      ],
+      "calloutAnchorNodeId": "SparkPlug__REM38E_cyl_1_upper_shell",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig21-13",
+      "itemNumber": 13,
+      "figureCallout": "Fig. 21-**",
+      "partNumber": "01P19762-1-43",
+      "nomenclature": "BAG, Harness attaching (support clamps & stays)",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "Support_R_top_rocker_box_screw_STD-1874",
+        "Support_R_lower_bracket_stay",
+        "Support_R_top_Harness_loop_clamp_cushion",
+        "Support_R_top_Harness_loop_clamp_strap",
+        "Support_R_lower_Harness_loop_clamp_cushion",
+        "Support_R_lower_Harness_loop_clamp_strap",
+        "Support_L_top_rocker_box_screw_STD-1874",
+        "Support_L_lower_bracket_stay",
+        "Support_L_top_Harness_loop_clamp_cushion",
+        "Support_L_top_Harness_loop_clamp_strap",
+        "Support_L_lower_Harness_loop_clamp_cushion",
+        "Support_L_lower_Harness_loop_clamp_strap"
+      ],
+      "calloutAnchorNodeId": "Support_R_top_rocker_box_screw_STD-1874",
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Unnumbered footnote item (**) in PC-O-320-D2J Fig. 21; left and right bank support clamps/stays explode outward with their respective cylinder banks."
+    }
+  ]
+}

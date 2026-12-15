@@ -58,8 +58,20 @@ The O-320-D2J is the pilot (plan item 9). `engines/lycoming_o320_d2j/ports.py` p
 
 | Part | Ports and anchors | Who reads them |
 |---|---|---|
-| `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); anchors `harness_stay_R_lower`, `harness_stay_L_lower` | accessory housing (seats on the face); lower harness clips |
-| `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle) | magnetos, harness lead start points, the ignition pickup, the C172P blast tubes |
+| `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); port `sump_rail` (the sump flange, case bolts); anchors `harness_stay_R_lower`, `harness_stay_L_lower` | accessory housing (seats on the face); sump; lower harness clips |
+| `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle); `vacuum_pad`, `tach_drive`; `sump_face` (its lower face, in the sump flange plane); `oil_cooler_supply`, `oil_cooler_return` (the two cooler lands) | magnetos, harness lead start points, the ignition pickup; vacuum pump and tach cable; sump; housing casting's cooler lands, cooler hose routes |
+| `o320_d2j_oil_sump` (LW-10828) | ports `rail_case`, `rail_accessory` (top rail, through the LW-13353 gasket); `carb_pad`; `intake_cyl_1` to `intake_cyl_4` | the sump's own bolt ears, the carburetor, the intake pipes, `check_o320_sump_interface.py` |
+
+The C172P side is in `powerplants/c172p_17274010_lycoming_o320_d2j/c172p_ports.py`:
+
+| Part | Ports | Who reads them |
+|---|---|---|
+| `c172p_rh_aft_baffle` (0555309-1) | `oil_cooler_mount` (its aft face, four AN3 holes) | the cooler (bolts to it, 2 mm off on spacers) |
+| `c172p_oil_cooler_8406r` (8406R) | `mount`; `supply` (upper elbow), `return` (lower tee); +Z is the way the fitting leaves | the cooler body and its mount bolts, the lower tee, the cooler hose routes |
+
+The cooler hoses run from one part's ports to the other's: `o320_d2j` `oil_cooler_supply` / `oil_cooler_return` to
+the 8406R's `supply` / `return`. `scripts/test_port_rollout.py` checks that every port above reproduces today's model
+and that each pair mates (the sump and the cooler sit off their faces by the gasket and the spacer gap).
 
 The consumers read the pads through `ports.magneto_mounts_yzc()`, `magneto_pad_x()` and `register_shift()`, so no
 file outside `interfaces.py` and `ports.py` copies the magneto coordinates any more (`scripts/test_port_pilot.py`

@@ -21,35 +21,41 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
-from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 from families.lycoming_parallel_valve import sump_interface as _sump
 
 _X = I.X_CRANKCASE_REAR
-_Z = I.SUMP_FLANGE_Z
+_Z = P.sump_flange_z()
 _SUMP_TOP = _Z - I.REAR_CASTING_GASKET
 _SUMP_BACK = _X - S.sump_aft_extension
 _PICKUP_JOINT_XY = _sump.pickup_joint_xy(I.DATUMS)
 
-# Four side-mounted 78914 intake pipe connections: (X_rel_to_rear, Z_rel_to_sump_flange, collar_len)
-# Forward pair (Cyls 1 & 2) near X=-348; rear pair (Cyls 3 & 4) near X=-462.
-_OUTLETS = ((158.0, -56.0, 32.0), (44.0, -56.0, 32.0))
-
-# Updraft carburetor mounting pad (PC-O-320-D2J Fig. 14 item 5: 4x 31C-15 5/16-18 studs)
-CARB_PAD_X = S.carb_x
-CARB_PAD_Z = S.sump_low_z
-CARB_STUD_OFFSETS_XY = ((-36.0, -30.0), (36.0, -30.0), (36.0, 30.0), (-36.0, 30.0))
+# The four side-mounted 78914 intake pipe connections and the updraft carburetor pad (PC-O-320-D2J Fig. 14 item 5:
+# 4x 31C-15 5/16-18 studs) are the sump's published ports (engines/lycoming_o320_d2j/ports.py: oil_sump).
+_OUTLETS = P.SUMP_INTAKE_OUTLETS
+CARB_PAD_X, _, CARB_PAD_Z = P.carb_pad().frame.origin
+CARB_STUD_OFFSETS_XY = P.CARB_STUD_OFFSETS_XY
 
 
 def carb_mount_plane() -> tuple[bd.Vector, bd.Vector]:
     """Bottom mounting face center and outward (-Z) normal of the LW-10828 carb pad."""
-    return bd.Vector(CARB_PAD_X, 0.0, CARB_PAD_Z), bd.Vector(0.0, 0.0, -1.0)
+    pad = P.carb_pad().frame
+    return bd.Vector(*pad.origin), bd.Vector(*pad.z_axis)
 
 
 def induction_outlet(index: int, side: int) -> bd.Vector:
-    """Terminal center of the installed 78914 intake connection in engine mm."""
-    dx, dz, length = _OUTLETS[index]
-    return bd.Vector(_X + dx, side * (S.sump_flange_thickness + 161.0 + length), _Z + dz)
+    """Terminal center of the installed 78914 intake connection in engine mm.
+
+    `index` 0 is the forward pair (cylinders 1 and 2), 1 the rear pair; `side` is the bank sign.
+    """
+    cylinder = next(n for n, st in I.CYLINDERS.items() if (n - 1) // 2 == index and st.bank_sign == side)
+    return bd.Vector(*P.intake_outlet(cylinder))
+
+
+def _rail_holes(port: str) -> list[tuple[float, float]]:
+    """(x, y) of the sump rail bolt holes, read from the seated sump's port."""
+    return [(x, y) for x, y, _ in P.installed_sump().port(port).world_holes()]
 
 
 def _ellipse_xy(z: float, x: float, rx: float, ry: float) -> bd.Wire:
@@ -140,9 +146,9 @@ def sump_components():
     runner_stock, air, carb_holes, sleeves, studs = _updraft_induction()
     pickup_stock, pickup_holes, plugs = _sump.build_pickup_and_plugs(I.DATUMS, S)
 
-    ears = [_sump.z_cylinder(xy, rim_bottom - 3.0, _SUMP_TOP, 19.0) for xy in _sump.pair(I.SUMP_CASE_BOLT_XY)]
+    ears = [_sump.z_cylinder(xy, rim_bottom - 3.0, _SUMP_TOP, 19.0) for xy in _rail_holes("rail_case")]
     shelf = _sump.z_cylinder(_PICKUP_JOINT_XY, rim_bottom - 3.0, _SUMP_TOP, 34.0)
-    rear_ears = [_sump.z_cylinder(xy, rim_bottom - 3.0, _SUMP_TOP, 19.0) for xy in _sump.pair(I.ACCESSORY_SUMP_BOLT_XY)]
+    rear_ears = [_sump.z_cylinder(xy, rim_bottom - 3.0, _SUMP_TOP, 19.0) for xy in _rail_holes("rail_accessory")]
     bridge = C.cyl_along(
         (_SUMP_BACK + 3.0, -39.0, rim_bottom + 3.0),
         (_PICKUP_JOINT_XY[0], -39.0, rim_bottom + 3.0),

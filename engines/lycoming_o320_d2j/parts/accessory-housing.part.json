@@ -3,17 +3,22 @@
   "name": "o320-d2j-accessory-housing",
   "title": "Accessory housing casting with magneto pads",
   "part_number": "21A21533-05",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "ata": "72-60",
   "effectivity": [
     "Lycoming O-320-D2J"
   ],
   "source": "engines.lycoming_o320_d2j.ports:accessory_housing",
-  "interface_hash": "sha256:97a7c029c446a235",
+  "interface_hash": "sha256:16cac36052e62808",
   "interfaces": {
     "port:case_face": "sha256:4425f05102da33f6",
     "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
-    "port:magneto_pad_right": "sha256:436bb4ff3a4dd369"
+    "port:magneto_pad_right": "sha256:436bb4ff3a4dd369",
+    "port:oil_cooler_return": "sha256:5382eb47a12bc437",
+    "port:oil_cooler_supply": "sha256:6a19892e3d261832",
+    "port:sump_face": "sha256:2dd5cbc1c4241a71",
+    "port:tach_drive": "sha256:53c29da1a79b2fb0",
+    "port:vacuum_pad": "sha256:78e588cdfc2376a9"
   },
   "history": [
     {
@@ -23,6 +28,31 @@
         "port:case_face": "sha256:4425f05102da33f6",
         "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
         "port:magneto_pad_right": "sha256:436bb4ff3a4dd369"
+      }
+    },
+    {
+      "version": "1.1.0",
+      "interface_hash": "sha256:f683057a72c7a704",
+      "interfaces": {
+        "port:case_face": "sha256:4425f05102da33f6",
+        "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
+        "port:magneto_pad_right": "sha256:436bb4ff3a4dd369",
+        "port:tach_drive": "sha256:53c29da1a79b2fb0",
+        "port:vacuum_pad": "sha256:78e588cdfc2376a9"
+      }
+    },
+    {
+      "version": "1.2.0",
+      "interface_hash": "sha256:16cac36052e62808",
+      "interfaces": {
+        "port:case_face": "sha256:4425f05102da33f6",
+        "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
+        "port:magneto_pad_right": "sha256:436bb4ff3a4dd369",
+        "port:oil_cooler_return": "sha256:5382eb47a12bc437",
+        "port:oil_cooler_supply": "sha256:6a19892e3d261832",
+        "port:sump_face": "sha256:2dd5cbc1c4241a71",
+        "port:tach_drive": "sha256:53c29da1a79b2fb0",
+        "port:vacuum_pad": "sha256:78e588cdfc2376a9"
       }
     }
   ],

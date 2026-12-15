@@ -9,14 +9,22 @@ import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
+import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
+import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { confirmDownload, showLoadError } from './load-state.ts';
+import { openSheet, type Sheet } from './sheet.ts';
+import { themeColor } from './theme.ts';
+import { showToast } from './toast.ts';
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+interface LeaderSvgEntry {
+  g: SVGGElement;
+  halo: SVGPolylineElement;
+  line: SVGPolylineElement;
+  dotHalo: SVGCircleElement;
+  dot: SVGCircleElement;
 }
 
 type StatusFilter = 'all' | 'modeled' | 'catalog-only';
@@ -36,6 +44,9 @@ interface CalloutAnchor {
  * orthographic printCamera, 3D callout balloons, and the synchronized Parts Table
  * without re-downloading or re-parsing the GLB.
  */
+/** Too little room for a ring of callouts round the drawing. */
+const isPhone = () => window.matchMedia('(max-width: 600px), (max-height: 520px)').matches;
+
 export class IpcViewerShell {
   private readonly host: HTMLElement;
   private readonly registry: ModelRegistry;
@@ -43,8 +54,6 @@ export class IpcViewerShell {
   private readonly figures: IpcFigureV1[];
   private figure: IpcFigureV1;
   private readonly initialQuery: IpcQueryState;
-  private readonly onNavigateLibrary: () => void;
-  private readonly onNavigatePipeline: () => void;
   private readonly onOpenFullViewer: (modelId: string) => void;
   private readonly onSelectFigure: (figureId: string) => void;
 
@@ -59,6 +68,8 @@ export class IpcViewerShell {
   /** Rest local positions captured immediately after GLB load for smooth explode interpolation. */
   private readonly basePositions = new Map<string, THREE.Vector3>();
   private readonly nodesByName = new Map<string, THREE.Object3D>();
+  /** Cached local-space bounding-box center per part ID so 60fps callout projection never scans vertices. */
+  private readonly partLocalCenters = new Map<string, { mesh: THREE.Mesh; center: THREE.Vector3 }>();
   /** Managed dark-ink edge line segments used in Technical Line view mode. */
   private readonly edgeOverlays = new Map<THREE.Mesh, THREE.LineSegments>();
   private edgeMaterialDefault: THREE.LineBasicMaterial | null = null;
@@ -69,7 +80,38 @@ export class IpcViewerShell {
   private viewStyle: IpcViewStyle = 'shaded';
   private showCallouts = true;
   private showLeaders = true;
-  private showContext = false;
+  /** Phones number only the selected part unless the reader asks for every one. */
+  private numberEveryPart = false;
+  private contextPreference = false;
+
+  private get showContext(): boolean {
+    return this.figure.visibleParts.length === 0 || this.contextPreference;
+  }
+
+  private fidelityLabel(item: IpcFigureItem): string {
+    switch (item.fidelity) {
+      case 'variant': return 'Variant';
+      case 'substitute': return 'Substitute';
+      case 'verify-pn': return 'Verify P/N';
+      default: return '';
+    }
+  }
+
+  /** How sure the catalogue row is, in words. */
+  private evidenceLabel(item: IpcFigureItem): string {
+    if (!item.modeled) return 'Catalog only';
+    const label = this.fidelityLabel(item) || item.evidenceTier;
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  }
+
+  private sourceLine(): string {
+    const { publication, revision, references = [] } = this.figure.sourceLocator;
+    return [
+      `${publication} (${revision})`,
+      ...references.map((r) => `${r.section} ${r.figure} (pp. ${r.diagramPage}–${r.partsListPage})`),
+    ].join(' · ');
+  }
+  private tableCollapsed = false;
 
   private selectedItemId: string | null = null;
   /** -1 = all installed occurrences selected; 0..N-1 = single stepped occurrence index. */
@@ -80,6 +122,8 @@ export class IpcViewerShell {
   // Parts Table UI state
   private searchQuery = '';
   private statusFilter: StatusFilter = 'all';
+  private globalIndexQuery = '';
+  private globalIndexFilter: StatusFilter = 'all';
   private mobilePane: MobilePane = 'diagram';
 
   // Lookup maps rebuilt whenever figure changes
@@ -87,8 +131,14 @@ export class IpcViewerShell {
   private itemsById = new Map<string, IpcFigureItem>();
   private calloutAnchors: CalloutAnchor[] = [];
   private calloutButtons = new Map<string, HTMLButtonElement>();
+  private leaderSvgPool = new Map<string, LeaderSvgEntry>();
+  private smoothedLabelPos = new Map<string, { x: number; y: number }>();
 
-  private toastTimer: number | null = null;
+  private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+  /** The selected part's sheet on phones, while it is open. */
+  private partSheet: Sheet | null = null;
+  /** The app header, shown above the page on wide screens. */
+  private readonly header: HTMLElement | null;
   private disposed = false;
 
   constructor(params: {
@@ -98,9 +148,8 @@ export class IpcViewerShell {
     figures: IpcFigureV1[];
     initialFigure: IpcFigureV1;
     initialQuery: IpcQueryState;
-    onNavigateLibrary: () => void;
-    onNavigatePipeline: () => void;
     onOpenFullViewer: (modelId: string) => void;
+    header?: HTMLElement;
     onSelectFigure: (figureId: string) => void;
   }) {
     this.host = params.host;
@@ -109,9 +158,8 @@ export class IpcViewerShell {
     this.figures = params.figures;
     this.figure = params.initialFigure;
     this.initialQuery = params.initialQuery;
-    this.onNavigateLibrary = params.onNavigateLibrary;
-    this.onNavigatePipeline = params.onNavigatePipeline;
     this.onOpenFullViewer = params.onOpenFullViewer;
+    this.header = params.header ?? null;
     this.onSelectFigure = params.onSelectFigure;
 
     this.explodeFactor =
@@ -119,7 +167,7 @@ export class IpcViewerShell {
     this.viewStyle = params.initialQuery.style ?? 'shaded';
     this.showCallouts = params.initialQuery.callouts ?? true;
     this.showLeaders = params.initialQuery.leaders ?? true;
-    this.showContext = params.initialQuery.context ?? false;
+    this.contextPreference = params.initialQuery.context ?? false;
   }
 
   get currentEngineId(): string {
@@ -150,6 +198,7 @@ export class IpcViewerShell {
     this.bindControls();
     this.rebuildFigureLookups();
     this.renderFigureHeader();
+    this.renderSelectedActionBar();
     this.renderPartsTable();
     this.syncToolbarState();
 
@@ -182,7 +231,9 @@ export class IpcViewerShell {
     if (query.style !== undefined) this.viewStyle = query.style;
     if (query.callouts !== undefined) this.showCallouts = query.callouts;
     if (query.leaders !== undefined) this.showLeaders = query.leaders;
-    if (query.context !== undefined) this.showContext = query.context;
+    if (query.context !== undefined) {
+      this.contextPreference = query.context;
+    }
 
     this.selectedItemId = null;
     this.occurrenceIndex = -1;
@@ -193,6 +244,9 @@ export class IpcViewerShell {
 
     const searchInput = this.host.querySelector<HTMLInputElement>('[data-ipc-search]');
     if (searchInput) searchInput.value = '';
+    this.host.querySelectorAll('[data-ipc-filter]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-ipc-filter') === 'all'));
+    });
     const tableScroll = this.host.querySelector<HTMLElement>('[data-ipc-table-scroll]');
     if (tableScroll) tableScroll.scrollTop = 0;
 
@@ -223,15 +277,18 @@ export class IpcViewerShell {
     if (query.item) {
       this.selectItemByQueryToken(query.item, true);
     }
-    this.updateCalloutPositions();
+    this.smoothedLabelPos.clear();
+    this.updateCalloutPositions(true);
   }
 
   dispose(): void {
     this.disposed = true;
     document.body.classList.remove('viewer-locked');
-    if (this.toastTimer !== null) {
-      window.clearTimeout(this.toastTimer);
+    if (this.keyHandler) {
+      window.removeEventListener('keydown', this.keyHandler);
+      this.keyHandler = null;
     }
+    this.partSheet?.close();
     this.disposeEdgeOverlays();
     this.loader.abortPending();
     this.disposeGestures?.();
@@ -242,19 +299,31 @@ export class IpcViewerShell {
     this.hierarchy = null;
     this.basePositions.clear();
     this.nodesByName.clear();
+    this.partLocalCenters.clear();
     this.calloutButtons.clear();
+    this.leaderSvgPool.clear();
+    this.smoothedLabelPos.clear();
   }
 
   private async loadEngineAsset(): Promise<void> {
     const overlay = this.host.querySelector<HTMLElement>('[data-ipc-loading]')!;
-    const progressFill = overlay.querySelector<HTMLElement>('[data-ipc-progress-fill]')!;
-    const progressText = overlay.querySelector<HTMLElement>('[data-ipc-progress-text]')!;
+    const allowed = await confirmDownload(
+      overlay,
+      this.entry.id,
+      this.entry.asset.transferBytes,
+      () => {
+        window.location.hash = '#/manuals';
+      }
+    );
+    if (!allowed || this.disposed) return;
+    const fill = overlay.querySelector<HTMLElement>('[data-ipc-progress-fill]')!;
+    const note = overlay.querySelector<HTMLElement>('[data-ipc-progress-text]')!;
 
     try {
       const bundle = await this.loader.loadModel(this.entry, this.registry, (p) => {
         if (this.disposed) return;
-        progressFill.style.width = `${Math.max(4, Math.round(p.percent))}%`;
-        progressText.textContent = p.message;
+        fill.style.width = `${Math.max(4, Math.round(p.percent))}%`;
+        note.textContent = p.message;
       });
       if (this.disposed || !this.sceneManager) return;
 
@@ -263,6 +332,7 @@ export class IpcViewerShell {
       this.captureBasePositions(root);
 
       this.hierarchy = buildEngineeringHierarchy(root, bundle.contract);
+      this.cachePartLocalCenters(this.hierarchy);
       this.visualManager.attachHierarchy(this.hierarchy);
       this.rebuildFigureLookups();
 
@@ -306,22 +376,10 @@ export class IpcViewerShell {
       this.sceneManager.requestRender();
     } catch (err) {
       if (this.disposed) return;
-      const msg = err instanceof Error ? err.message : String(err);
-      overlay.innerHTML = `
-        <div class="loading-card" style="max-width:440px;">
-          <div style="font-weight:700;color:var(--danger);margin-bottom:8px;">Unable to Load 3D IPC Asset</div>
-          <div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:14px;">${escapeHtml(msg)}</div>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" data-retry-ipc="1">Retry</button>
-            <button class="btn btn-sm" data-back-lib="1">Back to Library</button>
-          </div>
-        </div>
-      `;
-      overlay.querySelector('[data-retry-ipc]')?.addEventListener('click', () => {
-        void this.loadEngineAsset();
-      });
-      overlay.querySelector('[data-back-lib]')?.addEventListener('click', () => {
-        this.onNavigateLibrary();
+      showLoadError(overlay, {
+        error: err,
+        repository: this.registry.repository,
+        onRetry: () => window.location.reload(),
       });
     }
   }
@@ -335,6 +393,28 @@ export class IpcViewerShell {
         this.basePositions.set(obj.name, obj.position.clone());
       }
     });
+  }
+
+  /**
+   * Computes each part's local-space bounding-box center once on model load.
+   * During 60fps orbit/explode, projecting a callout transforms just 1 Vector3 via matrixWorld
+   * instead of scanning tens of thousands of vertices per frame.
+   */
+  private cachePartLocalCenters(hierarchy: EngineeringHierarchy): void {
+    this.partLocalCenters.clear();
+    const tmpBox = new THREE.Box3();
+    for (const part of hierarchy.parts.values()) {
+      const primaryMesh = part.meshes[0];
+      if (!primaryMesh || !primaryMesh.geometry) continue;
+      if (!primaryMesh.geometry.boundingBox) {
+        primaryMesh.geometry.computeBoundingBox();
+      }
+      if (!primaryMesh.geometry.boundingBox) continue;
+      tmpBox.copy(primaryMesh.geometry.boundingBox);
+      const center = new THREE.Vector3();
+      tmpBox.getCenter(center);
+      this.partLocalCenters.set(part.id, { mesh: primaryMesh, center });
+    }
   }
 
   private resetAllNodePositions(): void {
@@ -477,7 +557,11 @@ export class IpcViewerShell {
   private applyViewStyleVisuals(): void {
     const isTech = this.viewStyle === 'technical';
     this.visualManager.setTechnicalMode(isTech);
-    this.sceneManager?.setBackgroundColor(isTech ? 0xffffff : 0xedf1f6);
+    // Suspend temporal jitter on mobile in Technical Line mode so 1px ink EdgesGeometry lines stay crisp,
+    // and use ACES-safe off-white paper (#f8fafc) instead of clipping at pure #ffffff.
+    this.sceneManager?.setRefinerSuspended(isTech);
+    this.host.querySelector('.ipc-stage')?.classList.toggle('is-paper', isTech);
+    this.sceneManager?.setBackgroundColor(isTech ? 0xf8fafc : themeColor('surface-base', 0x082028).getHex());
     this.syncTechnicalEdgeOverlays(this.getActiveSelectedNodeIds());
     this.sceneManager?.requestRender();
   }
@@ -498,7 +582,7 @@ export class IpcViewerShell {
       this.edgeMaterialDefault = new THREE.LineBasicMaterial({
         color: 0x0f172a,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.88,
       });
     }
     if (!this.edgeMaterialSelected) {
@@ -508,8 +592,9 @@ export class IpcViewerShell {
       });
     }
 
+    const outlineParts = this.figure.visibleParts.length ? this.figure.visibleParts : this.figure.contextParts;
     const figureSet = new Set(
-      this.figure.visibleParts.map((id) => this.resolveRuntimeId(id))
+      outlineParts.map((id) => this.resolveRuntimeId(id))
     );
 
     for (const part of this.hierarchy.parts.values()) {
@@ -575,7 +660,7 @@ export class IpcViewerShell {
     const item = this.nodeIdToItem.get(partId);
     if (!item) {
       // Clicked a ghosted context part
-      this.showToast(`Context part: ${partId.replace(/_/g, ' ')}`);
+      showToast(`Context part: ${partId.replace(/_/g, ' ')}`);
       return;
     }
     const occIdx = item.glbNodeIds
@@ -705,16 +790,20 @@ export class IpcViewerShell {
     this.renderSelectedActionBar();
     this.renderPartsTable();
     this.syncToolbarState();
-    this.showToast('All figure parts restored');
+    showToast('All figure parts restored');
   }
 
   // --- 3D Callout Index Balloons ---
 
   private rebuildCalloutElements(): void {
     const layer = this.host.querySelector<HTMLElement>('[data-ipc-callouts-layer]');
+    const svg = this.host.querySelector<SVGSVGElement>('[data-ipc-leaders-svg]');
     if (!layer) return;
     layer.innerHTML = '';
     this.calloutButtons.clear();
+    this.leaderSvgPool.clear();
+    this.smoothedLabelPos.clear();
+    if (svg) svg.innerHTML = '';
 
     for (const anchor of this.calloutAnchors) {
       const btn = document.createElement('button');
@@ -733,18 +822,57 @@ export class IpcViewerShell {
       });
       layer.appendChild(btn);
       this.calloutButtons.set(anchor.item.id, btn);
+
+      if (svg) {
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'ipc-leader-group');
+        g.style.display = 'none';
+
+        const halo = document.createElementNS(SVG_NS, 'polyline');
+        halo.setAttribute('class', 'ipc-leader-halo');
+
+        const line = document.createElementNS(SVG_NS, 'polyline');
+        line.setAttribute('class', 'ipc-leader-line');
+
+        const dotHalo = document.createElementNS(SVG_NS, 'circle');
+        dotHalo.setAttribute('class', 'ipc-leader-dot-halo');
+        dotHalo.setAttribute('r', '4.0');
+
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('class', 'ipc-leader-dot');
+        dot.setAttribute('r', '2.4');
+
+        g.append(halo, line, dotHalo, dot);
+        svg.appendChild(g);
+        this.leaderSvgPool.set(anchor.item.id, { g, halo, line, dotHalo, dot });
+      }
     }
     this.updateCalloutActiveStyles();
-    this.updateCalloutPositions();
+    this.updateCalloutPositions(true);
   }
 
   private updateCalloutActiveStyles(): void {
     for (const [itemId, btn] of this.calloutButtons.entries()) {
-      btn.classList.toggle('active', itemId === this.selectedItemId);
+      const active = itemId === this.selectedItemId;
+      btn.classList.toggle('active', active);
+      const entry = this.leaderSvgPool.get(itemId);
+      if (entry) {
+        entry.g.classList.toggle('selected', active);
+        if (active && entry.g.parentNode) {
+          // Bring selected leader line to top of SVG stacking order without recreating nodes
+          entry.g.parentNode.appendChild(entry.g);
+        }
+      }
     }
   }
 
-  private updateCalloutPositions(): void {
+  private hideAllLeaderLines(): void {
+    for (const entry of this.leaderSvgPool.values()) {
+      entry.g.style.display = 'none';
+    }
+  }
+
+  private updateCalloutPositions(snap = false): void {
     const layer = this.host.querySelector<HTMLElement>('[data-ipc-callouts-layer]');
     const svg = this.host.querySelector<SVGSVGElement>('[data-ipc-leaders-svg]');
     if (!layer || !this.sceneManager || !this.hierarchy) return;
@@ -753,7 +881,7 @@ export class IpcViewerShell {
     if (svg) {
       svg.style.display = this.showCallouts && this.showLeaders ? 'block' : 'none';
       if (!this.showCallouts || !this.showLeaders) {
-        svg.innerHTML = '';
+        this.hideAllLeaderLines();
       }
     }
     if (!this.showCallouts) return;
@@ -762,52 +890,56 @@ export class IpcViewerShell {
     const width = Math.max(1, canvasHost?.clientWidth ?? 800);
     const height = Math.max(1, canvasHost?.clientHeight ?? 600);
     const isCompact = width < 560;
-    const minSpacingPx = this.showLeaders ? (isCompact ? 26 : 29) : isCompact ? 30 : 22;
+    const selectedOnly = !this.numberEveryPart && isPhone();
 
-    // Project anchors, giving selected item highest priority so it is never decluttered away.
+    // Fast O(N) projection using cached local bounding-box centroids (zero per-vertex loops!).
     const projected: Array<{
       itemId: string;
       ax: number;
       ay: number;
-      lx: number;
-      ly: number;
       priority: number;
       isSelected: boolean;
     }> = [];
 
-    const box = new THREE.Box3();
-    const center = new THREE.Vector3();
+    const worldCenter = new THREE.Vector3();
 
     for (const anchor of this.calloutAnchors) {
       const btn = this.calloutButtons.get(anchor.item.id);
       if (!btn) continue;
 
       const isSelected = anchor.item.id === this.selectedItemId;
-      // Pick active occurrence anchor if selected & stepped, otherwise figure default anchor.
+      if (selectedOnly && !isSelected) {
+        btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
+        continue;
+      }
       const preferredNodeId =
         isSelected && this.occurrenceIndex >= 0 && anchor.nodeIds[this.occurrenceIndex]
           ? anchor.nodeIds[this.occurrenceIndex]
           : anchor.anchorNodeId;
 
-      const part = this.hierarchy.parts.get(preferredNodeId);
-      if (!part || !this.visualManager.isPartVisible(preferredNodeId)) {
+      if (!this.visualManager.isPartVisible(preferredNodeId)) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
-      box.makeEmpty();
-      for (const m of part.meshes) {
-        if (m.visible) box.expandByObject(m);
-      }
-      if (box.isEmpty()) {
+      const cached = this.partLocalCenters.get(preferredNodeId);
+      if (!cached || !cached.mesh.visible) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
-      box.getCenter(center);
-      const screen = this.sceneManager.projectWorldToViewport(center);
+      worldCenter.copy(cached.center).applyMatrix4(cached.mesh.matrixWorld);
+      const screen = this.sceneManager.projectWorldToViewport(worldCenter);
       if (!screen.visible) {
         btn.style.display = 'none';
+        const svgEntry = this.leaderSvgPool.get(anchor.item.id);
+        if (svgEntry) svgEntry.g.style.display = 'none';
         continue;
       }
 
@@ -815,158 +947,83 @@ export class IpcViewerShell {
         itemId: anchor.item.id,
         ax: screen.x,
         ay: screen.y,
-        lx: screen.x,
-        ly: screen.y,
         priority: isSelected ? 2 : 1,
         isSelected,
       });
     }
 
     if (projected.length === 0) {
-      if (svg) svg.innerHTML = '';
+      this.hideAllLeaderLines();
       return;
     }
 
-    // --- Mode A: IPC Pointer / Leader Lines (labels pushed outside assembly perimeter) ---
+    // --- Mode A: Systematic Full-Perimeter Angular Ring Leader Lines (zero crossings) ---
     if (this.showLeaders) {
-      let bMinX = Infinity;
-      let bMaxX = -Infinity;
-      let bMinY = Infinity;
-      let bMaxY = -Infinity;
-      for (const p of projected) {
-        if (p.ax < bMinX) bMinX = p.ax;
-        if (p.ax > bMaxX) bMaxX = p.ax;
-        if (p.ay < bMinY) bMinY = p.ay;
-        if (p.ay > bMaxY) bMaxY = p.ay;
-      }
-      const cx = (bMinX + bMaxX) * 0.5;
-      const cy = (bMinY + bMaxY) * 0.5;
-      const padX = isCompact ? 36 : 64;
-      const padY = isCompact ? 34 : 56;
-      const halfW = Math.max(48, (bMaxX - bMinX) * 0.5 + padX);
-      const halfH = Math.max(48, (bMaxY - bMinY) * 0.5 + padY);
-
-      const safeLeft = isCompact ? 20 : 28;
-      const safeRight = width - (isCompact ? 20 : 28);
-      const safeTop = isCompact ? 92 : 62;
-      const safeBottom = height - (isCompact ? 68 : 76);
-
-      const clampLabel = (p: { lx: number; ly: number }): void => {
-        p.lx = Math.max(safeLeft, Math.min(safeRight, p.lx));
-        p.ly = Math.max(safeTop, Math.min(safeBottom, p.ly));
-      };
-
-      // Initial radial projection onto expanded perimeter box around the assembly silhouette.
-      for (let i = 0; i < projected.length; i += 1) {
-        const p = projected[i];
-        let dx = p.ax - cx;
-        let dy = p.ay - cy;
-        if (Math.hypot(dx, dy) < 12) {
-          // Deterministic fan-out for parts sitting right at the assembly centroid
-          const angle = -Math.PI * 0.5 + (i % 6) * 0.55;
-          dx = Math.cos(angle);
-          dy = Math.sin(angle);
-        }
-        const tx = Math.abs(dx) > 1e-4 ? halfW / Math.abs(dx) : Infinity;
-        const ty = Math.abs(dy) > 1e-4 ? halfH / Math.abs(dy) : Infinity;
-        const scale = Math.min(tx, ty);
-        p.lx = cx + dx * scale;
-        p.ly = cy + dy * scale;
-        clampLabel(p);
-      }
-
-      // Fast iterative repulsion so perimeter callout numbers never stack on top of one another.
-      const relaxDist = minSpacingPx + 2;
-      const relaxDistSq = relaxDist * relaxDist;
-      for (let iter = 0; iter < 10; iter += 1) {
-        for (let i = 0; i < projected.length; i += 1) {
-          const a = projected[i];
-          for (let j = i + 1; j < projected.length; j += 1) {
-            const b = projected[j];
-            let dx = b.lx - a.lx;
-            let dy = b.ly - a.ly;
-            let distSq = dx * dx + dy * dy;
-            if (distSq < relaxDistSq) {
-              if (distSq < 1e-3) {
-                dx = 1;
-                dy = 0.5;
-                distSq = 1.25;
-              }
-              const dist = Math.sqrt(distSq);
-              const push = (relaxDist - dist) * 0.52;
-              const nx = dx / dist;
-              const ny = dy / dist;
-              a.lx -= nx * push;
-              a.ly -= ny * push;
-              b.lx += nx * push;
-              b.ly += ny * push;
-              clampLabel(a);
-              clampLabel(b);
-            }
-          }
-        }
-      }
-
-      projected.sort((a, b) => b.priority - a.priority);
-      const placed: typeof projected = [];
-      const minDistSq = (minSpacingPx - 4) * (minSpacingPx - 4);
-
-      for (const p of projected) {
-        const btn = this.calloutButtons.get(p.itemId);
-        if (!btn) continue;
-        let overlaps = false;
-        if (p.priority < 2) {
-          for (const q of placed) {
-            const dx = p.lx - q.lx;
-            const dy = p.ly - q.ly;
-            if (dx * dx + dy * dy < minDistSq) {
-              overlaps = true;
-              break;
-            }
-          }
-        }
-        if (overlaps) {
-          btn.style.display = 'none';
-        } else {
-          placed.push(p);
-          btn.classList.add('ipc-leader-label');
-          btn.style.display = 'flex';
-          btn.style.transform = `translate(-50%, -50%) translate3d(${p.lx.toFixed(1)}px, ${p.ly.toFixed(1)}px, 0)`;
-        }
-      }
-
-      // Render crisp SVG leader lines (white halo + dark ink line + surface anchor dot).
-      // Draw non-selected first so the active selected leader line always sits on top.
       if (svg) {
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-        const drawOrder = [...placed].sort((a, b) => Number(a.isSelected) - Number(b.isSelected));
-        const partsSvg: string[] = [];
-        for (const p of drawOrder) {
-          const dist = Math.hypot(p.lx - p.ax, p.ly - p.ay);
-          const side = p.lx >= p.ax ? 1 : -1;
-          const tail = dist > 26 ? 12 : 0;
-          const ex = p.lx - side * tail;
-          const ey = p.ly;
+      }
+      const layout = computePerimeterLeaderLayout(projected, {
+        width,
+        height,
+        isCompact,
+        minSpacingPx: isCompact ? 27 : 33,
+      });
+
+      const visibleIds = new Set<string>();
+      const lerpFactor = snap ? 1.0 : 0.36;
+
+      for (const p of layout) {
+        const btn = this.calloutButtons.get(p.itemId);
+        if (!btn) continue;
+        visibleIds.add(p.itemId);
+
+        // Smooth damping keeps perimeter callouts gliding systematically while orbiting
+        const prev = this.smoothedLabelPos.get(p.itemId);
+        const lx = prev && !snap ? prev.x + (p.lx - prev.x) * lerpFactor : p.lx;
+        const ly = prev && !snap ? prev.y + (p.ly - prev.y) * lerpFactor : p.ly;
+        this.smoothedLabelPos.set(p.itemId, { x: lx, y: ly });
+
+        btn.classList.add('ipc-leader-label');
+        btn.style.display = 'flex';
+        btn.style.transform = `translate(-50%, -50%) translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+
+        const svgEntry = this.leaderSvgPool.get(p.itemId);
+        if (svgEntry) {
+          const dist = Math.hypot(lx - p.ax, ly - p.ay);
+          let ex = lx;
+          let ey = ly;
+          if (dist > 26) {
+            if (p.edge === 'left') ex = lx + 12;
+            else if (p.edge === 'right') ex = lx - 12;
+            else if (p.edge === 'top') ey = ly + 10;
+            else ey = ly - 10;
+          }
           const pts =
-            tail > 0
-              ? `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`
-              : `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${p.lx.toFixed(1)},${p.ly.toFixed(1)}`;
-          const cls = p.isSelected ? ' selected' : '';
-          partsSvg.push(
-            `<g class="ipc-leader-group${cls}">` +
-              `<polyline class="ipc-leader-halo" points="${pts}" />` +
-              `<polyline class="ipc-leader-line" points="${pts}" />` +
-              `<circle class="ipc-leader-dot-halo" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="4.0" />` +
-              `<circle class="ipc-leader-dot" cx="${p.ax.toFixed(1)}" cy="${p.ay.toFixed(1)}" r="2.4" />` +
-              `</g>`
-          );
+            dist > 26
+              ? `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`
+              : `${p.ax.toFixed(1)},${p.ay.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}`;
+          svgEntry.halo.setAttribute('points', pts);
+          svgEntry.line.setAttribute('points', pts);
+          svgEntry.dotHalo.setAttribute('cx', p.ax.toFixed(1));
+          svgEntry.dotHalo.setAttribute('cy', p.ay.toFixed(1));
+          svgEntry.dot.setAttribute('cx', p.ax.toFixed(1));
+          svgEntry.dot.setAttribute('cy', p.ay.toFixed(1));
+          svgEntry.g.classList.toggle('selected', p.isSelected);
+          svgEntry.g.style.display = '';
         }
-        svg.innerHTML = partsSvg.join('');
+      }
+
+      // Hide any pooled SVG entries not in current visible set
+      for (const [itemId, entry] of this.leaderSvgPool.entries()) {
+        if (!visibleIds.has(itemId)) {
+          entry.g.style.display = 'none';
+        }
       }
       return;
     }
 
     // --- Mode B: Direct On-Part Centroid Pins ---
+    const minSpacingPx = isCompact ? 30 : 22;
     projected.sort((a, b) => b.priority - a.priority);
     const placed: Array<{ x: number; y: number }> = [];
     const minDistSq = minSpacingPx * minSpacingPx;
@@ -1003,42 +1060,37 @@ export class IpcViewerShell {
       <div class="ipc-shell" data-mobile-pane="diagram">
         <header class="ipc-topbar">
           <div class="ipc-topbar-left">
-            <button class="btn btn-sm" data-ipc-nav="library" title="Back to 3D Model Library">
-              ${icons.arrowLeft(14)} <span class="hide-mobile">Library</span>
-            </button>
-            <span class="ipc-badge">3D IPC</span>
+            <a class="icon-link" href="#/manuals/${encodeURIComponent(this.entry.id)}" aria-label="Back to the figures">${icons.arrowLeft(24)}</a>
             <div class="ipc-engine-title">
-              <strong>${escapeHtml(this.entry.name)}</strong>
+              <h1 data-ipc-title></h1>
               <span class="ipc-pub-meta" data-ipc-pub-meta></span>
             </div>
           </div>
 
           <div class="ipc-topbar-center">
-            <button class="btn btn-sm" data-ipc-prev title="Previous IPC Figure">‹</button>
-            <select class="ipc-figure-select" data-ipc-figure-select aria-label="Select IPC Figure"></select>
-            <button class="btn btn-sm" data-ipc-next title="Next IPC Figure">›</button>
+            <button class="v-tool" data-ipc-prev aria-label="Previous figure">${icons.arrowLeft(16)}</button>
+            <select class="ipc-figure-select" data-ipc-figure-select aria-label="Figure"></select>
+            <button class="v-tool" data-ipc-next aria-label="Next figure">${icons.chevron(16)}</button>
           </div>
 
           <div class="ipc-topbar-right">
-            <button class="btn btn-sm hide-mobile" data-ipc-open-viewer title="Open full 3D Engine Viewer">
-              ${icons.cube(14)} Full 3D Viewer
-            </button>
-            <button class="btn btn-sm" data-ipc-share title="Copy deep-link URL to this IPC figure">
-              ${icons.share(14)} <span class="hide-mobile">Copy Link</span>
-            </button>
+            <button class="v-tool ipc-wide" data-ipc-open-index title="Search part numbers across all figures (I)">${icons.search(16)} All parts</button>
+            <button class="v-tool ipc-wide" data-ipc-toggle-table title="Hide or show the parts table (T)">${icons.layers(16)} Table</button>
+            <button class="v-tool ipc-wide" data-ipc-open-viewer>${icons.cube(16)} 3D viewer</button>
+            <button class="icon-link ipc-narrow" data-ipc-options aria-label="Drawing options">${icons.sliders(22)}</button>
+            <button class="icon-link" data-ipc-share aria-label="Copy a link to this figure">${icons.share(22)}</button>
           </div>
         </header>
 
-        <div class="ipc-disclaimer-bar" data-ipc-disclaimer role="note"></div>
-
-        <div class="ipc-mobile-tabs" role="tablist" aria-label="IPC view mode">
-          <button class="ipc-mobile-tab active" data-mobile-tab="diagram" role="tab" aria-selected="true">
-            ${icons.cube(14)} 3D Diagram
-          </button>
-          <button class="ipc-mobile-tab" data-mobile-tab="table" role="tab" aria-selected="false">
-            ${icons.layers(14)} Parts Table (<span data-ipc-item-count>0</span>)
-          </button>
+        <div class="ipc-mobile-tabs v-segmented" role="tablist" aria-label="Figure view">
+          <button data-mobile-tab="diagram" role="tab" aria-selected="true">3D diagram</button>
+          <button data-mobile-tab="table" role="tab" aria-selected="false">Parts table</button>
         </div>
+
+        <p class="ipc-disclaimer-bar" role="note">
+          <span class="ipc-narrow">Educational reference. Not for airworthiness or maintenance.</span>
+          <span class="ipc-wide" data-ipc-disclaimer></span>
+        </p>
 
         <div class="ipc-split">
           <section class="ipc-stage" aria-label="Interactive 3D IPC Diagram">
@@ -1047,58 +1099,35 @@ export class IpcViewerShell {
             <div class="ipc-callouts-layer" data-ipc-callouts-layer></div>
 
             <div class="ipc-stage-toolbar">
-              <button class="btn btn-sm" data-ipc-reset-print title="Reset to exact orthographic print orientation">
-                ${icons.reset(14)} Print View
-              </button>
-              <button class="btn btn-sm" data-ipc-toggle-proj title="Switch Orthographic / Perspective projection">
-                Ortho
-              </button>
-              <button class="btn btn-sm" data-ipc-toggle-style title="Switch Shaded PBR / Technical Line illustration">
-                Technical Line
-              </button>
-              <button class="btn btn-sm active" data-ipc-toggle-callouts title="Toggle 3D callout index numbers">
-                Callouts
-              </button>
-              <button class="btn btn-sm active" data-ipc-toggle-leaders title="Toggle IPC pointer leader lines vs on-part pins">
-                Leader Lines
-              </button>
-              <button class="btn btn-sm" data-ipc-toggle-context title="Toggle ghosted surrounding engine context">
-                Context
-              </button>
-              <button class="btn btn-sm hidden" data-ipc-show-all title="Restore all hidden or isolated parts">
-                Show All
-              </button>
+              <button class="v-tool" data-ipc-reset-print>${icons.reset(16)} Print view</button>
+              <button class="v-tool" data-ipc-toggle-proj>Orthographic</button>
+              <button class="v-tool" data-ipc-toggle-style>Technical line</button>
+              <button class="v-tool" data-ipc-toggle-callouts>Callouts</button>
+              <button class="v-tool" data-ipc-toggle-leaders>Leader lines</button>
+              <button class="v-tool" data-ipc-toggle-context>Context</button>
+              <button class="v-tool hidden" data-ipc-show-all>Show all</button>
             </div>
 
-            <div class="ipc-explode-bar">
-              <button class="btn btn-sm" data-ipc-snap-assembled>Assembled</button>
-              <label class="ipc-explode-slider-wrap">
-                <span class="ipc-explode-label">Explode</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value="85"
-                  data-ipc-explode-slider
-                  aria-label="Assembled to Figure-Exploded slider"
-                />
-                <span class="ipc-explode-pct" data-ipc-explode-pct>85%</span>
-              </label>
-              <button class="btn btn-sm" data-ipc-snap-exploded>Exploded</button>
+            <div class="ipc-bottom">
+              <button class="ipc-pick ipc-narrow" data-ipc-pick disabled></button>
+              <div class="ipc-explode-bar">
+                <button class="v-tool ipc-wide" data-ipc-snap-assembled>Assembled</button>
+                <label class="ipc-explode-slider-wrap">
+                  <span class="ipc-explode-label">Explode</span>
+                  <input type="range" min="0" max="100" step="1" value="85" data-ipc-explode-slider aria-label="From assembled to exploded" />
+                  <span class="ipc-explode-pct" data-ipc-explode-pct>85%</span>
+                </label>
+                <button class="v-tool ipc-wide" data-ipc-snap-exploded>Exploded</button>
+              </div>
             </div>
 
             <div class="loading-overlay" data-ipc-loading>
               <div class="loading-card">
-                <div style="font-weight:700;margin-bottom:4px;">Loading Shared O-320-D2J 3D Asset…</div>
-                <div style="font-size:0.78rem;color:var(--text-muted);" data-ipc-progress-text>Preparing…</div>
-                <div class="progress-track">
-                  <div class="progress-fill" data-ipc-progress-fill style="width:6%;"></div>
-                </div>
+                <div class="loading-title">${escapeHtml(this.entry.name)}</div>
+                <div class="loading-bar-bg"><div class="loading-bar-fill" data-ipc-progress-fill style="width:6%;"></div></div>
+                <div class="loading-note" data-ipc-progress-text>Preparing…</div>
               </div>
             </div>
-
-            <div class="toast" data-ipc-toast role="status" aria-live="polite"></div>
           </section>
 
           <aside class="ipc-table-pane" aria-label="Synchronized IPC Parts Table">
@@ -1110,14 +1139,14 @@ export class IpcViewerShell {
               <input
                 type="search"
                 class="ipc-search-input"
-                placeholder="Filter callout #, P/N, or nomenclature…"
+                placeholder="Search this figure"
                 data-ipc-search
                 aria-label="Filter parts table"
               />
-              <div class="ipc-filter-pills">
-                <button class="pill active" data-ipc-filter="all">All</button>
-                <button class="pill" data-ipc-filter="modeled">Modeled</button>
-                <button class="pill" data-ipc-filter="catalog-only">Catalog only</button>
+              <div class="ipc-filter" role="group" aria-label="Show">
+                <button aria-pressed="true" data-ipc-filter="all">All</button>
+                <button aria-pressed="false" data-ipc-filter="modeled">Modeled</button>
+                <button aria-pressed="false" data-ipc-filter="catalog-only">Catalog only</button>
               </div>
             </div>
 
@@ -1125,11 +1154,11 @@ export class IpcViewerShell {
               <table class="ipc-table">
                 <thead>
                   <tr>
-                    <th style="width:42px;">#</th>
-                    <th style="width:76px;">IPC Ref</th>
-                    <th style="width:112px;">Part No.</th>
-                    <th>Nomenclature</th>
-                    <th style="width:46px;text-align:right;">Qty</th>
+                    <th style="width:44px;">#</th>
+                    <th>Part</th>
+                    <th style="width:104px;">Part number</th>
+                    <th class="ipc-col-qty" style="width:44px;">Qty</th>
+                    <th style="width:104px;">Evidence</th>
                   </tr>
                 </thead>
                 <tbody data-ipc-tbody></tbody>
@@ -1137,11 +1166,55 @@ export class IpcViewerShell {
             </div>
           </aside>
         </div>
+
+        <div class="ipc-index-backdrop hidden" data-ipc-index-modal role="dialog" aria-modal="true" aria-label="All parts">
+          <div class="ipc-index-dialog">
+            <div class="ipc-index-header">
+              <div>
+                <h3>All parts</h3>
+                <p class="ipc-index-sub" data-ipc-coverage-summary></p>
+              </div>
+              <button class="icon-link" data-ipc-close-index aria-label="Close">${icons.close(22)}</button>
+            </div>
+            <div class="ipc-coverage-bar-wrap" data-ipc-coverage-bar></div>
+            <div class="ipc-index-controls">
+              <input
+                type="search"
+                class="ipc-search-input"
+                placeholder="Search part name or number"
+                data-ipc-global-search
+                aria-label="Search all figures"
+              />
+              <div class="ipc-filter" role="group" aria-label="Show">
+                <button aria-pressed="true" data-ipc-global-filter="all">All</button>
+                <button aria-pressed="false" data-ipc-global-filter="modeled">Modeled</button>
+                <button aria-pressed="false" data-ipc-global-filter="catalog-only">Catalog only</button>
+              </div>
+            </div>
+            <div class="ipc-index-scroll">
+              <table class="ipc-table">
+                <thead>
+                  <tr>
+                    <th>Part</th>
+                    <th style="width:120px;">Part number</th>
+                    <th style="width:150px;">Figure</th>
+                    <th class="ipc-col-qty" style="width:44px;">Qty</th>
+                    <th style="width:104px;">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody data-ipc-global-tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     `;
+    if (this.header) this.host.querySelector('.ipc-shell')!.prepend(this.header);
   }
 
   private renderFigureHeader(): void {
+    // The line under the title already gives the figure number.
+    this.host.querySelector('[data-ipc-title]')!.textContent = this.figure.title.replace(/^Figure[^—]*—\s*/, '');
     const pubMeta = this.host.querySelector<HTMLElement>('[data-ipc-pub-meta]');
     if (pubMeta) {
       pubMeta.textContent = `${this.figure.sourceLocator.publication} · ATA ${this.figure.ataSection} · ${this.figure.sourceLocator.figure}`;
@@ -1149,83 +1222,100 @@ export class IpcViewerShell {
 
     const select = this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]');
     if (select) {
-      select.innerHTML = this.figures
-        .map(
-          (f, idx) =>
-            `<option value="${escapeHtml(f.figureId)}" ${
-              f.figureId === this.figure.figureId ? 'selected' : ''
-            }>${idx + 1}/${this.figures.length} · ATA ${escapeHtml(f.ataSection)} — ${escapeHtml(
-              f.title
-            )}</option>`
-        )
-        .join('');
+      const ATA_LABELS: Record<string, string> = {
+        '24-20': 'ATA 24-20 · AC Generation (Alternator)',
+        '72-20': 'ATA 72-20 · Power Section',
+        '72-30': 'ATA 72-30 · Cylinder Section',
+        '72-50': 'ATA 72-50 · Lubrication & Induction',
+        '72-60': 'ATA 72-60 · Accessory Drives',
+        '73-10': 'ATA 73-10 · Fuel & Carburetor',
+        '74-20': 'ATA 74-20 · Ignition Distribution',
+        '80-10': 'ATA 80-10 · Cranking (Starter)',
+      };
+      const individual = this.figures.filter((f) => (f.viewType ?? 'individual') === 'individual');
+      const combined = this.figures.filter((f) => f.viewType === 'combined');
+      const renderOpt = (f: IpcFigureV1, includeAta = false): string => {
+        const modeled = f.items.filter((i) => i.modeled).length;
+        const missing = f.items.length - modeled;
+        const cov = missing > 0 ? `[${modeled}/${f.items.length} · ${missing} missing]` : `[${modeled}/${f.items.length}]`;
+        const prefix = includeAta ? `ATA ${escapeHtml(f.ataSection)} · ` : '';
+        return `<option value="${escapeHtml(f.figureId)}" ${
+          f.figureId === this.figure.figureId ? 'selected' : ''
+        }>${prefix}${escapeHtml(f.title)} ${cov}</option>`;
+      };
+      const groups: string[] = [];
+      const byAta = new Map<string, IpcFigureV1[]>();
+      for (const f of individual) {
+        const bucket = byAta.get(f.ataSection);
+        if (bucket) bucket.push(f);
+        else byAta.set(f.ataSection, [f]);
+      }
+      for (const [ata, list] of byAta.entries()) {
+        const label = ATA_LABELS[ata] ?? `ATA ${ata}`;
+        groups.push(
+          `<optgroup label="${escapeHtml(label)} (${list.length})">${list
+            .map((f) => renderOpt(f, false))
+            .join('')}</optgroup>`
+        );
+      }
+      if (combined.length > 0) {
+        groups.push(
+          `<optgroup label="Combined System Views (${combined.length})">${combined
+            .map((f) => renderOpt(f, true))
+            .join('')}</optgroup>`
+        );
+      }
+      select.innerHTML = groups.join('');
     }
 
     const disclaimer = this.host.querySelector<HTMLElement>('[data-ipc-disclaimer]');
     if (disclaimer) {
-      disclaimer.innerHTML = `
-        <strong>Educational Reference Only:</strong>
-        <span>${escapeHtml(this.figure.disclaimer)}</span>
-      `;
+      disclaimer.textContent = this.figure.disclaimer;
     }
 
     const meta = this.host.querySelector<HTMLElement>('[data-ipc-figure-meta]');
     if (meta) {
       const modeledCount = this.figure.items.filter((i) => i.modeled).length;
       const catalogCount = this.figure.items.length - modeledCount;
-      const refsHtml = (this.figure.sourceLocator.references ?? [])
-        .map(
-          (r) =>
-            `<span class="ipc-ref-chip">${escapeHtml(r.section)} ${escapeHtml(
-              r.figure
-            )} (pp. ${r.diagramPage}–${r.partsListPage})</span>`
-        )
-        .join('');
       meta.innerHTML = `
-        <div class="ipc-figure-title-row">
-          <div>
-            <h2>${escapeHtml(this.figure.title)}</h2>
-            ${
-              this.figure.subtitle
-                ? `<div class="ipc-figure-sub">${escapeHtml(this.figure.subtitle)}</div>`
-                : ''
-            }
-          </div>
-          <span class="ipc-ata-pill">ATA ${escapeHtml(this.figure.ataSection)}</span>
-        </div>
-        <div class="ipc-ref-row">
-          <span class="ipc-ref-chip strong">${escapeHtml(this.figure.sourceLocator.publication)} (${escapeHtml(
-            this.figure.sourceLocator.revision
-          )})</span>
-          ${refsHtml}
-        </div>
-        <div class="ipc-scope-row">
-          <span>${escapeHtml(this.figure.figureScope?.label ?? 'Full-engine assembly')}</span>
-          <span class="ipc-counts">${modeledCount} modeled · ${catalogCount} catalog-only</span>
-        </div>
+        ${this.figure.subtitle ? `<p class="ipc-figure-sub">${escapeHtml(this.figure.subtitle)}</p>` : ''}
+        <p>${escapeHtml(this.sourceLine())}</p>
+        <p>${escapeHtml(this.figure.figureScope?.label ?? 'Full-engine assembly')} · ${modeledCount} modeled · ${catalogCount} catalog-only</p>
       `;
-    }
-
-    const itemCountEl = this.host.querySelector<HTMLElement>('[data-ipc-item-count]');
-    if (itemCountEl) {
-      itemCountEl.textContent = String(this.figure.items.length);
     }
   }
 
   private renderSelectedActionBar(): void {
     const bar = this.host.querySelector<HTMLElement>('[data-ipc-selected-bar]');
-    if (!bar) return;
-    if (!this.selectedItemId) {
-      bar.classList.add('hidden');
-      bar.innerHTML = '';
-      return;
-    }
-    const item = this.itemsById.get(this.selectedItemId);
+    const pick = this.host.querySelector<HTMLElement>('[data-ipc-pick]');
+    if (!bar || !pick) return;
+    const item = this.selectedItemId ? this.itemsById.get(this.selectedItemId) : null;
+    bar.classList.toggle('hidden', !item);
+    pick.toggleAttribute('disabled', !item);
     if (!item) {
-      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      pick.innerHTML = '<span class="menu-row-text"><small>Tap a part to see its number and name.</small></span>';
+      this.partSheet?.close();
       return;
     }
+    pick.innerHTML = `
+      <span class="ipc-balloon-mini">${item.itemNumber}</span>
+      <span class="menu-row-text">${escapeHtml(item.nomenclature)}<small>${escapeHtml(item.partNumber)} · ${escapeHtml(String(item.qtyPerAssy))} per engine</small></span>
+      ${icons.chevron(18)}`;
+    this.fillSelection(bar, item);
+    if (this.partSheet) this.fillSelection(this.partSheet.body, item);
+  }
 
+  private openPartSheet(): void {
+    const item = this.selectedItemId ? this.itemsById.get(this.selectedItemId) : null;
+    if (!item) return;
+    this.partSheet = openSheet(item.nomenclature, () => {
+      this.partSheet = null;
+    });
+    this.fillSelection(this.partSheet.body, item);
+  }
+
+  private fillSelection(bar: HTMLElement, item: IpcFigureItem): void {
     const isHidden = this.hiddenItemIds.has(item.id);
     const isIsolated = this.isolatedItemId === item.id;
     const occCount = getSteppableOccurrenceCount(item);
@@ -1234,54 +1324,45 @@ export class IpcViewerShell {
         ? `${this.occurrenceIndex + 1} / ${occCount}`
         : `All ${occCount} shown`;
 
-    bar.classList.remove('hidden');
     bar.innerHTML = `
       <div class="ipc-sel-top">
         <div class="ipc-sel-identity">
           <span class="ipc-balloon-mini">${item.itemNumber}</span>
           <div>
             <div class="ipc-sel-pn">
-              <code>${escapeHtml(item.partNumber)}</code>
-              <span class="ipc-sel-ref">${escapeHtml(item.figureCallout)}</span>
-              <span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${escapeHtml(
-                item.evidenceTier
-              )}</span>
-              ${
-                !item.modeled
-                  ? `<span class="ipc-catalog-badge">Catalog only</span>`
-                  : ''
-              }
+              <strong>${escapeHtml(item.partNumber)}</strong>
+              <span class="ipc-sel-ref">${escapeHtml(item.figureCallout)} · ${escapeHtml(this.evidenceLabel(item))}</span>
             </div>
-            <div class="ipc-sel-name">${escapeHtml(item.nomenclature)} · Qty/Assy: <strong>${escapeHtml(
+            <div class="ipc-sel-name"><span class="ipc-sel-label">${escapeHtml(item.nomenclature)} · </span>Qty/Assy: ${escapeHtml(
               String(item.qtyPerAssy)
-            )}</strong>${
+            )}${
               item.modeled && describeShownInView(item)
-                ? ` · <strong>${escapeHtml(describeShownInView(item) ?? '')}</strong>`
+                ? ` · ${escapeHtml(describeShownInView(item) ?? '')}`
                 : ''
             }</div>
             ${item.notes ? `<div class="ipc-sel-note">${escapeHtml(item.notes)}</div>` : ''}
           </div>
         </div>
-        <button class="btn btn-sm" data-sel-clear title="Clear selection">✕</button>
+        <button class="icon-link" data-sel-clear aria-label="Clear selection">${icons.close(18)}</button>
       </div>
       ${
         item.modeled
           ? `
         <div class="ipc-sel-actions">
-          <button class="btn btn-sm btn-primary" data-sel-focus>Focus</button>
-          <button class="btn btn-sm ${isIsolated ? 'active' : ''}" data-sel-isolate>
+          <button class="v-tool" data-sel-focus>Focus</button>
+          <button class="v-tool ${isIsolated ? 'active' : ''}" data-sel-isolate>
             ${isIsolated ? 'Un-isolate' : 'Isolate'}
           </button>
-          <button class="btn btn-sm ${isHidden ? 'active' : ''}" data-sel-hide>
+          <button class="v-tool ${isHidden ? 'active' : ''}" data-sel-hide>
             ${isHidden ? 'Show' : 'Hide'}
           </button>
           ${
             occCount > 1
               ? `
             <div class="ipc-occ-stepper" aria-label="Step through installed occurrences">
-              <button class="btn btn-sm" data-occ-prev title="Previous occurrence">◀</button>
-              <button class="btn btn-sm" data-occ-all title="Highlight all occurrences">${occLabel}</button>
-              <button class="btn btn-sm" data-occ-next title="Next occurrence">▶</button>
+              <button class="v-tool" data-occ-prev title="Previous occurrence">◀</button>
+              <button class="v-tool" data-occ-all title="Highlight all occurrences">${occLabel}</button>
+              <button class="v-tool" data-occ-next title="Next occurrence">▶</button>
             </div>
           `
               : ''
@@ -1290,14 +1371,18 @@ export class IpcViewerShell {
       `
           : `
         <div class="ipc-sel-catalog-msg">
-          Small hardware or catalog-only item — listed for exact PC-O-320-D2J crosswalk completeness and not individually modeled in the 3D engine GLB.
+          Small hardware or catalog-only item: listed so the PC-O-320-D2J cross-reference is complete, but not modeled on its own.
         </div>
       `
       }
+      <button class="text-button ipc-sel-clear-text" data-sel-clear>Clear selection</button>
     `;
 
-    bar.querySelector('[data-sel-clear]')?.addEventListener('click', () => this.clearSelection());
+    bar.querySelectorAll('[data-sel-clear]').forEach((button) => {
+      button.addEventListener('click', () => this.clearSelection());
+    });
     bar.querySelector('[data-sel-focus]')?.addEventListener('click', () => {
+      this.partSheet?.close();
       this.setMobilePane('diagram');
       this.focusSelectedIn3D();
     });
@@ -1333,8 +1418,8 @@ export class IpcViewerShell {
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">
-            No IPC rows match "${escapeHtml(this.searchQuery)}".
+          <td colspan="5" class="ipc-empty">
+            ${this.searchQuery ? `No parts match “${escapeHtml(this.searchQuery)}” in this figure.` : 'No parts to show.'}
           </td>
         </tr>
       `;
@@ -1346,15 +1431,11 @@ export class IpcViewerShell {
         const isSelected = item.id === this.selectedItemId;
         const isHidden = this.hiddenItemIds.has(item.id);
         const indentPad = (item.indent ?? 0) * 14;
-        const occBadge =
-          item.modeled && getSteppableOccurrenceCount(item) > 1
-            ? `<span class="ipc-occ-chip" title="${getSteppableOccurrenceCount(item)} shown in this view (Qty/Assy ${escapeHtml(String(item.qtyPerAssy))})">×${getSteppableOccurrenceCount(item)} shown</span>`
-            : '';
-        const statusChip = item.modeled
-          ? `<span class="ipc-tier-badge tier-${escapeHtml(item.evidenceTier)}">${escapeHtml(
-              item.evidenceTier
-            )}</span>`
-          : `<span class="ipc-catalog-badge">Catalog only</span>`;
+        const occurrences = getSteppableOccurrenceCount(item);
+        const notes = [
+          item.modeled && occurrences > 1 ? `${occurrences} shown` : '',
+          isHidden ? 'Hidden' : '',
+        ].filter(Boolean).join(' · ');
 
         return `
           <tr
@@ -1364,24 +1445,16 @@ export class IpcViewerShell {
             data-ipc-row-id="${escapeHtml(item.id)}"
             tabindex="0"
           >
-            <td>
+            <td class="ipc-col-num">
               <span class="ipc-balloon-mini ${!item.modeled ? 'muted' : ''}">${item.itemNumber}</span>
             </td>
-            <td class="ipc-col-ref">${escapeHtml(item.figureCallout)}</td>
-            <td class="ipc-col-pn"><code>${escapeHtml(item.partNumber)}</code></td>
-            <td>
-              <div class="ipc-col-name" style="padding-left:${indentPad}px;">
-                ${item.indent ? '<span class="ipc-indent-dot">·</span> ' : ''}${escapeHtml(
-                  item.nomenclature
-                )}
-              </div>
-              <div class="ipc-col-tags" style="padding-left:${indentPad}px;">
-                ${statusChip}
-                ${occBadge}
-                ${isHidden ? '<span class="ipc-hidden-chip">Hidden</span>' : ''}
-              </div>
+            <td class="ipc-col-name" style="--indent:${indentPad}px;">
+              ${escapeHtml(item.nomenclature)}
+              ${notes ? `<small>${notes}</small>` : ''}
             </td>
+            <td class="ipc-col-pn">${escapeHtml(item.partNumber)}</td>
             <td class="ipc-col-qty">${escapeHtml(String(item.qtyPerAssy))}</td>
+            <td class="ipc-col-evidence">${escapeHtml(this.evidenceLabel(item))}</td>
           </tr>
         `;
       })
@@ -1392,6 +1465,8 @@ export class IpcViewerShell {
         const id = row.dataset.ipcRowId;
         if (!id) return;
         this.selectItem(id, -1, false);
+        // Narrow screens have no details bar beside the table, so the row opens them.
+        if (window.matchMedia('(max-width: 960px)').matches) this.openPartSheet();
       };
       row.addEventListener('click', activate);
       row.addEventListener('keydown', (e) => {
@@ -1426,42 +1501,33 @@ export class IpcViewerShell {
   }
 
   private syncToolbarState(): void {
-    const projBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-proj]');
-    if (projBtn) {
-      const isOrtho = (this.sceneManager?.projectionMode ?? 'orthographic') === 'orthographic';
-      projBtn.textContent = isOrtho ? 'Ortho' : 'Persp';
-      projBtn.classList.toggle('active', isOrtho);
-    }
+    const press = (selector: string, on: boolean) =>
+      this.host.querySelector(selector)?.setAttribute('aria-pressed', String(on));
+    press('[data-ipc-toggle-proj]', (this.sceneManager?.projectionMode ?? 'orthographic') === 'orthographic');
+    press('[data-ipc-toggle-style]', this.viewStyle === 'technical');
+    press('[data-ipc-toggle-callouts]', this.showCallouts);
+    press('[data-ipc-toggle-leaders]', this.showCallouts && this.showLeaders);
+    press('[data-ipc-toggle-context]', this.showContext);
+    press('[data-ipc-toggle-table]', !this.tableCollapsed);
 
-    const styleBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-style]');
-    if (styleBtn) {
-      const isTech = this.viewStyle === 'technical';
-      styleBtn.textContent = isTech ? 'Shaded 3D' : 'Technical Line';
-      styleBtn.classList.toggle('active', isTech);
-    }
-
-    const calloutBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-callouts]');
-    if (calloutBtn) {
-      calloutBtn.classList.toggle('active', this.showCallouts);
-    }
-
-    const leadersBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-leaders]');
-    if (leadersBtn) {
-      leadersBtn.classList.toggle('active', this.showCallouts && this.showLeaders);
-    }
-
-    const ctxBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-context]');
-    if (ctxBtn) {
-      ctxBtn.classList.toggle('active', this.showContext);
-    }
-
-    const showAllBtn = this.host.querySelector<HTMLButtonElement>('[data-ipc-show-all]');
-    if (showAllBtn) {
-      const anyModified = this.isolatedItemId !== null || this.hiddenItemIds.size > 0;
-      showAllBtn.classList.toggle('hidden', !anyModified);
-    }
+    const context = this.host.querySelector<HTMLButtonElement>('[data-ipc-toggle-context]');
+    if (context) context.disabled = this.figure.visibleParts.length === 0;
+    const showAll = this.host.querySelector<HTMLButtonElement>('[data-ipc-show-all]');
+    showAll?.classList.toggle('hidden', this.isolatedItemId === null && this.hiddenItemIds.size === 0);
 
     this.syncExplodeUi();
+  }
+
+  private togglePartsTable(): void {
+    this.tableCollapsed = !this.tableCollapsed;
+    const shell = this.host.querySelector<HTMLElement>('.ipc-shell');
+    if (shell) shell.classList.toggle('table-collapsed', this.tableCollapsed);
+    this.syncToolbarState();
+    requestAnimationFrame(() => {
+      this.smoothedLabelPos.clear();
+      this.sceneManager?.requestRender();
+      this.updateCalloutPositions(true);
+    });
   }
 
   private setMobilePane(pane: MobilePane): void {
@@ -1470,24 +1536,46 @@ export class IpcViewerShell {
     if (shell) shell.dataset.mobilePane = pane;
     this.host.querySelectorAll<HTMLButtonElement>('[data-mobile-tab]').forEach((btn) => {
       const active = btn.dataset.mobileTab === pane;
-      btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
     if (pane === 'diagram') {
       requestAnimationFrame(() => {
         this.sceneManager?.requestRender();
-        this.updateCalloutPositions();
+        this.updateCalloutPositions(true);
       });
     }
   }
 
   private bindControls(): void {
-    this.host.querySelector('[data-ipc-nav="library"]')?.addEventListener('click', () => {
-      this.onNavigateLibrary();
+    this.host.querySelector('[data-ipc-options]')!.addEventListener('click', () => this.openOptions());
+    this.host.querySelector('[data-ipc-pick]')!.addEventListener('click', () => this.openPartSheet());
+    this.host.querySelector('[data-ipc-toggle-table]')?.addEventListener('click', () => {
+      this.togglePartsTable();
     });
     this.host.querySelector('[data-ipc-open-viewer]')?.addEventListener('click', () => {
       this.onOpenFullViewer(this.entry.id);
     });
+
+    this.keyHandler = (e: KeyboardEvent) => {
+      const modal = this.host.querySelector('[data-ipc-index-modal]');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') this.closeGlobalIndexModal();
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || (e.target as HTMLElement)?.isContentEditable) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        this.openGlobalIndexModal();
+      }
+      if (e.key === 't' || e.key === 'T') {
+        if (window.innerWidth > 960) {
+          this.togglePartsTable();
+        }
+      }
+    };
+    window.addEventListener('keydown', this.keyHandler);
 
     // Figure pager & dropdown
     this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]')?.addEventListener('change', (e) => {
@@ -1524,56 +1612,21 @@ export class IpcViewerShell {
       if (navigator.clipboard?.writeText) {
         navigator.clipboard
           .writeText(url)
-          .then(() => this.showToast('IPC deep link copied to clipboard'))
-          .catch(() => this.showToast('Deep link ready in address bar'));
+          .then(() => showToast('IPC deep link copied to clipboard'))
+          .catch(() => showToast('Deep link ready in address bar'));
       } else {
-        this.showToast('Deep link ready');
+        showToast('Deep link ready');
       }
       window.history.replaceState(null, '', new URL(url).hash);
     });
 
     // Stage toolbar
-    this.host.querySelector('[data-ipc-reset-print]')?.addEventListener('click', () => {
-      this.resetToPrintView(true);
-      this.showToast('Reset to orthographic print orientation');
-    });
-    this.host.querySelector('[data-ipc-toggle-proj]')?.addEventListener('click', () => {
-      if (!this.sceneManager) return;
-      const next = this.sceneManager.projectionMode === 'orthographic' ? 'perspective' : 'orthographic';
-      this.sceneManager.setProjection(next);
-      this.syncToolbarState();
-      this.showToast(`Projection: ${next}`);
-    });
-    this.host.querySelector('[data-ipc-toggle-style]')?.addEventListener('click', () => {
-      this.viewStyle = this.viewStyle === 'shaded' ? 'technical' : 'shaded';
-      this.applyViewStyleVisuals();
-      this.syncToolbarState();
-      this.showToast(
-        this.viewStyle === 'technical' ? 'Technical Line illustration view' : 'Shaded PBR 3D view'
-      );
-    });
-    this.host.querySelector('[data-ipc-toggle-callouts]')?.addEventListener('click', () => {
-      this.showCallouts = !this.showCallouts;
-      this.syncToolbarState();
-      this.updateCalloutPositions();
-    });
-    this.host.querySelector('[data-ipc-toggle-leaders]')?.addEventListener('click', () => {
-      if (!this.showCallouts) {
-        this.showCallouts = true;
-        this.showLeaders = true;
-      } else {
-        this.showLeaders = !this.showLeaders;
-      }
-      this.syncToolbarState();
-      this.updateCalloutPositions();
-      this.showToast(this.showLeaders ? 'IPC leader-line pointers enabled' : 'Direct on-part pins enabled');
-    });
-    this.host.querySelector('[data-ipc-toggle-context]')?.addEventListener('click', () => {
-      this.showContext = !this.showContext;
-      this.applyVisibilityAndVisuals();
-      this.syncToolbarState();
-      this.showToast(this.showContext ? 'Ghosted engine context shown' : 'Engine context hidden');
-    });
+    this.host.querySelector('[data-ipc-reset-print]')?.addEventListener('click', () => this.printView());
+    this.host.querySelector('[data-ipc-toggle-proj]')?.addEventListener('click', () => this.toggleProjection());
+    this.host.querySelector('[data-ipc-toggle-style]')?.addEventListener('click', () => this.toggleStyle());
+    this.host.querySelector('[data-ipc-toggle-callouts]')?.addEventListener('click', () => this.toggleCallouts());
+    this.host.querySelector('[data-ipc-toggle-leaders]')?.addEventListener('click', () => this.toggleLeaders());
+    this.host.querySelector('[data-ipc-toggle-context]')?.addEventListener('click', () => this.toggleContext());
     this.host.querySelector('[data-ipc-show-all]')?.addEventListener('click', () => {
       this.showAllFigureParts();
     });
@@ -1599,9 +1652,33 @@ export class IpcViewerShell {
       btn.addEventListener('click', () => {
         this.statusFilter = (btn.dataset.ipcFilter as StatusFilter) ?? 'all';
         this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-filter]').forEach((b) => {
-          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
         });
         this.renderPartsTable();
+      });
+    });
+
+    // Global P/N Numerical Index modal
+    this.host.querySelector('[data-ipc-open-index]')?.addEventListener('click', () => {
+      this.openGlobalIndexModal();
+    });
+    this.host.querySelector('[data-ipc-close-index]')?.addEventListener('click', () => {
+      this.closeGlobalIndexModal();
+    });
+    this.host.querySelector('[data-ipc-index-modal]')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) this.closeGlobalIndexModal();
+    });
+    this.host.querySelector<HTMLInputElement>('[data-ipc-global-search]')?.addEventListener('input', (e) => {
+      this.globalIndexQuery = (e.target as HTMLInputElement).value;
+      this.renderGlobalIndexResults();
+    });
+    this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-global-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.globalIndexFilter = (btn.dataset.ipcGlobalFilter as StatusFilter) ?? 'all';
+        this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-global-filter]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        this.renderGlobalIndexResults();
       });
     });
 
@@ -1613,19 +1690,207 @@ export class IpcViewerShell {
       });
     });
 
-    // Keep pipeline callback referenced if needed for future header shortcut
-    void this.onNavigatePipeline;
     void this.mobilePane;
   }
 
-  private showToast(message: string): void {
-    const el = this.host.querySelector<HTMLElement>('[data-ipc-toast]');
-    if (!el) return;
-    el.textContent = message;
-    el.classList.add('visible');
-    if (this.toastTimer !== null) window.clearTimeout(this.toastTimer);
-    this.toastTimer = window.setTimeout(() => {
-      el.classList.remove('visible');
-    }, 2200);
+  private printView(): void {
+    this.resetToPrintView(true);
+    showToast('Back to the printed angle');
+  }
+
+  private toggleProjection(): void {
+    if (!this.sceneManager) return;
+    const next = this.sceneManager.projectionMode === 'orthographic' ? 'perspective' : 'orthographic';
+    this.sceneManager.setProjection(next);
+    this.syncToolbarState();
+  }
+
+  private toggleStyle(): void {
+    this.viewStyle = this.viewStyle === 'shaded' ? 'technical' : 'shaded';
+    this.applyViewStyleVisuals();
+    this.syncToolbarState();
+  }
+
+  private toggleCallouts(): void {
+    this.showCallouts = !this.showCallouts;
+    this.syncToolbarState();
+    this.updateCalloutPositions();
+  }
+
+  private toggleLeaders(): void {
+    if (!this.showCallouts) {
+      this.showCallouts = true;
+      this.showLeaders = true;
+    } else {
+      this.showLeaders = !this.showLeaders;
+    }
+    this.syncToolbarState();
+    this.updateCalloutPositions();
+  }
+
+  private toggleContext(): void {
+    this.contextPreference = !this.contextPreference;
+    this.applyVisibilityAndVisuals();
+    this.syncToolbarState();
+  }
+
+  /** The drawing controls a wide screen shows in its toolbar, as a sheet for phones. */
+  private openOptions(): void {
+    const { body, close } = openSheet('Drawing options');
+    const select = this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]')!;
+    const toggle = (name: string, on: boolean, title: string, disabled = false) => `
+      <button class="menu-row" role="switch" aria-checked="${on}" data-option="${name}" ${disabled ? 'disabled' : ''}>
+        <span class="menu-row-text">${title}</span><span class="switch" aria-hidden="true"></span>
+      </button>`;
+    const row = (name: string, icon: string, title: string) => `
+      <button class="menu-row" data-option="${name}">${icon}<span class="menu-row-text">${title}</span></button>`;
+    const render = () => {
+      const orthographic = (this.sceneManager?.projectionMode ?? 'orthographic') === 'orthographic';
+      const modified = this.isolatedItemId !== null || this.hiddenItemIds.size > 0;
+      body.innerHTML = `
+        <label class="option-figure">Figure
+          <select class="report-field" data-option-figure="1">${select.innerHTML}</select>
+        </label>
+        <div class="menu-list">
+          ${toggle('style', this.viewStyle === 'technical', 'Technical line drawing')}
+          ${toggle('callouts', this.showCallouts, 'Callout numbers')}
+          ${isPhone() ? toggle('every', this.numberEveryPart, 'Number every part', !this.showCallouts) : ''}
+          ${toggle('leaders', this.showCallouts && this.showLeaders, 'Leader lines')}
+          ${toggle('context', this.showContext, 'Surrounding engine', this.figure.visibleParts.length === 0)}
+          ${toggle('projection', orthographic, 'Orthographic view')}
+          ${row('print', icons.reset(22), 'Back to the printed angle')}
+          ${modified ? row('show-all', icons.eye(22), 'Show all parts') : ''}
+          ${row('index', icons.search(22), 'Search all figures')}
+          ${row('viewer', icons.cube(22), 'Open the whole engine in 3D')}
+        </div>
+        <p class="fine-print">${escapeHtml(this.sourceLine())}</p>
+        <p class="fine-print">${escapeHtml(this.figure.disclaimer)}</p>
+      `;
+      body.querySelector<HTMLSelectElement>('[data-option-figure]')!.value = this.figure.figureId;
+    };
+
+    body.addEventListener('change', (event) => {
+      const figureId = (event.target as HTMLSelectElement).value;
+      close();
+      this.onSelectFigure(figureId);
+    });
+    body.addEventListener('click', (event) => {
+      const option = (event.target as HTMLElement).closest<HTMLElement>('[data-option]')?.dataset.option;
+      if (!option) return;
+      if (option === 'style') this.toggleStyle();
+      else if (option === 'callouts') this.toggleCallouts();
+      else if (option === 'leaders') this.toggleLeaders();
+      else if (option === 'every') {
+        this.numberEveryPart = !this.numberEveryPart;
+        this.updateCalloutPositions(true);
+      }
+      else if (option === 'context') this.toggleContext();
+      else if (option === 'projection') this.toggleProjection();
+      else {
+        close();
+        if (option === 'print') this.printView();
+        else if (option === 'show-all') this.showAllFigureParts();
+        else if (option === 'index') this.openGlobalIndexModal();
+        else if (option === 'viewer') this.onOpenFullViewer(this.entry.id);
+        return;
+      }
+      render();
+    });
+    render();
+  }
+
+  private openGlobalIndexModal(): void {
+    const modal = this.host.querySelector<HTMLElement>('[data-ipc-index-modal]');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    this.renderGlobalIndexResults();
+    const input = this.host.querySelector<HTMLInputElement>('[data-ipc-global-search]');
+    input?.focus();
+  }
+
+  private closeGlobalIndexModal(): void {
+    this.host.querySelector<HTMLElement>('[data-ipc-index-modal]')?.classList.add('hidden');
+    this.host.querySelector<HTMLButtonElement>('[data-ipc-open-index]')?.focus();
+  }
+
+  private renderGlobalIndexResults(): void {
+    const individualFigs = this.figures.filter((f) => (f.viewType ?? 'individual') === 'individual');
+    let totalItems = 0;
+    let totalModeled = 0;
+    for (const fig of individualFigs) {
+      totalItems += fig.items.length;
+      totalModeled += fig.items.filter((i) => i.modeled).length;
+    }
+    const totalCatalogOnly = totalItems - totalModeled;
+    const pct = totalItems > 0 ? Math.round((totalModeled / totalItems) * 100) : 0;
+
+    const summaryEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-summary]');
+    if (summaryEl) {
+      summaryEl.textContent = `${individualFigs.length} figures · ${totalModeled} of ${totalItems} rows modeled (${pct}%) · ${totalCatalogOnly} catalog-only`;
+    }
+    const barEl = this.host.querySelector<HTMLElement>('[data-ipc-coverage-bar]');
+    if (barEl) {
+      barEl.innerHTML = `<div class="ipc-coverage-track"><div class="ipc-coverage-fill" style="width:${pct}%"></div></div>`;
+    }
+
+    const tbody = this.host.querySelector<HTMLElement>('[data-ipc-global-tbody]');
+    if (!tbody) return;
+    const q = this.globalIndexQuery.trim().toLowerCase();
+
+    const rows: Array<{ fig: IpcFigureV1; item: IpcFigureItem }> = [];
+    for (const fig of individualFigs) {
+      for (const item of fig.items) {
+        if (this.globalIndexFilter === 'modeled' && !item.modeled) continue;
+        if (this.globalIndexFilter === 'catalog-only' && item.modeled) continue;
+        if (q) {
+          const hay = `${item.partNumber} ${item.nomenclature} ${item.figureCallout} ${fig.title} ${fig.ataSection}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        rows.push({ fig, item });
+      }
+    }
+
+    rows.sort((a, b) => a.item.partNumber.localeCompare(b.item.partNumber));
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="ipc-empty">No parts match in any of the ${individualFigs.length} figures.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        ({ fig, item }) => `
+        <tr class="ipc-row ${item.modeled ? '' : 'catalog-only'}" data-global-fig="${escapeHtml(fig.figureId)}" data-global-item="${item.itemNumber}">
+          <td class="ipc-col-name">${escapeHtml(item.nomenclature)}</td>
+          <td class="ipc-col-pn">${escapeHtml(item.partNumber)}</td>
+          <td class="ipc-col-ref">ATA ${escapeHtml(fig.ataSection)} · ${escapeHtml(item.figureCallout)}</td>
+          <td class="ipc-col-qty">${escapeHtml(String(item.qtyPerAssy))}</td>
+          <td class="ipc-col-evidence">${escapeHtml(this.evidenceLabel(item))}</td>
+        </tr>
+      `
+      )
+      .join('');
+
+    tbody.querySelectorAll<HTMLTableRowElement>('tr[data-global-fig]').forEach((tr) => {
+      tr.addEventListener('click', () => {
+        const figId = tr.dataset.globalFig;
+        const itemNum = tr.dataset.globalItem;
+        if (!figId) return;
+        this.closeGlobalIndexModal();
+        if (figId === this.figure.figureId) {
+          if (itemNum) this.selectItemByQueryToken(itemNum, true);
+        } else {
+          const targetFig = this.figures.find((f) => f.figureId === figId);
+          if (targetFig) {
+            this.switchFigure(targetFig, itemNum ? { item: itemNum } : {});
+            window.history.replaceState(
+              null,
+              '',
+              `#/ipc/${encodeURIComponent(this.entry.id)}/${encodeURIComponent(figId)}${itemNum ? `?item=${encodeURIComponent(itemNum)}` : ''}`
+            );
+          }
+        }
+      });
+    });
   }
 }
