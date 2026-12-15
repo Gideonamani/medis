@@ -3,14 +3,16 @@
   "name": "o320-d2j-crankcase",
   "title": "O-320-D2J crankcase, Type 1 dynafocal wide deck",
   "part_number": "LW-18402-2",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "ata": "72-00",
   "effectivity": [
     "Lycoming O-320-D2J"
   ],
   "source": "engines.lycoming_o320_d2j.ports:crankcase",
-  "interface_hash": "sha256:c72dd928288ba47d",
+  "interface_hash": "sha256:0183bff4529750db",
   "interfaces": {
+    "anchor:harness_rail_clamp_L": "sha256:bccdc17eae9d9f63",
+    "anchor:harness_rail_clamp_R": "sha256:d48a623dc3761095",
     "anchor:harness_stay_L_lower": "sha256:50c63d40bfdb31dd",
     "anchor:harness_stay_R_lower": "sha256:19199eb6b9ff33d9",
     "port:accessory_face": "sha256:3be1df20d8a72c96",
@@ -30,6 +32,18 @@
       "version": "1.1.0",
       "interface_hash": "sha256:c72dd928288ba47d",
       "interfaces": {
+        "anchor:harness_stay_L_lower": "sha256:50c63d40bfdb31dd",
+        "anchor:harness_stay_R_lower": "sha256:19199eb6b9ff33d9",
+        "port:accessory_face": "sha256:3be1df20d8a72c96",
+        "port:sump_rail": "sha256:bacd49a4a4c9a16c"
+      }
+    },
+    {
+      "version": "1.2.0",
+      "interface_hash": "sha256:0183bff4529750db",
+      "interfaces": {
+        "anchor:harness_rail_clamp_L": "sha256:bccdc17eae9d9f63",
+        "anchor:harness_rail_clamp_R": "sha256:d48a623dc3761095",
         "anchor:harness_stay_L_lower": "sha256:50c63d40bfdb31dd",
         "anchor:harness_stay_R_lower": "sha256:19199eb6b9ff33d9",
         "port:accessory_face": "sha256:3be1df20d8a72c96",

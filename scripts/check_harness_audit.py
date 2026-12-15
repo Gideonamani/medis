@@ -85,8 +85,10 @@ _112 = "https://github.com/Gideonamani/medis/issues/112"
 D2J_KNOWN: tuple[KnownFailure, ...] = (
     KnownFailure("bend", "Harness_lead_cyl_*", _116,
                  "frozen waypoints are filleted at BEND_R but the fillets shrink on short legs (1.2 to 9.9 mm radii)"),
-    KnownFailure("continuity", "Harness_lead_cyl_*_upper @ rear baffle grommet *", _116,
-                 "upper leads cross the MS35489-18 grommet 6 to 9 degrees off its axis"),
+    KnownFailure("continuity", "Harness_lead_cyl_*_lower @ rear_crossover_clamp", _116,
+                 "the lower leads do not run through the crossover clamp yet (routed clamp to clamp in section 3)"),
+    KnownFailure("continuity", "Harness_lead_cyl_*_lower @ rail_clamp_*", _116,
+                 "the lower leads do not run through the rail clamps yet (routed clamp to clamp in section 3)"),
     KnownFailure("continuity", "Harness_lead_cyl_2_lower @ lower clip L_lower", _116,
                  "2L passes 4.7 mm from the left lower clip it is meant to sit in"),
     KnownFailure("lead-part", "Harness_lead_cyl_2_lower <-> Support_L_lower_Harness_loop_clamp_cushion", _116,
@@ -107,7 +109,7 @@ def _d2j_leads():
 
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
     from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
-    from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I, ports as P
+    from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS, interfaces as I, ports as P
     from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as A
     from powerplants.geometry import sweep
 
@@ -122,15 +124,11 @@ def _d2j_leads():
         else:
             corner = tip + approach * HR.ELBOW_DROP
             end = Station("lower terminal elbow", _vec(corner), _vec(-bd.Vector(*HR.elbow_axis(number))))
-        via = []
-        if upper:
-            _, aft_straight, fwd_straight, _ = HR.passage_points(number)
-            via += [Station("rear baffle grommet (aft)", _vec(aft_straight), (1.0, 0.0, 0.0), tol=0.5),
-                    Station("rear baffle grommet (fwd)", _vec(fwd_straight), (1.0, 0.0, 0.0), tol=0.5)]
-            for tag, (cyl, _) in HR.ROCKER_CLIPS.items():
-                if cyl == number:
-                    *_, centre = HR.rocker_clip(tag)
-                    via.append(Station(f"rocker cover clip {tag}", _vec(centre), tol=0.5))
+        # Every station between the socket and the plug (engines/lycoming_o320_d2j/harness_stations.py), in this
+        # lead's slot and along the direction it runs.
+        t = HS.tag(number, upper)
+        via = [Station(st.name, _vec(bd.Vector(*st.slot(t))), st.tangent, tol=0.5)
+               for st in HS.lead_stations(number, upper)[1:-1]]
         for tag, (key, on_lead, _) in HR.CLIPS.items():
             if key == (number, upper):
                 via.append(Station(f"lower clip {tag}", tuple(on_lead), tol=1.0))

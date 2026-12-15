@@ -6,7 +6,7 @@ attaches a point to a datum, frame or port instead, lower its count (or rewrite 
 
 ALLOWANCE: dict[str, int] = {
     'engines/lycoming_o320_d2j/drain_routes.py': 15,
-    'engines/lycoming_o320_d2j/harness_routes.py': 88,
+    'engines/lycoming_o320_d2j/harness_routes.py': 70,
     'powerplants/c172p_17274010_lycoming_o320_d2j/c172p_baffles.py': 32,
     'powerplants/c172p_17274010_lycoming_o320_d2j/c172p_battery_bay.py': 41,
     'powerplants/c172p_17274010_lycoming_o320_d2j/c172p_cabin_heat_routes.py': 7,

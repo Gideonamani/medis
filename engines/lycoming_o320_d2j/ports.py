@@ -107,6 +107,23 @@ def params() -> PilotParams:
     return _params
 
 
+# Ignition harness hardware on the case and the housing (issue #116, section 1). The 01P19762-1-43 attaching bag
+# (PC-O-320-D2J Fig. 21, `documented`) holds one LW-16266-25-50 four-wire clip and three LW-14060 two-wire clips; here
+# the four-wire clip is the crossover clamp that holds the four lower leads where they cross behind the magnetos, and
+# two of the two-wire clips hold each bank's pair of lower leads on the crankcase above the sump rail. Where they sit
+# is on the bag's line drawing, not available (`reconstructed`: the clearest spots on the parts, found on a 1.5 mm
+# clearance field of the C172P bay on 2026-12-15, at least 21 mm from every other part).
+# (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
+HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, 0.0, I.SUMP_FLANGE_Z + 24.0),
+                           (I.X_ACCESSORY_BACK - 11.4, 0.0, I.SUMP_FLANGE_Z + 24.0))
+HARNESS_RAIL_CLAMPS = {
+    "R": ((I.X_CRANKCASE_REAR + 64.4, -165.0, I.SUMP_FLANGE_Z + 32.4),
+          (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),
+    "L": ((I.X_CRANKCASE_REAR + 67.0, 150.0, I.SUMP_FLANGE_Z + 34.9),
+          (I.X_CRANKCASE_REAR + 71.0, 163.0, I.SUMP_FLANGE_Z + 29.0)),
+}
+
+
 def _clock_axis(clock_deg: float) -> Vec3:
     """World direction of a register's clock 0 reference, viewed from aft: 0 = up, 90 = +Y."""
     c = math.radians(clock_deg)
@@ -123,6 +140,11 @@ def crankcase() -> Part:
     anchors = [
         SurfaceAnchor(f"harness_stay_{tag}", foot, unit(sub(on_lead, foot)), "harness_routes CLIP_FEET (derived)")
         for tag, ((_, _), on_lead, foot) in HR.CLIPS.items()
+    ]
+    anchors += [
+        SurfaceAnchor(f"harness_rail_clamp_{bank}", foot, unit(sub(centre, foot)),
+                      "HARNESS_RAIL_CLAMPS (reconstructed, issue #116)")
+        for bank, (foot, centre) in HARNESS_RAIL_CLAMPS.items()
     ]
     # The sump rail: the flange the LW-13353 gasket and the LW-10828 sump bolt to, facing down. Local (u, v) is
     # (world x, -world y).
@@ -175,8 +197,11 @@ def accessory_housing() -> Part:
              size=diameter, source="spec COOLER_LANDS (reconstructed casing study)")
         for flow, ((y, z), diameter, projection) in I.REBUILT_COOLER_LANDS.items()
     ]
+    foot, centre = HARNESS_CROSSOVER_CLAMP
+    crossover = SurfaceAnchor("harness_crossover_clamp", foot, unit(sub(centre, foot)),
+                              "HARNESS_CROSSOVER_CLAMP (reconstructed, issue #116)")
     return Part.build("o320_d2j_accessory_housing", ports=[case_face, *pads, vacuum, tach, sump_face, *lands],
-                      part_number="21A21533-05")
+                      anchors=[crossover], part_number="21A21533-05")
 
 
 def installed_housing() -> Part:
@@ -277,6 +302,20 @@ def oil_cooler_land(flow: str) -> Port:
     return installed_housing().port(f"oil_cooler_{flow.lower()}")
 
 
+def harness_clamp_anchor(name: str) -> SurfaceAnchor:
+    """A harness clamp's foot on its part, world coordinates: `crossover` (on the seated housing) or `rail_R` /
+    `rail_L` (on the crankcase). The clamp centre is the foot plus `clamp_standoff(name)` along the anchor normal."""
+    if name == "crossover":
+        return installed_housing().anchor("harness_crossover_clamp")
+    return crankcase().anchor(f"harness_{name.replace('rail_', 'rail_clamp_')}")
+
+
+def clamp_standoff(name: str) -> float:
+    """Foot to clamp centre, mm."""
+    foot, centre = HARNESS_CROSSOVER_CLAMP if name == "crossover" else HARNESS_RAIL_CLAMPS[name[-1]]
+    return math.dist(foot, centre)
+
+
 def harness_stay_foot(tag: str) -> Vec3:
     """Foot point of a lower harness stay on the crankcase (`R_lower` or `L_lower`), world mm."""
     return crankcase().anchor(f"harness_stay_{tag}").point
@@ -290,6 +329,8 @@ __all__ = [
     "accessory_housing",
     "carb_pad",
     "crankcase",
+    "harness_clamp_anchor",
+    "clamp_standoff",
     "harness_stay_foot",
     "installed_housing",
     "installed_sump",

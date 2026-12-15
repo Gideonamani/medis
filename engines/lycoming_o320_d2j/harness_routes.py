@@ -183,7 +183,9 @@ CLIPS = {
 # (0555309-1 RH, 0555211-9 LH; issue #40). (x of the sheet's aft face, y, z) of the grommet centre, world mm.
 # x: c172p_housing_datums BAFFLE_RH_AFT_X / BAFFLE_LH_AFT_X less the 1.6 mm sheet. y, z: the grommet centres of
 # c172p_baffles.REAR_GROMMET_YZ (`reconstructed`), which asserts they match. The grommet's ID is 5/8 in (15.9 mm).
-PASSAGES = {-1: (-457.6, -198.0, 132.0), 1: (-515.6, 215.0, 142.0)}
+# Measured from the crankcase rear face (I.X_CRANKCASE_REAR, -506.0): the rear baffles bolt to the engine and move
+# with it (issue #116). Same world points as before: x -457.6 RH, -515.6 LH.
+PASSAGES = {-1: (I.X_CRANKCASE_REAR + 48.4, -198.0, 132.0), 1: (I.X_CRANKCASE_REAR - 9.6, 215.0, 142.0)}
 SHEET_T = 1.6
 GROMMET_ID = 15.875  # MS35489-18, 5/8 in (C172P spec ms35489_18_id, `documented`)
 LEAD_PITCH = 7.4  # the two leads through one grommet, one above the other, mm (`derived`: OD + 1.2, 1.15 mm to the ID)

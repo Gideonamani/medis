@@ -14,9 +14,12 @@
   "consumes": {
     "o320-d2j-accessory-housing": [
       "magneto_pad_left",
-      "magneto_pad_right"
+      "magneto_pad_right",
+      "harness_crossover_clamp"
     ],
     "o320-d2j-crankcase": [
+      "harness_rail_clamp_L",
+      "harness_rail_clamp_R",
       "harness_stay_L_lower",
       "harness_stay_R_lower"
     ]
