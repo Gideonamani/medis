@@ -91,7 +91,7 @@
 .v-float {
   position: absolute;
   right: 12px;
-  bottom: 8px;
+  bottom: calc(8px + var(--rise, 0px));
   left: 12px;
   z-index: 15;
   display: flex;
@@ -295,6 +295,24 @@
 
 .v-tool[aria-pressed='true'] {
   border-color: var(--text-primary);
+}
+
+/* A part's details keep the dock's room and rise over the model, which stays where it was. */
+.v-bottom.is-over {
+  position: relative;
+  border-top: 0;
+}
+
+.v-bottom.is-over > .v-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 16;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface-elevated);
 }
 
 /* Panels replace the dock on phones, so the model stays visible and usable above them. */
@@ -728,9 +746,25 @@
     border-right: 1px solid var(--border);
   }
 
+  /* Floats over the right of the stage, so selecting a part does not move the model. */
   .v-side-right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
     width: 300px;
     border-left: 1px solid var(--border);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .v-stage:has(> .v-side-right:not([hidden])) .v-axes {
+    right: 316px;
+  }
+
+  .v-stage:has(> .v-side-right:not([hidden])) .v-float {
+    right: 312px;
   }
 
   .v-side .v-panel {

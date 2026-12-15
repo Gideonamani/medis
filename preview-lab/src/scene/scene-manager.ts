@@ -12,6 +12,8 @@ import { currentRenderFlags, type RenderFlags } from '../perf/flags.ts';
 import { runBenchmark, type BenchMotion, type BenchResult, type MotionRole } from '../perf/benchmark.ts';
 import { StillRefiner } from '../perf/still-refiner.ts';
 import { FrameLoop } from '../perf/frame-loop.ts';
+import { StagedTask } from '../perf/staged-task.ts';
+import { CoverageProbe, coverageSamples } from './coverage.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
 import { easeInOut, orbitBetween } from './camera-glide.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
@@ -37,6 +39,8 @@ interface CameraTransition {
   durationMs: number;
   /** Go round the model, slow at both ends, instead of straight across. */
   glide?: boolean;
+  /** Made by Focus mode, so turning Focus mode off can stop it. */
+  focus?: boolean;
 }
 
 function detectQualityTier(stable = false): { tier: 'high' | 'balanced' | 'mobile-eco'; maxDpr: number } {
@@ -120,6 +124,11 @@ export class SceneManager {
   /** rAF timestamp of the previous tick; -1 after an idle wake-up (first tick then uses 1/60 s). */
   private lastFrameTime = -1;
   private transition: CameraTransition | null = null;
+  /** Working out where Focus mode should go, a ray per frame. */
+  private readonly focusTask = new StagedTask(
+    (turn) => requestAnimationFrame(turn),
+    (handle) => cancelAnimationFrame(handle)
+  );
 
   // Performance metrics tracking
   private frameCounter = 0;
@@ -203,6 +212,7 @@ export class SceneManager {
     // Taking hold of the view ends any move in progress.
     this.controls.addEventListener('start', () => {
       this.transition = null;
+      this.focusTask.cancel();
     });
     this.controls.addEventListener('end', () => {
       this.options.onCameraSettled?.();
@@ -332,6 +342,7 @@ export class SceneManager {
   }
 
   clearModel(): void {
+    this.cancelFocus();
     this.stopAnimation();
     if (this.mixer) {
       this.mixer.stopAllAction();
@@ -446,7 +457,17 @@ export class SceneManager {
     this.setCameraPose(pos, this.modelCenter, animate);
   }
 
-  focusOnMeshes(meshes: THREE.Mesh[], animate = true): void {
+  /**
+   * With `glideMs` the move is slower and stops further back, keeping the part's surroundings in
+   * sight. `seen` says the reader is looking at the part already, as when they tapped it.
+   *
+   * A part you cannot see is not zoomed to: going closer would push the view into what covers it, so
+   * the view centres on it and keeps its distance. Telling the two apart casts a few rays through
+   * the whole model, one per frame so the page never stops for them; the move starts when they are
+   * done. Taking hold of the view, another move, or `cancelFocus` ends the wait.
+   */
+  focusOnMeshes(meshes: THREE.Mesh[], animate = true, glideMs?: number, seen = false): void {
+    this.focusTask.cancel();
     if (meshes.length === 0) return;
     const box = new THREE.Box3();
     for (const m of meshes) {
@@ -454,20 +475,64 @@ export class SceneManager {
     }
     if (box.isEmpty()) return;
 
+    const gentle = glideMs !== undefined;
     const sphere = new THREE.Sphere();
     box.getBoundingSphere(sphere);
-    const radius = Math.max(sphere.radius, this.modelRadius * 0.06);
+    const radius = Math.max(sphere.radius, this.modelRadius * (gentle ? 0.12 : 0.06));
     const dir = this.activeCamera.position.clone().sub(this.controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
     dir.normalize();
 
-    const dist = Math.max(radius * 3.0, this.controls.minDistance * 1.15);
-    const pos = sphere.center.clone().addScaledVector(dir, dist);
-    this.setCameraPose(pos, sphere.center, animate);
+    const near = Math.max(radius * (gentle ? 4.5 : 3.0), this.controls.minDistance * 1.15);
+    // A tall screen is narrow: stand further back, as the other views do.
+    // Never further out than the view of the whole model.
+    const dist = gentle ? Math.min(near, this.modelRadius * 2.55) * this.frameScale() : near;
+    const centre = sphere.center;
+    const go = (distance: number): void => {
+      this.setCameraPose(centre.clone().addScaledVector(dir, distance), centre, animate, glideMs, true);
+    };
+
+    if (!gentle || seen || !this.modelRoot) {
+      go(dist);
+      return;
+    }
+    const probe = new CoverageProbe(
+      this.raycaster,
+      this.modelRoot,
+      coverageSamples(centre, meshes, 5),
+      dir,
+      this.modelRadius * 4,
+      this.sectionState.axis !== 'none' ? this.sectionPlane : null,
+      new Set(meshes)
+    );
+    // The first turn only waits, so the highlight is on screen before any ray is cast.
+    let waited = false;
+    this.focusTask.run(() => {
+      if (!waited) {
+        waited = true;
+        return false;
+      }
+      const result = probe.step();
+      if (!result) return false;
+      if (result.covered) {
+        const now = this.activeCamera.position.distanceTo(this.controls.target);
+        go(Math.max(now, result.cover + this.modelRadius * 0.7));
+      } else {
+        go(dist);
+      }
+      return true;
+    });
   }
 
-  /** `glideMs` asks for a slower move of that length, going round the model. */
-  setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false, glideMs?: number): void {
+  /** Ends a Focus move, whether still being worked out or already under way. */
+  cancelFocus(): void {
+    this.focusTask.cancel();
+    if (this.transition?.focus) this.transition = null;
+  }
+
+  setCameraPose(pos: THREE.Vector3, target: THREE.Vector3, animate = false, glideMs?: number, focus = false): void {
+    // Any other move of the view settles it: a Focus move still being worked out must not follow.
+    if (!focus) this.focusTask.cancel();
     if (!animate || reduceMotion()) {
       this.transition = null;
       this.activeCamera.position.copy(pos);
@@ -488,6 +553,7 @@ export class SceneManager {
       startTime: performance.now(),
       durationMs: glideMs ?? 360,
       glide: glideMs !== undefined,
+      focus,
     };
     this.requestRender();
   }
@@ -868,6 +934,7 @@ export class SceneManager {
   }
 
   dispose(): void {
+    this.focusTask.cancel();
     this.refiner?.dispose();
     this.resizeObserver.disconnect();
     this.clearModel();

@@ -3,6 +3,7 @@ const MOTION_KEY = 'medis.reduce-motion';
 const DOWNLOAD_KEY = 'medis.ask-big-downloads';
 const TRIAD_KEY = 'medis.show-triad';
 const FLOOR_KEY = 'medis.show-floor';
+const FOCUS_KEY = 'medis.focus-mode';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -51,6 +52,15 @@ export function showFloorGrid(): boolean {
 
 export function setShowFloorGrid(on: boolean): void {
   write(FLOOR_KEY, on ? '1' : '0');
+}
+
+/** Whether the view moves to the part that is selected. Off unless asked for. */
+export function focusMode(): boolean {
+  return read(FOCUS_KEY) === '1';
+}
+
+export function setFocusMode(on: boolean): void {
+  write(FOCUS_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

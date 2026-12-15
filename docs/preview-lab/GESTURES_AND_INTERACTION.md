@@ -5,8 +5,8 @@
 | Interaction | Desktop | Mobile / Touch | Accessible Fallback |
 |---|---|---|---|
 | **Rotate** | Left mouse drag | One-finger drag | Preset views (Front / Rear / Top / Bottom / Port / Starboard / Iso) |
-| **Pan** | Right mouse drag | Two-finger drag | Fit-to-view / Focus |
-| **Zoom** | Mouse scroll wheel | Two-finger pinch | Focus / Fit-to-view |
+| **Pan** | Right mouse drag (touchpad: `Shift` and drag) | Two-finger drag | Fit-to-view / Focus mode |
+| **Zoom** | Mouse scroll wheel (touchpad: two-finger scroll or pinch) | Two-finger pinch | Focus mode / Fit-to-view |
 | **Select component** | Single click | Single tap | Parts Tree click |
 | **Hide component** | Double click | Double tap | Hide button in Inspector / Mobile bottom sheet / `H` key |
 | **Bring back the last hidden** | Double click on empty space | Double tap on empty space | Undo and Show all in the bar over the model |
@@ -14,7 +14,7 @@
 | **Undo** | `Ctrl+Z` / `Cmd+Z` | Undo button | Bar over the model |
 | **Redo** | `Ctrl+Y` / `Ctrl+Shift+Z` | Redo button | Top-bar **Redo** button |
 | **Component actions** | Right-click (no drag) | Stationary long press (520 ms) | Inspector panel & Mobile bottom sheet |
-| **Focus on component** | `C` key | Focus button | Context menu & Inspector Focus action |
+| **Focus mode on / off** | `C` key | Focus button, or Views → Focus mode | Context menu → Focus turns it on |
 | **Full screen** | `F` key, `Escape` to leave | Views → Full screen | Controls only hide where the browser has no full screen (iPhone) |
 | **Isolate component** | `I` key | Isolate button | Context menu & Inspector Isolate action |
 | **Clear selection** | `Escape` / click empty space | Tap empty space | Close button on Mobile bottom sheet |
@@ -22,6 +22,18 @@
 A tap on empty space does one thing: it clears the selection, else closes the motion picker, else
 hides or shows the controls. An open Parts list or section panel keeps the controls in place.
 The parts-catalogue viewer keeps its own triple tap (back to the print view).
+
+## Selecting and the view
+
+Selecting a part only highlights it: a tap, a pick from the Parts list and Isolate leave the view
+where it is, and a part's details float over the model without resizing it. **Focus mode** (off
+unless switched on, and remembered on the device) also moves the view to what is selected. A part
+you can see is brought closer. A part hidden behind others is only centred, because going closer
+would push the view into what covers it. What hides a part is a shown, solid surface that a section
+cut has not removed: X-ray and ghosted (isolated) surfaces are seen through, so an isolated or X-rayed
+part is zoomed to. Telling the two apart takes a few rays through the model, one per frame, so the
+page never stops for them. Turning Focus mode off, taking hold of the view, or deselecting ends a
+move on its way.
 
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 

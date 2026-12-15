@@ -43,6 +43,7 @@ export function openViewSheet(options: {
   fullscreen: boolean;
   triad: boolean;
   floor: boolean;
+  focus: boolean;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -54,6 +55,7 @@ export function openViewSheet(options: {
   onFullscreen: () => void;
   onTriad: (on: boolean) => void;
   onFloor: (on: boolean) => void;
+  onFocus: (on: boolean) => void;
 }): void {
   const { body, close } = openSheet('View');
   const canToggleIsolate = options.canIsolate || options.isolated;
@@ -64,6 +66,7 @@ export function openViewSheet(options: {
     </div>
     <div class="menu-list">
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
+      ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
       ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
@@ -97,6 +100,7 @@ export function openViewSheet(options: {
     else if (action === 'fullscreen') options.onFullscreen();
     else if (action === 'triad') options.onTriad(!checked);
     else if (action === 'floor') options.onFloor(!checked);
+    else if (action === 'focus') options.onFocus(!checked);
   });
 }
 
