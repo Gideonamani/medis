@@ -40,6 +40,7 @@ export const DARK_LINES_PALETTE: LinesPalette = {
 };
 
 const EDGE_THRESHOLD_ANGLE = 26;
+const LINE_ART_KEY_BIT = 1 << 4;
 
 /**
  * Non-destructive visual state controller for selection highlighting, translucency,
@@ -131,11 +132,16 @@ export class SelectionVisualManager {
     if (this.edgeMaterialSelected) {
       this.edgeMaterialSelected.color.setHex(palette.selectedEdge);
     }
-    // Cached line-art fill materials bake the fill/selectedFill colors, so clear variants on theme change.
+    // Only cached line-art fill materials bake the palette colors; leave Solid/X-ray variants intact
+    // so meshes currently rendered in Solid or X-ray mode never point to a disposed material.
     for (const byState of this.variants.values()) {
-      for (const material of byState.values()) material.dispose();
+      for (const [key, material] of byState.entries()) {
+        if ((key & LINE_ART_KEY_BIT) !== 0) {
+          material.dispose();
+          byState.delete(key);
+        }
+      }
     }
-    this.variants.clear();
     if (this.isLineArtActive()) this.refresh();
   }
 

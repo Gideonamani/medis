@@ -96,3 +96,34 @@ test('lines mode renders opaque matte fill with polygonOffset and raycast-free e
   visuals.dispose();
   assert.equal(meshes[0].children.length, 0);
 });
+
+test('setLinesPalette while in solid or xray mode preserves active non-line-art materials without disposing them', () => {
+  const { meshes, visuals } = model();
+  visuals.setLinesPalette(LIGHT_LINES_PALETTE);
+  visuals.setVisualizationMode('xray');
+  visuals.setSelection(['p0']);
+
+  const selectedXrayMat = meshes[0].material;
+  const dimmedXrayMat = meshes[1].material;
+  let disposedCount = 0;
+  const origDispose0 = selectedXrayMat.dispose.bind(selectedXrayMat);
+  const origDispose1 = dimmedXrayMat.dispose.bind(dimmedXrayMat);
+  selectedXrayMat.dispose = () => {
+    disposedCount += 1;
+    origDispose0();
+  };
+  dimmedXrayMat.dispose = () => {
+    disposedCount += 1;
+    origDispose1();
+  };
+
+  visuals.setLinesPalette(DARK_LINES_PALETTE);
+
+  assert.equal(disposedCount, 0);
+  assert.equal(meshes[0].material, selectedXrayMat);
+  assert.equal(meshes[1].material, dimmedXrayMat);
+
+  // Switching to lines mode afterwards still picks up the new dark palette.
+  visuals.setVisualizationMode('lines');
+  assert.equal(meshes[1].material.color.getHex(), DARK_LINES_PALETTE.fill);
+});
