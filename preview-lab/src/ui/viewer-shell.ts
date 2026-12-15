@@ -1226,14 +1226,11 @@ export class ViewerShell {
 
     const filteredGroups = this.filteredPartGroups();
     const allListedIds = filteredGroups.flatMap((group) => group.ids);
-    const levelPlural =
-      this.listLevel === 'system' ? 'systems' : this.listLevel === 'subassembly' ? 'assemblies' : 'parts';
     const selectAll = selectAllState({
       listedIds: allListedIds,
       isHidden: (id) => this.isPartHidden(id),
       filtered: this.partSearch.trim().length > 0,
       matchedGroups: filteredGroups.length,
-      levelPlural,
     });
     const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
     const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
@@ -1293,16 +1290,15 @@ export class ViewerShell {
     if (allListedIds.length === 0) return;
 
     const query = this.partSearch.trim();
-    const levelPlural =
-      this.listLevel === 'system' ? 'systems' : this.listLevel === 'subassembly' ? 'assemblies' : 'parts';
     const anyVisible = allListedIds.some((id) => !this.isPartHidden(id));
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
 
     if (anyVisible) {
-      const label = query ? `Hide ${allListedIds.length} matching` : `Hide all ${levelPlural}`;
-      this.history.hide(allListedIds, label, { clearIsolation: true });
+      const label = query ? `Hide ${allListedIds.length} matching` : 'Hide all parts';
+      this.history.hide(allListedIds, label, { materializeIsolationFrom });
     } else {
-      const label = query ? `Show ${allListedIds.length} matching` : `Show all ${levelPlural}`;
-      this.history.restore(allListedIds, label, { clearIsolation: true });
+      const label = query ? `Show ${allListedIds.length} matching` : 'Show all parts';
+      this.history.restore(allListedIds, label, { materializeIsolationFrom });
     }
   }
 
@@ -1310,7 +1306,9 @@ export class ViewerShell {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
     if (group.ids.every((id) => this.isPartHidden(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`, { clearIsolation: true });
+      this.history.restore(group.ids, `Show ${group.label}`, {
+        materializeIsolationFrom: this.hierarchy?.parts.keys(),
+      });
     }
     this.selectionLevel = this.listLevel;
     if (!this.wide.matches) this.partsOpen = false;
@@ -1321,10 +1319,11 @@ export class ViewerShell {
   private toggleGroup(key: string): void {
     const group = this.partGroups().find((g) => g.key === key);
     if (!group) return;
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
     if (group.ids.every((id) => this.isPartHidden(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`, { clearIsolation: true });
+      this.history.restore(group.ids, `Show ${group.label}`, { materializeIsolationFrom });
     } else {
-      this.history.hide(group.ids, `Hide ${group.label}`);
+      this.history.hide(group.ids, `Hide ${group.label}`, { materializeIsolationFrom });
     }
   }
 

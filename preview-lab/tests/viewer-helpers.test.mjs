@@ -72,13 +72,12 @@ test('selectAllState computes checked, indeterminate, unchecked, and filtered la
   const hidden = new Set();
   const isHidden = (id) => hidden.has(id);
 
-  // All visible -> checked
+  // All visible -> checked (even when grouped into fewer systems/assemblies than parts)
   const allVis = selectAllState({
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
-    matchedGroups: 3,
-    levelPlural: 'parts',
+    matchedGroups: 2,
   });
   assert.equal(allVis.checked, true);
   assert.equal(allVis.indeterminate, false);
@@ -90,8 +89,7 @@ test('selectAllState computes checked, indeterminate, unchecked, and filtered la
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
-    matchedGroups: 3,
-    levelPlural: 'parts',
+    matchedGroups: 2,
   });
   assert.equal(mixed.checked, false);
   assert.equal(mixed.indeterminate, true);
@@ -104,8 +102,7 @@ test('selectAllState computes checked, indeterminate, unchecked, and filtered la
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
-    matchedGroups: 3,
-    levelPlural: 'parts',
+    matchedGroups: 2,
   });
   assert.equal(noneVis.checked, false);
   assert.equal(noneVis.indeterminate, false);
@@ -117,7 +114,6 @@ test('selectAllState computes checked, indeterminate, unchecked, and filtered la
     isHidden: (id) => id === 'a',
     filtered: true,
     matchedGroups: 2,
-    levelPlural: 'parts',
   });
   assert.equal(filtered.checked, false);
   assert.equal(filtered.indeterminate, true);

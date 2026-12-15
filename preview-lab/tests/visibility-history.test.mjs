@@ -78,22 +78,34 @@ test('restoreLastHidden leaves isolation and brings back a shared view at once',
   assert.equal(h.hiddenCount, 0);
 });
 
-test('bulk hide and restore with clearIsolation reverse in a single undo step', () => {
+test('subset hide and restore materialize active isolation without revealing unrelated parts and undo in one step', () => {
+  const allParts = ['crankshaft', 'bolt_1', 'bolt_2', 'cowl', 'baffle'];
   const h = new VisibilityHistory();
   h.isolate(['crankshaft'], 'Isolate Crankshaft');
 
-  assert.equal(h.hide(['crankshaft', 'cowl', 'baffle'], 'Hide all parts', { clearIsolation: true }), true);
+  // Restoring a filtered subset ("bolt") reveals only the bolts while keeping cowl and baffle hidden.
+  assert.equal(
+    h.restore(['bolt_1', 'bolt_2'], 'Show 2 matching', { materializeIsolationFrom: allParts }),
+    true
+  );
   assert.equal(h.isolatedIds, null);
-  assert.equal(h.hiddenCount, 3);
+  assert.deepEqual(Array.from(h.hiddenIds).sort(), ['baffle', 'cowl']);
 
   // Single undo returns directly to the isolated state.
   assert.equal(h.undo(), true);
   assert.deepEqual(Array.from(h.isolatedIds ?? []), ['crankshaft']);
   assert.equal(h.hiddenCount, 0);
 
-  // Restore with clearIsolation also reverses in one step.
-  assert.equal(h.restore(['cowl', 'baffle'], 'Show matching', { clearIsolation: true }), true);
+  // Hiding the isolated part with materializeIsolationFrom hides all parts without revealing others.
+  assert.equal(
+    h.hide(['crankshaft'], 'Hide Crankshaft', { materializeIsolationFrom: allParts }),
+    true
+  );
   assert.equal(h.isolatedIds, null);
+  assert.deepEqual(Array.from(h.hiddenIds).sort(), [...allParts].sort());
+
+  // Single undo returns directly to the isolated state.
   assert.equal(h.undo(), true);
   assert.deepEqual(Array.from(h.isolatedIds ?? []), ['crankshaft']);
+  assert.equal(h.hiddenCount, 0);
 });

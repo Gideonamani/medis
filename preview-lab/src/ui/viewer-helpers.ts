@@ -100,7 +100,6 @@ export function selectAllState(options: {
   isHidden: (id: string) => boolean;
   filtered: boolean;
   matchedGroups: number;
-  levelPlural: string;
 }): SelectAllState {
   const uniqueIds = Array.from(new Set(options.listedIds));
   const totalCount = uniqueIds.length;
@@ -117,9 +116,9 @@ export function selectAllState(options: {
     const base = `Show all matching (${options.matchedGroups.toLocaleString('en-US')})`;
     label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
   } else if (hiddenCount > 0) {
-    label = `All ${options.levelPlural} (${hiddenCount.toLocaleString('en-US')} hidden)`;
+    label = `All parts (${hiddenCount.toLocaleString('en-US')} hidden)`;
   } else {
-    label = `All ${options.levelPlural} (${totalCount.toLocaleString('en-US')})`;
+    label = `All parts (${totalCount.toLocaleString('en-US')})`;
   }
 
   return { checked, indeterminate, visibleCount, hiddenCount, totalCount, label };
