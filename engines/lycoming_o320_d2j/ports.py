@@ -28,6 +28,7 @@ from typing import Iterator
 from core.part import Part
 from core.ports import BoltPattern, Frame, Port, SurfaceAnchor, Vec3, sub, unit
 from engines.lycoming_o320_d2j import interfaces as I
+from engines.lycoming_o320_d2j.spec import S
 
 # Magneto pad face: the 21A21533-05 register seat the pilot adapter bears on, aft of the housing back face, mm
 # (the `RearStack` mount station build_dual_slick_4251 has always used).
@@ -44,9 +45,18 @@ VACUUM_STUD_HOLE = 6.8
 TACH_BOSS_PROJECTION = 13.0
 TACH_BORE = 13.0
 
+# LW-10828 sump (step 2 of the port rollout): the carburetor pad and the four 78914 intake pipe connections.
+CARB_STUD_OFFSETS_XY = ((-36.0, -30.0), (36.0, -30.0), (36.0, 30.0), (-36.0, 30.0))  # 4x 31C-15, PC-O-320-D2J Fig. 14
+CARB_STUD_D = 7.9
+# Intake connections, forward pair (cylinders 1 and 2) then rear pair (3 and 4): (X from the crankcase rear,
+# Z from the sump flange, collar length).
+SUMP_INTAKE_OUTLETS = ((158.0, -56.0, 32.0), (44.0, -56.0, 32.0))
+SUMP_INTAKE_SIDE_Y = 161.0  # collar root outboard of the sump flange thickness
+
 _AFT = (-1.0, 0.0, 0.0)
 _FWD = (1.0, 0.0, 0.0)
 _UP = (0.0, 0.0, 1.0)
+_DOWN = (0.0, 0.0, -1.0)
 
 
 @dataclass(frozen=True)
@@ -93,9 +103,15 @@ def crankcase() -> Part:
         SurfaceAnchor(f"harness_stay_{tag}", foot, unit(sub(on_lead, foot)), "harness_routes CLIP_FEET (derived)")
         for tag, ((_, _), on_lead, foot) in HR.CLIPS.items()
     ]
+    # The sump rail: the flange the LW-13353 gasket and the LW-10828 sump bolt to, facing down. Local (u, v) is
+    # (world x, -world y).
+    rail = Frame((0.0, 0.0, I.SUMP_FLANGE_Z), _DOWN, _FWD)
+    rail_bolts = BoltPattern(tuple((x, -y) for x, y in _pair(I.SUMP_CASE_BOLT_XY)), I.REAR_CASTING_BOLT_CLEARANCE)
     return Part.build(
         "o320_d2j_crankcase",
-        ports=[Port("accessory_face", face, kind="flange", bolts=bolts, source="families datums x_crankcase_rear")],
+        ports=[Port("accessory_face", face, kind="flange", bolts=bolts, source="families datums x_crankcase_rear"),
+               Port("sump_rail", rail, kind="flange", size=I.SUMP_FLANGE_X_MAX - I.SUMP_FLANGE_X_MIN,
+                    bolts=rail_bolts, source="families datums sump_flange_z, sump_case_bolt_xy")],
         anchors=anchors,
         part_number="LW-18402-2",
     )
@@ -128,7 +144,18 @@ def accessory_housing() -> Part:
                   source="families accessory_housing pad_defs (vacuum)")
     tach = Port("tach_drive", Frame((I.X_ACCESSORY_BACK - TACH_BOSS_PROJECTION, 0.0, I.S.camshaft_z), _AFT, _UP),
                 kind="boss", size=TACH_BORE, source="families accessory_housing tach boss (camshaft axis)")
-    return Part.build("o320_d2j_accessory_housing", ports=[case_face, *pads, vacuum, tach], part_number="21A21533-05")
+    # The housing's lower face, in the sump flange plane, and the two oil cooler lands on its back.
+    sump_face = Port("sump_face", Frame((0.0, 0.0, I.SUMP_FLANGE_Z), _DOWN, _FWD), kind="flange",
+                     bolts=BoltPattern(tuple((x, -y) for x, y in _pair(I.ACCESSORY_SUMP_BOLT_XY)),
+                                       I.REAR_CASTING_BOLT_CLEARANCE),
+                     source="families datums accessory_sump_bolt_xy")
+    lands = [
+        Port(f"oil_cooler_{flow.lower()}", Frame((I.X_ACCESSORY_BACK - projection, y, z), _AFT, _UP), kind="fluid",
+             size=diameter, source="spec COOLER_LANDS (reconstructed casing study)")
+        for flow, ((y, z), diameter, projection) in I.REBUILT_COOLER_LANDS.items()
+    ]
+    return Part.build("o320_d2j_accessory_housing", ports=[case_face, *pads, vacuum, tach, sump_face, *lands],
+                      part_number="21A21533-05")
 
 
 def installed_housing() -> Part:
@@ -173,22 +200,85 @@ def register_shift(index: int) -> tuple[float, float]:
     return (y - old_y, z - old_z)
 
 
+def _pair(points) -> list[tuple[float, float]]:
+    """Mirror +Y bolt points to both sides, in the order families.lycoming_parallel_valve.sump_interface.pair uses."""
+    return [(a, side * b) for a, b in points for side in (1, -1)]
+
+
+def oil_sump() -> Part:
+    """The LW-10828 sump in its own coordinates (world, when seated under the crankcase as built).
+
+    It publishes its top rail twice (the crankcase bolts and the accessory housing bolts share one plane), the
+    bottom carburetor pad and the four intake pipe connections, one per cylinder.
+    """
+    top = I.SUMP_FLANGE_Z - I.REAR_CASTING_GASKET
+    rails = [
+        Port(name, Frame((0.0, 0.0, top), _UP, _FWD), kind="flange",
+             bolts=BoltPattern(tuple(_pair(points)), I.REAR_CASTING_BOLT_CLEARANCE), source="families datums")
+        for name, points in (("rail_case", I.SUMP_CASE_BOLT_XY), ("rail_accessory", I.ACCESSORY_SUMP_BOLT_XY))
+    ]
+    carb = Port("carb_pad", Frame((S.carb_x, 0.0, S.sump_low_z), _DOWN, _FWD), kind="pad",
+                bolts=BoltPattern(tuple((dx, -dy) for dx, dy in CARB_STUD_OFFSETS_XY), CARB_STUD_D, thread="5/16-18"),
+                source="PC-O-320-D2J Fig. 14 item 5 (31C-15 studs)")
+    intakes = []
+    for n, station in I.CYLINDERS.items():
+        dx, dz, length = SUMP_INTAKE_OUTLETS[(n - 1) // 2]
+        side = station.bank_sign
+        origin = (I.X_CRANKCASE_REAR + dx, side * (S.sump_flange_thickness + SUMP_INTAKE_SIDE_Y + length),
+                  I.SUMP_FLANGE_Z + dz)
+        intakes.append(Port(f"intake_cyl_{n}", Frame(origin, (0.0, float(side), 0.0), _FWD), kind="fluid",
+                            size=S.intake_hose_od, source="78914 intake connection (reconstructed)"))
+    return Part.build("o320_d2j_oil_sump", ports=[*rails, carb, *intakes], part_number="LW-10828")
+
+
+def installed_sump() -> Part:
+    """The sump seated on the crankcase rail through the LW-13353 gasket."""
+    return oil_sump().attached("rail_case", crankcase().port("sump_rail"), gap=I.REAR_CASTING_GASKET)
+
+
+def sump_flange_z() -> float:
+    """World Z of the crankcase sump rail (the gasket's upper face)."""
+    return crankcase().port("sump_rail").frame.origin[2]
+
+
+def carb_pad() -> Port:
+    """The sump's carburetor pad, in world coordinates: +Z points down, out of the sump."""
+    return installed_sump().port("carb_pad")
+
+
+def intake_outlet(cylinder: int) -> Vec3:
+    """End of the sump's 78914 intake connection for `cylinder` (1 to 4), world mm."""
+    return installed_sump().port(f"intake_cyl_{cylinder}").frame.origin
+
+
+def oil_cooler_land(flow: str) -> Port:
+    """`Supply` or `Return` oil cooler land on the seated housing, world coordinates (+Z aft)."""
+    return installed_housing().port(f"oil_cooler_{flow.lower()}")
+
+
 def harness_stay_foot(tag: str) -> Vec3:
     """Foot point of a lower harness stay on the crankcase (`R_lower` or `L_lower`), world mm."""
     return crankcase().anchor(f"harness_stay_{tag}").point
 
 
 __all__ = [
+    "CARB_STUD_OFFSETS_XY",
     "MAGNETO_PAD_STANDOFF",
     "PilotParams",
     "accessory_housing",
+    "carb_pad",
     "crankcase",
     "harness_stay_foot",
     "installed_housing",
+    "installed_sump",
+    "intake_outlet",
     "magneto_mounts_yzc",
     "magneto_pad",
     "magneto_pad_x",
+    "oil_cooler_land",
+    "oil_sump",
     "params",
     "port_params",
     "register_shift",
+    "sump_flange_z",
 ]

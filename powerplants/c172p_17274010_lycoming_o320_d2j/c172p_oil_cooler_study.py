@@ -12,13 +12,9 @@ from cad import model
 from cad.build123d import memo
 
 from core import castings as C
-from engines.lycoming_o320_d2j import interfaces as D2J
-from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import (
-    COOLER_TEE_BRANCH,
-    COOLER_TEE_DIRECTION,
-    oil_cooler_lower_tee,
-    oil_cooler_port,
-)
+from engines.lycoming_o320_d2j import ports as D2J_PORTS
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_ports as CP
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import oil_cooler_lower_tee
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import _adel_clamp, _an8_nut, FIRESLEEVE_ORANGE, FITTING_BLUE
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_PLUMBING as PL
 from powerplants.geometry import styled, sweep
@@ -100,12 +96,12 @@ def cooler_routes(refits: tuple[tuple[str, tuple[float, ...]], ...] = ()) -> tup
             clock, standoff, inlet_handle, outlet_handle, *offsets = by_flow[flow]
             changes = zip(offsets[0::3], offsets[1::3], offsets[2::3], strict=True)
             interior = tuple(tuple(bd.Vector(p) + bd.Vector(delta)) for p, delta in zip(interior, changes, strict=True))
-        yz, _, projection = D2J.REBUILT_COOLER_LANDS[flow]
-        seat = bd.Vector(D2J.X_ACCESSORY_BACK - projection, *yz)
+        seat = bd.Vector(D2J_PORTS.oil_cooler_land(flow).frame.origin)
         axis = bd.Vector(0, -cos(clock), sin(clock))
         start = seat + _COOLER_DIRECTION * standoff + axis * _ELBOW_LEG
-        direction, branch = (_COOLER_DIRECTION, 22.0) if flow == "Supply" else (COOLER_TEE_DIRECTION, COOLER_TEE_BRANCH)
-        end = oil_cooler_port(flow) + direction * branch
+        # The cooler end is the 8406R's published hose port (c172p_ports.py): the fitting's branch along its +Z.
+        direction = bd.Vector(*CP.cooler_port(flow).frame.z_axis)
+        end = bd.Vector(*CP.cooler_hose_end(flow))
         curve = bd.Edge.make_bezier(start, start + inlet_handle * axis, *interior,
                                     end + outlet_handle * direction, end)
         routes.append(CoolerRoute(flow, pn, seat, axis, standoff, direction, curve))
