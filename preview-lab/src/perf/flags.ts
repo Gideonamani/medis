@@ -35,13 +35,15 @@ export interface RenderFlags {
   damp: number | null;
   /** Draw-call batching: parts that differ only in colour are drawn together. */
   batch: boolean;
+  /** Ask the driver for each new shader's log, so a shader that fails says why. Off: it stalls the page. */
+  shaderlog: boolean;
   /** Preset in effect ('next', 'legacy', 'desktop'), explicit or chosen by default. */
   preset: string;
   /** Raw list of the flags that were set, for result records. */
   setKeys: string[];
 }
 
-const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', 'still', 'tier', 'damp', 'batch'] as const;
+const KNOWN_KEYS = ['q', 'bench', 'aa', 'dpr', 'env', 'envi', 'glass', 'prec', 'still', 'tier', 'damp', 'batch', 'shaderlog'] as const;
 
 /**
  * Presets (issue #29). Defaults since the 2026-12-10 phone sign-off: touch devices get `next`,
@@ -91,6 +93,7 @@ export function parseRenderFlags(hash: string, isTouch = false): RenderFlags {
     tier: p.get('tier') === 'stable' ? 'stable' : null,
     damp: p.get('damp') !== null && Number.isFinite(Number(p.get('damp'))) && Number(p.get('damp')) > 0 ? Math.min(1000, Number(p.get('damp'))) : null,
     batch: parseBool(p.get('batch')) ?? false,
+    shaderlog: parseBool(p.get('shaderlog')) ?? false,
     preset: presetName,
     setKeys: KNOWN_KEYS.filter((k) => explicit.has(k)).map((k) => `${k}=${explicit.get(k)}`),
   };

@@ -168,8 +168,9 @@ export class SceneManager {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.localClippingEnabled = true;
-    // Asking for each new shader's log makes the driver finish it there and then.
-    this.renderer.debug.checkShaderErrors = false;
+    // Asking for each new shader's log makes the driver finish it there and then. Add
+    // `?shaderlog=1` to the address to turn it back on when a shader fails to build.
+    this.renderer.debug.checkShaderErrors = this.flags.shaderlog;
 
     const canvas = this.renderer.domElement;
     canvas.style.width = '100%';

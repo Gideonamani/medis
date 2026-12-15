@@ -80,6 +80,9 @@ jobs:
       # Needs the models, so it cannot run with the other tests above.
       - name: Check the Arcade questions against the published model
         working-directory: preview-lab
+        env:
+          # The models were just fetched, so a missing one must fail here, not skip.
+          MEDIS_REQUIRE_MODELS: '1'
         run: node --test tests/arcade-model.test.mjs
 
       - name: Build static Preview Lab distribution
