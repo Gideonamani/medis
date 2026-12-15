@@ -18,7 +18,7 @@ export const CAMERA_VIEWS: Array<{ id: PresetViewId; label: string }> = [
 export const VIZ_MODES: Array<{ id: VisualizationMode; label: string }> = [
   { id: 'solid', label: 'Solid' },
   { id: 'xray', label: 'X-ray' },
-  { id: 'wireframe', label: 'Wireframe' },
+  { id: 'lines', label: 'Lines' },
 ];
 
 const row = (action: string, icon: string, title: string, note = '', value = '') => `
