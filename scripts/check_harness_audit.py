@@ -316,8 +316,11 @@ def main(argv: list[str] | None = None) -> int:
     c = data["counts"]
     print(f"{report.engine}: {c['pass']} pass, {c['fail']} fail, {c['known_fail']} known in "
           f"{time.monotonic() - t:.0f} s")
-    print("PASS" if not report.failures else f"FAIL: {len(report.failures)} finding(s)")
-    return 1 if report.failures else 0
+    if report.passed:
+        print("PASS")
+    else:
+        print(f"FAIL: {len(report.failures)} finding(s), {len(report.stale_known)} stale known failure(s)")
+    return 0 if report.passed else 1
 
 
 if __name__ == "__main__":

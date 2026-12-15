@@ -85,6 +85,7 @@ class HarnessAuditTest(unittest.TestCase):
         self.assertEqual([f.status for f in r.findings], ["known_fail", "pass"])
         self.assertEqual([k.issue for k in r.stale_known], ["#116"])
         self.assertFalse(r.failures)
+        self.assertFalse(r.passed)  # a fixed known failure still on the list fails the audit
 
 
 if __name__ == "__main__":

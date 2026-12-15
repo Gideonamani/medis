@@ -143,6 +143,11 @@ class Report:
     stale_known: list[KnownFailure] = field(default_factory=list)
 
     @property
+    def passed(self) -> bool:
+        """No unexpected failure, and every known failure still fails: a fixed one must come off the list."""
+        return not self.failures and not self.stale_known
+
+    @property
     def failures(self) -> list[Finding]:
         return [f for f in self.findings if f.status == "fail"]
 
@@ -155,7 +160,7 @@ class Report:
             "schema": "medis.harness-audit/v1",
             "engine": self.engine,
             "limits": asdict(self.limits),
-            "passed": not self.failures,
+            "passed": self.passed,
             "counts": {s: sum(f.status == s for f in self.findings) for s in ("pass", "fail", "known_fail")},
             "findings": [f.to_dict() for f in self.findings],
             "stale_known_failures": [asdict(k) for k in self.stale_known],
