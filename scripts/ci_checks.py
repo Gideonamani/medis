@@ -104,6 +104,12 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
           "cad",
           timeout=2400, shard="d2j-full-assembly"),
+    # One harness audit for every engine (issue #116): each lead against the others, the engine, the installation and
+    # the exhaust, its bend radius and its stations. Known failures are listed in the script and may only shrink.
+    Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
+                                "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="harness-audit"),
+    Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
+                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit"),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2"),
     Check("c172p-cowl-shape", (PY, "scripts/check_c172p_cowl_shape.py", "--out", "{out}/c172p_cowl_shape"), "cad", shard="c172p-part2"),
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
