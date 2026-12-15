@@ -58,7 +58,7 @@ The O-320-D2J is the pilot (plan item 9). `engines/lycoming_o320_d2j/ports.py` p
 
 | Part | Ports and anchors | Who reads them |
 |---|---|---|
-| `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); port `sump_rail` (the sump flange, case bolts); anchors `harness_stay_R_lower`, `harness_stay_L_lower` | accessory housing (seats on the face); sump; lower harness clips |
+| `o320_d2j_crankcase` | port `accessory_face` (rear face, accessory housing bolt circle); port `sump_rail` (the sump flange, case bolts); anchors `harness_rail_clamp_R`, `harness_rail_clamp_L` | accessory housing (seats on the face); sump; the lower leads' rail clamps |
 | `o320_d2j_accessory_housing` (21A21533-05) | port `case_face`; ports `magneto_pad_left`, `magneto_pad_right` (two studs on an 86 mm circle); `vacuum_pad`, `tach_drive`; `sump_face` (its lower face, in the sump flange plane); `oil_cooler_supply`, `oil_cooler_return` (the two cooler lands) | magnetos, harness lead start points, the ignition pickup; vacuum pump and tach cable; sump; housing casting's cooler lands, cooler hose routes |
 | `o320_d2j_oil_sump` (LW-10828) | ports `rail_case`, `rail_accessory` (top rail, through the LW-13353 gasket); `carb_pad`; `intake_cyl_1` to `intake_cyl_4` | the sump's own bolt ears, the carburetor, the intake pipes, `check_o320_sump_interface.py` |
 

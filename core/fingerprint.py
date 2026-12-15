@@ -178,3 +178,52 @@ def markdown(report: ChangeReport, *, title: str = "Change report", baseline: st
             more = f" and {len(labels) - limit} more" if len(labels) > limit else ""
             lines += ["", f"**{name}:** {shown}{more}"]
     return "\n".join(lines) + "\n"
+
+
+# ---- harness stations: has a stored route been made against the stations as they are now? (issue #116) ----
+
+STATION_LENGTH_TOL = 0.05  # mm: a station origin or slot that moved further than this makes its routes stale
+STATION_ANGLE_TOL = 0.1  # degrees: same for a turned tangent or normal
+
+
+@dataclass
+class StationDrift:
+    name: str
+    what: str  # "moved", "turned", "slots", "added", "removed"
+    amount: float  # mm or degrees
+
+    def __str__(self) -> str:
+        if self.what in ("added", "removed"):
+            return f"{self.name} {self.what}"
+        unit = "deg" if self.what == "turned" else "mm"
+        return f"{self.name} {self.what} {self.amount:.2f} {unit}"
+
+
+def _deg(a, b) -> float:
+    d = max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))))
+    return math.degrees(math.acos(d))
+
+
+def compare_stations(old: dict[str, dict], new: dict[str, dict], *, length_tol: float = STATION_LENGTH_TOL,
+                     angle_tol: float = STATION_ANGLE_TOL) -> list[StationDrift]:
+    """How the harness stations differ between two records (``core.routing.harness.stations_record``).
+
+    An empty list means a route stored with ``old`` is still fresh for the engine as built now."""
+    out = [StationDrift(n, "removed", 0.0) for n in sorted(set(old) - set(new))]
+    out += [StationDrift(n, "added", 0.0) for n in sorted(set(new) - set(old))]
+    for name in sorted(set(old) & set(new)):
+        a, b = old[name], new[name]
+        moved = math.dist(a["origin"], b["origin"])
+        if moved > length_tol:
+            out.append(StationDrift(name, "moved", moved))
+        turned = max(_deg(a["tangent"], b["tangent"]), _deg(a["normal"], b["normal"]))
+        if turned > angle_tol:
+            out.append(StationDrift(name, "turned", turned))
+        sa, sb = a.get("slots", {}), b.get("slots", {})
+        if set(sa) != set(sb):
+            out.append(StationDrift(name, "slots", math.inf))
+        else:
+            d = max((abs(sa[k] - sb[k]) for k in sa), default=0.0)
+            if d > length_tol:
+                out.append(StationDrift(name, "slots", d))
+    return out

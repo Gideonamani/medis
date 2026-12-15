@@ -1,33 +1,18 @@
 #!/usr/bin/env python3
-"""Route the O-320-D2J ignition leads through the C172P (17274010) engine bay with the MEDIS passage router (#70).
+"""Shared passage-router helpers from the first O-320-D2J ignition harness study in the C172P bay (#70, #40).
 
-The leads follow the standard Lycoming wiring diagram (60297-30 Fig. 5-1; 60294-7 Fig. 4-7): each magneto's
-upper leads stay on its own bank and its lower leads cross behind the magnetos to the other bank. The upper
-leads reach the upper plugs through the MS35489-18 grommet in each rear vertical baffle (#40): both leads of a bank
-run straight through it and fan out either side (`harness_routes.passage_points`). `--explore-baffles` leaves the
-rear baffles out of the grid and reports where free routes cross the sheets.
-
-Method (`core/routing/passage.py`): the installation's surfaces, harness excluded, are sampled into a voxel
-clearance grid. Each lead is routed in turn with A*, from the magneto tower (leaving aft, straight) to the
-plug terminal (upper: along the plug axis; lower: level into the 90 degree terminal elbow). Each routed lead
-is then added to the grid as an obstacle, so the next lead keeps clear of it. The voxel path is straightened
-into waypoints, which `engines/lycoming_o320_d2j/harness_routes.py` stores. The exact OCCT checks
-(`scripts/check_c172p_part2_plumbing_exhaust.py`) are the judge.
-
-Usage:
-  python scripts/check_c172p_story_paths.py --parts-cache /path/inst.pkl          # once, writes the parts cache
-  python scripts/study_c172p_ignition_harness.py --parts-cache /path/inst.pkl --work /path/work --json routes.json
+That study routed each lead in one search from magneto tower to plug and stored the waypoints in world coordinates.
+Since issue #116 the harness is routed from hardware station to hardware station, with the bends checked, by
+`scripts/route_d2j_harness.py`, and its spans live in `engines/lycoming_o320_d2j/harness_spans.py`. What stays here
+are the helpers other studies still use: surface sampling, the clearance grid, tubes round routed lines, one-line
+routing with fixed end legs (`scripts/study_c172p_drain_ka12.py`), and `lead_ports` (`scripts/check_d2j_ignition.py`).
 """
 
 from __future__ import annotations
 
-import argparse
-import json
-import math
 from pathlib import Path
 import pickle
 import sys
-import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -232,157 +217,3 @@ def clip_sites(samples: Path, grid_path: Path, min_clear: float = 4.8, reach: fl
                     if m >= min_clear:
                         best.append((round(float(dist), 1), n, round(float(s)), c.round(1).tolist(), f.round(1).tolist(), round(m, 1)))
             print(half, "upper" if upper else "lower", sorted(best)[:6], flush=True)
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--parts-cache", type=Path, required=True)
-    ap.add_argument("--work", type=Path, required=True, help="directory for the samples and grids")
-    ap.add_argument("--json", type=Path, required=True)
-    ap.add_argument("--order", default="1L,3L,2L,4L,1U,3U,2U,4U")
-    ap.add_argument("--explore-baffles", action="store_true",
-                    help="route the upper leads in one leg with the rear baffles left out, and report where each "
-                    "crosses its sheet (how harness_routes.PASSAGES were chosen)")
-    ap.add_argument("--clips", action="store_true", help="list clip stations for the stored routes and stop")
-    ap.add_argument("--heat-margin", type=float, default=0.0,
-                    help="extra clearance (mm) around the exhaust risers and muffler, on top of the search margin "
-                    "(#15: AC 43.13-1B para 8-18f, leads as far from the exhaust as possible)")
-    ap.add_argument("--heat-exempt", type=float, default=30.0,
-                    help="no heat margin within this distance (mm) of a routed lead's plug tip; full margin from "
-                    "heat-exempt + heat-margin out")
-    ap.add_argument("--keep-others", action="store_true",
-                    help="keep the stored routes of the leads not in --order as obstacles (re-route some leads only)")
-    a = ap.parse_args()
-    from engines.lycoming_o320_d2j import harness_routes as HR
-
-    if a.clips:
-        clip_sites(a.work / "samples.npz", a.work / "grid.npz")
-        return 0
-
-    a.work.mkdir(parents=True, exist_ok=True)
-    t0 = time.time()
-    samples = a.work / "samples.npz"
-    grid_path = a.work / ("grid_no_rear_baffles.npz" if a.explore_baffles else "grid.npz")
-    if not samples.exists():
-        sample_surfaces(a.parts_cache, samples)
-        print(f"sampled surfaces in {time.time() - t0:.0f} s", flush=True)
-    if not grid_path.exists():
-        make_grid(samples, grid_path, skip=REAR_BAFFLES if a.explore_baffles else ())
-        print(f"grid in {time.time() - t0:.0f} s", flush=True)
-    grid, near, labels = load_grid(grid_path)
-    if a.heat_margin:
-        hot = np.array([any(k in x for k in EXHAUST) for x in labels] + [False])  # near == -1 -> last entry
-        mask = hot[near]
-        # No margin at the plug tips of the leads being routed: a lower plug sits beside its riser, so the full
-        # margin would close the plug itself. It ramps up from heat_exempt mm out to the full margin.
-        cells = grid.origin + np.argwhere(mask) * grid.h
-        tips = np.array([lead_ports(int(t[0]), t[1] == "U")[1].tip for t in a.order.split(",")], float)
-        d_tip = np.min(np.linalg.norm(cells[:, None, :] - tips[None, :, :], axis=2), axis=1)
-        cut = np.clip(d_tip - a.heat_exempt, 0.0, a.heat_margin)
-        grid.clearance[mask] = np.maximum(grid.clearance[mask] - cut, 0.0)
-        print(f"heat margin {a.heat_margin} mm around {int(hot.sum())} exhaust parts, none within "
-              f"{a.heat_exempt} mm of a plug tip", flush=True)
-    if a.keep_others:
-        from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as acc
-
-        routed = {(int(t[0]), t[1] == "U") for t in a.order.split(",")}
-        for n, up, wire in acc.harness_lead_routes():
-            if (n, up) not in routed:
-                add_tube(grid, [np.array(tuple(wire @ (k / 80))) for k in range(81)], HR.LEAD_OD / 2)
-    base = Grid(grid.origin, grid.h, grid.shape, None, grid.clearance.copy())
-    polylines, fixed = {}, {}
-    od = HR.LEAD_OD
-    out = {}
-    tags = a.order.split(",")
-    ports = {t: lead_ports(int(t[0]), t[1] == "U") for t in tags}
-    legs = {t: fixed_legs(p[0], p[1], HR.TOWER_LEAD_OUT, p[2]) for t, p in ports.items()}
-    runs, clip_runs = {}, {}
-    clipped = {cyl: tag for tag, (cyl, _) in HR.ROCKER_CLIPS.items()}  # upper lead of the cylinder -> clip tag
-    if not a.explore_baffles:
-        for t in tags:
-            if t[1] == "U":
-                runs[t] = tuple(np.asarray(tuple(v), float) for v in HR.passage_points(int(t[0])))
-                legs[t].extend(zip(runs[t][:-1], runs[t][1:]))
-                if int(t[0]) in clipped:
-                    # the top clip on the rocker cover screw: a straight run through the loop, entered from the
-                    # grommet side
-                    ent, ext = HR.clip_points(clipped[int(t[0])], HR.passage_points(int(t[0]))[-1])
-                    clip_runs[t] = (np.asarray(tuple(ent), float), np.asarray(tuple(ext), float))
-                    legs[t].append(clip_runs[t])
-    for tag in tags:
-        number, upper = int(tag[0]), tag[1] == "U"
-        name = f"cyl_{number}_{'upper' if upper else 'lower'}"
-        start, end, straight_end = ports[tag]
-        others = [seg for t, ls in legs.items() if t != tag for seg in ls]
-        if tag in runs:
-            oa, ia, i_f, of = runs[tag]
-            # leg 1: tower -> the aft fan point oa, then in to ia; straight through the grommet to i_f;
-            # leg 2: out to the forward fan point of, then -> plug
-            p1, m1, c1 = route_lead(grid, start, Port(tuple(ia), tuple((oa - ia) / np.linalg.norm(oa - ia))), od,
-                                    HR.TOWER_LEAD_OUT, float(np.linalg.norm(oa - ia)), others)
-            if tag in clip_runs:
-                # leg 2 ends at the clip's entry, leg 3 runs from its exit to the plug
-                ce, cx = clip_runs[tag]
-                u = (cx - ce) / np.linalg.norm(cx - ce)
-                p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))),
-                                        Port(tuple(ce), tuple(-u)), od, float(np.linalg.norm(of - i_f)), HR.CLIP_LEAD_OUT, others)
-                # from the clip on, the fixed curve of HR.clip_leg (the router has no bend radius); it starts at
-                # the entry's lead-out point, which ends leg 2
-                if p2 is not None:
-                    import build123d as bd
-
-                    a_pt = np.asarray(end.tip, float) + np.asarray(end.axis, float) * straight_end
-                    leg3 = HR.clip_leg(clipped[number], bd.Vector(*i_f), bd.Vector(*a_pt), bd.Vector(*end.tip))
-                    p2 = list(p2[:-1]) + [np.asarray(tuple(v), float) for v in leg3[1:]]
-            else:
-                p2, m2, c2 = route_lead(grid, Port(tuple(i_f), tuple((of - i_f) / np.linalg.norm(of - i_f))), end,
-                                        od, float(np.linalg.norm(of - i_f)), straight_end, others)
-            pts, m, clear = (None, None, None) if p1 is None or p2 is None else (p1 + p2, min(m1, m2), min(c1, c2))
-        else:
-            pts, m, clear = route_lead(grid, start, end, od, HR.TOWER_LEAD_OUT, straight_end, others)
-        if pts is None:
-            print(f"{name}: no route", flush=True)
-            out[name] = None
-            continue
-        cross = None
-        if upper and a.explore_baffles:
-            bank = -1 if number in (1, 3) else 1
-            bx = BAFFLE_X[bank]
-            for p, q in zip(pts, pts[1:]):
-                if (p[0] - bx) * (q[0] - bx) <= 0 and abs(q[0] - p[0]) > 1e-6:
-                    t = (bx - p[0]) / (q[0] - p[0])
-                    cross = (p + t * (q - p)).round(1).tolist()
-                    break
-        add_tube(grid, pts, od / 2)
-        polylines[name] = [np.asarray(p, float) for p in pts]
-        # indices that must stay: tower tip and lead-out end, the pass-through run, the plug lead-in, the tip
-        f = {0, 1, len(pts) - 2, len(pts) - 1}
-        for v in runs.get(tag, ()):
-            f.add(int(np.argmin([np.linalg.norm(np.asarray(p) - v) for p in pts])))
-        if tag in clip_runs:
-            # the clip leg is fixed from the entry's lead-out point on (HR.clip_leg)
-            ce = clip_runs[tag][0]
-            k = int(np.argmin([np.linalg.norm(np.asarray(p) - ce) for p in pts]))
-            f.update(range(k - 1, len(pts)))
-        fixed[name] = sorted(f)
-        length = float(sum(np.linalg.norm(q - p) for p, q in zip(pts, pts[1:])))
-        out[name] = {"margin": m, "length": round(length), "grid_clearance": round(clear - od / 2, 1),
-                     "waypoints": [np.round(p, 1).tolist() for p in pts], "baffle_crossing": cross}
-        print(f"{name}: margin {m}, {length:.0f} mm, clearance {clear - od / 2:.1f}, "
-              f"{len(pts)} pts, crossing {cross}, {time.time() - t0:.0f} s", flush=True)
-        a.json.write_text(json.dumps(out, indent=1) + "\n")
-    for name, pts in finalize(base, polylines, fixed, od).items():
-        length = float(sum(np.linalg.norm(q - p) for p, q in zip(pts, pts[1:])))
-        out[name]["waypoints"] = [np.round(p, 1).tolist() for p in pts]
-        out[name]["length"] = round(length)
-        if f"{name[4]}U" in clip_runs and name.endswith("upper"):
-            # the ROUTES entry stops before the clip leg, which HR.route_points adds back
-            leg = 2 + (HR.CLIP_CURVE_STEPS - 1) + 2
-            out[name]["routes_entry"] = out[name]["waypoints"][:-leg] + out[name]["waypoints"][-2:]
-        print(f"final {name}: {len(pts)} pts, {length:.0f} mm", flush=True)
-    a.json.write_text(json.dumps(out, indent=1) + "\n")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

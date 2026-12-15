@@ -1,20 +1,24 @@
-"""O-320-D2J ignition harness: lead routes and terminal constants (#70).
+"""O-320-D2J ignition harness: lead routes and terminal constants (#70, #116).
 
 Topology: the standard Lycoming wiring diagram (60297-30 Fig. 5-1, `documented`; same as 60294-7 Fig. 4-7).
 Each magneto's upper leads stay on its own bank; its lower leads cross behind the magnetos to the other bank
 (`engine.ignition_pickup`). Harness: Slick M4002 = M2513 left + M2512 right for the O-320-D2J (Champion L-1318H
 p. 5-32; PC-O-320-D2J Fig. 21 items 7-8), 5 mm Slick ignition wire (L-1318H §0.3).
 
-Waypoints: `derived` by `scripts/study_c172p_ignition_harness.py` (MEDIS passage router) in the C172P
-(17274010) engine bay, the D2J's only installation in this repository. The real leads are flexible and are
-clipped where the line drawing in the 01P19762-1-43 attaching bag says (PC-O-320-D2J Fig. 21); that drawing
-is not available, so clip stations are `reconstructed`. Each route is magneto tower -> plug terminal (upper)
-or -> lower terminal-elbow corner (lower), world mm.
+Routes (issue #116): each lead runs clamp to clamp through its hardware stations (`harness_stations.py`), straight
+through each one for `RUNS[kind]`, and from one station to the next along a span that `scripts/route_d2j_harness.py`
+found in the C172P (17274010) engine bay, the D2J's only installation in this repository (`derived`). The spans are
+stored relative to their two stations (`harness_spans.py`, written by that script), so a lead follows its stations
+when an engine part moves; the harness audit says when a station has moved since the spans were made. The lower
+leads of one bank share a trunk between the rear crossover clamp and their rail clamp, side by side in the clamps'
+slots (`TRUNKS`). Every corner is an arc of exactly `BEND_R` (`core.routing.harness.fillet`), the curve the router
+checked. The real leads are flexible and are clipped where the line drawing in the 01P19762-1-43 attaching bag says
+(PC-O-320-D2J Fig. 21); that drawing is not available, so the stations are `reconstructed`.
 """
 
 from __future__ import annotations
 
-from engines.lycoming_o320_d2j import interfaces as I, ports as P
+from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
 LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
@@ -24,7 +28,7 @@ ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
 ELBOW_LEAD_IN = 24.0  # straight lead into the lower elbow, mm (`illustrative`)
 ELBOW_OD = 7.0  # lower terminal elbow OD, mm (`illustrative`)
 # Direction the lead leaves each lower terminal elbow, degrees from +X toward +Y in the horizontal plane.
-# `derived`: the clearest of 16 directions at each plug in the C172P bay (study script, `elbow_directions`);
+# `derived`: the clearest of 16 directions at each plug in the C172P bay (the 2026-12-08 router study);
 # each is inboard, under the case, where the lower leads run.
 ELBOW_AXIS_DEG = {1: 135.0, 2: 270.0, 3: 45.0, 4: 292.5}
 
@@ -35,43 +39,6 @@ def elbow_axis(number: int) -> tuple[float, float, float]:
     a = math.radians(ELBOW_AXIS_DEG[number])
     return (math.cos(a), math.sin(a), 0.0)
 BEND_R = S.harness_bend_r  # centreline bend radius of the swept leads (spec.py, `illustrative`)
-
-# (cylinder, upper) -> waypoints from scripts/study_c172p_ignition_harness.py (2026-12-08, 2 mm grid, 4 mm search
-# margin, straightened at 1.5 mm), after the live tower lead-out. (4, False) was re-routed on 2026-12-09 (#15) with the other
-# leads kept as obstacles and a heat margin around the risers and muffler (`--heat-margin 25`, none within 30 mm of
-# the plug tip). The margin's size is `illustrative`: AC 43.13-1B Chg 1 para 8-18f (p. 8-15) asks only that leads
-# run "as far away from the exhaust manifold as possible". The old route passed 4.4 mm over the bend of riser 4.
-# The four upper leads were re-routed on 2026-12-11 (#40) through the MS35489-18 grommets in the rear baffles
-# (`passage_points`), with the lower leads kept as obstacles and the same heat margin.
-# (2, False) and (3, False) were moved by hand on 2026-12-14: (2, False) went through the crankcase's rear flange
-# (x -506 to -495, out to y 158 at z -72) and now rises over it to z -46, between the flange and the LH rear baffle,
-# and comes back down to its L_lower clip; (3, False) cut the lower right J-9613-49 isolator plate and now runs 8 mm
-# higher past it. Both keep at least 4 mm from every other part in the C172P bay.
-# (3, True) and (4, True) also run through their top clips on the rocker cover (`ROCKER_CLIPS`, 2026-12-12): their
-# entries here stop at the grommet's forward fan point and the plug lead-in, and `route_points` adds the clip run
-# and the curve from the clip to the plug (`clip_leg`). The router (`--order 3U,4U --keep-others`) ran the
-# grommet-to-clip leg straight, so no waypoint was added there.
-# The (2, False) hop over the crankcase's rear flange, from the crankcase rear face (x -506) forward: aft of the LH
-# rear baffle, over the flange top at z -46, and down past the L_lower clip. Measured from the face so it moves with it.
-_LEAD_2L_FLANGE_HOP = tuple(
-    (I.X_CRANKCASE_REAR + dx, y, z)
-    for dx, y, z in ((-24.0, 150.0, -54.0), (2.0, 153.0, -46.0), (18.0, 154.0, -52.0), (34.0, 152.0, -74.0),
-                     (46.0, 152.0, -78.0))
-)
-
-# Fixed waypoints after the two live socket points. 1U and 3U swapped their rear-bay legs on 2026-12-15 when the
-# plate outlets went into firing order (1U now leaves the outboard top socket, 3U the inboard one); 3U passes under
-# 1U on the way to the RH grommet.
-ROUTES: dict[tuple[int, bool], tuple[tuple[float, float, float], ...]] = {
-    (1, True): ((-660.0, -134.0, 50.0), (-616.0, -170.0, 78.0), (-512.0, -174.0, 98.0), (-473.6, -198.0, 139.0), (-461.6, -198.0, 135.7), (-452.0, -198.0, 135.7), (-440.0, -198.0, 139.0), (-180.0, -305.8, 148.2), (-180.0, -297.8, 119.3)),
-    (1, False): ((-660.0, -4.0, -96.0), (-548.0, -128.0, -96.0), (-480.0, -196.0, -96.0), (-448.0, -224.0, -128.0), (-204.0, -228.0, -128.0), (-197.0, -234.9, -134.1), (-180.0, -251.9, -134.1)),
-    (2, True): ((-660.0, 132.0, 50.0), (-556.0, 216.0, 150.0), (-531.6, 215.0, 149.0), (-519.6, 215.0, 145.7), (-510.0, 215.0, 145.7), (-498.0, 215.0, 149.0), (-238.0, 305.8, 148.2), (-238.0, 297.8, 119.3)),
-    (2, False): ((-644.0, 32.0, -24.0), (-588.0, 88.0, -72.0), *_LEAD_2L_FLANGE_HOP, (-388.0, 204.0, -136.0), (-238.0, 227.9, -134.1), (-238.0, 251.9, -134.1)),
-    (3, True): ((-656.0, -90.0, 50.0), (-652.0, -90.0, 54.0), (-648.0, -94.0, 58.0), (-516.0, -174.0, 82.0), (-473.6, -198.0, 125.0), (-461.6, -198.0, 128.3), (-452.0, -198.0, 128.3), (-440.0, -198.0, 125.0), (-361.2, -305.8, 148.2), (-361.2, -297.8, 119.3)),
-    (3, False): ((-640.0, -56.0, -60.0), (-608.0, -88.0, -86.0), (-496.0, -200.0, -88.0), (-452.0, -208.0, -136.0), (-348.0, -232.0, -136.0), (-344.2, -234.9, -134.1), (-361.2, -251.9, -134.1)),
-    (4, True): ((-656.0, 136.0, 70.0), (-588.0, 204.0, 130.0), (-568.0, 216.0, 130.0), (-531.6, 215.0, 135.0), (-519.6, 215.0, 138.3), (-510.0, 215.0, 138.3), (-498.0, 215.0, 135.0), (-419.2, 305.8, 148.2), (-419.2, 297.8, 119.3)),
-    (4, False): ((-672.0, 36.0, -88.0), (-524.0, 184.0, -92.0), (-520.0, 196.0, -104.0), (-428.0, 216.0, -116.0), (-410.0, 229.7, -134.1), (-419.2, 251.9, -134.1)),
-}
 
 # Top clips on the rocker covers (#56 follow-up, 2026-12-12). PC-O-320-D2J Fig. 21 (p. 41) lists the
 # 01P19762-1-43 attaching bag: 4 x LW-16266-25-25 one-wire clips, 3 x LW-14060 two-wire, 1 x LW-16266-25-50
@@ -104,7 +71,7 @@ def rocker_clip(tag: str):
     """
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
     from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
-    from engines.lycoming_o320_d2j import interfaces as I, ports as P
+    from engines.lycoming_o320_d2j import interfaces as I
     import build123d as bd
 
     cyl, hole_index = ROCKER_CLIPS[tag]
@@ -119,12 +86,6 @@ def rocker_clip(tag: str):
     return hole, out, up, along, centre
 
 
-CLIP_CURVE = (45.0, 70.0)  # control lengths of the clip-to-plug curve: along the clip, up the plug axis, mm
-CLIP_CURVE_STEPS = 8  # waypoints the curve is sampled into (`derived`: at least 7.8 mm centreline clearance on the
-# 2 mm grid of scripts/study_c172p_ignition_harness.py; the router has no bend radius, and its straight shortcut
-# from the clip met the plug lead-in at about 150 degrees)
-
-
 def clip_points(tag: str, entry_from=None):
     """(entry, exit) of the lead's straight run through a top clip.
 
@@ -137,48 +98,6 @@ def clip_points(tag: str, entry_from=None):
     return a, b
 
 
-def clip_leg(tag: str, entry_from, approach, tip):
-    """Points of an upper lead from its top clip to the plug tip.
-
-    The clip's straight run with CLIP_LEAD_OUT more each side, then a cubic curve that leaves the clip along its
-    loop, rises over the plug and comes down the plug's lead-in from `approach` to `tip`.
-    """
-    e, x = clip_points(tag, entry_from)
-    d = (x - e).normalized()
-    axis = (approach - tip).normalized()
-    xo = x + d * CLIP_LEAD_OUT
-    b = (xo, xo + d * CLIP_CURVE[0], approach + axis * CLIP_CURVE[1], approach)
-    curve = []
-    for k in range(1, CLIP_CURVE_STEPS):
-        t = k / CLIP_CURVE_STEPS
-        curve.append(b[0] * (1 - t) ** 3 + b[1] * (3 * (1 - t) ** 2 * t) + b[2] * (3 * (1 - t) * t ** 2) + b[3] * t ** 3)
-    return [e - d * CLIP_LEAD_OUT, xo, *curve, approach, tip]
-
-
-def route_points(number: int, upper: bool):
-    """Waypoints of one lead as build123d vectors: ROUTES, with the top clip's run and curve where it has one."""
-    import build123d as bd
-
-    pickup = bd.Vector(*P.socket_center(number, upper))
-    pts = [pickup, pickup - bd.Vector(TOWER_LEAD_OUT, 0, 0)]
-    pts.extend(bd.Vector(*p) for p in ROUTES[(number, upper)])
-    tag = next((t for t, (cyl, _) in ROCKER_CLIPS.items() if upper and cyl == number), None)
-    if tag is None:
-        return pts
-    return pts[:-2] + clip_leg(tag, pts[-3], pts[-2], pts[-1])
-
-
-# The lower clips are one-wire clips on stays to the crankcase: tag -> ((cylinder, upper), point on the lead,
-# foot point on the crankcase half). `derived`: the point of the lead nearest its crankcase half whose stay keeps
-# clear of everything else on the 2 mm grid (scripts/study_c172p_ignition_harness.py --clips). The bag holds no
-# stay, so these are stand-ins until the line drawing names their screws (`unresolved`).
-# PR #18 moved the L_lower foot 4.9 mm on the former casting; it is projected from the PR #18 position to the
-# rebuilt Type 1 case (dossier 05).
-CLIPS = {
-    "R_lower": ((1, False), (-511.9, -164.1, -96.0), (-506.0, -160.6, -97.7)),
-    "L_lower": ((2, False), (-479.3, 152.0, -72.0), (-491.5056, 143.8971, -84.4227)),
-}
-
 # Each bank's two upper leads enter the plenum through the MS35489-18 grommet in its C172P rear vertical baffle
 # (0555309-1 RH, 0555211-9 LH; issue #40). (x of the sheet's aft face, y, z) of the grommet centre, world mm.
 # x: c172p_housing_datums BAFFLE_RH_AFT_X / BAFFLE_LH_AFT_X less the 1.6 mm sheet. y, z: the grommet centres of
@@ -190,22 +109,203 @@ SHEET_T = 1.6
 GROMMET_ID = 15.875  # MS35489-18, 5/8 in (C172P spec ms35489_18_id, `documented`)
 LEAD_PITCH = 7.4  # the two leads through one grommet, one above the other, mm (`derived`: OD + 1.2, 1.15 mm to the ID)
 GROMMET_STRAIGHT = 4.0  # straight lead each side of the sheet, past the grommet's 2 mm flange, mm (`illustrative`)
-PASSAGE_STRAIGHT = 16.0  # where the two leads have fanned out each side of the sheet, mm from it (`illustrative`)
-FAN_PITCH = 14.0  # lead spacing at PASSAGE_STRAIGHT, mm (`illustrative`: room for the router's 2 mm grid)
 
 
-def passage_points(number: int):
-    """Points of an upper lead's run through its bank's grommet: aft fan, aft straight, forward straight, forward fan.
+# ---- clamp-to-clamp routes (issue #116, sections 2 and 3) ----
 
-    Both leads run straight and LEAD_PITCH apart through the grommet, and fan out to FAN_PITCH apart
-    PASSAGE_STRAIGHT mm either side of the sheet. The front cylinder's lead (1 or 2) runs above the rear one's.
+CLAMP_RUN = 8.0  # straight lead each side of a clamp's centre, past its 9.5 mm cushion, mm (`illustrative`)
+GROMMET_RUN = SHEET_T / 2 + GROMMET_STRAIGHT  # straight lead each side of the grommet's centre, mm
+# Straight lead through each kind of station: (before its centre, after it), mm, in the direction the lead runs.
+RUNS = {
+    "socket": (0.0, TOWER_LEAD_OUT),
+    "clamp": (CLAMP_RUN, CLAMP_RUN),
+    "grommet": (GROMMET_RUN, GROMMET_RUN),
+    "clip": (CLIP_RUN, CLIP_RUN),
+    "terminal": (PLUG_LEAD_IN, 0.0),
+    "elbow": (ELBOW_LEAD_IN, 0.0),
+}
+# Trunks: leads that share both stations of a span run side by side in their slots (issue #116, section 2).
+TRUNKS = {
+    "RH_lower": {"leads": ("1L", "3L"), "from": "rear_crossover_clamp", "to": "rail_clamp_R"},
+    "LH_lower": {"leads": ("2L", "4L"), "from": "rear_crossover_clamp", "to": "rail_clamp_L"},
+}
+# A trunk's centreline bends at BEND_R plus half the slot pitch, so its leads, whose bends run concentric with it
+# (`lead_path`), bend at BEND_R or more on the inside; and 2 mm more for the legs the leads lose where their slot
+# offsets turn along the trunk.
+TRUNK_BEND_R = BEND_R + LEAD_PITCH / 2 + 2.0
+EXHAUST_GAP = 25.0  # lead surface to exhaust, outside the plug zone, mm (`illustrative`; AC 43.13-1B 8-18f: "as far
+# away from the exhaust manifold as possible"); the harness audit's limit
+HOT_EXEMPT = 55.0  # radius of a lead's own plug zone, where it has to be near its cylinder's exhaust, mm (audit's)
+
+# Set by scripts/route_d2j_harness.py while it routes, so route_points can read spans not yet written.
+ROUTE_DATA_OVERRIDE = None
+
+
+def route_data() -> dict:
+    if ROUTE_DATA_OVERRIDE is not None:
+        return ROUTE_DATA_OVERRIDE
+    from engines.lycoming_o320_d2j import harness_spans
+
+    return harness_spans.ROUTES
+
+
+def _np(v):
+    import numpy as np
+
+    return np.asarray(tuple(v), float)
+
+
+def station_runs(number: int, upper: bool) -> list[tuple]:
+    """(start, end) of the lead's straight run through each of its stations, in route order, world mm."""
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    t = HS.tag(number, upper)
+    out = []
+    for st in HS.lead_stations(number, upper):
+        before, after = RUNS[st.kind]
+        a, b = st.run(t, before, after)
+        out.append((_np(a), _np(b)))
+    return out
+
+
+def span_ends(number: int, upper: bool) -> list[tuple]:
+    """(start, end) SpanEnds of each span of a lead: where it leaves one station's run and reaches the next's."""
+    from core.routing.harness import SpanEnd
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    stations = HS.lead_stations(number, upper)
+    runs = station_runs(number, upper)
+    return [(SpanEnd(tuple(runs[k][1]), sa.tangent), SpanEnd(tuple(runs[k + 1][0]), sb.tangent))
+            for k, (sa, sb) in enumerate(zip(stations, stations[1:]))]
+
+
+def trunk_name(a, b, lead: str) -> str | None:
+    """The trunk `lead` runs in between stations `a` and `b`, if any."""
+    for name, t in TRUNKS.items():
+        if lead in t["leads"] and (a.name, b.name) == (t["from"], t["to"]):
+            return name
+    return None
+
+
+def _trunk_stations(name: str):
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    t = TRUNKS[name]
+    first = t["leads"][0]
+    sts = HS.lead_stations(int(first[0]), first[1] == "U")
+    names = [s.name for s in sts]
+    return sts[names.index(t["from"])], sts[names.index(t["to"])]
+
+
+def trunk_ends(name: str):
+    """(start, end) SpanEnds of a trunk's centreline: the middle of its leads' slots at each end."""
+    from core.routing.harness import SpanEnd
+    import numpy as np
+
+    a, b = _trunk_stations(name)
+    leads = TRUNKS[name]["leads"]
+    ra, rb = RUNS[a.kind][1], RUNS[b.kind][0]
+    pa = np.mean([_np(a.run(t, 0.0, ra)[1]) for t in leads], axis=0)
+    pb = np.mean([_np(b.run(t, rb, 0.0)[0]) for t in leads], axis=0)
+    return SpanEnd(tuple(pa), a.tangent), SpanEnd(tuple(pb), b.tangent)
+
+
+def trunk_offsets(name: str, lead: str):
+    """A trunk lead's offset from the centreline at the trunk's two ends (vectors, mm)."""
+    import numpy as np
+
+    a, b = _trunk_stations(name)
+    leads = TRUNKS[name]["leads"]
+    ca = np.mean([_np(a.slot(t)) for t in leads], axis=0)
+    cb = np.mean([_np(b.slot(t)) for t in leads], axis=0)
+    return _np(a.slot(lead)) - ca, _np(b.slot(lead)) - cb
+
+
+def trunk_points(name: str) -> list:
+    from core.routing.harness import span_points
+
+    d = route_data()["trunks"][name]
+    s, e = trunk_ends(name)
+    return span_points(s, e, d["lead_out"], d["lead_in"], d["points"])
+
+
+def lead_path(number: int, upper: bool) -> tuple[list, list[float]]:
+    """The lead's polyline as numpy points, station runs joined by the stored spans and trunks, and the bend radius
+    at each point: BEND_R, except on a trunk, where the lead's corners run concentric with the trunk's."""
+    import numpy as np
+
+    from core.routing.harness import offset_lead, offset_radii, span_points
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    t = HS.tag(number, upper)
+    runs = station_runs(number, upper)
+    ends = span_ends(number, upper)
+    spans = route_data()["leads"][t]
+    pts, radii = [runs[0][0], runs[0][1]], [BEND_R, BEND_R]
+    for k, span in enumerate(spans):
+        if "trunk" in span:
+            oa, ob = trunk_offsets(span["trunk"], t)
+            trunk = trunk_points(span["trunk"])
+            seg = offset_lead(trunk, oa, ob)
+            rad = offset_radii(trunk, seg, TRUNK_BEND_R)
+        else:
+            seg = span_points(ends[k][0], ends[k][1], span["lead_out"], span["lead_in"], span["points"])
+            rad = [BEND_R] * len(seg)
+        pts.extend(seg[1:-1])
+        radii.extend(rad[1:-1])
+        pts.extend(runs[k + 1])
+        radii.extend([BEND_R] * len(runs[k + 1]))
+    out, out_r = [pts[0]], [radii[0]]
+    for q, r in zip(pts[1:], radii[1:]):
+        if np.linalg.norm(q - out[-1]) > 1e-6:
+            out.append(q)
+            out_r.append(r)
+    return out, out_r
+
+
+def lead_polyline(number: int, upper: bool) -> list:
+    """The lead's polyline as numpy points (`lead_path` without the radii)."""
+    return lead_path(number, upper)[0]
+
+
+def lead_fillet(number: int, upper: bool):
+    """The lead's centreline rounded: BEND_R, concentric with its trunk's bends on a trunk
+    (`core.routing.harness.Fillet`).
+
+    Where a twist of the slot offsets along a trunk leaves a lead leg a little short for two concentric bends, those
+    two bends are made smaller to fit, never below BEND_R.
     """
+    from core.routing.harness import fillet
+
+    pts, radii = lead_path(number, upper)
+    radii = list(radii)
+    f = fillet(pts, radii)
+    for _ in range(6):
+        if f.feasible:
+            break
+        changed = False
+        for sf in f.shortfalls:
+            for i in (sf.leg, sf.leg + 1):
+                if 0 < i < len(pts) - 1 and radii[i] > BEND_R:
+                    radii[i] = max(BEND_R, radii[i] * sf.have / sf.need - 0.01)
+                    changed = True
+        if not changed:
+            break
+        f = fillet(pts, radii)
+    return f
+
+
+def route_points(number: int, upper: bool):
+    """Corner points of one lead as build123d vectors, magneto socket to plug terminal or elbow corner."""
     import build123d as bd
 
-    bank = -1 if number in (1, 3) else 1
-    x, y, z = PASSAGES[bank]
-    up = 1 if number in (1, 2) else -1
-    near, far = up * LEAD_PITCH / 2, up * FAN_PITCH / 2
-    fwd = x + SHEET_T
-    return (bd.Vector(x - PASSAGE_STRAIGHT, y, z + far), bd.Vector(x - GROMMET_STRAIGHT, y, z + near),
-            bd.Vector(fwd + GROMMET_STRAIGHT, y, z + near), bd.Vector(fwd + PASSAGE_STRAIGHT, y, z + far))
+    return [bd.Vector(*map(float, q)) for q in lead_polyline(number, upper)]
+
+
+def stale_stations() -> list:
+    """Stations that moved, turned or changed slots since the stored spans were made (`core.fingerprint`)."""
+    from core.fingerprint import compare_stations
+    from core.routing.harness import stations_record
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    return compare_stations(route_data()["stations"], stations_record(HS.harness_stations().values()))

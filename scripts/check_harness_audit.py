@@ -55,8 +55,8 @@ def _vec(v) -> tuple[float, float, float]:
 # --- O-320-D2J in the C172P (17274010) bay -------------------------------------------------------------------------
 
 # The plug terminal zone, where a lead meets its hot cylinder head and no exhaust limit applies: within this distance
-# of the plug terminal (`derived`: the router's heat margin in scripts/study_c172p_ignition_harness.py ramps from
-# 30 mm out of the tip to its full 25 mm at 55 mm).
+# of the plug terminal (`derived`: the 2026-12-09 router study's heat margin ramped from 30 mm out of the tip to its
+# full 25 mm at 55 mm; `harness_routes.HOT_EXEMPT` is the same zone for scripts/route_d2j_harness.py).
 D2J_HOT_EXEMPT = 55.0
 D2J_EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffler_Cabin_Heat_Shroud", "0554006-1_",
                "Exhaust_", "Tailpipe")
@@ -71,36 +71,17 @@ D2J_ALLOWANCES = (
               "a lead leaves its magneto outlet through the socket bore, 0.5 mm round the lead"),
     Allowance("Harness_lead_cyl_*", "Slick_4371_*_harness_plate", 0.4,
               "the harness plate's outlet holes clear each lead by 0.5 mm"),
-    Allowance("Harness_lead_cyl_*", "Support_*_Harness_loop_clamp_cushion", 0.4,
-              "cushion bore is OD + 1 mm: 0.5 mm round the lead it holds"),
-    Allowance("Harness_lead_cyl_*_lower", "Support_*_lower_bracket_stay", 0.4,
-              "the lower clip's stay carries the cushion that holds the lead"),
+    Allowance("Harness_lead_cyl_*_upper", "Support_*_top_Harness_loop_clamp_cushion", 0.4,
+              "top clip cushion bore is OD + 1 mm: 0.5 mm round the lead it holds"),
+    Allowance("Harness_lead_cyl_*_lower", "Support_*_Harness_clamp_cushion", 0.1,
+              "a lower clamp's cushion bore is OD + 0.4 mm: 0.2 mm round each lead it holds"),
+    Allowance("Harness_lead_cyl_*_lower", "Support_*_clamp_stay", 0.4,
+              "a lower clamp's stay starts on the cushion round the leads it holds"),
 )
 
-# Findings on main when the audit came in (2026-12-15, main 91b75b5). Each is fixed by the #116 work that follows;
-# the audit fails the moment one is fixed and still listed here, so the list only shrinks.
-_116 = "https://github.com/Gideonamani/medis/issues/116"
-_112 = "https://github.com/Gideonamani/medis/issues/112"
-D2J_KNOWN: tuple[KnownFailure, ...] = (
-    KnownFailure("bend", "Harness_lead_cyl_*", _116,
-                 "frozen waypoints are filleted at BEND_R but the fillets shrink on short legs (1.2 to 9.9 mm radii)"),
-    KnownFailure("continuity", "Harness_lead_cyl_*_lower @ rear_crossover_clamp", _116,
-                 "the lower leads do not run through the crossover clamp yet (routed clamp to clamp in section 3)"),
-    KnownFailure("continuity", "Harness_lead_cyl_*_lower @ rail_clamp_*", _116,
-                 "the lower leads do not run through the rail clamps yet (routed clamp to clamp in section 3)"),
-    KnownFailure("continuity", "Harness_lead_cyl_2_lower @ lower clip L_lower", _116,
-                 "2L passes 4.7 mm from the left lower clip it is meant to sit in"),
-    KnownFailure("lead-part", "Harness_lead_cyl_2_lower <-> Support_L_lower_Harness_loop_clamp_cushion", _116,
-                 "2L grazes the left lower cushion from outside, 0.03 mm"),
-    KnownFailure("lead-lead", "Harness_lead_cyl_1_lower <-> Harness_lead_cyl_3_lower", _112,
-                 "1L and 3L run 0.7 mm apart behind the magnetos, no shared clamp"),
-    KnownFailure("exhaust", "Harness_lead_cyl_4_lower <-> 1754008-1_Exhaust_Riser_Cyl4_LH_Aft", _116,
-                 "4L passes 24.7 mm from the cyl 4 aft riser"),
-    KnownFailure("lead-part", "Harness_lead_cyl_3_upper <-> Slick_4371_right_distributor_housing", _116,
-                 "3U leaves its outlet 0.36 mm from the right magneto's distributor housing"),
-    KnownFailure("lead-part", "Harness_lead_cyl_1_upper <-> 0551023-1_Engine_Mount_Truss", _116,
-                 "1U's rear-bay leg (swapped with 3U in PR #115) cuts the mount truss by 0.22 mm3"),
-)
+# Findings still open after the clamp-to-clamp routes (issue #116): none. The audit fails the moment one is fixed and
+# still listed here, so the list only shrinks.
+D2J_KNOWN: tuple[KnownFailure, ...] = ()
 
 
 def _d2j_leads():
@@ -126,11 +107,8 @@ def _d2j_leads():
         # Every station between the socket and the plug (engines/lycoming_o320_d2j/harness_stations.py), in this
         # lead's slot and along the direction it runs.
         t = HS.tag(number, upper)
-        via = [Station(st.name, _vec(bd.Vector(*st.slot(t))), st.tangent, tol=0.5)
+        via = [Station(st.name, _vec(bd.Vector(*st.slot(t))), st.tangent)
                for st in HS.lead_stations(number, upper)[1:-1]]
-        for tag, (key, on_lead, _) in HR.CLIPS.items():
-            if key == (number, upper):
-                via.append(Station(f"lower clip {tag}", tuple(on_lead), tol=1.0))
         leads.append(Lead(label, HR.LEAD_OD, sample_wire(wire, 1.0), start, end, tuple(via),
                           hot_exempt=(_vec(tip), D2J_HOT_EXEMPT),
                           solid=sweep(label, wire, HR.LEAD_OD, 0.0, "#202020")))
@@ -182,6 +160,22 @@ def _d2j_installation() -> dict[str, list]:
     }
 
 
+D2J_ZONE_R = 35.0  # leads converging on a clamp or grommet they share, within this of its centre, mm
+D2J_ZONE_GAP = 0.5  # gap between two leads there, mm (in the hardware itself they sit 1.2 mm apart)
+
+
+def _d2j_zones() -> list[SharedZone]:
+    """Each station that holds several leads (grommets, crossover and rail clamps) is a zone where they converge."""
+    from engines.lycoming_o320_d2j import harness_stations as HS
+
+    zones = []
+    for st in HS.harness_stations().values():
+        if len(st.slots) > 1:
+            members = frozenset(f"Harness_lead_cyl_{t[0]}_{'upper' if t[1] == 'U' else 'lower'}" for t in st.slots)
+            zones.append(SharedZone(st.name, st.origin, D2J_ZONE_R, members, D2J_ZONE_GAP))
+    return zones
+
+
 def audit_d2j(limits: Limits):
     from engines.lycoming_o320_d2j import harness_routes as HR
 
@@ -194,8 +188,10 @@ def audit_d2j(limits: Limits):
     parts = [(g, s.label or "unlabelled", s) for g, solids in groups.items() for s in solids
              if not any(k in (s.label or "") for k in D2J_EXHAUST)]
     print(f"Context: {len(parts)} parts, {len(hot)} exhaust parts", flush=True)
-    return audit("O-320-D2J (C172P 17274010)", leads, parts=parts, exhaust=hot, allowances=D2J_ALLOWANCES,
-                 known=D2J_KNOWN, limits=Limits(**{**limits.__dict__, "bend_r": HR.BEND_R}))
+    stale = [str(d) for d in HR.stale_stations()]
+    return audit("O-320-D2J (C172P 17274010)", leads, zones=_d2j_zones(), parts=parts, exhaust=hot,
+                 allowances=D2J_ALLOWANCES,
+                 known=D2J_KNOWN, limits=Limits(**{**limits.__dict__, "bend_r": HR.BEND_R}), stale=stale)
 
 
 # --- IO-320-B1A in the PA-30 nacelle (powerplants/firewall_forward.py) ----------------------------------------------
@@ -210,6 +206,8 @@ IO320_ALLOWANCES = (
               "two leads sit 0.3 mm inside each loop clamp's cushion bore"),
     Allowance("Harness_lead_cyl_*", "Support_*_bracket_stay", 0.4, "the loop clamp's stay holds the cushion"),
 )
+
+_116 = "https://github.com/Gideonamani/medis/issues/116"
 
 # Findings on main when the audit came in (2026-12-15, main 91b75b5): the PA-30 harness had no installation-wide
 # check before this audit. Each is fixed by the #116 work that follows; the list may only shrink.

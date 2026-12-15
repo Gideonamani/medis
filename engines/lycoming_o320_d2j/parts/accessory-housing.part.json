@@ -9,9 +9,9 @@
     "Lycoming O-320-D2J"
   ],
   "source": "engines.lycoming_o320_d2j.ports:accessory_housing",
-  "interface_hash": "sha256:98a856089d35f33e",
+  "interface_hash": "sha256:7d51632462efe2e5",
   "interfaces": {
-    "anchor:harness_crossover_clamp": "sha256:5c0a2dff6e808676",
+    "anchor:harness_crossover_clamp": "sha256:1fe4b8f7c6e1ce38",
     "port:case_face": "sha256:4425f05102da33f6",
     "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
     "port:magneto_pad_right": "sha256:436bb4ff3a4dd369",
@@ -58,9 +58,9 @@
     },
     {
       "version": "1.3.0",
-      "interface_hash": "sha256:98a856089d35f33e",
+      "interface_hash": "sha256:7d51632462efe2e5",
       "interfaces": {
-        "anchor:harness_crossover_clamp": "sha256:5c0a2dff6e808676",
+        "anchor:harness_crossover_clamp": "sha256:1fe4b8f7c6e1ce38",
         "port:case_face": "sha256:4425f05102da33f6",
         "port:magneto_pad_left": "sha256:7abc7834cc47f3d4",
         "port:magneto_pad_right": "sha256:436bb4ff3a4dd369",
@@ -73,7 +73,7 @@
     }
   ],
   "requires": {
-    "o320-d2j-crankcase": "^1"
+    "o320-d2j-crankcase": "^2"
   },
   "consumes": {
     "o320-d2j-crankcase": [

@@ -120,7 +120,7 @@ class Limits:
 
 @dataclass
 class Finding:
-    check: str  # lead-lead, lead-part, exhaust, bend, continuity
+    check: str  # lead-lead, lead-part, exhaust, bend, continuity, freshness
     subject: str  # "lead" or "lead <-> other"
     value: float
     limit: float
@@ -397,9 +397,15 @@ def apply_known(report: Report, known: Sequence[KnownFailure]) -> None:
 def audit(engine: str, leads: Sequence[Lead], *, zones: Iterable[SharedZone] = (),
           parts: Sequence[tuple[str, str, Any]] = (), exhaust: dict[str, np.ndarray] | None = None,
           allowances: Sequence[Allowance] = (), known: Sequence[KnownFailure] = (),
-          limits: Limits = Limits()) -> Report:
-    """Run every rule on `leads`: the centreline rules always, the exact ones where the leads carry solids."""
+          limits: Limits = Limits(), stale: Sequence[str] | None = None) -> Report:
+    """Run every rule on `leads`: the centreline rules always, the exact ones where the leads carry solids.
+
+    `stale` lists the stations that moved since the engine's stored routes were made (None: the engine stores no
+    routes relative to stations); each fails the freshness rule, because a route past a moved station was never
+    checked by the router."""
     report = Report(engine, limits)
+    if stale is not None:
+        report.findings.extend(freshness(stale))
     for lead in leads:
         report.findings.extend(continuity(lead))
         report.findings.append(bend(lead, limits))
@@ -411,6 +417,14 @@ def audit(engine: str, leads: Sequence[Lead], *, zones: Iterable[SharedZone] = (
             report.findings.extend(part_gaps(leads, parts, limits, allowances))
     apply_known(report, known)
     return report
+
+
+def freshness(stale: Sequence[str]) -> list[Finding]:
+    """One failure per station that moved since the routes were made, or one pass when none did."""
+    if not stale:
+        return [Finding("freshness", "stored routes", 0.0, 0.0, "pass", None, "every station where the router left it")]
+    return [Finding("freshness", str(s).split(" ")[0], math.nan, 0.0, "fail", None,
+                    f"{s} since the routes were made: run the engine's router again") for s in stale]
 
 
 def sample_wire(wire, spacing: float = 1.0) -> np.ndarray:

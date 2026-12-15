@@ -40,7 +40,7 @@ from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
 )
 from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
 from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly, oil_filter_bypass
-from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as I, ports as P
+from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS, interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import OIL_FILTER, S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
 from engines.lycoming_o320_d2j.subassemblies.oil_filler import build_oil_filler_and_dipstick as build_o320_oil_filler_and_dipstick
@@ -380,23 +380,37 @@ def build_oil_drainback_tubes() -> list[bd.Solid]:
     return parts
 
 
-def harness_lead_routes():
-    """(cylinder, upper, wire) for the eight D2J leads, magneto tower to plug terminal (#70).
+def _arc_wire(f) -> bd.Wire:
+    """A build123d wire of a `core.routing.harness.Fillet`: its lines and its arcs of exactly the bend radius."""
+    edges = []
+    for piece in f.pieces():
+        if piece[0] == "line":
+            edges.append(bd.Edge.make_line(bd.Vector(*piece[1]), bd.Vector(*piece[2])))
+        else:
+            edges.append(bd.Edge.make_three_point_arc(*(bd.Vector(*q) for q in piece[1:4])))
+    return bd.Wire(edges)
 
-    Waypoints from `engines/lycoming_o320_d2j/harness_routes.py` (standard Lycoming wiring diagram,
-    routed through the C172P bay), rounded into fixed-radius bends.
+
+def harness_lead_routes():
+    """(cylinder, upper, wire) for the eight D2J leads, magneto socket to plug terminal or elbow corner (#70, #116).
+
+    Each lead runs straight through its stations (`harness_stations.py`) and along its stored spans between them
+    (`harness_routes.lead_fillet`), every corner an arc of exactly `HR.BEND_R` (on a trunk, concentric with the trunk's
+    bend, so a little larger on its outside). If a station has moved so far that a
+    corner no longer takes that radius (the spans are stale: run `scripts/route_d2j_harness.py`), the corner is
+    rounded tighter so the build still works, and the harness audit fails on the bend and the stale stations.
     """
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
 
     out = []
-    for number, upper in sorted(HR.ROUTES, key=lambda k: (not k[1], k[0])):
-        pts = HR.route_points(number, upper)
-        if upper:
-            _, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1))
-            arrival = -approach
+    for number, upper in sorted(((n, u) for n in I.CYLINDERS for u in (True, False)), key=lambda k: (not k[1], k[0])):
+        f = HR.lead_fillet(number, upper)
+        if f.feasible:
+            wire = _arc_wire(f)
         else:
-            arrival = -bd.Vector(*HR.elbow_axis(number))
-        out.append((number, upper, _filleted_wire(pts, bd.Vector(-1, 0, 0), arrival, bend_r=HR.BEND_R)))
+            pts = HR.route_points(number, upper)
+            wire = _filleted_wire(pts, pts[1] - pts[0], pts[-1] - pts[-2], bend_r=HR.BEND_R)
+        out.append((number, upper, wire))
     return out
 
 
@@ -444,12 +458,48 @@ def rocker_clip_screw(tag: str) -> bd.Solid:
                   Palette.PLATED_BOLT_STEEL)
 
 
+CLAMP_LEN = 8.0  # clamp cushion length along the leads, mm (`illustrative`)
+CLAMP_STRAP_LEN = 6.0  # metal strap width round the cushion, mm (`illustrative`)
+CLAMP_WALL = 1.6  # cushion wall outside the outer leads, mm (`illustrative`)
+CLAMP_BORE_CLEAR = 0.4  # cushion bore over the lead OD, mm (`illustrative`)
+CLAMP_STAY_D = 5.0  # stay rod to the anchor foot, mm (`illustrative`)
+
+
+def harness_clamp(station) -> list[bd.Solid]:
+    """A multi-wire clamp (LW-16266-25-50, LW-14060) at a harness station: a rubber cushion with a bore at each
+    slot, a metal strap round it and a stay to its anchor foot on the engine part (`ports.harness_clamp_anchor`)."""
+    t, n, b = (bd.Vector(*v) for v in (station.tangent, station.normal, station.binormal))
+    c = bd.Vector(*station.origin)
+    offs = sorted(station.slots.values())
+    height = offs[-1] - offs[0] + HR.LEAD_OD + 2 * CLAMP_WALL
+    width = HR.LEAD_OD + 2 * CLAMP_WALL
+    mid = c + n * ((offs[0] + offs[-1]) / 2)
+    plane = bd.Plane(origin=mid, x_dir=t, z_dir=b)
+    cushion = plane * bd.Box(CLAMP_LEN, height, width)
+    for o in offs:
+        p = c + n * o
+        cushion = cushion - bd.Solid.make_cylinder((HR.LEAD_OD + CLAMP_BORE_CLEAR) / 2, CLAMP_LEN + 2,
+                                                   bd.Plane(origin=p - t * (CLAMP_LEN / 2 + 1), z_dir=t))
+    strap = (plane * bd.Box(CLAMP_STRAP_LEN, height + 1.6, width + 1.6)) - (plane * bd.Box(CLAMP_STRAP_LEN + 1, height, width))
+    name = station.name
+    anchor = P.harness_clamp_anchor("crossover" if name == "rear_crossover_clamp" else f"rail_{name[-1]}")
+    foot = bd.Vector(*anchor.point)
+    # The stay leaves the middle of the cushion's face toward the foot, between the slots, clear of the leads.
+    side = b if (foot - mid).dot(b) >= 0 else -b
+    start = mid + side * (width / 2)
+    stay = C.cyl_along(start, foot, CLAMP_STAY_D)
+    return [styled(cushion, f"Support_{name}_Harness_clamp_cushion", Palette.RUBBER_HOSE),
+            styled(strap, f"Support_{name}_Harness_clamp_strap", CLAMP_METAL),
+            styled(stay, f"Support_{name}_clamp_stay", Palette.MACHINED_ALUMINUM)]
+
+
 def harness_clips() -> list[bd.Solid]:
-    """One-wire clips (01P19762-1-43 bag, LW-16266-25-25), one per bank and level.
+    """The harness clips of the 01P19762-1-43 bag: two top clips (LW-16266-25-25) and the three lower clamps.
 
     The top clips bolt under a rocker cover screw of their bank's rear cylinder (`HR.ROCKER_CLIPS`): the strap's
     two ends form a flat tab under the STD-1874 screw, and the loop holds that cylinder's upper lead. The lower
-    clips ring their lead at `HR.CLIPS[tag]` with a stay to the crankcase's harness stay anchor (`ports.py`).
+    leads cross the engine in the four-wire rear crossover clamp on the accessory housing and run forward in a
+    two-wire rail clamp on each crankcase half (`harness_stations`, issue #116).
     """
     wires = {(n, up): w for n, up, w in harness_lead_routes()}
     parts = []
@@ -466,19 +516,8 @@ def harness_clips() -> list[bd.Solid]:
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
         parts.append(rocker_clip_screw(tag))
-    for tag, (lead, station, _) in HR.CLIPS.items():
-        foot = P.harness_stay_foot(tag)
-        c, t, cushion_id, cushion, strap = _clip_loop(wires[lead], bd.Vector(*station), tag)
-        parts.append(cushion)
-        parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
-        f = bd.Vector(*foot)
-        tn = t.normalized()
-        r = (f - c) - tn * (f - c).dot(tn)
-        r = r.normalized()
-        # The stay leaves the strap radially (square to the lead) and runs to the foot on the casting surface.
-        start = c + r * ((cushion_id + 5.0) / 2 - 0.4)
-        stay = C.cyl_along(start, f, 5.0)
-        parts.append(styled(stay, f"Support_{tag}_bracket_stay", Palette.MACHINED_ALUMINUM))
+    for station in (HS.rear_crossover_clamp(), HS.rail_clamp("R"), HS.rail_clamp("L")):
+        parts.extend(harness_clamp(station))
     return parts
 
 
@@ -518,8 +557,8 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
             level = "upper" if side > 0 else "lower"
             parts.append(styled(bnut_cyl.fuse(bnut_hex), f"Harness_bnut_cyl_{n}_{level}", Palette.MACHINED_STEEL))
 
-    # 4. Clips on stays to the crankcase. The upper leads pass the rear baffles through their MS35489-18
-    # grommets (C172P baffles, #40).
+    # 4. Top clips on the rocker covers, and the clamps the lower leads cross and run under the case in (#116).
+    # The upper leads pass the rear baffles through their MS35489-18 grommets (C172P baffles, #40).
     parts.extend(harness_clips())
 
     return parts
