@@ -14,7 +14,8 @@ adapters). The rules:
   2. **Lead and part.** No overlap and at least `Limits.part_gap` to every engine, accessory and installation part
      (exact `distance_to`), except the pairs an `Allowance` names, such as a lead in the clip that holds it.
   3. **Exhaust.** At least `Limits.exhaust_gap` from every exhaust part's surface, except within a lead's plug
-     terminal zone (`Lead.hot_exempt`), where a lead necessarily meets the hot cylinder head.
+     terminal zone (`Lead.hot_exempt`), where a lead necessarily meets the hot cylinder head. The exhaust is also a
+     part for rule 2 (`split_context`), so inside that zone it still may not touch a lead or come within `part_gap`.
   4. **Bend radius.** Nowhere tighter than `Limits.bend_r`, measured on the swept centreline itself, so a fillet
      that `_filleted_wire` had to shorten (short legs) is caught.
   5. **Continuity.** Each lead starts at its socket and ends at its terminal along the stations' tangents, and
@@ -22,7 +23,7 @@ adapters). The rules:
 
 A finding the engine expects to fail can be listed as a `KnownFailure` with its issue; it is then reported as
 `known_fail` and does not fail the audit, so the audit can run in CI while the fix is under way. A known failure
-that no longer fails is reported, so its entry can be removed.
+that no longer fails fails the audit until its entry is taken off the list, so the list only shrinks.
 
 The centreline rules (1 gap, 3, 4, 5) are numpy only and unit tested (`scripts/test_harness_audit.py`); the exact
 rules (1 overlap, 2) need build123d solids.
@@ -82,8 +83,9 @@ class Allowance:
     """A lead and part pair held to another gap than `Limits.part_gap`.
 
     Patterns use fnmatch on the labels. In `part`, `{n}` and `{level}` stand for the lead's own cylinder number and
-    level (from a label like `..._cyl_3_upper`), so an allowance can name a lead's own terminal or clip. A negative
-    `min_gap` lets the pair overlap: a lead ending inside its terminal."""
+    level (from a label like `..._cyl_3_upper`), and `{side}` for the cylinder assembly's plug side (`1` for an upper
+    plug, `-1` for a lower one), so an allowance can name a lead's own terminal or clip and no other cylinder's. A
+    negative `min_gap` lets the pair overlap: a lead ending inside its terminal."""
 
     lead: str
     part: str
@@ -94,7 +96,9 @@ class Allowance:
         if not fnmatchcase(lead_label, self.lead):
             return False
         m = re.search(r"cyl_(\d+)_(upper|lower)", lead_label)
-        part = self.part.format(n=m.group(1), level=m.group(2)) if m else self.part
+        part = self.part
+        if m:
+            part = part.format(n=m.group(1), level=m.group(2), side=1 if m.group(2) == "upper" else -1)
         return fnmatchcase(part_label, part)
 
 
@@ -232,6 +236,8 @@ def bend_radii(samples: np.ndarray, step: int = 1) -> np.ndarray:
 
 def bend(lead: Lead, limits: Limits) -> Finding:
     r = bend_radii(lead.samples)
+    if not len(r):  # a two-point wire is a straight line: there is no bend to measure
+        return Finding("bend", lead.label, math.inf, limits.bend_r, "pass", None, "fewer than 3 samples: no bend")
     i = int(np.argmin(r))
     ok = r[i] >= limits.bend_r - limits.bend_tol
     return Finding("bend", lead.label, float(r[i]), limits.bend_r, "pass" if ok else "fail",
@@ -428,3 +434,17 @@ def sample_surface(solid, step: float = 1.0, tolerance: float = 0.2) -> np.ndarr
 
     tris = mesh_from_shape(solid, tolerance)
     return _sample_triangles(tris, step) if len(tris) else np.zeros((0, 3))
+
+
+def split_context(groups: dict[str, Sequence[Any]], exhaust_keys: Sequence[str],
+                  step: float = 1.0) -> tuple[list[tuple[str, str, Any]], dict[str, np.ndarray]]:
+    """Turn `{group: [solids]}` into the `parts` and `exhaust` arguments of `audit`.
+
+    Every solid is a part, the exhaust included, so rule 2 (no overlap, `Limits.part_gap`) holds everywhere along a
+    lead. A solid whose label contains one of `exhaust_keys` is also sampled for rule 3, which lifts only the stricter
+    `exhaust_gap` inside a lead's plug terminal zone. Leaving the exhaust out of `parts` would let a lead cut straight
+    through a riser inside that zone, where neither rule would look."""
+    parts = [(group, s.label or "unlabelled", s) for group, solids in groups.items() for s in solids]
+    hot = {s.label: sample_surface(s, step) for solids in groups.values() for s in solids
+           if any(k in (s.label or "") for k in exhaust_keys)}
+    return parts, hot

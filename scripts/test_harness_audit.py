@@ -10,12 +10,18 @@ try:
     import scipy  # noqa: F401
 
     from core.routing.audit import (
-        KnownFailure, Lead, Limits, Report, SharedZone, Station, apply_known, bend_radii, continuity, exhaust_gaps,
-        lead_pair_gaps, Finding,
+        Allowance, Finding, KnownFailure, Lead, Limits, Report, SharedZone, Station, apply_known, audit, bend, bend_radii,
+        continuity, exhaust_gaps, lead_pair_gaps, split_context,
     )
     HAS_DEPS = True
 except ImportError:  # pragma: no cover
     HAS_DEPS = False
+
+try:
+    import build123d as bd
+    HAS_CAD = HAS_DEPS
+except ImportError:  # pragma: no cover
+    HAS_CAD = False
 
 
 def _line(a, b, step=1.0):
@@ -86,6 +92,74 @@ class HarnessAuditTest(unittest.TestCase):
         self.assertEqual([k.issue for k in r.stale_known], ["#116"])
         self.assertFalse(r.failures)
         self.assertFalse(r.passed)  # a fixed known failure still on the list fails the audit
+        self.assertIs(r.to_dict()["passed"], False)  # and the JSON the CI keeps says so too
+        self.assertEqual([k["issue"] for k in r.to_dict()["stale_known_failures"]], ["#116"])
+
+    def test_a_report_with_every_known_failure_still_failing_passes(self):
+        r = Report("x", Limits(), [Finding("lead-lead", "A <-> B", 0.1, 1.0, "fail")])
+        apply_known(r, [KnownFailure("lead-lead", "A <-> *", "#112", "touch")])
+        self.assertTrue(r.passed)
+        self.assertIs(r.to_dict()["passed"], True)
+
+    def test_an_allowance_names_only_the_leads_own_plug(self):
+        plug = Allowance("Harness_lead_cyl_*", "*REM38E_cyl_{n}_{level}_*", -1.0, "own plug")
+        insert = Allowance("Harness_lead_cyl_*", "Cylinder_{n}__spark_plug_insert_{side}_*", -1.0, "own insert")
+        upper3, lower3 = "Harness_lead_cyl_3_upper", "Harness_lead_cyl_3_lower"
+        self.assertTrue(plug.matches(upper3, "SparkPlug__REM38E_cyl_3_upper_terminal"))
+        self.assertFalse(plug.matches(upper3, "SparkPlug__REM38E_cyl_2_upper_terminal"))  # another cylinder's
+        self.assertFalse(plug.matches(upper3, "SparkPlug__REM38E_cyl_3_lower_shell"))  # the other plug of its own
+        self.assertTrue(insert.matches(upper3, "Cylinder_3__spark_plug_insert_1_66796"))
+        self.assertTrue(insert.matches(lower3, "Cylinder_3__spark_plug_insert_-1_66796"))
+        self.assertFalse(insert.matches(upper3, "Cylinder_3__spark_plug_insert_-1_66796"))
+        self.assertFalse(insert.matches(upper3, "Cylinder_4__spark_plug_insert_1_66796"))
+
+    def test_a_two_point_wire_has_no_bend(self):
+        short = _lead("A", np.array([[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]]))
+        f = bend(short, Limits())  # used to raise ValueError from argmin of an empty array
+        self.assertEqual(f.status, "pass")
+        self.assertTrue(math.isinf(f.value))
+        self.assertIsNone(f.to_dict()["value"])
+        self.assertIsNone(f.to_dict()["where"])
+
+
+@unittest.skipUnless(HAS_CAD, "build123d not installed")
+class ExhaustIsAlsoAPartTest(unittest.TestCase):
+    """A lead that cuts through a riser inside its plug terminal zone is still caught (rule 2 outside rule 3)."""
+
+    def _fixture(self):
+        lead = _lead("A", _line((0, 0, 0), (100, 0, 0)), od=5.0, hot=((100.0, 0.0, 0.0), 55.0))
+        lead.solid = bd.Pos(50, 0, 0) * bd.Box(100, 5, 5)
+        riser = bd.Pos(90, 0, 0) * bd.Box(10, 10, 10)  # across the lead, 10 mm from its end: inside the 55 mm zone
+        riser.label = "1754001-25_Exhaust_Riser_Cyl1"
+        return lead, riser
+
+    def test_split_context_keeps_the_exhaust_in_parts_and_samples_it(self):
+        lead, riser = self._fixture()
+        other = bd.Pos(0, 50, 0) * bd.Box(5, 5, 5)
+        other.label = "Bracket"
+        parts, hot = split_context({"installation": [riser, other]}, ("_Exhaust_Riser_",))
+        self.assertEqual([label for _, label, _ in parts], [riser.label, "Bracket"])
+        self.assertEqual(list(hot), [riser.label])
+        self.assertGreater(len(hot[riser.label]), 0)
+
+    def test_overlap_inside_the_terminal_zone_fails_the_part_rule(self):
+        lead, riser = self._fixture()
+        parts, hot = split_context({"installation": [riser]}, ("_Exhaust_Riser_",))
+        report = audit("fixture", [lead], parts=parts, exhaust=hot)
+        found = [f for f in report.failures if f.check == "lead-part"]
+        self.assertEqual([f.subject for f in found], [f"A <-> {riser.label}"])
+        self.assertIn("overlaps", found[0].note)
+        # the 25 mm exhaust margin is lifted inside the zone, so only the part rule can see this
+        self.assertFalse([f for f in report.findings if f.check == "exhaust" and f.status == "fail"])
+        self.assertFalse(report.passed)
+
+    def test_a_clear_riser_passes_both_rules(self):
+        lead, riser = self._fixture()
+        riser = bd.Pos(90, 80, 0) * bd.Box(10, 10, 10)  # 77 mm off the lead: clear of part_gap and exhaust_gap
+        riser.label = "1754001-25_Exhaust_Riser_Cyl1"
+        parts, hot = split_context({"installation": [riser]}, ("_Exhaust_Riser_",))
+        report = audit("fixture", [lead], parts=parts, exhaust=hot)
+        self.assertEqual(report.failures, [])
 
 
 if __name__ == "__main__":
