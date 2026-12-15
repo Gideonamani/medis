@@ -58,7 +58,7 @@ export const ARCADE_PARTS: ArcadePart[] = [
   {
     id: 'magnetos',
     name: 'Magnetos',
-    match: /^Slick_4251_/,
+    match: /^Slick_(?:4251|4371)_/,
     question: 'Which parts make the spark without using the battery?',
     job: 'Two of them make the spark for the spark plugs, so ignition is doubled.',
     hint: 'At the back of the engine, near the firewall.',

@@ -73,7 +73,7 @@ The cooler hoses run from one part's ports to the other's: `o320_d2j` `oil_coole
 the 8406R's `supply` / `return`. `scripts/test_port_rollout.py` checks that every port above reproduces today's model
 and that each pair mates (the sump and the cooler sit off their faces by the gasket and the spacer gap).
 
-The consumers read the pads through `ports.magneto_mounts_yzc()`, `magneto_pad_x()` and `register_shift()`, so no
+The consumers read the pads through `ports.magneto_mounts_yzc()`, `magneto_pad_x()` and `socket_center()`, so no
 file outside `interfaces.py` and `ports.py` copies the magneto coordinates any more (`scripts/test_port_pilot.py`
 checks that).
 

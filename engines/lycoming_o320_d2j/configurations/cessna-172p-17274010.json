@@ -22,8 +22,8 @@
   ],
   "effectivity": "The engine the repository installs in the Cessna 172P powerplant (powerplants/c172p_17274010_lycoming_o320_d2j). Both magneto stations carry impulse couplings on the O-320-D2J. Cessna 172P Section 11A, which assigns the magnetos, has not been read. Verify the specific airframe and configuration.",
   "stations": {
-    "magneto_left": {"variant_id": "champion:4251", "release": null, "placement": "unverified"},
-    "magneto_right": {"variant_id": "champion:4251", "release": null, "placement": "unverified"},
+    "magneto_left": {"variant_id": "champion:4371", "release": null, "placement": "unverified"},
+    "magneto_right": {"variant_id": "champion:4371", "release": null, "placement": "unverified"},
     "oil_filter": {"variant_id": "champion:CH48111-1", "release": null, "placement": "unverified"}
   },
   "installation_parts": [
@@ -38,8 +38,8 @@
   },
   "fit_review": {
     "model": "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py",
-    "entrypoint": "build_dual_slick_4251",
-    "evidence": "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
+    "entrypoint": "build_dual_slick_4371",
+    "evidence": "engines/lycoming_o320_d2j/research/06_slick_4371.md",
     "placement_status": "static_cad_draft"
   }
 }

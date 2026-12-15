@@ -66,7 +66,7 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("sump_gasket", r"^LW-13353_Oil_sump_gasket$", 1, "LW-13353 20-bolt sump gasket"),
     BomRule("carburetor", r"^10-5217_updraft_air_body$", 1, "10-5217 MA-4SPA updraft carb"),
     BomRule("carb_gasket", r"^66224_Carburetor_gasket$", 1, "66224 carb gasket"),
-    BomRule("magnetos", r"^Slick_4251_(left|right)_distributor_housing$", 2, "Dual Slick 4251 magnetos"),
+    BomRule("magnetos", r"^Slick_4371_(left|right)_distributor_housing$", 2, "Dual Slick 4371 magnetos"),
     BomRule("alternator_frames", r"^C172P_28V_alternator_(drive|rear)_end_casting$", 2, "ALX-8403 front/rear castings"),
     BomRule("alternator_fan_pulley_belt", r"^C172P_(28V_alternator_external_cooling_fan|28V_alternator_v_belt_pulley_study|alternator_belt)$", 3, "Fan, pulley & V-belt"),
     BomRule("oil_filler_dipstick", r"^(56C23075_Oil_filler_tube|72059_Oil_filler_gasket|74065_Oil_gage_seal|LW-14798_Oil_level_gage)$", 4, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
@@ -104,7 +104,7 @@ def o320_subsystem(name: str) -> str:
         return "sump"
     if low.startswith(("10-5217", "66224")):
         return "carburetor"
-    if low.startswith("slick_4251"):
+    if low.startswith("slick_4371"):
         return "magneto"
     if low.startswith("c172p_28v_alternator"):
         return "alternator"
@@ -230,7 +230,7 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
     ),
     JunctionZone(
         "5. Standalone Harness Clamps, Oil Filler & Rear Acc Housing",
-        "Lower harness stays on the crankcase, 56C23075 oil filler, oil filter, Slick 4251s (top clips are on the rear rocker covers)",
+        "Lower harness stays on the crankcase, 56C23075 oil filler, oil filter, Slick 4371s (top clips are on the rear rocker covers)",
         center_mm=(-505.0, 60.0, 45.0),
         radius_mm=210.0,
         camera="148:24",

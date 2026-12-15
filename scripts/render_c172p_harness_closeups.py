@@ -38,7 +38,7 @@ NEIGHBOURS = {
     "breather": r"(0500118-167_Crankcase_Breather_Tube|S1495-12_Crankcase_Breather_Hose|MS21919DG12_Breather_Clamp)",
     "fresh_scat": r"S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT",
 }
-CONTEXT = r"(Crankcase_(Left|Right)_Half|Cylinder_[1-4]__|Slick_4251_.*(housing|main_frame|cover)|REM38E|Shock_Mount|Mount__|drain_tube)"
+CONTEXT = r"(Crankcase_(Left|Right)_Half|Cylinder_[1-4]__|Slick_4371_.*(housing|main_frame|cover)|REM38E|Shock_Mount|Mount__|drain_tube)"
 REAR_BAFFLES = r"Rear|8406R"
 LEAD_COLOR = "#ff6d00"
 

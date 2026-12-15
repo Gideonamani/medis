@@ -24,14 +24,14 @@ sys.path.insert(0, str(REPO))
 # Parts that sit on or carry a magneto pad. Every one of them must change, and nothing else may.
 EXPECTED = (
     r"^AccHousing__21A21533-05_Accessory_housing_casting$",  # the casting's magneto bores
-    r"^Slick_4251_left_main_frame$",  # both magnetos sit on their pads
-    r"^Slick_4251_right_main_frame$",
+    r"^Slick_4371_left_main_frame$",  # both magnetos sit on their pads
+    r"^Slick_4371_right_main_frame$",
     r"^Harness_lead_cyl_\d_(upper|lower)$",  # all eight leads start at a magneto tower
 )
 # Parts that may change because a lead moved: the loop clamps that hold the leads, and the lower stays that reach from
 # the crankcase anchor (which stays put) to the clamp. The rest of each magneto moves with its frame.
 FOLLOWERS = (
-    r"^Slick_4251_(left|right)_",
+    r"^Slick_4371_(left|right)_",
     r"^Support_[LR]_(top|lower)_Harness_loop_clamp_(strap|cushion)$",
     r"^Support_[LR]_lower_bracket_stay$",
     r"^Harness_",

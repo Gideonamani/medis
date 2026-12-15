@@ -196,7 +196,7 @@ def classify_explode_group(name: str) -> str:
         return "carb"
     if low.startswith(("lw-10828", "78914", "70484", "lw-12545", "std-111", "std-551", "31c-15")):
         return "sump"
-    if low.startswith("slick_4251"):
+    if low.startswith("slick_4371"):
         return "mags"
     if low.startswith("c172p_"):
         return "alt"
@@ -770,7 +770,7 @@ def _semantic_material_name(cid: str) -> str | None:
         return "Rocker gasket · oxide red"
     if "nitrided_barrel" in low or "barrel" in low:
         return "Cylinder barrels · black nitrided steel"
-    if any(k in low for k in ("harness_", "belt", "seal", "slick_4251", "magneto", "hose", "rubber", "boot")):
+    if any(k in low for k in ("harness_", "belt", "seal", "slick_4371", "magneto", "hose", "rubber", "boot")):
         return "Ignition jacket and belt · graphite"
     if any(k in low for k in ("bolt", "screw", "stud", "fastener", "_nut", "nut_", "washer", "clamp", "b_nut")):
         return "Accessory hardware · zinc-plated steel"
@@ -821,7 +821,7 @@ def _contract_group_for(name: str) -> str:
         return "sump"
     if low.startswith("acchousing__") or "breather" in low:
         return "accessory-housing"
-    if low.startswith(("slick_4251", "harness_", "support_")):
+    if low.startswith(("slick_4371", "harness_", "support_")):
         return "ignition"
     if low.startswith(("10-5217", "66224", "69603_", "lw-15592_", "d2j_induction_", "73346_")):
         return "fuel-induction"
@@ -845,7 +845,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
         {"id": "cylinder-4", "label": "Cylinder 4"},
         {"id": "sump", "label": "Oil sump, drainbacks and filter"},
         {"id": "accessory-housing", "label": "Accessory housing and oil pump"},
-        {"id": "ignition", "label": "Dual Slick 4251 ignition"},
+        {"id": "ignition", "label": "Dual Slick 4371 ignition"},
         {"id": "fuel-induction", "label": "MA-4SPA carburetor and intake"},
         {"id": "starter-charging", "label": "Starter and ALX-8403 alternator"},
         {"id": "timing-train", "label": "Timing gears, camshaft and tappets"},

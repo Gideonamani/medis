@@ -6,7 +6,7 @@ Runs the MEDIS geometric validation ladder:
   3. Exact 3D clearance audit against main's O-320-D2J engine hardware (cylinders 1-4,
      MZ-6222 starter, ALX-8403 alternator, LW-10828 sump, MA-4SPA carb, 0552164-4 airbox
      at main's carb datum, C294510-0301 filter & forward pull, 21A21533-05 accessory housing,
-     dual Slick 4251 magnetos, 77852 oil filter, C172P exhaust/muffler)
+     dual Slick 4371 magnetos, 77852 oil filter, C172P exhaust/muffler)
   4. Optional historical comparison only (--historical-issue37). For current filler
      service use d2j-accessories-installed. The old fixture is compared
      against 0555309-1 RH rear baffle, 8406R oil cooler, and 0552173-27 oil access door
@@ -226,7 +226,7 @@ def _check_engine_fit(
         ("filter_C294510_installed", lambda: [filter_pose * p for p in build_filter(service=False).children]),
         ("filter_C294510_withdrawn", lambda: [filter_pose * p for p in build_filter(service=True).children]),
         ("accessory_housing_21A21533", lambda: list(ah.accessory_housing_components())),
-        ("dual_slick_4251", lambda: acc.build_dual_slick_4251()),
+        ("dual_slick_4371", lambda: acc.build_dual_slick_4371()),
         ("oil_filter_77852_and_breather", lambda: acc.build_o320_oil_filter_and_breather()),
         ("c172_exhaust_and_muffler", lambda: _c172_exhaust()),
     ]

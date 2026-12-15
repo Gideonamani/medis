@@ -19,7 +19,17 @@ class PortPilotTest(unittest.TestCase):
             for g, w in zip(got, want, strict=True):
                 self.assertAlmostEqual(g, w, places=9)
         self.assertAlmostEqual(P.magneto_pad_x(), I.X_ACCESSORY_BACK - P.MAGNETO_PAD_STANDOFF, places=9)
-        self.assertAlmostEqual(P.magneto_tower_x(), I.X_ACCESSORY_BACK - 78.2, places=9)
+        self.assertAlmostEqual(P.magneto_tower_x(), P.magneto_pad_x() - 95.0, places=9)
+
+    def test_standard_ignition_banks(self) -> None:
+        left = {(2, True), (4, True), (1, False), (3, False)}
+        sockets = set()
+        for n in range(1, 5):
+            for upper in (True, False):
+                socket = P.socket_center(n, upper)
+                self.assertEqual(socket[1] > 0, (n, upper) in left)
+                sockets.add(socket)
+        self.assertEqual(len(sockets), 8)
 
     def test_housing_seats_on_crankcase_face(self) -> None:
         case = P.crankcase()

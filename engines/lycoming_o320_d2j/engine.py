@@ -36,15 +36,12 @@ def ignition_pickup(number, upper):
     followed the optional diagram (Fig. 5-2 / 4-8, upper leads crossed), citing D2065-3-13 §11A-8, which is not
     in the archived extracts (`unresolved` until that page is read).
     """
-    bank = I.CYLINDERS[number].bank_sign
-    magneto_side = bank if upper else -bank
-    y, z, _ = P.magneto_mounts_yzc()[0 if magneto_side > 0 else 1]
-    return bd.Vector(P.magneto_tower_x(), y + (8 if number < 3 else -8), z + (9 if upper else -9))
+    return bd.Vector(*P.socket_center(number, upper))
 
 
 def build_accessory_envelopes():
     return [
-        *accessories_and_plumbing.build_dual_slick_4251(),
+        *accessories_and_plumbing.build_dual_slick_4371(),
         *accessories_and_plumbing.build_bracketed_alternator(),
         *accessories_and_plumbing.build_oil_drainback_tubes(),
     ]

@@ -21,13 +21,13 @@ _FILLER_TILT = _FILLER_STUDY + ", tilted 4.3 deg to clear the C172P 8406R mount 
 _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructed CAD, dossier 05)"
 # IPC Fig. 19 draws the 77852 adapter carrying the spin-on canister below its mounting gasket. Dropping the canister
 # axis this far below the pressure-screen land clears the airframe 211CC vacuum pump on the Fig. 18 pad and the
-# 76121 tachometer drive boss above it (vacuum pump about 3 mm clear).
+# 76121 tachometer drive boss above it (recheck the installed pump after any offset change).
 OIL_FILTER = {
     "canister_drop": mm_claim("canister_drop", 14.0, EvidenceStatus.ILLUSTRATIVE,
                               "PC-O-320-D2J Fig. 19 77852 adapter offset read from the isometric; with the port "
                               "shift, clears the Fig. 18 vacuum pump, the tachometer drive and the oil cooler "
                               "supply elbow"),
-    "canister_shift_port": mm_claim("canister_shift_port", 14.0, EvidenceStatus.ILLUSTRATIVE,
+    "canister_shift_port": mm_claim("canister_shift_port", 12.5, EvidenceStatus.ILLUSTRATIVE,
                                     "PC-O-320-D2J Fig. 19 adapter sits to port of the screen land, away from the "
                                     "starboard vacuum pump and the oil cooler supply land"),
 }

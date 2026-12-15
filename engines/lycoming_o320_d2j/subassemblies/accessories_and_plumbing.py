@@ -1,7 +1,7 @@
 """Lycoming O-320-D2J Accessories & Engine-Mounted Plumbing (PC-O-320-D2J Figs. 1, 11–13, 16, 20–24).
 
 Engine-mounted standalone hardware adhering to the MEDIS 6-Gate Verification Standard:
-  - Dual Slick `4251` impulse-coupling magnetos seated on the housing's magneto pad ports (`ports.py`)
+  - Dual Slick `4371` impulse-coupling magnetos seated on the housing's magneto pad ports (`ports.py`)
   - Complete Prestolite `ALX-8403` 28 V alternator (cast end frames, 12-blade fan, stator,
     pulley, brush holder, output/field studs) + crankcase-grounded brackets, hinge bolt,
     slotted adjusting link, and aligned V-belt (`PC-O-320-D2J` Fig. 1)
@@ -26,7 +26,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
-from accessories.slick_4373 import geometry as slick_4373
+from accessories.slick_4300 import geometry as slick
 from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
 from core import castings as C
 from core.materials import Palette
@@ -51,53 +51,28 @@ ROCKER_LAYOUT = cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX
 
 
 @memo
-def build_dual_slick_4251() -> list[bd.Solid]:
-    """Dual Slick 4251 impulse-coupling magnetos on the 21A21533-05 rear pads."""
-    fit = PA30Fit()
-    exterior = slick_4373.build_slick_4373()
+def build_dual_slick_4371() -> list[bd.Solid]:
+    """Dual Slick 4371 impulse-coupling magnetos on the 21A21533-05 rear pads."""
+    exterior = slick.build_magneto("4371", drive=False, harness=True)
     parts: list[bd.Solid] = []
     for y, z, clock in P.magneto_mounts_yzc():
-        stack = RearStack(P.magneto_pad_x(), (y, z), fit.magneto_depth, 90 if y > 0 else -90)
+        stack = RearStack(P.magneto_pad_x(), (y, z), P.ADAPTER_DEPTH, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
         r = P.MAGNETO_STUD_PCD / 2
         axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
         side_tag = "left" if y > 0 else "right"
-        name = f"Slick_4251_{side_tag}"
+        name = f"Slick_4371_{side_tag}"
         adaptor_label = f"{name}_pilot_adapter"
         adapter = _axial_plate(
             adaptor_label, rear_pose(mount, (y, z)), (92.0, 92.0),
             depth, 61.0, axes, round_pad=True,
         )
         parts.append(adapter)
-        for part in _placed(
+        parts.extend(_placed(
             exterior, stack.component, name,
-            ("main_frame", "data_plate", "distributor_housing", "cover_fastener", "p_lead_terminal"),
-        ):
-            if part.label.endswith("_distributor_housing"):
-                part = styled(single_solid(part.cut(*_harness_outlets(y, z))), part.label, part.color)
-            parts.append(part)
+            ("",),
+        ))
     return parts
-
-
-HARNESS_OUTLET_CLEARANCE = 0.5  # radial, around each lead in its outlet (`illustrative`)
-HARNESS_OUTLET_DEPTH = 45.0  # bore length aft of the tower pickup, through the housing wall, mm (`illustrative`)
-
-
-def _harness_outlets(y: float, z: float) -> list[bd.Solid]:
-    """One bore per distributor tower, along the lead's aft lead-out, through the housing (#15).
-
-    The M4002 harness's leads leave each Slick distributor block through their own outlets in the harness cap
-    (L-1318H harness listing; the cap's outlet layout is `illustrative`). The modelled 4373 cover has a single
-    outlet recess, so the two inboard towers' leads ran through the housing wall (about 122 mm^3 each, #70).
-    The towers are the 2 x 2 pattern of `engine.ignition_pickup` (+-8 mm in Y, +-9 mm in Z).
-    """
-    x0 = P.magneto_tower_x()
-    d = HR.LEAD_OD + 2.0 * HARNESS_OUTLET_CLEARANCE
-    return [
-        C.cyl_x(x0 - HARNESS_OUTLET_DEPTH, x0 + 1.0, d, y + dy, z + dz)
-        for dy in (-8.0, 8.0)
-        for dz in (-9.0, 9.0)
-    ]
 
 
 @memo
@@ -416,11 +391,6 @@ def harness_lead_routes():
     out = []
     for number, upper in sorted(HR.ROUTES, key=lambda k: (not k[1], k[0])):
         pts = HR.route_points(number, upper)
-        # Carry the tower lead-out with its magneto pad port; the routes were authored at the older register.
-        # The #18 rear-bay, hot-side and plug approach control points stay put.
-        dy, dz = P.register_shift(0 if pts[0].Y > 0 else 1)
-        shift = bd.Vector(0.0, dy, dz)
-        pts[:2] = [point + shift for point in pts[:2]]
         if upper:
             _, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1))
             arrival = -approach
@@ -521,7 +491,7 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
     """
     parts: list[bd.Solid] = []
 
-    # 1. Swept ignition leads (Slick 4251 towers -> all 8 REM38E plugs)
+    # 1. Swept ignition leads (Slick 4371 towers -> all 8 REM38E plugs)
     for number, upper, path in harness_lead_routes():
         parts.append(
             sweep(
@@ -561,7 +531,7 @@ def build_o320_accessories_and_plumbing() -> bd.Compound:
     return bd.Compound(
         label="O-320-D2J Accessories & Plumbing",
         children=[
-            *build_dual_slick_4251(),
+            *build_dual_slick_4371(),
             *build_bracketed_alternator(),
             *build_o320_starter_motor(),
             *build_o320_oil_filler_and_dipstick(),
