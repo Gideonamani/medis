@@ -402,19 +402,27 @@
 .v-select-all {
   display: flex;
   align-items: center;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.v-select-all[hidden] {
+  display: none;
+}
+
+.v-select-all-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 10px;
   min-height: 44px;
   padding: 6px var(--gutter);
-  border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   user-select: none;
-}
-
-.v-select-all[hidden] {
-  display: none;
 }
 
 .v-select-all input[type='checkbox'] {

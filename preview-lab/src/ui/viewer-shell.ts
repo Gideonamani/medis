@@ -128,7 +128,7 @@ export class ViewerShell {
   /** On-demand part details override when Selection Details preference is off. */
   private partDetailsForced = false;
   private selectionLevel: SelectionLevel = 'part';
-  private listLevel: SelectionLevel = 'system';
+  private listLevel: SelectionLevel = 'part';
   private vizMode: VisualizationMode = 'solid';
   private presetView: PresetViewId | null = 'iso';
   private partsOpen = this.wide.matches;
@@ -873,6 +873,7 @@ export class ViewerShell {
         break;
       case 'parts':
         this.partsOpen = !this.partsOpen;
+        if (this.partsOpen) this.listLevel = this.selectionLevel;
         this.motionsOpen = false;
         if (!this.wide.matches) this.sectionOpen = false;
         this.syncChrome();
@@ -918,6 +919,9 @@ export class ViewerShell {
         break;
       case 'vis':
         this.toggleGroup(id);
+        break;
+      case 'select-all':
+        this.toggleAllListed();
         break;
       case 'close-part':
         this.selectPartById(null);
@@ -1207,10 +1211,13 @@ export class ViewerShell {
           <div class="v-segmented" role="group" aria-label="Group parts by">
             ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
-          <label class="v-select-all" data-select-all-row hidden>
-            <input type="checkbox" data-select-all="1" />
-            <span data-select-all-label></span>
-          </label>
+          <div class="v-select-all" data-select-all-row hidden>
+            <label class="v-select-all-main">
+              <input type="checkbox" data-select-all="1" />
+              <span data-select-all-label></span>
+            </label>
+            <button class="icon-link" data-act="select-all" data-select-all-eye aria-label="Hide all"></button>
+          </div>
           <div class="v-panel-scroll"><ul class="v-list"></ul></div>
         </div>
       `;
@@ -1231,14 +1238,19 @@ export class ViewerShell {
       isHidden: (id) => this.isPartHidden(id),
       filtered: this.partSearch.trim().length > 0,
       matchedGroups: filteredGroups.length,
+      level: this.listLevel,
     });
     const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
     const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
     const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
+    const selectAllEye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
+    const allHidden = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
     selectAllRow.hidden = filteredGroups.length === 0;
     selectAllBox.checked = selectAll.checked;
     selectAllBox.indeterminate = selectAll.indeterminate;
     selectAllLabel.textContent = selectAll.label;
+    selectAllEye.innerHTML = allHidden ? icons.eyeOff(20) : icons.eye(20);
+    selectAllEye.setAttribute('aria-label', `${allHidden ? 'Show' : 'Hide'} ${selectAll.label}`);
 
     const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
     const rows = filteredGroups.map((group) => {
