@@ -59,7 +59,8 @@ export interface ThumbnailAssetSource {
   file: string;
   bytes: number;
   sha256: string;
-  driveId: string;
+  /** Google Drive copy. A thumbnail baked by the bake workflow has only its release copy until archived. */
+  driveId?: string;
   releaseUrl?: string;
   externalUrl?: string;
 }
@@ -70,7 +71,8 @@ export interface ArchiveDownloadEntry {
   format: 'GLB.gz' | 'GLB' | 'STEP' | 'Contract JSON' | 'Drive Folder';
   bytes?: number;
   sha256?: string;
-  driveId: string;
+  /** Google Drive copy, when archived there. `url` is always the download link. */
+  driveId?: string;
   url: string;
   publicAccess: boolean;
   note?: string;
@@ -98,6 +100,8 @@ export interface PreviewModelEntry {
   designation: string;
   category: ModelCategory;
   revision: string;
+  /** Full hash of the commit the published files were baked from (scripts/bake_preview_model.py). */
+  sourceCommit?: string;
   status: DevelopmentStatus;
   evidenceTier: EvidenceTier;
   lastUpdated: string;

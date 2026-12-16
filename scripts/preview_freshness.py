@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Report how far each published Preview Lab model is behind main (issue #118). Standard library only.
+
+    python scripts/preview_freshness.py                 # a table
+    python scripts/preview_freshness.py --markdown      # the same table in Markdown (job summaries, PR bodies)
+    python scripts/preview_freshness.py --json out.json
+    python scripts/preview_freshness.py --select        # the ids of the models the bake workflow can rebake that are behind
+
+A model's published commit is its `sourceCommit` in preview-lab/registry/models.json, or the
+short hash at the end of its `revision` (`rev-2026.12.13-882710c`). The files it depends on are:
+
+- for a model `scripts/bake_preview_model.py` can bake: the static import closure of its bake
+  (`ci_checks.check_closure`), widened to the project folder of every module in it
+  (`engines/<engine>`, `powerplants/<installation>`, ...) because those modules read data files
+  beside them;
+- for any other model: its `sourcePath`.
+
+Commits on main's first-parent line since the published one (a merged pull request counts once) that touch those
+files, Markdown aside, count as behind. A model
+whose revision names no commit is reported as `unknown`. Needs the full history (`fetch-depth: 0`).
+It only reports: it never fails a build.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import ci_checks  # noqa: E402
+from bake_preview_model import BAKERS  # noqa: E402
+
+REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
+SHORT_SHA = re.compile(r"-([0-9a-f]{7,40})$")
+PROJECT_ROOTS = ("engines", "powerplants", "families", "components", "accessories")
+
+
+def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=check)
+
+
+def published_commit(entry: dict) -> str | None:
+    commit = entry.get("sourceCommit")
+    if not commit:
+        match = SHORT_SHA.search(entry.get("revision", ""))
+        commit = match.group(1) if match else None
+    if commit and git("cat-file", "-e", f"{commit}^{{commit}}", check=False).returncode == 0:
+        return git("rev-parse", commit).stdout.strip()
+    return None
+
+
+def watched_paths(model_id: str, entry: dict) -> list[str]:
+    baker = BAKERS.get(model_id)
+    if baker is None:
+        return [entry["sourcePath"]] if entry.get("sourcePath") else []
+    check = ci_checks.Check(model_id, ("python", *baker.entry_points), "cad")
+    paths: set[str] = set()
+    for file in ci_checks.check_closure(check):
+        rel = file.relative_to(ROOT)
+        if rel.parts[0] in PROJECT_ROOTS:
+            # A project folder whole (its modules read data files beside them); a top-level __init__ alone.
+            paths.add(str(Path(*rel.parts[:2])) + "/" if len(rel.parts) > 2 else str(rel))
+        elif rel.parts[0] == "scripts":
+            paths.add(str(rel))
+        else:
+            paths.add(rel.parts[0] + "/")
+    return sorted(paths)
+
+
+def report(registry: dict, head: str = "HEAD") -> list[dict]:
+    rows = []
+    for entry in registry["models"]:
+        model_id = entry["id"]
+        paths = watched_paths(model_id, entry)
+        commit = published_commit(entry)
+        row = {"id": model_id, "revision": entry.get("revision"), "automated": model_id in BAKERS,
+               "publishedCommit": commit, "watched": paths}
+        if commit is None or not paths:
+            row.update(state="unknown", behind=None, latest=None)
+        else:
+            spec = [*paths, ":(exclude)*.md"]
+            behind = int(git("rev-list", "--count", "--first-parent", f"{commit}..{head}", "--", *spec).stdout.strip() or 0)
+            latest = git("log", "-1", "--first-parent", "--format=%h %cs %s", f"{commit}..{head}", "--", *spec).stdout.strip() or None
+            row.update(state="behind" if behind else "current", behind=behind, latest=latest)
+        rows.append(row)
+    return rows
+
+
+def table(rows: list[dict], markdown: bool) -> str:
+    def cell(row: dict) -> str:
+        if row["state"] == "unknown":
+            return "unknown (the revision names no commit)"
+        if row["state"] == "current":
+            return "current"
+        return f"{row['behind']} commit(s) behind; latest: {row['latest']}"
+
+    lines = []
+    if markdown:
+        lines += ["| Model | Published | Automated bake | Freshness |", "|---|---|---|---|"]
+        for r in rows:
+            lines.append(f"| `{r['id']}` | `{r['revision']}` | {'yes' if r['automated'] else 'no'} | {cell(r)} |")
+    else:
+        for r in rows:
+            lines.append(f"{r['id']:34s} {r['revision']:26s} {'auto' if r['automated'] else 'manual':6s} {cell(r)}")
+    return "\n".join(lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--registry", type=Path, default=REGISTRY)
+    ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--markdown", action="store_true")
+    ap.add_argument("--json", type=Path)
+    ap.add_argument("--select", action="store_true", help="print only the ids of automated models that are behind")
+    args = ap.parse_args()
+    if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        print("This checkout is shallow, so commits behind cannot be counted (fetch-depth: 0).", file=sys.stderr)
+        return 1 if args.select else 0
+    rows = report(json.loads(args.registry.read_text(encoding="utf-8")), args.head)
+    if args.select:
+        # A model whose published commit is unknown is rebaked too: nothing shows it is current.
+        print(" ".join(r["id"] for r in rows if r["automated"] and r["state"] != "current"))
+        return 0
+    print(table(rows, args.markdown))
+    if args.json:
+        args.json.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
