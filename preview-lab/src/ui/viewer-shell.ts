@@ -44,6 +44,7 @@ import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
 import {
   focusMode,
+  reduceMotion,
   selectionDetails,
   setFocusMode,
   setSelectionDetails,
@@ -51,6 +52,8 @@ import {
   setShowTriad,
   showFloorGrid,
   showTriad,
+  TAP_TO_HIDE_EVENT,
+  tapToHideControls,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
@@ -105,6 +108,8 @@ type Panel = 'parts' | 'part' | 'section';
 const DOUBLE_TAP_MS = 300;
 /** What a single tap leads to waits this long, so a double tap can cancel it. */
 const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+/** How long the controls take to fade out or in when they are hidden or shown. */
+const CHROME_FADE_MS = 100;
 /** How long the view takes to move to a part in Focus mode. */
 const FOCUS_GLIDE_MS = 650;
 
@@ -158,6 +163,8 @@ export class ViewerShell {
   /** Controls hidden, leaving only the model. */
   private immersive = false;
   private immersiveHintShown = false;
+  /** Finishes a fade: takes the faded controls out of the layout, or lets the shown ones fade in. */
+  private chromeFadeTimer: number | null = null;
   /** The view was cleared by asking for full screen, so asking again brings it all back. */
   private askedFullscreen = false;
   private pendingTap: number | null = null;
@@ -176,6 +183,10 @@ export class ViewerShell {
   /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
   private readonly fullscreenHandler = () => {
     if (!document.fullscreenElement) this.setImmersive(false);
+  };
+  /** Turning tap-to-hide off brings hidden controls straight back. */
+  private readonly tapToHideHandler = () => {
+    if (!tapToHideControls()) this.setImmersive(false);
   };
   private readonly themeHandler = () => {
     this.sceneManager?.setBackgroundTheme(isDarkTheme());
@@ -270,6 +281,7 @@ export class ViewerShell {
     this.bindChrome();
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
+    window.addEventListener(TAP_TO_HIDE_EVENT, this.tapToHideHandler);
     this.wide.addEventListener('change', this.layoutHandler);
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
     this.syncTriad();
@@ -298,6 +310,8 @@ export class ViewerShell {
       this.keyHandler = null;
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
+    window.removeEventListener(TAP_TO_HIDE_EVENT, this.tapToHideHandler);
+    this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
     document.removeEventListener('fullscreenchange', this.fullscreenHandler);
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -601,7 +615,7 @@ export class ViewerShell {
   /**
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place.
+   * keeps them in place, and with tap-to-hide turned off in Settings a tap only ever shows them.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -632,7 +646,7 @@ export class ViewerShell {
     } else if (this.motionsOpen && !this.immersive) {
       this.motionsOpen = false;
       this.syncChrome();
-    } else if (this.immersive || (!this.partsOpen && !this.sectionOpen)) {
+    } else if (this.immersive || (tapToHideControls() && !this.partsOpen && !this.sectionOpen)) {
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
         this.setImmersive(!this.immersive);
@@ -666,12 +680,44 @@ export class ViewerShell {
     if (this.immersive === on) return;
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
-    this.root.classList.toggle('is-immersive', on);
+    this.fadeChrome(on);
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
       showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
     }
+  }
+
+  /**
+   * Hiding fades the controls out, then takes them out of the layout so the model fills the screen;
+   * showing puts them back see-through, then fades them in. Reduce motion skips the fade.
+   */
+  private fadeChrome(hide: boolean): void {
+    this.clearChromeFade();
+    const classes = this.root.classList;
+    if (reduceMotion()) {
+      classes.toggle('is-chrome-faded', hide);
+      classes.toggle('is-immersive', hide);
+      return;
+    }
+    if (hide) {
+      classes.add('is-chrome-faded');
+      this.chromeFadeTimer = window.setTimeout(() => {
+        this.chromeFadeTimer = null;
+        classes.add('is-immersive');
+      }, CHROME_FADE_MS);
+    } else {
+      classes.add('is-chrome-faded');
+      classes.remove('is-immersive');
+      // Lay the controls out see-through first, so taking the class off below fades them in.
+      void this.root.offsetWidth;
+      classes.remove('is-chrome-faded');
+    }
+  }
+
+  private clearChromeFade(): void {
+    if (this.chromeFadeTimer !== null) window.clearTimeout(this.chromeFadeTimer);
+    this.chromeFadeTimer = null;
   }
 
   private handleContextAction(clientX: number, clientY: number): void {

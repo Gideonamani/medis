@@ -5,7 +5,9 @@ import {
   reportsMobileData,
   setAskBigDownloads,
   setReduceMotion,
+  setTapToHideControls,
   applyMotionPreference,
+  tapToHideControls,
 } from './preferences.ts';
 import { openSheet } from './sheet.ts';
 import { DEFAULT_THEME, THEMES, applyTheme, currentTheme, isThemeId } from './theme.ts';
@@ -33,6 +35,15 @@ export function openSettingsSheet(): void {
         ).join('')}
       </div>
     </fieldset>
+    <h3 class="sheet-subtitle">Viewer</h3>
+    <div class="menu-list">
+      ${toggle(
+        'tap-to-hide',
+        tapToHideControls(),
+        'Tap empty space to hide controls',
+        'Turn off during classroom presentations to avoid hiding controls on stray taps'
+      )}
+    </div>
     <h3 class="sheet-subtitle">Motion and data</h3>
     <div class="menu-list">
       ${toggle('motion', reduceMotion(), 'Reduce motion', 'Camera views change without gliding')}
@@ -66,6 +77,7 @@ export function openSettingsSheet(): void {
     const on = row.getAttribute('aria-checked') !== 'true';
     row.setAttribute('aria-checked', String(on));
     if (row.dataset.setting === 'motion') setReduceMotion(on);
+    else if (row.dataset.setting === 'tap-to-hide') setTapToHideControls(on);
     else setAskBigDownloads(on);
   });
 }
