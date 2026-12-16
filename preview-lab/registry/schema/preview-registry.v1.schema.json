@@ -54,6 +54,11 @@
             ]
           },
           "revision": { "type": "string" },
+          "sourceCommit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit the published files were baked from (scripts/bake_preview_model.py)."
+          },
           "status": { "enum": ["Experimental", "Under Review", "Validated", "Released"] },
           "evidenceTier": {
             "enum": ["documented", "derived", "measured", "reconstructed", "illustrative"]
@@ -66,7 +71,8 @@
           "thumbnail": { "type": "string" },
           "thumbnailAsset": {
             "type": "object",
-            "required": ["file", "bytes", "sha256", "driveId"],
+            "required": ["file", "bytes", "sha256"],
+            "anyOf": [{ "required": ["driveId"] }, { "required": ["releaseUrl"] }, { "required": ["externalUrl"] }],
             "properties": {
               "file": { "type": "string" },
               "bytes": { "type": "integer", "minimum": 1 },
@@ -83,7 +89,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["revision", "label", "format", "driveId", "url", "publicAccess"],
+              "required": ["revision", "label", "format", "url", "publicAccess"],
               "properties": {
                 "revision": { "type": "string" },
                 "label": { "type": "string" },
