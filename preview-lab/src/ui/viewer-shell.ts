@@ -34,7 +34,7 @@ import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
-import { ComponentContextMenu } from './context-menu.ts';
+import { ComponentContextMenu, type ContextMenuActionHandlers } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { escapeHtml, formatMb } from './html.ts';
@@ -348,7 +348,6 @@ export class ViewerShell {
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
-              <button class="icon-link v-show-controls" data-act="show-controls" aria-label="Show the controls">${icons.eye(22)}</button>
               <div class="v-float">
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
@@ -611,7 +610,7 @@ export class ViewerShell {
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
    * keeps them in place. With tap-to-toggle turned off in the View sheet, taps leave the controls as
-   * they are: a hidden set comes back with the eye button, Escape, or leaving full screen.
+   * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -678,21 +677,15 @@ export class ViewerShell {
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
     this.fadeChrome(on);
-    this.syncShowControlsButton();
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
       showToast(
         tapTogglesControls()
           ? `${touch ? 'Tap' : 'Click'} empty space to show the controls`
-          : `${touch ? 'Tap' : 'Click'} the eye at the top left to show the controls`
+          : `${touch ? 'Press and hold' : 'Right-click'} the model to show the controls`
       );
     }
-  }
-
-  /** With taps set to leave the controls alone, hidden controls need a way back: the eye button. */
-  private syncShowControlsButton(): void {
-    this.root?.classList.toggle('is-tap-toggle-off', !tapTogglesControls());
   }
 
   /**
@@ -736,9 +729,12 @@ export class ViewerShell {
       if (partId) this.selectPartById(partId);
     }
 
+    // Pressed on empty space with nothing selected, the menu holds only Show or Hide controls.
     const target = this.getActiveSelectionTarget();
+    const hasHiddenOrIsolated = this.history.hiddenCount > 0 || this.history.isolatedIds !== null;
+    const controls = { hidden: this.immersive, onToggle: () => this.setImmersive(!this.immersive) };
     if (!target) {
-      showToast('Tap a part first');
+      this.contextMenu.show(clientX, clientY, null, this.contextHandlers(null), controls, hasHiddenOrIsolated);
       return;
     }
 
@@ -751,21 +747,26 @@ export class ViewerShell {
         id: target.targetId,
         levelLabel: this.targetLevel(),
         isTranslucent: allTranslucent,
-        hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
+        hasHiddenOrIsolated,
       },
-      {
-        onDetails: () => this.openSelectionDetails(),
-        onHide: () => this.hideSelection(),
-        onIsolate: () => this.isolateSelection(),
-        onToggleTranslucent: () => {
-          this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
-        },
-        onFocus: () => this.changeFocusMode(true),
-        onRestore: () => this.history.restoreAll(),
-        onReportIssue: () => this.openReport(),
-        onClose: () => {},
-      }
+      this.contextHandlers(target),
+      controls
     );
+  }
+
+  private contextHandlers(target: { partIds: string[]; targetLabel: string } | null): ContextMenuActionHandlers {
+    return {
+      onDetails: () => this.openSelectionDetails(),
+      onHide: () => this.hideSelection(),
+      onIsolate: () => this.isolateSelection(),
+      onToggleTranslucent: () => {
+        if (target) this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
+      },
+      onFocus: () => this.changeFocusMode(true),
+      onRestore: () => this.history.restoreAll(),
+      onReportIssue: () => this.openReport(),
+      onClose: () => {},
+    };
   }
 
   private openSelectionDetails(): void {
@@ -954,9 +955,6 @@ export class ViewerShell {
     switch (action) {
       case 'help':
         showGestureGuide();
-        break;
-      case 'show-controls':
-        this.setImmersive(false);
         break;
       case 'share':
         this.openShare();
@@ -1848,7 +1846,6 @@ export class ViewerShell {
       },
       onTapToggle: (on) => {
         setTapTogglesControls(on);
-        this.syncShowControlsButton();
       },
       onFloor: (on) => {
         setShowFloorGrid(on);
