@@ -167,8 +167,8 @@ test('selectAllState computes checked, indeterminate, unchecked, and tab-aware l
 test('selectionLevelLabels names the Parts button, sheet heading and close button for each level', () => {
   assert.deepEqual(selectionLevelLabels('part'), {
     toolbarLabel: 'Parts',
-    panelHeading: 'Parts Selection',
-    closeLabel: 'Close parts selection',
+    panelHeading: 'Part Selection',
+    closeLabel: 'Close part selection',
   });
   assert.deepEqual(selectionLevelLabels('subassembly'), {
     toolbarLabel: 'Assemblies',

@@ -149,8 +149,8 @@ export interface SelectionLevelLabels {
 const LEVEL_LABELS: Record<SelectionLevel, SelectionLevelLabels> = {
   part: {
     toolbarLabel: 'Parts',
-    panelHeading: 'Parts Selection',
-    closeLabel: 'Close parts selection',
+    panelHeading: 'Part Selection',
+    closeLabel: 'Close part selection',
   },
   subassembly: {
     toolbarLabel: 'Assemblies',
