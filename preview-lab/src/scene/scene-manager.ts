@@ -558,14 +558,41 @@ export class SceneManager {
     this.requestRender();
   }
 
-  getCameraState(): { pos: [number, number, number]; target: [number, number, number]; projection: ProjectionMode } {
+  getCameraState(): { pos: [number, number, number]; target: [number, number, number]; projection: ProjectionMode; up: [number, number, number]; zoom?: number; aspect: number } {
     const p = this.activeCamera.position;
     const t = this.controls.target;
     return {
       pos: [p.x, p.y, p.z],
       target: [t.x, t.y, t.z],
       projection: this.projection,
+      up: [this.activeCamera.up.x, this.activeCamera.up.y, this.activeCamera.up.z],
+      zoom: this.projection === 'orthographic' ? this.orthoCamera.zoom : undefined,
+      aspect: this.perspCamera.aspect,
     };
+  }
+
+  /** Restore camera with the same vertical framing, widening it on a narrower viewport. */
+  restoreSharedCamera(cam: {
+    pos: [number, number, number]; target: [number, number, number];
+    up?: [number, number, number]; zoom?: number; aspect?: number; projection?: ProjectionMode;
+  }): void {
+    const scale = cam.aspect ? Math.max(1, cam.aspect / this.perspCamera.aspect) : 1;
+    const projection = cam.projection ?? 'perspective';
+    const position = new THREE.Vector3(...cam.pos);
+    const target = new THREE.Vector3(...cam.target);
+    if (projection === 'perspective') position.sub(target).multiplyScalar(scale).add(target);
+    const damping = this.controls.enableDamping;
+    // Flush pending deltas before replacing the pose, not after.
+    this.controls.enableDamping = false;
+    this.controls.update();
+    try {
+      this.setPrintCamera({ ...cam, projection,
+        pos: [position.x, position.y, position.z],
+        zoom: (cam.zoom ?? 1) / scale,
+      }, false);
+    } finally {
+      this.controls.enableDamping = damping;
+    }
   }
 
   /**

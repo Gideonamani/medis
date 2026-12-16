@@ -35,12 +35,18 @@ export interface SceneStateV1 {
     pos: [number, number, number];
     target: [number, number, number];
     projection?: ProjectionMode;
+    up?: [number, number, number];
+    zoom?: number;
+    aspect?: number;
   };
   selected?: string | null;
   selectionLevel?: SelectionLevel;
   hidden?: string[];
   translucent?: string[];
   isolated?: string[];
+  /** Deferred URL bitsets; resolved only after the model hierarchy loads. */
+  visibilityMasks?: Partial<Record<'hidden' | 'translucent' | 'isolated', string>>;
+  visibilityWarning?: boolean;
   vizMode?: VisualizationMode;
   section?: SectionPlaneState;
   animation?: AnimationPlaybackState | null;
