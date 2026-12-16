@@ -312,12 +312,19 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                         if gap < MIN_GLB_CLEARANCE_MM:
                             bleed_violations.append([mode, zi, yi, round(gap, 3)])
 
-        # Side view onto aft side matching render camera (-Y world on Blade A, +Y world on Blade B)
+        # Side view onto aft side matching render camera (-Y world on Blade A, +Y world on Blade B),
+        # staying strictly aft of the pitched leading-edge crest so slanted rays do not graze the front camber nose.
         base_rad = math.radians(-_blade_turn(prop_deg, 0))
         y_sign = 1.0 if math.cos(base_rad) >= 0.0 else -1.0
         rd_side = (0.0, y_sign * math.cos(base_rad), y_sign * math.sin(base_rad))
+
+        def x_le_at(r_val: float) -> float:
+            b = math.atan2(pitch, 2.0 * math.pi * max(r_val, 75.0))
+            return x_hub + stack * chord_at(r_val) * math.sin(b)
+
         for zi in range(int(r_inner), int(r_outer) + 1, 6):
-            for xi in range(int(x_hub) - 55, int(x_hub) + 50, 2):
+            x_le_lim = min(x_le_at(max(75.0, zi - 40.0)), x_le_at(float(zi)), x_le_at(min(952.5, zi + 40.0))) - 2.0
+            for xi in range(int(x_hub) - 55, int(x_le_lim) + 1, 2):
                 ro = (float(xi), -200.0 * rd_side[1], float(zi) - 200.0 * rd_side[2])
                 hits = cast_closest(ro, rd_side, float(zi), z_span=50.0)
                 hb, hg, hw = hits["black"], hits["gray"], hits["white"]
@@ -443,6 +450,13 @@ def main(out: Path) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
+    print(f"SUMMARY status={report['status']} prop_vol_err={prop_report['volume_rel_error']:.2e} overlaps={prop_report['overlaps_mm3']}")
+    print(f"SEP { {k: (v['min_aft_wall_mm'], v['passes']) for k, v in prop_report['blade_separation'].items()} }")
+    for k, b in prop_report["glb_bleed"]["blades"].items():
+        print(
+            f"GLB_{k} pass={b['passes']} aft_min={b['min_aft_clearance_mm']}mm v={b['aft_bleed_violations'][:2]} "
+            f"fwd_min={b['min_fwd_clearance_mm']}mm fv={b['fwd_violations'][:2]} tv={b['tip_violations'][:2]}"
+        )
     return 0 if ok else 1
 
 
