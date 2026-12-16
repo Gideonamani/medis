@@ -20,7 +20,7 @@
       }
     },
     "selected": { "type": ["string", "null"] },
-    "selectionLevel": { "enum": ["part", "subassembly", "system"] },
+    "selectionLevel": { "enum": ["feature", "part", "subassembly", "system"] },
     "hidden": { "type": "array", "items": { "type": "string" } },
     "translucent": { "type": "array", "items": { "type": "string" } },
     "isolated": { "type": "array", "items": { "type": "string" } },

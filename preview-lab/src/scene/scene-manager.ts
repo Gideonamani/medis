@@ -646,6 +646,11 @@ export class SceneManager {
     };
   }
 
+  /** Whether the section cut has removed this point of the model. */
+  isCutAway(point: THREE.Vector3): boolean {
+    return this.sectionState.axis !== 'none' && this.sectionPlane.distanceToPoint(point) < 0;
+  }
+
   /**
    * Raycasts at viewport client coordinates and returns the nearest VISIBLE mesh hit.
    * Respects clipping plane so hidden/clipped geometry never blocks internal parts.

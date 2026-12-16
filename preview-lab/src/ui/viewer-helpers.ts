@@ -93,6 +93,7 @@ export interface SelectAllState {
 }
 
 const LEVEL_PLURAL = {
+  feature: 'features',
   part: 'parts',
   subassembly: 'assemblies',
   system: 'systems',
@@ -107,7 +108,7 @@ export function selectAllState(options: {
   isHidden: (id: string) => boolean;
   filtered: boolean;
   matchedGroups: number;
-  level: 'part' | 'subassembly' | 'system';
+  level: SelectionLevel;
 }): SelectAllState {
   const uniqueIds = Array.from(new Set(options.listedIds));
   const totalCount = uniqueIds.length;
@@ -126,7 +127,7 @@ export function selectAllState(options: {
     label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
   } else if (hiddenCount > 0) {
     const hiddenText =
-      options.level === 'part'
+      options.level === 'part' || options.level === 'feature'
         ? `${hiddenCount.toLocaleString('en-US')} hidden`
         : `${hiddenCount.toLocaleString('en-US')} ${hiddenCount === 1 ? 'part' : 'parts'} hidden`;
     label = `All ${plural} (${hiddenText})`;
@@ -147,6 +148,11 @@ export interface SelectionLevelLabels {
 }
 
 const LEVEL_LABELS: Record<SelectionLevel, SelectionLevelLabels> = {
+  feature: {
+    toolbarLabel: 'Features',
+    panelHeading: 'Feature Selection',
+    closeLabel: 'Close feature selection',
+  },
   part: {
     toolbarLabel: 'Parts',
     panelHeading: 'Part Selection',
@@ -164,7 +170,7 @@ const LEVEL_LABELS: Record<SelectionLevel, SelectionLevelLabels> = {
   },
 };
 
-/** What the Parts button and sheet call themselves at each selection level (part, assembly, system). */
+/** What the Parts button and sheet call themselves at each selection level. */
 export function selectionLevelLabels(level: SelectionLevel): SelectionLevelLabels {
   return LEVEL_LABELS[level];
 }

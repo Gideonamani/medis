@@ -88,6 +88,149 @@
 }
 
 /* Floats over the model, above the dock or panel: the visibility bar and the motion player. */
+/* Feature labels and their leader lines. Only the labels themselves take the pointer. */
+.v-features {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.v-features[hidden] {
+  display: none;
+}
+
+.v-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.v-leader-halo,
+.v-leader-line,
+.v-ring {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v-leader-halo {
+  stroke: var(--surface-base);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+
+.v-leader-line {
+  stroke-width: 1.5;
+}
+
+.v-ring {
+  stroke-width: 3;
+}
+
+.v-leader-dot {
+  stroke: var(--surface-base);
+  stroke-width: 1.5;
+}
+
+.v-leader-dot.is-behind {
+  fill: var(--surface-base);
+  stroke-width: 2;
+}
+
+.v-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.v-chip[hidden] {
+  display: none;
+}
+
+/* A label is small on purpose; a finger gets a little more than what is drawn. */
+.v-chip::after {
+  position: absolute;
+  inset: -6px -2px;
+  content: '';
+}
+
+.v-chip::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip-colour);
+  content: '';
+}
+
+.v-chip.is-active {
+  border-color: var(--chip-colour);
+  box-shadow: 0 0 0 1px var(--chip-colour);
+}
+
+.v-chip.is-dim {
+  opacity: 0.65;
+}
+
+.v-subject {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px var(--gutter) 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.v-row.v-feature {
+  flex-wrap: wrap;
+}
+
+.v-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.v-feature-text {
+  flex-basis: 100%;
+  padding: 0 var(--gutter) 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.v-feature-text p {
+  margin: 0 0 6px;
+}
+
+.v-feature-source {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .v-float {
   position: absolute;
   right: 12px;
@@ -817,6 +960,11 @@
   .v-side .v-row-main {
     padding-inline: 16px;
     font-size: 14px;
+  }
+
+  .v-side .v-subject,
+  .v-side .v-feature-text {
+    padding-inline: 16px;
   }
 
   .v-side .v-select-all-main {

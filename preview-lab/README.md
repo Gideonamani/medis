@@ -85,6 +85,16 @@ Adding a newly generated model requires **zero changes to viewer code** and **ze
 
 ---
 
+## Feature Labels on a Part
+
+The **Feature** selection level labels the features of one part (a crankshaft's journals, crankpins, oil holes). Each part that has them has a sheet in `registry/features/`, in the shape of [`part-features.v1.schema.json`](./registry/schema/part-features.v1.schema.json); no change to the model is needed.
+
+- Anchors are in the part mesh's own coordinates (metres). For a part exported from CAD, mesh `(x, y, z)` is CAD `(x, z, -y)` in millimetres divided by 1000.
+- `appliesTo` names each model and part node the sheet's coordinates are valid for. The same part id in another model may be cut down or placed differently, so check before adding it.
+- Import the sheet in `src/features/feature-catalog.ts`.
+- `npm test` checks the sheet's shape, and `tests/features-model.test.mjs` checks every anchor against the published mesh (CI fails if the model is missing).
+- Keep `source` as `null` until the text has been checked against a publication in the reference register.
+
 ## GitHub Pages Deployment, Zero-Media Git Policy & Asset Caps
 
 - **Zero binaries or media in Git:** `.gitignore` ignores `*.glb`, `*.glb.gz`, `*.glb.xz`, `preview-lab/public/assets/models/`, and `preview-lab/public/thumbnails/`. CI ([`.github/workflows/preview-lab.yml`](../.github/workflows/preview-lab.yml)) enforces this with an automated tracked-file check — Git holds strictly code, JSON manifests, and Markdown docs.

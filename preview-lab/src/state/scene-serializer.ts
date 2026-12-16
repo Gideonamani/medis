@@ -168,7 +168,7 @@ export function deserializeSceneStateFromParams(
   if (sel) state.selected = sel;
 
   const lvl = params.get('lvl');
-  if (lvl === 'part' || lvl === 'subassembly' || lvl === 'system') {
+  if (lvl === 'feature' || lvl === 'part' || lvl === 'subassembly' || lvl === 'system') {
     state.selectionLevel = lvl as SelectionLevel;
   }
 
