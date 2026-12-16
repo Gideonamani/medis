@@ -845,6 +845,29 @@
   overflow-wrap: anywhere;
 }
 
+/* Hiding and showing the controls fades them over 100 ms (none with Reduce motion). While faded
+   they take no taps; once faded out the viewer also takes them out of the layout (is-immersive). */
+.v-root > .app-header,
+.v-root .v-top,
+.v-root .v-bottom,
+.v-root .v-float,
+.v-root .v-side {
+  transition: opacity 100ms ease;
+}
+
+.v-root.is-chrome-faded > .app-header,
+.v-root.is-chrome-faded .v-top,
+.v-root.is-chrome-faded .v-bottom,
+.v-root.is-chrome-faded .v-float,
+.v-root.is-chrome-faded .v-side {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.v-root.is-chrome-faded .v-float > * {
+  pointer-events: none;
+}
+
 /* Controls hidden: only the model (and the orientation triad) remain. */
 .v-root.is-immersive > .app-header,
 .v-root.is-immersive .v-top,
