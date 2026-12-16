@@ -57,7 +57,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Bake from main only (this run is on $GITHUB_REF)."; exit 1; }
-          verdict=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=verify" --jq '.check_runs[0].conclusion // "none"')
+          verdict=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=verify" --jq '(.check_runs | max_by(.id) | .conclusion) // "none"')
           echo "CI verify on $SHA: $verdict"
           [ "$verdict" = "success" ] || { echo "CI has not passed on $SHA, so it is not baked."; exit 1; }
 
