@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import math
 import struct
 import sys
@@ -111,6 +112,7 @@ def _io320_fixture_parts():
 
 
 class TestWebSystemFlows(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
         from scripts.bake_o320_web_release import bake_animations
 
