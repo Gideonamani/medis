@@ -46,7 +46,8 @@ await MeshoptDecoder.ready;
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-const doc = await io.read(process.env.IN_GLB);
+const bytes = fs.readFileSync(process.env.IN_GLB);
+const doc = await io.readBinary(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 const out = {};
 for (const node of doc.getRoot().listNodes()) {
   const mesh = node.getMesh();
@@ -54,7 +55,7 @@ for (const node of doc.getRoot().listNodes()) {
   const m = typeof node.getWorldMatrix === 'function'
     ? node.getWorldMatrix(new Array(16).fill(0))
     : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  const name = mesh.getName() || node.getName();
+  const name = node.getName() || mesh.getName();
   const tris = out[name] ?? (out[name] = []);
   for (const prim of mesh.listPrimitives()) {
     const pos = prim.getAttribute('POSITION').getArray();
@@ -203,7 +204,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
             angular_deflection=0.25,
         )
         opt_report = export_web.optimize(raw_glb, tmp, "prop_opt", export_web.load_budget())
-        opt_glb = Path(opt_report["glb"])
+        opt_glb = Path(opt_report["glb_path"])
         decoded_json = tmp / "prop_decoded.json"
         import os
 
