@@ -402,6 +402,7 @@
 .v-select-all {
   display: flex;
   align-items: center;
+  margin: 0 calc(-1 * var(--gutter));
   padding-right: 8px;
   border-bottom: 1px solid var(--border);
 }
@@ -808,13 +809,18 @@
     padding-inline: 16px;
   }
 
-  .v-side .v-panel-parts .v-panel-scroll {
+  .v-side .v-panel-parts .v-panel-scroll,
+  .v-side .v-panel-parts .v-select-all {
     margin-inline: -16px;
   }
 
   .v-side .v-row-main {
     padding-inline: 16px;
     font-size: 14px;
+  }
+
+  .v-side .v-select-all-main {
+    padding-inline: 16px;
   }
 
   .v-side .v-segmented button {
