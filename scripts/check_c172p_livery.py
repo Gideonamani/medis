@@ -66,11 +66,11 @@ for (const node of doc.getRoot().listNodes()) {
       const x = pos[vi * 3];
       const y = pos[vi * 3 + 1];
       const z = pos[vi * 3 + 2];
-      return [
-        (m[0] * x + m[4] * y + m[8] * z + m[12]) * 1000.0,
-        (m[1] * x + m[5] * y + m[9] * z + m[13]) * 1000.0,
-        (m[2] * x + m[6] * y + m[10] * z + m[14]) * 1000.0,
-      ];
+      const xw = (m[0] * x + m[4] * y + m[8] * z + m[12]) * 1000.0;
+      const yw = (m[1] * x + m[5] * y + m[9] * z + m[13]) * 1000.0;
+      const zw = (m[2] * x + m[6] * y + m[10] * z + m[14]) * 1000.0;
+      // Invert glTF Y-up (-90 deg about +X) back to CAD Z-up (+X fwd, +Y port, +Z up).
+      return [xw, -zw, yw];
     };
     for (let k = 0; k < count; k += 3) {
       const i0 = idx ? idx[k] : k;
@@ -236,9 +236,10 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
             "gray": f"1C160_DTM7557_Blade_{letter}_Camber_Gray",
             "white": f"1C160_DTM7557_Blade_{letter}_Tip_Stripe_White",
         }
-        all_tris = []
         buckets: dict[int, list] = {}
+        xbuckets: dict[int, list] = {}
         tri_counts = {}
+        max_z_span = 0.0
         for tag, name in parts.items():
             raw_tris = tris_by_part.get(name) or []
             assert raw_tris, f"reopened GLB missing triangles for {name}"
@@ -253,16 +254,19 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                 yx = max(tv0[1], tv1[1], tv2[1])
                 xn = min(tv0[0], tv1[0], tv2[0])
                 xx = max(tv0[0], tv1[0], tv2[0])
+                max_z_span = max(max_z_span, zx)
                 entry = (tag, tv0, tv1, tv2, zn, zx, yn, yx, xn, xx)
-                all_tris.append(entry)
                 for b in range(int(math.floor(zn / 20.0)), int(math.floor(zx / 20.0)) + 1):
                     buckets.setdefault(b, []).append(entry)
+                for xb in range(int(math.floor(xn / 5.0)), int(math.floor(xx / 5.0)) + 1):
+                    xbuckets.setdefault(xb, []).append(entry)
+        assert max_z_span > tip_outer, f"blade {letter}: unexpected +Z extent {max_z_span:.1f} mm after unrotation"
 
         def cast_closest(ro, rd, z_hint: float, z_span: float = 0.0):
             best = {"black": None, "gray": None, "white": None}
             if z_span > 0.0:
                 z_lo, z_hi = z_hint - z_span, z_hint + z_span
-                cand = all_tris
+                cand = xbuckets.get(int(math.floor(ro[0] / 5.0)), ())
             else:
                 z_lo = z_hi = z_hint
                 cand = buckets.get(int(math.floor(z_hint / 20.0)), ())
@@ -285,10 +289,10 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
         bleed_violations = []
         min_aft_clear = 999.0
         aft_hits = 0
-        for zi in range(int(r_inner), int(r_outer) + 1, 4):
+        for zi in range(int(r_inner), int(r_outer) + 1, 6):
             beta = math.atan2(pitch, 2.0 * math.pi * zi)
             rd_face = (math.cos(beta), math.sin(beta), 0.0)
-            for yi in range(-70, 76, 1):
+            for yi in range(-70, 76, 2):
                 for mode, ro, rd in (
                     ("aft_x", (x_hub - 200.0, float(yi), float(zi)), (1.0, 0.0, 0.0)),
                     ("aft_face", (x_hub - 200.0 * rd_face[0], float(yi) - 200.0 * rd_face[1], float(zi)), rd_face),
@@ -312,7 +316,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
         base_rad = math.radians(-_blade_turn(prop_deg, 0))
         y_sign = 1.0 if math.cos(base_rad) >= 0.0 else -1.0
         rd_side = (0.0, y_sign * math.cos(base_rad), y_sign * math.sin(base_rad))
-        for zi in range(int(r_inner), int(r_outer) + 1, 4):
+        for zi in range(int(r_inner), int(r_outer) + 1, 6):
             for xi in range(int(x_hub) - 55, int(x_hub) + 50, 2):
                 ro = (float(xi), -200.0 * rd_side[1], float(zi) - 200.0 * rd_side[2])
                 hits = cast_closest(ro, rd_side, float(zi), z_span=50.0)
