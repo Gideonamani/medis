@@ -868,6 +868,21 @@
   pointer-events: none;
 }
 
+/* With tap-to-toggle off, hidden controls come back with this eye button, top left over the model. */
+.v-show-controls {
+  display: none;
+  position: absolute;
+  top: 4px;
+  left: 12px;
+  z-index: 16;
+  background: var(--surface-elevated);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+.v-root.is-immersive.is-tap-toggle-off .v-show-controls {
+  display: inline-flex;
+}
+
 /* Controls hidden: only the model (and the orientation triad) remain. */
 .v-root.is-immersive > .app-header,
 .v-root.is-immersive .v-top,

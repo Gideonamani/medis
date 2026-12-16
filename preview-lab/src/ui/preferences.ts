@@ -5,7 +5,7 @@ const TRIAD_KEY = 'medis.show-triad';
 const FLOOR_KEY = 'medis.show-floor';
 const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
-const TAP_TO_HIDE_KEY = 'medis.tap-to-hide-controls';
+const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -74,13 +74,16 @@ export function setSelectionDetails(on: boolean): void {
   write(SELECTION_DETAILS_KEY, on ? '1' : '0');
 }
 
-/** Whether tapping empty space hides the controls. On by default; off suits a class watching a shared screen. */
-export function tapToHideControls(): boolean {
-  return read(TAP_TO_HIDE_KEY) !== '0';
+/**
+ * Whether tapping empty space hides or shows the controls. On by default. Off, stray taps leave them
+ * as they are, which suits a class watching a shared screen.
+ */
+export function tapTogglesControls(): boolean {
+  return read(TAP_TOGGLE_KEY) !== '0';
 }
 
-export function setTapToHideControls(on: boolean): void {
-  write(TAP_TO_HIDE_KEY, on ? '1' : '0');
+export function setTapTogglesControls(on: boolean): void {
+  write(TAP_TOGGLE_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

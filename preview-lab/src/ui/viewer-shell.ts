@@ -52,8 +52,8 @@ import {
   setShowTriad,
   showFloorGrid,
   showTriad,
-  setTapToHideControls,
-  tapToHideControls,
+  setTapTogglesControls,
+  tapTogglesControls,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
@@ -348,6 +348,7 @@ export class ViewerShell {
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
+              <button class="icon-link v-show-controls" data-act="show-controls" aria-label="Show the controls">${icons.eye(22)}</button>
               <div class="v-float">
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
@@ -609,7 +610,8 @@ export class ViewerShell {
   /**
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place, and with tap-to-hide turned off in the View sheet a tap only ever shows them.
+   * keeps them in place. With tap-to-toggle turned off in the View sheet, taps leave the controls as
+   * they are: a hidden set comes back with the eye button, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -626,7 +628,8 @@ export class ViewerShell {
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        if (selectionDetails()) this.setImmersive(false);
+        // Tapping a part shows its details, unless taps are set to leave the controls as they are.
+        if (selectionDetails() && tapTogglesControls()) this.setImmersive(false);
         this.syncChrome();
         // Not before: a view that moves on the first tap would carry the part from under a second.
         this.followSelection(true);
@@ -640,7 +643,7 @@ export class ViewerShell {
     } else if (this.motionsOpen && !this.immersive) {
       this.motionsOpen = false;
       this.syncChrome();
-    } else if (this.immersive || (tapToHideControls() && !this.partsOpen && !this.sectionOpen)) {
+    } else if (tapTogglesControls() && (this.immersive || (!this.partsOpen && !this.sectionOpen))) {
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
         this.setImmersive(!this.immersive);
@@ -675,11 +678,21 @@ export class ViewerShell {
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
     this.fadeChrome(on);
+    this.syncShowControlsButton();
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
-      showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
+      showToast(
+        tapTogglesControls()
+          ? `${touch ? 'Tap' : 'Click'} empty space to show the controls`
+          : `${touch ? 'Tap' : 'Click'} the eye at the top left to show the controls`
+      );
     }
+  }
+
+  /** With taps set to leave the controls alone, hidden controls need a way back: the eye button. */
+  private syncShowControlsButton(): void {
+    this.root?.classList.toggle('is-tap-toggle-off', !tapTogglesControls());
   }
 
   /**
@@ -941,6 +954,9 @@ export class ViewerShell {
     switch (action) {
       case 'help':
         showGestureGuide();
+        break;
+      case 'show-controls':
+        this.setImmersive(false);
         break;
       case 'share':
         this.openShare();
@@ -1804,7 +1820,7 @@ export class ViewerShell {
       floor: showFloorGrid(),
       focus: focusMode(),
       selectionDetails: selectionDetails(),
-      tapToHide: tapToHideControls(),
+      tapToggle: tapTogglesControls(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1830,10 +1846,9 @@ export class ViewerShell {
         if (!on) this.partDetailsForced = false;
         this.syncChrome();
       },
-      onTapToHide: (on) => {
-        setTapToHideControls(on);
-        // Turning it off brings hidden controls straight back.
-        if (!on) this.setImmersive(false);
+      onTapToggle: (on) => {
+        setTapTogglesControls(on);
+        this.syncShowControlsButton();
       },
       onFloor: (on) => {
         setShowFloorGrid(on);
