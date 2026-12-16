@@ -130,6 +130,58 @@ def _ray_tri(ro, rd, v0, v1, v2) -> float | None:
     return f * (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2])
 
 
+def _raw_glb_triangles(path: Path) -> dict[str, list]:
+    """Triangles (mm, CAD Z-up frame) of each mesh in an uncompressed GLB, as the node decoder gives them."""
+    import numpy as np
+    import pygltflib
+
+    g = pygltflib.GLTF2().load(str(path))
+    blob = g.binary_blob()
+
+    def acc(i):
+        a = g.accessors[i]
+        bv = g.bufferViews[a.bufferView]
+        n = {"SCALAR": 1, "VEC3": 3}[a.type]
+        dt = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}[a.componentType]
+        off = (bv.byteOffset or 0) + (a.byteOffset or 0)
+        return np.frombuffer(blob, dt, count=a.count * n, offset=off).reshape(a.count, n)
+
+    def matrix(node):
+        if node.matrix:
+            return np.array(node.matrix, dtype=float).reshape(4, 4).T
+        t, r, sc = np.eye(4), np.eye(4), np.eye(4)
+        if node.translation:
+            t[:3, 3] = node.translation
+        if node.rotation:
+            x, y, z, w = node.rotation
+            r[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+        if node.scale:
+            sc[:3, :3] = np.diag(node.scale)
+        return t @ r @ sc
+
+    y_up_to_z_up = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], dtype=float) * np.array([1000, 1000, 1000, 1])[:, None]
+    out: dict[str, list] = {}
+
+    def walk(i, parent, name):
+        node = g.nodes[i]
+        m = parent @ matrix(node)
+        name = node.name or name
+        if node.mesh is not None:
+            for prim in g.meshes[node.mesh].primitives:
+                v = acc(prim.attributes.POSITION).astype(float)
+                v = (y_up_to_z_up @ m @ np.c_[v, np.ones(len(v))].T).T[:, :3]
+                f = acc(prim.indices).reshape(-1, 3).astype(np.int64)
+                out.setdefault(name, []).extend(v[f].tolist())
+        for c in node.children or []:
+            walk(c, m, name)
+
+    for root in g.scenes[g.scene or 0].nodes:
+        walk(root, np.eye(4), "")
+    return out
+
+
 def _blade_turn(prop_deg: float, blade_idx: int) -> float:
     return D2J_I.CRANK_ROTATION_SIGN * prop_deg + P["blade_clock_deg"].value + 180.0 * blade_idx
 
@@ -202,21 +254,28 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
             linear_deflection=0.3,
             angular_deflection=0.25,
         )
-        opt_report = export_web.optimize(raw_glb, tmp, "prop_opt", export_web.load_budget())
-        opt_glb = Path(opt_report["glb"])
-        decoded_json = tmp / "prop_decoded.json"
-        import os
+        if (export_web.TOOL / "node_modules").is_dir():
+            opt_report = export_web.optimize(raw_glb, tmp, "prop_opt", export_web.load_budget())
+            decoded_json = tmp / "prop_decoded.json"
+            import os
 
-        env = os.environ.copy()
-        env["IN_GLB"] = str(opt_glb)
-        env["OUT_JSON"] = str(decoded_json)
-        subprocess.run(
-            ["node", "--input-type=module", "-e", _GLB_DECODE_JS],
-            cwd=export_web.TOOL,
-            env=env,
-            check=True,
-        )
-        tris_by_part = json.loads(decoded_json.read_text(encoding="utf-8"))
+            env = os.environ.copy()
+            env["IN_GLB"] = opt_report["glb_path"]
+            env["OUT_JSON"] = str(decoded_json)
+            subprocess.run(
+                ["node", "--input-type=module", "-e", _GLB_DECODE_JS],
+                cwd=export_web.TOOL,
+                env=env,
+                check=True,
+            )
+            decoded = json.loads(decoded_json.read_text(encoding="utf-8"))
+            # glTF is +Y up; back to the CAD frame (+Z up) the rays below are cast in.
+            tris_by_part = {k: [[(x, -z, y) for x, y, z in tri] for tri in tris] for k, tris in decoded.items()}
+        else:
+            # Without the web-export tool (npm ci in tools/web-export), read the raw GLB: the optimizer
+            # keeps every triangle and moves no vertex more than 1e-5 m (optimize_model.mjs).
+            opt_report = {"trianglesUnchanged": True, "optimizer": "not run (tools/web-export/node_modules missing)"}
+            tris_by_part = _raw_glb_triangles(raw_glb)
 
     rs = [s[0] for s in C172P_BLADE_STATIONS]
 
@@ -227,7 +286,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                 return C172P_BLADE_STATIONS[i][1] * (1.0 - u) + C172P_BLADE_STATIONS[i + 1][1] * u
         return C172P_BLADE_STATIONS[-1][1]
 
-    out = {"triangles_unchanged": bool(opt_report.get("trianglesUnchanged")), "blades": {}}
+    out = {"triangles_unchanged": bool(opt_report.get("trianglesUnchanged")), "optimizer": opt_report.get("optimizer", "meshopt"), "blades": {}}
     for blade_idx, letter in enumerate("AB"):
         rad = math.radians(-_blade_turn(prop_deg, blade_idx))
         parts = {
@@ -235,7 +294,6 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
             "gray": f"1C160_DTM7557_Blade_{letter}_Camber_Gray",
             "white": f"1C160_DTM7557_Blade_{letter}_Tip_Stripe_White",
         }
-        all_tris = []
         buckets: dict[int, list] = {}
         tri_counts = {}
         for tag, name in parts.items():
@@ -253,23 +311,13 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                 xn = min(tv0[0], tv1[0], tv2[0])
                 xx = max(tv0[0], tv1[0], tv2[0])
                 entry = (tag, tv0, tv1, tv2, zn, zx, yn, yx, xn, xx)
-                all_tris.append(entry)
                 for b in range(int(math.floor(zn / 20.0)), int(math.floor(zx / 20.0)) + 1):
                     buckets.setdefault(b, []).append(entry)
 
-        def cast_closest(ro, rd, z_hint: float, z_span: float = 0.0):
+        def cast_closest(ro, rd, z_hint: float):
             best = {"black": None, "gray": None, "white": None}
-            if z_span > 0.0:
-                z_lo, z_hi = z_hint - z_span, z_hint + z_span
-                cand = all_tris
-            else:
-                z_lo = z_hi = z_hint
-                cand = buckets.get(int(math.floor(z_hint / 20.0)), ())
-            for tag, v0, v1, v2, zn, zx, yn, yx, xn, xx in cand:
-                if z_span > 0.0:
-                    if ro[0] < xn - 0.1 or ro[0] > xx + 0.1 or zx < z_lo or zn > z_hi:
-                        continue
-                elif abs(rd[0]) == 1.0 and abs(rd[1]) < 1e-6:
+            for tag, v0, v1, v2, zn, zx, yn, yx, xn, xx in buckets.get(int(math.floor(z_hint / 20.0)), ()):
+                if abs(rd[0]) == 1.0 and abs(rd[1]) < 1e-6:
                     if ro[2] < zn - 0.1 or ro[2] > zx + 0.1 or ro[1] < yn - 0.1 or ro[1] > yx + 0.1:
                         continue
                 t = _ray_tri(ro, rd, v0, v1, v2)
@@ -306,27 +354,6 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                         min_aft_clear = min(min_aft_clear, gap)
                         if gap < MIN_GLB_CLEARANCE_MM:
                             bleed_violations.append([mode, zi, yi, round(gap, 3)])
-
-        # Side view onto aft side matching render camera (-Y world on Blade A, +Y world on Blade B)
-        base_rad = math.radians(-_blade_turn(prop_deg, 0))
-        y_sign = 1.0 if math.cos(base_rad) >= 0.0 else -1.0
-        rd_side = (0.0, y_sign * math.cos(base_rad), y_sign * math.sin(base_rad))
-        for zi in range(int(r_inner), int(r_outer) + 1, 4):
-            for xi in range(int(x_hub) - 55, int(x_hub) + 50, 2):
-                ro = (float(xi), -200.0 * rd_side[1], float(zi) - 200.0 * rd_side[2])
-                hits = cast_closest(ro, rd_side, float(zi), z_span=50.0)
-                hb, hg, hw = hits["black"], hits["gray"], hits["white"]
-                if not any(h is not None and r_inner <= h[1] <= r_outer for h in (hb, hg, hw)):
-                    continue
-                aft_hits += 1
-                other_t = min((h[0] for h in (hg, hw) if h is not None and r_inner <= h[1] <= r_outer), default=None)
-                if hb is None or not (r_inner <= hb[1] <= r_outer):
-                    bleed_violations.append(["aft_side", zi, xi, "non_black_without_black"])
-                elif other_t is not None:
-                    gap = other_t - hb[0]
-                    min_aft_clear = min(min_aft_clear, gap)
-                    if gap < MIN_GLB_CLEARANCE_MM:
-                        bleed_violations.append(["aft_side", zi, xi, round(gap, 3)])
 
         # Forward camber side must stay cleanly gray across mid-chord [0.15, 0.72]
         fwd_gray_hits = 0

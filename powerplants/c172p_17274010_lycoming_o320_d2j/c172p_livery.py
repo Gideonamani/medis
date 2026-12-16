@@ -83,6 +83,12 @@ def _solids(shape) -> list[bd.Solid]:
 _POCKET_LE_XC = 0.04
 _POCKET_TE_XC = 0.85
 _POCKET_CHORD_SEGS = 20
+# Largest face (mm^2) left on the painted blade halves. The web export meshes with a *relative*
+# deflection (`linear_deflection=0.3` is 30 % of each face's size, BRepMesh isRelative=True), so a
+# face spanning the whole blade gets triangles 200 mm long that sag 2-3 mm off the surface and
+# let the gray pocket mesh cross the black aft mesh (#152). Dividing the faces bounds that sag;
+# the solids, their volume and every surface are unchanged.
+_BLADE_FACE_MAX_AREA = 2500.0
 
 
 def _camber_cut_tool(blade_clock_deg: float) -> bd.Solid:
@@ -125,6 +131,22 @@ def _camber_cut_tool(blade_clock_deg: float) -> bd.Solid:
     return tool
 
 
+def _fine_faces(solid: bd.Solid, what: str) -> bd.Solid:
+    """`solid` with its faces divided to at most `_BLADE_FACE_MAX_AREA` (same geometry)."""
+    from OCP.ShapeFix import ShapeFix_Shape
+    from OCP.ShapeUpgrade import ShapeUpgrade_ShapeDivideArea
+
+    divide = ShapeUpgrade_ShapeDivideArea(solid.wrapped)
+    divide.MaxArea = _BLADE_FACE_MAX_AREA
+    divide.Perform()
+    fix = ShapeFix_Shape(divide.Result())
+    fix.Perform()
+    out = _single(bd.Compound(fix.Shape()), f"{what} (faces divided)")
+    if not out.is_valid or abs(out.volume - solid.volume) > 1e-6 * solid.volume:
+        raise ValueError(f"{what}: dividing its faces changed the solid")
+    return out
+
+
 def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd.Solid]:
     """Replace the one-piece propeller solid with its painted areas (other parts unchanged).
 
@@ -159,8 +181,8 @@ def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd
                 if abs(((ang - blade_turn) + 180.0) % 360.0 - 180.0) > 45.0:
                     continue
                 letter = "AB"[blade_idx]
-                face_black = _single(span.cut(tool), f"blade {letter} face black")
-                camber_gray = _single(span.intersect(tool), f"blade {letter} camber gray")
+                face_black = _fine_faces(_single(span.cut(tool), f"blade {letter} face black"), f"blade {letter} face black")
+                camber_gray = _fine_faces(_single(span.intersect(tool), f"blade {letter} camber gray"), f"blade {letter} camber gray")
                 out.append(styled(face_black, f"1C160_DTM7557_Blade_{letter}_Face_Black", BLADE_FACE_BLACK))
                 out.append(styled(camber_gray, f"1C160_DTM7557_Blade_{letter}_Camber_Gray", BLADE_CAMBER_GRAY))
             for tip in tips:
