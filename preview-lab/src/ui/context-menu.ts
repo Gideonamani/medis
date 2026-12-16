@@ -43,6 +43,7 @@ export class ComponentContextMenu {
 
   show(x: number, y: number, target: ContextMenuTarget, handlers: ContextMenuActionHandlers): void {
     this.hide();
+    window.getSelection?.()?.removeAllRanges();
 
     const menu = document.createElement('div');
     menu.className = 'context-menu';
@@ -67,6 +68,10 @@ export class ComponentContextMenu {
       <div style="height:1px; background:var(--border); margin:4px 0;"></div>
       <button class="context-menu-item" role="menuitem" data-act="report">${icons.flag(15)} Report an issue…</button>
     `;
+
+    const blockNativeSelection = (e: Event) => e.preventDefault();
+    menu.addEventListener('contextmenu', blockNativeSelection);
+    menu.addEventListener('selectstart', blockNativeSelection);
 
     document.body.appendChild(menu);
 
