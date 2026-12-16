@@ -288,6 +288,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
 
         bleed_violations = []
         min_aft_clear = 999.0
+        min_aft_by_mode = {"aft_x": 999.0, "aft_face": 999.0, "aft_side": 999.0}
         aft_hits = 0
         for zi in range(int(r_inner), int(r_outer) + 1, 6):
             beta = math.atan2(pitch, 2.0 * math.pi * zi)
@@ -309,6 +310,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                     elif other_t is not None:
                         gap = other_t - hb[0]
                         min_aft_clear = min(min_aft_clear, gap)
+                        min_aft_by_mode[mode] = min(min_aft_by_mode[mode], gap)
                         if gap < MIN_GLB_CLEARANCE_MM:
                             bleed_violations.append([mode, zi, yi, round(gap, 3)])
 
@@ -337,6 +339,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                 elif other_t is not None:
                     gap = other_t - hb[0]
                     min_aft_clear = min(min_aft_clear, gap)
+                    min_aft_by_mode["aft_side"] = min(min_aft_by_mode["aft_side"], gap)
                     if gap < MIN_GLB_CLEARANCE_MM:
                         bleed_violations.append(["aft_side", zi, xi, round(gap, 3)])
 
@@ -388,6 +391,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
             "triangles": tri_counts,
             "aft_hits": aft_hits,
             "min_aft_clearance_mm": round(min_aft_clear, 3),
+            "min_aft_by_mode_mm": {m: round(v, 3) for m, v in min_aft_by_mode.items()},
             "aft_bleed_violations": bleed_violations[:10],
             "fwd_gray_hits": fwd_gray_hits,
             "min_fwd_clearance_mm": round(min_fwd_clear, 3),
@@ -454,7 +458,7 @@ def main(out: Path) -> int:
     print(f"SEP { {k: (v['min_aft_wall_mm'], v['passes']) for k, v in prop_report['blade_separation'].items()} }")
     for k, b in prop_report["glb_bleed"]["blades"].items():
         print(
-            f"GLB_{k} pass={b['passes']} aft_min={b['min_aft_clearance_mm']}mm v={b['aft_bleed_violations'][:2]} "
+            f"GLB_{k} pass={b['passes']} aft_min={b['min_aft_by_mode_mm']} v={b['aft_bleed_violations'][:2]} "
             f"fwd_min={b['min_fwd_clearance_mm']}mm fv={b['fwd_violations'][:2]} tv={b['tip_violations'][:2]}"
         )
     return 0 if ok else 1

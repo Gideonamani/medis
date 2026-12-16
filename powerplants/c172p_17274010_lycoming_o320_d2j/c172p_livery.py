@@ -77,28 +77,75 @@ def _solids(shape) -> list[bd.Solid]:
 
 
 # --------------------------------------------------------------------------- propeller
-# Chordwise bounds of the gray camber pocket (fraction of chord from leading edge).
-# Retains a wrap-around black band along LE/TE where blade half-thickness drops below ~1 mm
-# and outer-edge radial tessellation sag could otherwise expose the camber-side mesh.
+# Chordwise bounds and radial segmentation of the gray camber pocket.
+# Retains a wrap-around black band along LE/TE where blade half-thickness drops below ~1 mm,
+# biases the pocket floor slightly forward (+0.15*yt) to protect the aft black wall, and uses
+# ruled radial segments (<= 60 mm) so GLB tessellation cannot span 300+ mm across blade twist.
 _POCKET_LE_XC = 0.04
 _POCKET_TE_XC = 0.85
 _POCKET_CHORD_SEGS = 20
+_POCKET_FLOOR_BIAS = 0.15
+_POCKET_RADII = (
+    75.0, 110.0, 130.0, 175.0, 220.0, 275.0, 330.0, 380.0, 440.0,
+    500.0, 560.0, 620.0, 680.0, 740.0, 800.0, 855.0, 880.0, 952.5,
+)
+
+
+def _natural_cubic_spline(xs: list[float], ys: list[float]):
+    """Natural cubic spline evaluator through `(xs, ys)` (monotonically increasing `xs`)."""
+    n = len(xs) - 1
+    h = [xs[i + 1] - xs[i] for i in range(n)]
+    alpha = [0.0] * (n + 1)
+    for i in range(1, n):
+        alpha[i] = 3.0 * ((ys[i + 1] - ys[i]) / h[i] - (ys[i] - ys[i - 1]) / h[i - 1])
+    l = [1.0] + [0.0] * n
+    mu = [0.0] * (n + 1)
+    z = [0.0] * (n + 1)
+    for i in range(1, n):
+        l[i] = 2.0 * (xs[i + 1] - xs[i - 1]) - h[i - 1] * mu[i - 1]
+        mu[i] = h[i] / l[i]
+        z[i] = (alpha[i] - h[i - 1] * z[i - 1]) / l[i]
+    l[n] = 1.0
+    c = [0.0] * (n + 1)
+    b = [0.0] * n
+    d = [0.0] * n
+    for j in range(n - 1, -1, -1):
+        c[j] = z[j] - mu[j] * c[j + 1]
+        b[j] = (ys[j + 1] - ys[j]) / h[j] - h[j] * (c[j + 1] + 2.0 * c[j]) / 3.0
+        d[j] = (c[j + 1] - c[j]) / (3.0 * h[j])
+
+    def evaluate(x: float) -> float:
+        for i in range(n):
+            if xs[i] <= x <= xs[i + 1] or (i == n - 1 and x >= xs[i]):
+                dx = x - xs[i]
+                return ys[i] + b[i] * dx + c[i] * dx * dx + d[i] * dx * dx * dx
+        return ys[0]
+
+    return evaluate
 
 
 def _camber_cut_tool(blade_clock_deg: float) -> bd.Solid:
     """Solid camber-side pocket cutter for blade A (blade along +Z).
 
-    Lofted through `C172P_BLADE_STATIONS` so the internal camber wall tracks
-    `c172p_propeller._blade_a()`'s radial spline, subdivided chordwise into narrow ribbons
-    so GLB tessellation cannot bridge across the camber arch, and recessed inside
-    `[_POCKET_LE_XC, _POCKET_TE_XC]` so the aft black half stays >= 1.0 mm thick everywhere.
+    Sampled along a natural cubic spline through `C172P_BLADE_STATIONS` at `<= 60 mm` radial
+    steps and lofted with `ruled=True` so BRepMesh places radial vertices every `<= 60 mm`
+    and chordwise ribbons every `~5 mm`, preventing long triangles from sagging through the
+    aft black face.
     """
     pitch = P["prop_pitch"].value
     stack = P["blade_stack_chord_frac"].value
     t_dir = bd.Vector(0, -1, 0)
     x_dir = bd.Vector(1, 0, 0)
+    rs = [row[0] for row in C172P_BLADE_STATIONS]
+    chord_fn = _natural_cubic_spline(rs, [row[1] for row in C172P_BLADE_STATIONS])
+    thick_fn = _natural_cubic_spline(rs, [row[2] for row in C172P_BLADE_STATIONS])
+    camber_fn = _natural_cubic_spline(rs, [row[3] for row in C172P_BLADE_STATIONS])
+
     sections = []
-    for r, chord, t_ratio, camber in C172P_BLADE_STATIONS:
+    for r in _POCKET_RADII:
+        chord = chord_fn(r)
+        t_ratio = thick_fn(r)
+        camber = camber_fn(r)
         beta = math.atan2(pitch, 2 * math.pi * r)
         chord_dir = t_dir * math.cos(beta) + x_dir * math.sin(beta)
         face_dir = t_dir * -math.sin(beta) + x_dir * math.cos(beta)
@@ -111,15 +158,18 @@ def _camber_cut_tool(blade_clock_deg: float) -> bd.Solid:
                 yc = camber / p**2 * (2 * p * xc - xc**2)
             else:
                 yc = camber / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * xc - xc**2)
+            yt = 5.0 * t_ratio * (
+                0.2969 * math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc**2 + 0.2843 * xc**3 - 0.1036 * xc**4
+            )
             along = (stack - xc) * chord
-            pts.append(origin + chord_dir * along + face_dir * (yc * chord))
+            pts.append(origin + chord_dir * along + face_dir * ((yc + _POCKET_FLOOR_BIAS * yt) * chord))
         # Close well ahead (+face_dir) of the blade's forward camber surface.
         top_offset = (0.5 * t_ratio + camber + 0.15) * chord
         for xc_edge in (_POCKET_TE_XC, _POCKET_LE_XC):
             along = (stack - xc_edge) * chord
             pts.append(origin + chord_dir * along + face_dir * top_offset)
         sections.append(bd.Wire.make_polygon(pts, close=True))
-    tool = bd.Solid.make_loft(sections, ruled=False)
+    tool = bd.Solid.make_loft(sections, ruled=True)
     if abs(blade_clock_deg) > 1e-9:
         tool = tool.rotate(bd.Axis.X, blade_clock_deg)
     return tool
