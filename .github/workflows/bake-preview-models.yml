@@ -67,17 +67,20 @@ jobs:
           CHOICE: ${{ inputs.model || 'behind' }}
         run: |
           python3 scripts/preview_freshness.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"
-          case "$CHOICE" in
-            behind) models=$(python3 scripts/preview_freshness.py --select) ;;
-            all) models="lycoming-o320-d2j c172p-o320-d2j-installation" ;;
-            *) models="$CHOICE" ;;
-          esac
-          # The open bake pull request's registry: its other models are kept when this run rebakes only some.
+          # The open bake pull request's registry: its other models are kept when this run rebakes only some,
+          # and a model it already has from a commit main hasn't changed since is not baked again.
           mkdir -p build/registry
+          selection=preview-lab/registry/models.json
           open_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$open_pr" ] && git fetch origin "$BRANCH"; then
             git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
+            selection=build/registry/earlier.json
           fi
+          case "$CHOICE" in
+            behind) models=$(python3 scripts/preview_freshness.py --select --registry "$selection") ;;
+            all) models="lycoming-o320-d2j c172p-o320-d2j-installation" ;;
+            *) models="$CHOICE" ;;
+          esac
           # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.
           git fetch origin main
           git show origin/main:preview-lab/registry/models.json > build/registry/main.json
