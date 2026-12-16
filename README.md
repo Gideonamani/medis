@@ -50,7 +50,7 @@ Explore all published models directly in your browser on phone or desktop—no i
 <!-- Visual asset 2: add docs/assets/preview-lab-modes.png (side-by-side strip: Solid vs Technical Lines mode, Section Cut, 3D IPC callouts, Arcade drill) and link it here -->
 
 - **Multi-mode inspection:** Switch between Solid, Technical Lines (hidden-line-removed drawing view), X-Ray, and live Section Planes (X/Y/Z with flip).
-- **Hierarchical exploration:** Select, isolate, hide, focus, or toggle translucency at the Part, Assembly, or System level—with undo/redo history and long-press/right-click context menus.
+- **Hierarchical exploration:** Select, isolate, hide, focus, or toggle translucency at the Feature, Part, Assembly, or System level—with undo/redo history and long-press/right-click context menus.
 - **Motion playback:** Scrub or play baked Operating Cycle, Exploded, and Reassembly animations right in the viewport.
 - **3D Illustrated Parts Catalog (IPC):** Interactive figure-by-figure breakdown mapped to Lycoming PC-O-320-D2J (22 figures).
 - **Arcade:** Interactive part-finding drills built directly on the CAD hierarchy for aviation maintenance trainees.
