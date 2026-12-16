@@ -762,7 +762,9 @@ def build_contract(parts: list[Part], glb: Path) -> dict:
             out.append({"progress": prog, "label": label, "note": f"Stage '{sid}', {a:.1f}-{b:.1f} s of the teardown."})
         return sorted(out, key=lambda s: s["progress"])
 
-    return {
+    from core.system_membership import enrich_contract
+
+    return enrich_contract({
         "schema": "4212.animated-study/v1",
         "model": "c172p-17274010-installation-story",
         "scope": (
@@ -789,7 +791,7 @@ def build_contract(parts: list[Part], glb: Path) -> dict:
             {"id": "reassembly", "label": "Reassembly overview", "loop": False, "stages": stages(True)},
         ],
         "asset_sha256": _sha256(glb),
-    }
+    })
 
 
 # --------------------------------------------------------------------------- main

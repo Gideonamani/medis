@@ -264,6 +264,7 @@ class Bake:
             else:
                 rules.append(ExplodeRule(name, tier=2, axis=(0, 1, 0), gap=0.025, group_key=f"t2_misc_{group}"))
 
+        self.teardown_layers = {rule.part_id: rule.tier for rule in rules}
         sol = solve_exploded_view(boxes, rules, duration=5.0, samples_per_tier=6)
         tier_labels = {
             1: ("Plumbing & harness", "Exterior exhaust, induction, and ignition leads clear first."),
@@ -400,7 +401,10 @@ def main():
             if report["budget_violations"]:
                 parser.error("Web optimizer checks failed: " + "; ".join(report["budget_violations"]))
             binary = Path(report["glb_path"]).read_bytes()
-    write_export(model, binary, contract, args.out)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from core.system_membership import enrich_contract
+
+    write_export(model, binary, enrich_contract(contract, teardown_layers=bake.teardown_layers), args.out)
 
 
 if __name__ == "__main__":

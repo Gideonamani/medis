@@ -9,12 +9,15 @@ import hashlib
 import json
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INSPECT = ROOT / "tools" / "web-export" / "inspect_motion.mjs"
 BUDGET = ROOT / "releases" / "web-budget.json"
 MIB = 1024 * 1024
+sys.path.insert(0, str(ROOT))
+from core.system_membership import validate_contract
 
 
 def _read_glb_json(glb_bytes: bytes) -> dict:
@@ -33,6 +36,12 @@ def verify(glb_path: Path, contract_path: Path) -> dict:
 
     if contract.get("schema") != "4212.animated-study/v1":
         errors.append(f"Unexpected schema: {contract.get('schema')}")
+
+    if "systemTaxonomy" in contract:
+        try:
+            validate_contract(contract)
+        except (ValueError, TypeError, KeyError) as exc:
+            errors.append(f"System taxonomy: {exc}")
 
     actual_sha = hashlib.sha256(glb_bytes).hexdigest()
     if actual_sha != contract.get("asset_sha256"):

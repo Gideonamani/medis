@@ -535,7 +535,7 @@ def _merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
     return new_bin
 
 
-def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
+def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None) -> list[str]:
     doc, binary = _load_glb(source_glb)
     binary = _merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
@@ -569,6 +569,8 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
         cid = _canonical_part_id(raw)
         mesh_entries.append((old_idx, len(mesh_entries), raw, cid))
 
+    if teardown_layers is not None:
+        teardown_layers.update({cid: EXPLODE_TIER[classify_explode_group(raw)] for _, _, raw, cid in mesh_entries})
     part_names = [cid for _, _, _, cid in mesh_entries]
     if len(set(part_names)) != len(part_names):
         raise ValueError("Duplicate canonical part IDs detected during normalization")
@@ -836,7 +838,7 @@ def _human_label(name: str) -> str:
     return name.replace("__", " · ").replace("_", " ")
 
 
-def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
+def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None) -> dict:
     groups = [
         {"id": "crankcase", "label": "Crankcase and crankshaft"},
         {"id": "cylinder-1", "label": "Cylinder 1"},
@@ -878,7 +880,9 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
         elif low.startswith("crankcase_") or low.endswith(("nitrided_barrel", "cast_head_lw-12416")):
             ghost_operating.append(pid)
 
-    return {
+    from core.system_membership import enrich_contract
+
+    return enrich_contract({
         "schema": "4212.animated-study/v1",
         "model": "lycoming-o320-d2j",
         "scope": (
@@ -943,7 +947,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
             },
         ],
         "asset_sha256": _sha256(decoded_glb),
-    }
+    }, teardown_layers=teardown_layers)
 
 
 def main() -> int:
@@ -955,7 +959,8 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     unopt = args.out / f"{args.name}.unopt.glb"
-    part_names = bake_animations(args.source, unopt)
+    teardown_layers: dict[str, int] = {}
+    part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers)
 
     print("Optimizing animated GLB with meshopt (tools/web-export/optimize_model.mjs)...")
     report = optimize(unopt, args.out, args.name, load_budget())
@@ -984,7 +989,7 @@ def main() -> int:
               f"channels={clip['channels']}, animated_parts={len(clip['parts'])}, "
               f"max_trans={max_tr:.1f}mm, max_rot={max_rot:.1f}°")
 
-    contract = build_contract(part_names, opt_glb)
+    contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers)
     contract_path = args.out / "lycoming-o320-d2j-contract.json"
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
 
