@@ -2,8 +2,10 @@ import type * as THREE from 'three';
 import type {
   EngineeringGroupNode,
   EngineeringHierarchy,
+  EngineeringMembership,
   EngineeringPartNode,
 } from '../types/viewer.ts';
+import { isCanonicalSystemId, SYSTEM_TAXONOMY } from './system-taxonomy.ts';
 import { cleanAssemblyName, decorationOwner, plainNames } from './part-names.ts';
 
 export interface ContractGroup {
@@ -11,7 +13,7 @@ export interface ContractGroup {
   label: string;
 }
 
-export interface ContractPart {
+export interface ContractPart extends EngineeringMembership {
   id: string;
   label?: string;
   group?: string;
@@ -27,7 +29,7 @@ export interface StudyContract {
   parts?: ContractPart[];
 }
 
-export interface ParsedIdentifier {
+export interface ParsedIdentifier extends EngineeringMembership {
   partId: string;
   partLabel: string;
   subassemblyId: string;
@@ -35,6 +37,28 @@ export interface ParsedIdentifier {
   systemId: string;
   systemLabel: string;
   partNumber?: string;
+}
+
+/** Runtime contracts are JSON, so validate even when the declared TS type is narrower. */
+function membershipOf(part?: ContractPart): EngineeringMembership {
+  if (!part) return {};
+  const primarySystem = isCanonicalSystemId(part.primarySystem) ? part.primarySystem : undefined;
+  const secondarySystems = Array.isArray(part.secondarySystems)
+    ? [...new Set(part.secondarySystems.filter(
+        id => isCanonicalSystemId(id) && id !== primarySystem))]
+    : undefined;
+  const installationGroup = part.installationGroup === SYSTEM_TAXONOMY.installationGroup.id
+    ? part.installationGroup : undefined;
+  return {
+    ...(primarySystem ? { primarySystem } : {}),
+    ...(secondarySystems?.length ? { secondarySystems } : {}),
+    ...(installationGroup ? { installationGroup } : {}),
+    ...(typeof part.role === 'string' && part.role.length ? { role: part.role } : {}),
+    ...(typeof part.teardownLayer === 'number' && Number.isSafeInteger(part.teardownLayer)
+       && part.teardownLayer >= 0 ? { teardownLayer: part.teardownLayer } : {}),
+    ...(typeof part.variantNote === 'string' ? { variantNote: part.variantNote } : {}),
+    ...(typeof part.interfaceNote === 'string' ? { interfaceNote: part.interfaceNote } : {}),
+  };
 }
 
 const XCAF_PLACEHOLDER_RE = /^=>\[[0-9:]+\]$|^node_\d+$|^mesh_\d+$/i;
@@ -156,7 +180,16 @@ export function parseEngineeringIdentifier(
 
   let systemId: string;
   let systemLabel: string;
-  if (contractPart?.group && contractGroups?.has(contractPart.group)) {
+  const membership = membershipOf(contractPart);
+  const canonical = SYSTEM_TAXONOMY.systems.find(system => system.id === membership.primarySystem);
+  if (canonical) {
+    systemId = canonical.id;
+    systemLabel = canonical.label;
+  } else if (membership.installationGroup) {
+    const grouping = SYSTEM_TAXONOMY.installationGroup;
+    systemId = grouping.id;
+    systemLabel = grouping.label;
+  } else if (contractPart?.group && contractGroups?.has(contractPart.group)) {
     const grp = contractGroups.get(contractPart.group)!;
     systemId = grp.id;
     systemLabel = grp.label;
@@ -177,6 +210,7 @@ export function parseEngineeringIdentifier(
     systemId,
     systemLabel,
     partNumber,
+    ...membership,
   };
 }
 
@@ -209,6 +243,7 @@ export function buildEngineeringHierarchy(
 
   let anonymousCounter = 0;
   const contractLabels = new Map<string, string | undefined>();
+  const sectionMeshes: Array<{ id: string; mesh: THREE.Mesh }> = [];
 
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
@@ -254,6 +289,13 @@ export function buildEngineeringHierarchy(
 
     const canonicalId = canonicalPartBoundaryId(rawName);
     const contractPart = contractParts.get(rawName) ?? contractParts.get(canonicalId);
+    // Red section surfaces belong to their solid, never a separately counted part.
+    // Defer until all solids exist, including section primitives appearing first.
+    if (CUTAWAY_SECTION_SUFFIX_RE.test(rawName)) {
+      sectionMeshes.push({ id: canonicalId, mesh });
+      return;
+    }
+    if (contractPart?.role === 'helper') return;
     const parsed = parseEngineeringIdentifier(rawName, contractPart, contractGroups);
 
     let partNode = parts.get(parsed.partId);
@@ -267,6 +309,7 @@ export function buildEngineeringHierarchy(
         systemId: parsed.systemId,
         systemLabel: parsed.systemLabel,
         partNumber: parsed.partNumber,
+        ...membershipOf(contractPart),
         description:
           contractPart?.description ??
           `${parsed.systemLabel} · ${parsed.subassemblyLabel}. Identifier: ${parsed.partId}.`,
@@ -307,6 +350,14 @@ export function buildEngineeringHierarchy(
     partNode.meshes.push(mesh);
     meshToPartId.set(mesh, parsed.partId);
   });
+
+  for (const { id, mesh } of sectionMeshes) {
+    const host = parts.get(id);
+    if (host) {
+      host.meshes.push(mesh);
+      meshToPartId.set(mesh, id);
+    }
+  }
 
   // A label print or logo on a part is picked as that part: tapping the print on a filter can names the can.
   for (const id of Array.from(parts.keys())) {

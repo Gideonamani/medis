@@ -79,3 +79,59 @@ test('merges multi-primitive GLTFLoader meshes under XCAF placeholder groups int
   assert.ok(part);
   assert.equal(part.meshes.length, 4);
 });
+
+test('canonical primary, shared interface and installation grouping override legacy group without double counting', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    for (const name of ['Carb__MA4SPA', 'Cowl__skin', 'Carb__MA4SPA_section_1']) {
+      fn({ name, isMesh: true, parent: root });
+    }
+  }};
+  const hierarchy = buildEngineeringHierarchy(root, {
+    groups: [{ id: 'old', label: 'Legacy' }],
+    parts: [
+      { id: 'Carb__MA4SPA', group: 'old', primarySystem: 'fuel_metering',
+        secondarySystems: ['induction', 'induction', 'fuel_metering', 'unknown'],
+        role: 'functional', teardownLayer: 2, variantNote: 'example' , interfaceNote: 'Air and fuel' },
+      { id: 'Cowl__skin', group: 'old', installationGroup: 'installation_structure' },
+    ],
+  });
+  const part = hierarchy.parts.get('Carb__MA4SPA');
+  assert.equal(part.primarySystem, 'fuel_metering');
+  assert.equal(part.systemId, 'fuel_metering');
+  assert.deepEqual(part.secondarySystems, ['induction']);
+  assert.equal(part.role, 'functional');
+  assert.equal(part.teardownLayer, 2);
+  assert.equal(part.variantNote, 'example');
+  assert.equal(part.interfaceNote, 'Air and fuel');
+  assert.equal(part.meshes.length, 2);
+  assert.equal(hierarchy.parts.size, 2);
+  assert.equal(hierarchy.systems.has('induction'), false); // secondary is metadata, not another tree node
+  const cowl = hierarchy.parts.get('Cowl__skin');
+  assert.equal(cowl.primarySystem, undefined);
+  assert.equal(cowl.installationGroup, 'installation_structure');
+  assert.equal(cowl.systemId, 'installation_structure');
+});
+
+test('helper-only meshes and orphan cutaway faces are not counted; preceding faces attach to host', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    for (const name of ['Solid_section_1', 'Orphan_section_2', 'Helper', 'Solid']) {
+      fn({ name, isMesh: true, parent: root });
+    }
+  }};
+  const hierarchy = buildEngineeringHierarchy(root, { parts: [{ id: 'Helper', role: 'helper' }] });
+  assert.deepEqual([...hierarchy.parts.keys()], ['Solid']);
+  assert.equal(hierarchy.parts.get('Solid').meshes.length, 2);
+  assert.equal(hierarchy.meshToPartId.size, 2);
+});
+
+test('unknown and installation-as-primary metadata fall back to the legacy group', () => {
+  const groups = new Map([['old', { id: 'old', label: 'Legacy' }]]);
+  const parsed = parseEngineeringIdentifier('Part', {
+    id: 'Part', group: 'old', primarySystem: 'installation_structure',
+    secondarySystems: 'cooling', teardownLayer: -1,
+  }, groups);
+  assert.equal(parsed.systemId, 'old');
+  assert.equal(parsed.primarySystem, undefined);
+  assert.equal(parsed.secondarySystems, undefined);
+  assert.equal(parsed.teardownLayer, undefined);
+});

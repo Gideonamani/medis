@@ -1,6 +1,18 @@
 import type * as THREE from 'three';
+import type { CanonicalSystemId, InstallationGroupId } from '../selection/system-taxonomy.ts';
 
-export interface EngineeringPartNode {
+/** Optional additive metadata; legacy group IDs are not canonical systems. */
+export interface EngineeringMembership {
+  primarySystem?: CanonicalSystemId;
+  secondarySystems?: CanonicalSystemId[];
+  installationGroup?: InstallationGroupId;
+  role?: string;
+  teardownLayer?: number;
+  variantNote?: string;
+  interfaceNote?: string;
+}
+
+export interface EngineeringPartNode extends EngineeringMembership {
   /** Stable engineering identifier (preserved from glTF node/mesh name). */
   id: string;
   /** Clean display label for UI. */
