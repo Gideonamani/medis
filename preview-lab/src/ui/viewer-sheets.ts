@@ -45,6 +45,9 @@ export function openViewSheet(options: {
   floor: boolean;
   focus: boolean;
   selectionDetails: boolean;
+  hardwareVisible: boolean;
+  canFilterHardware: boolean;
+  onHardware: (on: boolean) => void;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -69,6 +72,7 @@ export function openViewSheet(options: {
     <div class="menu-list">
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
       ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
+      ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
       ${toggle('details', 'Selection details', 'Show the part card when you tap a part', options.selectionDetails)}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
@@ -104,6 +108,7 @@ export function openViewSheet(options: {
     else if (action === 'triad') options.onTriad(!checked);
     else if (action === 'floor') options.onFloor(!checked);
     else if (action === 'focus') options.onFocus(!checked);
+    else if (action === 'hardware') options.onHardware(!checked);
     else if (action === 'details') options.onSelectionDetails(!checked);
   });
 }

@@ -1038,3 +1038,41 @@
     border-color: var(--text-primary);
   }
 }
+
+/* Explorer mode controls share the viewer's compact, touch-sized styles. */
+.v-explorer-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  margin: 0 0 8px;
+}
+.v-explorer-options [hidden],
+.v-panel [data-legacy-levels][hidden] { display: none; }
+.v-explorer-tier {
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.v-explorer-tier .v-row-main {
+  width: 100%;
+  font-weight: 600;
+  min-height: 44px;
+  font-size: 14px;
+}
+.v-explorer-part .v-row-main { padding-left: calc(var(--gutter) + 12px); }
+.v-interface-pill,
+.v-row-main small.v-interface-pill {
+  display: inline-block;
+  width: fit-content;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.v-shared-interface { margin-bottom: 12px; }
+.v-shared-interface p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
+.v-row-main:disabled { color: var(--text-muted); cursor: default; }

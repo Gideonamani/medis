@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type {
   EngineeringGroupNode,
   EngineeringHierarchy,
@@ -235,9 +235,12 @@ export function buildEngineeringHierarchy(
     }
   }
   const contractParts = new Map<string, ContractPart>();
+  const sanitizedParts = new Map<string, ContractPart | null>();
   if (contract?.parts) {
     for (const p of contract.parts) {
       contractParts.set(p.id, p);
+      const sanitized = THREE.PropertyBinding.sanitizeNodeName(p.id);
+      sanitizedParts.set(sanitized, sanitizedParts.has(sanitized) ? null : p);
     }
   }
 
@@ -248,6 +251,8 @@ export function buildEngineeringHierarchy(
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
+    // Flow arrows are motion helpers, not selectable engineering solids.
+    if (mesh.userData?.motion_helper || mesh.parent?.userData?.motion_helper) return;
 
     // Resolve meaningful engineering identifier:
     // 1. When Three.js GLTFLoader splits a multi-primitive glTF mesh into a Group + child Meshes
@@ -288,7 +293,9 @@ export function buildEngineeringHierarchy(
     rawName = rawName.replace(/(_section_\d+)_\d+$/i, '$1');
 
     const canonicalId = canonicalPartBoundaryId(rawName);
-    const contractPart = contractParts.get(rawName) ?? contractParts.get(canonicalId);
+    const declaredId = mesh.userData?.cad_part_id ?? mesh.parent?.userData?.cad_part_id;
+    const contractPart = (typeof declaredId === 'string' ? contractParts.get(declaredId) : undefined)
+      ?? contractParts.get(rawName) ?? contractParts.get(canonicalId) ?? sanitizedParts.get(canonicalId) ?? undefined;
     // Red section surfaces belong to their solid, never a separately counted part.
     // Defer until all solids exist, including section primitives appearing first.
     if (CUTAWAY_SECTION_SUFFIX_RE.test(rawName)) {
@@ -434,4 +441,49 @@ export function resolveSelectionTargetIds(
   const sys = hierarchy.systems.get(part.systemId);
   if (!sys) return { targetId: part.id, targetLabel: part.label, partIds: [part.id] };
   return { targetId: sys.id, targetLabel: sys.label, partIds: [...sys.partIds] };
+}
+
+/** Explorer projections never duplicate engineering part boundaries or invent metadata for legacy models. */
+export function canonicalSystemPartIds(hierarchy: EngineeringHierarchy, systemId: string): string[] {
+  if (systemId === SYSTEM_TAXONOMY.installationGroup.id) {
+    return [...hierarchy.parts.values()].filter(part => part.installationGroup === systemId).map(part => part.id);
+  }
+  if (!isCanonicalSystemId(systemId)) return [];
+  return [...hierarchy.parts.values()]
+    .filter(part => part.primarySystem === systemId || part.secondarySystems?.includes(systemId))
+    .map(part => part.id);
+}
+
+export function systemExplorerTiers(hierarchy: EngineeringHierarchy) {
+  const entries = [...SYSTEM_TAXONOMY.systems, SYSTEM_TAXONOMY.installationGroup];
+  return SYSTEM_TAXONOMY.tiers.map(tier => ({
+    ...tier,
+    groups: entries.filter(system => system.tier === tier.id).map(system => ({
+      id: system.id, label: system.label, partIds: canonicalSystemPartIds(hierarchy, system.id),
+    })),
+  }));
+}
+
+export function teardownExplorerLayers(hierarchy: EngineeringHierarchy) {
+  const layers = new Map<number, string[]>();
+  for (const part of hierarchy.parts.values()) {
+    if (part.teardownLayer === undefined) continue;
+    const ids = layers.get(part.teardownLayer) ?? [];
+    ids.push(part.id);
+    layers.set(part.teardownLayer, ids);
+  }
+  return [...layers].sort(([a], [b]) => a - b).map(([layer, partIds]) => ({ layer, partIds }));
+}
+
+export function partsBeforeTeardownLayer(hierarchy: EngineeringHierarchy, layer: number): string[] {
+  return teardownExplorerLayers(hierarchy).filter(group => group.layer < layer).flatMap(group => group.partIds);
+}
+
+export function isHardwarePart(part: EngineeringMembership | undefined): boolean {
+  return part?.role === 'hardware' || part?.role === 'seal';
+}
+
+export function isSharedSystemInterface(part: EngineeringMembership, systemId: string): boolean {
+  return isCanonicalSystemId(systemId) && part.primarySystem !== systemId &&
+    Boolean(part.secondarySystems?.includes(systemId));
 }
