@@ -9,21 +9,78 @@ only share faces). Usage: python scripts/check_c172p_livery.py <out.json>
 from __future__ import annotations
 
 import json
+import math
+import subprocess
 import sys
+import tempfile
 from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_livery as L  # noqa: E402
+import build123d as bd  # noqa: E402
+from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform  # noqa: E402
+
+from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_livery as L, c172p_propeller as PROP  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_propeller import build_c172p_propeller  # noqa: E402
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BLADE_STATIONS, C172P_PROPELLER as P  # noqa: E402
+from scripts import export_web  # noqa: E402
 from scripts.cad_component_exports import interferences  # noqa: E402
 
 VOLUME_TOL = 1e-5  # relative
 VOLUME_EPS = 1e-7  # relative integration tolerance for the volumes compared
 PROP_DEG = 30.0
+MIN_AFT_WALL_MM = 0.80  # minimum exact CAD separation between Gray camber insert and aft Black exterior faces
+MIN_GLB_CLEARANCE_MM = 0.40  # minimum mesh clearance behind Black (or ahead of Gray) in reopened meshopt GLB
+
+_GLB_DECODE_JS = """
+import fs from 'node:fs';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { MeshoptDecoder } from 'meshoptimizer';
+
+await MeshoptDecoder.ready;
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+const doc = await io.read(process.env.IN_GLB);
+const out = {};
+for (const node of doc.getRoot().listNodes()) {
+  const mesh = node.getMesh();
+  if (!mesh) continue;
+  const m = typeof node.getWorldMatrix === 'function'
+    ? node.getWorldMatrix(new Array(16).fill(0))
+    : [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const name = mesh.getName() || node.getName();
+  const tris = out[name] ?? (out[name] = []);
+  for (const prim of mesh.listPrimitives()) {
+    const pos = prim.getAttribute('POSITION').getArray();
+    const idxAcc = prim.getIndices();
+    const idx = idxAcc ? idxAcc.getArray() : null;
+    const count = idx ? idx.length : pos.length / 3;
+    const vtx = (vi) => {
+      const x = pos[vi * 3];
+      const y = pos[vi * 3 + 1];
+      const z = pos[vi * 3 + 2];
+      return [
+        (m[0] * x + m[4] * y + m[8] * z + m[12]) * 1000.0,
+        (m[1] * x + m[5] * y + m[9] * z + m[13]) * 1000.0,
+        (m[2] * x + m[6] * y + m[10] * z + m[14]) * 1000.0,
+      ];
+    };
+    for (let k = 0; k < count; k += 3) {
+      const i0 = idx ? idx[k] : k;
+      const i1 = idx ? idx[k + 1] : k + 1;
+      const i2 = idx ? idx[k + 2] : k + 2;
+      tris.push([vtx(i0), vtx(i1), vtx(i2)]);
+    }
+  }
+}
+fs.writeFileSync(process.env.OUT_JSON, JSON.stringify(out));
+"""
 
 
 def _volume(solid) -> float:
@@ -39,6 +96,300 @@ def _volume(solid) -> float:
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(solid.wrapped, props, VOLUME_EPS, False)
     return props.Mass()
+
+
+def _unrotate_x(pt, rad: float) -> tuple[float, float, float]:
+    c, s = math.cos(rad), math.sin(rad)
+    return (pt[0], pt[1] * c - pt[2] * s, pt[1] * s + pt[2] * c)
+
+
+def _ray_tri(ro, rd, v0, v1, v2) -> float | None:
+    e1 = (v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2])
+    e2 = (v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2])
+    h = (
+        rd[1] * e2[2] - rd[2] * e2[1],
+        rd[2] * e2[0] - rd[0] * e2[2],
+        rd[0] * e2[1] - rd[1] * e2[0],
+    )
+    a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]
+    if abs(a) < 1e-9:
+        return None
+    f = 1.0 / a
+    svec = (ro[0] - v0[0], ro[1] - v0[1], ro[2] - v0[2])
+    u = f * (svec[0] * h[0] + svec[1] * h[1] + svec[2] * h[2])
+    if u < -1e-6 or u > 1.0 + 1e-6:
+        return None
+    q = (
+        svec[1] * e1[2] - svec[2] * e1[1],
+        svec[2] * e1[0] - svec[0] * e1[2],
+        svec[0] * e1[1] - svec[1] * e1[0],
+    )
+    v = f * (rd[0] * q[0] + rd[1] * q[1] + rd[2] * q[2])
+    if v < -1e-6 or u + v > 1.0 + 1e-6:
+        return None
+    return f * (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2])
+
+
+def _blade_turn(prop_deg: float, blade_idx: int) -> float:
+    return D2J_I.CRANK_ROTATION_SIGN * prop_deg + P["blade_clock_deg"].value + 180.0 * blade_idx
+
+
+def _check_blade_separation(finished_prop: list[bd.Solid], prop_deg: float) -> dict:
+    """Verify exact CAD wall thickness behind Gray insert and all expected blade parts exist."""
+    by_label = {p.label: p for p in finished_prop}
+    pitch = P["prop_pitch"].value
+    blades = {}
+    for blade_idx, letter in enumerate("AB"):
+        black_label = f"1C160_DTM7557_Blade_{letter}_Face_Black"
+        gray_label = f"1C160_DTM7557_Blade_{letter}_Camber_Gray"
+        tip_label = f"1C160_DTM7557_Blade_{letter}_Tip_Stripe_White"
+        for lbl in (black_label, gray_label, tip_label):
+            if lbl not in by_label:
+                raise AssertionError(f"missing propeller part {lbl}")
+        black = by_label[black_label]
+        gray = by_label[gray_label]
+        rad = math.radians(-_blade_turn(prop_deg, blade_idx))
+        aft_distances = []
+        for face in black.faces():
+            if face.area <= 5.0:
+                continue
+            pt = _unrotate_x(tuple(face.position_at(0.5, 0.5)), rad)
+            r = math.hypot(pt[1], pt[2])
+            if not (135.0 <= r <= 840.0):
+                continue
+            nrm = _unrotate_x(tuple(face.normal_at()), rad)
+            beta = math.atan2(pitch, 2.0 * math.pi * r)
+            dot_fwd = nrm[0] * math.cos(beta) + nrm[1] * math.sin(beta)
+            if dot_fwd < -0.5:
+                aft_distances.append(face.distance_to(gray))
+        assert len(aft_distances) >= 10, f"blade {letter}: only {len(aft_distances)} aft exterior faces found"
+        min_wall = min(aft_distances)
+        blades[letter] = {
+            "aft_faces_checked": len(aft_distances),
+            "min_aft_wall_mm": round(min_wall, 4),
+            "passes": min_wall >= MIN_AFT_WALL_MM,
+        }
+    return blades
+
+
+def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -> dict:
+    """Export, meshopt-optimize, reopen, and raycast propeller blades to verify zero bleed."""
+    pitch = P["prop_pitch"].value
+    stack = P["blade_stack_chord_frac"].value
+    tip_cut_r = P["prop_diameter"].value / 2.0 - L.TIP_STRIPE
+    shank_r = L.SHANK_RADIUS
+    r_inner = shank_r + 3.0
+    r_outer = tip_cut_r - 3.0
+    tip_inner = tip_cut_r + 3.0
+    tip_outer = P["prop_diameter"].value / 2.0 - 3.0
+    x_hub = PROP.X_HUB_CENTER
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        meshes = []
+        for part in finished_prop:
+            solid = part.solids()[0]
+            geometry = solid.wrapped.Located(bd.Location().wrapped)
+            baked = BRepBuilderAPI_Transform(geometry, solid.location.wrapped.Transformation(), True)
+            leaf = bd.Solid(baked.Shape())
+            leaf.label, leaf.color = part.label, part.color
+            meshes.append(leaf)
+        raw_glb = tmp / "prop_raw.glb"
+        assert bd.export_gltf(
+            bd.Compound(label="C172P_Propeller", children=meshes),
+            raw_glb,
+            binary=True,
+            linear_deflection=0.3,
+            angular_deflection=0.25,
+        )
+        opt_report = export_web.optimize(raw_glb, tmp, "prop_opt", export_web.load_budget())
+        opt_glb = Path(opt_report["glb"])
+        decoded_json = tmp / "prop_decoded.json"
+        import os
+
+        env = os.environ.copy()
+        env["IN_GLB"] = str(opt_glb)
+        env["OUT_JSON"] = str(decoded_json)
+        subprocess.run(
+            ["node", "--input-type=module", "-e", _GLB_DECODE_JS],
+            cwd=export_web.TOOL,
+            env=env,
+            check=True,
+        )
+        tris_by_part = json.loads(decoded_json.read_text(encoding="utf-8"))
+
+    rs = [s[0] for s in C172P_BLADE_STATIONS]
+
+    def chord_at(r_val: float) -> float:
+        for i in range(len(rs) - 1):
+            if rs[i] <= r_val <= rs[i + 1]:
+                u = (r_val - rs[i]) / (rs[i + 1] - rs[i])
+                return C172P_BLADE_STATIONS[i][1] * (1.0 - u) + C172P_BLADE_STATIONS[i + 1][1] * u
+        return C172P_BLADE_STATIONS[-1][1]
+
+    out = {"triangles_unchanged": bool(opt_report.get("trianglesUnchanged")), "blades": {}}
+    for blade_idx, letter in enumerate("AB"):
+        rad = math.radians(-_blade_turn(prop_deg, blade_idx))
+        parts = {
+            "black": f"1C160_DTM7557_Blade_{letter}_Face_Black",
+            "gray": f"1C160_DTM7557_Blade_{letter}_Camber_Gray",
+            "white": f"1C160_DTM7557_Blade_{letter}_Tip_Stripe_White",
+        }
+        all_tris = []
+        buckets: dict[int, list] = {}
+        tri_counts = {}
+        for tag, name in parts.items():
+            raw_tris = tris_by_part.get(name) or []
+            assert raw_tris, f"reopened GLB missing triangles for {name}"
+            tri_counts[tag] = len(raw_tris)
+            for v0, v1, v2 in raw_tris:
+                tv0 = _unrotate_x(v0, rad)
+                tv1 = _unrotate_x(v1, rad)
+                tv2 = _unrotate_x(v2, rad)
+                zn = min(tv0[2], tv1[2], tv2[2])
+                zx = max(tv0[2], tv1[2], tv2[2])
+                yn = min(tv0[1], tv1[1], tv2[1])
+                yx = max(tv0[1], tv1[1], tv2[1])
+                xn = min(tv0[0], tv1[0], tv2[0])
+                xx = max(tv0[0], tv1[0], tv2[0])
+                entry = (tag, tv0, tv1, tv2, zn, zx, yn, yx, xn, xx)
+                all_tris.append(entry)
+                for b in range(int(math.floor(zn / 20.0)), int(math.floor(zx / 20.0)) + 1):
+                    buckets.setdefault(b, []).append(entry)
+
+        def cast_closest(ro, rd, z_hint: float, z_span: float = 0.0):
+            best = {"black": None, "gray": None, "white": None}
+            if z_span > 0.0:
+                z_lo, z_hi = z_hint - z_span, z_hint + z_span
+                cand = all_tris
+            else:
+                z_lo = z_hi = z_hint
+                cand = buckets.get(int(math.floor(z_hint / 20.0)), ())
+            for tag, v0, v1, v2, zn, zx, yn, yx, xn, xx in cand:
+                if z_span > 0.0:
+                    if ro[0] < xn - 0.1 or ro[0] > xx + 0.1 or zx < z_lo or zn > z_hi:
+                        continue
+                elif abs(rd[0]) == 1.0 and abs(rd[1]) < 1e-6:
+                    if ro[2] < zn - 0.1 or ro[2] > zx + 0.1 or ro[1] < yn - 0.1 or ro[1] > yx + 0.1:
+                        continue
+                t = _ray_tri(ro, rd, v0, v1, v2)
+                if t is None:
+                    continue
+                cur = best[tag]
+                if cur is None or t < cur[0]:
+                    pt = (ro[0] + t * rd[0], ro[1] + t * rd[1], ro[2] + t * rd[2])
+                    best[tag] = (t, math.hypot(pt[1], pt[2]))
+            return best
+
+        bleed_violations = []
+        min_aft_clear = 999.0
+        aft_hits = 0
+        for zi in range(int(r_inner), int(r_outer) + 1, 4):
+            beta = math.atan2(pitch, 2.0 * math.pi * zi)
+            rd_face = (math.cos(beta), math.sin(beta), 0.0)
+            for yi in range(-70, 76, 1):
+                for mode, ro, rd in (
+                    ("aft_x", (x_hub - 200.0, float(yi), float(zi)), (1.0, 0.0, 0.0)),
+                    ("aft_face", (x_hub - 200.0 * rd_face[0], float(yi) - 200.0 * rd_face[1], float(zi)), rd_face),
+                ):
+                    hits = cast_closest(ro, rd, float(zi))
+                    hb, hg, hw = hits["black"], hits["gray"], hits["white"]
+                    valid_hits = [h for h in (hb, hg, hw) if h is not None and r_inner <= h[1] <= r_outer]
+                    if not valid_hits:
+                        continue
+                    aft_hits += 1
+                    other_t = min((h[0] for h in (hg, hw) if h is not None and r_inner <= h[1] <= r_outer), default=None)
+                    if hb is None or not (r_inner <= hb[1] <= r_outer):
+                        bleed_violations.append([mode, zi, yi, "non_black_without_black"])
+                    elif other_t is not None:
+                        gap = other_t - hb[0]
+                        min_aft_clear = min(min_aft_clear, gap)
+                        if gap < MIN_GLB_CLEARANCE_MM:
+                            bleed_violations.append([mode, zi, yi, round(gap, 3)])
+
+        # Side view onto aft side matching render camera (-Y world on Blade A, +Y world on Blade B)
+        base_rad = math.radians(-_blade_turn(prop_deg, 0))
+        y_sign = 1.0 if math.cos(base_rad) >= 0.0 else -1.0
+        rd_side = (0.0, y_sign * math.cos(base_rad), y_sign * math.sin(base_rad))
+        for zi in range(int(r_inner), int(r_outer) + 1, 4):
+            for xi in range(int(x_hub) - 55, int(x_hub) + 50, 2):
+                ro = (float(xi), -200.0 * rd_side[1], float(zi) - 200.0 * rd_side[2])
+                hits = cast_closest(ro, rd_side, float(zi), z_span=50.0)
+                hb, hg, hw = hits["black"], hits["gray"], hits["white"]
+                if not any(h is not None and r_inner <= h[1] <= r_outer for h in (hb, hg, hw)):
+                    continue
+                aft_hits += 1
+                other_t = min((h[0] for h in (hg, hw) if h is not None and r_inner <= h[1] <= r_outer), default=None)
+                if hb is None or not (r_inner <= hb[1] <= r_outer):
+                    bleed_violations.append(["aft_side", zi, xi, "non_black_without_black"])
+                elif other_t is not None:
+                    gap = other_t - hb[0]
+                    min_aft_clear = min(min_aft_clear, gap)
+                    if gap < MIN_GLB_CLEARANCE_MM:
+                        bleed_violations.append(["aft_side", zi, xi, round(gap, 3)])
+
+        # Forward camber side must stay cleanly gray across mid-chord [0.15, 0.72]
+        fwd_gray_hits = 0
+        fwd_violations = []
+        min_fwd_clear = 999.0
+        for zi in range(int(r_inner) + 4, int(r_outer) - 3, 8):
+            c = chord_at(float(zi))
+            beta = math.atan2(pitch, 2.0 * math.pi * zi)
+            cx, cy = math.sin(beta), -math.cos(beta)
+            fx, fy = math.cos(beta), math.sin(beta)
+            rd = (-fx, -fy, 0.0)
+            for k in range(8):
+                xc = 0.15 + 0.57 * k / 7.0
+                along = (stack - xc) * c
+                ro = (x_hub + along * cx + 200.0 * fx, along * cy + 200.0 * fy, float(zi))
+                hits = cast_closest(ro, rd, float(zi))
+                hb, hg = hits["black"], hits["gray"]
+                if hg is None or not (r_inner <= hg[1] <= r_outer):
+                    fwd_violations.append(["fwd_missing_gray", zi, round(xc, 2)])
+                    continue
+                fwd_gray_hits += 1
+                if hb is not None and (hb[0] - hg[0]) < MIN_GLB_CLEARANCE_MM:
+                    min_fwd_clear = min(min_fwd_clear, hb[0] - hg[0])
+                    fwd_violations.append(["fwd_black_bleed", zi, round(xc, 2), round(hb[0] - hg[0], 3)])
+                elif hb is not None:
+                    min_fwd_clear = min(min_fwd_clear, hb[0] - hg[0])
+
+        # Tip stripe remains intact white on both sides
+        tip_hits = 0
+        tip_violations = []
+        for zi in range(int(tip_inner), int(tip_outer) + 1, 5):
+            for yi in range(-50, 61, 3):
+                for rd, ro_x in (((1.0, 0.0, 0.0), x_hub - 200.0), ((-1.0, 0.0, 0.0), x_hub + 200.0)):
+                    hits = cast_closest((ro_x, float(yi), float(zi)), rd, float(zi))
+                    hw = hits["white"]
+                    hb, hg = hits["black"], hits["gray"]
+                    if hw is not None and tip_inner <= hw[1] <= tip_outer:
+                        tip_hits += 1
+                        if any(h is not None and h[0] <= hw[0] + 0.1 for h in (hb, hg)):
+                            tip_violations.append([zi, yi])
+
+        assert aft_hits > 500, f"blade {letter}: insufficient aft hits ({aft_hits})"
+        assert fwd_gray_hits > 200, f"blade {letter}: insufficient fwd gray hits ({fwd_gray_hits})"
+        assert tip_hits > 50, f"blade {letter}: insufficient tip stripe hits ({tip_hits})"
+
+        out["blades"][letter] = {
+            "triangles": tri_counts,
+            "aft_hits": aft_hits,
+            "min_aft_clearance_mm": round(min_aft_clear, 3),
+            "aft_bleed_violations": bleed_violations[:10],
+            "fwd_gray_hits": fwd_gray_hits,
+            "min_fwd_clearance_mm": round(min_fwd_clear, 3),
+            "fwd_violations": fwd_violations[:10],
+            "tip_hits": tip_hits,
+            "tip_violations": tip_violations[:10],
+            "passes": (
+                not bleed_violations
+                and not fwd_violations
+                and not tip_violations
+                and opt_report.get("trianglesUnchanged", False)
+            ),
+        }
+    return out
 
 
 def _check(name: str, original, finished) -> dict:
@@ -61,14 +412,27 @@ def _check(name: str, original, finished) -> dict:
 
 def main(out: Path) -> int:
     prop = list(build_c172p_propeller(prop_deg=PROP_DEG).children)
+    finished_prop = L.finished_propeller(prop, PROP_DEG)
     cowl = list(build_c172p_cowling().children)
+    finished_cowl = L.finished_cowling(cowl)
+
+    prop_report = _check("propeller", prop, finished_prop)
+    prop_report["blade_separation"] = _check_blade_separation(finished_prop, PROP_DEG)
+    prop_report["glb_bleed"] = _check_propeller_glb_bleed(finished_prop, PROP_DEG)
+    cowl_report = _check("cowling", cowl, finished_cowl)
+
     report = {
-        "propeller": _check("propeller", prop, L.finished_propeller(prop, PROP_DEG)),
-        "cowling": _check("cowling", cowl, L.finished_cowling(cowl)),
+        "propeller": prop_report,
+        "cowling": cowl_report,
     }
-    ok = all(
-        r["valid"] and r["labels_unique"] and r["volume_rel_error"] < VOLUME_TOL and not r["overlaps_mm3"]
-        for r in report.values()
+    ok = (
+        all(
+            r["valid"] and r["labels_unique"] and r["volume_rel_error"] < VOLUME_TOL and not r["overlaps_mm3"]
+            for r in report.values()
+        )
+        and all(b["passes"] for b in prop_report["blade_separation"].values())
+        and prop_report["glb_bleed"]["triangles_unchanged"]
+        and all(b["passes"] for b in prop_report["glb_bleed"]["blades"].values())
     )
     report["status"] = "pass" if ok else "fail"
     out.parent.mkdir(parents=True, exist_ok=True)
