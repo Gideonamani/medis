@@ -36,8 +36,8 @@ test('selectionDetails defaults to true, persists across toggles, and clears on 
   }
 });
 
-test('tapToHideControls defaults to true, persists, announces each change, and clears on reset', async () => {
-  const { tapToHideControls, setTapToHideControls, TAP_TO_HIDE_EVENT } = await import('../src/ui/preferences.ts');
+test('tapToHideControls defaults to true, persists across toggles, and clears on reset', async () => {
+  const { tapToHideControls, setTapToHideControls } = await import('../src/ui/preferences.ts');
   const prevWindow = globalThis.window;
   const local = {};
   const session = {};
@@ -50,13 +50,9 @@ test('tapToHideControls defaults to true, persists, announces each change, and c
         return target[prop];
       },
     });
-  const events = new EventTarget();
-  const heard = [];
-  events.addEventListener(TAP_TO_HIDE_EVENT, (e) => heard.push(e.detail));
   globalThis.window = {
     localStorage: makeStorage(local),
     sessionStorage: makeStorage(session),
-    dispatchEvent: (e) => events.dispatchEvent(e),
   };
 
   try {
@@ -67,7 +63,6 @@ test('tapToHideControls defaults to true, persists, announces each change, and c
     setTapToHideControls(true);
     assert.equal(tapToHideControls(), true);
     assert.equal(local['medis.tap-to-hide-controls'], '1');
-    assert.deepEqual(heard, [false, true]);
     setTapToHideControls(false);
     clearSavedData();
     assert.equal(tapToHideControls(), true);

@@ -52,7 +52,7 @@ import {
   setShowTriad,
   showFloorGrid,
   showTriad,
-  TAP_TO_HIDE_EVENT,
+  setTapToHideControls,
   tapToHideControls,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
@@ -184,10 +184,6 @@ export class ViewerShell {
   private readonly fullscreenHandler = () => {
     if (!document.fullscreenElement) this.setImmersive(false);
   };
-  /** Turning tap-to-hide off brings hidden controls straight back. */
-  private readonly tapToHideHandler = () => {
-    if (!tapToHideControls()) this.setImmersive(false);
-  };
   private readonly themeHandler = () => {
     this.sceneManager?.setBackgroundTheme(isDarkTheme());
     this.syncLinesPalette();
@@ -281,7 +277,6 @@ export class ViewerShell {
     this.bindChrome();
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
-    window.addEventListener(TAP_TO_HIDE_EVENT, this.tapToHideHandler);
     this.wide.addEventListener('change', this.layoutHandler);
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
     this.syncTriad();
@@ -310,7 +305,6 @@ export class ViewerShell {
       this.keyHandler = null;
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
-    window.removeEventListener(TAP_TO_HIDE_EVENT, this.tapToHideHandler);
     this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
     document.removeEventListener('fullscreenchange', this.fullscreenHandler);
@@ -615,7 +609,7 @@ export class ViewerShell {
   /**
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place, and with tap-to-hide turned off in Settings a tap only ever shows them.
+   * keeps them in place, and with tap-to-hide turned off in the View sheet a tap only ever shows them.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -1810,6 +1804,7 @@ export class ViewerShell {
       floor: showFloorGrid(),
       focus: focusMode(),
       selectionDetails: selectionDetails(),
+      tapToHide: tapToHideControls(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1834,6 +1829,11 @@ export class ViewerShell {
         setSelectionDetails(on);
         if (!on) this.partDetailsForced = false;
         this.syncChrome();
+      },
+      onTapToHide: (on) => {
+        setTapToHideControls(on);
+        // Turning it off brings hidden controls straight back.
+        if (!on) this.setImmersive(false);
       },
       onFloor: (on) => {
         setShowFloorGrid(on);

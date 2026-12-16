@@ -45,6 +45,7 @@ export function openViewSheet(options: {
   floor: boolean;
   focus: boolean;
   selectionDetails: boolean;
+  tapToHide: boolean;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -58,6 +59,7 @@ export function openViewSheet(options: {
   onFloor: (on: boolean) => void;
   onFocus: (on: boolean) => void;
   onSelectionDetails: (on: boolean) => void;
+  onTapToHide: (on: boolean) => void;
 }): void {
   const { body, close } = openSheet('View');
   const canToggleIsolate = options.canIsolate || options.isolated;
@@ -70,6 +72,12 @@ export function openViewSheet(options: {
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
       ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
       ${toggle('details', 'Selection details', 'Show the part card when you tap a part', options.selectionDetails)}
+      ${toggle(
+        'tap-to-hide',
+        'Tap empty space to hide controls',
+        'Turn off during classroom presentations to avoid hiding controls on stray taps',
+        options.tapToHide
+      )}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
       ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
@@ -105,6 +113,7 @@ export function openViewSheet(options: {
     else if (action === 'floor') options.onFloor(!checked);
     else if (action === 'focus') options.onFocus(!checked);
     else if (action === 'details') options.onSelectionDetails(!checked);
+    else if (action === 'tap-to-hide') options.onTapToHide(!checked);
   });
 }
 

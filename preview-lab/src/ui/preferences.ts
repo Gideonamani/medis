@@ -7,9 +7,6 @@ const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
 const TAP_TO_HIDE_KEY = 'medis.tap-to-hide-controls';
 
-/** Sent on `window` when the tap-to-hide setting changes, so an open viewer can follow it. */
-export const TAP_TO_HIDE_EVENT = 'medis:tap-to-hide-controls';
-
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
 function read(key: string): string | null {
@@ -84,7 +81,6 @@ export function tapToHideControls(): boolean {
 
 export function setTapToHideControls(on: boolean): void {
   write(TAP_TO_HIDE_KEY, on ? '1' : '0');
-  window.dispatchEvent?.(new CustomEvent(TAP_TO_HIDE_EVENT, { detail: on }));
 }
 
 export function askBigDownloads(): boolean {
