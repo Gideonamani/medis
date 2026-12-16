@@ -68,45 +68,87 @@ test('a catalogue row must describe everything selected', () => {
   assert.equal(findCatalogueItem(figures, [], same), null);
 });
 
-test('selectAllState computes checked, indeterminate, unchecked, and filtered labels', () => {
+test('selectAllState computes checked, indeterminate, unchecked, and tab-aware labels', () => {
   const hidden = new Set();
   const isHidden = (id) => hidden.has(id);
 
-  // All visible -> checked (even when grouped into fewer systems/assemblies than parts)
-  const allVis = selectAllState({
+  // Part tab: all visible -> checked
+  const allParts = selectAllState({
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
-    matchedGroups: 2,
+    matchedGroups: 3,
+    level: 'part',
   });
-  assert.equal(allVis.checked, true);
-  assert.equal(allVis.indeterminate, false);
-  assert.equal(allVis.label, 'All parts (3)');
+  assert.equal(allParts.checked, true);
+  assert.equal(allParts.indeterminate, false);
+  assert.equal(allParts.label, 'All parts (3)');
 
-  // Some hidden -> indeterminate
+  // Assembly and System tabs use group counts when nothing is hidden
+  const allAssemblies = selectAllState({
+    listedIds: ['a', 'b', 'c', 'd'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 2,
+    level: 'subassembly',
+  });
+  assert.equal(allAssemblies.label, 'All assemblies (2)');
+
+  const allSystems = selectAllState({
+    listedIds: ['a', 'b', 'c', 'd'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 1,
+    level: 'system',
+  });
+  assert.equal(allSystems.label, 'All systems (1)');
+
+  // Some hidden -> indeterminate, with clear hidden-part counts per tab
   hidden.add('b');
-  const mixed = selectAllState({
+  const mixedPart = selectAllState({
+    listedIds: ['a', 'b', 'c'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 3,
+    level: 'part',
+  });
+  assert.equal(mixedPart.checked, false);
+  assert.equal(mixedPart.indeterminate, true);
+  assert.equal(mixedPart.label, 'All parts (1 hidden)');
+
+  const mixedSystem = selectAllState({
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
     matchedGroups: 2,
+    level: 'system',
   });
-  assert.equal(mixed.checked, false);
-  assert.equal(mixed.indeterminate, true);
-  assert.equal(mixed.label, 'All parts (1 hidden)');
+  assert.equal(mixedSystem.checked, false);
+  assert.equal(mixedSystem.indeterminate, true);
+  assert.equal(mixedSystem.label, 'All systems (1 part hidden)');
 
   // All hidden -> unchecked
   hidden.add('a');
   hidden.add('c');
-  const noneVis = selectAllState({
+  const noneVisPart = selectAllState({
+    listedIds: ['a', 'b', 'c'],
+    isHidden,
+    filtered: false,
+    matchedGroups: 3,
+    level: 'part',
+  });
+  assert.equal(noneVisPart.checked, false);
+  assert.equal(noneVisPart.indeterminate, false);
+  assert.equal(noneVisPart.label, 'All parts (3 hidden)');
+
+  const noneVisAssembly = selectAllState({
     listedIds: ['a', 'b', 'c'],
     isHidden,
     filtered: false,
     matchedGroups: 2,
+    level: 'subassembly',
   });
-  assert.equal(noneVis.checked, false);
-  assert.equal(noneVis.indeterminate, false);
-  assert.equal(noneVis.label, 'All parts (3 hidden)');
+  assert.equal(noneVisAssembly.label, 'All assemblies (3 parts hidden)');
 
   // Filtered subset -> scoped label
   const filtered = selectAllState({
@@ -114,6 +156,7 @@ test('selectAllState computes checked, indeterminate, unchecked, and filtered la
     isHidden: (id) => id === 'a',
     filtered: true,
     matchedGroups: 2,
+    level: 'part',
   });
   assert.equal(filtered.checked, false);
   assert.equal(filtered.indeterminate, true);

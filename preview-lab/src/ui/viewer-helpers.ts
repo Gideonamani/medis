@@ -91,6 +91,12 @@ export interface SelectAllState {
   label: string;
 }
 
+const LEVEL_PLURAL = {
+  part: 'parts',
+  subassembly: 'assemblies',
+  system: 'systems',
+} as const;
+
 /**
  * Computes tri-state checkbox state and label for the Parts / Assemblies / Systems
  * bulk visibility toggle, scoped to the currently listed (possibly filtered) items.
@@ -100,6 +106,7 @@ export function selectAllState(options: {
   isHidden: (id: string) => boolean;
   filtered: boolean;
   matchedGroups: number;
+  level: 'part' | 'subassembly' | 'system';
 }): SelectAllState {
   const uniqueIds = Array.from(new Set(options.listedIds));
   const totalCount = uniqueIds.length;
@@ -110,15 +117,20 @@ export function selectAllState(options: {
   const visibleCount = totalCount - hiddenCount;
   const checked = totalCount > 0 && hiddenCount === 0;
   const indeterminate = visibleCount > 0 && hiddenCount > 0;
+  const plural = LEVEL_PLURAL[options.level];
 
   let label: string;
   if (options.filtered) {
     const base = `Show all matching (${options.matchedGroups.toLocaleString('en-US')})`;
     label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
   } else if (hiddenCount > 0) {
-    label = `All parts (${hiddenCount.toLocaleString('en-US')} hidden)`;
+    const hiddenText =
+      options.level === 'part'
+        ? `${hiddenCount.toLocaleString('en-US')} hidden`
+        : `${hiddenCount.toLocaleString('en-US')} ${hiddenCount === 1 ? 'part' : 'parts'} hidden`;
+    label = `All ${plural} (${hiddenText})`;
   } else {
-    label = `All parts (${totalCount.toLocaleString('en-US')})`;
+    label = `All ${plural} (${options.matchedGroups.toLocaleString('en-US')})`;
   }
 
   return { checked, indeterminate, visibleCount, hiddenCount, totalCount, label };
