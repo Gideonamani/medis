@@ -570,7 +570,11 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
         mesh_entries.append((old_idx, len(mesh_entries), raw, cid))
 
     if teardown_layers is not None:
-        teardown_layers.update({cid: EXPLODE_TIER[classify_explode_group(raw)] for _, _, raw, cid in mesh_entries})
+        from core.system_membership import normalize_solver_layers
+
+        teardown_layers.update(normalize_solver_layers(
+            {cid: EXPLODE_TIER[classify_explode_group(raw)] for _, _, raw, cid in mesh_entries}
+        ))
     part_names = [cid for _, _, _, cid in mesh_entries]
     if len(set(part_names)) != len(part_names):
         raise ValueError("Duplicate canonical part IDs detected during normalization")

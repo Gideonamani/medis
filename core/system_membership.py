@@ -8,6 +8,7 @@ from copy import deepcopy
 from core.systems import INSTALLATION_STRUCTURE, validate_membership
 
 TAXONOMY_VERSION = "medis.systems/v1"
+PART_ROLES = frozenset({"component", "hardware", "seal", "blanking_cover", "cosmetic"})
 INSTALLATION_LAYERS = ("cowling", "baffles", "intake_exhaust", "harness_tubing",
                        "accessories", "cylinders", "crankcase", "crankshaft_propeller")
 ENGINE_LAYERS = {
@@ -16,6 +17,33 @@ ENGINE_LAYERS = {
     **{f"cylinder-{i}": 3 for i in range(1, 5)},
 }
 MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story")
+
+
+def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
+    """Convert solver tiers to outer-first metadata without changing motion.
+
+    The solver uses 0 for fixed parts and 1..N for successive removal tiers.
+    Contracts use 0..N-1 for motion tiers and N+1 for the fixed anchor.
+    Layer numbers are ordinal, not necessarily consecutive.
+    """
+    if any(type(tier) is not int or tier < 0 for tier in tiers.values()):
+        raise ValueError("Invalid solver tier")
+    max_tier = max(tiers.values(), default=0)
+    return {pid: max_tier + 1 if tier == 0 else tier - 1 for pid, tier in tiers.items()}
+
+
+def _estimated_teardown_layer(name: str, group: str, model: str) -> int:
+    """Group-order estimate when exact solver metadata is not available."""
+    if model == MODELS[2]:
+        # The installed front-stack group removes the propeller and starter ring;
+        # the crankshaft remains in place for the final hold.
+        if group == "crankshaft_propeller" and name.startswith("crankshaft"):
+            return len(INSTALLATION_LAYERS)
+        return INSTALLATION_LAYERS.index(group)
+    anchor = name.startswith(("crankshaft", "prop_bushing_", "front_expansion_plug"))
+    if model == MODELS[1]:
+        anchor = anchor or name.startswith(("72566_", "74414_support", "crank-timing-drive"))
+    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS[group]
 
 
 def _role(name: str) -> str:
@@ -32,8 +60,7 @@ def classify_part(part: dict, model: str) -> dict:
     """Classify a selectable part; unknown mixed assembly IDs fail rather than fall back."""
     name = part["id"].lower().replace(" · ", "__").replace(" ", "_")
     group = part["group"]
-    installed = model == MODELS[2]
-    layer = INSTALLATION_LAYERS.index(group) if installed else ENGINE_LAYERS[group]
+    layer = _estimated_teardown_layer(name, group, model)
     role = _role(name)
     def has(*tokens):
         return any(token in name for token in tokens)
@@ -194,8 +221,8 @@ def validate_contract(contract: dict) -> None:
         validate_membership(primary, secondary, installation)
         if secondary and not part.get("interfaceNote"):
             raise ValueError(f"Missing interface note on {pid}")
-        if not isinstance(part.get("role"), str) or not part["role"]:
-            raise ValueError(f"Missing role on {pid}")
+        if not isinstance(part.get("role"), str) or part["role"] not in PART_ROLES:
+            raise ValueError(f"Missing or invalid role on {pid}: {part.get('role')!r}")
         if type(part.get("teardownLayer")) is not int or part["teardownLayer"] < 0:
             raise ValueError(f"Invalid teardown layer on {pid}")
         if part["role"] == "blanking_cover" and not part.get("variantNote"):

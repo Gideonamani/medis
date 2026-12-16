@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from core.system_membership import MODELS, classify_part, enrich_contract, validate_contract
+from core.system_membership import (MODELS, PART_ROLES, classify_part, enrich_contract,
+                                    normalize_solver_layers, validate_contract)
 from core.systems import SYSTEM_IDS
 
 
@@ -28,12 +29,61 @@ class SystemMembershipTests(unittest.TestCase):
                 self.assertEqual(len(parts), expected[model])
                 enriched = enrich_contract({"model": model, "parts": parts})
                 self.assertEqual(len(enriched["parts"]), len(parts))
+                layers = {part["id"]: part["teardownLayer"] for part in enriched["parts"]}
+                crank = next(name for name in layers if "crankshaft_forging" in name.lower())
+                self.assertEqual(min(layers.values()), 0)
+                self.assertEqual(layers[crank], max(layers.values()))
                 for part in enriched["parts"]:
+                    self.assertIn(part["role"], PART_ROLES)
                     self.assertTrue(part.get("primarySystem") in SYSTEM_IDS or
                                     part.get("installationGroup") == "installation_structure")
                     if model != MODELS[2]:
                         self.assertIn(part["primarySystem"], SYSTEM_IDS)
                 self.assertEqual(enrich_contract(enriched), enriched)
+
+    def test_normalize_solver_layers(self):
+        tiers = {"anchor": 0, "bushing": 0, "outer": 1, "hardware": 1,
+                 "middle": 3, "inner": 5}
+        before = tiers.copy()
+        self.assertEqual(normalize_solver_layers(tiers),
+                         {"anchor": 6, "bushing": 6, "outer": 0, "hardware": 0,
+                          "middle": 2, "inner": 4})
+        self.assertEqual(tiers, before)
+        self.assertEqual(normalize_solver_layers({}), {})
+        self.assertEqual(normalize_solver_layers({"outer": 1, "inner": 3}),
+                         {"outer": 0, "inner": 2})
+        for invalid in (-1, True, 1.5, "1"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                normalize_solver_layers({"anchor": 0, "invalid": invalid})
+
+    def test_installation_layers_keep_anchor_after_propeller(self):
+        def layer(name, group):
+            return classify_part({"id": name, "group": group}, MODELS[2])["teardownLayer"]
+        self.assertEqual(layer("Cowl__Livery_Side_Stripe_Blue_RH", "cowling"), 0)
+        self.assertEqual(layer("Baffle__8406R_Stewart_Warner_Oil_Cooler", "baffles"), 1)
+        self.assertEqual(layer("Crankcase__Crankcase_Left_Half_72081", "crankcase"), 6)
+        self.assertEqual(layer("Prop__0550236-8_Spinner_Dome", "crankshaft_propeller"), 7)
+        self.assertEqual(layer("StarterRing__72566_149_tooth_visual_ring", "crankshaft_propeller"), 7)
+        self.assertEqual(layer("Crankshaft__crankshaft_forging_75008", "crankshaft_propeller"), 8)
+
+    def test_roles_are_closed_set(self):
+        self.assertEqual(PART_ROLES, {"component", "hardware", "seal", "blanking_cover", "cosmetic"})
+        original = {"model": MODELS[0], "parts": [{"id": "LW-10828_Oil_sump_casting", "group": "sump"}]}
+        for role in PART_ROLES:
+            with self.subTest(role=role):
+                contract = enrich_contract(original)
+                contract["parts"][0].update(role=role, variantNote="Example variant note")
+                validate_contract(contract)
+        for role in ("", "functional", "helper", "other", "Component", None, 1, [], {}):
+            with self.subTest(role=role):
+                contract = enrich_contract(original)
+                contract["parts"][0]["role"] = role
+                with self.assertRaisesRegex(ValueError, "invalid role"):
+                    validate_contract(contract)
+        contract = enrich_contract(original)
+        del contract["parts"][0]["role"]
+        with self.assertRaisesRegex(ValueError, "invalid role"):
+            validate_contract(contract)
 
     def test_shared_interfaces(self):
         self.check("LW-10828_Oil_sump_casting", "sump", "lubrication", ("induction", "power_section"))

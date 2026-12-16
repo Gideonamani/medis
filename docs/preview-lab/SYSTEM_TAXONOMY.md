@@ -28,10 +28,12 @@ New optional fields are:
 - `installationGroup`: `installation_structure` for envelope hardware without
   a canonical primary system. May coexist with a primary for shared context;
   the primary wins for tree placement.
-- `role`: semantic string (e.g. functional, hardware, seal, blanking_cover,
-  cosmetic, helper). Helper-only meshes are not engineering parts.
-- `teardownLayer`: non-negative integer, ordered from outside inward by later
-  model assignments. No layer is inferred by the reader.
+- `role`: one of `component`, `hardware`, `seal`, `blanking_cover`, or
+  `cosmetic` for marked contracts. Helper-only meshes are not engineering parts.
+- `teardownLayer`: non-negative ordinal integer; 0 (or the lowest present
+  number) is outermost / removed first, and the highest number is the innermost
+  fixed anchor. Values may be non-consecutive and are not time or distance.
+  No layer is inferred by the reader.
 - `variantNote` and `interfaceNote`: optional textual context.
 
 Example proposed metadata for the carburetor (classification illustration, not
@@ -42,7 +44,7 @@ a new export or part-number claim):
   "id": "example-carburetor",
   "primarySystem": "fuel_metering",
   "secondarySystems": ["induction"],
-  "role": "functional",
+  "role": "component",
   "interfaceNote": "Meters fuel into the induction airflow."
 }
 ```
@@ -95,11 +97,17 @@ are retained. The existing study flow `systems` array is **not** the taxonomy.
 `core/system_membership.py` maps named assembly families and specific interfaces;
 unknown families fail the bake rather than landing in a catch-all. Roles are
 label-based engineering metadata, not a source-fidelity or airworthiness claim.
-The standalone and shared motion bakers pass their actual solver tiers (0 = fixed
-anchor). The installed story uses its eight existing removal groups in order
-(0 = cowling). The standalone metadata audit without solver tiers uses group-based
-estimates only; it is not a timed teardown measurement. The verifier checks
-marked contracts and leaves legacy contracts without a marker valid.
+The standalone and shared motion bakers normalize their solver tiers at export:
+raw tier 1 becomes contract layer 0, tier 2 becomes layer 1, and so on;
+raw tier 0 (fixed anchor) becomes `max_tier + 1` where `max_tier` is the
+maximum raw solver tier for that bake. The deliberate gap before the anchor is
+valid: layers are ordinal; the solver's motion schedule is unchanged.
+The installed story uses its eight removal groups (0 = cowling, 7 = propeller
+and starter-ring removal), with the stationary crankshaft assembly at layer 8
+within the unchanged legacy `crankshaft_propeller` group. Group-based inventory
+estimates without solver tiers also place the anchor last; they are not timed
+teardown measurements. The verifier enforces the five allowed role strings
+above for marked contracts and leaves legacy contracts without a marker valid.
 
 ### Evidence and exceptions
 

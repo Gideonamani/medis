@@ -6,6 +6,7 @@ import hashlib
 import math
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -110,6 +111,32 @@ def _io320_fixture_parts():
 
 
 class TestWebSystemFlows(unittest.TestCase):
+    def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
+        from scripts.bake_o320_web_release import bake_animations
+
+        specs = [
+            ("Crankshaft__crankshaft_forging_75008", "crankcase", (0, 0, 0)),
+            ("PistonRod_Cyl1__piston_forged_14D23912", "cylinder-1", (0, 0, 0)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (0, 0, 0)),
+            ("Cylinder_1__nitrided_barrel", "cylinder-1", (0, 0, 0)),
+            ("D2J_induction_pipe_cyl_1", "fuel-induction", (0, 0, 0)),
+        ]
+        glb, _ = _make_synthetic_glb(specs)
+        with tempfile.TemporaryDirectory() as tmp:
+            source, baseline, enriched = (Path(tmp) / name for name in ("input.glb", "baseline.glb", "enriched.glb"))
+            source.write_bytes(glb)
+            expected_ids = bake_animations(source, baseline)
+            layers = {}
+            self.assertEqual(bake_animations(source, enriched, teardown_layers=layers), expected_ids)
+            self.assertEqual(baseline.read_bytes(), enriched.read_bytes())
+        self.assertEqual(layers, {
+            "crankshaft_forging_75008": 6,
+            "cyl-1-piston": 4,
+            "Crankcase_Right_Half_72082": 3,
+            "Cylinder 1 · nitrided_barrel": 2,
+            "D2J_induction_pipe_cyl_1": 0,
+        })
+
     def test_catmull_rom_and_quat_from_z(self):
         pts = [(0, 0, 0), (1, 0, 0), (1, 1, 0)]
         curve = wsf.catmull_rom(pts, samples_per_seg=4)
@@ -141,6 +168,16 @@ class TestWebSystemFlows(unittest.TestCase):
         bake.operating(core=None)
         bake.explode()
         bake.systems(injected=True)
+
+        # The exported layers are outer-first; solver tier 0 remains fixed in
+        # the animation but is the deepest metadata layer, after moving parts.
+        layers = bake.teardown_layers
+        self.assertEqual(set(layers), {part["id"] for part in bake.parts})
+        self.assertEqual(layers["Induction_runner_cyl_1"], 0)
+        self.assertEqual(layers["magneto_1_4373_distributor_housing"], 1)
+        self.assertEqual(layers["Crankcase_Left_Half_72081"], 4)
+        self.assertEqual(layers["crankshaft_forging_75008"], 6)
+        self.assertEqual(layers["72566_149_tooth_visual_ring"], max(layers.values()))
 
         clip_ids = [m["id"] for m in bake.motions]
         expected_clips = (
