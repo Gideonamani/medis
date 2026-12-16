@@ -50,6 +50,7 @@ import {
   motionsFor,
   patchList,
   selectAllState,
+  selectionLevelLabels,
   visibilityLabel,
   type Motion,
 } from './viewer-helpers.ts';
@@ -1043,6 +1044,18 @@ export class ViewerShell {
     this.renderNotice();
     this.renderPlayer();
     this.syncControls();
+    this.syncLevelLabels();
+  }
+
+  /**
+   * The Parts button names the level that taps select: Parts, Assemblies or Systems. The dock is
+   * drawn once and kept (see `renderDock`), so its label is rewritten here rather than rebuilt.
+   */
+  private syncLevelLabels(): void {
+    const { toolbarLabel } = selectionLevelLabels(this.selectionLevel);
+    this.root.querySelectorAll('[data-level-label]').forEach((label) => {
+      if (label.textContent !== toolbarLabel) label.textContent = toolbarLabel;
+    });
   }
 
   /**
@@ -1119,11 +1132,12 @@ export class ViewerShell {
           </div>
         </div>`
         : '';
+    const partsLabel = selectionLevelLabels(this.selectionLevel).toolbarLabel;
     container.innerHTML = `
       <div class="v-dock">
         ${motion}
         <div class="v-tools">
-          <button data-act="parts">${icons.layers(22)}<span>Parts</span></button>
+          <button data-act="parts">${icons.layers(22)}<span data-level-label>${partsLabel}</span></button>
           ${this.motions.length ? `<button data-act="motions">${icons.play(22)}<span>Motions</span></button>` : ''}
           <button data-act="views">${icons.cube(22)}<span>Views</span></button>
           <button data-act="report">${icons.flag(22)}<span>Report</span></button>
@@ -1132,7 +1146,7 @@ export class ViewerShell {
           <div class="v-segmented" role="group" aria-label="Display">
             ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
           </div>
-          <button class="v-tool" data-act="parts">${icons.layers(18)} Parts</button>
+          <button class="v-tool" data-act="parts">${icons.layers(18)}<span data-level-label>${partsLabel}</span></button>
           <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
           <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
           <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
@@ -1201,8 +1215,8 @@ export class ViewerShell {
       container.innerHTML = `
         <div class="v-panel v-panel-parts">
           <div class="v-panel-head">
-            <h2>Parts</h2>
-            <button class="icon-link" data-act="parts" aria-label="Close parts">${icons.close(20)}</button>
+            <h2 data-parts-heading></h2>
+            <button class="icon-link" data-act="parts" data-parts-close>${icons.close(20)}</button>
           </div>
           <label class="v-search">
             ${icons.search(18)}
@@ -1224,6 +1238,9 @@ export class ViewerShell {
       container.querySelector<HTMLInputElement>('[data-search]')!.value = this.partSearch;
     }
 
+    const { panelHeading, closeLabel } = selectionLevelLabels(this.listLevel);
+    container.querySelector<HTMLElement>('[data-parts-heading]')!.textContent = panelHeading;
+    container.querySelector<HTMLElement>('[data-parts-close]')!.setAttribute('aria-label', closeLabel);
     container.querySelector<HTMLInputElement>('[data-search]')!.placeholder = this.hierarchy
       ? `Search ${this.hierarchy.parts.size.toLocaleString()} parts`
       : 'Loading parts…';

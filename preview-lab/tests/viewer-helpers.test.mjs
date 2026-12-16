@@ -6,6 +6,7 @@ import {
   findCatalogueItem,
   motionsFor,
   selectAllState,
+  selectionLevelLabels,
   visibilityLabel,
 } from '../src/ui/viewer-helpers.ts';
 
@@ -161,4 +162,36 @@ test('selectAllState computes checked, indeterminate, unchecked, and tab-aware l
   assert.equal(filtered.checked, false);
   assert.equal(filtered.indeterminate, true);
   assert.equal(filtered.label, 'Show all matching (2) · 1 hidden');
+});
+
+test('selectionLevelLabels names the Parts button, sheet heading and close button for each level', () => {
+  assert.deepEqual(selectionLevelLabels('part'), {
+    toolbarLabel: 'Parts',
+    panelHeading: 'Parts Selection',
+    closeLabel: 'Close parts selection',
+  });
+  assert.deepEqual(selectionLevelLabels('subassembly'), {
+    toolbarLabel: 'Assemblies',
+    panelHeading: 'Assembly Selection',
+    closeLabel: 'Close assembly selection',
+  });
+  assert.deepEqual(selectionLevelLabels('system'), {
+    toolbarLabel: 'Systems',
+    panelHeading: 'System Selection',
+    closeLabel: 'Close system selection',
+  });
+});
+
+test('selectionLevelLabels keeps the toolbar label in step with the "All …" row of the same level', () => {
+  for (const level of ['part', 'subassembly', 'system']) {
+    const { toolbarLabel } = selectionLevelLabels(level);
+    const { label } = selectAllState({
+      listedIds: ['a'],
+      isHidden: () => false,
+      filtered: false,
+      matchedGroups: 1,
+      level,
+    });
+    assert.equal(label.startsWith(`All ${toolbarLabel.toLowerCase()} `), true, `${level}: ${label}`);
+  }
 });

@@ -1,5 +1,6 @@
 import type { IpcFigureItem, IpcFigureV1 } from '../types/ipc.ts';
 import type { AnimationClipInfo } from '../types/registry.ts';
+import type { SelectionLevel } from '../types/scene-state.ts';
 
 export type MotionRole = 'operating' | 'exploded' | 'reassembly';
 
@@ -134,6 +135,38 @@ export function selectAllState(options: {
   }
 
   return { checked, indeterminate, visibleCount, hiddenCount, totalCount, label };
+}
+
+export interface SelectionLevelLabels {
+  /** The button that opens the sheet: bottom bar on a phone, toolbar on a computer. */
+  toolbarLabel: string;
+  /** The sheet's heading. */
+  panelHeading: string;
+  /** What the sheet's close button is called to a screen reader. */
+  closeLabel: string;
+}
+
+const LEVEL_LABELS: Record<SelectionLevel, SelectionLevelLabels> = {
+  part: {
+    toolbarLabel: 'Parts',
+    panelHeading: 'Parts Selection',
+    closeLabel: 'Close parts selection',
+  },
+  subassembly: {
+    toolbarLabel: 'Assemblies',
+    panelHeading: 'Assembly Selection',
+    closeLabel: 'Close assembly selection',
+  },
+  system: {
+    toolbarLabel: 'Systems',
+    panelHeading: 'System Selection',
+    closeLabel: 'Close system selection',
+  },
+};
+
+/** What the Parts button and sheet call themselves at each selection level (part, assembly, system). */
+export function selectionLevelLabels(level: SelectionLevel): SelectionLevelLabels {
+  return LEVEL_LABELS[level];
 }
 
 const listRows = new WeakMap<Element, string[]>();
