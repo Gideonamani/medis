@@ -49,22 +49,60 @@
   },
   "defaultExplode": 0.65,
   "visibleParts": [
-    "Slick_4251_left_pilot_adapter",
-    "Slick_4251_left_main_frame",
-    "Slick_4251_left_data_plate",
-    "Slick_4251_left_p_lead_terminal",
-    "Slick_4251_left_distributor_housing",
-    "Slick_4251_left_cover_fastener_1",
-    "Slick_4251_left_cover_fastener_2",
-    "Slick_4251_left_cover_fastener_3",
-    "Slick_4251_right_pilot_adapter",
-    "Slick_4251_right_main_frame",
-    "Slick_4251_right_data_plate",
-    "Slick_4251_right_p_lead_terminal",
-    "Slick_4251_right_distributor_housing",
-    "Slick_4251_right_cover_fastener_1",
-    "Slick_4251_right_cover_fastener_2",
-    "Slick_4251_right_cover_fastener_3",
+    "Slick_4371_left_pilot_adapter",
+    "Slick_4371_left_main_frame",
+    "Slick_4371_left_mount_lip",
+    "Slick_4371_left_data_plate",
+    "Slick_4371_left_plate_rivet_1",
+    "Slick_4371_left_plate_rivet_2",
+    "Slick_4371_left_plate_rule_1",
+    "Slick_4371_left_plate_rule_2",
+    "Slick_4371_left_plate_rule_3",
+    "Slick_4371_left_plate_rule_4",
+    "Slick_4371_left_air_vent",
+    "Slick_4371_left_distributor_housing",
+    "Slick_4371_left_distributor_insulator",
+    "Slick_4371_left_output_socket_1",
+    "Slick_4371_left_output_socket_2",
+    "Slick_4371_left_output_socket_3",
+    "Slick_4371_left_output_socket_4",
+    "Slick_4371_left_cover_fastener_1",
+    "Slick_4371_left_cover_fastener_2",
+    "Slick_4371_left_cover_fastener_3",
+    "Slick_4371_left_cover_fastener_4",
+    "Slick_4371_left_capacitor_washer",
+    "Slick_4371_left_p_lead_terminal",
+    "Slick_4371_left_harness_plate",
+    "Slick_4371_left_harness_screw_1",
+    "Slick_4371_left_harness_screw_2",
+    "Slick_4371_left_harness_screw_3",
+    "Slick_4371_right_pilot_adapter",
+    "Slick_4371_right_main_frame",
+    "Slick_4371_right_mount_lip",
+    "Slick_4371_right_data_plate",
+    "Slick_4371_right_plate_rivet_1",
+    "Slick_4371_right_plate_rivet_2",
+    "Slick_4371_right_plate_rule_1",
+    "Slick_4371_right_plate_rule_2",
+    "Slick_4371_right_plate_rule_3",
+    "Slick_4371_right_plate_rule_4",
+    "Slick_4371_right_air_vent",
+    "Slick_4371_right_distributor_housing",
+    "Slick_4371_right_distributor_insulator",
+    "Slick_4371_right_output_socket_1",
+    "Slick_4371_right_output_socket_2",
+    "Slick_4371_right_output_socket_3",
+    "Slick_4371_right_output_socket_4",
+    "Slick_4371_right_cover_fastener_1",
+    "Slick_4371_right_cover_fastener_2",
+    "Slick_4371_right_cover_fastener_3",
+    "Slick_4371_right_cover_fastener_4",
+    "Slick_4371_right_capacitor_washer",
+    "Slick_4371_right_p_lead_terminal",
+    "Slick_4371_right_harness_plate",
+    "Slick_4371_right_harness_screw_1",
+    "Slick_4371_right_harness_screw_2",
+    "Slick_4371_right_harness_screw_3",
     "Harness_lead_cyl_1_upper",
     "Harness_lead_cyl_3_upper",
     "Harness_lead_cyl_1_lower",
@@ -86,17 +124,20 @@
     "Harness_bnut_cyl_4_lower",
     "Harness_bnut_cyl_4_upper",
     "Support_R_top_rocker_box_screw_STD-1874",
-    "Support_R_lower_bracket_stay",
+    "Support_rail_clamp_R_clamp_stay",
     "Support_R_top_Harness_loop_clamp_cushion",
     "Support_R_top_Harness_loop_clamp_strap",
-    "Support_R_lower_Harness_loop_clamp_cushion",
-    "Support_R_lower_Harness_loop_clamp_strap",
+    "Support_rail_clamp_R_Harness_clamp_cushion",
+    "Support_rail_clamp_R_Harness_clamp_strap",
     "Support_L_top_rocker_box_screw_STD-1874",
-    "Support_L_lower_bracket_stay",
+    "Support_rail_clamp_L_clamp_stay",
     "Support_L_top_Harness_loop_clamp_cushion",
     "Support_L_top_Harness_loop_clamp_strap",
-    "Support_L_lower_Harness_loop_clamp_cushion",
-    "Support_L_lower_Harness_loop_clamp_strap",
+    "Support_rail_clamp_L_Harness_clamp_cushion",
+    "Support_rail_clamp_L_Harness_clamp_strap",
+    "Support_rear_crossover_clamp_clamp_stay",
+    "Support_rear_crossover_clamp_Harness_clamp_cushion",
+    "Support_rear_crossover_clamp_Harness_clamp_strap",
     "SparkPlug__REM38E_cyl_1_lower_shell",
     "SparkPlug__REM38E_cyl_1_lower_terminal",
     "SparkPlug__REM38E_cyl_1_upper_shell",
@@ -124,82 +165,272 @@
     "Cylinder 4 · cast_head_LW-12416"
   ],
   "explodeOffsets": {
-    "Slick_4251_left_pilot_adapter": [
+    "Slick_4371_left_pilot_adapter": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_main_frame": [
+    "Slick_4371_left_main_frame": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_data_plate": [
+    "Slick_4371_left_mount_lip": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_p_lead_terminal": [
+    "Slick_4371_left_data_plate": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_distributor_housing": [
+    "Slick_4371_left_plate_rivet_1": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_cover_fastener_1": [
+    "Slick_4371_left_plate_rivet_2": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_cover_fastener_2": [
+    "Slick_4371_left_plate_rule_1": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_left_cover_fastener_3": [
+    "Slick_4371_left_plate_rule_2": [
       -0.075,
       0.01,
       -0.04
     ],
-    "Slick_4251_right_pilot_adapter": [
+    "Slick_4371_left_plate_rule_3": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_plate_rule_4": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_air_vent": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_distributor_housing": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_distributor_insulator": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_output_socket_1": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_output_socket_2": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_output_socket_3": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_output_socket_4": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_cover_fastener_1": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_cover_fastener_2": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_cover_fastener_3": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_cover_fastener_4": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_capacitor_washer": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_p_lead_terminal": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_harness_plate": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_harness_screw_1": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_harness_screw_2": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_left_harness_screw_3": [
+      -0.075,
+      0.01,
+      -0.04
+    ],
+    "Slick_4371_right_pilot_adapter": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_main_frame": [
+    "Slick_4371_right_main_frame": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_data_plate": [
+    "Slick_4371_right_mount_lip": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_p_lead_terminal": [
+    "Slick_4371_right_data_plate": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_distributor_housing": [
+    "Slick_4371_right_plate_rivet_1": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_cover_fastener_1": [
+    "Slick_4371_right_plate_rivet_2": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_cover_fastener_2": [
+    "Slick_4371_right_plate_rule_1": [
       -0.075,
       0.01,
       0.04
     ],
-    "Slick_4251_right_cover_fastener_3": [
+    "Slick_4371_right_plate_rule_2": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_plate_rule_3": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_plate_rule_4": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_air_vent": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_distributor_housing": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_distributor_insulator": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_output_socket_1": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_output_socket_2": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_output_socket_3": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_output_socket_4": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_cover_fastener_1": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_cover_fastener_2": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_cover_fastener_3": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_cover_fastener_4": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_capacitor_washer": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_p_lead_terminal": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_harness_plate": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_harness_screw_1": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_harness_screw_2": [
+      -0.075,
+      0.01,
+      0.04
+    ],
+    "Slick_4371_right_harness_screw_3": [
       -0.075,
       0.01,
       0.04
@@ -309,7 +540,7 @@
       0.05,
       0.075
     ],
-    "Support_R_lower_bracket_stay": [
+    "Support_rail_clamp_R_clamp_stay": [
       0,
       0.05,
       0.075
@@ -324,12 +555,12 @@
       0.05,
       0.075
     ],
-    "Support_R_lower_Harness_loop_clamp_cushion": [
+    "Support_rail_clamp_R_Harness_clamp_cushion": [
       0,
       0.05,
       0.075
     ],
-    "Support_R_lower_Harness_loop_clamp_strap": [
+    "Support_rail_clamp_R_Harness_clamp_strap": [
       0,
       0.05,
       0.075
@@ -339,7 +570,7 @@
       0.05,
       -0.075
     ],
-    "Support_L_lower_bracket_stay": [
+    "Support_rail_clamp_L_clamp_stay": [
       0,
       0.05,
       -0.075
@@ -354,12 +585,12 @@
       0.05,
       -0.075
     ],
-    "Support_L_lower_Harness_loop_clamp_cushion": [
+    "Support_rail_clamp_L_Harness_clamp_cushion": [
       0,
       0.05,
       -0.075
     ],
-    "Support_L_lower_Harness_loop_clamp_strap": [
+    "Support_rail_clamp_L_Harness_clamp_strap": [
       0,
       0.05,
       -0.075
@@ -443,6 +674,21 @@
       0,
       0.035,
       -0.08
+    ],
+    "Support_rear_crossover_clamp_clamp_stay": [
+      0,
+      0.05,
+      0
+    ],
+    "Support_rear_crossover_clamp_Harness_clamp_cushion": [
+      0,
+      0.05,
+      0
+    ],
+    "Support_rear_crossover_clamp_Harness_clamp_strap": [
+      0,
+      0.05,
+      0
     ]
   },
   "items": [
@@ -451,21 +697,40 @@
       "itemNumber": 1,
       "figureCallout": "Fig. 21-6L",
       "partNumber": "66GC20SFNN",
-      "nomenclature": "MAGNETO, Left (Impulse, Slick 4371; GLB Slick 4251)",
+      "nomenclature": "MAGNETO, Left (Impulse, Slick 4371)",
       "indent": 0,
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "Slick_4251_left_pilot_adapter",
-        "Slick_4251_left_main_frame",
-        "Slick_4251_left_data_plate",
-        "Slick_4251_left_p_lead_terminal",
-        "Slick_4251_left_distributor_housing",
-        "Slick_4251_left_cover_fastener_1",
-        "Slick_4251_left_cover_fastener_2",
-        "Slick_4251_left_cover_fastener_3"
+        "Slick_4371_left_pilot_adapter",
+        "Slick_4371_left_main_frame",
+        "Slick_4371_left_mount_lip",
+        "Slick_4371_left_data_plate",
+        "Slick_4371_left_plate_rivet_1",
+        "Slick_4371_left_plate_rivet_2",
+        "Slick_4371_left_plate_rule_1",
+        "Slick_4371_left_plate_rule_2",
+        "Slick_4371_left_plate_rule_3",
+        "Slick_4371_left_plate_rule_4",
+        "Slick_4371_left_air_vent",
+        "Slick_4371_left_distributor_housing",
+        "Slick_4371_left_distributor_insulator",
+        "Slick_4371_left_output_socket_1",
+        "Slick_4371_left_output_socket_2",
+        "Slick_4371_left_output_socket_3",
+        "Slick_4371_left_output_socket_4",
+        "Slick_4371_left_cover_fastener_1",
+        "Slick_4371_left_cover_fastener_2",
+        "Slick_4371_left_cover_fastener_3",
+        "Slick_4371_left_cover_fastener_4",
+        "Slick_4371_left_capacitor_washer",
+        "Slick_4371_left_p_lead_terminal",
+        "Slick_4371_left_harness_plate",
+        "Slick_4371_left_harness_screw_1",
+        "Slick_4371_left_harness_screw_2",
+        "Slick_4371_left_harness_screw_3"
       ],
-      "calloutAnchorNodeId": "Slick_4251_left_main_frame",
+      "calloutAnchorNodeId": "Slick_4371_left_main_frame",
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -475,21 +740,40 @@
       "itemNumber": 2,
       "figureCallout": "Fig. 21-6R",
       "partNumber": "66GC20SFNN",
-      "nomenclature": "MAGNETO, Right (Impulse, Slick 4371; GLB Slick 4251)",
+      "nomenclature": "MAGNETO, Right (Impulse, Slick 4371)",
       "indent": 0,
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "Slick_4251_right_pilot_adapter",
-        "Slick_4251_right_main_frame",
-        "Slick_4251_right_data_plate",
-        "Slick_4251_right_p_lead_terminal",
-        "Slick_4251_right_distributor_housing",
-        "Slick_4251_right_cover_fastener_1",
-        "Slick_4251_right_cover_fastener_2",
-        "Slick_4251_right_cover_fastener_3"
+        "Slick_4371_right_pilot_adapter",
+        "Slick_4371_right_main_frame",
+        "Slick_4371_right_mount_lip",
+        "Slick_4371_right_data_plate",
+        "Slick_4371_right_plate_rivet_1",
+        "Slick_4371_right_plate_rivet_2",
+        "Slick_4371_right_plate_rule_1",
+        "Slick_4371_right_plate_rule_2",
+        "Slick_4371_right_plate_rule_3",
+        "Slick_4371_right_plate_rule_4",
+        "Slick_4371_right_air_vent",
+        "Slick_4371_right_distributor_housing",
+        "Slick_4371_right_distributor_insulator",
+        "Slick_4371_right_output_socket_1",
+        "Slick_4371_right_output_socket_2",
+        "Slick_4371_right_output_socket_3",
+        "Slick_4371_right_output_socket_4",
+        "Slick_4371_right_cover_fastener_1",
+        "Slick_4371_right_cover_fastener_2",
+        "Slick_4371_right_cover_fastener_3",
+        "Slick_4371_right_cover_fastener_4",
+        "Slick_4371_right_capacitor_washer",
+        "Slick_4371_right_p_lead_terminal",
+        "Slick_4371_right_harness_plate",
+        "Slick_4371_right_harness_screw_1",
+        "Slick_4371_right_harness_screw_2",
+        "Slick_4371_right_harness_screw_3"
       ],
-      "calloutAnchorNodeId": "Slick_4251_right_main_frame",
+      "calloutAnchorNodeId": "Slick_4371_right_main_frame",
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -558,17 +842,20 @@
       "explodeSeparated": true,
       "glbNodeIds": [
         "Support_R_top_rocker_box_screw_STD-1874",
-        "Support_R_lower_bracket_stay",
+        "Support_rail_clamp_R_clamp_stay",
         "Support_R_top_Harness_loop_clamp_cushion",
         "Support_R_top_Harness_loop_clamp_strap",
-        "Support_R_lower_Harness_loop_clamp_cushion",
-        "Support_R_lower_Harness_loop_clamp_strap",
+        "Support_rail_clamp_R_Harness_clamp_cushion",
+        "Support_rail_clamp_R_Harness_clamp_strap",
         "Support_L_top_rocker_box_screw_STD-1874",
-        "Support_L_lower_bracket_stay",
+        "Support_rail_clamp_L_clamp_stay",
         "Support_L_top_Harness_loop_clamp_cushion",
         "Support_L_top_Harness_loop_clamp_strap",
-        "Support_L_lower_Harness_loop_clamp_cushion",
-        "Support_L_lower_Harness_loop_clamp_strap"
+        "Support_rail_clamp_L_Harness_clamp_cushion",
+        "Support_rail_clamp_L_Harness_clamp_strap",
+        "Support_rear_crossover_clamp_clamp_stay",
+        "Support_rear_crossover_clamp_Harness_clamp_cushion",
+        "Support_rear_crossover_clamp_Harness_clamp_strap"
       ],
       "calloutAnchorNodeId": "Support_R_top_rocker_box_screw_STD-1874",
       "modeled": true,
