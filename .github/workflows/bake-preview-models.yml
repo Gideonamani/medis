@@ -1,0 +1,232 @@
+name: Bake Preview Lab models
+
+# Keeps the Preview Lab models in step with main (issue #118, AGENTS.md principle 8).
+#
+# After CI passes on main, the models that main has moved past (scripts/preview_freshness.py) are rebuilt from the
+# tested commit with scripts/bake_preview_model.py: geometry, clips, contract and thumbnail, measured and judged
+# against releases/completeness.json. The files go to the rolling `preview-latest` release under names that carry the
+# commit, so the published models are untouched until a person merges the registry pull request this opens on the
+# `preview-bake/latest` branch. That merge runs preview-lab.yml, which fetches the files, checks their hashes and
+# deploys. There is at most one bake pull request: a newer bake replaces it and keeps any model it did not rebake.
+#
+# Run it by hand from the Actions tab to bake one model or all of them from main.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 'Which model to bake: "behind" bakes only the models main has moved past'
+        type: choice
+        options: [behind, all, lycoming-o320-d2j, c172p-o320-d2j-installation]
+        default: behind
+
+permissions:
+  contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
+  pull-requests: write  # open or update the registry pull request
+  checks: read          # a manual run refuses a commit whose CI has not passed
+  actions: write        # start preview-lab.yml on the bake branch (a GITHUB_TOKEN push starts no workflow)
+
+# One bake at a time, never cancelled: a newer run waits and then bakes the newer commit.
+concurrency:
+  group: bake-preview-models
+  cancel-in-progress: false
+
+jobs:
+  bake:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: preview-latest
+      BRANCH: preview-bake/latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Bake only main, and only a commit whose CI passed
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Bake from main only (this run is on $GITHUB_REF)."; exit 1; }
+          verdict=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=verify" --jq '(.check_runs | max_by(.id) | .conclusion) // "none"')
+          echo "CI verify on $SHA: $verdict"
+          [ "$verdict" = "success" ] || { echo "CI has not passed on $SHA, so it is not baked."; exit 1; }
+
+      - name: Choose the models
+        id: pick
+        env:
+          CHOICE: ${{ inputs.model || 'behind' }}
+        run: |
+          python3 scripts/preview_freshness.py --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          # The open bake pull request's registry: its other models are kept when this run rebakes only some,
+          # and a model it already has from a commit main hasn't changed since is not baked again.
+          mkdir -p build/registry
+          selection=preview-lab/registry/models.json
+          open_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open_pr" ] && git fetch origin "$BRANCH"; then
+            git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
+            selection=build/registry/earlier.json
+          fi
+          case "$CHOICE" in
+            behind) models=$(python3 scripts/preview_freshness.py --select --registry "$selection") ;;
+            all) models="lycoming-o320-d2j c172p-o320-d2j-installation" ;;
+            *) models="$CHOICE" ;;
+          esac
+          # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.
+          git fetch origin main
+          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          newer=$(python3 - <<'EOF'
+          import json, os, subprocess
+          sha = os.environ["SHA"]
+          for path in ("build/registry/main.json", "build/registry/earlier.json"):
+              if not os.path.isfile(path):
+                  continue
+              for m in json.load(open(path))["models"]:
+                  c = m.get("sourceCommit")
+                  if c and c != sha and subprocess.run(["git", "merge-base", "--is-ancestor", sha, c]).returncode == 0:
+                      print(f"{m['id']} is already published from {c[:7]}, newer than {sha[:7]}")
+          EOF
+          )
+          if [ -n "$newer" ]; then echo "$newer"; echo "Nothing to bake."; models=""; fi
+          echo "Models to bake: ${models:-none}"
+          echo "models=$models" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.models != ''
+        id: python
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        if: steps.pick.outputs.models != ''
+        with:
+          node-version: '22'
+      # The same toolchain as the CAD checks in ci.yml, from the same cache.
+      - name: Restore the installed CAD toolchain
+        if: steps.pick.outputs.models != ''
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-uv0.11.32
+      - name: Install the locked CAD toolchain (hashes enforced)
+        if: steps.pick.outputs.models != '' && steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --quiet uv==0.11.32
+          uv venv .venv
+          uv pip install --python .venv/bin/python --require-hashes -r requirements.lock
+      - name: Use the toolchain
+        if: steps.pick.outputs.models != ''
+        run: |
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Restore the web-export optimizer
+        if: steps.pick.outputs.models != ''
+        id: node_modules
+        uses: actions/cache@v4
+        with:
+          path: tools/web-export/node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('tools/web-export/package-lock.json') }}
+      - name: Install the web-export optimizer
+        if: steps.pick.outputs.models != '' && steps.node_modules.outputs.cache-hit != 'true'
+        run: npm ci --prefix tools/web-export
+      - name: Start the cad server
+        if: steps.pick.outputs.models != ''
+        run: |
+          cad server start
+          cad doctor
+
+      # The O-320-D2J is built once and shared by both models (a BREP cache that lives only in this job).
+      - name: Bake
+        if: steps.pick.outputs.models != ''
+        env:
+          MODELS: ${{ steps.pick.outputs.models }}
+        run: |
+          for model in $MODELS; do
+            python scripts/bake_preview_model.py --model "$model" --out build/preview-bake --engine-cache build/preview-bake/engine
+          done
+
+      - name: Keep the bake for review
+        if: always() && steps.pick.outputs.models != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-bake-${{ env.SHA }}
+          path: |
+            build/preview-bake/*.bake.json
+            build/preview-bake/*/*.glb.gz
+            build/preview-bake/*/*-contract.json
+            build/preview-bake/*/*.png
+            build/preview-bake/*/*.motion.json
+            build/preview-bake/*/*.report.json
+          retention-days: 14
+
+      - name: Upload to the preview-latest release
+        if: steps.pick.outputs.models != ''
+        run: |
+          files=$(python3 -c 'import json,glob; print(" ".join(p for f in glob.glob("build/preview-bake/*.bake.json") for k in ("asset","contract","thumbnail") for p in [json.load(open(f))[k]["path"]]))')
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --title "MEDIS Preview Lab: latest models" \
+              --notes "Web models, contracts and thumbnails for the MEDIS Preview Lab, baked from main. File names carry the source commit."
+          fi
+          gh release upload "$TAG" $files --clobber
+
+      - name: Start the registry change from the latest main
+        if: steps.pick.outputs.models != ''
+        run: |
+          git fetch origin main
+          git checkout -B "$BRANCH" origin/main
+          echo "RELEASE_BASE=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" >> "$GITHUB_ENV"
+
+      - name: Check the new files as the Preview Lab will use them
+        if: steps.pick.outputs.models != ''
+        run: |
+          python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
+            --carry build/registry/earlier.json
+          cd preview-lab
+          npm ci
+          {
+            echo "| Check | Result |"; echo "|---|---|"
+            # Fetch every model as the deploy will, from the release just written, and check sizes and hashes.
+            if node scripts/fetch-assets.mjs --max-total-mb 100 > ../build/registry/fetch.log 2>&1; then r=pass; else r="**fail**"; fi
+            echo "| Download and SHA-256 of every model (\`fetch-assets.mjs\`) | $r |"
+            if npm test > ../build/registry/test.log 2>&1; then r=pass; else r="**fail**"; fi
+            echo "| Registry, IPC figures and unit tests (\`npm test\`) | $r |"
+            if node scripts/validate-ipc.mjs --require-glb > ../build/registry/ipc.log 2>&1; then r=pass; else r="**fail**: figures name parts the new D2J does not have"; fi
+            echo "| IPC figures against the new GLB (\`validate-ipc.mjs --require-glb\`) | $r |"
+            if MEDIS_REQUIRE_MODELS=1 node --test tests/arcade-model.test.mjs > ../build/registry/arcade.log 2>&1; then r=pass; else r="**fail**"; fi
+            echo "| Arcade questions against the new model | $r |"
+          } > ../build/registry/checks.md
+          cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
+          tail -n 40 ../build/registry/*.log
+          # A file that cannot be fetched or fails its hash must never reach the registry.
+          grep -q 'fetch-assets.mjs`) | pass' ../build/registry/checks.md
+
+      - name: Open or update the registry pull request
+        if: steps.pick.outputs.models != ''
+        run: |
+          git checkout -- preview-lab/registry/models.json
+          python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
+            --carry build/registry/earlier.json --pr-body build/registry/body.md --checks build/registry/checks.md
+          python3 scripts/preview_freshness.py --markdown > /dev/null  # the registry still parses
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview-lab/registry/models.json
+          git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
+          git push --force origin "$BRANCH"
+          title="Preview Lab: rebake models from main ${SHA::7}"
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file build/registry/body.md
+          elif ! gh pr create --base main --head "$BRANCH" --title "$title" --body-file build/registry/body.md; then
+            echo "::warning::Could not open the pull request. Allow GitHub Actions to create pull requests (Settings > Actions > General), or open it from https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH"
+          fi
+          # A push with GITHUB_TOKEN starts no workflow, so start the Preview Lab build on the branch by hand.
+          gh workflow run preview-lab.yml --ref "$BRANCH" || echo "::warning::Could not start preview-lab.yml on $BRANCH"

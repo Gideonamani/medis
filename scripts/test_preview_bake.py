@@ -1,0 +1,139 @@
+"""The Preview Lab bake (issue #118): registry updates, clip judgement and freshness, without a CAD bake.
+
+Standard library only: the bake result is a fixture, and the freshness test reads this repository's own history.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from scripts import bake_preview_model as bake, preview_freshness as fresh, release_descriptor as rd
+from scripts import update_preview_registry as upd
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = json.loads((ROOT / "preview-lab" / "registry" / "models.json").read_text(encoding="utf-8"))
+BASE = "https://github.com/Gideonamani/medis/releases/download/preview-latest"
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+
+
+def clip(name: str, moved: int, turn: float = 0.0, travel: float = 30.0) -> dict:
+    return {"name": name, "duration_s": 6, "channels": moved,
+            "parts": [{"part": f"p{i}", "translation_mm": travel, "rotation_deg": turn} for i in range(moved)]}
+
+
+MOTION = {"parts_with_meshes": 10, "animations": [clip("operating-cycle", 4, turn=90.0, travel=0.0), clip("exploded", 9)]}
+
+
+def result(model: str = "lycoming-o320-d2j", commit: str = COMMIT) -> dict:
+    assessment = rd.assess_motion(MOTION, rd.load_completeness())
+    animations, completeness = bake.registry_motion(assessment, MOTION)
+    short = commit[:7]
+    return {
+        "schema": "medis.preview-bake/v1", "model": model, "sourceCommit": commit, "bakedAt": "2026-12-16T09:00:00Z",
+        "asset": {"file": f"m-{short}.glb.gz", "transferBytes": 100, "decodedBytes": 300, "sha256": "a" * 64,
+                  "decodedSha256": "b" * 64, "encoding": "gzip"},
+        "contract": {"file": f"m-{short}-contract.json", "bytes": 10, "sha256": "c" * 64},
+        "thumbnail": {"file": f"t-{short}.png", "bytes": 20, "sha256": "d" * 64},
+        "metrics": {"nodeCount": 10, "meshCount": 10, "triangleCount": 99, "materialCount": 2, "textureCount": 0,
+                    "partsCount": 10},
+        "animations": animations, "completeness": completeness,
+    }
+
+
+class RegistryMotion(unittest.TestCase):
+    def test_reverse_playback_counts_as_reassembly(self):
+        r = result()
+        self.assertEqual(r["completeness"], {"operating": "present", "exploded": "present", "reassembly": "reverse",
+                                             "complete": True})
+        self.assertEqual([a["role"] for a in r["animations"]], ["operating", "exploded", "reassembly"])
+        self.assertEqual(r["animations"][2]["reverseOf"], "exploded")
+
+    def test_a_frozen_explode_is_missing(self):
+        motion = {"animations": [clip("operating-cycle", 4, turn=90.0, travel=0.0), clip("exploded", 0)]}
+        _, completeness = bake.registry_motion(rd.assess_motion(motion, rd.load_completeness()), motion)
+        self.assertFalse(completeness["complete"])
+        self.assertEqual(completeness["exploded"], "missing")
+
+
+class ApplyBake(unittest.TestCase):
+    def test_points_the_model_at_the_release_and_keeps_what_people_wrote(self):
+        registry = upd.apply_bake(copy.deepcopy(REGISTRY), result(), BASE)
+        before = next(m for m in REGISTRY["models"] if m["id"] == "lycoming-o320-d2j")
+        entry = next(m for m in registry["models"] if m["id"] == "lycoming-o320-d2j")
+        self.assertEqual(entry["revision"], "rev-2026.12.16-0123456")
+        self.assertEqual(entry["sourceCommit"], COMMIT)
+        self.assertEqual(entry["asset"]["releaseUrl"], f"{BASE}/m-0123456.glb.gz")
+        self.assertNotIn("driveId", entry["asset"])
+        self.assertEqual(entry["thumbnail"], "./thumbnails/t-0123456.png")
+        for field in ("name", "status", "evidenceTier", "summary", "disclaimer", "trackingIssues", "defaultView"):
+            self.assertEqual(entry[field], before[field], field)
+        # The two new archive entries come first; every earlier one with a Drive copy is kept.
+        self.assertEqual([a["revision"] for a in entry["archives"][:2]], ["rev-2026.12.16-0123456"] * 2)
+        self.assertEqual(entry["archives"][2:], [a for a in before["archives"] if a.get("driveId")])
+        others = [m for m in registry["models"] if m["id"] != "lycoming-o320-d2j"]
+        self.assertEqual(others, [m for m in REGISTRY["models"] if m["id"] != "lycoming-o320-d2j"])
+
+    def test_a_release_only_archive_is_dropped_by_the_next_bake(self):
+        once = upd.apply_bake(copy.deepcopy(REGISTRY), result(), BASE)
+        twice = upd.apply_bake(once, result(commit="f" * 40), BASE)
+        entry = next(m for m in twice["models"] if m["id"] == "lycoming-o320-d2j")
+        revisions = {a["revision"] for a in entry["archives"] if not a.get("driveId")}
+        self.assertEqual(revisions, {"rev-2026.12.16-fffffff"})
+
+    def test_an_unknown_model_is_refused(self):
+        with self.assertRaises(KeyError):
+            upd.apply_bake(copy.deepcopy(REGISTRY), result(model="no-such-model"), BASE)
+
+    def test_carry_keeps_an_earlier_unmerged_bake_of_another_model(self):
+        earlier = upd.apply_bake(copy.deepcopy(REGISTRY), result(model="c172p-o320-d2j-installation"), BASE)
+        now = upd.apply_bake(copy.deepcopy(REGISTRY), result(commit="f" * 40), BASE)
+        carried = upd.carry_bakes(now, earlier, skip={"lycoming-o320-d2j"})
+        self.assertEqual(carried, ["c172p-o320-d2j-installation"])
+        c172p = next(m for m in now["models"] if m["id"] == "c172p-o320-d2j-installation")
+        self.assertEqual(c172p["sourceCommit"], COMMIT)
+        d2j = next(m for m in now["models"] if m["id"] == "lycoming-o320-d2j")
+        self.assertEqual(d2j["sourceCommit"], "f" * 40)
+
+    def test_pr_body_shows_the_part_change(self):
+        body = upd.pr_body([result()], REGISTRY, "| Check | Result |", ["c172p-o320-d2j-installation"])
+        before = next(m for m in REGISTRY["models"] if m["id"] == "lycoming-o320-d2j")["metrics"]["partsCount"]
+        self.assertIn(f"| 10 ({10 - before:+d}) |", body)
+        self.assertIn("`c172p-o320-d2j-installation`", body)
+        self.assertIn("### Checks on the new files", body)
+
+
+class Freshness(unittest.TestCase):
+    def test_the_commit_comes_from_source_commit_or_the_revision(self):
+        head = fresh.git("rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(fresh.published_commit({"sourceCommit": head}), head)
+        self.assertEqual(fresh.published_commit({"revision": f"rev-2026.12.16-{head[:7]}"}), head)
+        self.assertIsNone(fresh.published_commit({"revision": "rev-2026.12.01-meshopt"}))
+
+    def test_a_baked_model_watches_its_import_closure(self):
+        paths = fresh.watched_paths("lycoming-o320-d2j", {})
+        self.assertIn("engines/lycoming_o320_d2j/", paths)
+        self.assertIn("scripts/bake_o320_web_release.py", paths)
+        self.assertNotIn("scripts/bake_c172p_installation_story.py", paths)
+        self.assertIn("powerplants/c172p_17274010_lycoming_o320_d2j/",
+                      fresh.watched_paths("c172p-o320-d2j-installation", {}))
+
+    def test_a_model_with_no_bake_watches_its_source_path(self):
+        self.assertEqual(fresh.watched_paths("x", {"sourcePath": "engines/lycoming_io320_b1a/"}),
+                         ["engines/lycoming_io320_b1a/"])
+
+
+class Metrics(unittest.TestCase):
+    def test_counts_from_the_gltf_json(self):
+        doc = {"nodes": [{"mesh": 0}, {"mesh": 1}, {"children": [0, 1]}], "meshes": [
+            {"primitives": [{"indices": 0, "attributes": {"POSITION": 1}}]},
+            {"primitives": [{"attributes": {"POSITION": 1}}]}],
+            "accessors": [{"count": 30}, {"count": 9}], "materials": [{}]}
+        self.assertEqual(bake.metrics(doc), {"nodeCount": 3, "meshCount": 2, "triangleCount": 13, "materialCount": 1,
+                                             "textureCount": 0, "partsCount": 2})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -40,6 +40,26 @@ npm run preview
 
 ---
 
+## Keeping Published Models in Step with `main` (Automated Bake)
+
+The O-320-D2J engine and the C172P installation are rebaked automatically
+([`.github/workflows/bake-preview-models.yml`](../.github/workflows/bake-preview-models.yml), issue #118):
+
+1. After CI passes on `main`, `scripts/preview_freshness.py` lists the published models that `main` has moved past
+   (merges since the published commit that touch the files the model's bake imports). The table is in the run's summary.
+2. `scripts/bake_preview_model.py` rebuilds each of them from that commit: geometry, clips, contract and a `cad glb snapshot`
+   thumbnail, with every clip measured and judged against `releases/completeness.json`. A model that was complete and
+   would lose a clip is refused.
+3. The files go to the rolling `preview-latest` release under names that carry the commit, so the live models do not
+   change yet.
+4. `scripts/update_preview_registry.py` points the registry at them on the `preview-bake/latest` branch, the new files
+   are fetched and hash-checked as the deploy will, the IPC figures and Arcade questions are checked against them, and
+   one pull request is opened or updated. Merging it deploys the new models.
+
+Run it by hand from the Actions tab (**Bake Preview Lab models**: `behind`, `all` or one model). The other models are
+still registered by hand as below. The baked files are not copied to Google Drive yet: archive them there to keep a
+revision after the release moves on.
+
 ## Registering a New or Revised Model
 
 Adding a newly generated model requires **zero changes to viewer code** and **zero binary/media commits to Git**:

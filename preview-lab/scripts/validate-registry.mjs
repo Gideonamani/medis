@@ -55,6 +55,9 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     if (!m.name) errors.push(`${pfx}: missing name`);
     if (!m.designation) errors.push(`${pfx}: missing designation`);
     if (!m.revision) errors.push(`${pfx}: missing revision`);
+    if (m.sourceCommit !== undefined && !/^[0-9a-f]{40}$/.test(m.sourceCommit)) {
+      errors.push(`${pfx}: sourceCommit must be a full 40-character commit hash`);
+    }
     if (!VALID_STATUSES.has(m.status)) errors.push(`${pfx}: invalid status "${m.status}"`);
     if (!VALID_CATEGORIES.has(m.category)) errors.push(`${pfx}: invalid category "${m.category}"`);
     if (!VALID_EVIDENCE.has(m.evidenceTier)) errors.push(`${pfx}: invalid evidenceTier "${m.evidenceTier}"`);
@@ -82,8 +85,9 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     }
 
     if (m.thumbnailAsset) {
-      if (!m.thumbnailAsset.file || !m.thumbnailAsset.driveId) {
-        errors.push(`${pfx}: thumbnailAsset requires file and driveId`);
+      if (!m.thumbnailAsset.file) errors.push(`${pfx}: thumbnailAsset requires file`);
+      if (!m.thumbnailAsset.driveId && !m.thumbnailAsset.releaseUrl && !m.thumbnailAsset.externalUrl) {
+        errors.push(`${pfx}: thumbnailAsset must define a source (driveId, releaseUrl, or externalUrl)`);
       }
       if (!SHA256_RE.test(m.thumbnailAsset.sha256 ?? '')) {
         errors.push(`${pfx}: invalid thumbnailAsset.sha256`);
@@ -99,8 +103,8 @@ export function validateRegistries(labRoot = LAB_ROOT) {
         errors.push(`${pfx}: archives must be an array`);
       } else {
         for (const arch of m.archives) {
-          if (!arch.revision || !arch.label || !arch.driveId || !arch.url) {
-            errors.push(`${pfx}: archive entry missing required revision/label/driveId/url`);
+          if (!arch.revision || !arch.label || !arch.url) {
+            errors.push(`${pfx}: archive entry missing required revision/label/url`);
           }
           if (arch.sha256 && !SHA256_RE.test(arch.sha256)) {
             errors.push(`${pfx}: invalid archive sha256 on "${arch.label}"`);

@@ -38,6 +38,10 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Prune any stale assets that are no longer in the active latest registry
             CURRENT=$(find public/assets/models public/thumbnails -type f -printf "%f\n")
+            # Keep the files an open bake pull request points at (bake-preview-models.yml), or merging it would fail.
+            if git fetch --depth=1 origin preview-bake/latest 2>/dev/null; then
+              CURRENT="$CURRENT"$'\n'$(git show FETCH_HEAD:preview-lab/registry/models.json | python3 -c 'import json,sys; print("\n".join(m[k]["file"] for m in json.load(sys.stdin)["models"] for k in ("asset","contract","thumbnailAsset") if k in m))')
+            fi
             EXISTING=$(gh release view "$TAG" --json assets -q '.assets[].name')
             for asset in $EXISTING; do
               if ! echo "$CURRENT" | grep -Fxq "$asset"; then
