@@ -1,0 +1,219 @@
+{
+  "schema": "medis.part-features/v1",
+  "v": 1,
+  "id": "crankshaft-75008",
+  "title": "Crankshaft",
+  "appliesTo": [
+    {"model":"lycoming-o320-d2j","partId":"crankshaft_forging_75008"},
+    {"model":"c172p-o320-d2j-installation","partId":"Crankshaft__crankshaft_forging_75008"}
+  ],
+  "notes": "Anchors are in the mesh's own coordinates, in metres: the CAD frame of build_crankshaft (engines/lycoming_io320_b1a/subassemblies/crankshaft.py, +X forward) at crank angle 0. tests/features-model.test.mjs checks each one against the published mesh. A null source means the text is general engineering knowledge not yet checked against a publication in the reference register.",
+  "features": [
+    {
+      "id": "main-journals",
+      "name": "Main journals",
+      "count": 3,
+      "kind": "bearing-surface",
+      "colour": "#3b82f6",
+      "defaultVisible": true,
+      "description": "Support the crankshaft in the crankcase.",
+      "howItWorks": "Each one turns in a split plain bearing held between the two crankcase halves, riding on a film of oil fed under pressure.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.07,0,0],"axis":[1,0,0],"radius":0.03016}},
+        {"ring":{"center":[-0.29958,0,0],"axis":[1,0,0],"radius":0.03016}},
+        {"ring":{"center":[-0.468,0,0],"axis":[1,0,0],"radius":0.03016}}
+      ]
+    },
+    {
+      "id": "crankpins",
+      "name": "Crankpins",
+      "count": 4,
+      "kind": "bearing-surface",
+      "colour": "#3b82f6",
+      "defaultVisible": true,
+      "description": "Carry the connecting rods.",
+      "howItWorks": "Each crankpin sits off the shaft’s axis, so a piston pushing on its rod turns the crankshaft. There is one for each of the four cylinders.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.18,-0.04921,0],"axis":[1,0,0],"radius":0.02699}},
+        {"ring":{"center":[-0.238,0.04921,0],"axis":[1,0,0],"radius":0.02699}},
+        {"ring":{"center":[-0.36115,0.04921,0],"axis":[1,0,0],"radius":0.02699}},
+        {"ring":{"center":[-0.41915,-0.04921,0],"axis":[1,0,0],"radius":0.02699}}
+      ]
+    },
+    {
+      "id": "crank-cheeks",
+      "name": "Crank cheeks",
+      "count": 6,
+      "kind": "structure",
+      "colour": "#f59e0b",
+      "defaultVisible": true,
+      "description": "Join the crankpins to the main journals.",
+      "howItWorks": "Also called crank webs. They hold each crankpin 49.2 mm off the axis, which is half the 98.4 mm (3.875 in) stroke.",
+      "source": null,
+      "places": [
+        {"points":[{"at":[-0.153,-0.022,0.03881],"normal":[0,0,1]},{"at":[-0.153,-0.022,-0.03881],"normal":[0,0,-1]},{"at":[-0.153,0.03658,0],"normal":[0,1,0]},{"at":[-0.153,-0.08312,0],"normal":[0,-1,0]}]},
+        {"points":[{"at":[-0.209,0,0.0432],"normal":[0,0,1]},{"at":[-0.209,0,-0.0432],"normal":[0,0,-1]},{"at":[-0.209,0.08409,0],"normal":[0,1,0]},{"at":[-0.209,-0.08409,0],"normal":[0,-1,0]}]},
+        {"points":[{"at":[-0.266,0.022,0.0387],"normal":[0,0,1]},{"at":[-0.266,0.022,-0.0387],"normal":[0,0,-1]},{"at":[-0.266,0.08467,0],"normal":[0,1,0]},{"at":[-0.266,-0.03179,0],"normal":[0,-1,0]}]},
+        {"points":[{"at":[-0.333,0.022,0.0387],"normal":[0,0,1]},{"at":[-0.333,0.022,-0.0387],"normal":[0,0,-1]},{"at":[-0.333,0.08467,0],"normal":[0,1,0]},{"at":[-0.333,-0.03179,0],"normal":[0,-1,0]}]},
+        {"points":[{"at":[-0.39,0,0.0432],"normal":[0,0,1]},{"at":[-0.39,0,-0.0432],"normal":[0,0,-1]},{"at":[-0.39,0.08381,0],"normal":[0,1,0]},{"at":[-0.39,-0.08348,0],"normal":[0,-1,0]}]},
+        {"points":[{"at":[-0.4465,-0.022,0.03774],"normal":[0,0,1]},{"at":[-0.4465,-0.022,-0.03774],"normal":[0,0,-1]},{"at":[-0.4465,0.03419,0],"normal":[0,1,0]},{"at":[-0.4465,-0.0846,0],"normal":[0,-1,0]}]}
+      ]
+    },
+    {
+      "id": "oil-holes",
+      "name": "Oil holes",
+      "kind": "oil-passage",
+      "colour": "#10b981",
+      "defaultVisible": true,
+      "description": "Feed oil to the bearings.",
+      "howItWorks": "Oil under pressure reaches the main bearings, and drilled passages through the cheeks carry it on to the crankpins, where it lubricates the connecting rod bearings.",
+      "source": null,
+      "places": [
+        {"points":[{"at":[-0.12361,-0.01114,0.02803],"normal":[0,-0.3693,0.9293]}]},
+        {"points":[{"at":[-0.0836,-0.02996,-0.00351],"normal":[0,-0.9932,-0.1164]}]},
+        {"points":[{"at":[-0.29719,0,0.03016],"normal":[0,0,1]}]},
+        {"points":[{"at":[-0.29719,0,-0.03016],"normal":[0,0,-1]}]},
+        {"points":[{"at":[-0.48061,0,0.03016],"normal":[0,0,1]}]},
+        {"points":[{"at":[-0.1307,0.02358,0.01881],"normal":[0,0.7817,0.6236]}]},
+        {"points":[{"at":[-0.2889,-0.02358,0.01881],"normal":[0,-0.7817,0.6236]}]},
+        {"points":[{"at":[-0.30547,-0.02358,0.01881],"normal":[0,-0.7817,0.6236]}]},
+        {"points":[{"at":[-0.46449,0.02358,0.01881],"normal":[0,0.7817,0.6236]}]},
+        {"points":[{"at":[-0.1776,-0.06188,0.02383],"normal":[0,-0.4695,0.8829]}]},
+        {"points":[{"at":[-0.1776,-0.06188,-0.02383],"normal":[0,-0.4695,-0.8829]}]},
+        {"points":[{"at":[-0.2356,0.06188,0.02383],"normal":[0,0.4695,0.8829]}]},
+        {"points":[{"at":[-0.2356,0.06188,-0.02383],"normal":[0,0.4695,-0.8829]}]},
+        {"points":[{"at":[-0.35876,0.06188,0.02383],"normal":[0,0.4695,0.8829]}]},
+        {"points":[{"at":[-0.35876,0.06188,-0.02383],"normal":[0,0.4695,-0.8829]}]},
+        {"points":[{"at":[-0.41676,-0.06188,0.02383],"normal":[0,-0.4695,0.8829]}]},
+        {"points":[{"at":[-0.41676,-0.06188,-0.02383],"normal":[0,-0.4695,-0.8829]}]}
+      ]
+    },
+    {
+      "id": "prop-flange",
+      "name": "Propeller flange",
+      "kind": "mounting",
+      "colour": "#a855f7",
+      "defaultVisible": true,
+      "description": "Carries the propeller.",
+      "howItWorks": "The propeller bolts to this disc. Engine torque passes through it to the blades, and the propeller’s pull and weight come back into the crankshaft.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[0.0292,0,0],"axis":[1,0,0],"radius":0.0762}}
+      ]
+    },
+    {
+      "id": "bushing-bores",
+      "name": "Bushing bores",
+      "count": 6,
+      "kind": "mounting",
+      "colour": "#a855f7",
+      "defaultVisible": false,
+      "description": "Hold the propeller drive bushings.",
+      "howItWorks": "A bushing is pressed into each of the six holes, and the propeller bolts screw into the bushings.",
+      "source": null,
+      "places": [
+        {"points":[{"at":[0.034,-0.06886,0],"normal":[1,0,0]},{"at":[0.02435,-0.06886,0],"normal":[-1,0,0]}]},
+        {"points":[{"at":[0.034,-0.03413,0.05912],"normal":[1,0,0]},{"at":[0.02435,-0.03413,0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[0.034,0.03413,0.05912],"normal":[1,0,0]},{"at":[0.02435,0.03413,0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[0.034,0.06826,0],"normal":[1,0,0]},{"at":[0.02435,0.06826,0],"normal":[-1,0,0]}]},
+        {"points":[{"at":[0.034,0.03413,-0.05912],"normal":[1,0,0]},{"at":[0.02435,0.03413,-0.05912],"normal":[-1,0,0]}]},
+        {"points":[{"at":[0.034,-0.03413,-0.05912],"normal":[1,0,0]},{"at":[0.02435,-0.03413,-0.05912],"normal":[-1,0,0]}]}
+      ]
+    },
+    {
+      "id": "seal-surface",
+      "name": "Oil seal surface",
+      "kind": "sealing",
+      "colour": "#f43f5e",
+      "defaultVisible": false,
+      "description": "Where the shaft leaves the crankcase.",
+      "howItWorks": "The front oil seal in the crankcase nose rides on this smooth neck and keeps oil in while the shaft turns.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[0.002,0,0],"axis":[1,0,0],"radius":0.0312}}
+      ]
+    },
+    {
+      "id": "oil-slinger",
+      "name": "Oil slinger",
+      "kind": "sealing",
+      "colour": "#f43f5e",
+      "defaultVisible": false,
+      "description": "Keeps oil off the front seal.",
+      "howItWorks": "As the shaft turns, these raised lips throw oil outwards before it reaches the seal.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.011,0,0],"axis":[1,0,0],"radius":0.0413}}
+      ]
+    },
+    {
+      "id": "thrust-face",
+      "name": "Thrust face",
+      "kind": "bearing-surface",
+      "colour": "#3b82f6",
+      "defaultVisible": false,
+      "description": "Takes the propeller’s push and pull.",
+      "howItWorks": "It bears against the flange of the front main bearing and stops the crankshaft moving fore and aft.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.1426,0,0],"axis":[1,0,0],"radius":0.035,"normal":[1,0,0]}}
+      ]
+    },
+    {
+      "id": "journal-fillets",
+      "name": "Journal fillets",
+      "kind": "structure",
+      "colour": "#f59e0b",
+      "defaultVisible": false,
+      "description": "Round the corner where a journal meets a cheek.",
+      "howItWorks": "A sharp corner would concentrate stress and could start a fatigue crack, so every junction is rounded. Regrinding a journal must keep this radius.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.14187,0,0],"axis":[1,0,0],"radius":0.03089}},
+        {"ring":{"center":[-0.27731,0,0],"axis":[1,0,0],"radius":0.03089}},
+        {"ring":{"center":[-0.32185,0,0],"axis":[1,0,0],"radius":0.03089}},
+        {"ring":{"center":[-0.45673,0,0],"axis":[1,0,0],"radius":0.03089}},
+        {"ring":{"center":[-0.16273,-0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.19727,-0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.22073,0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.25527,0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.34388,0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.37842,0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.40188,-0.04921,0],"axis":[1,0,0],"radius":0.02772}},
+        {"ring":{"center":[-0.43642,-0.04921,0],"axis":[1,0,0],"radius":0.02772}}
+      ]
+    },
+    {
+      "id": "crankpin-bores",
+      "name": "Crankpin bores",
+      "count": 4,
+      "kind": "structure",
+      "colour": "#f59e0b",
+      "defaultVisible": false,
+      "description": "Make the crankshaft lighter.",
+      "howItWorks": "The crankpins are bored hollow, taking metal out of the middle, where it adds little strength.",
+      "source": null,
+      "places": [
+        {"points":[{"at":[-0.14282,-0.03681,0.00275],"normal":[1,0,0]},{"at":[-0.21973,-0.04505,-0.012],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.15815,0.03481,0],"normal":[1,0,0]},{"at":[-0.27592,0.03828,0.00647],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.32323,0.03828,-0.00647],"normal":[1,0,0]},{"at":[-0.40088,0.04505,0.012],"normal":[-1,0,0]}]},
+        {"points":[{"at":[-0.37943,-0.04505,0.012],"normal":[1,0,0]},{"at":[-0.45538,-0.03869,0.00712],"normal":[-1,0,0]}]}
+      ]
+    },
+    {
+      "id": "timing-gear-seat",
+      "name": "Timing gear seat",
+      "kind": "mounting",
+      "colour": "#a855f7",
+      "defaultVisible": false,
+      "description": "Mounts the crankshaft timing gear.",
+      "howItWorks": "The gear sits in the recess at the rear end, located by a dowel and held by a bolt, and drives the camshaft and accessories.",
+      "source": null,
+      "places": [
+        {"ring":{"center":[-0.50201,0,0],"axis":[1,0,0],"radius":0.0282,"normal":[-1,0,0]}}
+      ]
+    }
+  ]
+}

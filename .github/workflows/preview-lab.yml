@@ -78,12 +78,12 @@ jobs:
         run: node scripts/fetch-assets.mjs --max-total-mb 100
 
       # Needs the models, so it cannot run with the other tests above.
-      - name: Check the Arcade questions against the published model
+      - name: Check the Arcade questions and feature anchors against the published models
         working-directory: preview-lab
         env:
           # The models were just fetched, so a missing one must fail here, not skip.
           MEDIS_REQUIRE_MODELS: '1'
-        run: node --test tests/arcade-model.test.mjs
+        run: node --test tests/arcade-model.test.mjs tests/features-model.test.mjs
 
       - name: Build static Preview Lab distribution
         working-directory: preview-lab

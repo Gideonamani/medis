@@ -1,6 +1,6 @@
 export type VisualizationMode = 'solid' | 'xray' | 'lines';
 
-export type SelectionLevel = 'part' | 'subassembly' | 'system';
+export type SelectionLevel = 'feature' | 'part' | 'subassembly' | 'system';
 
 export type ProjectionMode = 'perspective' | 'orthographic';
 
