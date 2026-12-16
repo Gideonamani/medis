@@ -58,6 +58,7 @@ Claim a component here before starting it, and keep the status current. One owne
 | Canonical systems registry and viewer metadata (#137) | `codex/canonical-systems-137` | Codex | In review; Phase 1 only |
 | Canonical part mapping (#138) | `codex/canonical-part-mapping-138` | Codex | In review; depends on #137; metadata only |
 | Systems and teardown Explorer (#139) | `codex/system-teardown-explorer-139` | Codex | In review; depends on #138 |
+| Canonical system flow clips (#140) | `codex/canonical-system-flows-140` | Codex | In progress; depends on #139 |
 | Cessna 172P 17274010 streamlined cowling fairing (#14) | `antigravity/c172p-cowl-streamlining` | Antigravity | In progress ([Issue #14](https://github.com/Gideonamani/medis/issues/14)) |
 | O-320-D2J filler, alternator and cooler accessory port | `codex/d2j-accessory-port` | Codex | In progress. Installation routing in [#8](https://github.com/Gideonamani/medis/issues/8), rear casting and mount stack in [#7](https://github.com/Gideonamani/medis/issues/7), installed teardown in [#11](https://github.com/Gideonamani/medis/issues/11). |
 | Pipeline: pinned toolchain, CI, release descriptor, web export, status page | `claude/lycoming-io320-ttc-review-s3r8b8` | Claude session | In review |
