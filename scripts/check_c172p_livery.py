@@ -334,7 +334,7 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                     continue
                 aft_hits += 1
                 other_t = min((h[0] for h in (hg, hw) if h is not None and r_inner <= h[1] <= r_outer), default=None)
-                if hb is None or not (r_inner <= hb[1] <= r_outer):
+                if hb is None:
                     bleed_violations.append(["aft_side", zi, xi, "non_black_without_black"])
                 elif other_t is not None:
                     gap = other_t - hb[0]

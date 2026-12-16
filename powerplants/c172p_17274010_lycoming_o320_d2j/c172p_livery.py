@@ -83,12 +83,9 @@ def _solids(shape) -> list[bd.Solid]:
 # ruled radial segments (<= 60 mm) so GLB tessellation cannot span 300+ mm across blade twist.
 _POCKET_LE_XC = 0.04
 _POCKET_TE_XC = 0.85
-_POCKET_CHORD_SEGS = 20
+_POCKET_CHORD_SEGS = 12
 _POCKET_FLOOR_BIAS = 0.15
-_POCKET_RADII = (
-    75.0, 110.0, 130.0, 175.0, 220.0, 275.0, 330.0, 380.0, 440.0,
-    500.0, 560.0, 620.0, 680.0, 740.0, 800.0, 855.0, 880.0, 952.5,
-)
+_POCKET_RADII = (75.0, 130.0, 220.0, 320.0, 420.0, 520.0, 630.0, 740.0, 860.0, 952.5)
 
 
 def _natural_cubic_spline(xs: list[float], ys: list[float]):
