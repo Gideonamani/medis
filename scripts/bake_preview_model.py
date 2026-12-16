@@ -178,10 +178,21 @@ def view_of(model_id: str) -> dict:
     return entry
 
 
+def cad_command() -> str:
+    """The `cad` CLI installed beside this interpreter (the venv), else the one on PATH."""
+    beside = Path(sys.executable).with_name("cad")
+    if beside.exists():
+        return str(beside)
+    found = shutil.which("cad")
+    if not found:
+        raise SystemExit("The cad CLI is missing: install the toolchain from requirements.lock")
+    return found
+
+
 def render_thumbnail(glb: Path, png: Path, view: dict | None) -> None:
     view = view or {}
     camera = f"{view.get('azimuthDeg', 42)}:{view.get('elevationDeg', 22)}"
-    run(["cad", "glb", "snapshot", str(glb), str(png), "--preview", "--camera", camera,
+    run([cad_command(), "glb", "snapshot", str(glb), str(png), "--preview", "--camera", camera,
          "--width", str(THUMB_SIZE[0]), "--height", str(THUMB_SIZE[1])])
 
 
@@ -219,7 +230,11 @@ def main() -> int:
 
     entry = view_of(args.model)
     thumb = out / f"{baker.thumb_stem}-{short}.png"
-    render_thumbnail(glb, thumb, entry.get("defaultView"))
+    # `cad glb snapshot` cannot read meshopt-compressed buffers, so the thumbnail is drawn from the
+    # GLB the optimizer started from. The optimizer checks that its round trip is exact and leaves
+    # every triangle, so both files show the same model.
+    unopt = glb.with_name(glb.name.removesuffix(".glb") + ".unopt.glb")
+    render_thumbnail(unopt if unopt.is_file() else glb, thumb, entry.get("defaultView"))
 
     result = {
         "schema": "medis.preview-bake/v1",
