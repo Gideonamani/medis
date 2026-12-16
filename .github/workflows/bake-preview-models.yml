@@ -201,8 +201,8 @@ jobs:
             echo "| Registry, IPC figures and unit tests (\`npm test\`) | $r |"
             if node scripts/validate-ipc.mjs --require-glb > ../build/registry/ipc.log 2>&1; then r=pass; else r="**fail**: figures name parts the new D2J does not have"; fi
             echo "| IPC figures against the new GLB (\`validate-ipc.mjs --require-glb\`) | $r |"
-            if MEDIS_REQUIRE_MODELS=1 node --test tests/arcade-model.test.mjs > ../build/registry/arcade.log 2>&1; then r=pass; else r="**fail**"; fi
-            echo "| Arcade questions against the new model | $r |"
+            if MEDIS_REQUIRE_MODELS=1 node --test tests/arcade-model.test.mjs tests/features-model.test.mjs > ../build/registry/arcade.log 2>&1; then r=pass; else r="**fail**"; fi
+            echo "| Arcade questions and feature anchors against the new model | $r |"
           } > ../build/registry/checks.md
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
