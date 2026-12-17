@@ -238,6 +238,12 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertNotIn("C172P_28V_alternator_stator_band", by_id["starting-system"]["componentIds"])
         self.assertNotIn("MZ_6222_motor_can", by_id["electrical-charging"]["componentIds"])
         self.assertIn("Baffle__8406R_Stewart_Warner_Oil_Cooler", by_id["cooling-airflow"]["componentIds"])
+        self.assertIn("MZ_6222_motor_can", by_id["starting-system"]["revealGhostIds"])
+        self.assertIn("C172P_28V_alternator_stator_band", by_id["electrical-charging"]["revealGhostIds"])
+        for spec in builder.systems:
+            motion = next(m for m in appended.motions if m["id"] == spec["id"])
+            self.assertTrue(set(spec["revealGhostIds"]).issubset(spec["componentIds"]))
+            self.assertEqual(set(motion["display"]["ghostPartIds"]), set(spec["contextGhostIds"]) | set(spec["revealGhostIds"]))
         self.assertTrue(all(r[0] != "cooler" or len(r[2]) == 2 for r in routes))
         # Reopen the actual baked byte stream; every channel targets a real node.
         import json

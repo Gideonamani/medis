@@ -122,11 +122,13 @@ Educational cutaway illustration references: [DK, *The Way Things Work*](https:/
 and [DK, *How Everything Works*](https://dk.com/products/how-everything-works). Use their
 general approach of revealing the internal mechanism through large, readable
 illustrations and compact explanatory labels; do not reproduce their artwork or layout.
+See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](https://doi.org/10.1111/1467-8659.t01-3-00700) (Eurographics 2003): selectively exposing relevant internals and preserving spatial ordering improves readability compared with uniform transparency. Review from a viewpoint that resolves occlusion; use distinct viewpoints when the mechanism and output lie on opposite faces.
 
 - Begin with the whole assembly and a consistent reference orientation; expose the
   relevant assembly rather than flattening every part into a technical drawing.
 - One question, one flow layer: starting current (purple) is not torque (cyan);
   charging output (gold) is not ignition or mechanical drive. Separate the clips.
+- Ghost an otherwise active casing when it conceals a symbolic internal cue (explicit `revealGhostIds` subset of componentIds, also in motion display.ghostPartIds); retain membership and picking. Use stronger saturated, opaque directional chevrons when pale arrows disappear against light metal.
 - Use concise source → transformation → destination stages. Keep callout text
   outside the primary flow area, with short leader lines and a color legend
   using words as well as color. Directional arrows are essential on moving fluid.

@@ -27,7 +27,7 @@ export interface StudyContract {
   reference?: string;
   groups?: ContractGroup[];
   parts?: ContractPart[];
-  systems?: { motionId: string; componentIds: string[]; systemId?: string }[];
+  systems?: { motionId: string; componentIds: string[]; systemId?: string; revealGhostIds?: string[] }[];
 }
 
 export interface ParsedIdentifier extends EngineeringMembership {

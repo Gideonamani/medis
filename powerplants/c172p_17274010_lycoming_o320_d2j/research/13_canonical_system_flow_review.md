@@ -38,3 +38,27 @@ remain release gates. Existing published assets are unchanged.
 Editorial reference: DK, *The Way Things Work* and *How Everything Works* (official
 publisher descriptions); apply selective revelation, brief stage captions, and
 consistent direction/legend, not copied illustrations.
+
+## 17 December real-model review
+
+Reopened the archived **C172P 882710c** Preview Lab GLB (1033 physical nodes,
+SHA-256 `166d7547fa3def3fe098b6249d8846c1b7778bd758049cb6e5f54db6d4c707d5`). Appended the Phase 4
+clips with the production flow builder, reusing the existing charging-related
+mechanical tracks. All required cooling hardware and route turn gates passed.
+Meshopt was decoded for offline Blender inspection; the review GLB keeps
+the original geometry and operating/teardown/reassembly animations.
+
+First inspection found that opaque motor/alternator housings hid cues and that
+pale cyan was hard to read against metal. Selectively ghost active housings
+(`revealGhostIds`) without losing membership, increase chevron contrast, and use
+a terminal marker as an explicitly symbolic cue. For the offline review, unrelated
+geometry was omitted, a few muted context shapes retained, and ghosted
+housings removed, not simulated as the exact Preview Lab X-ray shader.
+Animation GIFs sample 12 frames per eight seconds; not a performance benchmark.
+Charging uses two camera angles to show pulley input and terminal output.
+The stills and sampled loops are **visual QA**, not source-CAD rebakes, clearance
+audits or release approval.
+
+Review archive: owner-private dated Powerplants review folder (links shared privately; not in the public repository).
+Native pinned CAD and browser review of the actual branch build remain release
+gates. The archived model is earlier than the branch geometry.

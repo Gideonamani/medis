@@ -424,7 +424,8 @@ export class ViewerShell {
       this.visualManager.attachHierarchy(this.hierarchy);
       for (const system of bundle.contract?.systems ?? []) {
         if (typeof system.motionId !== 'string' || !Array.isArray(system.componentIds)) continue;
-        const ids = system.componentIds.map(id => {
+        const reveal = new Set(Array.isArray(system.revealGhostIds) ? system.revealGhostIds : []);
+        const ids = system.componentIds.filter(id => !reveal.has(id)).map(id => {
           if (this.hierarchy!.parts.has(id)) return id;
           const sanitized = THREE.PropertyBinding.sanitizeNodeName(id);
           return this.hierarchy!.parts.has(sanitized) ? sanitized : null;
@@ -1609,8 +1610,8 @@ export class ViewerShell {
   private syncExplorerVisuals(): void {
     const hierarchy = this.hierarchy;
     this.visualManager.setExplorerState({
-      systemPartIds: hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId)
-        : this.activeClipName ? this.flowFocus.get(this.activeClipName) ?? null : null,
+      systemPartIds: (this.activeClipName ? this.flowFocus.get(this.activeClipName) : undefined)
+        ?? (hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null),
       peeledPartIds: hierarchy && this.activeTeardownLayer !== null
         ? partsBeforeTeardownLayer(hierarchy, this.activeTeardownLayer) : [],
       hideHardware: this.hideHardware,

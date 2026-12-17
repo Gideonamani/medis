@@ -55,13 +55,14 @@ FLUID_STYLES = {
     "valve_intake": ([0.18, 0.86, 0.76, 0.92], True),
     "valve_exhaust": ([0.98, 0.54, 0.22, 0.92], True),
     "elec_starter_ribbon": ([0.68, 0.38, 1.00, 0.34], True),
-    "elec_starter_pulse": ([0.76, 0.50, 1.00, 0.96], True),
+    "elec_starter_pulse": ([0.42, 0.06, 0.82, 1.00], False),
     "elec_charge_ribbon": ([1.00, 0.82, 0.16, 0.34], True),
-    "elec_charge_pulse": ([1.00, 0.88, 0.25, 0.96], True),
+    "elec_charge_pulse": ([0.95, 0.53, 0.015, 1.00], False),
     "mech_belt_ribbon": ([0.20, 0.78, 0.98, 0.34], True),
     "mech_belt_pulse": ([0.36, 0.90, 1.00, 0.95], True),
     "cooling_warm_ribbon": ([1.00, 0.56, 0.18, 0.28], True),
-    "cooling_warm_pulse": ([1.00, 0.65, 0.24, 0.95], True),
+    "cooling_warm_pulse": ([0.90, 0.20, 0.025, 1.00], False),
+    "cooling_cold_pulse": ([0.015, 0.34, 0.75, 1.00], False),
 }
 
 
@@ -1213,14 +1214,19 @@ class SystemFlowBuilder:
     def _first(self, *names):
         return next((name for name in names if name in self.bake.names), None)
 
-    def _system_clip(self, clip_id, label, tracks, associated, stages, colors, description):
+    def _system_clip(self, clip_id, label, tracks, associated, stages, colors, description, reveal=()):
         if not tracks:
             return
         display, keep, ghost = self._display_for_system(associated)
+        # An active casing may need to ghost to expose an internal teaching cue.
+        # Membership remains intact; context ghosting and selective reveal are distinct.
+        reveal = sorted(set(reveal) & set(keep))
+        display["ghostPartIds"] = ghost + reveal
         self.bake.clip(clip_id, label, tracks, loop=True, stages=stages, display=display)
         self.systems.append({"id": clip_id, "label": label, "motionId": clip_id,
                              "description": description, "fluidColors": colors,
-                             "componentIds": keep, "contextGhostIds": ghost})
+                             "componentIds": keep, "contextGhostIds": ghost,
+                             "revealGhostIds": reveal})
 
     def build_starting_and_charging(self, op_tracks=()):
         """Separate current from torque. No invented airframe cable or engaged pinion."""
@@ -1235,12 +1241,13 @@ class SystemFlowBuilder:
             # Terminal current cue stops at the motor; the separate cyan cue is
             # torque transfer, not current through the pinion or ring teeth.
             self.add_stream(tracks, "Starter terminal to motor (symbolic)", "elec_starter_pulse", clip,
-                            [term, body], count=3, t_start=0.01, t_end=3.4, size=0.010)
-            self.add_chamber_glow(tracks, "Pinion drive cue", "mech_belt_pulse", clip, pin, 2.5, 5.5, 0.018)
+                            [term, body], count=3, t_start=0.01, t_end=3.4, size=0.016)
+            self.add_chamber_glow(tracks, "Starter terminal cue", "elec_starter_pulse", clip, term, 0.0, 2.6, 0.016)
+            self.add_chamber_glow(tracks, "Pinion drive cue", "mech_belt_pulse", clip, pin, 2.5, 5.5, 0.024)
             # A tooth engagement is not modeled. Anchor the cue near the pinion
             # radius instead of drawing a line through the ring's center.
             rim = (ring_center[0], pin[1], pin[2])
-            self.add_chamber_glow(tracks, "Ring torque cue", "mech_belt_pulse", clip, rim, 4.0, 7.8, 0.018)
+            self.add_chamber_glow(tracks, "Ring torque cue", "mech_belt_pulse", clip, rim, 4.0, 7.8, 0.024)
             associated = self._parts_matching(lambda n: n.startswith("MZ_6222") or
                 "StarterRing" in n or "72566_" in n or "74414_support" in n or "crankshaft_forging" in n
                 or "starter_contactor" in n.lower() or "starter_cable" in n.lower())
@@ -1248,8 +1255,10 @@ class SystemFlowBuilder:
                 {"progress": 10, "label": "Starter supply", "note": "Purple cue marks the motor terminal. Upstream battery switching and cable path are not animated."},
                 {"progress": 43, "label": "Pinion drive", "note": "Cyan denotes mechanical torque, not electrical current. Engagement travel is not simulated."},
                 {"progress": 75, "label": "Crankshaft torque", "note": "The pinion drives the ring during starting; cue is illustrative, not a meshing animation."},
-            ], {"starter_current": "#a855f7", "mechanical_torque": "#38bdf8"},
-            "Engine-mounted starting path; symbolic terminal and torque cues only. Not an electrical circuit or engagement simulation.")
+            ], {"starter_current": "#9342e2", "mechanical_torque": "#38bdf8"},
+            "Engine-mounted starting path; symbolic terminal and torque cues only. Not an electrical circuit or engagement simulation.",
+                reveal=[motor, *self._parts_matching(lambda n: n.startswith("MZ_6222") and
+                    ("drive_casting" in n or "brush_cap" in n))])
 
         pulley = self._first("Delco_1101915_v_belt_pulley_study", "C172P_28V_alternator_v_belt_pulley_study")
         terminal = self._first("Delco_1101915_barrel_terminal_1_stud", "C172P_28V_alternator_output_stud")
@@ -1263,15 +1272,18 @@ class SystemFlowBuilder:
             pul, body, term = map(self.bake.center, (pulley, generator, terminal))
             self.add_chamber_glow(tracks, "Mechanical pulley drive", "mech_belt_pulse", clip, pul, 0.0, 4.0, 0.020)
             self.add_stream(tracks, "Charging output (symbolic)", "elec_charge_pulse", clip,
-                            [body, term], count=3, t_start=2.0, t_end=8.0, size=0.010)
+                            [body, term], count=3, t_start=2.0, t_end=8.0, size=0.016)
+            self.add_chamber_glow(tracks, "Charging terminal cue", "elec_charge_pulse", clip, term, 5.2, 7.95, 0.018)
             associated = self._parts_matching(lambda n: n.startswith(("Delco_", "C172P_28V_alternator")) or
                 "74414_support" in n or "crankshaft_forging" in n or "alternator_b_lead" in n.lower())
             self._system_clip(clip, "Electrical / charging", tracks, associated, [
                 {"progress": 10, "label": "Mechanical drive", "note": "Crank pulley drives the generator/alternator pulley. Cyan marker denotes torque; belt path is not invented."},
                 {"progress": 40, "label": "Generated electrical energy", "note": "Gold markers represent generated output inside the modeled machine."},
                 {"progress": 76, "label": "Output terminal", "note": "Output leaves the terminal for the aircraft electrical system; external wiring and regulation are not animated."},
-            ], {"mechanical_drive": "#38bdf8", "charging_current": "#facc15"},
-            "Engine-mounted charging path: mechanical input and symbolic electrical output. No circuit, regulator or bus simulation.")
+            ], {"mechanical_drive": "#38bdf8", "charging_current": "#f5b522"},
+            "Engine-mounted charging path: mechanical input and symbolic electrical output. No circuit, regulator or bus simulation.",
+                reveal=[generator, *self._parts_matching(lambda n: n.startswith(("Delco_", "C172P_28V_alternator")) and
+                    any(k in n.lower() for k in ("housing", "end_frame", "end_cover", "end_casting")))])
 
     def build_cooling(self, routes):
         """C172P open-volume cooling cues; routes in glTF metres, not CFD streamlines."""
@@ -1285,8 +1297,8 @@ class SystemFlowBuilder:
             curve = self._prepare_curve(points, samples_per_seg=24)
             if max_turn_deg(curve) > 18:
                 raise ValueError(f"Cooling path exceeds 18 degree turn gate: {label}")
-            self.add_stream(tracks, label, "cooling_warm_pulse" if warm else "air_pulse",
-                clip, curve, count=3, size=0.014, ribbon_style="cooling_warm_ribbon" if warm else "air_ribbon",
+            self.add_stream(tracks, label, "cooling_warm_pulse" if warm else "cooling_cold_pulse",
+                clip, curve, count=3, size=0.019, ribbon_style="cooling_warm_ribbon" if warm else "air_ribbon",
                 ribbon_radius=0.005, presampled=True, t_start=0.01, t_end=7.99)
         associated = self._parts_matching(lambda n: n.startswith("Baffle__") or
             "nitrided_barrel" in n or "cast_head" in n or "Inlet_Lip" in n or "Cooling_Exit_Lip" in n)
@@ -1296,7 +1308,7 @@ class SystemFlowBuilder:
             {"progress": 48, "label": "Cylinder fins", "note": "Air passes through fin spaces; arrows beside the envelope indicate direction only."},
             {"progress": 70, "label": "8406R oil cooler", "note": "Parallel cooling branch across the cooler; the simplified solid core is not pierced by a flow ribbon."},
             {"progress": 90, "label": "Lower exit", "note": "Warm-colored air leaves the lower cowl opening. Colors indicate qualitative heat pickup, not temperature."},
-        ], {"cool_air": "#38bdf8", "heated_air": "#f97316"},
+        ], {"cool_air": "#218fcf", "heated_air": "#f97316"},
         "Illustrative pressure-driven airflow, not CFD, cooling-performance data or a validated clearance path. Fins and cooler are simplified; arrows terminate at their faces.")
 
 
