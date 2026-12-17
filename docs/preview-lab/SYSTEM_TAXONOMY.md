@@ -28,10 +28,12 @@ New optional fields are:
 - `installationGroup`: `installation_structure` for envelope hardware without
   a canonical primary system. May coexist with a primary for shared context;
   the primary wins for tree placement.
-- `role`: semantic string (e.g. functional, hardware, seal, blanking_cover,
-  cosmetic, helper). Helper-only meshes are not engineering parts.
-- `teardownLayer`: non-negative integer, ordered from outside inward by later
-  model assignments. No layer is inferred by the reader.
+- `role`: one of `component`, `hardware`, `seal`, `blanking_cover`, or
+  `cosmetic` for marked contracts. Helper-only meshes are not engineering parts.
+- `teardownLayer`: non-negative ordinal integer; 0 (or the lowest present
+  number) is outermost / removed first, and the highest number is the innermost
+  fixed anchor. Values may be non-consecutive and are not time or distance.
+  No layer is inferred by the reader.
 - `variantNote` and `interfaceNote`: optional textual context.
 
 Example proposed metadata for the carburetor (classification illustration, not
@@ -42,7 +44,7 @@ a new export or part-number claim):
   "id": "example-carburetor",
   "primarySystem": "fuel_metering",
   "secondarySystems": ["induction"],
-  "role": "functional",
+  "role": "component",
   "interfaceNote": "Meters fuel into the induction airflow."
 }
 ```
@@ -80,3 +82,64 @@ References: FAA-H-8083-32B and FAA-H-8083-31B chapter locators are recorded
 directly in the registry, with official URLs. The two airframe-related topic
 groups use the Airframe Handbook's instruments and cabin environmental
 control topics where appropriate.
+
+## Phase 2 — explicit exported part membership (#138)
+
+The three animated-study producers enrich their JSON contract, not their geometry.
+The additive top-level marker `systemTaxonomy: "medis.systems/v1"` means every
+selectable part has either a canonical engineering primary system or an explicit
+`installationGroup: "installation_structure"` (envelope-only parts). The latter
+is deliberately not a fifteenth engineering system. `secondarySystems` is always
+an array; shared membership requires an `interfaceNote`. Blanking covers include
+a `variantNote`. Existing IDs, groups, motion definitions, schema and asset hash
+are retained. The existing study flow `systems` array is **not** the taxonomy.
+
+`core/system_membership.py` maps named assembly families and specific interfaces;
+unknown families fail the bake rather than landing in a catch-all. Roles are
+label-based engineering metadata, not a source-fidelity or airworthiness claim.
+The standalone and shared motion bakers normalize their solver tiers at export:
+raw tier 1 becomes contract layer 0, tier 2 becomes layer 1, and so on;
+raw tier 0 (fixed anchor) becomes `max_tier + 1` where `max_tier` is the
+maximum raw solver tier for that bake. The deliberate gap before the anchor is
+valid: layers are ordinal; the solver's motion schedule is unchanged.
+The installed story uses its eight removal groups (0 = cowling, 7 = propeller
+and starter-ring removal), with the stationary crankshaft assembly at layer 8
+within the unchanged legacy `crankshaft_propeller` group. Group-based inventory
+estimates without solver tiers also place the anchor last; they are not timed
+teardown measurements. The verifier enforces the five allowed role strings
+above for marked contracts and leaves legacy contracts without a marker valid.
+
+### Evidence and exceptions
+
+- LW-10828 sump: lubrication, induction, power section; oil cooler and RH aft
+  baffle: cooling and lubrication; 72566 ring: starting, electrical and power.
+- The issue describes No. 3 shroud as sharing cabin heat. However,
+  `c172p_heat_shroud.py` and `c172p_exhaust.py` explicitly identify 0554006-1 as
+  carburetor heat; 0554001-9 is the separate cabin-heat shroud. The component
+  memberships reflect those two actual modeled paths, not a fictitious connection.
+- Cylinder heads/barrels retain power section with cooling and valve mechanism
+  secondary; the individual valves, tappets and rocker gear belong to valve
+  mechanism. Hardware and seals retain their parent system.
+- Envelope-only cowling, mounts and livery have an installation grouping with no
+  engineering primary, per Phase 1's approved design.
+
+### Audit baseline (2026-12-16)
+
+`scripts/fixtures/canonical_system_inventory.json` is a metadata-only snapshot of
+IDs and legacy groups, with no geometry or protected reference documents. It
+tests 2,060 occurrences across these actual input inventories:
+
+| Contract | Selectable occurrences | Identity |
+|---|---:|---|
+| O-320-D2J | 615 | Published Preview Lab revision `a46bfac641414e0465f5f50ffc5b596323800601`; contract SHA-256 `0cbcdc148c6a248cf9a3e98b2b928570abf085672e4815475b76509df0aff301` |
+| C172P serial 17274010 | 1,071 | Same revision; contract SHA-256 `c7430b4650c8ba1edb3b70458eab275d20f23693277a330a9bdef391f3680f13` |
+| IO-320-B1A | 374 | 4212 `web/lycoming-io320-b1a-contract.json`, revision `99d92c3e39246411cded7acbbde03eecafdf6f9e`, Git blob `509fc1dda95425fa328e5935c4961e1267c065d1` |
+
+All 2,060 classify and validate. This is an inventory audit, not a full native CAD
+rebuild or promotion of the published assets. The current IO-320 Preview Lab
+entry does not register a study contract; its latest preview correspondence has
+not been verified against the teaching-site contract. Re-bake and check actual
+GLB/contract pairs before publication. The historical contracts are not edited.
+
+Reproduce with `python -m unittest scripts.test_system_membership`; to audit a
+downloaded contract's metadata, run `python -m core.system_membership path/to/contract.json`.
