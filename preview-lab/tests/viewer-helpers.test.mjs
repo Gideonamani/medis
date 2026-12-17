@@ -195,3 +195,9 @@ test('selectionLevelLabels keeps the toolbar label in step with the "All …" ro
     assert.equal(label.startsWith(`All ${toolbarLabel.toLowerCase()} `), true, `${level}: ${label}`);
   }
 });
+
+test('canonical flows are discoverable without exposing unrelated diagnostic clips', () => {
+  const list = motionsFor(['starting-system', 'electrical-charging', 'cooling-airflow', 'debug'].map(name =>
+    ({ name, role: 'other', durationSec: 8 })));
+  assert.deepEqual(list.map(m => m.clip), ['starting-system', 'electrical-charging', 'cooling-airflow']);
+});

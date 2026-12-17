@@ -290,6 +290,7 @@ export class SceneManager {
 
     this.modelRoot = root;
     this.scene.add(root);
+    this.setMotionHelpers(null);
 
     // Compute exact model bounding box & framing metrics.
     root.updateMatrixWorld(true);
@@ -654,8 +655,9 @@ export class SceneManager {
   /**
    * Raycasts at viewport client coordinates and returns the nearest VISIBLE mesh hit.
    * Respects clipping plane so hidden/clipped geometry never blocks internal parts.
+   * A preference can make opaque system solids pickable behind ghosted context.
    */
-  pickMeshAt(clientX: number, clientY: number): THREE.Mesh | null {
+  pickMeshAt(clientX: number, clientY: number, prefer?: (mesh: THREE.Mesh) => boolean): THREE.Mesh | null {
     if (!this.modelRoot) return null;
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
@@ -667,13 +669,22 @@ export class SceneManager {
     const hits = this.raycaster.intersectObject(this.modelRoot, true);
 
     const clipActive = this.sectionState.axis !== 'none';
+    let nearest: THREE.Mesh | null = null;
     for (const hit of hits) {
       const mesh = hit.object as THREE.Mesh;
       if (!mesh.isMesh || !mesh.visible) continue;
+      let ancestor: THREE.Object3D | null = mesh;
+      let helper = false;
+      while (ancestor) {
+        if (ancestor.userData?.motion_helper || !ancestor.visible) { helper = true; break; }
+        ancestor = ancestor.parent;
+      }
+      if (helper) continue;
       if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
-      return mesh;
+      if (!prefer || prefer(mesh)) return mesh;
+      nearest ??= mesh;
     }
-    return null;
+    return nearest;
   }
 
   updateSectionPlane(next: SectionPlaneState): THREE.Plane[] {
@@ -702,6 +713,14 @@ export class SceneManager {
     return [this.sectionPlane];
   }
 
+  /** Helper overlays belong to a single baked clip, never to the physical part tree. */
+  private setMotionHelpers(clip: string | null): void {
+    this.modelRoot?.traverse(node => {
+      const owner = node.userData?.motion_helper;
+      if (typeof owner === 'string') node.visible = owner === clip;
+    });
+  }
+
   // --- Animation playback ---
 
   selectClip(clipName: string, reversed = false): { duration: number } | null {
@@ -723,6 +742,7 @@ export class SceneManager {
 
     this.activeAction = action;
     this.activeClipName = clipName;
+    this.setMotionHelpers(clipName);
     this.isReversedAnimation = reversed;
 
     this.mixer.update(0);
@@ -760,6 +780,7 @@ export class SceneManager {
       this.activeAction = null;
     }
     this.activeClipName = null;
+    this.setMotionHelpers(null);
     this.requestRender();
   }
 

@@ -116,7 +116,7 @@ def metrics(doc: dict) -> dict:
         "triangleCount": triangles,
         "materialCount": len(doc.get("materials", [])),
         "textureCount": len(doc.get("textures", [])),
-        "partsCount": sum(1 for n in nodes if "mesh" in n),
+        "partsCount": sum(1 for n in nodes if "mesh" in n and not n.get("extras", {}).get("motion_helper")),
     }
 
 
@@ -139,6 +139,11 @@ def registry_motion(assessment: dict, motion: dict) -> tuple[list[dict], dict]:
             completeness[role] = "waived"
         else:
             completeness[role] = "missing"
+    from scripts.web_system_flows import FLOW_SYSTEM_IDS
+    named = {entry["name"] for entry in animations}
+    animations.extend({"name": clip["name"], "role": "other", "durationSec": clip["duration_s"], "channels": clip["channels"]}
+                      for clip in motion.get("animations", [])
+                      if clip["name"] in FLOW_SYSTEM_IDS and clip["name"] not in named and clip["channels"] > 0)
     completeness["complete"] = all(v != "missing" for k, v in completeness.items())
     return animations, completeness
 

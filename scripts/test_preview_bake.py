@@ -51,6 +51,15 @@ class RegistryMotion(unittest.TestCase):
         self.assertEqual([a["role"] for a in r["animations"]], ["operating", "exploded", "reassembly"])
         self.assertEqual(r["animations"][2]["reverseOf"], "exploded")
 
+    def test_canonical_flow_clips_publish_as_other_not_completeness_roles(self):
+        motion = {"animations": [*MOTION["animations"], clip("starting-system", 4),
+                                  clip("electrical-charging", 4), clip("cooling-airflow", 8),
+                                  clip("diagnostic", 3)]}
+        animations, completeness = bake.registry_motion(rd.assess_motion(motion, rd.load_completeness()), motion)
+        self.assertEqual([a["name"] for a in animations if a["role"] == "other"],
+                         ["starting-system", "electrical-charging", "cooling-airflow"])
+        self.assertTrue(completeness["complete"])
+
     def test_a_frozen_explode_is_missing(self):
         motion = {"animations": [clip("operating-cycle", 4, turn=90.0, travel=0.0), clip("exploded", 0)]}
         _, completeness = bake.registry_motion(rd.assess_motion(motion, rd.load_completeness()), motion)

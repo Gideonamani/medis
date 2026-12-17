@@ -24,7 +24,7 @@ New optional fields are:
 - `primarySystem`: one canonical system ID. It determines the existing tree
   placement when provided. Legacy inference remains when it is absent or invalid.
 - `secondarySystems`: unique additional canonical IDs, excluding the primary
-  ID; metadata only for now, never additional physical part boundaries.
+  ID; additional Explorer memberships, never additional physical part boundaries.
 - `installationGroup`: `installation_structure` for envelope hardware without
   a canonical primary system. May coexist with a primary for shared context;
   the primary wins for tree placement.
@@ -143,3 +143,22 @@ GLB/contract pairs before publication. The historical contracts are not edited.
 
 Reproduce with `python -m unittest scripts.test_system_membership`; to audit a
 downloaded contract's metadata, run `python -m core.system_membership path/to/contract.json`.
+
+
+## Phase 3 — Systems and Teardown Explorer (#139)
+
+The Systems tab projects the four canonical tiers, including the separate
+installation grouping, over the same engineering part boundaries. Primary and
+secondary matches are opaque; surrounding context is ghosted at opacity 0.16.
+Inspecting a secondary match reveals its Shared Interface badge and note.
+The Teardown tab lists only published layer numbers, ascending: selecting layer
+N peels all parts with an earlier layer, leaving N and the inner layers visible.
+Clearing the focus restores the ordinary view without changing visibility
+history. Unmapped parts remain unpeeled; no classifications or layers are
+invented for legacy assets. The Parts tab keeps the original hierarchy browser.
+
+Show hardware filters only explicit hardware and seal roles, in all modes.
+Manual hide/isolate still takes precedence; clearing the Explorer focus does
+not undo manual visibility changes. Explorer filters are session-only, not
+additions to the shared scene URL schema. Published GLB/contract pairs must be
+rebaked with Phase 2 metadata to enable the new modes on legacy releases.

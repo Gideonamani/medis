@@ -111,6 +111,81 @@ def _io320_fixture_parts():
     return specs
 
 
+def c172p_flow_fixture():
+    """Synthetic envelopes at installation datums; not the released aircraft geometry."""
+    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING as C
+    nose = C["nose_x"].value / 1000
+    entries = [
+        ("Cowl__0552019-6_Upper_Nose_Cap_Inlet_Lip_RH", "cowling", (nose, .01, .23), (.02, .15, .12)),
+        ("Cowl__0552019-6_Upper_Nose_Cap_Inlet_Lip_LH", "cowling", (nose, .01, -.23), (.02, .15, .12)),
+        ("Cowl__0552210-1_Lower_Cowl_Cooling_Exit_Lip", "cowling", (-.458, -.43, 0), (.015, .025, .36)),
+        ("Baffle__0555309-1_Baffle_Rear_Vertical_RH", "baffles", (-.456, .15, .24), (.003, .14, .20)),
+        ("Baffle__0555211-9_Baffle_Rear_Vertical_LH", "baffles", (-.514, .15, -.24), (.003, .14, .20)),
+        ("Baffle__8406R_Stewart_Warner_Oil_Cooler", "baffles", (-.504, 0, .294), (.089, .197, .121)),
+        ("Crankshaft__crankshaft_forging_75008", "crankshaft_propeller", (-.22, 0, 0), (.55,.07,.07)),
+        ("StarterRing__72566_149_tooth_visual_ring", "crankshaft_propeller", (.05,0,0), (.018,.32,.32)),
+        ("MZ_6222_terminal_post", "accessories", (-.16,-.03,-.15), (.02,.025,.02)),
+        ("MZ_6222_motor_can", "accessories", (-.10,-.03,-.15), (.11,.08,.08)),
+        ("MZ_6222_sliding_pinion_study", "accessories", (.018,-.03,-.15), (.028,.035,.035)),
+        ("C172P_28V_alternator_v_belt_pulley_study", "accessories", (-.04,-.12,.15), (.025,.07,.07)),
+        ("C172P_28V_alternator_stator_band", "accessories", (-.12,-.12,.15), (.10,.12,.12)),
+        ("C172P_28V_alternator_output_stud", "accessories", (-.19,-.09,.15), (.02,.025,.025)),
+    ]
+    for cyl, x, sign in ((1,-.17,1),(3,-.37,1),(2,-.23,-1),(4,-.43,-1)):
+        entries.extend([
+            (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0, sign*.13), (.14,.15,.13)),
+            (f"Cylinder_{cyl}__cast_head_LW-12416", "cylinders", (x, 0, sign*.27), (.15,.19,.14)),
+        ])
+    # Unit box vertices and indices; each part has its own world transform.
+    glb, cat = _make_synthetic_glb([(n,g,c) for n,g,c,_ in entries])
+    bake = bwm.Bake(glb, cat)
+    verts = [tuple(v) for v in __import__("itertools").product((-.5,.5), repeat=3)]
+    faces = (0,1,3,0,3,2,4,6,7,4,7,5,0,4,5,0,5,1,2,3,7,2,7,6,0,2,6,0,6,4,1,5,7,1,7,3)
+    # Non-indexed triangles simplify the byte-level render fixture.
+    position = bake.accessor((v for index in faces for v in verts[index]), 3)
+    bake.doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"] = position
+    def cylinder_mesh(axis, ring=False, fins=False):
+        # Illustrative fixture geometry, not CAD: box extents remain identical.
+        tri = []
+        def point(a, radius, long):
+            v = [radius * math.cos(a), radius * math.sin(a)]
+            v.insert(axis, long)
+            return tuple(v)
+        def band(lo, hi, outer, inner):
+            for j in range(16):
+                a, b = math.tau*j/16, math.tau*(j+1)/16
+                p,q,r,t = point(a,outer,lo),point(b,outer,lo),point(b,outer,hi),point(a,outer,hi)
+                tri.extend((p,q,r,p,r,t))
+                for level in (lo,hi):
+                    p,q = point(a,outer,level),point(b,outer,level)
+                    r,t = point(b,inner,level),point(a,inner,level)
+                    tri.extend((p,q,r,p,r,t))
+        if fins:
+            band(-.5,.5,.35,0)
+            for k in range(7):
+                lo=-.5 + k*.15
+                band(lo,lo+.10,.5,0)
+        else:
+            band(-.5,.5,.5,.40 if ring else 0)
+            if ring:
+                for j in range(16):
+                    a,b=math.tau*j/16,math.tau*(j+1)/16
+                    p,q,r,t=point(a,.40,-.5),point(b,.40,-.5),point(b,.40,.5),point(a,.40,.5)
+                    tri.extend((p,q,r,p,r,t))
+        pos = bake.accessor((v for p in tri for v in p), 3)
+        index = len(bake.doc["meshes"])
+        bake.doc["meshes"].append({"primitives":[{"attributes":{"POSITION":pos}}]})
+        return index
+    axial, ring, fin = cylinder_mesh(0), cylinder_mesh(0,ring=True), cylinder_mesh(2,fins=True)
+    for node, entry in zip(bake.doc["nodes"], entries):
+        node["scale"] = list(entry[3])
+        name = entry[0]
+        if "tooth_visual_ring" in name:node["mesh"] = ring
+        elif "Cylinder_" in name:node["mesh"] = fin
+        elif name.startswith(("MZ_6222","C172P_28V")) or "crankshaft_forging" in name:node["mesh"] = axial
+    return bake
+
+
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
@@ -152,6 +227,65 @@ class TestWebSystemFlows(unittest.TestCase):
             "cyl-1-intake-valve": 2,
         })
 
+    def test_installed_flow_clips_are_canonical_and_keep_legacy_clips(self):
+        bake = c172p_flow_fixture()
+        # Existing installation clip must not be dropped by the append adapter.
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        before = len(bake.doc["nodes"])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        builder.build_starting_and_charging()
+        routes = wsf.c172p_cooling_routes(appended)
+        builder.build_cooling(routes)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]],
+                         ["operating-cycle", "starting-system", "electrical-charging", "cooling-airflow"])
+        self.assertEqual([s["systemId"] for s in builder.systems], ["starting", "electrical", "cooling"])
+        self.assertTrue(all(n["extras"]["motion_helper"] in {"starting-system", "electrical-charging", "cooling-airflow"}
+                            for n in bake.doc["nodes"][before:]))
+        self.assertEqual(len(appended.parts), before)
+        self.assertEqual(len([r for r in routes if r[0] == "fins"]), 8)
+        self.assertTrue(all(wsf.max_turn_deg(curve) <= 18 for k, curve in builder._recorded_curves.items()
+                            if k.startswith("cooling-airflow:")))
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertNotIn("C172P_28V_alternator_stator_band", by_id["starting-system"]["componentIds"])
+        self.assertNotIn("MZ_6222_motor_can", by_id["electrical-charging"]["componentIds"])
+        self.assertIn("Baffle__8406R_Stewart_Warner_Oil_Cooler", by_id["cooling-airflow"]["componentIds"])
+        self.assertIn("MZ_6222_motor_can", by_id["starting-system"]["revealGhostIds"])
+        self.assertIn("C172P_28V_alternator_stator_band", by_id["electrical-charging"]["revealGhostIds"])
+        for spec in builder.systems:
+            motion = next(m for m in appended.motions if m["id"] == spec["id"])
+            self.assertTrue(set(spec["revealGhostIds"]).issubset(spec["componentIds"]))
+            self.assertEqual(set(motion["display"]["ghostPartIds"]), set(spec["contextGhostIds"]) | set(spec["revealGhostIds"]))
+        self.assertTrue(all(r[0] != "cooler" or len(r[2]) == 2 for r in routes))
+        # Reopen the actual baked byte stream; every channel targets a real node.
+        import json
+        raw = bwm.pack_glb(appended.doc, appended.binary)
+        size = struct.unpack_from("<I", raw, 12)[0]
+        reopened = json.loads(raw[20:20 + size])
+        for clip in reopened["animations"]:
+            self.assertTrue(clip["channels"])
+            for ch in clip["channels"]:
+                self.assertLess(ch["target"]["node"], len(reopened["nodes"]))
+
+    def test_cooling_rejects_missing_hardware(self):
+        bake = c172p_flow_fixture()
+        bake.names.pop("Baffle__8406R_Stewart_Warner_Oil_Cooler")
+        with self.assertRaisesRegex(ValueError, "8406R"):
+            wsf.c172p_cooling_routes(bake)
+
+    def test_c172p_cable_and_belt_curves_are_smooth_and_closed(self):
+        cables = wsf.c172p_electrical_cable_routes()
+        self.assertEqual(set(cables), {"pa26", "pa23", "ka12", "b_lead"})
+        for name, curve in cables.items():
+            self.assertGreater(len(curve), 10, name)
+            self.assertLessEqual(wsf.max_turn_deg(curve), 18.0, name)
+        belt = wsf._v_belt_loop_points(-0.027, (0.0, 0.0), 0.09225, (-0.130, 0.137), 0.03225)
+        self.assertLess(math.dist(belt[0], belt[-1]), 1e-6)
+        self.assertLessEqual(wsf.max_turn_deg(belt), 18.0)
+        arc = wsf._circle_arc_points((0.0, 0.0, 0.0), 0.15, "x", 15.0, 165.0, steps=22)
+        self.assertLessEqual(wsf.max_turn_deg(arc), 10.0)
+
     def test_catmull_rom_and_quat_from_z(self):
         pts = [(0, 0, 0), (1, 0, 0), (1, 1, 0)]
         curve = wsf.catmull_rom(pts, samples_per_seg=4)
@@ -177,7 +311,7 @@ class TestWebSystemFlows(unittest.TestCase):
             for u, v in ((a, b), (b, c), (c, a)):
                 self.assertLess(math.dist(u, v), 0.19)
 
-    def test_io320_all_11_clips_and_8_systems_match_4212_contract(self):
+    def test_io320_all_12_clips_and_9_systems_match_4212_contract(self):
         glb, catalogue = _make_synthetic_glb(_io320_fixture_parts())
         bake = bwm.Bake(glb, catalogue)
         bake.operating(core=None)
@@ -206,7 +340,8 @@ class TestWebSystemFlows(unittest.TestCase):
             "fuel-flow",
             "oil-flow",
             "ignition-and-spark",
-            "electrical-system",
+            "starting-system",
+            "electrical-charging",
         )
         self.assertEqual(clip_ids, list(expected_clips))
 
@@ -232,7 +367,8 @@ class TestWebSystemFlows(unittest.TestCase):
             "fuel-flow",
             "oil-flow",
             "ignition-and-spark",
-            "electrical-system",
+            "starting-system",
+            "electrical-charging",
         )
         for sys_id in system_ids:
             motion = motions_by_id[sys_id]
@@ -252,8 +388,11 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertEqual(motions_by_id[deg_id].get("degrees"), 720)
 
         part_ids = {p["id"] for p in bake.parts}
-        self.assertEqual(len(bake.system_specs), 8)
+        self.assertEqual(len(bake.system_specs), 9)
+        from core.systems import SYSTEM_IDS
         for spec in bake.system_specs:
+            self.assertIn(spec["systemId"], SYSTEM_IDS)
+            self.assertEqual(motions_by_id[spec["motionId"]]["systemId"], spec["systemId"])
             self.assertIn(spec["motionId"], clip_ids)
             self.assertTrue(spec["componentIds"])
             self.assertTrue(set(spec["componentIds"]).issubset(part_ids))

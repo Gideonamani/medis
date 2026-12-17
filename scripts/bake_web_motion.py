@@ -72,6 +72,19 @@ class Bake:
             nodes[index].setdefault("extras", {})["cad_part_id"] = name
         self.doc["animations"] = []
 
+    @classmethod
+    def for_existing_document(cls, doc, binary, parts):
+        """Append helpers/clips to an already flattened bake without resetting animations."""
+        self = cls.__new__(cls)
+        self.doc, self.binary, self.parts = doc, binary, parts
+        self.scene = doc["scenes"][doc.get("scene", 0)]
+        self.names = {node["name"]: i for i, node in enumerate(doc["nodes"])
+                      if "mesh" in node and not node.get("extras", {}).get("motion_helper")}
+        if set(self.names) != {part["id"] for part in parts} or len(self.names) != len(parts):
+            raise ValueError("Existing bake parts must match the flattened physical nodes")
+        self.accessors, self.motions = {}, []
+        return self
+
     def transform(self, index, field, default):
         return self.doc["nodes"][index].get(field, default)
 

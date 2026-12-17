@@ -46,6 +46,9 @@ export function openViewSheet(options: {
   focus: boolean;
   selectionDetails: boolean;
   tapToggle: boolean;
+  hardwareVisible: boolean;
+  canFilterHardware: boolean;
+  onHardware: (on: boolean) => void;
   aboutHash: string;
   onViz: (mode: VisualizationMode) => void;
   onCamera: () => void;
@@ -71,6 +74,7 @@ export function openViewSheet(options: {
     <div class="menu-list">
       ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
       ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
+      ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
       ${toggle('details', 'Selection details', 'Show the part card when you tap a part', options.selectionDetails)}
       ${toggle(
         'tap-toggle',
@@ -112,6 +116,7 @@ export function openViewSheet(options: {
     else if (action === 'triad') options.onTriad(!checked);
     else if (action === 'floor') options.onFloor(!checked);
     else if (action === 'focus') options.onFocus(!checked);
+    else if (action === 'hardware') options.onHardware(!checked);
     else if (action === 'details') options.onSelectionDetails(!checked);
     else if (action === 'tap-toggle') options.onTapToggle(!checked);
   });
