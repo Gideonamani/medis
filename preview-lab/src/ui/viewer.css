@@ -1080,3 +1080,48 @@
 /* System clips extend the motion chooser without overflowing narrow screens. */
 .v-motion-options { flex-wrap: wrap; }
 .v-motion-options button { min-width: max-content; }
+
+/* Compact system flow legend and clickable stage captions when a flow clip is active. */
+.v-flow-card {
+  max-width: min(680px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--surface-elevated, #10242c) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  color: var(--text-primary, #f0f6f8);
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: auto;
+}
+.v-flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 6px;
+}
+.v-flow-title { font-weight: 700; font-size: 13px; letter-spacing: 0.01em; color: var(--text-primary, #f0f6f8); }
+.v-flow-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.v-flow-swatch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-primary, #e2eef2); }
+.v-flow-dot { width: 10px; height: 10px; border-radius: 999px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.v-flow-stages { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.v-flow-stage {
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary, #d7e6ec);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v-flow-stage:hover { background: rgba(255, 255, 255, 0.10); }
+.v-flow-stage[aria-current="step"] {
+  background: var(--text-primary, #ffffff);
+  border-color: var(--text-primary, #ffffff);
+  color: var(--surface-elevated, #0d2027);
+}
+.v-flow-note { margin: 0; font-size: 12.5px; color: var(--text-secondary, #b2c7d0); }
