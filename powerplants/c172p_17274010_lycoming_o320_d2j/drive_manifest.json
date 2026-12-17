@@ -1792,5 +1792,37 @@
       }
     ],
     "note": "GLB uploaded by the owner (Drive connector limit ~7 MB); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261217_db46603": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "db46603d2c3319005efaaa7b8737cc6553f3869e",
+    "bake_pr": 168,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-db46603.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-db46603_glb.gz",
+        "file_id": "1d4zRIF6MTOehv_BwrOwRvW75Y9qvLxVB",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 11449355,
+        "sha256": "4f17e121c784145773754d2ec75e4b03ea0b487043ee0b6134716a5dad375c16",
+        "decoded_bytes": 20528660,
+        "decoded_sha256": "94bb4372b2a81ba0bff0b5a800e47866f61d96bf7fb2655d1b45161e6c2a93f9"
+      },
+      {
+        "path": "c172p-17274010-installation-story-db46603-contract.json",
+        "file_id": "1FWhuO0qsBGk4a50oNfqIlDe89r-GgTR_",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 627493,
+        "sha256": "50a25dd8dddd6dacd6c4e652002f74154fee760f110be79e822539324f453db8"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-db46603.png",
+        "file_id": "1_Nm1xJ9bwgtnbl-_fPeLl3mlG7reoRhb",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29"
+      }
+    ],
+    "note": "GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
   }
 }

@@ -145,6 +145,28 @@
       "thumbnail_sha256": "a3a2a4303ac42ce8e26101b80d274fdf9c83ac0fa5e738f53a7dcb95368c0b33",
       "anonymous_drive_verified": false,
       "note": "Preview Lab bake of main 280eb90 (PR #163). GLB uploaded by the owner (Drive connector limit ~7 MB); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+    },
+    "lycoming-o320-d2j-operating-internals-db46603.glb.gz": {
+      "drive_id": "1D0J1ITOJkB7yrKJKM3_bPK6ETeZi0OVc",
+      "drive_title": "lycoming-o320-d2j-operating-internals-db46603_glb.gz",
+      "parent_folder_id": "1PRxPR9aF99ogKnCZO-BZLgaZzTiKTekb",
+      "source_commit": "db46603",
+      "transfer_bytes": 8861153,
+      "transfer_sha256": "aaa3aff5e8f9d70225bb6820dc2efd1b86f372b102396b6958831025e75575e2",
+      "decoded_bytes": 14793420,
+      "decoded_sha256": "a30ebf12d06c33ae9e26fed6593601a75ffdfbc9cc985a04ac8b5aee60b9b3ae",
+      "parts_count": 615,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "contract_drive_id": "1snnQxjTLQ6u8Vk_FDcvLMfOWHgRahUx2",
+      "contract_sha256": "4b460b838baaa2d042fe971fb850d6ad52e6906ba4fb39b3e12290886b194769",
+      "thumbnail_drive_id": "1l1gClpX42WPxa6ISBf2kq1fTPOfZI9u8",
+      "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
+      "anonymous_drive_verified": false,
+      "note": "Preview Lab bake of main db46603 (PR #168). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
     }
   }
 }
