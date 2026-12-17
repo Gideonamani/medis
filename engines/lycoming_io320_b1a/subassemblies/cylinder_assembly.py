@@ -8,7 +8,7 @@ Local +Y points toward the tappets and becomes engine +Z on both banks.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from math import cos, radians, sin
+from math import cos, radians, sin, tan
 
 import build123d as bd
 from cad import model
@@ -73,6 +73,11 @@ RAISED_ROCKER_BOX = RockerBoxLayout(
 
 
 CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True)
+# Pushrod cup relief on the clearance-review rockers (see _rocker_arm): cone half-angle (deg), radius at the
+# ball centre and depth (mm) below it.
+ROCKER_CUP_FLARE_DEG = 32.0
+ROCKER_CUP_FLARE_RADIUS = 4.6
+ROCKER_CUP_FLARE_DEPTH = 9.0
 
 
 def _cylinder(radius, start, end, x=0, y=0):
@@ -474,6 +479,16 @@ def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
     arm = arm - _between(S.head_rocker_arm_bush_od / 2,
                           (x - 7, SHAFT_Y, shaft_z), (x + 7, SHAFT_Y, shaft_z))
     arm = arm - _between(4.45, rod_start, rod_tip)
+    if layout.clearance_review:
+        # The review pushrod's ball turns in this socket: from the base circle to full lobe lift the rocker
+        # turns about 27 deg about its shaft while the rod barely tilts (scripts/valvetrain_motion.py).
+        # Flare the bore under the socket into a 32 deg cone, as a forged rocker cup is relieved, so the
+        # rod stem clears the arm over the whole swing.
+        down = (bd.Vector(rod_start) - bd.Vector(rod_tip)).normalized()
+        depth = ROCKER_CUP_FLARE_DEPTH
+        arm = arm - bd.Solid.make_cone(
+            ROCKER_CUP_FLARE_RADIUS, ROCKER_CUP_FLARE_RADIUS + depth * tan(radians(ROCKER_CUP_FLARE_DEG)), depth,
+            bd.Plane(origin=bd.Vector(rod_tip), z_dir=down))
     arm = arm - bd.Solid.make_sphere(5.1, bd.Plane(origin=rod_tip))
     # SI 1454A distinguishes the valve-end drain from the pushrod-end drain.
     # These short visible bores indicate location, not the hidden oil passages.

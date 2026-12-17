@@ -53,7 +53,6 @@ from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import layer_of  # noqa: E402
 from scripts.bake_o320_web_release import (  # noqa: E402
-    _FIRING_CRANK_DEG,
     GlbAnimator,
     _crankpin_and_rod_state,
     _load_glb,
@@ -66,8 +65,8 @@ from scripts.bake_o320_web_release import (  # noqa: E402
     _recenter_node_mesh_to_pivot,
     _sha256,
     _smoothstep,
-    _valve_lift_m,
 )
+import valvetrain_motion as VM  # noqa: E402
 
 REST_CRANK_DEG = 30.0          # pose the CAD is built in (standalone engine rest pose)
 OP_DURATION = 6.0
@@ -156,8 +155,9 @@ class Part:
     center_m: tuple[float, float, float]
     moves: list[Move] = field(default_factory=list)
     spin: tuple[float, float, float] | None = None      # bolt unthreading: (turns, t0, t1)
-    kind: str = "static"                                  # crank | piston | rod | valve_i | valve_e | cam | alt | static
+    kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | static
     cyl: int = 0
+    valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve"
 
 
 def _window(stage: str, a: float, b: float) -> tuple[float, float]:
@@ -218,10 +218,12 @@ def plan_part(p: Part) -> None:
             p.kind = "rod" if "conrod" in low else "piston"
         if low.startswith(f"cylinder_{n}__"):
             p.cyl = n
-            if "intake_" in low and any(k in low for k in ("valve_", "upper_retainer", "keeper_")):
-                p.kind = "valve_i"
-            elif "exhaust_" in low and any(k in low for k in ("valve_", "upper_retainer", "keeper_", "rotator_cap")):
-                p.kind = "valve_e"
+    # Valve trains (tappets, pushrods, rockers, valves): driven by the cam lobes, scripts/valvetrain_motion.py.
+    center_mm = (cx * 1000.0, cy * 1000.0, cz * 1000.0) if VM.node_center_needed(p.name) else None
+    chain = VM.classify(p.name, center_mm)
+    if chain is not None:
+        p.kind = "valve"
+        p.valve_train = chain
     if low.startswith("valvetrain__") and any(k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")):
         p.kind = "cam"
     if low in (
@@ -485,13 +487,13 @@ def pose(p: Part, t0, r0, theta: float, d, spin: float):
         rel = (t0[0] - sx, t0[1] - py0, t0[2] - pz0)
         rt = _qrot(q, rel)
         return (sx + rt[0] + d[0], py + rt[1] + d[1], pz + rt[2] + d[2]), _qmul(q, r0)
-    if p.kind in ("valve_i", "valve_e"):
-        st = I_B1A.CYLINDERS[p.cyl]
-        otto = (crank_abs - _FIRING_CRANK_DEG[p.cyl] + 360.0) % 720.0
-        lift = _valve_lift_m(otto, "intake" if p.kind == "valve_i" else "exhaust")
-        return (t0[0] + d[0], t0[1] - st.bank_sign * lift + d[1], t0[2] + d[2]), r0
+    if p.kind == "valve":
+        # t0, r0 are the CAD pose (rockers, pushrods and valves on the base circle; see valvetrain_motion.py).
+        tt, rr = VM.node_motion(*p.valve_train, crank_abs).node(t0, r0)
+        return (tt[0] + d[0], tt[1] + d[1], tt[2] + d[2]), rr
     if p.kind == "cam":
-        q = _q_axis_x(-SIGN * 0.5 * theta)
+        # Half crank speed in the crank's direction (crank -> idler -> cam gear), as the CAD lobes are built.
+        q = _q_axis_x(VM.cam_rotation_deg(crank_abs) - VM.cam_rotation_deg(REST_CRANK_DEG))
         return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
     if p.kind == "alt":
         q = _q_axis_x(SIGN * 3.0 * theta)
@@ -706,6 +708,9 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path) -> tupl
         n = copy.deepcopy(nodes[p.old_idx])
         t0 = tuple(n.get("translation", [0.0, 0.0, 0.0]))
         r0 = tuple(n.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        if p.kind == "valve":
+            # Rest the valve train at the rest crank angle, as every clip starts and ends there.
+            t0, r0 = pose(p, t0, r0, 0.0, (0.0, 0.0, 0.0), 0.0)
         n["translation"] = list(to_gltf_t(t0))
         n["rotation"] = list(to_gltf_r(r0))
         n.pop("children", None)
