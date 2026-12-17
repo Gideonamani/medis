@@ -261,6 +261,18 @@ class TestWebSystemFlows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "8406R"):
             wsf.c172p_cooling_routes(bake)
 
+    def test_c172p_cable_and_belt_curves_are_smooth_and_closed(self):
+        cables = wsf.c172p_electrical_cable_routes()
+        self.assertEqual(set(cables), {"pa26", "pa23", "ka12", "b_lead"})
+        for name, curve in cables.items():
+            self.assertGreater(len(curve), 10, name)
+            self.assertLessEqual(wsf.max_turn_deg(curve), 18.0, name)
+        belt = wsf._v_belt_loop_points(-0.027, (0.0, 0.0), 0.09225, (-0.130, 0.137), 0.03225)
+        self.assertLess(math.dist(belt[0], belt[-1]), 1e-6)
+        self.assertLessEqual(wsf.max_turn_deg(belt), 18.0)
+        arc = wsf._circle_arc_points((0.0, 0.0, 0.0), 0.15, "x", 15.0, 165.0, steps=22)
+        self.assertLessEqual(wsf.max_turn_deg(arc), 10.0)
+
     def test_catmull_rom_and_quat_from_z(self):
         pts = [(0, 0, 0), (1, 0, 0), (1, 1, 0)]
         curve = wsf.catmull_rom(pts, samples_per_seg=4)
