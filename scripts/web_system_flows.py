@@ -1520,72 +1520,43 @@ def _v_belt_loop_points(x, c1_yz, r1, c2_yz, r2, samples_per_arc=18, samples_per
     return pts
 
 
+def _balance_spline_controls(pts_gltf, min_stub=0.015, long_ratio=3.5):
+    """Filter tiny OCCT lead-in stubs and subdivide long legs adjacent to short ones for smooth Catmull-Rom."""
+    if len(pts_gltf) <= 2:
+        return list(pts_gltf)
+    filtered = [pts_gltf[0]]
+    for p in pts_gltf[1:-1]:
+        if math.dist(filtered[-1], p) >= min_stub:
+            filtered.append(p)
+    filtered.append(pts_gltf[-1])
+    balanced = [filtered[0]]
+    for i in range(1, len(filtered)):
+        prev, cur = balanced[-1], filtered[i]
+        seg = math.dist(prev, cur)
+        next_seg = math.dist(cur, filtered[i + 1]) if i + 1 < len(filtered) else seg
+        if next_seg > 1e-6 and seg / next_seg > long_ratio:
+            balanced.append(_lerp(prev, cur, 0.5))
+        balanced.append(cur)
+    return balanced
+
+
 def c172p_electrical_cable_routes():
     """Return smooth glTF-metre centerlines for the modeled C172P heavy electrical cables.
 
-    Derived directly from ``powerplants.c172p_17274010_lycoming_o320_d2j.spec`` and
-    matching the waypoints in ``c172p_battery_bay.py`` (stdlib-only, no build123d).
+    Consumes the single-source-of-truth waypoints from
+    ``powerplants.c172p_17274010_lycoming_o320_d2j.spec.c172p_heavy_cable_waypoints_mm()``
+    (shared with ``c172p_battery_bay.py``) so rerouting a physical cable never drifts the animation.
     """
-    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
-        C172P_BATTERY_BAY as BB,
-        C172P_COWLING as C,
-    )
-    x_fw_nom = C["firewall_x"].value
-    x_fw = x_fw_nom - 0.5  # FIREWALL_FWD_X
-    xc = x_fw_nom + BB["battery_poh_arm_fwd_firewall"].value
-    long_y = BB["battery_long_axis_y"].value >= 0.5
-    bl = BB["battery_width" if long_y else "battery_len"].value
-    bw = BB["battery_len" if long_y else "battery_width"].value
-    bh = BB["battery_height"].value
-    yc = BB["battery_center_y"].value
-    zb = BB["battery_base_z"].value
-    z_term_top = zb + 0.5 + (bh - 32.0) + 25.0
-    row_z = BB["contactor_row_z"].value
-    c_h = BB["contactor_height"].value
-    x_can = x_fw + 31.0
-    x_stud_fwd = x_can + 32.0
-    z_stud = row_z + c_h / 2.0 + 7.0
-    z_cont_bot = row_z - c_h / 2.0 - 1.5
+    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import c172p_heavy_cable_waypoints_mm
 
-    pa26_mm = [
-        (xc - bl / 2.0 + 18.0, yc - bw / 2.0 + 14.0, z_term_top),
-        (x_fw + 44.0, yc - bw / 2.0 - 14.0, z_term_top + 42.0),
-        (x_fw + 42.0, 238.0, 48.0),
-        (x_can, 230.0, z_cont_bot),
-    ]
-    pa23_mm = [
-        (x_stud_fwd, 243.0, z_stud),
-        (x_stud_fwd + 18.0, 264.0, z_stud - 10.0),
-        (x_stud_fwd, 285.0, z_stud),
-    ]
-    ka12_mm = [
-        (x_can, 298.0, z_cont_bot),
-        (-715.0, 320.0, 105.0),
-        (-660.0, 372.0, 55.0),
-        (-575.0, 378.0, -50.0),
-        (-495.0, 352.0, -160.0),
-        (-430.0, 325.0, -180.0),
-        (-370.0, 272.0, -192.0),
-        (-338.0, 240.0, -164.0),
-        (-305.0, 168.0, -163.0),
-        (-273.0, 97.0, -162.2),
-        (-255.0, 97.0, -162.2),
-    ]
-    b_lead_mm = [
-        (-134.0, -162.0, -149.0),
-        (-155.0, -250.0, -182.0),
-        (-225.0, -318.0, -192.0),
-        (-420.0, -318.0, -192.0),
-        (-555.0, -312.0, -176.0),
-        (-645.0, -275.0, -80.0),
-        (-740.0, -262.0, 70.0),
-        (x_fw + 10.5, -260.0, 160.0),
-    ]
+    waypoints = c172p_heavy_cable_waypoints_mm()
+    density = {"pa26": 12, "pa23": 16, "ka12": 24, "b_lead": 10}
     return {
-        "pa26": catmull_rom([mm_to_gltf(p) for p in pa26_mm], samples_per_seg=12),
-        "pa23": catmull_rom([mm_to_gltf(p) for p in pa23_mm], samples_per_seg=16),
-        "ka12": catmull_rom([mm_to_gltf(p) for p in ka12_mm], samples_per_seg=24),
-        "b_lead": catmull_rom([mm_to_gltf(p) for p in b_lead_mm], samples_per_seg=10),
+        name: catmull_rom(
+            _balance_spline_controls([mm_to_gltf(p) for p in pts_mm]),
+            samples_per_seg=density.get(name, 12),
+        )
+        for name, pts_mm in waypoints.items()
     }
 
 

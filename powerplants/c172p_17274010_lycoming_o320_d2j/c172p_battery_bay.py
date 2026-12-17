@@ -40,7 +40,15 @@ from core import castings as C
 from core.materials import Palette
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
-from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BATTERY_BAY as BB
+from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
+    C172P_BATTERY_BAY as BB,
+    KA12_AFT,
+    KA12_AFT_LEG,
+    KA12_FORWARD_RUN,
+    KA12_TERMINAL,
+    KA12_TERMINAL_LEG,
+    c172p_heavy_cable_waypoints_mm,
+)
 from powerplants.geometry import single_solid, styled, sweep
 
 SYSTEM_TAG = "electrical"
@@ -60,21 +68,6 @@ CABLE_RED = "#9a2824"
 CABLE_BLACK = "#20242a"
 COPPER_BRAID = "#b67444"
 CADMIUM_GOLD = Palette.FASTENER_CADMIUM
-
-
-# 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222
-# terminal post, entered axially (+X). The waypoints between are `derived` by `scripts/study_c172p_drain_ka12.py`
-# (MEDIS passage router) clear of riser 2, the No. 2 induction pipe, drain tube 2 and the lower harness leads.
-KA12_AFT = ((-430.0, 325.0, -180.0), (1.0, 0.0, 0.0))  # (point, travel direction)
-KA12_AFT_LEG = 10.0  # straight run kept after KA12_AFT, mm
-KA12_TERMINAL = (-255.0, 97.0, -162.2)  # MZ-6222 terminal post entry
-KA12_TERMINAL_LEG = 18.0  # straight axial run into the terminal, mm
-KA12_FORWARD_RUN: tuple[tuple[float, float, float], ...] = (
-    (-420.0, 325.0, -180.0),
-    (-370.0, 272.0, -192.0),
-    (-338.0, 240.0, -164.0),
-    (-273.0, 97.0, -162.2),
-)
 
 
 def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
@@ -410,13 +403,10 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
         )
     )
 
+    cables = c172p_heavy_cable_waypoints_mm(x_fw)
+
     # 2. 0570311-PA26 Battery (+) to Master Contactor (routed cleanly up along firewall inboard of V-strut)
-    pa26_pts = [
-        bd.Vector(xc - bl / 2.0 + 18.0, yc - bw / 2.0 + 14.0, z_term_top),
-        bd.Vector(x_fw + 44.0, yc - bw / 2.0 - 14.0, z_term_top + 42.0),
-        bd.Vector(x_fw + 42.0, 238.0, 48.0),
-        bd.Vector(x_can, 230.0, z_cont_bot),
-    ]
+    pa26_pts = [bd.Vector(*p) for p in cables["pa26"]]
     parts.append(
         sweep(
             "0570311-PA26_Cable_Battery_to_Master_Contactor",
@@ -428,11 +418,7 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
     )
 
     # 3. 0570311-PA23 Master Contactor to Starter Contactor bus jumper (forward of contactor cans)
-    pa23_pts = [
-        bd.Vector(x_stud_fwd, 243.0, z_stud),
-        bd.Vector(x_stud_fwd + 18.0, 264.0, z_stud - 10.0),
-        bd.Vector(x_stud_fwd, 285.0, z_stud),
-    ]
+    pa23_pts = [bd.Vector(*p) for p in cables["pa23"]]
     parts.append(
         sweep(
             "0570311-PA23_Cable_Master_to_Starter_Contactor",
@@ -447,16 +433,7 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
     #    Crosses over the battery, drops forward of it outboard of the fresh-air SCAT (which runs down the LH rear
     #    baffle's aft face, #75), sweeps under the Cyl #4/#2 risers, then enters axially (+X) behind the
     #    MZ-6222 terminal post (X = -253.0) with a 2.0 mm flat axial clearance
-    ka12_pts = [
-        bd.Vector(x_can, 298.0, z_cont_bot),
-        bd.Vector(-715.0, 320.0, 105.0),  # over the truss's upper port tube
-        bd.Vector(-660.0, 372.0, 55.0),
-        bd.Vector(-575.0, 378.0, -50.0),
-        bd.Vector(-495.0, 352.0, -160.0),
-        bd.Vector(*KA12_AFT[0]),
-        *(bd.Vector(*p) for p in KA12_FORWARD_RUN),
-        bd.Vector(*KA12_TERMINAL),
-    ]
+    ka12_pts = [bd.Vector(*p) for p in cables["ka12"]]
     parts.append(
         sweep(
             "0570311-KA12_Cable_Starter_Contactor_to_MZ6222",
@@ -506,16 +483,7 @@ def _build_heavy_cables(*, include_ext_power: bool = True) -> list[bd.Solid]:
     # 6. Alternator B+ Output Feed Lead (ALX-8403 output stud at (-129, -162, -149) aft to RH firewall grommet)
     #    Exits axially (-X) behind the output stud, sweeps outboard of exhaust risers #1/#3 (Y = -318 mm)
     #    and well above the transverse muffler (Z = -195 mm), then rises to the RH firewall grommet
-    alt_pts = [
-        bd.Vector(-134.0, -162.0, -149.0),
-        bd.Vector(-155.0, -250.0, -182.0),
-        bd.Vector(-225.0, -318.0, -192.0),
-        bd.Vector(-420.0, -318.0, -192.0),
-        bd.Vector(-555.0, -312.0, -176.0),
-        bd.Vector(-645.0, -275.0, -80.0),
-        bd.Vector(-740.0, -262.0, 70.0),
-        bd.Vector(x_fw + 10.5, -260.0, 160.0),
-    ]
+    alt_pts = [bd.Vector(*p) for p in cables["b_lead"]]
     parts.append(
         sweep(
             "C611503_Alternator_B_Lead_Cable",
