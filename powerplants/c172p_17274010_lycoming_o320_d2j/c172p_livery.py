@@ -77,42 +77,74 @@ def _solids(shape) -> list[bd.Solid]:
 
 
 # --------------------------------------------------------------------------- propeller
-def _camber_surface(blade_clock_deg: float) -> bd.Face:
-    """Mean-camber surface of blade A (blade along +Z), extended past both edges.
+# Chordwise bounds of the gray camber pocket (fraction of chord from leading edge).
+# Retains a wrap-around black band along LE/TE where blade half-thickness drops below ~1 mm
+# and outer-edge radial tessellation sag could otherwise expose the camber-side mesh.
+_POCKET_LE_XC = 0.04
+_POCKET_TE_XC = 0.85
+_POCKET_CHORD_SEGS = 20
+# Largest face (mm^2) left on the painted blade halves. The web export meshes with a *relative*
+# deflection (`linear_deflection=0.3` is 30 % of each face's size, BRepMesh isRelative=True), so a
+# face spanning the whole blade gets triangles 200 mm long that sag 2-3 mm off the surface and
+# let the gray pocket mesh cross the black aft mesh (#152). Dividing the faces bounds that sag;
+# the solids, their volume and every surface are unchanged.
+_BLADE_FACE_MAX_AREA = 2500.0
 
-    Same section placement as `c172p_propeller._blade_section`; the camber line lies between
-    the two blade surfaces at every station, so it splits the blade into face and camber side.
+
+def _camber_cut_tool(blade_clock_deg: float) -> bd.Solid:
+    """Solid camber-side pocket cutter for blade A (blade along +Z).
+
+    Lofted through `C172P_BLADE_STATIONS` so the internal camber wall tracks
+    `c172p_propeller._blade_a()`'s radial spline, subdivided chordwise into narrow ribbons
+    so GLB tessellation cannot bridge across the camber arch, and recessed inside
+    `[_POCKET_LE_XC, _POCKET_TE_XC]` so the aft black half stays >= 1.0 mm thick everywhere.
     """
     pitch = P["prop_pitch"].value
     stack = P["blade_stack_chord_frac"].value
-    grid = []
-    for r, chord, _t, camber in C172P_BLADE_STATIONS:
+    t_dir = bd.Vector(0, -1, 0)
+    x_dir = bd.Vector(1, 0, 0)
+    sections = []
+    for r, chord, t_ratio, camber in C172P_BLADE_STATIONS:
         beta = math.atan2(pitch, 2 * math.pi * r)
-        t_dir = bd.Vector(0, -1, 0)
-        x_dir = bd.Vector(1, 0, 0)
         chord_dir = t_dir * math.cos(beta) + x_dir * math.sin(beta)
         face_dir = t_dir * -math.sin(beta) + x_dir * math.cos(beta)
         origin = bd.Vector(PROP.X_HUB_CENTER, 0, r)
-        row = []
-        for i in range(13):
-            xc = -0.15 + 1.30 * i / 12
+        pts = []
+        for i in range(_POCKET_CHORD_SEGS + 1):
+            xc = _POCKET_LE_XC + (_POCKET_TE_XC - _POCKET_LE_XC) * i / _POCKET_CHORD_SEGS
             p = 0.4
-            xi = min(max(xc, 0.0), 1.0)
-            if xi < p:
-                yc = camber / p**2 * (2 * p * xi - xi**2)
+            if xc < p:
+                yc = camber / p**2 * (2 * p * xc - xc**2)
             else:
-                yc = camber / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * xi - xi**2)
-            along = stack * chord - xc * chord
-            row.append(origin + chord_dir * along + face_dir * (yc * chord))
-        grid.append(row)
-    # Extend the surface past the root and tip stations so it fully crosses the middle span.
-    first, last = grid[0], grid[-1]
-    grid.insert(0, [pt - bd.Vector(0, 0, 60) for pt in first])
-    grid.append([pt + bd.Vector(0, 0, 60) for pt in last])
-    face = bd.Face.make_surface_from_array_of_points(grid)
+                yc = camber / (1 - p) ** 2 * ((1 - 2 * p) + 2 * p * xc - xc**2)
+            along = (stack - xc) * chord
+            pts.append(origin + chord_dir * along + face_dir * (yc * chord))
+        # Close well ahead (+face_dir) of the blade's forward camber surface.
+        top_offset = (0.5 * t_ratio + camber + 0.15) * chord
+        for xc_edge in (_POCKET_TE_XC, _POCKET_LE_XC):
+            along = (stack - xc_edge) * chord
+            pts.append(origin + chord_dir * along + face_dir * top_offset)
+        sections.append(bd.Wire.make_polygon(pts, close=True))
+    tool = bd.Solid.make_loft(sections, ruled=False)
     if abs(blade_clock_deg) > 1e-9:
-        face = face.rotate(bd.Axis.X, blade_clock_deg)
-    return face
+        tool = tool.rotate(bd.Axis.X, blade_clock_deg)
+    return tool
+
+
+def _fine_faces(solid: bd.Solid, what: str) -> bd.Solid:
+    """`solid` with its faces divided to at most `_BLADE_FACE_MAX_AREA` (same geometry)."""
+    from OCP.ShapeFix import ShapeFix_Shape
+    from OCP.ShapeUpgrade import ShapeUpgrade_ShapeDivideArea
+
+    divide = ShapeUpgrade_ShapeDivideArea(solid.wrapped)
+    divide.MaxArea = _BLADE_FACE_MAX_AREA
+    divide.Perform()
+    fix = ShapeFix_Shape(divide.Result())
+    fix.Perform()
+    out = _single(bd.Compound(fix.Shape()), f"{what} (faces divided)")
+    if not out.is_valid or abs(out.volume - solid.volume) > 1e-6 * solid.volume:
+        raise ValueError(f"{what}: dividing its faces changed the solid")
+    return out
 
 
 def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd.Solid]:
@@ -141,21 +173,18 @@ def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd
         out.append(styled(hub, PROP_LABEL, HUB_GRAY))
         for blade_idx in (0, 1):
             blade_turn = turn + 180.0 * blade_idx
-            surface = _camber_surface(blade_turn)
+            tool = _camber_cut_tool(blade_turn)
             for span in middle:
                 # Pick the span on this blade: its centre lies along the blade's +Z after turning.
                 c = span.center()
                 ang = math.degrees(math.atan2(-c.Y, c.Z))  # +X rotation of a +Z point toward -Y
                 if abs(((ang - blade_turn) + 180.0) % 360.0 - 180.0) > 45.0:
                     continue
-                halves = _solids(span.split(surface, keep=bd.Keep.BOTH))
-                if len(halves) != 2:
-                    raise ValueError(f"blade {blade_idx}: camber split gave {len(halves)} pieces")
-                # The face (aft) side is the half with the lower X centre.
-                halves.sort(key=lambda s: s.center().X)
                 letter = "AB"[blade_idx]
-                out.append(styled(halves[0], f"1C160_DTM7557_Blade_{letter}_Face_Black", BLADE_FACE_BLACK))
-                out.append(styled(halves[1], f"1C160_DTM7557_Blade_{letter}_Camber_Gray", BLADE_CAMBER_GRAY))
+                face_black = _fine_faces(_single(span.cut(tool), f"blade {letter} face black"), f"blade {letter} face black")
+                camber_gray = _fine_faces(_single(span.intersect(tool), f"blade {letter} camber gray"), f"blade {letter} camber gray")
+                out.append(styled(face_black, f"1C160_DTM7557_Blade_{letter}_Face_Black", BLADE_FACE_BLACK))
+                out.append(styled(camber_gray, f"1C160_DTM7557_Blade_{letter}_Camber_Gray", BLADE_CAMBER_GRAY))
             for tip in tips:
                 c = tip.center()
                 ang = math.degrees(math.atan2(-c.Y, c.Z))

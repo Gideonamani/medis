@@ -34,7 +34,7 @@ import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
-import { ComponentContextMenu } from './context-menu.ts';
+import { ComponentContextMenu, type ContextMenuActionHandlers } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { escapeHtml, formatMb } from './html.ts';
@@ -44,6 +44,7 @@ import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
 import {
   focusMode,
+  reduceMotion,
   selectionDetails,
   setFocusMode,
   setSelectionDetails,
@@ -51,6 +52,8 @@ import {
   setShowTriad,
   showFloorGrid,
   showTriad,
+  setTapTogglesControls,
+  tapTogglesControls,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
@@ -105,6 +108,8 @@ type Panel = 'parts' | 'part' | 'section';
 const DOUBLE_TAP_MS = 300;
 /** What a single tap leads to waits this long, so a double tap can cancel it. */
 const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+/** How long the controls take to fade out or in when they are hidden or shown. */
+const CHROME_FADE_MS = 100;
 /** How long the view takes to move to a part in Focus mode. */
 const FOCUS_GLIDE_MS = 650;
 
@@ -158,6 +163,8 @@ export class ViewerShell {
   /** Controls hidden, leaving only the model. */
   private immersive = false;
   private immersiveHintShown = false;
+  /** Finishes a fade: takes the faded controls out of the layout, or lets the shown ones fade in. */
+  private chromeFadeTimer: number | null = null;
   /** The view was cleared by asking for full screen, so asking again brings it all back. */
   private askedFullscreen = false;
   private pendingTap: number | null = null;
@@ -298,6 +305,7 @@ export class ViewerShell {
       this.keyHandler = null;
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
+    this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
     document.removeEventListener('fullscreenchange', this.fullscreenHandler);
     if (document.fullscreenElement) void document.exitFullscreen();
@@ -601,7 +609,8 @@ export class ViewerShell {
   /**
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place.
+   * keeps them in place. With tap-to-toggle turned off in the View sheet, taps leave the controls as
+   * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -618,7 +627,8 @@ export class ViewerShell {
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        if (selectionDetails()) this.setImmersive(false);
+        // Tapping a part shows its details, unless taps are set to leave the controls as they are.
+        if (selectionDetails() && tapTogglesControls()) this.setImmersive(false);
         this.syncChrome();
         // Not before: a view that moves on the first tap would carry the part from under a second.
         this.followSelection(true);
@@ -632,7 +642,7 @@ export class ViewerShell {
     } else if (this.motionsOpen && !this.immersive) {
       this.motionsOpen = false;
       this.syncChrome();
-    } else if (this.immersive || (!this.partsOpen && !this.sectionOpen)) {
+    } else if (tapTogglesControls() && (this.immersive || (!this.partsOpen && !this.sectionOpen))) {
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
         this.setImmersive(!this.immersive);
@@ -666,12 +676,48 @@ export class ViewerShell {
     if (this.immersive === on) return;
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
-    this.root.classList.toggle('is-immersive', on);
+    this.fadeChrome(on);
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
-      showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
+      showToast(
+        tapTogglesControls()
+          ? `${touch ? 'Tap' : 'Click'} empty space to show the controls`
+          : `${touch ? 'Press and hold' : 'Right-click'} the model to show the controls`
+      );
     }
+  }
+
+  /**
+   * Hiding fades the controls out, then takes them out of the layout so the model fills the screen;
+   * showing puts them back see-through, then fades them in. Reduce motion skips the fade.
+   */
+  private fadeChrome(hide: boolean): void {
+    this.clearChromeFade();
+    const classes = this.root.classList;
+    if (reduceMotion()) {
+      classes.toggle('is-chrome-faded', hide);
+      classes.toggle('is-immersive', hide);
+      return;
+    }
+    if (hide) {
+      classes.add('is-chrome-faded');
+      this.chromeFadeTimer = window.setTimeout(() => {
+        this.chromeFadeTimer = null;
+        classes.add('is-immersive');
+      }, CHROME_FADE_MS);
+    } else {
+      classes.add('is-chrome-faded');
+      classes.remove('is-immersive');
+      // Lay the controls out see-through first, so taking the class off below fades them in.
+      void this.root.offsetWidth;
+      classes.remove('is-chrome-faded');
+    }
+  }
+
+  private clearChromeFade(): void {
+    if (this.chromeFadeTimer !== null) window.clearTimeout(this.chromeFadeTimer);
+    this.chromeFadeTimer = null;
   }
 
   private handleContextAction(clientX: number, clientY: number): void {
@@ -683,9 +729,12 @@ export class ViewerShell {
       if (partId) this.selectPartById(partId);
     }
 
+    // Pressed on empty space with nothing selected, the menu holds only Show or Hide controls.
     const target = this.getActiveSelectionTarget();
+    const hasHiddenOrIsolated = this.history.hiddenCount > 0 || this.history.isolatedIds !== null;
+    const controls = { hidden: this.immersive, onToggle: () => this.setImmersive(!this.immersive) };
     if (!target) {
-      showToast('Tap a part first');
+      this.contextMenu.show(clientX, clientY, null, this.contextHandlers(null), controls, hasHiddenOrIsolated);
       return;
     }
 
@@ -698,21 +747,26 @@ export class ViewerShell {
         id: target.targetId,
         levelLabel: this.targetLevel(),
         isTranslucent: allTranslucent,
-        hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
+        hasHiddenOrIsolated,
       },
-      {
-        onDetails: () => this.openSelectionDetails(),
-        onHide: () => this.hideSelection(),
-        onIsolate: () => this.isolateSelection(),
-        onToggleTranslucent: () => {
-          this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
-        },
-        onFocus: () => this.changeFocusMode(true),
-        onRestore: () => this.history.restoreAll(),
-        onReportIssue: () => this.openReport(),
-        onClose: () => {},
-      }
+      this.contextHandlers(target),
+      controls
     );
+  }
+
+  private contextHandlers(target: { partIds: string[]; targetLabel: string } | null): ContextMenuActionHandlers {
+    return {
+      onDetails: () => this.openSelectionDetails(),
+      onHide: () => this.hideSelection(),
+      onIsolate: () => this.isolateSelection(),
+      onToggleTranslucent: () => {
+        if (target) this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
+      },
+      onFocus: () => this.changeFocusMode(true),
+      onRestore: () => this.history.restoreAll(),
+      onReportIssue: () => this.openReport(),
+      onClose: () => {},
+    };
   }
 
   private openSelectionDetails(): void {
@@ -1764,6 +1818,7 @@ export class ViewerShell {
       floor: showFloorGrid(),
       focus: focusMode(),
       selectionDetails: selectionDetails(),
+      tapToggle: tapTogglesControls(),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1788,6 +1843,9 @@ export class ViewerShell {
         setSelectionDetails(on);
         if (!on) this.partDetailsForced = false;
         this.syncChrome();
+      },
+      onTapToggle: (on) => {
+        setTapTogglesControls(on);
       },
       onFloor: (on) => {
         setShowFloorGrid(on);
