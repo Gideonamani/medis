@@ -161,7 +161,7 @@ test('selectAllState computes checked, indeterminate, unchecked, and tab-aware l
   });
   assert.equal(filtered.checked, false);
   assert.equal(filtered.indeterminate, true);
-  assert.equal(filtered.label, 'Show all matching (2) · 1 hidden');
+  assert.equal(filtered.label, 'All matching (2) · 1 hidden');
 });
 
 test('selectionLevelLabels names the Parts button, sheet heading and close button for each level', () => {

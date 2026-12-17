@@ -157,7 +157,9 @@ Clearing the focus restores the ordinary view without changing visibility
 history. Unmapped parts remain unpeeled; no classifications or layers are
 invented for legacy assets. The Parts tab keeps the original hierarchy browser.
 
-Show hardware filters only explicit hardware and seal roles, in all modes.
+The panel offers only the tabs a model has metadata for, and no tab switch when
+that is Parts alone. The Hardware switch (Show hardware in the View sheet), shown
+where a model records hardware or seal roles, filters only those, in all modes.
 Manual hide/isolate still takes precedence; clearing the Explorer focus does
 not undo manual visibility changes. Explorer filters are session-only, not
 additions to the shared scene URL schema. Published GLB/contract pairs must be
