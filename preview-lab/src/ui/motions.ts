@@ -132,5 +132,13 @@ export function renderMotionList(
         <button class="icon-link" data-act="motions" aria-label="Close the motions list">${icons.close(20)}</button>
       </div>
       <div class="v-panel-scroll">${motionListMarkup(groups, stages)}</div>
+      <div class="v-motion-opens">
+        <span>Opens to</span>
+        <div class="v-segmented" role="group" aria-label="The Motions button opens to">
+          <button data-act="opens-to" data-id="list">Full menu</button>
+          <button data-act="opens-to" data-id="detail">Detail</button>
+          <button data-act="opens-to" data-id="row">One row</button>
+        </div>
+      </div>
     </div>`;
 }

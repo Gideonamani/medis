@@ -18,6 +18,9 @@
 | **Full screen** | `F` key, `Escape` to leave | Views → Full screen | Controls only hide where the browser has no full screen (iPhone) |
 | **Isolate component** | `I` key | Isolate button | Context menu & Inspector Isolate action |
 | **Clear selection** | `Escape` / click empty space | Tap empty space | Close button on Mobile bottom sheet |
+| **Previous / next motion** | ‹ › on the player | ‹ › on the player, or swipe it sideways | Motions list |
+| **Motion stages / one-row player** | Chevron on the player | Chevron, or swipe up / down on the player | — |
+| **Close the top layer** | `Escape` | Phone **Back** button: sheet, list, selection, player, then leaves the viewer | Close buttons |
 
 A tap on empty space does one thing: it clears the selection, else closes the motions list, else
 hides or shows the controls. An open Parts list or section panel keeps the controls in place.

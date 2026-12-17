@@ -250,41 +250,280 @@
   pointer-events: auto;
 }
 
-.v-player[hidden],
-.v-float.is-listing > .v-flow-card {
+/* The motion players: one row, or the detail with its stages. */
+.v-player {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  touch-action: none;
+}
+
+.v-player[hidden] {
   display: none;
 }
 
-.v-player {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 4px;
+.v-float > .v-player {
+  overflow: hidden;
+  max-width: 464px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-lg);
   background: var(--surface-elevated);
+}
+
+.v-float > .v-player[data-mode='detail'] {
+  padding: 6px 12px 8px;
+}
+
+.v-handle {
+  display: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--border-strong);
 }
 
 .v-player .icon-link {
   flex: none;
 }
 
-.v-player-name {
-  flex: none;
+.v-arrow {
+  display: inline-flex;
+}
+
+.v-arrow.is-left {
+  transform: rotate(180deg);
+}
+
+.v-arrow.is-up {
+  transform: rotate(-90deg);
+}
+
+.v-arrow.is-down {
+  transform: rotate(90deg);
+}
+
+.v-player-row {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.v-player-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
   min-height: var(--touch-min);
-  padding: 0 6px 0 0;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: 13px;
+}
+
+.v-player-title span {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-player-title [data-player-name] {
+  font-size: 14px;
   font-weight: 500;
 }
 
-.v-player input {
+.v-player-title [data-player-sub] {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-player-line {
+  display: block;
+  height: 2px;
+  background: var(--border);
+}
+
+.v-player-line i {
+  display: block;
+  height: 100%;
+  background: var(--accent-text);
+}
+
+.v-player-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.v-player-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.v-player-heading span,
+.v-stepper span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-player-heading strong,
+.v-stepper strong {
+  font-size: 14px;
+}
+
+/* One cell for all the stages' words: it is as tall as the longest, whichever is seen. */
+.v-player-stack {
+  display: grid;
+}
+
+.v-player-stack[hidden] {
+  display: none;
+}
+
+.v-player-stack > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.v-player-stack > .is-current {
+  visibility: visible;
+}
+
+.v-player-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v-player-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.v-player-name-row h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.v-stepper {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.v-stepper > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.v-player:not(.has-stages) .v-stepper,
+.v-player:not(.has-stages) [data-act^='stage-'] {
+  display: none;
+}
+
+.v-player [data-stack='note'] {
+  margin: 4px 0;
+}
+
+.v-player [data-stack='note'] > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.v-player-controls {
+  display: flex;
+  align-items: center;
+}
+
+.v-player-track {
+  position: relative;
   flex: 1;
   min-width: 0;
+  margin-left: 6px;
+}
+
+.v-player-track input {
+  width: 100%;
   height: var(--touch-min);
+  margin: 0;
   accent-color: var(--text-primary);
+}
+
+.v-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.v-ticks i {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+/* The colour key of a flow, over the model. */
+.v-legend {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  z-index: 10;
+  max-width: calc(100% - 130px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+}
+
+.v-legend[hidden] {
+  display: none;
+}
+
+/* Upright phones: the one-row player sits on the dock, and the detail is a sheet in its place. */
+@media (orientation: portrait) and (max-width: 820px) {
+  .v-handle {
+    display: block;
+  }
+
+  .v-float > .v-player[data-mode='row'] {
+    width: calc(100% + 24px);
+    max-width: none;
+    margin: 0 -12px -8px;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  /* The player and the dock under it read as one piece. */
+  .v-main:has(.v-player[data-player='float'][data-mode='row']:not([hidden])) .v-bottom:not(.is-over) {
+    border-top: 0;
+    border-radius: 0;
+  }
 }
 
 .v-notice {
@@ -364,14 +603,6 @@
   color: var(--surface-base);
 }
 
-.v-scrub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 2px;
-}
-
-.v-scrub input,
 .v-position input {
   flex: 1;
   min-width: 0;
@@ -580,6 +811,32 @@
   flex: none;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.v-motion-opens {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-motion-opens > span {
+  flex: none;
+}
+
+.v-motion-opens .v-segmented {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The sheet draws its own handle, which also takes the swipe. */
+.v-panel-player::before {
+  display: none;
 }
 
 /* The list's dividers run edge to edge, so its scroller spans the panel. */
@@ -1007,6 +1264,11 @@
     flex-basis: 100px;
   }
 
+  .v-legend {
+    right: 100px;
+    left: auto;
+  }
+
   /* The short panel scrolls as a whole, so a part's actions stay reachable. */
   .v-panel:not(.v-panel-parts, .v-panel-motions) {
     height: auto;
@@ -1088,6 +1350,22 @@
     left: 308px;
   }
 
+  .v-legend {
+    top: 16px;
+    left: 16px;
+  }
+
+  .v-stage:has(> .v-side-card:not([hidden])) .v-legend {
+    left: 312px;
+  }
+
+  .v-side .v-motion-opens {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+
   .v-side .v-panel {
     height: 100%;
     max-height: none;
@@ -1149,39 +1427,6 @@
     padding: 8px 16px 16px;
   }
 
-  .v-motion {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    column-gap: 12px;
-    width: 100%;
-    max-width: 560px;
-    padding: 4px 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-elevated);
-  }
-
-  .v-motion-pick {
-    flex: none;
-    max-width: 260px;
-    border: 0;
-  }
-
-  .v-motion-pick svg {
-    flex: none;
-    transform: rotate(-90deg);
-  }
-
-  .v-motion-pick[aria-expanded='true'] {
-    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
-  }
-
-  .v-scrub {
-    flex: 1 1 200px;
-    margin: 0;
-  }
-
   .v-tools {
     display: none;
   }
@@ -1230,47 +1475,7 @@
 .v-shared-interface p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
 .v-row-main:disabled { color: var(--text-muted); cursor: default; }
 
-/* Compact system flow legend and clickable stage captions when a flow clip is active. */
-.v-flow-card {
-  max-width: min(680px, calc(100vw - 24px));
-  padding: 10px 14px;
-  border-radius: var(--radius-md, 12px);
-  background: color-mix(in srgb, var(--surface-elevated, #10242c) 94%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-  color: var(--text-primary, #f0f6f8);
-  font-size: 13px;
-  line-height: 1.35;
-  pointer-events: auto;
-}
-.v-flow-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  margin-bottom: 6px;
-}
-.v-flow-title { font-weight: 700; font-size: 13px; letter-spacing: 0.01em; color: var(--text-primary, #f0f6f8); }
+/* A flow's colour key. */
 .v-flow-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .v-flow-swatch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-primary, #e2eef2); }
 .v-flow-dot { width: 10px; height: 10px; border-radius: 999px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
-.v-flow-stages { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
-.v-flow-stage {
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary, #d7e6ec);
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.v-flow-stage:hover { background: rgba(255, 255, 255, 0.10); }
-.v-flow-stage[aria-current="step"] {
-  background: var(--text-primary, #ffffff);
-  border-color: var(--text-primary, #ffffff);
-  color: var(--surface-elevated, #0d2027);
-}
-.v-flow-note { margin: 0; font-size: 12.5px; color: var(--text-secondary, #b2c7d0); }
