@@ -60,6 +60,7 @@
           "format": "GLB.gz",
           "bytes": 11449355,
           "sha256": "4f17e121c784145773754d2ec75e4b03ea0b487043ee0b6134716a5dad375c16",
+          "driveId": "1d4zRIF6MTOehv_BwrOwRvW75Y9qvLxVB",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-db46603.glb.gz",
           "publicAccess": true,
           "note": "Baked from main db46603 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow."
@@ -70,6 +71,7 @@
           "format": "Contract JSON",
           "bytes": 627493,
           "sha256": "50a25dd8dddd6dacd6c4e652002f74154fee760f110be79e822539324f453db8",
+          "driveId": "1FWhuO0qsBGk4a50oNfqIlDe89r-GgTR_",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-db46603-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the db46603 GLB."
@@ -243,6 +245,7 @@
           "format": "GLB.gz",
           "bytes": 8861153,
           "sha256": "aaa3aff5e8f9d70225bb6820dc2efd1b86f372b102396b6958831025e75575e2",
+          "driveId": "1D0J1ITOJkB7yrKJKM3_bPK6ETeZi0OVc",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-db46603.glb.gz",
           "publicAccess": true,
           "note": "Baked from main db46603 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -253,6 +256,7 @@
           "format": "Contract JSON",
           "bytes": 249844,
           "sha256": "4b460b838baaa2d042fe971fb850d6ad52e6906ba4fb39b3e12290886b194769",
+          "driveId": "1snnQxjTLQ6u8Vk_FDcvLMfOWHgRahUx2",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-db46603-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the db46603 GLB."
