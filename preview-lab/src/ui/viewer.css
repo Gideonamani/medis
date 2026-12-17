@@ -250,12 +250,8 @@
   pointer-events: auto;
 }
 
-.v-chooser {
-  background: var(--surface-elevated);
-}
-
-.v-chooser[hidden],
-.v-player[hidden] {
+.v-player[hidden],
+.v-float.is-listing > .v-flow-card {
   display: none;
 }
 
@@ -515,6 +511,75 @@
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
+}
+
+.v-panel-motions {
+  max-height: 66dvh;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+
+.v-panel-motions .v-panel-scroll {
+  flex: 0 1 auto;
+  margin: 0 -8px;
+}
+
+.v-motion-group h3 {
+  margin: 12px 8px 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.v-motion-group:first-child h3 {
+  margin-top: 4px;
+}
+
+.v-motion-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+  text-align: left;
+}
+
+.v-motion-row svg {
+  flex: none;
+  width: 16px;
+  color: var(--text-muted);
+}
+
+/* A play mark, swapped for level bars on the motion that is open. */
+.v-motion-row svg:nth-of-type(2),
+.v-motion-row[aria-pressed='true'] svg:nth-of-type(1) {
+  display: none;
+}
+
+.v-motion-row[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+}
+
+.v-motion-row[aria-pressed='true'] svg:nth-of-type(2) {
+  display: block;
+  color: var(--accent-text);
+}
+
+.v-motion-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.v-motion-stages {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 /* The list's dividers run edge to edge, so its scroller spans the panel. */
@@ -943,7 +1008,7 @@
   }
 
   /* The short panel scrolls as a whole, so a part's actions stay reachable. */
-  .v-panel:not(.v-panel-parts) {
+  .v-panel:not(.v-panel-parts, .v-panel-motions) {
     height: auto;
   }
 }
@@ -994,6 +1059,33 @@
 
   .v-stage:has(> .v-side-right:not([hidden])) .v-float {
     right: 320px;
+  }
+
+  /* The motions list is a card at the left of the stage, so opening it leaves the model still. */
+  .v-side-card {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    width: 280px;
+    max-height: calc(100% - 32px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .v-side-card .v-panel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .v-side .v-motion-row {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  .v-stage:has(> .v-side-card:not([hidden])) .v-float {
+    left: 308px;
   }
 
   .v-side .v-panel {
@@ -1057,34 +1149,32 @@
     padding: 8px 16px 16px;
   }
 
-  /* Holds any number of motions: they wrap, the scrubber drops below them, and past three
-     rows (two in a short window) the chooser scrolls. */
   .v-motion {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     column-gap: 12px;
     width: 100%;
-    max-width: 880px;
+    max-width: 560px;
     padding: 4px 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-elevated);
   }
 
-  .v-motion .v-segmented {
-    flex: 0 1 auto;
-    justify-content: center;
-    min-width: 0;
-    max-height: clamp(96px, 16dvh, 136px);
-    padding: 4px;
-    overflow-y: auto;
+  .v-motion-pick {
+    flex: none;
+    max-width: 260px;
     border: 0;
   }
 
-  .v-motion .v-segmented button {
-    flex: 0 0 auto;
+  .v-motion-pick svg {
+    flex: none;
+    transform: rotate(-90deg);
+  }
+
+  .v-motion-pick[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
   }
 
   .v-scrub {
@@ -1139,10 +1229,6 @@
 .v-shared-interface { margin-bottom: 12px; }
 .v-shared-interface p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
 .v-row-main:disabled { color: var(--text-muted); cursor: default; }
-
-/* System clips extend the motion chooser without overflowing narrow screens. */
-.v-motion-options { flex-wrap: wrap; }
-.v-motion-options button { min-width: max-content; }
 
 /* Compact system flow legend and clickable stage captions when a flow clip is active. */
 .v-flow-card {

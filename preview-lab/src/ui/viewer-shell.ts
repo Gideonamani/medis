@@ -64,16 +64,13 @@ import {
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
-  clipProgress,
-  clipTime,
   findCatalogueItem,
-  motionsFor,
   patchList,
   selectAllState,
   selectionLevelLabels,
   visibilityLabel,
-  type Motion,
 } from './viewer-helpers.ts';
+import { clipProgress, clipTime, groupMotions, motionsFor, renderMotionList, type Motion } from './motions.ts';
 import {
   CAMERA_VIEWS,
   VIZ_MODES,
@@ -108,7 +105,7 @@ const AXES: Array<[string, THREE.Vector3]> = [
   ['FWD', new THREE.Vector3(1, 0, 0)],
 ];
 
-type Panel = 'parts' | 'part' | 'section';
+type Panel = 'parts' | 'part' | 'section' | 'motions';
 type ExplorerMode = 'systems' | 'teardown' | 'parts';
 
 /** A second tap within this time makes a double tap. */
@@ -149,6 +146,8 @@ export class ViewerShell {
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
   private flowFocus = new Map<string, string[]>();
+  /** The engineering system each flow clip belongs to, as the model's study says. */
+  private readonly flowSystems = new Map<string, string>();
   private flowMeta = new Map<
     string,
     {
@@ -376,6 +375,7 @@ export class ViewerShell {
                 ${this.playerMarkup()}
               </div>
               <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
+              <aside class="v-side v-side-card" data-card="1" aria-label="Motions" hidden></aside>
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
@@ -396,17 +396,10 @@ export class ViewerShell {
     this.root.prepend(this.header);
   }
 
-  private motionButtons(): string {
-    return this.motions.map((m) => `<button data-act="motion" data-id="${m.role}">${m.label}</button>`).join('');
-  }
-
-  /** Phones only: the motion picker, and a slim player that stays while a motion is open. */
+  /** Phones only: a slim player that stays while a motion is open. */
   private playerMarkup(): string {
     if (!this.motions.length) return '';
     return `
-      <div class="v-chooser v-segmented v-motion-options" data-chooser="1" role="group" aria-label="Motion" hidden>
-        ${this.motionButtons()}
-      </div>
       <div class="v-player" data-player="1" hidden>
         <button class="icon-link" data-act="play"></button>
         <button class="v-player-name" data-act="motions" data-player-name="1"></button>
@@ -463,6 +456,7 @@ export class ViewerShell {
           return this.hierarchy!.parts.has(sanitized) ? sanitized : null;
         }).filter((id): id is string => id !== null);
         if (ids.length) this.flowFocus.set(system.motionId, ids);
+        if (typeof system.systemId === 'string') this.flowSystems.set(system.motionId, system.systemId);
         const colors = Object.entries(system.fluidColors ?? {}).filter(
           (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
         );
@@ -691,6 +685,7 @@ export class ViewerShell {
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
+        if (!this.wide.matches) this.motionsOpen = false;
         // Respect the tap-controls preference while exposing details in Systems mode.
         if (tapTogglesControls()) {
           if (this.activeSystemId && this.hierarchy?.parts.has(partId)) {
@@ -843,7 +838,10 @@ export class ViewerShell {
     if (!this.getActiveSelectionTarget()) return;
     this.partDetailsForced = true;
     this.sectionOpen = false;
-    if (!this.wide.matches) this.partsOpen = false;
+    if (!this.wide.matches) {
+      this.partsOpen = false;
+      this.motionsOpen = false;
+    }
     this.setImmersive(false);
     this.syncChrome();
   }
@@ -966,6 +964,7 @@ export class ViewerShell {
   private openSection(): void {
     if (!this.sceneManager) return;
     this.sectionOpen = true;
+    if (!this.wide.matches) this.motionsOpen = false;
     if (this.sceneManager.currentSectionState.axis === 'none') this.setSection('z', 0);
     this.syncChrome();
   }
@@ -986,7 +985,7 @@ export class ViewerShell {
     this.activeClipDuration = info.duration;
     this.activeClipTime = motion.reversed ? info.duration : 0;
     this.activeClipPlaying = play;
-    this.motionsOpen = false;
+    if (!this.wide.matches) this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
     this.syncExplorerVisuals();
     this.syncChrome();
@@ -1101,6 +1100,11 @@ export class ViewerShell {
       }
       case 'motions':
         this.motionsOpen = !this.motionsOpen;
+        // One list at a time: it takes the Parts list's place.
+        if (this.motionsOpen) {
+          this.partsOpen = false;
+          if (!this.wide.matches) this.sectionOpen = false;
+        }
         this.syncChrome();
         break;
       case 'motion-stop':
@@ -1295,16 +1299,21 @@ export class ViewerShell {
     const studying = this.selectionLevel === 'feature' && this.featureSubject() !== null;
     const showDetails = selected && (this.partDetailsForced || (selectionDetails() && !studying));
 
+    const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
       this.showPanel(left, this.partsOpen ? 'parts' : null);
+      this.showPanel(card, this.motionsOpen ? 'motions' : null);
       this.showPanel(right, this.sectionOpen ? 'section' : showDetails ? 'part' : null);
       this.renderDock(bottom);
     } else {
       this.showPanel(left, null);
+      this.showPanel(card, null);
       this.showPanel(right, null);
       const panel: Panel | null = this.sectionOpen
         ? 'section'
-        : this.partsOpen
+        : this.motionsOpen
+          ? 'motions'
+          : this.partsOpen
           ? 'parts'
           : showDetails
             ? 'part'
@@ -1485,16 +1494,20 @@ export class ViewerShell {
     stage.style.setProperty('--rise', `${rise}px`);
   }
 
-  private renderPlayer(): void {
-    const chooser = this.root.querySelector<HTMLElement>('[data-chooser]');
-    const player = this.root.querySelector<HTMLElement>('[data-player]');
-    if (!chooser || !player) return;
-    const active = this.motions.find(
+  private activeMotion(): Motion | undefined {
+    return this.motions.find(
       (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
     );
-    chooser.hidden = this.wide.matches || !this.motionsOpen;
-    player.hidden = this.wide.matches || !this.activeClipName;
-    player.querySelector('[data-player-name]')!.textContent = active?.label ?? 'Motion';
+  }
+
+  private renderPlayer(): void {
+    // A phone's list covers the lower screen, so the player and its captions step aside.
+    const listing = !this.wide.matches && this.motionsOpen;
+    this.root.querySelector('.v-float')!.classList.toggle('is-listing', listing);
+    const player = this.root.querySelector<HTMLElement>('[data-player]');
+    if (!player) return;
+    player.hidden = this.wide.matches || listing || !this.activeClipName;
+    player.querySelector('[data-player-name]')!.textContent = this.activeMotion()?.label ?? 'Motion';
   }
 
   private showPanel(side: HTMLElement, panel: Panel | null): void {
@@ -1509,8 +1522,14 @@ export class ViewerShell {
 
   private renderPanel(container: HTMLElement, panel: Panel): void {
     if (panel === 'parts') this.renderPartsPanel(container);
+    else if (panel === 'motions') this.renderMotions(container);
     else if (panel === 'part') this.renderPartPanel(container);
     else this.renderSectionPanel(container);
+  }
+
+  private renderMotions(container: HTMLElement): void {
+    const stages = new Map([...this.flowMeta].map(([clip, meta]) => [clip, meta.stages.length]));
+    renderMotionList(container, groupMotions(this.motions, this.flowSystems), stages);
   }
 
   private renderDock(container: HTMLElement): void {
@@ -1522,9 +1541,9 @@ export class ViewerShell {
       wide && this.motions.length
         ? `
         <div class="v-motion">
-          <div class="v-segmented v-motion-options" role="group" aria-label="Motion">
-            ${this.motionButtons()}
-          </div>
+          <button class="v-tool v-motion-pick" data-act="motions" aria-expanded="false">
+            <span data-motion-name>Motions</span>${icons.chevron(14)}
+          </button>
           <div class="v-scrub">
             <button class="icon-link" data-act="play"></button>
             <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
@@ -1558,12 +1577,12 @@ export class ViewerShell {
   private syncControls(): void {
     const press = (selector: string, on: boolean) =>
       this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
-    for (const motion of this.motions) {
-      const chosen = this.activeClipName
-        ? this.activeClipName === motion.clip && this.activeClipReversed === motion.reversed
-        : this.wide.matches && motion === this.motions[0];
-      press(`[data-act="motion"][data-id="${motion.role}"]`, chosen);
-    }
+    const active = this.activeMotion();
+    for (const motion of this.motions) press(`[data-act="motion"][data-id="${motion.role}"]`, motion === active);
+    this.root.querySelectorAll('[data-motion-name]').forEach((name) => {
+      name.textContent = active?.label ?? 'Motions';
+    });
+    this.root.querySelector('.v-motion-pick')?.setAttribute('aria-expanded', String(this.motionsOpen));
     this.root.querySelectorAll('[data-act="play"]').forEach((play) => {
       play.innerHTML = this.activeClipPlaying ? icons.pause(22) : icons.play(22);
       play.setAttribute('aria-label', this.activeClipPlaying ? 'Pause' : 'Play');
