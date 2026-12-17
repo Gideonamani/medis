@@ -60,6 +60,7 @@
           "format": "GLB.gz",
           "bytes": 11306042,
           "sha256": "24c46bd3426599499093fce531767b2992388b18282ba6d28342d127e1e4243b",
+          "driveId": "1NnshFo-Io-O8DPvLQ7AjTR_2c-vESfZ7",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-280eb90.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 280eb90 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly."
@@ -70,6 +71,7 @@
           "format": "Contract JSON",
           "bytes": 170607,
           "sha256": "f7cffb49bf31c8b54aab7d83ea86cf7a5476988a1833be6564e18ffaa1d9f106",
+          "driveId": "1W3gBbFSe3oLPEWadpPhHSiQs3bG_YLpG",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-280eb90-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 280eb90 GLB."
@@ -203,6 +205,7 @@
           "format": "GLB.gz",
           "bytes": 8861322,
           "sha256": "50e4a989a5a552279c2e53e28f38fa932363c1ab736d1ac14767d9fc7bb4a1e9",
+          "driveId": "1iumlzGuFCQJs1m4EDvRSjL54vv7z8R1E",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-280eb90.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 280eb90 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -213,6 +216,7 @@
           "format": "Contract JSON",
           "bytes": 170468,
           "sha256": "6559ab84dea1a79fcb67ebe10fb7529efc9d7ee4803e55d543ae8e3291e3d132",
+          "driveId": "1VngC47NDR-SBaIvBQIG3VTV4z0n7XWNV",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-280eb90-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 280eb90 GLB."
