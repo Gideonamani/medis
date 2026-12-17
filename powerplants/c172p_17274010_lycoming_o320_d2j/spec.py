@@ -502,4 +502,76 @@ C172P_PLUMBING = {
     "control_cable_od": mm_claim("control_cable_od", 6.5, EvidenceStatus.ILLUSTRATIVE, f"Throttle, mixture, and carb-heat Bowden control cable conduit OD ({_FIG68C} items 42/44/61)"),
 }
 
+# 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222
+# terminal post, entered axially (+X). The waypoints between are `derived` by `scripts/study_c172p_drain_ka12.py`
+# (MEDIS passage router) clear of riser 2, the No. 2 induction pipe, drain tube 2 and the lower harness leads.
+KA12_AFT = ((-430.0, 325.0, -180.0), (1.0, 0.0, 0.0))  # xyz-ok: P696-12 Fig. 96A / study_c172p_drain_ka12
+KA12_AFT_LEG = 10.0  # straight run kept after KA12_AFT, mm
+KA12_TERMINAL = (-255.0, 97.0, -162.2)  # xyz-ok: MZ-6222 terminal post entry datum
+KA12_TERMINAL_LEG = 18.0  # straight axial run into the terminal, mm
+KA12_FORWARD_RUN: tuple[tuple[float, float, float], ...] = (
+    (-420.0, 325.0, -180.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-370.0, 272.0, -192.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-338.0, 240.0, -164.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-273.0, 97.0, -162.2),  # xyz-ok: study_c172p_drain_ka12 waypoint
+)
 
+
+def c172p_heavy_cable_waypoints_mm(x_fw: float | None = None) -> dict[str, list[tuple[float, float, float]]]:
+    """Single-source-of-truth engine-mm waypoints for C172P Code H starting and B+ cables.
+
+    Shared by ``c172p_battery_bay.py`` (physical OCCT sweeps) and
+    ``scripts/web_system_flows.py`` (animated electrical flow ribbons) so
+    rerouting a physical cable never silently drifts the animation.
+    """
+    x_fw_nom = C172P_COWLING["firewall_x"].value
+    x_fw = (x_fw_nom - 0.5) if x_fw is None else x_fw
+    bb = C172P_BATTERY_BAY
+    xc = x_fw_nom + bb["battery_poh_arm_fwd_firewall"].value
+    long_y = bb["battery_long_axis_y"].value >= 0.5
+    bl = bb["battery_width" if long_y else "battery_len"].value
+    bw = bb["battery_len" if long_y else "battery_width"].value
+    bh = bb["battery_height"].value
+    yc = bb["battery_center_y"].value
+    zb = bb["battery_base_z"].value
+    z_term_top = zb + 0.5 + (bh - 32.0) + 25.0
+    row_z = bb["contactor_row_z"].value
+    c_h = bb["contactor_height"].value
+    x_can = x_fw + 31.0
+    x_stud_fwd = x_can + 32.0
+    z_stud = row_z + c_h / 2.0 + 7.0
+    z_cont_bot = row_z - c_h / 2.0 - 1.5
+
+    return {
+        "pa26": [
+            (xc - bl / 2.0 + 18.0, yc - bw / 2.0 + 14.0, z_term_top),  # xyz-ok: C614002 battery (+) post
+            (x_fw + 44.0, yc - bw / 2.0 - 14.0, z_term_top + 42.0),  # xyz-ok: PA26 firewall rise
+            (x_fw + 42.0, 238.0, 48.0),  # xyz-ok: PA26 inboard of V-strut
+            (x_can, 230.0, z_cont_bot),  # xyz-ok: S2475-1 master contactor entry
+        ],
+        "pa23": [
+            (x_stud_fwd, 243.0, z_stud),  # xyz-ok: S2475-1 master contactor stud
+            (x_stud_fwd + 18.0, 264.0, z_stud - 10.0),  # xyz-ok: PA23 bus jumper arc
+            (x_stud_fwd, 285.0, z_stud),  # xyz-ok: S2443-1 starter contactor stud
+        ],
+        "ka12": [
+            (x_can, 298.0, z_cont_bot),  # xyz-ok: S2443-1 starter contactor exit
+            (-715.0, 320.0, 105.0),  # xyz-ok: KA12 over truss upper port tube
+            (-660.0, 372.0, 55.0),  # xyz-ok: KA12 forward of battery bay
+            (-575.0, 378.0, -50.0),  # xyz-ok: KA12 outboard of fresh-air SCAT
+            (-495.0, 352.0, -160.0),  # xyz-ok: KA12 cowl floor drop
+            KA12_AFT[0],
+            *KA12_FORWARD_RUN,
+            KA12_TERMINAL,
+        ],
+        "b_lead": [
+            (-134.0, -162.0, -149.0),  # xyz-ok: ALX-8403 output stud exit
+            (-155.0, -250.0, -182.0),  # xyz-ok: C611503 sweep outboard
+            (-225.0, -318.0, -192.0),  # xyz-ok: C611503 clear of Cyl #1/#3 risers
+            (-420.0, -318.0, -192.0),  # xyz-ok: C611503 above transverse muffler
+            (-555.0, -312.0, -176.0),  # xyz-ok: C611503 aft run
+            (-645.0, -275.0, -80.0),  # xyz-ok: C611503 firewall climb
+            (-740.0, -262.0, 70.0),  # xyz-ok: C611503 approach RH grommet
+            (x_fw + 10.5, -260.0, 160.0),  # xyz-ok: RH firewall grommet entry
+        ],
+    }

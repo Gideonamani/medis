@@ -107,10 +107,66 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - Every visual overlay mesh has `extras.motion_helper == <clip_id>` (excluded from picking, shown only when its clip is active).
    - Every system clip defines `display: { ghostPartIds, allowAssembled: true }` and 3–5 clickable `stages`.
    - Cycle-synchronized clips (`operating-cycle`, `airflow-induction`, `exhaust-flow`, `airflow-four-stroke`, `valve-train`, `ignition-and-spark`) declare `degrees: 720` and reuse the `operating-cycle` crank/piston/valve keyframe accessors (zero duplicate buffer bloat).
-   - Export `contract.systems` (and embed in `scene.extras.study.systems`) listing `id`, `label`, `motionId`, `description`, `fluidColors`, `componentIds`, and `contextGhostIds`.
+   - Export `contract.systems` (and embed in `scene.extras.study.systems`) listing `id`, `label`, `motionId`, `systemId` (canonical registry ID), `description`, `fluidColors`, `componentIds`, and `contextGhostIds`. Treat clip identity and engineering taxonomy as separate namespaces.
    - Optimize via `tools/web-export/optimize_model.mjs` and verify decoded (`<= 40 MiB`) and gzip (`<= 16 MiB`) budgets in `releases/web-budget.json`.
 2. **Automated Verification**:
    - `python3 scripts/verify_4212_export.py <model.glb> <model-motion.json>` → `errors: []`.
    - `node tools/web-export/inspect_motion.mjs <model.glb>` confirms real motion on every clip and satisfies `releases/completeness.json`.
 3. **Mandatory Reopened-GLB Visual Inspection**:
    - Render every system clip from the **reopened final `.glb`** in WebGL with `4212PistonEngine`'s X-Ray ghosting and `motion_helper` rules — including close-up views of cylinder ports, harness clamps, and fuel/oil junctions — and visually verify smooth curves, exact hardware tracking, and zero unnatural crossings before release.
+
+
+## Stage 6 — Editorial visual explanation (Phase 4)
+
+Educational cutaway illustration references: [DK, *The Way Things Work*](https://dk.com/products/9780241569764-the-way-things-work)
+and [DK, *How Everything Works*](https://dk.com/products/how-everything-works). Use their
+general approach of revealing the internal mechanism through large, readable
+illustrations and compact explanatory labels; do not reproduce their artwork or layout.
+See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](https://doi.org/10.1111/1467-8659.t01-3-00700) (Eurographics 2003): selectively exposing relevant internals and preserving spatial ordering improves readability compared with uniform transparency. Review from a viewpoint that resolves occlusion; use distinct viewpoints when the mechanism and output lie on opposite faces.
+
+- Begin with the whole assembly and a consistent reference orientation; expose the
+  relevant assembly rather than flattening every part into a technical drawing.
+- One question, one flow layer: starting current (purple) is not torque (cyan);
+  charging output (gold) is not ignition or mechanical drive. Separate the clips.
+- Ghost an otherwise active casing when it conceals a symbolic internal cue (explicit `revealGhostIds` subset of componentIds, also in motion display.ghostPartIds); retain membership and picking. Use stronger saturated, opaque directional chevrons when pale arrows disappear against light metal.
+- Use concise source → transformation → destination stages. Keep callout text
+  outside the primary flow area, with short leader lines and a color legend
+  using words as well as color. Directional arrows are essential on moving fluid.
+- For C172P cooling, use cyan upstream and amber downstream to indicate qualitative
+  heat pickup. Never imply a measured temperature, pressure, flow rate, or CFD result.
+  The fin and 8406R core CAD envelopes simplify internal passages: show direction
+  cues on the entry and discharge faces, not ribbons penetrating solid proxies.
+  Do not confuse the cooling nose inlets with the carburetor filter. Observe the
+  modeled lower exit lip rather than inventing a separate louver mechanism.
+- The canonical cooling draft uses open-volume directional cues (not verified
+  streamlines); confirm actual airway clearance and full-context geometry on the
+  reopened installed GLB before release. Missing hardware fails the bake.
+- Preview Lab shows helper meshes only for their owning animation; they never
+  enter the engineering part list or pick targets. Legacy clip IDs remain readable.
+- Review at full assembly, localized close-up, mobile width and multiple clip
+  times (including the loop seam). A software render of the synthetic regression
+  fixture is useful to review the graphic language and motion channels but is
+  not a substitute for the reopened real CAD model.
+- **Audit modeled conduits before falling back to stubs**: Before emitting short
+  symbolic stubs for cables or belts, inspect the real GLB node list and CAD
+  routing modules (e.g., `c172p_battery_bay.py`, `accessories_and_plumbing.py`).
+  When physical cables (`PA26`/`PA23`/`KA12`, `C611503` B-lead) or a V-belt are
+  modeled, trace their actual centerlines and keep them solid in `componentIds`;
+  keep a clean standalone-engine fallback when airframe parts are absent.
+- **Rotational torque vs. linear current**: Represent shaft/pinion/ring-gear
+  mechanical torque with curved orbiting rotational arcs (`_circle_arc_points`)
+  and directional chevrons rather than static spheres so torque is unmistakable
+  from linear electrical current.
+- **Seamless looping and spline smoothness**: Pass `t_start=0.0, t_end=DURATION`
+  to `add_stream()` for continuous-flow systems so `full_loop` engages with zero
+  loop-seam fade gap. Avoid feeding short OCCT straight-run lead stubs directly
+  into uniform Catmull-Rom splines (adjacent short/long legs can overshoot `18°`);
+  balance control-point spacing and gate every spline with `max_turn_deg <= 18°`.
+- **Live WebGL QA and mandatory archiving**: When inspecting large ghosted
+  assemblies in headless SwiftShader browsers, use Preview Lab's paused URL state
+  (`?v=1&anim=<clip>:<t>:0:0`) so continuous rAF loops do not starve screenshot
+  capture. Verify dark-theme overlay contrast (`--surface-elevated`,
+  `--text-primary`, `--text-secondary`) in the live render. Always archive the
+  QA renders, review GLB, and summary note under the component's dated Google
+  Drive `QA_Renders/` folder (`docs/drive-layout.md`) and record a short design
+  reflection (`docs/design-reflection-template.md`) before closing the task.

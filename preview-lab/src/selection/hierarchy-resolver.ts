@@ -20,6 +20,12 @@ export interface ContractPart extends EngineeringMembership {
   description?: string;
 }
 
+export interface ContractMotionStage {
+  progress: number;
+  label: string;
+  note?: string;
+}
+
 export interface StudyContract {
   schema?: string;
   model?: string;
@@ -27,6 +33,17 @@ export interface StudyContract {
   reference?: string;
   groups?: ContractGroup[];
   parts?: ContractPart[];
+  motions?: { id: string; label?: string; stages?: ContractMotionStage[] }[];
+  systems?: {
+    id?: string;
+    label?: string;
+    motionId: string;
+    componentIds: string[];
+    systemId?: string;
+    revealGhostIds?: string[];
+    fluidColors?: Record<string, string>;
+    description?: string;
+  }[];
 }
 
 export interface ParsedIdentifier extends EngineeringMembership {

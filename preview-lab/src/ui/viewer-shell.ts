@@ -143,6 +143,16 @@ export class ViewerShell {
   private sceneManager: SceneManager | null = null;
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
+  private flowFocus = new Map<string, string[]>();
+  private flowMeta = new Map<
+    string,
+    {
+      label: string;
+      description: string;
+      colors: Array<[string, string]>;
+      stages: Array<{ progress: number; label: string; note: string }>;
+    }
+  >();
 
   private selectedAnchorPartId: string | null = null;
   /** On-demand part details override when Selection Details preference is off. */
@@ -353,6 +363,7 @@ export class ViewerShell {
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
               <div class="v-float">
+                <div class="v-flow-card" data-flow-card="1" hidden></div>
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
               </div>
@@ -385,7 +396,7 @@ export class ViewerShell {
   private playerMarkup(): string {
     if (!this.motions.length) return '';
     return `
-      <div class="v-chooser v-segmented" data-chooser="1" role="group" aria-label="Motion" hidden>
+      <div class="v-chooser v-segmented v-motion-options" data-chooser="1" role="group" aria-label="Motion" hidden>
         ${this.motionButtons()}
       </div>
       <div class="v-player" data-player="1" hidden>
@@ -421,6 +432,42 @@ export class ViewerShell {
 
       this.hierarchy = buildEngineeringHierarchy(bundle.gltf.scene, bundle.contract);
       this.visualManager.attachHierarchy(this.hierarchy);
+      const embeddedStudy = (bundle.gltf.scene.userData?.study ?? {}) as {
+        systems?: NonNullable<typeof bundle.contract>['systems'];
+        motions?: NonNullable<typeof bundle.contract>['motions'];
+      };
+      const studySystems = bundle.contract?.systems?.length ? bundle.contract.systems : (embeddedStudy.systems ?? []);
+      const studyMotions = bundle.contract?.motions?.length ? bundle.contract.motions : (embeddedStudy.motions ?? []);
+      const stagesByMotion = new Map(
+        studyMotions
+          .filter((m) => typeof m.id === 'string' && Array.isArray(m.stages))
+          .map((m) => [
+            m.id,
+            m.stages!.map((s) => ({ progress: Number(s.progress) || 0, label: String(s.label ?? ''), note: String(s.note ?? '') })),
+          ])
+      );
+      for (const system of studySystems) {
+        if (typeof system.motionId !== 'string' || !Array.isArray(system.componentIds)) continue;
+        const reveal = new Set(Array.isArray(system.revealGhostIds) ? system.revealGhostIds : []);
+        const ids = system.componentIds.filter(id => !reveal.has(id)).map(id => {
+          if (this.hierarchy!.parts.has(id)) return id;
+          const sanitized = THREE.PropertyBinding.sanitizeNodeName(id);
+          return this.hierarchy!.parts.has(sanitized) ? sanitized : null;
+        }).filter((id): id is string => id !== null);
+        if (ids.length) this.flowFocus.set(system.motionId, ids);
+        const colors = Object.entries(system.fluidColors ?? {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
+        );
+        const stages = stagesByMotion.get(system.motionId) ?? [];
+        if (colors.length || stages.length) {
+          this.flowMeta.set(system.motionId, {
+            label: system.label ?? system.motionId,
+            description: system.description ?? '',
+            colors,
+            stages,
+          });
+        }
+      }
       if (!this.initialState && this.hasCanonicalMembership()) this.explorerMode = 'systems';
       this.sceneManager.setModel(
         bundle.gltf.scene,
@@ -528,6 +575,7 @@ export class ViewerShell {
         this.activeClipTime = state.animation.time;
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
+        this.syncExplorerVisuals();
       }
     }
 
@@ -802,6 +850,7 @@ export class ViewerShell {
       this.activeClipName = null;
       this.activeClipPlaying = false;
       this.activeClipTime = 0;
+      this.syncExplorerVisuals();
       this.sceneManager.setProjection('perspective');
       this.sceneManager.applyPresetView('iso', true);
     }
@@ -883,6 +932,7 @@ export class ViewerShell {
     this.activeClipPlaying = play;
     this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
@@ -893,6 +943,7 @@ export class ViewerShell {
     this.activeClipPlaying = false;
     this.activeClipTime = 0;
     this.motionsOpen = false;
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
@@ -919,6 +970,55 @@ export class ViewerShell {
     for (const slider of this.host.querySelectorAll<HTMLInputElement>('[data-scrub]')) {
       if (!slider.matches(':active')) slider.value = String(Math.round(progress * 1000));
     }
+    this.syncFlowCard(progress);
+  }
+
+  private syncFlowCard(progress = 0): void {
+    const card = this.root?.querySelector<HTMLElement>('[data-flow-card]');
+    if (!card) return;
+    const meta = this.activeClipName ? this.flowMeta.get(this.activeClipName) : undefined;
+    if (!meta) {
+      if (!card.hidden) {
+        card.hidden = true;
+        card.innerHTML = '';
+        delete card.dataset.clip;
+        delete card.dataset.stage;
+      }
+      return;
+    }
+    const pct = progress * 100;
+    let activeIdx = 0;
+    for (let i = 0; i < meta.stages.length; i++) {
+      if (pct >= meta.stages[i].progress) activeIdx = i;
+    }
+    const stageKey = String(activeIdx);
+    if (!card.hidden && card.dataset.clip === this.activeClipName && card.dataset.stage === stageKey) return;
+    card.hidden = false;
+    card.dataset.clip = this.activeClipName ?? '';
+    card.dataset.stage = stageKey;
+    const formatKey = (k: string) =>
+      k.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+    const legend = meta.colors
+      .map(
+        ([k, hex]) =>
+          `<span class="v-flow-swatch"><span class="v-flow-dot" style="background:${escapeHtml(hex)}"></span>${escapeHtml(formatKey(k))}</span>`
+      )
+      .join('');
+    const stages = meta.stages
+      .map(
+        (s, i) =>
+          `<button class="v-flow-stage" data-act="flow-stage" data-id="${s.progress}"${i === activeIdx ? ' aria-current="step"' : ''}>${escapeHtml(s.label)}</button>`
+      )
+      .join('');
+    const note = meta.stages[activeIdx]?.note || meta.description;
+    card.innerHTML = `
+      <div class="v-flow-head">
+        <span class="v-flow-title">${escapeHtml(meta.label)}</span>
+        <div class="v-flow-legend">${legend}</div>
+      </div>
+      ${stages ? `<div class="v-flow-stages" role="group" aria-label="Flow stages">${stages}</div>` : ''}
+      ${note ? `<p class="v-flow-note">${escapeHtml(note)}</p>` : ''}
+    `;
   }
 
   private act(action: string, id = ''): void {
@@ -935,6 +1035,14 @@ export class ViewerShell {
       case 'motion':
         this.selectMotion(id, true);
         break;
+      case 'flow-stage': {
+        const pct = Number(id);
+        if (Number.isFinite(pct)) {
+          this.scrub(Math.max(0, Math.min(1, pct / 100)));
+          this.syncScrubber();
+        }
+        break;
+      }
       case 'motions':
         this.motionsOpen = !this.motionsOpen;
         this.syncChrome();
@@ -1363,7 +1471,7 @@ export class ViewerShell {
       wide && this.motions.length
         ? `
         <div class="v-motion">
-          <div class="v-segmented" role="group" aria-label="Motion">
+          <div class="v-segmented v-motion-options" role="group" aria-label="Motion">
             ${this.motionButtons()}
           </div>
           <div class="v-scrub">
@@ -1595,7 +1703,8 @@ export class ViewerShell {
   private syncExplorerVisuals(): void {
     const hierarchy = this.hierarchy;
     this.visualManager.setExplorerState({
-      systemPartIds: hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null,
+      systemPartIds: (this.activeClipName ? this.flowFocus.get(this.activeClipName) : undefined)
+        ?? (hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null),
       peeledPartIds: hierarchy && this.activeTeardownLayer !== null
         ? partsBeforeTeardownLayer(hierarchy, this.activeTeardownLayer) : [],
       hideHardware: this.hideHardware,
