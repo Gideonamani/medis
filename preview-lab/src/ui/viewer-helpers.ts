@@ -109,7 +109,7 @@ const LEVEL_PLURAL = {
 } as const;
 
 /**
- * Computes tri-state checkbox state and label for the Parts / Assemblies / Systems
+ * Computes the counts and label for the Parts / Assemblies / Systems
  * bulk visibility toggle, scoped to the currently listed (possibly filtered) items.
  */
 export function selectAllState(options: {
@@ -132,7 +132,7 @@ export function selectAllState(options: {
 
   let label: string;
   if (options.filtered) {
-    const base = `Show all matching (${options.matchedGroups.toLocaleString('en-US')})`;
+    const base = `All matching (${options.matchedGroups.toLocaleString('en-US')})`;
     label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
   } else if (hiddenCount > 0) {
     const hiddenText =

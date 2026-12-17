@@ -1238,12 +1238,6 @@ export class ViewerShell {
         this.syncChrome();
       }
     });
-    this.root.addEventListener('change', (event) => {
-      const input = event.target as HTMLInputElement;
-      if (input.matches('[data-select-all]')) {
-        this.toggleAllListed();
-      }
-    });
   }
 
   private bindKeyboardShortcuts(): void {
@@ -1381,7 +1375,8 @@ export class ViewerShell {
     const rise = parseFloat(stage.style.getPropertyValue('--rise')) || 0;
     const float = stage.querySelector<HTMLElement>('.v-float')?.offsetHeight ?? 0;
     const side = stage.querySelector<HTMLElement>('.v-side-right');
-    const covered = side && !side.hidden ? side.offsetWidth : 0;
+    // Zero width covers both a closed card and one taken out of the layout with the controls.
+    const covered = side?.offsetWidth ? stage.clientWidth - side.offsetLeft : 0;
     return {
       left: 8,
       right: stage.clientWidth - covered - 8,
@@ -1620,30 +1615,28 @@ export class ViewerShell {
         <div class="v-panel v-panel-parts">
           <div class="v-panel-head">
             <h2 data-parts-heading></h2>
+            <button class="text-button" data-act="explorer-clear" hidden></button>
             <button class="icon-link" data-act="parts" data-parts-close>${icons.close(20)}</button>
           </div>
-          <div class="v-segmented" role="group" aria-label="Explorer mode" data-explorer-modes>
+          <div class="v-segmented" role="group" aria-label="Explorer mode" data-explorer-modes hidden>
             <button data-act="explorer-mode" data-id="systems">Systems</button>
             <button data-act="explorer-mode" data-id="teardown">Teardown</button>
             <button data-act="explorer-mode" data-id="parts">Parts</button>
           </div>
-          <p class="empty-note" data-explorer-unavailable hidden>Systems or teardown metadata is not available for this model.</p>
-          <div class="v-explorer-options" data-explorer-options>
-            <button class="v-tool" data-act="hardware" role="switch" aria-checked="true">Show hardware</button>
-            <button class="text-button" data-act="explorer-clear" hidden>Clear focus</button>
+          <div class="v-search-row">
+            <label class="v-search">
+              ${icons.search(18)}
+              <input type="search" data-search="1" aria-label="Search parts" />
+            </label>
+            <button class="v-switch" data-act="hardware" role="switch" aria-checked="true" title="Fasteners and seals" hidden>
+              <span>Hardware</span><span class="switch" aria-hidden="true"></span>
+            </button>
           </div>
-          <label class="v-search">
-            ${icons.search(18)}
-            <input type="search" data-search="1" aria-label="Search parts" />
-          </label>
           <div class="v-segmented" role="group" aria-label="Group parts by" data-legacy-levels>
             ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
           <div class="v-select-all" data-select-all-row hidden>
-            <label class="v-select-all-main">
-              <input type="checkbox" data-select-all="1" />
-              <span data-select-all-label></span>
-            </label>
+            <span class="v-select-all-label" data-select-all-label></span>
             <button class="icon-link" data-act="select-all" data-select-all-eye aria-label="Hide all"></button>
           </div>
           <div class="v-panel-scroll"><ul class="v-list"></ul></div>
@@ -1654,18 +1647,20 @@ export class ViewerShell {
 
     const legacy = this.explorerMode === 'parts';
     container.querySelector<HTMLElement>('[data-legacy-levels]')!.hidden = !legacy;
+    // Only the modes the model publishes are offered; with Parts alone there is nothing to switch.
+    const published: Record<ExplorerMode, boolean> = {
+      systems: this.hasCanonicalMembership(),
+      teardown: this.hasTeardownLayers(),
+      parts: true,
+    };
+    container.querySelector<HTMLElement>('[data-explorer-modes]')!.hidden = !published.systems && !published.teardown;
     container.querySelectorAll<HTMLButtonElement>('[data-act="explorer-mode"]').forEach(button => {
+      button.hidden = !published[button.dataset.id as ExplorerMode];
       button.setAttribute('aria-pressed', String(button.dataset.id === this.explorerMode));
-      button.disabled = button.dataset.id === 'systems' ? !this.hasCanonicalMembership()
-        : button.dataset.id === 'teardown' ? !this.hasTeardownLayers() : false;
-      button.title = button.disabled ? 'This model has no published metadata for this mode' : '';
     });
-    container.querySelector<HTMLElement>('[data-explorer-unavailable]')!.hidden = this.hasCanonicalMembership() && this.hasTeardownLayers();
     const hardware = container.querySelector<HTMLButtonElement>('[data-act="hardware"]')!;
-    hardware.disabled = !this.hasHardwareRoles();
+    hardware.hidden = !this.hasHardwareRoles();
     hardware.setAttribute('aria-checked', String(!this.hideHardware));
-    hardware.textContent = this.hideHardware ? 'Hardware hidden' : 'Show hardware';
-    hardware.title = hardware.disabled ? 'No hardware or seal roles recorded' : 'Toggle hardware and seals';
     const clear = container.querySelector<HTMLButtonElement>('[data-act="explorer-clear"]')!;
     clear.hidden = this.activeSystemId === null && this.activeTeardownLayer === null;
     clear.textContent = this.explorerMode === 'teardown' ? 'Reset layers' : 'Clear focus';
@@ -1704,13 +1699,10 @@ export class ViewerShell {
       level: this.listLevel,
     });
     const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
-    const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
     const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
     const selectAllEye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
     const allHidden = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
     selectAllRow.hidden = filteredGroups.length === 0;
-    selectAllBox.checked = selectAll.checked;
-    selectAllBox.indeterminate = selectAll.indeterminate;
     selectAllLabel.textContent = selectAll.label;
     selectAllEye.innerHTML = allHidden ? icons.eyeOff(20) : icons.eye(20);
     selectAllEye.setAttribute('aria-label', `${allHidden ? 'Show' : 'Hide'} ${selectAll.label}`);
@@ -1924,11 +1916,8 @@ export class ViewerShell {
       matchedGroups: listed.length,
       level: 'feature',
     });
-    const box = container.querySelector<HTMLInputElement>('[data-select-all]')!;
     const eye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
     const noneShown = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
-    box.checked = selectAll.checked;
-    box.indeterminate = selectAll.indeterminate;
     container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent = selectAll.label;
     eye.innerHTML = noneShown ? icons.eyeOff(20) : icons.eye(20);
     eye.setAttribute('aria-label', `${noneShown ? 'Show' : 'Hide'} ${selectAll.label}`);

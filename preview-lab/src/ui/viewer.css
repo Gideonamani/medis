@@ -475,8 +475,11 @@
   background: var(--border-strong);
 }
 
+/* On short screens (a browser's bars eat into a phone) the list still gets about three rows. */
 .v-panel-parts {
-  height: 52dvh;
+  height: max(52dvh, min(420px, 62dvh));
+  max-height: none;
+  padding-bottom: 0;
 }
 
 .v-panel-head {
@@ -488,7 +491,7 @@
 }
 
 .v-panel-head h2 {
-  margin: 0;
+  margin: 0 auto 0 0;
   min-width: 0;
   font-size: 18px;
   line-height: 24px;
@@ -504,6 +507,10 @@
   margin-bottom: 4px;
 }
 
+.v-segmented[hidden] {
+  display: none;
+}
+
 .v-panel-scroll {
   flex: 1;
   min-height: 0;
@@ -515,13 +522,40 @@
   margin: 0 calc(-1 * var(--gutter));
 }
 
-.v-search {
+/* The hardware switch sits beside the search, and drops below it where a side panel is narrow. */
+.v-search-row {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  margin-bottom: 4px;
+}
+
+.v-switch {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: var(--touch-min);
-  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v-switch[hidden] {
+  display: none;
+}
+
+.v-search {
+  display: flex;
+  flex: 1 1 150px;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
   padding: 0 12px;
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
@@ -536,6 +570,7 @@
   background: transparent;
   color: var(--text-primary);
   font-size: 16px;
+  text-overflow: ellipsis;
 }
 
 .v-search:focus-within {
@@ -554,28 +589,13 @@
   display: none;
 }
 
-.v-select-all-main {
+.v-select-all-label {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
   padding: 6px var(--gutter);
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
-  cursor: pointer;
-  user-select: none;
-}
-
-.v-select-all input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--accent-text);
-  cursor: pointer;
-  flex: none;
 }
 
 .v-list {
@@ -918,6 +938,10 @@
     display: none;
   }
 
+  .v-search {
+    flex-basis: 100px;
+  }
+
   /* The short panel scrolls as a whole, so a part's actions stay reachable. */
   .v-panel:not(.v-panel-parts) {
     height: auto;
@@ -948,15 +972,18 @@
     border-right: 1px solid var(--border);
   }
 
-  /* Floats over the right of the stage, so selecting a part does not move the model. */
+  /* A card over the right of the stage, as tall as its contents, so selecting a part does not
+     move the model. */
   .v-side-right {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    top: 8px;
+    right: 8px;
     z-index: 20;
     width: 300px;
-    border-left: 1px solid var(--border);
+    max-height: calc(100% - 16px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     user-select: text;
     -webkit-user-select: text;
   }
@@ -966,13 +993,23 @@
   }
 
   .v-stage:has(> .v-side-right:not([hidden])) .v-float {
-    right: 312px;
+    right: 320px;
   }
 
   .v-side .v-panel {
     height: 100%;
     max-height: none;
     padding-inline: 16px;
+  }
+
+  /* The card takes its contents' height, and scrolls them once it reaches the stage's. */
+  .v-side-right .v-panel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .v-side-right .v-panel-scroll {
+    flex: 0 1 auto;
   }
 
   .v-side .v-panel-parts .v-panel-scroll,
@@ -990,7 +1027,7 @@
     padding-inline: 16px;
   }
 
-  .v-side .v-select-all-main {
+  .v-side .v-select-all-label {
     padding-inline: 16px;
   }
 
@@ -1020,12 +1057,16 @@
     padding: 8px 16px 16px;
   }
 
+  /* Holds any number of motions: they wrap, the scrubber drops below them, and past three
+     rows (two in a short window) the chooser scrolls. */
   .v-motion {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    column-gap: 12px;
     width: 100%;
-    max-width: 680px;
+    max-width: 880px;
     padding: 4px 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -1033,12 +1074,21 @@
   }
 
   .v-motion .v-segmented {
-    flex: none;
+    flex: 0 1 auto;
+    justify-content: center;
+    min-width: 0;
+    max-height: clamp(96px, 16dvh, 136px);
+    padding: 4px;
+    overflow-y: auto;
     border: 0;
   }
 
+  .v-motion .v-segmented button {
+    flex: 0 0 auto;
+  }
+
   .v-scrub {
-    flex: 1;
+    flex: 1 1 200px;
     margin: 0;
   }
 
@@ -1063,16 +1113,6 @@
 }
 
 /* Explorer mode controls share the viewer's compact, touch-sized styles. */
-.v-explorer-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex: none;
-  margin: 0 0 8px;
-}
-.v-explorer-options [hidden],
-.v-panel [data-legacy-levels][hidden] { display: none; }
 .v-explorer-tier {
   background: var(--surface-subtle);
   border-bottom: 1px solid var(--border);
