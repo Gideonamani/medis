@@ -1,51 +1,5 @@
 import type { IpcFigureItem, IpcFigureV1 } from '../types/ipc.ts';
-import type { AnimationClipInfo } from '../types/registry.ts';
 import type { SelectionLevel } from '../types/scene-state.ts';
-
-export type MotionRole = string;
-
-export interface Motion {
-  role: MotionRole;
-  label: string;
-  clip: string;
-  reversed: boolean;
-}
-
-const MOTION_LABELS: Array<[MotionRole, string]> = [
-  ['operating', 'Operating'],
-  ['exploded', 'Exploded'],
-  ['reassembly', 'Reassembly'],
-];
-
-/** The motions a model really has. A reassembly may be another clip played backwards. */
-export function motionsFor(animations: readonly AnimationClipInfo[]): Motion[] {
-  const basic = MOTION_LABELS.flatMap(([role, label]) => {
-    const clip = animations.find((a) => a.role === role);
-    return clip
-      ? [{ role, label, clip: clip.reverseOf ?? clip.name, reversed: Boolean(clip.reverseOf) }]
-      : [];
-  });
-  const flows: Record<string, string> = {
-    'airflow-induction': 'Induction airflow', 'exhaust-flow': 'Exhaust flow',
-    'airflow-four-stroke': 'Four-stroke gas exchange', 'valve-train': 'Valve train',
-    'fuel-flow': 'Fuel flow', 'oil-flow': 'Oil flow', 'ignition-and-spark': 'Ignition and spark',
-    'electrical-system': 'Starting and charging (legacy)', 'starting-system': 'Starting',
-    'electrical-charging': 'Charging', 'cooling-airflow': 'Cooling airflow',
-  };
-  return [...basic, ...animations.filter(a => a.role === 'other' && Object.hasOwn(flows, a.name))
-    .map(a => ({ role: a.name, label: flows[a.name], clip: a.name, reversed: false }))];
-}
-
-/** Scrubber position (0–1) for a clip time, and back. Reversed clips run from their end. */
-export function clipProgress(time: number, duration: number, reversed: boolean): number {
-  if (duration <= 0) return 0;
-  const progress = Math.min(1, Math.max(0, time / duration));
-  return reversed ? 1 - progress : progress;
-}
-
-export function clipTime(progress: number, duration: number, reversed: boolean): number {
-  return (reversed ? 1 - progress : progress) * duration;
-}
 
 /** One line saying what is currently hidden. */
 export function visibilityLabel(state: {

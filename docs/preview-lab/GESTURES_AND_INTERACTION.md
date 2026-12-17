@@ -19,7 +19,7 @@
 | **Isolate component** | `I` key | Isolate button | Context menu & Inspector Isolate action |
 | **Clear selection** | `Escape` / click empty space | Tap empty space | Close button on Mobile bottom sheet |
 
-A tap on empty space does one thing: it clears the selection, else closes the motion picker, else
+A tap on empty space does one thing: it clears the selection, else closes the motions list, else
 hides or shows the controls. An open Parts list or section panel keeps the controls in place.
 The parts-catalogue viewer keeps its own triple tap (back to the print view).
 

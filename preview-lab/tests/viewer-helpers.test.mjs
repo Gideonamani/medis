@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  clipProgress,
-  clipTime,
   findCatalogueItem,
-  motionsFor,
   selectAllState,
   selectionLevelLabels,
   visibilityLabel,
 } from '../src/ui/viewer-helpers.ts';
+import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor } from '../src/ui/motions.ts';
 
 const same = (id) => id;
 const row = (id, glbNodeIds, modeled = true) => ({ id, glbNodeIds, modeled });
@@ -200,4 +198,38 @@ test('canonical flows are discoverable without exposing unrelated diagnostic cli
   const list = motionsFor(['starting-system', 'electrical-charging', 'cooling-airflow', 'debug'].map(name =>
     ({ name, role: 'other', durationSec: 8 })));
   assert.deepEqual(list.map(m => m.clip), ['starting-system', 'electrical-charging', 'cooling-airflow']);
+});
+
+test('the motions list groups whole-engine motions, then flows by system tier', () => {
+  const motions = motionsFor([
+    { name: 'operating-cycle', role: 'operating', durationSec: 8 },
+    ...['starting-system', 'electrical-charging', 'cooling-airflow', 'oil-flow'].map(name =>
+      ({ name, role: 'other', durationSec: 8 })),
+  ]);
+  const read = (groups) => groups.map(g => [g.label, g.motions.map(m => m.label)]);
+  assert.deepEqual(read(groupMotions(motions)), [
+    ['Whole engine', ['Operating']],
+    ['Air, fuel & thermal', ['Oil flow', 'Cooling airflow']],
+    ['Electrical, control & safety', ['Starting', 'Charging']],
+  ]);
+  // The study's own system wins over the one the clip's name suggests; an unknown one is ignored.
+  const moved = groupMotions(motions, new Map([['oil-flow', 'power_section'], ['cooling-airflow', 'nonsense']]));
+  assert.deepEqual(read(moved)[1], ['Core & propulsion', ['Oil flow']]);
+  assert.deepEqual(read(moved)[2], ['Air, fuel & thermal', ['Cooling airflow']]);
+  assert.deepEqual(groupMotions([]), []);
+});
+
+test('the motions list counts stages for system flows only, and escapes names', () => {
+  const html = motionListMarkup(
+    [{ label: 'A & B', motions: [
+      { role: 'exploded', label: 'Exploded', clip: 'exploded', reversed: false },
+      { role: 'cooling-airflow', label: 'Cooling <airflow>', clip: 'cooling-airflow', reversed: false },
+    ] }],
+    new Map([['exploded', 12], ['cooling-airflow', 5]]),
+  );
+  assert.match(html, /data-act="motion" data-id="exploded"/);
+  assert.match(html, /5 stages/);
+  assert.doesNotMatch(html, /12 stages/);
+  assert.match(html, /Cooling &lt;airflow&gt;/);
+  assert.match(html, /A &amp; B/);
 });
