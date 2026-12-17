@@ -4,7 +4,10 @@
 Bakes two real glTF animation clips into the reopened 554-solid GLB:
   1. `operating-cycle` (8.0 s, 720° 4-stroke cycle):
        - Crankshaft + 149T starter ring gear: 720° continuous rotation
-       - Camshaft + 30T cam gear: 360° half-speed rotation about camshaft axis
+       - Camshaft + 30T cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
+       - 8x valve trains driven by the cam lobes (scripts/valvetrain_motion.py): hydraulic tappets
+         slide on their lobes, pushrods follow the tappet sockets, rockers turn on their shafts and
+         the valves (with retainers, keepers and rotator caps) open by the rocker travel
        - 4x Pistons: exact slider-crank reciprocation (stroke = 98.425 mm)
        - 4x Connecting rods: exact crankpin orbit + wrist-pin angular swing
        - ALX-8403 pulley, 12-blade fan & rotor shaft: belt-driven rotation
@@ -39,6 +42,7 @@ from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.spec import S as S_B1A
 from engines.lycoming_o320_d2j import interfaces as I_D2J
 from export_web import MIB, load_budget, optimize, summary as opt_summary
+import valvetrain_motion as VM
 
 REST_CRANK_DEG = 30.0
 OP_DURATION = 8.0
@@ -416,24 +420,6 @@ def _canonical_part_id(raw_name: str) -> str:
     return raw_name
 
 
-# Lycoming 4-cylinder firing order 1-3-2-4: firing TDC crank angles (deg)
-_FIRING_CRANK_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}
-_VALVE_MAX_LIFT_M = 0.0102  # 10.2 mm (0.402 in) parallel-valve Lycoming lift
-
-
-def _valve_lift_m(otto_deg: float, kind: str) -> float:
-    """Smooth raised-cosine valve lift (metres) with 20 deg overlap around 0 deg Otto and 0.0 mm at 360 deg firing TDC."""
-    if kind == "intake":
-        # Open 700..230 deg Otto (duration 250 deg, peak at 105 deg in intake stroke, 1.24 mm at 0 deg overlap TDC)
-        span = (otto_deg - 700.0) % 720.0
-    else:
-        # Open 490..20 deg Otto (duration 250 deg, peak at 615 deg in exhaust stroke, 1.24 mm at 0 deg overlap TDC)
-        span = (otto_deg - 490.0) % 720.0
-    if 0.0 < span < 250.0:
-        return _VALVE_MAX_LIFT_M * 0.5 * (1.0 - math.cos(2.0 * math.pi * (span / 250.0)))
-    return 0.0
-
-
 def _merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
     """Merge per-face OpenCASCADE primitives in each mesh into one unified indexed primitive.
 
@@ -557,6 +543,31 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
     def _to_gltf_r(r_eng: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
         return _qmul(q_root, r_eng)
 
+    # Valve trains: the CAD builds the camshaft and tappets at the rest angle but the rockers, pushrods and
+    # valves of every cylinder in their base-circle pose. Pose them at the rest angle too, so the assembled
+    # model and the exploded clip start from a consistent valve train, and keep the CAD pose: every
+    # operating keyframe is a rigid motion from it (scripts/valvetrain_motion.py).
+    valve_chain: dict[int, tuple[tuple[str, int, str], tuple[float, float, float], tuple[float, float, float, float]]] = {}
+    for old_idx, node in enumerate(nodes):
+        if "mesh" not in node:
+            continue
+        center_mm = None
+        if VM.node_center_needed(node["name"]):
+            lo, hi = _node_world_bbox_m(doc, node)
+            center_mm = tuple(500.0 * (lo[i] + hi[i]) for i in range(3))
+        role = VM.classify(node["name"], center_mm)
+        if role is None:
+            continue
+        t_cad = tuple(node.get("translation", [0.0, 0.0, 0.0]))
+        r_cad = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        t_rest, r_rest = VM.node_motion(*role, REST_CRANK_DEG).node(t_cad, r_cad)
+        node["translation"] = list(t_rest)
+        node["rotation"] = list(r_rest)
+        valve_chain[old_idx] = (role, t_cad, r_cad)
+    chain_counts = {r: sum(1 for (role, _, _) in valve_chain.values() if role[0] == r) for r in VM.ROLES}
+    if any(v == 0 for v in chain_counts.values()):
+        raise ValueError(f"valve-train parts missing from the GLB: {chain_counts}")
+
     # Compute Option A explode offsets in engine Z-up coords BEFORE recentering/flattening.
     offsets = compute_option_a_offsets(doc)
 
@@ -617,14 +628,28 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
                 op_tracks.append((new_idx, "translation", op_times, trans))
             continue
 
-        # Camshaft, 30T Cam Gear, gear bolts & tach shaft: pure half-speed rotation about cam_pivot
+        # Valve trains: tappets, pushrods, rockers and valves, driven by the cam lobes.
+        if old_idx in valve_chain:
+            role, t_cad, r_cad = valve_chain[old_idx]
+            rots, trans = [], []
+            for cd in crank_degs:
+                t, r = VM.node_motion(*role, cd).node(t_cad, r_cad)
+                trans.extend(_to_gltf_t(t))
+                rots.extend(_to_gltf_r(r))
+            op_tracks.append((new_idx, "translation", op_times, trans))
+            if role[0] in ("pushrod", "rocker"):
+                op_tracks.append((new_idx, "rotation", op_times, rots))
+            continue
+
+        # Camshaft, 30T Cam Gear, gear bolts & tach shaft: half-speed rotation about cam_pivot, in the crank's
+        # direction (crank -> idler -> cam gear), as camshaft.cam_rotation_deg builds the lobes.
         if low.startswith("valvetrain__") and any(
             k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")
         ):
             _recenter_node_mesh_to_pivot(doc, binary, old_idx, cam_pivot)
             rots = []
             for cd in crank_degs:
-                deg = -I_B1A.CRANK_ROTATION_SIGN * 0.5 * (cd - REST_CRANK_DEG)
+                deg = VM.cam_rotation_deg(cd) - VM.cam_rotation_deg(REST_CRANK_DEG)
                 q = _q_axis_x(deg)
                 rots.extend(_to_gltf_r(_qmul(q, r0)))
             op_tracks.append((new_idx, "rotation", op_times, rots))
@@ -646,7 +671,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
             op_tracks.append((new_idx, "rotation", op_times, rots))
             continue
 
-        # Pistons, Connecting Rods, and Intake/Exhaust Valves (Cylinders 1..4)
+        # Pistons and Connecting Rods (Cylinders 1..4)
         for cyl_no in (1, 2, 3, 4):
             if low.startswith(f"pistonrod_cyl{cyl_no}__piston"):
                 _, _, wy0, _ = rest_state[cyl_no]
@@ -672,30 +697,6 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
                     rots.extend(r)
                     trans.extend(t)
                 op_tracks.append((new_idx, "rotation", op_times, rots))
-                op_tracks.append((new_idx, "translation", op_times, trans))
-                break
-            if low.startswith(f"cylinder_{cyl_no}__intake_") and any(
-                k in low for k in ("valve_", "upper_retainer", "keeper_")
-            ):
-                st = I_B1A.CYLINDERS[cyl_no]
-                f_deg = _FIRING_CRANK_DEG[cyl_no]
-                trans = []
-                for cd in crank_degs:
-                    otto = (cd - f_deg + 360.0) % 720.0
-                    lift = _valve_lift_m(otto, "intake")
-                    trans.extend(_to_gltf_t((t0[0], t0[1] - st.bank_sign * lift, t0[2])))
-                op_tracks.append((new_idx, "translation", op_times, trans))
-                break
-            if low.startswith(f"cylinder_{cyl_no}__exhaust_") and any(
-                k in low for k in ("valve_", "upper_retainer", "keeper_", "rotator_cap")
-            ):
-                st = I_B1A.CYLINDERS[cyl_no]
-                f_deg = _FIRING_CRANK_DEG[cyl_no]
-                trans = []
-                for cd in crank_degs:
-                    otto = (cd - f_deg + 360.0) % 720.0
-                    lift = _valve_lift_m(otto, "exhaust")
-                    trans.extend(_to_gltf_t((t0[0], t0[1] - st.bank_sign * lift, t0[2])))
                 op_tracks.append((new_idx, "translation", op_times, trans))
                 break
 
@@ -842,6 +843,16 @@ def _human_label(name: str) -> str:
     return name.replace("__", " · ").replace("_", " ")
 
 
+def _is_cylinder_valve_train(pid: str) -> bool:
+    """A cylinder's rocker shaft, rockers, pushrods or valve hardware (shown in the operating display)."""
+    for n in (1, 2, 3, 4):
+        pref = f"Cylinder {n} · "
+        if pid.startswith(pref):
+            rest = pid[len(pref):]
+            return rest.startswith("rocker_shaft") or VM.classify(f"Cylinder_{n}__{rest}") is not None
+    return False
+
+
 def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None) -> dict:
     groups = [
         {"id": "crankcase", "label": "Crankcase and crankshaft"},
@@ -873,6 +884,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
         low = pid.lower()
         if (
             low.startswith(("crankshaft", "valvetrain__", "pistonrod_", "starterring__", "cyl-"))
+            or _is_cylinder_valve_train(pid)
             or low in (
                 "c172p_28v_alternator_v_belt_pulley_study",
                 "c172p_28v_alternator_external_cooling_fan",
@@ -894,7 +906,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
             f"assembly gates ({len(part_names)} solids, photo-derived 9-solid Electro MZ-6222 starter, "
             f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
             f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
-            f"8 intake/exhaust valves (1-3-2-4 firing order), starter ring gear and alternator drive; "
+            f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
+            f"starter ring gear and alternator drive; "
             f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
             f"reassembly played in reverse from the same clip."
         ),
@@ -912,7 +925,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     {
                         "progress": 0,
                         "label": "Four-stroke engine operation",
-                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, 8 valves, half-speed camshaft, starter ring gear and belt-driven alternator.",
+                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, starter ring gear and belt-driven alternator.",
                     }
                 ],
                 "display": {

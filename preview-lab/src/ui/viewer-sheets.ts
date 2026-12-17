@@ -45,6 +45,7 @@ export function openViewSheet(options: {
   floor: boolean;
   focus: boolean;
   selectionDetails: boolean;
+  tapToggle: boolean;
   hardwareVisible: boolean;
   canFilterHardware: boolean;
   onHardware: (on: boolean) => void;
@@ -61,6 +62,7 @@ export function openViewSheet(options: {
   onFloor: (on: boolean) => void;
   onFocus: (on: boolean) => void;
   onSelectionDetails: (on: boolean) => void;
+  onTapToggle: (on: boolean) => void;
 }): void {
   const { body, close } = openSheet('View');
   const canToggleIsolate = options.canIsolate || options.isolated;
@@ -74,6 +76,12 @@ export function openViewSheet(options: {
       ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
       ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
       ${toggle('details', 'Selection details', 'Show the part card when you tap a part', options.selectionDetails)}
+      ${toggle(
+        'tap-toggle',
+        'Tap empty space to toggle controls',
+        'Turn off during classroom presentations so stray taps leave the controls as they are',
+        options.tapToggle
+      )}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
       ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
@@ -110,6 +118,7 @@ export function openViewSheet(options: {
     else if (action === 'focus') options.onFocus(!checked);
     else if (action === 'hardware') options.onHardware(!checked);
     else if (action === 'details') options.onSelectionDetails(!checked);
+    else if (action === 'tap-toggle') options.onTapToggle(!checked);
   });
 }
 

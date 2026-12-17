@@ -4,6 +4,7 @@ Every layout's intake and exhaust arm is a valid solid of its full volume. With 
 north pole sat exactly on a web vertex: the fuse dropped ~230 mm³ of every arm, and the O-320 clearance-review exhaust
 arm (`Cylinder_n__rocker_2`) came out invalid. The volumes below are the arm built with the sphere in any other
 orientation (or nudged by 0.001 mm), so a drop back to the old values means the degenerate contact is back.
+The clearance-review arms also carry the 32° pushrod cup flare (issue #153), which takes ~87.5 mm³ off each.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
 EXPECTED = {
     "BASELINE_ROCKER_BOX": (3558.0, 3584.0),
     "RAISED_ROCKER_BOX": (3346.2, 3371.6),
-    "CLEARANCE_REVIEW_ROCKER_BOX": (3346.9, 3372.3),
+    "CLEARANCE_REVIEW_ROCKER_BOX": (3259.4, 3284.8),
 }
 
 
