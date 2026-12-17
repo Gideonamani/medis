@@ -3,6 +3,7 @@
 Designed in FigCraft on 17 December 2026, **not coded yet**. Where this differs from the text of issue #174, this is newer.
 Screen numbers below are the images in the [Drive folder](https://drive.google.com/drive/folders/1Wqsg7r3bcj7c_RletXDUq2WN0LpG4rud),
 listed with their IDs and SHA-256 hashes in [explore_viewer_ui_renders.json](explore_viewer_ui_renders.json).
+The FigCraft design file is in the same folder and is recorded there too.
 
 **The rule:** the 3D model comes first. Controls are compact, nothing covers the model more than it has to, and nothing is shown twice.
 
