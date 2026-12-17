@@ -1076,3 +1076,7 @@
 .v-shared-interface { margin-bottom: 12px; }
 .v-shared-interface p { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; }
 .v-row-main:disabled { color: var(--text-muted); cursor: default; }
+
+/* System clips extend the motion chooser without overflowing narrow screens. */
+.v-motion-options { flex-wrap: wrap; }
+.v-motion-options button { min-width: max-content; }

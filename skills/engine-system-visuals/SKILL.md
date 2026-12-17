@@ -107,10 +107,41 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - Every visual overlay mesh has `extras.motion_helper == <clip_id>` (excluded from picking, shown only when its clip is active).
    - Every system clip defines `display: { ghostPartIds, allowAssembled: true }` and 3–5 clickable `stages`.
    - Cycle-synchronized clips (`operating-cycle`, `airflow-induction`, `exhaust-flow`, `airflow-four-stroke`, `valve-train`, `ignition-and-spark`) declare `degrees: 720` and reuse the `operating-cycle` crank/piston/valve keyframe accessors (zero duplicate buffer bloat).
-   - Export `contract.systems` (and embed in `scene.extras.study.systems`) listing `id`, `label`, `motionId`, `description`, `fluidColors`, `componentIds`, and `contextGhostIds`.
+   - Export `contract.systems` (and embed in `scene.extras.study.systems`) listing `id`, `label`, `motionId`, `systemId` (canonical registry ID), `description`, `fluidColors`, `componentIds`, and `contextGhostIds`. Treat clip identity and engineering taxonomy as separate namespaces.
    - Optimize via `tools/web-export/optimize_model.mjs` and verify decoded (`<= 40 MiB`) and gzip (`<= 16 MiB`) budgets in `releases/web-budget.json`.
 2. **Automated Verification**:
    - `python3 scripts/verify_4212_export.py <model.glb> <model-motion.json>` → `errors: []`.
    - `node tools/web-export/inspect_motion.mjs <model.glb>` confirms real motion on every clip and satisfies `releases/completeness.json`.
 3. **Mandatory Reopened-GLB Visual Inspection**:
    - Render every system clip from the **reopened final `.glb`** in WebGL with `4212PistonEngine`'s X-Ray ghosting and `motion_helper` rules — including close-up views of cylinder ports, harness clamps, and fuel/oil junctions — and visually verify smooth curves, exact hardware tracking, and zero unnatural crossings before release.
+
+
+## Stage 6 — Editorial visual explanation (Phase 4)
+
+Educational cutaway illustration references: [DK, *The Way Things Work*](https://dk.com/products/9780241569764-the-way-things-work)
+and [DK, *How Everything Works*](https://dk.com/products/how-everything-works). Use their
+general approach of revealing the internal mechanism through large, readable
+illustrations and compact explanatory labels; do not reproduce their artwork or layout.
+
+- Begin with the whole assembly and a consistent reference orientation; expose the
+  relevant assembly rather than flattening every part into a technical drawing.
+- One question, one flow layer: starting current (purple) is not torque (cyan);
+  charging output (gold) is not ignition or mechanical drive. Separate the clips.
+- Use concise source → transformation → destination stages. Keep callout text
+  outside the primary flow area, with short leader lines and a color legend
+  using words as well as color. Directional arrows are essential on moving fluid.
+- For C172P cooling, use cyan upstream and amber downstream to indicate qualitative
+  heat pickup. Never imply a measured temperature, pressure, flow rate, or CFD result.
+  The fin and 8406R core CAD envelopes simplify internal passages: show direction
+  cues on the entry and discharge faces, not ribbons penetrating solid proxies.
+  Do not confuse the cooling nose inlets with the carburetor filter. Observe the
+  modeled lower exit lip rather than inventing a separate louver mechanism.
+- The canonical cooling draft uses open-volume directional cues (not verified
+  streamlines); confirm actual airway clearance and full-context geometry on the
+  reopened installed GLB before release. Missing hardware fails the bake.
+- Preview Lab shows helper meshes only for their owning animation; they never
+  enter the engineering part list or pick targets. Legacy clip IDs remain readable.
+- Review at full assembly, localized close-up, mobile width and multiple clip
+  times (including the loop seam). A software render of the synthetic regression
+  fixture is useful to review the graphic language and motion channels but is
+  not a substitute for the reopened real CAD model.

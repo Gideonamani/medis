@@ -5,9 +5,9 @@ Implements the protocol in ``skills/engine-system-visuals/SKILL.md``:
     CAD centerlines from ``io320_system_plumbing.py`` (or clean fallback splines).
   - Enforces smoothness (``max_turn_deg``) and port separation (intake vs. exhaust)
     before baking.
-  - Produces 8 vivid system clips (``airflow-induction``, ``exhaust-flow``,
+  - Produces canonical system clips (``airflow-induction``, ``exhaust-flow``,
     ``airflow-four-stroke``, ``valve-train``, ``fuel-flow``, ``oil-flow``,
-    ``ignition-and-spark``, ``electrical-system``) with per-clip X-Ray ``display``,
+    ``ignition-and-spark``, ``starting-system``, ``electrical-charging``) with per-clip X-Ray ``display``,
     interactive ``stages``, ``extras.motion_helper`` tagging, and ``systems`` metadata.
 """
 
@@ -17,6 +17,17 @@ import itertools
 import math
 
 DURATION = 8.0
+
+# Clip IDs are playback identities, not engineering system IDs. The combined
+# gas-exchange clip is a power-section teaching view spanning three systems.
+FLOW_SYSTEM_IDS = {
+    "airflow-induction": "induction", "exhaust-flow": "exhaust",
+    "airflow-four-stroke": "power_section", "valve-train": "valve_mechanism",
+    "fuel-flow": "fuel_metering", "oil-flow": "lubrication",
+    "ignition-and-spark": "ignition", "starting-system": "starting",
+    "electrical-charging": "electrical", "cooling-airflow": "cooling",
+}
+
 
 # Lycoming four-cylinder firing order 1-3-2-4.
 # At crank angle 0 deg (t = 0), Cylinder 1 is at firing TDC (360 deg Otto).
@@ -49,6 +60,8 @@ FLUID_STYLES = {
     "elec_charge_pulse": ([1.00, 0.88, 0.25, 0.96], True),
     "mech_belt_ribbon": ([0.20, 0.78, 0.98, 0.34], True),
     "mech_belt_pulse": ([0.36, 0.90, 1.00, 0.95], True),
+    "cooling_warm_ribbon": ([1.00, 0.56, 0.18, 0.28], True),
+    "cooling_warm_pulse": ([1.00, 0.65, 0.24, 0.95], True),
 }
 
 
@@ -641,7 +654,7 @@ class SystemFlowBuilder:
             )
 
     def build_all(self, injected, operating_tracks=None):
-        """Bake all 8 system clips + validate curve smoothness & port separation."""
+        """Bake canonical system clips + validate curve smoothness & port separation."""
         op_tracks = list(operating_tracks) if operating_tracks else []
         self._build_airflow_induction(injected, op_tracks)
         self._build_exhaust_flow(op_tracks)
@@ -650,7 +663,8 @@ class SystemFlowBuilder:
         self._build_fuel_flow(injected)
         self._build_oil_flow(injected)
         self._build_ignition_and_spark(injected, op_tracks)
-        self._build_electrical_system(op_tracks)
+        self.build_starting_and_charging(op_tracks)
+        self.finalize_systems()
         self.validate_flow_quality()
 
     def validate_flow_quality(self):
@@ -1182,99 +1196,184 @@ class SystemFlowBuilder:
             "contextGhostIds": ghost,
         })
 
-    def _build_electrical_system(self, op_tracks):
-        """Partial engine-mounted electrical section: starter cranking, mechanical V-belt drive, generator charging & magneto P-leads."""
-        clip_id = "electrical-system"
-        tracks = list(op_tracks)
+    def finalize_systems(self):
+        """Validate a canonical system key on every flow spec and matching motion."""
+        from core.systems import SYSTEM_IDS
 
-        # Stage 1 (0..3.6 s): Starting / Cranking — external battery feed -> MZ-6222 starter -> pinion -> ring gear
-        if "MZ_6222_terminal_envelope" in self.bake.names and "MZ_6222_motor_envelope" in self.bake.names:
-            term = self.bake.center("MZ_6222_terminal_envelope")
-            motor = self.bake.center("MZ_6222_motor_envelope")
-            pinion = self.bake.center("MZ_6222_retracted_pinion_envelope")
-            ring = self.bake.center("72566_149_tooth_visual_ring")
-            ring_engage = (ring[0], pinion[1], pinion[2] * 0.45)
-            feed_in = _add(term, (-0.09, -0.02, 0.0))
-            self.add_stream(
-                tracks, "Starter cranking power", "elec_starter_pulse", clip_id,
-                [feed_in, term, motor, pinion, ring_engage],
-                count=4, t_start=0.0, t_end=3.6, size=0.0086,
-                ribbon_style="elec_starter_ribbon", ribbon_radius=0.0040,
-            )
+        motions = {motion["id"]: motion for motion in self.bake.motions}
+        for spec in self.systems:
+            system_id = FLOW_SYSTEM_IDS[spec["id"]]
+            if system_id not in SYSTEM_IDS:
+                raise ValueError(f"Unregistered flow system: {system_id}")
+            spec["systemId"] = system_id
+            motions[spec["motionId"]]["systemId"] = system_id
+            if spec["id"] == "airflow-four-stroke":
+                spec["relatedSystemIds"] = ["induction", "exhaust"]
 
-        # Stage 2 (3.6..8.0 s): Running — Mechanical V-belt loop (cyan) + Electrical charging output (gold)
-        if "Delco_1101915_v_belt_pulley_study" in self.bake.names and "Delco_1101915_field_frame" in self.bake.names:
-            pulley = self.bake.center("Delco_1101915_v_belt_pulley_study")
-            belt_x = pulley[0]
-            # Crank pulley sits on X axis at (belt_x, 0, 0), radius ~0.088 m; generator pulley radius ~0.036 m
-            r_c, r_g = 0.088, 0.036
-            dy, dz = pulley[1], pulley[2]
-            dist = math.hypot(dy, dz) or 1.0
-            ux, uz = dy / dist, dz / dist
-            py, pz = -uz, ux  # perpendicular in YZ plane (glTF Y, Z)
-            # Upper/lower tangent runs along the actual V-belt envelope
-            belt_pts = [
-                (belt_x, r_c * py, r_c * pz),
-                (belt_x, pulley[1] + r_g * py, pulley[2] + r_g * pz),
-                (belt_x, pulley[1] + r_g * ux, pulley[2] + r_g * uz),
-                (belt_x, pulley[1] - r_g * py, pulley[2] - r_g * pz),
-                (belt_x, -r_c * py, -r_c * pz),
-            ]
-            self.add_stream(
-                tracks, "Mechanical V-belt drive", "mech_belt_pulse", clip_id,
-                belt_pts, count=4, t_start=3.6, t_end=8.0, size=0.0078,
-                ribbon_style="mech_belt_ribbon", ribbon_radius=0.0034,
-            )
+    def _first(self, *names):
+        return next((name for name in names if name in self.bake.names), None)
 
-            gen_body = self.bake.center("Delco_1101915_field_frame")
-            gen_term = (
-                self.bake.center("Delco_1101915_barrel_terminal_1_stud")
-                if "Delco_1101915_barrel_terminal_1_stud" in self.bake.names
-                else _add(gen_body, (-0.04, 0.04, 0.0))
-            )
-            bus_out = _add(gen_term, (-0.10, 0.03, 0.0))
-            # Pure electrical charging current leaves the generator armature through the barrel terminal to the bus
-            self.add_stream(
-                tracks, "Generator charging current", "elec_charge_pulse", clip_id,
-                [gen_body, gen_term, bus_out],
-                count=3, t_start=3.6, t_end=8.0, size=0.0086,
-                ribbon_style="elec_charge_ribbon", ribbon_radius=0.0040,
-            )
-
-        # Magneto P-lead terminals (grounded to shut down; magnetos are self-excited)
-        for idx in (1, 2):
-            p_lead = f"magneto_{idx}_4373_p_lead_terminal"
-            if p_lead in self.bake.names:
-                pt = self.bake.center(p_lead)
-                self.add_chamber_glow(tracks, f"Magneto {idx} P-lead", "voltage_pulse", clip_id,
-                                      pt, 0.0, DURATION, 0.011)
-
-        associated = set(self._parts_in_groups("starter-charging"))
-        associated.update(self._parts_matching(lambda n: (
-            "p_lead_terminal" in n or "4373_main_frame" in n or "crankshaft_forging" in n
-        )))
+    def _system_clip(self, clip_id, label, tracks, associated, stages, colors, description):
+        if not tracks:
+            return
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 5, "label": "Starting / Cranking",
-             "note": "Partial engine section (airframe battery & solenoid omitted): starter terminal energizes MZ-6222 motor to crank the 149-tooth ring gear."},
-            {"progress": 55, "label": "V-Belt Drive & Charging Output",
-             "note": "Crank pulley mechanically drives the V-belt (cyan) to spin the Delco 1101915 generator, sending charging current (gold) out the barrel terminal."},
-            {"progress": 88, "label": "Self-excited magneto P-leads",
-             "note": "Dual Slick 4373 magnetos generate their own ignition power independent of the aircraft battery; P-leads ground the primaries to shut down."},
-        ]
-        self.bake.clip(clip_id, "Electrical system (partial: starting & charging)", tracks,
-                       loop=True, stages=stages, display=display)
-        self.systems.append({
-            "id": clip_id,
-            "label": "Electrical · Starting & Charging (Partial)",
-            "motionId": clip_id,
-            "description": "Engine-mounted electrical section: MZ-6222 starter & 72566 ring gear (purple cranking), V-belt mechanical drive (cyan), Delco 1101915 generator charging output (gold), and self-excited magneto P-leads. Airframe battery, solenoid, regulator and bus are omitted.",
-            "fluidColors": {
-                "starter_cranking": "#a855f7",
-                "mechanical_belt": "#38bdf8",
-                "generator_charging": "#facc15",
-                "magneto_p_lead": "#60a5fa",
-            },
-            "componentIds": keep,
-            "contextGhostIds": ghost,
-        })
+        self.bake.clip(clip_id, label, tracks, loop=True, stages=stages, display=display)
+        self.systems.append({"id": clip_id, "label": label, "motionId": clip_id,
+                             "description": description, "fluidColors": colors,
+                             "componentIds": keep, "contextGhostIds": ghost})
+
+    def build_starting_and_charging(self, op_tracks=()):
+        """Separate current from torque. No invented airframe cable or engaged pinion."""
+        starter = self._first("MZ_6222_terminal_envelope", "MZ_6222_terminal_post")
+        motor = self._first("MZ_6222_motor_envelope", "MZ_6222_motor_can")
+        pinion = self._first("MZ_6222_retracted_pinion_envelope", "MZ_6222_sliding_pinion_study")
+        ring = self._first("72566_149_tooth_visual_ring", "StarterRing__72566_149_tooth_visual_ring")
+        if starter and motor and pinion and ring:
+            clip = "starting-system"
+            tracks = []
+            term, body, pin, ring_center = map(self.bake.center, (starter, motor, pinion, ring))
+            # Terminal current cue stops at the motor; the separate cyan cue is
+            # torque transfer, not current through the pinion or ring teeth.
+            self.add_stream(tracks, "Starter terminal to motor (symbolic)", "elec_starter_pulse", clip,
+                            [term, body], count=3, t_start=0.01, t_end=3.4, size=0.010)
+            self.add_chamber_glow(tracks, "Pinion drive cue", "mech_belt_pulse", clip, pin, 2.5, 5.5, 0.018)
+            # A tooth engagement is not modeled. Anchor the cue near the pinion
+            # radius instead of drawing a line through the ring's center.
+            rim = (ring_center[0], pin[1], pin[2])
+            self.add_chamber_glow(tracks, "Ring torque cue", "mech_belt_pulse", clip, rim, 4.0, 7.8, 0.018)
+            associated = self._parts_matching(lambda n: n.startswith("MZ_6222") or
+                "StarterRing" in n or "72566_" in n or "74414_support" in n or "crankshaft_forging" in n
+                or "starter_contactor" in n.lower() or "starter_cable" in n.lower())
+            self._system_clip(clip, "Starting system", tracks, associated, [
+                {"progress": 10, "label": "Starter supply", "note": "Purple cue marks the motor terminal. Upstream battery switching and cable path are not animated."},
+                {"progress": 43, "label": "Pinion drive", "note": "Cyan denotes mechanical torque, not electrical current. Engagement travel is not simulated."},
+                {"progress": 75, "label": "Crankshaft torque", "note": "The pinion drives the ring during starting; cue is illustrative, not a meshing animation."},
+            ], {"starter_current": "#a855f7", "mechanical_torque": "#38bdf8"},
+            "Engine-mounted starting path; symbolic terminal and torque cues only. Not an electrical circuit or engagement simulation.")
+
+        pulley = self._first("Delco_1101915_v_belt_pulley_study", "C172P_28V_alternator_v_belt_pulley_study")
+        terminal = self._first("Delco_1101915_barrel_terminal_1_stud", "C172P_28V_alternator_output_stud")
+        generator = self._first("Delco_1101915_field_frame", "C172P_28V_alternator_stator_band")
+        if pulley and terminal and generator:
+            clip = "electrical-charging"
+            # Reuse only actual generator/alternator rotation channels, if available.
+            moving = {self.bake.names[n] for n in self._parts_matching(lambda n:
+                n.startswith(("Delco_", "C172P_28V_alternator")) or "crankshaft_forging" in n)}
+            tracks = [t for t in op_tracks if t[0] in moving]
+            pul, body, term = map(self.bake.center, (pulley, generator, terminal))
+            self.add_chamber_glow(tracks, "Mechanical pulley drive", "mech_belt_pulse", clip, pul, 0.0, 4.0, 0.020)
+            self.add_stream(tracks, "Charging output (symbolic)", "elec_charge_pulse", clip,
+                            [body, term], count=3, t_start=2.0, t_end=8.0, size=0.010)
+            associated = self._parts_matching(lambda n: n.startswith(("Delco_", "C172P_28V_alternator")) or
+                "74414_support" in n or "crankshaft_forging" in n or "alternator_b_lead" in n.lower())
+            self._system_clip(clip, "Electrical / charging", tracks, associated, [
+                {"progress": 10, "label": "Mechanical drive", "note": "Crank pulley drives the generator/alternator pulley. Cyan marker denotes torque; belt path is not invented."},
+                {"progress": 40, "label": "Generated electrical energy", "note": "Gold markers represent generated output inside the modeled machine."},
+                {"progress": 76, "label": "Output terminal", "note": "Output leaves the terminal for the aircraft electrical system; external wiring and regulation are not animated."},
+            ], {"mechanical_drive": "#38bdf8", "charging_current": "#facc15"},
+            "Engine-mounted charging path: mechanical input and symbolic electrical output. No circuit, regulator or bus simulation.")
+
+    def build_cooling(self, routes):
+        """C172P open-volume cooling cues; routes in glTF metres, not CFD streamlines."""
+        clip = "cooling-airflow"
+        required = ("inlet", "plenum", "fins", "cooler", "exit")
+        if {stage for stage, _, _, _ in routes} != set(required):
+            raise ValueError("Cooling review requires inlet, plenum, fins, cooler and exit cues")
+        tracks = []
+        for stage, label, points, warm in routes:
+            # Dense smooth interpolation for the illustrative open-air paths.
+            curve = self._prepare_curve(points, samples_per_seg=24)
+            if max_turn_deg(curve) > 18:
+                raise ValueError(f"Cooling path exceeds 18 degree turn gate: {label}")
+            self.add_stream(tracks, label, "cooling_warm_pulse" if warm else "air_pulse",
+                clip, curve, count=3, size=0.014, ribbon_style="cooling_warm_ribbon" if warm else "air_ribbon",
+                ribbon_radius=0.005, presampled=True, t_start=0.01, t_end=7.99)
+        associated = self._parts_matching(lambda n: n.startswith("Baffle__") or
+            "nitrided_barrel" in n or "cast_head" in n or "Inlet_Lip" in n or "Cooling_Exit_Lip" in n)
+        self._system_clip(clip, "Cooling airflow", tracks, associated, [
+            {"progress": 5, "label": "Ram air", "note": "Cyan arrows mark the twin cooling inlets, not the carburetor intake."},
+            {"progress": 25, "label": "Upper plenum", "note": "Baffles and seals confine the high-pressure air above the cylinders."},
+            {"progress": 48, "label": "Cylinder fins", "note": "Air passes through fin spaces; arrows beside the envelope indicate direction only."},
+            {"progress": 70, "label": "8406R oil cooler", "note": "Parallel cooling branch across the cooler; the simplified solid core is not pierced by a flow ribbon."},
+            {"progress": 90, "label": "Lower exit", "note": "Warm-colored air leaves the lower cowl opening. Colors indicate qualitative heat pickup, not temperature."},
+        ], {"cool_air": "#38bdf8", "heated_air": "#f97316"},
+        "Illustrative pressure-driven airflow, not CFD, cooling-performance data or a validated clearance path. Fins and cooler are simplified; arrows terminate at their faces.")
+
+
+def c172p_cooling_routes(bake):
+    """Directional cues tied to the actual installed parts and cowl spec.
+
+    Segments deliberately stop short of solid proxy fin/cooler envelopes.
+    Open-volume offsets are illustrative review positions, not CFD or
+    measured passage clearance. No path through solid cooler material.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
+        C172P_COWLING as C, C172P_OIL_COOLER as OC, eval_cowl_station_tuple,
+        C172P_COWL_GUIDE_CURVES, bezier_value_at_x,
+    )
+    names = bake.names
+    def only(predicate, label):
+        matches = [name for name in names if predicate(name)]
+        if len(matches) != 1:
+            raise ValueError(f"Cooling requires one {label}; found {matches}")
+        return matches[0]
+
+    cooler = only(lambda n: n == "Baffle__8406R_Stewart_Warner_Oil_Cooler", "8406R cooler")
+    exit_lip = only(lambda n: "0552210-1_Lower_Cowl_Cooling_Exit_Lip" in n, "exit lip")
+    for bank in ("RH", "LH"):
+        if not any("Inlet_Lip_" + bank in n for n in names):
+            raise ValueError(f"Cooling requires {bank} inlet lips")
+        if not any(n.startswith("Baffle__") and "Baffle_Rear_Vertical_" + bank in n for n in names):
+            raise ValueError(f"Cooling requires {bank} rear baffle")
+
+    # Engine world millimetres -> glTF: X forward, Y up, Z right.
+    nose = C["nose_x"].value / 1000
+    in_y = (C["cooling_inlet_bottom_z"].value + C["cooling_inlet_top_z"].value) / 2000
+    in_z = (C["spinner_cutout_dia"].value / 2 + C["cooling_inlet_web"].value
+            + C["cooling_inlet_outer_y"].value) / 2000
+    depth = C["cooling_inlet_duct_depth"].value / 1000
+    routes = []
+    def line(stage, label, pts, warm=False):
+        routes.append((stage, label, pts, warm))
+
+    for sign, bank, cylinders in ((1, "RH", (1, 3)), (-1, "LH", (2, 4))):
+        heads = [only(lambda n, cyl=cyl: n == f"Cylinder_{cyl}__cast_head_LW-12416", f"cylinder {cyl} head")
+                 for cyl in cylinders]
+        bounds = [bake.bbox(n) for n in heads]
+        first, rear = bounds
+        x0, x1 = (first.lo[0] + first.hi[0]) / 2, (rear.lo[0] + rear.hi[0]) / 2
+        z = sign * min(abs(bake.center(heads[0])[2]), abs(bake.center(heads[1])[2]))
+        def roof_at(x):
+            _, half_width, top, _, exponent, _ = eval_cowl_station_tuple(x * 1000)
+            mid = bezier_value_at_x(C172P_COWL_GUIDE_CURVES["z_mid"], x * 1000)
+            inset = C["cowl_skin_t"].value
+            u = abs(z * 1000) / (half_width - inset)
+            if u >= 1:
+                raise ValueError(f"No plenum at {bank} station {x:g}")
+            return (mid + (top - mid - inset) * (1-u**exponent)**(1/exponent)) / 1000
+        roof = min(roof_at(x) for x in (x0, x1))
+        plenum_y = (max(b.hi[1] for b in bounds) + roof) / 2
+        if plenum_y <= max(b.hi[1] for b in bounds):
+            raise ValueError(f"No modeled upper-plenum room above {bank} cylinder heads")
+        line("inlet", f"{bank} inlet", [(nose + .035, in_y, sign * in_z),
+              (nose - depth, in_y, sign * in_z)])
+        line("plenum", f"{bank} upper plenum", [(x0, plenum_y, z), (x1, plenum_y, z)])
+        for cyl, bbox in zip(cylinders, bounds):
+            x = (bbox.lo[0] + bbox.hi[0]) / 2
+            cz = sign * min(abs(bbox.lo[2]), abs(bbox.hi[2]))
+            # Short indicators at the top and bottom faces, not through the
+            # solid CAD envelope. 10/35 mm are illustrative cue lengths.
+            line("fins", f"Cylinder {cyl} inlet face", [(x, bbox.hi[1]+.035, cz), (x, bbox.hi[1]+.010, cz)])
+            line("fins", f"Cylinder {cyl} discharge face", [(x, bbox.lo[1]-.010, cz), (x, bbox.lo[1]-.035, cz)], True)
+
+    cb = bake.bbox(cooler)
+    cy, cz = OC["cooler_center_z"].value/1000, -OC["cooler_center_y"].value/1000
+    line("cooler", "8406R inlet face", [(cb.hi[0]+.045, cy, cz), (cb.hi[0]+.008, cy, cz)])
+    line("cooler", "8406R discharge face", [(cb.lo[0]-.008, cy, cz), (cb.lo[0]-.045, cy, cz)], True)
+    # The modeled lower opening (Fig. 67A Detail B) extends aft of its front lip.
+    # Retain the actual lip center as datum; arrow is in the opening, aft of lip.
+    x, y, _ = bake.center(exit_lip)
+    for sign in (-1, 1):
+        line("exit", f"Lower exit {sign:+d}", [(x-.15, y+.05, sign*.09),
+             (x-.15, y-.09, sign*.09)], True)
+    return routes

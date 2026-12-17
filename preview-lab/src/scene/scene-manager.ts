@@ -290,6 +290,7 @@ export class SceneManager {
 
     this.modelRoot = root;
     this.scene.add(root);
+    this.setMotionHelpers(null);
 
     // Compute exact model bounding box & framing metrics.
     root.updateMatrixWorld(true);
@@ -672,6 +673,13 @@ export class SceneManager {
     for (const hit of hits) {
       const mesh = hit.object as THREE.Mesh;
       if (!mesh.isMesh || !mesh.visible) continue;
+      let ancestor: THREE.Object3D | null = mesh;
+      let helper = false;
+      while (ancestor) {
+        if (ancestor.userData?.motion_helper || !ancestor.visible) { helper = true; break; }
+        ancestor = ancestor.parent;
+      }
+      if (helper) continue;
       if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
       if (!prefer || prefer(mesh)) return mesh;
       nearest ??= mesh;
@@ -705,6 +713,14 @@ export class SceneManager {
     return [this.sectionPlane];
   }
 
+  /** Helper overlays belong to a single baked clip, never to the physical part tree. */
+  private setMotionHelpers(clip: string | null): void {
+    this.modelRoot?.traverse(node => {
+      const owner = node.userData?.motion_helper;
+      if (typeof owner === 'string') node.visible = owner === clip;
+    });
+  }
+
   // --- Animation playback ---
 
   selectClip(clipName: string, reversed = false): { duration: number } | null {
@@ -726,6 +742,7 @@ export class SceneManager {
 
     this.activeAction = action;
     this.activeClipName = clipName;
+    this.setMotionHelpers(clipName);
     this.isReversedAnimation = reversed;
 
     this.mixer.update(0);
@@ -763,6 +780,7 @@ export class SceneManager {
       this.activeAction = null;
     }
     this.activeClipName = null;
+    this.setMotionHelpers(null);
     this.requestRender();
   }
 

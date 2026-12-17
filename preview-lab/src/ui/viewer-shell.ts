@@ -143,6 +143,7 @@ export class ViewerShell {
   private sceneManager: SceneManager | null = null;
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
+  private flowFocus = new Map<string, string[]>();
 
   private selectedAnchorPartId: string | null = null;
   /** On-demand part details override when Selection Details preference is off. */
@@ -385,7 +386,7 @@ export class ViewerShell {
   private playerMarkup(): string {
     if (!this.motions.length) return '';
     return `
-      <div class="v-chooser v-segmented" data-chooser="1" role="group" aria-label="Motion" hidden>
+      <div class="v-chooser v-segmented v-motion-options" data-chooser="1" role="group" aria-label="Motion" hidden>
         ${this.motionButtons()}
       </div>
       <div class="v-player" data-player="1" hidden>
@@ -421,6 +422,15 @@ export class ViewerShell {
 
       this.hierarchy = buildEngineeringHierarchy(bundle.gltf.scene, bundle.contract);
       this.visualManager.attachHierarchy(this.hierarchy);
+      for (const system of bundle.contract?.systems ?? []) {
+        if (typeof system.motionId !== 'string' || !Array.isArray(system.componentIds)) continue;
+        const ids = system.componentIds.map(id => {
+          if (this.hierarchy!.parts.has(id)) return id;
+          const sanitized = THREE.PropertyBinding.sanitizeNodeName(id);
+          return this.hierarchy!.parts.has(sanitized) ? sanitized : null;
+        }).filter((id): id is string => id !== null);
+        if (ids.length) this.flowFocus.set(system.motionId, ids);
+      }
       if (!this.initialState && this.hasCanonicalMembership()) this.explorerMode = 'systems';
       this.sceneManager.setModel(
         bundle.gltf.scene,
@@ -528,6 +538,7 @@ export class ViewerShell {
         this.activeClipTime = state.animation.time;
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
+        this.syncExplorerVisuals();
       }
     }
 
@@ -802,6 +813,7 @@ export class ViewerShell {
       this.activeClipName = null;
       this.activeClipPlaying = false;
       this.activeClipTime = 0;
+      this.syncExplorerVisuals();
       this.sceneManager.setProjection('perspective');
       this.sceneManager.applyPresetView('iso', true);
     }
@@ -883,6 +895,7 @@ export class ViewerShell {
     this.activeClipPlaying = play;
     this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
@@ -893,6 +906,7 @@ export class ViewerShell {
     this.activeClipPlaying = false;
     this.activeClipTime = 0;
     this.motionsOpen = false;
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
@@ -1363,7 +1377,7 @@ export class ViewerShell {
       wide && this.motions.length
         ? `
         <div class="v-motion">
-          <div class="v-segmented" role="group" aria-label="Motion">
+          <div class="v-segmented v-motion-options" role="group" aria-label="Motion">
             ${this.motionButtons()}
           </div>
           <div class="v-scrub">
@@ -1595,7 +1609,8 @@ export class ViewerShell {
   private syncExplorerVisuals(): void {
     const hierarchy = this.hierarchy;
     this.visualManager.setExplorerState({
-      systemPartIds: hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null,
+      systemPartIds: hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId)
+        : this.activeClipName ? this.flowFocus.get(this.activeClipName) ?? null : null,
       peeledPartIds: hierarchy && this.activeTeardownLayer !== null
         ? partsBeforeTeardownLayer(hierarchy, this.activeTeardownLayer) : [],
       hideHardware: this.hideHardware,

@@ -724,10 +724,31 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path) -> tupl
     anim.add_clip("operating-cycle", remap(op_tracks))
     anim.add_clip("exploded", remap(exp_tracks))
     anim.add_clip("reassembly", remap(re_tracks))
+    from scripts.bake_web_motion import Bake
+    from scripts.web_system_flows import SystemFlowBuilder, c172p_cooling_routes
+
+    flow_bake = Bake.for_existing_document(doc, binary, [
+        {"id": p.name, "group": p.layer} for p in parts
+    ])
+    flows = SystemFlowBuilder(flow_bake)
+    # A six-second installed operating clip uses the same 720 degree cycle.
+    # Resample its time axis to the eight-second teaching flow convention.
+    flow_op = [(i, path, [t * 8.0 / OP_DURATION for t in ts],
+                list(zip(*[iter(vals)] * (4 if path == "rotation" else 3))), "LINEAR")
+               for i, path, ts, vals in remap(op_tracks)]
+    flows.build_starting_and_charging(flow_op)
+    flows.build_cooling(c172p_cooling_routes(flow_bake))
+    flows.finalize_systems()
+    flows.validate_flow_quality()
+    doc["scenes"][0].setdefault("extras", {})["study"] = {
+        "systems": flows.systems, "motions": flow_bake.motions,
+    }
     out_glb.parent.mkdir(parents=True, exist_ok=True)
     out_glb.write_bytes(_pack_glb(doc, binary))
 
     story = {
+        "system_motions": flow_bake.motions,
+        "systems": flows.systems,
         "rest_crank_deg": REST_CRANK_DEG,
         "exploded_duration_s": T,
         "stages": [{"id": s, "t0": a, "t1": b, "label": lbl} for s, a, b, lbl in STAGES],
@@ -751,7 +772,7 @@ LAYER_LABELS = {
 }
 
 
-def build_contract(parts: list[Part], glb: Path) -> dict:
+def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> dict:
     def stages(reverse: bool):
         out = []
         for sid, a, b, label in STAGES:
@@ -789,7 +810,8 @@ def build_contract(parts: list[Part], glb: Path) -> dict:
                          "note": "Two crank revolutions: propeller, spinner and crankshaft turn; pistons, rods, valves, camshaft and alternator follow."}]},
             {"id": "exploded", "label": "Exploded overview", "loop": False, "stages": stages(False)},
             {"id": "reassembly", "label": "Reassembly overview", "loop": False, "stages": stages(True)},
-        ],
+        ] + (story or {}).get("system_motions", []),
+        "systems": (story or {}).get("systems", []),
         "asset_sha256": _sha256(glb),
     })
 
@@ -884,7 +906,7 @@ def main() -> int:
         max_rot = max((q["rotation_deg"] for q in clip["parts"]), default=0.0)
         print(f"  clip {clip['name']!r}: {clip['duration_s']} s, {len(clip['parts'])} moving parts, "
               f"max {max_tr:.0f} mm, {max_rot:.0f} deg")
-    contract = build_contract(parts, opt_glb)
+    contract = build_contract(parts, opt_glb, story)
     cpath = args.out / f"{args.name}-contract.json"
     cpath.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     vrep = verify_4212(opt_glb, cpath)
