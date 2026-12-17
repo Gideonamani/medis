@@ -7,7 +7,7 @@ import type {
 
 function roundSig(n: number, digits = 5): number {
   if (!Number.isFinite(n)) return 0;
-  if (Math.abs(n) < 1e-7) return 0;
+  if (Math.abs(n) < (digits === 5 ? 1e-7 : 1e-14)) return 0;
   return Number(n.toPrecision(digits));
 }
 
@@ -39,15 +39,19 @@ function decodeBase64Url(token: string): string | null {
  * Serializes a `SceneStateV1` object into compact, deterministic URL query parameters.
  * Rounds camera coordinates to 5 significant digits (matching 4212PistonEngine `v=1` conventions).
  */
-export function serializeSceneStateToParams(state: SceneStateV1): URLSearchParams {
+export function serializeSceneStateToParams(state: SceneStateV1, partIds?: Iterable<string>): URLSearchParams {
   const params = new URLSearchParams();
   params.set('v', '1');
   if (state.rev) params.set('rev', state.rev);
 
   if (state.camera) {
-    const p = state.camera.pos.map((v) => roundSig(v, 5)).join(',');
-    const t = state.camera.target.map((v) => roundSig(v, 5)).join(',');
+    const digits = state.camera.up ? 12 : 5;
+    const p = state.camera.pos.map((v) => roundSig(v, digits)).join(',');
+    const t = state.camera.target.map((v) => roundSig(v, digits)).join(',');
     params.set('cam', `${p}|${t}`);
+    if (state.camera.up) params.set('up', state.camera.up.map(v => roundSig(v, 12)).join(','));
+    if (state.camera.zoom && state.camera.zoom > 0) params.set('z', String(roundSig(state.camera.zoom, 8)));
+    if (state.camera.aspect && state.camera.aspect > 0) params.set('ar', String(roundSig(state.camera.aspect, 8)));
     if (state.camera.projection && state.camera.projection !== 'perspective') {
       params.set('proj', state.camera.projection);
     }
@@ -75,15 +79,13 @@ export function serializeSceneStateToParams(state: SceneStateV1): URLSearchParam
     );
   }
 
-  // Compact list encoding for hidden / translucent / isolated arrays.
-  if (state.hidden && state.hidden.length > 0) {
-    params.set('hid', encodeBase64Url(JSON.stringify(state.hidden)));
-  }
-  if (state.translucent && state.translucent.length > 0) {
-    params.set('trn', encodeBase64Url(JSON.stringify(state.translucent)));
-  }
-  if (state.isolated && state.isolated.length > 0) {
-    params.set('iso', encodeBase64Url(JSON.stringify(state.isolated)));
+  const index = partIds && state.rev ? visibilityIndex(partIds) : undefined;
+  for (const [field, key] of visibilityFields) {
+    const ids = state[field];
+    if (ids?.length) {
+      params.set(key, index && ids.every(id => index.ids.includes(id))
+        ? encodeMask(ids, index) : encodeBase64Url(JSON.stringify(ids)));
+    }
   }
 
   return params;
@@ -92,12 +94,59 @@ export function serializeSceneStateToParams(state: SceneStateV1): URLSearchParam
 /**
  * Builds a complete shareable hash URL (`#/viewer/<modelId>?v=1&...`) safe for GitHub Pages subpaths.
  */
-export function buildShareableUrl(state: SceneStateV1, baseHref: string): string {
+export function buildShareableUrl(state: SceneStateV1, baseHref: string, partIds?: Iterable<string>): string {
   const url = new URL(baseHref);
-  const params = serializeSceneStateToParams(state);
+  const params = serializeSceneStateToParams(state, partIds);
   url.search = '';
   url.hash = `#/viewer/${encodeURIComponent(state.model)}?${params.toString()}`;
   return url.toString();
+}
+
+const visibilityFields = [
+  ['hidden', 'hid'], ['translucent', 'trn'], ['isolated', 'iso'],
+] as const;
+
+// Include the sorted catalogue fingerprint as well as revision; never apply
+// positional masks to a different list of part IDs.
+function visibilityIndex(partIds: Iterable<string>) {
+  const ids = [...new Set(partIds)].sort();
+  let hash = 2166136261;
+  for (const c of JSON.stringify(ids)) {
+    hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
+  }
+  return { ids, fingerprint: hash.toString(16).padStart(8, '0') };
+}
+
+function encodeMask(selected: string[], index: ReturnType<typeof visibilityIndex>): string {
+  const set = new Set(selected);
+  const bytes = new Uint8Array(Math.ceil(index.ids.length / 8));
+  index.ids.forEach((id, i) => { if (set.has(id)) bytes[i >> 3] |= 1 << (i % 8); });
+  const binary = Array.from(bytes, b => String.fromCharCode(b)).join('');
+  return 'b.' + index.fingerprint + '.' + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+export function resolveVisibilityMasks(state: SceneStateV1, partIds: Iterable<string>, revision?: string): SceneStateV1 {
+  const result = { ...state };
+  if (!state.visibilityMasks) return result;
+  const index = visibilityIndex(partIds);
+  for (const [field] of visibilityFields) {
+    const mask = state.visibilityMasks[field];
+    if (!mask) continue;
+    try {
+      const [tag, fingerprint, payload, extra] = mask.split('.');
+      if (tag !== 'b' || extra !== undefined || !payload || !/^[A-Za-z0-9_-]+$/.test(payload)
+          || !state.rev || state.rev !== revision || fingerprint !== index.fingerprint) throw new Error('catalogue mismatch');
+      const bytes = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+      if (bytes.length !== Math.ceil(index.ids.length / 8)) throw new Error('truncated mask');
+      const remainder = index.ids.length % 8;
+      if (remainder && bytes.charCodeAt(bytes.length - 1) >> remainder) throw new Error('invalid padding');
+      result[field] = index.ids.filter((_, i) => Boolean(bytes.charCodeAt(i >> 3) & (1 << (i % 8))));
+    } catch {
+      result.visibilityWarning = true;
+    }
+  }
+  delete result.visibilityMasks;
+  return result;
 }
 
 function parseListParam(raw: string | null): string[] | undefined {
@@ -161,6 +210,13 @@ export function deserializeSceneStateFromParams(
         target: [target[0], target[1], target[2]],
         projection,
       };
+      const up = params.get('up')?.split(',').map(Number);
+      if (up?.length === 3 && up.every(Number.isFinite) && Math.hypot(...up) > 0)
+        state.camera.up = [up[0], up[1], up[2]];
+      const zoom = Number(params.get('z'));
+      if (Number.isFinite(zoom) && zoom > 0) state.camera.zoom = zoom;
+      const aspect = Number(params.get('ar'));
+      if (Number.isFinite(aspect) && aspect > 0) state.camera.aspect = aspect;
     }
   }
 
@@ -209,14 +265,15 @@ export function deserializeSceneStateFromParams(
     }
   }
 
-  const hidden = parseListParam(params.get('hid'));
-  if (hidden) state.hidden = hidden;
-
-  const translucent = parseListParam(params.get('trn'));
-  if (translucent) state.translucent = translucent;
-
-  const isolated = parseListParam(params.get('iso'));
-  if (isolated) state.isolated = isolated;
+  for (const [field, key] of visibilityFields) {
+    const raw = params.get(key);
+    if (raw?.startsWith('b.')) {
+      (state.visibilityMasks ??= {})[field] = raw;
+    } else {
+      const list = parseListParam(raw);
+      if (list) state[field] = list;
+    }
+  }
 
   return state;
 }

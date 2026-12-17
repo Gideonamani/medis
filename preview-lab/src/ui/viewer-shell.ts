@@ -37,7 +37,7 @@ import {
 } from '../features/feature-panel.ts';
 import type { FeatureSheet } from '../types/features.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
-import { buildShareableUrl } from '../state/scene-serializer.ts';
+import { buildShareableUrl, resolveVisibilityMasks } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
 import { ComponentContextMenu, type ContextMenuActionHandlers } from './context-menu.ts';
@@ -508,7 +508,7 @@ export class ViewerShell {
         undo: () => this.history.undo(),
         setVizMode: (m: VisualizationMode) => this.setVizMode(m),
         applyPreset: (p: PresetViewId) => this.sceneManager?.applyPresetView(p, false),
-        getShareUrl: () => buildShareableUrl(this.captureCurrentSceneState(), window.location.href),
+        getShareUrl: () => buildShareableUrl(this.captureCurrentSceneState(), window.location.href, this.hierarchy?.parts.keys()),
         getFeatureLabels: () => this.featureOverlay?.describe() ?? [],
       };
     } catch (err) {
@@ -525,6 +525,7 @@ export class ViewerShell {
 
   private applySceneState(state: SceneStateV1): void {
     if (!this.sceneManager || !this.hierarchy) return;
+    state = resolveVisibilityMasks(state, this.hierarchy.parts.keys(), this.entry.revision);
 
     if (state.selectionLevel) {
       this.selectionLevel = state.selectionLevel;
@@ -563,14 +564,7 @@ export class ViewerShell {
 
     if (state.camera) {
       this.presetView = null;
-      if (state.camera.projection) {
-        this.sceneManager.setProjection(state.camera.projection);
-      }
-      this.sceneManager.setCameraPose(
-        new THREE.Vector3(...state.camera.pos),
-        new THREE.Vector3(...state.camera.target),
-        false
-      );
+      this.sceneManager.restoreSharedCamera(state.camera);
     }
 
     if (state.animation?.clip) {
@@ -587,7 +581,9 @@ export class ViewerShell {
       }
     }
 
-    if (skippedCount > 0) {
+    if (state.visibilityWarning) {
+      showToast("Shared visibility could not be restored (different revision or incomplete link)");
+    } else if (skippedCount > 0) {
       showToast(`Opened the shared view (${skippedCount} parts changed in this revision)`);
     } else if (state.camera || hidden.length > 0 || state.selected) {
       showToast('Opened the shared view');
@@ -2222,7 +2218,7 @@ export class ViewerShell {
   private openShare(): void {
     const state = this.captureCurrentSceneState();
     openShareSheet({
-      url: buildShareableUrl(state, window.location.href),
+      url: buildShareableUrl(state, window.location.href, this.hierarchy?.parts.keys()),
       onSavePicture: () => this.takeScreenshot(),
       onSaveScene: () =>
         triggerFileDownload(
@@ -2249,7 +2245,7 @@ export class ViewerShell {
       entry: this.entry,
       part: target ? { id: target.targetId, label: target.targetLabel } : null,
       state,
-      shareUrl: buildShareableUrl(state, window.location.href),
+      shareUrl: buildShareableUrl(state, window.location.href, this.hierarchy?.parts.keys()),
       onSavePicture: () => this.takeScreenshot(),
     });
   }

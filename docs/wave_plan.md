@@ -67,6 +67,8 @@ Claim a component here before starting it, and keep the status current. One owne
 | Cessna 172P 17274010 engine baffles, 8406R oil cooler & cowling | `antigravity/c172p-baffles-and-cowling` | Antigravity | In review ([PR #40](https://github.com/Gideonamani/lycoming-io320-ttc/pull/40)). Not complete: baffles and cowling ship only inside the C172P installation (`c172p-o320-d2j`), whose web GLB must carry the propeller-turning operating clip and an exploded clip (reassembly may be its reverse); see `docs/STATUS.md` |
 | Cessna 172P 17274010 propeller C161001-0310 (McCauley 1C160/DTM7557) & spinner 0550320 | `claude/c172p-propeller-spinner` | Claude Code | In review ([PR #45](https://github.com/Gideonamani/lycoming-io320-ttc/pull/45), issue #44). Geometry and checks done; ships inside the C172P installation, whose operating clip is this group turning on the crank flange. Spinner and blade shapes are illustrative |
 
+| Preview Lab shared view state (#119) | `codex/share-view-state-119` | Codex | In review; compact visibility and camera state |
+
 ## Where the plan ended up
 
 The waves above are the original plan. This is what exists today; `docs/STATUS.md` is the generated, always-current view.
