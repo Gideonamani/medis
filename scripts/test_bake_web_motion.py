@@ -189,14 +189,23 @@ def c172p_flow_fixture():
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
-        from scripts.bake_o320_web_release import bake_animations
+        from scripts.bake_o320_web_release import VM, bake_animations
 
+        # The full O-320 bake requires all four valve-train roles. Place the
+        # synthetic tappet mesh centre on the actual cylinder 1 intake guide.
+        guide = VM.I.tappet_guide(1, VM.guide_index(1, "intake"))
+        gx, gy, gz = guide.point(0.0)
+        tappet_origin = (gx / 1000 - 0.005, gy / 1000 - 0.005, gz / 1000)
         specs = [
             ("Crankshaft__crankshaft_forging_75008", "crankcase", (0, 0, 0)),
             ("PistonRod_Cyl1__piston_forged_14D23912", "cylinder-1", (0, 0, 0)),
             ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (0, 0, 0)),
             ("Cylinder_1__nitrided_barrel", "cylinder-1", (0, 0, 0)),
             ("D2J_induction_pipe_cyl_1", "fuel-induction", (0, 0, 0)),
+            ("ValveTrain__tappet_body_72877", "timing-train", tappet_origin),
+            ("Cylinder_1__pushrod_1", "cylinder-1", (0, 0, 0)),
+            ("Cylinder_1__rocker_1", "cylinder-1", (0, 0, 0)),
+            ("Cylinder_1__intake_valve_17A23938", "cylinder-1", (0, 0, 0)),
         ]
         glb, _ = _make_synthetic_glb(specs)
         with tempfile.TemporaryDirectory() as tmp:
@@ -212,6 +221,10 @@ class TestWebSystemFlows(unittest.TestCase):
             "Crankcase_Right_Half_72082": 3,
             "Cylinder 1 · nitrided_barrel": 2,
             "D2J_induction_pipe_cyl_1": 0,
+            "ValveTrain__tappet_body_72877": 3,
+            "Cylinder 1 · pushrod_1": 2,
+            "Cylinder 1 · rocker_1": 2,
+            "cyl-1-intake-valve": 2,
         })
 
     def test_installed_flow_clips_are_canonical_and_keep_legacy_clips(self):
