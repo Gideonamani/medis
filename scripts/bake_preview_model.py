@@ -167,7 +167,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
 
 
 def bake_c172p(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
-    argv = [PY, "scripts/bake_c172p_installation_story.py", "--out", str(out), "--name", name]
+    argv = [PY, "scripts/bake_c172p_installation_story.py", "--thumbnail-source", "--out", str(out), "--name", name]
     if engine_cache is not None:
         argv += ["--engine-cache", str(engine_cache)]
     run(argv)
@@ -192,6 +192,17 @@ def cad_command() -> str:
     if not found:
         raise SystemExit("The cad CLI is missing: install the toolchain from requirements.lock")
     return found
+
+
+def thumbnail_source(baker: Baker, glb: Path) -> Path:
+    """OCCT needs uncompressed geometry without the C172P flow overlays."""
+    if baker.model_id == "c172p-o320-d2j-installation":
+        static = glb.with_suffix(".thumbnail.glb")
+        if not static.is_file():
+            raise FileNotFoundError(static)
+        return static
+    unopt = glb.with_suffix(".unopt.glb")
+    return unopt if unopt.is_file() else glb
 
 
 def render_thumbnail(glb: Path, png: Path, view: dict | None) -> None:
@@ -235,11 +246,7 @@ def main() -> int:
 
     entry = view_of(args.model)
     thumb = out / f"{baker.thumb_stem}-{short}.png"
-    # `cad glb snapshot` cannot read meshopt-compressed buffers, so the thumbnail is drawn from the
-    # GLB the optimizer started from. The optimizer checks that its round trip is exact and leaves
-    # every triangle, so both files show the same model.
-    unopt = glb.with_name(glb.name.removesuffix(".glb") + ".unopt.glb")
-    render_thumbnail(unopt if unopt.is_file() else glb, thumb, entry.get("defaultView"))
+    render_thumbnail(thumbnail_source(baker, glb), thumb, entry.get("defaultView"))
 
     result = {
         "schema": "medis.preview-bake/v1",

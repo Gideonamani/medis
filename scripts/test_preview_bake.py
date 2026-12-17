@@ -1,14 +1,17 @@
 """The Preview Lab bake (issue #118): registry updates, clip judgement and freshness, without a CAD bake.
 
-Standard library only: the bake result is a fixture, and the freshness test reads this repository's own history.
+The OCCT reader test requires the CAD toolchain. Other tests use the standard library.
 """
 
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from scripts import bake_preview_model as bake, preview_freshness as fresh, release_descriptor as rd
 from scripts import update_preview_registry as upd
@@ -41,6 +44,49 @@ def result(model: str = "lycoming-o320-d2j", commit: str = COMMIT) -> dict:
                     "partsCount": 10},
         "animations": animations, "completeness": completeness,
     }
+
+
+class ThumbnailSource(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("cad") and importlib.util.find_spec("build123d"),
+                         "requires the locked CAD environment")
+    def test_occt_reads_static_copy_and_animation_input_is_unchanged(self):
+        from cad.engine.formats.glb import _document
+        from scripts.bake_c172p_installation_story import write_thumbnail_source
+        from scripts.bake_o320_web_release import _load_glb
+        from scripts.test_bake_web_motion import _make_synthetic_glb
+
+        with TemporaryDirectory() as tmp:
+            glb = Path(tmp) / "story.unopt.glb"
+            glb.write_bytes(_make_synthetic_glb([("part", "engine", (0, 0, 0))])[0])
+            doc, binary = _load_glb(glb)
+            doc["animations"] = []
+            before = copy.deepcopy(doc), bytes(binary)
+            write_thumbnail_source(doc, binary, glb)
+            self.assertEqual((doc, bytes(binary)), before)
+            doc["nodes"].append({"mesh": 0, "scale": [0, 0, 0], "extras": {"motion_helper": "cooling-airflow"}})
+            doc["scenes"][0]["nodes"].append(1)
+            static = Path(tmp) / "story.thumbnail.glb"
+            self.assertEqual(len(bake.glb_json(static)["nodes"]), 1)
+            self.assertNotIn("animations", bake.glb_json(static))
+            self.assertIsNotNone(_document(static, False))
+
+    def test_c172p_snapshot_uses_only_the_pre_flow_export(self):
+        baker = bake.BAKERS["c172p-o320-d2j-installation"]
+        with TemporaryDirectory() as tmp, patch.object(bake, "run") as run:
+            out = Path(tmp)
+            glb, _ = bake.bake_c172p(baker, "story", out, None)
+            self.assertIn("--thumbnail-source", run.call_args.args[0])
+            glb.write_bytes(b"optimized")
+            animated = out / "story.unopt.glb"
+            animated.write_bytes(b"animated with helpers")
+            with self.assertRaises(FileNotFoundError):
+                bake.thumbnail_source(baker, glb)
+            static = out / "story.thumbnail.glb"
+            static.write_bytes(b"assembled")
+            self.assertEqual(bake.thumbnail_source(baker, glb), static)
+            self.assertEqual(animated.read_bytes(), b"animated with helpers")
+            self.assertEqual(glb.read_bytes(), b"optimized")
+            self.assertEqual(bake.thumbnail_source(bake.BAKERS["lycoming-o320-d2j"], glb), animated)
 
 
 class RegistryMotion(unittest.TestCase):

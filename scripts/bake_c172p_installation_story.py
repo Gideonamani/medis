@@ -593,7 +593,18 @@ def assign_materials(doc: dict) -> None:
 
 
 # --------------------------------------------------------------------------- bake
-def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path) -> tuple[list[Part], dict]:
+def write_thumbnail_source(doc: dict, binary: bytearray, out_glb: Path) -> None:
+    """Snapshot the assembled pose before adding the zero-scale flow helpers OCCT rejects."""
+    # The packer pads its buffer and updates byteLength. Keep both changes local.
+    static = {**doc, "buffers": copy.deepcopy(doc["buffers"])}
+    static.pop("animations", None)
+    out_glb.parent.mkdir(parents=True, exist_ok=True)
+    path = out_glb.with_name(out_glb.name.removesuffix(".unopt.glb") + ".thumbnail.glb")
+    path.write_bytes(_pack_glb(static, binary.copy()))
+
+
+def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
+         thumbnail_source: bool = False) -> tuple[list[Part], dict]:
     doc, binary = _load_glb(source_glb)
     binary = _merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
@@ -721,6 +732,9 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path) -> tupl
     doc["scene"] = 0
     doc["animations"] = []
     assign_materials(doc)
+
+    if thumbnail_source:
+        write_thumbnail_source(doc, binary, out_glb)
 
     def remap(tracks):
         return [(index[i], path, ts, vals) for i, path, ts, vals in tracks]
@@ -875,6 +889,7 @@ def main() -> int:
     ap.add_argument("--source", type=Path, help="static installation GLB already exported")
     ap.add_argument("--layers", type=Path, help="optional layers JSON overriding c172p_installation.layer_of")
     ap.add_argument("--name", default="c172p-17274010-installation-story")
+    ap.add_argument("--thumbnail-source", action="store_true", help="also write the assembled GLB for OCCT")
     ap.add_argument("--no-optimize", action="store_true")
     ap.add_argument("--engine-cache", type=Path, help="directory to keep the built engine in (BREP) between runs")
     args = ap.parse_args()
@@ -889,7 +904,7 @@ def main() -> int:
     layers = json.loads(Path(args.layers).read_text()) if args.layers else None
 
     unopt = args.out / f"{args.name}.unopt.glb"
-    parts, story = bake(raw, layers, unopt)
+    parts, story = bake(raw, layers, unopt, thumbnail_source=args.thumbnail_source)
     (args.out / f"{args.name}.story.json").write_text(json.dumps(story, indent=1) + "\n", encoding="utf-8")
     if args.no_optimize:
         return 0
