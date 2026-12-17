@@ -111,6 +111,7 @@ The **Feature** selection level labels the features of one part (a crankshaft's 
 
 - [Repository Assessment & Architecture](../docs/preview-lab/ARCHITECTURE_AND_ASSESSMENT.md)
 - [Desktop & Mobile Gesture Specification](../docs/preview-lab/GESTURES_AND_INTERACTION.md)
+- [Explore viewer UI redesign](../docs/preview-lab/EXPLORE_VIEWER_UI.md)
 - [Performance Assessment & Measurements](../docs/preview-lab/PERFORMANCE_ASSESSMENT.md)
 - [Testing & Validation Checklist](../docs/preview-lab/TESTING_CHECKLIST.md)
 - [JSON Schemas](./registry/schema/) (`preview-registry.v1`, `dev-pipeline.v1`, `scene-state.v1`, `release-handoff.v1`)

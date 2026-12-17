@@ -1,0 +1,197 @@
+{
+ "folder_id": "1Wqsg7r3bcj7c_RletXDUq2WN0LpG4rud",
+ "design_source": {
+  "name": "medis-mobile.figcraft",
+  "drive_id": "16Y3iehRumuY6hMDHGN6HpG537Q_1kIDw",
+  "bytes": 22250829,
+  "sha256": "9efd29d1ddfaa579cfdfaf458d2f9073324760b502e821f115d8e16b1152d7db"
+ },
+ "renders_folder_id": "17CxceoUDwJRuBJbcP155-usR-evPo8gl",
+ "files": [
+  {
+   "name": "41-explore-selection.png",
+   "drive_id": "15wmcsdGKwiGm3im4my17SLU4z4pMy6-y",
+   "sha256": "e004308972ebc3e974564838108fe8af33a3028d34650d534793e85f3a82bdfc"
+  },
+  {
+   "name": "42-explore-part-picked.png",
+   "drive_id": "1wLeuzVuzCk2M8wX7y5OjSFW03T0-Ieor",
+   "sha256": "e1d3ce0ccf52ac1864cd81229043bdbefc040c42b9fa44debaf040647ec7d32f"
+  },
+  {
+   "name": "43-explore-systems.png",
+   "drive_id": "1L9pIpUVjbIP4yg9iP0Qw-nnmv07O8rPi",
+   "sha256": "d36be15e6f0a91e72794c5328db7382421111dd855df063af35800d5e20845b7"
+  },
+  {
+   "name": "44-explore-system-focused.png",
+   "drive_id": "1FJkf6E7eaZ5JdTrV7AnqgNI4Q14v-B7H",
+   "sha256": "68b845b3c27621629aecd2841f36b720cdec3d91541f704dc8db02650c36465d"
+  },
+  {
+   "name": "45-explore-teardown.png",
+   "drive_id": "1NlXSMRkBC1uX7YC-7GRf2cH0zI4pZmEh",
+   "sha256": "908a4fcce48ce9c15d9e6ade36926b315c6161de329e7ec7a14eeedff0987aef"
+  },
+  {
+   "name": "46-explore-no-system-data.png",
+   "drive_id": "19l0o0sjYGtTLCrGZl0ZHc-eIutOtfYVY",
+   "sha256": "e2597487710a699574495e256497a9724cbd272c19031487b457e16c9e410f15"
+  },
+  {
+   "name": "47-viewer-at-rest.png",
+   "drive_id": "1lGqxhsq4KeM60ikybfMMBtT0ampPWULr",
+   "sha256": "c7967bdd06e31edac9bd655f314cf8618d26d7af86fd238858c368e4d757d850"
+  },
+  {
+   "name": "48-motions-today.png",
+   "drive_id": "13e1ek905nbxcMvZEe8rXM1-MHwubMiz6",
+   "sha256": "d2c8b8b46fbe5c7ae20010a76def99e1b91588fdc24464ca11373a70f02e464e"
+  },
+  {
+   "name": "49-motions-all-systems-dragged-up.png",
+   "drive_id": "1W9tYZsEE6Je9JB-KYeR70YsQiSapj0Li",
+   "sha256": "4216409ec350817012a21a866c13b2996c0b802a98d77a181b9d653940fbb1db"
+  },
+  {
+   "name": "50-motion-playing.png",
+   "drive_id": "1VjGtPYpvG59yf0pDPMY9HxwbwYUcmWFl",
+   "sha256": "c5497f928ab153122f4b5e6bb4d3720d215cdfa087ae9e7ae0b77ae6fce704be"
+  },
+  {
+   "name": "51-view-half-height.png",
+   "drive_id": "1dKrJ17Xw5olMo0lax-Ukshyrsssx0xS5",
+   "sha256": "a937d9c8560e3a18e2e2dc56c62b746ba683c289da352ff2b2b8388786e927c6"
+  },
+  {
+   "name": "52-view-dragged-to-full-height.png",
+   "drive_id": "1JQDo4849lhBkjg7XHTd6KXd9QOMghQl1",
+   "sha256": "58e249a6f942e2c7f8dd95f9f5397b6b0f12847d290cbe99abfe6146f64ae376"
+  },
+  {
+   "name": "53-motion-playing-one-row.png",
+   "drive_id": "1py75tfHnDxSQgMSu-r-RqfKsPhwenMDU",
+   "sha256": "92ef07fc16a7e06909991776ba1275045b96833dd1c421d203ac43c8b1695876"
+  },
+  {
+   "name": "54-motions-editing-my-order.png",
+   "drive_id": "1Rj_Ni0Uk5KranaGzf3zVg82Wdpj2PUj7",
+   "sha256": "d37ccbb391e7f81892dea46a71403a2b1a8d84c71c0855523aaefab9b2ae1b6c"
+  },
+  {
+   "name": "55-flow-one-row.png",
+   "drive_id": "1oiaJsSbk1zdSDvWXYWepCjfFs3r-oUn9",
+   "sha256": "92ef07fc16a7e06909991776ba1275045b96833dd1c421d203ac43c8b1695876"
+  },
+  {
+   "name": "56-flow-detail.png",
+   "drive_id": "1KufkZiB87ledkN1jOc2Yf2IkzcQnxfLM",
+   "sha256": "c5497f928ab153122f4b5e6bb4d3720d215cdfa087ae9e7ae0b77ae6fce704be"
+  },
+  {
+   "name": "57-dock-button-follows-the-picker.png",
+   "drive_id": "1dNMDvTnTOdR658iReq5P_Ili7iE3V_-q",
+   "sha256": "5717fec1156a929d31f3e9bb55236b6c1b00858c9fa4e5496b310cead8d3a10a"
+  },
+  {
+   "name": "58-explore-part-with-features.png",
+   "drive_id": "14MiAkIDXjqHrcbewNgb65D1sw_kviKSn",
+   "sha256": "1a221b6bc58eb75952a7abd813d3329fe8531a12740276e945cf55eb7d5fdc76"
+  },
+  {
+   "name": "59-explore-part-features.png",
+   "drive_id": "1xgam_vM1NUqjLztWhBYZnUbh5q_8HKMb",
+   "sha256": "7e418f61d121a12e37ce085a2561d32901f1306480c8d3b80bfa31b746c3620c"
+  },
+  {
+   "name": "60-long-press-on-a-part.png",
+   "drive_id": "14cDhMz7wNwBZttICS9YXuj4yHv4ElbzV",
+   "sha256": "3e638355adf4dc76c4f24fb4488282041e2f40467e694306112c7691b3183693"
+  },
+  {
+   "name": "61-long-press-on-empty-space.png",
+   "drive_id": "1kKm80l7-EhxogT10emxx8Mp4mmAz8HiW",
+   "sha256": "e48ac659f9e4987087262d699c22990ed1f82ce8e227b45fc938c31d3f130e67"
+  },
+  {
+   "name": "62-landscape-viewer-at-rest.png",
+   "drive_id": "1qp0domjhuncSg_1ycCbgpuDq6XpspD8_",
+   "sha256": "27b7298b56ab3c129fa5e7f6eb9b7f9113777d9cf1fa5e595d9fb5afeeec29b4"
+  },
+  {
+   "name": "63-landscape-selection-open.png",
+   "drive_id": "1wGgdK-rHowAgkXWvhvzQ1KogGXcuK1_i",
+   "sha256": "37625104194add53c84b075bc170a806e40ee3a9ffe5ea1d039b9f533e56bfc4"
+  },
+  {
+   "name": "64-landscape-part-selected.png",
+   "drive_id": "18NNvm_IF58s8RfnmXCAOgZsEZMdzVLuN",
+   "sha256": "b3fe0b685f4b1e6bd64923407a11119375108fb55148a7ad0b9a5610fa82692d"
+  },
+  {
+   "name": "65-landscape-motion-playing-detail.png",
+   "drive_id": "18Fyq5r94nSYvoFXbwlGQHjHVlVZt3wZ6",
+   "sha256": "b8ad2067d65e886aa9be8398bebbdab8dedfc4024f1e3ea0c4c340cee2d23b81"
+  },
+  {
+   "name": "66-landscape-motions-list-one-row-player.png",
+   "drive_id": "1HBw3oCSJwTUETDLPgsszJScXAFoQpkdZ",
+   "sha256": "1a1aeb37672b9a6051b173cd40da2329f77a5401cebcde617030bd0c10cb082f"
+  },
+  {
+   "name": "d9-explore-selection.png",
+   "drive_id": "12CH_l56YrXroCflW4Cpf9gcQa47xD-gB",
+   "sha256": "9560996aa2c885faf8286b315bb8c0411b8a1dab1490f5a297247649d2671431"
+  },
+  {
+   "name": "d10-explore-part-with-features.png",
+   "drive_id": "1jSrtvAzvz4ydcgQ2evpSagdgoy1T07l5",
+   "sha256": "cb97b765463ff2608d596eb0e091418216d551ebd42ef15b40bd49a3a1e577eb"
+  },
+  {
+   "name": "d11-explore-part-features.png",
+   "drive_id": "1blzbgg7A47lEuQSGBaVI5ITI0UNpJszh",
+   "sha256": "8471479d2b059334c7d2b37bb2c6f24d4aed1249d3104a37e95b5bd2bc68f6de"
+  },
+  {
+   "name": "d12-explore-motion-playing.png",
+   "drive_id": "10L_lFYxdbiQMF7Ll2CVh3VdU9ORWNUPH",
+   "sha256": "c15489b045a697b43da6617fcd999c7694033533c988c336a5c6d4ac65108d83"
+  },
+  {
+   "name": "d13-explore-view-options.png",
+   "drive_id": "16WR1XAhxvZQdbqpSfTosD9E0RUXZwADD",
+   "sha256": "3b6e51171a83b07efa012d245fdc2d1280c8093ff3c5756f3a85dfec51f20b23"
+  },
+  {
+   "name": "d14-explore-one-row-player.png",
+   "drive_id": "1FkscV5QM0N3oBd0HAeJPW2u3vbODP65c",
+   "sha256": "3d77579a6d6461b21aac9905e56cb8d5ce75fc4730fc5d24a2d3fb78e82c801a"
+  },
+  {
+   "name": "d15-explore-systems.png",
+   "drive_id": "1WjPGMUnfo6t1qrEtG8PArap9o9-r8T8j",
+   "sha256": "aff4096afbd8d98b5feef1df080193fe56d555df22e3e5ef04d5221b49d2e66a"
+  },
+  {
+   "name": "d16-explore-teardown.png",
+   "drive_id": "1OplFrW3_4YK8rPXFz6uBK1mw6kLIgfTj",
+   "sha256": "973d600ea5cc6e4c1040cbcf21ac803107328de59945f997efb5f35805889d15"
+  },
+  {
+   "name": "d17-explore-teardown-one-row.png",
+   "drive_id": "14_s1xODmLBU3Qr1VRXZh7UaRWnGP5p3p",
+   "sha256": "199b88e2f3ddd9d15be1b73278a7b9aeb527af36b768081fc6399536bbed0546"
+  },
+  {
+   "name": "d18-explore-motions-editing-my-order.png",
+   "drive_id": "1npise0XzQvzi7eXLOrQnesYzrNcrpShj",
+   "sha256": "f585d8dafd3d096fc575e75f28ebb65656a0c8241f2f0d1c684c65942aef1e2d"
+  },
+  {
+   "name": "d19-explore-right-click-menu.png",
+   "drive_id": "1leIjfk6y4sll533mQbQvsm0Skkz-zG60",
+   "sha256": "9dd8eecc9b7b6b481ca6b305344243eddae4c1ac448c6a81fdad72aab1d71222"
+  }
+ ]
+}
