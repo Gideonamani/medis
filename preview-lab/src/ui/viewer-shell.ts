@@ -60,6 +60,9 @@ import {
   showTriad,
   setTapTogglesControls,
   tapTogglesControls,
+  motionsOpenTo,
+  setMotionsOpenTo,
+  type MotionsOpenTo,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
@@ -71,6 +74,8 @@ import {
   visibilityLabel,
 } from './viewer-helpers.ts';
 import { clipProgress, clipTime, groupMotions, motionsFor, renderMotionList, type Motion } from './motions.ts';
+import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
+import { BackLayers } from './back-layers.ts';
 import {
   CAMERA_VIEWS,
   VIZ_MODES,
@@ -105,7 +110,7 @@ const AXES: Array<[string, THREE.Vector3]> = [
   ['FWD', new THREE.Vector3(1, 0, 0)],
 ];
 
-type Panel = 'parts' | 'part' | 'section' | 'motions';
+type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player';
 type ExplorerMode = 'systems' | 'teardown' | 'parts';
 
 /** A second tap within this time makes a double tap. */
@@ -168,6 +173,12 @@ export class ViewerShell {
   private partsOpen = this.wide.matches;
   private sectionOpen = false;
   private motionsOpen = false;
+  private playerMode: PlayerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
+  private lastMotionRole: string | null = null;
+  private backLayers: BackLayers | null = null;
+  private sheetWatcher: MutationObserver | null = null;
+  private swipeStart: { x: number; y: number } | null = null;
+  private swiped = false;
   private partSearch = '';
   private explorerMode: ExplorerMode = 'parts';
   private activeSystemId: string | null = null;
@@ -236,6 +247,10 @@ export class ViewerShell {
   async mount(): Promise<void> {
     document.body.classList.add('viewer-locked');
     this.renderShellSkeleton();
+    this.backLayers = new BackLayers(() => this.topLayer());
+    // Sheets and the press-and-hold menu come and go on the page body, outside `syncChrome`.
+    this.sheetWatcher = new MutationObserver(() => this.backLayers?.sync());
+    this.sheetWatcher.observe(document.body, { childList: true });
 
     const canvasHost = this.host.querySelector<HTMLElement>('[data-canvas-host]')!;
     this.sceneManager = new SceneManager({
@@ -315,6 +330,9 @@ export class ViewerShell {
 
   dispose(): void {
     this.disposed = true;
+    this.sheetWatcher?.disconnect();
+    this.backLayers?.dispose();
+    this.backLayers = null;
     this.cancelPendingTap();
     document.querySelector('[data-bench-card]')?.remove();
     showBenchStatus(null);
@@ -369,8 +387,8 @@ export class ViewerShell {
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
+              <div class="v-legend v-flow-legend" data-legend="1" hidden></div>
               <div class="v-float">
-                <div class="v-flow-card" data-flow-card="1" hidden></div>
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
               </div>
@@ -396,16 +414,8 @@ export class ViewerShell {
     this.root.prepend(this.header);
   }
 
-  /** Phones only: a slim player that stays while a motion is open. */
   private playerMarkup(): string {
-    if (!this.motions.length) return '';
-    return `
-      <div class="v-player" data-player="1" hidden>
-        <button class="icon-link" data-act="play"></button>
-        <button class="v-player-name" data-act="motions" data-player-name="1"></button>
-        <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
-        <button class="icon-link" data-act="motion-stop" aria-label="Close the motion">${icons.close(18)}</button>
-      </div>`;
+    return this.motions.length ? '<div class="v-player" data-player="float" hidden></div>' : '';
   }
 
   private async loadActiveModel(): Promise<void> {
@@ -742,6 +752,7 @@ export class ViewerShell {
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
     this.fadeChrome(on);
+    this.backLayers?.sync();
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -985,6 +996,7 @@ export class ViewerShell {
     this.activeClipDuration = info.duration;
     this.activeClipTime = motion.reversed ? info.duration : 0;
     this.activeClipPlaying = play;
+    this.lastMotionRole = role;
     if (!this.wide.matches) this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
     this.syncExplorerVisuals();
@@ -1019,61 +1031,151 @@ export class ViewerShell {
   }
 
   private syncScrubber(): void {
-    const progress = this.activeClipName
-      ? clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed)
-      : 0;
-    for (const slider of this.host.querySelectorAll<HTMLInputElement>('[data-scrub]')) {
-      if (!slider.matches(':active')) slider.value = String(Math.round(progress * 1000));
-    }
-    this.syncFlowCard(progress);
+    this.syncPlayers();
   }
 
-  private syncFlowCard(progress = 0): void {
-    const card = this.root?.querySelector<HTMLElement>('[data-flow-card]');
-    if (!card) return;
-    const meta = this.activeClipName ? this.flowMeta.get(this.activeClipName) : undefined;
-    if (!meta) {
-      if (!card.hidden) {
-        card.hidden = true;
-        card.innerHTML = '';
-        delete card.dataset.clip;
-        delete card.dataset.stage;
+  /** The motions in the order the list shows them and the arrows follow. */
+  private motionOrder(): Motion[] {
+    return groupMotions(this.motions, this.flowSystems).flatMap((group) => group.motions);
+  }
+
+  private activeMotion(): Motion | undefined {
+    return this.motions.find(
+      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
+    );
+  }
+
+  /** An upright phone, where the detail player is a sheet in the dock's place. */
+  private upright(): boolean {
+    return !this.wide.matches && !this.sideways.matches;
+  }
+
+  private playerState(mode: PlayerMode, sheet: boolean): PlayerState | null {
+    const motion = this.activeMotion();
+    if (!motion) return null;
+    const order = this.motionOrder();
+    // Captions belong to the system flows; a whole-engine clip has none.
+    const meta = this.flowMeta.get(motion.clip);
+    return {
+      mode,
+      sheet,
+      key: motion.role,
+      name: motion.label,
+      position: order.indexOf(motion) + 1,
+      total: order.length,
+      playing: this.activeClipPlaying,
+      progress: clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed),
+      stages: meta?.stages ?? [],
+      description: meta?.description ?? '',
+      colors: meta?.colors ?? [],
+    };
+  }
+
+  /** Fills whichever players are on the page, and the colour key over the model. */
+  private syncPlayers(): void {
+    if (!this.root) return;
+    const floating = this.root.querySelector<HTMLElement>('[data-player="float"]');
+    const sheet = this.root.querySelector<HTMLElement>('[data-player="sheet"]');
+    // A phone's list covers the lower screen, so the player steps aside; a sheet replaces it.
+    const listing = !this.wide.matches && this.motionsOpen;
+    // Another panel on an upright phone leaves the one-row player above it.
+    const mode: PlayerMode = this.upright() ? 'row' : this.playerMode;
+    const state = this.playerState(mode, false);
+    if (floating) {
+      floating.hidden = !state || listing || sheet !== null;
+      if (state && !floating.hidden) renderPlayerView(floating, state);
+    }
+    const detail = sheet ? this.playerState('detail', true) : null;
+    if (sheet && detail) renderPlayerView(sheet, detail);
+
+    const legend = this.root.querySelector<HTMLElement>('[data-legend]');
+    if (legend) {
+      const colors = state?.colors ?? [];
+      legend.hidden = this.upright() || listing || !colors.length;
+      const markup = legend.hidden ? '' : legendMarkup(colors);
+      if (legend.dataset.colors !== markup) {
+        legend.dataset.colors = markup;
+        legend.innerHTML = markup;
       }
+    }
+  }
+
+  private stepMotion(direction: 1 | -1): void {
+    const order = this.motionOrder();
+    const at = order.indexOf(this.activeMotion()!);
+    if (at < 0) return;
+    this.selectMotion(order[(at + direction + order.length) % order.length].role, this.activeClipPlaying);
+  }
+
+  private stepStage(direction: 1 | -1): void {
+    const state = this.playerState(this.playerMode, false);
+    if (!state?.stages.length) return;
+    const next = stageAt(state.stages, state.progress) + direction;
+    const stage = state.stages[Math.max(0, Math.min(state.stages.length - 1, next))];
+    this.scrub(Math.max(0, Math.min(1, stage.progress / 100)));
+    this.syncScrubber();
+  }
+
+  /** The dock's Motions button: the list, or straight to a player, as the reader chose. */
+  private openMotionsTab(): void {
+    const opensTo = motionsOpenTo();
+    if (!this.motionsOpen && !this.activeClipName && opensTo !== 'list') {
+      this.playerMode = opensTo;
+      this.selectMotion(this.lastMotionRole ?? this.motionOrder()[0]?.role ?? '', true);
       return;
     }
-    const pct = progress * 100;
-    let activeIdx = 0;
-    for (let i = 0; i < meta.stages.length; i++) {
-      if (pct >= meta.stages[i].progress) activeIdx = i;
+    this.toggleMotionList();
+  }
+
+  private toggleMotionList(): void {
+    this.motionsOpen = !this.motionsOpen;
+    // One list at a time: it takes the Parts list's place.
+    if (this.motionsOpen) {
+      this.partsOpen = false;
+      if (!this.wide.matches) this.sectionOpen = false;
     }
-    const stageKey = String(activeIdx);
-    if (!card.hidden && card.dataset.clip === this.activeClipName && card.dataset.stage === stageKey) return;
-    card.hidden = false;
-    card.dataset.clip = this.activeClipName ?? '';
-    card.dataset.stage = stageKey;
-    const formatKey = (k: string) =>
-      k.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
-    const legend = meta.colors
-      .map(
-        ([k, hex]) =>
-          `<span class="v-flow-swatch"><span class="v-flow-dot" style="background:${escapeHtml(hex)}"></span>${escapeHtml(formatKey(k))}</span>`
-      )
-      .join('');
-    const stages = meta.stages
-      .map(
-        (s, i) =>
-          `<button class="v-flow-stage" data-act="flow-stage" data-id="${s.progress}"${i === activeIdx ? ' aria-current="step"' : ''}>${escapeHtml(s.label)}</button>`
-      )
-      .join('');
-    const note = meta.stages[activeIdx]?.note || meta.description;
-    card.innerHTML = `
-      <div class="v-flow-head">
-        <span class="v-flow-title">${escapeHtml(meta.label)}</span>
-        <div class="v-flow-legend">${legend}</div>
-      </div>
-      ${stages ? `<div class="v-flow-stages" role="group" aria-label="Flow stages">${stages}</div>` : ''}
-      ${note ? `<p class="v-flow-note">${escapeHtml(note)}</p>` : ''}
-    `;
+    this.syncChrome();
+  }
+
+  /** What the phone's Back button should close first; null lets it leave the viewer. */
+  private topLayer(): (() => void) | null {
+    if (this.wide.matches) return null;
+    const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
+    if (sheet) return () => sheet.click();
+    if (this.contextMenu.isOpen) return () => this.contextMenu.hide();
+    if (this.immersive) return () => this.setImmersive(false);
+    if (this.sectionOpen) return () => this.closeSection(true);
+    if (this.motionsOpen) return () => this.toggleMotionList();
+    if (this.partsOpen) return () => { this.partsOpen = false; this.syncChrome(); };
+    if (this.selectedAnchorPartId) return () => this.selectPartById(null);
+    if (this.activeClipName && this.playerMode === 'detail') {
+      return () => { this.playerMode = 'row'; this.syncChrome(); };
+    }
+    if (this.activeClipName) return () => this.closeMotion();
+    return null;
+  }
+
+  /** A swipe may end in a click on what it started on; that one click is not a press. */
+  private swallowClick(): void {
+    this.swiped = true;
+    window.setTimeout(() => { this.swiped = false; }, 0);
+  }
+
+  /** A sideways swipe on the player changes motion; up and down change its size. */
+  private endSwipe(x: number, y: number): void {
+    const start = this.swipeStart;
+    this.swipeStart = null;
+    if (!start) return;
+    const dx = x - start.x;
+    const dy = y - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      this.swallowClick();
+      this.stepMotion(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dy) > 32 && Math.abs(dy) > Math.abs(dx)) {
+      this.swallowClick();
+      this.playerMode = dy < 0 ? 'detail' : 'row';
+      this.syncChrome();
+    }
   }
 
   private act(action: string, id = ''): void {
@@ -1088,24 +1190,35 @@ export class ViewerShell {
         this.togglePlay();
         break;
       case 'motion':
+        this.playerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
         this.selectMotion(id, true);
         break;
-      case 'flow-stage': {
-        const pct = Number(id);
-        if (Number.isFinite(pct)) {
-          this.scrub(Math.max(0, Math.min(1, pct / 100)));
-          this.syncScrubber();
-        }
+      case 'motion-prev':
+        this.stepMotion(-1);
         break;
-      }
-      case 'motions':
-        this.motionsOpen = !this.motionsOpen;
-        // One list at a time: it takes the Parts list's place.
-        if (this.motionsOpen) {
-          this.partsOpen = false;
-          if (!this.wide.matches) this.sectionOpen = false;
-        }
+      case 'motion-next':
+        this.stepMotion(1);
+        break;
+      case 'stage-prev':
+        this.stepStage(-1);
+        break;
+      case 'stage-next':
+        this.stepStage(1);
+        break;
+      case 'player-row':
+      case 'player-detail':
+        this.playerMode = action === 'player-row' ? 'row' : 'detail';
         this.syncChrome();
+        break;
+      case 'motions-tab':
+        this.openMotionsTab();
+        break;
+      case 'opens-to':
+        setMotionsOpenTo(id as MotionsOpenTo);
+        this.syncChrome();
+        break;
+      case 'motions':
+        this.toggleMotionList();
         break;
       case 'motion-stop':
         this.closeMotion();
@@ -1228,9 +1341,30 @@ export class ViewerShell {
   private bindChrome(): void {
     // Listeners sit on the viewer root, which goes away with the viewer.
     this.root.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      // The click that ends a swipe on the player is not a press of what it started on.
+      if (this.swiped) {
+        this.swiped = false;
+        event.preventDefault();
+        return;
+      }
+      const target = event.target as HTMLElement;
+      const link = target.closest<HTMLAnchorElement>('a[href^="#/"]');
+      if (link && this.backLayers?.release()) {
+        event.preventDefault();
+        window.location.replace(link.href);
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>('[data-act]');
       if (button && !button.disabled) this.act(button.dataset.act!, button.dataset.id);
     });
+    this.root.addEventListener('pointerdown', (event) => {
+      const target = event.target as HTMLElement;
+      this.swipeStart = event.pointerType !== 'mouse' && target.closest('[data-player]') && !target.closest('input')
+        ? { x: event.clientX, y: event.clientY }
+        : null;
+    });
+    this.root.addEventListener('pointerup', (event) => this.endSwipe(event.clientX, event.clientY));
+    this.root.addEventListener('pointercancel', () => { this.swipeStart = null; });
     this.root.addEventListener('input', (event) => {
       const input = event.target as HTMLInputElement;
       if (input.matches('[data-scrub]')) {
@@ -1317,15 +1451,17 @@ export class ViewerShell {
           ? 'parts'
           : showDetails
             ? 'part'
-            : null;
+            : this.upright() && this.playerMode === 'detail' && this.activeMotion()
+              ? 'player'
+              : null;
       this.renderBottom(bottom, panel);
     }
     if (wide) this.floatPanel(this.root.querySelector<HTMLElement>('[data-bottom]')!, 0);
     this.renderNotice();
-    this.renderPlayer();
     this.syncControls();
     this.syncLevelLabels();
     this.syncFeatures();
+    this.backLayers?.sync();
   }
 
   /** The part whose features are on show: the one selected, or else the only one isolated. */
@@ -1494,22 +1630,6 @@ export class ViewerShell {
     stage.style.setProperty('--rise', `${rise}px`);
   }
 
-  private activeMotion(): Motion | undefined {
-    return this.motions.find(
-      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
-    );
-  }
-
-  private renderPlayer(): void {
-    // A phone's list covers the lower screen, so the player and its captions step aside.
-    const listing = !this.wide.matches && this.motionsOpen;
-    this.root.querySelector('.v-float')!.classList.toggle('is-listing', listing);
-    const player = this.root.querySelector<HTMLElement>('[data-player]');
-    if (!player) return;
-    player.hidden = this.wide.matches || listing || !this.activeClipName;
-    player.querySelector('[data-player-name]')!.textContent = this.activeMotion()?.label ?? 'Motion';
-  }
-
   private showPanel(side: HTMLElement, panel: Panel | null): void {
     side.hidden = panel === null;
     if (panel) {
@@ -1523,6 +1643,7 @@ export class ViewerShell {
   private renderPanel(container: HTMLElement, panel: Panel): void {
     if (panel === 'parts') this.renderPartsPanel(container);
     else if (panel === 'motions') this.renderMotions(container);
+    else if (panel === 'player') this.renderPlayerSheet(container);
     else if (panel === 'part') this.renderPartPanel(container);
     else this.renderSectionPanel(container);
   }
@@ -1532,31 +1653,23 @@ export class ViewerShell {
     renderMotionList(container, groupMotions(this.motions, this.flowSystems), stages);
   }
 
+  private renderPlayerSheet(container: HTMLElement): void {
+    if (container.dataset.panel === 'player') return;
+    container.dataset.panel = 'player';
+    container.innerHTML = '<div class="v-panel v-panel-player"><div class="v-player" data-player="sheet"></div></div>';
+  }
+
   private renderDock(container: HTMLElement): void {
     const wide = this.wide.matches;
     const kind = wide ? 'dock-wide' : 'dock';
     if (container.dataset.panel === kind) return;
     container.dataset.panel = kind;
-    const motion =
-      wide && this.motions.length
-        ? `
-        <div class="v-motion">
-          <button class="v-tool v-motion-pick" data-act="motions" aria-expanded="false">
-            <span data-motion-name>Motions</span>${icons.chevron(14)}
-          </button>
-          <div class="v-scrub">
-            <button class="icon-link" data-act="play"></button>
-            <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
-          </div>
-        </div>`
-        : '';
     const partsLabel = selectionLevelLabels(this.selectionLevel).toolbarLabel;
     container.innerHTML = `
       <div class="v-dock">
-        ${motion}
         <div class="v-tools">
           <button data-act="parts">${icons.layers(22)}<span data-level-label>${partsLabel}</span></button>
-          ${this.motions.length ? `<button data-act="motions">${icons.play(22)}<span>Motions</span></button>` : ''}
+          ${this.motions.length ? `<button data-act="motions-tab">${icons.play(22)}<span>Motions</span></button>` : ''}
           <button data-act="views">${icons.cube(22)}<span>Views</span></button>
           <button data-act="report">${icons.flag(22)}<span>Report</span></button>
         </div>
@@ -1565,6 +1678,7 @@ export class ViewerShell {
             ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
           </div>
           <button class="v-tool" data-act="parts">${icons.layers(18)}<span data-level-label>${partsLabel}</span></button>
+          ${this.motions.length ? `<button class="v-tool" data-act="motions-tab">${icons.play(18)} Motions</button>` : ''}
           <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
           <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
           <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
@@ -1579,16 +1693,11 @@ export class ViewerShell {
       this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
     const active = this.activeMotion();
     for (const motion of this.motions) press(`[data-act="motion"][data-id="${motion.role}"]`, motion === active);
-    this.root.querySelectorAll('[data-motion-name]').forEach((name) => {
-      name.textContent = active?.label ?? 'Motions';
-    });
-    this.root.querySelector('.v-motion-pick')?.setAttribute('aria-expanded', String(this.motionsOpen));
-    this.root.querySelectorAll('[data-act="play"]').forEach((play) => {
-      play.innerHTML = this.activeClipPlaying ? icons.pause(22) : icons.play(22);
-      play.setAttribute('aria-label', this.activeClipPlaying ? 'Pause' : 'Play');
-    });
+    for (const choice of ['list', 'detail', 'row']) {
+      press(`[data-act="opens-to"][data-id="${choice}"]`, motionsOpenTo() === choice);
+    }
     for (const mode of VIZ_MODES) press(`[data-act="viz"][data-id="${mode.id}"]`, this.vizMode === mode.id);
-    press('.v-tools [data-act="motions"]', this.motionsOpen || this.activeClipName !== null);
+    press('[data-act="motions-tab"]', this.motionsOpen || this.activeClipName !== null);
     press('.v-desk-tools [data-act="parts"]', this.partsOpen);
     press('[data-act="section"]', this.sectionOpen);
     press('.v-part-actions [data-act="focus"]', focusMode());

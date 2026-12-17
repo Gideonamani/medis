@@ -6,6 +6,7 @@ const FLOOR_KEY = 'medis.show-floor';
 const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
 const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
+const MOTIONS_OPEN_KEY = 'medis.motions-open';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -38,6 +39,18 @@ export function applyMotionPreference(): void {
 export function setReduceMotion(on: boolean): void {
   write(MOTION_KEY, on ? '1' : '0');
   applyMotionPreference();
+}
+
+/** What the Motions button opens when no motion is on: the list, or a player on the last one. */
+export type MotionsOpenTo = 'list' | 'detail' | 'row';
+
+export function motionsOpenTo(): MotionsOpenTo {
+  const saved = read(MOTIONS_OPEN_KEY);
+  return saved === 'detail' || saved === 'row' ? saved : 'list';
+}
+
+export function setMotionsOpenTo(choice: MotionsOpenTo): void {
+  write(MOTIONS_OPEN_KEY, choice);
 }
 
 export function showTriad(): boolean {
