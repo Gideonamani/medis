@@ -147,3 +147,26 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   times (including the loop seam). A software render of the synthetic regression
   fixture is useful to review the graphic language and motion channels but is
   not a substitute for the reopened real CAD model.
+- **Audit modeled conduits before falling back to stubs**: Before emitting short
+  symbolic stubs for cables or belts, inspect the real GLB node list and CAD
+  routing modules (e.g., `c172p_battery_bay.py`, `accessories_and_plumbing.py`).
+  When physical cables (`PA26`/`PA23`/`KA12`, `C611503` B-lead) or a V-belt are
+  modeled, trace their actual centerlines and keep them solid in `componentIds`;
+  keep a clean standalone-engine fallback when airframe parts are absent.
+- **Rotational torque vs. linear current**: Represent shaft/pinion/ring-gear
+  mechanical torque with curved orbiting rotational arcs (`_circle_arc_points`)
+  and directional chevrons rather than static spheres so torque is unmistakable
+  from linear electrical current.
+- **Seamless looping and spline smoothness**: Pass `t_start=0.0, t_end=DURATION`
+  to `add_stream()` for continuous-flow systems so `full_loop` engages with zero
+  loop-seam fade gap. Avoid feeding short OCCT straight-run lead stubs directly
+  into uniform Catmull-Rom splines (adjacent short/long legs can overshoot `18°`);
+  balance control-point spacing and gate every spline with `max_turn_deg <= 18°`.
+- **Live WebGL QA and mandatory archiving**: When inspecting large ghosted
+  assemblies in headless SwiftShader browsers, use Preview Lab's paused URL state
+  (`?v=1&anim=<clip>:<t>:0:0`) so continuous rAF loops do not starve screenshot
+  capture. Verify dark-theme overlay contrast (`--surface-elevated`,
+  `--text-primary`, `--text-secondary`) in the live render. Always archive the
+  QA renders, review GLB, and summary note under the component's dated Google
+  Drive `QA_Renders/` folder (`docs/drive-layout.md`) and record a short design
+  reflection (`docs/design-reflection-template.md`) before closing the task.
