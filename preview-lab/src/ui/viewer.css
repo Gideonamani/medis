@@ -378,6 +378,24 @@
   font-size: 14px;
 }
 
+/* One cell for all the stages' words: it is as tall as the longest, whichever is seen. */
+.v-player-stack {
+  display: grid;
+}
+
+.v-player-stack[hidden] {
+  display: none;
+}
+
+.v-player-stack > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.v-player-stack > .is-current {
+  visibility: visible;
+}
+
 .v-player-back {
   display: flex;
   align-items: center;
@@ -425,15 +443,15 @@
   display: none;
 }
 
-.v-player [data-note] {
+.v-player [data-stack='note'] {
   margin: 4px 0;
+}
+
+.v-player [data-stack='note'] > p {
+  margin: 0;
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.35;
-}
-
-.v-player [data-note]:empty {
-  display: none;
 }
 
 .v-player-controls {

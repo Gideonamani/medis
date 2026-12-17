@@ -96,8 +96,28 @@ function rowMarkup(): string {
 const previousStage = () => button('stage-prev', 'Previous stage', arrow('left'));
 const nextStage = () => button('stage-next', 'Next stage', arrow('right'));
 
+/**
+ * Every stage's words share one cell and only the current one is seen, so the player stays as tall
+ * as its longest. Stages change by themselves while a motion plays, and a player that grew with
+ * them would resize the model each time.
+ */
+function stack(kind: 'label' | 'note', tag: 'strong' | 'p', texts: readonly string[]): string {
+  const cells = texts.map((text) => `<${tag}>${escapeHtml(text)}</${tag}>`).join('');
+  return `<div class="v-player-stack" data-stack="${kind}"${texts.some(Boolean) ? '' : ' hidden'}>${cells}</div>`;
+}
+
+/** The names and notes a motion goes through: one each where it has no stages. */
+export function stageWords(state: Pick<PlayerState, 'name' | 'stages' | 'description'>) {
+  const stages = state.stages.length ? state.stages : [{ progress: 0, label: state.name, note: '' }];
+  return {
+    labels: stages.map((stage) => stage.label),
+    notes: stages.map((stage) => stage.note || state.description),
+  };
+}
+
 /** The sheet: the list is one tap back, and the stage stepper sits above its note. */
 function sheetMarkup(state: PlayerState): string {
+  const words = stageWords(state);
   return `
     <span class="v-handle" aria-hidden="true"></span>
     <div class="v-player-head">
@@ -111,22 +131,23 @@ function sheetMarkup(state: PlayerState): string {
     </div>
     <div class="v-stepper">
       ${previousStage()}
-      <div><span data-stage-count></span><strong data-stage-label></strong></div>
+      <div><span data-stage-count></span>${stack('label', 'strong', words.labels)}</div>
       ${nextStage()}
     </div>
-    <p data-note></p>
+    ${stack('note', 'p', words.notes)}
     <div class="v-player-controls">${playButton}${scrubber(state.stages)}</div>`;
 }
 
 /** The card: the same, packed tighter over the model. */
 function cardMarkup(state: PlayerState): string {
+  const words = stageWords(state);
   return `
     <div class="v-player-head">
-      <div class="v-player-heading"><span data-stage-count></span><strong data-stage-label></strong></div>
+      <div class="v-player-heading"><span data-stage-count></span>${stack('label', 'strong', words.labels)}</div>
       ${shrinkButton()}
       ${closeButton()}
     </div>
-    <p data-note></p>
+    ${stack('note', 'p', words.notes)}
     <div class="v-player-controls">
       ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}
     </div>`;
@@ -165,18 +186,15 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
 
   const count = state.stages.length;
   const stage = stageAt(state.stages, state.progress);
-  const current = stage >= 0 ? state.stages[stage] : null;
   const inStage = count ? `stage ${stage + 1} of ${count}` : '';
   setText(element, '[data-player-name]', state.name);
   setText(element, '[data-player-sub]', playerSubtitle(state.position, state.total, stage, count));
-  if (state.sheet) {
-    setText(element, '[data-stage-count]', inStage.replace(/^s/, 'S'));
-    setText(element, '[data-stage-label]', current?.label ?? '');
-  } else {
-    setText(element, '[data-stage-count]', count ? `${state.name} · ${inStage}` : `${state.position} of ${state.total}`);
-    setText(element, '[data-stage-label]', current?.label ?? state.name);
+  setText(element, '[data-stage-count]', state.sheet
+    ? inStage.replace(/^s/, 'S')
+    : count ? `${state.name} · ${inStage}` : `${state.position} of ${state.total}`);
+  for (const words of element.querySelectorAll('[data-stack]')) {
+    [...words.children].forEach((child, index) => child.classList.toggle('is-current', index === Math.max(0, stage)));
   }
-  setText(element, '[data-note]', current?.note || state.description);
 
   const line = element.querySelector<HTMLElement>('[data-progress]');
   if (line) line.style.width = `${(state.progress * 100).toFixed(1)}%`;

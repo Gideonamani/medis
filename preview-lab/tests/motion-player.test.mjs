@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legendMarkup, playerSubtitle, stageAt } from '../src/ui/motion-player.ts';
+import { legendMarkup, playerSubtitle, stageAt, stageWords } from '../src/ui/motion-player.ts';
 import { BackLayers } from '../src/ui/back-layers.ts';
 
 const stages = [0, 20, 40].map((progress, i) => ({ progress, label: `Stage ${i + 1}`, note: '' }));
@@ -16,6 +16,16 @@ test('the stage showing follows the position, and a seek to its start lands in i
 test('the one-row player names the place in the order, and the stage where there is one', () => {
   assert.equal(playerSubtitle(4, 6, 1, 5), '4 of 6 · stage 2 of 5');
   assert.equal(playerSubtitle(1, 6, -1, 0), '1 of 6');
+});
+
+test('the player holds the words of every stage, so its height can be that of the longest', () => {
+  const words = stageWords({ name: 'Cooling airflow', description: 'Air.', stages: [
+    { progress: 0, label: 'Inlets', note: '' },
+    { progress: 50, label: 'Fins', note: 'A much longer note about the fins.' },
+  ] });
+  assert.deepEqual(words.labels, ['Inlets', 'Fins']);
+  assert.deepEqual(words.notes, ['Air.', 'A much longer note about the fins.']);
+  assert.deepEqual(stageWords({ name: 'Exploded', description: '', stages: [] }), { labels: ['Exploded'], notes: [''] });
 });
 
 test('the colour key is readable and escaped', () => {
