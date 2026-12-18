@@ -28,6 +28,13 @@ const MAX_TRANSFER_BYTES_PER_MODEL = 16 * 1024 * 1024; // 16 MiB
 const MAX_DECODED_BYTES_PER_MODEL = 40 * 1024 * 1024; // 40 MiB
 const MAX_TOTAL_STAGED_BYTES = 100 * 1024 * 1024; // 100 MiB
 
+// Rebakes update metrics and revision metadata without rewriting editorial copy.
+export function hasBakeDetails(text = '') {
+  const count = /\b\d[\d,]*(?:-|\s+)(?:labelled |labeled )?(?:parts?|solids?)\b/i;
+  const revision = /(?:\b(?:cad|commit|revision|sha|main)\s*[:@#]?\s*|\(|\x60)\b[a-f0-9]{7,40}\b/i;
+  return count.test(text) || revision.test(text);
+}
+
 export function validateRegistries(labRoot = LAB_ROOT) {
   const errors = [];
   const modelsPath = path.join(labRoot, 'registry', 'models.json');
@@ -48,6 +55,9 @@ export function validateRegistries(labRoot = LAB_ROOT) {
 
   for (const m of modelsDoc.models ?? []) {
     const pfx = `models.json[${m.id ?? '?'}]`;
+    if (hasBakeDetails(m.summary)) {
+      errors.push(`${pfx}.summary: keep part counts and source commits in metadata`);
+    }
     if (!m.id || typeof m.id !== 'string') errors.push(`${pfx}: missing string id`);
     if (modelIds.has(m.id)) errors.push(`${pfx}: duplicate model id`);
     modelIds.add(m.id);
@@ -143,6 +153,9 @@ export function validateRegistries(labRoot = LAB_ROOT) {
 
   for (const pm of pipelineDoc.models ?? []) {
     const pfx = `pipeline.json[${pm.id ?? '?'}]`;
+    if (hasBakeDetails(pm.evidenceSummary)) {
+      errors.push(`${pfx}.evidenceSummary: keep part counts and source commits in metadata`);
+    }
     if (!pm.id) errors.push(`${pfx}: missing id`);
     if (pipeIds.has(pm.id)) errors.push(`${pfx}: duplicate id`);
     pipeIds.add(pm.id);

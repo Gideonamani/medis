@@ -22,7 +22,7 @@
       "currentStage": "Preview Lab Review",
       "progressPercent": 78,
       "lastUpdated": "2026-12-13",
-      "evidenceSummary": "Cessna P696-12 IPC Figs. 64/67A/68C/71B, D2065-3-13, Lycoming PC-O-320-D2J and SI-1098Q. CAD a46bfac, 1071 labelled solids in Preview Lab.",
+      "evidenceSummary": "Cessna P696-12 IPC Figs. 64/67A/68C/71B, D2065-3-13, Lycoming PC-O-320-D2J and SI-1098Q.",
       "completeness": {
         "operating": "present",
         "exploded": "present",
@@ -578,7 +578,7 @@
       "currentStage": "Research & Spec",
       "progressPercent": 28,
       "lastUpdated": "2026-12-02",
-      "evidenceSummary": "Catalog-only in components registry; 9-solid photo-derived draft study integrated into O-320-D2J.",
+      "evidenceSummary": "The components registry lists the starter as a catalog entry. The O-320-D2J includes a draft model based on photographs.",
       "completeness": {
         "operating": "missing",
         "exploded": "missing",
