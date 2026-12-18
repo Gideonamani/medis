@@ -340,6 +340,7 @@ export class ViewerShell {
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
     this.wide.addEventListener('change', this.layoutHandler);
+    this.sideways.addEventListener('change', this.layoutHandler);
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
     this.syncTriad();
     this.syncChrome();
@@ -372,6 +373,7 @@ export class ViewerShell {
     window.removeEventListener(THEME_EVENT, this.themeHandler);
     this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
+    this.sideways.removeEventListener('change', this.layoutHandler);
     document.removeEventListener('fullscreenchange', this.fullscreenHandler);
     if (document.fullscreenElement) void document.exitFullscreen();
     this.disposeGestures?.();
@@ -1580,7 +1582,6 @@ export class ViewerShell {
       this.renderDock(bottom);
     } else {
       this.showPanel(card, null);
-      this.showPanel(right, null);
       const panel: Panel | null = studying
         ? 'features'
         : this.sectionOpen
@@ -1594,7 +1595,10 @@ export class ViewerShell {
             : this.upright() && this.playerMode === 'detail' && this.activeMotion()
               ? 'player'
               : null;
-      this.renderBottom(bottom, panel);
+      // On its side a phone keeps the rail, and a part's card floats at the bottom left.
+      const floating = this.sideways.matches && panel === 'part';
+      this.showPanel(right, floating ? 'part' : null);
+      this.renderBottom(bottom, floating ? null : panel);
     }
     if (wide) this.floatPanel(this.root.querySelector<HTMLElement>('[data-bottom]')!, 0);
     this.renderNotice();
