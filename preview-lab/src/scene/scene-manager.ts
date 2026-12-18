@@ -113,6 +113,7 @@ export class SceneManager {
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
   private benchActive = false;
+  private readonly flowTimeUniform = { value: 0 };
   private readonly loop = new FrameLoop(
     (now) => this.tick(now),
     // Do not mix clocks: rAF timestamps can be earlier than performance.now() taken on waking,
@@ -301,6 +302,7 @@ export class SceneManager {
 
     this.modelRoot = root;
     this.scene.add(root);
+    this.enhanceFlowRibbons(root);
     this.setMotionHelpers(null);
 
     // Compute exact model bounding box & framing metrics.
@@ -724,6 +726,47 @@ export class SceneManager {
     return [this.sectionPlane];
   }
 
+  /** Upgrade UV-mapped motion_helper flow ribbons with subtle luminous directional streaks synced to uFlowTime. */
+  private enhanceFlowRibbons(root: THREE.Object3D): void {
+    const uFlowTime = this.flowTimeUniform;
+    const upgraded = new Map<THREE.Material, THREE.Material>();
+    root.traverse((node) => {
+      if (typeof node.userData?.motion_helper !== 'string') return;
+      if (!(node instanceof THREE.Mesh)) return;
+      if (!node.geometry?.attributes?.uv) return;
+      const base = node.material;
+      if (!(base instanceof THREE.MeshBasicMaterial) || !base.transparent) return;
+      let mat = upgraded.get(base);
+      if (!mat) {
+        const cloned = base.clone();
+        cloned.depthWrite = false;
+        cloned.onBeforeCompile = (shader) => {
+          shader.uniforms.uFlowTime = uFlowTime;
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vFlowUv;')
+            .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFlowUv = uv;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform float uFlowTime;\nvarying vec2 vFlowUv;')
+            .replace(
+              '#include <dithering_fragment>',
+              `
+              float flowPhase = fract(vFlowUv.y * 5.0 - uFlowTime * 0.75);
+              float streak = smoothstep(0.05, 0.72, flowPhase) * smoothstep(1.0, 0.80, flowPhase);
+              float edgeFade = smoothstep(0.0, 0.06, vFlowUv.y) * smoothstep(1.0, 0.94, vFlowUv.y);
+              gl_FragColor.rgb = mix(gl_FragColor.rgb, min(vec3(1.0), gl_FragColor.rgb * 1.45 + 0.14), streak * 0.75);
+              gl_FragColor.a = clamp(gl_FragColor.a * (0.62 + 0.85 * streak) * edgeFade, 0.0, 0.92);
+              #include <dithering_fragment>
+              `
+            );
+        };
+        cloned.customProgramCacheKey = () => 'medis-flow-ribbon-v1';
+        upgraded.set(base, cloned);
+        mat = cloned;
+      }
+      node.material = mat;
+    });
+  }
+
   /** Helper overlays belong to a single baked clip, never to the physical part tree. */
   private setMotionHelpers(clip: string | null): void {
     this.modelRoot?.traverse(node => {
@@ -755,6 +798,7 @@ export class SceneManager {
     this.activeClipName = clipName;
     this.setMotionHelpers(clipName);
     this.isReversedAnimation = reversed;
+    this.flowTimeUniform.value = action.time;
 
     this.mixer.update(0);
     this.requestRender();
@@ -777,6 +821,7 @@ export class SceneManager {
     const dur = this.activeAction.getClip().duration;
     const clamped = Math.max(0, Math.min(dur, timeSec));
     this.activeAction.time = clamped;
+    this.flowTimeUniform.value = clamped;
     this.activeAction.paused = true;
     this.mixer.update(0);
     this.activeAction.paused = !this.isPlayingAnimation;
@@ -791,6 +836,7 @@ export class SceneManager {
       this.activeAction = null;
     }
     this.activeClipName = null;
+    this.flowTimeUniform.value = 0;
     this.setMotionHelpers(null);
     this.requestRender();
   }
@@ -1039,6 +1085,7 @@ export class SceneManager {
     // 3. Animation playback.
     if (this.mixer && this.isPlayingAnimation && this.activeAction) {
       this.mixer.update(dt);
+      this.flowTimeUniform.value = this.activeAction.time;
       const dur = this.activeAction.getClip().duration;
       this.options.onAnimationTime?.(this.activeAction.time, dur);
       keepGoing = true;
