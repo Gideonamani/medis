@@ -190,7 +190,6 @@ def fresh_collar_len(pitch_deg: float = 0.0) -> float:
     return max(FRESH_COLLAR_LEN, DU["scat_insertion"].value + r_scat * math.tan(a) + 4.0 / math.cos(a))
 
 
-@memo
 def _cold_hose_collars() -> tuple[bd.Vector, bd.Vector, bd.Vector, bd.Vector]:
     """Filter-pan outlet and airbox cold collar for the S2282-2 hose: (filter point, its outward axis, collar point,
     its outward axis), world mm."""
@@ -226,6 +225,7 @@ def cold_air_hose_path() -> bd.Wire:
     return _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
 
 
+@memo
 def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     """Build S2282-2 cold ram-air hose, S1053K20T carb-heat duct, and Fig. 74 cabin-heat SCAT ducts."""
     parts: list[bd.Solid] = []
