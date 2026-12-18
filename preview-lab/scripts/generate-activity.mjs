@@ -29,7 +29,7 @@ export function formatActivity(pulls, issues) {
   return { generatedAt: new Date().toISOString(), recentChanges, roadmap };
 }
 
-export async function generateActivity(request = fetch, token = process.env.GITHUB_TOKEN) {
+export async function generateActivity(request = fetch, token = process.env.GITHUB_TOKEN, { strict = false } = {}) {
   const signal = AbortSignal.timeout(15000);
   async function list(query) {
     const rows = [];
@@ -52,7 +52,8 @@ export async function generateActivity(request = fetch, token = process.env.GITH
   }
   try {
     return formatActivity(...await Promise.all([list('pulls?state=closed&base=main'), list('issues?state=open')]));
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     console.warn('Pipeline activity unavailable. Building with model stages only.');
     return formatActivity([], []);
   }
