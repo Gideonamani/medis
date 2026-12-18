@@ -10,6 +10,9 @@ on:
     paths:
       - 'preview-lab/**'
       - '.github/workflows/preview-lab.yml'
+  schedule:
+    # Refresh Pipeline after CAD-only merges and issue changes at 06:00 EAT.
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       asset_mirror_url:
