@@ -7,7 +7,7 @@
 | **Rotate** | Left mouse drag | One-finger drag | Preset views (Front / Rear / Top / Bottom / Port / Starboard / Iso) |
 | **Pan** | Right mouse drag (touchpad: `Shift` and drag) | Two-finger drag | Fit-to-view / Focus mode |
 | **Zoom** | Mouse scroll wheel (touchpad: two-finger scroll or pinch) | Two-finger pinch | Focus mode / Fit-to-view |
-| **Select component** | Single click | Single tap | Parts Tree click |
+| **Select component** | Click, then Select | Tap, then Select | Parts Tree click |
 | **Hide component** | Double click | Double tap | Hide button in Inspector / Mobile bottom sheet / `H` key |
 | **Bring back the last hidden** | Double click on empty space | Double tap on empty space | Undo and Show all in the bar over the model |
 | **Hide / show the controls** | Click on empty space | Tap on empty space | `Escape`, or select any part |
@@ -22,15 +22,16 @@
 | **Motion stages / one-row player** | Chevron on the player | Chevron, or swipe up / down on the player | — |
 | **Close the top layer** | `Escape` | Phone **Back** button: sheet, list, selection, player, then leaves the viewer | Close buttons |
 
-A tap on empty space does one thing: it clears the selection, else closes the motions list, else
+A tap on empty space does one thing: it clears a pending mark, else clears the selection, else closes the motions list, else
 hides or shows the controls. An open Parts list or section panel keeps the controls in place.
 The parts-catalogue viewer keeps its own triple tap (back to the print view).
 
 ## Selecting and the view
 
-Selecting a part only highlights it: a tap, a pick from the Parts list and Isolate leave the view
-where it is, and a part's details float over the model without resizing it. **Focus mode** (off
-unless switched on, and remembered on the device) also moves the view to what is selected. A part
+A canvas pick marks the target and shows its name and **Select** over the model. A new pick
+moves the mark. Select opens details. If details are already visible, another single pick switches
+them after the double-tap window. Neither marking nor confirming calls camera focus. Parts list
+choices still select directly. **Focus mode** (off unless switched on) applies to list picks and Isolate. A part
 you can see is brought closer. A part hidden behind others is only centred, because going closer
 would push the view into what covers it. What hides a part is a shown, solid surface that a section
 cut has not removed: X-ray and ghosted (isolated) surfaces are seen through, so an isolated or X-rayed
@@ -45,7 +46,7 @@ move on its way.
    - Default thresholds: **7 px** for mouse (`mouseMoveThresholdPx`), **14 px** for touch (`touchMoveThresholdPx`). Exceeding the threshold immediately cancels pending taps and long-press timers, ensuring orbiting or panning never triggers accidental selection or hiding.
 2. **Taps**
    - Tap 1 emits `onSingleTap` immediately for zero-latency selection highlight. The 3D viewer then
-     waits 320 ms before opening part details or hiding the controls, so a double tap can cancel it.
+     waits 320 ms before showing Select, switching an open card or hiding the controls, so a double tap can cancel it.
    - Where `onTripleTap` is given (the parts catalogue), tap 2 starts a `tripleTapGraceMs = 260 ms`
      timer, so a third tap cancels the double-tap action.
    - Otherwise tap 2 fires `onDoubleTap` at once.
