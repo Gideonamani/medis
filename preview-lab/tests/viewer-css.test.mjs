@@ -12,7 +12,7 @@ const NEEDED = [
   '.v-player-stack', '.v-stepper', '.v-ticks', '.v-handle', '.v-arrow', '.v-legend',
   '.v-motion-row', '.v-motion-opens', '.v-part-bar', '.v-part-back', '.v-part-actions', '.v-part-sub',
   '.v-features', '.v-chip', '.v-leaders', '.v-leader-line', '.v-features-head', '.v-feature-kind', '.v-features-button',
-  '.v-axes', '.v-axes-disc', '.v-marker-choice', '.v-side-card', '.v-side-right', '.menu-group',
+  '.v-axes', '.v-axes-disc', '.v-marker-choice', '.v-side-card', '.v-side-right', '.menu-group', '.v-teardown', '.v-teardown-track', '.v-system-row', '.v-parts-head',
 ];
 
 test('the viewer stylesheet still has the rules its markup uses', () => {
