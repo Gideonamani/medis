@@ -256,6 +256,23 @@ def build_o320_oil_filter_and_breather() -> list[bd.Solid]:
     return [*_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"]), *list(_breather())]
 
 
+def induction_pipe_path(n: int) -> bd.Edge:
+    """Centreline of 74084 intake pipe `n`, sump coupling to cylinder head port, world mm: the pipe's sweep path and
+    the fuel-flow cue's."""
+    station = I.CYLINDERS[n]
+    side = station.bank_sign
+    outlet = oil_sump_lw10828.induction_outlet((n - 1) // 2, side)
+    target, outward = _connector(station, cylinder_assembly.intake_connector())
+    start = outlet + bd.Vector(0.0, side * 10.0, 0.0)
+    end = target + outward * 0.5
+    return bd.Edge.make_bezier(
+        start,
+        start + bd.Vector(0.0, side * 74.0, 0.0),
+        end + outward * 72.0,
+        end,
+    )
+
+
 @memo
 def build_intake_runners_and_hardware() -> list[bd.Solid]:
     """Four 74084 intake pipes with 69603 hoses, gripping LW-15592 clamps, and exact 68° 73346 flanges."""
@@ -290,14 +307,7 @@ def build_intake_runners_and_hardware() -> list[bd.Solid]:
             parts.append(styled(band.fuse(worm), f"LW-15592_intake_clamp_cyl_{n}_{ci}", CLAMP_METAL))
 
         # 74084 stainless intake pipe from coupling hose to cylinder head port (flush into 73346 flange)
-        start = outlet + bd.Vector(0.0, side * 10.0, 0.0)
-        end = target + outward * 0.5
-        path = bd.Edge.make_bezier(
-            start,
-            start + bd.Vector(0.0, side * 74.0, 0.0),
-            end + outward * 72.0,
-            end,
-        )
+        path = induction_pipe_path(n)
         parts.append(sweep(f"D2J_induction_pipe_cyl_{n}", path, S.sump_outlet_outer, 2.2, Palette.STAINLESS_TUBE))
 
         # 73346 2-bolt upper intake flange built in cylinder-local coordinates directly from

@@ -69,5 +69,45 @@ class TestOilFlowCenterlines(unittest.TestCase):
             self.assertLess(worst, 0.5, f"{key} ribbon strays {worst:.2f} mm from its hose")
 
 
+@unittest.skipUnless(HAS_CAD, "requires the CAD toolchain")
+class TestFuelFlowCenterlines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_flow_centerlines as M
+
+        cls.M = M
+        cls.lines = M.fuel_flow_centerlines()
+        cls.anchors = M.fuel_flow_anchors()
+
+    def test_keys_and_flow_direction(self):
+        from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import fuel_hose_ends
+
+        self.assertEqual(set(self.lines), {"fuel_hose", "cold_air_hose", *(f"induction_pipe_{n}" for n in range(1, 5))})
+        strainer, carb = fuel_hose_ends()
+        self.assertLess(math.dist(self.lines["fuel_hose"][0], tuple(strainer)), 1e-3)
+        self.assertLess(math.dist(self.lines["fuel_hose"][-1], tuple(carb)), 1e-3)
+        cold = self.lines["cold_air_hose"]
+        self.assertGreater(cold[0][0], cold[-1][0], "ram air runs aft from the filter to the airbox")
+        for n in range(1, 5):
+            pipe, outlet = self.lines[f"induction_pipe_{n}"], self.anchors[f"sump_outlet_{n}"]
+            self.assertLess(math.dist(pipe[0], outlet), 10.0 + 1e-3, f"pipe {n} starts at its sump connection")
+            self.assertGreater(pipe[-1][2], pipe[0][2], f"pipe {n} rises to the head")
+
+    def test_smooth_and_coaxial_with_the_swept_paths(self):
+        from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import induction_pipe_path
+        from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import cold_air_hose_path
+        from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import fuel_hose_path
+        from web_system_flows import max_turn_deg
+
+        hosts = {"fuel_hose": fuel_hose_path(), "cold_air_hose": cold_air_hose_path()}
+        hosts.update({f"induction_pipe_{n}": induction_pipe_path(n) for n in range(1, 5)})
+        for key, path in hosts.items():
+            self.assertLessEqual(max_turn_deg(self.lines[key]), 18.0, key)
+            length = path.length
+            worst = max(_distance_to_polyline(tuple(path.position_at(length * i / 200, self.M.bd.PositionMode.LENGTH)),
+                                              self.lines[key]) for i in range(201))
+            self.assertLess(worst, 0.5, f"{key} ribbon strays {worst:.2f} mm from its hose")
+
+
 if __name__ == "__main__":
     unittest.main()
