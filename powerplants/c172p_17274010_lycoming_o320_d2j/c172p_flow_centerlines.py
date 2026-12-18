@@ -223,7 +223,43 @@ def exhaust_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     return out
 
 
+@cache
+def environmental_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Cabin-heat and carb-heat SCAT duct centrelines in flow order, engine world mm (#170 Wave 2).
+
+    Keys: `cabin_fresh_scat` (S1053K20T18.50, rear baffle collar to 0554001-9 shroud inlet),
+    `cabin_hot_scat` (S1053K24T27.00, 0554001-9 shroud outlet to 0753011-1 firewall valve box), and
+    `carb_heat_scat` (S1053K20T, No. 3 riser shroud to 0552164-4 airbox hot collar).
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import (
+        cabin_fresh_scat_path, cabin_hot_scat_path, carb_heat_scat_path,
+    )
+
+    return {
+        "cabin_fresh_scat": sample_path(cabin_fresh_scat_path()),
+        "cabin_hot_scat": sample_path(cabin_hot_scat_path()),
+        "carb_heat_scat": sample_path(carb_heat_scat_path()),
+    }
+
+
+@cache
+def controls_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Bowden engine control cable centrelines (firewall -> cockpit-commanded lever), engine world mm (#170 Wave 2).
+
+    Keys: `throttle_cable`, `mixture_cable`, `carb_heat_cable`.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import control_cable_paths
+
+    paths = control_cable_paths()
+    return {
+        "throttle_cable": sample_path(paths["throttle"]),
+        "mixture_cable": sample_path(paths["mixture"]),
+        "carb_heat_cable": sample_path(paths["carb_heat"]),
+    }
+
+
 __all__ = [
-    "exhaust_flow_centerlines", "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
+    "controls_flow_centerlines", "environmental_flow_centerlines", "exhaust_flow_centerlines",
+    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
     "oil_flow_centerlines", "sample_path",
 ]

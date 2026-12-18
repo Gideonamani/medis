@@ -839,6 +839,64 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("Crankcase__Crankcase_Left_Half_72081", by_id["airflow-four-stroke"]["revealGhostIds"])
         self.assertIn("Cylinder_1__rocker_cover_61247", by_id["valve-train"]["revealGhostIds"])
 
+    def test_wave2_c172p_environmental_controls_and_fire_protection(self):
+        bake = c172p_flow_fixture()
+        extra = [
+            ("Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "intake_exhaust", (-0.42, -0.18, -0.14), (0.14, 0.08, 0.08)),
+            ("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "intake_exhaust", (-0.54, -0.26, -0.10), (0.20, 0.09, 0.09)),
+            ("Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "intake_exhaust", (-0.36, -0.34, 0.06), (0.14, 0.07, 0.07)),
+            ("Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "intake_exhaust", (-0.28, -0.32, 0.00), (0.12, 0.12, 0.34)),
+            ("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "cowling", (-0.75, -0.22, -0.18), (0.08, 0.10, 0.10)),
+            ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.36, -0.36, 0.00), (0.14, 0.10, 0.10)),
+            ("Plumbing__C172P_Throttle_Control_Cable", "harness_tubing", (-0.58, -0.31, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Mixture_Control_Cable", "harness_tubing", (-0.58, -0.38, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Carb_Heat_Control_Cable", "harness_tubing", (-0.58, -0.42, -0.16), (0.28, 0.01, 0.01)),
+            ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-0.56, 0.04, 0.00), (0.06, 0.02, 0.02)),
+            ("Firewall__NAS557-4A_Tachometer_Grommet", "cowling", (-0.77, 0.06, -0.04), (0.02, 0.03, 0.03)),
+            ("Firewall__0553006-207_Firewall_Bulkhead_Sheet", "cowling", (-0.77, -0.10, 0.00), (0.008, 0.72, 0.86)),
+            ("Firewall__NAS557-10A_Wire_Bundle_Grommet_Top", "cowling", (-0.77, 0.18, 0.10), (0.02, 0.03, 0.03)),
+            ("Plumbing__S2495-8-0184_Fuel_Hose", "harness_tubing", (-0.55, -0.24, 0.08), (0.18, 0.02, 0.02)),
+        ]
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        env_cl = {
+            "cabin_fresh_scat": wsf.fillet_polyline([(-450.0, 140.0, -120.0), (-380.0, 140.0, -240.0), (-300.0, 130.0, -320.0)], 35.0),
+            "cabin_hot_scat": wsf.fillet_polyline([(-280.0, -130.0, -320.0), (-520.0, -160.0, -270.0), (-740.0, -180.0, -220.0)], 40.0),
+            "carb_heat_scat": wsf.fillet_polyline([(-380.0, -140.0, -290.0), (-370.0, -60.0, -340.0), (-360.0, 0.0, -360.0)], 30.0),
+        }
+        ctrl_cl = {
+            "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),
+            "mixture_cable": wsf.fillet_polyline([(-760.0, 190.0, -402.0), (-580.0, 192.0, -402.0), (-440.0, 35.0, -348.0)], 26.0),
+            "carb_heat_cable": wsf.fillet_polyline([(-760.0, 186.0, -412.0), (-580.0, 186.0, -428.0), (-440.0, 62.0, -428.0)], 26.0),
+        }
+        builder.build_routed_flow(wsf.c172p_environmental_routes(appended, env_cl))
+        builder.build_routed_flow(wsf.c172p_controls_routes(appended, ctrl_cl))
+        builder.build_routed_flow(wsf.c172p_fire_protection_routes(appended))
+        builder.finalize_systems()
+        builder.validate_flow_quality()
+        self.assertEqual(
+            [s["systemId"] for s in builder.systems],
+            ["environmental_pneumatic", "controls_indicating", "fire_protection"],
+        )
+        self.assertEqual(
+            [s["id"] for s in builder.systems],
+            ["environmental-heat", "controls-indicating", "fire-protection"],
+        )
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertIn("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", by_id["environmental-heat"]["revealGhostIds"])
+        self.assertIn("Plumbing__C172P_Throttle_Control_Cable", by_id["controls-indicating"]["componentIds"])
+        self.assertIn("Firewall__0553006-207_Firewall_Bulkhead_Sheet", by_id["fire-protection"]["componentIds"])
+        # Honest passive containment check: C172P fire protection description explicitly states no active bottle
+        self.assertIn("NO active engine fire-extinguisher bottle", by_id["fire-protection"]["description"])
+
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
         self.assertLessEqual(wsf.max_turn_deg(pts), 6.0 + 1e-6)
