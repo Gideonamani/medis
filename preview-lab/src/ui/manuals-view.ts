@@ -4,6 +4,7 @@ import { getIpcFiguresForEngine } from '../ipc/ipc-catalog.ts';
 import { partNumberCount, searchParts, singleFigures } from '../ipc/ipc-search.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { shortName } from './model-text.ts';
 
 /** Kept while the app is open, so coming back from a figure shows the same results. */
@@ -152,6 +153,7 @@ export function renderFigureListView(
     <header class="page-header">
       <a class="icon-link" href="#/manuals" aria-label="Back to Manuals">${icons.arrowLeft(24)}</a>
       <span class="page-header-title">${escapeHtml(name)}</span>
+      ${pageHeaderActions()}
     </header>
     <main class="manuals">
       <h1 class="wide-title">${escapeHtml(name)}</h1>
@@ -160,4 +162,5 @@ export function renderFigureListView(
       <p class="fine-print">Original MEDIS visuals, cross-referenced to Lycoming ${escapeHtml(figures[0].sourceLocator.publication)}. Not for airworthiness or maintenance.</p>
     </main>
   `;
+  wirePageHeaderActions(container);
 }

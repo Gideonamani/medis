@@ -7,8 +7,10 @@ import {
   setReduceMotion,
   applyMotionPreference,
 } from './preferences.ts';
+import { showGestureGuide } from './gesture-guide.ts';
 import { openSheet } from './sheet.ts';
 import { DEFAULT_THEME, THEMES, applyTheme, currentTheme, isThemeId } from './theme.ts';
+import { icons } from './icons.ts';
 import { showToast } from './toast.ts';
 
 export function openSettingsSheet(): void {
@@ -21,6 +23,12 @@ export function openSettingsSheet(): void {
     </button>`;
 
   body.innerHTML = `
+    <div class="menu-list">
+      <button class="menu-row" data-setting="help">
+        <span class="menu-row-text">How to move around<small>Gestures for a touchscreen, a mouse and a touchpad</small></span>
+        ${icons.chevron(18)}
+      </button>
+    </div>
     <fieldset class="segmented-field">
       <legend>Theme</legend>
       <div class="segmented-options">
@@ -55,6 +63,11 @@ export function openSettingsSheet(): void {
   body.addEventListener('click', (event) => {
     const row = (event.target as HTMLElement).closest<HTMLElement>('[data-setting]');
     if (!row) return;
+    if (row.dataset.setting === 'help') {
+      close();
+      showGestureGuide();
+      return;
+    }
     if (row.dataset.setting === 'clear') {
       clearSavedData();
       applyTheme(DEFAULT_THEME, false);

@@ -136,3 +136,20 @@ test('the feature list groups by kind, opens one feature in full and says its te
   const kinds = featureListRows(sheet.features, new Set(), null).filter((row) => row.includes('v-feature-kind'));
   assert.equal(kinds.length, new Set(sheet.features.map((f) => f.kind)).size);
 });
+
+import { featureIdsFor, featuresViewMatches } from '../src/features/feature-panel.ts';
+
+test('the labels can be set to all, the default few, or none', () => {
+  const features = [
+    { id: 'a', defaultVisible: true },
+    { id: 'b', defaultVisible: false },
+    { id: 'c', defaultVisible: true },
+  ];
+  assert.deepEqual([...featureIdsFor(features, 'all')], ['a', 'b', 'c']);
+  assert.deepEqual([...featureIdsFor(features, 'default')], ['a', 'c']);
+  assert.deepEqual([...featureIdsFor(features, 'none')], []);
+  assert.equal(featuresViewMatches(features, new Set(['a', 'c']), 'default'), true);
+  assert.equal(featuresViewMatches(features, new Set(['a']), 'default'), false);
+  assert.equal(featuresViewMatches(features, new Set(), 'none'), true);
+  assert.equal(featuresViewMatches(features, new Set(['a', 'b', 'c']), 'all'), true);
+});

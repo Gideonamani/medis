@@ -2,6 +2,7 @@ import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { shortName, statusLine } from './model-text.ts';
 import { showToast } from './toast.ts';
 
@@ -56,6 +57,7 @@ export function renderModelDetailView(
       <a class="icon-link" href="#/library" aria-label="Back to Explore">${icons.arrowLeft(24)}</a>
       <span class="page-header-title">${escapeHtml(shortName(model))}</span>
       <button class="icon-link" data-share="1" aria-label="Share this model">${icons.share(22)}</button>
+      ${pageHeaderActions(false)}
     </header>
     <main class="detail">
       <div class="thumb-tile detail-picture">
@@ -106,4 +108,5 @@ export function renderModelDetailView(
     </div>
   `;
   container.querySelector('[data-share]')!.addEventListener('click', () => void share(model));
+  wirePageHeaderActions(container);
 }

@@ -1,6 +1,7 @@
 import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
 import { openSettingsSheet } from './settings-sheet.ts';
+import { showToast } from './toast.ts';
 
 export type AppSection = 'explore' | 'manuals' | 'arcade' | null;
 
@@ -22,6 +23,36 @@ function sectionLinks(active: AppSection, withIcons: boolean): string {
         ${withIcons ? section.icon(24) : ''}<span>${section.label}</span>
       </a>`
   ).join('');
+}
+
+/** Spreads the word: the page being looked at, through the phone's own share sheet or a copied link. */
+async function sharePage(): Promise<void> {
+  const url = window.location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: document.title, url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    showToast('Link copied');
+  } catch (error) {
+    if ((error as Error).name !== 'AbortError') showToast('Could not copy the link');
+  }
+}
+
+/**
+ * Share and Settings for the header of a page that has its own header on a phone, so they are
+ * reachable from every page. `withShare: false` leaves out Share where the page has its own.
+ */
+export function pageHeaderActions(withShare = true): string {
+  return `${
+    withShare ? `<button class="icon-link" data-page-act="share" aria-label="Share this page">${icons.share(22)}</button>` : ''
+  }<button class="icon-link" data-page-act="settings" aria-label="Settings" aria-haspopup="dialog">${icons.settings(22)}</button>`;
+}
+
+export function wirePageHeaderActions(root: ParentNode): void {
+  root.querySelector('[data-page-act="share"]')?.addEventListener('click', () => void sharePage());
+  root.querySelector('[data-page-act="settings"]')?.addEventListener('click', () => openSettingsSheet());
 }
 
 function openMenu(info: AppShellInfo): void {
@@ -58,10 +89,16 @@ export function createAppHeader(active: AppSection, info: AppShellInfo): HTMLEle
     <div class="app-header-inner">
       <a class="wordmark" href="#/library"><strong>MEDIS</strong> <span>Preview Lab</span></a>
       <nav class="app-tabs" aria-label="Sections">${sectionLinks(active, false)}</nav>
-      <button class="menu-btn" aria-label="Menu" aria-haspopup="dialog">${icons.menu(24)}</button>
+      <div class="app-header-actions">
+        <button class="menu-btn" data-act="share-page" aria-label="Share this page">${icons.share(22)}</button>
+        <button class="menu-btn" data-act="settings" aria-label="Settings" aria-haspopup="dialog">${icons.settings(22)}</button>
+        <button class="menu-btn" data-act="menu" aria-label="Menu" aria-haspopup="dialog">${icons.menu(24)}</button>
+      </div>
     </div>
   `;
-  header.querySelector('.menu-btn')!.addEventListener('click', () => openMenu(info));
+  header.querySelector('[data-act="share-page"]')!.addEventListener('click', () => void sharePage());
+  header.querySelector('[data-act="settings"]')!.addEventListener('click', () => openSettingsSheet());
+  header.querySelector('[data-act="menu"]')!.addEventListener('click', () => openMenu(info));
   return header;
 }
 

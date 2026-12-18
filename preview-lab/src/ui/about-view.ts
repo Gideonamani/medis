@@ -1,6 +1,7 @@
 import type { ModelRegistry } from '../types/registry.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 
 export function renderAboutView(container: HTMLElement, registry: ModelRegistry): void {
   const repo = `https://github.com/${registry.repository}`;
@@ -17,6 +18,7 @@ export function renderAboutView(container: HTMLElement, registry: ModelRegistry)
     <header class="page-header">
       <a class="icon-link" href="#/library" aria-label="Back to Explore">${icons.arrowLeft(24)}</a>
       <span class="page-header-title">About</span>
+      ${pageHeaderActions()}
     </header>
     <main class="about">
       <h1>MEDIS Preview Lab</h1>
@@ -32,4 +34,5 @@ export function renderAboutView(container: HTMLElement, registry: ModelRegistry)
       <p class="fine-print">Educational reference. Not for airworthiness or maintenance.</p>
     </main>
   `;
+  wirePageHeaderActions(container);
 }

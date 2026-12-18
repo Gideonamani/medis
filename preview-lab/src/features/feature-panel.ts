@@ -14,6 +14,25 @@ const KIND_LABELS: Record<FeatureKind, string> = {
 export const featureLabel = (feature: PartFeature) =>
   feature.count && feature.count > 1 ? `${feature.name} ×${feature.count}` : feature.name;
 
+/** The three ways to set the labels: every feature, the ones a sheet starts with, or none. */
+export type FeaturesView = 'all' | 'default' | 'none';
+
+export function featureIdsFor(features: readonly PartFeature[], view: FeaturesView): Set<string> {
+  if (view === 'all') return new Set(features.map((feature) => feature.id));
+  if (view === 'none') return new Set();
+  return new Set(features.filter((feature) => feature.defaultVisible).map((feature) => feature.id));
+}
+
+/** Whether the labels now showing are exactly what a choice would put on. */
+export function featuresViewMatches(
+  features: readonly PartFeature[],
+  shown: ReadonlySet<string>,
+  view: FeaturesView
+): boolean {
+  const ids = featureIdsFor(features, view);
+  return ids.size === shown.size && [...ids].every((id) => shown.has(id));
+}
+
 export function featuresPanelMarkup(): string {
   return `
     <div class="v-panel v-panel-features">
@@ -23,6 +42,11 @@ export function featuresPanelMarkup(): string {
         </button>
         <div class="v-features-title"><h2 data-features-title></h2><p data-features-count></p></div>
         <button class="icon-link" data-act="features-close" aria-label="Close">${icons.close(20)}</button>
+      </div>
+      <div class="v-features-actions" role="group" aria-label="Labels on the model">
+        <button class="v-tool" data-act="features-none">Hide all</button>
+        <button class="v-tool" data-act="features-default" data-features-default>Default</button>
+        <button class="v-tool" data-act="features-all">Show all</button>
       </div>
       <div class="v-panel-scroll"><ul class="v-list"></ul></div>
     </div>`;
