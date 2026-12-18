@@ -752,9 +752,14 @@
   background: var(--text-primary);
 }
 
-.v-desk-tools {
-  display: none;
+.menu-group {
+  margin: 16px 0 2px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
 }
+
 
 .v-tool {
   display: inline-flex;
@@ -1403,35 +1408,33 @@
     display: none;
   }
 
-  .v-side-left {
-    border-right: 1px solid var(--border);
+  /* The model fills the window; cards and the dock float over it, so opening one moves nothing. */
+  .v-main {
+    position: relative;
   }
 
-  /* A card over the right of the stage, as tall as its contents, so selecting a part does not
-     move the model. */
   .v-side-right {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 80px;
+    right: 16px;
     z-index: 20;
-    width: 300px;
-    max-height: calc(100% - 16px);
+    width: 280px;
+    max-height: calc(100% - 96px);
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
+  }
+
+  .v-side-right .v-panel:not(.v-panel-views) {
     user-select: text;
     -webkit-user-select: text;
   }
 
-  .v-stage:has(> .v-side-right:not([hidden])) .v-axes {
-    right: 316px;
+  .v-float {
+    bottom: calc(80px + var(--rise, 0px));
   }
 
-  .v-stage:has(> .v-side-right:not([hidden])) .v-float {
-    right: 320px;
-  }
-
-  /* The motions list is a card at the left of the stage, so opening it leaves the model still. */
+  /* The lists are a card at the left of the stage, as tall as what they hold. */
   .v-side-card {
     position: absolute;
     top: 16px;
@@ -1444,9 +1447,37 @@
     border-radius: var(--radius-lg);
   }
 
-  .v-side-card .v-panel {
+  .v-side-card .v-panel,
+  .v-side-card .v-panel-parts {
+    flex: 0 1 auto;
     height: auto;
     min-height: 0;
+  }
+
+  .v-side-card .v-panel-scroll {
+    flex: 0 1 auto;
+  }
+
+  /* The View card: one column of single lines. */
+  .v-side .menu-row {
+    min-height: 32px;
+    gap: 8px;
+    padding: 0;
+    border-bottom: 0;
+    font-size: 14px;
+  }
+
+  .v-side .menu-row-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .v-side .menu-group {
+    margin: 6px 0 0;
+    line-height: 20px;
+    color: var(--text-muted);
+    text-transform: none;
   }
 
   .v-side .v-features-head {
@@ -1499,9 +1530,6 @@
     font-size: 14px;
   }
 
-  .v-stage:has(> .v-side-card:not([hidden])) .v-float {
-    left: 308px;
-  }
 
   .v-legend {
     top: 16px;
@@ -1567,35 +1595,67 @@
   }
 
   .v-bottom {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    z-index: 18;
+    padding: 0;
     border: 0;
+    border-radius: 0;
     background: transparent;
+    transform: translateX(-50%);
   }
 
   .v-dock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px 16px;
+    padding: 0;
   }
 
   .v-tools {
+    align-items: center;
+    gap: 4px;
+    width: 464px;
+    height: 56px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-elevated);
+  }
+
+  .v-tools button {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  .v-tools button[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+  }
+
+  .v-tools button[aria-pressed='true']::before {
     display: none;
   }
+}
 
-  .v-desk-tools {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
+/* A narrower computer window: what floats in the middle moves clear of the cards. */
+@media (min-width: 821px) and (max-width: 1119px) and (min-height: 521px) {
+  .v-stage:has(> .v-side-card:not([hidden])) .v-float {
+    left: 308px;
   }
 
-  .v-desk-tools .v-segmented button {
-    padding: 0 16px;
+  .v-stage:has(> .v-side-right:not([hidden])) .v-float {
+    right: 308px;
   }
 
-  .v-desk-tools [data-act='parts'][aria-pressed='true'] {
-    border-color: var(--text-primary);
+  .v-side-card {
+    max-height: calc(100% - 104px);
+  }
+
+  .v-side-right {
+    max-height: calc(100% - 168px);
   }
 }
 
