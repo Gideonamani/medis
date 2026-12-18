@@ -351,6 +351,17 @@ def drain_tube_ends(n: int):
     return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
 
 
+def drain_tube_path(n: int) -> bd.Wire:
+    """Centreline of drain tube `n`, head end to sump end, world mm: the tube's sweep path and the oil-flow cue's."""
+    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
+
+    head_start, head_out, sump_end, axis = drain_tube_ends(n)
+    mid = [bd.Vector(*p) for p in DRAIN_ROUTES[n]]
+    pts = [head_start, head_start + head_out * DRAIN_HEAD_LEG, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
+    return _filleted_wire(pts, bend_r=DRAIN_BEND_R)
+
+
 @memo
 def build_oil_drainback_tubes() -> list[bd.Solid]:
     """Four rocker-box oil drainback tubes (68759, 68760, 2x 68761) + STD-2180 sleeves (Fig. 11).
@@ -360,17 +371,12 @@ def build_oil_drainback_tubes() -> list[bd.Solid]:
     (`derived` by `scripts/study_c172p_drain_ka12.py`: Fig. 11 draws the tube leaving the head toward the
     crankcase, and the router finds that path clear of the risers, intake pipes and harness).
     """
-    from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
-
     part_numbers = {1: "68759", 2: "68760", 3: "68761", 4: "68761"}
     parts: list[bd.Solid] = []
     for n in I.CYLINDERS:
         pn = part_numbers[n]
-        head_start, head_out, sump_end, axis = drain_tube_ends(n)
-        mid = [bd.Vector(*p) for p in DRAIN_ROUTES[n]]
-        pts = [head_start, head_start + head_out * DRAIN_HEAD_LEG, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
-        path = _filleted_wire(pts, bend_r=DRAIN_BEND_R)
+        _, _, sump_end, axis = drain_tube_ends(n)
+        path = drain_tube_path(n)
         parts.append(sweep(f"{pn}_oil_drain_tube_cyl_{n}", path, DRAIN_TUBE_OD, 1.4, Palette.STAINLESS_TUBE))
         # STD-2180 hose (3/8 in ID x 1-7/8 in, Fig. 11 item 2) over the STD-684 nipple and the tube end, seated
         # 0.5 mm into the casting face where the nipple threads in (the nipple itself is not modelled)
