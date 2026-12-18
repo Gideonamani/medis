@@ -115,6 +115,10 @@ interface Study {
   camera: { pos: [number, number, number]; target: [number, number, number] } | null;
   motion: { role: string; playing: boolean; progress: number } | null;
   partsOpen: boolean;
+  /** Opened from a row of the list, so Back returns there: to this selection and place. */
+  fromList: boolean;
+  selected: string | null;
+  scroll: number;
 }
 
 /** A second tap within this time makes a double tap. */
@@ -599,7 +603,10 @@ export class ViewerShell {
     if (state.selectionLevel === 'feature' && state.selected && validPart(state.selected)
       && featureSheetFor(this.entry.id, state.selected)) {
       // The link brought its own view: there is nothing earlier to go back to but the whole model.
-      this.study = { partId: state.selected, isolated: null, undoDepth: -2, camera: null, motion: null, partsOpen: this.partsOpen };
+      this.study = {
+        partId: state.selected, isolated: null, undoDepth: -2, camera: null, motion: null,
+        partsOpen: this.partsOpen, fromList: false, selected: null, scroll: 0,
+      };
     }
 
     if (skippedCount > 0) {
@@ -1345,6 +1352,9 @@ export class ViewerShell {
         if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
         break;
       }
+      case 'features-of':
+        this.openFeatures(id, true);
+        break;
       case 'features-back':
         this.closeFeatures();
         break;
@@ -1603,7 +1613,7 @@ export class ViewerShell {
   }
 
   /** Puts a part on its own and lists its features, remembering the view to come back to. */
-  private openFeatures(partId: string): void {
+  private openFeatures(partId: string, fromList = false): void {
     const part = this.hierarchy?.parts.get(partId);
     if (!part || this.study || !featureSheetFor(this.entry.id, partId)) return;
     const motion = this.activeMotion();
@@ -1622,6 +1632,9 @@ export class ViewerShell {
           }
         : null,
       partsOpen: this.partsOpen,
+      fromList,
+      selected: this.selectedAnchorPartId,
+      scroll: this.root.querySelector('.v-panel-parts .v-panel-scroll')?.scrollTop ?? 0,
     };
     // Labels sit on the part at rest, so a motion stands aside until the features are closed.
     if (motion) this.closeMotion();
@@ -1662,10 +1675,22 @@ export class ViewerShell {
     }
     if (deselect) {
       this.selectPartById(null);
+    } else if (study.fromList) {
+      this.selectPartById(study.selected);
+      const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+      if (list) list.scrollTop = study.scroll;
     } else {
       this.partDetailsForced = true;
       this.syncChrome();
     }
+  }
+
+  /** The shortcut on a list row, for a part that has features recorded. */
+  private featuresShortcut(partId: string, label: string): string {
+    const sheet = featureSheetFor(this.entry.id, partId);
+    return sheet
+      ? `<button class="icon-link v-features-of" data-act="features-of" data-id="${escapeHtml(partId)}" aria-label="Show the ${sheet.features.length} features of ${escapeHtml(label)}">${icons.callout(20)}</button>`
+      : '';
   }
 
   /**
@@ -1921,6 +1946,7 @@ export class ViewerShell {
           <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
             <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
           </button>
+          ${this.listLevel === 'part' ? this.featuresShortcut(group.key, group.label) : ''}
           <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
             ${hidden ? icons.eyeOff(20) : icons.eye(20)}
           </button>
@@ -2041,7 +2067,7 @@ export class ViewerShell {
         const shared = system && isSharedSystemInterface(p, system);
         return `<li class="v-row v-explorer-part ${this.selectedAnchorPartId === id ? 'is-selected' : ''}">
           <button class="v-row-main" data-act="explorer-part" data-id="${escapeHtml(id)}">
-          <span>${escapeHtml(p.label)}</span>${shared ? '<small class="v-interface-pill">Shared Interface</small>' : ''}</button></li>`;
+          <span>${escapeHtml(p.label)}</span>${shared ? '<small class="v-interface-pill">Shared Interface</small>' : ''}</button>${this.featuresShortcut(id, p.label)}</li>`;
       });
     const rows: string[] = [];
     if (this.explorerMode === 'systems') {
@@ -2092,6 +2118,9 @@ export class ViewerShell {
     const subject = this.featureSubject();
     if (!subject) return;
     const shown = this.shownFor(subject.sheet);
+    const back = this.study?.fromList ? 'Back to parts' : 'Back to part';
+    container.querySelector<HTMLElement>('.v-features-back-text')!.textContent = back;
+    container.querySelector<HTMLElement>('.v-features-back')!.setAttribute('aria-label', back);
     container.querySelector<HTMLElement>('[data-features-title]')!.textContent = `${subject.sheet.title} features`;
     container.querySelector<HTMLElement>('[data-features-count]')!.textContent =
       `${shown.size} of ${subject.sheet.features.length} labels on`;
@@ -2216,7 +2245,7 @@ export class ViewerShell {
             : ''}
           <dl class="record">${rows.join('')}</dl>
           ${sheet
-            ? `<button class="v-tool v-features-button" data-act="features">Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
+            ? `<button class="v-tool v-features-button" data-act="features">${icons.callout(18)} Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
             : ''}
           <div class="v-part-actions">
             <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>

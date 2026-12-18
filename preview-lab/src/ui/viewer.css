@@ -249,11 +249,28 @@
   text-transform: uppercase;
 }
 
+/* The ways into a part's features share a mark and a tint, so they read as buttons. */
+.v-tool.v-features-button,
+.v-row > .v-features-of {
+  border: 1px solid color-mix(in srgb, var(--accent-text) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-fill) 30%, transparent);
+}
+
+.v-tool.v-features-button svg,
+.v-row > .v-features-of {
+  color: var(--accent-text);
+}
+
 .v-features-button {
   flex: none;
   width: 100%;
   min-height: var(--touch-min);
-  margin: 0 0 4px;
+  margin: 10px 0 4px;
+}
+
+.v-row > .v-features-of {
+  flex: none;
+  margin-right: 4px;
 }
 
 .v-row.v-feature {
