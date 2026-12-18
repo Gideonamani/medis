@@ -147,5 +147,43 @@ class TestIgnitionFlowCenterlines(unittest.TestCase):
             self.assertLess(worst, 0.5, f"{key} pulse strays {worst:.2f} mm from its lead")
 
 
+@unittest.skipUnless(HAS_CAD, "requires the CAD toolchain")
+class TestExhaustFlowCenterlines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_flow_centerlines as M
+
+        cls.M = M
+        cls.lines = M.exhaust_flow_centerlines()
+
+    def test_keys_run_from_the_port_through_the_muffler_to_air(self):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
+
+        keys = {f"exhaust_{part}_{n}" for part in ("riser", "muffler") for n in range(1, 5)} | {"exhaust_tailpipe"}
+        self.assertEqual(set(self.lines), keys)
+        top, tip = X.tailpipe_axis()
+        tail = self.lines["exhaust_tailpipe"]
+        for n in range(1, 5):
+            riser, muffler = self.lines[f"exhaust_riser_{n}"], self.lines[f"exhaust_muffler_{n}"]
+            self.assertGreater(riser[0][2], riser[-1][2], f"riser {n} runs down from the head")
+            self.assertLess(math.dist(riser[-1], muffler[0]), 0.01, f"riser {n} hands on to the muffler")
+            self.assertLess(math.dist(muffler[-1], tail[0]), 0.01, f"muffler run {n} ends at the tailpipe root")
+        self.assertLess(tail[-1][2], tip[2], "the plume leaves below the tailpipe tip")
+
+    def test_smooth_and_coaxial_with_the_riser_sweeps(self):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as ROUTES
+        from web_system_flows import max_turn_deg
+
+        for key, line in self.lines.items():
+            self.assertLessEqual(max_turn_deg(line), 18.0, key)
+        for n in range(1, 5):
+            pts, _, _ = X._riser_waypoints(n)
+            wire = X._filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
+            line = self.lines[f"exhaust_riser_{n}"]
+            worst = max(_distance_to_polyline(tuple(wire.position_at(i / 200)), line) for i in range(201))
+            self.assertLess(worst, 0.5, f"riser {n} gas strays {worst:.2f} mm from its tube")
+
+
 if __name__ == "__main__":
     unittest.main()

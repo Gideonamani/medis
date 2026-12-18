@@ -20,6 +20,9 @@ MAX_TURN_DEG = 6.0
 MAX_CHORD = 30.0  # mm
 ELBOW_R = 4.0  # mm, centreline turn inside the lower-plug terminal elbows (`illustrative`)
 COOLER_ELBOW_R = 8.0  # mm, centreline turn inside the MS20823-8 engine elbows and the 8406R fittings (`illustrative`)
+EXHAUST_PORT_DEPTH = 25.0  # mm the exhaust cue starts up the head's port, above the flange face (`illustrative`)
+MUFFLER_TURN_R = 20.0  # mm, turn of the gas path inside the muffler barrel toward the tailpipe (`illustrative`)
+TAILPIPE_PLUME = 80.0  # mm the gas cue runs on past the tailpipe tip, into the air below the cowl (`illustrative`)
 
 
 def _edge_points(edge: bd.Edge) -> list[bd.Vector]:
@@ -184,7 +187,43 @@ def ignition_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
 
 
 
+@cache
+def exhaust_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Exhaust gas paths, cylinder to air.
+
+    Keys: `exhaust_riser_{n}` (up the head's port `EXHAUST_PORT_DEPTH`, then the 1754xxx riser's own sweep path,
+    flange to the slip-clamped end at the muffler stub), `exhaust_muffler_{n}` (from that riser end along its
+    1754001-25 end stub and the barrel to the tailpipe root on the barrel axis: the baffles inside are not
+    modelled, so this run is illustrative) and `exhaust_tailpipe` (barrel axis down the welded tailpipe's axis and
+    `TAILPIPE_PLUME` past its tip).
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as ROUTES
+    from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
+
+    mz = EX["muffler_z"].value
+    top, tip = (bd.Vector(*p) for p in X.tailpipe_axis())
+    root = bd.Vector(top.X, top.Y, mz)  # the tailpipe's axis where it meets the barrel axis
+    out: dict[str, list[tuple[float, float, float]]] = {}
+    for n in (1, 2, 3, 4):
+        pts, down, inward = X._riser_waypoints(n)
+        riser = sample_path(X._filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R))
+        port = pts[0] - down * (EXHAUST_PORT_DEPTH + 5.2)  # the wire starts 5.2 mm below the flange face
+        out[f"exhaust_riser_{n}"] = [tuple(round(v, 4) for v in port)] + riser
+        end = pts[-1]
+        if abs(end.X - root.X) > 5.0:
+            # Along the stub and the barrel toward the tailpipe, then across to its root: round the one corner.
+            corner = bd.Vector(end.X, root.Y - inward.Y * 2.5 * MUFFLER_TURN_R, mz)
+            path = _rounded([end, corner, root], MUFFLER_TURN_R)
+        else:  # a forward stub lines up with the tailpipe: straight along the barrel
+            path = bd.Polyline(end, root)
+        out[f"exhaust_muffler_{n}"] = sample_path(path)
+    axis = (tip - top).normalized()
+    out["exhaust_tailpipe"] = sample_path(bd.Polyline(root, top, tip, tip + axis * TAILPIPE_PLUME))
+    return out
+
+
 __all__ = [
-    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
+    "exhaust_flow_centerlines", "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
     "oil_flow_centerlines", "sample_path",
 ]
