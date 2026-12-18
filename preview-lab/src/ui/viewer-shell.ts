@@ -25,16 +25,10 @@ import {
   LIGHT_LINES_PALETTE,
   SelectionVisualManager,
 } from '../selection/selection-manager.ts';
-import { featureSheetFor, partsWithFeatures } from '../features/feature-catalog.ts';
+import { featureSheetFor } from '../features/feature-catalog.ts';
 import { FeatureOverlay } from '../features/feature-overlay.ts';
 import type { LabelArea } from '../features/feature-layout.ts';
-import {
-  featureLabel,
-  featurePartRows,
-  featureRows,
-  featureSubjectRow,
-  matchFeatures,
-} from '../features/feature-panel.ts';
+import { featureLabel, featureListRows, featuresPanelMarkup } from '../features/feature-panel.ts';
 import type { FeatureSheet } from '../types/features.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
@@ -91,7 +85,6 @@ const CATALOGUE_ENGINE: Record<string, string> = {
 };
 
 const LEVELS: Array<{ id: SelectionLevel; label: string }> = [
-  { id: 'feature', label: 'Feature' },
   { id: 'part', label: 'Part' },
   { id: 'subassembly', label: 'Assembly' },
   { id: 'system', label: 'System' },
@@ -110,8 +103,23 @@ const AXES: Array<[string, THREE.Vector3]> = [
   ['FWD', new THREE.Vector3(1, 0, 0)],
 ];
 
-type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player';
+type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player' | 'features';
 type ExplorerMode = 'systems' | 'teardown' | 'parts';
+
+/** A part whose features are open, with what to put back when they are closed. */
+interface Study {
+  partId: string;
+  /** What was isolated before, and how deep the undo list was. */
+  isolated: string[] | null;
+  undoDepth: number;
+  camera: { pos: [number, number, number]; target: [number, number, number] } | null;
+  motion: { role: string; playing: boolean; progress: number } | null;
+  partsOpen: boolean;
+  /** Opened from a row of the list, so Back returns there: to this selection and place. */
+  fromList: boolean;
+  selected: string | null;
+  scroll: number;
+}
 
 /** A second tap within this time makes a double tap. */
 const DOUBLE_TAP_MS = 300;
@@ -190,6 +198,7 @@ export class ViewerShell {
   private readonly shownFeatures = new Map<string, Set<string>>();
   /** The feature being studied: its row is open and all its places are marked. */
   private activeFeatureId: string | null = null;
+  private study: Study | null = null;
   /** The part being studied stands alone, so its selection colour is left off. */
   private highlightOff = false;
   /** Controls hidden, leaving only the model. */
@@ -531,8 +540,8 @@ export class ViewerShell {
     if (!this.sceneManager || !this.hierarchy) return;
 
     if (state.selectionLevel) {
-      this.selectionLevel = state.selectionLevel;
-      this.listLevel = state.selectionLevel;
+      this.selectionLevel = state.selectionLevel === 'feature' ? 'part' : state.selectionLevel;
+      this.listLevel = this.selectionLevel;
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
@@ -591,6 +600,15 @@ export class ViewerShell {
       }
     }
 
+    if (state.selectionLevel === 'feature' && state.selected && validPart(state.selected)
+      && featureSheetFor(this.entry.id, state.selected)) {
+      // The link brought its own view: there is nothing earlier to go back to but the whole model.
+      this.study = {
+        partId: state.selected, isolated: null, undoDepth: -2, camera: null, motion: null,
+        partsOpen: this.partsOpen, fromList: false, selected: null, scroll: 0,
+      };
+    }
+
     if (skippedCount > 0) {
       showToast(`Opened the shared view (${skippedCount} parts changed in this revision)`);
     } else if (state.camera || hidden.length > 0 || state.selected) {
@@ -609,8 +627,8 @@ export class ViewerShell {
       model: this.entry.id,
       rev: this.entry.revision,
       camera: cam,
-      selected: this.selectedAnchorPartId,
-      selectionLevel: this.selectionLevel,
+      selected: this.study?.partId ?? this.selectedAnchorPartId,
+      selectionLevel: this.study ? 'feature' : this.selectionLevel,
       hidden: Array.from(this.history.hiddenIds),
       translucent: Array.from(this.history.translucentIds),
       isolated: this.history.isolatedIds ? Array.from(this.history.isolatedIds) : undefined,
@@ -690,6 +708,15 @@ export class ViewerShell {
     const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
     this.tappedPartId = partId;
 
+    if (this.study) {
+      // The part stays in hand while its features are open; a tap off it folds the open feature.
+      if (!partId && !dismissedMenu) {
+        if (this.activeFeatureId) this.setActiveFeature(null);
+        else if (tapTogglesControls()) this.setImmersive(!this.immersive);
+      }
+      return;
+    }
+
     if (partId) {
       // Highlight at once. The details wait: opening them resizes the view under a second tap.
       this.selectPartById(partId, false);
@@ -710,8 +737,6 @@ export class ViewerShell {
       }, TAP_SETTLE_MS);
     } else if (dismissedMenu) {
       return;
-    } else if (this.activeFeatureId && this.selectionLevel === 'feature' && this.featureSubject()) {
-      this.setActiveFeature(null);
     } else if (this.selectedAnchorPartId) {
       this.selectPartById(null);
     } else if (this.motionsOpen && !this.immersive) {
@@ -731,6 +756,8 @@ export class ViewerShell {
     this.contextMenu.hide();
     const partId = this.tappedPartId;
     this.tappedPartId = null;
+    // Hiding the only part on show would leave nothing to study.
+    if (this.study) return;
     if (partId) {
       const resolved = this.resolveTarget(partId);
       if (resolved) this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
@@ -846,6 +873,7 @@ export class ViewerShell {
   }
 
   private openSelectionDetails(): void {
+    this.closeFeatures();
     if (!this.getActiveSelectionTarget()) return;
     this.partDetailsForced = true;
     this.sectionOpen = false;
@@ -901,6 +929,7 @@ export class ViewerShell {
     this.sectionOpen = false;
     this.motionsOpen = false;
     this.activeFeatureId = null;
+    this.study = null;
     this.shownFeatures.clear();
     this.activeSystemId = null;
     this.activeTeardownLayer = null;
@@ -1144,6 +1173,7 @@ export class ViewerShell {
     if (sheet) return () => sheet.click();
     if (this.contextMenu.isOpen) return () => this.contextMenu.hide();
     if (this.immersive) return () => this.setImmersive(false);
+    if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
     if (this.sectionOpen) return () => this.closeSection(true);
     if (this.motionsOpen) return () => this.toggleMotionList();
     if (this.partsOpen) return () => { this.partsOpen = false; this.syncChrome(); };
@@ -1211,6 +1241,7 @@ export class ViewerShell {
         this.syncChrome();
         break;
       case 'motions-tab':
+        this.closeFeatures();
         this.openMotionsTab();
         break;
       case 'opens-to':
@@ -1227,6 +1258,11 @@ export class ViewerShell {
         this.setVizMode(id as VisualizationMode);
         break;
       case 'parts':
+        // From the features view the button always opens the list.
+        if (this.study) {
+          this.closeFeatures();
+          this.partsOpen = false;
+        }
         this.partsOpen = !this.partsOpen;
         if (this.partsOpen) this.listLevel = this.selectionLevel;
         this.motionsOpen = false;
@@ -1240,6 +1276,7 @@ export class ViewerShell {
         this.openReport();
         break;
       case 'section':
+        this.closeFeatures();
         if (this.sectionOpen) this.closeSection(true);
         else this.openSection();
         break;
@@ -1310,8 +1347,19 @@ export class ViewerShell {
       case 'feature-vis':
         this.toggleFeature(id);
         break;
-      case 'feature-part':
-        this.studyPart(id);
+      case 'features': {
+        const target = this.getActiveSelectionTarget();
+        if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
+        break;
+      }
+      case 'features-of':
+        this.openFeatures(id, true);
+        break;
+      case 'features-back':
+        this.closeFeatures();
+        break;
+      case 'features-close':
+        this.closeFeatures(true);
         break;
       case 'feature-label':
         this.openFeature(id);
@@ -1402,8 +1450,9 @@ export class ViewerShell {
         } else if (this.motionsOpen) {
           this.motionsOpen = false;
           this.syncChrome();
-        } else if (this.activeFeatureId && this.selectionLevel === 'feature') {
-          this.setActiveFeature(null);
+        } else if (this.study) {
+          if (this.activeFeatureId) this.setActiveFeature(null);
+          else this.closeFeatures();
         } else if (this.selectedAnchorPartId) this.selectPartById(null);
         return;
       }
@@ -1429,21 +1478,23 @@ export class ViewerShell {
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
     const selected = this.getActiveSelectionTarget() !== null;
-    // The card would cover a part's feature labels, so it opens then only when asked for.
-    const studying = this.selectionLevel === 'feature' && this.featureSubject() !== null;
-    const showDetails = selected && (this.partDetailsForced || (selectionDetails() && !studying));
+    // The features view takes the place of every other panel.
+    const studying = this.study !== null;
+    const showDetails = !studying && selected && (this.partDetailsForced || selectionDetails());
 
     const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
-      this.showPanel(left, this.partsOpen ? 'parts' : null);
-      this.showPanel(card, this.motionsOpen ? 'motions' : null);
-      this.showPanel(right, this.sectionOpen ? 'section' : showDetails ? 'part' : null);
+      this.showPanel(left, !studying && this.partsOpen ? 'parts' : null);
+      this.showPanel(card, !studying && this.motionsOpen ? 'motions' : null);
+      this.showPanel(right, studying ? 'features' : this.sectionOpen ? 'section' : showDetails ? 'part' : null);
       this.renderDock(bottom);
     } else {
       this.showPanel(left, null);
       this.showPanel(card, null);
       this.showPanel(right, null);
-      const panel: Panel | null = this.sectionOpen
+      const panel: Panel | null = studying
+        ? 'features'
+        : this.sectionOpen
         ? 'section'
         : this.motionsOpen
           ? 'motions'
@@ -1466,9 +1517,7 @@ export class ViewerShell {
 
   /** The part whose features are on show: the one selected, or else the only one isolated. */
   private featureSubject(): { partId: string; sheet: FeatureSheet } | null {
-    const isolated = this.history.isolatedIds;
-    const partId =
-      this.selectedAnchorPartId ?? (isolated?.size === 1 ? isolated.values().next().value! : null);
+    const partId = this.study?.partId;
     if (!partId) return null;
     const sheet = featureSheetFor(this.entry.id, partId);
     return sheet ? { partId, sheet } : null;
@@ -1485,7 +1534,7 @@ export class ViewerShell {
 
   private syncFeatures(): void {
     if (!this.featureOverlay) return;
-    const subject = this.selectionLevel === 'feature' ? this.featureSubject() : null;
+    const subject = this.featureSubject();
     this.syncHighlight(subject !== null && this.history.isolatedIds?.size === 1);
     const mesh =
       subject && this.visualManager.isPartVisible(subject.partId)
@@ -1551,27 +1600,9 @@ export class ViewerShell {
     this.syncChrome();
   }
 
-  private toggleAllFeatures(): void {
-    const subject = this.featureSubject();
-    if (!subject) return;
-    const shown = this.shownFor(subject.sheet);
-    const listed = matchFeatures(subject.sheet, this.partSearch);
-    const anyShown = listed.some((f) => shown.has(f.id));
-    for (const feature of listed) {
-      if (anyShown) shown.delete(feature.id);
-      else shown.add(feature.id);
-    }
-    if (this.activeFeatureId && !shown.has(this.activeFeatureId)) this.activeFeatureId = null;
-    this.syncChrome();
-  }
-
-  /** Opens the feature list at a feature, from its label. */
+  /** Opens a feature in the list, from its label on the model. */
   private openFeature(id: string): void {
     this.setImmersive(false);
-    this.partsOpen = true;
-    this.listLevel = 'feature';
-    this.motionsOpen = false;
-    if (!this.wide.matches) this.sectionOpen = false;
     this.setActiveFeature(id);
     // Bring the row to the top of the list, so its text shows. `scrollIntoView` would move the page too.
     const row = this.root.querySelector('.v-feature.is-selected');
@@ -1581,14 +1612,85 @@ export class ViewerShell {
     }
   }
 
-  /** Shows one part on its own, ready to have its features looked at. */
-  private studyPart(partId: string): void {
+  /** Puts a part on its own and lists its features, remembering the view to come back to. */
+  private openFeatures(partId: string, fromList = false): void {
     const part = this.hierarchy?.parts.get(partId);
-    if (!part) return;
-    const alone = this.history.isolatedIds?.size === 1 && this.history.isolatedIds.has(partId);
-    if (!alone) this.history.isolate([partId], `Isolate ${part.label}`);
-    this.selectPartById(partId);
-    this.focusSelected();
+    if (!part || this.study || !featureSheetFor(this.entry.id, partId)) return;
+    const motion = this.activeMotion();
+    const isolated = this.history.isolatedIds ? [...this.history.isolatedIds] : null;
+    const camera = this.sceneManager?.getCameraState();
+    this.study = {
+      partId,
+      isolated,
+      undoDepth: this.history.undoCount,
+      camera: camera ? { pos: camera.pos, target: camera.target } : null,
+      motion: motion
+        ? {
+            role: motion.role,
+            playing: this.activeClipPlaying,
+            progress: clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed),
+          }
+        : null,
+      partsOpen: this.partsOpen,
+      fromList,
+      selected: this.selectedAnchorPartId,
+      scroll: this.root.querySelector('.v-panel-parts .v-panel-scroll')?.scrollTop ?? 0,
+    };
+    // Labels sit on the part at rest, so a motion stands aside until the features are closed.
+    if (motion) this.closeMotion();
+    this.motionsOpen = false;
+    this.setImmersive(false);
+    if (!(isolated?.length === 1 && isolated[0] === partId)) this.history.isolate([partId], `Isolate ${part.label}`);
+    this.selectPartById(partId, false);
+    this.syncChrome();
+    // Close in, unlike a tap's gentle move: the part is all there is to look at.
+    this.sceneManager?.focusOnMeshes(part.meshes, true);
+  }
+
+  /** Closes the features view and puts back what was there: visibility, motion and camera. */
+  private closeFeatures(deselect = false): void {
+    const study = this.study;
+    if (!study) return;
+    this.study = null;
+    this.activeFeatureId = null;
+    this.partsOpen = study.partsOpen;
+    const now = this.history.isolatedIds;
+    const wasAlone = study.isolated?.length === 1 && study.isolated[0] === study.partId;
+    // Leave visibility be where the part was already on its own, or has since been let out.
+    if (!wasAlone && now?.size === 1 && now.has(study.partId)) {
+      if (this.history.undoCount === study.undoDepth + 1) this.history.undo();
+      else if (study.isolated) this.history.isolate(study.isolated);
+      else this.history.clearIsolation();
+    }
+    if (study.motion) {
+      this.selectMotion(study.motion.role, study.motion.playing);
+      this.scrub(study.motion.progress);
+    }
+    if (study.camera) {
+      this.sceneManager?.setCameraPose(
+        new THREE.Vector3(...study.camera.pos),
+        new THREE.Vector3(...study.camera.target),
+        true
+      );
+    }
+    if (deselect) {
+      this.selectPartById(null);
+    } else if (study.fromList) {
+      this.selectPartById(study.selected);
+      const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+      if (list) list.scrollTop = study.scroll;
+    } else {
+      this.partDetailsForced = true;
+      this.syncChrome();
+    }
+  }
+
+  /** The shortcut on a list row, for a part that has features recorded. */
+  private featuresShortcut(partId: string, label: string): string {
+    const sheet = featureSheetFor(this.entry.id, partId);
+    return sheet
+      ? `<button class="icon-link v-features-of" data-act="features-of" data-id="${escapeHtml(partId)}" aria-label="Show the ${sheet.features.length} features of ${escapeHtml(label)}">${icons.callout(20)}</button>`
+      : '';
   }
 
   /**
@@ -1644,6 +1746,7 @@ export class ViewerShell {
     if (panel === 'parts') this.renderPartsPanel(container);
     else if (panel === 'motions') this.renderMotions(container);
     else if (panel === 'player') this.renderPlayerSheet(container);
+    else if (panel === 'features') this.renderFeaturesPanel(container);
     else if (panel === 'part') this.renderPartPanel(container);
     else this.renderSectionPanel(container);
   }
@@ -1796,12 +1899,10 @@ export class ViewerShell {
     container.querySelector<HTMLElement>('[data-parts-heading]')!.textContent = legacy ? panelHeading : 'Explorer';
     container.querySelector<HTMLElement>('[data-parts-close]')!.setAttribute('aria-label', closeLabel);
     const search = container.querySelector<HTMLInputElement>('[data-search]')!;
-    search.setAttribute('aria-label', this.listLevel === 'feature' ? 'Search features' : 'Search parts');
+    search.setAttribute('aria-label', 'Search parts');
     search.placeholder = !this.hierarchy
       ? 'Loading parts…'
-      : this.listLevel === 'feature'
-        ? 'Search features'
-        : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
+      : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
     container
       .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
@@ -1812,11 +1913,6 @@ export class ViewerShell {
       this.renderExplorerList(container);
       return;
     }
-    if (this.listLevel === 'feature') {
-      this.renderFeatureList(container);
-      return;
-    }
-
     const filteredGroups = this.filteredPartGroups();
     const allListedIds = filteredGroups.flatMap((group) => group.ids);
     const selectAll = selectAllState({
@@ -1839,7 +1935,9 @@ export class ViewerShell {
     const rows = filteredGroups.map((group) => {
       const hidden = group.ids.every((id) => this.isPartHidden(id));
       const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
-      const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
+      const features = this.listLevel === 'part' ? featureSheetFor(this.entry.id, group.key)?.features.length : 0;
+      const note = [this.listLevel === 'part' ? '' : count, group.note,
+        features ? `${features} features` : '', hidden ? 'hidden' : '']
         .filter(Boolean)
         .join(' · ');
       const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
@@ -1848,6 +1946,7 @@ export class ViewerShell {
           <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
             <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
           </button>
+          ${this.listLevel === 'part' ? this.featuresShortcut(group.key, group.label) : ''}
           <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
             ${hidden ? icons.eyeOff(20) : icons.eye(20)}
           </button>
@@ -1968,7 +2067,7 @@ export class ViewerShell {
         const shared = system && isSharedSystemInterface(p, system);
         return `<li class="v-row v-explorer-part ${this.selectedAnchorPartId === id ? 'is-selected' : ''}">
           <button class="v-row-main" data-act="explorer-part" data-id="${escapeHtml(id)}">
-          <span>${escapeHtml(p.label)}</span>${shared ? '<small class="v-interface-pill">Shared Interface</small>' : ''}</button></li>`;
+          <span>${escapeHtml(p.label)}</span>${shared ? '<small class="v-interface-pill">Shared Interface</small>' : ''}</button>${this.featuresShortcut(id, p.label)}</li>`;
       });
     const rows: string[] = [];
     if (this.explorerMode === 'systems') {
@@ -2011,55 +2110,23 @@ export class ViewerShell {
   }
 
   /** The features of the part in hand, or the parts that have features to look at. */
-  private renderFeatureList(container: HTMLElement): void {
-    const subject = this.featureSubject();
-    const row = container.querySelector<HTMLElement>('[data-select-all-row]')!;
-    const list = container.querySelector<HTMLElement>('.v-list')!;
-    const listed = subject ? matchFeatures(subject.sheet, this.partSearch) : [];
-    row.hidden = listed.length === 0;
-
-    if (!subject) {
-      const hierarchy = this.hierarchy;
-      if (!hierarchy) return patchList(list, []);
-      const parts = partsWithFeatures(this.entry.id).flatMap(({ partId, sheet }) => {
-        const part = hierarchy.parts.get(partId);
-        return part ? [{ partId, label: part.label, count: sheet.features.length }] : [];
-      });
-      const selected = this.selectedAnchorPartId
-        ? hierarchy.parts.get(this.selectedAnchorPartId)?.label
-        : null;
-      const lead = !parts.length
-        ? 'No part of this model has its features recorded yet.'
-        : selected
-          ? `No features recorded for ${selected} yet. These parts have them:`
-          : 'Tap one of these parts, on the model or here, to see its features:';
-      return patchList(list, featurePartRows(parts, lead));
+  private renderFeaturesPanel(container: HTMLElement): void {
+    if (container.dataset.panel !== 'features') {
+      container.dataset.panel = 'features';
+      container.innerHTML = featuresPanelMarkup();
     }
-
+    const subject = this.featureSubject();
+    if (!subject) return;
     const shown = this.shownFor(subject.sheet);
-    const selectAll = selectAllState({
-      listedIds: listed.map((f) => f.id),
-      isHidden: (id) => !shown.has(id),
-      filtered: this.partSearch.trim().length > 0,
-      matchedGroups: listed.length,
-      level: 'feature',
-    });
-    const eye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
-    const noneShown = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
-    container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent = selectAll.label;
-    eye.innerHTML = noneShown ? icons.eyeOff(20) : icons.eye(20);
-    eye.setAttribute('aria-label', `${noneShown ? 'Show' : 'Hide'} ${selectAll.label}`);
-
-    const part = this.hierarchy?.parts.get(subject.partId);
-    const alone = this.history.isolatedIds?.size === 1;
+    const back = this.study?.fromList ? 'Back to parts' : 'Back to part';
+    container.querySelector<HTMLElement>('.v-features-back-text')!.textContent = back;
+    container.querySelector<HTMLElement>('.v-features-back')!.setAttribute('aria-label', back);
+    container.querySelector<HTMLElement>('[data-features-title]')!.textContent = `${subject.sheet.title} features`;
+    container.querySelector<HTMLElement>('[data-features-count]')!.textContent =
+      `${shown.size} of ${subject.sheet.features.length} labels on`;
     patchList(
-      list,
-      listed.length
-        ? [
-            featureSubjectRow(subject.partId, part?.label ?? subject.sheet.title, alone),
-            ...featureRows(listed, shown, this.activeFeatureId),
-          ]
-        : ['<li class="empty-note">No features match.</li>']
+      container.querySelector<HTMLElement>('.v-list')!,
+      featureListRows(subject.sheet.features, shown, this.activeFeatureId)
     );
   }
 
@@ -2085,7 +2152,6 @@ export class ViewerShell {
   }
 
   private toggleAllListed(): void {
-    if (this.listLevel === 'feature') return this.toggleAllFeatures();
     const groups = this.filteredPartGroups();
     const allListedIds = Array.from(new Set(groups.flatMap((group) => group.ids)));
     if (allListedIds.length === 0) return;
@@ -2144,6 +2210,7 @@ export class ViewerShell {
       : null;
 
     const single = target.partIds.length === 1;
+    const sheet = single ? featureSheetFor(this.entry.id, target.partIds[0]) : null;
     const record = (label: string, value: string) =>
       `<div class="record-row"><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
     const rows = found
@@ -2177,6 +2244,9 @@ export class ViewerShell {
                 ${part.interfaceNote ? `<p>${escapeHtml(part.interfaceNote)}</p>` : ''}</div>`
             : ''}
           <dl class="record">${rows.join('')}</dl>
+          ${sheet
+            ? `<button class="v-tool v-features-button" data-act="features">${icons.callout(18)} Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
+            : ''}
           <div class="v-part-actions">
             <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>
             <button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>
@@ -2221,6 +2291,12 @@ export class ViewerShell {
 
   private renderNotice(): void {
     const notice = this.root.querySelector<HTMLElement>('[data-notice]')!;
+    // The features view isolates its own part, and its Back puts things right.
+    if (this.study) {
+      notice.hidden = true;
+      notice.innerHTML = '';
+      return;
+    }
     const hidden = this.history.hiddenCount;
     const translucent = this.history.translucentIds.size;
     const isolated = this.history.isolatedIds?.size ?? 0;

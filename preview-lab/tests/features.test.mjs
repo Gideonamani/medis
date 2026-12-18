@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { anchorCandidates, layoutLabels, pickAnchor, visibleArcs } from '../src/features/feature-layout.ts';
-import { featureLabel, featurePartRows, featureRows, matchFeatures } from '../src/features/feature-panel.ts';
+import { featureLabel, featureListRows } from '../src/features/feature-panel.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../src/state/scene-serializer.ts';
 import { selectAllState, selectionLevelLabels } from '../src/ui/viewer-helpers.ts';
 import { readFeatureSheets, validateFeatures, validateFeatureSheet } from '../scripts/validate-features.mjs';
@@ -123,14 +123,16 @@ test('the feature level has its own names and share link', () => {
   assert.equal(deserializeSceneStateFromParams('m', params).selectionLevel, 'feature');
 });
 
-test('the feature list shows the open feature in full and says its text is unchecked', () => {
+test('the feature list groups by kind, opens one feature in full and says its text is unchecked', () => {
   const [journals, pins] = sheet.features;
   assert.equal(featureLabel(journals), 'Main journals ×3');
-  const [open, off] = featureRows([journals, pins], new Set([journals.id]), journals.id);
+  const rows = featureListRows([journals, pins], new Set([journals.id]), journals.id);
+  assert.match(rows[0], /v-feature-kind">Bearing surface</);
+  const [open, off] = rows.filter((row) => row.includes('data-act="feature-pick"'));
   assert.match(open, /aria-expanded="true"/);
   assert.match(open, /not yet checked against a publication/);
-  assert.match(off, /label off/);
+  assert.match(off, /is-hidden/);
   assert.doesNotMatch(off, /v-feature-text/);
-  assert.deepEqual(matchFeatures(sheet, 'thrust').map((f) => f.id), ['thrust-face']);
-  assert.match(featurePartRows([{ partId: 'p', label: 'Crank <shaft>', count: 2 }], 'Pick:')[1], /Crank &lt;shaft&gt;/);
+  const kinds = featureListRows(sheet.features, new Set(), null).filter((row) => row.includes('v-feature-kind'));
+  assert.equal(kinds.length, new Set(sheet.features.map((f) => f.kind)).size);
 });

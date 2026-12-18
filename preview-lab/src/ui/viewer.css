@@ -191,15 +191,86 @@
   opacity: 0.65;
 }
 
-.v-subject {
-  display: flex;
+/* A part's features: the way back, a count, and the features under their kinds. */
+.v-features-head {
+  display: grid;
+  flex: none;
+  grid-template-areas: 'back close' 'title title';
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px var(--gutter) 6px;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-  font-weight: 700;
+}
+
+.v-features-back {
+  display: flex;
+  grid-area: back;
+  justify-self: start;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v-features-title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.v-features-title h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.v-features-title p {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-features-head > .icon-link {
+  grid-area: close;
+  margin-right: -10px;
+}
+
+.v-panel-features .v-panel-scroll {
+  margin: 0 calc(-1 * var(--gutter));
+}
+
+.v-feature-kind {
+  padding: 10px var(--gutter) 2px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* The ways into a part's features share a mark and a tint, so they read as buttons. */
+.v-tool.v-features-button,
+.v-row > .v-features-of {
+  border: 1px solid color-mix(in srgb, var(--accent-text) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-fill) 30%, transparent);
+}
+
+.v-tool.v-features-button svg,
+.v-row > .v-features-of {
+  color: var(--accent-text);
+}
+
+.v-features-button {
+  flex: none;
+  width: 100%;
+  min-height: var(--touch-min);
+  margin: 10px 0 4px;
+}
+
+.v-row > .v-features-of {
+  flex: none;
+  margin-right: 4px;
 }
 
 .v-row.v-feature {
@@ -1270,7 +1341,7 @@
   }
 
   /* The short panel scrolls as a whole, so a part's actions stay reachable. */
-  .v-panel:not(.v-panel-parts, .v-panel-motions) {
+  .v-panel:not(.v-panel-parts, .v-panel-motions, .v-panel-features) {
     height: auto;
   }
 }
@@ -1341,6 +1412,44 @@
     min-height: 0;
   }
 
+  .v-side .v-features-head {
+    grid-template-areas: 'back title close';
+    grid-template-columns: auto 1fr auto;
+    column-gap: 10px;
+  }
+
+  .v-side .v-features-back-text {
+    display: none;
+  }
+
+  .v-side .v-features-title h2 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .v-side .v-panel-features .v-panel-scroll {
+    margin-inline: -16px;
+  }
+
+  .v-side .v-feature-kind {
+    padding-inline: 16px;
+    color: var(--text-muted);
+    text-transform: none;
+  }
+
+  /* A mouse needs less room than a finger: the whole list shows without scrolling. */
+  .v-side .v-row.v-feature {
+    border-bottom: 0;
+    contain-intrinsic-size: auto 32px;
+  }
+
+  .v-side .v-feature .v-row-main,
+  .v-side .v-feature > .icon-link {
+    height: 32px;
+    min-height: 32px;
+    padding-block: 0;
+  }
+
   .v-side .v-motion-row {
     min-height: 36px;
     font-size: 14px;
@@ -1392,7 +1501,6 @@
     font-size: 14px;
   }
 
-  .v-side .v-subject,
   .v-side .v-feature-text {
     padding-inline: 16px;
   }
