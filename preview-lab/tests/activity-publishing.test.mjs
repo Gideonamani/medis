@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { publishActivity } from '../scripts/publish-activity.mjs';
+import { formatActivity } from '../scripts/generate-activity.mjs';
+import { latestActivity } from '../src/ui/activity-feed.ts';
+
+const date = '2026-01-01T00:00:00Z';
+const issue = { number: 1, title: '<img>', updated_at: date, labels: [], state: 'open' };
+const pull = { ...issue, number: 2, base: { ref: 'main' }, merged_at: date };
+const bundled = { ...formatActivity([pull], []), generatedAt: date };
+const live = { ...formatActivity([pull], [issue]), generatedAt: '2026-02-01T00:00:00Z' };
+
+test('browser picks the newest valid snapshot without credentials or API calls', async () => {
+  const choose = (remote, local = bundled) => latestActivity(async (url, options) => {
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.cache, 'no-cache');
+    assert.match(url, /^(data\/activity.json|https:\/\/raw\.githubusercontent\.com\/Gideonamani\/medis\/activity-data\/activity.json)$/);
+    const body = url.startsWith('https') ? remote : local;
+    if (!body) throw new Error('offline');
+    return Response.json(body);
+  });
+  assert.deepEqual(await choose(live), live);
+  assert.deepEqual(await choose(bundled, live), live);
+  assert.deepEqual(await choose(null), bundled);
+  assert.deepEqual(await choose({ ...live, roadmap: [{ ...live.roadmap[0], url: 'javascript:alert(1)' }] }), bundled);
+  assert.deepEqual(await choose({ ...live, generatedAt: 'invalid' }), bundled);
+  assert.equal(await choose(null, null), null);
+});
+
+test('independent publication handles CAD merges, registry merges, issue edits and failures', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'medis-feed-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '-q', '-b', 'main');
+  git('init', '-q', '--bare', 'remote.git');
+  git('remote', 'add', 'origin', join(cwd, 'remote.git'));
+  const snapshot = () => JSON.parse(git('--git-dir=remote.git', 'show', 'activity-data:activity.json'));
+  const pulls = [pull];
+  const issues = [];
+  const refresh = () => publishActivity(cwd, async url => Response.json(url.includes('/pulls?') ? pulls : issues));
+  assert.equal(await refresh(), 'published');
+  assert.equal(await refresh(), 'unchanged');
+  issues.push(issue);
+  await refresh();
+  assert.equal(snapshot().roadmap[0].title, '<img>');
+  issues[0] = { ...issue, title: 'Edited' };
+  await refresh();
+  assert.equal(snapshot().roadmap[0].title, 'Edited');
+  for (const number of [3, 4]) {
+    pulls.push({ ...pull, number, title: number === 3 ? 'CAD' : 'Automated registry', merged_at: '2026-01-0' + number + 'T00:00:00Z' });
+    await refresh();
+    assert.equal(snapshot().recentChanges[0].number, number);
+  }
+  // Pause one writer after reading the branch, then let another writer advance it.
+  let resume;
+  const paused = new Promise(resolve => { resume = resolve; });
+  const slow = publishActivity(cwd, async url => {
+    await paused;
+    return Response.json(url.includes('/pulls?') ? pulls : [issue]);
+  });
+  issues.length = 0;
+  await refresh();
+  resume();
+  await assert.rejects(slow);
+  assert.deepEqual(snapshot().roadmap, []);
+  const before = snapshot();
+  await assert.rejects(publishActivity(cwd, async () => new Response(null, { status: 403 })));
+  await assert.rejects(publishActivity(cwd, async () => Response.json([])));
+  assert.deepEqual(snapshot(), before);
+  assert.equal(git('--git-dir=remote.git', 'ls-tree', '--name-only', 'activity-data'), 'activity.json');
+  assert.equal(git('--git-dir=remote.git', 'branch', '--format=%(refname:short)'), 'activity-data');
+});

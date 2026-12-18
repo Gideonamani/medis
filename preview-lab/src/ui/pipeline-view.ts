@@ -1,3 +1,4 @@
+import { latestActivity } from './activity-feed.ts';
 import type { DevelopmentPipeline, PipelineActivity, MilestoneState, PipelineModelRecord } from '../types/pipeline.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
@@ -164,16 +165,11 @@ export function activityMarkup(feed: PipelineActivity): string {
 }
 
 async function loadActivity(host: HTMLElement, stamp: HTMLElement): Promise<void> {
-  try {
-    const response = await fetch('data/activity.json');
-    if (!response.ok) return;
-    const feed: PipelineActivity = await response.json();
-    const html = activityMarkup(feed);
-    if (!html || !host.isConnected) return;
-    stamp.textContent = ' · Activity ' + feed.generatedAt.slice(0, 10);
-    host.innerHTML = html;
-    host.hidden = false;
-  } catch {
-    // Local builds may omit the feed. Keep the model stages available.
-  }
+  const feed = await latestActivity();
+  if (!feed || !host.isConnected) return;
+  const html = activityMarkup(feed);
+  if (!html) return;
+  stamp.textContent = ' · Activity ' + new Date(feed.generatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  host.innerHTML = html;
+  host.hidden = false;
 }
