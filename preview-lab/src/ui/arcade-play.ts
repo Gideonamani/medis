@@ -1,6 +1,7 @@
 /**
- * One Arcade round: the engine with its cowling off, a question, and a tap on the model as the
- * answer. The rules live in `arcade/arcade-game.ts`; this draws them.
+ * One Arcade round: the engine with its cowling off, a question, and a tap on the model to mark
+ * the answer. A tap only marks a part: **Submit answer** hands it in, so a slip of the finger is
+ * never an answer. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import * as THREE from 'three';
 import {
@@ -65,8 +66,14 @@ export class ArcadePlay {
   private elapsed = 0;
   private lastTick = 0;
   private timer: number | null = null;
+  /** The answer handed in, and the part it was, for what is shown once the round has judged it. */
   private tapped: string | null = null;
   private tappedPartId: string | null = null;
+  /**
+   * The part a tap has marked, waiting for Submit answer. `answer` is the game answer it belongs to,
+   * or null for a part that is not one. Another tap moves the mark, and empty space clears it.
+   */
+  private marked: { partId: string; answer: string | null } | null = null;
   /** The camera was moved to a part and should go back for the next question. */
   private focused = false;
   /** Where the whole engine is, for framing it and for moving in on a part. */
@@ -278,6 +285,7 @@ export class ArcadePlay {
   private startQuestion(): void {
     this.remaining = QUESTION_SECONDS;
     this.tapped = null;
+    this.marked = null;
     this.hintShown = false;
     this.timedOut = false;
     this.render();
@@ -296,6 +304,7 @@ export class ArcadePlay {
     if (this.remaining <= 0) {
       this.remaining = 0;
       this.timedOut = true;
+      this.marked = null;
       this.round.reveal();
       this.render();
       return;
@@ -305,8 +314,9 @@ export class ArcadePlay {
   }
 
   /**
+   * A tap marks the part, or clears the mark on empty space; Submit answer is what answers.
    * `slack` forgives a near miss: thin lines and small fittings are hard to hit with a fingertip,
-   * so a tap counts if the answer is that close to it.
+   * so a tap counts if the answer is that close to it. The highlight shows what would be handed in.
    */
   private handleTap(x: number, y: number, slack: number): void {
     if (!this.round || this.round.phase !== 'asking' || this.reviewing || !this.hierarchy) return;
@@ -321,11 +331,26 @@ export class ArcadePlay {
       const near = answerAt(Math.cos(angle) * slack, Math.sin(angle) * slack);
       if (near.answer === this.round.target) hit = near;
     }
-    // A tap on empty space is not an answer.
-    if (!hit.partId) return;
-    this.tapped = hit.answer;
-    this.tappedPartId = hit.partId;
+    // A tap on empty space is not an answer: it only takes the mark away.
+    if (!hit.partId) {
+      if (this.marked) {
+        this.marked = null;
+        this.render();
+      }
+      return;
+    }
+    this.marked = { partId: hit.partId, answer: hit.answer };
     this.keyboard = false;
+    this.render();
+  }
+
+  /** Hands in the marked part as the answer. */
+  private submit(): void {
+    const mark = this.marked;
+    if (!mark || !this.round || this.round.phase !== 'asking') return;
+    this.marked = null;
+    this.tapped = mark.answer;
+    this.tappedPartId = mark.partId;
     this.round.guess(this.tapped);
     this.render();
   }
@@ -339,12 +364,15 @@ export class ArcadePlay {
     if (action === 'hint') {
       this.hintShown = true;
       this.render();
+    } else if (action === 'submit') {
+      this.submit();
     } else if (action === 'skip') {
       this.round.skip();
       this.startQuestion();
     } else if (action === 'retry') {
       this.round.retry();
       this.tapped = null;
+      this.marked = null;
       this.render();
     } else if (action === 'show') {
       this.round.reveal();
@@ -429,15 +457,21 @@ export class ArcadePlay {
     panel.classList.toggle('is-answered', round.phase !== 'asking');
 
     if (round.phase === 'asking') {
+      const mark = this.marked;
+      // The mark is shown, never named: naming it would give the answer away.
+      const note = this.hintShown
+        ? `Hint: ${escapeHtml(target.part.hint)}`
+        : mark
+          ? 'Marked. Submit it, or tap another part. Drag to turn the model.'
+          : 'Tap a part to mark it. Drag to turn the model.';
       panel.innerHTML = `
-        <p class="quiz-note" role="status">${
-          this.hintShown ? `Hint: ${escapeHtml(target.part.hint)}` : 'Tap the part on the model. Drag to turn it.'
-        }</p>
+        <p class="quiz-note" role="status">${note}</p>
+        <button class="button-primary" data-do="submit" ${mark ? '' : 'disabled'}>Submit answer</button>
         <div class="quiz-pair">
           <button class="button-outline" data-do="hint" ${this.hintShown ? 'disabled' : ''}>Hint</button>
           <button class="button-outline" data-do="skip">Skip</button>
         </div>`;
-      this.highlight([], false);
+      this.highlight(mark ? (mark.answer ? this.targets.get(mark.answer)!.partIds : [mark.partId]) : [], false);
     } else if (round.phase === 'correct') {
       panel.innerHTML = `
         <h2 class="quiz-verdict is-right">${icons.check(22)}Correct</h2>
