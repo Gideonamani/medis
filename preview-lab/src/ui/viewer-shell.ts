@@ -72,11 +72,13 @@ import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerSt
 import { BackLayers } from './back-layers.ts';
 import {
   CAMERA_VIEWS,
-  VIZ_MODES,
   openCameraSheet,
   openPerformanceSheet,
   openShareSheet,
   openViewSheet,
+  runViewAction,
+  viewMarkup,
+  type ViewOptions,
 } from './viewer-sheets.ts';
 
 /** Models that share part ids with an engine whose catalogue exists. */
@@ -103,7 +105,7 @@ const AXES: Array<[string, THREE.Vector3]> = [
   ['FWD', new THREE.Vector3(1, 0, 0)],
 ];
 
-type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player' | 'features';
+type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player' | 'features' | 'views';
 type ExplorerMode = 'systems' | 'teardown' | 'parts';
 
 /** A part whose features are open, with what to put back when they are closed. */
@@ -182,6 +184,8 @@ export class ViewerShell {
   private partsOpen = this.wide.matches;
   private sectionOpen = false;
   private motionsOpen = false;
+  /** A computer's View card; a phone has a sheet. */
+  private viewsOpen = false;
   private playerMode: PlayerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
   private lastMotionRole: string | null = null;
   private backLayers: BackLayers | null = null;
@@ -395,7 +399,6 @@ export class ViewerShell {
     this.host.innerHTML = `
       <div class="v-root">
         <div class="v-body">
-          <aside class="v-side v-side-left" data-left="1" aria-label="Parts" hidden></aside>
           <div class="v-main">
             <header class="v-top">
               <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
@@ -412,7 +415,7 @@ export class ViewerShell {
                 ${this.playerMarkup()}
               </div>
               <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
-              <aside class="v-side v-side-card" data-card="1" aria-label="Motions" hidden></aside>
+              <aside class="v-side v-side-card" data-card="1" aria-label="Parts and motions" hidden></aside>
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
@@ -683,6 +686,8 @@ export class ViewerShell {
     this.cardHeldBack = false;
     this.partFromList = false;
     this.returnedToList = false;
+    // A part picked while the View card is up is what the reader now wants to read about.
+    if (partId) this.viewsOpen = false;
     this.selectedAnchorPartId = partId;
     this.partDetailsForced = false;
     if (!partId || !this.hierarchy) {
@@ -1312,7 +1317,14 @@ export class ViewerShell {
         this.syncChrome();
         break;
       case 'views':
-        this.openView();
+        if (!this.wide.matches) {
+          this.openView();
+          break;
+        }
+        this.closeFeatures();
+        this.sectionOpen = false;
+        this.viewsOpen = !this.viewsOpen;
+        this.syncChrome();
         break;
       case 'report':
         this.openReport();
@@ -1445,6 +1457,12 @@ export class ViewerShell {
         return;
       }
       const target = event.target as HTMLElement;
+      const setting = target.closest<HTMLButtonElement>('[data-views] [data-row]');
+      if (setting && !setting.disabled) {
+        runViewAction(setting, this.viewOptions());
+        this.syncChrome();
+        return;
+      }
       const link = target.closest<HTMLAnchorElement>('a[href^="#/"]');
       if (link && this.backLayers?.release()) {
         event.preventDefault();
@@ -1502,6 +1520,9 @@ export class ViewerShell {
         } else if (this.study) {
           if (this.activeFeatureId) this.setActiveFeature(null);
           else this.closeFeatures();
+        } else if (this.viewsOpen) {
+          this.viewsOpen = false;
+          this.syncChrome();
         } else if (this.selectedAnchorPartId) this.selectPartById(null);
         return;
       }
@@ -1523,7 +1544,6 @@ export class ViewerShell {
   private syncChrome(): void {
     if (!this.root) return;
     const wide = this.wide.matches;
-    const left = this.root.querySelector<HTMLElement>('[data-left]')!;
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
     // The features view takes the place of every other panel.
@@ -1532,12 +1552,12 @@ export class ViewerShell {
 
     const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
-      this.showPanel(left, !studying && this.partsOpen ? 'parts' : null);
-      this.showPanel(card, !studying && this.motionsOpen ? 'motions' : null);
-      this.showPanel(right, studying ? 'features' : this.sectionOpen ? 'section' : showDetails ? 'part' : null);
+      // One card at each side: lists on the left; what is being looked at or set on the right.
+      this.showPanel(card, studying ? null : this.motionsOpen ? 'motions' : this.partsOpen ? 'parts' : null);
+      this.showPanel(right, studying ? 'features' : this.sectionOpen ? 'section'
+        : this.viewsOpen ? 'views' : showDetails ? 'part' : null);
       this.renderDock(bottom);
     } else {
-      this.showPanel(left, null);
       this.showPanel(card, null);
       this.showPanel(right, null);
       const panel: Panel | null = studying
@@ -1623,7 +1643,7 @@ export class ViewerShell {
       left: 8,
       right: stage.clientWidth - covered - 8,
       top: 8,
-      bottom: stage.clientHeight - rise - (float ? float + 16 : 8),
+      bottom: stage.clientHeight - rise - (this.wide.matches ? 72 : 0) - (float ? float + 16 : 8),
       rightTop: showTriad() ? 72 : 8,
     };
   }
@@ -1688,6 +1708,7 @@ export class ViewerShell {
     // Labels sit on the part at rest, so a motion stands aside until the features are closed.
     if (motion) this.closeMotion();
     this.motionsOpen = false;
+    this.viewsOpen = false;
     this.setImmersive(false);
     if (!(isolated?.length === 1 && isolated[0] === partId)) this.history.isolate([partId], `Isolate ${part.label}`);
     this.selectPartById(partId, false);
@@ -1811,6 +1832,7 @@ export class ViewerShell {
     else if (panel === 'motions') this.renderMotions(container);
     else if (panel === 'player') this.renderPlayerSheet(container);
     else if (panel === 'features') this.renderFeaturesPanel(container);
+    else if (panel === 'views') this.renderViewsPanel(container);
     else if (panel === 'part') this.renderPartPanel(container);
     else this.renderSectionPanel(container);
   }
@@ -1826,11 +1848,34 @@ export class ViewerShell {
     container.innerHTML = '<div class="v-panel v-panel-player"><div class="v-player" data-player="sheet"></div></div>';
   }
 
+  private renderViewsPanel(container: HTMLElement): void {
+    if (container.dataset.panel !== 'views') {
+      container.dataset.panel = 'views';
+      container.innerHTML = `
+        <div class="v-panel v-panel-views">
+          <div class="v-panel-head">
+            <h2>View</h2>
+            <button class="icon-link" data-act="views" aria-label="Close">${icons.close(20)}</button>
+          </div>
+          <div class="v-panel-scroll" data-views></div>
+        </div>`;
+    }
+    const body = container.querySelector<HTMLElement>('[data-views]')!;
+    const markup = viewMarkup(this.viewOptions(), true);
+    if (body.dataset.drawn === markup) return;
+    body.dataset.drawn = markup;
+    // Redrawing must not drop the keyboard's place.
+    const focused = document.activeElement instanceof HTMLElement && body.contains(document.activeElement)
+      ? document.activeElement.dataset
+      : null;
+    const again = focused?.row ? `[data-row="${focused.row}"]${focused.id ? `[data-id="${focused.id}"]` : ''}` : null;
+    body.innerHTML = markup;
+    if (again) body.querySelector<HTMLElement>(again)?.focus();
+  }
+
   private renderDock(container: HTMLElement): void {
-    const wide = this.wide.matches;
-    const kind = wide ? 'dock-wide' : 'dock';
-    if (container.dataset.panel === kind) return;
-    container.dataset.panel = kind;
+    if (container.dataset.panel === 'dock') return;
+    container.dataset.panel = 'dock';
     const partsLabel = selectionLevelLabels(this.selectionLevel).toolbarLabel;
     container.innerHTML = `
       <div class="v-dock">
@@ -1839,16 +1884,6 @@ export class ViewerShell {
           ${this.motions.length ? `<button data-act="motions-tab">${icons.play(22)}<span>Motions</span></button>` : ''}
           <button data-act="views">${icons.cube(22)}<span>Views</span></button>
           <button data-act="report">${icons.flag(22)}<span>Report</span></button>
-        </div>
-        <div class="v-desk-tools">
-          <div class="v-segmented" role="group" aria-label="Display">
-            ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
-          </div>
-          <button class="v-tool" data-act="parts">${icons.layers(18)}<span data-level-label>${partsLabel}</span></button>
-          ${this.motions.length ? `<button class="v-tool" data-act="motions-tab">${icons.play(18)} Motions</button>` : ''}
-          <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
-          <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
-          <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
         </div>
       </div>
     `;
@@ -1863,10 +1898,9 @@ export class ViewerShell {
     for (const choice of ['list', 'detail', 'row']) {
       press(`[data-act="opens-to"][data-id="${choice}"]`, motionsOpenTo() === choice);
     }
-    for (const mode of VIZ_MODES) press(`[data-act="viz"][data-id="${mode.id}"]`, this.vizMode === mode.id);
     press('[data-act="motions-tab"]', this.motionsOpen || this.activeClipName !== null);
-    press('.v-desk-tools [data-act="parts"]', this.partsOpen);
-    press('[data-act="section"]', this.sectionOpen);
+    press('.v-tools [data-act="parts"]', this.wide.matches && this.partsOpen);
+    press('.v-tools [data-act="views"]', this.wide.matches && this.viewsOpen);
     press('.v-part-actions [data-act="focus"]', focusMode());
     this.syncScrubber();
   }
@@ -2445,8 +2479,12 @@ export class ViewerShell {
   }
 
   private openView(): void {
+    openViewSheet(this.viewOptions());
+  }
+
+  private viewOptions(): ViewOptions {
     const target = this.getActiveSelectionTarget();
-    openViewSheet({
+    return {
       viz: this.vizMode,
       cameraLabel: CAMERA_VIEWS.find((v) => v.id === this.presetView)?.label ?? 'Custom',
       sectionOn: (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none',
@@ -2493,7 +2531,7 @@ export class ViewerShell {
         setShowFloorGrid(on);
         this.sceneManager?.setFloorGridVisible(on);
       },
-    });
+    };
   }
 
   private openCamera(): void {

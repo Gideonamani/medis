@@ -28,13 +28,7 @@ const row = (action: string, icon: string, title: string, note = '', value = '')
     ${value ? `<span class="menu-row-value">${value}</span>` : ''}
   </button>`;
 
-const toggle = (action: string, title: string, note: string, on: boolean, disabled = false) => `
-  <button class="menu-row" role="switch" aria-checked="${on}" data-row="${action}" ${disabled ? 'disabled' : ''}>
-    <span class="menu-row-text">${title}<small>${note}</small></span>
-    <span class="switch" aria-hidden="true"></span>
-  </button>`;
-
-export function openViewSheet(options: {
+export interface ViewOptions {
   viz: VisualizationMode;
   cameraLabel: string;
   sectionOn: boolean;
@@ -63,62 +57,91 @@ export function openViewSheet(options: {
   onFocus: (on: boolean) => void;
   onSelectionDetails: (on: boolean) => void;
   onTapToggle: (on: boolean) => void;
-}): void {
-  const { body, close } = openSheet('View');
-  const canToggleIsolate = options.canIsolate || options.isolated;
+}
+
+/**
+ * Everything the View panel offers, grouped. A phone's sheet explains each row; a computer's card
+ * is one narrow column, with the explanation kept for the pointer resting on a row.
+ */
+export function viewMarkup(options: ViewOptions, card: boolean): string {
   const keys = window.matchMedia('(pointer: fine)').matches;
-  body.innerHTML = `
+  const canToggleIsolate = options.canIsolate || options.isolated;
+  const toggle = (action: string, title: string, note: string, on: boolean, disabled = false) => `
+    <button class="menu-row" role="switch" aria-checked="${on}" data-row="${action}"${card ? ` title="${note}"` : ''} ${disabled ? 'disabled' : ''}>
+      <span class="menu-row-text">${title}${card ? '' : `<small>${note}</small>`}</span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>`;
+  const action = (name: string, icon: string, title: string, value = icons.chevron(16)) =>
+    card
+      ? `<button class="menu-row" data-row="${name}"><span class="menu-row-text">${title}</span><span class="menu-row-value">${value}</span></button>`
+      : row(name, icon, title, '', value);
+  const group = (title: string) => `<h3 class="menu-group">${title}</h3>`;
+  return `
     <div class="v-segmented" role="group" aria-label="Display">
       ${VIZ_MODES.map((m) => `<button data-row="viz" data-id="${m.id}" aria-pressed="${m.id === options.viz}">${m.label}</button>`).join('')}
     </div>
     <div class="menu-list">
-      ${row('camera', icons.cube(22), 'Camera view', '', `${options.cameraLabel} ${icons.chevron(16)}`)}
-      ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
+      ${group('Model')}
+      ${action('camera', icons.cube(22), 'Camera view', `${options.cameraLabel} ${icons.chevron(16)}`)}
+      ${toggle('section', 'Section cut', 'Slice the model along one axis', options.sectionOn)}
+      ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Tap a part first', options.isolated, !canToggleIsolate)}
       ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
-      ${toggle('details', 'Selection details', 'Show the part card when you tap a part', options.selectionDetails)}
+      ${action('reset', icons.reset(22), 'Reset view', card ? icons.reset(18) : '')}
+      ${group('On screen')}
+      ${toggle('triad', 'Orientation marker', 'The UP, LEFT and FWD arrows', options.triad)}
+      ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
+      ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
+      ${group(card ? 'Clicking' : 'Tapping')}
+      ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
+      ${toggle('details', 'Selection details', card ? 'Show the part card when you click a part' : 'Show the part card when you tap a part', options.selectionDetails)}
       ${toggle(
         'tap-toggle',
-        'Tap empty space to toggle controls',
+        card ? 'Empty click hides controls' : 'Tap empty space to toggle controls',
         'Turn off during classroom presentations so stray taps leave the controls as they are',
         options.tapToggle
       )}
-      ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
-      ${toggle('triad', 'Orientation triad', 'The UP, LEFT and FWD arrows', options.triad)}
-      ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
-      ${toggle('section', 'Section cut', 'Slice the model along one axis', options.sectionOn)}
-      ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Tap a part first', options.isolated, !canToggleIsolate)}
-      ${row('reset', icons.reset(22), 'Reset view')}
-      ${row('gestures', icons.help(22), 'How to move around')}
-      <a class="menu-row" href="${options.aboutHash}">${icons.book(22)}<span class="menu-row-text">About this model</span></a>
-      ${row('stats', icons.activity(22), 'Performance')}
-    </div>
-  `;
+      ${group('More')}
+      ${action('gestures', icons.help(22), 'How to move around')}
+      <a class="menu-row" href="${options.aboutHash}">${card ? '' : icons.book(22)}<span class="menu-row-text">About this model</span>${card ? `<span class="menu-row-value">${icons.chevron(16)}</span>` : ''}</a>
+      ${action('stats', icons.activity(22), 'Performance')}
+    </div>`;
+}
+
+/** Does what a row of the View panel says. */
+export function runViewAction(button: HTMLElement, options: ViewOptions): void {
+  const action = button.dataset.row;
+  const checked = button.getAttribute('aria-checked') === 'true';
+  if (action === 'viz') options.onViz(button.dataset.id as VisualizationMode);
+  else if (action === 'camera') options.onCamera();
+  else if (action === 'section') options.onSection(!checked);
+  else if (action === 'isolate') options.onIsolate(!checked);
+  else if (action === 'reset') options.onReset();
+  else if (action === 'gestures') options.onGestures();
+  else if (action === 'stats') options.onStats();
+  else if (action === 'fullscreen') options.onFullscreen();
+  else if (action === 'triad') options.onTriad(!checked);
+  else if (action === 'floor') options.onFloor(!checked);
+  else if (action === 'focus') options.onFocus(!checked);
+  else if (action === 'hardware') options.onHardware(!checked);
+  else if (action === 'details') options.onSelectionDetails(!checked);
+  else if (action === 'tap-toggle') options.onTapToggle(!checked);
+}
+
+export function openViewSheet(options: ViewOptions): void {
+  const { body, close } = openSheet('View');
+  body.innerHTML = viewMarkup(options, false);
   body.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-row]');
     if (!button || button.disabled) return;
-    const action = button.dataset.row;
-    if (action === 'viz') {
-      options.onViz(button.dataset.id as VisualizationMode);
+    // The display modes show their effect with the sheet still up; the rest close it first.
+    if (button.dataset.row === 'viz') {
       body
         .querySelectorAll('[data-row="viz"]')
         .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      return;
+    } else {
+      close();
     }
-    const checked = button.getAttribute('aria-checked') === 'true';
-    close();
-    if (action === 'camera') options.onCamera();
-    else if (action === 'section') options.onSection(!checked);
-    else if (action === 'isolate') options.onIsolate(!checked);
-    else if (action === 'reset') options.onReset();
-    else if (action === 'gestures') options.onGestures();
-    else if (action === 'stats') options.onStats();
-    else if (action === 'fullscreen') options.onFullscreen();
-    else if (action === 'triad') options.onTriad(!checked);
-    else if (action === 'floor') options.onFloor(!checked);
-    else if (action === 'focus') options.onFocus(!checked);
-    else if (action === 'hardware') options.onHardware(!checked);
-    else if (action === 'details') options.onSelectionDetails(!checked);
-    else if (action === 'tap-toggle') options.onTapToggle(!checked);
+    runViewAction(button, options);
   });
 }
 
