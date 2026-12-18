@@ -2,6 +2,7 @@
 const MOTION_KEY = 'medis.reduce-motion';
 const DOWNLOAD_KEY = 'medis.ask-big-downloads';
 const TRIAD_KEY = 'medis.show-triad';
+const MARKER_KEY = 'medis.orientation-marker';
 const FLOOR_KEY = 'medis.show-floor';
 const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
@@ -53,12 +54,22 @@ export function setMotionsOpenTo(choice: MotionsOpenTo): void {
   write(MOTIONS_OPEN_KEY, choice);
 }
 
-export function showTriad(): boolean {
-  return read(TRIAD_KEY) !== '0';
+/** The orientation marker: off, three lettered axes (the default), or a little aircraft. */
+export type OrientationMarkerChoice = 'off' | 'axes' | 'aircraft';
+
+export function orientationMarker(): OrientationMarkerChoice {
+  const saved = read(MARKER_KEY);
+  if (saved === 'off' || saved === 'axes' || saved === 'aircraft') return saved;
+  // Before there was a choice, the marker was only on or off.
+  return read(TRIAD_KEY) === '0' ? 'off' : 'axes';
 }
 
-export function setShowTriad(on: boolean): void {
-  write(TRIAD_KEY, on ? '1' : '0');
+export function setOrientationMarker(choice: OrientationMarkerChoice): void {
+  write(MARKER_KEY, choice);
+}
+
+export function showTriad(): boolean {
+  return orientationMarker() !== 'off';
 }
 
 export function showFloorGrid(): boolean {
