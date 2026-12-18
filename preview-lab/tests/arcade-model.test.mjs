@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { PropertyBinding } from 'three';
 import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS } from '../src/arcade/arcade-parts.ts';
@@ -58,3 +58,35 @@ test(
     assert.deepEqual(missing, [], `no part in ${entry.asset.file} for: ${missing.join(', ')}`);
   }
 );
+
+// The engine internals quiz shows each answer on its own model (the O-320-D2J engine).
+const quizBanks = readdirSync(new URL('../src/quiz/banks/', import.meta.url))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => JSON.parse(readFileSync(new URL(`../src/quiz/banks/${name}`, import.meta.url), 'utf8')));
+
+for (const bank of quizBanks) {
+  const quizEntry = registry.models.find((model) => model.id === bank.model);
+  const quizFile = new URL(`../public/assets/models/${quizEntry?.asset.file}`, import.meta.url);
+
+  test(
+    `every ${bank.id} quiz answer still finds its part in the published model`,
+    { skip: !required && !existsSync(quizFile) && 'model not downloaded: npm run fetch:assets' },
+    () => {
+      assert.ok(quizEntry, `${bank.model} is not in registry/models.json`);
+      const gltf = readGltf(quizFile);
+      const found = new Set();
+      const patterns = bank.questions.filter((q) => q.parts !== null).map((q) => [q.id, new RegExp(q.parts)]);
+      const visit = (index, above) => {
+        const node = gltf.nodes[index];
+        const names = [PropertyBinding.sanitizeNodeName(node.name ?? ''), ...above];
+        if (node.mesh !== undefined) {
+          for (const [id, match] of patterns) if (names.some((name) => match.test(name))) found.add(id);
+        }
+        for (const child of node.children ?? []) visit(child, names);
+      };
+      for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
+      const missing = patterns.map(([id]) => id).filter((id) => !found.has(id));
+      assert.deepEqual(missing, [], `no part in ${quizEntry.asset.file} for: ${missing.join(', ')}`);
+    }
+  );
+}

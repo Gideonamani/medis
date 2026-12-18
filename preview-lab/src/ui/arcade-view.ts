@@ -1,5 +1,8 @@
 import { currentDayStreak, dayKey, QUESTION_SECONDS, ROUND_LENGTH, type ArcadeMode } from '../arcade/arcade-game.ts';
 import { loadStats, setTimedRounds, timedRounds } from '../arcade/arcade-store.ts';
+import { QUIZ_BANKS } from '../quiz/quiz-banks.ts';
+import { quizBestKey } from '../quiz/quiz-game.ts';
+import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 
 export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; long: string }[] = [
@@ -56,6 +59,29 @@ export function renderArcadeView(container: HTMLElement): void {
               </a>
             </li>`
           ).join('')}
+        </ul>
+      </section>
+
+      <section class="arcade-games" aria-label="Quizzes">
+        <h2>Quizzes</h2>
+        <ul>
+          ${QUIZ_BANKS.map((bank) => {
+            const best = stats.best[quizBestKey(bank)];
+            const count = `${bank.draw} questions from ${bank.questions.length}`;
+            const record = best === undefined ? '' : ` · best ${best}/${bank.draw}`;
+            return `
+            <li>
+              <a class="arcade-game" href="#/arcade/quiz/${encodeURIComponent(bank.id)}">
+                <span class="menu-row-text">
+                  <strong>${escapeHtml(bank.title)}</strong>
+                  <small class="narrow-text">${count}${record}</small>
+                  <small class="wide-text">${escapeHtml(bank.summary)} ${count}${record}.</small>
+                </span>
+                <span class="button-outline arcade-play-cue" aria-hidden="true">Start</span>
+                ${icons.chevron(18)}
+              </a>
+            </li>`;
+          }).join('')}
         </ul>
       </section>
 
