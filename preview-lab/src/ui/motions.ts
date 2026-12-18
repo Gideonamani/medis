@@ -38,6 +38,7 @@ const FLOWS: Record<string, { label: string; system: string }> = {
   'starting-system': { label: 'Starting', system: 'starting' },
   'electrical-charging': { label: 'Charging', system: 'electrical' },
   'cooling-airflow': { label: 'Cooling airflow', system: 'cooling' },
+  'propeller-drive': { label: 'Propeller thrust', system: 'propeller' },
 };
 
 /** The motions a model really has. A reassembly may be another clip played backwards. */

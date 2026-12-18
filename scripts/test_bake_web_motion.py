@@ -287,6 +287,15 @@ def c172p_ignition_fixture(extra=()):
     return c172p_flow_fixture([*entries, *extra]), lines
 
 
+def c172p_propeller_fixture():
+    """The C172P flow fixture plus pistons (from the ignition fixture), the propeller and its spinner (glTF metres)."""
+    entries = [("Prop__1C160_DTM7557_McCauley_Propeller", "crankshaft_propeller", (.09, 0, 0), (.20, 1.9, .12)),
+               ("Prop__0550236-8_Spinner_Dome", "crankshaft_propeller", (.17, 0, 0), (.26, .25, .25)),
+               ("Prop__0550321-10_Spinner_Bulkhead_Aft", "crankshaft_propeller", (.05, 0, 0), (.01, .25, .25))]
+    bake, _ = c172p_ignition_fixture(entries)
+    return bake
+
+
 EXHAUST_RISERS = {1: "1754010-1_Exhaust_Riser_Cyl1_RH_Fwd", 2: "1754009-1_Exhaust_Riser_Cyl2_LH_Fwd",
                   3: "1754007-1_Exhaust_Riser_Cyl3_RH_Aft", 4: "1754008-1_Exhaust_Riser_Cyl4_LH_Aft"}
 
@@ -648,6 +657,51 @@ class TestWebSystemFlows(unittest.TestCase):
         lines.pop("exhaust_tailpipe")
         with self.assertRaisesRegex(ValueError, "exhaust_tailpipe"):
             wsf.c172p_exhaust_routes(bake, lines, windows)
+
+    def test_c172p_propeller_drive_turns_with_the_firing_order_and_throws_air_aft(self):
+        bake = c172p_propeller_fixture()
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_propeller_routes(appended, 30.0, 952.5, -790.0, 1)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "propeller-drive"])
+        spec = builder.systems[0]
+        self.assertEqual(spec["systemId"], "propeller")
+        fire = wsf.c172p_firing_times(30.0)
+        self.assertEqual(sorted(fire, key=fire.get), [3, 2, 4, 1])  # 1-3-2-4, cylinder 1 last from rest 30 deg
+        self.assertAlmostEqual(fire[1], 690 / 90)
+        route = {r["label"]: r for r in flow["routes"]}
+        slip = [r for label, r in route.items() if label.startswith("Slipstream")]
+        self.assertEqual(len(slip), 8)
+        for r in slip:
+            pts = r["points"]
+            self.assertGreater(pts[0][0], pts[-1][0], "the slipstream leaves aft")
+            self.assertLessEqual(wsf.max_turn_deg(pts), 18.0)
+            radius = [math.hypot(p[1], p[2]) for p in pts]
+            self.assertGreater(radius[0], radius[-1], "the stream tube narrows behind the disk")
+            self.assertGreater(min(radius), 0.6, "outside the cowling (half-width 0.5 m)")
+            self.assertAlmostEqual(pts[-1][0], -0.99)
+        # Behind the disk the air swirls the way the propeller turns: +X sense turns glTF +Y toward +Z.
+        a = [math.atan2(p[2], p[1]) for p in (slip[0]["points"][48], slip[0]["points"][-1])]
+        self.assertGreater((a[1] - a[0]) % (2 * math.pi), 0)
+        self.assertLess((a[1] - a[0]) % (2 * math.pi), math.radians(40))
+        thrust = route["Thrust"]["points"]
+        self.assertGreater(thrust[-1][0], thrust[0][0], "thrust points forward")
+        self.assertGreater(thrust[0][0], appended.bbox("Prop__0550236-8_Spinner_Dome").hi[0])
+        self.assertEqual(len([g for g in flow["glows"] if not g[0].endswith("(wrap)")]), 4)
+        self.assertEqual([st["label"] for st in flow["stages"]],
+                         [f"Cylinder {n} power stroke" for n in (3, 2, 4, 1)])
+        self.assertIn("Prop__0550236-8_Spinner_Dome", spec["revealGhostIds"])
+        self.assertNotIn("Prop__1C160_DTM7557_McCauley_Propeller", spec["revealGhostIds"])
+        self.assertIn("Crankshaft__crankshaft_forging_75008", spec["componentIds"])
+
+    def test_c172p_propeller_drive_rejects_missing_hardware(self):
+        bake = c172p_propeller_fixture()
+        bake.names.pop("Prop__0550236-8_Spinner_Dome")
+        with self.assertRaisesRegex(ValueError, "0550236-8 spinner dome"):
+            wsf.c172p_propeller_routes(bake, 30.0, 952.5, -790.0)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)

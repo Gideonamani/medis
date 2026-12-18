@@ -219,6 +219,15 @@ test('the motions list groups whole-engine motions, then flows by system tier', 
   assert.deepEqual(groupMotions([]), []);
 });
 
+test('the propeller clip lists under core and propulsion', () => {
+  const motions = motionsFor(['propeller-drive', 'exhaust-flow'].map(name => ({ name, role: 'other', durationSec: 8 })));
+  const read = (groups) => groups.map(g => [g.label, g.motions.map(m => m.label)]);
+  assert.deepEqual(read(groupMotions(motions)), [
+    ['Core & propulsion', ['Propeller thrust']],
+    ['Air, fuel & thermal', ['Exhaust flow']],
+  ]);
+});
+
 test('the motions list counts stages for system flows only, and escapes names', () => {
   const html = motionListMarkup(
     [{ label: 'A & B', motions: [

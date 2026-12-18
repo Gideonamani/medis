@@ -26,6 +26,7 @@ FLOW_SYSTEM_IDS = {
     "fuel-flow": "fuel_metering", "oil-flow": "lubrication",
     "ignition-and-spark": "ignition", "starting-system": "starting",
     "electrical-charging": "electrical", "cooling-airflow": "cooling",
+    "propeller-drive": "propeller",
 }
 
 
@@ -67,6 +68,8 @@ FLUID_STYLES = {
     "cooling_warm_ribbon": ([0.98, 0.44, 0.10, 0.34], True),
     "cooling_warm_pulse": ([0.96, 0.34, 0.04, 1.00], False),
     "cooling_cold_pulse": ([0.06, 0.56, 0.96, 1.00], False),
+    "thrust_ribbon": ([0.30, 0.95, 0.45, 0.30], True),
+    "thrust_pulse": ([0.43, 0.91, 0.53, 0.96], True),
 }
 
 
@@ -2266,5 +2269,89 @@ def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
                         "gas follows each riser's CAD path into the 1754001-25 muffler and leaves through the "
                         "overboard tailpipe below the lower cowl. The paths up the head's port and inside the "
                         "muffler (its baffles are not modelled) are illustrative."),
+        "stages": stages,
+    }
+
+
+def c172p_firing_times(rest_crank_deg, seconds_per_degree=DURATION / 720.0):
+    """Clip time (s) of each cylinder's firing top centre, on a cycle that starts at `rest_crank_deg` and turns 720."""
+    return {cyl: ((phase - rest_crank_deg) % 720.0) * seconds_per_degree for cyl, phase in FIRING_PHASE_DEG.items()}
+
+
+def _slipstream_line(x_disk, x_start, x_end, r_disk, angle_deg, swirl_deg, sign, steps=96):
+    """One slipstream streamline (glTF metres), ahead of the disk to `x_end`: the stream tube narrows through the
+    disk (`r_disk`, 1.15 r ahead, 0.85 r far behind) and, behind it, turns `swirl_deg` in the propeller's direction."""
+    pts = []
+    for i in range(steps + 1):
+        x = x_start + (x_end - x_start) * i / steps
+        r = r_disk * (1.0 - 0.15 * math.tanh((x_disk - x) / 0.35))
+        behind = max(0.0, x_disk - x) / max(1e-9, x_disk - x_end)
+        a = math.radians(angle_deg + sign * swirl_deg * behind ** 1.2)
+        # Positive angle about +X turns glTF +Y (up) toward +Z (starboard): the crank's positive sense.
+        pts.append((x, r * math.cos(a), r * math.sin(a)))
+    return pts
+
+
+def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, rotation_sign=1, base_tracks=()):
+    """C172P propeller drive: the crank's power strokes turn the fixed-pitch propeller, which throws air aft.
+
+    Each cylinder's firing (1-3-2-4, from `rest_crank_deg`) glows at the propeller hub as a torque pulse while the
+    operating tracks (`base_tracks`) turn the crankshaft, propeller and spinner. Eight slipstream lines are drawn
+    into the disk at 0.8 of the blade radius and leave aft over the cowling to the firewall, narrowing and swirling
+    in the propeller's turning sense (`rotation_sign`, about +X); a thrust line runs forward from the spinner tip.
+    The stream tube, its swirl and the thrust line are illustrative. Missing hardware fails the bake.
+    """
+    names = bake.names
+    system = "Propeller drive"
+    prop = _one(names, lambda n: n == "Prop__1C160_DTM7557_McCauley_Propeller", "1C160/DTM7557 propeller", system)
+    dome = _one(names, lambda n: n == "Prop__0550236-8_Spinner_Dome", "0550236-8 spinner dome", system)
+    crank = _one(names, lambda n: n.startswith("Crankshaft__crankshaft"), "crankshaft", system)
+    hub = bake.center(prop)
+    tip_x = bake.bbox(dome).hi[0]
+    x_disk = hub[0]
+    r_disk = 0.8 * prop_radius_mm / 1000.0
+    x_start, x_end = x_disk + 0.9, firewall_x_mm / 1000.0 - 0.2
+    routes = []
+    for k in range(8):
+        routes.append({"label": f"Slipstream {k + 1}", "points": _slipstream_line(
+            x_disk, x_start, x_end, r_disk, 22.5 + 45.0 * k, 35.0, rotation_sign),
+            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.006, "size": 0.016, "count": 5})
+    thrust = [(tip_x + 0.04 + 0.30 * i / 24, hub[1], hub[2]) for i in range(25)]
+    routes.append({"label": "Thrust", "points": thrust, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
+                   "radius": 0.012, "size": 0.026, "count": 3})
+    fire = c172p_firing_times(rest_crank_deg)
+    glows = []
+    for cyl, t in fire.items():
+        for k, (w0, w1) in enumerate(_looped_windows(t, t + 0.9)):
+            glows.append((f"Torque pulse cyl {cyl}" + (" (wrap)" if k else ""), "charge_power",
+                          (x_disk, hub[1], hub[2]), w0, w1, 0.07))
+
+    def drive_part(n):
+        return (n.startswith("Prop__") or n.startswith("Crankshaft__") or n.startswith("StarterRing__")
+                or n.endswith("__piston_forged_14D23912") or n == crank)
+    associated = [n for n in names if drive_part(n)]
+    # The torque pulse glows at the hub inside the spinner: the dome and its bulkheads turn see-through.
+    reveal = [n for n in associated if n.startswith("Prop__") and "spinner" in n.lower()]
+    stages = [{"progress": round(100 * t / DURATION), "label": f"Cylinder {cyl} power stroke",
+               "note": (f"Cylinder {cyl} fires; its power stroke pushes the crankshaft round and the torque turns the "
+                        "propeller bolted to the crank flange.")}
+              for cyl, t in fire.items()]
+    stages.sort(key=lambda s: s["progress"])
+    return {
+        "clip": "propeller-drive",
+        "label": "Propeller thrust",
+        "routes": routes,
+        "glows": glows,
+        "base_tracks": list(base_tracks),
+        "degrees": 720,
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {"slipstream": "#5ce1ff", "thrust": "#6ee787", "torque": "#ff7a1a"},
+        "description": ("The four power strokes, in the 1-3-2-4 firing order, turn the crankshaft and the fixed-pitch "
+                        "McCauley 1C160/DTM7557 propeller (75 in diameter, 57 in pitch) bolted to its flange; each "
+                        "firing glows at the hub. The blades draw air into the disk and throw it aft over the "
+                        "cowling, faster and swirling the way the propeller turns; the reaction is thrust, which "
+                        "pulls the aircraft forward. The propeller turns far slower here than in flight, and the "
+                        "stream tube, its swirl and the thrust line are illustrative."),
         "stages": stages,
     }
