@@ -1208,3 +1208,10 @@ textarea {
     gap: 32px;
   }
 }
+
+/* The header's buttons: share, settings and the menu, together at the right. */
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}

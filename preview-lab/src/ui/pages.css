@@ -334,3 +334,11 @@
   border-radius: 10px;
   background: var(--surface-subtle);
 }
+
+/* Where the app header shows Share and Settings, the page header leaves them out. */
+@media (min-width: 821px) and (min-height: 521px) {
+  .quiz-head [data-page-act],
+  .ipc-topbar [data-page-act] {
+    display: none;
+  }
+}

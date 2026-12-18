@@ -26,6 +26,7 @@ import type { EngineeringHierarchy } from '../types/viewer.ts';
 import { ARCADE_GAMES } from './arcade-view.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
@@ -95,6 +96,7 @@ export class ArcadePlay {
         <header class="page-header quiz-head">
           <a class="icon-link" href="#/arcade" aria-label="Back to Arcade">${icons.arrowLeft(24)}</a>
           <span class="page-header-title">${title}</span>
+          ${pageHeaderActions()}
         </header>
         <div class="quiz-top"></div>
         <div class="quiz-stage">
@@ -106,6 +108,7 @@ export class ArcadePlay {
       </div>
     `;
     this.options.host.prepend(this.options.header);
+    wirePageHeaderActions(this.options.host);
     this.options.host.querySelector('.quiz')!.addEventListener('click', (event) => this.handleClick(event));
     window.addEventListener(THEME_EVENT, this.themeHandler);
 

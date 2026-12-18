@@ -12,6 +12,7 @@ import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occ
 import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { openSheet, type Sheet } from './sheet.ts';
 import { themeColor } from './theme.ts';
@@ -1008,6 +1009,7 @@ export class IpcViewerShell {
             <button class="v-tool ipc-wide" data-ipc-open-viewer>${icons.cube(16)} 3D viewer</button>
             <button class="icon-link ipc-narrow" data-ipc-options aria-label="Drawing options">${icons.sliders(22)}</button>
             <button class="icon-link" data-ipc-share aria-label="Copy a link to this figure">${icons.share(22)}</button>
+            ${pageHeaderActions(false)}
           </div>
         </header>
 
@@ -1523,6 +1525,8 @@ export class IpcViewerShell {
       const nextIdx = (idx + 1) % this.figures.length;
       this.onSelectFigure(this.figures[nextIdx].figureId);
     });
+
+    wirePageHeaderActions(this.host);
 
     // Share deep link
     this.host.querySelector('[data-ipc-share]')?.addEventListener('click', () => {

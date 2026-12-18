@@ -1,6 +1,7 @@
 import type { DevelopmentPipeline, PipelineActivity, MilestoneState, PipelineModelRecord } from '../types/pipeline.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { openSheet } from './sheet.ts';
 
 const STATE_LABEL: Record<MilestoneState, string> = {
@@ -34,6 +35,7 @@ export function renderPipelineView(
     <header class="page-header">
       <a class="icon-link" href="#/library" aria-label="Back to Explore">${icons.arrowLeft(24)}</a>
       <span class="page-header-title">Pipeline</span>
+      ${pageHeaderActions()}
     </header>
     <main class="pipeline">
       <h1 class="wide-title">Pipeline</h1>
@@ -72,6 +74,7 @@ export function renderPipelineView(
     </main>
   `;
 
+  wirePageHeaderActions(container);
   void loadActivity(container.querySelector<HTMLElement>("[data-activity]")!, container.querySelector<HTMLElement>("[data-generated]")!);
 
   container.querySelectorAll<HTMLButtonElement>('[data-model]').forEach((button) => {
