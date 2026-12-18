@@ -90,6 +90,82 @@ test('ComponentContextMenu clears selection and suppresses native contextmenu/se
   }
 });
 
+test('the menu rises above a finger, drops below it near the top, and sits at a mouse pointer', () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  let appended = null;
+  globalThis.window = {
+    innerWidth: 400,
+    innerHeight: 800,
+    getSelection: () => ({ removeAllRanges() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  globalThis.document = {
+    createElement: () => ({
+      className: '', innerHTML: '', style: {}, setAttribute() {}, addEventListener() {}, contains: () => false,
+      getBoundingClientRect: () => ({ width: 200, height: 120 }), remove() {},
+    }),
+    body: { appendChild: (el) => (appended = el) },
+  };
+  try {
+    const menu = new ComponentContextMenu();
+    const at = (x, y, touch) => {
+      menu.show(x, y, null, {}, { hidden: false, onToggle() {} }, false, touch);
+      return [appended.style.left, appended.style.top];
+    };
+    assert.deepEqual(at(200, 400, true), ['100px', '252px']);
+    assert.deepEqual(at(200, 60, true), ['100px', '96px']);
+    assert.deepEqual(at(10, 400, true), ['8px', '252px']);
+    assert.deepEqual(at(150, 400, false), ['150px', '400px']);
+    assert.deepEqual(at(390, 790, false), ['192px', '672px']);
+    menu.hide();
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+  }
+});
+
+test('the menu says when the reader has closed it, by a command or otherwise, but not when taken away', () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  let click = null;
+  globalThis.window = {
+    innerWidth: 400,
+    innerHeight: 800,
+    getSelection: () => ({ removeAllRanges() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  globalThis.document = {
+    createElement: () => ({
+      className: '', innerHTML: '', style: {}, setAttribute() {}, contains: () => false, remove() {},
+      addEventListener(type, fn) { if (type === 'click') click = fn; },
+      getBoundingClientRect: () => ({ width: 200, height: 120 }),
+    }),
+    body: { appendChild() {} },
+  };
+  try {
+    const menu = new ComponentContextMenu();
+    const seen = [];
+    const handlers = { onHide: () => seen.push('hide'), onClose: () => seen.push('closed') };
+    const open = () => menu.show(10, 10, null, handlers, { hidden: false, onToggle() {} });
+    open();
+    click({ target: { closest: () => ({ dataset: { act: 'hide' } }) } });
+    assert.deepEqual(seen.splice(0), ['hide', 'closed']);
+    open();
+    menu.dismiss();
+    menu.dismiss();
+    assert.deepEqual(seen.splice(0), ['closed']);
+    open();
+    menu.hide();
+    assert.deepEqual(seen, []);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+  }
+});
+
 test('.context-menu CSS disables user selection and touch callout', () => {
   const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
   const match = css.match(/\.context-menu\s*\{([^}]+)\}/);
@@ -145,7 +221,8 @@ test('ComponentContextMenu offers Show or Hide controls, alone when no part is p
     let toggled = 0;
     menu.show(50, 50, null, handlers, { hidden: true, onToggle: () => (toggled += 1) });
     assert.match(appended.innerHTML, /Show controls/);
-    assert.doesNotMatch(appended.innerHTML, /Details|Report an issue/);
+    assert.equal(appended.className, 'context-menu is-pill');
+    assert.doesNotMatch(appended.innerHTML, /Details|Report an issue|Restore all/);
     clickHandler({ target: { closest: () => ({ dataset: { act: 'controls' } }) } });
     assert.equal(toggled, 1);
 
@@ -156,7 +233,28 @@ test('ComponentContextMenu offers Show or Hide controls, alone when no part is p
       handlers,
       { hidden: false, onToggle: noop }
     );
-    assert.match(appended.innerHTML, /Details/);
+    // A part has its name, the report flag and five commands, and nothing that does not apply.
+    const acts = () => [...appended.innerHTML.matchAll(/data-act="([a-z]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(acts(), ['report', 'details', 'hide', 'isolate', 'translucent', 'focus']);
+    assert.match(appended.innerHTML, /Part</);
+    assert.match(appended.innerHTML, />Fade</);
+    assert.doesNotMatch(appended.innerHTML, /Hide controls|Restore all/);
+
+    // Something hidden and the controls away add their row; a faded part offers to be solid.
+    menu.show(
+      50,
+      50,
+      { label: 'Cover', id: 'c', levelLabel: 'subassembly', detail: '4 parts', isTranslucent: true, hasHiddenOrIsolated: true },
+      handlers,
+      { hidden: true, onToggle: noop }
+    );
+    assert.deepEqual(acts().slice(-2), ['restore', 'controls']);
+    assert.match(appended.innerHTML, /Assembly · 4 parts/);
+    assert.match(appended.innerHTML, />Solid</);
+
+    // Over empty space the controls can be hidden.
+    menu.show(50, 50, null, handlers, { hidden: false, onToggle: noop }, true);
+    assert.deepEqual(acts(), ['restore', 'controls']);
     assert.match(appended.innerHTML, /Hide controls/);
     menu.hide();
   } finally {

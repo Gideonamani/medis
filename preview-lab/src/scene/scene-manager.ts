@@ -109,6 +109,7 @@ export class SceneManager {
   /** Draw-call batching, when the `batch` flag is on. */
   private batcher: DrawBatcher | null = null;
   private refinerSuspended = false;
+  private seeThrough = false;
   /** Draw calls of the last scene render (the refiner's output pass is 1 call and must not count). */
   private lastSceneCalls = 0;
   private benchActive = false;
@@ -277,6 +278,16 @@ export class SceneManager {
    */
   setRefinerSuspended(suspended: boolean): void {
     this.refinerSuspended = suspended;
+    this.requestRender();
+  }
+
+  /**
+   * Refining at rest blends in linear light, unlike a moving frame, which turns see-through
+   * surfaces milky once the view stops. It is held off while any are on screen.
+   */
+  setSeeThrough(on: boolean): void {
+    if (on === this.seeThrough) return;
+    this.seeThrough = on;
     this.requestRender();
   }
 
@@ -1053,7 +1064,7 @@ export class SceneManager {
     }
 
     // 5. Refine at rest (flag `still`): once nothing moves, fold in jittered samples, one per frame.
-    if (this.refiner && !this.refinerSuspended && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
+    if (this.refiner && !this.refinerSuspended && !this.seeThrough && !keepGoing && !this.needsRender && !this.refiner.done && this.modelRoot) {
       // Never two full renders in one frame: if this tick already rendered, start on the next one.
       if (!renderedThisTick) {
         this.refiner.step(this.scene, this.activeCamera);

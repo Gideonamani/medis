@@ -169,3 +169,17 @@ test('Explorer makes primary and secondary matches solid independently of select
   visuals.dispose();
   for (const { meshes } of parts.values()) assert.equal(meshes[0].material, paint);
 });
+
+test('it says when see-through surfaces come onto the screen and when they leave', () => {
+  const { visuals } = model();
+  const said = [];
+  visuals.onSeeThrough = (on) => said.push(on);
+  const state = (translucent) => ({ hidden: new Set(), translucent: new Set(translucent), isolated: null });
+  visuals.setVisibilityState(state([]));
+  visuals.setVisibilityState(state(['p1']));
+  visuals.setVisibilityState(state(['p1']));
+  visuals.setVisibilityState(state([]));
+  visuals.setVisualizationMode('xray');
+  visuals.setVisualizationMode('solid');
+  assert.deepEqual(said, [true, false, true, false]);
+});
