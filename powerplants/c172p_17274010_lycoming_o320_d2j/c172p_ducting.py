@@ -191,25 +191,27 @@ def fresh_collar_len(pitch_deg: float = 0.0) -> float:
 
 
 @memo
-def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
-    """Build S2282-2 cold ram-air hose, S1053K20T carb-heat duct, and Fig. 74 cabin-heat SCAT ducts."""
-    parts: list[bd.Solid] = []
-    wall = DU["scat_wall"].value
-
-    # 1. Cold Ram-Air Transition Hose (S2282-2, Fig. 68C-68) from filter pan to carb airbox cold collar
+def _cold_hose_collars() -> tuple[bd.Vector, bd.Vector, bd.Vector, bd.Vector]:
+    """Filter-pan outlet and airbox cold collar for the S2282-2 hose: (filter point, its outward axis, collar point,
+    its outward axis), world mm."""
     filter_pose = H.filter_pose()
-    f_loc, f_dir, f_dia = IND.filter_outlet()
+    f_loc, f_dir, _ = IND.filter_outlet()
     f_world = (filter_pose * bd.Location(tuple(f_loc))).position
     f_tip = (filter_pose * bd.Location(tuple(f_loc + f_dir))).position
     f_n = (f_tip - f_world).normalized()
 
     carb_pt, _ = d2j_eng.carb_inlet()
     airbox_pose = bd.Pos(*carb_pt)
-    c_loc, c_dir, c_dia = IND.airbox_ports()["cold"]
+    c_loc, c_dir, _ = IND.airbox_ports()["cold"]
     c_world = (airbox_pose * bd.Location(tuple(c_loc))).position
     c_n = bd.Vector(*c_dir).normalized()
+    return f_world, f_n, c_world, c_n
 
-    cold_od = DU["cold_hose_od"].value  # 80.4 mm: 76.4 mm ID sleeved over both 76 mm necks
+
+def cold_air_hose_path() -> bd.Wire:
+    """Centreline of the S2282-2 cold ram-air hose, filter pan to airbox, world mm: the hose's sweep path and the
+    induction air cue's."""
+    f_world, f_n, c_world, c_n = _cold_hose_collars()
     sleeve_pan, sleeve_airbox = 13.0, 18.0
     # One straight run between two wide bends (R ~1.2 D). The run passes ~40 mm to starboard of the
     # centreline, under the 0555307-1 forward centre adapter and the 0555259-14 LH front baffle and
@@ -221,7 +223,18 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
         c_world + c_n * 38.0,
         c_world - c_n * sleeve_airbox,
     ]
-    cold_wire = _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
+    return _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
+
+
+def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
+    """Build S2282-2 cold ram-air hose, S1053K20T carb-heat duct, and Fig. 74 cabin-heat SCAT ducts."""
+    parts: list[bd.Solid] = []
+    wall = DU["scat_wall"].value
+
+    # 1. Cold Ram-Air Transition Hose (S2282-2, Fig. 68C-68) from filter pan to carb airbox cold collar
+    f_world, f_n, c_world, c_n = _cold_hose_collars()
+    cold_od = DU["cold_hose_od"].value  # 80.4 mm: 76.4 mm ID sleeved over both 76 mm necks
+    cold_wire = cold_air_hose_path()
     parts.append(tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK))
     # Square S1891-48 clamps over each sleeved neck.
     parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Filter", f_world, -f_n, cold_od))
@@ -229,6 +242,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
 
     # 2. Carburetor Heat Flexible Duct (S1053K20T, Fig. 68C-52) from 0554006-1 No. 3 shroud to airbox hot collar
     _, s_world, s_dir = riser_3_shroud_pose()
+    airbox_pose = bd.Pos(*d2j_eng.carb_inlet()[0])
     h_loc, h_dir, h_dia = IND.airbox_ports()["heat"]
     h_world = (airbox_pose * bd.Location(tuple(h_loc))).position
     h_n = bd.Vector(*h_dir).normalized()

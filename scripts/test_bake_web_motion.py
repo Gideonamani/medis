@@ -224,6 +224,44 @@ def c172p_oil_fixture():
     return bake, lines
 
 
+def c172p_fuel_fixture():
+    """The C172P flow fixture plus fuel and induction envelopes (glTF metres), synthetic CAD centerlines and anchors (mm)."""
+    g = lambda x, y, z: (x / 1000, z / 1000, -y / 1000)  # world mm to glTF metres
+    entries = [
+        ("Plumbing__0756005-8_Firewall_Fuel_Strainer", "harness_tubing", g(-746.5, -118, -364), (.054, .12, .062)),
+        ("Plumbing__S2495-8-0184_Fuel_Strainer_to_Carb_Hose", "harness_tubing", g(-579, -105, -383), (.24, .13, .12)),
+        ("Ducting__S2282-2_Cold_Ram_Air_Hose", "induction", g(-168, -17, -384), (.27, .12, .08)),
+        ("Induction__C294510-0301_filter_element_frame", "induction", g(27, 0, -334), (.09, .12, .16)),
+        ("Induction__0552164-4_formed_housing_and_collars", "induction", g(-405, 0, -440), (.2, .07, .12)),
+        ("10-5217_float_chamber", "induction", g(-401, -56, -349), (.05, .04, .04)),
+        ("10-5217_updraft_air_body", "induction", g(-405, 0, -340), (.1, .09, .09)),
+        ("10-5217_fuel_inlet_fitting", "induction", g(-446, -45, -338), (.02, .012, .012)),
+        ("LW-10828_Oil_sump_casting", "crankcase", g(-433, 0, -227), (.36, .16, .30)),
+        ("Battery__0935_Battery_Manifold_Hold_Down_Cover", "accessories", g(-700, 200, 100), (.05, .05, .05)),
+    ]
+    anchors = {"strainer_inlet": (-790.5, -118.0, -318.0), "strainer_bowl": (-746.5, -118.0, -368.0),
+               "carb_bottom": (-405.0, 0.0, -386.2), "carb_top": (-405.0, 0.0, -293.2),
+               "carb_fuel_inlet": (-451.0, -45.0, -338.2), "airbox_cold_collar": (-288.0, 0.0, -443.2)}
+    f = wsf.fillet_polyline
+    lines = {
+        "fuel_hose": f([(-699.5, -118.0, -318.0), (-668.0, -165.0, -448.0), (-482.0, -45.0, -338.2),
+                        (-458.5, -45.0, -338.2)], 22.0),
+        "cold_air_hose": f([(-43.4, 0.0, -322.7), (-165.6, -41.6, -390.1), (-306.0, 0.0, -443.2)], 60.0),
+    }
+    for cyl, x, side in ((1, -348.0, -1), (2, -348.0, 1), (3, -462.0, -1), (4, -462.0, 1)):
+        out = (x, side * 200.5, -208.0)
+        anchors[f"sump_outlet_{cyl}"] = out
+        anchors[f"intake_port_out_{cyl}"] = (0.0, 0.0, -1.0)
+        port = (x + 120.0, side * 280.6, -84.9)
+        lines[f"induction_pipe_{cyl}"] = f([(x, side * 210.5, -208.0), (x, side * 284.0, -208.0),
+                                            (port[0], port[1], port[2] - 72.0), port], 30.0)
+        entries.append((f"D2J_induction_pipe_cyl_{cyl}", "induction", g(x + 60, side * 257, -158), (.04, .1, .1)))
+        entries.append((f"69603_intake_hose_cyl_{cyl}", "induction", g(x, side * 210, -208), (.06, .06, .046)))
+        entries.append((f"Cylinder_{cyl}__intake_valve_17A23938", "cylinders", g(x + 135, side * 300, -6),
+                        (.01, .09, .01)))
+    return c172p_flow_fixture(entries), lines, anchors
+
+
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
@@ -352,6 +390,46 @@ class TestWebSystemFlows(unittest.TestCase):
         lines.pop("oil_drainback_3")
         with self.assertRaisesRegex(ValueError, "oil_drainback_3"):
             wsf.c172p_oil_routes(bake, lines)
+
+    def test_c172p_fuel_flow_follows_the_hoses_into_the_valves(self):
+        bake, lines, anchors = c172p_fuel_fixture()
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_fuel_routes(appended, lines, anchors)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "fuel-flow"])
+        spec = builder.systems[0]
+        self.assertEqual(spec["systemId"], "fuel_metering")
+        labels = [r["label"] for r in flow["routes"]]
+        for label in ("Firewall fuel strainer", "Fuel hose to the carburetor", "Float chamber and main jet",
+                      "Ram air through the filter", "Cold air hose to the airbox", "Airbox to the venturi",
+                      "Venturi, throttle valve and sump riser"):
+            self.assertIn(label, labels)
+        self.assertEqual(sum(label.startswith("Mixture to cylinder") for label in labels), 4)
+        self.assertTrue(all(wsf.max_turn_deg(c) <= 18 for k, c in builder._recorded_curves.items()
+                            if k.startswith("fuel-flow:")))
+        hose = builder._recorded_curves["fuel-flow:Fuel hose to the carburetor"]
+        self.assertEqual(hose, [wsf.mm_to_gltf(p) for p in lines["fuel_hose"]])
+        # Each mixture cue runs along its intake pipe point for point and ends at the valve head (lower end).
+        mix = builder._recorded_curves["fuel-flow:Mixture to cylinder 2"]
+        pipe = [wsf.mm_to_gltf(p) for p in lines["induction_pipe_2"]]
+        self.assertTrue(all(p in mix for p in pipe[1:]))
+        self.assertAlmostEqual(mix[-1][1], -.006 - .045, places=4)
+        self.assertIn("Plumbing__S2495-8-0184_Fuel_Strainer_to_Carb_Hose", spec["revealGhostIds"])
+        self.assertIn("LW-10828_Oil_sump_casting", spec["revealGhostIds"])
+        self.assertNotIn("Battery__0935_Battery_Manifold_Hold_Down_Cover", spec["componentIds"])
+
+    def test_c172p_fuel_flow_rejects_missing_hardware(self):
+        bake, lines, anchors = c172p_fuel_fixture()
+        bake.names.pop("10-5217_float_chamber")
+        with self.assertRaisesRegex(ValueError, "float chamber"):
+            wsf.c172p_fuel_routes(bake, lines, anchors)
+        bake, lines, anchors = c172p_fuel_fixture()
+        lines.pop("induction_pipe_4")
+        with self.assertRaisesRegex(ValueError, "induction_pipe_4"):
+            wsf.c172p_fuel_routes(bake, lines, anchors)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)

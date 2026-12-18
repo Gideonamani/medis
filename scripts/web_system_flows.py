@@ -49,6 +49,7 @@ FLUID_STYLES = {
     "oil_ribbon": ([1.00, 0.60, 0.06, 0.34], True),
     "oil_pulse": ([1.00, 0.72, 0.12, 0.96], True),
     "oil_pool": ([0.95, 0.56, 0.04, 0.36], True),
+    "fuel_pool": ([0.10, 0.82, 0.40, 0.34], True),
     "voltage_ribbon": ([0.30, 0.64, 1.00, 0.32], True),
     "voltage_pulse": ([0.45, 0.78, 1.00, 0.96], True),
     "spark": ([1.00, 0.96, 0.45, 0.98], True),
@@ -1907,5 +1908,141 @@ def c172p_oil_routes(bake, centerlines_mm):
              "note": "Galleries along the camshaft feed the hydraulic tappets; oil rises through the hollow pushrods to the rockers. Drillings to the crankshaft bearings are not modelled."},
             {"progress": 82, "label": "Rocker drainback to the sump",
              "note": "Oil collects in each rocker box and runs back by gravity through the MS20823-6D elbow and its drain tube to the sump."},
+        ],
+    }
+
+
+def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
+    """C172P gravity-fed carburetted fuel and induction: CAD-sampled hoses and intake pipes, illustrative internals.
+
+    `centerlines_mm` is `c172p_flow_centerlines.fuel_flow_centerlines()` and `anchors_mm` is `fuel_flow_anchors()`.
+    The fuel hose, the cold ram-air hose and the four intake pipes follow their sweep paths. The strainer bowl, the
+    airbox, the carburetor passages (float bowl, main jet, venturi), the sump induction riser and the head ports are
+    illustrative positions between the modelled parts. Missing hardware fails the bake.
+    """
+    names = bake.names
+    gl = mm_to_gltf
+    system = "Fuel flow"
+    _one(names, lambda n: n.endswith("0756005-8_Firewall_Fuel_Strainer"), "0756005-8 strainer", system)
+    _one(names, lambda n: n.endswith("S2495-8-0184_Fuel_Strainer_to_Carb_Hose"), "S2495-8-0184 fuel hose", system)
+    _one(names, lambda n: n.endswith("S2282-2_Cold_Ram_Air_Hose"), "S2282-2 cold air hose", system)
+    bowl = _one(names, lambda n: n == "10-5217_float_chamber", "MA-4SPA float chamber", system)
+    _one(names, lambda n: n == "10-5217_updraft_air_body", "MA-4SPA air body", system)
+    media = _one(names, lambda n: n.endswith("C294510-0301_filter_element_frame"), "C294510-0301 filter", system)
+    valves = {}
+    for cyl in (1, 2, 3, 4):
+        _one(names, lambda n, c=cyl: n == f"D2J_induction_pipe_cyl_{c}", f"cylinder {cyl} intake pipe", system)
+        _one(names, lambda n, c=cyl: n == f"69603_intake_hose_cyl_{c}", f"cylinder {cyl} 69603 hose", system)
+        valves[cyl] = _one(names, lambda n, c=cyl: n == f"Cylinder_{c}__intake_valve_17A23938",
+                           f"cylinder {cyl} intake valve", system)
+    required = {"fuel_hose", "cold_air_hose", *(f"induction_pipe_{n}" for n in range(1, 5))}
+    if not required <= set(centerlines_mm):
+        raise ValueError(f"Fuel flow requires CAD centerlines {sorted(required - set(centerlines_mm))}")
+    need = {"strainer_inlet", "strainer_bowl", "carb_bottom", "carb_top", "carb_fuel_inlet",
+            *(f"sump_outlet_{n}" for n in range(1, 5)), *(f"intake_port_out_{n}" for n in range(1, 5))}
+    if not need <= set(anchors_mm):
+        raise ValueError(f"Fuel flow requires anchors {sorted(need - set(anchors_mm))}")
+
+    def world(p):  # glTF point back to engine world mm
+        return (p[0] * 1000.0, -p[2] * 1000.0, p[1] * 1000.0)
+
+    def route(label, pts_mm, kind, radius_mm=12.0, **kw):
+        curve = [gl(p) for p in fillet_polyline(pts_mm, radius_mm)]
+        return {"label": label, "points": curve, "pulse": f"{kind}_pulse", "ribbon": f"{kind}_ribbon", **kw}
+
+    def cad(label, key, kind, **kw):
+        return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": f"{kind}_pulse",
+                "ribbon": f"{kind}_ribbon", **kw}
+
+    a = anchors_mm
+    hose = centerlines_mm["fuel_hose"]
+    cold = centerlines_mm["cold_air_hose"]
+    venturi = (a["carb_bottom"][0], 0.0, a["carb_bottom"][2] + 32.0)  # narrowest section of the venturi loft
+    routes = []
+    # 1. Fuel: through the firewall into the strainer top, down into the bowl, up the standpipe and out.
+    si, sb, h0 = a["strainer_inlet"], a["strainer_bowl"], hose[0]
+    routes.append(route("Firewall fuel strainer", [
+        si, (si[0] + 26, si[1], si[2]), (sb[0] - 6, sb[1], sb[2]), (sb[0] + 6, sb[1], sb[2]),
+        (sb[0] + 12, sb[1], h0[2]), h0], "fuel", 8.0, radius=0.0030))
+    routes.append(cad("Fuel hose to the carburetor", "fuel_hose", "fuel", radius=0.0036))
+    # 2. Carburetor fuel side: inlet fitting, float chamber, main jet and the discharge nozzle in the venturi.
+    fb = world(bake.center(bowl))
+    h1, fi = hose[-1], a["carb_fuel_inlet"]
+    routes.append(route("Float chamber and main jet", [
+        h1, (fi[0] + 12, fi[1], fi[2]), (fb[0] - 8, fb[1], fb[2]), (fb[0], fb[1], fb[2] - 18),
+        (venturi[0], fb[1] * 0.5, fb[2] - 18), (venturi[0], -6.0, venturi[2]), venturi], "fuel", 8.0,
+        radius=0.0030, size=0.0062))
+    # 3. Air: ram air through the nose filter, the S2282-2 hose, the airbox and up into the venturi.
+    fm = world(bake.center(media))
+    routes.append(route("Ram air through the filter", [(fm[0] + 60, fm[1], fm[2]), fm, cold[0]], "air", 30.0,
+                        radius=0.0060, size=0.0095))
+    routes.append(cad("Cold air hose to the airbox", "cold_air_hose", "air", radius=0.0060, size=0.0095))
+    cb = a["carb_bottom"]
+    routes.append(route("Airbox to the venturi", [cold[-1], (cb[0], cb[1], cold[-1][2]), cb,
+                                                   (venturi[0], 0.0, venturi[2] - 4)], "air", 30.0,
+                        radius=0.0055, size=0.0090))
+    # 4. Mixture: up past the throttle valve into the sump riser, then out to each 78914 connection.
+    ct = a["carb_top"]
+    split = (ct[0], 0.0, ct[2] + 42.0)
+    routes.append(route("Venturi, throttle valve and sump riser", [venturi, ct, split], "fuel",
+                        radius=0.0050, size=0.0085))
+    for cyl in (1, 2, 3, 4):
+        out = a[f"sump_outlet_{cyl}"]
+        side = 1.0 if out[1] > 0 else -1.0
+        branch = fillet_polyline([split, (out[0], side * 45.0, split[2] + 18.0), (out[0], side * 150.0, out[2]),
+                                  out], 25.0)
+        pipe = list(centerlines_mm[f"induction_pipe_{cyl}"])
+        lo, hi = mesh_axis_ends(bake, valves[cyl])
+        head = world(lo if lo[1] < hi[1] else hi)  # the valve head is the lower end of the valve
+        up = tuple(-c for c in a[f"intake_port_out_{cyl}"])
+        end = pipe[-1]
+        port = fillet_polyline([end, _add(end, _scale(up, 25.0)), head], 12.0)
+        pts = branch + [tuple(p) for p in pipe[1:]] + port[1:]
+        routes.append({"label": f"Mixture to cylinder {cyl}", "points": [gl(p) for p in pts], "pulse": "fuel_pulse",
+                       "ribbon": "fuel_ribbon", "radius": 0.0042, "size": 0.0075})
+
+    # Fuel standing in the float chamber (lower half of the bowl, illustrative level).
+    bb = bake.bbox(bowl)
+    dims = ((bb.hi[0] - bb.lo[0]) * 0.8, (bb.hi[1] - bb.lo[1]) * 0.45, (bb.hi[2] - bb.lo[2]) * 0.8)
+    pool = ((bb.lo[0] + bb.hi[0]) / 2, bb.lo[1] + dims[1] / 2 + 0.002, (bb.lo[2] + bb.hi[2]) / 2)
+
+    def fuel_part(n):
+        return ("10-5217" in n or "Fuel_Strainer" in n or "Strainer_" in n or "AN818-8_Fuel" in n
+                or "0500118-95" in n or n.startswith("Induction__") or "Cold_Ram_Air" in n or "Cold_Hose_Clamp" in n
+                or "Carb_Heat" in n or "D2J_induction_pipe" in n or "69603_intake_hose" in n
+                or "LW-15592_intake_clamp" in n or "73346_intake" in n or "intake_port_gasket" in n
+                or "intake_valve" in n or "66224_Carburetor_gasket" in n or "31C-15_Carb_stud" in n
+                or "LW-10828_Oil_sump_casting" in n)
+    associated = [n for n in names if fuel_part(n)]
+    reveal_tags = ("LW-10828_Oil_sump_casting", "10-5217_updraft_air_body", "10-5217_float_chamber",
+                   "Induction__0552164-4_formed_housing_and_collars", "Induction__0552164-4_carb_mount_flange",
+                   "Induction__C294510-0301", "Induction__0552163", "D2J_induction_pipe", "69603_intake_hose",
+                   "S2495-8-0184_Fuel_Strainer_to_Carb_Hose", "S2282-2_Cold_Ram_Air_Hose",
+                   "0756005-8_Firewall_Fuel_Strainer")
+    reveal = [n for n in associated if any(tag in n for tag in reveal_tags)]
+    return {
+        "clip": "fuel-flow",
+        "label": "Fuel and induction (carburetor)",
+        "routes": routes,
+        "pools": [("Float chamber fuel", "fuel_pool", pool, dims)],
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {"fuel": "#22c55e", "air": "#38bdf8", "float_chamber_fuel": "#16a34a"},
+        "description": ("Gravity-fed fuel from the firewall strainer on its -8 hose to the MA-4SPA carburetor, ram "
+                        "air through the nose filter and cold air hose, and the fuel-air mixture through the sump "
+                        "induction riser and the four intake pipes to the intake valves. Hoses and pipes follow their "
+                        "CAD paths; the strainer, carburetor, airbox, riser and port passages are illustrative. The "
+                        "tanks, selector and shutoff valve are aft of the firewall and not modelled."),
+        "stages": [
+            {"progress": 0, "label": "Firewall strainer",
+             "note": "Fuel from the wing tanks reaches the firewall by gravity and passes through the 0756005-8 strainer bowl to the S2495-8-0184 hose."},
+            {"progress": 20, "label": "Ram air and filter",
+             "note": "Ram air enters at the nose, passes the induction filter and runs down the S2282-2 hose to the carburetor airbox."},
+            {"progress": 40, "label": "Float chamber and venturi",
+             "note": "Fuel fills the MA-4SPA float chamber. Air speeding through the venturi draws fuel from the main nozzle; the throttle valve sets how much mixture passes."},
+            {"progress": 62, "label": "Sump induction riser",
+             "note": "The mixture rises through the riser cast into the LW-10828 oil sump and divides four ways (the internal passage is illustrative)."},
+            {"progress": 82, "label": "Intake pipes to the valves",
+             "note": "The 69603 hoses and 74084 pipes carry the mixture up to each head; it enters the cylinder when the intake valve opens."},
         ],
     }

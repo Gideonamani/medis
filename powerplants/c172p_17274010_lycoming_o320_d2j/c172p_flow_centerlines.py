@@ -101,4 +101,58 @@ def oil_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     return out
 
 
-__all__ = ["oil_flow_centerlines", "sample_path"]
+@cache
+def fuel_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Fuel and induction conduits in flow order.
+
+    Keys: `fuel_hose` (S2495-8-0184, 0756005-8 strainer outlet to the MA-4SPA fuel inlet), `cold_air_hose`
+    (S2282-2, filter pan to the airbox cold collar) and `induction_pipe_{n}` (74084 pipe, sump coupling to the
+    cylinder head intake port).
+    """
+    from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import induction_pipe_path
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import cold_air_hose_path
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import fuel_hose_path
+
+    out = {"fuel_hose": sample_path(fuel_hose_path()), "cold_air_hose": sample_path(cold_air_hose_path())}
+    for n in (1, 2, 3, 4):
+        out[f"induction_pipe_{n}"] = sample_path(induction_pipe_path(n))
+    return out
+
+
+@cache
+def fuel_flow_anchors() -> dict[str, tuple[float, float, float]]:
+    """Fixed points the illustrative fuel and induction cues run between, engine world mm.
+
+    `strainer_inlet` (firewall face at the strainer top body), `strainer_bowl` (bowl centre), `carb_bottom` (MA-4SPA
+    lower flange centre, where airbox air enters), `carb_top` (upper flange centre, under the sump carb pad),
+    `carb_fuel_inlet` (inlet fitting port), `airbox_cold_collar` and, per cylinder, `sump_outlet_{n}` (78914 intake
+    connection end) and `intake_port_out_{n}` (head port, unit vector pointing out of the head).
+    """
+    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
+    from engines.lycoming_o320_d2j import interfaces as I
+    from engines.lycoming_o320_d2j.subassemblies import carburetor_ma4spa as CARB
+    from engines.lycoming_o320_d2j.subassemblies.oil_sump_lw10828 import induction_outlet
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import _cold_hose_collars
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import FIREWALL_FWD_X, PL
+
+    def t(v):
+        return tuple(round(float(c), 4) for c in v)
+
+    yc, zc = PL["strainer_center_y"].value, PL["strainer_center_z"].value
+    out = {
+        "strainer_inlet": (FIREWALL_FWD_X, yc, zc + 34.0),
+        "strainer_bowl": (FIREWALL_FWD_X + 44.0, yc, zc - 16.0),
+        "carb_bottom": t(CARB.carb_inlet()[0]),
+        "carb_top": (CARB.CARB_PAD_X, 0.0, CARB.CARB_TOP_Z),
+        "carb_fuel_inlet": t(CARB.carb_fuel_inlet()[0]),
+        "airbox_cold_collar": t(_cold_hose_collars()[2]),
+    }
+    for n, station in I.CYLINDERS.items():
+        out[f"sump_outlet_{n}"] = t(induction_outlet((n - 1) // 2, station.bank_sign))
+        _, outward = _connector(station, cylinder_assembly.intake_connector())
+        out[f"intake_port_out_{n}"] = t(outward.normalized())
+    return out
+
+
+__all__ = ["fuel_flow_anchors", "fuel_flow_centerlines", "oil_flow_centerlines", "sample_path"]
