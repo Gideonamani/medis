@@ -1,4 +1,5 @@
 import { icons } from './icons.ts';
+import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
 
 export interface Sheet {
   body: HTMLElement;
@@ -42,7 +43,32 @@ export function openSheet(title: string, onClose?: () => void): Sheet {
   document.addEventListener('keydown', onKeyDown);
   window.addEventListener('hashchange', close);
 
+  // On an upright phone the handle changes the sheet's height; a tap opens it tall or back again.
+  const sheet = backdrop.querySelector<HTMLElement>('.sheet')!;
+  const handle = backdrop.querySelector<HTMLElement>('.sheet-handle')!;
+  const upright = window.matchMedia('(orientation: portrait) and (max-width: 820px)');
+  // A sheet grows only as far as its content: past that it would be empty space.
+  const limits = phoneLimits(96);
+  const resize = new ResizeDrag(sheet, { ...limits, max: () => Math.min(limits.max(), sheet.scrollHeight) });
+  let dragging = false;
+  handle.addEventListener('pointerdown', (event) => {
+    if (!upright.matches) return;
+    dragging = true;
+    resize.begin(event);
+    capturePointer(handle, event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (dragging) resize.move(event);
+  });
+  const stop = (event: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    resize.finish(event);
+  };
+  handle.addEventListener('pointerup', stop);
+  handle.addEventListener('pointercancel', stop);
+
   document.body.appendChild(backdrop);
-  backdrop.querySelector<HTMLElement>('.sheet')!.focus();
+  sheet.focus();
   return { body: backdrop.querySelector<HTMLElement>('[data-sheet-body]')!, close };
 }

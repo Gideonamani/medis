@@ -131,7 +131,11 @@ export function renderMotionList(
         <h2>Motions</h2>
         <button class="icon-link" data-act="motions" aria-label="Close the motions list">${icons.close(20)}</button>
       </div>
-      <div class="v-panel-scroll">${motionListMarkup(groups, stages)}</div>
+      <div class="v-segmented v-order-switch" role="group" aria-label="Order of the motions">
+        <button data-act="order-mode" data-id="standard">Standard</button>
+        <button data-act="order-mode" data-id="mine">My order</button>
+      </div>
+      <div class="v-panel-scroll" data-motion-body>${motionListMarkup(groups, stages)}</div>
       <div class="v-motion-opens">
         <span>Opens to</span>
         <div class="v-segmented" role="group" aria-label="The Motions button opens to">

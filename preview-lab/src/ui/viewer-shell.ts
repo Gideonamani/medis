@@ -57,6 +57,8 @@ import {
   tapTogglesControls,
   motionsOpenTo,
   setMotionsOpenTo,
+  motionOrderChoice,
+  setMotionOrderChoice,
   type MotionsOpenTo,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
@@ -68,10 +70,15 @@ import {
   selectionLevelLabels,
   visibilityLabel,
 } from './viewer-helpers.ts';
-import { clipProgress, clipTime, groupMotions, motionsFor, renderMotionList, type Motion } from './motions.ts';
+import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
 import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
+import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
 import { layerAfter, teardownStep, teardownWords } from './teardown.ts';
+import {
+  STANDARD_ORDER, fullOrder, moveRole, orderEditorMarkup, orderMotions, startOwnOrder, toggleSkipped,
+  type MotionOrderChoice,
+} from './motion-order.ts';
 import { SYSTEM_TAXONOMY } from '../selection/system-taxonomy.ts';
 import { MARKER_DESCRIPTION, markerMarkup, viewBasis } from './orientation-marker.ts';
 import {
@@ -189,6 +196,11 @@ export class ViewerShell {
   private viewsOpen = false;
   private playerMode: PlayerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
   private lastMotionRole: string | null = null;
+  private motionChoice: MotionOrderChoice | null = null;
+  /** The heights a phone's lists were dragged to, a kind of list at a time. */
+  private readonly sheetHeights = new Map<string, number>();
+  private sheetDrag: { resize: ResizeDrag; kind: string } | null = null;
+  private drag: { row: HTMLElement; list: HTMLElement; grip: HTMLElement; id: number } | null = null;
   private backLayers: BackLayers | null = null;
   private sheetWatcher: MutationObserver | null = null;
   private swipeStart: { x: number; y: number } | null = null;
@@ -1110,8 +1122,30 @@ export class ViewerShell {
   }
 
   /** The motions in the order the list shows them and the arrows follow. */
-  private motionOrder(): Motion[] {
+  private standardMotions(): Motion[] {
     return groupMotions(this.motions, this.flowSystems).flatMap((group) => group.motions);
+  }
+
+  private orderChoice(): MotionOrderChoice {
+    this.motionChoice ??= motionOrderChoice(this.entry.id);
+    return this.motionChoice;
+  }
+
+  private saveOrderChoice(choice: MotionOrderChoice): void {
+    this.motionChoice = choice;
+    setMotionOrderChoice(this.entry.id, choice);
+    this.syncChrome();
+  }
+
+  private motionOrder(): Motion[] {
+    return orderMotions(this.standardMotions(), this.orderChoice()).played;
+  }
+
+  /** From a drop or a key: the played rows' new order, with the skipped ones after. */
+  private reorderMotions(role: string, to: number): void {
+    const { played, skipped } = orderMotions(this.standardMotions(), this.orderChoice());
+    const order = moveRole(fullOrder(played, skipped), role, to);
+    this.saveOrderChoice({ ...this.orderChoice(), mine: true, order });
   }
 
   private activeMotion(): Motion | undefined {
@@ -1177,9 +1211,11 @@ export class ViewerShell {
 
   private stepMotion(direction: 1 | -1): void {
     const order = this.motionOrder();
+    if (!order.length) return;
     const at = order.indexOf(this.activeMotion()!);
-    if (at < 0) return;
-    this.selectMotion(order[(at + direction + order.length) % order.length].role, this.activeClipPlaying);
+    // A motion the reader has skipped is not in their order: the arrows start from its end.
+    const next = at < 0 ? (direction > 0 ? 0 : order.length - 1) : (at + direction + order.length) % order.length;
+    this.selectMotion(order[next].role, this.activeClipPlaying);
   }
 
   private stepStage(direction: 1 | -1): void {
@@ -1296,6 +1332,17 @@ export class ViewerShell {
       case 'motions-tab':
         this.closeFeatures();
         this.openMotionsTab();
+        break;
+      case 'order-mode':
+        this.saveOrderChoice(id === 'mine'
+          ? startOwnOrder(this.standardMotions(), this.orderChoice())
+          : { ...this.orderChoice(), mine: false });
+        break;
+      case 'order-skip':
+        this.saveOrderChoice(toggleSkipped(startOwnOrder(this.standardMotions(), this.orderChoice()), id));
+        break;
+      case 'order-reset':
+        this.saveOrderChoice({ ...STANDARD_ORDER, mine: true, order: this.standardMotions().map((m) => m.role) });
         break;
       case 'opens-to':
         setMotionsOpenTo(id as MotionsOpenTo);
@@ -1494,12 +1541,83 @@ export class ViewerShell {
     });
     this.root.addEventListener('pointerdown', (event) => {
       const target = event.target as HTMLElement;
+      // The flat handle at the top of a phone's list: drag it to change the list's height.
+      const bottom = this.root.querySelector<HTMLElement>('[data-bottom]');
+      const sheet = target.closest<HTMLElement>('.v-bottom > .v-panel');
+      const kind = bottom?.dataset.panel ?? '';
+      if (sheet && this.upright() && ['parts', 'motions', 'features'].includes(kind)
+          && !target.closest('button, input, a, label')
+          && event.clientY - sheet.getBoundingClientRect().top < 24) {
+        const resize = new ResizeDrag(sheet, phoneLimits());
+        resize.begin(event);
+        this.sheetDrag = { resize, kind };
+        capturePointer(sheet, event.pointerId);
+        event.preventDefault();
+        return;
+      }
+      const grip = target.closest<HTMLElement>('[data-grip]');
+      if (grip) {
+        const row = grip.closest<HTMLElement>('.v-order-row')!;
+        this.drag = { row, list: row.parentElement!, grip, id: event.pointerId };
+        capturePointer(grip, event.pointerId);
+        row.classList.add('is-dragging');
+        event.preventDefault();
+        return;
+      }
       this.swipeStart = event.pointerType !== 'mouse' && target.closest('[data-player]') && !target.closest('input')
         ? { x: event.clientX, y: event.clientY }
         : null;
     });
-    this.root.addEventListener('pointerup', (event) => this.endSwipe(event.clientX, event.clientY));
-    this.root.addEventListener('pointercancel', () => { this.swipeStart = null; });
+    this.root.addEventListener('pointermove', (event) => {
+      if (this.sheetDrag) {
+        this.sheetDrag.resize.move(event);
+        return;
+      }
+      const drag = this.drag;
+      if (!drag || event.pointerId !== drag.id) return;
+      // The row follows the pointer through its list: before the first row whose middle is below it.
+      const rows = [...drag.list.children].filter((r) => r !== drag.row) as HTMLElement[];
+      const before = rows.find((r) => {
+        const box = r.getBoundingClientRect();
+        return event.clientY < box.top + box.height / 2;
+      });
+      if (before) drag.list.insertBefore(drag.row, before);
+      else drag.list.appendChild(drag.row);
+    });
+    const dropRow = () => {
+      const drag = this.drag;
+      if (!drag) return;
+      this.drag = null;
+      drag.row.classList.remove('is-dragging');
+      const role = drag.row.dataset.role!;
+      const list = [...drag.list.children].map((r) => (r as HTMLElement).dataset.role!);
+      // Rows dropped among the played ones are played; the skipped list keeps its own order.
+      if (drag.list.dataset.orderList === 'played') this.reorderMotions(role, list.indexOf(role));
+      else this.syncChrome();
+    };
+    const dropSheet = (event: PointerEvent) => {
+      const drag = this.sheetDrag;
+      if (!drag) return;
+      this.sheetDrag = null;
+      const height = drag.resize.finish(event);
+      if (height === null) this.sheetHeights.delete(drag.kind);
+      else this.sheetHeights.set(drag.kind, height);
+    };
+    this.root.addEventListener('pointerup', (event) => {
+      if (this.sheetDrag) return dropSheet(event);
+      if (this.drag) return dropRow();
+      this.endSwipe(event.clientX, event.clientY);
+    });
+    this.root.addEventListener('pointercancel', (event) => { this.swipeStart = null; dropSheet(event); dropRow(); });
+    this.root.addEventListener('keydown', (event) => {
+      const grip = (event.target as HTMLElement).closest<HTMLElement>('[data-grip]');
+      if (!grip || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+      event.preventDefault();
+      const row = grip.closest<HTMLElement>('.v-order-row')!;
+      if (row.parentElement?.dataset.orderList !== 'played') return;
+      const at = [...row.parentElement.children].indexOf(row);
+      this.reorderMotions(row.dataset.role!, at + (event.key === 'ArrowDown' ? 1 : -1));
+    });
     this.root.addEventListener('input', (event) => {
       const input = event.target as HTMLInputElement;
       if (input.matches('[data-scrub]')) {
@@ -1829,6 +1947,12 @@ export class ViewerShell {
     }
     if (!panel) return;
     this.renderPanel(bottom, panel);
+    const saved = this.sheetHeights.get(panel);
+    const sheet = bottom.querySelector<HTMLElement>('.v-panel');
+    if (saved && sheet && this.upright()) {
+      sheet.style.height = `${saved}px`;
+      sheet.style.maxHeight = 'none';
+    }
     if (over) this.floatPanel(bottom, dockHeight);
   }
 
@@ -1866,6 +1990,21 @@ export class ViewerShell {
   private renderMotions(container: HTMLElement): void {
     const stages = new Map([...this.flowMeta].map(([clip, meta]) => [clip, meta.stages.length]));
     renderMotionList(container, groupMotions(this.motions, this.flowSystems), stages);
+    // The groups are drawn once; the reader's own order is an editor drawn again as it changes.
+    const body = container.querySelector<HTMLElement>('[data-motion-body]')!;
+    const choice = this.orderChoice();
+    const { played, skipped } = orderMotions(this.standardMotions(), choice);
+    const markup = choice.mine
+      ? orderEditorMarkup(played, skipped)
+      : motionListMarkup(groupMotions(this.motions, this.flowSystems), stages);
+    if (this.drag || body.dataset.drawn === markup) return;
+    body.dataset.drawn = markup;
+    const focused = document.activeElement instanceof HTMLElement && body.contains(document.activeElement)
+      ? document.activeElement : null;
+    const again = focused?.dataset.grip ? `[data-role="${focused.closest('li')?.dataset.role}"] [data-grip]`
+      : focused?.dataset.act === 'order-skip' ? `[data-act="order-skip"][data-id="${focused.dataset.id}"]` : null;
+    body.innerHTML = markup;
+    if (again) body.querySelector<HTMLElement>(again)?.focus();
   }
 
   private renderPlayerSheet(container: HTMLElement): void {
@@ -1921,6 +2060,9 @@ export class ViewerShell {
       this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
     const active = this.activeMotion();
     for (const motion of this.motions) press(`[data-act="motion"][data-id="${motion.role}"]`, motion === active);
+    for (const mode of ['standard', 'mine']) {
+      press(`[data-act="order-mode"][data-id="${mode}"]`, this.orderChoice().mine === (mode === 'mine'));
+    }
     for (const choice of ['list', 'detail', 'row']) {
       press(`[data-act="opens-to"][data-id="${choice}"]`, motionsOpenTo() === choice);
     }

@@ -821,6 +821,31 @@
   background: var(--surface-elevated);
 }
 
+/* Long lists and sheets show a slim scroll bar, so it is plain there is more to see. */
+.v-panel-scroll::-webkit-scrollbar,
+.sheet::-webkit-scrollbar {
+  width: 6px;
+}
+
+.v-panel-scroll::-webkit-scrollbar-track,
+.sheet::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.v-panel-scroll::-webkit-scrollbar-thumb,
+.sheet::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .v-panel-scroll,
+  .sheet {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
 /* Panels replace the dock on phones, so the model stays visible and usable above them. */
 .v-panel {
   display: flex;
@@ -947,6 +972,110 @@
   flex: none;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+/* The reader's own order: rows to drag by the grip and untick to skip. */
+.v-order-switch {
+  flex: none;
+  margin-bottom: 4px;
+}
+
+.v-order-hint {
+  margin: 6px 0 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-order-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v-order-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch-min);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+}
+
+.v-order-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+  box-shadow: var(--shadow-md);
+}
+
+.v-order-grip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: var(--touch-min);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.v-order-index {
+  flex: none;
+  width: 18px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.v-order-name {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+  text-align: left;
+}
+
+.v-order-row.is-skipped .v-order-name {
+  color: var(--text-muted);
+}
+
+.v-order-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--action-on);
+}
+
+.v-order-check[aria-checked='true'] {
+  border-color: var(--action-fill);
+  background: var(--action-fill);
+}
+
+.v-order-skipped {
+  margin: 12px 0 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.v-order-reset {
+  display: block;
+  margin: 12px auto 4px;
+  color: var(--accent-text);
 }
 
 .v-motion-opens {

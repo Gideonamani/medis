@@ -42,7 +42,8 @@ export function stageAt(stages: readonly Stage[], progress: number): number {
 }
 
 export function playerSubtitle(position: number, total: number, stage: number, stages: number): string {
-  const place = `${position} of ${total}`;
+  // A motion the reader has left out of their order has no place in it.
+  const place = position < 1 ? 'Not in your order' : `${position} of ${total}`;
   return stages ? `${place} · stage ${stage + 1} of ${stages}` : place;
 }
 
@@ -191,7 +192,7 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
   setText(element, '[data-player-sub]', playerSubtitle(state.position, state.total, stage, count));
   setText(element, '[data-stage-count]', state.sheet
     ? inStage.replace(/^s/, 'S')
-    : count ? `${state.name} · ${inStage}` : `${state.position} of ${state.total}`);
+    : count ? `${state.name} · ${inStage}` : playerSubtitle(state.position, state.total, -1, 0));
   for (const words of element.querySelectorAll('[data-stack]')) {
     [...words.children].forEach((child, index) => child.classList.toggle('is-current', index === Math.max(0, stage)));
   }

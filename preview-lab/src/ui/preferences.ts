@@ -8,6 +8,7 @@ const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
 const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
 const MOTIONS_OPEN_KEY = 'medis.motions-open';
+const MOTION_ORDER_KEY = 'medis.motion-order';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -42,6 +43,8 @@ export function setReduceMotion(on: boolean): void {
   applyMotionPreference();
 }
 
+import { parseOrderChoice, type MotionOrderChoice } from './motion-order.ts';
+
 /** What the Motions button opens when no motion is on: the list, or a player on the last one. */
 export type MotionsOpenTo = 'list' | 'detail' | 'row';
 
@@ -66,6 +69,15 @@ export function orientationMarker(): OrientationMarkerChoice {
 
 export function setOrientationMarker(choice: OrientationMarkerChoice): void {
   write(MARKER_KEY, choice);
+}
+
+/** A reader's own order for a model's motions, kept on this device, a model at a time. */
+export function motionOrderChoice(modelId: string): MotionOrderChoice {
+  return parseOrderChoice(read(`${MOTION_ORDER_KEY}.${modelId}`));
+}
+
+export function setMotionOrderChoice(modelId: string, choice: MotionOrderChoice): void {
+  write(`${MOTION_ORDER_KEY}.${modelId}`, JSON.stringify(choice));
 }
 
 export function showTriad(): boolean {
