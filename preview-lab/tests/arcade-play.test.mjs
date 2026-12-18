@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ArcadeRound } from '../src/arcade/arcade-game.ts';
+import { VisibilityHistory } from '../src/history/visibility-history.ts';
 import { ArcadePlay } from '../src/ui/arcade-play.ts';
 
 /**
@@ -21,6 +22,7 @@ function setup(mode = 'find') {
   const panel = { innerHTML: '', classList: { toggle() {}, add() {}, remove() {} } };
   const quiet = { innerHTML: '', textContent: '', hidden: false, classList: { toggle() {}, add() {}, remove() {} } };
   const highlighted = [];
+  const shown = { hidden: [] };
   const play = Object.assign(Object.create(ArcadePlay.prototype), {
     options: { mode, host: { querySelector: () => null } },
     round: new ArcadeRound(mode, ['alpha', 'beta']),
@@ -28,7 +30,12 @@ function setup(mode = 'find') {
     targetByPart: new Map([['part-a', 'alpha'], ['part-c', 'alpha'], ['part-b', 'beta']]),
     hierarchy: { meshToPartId: partOf, parts: new Map() },
     sceneManager: { pickMeshAt: (x) => meshes[x], requestRender() {} },
-    visuals: { setSelection: (ids) => highlighted.push([...ids].sort()) },
+    visuals: {
+      setSelection: (ids) => highlighted.push([...ids].sort()),
+      setVisibilityState: (state) => { shown.hidden = [...state.hidden].sort(); },
+    },
+    hidden: new VisibilityHistory(),
+    markBeforeTap: null,
     el: (selector) => (selector === '.quiz-panel' ? panel : quiet),
     timed: false,
     remaining: 60,
@@ -41,9 +48,14 @@ function setup(mode = 'find') {
     reviewing: null,
   });
   const tap = (x) => play.handleTap(x, 10, 5);
+  // The recogniser sends the first tap of a double tap as a single tap, then the double tap.
+  const doubleTap = (x) => {
+    tap(x);
+    play.handleDoubleTap(x, 10);
+  };
   const press = (action) => play.handleClick({ detail: 1, target: { closest: () => ({ dataset: { do: action } }) } });
   const submitEnabled = () => /data-do="submit"\s*>/.test(panel.innerHTML);
-  return { play, panel, highlighted, tap, press, submitEnabled };
+  return { play, panel, highlighted, shown, tap, doubleTap, press, submitEnabled };
 }
 
 test('a tap marks a part and does not answer; Submit answer does', () => {
@@ -126,4 +138,52 @@ test('taps are ignored once a question is answered or a part is being reviewed',
   play.reviewing = 'alpha';
   tap(100);
   assert.equal(play.marked, null);
+});
+
+test('a double tap hides a part, and a double tap on empty space brings the last one back', () => {
+  const toasts = [];
+  const saved = { document: globalThis.document, window: globalThis.window };
+  globalThis.document = {
+    querySelector: () => null,
+    createElement: () => ({ setAttribute() {}, set textContent(text) { toasts.push(text); } }),
+    body: { appendChild() {} },
+  };
+  globalThis.window = { setTimeout() {} };
+  try {
+    const { play, shown, tap, doubleTap, panel } = setup();
+    tap(200);
+    doubleTap(100);
+    assert.deepEqual(shown.hidden, ['part-a']);
+    assert.deepEqual(play.marked, { partId: 'part-b', answer: 'beta' }, 'the mark from before the double tap stays');
+    assert.equal(play.round.phase, 'asking', 'hiding is not an answer');
+    doubleTap(200);
+    assert.deepEqual(shown.hidden, ['part-a', 'part-b']);
+    assert.equal(play.marked, null, 'a hidden part does not stay marked');
+    assert.match(panel.innerHTML, /bring back a hidden part/);
+
+    doubleTap(999);
+    assert.deepEqual(shown.hidden, ['part-a'], 'the last part hidden comes back first');
+    assert.deepEqual(toasts, ['Part brought back'], 'the part is not named: it could be the answer');
+    doubleTap(999);
+    assert.deepEqual(shown.hidden, []);
+    doubleTap(999);
+    assert.equal(toasts.length, 2, 'nothing hidden, nothing to bring back');
+  } finally {
+    globalThis.document = saved.document;
+    globalThis.window = saved.window;
+  }
+});
+
+test('hidden parts come back for the next question, and hiding waits for a question', () => {
+  const { play, shown, doubleTap, tap, press } = setup();
+  doubleTap(100);
+  assert.deepEqual(shown.hidden, ['part-a']);
+  press('skip');
+  assert.deepEqual(shown.hidden, [], 'a new question shows the whole engine again');
+
+  tap(200);
+  press('submit');
+  assert.equal(play.round.phase, 'correct');
+  doubleTap(200);
+  assert.deepEqual(shown.hidden, [], 'no hiding while the verdict is up');
 });

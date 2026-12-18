@@ -10,7 +10,7 @@ import type {
 import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
 import { ModelAssetLoader } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
-import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
+import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import {
   buildEngineeringHierarchy,
   canonicalSystemPartIds,
@@ -138,8 +138,6 @@ interface Study {
   cardFromList: boolean;
 }
 
-/** A second tap within this time makes a double tap. */
-const DOUBLE_TAP_MS = 300;
 /** What a single tap leads to waits this long, so a double tap can cancel it. */
 const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
 /** How long the controls take to fade out or in when they are hidden or shown. */

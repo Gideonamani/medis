@@ -1,7 +1,8 @@
 /**
  * One Arcade round: the engine with its cowling off, a question, and a tap on the model to mark
  * the answer. A tap only marks a part: **Submit answer** hands it in, so a slip of the finger is
- * never an answer. The rules live in `arcade/arcade-game.ts`; this draws them.
+ * never an answer. A double tap hides a part, as in Explore, and on empty space brings the last
+ * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import * as THREE from 'three';
 import {
@@ -18,7 +19,8 @@ import {
 import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS, type ArcadePart } from '../arcade/arcade-parts.ts';
 import { loadStats, saveStats, timedRounds } from '../arcade/arcade-store.ts';
 import { disposeObject3D, ModelAssetLoader } from '../assets/model-loader.ts';
-import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
+import { VisibilityHistory } from '../history/visibility-history.ts';
+import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
@@ -31,6 +33,7 @@ import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
+import { showToast } from './toast.ts';
 
 export interface ArcadePlayOptions {
   host: HTMLElement;
@@ -74,6 +77,10 @@ export class ArcadePlay {
    * or null for a part that is not one. Another tap moves the mark, and empty space clears it.
    */
   private marked: { partId: string; answer: string | null } | null = null;
+  /** The mark before the latest tap, so the first tap of a double tap can be taken back. */
+  private markBeforeTap: { partId: string; answer: string | null } | null = null;
+  /** Parts hidden with a double tap, with the same history as Explore's. They all come back for each question. */
+  private readonly hidden = new VisibilityHistory();
   /** The camera was moved to a part and should go back for the next question. */
   private focused = false;
   /** Where the whole engine is, for framing it and for moving in on a part. */
@@ -122,7 +129,8 @@ export class ArcadePlay {
     this.sceneManager = new SceneManager({ container: this.el('.quiz-canvas') });
     this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (point) => this.handleTap(point.clientX, point.clientY, point.pointerType === 'touch' ? 14 : 5),
-    }).dispose;
+      onDoubleTap: (point) => this.handleDoubleTap(point.clientX, point.clientY),
+    }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
 
     await this.load();
   }
@@ -288,6 +296,7 @@ export class ArcadePlay {
     this.marked = null;
     this.hintShown = false;
     this.timedOut = false;
+    this.showAllParts();
     this.render();
     this.resetView();
   }
@@ -325,6 +334,7 @@ export class ArcadePlay {
       const partId = (mesh && this.hierarchy!.meshToPartId.get(mesh)) || null;
       return { partId, answer: (partId && this.targetByPart.get(partId)) || null };
     };
+    this.markBeforeTap = this.marked;
     let hit = answerAt(0, 0);
     for (let turn = 0; turn < 8 && hit.answer !== this.round.target; turn += 1) {
       const angle = (turn * Math.PI) / 4;
@@ -342,6 +352,40 @@ export class ArcadePlay {
     this.marked = { partId: hit.partId, answer: hit.answer };
     this.keyboard = false;
     this.render();
+  }
+
+  /**
+   * Double tap: hides the part under the finger, or on empty space brings back the last one hidden.
+   * The first tap has already moved the mark, so it goes back to where it was unless that part is now
+   * hidden. Only while a question waits, so an answer on show is never hidden.
+   */
+  private handleDoubleTap(x: number, y: number): void {
+    if (!this.round || this.round.phase !== 'asking' || this.reviewing || !this.hierarchy) return;
+    const mesh = this.sceneManager?.pickMeshAt(x, y);
+    const partId = (mesh && this.hierarchy.meshToPartId.get(mesh)) || null;
+    if (partId) {
+      this.hidden.hide([partId], `Hide ${partId}`);
+    } else if (this.hidden.restoreLastHidden()) {
+      // Never named: the part could be the answer.
+      showToast('Part brought back');
+    }
+    const before = this.markBeforeTap;
+    this.marked = before && !this.hidden.hiddenIds.has(before.partId) ? before : null;
+    this.markBeforeTap = null;
+    this.syncHidden();
+    this.render();
+  }
+
+  /** Brings back every part hidden with a double tap. */
+  private showAllParts(): void {
+    if (this.hidden.hiddenCount === 0) return;
+    this.hidden.reset();
+    this.syncHidden();
+  }
+
+  private syncHidden(): void {
+    this.visuals.setVisibilityState({ hidden: this.hidden.hiddenIds, translucent: new Set(), isolated: null });
+    this.sceneManager?.requestRender();
   }
 
   /** Hands in the marked part as the answer. */
@@ -399,6 +443,8 @@ export class ArcadePlay {
     this.visuals.setSelection(chosen);
     // Selecting again restores every part's own material, so only a reveal needs to replace any.
     if (reveal) {
+      // A part hidden earlier could be the answer, or what shows where it sits.
+      this.showAllParts();
       this.ghost.color.copy(themeColor('text-muted', 0x8fa8ae));
       // Faint outlines disappear sooner against the light theme.
       this.ghost.opacity = isDarkTheme() ? 0.035 : 0.07;
@@ -462,8 +508,10 @@ export class ArcadePlay {
       const note = this.hintShown
         ? `Hint: ${escapeHtml(target.part.hint)}`
         : mark
-          ? 'Marked. Submit it, or tap another part. Drag to turn the model.'
-          : 'Tap a part to mark it. Drag to turn the model.';
+          ? 'Marked. Submit it, or tap another part. Double-tap a part to hide it.'
+          : this.hidden.hiddenCount > 0
+            ? 'Tap a part to mark it. Double-tap empty space to bring back a hidden part.'
+            : 'Tap a part to mark it, double-tap to hide it. Drag to turn the model.';
       panel.innerHTML = `
         <p class="quiz-note" role="status">${note}</p>
         <button class="button-primary" data-do="submit" ${mark ? '' : 'disabled'}>Submit answer</button>
