@@ -240,6 +240,13 @@ test('ComponentContextMenu offers Show or Hide controls, alone when no part is p
     assert.match(appended.innerHTML, />Fade</);
     assert.doesNotMatch(appended.innerHTML, /Hide controls|Restore all/);
 
+    // The features button comes only with hasFeatures, ahead of the report flag.
+    const part = { label: 'Crankshaft', id: 'c', levelLabel: 'part', isTranslucent: false, hasHiddenOrIsolated: false };
+    menu.show(50, 50, { ...part, hasFeatures: true }, handlers, { hidden: false, onToggle: noop });
+    assert.deepEqual(acts().slice(0, 2), ['features', 'report']);
+    menu.show(50, 50, { ...part, hasFeatures: false }, handlers, { hidden: false, onToggle: noop });
+    assert.doesNotMatch(appended.innerHTML, /data-act="features"/);
+
     // Something hidden and the controls away add their row; a faded part offers to be solid.
     menu.show(
       50,

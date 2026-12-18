@@ -14,6 +14,17 @@ const KIND_LABELS: Record<FeatureKind, string> = {
 export const featureLabel = (feature: PartFeature) =>
   feature.count && feature.count > 1 ? `${feature.name} ×${feature.count}` : feature.name;
 
+/**
+ * Whether a pressed target gets a Features button: it is one part, and a sheet is recorded for it.
+ * The catalogue answers `null` for a part with no sheet, so test for a sheet, not for `undefined`.
+ */
+export function targetHasFeatures(
+  partIds: readonly string[],
+  sheetFor: (partId: string) => unknown
+): boolean {
+  return partIds.length === 1 && Boolean(sheetFor(partIds[0]));
+}
+
 /** The three ways to set the labels: every feature, the ones a sheet starts with, or none. */
 export type FeaturesView = 'all' | 'default' | 'none';
 

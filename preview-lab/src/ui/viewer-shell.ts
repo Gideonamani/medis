@@ -29,7 +29,8 @@ import { featureSheetFor } from '../features/feature-catalog.ts';
 import { FeatureOverlay } from '../features/feature-overlay.ts';
 import type { LabelArea } from '../features/feature-layout.ts';
 import {
-  featureIdsFor, featureLabel, featureListRows, featuresPanelMarkup, featuresViewMatches, type FeaturesView,
+  featureIdsFor, featureLabel, featureListRows, featuresPanelMarkup, featuresViewMatches, targetHasFeatures,
+  type FeaturesView,
 } from '../features/feature-panel.ts';
 import type { FeatureSheet } from '../types/features.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
@@ -913,7 +914,7 @@ export class ViewerShell {
           : `${target.partIds.length} parts`,
         isTranslucent: allTranslucent,
         hasHiddenOrIsolated,
-        hasFeatures: target.partIds.length === 1 && featureSheetFor(this.entry.id, target.partIds[0]) !== undefined,
+        hasFeatures: targetHasFeatures(target.partIds, (partId) => featureSheetFor(this.entry.id, partId)),
       },
       { ...this.contextHandlers(target), onClose: restoreCard },
       controls,
