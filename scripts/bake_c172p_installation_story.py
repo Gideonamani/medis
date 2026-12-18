@@ -749,7 +749,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         c172p_spark_times,
     )
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_flow_centerlines import (
-        fuel_flow_anchors, fuel_flow_centerlines, ignition_flow_anchors, ignition_flow_centerlines,
+        fuel_flow_anchors, fuel_flow_centerlines, ignition_flow_centerlines,
         oil_flow_centerlines,
     )
 
@@ -768,7 +768,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     flows.build_routed_flow(c172p_fuel_routes(flow_bake, fuel_flow_centerlines(), fuel_flow_anchors()))
     # The ignition clip runs on the operating cycle (crank, pistons, valves), so each spark lands at its cylinder's
     # firing top centre less the advance.
-    flows.build_routed_flow(c172p_ignition_routes(flow_bake, ignition_flow_centerlines(), ignition_flow_anchors(),
+    flows.build_routed_flow(c172p_ignition_routes(flow_bake, ignition_flow_centerlines(),
                                                   c172p_spark_times(REST_CRANK_DEG), flow_op))
     flows.finalize_systems()
     flows.validate_flow_quality()

@@ -117,7 +117,6 @@ class TestIgnitionFlowCenterlines(unittest.TestCase):
 
         cls.M = M
         cls.lines = M.ignition_flow_centerlines()
-        cls.anchors = M.ignition_flow_anchors()
 
     def test_keys_run_from_the_magneto_to_the_plug(self):
         from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
@@ -126,15 +125,12 @@ class TestIgnitionFlowCenterlines(unittest.TestCase):
 
         keys = {f"ignition_lead_{n}_{lv}" for n in range(1, 5) for lv in ("upper", "lower")}
         self.assertEqual(set(self.lines), keys)
-        self.assertEqual(set(self.anchors), {k.replace("ignition_lead", "plug_axis") for k in keys})
         for n in range(1, 5):
             for side, level in ((1, "upper"), (-1, "lower")):
                 line = self.lines[f"ignition_lead_{n}_{level}"]
                 target, _ = _connector(I.CYLINDERS[n], cylinder_assembly.spark_connector(side))
                 self.assertLess(math.dist(line[-1], tuple(target)), 0.5, f"{n} {level} ends on the plug terminal")
                 self.assertLess(line[0][0], line[-1][0], f"{n} {level} starts aft, at the magneto")
-                axis = self.anchors[f"plug_axis_{n}_{level}"]
-                self.assertAlmostEqual(math.hypot(*axis), 1.0, places=6)
 
     def test_smooth_and_coaxial_with_the_harness_wires(self):
         from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import harness_lead_routes

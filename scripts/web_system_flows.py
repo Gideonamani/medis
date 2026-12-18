@@ -2066,13 +2066,40 @@ def c172p_spark_times(rest_crank_deg, advance_deg=SPARK_ADVANCE_DEG, seconds_per
             for n, phase in FIRING_PHASE_DEG.items()}
 
 
-def c172p_ignition_routes(bake, centerlines_mm, anchors_mm, spark_t, base_tracks=()):
+IGNITION_PULSE_S = 0.55  # a lead's voltage pulse arrives at its plug over this long
+IGNITION_SPARK_S = 0.34  # and the spark shows for this long
+
+
+def _split_by_length(points, fraction):
+    """Cut a polyline at `fraction` of its length; both halves share the cut point."""
+    cum = [0.0]
+    for a, b in itertools.pairwise(points):
+        cum.append(cum[-1] + math.dist(a, b))
+    at = cum[-1] * fraction
+    i = next(k for k in range(1, len(points)) if cum[k] >= at)
+    u = (at - cum[i - 1]) / max(cum[i] - cum[i - 1], 1e-12)
+    cut = tuple(a + (b - a) * u for a, b in zip(points[i - 1], points[i]))
+    head = list(points[:i]) + ([cut] if u > 1e-9 else [])
+    tail = [cut] + list(points[i if u < 1 - 1e-9 else i + 1:])
+    return head, tail
+
+
+def _looped_windows(t_start, t_end):
+    """A clip-time window on the looping clip: one span, or two when it crosses the loop start (8 s back to 0 s)."""
+    if t_start < 0.0:
+        return [(DURATION + t_start, DURATION), (0.0, t_end)]
+    if t_end > DURATION:
+        return [(t_start, DURATION), (0.0, t_end - DURATION)]
+    return [(t_start, t_end)]
+
+
+def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
     """C172P dual ignition: a voltage pulse along each of the eight harness leads, then a spark at both plugs.
 
-    `centerlines_mm` is `c172p_flow_centerlines.ignition_flow_centerlines()` (magneto socket to plug terminal, CAD),
-    `anchors_mm` is `ignition_flow_anchors()` (plug axes) and `spark_t` is `c172p_spark_times(...)`. Each lead's
-    pulse runs on from the terminal down the plug axis to the spark plug insert in the head, where the spark shows.
-    Missing hardware fails the bake.
+    `centerlines_mm` is `c172p_flow_centerlines.ignition_flow_centerlines()` (magneto socket to plug terminal, CAD)
+    and `spark_t` is `c172p_spark_times(...)`. Each lead's pulse runs on from the terminal straight to the centre of
+    the spark plug insert in the head, where the spark shows. A pulse or spark that crosses the loop start wraps
+    round it, split in two, so a cylinder that fires near 0 s keeps its full pulse. Missing hardware fails the bake.
     """
     names = bake.names
     gl = mm_to_gltf
@@ -2098,13 +2125,17 @@ def c172p_ignition_routes(bake, centerlines_mm, anchors_mm, spark_t, base_tracks
             gap = math.dist(end, spark)
             steps = max(2, math.ceil(gap / 0.005))
             tail = [tuple(e + (s - e) * k / steps for e, s in zip(end, spark)) for k in range(1, steps + 1)]
-            routes.append({"label": f"Voltage cyl {cyl} {level}", "points": lead + tail, "pulse": "voltage_pulse",
-                           "ribbon": "voltage_ribbon", "radius": 0.0028, "size": 0.0078, "count": 2,
-                           "t_start": max(0.0, t1 - 0.55), "t_end": t1})
-            glows.append((f"Spark cyl {cyl} {level}", "spark", spark, t1, min(DURATION, t1 + 0.34), 0.017))
-    axis_ok = all(f"plug_axis_{n}_{lv}" in anchors_mm for n in (1, 2, 3, 4) for lv in ("upper", "lower"))
-    if not axis_ok:
-        raise ValueError("Ignition flow requires plug axes for all eight plugs")
+            label = f"Voltage cyl {cyl} {level}"
+            windows = _looped_windows(t1 - IGNITION_PULSE_S, t1)
+            pieces = [lead + tail]
+            if len(windows) == 2:  # before the loop start: the first part of the lead, then the rest from 0 s
+                pieces = _split_by_length(lead + tail, (windows[0][1] - windows[0][0]) / IGNITION_PULSE_S)
+            for k, (piece, (w0, w1)) in enumerate(zip(pieces, windows)):
+                routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "voltage_pulse",
+                               "ribbon": "voltage_ribbon", "radius": 0.0028, "size": 0.0078, "count": 2,
+                               "t_start": w0, "t_end": w1})
+            for k, (w0, w1) in enumerate(_looped_windows(t1, t1 + IGNITION_SPARK_S)):
+                glows.append((f"Spark cyl {cyl} {level}" + (" (wrap)" if k else ""), "spark", spark, w0, w1, 0.017))
 
     def ignition_part(n):
         return (n.startswith(("Slick_4371_", "Harness_", "SparkPlug__REM38E")) or "spark_plug_insert" in n

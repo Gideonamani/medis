@@ -270,7 +270,7 @@ def c172p_ignition_fixture():
         ("Slick_4371_right_distributor_housing", "ignition", g(-800, -90, 60), (.06, .06, .06)),
         ("Battery__0935_Battery_Manifold_Hold_Down_Cover", "accessories", g(-700, 200, 100), (.05, .05, .05)),
     ]
-    lines, anchors = {}, {}
+    lines = {}
     f = wsf.fillet_polyline
     for cyl, x, side in ((1, -170.0, -1), (2, -230.0, 1), (3, -370.0, -1), (4, -430.0, 1)):
         entries.append((f"PistonRod_Cyl{cyl}__piston_forged_14D23912", "cylinders", g(x, side * 120, 0), (.05, .05, .05)))
@@ -284,8 +284,7 @@ def c172p_ignition_fixture():
             # The last span arrives along the plug axis, as the CAD leads do.
             lines[f"ignition_lead_{cyl}_{level}"] = f([mag, (-600.0, side * 360.0, z), (x, side * 360.0, z), terminal],
                                                       30.0)
-            anchors[f"plug_axis_{cyl}_{level}"] = (0.0, -side * 1.0, 0.0)
-    return c172p_flow_fixture(entries), lines, anchors
+    return c172p_flow_fixture(entries), lines
 
 
 class TestWebSystemFlows(unittest.TestCase):
@@ -471,12 +470,12 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertAlmostEqual((wsf.FIRING_PHASE_DEG[cyl] - crank) % 720.0, wsf.SPARK_ADVANCE_DEG, places=6)
 
     def test_c172p_ignition_flow_follows_each_lead_into_the_plug(self):
-        bake, lines, anchors = c172p_ignition_fixture()
+        bake, lines = c172p_ignition_fixture()
         bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
         appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
         builder = wsf.SystemFlowBuilder(appended)
         times = wsf.c172p_spark_times(30.0)
-        flow = wsf.c172p_ignition_routes(appended, lines, anchors, times)
+        flow = wsf.c172p_ignition_routes(appended, lines, times)
         builder.build_routed_flow(flow)
         builder.finalize_systems()
         self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "ignition-and-spark"])
@@ -504,20 +503,60 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("PistonRod_Cyl2__piston_forged_14D23912", spec["componentIds"])
         self.assertNotIn("Battery__0935_Battery_Manifold_Hold_Down_Cover", spec["componentIds"])
 
+    def test_c172p_ignition_flow_wraps_round_the_loop_start(self):
+        # Rest 677: cylinder 1 fires at 0.2 s, so its pulse starts at the end of the loop; rest 713: it fires at 7.8 s,
+        # so its spark carries on from 0 s.
+        for rest, cyl, t1 in ((677.0, 1, 0.2), (713.0, 1, 7.8)):
+            bake, lines = c172p_ignition_fixture()
+            bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+            appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+            times = wsf.c172p_spark_times(rest)
+            self.assertAlmostEqual(times[cyl], t1, places=9)
+            flow = wsf.c172p_ignition_routes(appended, lines, times)
+            builder = wsf.SystemFlowBuilder(appended)
+            builder.build_routed_flow(flow)
+            builder.finalize_systems()
+            for t0, t_end, _ in [(r["t_start"], r["t_end"], r) for r in flow["routes"]] + \
+                    [(g[3], g[4], g) for g in flow["glows"]]:
+                self.assertTrue(0.0 <= t0 < t_end <= 8.0, (rest, t0, t_end))
+            route = {r["label"]: r for r in flow["routes"]}
+            glow = {g[0]: g for g in flow["glows"]}
+            whole = lines["ignition_lead_1_upper"]
+            if t1 < wsf.IGNITION_PULSE_S:
+                first, rest_of = route["Voltage cyl 1 upper"], route["Voltage cyl 1 upper (wrap)"]
+                self.assertAlmostEqual(first["t_start"], 8.0 - (wsf.IGNITION_PULSE_S - t1))
+                self.assertEqual(first["t_end"], 8.0)
+                self.assertEqual((rest_of["t_start"], rest_of["t_end"]), (0.0, t1))
+                # The two halves meet, start at the magneto and end in the insert, and split the time as the length.
+                self.assertEqual(first["points"][-1], rest_of["points"][0])
+                self.assertEqual(first["points"][0], wsf.mm_to_gltf(whole[0]))
+                insert = appended.center("Cylinder_1__spark_plug_insert_1_66796")
+                self.assertLess(math.dist(rest_of["points"][-1], insert), 1e-9)
+                length = lambda pts: sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+                share = length(first["points"]) / (length(first["points"]) + length(rest_of["points"]))
+                self.assertAlmostEqual(share, (wsf.IGNITION_PULSE_S - t1) / wsf.IGNITION_PULSE_S, places=6)
+                self.assertNotIn("Spark cyl 1 upper (wrap)", glow)
+            else:
+                self.assertNotIn("Voltage cyl 1 upper (wrap)", route)
+                self.assertAlmostEqual(glow["Spark cyl 1 upper"][3], t1)
+                self.assertEqual(glow["Spark cyl 1 upper"][4], 8.0)
+                self.assertEqual(glow["Spark cyl 1 upper (wrap)"][3], 0.0)
+                self.assertAlmostEqual(glow["Spark cyl 1 upper (wrap)"][4], t1 + wsf.IGNITION_SPARK_S - 8.0)
+
     def test_c172p_ignition_flow_rejects_missing_hardware(self):
-        bake, lines, anchors = c172p_ignition_fixture()
+        bake, lines = c172p_ignition_fixture()
         times = wsf.c172p_spark_times(30.0)
         bake.names.pop("Slick_4371_right_distributor_housing")
         with self.assertRaisesRegex(ValueError, "right magneto"):
-            wsf.c172p_ignition_routes(bake, lines, anchors, times)
-        bake, lines, anchors = c172p_ignition_fixture()
+            wsf.c172p_ignition_routes(bake, lines, times)
+        bake, lines = c172p_ignition_fixture()
         bake.names.pop("Cylinder_4__spark_plug_insert_1_66796")
         with self.assertRaisesRegex(ValueError, "cylinder 4 upper spark plug insert"):
-            wsf.c172p_ignition_routes(bake, lines, anchors, times)
-        bake, lines, anchors = c172p_ignition_fixture()
+            wsf.c172p_ignition_routes(bake, lines, times)
+        bake, lines = c172p_ignition_fixture()
         lines.pop("ignition_lead_2_upper")
         with self.assertRaisesRegex(ValueError, "ignition_lead_2_upper"):
-            wsf.c172p_ignition_routes(bake, lines, anchors, times)
+            wsf.c172p_ignition_routes(bake, lines, times)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)

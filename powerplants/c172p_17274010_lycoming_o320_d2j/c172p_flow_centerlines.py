@@ -183,22 +183,8 @@ def ignition_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     return out
 
 
-@cache
-def ignition_flow_anchors() -> dict[str, tuple[float, float, float]]:
-    """Per plug, `plug_axis_{n}_{level}`: unit vector from the terminal into the head, engine world (`derived`)."""
-    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
-    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
-    from engines.lycoming_o320_d2j import interfaces as I
-
-    out = {}
-    for n, station in I.CYLINDERS.items():
-        for side, level in ((1, "upper"), (-1, "lower")):
-            _, approach = _connector(station, cylinder_assembly.spark_connector(side))
-            out[f"plug_axis_{n}_{level}"] = tuple(round(-float(c), 6) for c in approach.normalized())
-    return out
-
 
 __all__ = [
-    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_anchors", "ignition_flow_centerlines",
+    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
     "oil_flow_centerlines", "sample_path",
 ]
