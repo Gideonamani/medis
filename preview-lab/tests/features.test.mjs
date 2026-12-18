@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { anchorCandidates, layoutLabels, pickAnchor, visibleArcs } from '../src/features/feature-layout.ts';
-import { featureLabel, featureListRows } from '../src/features/feature-panel.ts';
+import { featureLabel, featureListRows, targetHasFeatures } from '../src/features/feature-panel.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../src/state/scene-serializer.ts';
 import { selectAllState, selectionLevelLabels } from '../src/ui/viewer-helpers.ts';
 import { readFeatureSheets, validateFeatures, validateFeatureSheet } from '../scripts/validate-features.mjs';
@@ -12,6 +12,16 @@ const models = new Set(sheet.appliesTo.map((a) => a.model));
 
 test('the published feature sheets are valid', () => {
   assert.deepEqual(validateFeatures().errors, []);
+});
+
+test('only a single part with a recorded sheet is offered its features', () => {
+  // The catalogue answers null for a part with no sheet: the cowl in the Cessna installation showed the button.
+  const sheetFor = (partId) => (partId === 'crankshaft' ? { id: 'sheet' } : null);
+  assert.equal(targetHasFeatures(['crankshaft'], sheetFor), true);
+  assert.equal(targetHasFeatures(['upper_cowl'], sheetFor), false, 'a part with no sheet gets no button');
+  assert.equal(targetHasFeatures(['upper_cowl'], () => undefined), false);
+  assert.equal(targetHasFeatures(['crankshaft', 'upper_cowl'], sheetFor), false, 'features belong to one part');
+  assert.equal(targetHasFeatures([], sheetFor), false);
 });
 
 test('the validator catches a wrong count, a missing model and a place with no anchor', () => {
