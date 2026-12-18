@@ -262,7 +262,7 @@ def c172p_fuel_fixture():
     return c172p_flow_fixture(entries), lines, anchors
 
 
-def c172p_ignition_fixture():
+def c172p_ignition_fixture(extra=()):
     """The C172P flow fixture plus magnetos, leads, plugs and pistons (glTF metres); synthetic lead centerlines (mm)."""
     g = lambda x, y, z: (x / 1000, z / 1000, -y / 1000)  # world mm to glTF metres
     entries = [
@@ -284,7 +284,37 @@ def c172p_ignition_fixture():
             # The last span arrives along the plug axis, as the CAD leads do.
             lines[f"ignition_lead_{cyl}_{level}"] = f([mag, (-600.0, side * 360.0, z), (x, side * 360.0, z), terminal],
                                                       30.0)
-    return c172p_flow_fixture(entries), lines
+    return c172p_flow_fixture([*entries, *extra]), lines
+
+
+EXHAUST_RISERS = {1: "1754010-1_Exhaust_Riser_Cyl1_RH_Fwd", 2: "1754009-1_Exhaust_Riser_Cyl2_LH_Fwd",
+                  3: "1754007-1_Exhaust_Riser_Cyl3_RH_Aft", 4: "1754008-1_Exhaust_Riser_Cyl4_LH_Aft"}
+
+
+def c172p_exhaust_fixture():
+    """The ignition fixture plus exhaust risers, valves and the muffler (glTF metres); synthetic gas paths (mm)."""
+    g = lambda x, y, z: (x / 1000, z / 1000, -y / 1000)  # world mm to glTF metres
+    entries = [("Exhaust__1754001-25_Transverse_Muffler_Assembly", "intake_exhaust", g(-265, 0, -326), (.10, .10, .33)),
+               ("Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "intake_exhaust", g(-265, 0, -326), (.12, .12, .30))]
+    lines = {}
+    f = wsf.fillet_polyline
+    for cyl, x, side in ((1, -170.0, -1), (2, -230.0, 1), (3, -370.0, -1), (4, -430.0, 1)):
+        entries.append((f"Exhaust__{EXHAUST_RISERS[cyl]}", "intake_exhaust", g(x, side * 260, -200), (.04, .2, .04)))
+        entries.append((f"Cylinder_{cyl}__exhaust_valve_17B23936", "cylinders", g(x, side * 250, -30), (.01, .01, .01)))
+        stub = (-242.0 if cyl in (1, 2) else -288.0, side * 210.0, -326.0)
+        lines[f"exhaust_riser_{cyl}"] = f([(x, side * 280.0, -60.0), (x, side * 280.0, -220.0), stub], 40.0)
+        lines[f"exhaust_muffler_{cyl}"] = [stub, (-240.0, -112.0, -326.0)]
+    lines["exhaust_tailpipe"] = [(-240.0, -112.0, -326.0), (-240.0, -112.0, -690.0)]
+    bake, _ = c172p_ignition_fixture(entries)
+    return bake, lines
+
+
+def exhaust_lift(opens_after_tc=122.0, closes_after_tc=378.0):
+    """A synthetic valve lift (mm) open from `opens_after_tc` to `closes_after_tc` degrees after firing top centre."""
+    def lift(cyl, crank_deg):
+        rel = (crank_deg - wsf.FIRING_PHASE_DEG[cyl] - opens_after_tc) % 720.0
+        return 10.0 if rel < closes_after_tc - opens_after_tc else 0.0
+    return lift
 
 
 class TestWebSystemFlows(unittest.TestCase):
@@ -557,6 +587,67 @@ class TestWebSystemFlows(unittest.TestCase):
         lines.pop("ignition_lead_2_upper")
         with self.assertRaisesRegex(ValueError, "ignition_lead_2_upper"):
             wsf.c172p_ignition_routes(bake, lines, times)
+
+    def test_c172p_valve_windows_follow_the_lift(self):
+        windows = wsf.c172p_valve_windows(exhaust_lift(), 30.0)
+        self.assertEqual(sorted(windows), [1, 2, 3, 4])
+        for cyl, (t0, t1) in windows.items():
+            self.assertTrue(0 <= t0 < 8.0)
+            self.assertAlmostEqual(t1 - t0, 256 * 8.0 / 720.0)
+            # Open at 122 degrees after firing top centre, on a cycle that turns 90 deg/s from rest.
+            self.assertAlmostEqual((30.0 + 90.0 * t0 - wsf.FIRING_PHASE_DEG[cyl]) % 720.0, 122.0, places=6)
+        order = sorted(windows, key=lambda c: windows[c][0])
+        start = order.index(1)
+        self.assertEqual(order[start:] + order[:start], [1, 3, 2, 4])
+        with self.assertRaisesRegex(ValueError, "never opens"):
+            wsf.c172p_valve_windows(lambda cyl, deg: 0.0, 30.0)
+
+    def test_c172p_exhaust_flow_runs_each_riser_while_its_valve_is_open(self):
+        bake, lines = c172p_exhaust_fixture()
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        windows = wsf.c172p_valve_windows(exhaust_lift(), 30.0)
+        flow = wsf.c172p_exhaust_routes(appended, lines, windows)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "exhaust-flow"])
+        spec = builder.systems[0]
+        self.assertEqual(spec["systemId"], "exhaust")
+        self.assertTrue(all(wsf.max_turn_deg(c) <= 18 for k, c in builder._recorded_curves.items()
+                            if k.startswith("exhaust-flow:")))
+        route = {r["label"]: r for r in flow["routes"]}
+        for cyl, (t0, t1) in windows.items():
+            pieces = [r for label, r in route.items() if label.startswith(f"Exhaust gas cyl {cyl}")]
+            # The gas covers the whole riser over the time the valve is open, in one piece or two round the loop.
+            self.assertAlmostEqual(sum(r["t_end"] - r["t_start"] for r in pieces), t1 - t0)
+            self.assertEqual(pieces[0]["points"][0], wsf.mm_to_gltf(lines[f"exhaust_riser_{cyl}"][0]))
+            self.assertEqual(pieces[-1]["points"][-1], wsf.mm_to_gltf(lines[f"exhaust_riser_{cyl}"][-1]))
+            muffler = route[f"Muffler from cyl {cyl}"]
+            self.assertEqual((muffler.get("t_start", 0.0), muffler.get("t_end", 8.0)), (0.0, 8.0))
+        self.assertEqual(route["Tailpipe to air"]["points"][-1], wsf.mm_to_gltf(lines["exhaust_tailpipe"][-1]))
+        self.assertEqual(len([g for g in flow["glows"] if not g[0].endswith("(wrap)")]), 4)
+        self.assertEqual([s["label"] for s in flow["stages"]],
+                         [f"Cylinder {n} exhaust valve opens" for n in sorted(windows, key=lambda c: windows[c][0])])
+        self.assertIn("Exhaust__1754001-25_Transverse_Muffler_Assembly", spec["revealGhostIds"])
+        self.assertIn("Cylinder_3__exhaust_valve_17B23936", spec["componentIds"])
+        self.assertIn("PistonRod_Cyl2__piston_forged_14D23912", spec["componentIds"])
+        self.assertNotIn("Slick_4371_left_distributor_housing", spec["componentIds"])
+
+    def test_c172p_exhaust_flow_rejects_missing_hardware(self):
+        windows = wsf.c172p_valve_windows(exhaust_lift(), 30.0)
+        bake, lines = c172p_exhaust_fixture()
+        bake.names.pop("Exhaust__1754007-1_Exhaust_Riser_Cyl3_RH_Aft")
+        with self.assertRaisesRegex(ValueError, "cylinder 3 exhaust riser"):
+            wsf.c172p_exhaust_routes(bake, lines, windows)
+        bake, lines = c172p_exhaust_fixture()
+        bake.names.pop("Exhaust__1754001-25_Transverse_Muffler_Assembly")
+        with self.assertRaisesRegex(ValueError, "1754001-25 muffler"):
+            wsf.c172p_exhaust_routes(bake, lines, windows)
+        bake, lines = c172p_exhaust_fixture()
+        lines.pop("exhaust_tailpipe")
+        with self.assertRaisesRegex(ValueError, "exhaust_tailpipe"):
+            wsf.c172p_exhaust_routes(bake, lines, windows)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)

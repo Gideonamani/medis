@@ -745,11 +745,11 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     anim.add_clip("reassembly", remap(re_tracks))
     from scripts.bake_web_motion import Bake
     from scripts.web_system_flows import (
-        SystemFlowBuilder, c172p_cooling_routes, c172p_fuel_routes, c172p_ignition_routes, c172p_oil_routes,
-        c172p_spark_times,
+        SystemFlowBuilder, c172p_cooling_routes, c172p_exhaust_routes, c172p_fuel_routes, c172p_ignition_routes,
+        c172p_oil_routes, c172p_spark_times, c172p_valve_windows,
     )
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_flow_centerlines import (
-        fuel_flow_anchors, fuel_flow_centerlines, ignition_flow_centerlines,
+        exhaust_flow_centerlines, fuel_flow_anchors, fuel_flow_centerlines, ignition_flow_centerlines,
         oil_flow_centerlines,
     )
 
@@ -770,6 +770,11 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     # firing top centre less the advance.
     flows.build_routed_flow(c172p_ignition_routes(flow_bake, ignition_flow_centerlines(),
                                                   c172p_spark_times(REST_CRANK_DEG), flow_op))
+    # The exhaust clip runs on the operating cycle too: each cylinder's gas leaves while its CAD cam lobe holds the
+    # exhaust valve open (the same valve_pose the valves move by).
+    exhaust_valve_t = c172p_valve_windows(lambda cyl, deg: VM.valve_pose(cyl, "exhaust", deg).valve_lift,
+                                          REST_CRANK_DEG)
+    flows.build_routed_flow(c172p_exhaust_routes(flow_bake, exhaust_flow_centerlines(), exhaust_valve_t, flow_op))
     flows.finalize_systems()
     flows.validate_flow_quality()
     doc["scenes"][0].setdefault("extras", {})["study"] = {

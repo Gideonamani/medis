@@ -2093,6 +2093,19 @@ def _looped_windows(t_start, t_end):
     return [(t_start, t_end)]
 
 
+def _looped_pieces(points, t_start, t_end):
+    """A path travelled once over a window that may cross the loop start: [(points, t0, t1)], one or two pieces.
+
+    Split in two, the first part of the path plays at the end of the loop and the rest from 0 s, each part getting
+    the share of the path its share of the time covers.
+    """
+    windows = _looped_windows(t_start, t_end)
+    if len(windows) == 1:
+        return [(list(points), t_start, t_end)]
+    pieces = _split_by_length(points, (windows[0][1] - windows[0][0]) / (t_end - t_start))
+    return [(piece, w0, w1) for piece, (w0, w1) in zip(pieces, windows)]
+
+
 def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
     """C172P dual ignition: a voltage pulse along each of the eight harness leads, then a spark at both plugs.
 
@@ -2126,11 +2139,7 @@ def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
             steps = max(2, math.ceil(gap / 0.005))
             tail = [tuple(e + (s - e) * k / steps for e, s in zip(end, spark)) for k in range(1, steps + 1)]
             label = f"Voltage cyl {cyl} {level}"
-            windows = _looped_windows(t1 - IGNITION_PULSE_S, t1)
-            pieces = [lead + tail]
-            if len(windows) == 2:  # before the loop start: the first part of the lead, then the rest from 0 s
-                pieces = _split_by_length(lead + tail, (windows[0][1] - windows[0][0]) / IGNITION_PULSE_S)
-            for k, (piece, (w0, w1)) in enumerate(zip(pieces, windows)):
+            for k, (piece, w0, w1) in enumerate(_looped_pieces(lead + tail, t1 - IGNITION_PULSE_S, t1)):
                 routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "voltage_pulse",
                                "ribbon": "voltage_ribbon", "radius": 0.0028, "size": 0.0078, "count": 2,
                                "t_start": w0, "t_end": w1})
@@ -2162,5 +2171,100 @@ def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
                         "while the crankshaft and pistons turn. Pulses follow the CAD path of each harness lead to its "
                         "REM38E plug; the spark is shown at the plug insert. Timing is illustrative "
                         f"({SPARK_ADVANCE_DEG:.0f} degrees before top centre)."),
+        "stages": stages,
+    }
+
+
+def c172p_valve_windows(lift, rest_crank_deg, threshold_mm=0.3, seconds_per_degree=8.0 / 720.0):
+    """Clip time (s) each cylinder's valve opens and closes on an operating cycle that starts at `rest_crank_deg`.
+
+    `lift(cyl, crank_deg)` is the valve's lift in mm at an absolute crank angle (for the C172P, the CAD cam lobe
+    through `valvetrain_motion.valve_pose`); the valve counts as open above `threshold_mm`. Returns
+    {cyl: (t_open, t_close)} with 0 <= t_open < 8; t_close is past 8 s when the valve is still open at the loop end.
+    """
+    out = {}
+    for cyl in (1, 2, 3, 4):
+        is_open = [lift(cyl, (rest_crank_deg + d) % 720.0) > threshold_mm for d in range(720)]
+        if all(is_open) or not any(is_open):
+            raise ValueError(f"cylinder {cyl} valve never opens and closes over 720 degrees")
+        opens = [d for d in range(720) if is_open[d] and not is_open[d - 1]]
+        if len(opens) != 1:
+            raise ValueError(f"cylinder {cyl} valve opens {len(opens)} times in 720 degrees")
+        span = sum(is_open)
+        out[cyl] = (opens[0] * seconds_per_degree, (opens[0] + span) * seconds_per_degree)
+    return out
+
+
+def c172p_exhaust_routes(bake, centerlines_mm, valve_t, base_tracks=()):
+    """C172P exhaust: gas out of each cylinder while its exhaust valve is open, down its riser, through the muffler.
+
+    `centerlines_mm` is `c172p_flow_centerlines.exhaust_flow_centerlines()` and `valve_t` is
+    `c172p_valve_windows(...)` for the exhaust valves. Each cylinder's gas runs up its port and down its riser over
+    the time its valve is open (wrapping round the loop start when it must) while its chamber glows; the muffler
+    runs and the tailpipe flow all the time, since one of the four valves is nearly always open. Missing hardware
+    fails the bake.
+    """
+    names = bake.names
+    gl = mm_to_gltf
+    system = "Exhaust flow"
+    riser_pn = {1: "1754010-1_Exhaust_Riser_Cyl1_RH_Fwd", 2: "1754009-1_Exhaust_Riser_Cyl2_LH_Fwd",
+                3: "1754007-1_Exhaust_Riser_Cyl3_RH_Aft", 4: "1754008-1_Exhaust_Riser_Cyl4_LH_Aft"}
+    _one(names, lambda n: n == "Exhaust__1754001-25_Transverse_Muffler_Assembly", "1754001-25 muffler", system)
+    need = {f"exhaust_{part}_{n}" for n in (1, 2, 3, 4) for part in ("riser", "muffler")} | {"exhaust_tailpipe"}
+    if not need <= set(centerlines_mm):
+        raise ValueError(f"Exhaust flow requires CAD centerlines {sorted(need - set(centerlines_mm))}")
+    routes, glows = [], []
+    for cyl in (1, 2, 3, 4):
+        _one(names, lambda n, c=cyl: n == f"Exhaust__{riser_pn[c]}", f"cylinder {cyl} exhaust riser", system)
+        _one(names, lambda n, c=cyl: n == f"Cylinder_{c}__exhaust_valve_17B23936", f"cylinder {cyl} exhaust valve",
+             system)
+        inserts = [_one(names, lambda n, c=cyl, s=s: n == f"Cylinder_{c}__spark_plug_insert_{s}_66796",
+                        f"cylinder {cyl} spark plug insert", system) for s in (1, -1)]
+        chamber = _lerp(bake.center(inserts[0]), bake.center(inserts[1]), 0.5)
+        t_open, t_close = valve_t[cyl]
+        riser = [gl(p) for p in centerlines_mm[f"exhaust_riser_{cyl}"]]
+        label = f"Exhaust gas cyl {cyl}"
+        for k, (piece, w0, w1) in enumerate(_looped_pieces(riser, t_open, t_close)):
+            routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "exhaust_pulse",
+                           "ribbon": "exhaust_ribbon", "radius": 0.0055, "size": 0.0105, "count": 3,
+                           "t_start": w0, "t_end": w1})
+        for k, (w0, w1) in enumerate(_looped_windows(t_open, t_close)):
+            glows.append((f"Exhaust chamber cyl {cyl}" + (" (wrap)" if k else ""), "charge_exhaust", chamber,
+                          w0, w1, 0.032))
+        routes.append({"label": f"Muffler from cyl {cyl}", "points": [gl(p) for p in centerlines_mm[f"exhaust_muffler_{cyl}"]],
+                       "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.005, "size": 0.0095,
+                       "count": 3})
+    routes.append({"label": "Tailpipe to air", "points": [gl(p) for p in centerlines_mm["exhaust_tailpipe"]],
+                   "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.0065, "size": 0.0115,
+                   "count": 4})
+
+    def exhaust_part(n):
+        return (n.startswith("Exhaust__") or "__exhaust_" in n or n.endswith("__piston_forged_14D23912")
+                or n == "Crankshaft__crankshaft_forging_75008")
+    associated = [n for n in names if exhaust_part(n)]
+    # The gas runs inside the risers, stubs and barrel: those (and the shroud and clamps over them) turn see-through.
+    reveal = [n for n in associated if n.startswith("Exhaust__")]
+    order = sorted(valve_t, key=lambda c: valve_t[c][0])
+    stages = [{"progress": round(100 * valve_t[n][0] / DURATION), "label": f"Cylinder {n} exhaust valve opens",
+               "note": (f"Near the end of its power stroke the cylinder {n} exhaust valve opens; the rising piston "
+                        f"pushes the hot gas out of the port and down the {riser_pn[n].split('_')[0]} riser into the "
+                        "muffler.")}
+              for n in order]
+    stages.sort(key=lambda s: s["progress"])
+    return {
+        "clip": "exhaust-flow",
+        "label": "Exhaust flow",
+        "routes": routes,
+        "glows": glows,
+        "base_tracks": list(base_tracks),
+        "degrees": 720,
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {"exhaust": "#f97316"},
+        "description": ("Hot gas leaves each cylinder while its exhaust valve is open, in the 1-3-2-4 firing order, "
+                        "while the crankshaft, pistons and valves turn. The valve timing is the CAD cam lobe's; the "
+                        "gas follows each riser's CAD path into the 1754001-25 muffler and leaves through the "
+                        "overboard tailpipe below the lower cowl. The paths up the head's port and inside the "
+                        "muffler (its baffles are not modelled) are illustrative."),
         "stages": stages,
     }
