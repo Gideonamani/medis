@@ -6,6 +6,8 @@ export interface ContextMenuActionHandlers {
   onIsolate: () => void;
   onToggleTranslucent: () => void;
   onFocus: () => void;
+  /** Opens the part's features. Offered only for a part that has a features sheet. */
+  onFeatures?: () => void;
   onRestore: () => void;
   onReportIssue: () => void;
   onClose: () => void;
@@ -25,6 +27,8 @@ export interface ContextMenuTarget {
   detail?: string;
   isTranslucent: boolean;
   hasHiddenOrIsolated: boolean;
+  /** The part has features to look at: their button sits beside the report flag. */
+  hasFeatures?: boolean;
 }
 
 function escapeHtml(text: string): string {
@@ -54,6 +58,7 @@ function partMarkup(target: ContextMenuTarget): string {
         <div class="context-menu-title">${escapeHtml(target.label)}</div>
         <div class="context-menu-sub">${escapeHtml(sub)}</div>
       </div>
+      ${target.hasFeatures ? `<button class="context-menu-icon" role="menuitem" data-act="features" aria-label="Features" title="Features">${icons.callout(20)}</button>` : ''}
       <button class="context-menu-icon" role="menuitem" data-act="report" aria-label="Report an issue" title="Report an issue">${icons.flag(20)}</button>
     </div>
     <div class="context-menu-row">
@@ -130,6 +135,7 @@ export class ComponentContextMenu {
       else if (act === 'translucent') handlers.onToggleTranslucent();
       else if (act === 'focus') handlers.onFocus();
       else if (act === 'restore') handlers.onRestore();
+      else if (act === 'features') handlers.onFeatures?.();
       else if (act === 'report') handlers.onReportIssue();
       else if (act === 'controls') controls?.onToggle();
       handlers.onClose();

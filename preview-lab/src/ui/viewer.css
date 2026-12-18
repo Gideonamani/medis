@@ -2109,3 +2109,204 @@
 .v-flow-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .v-flow-swatch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-primary, #e2eef2); }
 .v-flow-dot { width: 10px; height: 10px; border-radius: 999px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+
+/* --- Round two of phone feedback --- */
+
+/* The strip a finger takes hold of to change a list's height; its own touch rule keeps the drag. */
+.v-grab {
+  display: none;
+}
+
+.v-panel:has(> .v-grab)::before {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 820px) {
+  .v-grab {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    margin: -8px calc(-1 * var(--gutter)) -4px;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .v-grab::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+}
+
+/* Air between the tabs and the search box. */
+.v-parts-head {
+  margin-bottom: 10px;
+}
+
+/* The Part list under its assemblies. */
+.v-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.v-group-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px var(--gutter);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.v-group-head.is-hidden .v-group-main {
+  color: var(--text-muted);
+}
+
+.v-group-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.v-group-main[aria-expanded='true'] .v-group-chevron {
+  transform: rotate(90deg);
+}
+
+.v-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-group-main small {
+  flex: none;
+  max-width: 48%;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v-grouped-part .v-row-main {
+  min-height: 44px;
+  padding-left: calc(var(--gutter) + 26px);
+  font-size: 15px;
+}
+
+/* A system's size and how much it shares, on one line. */
+.v-sub-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.v-sub-line small {
+  display: inline;
+}
+
+.v-part-sub .v-interface-pill {
+  margin-left: 6px;
+}
+
+/* Features: all, the default few, or none, for adding them one at a time. */
+.v-features-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.v-features-actions .v-tool {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.v-features-actions [hidden] {
+  display: none;
+}
+
+/* Help sits in Settings on a phone; the settings button takes its place. A computer's header has both. */
+@media (max-width: 820px), (max-height: 520px) {
+  .v-top [data-act='help'] {
+    display: none;
+  }
+}
+
+@media (min-width: 821px) and (min-height: 521px) {
+  .v-top [data-act='settings'] {
+    display: none;
+  }
+}
+
+/* A short computer window (a phone asking for the desktop site, on its side) gets the rail, not the wide bar. */
+@media (min-width: 821px) and (min-height: 521px) and (max-height: 720px) {
+  .v-bottom {
+    top: 80px;
+    right: 16px;
+    bottom: auto;
+    left: auto;
+    transform: none;
+  }
+
+  .v-tools {
+    flex-direction: column;
+    gap: 2px;
+    width: 64px;
+    height: auto;
+    padding: 6px 0;
+    border-radius: 32px;
+  }
+
+  .v-tools button {
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 0;
+    font-size: 11px;
+  }
+
+  .v-float {
+    bottom: calc(16px + var(--rise, 0px));
+  }
+
+  .v-side-right {
+    right: 92px;
+  }
+}
+
+/* The three label choices stay on one line each, also in a narrow side panel. */
+.v-features-actions .v-tool {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+/* The viewer's own share carries the exact view, so the page-link share stays out of its header. */
+.v-root > .app-header [data-act='share-page'] {
+  display: none;
+}

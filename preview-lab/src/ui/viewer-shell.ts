@@ -28,7 +28,9 @@ import {
 import { featureSheetFor } from '../features/feature-catalog.ts';
 import { FeatureOverlay } from '../features/feature-overlay.ts';
 import type { LabelArea } from '../features/feature-layout.ts';
-import { featureLabel, featureListRows, featuresPanelMarkup } from '../features/feature-panel.ts';
+import {
+  featureIdsFor, featureLabel, featureListRows, featuresPanelMarkup, featuresViewMatches, type FeaturesView,
+} from '../features/feature-panel.ts';
 import type { FeatureSheet } from '../types/features.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl } from '../state/scene-serializer.ts';
@@ -36,6 +38,8 @@ import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
 import { ComponentContextMenu, type ContextMenuActionHandlers } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
+import { openSettingsSheet } from './settings-sheet.ts';
+import { eyeAction, eyeIcon, eyeLabel, showingNote, showingState } from './visibility-eye.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
@@ -148,6 +152,13 @@ interface PartGroup {
   ids: string[];
 }
 
+/** The count of parts a system shares with others, as a pill; nothing when there are none. */
+function sharedPill(count: number): string {
+  return count
+    ? `<small class="v-interface-pill" title="Parts this system shares with another system">${count} shared</small>`
+    : '';
+}
+
 export class ViewerShell {
   private readonly host: HTMLElement;
   private readonly registry: ModelRegistry;
@@ -213,6 +224,8 @@ export class ViewerShell {
   private systemBrowsing = false;
   private hideHardware = false;
   private readonly collapsedTiers = new Set<string>();
+  /** Assemblies folded away in the Part list. */
+  private readonly collapsedGroups = new Set<string>();
   private featureOverlay: FeatureOverlay | null = null;
   /** The labels switched on, for each feature sheet looked at. */
   private readonly shownFeatures = new Map<string, Set<string>>();
@@ -421,6 +434,7 @@ export class ViewerShell {
               <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
               <h1 class="v-title">${escapeHtml(shortName(this.entry))}</h1>
               <button class="icon-link" data-act="help" aria-label="How to move around">${icons.help(22)}</button>
+              <button class="icon-link" data-act="settings" aria-label="Settings">${icons.settings(22)}</button>
               <button class="icon-link" data-act="share" aria-label="Share this view">${icons.share(22)}</button>
             </header>
             <div class="v-stage">
@@ -899,6 +913,7 @@ export class ViewerShell {
           : `${target.partIds.length} parts`,
         isTranslucent: allTranslucent,
         hasHiddenOrIsolated,
+        hasFeatures: target.partIds.length === 1 && featureSheetFor(this.entry.id, target.partIds[0]) !== undefined,
       },
       { ...this.contextHandlers(target), onClose: restoreCard },
       controls,
@@ -916,6 +931,9 @@ export class ViewerShell {
         if (target) this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
       },
       onFocus: () => this.changeFocusMode(true),
+      onFeatures: () => {
+        if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
+      },
       onRestore: () => this.history.restoreAll(),
       onReportIssue: () => this.openReport(),
       onClose: () => {},
@@ -1302,6 +1320,9 @@ export class ViewerShell {
       case 'help':
         showGestureGuide();
         break;
+      case 'settings':
+        openSettingsSheet();
+        break;
       case 'share':
         this.openShare();
         break;
@@ -1456,6 +1477,14 @@ export class ViewerShell {
       case 'vis':
         this.toggleGroup(id);
         break;
+      case 'group-vis':
+        this.toggleSubassembly(id);
+        break;
+      case 'group-toggle':
+        if (this.collapsedGroups.has(id)) this.collapsedGroups.delete(id);
+        else this.collapsedGroups.add(id);
+        this.syncChrome();
+        break;
       case 'select-all':
         this.toggleAllListed();
         break;
@@ -1474,6 +1503,11 @@ export class ViewerShell {
         break;
       case 'feature-vis':
         this.toggleFeature(id);
+        break;
+      case 'features-all':
+      case 'features-default':
+      case 'features-none':
+        this.setFeaturesView(action.replace('features-', '') as FeaturesView);
         break;
       case 'features': {
         const target = this.getActiveSelectionTarget();
@@ -1545,9 +1579,7 @@ export class ViewerShell {
       const bottom = this.root.querySelector<HTMLElement>('[data-bottom]');
       const sheet = target.closest<HTMLElement>('.v-bottom > .v-panel');
       const kind = bottom?.dataset.panel ?? '';
-      if (sheet && this.upright() && ['parts', 'motions', 'features'].includes(kind)
-          && !target.closest('button, input, a, label')
-          && event.clientY - sheet.getBoundingClientRect().top < 24) {
+      if (sheet && this.upright() && ['parts', 'motions', 'features'].includes(kind) && target.closest('.v-grab')) {
         const resize = new ResizeDrag(sheet, phoneLimits());
         resize.begin(event);
         this.sheetDrag = { resize, kind };
@@ -1799,6 +1831,15 @@ export class ViewerShell {
     this.syncChrome();
   }
 
+  /** Every label, the ones the sheet starts with, or none: for adding features one at a time. */
+  private setFeaturesView(view: FeaturesView): void {
+    const subject = this.featureSubject();
+    if (!subject) return;
+    this.shownFeatures.set(subject.sheet.id, featureIdsFor(subject.sheet.features, view));
+    if (this.activeFeatureId && !this.shownFor(subject.sheet).has(this.activeFeatureId)) this.activeFeatureId = null;
+    this.syncChrome();
+  }
+
   private toggleFeature(id: string): void {
     const subject = this.featureSubject();
     if (!subject) return;
@@ -1947,6 +1988,7 @@ export class ViewerShell {
     }
     if (!panel) return;
     this.renderPanel(bottom, panel);
+    if (panel === 'parts' || panel === 'motions' || panel === 'features') this.ensureGrab(bottom);
     const saved = this.sheetHeights.get(panel);
     const sheet = bottom.querySelector<HTMLElement>('.v-panel');
     if (saved && sheet && this.upright()) {
@@ -1954,6 +1996,16 @@ export class ViewerShell {
       sheet.style.maxHeight = 'none';
     }
     if (over) this.floatPanel(bottom, dockHeight);
+  }
+
+  /** The strip at the top of a phone's list that a finger takes hold of to change the list's height. */
+  private ensureGrab(bottom: HTMLElement): void {
+    const sheet = bottom.querySelector<HTMLElement>(':scope > .v-panel');
+    if (!sheet || sheet.querySelector(':scope > .v-grab')) return;
+    const grab = document.createElement('div');
+    grab.className = 'v-grab';
+    grab.setAttribute('aria-hidden', 'true');
+    sheet.prepend(grab);
   }
 
   /** Holds the bottom bar at `height` with its panel rising above it; 0 lets it size itself. */
@@ -2073,6 +2125,25 @@ export class ViewerShell {
     this.syncScrubber();
   }
 
+  /** The assemblies, named and sorted, each with the parts it holds. */
+  private subassemblyGroups(): PartGroup[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    return Array.from(hierarchy.subassemblies, ([key, group]) => {
+      const part = hierarchy.parts.get(group.partIds[0]);
+      const system = part?.systemLabel ?? '';
+      // Parts without their own assembly are all called "General"; name those by their system.
+      return group.label === 'General'
+        ? {
+            key,
+            label: system,
+            note: part && this.hasNamedAssemblies(part.systemId) ? 'Other parts' : '',
+            ids: group.partIds,
+          }
+        : { key, label: group.label, note: system, ids: group.partIds };
+    }).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
   private partGroups(): PartGroup[] {
     const hierarchy = this.hierarchy;
     if (!hierarchy) return [];
@@ -2082,27 +2153,83 @@ export class ViewerShell {
         return { key: id, label: system.label, note: '', ids: system.partIds };
       });
     }
-    if (this.listLevel === 'subassembly') {
-      return Array.from(hierarchy.subassemblies, ([key, group]) => {
-        const part = hierarchy.parts.get(group.partIds[0]);
-        const system = part?.systemLabel ?? '';
-        // Parts without their own assembly are all called "General"; name those by their system.
-        return group.label === 'General'
-          ? {
-              key,
-              label: system,
-              note: part && this.hasNamedAssemblies(part.systemId) ? 'Other parts' : '',
-              ids: group.partIds,
-            }
-          : { key, label: group.label, note: system, ids: group.partIds };
-      }).sort((a, b) => a.label.localeCompare(b.label));
-    }
+    if (this.listLevel === 'subassembly') return this.subassemblyGroups();
     return Array.from(hierarchy.parts.values(), (part) => ({
       key: part.id,
       label: part.label,
       note: part.subassemblyLabel === 'General' ? part.systemLabel : part.subassemblyLabel,
       ids: [part.id],
     }));
+  }
+
+  /**
+   * The Part list under its assemblies: what the search matches (a whole assembly when its name
+   * does) and what the hardware switch leaves.
+   */
+  private groupedPartRows(): PartGroup[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    const query = this.partSearch.trim().toLowerCase();
+    const partMatches = (id: string) => {
+      const part = hierarchy.parts.get(id);
+      return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
+    };
+    return this.subassemblyGroups().flatMap((group) => {
+      const whole = !query || group.label.toLowerCase().includes(query);
+      const ids = this.filterHardware(group.ids).filter((id) => whole || partMatches(id));
+      return ids.length ? [{ ...group, ids }] : [];
+    });
+  }
+
+  /** A header for each assembly, with the way to fold it away and an eye for all of it. */
+  private groupedPartMarkup(parts: PartGroup[], rowFor: (group: PartGroup) => string): string[] {
+    const byId = new Map(parts.map((part) => [part.key, part]));
+    const searching = this.partSearch.trim().length > 0;
+    return this.groupedPartRows().flatMap((group) => {
+      const state = showingState(group.ids, (id) => this.isPartHidden(id));
+      const folded = !searching && this.collapsedGroups.has(group.key);
+      const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
+      const note = [count, group.note, showingNote(state)].filter(Boolean).join(' · ');
+      const head = `
+        <li class="v-group-head ${state === 'none' ? 'is-hidden' : ''}">
+          <button class="v-group-main" data-act="group-toggle" data-id="${escapeHtml(group.key)}" aria-expanded="${!folded}">
+            <span class="v-group-chevron" aria-hidden="true">${icons.chevron(16)}</span>
+            <span class="v-group-name">${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+          </button>
+          <button class="icon-link" data-act="group-vis" data-id="${escapeHtml(group.key)}" aria-label="${escapeHtml(eyeLabel(state, group.label))}">
+            ${eyeIcon(state)}
+          </button>
+        </li>`;
+      if (folded) return [head];
+      const rows = group.ids.map((id) => byId.get(id)).filter((part): part is PartGroup => part !== undefined);
+      return [head, ...rows.map(rowFor)];
+    });
+  }
+
+  /** Hides or shows every part of an assembly in the Part list. */
+  private toggleSubassembly(key: string): void {
+    const group = this.groupedPartRows().find((g) => g.key === key);
+    if (group) this.setShowing(group.ids, group.label);
+  }
+
+  /** The eye's rule: hide what is all on screen; anything less is shown in full. */
+  private setShowing(ids: string[], label: string): void {
+    if (!ids.length) return;
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+    if (eyeAction(showingState(ids, (id) => this.isPartHidden(id))) === 'hide') {
+      this.history.hide(ids, `Hide ${label}`, { materializeIsolationFrom });
+    } else {
+      this.history.restore(ids, `Show ${label}`, { materializeIsolationFrom });
+    }
+  }
+
+  private sharedCount(ids: string[], systemId: string): number {
+    const parts = this.hierarchy?.parts;
+    if (!parts) return 0;
+    return ids.filter((id) => {
+      const part = parts.get(id);
+      return part ? isSharedSystemInterface(part, systemId) : false;
+    }).length;
   }
 
   private renderPartsPanel(container: HTMLElement): void {
@@ -2201,33 +2328,35 @@ export class ViewerShell {
     const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
     const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
     const selectAllEye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
-    const allHidden = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
+    const listedState = showingState(allListedIds, (id) => this.isPartHidden(id));
     selectAllRow.hidden = filteredGroups.length === 0;
     selectAllLabel.textContent = selectAll.label;
-    selectAllEye.innerHTML = allHidden ? icons.eyeOff(20) : icons.eye(20);
-    selectAllEye.setAttribute('aria-label', `${allHidden ? 'Show' : 'Hide'} ${selectAll.label}`);
+    selectAllEye.innerHTML = eyeIcon(listedState);
+    selectAllEye.setAttribute('aria-label', eyeLabel(listedState, selectAll.label));
 
     const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
-    const rows = filteredGroups.map((group) => {
-      const hidden = group.ids.every((id) => this.isPartHidden(id));
+    // In the Part list the assembly is a header and its parts sit under it, so a part needs no second line.
+    const nested = this.listLevel === 'part';
+    const rowFor = (group: PartGroup): string => {
+      const state = showingState(group.ids, (id) => this.isPartHidden(id));
       const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
-      const features = this.listLevel === 'part' ? featureSheetFor(this.entry.id, group.key)?.features.length : 0;
-      const note = [this.listLevel === 'part' ? '' : count, group.note,
-        features ? `${features} features` : '', hidden ? 'hidden' : '']
+      const features = nested ? featureSheetFor(this.entry.id, group.key)?.features.length : 0;
+      const note = [nested ? '' : count, nested ? '' : group.note, features ? `${features} features` : '', showingNote(state)]
         .filter(Boolean)
         .join(' · ');
       const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
       return `
-        <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
+        <li class="v-row ${nested ? 'v-grouped-part' : ''} ${state === 'none' ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
           <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
-            <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+            <span>${escapeHtml(group.label)}</span>${note || !nested ? `<small>${escapeHtml(note)}</small>` : ''}
           </button>
-          ${this.listLevel === 'part' ? this.featuresShortcut(group.key, group.label) : ''}
-          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
-            ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+          ${nested ? this.featuresShortcut(group.key, group.label) : ''}
+          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${escapeHtml(eyeLabel(state, group.label))}">
+            ${eyeIcon(state)}
           </button>
         </li>`;
-    });
+    };
+    const rows = nested ? this.groupedPartMarkup(filteredGroups, rowFor) : filteredGroups.map(rowFor);
 
     patchList(
       container.querySelector<HTMLElement>('.v-list')!,
@@ -2347,21 +2476,13 @@ export class ViewerShell {
     if (!this.hierarchy) return;
     const ids = this.filterHardware(canonicalSystemPartIds(this.hierarchy, id));
     if (!ids.length) return;
-    const materializeIsolationFrom = this.hierarchy.parts.keys();
-    const label = SYSTEM_LABELS.get(id) ?? id;
-    if (ids.every((partId) => this.isPartHidden(partId))) {
-      this.history.restore(ids, `Show ${label}`, { materializeIsolationFrom });
-    } else {
-      this.history.hide(ids, `Hide ${label}`, { materializeIsolationFrom });
-    }
+    this.setShowing(ids, SYSTEM_LABELS.get(id) ?? id);
   }
 
   private toggleAllExplorer(): void {
     if (!this.hierarchy) return;
     const ids = this.filterHardware([...this.hierarchy.parts.keys()]);
-    const materializeIsolationFrom = this.hierarchy.parts.keys();
-    if (ids.every((partId) => this.isPartHidden(partId))) this.history.restore(ids, 'Show all parts', { materializeIsolationFrom });
-    else this.history.hide(ids, 'Hide all parts', { materializeIsolationFrom });
+    this.setShowing(ids, 'all parts');
   }
 
   private renderSystemPanel(container: HTMLElement): void {
@@ -2375,7 +2496,7 @@ export class ViewerShell {
       container.innerHTML = `
         <div class="v-panel v-system-card">
           <div class="v-panel-head">
-            <div><h2>${escapeHtml(system.label)}</h2><p class="v-part-sub">${parts}${system.shared ? ` · ${system.shared} shared` : ''}</p></div>${close}
+            <div><h2>${escapeHtml(system.label)}</h2><p class="v-part-sub">${parts}${sharedPill(system.shared)}</p></div>${close}
           </div>
           <div class="v-part-actions">${isolate}</div>
         </div>`;
@@ -2385,7 +2506,7 @@ export class ViewerShell {
       <div class="v-panel v-part-bar v-system-bar">
         <div class="v-part-back"><button class="v-player-back" data-act="system-clear"><span class="v-arrow is-left">${icons.chevron(16)}</span><span>All systems</span></button>${close}</div>
         <div class="v-panel-head"><h2>${escapeHtml(system.label)}</h2></div>
-        <p class="v-part-sub">${parts}${system.shared ? ` · ${system.shared} shared with other systems` : ''}</p>
+        <p class="v-part-sub">${parts}${sharedPill(system.shared)}</p>
         <div class="v-part-actions"><button class="v-tool" data-act="system-parts">Parts</button>${isolate}</div>
       </div>`;
   }
@@ -2473,12 +2594,12 @@ export class ViewerShell {
     const everything = hierarchy ? this.filterHardware([...hierarchy.parts.keys()]) : [];
     const allRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
     allRow.hidden = !hierarchy;
-    const allHidden = everything.length > 0 && everything.every((id) => this.isPartHidden(id));
+    const everythingState = showingState(everything, (id) => this.isPartHidden(id));
     container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent =
       `${everything.length.toLocaleString('en-US')} parts`;
-    const allEye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
-    allEye.innerHTML = allHidden ? icons.eyeOff(20) : icons.eye(20);
-    allEye.setAttribute('aria-label', allHidden ? 'Show all parts' : 'Hide all parts');
+    const allEye = container.querySelector<HTMLElement>('[data-select-all-eye]')!;
+    allEye.innerHTML = eyeIcon(everythingState);
+    allEye.setAttribute('aria-label', eyeLabel(everythingState, 'all parts'));
     if (!hierarchy) return patchList(list, []);
     const query = this.partSearch.trim().toLowerCase();
     const partMatches = (id: string) => {
@@ -2507,12 +2628,13 @@ export class ViewerShell {
         for (const group of groups) {
           const ids = this.filterHardware(group.partIds);
           const active = this.activeSystemId === group.id;
-          const hidden = ids.length > 0 && ids.every((id) => this.isPartHidden(id));
-          rows.push(`<li class="v-row v-system-row ${active ? 'is-selected' : ''} ${hidden ? 'is-hidden' : ''}"><button class="v-row-main"
+          const state = showingState(ids, (id) => this.isPartHidden(id));
+          const note = showingNote(state);
+          rows.push(`<li class="v-row v-system-row ${active ? 'is-selected' : ''} ${state === 'none' ? 'is-hidden' : ''}"><button class="v-row-main"
             data-act="explorer-system" data-id="${group.id}" aria-pressed="${active}" ${ids.length ? '' : 'disabled'}>
-            <span>${escapeHtml(group.label)}</span><small>${ids.length} parts</small></button>
-            <button class="icon-link" data-act="system-vis" data-id="${group.id}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}" ${ids.length ? '' : 'disabled'}>
-              ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+            <span>${escapeHtml(group.label)}</span><span class="v-sub-line"><small>${ids.length} parts${note ? ` · ${note}` : ''}</small>${sharedPill(this.sharedCount(ids, group.id))}</span></button>
+            <button class="icon-link" data-act="system-vis" data-id="${group.id}" aria-label="${escapeHtml(eyeLabel(state, group.label))}" ${ids.length ? '' : 'disabled'}>
+              ${eyeIcon(state)}
             </button></li>`);
           if (active) rows.push(...partRows(ids, group.id, group.label));
         }
@@ -2538,6 +2660,16 @@ export class ViewerShell {
     container.querySelector<HTMLElement>('[data-features-title]')!.textContent = `${subject.sheet.title} features`;
     container.querySelector<HTMLElement>('[data-features-count]')!.textContent =
       `${shown.size} of ${subject.sheet.features.length} labels on`;
+    const features = subject.sheet.features;
+    container.querySelectorAll<HTMLButtonElement>('.v-features-actions [data-act]').forEach((button) => {
+      const view = button.dataset.act!.replace('features-', '') as FeaturesView;
+      button.setAttribute('aria-pressed', String(featuresViewMatches(features, shown, view)));
+    });
+    // "Default" is not a choice of its own where it would be the same as all or none.
+    const defaults = featureIdsFor(features, 'default').size;
+    const defaultButton = container.querySelector<HTMLButtonElement>('[data-features-default]')!;
+    defaultButton.textContent = `Default · ${defaults}`;
+    defaultButton.hidden = defaults === 0 || defaults === features.length;
     patchList(
       container.querySelector<HTMLElement>('.v-list')!,
       featureListRows(subject.sheet.features, shown, this.activeFeatureId)
@@ -2553,6 +2685,13 @@ export class ViewerShell {
   }
 
   private filteredPartGroups(): PartGroup[] {
+    // The Part list is every part under its assembly; the parts are what a press acts on.
+    if (this.listLevel === 'part' && this.hierarchy) {
+      const parts = this.hierarchy.parts;
+      return this.groupedPartRows()
+        .flatMap((group) => group.ids)
+        .map((id) => ({ key: id, label: parts.get(id)!.label, note: '', ids: [id] }));
+    }
     const query = this.partSearch.trim().toLowerCase();
     const matches = (group: PartGroup) =>
       !query ||
@@ -2572,16 +2711,7 @@ export class ViewerShell {
     if (allListedIds.length === 0) return;
 
     const query = this.partSearch.trim();
-    const anyVisible = allListedIds.some((id) => !this.isPartHidden(id));
-    const materializeIsolationFrom = this.hierarchy?.parts.keys();
-
-    if (anyVisible) {
-      const label = query ? `Hide ${allListedIds.length} matching` : 'Hide all parts';
-      this.history.hide(allListedIds, label, { materializeIsolationFrom });
-    } else {
-      const label = query ? `Show ${allListedIds.length} matching` : 'Show all parts';
-      this.history.restore(allListedIds, label, { materializeIsolationFrom });
-    }
+    this.setShowing(allListedIds, query ? `${allListedIds.length} matching` : 'all parts');
   }
 
   private pickGroup(key: string): void {
@@ -2608,12 +2738,7 @@ export class ViewerShell {
   private toggleGroup(key: string): void {
     const group = this.filteredPartGroups().find((g) => g.key === key);
     if (!group) return;
-    const materializeIsolationFrom = this.hierarchy?.parts.keys();
-    if (group.ids.every((id) => this.isPartHidden(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`, { materializeIsolationFrom });
-    } else {
-      this.history.hide(group.ids, `Hide ${group.label}`, { materializeIsolationFrom });
-    }
+    this.setShowing(group.ids, group.label);
   }
 
   private renderPartPanel(container: HTMLElement): void {
