@@ -745,8 +745,9 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     anim.add_clip("reassembly", remap(re_tracks))
     from scripts.bake_web_motion import Bake
     from scripts.web_system_flows import (
-        SystemFlowBuilder, c172p_cooling_routes, c172p_exhaust_routes, c172p_fuel_routes, c172p_ignition_routes,
-        c172p_oil_routes, c172p_propeller_routes, c172p_spark_times, c172p_valve_windows,
+        SystemFlowBuilder, c172p_cooling_routes, c172p_exhaust_routes, c172p_four_stroke_routes,
+        c172p_fuel_routes, c172p_ignition_routes, c172p_induction_routes, c172p_oil_routes,
+        c172p_propeller_routes, c172p_spark_times, c172p_valve_train_routes, c172p_valve_windows,
     )
     from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING, C172P_PROPELLER
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_flow_centerlines import (
@@ -766,16 +767,22 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     flows.build_starting_and_charging(flow_op)
     flows.build_cooling(c172p_cooling_routes(flow_bake))
     flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines()))
-    flows.build_routed_flow(c172p_fuel_routes(flow_bake, fuel_flow_centerlines(), fuel_flow_anchors()))
+    fuel_lines = fuel_flow_centerlines()
+    fuel_anchors = fuel_flow_anchors()
+    flows.build_routed_flow(c172p_fuel_routes(flow_bake, fuel_lines, fuel_anchors))
     # The ignition clip runs on the operating cycle (crank, pistons, valves), so each spark lands at its cylinder's
     # firing top centre less the advance.
     flows.build_routed_flow(c172p_ignition_routes(flow_bake, ignition_flow_centerlines(),
                                                   c172p_spark_times(REST_CRANK_DEG), flow_op))
-    # The exhaust clip runs on the operating cycle too: each cylinder's gas leaves while its CAD cam lobe holds the
-    # exhaust valve open (the same valve_pose the valves move by).
+    # Valve open windows from the exact CAD cam-lobe lift schedules drive exhaust, induction, 4-stroke and valvetrain.
+    intake_valve_t = c172p_valve_windows(lambda cyl, deg: VM.valve_pose(cyl, "intake", deg).valve_lift,
+                                         REST_CRANK_DEG)
     exhaust_valve_t = c172p_valve_windows(lambda cyl, deg: VM.valve_pose(cyl, "exhaust", deg).valve_lift,
                                           REST_CRANK_DEG)
     flows.build_routed_flow(c172p_exhaust_routes(flow_bake, exhaust_flow_centerlines(), exhaust_valve_t, flow_op))
+    flows.build_routed_flow(c172p_induction_routes(flow_bake, fuel_lines, fuel_anchors, intake_valve_t, flow_op))
+    flows.build_routed_flow(c172p_four_stroke_routes(flow_bake, REST_CRANK_DEG, intake_valve_t, exhaust_valve_t, flow_op))
+    flows.build_routed_flow(c172p_valve_train_routes(flow_bake, REST_CRANK_DEG, intake_valve_t, exhaust_valve_t, flow_op))
     # The propeller clip: the crank's power strokes turn the propeller (the operating tracks) and its slipstream.
     flows.build_routed_flow(c172p_propeller_routes(
         flow_bake, REST_CRANK_DEG, C172P_PROPELLER["prop_diameter"].value / 2.0,
