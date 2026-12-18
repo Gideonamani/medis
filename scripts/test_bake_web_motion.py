@@ -262,6 +262,32 @@ def c172p_fuel_fixture():
     return c172p_flow_fixture(entries), lines, anchors
 
 
+def c172p_ignition_fixture():
+    """The C172P flow fixture plus magnetos, leads, plugs and pistons (glTF metres); synthetic lead centerlines (mm)."""
+    g = lambda x, y, z: (x / 1000, z / 1000, -y / 1000)  # world mm to glTF metres
+    entries = [
+        ("Slick_4371_left_distributor_housing", "ignition", g(-800, 90, 60), (.06, .06, .06)),
+        ("Slick_4371_right_distributor_housing", "ignition", g(-800, -90, 60), (.06, .06, .06)),
+        ("Battery__0935_Battery_Manifold_Hold_Down_Cover", "accessories", g(-700, 200, 100), (.05, .05, .05)),
+    ]
+    lines, anchors = {}, {}
+    f = wsf.fillet_polyline
+    for cyl, x, side in ((1, -170.0, -1), (2, -230.0, 1), (3, -370.0, -1), (4, -430.0, 1)):
+        entries.append((f"PistonRod_Cyl{cyl}__piston_forged_14D23912", "cylinders", g(x, side * 120, 0), (.05, .05, .05)))
+        for plug, level, z in ((1, "upper", 60.0), (-1, "lower", -60.0)):
+            terminal = (x, side * 300.0, z)
+            insert = (x, side * 280.0, z)
+            entries.append((f"Harness_lead_cyl_{cyl}_{level}", "ignition", g(-500, side * 200, z), (.3, .1, .02)))
+            entries.append((f"SparkPlug__REM38E_cyl_{cyl}_{level}_terminal", "cylinders", g(*terminal), (.01, .01, .01)))
+            entries.append((f"Cylinder_{cyl}__spark_plug_insert_{plug}_66796", "cylinders", g(*insert), (.01, .01, .01)))
+            mag = (-800.0, side * 90.0, 60.0)
+            # The last span arrives along the plug axis, as the CAD leads do.
+            lines[f"ignition_lead_{cyl}_{level}"] = f([mag, (-600.0, side * 360.0, z), (x, side * 360.0, z), terminal],
+                                                      30.0)
+            anchors[f"plug_axis_{cyl}_{level}"] = (0.0, -side * 1.0, 0.0)
+    return c172p_flow_fixture(entries), lines, anchors
+
+
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
@@ -430,6 +456,68 @@ class TestWebSystemFlows(unittest.TestCase):
         lines.pop("induction_pipe_4")
         with self.assertRaisesRegex(ValueError, "induction_pipe_4"):
             wsf.c172p_fuel_routes(bake, lines, anchors)
+
+    def test_c172p_spark_times_fire_1_3_2_4_before_top_centre(self):
+        rest = 30.0
+        times = wsf.c172p_spark_times(rest)
+        self.assertEqual(sorted(times), [1, 2, 3, 4])
+        order = sorted(times, key=times.get)
+        start = order.index(1)
+        self.assertEqual(order[start:] + order[:start], [1, 3, 2, 4])
+        for cyl, t in times.items():
+            self.assertTrue(0 <= t < 8.0)
+            # The operating cycle turns 90 deg/s from the rest pose; firing top centre is FIRING_PHASE_DEG.
+            crank = (rest + 90.0 * t) % 720.0
+            self.assertAlmostEqual((wsf.FIRING_PHASE_DEG[cyl] - crank) % 720.0, wsf.SPARK_ADVANCE_DEG, places=6)
+
+    def test_c172p_ignition_flow_follows_each_lead_into_the_plug(self):
+        bake, lines, anchors = c172p_ignition_fixture()
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        times = wsf.c172p_spark_times(30.0)
+        flow = wsf.c172p_ignition_routes(appended, lines, anchors, times)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "ignition-and-spark"])
+        spec = builder.systems[0]
+        self.assertEqual(spec["systemId"], "ignition")
+        self.assertEqual(len(flow["routes"]), 8)
+        self.assertEqual(len(flow["glows"]), 8)
+        self.assertTrue(all(wsf.max_turn_deg(c) <= 18 for k, c in builder._recorded_curves.items()
+                            if k.startswith("ignition-and-spark:")))
+        # The pulse runs along the lead point for point, then on to the plug insert, where the spark shows.
+        cue = builder._recorded_curves["ignition-and-spark:Voltage cyl 3 lower"]
+        lead = [wsf.mm_to_gltf(p) for p in lines["ignition_lead_3_lower"]]
+        self.assertEqual(cue[:len(lead)], lead)
+        insert = appended.center("Cylinder_3__spark_plug_insert_-1_66796")
+        self.assertLess(math.dist(cue[-1], insert), 1e-9)
+        for route in flow["routes"]:
+            cyl = int(route["label"].split()[2])
+            self.assertAlmostEqual(route["t_end"], times[cyl])
+        for name, style, centre, t0, t1, radius in flow["glows"]:
+            self.assertEqual(style, "spark")
+            self.assertAlmostEqual(t0, times[int(name.split()[2])])
+        self.assertEqual([s["label"].split(" (")[0] for s in sorted(flow["stages"], key=lambda s: s["progress"])],
+                         [f"Cylinder {n} fires" for n in sorted(times, key=times.get)])
+        self.assertIn("Slick_4371_left_distributor_housing", spec["componentIds"])
+        self.assertIn("PistonRod_Cyl2__piston_forged_14D23912", spec["componentIds"])
+        self.assertNotIn("Battery__0935_Battery_Manifold_Hold_Down_Cover", spec["componentIds"])
+
+    def test_c172p_ignition_flow_rejects_missing_hardware(self):
+        bake, lines, anchors = c172p_ignition_fixture()
+        times = wsf.c172p_spark_times(30.0)
+        bake.names.pop("Slick_4371_right_distributor_housing")
+        with self.assertRaisesRegex(ValueError, "right magneto"):
+            wsf.c172p_ignition_routes(bake, lines, anchors, times)
+        bake, lines, anchors = c172p_ignition_fixture()
+        bake.names.pop("Cylinder_4__spark_plug_insert_1_66796")
+        with self.assertRaisesRegex(ValueError, "cylinder 4 upper spark plug insert"):
+            wsf.c172p_ignition_routes(bake, lines, anchors, times)
+        bake, lines, anchors = c172p_ignition_fixture()
+        lines.pop("ignition_lead_2_upper")
+        with self.assertRaisesRegex(ValueError, "ignition_lead_2_upper"):
+            wsf.c172p_ignition_routes(bake, lines, anchors, times)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
