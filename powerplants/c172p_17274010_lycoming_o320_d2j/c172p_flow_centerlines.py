@@ -18,6 +18,7 @@ import build123d as bd
 FINE_STEP = 0.2  # mm between the fine samples an edge is measured on
 MAX_TURN_DEG = 6.0
 MAX_CHORD = 30.0  # mm
+ELBOW_R = 4.0  # mm, centreline turn inside the lower-plug terminal elbows (`illustrative`)
 COOLER_ELBOW_R = 8.0  # mm, centreline turn inside the MS20823-8 engine elbows and the 8406R fittings (`illustrative`)
 
 
@@ -155,4 +156,35 @@ def fuel_flow_anchors() -> dict[str, tuple[float, float, float]]:
     return out
 
 
-__all__ = ["fuel_flow_anchors", "fuel_flow_centerlines", "oil_flow_centerlines", "sample_path"]
+@cache
+def ignition_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """The eight harness leads, magneto output socket to the spark plug, engine world mm (#170).
+
+    Keys `ignition_lead_{n}_{upper|lower}`. Each is sampled from the wire its lead is swept along
+    (`harness_lead_routes`): an upper lead ends on the plug terminal, a lower lead at its 90 degree elbow's
+    corner, so a lower line continues through the elbow (radius `ELBOW_R`) onto the plug terminal.
+    """
+    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
+    from engines.lycoming_o320_d2j import interfaces as I
+    from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import harness_lead_routes
+
+    out: dict[str, list[tuple[float, float, float]]] = {}
+    for n, upper, wire in harness_lead_routes():
+        line = sample_path(wire)
+        if not upper:
+            target, approach = _connector(I.CYLINDERS[n], cylinder_assembly.spark_connector(-1))
+            corner = bd.Vector(*line[-1])
+            tangent = (corner - bd.Vector(*line[-2])).normalized()
+            elbow = _rounded([corner - tangent * 2 * ELBOW_R, corner, target], ELBOW_R)
+            tail = sample_path(elbow)
+            line = line[:-1] + [p for p in tail if (bd.Vector(*p) - corner).dot(tangent) > -ELBOW_R]
+        out[f"ignition_lead_{n}_{'upper' if upper else 'lower'}"] = line
+    return out
+
+
+
+__all__ = [
+    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
+    "oil_flow_centerlines", "sample_path",
+]

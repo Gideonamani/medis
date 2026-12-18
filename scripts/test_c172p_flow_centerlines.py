@@ -109,5 +109,43 @@ class TestFuelFlowCenterlines(unittest.TestCase):
             self.assertLess(worst, 0.5, f"{key} ribbon strays {worst:.2f} mm from its hose")
 
 
+@unittest.skipUnless(HAS_CAD, "requires the CAD toolchain")
+class TestIgnitionFlowCenterlines(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_flow_centerlines as M
+
+        cls.M = M
+        cls.lines = M.ignition_flow_centerlines()
+
+    def test_keys_run_from_the_magneto_to_the_plug(self):
+        from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+        from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
+        from engines.lycoming_o320_d2j import interfaces as I
+
+        keys = {f"ignition_lead_{n}_{lv}" for n in range(1, 5) for lv in ("upper", "lower")}
+        self.assertEqual(set(self.lines), keys)
+        for n in range(1, 5):
+            for side, level in ((1, "upper"), (-1, "lower")):
+                line = self.lines[f"ignition_lead_{n}_{level}"]
+                target, _ = _connector(I.CYLINDERS[n], cylinder_assembly.spark_connector(side))
+                self.assertLess(math.dist(line[-1], tuple(target)), 0.5, f"{n} {level} ends on the plug terminal")
+                self.assertLess(line[0][0], line[-1][0], f"{n} {level} starts aft, at the magneto")
+
+    def test_smooth_and_coaxial_with_the_harness_wires(self):
+        from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import harness_lead_routes
+        from web_system_flows import max_turn_deg
+
+        for n, upper, wire in harness_lead_routes():
+            key = f"ignition_lead_{n}_{'upper' if upper else 'lower'}"
+            line = self.lines[key]
+            self.assertLessEqual(max_turn_deg(line), 18.0, key)
+            # A lower lead's wire ends at its elbow corner, which the pulse rounds at ELBOW_R: compare up to the bend.
+            length = wire.length - (0 if upper else self.M.ELBOW_R)
+            worst = max(_distance_to_polyline(tuple(wire.position_at(length * i / 200, self.M.bd.PositionMode.LENGTH)),
+                                              line) for i in range(201))
+            self.assertLess(worst, 0.5, f"{key} pulse strays {worst:.2f} mm from its lead")
+
+
 if __name__ == "__main__":
     unittest.main()

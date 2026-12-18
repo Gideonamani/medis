@@ -33,6 +33,9 @@ FLOW_SYSTEM_IDS = {
 # At crank angle 0 deg (t = 0), Cylinder 1 is at firing TDC (360 deg Otto).
 FIRING_ORDER = (1, 3, 2, 4)
 FIRING_PHASE_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}
+# Magneto timing used by the C172P ignition clip: 25 deg before top centre (`illustrative`, the O-320-D series figure
+# as commonly quoted; not yet checked against the TCDS or the magneto timing instructions).
+SPARK_ADVANCE_DEG = 25.0
 
 # Fluid & energy palette (RGBA, KHR_materials_unlit).
 FLUID_STYLES = {
@@ -1470,7 +1473,9 @@ class SystemFlowBuilder:
 
         `flow` is what a route function such as `c172p_oil_routes` returns: `clip`, `label`, `routes` (dicts with
         `label`, `points`, `pulse`, `ribbon`, optional `radius`, `size`, `count`, `t_start`, `t_end`), optional `pools`
-        (name, style, centre, dims), `associated`, `reveal`, `stages`, `colors`, `description` and `degrees`.
+        (name, style, centre, dims), `associated`, `reveal`, `stages`, `colors`, `description` and `degrees`, and for a
+        cycle-locked clip optional `glows` (name, style, centre, t_start, t_end, radius: spark bursts) and `base_tracks`
+        (the operating-cycle tracks resampled to the clip).
         """
         clip = flow["clip"]
         tracks = []
@@ -1489,6 +1494,10 @@ class SystemFlowBuilder:
             )
         for name, style, center, dims in flow.get("pools", ()):
             self.add_box_helper(name, style, clip, center, dims)
+        for name, style, center, t_start, t_end, radius in flow.get("glows", ()):
+            self.add_chamber_glow(tracks, name, style, clip, center, t_start, t_end, radius, kind="spark")
+        # Cycle-locked clips (degrees=720) carry the operating tracks so the parts move with the cues.
+        tracks = list(flow.get("base_tracks", ())) + tracks
         self._system_clip(clip, flow["label"], tracks, flow["associated"], flow["stages"], flow["colors"],
                           flow["description"], reveal=flow.get("reveal", ()), degrees=flow.get("degrees"))
 
@@ -2045,4 +2054,113 @@ def c172p_fuel_routes(bake, centerlines_mm, anchors_mm):
             {"progress": 82, "label": "Intake pipes to the valves",
              "note": "The 69603 hoses and 74084 pipes carry the mixture up to each head; it enters the cylinder when the intake valve opens."},
         ],
+    }
+
+
+def c172p_spark_times(rest_crank_deg, advance_deg=SPARK_ADVANCE_DEG, seconds_per_degree=8.0 / 720.0):
+    """Clip time (s) each cylinder fires, for an operating cycle that starts at `rest_crank_deg` and turns 720 deg.
+
+    Firing top centre is `FIRING_PHASE_DEG` (1-3-2-4, cylinder 1 at 0 deg); the spark comes `advance_deg` earlier.
+    """
+    return {n: ((phase - advance_deg - rest_crank_deg) % 720.0) * seconds_per_degree
+            for n, phase in FIRING_PHASE_DEG.items()}
+
+
+IGNITION_PULSE_S = 0.55  # a lead's voltage pulse arrives at its plug over this long
+IGNITION_SPARK_S = 0.34  # and the spark shows for this long
+
+
+def _split_by_length(points, fraction):
+    """Cut a polyline at `fraction` of its length; both halves share the cut point."""
+    cum = [0.0]
+    for a, b in itertools.pairwise(points):
+        cum.append(cum[-1] + math.dist(a, b))
+    at = cum[-1] * fraction
+    i = next(k for k in range(1, len(points)) if cum[k] >= at)
+    u = (at - cum[i - 1]) / max(cum[i] - cum[i - 1], 1e-12)
+    cut = tuple(a + (b - a) * u for a, b in zip(points[i - 1], points[i]))
+    head = list(points[:i]) + ([cut] if u > 1e-9 else [])
+    tail = [cut] + list(points[i if u < 1 - 1e-9 else i + 1:])
+    return head, tail
+
+
+def _looped_windows(t_start, t_end):
+    """A clip-time window on the looping clip: one span, or two when it crosses the loop start (8 s back to 0 s)."""
+    if t_start < 0.0:
+        return [(DURATION + t_start, DURATION), (0.0, t_end)]
+    if t_end > DURATION:
+        return [(t_start, DURATION), (0.0, t_end - DURATION)]
+    return [(t_start, t_end)]
+
+
+def c172p_ignition_routes(bake, centerlines_mm, spark_t, base_tracks=()):
+    """C172P dual ignition: a voltage pulse along each of the eight harness leads, then a spark at both plugs.
+
+    `centerlines_mm` is `c172p_flow_centerlines.ignition_flow_centerlines()` (magneto socket to plug terminal, CAD)
+    and `spark_t` is `c172p_spark_times(...)`. Each lead's pulse runs on from the terminal straight to the centre of
+    the spark plug insert in the head, where the spark shows. A pulse or spark that crosses the loop start wraps
+    round it, split in two, so a cylinder that fires near 0 s keeps its full pulse. Missing hardware fails the bake.
+    """
+    names = bake.names
+    gl = mm_to_gltf
+    system = "Ignition flow"
+    for side in ("left", "right"):
+        _one(names, lambda n, s=side: n == f"Slick_4371_{s}_distributor_housing", f"{side} magneto", system)
+    need = {f"ignition_lead_{n}_{lv}" for n in (1, 2, 3, 4) for lv in ("upper", "lower")}
+    if not need <= set(centerlines_mm):
+        raise ValueError(f"Ignition flow requires CAD centerlines {sorted(need - set(centerlines_mm))}")
+    routes, glows = [], []
+    for cyl in (1, 2, 3, 4):
+        t1 = spark_t[cyl]
+        for side, level in ((1, "upper"), (-1, "lower")):
+            _one(names, lambda n, c=cyl, lv=level: n == f"Harness_lead_cyl_{c}_{lv}", f"cylinder {cyl} {level} lead",
+                 system)
+            _one(names, lambda n, c=cyl, lv=level: n == f"SparkPlug__REM38E_cyl_{c}_{lv}_terminal",
+                 f"cylinder {cyl} {level} plug", system)
+            insert = _one(names, lambda n, c=cyl, s=side: n == f"Cylinder_{c}__spark_plug_insert_{s}_66796",
+                          f"cylinder {cyl} {level} spark plug insert", system)
+            spark = bake.center(insert)
+            lead = [gl(p) for p in centerlines_mm[f"ignition_lead_{cyl}_{level}"]]
+            end = lead[-1]
+            gap = math.dist(end, spark)
+            steps = max(2, math.ceil(gap / 0.005))
+            tail = [tuple(e + (s - e) * k / steps for e, s in zip(end, spark)) for k in range(1, steps + 1)]
+            label = f"Voltage cyl {cyl} {level}"
+            windows = _looped_windows(t1 - IGNITION_PULSE_S, t1)
+            pieces = [lead + tail]
+            if len(windows) == 2:  # before the loop start: the first part of the lead, then the rest from 0 s
+                pieces = _split_by_length(lead + tail, (windows[0][1] - windows[0][0]) / IGNITION_PULSE_S)
+            for k, (piece, (w0, w1)) in enumerate(zip(pieces, windows)):
+                routes.append({"label": label + (" (wrap)" if k else ""), "points": piece, "pulse": "voltage_pulse",
+                               "ribbon": "voltage_ribbon", "radius": 0.0028, "size": 0.0078, "count": 2,
+                               "t_start": w0, "t_end": w1})
+            for k, (w0, w1) in enumerate(_looped_windows(t1, t1 + IGNITION_SPARK_S)):
+                glows.append((f"Spark cyl {cyl} {level}" + (" (wrap)" if k else ""), "spark", spark, w0, w1, 0.017))
+
+    def ignition_part(n):
+        return (n.startswith(("Slick_4371_", "Harness_", "SparkPlug__REM38E")) or "spark_plug_insert" in n
+                or n.endswith("__piston_forged_14D23912") or n == "Crankshaft__crankshaft_forging_75008")
+    associated = [n for n in names if ignition_part(n)]
+    order = sorted(spark_t, key=spark_t.get)
+    nth = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
+    stages = [{"progress": round(100 * spark_t[n] / DURATION), "label": f"Cylinder {n} fires ({nth[i]})",
+               "note": (f"Both magnetos send a high-voltage pulse down the cylinder {n} upper and lower leads; both plugs "
+                        f"spark {SPARK_ADVANCE_DEG:.0f} degrees before top centre (illustrative timing).")}
+              for i, n in enumerate(order, 1)]
+    stages.sort(key=lambda s: s["progress"])
+    return {
+        "clip": "ignition-and-spark",
+        "label": "Dual magneto ignition",
+        "routes": routes,
+        "glows": glows,
+        "base_tracks": list(base_tracks),
+        "degrees": 720,
+        "associated": associated,
+        "reveal": [],
+        "colors": {"voltage": "#60a5fa", "spark": "#fde047"},
+        "description": ("Two Slick 4371 magnetos each fire one plug in every cylinder, in the 1-3-2-4 firing order, "
+                        "while the crankshaft and pistons turn. Pulses follow the CAD path of each harness lead to its "
+                        "REM38E plug; the spark is shown at the plug insert. Timing is illustrative "
+                        f"({SPARK_ADVANCE_DEG:.0f} degrees before top centre)."),
+        "stages": stages,
     }
