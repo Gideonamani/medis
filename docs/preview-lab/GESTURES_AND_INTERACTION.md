@@ -38,6 +38,15 @@ part is zoomed to. Telling the two apart takes a few rays through the model, one
 page never stops for them. Turning Focus mode off, taking hold of the view, or deselecting ends a
 move on its way.
 
+## Arcade: a tap marks, Submit answer answers
+
+The Arcade games (`src/ui/arcade-play.ts`) differ from the viewer on purpose: a tap there is an
+answer, and a slip of the finger must not be one. A tap on the model only **marks** a part and
+highlights it (with every part that counts as the same answer). Another tap moves the mark, a tap
+on empty space clears it, and **Submit answer** is the only thing that answers. The mark is shown
+and never named, since the name would give the answer away. It is cleared by Skip, Try again and
+the next question; a Hint keeps it. The viewer keeps its one-tap selection.
+
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 
 1. **Drag vs. Click/Tap Separation**

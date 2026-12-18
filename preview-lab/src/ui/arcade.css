@@ -523,3 +523,9 @@
     min-height: 44px;
   }
 }
+
+/* Submit answer waits for a marked part. */
+.quiz-panel .button-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
