@@ -21,6 +21,8 @@ export interface ContextMenuTarget {
   label: string;
   id: string;
   levelLabel: string;
+  /** What tells this target apart: its part number, or how many parts it holds. */
+  detail?: string;
   isTranslucent: boolean;
   hasHiddenOrIsolated: boolean;
 }
@@ -33,10 +35,39 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+const LEVEL_NAMES: Record<string, string> = { part: 'Part', subassembly: 'Assembly', system: 'System' };
+
+function command(act: string, icon: string, caption: string, name = caption, hint = name): string {
+  return `<button class="context-menu-item" role="menuitem" data-act="${act}" aria-label="${name}" title="${hint}">${icon}<span>${caption}</span></button>`;
+}
+
+/** The name and report flag, then the commands. Restore and controls are added only when they apply. */
+function partMarkup(target: ContextMenuTarget): string {
+  const level = LEVEL_NAMES[target.levelLabel] ?? 'Part';
+  const sub = [level, target.detail].filter(Boolean).join(' · ');
+  const fade = target.isTranslucent
+    ? command('translucent', icons.ghost(20), 'Solid', 'Make opaque')
+    : command('translucent', icons.ghost(20), 'Fade', 'Make translucent');
+  return `
+    <div class="context-menu-head">
+      <div class="context-menu-name">
+        <div class="context-menu-title">${escapeHtml(target.label)}</div>
+        <div class="context-menu-sub">${escapeHtml(sub)}</div>
+      </div>
+      <button class="context-menu-icon" role="menuitem" data-act="report" aria-label="Report an issue" title="Report an issue">${icons.flag(20)}</button>
+    </div>
+    <div class="context-menu-row">
+      ${command('details', icons.book(20), 'Details')}
+      ${command('hide', icons.eyeOff(20), 'Hide', 'Hide', 'Hide (H)')}
+      ${command('isolate', icons.isolate(20), 'Isolate', 'Isolate', 'Isolate (I)')}
+      ${fade}
+      ${command('focus', icons.focus(20), 'Focus', 'Focus', 'Focus (C)')}
+    </div>`;
+}
+
 /**
- * Displays a compact floating contextual menu at viewport coordinates (desktop right-click
- * or mobile long-press) with automatic viewport clamping. With no part as target it shows
- * only the controls item (and Restore all when something is hidden).
+ * The menu from a right-click or a long press: two rows for a part, and a small pill over empty
+ * space. It sits above a finger, or at a mouse pointer, kept inside the window.
  */
 export class ComponentContextMenu {
   private el: HTMLDivElement | null = null;
@@ -54,41 +85,22 @@ export class ComponentContextMenu {
     target: ContextMenuTarget | null,
     handlers: ContextMenuActionHandlers,
     controls?: ContextMenuControls,
-    hasHiddenOrIsolated = target?.hasHiddenOrIsolated ?? false
+    hasHiddenOrIsolated = target?.hasHiddenOrIsolated ?? false,
+    touch = false
   ): void {
     this.hide();
     window.getSelection?.()?.removeAllRanges();
 
     const menu = document.createElement('div');
-    menu.className = 'context-menu';
+    menu.className = target ? 'context-menu' : 'context-menu is-pill';
     menu.setAttribute('role', 'menu');
-    const partItems = target
-      ? `
-      <div class="context-menu-header">
-        <div class="context-menu-title">${escapeHtml(target.label)}</div>
-        <div class="context-menu-sub">${escapeHtml(target.levelLabel)} · ${escapeHtml(target.id)}</div>
-      </div>
-      <button class="context-menu-item" role="menuitem" data-act="details">${icons.book(15)} Details</button>
-      <button class="context-menu-item" role="menuitem" data-act="hide">${icons.eyeOff(15)} Hide</button>
-      <button class="context-menu-item" role="menuitem" data-act="isolate">${icons.isolate(15)} Isolate</button>
-      <button class="context-menu-item" role="menuitem" data-act="translucent">
-        ${icons.ghost(15)} ${target.isTranslucent ? 'Make opaque' : 'Make translucent'}
-      </button>
-      <button class="context-menu-item" role="menuitem" data-act="focus">${icons.focus(15)} Focus (C)</button>`
-      : '';
-    const restoreItem = hasHiddenOrIsolated
-      ? `<button class="context-menu-item" role="menuitem" data-act="restore">${icons.eye(15)} Restore all</button>`
-      : '';
-    const controlsItem = controls
-      ? `<button class="context-menu-item" role="menuitem" data-act="controls">${
-          controls.hidden ? `${icons.eye(15)} Show controls` : `${icons.eyeOff(15)} Hide controls`
-        }</button>`
-      : '';
-    const reportItem = target
-      ? `<div style="height:1px; background:var(--border); margin:4px 0;"></div>
-      <button class="context-menu-item" role="menuitem" data-act="report">${icons.flag(15)} Report an issue…</button>`
-      : '';
-    menu.innerHTML = `${partItems}${restoreItem}${controlsItem}${reportItem}`;
+    // On a part, hiding the controls is not offered: only the way back when they are already hidden.
+    const extra = [
+      hasHiddenOrIsolated ? command('restore', icons.eye(18), 'Restore all') : '',
+      controls?.hidden ? command('controls', icons.eye(18), 'Show controls') : '',
+      controls && !controls.hidden && !target ? command('controls', icons.fullscreen(18), 'Hide controls') : '',
+    ].join('');
+    menu.innerHTML = `${target ? partMarkup(target) : ''}${extra ? `<div class="context-menu-extra">${extra}</div>` : ''}`;
 
     const blockNativeSelection = (e: Event) => e.preventDefault();
     menu.addEventListener('contextmenu', blockNativeSelection);
@@ -97,8 +109,12 @@ export class ComponentContextMenu {
     document.body.appendChild(menu);
 
     const rect = menu.getBoundingClientRect();
-    const clampedX = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8));
-    const clampedY = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8));
+    // A finger covers what is under it, so the menu rises above; with no room there it drops below.
+    const left = touch ? x - rect.width / 2 : x;
+    const above = y - rect.height - 28;
+    const top = touch ? (above >= 8 ? above : y + 36) : y;
+    const clampedX = Math.max(8, Math.min(left, window.innerWidth - rect.width - 8));
+    const clampedY = Math.max(8, Math.min(top, window.innerHeight - rect.height - 8));
     menu.style.left = `${clampedX}px`;
     menu.style.top = `${clampedY}px`;
 

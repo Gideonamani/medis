@@ -249,6 +249,43 @@
   text-transform: uppercase;
 }
 
+/* A phone's part card: name, where it belongs, and what can be done with it. */
+.v-part-back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.v-part-back > .icon-link {
+  margin-right: -10px;
+}
+
+.v-part-sub {
+  flex: none;
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.v-part-bar .v-part-actions {
+  flex: none;
+  margin: 4px 0 0;
+}
+
+.v-part-bar .v-panel-scroll {
+  flex: 0 1 auto;
+  margin-top: 8px;
+}
+
+.v-part-bar .v-panel-scroll .v-part-actions {
+  margin: 8px 0;
+}
+
+.v-tool[aria-expanded='true'] {
+  border-color: var(--text-primary);
+}
+
 /* The ways into a part's features share a mark and a tint, so they read as buttons. */
 .v-tool.v-features-button,
 .v-row > .v-features-of {
@@ -1448,6 +1485,13 @@
     height: 32px;
     min-height: 32px;
     padding-block: 0;
+  }
+
+  /* A narrow column: the row's features shortcut leaves the name its room. */
+  .v-side .v-row > .v-features-of {
+    width: 32px;
+    height: 32px;
+    margin-right: 0;
   }
 
   .v-side .v-motion-row {

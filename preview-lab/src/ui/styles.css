@@ -164,10 +164,10 @@ button {
 .context-menu {
   position: fixed;
   z-index: 60;
-  min-width: 210px;
+  width: min(336px, calc(100vw - 16px));
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 6px;
   box-shadow: var(--shadow-lg);
   user-select: none;
@@ -176,40 +176,100 @@ button {
   touch-action: manipulation;
 }
 
-.context-menu-header {
-  padding: 6px 10px 8px;
-  border-bottom: 1px solid var(--border);
+.context-menu.is-pill {
+  width: auto;
+  border-radius: 999px;
+}
+
+.context-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 4px;
+  padding: 0 0 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.context-menu-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.context-menu-title,
+.context-menu-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .context-menu-title {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .context-menu-sub {
-  font-size: 0.7rem;
+  font-size: 12px;
   color: var(--text-muted);
-  font-family: var(--font-mono);
+}
+
+.context-menu-icon,
+.context-menu-item {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.context-menu-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.context-menu-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .context-menu-item {
-  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 0.82rem;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 0;
+  font-size: 12px;
   font-weight: 500;
-  text-align: left;
 }
 
-.context-menu-item:hover {
+.context-menu-extra {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.context-menu-row + .context-menu-extra {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.context-menu-extra .context-menu-item {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.context-menu-item:hover,
+.context-menu-icon:hover {
   background: var(--bg-subtle);
 }
 

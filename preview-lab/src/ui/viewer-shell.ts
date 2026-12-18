@@ -119,6 +119,7 @@ interface Study {
   fromList: boolean;
   selected: string | null;
   scroll: number;
+  cardFromList: boolean;
 }
 
 /** A second tap within this time makes a double tap. */
@@ -199,6 +200,14 @@ export class ViewerShell {
   /** The feature being studied: its row is open and all its places are marked. */
   private activeFeatureId: string | null = null;
   private study: Study | null = null;
+  /** The part card: picked from the list, so it has a way back there; and opened out or not. */
+  private partFromList = false;
+  private partExpanded = false;
+  /** A part picked by the press-and-hold menu has no card until Details or a tap asks for it. */
+  private cardHeldBack = false;
+  private listScroll = 0;
+  /** The list was reopened by that way back, so closing it lets the selection go too. */
+  private returnedToList = false;
   /** The part being studied stands alone, so its selection colour is left off. */
   private highlightOff = false;
   /** Controls hidden, leaving only the model. */
@@ -309,7 +318,7 @@ export class ViewerShell {
       {
         onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
         onDoubleTap: () => this.handleDoubleTap(),
-        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
+        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY, pt.pointerType !== 'mouse'),
       },
       { multiTapWindowMs: DOUBLE_TAP_MS }
     );
@@ -605,7 +614,7 @@ export class ViewerShell {
       // The link brought its own view: there is nothing earlier to go back to but the whole model.
       this.study = {
         partId: state.selected, isolated: null, undoDepth: -2, camera: null, motion: null,
-        partsOpen: this.partsOpen, fromList: false, selected: null, scroll: 0,
+        partsOpen: this.partsOpen, fromList: false, selected: null, scroll: 0, cardFromList: false,
       };
     }
 
@@ -669,6 +678,10 @@ export class ViewerShell {
 
   /** `sync: false` highlights the part but leaves the controls as they are for now. */
   private selectPartById(partId: string | null, sync = true): void {
+    if (partId !== this.selectedAnchorPartId) this.partExpanded = false;
+    this.cardHeldBack = false;
+    this.partFromList = false;
+    this.returnedToList = false;
     this.selectedAnchorPartId = partId;
     this.partDetailsForced = false;
     if (!partId || !this.hierarchy) {
@@ -823,13 +836,18 @@ export class ViewerShell {
     this.chromeFadeTimer = null;
   }
 
-  private handleContextAction(clientX: number, clientY: number): void {
+  private handleContextAction(clientX: number, clientY: number, touch: boolean): void {
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
     if (mesh) {
       const partId = this.hierarchy.meshToPartId.get(mesh);
-      if (partId) this.selectPartById(partId);
+      // The menu names the part and holds its commands, so a newly pressed part opens no card.
+      if (partId && partId !== this.selectedAnchorPartId) {
+        this.selectPartById(partId, false);
+        this.cardHeldBack = true;
+        this.syncChrome();
+      }
     }
 
     // Pressed on empty space with nothing selected, the menu holds only Show or Hide controls.
@@ -837,7 +855,7 @@ export class ViewerShell {
     const hasHiddenOrIsolated = this.history.hiddenCount > 0 || this.history.isolatedIds !== null;
     const controls = { hidden: this.immersive, onToggle: () => this.setImmersive(!this.immersive) };
     if (!target) {
-      this.contextMenu.show(clientX, clientY, null, this.contextHandlers(null), controls, hasHiddenOrIsolated);
+      this.contextMenu.show(clientX, clientY, null, this.contextHandlers(null), controls, hasHiddenOrIsolated, touch);
       return;
     }
 
@@ -849,11 +867,16 @@ export class ViewerShell {
         label: target.targetLabel,
         id: target.targetId,
         levelLabel: this.targetLevel(),
+        detail: target.partIds.length === 1
+          ? this.hierarchy.parts.get(target.partIds[0])?.partNumber
+          : `${target.partIds.length} parts`,
         isTranslucent: allTranslucent,
         hasHiddenOrIsolated,
       },
       this.contextHandlers(target),
-      controls
+      controls,
+      hasHiddenOrIsolated,
+      touch
     );
   }
 
@@ -876,6 +899,8 @@ export class ViewerShell {
     this.closeFeatures();
     if (!this.getActiveSelectionTarget()) return;
     this.partDetailsForced = true;
+    this.partExpanded = true;
+    this.cardHeldBack = false;
     this.sectionOpen = false;
     if (!this.wide.matches) {
       this.partsOpen = false;
@@ -1176,8 +1201,14 @@ export class ViewerShell {
     if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
     if (this.sectionOpen) return () => this.closeSection(true);
     if (this.motionsOpen) return () => this.toggleMotionList();
-    if (this.partsOpen) return () => { this.partsOpen = false; this.syncChrome(); };
-    if (this.selectedAnchorPartId) return () => this.selectPartById(null);
+    if (this.partsOpen) {
+      return () => {
+        this.partsOpen = false;
+        if (this.returnedToList) this.selectPartById(null);
+        else this.syncChrome();
+      };
+    }
+    if (this.selectedAnchorPartId) return () => (this.partFromList ? this.backToList() : this.selectPartById(null));
     if (this.activeClipName && this.playerMode === 'detail') {
       return () => { this.playerMode = 'row'; this.syncChrome(); };
     }
@@ -1264,6 +1295,7 @@ export class ViewerShell {
           this.partsOpen = false;
         }
         this.partsOpen = !this.partsOpen;
+        this.returnedToList = false;
         if (this.partsOpen) this.listLevel = this.selectionLevel;
         this.motionsOpen = false;
         if (!this.wide.matches) this.sectionOpen = false;
@@ -1337,6 +1369,13 @@ export class ViewerShell {
         break;
       case 'select-all':
         this.toggleAllListed();
+        break;
+      case 'part-back':
+        this.backToList();
+        break;
+      case 'part-details':
+        this.partExpanded = !this.partExpanded;
+        this.syncChrome();
         break;
       case 'close-part':
         this.selectPartById(null);
@@ -1480,7 +1519,8 @@ export class ViewerShell {
     const selected = this.getActiveSelectionTarget() !== null;
     // The features view takes the place of every other panel.
     const studying = this.study !== null;
-    const showDetails = !studying && selected && (this.partDetailsForced || selectionDetails());
+    const showDetails = !studying && !this.cardHeldBack && selected
+      && (this.partDetailsForced || selectionDetails());
 
     const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
@@ -1634,7 +1674,8 @@ export class ViewerShell {
       partsOpen: this.partsOpen,
       fromList,
       selected: this.selectedAnchorPartId,
-      scroll: this.root.querySelector('.v-panel-parts .v-panel-scroll')?.scrollTop ?? 0,
+      scroll: this.partsScroll(),
+      cardFromList: this.partFromList,
     };
     // Labels sit on the part at rest, so a motion stands aside until the features are closed.
     if (motion) this.closeMotion();
@@ -1681,8 +1722,23 @@ export class ViewerShell {
       if (list) list.scrollTop = study.scroll;
     } else {
       this.partDetailsForced = true;
+      this.partFromList = study.cardFromList;
       this.syncChrome();
     }
+  }
+
+  private partsScroll(): number {
+    return this.root.querySelector('.v-panel-parts .v-panel-scroll')?.scrollTop ?? 0;
+  }
+
+  /** From a part picked in the list, back to the same results at the same place. */
+  private backToList(): void {
+    this.partFromList = false;
+    this.returnedToList = true;
+    this.partsOpen = true;
+    this.syncChrome();
+    const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+    if (list) list.scrollTop = this.listScroll;
   }
 
   /** The shortcut on a list row, for a part that has features recorded. */
@@ -2042,9 +2098,12 @@ export class ViewerShell {
     });
     if (!this.visualManager.isPartVisible(id)) return;
     this.selectionLevel = 'part';
+    const scroll = this.partsScroll();
     if (!this.wide.matches) this.partsOpen = false;
     this.selectPartById(id, false);
     this.partDetailsForced = true;
+    this.partFromList = !this.wide.matches;
+    this.listScroll = scroll;
     this.syncChrome();
     this.followSelection();
   }
@@ -2178,8 +2237,15 @@ export class ViewerShell {
       });
     }
     this.selectionLevel = this.listLevel;
+    const scroll = this.partsScroll();
     if (!this.wide.matches) this.partsOpen = false;
-    this.selectPartById(group.ids[0]);
+    this.selectPartById(group.ids[0], false);
+    if (!this.wide.matches) {
+      this.partFromList = true;
+      this.partDetailsForced = true;
+      this.listScroll = scroll;
+    }
+    this.syncChrome();
     this.followSelection();
   }
 
@@ -2232,31 +2298,56 @@ export class ViewerShell {
       ? `#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(found.figureId)}?item=${encodeURIComponent(found.item.id)}`
       : '';
 
-    container.innerHTML = `
-      <div class="v-panel">
-        <div class="v-panel-head">
-          <h2>${escapeHtml(target.targetLabel)}</h2>
-          <button class="icon-link" data-act="close-part" aria-label="Close">${icons.close(20)}</button>
-        </div>
-        <div class="v-panel-scroll">
-          ${this.activeSystemId && isSharedSystemInterface(part, this.activeSystemId)
-            ? `<div class="v-shared-interface"><span class="v-interface-pill">Shared Interface</span>
-                ${part.interfaceNote ? `<p>${escapeHtml(part.interfaceNote)}</p>` : ''}</div>`
-            : ''}
-          <dl class="record">${rows.join('')}</dl>
-          ${sheet
-            ? `<button class="v-tool v-features-button" data-act="features">${icons.callout(18)} Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
-            : ''}
-          <div class="v-part-actions">
-            <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>
-            <button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>
-            <button class="v-tool" data-act="focus" aria-pressed="${focusMode()}">${icons.focus(18)} Focus</button>
+    const shared = this.activeSystemId && isSharedSystemInterface(part, this.activeSystemId)
+      ? `<div class="v-shared-interface"><span class="v-interface-pill">Shared Interface</span>
+          ${part.interfaceNote ? `<p>${escapeHtml(part.interfaceNote)}</p>` : ''}</div>`
+      : '';
+    const features = sheet
+      ? `<button class="v-tool v-features-button" data-act="features">${icons.callout(18)} Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
+      : '';
+    const close = `<button class="icon-link" data-act="close-part" aria-label="Close">${icons.close(20)}</button>`;
+    const hide = `<button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>`;
+    const isolate = `<button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>`;
+    const focus = `<button class="v-tool" data-act="focus" aria-pressed="${focusMode()}">${icons.focus(18)} Focus</button>`;
+    const links = `${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
+          <button class="text-button sheet-center" data-act="report">Report an issue</button>`;
+
+    if (this.wide.matches) {
+      container.innerHTML = `
+        <div class="v-panel">
+          <div class="v-panel-head">
+            <h2>${escapeHtml(target.targetLabel)}</h2>${close}
           </div>
-          ${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
-          <button class="text-button sheet-center" data-act="report">Report an issue</button>
+          <div class="v-panel-scroll">
+            ${shared}
+            <dl class="record">${rows.join('')}</dl>
+            ${features}
+            <div class="v-part-actions">${hide}${isolate}${focus}</div>
+            ${links}
+          </div>
+        </div>`;
+      return;
+    }
+
+    // A phone has a short bar over the model; Details opens out the rest.
+    const number = found ? found.item.partNumber : single ? part.partNumber : `${target.partIds.length} parts`;
+    const summary = [this.selectionLevel === 'system' ? '' : part.systemLabel, number].filter(Boolean).join(' · ');
+    container.innerHTML = `
+      <div class="v-panel v-part-bar">
+        ${this.partFromList
+          ? `<div class="v-part-back"><button class="v-player-back" data-act="part-back"><span class="v-arrow is-left">${icons.chevron(16)}</span><span>Back to parts</span></button>${close}</div>`
+          : ''}
+        <div class="v-panel-head">
+          <h2>${escapeHtml(target.targetLabel)}</h2>${this.partFromList ? '' : close}
         </div>
-      </div>
-    `;
+        <p class="v-part-sub">${escapeHtml(summary)}</p>
+        ${shared}
+        ${features}
+        <div class="v-part-actions">${isolate}${hide}<button class="v-tool" data-act="part-details" aria-expanded="${this.partExpanded}">${icons.book(18)} Details</button></div>
+        ${this.partExpanded
+          ? `<div class="v-panel-scroll"><dl class="record">${rows.join('')}</dl><div class="v-part-actions">${focus}</div>${links}</div>`
+          : ''}
+      </div>`;
   }
 
   private renderSectionPanel(container: HTMLElement): void {
