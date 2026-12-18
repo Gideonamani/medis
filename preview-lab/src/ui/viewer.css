@@ -1596,6 +1596,49 @@
     font-size: 14px;
   }
 
+  /* Systems on a computer: a count at the right of each single-line row. */
+  .v-side .v-system-row .v-row-main {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    padding-block: 0;
+  }
+
+  .v-side .v-system-row small {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .v-side .v-system-row > .icon-link {
+    width: 36px;
+    height: 36px;
+  }
+
+  .v-side .v-explorer-part .v-row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px;
+    padding-block: 0;
+    padding-left: 28px;
+  }
+
+  .v-side .v-explorer-tier .v-row-main {
+    padding-top: 10px;
+    color: var(--text-muted);
+    text-transform: none;
+  }
+
+  .v-side .v-teardown h2 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .v-side .v-teardown-track > span {
+    display: none;
+  }
+
   .v-side .v-feature-text {
     padding-inline: 16px;
   }
@@ -1683,15 +1726,108 @@
 }
 
 /* Explorer mode controls share the viewer's compact, touch-sized styles. */
-.v-explorer-tier {
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--border);
-}
+/* A tier is a plain heading, like the groups of the View panel. */
 .v-explorer-tier .v-row-main {
   width: 100%;
-  font-weight: 600;
-  min-height: 44px;
+  min-height: 36px;
+  padding-top: 14px;
+  padding-bottom: 2px;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* The tabs share the header with the close button. */
+.v-parts-head .v-segmented {
+  flex: 1;
+  min-width: 0;
+}
+
+.v-parts-head .v-segmented button {
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+/* The count, the hardware switch and the eye for everything, in one row. */
+.v-select-all .v-switch {
+  flex: none;
+  min-height: 36px;
+  margin-right: 4px;
+  font-size: 12px;
+}
+
+.v-select-all .v-switch span:first-child {
+  color: var(--text-secondary);
+}
+
+.v-system-row .v-row-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.v-search-row[hidden],
+.v-teardown[hidden] {
+  display: none;
+}
+
+/* Teardown: how far along, what is next, and the two steps. */
+.v-teardown {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0 0;
+}
+
+.v-teardown h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.v-teardown .v-part-sub {
+  margin: 0;
+}
+
+.v-teardown-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--text-secondary);
   font-size: 14px;
+}
+
+.v-teardown-track .v-player-track {
+  margin-left: 0;
+}
+
+.v-teardown .v-part-actions {
+  margin: 0;
+}
+
+.v-tool.is-primary {
+  border-color: transparent;
+  background: var(--action-fill);
+  color: var(--action-on);
+  font-weight: 600;
+}
+
+.v-tool:disabled {
+  opacity: 0.45;
+}
+
+.v-system-card .v-panel-head {
+  align-items: flex-start;
+}
+
+.v-system-card .v-part-sub {
+  margin: 0;
+}
+
+.v-system-card .v-part-actions {
+  margin: 8px 0 0;
 }
 .v-explorer-part .v-row-main { padding-left: calc(var(--gutter) + 12px); }
 .v-interface-pill,
