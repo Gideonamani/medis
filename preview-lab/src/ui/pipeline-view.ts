@@ -1,4 +1,4 @@
-import type { DevelopmentPipeline, MilestoneState, PipelineModelRecord } from '../types/pipeline.ts';
+import type { DevelopmentPipeline, PipelineActivity, MilestoneState, PipelineModelRecord } from '../types/pipeline.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
@@ -66,10 +66,13 @@ export function renderPipelineView(
           )
           .join('')}
       </ol>
-      <p class="fine-print">Last updated ${escapeHtml(pipeline.updatedAt.slice(0, 10))}. Work moves on to 4212PistonEngine after review.</p>
+      <div data-activity hidden></div>
+      <p class="fine-print">Model registry ${escapeHtml(pipeline.updatedAt.slice(0, 10))}<span data-generated></span>. Work moves on to 4212PistonEngine after review.</p>
       <a class="text-button" href="https://github.com/${escapeHtml(repository)}/issues" target="_blank" rel="noopener">GitHub issues</a>
     </main>
   `;
+
+  void loadActivity(container.querySelector<HTMLElement>("[data-activity]")!, container.querySelector<HTMLElement>("[data-generated]")!);
 
   container.querySelectorAll<HTMLButtonElement>('[data-model]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -133,4 +136,41 @@ function openModel(model: PipelineModelRecord, repository: string): void {
         : ''
     }
   `;
+}
+
+export function activityMarkup(feed: PipelineActivity): string {
+  const section = (title: string, items: PipelineActivity['recentChanges'] | PipelineActivity['roadmap']) => {
+    if (!items.length) return '';
+    const rows = items.map(item => {
+      const merged = 'mergedAt' in item;
+      const date = merged ? item.mergedAt : item.updatedAt;
+      const url = 'https://github.com/Gideonamani/medis/' + (merged ? 'pull/' : 'issues/') + item.number;
+      if (!Number.isSafeInteger(item.number) || item.url !== url) return '';
+      const labels = merged ? '' : item.labels.map(label => `<span>${escapeHtml(label)}</span>`).join('');
+      return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">
+        <strong>#${item.number}</strong> ${escapeHtml(item.title)}
+        <small>${merged ? 'Merged' : 'Updated'} ${escapeHtml(date.slice(0, 10))} ${labels}</small>
+      </a></li>`;
+    }).join('');
+    return rows ? `<li><details><summary class="menu-row">
+      <span class="menu-row-text">${title}</span>${icons.chevron(18)}
+    </summary><ul>${rows}</ul></details></li>` : '';
+  };
+  const content = section('Recent Changes', feed.recentChanges) + section('Roadmap', feed.roadmap);
+  return content ? `<ul class="stage-list pipeline-activity">${content}</ul>` : '';
+}
+
+async function loadActivity(host: HTMLElement, stamp: HTMLElement): Promise<void> {
+  try {
+    const response = await fetch('data/activity.json');
+    if (!response.ok) return;
+    const feed: PipelineActivity = await response.json();
+    const html = activityMarkup(feed);
+    if (!html || !host.isConnected) return;
+    stamp.textContent = ' · Activity ' + feed.generatedAt.slice(0, 10);
+    host.innerHTML = html;
+    host.hidden = false;
+  } catch {
+    // Local builds may omit the feed. Keep the model stages available.
+  }
 }
