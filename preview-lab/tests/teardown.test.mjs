@@ -32,7 +32,9 @@ test('a number of layers off maps back to the layer to hold, within what exists'
 });
 
 test('the words say how far along and what is next', () => {
-  assert.deepEqual(teardownWords(teardownStep(layers, 3), 68), { title: '3 of 9 layers removed', next: 'Next: layer 3 · 68 parts' });
+  assert.deepEqual(teardownWords(teardownStep(layers, 3), 68), { title: '3 of 9 layers removed', next: 'Next: layer 4 · 68 parts' });
+  // The first step is the first layer, though the model numbers it 0.
+  assert.match(teardownWords(teardownStep(layers, null), 5).next, /^Next: layer 1 · 5 parts$/);
   assert.equal(teardownWords(teardownStep(layers, 8), 0).next, 'The innermost layer stays in place');
   assert.match(teardownWords(teardownStep(layers, null), 1).next, /1 part$/);
 });

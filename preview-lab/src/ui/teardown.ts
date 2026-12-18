@@ -35,6 +35,7 @@ export function teardownWords(step: TeardownStep, nextParts: number): { title: s
     title: `${step.removed} of ${step.total} layers removed`,
     next: step.next === null
       ? (step.total ? 'The innermost layer stays in place' : 'This model has no layers')
-      : `Next: layer ${step.next} · ${nextParts} ${nextParts === 1 ? 'part' : 'parts'}`,
+      // The model numbers its layers from 0; a person counts them from 1: after 3 are off, the next is the 4th.
+      : `Next: layer ${step.removed + 1} · ${nextParts} ${nextParts === 1 ? 'part' : 'parts'}`,
   };
 }
