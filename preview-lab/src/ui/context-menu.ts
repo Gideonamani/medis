@@ -74,6 +74,7 @@ export class ComponentContextMenu {
   private dismissHandler: ((e: PointerEvent) => void) | null = null;
   /** When a press outside last closed the menu; that press should do nothing else. */
   dismissedAt = 0;
+  private onClose: (() => void) | null = null;
 
   get isOpen(): boolean {
     return this.el !== null;
@@ -131,13 +132,14 @@ export class ComponentContextMenu {
       else if (act === 'restore') handlers.onRestore();
       else if (act === 'report') handlers.onReportIssue();
       else if (act === 'controls') controls?.onToggle();
+      handlers.onClose();
     });
 
+    this.onClose = handlers.onClose;
     this.dismissHandler = (e: PointerEvent) => {
       if (this.el && !this.el.contains(e.target as Node)) {
         this.dismissedAt = performance.now();
-        this.hide();
-        handlers.onClose();
+        this.dismiss();
       }
     };
     setTimeout(() => {
@@ -149,6 +151,14 @@ export class ComponentContextMenu {
     this.el = menu;
   }
 
+  /** Closes it as the reader would, by Escape or Back or a press outside. */
+  dismiss(): void {
+    if (!this.el) return;
+    this.hide();
+    this.onClose?.();
+  }
+
+  /** Takes it away without saying so, where the caller is about to draw the view itself. */
   hide(): void {
     if (this.dismissHandler) {
       window.removeEventListener('pointerdown', this.dismissHandler, true);

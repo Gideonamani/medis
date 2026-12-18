@@ -66,6 +66,9 @@ export class SelectionVisualManager {
   private selectedPartIds = new Set<string>();
   private hiddenPartIds = new Set<string>();
   private translucentPartIds = new Set<string>();
+  /** Told when see-through surfaces come onto the screen or leave it. */
+  onSeeThrough: ((on: boolean) => void) | null = null;
+  private seeThrough = false;
   private isolatedPartIds: Set<string> | null = null;
   private focusedSystemIds: Set<string> | null = null;
   private peeledPartIds = new Set<string>();
@@ -193,6 +196,7 @@ export class SelectionVisualManager {
 
   refresh(): void {
     if (!this.hierarchy) return;
+    let seeThrough = false;
 
     const hasClipping = this.clippingPlanes.length > 0;
     const lineArt = this.isLineArtActive();
@@ -220,6 +224,7 @@ export class SelectionVisualManager {
         mesh.visible = visible;
         this.syncMeshEdgeOverlay(mesh, showEdges, selected);
         if (!visible) continue;
+        seeThrough ||= translucent || dimmed;
 
         const record = this.originals.get(mesh);
         if (!record) continue;
@@ -238,6 +243,11 @@ export class SelectionVisualManager {
           ? record.original.map((base) => this.variant(base, state))
           : this.variant(record.original, state);
       }
+    }
+
+    if (seeThrough !== this.seeThrough) {
+      this.seeThrough = seeThrough;
+      this.onSeeThrough?.(seeThrough);
     }
   }
 

@@ -266,6 +266,7 @@ export class ViewerShell {
     document.body.classList.add('viewer-locked');
     this.renderShellSkeleton();
     this.backLayers = new BackLayers(() => this.topLayer());
+    this.visualManager.onSeeThrough = (on) => this.sceneManager?.setSeeThrough(on);
     // Sheets and the press-and-hold menu come and go on the page body, outside `syncChrome`.
     this.sheetWatcher = new MutationObserver(() => this.backLayers?.sync());
     this.sheetWatcher.observe(document.body, { childList: true });
@@ -840,18 +841,22 @@ export class ViewerShell {
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    if (mesh) {
-      const partId = this.hierarchy.meshToPartId.get(mesh);
-      // The menu names the part and holds its commands, so a newly pressed part opens no card.
-      if (partId && partId !== this.selectedAnchorPartId) {
-        this.selectPartById(partId, false);
-        this.cardHeldBack = true;
-        this.syncChrome();
-      }
+    const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
+    // The menu and the part's card say the same things, so only one is up at a time.
+    const cardWasUp = partId !== null && partId === this.selectedAnchorPartId && this.cardShowing();
+    if (partId) {
+      if (partId !== this.selectedAnchorPartId) this.selectPartById(partId, false);
+      this.cardHeldBack = true;
+      this.syncChrome();
     }
+    const restoreCard = () => {
+      if (!cardWasUp) return;
+      this.cardHeldBack = false;
+      this.syncChrome();
+    };
 
-    // Pressed on empty space with nothing selected, the menu holds only Show or Hide controls.
-    const target = this.getActiveSelectionTarget();
+    // Over empty space the menu holds only Restore all and the controls.
+    const target = partId ? this.getActiveSelectionTarget() : null;
     const hasHiddenOrIsolated = this.history.hiddenCount > 0 || this.history.isolatedIds !== null;
     const controls = { hidden: this.immersive, onToggle: () => this.setImmersive(!this.immersive) };
     if (!target) {
@@ -873,7 +878,7 @@ export class ViewerShell {
         isTranslucent: allTranslucent,
         hasHiddenOrIsolated,
       },
-      this.contextHandlers(target),
+      { ...this.contextHandlers(target), onClose: restoreCard },
       controls,
       hasHiddenOrIsolated,
       touch
@@ -893,6 +898,11 @@ export class ViewerShell {
       onReportIssue: () => this.openReport(),
       onClose: () => {},
     };
+  }
+
+  private cardShowing(): boolean {
+    return !this.study && !this.cardHeldBack && this.getActiveSelectionTarget() !== null
+      && (this.partDetailsForced || selectionDetails());
   }
 
   private openSelectionDetails(): void {
@@ -1196,7 +1206,7 @@ export class ViewerShell {
     if (this.wide.matches) return null;
     const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
     if (sheet) return () => sheet.click();
-    if (this.contextMenu.isOpen) return () => this.contextMenu.hide();
+    if (this.contextMenu.isOpen) return () => this.contextMenu.dismiss();
     if (this.immersive) return () => this.setImmersive(false);
     if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
     if (this.sectionOpen) return () => this.closeSection(true);
@@ -1483,7 +1493,7 @@ export class ViewerShell {
         return;
       }
       if (e.key === 'Escape') {
-        this.contextMenu.hide();
+        this.contextMenu.dismiss();
         if (this.immersive) {
           this.setImmersive(false);
         } else if (this.motionsOpen) {
@@ -1516,11 +1526,9 @@ export class ViewerShell {
     const left = this.root.querySelector<HTMLElement>('[data-left]')!;
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
-    const selected = this.getActiveSelectionTarget() !== null;
     // The features view takes the place of every other panel.
     const studying = this.study !== null;
-    const showDetails = !studying && !this.cardHeldBack && selected
-      && (this.partDetailsForced || selectionDetails());
+    const showDetails = this.cardShowing();
 
     const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
@@ -2343,7 +2351,7 @@ export class ViewerShell {
         <p class="v-part-sub">${escapeHtml(summary)}</p>
         ${shared}
         ${features}
-        <div class="v-part-actions">${isolate}${hide}<button class="v-tool" data-act="part-details" aria-expanded="${this.partExpanded}">${icons.book(18)} Details</button></div>
+        <div class="v-part-actions"><button class="v-tool" data-act="part-details" aria-expanded="${this.partExpanded}">${icons.book(18)} Details</button>${hide}${isolate}</div>
         ${this.partExpanded
           ? `<div class="v-panel-scroll"><dl class="record">${rows.join('')}</dl><div class="v-part-actions">${focus}</div>${links}</div>`
           : ''}

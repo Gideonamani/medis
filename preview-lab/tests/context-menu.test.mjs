@@ -126,6 +126,46 @@ test('the menu rises above a finger, drops below it near the top, and sits at a 
   }
 });
 
+test('the menu says when the reader has closed it, by a command or otherwise, but not when taken away', () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  let click = null;
+  globalThis.window = {
+    innerWidth: 400,
+    innerHeight: 800,
+    getSelection: () => ({ removeAllRanges() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  globalThis.document = {
+    createElement: () => ({
+      className: '', innerHTML: '', style: {}, setAttribute() {}, contains: () => false, remove() {},
+      addEventListener(type, fn) { if (type === 'click') click = fn; },
+      getBoundingClientRect: () => ({ width: 200, height: 120 }),
+    }),
+    body: { appendChild() {} },
+  };
+  try {
+    const menu = new ComponentContextMenu();
+    const seen = [];
+    const handlers = { onHide: () => seen.push('hide'), onClose: () => seen.push('closed') };
+    const open = () => menu.show(10, 10, null, handlers, { hidden: false, onToggle() {} });
+    open();
+    click({ target: { closest: () => ({ dataset: { act: 'hide' } }) } });
+    assert.deepEqual(seen.splice(0), ['hide', 'closed']);
+    open();
+    menu.dismiss();
+    menu.dismiss();
+    assert.deepEqual(seen.splice(0), ['closed']);
+    open();
+    menu.hide();
+    assert.deepEqual(seen, []);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+  }
+});
+
 test('.context-menu CSS disables user selection and touch callout', () => {
   const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
   const match = css.match(/\.context-menu\s*\{([^}]+)\}/);
