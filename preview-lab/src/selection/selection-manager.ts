@@ -70,6 +70,7 @@ export class SelectionVisualManager {
   onSeeThrough: ((on: boolean) => void) | null = null;
   private seeThrough = false;
   private isolatedPartIds: Set<string> | null = null;
+  private motionParts: Set<string> | null = null;
   private focusedSystemIds: Set<string> | null = null;
   private peeledPartIds = new Set<string>();
   private hideHardware = false;
@@ -106,10 +107,12 @@ export class SelectionVisualManager {
 
   /** Independent Explorer filters; changing or clearing these never edits visibility history. */
   setExplorerState(state: {
+    motionPartIds?: Iterable<string> | null;
     systemPartIds: Iterable<string> | null;
     peeledPartIds: Iterable<string>;
     hideHardware: boolean;
   }): void {
+    this.motionParts = state.motionPartIds ? new Set(state.motionPartIds) : null;
     this.focusedSystemIds = state.systemPartIds === null ? null : new Set(state.systemPartIds);
     this.peeledPartIds = new Set(state.peeledPartIds);
     this.hideHardware = state.hideHardware;
@@ -184,6 +187,7 @@ export class SelectionVisualManager {
   }
 
   isPartVisible(partId: string): boolean {
+    if (this.motionParts && !this.motionParts.has(partId)) return false;
     if (this.hiddenPartIds.has(partId) || this.peeledPartIds.has(partId)) return false;
     if (this.hideHardware && isHardwarePart(this.hierarchy?.parts.get(partId))) return false;
     if (this.isolatedPartIds !== null && !this.isolatedPartIds.has(partId)) return false;
@@ -386,6 +390,7 @@ export class SelectionVisualManager {
     this.hiddenPartIds.clear();
     this.translucentPartIds.clear();
     this.isolatedPartIds = null;
+    this.motionParts = null;
     this.focusedSystemIds = null;
     this.peeledPartIds.clear();
     this.hideHardware = false;

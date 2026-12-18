@@ -13,6 +13,7 @@ export interface Stage {
 }
 
 export interface PlayerState {
+  isolated?: boolean;
   mode: PlayerMode;
   /** An upright phone's detail is a sheet, with the way back to the list. */
   sheet: boolean;
@@ -77,7 +78,12 @@ function scrubber(stages: readonly Stage[]): string {
     </div>`;
 }
 
-function rowMarkup(): string {
+function isolateButton(state: PlayerState): string {
+  if (state.isolated === undefined) return '';
+  return `<button class="v-motion-isolate" data-act="motion-isolate">${icons.isolate(18)}<span></span></button>`;
+}
+
+function rowMarkup(state: PlayerState): string {
   return `
     <span class="v-handle" aria-hidden="true"></span>
     <div class="v-player-row">
@@ -87,6 +93,7 @@ function rowMarkup(): string {
         <span data-player-name></span>
         <span data-player-sub></span>
       </button>
+      ${isolateButton(state)}
       ${button('motion-next', 'Next motion', arrow('right'))}
       ${button('player-detail', 'Show more of the motion', arrow('up'))}
       ${closeButton()}
@@ -136,7 +143,7 @@ function sheetMarkup(state: PlayerState): string {
       ${nextStage()}
     </div>
     ${stack('note', 'p', words.notes)}
-    <div class="v-player-controls">${playButton}${scrubber(state.stages)}</div>`;
+    <div class="v-player-controls">${playButton}${scrubber(state.stages)}${isolateButton(state)}</div>`;
 }
 
 /** The card: the same, packed tighter over the model. */
@@ -150,7 +157,7 @@ function cardMarkup(state: PlayerState): string {
     </div>
     ${stack('note', 'p', words.notes)}
     <div class="v-player-controls">
-      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}
+      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}${isolateButton(state)}
     </div>`;
 }
 
@@ -164,16 +171,27 @@ function setText(root: HTMLElement, selector: string, text: string): void {
  * frame, so it rebuilds only for another motion or shape and otherwise writes what changed.
  */
 export function renderPlayerView(element: HTMLElement, state: PlayerState): void {
-  const built = `${state.mode}|${state.sheet}|${state.key}|${state.stages.length}`;
+  const built = `${state.mode}|${state.sheet}|${state.key}|${state.stages.length}|${state.isolated !== undefined}`;
   if (element.dataset.built !== built) {
     element.dataset.built = built;
     element.dataset.mode = state.mode;
     element.dataset.sheet = String(state.sheet);
     delete element.dataset.playing;
+    delete element.dataset.isolated;
     element.classList.toggle('has-stages', state.stages.length > 0);
     element.innerHTML = state.mode === 'row'
-      ? rowMarkup()
+      ? rowMarkup(state)
       : state.sheet ? sheetMarkup(state) : cardMarkup(state);
+  }
+
+  if (state.isolated !== undefined && element.dataset.isolated !== String(state.isolated)) {
+    const button = element.querySelector<HTMLButtonElement>('[data-act="motion-isolate"]')!;
+    const label = state.isolated ? 'Show context' : 'Isolate';
+    element.dataset.isolated = String(state.isolated);
+    button.setAttribute('aria-pressed', String(state.isolated));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.querySelector('span')!.textContent = label;
   }
 
   const playing = String(state.playing);
