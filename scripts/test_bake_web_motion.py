@@ -839,6 +839,15 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("Crankcase__Crankcase_Left_Half_72081", by_id["airflow-four-stroke"]["revealGhostIds"])
         self.assertIn("Cylinder_1__rocker_cover_61247", by_id["valve-train"]["revealGhostIds"])
 
+    @staticmethod
+    def _wrap_helix(phi0, phi1, y0=110.0, y1=-110.0, r=55.5, axis=(-265.0, -326.0), step=5.0):
+        n = max(2, math.ceil(abs(phi1 - phi0) / step))
+        return [
+            (axis[0] + r * math.cos(math.radians(phi0 + (phi1 - phi0) * i / n)), y0 + (y1 - y0) * i / n,
+             axis[1] + r * math.sin(math.radians(phi0 + (phi1 - phi0) * i / n)))
+            for i in range(n + 1)
+        ]
+
     def _wave2_builder(self):
         """Build the three Wave 2 clips on the synthetic C172P fixture; returns the builder and the appended bake."""
         bake = c172p_flow_fixture()
@@ -873,6 +882,9 @@ class TestWebSystemFlows(unittest.TestCase):
             "cabin_fresh_scat": wsf.fillet_polyline([(-450.0, 140.0, -120.0), (-380.0, 140.0, -240.0), (-300.0, 130.0, -320.0)], 35.0),
             "cabin_hot_scat": wsf.fillet_polyline([(-280.0, -130.0, -320.0), (-520.0, -160.0, -270.0), (-740.0, -180.0, -220.0)], 40.0),
             "carb_heat_scat": wsf.fillet_polyline([(-380.0, -140.0, -290.0), (-370.0, -60.0, -340.0), (-360.0, 0.0, -360.0)], 30.0),
+            # Helices about the fixture muffler axis (x -265, z -326), 55.5 mm out: the short way and the long way round.
+            "muffler_wrap_direct": self._wrap_helix(180.0, 225.0),
+            "muffler_wrap_coil": self._wrap_helix(180.0, -135.0),
         }
         ctrl_cl = {
             "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),

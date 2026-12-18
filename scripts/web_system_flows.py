@@ -273,6 +273,14 @@ def _spark_triangles():
     return tris
 
 
+# The air gap between the C172P muffler barrel (R 52 mm) and its shroud wall (R 59 mm) is 7 mm, 3.5 mm each side of the
+# wrap streams (`c172p_exhaust.muffler_shroud_annulus()`). The ribbon (metres) is well inside that and the chevron's
+# widest ring (0.62 x its size) just short of it, so a stream never touches either wall.
+MUFFLER_WRAP_HALF_GAP = 3.5e-3
+MUFFLER_WRAP_RIBBON_R = 2.4e-3
+MUFFLER_WRAP_CHEVRON = 4.7e-3
+
+
 def conduit_flow_radii(diameter_mm, *, fill=0.66, outer_sheath=False):
     """Return ``(ribbon_radius_m, dart_size_m)`` proportional to a conduit's physical diameter (mm).
 
@@ -2902,8 +2910,8 @@ def c172p_environmental_routes(bake, centerlines_mm):
 
     Follows exact CAD-sampled SCAT centrelines (`cabin_fresh_scat`, `cabin_hot_scat`, `carb_heat_scat`) with
     conduit-proportional full-bore ribbons (`63.5 mm` and `76.2 mm` SCAT IDs), plus two illustrative annular
-    heat-exchanger wrap streams hugging the exterior of the `0554001-9` muffler shroud (cool cyan -> heated
-    coral gradient, never piercing the solid transverse muffler barrel).
+    heat-exchanger wrap streams through the air gap between the `1754001-25` muffler barrel and the `0554001-9`
+    shroud wall (cool cyan -> heated coral gradient), sized to fit that gap so neither stream touches the barrel.
     """
     names = bake.names
     system = "Environmental heat"
@@ -2911,10 +2919,10 @@ def c172p_environmental_routes(bake, centerlines_mm):
     _one(names, lambda n: n == "Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "cabin fresh-air SCAT", system)
     _one(names, lambda n: n == "Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "cabin hot-air SCAT", system)
     _one(names, lambda n: n == "Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "carb-heat SCAT", system)
-    shroud = _one(names, lambda n: n == "Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "0554001-9 muffler shroud", system)
+    _one(names, lambda n: n == "Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "0554001-9 muffler shroud", system)
     _one(names, lambda n: n == "Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "0753011-1 cabin-heat valve box", system)
     _one(names, lambda n: n == "Induction__0552164-4_formed_housing_and_collars", "0552164-4 carb airbox", system)
-    required = {"cabin_fresh_scat", "cabin_hot_scat", "carb_heat_scat"}
+    required = {"cabin_fresh_scat", "cabin_hot_scat", "carb_heat_scat", "muffler_wrap_direct", "muffler_wrap_coil"}
     if not required <= set(centerlines_mm):
         raise ValueError(f"{system} requires CAD centerlines {sorted(required - set(centerlines_mm))}")
 
@@ -2933,36 +2941,18 @@ def c172p_environmental_routes(bake, centerlines_mm):
         },
     ]
 
-    # 2. Illustrative annular heat-exchanger streams hugging the outer 0554001-9 shroud jacket (cool -> hot).
-    #    Runs across the transverse Z span of the shroud outside its X/Y cylinder envelope (never pierces core).
-    sb = bake.bbox(shroud)
-    sx = 0.5 * (sb.lo[0] + sb.hi[0])
-    sy = 0.5 * (sb.lo[1] + sb.hi[1])
-    sr_x = 0.5 * (sb.hi[0] - sb.lo[0]) + 0.008
-    sr_y = 0.5 * (sb.hi[1] - sb.lo[1]) + 0.008
-    fresh_end = gl(centerlines_mm["cabin_fresh_scat"][-1])
-    hot_start = gl(centerlines_mm["cabin_hot_scat"][0])
-    z0, z1 = fresh_end[2], hot_start[2]
-    if abs(z1 - z0) < 0.04:
-        z0, z1 = sb.lo[2] + 0.02, sb.hi[2] - 0.02
-    wrap_r, wrap_sz = 0.011, 0.018
-    for tag, sign_y in (("upper", 1.0), ("lower", -1.0)):
-        pts = []
-        steps = 20
-        for i in range(steps + 1):
-            u = i / steps
-            ang = math.pi * u
-            z = z0 + (z1 - z0) * u
-            # Hug the outer shroud jacket along a smooth helical half-arc on upper/lower side
-            x = sx + sr_x * 0.78 * math.cos(ang)
-            y = sy + sign_y * sr_y * 0.82 * math.sin(ang) + sign_y * 0.014
-            pts.append((x, y, z))
+    # 2. Illustrative heat-exchanger streams in the gap between the 1754001-25 barrel and the 0554001-9 shroud wall.
+    #    Both paths come from `environmental_flow_centerlines()` (the muffler's own axis and radii), run through the
+    #    middle of that gap, and are sized to fit it: the ribbon and the chevron shoulders stay inside the half-gap
+    #    (`MUFFLER_WRAP_HALF_GAP`), so neither touches the barrel or the shroud (checked in test_c172p_flow_centerlines).
+    for tag, key, count in (("direct", "muffler_wrap_direct", 3), ("coil", "muffler_wrap_coil", 4)):
         routes.append({
             "label": f"Muffler shroud heat exchanger ({tag}, illustrative)",
-            "points": pts,
+            "points": [gl(p) for p in centerlines_mm[key]],
             "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
-            "radius": wrap_r, "size": wrap_sz, "count": 3,
-            "gradient": ((0.18, 0.80, 1.00, 0.46), (1.00, 0.36, 0.08, 0.60)), "vertex_color_only": True,
+            "radius": MUFFLER_WRAP_RIBBON_R, "size": MUFFLER_WRAP_CHEVRON, "count": count,
+            # a 5 mm cue next to the 60+ mm SCAT ribbons needs more opacity than they do to read at all
+            "gradient": ((0.18, 0.80, 1.00, 0.62), (1.00, 0.36, 0.08, 0.80)), "vertex_color_only": True,
         })
 
     # 3. Heated cabin air from muffler shroud outlet to 0753011-1 firewall valve box
@@ -3016,7 +3006,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
         },
         "description": ("Cabin heat and carburetor heat pneumatic circuits (Fig. 74 / Fig. 68C): cool plenum air "
                         "enters the 2.50-in S1053K20T18.50 SCAT duct, absorbs heat around the 0554001-9 transverse "
-                        "muffler shroud (illustrative annular wrap — never enters exhaust gas core), and routes "
+                        "muffler shroud (illustrative wrap through the gap around the barrel — never enters exhaust gas core), and routes "
                         "through the 3.00-in S1053K24T27.00 SCAT duct to the 0753011-1 firewall valve box, alongside "
                         "the 2.50-in S1053K20T carb-heat branch to the 0552164-4 airbox."),
         "stages": [
@@ -3053,6 +3043,10 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         raise ValueError(f"{system} requires CAD centerlines {sorted(required - set(centerlines_mm))}")
 
     cab_r, cab_sz = conduit_flow_radii(6.5, outer_sheath=True)  # 6.5 mm Bowden conduit OD
+    # A guide tube tapers to 0.68 of its radius at both ends (`_tube_mesh_data`). At 1.20 x the conduit radius that
+    # buries the first and last 16 % of every cable inside the sheath (fine z-fighting lines in the render), so
+    # size the ribbon so even its tapered ends clear the conduit.
+    cab_r = max(cab_r, 0.5 * 6.5e-3 / 0.68 * 1.03)
 
     routes = [
         # 1. Throttle control actuation (cockpit firewall -> MA-4SPA throttle lever)
@@ -3061,7 +3055,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["throttle_cable"]],
             "pulse": "valve_intake", "ribbon": "air_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((0.18, 0.86, 0.76, 0.48), (0.12, 0.80, 0.72, 0.62)), "vertex_color_only": True,
+            "gradient": ((0.18, 0.86, 0.76, 0.42), (0.12, 0.80, 0.72, 0.56)), "vertex_color_only": True,
         },
         # 2. Mixture control actuation (cockpit firewall -> MA-4SPA mixture lever, cockpit red)
         {
@@ -3069,7 +3063,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["mixture_cable"]],
             "pulse": "ctrl_mixture_pulse", "ribbon": "ctrl_mixture_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((0.98, 0.24, 0.24, 0.48), (0.90, 0.16, 0.16, 0.62)), "vertex_color_only": True,
+            "gradient": ((0.98, 0.24, 0.24, 0.42), (0.86, 0.14, 0.14, 0.56)), "vertex_color_only": True,
         },
         # 3. Carburetor heat control actuation (cockpit firewall -> 0552164-4 airbox flapper arm, amber)
         {
@@ -3077,7 +3071,8 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["carb_heat_cable"]],
             "pulse": "elec_charge_pulse", "ribbon": "elec_charge_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((1.00, 0.78, 0.14, 0.48), (0.96, 0.58, 0.08, 0.62)), "vertex_color_only": True,
+            # amber (#f59e0b), not yellow: the viewer's streak lightens the colour toward yellow at its peaks
+            "gradient": ((0.98, 0.66, 0.08, 0.42), (0.96, 0.54, 0.06, 0.56)), "vertex_color_only": True,
         },
     ]
 
@@ -3105,7 +3100,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         "points": tach_pts,
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
         "radius": 0.0045, "size": 0.011, "count": 3,
-        "gradient": ((0.14, 0.78, 0.98, 0.40), (0.45, 0.88, 1.00, 0.56)), "vertex_color_only": True,
+        "gradient": ((0.14, 0.78, 0.98, 0.36), (0.45, 0.88, 1.00, 0.52)), "vertex_color_only": True,
     })
 
     associated = [
