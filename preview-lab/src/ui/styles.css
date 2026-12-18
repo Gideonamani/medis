@@ -373,11 +373,20 @@ textarea {
 }
 
 .sheet-handle {
+  position: relative;
   width: 36px;
   height: 4px;
   margin: 0 auto 8px;
   border-radius: 2px;
   background: var(--border);
+  touch-action: none;
+}
+
+/* A bigger place to take hold of, without moving anything. */
+.sheet-handle::after {
+  content: '';
+  position: absolute;
+  inset: -12px -48px;
 }
 
 .sheet-header {

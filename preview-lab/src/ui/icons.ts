@@ -50,6 +50,7 @@ export const icons = {
     svg('<polygon points="6 4 20 12 6 20 6 4"/>', s),
   /** A point on a part with its label: a part's features. */
   callout: (s = 18) => svg('<circle cx="6" cy="17.5" r="2.5"/><path d="m8 15.5 4-5.5"/><rect x="10" y="3.5" width="11" height="6.5" rx="2"/>', s),
+  grip: (s = 18) => svg('<path d="M5 8h14"/><path d="M5 12h14"/><path d="M5 16h14"/>', s),
   bars: (s = 18) => svg('<path d="M5 20v-9"/><path d="M12 20V4"/><path d="M19 20v-6"/>', s),
   pause: (s = 18) =>
     svg('<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>', s),
