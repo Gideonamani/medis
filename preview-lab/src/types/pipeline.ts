@@ -54,3 +54,16 @@ export interface DevelopmentPipeline {
   workflowStages: MilestoneStage[];
   models: PipelineModelRecord[];
 }
+
+interface ActivityItem {
+  number: number;
+  title: string;
+  labels: string[];
+  url: string;
+}
+
+export interface PipelineActivity {
+  generatedAt: string;
+  recentChanges: (ActivityItem & { mergedAt: string })[];
+  roadmap: (ActivityItem & { updatedAt: string })[];
+}

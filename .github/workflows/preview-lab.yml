@@ -10,6 +10,9 @@ on:
     paths:
       - 'preview-lab/**'
       - '.github/workflows/preview-lab.yml'
+  schedule:
+    # Refresh Pipeline after CAD-only merges and issue changes at 06:00 EAT.
+    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       asset_mirror_url:
@@ -19,6 +22,8 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -84,6 +89,12 @@ jobs:
           # The models were just fetched, so a missing one must fail here, not skip.
           MEDIS_REQUIRE_MODELS: '1'
         run: node --test tests/arcade-model.test.mjs tests/features-model.test.mjs
+
+      - name: Generate Pipeline activity
+        working-directory: preview-lab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-activity.mjs
 
       - name: Build static Preview Lab distribution
         working-directory: preview-lab
