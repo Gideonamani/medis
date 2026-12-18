@@ -2,8 +2,8 @@ import { mouseArt, touchArt, touchpadArt } from './gesture-art.ts';
 import { inputTracker, type InputKind } from './input-kind.ts';
 import { openSheet } from './sheet.ts';
 
-/** v2: the taps changed, so people who saw the first guide are shown this one once. */
-const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v2';
+/** v3: canvas selection now needs confirmation, so people who saw the first guide are shown this one once. */
+const GUIDE_SEEN_KEY = 'medis-preview-lab:gesture-guide-seen-v3';
 
 /** Drawing, what it does, how to do it. */
 type Card = [string, string, string];
@@ -12,7 +12,7 @@ const TOUCH: Card[] = [
   [touchArt.rotate, 'Rotate', 'Drag'],
   [touchArt.zoom, 'Zoom', 'Pinch'],
   [touchArt.pan, 'Pan', 'Drag two fingers'],
-  [touchArt.select, 'Select', 'Tap a part'],
+  [touchArt.select, 'Select', 'Tap a part, then Select'],
   [touchArt.hide, 'Hide', 'Double-tap a part'],
   [touchArt.restore, 'Bring back', 'Double-tap empty space'],
   [touchArt.clear, 'Clear the screen', 'Tap empty space'],
@@ -23,7 +23,7 @@ const MOUSE: Card[] = [
   [mouseArt.rotate, 'Rotate', 'Drag'],
   [mouseArt.zoom, 'Zoom', 'Scroll'],
   [mouseArt.pan, 'Pan', 'Right-drag'],
-  [mouseArt.select, 'Select', 'Click a part'],
+  [mouseArt.select, 'Select', 'Click a part, then Select'],
   [mouseArt.hide, 'Hide', 'Double-click a part'],
   [mouseArt.restore, 'Bring back', 'Double-click empty space'],
   [mouseArt.clear, 'Clear the screen', 'Click empty space'],
@@ -34,7 +34,7 @@ const TOUCHPAD: Card[] = [
   [touchpadArt.rotate, 'Rotate', 'Click and drag'],
   [touchpadArt.zoom, 'Zoom', 'Scroll with two fingers, or pinch'],
   [touchpadArt.pan, 'Pan', 'Shift and drag'],
-  [touchpadArt.select, 'Select', 'Click a part'],
+  [touchpadArt.select, 'Select', 'Click a part, then Select'],
   [touchpadArt.hide, 'Hide', 'Double-click a part'],
   [touchpadArt.restore, 'Bring back', 'Double-click empty space'],
   [touchpadArt.clear, 'Clear the screen', 'Click empty space'],

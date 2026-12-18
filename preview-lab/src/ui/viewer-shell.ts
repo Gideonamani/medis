@@ -236,6 +236,7 @@ export class ViewerShell {
   private chromeFadeTimer: number | null = null;
   /** The view was cleared by asking for full screen, so asking again brings it all back. */
   private askedFullscreen = false;
+  private markedPartId: string | null = null;
   private pendingTap: number | null = null;
   /** The part under the last single tap. A double tap acts on it, even if the view has shifted. */
   private tappedPartId: string | null = null;
@@ -427,6 +428,10 @@ export class ViewerShell {
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
               <svg class="v-axes" data-axes="1" viewBox="0 0 48 48" role="img" aria-label="${MARKER_DESCRIPTION}"></svg>
               <div class="v-legend v-flow-legend" data-legend="1" hidden></div>
+              <div class="v-pick" data-pick hidden>
+                <span role="status"></span>
+                <button data-act="confirm-pick">Select</button>
+              </div>
               <div class="v-float">
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
@@ -699,6 +704,7 @@ export class ViewerShell {
 
   /** `sync: false` highlights the part but leaves the controls as they are for now. */
   private selectPartById(partId: string | null, sync = true): void {
+    this.clearMark();
     if (partId !== this.selectedAnchorPartId) this.partExpanded = false;
     this.cardHeldBack = false;
     this.partFromList = false;
@@ -725,12 +731,27 @@ export class ViewerShell {
     if (sync) this.syncChrome();
   }
 
-  /**
-   * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
-   * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place. With tap-to-toggle turned off in the View sheet, taps leave the controls as
-   * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
-   */
+  /** A mark is visual only. Sharing and part actions still use the committed selection. */
+  private clearMark(): void {
+    if (!this.markedPartId) return;
+    this.cancelPendingTap();
+    this.markedPartId = null;
+    this.root.querySelector<HTMLElement>('[data-pick]')!.hidden = true;
+    this.visualManager.setSelection(this.highlightOff ? [] : (this.getActiveSelectionTarget()?.partIds ?? []));
+    this.sceneManager?.requestRender();
+    this.backLayers?.sync();
+  }
+
+  private confirmPick(): void {
+    const id = this.markedPartId;
+    if (!id || !this.visualManager.isPartVisible(id)) {
+      this.clearMark();
+      return;
+    }
+    this.selectPartById(id, false);
+    this.openSelectionDetails();
+  }
+
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
     this.contextMenu.dismissedAt = 0;
@@ -754,23 +775,27 @@ export class ViewerShell {
     }
 
     if (partId) {
-      // Highlight at once. The details wait: opening them resizes the view under a second tap.
-      this.selectPartById(partId, false);
+      const target = this.resolveTarget(partId);
+      if (!target) return;
+      const switching = !this.immersive && !!this.root.querySelector('[data-panel="part"]');
+      this.markedPartId = partId;
+      const chip = this.root.querySelector<HTMLElement>('[data-pick]')!;
+      chip.hidden = true;
+      this.visualManager.setSelection(target.partIds);
+      this.sceneManager.requestRender();
+      this.backLayers?.sync();
+      // Keep the second tap on the canvas, even if it lands where Select will appear.
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        if (!this.wide.matches) this.motionsOpen = false;
-        // Respect the tap-controls preference while exposing details in Systems mode.
-        if (tapTogglesControls()) {
-          if (this.activeSystemId && this.hierarchy?.parts.has(partId)) {
-            this.partDetailsForced = true;
-            if (!this.wide.matches) this.partsOpen = false;
-          }
-          if (selectionDetails() || this.partDetailsForced) this.setImmersive(false);
+        if (switching) {
+          this.confirmPick();
+          return;
         }
-        this.syncChrome();
-        // Not before: a view that moves on the first tap would carry the part from under a second.
-        this.followSelection(true);
+        chip.querySelector('span')!.textContent = target.targetLabel;
+        chip.hidden = false;
       }, TAP_SETTLE_MS);
+    } else if (this.markedPartId) {
+      this.clearMark();
     } else if (dismissedMenu) {
       return;
     } else if (this.selectedAnchorPartId) {
@@ -788,6 +813,7 @@ export class ViewerShell {
 
   /** Double tap: hides the part first tapped, or on empty space brings the last one back. */
   private handleDoubleTap(): void {
+    this.clearMark();
     this.cancelPendingTap();
     this.contextMenu.hide();
     const partId = this.tappedPartId;
@@ -860,6 +886,7 @@ export class ViewerShell {
   }
 
   private handleContextAction(clientX: number, clientY: number, touch: boolean): void {
+    this.clearMark();
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
@@ -981,6 +1008,7 @@ export class ViewerShell {
   }
 
   private resetEntireScene(): void {
+    this.clearMark();
     this.setImmersive(false);
     this.selectedAnchorPartId = null;
     this.sectionOpen = false;
@@ -1253,6 +1281,7 @@ export class ViewerShell {
     if (this.wide.matches) return null;
     const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
     if (sheet) return () => sheet.click();
+    if (this.markedPartId) return () => this.clearMark();
     if (this.contextMenu.isOpen) return () => this.contextMenu.dismiss();
     if (this.immersive) return () => this.setImmersive(false);
     if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
@@ -1298,6 +1327,8 @@ export class ViewerShell {
   }
 
   private act(action: string, id = ''): void {
+    if (action === 'confirm-pick') return this.confirmPick();
+    this.clearMark();
     switch (action) {
       case 'help':
         showGestureGuide();
@@ -1651,6 +1682,7 @@ export class ViewerShell {
         return;
       }
       if (e.key === 'Escape') {
+        if (this.markedPartId) return this.clearMark();
         this.contextMenu.dismiss();
         if (this.immersive) {
           this.setImmersive(false);
@@ -1683,6 +1715,7 @@ export class ViewerShell {
 
   private syncChrome(): void {
     if (!this.root) return;
+    if (this.markedPartId && !this.visualManager.isPartVisible(this.markedPartId)) this.clearMark();
     const wide = this.wide.matches;
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
