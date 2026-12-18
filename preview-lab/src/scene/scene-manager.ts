@@ -761,6 +761,16 @@ export class SceneManager {
     return { duration: clip.duration };
   }
 
+  get playbackSpeed(): number {
+    return Math.abs(this.activeAction?.timeScale ?? 1);
+  }
+
+  cyclePlaybackSpeed(): void {
+    if (!this.activeAction) return;
+    const next = this.playbackSpeed === 1 ? 0.5 : this.playbackSpeed === 0.5 ? 0.25 : 1;
+    this.activeAction.timeScale = this.isReversedAnimation ? -next : next;
+  }
+
   setAnimationPlaying(playing: boolean): void {
     this.isPlayingAnimation = playing;
     if (this.activeAction) {
