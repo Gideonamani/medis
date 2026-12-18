@@ -74,3 +74,26 @@ test('independent publication handles CAD merges, registry merges, issue edits a
   assert.equal(git('--git-dir=remote.git', 'ls-tree', '--name-only', 'activity-data'), 'activity.json');
   assert.equal(git('--git-dir=remote.git', 'branch', '--format=%(refname:short)'), 'activity-data');
 });
+
+test('a sparse checkout fetches the previous snapshot without a lazy network read', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'medis-sparse-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '-q', '--bare', 'remote.git');
+  git('--git-dir=remote.git', 'config', 'uploadpack.allowFilter', 'true');
+  for (const name of ['seed', 'reader']) {
+    git('init', '-q', '-b', 'main', name);
+    git('-C', name, 'remote', 'add', 'origin', join(cwd, 'remote.git'));
+  }
+  const request = async url => Response.json(url.includes('/pulls?') ? [pull] : []);
+  assert.equal(await publishActivity(join(cwd, 'seed'), request), 'published');
+  git('-C', 'reader', 'config', 'remote.origin.promisor', 'true');
+  git('-C', 'reader', 'config', 'remote.origin.partialclonefilter', 'blob:none');
+  const previous = process.env.GIT_NO_LAZY_FETCH;
+  t.after(() => {
+    if (previous === undefined) delete process.env.GIT_NO_LAZY_FETCH;
+    else process.env.GIT_NO_LAZY_FETCH = previous;
+  });
+  process.env.GIT_NO_LAZY_FETCH = '1';
+  assert.equal(await publishActivity(join(cwd, 'reader'), request), 'unchanged');
+});
