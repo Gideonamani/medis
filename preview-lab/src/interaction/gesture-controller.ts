@@ -13,6 +13,9 @@ export interface GestureConfig {
   longPressMs: number;
 }
 
+/** The viewers' double tap: a second tap within this time hides a part, or brings the last one back. */
+export const DOUBLE_TAP_MS = 300;
+
 export const DEFAULT_GESTURE_CONFIG: Readonly<GestureConfig> = Object.freeze({
   mouseMoveThresholdPx: 7,
   touchMoveThresholdPx: 14,
