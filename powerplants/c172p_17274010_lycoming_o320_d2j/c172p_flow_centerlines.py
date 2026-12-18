@@ -1,0 +1,104 @@
+"""CAD centerlines that drive the C172P system-flow clips, engine world mm (+X forward, +Y port, +Z up).
+
+Every conduit cue in a C172P flow clip is sampled here from the same build123d path that sweeps its hose, tube
+or lead, so the cue stays on the hardware (`skills/engine-system-visuals/SKILL.md` Stage 4.5: ribbon within
+0.5 mm of its host centreline). Internal passages that are not modelled (galleries, the cooler core) are not
+here: `scripts/web_system_flows.py` draws those as illustrative cues and says so in the clip.
+"""
+from __future__ import annotations
+
+import math
+from functools import cache
+
+import build123d as bd
+
+# Sampling: each edge is cut into chords that subtend at most `MAX_TURN_DEG` of its tangent and are at most
+# `MAX_CHORD` long, spaced evenly along turn plus length so no chord alternates long and short. A ribbon on the
+# samples then stays within a fraction of a millimetre of the hose and passes the 18 degree smoothness gate.
+FINE_STEP = 0.2  # mm between the fine samples an edge is measured on
+MAX_TURN_DEG = 6.0
+MAX_CHORD = 30.0  # mm
+COOLER_ELBOW_R = 8.0  # mm, centreline turn inside the MS20823-8 engine elbows and the 8406R fittings (`illustrative`)
+
+
+def _edge_points(edge: bd.Edge) -> list[bd.Vector]:
+    if edge.geom_type == bd.GeomType.LINE:
+        return [edge @ 0, edge @ 1]
+    length = edge.length
+    n = max(2, math.ceil(length / FINE_STEP))
+    fine = [edge.position_at(length * i / n, bd.PositionMode.LENGTH) for i in range(n + 1)]
+    # Cumulative measure: one unit per MAX_TURN_DEG of tangent turn plus one per MAX_CHORD of length.
+    measure = [0.0]
+    prev = None
+    for p, q in zip(fine, fine[1:]):
+        step = q - p
+        turn = 0.0
+        if step.length > 1e-12:
+            u = step.normalized()
+            if prev is not None:
+                turn = math.degrees(math.acos(max(-1.0, min(1.0, u.dot(prev)))))
+            prev = u
+        measure.append(measure[-1] + turn / MAX_TURN_DEG + step.length / MAX_CHORD)
+    count = max(1, math.ceil(measure[-1]))
+    picks, k = [fine[0]], 0
+    for j in range(1, count):
+        target = measure[-1] * j / count
+        while measure[k + 1] < target:
+            k += 1
+        picks.append(fine[k + 1])
+    picks.append(fine[-1])
+    return picks
+
+
+def sample_path(path) -> list[tuple[float, float, float]]:
+    """Sparse points on a build123d Edge or Wire, edge by edge (see `_edge_points`)."""
+    edges = path.edges() if isinstance(path, bd.Wire) else [path]
+    pts: list[bd.Vector] = []
+    for edge in edges:
+        e_pts = _edge_points(edge)
+        if pts and (pts[-1] - e_pts[0]).length > 1e-3:
+            e_pts = e_pts[::-1]
+        if pts and (pts[-1] - e_pts[0]).length > 1e-3:
+            raise ValueError("path edges are not in order end to end")
+        pts.extend(e_pts[1:] if pts else e_pts)
+    return [tuple(round(v, 4) for v in p) for p in pts]
+
+
+def _rounded(points: list[bd.Vector], bend_r: float) -> bd.Wire:
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
+
+    return _filleted_wire(points, bend_r=bend_r)
+
+
+@cache
+def oil_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Oil conduits in flow order: cooler supply (engine land to 8406R), the cooler fittings, return, drains.
+
+    Keys: `oil_cooler_supply` (housing land, MS20823-8 elbow, S2495-8-0272 hose to the 8406R upper port),
+    `oil_cooler_core` (upper hose end through the two fittings to the lower hose end; the straight run between the
+    ports stands for the core, which is a solid envelope), `oil_cooler_return` (S2495-8-0306 hose from the lower tee
+    to the MS20823-8 elbow and the housing land), and `oil_drainback_{n}` (68759/68760/68761 tube, rocker-box elbow to
+    the STD-2180 hose on the sump).
+    """
+    from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import drain_tube_path
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_ports as CP
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_oil_cooler_study import INSTALLED_REFIT, cooler_routes
+
+    routes = {r.flow: r for r in cooler_routes(INSTALLED_REFIT)}
+    out: dict[str, list[tuple[float, float, float]]] = {}
+    for flow, route in routes.items():
+        elbow = sample_path(_rounded([route.seat, route.corner, route.curve @ 0], COOLER_ELBOW_R))
+        hose = sample_path(route.curve)
+        line = elbow + hose[1:]  # engine land to cooler, the hose's own direction
+        out[f"oil_cooler_{flow.lower()}"] = line if flow == "Supply" else line[::-1]
+
+    ends = {flow: bd.Vector(*CP.cooler_hose_end(flow)) for flow in routes}
+    corners = {flow: bd.Vector(*CP.cooler_port(flow).frame.origin) for flow in routes}
+    core = [ends["Supply"], corners["Supply"], corners["Return"], ends["Return"]]
+    out["oil_cooler_core"] = sample_path(_rounded(core, COOLER_ELBOW_R))
+    for n in (1, 2, 3, 4):
+        out[f"oil_drainback_{n}"] = sample_path(drain_tube_path(n))
+    return out
+
+
+__all__ = ["oil_flow_centerlines", "sample_path"]

@@ -111,7 +111,7 @@ def _io320_fixture_parts():
     return specs
 
 
-def c172p_flow_fixture():
+def c172p_flow_fixture(extra=()):
     """Synthetic envelopes at installation datums; not the released aircraft geometry."""
     from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING as C
     nose = C["nose_x"].value / 1000
@@ -136,6 +136,7 @@ def c172p_flow_fixture():
             (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0, sign*.13), (.14,.15,.13)),
             (f"Cylinder_{cyl}__cast_head_LW-12416", "cylinders", (x, 0, sign*.27), (.15,.19,.14)),
         ])
+    entries.extend(extra)
     # Unit box vertices and indices; each part has its own world transform.
     glb, cat = _make_synthetic_glb([(n,g,c) for n,g,c,_ in entries])
     bake = bwm.Bake(glb, cat)
@@ -184,6 +185,43 @@ def c172p_flow_fixture():
         elif "Cylinder_" in name:node["mesh"] = fin
         elif name.startswith(("MZ_6222","C172P_28V")) or "crankshaft_forging" in name:node["mesh"] = axial
     return bake
+
+
+def c172p_oil_fixture():
+    """The C172P flow fixture plus oil-system envelopes (glTF metres) and synthetic CAD centerlines (mm)."""
+    entries = [
+        ("LW-10828_Oil_sump_casting", "crankcase", (-.433, -.227, 0), (.36, .16, .30)),
+        ("70484_Oil_suction_screen_envelope", "crankcase", (-.515, -.274, .075), (.04, .03, .03)),
+        ("AccHousing__78528_Oil_pump_body", "accessories", (-.539, -.022, -.003), (.05, .06, .06)),
+        ("engine_oil_filter_77852_style_cast_adapter", "accessories", (-.602, .050, -.012), (.05, .06, .06)),
+        ("engine_oil_filter_spin_on_canister", "accessories", (-.696, .041, -.0125), (.13, .09, .09)),
+        ("Plumbing__S2495-8-0272_Oil_Cooler_Supply_Hose", "harness_tubing", (-.6, 0, .2), (.05, .2, .3)),
+        ("Plumbing__S2495-8-0306_Oil_Cooler_Return_Hose", "harness_tubing", (-.62, .05, .15), (.05, .2, .3)),
+        ("Plumbing__MS20823-8_Engine_Oil_Supply_Elbow", "harness_tubing", (-.575, -.013, .025), (.03, .02, .02)),
+        ("Baffle__MS20822-8_8406R_Elbow_Top_Out", "baffles", (-.51, .074, .38), (.03, .02, .02)),
+        ("Valvetrain__camshaft_LW18840", "crankcase", (-.31, .114, 0), (.40, .05, .05)),
+        ("Cowl__0552173-27_Oil_Access_Door_Assembly", "cowling", (-.4, .3, .1), (.2, .01, .2)),
+    ]
+    for k, (x, y) in enumerate(((-.150, -.058), (-.210, -.058), (-.208, .063), (-.268, .058),
+                                (-.331, -.058), (-.392, -.061), (-.389, .058), (-.450, .066))):
+        entries.append((f"Valvetrain__tappet_body_72877{'' if k == 0 else f'_{k + 1}'}", "crankcase",
+                        (x, .114, -y), (.02, .02, .03)))
+    for cyl, x, sign in ((1, -.18, -1), (2, -.21, 1), (3, -.36, -1), (4, -.39, 1)):
+        entries.append((f"{ {1: '68759', 2: '68760', 3: '68761', 4: '68761'}[cyl]}_oil_drain_tube_cyl_{cyl}",
+                        "harness_tubing", (x, -.13, -sign * .24), (.1, .12, .1)))
+        for k, dx in ((1, 0.0), (2, .06)):
+            entries.append((f"Cylinder_{cyl}__pushrod_{k}", "cylinders", (x + dx, .075, -sign * .226), (.008, .008, .17)))
+    bake = c172p_flow_fixture(entries)
+    f = wsf.fillet_polyline
+    lines = {
+        "oil_cooler_supply": f([(-558.65, -25.0, -13.0), (-590.0, -25.0, -13.0), (-650.0, -385.0, 74.0)], 20.0),
+        "oil_cooler_core": f([(-650.0, -385.0, 74.0), (-640.0, -385.0, 30.0), (-630.0, -385.0, -40.0)], 20.0),
+        "oil_cooler_return": f([(-630.0, -385.0, -40.0), (-570.0, 90.0, 116.0), (-558.65, 90.0, 116.0)], 20.0),
+    }
+    for cyl, x, sign in ((1, -133.0, -1), (2, -285.0, 1), (3, -314.0, -1), (4, -466.0, 1)):
+        lines[f"oil_drainback_{cyl}"] = f([(x, sign * 319.0, -72.0), (x, sign * 330.0, -90.0),
+                                           (x - 80.0, sign * 160.0, -190.0)], 20.0)
+    return bake, lines
 
 
 class TestWebSystemFlows(unittest.TestCase):
@@ -267,6 +305,60 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertTrue(clip["channels"])
             for ch in clip["channels"]:
                 self.assertLess(ch["target"]["node"], len(reopened["nodes"]))
+
+    def test_c172p_oil_flow_traces_the_cooler_loop_and_drains(self):
+        bake, lines = c172p_oil_fixture()
+        bake.clip("operating-cycle", "Operating", [(0, "translation", [0, 1], [(0, 0, 0), (.01, 0, 0)], "LINEAR")])
+        before = len(bake.doc["nodes"])
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_oil_routes(appended, lines)
+        builder.build_routed_flow(flow)
+        builder.finalize_systems()
+        self.assertEqual([m["name"] for m in bake.doc["animations"]], ["operating-cycle", "oil-flow"])
+        spec = builder.systems[0]
+        self.assertEqual(spec["systemId"], "lubrication")
+        self.assertTrue(all(n["extras"]["motion_helper"] == "oil-flow" for n in bake.doc["nodes"][before:]))
+        labels = [r["label"] for r in flow["routes"]]
+        for label in ("Oil pickup", "Pump to spin-on filter", "Cooler supply hose", "8406R cooler core",
+                      "Cooler return hose", "Left tappet gallery", "Cross-over and right tappet gallery"):
+            self.assertIn(label, labels)
+        self.assertEqual(sum(label.startswith("Hollow pushrod") for label in labels), 8)
+        self.assertEqual(sum(label.startswith("Oil drainback") for label in labels), 4)
+        self.assertTrue(all(wsf.max_turn_deg(c) <= 18 for k, c in builder._recorded_curves.items()
+                            if k.startswith("oil-flow:")))
+        # The CAD-sampled conduits are used point for point (coaxial with their hoses).
+        supply = builder._recorded_curves["oil-flow:Cooler supply hose"]
+        self.assertEqual(supply, [wsf.mm_to_gltf(p) for p in lines["oil_cooler_supply"]])
+        # Pushrod cues run inboard to outboard along the rod's own axis.
+        rod = builder._recorded_curves["oil-flow:Hollow pushrod cyl 1 1"]
+        self.assertLess(abs(rod[0][2]), abs(rod[-1][2]))
+        self.assertAlmostEqual(math.dist(rod[0], rod[-1]), .17, places=3)
+        self.assertIn("Plumbing__S2495-8-0272_Oil_Cooler_Supply_Hose", spec["revealGhostIds"])
+        self.assertIn("Plumbing__MS20823-8_Engine_Oil_Supply_Elbow", spec["componentIds"])
+        self.assertNotIn("Plumbing__MS20823-8_Engine_Oil_Supply_Elbow", spec["revealGhostIds"])
+        self.assertNotIn("Cowl__0552173-27_Oil_Access_Door_Assembly", spec["componentIds"])
+        self.assertIn("Baffle__MS20822-8_8406R_Elbow_Top_Out", spec["componentIds"])
+        motion = next(m for m in appended.motions if m["id"] == "oil-flow")
+        self.assertEqual(set(motion["display"]["ghostPartIds"]), set(spec["contextGhostIds"]) | set(spec["revealGhostIds"]))
+        self.assertTrue(3 <= len(motion["stages"]) <= 5)
+
+    def test_c172p_oil_flow_rejects_missing_hardware(self):
+        bake, lines = c172p_oil_fixture()
+        bake.names.pop("Plumbing__S2495-8-0306_Oil_Cooler_Return_Hose")
+        with self.assertRaisesRegex(ValueError, "0306"):
+            wsf.c172p_oil_routes(bake, lines)
+        bake, lines = c172p_oil_fixture()
+        lines.pop("oil_drainback_3")
+        with self.assertRaisesRegex(ValueError, "oil_drainback_3"):
+            wsf.c172p_oil_routes(bake, lines)
+
+    def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
+        pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
+        self.assertLessEqual(wsf.max_turn_deg(pts), 6.0 + 1e-6)
+        self.assertEqual(pts[0], (0, 0, 0))
+        self.assertEqual(pts[-1], (0, 1, 0))
+        self.assertTrue(all(-1e-9 <= p[0] <= 1 + 1e-9 and -1e-9 <= p[1] <= 1 + 1e-9 for p in pts))
 
     def test_cooling_rejects_missing_hardware(self):
         bake = c172p_flow_fixture()

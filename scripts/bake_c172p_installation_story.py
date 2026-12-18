@@ -744,7 +744,8 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     anim.add_clip("exploded", remap(exp_tracks))
     anim.add_clip("reassembly", remap(re_tracks))
     from scripts.bake_web_motion import Bake
-    from scripts.web_system_flows import SystemFlowBuilder, c172p_cooling_routes
+    from scripts.web_system_flows import SystemFlowBuilder, c172p_cooling_routes, c172p_oil_routes
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_flow_centerlines import oil_flow_centerlines
 
     flow_bake = Bake.for_existing_document(doc, binary, [
         {"id": p.name, "group": p.layer} for p in parts
@@ -757,6 +758,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
                for i, path, ts, vals in remap(op_tracks)]
     flows.build_starting_and_charging(flow_op)
     flows.build_cooling(c172p_cooling_routes(flow_bake))
+    flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines()))
     flows.finalize_systems()
     flows.validate_flow_quality()
     doc["scenes"][0].setdefault("extras", {})["study"] = {

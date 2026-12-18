@@ -1214,7 +1214,7 @@ class SystemFlowBuilder:
     def _first(self, *names):
         return next((name for name in names if name in self.bake.names), None)
 
-    def _system_clip(self, clip_id, label, tracks, associated, stages, colors, description, reveal=()):
+    def _system_clip(self, clip_id, label, tracks, associated, stages, colors, description, reveal=(), degrees=None):
         if not tracks:
             return
         display, keep, ghost = self._display_for_system(associated)
@@ -1222,7 +1222,7 @@ class SystemFlowBuilder:
         # Membership remains intact; context ghosting and selective reveal are distinct.
         reveal = sorted(set(reveal) & set(keep))
         display["ghostPartIds"] = ghost + reveal
-        self.bake.clip(clip_id, label, tracks, loop=True, stages=stages, display=display)
+        self.bake.clip(clip_id, label, tracks, loop=True, stages=stages, display=display, degrees=degrees)
         self.systems.append({"id": clip_id, "label": label, "motionId": clip_id,
                              "description": description, "fluidColors": colors,
                              "componentIds": keep, "contextGhostIds": ghost,
@@ -1464,6 +1464,34 @@ class SystemFlowBuilder:
         "Illustrative pressure-driven airflow, not CFD, cooling-performance data or a validated clearance path. Fins and cooler are simplified; arrows terminate at their faces.")
 
 
+    def build_routed_flow(self, flow):
+        """A system clip from a route set: dense glTF-metre curves (CAD-sampled or filleted), each gated at 18 degrees.
+
+        `flow` is what a route function such as `c172p_oil_routes` returns: `clip`, `label`, `routes` (dicts with
+        `label`, `points`, `pulse`, `ribbon`, optional `radius`, `size`, `count`, `t_start`, `t_end`), optional `pools`
+        (name, style, centre, dims), `associated`, `reveal`, `stages`, `colors`, `description` and `degrees`.
+        """
+        clip = flow["clip"]
+        tracks = []
+        for route in flow["routes"]:
+            curve = [tuple(p) for p in route["points"]]
+            turn = max_turn_deg(curve)
+            if turn > 18:
+                raise ValueError(f"{clip} path exceeds the 18 degree turn gate ({turn:.1f}): {route['label']}")
+            length = sum(math.dist(a, b) for a, b in itertools.pairwise(curve))
+            count = route.get("count") or (5 if length >= 0.5 else 4 if length >= 0.24 else 3 if length >= 0.10 else 2)
+            self.add_stream(
+                tracks, route["label"], route["pulse"], clip, curve, count=count,
+                size=route.get("size", 0.0075), ribbon_style=route["ribbon"],
+                ribbon_radius=route.get("radius", 0.0035), presampled=True,
+                t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
+            )
+        for name, style, center, dims in flow.get("pools", ()):
+            self.add_box_helper(name, style, clip, center, dims)
+        self._system_clip(clip, flow["label"], tracks, flow["associated"], flow["stages"], flow["colors"],
+                          flow["description"], reveal=flow.get("reveal", ()), degrees=flow.get("degrees"))
+
+
 def _circle_arc_points(center, radius, axis="x", start_deg=0.0, end_deg=300.0, steps=24):
     """Return smooth 3D points along a circular arc around ``axis`` in glTF metres."""
     cx, cy, cz = center
@@ -1667,3 +1695,217 @@ def c172p_cooling_routes(bake):
             (ex - 0.17, ey - 0.07, sign * 0.095),
         ], True)
     return routes
+
+
+def fillet_polyline(points, radius, step_deg=6.0):
+    """Round each corner of a polyline with a circular arc of `radius` (shorter where the legs are short).
+
+    For illustrative internal passages that have no CAD path: the result turns at most `step_deg` per segment.
+    Units are whatever the points are in; `radius` uses the same.
+    """
+    pts = [tuple(p) for p in points]
+    if len(pts) < 3:
+        return pts
+    out = [pts[0]]
+    for prev, here, nxt in zip(pts, pts[1:], pts[2:]):
+        v_in, v_out = _sub(here, prev), _sub(nxt, here)
+        l_in, l_out = math.hypot(*v_in), math.hypot(*v_out)
+        u_in, u_out = _norm(v_in), _norm(v_out)
+        turn = math.acos(max(-1.0, min(1.0, _dot(u_in, u_out))))
+        if turn < 1e-4 or l_in < 1e-9 or l_out < 1e-9:
+            out.append(here)
+            continue
+        tangent = min(radius * math.tan(turn / 2), 0.45 * min(l_in, l_out))
+        r = tangent / math.tan(turn / 2)
+        start, end = _add(here, _scale(u_in, -tangent)), _add(here, _scale(u_out, tangent))
+        centre = _add(here, _scale(_norm(_sub(u_out, u_in)), r / math.cos(turn / 2)))
+        v0, v1 = _sub(start, centre), _sub(end, centre)
+        steps = max(2, math.ceil(math.degrees(turn) / step_deg))
+        for k in range(steps + 1):
+            t = k / steps
+            # Spherical interpolation between the two radius vectors (equal length r).
+            a = math.sin((1 - t) * turn) / math.sin(turn)
+            b = math.sin(t * turn) / math.sin(turn)
+            out.append(_add(centre, _add(_scale(v0, a), _scale(v1, b))))
+    out.append(pts[-1])
+    return out
+
+
+def _quat_rotate(q, v):
+    x, y, z, w = q
+    u = (x, y, z)
+    t = _scale(_cross(u, v), 2.0)
+    return _add(_add(v, _scale(t, w)), _cross(u, t))
+
+
+def mesh_axis_ends(bake, name):
+    """The two ends of a slender part's long axis (glTF metres), from its mesh vertices (principal direction).
+
+    For straight rods such as pushrods, whose box corners do not say which way the rod leans.
+    """
+    import struct
+
+    doc = bake.doc
+    node = doc["nodes"][bake.names[name]]
+    scale = node.get("scale", (1.0, 1.0, 1.0))
+    rot = node.get("rotation", (0.0, 0.0, 0.0, 1.0))
+    trans = node.get("translation", (0.0, 0.0, 0.0))
+    pts = []
+    for prim in doc["meshes"][node["mesh"]]["primitives"]:
+        acc = doc["accessors"][prim["attributes"]["POSITION"]]
+        if acc.get("componentType") != 5126 or "bufferView" not in acc:
+            raise ValueError(f"{name}: expected a plain float POSITION accessor")
+        view = doc["bufferViews"][acc["bufferView"]]
+        stride = view.get("byteStride", 12)
+        base = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        for i in range(acc["count"]):
+            local = struct.unpack_from("<3f", bake.binary, base + i * stride)
+            local = (local[0] * scale[0], local[1] * scale[1], local[2] * scale[2])
+            pts.append(_add(_quat_rotate(rot, local), trans))
+    n = len(pts)
+    mean = tuple(sum(p[i] for p in pts) / n for i in range(3))
+    cov = [[sum((p[i] - mean[i]) * (p[j] - mean[j]) for p in pts) / n for j in range(3)] for i in range(3)]
+    axis = (1.0, 1.0, 1.0)
+    for _ in range(60):  # power iteration: the largest-variance direction
+        axis = _norm(tuple(sum(cov[i][j] * axis[j] for j in range(3)) for i in range(3)))
+    proj = [_dot(_sub(p, mean), axis) for p in pts]
+    return _add(mean, _scale(axis, min(proj))), _add(mean, _scale(axis, max(proj)))
+
+
+def _one(names, predicate, label, system):
+    matches = sorted(name for name in names if predicate(name))
+    if len(matches) != 1:
+        raise ValueError(f"{system} requires one {label}; found {matches}")
+    return matches[0]
+
+
+def c172p_oil_routes(bake, centerlines_mm):
+    """C172P wet-sump oil circuit: CAD-sampled cooler hoses and drain tubes, illustrative internal passages.
+
+    `centerlines_mm` is `c172p_flow_centerlines.oil_flow_centerlines()`. The hoses, the 8406R fittings and the
+    drain tubes follow their sweep paths; the pickup, the pump-to-filter passage, the tappet galleries and the
+    cross-over are illustrative positions between the modelled parts (no drilled passage is modelled), and the
+    straight run between the cooler ports stands for the solid core. Missing hardware fails the bake.
+    """
+    names = bake.names
+    gl = mm_to_gltf
+    sump = _one(names, lambda n: "LW-10828_Oil_sump_casting" in n, "LW-10828 sump", "Oil flow")
+    screen = _one(names, lambda n: "70484_Oil_suction_screen" in n, "70484 suction screen", "Oil flow")
+    pump = _one(names, lambda n: "78528_Oil_pump_body" in n, "78528 pump body", "Oil flow")
+    can = _one(names, lambda n: n.endswith("engine_oil_filter_spin_on_canister"), "spin-on filter can", "Oil flow")
+    _one(names, lambda n: n == "Baffle__8406R_Stewart_Warner_Oil_Cooler", "8406R cooler", "Oil flow")
+    for hose in ("S2495-8-0272_Oil_Cooler_Supply_Hose", "S2495-8-0306_Oil_Cooler_Return_Hose"):
+        _one(names, lambda n, h=hose: n.endswith(h), hose, "Oil flow")
+    pushrods = {}
+    for cyl in (1, 2, 3, 4):
+        _one(names, lambda n, c=cyl: n.endswith(f"_oil_drain_tube_cyl_{c}") and "STD" not in n, f"cylinder {cyl} drain tube", "Oil flow")
+        for k in (1, 2):
+            pushrods[(cyl, k)] = _one(names, lambda n, c=cyl, kk=k: n == f"Cylinder_{c}__pushrod_{kk}", f"cylinder {cyl} pushrod {k}", "Oil flow")
+    required = {"oil_cooler_supply", "oil_cooler_core", "oil_cooler_return", *(f"oil_drainback_{n}" for n in range(1, 5))}
+    if not required <= set(centerlines_mm):
+        raise ValueError(f"Oil flow requires CAD centerlines {sorted(required - set(centerlines_mm))}")
+
+    def world(name):  # glTF centre back to engine world mm
+        x, y, z = bake.center(name)
+        return (x * 1000.0, -z * 1000.0, y * 1000.0)
+
+    def illustrative(label, pts_mm, radius_mm=18.0, **kw):
+        curve = [gl(p) for p in fillet_polyline(pts_mm, radius_mm)]
+        return {"label": label, "points": curve, "pulse": "oil_pulse", "ribbon": "oil_ribbon", **kw}
+
+    def cad(label, key, **kw):
+        return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": "oil_pulse",
+                "ribbon": "oil_ribbon", **kw}
+
+    routes = []
+    # 1. Pickup: suction screen (in the oil pool) up the pickup passage to the accessory-housing pump.
+    s, p = world(screen), world(pump)
+    routes.append(illustrative("Oil pickup", [s, (s[0] - 6, s[1] * 0.5, s[2] + 70), (p[0], p[1], p[2] - 70), p], 30.0))
+    # 2. Pump to the spin-on filter: in through the outer holes, along the element, back out the centre stud,
+    #    then to the cooler supply land (approached from inside the housing, +X side).
+    c = world(can)
+    seat_s, seat_r = centerlines_mm["oil_cooler_supply"][0], centerlines_mm["oil_cooler_return"][-1]
+    cb = bake.bbox(can)
+    aft = cb.lo[0] * 1000.0 + 22.0  # stop short of the closed end
+    fwd = c[0] + 40.0
+    ring = 20.0
+    routes.append(illustrative("Pump to spin-on filter", [
+        p, (p[0] - 25, p[1], c[2] + ring), (fwd, c[1], c[2] + ring), (aft, c[1], c[2] + ring), (aft - 10, c[1], c[2]),
+        (fwd + 20, c[1], c[2]), (seat_s[0] + 30, seat_s[1], c[2] - 10), (seat_s[0] + 30, seat_s[1], seat_s[2]), seat_s,
+    ], 12.0))
+    # 3. Thermostatic valve to the 8406R and back: the hoses and fittings themselves.
+    routes.append(cad("Cooler supply hose", "oil_cooler_supply", radius=0.0040))
+    routes.append(cad("8406R cooler core", "oil_cooler_core", radius=0.0040))
+    routes.append(cad("Cooler return hose", "oil_cooler_return", radius=0.0040))
+    # 4. Return land into the tappet galleries along each side of the camshaft (illustrative positions).
+    cam_z = world(_one(names, lambda n: n.endswith("camshaft_LW18840"), "LW18840 camshaft", "Oil flow"))[2]
+    taps = [world(n) for n in names if "tappet_body_72877" in n]
+    if len(taps) != 8:
+        raise ValueError(f"Oil flow requires eight 72877 tappet bodies; found {len(taps)}")
+    gy = sum(abs(t[1]) for t in taps) / 8
+    x_aft, x_fwd = min(t[0] for t in taps) - 60.0, max(t[0] for t in taps) + 15.0
+    x_cross = x_aft + 22.0  # between the camshaft gear and the aft tappets
+    routes.append(illustrative("Left tappet gallery", [
+        seat_r, (seat_r[0] + 28, seat_r[1], seat_r[2]), (x_aft, gy, cam_z), (x_fwd, gy, cam_z)], 15.0, radius=0.0036))
+    routes.append(illustrative("Cross-over and right tappet gallery", [
+        (x_cross - 18, gy, cam_z), (x_cross, gy * 0.6, cam_z + 36), (x_cross, -gy * 0.6, cam_z + 36),
+        (x_cross + 18, -gy, cam_z), (x_fwd, -gy, cam_z)], 15.0, radius=0.0036))
+    # 5. Hydraulic tappets to the rockers through the hollow pushrods (mesh axis of each modelled pushrod).
+    for (cyl, k), name in sorted(pushrods.items()):
+        a, b = mesh_axis_ends(bake, name)
+        inner, outer = (a, b) if abs(a[2]) < abs(b[2]) else (b, a)
+        line = [_lerp(inner, outer, i / 8) for i in range(9)]
+        routes.append({"label": f"Hollow pushrod cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
+                       "ribbon": "oil_ribbon", "radius": 0.0020, "size": 0.0050, "count": 2})
+    # 6. Rocker-box drainback: each tube from its MS20823-6D elbow into the sump (last 20 mm: through the nipple).
+    for cyl in (1, 2, 3, 4):
+        pts = list(centerlines_mm[f"oil_drainback_{cyl}"])
+        end_dir = _norm(_sub(pts[-1], pts[-2]))
+        pts.append(_add(pts[-1], _scale(end_dir, 20.0)))
+        routes.append({"label": f"Oil drainback cyl {cyl}", "points": [gl(q) for q in pts], "pulse": "oil_pulse",
+                       "ribbon": "oil_ribbon", "radius": 0.0030, "size": 0.0062})
+
+    # Wet-sump pool around the suction screen (amber volume, illustrative level).
+    sb = bake.bbox(sump)
+    screen_g = gl(s)
+    pool_h = 0.05
+    pool = ((sb.lo[0] + sb.hi[0]) / 2, max(sb.lo[1] + pool_h / 2 + 0.004, screen_g[1]), (sb.lo[2] + sb.hi[2]) / 2)
+    pool_dims = ((sb.hi[0] - sb.lo[0]) * 0.72, pool_h, (sb.hi[2] - sb.lo[2]) * 0.55)
+
+    def oil_part(n):
+        if n.startswith("Cowl__"):  # the oil access door is cowling
+            return False
+        low = n.lower()
+        return ("oil" in low and "foil" not in low and "coil" not in low) or "pushrod" in low or "tappet" in low or "camshaft" in low \
+            or "rocker" in low or "std-2180_drain_hose" in low or "std-551_drain" in low \
+            or n.endswith(("_8406R_Elbow_Top_Out", "_8406R_Lower_Tee"))
+    associated = [n for n in names if oil_part(n)]
+    reveal_tags = ("LW-10828_Oil_sump_casting", "70484_Oil_suction_screen", "78528_Oil_pump_body",
+                   "engine_oil_filter_spin_on_canister", "_Oil_Cooler_Supply_Hose", "_Oil_Cooler_Return_Hose",
+                   "8406R_Stewart_Warner_Oil_Cooler", "_oil_drain_tube_cyl_", "STD-2180_drain_hose", "pushrod_shroud")
+    reveal = [n for n in associated if any(tag in n for tag in reveal_tags) or n in pushrods.values()]
+    return {
+        "clip": "oil-flow",
+        "label": "Lubrication and oil circulation",
+        "routes": routes,
+        "pools": [("Oil sump pool", "oil_pool", pool, pool_dims)],
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {"oil_flow": "#f59e0b", "sump_oil_pool": "#d97706"},
+        "description": ("Wet sump, suction screen, accessory-housing pump, spin-on filter and thermostatic valve, the "
+                        "8406R cooler loop on its -8 hoses, tappet galleries, hollow pushrods and the four rocker-box "
+                        "drain tubes. Hoses, fittings and drain tubes follow their CAD paths; internal passages are "
+                        "illustrative positions, not drilled galleries, and the cooler core is a solid envelope."),
+        "stages": [
+            {"progress": 0, "label": "Sump and pickup",
+             "note": "Oil in the LW-10828 wet sump is drawn through the 70484 suction screen up to the pump in the accessory housing."},
+            {"progress": 20, "label": "Pump and spin-on filter",
+             "note": "The pump pushes oil through the spin-on filter: in through the outer holes, through the element, out the centre stud."},
+            {"progress": 40, "label": "8406R oil cooler loop",
+             "note": "The thermostatic valve sends warm oil out the -8 supply hose to the 8406R cooler on the rear baffle and back on the return hose."},
+            {"progress": 62, "label": "Tappet galleries and hollow pushrods",
+             "note": "Galleries along the camshaft feed the hydraulic tappets; oil rises through the hollow pushrods to the rockers. Drillings to the crankshaft bearings are not modelled."},
+            {"progress": 82, "label": "Rocker drainback to the sump",
+             "note": "Oil collects in each rocker box and runs back by gravity through the MS20823-6D elbow and its drain tube to the sump."},
+        ],
+    }
