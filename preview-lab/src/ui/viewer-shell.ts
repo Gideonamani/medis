@@ -1,3 +1,4 @@
+import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import type {
@@ -181,6 +182,8 @@ export class ViewerShell {
   private sceneManager: SceneManager | null = null;
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
+  private motionIsolated = false;
+  private motionParts = new Map<string, string[]>();
   private flowFocus = new Map<string, string[]>();
   /** The engineering system each flow clip belongs to, as the model's study says. */
   private readonly flowSystems = new Map<string, string>();
@@ -516,14 +519,21 @@ export class ViewerShell {
             m.stages!.map((s) => ({ progress: Number(s.progress) || 0, label: String(s.label ?? ''), note: String(s.note ?? '') })),
           ])
       );
+      const operating = this.motions.find(m => m.role === 'operating');
+      const clip = bundle.gltf.animations.find(c => c.name === operating?.clip);
+      if (clip) {
+        const display = studyMotions.find(m => m.id === clip.name)?.display;
+        const ids = operatingParts(this.hierarchy, clip, display?.focus ?? display?.visiblePartIds);
+        if (ids.length && ids.length < this.hierarchy.parts.size) this.motionParts.set(clip.name, ids);
+      }
       for (const system of studySystems) {
         if (typeof system.motionId !== 'string' || !Array.isArray(system.componentIds)) continue;
         const reveal = new Set(Array.isArray(system.revealGhostIds) ? system.revealGhostIds : []);
-        const ids = system.componentIds.filter(id => !reveal.has(id)).map(id => {
-          if (this.hierarchy!.parts.has(id)) return id;
-          const sanitized = THREE.PropertyBinding.sanitizeNodeName(id);
-          return this.hierarchy!.parts.has(sanitized) ? sanitized : null;
-        }).filter((id): id is string => id !== null);
+        const ids = resolveMotionParts(this.hierarchy, system.componentIds.filter(id => !reveal.has(id)));
+        const participants = resolveMotionParts(this.hierarchy, system.componentIds);
+        if (ids.length && participants.length < this.hierarchy.parts.size) {
+          this.motionParts.set(system.motionId, participants);
+        }
         if (ids.length) this.flowFocus.set(system.motionId, ids);
         if (typeof system.systemId === 'string') this.flowSystems.set(system.motionId, system.systemId);
         const colors = Object.entries(system.fluidColors ?? {}).filter(
@@ -962,7 +972,12 @@ export class ViewerShell {
       onFeatures: () => {
         if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
       },
-      onRestore: () => this.history.restoreAll(),
+      onRestore: () => {
+        this.motionIsolated = false;
+        this.syncExplorerVisuals();
+        this.history.restoreAll();
+        this.syncChrome();
+      },
       onReportIssue: () => this.openReport(),
       onClose: () => {},
     };
@@ -1044,6 +1059,7 @@ export class ViewerShell {
     this.setVizMode('solid');
     if (this.sceneManager) {
       this.setSection('none');
+      this.motionIsolated = false;
       this.sceneManager.stopAnimation();
       this.activeClipName = null;
       this.activeClipPlaying = false;
@@ -1125,6 +1141,7 @@ export class ViewerShell {
     if (!motion || !this.sceneManager) return;
     const info = this.sceneManager.selectClip(motion.clip, motion.reversed);
     if (!info) return;
+    this.motionIsolated = false;
     this.activeClipName = motion.clip;
     this.activeClipReversed = motion.reversed;
     this.activeClipDuration = info.duration;
@@ -1139,6 +1156,7 @@ export class ViewerShell {
 
   /** Stops the motion and returns the model to rest. */
   private closeMotion(): void {
+    this.motionIsolated = false;
     this.sceneManager?.stopAnimation();
     this.activeClipName = null;
     this.activeClipPlaying = false;
@@ -1215,6 +1233,7 @@ export class ViewerShell {
     return {
       mode,
       sheet,
+      isolated: this.motionParts.has(motion.clip) ? this.motionIsolated : undefined,
       key: motion.role,
       name: motion.label,
       position: order.indexOf(motion) + 1,
@@ -1365,6 +1384,19 @@ export class ViewerShell {
         this.playerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
         this.selectMotion(id, true);
         break;
+      case 'motion-isolate': {
+        const ids = this.activeClipName && this.motionParts.get(this.activeClipName);
+        if (!ids || !this.hierarchy) break;
+        this.motionIsolated = !this.motionIsolated;
+        this.syncExplorerVisuals();
+        this.syncChrome();
+        if (this.motionIsolated) {
+          const meshes = ids.filter(id => this.visualManager.isPartVisible(id))
+            .flatMap(id => this.hierarchy!.parts.get(id)?.meshes ?? []);
+          this.sceneManager?.focusOnMeshes(meshes, !reduceMotion());
+        }
+        break;
+      }
       case 'motion-prev':
         this.stepMotion(-1);
         break;
@@ -1574,6 +1606,7 @@ export class ViewerShell {
         this.history.redo();
         break;
       case 'show-all':
+        this.motionIsolated = false;
         this.clearExplorerFocus();
         this.history.restoreAll();
         break;
@@ -2417,6 +2450,7 @@ export class ViewerShell {
   private syncExplorerVisuals(): void {
     const hierarchy = this.hierarchy;
     this.visualManager.setExplorerState({
+      motionPartIds: this.motionIsolated && this.activeClipName ? this.motionParts.get(this.activeClipName) : null,
       systemPartIds: (this.activeClipName ? this.flowFocus.get(this.activeClipName) : undefined)
         ?? (hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null),
       peeledPartIds: hierarchy && this.activeTeardownLayer !== null

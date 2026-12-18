@@ -2345,3 +2345,29 @@
     min-height: 36px;
   }
 }
+
+.v-motion-isolate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 4px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  background: var(--surface-subtle);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.v-motion-isolate[aria-pressed='true'] {
+  color: var(--accent-on);
+  background: var(--accent-fill);
+}
+
+.v-player-row .v-motion-isolate span {
+  display: none;
+}

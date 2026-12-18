@@ -33,7 +33,7 @@ export interface StudyContract {
   reference?: string;
   groups?: ContractGroup[];
   parts?: ContractPart[];
-  motions?: { id: string; label?: string; stages?: ContractMotionStage[] }[];
+  motions?: { id: string; label?: string; stages?: ContractMotionStage[]; display?: { focus?: string[]; visiblePartIds?: string[] } }[];
   systems?: {
     id?: string;
     label?: string;
