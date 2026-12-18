@@ -102,7 +102,7 @@ export function viewMarkup(options: ViewOptions, card: boolean): string {
       ${group('Model')}
       ${action('camera', icons.cube(22), 'Camera view', `${options.cameraLabel} ${icons.chevron(16)}`)}
       ${toggle('section', 'Section cut', 'Slice the model along one axis', options.sectionOn)}
-      ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Select a part first', options.isolated, !canToggleIsolate)}
+      ${toggle('isolate', 'Isolate selection', canToggleIsolate ? 'Hide all but the selected part' : 'Tap a part first', options.isolated, !canToggleIsolate)}
       ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
       ${action('reset', icons.reset(22), 'Reset view', card ? icons.reset(18) : '')}
       ${group('On screen')}
@@ -110,8 +110,8 @@ export function viewMarkup(options: ViewOptions, card: boolean): string {
       ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${group(card ? 'Clicking' : 'Tapping')}
-      ${toggle('focus', 'Focus mode', keys ? 'Move to list picks and isolated parts. Shortcut: C' : 'Move to list picks and isolated parts', options.focus)}
-      ${toggle('details', 'Selection details', 'Show details for automatic selections. Select always opens details.', options.selectionDetails)}
+      ${toggle('focus', 'Focus mode', keys ? 'Move to the part you select. Shortcut: C' : 'Move to the part you select', options.focus)}
+      ${toggle('details', 'Selection details', card ? 'Show the part card when you click a part' : 'Show the part card when you tap a part', options.selectionDetails)}
       ${toggle(
         'tap-toggle',
         card ? 'Empty click hides controls' : 'Tap empty space to toggle controls',

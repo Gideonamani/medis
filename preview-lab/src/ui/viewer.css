@@ -56,51 +56,6 @@
   -webkit-user-select: none;
 }
 
-/* Pending canvas pick. Only the confirmation button intercepts model gestures. */
-.v-pick:not([hidden]) {
-  position: absolute;
-  z-index: 26;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: min(360px, calc(100% - 24px));
-  padding: 4px 4px 4px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-elevated);
-  color: var(--text-primary);
-  pointer-events: none;
-}
-
-.v-pick span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 14px;
-}
-
-.v-pick button {
-  flex: none;
-  min-height: var(--touch-min);
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--accent-fill);
-  color: var(--accent-on);
-  font-weight: 600;
-  pointer-events: auto;
-}
-
-@media (orientation: landscape) and (max-height: 520px) {
-  .v-pick:not([hidden]) {
-    top: calc(56px + env(safe-area-inset-top));
-  }
-}
-
 .v-axes {
   position: absolute;
   top: 8px;
