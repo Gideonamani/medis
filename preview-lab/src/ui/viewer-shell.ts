@@ -49,7 +49,8 @@ import {
   setFocusMode,
   setSelectionDetails,
   setShowFloorGrid,
-  setShowTriad,
+  setOrientationMarker,
+  orientationMarker,
   showFloorGrid,
   showTriad,
   setTapTogglesControls,
@@ -70,6 +71,7 @@ import {
 import { clipProgress, clipTime, groupMotions, motionsFor, renderMotionList, type Motion } from './motions.ts';
 import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
+import { MARKER_DESCRIPTION, markerMarkup, viewBasis } from './orientation-marker.ts';
 import {
   CAMERA_VIEWS,
   openCameraSheet,
@@ -96,13 +98,6 @@ const SECTION_AXES: Array<{ id: SectionAxis; label: string }> = [
   { id: 'x', label: 'Front–back' },
   { id: 'y', label: 'Top–bottom' },
   { id: 'z', label: 'Left–right' },
-];
-
-/** Aircraft directions in the model's coordinates (glTF Y-up, +X forward, -Z left). */
-const AXES: Array<[string, THREE.Vector3]> = [
-  ['UP', new THREE.Vector3(0, 1, 0)],
-  ['LEFT', new THREE.Vector3(0, 0, -1)],
-  ['FWD', new THREE.Vector3(1, 0, 0)],
 ];
 
 type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player' | 'features' | 'views';
@@ -408,7 +403,7 @@ export class ViewerShell {
             </header>
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
-              <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
+              <svg class="v-axes" data-axes="1" viewBox="0 0 48 48" role="img" aria-label="${MARKER_DESCRIPTION}"></svg>
               <div class="v-legend v-flow-legend" data-legend="1" hidden></div>
               <div class="v-float">
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
@@ -1010,6 +1005,7 @@ export class ViewerShell {
 
   private syncTriad(): void {
     this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
+    this.updateAxes();
   }
 
   private syncLinesPalette(): void {
@@ -1644,7 +1640,7 @@ export class ViewerShell {
       right: stage.clientWidth - covered - 8,
       top: 8,
       bottom: stage.clientHeight - rise - (this.wide.matches ? 72 : 0) - (float ? float + 16 : 8),
-      rightTop: showTriad() ? 72 : 8,
+      rightTop: showTriad() ? 64 : 8,
     };
   }
 
@@ -2465,17 +2461,9 @@ export class ViewerShell {
   private updateAxes(): void {
     const svg = this.host.querySelector('[data-axes]');
     const camera = this.sceneManager?.getCameraState();
-    if (!svg || !camera) return;
-    const forward = new THREE.Vector3(...camera.target).sub(new THREE.Vector3(...camera.pos)).normalize();
-    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-    const up = new THREE.Vector3().crossVectors(right, forward);
-    svg.innerHTML = AXES.map(([label, axis]) => {
-      const x = 30 + axis.dot(right) * 20;
-      const y = 36 - axis.dot(up) * 20;
-      const anchor = x < 28 ? 'end' : 'start';
-      const dx = x < 28 ? -4 : 4;
-      return `<line x1="30" y1="36" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8"/><text x="${(x + dx).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}">${label}</text>`;
-    }).join('');
+    const style = orientationMarker();
+    if (!svg || !camera || style === 'off') return;
+    svg.innerHTML = `<circle cx="24" cy="24" r="24" class="v-axes-disc"/>${markerMarkup(style, viewBasis(camera.pos, camera.target))}`;
   }
 
   private openView(): void {
@@ -2491,7 +2479,7 @@ export class ViewerShell {
       isolated: this.history.isolatedIds !== null,
       canIsolate: target !== null,
       fullscreen: document.fullscreenElement !== null,
-      triad: showTriad(),
+      marker: orientationMarker(),
       floor: showFloorGrid(),
       focus: focusMode(),
       selectionDetails: selectionDetails(),
@@ -2514,8 +2502,8 @@ export class ViewerShell {
         if (diagnostics) openPerformanceSheet(diagnostics, this.hierarchy?.parts.size ?? 0);
       },
       onFullscreen: () => this.toggleFullscreen(),
-      onTriad: (on) => {
-        setShowTriad(on);
+      onMarker: (choice) => {
+        setOrientationMarker(choice);
         this.syncTriad();
       },
       onFocus: (on) => this.changeFocusMode(on),

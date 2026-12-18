@@ -1,6 +1,7 @@
 import type { VisualizationMode } from '../types/scene-state.ts';
 import type { PerformanceDiagnostics, PresetViewId } from '../types/viewer.ts';
 import { escapeHtml, formatMb } from './html.ts';
+import { ISO_BASIS, markerMarkup, type OrientationMarker } from './orientation-marker.ts';
 import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
 import { showToast } from './toast.ts';
@@ -35,7 +36,7 @@ export interface ViewOptions {
   isolated: boolean;
   canIsolate: boolean;
   fullscreen: boolean;
-  triad: boolean;
+  marker: OrientationMarker;
   floor: boolean;
   focus: boolean;
   selectionDetails: boolean;
@@ -52,7 +53,7 @@ export interface ViewOptions {
   onGestures: () => void;
   onStats: () => void;
   onFullscreen: () => void;
-  onTriad: (on: boolean) => void;
+  onMarker: (choice: OrientationMarker) => void;
   onFloor: (on: boolean) => void;
   onFocus: (on: boolean) => void;
   onSelectionDetails: (on: boolean) => void;
@@ -63,6 +64,23 @@ export interface ViewOptions {
  * Everything the View panel offers, grouped. A phone's sheet explains each row; a computer's card
  * is one narrow column, with the explanation kept for the pointer resting on a row.
  */
+/** A picture of each marker style, to choose between; the same look on any screen. */
+function markerRow(current: OrientationMarker, card: boolean): string {
+  const choice = (id: OrientationMarker, label: string, inside: string) => `
+      <button class="v-marker-choice" data-row="marker" data-id="${id}" aria-pressed="${current === id}" aria-label="${label}" title="${label}">
+        <svg viewBox="0 0 48 48" aria-hidden="true">${inside}</svg>
+      </button>`;
+  return `
+    <div class="menu-row v-marker-row">
+      <span class="menu-row-text">${card ? 'Marker' : 'Orientation marker'}${card ? '' : '<small>Off, axis dots or aircraft</small>'}</span>
+      <span class="v-marker-choices" role="group" aria-label="Orientation marker">
+        ${choice('off', 'Off', `<path d="M14 14l20 20M34 14L14 34" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`)}
+        ${choice('axes', 'Axis dots', markerMarkup('axes', ISO_BASIS))}
+        ${choice('aircraft', 'Aircraft', markerMarkup('aircraft', ISO_BASIS))}
+      </span>
+    </div>`;
+}
+
 export function viewMarkup(options: ViewOptions, card: boolean): string {
   const keys = window.matchMedia('(pointer: fine)').matches;
   const canToggleIsolate = options.canIsolate || options.isolated;
@@ -88,7 +106,7 @@ export function viewMarkup(options: ViewOptions, card: boolean): string {
       ${toggle('hardware', 'Show hardware', 'Fasteners and seals', options.hardwareVisible, !options.canFilterHardware)}
       ${action('reset', icons.reset(22), 'Reset view', card ? icons.reset(18) : '')}
       ${group('On screen')}
-      ${toggle('triad', 'Orientation marker', 'The UP, LEFT and FWD arrows', options.triad)}
+      ${markerRow(options.marker, card)}
       ${toggle('floor', 'Floor grid', 'The squared ground under the model', options.floor)}
       ${toggle('fullscreen', 'Full screen', keys ? 'Only the model. Shortcut: F' : 'Only the model', options.fullscreen)}
       ${group(card ? 'Clicking' : 'Tapping')}
@@ -119,7 +137,7 @@ export function runViewAction(button: HTMLElement, options: ViewOptions): void {
   else if (action === 'gestures') options.onGestures();
   else if (action === 'stats') options.onStats();
   else if (action === 'fullscreen') options.onFullscreen();
-  else if (action === 'triad') options.onTriad(!checked);
+  else if (action === 'marker') options.onMarker(button.dataset.id as OrientationMarker);
   else if (action === 'floor') options.onFloor(!checked);
   else if (action === 'focus') options.onFocus(!checked);
   else if (action === 'hardware') options.onHardware(!checked);
@@ -133,10 +151,11 @@ export function openViewSheet(options: ViewOptions): void {
   body.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-row]');
     if (!button || button.disabled) return;
-    // The display modes show their effect with the sheet still up; the rest close it first.
-    if (button.dataset.row === 'viz') {
+    // The display modes and the marker show their effect with the sheet still up; the rest close it.
+    const choice = button.dataset.row;
+    if (choice === 'viz' || choice === 'marker') {
       body
-        .querySelectorAll('[data-row="viz"]')
+        .querySelectorAll(`[data-row="${choice}"]`)
         .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     } else {
       close();
