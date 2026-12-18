@@ -839,13 +839,15 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("Crankcase__Crankcase_Left_Half_72081", by_id["airflow-four-stroke"]["revealGhostIds"])
         self.assertIn("Cylinder_1__rocker_cover_61247", by_id["valve-train"]["revealGhostIds"])
 
-    def test_wave2_c172p_environmental_controls_and_fire_protection(self):
+    def _wave2_builder(self):
+        """Build the three Wave 2 clips on the synthetic C172P fixture; returns the builder and the appended bake."""
         bake = c172p_flow_fixture()
         extra = [
             ("Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "intake_exhaust", (-0.42, -0.18, -0.14), (0.14, 0.08, 0.08)),
             ("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "intake_exhaust", (-0.54, -0.26, -0.10), (0.20, 0.09, 0.09)),
             ("Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "intake_exhaust", (-0.36, -0.34, 0.06), (0.14, 0.07, 0.07)),
             ("Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "intake_exhaust", (-0.28, -0.32, 0.00), (0.12, 0.12, 0.34)),
+            ("Exhaust__1754001-25_Transverse_Muffler_Assembly", "intake_exhaust", (-0.28, -0.32, 0.00), (0.08, 0.08, 0.40)),
             ("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "cowling", (-0.75, -0.22, -0.18), (0.08, 0.10, 0.10)),
             ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.36, -0.36, 0.00), (0.14, 0.10, 0.10)),
             ("Plumbing__C172P_Throttle_Control_Cable", "harness_tubing", (-0.58, -0.31, -0.16), (0.28, 0.01, 0.01)),
@@ -882,6 +884,10 @@ class TestWebSystemFlows(unittest.TestCase):
         builder.build_routed_flow(wsf.c172p_fire_protection_routes(appended))
         builder.finalize_systems()
         builder.validate_flow_quality()
+        return builder, appended
+
+    def test_wave2_c172p_environmental_controls_and_fire_protection(self):
+        builder, _appended = self._wave2_builder()
         self.assertEqual(
             [s["systemId"] for s in builder.systems],
             ["environmental_pneumatic", "controls_indicating", "fire_protection"],
@@ -896,6 +902,90 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertIn("Firewall__0553006-207_Firewall_Bulkhead_Sheet", by_id["fire-protection"]["componentIds"])
         # Honest passive containment check: C172P fire protection description explicitly states no active bottle
         self.assertIn("NO active engine fire-extinguisher bottle", by_id["fire-protection"]["description"])
+
+    def test_wave2_gradient_ribbons_take_their_colour_and_alpha_from_vertex_colours_only(self):
+        """glTF multiplies baseColorFactor by COLOR_0: a gradient ribbon must not also take its style colour/alpha."""
+        builder, appended = self._wave2_builder()
+        doc = appended.doc
+        wave2 = {"environmental-heat", "controls-indicating", "fire-protection"}
+        checked = 0
+        for node in doc["nodes"]:
+            clip = (node.get("extras") or {}).get("motion_helper")
+            if clip not in wave2 or not node["name"].endswith(" ribbon"):
+                continue
+            primitive = doc["meshes"][node["mesh"]]["primitives"][0]
+            material = doc["materials"][primitive["material"]]
+            factor = material["pbrMetallicRoughness"]["baseColorFactor"]
+            if "COLOR_0" in primitive["attributes"]:
+                self.assertEqual(factor, [1.0, 1.0, 1.0, 1.0], node["name"])
+                self.assertEqual(material["alphaMode"], "BLEND", node["name"])
+                checked += 1
+            else:  # an arc with no gradient keeps its style factor, which is then the only colour
+                self.assertLess(factor[3], 1.0, node["name"])
+        self.assertGreaterEqual(checked, 9)
+
+    def test_gradient_ribbon_default_is_unchanged_for_earlier_clips(self):
+        """Opt-in only: a route that does not ask for vertex-colour-only keeps the style factor (Wave 1 clips)."""
+        builder, appended = self._wave2_builder()
+        fresh = wsf.SystemFlowBuilder(appended)
+        curve = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.02, 0.0)]
+        gradient = ((0.2, 0.8, 1.0, 0.3), (0.1, 0.7, 1.0, 0.4))
+        fresh.add_ribbon("legacy ribbon", "air_ribbon", "airflow-induction", curve, gradient=gradient)
+        fresh.add_ribbon("opt-in ribbon", "air_ribbon", "airflow-induction", curve, gradient=gradient, vertex_only=True)
+        by_name = {n["name"]: n for n in appended.doc["nodes"] if n["name"] in ("legacy ribbon", "opt-in ribbon")}
+        legacy = appended.doc["materials"][appended.doc["meshes"][by_name["legacy ribbon"]["mesh"]]["primitives"][0]["material"]]
+        optin = appended.doc["materials"][appended.doc["meshes"][by_name["opt-in ribbon"]["mesh"]]["primitives"][0]["material"]]
+        self.assertEqual(legacy["pbrMetallicRoughness"]["baseColorFactor"], wsf.FLUID_STYLES["air_ribbon"][0])
+        self.assertEqual(optin["pbrMetallicRoughness"]["baseColorFactor"], [1.0, 1.0, 1.0, 1.0])
+        self.assertNotEqual(legacy["name"], optin["name"])
+
+    def test_pulse_keyframe_times_strictly_increase_when_a_route_repeats_a_point(self):
+        """A joint that repeats a point must not give two keys one time (optimize_model.mjs refuses the jump)."""
+        self.assertEqual(wsf.drop_repeated_points([(0, 0, 0), (1, 0, 0), (1, 0, 0), (2, 0, 0)]), [(0, 0, 0), (1, 0, 0), (2, 0, 0)])
+        builder, appended = self._wave2_builder()
+        fresh = wsf.SystemFlowBuilder(appended)
+        pts = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.02, 0.0), (0.3, 0.05, 0.0)]
+        tracks = []
+        fresh.add_stream(tracks, "repeat", "air_pulse", "airflow-induction", pts, count=2,
+                         t_start=1.0, t_end=5.0, presampled=True)
+        self.assertTrue(tracks)
+        for _node, path, times, _values, _interp in tracks:
+            self.assertTrue(all(b > a for a, b in zip(times, times[1:])), f"{path}: {times}")
+
+    def test_wave2_environmental_heat_reveals_the_muffler_barrel_that_would_hide_the_wrap(self):
+        builder, _appended = self._wave2_builder()
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertIn("Exhaust__1754001-25_Transverse_Muffler_Assembly", by_id["environmental-heat"]["revealGhostIds"])
+
+    @staticmethod
+    def _read_accessor(bake, index):
+        accessor = bake.doc["accessors"][index]
+        view = bake.doc["bufferViews"][accessor["bufferView"]]
+        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[accessor["type"]]
+        flat = struct.unpack_from(f"<{accessor['count'] * width}f", bake.binary, view["byteOffset"])
+        return [flat[i:i + width] for i in range(0, len(flat), width)]
+
+    def test_wave2_fire_protection_beacons_cover_the_whole_loop(self):
+        """Every second of the 8 s loop has at least one sealed-penetration beacon lit (no dead air before the seam)."""
+        builder, appended = self._wave2_builder()
+        doc = appended.doc
+        clip = next(a for a in doc["animations"] if a["name"] == "fire-protection")
+        lit = []
+        for channel in clip["channels"]:
+            node = doc["nodes"][channel["target"]["node"]]
+            if channel["target"]["path"] != "scale" or not (node["name"].startswith("Sealed grommet") or node["name"] == "Firewall valve-box seal"):
+                continue
+            sampler = clip["samplers"][channel["sampler"]]
+            times = [row[0] for row in self._read_accessor(appended, sampler["input"])]
+            values = self._read_accessor(appended, sampler["output"])
+            lit.append([t for t, v in zip(times, values) if v[0] > 1e-6])
+        self.assertGreaterEqual(len(lit), 3)  # the fixture has two grommets and the valve box; the aircraft has five
+        spans = sorted((min(t), max(t)) for t in lit if t)
+        reach = 0.0
+        for start, end in spans:
+            self.assertLessEqual(start, reach + 0.25, f"gap before {start:.2f}s (covered to {reach:.2f}s)")
+            reach = max(reach, end)
+        self.assertGreaterEqual(reach, wsf.DURATION - 0.25)
 
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)

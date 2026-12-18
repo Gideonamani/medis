@@ -145,6 +145,20 @@ def min_polyline_distance(pts_a, pts_b):
     return best
 
 
+def drop_repeated_points(points, tol=1e-9):
+    """Remove consecutive coincident points (a joint where two sampled paths meet repeats its point).
+
+    A repeated point makes a zero-length segment, so two keyframes of a pulse's translation and rotation share
+    one time but not one tangent (about 7 degrees apart on the induction runners). No resampler can reproduce a
+    jump at a single time, so ``tools/web-export/optimize_model.mjs`` rightly refuses the animation.
+    """
+    out = []
+    for point in points:
+        if not out or math.dist(point, out[-1]) > tol:
+            out.append(point)
+    return out
+
+
 def catmull_rom(points, samples_per_seg=6):
     """Interpolate a smooth 3D Catmull-Rom polyline through sparse control points."""
     pts = [tuple(p) for p in points]
@@ -376,25 +390,35 @@ class SystemFlowBuilder:
         }
         self._recorded_curves = {}
 
-    def _material(self, style_name):
-        if style_name in self._materials:
-            return self._materials[style_name]
+    def _material(self, style_name, vertex_only=False):
+        """Unlit flow material for a style.
+
+        glTF multiplies ``baseColorFactor`` by ``COLOR_0`` (colour and alpha), so a ribbon that carries its own
+        ``COLOR_0`` gradient is tinted and faded twice if it also takes its style's colour (a 0.3 alpha factor times
+        a 0.3 alpha gradient shows at 0.09). ``vertex_only`` gives such ribbons a neutral white, opaque factor so the
+        gradient alone sets the colour and alpha; the style still decides whether the material blends.
+        """
+        key = f"{style_name}:vertex" if vertex_only else style_name
+        if key in self._materials:
+            return self._materials[key]
         color, blend = FLUID_STYLES[style_name]
+        if vertex_only:
+            color = [1.0, 1.0, 1.0, 1.0]
         materials = self.doc.setdefault("materials", [])
         used = self.doc.setdefault("extensionsUsed", [])
         if "KHR_materials_unlit" not in used:
             used.append("KHR_materials_unlit")
         mat = {
-            "name": f"flow_{style_name}",
+            "name": f"flow_{style_name}_vertex" if vertex_only else f"flow_{style_name}",
             "pbrMetallicRoughness": {"baseColorFactor": color},
             "extensions": {"KHR_materials_unlit": {}},
             "doubleSided": True,
         }
-        if blend and color[3] < 0.99:
+        if blend and (color[3] < 0.99 or vertex_only):
             mat["alphaMode"] = "BLEND"
         index = len(materials)
         materials.append(mat)
-        self._materials[style_name] = index
+        self._materials[key] = index
         return index
 
     def _shared_mesh(self, kind, style_name):
@@ -436,10 +460,10 @@ class SystemFlowBuilder:
 
     def _prepare_curve(self, points, presampled=False, samples_per_seg=6):
         if presampled or len(points) >= 14:
-            return [tuple(p) for p in points]
-        return catmull_rom(points, samples_per_seg=samples_per_seg)
+            return drop_repeated_points([tuple(p) for p in points])
+        return drop_repeated_points(catmull_rom(points, samples_per_seg=samples_per_seg))
 
-    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045, gradient=None):
+    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045, gradient=None, vertex_only=False):
         verts, uvs, colors = _tube_mesh_data(curve, radius=radius, radial=8, gradient=gradient)
         if not verts:
             return None
@@ -454,7 +478,7 @@ class SystemFlowBuilder:
         mesh_index = len(meshes)
         meshes.append({
             "name": f"ribbon_{name}",
-            "primitives": [{"attributes": attrs, "material": self._material(style_name)}],
+            "primitives": [{"attributes": attrs, "material": self._material(style_name, vertex_only=vertex_only and colors is not None)}],
         })
         return self._helper_node(name, mesh_index, clip_id, scale=None)
 
@@ -474,6 +498,7 @@ class SystemFlowBuilder:
         ribbon_style=None,
         ribbon_radius=0.0042,
         ribbon_gradient=None,
+        ribbon_vertex_only=False,
         presampled=False,
         samples_per_seg=6,
     ):
@@ -483,7 +508,7 @@ class SystemFlowBuilder:
         if ribbon_style:
             self.add_ribbon(
                 f"{prefix} ribbon", ribbon_style, clip_id, curve,
-                radius=ribbon_radius, gradient=ribbon_gradient,
+                radius=ribbon_radius, gradient=ribbon_gradient, vertex_only=ribbon_vertex_only,
             )
 
         cum = [0.0]
@@ -1638,6 +1663,7 @@ class SystemFlowBuilder:
                 tracks, route["label"], route["pulse"], clip, curve, count=count,
                 size=route.get("size", 0.0075), ribbon_style=route["ribbon"],
                 ribbon_radius=route.get("radius", 0.0035), ribbon_gradient=route.get("gradient"),
+                ribbon_vertex_only=route.get("vertex_color_only", False),
                 presampled=True, t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
             )
         for name, style, center, dims in flow.get("pools", ()):
@@ -2903,7 +2929,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "points": [gl(p) for p in centerlines_mm["cabin_fresh_scat"]],
             "pulse": "air_pulse", "ribbon": "air_ribbon",
             "radius": fresh_r, "size": fresh_sz, "count": 4,
-            "gradient": ((0.22, 0.84, 1.00, 0.28), (0.14, 0.72, 0.98, 0.42)),
+            "gradient": ((0.22, 0.84, 1.00, 0.28), (0.14, 0.72, 0.98, 0.42)), "vertex_color_only": True,
         },
     ]
 
@@ -2936,7 +2962,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
             "points": pts,
             "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
             "radius": wrap_r, "size": wrap_sz, "count": 3,
-            "gradient": ((0.18, 0.80, 1.00, 0.34), (1.00, 0.36, 0.08, 0.46)),
+            "gradient": ((0.18, 0.80, 1.00, 0.46), (1.00, 0.36, 0.08, 0.60)), "vertex_color_only": True,
         })
 
     # 3. Heated cabin air from muffler shroud outlet to 0753011-1 firewall valve box
@@ -2945,7 +2971,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
         "points": [gl(p) for p in centerlines_mm["cabin_hot_scat"]],
         "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
         "radius": hot_r, "size": hot_sz, "count": 5,
-        "gradient": ((1.00, 0.56, 0.14, 0.34), (0.98, 0.28, 0.06, 0.46)),
+        "gradient": ((1.00, 0.56, 0.14, 0.34), (0.98, 0.28, 0.06, 0.46)), "vertex_color_only": True,
     })
 
     # 4. Carburetor heat warm-air branch from No. 3 riser shroud to carb airbox hot collar
@@ -2954,7 +2980,7 @@ def c172p_environmental_routes(bake, centerlines_mm):
         "points": [gl(p) for p in centerlines_mm["carb_heat_scat"]],
         "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
         "radius": carb_r, "size": carb_sz, "count": 4,
-        "gradient": ((1.00, 0.72, 0.18, 0.32), (0.98, 0.46, 0.12, 0.44)),
+        "gradient": ((1.00, 0.72, 0.18, 0.32), (0.98, 0.46, 0.12, 0.44)), "vertex_color_only": True,
     })
 
     associated = [
@@ -2973,6 +2999,8 @@ def c172p_environmental_routes(bake, centerlines_mm):
         if any(tag in n for tag in (
             "S1053K20T18_50_Cabin_Heat", "S1053K24T27_00_Cabin_Heat", "S1053K20T_Carb_Heat",
             "0554001-9_Muffler_Cabin_Heat_Shroud", "0753011-1_Firewall_Cabin_Heat_Valve_Box",
+            # the barrel fills the shroud and would hide the wrap streams that run in the gap between them
+            "1754001-25_Transverse_Muffler_Assembly",
         ))
     ]
     return {
@@ -3033,7 +3061,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["throttle_cable"]],
             "pulse": "valve_intake", "ribbon": "air_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((0.18, 0.86, 0.76, 0.42), (0.10, 0.72, 0.94, 0.56)),
+            "gradient": ((0.18, 0.86, 0.76, 0.48), (0.12, 0.80, 0.72, 0.62)), "vertex_color_only": True,
         },
         # 2. Mixture control actuation (cockpit firewall -> MA-4SPA mixture lever, cockpit red)
         {
@@ -3041,7 +3069,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["mixture_cable"]],
             "pulse": "ctrl_mixture_pulse", "ribbon": "ctrl_mixture_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((0.98, 0.24, 0.24, 0.42), (0.86, 0.14, 0.14, 0.56)),
+            "gradient": ((0.98, 0.24, 0.24, 0.48), (0.90, 0.16, 0.16, 0.62)), "vertex_color_only": True,
         },
         # 3. Carburetor heat control actuation (cockpit firewall -> 0552164-4 airbox flapper arm, amber)
         {
@@ -3049,7 +3077,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "points": [gl(p) for p in centerlines_mm["carb_heat_cable"]],
             "pulse": "elec_charge_pulse", "ribbon": "elec_charge_ribbon",
             "radius": cab_r, "size": cab_sz, "count": 4,
-            "gradient": ((1.00, 0.78, 0.14, 0.42), (0.96, 0.56, 0.08, 0.56)),
+            "gradient": ((1.00, 0.78, 0.14, 0.48), (0.96, 0.58, 0.08, 0.62)), "vertex_color_only": True,
         },
     ]
 
@@ -3077,7 +3105,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         "points": tach_pts,
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
         "radius": 0.0045, "size": 0.011, "count": 3,
-        "gradient": ((0.14, 0.78, 0.98, 0.36), (0.45, 0.88, 1.00, 0.52)),
+        "gradient": ((0.14, 0.78, 0.98, 0.40), (0.45, 0.88, 1.00, 0.56)), "vertex_color_only": True,
     })
 
     associated = [
@@ -3146,8 +3174,10 @@ def c172p_fire_protection_routes(bake):
     fw_aft_x = fb.lo[0]
     fw_cy = 0.5 * (fb.lo[1] + fb.hi[1])
     fw_cz = 0.5 * (fb.lo[2] + fb.hi[2])
-    fw_h = max(0.35, (fb.hi[1] - fb.lo[1]) * 0.86)
-    fw_w = max(0.45, (fb.hi[2] - fb.lo[2]) * 0.86)
+    # Both zone planes frame the firewall (112 %) instead of sitting inside its outline: the opaque stainless sheet
+    # would otherwise hide the green Protected Cabin Zone completely from the engine side.
+    fw_h = max(0.40, (fb.hi[1] - fb.lo[1]) * 1.12)
+    fw_w = max(0.52, (fb.hi[2] - fb.lo[2]) * 1.12)
 
     # 1. Zone planes: warm crimson Engine Fire Zone immediately forward, cool green Protected Cabin Zone aft
     pools = [
@@ -3180,17 +3210,21 @@ def c172p_fire_protection_routes(bake):
             "points": pts,
             "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
             "radius": 0.009, "size": 0.019, "count": 3,
-            "gradient": ((1.00, 0.48, 0.10, 0.26), (0.96, 0.18, 0.08, 0.54)),
+            # hot amber -> white-gold so the streams stay legible over the crimson Engine Fire Zone plane
+            "gradient": ((1.00, 0.84, 0.26, 0.62), (1.00, 0.56, 0.12, 0.72)), "vertex_color_only": True,
         })
 
     # 3. Sealed penetration audit beacons at every firewall pass-through grommet & cabin-heat valve box
-    glows = []
-    for idx, g_name in enumerate(grommets):
-        t0 = (idx * 1.1) % (DURATION - 1.5)
-        glows.append((f"Sealed grommet {idx + 1}", "valve_intake", bake.center(g_name), t0, t0 + 1.5, 0.022, "sphere"))
+    # Audit sweep: one beacon per penetration, starts spread evenly over the 8 s loop. The window is at least 2 s
+    # and long enough (15 % overlap) that however many penetrations the model has, a beacon is always lit.
+    beacons = [(f"Sealed grommet {idx + 1}", bake.center(g_name), 0.022) for idx, g_name in enumerate(grommets)]
     if "Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box" in names:
-        glows.append(("Firewall valve-box seal", "valve_intake",
-                      bake.center("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box"), 2.0, 5.5, 0.028, "sphere"))
+        beacons.append(("Firewall valve-box seal", bake.center("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box"), 0.028))
+    window = min(DURATION, max(2.0, 1.15 * DURATION / len(beacons)))
+    glows = []
+    for idx, (label, center, radius) in enumerate(beacons):
+        t0 = idx * (DURATION - window) / max(1, len(beacons) - 1)
+        glows.append((label, "valve_intake", center, t0, t0 + window, radius, "sphere"))
 
     associated = [
         n for n in names
