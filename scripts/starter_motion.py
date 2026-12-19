@@ -50,7 +50,7 @@ def crank_tracks(bake, pinion, operating, ring_deg):
     initial = bake.transform(node, "rotation", (0., 0., 0., 1.))
     phase = index_angle(ring_deg)
     sweep = 720 * I.CRANK_ROTATION_SIGN * RATIO
-    # 96 operating intervals, two pinion samples each (< 60 degrees per key).
+    # 96 operating intervals, two pinion samples each (< 63 degrees per key).
     keys = [(0., 0.), (ENERGIZE_END, 0.), (2.65, phase)]
     keys.extend((CRANK_START + (CRANK_END - CRANK_START) * k / 192, phase + sweep * k / 192)
                 for k in range(193))

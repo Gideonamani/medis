@@ -473,6 +473,8 @@ class TestWebSystemFlows(unittest.TestCase):
                     total += 2*math.atan2(b[0]*a[3] - b[3]*a[0], dot)
             return total / math.tau
 
+        self.assertAlmostEqual(RATIO, -149 / 9)
+        self.assertIn("9-tooth pinion turns 16.556", stages[2]["note"])
         self.assertAlmostEqual(turns(ring), 2)
         self.assertAlmostEqual(turns(pinion) / turns(ring), RATIO, places=6)
         self.assertEqual(data[ring, "rotation"], data["Crankshaft__crankshaft_forging_75008", "rotation"])
@@ -481,7 +483,11 @@ class TestWebSystemFlows(unittest.TestCase):
                          "requires CAD and section geometry")
     def test_starter_profile_clearance_and_axial_bands(self):
         from scripts.check_starter_motion import check_mesh
+        from engines.lycoming_io320_b1a.spec import S
+        self.assertAlmostEqual(S.mz6222_shaft_od, 13 / 32 * 25.4, places=4)
+        self.assertAlmostEqual(S.mz6222_pinion_radius, 9.525)
         result = check_mesh()
+        self.assertAlmostEqual(result["spacing_mm"] - result["pitch_residual_mm"], 158 * 25.4 / 24)
         self.assertEqual(result["retracted_mm"], 0)
         self.assertAlmostEqual(result["engaged_mm"], 7.92)
         for rest in (0, 30):

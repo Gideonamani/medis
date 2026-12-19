@@ -15,7 +15,7 @@ EXPLODE_VECTOR = (125, 0, 0)
 
 # Secondary casting contours are proportional reconstructions from lot 123
 # images 2, 3, 4 and 6. The dimensions of the hidden pockets are illustrative.
-_SHAFT_OD = 10.0
+_SHAFT_OD = S.mz6222_shaft_od
 _BEARING_OD = 18.0
 _CAP_THICKNESS = 5.0
 
@@ -99,7 +99,7 @@ def _drive_parts(pinion_travel):
     y, z = I.MZ6222_PINION_YZ
     face = S.mz6222_pinion_face
     pinion_start = S.mz6222_pinion_retracted_x + pinion_travel - face / 2
-    pitch_radius = S.starter_preview_pinion_radius
+    pitch_radius = S.mz6222_pinion_radius
     pinion_location = bd.Pos(pinion_start, y, z) * bd.Rot(Y=90)
     teeth = gear(int(S.mz6222_pinion_teeth), pitch_radius - 2, pitch_radius + 2, face)
     pinion = pinion_location * teeth

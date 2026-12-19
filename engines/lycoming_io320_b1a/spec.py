@@ -16,6 +16,8 @@ REC = EvidenceStatus.RECONSTRUCTED
 ILL = EvidenceStatus.ILLUSTRATIVE
 U = EvidenceStatus.UNRESOLVED
 
+_SI1121 = "Lycoming SI 1121 (1964-12-24), identification table, 12/14 row"
+
 SPEC: dict[str, Claim] = {
     # Wide-deck parallel-valve family dimensions shared with the O-320-D2J live in the family baseline.
     **BASELINE,
@@ -72,7 +74,10 @@ SPEC: dict[str, Claim] = {
     "mz6222_pinion_retracted_x": mm_claim("mz6222_pinion_retracted_x", 103, REC, "Starman lot 123 image 4, visible tooth band relative to motor seam"),
     "mz6222_pinion_travel": mm_claim("mz6222_pinion_travel", 17, ILL, "Trial axial displacement for 72566 ring-face overlap"),
     "mz6222_pinion_face": mm_claim("mz6222_pinion_face", 12, ILL, "Trial pinion face width paired with the 12 mm project 72566 ring"),
-    "mz6222_pinion_teeth": scalar_claim("mz6222_pinion_teeth", 10, "teeth", ILL, "Visual pinion trial tooth count pending inspection of a complete gear"),
+    "mz6222_pinion_teeth": scalar_claim("mz6222_pinion_teeth", 9, "teeth", D, _SI1121),
+    "mz6222_shaft_od": in_claim("mz6222_shaft_od", 13/32, D, _SI1121 + ", Fig. 2 diameter A", "13/32 in"),
+    "starter_pitch_dp": scalar_claim("starter_pitch_dp", 12, "teeth/in", D, _SI1121 + ", pitch footnote"),
+    "starter_ring_teeth": scalar_claim("starter_ring_teeth", 149, "teeth", D, _SI1121),
     "mz6222_terminal_y": mm_claim("mz6222_terminal_y", 25, REC, "Starman lot 123 image 5, terminal displacement from rear bearing boss"),
     "mz6222_terminal_z": mm_claim("mz6222_terminal_z", 9, REC, "Starman lot 123 images 3 and 5, terminal displacement toward the sole"),
 
@@ -403,6 +408,11 @@ SPEC: dict[str, Claim] = {
     "oil_pump_driven_gear_bore": mm_claim("oil_pump_driven_gear_bore", 10.0, ILL, "Driven gear idler-shaft bore envelope"),
 
 }
+
+
+SPEC["mz6222_pinion_radius"] = mm_claim(
+    "mz6222_pinion_radius", SPEC["mz6222_pinion_teeth"].value * IN / (2 * SPEC["starter_pitch_dp"].value),
+    DRV, _SI1121 + ", pinion teeth × 25.4 / (2 × pitch DP)")
 
 
 class _SpecAccessor:

@@ -1422,7 +1422,8 @@ class SystemFlowBuilder:
         ring = self._first("72566_149_tooth_visual_ring", "StarterRing__72566_149_tooth_visual_ring")
         if starter and motor and pinion and ring:
             clip = "starting-system"
-            from scripts.starter_motion import crank_tracks, CRANK_START, CRANK_END, TRAVEL
+            from scripts.starter_motion import crank_tracks, CRANK_START, CRANK_END, TRAVEL, RATIO
+            from engines.lycoming_io320_b1a.spec import S
             tracks = []
             if op_tracks and not any(i == self.bake.names[ring] and path == "rotation"
                                      for i, path, *_ in op_tracks):
@@ -1509,7 +1510,7 @@ class SystemFlowBuilder:
                 {"progress": 30, "label": "Engage", "focusParts": drive,
                  "note": "The pinion indexes and slides 17 mm toward the ring in this illustrative study."},
                 {"progress": 42.5, "label": "Crank", "focusParts": drive,
-                 "note": "The 10-tooth pinion turns 14.9 times per opposite ring turn. Motion is synchronized, not contact-driven."},
+                 "note": f"The {S.mz6222_pinion_teeth:g}-tooth pinion turns {abs(RATIO):.3f} times per opposite ring turn. Motion is illustrative. Tooth contact remains unverified."},
                 {"progress": 85, "label": "Disengage", "focusParts": drive,
                  "note": "Current fades and the pinion withdraws before returning to rest."},
             ]

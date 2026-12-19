@@ -30,7 +30,7 @@ def check_mesh(samples=360):
                                          addendum=(tip-pitch)/module, dedendum=(pitch-root)/module))
 
     wheel = outline(ring.TEETH, ring.PITCH_RADIUS, ring.ROOT_RADIUS, ring.TIP_RADIUS)
-    radius = S.starter_preview_pinion_radius
+    radius = S.mz6222_pinion_radius
     small = outline(int(S.mz6222_pinion_teeth), radius, radius - 2, radius + 2)
     result = dict(spacing_mm=offset, pitch_residual_mm=offset-ring.PITCH_RADIUS-radius,
                   retracted_mm=overlap(0), engaged_mm=overlap(S.mz6222_pinion_travel))
