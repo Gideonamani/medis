@@ -754,6 +754,302 @@ class TestWebSystemFlows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "0550236-8 spinner dome"):
             wsf.c172p_propeller_routes(bake, 30.0, 952.5, -790.0)
 
+    def test_full_loop_open_stream_brackets_wrap_with_zero_scale_and_aligned_quats(self):
+        bake = c172p_flow_fixture()
+        builder = wsf.SystemFlowBuilder(bake)
+        pts = [(0.0 + 0.4 * i / 20, 0.1 * math.sin(i * 0.3), 0.0) for i in range(21)]
+        tracks = []
+        builder.add_stream(
+            tracks, "Open test stream", "air_pulse", "cooling-airflow",
+            pts, count=3, t_start=0.0, t_end=wsf.DURATION, size=0.015,
+            ribbon_style="air_ribbon", presampled=True,
+        )
+        by_node = {}
+        for node, path, times, vals, _ in tracks:
+            by_node.setdefault(node, {})[path] = (times, vals)
+        self.assertEqual(len(by_node), 3)
+        for node, chans in by_node.items():
+            t_pos, pos = chans["translation"]
+            t_rot, rot = chans["rotation"]
+            t_scl, scl = chans["scale"]
+            self.assertEqual(t_pos, t_scl)
+            # Every backward wrap jump must be bracketed by exact zero scale in <= 1 ms.
+            steps = [math.dist(a, b) for a, b in zip(pos, pos[1:])]
+            median_step = sorted(steps)[len(steps) // 2]
+            for i, d in enumerate(steps):
+                if d > 2.5 * median_step:
+                    self.assertLessEqual(t_pos[i + 1] - t_pos[i], 1e-3, f"node {node} slow wrap")
+                    self.assertEqual(scl[i], (0.0, 0.0, 0.0), f"node {node} visible before wrap")
+                    self.assertEqual(scl[i + 1], (0.0, 0.0, 0.0), f"node {node} visible after wrap")
+            # Every consecutive quaternion pair must stay in the same hemisphere (dot >= 0).
+            for a, b in zip(rot, rot[1:]):
+                self.assertGreaterEqual(a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3], -1e-6)
+
+    def test_propeller_helical_tip_vortices_and_uv_gradient_ribbons(self):
+        bake = c172p_propeller_fixture()
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_propeller_routes(appended, 30.0, 952.5, -790.0, 1)
+        builder.build_routed_flow(flow)
+        vortices = [r for r in flow["routes"] if r["label"].startswith("Tip vortex")]
+        self.assertEqual(len(vortices), 2)
+        for v in vortices:
+            pts = v["points"]
+            self.assertLessEqual(wsf.max_turn_deg(pts), 18.0)
+            self.assertGreater(min(math.hypot(p[1], p[2]) for p in pts), 0.6)
+            # Cumulative angular wind around +X should exceed one full helical turn (2*pi).
+            angles = [math.atan2(p[2], p[1]) for p in pts]
+            total_wind = sum(
+                (b - a + math.pi) % math.tau - math.pi for a, b in zip(angles, angles[1:])
+            )
+            self.assertGreater(abs(total_wind), math.tau)
+        # Verify baked ribbon meshes carry TEXCOORD_0 and COLOR_0 for WebGL flow shader & gradients.
+        ribbon_prims = [
+            m["primitives"][0]["attributes"]
+            for m in appended.doc["meshes"]
+            if m.get("name", "").startswith("ribbon_Tip vortex")
+        ]
+        self.assertEqual(len(ribbon_prims), 2)
+        for attrs in ribbon_prims:
+            self.assertIn("TEXCOORD_0", attrs)
+            self.assertIn("COLOR_0", attrs)
+
+    def test_conduit_flow_radii_and_variable_radius_tube(self):
+        r_hose, sz_hose = wsf.conduit_flow_radii(76.4)
+        r_run, sz_run = wsf.conduit_flow_radii(35.5)
+        self.assertGreater(r_hose, r_run * 2.0)
+        self.assertGreater(sz_hose, sz_run * 2.0)
+        r_cable, _ = wsf.conduit_flow_radii(10.5, outer_sheath=True)
+        self.assertGreater(r_cable, 10.5 / 2000.0)
+        pts = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.0, 0.0)]
+        tris, uvs, _ = wsf._tube_mesh_data(pts, [0.02, 0.01, 0.02], radial=8)
+        self.assertEqual(len(tris), len(uvs))
+        self.assertGreater(len(tris), 0)
+
+    def test_wave1_c172p_induction_four_stroke_and_valve_train(self):
+        # Build a lightweight synthetic C172P fixture containing the required Wave 1 hardware nodes.
+        bake = c172p_propeller_fixture()
+        extra = [
+            ("LW-10828_Oil_sump_casting", "crankcase", (-0.32, -0.20, 0.0), (0.35, 0.14, 0.28)),
+            ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.30, -0.34, 0.0), (0.18, 0.10, 0.16)),
+            ("10-5217_updraft_air_body", "intake_exhaust", (-0.32, -0.28, 0.0), (0.10, 0.10, 0.10)),
+            ("Valvetrain__camshaft_LW18840", "crankcase", (-0.30, 0.095, 0.0), (0.45, 0.04, 0.04)),
+            ("Valvetrain__camshaft_gear_LW18840_26T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
+            ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
+        ]
+        for cyl, (x, sign) in {1: (-0.18, 1), 2: (-0.24, -1), 3: (-0.36, 1), 4: (-0.42, -1)}.items():
+            extra.extend([
+                (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0.0, sign * 0.18), (0.14, 0.14, 0.12)),
+                (f"Cylinder_{cyl}__intake_port_gasket", "cylinders", (x + 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__exhaust_port_gasket", "cylinders", (x - 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__intake_valve_17A23938", "cylinders", (x + 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__exhaust_valve_17B23936", "cylinders", (x - 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__pushrod_shroud_1_68987", "cylinders", (x + 0.04, 0.06, sign * 0.16), (0.02, 0.02, 0.16)),
+                (f"Cylinder_{cyl}__pushrod_shroud_2_68987", "cylinders", (x - 0.04, 0.06, sign * 0.16), (0.02, 0.02, 0.16)),
+                (f"Cylinder_{cyl}__rocker_cover_61247", "cylinders", (x, 0.01, sign * 0.36), (0.14, 0.14, 0.04)),
+                (f"D2J_induction_pipe_cyl_{cyl}", "intake_exhaust", (x + 0.04, -0.14, sign * 0.16), (0.04, 0.14, 0.18)),
+            ])
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        # Synthetic engine-mm centerlines & anchors for induction
+        cl = {"cold_air_hose": [(-60.0, 0.0, -340.0), (-160.0, 0.0, -340.0), (-240.0, 0.0, -340.0)]}
+        anc = {
+            "airbox_cold_collar": (-240.0, 0.0, -340.0),
+            "carb_bottom": (-320.0, 0.0, -320.0),
+            "carb_top": (-320.0, 0.0, -240.0),
+        }
+        for cyl, (x_mm, y_sign) in {1: (-180.0, -1), 2: (-240.0, 1), 3: (-360.0, -1), 4: (-420.0, 1)}.items():
+            anc[f"sump_outlet_{cyl}"] = (x_mm + 40.0, y_sign * 100.0, -195.0)
+            cl[f"induction_pipe_{cyl}"] = [
+                (x_mm + 40.0, y_sign * 100.0, -195.0),
+                (x_mm + 40.0, y_sign * 190.0, -145.0),
+                (x_mm + 40.0, y_sign * 260.0, -70.0),
+            ]
+        in_win = {1: (4.0, 6.0), 3: (6.0, 8.0), 2: (0.0, 2.0), 4: (2.0, 4.0)}
+        ex_win = {1: (2.0, 4.0), 3: (4.0, 6.0), 2: (6.0, 8.0), 4: (0.0, 2.0)}
+
+        builder.build_routed_flow(wsf.c172p_induction_routes(appended, cl, anc, in_win))
+        builder.build_routed_flow(wsf.c172p_four_stroke_routes(appended, 30.0, in_win, ex_win))
+        builder.build_routed_flow(wsf.c172p_valve_train_routes(appended, 30.0, in_win, ex_win))
+        builder.finalize_systems()
+        builder.validate_flow_quality()
+        self.assertEqual([s["systemId"] for s in builder.systems], ["induction", "power_section", "valve_mechanism"])
+        self.assertEqual([s["id"] for s in builder.systems], ["airflow-induction", "airflow-four-stroke", "valve-train"])
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertEqual(by_id["airflow-four-stroke"]["relatedSystemIds"], ["induction", "exhaust"])
+        self.assertIn("LW-10828_Oil_sump_casting", by_id["airflow-induction"]["revealGhostIds"])
+        self.assertIn("Crankcase__Crankcase_Left_Half_72081", by_id["airflow-four-stroke"]["revealGhostIds"])
+        self.assertIn("Cylinder_1__rocker_cover_61247", by_id["valve-train"]["revealGhostIds"])
+
+    @staticmethod
+    def _wrap_helix(phi0, phi1, y0=110.0, y1=-110.0, r=55.5, axis=(-265.0, -326.0), step=5.0):
+        n = max(2, math.ceil(abs(phi1 - phi0) / step))
+        return [
+            (axis[0] + r * math.cos(math.radians(phi0 + (phi1 - phi0) * i / n)), y0 + (y1 - y0) * i / n,
+             axis[1] + r * math.sin(math.radians(phi0 + (phi1 - phi0) * i / n)))
+            for i in range(n + 1)
+        ]
+
+    def _wave2_builder(self):
+        """Build the three Wave 2 clips on the synthetic C172P fixture; returns the builder and the appended bake."""
+        bake = c172p_flow_fixture()
+        extra = [
+            ("Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "intake_exhaust", (-0.42, -0.18, -0.14), (0.14, 0.08, 0.08)),
+            ("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "intake_exhaust", (-0.54, -0.26, -0.10), (0.20, 0.09, 0.09)),
+            ("Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "intake_exhaust", (-0.36, -0.34, 0.06), (0.14, 0.07, 0.07)),
+            ("Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "intake_exhaust", (-0.28, -0.32, 0.00), (0.12, 0.12, 0.34)),
+            ("Exhaust__1754001-25_Transverse_Muffler_Assembly", "intake_exhaust", (-0.28, -0.32, 0.00), (0.08, 0.08, 0.40)),
+            ("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "cowling", (-0.75, -0.22, -0.18), (0.08, 0.10, 0.10)),
+            ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.36, -0.36, 0.00), (0.14, 0.10, 0.10)),
+            ("Plumbing__C172P_Throttle_Control_Cable", "harness_tubing", (-0.58, -0.31, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Mixture_Control_Cable", "harness_tubing", (-0.58, -0.38, -0.16), (0.28, 0.01, 0.01)),
+            ("Plumbing__C172P_Carb_Heat_Control_Cable", "harness_tubing", (-0.58, -0.42, -0.16), (0.28, 0.01, 0.01)),
+            ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-0.56, 0.04, 0.00), (0.06, 0.02, 0.02)),
+            ("Firewall__NAS557-4A_Tachometer_Grommet", "cowling", (-0.77, 0.06, -0.04), (0.02, 0.03, 0.03)),
+            ("Firewall__0553006-207_Firewall_Bulkhead_Sheet", "cowling", (-0.77, -0.10, 0.00), (0.008, 0.72, 0.86)),
+            ("Firewall__NAS557-10A_Wire_Bundle_Grommet_Top", "cowling", (-0.77, 0.18, 0.10), (0.02, 0.03, 0.03)),
+            ("Plumbing__S2495-8-0184_Fuel_Hose", "harness_tubing", (-0.55, -0.24, 0.08), (0.18, 0.02, 0.02)),
+        ]
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        env_cl = {
+            "cabin_fresh_scat": wsf.fillet_polyline([(-450.0, 140.0, -120.0), (-380.0, 140.0, -240.0), (-300.0, 130.0, -320.0)], 35.0),
+            "cabin_hot_scat": wsf.fillet_polyline([(-280.0, -130.0, -320.0), (-520.0, -160.0, -270.0), (-740.0, -180.0, -220.0)], 40.0),
+            "carb_heat_scat": wsf.fillet_polyline([(-380.0, -140.0, -290.0), (-370.0, -60.0, -340.0), (-360.0, 0.0, -360.0)], 30.0),
+            # Helices about the fixture muffler axis (x -265, z -326), 55.5 mm out: the short way and the long way round.
+            "muffler_wrap_direct": self._wrap_helix(180.0, 225.0),
+            "muffler_wrap_coil": self._wrap_helix(180.0, -135.0),
+        }
+        ctrl_cl = {
+            "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),
+            "mixture_cable": wsf.fillet_polyline([(-760.0, 190.0, -402.0), (-580.0, 192.0, -402.0), (-440.0, 35.0, -348.0)], 26.0),
+            "carb_heat_cable": wsf.fillet_polyline([(-760.0, 186.0, -412.0), (-580.0, 186.0, -428.0), (-440.0, 62.0, -428.0)], 26.0),
+        }
+        builder.build_routed_flow(wsf.c172p_environmental_routes(appended, env_cl))
+        builder.build_routed_flow(wsf.c172p_controls_routes(appended, ctrl_cl))
+        builder.build_routed_flow(wsf.c172p_fire_protection_routes(appended))
+        builder.finalize_systems()
+        builder.validate_flow_quality()
+        return builder, appended
+
+    def test_wave2_c172p_environmental_controls_and_fire_protection(self):
+        builder, _appended = self._wave2_builder()
+        self.assertEqual(
+            [s["systemId"] for s in builder.systems],
+            ["environmental_pneumatic", "controls_indicating", "fire_protection"],
+        )
+        self.assertEqual(
+            [s["id"] for s in builder.systems],
+            ["environmental-heat", "controls-indicating", "fire-protection"],
+        )
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertIn("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", by_id["environmental-heat"]["revealGhostIds"])
+        self.assertIn("Plumbing__C172P_Throttle_Control_Cable", by_id["controls-indicating"]["componentIds"])
+        self.assertIn("Firewall__0553006-207_Firewall_Bulkhead_Sheet", by_id["fire-protection"]["componentIds"])
+        # Honest passive containment check: C172P fire protection description explicitly states no active bottle
+        self.assertIn("NO active engine fire-extinguisher bottle", by_id["fire-protection"]["description"])
+
+    def test_wave2_gradient_ribbons_take_their_colour_and_alpha_from_vertex_colours_only(self):
+        """glTF multiplies baseColorFactor by COLOR_0: a gradient ribbon must not also take its style colour/alpha."""
+        builder, appended = self._wave2_builder()
+        doc = appended.doc
+        wave2 = {"environmental-heat", "controls-indicating", "fire-protection"}
+        checked = 0
+        for node in doc["nodes"]:
+            clip = (node.get("extras") or {}).get("motion_helper")
+            if clip not in wave2 or not node["name"].endswith(" ribbon"):
+                continue
+            primitive = doc["meshes"][node["mesh"]]["primitives"][0]
+            material = doc["materials"][primitive["material"]]
+            factor = material["pbrMetallicRoughness"]["baseColorFactor"]
+            if "COLOR_0" in primitive["attributes"]:
+                self.assertEqual(factor, [1.0, 1.0, 1.0, 1.0], node["name"])
+                self.assertEqual(material["alphaMode"], "BLEND", node["name"])
+                checked += 1
+            else:  # an arc with no gradient keeps its style factor, which is then the only colour
+                self.assertLess(factor[3], 1.0, node["name"])
+        self.assertGreaterEqual(checked, 9)
+
+    def test_gradient_ribbon_default_is_unchanged_for_earlier_clips(self):
+        """Opt-in only: a route that does not ask for vertex-colour-only keeps the style factor (Wave 1 clips)."""
+        builder, appended = self._wave2_builder()
+        fresh = wsf.SystemFlowBuilder(appended)
+        curve = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.02, 0.0)]
+        gradient = ((0.2, 0.8, 1.0, 0.3), (0.1, 0.7, 1.0, 0.4))
+        fresh.add_ribbon("legacy ribbon", "air_ribbon", "airflow-induction", curve, gradient=gradient)
+        fresh.add_ribbon("opt-in ribbon", "air_ribbon", "airflow-induction", curve, gradient=gradient, vertex_only=True)
+        by_name = {n["name"]: n for n in appended.doc["nodes"] if n["name"] in ("legacy ribbon", "opt-in ribbon")}
+        legacy = appended.doc["materials"][appended.doc["meshes"][by_name["legacy ribbon"]["mesh"]]["primitives"][0]["material"]]
+        optin = appended.doc["materials"][appended.doc["meshes"][by_name["opt-in ribbon"]["mesh"]]["primitives"][0]["material"]]
+        self.assertEqual(legacy["pbrMetallicRoughness"]["baseColorFactor"], wsf.FLUID_STYLES["air_ribbon"][0])
+        self.assertEqual(optin["pbrMetallicRoughness"]["baseColorFactor"], [1.0, 1.0, 1.0, 1.0])
+        self.assertNotEqual(legacy["name"], optin["name"])
+
+    def test_pulse_keyframe_times_strictly_increase_when_a_route_repeats_a_point(self):
+        """A joint that repeats a point must not give two keys one time (optimize_model.mjs refuses the jump)."""
+        self.assertEqual(wsf.drop_repeated_points([(0, 0, 0), (1, 0, 0), (1, 0, 0), (2, 0, 0)]), [(0, 0, 0), (1, 0, 0), (2, 0, 0)])
+        builder, appended = self._wave2_builder()
+        fresh = wsf.SystemFlowBuilder(appended)
+        pts = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.02, 0.0), (0.3, 0.05, 0.0)]
+        tracks = []
+        fresh.add_stream(tracks, "repeat", "air_pulse", "airflow-induction", pts, count=2,
+                         t_start=1.0, t_end=5.0, presampled=True)
+        self.assertTrue(tracks)
+        for _node, path, times, _values, _interp in tracks:
+            self.assertTrue(all(b > a for a, b in zip(times, times[1:])), f"{path}: {times}")
+
+    def test_wave2_environmental_heat_reveals_the_muffler_barrel_that_would_hide_the_wrap(self):
+        builder, _appended = self._wave2_builder()
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertIn("Exhaust__1754001-25_Transverse_Muffler_Assembly", by_id["environmental-heat"]["revealGhostIds"])
+
+    @staticmethod
+    def _read_accessor(bake, index):
+        accessor = bake.doc["accessors"][index]
+        view = bake.doc["bufferViews"][accessor["bufferView"]]
+        width = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[accessor["type"]]
+        flat = struct.unpack_from(f"<{accessor['count'] * width}f", bake.binary, view["byteOffset"])
+        return [flat[i:i + width] for i in range(0, len(flat), width)]
+
+    def test_wave2_fire_protection_beacons_cover_the_whole_loop(self):
+        """Every second of the 8 s loop has at least one sealed-penetration beacon lit (no dead air before the seam)."""
+        builder, appended = self._wave2_builder()
+        doc = appended.doc
+        clip = next(a for a in doc["animations"] if a["name"] == "fire-protection")
+        lit = []
+        for channel in clip["channels"]:
+            node = doc["nodes"][channel["target"]["node"]]
+            if channel["target"]["path"] != "scale" or not (node["name"].startswith("Sealed grommet") or node["name"] == "Firewall valve-box seal"):
+                continue
+            sampler = clip["samplers"][channel["sampler"]]
+            times = [row[0] for row in self._read_accessor(appended, sampler["input"])]
+            values = self._read_accessor(appended, sampler["output"])
+            lit.append([t for t, v in zip(times, values) if v[0] > 1e-6])
+        self.assertGreaterEqual(len(lit), 3)  # the fixture has two grommets and the valve box; the aircraft has five
+        spans = sorted((min(t), max(t)) for t in lit if t)
+        reach = 0.0
+        for start, end in spans:
+            self.assertLessEqual(start, reach + 0.25, f"gap before {start:.2f}s (covered to {reach:.2f}s)")
+            reach = max(reach, end)
+        self.assertGreaterEqual(reach, wsf.DURATION - 0.25)
+
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
         self.assertLessEqual(wsf.max_turn_deg(pts), 6.0 + 1e-6)

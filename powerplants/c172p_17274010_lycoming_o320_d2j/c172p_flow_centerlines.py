@@ -23,6 +23,7 @@ COOLER_ELBOW_R = 8.0  # mm, centreline turn inside the MS20823-8 engine elbows a
 EXHAUST_PORT_DEPTH = 25.0  # mm the exhaust cue starts up the head's port, above the flange face (`illustrative`)
 MUFFLER_TURN_R = 20.0  # mm, turn of the gas path inside the muffler barrel toward the tailpipe (`illustrative`)
 TAILPIPE_PLUME = 80.0  # mm the gas cue runs on past the tailpipe tip, into the air below the cowl (`illustrative`)
+WRAP_STEP_DEG = 5.0  # degrees of arc between the samples of the cabin-heat wrap around the muffler barrel
 
 
 def _edge_points(edge: bd.Edge) -> list[bd.Vector]:
@@ -230,7 +231,71 @@ def exhaust_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     return out
 
 
+def _muffler_wrap_path(phi_start_deg: float, phi_end_deg: float, y_start: float, y_end: float) -> list[tuple[float, float, float]]:
+    """Helix through the middle of the gap between the muffler barrel and its shroud, engine world mm.
+
+    `phi` is measured about the shared muffler/shroud axis from +X toward +Z, the angle `_shroud_collar` uses for the
+    collars; the station runs linearly from `y_start` to `y_end` along the axis.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import muffler_shroud_annulus
+
+    gap = muffler_shroud_annulus()
+    n = max(2, math.ceil(abs(phi_end_deg - phi_start_deg) / WRAP_STEP_DEG))
+    pts = []
+    for i in range(n + 1):
+        u = i / n
+        phi = math.radians(phi_start_deg + (phi_end_deg - phi_start_deg) * u)
+        pts.append((gap["x"] + gap["r_mid"] * math.cos(phi), y_start + (y_end - y_start) * u,
+                    gap["z"] + gap["r_mid"] * math.sin(phi)))
+    return pts
+
+
+@cache
+def environmental_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Cabin-heat and carb-heat SCAT duct centrelines, plus the cabin-heat wrap around the muffler, in flow order, engine world mm (#170 Wave 2).
+
+    Keys: `cabin_fresh_scat` (S1053K20T18.50, rear baffle collar to 0554001-9 shroud inlet),
+    `cabin_hot_scat` (S1053K24T27.00, 0554001-9 shroud outlet to 0753011-1 firewall valve box),
+    `carb_heat_scat` (S1053K20T, No. 3 riser shroud to 0552164-4 airbox hot collar), and the two cues for the air
+    inside the shroud (`illustrative`: the gap is not baffled): `muffler_wrap_direct`, the short way from the fresh
+    collar to the hot collar, and `muffler_wrap_coil`, the long way round the barrel. Both run through the middle of
+    the gap between the 1754001-25 barrel and the 0554001-9 shroud wall, so they touch neither.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as EXH
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import (
+        cabin_fresh_scat_path, cabin_hot_scat_path, carb_heat_scat_path,
+    )
+
+    fresh = (EXH.FRESH_INLET_PHI_DEG, EXH.FRESH_INLET_Y)
+    hot = (EXH.HOT_OUTLET_PHI_DEG, EXH.HOT_OUTLET_Y)
+    return {
+        "cabin_fresh_scat": sample_path(cabin_fresh_scat_path()),
+        "cabin_hot_scat": sample_path(cabin_hot_scat_path()),
+        "carb_heat_scat": sample_path(carb_heat_scat_path()),
+        "muffler_wrap_direct": _muffler_wrap_path(fresh[0], hot[0], fresh[1], hot[1]),
+        # Away from the short way: the angle falls from the fresh collar to the hot collar less a full turn.
+        "muffler_wrap_coil": _muffler_wrap_path(fresh[0], hot[0] - 360.0, fresh[1], hot[1]),
+    }
+
+
+@cache
+def controls_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
+    """Bowden engine control cable centrelines (firewall -> cockpit-commanded lever), engine world mm (#170 Wave 2).
+
+    Keys: `throttle_cable`, `mixture_cable`, `carb_heat_cable`.
+    """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import control_cable_paths
+
+    paths = control_cable_paths()
+    return {
+        "throttle_cable": sample_path(paths["throttle"]),
+        "mixture_cable": sample_path(paths["mixture"]),
+        "carb_heat_cable": sample_path(paths["carb_heat"]),
+    }
+
+
 __all__ = [
-    "exhaust_flow_centerlines", "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
+    "controls_flow_centerlines", "environmental_flow_centerlines", "exhaust_flow_centerlines",
+    "fuel_flow_anchors", "fuel_flow_centerlines", "ignition_flow_centerlines",
     "oil_flow_centerlines", "sample_path",
 ]

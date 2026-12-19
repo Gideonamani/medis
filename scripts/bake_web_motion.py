@@ -130,7 +130,7 @@ class Bake:
             rows = tuple(floats[i:i + width] for i in range(0, len(floats), width))
             columns = tuple(zip(*rows))
             accessor = {"bufferView": len(views) - 1, "count": len(rows), "componentType": 5126,
-                        "type": {1: "SCALAR", 3: "VEC3", 4: "VEC4"}[width],
+                        "type": {1: "SCALAR", 2: "VEC2", 3: "VEC3", 4: "VEC4"}[width],
                         "min": list(map(min, columns)), "max": list(map(max, columns))}
             self.accessors[key] = len(accessors)
             accessors.append(accessor)

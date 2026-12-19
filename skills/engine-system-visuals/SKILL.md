@@ -91,6 +91,7 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - `smooth_wire` sizes Bézier handles from the shorter neighboring leg. A short leg near a sharp change in direction can crease the tube. Adjust the lead-out length or corridor and rerun the bend and clearance checks.
    - Bundled leads keep their order through every clamp: the lead that peels off first rides on the side it peels to. Where two leads must cross, separate them vertically and keep one ahead of the other all the way across.
    - Where the installation uses a rigid elbow, banjo, or tee, model the fitting and connect the flexible line coaxially. Check the flexible segment against its bend limit.
+   - A cue for air or fluid inside a passage that is not modelled as its own part (the gap between a muffler barrel and its shroud) takes its axis and radii from the datums of the parts that bound it, never from the parts' mesh bounding boxes (collars and spigots inflate those), and its ribbon and chevron fit the half-gap. The C172P wrap around the muffler was first centred on the shroud's bounding box and put 64 of 832 stream vertices inside the barrel; `c172p_exhaust.muffler_shroud_annulus()` and `test_c172p_flow_centerlines.py` now pin it.
 5. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
 6. **Twist-Free Ribbon Sweep — No Frenet / Reference-Axis Frame Flips (Mandatory)**:
@@ -114,6 +115,7 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - `node tools/web-export/inspect_motion.mjs <model.glb>` confirms real motion on every clip and satisfies `releases/completeness.json`.
 3. **Mandatory Reopened-GLB Visual Inspection**:
    - Render every system clip from the **reopened final `.glb`** in WebGL with `4212PistonEngine`'s X-Ray ghosting and `motion_helper` rules — including close-up views of cylinder ports, harness clamps, and fuel/oil junctions — and visually verify smooth curves, exact hardware tracking, and zero unnatural crossings before release.
+   - `python scripts/render_flow_review.py --glb <unoptimized.glb> --clip <clip> --out <dir>` renders a clip in Blender (Cycles, headless; `pip install bpy numpy pillow`) with the viewer's ghost, helper-colour and ribbon-streak rules, from a GLB baked with `--no-optimize`. `--focus`, `--context-radius` and `--reveal-opacity` frame a junction, `<clip>_report.json` lists each helper's effective colour and alpha (`baseColorFactor` times `COLOR_0`), and `--clearance "<helper prefix>:<part id>"` measures the nearest distance and the vertices inside a part, so "does not pierce the barrel" is measured on the baked file.
 
 
 ## Stage 6 — Editorial visual explanation (Phase 4)
@@ -159,9 +161,21 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   from linear electrical current.
 - **Seamless looping and spline smoothness**: Pass `t_start=0.0, t_end=DURATION`
   to `add_stream()` for continuous-flow systems so `full_loop` engages with zero
-  loop-seam fade gap. Avoid feeding short OCCT straight-run lead stubs directly
-  into uniform Catmull-Rom splines (adjacent short/long legs can overshoot `18°`);
-  balance control-point spacing and gate every spline with `max_turn_deg <= 18°`.
+  loop-seam fade gap. On open curves, bracket every `u: 1 -> 0` wrap with exact
+  `scale = (0, 0, 0)` keyframes within `<= 1 ms` so `LINEAR` glTF translation
+  never flies darts backwards ("boomerangs"), and enforce quaternion hemisphere
+  continuity (`_align_quats`, `dot >= 0`) on every rotation track. Avoid feeding
+  short OCCT straight-run lead stubs directly into uniform Catmull-Rom splines
+  (adjacent short/long legs can overshoot `18°`); balance control-point spacing
+  and gate every spline with `max_turn_deg <= 18°`.
+- **Signature physics & luminous WebGL flow craft**: Lead each system with its
+  signature physical phenomenon (e.g., twin helical blade-tip vortices +
+  contracting velocity-gradient slipstream + blade-span thrust vectors for
+  propellers, rather than uniform straight lines). Emit `TEXCOORD_0` (`v` =
+  arc-length `0..1`) and optional `COLOR_0` linear RGBA gradients on flow
+  ribbons so Preview Lab's `medis-flow-ribbon-v1` shader animates luminous
+  directional streaks synced to `uFlowTime` while preserving standard glTF
+  fallback.
 - **Live WebGL QA and mandatory archiving**: When inspecting large ghosted
   assemblies in headless SwiftShader browsers, use Preview Lab's paused URL state
   (`?v=1&anim=<clip>:<t>:0:0`) so continuous rAF loops do not starve screenshot
@@ -170,3 +184,30 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   QA renders, review GLB, and summary note under the component's dated Google
   Drive `QA_Renders/` folder (`docs/drive-layout.md`) and record a short design
   reflection (`docs/design-reflection-template.md`) before closing the task.
+
+---
+
+## Stage 7 — Flow Craft & Physical Realism Heuristics
+
+Apply these seven heuristics to every new or refined system flow visualization:
+
+1. **Conduit-Proportional & Variable-Bore Sizing**:
+   - Never hardcode a tiny arbitrary `ribbon_radius` inside a bulky duct or runner. Derive ribbon and dart sizing from the physical passage bore in `spec.py` via `conduit_flow_radii(bore_mm)`:
+     - **Fluid-filled ducts/pipes/hoses**: `ribbon_radius = 0.62–0.72 × r_bore` (fills the bore cleanly with zero inner-wall Z-fighting) and dart shoulder radius `≈ 0.85 × ribbon_radius` (`size ≈ 1.35 × ribbon_radius`).
+     - **Opaque electrical cables**: `ribbon_radius = 1.15–1.25 × r_outer` (a glowing outer sheath hugging the insulated conductor).
+     - **Variable-bore transitions**: pass a per-point `radii` array into `_tube_mesh_data` / `add_ribbon` so a single continuous stream visibly necks down through a carburetor venturi or port throat and expands into a plenum or muffler.
+2. **Continuity-Driven Flow Velocity ($A_1 V_1 = A_2 V_2$)**:
+   - Match visual cadence to relative physical velocity: narrow throats, exhaust blowdown, intake surge, and accelerated propwash move briskly; wide plenums, oil reservoirs, and gravity drainbacks move calmly.
+3. **Distinct Visual Archetypes per Physical Medium**:
+   - **Gases**: translucent gradient ribbons (`COLOR_0`) + luminous streaming shader + swept aerodynamic darts.
+   - **Liquids**: richer saturation, laminar pulse cadence, volumetric reservoir pools (`oil_pool`).
+   - **Electricity**: tight outer-sheath cable glow + high-frequency pulses + 6-pointed spark bursts at electrode gaps.
+   - **Mechanical torque / force**: curved rotational arcs (`_circle_arc_points`) or coaxial lift/thrust vectors — never static spheres.
+4. **Causal Phasing Over Simultaneous Wallpaper**:
+   - Stagger cycle-phased chains (`starting`, `ignition`, `exhaust`, `induction`, `4-stroke`, `valvetrain`) strictly as **Cause → Mechanism → Effect** locked to actual cam/crank angles (`c172p_valve_windows`, `c172p_firing_times`, `c172p_spark_times`).
+5. **3-Tier Cutaway Depth Hierarchy**:
+   - Distinguish **Active system hardware** (100% solid), **Selective reveal casings (`revealGhostIds`)** (~25% rim-lit silhouette), and **Outer envelope / cowling** (~8–12% glass or quick hide toggle).
+6. **Per-System Optimal Camera Framing**:
+   - Choose/declare an unobstructed default viewpoint per system so port-side or lower-cowl flows are immediately legible without manual orbiting.
+7. **Single-Source Conduit Registry (`centerline + bore_mm`)**:
+   - Share physical conduit centerlines and bore dimensions from `spec.py` / `c172p_flow_centerlines.py` so rerouting or resizing a physical pipe automatically updates its flow visualization.

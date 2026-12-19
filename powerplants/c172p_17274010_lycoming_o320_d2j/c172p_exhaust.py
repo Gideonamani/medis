@@ -205,6 +205,23 @@ FRESH_INLET_Y = ROUTES_CABIN.FRESH_INLET_Y
 FRESH_INLET_PHI_DEG = ROUTES_CABIN.FRESH_INLET_PHI_DEG
 
 
+SHROUD_WALL = 2.0  # mm, 0554001-9 sheet thickness (`illustrative`; the shell is cut 2 mm in from its outer diameter)
+
+
+def muffler_shroud_annulus() -> dict[str, float]:
+    """Axis and radii of the air gap between the 1754001-25 barrel and the 0554001-9 shroud (engine world mm).
+
+    The cabin-heat air runs through this gap, so a flow cue for it must stay between `r_barrel` and `r_shroud`
+    (the shroud's inner wall). `x`/`z` is the shared axis of both cylinders, `r_mid` the centre of the gap.
+    """
+    r_barrel = 0.5 * EX["muffler_od"].value
+    r_shroud = 0.5 * EX["shroud_od"].value - SHROUD_WALL
+    return {
+        "x": EX["muffler_x"].value, "z": EX["muffler_z"].value,
+        "r_barrel": r_barrel, "r_shroud": r_shroud, "r_mid": 0.5 * (r_barrel + r_shroud),
+    }
+
+
 def _shroud_collar(y: float, phi_deg: float, standoff: float) -> tuple[bd.Vector, bd.Vector]:
     """(spigot tip, outward axis) of a radial collar on the 0554001-9 shroud."""
     mx, mz = EX["muffler_x"].value, EX["muffler_z"].value
@@ -281,7 +298,7 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
     # 2. 0554001-9 concentric cabin-heat shroud with 0554003-1 fresh-air inlet & hot-air outlet collars
     s_od = EX["shroud_od"].value
     s_span = EX["shroud_half_span"].value
-    s_wall = 2.0
+    s_wall = SHROUD_WALL
     shroud_out = C.cyl_along(bd.Vector(mx, -s_span, mz), bd.Vector(mx, +s_span, mz), s_od)
     shroud_in = C.cyl_along(bd.Vector(mx, -(s_span - s_wall), mz), bd.Vector(mx, +(s_span - s_wall), mz), s_od - 2.0 * s_wall)
     # Bore the shroud cleanly around the muffler barrel and +5 mm end-cap weld beads (+1.5 mm radial clearance)
