@@ -75,6 +75,28 @@
           "note": "4212.animated-study/v1 contract hash-bound to the 07db9a8 GLB."
         },
         {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Web model (1071 parts, b8f0919)",
+          "format": "GLB.gz",
+          "bytes": 11792515,
+          "sha256": "73ffe7b18165d501370387b06de9ec040e86484b8819a20e0cab5b7038afdf25",
+          "driveId": "1rvlEkrkm3BpXP0V9iK5d8vc-OGj8YP08",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-b8f0919.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main b8f0919 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, propeller-drive."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 1156771,
+          "sha256": "d01780227045121fe997ef267e7233c35edd24d5c18c6ab814dcb285137964fe",
+          "driveId": "1VDEHM8ZPuyia5fW_4OleVzfky6iPfbYs",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-b8f0919-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the b8f0919 GLB."
+        },
+        {
           "revision": "rev-2026.12.17-db46603",
           "label": "Web model (1071 parts, db46603)",
           "format": "GLB.gz",
@@ -344,6 +366,28 @@
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-07db9a8-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 07db9a8 GLB."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Web model (615 parts, b8f0919)",
+          "format": "GLB.gz",
+          "bytes": 8862079,
+          "sha256": "438150a2024a7e6417d19988f2cbaf84935b1dab49baee4185f17b8c83c9a148",
+          "driveId": "1aYNuZH05ZnCF8WJyp8FjJtBv9XF9wKAC",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-b8f0919.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main b8f0919 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 250000,
+          "sha256": "11577f00969b8548c7fb386ac2640c980f1666f7e838cad4a902de1a2b47d23a",
+          "driveId": "1Z2jlyMa-O3kzgGjAht866_8OakJOYWnf",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-b8f0919-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the b8f0919 GLB."
         },
         {
           "revision": "rev-2026.12.17-db46603",

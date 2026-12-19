@@ -167,6 +167,28 @@
       "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
       "anonymous_drive_verified": false,
       "note": "Preview Lab bake of main db46603 (PR #168). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+    },
+    "lycoming-o320-d2j-operating-internals-b8f0919.glb.gz": {
+      "drive_id": "1aYNuZH05ZnCF8WJyp8FjJtBv9XF9wKAC",
+      "drive_title": "lycoming-o320-d2j-operating-internals-b8f0919.glb.gz",
+      "parent_folder_id": "1PRxPR9aF99ogKnCZO-BZLgaZzTiKTekb",
+      "source_commit": "b8f0919",
+      "transfer_bytes": 8862079,
+      "transfer_sha256": "438150a2024a7e6417d19988f2cbaf84935b1dab49baee4185f17b8c83c9a148",
+      "decoded_bytes": 14795548,
+      "decoded_sha256": "0330ab28b276597406b02b8c99258b3fcd20aedae1f08cc231c7c9a3d5596fe1",
+      "parts_count": 615,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "contract_drive_id": "1Z2jlyMa-O3kzgGjAht866_8OakJOYWnf",
+      "contract_sha256": "11577f00969b8548c7fb386ac2640c980f1666f7e838cad4a902de1a2b47d23a",
+      "thumbnail_drive_id": "1l1gClpX42WPxa6ISBf2kq1fTPOfZI9u8",
+      "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
+      "anonymous_drive_verified": false,
+      "note": "Preview Lab bake of main b8f0919 (PR #233; accessory gears 13T/26T/26T from PRs #228 and #231). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
     }
   }
 }
