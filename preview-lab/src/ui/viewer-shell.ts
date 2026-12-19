@@ -1,4 +1,5 @@
-import { presentShortcut, syncPresentDock } from './present.ts';
+import { showQr } from './qr-modal.ts';
+import { nextPingState, presentShortcut, syncPresentDock } from './present.ts';
 import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
@@ -265,6 +266,7 @@ export class ViewerShell {
   private disposed = false;
 
   private presenting = false;
+  private pinging = false;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
   private readonly fullscreenHandler = () => {
@@ -385,6 +387,7 @@ export class ViewerShell {
   }
 
   dispose(): void {
+    this.root.querySelector<HTMLDialogElement>('dialog.v-qr')?.close();
     this.disposed = true;
     this.sheetWatcher?.disconnect();
     this.backLayers?.dispose();
@@ -470,6 +473,8 @@ export class ViewerShell {
             <div class="v-bottom" data-bottom="1"></div>
             <div class="v-present" data-present-dock role="group" aria-label="Presentation controls" tabindex="-1" hidden>
               <button data-act="play" aria-keyshortcuts="Space">Play</button>
+              <button data-act="ping" aria-keyshortcuts="L" aria-pressed="false" title="Ping (L)">Ping</button>
+              <button data-act="qr" aria-keyshortcuts="Q" title="QR (Q)">QR</button>
               <button data-act="present-reset">Reset camera</button>
               <button data-act="share">Share</button>
               <button data-act="present" aria-keyshortcuts="Escape">Exit</button>
@@ -769,7 +774,10 @@ export class ViewerShell {
    * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
-    if (this.presenting) return;
+    if (this.pinging) {
+      this.sceneManager?.pingAt(clientX, clientY);
+      return;
+    }
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
     this.contextMenu.dismissedAt = 0;
     this.contextMenu.hide();
@@ -780,6 +788,10 @@ export class ViewerShell {
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY, systemIds
       ? candidate => systemIds.has(this.hierarchy!.meshToPartId.get(candidate) ?? '') : undefined);
     const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
+    if (this.presenting) {
+      if (!this.study) this.selectPartById(partId);
+      return;
+    }
     this.tappedPartId = partId;
 
     if (this.study) {
@@ -1304,6 +1316,8 @@ export class ViewerShell {
   /** What the phone's Back button should close first; null lets it leave the viewer. */
   private topLayer(): (() => void) | null {
     if (this.wide.matches) return null;
+    const qr = this.root.querySelector<HTMLDialogElement>('dialog.v-qr[open]');
+    if (qr) return () => qr.close();
     const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
     if (sheet) return () => sheet.click();
     if (this.contextMenu.isOpen) return () => this.contextMenu.dismiss();
@@ -1351,7 +1365,14 @@ export class ViewerShell {
     }
   }
 
+  private updatePing(action: 'ping' | 'present'): void {
+    this.pinging = nextPingState(this.presenting, this.pinging, action);
+    this.root.querySelector('[data-act="ping"]')!.setAttribute('aria-pressed', String(this.pinging));
+    if (!this.pinging) this.sceneManager?.clearPings();
+  }
+
   private togglePresent(): void {
+    this.updatePing('present');
     const entry = this.root.querySelector<HTMLButtonElement>('.v-top [data-act="present"]')!;
     if (entry.disabled) return;
     this.contextMenu.dismiss();
@@ -1367,6 +1388,12 @@ export class ViewerShell {
     switch (action) {
       case 'present':
         this.togglePresent();
+        break;
+      case 'ping':
+        this.updatePing('ping');
+        break;
+      case 'qr':
+        if (this.presenting) showQr(this.root, buildShareableUrl(this.captureCurrentSceneState(), window.location.href));
         break;
       case 'present-reset':
         this.presetView = 'iso';
@@ -1738,7 +1765,7 @@ export class ViewerShell {
     this.keyHandler = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (document.querySelector('.sheet-backdrop, .modal-backdrop')) return;
+      if (document.querySelector('.sheet-backdrop, .modal-backdrop, dialog.v-qr[open]')) return;
 
       if ((e.target as HTMLElement | null)?.isContentEditable || e.isComposing) return;
       const shortcut = presentShortcut(e, this.presenting, Boolean(this.activeClipName));

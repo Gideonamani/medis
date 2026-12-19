@@ -1,3 +1,4 @@
+import { SurfacePings } from './surface-pings.ts';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type {
@@ -355,7 +356,22 @@ export class SceneManager {
     this.requestRender();
   }
 
+  private readonly pings = new SurfacePings();
+
+  clearPings(): void {
+    this.pings.clear();
+    this.requestRender();
+  }
+
+  pingAt(clientX: number, clientY: number): void {
+    const hit = this.pickHit(clientX, clientY);
+    if (!hit) return;
+    this.pings.spawn(this.scene, hit, performance.now());
+    this.requestRender();
+  }
+
   clearModel(): void {
+    this.pings.clear();
     this.cancelFocus();
     this.stopAnimation();
     if (this.mixer) {
@@ -671,6 +687,10 @@ export class SceneManager {
    * A preference can make opaque system solids pickable behind ghosted context.
    */
   pickMeshAt(clientX: number, clientY: number, prefer?: (mesh: THREE.Mesh) => boolean): THREE.Mesh | null {
+    return (this.pickHit(clientX, clientY, prefer)?.object as THREE.Mesh | undefined) ?? null;
+  }
+
+  private pickHit(clientX: number, clientY: number, prefer?: (mesh: THREE.Mesh) => boolean) {
     if (!this.modelRoot) return null;
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
@@ -682,7 +702,7 @@ export class SceneManager {
     const hits = this.raycaster.intersectObject(this.modelRoot, true);
 
     const clipActive = this.sectionState.axis !== 'none';
-    let nearest: THREE.Mesh | null = null;
+    let nearest: THREE.Intersection | null = null;
     for (const hit of hits) {
       const mesh = hit.object as THREE.Mesh;
       if (!mesh.isMesh || !mesh.visible) continue;
@@ -694,8 +714,8 @@ export class SceneManager {
       }
       if (helper) continue;
       if (clipActive && this.sectionPlane.distanceToPoint(hit.point) < 0) continue;
-      if (!prefer || prefer(mesh)) return mesh;
-      nearest ??= mesh;
+      if (!prefer || prefer(mesh)) return hit;
+      nearest ??= hit;
     }
     return nearest;
   }
@@ -1090,6 +1110,12 @@ export class SceneManager {
       this.options.onAnimationTime?.(this.activeAction.time, dur);
       keepGoing = true;
       this.needsRender = true;
+    }
+
+    if (this.pings.size) {
+      this.pings.update(now, this.activeCamera);
+      this.needsRender = true;
+      if (this.pings.size) keepGoing = true;
     }
 
     // 4. Render frame only if dirty (on-demand rendering saves mobile battery).
