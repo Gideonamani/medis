@@ -4,6 +4,8 @@
  * outline. The questions work before the model has loaded, and without it. The rules live in
  * `quiz/quiz-game.ts`; the questions in `quiz/banks/`.
  */
+import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
+import { Inspection } from '../quiz/inspection.ts';
 import * as THREE from 'three';
 import { currentDayStreak, dayKey, formatClock, recordRound } from '../arcade/arcade-game.ts';
 import { loadStats, saveStats } from '../arcade/arcade-store.ts';
@@ -48,6 +50,9 @@ export class QuizPlay {
   private reviewing: DrawnQuestion | null = null;
   private keyboard = false;
   private disposed = false;
+  private readonly inspection = new Inspection();
+  private timer?: number;
+  private detachGestures?: () => void;
   private readonly centre = new THREE.Vector3();
   private radius = 1;
   private readonly ghost = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -70,6 +75,12 @@ export class QuizPlay {
         <div class="quiz-top"></div>
         <div class="quiz-stage">
           <div class="quiz-canvas"></div>
+          <div class="quiz-inspect" hidden>
+            <button data-do="inspect">Inspect 3D (15s)</button>
+            <span data-countdown role="timer" hidden></span>
+            <button data-do="restore" hidden>Restore</button>
+            <span data-locked role="status" hidden>Time’s up — choose an answer</span>
+          </div>
           <div class="loading-overlay quiz-overlay" data-overlay></div>
         </div>
         <div class="quiz-results" hidden></div>
@@ -94,6 +105,7 @@ export class QuizPlay {
 
   dispose(): void {
     this.disposed = true;
+    this.stopInspection();
     window.removeEventListener(THEME_EVENT, this.themeHandler);
     window.removeEventListener('keydown', this.keyHandler);
     this.loader.abortPending();
@@ -206,11 +218,61 @@ export class QuizPlay {
     );
   }
 
+  private stopInspection(): void {
+    window.clearInterval(this.timer);
+    this.timer = undefined;
+    this.detachGestures?.();
+    this.detachGestures = undefined;
+  }
+
+  private updateInspection(): void {
+    const seconds = this.inspection.remaining(performance.now());
+    const phase = this.inspection.phase;
+    const running = phase === 'inspecting';
+    if (!running) this.stopInspection();
+    if (this.sceneManager) this.sceneManager.controls.enabled = running || phase === 'revealed';
+    this.el('.quiz-inspect').hidden = phase === 'revealed';
+    this.el('[data-do="inspect"]').hidden = phase !== 'idle';
+    this.el('[data-do="restore"]').hidden = !running || !this.inspection.hidden.size;
+    const countdown = this.el('[data-countdown]');
+    countdown.hidden = !running;
+    const label = seconds + 's · Double-tap to hide';
+    if (countdown.textContent !== label) countdown.textContent = label;
+    this.el('[data-locked]').hidden = phase !== 'locked';
+  }
+
+  private beginInspection(): void {
+    const scene = this.sceneManager;
+    if (!scene || !this.hierarchy || this.round?.phase !== 'asking' ||
+        !this.el('[data-overlay]').classList.contains('is-ready') || !this.inspection.start(performance.now())) return;
+    this.detachGestures = attachCanvasGestures(scene.canvas, {
+      onDoubleTap: ({ clientX, clientY }) => {
+        const mesh = scene.pickMeshAt(clientX, clientY);
+        const id = mesh && this.hierarchy?.meshToPartId.get(mesh);
+        if (id) this.peel(id);
+      },
+    }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
+    this.timer = window.setInterval(() => this.updateInspection(), 100);
+    this.updateInspection();
+  }
+
+  private peel(id: string | null): void {
+    if (this.inspection.peel(id, performance.now())) {
+      this.visuals.setVisibilityState({ hidden: this.inspection.hidden, translucent: new Set(), isolated: null });
+      this.sceneManager?.requestRender();
+    }
+    this.updateInspection();
+  }
+
   /** The whole engine, solid, or the parts of the answer shown up with the rest as an outline. */
   private showOnModel(): void {
     if (!this.hierarchy || !this.sceneManager) return;
     const round = this.round;
     const drawn = this.reviewing ?? (round && round.phase === 'answered' ? round.current : null);
+    this.stopInspection();
+    this.inspection.reset(round?.phase !== 'asking' || Boolean(drawn));
+    this.updateInspection();
+    this.visuals.setVisibilityState({ hidden: new Set(), translucent: new Set(), isolated: null });
     const partIds = drawn ? this.answerParts.get(drawn.question.id) ?? [] : [];
     const chosen = new Set(partIds);
     // Selecting restores every part's own material, so only the ghosting needs doing by hand.
@@ -272,7 +334,11 @@ export class QuizPlay {
     if (!button || !this.round) return;
     this.keyboard = (event as MouseEvent).detail === 0;
     const action = button.dataset.do;
-    if (action === 'pick') {
+    if (action === 'inspect') {
+      this.beginInspection();
+    } else if (action === 'restore') {
+      this.peel(null);
+    } else if (action === 'pick') {
       this.pick(Number(button.dataset.choice));
     } else if (action === 'next') {
       this.round.next();

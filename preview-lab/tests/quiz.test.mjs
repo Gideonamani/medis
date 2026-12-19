@@ -104,3 +104,87 @@ test('a quiz keeps its own personal best and counts toward the day streak', () =
   assert.equal(stats.streakDays, 2);
   assert.equal(stats.best.find, undefined);
 });
+
+import { Inspection } from '../src/quiz/inspection.ts';
+import { QuizPlay } from '../src/ui/quiz-play.ts';
+
+test('inspection uses one deadline and rejects peeling even when a timer callback is late', () => {
+  const view = new Inspection();
+  assert.equal(view.peel('cover', 0), false);
+  assert.equal(view.start(100), true);
+  assert.equal(view.remaining(100), 15);
+  assert.equal(view.start(500), false);
+  assert.equal(view.peel('cover', 5100), true);
+  assert.equal(view.peel('housing', 6100), true);
+  assert.equal(view.hidden.size, 2);
+  assert.equal(view.peel(null, 7100), true);
+  assert.equal(view.hidden.size, 0);
+  assert.equal(view.remaining(15099), 1);
+  assert.equal(view.peel('late', 15100), false);
+  assert.equal(view.phase, 'locked');
+  assert.equal(view.start(16000), false);
+  view.reset(true);
+  assert.equal(view.phase, 'revealed');
+  assert.equal(view.start(17000), false);
+  view.reset();
+  assert.equal(view.phase, 'idle');
+  assert.equal(view.start(20000), true);
+  assert.equal(view.remaining(20000), 15);
+});
+
+test('quiz only enables inspection after load and restores the engine on early answer and next question', t => {
+  const previous = globalThis.window;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  });
+  const win = new EventTarget();
+  let ticking = false;
+  win.setInterval = () => { ticking = true; return 5; };
+  win.clearInterval = id => { if (id === 5) ticking = false; };
+  globalThis.window = win;
+  const controls = {};
+  const nodes = new Map();
+  let ready = false;
+  let hidden;
+  const quiz = Object.assign(Object.create(QuizPlay.prototype), {
+    inspection: new Inspection(), hierarchy: {}, answerParts: new Map(),
+    round: { phase: 'asking', current: { question: { id: 'test' } } },
+    sceneManager: { controls, canvas: new EventTarget(), requestRender() {} },
+    visuals: { setVisibilityState(state) { hidden = [...state.hidden]; }, setSelection() {} },
+    look() {},
+    el(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, { classList: { contains: () => ready } });
+      return nodes.get(selector);
+    },
+  });
+  quiz.beginInspection();
+  assert.equal(ticking, false);
+  ready = true;
+  quiz.showOnModel();
+  assert.equal(controls.enabled, false);
+  quiz.beginInspection();
+  assert.equal(ticking, true);
+  assert.equal(controls.enabled, true);
+  quiz.peel('secret-part-name');
+  assert.deepEqual(hidden, ['secret-part-name']);
+  assert.doesNotMatch(JSON.stringify([...nodes.values()]), /secret-part-name/);
+  quiz.round.phase = 'answered';
+  quiz.showOnModel();
+  assert.equal(ticking, false);
+  assert.equal(controls.enabled, true);
+  assert.deepEqual(hidden, []);
+  assert.equal(quiz.detachGestures, undefined);
+  quiz.round.phase = 'asking';
+  quiz.showOnModel();
+  assert.equal(quiz.inspection.phase, 'idle');
+  assert.equal(controls.enabled, false);
+  quiz.beginInspection();
+  quiz.inspection.remaining(performance.now() + 16000);
+  quiz.updateInspection();
+  assert.equal(controls.enabled, false);
+  assert.equal(ticking, false);
+  quiz.round.phase = 'answered';
+  quiz.showOnModel();
+  assert.equal(controls.enabled, true);
+});
