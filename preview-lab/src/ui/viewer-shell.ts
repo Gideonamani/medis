@@ -1,3 +1,4 @@
+import { comparisonTargets, resolveComparison } from './system-comparison.ts';
 import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
@@ -220,6 +221,8 @@ export class ViewerShell {
   private swiped = false;
   private partSearch = '';
   private explorerMode: ExplorerMode = 'parts';
+  private readonly comparisonParams?: URLSearchParams;
+  private comparison?: { id: string; note: string };
   private activeSystemId: string | null = null;
   private activeTeardownLayer: number | null = null;
   /** On a phone, a focused system has a short bar; this asks for the list of its parts instead. */
@@ -284,6 +287,7 @@ export class ViewerShell {
     registry: ModelRegistry;
     entry: PreviewModelEntry;
     initialState: SceneStateV1 | null;
+    comparisonParams?: URLSearchParams;
     header: HTMLElement;
     onSwitchModel: (modelId: string) => void;
   }) {
@@ -291,6 +295,7 @@ export class ViewerShell {
     this.registry = params.registry;
     this.entry = params.entry;
     this.initialState = params.initialState;
+    this.comparisonParams = params.comparisonParams;
     this.header = params.header;
     this.onSwitchModel = params.onSwitchModel;
     this.motions = motionsFor(params.entry.animations);
@@ -555,7 +560,21 @@ export class ViewerShell {
       );
 
       // Hydrate shareable URL scene state if present.
-      if (this.initialState) {
+      const comparison = this.comparisonParams && this.hierarchy
+        ? resolveComparison(this.entry.id, this.comparisonParams, this.hierarchy) : null;
+      if (comparison) {
+        const ids = this.filterHardware(comparison.ids);
+        if (ids.length) {
+          this.comparison = comparison;
+          this.explorerMode = 'systems';
+          this.partsOpen = true;
+          this.activeSystemId = comparison.id;
+          this.syncExplorerVisuals();
+          this.history.isolate(ids, `Isolate ${SYSTEM_LABELS.get(comparison.id)}`);
+        } else {
+          showToast('No matching parts in this view. Showing the whole model.');
+        }
+      } else if (this.initialState) {
         this.applySceneState(this.initialState);
       }
 
@@ -1682,6 +1701,15 @@ export class ViewerShell {
       const at = [...row.parentElement.children].indexOf(row);
       this.reorderMotions(row.dataset.role!, at + (event.key === 'ArrowDown' ? 1 : -1));
     });
+    this.root.addEventListener('change', (event) => {
+      const select = event.target;
+      if (!(select instanceof HTMLSelectElement) || !select.matches('[data-compare]')) return;
+      const system = this.focusedSystem();
+      if (!system?.isolated) return;
+      const target = comparisonTargets(this.registry.models, this.entry.id, system.id)
+        .find(item => item.hash === select.value);
+      if (target) window.location.hash = target.hash;
+    });
     this.root.addEventListener('input', (event) => {
       const input = event.target as HTMLInputElement;
       if (input.matches('[data-scrub]')) {
@@ -2524,6 +2552,14 @@ export class ViewerShell {
     const parts = `${system.ids.length} parts`;
     const close = `<button class="icon-link" data-act="system-clear" aria-label="Close ${escapeHtml(system.label)}">${icons.close(20)}</button>`;
     const isolate = `<button class="v-tool" data-act="system-isolate" aria-pressed="${system.isolated}">${system.isolated ? 'Show all again' : 'Isolate'}</button>`;
+    const targets = system.isolated ? comparisonTargets(this.registry.models, this.entry.id, system.id) : [];
+    const note = this.comparison?.id === system.id ? this.comparison.note : '';
+    const compare = targets.length ? `
+      <select class="v-compare" data-compare aria-label="Compare on another engine">
+        <option value="">Compare on another engine</option>
+        ${targets.map(t => `<option value="${escapeHtml(t.hash)}">${escapeHtml(t.name)}</option>`).join('')}
+      </select>
+      ${note ? `<p class="v-part-sub">${escapeHtml(note)}</p>` : ''}` : '';
     container.dataset.panel = 'system';
     if (this.wide.matches) {
       container.innerHTML = `
@@ -2531,7 +2567,7 @@ export class ViewerShell {
           <div class="v-panel-head">
             <div><h2>${escapeHtml(system.label)}</h2><p class="v-part-sub">${parts}${sharedPill(system.shared)}</p></div>${close}
           </div>
-          <div class="v-part-actions">${isolate}</div>
+          <div class="v-part-actions">${isolate}</div>${compare}
         </div>`;
       return;
     }
@@ -2540,7 +2576,7 @@ export class ViewerShell {
         <div class="v-part-back"><button class="v-player-back" data-act="system-clear"><span class="v-arrow is-left">${icons.chevron(16)}</span><span>All systems</span></button>${close}</div>
         <div class="v-panel-head"><h2>${escapeHtml(system.label)}</h2></div>
         <p class="v-part-sub">${parts}${sharedPill(system.shared)}</p>
-        <div class="v-part-actions"><button class="v-tool" data-act="system-parts">Parts</button>${isolate}</div>
+        <div class="v-part-actions"><button class="v-tool" data-act="system-parts">Parts</button>${isolate}</div>${compare}
       </div>`;
   }
 
