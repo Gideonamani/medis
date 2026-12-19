@@ -1,12 +1,14 @@
 // The two motion players: one row, and the detail with its stages.
 
-import { stageSegments, updateSegments } from './stage-segments.ts';
+import { hasStageWindows, stageSegments, updateSegments } from './stage-segments.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 
 export type PlayerMode = 'row' | 'detail';
 
 export interface Stage {
+  focusParts?: readonly string[];
+  cameraDir?: [number, number, number];
   /** Where the stage starts, as a percentage of the motion. */
   progress: number;
   label: string;
@@ -14,6 +16,7 @@ export interface Stage {
 }
 
 export interface PlayerState {
+  stepIndex: number | null;
   isolated?: boolean;
   mode: PlayerMode;
   /** An upright phone's detail is a sheet, with the way back to the list. */
@@ -67,6 +70,14 @@ const button = (act: string, label: string, content: string) =>
 const playButton = '<button class="icon-link" data-act="play"></button>';
 const closeButton = () => button('motion-stop', 'Close the motion', icons.close(18));
 const shrinkButton = () => button('player-row', 'Make the player smaller', arrow('down'));
+
+function playbackModes(stages: readonly Stage[]): string {
+  if (!hasStageWindows(stages)) return '';
+  return `<div class="v-playback-modes" role="group" aria-label="Playback mode">
+    <button data-act="motion-step-toggle" data-id="continuous">Continuous</button>
+    <button data-act="motion-step-toggle" data-id="step">Step</button>
+  </div>`;
+}
 
 function scrubber(stages: readonly Stage[]): string {
   const segments = stageSegments(stages);
@@ -146,6 +157,7 @@ function sheetMarkup(state: PlayerState): string {
       ${nextStage()}
     </div>
     ${stack('note', 'p', words.notes)}
+    ${playbackModes(state.stages)}
     <div class="v-player-controls">${playButton}${scrubber(state.stages)}${isolateButton(state)}</div>`;
 }
 
@@ -159,6 +171,7 @@ function cardMarkup(state: PlayerState): string {
       ${closeButton()}
     </div>
     ${stack('note', 'p', words.notes)}
+    ${playbackModes(state.stages)}
     <div class="v-player-controls">
       ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}${isolateButton(state)}
     </div>`;
@@ -179,6 +192,7 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
     element.dataset.built = built;
     element.dataset.mode = state.mode;
     element.dataset.sheet = String(state.sheet);
+    delete element.dataset.playback;
     delete element.dataset.playing;
     delete element.dataset.isolated;
     element.classList.toggle('has-stages', state.stages.length > 0);
@@ -207,7 +221,14 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
   }
 
   const count = state.stages.length;
-  const stage = stageAt(state.stages, state.progress);
+  const stage = state.stepIndex ?? stageAt(state.stages, state.progress);
+  const mode = state.stepIndex == null ? 'continuous' : 'step';
+  if (element.dataset.playback !== mode) {
+    element.dataset.playback = mode;
+    element.querySelectorAll<HTMLElement>('[data-act="motion-step-toggle"]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.id === mode));
+    });
+  }
   const inStage = count ? `stage ${stage + 1} of ${count}` : '';
   setText(element, '[data-player-name]', state.name);
   setText(element, '[data-player-sub]', playerSubtitle(state.position, state.total, stage, count));

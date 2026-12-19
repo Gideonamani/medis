@@ -24,7 +24,7 @@ test('each stage has an accessible seek target with escaped text and proportiona
 });
 
 test('missing, single and invalid stage lists fall back to the original scrubber', () => {
-  for (const list of [[], stages.slice(0, 1), stages.slice(1), [...stages, stages[1]],
+  for (const list of [[], stages.slice(0, 1), [{ progress: -1 }, ...stages], [...stages, stages[1]],
     [...stages, { progress: 100 }], [...stages, { progress: NaN }]]) {
     assert.equal(stageSegments(list), '');
   }
@@ -42,10 +42,13 @@ test('phone sheet and desktop card use segments only for multi-stage motions', (
     };
     renderPlayerView(element, state);
     assert.match(element.innerHTML, /data-stage-index="2"/);
+    assert.match(element.innerHTML, /data-id="step"/);
+    assert.match(element.innerHTML, /data-id="continuous"/);
     assert.doesNotMatch(element.innerHTML, /data-scrub/);
     for (const fallback of [[], stages.slice(0, 1)]) {
       renderPlayerView(element, { ...state, stages: fallback });
       assert.match(element.innerHTML, /data-scrub/);
+      assert.doesNotMatch(element.innerHTML, /motion-step-toggle/);
       assert.doesNotMatch(element.innerHTML, /data-stage-index/);
     }
   }

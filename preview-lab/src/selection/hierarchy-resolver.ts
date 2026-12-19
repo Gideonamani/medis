@@ -21,6 +21,8 @@ export interface ContractPart extends EngineeringMembership {
 }
 
 export interface ContractMotionStage {
+  focusParts?: readonly string[];
+  cameraDir?: [number, number, number];
   progress: number;
   label: string;
   note?: string;

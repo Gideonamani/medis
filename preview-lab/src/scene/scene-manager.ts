@@ -1,3 +1,4 @@
+import { advanceStage, type StageLoop } from './stage-loop.ts';
 import { SurfacePings } from './surface-pings.ts';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -94,6 +95,12 @@ export class SceneManager {
 
   private mixer: THREE.AnimationMixer | null = null;
   private clips = new Map<string, THREE.AnimationClip>();
+  private stageLoop: StageLoop | null = null;
+
+  setStageLoop(window: StageLoop | null): void {
+    this.stageLoop = window;
+  }
+
   private activeAction: THREE.AnimationAction | null = null;
   private activeClipName: string | null = null;
   private isPlayingAnimation = false;
@@ -371,6 +378,7 @@ export class SceneManager {
   }
 
   clearModel(): void {
+    this.stageLoop = null;
     this.pings.clear();
     this.cancelFocus();
     this.stopAnimation();
@@ -496,7 +504,7 @@ export class SceneManager {
    * the whole model, one per frame so the page never stops for them; the move starts when they are
    * done. Taking hold of the view, another move, or `cancelFocus` ends the wait.
    */
-  focusOnMeshes(meshes: THREE.Mesh[], animate = true, glideMs?: number, seen = false): void {
+  focusOnMeshes(meshes: THREE.Mesh[], animate = true, glideMs?: number, seen = false, cameraDir?: [number, number, number]): void {
     this.focusTask.cancel();
     if (meshes.length === 0) return;
     const box = new THREE.Box3();
@@ -509,7 +517,7 @@ export class SceneManager {
     const sphere = new THREE.Sphere();
     box.getBoundingSphere(sphere);
     const radius = Math.max(sphere.radius, this.modelRadius * (gentle ? 0.12 : 0.06));
-    const dir = this.activeCamera.position.clone().sub(this.controls.target);
+    const dir = cameraDir ? new THREE.Vector3(...cameraDir) : this.activeCamera.position.clone().sub(this.controls.target);
     if (dir.lengthSq() < 1e-6) dir.set(0.75, 0.42, 0.65);
     dir.normalize();
 
@@ -841,6 +849,7 @@ export class SceneManager {
     action.play();
     action.paused = !this.isPlayingAnimation;
 
+    this.stageLoop = null;
     this.activeAction = action;
     this.activeClipName = clipName;
     this.setMotionHelpers(clipName);
@@ -877,6 +886,7 @@ export class SceneManager {
   }
 
   stopAnimation(): void {
+    this.stageLoop = null;
     this.isPlayingAnimation = false;
     if (this.activeAction) {
       this.activeAction.stop();
@@ -981,6 +991,7 @@ export class SceneManager {
     this.benchActive = true;
     this.controls.enabled = false;
     const playback = this.getAnimationState();
+    const loop = this.stageLoop;
     this.stopAnimation();
     const motion = this.benchMotion();
     try {
@@ -1009,6 +1020,7 @@ export class SceneManager {
       if (playback) {
         this.isPlayingAnimation = playback.playing;
         this.selectClip(playback.clip, playback.reversed);
+        this.stageLoop = loop;
         this.seekAnimation(playback.time);
       }
     }
@@ -1131,7 +1143,14 @@ export class SceneManager {
 
     // 3. Animation playback.
     if (this.mixer && this.isPlayingAnimation && this.activeAction) {
-      this.mixer.update(dt);
+      if (this.stageLoop) {
+        // Sample only the wrapped pose, so no out-of-stage frame reaches the renderer.
+        const action = this.activeAction;
+        action.time = advanceStage(action.time, dt * action.timeScale, this.stageLoop);
+        this.mixer.update(0);
+      } else {
+        this.mixer.update(dt);
+      }
       this.flowTimeUniform.value = this.activeAction.time;
       const dur = this.activeAction.getClip().duration;
       this.options.onAnimationTime?.(this.activeAction.time, dur);

@@ -568,6 +568,7 @@
 
 /* Keep short stages tappable even when the phone cannot fit every window. */
 .v-segments {
+  touch-action: pan-x;
   display: flex;
   overflow-x: auto;
 }
@@ -2424,3 +2425,22 @@
 .v-qr svg { display: block; width: min(80vw, 65dvh); margin: auto; }
 .v-qr button { min-height: 44px; padding-inline: 16px; background: #222; color: white; margin: 4px; }
 .v-qr input { max-width: 100%; }
+
+.v-playback-modes {
+  display: flex;
+  align-self: center;
+  gap: 4px;
+}
+
+.v-playback-modes button {
+  min-height: 44px;
+  padding-inline: 12px;
+  color: var(--text-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.v-playback-modes [aria-pressed='true'] {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-weight: 700;
+}

@@ -79,8 +79,9 @@ import {
   visibilityLabel,
 } from './viewer-helpers.ts';
 import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
-import { stageWindow } from './stage-segments.ts';
-import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
+import { motionStage } from './stage-focus.ts';
+import { hasStageWindows, stageWindow } from './stage-segments.ts';
+import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type Stage, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
 import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
 import { layerAfter, teardownStep, teardownWords } from './teardown.ts';
@@ -194,7 +195,7 @@ export class ViewerShell {
       label: string;
       description: string;
       colors: Array<[string, string]>;
-      stages: Array<{ progress: number; label: string; note: string }>;
+      stages: Stage[];
     }
   >();
 
@@ -258,6 +259,7 @@ export class ViewerShell {
   /** The part under the last single tap. A double tap acts on it, even if the view has shifted. */
   private tappedPartId: string | null = null;
 
+  private stepIndex: number | null = null;
   private activeClipName: string | null = null;
   private activeClipDuration = 0;
   private activeClipTime = 0;
@@ -528,7 +530,7 @@ export class ViewerShell {
           .filter((m) => typeof m.id === 'string' && Array.isArray(m.stages))
           .map((m) => [
             m.id,
-            m.stages!.map((s) => ({ progress: Number(s.progress) || 0, label: String(s.label ?? ''), note: String(s.note ?? '') })),
+            m.stages!,
           ])
       );
       const operating = this.motions.find(m => m.role === 'operating');
@@ -551,7 +553,8 @@ export class ViewerShell {
         const colors = Object.entries(system.fluidColors ?? {}).filter(
           (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
         );
-        const stages = stagesByMotion.get(system.motionId) ?? [];
+        const stages = (stagesByMotion.get(system.motionId) ?? []).map(stage =>
+          motionStage(this.entry.id, system.motionId, stage, system.componentIds));
         if (colors.length || stages.length) {
           this.flowMeta.set(system.motionId, {
             label: system.label ?? system.motionId,
@@ -1060,6 +1063,7 @@ export class ViewerShell {
     if (this.sceneManager) {
       this.setSection('none');
       this.motionIsolated = false;
+      this.leaveStep();
       this.sceneManager.stopAnimation();
       this.activeClipName = null;
       this.activeClipPlaying = false;
@@ -1139,6 +1143,7 @@ export class ViewerShell {
   private selectMotion(role: string, play: boolean): void {
     const motion = this.motions.find((m) => m.role === role);
     if (!motion || !this.sceneManager) return;
+    this.leaveStep();
     const info = this.sceneManager.selectClip(motion.clip, motion.reversed);
     if (!info) return;
     this.motionIsolated = false;
@@ -1157,6 +1162,7 @@ export class ViewerShell {
   /** Stops the motion and returns the model to rest. */
   private closeMotion(): void {
     this.motionIsolated = false;
+    this.leaveStep();
     this.sceneManager?.stopAnimation();
     this.activeClipName = null;
     this.activeClipPlaying = false;
@@ -1232,6 +1238,7 @@ export class ViewerShell {
     const meta = this.flowMeta.get(motion.clip);
     return {
       mode,
+      stepIndex: this.stepIndex,
       sheet,
       isolated: this.motionParts.has(motion.clip) ? this.motionIsolated : undefined,
       key: motion.role,
@@ -1284,13 +1291,38 @@ export class ViewerShell {
     this.selectMotion(order[next].role, this.activeClipPlaying);
   }
 
+  private leaveStep(): void {
+    if (this.stepIndex === null) return;
+    this.stepIndex = null;
+    this.sceneManager?.setStageLoop(null);
+    this.sceneManager?.cancelFocus();
+  }
+
+  private seekStage(stages: readonly Stage[], index: number, step = this.stepIndex !== null): void {
+    const stage = stages[index];
+    if (!stage || !this.sceneManager) return;
+    const [start, end] = stageWindow(stages, index);
+    if (step) {
+      this.stepIndex = index;
+      const seconds = (p: number) => clipTime(p, this.activeClipDuration, this.activeClipReversed);
+      this.sceneManager.setStageLoop([seconds(start), seconds(end)]);
+      this.sceneManager.cancelFocus();
+    }
+    this.scrub(start);
+    this.syncScrubber();
+    // Only explicit navigation frames a stage. Repeats preserve the student's view.
+    if (step && stage.focusParts?.length && this.hierarchy) {
+      const meshes = resolveMotionParts(this.hierarchy, stage.focusParts)
+        .flatMap(id => this.hierarchy!.parts.get(id)?.meshes ?? []);
+      if (meshes.length) this.sceneManager.focusOnMeshes(meshes, !reduceMotion(), FOCUS_GLIDE_MS, true, stage.cameraDir);
+    }
+  }
+
   private stepStage(direction: 1 | -1): void {
     const state = this.playerState(this.playerMode, false);
     if (!state?.stages.length) return;
-    const next = stageAt(state.stages, state.progress) + direction;
-    const stage = state.stages[Math.max(0, Math.min(state.stages.length - 1, next))];
-    this.scrub(Math.max(0, Math.min(1, stage.progress / 100)));
-    this.syncScrubber();
+    const at = this.stepIndex ?? stageAt(state.stages, state.progress);
+    this.seekStage(state.stages, Math.max(0, Math.min(state.stages.length - 1, at + direction)));
   }
 
   /** The dock's Motions button: the list, or straight to a player, as the reader chose. */
@@ -1435,13 +1467,21 @@ export class ViewerShell {
       case 'motion-next':
         this.stepMotion(1);
         break;
+      case 'motion-step-toggle': {
+        const state = this.playerState(this.playerMode, false);
+        if (!state || !hasStageWindows(state.stages)) break;
+        if (id === 'continuous') {
+          this.leaveStep();
+          this.syncScrubber();
+        } else if (this.stepIndex === null) {
+          this.seekStage(state.stages, stageAt(state.stages, state.progress), true);
+        }
+        break;
+      }
       case 'stage-seek': {
         const stages = this.playerState(this.playerMode, false)?.stages;
         const index = Number(id);
-        if (stages?.[index]) {
-          this.scrub(stageWindow(stages, index)[0]);
-          this.syncScrubber();
-        }
+        if (stages) this.seekStage(stages, index);
         break;
       }
       case 'stage-prev':
@@ -1702,7 +1742,7 @@ export class ViewerShell {
         event.preventDefault();
         return;
       }
-      this.swipeStart = event.pointerType !== 'mouse' && target.closest('[data-player]') && !target.closest('input')
+      this.swipeStart = event.pointerType !== 'mouse' && target.closest('[data-player]') && !target.closest('input, .v-segments')
         ? { x: event.clientX, y: event.clientY }
         : null;
     });

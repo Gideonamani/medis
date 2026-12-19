@@ -11,10 +11,14 @@ export function stageFill(stages: readonly Stage[], index: number, progress: num
 }
 
 /** Keep the range input for clips without a complete sequence of positive windows. */
+export function hasStageWindows(stages: readonly Stage[]): boolean {
+  return stages.length >= 2 && stages[0].progress >= 0 &&
+    !stages.some(({ progress }, i) => !Number.isFinite(progress) ||
+        progress >= (stages[i + 1]?.progress ?? 100));
+}
+
 export function stageSegments(stages: readonly Stage[]): string {
-  if (stages.length < 2 || stages[0].progress !== 0 ||
-      stages.some(({ progress }, i) => !Number.isFinite(progress) ||
-        progress >= (stages[i + 1]?.progress ?? 100))) return '';
+  if (!hasStageWindows(stages)) return '';
   const buttons = stages.map((stage, i) => {
     const width = (stages[i + 1]?.progress ?? 100) - stage.progress;
     const label = escapeHtml(`Stage ${i + 1}: ${stage.label}`);
