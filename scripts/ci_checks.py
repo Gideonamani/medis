@@ -94,6 +94,8 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
+    Check("c172p-filler-regression", (PY, "scripts/check_c172p_filler_mount.py", "--regression-only",
+          "--json", "{out}/c172p-filler.json"), "cad", shard="d2j-accessories"),
     Check("d2j-ignition", (PY, "scripts/check_d2j_ignition.py"), "cad", shard="d2j-sump-interface"),
     # The cam-driven valve train of both O-320-D2J web models (issue #153): lobes against tappets, the pushrod, rocker
     # and valve chain against each other, and the valves against the piston, across sampled crank angles.
