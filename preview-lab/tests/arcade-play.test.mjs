@@ -174,6 +174,18 @@ test('a double tap hides a part, and a double tap on empty space brings the last
   }
 });
 
+test('internals mode can restore every peeled part from the panel', () => {
+  const { play, shown, tap, doubleTap, press } = setup('internals');
+  doubleTap(100);
+  doubleTap(200);
+  assert.deepEqual(shown.hidden, ['part-a', 'part-b']);
+  tap(300);
+  assert.deepEqual(play.marked, { partId: 'part-c', answer: 'alpha' });
+  press('restore');
+  assert.deepEqual(shown.hidden, []);
+  assert.deepEqual(play.marked, { partId: 'part-c', answer: 'alpha' });
+});
+
 test('hidden parts come back for the next question, and hiding waits for a question', () => {
   const { play, shown, doubleTap, tap, press } = setup();
   doubleTap(100);

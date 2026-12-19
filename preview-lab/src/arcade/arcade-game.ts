@@ -1,9 +1,14 @@
 /** The rules of the Arcade games, with no page or 3D code so they can be tested on their own. */
 
-export type ArcadeMode = 'find' | 'job';
+export type ArcadeMode = 'find' | 'job' | 'internals';
 
 export const ROUND_LENGTH = 10;
 export const QUESTION_SECONDS = 30;
+export const INTERNALS_QUESTION_SECONDS = 60;
+
+export function questionSecondsForMode(mode: ArcadeMode): number {
+  return mode === 'internals' ? INTERNALS_QUESTION_SECONDS : QUESTION_SECONDS;
+}
 
 /** `asking`: waiting for a tap. `correct` / `wrong`: just answered. `shown`: the answer was given away. */
 export type RoundPhase = 'asking' | 'correct' | 'wrong' | 'shown' | 'done';
@@ -95,7 +100,7 @@ export function pickTargets(ids: readonly string[], count: number, random: () =>
 
 export interface ArcadeStats {
   rounds: number;
-  /** Keyed by game: `find`, `job`, or `quiz:<bank id>` for a quiz. */
+  /** Keyed by game: `find`, `job`, `internals`, or `quiz:<bank id>` for a quiz. */
   best: Partial<Record<string, number>>;
   streakDays: number;
   /** The last day a round was finished, as YYYY-MM-DD in the player's own time. */
