@@ -94,3 +94,13 @@ test('unrelated participants never substitute for missing hardware and explicit 
   assert.deepEqual(custom.focusParts, ['custom']);
   assert.equal(custom.cameraDir, undefined);
 });
+
+test('explicit starter targets survive a caption change in both D2J exports', () => {
+  const focusParts = ['MZ_6222_sliding_pinion_study', 'StarterRing__72566_149_tooth_visual_ring'];
+  for (const model of [installed, 'lycoming-o320-d2j']) {
+    const ids = parts(model);
+    assert.ok(focusParts.every(id => ids.includes(id)));
+    const stage = motionStage(model, 'starting-system', { progress: 42.5, label: 'Renamed', focusParts }, ids);
+    assert.deepEqual(stage.focusParts, focusParts);
+  }
+});

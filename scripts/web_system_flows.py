@@ -1414,7 +1414,7 @@ class SystemFlowBuilder:
                              "componentIds": keep, "contextGhostIds": ghost,
                              "revealGhostIds": reveal})
 
-    def build_starting_and_charging(self, op_tracks=()):
+    def build_starting_and_charging(self, op_tracks=(), *, ring_deg=0., starter_only=False):
         """Separate current from torque; trace real modeled cables and V-belt when present."""
         starter = self._first("MZ_6222_terminal_envelope", "MZ_6222_terminal_post")
         motor = self._first("MZ_6222_motor_envelope", "MZ_6222_motor_can")
@@ -1422,7 +1422,13 @@ class SystemFlowBuilder:
         ring = self._first("72566_149_tooth_visual_ring", "StarterRing__72566_149_tooth_visual_ring")
         if starter and motor and pinion and ring:
             clip = "starting-system"
+            from scripts.starter_motion import crank_tracks, CRANK_START, CRANK_END, TRAVEL
             tracks = []
+            if op_tracks and not any(i == self.bake.names[ring] and path == "rotation"
+                                     for i, path, *_ in op_tracks):
+                raise ValueError("Starting system needs an operating ring rotation")
+            for i, path, times, values, mode in crank_tracks(self.bake, pinion, op_tracks, ring_deg):
+                tracks.append((i, path, times, _align_quats(values) if path == "rotation" else values, mode))
             term, body, pin, ring_center = map(self.bake.center, (starter, motor, pinion, ring))
             has_c172p_cables = "Battery__0570311-KA12_Cable_Starter_Contactor_to_MZ6222" in self.bake.names
             cables = c172p_electrical_cable_routes() if has_c172p_cables else {}
@@ -1432,46 +1438,42 @@ class SystemFlowBuilder:
                 if "Battery__0570311-PA26_Cable_Battery_to_Master_Contactor" in self.bake.names:
                     self.add_stream(
                         tracks, "Battery to master contactor (PA26)", "elec_starter_pulse", clip,
-                        cables["pa26"], count=3, t_start=0.0, t_end=1.4, size=0.014,
+                        cables["pa26"], count=3, t_start=0.0, t_end=7.0, size=0.014,
                         ribbon_style="elec_starter_ribbon", ribbon_radius=0.0055, presampled=True,
                     )
                 if "Battery__0570311-PA23_Cable_Master_to_Starter_Contactor" in self.bake.names:
                     self.add_stream(
                         tracks, "Master to starter contactor (PA23)", "elec_starter_pulse", clip,
-                        cables["pa23"], count=2, t_start=0.9, t_end=1.9, size=0.013,
+                        cables["pa23"], count=2, t_start=0.45, t_end=7.0, size=0.013,
                         ribbon_style="elec_starter_ribbon", ribbon_radius=0.0055, presampled=True,
                     )
                 self.add_stream(
                     tracks, "Starter contactor to MZ-6222 cable (KA12)", "elec_starter_pulse", clip,
-                    cables["ka12"], count=5, t_start=1.3, t_end=4.2, size=0.015,
+                    cables["ka12"], count=5, t_start=0.9, t_end=7.0, size=0.015,
                     ribbon_style="elec_starter_ribbon", ribbon_radius=0.0058, presampled=True,
                 )
-                self.add_chamber_glow(tracks, "Starter terminal cue", "elec_starter_pulse", clip, term, 2.4, 4.4, 0.015)
+                self.add_chamber_glow(tracks, "Starter terminal cue", "elec_starter_pulse", clip, term, 1.4, 7.0, 0.015)
                 self.add_stream(
                     tracks, "Starter terminal to motor (symbolic)", "elec_starter_pulse", clip,
-                    [term, body], count=3, t_start=2.8, t_end=4.8, size=0.015,
+                    [term, body], count=3, t_start=1.5, t_end=7.0, size=0.015,
                     ribbon_style="elec_starter_ribbon", ribbon_radius=0.0052,
                 )
-                pin_t0, pin_t1 = 3.8, 6.4
-                ring_t0, ring_t1 = 4.6, 8.0
             else:
-                self.add_chamber_glow(tracks, "Starter terminal cue", "elec_starter_pulse", clip, term, 0.0, 2.8, 0.016)
+                self.add_chamber_glow(tracks, "Starter terminal cue", "elec_starter_pulse", clip, term, 0.01, 7.0, 0.016)
                 self.add_stream(
                     tracks, "Starter terminal to motor (symbolic)", "elec_starter_pulse", clip,
-                    [term, body], count=3, t_start=0.01, t_end=3.4, size=0.015,
+                    [term, body], count=3, t_start=0.01, t_end=7.0, size=0.015,
                     ribbon_style="elec_starter_ribbon", ribbon_radius=0.0052,
                 )
-                pin_t0, pin_t1 = 2.4, 5.6
-                ring_t0, ring_t1 = 3.8, 8.0
 
             # 2. Mechanical cranking torque (cyan): rotational arcs around pinion & starter ring gear.
-            # Tooth engagement travel is not simulated; rotational arcs show torque transfer clearly.
+            pin = (pin[0] + TRAVEL, pin[1], pin[2])
             pin_box = self.bake.bbox(pinion)
             pin_r = max(0.022, 0.5 * max(pin_box.hi[1] - pin_box.lo[1], pin_box.hi[2] - pin_box.lo[2]) + 0.010)
-            pin_arc = _circle_arc_points(pin, pin_r, "x", 20.0, 320.0, steps=24)
+            pin_arc = _circle_arc_points(pin, pin_r, "x", 320.0, 20.0, steps=24)
             self.add_stream(
                 tracks, "Pinion rotational torque", "mech_belt_pulse", clip,
-                pin_arc, count=3, t_start=pin_t0, t_end=pin_t1, size=0.012,
+                pin_arc, count=3, t_start=CRANK_START, t_end=CRANK_END, size=0.012,
                 ribbon_style="mech_belt_ribbon", ribbon_radius=0.0042, presampled=True,
             )
 
@@ -1481,7 +1483,7 @@ class SystemFlowBuilder:
                 ring_arc = _circle_arc_points(ring_center, ring_r, "x", a0, a1, steps=22)
                 self.add_stream(
                     tracks, f"Ring gear torque arc {idx}", "mech_belt_pulse", clip,
-                    ring_arc, count=3, t_start=ring_t0, t_end=ring_t1, size=0.015,
+                    ring_arc, count=3, t_start=CRANK_START, t_end=CRANK_END, size=0.015,
                     ribbon_style="mech_belt_ribbon", ribbon_radius=0.0055, presampled=True,
                 )
 
@@ -1497,27 +1499,30 @@ class SystemFlowBuilder:
                     "Battery__0570311-KA12_",
                 ))
             ))
-            stages = (
-                [
-                    {"progress": 8, "label": "Battery & contactors", "note": "24 V supply routes from the battery (+) post through the master and starter contactors along PA26/PA23."},
-                    {"progress": 32, "label": "Starter feed cable (KA12)", "note": "High-current purple flow travels forward along the modeled KA12 cable to the MZ-6222 terminal and motor."},
-                    {"progress": 56, "label": "Pinion torque", "note": "Cyan rotational cues distinguish mechanical torque from electrical current. Engagement travel is not simulated."},
-                    {"progress": 80, "label": "Ring gear & crankshaft", "note": "Pinion torque turns the 72566 ring gear and crankshaft clockwise for engine start (illustrative, no meshing simulation)."},
-                ]
-                if has_c172p_cables
-                else [
-                    {"progress": 10, "label": "Starter supply", "note": "Purple cue marks the motor terminal. Upstream battery switching and cable path are not animated."},
-                    {"progress": 43, "label": "Pinion drive", "note": "Cyan rotational cue denotes mechanical torque, not electrical current. Engagement travel is not simulated."},
-                    {"progress": 75, "label": "Crankshaft torque", "note": "The pinion drives the ring during starting; rotational arcs are illustrative, not a meshing animation."},
-                ]
-            )
+            supply = sorted(n for n in associated if n.startswith("Battery__C614002")
+                            or "contactor" in n.lower() and "cable" not in n.lower())
+            drive = [pinion, ring]
+            stages = [
+                {"progress": 0, "label": "Energize", "focusParts": supply or [starter, motor],
+                 "note": ("Battery current travels through PA26, the master contactor, PA23, the starter contactor and KA12."
+                          if has_c172p_cables else "Current enters the starter terminal. The aircraft supply is outside this model.")},
+                {"progress": 30, "label": "Engage", "focusParts": drive,
+                 "note": "The pinion indexes and slides 17 mm toward the ring in this illustrative study."},
+                {"progress": 42.5, "label": "Crank", "focusParts": drive,
+                 "note": "The 10-tooth pinion turns 14.9 times per opposite ring turn. Motion is synchronized, not contact-driven."},
+                {"progress": 85, "label": "Disengage", "focusParts": drive,
+                 "note": "Current fades and the pinion withdraws before returning to rest."},
+            ]
             self._system_clip(
                 clip, "Starting system", tracks, associated, stages,
                 {"starter_current": "#9342e2", "mechanical_torque": "#1ad6ff"},
-                "Starting path separating high-current electrical feed (purple) from mechanical cranking torque (cyan). No contactor switching or gear-tooth engagement simulation.",
+                "Starting path separating high-current electrical feed (purple) from mechanical cranking torque (cyan). Illustrative motion only. The modeled tooth profiles remain separated.",
                 reveal=[motor, *self._parts_matching(lambda n: n.startswith("MZ_6222") and
                     ("drive_casting" in n or "brush_cap" in n))],
             )
+
+        if starter_only:
+            return
 
         pulley = self._first("Delco_1101915_v_belt_pulley_study", "C172P_28V_alternator_v_belt_pulley_study")
         terminal = self._first("Delco_1101915_barrel_terminal_1_stud", "C172P_28V_alternator_output_stud")

@@ -660,7 +660,10 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     # Bolts spin about their own axis while they unthread: put each node origin on that axis.
     # The camshaft and alternator rotor turn about their own axes: same treatment.
     for p in parts:
-        if p.spin is not None:
+        if p.name == "MZ_6222_sliding_pinion_study":
+            from scripts.starter_motion import pivot_m as starter_pivot
+            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, starter_pivot())
+        elif p.spin is not None:
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, (0.0, p.center_m[1], p.center_m[2]))
         elif p.kind == "cam":
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, CAM_PIVOT)
@@ -780,7 +783,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     flow_op = [(i, path, [t * 8.0 / OP_DURATION for t in ts],
                 list(zip(*[iter(vals)] * (4 if path == "rotation" else 3))), "LINEAR")
                for i, path, ts, vals in remap(op_tracks)]
-    flows.build_starting_and_charging(flow_op)
+    flows.build_starting_and_charging(flow_op, ring_deg=SIGN * REST_CRANK_DEG)
     flows.build_cooling(c172p_cooling_routes(flow_bake))
     flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines()))
     fuel_lines = fuel_flow_centerlines()

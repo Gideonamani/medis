@@ -340,24 +340,9 @@ def exhaust_lift(opens_after_tc=122.0, closes_after_tc=378.0):
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
-        from scripts.bake_o320_web_release import VM, bake_animations
+        from scripts.bake_o320_web_release import bake_animations
 
-        # The full O-320 bake requires all four valve-train roles. Place the
-        # synthetic tappet mesh centre on the actual cylinder 1 intake guide.
-        guide = VM.I.tappet_guide(1, VM.guide_index(1, "intake"))
-        gx, gy, gz = guide.point(0.0)
-        tappet_origin = (gx / 1000 - 0.005, gy / 1000 - 0.005, gz / 1000)
-        specs = [
-            ("Crankshaft__crankshaft_forging_75008", "crankcase", (0, 0, 0)),
-            ("PistonRod_Cyl1__piston_forged_14D23912", "cylinder-1", (0, 0, 0)),
-            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (0, 0, 0)),
-            ("Cylinder_1__nitrided_barrel", "cylinder-1", (0, 0, 0)),
-            ("D2J_induction_pipe_cyl_1", "fuel-induction", (0, 0, 0)),
-            ("ValveTrain__tappet_body_72877", "timing-train", tappet_origin),
-            ("Cylinder_1__pushrod_1", "cylinder-1", (0, 0, 0)),
-            ("Cylinder_1__rocker_1", "cylinder-1", (0, 0, 0)),
-            ("Cylinder_1__intake_valve_17A23938", "cylinder-1", (0, 0, 0)),
-        ]
+        specs = self._standalone_parts()
         glb, _ = _make_synthetic_glb(specs)
         with tempfile.TemporaryDirectory() as tmp:
             source, baseline, enriched = (Path(tmp) / name for name in ("input.glb", "baseline.glb", "enriched.glb"))
@@ -377,6 +362,130 @@ class TestWebSystemFlows(unittest.TestCase):
             "Cylinder 1 · rocker_1": 2,
             "cyl-1-intake-valve": 2,
         })
+
+    @staticmethod
+    def _standalone_parts():
+        from scripts.bake_o320_web_release import VM
+        # The full O-320 bake requires all four valve-train roles. Place the
+        # synthetic tappet mesh centre on the actual cylinder 1 intake guide.
+        guide = VM.I.tappet_guide(1, VM.guide_index(1, "intake"))
+        gx, gy, gz = guide.point(0.0)
+        tappet_origin = (gx / 1000 - 0.005, gy / 1000 - 0.005, gz / 1000)
+        return [
+            ("Crankshaft__crankshaft_forging_75008", "crankcase", (0, 0, 0)),
+            ("PistonRod_Cyl1__piston_forged_14D23912", "cylinder-1", (0, 0, 0)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (0, 0, 0)),
+            ("Cylinder_1__nitrided_barrel", "cylinder-1", (0, 0, 0)),
+            ("D2J_induction_pipe_cyl_1", "fuel-induction", (0, 0, 0)),
+            ("ValveTrain__tappet_body_72877", "timing-train", tappet_origin),
+            ("Cylinder_1__pushrod_1", "cylinder-1", (0, 0, 0)),
+            ("Cylinder_1__rocker_1", "cylinder-1", (0, 0, 0)),
+            ("Cylinder_1__intake_valve_17A23938", "cylinder-1", (0, 0, 0)),
+        ]
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
+    def test_standalone_starter_contract_and_clip_agree(self):
+        import copy
+        from scripts.bake_o320_web_release import _load_glb, _pack_glb, bake_animations, build_contract
+        from scripts.starter_motion import pivot_m
+
+        pin = "MZ_6222_sliding_pinion_study"
+        ring = "StarterRing__72566_149_tooth_visual_ring"
+        parts = self._standalone_parts() + [
+            ("MZ_6222_motor_can", "accessories", (-.1, .08, -.12)),
+            ("MZ_6222_terminal_post", "accessories", (-.12, .09, -.12)),
+            (pin, "accessories", (0., 0., 0.)),
+            (ring, "crankshaft_propeller", (.003, 0., 0.)),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            source, out = Path(tmp)/"raw.glb", Path(tmp)/"animated.glb"
+            source.write_bytes(_make_synthetic_glb(parts)[0])
+            doc, binary = _load_glb(source)
+            # Recentring a pinion requires a dedicated mesh like the CAD export.
+            doc["meshes"].append(copy.deepcopy(doc["meshes"][0]))
+            doc["nodes"][-2]["mesh"] = 1
+            source.write_bytes(_pack_glb(doc, binary))
+            study, layers = {}, {}
+            ids = bake_animations(source, out, teardown_layers=layers, study=study)
+            contract = build_contract(ids, out, teardown_layers=layers, study=study)
+            doc, _ = _load_glb(out)
+        self.assertEqual(doc["animations"][-1]["name"], "starting-system")
+        self.assertEqual(tuple(next(n for n in doc["nodes"] if n["name"] == pin)["translation"]), pivot_m())
+        self.assertEqual(contract["systems"][0]["motionId"], "starting-system")
+        motion = contract["motions"][-1]
+        self.assertEqual(motion, doc["scenes"][0]["extras"]["study"]["motions"][0])
+        self.assertEqual(motion["stages"][0]["focusParts"], ["MZ_6222_terminal_post", "MZ_6222_motor_can"])
+        self.assertEqual([s["focusParts"] for s in motion["stages"][1:]], [[pin, ring]] * 3)
+
+    def test_starter_reopened_clip_and_explicit_camera_targets(self):
+        from scripts.check_gear_train_motion import _accessor
+        from scripts.starter_motion import RATIO, TRAVEL
+
+        cables = ["Battery__0570311-PA26_Cable_Battery_to_Master_Contactor",
+                  "Battery__0570311-PA23_Cable_Master_to_Starter_Contactor",
+                  "Battery__0570311-KA12_Cable_Starter_Contactor_to_MZ6222",
+                  "Battery__C614002-0101_Battery_24V_G242_Case"]
+        bake = c172p_flow_fixture([(name, "electrical", (-.4, .1, .1), (.05, .05, .05)) for name in cables])
+        ring = "StarterRing__72566_149_tooth_visual_ring"
+        pinion = "MZ_6222_sliding_pinion_study"
+        times = [8 * n / 96 for n in range(97)]
+        spin = [(math.sin(t*math.pi/4), 0, 0, math.cos(t*math.pi/4)) for t in times]
+        operating = [(bake.names[name], "rotation", times, spin, "LINEAR")
+                     for name in (ring, "Crankshaft__crankshaft_forging_75008")]
+        builder = wsf.SystemFlowBuilder(bake)
+        builder.build_starting_and_charging(operating, ring_deg=30)
+        builder.finalize_systems()
+        stages = bake.motions[0]["stages"]
+        self.assertEqual([s["label"] for s in stages], ["Energize", "Engage", "Crank", "Disengage"])
+        self.assertEqual([s["progress"] for s in stages], [0, 30, 42.5, 85])
+        self.assertIn(cables[-1], stages[0]["focusParts"])
+        for stage in stages[1:]:
+            self.assertEqual(stage["focusParts"], [pinion, ring])
+        import json
+        raw = bwm.pack_glb(bake.doc, bake.binary)
+        size = struct.unpack_from("<I", raw, 12)[0]
+        doc = json.loads(raw[20:20 + size])
+        binary = raw[28 + size:]
+        clip = next(a for a in doc["animations"] if a["name"] == "starting-system")
+        data = {}
+        for channel in clip["channels"]:
+            target = channel["target"]
+            key = (doc["nodes"][target["node"]]["name"], target["path"])
+            sampler = clip["samplers"][channel["sampler"]]
+            ts = [t for t, in _accessor(doc, binary, sampler["input"])]
+            self.assertTrue(all(a < b for a, b in zip(ts, ts[1:])), key)
+            self.assertNotIn(key, data)
+            data[key] = ts, _accessor(doc, binary, sampler["output"])
+        _, positions = data[pinion, "translation"]
+        self.assertAlmostEqual(positions[2][0] - positions[0][0], TRAVEL)
+        self.assertEqual(positions[2][1:], positions[0][1:])
+        self.assertEqual(positions[2], positions[3])
+        self.assertEqual(positions[0], positions[-1])
+
+        def turns(name):
+            ts, qs = data[name, "rotation"]
+            self.assertAlmostEqual(abs(sum(a*b for a, b in zip(qs[0], qs[-1]))), 1., places=6)
+            total = 0.
+            for i, (a, b) in enumerate(zip(qs, qs[1:])):
+                dot = sum(x*y for x, y in zip(a, b))
+                self.assertGreaterEqual(dot, 0)
+                if ts[i] >= 3.4 - 1e-5 and ts[i+1] <= 6.8 + 1e-5:
+                    total += 2*math.atan2(b[0]*a[3] - b[3]*a[0], dot)
+            return total / math.tau
+
+        self.assertAlmostEqual(turns(ring), 2)
+        self.assertAlmostEqual(turns(pinion) / turns(ring), RATIO, places=6)
+        self.assertEqual(data[ring, "rotation"], data["Crankshaft__crankshaft_forging_75008", "rotation"])
+
+    @unittest.skipUnless(importlib.util.find_spec("build123d") and importlib.util.find_spec("shapely"),
+                         "requires CAD and section geometry")
+    def test_starter_profile_clearance_and_axial_bands(self):
+        from scripts.check_starter_motion import check_mesh
+        result = check_mesh()
+        self.assertEqual(result["retracted_mm"], 0)
+        self.assertAlmostEqual(result["engaged_mm"], 7.92)
+        for rest in (0, 30):
+            self.assertGreater(result[f"minimum_gap_bound_{rest}_mm"], 0)
 
     def test_installed_flow_clips_are_canonical_and_keep_legacy_clips(self):
         bake = c172p_flow_fixture()

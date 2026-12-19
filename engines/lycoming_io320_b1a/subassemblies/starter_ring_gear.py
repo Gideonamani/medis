@@ -18,12 +18,12 @@ from copy import copy
 
 import build123d as bd
 
+from engines.lycoming_io320_b1a.interfaces import STARTER_RING_TEETH as TEETH
 from engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump import gear
 from engines.lycoming_io320_b1a.subassemblies.fuel_distribution import (
     CAST, STEEL, compound, cylinder, export_views,
 )
 
-TEETH = 149
 PITCH_RADIUS = TEETH * 25.4 / 24
 ROOT_RADIUS = PITCH_RADIUS - 2.3
 TIP_RADIUS = PITCH_RADIUS + 1.8

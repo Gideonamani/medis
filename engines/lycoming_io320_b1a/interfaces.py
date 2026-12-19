@@ -109,6 +109,7 @@ STARTER_PAD_TILT_DEG = DATUMS.starter_pad_tilt_deg
 # Draft MZ-6222 component frame. +X is toward the pinion and +Z toward the sole.
 # Use the crankcase CAD's 9 mm axial and 10 mm transverse corner offsets.
 MZ6222_SOLE_CENTER = (S.mz6222_sole_x, 0.0, S.mz6222_sole_z)
+STARTER_RING_TEETH = 149  # 72566, PC-103 (see subassemblies/starter_ring_gear.py)
 MZ6222_PINION_AXIS = (1.0, 0.0, 0.0)
 MZ6222_PINION_YZ = (0.0, S.mz6222_pinion_offset)
 MZ6222_TERMINAL_YZ = (S.mz6222_terminal_y, S.mz6222_terminal_z)
