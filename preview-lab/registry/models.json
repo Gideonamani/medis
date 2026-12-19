@@ -60,6 +60,7 @@
           "format": "GLB.gz",
           "bytes": 12237364,
           "sha256": "4f9a08dd8ba8f5e81317f8114dc7dd5253f32fc9aa1639d84c64ff4d0e412db8",
+          "driveId": "1-72ycaCUmRRqPSVYxVNR1u3eDl8wJt0k",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27.glb.gz",
           "publicAccess": true,
           "note": "Baked from main d075b27 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
@@ -70,6 +71,7 @@
           "format": "Contract JSON",
           "bytes": 1786659,
           "sha256": "b5ad7d9d1d226dbc3da789a650c619a72f389e21a2776209c7668d60c5602a83",
+          "driveId": "15lTI79kBe0lajk84zxGnRh6ntFjqB9Gh",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the d075b27 GLB."
@@ -353,6 +355,7 @@
           "format": "GLB.gz",
           "bytes": 8862888,
           "sha256": "4b970fa801b38bf74c329aa2075d2e4eb26d8a6dc844d9ae4e489dad79e28c40",
+          "driveId": "1J8MTUiPk1VpfDt5KfUzHMsSe2BtXIsCB",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27.glb.gz",
           "publicAccess": true,
           "note": "Baked from main d075b27 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -363,6 +366,7 @@
           "format": "Contract JSON",
           "bytes": 250000,
           "sha256": "9399bffb8761b897b9f876b4cb3530cccd4be2c9b406da18d6097bcf85ae7d07",
+          "driveId": "11P5rtSUnwzVUqndkDpwJvQ1M4k2uw5l6",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the d075b27 GLB."

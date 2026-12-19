@@ -189,6 +189,28 @@
       "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
       "anonymous_drive_verified": false,
       "note": "Preview Lab bake of main b8f0919 (PR #233; accessory gears 13T/26T/26T from PRs #228 and #231). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+    },
+    "lycoming-o320-d2j-operating-internals-d075b27.glb.gz": {
+      "drive_id": "1J8MTUiPk1VpfDt5KfUzHMsSe2BtXIsCB",
+      "drive_title": "lycoming-o320-d2j-operating-internals-d075b27.glb.gz",
+      "parent_folder_id": "1PRxPR9aF99ogKnCZO-BZLgaZzTiKTekb",
+      "source_commit": "d075b27",
+      "transfer_bytes": 8862888,
+      "transfer_sha256": "4b970fa801b38bf74c329aa2075d2e4eb26d8a6dc844d9ae4e489dad79e28c40",
+      "decoded_bytes": 14795736,
+      "decoded_sha256": "5de9bc5ab65c4423340433528d5e967b3f824638374fe757e0768848e3cae678",
+      "parts_count": 615,
+      "clips": [
+        "operating-cycle",
+        "exploded"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "contract_drive_id": "11P5rtSUnwzVUqndkDpwJvQ1M4k2uw5l6",
+      "contract_sha256": "9399bffb8761b897b9f876b4cb3530cccd4be2c9b406da18d6097bcf85ae7d07",
+      "thumbnail_drive_id": "1l1gClpX42WPxa6ISBf2kq1fTPOfZI9u8",
+      "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
+      "anonymous_drive_verified": false,
+      "note": "Preview Lab bake of main d075b27 (PR #242; oil flow after Lycoming 60294-7 Fig. 2-3 from PR #234). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
     }
   }
 }
