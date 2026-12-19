@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import re
 
 DURATION = 8.0
 
@@ -2824,7 +2825,7 @@ def c172p_valve_train_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
     names = bake.names
     system = "Valve train"
     cam = _one(names, lambda n: n == "Valvetrain__camshaft_LW18840", "LW-18840 camshaft", system)
-    cam_gear = _one(names, lambda n: n == "Valvetrain__camshaft_gear_LW18840_30T", "camshaft gear", system)
+    cam_gear = _one(names, lambda n: re.fullmatch(r"Valvetrain__camshaft_gear_LW18840_\d+T", n) is not None, "camshaft gear", system)
     shroud_r, shroud_sz = conduit_flow_radii(14.0, fill=0.62)  # 68987 pushrod shroud bore (~14 mm)
     routes = []
     glows = []

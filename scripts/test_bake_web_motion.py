@@ -783,7 +783,7 @@ class TestWebSystemFlows(unittest.TestCase):
             ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.30, -0.34, 0.0), (0.18, 0.10, 0.16)),
             ("10-5217_updraft_air_body", "intake_exhaust", (-0.32, -0.28, 0.0), (0.10, 0.10, 0.10)),
             ("Valvetrain__camshaft_LW18840", "crankcase", (-0.30, 0.095, 0.0), (0.45, 0.04, 0.04)),
-            ("Valvetrain__camshaft_gear_LW18840_30T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
+            ("Valvetrain__camshaft_gear_LW18840_26T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
             ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
             ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
         ]
