@@ -6,7 +6,7 @@ Pass 6 — A&P-Grade Drop-Forged + Machine-Shop Architecture calibrated directly
     fillet, `.13"` slinger root fillet & twin tapered oil-slinger lips), and 7-17 (1:1 4-cyl
     O-320 full-length crankshaft section).
   - Lycoming SB-475C Fig 1 (rear `2.126"` counterbore), Fig 4 (`STD-1065` dowel),
-    Fig 5 (`13S19646` `15T` `9-DP` timing gear with 3x `0.75" R` scallops, `2.2 mm`
+    Fig 5 (`13S19646` `13T` `8-DP` timing gear (tooth count: 60294-7 Figs. 2-6, 2-10) with 3x `0.75" R` scallops, `2.2 mm`
     relief neck, `0.57"` tooth face, `1.31"` slotted hub & `0.94"` counterbore),
     and Fig 7 (exact 4-cylinder axial section: `14.016"` thrust-to-pilot, cheek tapers).
   - Lycoming SI-1098Q Tables 1-2 & Fig 2 (`0.27"` Type-2 prop flange, `4.750"` BCD,
@@ -1175,15 +1175,16 @@ def _involute_spur_gear_face_yz(n_t: int, m: float, pressure_deg: float = 20.0) 
 
 @memo
 def _build_rear_timing_gear_13S19646() -> bd.Part:
-    """Blueprint-exact 15T 9-DP involute crankshaft timing gear (`13S19646` / `61155`, SB-475C Fig 5).
+    """13T 8-DP involute crankshaft timing gear (`13S19646` / `61155`; flange, hub and width from SB-475C Fig 5,
+    tooth count from Lycoming 60294-7 Figs. 2-6 and 2-10, issue #230).
 
     Dimensions verified directly against `SB-475C Fig 5` & `univair_13s19646.jpg`:
       - `Ø2.125"` (`53.86 mm`) x `3.95 mm` pilot flange with 3x `0.75" R` (`19.05 mm`)
         inspection scallops (`apex = 0.78"`). Seated in the shallow `2.6 mm` counterbore,
         leaving `1.4 mm` cleanly exposed aft of the rear main lip for `.001"` feeler inspection!
       - `2.2 mm` axial undercut relief neck separating flange from gear teeth.
-      - True smooth **20-deg involute `15T` `9-DP`** teeth (`PD = 42.33 mm`, `Tip OD = 47.53 mm`,
-        `Root OD = 35.84 mm`, face width `14.5 mm` = `0.57"`) with curved trochoidal root
+      - 20-deg involute `13T` `8-DP` teeth on the family's short-tooth rack (`PD = 41.28 mm`,
+        `Tip OD = 47.12 mm`, `Root OD = 33.97 mm`), face width `14.5 mm` = `0.57"` with curved trochoidal root
         fillets and crisp minimal `0.45 mm` hand-stoned aft edge breaks.
       - `Ø1.31"` (`33.27 mm`) OD slotted rear drive hub projecting `8.0 mm` aft of teeth
         (flush with tooth roots!), `0.94"` (`23.88 mm`) counterbore x `0.56"` deep, and two
@@ -1215,14 +1216,14 @@ def _build_rear_timing_gear_13S19646() -> bd.Part:
     flange = C.cut_all(flange, scallops)
 
     # 2. Undercut relief neck between scalloped flange and gear teeth (SB-475C Fig 5!)
-    n_t = I.CRANK_GEAR_TEETH               # 15
-    m = I.GEAR_MODULE                      # 2.8222 mm (9 DP)
-    r_pitch = 0.5 * n_t * m                # 21.167 mm
-    r_tip = r_pitch + 0.92 * m             # 23.763 mm (Tip OD = 47.53 mm)
-    r_root = r_pitch - 1.15 * m            # 17.921 mm (Root OD = 35.84 mm)
+    n_t = I.CRANK_GEAR_TEETH               # 13
+    m = I.GEAR_MODULE                      # 3.175 mm (8 DP)
+    r_pitch = 0.5 * n_t * m                # 20.638 mm
+    r_tip = r_pitch + 0.92 * m             # 23.559 mm (Tip OD = 47.12 mm)
+    r_root = r_pitch - 1.15 * m            # 16.986 mm (Root OD = 33.97 mm)
     neck = C.cyl_x(x_gear_fwd - 0.5, x_fl_aft + 0.5, 2.0 * (r_root - 0.8))
 
-    # 3. True smooth 20-deg involute 15T 9-DP spur gear ring with curved trochoidal root fillets!
+    # 3. 20-deg involute 13T 8-DP spur gear ring with curved trochoidal root fillets!
     gear_face = _involute_spur_gear_face_yz(n_t, m, pressure_deg=20.0)
     gear_ring = bd.extrude(C.yz_plane(x_gear_aft) * gear_face, amount=(x_gear_fwd + 0.2) - x_gear_aft)
 

@@ -1,42 +1,5 @@
 import type { IpcFigureItem, IpcFigureV1 } from '../types/ipc.ts';
-import type { AnimationClipInfo } from '../types/registry.ts';
 import type { SelectionLevel } from '../types/scene-state.ts';
-
-export type MotionRole = 'operating' | 'exploded' | 'reassembly';
-
-export interface Motion {
-  role: MotionRole;
-  label: string;
-  clip: string;
-  reversed: boolean;
-}
-
-const MOTION_LABELS: Array<[MotionRole, string]> = [
-  ['operating', 'Operating'],
-  ['exploded', 'Exploded'],
-  ['reassembly', 'Reassembly'],
-];
-
-/** The motions a model really has. A reassembly may be another clip played backwards. */
-export function motionsFor(animations: readonly AnimationClipInfo[]): Motion[] {
-  return MOTION_LABELS.flatMap(([role, label]) => {
-    const clip = animations.find((a) => a.role === role);
-    return clip
-      ? [{ role, label, clip: clip.reverseOf ?? clip.name, reversed: Boolean(clip.reverseOf) }]
-      : [];
-  });
-}
-
-/** Scrubber position (0–1) for a clip time, and back. Reversed clips run from their end. */
-export function clipProgress(time: number, duration: number, reversed: boolean): number {
-  if (duration <= 0) return 0;
-  const progress = Math.min(1, Math.max(0, time / duration));
-  return reversed ? 1 - progress : progress;
-}
-
-export function clipTime(progress: number, duration: number, reversed: boolean): number {
-  return (reversed ? 1 - progress : progress) * duration;
-}
 
 /** One line saying what is currently hidden. */
 export function visibilityLabel(state: {
@@ -100,7 +63,7 @@ const LEVEL_PLURAL = {
 } as const;
 
 /**
- * Computes tri-state checkbox state and label for the Parts / Assemblies / Systems
+ * Computes the counts and label for the Parts / Assemblies / Systems
  * bulk visibility toggle, scoped to the currently listed (possibly filtered) items.
  */
 export function selectAllState(options: {
@@ -123,7 +86,7 @@ export function selectAllState(options: {
 
   let label: string;
   if (options.filtered) {
-    const base = `Show all matching (${options.matchedGroups.toLocaleString('en-US')})`;
+    const base = `All matching (${options.matchedGroups.toLocaleString('en-US')})`;
     label = hiddenCount > 0 ? `${base} · ${hiddenCount.toLocaleString('en-US')} hidden` : base;
   } else if (hiddenCount > 0) {
     const hiddenText =

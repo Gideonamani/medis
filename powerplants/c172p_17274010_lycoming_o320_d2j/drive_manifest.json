@@ -1760,5 +1760,133 @@
         "sha256": "77c0f911e5f19e8cc8dabfc2b1fef739ef487b5bd71349fdb4fe45fc96308bae"
       }
     ]
+  },
+  "preview_lab_c172p_20261217_280eb90": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "280eb9088fe07788db56a3eafbbc503f2de4bca6",
+    "bake_pr": 163,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-280eb90.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-280eb90_glb.gz",
+        "file_id": "1NnshFo-Io-O8DPvLQ7AjTR_2c-vESfZ7",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 11306042,
+        "sha256": "24c46bd3426599499093fce531767b2992388b18282ba6d28342d127e1e4243b",
+        "decoded_bytes": 20007980,
+        "decoded_sha256": "280a87591db7e9da6e4af4977ba2bbc372869bfd1927431766865b957369f746"
+      },
+      {
+        "path": "c172p-17274010-installation-story-280eb90-contract.json",
+        "file_id": "1W3gBbFSe3oLPEWadpPhHSiQs3bG_YLpG",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 170607,
+        "sha256": "f7cffb49bf31c8b54aab7d83ea86cf7a5476988a1833be6564e18ffaa1d9f106"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-280eb90.png",
+        "file_id": "15oVi46Jw9mC7nuhuB_c_aenWJe8OWfwD",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 98143,
+        "sha256": "879d07525cfe81b73f1bbf49a3aa31d047785fb77c209a8115a27a0f49aa8f5a"
+      }
+    ],
+    "note": "GLB uploaded by the owner (Drive connector limit ~7 MB); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261217_db46603": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "db46603d2c3319005efaaa7b8737cc6553f3869e",
+    "bake_pr": 168,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-db46603.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-db46603_glb.gz",
+        "file_id": "1d4zRIF6MTOehv_BwrOwRvW75Y9qvLxVB",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 11449355,
+        "sha256": "4f17e121c784145773754d2ec75e4b03ea0b487043ee0b6134716a5dad375c16",
+        "decoded_bytes": 20528660,
+        "decoded_sha256": "94bb4372b2a81ba0bff0b5a800e47866f61d96bf7fb2655d1b45161e6c2a93f9"
+      },
+      {
+        "path": "c172p-17274010-installation-story-db46603-contract.json",
+        "file_id": "1FWhuO0qsBGk4a50oNfqIlDe89r-GgTR_",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 627493,
+        "sha256": "50a25dd8dddd6dacd6c4e652002f74154fee760f110be79e822539324f453db8"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-db46603.png",
+        "file_id": "1_Nm1xJ9bwgtnbl-_fPeLl3mlG7reoRhb",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29"
+      }
+    ],
+    "note": "GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261219_b8f0919": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "b8f0919bf6347547cfc1657208b1f64c21b52c52",
+    "bake_pr": 233,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-b8f0919.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-b8f0919.glb.gz",
+        "file_id": "1rvlEkrkm3BpXP0V9iK5d8vc-OGj8YP08",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 11792515,
+        "sha256": "73ffe7b18165d501370387b06de9ec040e86484b8819a20e0cab5b7038afdf25",
+        "decoded_bytes": 21854268,
+        "decoded_sha256": "af71248175d00a1281d72ce353a334d6d87de34bf443075a279106751b14d258"
+      },
+      {
+        "path": "c172p-17274010-installation-story-b8f0919-contract.json",
+        "file_id": "1VDEHM8ZPuyia5fW_4OleVzfky6iPfbYs",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 1156771,
+        "sha256": "d01780227045121fe997ef267e7233c35edd24d5c18c6ab814dcb285137964fe"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-b8f0919.png",
+        "file_id": "1_Nm1xJ9bwgtnbl-_fPeLl3mlG7reoRhb",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29"
+      }
+    ],
+    "note": "Preview Lab bake of main b8f0919 (PR #233; accessory gears 13T/26T/26T from PRs #228 and #231). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261219_d075b27": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "d075b27af26a1c470317ea5a55f42aa64a942419",
+    "bake_pr": 242,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-d075b27.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-d075b27.glb.gz",
+        "file_id": "1-72ycaCUmRRqPSVYxVNR1u3eDl8wJt0k",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 12237364,
+        "sha256": "4f9a08dd8ba8f5e81317f8114dc7dd5253f32fc9aa1639d84c64ff4d0e412db8",
+        "decoded_bytes": 23515024,
+        "decoded_sha256": "77347d542efd6ea2babc6a0182334286672b5410d4c73fe53d34928c62460e52"
+      },
+      {
+        "path": "c172p-17274010-installation-story-d075b27-contract.json",
+        "file_id": "15lTI79kBe0lajk84zxGnRh6ntFjqB9Gh",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 1786659,
+        "sha256": "b5ad7d9d1d226dbc3da789a650c619a72f389e21a2776209c7668d60c5602a83"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-d075b27.png",
+        "file_id": "1_Nm1xJ9bwgtnbl-_fPeLl3mlG7reoRhb",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29"
+      }
+    ],
+    "note": "Preview Lab bake of main d075b27 (PR #242; oil flow after Lycoming 60294-7 Fig. 2-3 from PR #234). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
   }
 }

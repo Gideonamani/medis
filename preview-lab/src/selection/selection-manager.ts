@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { VisualizationMode } from '../types/scene-state.ts';
 import type { EngineeringHierarchy } from '../types/viewer.ts';
+import { isHardwarePart } from './hierarchy-resolver.ts';
 
 interface MaterialRecord {
   original: THREE.Material | THREE.Material[];
@@ -65,7 +66,14 @@ export class SelectionVisualManager {
   private selectedPartIds = new Set<string>();
   private hiddenPartIds = new Set<string>();
   private translucentPartIds = new Set<string>();
+  /** Told when see-through surfaces come onto the screen or leave it. */
+  onSeeThrough: ((on: boolean) => void) | null = null;
+  private seeThrough = false;
   private isolatedPartIds: Set<string> | null = null;
+  private motionParts: Set<string> | null = null;
+  private focusedSystemIds: Set<string> | null = null;
+  private peeledPartIds = new Set<string>();
+  private hideHardware = false;
   private vizMode: VisualizationMode = 'solid';
   private technicalMode = false;
   private linesPalette: LinesPalette = LIGHT_LINES_PALETTE;
@@ -94,6 +102,20 @@ export class SelectionVisualManager {
     this.hiddenPartIds = new Set(state.hidden);
     this.translucentPartIds = new Set(state.translucent);
     this.isolatedPartIds = state.isolated ? new Set(state.isolated) : null;
+    this.refresh();
+  }
+
+  /** Independent Explorer filters; changing or clearing these never edits visibility history. */
+  setExplorerState(state: {
+    motionPartIds?: Iterable<string> | null;
+    systemPartIds: Iterable<string> | null;
+    peeledPartIds: Iterable<string>;
+    hideHardware: boolean;
+  }): void {
+    this.motionParts = state.motionPartIds ? new Set(state.motionPartIds) : null;
+    this.focusedSystemIds = state.systemPartIds === null ? null : new Set(state.systemPartIds);
+    this.peeledPartIds = new Set(state.peeledPartIds);
+    this.hideHardware = state.hideHardware;
     this.refresh();
   }
 
@@ -165,7 +187,9 @@ export class SelectionVisualManager {
   }
 
   isPartVisible(partId: string): boolean {
-    if (this.hiddenPartIds.has(partId)) return false;
+    if (this.motionParts && !this.motionParts.has(partId)) return false;
+    if (this.hiddenPartIds.has(partId) || this.peeledPartIds.has(partId)) return false;
+    if (this.hideHardware && isHardwarePart(this.hierarchy?.parts.get(partId))) return false;
     if (this.isolatedPartIds !== null && !this.isolatedPartIds.has(partId)) return false;
     return true;
   }
@@ -176,6 +200,7 @@ export class SelectionVisualManager {
 
   refresh(): void {
     if (!this.hierarchy) return;
+    let seeThrough = false;
 
     const hasClipping = this.clippingPlanes.length > 0;
     const lineArt = this.isLineArtActive();
@@ -193,20 +218,22 @@ export class SelectionVisualManager {
     for (const part of this.hierarchy.parts.values()) {
       const visible = this.isPartVisible(part.id);
       const selected = this.selectedPartIds.has(part.id);
-      const translucent = this.translucentPartIds.has(part.id);
-      const dimmed = this.vizMode === 'xray' && !selected;
+      const systemFocused = this.focusedSystemIds?.has(part.id) ?? false;
+      const translucent = !systemFocused && this.translucentPartIds.has(part.id);
+      const dimmed = this.focusedSystemIds !== null ? !systemFocused : this.vizMode === 'xray' && !selected;
       const showEdges =
-        lineArt && visible && (this.edgeOverlayFilter ? this.edgeOverlayFilter(part.id) : true);
+        lineArt && visible && !dimmed && (this.edgeOverlayFilter ? this.edgeOverlayFilter(part.id) : true);
 
       for (const mesh of part.meshes) {
         mesh.visible = visible;
         this.syncMeshEdgeOverlay(mesh, showEdges, selected);
         if (!visible) continue;
+        seeThrough ||= translucent || dimmed;
 
         const record = this.originals.get(mesh);
         if (!record) continue;
 
-        const needsOverride = selected || translucent || this.vizMode !== 'solid' || this.technicalMode || hasClipping;
+        const needsOverride = systemFocused || dimmed || selected || translucent || this.vizMode !== 'solid' || this.technicalMode || hasClipping;
 
         if (!needsOverride) {
           mesh.material = record.original;
@@ -215,11 +242,16 @@ export class SelectionVisualManager {
         }
 
         mesh.renderOrder = dimmed || translucent ? 1 : selected ? 2 : 0;
-        const state = { selected, translucent, dimmed, clipped: hasClipping, lineArt };
+        const state = { selected, translucent, dimmed, clipped: hasClipping, lineArt, systemFocused };
         mesh.material = Array.isArray(record.original)
           ? record.original.map((base) => this.variant(base, state))
           : this.variant(record.original, state);
       }
+    }
+
+    if (seeThrough !== this.seeThrough) {
+      this.seeThrough = seeThrough;
+      this.onSeeThrough?.(seeThrough);
     }
   }
 
@@ -258,10 +290,10 @@ export class SelectionVisualManager {
 
   private variant(
     base: THREE.Material,
-    state: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean; lineArt: boolean }
+    state: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean; lineArt: boolean; systemFocused: boolean }
   ): THREE.Material {
-    const { selected, translucent, dimmed, clipped, lineArt } = state;
-    const key = [selected, translucent, dimmed, clipped, lineArt].reduce((bits, on, i) => bits | (on ? 1 << i : 0), 0);
+    const { selected, translucent, dimmed, clipped, lineArt, systemFocused } = state;
+    const key = [selected, translucent, dimmed, clipped, lineArt, systemFocused].reduce((bits, on, i) => bits | (on ? 1 << i : 0), 0);
     let byState = this.variants.get(base);
     if (!byState) this.variants.set(base, (byState = new Map()));
     let made = byState.get(key);
@@ -281,7 +313,8 @@ export class SelectionVisualManager {
       dimmed,
       clipped,
       lineArt,
-    }: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean; lineArt: boolean }
+      systemFocused,
+    }: { selected: boolean; translucent: boolean; dimmed: boolean; clipped: boolean; lineArt: boolean; systemFocused: boolean }
   ): THREE.Material {
     const clone: THREE.Material = lineArt
       ? new THREE.MeshStandardMaterial({
@@ -300,7 +333,11 @@ export class SelectionVisualManager {
       clone.side = THREE.DoubleSide;
     }
 
-    if (dimmed) {
+    if (systemFocused) {
+      clone.opacity = 1;
+      clone.transparent = false;
+      clone.depthWrite = true;
+    } else if (dimmed) {
       clone.transparent = true;
       clone.opacity = 0.16;
       clone.depthWrite = false;
@@ -353,6 +390,10 @@ export class SelectionVisualManager {
     this.hiddenPartIds.clear();
     this.translucentPartIds.clear();
     this.isolatedPartIds = null;
+    this.motionParts = null;
+    this.focusedSystemIds = null;
+    this.peeledPartIds.clear();
+    this.hideHardware = false;
     this.edgeOverlayFilter = null;
     this.hierarchy = null;
   }

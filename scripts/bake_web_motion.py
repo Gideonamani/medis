@@ -72,6 +72,19 @@ class Bake:
             nodes[index].setdefault("extras", {})["cad_part_id"] = name
         self.doc["animations"] = []
 
+    @classmethod
+    def for_existing_document(cls, doc, binary, parts):
+        """Append helpers/clips to an already flattened bake without resetting animations."""
+        self = cls.__new__(cls)
+        self.doc, self.binary, self.parts = doc, binary, parts
+        self.scene = doc["scenes"][doc.get("scene", 0)]
+        self.names = {node["name"]: i for i, node in enumerate(doc["nodes"])
+                      if "mesh" in node and not node.get("extras", {}).get("motion_helper")}
+        if set(self.names) != {part["id"] for part in parts} or len(self.names) != len(parts):
+            raise ValueError("Existing bake parts must match the flattened physical nodes")
+        self.accessors, self.motions = {}, []
+        return self
+
     def transform(self, index, field, default):
         return self.doc["nodes"][index].get(field, default)
 
@@ -117,7 +130,7 @@ class Bake:
             rows = tuple(floats[i:i + width] for i in range(0, len(floats), width))
             columns = tuple(zip(*rows))
             accessor = {"bufferView": len(views) - 1, "count": len(rows), "componentType": 5126,
-                        "type": {1: "SCALAR", 3: "VEC3", 4: "VEC4"}[width],
+                        "type": {1: "SCALAR", 2: "VEC2", 3: "VEC3", 4: "VEC4"}[width],
                         "min": list(map(min, columns)), "max": list(map(max, columns))}
             self.accessors[key] = len(accessors)
             accessors.append(accessor)
@@ -236,6 +249,7 @@ class Bake:
 
     def explode(self):
         from core.explode_solver import ExplodeRule, solve_exploded_view
+        from core.system_membership import normalize_solver_layers
 
         forward = ("crankshaft_forging", "prop_bushing_", "72566_")
         boxes = {part["id"]: self.bbox(part["id"]) for part in self.parts}
@@ -264,6 +278,7 @@ class Bake:
             else:
                 rules.append(ExplodeRule(name, tier=2, axis=(0, 1, 0), gap=0.025, group_key=f"t2_misc_{group}"))
 
+        self.teardown_layers = normalize_solver_layers({rule.part_id: rule.tier for rule in rules})
         sol = solve_exploded_view(boxes, rules, duration=5.0, samples_per_tier=6)
         tier_labels = {
             1: ("Plumbing & harness", "Exterior exhaust, induction, and ignition leads clear first."),
@@ -400,7 +415,10 @@ def main():
             if report["budget_violations"]:
                 parser.error("Web optimizer checks failed: " + "; ".join(report["budget_violations"]))
             binary = Path(report["glb_path"]).read_bytes()
-    write_export(model, binary, contract, args.out)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from core.system_membership import enrich_contract
+
+    write_export(model, binary, enrich_contract(contract, teardown_layers=bake.teardown_layers), args.out)
 
 
 if __name__ == "__main__":

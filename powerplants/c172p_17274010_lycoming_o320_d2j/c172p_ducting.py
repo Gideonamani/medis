@@ -190,26 +190,27 @@ def fresh_collar_len(pitch_deg: float = 0.0) -> float:
     return max(FRESH_COLLAR_LEN, DU["scat_insertion"].value + r_scat * math.tan(a) + 4.0 / math.cos(a))
 
 
-@memo
-def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
-    """Build S2282-2 cold ram-air hose, S1053K20T carb-heat duct, and Fig. 74 cabin-heat SCAT ducts."""
-    parts: list[bd.Solid] = []
-    wall = DU["scat_wall"].value
-
-    # 1. Cold Ram-Air Transition Hose (S2282-2, Fig. 68C-68) from filter pan to carb airbox cold collar
+def _cold_hose_collars() -> tuple[bd.Vector, bd.Vector, bd.Vector, bd.Vector]:
+    """Filter-pan outlet and airbox cold collar for the S2282-2 hose: (filter point, its outward axis, collar point,
+    its outward axis), world mm."""
     filter_pose = H.filter_pose()
-    f_loc, f_dir, f_dia = IND.filter_outlet()
+    f_loc, f_dir, _ = IND.filter_outlet()
     f_world = (filter_pose * bd.Location(tuple(f_loc))).position
     f_tip = (filter_pose * bd.Location(tuple(f_loc + f_dir))).position
     f_n = (f_tip - f_world).normalized()
 
     carb_pt, _ = d2j_eng.carb_inlet()
     airbox_pose = bd.Pos(*carb_pt)
-    c_loc, c_dir, c_dia = IND.airbox_ports()["cold"]
+    c_loc, c_dir, _ = IND.airbox_ports()["cold"]
     c_world = (airbox_pose * bd.Location(tuple(c_loc))).position
     c_n = bd.Vector(*c_dir).normalized()
+    return f_world, f_n, c_world, c_n
 
-    cold_od = DU["cold_hose_od"].value  # 80.4 mm: 76.4 mm ID sleeved over both 76 mm necks
+
+def cold_air_hose_path() -> bd.Wire:
+    """Centreline of the S2282-2 cold ram-air hose, filter pan to airbox, world mm: the hose's sweep path and the
+    induction air cue's."""
+    f_world, f_n, c_world, c_n = _cold_hose_collars()
     sleeve_pan, sleeve_airbox = 13.0, 18.0
     # One straight run between two wide bends (R ~1.2 D). The run passes ~40 mm to starboard of the
     # centreline, under the 0555307-1 forward centre adapter and the 0555259-14 LH front baffle and
@@ -221,7 +222,55 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
         c_world + c_n * 38.0,
         c_world - c_n * sleeve_airbox,
     ]
-    cold_wire = _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
+    return _filleted_wire(cold_pts, bend_r=103.0, straight_ends=20.0)
+
+
+def carb_heat_scat_path() -> bd.Wire:
+    """Centreline of the S1053K20T carb-heat SCAT duct (No. 3 riser shroud -> airbox hot collar), world mm."""
+    _, s_world, s_dir = riser_3_shroud_pose()
+    airbox_pose = bd.Pos(*d2j_eng.carb_inlet()[0])
+    h_loc, h_dir, _ = IND.airbox_ports()["heat"]
+    h_world = (airbox_pose * bd.Location(tuple(h_loc))).position
+    h_n = bd.Vector(*h_dir).normalized()
+    p0_ch = s_world + s_dir * 2.0
+    p1_ch = h_world + h_n * 2.0
+    ch_pts = bent_duct_points(p0_ch, s_dir, p1_ch, h_n, EXR.CARB_HEAT_SCAT_CORNERS, lead=EXR.CARB_HEAT_LEAD)
+    return _filleted_wire(ch_pts, bend_r=EXR.CARB_HEAT_BEND_R)
+
+
+def cabin_fresh_scat_path() -> bd.Wire:
+    """Centreline of the S1053K20T18.50 cabin fresh-air SCAT duct (rear baffle collar -> muffler shroud), world mm."""
+    shroud_ports = muffler_shroud_ports()
+    fr_world, fr_dir, _ = shroud_ports["fresh_inlet"]
+    insertion = DU["scat_insertion"].value
+    bf_tip, bf_dir = fresh_takeoff_datum()
+    fr_pts = bent_duct_points(bf_tip, bf_dir, fr_world, fr_dir, ROUTES.FRESH_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
+                              a_over=insertion, b_over=insertion)
+    return _filleted_wire(fr_pts, bend_r=ROUTES.DUCT_BEND_R["fresh"])
+
+
+def cabin_hot_scat_path() -> bd.Wire:
+    """Centreline of the S1053K24T27.00 cabin hot-air SCAT duct (muffler shroud -> firewall valve box), world mm."""
+    shroud_ports = muffler_shroud_ports()
+    hot_world, hot_dir, _ = shroud_ports["hot_outlet"]
+    vb_world, vb_dir = _valve_box_inlet_datum()
+    hot_dir = hot_dir.normalized()
+    insertion = DU["scat_insertion"].value
+    hot_pts = bent_duct_points(hot_world, hot_dir, vb_world, vb_dir, ROUTES.HOT_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
+                               a_over=insertion, b_over=insertion)
+    return _filleted_wire(hot_pts, bend_r=ROUTES.DUCT_BEND_R["hot"])
+
+
+@memo
+def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
+    """Build S2282-2 cold ram-air hose, S1053K20T carb-heat duct, and Fig. 74 cabin-heat SCAT ducts."""
+    parts: list[bd.Solid] = []
+    wall = DU["scat_wall"].value
+
+    # 1. Cold Ram-Air Transition Hose (S2282-2, Fig. 68C-68) from filter pan to carb airbox cold collar
+    f_world, f_n, c_world, c_n = _cold_hose_collars()
+    cold_od = DU["cold_hose_od"].value  # 80.4 mm: 76.4 mm ID sleeved over both 76 mm necks
+    cold_wire = cold_air_hose_path()
     parts.append(tube_sweep("S2282-2_Cold_Ram_Air_Hose", cold_wire, cold_od, wall, COLD_HOSE_BLACK))
     # Square S1891-48 clamps over each sleeved neck.
     parts.append(_clamp_band("S1891-48_Cold_Hose_Clamp_Filter", f_world, -f_n, cold_od))
@@ -229,7 +278,8 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
 
     # 2. Carburetor Heat Flexible Duct (S1053K20T, Fig. 68C-52) from 0554006-1 No. 3 shroud to airbox hot collar
     _, s_world, s_dir = riser_3_shroud_pose()
-    h_loc, h_dir, h_dia = IND.airbox_ports()["heat"]
+    airbox_pose = bd.Pos(*d2j_eng.carb_inlet()[0])
+    h_loc, h_dir, _ = IND.airbox_ports()["heat"]
     h_world = (airbox_pose * bd.Location(tuple(h_loc))).position
     h_n = bd.Vector(*h_dir).normalized()
 
@@ -237,8 +287,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     p0_ch = s_world + s_dir * 2.0
     p1_ch = h_world + h_n * 2.0
     # Routed with the passage router from the jacket pickup on riser 3 to the airbox hot collar (#71 study).
-    ch_pts = bent_duct_points(p0_ch, s_dir, p1_ch, h_n, EXR.CARB_HEAT_SCAT_CORNERS, lead=EXR.CARB_HEAT_LEAD)
-    parts.append(_bent_duct("S1053K20T_Carb_Heat_SCAT_Duct", ch_pts, EXR.CARB_HEAT_BEND_R, ch_od, wall, SCAT_ORANGE))
+    parts.append(tube_sweep("S1053K20T_Carb_Heat_SCAT_Duct", carb_heat_scat_path(), ch_od, wall, SCAT_ORANGE))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Shroud", p0_ch, s_dir, ch_od))
     parts.append(_clamp_band("S1891-48_Carb_Heat_Clamp_Airbox", p1_ch, h_n, ch_od))
 
@@ -273,9 +322,7 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     flange = single_solid(flange, "0555309 collar flange")
     baf_collar = single_solid(C.fuse_all([baf_collar, flange]).cut(bore_cut), "0555309_Cabin_Heat_Baffle_Collar")
     parts.append(styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL))
-    fr_pts = bent_duct_points(bf_tip, bf_dir, fr_world, fr_dir, ROUTES.FRESH_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
-                              a_over=insertion, b_over=insertion)
-    parts.append(_bent_duct("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", fr_pts, ROUTES.DUCT_BEND_R["fresh"], fr_od, wall, SCAT_ORANGE))
+    parts.append(tube_sweep("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", cabin_fresh_scat_path(), fr_od, wall, SCAT_ORANGE))
     # Clamp bands (4-13 mm along the axis from the point given) sit over the middle of each overlap.
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", bf_tip - bf_dir * (insertion / 2.0 + 8.5), bf_dir, fr_od))
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Shroud", fr_world - fr_dir * (insertion / 2.0 + 8.5), fr_dir, fr_od))
@@ -287,15 +334,12 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     hot_od = hot_id + 2.0 * wall  # 80.2 mm
     vb_world, vb_dir = _valve_box_inlet_datum()
     hot_dir = hot_dir.normalized()
-    insertion = DU["scat_insertion"].value
-    hot_pts = bent_duct_points(hot_world, hot_dir, vb_world, vb_dir, ROUTES.HOT_AIR_SCAT_CORNERS, lead=ROUTES.SPIGOT_LEAD,
-                               a_over=insertion, b_over=insertion)
-    hot_duct = _bent_duct("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", hot_pts, ROUTES.DUCT_BEND_R["hot"], hot_od, wall, SCAT_ORANGE)
+    spine = cabin_hot_scat_path()
+    hot_duct = tube_sweep("S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", spine, hot_od, wall, SCAT_ORANGE)
     parts.append(hot_duct)
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_Shroud", hot_world - hot_dir * (insertion / 2.0 + 8.5), hot_dir, hot_od))
     parts.append(_clamp_band("S1891-48_Cabin_Hot_Clamp_ValveBox", vb_world - vb_dir * (insertion / 2.0 + 8.5), vb_dir, hot_od))
     # Mid-span cushioned support clamp (MS21919DG48 / Fig. 68C-42) at the middle of the duct
-    spine = _filleted_wire(hot_pts, bend_r=ROUTES.DUCT_BEND_R["hot"])
     mid_c, run = spine @ 0.5, (spine % 0.5).normalized()
     mid_clamp = round_tube(mid_c - run * 6.0, mid_c + run * 6.0, hot_od + 5.2, 1.8)
     parts.append(styled(single_solid(mid_clamp, "MS21919DG48_Cabin_Hot_Mid_Clamp"), "MS21919DG48_Cabin_Hot_Mid_Clamp", CUSHION_BLACK))

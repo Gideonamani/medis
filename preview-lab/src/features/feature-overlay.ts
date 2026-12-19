@@ -53,7 +53,8 @@ export class FeatureOverlay {
   private readonly sides = new Map<string, LabelSide>();
   private readonly spots = new Map<string, string>();
   private state: OverlayState | null = null;
-  private drawn = '';
+  /** The drawing now in the layer. `null` means unknown: the next `update` must draw, even if it draws nothing. */
+  private drawn: string | null = '';
 
   /** Puts its layer into `stage`, above the canvas and below the floating controls. */
   constructor(stage: HTMLElement, before: Element | null, view: OverlayView) {
@@ -101,7 +102,7 @@ export class FeatureOverlay {
       chip.setAttribute('aria-pressed', String(feature.id === state!.activeId));
     }
     this.root.hidden = !state;
-    this.drawn = '';
+    this.drawn = null;
     return true;
   }
 

@@ -296,3 +296,49 @@
   transition-duration: 0s !important;
   scroll-behavior: auto !important;
 }
+
+.pipeline-activity {
+  border-top: 1px solid var(--border);
+}
+
+.pipeline-activity ul {
+  padding-left: 0;
+}
+
+.pipeline-activity a {
+  display: block;
+  padding: 10px 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.pipeline-activity strong,
+.pipeline-activity a:hover {
+  color: var(--accent-text);
+}
+
+.pipeline-activity small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+}
+
+.pipeline-activity small span {
+  display: inline-block;
+  max-width: 100%;
+  margin: 2px 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+}
+
+/* Where the app header shows Share and Settings, the page header leaves them out. */
+@media (min-width: 821px) and (min-height: 521px) {
+  .quiz-head [data-page-act],
+  .ipc-topbar [data-page-act] {
+    display: none;
+  }
+}

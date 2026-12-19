@@ -7,8 +7,9 @@ import {
   formatClock,
   pickTargets,
   recordRound,
+  questionSecondsForMode,
 } from '../src/arcade/arcade-game.ts';
-import { ARCADE_PARTS } from '../src/arcade/arcade-parts.ts';
+import { ARCADE_PARTS, INTERNAL_ARCADE_PARTS, INTERNALS_MODEL_ID } from '../src/arcade/arcade-parts.ts';
 
 test('a first-try answer scores and builds the streak', () => {
   const round = new ArcadeRound('find', ['a', 'b']);
@@ -88,6 +89,34 @@ test('every part has a complete, unique entry', () => {
     assert.ok(part.hint.endsWith('.'), part.id);
     assert.ok(!part.question.toLowerCase().includes(part.name.toLowerCase()), `${part.id}: the question names the part`);
     assert.ok(!part.match.source.includes('Cowl__'), `${part.id}: asks for a part the games take off`);
+  }
+});
+
+test('internals mode gets a longer clock and an independent best', () => {
+  assert.equal(questionSecondsForMode('find'), 30);
+  assert.equal(questionSecondsForMode('job'), 30);
+  assert.equal(questionSecondsForMode('internals'), 60);
+  let stats = recordRound(EMPTY_STATS, 'internals', 7, '2026-12-19');
+  assert.equal(stats.best.internals, 7);
+  assert.equal(stats.best.find, undefined);
+});
+
+test('the internal catalog has complete unique entries for the standalone engine', () => {
+  assert.equal(INTERNALS_MODEL_ID, 'lycoming-o320-d2j');
+  assert.equal(new Set(INTERNAL_ARCADE_PARTS.map((part) => part.id)).size, INTERNAL_ARCADE_PARTS.length);
+  assert.ok(INTERNAL_ARCADE_PARTS.length >= 15);
+  assert.ok(!INTERNAL_ARCADE_PARTS.some((part) => part.id === 'oil-sump'));
+  assert.ok(INTERNAL_ARCADE_PARTS.some((part) => part.id === 'crank-timing-gear'));
+  for (const part of INTERNAL_ARCADE_PARTS) {
+    assert.ok(part.question.endsWith('?'), part.id);
+    assert.ok(part.job.endsWith('.'), part.id);
+    assert.ok(part.hint.toLowerCase().includes('behind') ||
+      part.hint.toLowerCase().includes('inside') ||
+      part.hint.toLowerCase().includes('under') ||
+      part.hint.toLowerCase().includes('below') ||
+      part.hint.toLowerCase().includes('around') ||
+      part.hint.toLowerCase().includes('beneath') ||
+      part.hint.toLowerCase().includes('rear'), part.id);
   }
 });
 

@@ -18,8 +18,11 @@
 | **Full screen** | `F` key, `Escape` to leave | Views → Full screen | Controls only hide where the browser has no full screen (iPhone) |
 | **Isolate component** | `I` key | Isolate button | Context menu & Inspector Isolate action |
 | **Clear selection** | `Escape` / click empty space | Tap empty space | Close button on Mobile bottom sheet |
+| **Previous / next motion** | ‹ › on the player | ‹ › on the player, or swipe it sideways | Motions list |
+| **Motion stages / one-row player** | Chevron on the player | Chevron, or swipe up / down on the player | — |
+| **Close the top layer** | `Escape` | Phone **Back** button: sheet, list, selection, player, then leaves the viewer | Close buttons |
 
-A tap on empty space does one thing: it clears the selection, else closes the motion picker, else
+A tap on empty space does one thing: it clears the selection, else closes the motions list, else
 hides or shows the controls. An open Parts list or section panel keeps the controls in place.
 The parts-catalogue viewer keeps its own triple tap (back to the print view).
 
@@ -34,6 +37,15 @@ cut has not removed: X-ray and ghosted (isolated) surfaces are seen through, so 
 part is zoomed to. Telling the two apart takes a few rays through the model, one per frame, so the
 page never stops for them. Turning Focus mode off, taking hold of the view, or deselecting ends a
 move on its way.
+
+## Arcade: a tap marks, Submit answer answers
+
+The Arcade games (`src/ui/arcade-play.ts`) differ from the viewer on purpose: a tap there is an
+answer, and a slip of the finger must not be one. A tap on the model only **marks** a part and
+highlights it (with every part that counts as the same answer). Another tap moves the mark, a tap
+on empty space clears it, and **Submit answer** is the only thing that answers. The mark is shown
+and never named, since the name would give the answer away. It is cleared by Skip, Try again and
+the next question; a Hint keeps it. The viewer keeps its one-tap selection.
 
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 

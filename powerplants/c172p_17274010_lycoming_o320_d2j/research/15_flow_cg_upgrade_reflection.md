@@ -1,0 +1,16 @@
+# Design reflection: Flow CG foundation upgrade & helical propeller vortices
+
+## Step and scope
+
+- **Variant / scope**: Shared `SystemFlowBuilder` CG pipeline ([web_system_flows.py](../../../scripts/web_system_flows.py), [bake_web_motion.py](../../../scripts/bake_web_motion.py)), Preview Lab flow-ribbon shader ([scene-manager.ts](../../../preview-lab/src/scene/scene-manager.ts)), and C172P `propeller-drive` visualization.
+- **Question investigated**: Why `full_loop` flow darts visually reversed direction ("boomeranged") near wrap-around, and how to elevate flat geometric flow lines (especially `propeller-drive`) into evocative, physically faithful aerodynamic visuals.
+- **Locators & references**: [web_system_flows.py](../../../scripts/web_system_flows.py), [test_bake_web_motion.py](../../../scripts/test_bake_web_motion.py), [scene-manager.ts](../../../preview-lab/src/scene/scene-manager.ts).
+
+## Capture
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Bracketed `add_stream(full_loop=True)` open-curve wraps with exact `scale=(0,0,0)` keyframes in `<= 0.2 ms` and aligned consecutive quaternions via `_align_quats` | **Measured**: Previously glTF `LINEAR` interpolation slid open-path darts backwards from `curve[-1]` to `curve[0]` over `~0.23 s` while `scale ≈ 0.5 * size` | Never rely on modulo `u = (t/T + phase) % 1` alone for `LINEAR` glTF translation tracks on open curves; always bracket the wrap with zero-scale keyframes and enforce `dot(q_prev, q_cur) >= 0`. | `test_full_loop_open_stream_brackets_wrap_with_zero_scale_and_aligned_quats` in `scripts/test_bake_web_motion.py`. |
+| Replaced 6-sided diamond chevrons with sleek 8-sided swept aerodynamic darts and added `TEXCOORD_0` + optional `COLOR_0` linear RGBA gradients to `_tube_mesh_data` | **Reconstructed / illustrative** (glTF 2.0 compliant, universal fallback without custom shaders) | Emit `TEXCOORD_0` (`v` = arc-length `0..1`) on all flow ribbons so WebGL viewers can animate directional streaks, and use `COLOR_0` gradients for velocity or thermal shifts. | `test_propeller_helical_tip_vortices_and_uv_gradient_ribbons` verifies `TEXCOORD_0` and `COLOR_0` accessors. |
+| Upgraded `c172p_propeller_routes` with twin 1.5-turn helical blade-tip vortices (`_helical_vortex_line`), velocity-gradient slipstream, curved flange torque arcs, and blade-span thrust vectors | **Illustrative aerodynamics** (not CFD); verified in live 1280×800 Preview Lab WebGL with zero console/shader errors | Lead each system visualization with its signature physical phenomenon (e.g. helical tip vortices + streamtube contraction for propellers) rather than uniform straight lines. | Archived live WebGL render in Drive `QA_Renders/2026-12-18 CG Flow Upgrade and Propeller Vortices/`. |
+| Added lightweight `onBeforeCompile` luminous flow-streak shader (`medis-flow-ribbon-v1`) on UV-mapped `motion_helper` ribbons in `SceneManager` synced to `uFlowTime` | **Measured** in Preview Lab WebGL (`180` unit tests passed, `tsc --noEmit && vite build` clean, `0` shader/console errors) | Keep `depthWrite = false` on translucent flow ribbons and sync `uFlowTime` across `selectClip`, `seekAnimation`, `stopAnimation`, and `tick`. | Preview Lab `npm test && npm run build`. |

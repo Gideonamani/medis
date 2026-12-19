@@ -1,9 +1,14 @@
 /** The rules of the Arcade games, with no page or 3D code so they can be tested on their own. */
 
-export type ArcadeMode = 'find' | 'job';
+export type ArcadeMode = 'find' | 'job' | 'internals';
 
 export const ROUND_LENGTH = 10;
 export const QUESTION_SECONDS = 30;
+export const INTERNALS_QUESTION_SECONDS = 60;
+
+export function questionSecondsForMode(mode: ArcadeMode): number {
+  return mode === 'internals' ? INTERNALS_QUESTION_SECONDS : QUESTION_SECONDS;
+}
 
 /** `asking`: waiting for a tap. `correct` / `wrong`: just answered. `shown`: the answer was given away. */
 export type RoundPhase = 'asking' | 'correct' | 'wrong' | 'shown' | 'done';
@@ -95,7 +100,8 @@ export function pickTargets(ids: readonly string[], count: number, random: () =>
 
 export interface ArcadeStats {
   rounds: number;
-  best: Partial<Record<ArcadeMode, number>>;
+  /** Keyed by game: `find`, `job`, `internals`, or `quiz:<bank id>` for a quiz. */
+  best: Partial<Record<string, number>>;
   streakDays: number;
   /** The last day a round was finished, as YYYY-MM-DD in the player's own time. */
   lastDay: string;
@@ -118,7 +124,7 @@ export function currentDayStreak(stats: ArcadeStats, today: string): number {
   return stats.lastDay === today || stats.lastDay === dayBefore(today) ? stats.streakDays : 0;
 }
 
-export function recordRound(stats: ArcadeStats, mode: ArcadeMode, score: number, today: string): ArcadeStats {
+export function recordRound(stats: ArcadeStats, mode: ArcadeMode | `quiz:${string}`, score: number, today: string): ArcadeStats {
   const streak = currentDayStreak(stats, today);
   return {
     rounds: stats.rounds + 1,

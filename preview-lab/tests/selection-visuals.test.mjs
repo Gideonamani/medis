@@ -127,3 +127,59 @@ test('setLinesPalette while in solid or xray mode preserves active non-line-art 
   visuals.setVisualizationMode('lines');
   assert.equal(meshes[1].material.color.getHex(), DARK_LINES_PALETTE.fill);
 });
+
+
+test('Explorer makes primary and secondary matches solid independently of selection, ghosts context, and filters hardware/seals', () => {
+  const paint = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.45 });
+  const parts = new Map(['primary', 'shared', 'context', 'bolt', 'seal', 'cover'].map(id => [id, {
+    id, role: { bolt: 'hardware', seal: 'seal', cover: 'blanking_cover' }[id],
+    meshes: [new THREE.Mesh(new THREE.BoxGeometry(), paint)],
+  }]));
+  const mesh = id => parts.get(id).meshes[0];
+  const visuals = new SelectionVisualManager();
+  visuals.attachHierarchy({ parts });
+  visuals.setVisibilityState({ hidden: new Set(['cover']), translucent: new Set(['shared']), isolated: null });
+  visuals.setExplorerState({ systemPartIds: ['primary', 'shared', 'bolt', 'seal'], peeledPartIds: [], hideHardware: true });
+  for (const id of ['primary', 'shared']) {
+    assert.equal(mesh(id).material.opacity, 1);
+    assert.equal(mesh(id).material.transparent, false);
+  }
+  assert.equal(mesh('context').material.opacity, 0.16);
+  assert.equal(mesh('context').material.depthWrite, false);
+  assert.equal(mesh('bolt').visible, false);
+  assert.equal(mesh('seal').visible, false);
+  assert.equal(mesh('cover').visible, false);
+  visuals.setSelection(['context']);
+  assert.equal(mesh('context').material.opacity, 0.16);
+  visuals.setSelection([]);
+  visuals.setExplorerState({ systemPartIds: null, peeledPartIds: ['primary', 'bolt'], hideHardware: false });
+  assert.equal(mesh('primary').visible, false);
+  assert.equal(mesh('bolt').visible, false);
+  assert.equal(mesh('seal').visible, true);
+  assert.equal(mesh('cover').visible, false);
+  assert.equal(mesh('context').material, paint);
+  visuals.setExplorerState({ systemPartIds: null, peeledPartIds: [], hideHardware: false });
+  assert.equal(mesh('primary').visible, true);
+  assert.equal(mesh('bolt').visible, true);
+  assert.equal(mesh('cover').visible, false);
+  assert.notEqual(mesh('shared').material, paint); // manual translucency still active
+  visuals.setVisibilityState({ hidden: new Set(), translucent: new Set(), isolated: new Set(['primary']) });
+  visuals.setExplorerState({ systemPartIds: ['shared'], peeledPartIds: [], hideHardware: false });
+  assert.equal(mesh('shared').visible, false); // manual isolate remains authoritative
+  visuals.dispose();
+  for (const { meshes } of parts.values()) assert.equal(meshes[0].material, paint);
+});
+
+test('it says when see-through surfaces come onto the screen and when they leave', () => {
+  const { visuals } = model();
+  const said = [];
+  visuals.onSeeThrough = (on) => said.push(on);
+  const state = (translucent) => ({ hidden: new Set(), translucent: new Set(translucent), isolated: null });
+  visuals.setVisibilityState(state([]));
+  visuals.setVisibilityState(state(['p1']));
+  visuals.setVisibilityState(state(['p1']));
+  visuals.setVisibilityState(state([]));
+  visuals.setVisualizationMode('xray');
+  visuals.setVisualizationMode('solid');
+  assert.deepEqual(said, [true, false, true, false]);
+});

@@ -28,7 +28,7 @@ This branch starts from PR #3 (`rebuild/core-castings`): the crankshaft (75012) 
 
 - **Lobes**: six, in the Lycoming shared-intake layout, centred on the tappet stations `CYLINDERS[n].x ± 30.5` (PR #3's horizontal tappet tunnels). Base circle 14.5 mm, lift 8 mm. The nose reaches +136.8, under the cam-gallery roof at +138. Lobes turn at ½ crank speed, in the crank's direction.
 - **Tappets**: eight flat-face hydraulic tappets, Ø0.7173 in body in the Ø0.7193 in bore (SSP-1776-5 Ref 511). They slide along ±Y on the tunnel axes and ride the lobe profile with 0.4 mm lash.
-- **Gear train**: 9 DP, the same rack as PR #3's crank gear.
+- **Gear train**: 9 DP, the same rack as PR #3's crank gear. *Superseded by issue #230: the tooth counts are now 13T / 26T / 26T at 8 DP, from Lycoming 60294-7 Figs. 2-6 and 2-10 (see 02_camshaft_and_rear_gears.md §5). The table below records the first rebuild.*
 
   | Gear | Teeth | Mounting | X span (mm) |
   | --- | --- | --- | --- |

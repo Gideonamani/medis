@@ -1,6 +1,8 @@
 /**
- * One Arcade round: the engine with its cowling off, a question, and a tap on the model as the
- * answer. The rules live in `arcade/arcade-game.ts`; this draws them.
+ * One Arcade round: the engine with its cowling off, a question, and a tap on the model to mark
+ * the answer. A tap only marks a part: **Submit answer** hands it in, so a slip of the finger is
+ * never an answer. A double tap hides a part, as in Explore, and on empty space brings the last
+ * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import * as THREE from 'three';
 import {
@@ -10,14 +12,23 @@ import {
   formatClock,
   pickTargets,
   QUESTION_SECONDS,
+  questionSecondsForMode,
   recordRound,
   ROUND_LENGTH,
   type ArcadeMode,
 } from '../arcade/arcade-game.ts';
-import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS, type ArcadePart } from '../arcade/arcade-parts.ts';
+import {
+  ARCADE_HIDDEN,
+  ARCADE_MODEL_ID,
+  ARCADE_PARTS,
+  INTERNALS_MODEL_ID,
+  INTERNAL_ARCADE_PARTS,
+  type ArcadePart,
+} from '../arcade/arcade-parts.ts';
 import { loadStats, saveStats, timedRounds } from '../arcade/arcade-store.ts';
 import { disposeObject3D, ModelAssetLoader } from '../assets/model-loader.ts';
-import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
+import { VisibilityHistory } from '../history/visibility-history.ts';
+import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
@@ -26,9 +37,11 @@ import type { EngineeringHierarchy } from '../types/viewer.ts';
 import { ARCADE_GAMES } from './arcade-view.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { shortName } from './model-text.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
+import { showToast } from './toast.ts';
 
 export interface ArcadePlayOptions {
   host: HTMLElement;
@@ -64,8 +77,18 @@ export class ArcadePlay {
   private elapsed = 0;
   private lastTick = 0;
   private timer: number | null = null;
+  /** The answer handed in, and the part it was, for what is shown once the round has judged it. */
   private tapped: string | null = null;
   private tappedPartId: string | null = null;
+  /**
+   * The part a tap has marked, waiting for Submit answer. `answer` is the game answer it belongs to,
+   * or null for a part that is not one. Another tap moves the mark, and empty space clears it.
+   */
+  private marked: { partId: string; answer: string | null } | null = null;
+  /** The mark before the latest tap, so the first tap of a double tap can be taken back. */
+  private markBeforeTap: { partId: string; answer: string | null } | null = null;
+  /** Parts hidden with a double tap, with the same history as Explore's. They all come back for each question. */
+  private readonly hidden = new VisibilityHistory();
   /** The camera was moved to a part and should go back for the next question. */
   private focused = false;
   /** Where the whole engine is, for framing it and for moving in on a part. */
@@ -85,7 +108,8 @@ export class ArcadePlay {
 
   constructor(options: ArcadePlayOptions) {
     this.options = options;
-    this.entry = options.registry.models.find((model) => model.id === ARCADE_MODEL_ID) ?? options.registry.models[0];
+    const modelId = options.mode === 'internals' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
+    this.entry = options.registry.models.find((model) => model.id === modelId) ?? options.registry.models[0];
   }
 
   async mount(): Promise<void> {
@@ -95,6 +119,7 @@ export class ArcadePlay {
         <header class="page-header quiz-head">
           <a class="icon-link" href="#/arcade" aria-label="Back to Arcade">${icons.arrowLeft(24)}</a>
           <span class="page-header-title">${title}</span>
+          ${pageHeaderActions()}
         </header>
         <div class="quiz-top"></div>
         <div class="quiz-stage">
@@ -106,13 +131,15 @@ export class ArcadePlay {
       </div>
     `;
     this.options.host.prepend(this.options.header);
+    wirePageHeaderActions(this.options.host);
     this.options.host.querySelector('.quiz')!.addEventListener('click', (event) => this.handleClick(event));
     window.addEventListener(THEME_EVENT, this.themeHandler);
 
     this.sceneManager = new SceneManager({ container: this.el('.quiz-canvas') });
     this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (point) => this.handleTap(point.clientX, point.clientY, point.pointerType === 'touch' ? 14 : 5),
-    }).dispose;
+      onDoubleTap: (point) => this.handleDoubleTap(point.clientX, point.clientY),
+    }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
 
     await this.load();
   }
@@ -156,14 +183,16 @@ export class ArcadePlay {
       if (this.disposed || !this.sceneManager) return;
 
       const root = bundle.gltf.scene;
-      // Take the cowling off before framing, so the engine fills the view.
-      const covers: THREE.Object3D[] = [];
-      root.traverse((object) => {
-        if (ARCADE_HIDDEN.test(object.name)) covers.push(object);
-      });
-      for (const cover of covers) {
-        cover.removeFromParent();
-        disposeObject3D(cover);
+      if (this.options.mode !== 'internals') {
+        // Take the cowling off before framing, so the engine fills the view.
+        const covers: THREE.Object3D[] = [];
+        root.traverse((object) => {
+          if (ARCADE_HIDDEN.test(object.name)) covers.push(object);
+        });
+        for (const cover of covers) {
+          cover.removeFromParent();
+          disposeObject3D(cover);
+        }
       }
 
       this.hierarchy = buildEngineeringHierarchy(root, bundle.contract);
@@ -219,12 +248,13 @@ export class ArcadePlay {
   private findTargets(root: THREE.Object3D): void {
     this.targets.clear();
     this.targetByPart.clear();
+    const catalog = this.options.mode === 'internals' ? INTERNAL_ARCADE_PARTS : ARCADE_PARTS;
     for (const modelPart of this.hierarchy!.parts.values()) {
       let object: THREE.Object3D | null = modelPart.meshes[0];
       let match: ArcadePart | undefined;
       while (object && object !== root && !match) {
         const name: string = object.name;
-        match = ARCADE_PARTS.find((part) => part.match.test(name));
+        match = catalog.find((part) => part.match.test(name));
         object = object.parent;
       }
       if (!match) continue;
@@ -273,10 +303,12 @@ export class ArcadePlay {
   }
 
   private startQuestion(): void {
-    this.remaining = QUESTION_SECONDS;
+    this.remaining = questionSecondsForMode(this.options.mode);
     this.tapped = null;
+    this.marked = null;
     this.hintShown = false;
     this.timedOut = false;
+    this.showAllParts();
     this.render();
     this.resetView();
   }
@@ -293,6 +325,7 @@ export class ArcadePlay {
     if (this.remaining <= 0) {
       this.remaining = 0;
       this.timedOut = true;
+      this.marked = null;
       this.round.reveal();
       this.render();
       return;
@@ -302,8 +335,9 @@ export class ArcadePlay {
   }
 
   /**
+   * A tap marks the part, or clears the mark on empty space; Submit answer is what answers.
    * `slack` forgives a near miss: thin lines and small fittings are hard to hit with a fingertip,
-   * so a tap counts if the answer is that close to it.
+   * so a tap counts if the answer is that close to it. The highlight shows what would be handed in.
    */
   private handleTap(x: number, y: number, slack: number): void {
     if (!this.round || this.round.phase !== 'asking' || this.reviewing || !this.hierarchy) return;
@@ -312,17 +346,74 @@ export class ArcadePlay {
       const partId = (mesh && this.hierarchy!.meshToPartId.get(mesh)) || null;
       return { partId, answer: (partId && this.targetByPart.get(partId)) || null };
     };
+    this.markBeforeTap = this.marked;
     let hit = answerAt(0, 0);
     for (let turn = 0; turn < 8 && hit.answer !== this.round.target; turn += 1) {
       const angle = (turn * Math.PI) / 4;
       const near = answerAt(Math.cos(angle) * slack, Math.sin(angle) * slack);
       if (near.answer === this.round.target) hit = near;
     }
-    // A tap on empty space is not an answer.
-    if (!hit.partId) return;
-    this.tapped = hit.answer;
-    this.tappedPartId = hit.partId;
+    // A tap on empty space is not an answer: it only takes the mark away.
+    if (!hit.partId) {
+      if (this.marked) {
+        this.marked = null;
+        this.render();
+      }
+      return;
+    }
+    this.marked = { partId: hit.partId, answer: hit.answer };
     this.keyboard = false;
+    this.render();
+  }
+
+  /**
+   * Double tap: hides the part under the finger, or on empty space brings back the last one hidden.
+   * The first tap has already moved the mark, so it goes back to where it was unless that part is now
+   * hidden. Only while a question waits, so an answer on show is never hidden.
+   */
+  private handleDoubleTap(x: number, y: number): void {
+    if (!this.round || this.round.phase !== 'asking' || this.reviewing || !this.hierarchy) return;
+    const mesh = this.sceneManager?.pickMeshAt(x, y);
+    const partId = (mesh && this.hierarchy.meshToPartId.get(mesh)) || null;
+    if (partId) {
+      this.hidden.hide([partId], `Hide ${partId}`);
+    } else if (this.hidden.restoreLastHidden()) {
+      // Never named: the part could be the answer.
+      showToast('Part brought back');
+    }
+    const before = this.markBeforeTap;
+    this.marked = before && !this.hidden.hiddenIds.has(before.partId) ? before : null;
+    this.markBeforeTap = null;
+    this.syncHidden();
+    this.render();
+  }
+
+  /** Brings back every part hidden with a double tap. */
+  private showAllParts(): void {
+    if (this.hidden.hiddenCount === 0) return;
+    this.hidden.reset();
+    this.syncHidden();
+  }
+
+  private syncHidden(): void {
+    this.visuals.setVisibilityState({ hidden: this.hidden.hiddenIds, translucent: new Set(), isolated: null });
+    this.sceneManager?.requestRender();
+  }
+
+  /** Restores all manually peeled parts without changing the round verdict. */
+  private restoreAllParts(): void {
+    if (this.round?.phase !== 'asking' || this.hidden.hiddenCount === 0) return;
+    this.hidden.restoreAll();
+    this.syncHidden();
+  }
+
+  /** Hands in the marked part as the answer. */
+  private submit(): void {
+    const mark = this.marked;
+    if (!mark || !this.round || this.round.phase !== 'asking') return;
+    this.marked = null;
+    this.tapped = mark.answer;
+    this.tappedPartId = mark.partId;
     this.round.guess(this.tapped);
     this.render();
   }
@@ -336,15 +427,21 @@ export class ArcadePlay {
     if (action === 'hint') {
       this.hintShown = true;
       this.render();
+    } else if (action === 'submit') {
+      this.submit();
     } else if (action === 'skip') {
       this.round.skip();
       this.startQuestion();
     } else if (action === 'retry') {
       this.round.retry();
       this.tapped = null;
+      this.marked = null;
       this.render();
     } else if (action === 'show') {
       this.round.reveal();
+      this.render();
+    } else if (action === 'restore') {
+      this.restoreAllParts();
       this.render();
     } else if (action === 'next') {
       this.round.next();
@@ -361,13 +458,18 @@ export class ArcadePlay {
     }
   }
 
-  /** Highlights parts; `reveal` also turns the rest into a faint outline and moves the camera to them. */
+  /**
+   * Highlights parts; `reveal` ghosts every non-target mesh, including outer housings around
+   * internals, and moves the camera to the answer.
+   */
   private highlight(partIds: string[], reveal: boolean): void {
     if (!this.hierarchy) return;
     const chosen = new Set(partIds);
     this.visuals.setSelection(chosen);
     // Selecting again restores every part's own material, so only a reveal needs to replace any.
     if (reveal) {
+      // A part hidden earlier could be the answer, or what shows where it sits.
+      this.showAllParts();
       this.ghost.color.copy(themeColor('text-muted', 0x8fa8ae));
       // Faint outlines disappear sooner against the light theme.
       this.ghost.opacity = isDarkTheme() ? 0.035 : 0.07;
@@ -415,7 +517,9 @@ export class ArcadePlay {
         <div style="width:${(number / total) * 100}%"></div>
       </div>
       <h1 class="quiz-question">${escapeHtml(
-        this.options.mode === 'find' ? `Find the ${target.part.name.toLowerCase()}` : target.part.question
+        this.options.mode === 'find' || this.options.mode === 'internals'
+          ? `Find the ${target.part.name.toLowerCase()}`
+          : target.part.question
       )}</h1>`;
 
     const answer = `
@@ -426,15 +530,29 @@ export class ArcadePlay {
     panel.classList.toggle('is-answered', round.phase !== 'asking');
 
     if (round.phase === 'asking') {
+      const mark = this.marked;
+      // The mark is shown, never named: naming it would give the answer away.
+      const note =
+        this.hintShown
+          ? `Hint: ${escapeHtml(target.part.hint)}`
+          : mark
+            ? 'Marked. Submit it, or tap another part. Double-tap a part to hide it.'
+            : this.hidden.hiddenCount > 0
+              ? 'Tap a part to mark it. Double-tap empty space to bring back a hidden part.'
+              : this.options.mode === 'internals' && round.index === 0
+                ? 'Double-tap outer parts to hide them and reach inside.'
+                : 'Tap a part to mark it, double-tap to hide it. Drag to turn the model.';
       panel.innerHTML = `
-        <p class="quiz-note" role="status">${
-          this.hintShown ? `Hint: ${escapeHtml(target.part.hint)}` : 'Tap the part on the model. Drag to turn it.'
-        }</p>
+        <p class="quiz-note" role="status">${note}</p>
+        <button class="button-primary" data-do="submit" ${mark ? '' : 'disabled'}>Submit answer</button>
         <div class="quiz-pair">
           <button class="button-outline" data-do="hint" ${this.hintShown ? 'disabled' : ''}>Hint</button>
           <button class="button-outline" data-do="skip">Skip</button>
-        </div>`;
-      this.highlight([], false);
+        </div>
+        ${this.options.mode === 'internals' && this.hidden.hiddenCount > 0
+          ? '<button class="text-button" data-do="restore">Restore all</button>'
+          : ''}`;
+      this.highlight(mark ? (mark.answer ? this.targets.get(mark.answer)!.partIds : [mark.partId]) : [], false);
     } else if (round.phase === 'correct') {
       panel.innerHTML = `
         <h2 class="quiz-verdict is-right">${icons.check(22)}Correct</h2>

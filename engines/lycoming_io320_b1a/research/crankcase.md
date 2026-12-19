@@ -54,7 +54,7 @@ World frame: `+X` Forward, `+Y` Left/Port (`Cyls #2 & #4`), `-Y` Right/Starboard
 | Right-rear oil pressure relief valve boss | `X = -455, Y = -108..-132, Z = +90`, `Ø44` OD, `Ø28` bore | `measured` | `01_right`, `PC-O-320-B1A` Fig 3 items 1–4 |
 | Right-rear angled oil filler / dipstick boss | `X = -460, Y = -105..-135, Z = -68`, tilted `35°` up-out, `Ø44` OD, `Ø26` bore | `measured` | `01_right`, `PC-303` Fig 2 p.1-3 (`77526` tube) |
 | Rear accessory face (`X = -506.0`) | Shallow gable roof peaking `Z = +174`, `4×` integrated No. 2 dynafocal (`18°` cant) corner rings @ `(Y = ±148, Z = +128.5)` & `(Y = ±145, Z = -116.2)` (`Ø58` OD / `Ø28` bore), concave waist `|Y| = 148 → 136`, inverted-U rear bottom lip (`Z = -139` center / `-148` feet) | `measured` | `04_rear`, `kitplanes_case_split.jpg`, `PC-O-320-B1A` Fig 2 Bottom |
-| Rear asymmetric diagonal machined plateau | Unites Rear Main (`0, 0`), Upper-Left Idler (`+44.12, +43.69`, `75072`), Lower-Right Idler (`-53.77, -31.04`, `74996`) with organic scalloped perimeter; plus `1` Left + `2` Right upper oil plugs (`1102`) & `2` diagonal alignment dowels (`STD-514`) | `measured` | `04_rear`, `kitplanes_case_split.jpg`, `interfaces.py` 9-DP gear solve |
+| Rear asymmetric diagonal machined plateau | Unites Rear Main (`0, 0`), Upper-Left Idler (`+43.45, +44.11`, `75072`), Lower-Right Idler (`-53.62, -30.96`, `74996`) with organic scalloped perimeter; plus `1` Left + `2` Right upper oil plugs (`1102`) & `2` diagonal alignment dowels (`STD-514`) | `measured` | `04_rear`, `kitplanes_case_split.jpg`, `interfaces.py` 8-DP gear solve (13/26/26, issue #230) |
 
 ---
 

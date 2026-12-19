@@ -135,6 +135,37 @@ def _build_crankcase_breather() -> list[bd.Solid]:
     return parts
 
 
+def fuel_hose_ends() -> tuple[bd.Vector, bd.Vector]:
+    """S2495-8-0184 hose ends, world mm: strainer outlet nut and MA-4SPA fuel inlet nut."""
+    yc = PL["strainer_center_y"].value
+    xc = FIREWALL_FWD_X + 44.0
+    z_top_mid = PL["strainer_center_z"].value + 34.0
+    x_out = xc + 27.5
+    # MA-4SPA fuel inlet fitting sits at X=(-457,-435), Y=(-56,-34), Z=(-349.2,-327.2) relative to carb inlet (-405,0,-386.2)
+    carb_pt, _ = d2j_eng.carb_inlet()
+    p_carb_fuel = bd.Vector(carb_pt.X - 53.5, -45.0, carb_pt.Z + 48.0)  # (-458.5, -45.0, -338.2)
+    p_str_fuel = bd.Vector(x_out + 19.5, yc, z_top_mid)                  # (-699.5, -118.0, -318.0)
+    return p_str_fuel, p_carb_fuel
+
+
+def fuel_hose_path() -> bd.Wire:
+    """Centreline of the S2495-8-0184 fuel hose, strainer to carburetor, world mm: the hose's sweep path and the
+    fuel-flow cue's."""
+    p_str_fuel, p_carb_fuel = fuel_hose_ends()
+    # 30 mm straight lead-out clears AN818-8 nut; drops to Z=-448 at Y=-165 and rises aft of the airbox
+    # (X=-518) into the MA-4SPA fuel inlet (the muffler is forward under the cylinders, #71)
+    fuel_pts = [
+        p_str_fuel,
+        bd.Vector(-668.0, -118.0, -318.0),
+        bd.Vector(-668.0, -165.0, -448.0),
+        bd.Vector(-526.0, -165.0, -448.0),
+        bd.Vector(-492.0, -110.0, -338.2),
+        bd.Vector(-482.0, -45.0, -338.2),
+        p_carb_fuel,
+    ]
+    return _filleted_wire(fuel_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=22.0)
+
+
 @memo
 def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
     """Build 0756005-8 firewall fuel strainer, 0500118-95 drain, and S2495-8-0184 hose to MA-4SPA."""
@@ -190,24 +221,9 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
     outlet_fit = C.cyl_x(x_out, x_out + 18.0, 14.0, yc, z_top_mid)
     parts.append(styled(single_solid(outlet_fit, "MS20822-8D_Strainer_Outlet_Fitting"), "MS20822-8D_Strainer_Outlet_Fitting", FITTING_BLUE))
 
-    # MA-4SPA fuel inlet fitting sits at X=(-457,-435), Y=(-56,-34), Z=(-349.2,-327.2) relative to carb inlet (-405,0,-386.2)
-    carb_pt, _ = d2j_eng.carb_inlet()
-    p_carb_fuel = bd.Vector(carb_pt.X - 53.5, -45.0, carb_pt.Z + 48.0)  # (-458.5, -45.0, -338.2)
-    p_str_fuel = bd.Vector(x_out + 19.5, yc, z_top_mid)                  # (-699.5, -118.0, -318.0)
-
+    p_str_fuel, p_carb_fuel = fuel_hose_ends()
     hose_od = PL["an8_firesleeve_od"].value
-    # 30 mm straight lead-out clears AN818-8 nut; drops to Z=-448 at Y=-165 and rises aft of the airbox
-    # (X=-518) into the MA-4SPA fuel inlet (the muffler is forward under the cylinders, #71)
-    fuel_pts = [
-        p_str_fuel,
-        bd.Vector(-668.0, -118.0, -318.0),
-        bd.Vector(-668.0, -165.0, -448.0),
-        bd.Vector(-526.0, -165.0, -448.0),
-        bd.Vector(-492.0, -110.0, -338.2),
-        bd.Vector(-482.0, -45.0, -338.2),
-        p_carb_fuel,
-    ]
-    fuel_wire = _filleted_wire(fuel_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=22.0)
+    fuel_wire = fuel_hose_path()
     parts.append(tube_sweep("S2495-8-0184_Fuel_Strainer_to_Carb_Hose", fuel_wire, hose_od, 0.0, FIRESLEEVE_ORANGE))
     parts.append(_an8_nut("AN818-8_Fuel_Hose_Nut_Strainer", p_str_fuel, bd.Vector(1.0, 0.0, 0.0), hose_od))
     parts.append(_an8_nut("AN818-8_Fuel_Hose_Nut_Carb", p_carb_fuel, bd.Vector(-1.0, 0.0, 0.0), hose_od))
@@ -215,12 +231,9 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
     return parts
 
 
-@memo
-def _build_engine_control_cables() -> list[bd.Solid]:
-    """Build throttle, mixture, and carb-heat Bowden control cables (Fig. 68C-42/-44/-61)."""
-    parts: list[bd.Solid] = []
+def control_cable_paths() -> dict[str, bd.Wire]:
+    """Centrelines of throttle, mixture, and carb-heat Bowden control cables (Fig. 68C-42/-44/-61), world mm."""
     x_fw = FIREWALL_FWD_X
-    cab_od = PL["control_cable_od"].value  # 6.5 mm
     carb_pt, _ = d2j_eng.carb_inlet()
 
     # 1. Throttle control cable -> 10-5217_throttle_control_lever (port side of MA-4SPA)
@@ -232,16 +245,6 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         bd.Vector(-476.0, +51.5, -315.2),
         th_end,
     ]
-    parts.append(
-        tube_sweep(
-            "C172P_Throttle_Control_Cable",
-            _filleted_wire(th_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
-            cab_od,
-            0.0,
-            CONTROL_CONDUIT,
-        )
-    )
-
     # 2. Mixture control cable -> 10-5217_mixture_control_lever (runs aft at Z=-402)
     mx_end = bd.Vector(carb_pt.X - 32.0, +35.0, carb_pt.Z + 38.0)  # (-437.0, +35.0, -348.2)
     mx_pts = [
@@ -251,16 +254,6 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         bd.Vector(-476.0, +35.0, -348.2),
         mx_end,
     ]
-    parts.append(
-        tube_sweep(
-            "C172P_Mixture_Control_Cable",
-            _filleted_wire(mx_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
-            cab_od,
-            0.0,
-            CONTROL_CONDUIT,
-        )
-    )
-
     # 3. Carburetor heat control cable -> 0552164-4 carb airbox actuator arm (Y=+186 clears S1775-3 battery vent Y_min=203.9)
     ch_end = bd.Vector(carb_pt.X - 32.0, +62.0, carb_pt.Z - 42.0)  # (-437.0, +62.0, -428.2)
     ch_pts = [
@@ -270,17 +263,24 @@ def _build_engine_control_cables() -> list[bd.Solid]:
         bd.Vector(-476.0, +62.0, -428.2),
         ch_end,
     ]
-    parts.append(
-        tube_sweep(
-            "C172P_Carb_Heat_Control_Cable",
-            _filleted_wire(ch_pts, start_tan=bd.Vector(1.0, 0.0, 0.0), end_tan=bd.Vector(1.0, 0.0, 0.0), bend_r=26.0),
-            cab_od,
-            0.0,
-            CONTROL_CONDUIT,
-        )
-    )
+    fwd = bd.Vector(1.0, 0.0, 0.0)
+    return {
+        "throttle": _filleted_wire(th_pts, start_tan=fwd, end_tan=fwd, bend_r=26.0),
+        "mixture": _filleted_wire(mx_pts, start_tan=fwd, end_tan=fwd, bend_r=26.0),
+        "carb_heat": _filleted_wire(ch_pts, start_tan=fwd, end_tan=fwd, bend_r=26.0),
+    }
 
-    return parts
+
+@memo
+def _build_engine_control_cables() -> list[bd.Solid]:
+    """Build throttle, mixture, and carb-heat Bowden control cables (Fig. 68C-42/-44/-61)."""
+    cab_od = PL["control_cable_od"].value  # 6.5 mm
+    paths = control_cable_paths()
+    return [
+        tube_sweep("C172P_Throttle_Control_Cable", paths["throttle"], cab_od, 0.0, CONTROL_CONDUIT),
+        tube_sweep("C172P_Mixture_Control_Cable", paths["mixture"], cab_od, 0.0, CONTROL_CONDUIT),
+        tube_sweep("C172P_Carb_Heat_Control_Cable", paths["carb_heat"], cab_od, 0.0, CONTROL_CONDUIT),
+    ]
 
 
 def build_c172p_plumbing() -> bd.Compound:

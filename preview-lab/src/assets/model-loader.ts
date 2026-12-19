@@ -45,8 +45,8 @@ async function fetchWithProgress(
   expectedBytes: number,
   signal: AbortSignal,
   onProgress?: (loaded: number, total: number) => void
-): Promise<Uint8Array> {
-  const response = await fetch(url, { signal, cache: 'force-cache' });
+): Promise<Uint8Array<ArrayBuffer>> {
+  const response = await fetch(url, { signal, cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(`Failed to fetch model asset (${response.status} ${response.statusText}): ${url}`);
   }
@@ -85,6 +85,19 @@ async function fetchWithProgress(
 
 function isGzipPayload(bytes: Uint8Array): boolean {
   return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+}
+
+async function verifyModelBytes(bytes: Uint8Array<ArrayBuffer>, asset: PreviewModelEntry['asset']): Promise<void> {
+  // HTTP Content-Encoding can transparently unwrap a .gz file before fetch returns it.
+  const decoded = asset.encoding === 'gzip' && !isGzipPayload(bytes);
+  const expected = decoded ? asset.decodedSha256 : asset.sha256;
+  if (!expected) throw new Error('Missing decoded SHA-256 for ' + asset.file);
+  if (!globalThis.crypto?.subtle) throw new Error('Model verification requires HTTPS or localhost.');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  if (actual !== expected.toLowerCase()) {
+    throw new Error('Model SHA-256 mismatch for ' + asset.file + '. Reload to get the latest revision.');
+  }
 }
 
 async function maybeDecompressGzip(bytes: Uint8Array): Promise<ArrayBuffer> {
@@ -172,7 +185,7 @@ export class ModelAssetLoader {
     const contractPromise: Promise<StudyContract | null> = entry.contract
       ? fetch(resolveAssetUrl(entry.contract.file, registry, entry.contract.externalUrl), {
           signal: abort.signal,
-          cache: 'force-cache',
+          cache: 'no-cache',
         })
           .then((res) => (res.ok ? (res.json() as Promise<StudyContract>) : null))
           .catch(() => null)
@@ -209,6 +222,7 @@ export class ModelAssetLoader {
           : 'Preparing GLB buffer…',
     });
 
+    await verifyModelBytes(rawBytes, entry.asset);
     const glbBuffer = await maybeDecompressGzip(rawBytes);
 
     if (abort.signal.aborted) {

@@ -2,9 +2,13 @@
 const MOTION_KEY = 'medis.reduce-motion';
 const DOWNLOAD_KEY = 'medis.ask-big-downloads';
 const TRIAD_KEY = 'medis.show-triad';
+const MARKER_KEY = 'medis.orientation-marker';
 const FLOOR_KEY = 'medis.show-floor';
 const FOCUS_KEY = 'medis.focus-mode';
 const SELECTION_DETAILS_KEY = 'medis.selection-details';
+const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
+const MOTIONS_OPEN_KEY = 'medis.motions-open';
+const MOTION_ORDER_KEY = 'medis.motion-order';
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -39,12 +43,45 @@ export function setReduceMotion(on: boolean): void {
   applyMotionPreference();
 }
 
-export function showTriad(): boolean {
-  return read(TRIAD_KEY) !== '0';
+import { parseOrderChoice, type MotionOrderChoice } from './motion-order.ts';
+
+/** What the Motions button opens when no motion is on: the list, or a player on the last one. */
+export type MotionsOpenTo = 'list' | 'detail' | 'row';
+
+export function motionsOpenTo(): MotionsOpenTo {
+  const saved = read(MOTIONS_OPEN_KEY);
+  return saved === 'detail' || saved === 'row' ? saved : 'list';
 }
 
-export function setShowTriad(on: boolean): void {
-  write(TRIAD_KEY, on ? '1' : '0');
+export function setMotionsOpenTo(choice: MotionsOpenTo): void {
+  write(MOTIONS_OPEN_KEY, choice);
+}
+
+/** The orientation marker: off, three lettered axes (the default), or a little aircraft. */
+export type OrientationMarkerChoice = 'off' | 'axes' | 'aircraft';
+
+export function orientationMarker(): OrientationMarkerChoice {
+  const saved = read(MARKER_KEY);
+  if (saved === 'off' || saved === 'axes' || saved === 'aircraft') return saved;
+  // Before there was a choice, the marker was only on or off.
+  return read(TRIAD_KEY) === '0' ? 'off' : 'axes';
+}
+
+export function setOrientationMarker(choice: OrientationMarkerChoice): void {
+  write(MARKER_KEY, choice);
+}
+
+/** A reader's own order for a model's motions, kept on this device, a model at a time. */
+export function motionOrderChoice(modelId: string): MotionOrderChoice {
+  return parseOrderChoice(read(`${MOTION_ORDER_KEY}.${modelId}`));
+}
+
+export function setMotionOrderChoice(modelId: string, choice: MotionOrderChoice): void {
+  write(`${MOTION_ORDER_KEY}.${modelId}`, JSON.stringify(choice));
+}
+
+export function showTriad(): boolean {
+  return orientationMarker() !== 'off';
 }
 
 export function showFloorGrid(): boolean {
@@ -71,6 +108,18 @@ export function selectionDetails(): boolean {
 
 export function setSelectionDetails(on: boolean): void {
   write(SELECTION_DETAILS_KEY, on ? '1' : '0');
+}
+
+/**
+ * Whether tapping empty space hides or shows the controls. On by default. Off, stray taps leave them
+ * as they are, which suits a class watching a shared screen.
+ */
+export function tapTogglesControls(): boolean {
+  return read(TAP_TOGGLE_KEY) !== '0';
+}
+
+export function setTapTogglesControls(on: boolean): void {
+  write(TAP_TOGGLE_KEY, on ? '1' : '0');
 }
 
 export function askBigDownloads(): boolean {

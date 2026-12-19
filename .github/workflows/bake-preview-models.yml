@@ -5,8 +5,8 @@ name: Bake Preview Lab models
 # After CI passes on main, the models that main has moved past (scripts/preview_freshness.py) are rebuilt from the
 # tested commit with scripts/bake_preview_model.py: geometry, clips, contract and thumbnail, measured and judged
 # against releases/completeness.json. The files go to the rolling `preview-latest` release under names that carry the
-# commit, so the published models are untouched until a person merges the registry pull request this opens on the
-# `preview-bake/latest` branch. That merge runs preview-lab.yml, which fetches the files, checks their hashes and
+# commit, so the published models are untouched until GitHub merges the registry pull request this opens on the
+# `preview-bake/latest` branch. Passing bakes explicitly dispatch preview-lab.yml, which fetches the files, checks their hashes and
 # deploys. There is at most one bake pull request: a newer bake replaces it and keeps any model it did not rebake.
 #
 # Run it by hand from the Actions tab to bake one model or all of them from main.
@@ -28,7 +28,7 @@ permissions:
   contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
   pull-requests: write  # open or update the registry pull request
   checks: read          # a manual run refuses a commit whose CI has not passed
-  actions: write        # start preview-lab.yml on the bake branch (a GITHUB_TOKEN push starts no workflow)
+  actions: write        # start preview-lab.yml on main after merge or on the branch for review
 
 # One bake at a time, never cancelled: a newer run waits and then bakes the newer commit.
 concurrency:
@@ -71,7 +71,7 @@ jobs:
           # and a model it already has from a commit main hasn't changed since is not baked again.
           mkdir -p build/registry
           selection=preview-lab/registry/models.json
-          open_pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          open_pr=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$open_pr" ] && git fetch origin "$BRANCH"; then
             git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
             selection=build/registry/earlier.json
@@ -192,6 +192,8 @@ jobs:
             --carry build/registry/earlier.json
           cd preview-lab
           npm ci
+          model_tests=(tests/arcade-model.test.mjs)
+          if [[ -f tests/features-model.test.mjs ]]; then model_tests+=(tests/features-model.test.mjs); fi
           {
             echo "| Check | Result |"; echo "|---|---|"
             # Fetch every model as the deploy will, from the release just written, and check sizes and hashes.
@@ -201,15 +203,14 @@ jobs:
             echo "| Registry, IPC figures and unit tests (\`npm test\`) | $r |"
             if node scripts/validate-ipc.mjs --require-glb > ../build/registry/ipc.log 2>&1; then r=pass; else r="**fail**: figures name parts the new D2J does not have"; fi
             echo "| IPC figures against the new GLB (\`validate-ipc.mjs --require-glb\`) | $r |"
-            if MEDIS_REQUIRE_MODELS=1 node --test tests/arcade-model.test.mjs tests/features-model.test.mjs > ../build/registry/arcade.log 2>&1; then r=pass; else r="**fail**"; fi
+            if MEDIS_REQUIRE_MODELS=1 node --test "${model_tests[@]}" > ../build/registry/arcade.log 2>&1; then r=pass; else r="**fail**"; fi
             echo "| Arcade questions and feature anchors against the new model | $r |"
           } > ../build/registry/checks.md
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
-          # A file that cannot be fetched or fails its hash must never reach the registry.
-          grep -q 'fetch-assets.mjs`) | pass' ../build/registry/checks.md
 
       - name: Open or update the registry pull request
+        id: registry
         if: steps.pick.outputs.models != ''
         run: |
           git checkout -- preview-lab/registry/models.json
@@ -222,11 +223,37 @@ jobs:
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
           git push --force origin "$BRANCH"
           title="Preview Lab: rebake models from main ${SHA::7}"
-          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          pr=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$pr" ]; then
             gh pr edit "$pr" --title "$title" --body-file build/registry/body.md
-          elif ! gh pr create --base main --head "$BRANCH" --title "$title" --body-file build/registry/body.md; then
+          elif ! pr=$(gh pr create --base main --head "$BRANCH" --title "$title" --body-file build/registry/body.md); then
+            pr=""
             echo "::warning::Could not open the pull request. Allow GitHub Actions to create pull requests (Settings > Actions > General), or open it from https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH"
           fi
-          # A push with GITHUB_TOKEN starts no workflow, so start the Preview Lab build on the branch by hand.
-          gh workflow run preview-lab.yml --ref "$BRANCH" || echo "::warning::Could not start preview-lab.yml on $BRANCH"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Merge a verified registry and dispatch Preview Lab
+        if: steps.pick.outputs.models != ''
+        env:
+          PR: ${{ steps.registry.outputs.pr }}
+        run: |
+          # Require the complete four-row report, including the download/hash check.
+          report=build/registry/checks.md
+          target="$BRANCH"
+          if [[ -z "$PR" ]] || ! awk -F '|' '
+            NR > 2 && (NF != 4 || $3 != " pass ") { bad = 1 }
+            END { exit (bad || NR != 6) }
+          ' "$report"; then
+            echo "::warning::Missing PR or incomplete or failed checks. Leaving the bake for review."
+          elif gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"; then
+            # A merge queue can accept the command before the PR actually merges.
+            if [[ $(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state --jq .state) != MERGED ]]; then
+              echo "::warning::Merge not confirmed. Check the queue before dispatching Preview Lab on main."
+              exit 0
+            fi
+            target=main
+          else
+            echo "::warning::Merge blocked. Check branch protection and review the bake PR."
+          fi
+          # GITHUB_TOKEN merges do not trigger push workflows. Surface dispatch errors.
+          gh workflow run preview-lab.yml --ref "$target"

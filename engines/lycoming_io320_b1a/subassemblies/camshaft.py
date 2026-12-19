@@ -11,9 +11,10 @@ Everything is positioned from interfaces.py; no axial literal refers to an old l
     I.CYLINDERS[n].x + I.TAPPET_BOSS_DX.
   - Eight flat-face hydraulic tappets (SSP-1776-5 Ref 511: body Ø0.7173 in in a Ø0.7193 in bore)
     sliding along the shared guide axes, positioned from the modeled lobe envelopes.
-  - Rear 9-DP gear train (interfaces sec. "Rear Timing & Accessory Drive Gear Train"):
-      * 29T upper-left idler 75072 (with fuel-pump eccentric) meshes the 15T crank gear and
-        the 30T cam gear LW-18840; 29T lower-right idler 74996 meshes the crank gear.
+  - Rear 8-DP gear train (interfaces sec. "Rear Timing & Accessory Drive Gear Train"; tooth counts from
+    Lycoming 60294-7 Figs. 2-6 and 2-10, issue #230):
+      * 26T upper-left idler 75072 (with fuel-pump eccentric) meshes the 13T crank gear and
+        the 26T cam gear LW-18840; 26T lower-right idler 74996 meshes the crank gear.
       * Every tooth phase is solved from the crank gear's tooth phase at `crank_deg`, so the
         three-gear chain meshes at any crank angle and the cam turns at exactly half speed in
         the crank's direction (crank -> idler -> cam).
@@ -214,7 +215,7 @@ def _cam_gear(crank_deg: float) -> list[bd.Shape]:
                 for k in range(4)]
     holes = [C.cyl_x(CAM_GEAR_X[0] - 1.0, CAM_GEAR_X[1] + 1.0, 8.0, y=by, z=bz) for by, bz in bolts_yz]
     gear = C.cut_all(ring, [dish, *holes, C.cyl_x(CAM_GEAR_X[0] - 1.0, CAM_GEAR_X[1] + 1.0, 18.0, z=CAM_Z)])
-    out: list[bd.Shape] = [M.style(gear, "camshaft_gear_LW18840_30T", "gear_steel")]
+    out: list[bd.Shape] = [M.style(gear, f"camshaft_gear_LW18840_{I.CAM_GEAR_TEETH}T", "gear_steel")]
     for k, (by, bz) in enumerate(bolts_yz, 1):
         head = hex_head(11.1, 5.0, chamfer_top=0.5)
         head = head.rotate(bd.Axis.Y, -90.0).moved(bd.Location((CAM_GEAR_X[0] - 0.05, by, bz)))
@@ -264,7 +265,7 @@ def _idler(which: int, crank_deg: float) -> list[bd.Shape]:
         ey, ez = iy + 4.5 * math.cos(ecc_a), iz + 4.5 * math.sin(ecc_a)
         gear = C.fuse_all([gear, C.cyl_x(IDLER_TEETH_X[0] - 7.0, IDLER_TEETH_X[0] + 0.5, 35.0, y=ey, z=ez)])
     gear = C.cut_all(gear, [C.cyl_x(IDLER_TEETH_X[0] - 9.0, IDLER_TEETH_X[1] + 2.0, 22.2, y=iy, z=iz)])
-    out: list[bd.Shape] = [M.style(gear, f"idler_gear_{tag}_29T", "gear_steel")]
+    out: list[bd.Shape] = [M.style(gear, f"idler_gear_{tag}_{I.IDLER_GEAR_TEETH}T", "gear_steel")]
     bush = C.cut_all(C.cyl_x(IDLER_TEETH_X[0] - 0.5, IDLER_FLANGE[0] - 0.6, 22.0, y=iy, z=iz),
                      [C.cyl_x(IDLER_TEETH_X[0] - 2.0, IDLER_FLANGE[0] + 1.0, 18.3, y=iy, z=iz)])
     out.append(M.style(bush, f"idler_bushing_77309_{tag}", "bearing_bronze"))
@@ -335,7 +336,7 @@ def build_valvetrain(crank_deg: float = 0.0, include_left: bool = True, include_
 
 @model
 def camshaft_and_gear_train():
-    """Camshaft LW-18840, 8 hydraulic tappets, 30T cam gear and 29T idler gears at crank 0 deg."""
+    """Camshaft LW-18840, 8 hydraulic tappets, 26T cam gear and 26T idler gears at crank 0 deg."""
     return build_valvetrain(0.0)
 
 

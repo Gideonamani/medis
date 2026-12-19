@@ -9,7 +9,7 @@ A lightweight, modular, responsive GitHub Pages web application for staging, ins
 1. **3D Model Library (`#/library`)** — Machine-readable catalog (`registry/models.json`) with category/status filters (`Experimental`, `Under Review`, `Validated`, `Released`), transfer/decoded sizes, revision IDs, MEDIS completeness indicators (`operating` / `exploded` / `reassembly`), and real 3D preview thumbnails.
 2. **Development & Release Pipeline Dashboard (`#/pipeline`)** — Tracks every 3D model in development (`registry/pipeline.json`) across the 7 MEDIS release stages, showing completed milestones, remaining work, active blockers, completeness gates, and direct links to GitHub Issues.
 3. **Interactive 3D Inspection Viewer (`#/viewer/<id>`)** — Nearly full-screen Three.js viewport with desktop & mobile gestures, single-click selection, double-click progressive component hiding, reversible undo/redo visibility history, 3-level engineering selection (`Part` / `Subassembly` / `System`), Solid / X-Ray / Wireframe / Isolate modes, Perspective & Orthographic cameras, 6 preset engineering views, X/Y/Z clipping planes, baked animation playback, live performance diagnostics, shareable `medis.scene-state/v1` URLs, PNG screenshot capture, and zero-secret GitHub Issue feedback drafts.
-4. **Arcade (`#/arcade`)** — Two part-finding games on the Cessna 172P powerplant model with the cowling off: "Find the part" and "What does this?". Rounds of ten, an optional 30-second clock, and scores kept only on the device. The questions, and the publication each job description was checked against, are in `src/arcade/arcade-parts.ts`.
+4. **Arcade (`#/arcade`)** — Two part-finding games on the Cessna 172P powerplant model with the cowling off: "Find the part" and "What does this?". Rounds of ten, an optional 30-second clock, and scores kept only on the device. As in Explore, a double tap hides a part and a double tap on empty space brings the last one back; hidden parts return for each new question. The questions, and the publication each job description was checked against, are in `src/arcade/arcade-parts.ts`. The Arcade also lists quizzes: the engine internals quiz (`#/arcade/quiz/powerplant-internals`) asks 15 multiple-choice questions drawn from a bank of 40 and shows each answer on the O-320-D2J engine model. A bank is a JSON file in `src/quiz/banks/` (listed in `src/quiz/quiz-banks.ts`); `tests/quiz.test.mjs` checks every bank, and `tests/arcade-model.test.mjs` checks that each answer still finds its part in the model.
 
 ---
 
@@ -111,6 +111,7 @@ The **Feature** selection level labels the features of one part (a crankshaft's 
 
 - [Repository Assessment & Architecture](../docs/preview-lab/ARCHITECTURE_AND_ASSESSMENT.md)
 - [Desktop & Mobile Gesture Specification](../docs/preview-lab/GESTURES_AND_INTERACTION.md)
+- [Explore viewer UI redesign](../docs/preview-lab/EXPLORE_VIEWER_UI.md)
 - [Performance Assessment & Measurements](../docs/preview-lab/PERFORMANCE_ASSESSMENT.md)
 - [Testing & Validation Checklist](../docs/preview-lab/TESTING_CHECKLIST.md)
 - [JSON Schemas](./registry/schema/) (`preview-registry.v1`, `dev-pipeline.v1`, `scene-state.v1`, `release-handoff.v1`)

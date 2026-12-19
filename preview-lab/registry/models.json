@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-16T12:18:03Z",
+  "generatedAt": "2026-12-19T11:17:51Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -15,20 +15,20 @@
       "name": "Cessna 172P Powerplant Installation",
       "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
       "category": "Powerplant Installation",
-      "revision": "rev-2026.12.16-a46bfac",
+      "revision": "rev-2026.12.19-d075b27",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
-      "lastUpdated": "2026-12-16",
+      "lastUpdated": "2026-12-19",
       "featured": true,
-      "summary": "1,071 labelled solids in the Cessna 172P firewall-forward installation. Inspect the redesigned cowling and raised intake filter, revised heat ducts, harness clips and Champion oil filter around the operating O-320-D2J.",
+      "summary": "Explore the Cessna 172P firewall-forward installation. Inspect the redesigned cowling and raised intake filter, revised heat ducts, harness clips and Champion oil filter around the operating O-320-D2J.",
       "engineeringScope": "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 & 13; Lycoming PC-O-320-D2J & SI-1098Q; FAA TCDS P-910. Includes operating-cycle, layered exploded, and reassembly animations.",
       "disclaimer": "Reconstructed educational preview. Separation paths are illustrative. Cooling, dynamic clearances and maintenance procedures remain unverified.",
-      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-a46bfac.png",
+      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-d075b27.png",
       "thumbnailAsset": {
-        "file": "c172p-o320-d2j-installation-a46bfac.png",
-        "bytes": 100857,
-        "sha256": "ae5ac16e5dbd96c8600ac1fb87846bff0ed0eeb504ebdbcfdbe1860c23710648",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-a46bfac.png"
+        "file": "c172p-o320-d2j-installation-d075b27.png",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-d075b27.png"
       },
       "sourcePath": "powerplants/c172p_17274010_lycoming_o320_d2j/",
       "trackingIssues": [
@@ -39,40 +39,108 @@
       ],
       "productionTarget": "4212PistonEngine / c172p-o320-d2j",
       "asset": {
-        "file": "c172p-17274010-installation-story-a46bfac.glb.gz",
-        "transferBytes": 11012932,
-        "decodedBytes": 19487240,
-        "sha256": "df86fc116486c2e1c5e38fd32c9a998460d15180b6822edbb903fa6dd8a4aaf0",
-        "decodedSha256": "6c9dee43bca0f779083e198001979886b31c29be90fe4c57e5d76920d742fed8",
+        "file": "c172p-17274010-installation-story-d075b27.glb.gz",
+        "transferBytes": 12237364,
+        "decodedBytes": 23515024,
+        "sha256": "4f9a08dd8ba8f5e81317f8114dc7dd5253f32fc9aa1639d84c64ff4d0e412db8",
+        "decodedSha256": "77347d542efd6ea2babc6a0182334286672b5410d4c73fe53d34928c62460e52",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-a46bfac.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27.glb.gz"
       },
       "contract": {
-        "file": "c172p-17274010-installation-story-a46bfac-contract.json",
-        "bytes": 170607,
-        "sha256": "c7430b4650c8ba1edb3b70458eab275d20f23693277a330a9bdef391f3680f13",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-a46bfac-contract.json"
+        "file": "c172p-17274010-installation-story-d075b27-contract.json",
+        "bytes": 1786659,
+        "sha256": "b5ad7d9d1d226dbc3da789a650c619a72f389e21a2776209c7668d60c5602a83",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27-contract.json"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.16-a46bfac",
-          "label": "Web model (1071 parts, a46bfac)",
+          "revision": "rev-2026.12.19-d075b27",
+          "label": "Web model (1071 parts, d075b27)",
           "format": "GLB.gz",
-          "bytes": 11012932,
-          "sha256": "df86fc116486c2e1c5e38fd32c9a998460d15180b6822edbb903fa6dd8a4aaf0",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-a46bfac.glb.gz",
+          "bytes": 12237364,
+          "sha256": "4f9a08dd8ba8f5e81317f8114dc7dd5253f32fc9aa1639d84c64ff4d0e412db8",
+          "driveId": "1-72ycaCUmRRqPSVYxVNR1u3eDl8wJt0k",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main a46bfac by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly."
+          "note": "Baked from main d075b27 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
         },
         {
-          "revision": "rev-2026.12.16-a46bfac",
+          "revision": "rev-2026.12.19-d075b27",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 1786659,
+          "sha256": "b5ad7d9d1d226dbc3da789a650c619a72f389e21a2776209c7668d60c5602a83",
+          "driveId": "15lTI79kBe0lajk84zxGnRh6ntFjqB9Gh",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-d075b27-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the d075b27 GLB."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Web model (1071 parts, b8f0919)",
+          "format": "GLB.gz",
+          "bytes": 11792515,
+          "sha256": "73ffe7b18165d501370387b06de9ec040e86484b8819a20e0cab5b7038afdf25",
+          "driveId": "1rvlEkrkm3BpXP0V9iK5d8vc-OGj8YP08",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-b8f0919.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main b8f0919 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, propeller-drive."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 1156771,
+          "sha256": "d01780227045121fe997ef267e7233c35edd24d5c18c6ab814dcb285137964fe",
+          "driveId": "1VDEHM8ZPuyia5fW_4OleVzfky6iPfbYs",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-b8f0919-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the b8f0919 GLB."
+        },
+        {
+          "revision": "rev-2026.12.17-db46603",
+          "label": "Web model (1071 parts, db46603)",
+          "format": "GLB.gz",
+          "bytes": 11449355,
+          "sha256": "4f17e121c784145773754d2ec75e4b03ea0b487043ee0b6134716a5dad375c16",
+          "driveId": "1d4zRIF6MTOehv_BwrOwRvW75Y9qvLxVB",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-db46603.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main db46603 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly, starting-system, electrical-charging, cooling-airflow."
+        },
+        {
+          "revision": "rev-2026.12.17-db46603",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 627493,
+          "sha256": "50a25dd8dddd6dacd6c4e652002f74154fee760f110be79e822539324f453db8",
+          "driveId": "1FWhuO0qsBGk4a50oNfqIlDe89r-GgTR_",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-db46603-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the db46603 GLB."
+        },
+        {
+          "revision": "rev-2026.12.17-280eb90",
+          "label": "Web model (1071 parts, 280eb90)",
+          "format": "GLB.gz",
+          "bytes": 11306042,
+          "sha256": "24c46bd3426599499093fce531767b2992388b18282ba6d28342d127e1e4243b",
+          "driveId": "1NnshFo-Io-O8DPvLQ7AjTR_2c-vESfZ7",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-280eb90.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main 280eb90 by the Preview Lab bake workflow: 1071 parts, clips operating-cycle, exploded, reassembly."
+        },
+        {
+          "revision": "rev-2026.12.17-280eb90",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 170607,
-          "sha256": "c7430b4650c8ba1edb3b70458eab275d20f23693277a330a9bdef391f3680f13",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-a46bfac-contract.json",
+          "sha256": "f7cffb49bf31c8b54aab7d83ea86cf7a5476988a1833be6564e18ffaa1d9f106",
+          "driveId": "1W3gBbFSe3oLPEWadpPhHSiQs3bG_YLpG",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-280eb90-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the a46bfac GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the 280eb90 GLB."
         },
         {
           "revision": "rev-2026.12.13-882710c",
@@ -120,10 +188,10 @@
         }
       ],
       "metrics": {
-        "nodeCount": 1071,
-        "meshCount": 1071,
-        "triangleCount": 2070446,
-        "materialCount": 263,
+        "nodeCount": 1771,
+        "meshCount": 1261,
+        "triangleCount": 2171868,
+        "materialCount": 302,
         "textureCount": 0,
         "partsCount": 1071
       },
@@ -132,19 +200,103 @@
           "name": "operating-cycle",
           "role": "operating",
           "durationSec": 6,
-          "channels": 316
+          "channels": 486
         },
         {
           "name": "exploded",
           "role": "exploded",
           "durationSec": 48,
-          "channels": 1229
+          "channels": 1314
         },
         {
           "name": "reassembly",
           "role": "reassembly",
           "durationSec": 48,
-          "channels": 1229
+          "channels": 1314
+        },
+        {
+          "name": "starting-system",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 67
+        },
+        {
+          "name": "electrical-charging",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 59
+        },
+        {
+          "name": "cooling-airflow",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 138
+        },
+        {
+          "name": "oil-flow",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 354
+        },
+        {
+          "name": "fuel-flow",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 132
+        },
+        {
+          "name": "ignition-and-spark",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 542
+        },
+        {
+          "name": "exhaust-flow",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 584
+        },
+        {
+          "name": "airflow-induction",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 564
+        },
+        {
+          "name": "airflow-four-stroke",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 589
+        },
+        {
+          "name": "valve-train",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 572
+        },
+        {
+          "name": "propeller-drive",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 656
+        },
+        {
+          "name": "environmental-heat",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 60
+        },
+        {
+          "name": "controls-indicating",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 537
+        },
+        {
+          "name": "fire-protection",
+          "role": "other",
+          "durationSec": 8,
+          "channels": 41
         }
       ],
       "completeness": {
@@ -158,27 +310,27 @@
         "elevationDeg": 18,
         "distanceScale": 2.4
       },
-      "sourceCommit": "a46bfac641414e0465f5f50ffc5b596323800601"
+      "sourceCommit": "d075b27af26a1c470317ea5a55f42aa64a942419"
     },
     {
       "id": "lycoming-o320-d2j",
       "name": "Lycoming O-320-D2J Engine",
       "designation": "O-320-D2J · 160 HP Wide-Deck Carbureted",
       "category": "Piston Engine",
-      "revision": "rev-2026.12.16-a46bfac",
+      "revision": "rev-2026.12.19-d075b27",
       "status": "Validated",
       "evidenceTier": "reconstructed",
-      "lastUpdated": "2026-12-16",
+      "lastUpdated": "2026-12-19",
       "featured": true,
-      "summary": "Complete 615-part pure-CAD standalone Lycoming O-320-D2J engine synced to main (a46bfac): redesigned LW-18402-2 Type 1 dynafocal crankcase & accessory housing, LW-18817-S/LW-18815-S prop bushings, Champion CH48000 spin-on oil filter, 56C23075 oil filler & LW-14798 gage, updated harness rocker-box clips, and Electro MZ-6222 starter.",
+      "summary": "This standalone Lycoming O-320-D2J CAD model includes a redesigned LW-18402-2 Type 1 dynafocal crankcase & accessory housing, LW-18817-S/LW-18815-S prop bushings, Champion CH48000 spin-on oil filter, 56C23075 oil filler & LW-14798 gage, updated harness rocker-box clips, and Electro MZ-6222 starter.",
       "engineeringScope": "Lycoming PC-O-320-D2J, Operator's Manual 60297-30, SSP-1776-5 Chart G**, SI-1098Q. 66% spec claims documented/derived/measured; 6/6 MEDIS static gates passed (28/28 BOM, 0.00 mm³ pushrod/tappet overlap).",
       "disclaimer": "Validated staging build with operating-cycle and exploded animations (reverse playback for reassembly). Tappet guide elevation remains unresolved in spec.py; not for airworthiness or maintenance certification.",
-      "thumbnail": "./thumbnails/lycoming-o320-d2j-a46bfac.png",
+      "thumbnail": "./thumbnails/lycoming-o320-d2j-d075b27.png",
       "thumbnailAsset": {
-        "file": "lycoming-o320-d2j-a46bfac.png",
+        "file": "lycoming-o320-d2j-d075b27.png",
         "bytes": 213762,
         "sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-a46bfac.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-d075b27.png"
       },
       "sourcePath": "engines/lycoming_o320_d2j/",
       "trackingIssues": [
@@ -188,34 +340,102 @@
       ],
       "productionTarget": "4212PistonEngine / lycoming-o320-d2j",
       "asset": {
-        "file": "lycoming-o320-d2j-operating-internals-a46bfac.glb.gz",
-        "transferBytes": 8862550,
-        "decodedBytes": 14758400,
-        "sha256": "6dd9ff06e8e078a46a72c2779c10d9367ca7230a853bbb3c6311cc8ca43e00dd",
-        "decodedSha256": "63c1ca62d2e59f315b0aac6a222ffc194b2cb78db7f24cb08125ddfc1f5d3f73",
+        "file": "lycoming-o320-d2j-operating-internals-d075b27.glb.gz",
+        "transferBytes": 8862888,
+        "decodedBytes": 14795736,
+        "sha256": "4b970fa801b38bf74c329aa2075d2e4eb26d8a6dc844d9ae4e489dad79e28c40",
+        "decodedSha256": "5de9bc5ab65c4423340433528d5e967b3f824638374fe757e0768848e3cae678",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-a46bfac.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27.glb.gz"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.16-a46bfac",
-          "label": "Web model (615 parts, a46bfac)",
+          "revision": "rev-2026.12.19-d075b27",
+          "label": "Web model (615 parts, d075b27)",
           "format": "GLB.gz",
-          "bytes": 8862550,
-          "sha256": "6dd9ff06e8e078a46a72c2779c10d9367ca7230a853bbb3c6311cc8ca43e00dd",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-a46bfac.glb.gz",
+          "bytes": 8862888,
+          "sha256": "4b970fa801b38bf74c329aa2075d2e4eb26d8a6dc844d9ae4e489dad79e28c40",
+          "driveId": "1J8MTUiPk1VpfDt5KfUzHMsSe2BtXIsCB",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main a46bfac by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main d075b27 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.16-a46bfac",
+          "revision": "rev-2026.12.19-d075b27",
           "label": "Animated study contract",
           "format": "Contract JSON",
-          "bytes": 167643,
-          "sha256": "0cbcdc148c6a248cf9a3e98b2b928570abf085672e4815475b76509df0aff301",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-a46bfac-contract.json",
+          "bytes": 250000,
+          "sha256": "9399bffb8761b897b9f876b4cb3530cccd4be2c9b406da18d6097bcf85ae7d07",
+          "driveId": "11P5rtSUnwzVUqndkDpwJvQ1M4k2uw5l6",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the a46bfac GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the d075b27 GLB."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Web model (615 parts, b8f0919)",
+          "format": "GLB.gz",
+          "bytes": 8862079,
+          "sha256": "438150a2024a7e6417d19988f2cbaf84935b1dab49baee4185f17b8c83c9a148",
+          "driveId": "1aYNuZH05ZnCF8WJyp8FjJtBv9XF9wKAC",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-b8f0919.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main b8f0919 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.19-b8f0919",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 250000,
+          "sha256": "11577f00969b8548c7fb386ac2640c980f1666f7e838cad4a902de1a2b47d23a",
+          "driveId": "1Z2jlyMa-O3kzgGjAht866_8OakJOYWnf",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-b8f0919-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the b8f0919 GLB."
+        },
+        {
+          "revision": "rev-2026.12.17-db46603",
+          "label": "Web model (615 parts, db46603)",
+          "format": "GLB.gz",
+          "bytes": 8861153,
+          "sha256": "aaa3aff5e8f9d70225bb6820dc2efd1b86f372b102396b6958831025e75575e2",
+          "driveId": "1D0J1ITOJkB7yrKJKM3_bPK6ETeZi0OVc",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-db46603.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main db46603 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.17-db46603",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 249844,
+          "sha256": "4b460b838baaa2d042fe971fb850d6ad52e6906ba4fb39b3e12290886b194769",
+          "driveId": "1snnQxjTLQ6u8Vk_FDcvLMfOWHgRahUx2",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-db46603-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the db46603 GLB."
+        },
+        {
+          "revision": "rev-2026.12.17-280eb90",
+          "label": "Web model (615 parts, 280eb90)",
+          "format": "GLB.gz",
+          "bytes": 8861322,
+          "sha256": "50e4a989a5a552279c2e53e28f38fa932363c1ab736d1ac14767d9fc7bb4a1e9",
+          "driveId": "1iumlzGuFCQJs1m4EDvRSjL54vv7z8R1E",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-280eb90.glb.gz",
+          "publicAccess": true,
+          "note": "Baked from main 280eb90 by the Preview Lab bake workflow: 615 parts, clips operating-cycle, exploded, reassembly (reverse)."
+        },
+        {
+          "revision": "rev-2026.12.17-280eb90",
+          "label": "Animated study contract",
+          "format": "Contract JSON",
+          "bytes": 170468,
+          "sha256": "6559ab84dea1a79fcb67ebe10fb7529efc9d7ee4803e55d543ae8e3291e3d132",
+          "driveId": "1VngC47NDR-SBaIvBQIG3VTV4z0n7XWNV",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-280eb90-contract.json",
+          "publicAccess": true,
+          "note": "4212.animated-study/v1 contract hash-bound to the 280eb90 GLB."
         },
         {
           "revision": "rev-2026.12.13-bd241ab",
@@ -265,7 +485,7 @@
       "metrics": {
         "nodeCount": 615,
         "meshCount": 615,
-        "triangleCount": 1746066,
+        "triangleCount": 1743508,
         "materialCount": 112,
         "textureCount": 0,
         "partsCount": 615
@@ -275,7 +495,7 @@
           "name": "operating-cycle",
           "role": "operating",
           "durationSec": 8,
-          "channels": 170
+          "channels": 279
         },
         {
           "name": "exploded",
@@ -302,12 +522,12 @@
         "distanceScale": 2.45
       },
       "contract": {
-        "file": "lycoming-o320-d2j-operating-internals-a46bfac-contract.json",
-        "bytes": 167643,
-        "sha256": "0cbcdc148c6a248cf9a3e98b2b928570abf085672e4815475b76509df0aff301",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-a46bfac-contract.json"
+        "file": "lycoming-o320-d2j-operating-internals-d075b27-contract.json",
+        "bytes": 250000,
+        "sha256": "9399bffb8761b897b9f876b4cb3530cccd4be2c9b406da18d6097bcf85ae7d07",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/lycoming-o320-d2j-operating-internals-d075b27-contract.json"
       },
-      "sourceCommit": "a46bfac641414e0465f5f50ffc5b596323800601"
+      "sourceCommit": "d075b27af26a1c470317ea5a55f42aa64a942419"
     },
     {
       "id": "lycoming-io320-b1a",
@@ -391,7 +611,7 @@
       "evidenceTier": "illustrative",
       "lastUpdated": "2026-12-01",
       "featured": false,
-      "summary": "Firewall-forward powerplant packaging study of the left Lycoming IO-320-B1A installation inside a Piper PA-30 Twin Comanche nacelle (320 labelled solids including nacelle envelope, ducting, mounts, and accessories).",
+      "summary": "Study how the left Lycoming IO-320-B1A engine, ducting, mounts and accessories fit inside the Piper PA-30 Twin Comanche nacelle.",
       "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Lossless meshopt pack (28.2 MB raw -> 6.25 MB gzip transfer).",
       "disclaimer": "Experimental study model. Cowl, firewall, ducts, and Type 2 (18 deg) dynafocal mount supports remain in active redesign under issues #9 and #10; illustrative geometry only.",
       "thumbnail": "./thumbnails/pa30-io320-b1a-left.png",

@@ -1,3 +1,4 @@
+import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import type {
@@ -9,33 +10,38 @@ import type {
 import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
 import { ModelAssetLoader } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
-import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
+import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import {
   buildEngineeringHierarchy,
+  canonicalSystemPartIds,
+  isHardwarePart,
+  isSharedSystemInterface,
+  partsBeforeTeardownLayer,
   resolveSelectionTargetIds,
+  systemExplorerTiers,
+  teardownExplorerLayers,
 } from '../selection/hierarchy-resolver.ts';
 import {
   DARK_LINES_PALETTE,
   LIGHT_LINES_PALETTE,
   SelectionVisualManager,
 } from '../selection/selection-manager.ts';
-import { featureSheetFor, partsWithFeatures } from '../features/feature-catalog.ts';
+import { featureSheetFor } from '../features/feature-catalog.ts';
 import { FeatureOverlay } from '../features/feature-overlay.ts';
 import type { LabelArea } from '../features/feature-layout.ts';
 import {
-  featureLabel,
-  featurePartRows,
-  featureRows,
-  featureSubjectRow,
-  matchFeatures,
+  featureIdsFor, featureLabel, featureListRows, featuresPanelMarkup, featuresViewMatches, targetHasFeatures,
+  type FeaturesView,
 } from '../features/feature-panel.ts';
 import type { FeatureSheet } from '../types/features.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { buildShareableUrl, resolveVisibilityMasks } from '../state/scene-serializer.ts';
 import { getAllIpcFigures, hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { triggerDataUrlDownload, triggerFileDownload } from '../feedback/feedback-reporter.ts';
-import { ComponentContextMenu } from './context-menu.ts';
+import { ComponentContextMenu, type ContextMenuActionHandlers } from './context-menu.ts';
 import { shouldAutoShowGestureGuide, showGestureGuide } from './gesture-guide.ts';
+import { openSettingsSheet } from './settings-sheet.ts';
+import { eyeAction, eyeIcon, eyeLabel, showingNote, showingState } from './visibility-eye.ts';
 import { showBenchCard, showBenchStatus } from '../perf/bench-card.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
@@ -44,34 +50,52 @@ import { shortName } from './model-text.ts';
 import { openReportSheet } from './report-sheet.ts';
 import {
   focusMode,
+  reduceMotion,
   selectionDetails,
   setFocusMode,
   setSelectionDetails,
   setShowFloorGrid,
-  setShowTriad,
+  setOrientationMarker,
+  orientationMarker,
   showFloorGrid,
   showTriad,
+  setTapTogglesControls,
+  tapTogglesControls,
+  motionsOpenTo,
+  setMotionsOpenTo,
+  motionOrderChoice,
+  setMotionOrderChoice,
+  type MotionsOpenTo,
 } from './preferences.ts';
 import { isDarkTheme, themeColor, THEME_EVENT } from './theme.ts';
 import { showToast } from './toast.ts';
 import {
-  clipProgress,
-  clipTime,
   findCatalogueItem,
-  motionsFor,
   patchList,
   selectAllState,
   selectionLevelLabels,
   visibilityLabel,
-  type Motion,
 } from './viewer-helpers.ts';
+import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
+import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
+import { BackLayers } from './back-layers.ts';
+import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
+import { layerAfter, teardownStep, teardownWords } from './teardown.ts';
+import {
+  STANDARD_ORDER, fullOrder, moveRole, orderEditorMarkup, orderMotions, startOwnOrder, toggleSkipped,
+  type MotionOrderChoice,
+} from './motion-order.ts';
+import { SYSTEM_TAXONOMY } from '../selection/system-taxonomy.ts';
+import { MARKER_DESCRIPTION, markerMarkup, viewBasis } from './orientation-marker.ts';
 import {
   CAMERA_VIEWS,
-  VIZ_MODES,
   openCameraSheet,
   openPerformanceSheet,
   openShareSheet,
   openViewSheet,
+  runViewAction,
+  viewMarkup,
+  type ViewOptions,
 } from './viewer-sheets.ts';
 
 /** Models that share part ids with an engine whose catalogue exists. */
@@ -79,8 +103,11 @@ const CATALOGUE_ENGINE: Record<string, string> = {
   'c172p-o320-d2j-installation': 'lycoming-o320-d2j',
 };
 
+const SYSTEM_LABELS = new Map<string, string>(
+  [...SYSTEM_TAXONOMY.systems, SYSTEM_TAXONOMY.installationGroup].map((system) => [system.id, system.label])
+);
+
 const LEVELS: Array<{ id: SelectionLevel; label: string }> = [
-  { id: 'feature', label: 'Feature' },
   { id: 'part', label: 'Part' },
   { id: 'subassembly', label: 'Assembly' },
   { id: 'system', label: 'System' },
@@ -92,19 +119,29 @@ const SECTION_AXES: Array<{ id: SectionAxis; label: string }> = [
   { id: 'z', label: 'Left–right' },
 ];
 
-/** Aircraft directions in the model's coordinates (glTF Y-up, +X forward, -Z left). */
-const AXES: Array<[string, THREE.Vector3]> = [
-  ['UP', new THREE.Vector3(0, 1, 0)],
-  ['LEFT', new THREE.Vector3(0, 0, -1)],
-  ['FWD', new THREE.Vector3(1, 0, 0)],
-];
+type Panel = 'parts' | 'part' | 'section' | 'motions' | 'player' | 'features' | 'views' | 'system';
+type ExplorerMode = 'systems' | 'teardown' | 'parts';
 
-type Panel = 'parts' | 'part' | 'section';
+/** A part whose features are open, with what to put back when they are closed. */
+interface Study {
+  partId: string;
+  /** What was isolated before, and how deep the undo list was. */
+  isolated: string[] | null;
+  undoDepth: number;
+  camera: { pos: [number, number, number]; target: [number, number, number] } | null;
+  motion: { role: string; playing: boolean; progress: number } | null;
+  partsOpen: boolean;
+  /** Opened from a row of the list, so Back returns there: to this selection and place. */
+  fromList: boolean;
+  selected: string | null;
+  scroll: number;
+  cardFromList: boolean;
+}
 
-/** A second tap within this time makes a double tap. */
-const DOUBLE_TAP_MS = 300;
 /** What a single tap leads to waits this long, so a double tap can cancel it. */
 const TAP_SETTLE_MS = DOUBLE_TAP_MS + 20;
+/** How long the controls take to fade out or in when they are hidden or shown. */
+const CHROME_FADE_MS = 100;
 /** How long the view takes to move to a part in Focus mode. */
 const FOCUS_GLIDE_MS = 650;
 
@@ -113,6 +150,13 @@ interface PartGroup {
   label: string;
   note: string;
   ids: string[];
+}
+
+/** The count of parts a system shares with others, as a pill; nothing when there are none. */
+function sharedPill(count: number): string {
+  return count
+    ? `<small class="v-interface-pill" title="Parts this system shares with another system">${count} shared</small>`
+    : '';
 }
 
 export class ViewerShell {
@@ -136,6 +180,20 @@ export class ViewerShell {
   private sceneManager: SceneManager | null = null;
   private disposeGestures: (() => void) | null = null;
   private hierarchy: EngineeringHierarchy | null = null;
+  private motionIsolated = false;
+  private motionParts = new Map<string, string[]>();
+  private flowFocus = new Map<string, string[]>();
+  /** The engineering system each flow clip belongs to, as the model's study says. */
+  private readonly flowSystems = new Map<string, string>();
+  private flowMeta = new Map<
+    string,
+    {
+      label: string;
+      description: string;
+      colors: Array<[string, string]>;
+      stages: Array<{ progress: number; label: string; note: string }>;
+    }
+  >();
 
   private selectedAnchorPartId: string | null = null;
   /** On-demand part details override when Selection Details preference is off. */
@@ -147,17 +205,50 @@ export class ViewerShell {
   private partsOpen = this.wide.matches;
   private sectionOpen = false;
   private motionsOpen = false;
+  /** A computer's View card; a phone has a sheet. */
+  private viewsOpen = false;
+  private playerMode: PlayerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
+  private lastMotionRole: string | null = null;
+  private motionChoice: MotionOrderChoice | null = null;
+  /** The heights a phone's lists were dragged to, a kind of list at a time. */
+  private readonly sheetHeights = new Map<string, number>();
+  private sheetDrag: { resize: ResizeDrag; kind: string } | null = null;
+  private drag: { row: HTMLElement; list: HTMLElement; grip: HTMLElement; id: number } | null = null;
+  private backLayers: BackLayers | null = null;
+  private sheetWatcher: MutationObserver | null = null;
+  private swipeStart: { x: number; y: number } | null = null;
+  private swiped = false;
   private partSearch = '';
+  private explorerMode: ExplorerMode = 'parts';
+  private activeSystemId: string | null = null;
+  private activeTeardownLayer: number | null = null;
+  /** On a phone, a focused system has a short bar; this asks for the list of its parts instead. */
+  private systemBrowsing = false;
+  private hideHardware = false;
+  private readonly collapsedTiers = new Set<string>();
+  /** Assemblies folded away in the Part list. */
+  private readonly collapsedGroups = new Set<string>();
   private featureOverlay: FeatureOverlay | null = null;
   /** The labels switched on, for each feature sheet looked at. */
   private readonly shownFeatures = new Map<string, Set<string>>();
   /** The feature being studied: its row is open and all its places are marked. */
   private activeFeatureId: string | null = null;
+  private study: Study | null = null;
+  /** The part card: picked from the list, so it has a way back there; and opened out or not. */
+  private partFromList = false;
+  private partExpanded = false;
+  /** A part picked by the press-and-hold menu has no card until Details or a tap asks for it. */
+  private cardHeldBack = false;
+  private listScroll = 0;
+  /** The list was reopened by that way back, so closing it lets the selection go too. */
+  private returnedToList = false;
   /** The part being studied stands alone, so its selection colour is left off. */
   private highlightOff = false;
   /** Controls hidden, leaving only the model. */
   private immersive = false;
   private immersiveHintShown = false;
+  /** Finishes a fade: takes the faded controls out of the layout, or lets the shown ones fade in. */
+  private chromeFadeTimer: number | null = null;
   /** The view was cleared by asking for full screen, so asking again brings it all back. */
   private askedFullscreen = false;
   private pendingTap: number | null = null;
@@ -208,6 +299,11 @@ export class ViewerShell {
   async mount(): Promise<void> {
     document.body.classList.add('viewer-locked');
     this.renderShellSkeleton();
+    this.backLayers = new BackLayers(() => this.topLayer());
+    this.visualManager.onSeeThrough = (on) => this.sceneManager?.setSeeThrough(on);
+    // Sheets and the press-and-hold menu come and go on the page body, outside `syncChrome`.
+    this.sheetWatcher = new MutationObserver(() => this.backLayers?.sync());
+    this.sheetWatcher.observe(document.body, { childList: true });
 
     const canvasHost = this.host.querySelector<HTMLElement>('[data-canvas-host]')!;
     this.sceneManager = new SceneManager({
@@ -257,7 +353,7 @@ export class ViewerShell {
       {
         onSingleTap: (pt) => this.handlePickSelect(pt.clientX, pt.clientY),
         onDoubleTap: () => this.handleDoubleTap(),
-        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY),
+        onContextAction: (pt) => this.handleContextAction(pt.clientX, pt.clientY, pt.pointerType !== 'mouse'),
       },
       { multiTapWindowMs: DOUBLE_TAP_MS }
     );
@@ -271,6 +367,7 @@ export class ViewerShell {
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
     this.wide.addEventListener('change', this.layoutHandler);
+    this.sideways.addEventListener('change', this.layoutHandler);
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
     this.syncTriad();
     this.syncChrome();
@@ -287,6 +384,9 @@ export class ViewerShell {
 
   dispose(): void {
     this.disposed = true;
+    this.sheetWatcher?.disconnect();
+    this.backLayers?.dispose();
+    this.backLayers = null;
     this.cancelPendingTap();
     document.querySelector('[data-bench-card]')?.remove();
     showBenchStatus(null);
@@ -298,7 +398,9 @@ export class ViewerShell {
       this.keyHandler = null;
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
+    this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
+    this.sideways.removeEventListener('change', this.layoutHandler);
     document.removeEventListener('fullscreenchange', this.fullscreenHandler);
     if (document.fullscreenElement) void document.exitFullscreen();
     this.disposeGestures?.();
@@ -329,22 +431,24 @@ export class ViewerShell {
     this.host.innerHTML = `
       <div class="v-root">
         <div class="v-body">
-          <aside class="v-side v-side-left" data-left="1" aria-label="Parts" hidden></aside>
           <div class="v-main">
             <header class="v-top">
               <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
               <h1 class="v-title">${escapeHtml(shortName(this.entry))}</h1>
               <button class="icon-link" data-act="help" aria-label="How to move around">${icons.help(22)}</button>
+              <button class="icon-link" data-act="settings" aria-label="Settings">${icons.settings(22)}</button>
               <button class="icon-link" data-act="share" aria-label="Share this view">${icons.share(22)}</button>
             </header>
             <div class="v-stage">
               <div class="viewer-canvas-host" data-canvas-host="1"></div>
-              <svg class="v-axes" data-axes="1" viewBox="0 0 76 64" aria-hidden="true"></svg>
+              <svg class="v-axes" data-axes="1" viewBox="0 0 48 48" role="img" aria-label="${MARKER_DESCRIPTION}"></svg>
+              <div class="v-legend v-flow-legend" data-legend="1" hidden></div>
               <div class="v-float">
                 <div class="v-notice" data-notice="1" role="status" hidden></div>
                 ${this.playerMarkup()}
               </div>
               <aside class="v-side v-side-right" data-right="1" aria-label="Details" hidden></aside>
+              <aside class="v-side v-side-card" data-card="1" aria-label="Parts and motions" hidden></aside>
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
@@ -365,23 +469,8 @@ export class ViewerShell {
     this.root.prepend(this.header);
   }
 
-  private motionButtons(): string {
-    return this.motions.map((m) => `<button data-act="motion" data-id="${m.role}">${m.label}</button>`).join('');
-  }
-
-  /** Phones only: the motion picker, and a slim player that stays while a motion is open. */
   private playerMarkup(): string {
-    if (!this.motions.length) return '';
-    return `
-      <div class="v-chooser v-segmented" data-chooser="1" role="group" aria-label="Motion" hidden>
-        ${this.motionButtons()}
-      </div>
-      <div class="v-player" data-player="1" hidden>
-        <button class="icon-link" data-act="play"></button>
-        <button class="v-player-name" data-act="motions" data-player-name="1"></button>
-        <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
-        <button class="icon-link" data-act="motion-stop" aria-label="Close the motion">${icons.close(18)}</button>
-      </div>`;
+    return this.motions.length ? '<div class="v-player" data-player="float" hidden></div>' : '';
   }
 
   private async loadActiveModel(): Promise<void> {
@@ -409,6 +498,51 @@ export class ViewerShell {
 
       this.hierarchy = buildEngineeringHierarchy(bundle.gltf.scene, bundle.contract);
       this.visualManager.attachHierarchy(this.hierarchy);
+      const embeddedStudy = (bundle.gltf.scene.userData?.study ?? {}) as {
+        systems?: NonNullable<typeof bundle.contract>['systems'];
+        motions?: NonNullable<typeof bundle.contract>['motions'];
+      };
+      const studySystems = bundle.contract?.systems?.length ? bundle.contract.systems : (embeddedStudy.systems ?? []);
+      const studyMotions = bundle.contract?.motions?.length ? bundle.contract.motions : (embeddedStudy.motions ?? []);
+      const stagesByMotion = new Map(
+        studyMotions
+          .filter((m) => typeof m.id === 'string' && Array.isArray(m.stages))
+          .map((m) => [
+            m.id,
+            m.stages!.map((s) => ({ progress: Number(s.progress) || 0, label: String(s.label ?? ''), note: String(s.note ?? '') })),
+          ])
+      );
+      const operating = this.motions.find(m => m.role === 'operating');
+      const clip = bundle.gltf.animations.find(c => c.name === operating?.clip);
+      if (clip) {
+        const display = studyMotions.find(m => m.id === clip.name)?.display;
+        const ids = operatingParts(this.hierarchy, clip, display?.focus ?? display?.visiblePartIds);
+        if (ids.length && ids.length < this.hierarchy.parts.size) this.motionParts.set(clip.name, ids);
+      }
+      for (const system of studySystems) {
+        if (typeof system.motionId !== 'string' || !Array.isArray(system.componentIds)) continue;
+        const reveal = new Set(Array.isArray(system.revealGhostIds) ? system.revealGhostIds : []);
+        const ids = resolveMotionParts(this.hierarchy, system.componentIds.filter(id => !reveal.has(id)));
+        const participants = resolveMotionParts(this.hierarchy, system.componentIds);
+        if (ids.length && participants.length < this.hierarchy.parts.size) {
+          this.motionParts.set(system.motionId, participants);
+        }
+        if (ids.length) this.flowFocus.set(system.motionId, ids);
+        if (typeof system.systemId === 'string') this.flowSystems.set(system.motionId, system.systemId);
+        const colors = Object.entries(system.fluidColors ?? {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
+        );
+        const stages = stagesByMotion.get(system.motionId) ?? [];
+        if (colors.length || stages.length) {
+          this.flowMeta.set(system.motionId, {
+            label: system.label ?? system.motionId,
+            description: system.description ?? '',
+            colors,
+            stages,
+          });
+        }
+      }
+      if (!this.initialState && this.hasCanonicalMembership()) this.explorerMode = 'systems';
       this.sceneManager.setModel(
         bundle.gltf.scene,
         bundle.gltf.animations,
@@ -460,8 +594,8 @@ export class ViewerShell {
     state = resolveVisibilityMasks(state, this.hierarchy.parts.keys(), this.entry.revision);
 
     if (state.selectionLevel) {
-      this.selectionLevel = state.selectionLevel;
-      this.listLevel = state.selectionLevel;
+      this.selectionLevel = state.selectionLevel === 'feature' ? 'part' : state.selectionLevel;
+      this.listLevel = this.selectionLevel;
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
@@ -509,7 +643,17 @@ export class ViewerShell {
         this.activeClipTime = state.animation.time;
         this.sceneManager.seekAnimation(state.animation.time);
         this.sceneManager.setAnimationPlaying(this.activeClipPlaying);
+        this.syncExplorerVisuals();
       }
+    }
+
+    if (state.selectionLevel === 'feature' && state.selected && validPart(state.selected)
+      && featureSheetFor(this.entry.id, state.selected)) {
+      // The link brought its own view: there is nothing earlier to go back to but the whole model.
+      this.study = {
+        partId: state.selected, isolated: null, undoDepth: -2, camera: null, motion: null,
+        partsOpen: this.partsOpen, fromList: false, selected: null, scroll: 0, cardFromList: false,
+      };
     }
 
     if (state.visibilityWarning) {
@@ -532,8 +676,8 @@ export class ViewerShell {
       model: this.entry.id,
       rev: this.entry.revision,
       camera: cam,
-      selected: this.selectedAnchorPartId,
-      selectionLevel: this.selectionLevel,
+      selected: this.study?.partId ?? this.selectedAnchorPartId,
+      selectionLevel: this.study ? 'feature' : this.selectionLevel,
       hidden: Array.from(this.history.hiddenIds),
       translucent: Array.from(this.history.translucentIds),
       isolated: this.history.isolatedIds ? Array.from(this.history.isolatedIds) : undefined,
@@ -574,6 +718,12 @@ export class ViewerShell {
 
   /** `sync: false` highlights the part but leaves the controls as they are for now. */
   private selectPartById(partId: string | null, sync = true): void {
+    if (partId !== this.selectedAnchorPartId) this.partExpanded = false;
+    this.cardHeldBack = false;
+    this.partFromList = false;
+    this.returnedToList = false;
+    // A part picked while the View card is up is what the reader now wants to read about.
+    if (partId) this.viewsOpen = false;
     this.selectedAnchorPartId = partId;
     this.partDetailsForced = false;
     if (!partId || !this.hierarchy) {
@@ -597,7 +747,8 @@ export class ViewerShell {
   /**
    * One tap, one layer: a part is selected; empty space clears the feature being studied, unselects,
    * closes the motion picker, then hides or shows the controls. An open Parts list or section panel
-   * keeps them in place.
+   * keeps them in place. With tap-to-toggle turned off in the View sheet, taps leave the controls as
+   * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
@@ -605,30 +756,48 @@ export class ViewerShell {
     this.contextMenu.hide();
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
-    const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
+    const systemIds = this.activeSystemId
+      ? new Set(canonicalSystemPartIds(this.hierarchy, this.activeSystemId)) : null;
+    const mesh = this.sceneManager.pickMeshAt(clientX, clientY, systemIds
+      ? candidate => systemIds.has(this.hierarchy!.meshToPartId.get(candidate) ?? '') : undefined);
     const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
     this.tappedPartId = partId;
+
+    if (this.study) {
+      // The part stays in hand while its features are open; a tap off it folds the open feature.
+      if (!partId && !dismissedMenu) {
+        if (this.activeFeatureId) this.setActiveFeature(null);
+        else if (tapTogglesControls()) this.setImmersive(!this.immersive);
+      }
+      return;
+    }
 
     if (partId) {
       // Highlight at once. The details wait: opening them resizes the view under a second tap.
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
-        if (selectionDetails()) this.setImmersive(false);
+        if (!this.wide.matches) this.motionsOpen = false;
+        // Respect the tap-controls preference while exposing details in Systems mode.
+        if (tapTogglesControls()) {
+          if (this.activeSystemId && this.hierarchy?.parts.has(partId)) {
+            this.partDetailsForced = true;
+            if (!this.wide.matches) this.partsOpen = false;
+          }
+          if (selectionDetails() || this.partDetailsForced) this.setImmersive(false);
+        }
         this.syncChrome();
         // Not before: a view that moves on the first tap would carry the part from under a second.
         this.followSelection(true);
       }, TAP_SETTLE_MS);
     } else if (dismissedMenu) {
       return;
-    } else if (this.activeFeatureId && this.selectionLevel === 'feature' && this.featureSubject()) {
-      this.setActiveFeature(null);
     } else if (this.selectedAnchorPartId) {
       this.selectPartById(null);
     } else if (this.motionsOpen && !this.immersive) {
       this.motionsOpen = false;
       this.syncChrome();
-    } else if (this.immersive || (!this.partsOpen && !this.sectionOpen)) {
+    } else if (tapTogglesControls() && (this.immersive || (!this.partsOpen && !this.sectionOpen))) {
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
         this.setImmersive(!this.immersive);
@@ -642,6 +811,8 @@ export class ViewerShell {
     this.contextMenu.hide();
     const partId = this.tappedPartId;
     this.tappedPartId = null;
+    // Hiding the only part on show would leave nothing to study.
+    if (this.study) return;
     if (partId) {
       const resolved = this.resolveTarget(partId);
       if (resolved) this.history.hide(resolved.partIds, `Hide ${resolved.targetLabel}`);
@@ -662,26 +833,75 @@ export class ViewerShell {
     if (this.immersive === on) return;
     this.immersive = on;
     if (!on) this.askedFullscreen = false;
-    this.root.classList.toggle('is-immersive', on);
+    this.fadeChrome(on);
+    this.backLayers?.sync();
     if (on && !this.immersiveHintShown) {
       this.immersiveHintShown = true;
       const touch = window.matchMedia('(pointer: coarse)').matches;
-      showToast(`${touch ? 'Tap' : 'Click'} empty space to show the controls`);
+      showToast(
+        tapTogglesControls()
+          ? `${touch ? 'Tap' : 'Click'} empty space to show the controls`
+          : `${touch ? 'Press and hold' : 'Right-click'} the model to show the controls`
+      );
     }
   }
 
-  private handleContextAction(clientX: number, clientY: number): void {
+  /**
+   * Hiding fades the controls out, then takes them out of the layout so the model fills the screen;
+   * showing puts them back see-through, then fades them in. Reduce motion skips the fade.
+   */
+  private fadeChrome(hide: boolean): void {
+    this.clearChromeFade();
+    const classes = this.root.classList;
+    if (reduceMotion()) {
+      classes.toggle('is-chrome-faded', hide);
+      classes.toggle('is-immersive', hide);
+      return;
+    }
+    if (hide) {
+      classes.add('is-chrome-faded');
+      this.chromeFadeTimer = window.setTimeout(() => {
+        this.chromeFadeTimer = null;
+        classes.add('is-immersive');
+      }, CHROME_FADE_MS);
+    } else {
+      classes.add('is-chrome-faded');
+      classes.remove('is-immersive');
+      // Lay the controls out see-through first, so taking the class off below fades them in.
+      void this.root.offsetWidth;
+      classes.remove('is-chrome-faded');
+    }
+  }
+
+  private clearChromeFade(): void {
+    if (this.chromeFadeTimer !== null) window.clearTimeout(this.chromeFadeTimer);
+    this.chromeFadeTimer = null;
+  }
+
+  private handleContextAction(clientX: number, clientY: number, touch: boolean): void {
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
-    if (mesh) {
-      const partId = this.hierarchy.meshToPartId.get(mesh);
-      if (partId) this.selectPartById(partId);
+    const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
+    // The menu and the part's card say the same things, so only one is up at a time.
+    const cardWasUp = partId !== null && partId === this.selectedAnchorPartId && this.cardShowing();
+    if (partId) {
+      if (partId !== this.selectedAnchorPartId) this.selectPartById(partId, false);
+      this.cardHeldBack = true;
+      this.syncChrome();
     }
+    const restoreCard = () => {
+      if (!cardWasUp) return;
+      this.cardHeldBack = false;
+      this.syncChrome();
+    };
 
-    const target = this.getActiveSelectionTarget();
+    // Over empty space the menu holds only Restore all and the controls.
+    const target = partId ? this.getActiveSelectionTarget() : null;
+    const hasHiddenOrIsolated = this.history.hiddenCount > 0 || this.history.isolatedIds !== null;
+    const controls = { hidden: this.immersive, onToggle: () => this.setImmersive(!this.immersive) };
     if (!target) {
-      showToast('Tap a part first');
+      this.contextMenu.show(clientX, clientY, null, this.contextHandlers(null), controls, hasHiddenOrIsolated, touch);
       return;
     }
 
@@ -693,29 +913,59 @@ export class ViewerShell {
         label: target.targetLabel,
         id: target.targetId,
         levelLabel: this.targetLevel(),
+        detail: target.partIds.length === 1
+          ? this.hierarchy.parts.get(target.partIds[0])?.partNumber
+          : `${target.partIds.length} parts`,
         isTranslucent: allTranslucent,
-        hasHiddenOrIsolated: this.history.hiddenCount > 0 || this.history.isolatedIds !== null,
+        hasHiddenOrIsolated,
+        hasFeatures: targetHasFeatures(target.partIds, (partId) => featureSheetFor(this.entry.id, partId)),
       },
-      {
-        onDetails: () => this.openSelectionDetails(),
-        onHide: () => this.hideSelection(),
-        onIsolate: () => this.isolateSelection(),
-        onToggleTranslucent: () => {
-          this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
-        },
-        onFocus: () => this.changeFocusMode(true),
-        onRestore: () => this.history.restoreAll(),
-        onReportIssue: () => this.openReport(),
-        onClose: () => {},
-      }
+      { ...this.contextHandlers(target), onClose: restoreCard },
+      controls,
+      hasHiddenOrIsolated,
+      touch
     );
   }
 
+  private contextHandlers(target: { partIds: string[]; targetLabel: string } | null): ContextMenuActionHandlers {
+    return {
+      onDetails: () => this.openSelectionDetails(),
+      onHide: () => this.hideSelection(),
+      onIsolate: () => this.isolateSelection(),
+      onToggleTranslucent: () => {
+        if (target) this.history.toggleTranslucent(target.partIds, `Translucent ${target.targetLabel}`);
+      },
+      onFocus: () => this.changeFocusMode(true),
+      onFeatures: () => {
+        if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
+      },
+      onRestore: () => {
+        this.motionIsolated = false;
+        this.syncExplorerVisuals();
+        this.history.restoreAll();
+        this.syncChrome();
+      },
+      onReportIssue: () => this.openReport(),
+      onClose: () => {},
+    };
+  }
+
+  private cardShowing(): boolean {
+    return !this.study && !this.cardHeldBack && this.getActiveSelectionTarget() !== null
+      && (this.partDetailsForced || selectionDetails());
+  }
+
   private openSelectionDetails(): void {
+    this.closeFeatures();
     if (!this.getActiveSelectionTarget()) return;
     this.partDetailsForced = true;
+    this.partExpanded = true;
+    this.cardHeldBack = false;
     this.sectionOpen = false;
-    if (!this.wide.matches) this.partsOpen = false;
+    if (!this.wide.matches) {
+      this.partsOpen = false;
+      this.motionsOpen = false;
+    }
     this.setImmersive(false);
     this.syncChrome();
   }
@@ -764,16 +1014,23 @@ export class ViewerShell {
     this.sectionOpen = false;
     this.motionsOpen = false;
     this.activeFeatureId = null;
+    this.study = null;
     this.shownFeatures.clear();
+    this.activeSystemId = null;
+    this.activeTeardownLayer = null;
+    this.hideHardware = false;
+    this.syncExplorerVisuals();
     this.presetView = 'iso';
     this.visualManager.setSelection([]);
     this.setVizMode('solid');
     if (this.sceneManager) {
       this.setSection('none');
+      this.motionIsolated = false;
       this.sceneManager.stopAnimation();
       this.activeClipName = null;
       this.activeClipPlaying = false;
       this.activeClipTime = 0;
+      this.syncExplorerVisuals();
       this.sceneManager.setProjection('perspective');
       this.sceneManager.applyPresetView('iso', true);
     }
@@ -799,6 +1056,7 @@ export class ViewerShell {
 
   private syncTriad(): void {
     this.host.querySelector('[data-axes]')?.toggleAttribute('hidden', !showTriad());
+    this.updateAxes();
   }
 
   private syncLinesPalette(): void {
@@ -833,6 +1091,7 @@ export class ViewerShell {
   private openSection(): void {
     if (!this.sceneManager) return;
     this.sectionOpen = true;
+    if (!this.wide.matches) this.motionsOpen = false;
     if (this.sceneManager.currentSectionState.axis === 'none') this.setSection('z', 0);
     this.syncChrome();
   }
@@ -848,23 +1107,28 @@ export class ViewerShell {
     if (!motion || !this.sceneManager) return;
     const info = this.sceneManager.selectClip(motion.clip, motion.reversed);
     if (!info) return;
+    this.motionIsolated = false;
     this.activeClipName = motion.clip;
     this.activeClipReversed = motion.reversed;
     this.activeClipDuration = info.duration;
     this.activeClipTime = motion.reversed ? info.duration : 0;
     this.activeClipPlaying = play;
-    this.motionsOpen = false;
+    this.lastMotionRole = role;
+    if (!this.wide.matches) this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
   /** Stops the motion and returns the model to rest. */
   private closeMotion(): void {
+    this.motionIsolated = false;
     this.sceneManager?.stopAnimation();
     this.activeClipName = null;
     this.activeClipPlaying = false;
     this.activeClipTime = 0;
     this.motionsOpen = false;
+    this.syncExplorerVisuals();
     this.syncChrome();
   }
 
@@ -885,11 +1149,183 @@ export class ViewerShell {
   }
 
   private syncScrubber(): void {
-    const progress = this.activeClipName
-      ? clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed)
-      : 0;
-    for (const slider of this.host.querySelectorAll<HTMLInputElement>('[data-scrub]')) {
-      if (!slider.matches(':active')) slider.value = String(Math.round(progress * 1000));
+    this.syncPlayers();
+  }
+
+  /** The motions in the order the list shows them and the arrows follow. */
+  private standardMotions(): Motion[] {
+    return groupMotions(this.motions, this.flowSystems).flatMap((group) => group.motions);
+  }
+
+  private orderChoice(): MotionOrderChoice {
+    this.motionChoice ??= motionOrderChoice(this.entry.id);
+    return this.motionChoice;
+  }
+
+  private saveOrderChoice(choice: MotionOrderChoice): void {
+    this.motionChoice = choice;
+    setMotionOrderChoice(this.entry.id, choice);
+    this.syncChrome();
+  }
+
+  private motionOrder(): Motion[] {
+    return orderMotions(this.standardMotions(), this.orderChoice()).played;
+  }
+
+  /** From a drop or a key: the played rows' new order, with the skipped ones after. */
+  private reorderMotions(role: string, to: number): void {
+    const { played, skipped } = orderMotions(this.standardMotions(), this.orderChoice());
+    const order = moveRole(fullOrder(played, skipped), role, to);
+    this.saveOrderChoice({ ...this.orderChoice(), mine: true, order });
+  }
+
+  private activeMotion(): Motion | undefined {
+    return this.motions.find(
+      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
+    );
+  }
+
+  /** An upright phone, where the detail player is a sheet in the dock's place. */
+  private upright(): boolean {
+    return !this.wide.matches && !this.sideways.matches;
+  }
+
+  private playerState(mode: PlayerMode, sheet: boolean): PlayerState | null {
+    const motion = this.activeMotion();
+    if (!motion) return null;
+    const order = this.motionOrder();
+    // Captions belong to the system flows; a whole-engine clip has none.
+    const meta = this.flowMeta.get(motion.clip);
+    return {
+      mode,
+      sheet,
+      isolated: this.motionParts.has(motion.clip) ? this.motionIsolated : undefined,
+      key: motion.role,
+      name: motion.label,
+      position: order.indexOf(motion) + 1,
+      total: order.length,
+      playing: this.activeClipPlaying,
+      progress: clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed),
+      stages: meta?.stages ?? [],
+      description: meta?.description ?? '',
+      colors: meta?.colors ?? [],
+    };
+  }
+
+  /** Fills whichever players are on the page, and the colour key over the model. */
+  private syncPlayers(): void {
+    if (!this.root) return;
+    const floating = this.root.querySelector<HTMLElement>('[data-player="float"]');
+    const sheet = this.root.querySelector<HTMLElement>('[data-player="sheet"]');
+    // A phone's list covers the lower screen, so the player steps aside; a sheet replaces it.
+    const listing = !this.wide.matches && this.motionsOpen;
+    // Another panel on an upright phone leaves the one-row player above it.
+    const mode: PlayerMode = this.upright() ? 'row' : this.playerMode;
+    const state = this.playerState(mode, false);
+    if (floating) {
+      floating.hidden = !state || listing || sheet !== null;
+      if (state && !floating.hidden) renderPlayerView(floating, state);
+    }
+    const detail = sheet ? this.playerState('detail', true) : null;
+    if (sheet && detail) renderPlayerView(sheet, detail);
+
+    const legend = this.root.querySelector<HTMLElement>('[data-legend]');
+    if (legend) {
+      const colors = state?.colors ?? [];
+      legend.hidden = this.upright() || listing || !colors.length;
+      const markup = legend.hidden ? '' : legendMarkup(colors);
+      if (legend.dataset.colors !== markup) {
+        legend.dataset.colors = markup;
+        legend.innerHTML = markup;
+      }
+    }
+  }
+
+  private stepMotion(direction: 1 | -1): void {
+    const order = this.motionOrder();
+    if (!order.length) return;
+    const at = order.indexOf(this.activeMotion()!);
+    // A motion the reader has skipped is not in their order: the arrows start from its end.
+    const next = at < 0 ? (direction > 0 ? 0 : order.length - 1) : (at + direction + order.length) % order.length;
+    this.selectMotion(order[next].role, this.activeClipPlaying);
+  }
+
+  private stepStage(direction: 1 | -1): void {
+    const state = this.playerState(this.playerMode, false);
+    if (!state?.stages.length) return;
+    const next = stageAt(state.stages, state.progress) + direction;
+    const stage = state.stages[Math.max(0, Math.min(state.stages.length - 1, next))];
+    this.scrub(Math.max(0, Math.min(1, stage.progress / 100)));
+    this.syncScrubber();
+  }
+
+  /** The dock's Motions button: the list, or straight to a player, as the reader chose. */
+  private openMotionsTab(): void {
+    const opensTo = motionsOpenTo();
+    if (!this.motionsOpen && !this.activeClipName && opensTo !== 'list') {
+      this.playerMode = opensTo;
+      this.selectMotion(this.lastMotionRole ?? this.motionOrder()[0]?.role ?? '', true);
+      return;
+    }
+    this.toggleMotionList();
+  }
+
+  private toggleMotionList(): void {
+    this.motionsOpen = !this.motionsOpen;
+    // One list at a time: it takes the Parts list's place.
+    if (this.motionsOpen) {
+      this.partsOpen = false;
+      if (!this.wide.matches) this.sectionOpen = false;
+    }
+    this.syncChrome();
+  }
+
+  /** What the phone's Back button should close first; null lets it leave the viewer. */
+  private topLayer(): (() => void) | null {
+    if (this.wide.matches) return null;
+    const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
+    if (sheet) return () => sheet.click();
+    if (this.contextMenu.isOpen) return () => this.contextMenu.dismiss();
+    if (this.immersive) return () => this.setImmersive(false);
+    if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
+    if (this.sectionOpen) return () => this.closeSection(true);
+    if (this.motionsOpen) return () => this.toggleMotionList();
+    if (this.partsOpen && this.systemFocused() && !this.systemBrowsing) return () => this.clearSystemFocus();
+    if (this.partsOpen) {
+      return () => {
+        this.partsOpen = false;
+        if (this.returnedToList) this.selectPartById(null);
+        else this.syncChrome();
+      };
+    }
+    if (this.selectedAnchorPartId) return () => (this.partFromList ? this.backToList() : this.selectPartById(null));
+    if (this.activeClipName && this.playerMode === 'detail') {
+      return () => { this.playerMode = 'row'; this.syncChrome(); };
+    }
+    if (this.activeClipName) return () => this.closeMotion();
+    return null;
+  }
+
+  /** A swipe may end in a click on what it started on; that one click is not a press. */
+  private swallowClick(): void {
+    this.swiped = true;
+    window.setTimeout(() => { this.swiped = false; }, 0);
+  }
+
+  /** A sideways swipe on the player changes motion; up and down change its size. */
+  private endSwipe(x: number, y: number): void {
+    const start = this.swipeStart;
+    this.swipeStart = null;
+    if (!start) return;
+    const dx = x - start.x;
+    const dy = y - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+      this.swallowClick();
+      this.stepMotion(dx < 0 ? 1 : -1);
+    } else if (Math.abs(dy) > 32 && Math.abs(dy) > Math.abs(dx)) {
+      this.swallowClick();
+      this.playerMode = dy < 0 ? 'detail' : 'row';
+      this.syncChrome();
     }
   }
 
@@ -898,6 +1334,9 @@ export class ViewerShell {
       case 'help':
         showGestureGuide();
         break;
+      case 'settings':
+        openSettingsSheet();
+        break;
       case 'share':
         this.openShare();
         break;
@@ -905,11 +1344,60 @@ export class ViewerShell {
         this.togglePlay();
         break;
       case 'motion':
+        this.playerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
         this.selectMotion(id, true);
         break;
-      case 'motions':
-        this.motionsOpen = !this.motionsOpen;
+      case 'motion-isolate': {
+        const ids = this.activeClipName && this.motionParts.get(this.activeClipName);
+        if (!ids || !this.hierarchy) break;
+        this.motionIsolated = !this.motionIsolated;
+        this.syncExplorerVisuals();
         this.syncChrome();
+        if (this.motionIsolated) {
+          const meshes = ids.filter(id => this.visualManager.isPartVisible(id))
+            .flatMap(id => this.hierarchy!.parts.get(id)?.meshes ?? []);
+          this.sceneManager?.focusOnMeshes(meshes, !reduceMotion());
+        }
+        break;
+      }
+      case 'motion-prev':
+        this.stepMotion(-1);
+        break;
+      case 'motion-next':
+        this.stepMotion(1);
+        break;
+      case 'stage-prev':
+        this.stepStage(-1);
+        break;
+      case 'stage-next':
+        this.stepStage(1);
+        break;
+      case 'player-row':
+      case 'player-detail':
+        this.playerMode = action === 'player-row' ? 'row' : 'detail';
+        this.syncChrome();
+        break;
+      case 'motions-tab':
+        this.closeFeatures();
+        this.openMotionsTab();
+        break;
+      case 'order-mode':
+        this.saveOrderChoice(id === 'mine'
+          ? startOwnOrder(this.standardMotions(), this.orderChoice())
+          : { ...this.orderChoice(), mine: false });
+        break;
+      case 'order-skip':
+        this.saveOrderChoice(toggleSkipped(startOwnOrder(this.standardMotions(), this.orderChoice()), id));
+        break;
+      case 'order-reset':
+        this.saveOrderChoice({ ...STANDARD_ORDER, mine: true, order: this.standardMotions().map((m) => m.role) });
+        break;
+      case 'opens-to':
+        setMotionsOpenTo(id as MotionsOpenTo);
+        this.syncChrome();
+        break;
+      case 'motions':
+        this.toggleMotionList();
         break;
       case 'motion-stop':
         this.closeMotion();
@@ -918,19 +1406,33 @@ export class ViewerShell {
         this.setVizMode(id as VisualizationMode);
         break;
       case 'parts':
+        // From the features view the button always opens the list.
+        if (this.study) {
+          this.closeFeatures();
+          this.partsOpen = false;
+        }
         this.partsOpen = !this.partsOpen;
+        this.returnedToList = false;
         if (this.partsOpen) this.listLevel = this.selectionLevel;
         this.motionsOpen = false;
         if (!this.wide.matches) this.sectionOpen = false;
         this.syncChrome();
         break;
       case 'views':
-        this.openView();
+        if (!this.wide.matches) {
+          this.openView();
+          break;
+        }
+        this.closeFeatures();
+        this.sectionOpen = false;
+        this.viewsOpen = !this.viewsOpen;
+        this.syncChrome();
         break;
       case 'report':
         this.openReport();
         break;
       case 'section':
+        this.closeFeatures();
         if (this.sectionOpen) this.closeSection(true);
         else this.openSection();
         break;
@@ -954,6 +1456,42 @@ export class ViewerShell {
       case 'reset':
         this.resetEntireScene();
         break;
+      case 'explorer-mode':
+        this.changeExplorerMode(id as ExplorerMode);
+        break;
+      case 'explorer-tier':
+        if (this.collapsedTiers.has(id!)) this.collapsedTiers.delete(id!);
+        else this.collapsedTiers.add(id!);
+        this.syncChrome();
+        break;
+      case 'explorer-system':
+        this.pickExplorerSystem(id!);
+        break;
+      case 'teardown-back':
+      case 'teardown-next': {
+        const step = teardownStep(this.teardownLayers(), this.activeTeardownLayer);
+        this.setTeardownRemoved(step.removed + (action === 'teardown-next' ? 1 : -1));
+        break;
+      }
+      case 'system-clear':
+        this.clearSystemFocus();
+        break;
+      case 'system-parts':
+        this.systemBrowsing = true;
+        this.syncChrome();
+        break;
+      case 'system-isolate':
+        this.isolateSystem();
+        break;
+      case 'system-vis':
+        this.toggleSystemVisibility(id);
+        break;
+      case 'explorer-part':
+        this.inspectExplorerPart(id!);
+        break;
+      case 'hardware':
+        this.setHardwareHidden(!this.hideHardware);
+        break;
       case 'level':
         this.listLevel = id as SelectionLevel;
         this.selectionLevel = this.listLevel;
@@ -966,8 +1504,23 @@ export class ViewerShell {
       case 'vis':
         this.toggleGroup(id);
         break;
+      case 'group-vis':
+        this.toggleSubassembly(id);
+        break;
+      case 'group-toggle':
+        if (this.collapsedGroups.has(id)) this.collapsedGroups.delete(id);
+        else this.collapsedGroups.add(id);
+        this.syncChrome();
+        break;
       case 'select-all':
         this.toggleAllListed();
+        break;
+      case 'part-back':
+        this.backToList();
+        break;
+      case 'part-details':
+        this.partExpanded = !this.partExpanded;
+        this.syncChrome();
         break;
       case 'close-part':
         this.selectPartById(null);
@@ -978,8 +1531,24 @@ export class ViewerShell {
       case 'feature-vis':
         this.toggleFeature(id);
         break;
-      case 'feature-part':
-        this.studyPart(id);
+      case 'features-all':
+      case 'features-default':
+      case 'features-none':
+        this.setFeaturesView(action.replace('features-', '') as FeaturesView);
+        break;
+      case 'features': {
+        const target = this.getActiveSelectionTarget();
+        if (target?.partIds.length === 1) this.openFeatures(target.partIds[0]);
+        break;
+      }
+      case 'features-of':
+        this.openFeatures(id, true);
+        break;
+      case 'features-back':
+        this.closeFeatures();
+        break;
+      case 'features-close':
+        this.closeFeatures(true);
         break;
       case 'feature-label':
         this.openFeature(id);
@@ -1000,6 +1569,8 @@ export class ViewerShell {
         this.history.redo();
         break;
       case 'show-all':
+        this.motionIsolated = false;
+        this.clearExplorerFocus();
         this.history.restoreAll();
         break;
     }
@@ -1008,8 +1579,104 @@ export class ViewerShell {
   private bindChrome(): void {
     // Listeners sit on the viewer root, which goes away with the viewer.
     this.root.addEventListener('click', (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-act]');
+      // The click that ends a swipe on the player is not a press of what it started on.
+      if (this.swiped) {
+        this.swiped = false;
+        event.preventDefault();
+        return;
+      }
+      const target = event.target as HTMLElement;
+      const setting = target.closest<HTMLButtonElement>('[data-views] [data-row]');
+      if (setting && !setting.disabled) {
+        runViewAction(setting, this.viewOptions());
+        this.syncChrome();
+        return;
+      }
+      const link = target.closest<HTMLAnchorElement>('a[href^="#/"]');
+      if (link && this.backLayers?.release()) {
+        event.preventDefault();
+        window.location.replace(link.href);
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>('[data-act]');
       if (button && !button.disabled) this.act(button.dataset.act!, button.dataset.id);
+    });
+    this.root.addEventListener('pointerdown', (event) => {
+      const target = event.target as HTMLElement;
+      // The flat handle at the top of a phone's list: drag it to change the list's height.
+      const bottom = this.root.querySelector<HTMLElement>('[data-bottom]');
+      const sheet = target.closest<HTMLElement>('.v-bottom > .v-panel');
+      const kind = bottom?.dataset.panel ?? '';
+      if (sheet && this.upright() && ['parts', 'motions', 'features'].includes(kind) && target.closest('.v-grab')) {
+        const resize = new ResizeDrag(sheet, phoneLimits());
+        resize.begin(event);
+        this.sheetDrag = { resize, kind };
+        capturePointer(sheet, event.pointerId);
+        event.preventDefault();
+        return;
+      }
+      const grip = target.closest<HTMLElement>('[data-grip]');
+      if (grip) {
+        const row = grip.closest<HTMLElement>('.v-order-row')!;
+        this.drag = { row, list: row.parentElement!, grip, id: event.pointerId };
+        capturePointer(grip, event.pointerId);
+        row.classList.add('is-dragging');
+        event.preventDefault();
+        return;
+      }
+      this.swipeStart = event.pointerType !== 'mouse' && target.closest('[data-player]') && !target.closest('input')
+        ? { x: event.clientX, y: event.clientY }
+        : null;
+    });
+    this.root.addEventListener('pointermove', (event) => {
+      if (this.sheetDrag) {
+        this.sheetDrag.resize.move(event);
+        return;
+      }
+      const drag = this.drag;
+      if (!drag || event.pointerId !== drag.id) return;
+      // The row follows the pointer through its list: before the first row whose middle is below it.
+      const rows = [...drag.list.children].filter((r) => r !== drag.row) as HTMLElement[];
+      const before = rows.find((r) => {
+        const box = r.getBoundingClientRect();
+        return event.clientY < box.top + box.height / 2;
+      });
+      if (before) drag.list.insertBefore(drag.row, before);
+      else drag.list.appendChild(drag.row);
+    });
+    const dropRow = () => {
+      const drag = this.drag;
+      if (!drag) return;
+      this.drag = null;
+      drag.row.classList.remove('is-dragging');
+      const role = drag.row.dataset.role!;
+      const list = [...drag.list.children].map((r) => (r as HTMLElement).dataset.role!);
+      // Rows dropped among the played ones are played; the skipped list keeps its own order.
+      if (drag.list.dataset.orderList === 'played') this.reorderMotions(role, list.indexOf(role));
+      else this.syncChrome();
+    };
+    const dropSheet = (event: PointerEvent) => {
+      const drag = this.sheetDrag;
+      if (!drag) return;
+      this.sheetDrag = null;
+      const height = drag.resize.finish(event);
+      if (height === null) this.sheetHeights.delete(drag.kind);
+      else this.sheetHeights.set(drag.kind, height);
+    };
+    this.root.addEventListener('pointerup', (event) => {
+      if (this.sheetDrag) return dropSheet(event);
+      if (this.drag) return dropRow();
+      this.endSwipe(event.clientX, event.clientY);
+    });
+    this.root.addEventListener('pointercancel', (event) => { this.swipeStart = null; dropSheet(event); dropRow(); });
+    this.root.addEventListener('keydown', (event) => {
+      const grip = (event.target as HTMLElement).closest<HTMLElement>('[data-grip]');
+      if (!grip || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+      event.preventDefault();
+      const row = grip.closest<HTMLElement>('.v-order-row')!;
+      if (row.parentElement?.dataset.orderList !== 'played') return;
+      const at = [...row.parentElement.children].indexOf(row);
+      this.reorderMotions(row.dataset.role!, at + (event.key === 'ArrowDown' ? 1 : -1));
     });
     this.root.addEventListener('input', (event) => {
       const input = event.target as HTMLInputElement;
@@ -1017,15 +1684,11 @@ export class ViewerShell {
         this.scrub(Number(input.value) / 1000);
       } else if (input.matches('[data-section-pos]')) {
         this.setSection(this.sceneManager?.currentSectionState.axis ?? 'none', Number(input.value));
+      } else if (input.matches('[data-teardown-slider]')) {
+        this.setTeardownRemoved(Number(input.value));
       } else if (input.matches('[data-search]')) {
         this.partSearch = input.value;
         this.syncChrome();
-      }
-    });
-    this.root.addEventListener('change', (event) => {
-      const input = event.target as HTMLInputElement;
-      if (input.matches('[data-select-all]')) {
-        this.toggleAllListed();
       }
     });
   }
@@ -1048,14 +1711,18 @@ export class ViewerShell {
         return;
       }
       if (e.key === 'Escape') {
-        this.contextMenu.hide();
+        this.contextMenu.dismiss();
         if (this.immersive) {
           this.setImmersive(false);
         } else if (this.motionsOpen) {
           this.motionsOpen = false;
           this.syncChrome();
-        } else if (this.activeFeatureId && this.selectionLevel === 'feature') {
-          this.setActiveFeature(null);
+        } else if (this.study) {
+          if (this.activeFeatureId) this.setActiveFeature(null);
+          else this.closeFeatures();
+        } else if (this.viewsOpen) {
+          this.viewsOpen = false;
+          this.syncChrome();
         } else if (this.selectedAnchorPartId) this.selectPartById(null);
         return;
       }
@@ -1077,43 +1744,51 @@ export class ViewerShell {
   private syncChrome(): void {
     if (!this.root) return;
     const wide = this.wide.matches;
-    const left = this.root.querySelector<HTMLElement>('[data-left]')!;
     const right = this.root.querySelector<HTMLElement>('[data-right]')!;
     const bottom = this.root.querySelector<HTMLElement>('[data-bottom]')!;
-    const selected = this.getActiveSelectionTarget() !== null;
-    // The card would cover a part's feature labels, so it opens then only when asked for.
-    const studying = this.selectionLevel === 'feature' && this.featureSubject() !== null;
-    const showDetails = selected && (this.partDetailsForced || (selectionDetails() && !studying));
+    // The features view takes the place of every other panel.
+    const studying = this.study !== null;
+    const showDetails = this.cardShowing();
 
+    const card = this.root.querySelector<HTMLElement>('[data-card]')!;
     if (wide) {
-      this.showPanel(left, this.partsOpen ? 'parts' : null);
-      this.showPanel(right, this.sectionOpen ? 'section' : showDetails ? 'part' : null);
+      // One card at each side: lists on the left; what is being looked at or set on the right.
+      this.showPanel(card, studying ? null : this.motionsOpen ? 'motions' : this.partsOpen ? 'parts' : null);
+      this.showPanel(right, studying ? 'features' : this.sectionOpen ? 'section'
+        : this.viewsOpen ? 'views' : showDetails ? 'part'
+          : this.partsOpen && this.systemFocused() ? 'system' : null);
       this.renderDock(bottom);
     } else {
-      this.showPanel(left, null);
-      this.showPanel(right, null);
-      const panel: Panel | null = this.sectionOpen
+      this.showPanel(card, null);
+      const panel: Panel | null = studying
+        ? 'features'
+        : this.sectionOpen
         ? 'section'
-        : this.partsOpen
-          ? 'parts'
+        : this.motionsOpen
+          ? 'motions'
+          : this.partsOpen
+          ? (this.systemFocused() && !this.systemBrowsing ? 'system' : 'parts')
           : showDetails
             ? 'part'
-            : null;
-      this.renderBottom(bottom, panel);
+            : this.upright() && this.playerMode === 'detail' && this.activeMotion()
+              ? 'player'
+              : null;
+      // On its side a phone keeps the rail, and a part's card floats at the bottom left.
+      const floating = this.sideways.matches && panel === 'part';
+      this.showPanel(right, floating ? 'part' : null);
+      this.renderBottom(bottom, floating ? null : panel);
     }
     if (wide) this.floatPanel(this.root.querySelector<HTMLElement>('[data-bottom]')!, 0);
     this.renderNotice();
-    this.renderPlayer();
     this.syncControls();
     this.syncLevelLabels();
     this.syncFeatures();
+    this.backLayers?.sync();
   }
 
   /** The part whose features are on show: the one selected, or else the only one isolated. */
   private featureSubject(): { partId: string; sheet: FeatureSheet } | null {
-    const isolated = this.history.isolatedIds;
-    const partId =
-      this.selectedAnchorPartId ?? (isolated?.size === 1 ? isolated.values().next().value! : null);
+    const partId = this.study?.partId;
     if (!partId) return null;
     const sheet = featureSheetFor(this.entry.id, partId);
     return sheet ? { partId, sheet } : null;
@@ -1130,7 +1805,7 @@ export class ViewerShell {
 
   private syncFeatures(): void {
     if (!this.featureOverlay) return;
-    const subject = this.selectionLevel === 'feature' ? this.featureSubject() : null;
+    const subject = this.featureSubject();
     this.syncHighlight(subject !== null && this.history.isolatedIds?.size === 1);
     const mesh =
       subject && this.visualManager.isPartVisible(subject.partId)
@@ -1165,13 +1840,14 @@ export class ViewerShell {
     const rise = parseFloat(stage.style.getPropertyValue('--rise')) || 0;
     const float = stage.querySelector<HTMLElement>('.v-float')?.offsetHeight ?? 0;
     const side = stage.querySelector<HTMLElement>('.v-side-right');
-    const covered = side && !side.hidden ? side.offsetWidth : 0;
+    // Zero width covers both a closed card and one taken out of the layout with the controls.
+    const covered = side?.offsetWidth ? stage.clientWidth - side.offsetLeft : 0;
     return {
       left: 8,
       right: stage.clientWidth - covered - 8,
       top: 8,
-      bottom: stage.clientHeight - rise - (float ? float + 16 : 8),
-      rightTop: showTriad() ? 72 : 8,
+      bottom: stage.clientHeight - rise - (this.wide.matches ? 72 : 0) - (float ? float + 16 : 8),
+      rightTop: showTriad() ? 64 : 8,
     };
   }
 
@@ -1180,6 +1856,15 @@ export class ViewerShell {
     const subject = this.featureSubject();
     // Studying a feature that is switched off would mark nothing.
     if (id && subject) this.shownFor(subject.sheet).add(id);
+    this.syncChrome();
+  }
+
+  /** Every label, the ones the sheet starts with, or none: for adding features one at a time. */
+  private setFeaturesView(view: FeaturesView): void {
+    const subject = this.featureSubject();
+    if (!subject) return;
+    this.shownFeatures.set(subject.sheet.id, featureIdsFor(subject.sheet.features, view));
+    if (this.activeFeatureId && !this.shownFor(subject.sheet).has(this.activeFeatureId)) this.activeFeatureId = null;
     this.syncChrome();
   }
 
@@ -1195,27 +1880,9 @@ export class ViewerShell {
     this.syncChrome();
   }
 
-  private toggleAllFeatures(): void {
-    const subject = this.featureSubject();
-    if (!subject) return;
-    const shown = this.shownFor(subject.sheet);
-    const listed = matchFeatures(subject.sheet, this.partSearch);
-    const anyShown = listed.some((f) => shown.has(f.id));
-    for (const feature of listed) {
-      if (anyShown) shown.delete(feature.id);
-      else shown.add(feature.id);
-    }
-    if (this.activeFeatureId && !shown.has(this.activeFeatureId)) this.activeFeatureId = null;
-    this.syncChrome();
-  }
-
-  /** Opens the feature list at a feature, from its label. */
+  /** Opens a feature in the list, from its label on the model. */
   private openFeature(id: string): void {
     this.setImmersive(false);
-    this.partsOpen = true;
-    this.listLevel = 'feature';
-    this.motionsOpen = false;
-    if (!this.wide.matches) this.sectionOpen = false;
     this.setActiveFeature(id);
     // Bring the row to the top of the list, so its text shows. `scrollIntoView` would move the page too.
     const row = this.root.querySelector('.v-feature.is-selected');
@@ -1225,14 +1892,102 @@ export class ViewerShell {
     }
   }
 
-  /** Shows one part on its own, ready to have its features looked at. */
-  private studyPart(partId: string): void {
+  /** Puts a part on its own and lists its features, remembering the view to come back to. */
+  private openFeatures(partId: string, fromList = false): void {
     const part = this.hierarchy?.parts.get(partId);
-    if (!part) return;
-    const alone = this.history.isolatedIds?.size === 1 && this.history.isolatedIds.has(partId);
-    if (!alone) this.history.isolate([partId], `Isolate ${part.label}`);
-    this.selectPartById(partId);
-    this.focusSelected();
+    if (!part || this.study || !featureSheetFor(this.entry.id, partId)) return;
+    const motion = this.activeMotion();
+    const isolated = this.history.isolatedIds ? [...this.history.isolatedIds] : null;
+    const camera = this.sceneManager?.getCameraState();
+    this.study = {
+      partId,
+      isolated,
+      undoDepth: this.history.undoCount,
+      camera: camera ? { pos: camera.pos, target: camera.target } : null,
+      motion: motion
+        ? {
+            role: motion.role,
+            playing: this.activeClipPlaying,
+            progress: clipProgress(this.activeClipTime, this.activeClipDuration, this.activeClipReversed),
+          }
+        : null,
+      partsOpen: this.partsOpen,
+      fromList,
+      selected: this.selectedAnchorPartId,
+      scroll: this.partsScroll(),
+      cardFromList: this.partFromList,
+    };
+    // Labels sit on the part at rest, so a motion stands aside until the features are closed.
+    if (motion) this.closeMotion();
+    this.motionsOpen = false;
+    this.viewsOpen = false;
+    this.setImmersive(false);
+    if (!(isolated?.length === 1 && isolated[0] === partId)) this.history.isolate([partId], `Isolate ${part.label}`);
+    this.selectPartById(partId, false);
+    this.syncChrome();
+    // Close in, unlike a tap's gentle move: the part is all there is to look at.
+    this.sceneManager?.focusOnMeshes(part.meshes, true);
+  }
+
+  /** Closes the features view and puts back what was there: visibility, motion and camera. */
+  private closeFeatures(deselect = false): void {
+    const study = this.study;
+    if (!study) return;
+    this.study = null;
+    this.activeFeatureId = null;
+    this.partsOpen = study.partsOpen;
+    const now = this.history.isolatedIds;
+    const wasAlone = study.isolated?.length === 1 && study.isolated[0] === study.partId;
+    // Leave visibility be where the part was already on its own, or has since been let out.
+    if (!wasAlone && now?.size === 1 && now.has(study.partId)) {
+      if (this.history.undoCount === study.undoDepth + 1) this.history.undo();
+      else if (study.isolated) this.history.isolate(study.isolated);
+      else this.history.clearIsolation();
+    }
+    if (study.motion) {
+      this.selectMotion(study.motion.role, study.motion.playing);
+      this.scrub(study.motion.progress);
+    }
+    if (study.camera) {
+      this.sceneManager?.setCameraPose(
+        new THREE.Vector3(...study.camera.pos),
+        new THREE.Vector3(...study.camera.target),
+        true
+      );
+    }
+    if (deselect) {
+      this.selectPartById(null);
+    } else if (study.fromList) {
+      this.selectPartById(study.selected);
+      const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+      if (list) list.scrollTop = study.scroll;
+    } else {
+      this.partDetailsForced = true;
+      this.partFromList = study.cardFromList;
+      this.syncChrome();
+    }
+  }
+
+  private partsScroll(): number {
+    return this.root.querySelector('.v-panel-parts .v-panel-scroll')?.scrollTop ?? 0;
+  }
+
+  /** From a part picked in the list, back to the same results at the same place. */
+  private backToList(): void {
+    this.partFromList = false;
+    this.returnedToList = true;
+    this.partsOpen = true;
+    this.syncChrome();
+    const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+    if (list) list.scrollTop = this.listScroll;
+  }
+
+  /** The shortcut on a list row, for a part that has features recorded. */
+  private featuresShortcut(partId: string, label: string): string {
+    const sheet = featureSheetFor(this.entry.id, partId);
+    return sheet
+      ? `<button class="icon-link v-features-of" data-act="features-of" data-id="${escapeHtml(partId)}" aria-label="Show the ${sheet.features.length} features of ${escapeHtml(label)}">${icons.callout(20)}</button>`
+      : '';
   }
 
   /**
@@ -1261,7 +2016,24 @@ export class ViewerShell {
     }
     if (!panel) return;
     this.renderPanel(bottom, panel);
+    if (panel === 'parts' || panel === 'motions' || panel === 'features') this.ensureGrab(bottom);
+    const saved = this.sheetHeights.get(panel);
+    const sheet = bottom.querySelector<HTMLElement>('.v-panel');
+    if (saved && sheet && this.upright()) {
+      sheet.style.height = `${saved}px`;
+      sheet.style.maxHeight = 'none';
+    }
     if (over) this.floatPanel(bottom, dockHeight);
+  }
+
+  /** The strip at the top of a phone's list that a finger takes hold of to change the list's height. */
+  private ensureGrab(bottom: HTMLElement): void {
+    const sheet = bottom.querySelector<HTMLElement>(':scope > .v-panel');
+    if (!sheet || sheet.querySelector(':scope > .v-grab')) return;
+    const grab = document.createElement('div');
+    grab.className = 'v-grab';
+    grab.setAttribute('aria-hidden', 'true');
+    sheet.prepend(grab);
   }
 
   /** Holds the bottom bar at `height` with its panel rising above it; 0 lets it size itself. */
@@ -1272,18 +2044,6 @@ export class ViewerShell {
     const panel = bottom.firstElementChild as HTMLElement | null;
     const rise = height > 0 && panel ? Math.max(0, panel.offsetHeight - height) : 0;
     stage.style.setProperty('--rise', `${rise}px`);
-  }
-
-  private renderPlayer(): void {
-    const chooser = this.root.querySelector<HTMLElement>('[data-chooser]');
-    const player = this.root.querySelector<HTMLElement>('[data-player]');
-    if (!chooser || !player) return;
-    const active = this.motions.find(
-      (m) => m.clip === this.activeClipName && m.reversed === this.activeClipReversed
-    );
-    chooser.hidden = this.wide.matches || !this.motionsOpen;
-    player.hidden = this.wide.matches || !this.activeClipName;
-    player.querySelector('[data-player-name]')!.textContent = active?.label ?? 'Motion';
   }
 
   private showPanel(side: HTMLElement, panel: Panel | null): void {
@@ -1298,46 +2058,77 @@ export class ViewerShell {
 
   private renderPanel(container: HTMLElement, panel: Panel): void {
     if (panel === 'parts') this.renderPartsPanel(container);
+    else if (panel === 'motions') this.renderMotions(container);
+    else if (panel === 'player') this.renderPlayerSheet(container);
+    else if (panel === 'features') this.renderFeaturesPanel(container);
+    else if (panel === 'views') this.renderViewsPanel(container);
+    else if (panel === 'system') this.renderSystemPanel(container);
     else if (panel === 'part') this.renderPartPanel(container);
     else this.renderSectionPanel(container);
   }
 
+  private renderMotions(container: HTMLElement): void {
+    const stages = new Map([...this.flowMeta].map(([clip, meta]) => [clip, meta.stages.length]));
+    renderMotionList(container, groupMotions(this.motions, this.flowSystems), stages);
+    // The groups are drawn once; the reader's own order is an editor drawn again as it changes.
+    const body = container.querySelector<HTMLElement>('[data-motion-body]')!;
+    const choice = this.orderChoice();
+    const { played, skipped } = orderMotions(this.standardMotions(), choice);
+    const markup = choice.mine
+      ? orderEditorMarkup(played, skipped)
+      : motionListMarkup(groupMotions(this.motions, this.flowSystems), stages);
+    if (this.drag || body.dataset.drawn === markup) return;
+    body.dataset.drawn = markup;
+    const focused = document.activeElement instanceof HTMLElement && body.contains(document.activeElement)
+      ? document.activeElement : null;
+    const again = focused?.dataset.grip ? `[data-role="${focused.closest('li')?.dataset.role}"] [data-grip]`
+      : focused?.dataset.act === 'order-skip' ? `[data-act="order-skip"][data-id="${focused.dataset.id}"]` : null;
+    body.innerHTML = markup;
+    if (again) body.querySelector<HTMLElement>(again)?.focus();
+  }
+
+  private renderPlayerSheet(container: HTMLElement): void {
+    if (container.dataset.panel === 'player') return;
+    container.dataset.panel = 'player';
+    container.innerHTML = '<div class="v-panel v-panel-player"><div class="v-player" data-player="sheet"></div></div>';
+  }
+
+  private renderViewsPanel(container: HTMLElement): void {
+    if (container.dataset.panel !== 'views') {
+      container.dataset.panel = 'views';
+      container.innerHTML = `
+        <div class="v-panel v-panel-views">
+          <div class="v-panel-head">
+            <h2>View</h2>
+            <button class="icon-link" data-act="views" aria-label="Close">${icons.close(20)}</button>
+          </div>
+          <div class="v-panel-scroll" data-views></div>
+        </div>`;
+    }
+    const body = container.querySelector<HTMLElement>('[data-views]')!;
+    const markup = viewMarkup(this.viewOptions(), true);
+    if (body.dataset.drawn === markup) return;
+    body.dataset.drawn = markup;
+    // Redrawing must not drop the keyboard's place.
+    const focused = document.activeElement instanceof HTMLElement && body.contains(document.activeElement)
+      ? document.activeElement.dataset
+      : null;
+    const again = focused?.row ? `[data-row="${focused.row}"]${focused.id ? `[data-id="${focused.id}"]` : ''}` : null;
+    body.innerHTML = markup;
+    if (again) body.querySelector<HTMLElement>(again)?.focus();
+  }
+
   private renderDock(container: HTMLElement): void {
-    const wide = this.wide.matches;
-    const kind = wide ? 'dock-wide' : 'dock';
-    if (container.dataset.panel === kind) return;
-    container.dataset.panel = kind;
-    const motion =
-      wide && this.motions.length
-        ? `
-        <div class="v-motion">
-          <div class="v-segmented" role="group" aria-label="Motion">
-            ${this.motionButtons()}
-          </div>
-          <div class="v-scrub">
-            <button class="icon-link" data-act="play"></button>
-            <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
-          </div>
-        </div>`
-        : '';
+    if (container.dataset.panel === 'dock') return;
+    container.dataset.panel = 'dock';
     const partsLabel = selectionLevelLabels(this.selectionLevel).toolbarLabel;
     container.innerHTML = `
       <div class="v-dock">
-        ${motion}
         <div class="v-tools">
           <button data-act="parts">${icons.layers(22)}<span data-level-label>${partsLabel}</span></button>
-          ${this.motions.length ? `<button data-act="motions">${icons.play(22)}<span>Motions</span></button>` : ''}
+          ${this.motions.length ? `<button data-act="motions-tab">${icons.play(22)}<span>Motions</span></button>` : ''}
           <button data-act="views">${icons.cube(22)}<span>Views</span></button>
           <button data-act="report">${icons.flag(22)}<span>Report</span></button>
-        </div>
-        <div class="v-desk-tools">
-          <div class="v-segmented" role="group" aria-label="Display">
-            ${VIZ_MODES.map((m) => `<button data-act="viz" data-id="${m.id}">${m.label}</button>`).join('')}
-          </div>
-          <button class="v-tool" data-act="parts">${icons.layers(18)}<span data-level-label>${partsLabel}</span></button>
-          <button class="v-tool" data-act="views">${icons.cube(18)} Views</button>
-          <button class="v-tool" data-act="section">${icons.scissors(18)} Section</button>
-          <button class="v-tool" data-act="reset">${icons.reset(18)} Reset</button>
         </div>
       </div>
     `;
@@ -1347,22 +2138,38 @@ export class ViewerShell {
   private syncControls(): void {
     const press = (selector: string, on: boolean) =>
       this.root.querySelectorAll(selector).forEach((b) => b.setAttribute('aria-pressed', String(on)));
-    for (const motion of this.motions) {
-      const chosen = this.activeClipName
-        ? this.activeClipName === motion.clip && this.activeClipReversed === motion.reversed
-        : this.wide.matches && motion === this.motions[0];
-      press(`[data-act="motion"][data-id="${motion.role}"]`, chosen);
+    const active = this.activeMotion();
+    for (const motion of this.motions) press(`[data-act="motion"][data-id="${motion.role}"]`, motion === active);
+    for (const mode of ['standard', 'mine']) {
+      press(`[data-act="order-mode"][data-id="${mode}"]`, this.orderChoice().mine === (mode === 'mine'));
     }
-    this.root.querySelectorAll('[data-act="play"]').forEach((play) => {
-      play.innerHTML = this.activeClipPlaying ? icons.pause(22) : icons.play(22);
-      play.setAttribute('aria-label', this.activeClipPlaying ? 'Pause' : 'Play');
-    });
-    for (const mode of VIZ_MODES) press(`[data-act="viz"][data-id="${mode.id}"]`, this.vizMode === mode.id);
-    press('.v-tools [data-act="motions"]', this.motionsOpen || this.activeClipName !== null);
-    press('.v-desk-tools [data-act="parts"]', this.partsOpen);
-    press('[data-act="section"]', this.sectionOpen);
+    for (const choice of ['list', 'detail', 'row']) {
+      press(`[data-act="opens-to"][data-id="${choice}"]`, motionsOpenTo() === choice);
+    }
+    press('[data-act="motions-tab"]', this.motionsOpen || this.activeClipName !== null);
+    press('.v-tools [data-act="parts"]', this.wide.matches && this.partsOpen);
+    press('.v-tools [data-act="views"]', this.wide.matches && this.viewsOpen);
     press('.v-part-actions [data-act="focus"]', focusMode());
     this.syncScrubber();
+  }
+
+  /** The assemblies, named and sorted, each with the parts it holds. */
+  private subassemblyGroups(): PartGroup[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    return Array.from(hierarchy.subassemblies, ([key, group]) => {
+      const part = hierarchy.parts.get(group.partIds[0]);
+      const system = part?.systemLabel ?? '';
+      // Parts without their own assembly are all called "General"; name those by their system.
+      return group.label === 'General'
+        ? {
+            key,
+            label: system,
+            note: part && this.hasNamedAssemblies(part.systemId) ? 'Other parts' : '',
+            ids: group.partIds,
+          }
+        : { key, label: group.label, note: system, ids: group.partIds };
+    }).sort((a, b) => a.label.localeCompare(b.label));
   }
 
   private partGroups(): PartGroup[] {
@@ -1374,21 +2181,7 @@ export class ViewerShell {
         return { key: id, label: system.label, note: '', ids: system.partIds };
       });
     }
-    if (this.listLevel === 'subassembly') {
-      return Array.from(hierarchy.subassemblies, ([key, group]) => {
-        const part = hierarchy.parts.get(group.partIds[0]);
-        const system = part?.systemLabel ?? '';
-        // Parts without their own assembly are all called "General"; name those by their system.
-        return group.label === 'General'
-          ? {
-              key,
-              label: system,
-              note: part && this.hasNamedAssemblies(part.systemId) ? 'Other parts' : '',
-              ids: group.partIds,
-            }
-          : { key, label: group.label, note: system, ids: group.partIds };
-      }).sort((a, b) => a.label.localeCompare(b.label));
-    }
+    if (this.listLevel === 'subassembly') return this.subassemblyGroups();
     return Array.from(hierarchy.parts.values(), (part) => ({
       key: part.id,
       label: part.label,
@@ -1397,27 +2190,105 @@ export class ViewerShell {
     }));
   }
 
+  /**
+   * The Part list under its assemblies: what the search matches (a whole assembly when its name
+   * does) and what the hardware switch leaves.
+   */
+  private groupedPartRows(): PartGroup[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    const query = this.partSearch.trim().toLowerCase();
+    const partMatches = (id: string) => {
+      const part = hierarchy.parts.get(id);
+      return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
+    };
+    return this.subassemblyGroups().flatMap((group) => {
+      const whole = !query || group.label.toLowerCase().includes(query);
+      const ids = this.filterHardware(group.ids).filter((id) => whole || partMatches(id));
+      return ids.length ? [{ ...group, ids }] : [];
+    });
+  }
+
+  /** A header for each assembly, with the way to fold it away and an eye for all of it. */
+  private groupedPartMarkup(parts: PartGroup[], rowFor: (group: PartGroup) => string): string[] {
+    const byId = new Map(parts.map((part) => [part.key, part]));
+    const searching = this.partSearch.trim().length > 0;
+    return this.groupedPartRows().flatMap((group) => {
+      const state = showingState(group.ids, (id) => this.isPartHidden(id));
+      const folded = !searching && this.collapsedGroups.has(group.key);
+      const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
+      const note = [count, group.note, showingNote(state)].filter(Boolean).join(' · ');
+      const head = `
+        <li class="v-group-head ${state === 'none' ? 'is-hidden' : ''}">
+          <button class="v-group-main" data-act="group-toggle" data-id="${escapeHtml(group.key)}" aria-expanded="${!folded}">
+            <span class="v-group-chevron" aria-hidden="true">${icons.chevron(16)}</span>
+            <span class="v-group-name">${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+          </button>
+          <button class="icon-link" data-act="group-vis" data-id="${escapeHtml(group.key)}" aria-label="${escapeHtml(eyeLabel(state, group.label))}">
+            ${eyeIcon(state)}
+          </button>
+        </li>`;
+      if (folded) return [head];
+      const rows = group.ids.map((id) => byId.get(id)).filter((part): part is PartGroup => part !== undefined);
+      return [head, ...rows.map(rowFor)];
+    });
+  }
+
+  /** Hides or shows every part of an assembly in the Part list. */
+  private toggleSubassembly(key: string): void {
+    const group = this.groupedPartRows().find((g) => g.key === key);
+    if (group) this.setShowing(group.ids, group.label);
+  }
+
+  /** The eye's rule: hide what is all on screen; anything less is shown in full. */
+  private setShowing(ids: string[], label: string): void {
+    if (!ids.length) return;
+    const materializeIsolationFrom = this.hierarchy?.parts.keys();
+    if (eyeAction(showingState(ids, (id) => this.isPartHidden(id))) === 'hide') {
+      this.history.hide(ids, `Hide ${label}`, { materializeIsolationFrom });
+    } else {
+      this.history.restore(ids, `Show ${label}`, { materializeIsolationFrom });
+    }
+  }
+
+  private sharedCount(ids: string[], systemId: string): number {
+    const parts = this.hierarchy?.parts;
+    if (!parts) return 0;
+    return ids.filter((id) => {
+      const part = parts.get(id);
+      return part ? isSharedSystemInterface(part, systemId) : false;
+    }).length;
+  }
+
   private renderPartsPanel(container: HTMLElement): void {
     if (container.dataset.panel !== 'parts') {
       container.dataset.panel = 'parts';
       container.innerHTML = `
         <div class="v-panel v-panel-parts">
-          <div class="v-panel-head">
+          <div class="v-panel-head v-parts-head">
             <h2 data-parts-heading></h2>
+            <div class="v-segmented" role="group" aria-label="What to browse" data-explorer-modes hidden>
+              <button data-act="explorer-mode" data-id="parts">Selection</button>
+              <button data-act="explorer-mode" data-id="systems">Systems</button>
+              <button data-act="explorer-mode" data-id="teardown">Teardown</button>
+            </div>
             <button class="icon-link" data-act="parts" data-parts-close>${icons.close(20)}</button>
           </div>
-          <label class="v-search">
-            ${icons.search(18)}
-            <input type="search" data-search="1" aria-label="Search parts" />
-          </label>
-          <div class="v-segmented" role="group" aria-label="Group parts by">
+          <div class="v-teardown" data-teardown hidden></div>
+          <div class="v-search-row" data-search-row>
+            <label class="v-search">
+              ${icons.search(18)}
+              <input type="search" data-search="1" aria-label="Search parts" />
+            </label>
+          </div>
+          <div class="v-segmented" role="group" aria-label="Group parts by" data-legacy-levels>
             ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
           <div class="v-select-all" data-select-all-row hidden>
-            <label class="v-select-all-main">
-              <input type="checkbox" data-select-all="1" />
-              <span data-select-all-label></span>
-            </label>
+            <span class="v-select-all-label" data-select-all-label></span>
+            <button class="v-switch" data-act="hardware" role="switch" aria-checked="true" title="Fasteners and seals" hidden>
+              <span>Hardware</span><span class="switch" aria-hidden="true"></span>
+            </button>
             <button class="icon-link" data-act="select-all" data-select-all-eye aria-label="Hide all"></button>
           </div>
           <div class="v-panel-scroll"><ul class="v-list"></ul></div>
@@ -1426,25 +2297,53 @@ export class ViewerShell {
       container.querySelector<HTMLInputElement>('[data-search]')!.value = this.partSearch;
     }
 
+    const legacy = this.explorerMode === 'parts';
+    container.querySelector<HTMLElement>('[data-legacy-levels]')!.hidden = !legacy;
+    // Only the modes the model publishes are offered; with Parts alone there is nothing to switch.
+    const published: Record<ExplorerMode, boolean> = {
+      systems: this.hasCanonicalMembership(),
+      teardown: this.hasTeardownLayers(),
+      parts: true,
+    };
+    const tabs = published.systems || published.teardown;
+    container.querySelector<HTMLElement>('[data-explorer-modes]')!.hidden = !tabs;
+    container.querySelectorAll<HTMLButtonElement>('[data-act="explorer-mode"]').forEach(button => {
+      button.hidden = !published[button.dataset.id as ExplorerMode];
+      button.setAttribute('aria-pressed', String(button.dataset.id === this.explorerMode));
+    });
+    const hardware = container.querySelector<HTMLButtonElement>('[data-act="hardware"]')!;
+    hardware.hidden = !this.hasHardwareRoles();
+    hardware.setAttribute('aria-checked', String(!this.hideHardware));
     const { panelHeading, closeLabel } = selectionLevelLabels(this.listLevel);
-    container.querySelector<HTMLElement>('[data-parts-heading]')!.textContent = panelHeading;
+    // With tabs there is no need for a title; without them the heading names what is listed.
+    const heading = container.querySelector<HTMLElement>('[data-parts-heading]')!;
+    heading.textContent = panelHeading;
+    heading.hidden = tabs;
+    const teardown = this.explorerMode === 'teardown';
+    container.querySelector<HTMLElement>('[data-search-row]')!.hidden = teardown;
+    container.querySelector<HTMLElement>('.v-panel-scroll')!.hidden = teardown;
+    container.querySelector<HTMLElement>('[data-teardown]')!.hidden = !teardown;
+    if (teardown) {
+      container.querySelector<HTMLElement>('[data-select-all-row]')!.hidden = true;
+      this.renderTeardown(container.querySelector<HTMLElement>('[data-teardown]')!);
+      return;
+    }
     container.querySelector<HTMLElement>('[data-parts-close]')!.setAttribute('aria-label', closeLabel);
     const search = container.querySelector<HTMLInputElement>('[data-search]')!;
-    search.setAttribute('aria-label', this.listLevel === 'feature' ? 'Search features' : 'Search parts');
+    search.setAttribute('aria-label', 'Search parts');
     search.placeholder = !this.hierarchy
       ? 'Loading parts…'
-      : this.listLevel === 'feature'
-        ? 'Search features'
-        : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
+      : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
     container
       .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
 
-    if (this.listLevel === 'feature') {
-      this.renderFeatureList(container);
+    if (!legacy) {
+      search.setAttribute('aria-label', 'Search systems and parts');
+      search.placeholder = 'Search systems and parts';
+      this.renderExplorerList(container);
       return;
     }
-
     const filteredGroups = this.filteredPartGroups();
     const allListedIds = filteredGroups.flatMap((group) => group.ids);
     const selectAll = selectAllState({
@@ -1455,35 +2354,37 @@ export class ViewerShell {
       level: this.listLevel,
     });
     const selectAllRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
-    const selectAllBox = container.querySelector<HTMLInputElement>('[data-select-all]')!;
     const selectAllLabel = container.querySelector<HTMLElement>('[data-select-all-label]')!;
     const selectAllEye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
-    const allHidden = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
+    const listedState = showingState(allListedIds, (id) => this.isPartHidden(id));
     selectAllRow.hidden = filteredGroups.length === 0;
-    selectAllBox.checked = selectAll.checked;
-    selectAllBox.indeterminate = selectAll.indeterminate;
     selectAllLabel.textContent = selectAll.label;
-    selectAllEye.innerHTML = allHidden ? icons.eyeOff(20) : icons.eye(20);
-    selectAllEye.setAttribute('aria-label', `${allHidden ? 'Show' : 'Hide'} ${selectAll.label}`);
+    selectAllEye.innerHTML = eyeIcon(listedState);
+    selectAllEye.setAttribute('aria-label', eyeLabel(listedState, selectAll.label));
 
     const selected = new Set(this.getActiveSelectionTarget()?.partIds ?? []);
-    const rows = filteredGroups.map((group) => {
-      const hidden = group.ids.every((id) => this.isPartHidden(id));
+    // In the Part list the assembly is a header and its parts sit under it, so a part needs no second line.
+    const nested = this.listLevel === 'part';
+    const rowFor = (group: PartGroup): string => {
+      const state = showingState(group.ids, (id) => this.isPartHidden(id));
       const count = group.ids.length === 1 ? '1 part' : `${group.ids.length} parts`;
-      const note = [this.listLevel === 'part' ? '' : count, group.note, hidden ? 'hidden' : '']
+      const features = nested ? featureSheetFor(this.entry.id, group.key)?.features.length : 0;
+      const note = [nested ? '' : count, nested ? '' : group.note, features ? `${features} features` : '', showingNote(state)]
         .filter(Boolean)
         .join(' · ');
       const isSelected = selected.size > 0 && group.ids.every((id) => selected.has(id));
       return `
-        <li class="v-row ${hidden ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
+        <li class="v-row ${nested ? 'v-grouped-part' : ''} ${state === 'none' ? 'is-hidden' : ''} ${isSelected ? 'is-selected' : ''}">
           <button class="v-row-main" data-act="pick" data-id="${escapeHtml(group.key)}">
-            <span>${escapeHtml(group.label)}</span><small>${escapeHtml(note)}</small>
+            <span>${escapeHtml(group.label)}</span>${note || !nested ? `<small>${escapeHtml(note)}</small>` : ''}
           </button>
-          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${hidden ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
-            ${hidden ? icons.eyeOff(20) : icons.eye(20)}
+          ${nested ? this.featuresShortcut(group.key, group.label) : ''}
+          <button class="icon-link" data-act="vis" data-id="${escapeHtml(group.key)}" aria-label="${escapeHtml(eyeLabel(state, group.label))}">
+            ${eyeIcon(state)}
           </button>
         </li>`;
-    });
+    };
+    const rows = nested ? this.groupedPartMarkup(filteredGroups, rowFor) : filteredGroups.map(rowFor);
 
     patchList(
       container.querySelector<HTMLElement>('.v-list')!,
@@ -1491,70 +2392,335 @@ export class ViewerShell {
     );
   }
 
-  /** The features of the part in hand, or the parts that have features to look at. */
-  private renderFeatureList(container: HTMLElement): void {
-    const subject = this.featureSubject();
-    const row = container.querySelector<HTMLElement>('[data-select-all-row]')!;
-    const list = container.querySelector<HTMLElement>('.v-list')!;
-    const listed = subject ? matchFeatures(subject.sheet, this.partSearch) : [];
-    row.hidden = listed.length === 0;
+  private hasCanonicalMembership(): boolean {
+    return [...this.hierarchy?.parts.values() ?? []].some(p => p.primarySystem || p.installationGroup || p.secondarySystems?.length);
+  }
 
-    if (!subject) {
-      const hierarchy = this.hierarchy;
-      if (!hierarchy) return patchList(list, []);
-      const parts = partsWithFeatures(this.entry.id).flatMap(({ partId, sheet }) => {
-        const part = hierarchy.parts.get(partId);
-        return part ? [{ partId, label: part.label, count: sheet.features.length }] : [];
-      });
-      const selected = this.selectedAnchorPartId
-        ? hierarchy.parts.get(this.selectedAnchorPartId)?.label
-        : null;
-      const lead = !parts.length
-        ? 'No part of this model has its features recorded yet.'
-        : selected
-          ? `No features recorded for ${selected} yet. These parts have them:`
-          : 'Tap one of these parts, on the model or here, to see its features:';
-      return patchList(list, featurePartRows(parts, lead));
-    }
+  private hasTeardownLayers(): boolean {
+    return [...this.hierarchy?.parts.values() ?? []].some(p => p.teardownLayer !== undefined);
+  }
 
-    const shown = this.shownFor(subject.sheet);
-    const selectAll = selectAllState({
-      listedIds: listed.map((f) => f.id),
-      isHidden: (id) => !shown.has(id),
-      filtered: this.partSearch.trim().length > 0,
-      matchedGroups: listed.length,
-      level: 'feature',
+  private hasHardwareRoles(): boolean {
+    return [...this.hierarchy?.parts.values() ?? []].some(isHardwarePart);
+  }
+
+  private filterHardware(ids: string[]): string[] {
+    return this.hideHardware ? ids.filter(id => !isHardwarePart(this.hierarchy?.parts.get(id))) : ids;
+  }
+
+  private syncExplorerVisuals(): void {
+    const hierarchy = this.hierarchy;
+    this.visualManager.setExplorerState({
+      motionPartIds: this.motionIsolated && this.activeClipName ? this.motionParts.get(this.activeClipName) : null,
+      systemPartIds: (this.activeClipName ? this.flowFocus.get(this.activeClipName) : undefined)
+        ?? (hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null),
+      peeledPartIds: hierarchy && this.activeTeardownLayer !== null
+        ? partsBeforeTeardownLayer(hierarchy, this.activeTeardownLayer) : [],
+      hideHardware: this.hideHardware,
     });
-    const box = container.querySelector<HTMLInputElement>('[data-select-all]')!;
-    const eye = container.querySelector<HTMLButtonElement>('[data-select-all-eye]')!;
-    const noneShown = selectAll.totalCount > 0 && selectAll.visibleCount === 0;
-    box.checked = selectAll.checked;
-    box.indeterminate = selectAll.indeterminate;
-    container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent = selectAll.label;
-    eye.innerHTML = noneShown ? icons.eyeOff(20) : icons.eye(20);
-    eye.setAttribute('aria-label', `${noneShown ? 'Show' : 'Hide'} ${selectAll.label}`);
+    if (this.selectedAnchorPartId && !this.visualManager.isPartVisible(this.selectedAnchorPartId)) {
+      this.selectedAnchorPartId = null;
+      this.visualManager.setSelection([]);
+    }
+    this.sceneManager?.requestRender();
+  }
 
-    const part = this.hierarchy?.parts.get(subject.partId);
-    const alone = this.history.isolatedIds?.size === 1;
+  private setHardwareHidden(hidden: boolean): void {
+    this.hideHardware = hidden;
+    this.syncExplorerVisuals();
+    this.syncChrome();
+  }
+
+  private changeExplorerMode(mode: ExplorerMode): void {
+    if (mode === this.explorerMode || (mode === 'systems' && !this.hasCanonicalMembership()) ||
+        (mode === 'teardown' && !this.hasTeardownLayers()) || !['parts', 'systems', 'teardown'].includes(mode)) return;
+    this.explorerMode = mode;
+    this.systemBrowsing = false;
+    this.activeSystemId = null;
+    this.activeTeardownLayer = null;
+    this.selectionLevel = mode === 'parts' ? this.listLevel : 'part';
+    this.syncExplorerVisuals();
+    this.selectPartById(null);
+  }
+
+  private clearExplorerFocus(): void {
+    this.systemBrowsing = false;
+    this.activeSystemId = null;
+    this.activeTeardownLayer = null;
+    this.syncExplorerVisuals();
+    this.selectPartById(null);
+  }
+
+  private pickExplorerSystem(id: string): void {
+    if (!this.hierarchy || !this.filterHardware(canonicalSystemPartIds(this.hierarchy, id)).length) return;
+    if (this.activeSystemId !== id) this.listScroll = this.partsScroll();
+    this.systemBrowsing = false;
+    this.activeSystemId = this.activeSystemId === id ? null : id;
+    this.activeTeardownLayer = null;
+    this.selectionLevel = 'part';
+    this.syncExplorerVisuals();
+    this.selectPartById(null);
+  }
+
+  private systemFocused(): boolean {
+    return this.explorerMode === 'systems' && this.activeSystemId !== null && this.hierarchy !== null;
+  }
+
+  /** The focused system: its parts, how many it shares with others, and whether it is isolated. */
+  private focusedSystem(): { id: string; label: string; ids: string[]; shared: number; isolated: boolean } | null {
+    const hierarchy = this.hierarchy;
+    const id = this.activeSystemId;
+    if (!hierarchy || !id) return null;
+    const ids = this.filterHardware(canonicalSystemPartIds(hierarchy, id));
+    const label = SYSTEM_LABELS.get(id) ?? id;
+    const now = this.history.isolatedIds;
+    return {
+      id,
+      label,
+      ids,
+      shared: ids.filter((partId) => {
+        const part = hierarchy.parts.get(partId);
+        return part ? isSharedSystemInterface(part, id) : false;
+      }).length,
+      isolated: now !== null && ids.length > 0 && now.size === ids.length && ids.every((partId) => now.has(partId)),
+    };
+  }
+
+  /** Back from one system to all of them, to the same place in the list. */
+  private clearSystemFocus(): void {
+    this.clearExplorerFocus();
+    const list = this.root.querySelector('.v-panel-parts .v-panel-scroll');
+    if (list) list.scrollTop = this.listScroll;
+  }
+
+  private isolateSystem(): void {
+    const system = this.focusedSystem();
+    if (!system || !system.ids.length) return;
+    if (system.isolated) this.history.clearIsolation();
+    else this.history.isolate(system.ids, `Isolate ${system.label}`);
+  }
+
+  /** Hide or show every part of one system. */
+  private toggleSystemVisibility(id: string): void {
+    if (!this.hierarchy) return;
+    const ids = this.filterHardware(canonicalSystemPartIds(this.hierarchy, id));
+    if (!ids.length) return;
+    this.setShowing(ids, SYSTEM_LABELS.get(id) ?? id);
+  }
+
+  private toggleAllExplorer(): void {
+    if (!this.hierarchy) return;
+    const ids = this.filterHardware([...this.hierarchy.parts.keys()]);
+    this.setShowing(ids, 'all parts');
+  }
+
+  private renderSystemPanel(container: HTMLElement): void {
+    const system = this.focusedSystem();
+    if (!system) return;
+    const parts = `${system.ids.length} parts`;
+    const close = `<button class="icon-link" data-act="system-clear" aria-label="Close ${escapeHtml(system.label)}">${icons.close(20)}</button>`;
+    const isolate = `<button class="v-tool" data-act="system-isolate" aria-pressed="${system.isolated}">${system.isolated ? 'Show all again' : 'Isolate'}</button>`;
+    container.dataset.panel = 'system';
+    if (this.wide.matches) {
+      container.innerHTML = `
+        <div class="v-panel v-system-card">
+          <div class="v-panel-head">
+            <div><h2>${escapeHtml(system.label)}</h2><p class="v-part-sub">${parts}${sharedPill(system.shared)}</p></div>${close}
+          </div>
+          <div class="v-part-actions">${isolate}</div>
+        </div>`;
+      return;
+    }
+    container.innerHTML = `
+      <div class="v-panel v-part-bar v-system-bar">
+        <div class="v-part-back"><button class="v-player-back" data-act="system-clear"><span class="v-arrow is-left">${icons.chevron(16)}</span><span>All systems</span></button>${close}</div>
+        <div class="v-panel-head"><h2>${escapeHtml(system.label)}</h2></div>
+        <p class="v-part-sub">${parts}${sharedPill(system.shared)}</p>
+        <div class="v-part-actions"><button class="v-tool" data-act="system-parts">Parts</button>${isolate}</div>
+      </div>`;
+  }
+
+  private inspectExplorerPart(id: string): void {
+    if (!this.hierarchy?.parts.has(id)) return;
+    // Reveal a manually hidden part, but never silently override the hardware or peel filters.
+    if (this.hideHardware && isHardwarePart(this.hierarchy.parts.get(id))) return;
+    if (this.isPartHidden(id)) this.history.restore([id], 'Show part', {
+      materializeIsolationFrom: this.hierarchy.parts.keys(),
+    });
+    if (!this.visualManager.isPartVisible(id)) return;
+    this.selectionLevel = 'part';
+    const scroll = this.partsScroll();
+    if (!this.wide.matches) this.partsOpen = false;
+    this.selectPartById(id, false);
+    this.partDetailsForced = true;
+    this.partFromList = !this.wide.matches;
+    this.listScroll = scroll;
+    this.syncChrome();
+    this.followSelection();
+  }
+
+  private teardownLayers(): number[] {
+    return this.hierarchy ? teardownExplorerLayers(this.hierarchy).map((group) => group.layer) : [];
+  }
+
+  /** Set how many layers are off, holding the first one still on. */
+  private setTeardownRemoved(removed: number): void {
+    const layers = this.teardownLayers();
+    const next = layerAfter(layers, removed);
+    if (next === this.activeTeardownLayer) return;
+    this.activeTeardownLayer = next;
+    this.activeSystemId = null;
+    this.selectionLevel = 'part';
+    this.syncExplorerVisuals();
+    this.selectPartById(null);
+  }
+
+  /** Drawn once, then updated, so a drag on the slider is not interrupted by redrawing it. */
+  private renderTeardown(el: HTMLElement): void {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return;
+    const layers = teardownExplorerLayers(hierarchy);
+    const numbers = layers.map((group) => group.layer);
+    const step = teardownStep(numbers, this.activeTeardownLayer);
+    if (el.dataset.built !== String(numbers.length)) {
+      el.dataset.built = String(numbers.length);
+      const last = Math.max(1, numbers.length - 1);
+      const ticks = numbers.map((_, i) => `<i style="left:calc(8px + (100% - 16px) * ${i / last})"></i>`).join('');
+      el.innerHTML = `
+        <h2 data-td-title></h2>
+        <p class="v-part-sub" data-td-next></p>
+        <div class="v-teardown-track">
+          <span>Layers</span>
+          <div class="v-player-track">
+            <input type="range" data-teardown-slider min="0" max="${numbers.length - 1}" step="1" aria-label="Layers removed" />
+            <span class="v-ticks" aria-hidden="true">${ticks}</span>
+          </div>
+        </div>
+        <div class="v-part-actions">
+          <button class="v-tool" data-act="teardown-back">Put back</button>
+          <button class="v-tool is-primary" data-act="teardown-next">Peel next</button>
+        </div>`;
+    }
+    const nextIds = step.next === null ? [] : this.filterHardware(layers.find((g) => g.layer === step.next)?.partIds ?? []);
+    const words = teardownWords(step, nextIds.length);
+    const set = (selector: string, text: string) => {
+      const node = el.querySelector<HTMLElement>(selector)!;
+      if (node.textContent !== text) node.textContent = text;
+    };
+    set('[data-td-title]', words.title);
+    set('[data-td-next]', words.next);
+    const slider = el.querySelector<HTMLInputElement>('[data-teardown-slider]')!;
+    if (!slider.matches(':active')) slider.value = String(step.removed);
+    el.querySelector<HTMLButtonElement>('[data-act="teardown-back"]')!.disabled = !step.canPutBack;
+    el.querySelector<HTMLButtonElement>('[data-act="teardown-next"]')!.disabled = !step.canPeel;
+    const unknown = [...hierarchy.parts.values()].filter((p) => p.teardownLayer === undefined).length;
+    el.dataset.unknown = String(unknown);
+  }
+
+  private renderExplorerList(container: HTMLElement): void {
+    const list = container.querySelector<HTMLElement>('.v-list')!;
+    const hierarchy = this.hierarchy;
+    const everything = hierarchy ? this.filterHardware([...hierarchy.parts.keys()]) : [];
+    const allRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
+    allRow.hidden = !hierarchy;
+    const everythingState = showingState(everything, (id) => this.isPartHidden(id));
+    container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent =
+      `${everything.length.toLocaleString('en-US')} parts`;
+    const allEye = container.querySelector<HTMLElement>('[data-select-all-eye]')!;
+    allEye.innerHTML = eyeIcon(everythingState);
+    allEye.setAttribute('aria-label', eyeLabel(everythingState, 'all parts'));
+    if (!hierarchy) return patchList(list, []);
+    const query = this.partSearch.trim().toLowerCase();
+    const partMatches = (id: string) => {
+      const p = hierarchy.parts.get(id);
+      return [id, p?.label, p?.partNumber].some(text => text?.toLowerCase().includes(query));
+    };
+    const matches = (label: string, ids: string[]) =>
+      !query || label.toLowerCase().includes(query) || ids.some(partMatches);
+    const partRows = (ids: string[], system: string | null, groupLabel: string) =>
+      this.filterHardware(ids).filter(id => !query || groupLabel.toLowerCase().includes(query) || partMatches(id)).map(id => {
+        const p = hierarchy.parts.get(id)!;
+        const shared = system && isSharedSystemInterface(p, system);
+        return `<li class="v-row v-explorer-part ${this.selectedAnchorPartId === id ? 'is-selected' : ''}">
+          <button class="v-row-main" data-act="explorer-part" data-id="${escapeHtml(id)}">
+          <span>${escapeHtml(p.label)}</span>${shared ? '<small class="v-interface-pill" title="Shared with another system">Shared</small>' : ''}</button>${this.featuresShortcut(id, p.label)}</li>`;
+      });
+    const rows: string[] = [];
+    if (this.explorerMode === 'systems') {
+      for (const tier of systemExplorerTiers(hierarchy)) {
+        const groups = tier.groups.filter(group => matches(group.label, group.partIds));
+        if (!groups.length && query) continue;
+        const collapsed = this.collapsedTiers.has(tier.id) && !query;
+        rows.push(`<li class="v-explorer-tier"><button class="v-row-main" data-act="explorer-tier"
+          data-id="${tier.id}" aria-expanded="${!collapsed}">${collapsed ? '<span aria-hidden="true">▸ </span>' : ''}${escapeHtml(tier.label)}</button></li>`);
+        if (collapsed) continue;
+        for (const group of groups) {
+          const ids = this.filterHardware(group.partIds);
+          const active = this.activeSystemId === group.id;
+          const state = showingState(ids, (id) => this.isPartHidden(id));
+          const note = showingNote(state);
+          rows.push(`<li class="v-row v-system-row ${active ? 'is-selected' : ''} ${state === 'none' ? 'is-hidden' : ''}"><button class="v-row-main"
+            data-act="explorer-system" data-id="${group.id}" aria-pressed="${active}" ${ids.length ? '' : 'disabled'}>
+            <span>${escapeHtml(group.label)}</span><span class="v-sub-line"><small>${ids.length} parts${note ? ` · ${note}` : ''}</small>${sharedPill(this.sharedCount(ids, group.id))}</span></button>
+            <button class="icon-link" data-act="system-vis" data-id="${group.id}" aria-label="${escapeHtml(eyeLabel(state, group.label))}" ${ids.length ? '' : 'disabled'}>
+              ${eyeIcon(state)}
+            </button></li>`);
+          if (active) rows.push(...partRows(ids, group.id, group.label));
+        }
+      }
+      const unmapped = [...hierarchy.parts.values()].filter(p => !p.primarySystem && !p.installationGroup && !p.secondarySystems?.length).length;
+      if (unmapped) rows.push(`<li class="empty-note">${unmapped} unclassified parts remain available in Parts mode.</li>`);
+    }
+    patchList(list, rows.length ? rows : ['<li class="empty-note">No parts match.</li>']);
+  }
+
+  /** The features of the part in hand, or the parts that have features to look at. */
+  private renderFeaturesPanel(container: HTMLElement): void {
+    if (container.dataset.panel !== 'features') {
+      container.dataset.panel = 'features';
+      container.innerHTML = featuresPanelMarkup();
+    }
+    const subject = this.featureSubject();
+    if (!subject) return;
+    const shown = this.shownFor(subject.sheet);
+    const back = this.study?.fromList ? 'Back to parts' : 'Back to part';
+    container.querySelector<HTMLElement>('.v-features-back-text')!.textContent = back;
+    container.querySelector<HTMLElement>('.v-features-back')!.setAttribute('aria-label', back);
+    container.querySelector<HTMLElement>('[data-features-title]')!.textContent = `${subject.sheet.title} features`;
+    container.querySelector<HTMLElement>('[data-features-count]')!.textContent =
+      `${shown.size} of ${subject.sheet.features.length} labels on`;
+    const features = subject.sheet.features;
+    container.querySelectorAll<HTMLButtonElement>('.v-features-actions [data-act]').forEach((button) => {
+      const view = button.dataset.act!.replace('features-', '') as FeaturesView;
+      button.setAttribute('aria-pressed', String(featuresViewMatches(features, shown, view)));
+    });
+    // "Default" is not a choice of its own where it would be the same as all or none.
+    const defaults = featureIdsFor(features, 'default').size;
+    const defaultButton = container.querySelector<HTMLButtonElement>('[data-features-default]')!;
+    defaultButton.textContent = `Default · ${defaults}`;
+    defaultButton.hidden = defaults === 0 || defaults === features.length;
     patchList(
-      list,
-      listed.length
-        ? [
-            featureSubjectRow(subject.partId, part?.label ?? subject.sheet.title, alone),
-            ...featureRows(listed, shown, this.activeFeatureId),
-          ]
-        : ['<li class="empty-note">No features match.</li>']
+      container.querySelector<HTMLElement>('.v-list')!,
+      featureListRows(subject.sheet.features, shown, this.activeFeatureId)
     );
   }
 
   private isPartHidden(id: string): boolean {
     return (
+      !this.visualManager.isPartVisible(id) ||
       this.history.hiddenIds.has(id) ||
       (this.history.isolatedIds !== null && !this.history.isolatedIds.has(id))
     );
   }
 
   private filteredPartGroups(): PartGroup[] {
+    // The Part list is every part under its assembly; the parts are what a press acts on.
+    if (this.listLevel === 'part' && this.hierarchy) {
+      const parts = this.hierarchy.parts;
+      return this.groupedPartRows()
+        .flatMap((group) => group.ids)
+        .map((id) => ({ key: id, label: parts.get(id)!.label, note: '', ids: [id] }));
+    }
     const query = this.partSearch.trim().toLowerCase();
     const matches = (group: PartGroup) =>
       !query ||
@@ -1563,30 +2729,22 @@ export class ViewerShell {
         const part = this.hierarchy?.parts.get(id);
         return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
       });
-    return this.partGroups().filter(matches);
+    return this.partGroups().map(group => ({ ...group, ids: this.filterHardware(group.ids) }))
+      .filter(group => group.ids.length && matches(group));
   }
 
   private toggleAllListed(): void {
-    if (this.listLevel === 'feature') return this.toggleAllFeatures();
+    if (this.explorerMode !== 'parts') return this.toggleAllExplorer();
     const groups = this.filteredPartGroups();
     const allListedIds = Array.from(new Set(groups.flatMap((group) => group.ids)));
     if (allListedIds.length === 0) return;
 
     const query = this.partSearch.trim();
-    const anyVisible = allListedIds.some((id) => !this.isPartHidden(id));
-    const materializeIsolationFrom = this.hierarchy?.parts.keys();
-
-    if (anyVisible) {
-      const label = query ? `Hide ${allListedIds.length} matching` : 'Hide all parts';
-      this.history.hide(allListedIds, label, { materializeIsolationFrom });
-    } else {
-      const label = query ? `Show ${allListedIds.length} matching` : 'Show all parts';
-      this.history.restore(allListedIds, label, { materializeIsolationFrom });
-    }
+    this.setShowing(allListedIds, query ? `${allListedIds.length} matching` : 'all parts');
   }
 
   private pickGroup(key: string): void {
-    const group = this.partGroups().find((g) => g.key === key);
+    const group = this.filteredPartGroups().find((g) => g.key === key);
     if (!group) return;
     if (group.ids.every((id) => this.isPartHidden(id))) {
       this.history.restore(group.ids, `Show ${group.label}`, {
@@ -1594,20 +2752,22 @@ export class ViewerShell {
       });
     }
     this.selectionLevel = this.listLevel;
+    const scroll = this.partsScroll();
     if (!this.wide.matches) this.partsOpen = false;
-    this.selectPartById(group.ids[0]);
+    this.selectPartById(group.ids[0], false);
+    if (!this.wide.matches) {
+      this.partFromList = true;
+      this.partDetailsForced = true;
+      this.listScroll = scroll;
+    }
+    this.syncChrome();
     this.followSelection();
   }
 
   private toggleGroup(key: string): void {
-    const group = this.partGroups().find((g) => g.key === key);
+    const group = this.filteredPartGroups().find((g) => g.key === key);
     if (!group) return;
-    const materializeIsolationFrom = this.hierarchy?.parts.keys();
-    if (group.ids.every((id) => this.isPartHidden(id))) {
-      this.history.restore(group.ids, `Show ${group.label}`, { materializeIsolationFrom });
-    } else {
-      this.history.hide(group.ids, `Hide ${group.label}`, { materializeIsolationFrom });
-    }
+    this.setShowing(group.ids, group.label);
   }
 
   private renderPartPanel(container: HTMLElement): void {
@@ -1626,6 +2786,7 @@ export class ViewerShell {
       : null;
 
     const single = target.partIds.length === 1;
+    const sheet = single ? featureSheetFor(this.entry.id, target.partIds[0]) : null;
     const record = (label: string, value: string) =>
       `<div class="record-row"><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
     const rows = found
@@ -1647,24 +2808,56 @@ export class ViewerShell {
       ? `#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(found.figureId)}?item=${encodeURIComponent(found.item.id)}`
       : '';
 
-    container.innerHTML = `
-      <div class="v-panel">
-        <div class="v-panel-head">
-          <h2>${escapeHtml(target.targetLabel)}</h2>
-          <button class="icon-link" data-act="close-part" aria-label="Close">${icons.close(20)}</button>
-        </div>
-        <div class="v-panel-scroll">
-          <dl class="record">${rows.join('')}</dl>
-          <div class="v-part-actions">
-            <button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>
-            <button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>
-            <button class="v-tool" data-act="focus" aria-pressed="${focusMode()}">${icons.focus(18)} Focus</button>
+    const shared = this.activeSystemId && isSharedSystemInterface(part, this.activeSystemId)
+      ? `<div class="v-shared-interface"><span class="v-interface-pill">Shared Interface</span>
+          ${part.interfaceNote ? `<p>${escapeHtml(part.interfaceNote)}</p>` : ''}</div>`
+      : '';
+    const features = sheet
+      ? `<button class="v-tool v-features-button" data-act="features">${icons.callout(18)} Features · ${sheet.features.length}<span class="v-arrow">${icons.chevron(16)}</span></button>`
+      : '';
+    const close = `<button class="icon-link" data-act="close-part" aria-label="Close">${icons.close(20)}</button>`;
+    const hide = `<button class="v-tool" data-act="hide">${icons.eyeOff(18)} Hide</button>`;
+    const isolate = `<button class="v-tool" data-act="isolate">${icons.isolate(18)} Isolate</button>`;
+    const focus = `<button class="v-tool" data-act="focus" aria-pressed="${focusMode()}">${icons.focus(18)} Focus</button>`;
+    const links = `${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
+          <button class="text-button sheet-center" data-act="report">Report an issue</button>`;
+
+    if (this.wide.matches) {
+      container.innerHTML = `
+        <div class="v-panel">
+          <div class="v-panel-head">
+            <h2>${escapeHtml(target.targetLabel)}</h2>${close}
           </div>
-          ${found ? `<a class="button-primary" href="${catalogueHash}">Show in parts catalogue</a>` : ''}
-          <button class="text-button sheet-center" data-act="report">Report an issue</button>
+          <div class="v-panel-scroll">
+            ${shared}
+            <dl class="record">${rows.join('')}</dl>
+            ${features}
+            <div class="v-part-actions">${hide}${isolate}${focus}</div>
+            ${links}
+          </div>
+        </div>`;
+      return;
+    }
+
+    // A phone has a short bar over the model; Details opens out the rest.
+    const number = found ? found.item.partNumber : single ? part.partNumber : `${target.partIds.length} parts`;
+    const summary = [this.selectionLevel === 'system' ? '' : part.systemLabel, number].filter(Boolean).join(' · ');
+    container.innerHTML = `
+      <div class="v-panel v-part-bar">
+        ${this.partFromList
+          ? `<div class="v-part-back"><button class="v-player-back" data-act="part-back"><span class="v-arrow is-left">${icons.chevron(16)}</span><span>Back to parts</span></button>${close}</div>`
+          : ''}
+        <div class="v-panel-head">
+          <h2>${escapeHtml(target.targetLabel)}</h2>${this.partFromList ? '' : close}
         </div>
-      </div>
-    `;
+        <p class="v-part-sub">${escapeHtml(summary)}</p>
+        ${shared}
+        ${features}
+        <div class="v-part-actions"><button class="v-tool" data-act="part-details" aria-expanded="${this.partExpanded}">${icons.book(18)} Details</button>${hide}${isolate}</div>
+        ${this.partExpanded
+          ? `<div class="v-panel-scroll"><dl class="record">${rows.join('')}</dl><div class="v-part-actions">${focus}</div>${links}</div>`
+          : ''}
+      </div>`;
   }
 
   private renderSectionPanel(container: HTMLElement): void {
@@ -1699,6 +2892,12 @@ export class ViewerShell {
 
   private renderNotice(): void {
     const notice = this.root.querySelector<HTMLElement>('[data-notice]')!;
+    // The features view isolates its own part, and its Back puts things right.
+    if (this.study) {
+      notice.hidden = true;
+      notice.innerHTML = '';
+      return;
+    }
     const hidden = this.history.hiddenCount;
     const translucent = this.history.translucentIds.size;
     const isolated = this.history.isolatedIds?.size ?? 0;
@@ -1734,32 +2933,32 @@ export class ViewerShell {
   private updateAxes(): void {
     const svg = this.host.querySelector('[data-axes]');
     const camera = this.sceneManager?.getCameraState();
-    if (!svg || !camera) return;
-    const forward = new THREE.Vector3(...camera.target).sub(new THREE.Vector3(...camera.pos)).normalize();
-    const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-    const up = new THREE.Vector3().crossVectors(right, forward);
-    svg.innerHTML = AXES.map(([label, axis]) => {
-      const x = 30 + axis.dot(right) * 20;
-      const y = 36 - axis.dot(up) * 20;
-      const anchor = x < 28 ? 'end' : 'start';
-      const dx = x < 28 ? -4 : 4;
-      return `<line x1="30" y1="36" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8"/><text x="${(x + dx).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${anchor}">${label}</text>`;
-    }).join('');
+    const style = orientationMarker();
+    if (!svg || !camera || style === 'off') return;
+    svg.innerHTML = `<circle cx="24" cy="24" r="24" class="v-axes-disc"/>${markerMarkup(style, viewBasis(camera.pos, camera.target))}`;
   }
 
   private openView(): void {
+    openViewSheet(this.viewOptions());
+  }
+
+  private viewOptions(): ViewOptions {
     const target = this.getActiveSelectionTarget();
-    openViewSheet({
+    return {
       viz: this.vizMode,
       cameraLabel: CAMERA_VIEWS.find((v) => v.id === this.presetView)?.label ?? 'Custom',
       sectionOn: (this.sceneManager?.currentSectionState.axis ?? 'none') !== 'none',
       isolated: this.history.isolatedIds !== null,
       canIsolate: target !== null,
       fullscreen: document.fullscreenElement !== null,
-      triad: showTriad(),
+      marker: orientationMarker(),
       floor: showFloorGrid(),
       focus: focusMode(),
       selectionDetails: selectionDetails(),
+      tapToggle: tapTogglesControls(),
+      hardwareVisible: !this.hideHardware,
+      canFilterHardware: this.hasHardwareRoles(),
+      onHardware: (on) => this.setHardwareHidden(!on),
       aboutHash: `#/model/${encodeURIComponent(this.entry.id)}`,
       onViz: (mode) => this.setVizMode(mode),
       onCamera: () => this.openCamera(),
@@ -1775,8 +2974,8 @@ export class ViewerShell {
         if (diagnostics) openPerformanceSheet(diagnostics, this.hierarchy?.parts.size ?? 0);
       },
       onFullscreen: () => this.toggleFullscreen(),
-      onTriad: (on) => {
-        setShowTriad(on);
+      onMarker: (choice) => {
+        setOrientationMarker(choice);
         this.syncTriad();
       },
       onFocus: (on) => this.changeFocusMode(on),
@@ -1785,11 +2984,14 @@ export class ViewerShell {
         if (!on) this.partDetailsForced = false;
         this.syncChrome();
       },
+      onTapToggle: (on) => {
+        setTapTogglesControls(on);
+      },
       onFloor: (on) => {
         setShowFloorGrid(on);
         this.sceneManager?.setFloorGridVisible(on);
       },
-    });
+    };
   }
 
   private openCamera(): void {

@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildEngineeringHierarchy,
+  canonicalSystemPartIds,
+  systemExplorerTiers,
+  teardownExplorerLayers,
+  partsBeforeTeardownLayer,
+  isHardwarePart,
+  isSharedSystemInterface,
   canonicalPartBoundaryId,
   isPlaceholderName,
   parseEngineeringIdentifier,
@@ -78,4 +84,110 @@ test('merges multi-primitive GLTFLoader meshes under XCAF placeholder groups int
   const part = hierarchy.parts.get('pc303_01_magneto_housing_1');
   assert.ok(part);
   assert.equal(part.meshes.length, 4);
+});
+
+test('canonical primary, shared interface and installation grouping override legacy group without double counting', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    for (const name of ['Carb__MA4SPA', 'Cowl__skin', 'Carb__MA4SPA_section_1']) {
+      fn({ name, isMesh: true, parent: root });
+    }
+  }};
+  const hierarchy = buildEngineeringHierarchy(root, {
+    groups: [{ id: 'old', label: 'Legacy' }],
+    parts: [
+      { id: 'Carb__MA4SPA', group: 'old', primarySystem: 'fuel_metering',
+        secondarySystems: ['induction', 'induction', 'fuel_metering', 'unknown'],
+        role: 'functional', teardownLayer: 2, variantNote: 'example' , interfaceNote: 'Air and fuel' },
+      { id: 'Cowl__skin', group: 'old', installationGroup: 'installation_structure' },
+    ],
+  });
+  const part = hierarchy.parts.get('Carb__MA4SPA');
+  assert.equal(part.primarySystem, 'fuel_metering');
+  assert.equal(part.systemId, 'fuel_metering');
+  assert.deepEqual(part.secondarySystems, ['induction']);
+  assert.equal(part.role, 'functional');
+  assert.equal(part.teardownLayer, 2);
+  assert.equal(part.variantNote, 'example');
+  assert.equal(part.interfaceNote, 'Air and fuel');
+  assert.equal(part.meshes.length, 2);
+  assert.equal(hierarchy.parts.size, 2);
+  assert.equal(hierarchy.systems.has('induction'), false); // secondary is metadata, not another tree node
+  const cowl = hierarchy.parts.get('Cowl__skin');
+  assert.equal(cowl.primarySystem, undefined);
+  assert.equal(cowl.installationGroup, 'installation_structure');
+  assert.equal(cowl.systemId, 'installation_structure');
+});
+
+test('helper-only meshes and orphan cutaway faces are not counted; preceding faces attach to host', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    for (const name of ['Solid_section_1', 'Orphan_section_2', 'Helper', 'Solid']) {
+      fn({ name, isMesh: true, parent: root });
+    }
+  }};
+  const hierarchy = buildEngineeringHierarchy(root, { parts: [{ id: 'Helper', role: 'helper' }] });
+  assert.deepEqual([...hierarchy.parts.keys()], ['Solid']);
+  assert.equal(hierarchy.parts.get('Solid').meshes.length, 2);
+  assert.equal(hierarchy.meshToPartId.size, 2);
+});
+
+test('unknown and installation-as-primary metadata fall back to the legacy group', () => {
+  const groups = new Map([['old', { id: 'old', label: 'Legacy' }]]);
+  const parsed = parseEngineeringIdentifier('Part', {
+    id: 'Part', group: 'old', primarySystem: 'installation_structure',
+    secondarySystems: 'cooling', teardownLayer: -1,
+  }, groups);
+  assert.equal(parsed.systemId, 'old');
+  assert.equal(parsed.primarySystem, undefined);
+  assert.equal(parsed.secondarySystems, undefined);
+  assert.equal(parsed.teardownLayer, undefined);
+});
+
+
+test('Explorer projects four canonical tiers, shared membership, and sparse outside-in layers without duplicating solids', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    for (const [name, userData] of [
+      ['Carburetor__body', { cad_part_id: 'Carburetor · body' }],
+      ['Carburetor__body_section_1', {}], ['Cowl', {}], ['Crankshaft', {}],
+      ['Bolt', {}], ['Gasket', {}], ['Legacy', {}], ['FlowArrow', { motion_helper: true }],
+    ]) fn({ name, userData, isMesh: true, parent: root });
+  }};
+  const hierarchy = buildEngineeringHierarchy(root, { parts: [
+    { id: 'Carburetor · body', primarySystem: 'fuel_metering', secondarySystems: ['induction'],
+      interfaceNote: 'Meters fuel into induction airflow.', role: 'component', teardownLayer: 2 },
+    { id: 'Cowl', installationGroup: 'installation_structure', teardownLayer: 0 },
+    { id: 'Crankshaft', primarySystem: 'power_section', teardownLayer: 8 },
+    { id: 'Bolt', primarySystem: 'fuel_metering', role: 'hardware', teardownLayer: 2 },
+    { id: 'Gasket', primarySystem: 'induction', role: 'seal', teardownLayer: 2 },
+  ] });
+  const tiers = systemExplorerTiers(hierarchy);
+  assert.equal(tiers.length, 4);
+  assert.equal(tiers.flatMap(t => t.groups).length, 15);
+  assert.equal(tiers[3].groups[0].id, 'installation_structure');
+  const carb = [...hierarchy.parts.values()].find(p => p.interfaceNote);
+  assert.ok(carb);
+  assert.equal(carb.meshes.length, 2);
+  assert.deepEqual(canonicalSystemPartIds(hierarchy, 'fuel_metering'), [carb.id, 'Bolt']);
+  assert.deepEqual(canonicalSystemPartIds(hierarchy, 'induction'), [carb.id, 'Gasket']);
+  assert.deepEqual(canonicalSystemPartIds(hierarchy, 'installation_structure'), ['Cowl']);
+  assert.equal(isSharedSystemInterface(carb, 'induction'), true);
+  assert.equal(isSharedSystemInterface(carb, 'fuel_metering'), false);
+  assert.equal(hierarchy.parts.size, 6);
+  assert.deepEqual(teardownExplorerLayers(hierarchy).map(g => g.layer), [0, 2, 8]);
+  assert.deepEqual(partsBeforeTeardownLayer(hierarchy, 0), []);
+  assert.deepEqual(partsBeforeTeardownLayer(hierarchy, 2), ['Cowl']);
+  assert.deepEqual(partsBeforeTeardownLayer(hierarchy, 8), ['Cowl', carb.id, 'Bolt', 'Gasket']);
+  assert.ok(isHardwarePart(hierarchy.parts.get('Bolt')));
+  assert.ok(isHardwarePart(hierarchy.parts.get('Gasket')));
+  assert.equal(isHardwarePart(carb), false);
+  assert.equal(isHardwarePart(hierarchy.parts.get('Legacy')), false);
+});
+
+test('legacy inferred hierarchy does not masquerade as explicit canonical membership or teardown layers', () => {
+  const root = { name: 'Scene', traverse(fn) {
+    fn({ name: 'Carburetor__body', isMesh: true, parent: root });
+  }};
+  const hierarchy = buildEngineeringHierarchy(root);
+  assert.equal(hierarchy.parts.size, 1);
+  assert.ok(systemExplorerTiers(hierarchy).every(t => t.groups.every(g => g.partIds.length === 0)));
+  assert.deepEqual(teardownExplorerLayers(hierarchy), []);
 });

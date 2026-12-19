@@ -95,6 +95,14 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
           "cad", timeout=1800, shard="d2j-accessories"),
     Check("d2j-ignition", (PY, "scripts/check_d2j_ignition.py"), "cad", shard="d2j-sump-interface"),
+    # The cam-driven valve train of both O-320-D2J web models (issue #153): lobes against tappets, the pushrod, rocker
+    # and valve chain against each other, and the valves against the piston, across sampled crank angles.
+    Check("valvetrain-motion", (PY, "scripts/check_valvetrain_motion.py", "--json", "{out}/valvetrain_motion.json"),
+          "cad", timeout=1800, shard="valvetrain-motion"),
+    # The rear timing gear train both O-320-D2J web models turn (issue #205): the gear-train graph, and the CAD tooth
+    # outlines turned the way the bakes turn them, at every operating keyframe and at angles that divide no pitch.
+    Check("gear-train-motion", (PY, "scripts/check_gear_train_motion.py", "--json", "{out}/gear_train_motion.json"),
+          "cad", shard="valvetrain-motion"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
