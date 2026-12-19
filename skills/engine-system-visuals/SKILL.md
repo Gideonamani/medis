@@ -159,9 +159,21 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   from linear electrical current.
 - **Seamless looping and spline smoothness**: Pass `t_start=0.0, t_end=DURATION`
   to `add_stream()` for continuous-flow systems so `full_loop` engages with zero
-  loop-seam fade gap. Avoid feeding short OCCT straight-run lead stubs directly
-  into uniform Catmull-Rom splines (adjacent short/long legs can overshoot `18°`);
-  balance control-point spacing and gate every spline with `max_turn_deg <= 18°`.
+  loop-seam fade gap. On open curves, bracket every `u: 1 -> 0` wrap with exact
+  `scale = (0, 0, 0)` keyframes within `<= 1 ms` so `LINEAR` glTF translation
+  never flies darts backwards ("boomerangs"), and enforce quaternion hemisphere
+  continuity (`_align_quats`, `dot >= 0`) on every rotation track. Avoid feeding
+  short OCCT straight-run lead stubs directly into uniform Catmull-Rom splines
+  (adjacent short/long legs can overshoot `18°`); balance control-point spacing
+  and gate every spline with `max_turn_deg <= 18°`.
+- **Signature physics & luminous WebGL flow craft**: Lead each system with its
+  signature physical phenomenon (e.g., twin helical blade-tip vortices +
+  contracting velocity-gradient slipstream + blade-span thrust vectors for
+  propellers, rather than uniform straight lines). Emit `TEXCOORD_0` (`v` =
+  arc-length `0..1`) and optional `COLOR_0` linear RGBA gradients on flow
+  ribbons so Preview Lab's `medis-flow-ribbon-v1` shader animates luminous
+  directional streaks synced to `uFlowTime` while preserving standard glTF
+  fallback.
 - **Live WebGL QA and mandatory archiving**: When inspecting large ghosted
   assemblies in headless SwiftShader browsers, use Preview Lab's paused URL state
   (`?v=1&anim=<clip>:<t>:0:0`) so continuous rAF loops do not starve screenshot

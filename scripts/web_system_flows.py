@@ -182,25 +182,39 @@ def quat_from_z(direction):
     return (cx * inv, cy * inv, cz * inv, w * inv)
 
 
+def _align_quats(quats):
+    """Ensure consecutive unit quaternions stay in the same hemisphere (dot >= 0) for shortest-arc slerp."""
+    if not quats:
+        return []
+    out = [quats[0]]
+    for q in quats[1:]:
+        p = out[-1]
+        if p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3] < 0.0:
+            q = (-q[0], -q[1], -q[2], -q[3])
+        out.append(q)
+    return out
+
+
 def _chevron_triangles():
-    """Return flattened triangle positions for a sleek directional flow chevron along +Z."""
-    tip = (0.0, 0.0, 1.65)
-    tail = (0.0, 0.0, -1.10)
-    mid_ring = [
-        (math.cos(a) * 0.72, math.sin(a) * 0.72, 0.15)
-        for a in (k * math.tau / 6 for k in range(6))
+    """Return flattened triangle positions for a sleek 8-sided swept aerodynamic flow dart along +Z."""
+    tip = (0.0, 0.0, 1.95)
+    tail = (0.0, 0.0, -1.20)
+    n = 8
+    shoulder = [
+        (math.cos(a) * 0.62, math.sin(a) * 0.62, 0.20)
+        for a in (k * math.tau / n for k in range(n))
     ]
-    aft_ring = [
-        (math.cos(a) * 0.42, math.sin(a) * 0.42, -0.55)
-        for a in (k * math.tau / 6 for k in range(6))
+    collar = [
+        (math.cos(a) * 0.24, math.sin(a) * 0.24, -0.52)
+        for a in (k * math.tau / n for k in range(n))
     ]
     tris = []
-    for i in range(6):
-        j = (i + 1) % 6
-        tris.extend([tip, mid_ring[i], mid_ring[j]])
-        tris.extend([mid_ring[i], aft_ring[i], aft_ring[j]])
-        tris.extend([mid_ring[i], aft_ring[j], mid_ring[j]])
-        tris.extend([aft_ring[i], tail, aft_ring[j]])
+    for i in range(n):
+        j = (i + 1) % n
+        tris.extend([tip, shoulder[i], shoulder[j]])
+        tris.extend([shoulder[i], collar[i], collar[j]])
+        tris.extend([shoulder[i], collar[j], shoulder[j]])
+        tris.extend([collar[i], tail, collar[j]])
     return tris
 
 
@@ -238,16 +252,23 @@ def _spark_triangles():
     return tris
 
 
-def _tube_triangles(points, radius, radial=6):
-    """Return flattened triangle positions for a smooth, twist-free translucent guide tube.
+def _tube_mesh_data(points, radius, radial=8, gradient=None):
+    """Return (positions, uvs, colors_or_None) for a smooth, twist-free translucent guide tube.
 
     Uses Bishop parallel-transport (rotation-minimizing) frames so tubes never pinch
-    or twist into bowtie knots when curving through vertical tangents.
+    or twist into bowtie knots when curving through vertical tangents. Emits ``TEXCOORD_0``
+    with ``v`` running 0..1 along arc length for animated WebGL flow shaders, plus optional
+    ``COLOR_0`` linear RGBA gradients along the flow path.
     """
     if len(points) < 2:
-        return []
+        return [], [], None
     rings = []
+    u_vals = []
     n_pts = len(points)
+    cum = [0.0]
+    for a, b in itertools.pairwise(points):
+        cum.append(cum[-1] + math.dist(a, b))
+    total_len = cum[-1] or 1.0
     prev_normal = None
     for i, p in enumerate(points):
         if i == 0:
@@ -269,8 +290,9 @@ def _tube_triangles(points, radius, radial=6):
                 normal = _norm(proj)
         prev_normal = normal
         binormal = _norm(_cross(tangent, normal))
-        u = i / (n_pts - 1)
-        taper = 0.72 + 0.28 * math.sin(math.pi * min(1.0, max(0.0, u)))
+        u = cum[i] / total_len
+        u_vals.append(u)
+        taper = 0.68 + 0.32 * math.sin(math.pi * min(1.0, max(0.0, u)))
         r = radius * taper
         ring = []
         for j in range(radial):
@@ -278,13 +300,32 @@ def _tube_triangles(points, radius, radial=6):
             offset = _add(_scale(normal, math.cos(phi) * r), _scale(binormal, math.sin(phi) * r))
             ring.append(_add(p, offset))
         rings.append(ring)
+
+    def color_at(u):
+        c0, c1 = gradient
+        return tuple(c0[k] + (c1[k] - c0[k]) * u for k in range(4))
+
     tris = []
+    uvs = []
+    colors = [] if gradient is not None else None
     for i in range(n_pts - 1):
         r0, r1 = rings[i], rings[i + 1]
+        u0, u1 = u_vals[i], u_vals[i + 1]
+        c0 = color_at(u0) if colors is not None else None
+        c1 = color_at(u1) if colors is not None else None
         for j in range(radial):
             jn = (j + 1) % radial
-            tris.extend([r0[j], r1[j], r1[jn]])
-            tris.extend([r0[j], r1[jn], r0[jn]])
+            s0, s1 = j / radial, (j + 1) / radial
+            tris.extend([r0[j], r1[j], r1[jn], r0[j], r1[jn], r0[jn]])
+            uvs.extend([(s0, u0), (s0, u1), (s1, u1), (s0, u0), (s1, u1), (s1, u0)])
+            if colors is not None:
+                colors.extend([c0, c1, c1, c0, c1, c0])
+    return tris, uvs, colors
+
+
+def _tube_triangles(points, radius, radial=6):
+    """Return flattened triangle positions for a smooth, twist-free translucent guide tube."""
+    tris, _, _ = _tube_mesh_data(points, radius, radial=radial)
     return tris
 
 
@@ -367,16 +408,22 @@ class SystemFlowBuilder:
             return [tuple(p) for p in points]
         return catmull_rom(points, samples_per_seg=samples_per_seg)
 
-    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045):
-        verts = _tube_triangles(curve, radius=radius, radial=6)
+    def add_ribbon(self, name, style_name, clip_id, curve, radius=0.0045, gradient=None):
+        verts, uvs, colors = _tube_mesh_data(curve, radius=radius, radial=8, gradient=gradient)
         if not verts:
             return None
         pos = self.bake.accessor(itertools.chain.from_iterable(verts), 3)
+        attrs = {
+            "POSITION": pos,
+            "TEXCOORD_0": self.bake.accessor(itertools.chain.from_iterable(uvs), 2),
+        }
+        if colors is not None:
+            attrs["COLOR_0"] = self.bake.accessor(itertools.chain.from_iterable(colors), 4)
         meshes = self.doc["meshes"]
         mesh_index = len(meshes)
         meshes.append({
             "name": f"ribbon_{name}",
-            "primitives": [{"attributes": {"POSITION": pos}, "material": self._material(style_name)}],
+            "primitives": [{"attributes": attrs, "material": self._material(style_name)}],
         })
         return self._helper_node(name, mesh_index, clip_id, scale=None)
 
@@ -395,6 +442,7 @@ class SystemFlowBuilder:
         kind="chevron",
         ribbon_style=None,
         ribbon_radius=0.0042,
+        ribbon_gradient=None,
         presampled=False,
         samples_per_seg=6,
     ):
@@ -402,7 +450,10 @@ class SystemFlowBuilder:
         curve = self._prepare_curve(points, presampled=presampled, samples_per_seg=samples_per_seg)
         self._recorded_curves[f"{clip_id}:{prefix}"] = curve
         if ribbon_style:
-            self.add_ribbon(f"{prefix} ribbon", ribbon_style, clip_id, curve, radius=ribbon_radius)
+            self.add_ribbon(
+                f"{prefix} ribbon", ribbon_style, clip_id, curve,
+                radius=ribbon_radius, gradient=ribbon_gradient,
+            )
 
         cum = [0.0]
         for a, b in itertools.pairwise(curve):
@@ -420,31 +471,93 @@ class SystemFlowBuilder:
             else:
                 d = _sub(curve[i + 1], curve[i - 1])
             quats.append(quat_from_z(d))
+        quats = _align_quats(quats)
+
+        def sample_at_u(u):
+            u = min(1.0, max(0.0, u))
+            target_dist = u * total_len
+            seg = 0
+            while seg < len(cum) - 2 and cum[seg + 1] < target_dist:
+                seg += 1
+            seg_len = cum[seg + 1] - cum[seg]
+            frac = (target_dist - cum[seg]) / seg_len if seg_len > 1e-9 else 0.0
+            pos = _lerp(curve[seg], curve[seg + 1], frac)
+            q = quats[seg]
+            return pos, q
+
+        def edge_scale(u, closed):
+            if closed:
+                return size
+            edge = min(u, 1.0 - u)
+            if edge <= 0.0:
+                return 0.0
+            if edge < 0.08:
+                x = edge / 0.08
+                return size * (3.0 * x * x - 2.0 * x * x * x)
+            return size
 
         mesh_index = self._shared_mesh(kind, style_name)
         span = t_end - t_start
         full_loop = (t_start <= 1e-6 and t_end >= DURATION - 1e-6)
+        closed_loop = math.dist(curve[0], curve[-1]) <= 1e-4
 
         for k in range(count):
             node = self._helper_node(f"{prefix} #{k + 1}", mesh_index, clip_id, translation=curve[0])
             if full_loop:
                 phase = k / count
-                steps = min(len(curve), 36)
-                times = [DURATION * i / (steps - 1) for i in range(steps)]
-                pos_vals, rot_vals, scale_vals = [], [], []
-                for t in times:
-                    u = ((t / DURATION) + phase) % 1.0
-                    target_dist = u * total_len
-                    seg = 0
-                    while seg < len(cum) - 2 and cum[seg + 1] < target_dist:
-                        seg += 1
-                    seg_len = cum[seg + 1] - cum[seg]
-                    frac = (target_dist - cum[seg]) / seg_len if seg_len > 1e-9 else 0.0
-                    pos_vals.append(_lerp(curve[seg], curve[seg + 1], frac))
-                    rot_vals.append(quats[seg])
-                    edge = min(u, 1.0 - u)
-                    s = size * min(1.0, edge / 0.06) if edge < 0.06 else size
-                    scale_vals.append((s, s, s))
+                steps = max(24, min(len(curve), 44))
+                times, pos_vals, rot_vals, scale_vals = [], [], [], []
+                if closed_loop:
+                    # Closed loop (e.g. V-belt): wraps smoothly around curve[0] == curve[-1] with no teleport.
+                    for i in range(steps):
+                        t = DURATION * i / (steps - 1)
+                        u = ((t / DURATION) + phase) % 1.0
+                        pos, q = sample_at_u(u)
+                        times.append(t)
+                        pos_vals.append(pos)
+                        rot_vals.append(q)
+                        scale_vals.append((size, size, size))
+                elif phase <= 1e-9:
+                    # Open path starting at u=0: monotonically 0 -> 1 across [0, DURATION] with zero-scale ends.
+                    for i in range(steps):
+                        u = i / (steps - 1)
+                        t = DURATION * u
+                        pos, q = sample_at_u(u)
+                        s = edge_scale(u, False)
+                        times.append(t)
+                        pos_vals.append(pos)
+                        rot_vals.append(q)
+                        scale_vals.append((s, s, s))
+                else:
+                    # Open path with non-zero phase: bracket the wrap at t_wrap with exact scale=0 so
+                    # glTF LINEAR interpolation never flies the dart backwards from curve[-1] to curve[0].
+                    t_wrap = DURATION * (1.0 - phase)
+                    eps = 1e-4
+                    t_before = max(eps, t_wrap - eps)
+                    t_after = min(DURATION - eps, t_wrap + eps)
+                    n_a = max(4, round(steps * (t_before / DURATION)))
+                    n_b = max(4, steps - n_a)
+                    for i in range(n_a):
+                        frac = i / (n_a - 1) if n_a > 1 else 1.0
+                        t = frac * t_before
+                        u = phase + (1.0 - phase) * frac
+                        pos, q = sample_at_u(u)
+                        s = 0.0 if i == n_a - 1 else edge_scale(u, False)
+                        times.append(t)
+                        pos_vals.append(pos)
+                        rot_vals.append(q)
+                        scale_vals.append((s, s, s))
+                    for i in range(n_b):
+                        frac = i / (n_b - 1) if n_b > 1 else 1.0
+                        t = t_after + frac * (DURATION - t_after)
+                        u = phase * frac
+                        pos, q = sample_at_u(u)
+                        s = 0.0 if i == 0 else edge_scale(u, False)
+                        times.append(t)
+                        pos_vals.append(pos)
+                        rot_vals.append(q)
+                        scale_vals.append((s, s, s))
+                rot_vals = _align_quats(rot_vals)
                 tracks.append((node, "translation", times, pos_vals, "LINEAR"))
                 if kind == "chevron":
                     tracks.append((node, "rotation", times, rot_vals, "LINEAR"))
@@ -466,6 +579,7 @@ class SystemFlowBuilder:
                     t_list.append(DURATION)
                     p_list.append(curve[-1])
                     q_list.append(quats[-1])
+                q_list = _align_quats(q_list)
                 tracks.append((node, "translation", t_list, p_list, "LINEAR"))
                 if kind == "chevron":
                     tracks.append((node, "rotation", t_list, q_list, "LINEAR"))
@@ -1492,8 +1606,8 @@ class SystemFlowBuilder:
             self.add_stream(
                 tracks, route["label"], route["pulse"], clip, curve, count=count,
                 size=route.get("size", 0.0075), ribbon_style=route["ribbon"],
-                ribbon_radius=route.get("radius", 0.0035), presampled=True,
-                t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
+                ribbon_radius=route.get("radius", 0.0035), ribbon_gradient=route.get("gradient"),
+                presampled=True, t_start=route.get("t_start", 0.0), t_end=route.get("t_end", DURATION),
             )
         for name, style, center, dims in flow.get("pools", ()):
             self.add_box_helper(name, style, clip, center, dims)
@@ -2292,14 +2406,30 @@ def _slipstream_line(x_disk, x_start, x_end, r_disk, angle_deg, swirl_deg, sign,
     return pts
 
 
-def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, rotation_sign=1, base_tracks=()):
-    """C172P propeller drive: the crank's power strokes turn the fixed-pitch propeller, which throws air aft.
+def _helical_vortex_line(x_disk, x_end, r_tip, angle_deg, turns, sign, steps=144):
+    """One iconic helical blade-tip vortex corkscrew unspooling aft from the rotating blade tip (glTF metres).
 
-    Each cylinder's firing (1-3-2-4, from `rest_crank_deg`) glows at the propeller hub as a torque pulse while the
-    operating tracks (`base_tracks`) turn the crankshaft, propeller and spinner. Eight slipstream lines are drawn
-    into the disk at 0.8 of the blade radius and leave aft over the cowling to the firewall, narrowing and swirling
-    in the propeller's turning sense (`rotation_sign`, about +X); a thrust line runs forward from the spinner tip.
-    The stream tube, its swirl and the thrust line are illustrative. Missing hardware fails the bake.
+    Contracts gently from ``r_tip`` at the disk to ``0.86 * r_tip`` aft while winding ``turns`` full revolutions
+    in the propeller's rotation sense (``sign`` about +X).
+    """
+    pts = []
+    for i in range(steps + 1):
+        u = i / steps
+        x = x_disk + (x_end - x_disk) * u
+        r = r_tip * (1.0 - 0.14 * (1.0 - math.exp(-3.0 * u)))
+        a = math.radians(angle_deg) + sign * turns * math.tau * u
+        pts.append((x, r * math.cos(a), r * math.sin(a)))
+    return pts
+
+
+def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, rotation_sign=1, base_tracks=()):
+    """C172P propeller drive: power strokes turn the fixed-pitch propeller, shedding helical tip vortices and thrust.
+
+    Each cylinder's firing (1-3-2-4, from `rest_crank_deg`) pulses torque at the crankshaft flange inside the ghosted
+    spinner while the operating tracks (`base_tracks`) turn the crankshaft, propeller and spinner. Eight contracting
+    slipstream lines accelerate through the actuator disk with a velocity-shift gradient; twin helical blade-tip
+    vortices unspool 1.5 revolutions aft from the two McCauley blade tips; forward thrust vectors emerge at the
+    spinner nose and blade-span thrust centers. All aerodynamic streamlines are illustrative. Missing hardware fails.
     """
     names = bake.names
     system = "Propeller drive"
@@ -2309,22 +2439,60 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
     hub = bake.center(prop)
     tip_x = bake.bbox(dome).hi[0]
     x_disk = hub[0]
-    r_disk = 0.8 * prop_radius_mm / 1000.0
+    r_prop = prop_radius_mm / 1000.0
+    r_disk = 0.8 * r_prop
     x_start, x_end = x_disk + 0.9, firewall_x_mm / 1000.0 - 0.2
     routes = []
+
+    # 1. Contracting actuator-disk slipstream (pale ambient inflow -> accelerated electric cyan propwash)
+    slip_gradient = ((0.55, 0.88, 1.00, 0.20), (0.04, 0.68, 0.98, 0.50))
     for k in range(8):
-        routes.append({"label": f"Slipstream {k + 1}", "points": _slipstream_line(
-            x_disk, x_start, x_end, r_disk, 22.5 + 45.0 * k, 35.0, rotation_sign),
-            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.006, "size": 0.016, "count": 5})
-    thrust = [(tip_x + 0.04 + 0.30 * i / 24, hub[1], hub[2]) for i in range(25)]
-    routes.append({"label": "Thrust", "points": thrust, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
-                   "radius": 0.012, "size": 0.026, "count": 3})
+        routes.append({
+            "label": f"Slipstream {k + 1}",
+            "points": _slipstream_line(x_disk, x_start, x_end, r_disk, 22.5 + 45.0 * k, 35.0, rotation_sign),
+            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.0052, "size": 0.015, "count": 4,
+            "gradient": slip_gradient,
+        })
+
+    # 2. Twin iconic helical blade-tip vortices unspooling 1.5 full turns aft from the two blade tips (0.95 R)
+    vortex_gradient = ((0.88, 0.98, 1.00, 0.68), (0.12, 0.78, 0.98, 0.16))
+    for k, a0 in enumerate((0.0, 180.0), start=1):
+        routes.append({
+            "label": f"Tip vortex {k}",
+            "points": _helical_vortex_line(x_disk, x_end, 0.95 * r_prop, a0, 1.5, rotation_sign, steps=144),
+            "pulse": "air_pulse", "ribbon": "air_ribbon", "radius": 0.0068, "size": 0.017, "count": 6,
+            "gradient": vortex_gradient,
+        })
+
+    # 3. Curved crankshaft-flange rotational torque arcs inside the selectively ghosted spinner
+    for idx, (a0, a1) in enumerate(((15.0, 165.0), (195.0, 345.0)), start=1):
+        routes.append({
+            "label": f"Flange torque arc {idx}",
+            "points": _circle_arc_points((x_disk, hub[1], hub[2]), 0.105, "x", a0, a1, steps=22),
+            "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon", "radius": 0.005, "size": 0.013, "count": 2,
+        })
+
+    # 4. Forward Net Thrust vector ahead of spinner + twin blade-span thrust vectors at +/-0.60 R
+    thrust_grad = ((0.18, 0.86, 0.50, 0.30), (0.52, 1.00, 0.72, 0.62))
+    thrust = [(tip_x + 0.04 + 0.34 * i / 24, hub[1], hub[2]) for i in range(25)]
+    routes.append({
+        "label": "Thrust", "points": thrust, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
+        "radius": 0.011, "size": 0.025, "count": 3, "gradient": thrust_grad,
+    })
+    for tag, sign_y in (("upper", 1.0), ("lower", -1.0)):
+        span_r = 0.60 * r_prop
+        pts = [(x_disk + 0.06 + 0.24 * i / 20, hub[1] + sign_y * span_r, hub[2]) for i in range(21)]
+        routes.append({
+            "label": f"Blade thrust {tag}", "points": pts, "pulse": "thrust_pulse", "ribbon": "thrust_ribbon",
+            "radius": 0.0065, "size": 0.017, "count": 2, "gradient": thrust_grad,
+        })
+
     fire = c172p_firing_times(rest_crank_deg)
     glows = []
     for cyl, t in fire.items():
         for k, (w0, w1) in enumerate(_looped_windows(t, t + 0.9)):
             glows.append((f"Torque pulse cyl {cyl}" + (" (wrap)" if k else ""), "charge_power",
-                          (x_disk, hub[1], hub[2]), w0, w1, 0.07))
+                          (x_disk, hub[1], hub[2]), w0, w1, 0.065))
 
     def drive_part(n):
         return (n.startswith("Prop__") or n.startswith("Crankshaft__") or n.startswith("StarterRing__")
@@ -2333,8 +2501,8 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
     # The torque pulse glows at the hub inside the spinner: the dome and its bulkheads turn see-through.
     reveal = [n for n in associated if n.startswith("Prop__") and "spinner" in n.lower()]
     stages = [{"progress": round(100 * t / DURATION), "label": f"Cylinder {cyl} power stroke",
-               "note": (f"Cylinder {cyl} fires; its power stroke pushes the crankshaft round and the torque turns the "
-                        "propeller bolted to the crank flange.")}
+               "note": (f"Cylinder {cyl} fires; its power stroke drives flange torque into the propeller, "
+                        "accelerating the contracting slipstream and shedding helical blade-tip vortices.")}
               for cyl, t in fire.items()]
     stages.sort(key=lambda s: s["progress"])
     return {
@@ -2346,12 +2514,11 @@ def c172p_propeller_routes(bake, rest_crank_deg, prop_radius_mm, firewall_x_mm, 
         "degrees": 720,
         "associated": associated,
         "reveal": reveal,
-        "colors": {"slipstream": "#5ce1ff", "thrust": "#6ee787", "torque": "#ff7a1a"},
-        "description": ("The four power strokes, in the 1-3-2-4 firing order, turn the crankshaft and the fixed-pitch "
-                        "McCauley 1C160/DTM7557 propeller (75 in diameter, 57 in pitch) bolted to its flange; each "
-                        "firing glows at the hub. The blades draw air into the disk and throw it aft over the "
-                        "cowling, faster and swirling the way the propeller turns; the reaction is thrust, which "
-                        "pulls the aircraft forward. The propeller turns far slower here than in flight, and the "
-                        "stream tube, its swirl and the thrust line are illustrative."),
+        "colors": {"slipstream_&_tip_vortices": "#38d9ff", "thrust": "#4ade80", "flange_torque": "#ff7a1a"},
+        "description": ("The four power strokes (1-3-2-4) deliver crankshaft torque to the fixed-pitch McCauley "
+                        "1C160/DTM7557 propeller (75 in diameter, 57 in pitch). Rotating airfoil blades draw air "
+                        "into a contracting streamtube, accelerate it aft with swirl, and shed twin helical "
+                        "blade-tip vortices; the momentum reaction produces forward thrust. Streamlines, tip "
+                        "vortices and thrust vectors are illustrative aerodynamics, not CFD."),
         "stages": stages,
     }

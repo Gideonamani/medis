@@ -703,6 +703,66 @@ class TestWebSystemFlows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "0550236-8 spinner dome"):
             wsf.c172p_propeller_routes(bake, 30.0, 952.5, -790.0)
 
+    def test_full_loop_open_stream_brackets_wrap_with_zero_scale_and_aligned_quats(self):
+        bake = c172p_flow_fixture()
+        builder = wsf.SystemFlowBuilder(bake)
+        pts = [(0.0 + 0.4 * i / 20, 0.1 * math.sin(i * 0.3), 0.0) for i in range(21)]
+        tracks = []
+        builder.add_stream(
+            tracks, "Open test stream", "air_pulse", "cooling-airflow",
+            pts, count=3, t_start=0.0, t_end=wsf.DURATION, size=0.015,
+            ribbon_style="air_ribbon", presampled=True,
+        )
+        by_node = {}
+        for node, path, times, vals, _ in tracks:
+            by_node.setdefault(node, {})[path] = (times, vals)
+        self.assertEqual(len(by_node), 3)
+        for node, chans in by_node.items():
+            t_pos, pos = chans["translation"]
+            t_rot, rot = chans["rotation"]
+            t_scl, scl = chans["scale"]
+            self.assertEqual(t_pos, t_scl)
+            # Every backward wrap jump must be bracketed by exact zero scale in <= 1 ms.
+            steps = [math.dist(a, b) for a, b in zip(pos, pos[1:])]
+            median_step = sorted(steps)[len(steps) // 2]
+            for i, d in enumerate(steps):
+                if d > 2.5 * median_step:
+                    self.assertLessEqual(t_pos[i + 1] - t_pos[i], 1e-3, f"node {node} slow wrap")
+                    self.assertEqual(scl[i], (0.0, 0.0, 0.0), f"node {node} visible before wrap")
+                    self.assertEqual(scl[i + 1], (0.0, 0.0, 0.0), f"node {node} visible after wrap")
+            # Every consecutive quaternion pair must stay in the same hemisphere (dot >= 0).
+            for a, b in zip(rot, rot[1:]):
+                self.assertGreaterEqual(a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3], -1e-6)
+
+    def test_propeller_helical_tip_vortices_and_uv_gradient_ribbons(self):
+        bake = c172p_propeller_fixture()
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        flow = wsf.c172p_propeller_routes(appended, 30.0, 952.5, -790.0, 1)
+        builder.build_routed_flow(flow)
+        vortices = [r for r in flow["routes"] if r["label"].startswith("Tip vortex")]
+        self.assertEqual(len(vortices), 2)
+        for v in vortices:
+            pts = v["points"]
+            self.assertLessEqual(wsf.max_turn_deg(pts), 18.0)
+            self.assertGreater(min(math.hypot(p[1], p[2]) for p in pts), 0.6)
+            # Cumulative angular wind around +X should exceed one full helical turn (2*pi).
+            angles = [math.atan2(p[2], p[1]) for p in pts]
+            total_wind = sum(
+                (b - a + math.pi) % math.tau - math.pi for a, b in zip(angles, angles[1:])
+            )
+            self.assertGreater(abs(total_wind), math.tau)
+        # Verify baked ribbon meshes carry TEXCOORD_0 and COLOR_0 for WebGL flow shader & gradients.
+        ribbon_prims = [
+            m["primitives"][0]["attributes"]
+            for m in appended.doc["meshes"]
+            if m.get("name", "").startswith("ribbon_Tip vortex")
+        ]
+        self.assertEqual(len(ribbon_prims), 2)
+        for attrs in ribbon_prims:
+            self.assertIn("TEXCOORD_0", attrs)
+            self.assertIn("COLOR_0", attrs)
+
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
         self.assertLessEqual(wsf.max_turn_deg(pts), 6.0 + 1e-6)
