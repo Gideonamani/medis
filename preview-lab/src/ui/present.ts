@@ -3,6 +3,8 @@ export function presentShortcut(event: KeyboardEvent, presenting: boolean, hasCl
   const target = event.target as HTMLElement | null;
   if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey
       || target?.isContentEditable || target?.matches?.('input, textarea, select')) return null;
+  if (presenting && event.key.toLowerCase() === 'q') return event.repeat ? 'ignore' : 'qr';
+  if (presenting && event.key.toLowerCase() === 'l') return event.repeat ? 'ignore' : 'ping';
   if (event.key.toLowerCase() === 'p' || (presenting && event.key === 'Escape')) {
     return event.repeat ? 'ignore' : 'present';
   }
@@ -19,4 +21,8 @@ export function syncPresentDock(root: HTMLElement, presenting: boolean, hasClip:
   const play = dock.querySelector<HTMLButtonElement>('[data-act="play"]')!;
   play.hidden = !hasClip;
   play.textContent = playing ? 'Pause' : 'Play';
+}
+
+export function nextPingState(presenting: boolean, pinging: boolean, action: 'ping' | 'present') {
+  return presenting && action === 'ping' && !pinging;
 }

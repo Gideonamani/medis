@@ -2368,3 +2368,24 @@
 .v-present button:is(:hover, :focus-visible) {
   background: var(--surface-subtle);
 }
+
+.v-present button[aria-pressed='true'] {
+  color: #111;
+  background: #ffce46;
+}
+
+.v-qr {
+  margin: auto;
+  padding: 16px;
+  max-width: 94vw;
+  background: white;
+  color: black;
+  text-align: center;
+  border: none;
+  border-radius: var(--radius-lg);
+}
+
+.v-qr::backdrop { background: rgb(0 0 0 / 75%); }
+.v-qr svg { display: block; width: min(80vw, 65dvh); margin: auto; }
+.v-qr button { min-height: 44px; padding-inline: 16px; background: #222; color: white; margin: 4px; }
+.v-qr input { max-width: 100%; }
