@@ -763,6 +763,82 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertIn("TEXCOORD_0", attrs)
             self.assertIn("COLOR_0", attrs)
 
+    def test_conduit_flow_radii_and_variable_radius_tube(self):
+        r_hose, sz_hose = wsf.conduit_flow_radii(76.4)
+        r_run, sz_run = wsf.conduit_flow_radii(35.5)
+        self.assertGreater(r_hose, r_run * 2.0)
+        self.assertGreater(sz_hose, sz_run * 2.0)
+        r_cable, _ = wsf.conduit_flow_radii(10.5, outer_sheath=True)
+        self.assertGreater(r_cable, 10.5 / 2000.0)
+        pts = [(0.0, 0.0, 0.0), (0.1, 0.0, 0.0), (0.2, 0.0, 0.0)]
+        tris, uvs, _ = wsf._tube_mesh_data(pts, [0.02, 0.01, 0.02], radial=8)
+        self.assertEqual(len(tris), len(uvs))
+        self.assertGreater(len(tris), 0)
+
+    def test_wave1_c172p_induction_four_stroke_and_valve_train(self):
+        # Build a lightweight synthetic C172P fixture containing the required Wave 1 hardware nodes.
+        bake = c172p_propeller_fixture()
+        extra = [
+            ("LW-10828_Oil_sump_casting", "crankcase", (-0.32, -0.20, 0.0), (0.35, 0.14, 0.28)),
+            ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.30, -0.34, 0.0), (0.18, 0.10, 0.16)),
+            ("10-5217_updraft_air_body", "intake_exhaust", (-0.32, -0.28, 0.0), (0.10, 0.10, 0.10)),
+            ("Valvetrain__camshaft_LW18840", "crankcase", (-0.30, 0.095, 0.0), (0.45, 0.04, 0.04)),
+            ("Valvetrain__camshaft_gear_LW18840_30T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
+            ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
+            ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
+        ]
+        for cyl, (x, sign) in {1: (-0.18, 1), 2: (-0.24, -1), 3: (-0.36, 1), 4: (-0.42, -1)}.items():
+            extra.extend([
+                (f"Cylinder_{cyl}__nitrided_barrel", "cylinders", (x, 0.0, sign * 0.18), (0.14, 0.14, 0.12)),
+                (f"Cylinder_{cyl}__intake_port_gasket", "cylinders", (x + 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__exhaust_port_gasket", "cylinders", (x - 0.04, -0.06, sign * 0.26), (0.05, 0.02, 0.05)),
+                (f"Cylinder_{cyl}__intake_valve_17A23938", "cylinders", (x + 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__exhaust_valve_17B23936", "cylinders", (x - 0.04, 0.01, sign * 0.26), (0.04, 0.04, 0.08)),
+                (f"Cylinder_{cyl}__pushrod_shroud_1_68987", "cylinders", (x + 0.04, 0.06, sign * 0.16), (0.02, 0.02, 0.16)),
+                (f"Cylinder_{cyl}__pushrod_shroud_2_68987", "cylinders", (x - 0.04, 0.06, sign * 0.16), (0.02, 0.02, 0.16)),
+                (f"Cylinder_{cyl}__rocker_cover_61247", "cylinders", (x, 0.01, sign * 0.36), (0.14, 0.14, 0.04)),
+                (f"D2J_induction_pipe_cyl_{cyl}", "intake_exhaust", (x + 0.04, -0.14, sign * 0.16), (0.04, 0.14, 0.18)),
+            ])
+        for name, grp, pos, scl in extra:
+            if name not in bake.names:
+                idx = len(bake.doc["nodes"])
+                bake.doc["nodes"].append({"name": name, "mesh": 0, "translation": list(pos), "scale": list(scl)})
+                bake.scene["nodes"].append(idx)
+                bake.names[name] = idx
+                bake.parts.append({"id": name, "group": grp})
+
+        appended = bwm.Bake.for_existing_document(bake.doc, bake.binary, bake.parts)
+        builder = wsf.SystemFlowBuilder(appended)
+        # Synthetic engine-mm centerlines & anchors for induction
+        cl = {"cold_air_hose": [(-60.0, 0.0, -340.0), (-160.0, 0.0, -340.0), (-240.0, 0.0, -340.0)]}
+        anc = {
+            "airbox_cold_collar": (-240.0, 0.0, -340.0),
+            "carb_bottom": (-320.0, 0.0, -320.0),
+            "carb_top": (-320.0, 0.0, -240.0),
+        }
+        for cyl, (x_mm, y_sign) in {1: (-180.0, -1), 2: (-240.0, 1), 3: (-360.0, -1), 4: (-420.0, 1)}.items():
+            anc[f"sump_outlet_{cyl}"] = (x_mm + 40.0, y_sign * 100.0, -195.0)
+            cl[f"induction_pipe_{cyl}"] = [
+                (x_mm + 40.0, y_sign * 100.0, -195.0),
+                (x_mm + 40.0, y_sign * 190.0, -145.0),
+                (x_mm + 40.0, y_sign * 260.0, -70.0),
+            ]
+        in_win = {1: (4.0, 6.0), 3: (6.0, 8.0), 2: (0.0, 2.0), 4: (2.0, 4.0)}
+        ex_win = {1: (2.0, 4.0), 3: (4.0, 6.0), 2: (6.0, 8.0), 4: (0.0, 2.0)}
+
+        builder.build_routed_flow(wsf.c172p_induction_routes(appended, cl, anc, in_win))
+        builder.build_routed_flow(wsf.c172p_four_stroke_routes(appended, 30.0, in_win, ex_win))
+        builder.build_routed_flow(wsf.c172p_valve_train_routes(appended, 30.0, in_win, ex_win))
+        builder.finalize_systems()
+        builder.validate_flow_quality()
+        self.assertEqual([s["systemId"] for s in builder.systems], ["induction", "power_section", "valve_mechanism"])
+        self.assertEqual([s["id"] for s in builder.systems], ["airflow-induction", "airflow-four-stroke", "valve-train"])
+        by_id = {s["id"]: s for s in builder.systems}
+        self.assertEqual(by_id["airflow-four-stroke"]["relatedSystemIds"], ["induction", "exhaust"])
+        self.assertIn("LW-10828_Oil_sump_casting", by_id["airflow-induction"]["revealGhostIds"])
+        self.assertIn("Crankcase__Crankcase_Left_Half_72081", by_id["airflow-four-stroke"]["revealGhostIds"])
+        self.assertIn("Cylinder_1__rocker_cover_61247", by_id["valve-train"]["revealGhostIds"])
+
     def test_fillet_polyline_rounds_corners_within_the_turn_gate(self):
         pts = wsf.fillet_polyline([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], 0.2)
         self.assertLessEqual(wsf.max_turn_deg(pts), 6.0 + 1e-6)

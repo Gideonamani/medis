@@ -182,3 +182,30 @@ See also Diepstraten, Weiskopf and Ertl, [*Interactive Cutaway Illustrations*](h
   QA renders, review GLB, and summary note under the component's dated Google
   Drive `QA_Renders/` folder (`docs/drive-layout.md`) and record a short design
   reflection (`docs/design-reflection-template.md`) before closing the task.
+
+---
+
+## Stage 7 — Flow Craft & Physical Realism Heuristics
+
+Apply these seven heuristics to every new or refined system flow visualization:
+
+1. **Conduit-Proportional & Variable-Bore Sizing**:
+   - Never hardcode a tiny arbitrary `ribbon_radius` inside a bulky duct or runner. Derive ribbon and dart sizing from the physical passage bore in `spec.py` via `conduit_flow_radii(bore_mm)`:
+     - **Fluid-filled ducts/pipes/hoses**: `ribbon_radius = 0.62–0.72 × r_bore` (fills the bore cleanly with zero inner-wall Z-fighting) and dart shoulder radius `≈ 0.85 × ribbon_radius` (`size ≈ 1.35 × ribbon_radius`).
+     - **Opaque electrical cables**: `ribbon_radius = 1.15–1.25 × r_outer` (a glowing outer sheath hugging the insulated conductor).
+     - **Variable-bore transitions**: pass a per-point `radii` array into `_tube_mesh_data` / `add_ribbon` so a single continuous stream visibly necks down through a carburetor venturi or port throat and expands into a plenum or muffler.
+2. **Continuity-Driven Flow Velocity ($A_1 V_1 = A_2 V_2$)**:
+   - Match visual cadence to relative physical velocity: narrow throats, exhaust blowdown, intake surge, and accelerated propwash move briskly; wide plenums, oil reservoirs, and gravity drainbacks move calmly.
+3. **Distinct Visual Archetypes per Physical Medium**:
+   - **Gases**: translucent gradient ribbons (`COLOR_0`) + luminous streaming shader + swept aerodynamic darts.
+   - **Liquids**: richer saturation, laminar pulse cadence, volumetric reservoir pools (`oil_pool`).
+   - **Electricity**: tight outer-sheath cable glow + high-frequency pulses + 6-pointed spark bursts at electrode gaps.
+   - **Mechanical torque / force**: curved rotational arcs (`_circle_arc_points`) or coaxial lift/thrust vectors — never static spheres.
+4. **Causal Phasing Over Simultaneous Wallpaper**:
+   - Stagger cycle-phased chains (`starting`, `ignition`, `exhaust`, `induction`, `4-stroke`, `valvetrain`) strictly as **Cause → Mechanism → Effect** locked to actual cam/crank angles (`c172p_valve_windows`, `c172p_firing_times`, `c172p_spark_times`).
+5. **3-Tier Cutaway Depth Hierarchy**:
+   - Distinguish **Active system hardware** (100% solid), **Selective reveal casings (`revealGhostIds`)** (~25% rim-lit silhouette), and **Outer envelope / cowling** (~8–12% glass or quick hide toggle).
+6. **Per-System Optimal Camera Framing**:
+   - Choose/declare an unobstructed default viewpoint per system so port-side or lower-cowl flows are immediately legible without manual orbiting.
+7. **Single-Source Conduit Registry (`centerline + bore_mm`)**:
+   - Share physical conduit centerlines and bore dimensions from `spec.py` / `c172p_flow_centerlines.py` so rerouting or resizing a physical pipe automatically updates its flow visualization.
