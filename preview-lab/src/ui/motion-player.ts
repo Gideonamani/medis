@@ -13,6 +13,7 @@ export interface Stage {
 }
 
 export interface PlayerState {
+  speed?: number;
   isolated?: boolean;
   mode: PlayerMode;
   /** An upright phone's detail is a sheet, with the way back to the list. */
@@ -76,6 +77,10 @@ function scrubber(stages: readonly Stage[]): string {
       <input type="range" data-scrub="1" min="0" max="1000" value="0" aria-label="Position in the motion" />
       <span class="v-ticks" aria-hidden="true">${ticks}</span>
     </div>`;
+}
+
+function speedButton(state: PlayerState): string {
+  return state.speed === undefined ? '' : '<button class="v-motion-speed" data-act="motion-speed"></button>';
 }
 
 function isolateButton(state: PlayerState): string {
@@ -143,7 +148,7 @@ function sheetMarkup(state: PlayerState): string {
       ${nextStage()}
     </div>
     ${stack('note', 'p', words.notes)}
-    <div class="v-player-controls">${playButton}${scrubber(state.stages)}${isolateButton(state)}</div>`;
+    <div class="v-player-controls">${playButton}${scrubber(state.stages)}${speedButton(state)}${isolateButton(state)}</div>`;
 }
 
 /** The card: the same, packed tighter over the model. */
@@ -157,7 +162,7 @@ function cardMarkup(state: PlayerState): string {
     </div>
     ${stack('note', 'p', words.notes)}
     <div class="v-player-controls">
-      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}${isolateButton(state)}
+      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}${speedButton(state)}${isolateButton(state)}
     </div>`;
 }
 
@@ -171,11 +176,12 @@ function setText(root: HTMLElement, selector: string, text: string): void {
  * frame, so it rebuilds only for another motion or shape and otherwise writes what changed.
  */
 export function renderPlayerView(element: HTMLElement, state: PlayerState): void {
-  const built = `${state.mode}|${state.sheet}|${state.key}|${state.stages.length}|${state.isolated !== undefined}`;
+  const built = `${state.mode}|${state.sheet}|${state.key}|${state.stages.length}|${state.isolated !== undefined}|${state.speed !== undefined}`;
   if (element.dataset.built !== built) {
     element.dataset.built = built;
     element.dataset.mode = state.mode;
     element.dataset.sheet = String(state.sheet);
+    delete element.dataset.speed;
     delete element.dataset.playing;
     delete element.dataset.isolated;
     element.classList.toggle('has-stages', state.stages.length > 0);
@@ -192,6 +198,14 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
     button.setAttribute('aria-label', label);
     button.title = label;
     button.querySelector('span')!.textContent = label;
+  }
+
+  if (state.mode === 'detail' && state.speed !== undefined && element.dataset.speed !== String(state.speed)) {
+    const speed = element.querySelector<HTMLButtonElement>('[data-act="motion-speed"]')!;
+    element.dataset.speed = String(state.speed);
+    speed.textContent = `${state.speed}×`;
+    speed.title = `Change playback speed (currently ${state.speed}×)`;
+    speed.setAttribute('aria-label', speed.title);
   }
 
   const playing = String(state.playing);

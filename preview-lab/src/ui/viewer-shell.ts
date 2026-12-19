@@ -1203,6 +1203,7 @@ export class ViewerShell {
     return {
       mode,
       sheet,
+      speed: meta ? this.sceneManager?.playbackSpeed : undefined,
       isolated: this.motionParts.has(motion.clip) ? this.motionIsolated : undefined,
       key: motion.role,
       name: motion.label,
@@ -1350,6 +1351,10 @@ export class ViewerShell {
       case 'motion':
         this.playerMode = motionsOpenTo() === 'row' ? 'row' : 'detail';
         this.selectMotion(id, true);
+        break;
+      case 'motion-speed':
+        this.sceneManager?.cyclePlaybackSpeed();
+        this.syncPlayers();
         break;
       case 'motion-isolate': {
         const ids = this.activeClipName && this.motionParts.get(this.activeClipName);

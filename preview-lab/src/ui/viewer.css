@@ -2301,6 +2301,13 @@
   }
 }
 
+.v-motion-speed {
+  width: max(48px, var(--touch-min));
+  margin-inline: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v-motion-speed,
 .v-motion-isolate {
   display: inline-flex;
   align-items: center;
@@ -2323,6 +2330,7 @@
   background: var(--accent-fill);
 }
 
+.v-player-controls:has(.v-motion-speed) .v-motion-isolate span,
 .v-player-row .v-motion-isolate span {
   display: none;
 }
