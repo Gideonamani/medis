@@ -27,6 +27,9 @@ FLOW_SYSTEM_IDS = {
     "ignition-and-spark": "ignition", "starting-system": "starting",
     "electrical-charging": "electrical", "cooling-airflow": "cooling",
     "propeller-drive": "propeller",
+    "environmental-heat": "environmental_pneumatic",
+    "controls-indicating": "controls_indicating",
+    "fire-protection": "fire_protection",
 }
 
 
@@ -70,6 +73,10 @@ FLUID_STYLES = {
     "cooling_cold_pulse": ([0.06, 0.56, 0.96, 1.00], False),
     "thrust_ribbon": ([0.30, 0.95, 0.45, 0.30], True),
     "thrust_pulse": ([0.43, 0.91, 0.53, 0.96], True),
+    "ctrl_mixture_ribbon": ([0.96, 0.22, 0.22, 0.38], True),
+    "ctrl_mixture_pulse": ([0.98, 0.24, 0.24, 1.00], False),
+    "fire_zone_plane": ([0.96, 0.22, 0.12, 0.26], True),
+    "cabin_safe_plane": ([0.14, 0.82, 0.46, 0.22], True),
 }
 
 
@@ -2861,4 +2868,362 @@ def c172p_valve_train_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
                         "(inside selectively ghosted 68987 shrouds), rocker arms, and intake/exhaust valves "
                         "locked to the exact CAD cam-lobe lift schedules."),
         "stages": stages,
+    }
+
+
+def c172p_environmental_routes(bake, centerlines_mm):
+    """C172P environmental & cabin/carb heat (environmental_pneumatic): Fig. 74 SCAT ducts & 0554001-9 shroud.
+
+    Follows exact CAD-sampled SCAT centrelines (`cabin_fresh_scat`, `cabin_hot_scat`, `carb_heat_scat`) with
+    conduit-proportional full-bore ribbons (`63.5 mm` and `76.2 mm` SCAT IDs), plus two illustrative annular
+    heat-exchanger wrap streams hugging the exterior of the `0554001-9` muffler shroud (cool cyan -> heated
+    coral gradient, never piercing the solid transverse muffler barrel).
+    """
+    names = bake.names
+    system = "Environmental heat"
+    gl = mm_to_gltf
+    _one(names, lambda n: n == "Ducting__S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", "cabin fresh-air SCAT", system)
+    _one(names, lambda n: n == "Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", "cabin hot-air SCAT", system)
+    _one(names, lambda n: n == "Ducting__S1053K20T_Carb_Heat_SCAT_Duct", "carb-heat SCAT", system)
+    shroud = _one(names, lambda n: n == "Exhaust__0554001-9_Muffler_Cabin_Heat_Shroud", "0554001-9 muffler shroud", system)
+    _one(names, lambda n: n == "Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box", "0753011-1 cabin-heat valve box", system)
+    _one(names, lambda n: n == "Induction__0552164-4_formed_housing_and_collars", "0552164-4 carb airbox", system)
+    required = {"cabin_fresh_scat", "cabin_hot_scat", "carb_heat_scat"}
+    if not required <= set(centerlines_mm):
+        raise ValueError(f"{system} requires CAD centerlines {sorted(required - set(centerlines_mm))}")
+
+    fresh_r, fresh_sz = conduit_flow_radii(63.5, fill=0.62)  # S1053K20T18.50 (2.50 in ID)
+    hot_r, hot_sz = conduit_flow_radii(76.2, fill=0.62)      # S1053K24T27.00 (3.00 in ID)
+    carb_r, carb_sz = conduit_flow_radii(63.5, fill=0.60)    # S1053K20T (2.50 in ID)
+
+    routes = [
+        # 1. Fresh cooling-plenum air from rear baffle collar into muffler shroud
+        {
+            "label": "Cabin heat fresh-air SCAT (S1053K20T18.50)",
+            "points": [gl(p) for p in centerlines_mm["cabin_fresh_scat"]],
+            "pulse": "air_pulse", "ribbon": "air_ribbon",
+            "radius": fresh_r, "size": fresh_sz, "count": 4,
+            "gradient": ((0.22, 0.84, 1.00, 0.28), (0.14, 0.72, 0.98, 0.42)),
+        },
+    ]
+
+    # 2. Illustrative annular heat-exchanger streams hugging the outer 0554001-9 shroud jacket (cool -> hot).
+    #    Runs across the transverse Z span of the shroud outside its X/Y cylinder envelope (never pierces core).
+    sb = bake.bbox(shroud)
+    sx = 0.5 * (sb.lo[0] + sb.hi[0])
+    sy = 0.5 * (sb.lo[1] + sb.hi[1])
+    sr_x = 0.5 * (sb.hi[0] - sb.lo[0]) + 0.008
+    sr_y = 0.5 * (sb.hi[1] - sb.lo[1]) + 0.008
+    fresh_end = gl(centerlines_mm["cabin_fresh_scat"][-1])
+    hot_start = gl(centerlines_mm["cabin_hot_scat"][0])
+    z0, z1 = fresh_end[2], hot_start[2]
+    if abs(z1 - z0) < 0.04:
+        z0, z1 = sb.lo[2] + 0.02, sb.hi[2] - 0.02
+    wrap_r, wrap_sz = 0.011, 0.018
+    for tag, sign_y in (("upper", 1.0), ("lower", -1.0)):
+        pts = []
+        steps = 20
+        for i in range(steps + 1):
+            u = i / steps
+            ang = math.pi * u
+            z = z0 + (z1 - z0) * u
+            # Hug the outer shroud jacket along a smooth helical half-arc on upper/lower side
+            x = sx + sr_x * 0.78 * math.cos(ang)
+            y = sy + sign_y * sr_y * 0.82 * math.sin(ang) + sign_y * 0.014
+            pts.append((x, y, z))
+        routes.append({
+            "label": f"Muffler shroud heat exchanger ({tag}, illustrative)",
+            "points": pts,
+            "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
+            "radius": wrap_r, "size": wrap_sz, "count": 3,
+            "gradient": ((0.18, 0.80, 1.00, 0.34), (1.00, 0.36, 0.08, 0.46)),
+        })
+
+    # 3. Heated cabin air from muffler shroud outlet to 0753011-1 firewall valve box
+    routes.append({
+        "label": "Cabin heat hot-air SCAT (S1053K24T27.00)",
+        "points": [gl(p) for p in centerlines_mm["cabin_hot_scat"]],
+        "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
+        "radius": hot_r, "size": hot_sz, "count": 5,
+        "gradient": ((1.00, 0.56, 0.14, 0.34), (0.98, 0.28, 0.06, 0.46)),
+    })
+
+    # 4. Carburetor heat warm-air branch from No. 3 riser shroud to carb airbox hot collar
+    routes.append({
+        "label": "Carburetor heat SCAT (S1053K20T)",
+        "points": [gl(p) for p in centerlines_mm["carb_heat_scat"]],
+        "pulse": "exhaust_pulse", "ribbon": "exhaust_ribbon",
+        "radius": carb_r, "size": carb_sz, "count": 4,
+        "gradient": ((1.00, 0.72, 0.18, 0.32), (0.98, 0.46, 0.12, 0.44)),
+    })
+
+    associated = [
+        n for n in names
+        if any(tag in n for tag in (
+            "S1053K20T18_50_Cabin_Heat", "S1053K24T27_00_Cabin_Heat", "S1053K20T_Carb_Heat",
+            "0555309_Cabin_Heat_Baffle_Collar", "0753011-1_Firewall_Cabin_Heat_Valve_Box",
+            "1253037-1_Cabin_Heat_Valve_Arm", "0554001-9_Muffler_Cabin_Heat_Shroud",
+            "0554006-1_", "1754001-25_Transverse_Muffler_Assembly",
+            "Cabin_Fresh_Clamp", "Cabin_Hot_Clamp", "Cabin_Hot_Mid_Clamp", "Carb_Heat_Clamp",
+            "0552164-4_formed_housing_and_collars",
+        ))
+    ]
+    reveal = [
+        n for n in associated
+        if any(tag in n for tag in (
+            "S1053K20T18_50_Cabin_Heat", "S1053K24T27_00_Cabin_Heat", "S1053K20T_Carb_Heat",
+            "0554001-9_Muffler_Cabin_Heat_Shroud", "0753011-1_Firewall_Cabin_Heat_Valve_Box",
+        ))
+    ]
+    return {
+        "clip": "environmental-heat",
+        "label": "Cabin & carb heat",
+        "routes": routes,
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {
+            "fresh_baffle_air": "#38bdf8",
+            "heated_cabin_air": "#f97316",
+            "carb_heat_air": "#f59e0b",
+        },
+        "description": ("Cabin heat and carburetor heat pneumatic circuits (Fig. 74 / Fig. 68C): cool plenum air "
+                        "enters the 2.50-in S1053K20T18.50 SCAT duct, absorbs heat around the 0554001-9 transverse "
+                        "muffler shroud (illustrative annular wrap — never enters exhaust gas core), and routes "
+                        "through the 3.00-in S1053K24T27.00 SCAT duct to the 0753011-1 firewall valve box, alongside "
+                        "the 2.50-in S1053K20T carb-heat branch to the 0552164-4 airbox."),
+        "stages": [
+            {"progress": 0, "label": "Fresh-air baffle pickup",
+             "note": "Cool upper-plenum air exits the 0555309 rear-baffle collar into the 2.50-in S1053K20T18.50 SCAT duct."},
+            {"progress": 30, "label": "Muffler shroud heat exchanger",
+             "note": "Air sweeps around the exterior of the 1754001-25 muffler barrel inside the 0554001-9 shroud (cool-to-hot gradient)."},
+            {"progress": 60, "label": "Hot-air SCAT to firewall valve box",
+             "note": "Heated cabin air travels through the 3.00-in S1053K24T27.00 SCAT duct to the 0753011-1 firewall valve box."},
+            {"progress": 82, "label": "Carburetor heat branch",
+             "note": "Warm air from the No. 3 riser shroud routes via S1053K20T to the 0552164-4 carb airbox hot collar."},
+        ],
+    }
+
+
+def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
+    """C172P engine controls & tachometer indication (controls_indicating): Fig. 68C Bowden cables + tach shaft.
+
+    Wraps the three modelled 6.5 mm Bowden control cables (`throttle_cable`, `mixture_cable`, `carb_heat_cable`)
+    in outer-sheath actuation ribbons (`conduit_flow_radii(6.5, outer_sheath=True)`) color-coded by cockpit control,
+    plus a rotational drive arc on `Valvetrain__tachometer_drive_shaft_76121` and an illustrative flex-cable
+    indication path to `Firewall__NAS557-4A_Tachometer_Grommet`.
+    """
+    names = bake.names
+    system = "Controls & indicating"
+    gl = mm_to_gltf
+    _one(names, lambda n: n == "Plumbing__C172P_Throttle_Control_Cable", "throttle control cable", system)
+    _one(names, lambda n: n == "Plumbing__C172P_Mixture_Control_Cable", "mixture control cable", system)
+    _one(names, lambda n: n == "Plumbing__C172P_Carb_Heat_Control_Cable", "carb-heat control cable", system)
+    tach_shaft = _one(names, lambda n: n == "Valvetrain__tachometer_drive_shaft_76121", "76121 tach drive shaft", system)
+    tach_grom = _one(names, lambda n: n == "Firewall__NAS557-4A_Tachometer_Grommet", "NAS557-4A tach grommet", system)
+    required = {"throttle_cable", "mixture_cable", "carb_heat_cable"}
+    if not required <= set(centerlines_mm):
+        raise ValueError(f"{system} requires CAD centerlines {sorted(required - set(centerlines_mm))}")
+
+    cab_r, cab_sz = conduit_flow_radii(6.5, outer_sheath=True)  # 6.5 mm Bowden conduit OD
+
+    routes = [
+        # 1. Throttle control actuation (cockpit firewall -> MA-4SPA throttle lever)
+        {
+            "label": "Throttle Bowden cable actuation",
+            "points": [gl(p) for p in centerlines_mm["throttle_cable"]],
+            "pulse": "valve_intake", "ribbon": "air_ribbon",
+            "radius": cab_r, "size": cab_sz, "count": 4,
+            "gradient": ((0.18, 0.86, 0.76, 0.42), (0.10, 0.72, 0.94, 0.56)),
+        },
+        # 2. Mixture control actuation (cockpit firewall -> MA-4SPA mixture lever, cockpit red)
+        {
+            "label": "Mixture Bowden cable actuation",
+            "points": [gl(p) for p in centerlines_mm["mixture_cable"]],
+            "pulse": "ctrl_mixture_pulse", "ribbon": "ctrl_mixture_ribbon",
+            "radius": cab_r, "size": cab_sz, "count": 4,
+            "gradient": ((0.98, 0.24, 0.24, 0.42), (0.86, 0.14, 0.14, 0.56)),
+        },
+        # 3. Carburetor heat control actuation (cockpit firewall -> 0552164-4 airbox flapper arm, amber)
+        {
+            "label": "Carburetor heat Bowden cable actuation",
+            "points": [gl(p) for p in centerlines_mm["carb_heat_cable"]],
+            "pulse": "elec_charge_pulse", "ribbon": "elec_charge_ribbon",
+            "radius": cab_r, "size": cab_sz, "count": 4,
+            "gradient": ((1.00, 0.78, 0.14, 0.42), (0.96, 0.56, 0.08, 0.56)),
+        },
+    ]
+
+    # 4. Cam-driven tachometer shaft rotation cue (half crank speed) + illustrative flex-cable path to firewall grommet
+    tb = bake.bbox(tach_shaft)
+    tc = bake.center(tach_shaft)
+    tach_aft = (tb.lo[0], tc[1], tc[2])
+    grom_c = bake.center(tach_grom)
+    routes.append({
+        "label": "Tachometer shaft 1:2 rotation (76121)",
+        "points": _circle_arc_points((tach_aft[0] - 0.008, tc[1], tc[2]), 0.022, "x", 15.0, 330.0, steps=24),
+        "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
+        "radius": 0.0040, "size": 0.010, "count": 2,
+    })
+    mid_x = 0.5 * (tach_aft[0] + grom_c[0])
+    tach_pts = fillet_polyline([
+        tach_aft,
+        (tach_aft[0] - 0.045, tc[1], tc[2]),
+        (mid_x, 0.5 * (tc[1] + grom_c[1]), 0.5 * (tc[2] + grom_c[2])),
+        (grom_c[0] + 0.035, grom_c[1], grom_c[2]),
+        grom_c,
+    ], 0.035)
+    routes.append({
+        "label": "Tachometer flex drive to firewall grommet (illustrative)",
+        "points": tach_pts,
+        "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
+        "radius": 0.0045, "size": 0.011, "count": 3,
+        "gradient": ((0.14, 0.78, 0.98, 0.36), (0.45, 0.88, 1.00, 0.52)),
+    })
+
+    associated = [
+        n for n in names
+        if any(tag in n for tag in (
+            "C172P_Throttle_Control_Cable", "C172P_Mixture_Control_Cable", "C172P_Carb_Heat_Control_Cable",
+            "10-5217_throttle_control_lever", "10-5217_mixture_control_lever",
+            "1253037-1_Cabin_Heat_Valve_Arm", "0552164-4_formed_housing_and_collars",
+            "tachometer_drive_shaft_76121", "NAS557-4A_Tachometer_Grommet",
+            "camshaft_LW18840",
+        ))
+    ]
+    reveal = [
+        n for n in associated
+        if "0552164-4_formed_housing_and_collars" in n
+    ]
+    return {
+        "clip": "controls-indicating",
+        "label": "Controls & tach drive",
+        "routes": routes,
+        "base_tracks": list(base_tracks),
+        "degrees": 720,
+        "associated": associated,
+        "reveal": reveal,
+        "colors": {
+            "throttle_cable": "#2dd4bf",
+            "mixture_cable": "#ef4444",
+            "carb_heat_cable": "#f59e0b",
+            "tachometer_drive": "#38bdf8",
+        },
+        "description": ("Cockpit-to-engine mechanical controls and tachometer indication (Fig. 68C): outer-sheath "
+                        "actuation cues follow the modelled 6.5 mm Bowden conduits for throttle (teal), mixture (red), "
+                        "and carburetor heat (amber) from the firewall to the MA-4SPA carburetor and airbox levers, "
+                        "paired with the camshaft-driven 76121 tachometer drive shaft and an illustrative flexible "
+                        "drive route to the NAS557-4A firewall grommet."),
+        "stages": [
+            {"progress": 0, "label": "Throttle Bowden cable",
+             "note": "Cockpit throttle plunger routes through the firewall to the MA-4SPA butterfly throttle lever (teal)."},
+            {"progress": 28, "label": "Mixture Bowden cable",
+             "note": "Red mixture control cable routes to the MA-4SPA mixture control lever for fuel-air leaning and idle cutoff."},
+            {"progress": 56, "label": "Carburetor heat cable",
+             "note": "Amber Bowden cable actuates the 0552164-4 airbox flapper door to select warm filtered air."},
+            {"progress": 80, "label": "Tachometer drive & indication",
+             "note": "Rear camshaft drives the 76121 tachometer shaft at 1:2 crank speed toward the NAS557-4A firewall grommet (flex cable illustrative)."},
+        ],
+    }
+
+
+def c172p_fire_protection_routes(bake):
+    """C172P passive fire protection & containment barrier (fire_protection): stainless firewall + sealed penetrations.
+
+    Honest engineering study: the Cessna 172P has NO active engine fire-extinguisher bottle. Fire protection is
+    passive stainless-steel firewall containment (`0553006-207`), cowl firewall channels, sealed pass-through
+    grommets (`NAS557-*`, `S354-3`), and fire-sleeved flexible fluid hoses (`S2495-8-*`). Translucent zone planes
+    and forward-face deflection streams illustrate containment stopping cleanly at the firewall (never entering cabin).
+    """
+    names = bake.names
+    system = "Fire protection"
+    fw_sheet = _one(names, lambda n: n == "Firewall__0553006-207_Firewall_Bulkhead_Sheet", "0553006-207 firewall sheet", system)
+    grommets = sorted(n for n in names if n.startswith("Firewall__") and "Grommet" in n)
+    if not grommets:
+        raise ValueError(f"{system} requires at least one Firewall__*Grommet* node")
+
+    fb = bake.bbox(fw_sheet)
+    fw_fwd_x = fb.hi[0]
+    fw_aft_x = fb.lo[0]
+    fw_cy = 0.5 * (fb.lo[1] + fb.hi[1])
+    fw_cz = 0.5 * (fb.lo[2] + fb.hi[2])
+    fw_h = max(0.35, (fb.hi[1] - fb.lo[1]) * 0.86)
+    fw_w = max(0.45, (fb.hi[2] - fb.lo[2]) * 0.86)
+
+    # 1. Zone planes: warm crimson Engine Fire Zone immediately forward, cool green Protected Cabin Zone aft
+    pools = [
+        ("Engine Fire Zone barrier (illustrative)", "fire_zone_plane",
+         (fw_fwd_x + 0.014, fw_cy, fw_cz), (0.008, fw_h, fw_w)),
+        ("Protected Cabin Zone (illustrative)", "cabin_safe_plane",
+         (fw_aft_x - 0.018, fw_cy, fw_cz), (0.008, fw_h, fw_w)),
+    ]
+
+    # 2. Passive containment deflection streams: sweep aft from engine bay toward the stainless firewall face
+    #    and deflect cleanly outward/downward parallel to the bulkhead (stopping 16 mm forward, never crossing aft).
+    routes = []
+    stop_x = fw_fwd_x + 0.018
+    start_x = fw_fwd_x + 0.24
+    deflect_specs = (
+        ("Upper port containment", fw_cy + fw_h * 0.20, -fw_w * 0.14, -fw_w * 0.42, fw_cy + fw_h * 0.28),
+        ("Upper starboard containment", fw_cy + fw_h * 0.20, fw_w * 0.14, fw_w * 0.42, fw_cy + fw_h * 0.28),
+        ("Lower port containment", fw_cy - fw_h * 0.12, -fw_w * 0.14, -fw_w * 0.42, fw_cy - fw_h * 0.32),
+        ("Lower starboard containment", fw_cy - fw_h * 0.12, fw_w * 0.14, fw_w * 0.42, fw_cy - fw_h * 0.32),
+    )
+    for label, y0, z0, z_out, y_out in deflect_specs:
+        pts = fillet_polyline([
+            (start_x, y0, fw_cz + z0),
+            (stop_x + 0.055, y0, fw_cz + z0 * 1.15),
+            (stop_x, y0, fw_cz + z0 * 1.55),
+            (stop_x, y_out, fw_cz + z_out),
+        ], 0.045)
+        routes.append({
+            "label": f"{label} (illustrative)",
+            "points": pts,
+            "pulse": "cooling_warm_pulse", "ribbon": "cooling_warm_ribbon",
+            "radius": 0.009, "size": 0.019, "count": 3,
+            "gradient": ((1.00, 0.48, 0.10, 0.26), (0.96, 0.18, 0.08, 0.54)),
+        })
+
+    # 3. Sealed penetration audit beacons at every firewall pass-through grommet & cabin-heat valve box
+    glows = []
+    for idx, g_name in enumerate(grommets):
+        t0 = (idx * 1.1) % (DURATION - 1.5)
+        glows.append((f"Sealed grommet {idx + 1}", "valve_intake", bake.center(g_name), t0, t0 + 1.5, 0.022, "sphere"))
+    if "Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box" in names:
+        glows.append(("Firewall valve-box seal", "valve_intake",
+                      bake.center("Ducting__0753011-1_Firewall_Cabin_Heat_Valve_Box"), 2.0, 5.5, 0.028, "sphere"))
+
+    associated = [
+        n for n in names
+        if n.startswith("Firewall__")
+        or any(tag in n for tag in (
+            "0552010-89_Upper_Cowl_Firewall_Channel", "0552010-92_Lower_Firewall_Channel",
+            "0753011-1_Firewall_Cabin_Heat_Valve_Box", "Plumbing__S2495-8-",
+        ))
+    ]
+    return {
+        "clip": "fire-protection",
+        "label": "Fire protection",
+        "routes": routes,
+        "pools": pools,
+        "glows": glows,
+        "associated": associated,
+        "reveal": [],
+        "colors": {
+            "engine_fire_zone": "#ef4444",
+            "protected_cabin_zone": "#22c55e",
+            "sealed_penetrations": "#2dd4bf",
+        },
+        "description": ("Passive fire-containment barrier study (Cessna 172P has NO active engine fire-extinguisher "
+                        "bottle): the 0553006-207 stainless-steel firewall bulkhead, cowl firewall channels, sealed "
+                        "NAS557/S354 pass-through grommets, and fire-sleeved S2495-8 fluid hoses isolate the Engine "
+                        "Fire Zone (crimson, forward) from the Protected Cabin Zone (green, aft). Deflection streams "
+                        "and zone planes are illustrative."),
+        "stages": [
+            {"progress": 0, "label": "Engine Fire Zone vs. Cabin Zone",
+             "note": "Stainless 0553006-207 firewall separates the engine fire zone (red, forward) from the protected cabin (green, aft); C172P has no active fire bottle."},
+            {"progress": 34, "label": "Firewall thermal deflection",
+             "note": "Illustrative thermal streams stop at the forward stainless bulkhead face and deflect outward toward the lower cowl exit."},
+            {"progress": 68, "label": "Sealed penetrations & fire-sleeved hoses",
+             "note": "Teal markers highlight sealed NAS557/S354 pass-through grommets and the 0753011-1 valve box alongside fire-sleeved S2495-8 hoses."},
+        ],
     }
