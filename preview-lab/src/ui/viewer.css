@@ -2326,3 +2326,21 @@
 .v-player-row .v-motion-isolate span {
   display: none;
 }
+
+.v-system-bar:has(.v-compare),
+.v-system-card:has(.v-compare) {
+  overflow-y: auto;
+}
+
+.v-compare {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-min);
+  margin-block: 6px;
+  padding-inline: 8px;
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}

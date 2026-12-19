@@ -173,6 +173,7 @@ function renderRoute(): void {
       registry,
       entry,
       initialState,
+      comparisonParams: route.params,
       header: createAppHeader('explore', shellInfo),
       onSwitchModel: (modelId) => navigateTo(`#/viewer/${encodeURIComponent(modelId)}`),
     });
