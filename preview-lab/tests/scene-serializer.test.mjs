@@ -75,3 +75,26 @@ test('supports viz=lines and maps legacy viz=wireframe URLs to lines', () => {
   });
   assert.equal(params.get('viz'), 'lines');
 });
+
+test('large visibility sets fit a short link and restore regardless of catalogue insertion order', async () => {
+  const { resolveVisibilityMasks } = await import('../src/state/scene-serializer.ts');
+  const ids = Array.from({ length: 1033 }, (_, i) => 'Long_Engineering_Subassembly__part_' + i);
+  const hidden = ids.slice(0, 200);
+  const state = { schema: 'medis.scene-state/v1', v: 1, model: 'c172p-o320-d2j-installation', rev: 'rev-test', hidden };
+  const url = buildShareableUrl(state, 'https://gideonamani.github.io/medis/', ids);
+  assert.ok(url.length < 500, String(url.length));
+  const params = new URLSearchParams(new URL(url).hash.split('?')[1]);
+  const pending = deserializeSceneStateFromParams(state.model, params);
+  const result = resolveVisibilityMasks(pending, [...ids].reverse(), state.rev);
+  assert.deepEqual([...result.hidden].sort(), [...hidden].sort());
+  assert.equal(resolveVisibilityMasks(pending, ids, 'other-rev').visibilityWarning, true);
+  assert.equal(resolveVisibilityMasks(pending, [...ids.slice(1), 'other'], state.rev).visibilityWarning, true);
+  params.set('hid', params.get('hid').slice(0, -3));
+  assert.equal(resolveVisibilityMasks(deserializeSceneStateFromParams(state.model, params), ids, state.rev).visibilityWarning, true);
+});
+
+test('camera up, orthographic zoom and aspect round-trip without losing near-pole direction', () => {
+  const camera = { pos: [0.000000021, -3, 0.000000073], target: [0, 0, 0], up: [0, 1, 0], zoom: 2.75, aspect: 0.65, projection: 'orthographic' };
+  const state = { schema: 'medis.scene-state/v1', v: 1, model: 'm', camera };
+  assert.deepEqual(deserializeSceneStateFromParams('m', serializeSceneStateToParams(state)).camera, camera);
+});
