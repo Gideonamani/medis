@@ -1,5 +1,6 @@
 // The two motion players: one row, and the detail with its stages.
 
+import { stageSegments, updateSegments } from './stage-segments.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 
@@ -68,6 +69,8 @@ const closeButton = () => button('motion-stop', 'Close the motion', icons.close(
 const shrinkButton = () => button('player-row', 'Make the player smaller', arrow('down'));
 
 function scrubber(stages: readonly Stage[]): string {
+  const segments = stageSegments(stages);
+  if (segments) return segments;
   const ticks = stages
     .map((stage) => `<i style="left:calc(8px + (100% - 16px) * ${Number(stage.progress) / 100})"></i>`)
     .join('');
@@ -217,6 +220,8 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
 
   const line = element.querySelector<HTMLElement>('[data-progress]');
   if (line) line.style.width = `${(state.progress * 100).toFixed(1)}%`;
+  const track = element.querySelector<HTMLElement>('.v-segments');
+  if (track) updateSegments(track, state.stages, stage, state.progress);
   const slider = element.querySelector<HTMLInputElement>('[data-scrub]');
   if (slider && !slider.matches(':active')) slider.value = String(Math.round(state.progress * 1000));
 }

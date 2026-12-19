@@ -79,6 +79,7 @@ import {
   visibilityLabel,
 } from './viewer-helpers.ts';
 import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
+import { stageWindow } from './stage-segments.ts';
 import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
 import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
@@ -1434,6 +1435,15 @@ export class ViewerShell {
       case 'motion-next':
         this.stepMotion(1);
         break;
+      case 'stage-seek': {
+        const stages = this.playerState(this.playerMode, false)?.stages;
+        const index = Number(id);
+        if (stages?.[index]) {
+          this.scrub(stageWindow(stages, index)[0]);
+          this.syncScrubber();
+        }
+        break;
+      }
       case 'stage-prev':
         this.stepStage(-1);
         break;
@@ -1667,7 +1677,7 @@ export class ViewerShell {
         return;
       }
       const button = target.closest<HTMLButtonElement>('[data-act]');
-      if (button && !button.disabled) this.act(button.dataset.act!, button.dataset.id);
+      if (button && !button.disabled) this.act(button.dataset.act!, button.dataset.stageIndex ?? button.dataset.id);
     });
     this.root.addEventListener('pointerdown', (event) => {
       const target = event.target as HTMLElement;

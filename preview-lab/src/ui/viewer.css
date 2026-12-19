@@ -566,6 +566,41 @@
   margin-left: 6px;
 }
 
+/* Keep short stages tappable even when the phone cannot fit every window. */
+.v-segments {
+  display: flex;
+  overflow-x: auto;
+}
+
+.v-segments button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 2px;
+}
+
+.v-segments button::before {
+  content: '';
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--border);
+}
+
+.v-segments button.is-complete::before {
+  background: var(--text-secondary);
+}
+
+.v-segments button[aria-current='step']::before {
+  height: 10px;
+  background: linear-gradient(to right, var(--text-primary) var(--fill), var(--border) var(--fill));
+}
+
+.v-segments button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
 .v-player-track input {
   width: 100%;
   height: var(--touch-min);
