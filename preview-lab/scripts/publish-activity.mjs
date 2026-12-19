@@ -9,7 +9,8 @@ export async function publishActivity(cwd, request = fetch) {
   const head = git(['ls-remote', 'origin', ref]).split('\t')[0];
   let previous;
   if (head) {
-    git(['fetch', '--no-tags', '--depth=1', 'origin', ref]);
+    // Sparse checkouts inherit blob:none. Fetch this one-file tip eagerly so git show stays offline.
+    git(['fetch', '--no-filter', '--no-tags', '--depth=1', 'origin', ref]);
     if (git(['rev-parse', 'FETCH_HEAD']) !== head) throw new Error('Activity branch advanced during fetch');
     previous = JSON.parse(git(['show', head + ':activity.json']));
   }
