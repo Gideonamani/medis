@@ -158,13 +158,13 @@ export const INTERNAL_ARCADE_PARTS: ArcadePart[] = [
     source: 'Lycoming 60297-30, p. 1-2',
   },
   {
-    id: 'oil-sump',
-    name: 'Oil sump',
-    match: /^LW-10828_Oil_sump/,
-    question: 'Which housing collects and supplies the engine oil?',
-    job: 'The sump stores engine oil and feeds the oil suction system.',
-    hint: 'Below the crankcase; remove it to reach the lower crankcase and suction screen.',
-    source: 'Lycoming 60297-30, p. 1-1',
+    id: 'crank-timing-gear',
+    name: 'Crankshaft timing gear',
+    match: /^Crankshaft__rear_timing_gear_13S19646/,
+    question: 'Which 13-tooth gear drives the rear timing train from the crankshaft?',
+    job: 'The crankshaft timing gear drives the idler gears that operate the camshaft and accessories.',
+    hint: 'Inside the rear of the split crankcase, behind the accessory housing.',
+    source: 'Lycoming 60297-30, p. 1-2',
   },
 ];
 

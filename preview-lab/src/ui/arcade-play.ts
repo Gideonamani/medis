@@ -458,7 +458,10 @@ export class ArcadePlay {
     }
   }
 
-  /** Highlights parts; `reveal` also turns the rest into a faint outline and moves the camera to them. */
+  /**
+   * Highlights parts; `reveal` ghosts every non-target mesh, including outer housings around
+   * internals, and moves the camera to the answer.
+   */
   private highlight(partIds: string[], reveal: boolean): void {
     if (!this.hierarchy) return;
     const chosen = new Set(partIds);

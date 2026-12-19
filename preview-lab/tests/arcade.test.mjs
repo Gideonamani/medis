@@ -105,6 +105,8 @@ test('the internal catalog has complete unique entries for the standalone engine
   assert.equal(INTERNALS_MODEL_ID, 'lycoming-o320-d2j');
   assert.equal(new Set(INTERNAL_ARCADE_PARTS.map((part) => part.id)).size, INTERNAL_ARCADE_PARTS.length);
   assert.ok(INTERNAL_ARCADE_PARTS.length >= 15);
+  assert.ok(!INTERNAL_ARCADE_PARTS.some((part) => part.id === 'oil-sump'));
+  assert.ok(INTERNAL_ARCADE_PARTS.some((part) => part.id === 'crank-timing-gear'));
   for (const part of INTERNAL_ARCADE_PARTS) {
     assert.ok(part.question.endsWith('?'), part.id);
     assert.ok(part.job.endsWith('.'), part.id);
