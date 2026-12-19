@@ -1,3 +1,4 @@
+import { presentShortcut, syncPresentDock } from './present.ts';
 import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
@@ -263,6 +264,7 @@ export class ViewerShell {
 
   private disposed = false;
 
+  private presenting = false;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
   private readonly fullscreenHandler = () => {
@@ -435,6 +437,11 @@ export class ViewerShell {
             <header class="v-top">
               <a class="icon-link" href="#/model/${encodeURIComponent(this.entry.id)}" aria-label="Back to the model page">${icons.arrowLeft(24)}</a>
               <h1 class="v-title">${escapeHtml(shortName(this.entry))}</h1>
+              <button class="icon-link" data-act="present" aria-label="Present" aria-keyshortcuts="P" title="Present (P)" disabled>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M2 4h20M4 4v12h16V4M12 16v5m-4 0h8"/><path d="m10 8 4 2-4 2z" fill="currentColor"/>
+                </svg>
+              </button>
               <button class="icon-link" data-act="help" aria-label="How to move around">${icons.help(22)}</button>
               <button class="icon-link" data-act="settings" aria-label="Settings">${icons.settings(22)}</button>
               <button class="icon-link" data-act="share" aria-label="Share this view">${icons.share(22)}</button>
@@ -461,6 +468,12 @@ export class ViewerShell {
               </div>
             </div>
             <div class="v-bottom" data-bottom="1"></div>
+            <div class="v-present" data-present-dock role="group" aria-label="Presentation controls" tabindex="-1" hidden>
+              <button data-act="play" aria-keyshortcuts="Space">Play</button>
+              <button data-act="present-reset">Reset camera</button>
+              <button data-act="share">Share</button>
+              <button data-act="present" aria-keyshortcuts="Escape">Exit</button>
+            </div>
           </div>
         </div>
       </div>
@@ -559,6 +572,7 @@ export class ViewerShell {
         this.applySceneState(this.initialState);
       }
 
+      this.root.querySelector<HTMLButtonElement>('.v-top [data-act="present"]')!.disabled = false;
       if (overlay) overlay.style.display = 'none';
       this.syncChrome();
       (window as unknown as Record<string, unknown>).__MEDIS_LAB__ = {
@@ -751,6 +765,7 @@ export class ViewerShell {
    * they are: hidden ones come back from the long-press menu, Escape, or leaving full screen.
    */
   private handlePickSelect(clientX: number, clientY: number): void {
+    if (this.presenting) return;
     const dismissedMenu = performance.now() - this.contextMenu.dismissedAt < 1000;
     this.contextMenu.dismissedAt = 0;
     this.contextMenu.hide();
@@ -807,6 +822,7 @@ export class ViewerShell {
 
   /** Double tap: hides the part first tapped, or on empty space brings the last one back. */
   private handleDoubleTap(): void {
+    if (this.presenting) return;
     this.cancelPendingTap();
     this.contextMenu.hide();
     const partId = this.tappedPartId;
@@ -879,6 +895,7 @@ export class ViewerShell {
   }
 
   private handleContextAction(clientX: number, clientY: number, touch: boolean): void {
+    if (this.presenting) return;
     this.cancelPendingTap();
     if (!this.sceneManager || !this.hierarchy) return;
     const mesh = this.sceneManager.pickMeshAt(clientX, clientY);
@@ -1286,6 +1303,7 @@ export class ViewerShell {
     const sheet = document.querySelector<HTMLElement>('.sheet-backdrop [data-close]');
     if (sheet) return () => sheet.click();
     if (this.contextMenu.isOpen) return () => this.contextMenu.dismiss();
+    if (this.presenting) return () => this.togglePresent();
     if (this.immersive) return () => this.setImmersive(false);
     if (this.study) return () => (this.activeFeatureId ? this.setActiveFeature(null) : this.closeFeatures());
     if (this.sectionOpen) return () => this.closeSection(true);
@@ -1329,8 +1347,27 @@ export class ViewerShell {
     }
   }
 
+  private togglePresent(): void {
+    const entry = this.root.querySelector<HTMLButtonElement>('.v-top [data-act="present"]')!;
+    if (entry.disabled) return;
+    this.contextMenu.dismiss();
+    this.cancelPendingTap();
+    this.presenting = !this.presenting;
+    this.syncChrome();
+    if (this.presenting) this.root.querySelector<HTMLElement>('[data-present-dock]')!.focus();
+    else if (!this.immersive) entry.focus();
+    this.sceneManager?.requestRender();
+  }
+
   private act(action: string, id = ''): void {
     switch (action) {
+      case 'present':
+        this.togglePresent();
+        break;
+      case 'present-reset':
+        this.presetView = 'iso';
+        this.sceneManager?.applyPresetView('iso', !reduceMotion());
+        break;
       case 'help':
         showGestureGuide();
         break;
@@ -1699,6 +1736,14 @@ export class ViewerShell {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (document.querySelector('.sheet-backdrop, .modal-backdrop')) return;
 
+      if ((e.target as HTMLElement | null)?.isContentEditable || e.isComposing) return;
+      const shortcut = presentShortcut(e, this.presenting, Boolean(this.activeClipName));
+      if (shortcut) {
+        e.preventDefault();
+        if (shortcut !== 'ignore') this.act(shortcut);
+        return;
+      }
+      if (this.presenting) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) this.history.redo();
@@ -1781,6 +1826,7 @@ export class ViewerShell {
     if (wide) this.floatPanel(this.root.querySelector<HTMLElement>('[data-bottom]')!, 0);
     this.renderNotice();
     this.syncControls();
+    syncPresentDock(this.root, this.presenting, Boolean(this.activeClipName), this.activeClipPlaying);
     this.syncLevelLabels();
     this.syncFeatures();
     this.backLayers?.sync();

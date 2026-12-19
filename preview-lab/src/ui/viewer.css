@@ -2326,3 +2326,45 @@
 .v-player-row .v-motion-isolate span {
   display: none;
 }
+
+/* Preserve the existing panel state while giving the canvas the whole viewport. */
+.v-root[data-present='true'] > .app-header,
+.v-root[data-present='true'] .v-main > :is(.v-bottom, .v-top),
+.v-root[data-present='true'] .v-stage > :is(.v-side, .v-float, .v-legend, .v-axes) {
+  display: none;
+}
+
+.v-root[data-present='true'] .v-main > .v-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.v-present:not([hidden]) {
+  position: fixed;
+  z-index: 26;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
+  border: 1px solid var(--border);
+  padding: 4px;
+}
+
+.v-present button {
+  color: var(--text-primary);
+  font-weight: 600;
+  min-height: max(44px, var(--touch-min));
+  min-width: 44px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+}
+
+.v-present button:is(:hover, :focus-visible) {
+  background: var(--surface-subtle);
+}
