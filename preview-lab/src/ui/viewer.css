@@ -566,6 +566,42 @@
   margin-left: 6px;
 }
 
+/* Keep short stages tappable even when the phone cannot fit every window. */
+.v-segments {
+  touch-action: pan-x;
+  display: flex;
+  overflow-x: auto;
+}
+
+.v-segments button {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 2px;
+}
+
+.v-segments button::before {
+  content: '';
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--border);
+}
+
+.v-segments button.is-complete::before {
+  background: var(--text-secondary);
+}
+
+.v-segments button[aria-current='step']::before {
+  height: 10px;
+  background: linear-gradient(to right, var(--text-primary) var(--fill), var(--border) var(--fill));
+}
+
+.v-segments button:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -3px;
+}
+
 .v-player-track input {
   width: 100%;
   height: var(--touch-min);
@@ -2389,3 +2425,22 @@
 .v-qr svg { display: block; width: min(80vw, 65dvh); margin: auto; }
 .v-qr button { min-height: 44px; padding-inline: 16px; background: #222; color: white; margin: 4px; }
 .v-qr input { max-width: 100%; }
+
+.v-playback-modes {
+  display: flex;
+  align-self: center;
+  gap: 4px;
+}
+
+.v-playback-modes button {
+  min-height: 44px;
+  padding-inline: 12px;
+  color: var(--text-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.v-playback-modes [aria-pressed='true'] {
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  font-weight: 700;
+}
