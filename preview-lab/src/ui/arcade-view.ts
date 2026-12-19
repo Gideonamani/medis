@@ -1,4 +1,11 @@
-import { currentDayStreak, dayKey, QUESTION_SECONDS, ROUND_LENGTH, type ArcadeMode } from '../arcade/arcade-game.ts';
+import {
+  currentDayStreak,
+  dayKey,
+  INTERNALS_QUESTION_SECONDS,
+  QUESTION_SECONDS,
+  ROUND_LENGTH,
+  type ArcadeMode,
+} from '../arcade/arcade-game.ts';
 import { loadStats, setTimedRounds, timedRounds } from '../arcade/arcade-store.ts';
 import { QUIZ_BANKS } from '../quiz/quiz-banks.ts';
 import { quizBestKey } from '../quiz/quiz-game.ts';
@@ -18,6 +25,12 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
     short: 'Read the job, tap the part that does it',
     long: 'Read a job description, then click the part that does it.',
   },
+  {
+    mode: 'internals',
+    title: 'Find the internals',
+    short: 'Peel back covers to find parts inside',
+    long: 'Double-tap outer housings to hide them and find the internal part.',
+  },
 ];
 
 /** Listed so students know what is coming; see issue #53. */
@@ -25,7 +38,7 @@ const UPCOMING = ['Trace the flow', 'Teardown order', 'Fault finder', 'Spot the 
 
 export function renderArcadeView(container: HTMLElement): void {
   const stats = loadStats();
-  const best = Math.max(stats.best.find ?? -1, stats.best.job ?? -1);
+  const best = Math.max(stats.best.find ?? -1, stats.best.job ?? -1, stats.best.internals ?? -1);
   const stat = (value: string | number, label: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 
   container.innerHTML = `
@@ -38,7 +51,7 @@ export function renderArcadeView(container: HTMLElement): void {
       </dl>
 
       <button class="menu-row arcade-timed" role="switch" aria-checked="${timedRounds()}">
-        <span class="menu-row-text">Timed round<small>${QUESTION_SECONDS} seconds a question</small></span>
+        <span class="menu-row-text">Timed round<small>${QUESTION_SECONDS}s normally · ${INTERNALS_QUESTION_SECONDS}s for internals</small></span>
         <span class="switch" aria-hidden="true"></span>
       </button>
 

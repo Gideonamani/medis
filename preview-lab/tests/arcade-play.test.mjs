@@ -174,6 +174,50 @@ test('a double tap hides a part, and a double tap on empty space brings the last
   }
 });
 
+test('internals mode can restore every peeled part from the panel', () => {
+  const { play, shown, tap, doubleTap, press } = setup('internals');
+  doubleTap(100);
+  doubleTap(200);
+  assert.deepEqual(shown.hidden, ['part-a', 'part-b']);
+  tap(300);
+  assert.deepEqual(play.marked, { partId: 'part-c', answer: 'alpha' });
+  press('restore');
+  assert.deepEqual(shown.hidden, []);
+  assert.deepEqual(play.marked, { partId: 'part-c', answer: 'alpha' });
+});
+
+test('internals reveal and review ghost outer housings around the target', () => {
+  const saved = { document: globalThis.document, getComputedStyle: globalThis.getComputedStyle };
+  globalThis.document = { documentElement: { dataset: { theme: 'teal-dark' } } };
+  globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
+  try {
+    const { play, press } = setup('internals');
+    const targetMesh = { material: { name: 'target material' } };
+    const crankcaseMesh = { material: { name: 'crankcase material' } };
+    play.hierarchy.parts = new Map([
+      ['part-a', { id: 'part-a', meshes: [targetMesh] }],
+      ['crankcase', { id: 'crankcase', meshes: [crankcaseMesh] }],
+    ]);
+    play.targets.get('alpha').partIds = ['part-a'];
+    play.ghost = { color: { copy() {} }, opacity: 0 };
+    play.moveTo = () => {};
+
+    play.round.guess('beta');
+    press('show');
+    assert.equal(play.round.phase, 'shown');
+    assert.equal(crankcaseMesh.material, play.ghost, 'Show me makes the blocking crankcase translucent');
+    assert.notEqual(targetMesh.material, play.ghost, 'the answer keeps its original material');
+
+    crankcaseMesh.material = { name: 'crankcase material' };
+    play.renderReview(play.targets.get('alpha'));
+    assert.equal(crankcaseMesh.material, play.ghost, 'review also makes the blocking crankcase translucent');
+    assert.notEqual(targetMesh.material, play.ghost, 'the reviewed answer remains visible');
+  } finally {
+    globalThis.document = saved.document;
+    globalThis.getComputedStyle = saved.getComputedStyle;
+  }
+});
+
 test('hidden parts come back for the next question, and hiding waits for a question', () => {
   const { play, shown, doubleTap, tap, press } = setup();
   doubleTap(100);

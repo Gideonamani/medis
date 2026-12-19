@@ -12,11 +12,19 @@ import {
   formatClock,
   pickTargets,
   QUESTION_SECONDS,
+  questionSecondsForMode,
   recordRound,
   ROUND_LENGTH,
   type ArcadeMode,
 } from '../arcade/arcade-game.ts';
-import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS, type ArcadePart } from '../arcade/arcade-parts.ts';
+import {
+  ARCADE_HIDDEN,
+  ARCADE_MODEL_ID,
+  ARCADE_PARTS,
+  INTERNALS_MODEL_ID,
+  INTERNAL_ARCADE_PARTS,
+  type ArcadePart,
+} from '../arcade/arcade-parts.ts';
 import { loadStats, saveStats, timedRounds } from '../arcade/arcade-store.ts';
 import { disposeObject3D, ModelAssetLoader } from '../assets/model-loader.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
@@ -100,7 +108,8 @@ export class ArcadePlay {
 
   constructor(options: ArcadePlayOptions) {
     this.options = options;
-    this.entry = options.registry.models.find((model) => model.id === ARCADE_MODEL_ID) ?? options.registry.models[0];
+    const modelId = options.mode === 'internals' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
+    this.entry = options.registry.models.find((model) => model.id === modelId) ?? options.registry.models[0];
   }
 
   async mount(): Promise<void> {
@@ -174,14 +183,16 @@ export class ArcadePlay {
       if (this.disposed || !this.sceneManager) return;
 
       const root = bundle.gltf.scene;
-      // Take the cowling off before framing, so the engine fills the view.
-      const covers: THREE.Object3D[] = [];
-      root.traverse((object) => {
-        if (ARCADE_HIDDEN.test(object.name)) covers.push(object);
-      });
-      for (const cover of covers) {
-        cover.removeFromParent();
-        disposeObject3D(cover);
+      if (this.options.mode !== 'internals') {
+        // Take the cowling off before framing, so the engine fills the view.
+        const covers: THREE.Object3D[] = [];
+        root.traverse((object) => {
+          if (ARCADE_HIDDEN.test(object.name)) covers.push(object);
+        });
+        for (const cover of covers) {
+          cover.removeFromParent();
+          disposeObject3D(cover);
+        }
       }
 
       this.hierarchy = buildEngineeringHierarchy(root, bundle.contract);
@@ -237,12 +248,13 @@ export class ArcadePlay {
   private findTargets(root: THREE.Object3D): void {
     this.targets.clear();
     this.targetByPart.clear();
+    const catalog = this.options.mode === 'internals' ? INTERNAL_ARCADE_PARTS : ARCADE_PARTS;
     for (const modelPart of this.hierarchy!.parts.values()) {
       let object: THREE.Object3D | null = modelPart.meshes[0];
       let match: ArcadePart | undefined;
       while (object && object !== root && !match) {
         const name: string = object.name;
-        match = ARCADE_PARTS.find((part) => part.match.test(name));
+        match = catalog.find((part) => part.match.test(name));
         object = object.parent;
       }
       if (!match) continue;
@@ -291,7 +303,7 @@ export class ArcadePlay {
   }
 
   private startQuestion(): void {
-    this.remaining = QUESTION_SECONDS;
+    this.remaining = questionSecondsForMode(this.options.mode);
     this.tapped = null;
     this.marked = null;
     this.hintShown = false;
@@ -388,6 +400,13 @@ export class ArcadePlay {
     this.sceneManager?.requestRender();
   }
 
+  /** Restores all manually peeled parts without changing the round verdict. */
+  private restoreAllParts(): void {
+    if (this.round?.phase !== 'asking' || this.hidden.hiddenCount === 0) return;
+    this.hidden.restoreAll();
+    this.syncHidden();
+  }
+
   /** Hands in the marked part as the answer. */
   private submit(): void {
     const mark = this.marked;
@@ -421,6 +440,9 @@ export class ArcadePlay {
     } else if (action === 'show') {
       this.round.reveal();
       this.render();
+    } else if (action === 'restore') {
+      this.restoreAllParts();
+      this.render();
     } else if (action === 'next') {
       this.round.next();
       this.startQuestion();
@@ -436,7 +458,10 @@ export class ArcadePlay {
     }
   }
 
-  /** Highlights parts; `reveal` also turns the rest into a faint outline and moves the camera to them. */
+  /**
+   * Highlights parts; `reveal` ghosts every non-target mesh, including outer housings around
+   * internals, and moves the camera to the answer.
+   */
   private highlight(partIds: string[], reveal: boolean): void {
     if (!this.hierarchy) return;
     const chosen = new Set(partIds);
@@ -492,7 +517,9 @@ export class ArcadePlay {
         <div style="width:${(number / total) * 100}%"></div>
       </div>
       <h1 class="quiz-question">${escapeHtml(
-        this.options.mode === 'find' ? `Find the ${target.part.name.toLowerCase()}` : target.part.question
+        this.options.mode === 'find' || this.options.mode === 'internals'
+          ? `Find the ${target.part.name.toLowerCase()}`
+          : target.part.question
       )}</h1>`;
 
     const answer = `
@@ -505,20 +532,26 @@ export class ArcadePlay {
     if (round.phase === 'asking') {
       const mark = this.marked;
       // The mark is shown, never named: naming it would give the answer away.
-      const note = this.hintShown
-        ? `Hint: ${escapeHtml(target.part.hint)}`
-        : mark
-          ? 'Marked. Submit it, or tap another part. Double-tap a part to hide it.'
-          : this.hidden.hiddenCount > 0
-            ? 'Tap a part to mark it. Double-tap empty space to bring back a hidden part.'
-            : 'Tap a part to mark it, double-tap to hide it. Drag to turn the model.';
+      const note =
+        this.hintShown
+          ? `Hint: ${escapeHtml(target.part.hint)}`
+          : mark
+            ? 'Marked. Submit it, or tap another part. Double-tap a part to hide it.'
+            : this.hidden.hiddenCount > 0
+              ? 'Tap a part to mark it. Double-tap empty space to bring back a hidden part.'
+              : this.options.mode === 'internals' && round.index === 0
+                ? 'Double-tap outer parts to hide them and reach inside.'
+                : 'Tap a part to mark it, double-tap to hide it. Drag to turn the model.';
       panel.innerHTML = `
         <p class="quiz-note" role="status">${note}</p>
         <button class="button-primary" data-do="submit" ${mark ? '' : 'disabled'}>Submit answer</button>
         <div class="quiz-pair">
           <button class="button-outline" data-do="hint" ${this.hintShown ? 'disabled' : ''}>Hint</button>
           <button class="button-outline" data-do="skip">Skip</button>
-        </div>`;
+        </div>
+        ${this.options.mode === 'internals' && this.hidden.hiddenCount > 0
+          ? '<button class="text-button" data-do="restore">Restore all</button>'
+          : ''}`;
       this.highlight(mark ? (mark.answer ? this.targets.get(mark.answer)!.partIds : [mark.partId]) : [], false);
     } else if (round.phase === 'correct') {
       panel.innerHTML = `

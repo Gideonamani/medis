@@ -48,7 +48,7 @@ type ParsedRoute =
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
-  | { view: 'arcade'; game?: 'find' | 'job'; quiz?: string }
+  | { view: 'arcade'; game?: 'find' | 'job' | 'internals'; quiz?: string }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -72,7 +72,12 @@ function parseHashRoute(): ParsedRoute {
     return { view: 'arcade', quiz: decodeURIComponent(segments[2]) };
   }
   if (segments[0] === 'arcade') {
-    return { view: 'arcade', game: segments[1] === 'find' || segments[1] === 'job' ? segments[1] : undefined };
+    return {
+      view: 'arcade',
+      game: segments[1] === 'find' || segments[1] === 'job' || segments[1] === 'internals'
+        ? segments[1]
+        : undefined,
+    };
   }
   if (segments[0] === 'model' && segments[1]) {
     return { view: 'model', modelId: decodeURIComponent(segments[1]) };

@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { PropertyBinding } from 'three';
-import { ARCADE_HIDDEN, ARCADE_MODEL_ID, ARCADE_PARTS } from '../src/arcade/arcade-parts.ts';
+import {
+  ARCADE_HIDDEN,
+  ARCADE_MODEL_ID,
+  ARCADE_PARTS,
+  INTERNALS_MODEL_ID,
+  INTERNAL_ARCADE_PARTS,
+} from '../src/arcade/arcade-parts.ts';
 
 const registry = JSON.parse(readFileSync(new URL('../registry/models.json', import.meta.url), 'utf8'));
 const entry = registry.models.find((model) => model.id === ARCADE_MODEL_ID);
@@ -56,6 +62,37 @@ test(
     for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
     const missing = ARCADE_PARTS.filter((part) => !found.has(part.id)).map((part) => part.id);
     assert.deepEqual(missing, [], `no part in ${entry.asset.file} for: ${missing.join(', ')}`);
+  }
+);
+
+test(
+  'every internal target still resolves to a mesh in the standalone engine',
+  { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+  () => {
+    const internalsEntry = registry.models.find((model) => model.id === INTERNALS_MODEL_ID);
+    assert.ok(internalsEntry, `${INTERNALS_MODEL_ID} is not in registry/models.json`);
+    const internalsFile = new URL(`../public/assets/models/${internalsEntry.asset.file}`, import.meta.url);
+    assert.ok(existsSync(internalsFile), `${internalsEntry.asset.file} is missing`);
+    const gltf = readGltf(internalsFile);
+    const found = new Set();
+    const visit = (index, above) => {
+      const node = gltf.nodes[index];
+      const name = PropertyBinding.sanitizeNodeName(node.name ?? '');
+      const names = [name, ...above];
+      if (node.mesh !== undefined) {
+        for (const candidate of names) {
+          const match = INTERNAL_ARCADE_PARTS.find((part) => part.match.test(candidate));
+          if (match) {
+            found.add(match.id);
+            break;
+          }
+        }
+      }
+      for (const child of node.children ?? []) visit(child, names);
+    };
+    for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
+    const missing = INTERNAL_ARCADE_PARTS.filter((part) => !found.has(part.id)).map((part) => part.id);
+    assert.deepEqual(missing, [], `no mesh in ${internalsEntry.asset.file} for: ${missing.join(', ')}`);
   }
 );
 
