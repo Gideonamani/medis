@@ -1,0 +1,718 @@
+{
+  "schema": "medis.quiz-bank/v1",
+  "id": "powerplant-internals",
+  "title": "Engine internals quiz",
+  "summary": "Multiple choice on the internal parts of the Lycoming O-320, with each answer shown on the O-320-D2J model.",
+  "model": "lycoming-o320-d2j",
+  "draw": 15,
+  "references": {
+    "lyc-60297-30": "Lycoming O-320 Series Operator's Manual 60297-30"
+  },
+  "questions": [
+    {
+      "id": "crankcase-material",
+      "topic": "Crankcase",
+      "question": "What are the two halves of the O-320 crankcase made from?",
+      "options": [
+        "Reinforced aluminum alloy castings",
+        "Chrome nickel molybdenum steel forgings",
+        "Cast iron",
+        "Magnesium sand castings"
+      ],
+      "answer": 0,
+      "explain": "The crankcase is two reinforced aluminum alloy castings, fastened together by studs, bolts and nuts.",
+      "parts": "^Crankcase_(Left|Right)_Half",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "crankcase-joint",
+      "topic": "Crankcase",
+      "question": "How are the mating surfaces of the two crankcase halves joined?",
+      "options": [
+        "Without a gasket",
+        "With a paper gasket",
+        "With a cork gasket",
+        "With a copper crush gasket"
+      ],
+      "answer": 0,
+      "explain": "The manual says the mating surfaces are joined without the use of a gasket, so the faces must be clean and undamaged.",
+      "parts": "^Crankcase_(Left|Right)_Half",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "main-bearings",
+      "topic": "Crankcase",
+      "question": "What do the crankshaft main journals run in?",
+      "options": [
+        "Precision bearing inserts in bores machined in the crankcase",
+        "Ball bearings pressed onto the crankshaft",
+        "Needle roller bearings in steel cages",
+        "Bronze bushings cast into the cylinder pads"
+      ],
+      "answer": 0,
+      "explain": "The main bearing bores are machined for precision-type main bearing inserts, which are replaced rather than re-machined.",
+      "parts": "^Crankcase_(Left|Right)_Half",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "thru-studs",
+      "topic": "Crankcase",
+      "question": "After one cylinder is replaced, what else does the manual require?",
+      "options": [
+        "Retorque the thru-studs on the cylinder on the opposite side",
+        "Replace the crankcase parting-line sealant",
+        "Re-time both magnetos",
+        "Change the main bearing inserts"
+      ],
+      "answer": 0,
+      "explain": "Thru-studs pass right through the crankcase, so loosening one cylinder also unloads the one opposite it.",
+      "parts": "^Crankcase_(Left|Right)_Half",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "crank-material",
+      "topic": "Crankshaft",
+      "question": "What is the O-320 crankshaft made from?",
+      "options": [
+        "A chrome nickel molybdenum steel forging",
+        "An aluminum alloy forging",
+        "A nodular iron casting",
+        "A titanium billet"
+      ],
+      "answer": 0,
+      "explain": "The crankshaft is a chrome nickel molybdenum steel forging, and all its bearing journal surfaces are nitrided.",
+      "parts": "^crankshaft_forging",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "crank-rotation",
+      "topic": "Crankshaft",
+      "question": "Viewed from the rear, which way does the O-320 crankshaft turn?",
+      "options": [
+        "Clockwise",
+        "Counterclockwise",
+        "It depends on the propeller fitted",
+        "It depends on which magneto fires first"
+      ],
+      "answer": 0,
+      "explain": "Directions are given looking at the rear (accessory end). The crankshaft turns clockwise seen from there.",
+      "parts": "^crankshaft_forging",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "rod-journal-oil",
+      "topic": "Crankshaft",
+      "question": "How does pressure oil reach the connecting rod journals?",
+      "options": [
+        "Through angular holes drilled from the main bearings to the rod journals",
+        "By splash from the oil sump only",
+        "Through the hollow piston pins",
+        "Through an external line from the oil cooler"
+      ],
+      "answer": 0,
+      "explain": "Oil from the main gallery goes to the main bearings, and angular holes drilled through the crankshaft carry it on to the rod journals.",
+      "parts": "^crankshaft_forging",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-2"
+      }
+    },
+    {
+      "id": "idler-gear-oil",
+      "topic": "Crankshaft",
+      "question": "Where do the crankshaft idler gears get their pressure oil from?",
+      "options": [
+        "Separate passages from the rear main bearing",
+        "The front main bearing through the propeller flange",
+        "Oil thrown off the camshaft lobes only",
+        "A drip feed from the rocker boxes"
+      ],
+      "answer": 0,
+      "explain": "The manual says separate passages from the rear main bearing supply pressure oil to both crankshaft idler gears.",
+      "parts": "^Valvetrain__idler_gear",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-2"
+      }
+    },
+    {
+      "id": "rod-section",
+      "topic": "Connecting rods",
+      "question": "What section and material are the O-320 connecting rods?",
+      "options": [
+        "H-section alloy steel forgings",
+        "I-section aluminum castings",
+        "Tubular titanium forgings",
+        "Solid round mild steel bars"
+      ],
+      "answer": 0,
+      "explain": "The connecting rods are made in the form of H sections from alloy steel forgings.",
+      "parts": "^PistonRod_Cyl\\d__conrod_(forging|cap)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "rod-big-end",
+      "topic": "Connecting rods",
+      "question": "What bearing is in the crankshaft (big) end of each connecting rod?",
+      "options": [
+        "Replaceable bearing inserts",
+        "A bronze bushing",
+        "A caged roller bearing",
+        "None: the rod runs directly on the journal"
+      ],
+      "answer": 0,
+      "explain": "The big end has replaceable bearing inserts (shells). The bronze bushing is in the small, piston end.",
+      "parts": "^PistonRod_Cyl\\d__conrod_bearing_shell",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "rod-small-end",
+      "topic": "Connecting rods",
+      "question": "What is fitted in the piston (small) end of each connecting rod?",
+      "options": [
+        "A bronze bushing",
+        "A split steel-backed bearing insert",
+        "A needle roller bearing",
+        "A rubber isolator"
+      ],
+      "answer": 0,
+      "explain": "The piston end carries a bronze bushing for the full-floating piston pin.",
+      "parts": "^PistonRod_Cyl\\d__conrod_small_end_bushing",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "rod-cap",
+      "topic": "Connecting rods",
+      "question": "How is each connecting rod bearing cap held on?",
+      "options": [
+        "Two bolts and nuts through each cap",
+        "Four studs screwed into the rod",
+        "A single through-bolt and a cotter pin",
+        "A circlip around the cap"
+      ],
+      "answer": 0,
+      "explain": "The bearing caps on the crankshaft ends are retained by two bolts and nuts through each cap.",
+      "parts": "^PistonRod_Cyl\\d__conrod_(cap|bolt|nut)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "piston-material",
+      "topic": "Pistons and rings",
+      "question": "What are the O-320 pistons machined from?",
+      "options": [
+        "Aluminum alloy",
+        "Cast iron",
+        "Chrome nickel molybdenum steel",
+        "Bronze"
+      ],
+      "answer": 0,
+      "explain": "The pistons are machined from an aluminum alloy.",
+      "parts": "^cyl-\\d-piston$",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "pin-plugs",
+      "topic": "Pistons and rings",
+      "question": "The piston pin is full floating. What stops its ends scoring the cylinder wall?",
+      "options": [
+        "A plug in each end of the pin",
+        "A circlip in each pin boss",
+        "A setscrew through the rod small end",
+        "An interference fit in the piston"
+      ],
+      "answer": 0,
+      "explain": "A full-floating pin is free to turn and slide, so a plug is fitted in each end of the pin to keep it off the cylinder wall.",
+      "parts": "^PistonRod_Cyl\\d__piston_(wrist_pin|pin_plug)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "piston-orientation",
+      "topic": "Pistons and rings",
+      "question": "How is a piston oriented when it is fitted to its rod?",
+      "options": [
+        "Cylinder number stamped on the pin boss toward the front of the engine",
+        "Cylinder number toward the rear of the engine",
+        "Valve reliefs toward the bottom of the engine",
+        "Either way: pistons are symmetrical"
+      ],
+      "answer": 0,
+      "explain": "The manual has the piston assembled so that the cylinder number stamped on the piston pin boss faces the front of the engine.",
+      "parts": "^cyl-\\d-piston$",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "compression-rings",
+      "topic": "Pistons and rings",
+      "question": "Which two jobs do the compression rings do?",
+      "options": [
+        "Seal combustion pressure and pass piston heat to the cylinder wall",
+        "Pump oil to the rocker boxes and cool the exhaust valve",
+        "Locate the piston pin and limit its end float",
+        "Hold the piston central and stop it rotating"
+      ],
+      "answer": 0,
+      "explain": "The upper rings stop gas blowing past the piston and also carry heat from the piston into the cylinder barrel. General knowledge.",
+      "parts": "^PistonRod_Cyl\\d__piston_ring_[12]_",
+      "source": null
+    },
+    {
+      "id": "oil-ring",
+      "topic": "Pistons and rings",
+      "question": "On this model's three-ring piston, what does the lowest ring do?",
+      "options": [
+        "Controls the oil film on the cylinder wall and returns the excess",
+        "Takes the full combustion pressure",
+        "Retains the piston pin",
+        "Seals the cylinder base to the crankcase"
+      ],
+      "answer": 0,
+      "explain": "The lowest ring is the oil-regulating (oil control) ring. It leaves a thin film for the compression rings and scrapes the rest back down. The ring set used here (two 74241 compression rings and a 14H29884 oil ring) is from Lycoming SI 1037AA as recorded in the MEDIS dossier.",
+      "parts": "^PistonRod_Cyl\\d__piston_ring_3_",
+      "source": null
+    },
+    {
+      "id": "cyl-joint",
+      "topic": "Cylinders",
+      "question": "How are the O-320 cylinder head and barrel joined?",
+      "options": [
+        "Screwed and shrunk together",
+        "Bolted together with a copper gasket",
+        "Welded around the joint",
+        "Cast as one piece"
+      ],
+      "answer": 0,
+      "explain": "The head and barrel, the two major parts of the cylinder, are screwed and shrunk together.",
+      "parts": "^Cylinder_\\d_·_(cast_head|nitrided_barrel)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "cyl-barrel",
+      "topic": "Cylinders",
+      "question": "What is special about the inside of the cylinder barrel?",
+      "options": [
+        "It is ground and honed to a specified finish",
+        "It is lined with a pressed-in cast iron sleeve",
+        "It is left rough-cast so oil clings to it",
+        "It is coated with a dry-film lubricant"
+      ],
+      "answer": 0,
+      "explain": "The barrels are machined from chrome nickel molybdenum steel forgings with deep integral fins, and the inside is ground and honed to a specified finish.",
+      "parts": "^Cylinder_\\d_·_nitrided_barrel",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "cyl-numbering",
+      "topic": "Cylinders",
+      "question": "How are the cylinders of a Lycoming O-320 numbered?",
+      "options": [
+        "Front to rear, odd numbers on the right, even on the left, seen from the rear",
+        "Front to rear, odd numbers on the left, even on the right, seen from the rear",
+        "Clockwise from the front, starting top right",
+        "In firing order, starting at the rear"
+      ],
+      "answer": 0,
+      "explain": "Cylinders are numbered from front to rear, odd on the right and even on the left, with the observer facing the rear of the engine. Number 1 is right front.",
+      "parts": "^Cylinder_1_·_(cast_head|nitrided_barrel)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "cyl-ports",
+      "topic": "Cylinders",
+      "question": "When a cylinder is fitted, which way do its intake and exhaust ports face?",
+      "options": [
+        "Toward the bottom of the engine",
+        "Toward the top of the engine",
+        "Toward the front of the engine",
+        "Toward the rear of the engine"
+      ],
+      "answer": 0,
+      "explain": "The manual has the cylinder assembled so that the intake and exhaust ports are at the bottom of the engine.",
+      "parts": "^Cylinder_\\d_·_(intake|exhaust)_port_gasket",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "cyl-base-seal",
+      "topic": "Cylinders",
+      "question": "What seals the cylinder base to the crankcase when a cylinder is fitted?",
+      "options": [
+        "A new rubber oil seal ring around the cylinder skirt",
+        "A paper gasket under the flange",
+        "Silk thread and sealant",
+        "A copper crush washer on each stud"
+      ],
+      "answer": 0,
+      "explain": "A new rubber oil seal ring goes around the cylinder skirt every time a cylinder is assembled.",
+      "parts": "^Cylinder_\\d_·_installed_base_seal",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "valve-keys",
+      "topic": "Valves and springs",
+      "question": "How are the valve spring seats held on the valve stems?",
+      "options": [
+        "By split keys in a groove at the top of the stem",
+        "By a nut threaded onto the stem",
+        "By a cotter pin through the stem",
+        "By an interference fit"
+      ],
+      "answer": 0,
+      "explain": "The valve springs are retained on the valve stems by split keys, which lock the upper spring seat in place.",
+      "parts": "^Cylinder_\\d_·_(intake|exhaust)_keeper",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "two-springs",
+      "topic": "Valves and springs",
+      "question": "Each valve has an outer spring and an auxiliary (inner) spring. Why two?",
+      "options": [
+        "They surge at different speeds, damping each other, and one still closes the valve if the other breaks",
+        "One spring opens the valve and the other closes it",
+        "Two springs double the valve lift",
+        "The inner spring seals oil out of the valve guide"
+      ],
+      "answer": 0,
+      "explain": "The manual names the outer and auxiliary springs. The reason for two is from general engine theory (FAA Powerplant Handbook).",
+      "parts": "^Cylinder_\\d_·_(intake|exhaust)_(outer|inner)_spring",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "spring-dampener",
+      "topic": "Valves and springs",
+      "question": "Which way does the dampener end of a valve spring (close-wound coils marked with dye) face?",
+      "options": [
+        "Toward the cylinder",
+        "Away from the cylinder",
+        "Toward the rocker arm",
+        "Either way"
+      ],
+      "answer": 0,
+      "explain": "The manual's note says to place the dampener end of the spring toward the cylinder.",
+      "parts": "^Cylinder_\\d_·_(intake|exhaust)_(outer|inner)_spring",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-8"
+      }
+    },
+    {
+      "id": "rotator-cap",
+      "topic": "Valves and springs",
+      "question": "Which valve on the O-320 carries a rotator cap on its stem tip?",
+      "options": [
+        "The exhaust valve",
+        "The intake valve",
+        "Both valves",
+        "Neither valve"
+      ],
+      "answer": 0,
+      "explain": "The cylinder removal steps say to remove the rotator cap from the exhaust valve stem.",
+      "parts": "^Cylinder_\\d_·_exhaust_rotator_cap",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-6"
+      }
+    },
+    {
+      "id": "cam-location",
+      "topic": "Valve train",
+      "question": "Where is the camshaft of the O-320?",
+      "options": [
+        "Above and parallel to the crankshaft",
+        "Below the crankshaft, in the oil sump",
+        "In each cylinder head, over the valves",
+        "Across the rear of the crankcase, at right angles"
+      ],
+      "answer": 0,
+      "explain": "A conventional camshaft is located above and parallel to the crankshaft.",
+      "parts": "^Valvetrain__camshaft_LW",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "cam-speed",
+      "topic": "Valve train",
+      "question": "In this four-stroke engine, how fast does the camshaft turn?",
+      "options": [
+        "Half crankshaft speed",
+        "Crankshaft speed",
+        "Twice crankshaft speed",
+        "A quarter of crankshaft speed"
+      ],
+      "answer": 0,
+      "explain": "Each valve opens once every two crankshaft turns, so the camshaft turns once for every two crankshaft turns. General four-stroke theory.",
+      "parts": "^Valvetrain__camshaft",
+      "source": null
+    },
+    {
+      "id": "cam-acts-on",
+      "topic": "Valve train",
+      "question": "Which parts do the camshaft lobes act on directly?",
+      "options": [
+        "The hydraulic tappets",
+        "The valve rockers",
+        "The valve stems",
+        "The push rods"
+      ],
+      "answer": 0,
+      "explain": "The camshaft actuates hydraulic tappets, which operate the valves through push rods and valve rockers.",
+      "parts": "^Valvetrain__tappet_body",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "tappet-job",
+      "topic": "Valve train",
+      "question": "What is the main job of a hydraulic tappet?",
+      "options": [
+        "Keeping zero clearance in the valve train as parts expand and wear",
+        "Raising the oil pressure in the main gallery",
+        "Setting the ignition timing",
+        "Cooling the exhaust valve stem"
+      ],
+      "answer": 0,
+      "explain": "Oil held under the plunger takes up any slack, so the valve train runs without a gap. General knowledge.",
+      "parts": "^Valvetrain__(tappet_body|hydraulic_plunger|hydraulic_cylinder)",
+      "source": null
+    },
+    {
+      "id": "check-ball",
+      "topic": "Valve train",
+      "question": "What does the check ball in a hydraulic tappet plunger assembly do?",
+      "options": [
+        "Lets oil in and traps it, so the tappet lifts like a solid part",
+        "Meters oil to the cylinder walls",
+        "Relieves pressure in the crankcase",
+        "Stops the tappet turning in its bore"
+      ],
+      "answer": 0,
+      "explain": "The ball lets oil fill the chamber under the plunger and then seats, so the trapped oil carries the cam lift to the push rod. General knowledge.",
+      "parts": "^Valvetrain__hydraulic_check_ball",
+      "source": null
+    },
+    {
+      "id": "no-magnet",
+      "topic": "Valve train",
+      "question": "Why must a magnet never be used to pull hydraulic plunger assemblies out?",
+      "options": [
+        "It can leave the check ball off its seat, so the unit will not work",
+        "It magnetizes the crankcase and attracts debris",
+        "It scratches the push rod socket",
+        "It upsets the magneto timing"
+      ],
+      "answer": 0,
+      "explain": "The manual's caution: a magnet can cause the check ball to remain off its seat, rendering the unit inoperative.",
+      "parts": "^Valvetrain__hydraulic_(plunger|check_ball)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-7"
+      }
+    },
+    {
+      "id": "dry-clearance",
+      "topic": "Valve train",
+      "question": "With the hydraulic tappets collapsed, what valve rocker clearance does the O-320 manual allow?",
+      "options": [
+        ".028 to .080 inch",
+        ".002 to .008 inch",
+        ".200 to .300 inch",
+        "Zero"
+      ],
+      "answer": 0,
+      "explain": "The specification table gives .028–.080 inch with hydraulic tappets collapsed. The plunger is bled first so the dry clearance can be checked.",
+      "parts": "^Cylinder_\\d_·_rocker_\\d$",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 2-2"
+      }
+    },
+    {
+      "id": "same-location",
+      "topic": "Valve train",
+      "question": "When a cylinder comes off, why are the tappets, push rods, rockers and valves kept in order?",
+      "options": [
+        "They must go back in the same location they came from",
+        "They are numbered for the parts catalogue only",
+        "So they can be weighed against new parts",
+        "So the firing order can be checked"
+      ],
+      "answer": 0,
+      "explain": "The manual notes that these parts must be assembled in the same location from which they were removed.",
+      "parts": "^Cylinder_\\d_·_(rocker_\\d|pushrod_\\d)$",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 5-7"
+      }
+    },
+    {
+      "id": "pushrod-oil",
+      "topic": "Valve train",
+      "question": "How does oil reach the valve rocker bearings and valve stems?",
+      "options": [
+        "From the tappets, up through the hollow push rods",
+        "Through a separate external line to each rocker box",
+        "Only by splash through the shroud tubes",
+        "From grease packed in at overhaul"
+      ],
+      "answer": 0,
+      "explain": "Oil enters the tappets through indexing holes and travels out through the hollow push rods to the valve mechanism.",
+      "parts": "^Cylinder_\\d_·_pushrod_\\d$",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-2"
+      }
+    },
+    {
+      "id": "rocker-shafts",
+      "topic": "Valve train",
+      "question": "What carries the valve rockers?",
+      "options": [
+        "Full floating steel shafts in supports cast with the head",
+        "Ball bearings on the end of each push rod",
+        "Studs screwed into the cylinder barrel",
+        "Bronze pins pressed into the crankcase"
+      ],
+      "answer": 0,
+      "explain": "The valve rockers are supported on full floating steel shafts; the shaft supports are cast integral with the head.",
+      "parts": "^Cylinder_\\d_·_rocker_shaft",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-1"
+      }
+    },
+    {
+      "id": "lube-type",
+      "topic": "Lubrication",
+      "question": "What type of lubrication system does the O-320 have?",
+      "options": [
+        "Pressure wet sump",
+        "Dry sump with a separate tank",
+        "Splash only",
+        "Total loss"
+      ],
+      "answer": 0,
+      "explain": "The lubrication system is of the pressure wet sump type: the oil is carried in the sump on the engine.",
+      "parts": "^LW-10828_Oil_sump",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-2"
+      }
+    },
+    {
+      "id": "oil-pump",
+      "topic": "Lubrication",
+      "question": "Where is the oil pump, and where does it draw oil from?",
+      "options": [
+        "In the accessory housing, drawing through the suction screen in the sump",
+        "In the sump, drawing from the oil cooler",
+        "On the front of the crankcase, drawing from the propeller flange",
+        "In the crankcase, drawing from the main oil gallery"
+      ],
+      "answer": 0,
+      "explain": "The accessory housing forms a housing for the oil pump, which draws oil through a drilled passage from the oil suction screen in the sump.",
+      "parts": "^(AccHousing__78528_Oil_pump|70484_Oil_suction_screen)",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 1-2"
+      }
+    },
+    {
+      "id": "firing-order",
+      "topic": "Fundamentals",
+      "question": "What is the firing order of the O-320-D2J?",
+      "options": [
+        "1-3-2-4",
+        "1-2-3-4",
+        "1-4-2-3",
+        "1-3-4-2"
+      ],
+      "answer": 0,
+      "explain": "The specifications give 1-3-2-4 for the O-320 series.",
+      "parts": "^Cylinder_\\d_·_cast_head",
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 2-2"
+      }
+    },
+    {
+      "id": "designation",
+      "topic": "Fundamentals",
+      "question": "What does \"O-320\" tell you?",
+      "options": [
+        "Opposed cylinders and about 320 cubic inches displacement",
+        "Overhead valves and 320 horsepower",
+        "Oil-cooled and 320 pounds dry weight",
+        "Opposed cylinders and 3,200 rpm rated speed"
+      ],
+      "answer": 0,
+      "explain": "O stands for horizontally opposed; the specifications give 319.8 cubic inches displacement.",
+      "parts": null,
+      "source": {
+        "ref": "lyc-60297-30",
+        "at": "p. 2-2"
+      }
+    }
+  ]
+}

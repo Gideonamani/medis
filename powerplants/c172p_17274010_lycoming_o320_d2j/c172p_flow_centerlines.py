@@ -82,9 +82,11 @@ def oil_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     Keys: `oil_cooler_supply` (housing land, MS20823-8 elbow, S2495-8-0272 hose to the 8406R upper port),
     `oil_cooler_core` (upper hose end through the two fittings to the lower hose end; the straight run between the
     ports stands for the core, which is a solid envelope), `oil_cooler_return` (S2495-8-0306 hose from the lower tee
-    to the MS20823-8 elbow and the housing land), and `oil_drainback_{n}` (68759/68760/68761 tube, rocker-box elbow to
-    the STD-2180 hose on the sump).
+    to the MS20823-8 elbow and the housing land), `oil_drainback_{n}` (68759/68760/68761 tube, rocker-box elbow to
+    the STD-2180 hose on the sump), and two lists of fixed points: `oil_main_bearings` (front, centre and rear main
+    bearing centres on the crankshaft axis) and `oil_relief_valve` (the 77808 relief valve boss on the right half).
     """
+    from engines.lycoming_o320_d2j import interfaces as I
     from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import drain_tube_path
     from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_ports as CP
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_oil_cooler_study import INSTALLED_REFIT, cooler_routes
@@ -103,6 +105,11 @@ def oil_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     out["oil_cooler_core"] = sample_path(_rounded(core, COOLER_ELBOW_R))
     for n in (1, 2, 3, 4):
         out[f"oil_drainback_{n}"] = sample_path(drain_tube_path(n))
+    # Fixed points for the pressure side inside the crankcase (Lycoming 60294-7 Fig. 2-3): the three main
+    # bearing centres on the crankshaft axis, front to rear, and the oil pressure relief valve boss.
+    out["oil_main_bearings"] = [(float(x), 0.0, 0.0) for x in (I.X_FRONT_MAIN_CENTER, I.X_CENTER_MAIN_CENTER,
+                                                               I.X_REAR_MAIN_CENTER)]
+    out["oil_relief_valve"] = [tuple(float(v) for v in I.OIL_RELIEF_BOSS_XYZ)]
     return out
 
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import itertools
 import math
+import re
 
 DURATION = 8.0
 
@@ -1974,12 +1975,19 @@ def _one(names, predicate, label, system):
 
 
 def c172p_oil_routes(bake, centerlines_mm):
-    """C172P wet-sump oil circuit: CAD-sampled cooler hoses and drain tubes, illustrative internal passages.
+    """C172P wet-sump oil circuit after Lycoming 60294-7 Fig. 2-3 (lubrication diagram, four-cylinder engines).
+
+    Fig. 2-3 order: sump and suction screen, pump, oil cooler by-pass valve and cooler, pressure screen (the spin-on
+    filter takes its place, 60294-7 para. 5-7), relief valve (excess to the sump), the right and left crankcase oil
+    headers, then the main and camshaft bearings, crankpins and splash to the pistons, pins, cams, idler gears and
+    tachometer drive; the tappets, hollow pushrods and rocker bushings; and the return by gravity through the pushrod
+    shroud tubes and the rocker-box drain tubes. The propeller governor branch does not apply (fixed-pitch propeller).
 
     `centerlines_mm` is `c172p_flow_centerlines.oil_flow_centerlines()`. The hoses, the 8406R fittings and the
-    drain tubes follow their sweep paths; the pickup, the pump-to-filter passage, the tappet galleries and the
-    cross-over are illustrative positions between the modelled parts (no drilled passage is modelled), and the
-    straight run between the cooler ports stands for the solid core. Missing hardware fails the bake.
+    drain tubes follow their sweep paths; the bearing centres and the relief valve boss come from the engine datums.
+    Every passage inside the castings is an illustrative position between the modelled parts (no drilled passage is
+    modelled), and the straight run between the cooler ports stands for the solid core. Missing hardware fails the
+    bake.
     """
     names = bake.names
     gl = mm_to_gltf
@@ -1987,17 +1995,31 @@ def c172p_oil_routes(bake, centerlines_mm):
     screen = _one(names, lambda n: "70484_Oil_suction_screen" in n, "70484 suction screen", "Oil flow")
     pump = _one(names, lambda n: "78528_Oil_pump_body" in n, "78528 pump body", "Oil flow")
     can = _one(names, lambda n: n.endswith("engine_oil_filter_spin_on_canister"), "spin-on filter can", "Oil flow")
+    valve = _one(names, lambda n: "53E22144_thermostatic_valve" in n, "53E22144 thermostatic valve", "Oil flow")
     _one(names, lambda n: n == "Baffle__8406R_Stewart_Warner_Oil_Cooler", "8406R cooler", "Oil flow")
     for hose in ("S2495-8-0272_Oil_Cooler_Supply_Hose", "S2495-8-0306_Oil_Cooler_Return_Hose"):
         _one(names, lambda n, h=hose: n.endswith(h), hose, "Oil flow")
-    pushrods = {}
+    pushrods, shrouds, pins, wrist = {}, {}, {}, {}
     for cyl in (1, 2, 3, 4):
         _one(names, lambda n, c=cyl: n.endswith(f"_oil_drain_tube_cyl_{c}") and "STD" not in n, f"cylinder {cyl} drain tube", "Oil flow")
         for k in (1, 2):
             pushrods[(cyl, k)] = _one(names, lambda n, c=cyl, kk=k: n == f"Cylinder_{c}__pushrod_{kk}", f"cylinder {cyl} pushrod {k}", "Oil flow")
-    required = {"oil_cooler_supply", "oil_cooler_core", "oil_cooler_return", *(f"oil_drainback_{n}" for n in range(1, 5))}
+            shrouds[(cyl, k)] = _one(names, lambda n, c=cyl, kk=k: n.startswith(f"Cylinder_{c}__pushrod_shroud_{kk}_"),
+                                     f"cylinder {cyl} pushrod shroud {k}", "Oil flow")
+        pins[cyl] = _one(names, lambda n, c=cyl: n == f"PistonRod_Cyl{c}__conrod_bearing_shell_rod", f"cylinder {cyl} rod bearing", "Oil flow")
+        wrist[cyl] = _one(names, lambda n, c=cyl: n == f"PistonRod_Cyl{c}__piston_wrist_pin", f"cylinder {cyl} piston pin", "Oil flow")
+    idlers = sorted(n for n in names if n.startswith("Valvetrain__idler_gear_"))
+    if len(idlers) != 2:
+        raise ValueError(f"Oil flow requires the two crankshaft idler gears; found {len(idlers)}")
+    tach = _one(names, lambda n: n.startswith("Valvetrain__tachometer_drive_shaft"), "tachometer drive shaft", "Oil flow")
+    required = {"oil_cooler_supply", "oil_cooler_core", "oil_cooler_return", *(f"oil_drainback_{n}" for n in range(1, 5)),
+                "oil_main_bearings", "oil_relief_valve"}
     if not required <= set(centerlines_mm):
         raise ValueError(f"Oil flow requires CAD centerlines {sorted(required - set(centerlines_mm))}")
+    mains = [tuple(p) for p in centerlines_mm["oil_main_bearings"]]
+    if len(mains) != 3:
+        raise ValueError(f"Oil flow requires three main bearing centres; found {len(mains)}")
+    relief = tuple(centerlines_mm["oil_relief_valve"][0])
 
     def world(name):  # glTF centre back to engine world mm
         x, y, z = bake.center(name)
@@ -2011,47 +2033,91 @@ def c172p_oil_routes(bake, centerlines_mm):
         return {"label": label, "points": [gl(p) for p in centerlines_mm[key]], "pulse": "oil_pulse",
                 "ribbon": "oil_ribbon", **kw}
 
+    def straight(label, a_mm, b_mm, steps=8, **kw):
+        return {"label": label, "points": [gl(_lerp(a_mm, b_mm, i / steps)) for i in range(steps + 1)],
+                "pulse": "oil_pulse", "ribbon": "oil_ribbon", **kw}
+
+    def splash(label, a_mm, b_mm):  # a short spray, finer than the pressure lines
+        return straight(label, a_mm, b_mm, radius=0.0016, size=0.0045, count=2)
+
     routes = []
     # 1. Pickup: suction screen (in the oil pool) up the pickup passage to the accessory-housing pump.
     s, p = world(screen), world(pump)
     routes.append(illustrative("Oil pickup", [s, (s[0] - 6, s[1] * 0.5, s[2] + 70), (p[0], p[1], p[2] - 70), p], 30.0))
-    # 2. Pump to the spin-on filter: in through the outer holes, along the element, back out the centre stud,
-    #    then to the cooler supply land (approached from inside the housing, +X side).
-    c = world(can)
+    # 2. Pump to the oil cooler by-pass (thermostatic) valve, which sends warm oil out to the cooler land.
+    v = world(valve)
     seat_s, seat_r = centerlines_mm["oil_cooler_supply"][0], centerlines_mm["oil_cooler_return"][-1]
+    routes.append(illustrative("Pump to cooler by-pass valve", [
+        p, (p[0] - 25, p[1], p[2]), (v[0] + 30, v[1], v[2]), v, (v[0] - 10, seat_s[1], seat_s[2]), seat_s], 12.0))
+    # 3. The 8406R loop: the hoses and fittings themselves.
+    routes.append(cad("Cooler supply hose", "oil_cooler_supply", radius=0.0040))
+    routes.append(cad("8406R cooler core", "oil_cooler_core", radius=0.0040))
+    routes.append(cad("Cooler return hose", "oil_cooler_return", radius=0.0040))
+    # 4. Back from the cooler into the spin-on filter (the pressure screen's place in Fig. 2-3): in through the
+    #    outer holes, along the element, out the centre stud.
+    c = world(can)
     cb = bake.bbox(can)
     aft = cb.lo[0] * 1000.0 + 22.0  # stop short of the closed end
     fwd = c[0] + 40.0
     ring = 20.0
-    routes.append(illustrative("Pump to spin-on filter", [
-        p, (p[0] - 25, p[1], c[2] + ring), (fwd, c[1], c[2] + ring), (aft, c[1], c[2] + ring), (aft - 10, c[1], c[2]),
-        (fwd + 20, c[1], c[2]), (seat_s[0] + 30, seat_s[1], c[2] - 10), (seat_s[0] + 30, seat_s[1], seat_s[2]), seat_s,
-    ], 12.0))
-    # 3. Thermostatic valve to the 8406R and back: the hoses and fittings themselves.
-    routes.append(cad("Cooler supply hose", "oil_cooler_supply", radius=0.0040))
-    routes.append(cad("8406R cooler core", "oil_cooler_core", radius=0.0040))
-    routes.append(cad("Cooler return hose", "oil_cooler_return", radius=0.0040))
-    # 4. Return land into the tappet galleries along each side of the camshaft (illustrative positions).
-    cam_z = world(_one(names, lambda n: n.endswith("camshaft_LW18840"), "LW18840 camshaft", "Oil flow"))[2]
+    stud = (fwd + 20, c[1], c[2])
+    routes.append(illustrative("Cooler return through the spin-on filter", [
+        seat_r, (seat_r[0] + 30, seat_r[1], seat_r[2]), (seat_r[0] + 30, c[1], c[2] + ring), (fwd, c[1], c[2] + ring),
+        (aft, c[1], c[2] + ring), (aft - 10, c[1], c[2]), stud], 12.0))
+    # 5. Filtered oil into the right crankcase oil header (along the tappet bosses), and the relief valve off the
+    #    header, which spills any excess back to the sump.
+    cam = world(_one(names, lambda n: n.endswith("camshaft_LW18840"), "LW18840 camshaft", "Oil flow"))
+    cam_z = cam[2]
     taps = [world(n) for n in names if "tappet_body_72877" in n]
     if len(taps) != 8:
         raise ValueError(f"Oil flow requires eight 72877 tappet bodies; found {len(taps)}")
     gy = sum(abs(t[1]) for t in taps) / 8
-    x_aft, x_fwd = min(t[0] for t in taps) - 60.0, max(t[0] for t in taps) + 15.0
+    x_aft = min(t[0] for t in taps) - 60.0
+    x_fwd = max(max(t[0] for t in taps) + 15.0, mains[0][0])  # on to the front main bearing
+    routes.append(illustrative("Filter to right oil header", [
+        stud, (stud[0] + 30, stud[1], stud[2]), (x_aft - 30, -gy, cam_z), (x_fwd, -gy, cam_z)], 15.0, radius=0.0036))
+    pool_top = world(sump)[2]
+    routes.append(illustrative("Relief valve excess to the sump", [
+        (relief[0], -gy, cam_z), (relief[0], relief[1], relief[2]), (relief[0], relief[1] - 15, relief[2] - 40),
+        (relief[0], relief[1] - 15, pool_top)], 15.0, radius=0.0024, size=0.0055))
+    # 6. Cross-over at the rear to the left header.
     x_cross = x_aft + 22.0  # between the camshaft gear and the aft tappets
-    routes.append(illustrative("Left tappet gallery", [
-        seat_r, (seat_r[0] + 28, seat_r[1], seat_r[2]), (x_aft, gy, cam_z), (x_fwd, gy, cam_z)], 15.0, radius=0.0036))
-    routes.append(illustrative("Cross-over and right tappet gallery", [
-        (x_cross - 18, gy, cam_z), (x_cross, gy * 0.6, cam_z + 36), (x_cross, -gy * 0.6, cam_z + 36),
-        (x_cross + 18, -gy, cam_z), (x_fwd, -gy, cam_z)], 15.0, radius=0.0036))
-    # 5. Hydraulic tappets to the rockers through the hollow pushrods (mesh axis of each modelled pushrod).
+    routes.append(illustrative("Cross-over and left oil header", [
+        (x_cross - 18, -gy, cam_z), (x_cross, -gy * 0.6, cam_z + 36), (x_cross, gy * 0.6, cam_z + 36),
+        (x_cross + 18, gy, cam_z), (x_fwd, gy, cam_z)], 15.0, radius=0.0036))
+    # 7. Drillings from the right header to each camshaft bearing and on down to the main bearing below it.
+    for label, m in zip(("front", "centre", "rear"), mains):
+        routes.append(illustrative(f"Header to camshaft and {label} main bearing", [
+            (m[0], -gy, cam_z), (m[0], 0.0, cam_z), m], 15.0, radius=0.0026, size=0.0060))
+    # 8. Main bearings through the crankshaft to the crankpins (front main: pin 1; centre: pins 2 and 3; rear: 4),
+    #    and the splash from the crankpins to the pistons and pins.
+    for cyl, m in ((1, mains[0]), (2, mains[1]), (3, mains[1]), (4, mains[2])):
+        cp = world(pins[cyl])
+        routes.append(straight(f"Main bearing to crankpin {cyl}", m, cp, radius=0.0024, size=0.0055, count=2))
+        routes.append(splash(f"Splash to piston and pin cyl {cyl}", cp, world(wrist[cyl])))
+    # 9. Splash to the crankshaft idler gears and the tachometer drive at the rear of the header.
+    header_aft = (x_aft, -gy, cam_z)
+    for name in idlers:
+        routes.append(splash(f"Splash to {'upper' if '_UL_' in name else 'lower'} idler gear", header_aft, world(name)))
+    routes.append(splash("Splash to tachometer drive", header_aft, world(tach)))
+    # 10. Hydraulic tappets to the rockers through the hollow pushrods (mesh axis of each modelled pushrod), and the
+    #     rocker oil back down each pushrod shroud tube by gravity.
     for (cyl, k), name in sorted(pushrods.items()):
         a, b = mesh_axis_ends(bake, name)
         inner, outer = (a, b) if abs(a[2]) < abs(b[2]) else (b, a)
         line = [_lerp(inner, outer, i / 8) for i in range(9)]
         routes.append({"label": f"Hollow pushrod cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
                        "ribbon": "oil_ribbon", "radius": 0.0020, "size": 0.0050, "count": 2})
-    # 6. Rocker-box drainback: each tube from its MS20823-6D elbow into the sump (last 20 mm: through the nipple).
+        a, b = mesh_axis_ends(bake, shrouds[(cyl, k)])
+        inner, outer = (a, b) if abs(a[2]) < abs(b[2]) else (b, a)
+        # Along the bottom of the 68987 tube bore (14.2 mm), below the 8 mm pushrod: rocker box down to the case.
+        axis = _norm(_sub(inner, outer))
+        down = _sub((0.0, -1.0, 0.0), _scale(axis, -axis[1]))
+        drop = _scale(_norm(down), 0.0053)
+        line = [_add(_lerp(outer, inner, i / 8), drop) for i in range(9)]
+        routes.append({"label": f"Shroud tube return cyl {cyl} {k}", "points": line, "pulse": "oil_pulse",
+                       "ribbon": "oil_ribbon", "radius": 0.0014, "size": 0.0040, "count": 2})
+    # 11. Rocker-box drainback: each tube from its MS20823-6D elbow into the sump (last 20 mm: through the nipple).
     for cyl in (1, 2, 3, 4):
         pts = list(centerlines_mm[f"oil_drainback_{cyl}"])
         end_dir = _norm(_sub(pts[-1], pts[-2]))
@@ -2072,11 +2138,13 @@ def c172p_oil_routes(bake, centerlines_mm):
         low = n.lower()
         return ("oil" in low and "foil" not in low and "coil" not in low) or "pushrod" in low or "tappet" in low or "camshaft" in low \
             or "rocker" in low or "std-2180_drain_hose" in low or "std-551_drain" in low \
-            or n.endswith(("_8406R_Elbow_Top_Out", "_8406R_Lower_Tee"))
+            or n.endswith(("_8406R_Elbow_Top_Out", "_8406R_Lower_Tee")) or n.startswith("Crankshaft__crankshaft_forging") \
+            or "conrod_bearing_shell" in low or "piston_wrist_pin" in low or n in idlers or n == tach
     associated = [n for n in names if oil_part(n)]
     reveal_tags = ("LW-10828_Oil_sump_casting", "70484_Oil_suction_screen", "78528_Oil_pump_body",
-                   "engine_oil_filter_spin_on_canister", "_Oil_Cooler_Supply_Hose", "_Oil_Cooler_Return_Hose",
-                   "8406R_Stewart_Warner_Oil_Cooler", "_oil_drain_tube_cyl_", "STD-2180_drain_hose", "pushrod_shroud")
+                   "engine_oil_filter_spin_on_canister", "53E22144_thermostatic_valve", "_Oil_Cooler_Supply_Hose",
+                   "_Oil_Cooler_Return_Hose", "8406R_Stewart_Warner_Oil_Cooler", "_oil_drain_tube_cyl_",
+                   "STD-2180_drain_hose", "pushrod_shroud")
     reveal = [n for n in associated if any(tag in n for tag in reveal_tags) or n in pushrods.values()]
     return {
         "clip": "oil-flow",
@@ -2086,21 +2154,23 @@ def c172p_oil_routes(bake, centerlines_mm):
         "associated": associated,
         "reveal": reveal,
         "colors": {"oil_flow": "#f59e0b", "sump_oil_pool": "#d97706"},
-        "description": ("Wet sump, suction screen, accessory-housing pump, spin-on filter and thermostatic valve, the "
-                        "8406R cooler loop on its -8 hoses, tappet galleries, hollow pushrods and the four rocker-box "
-                        "drain tubes. Hoses, fittings and drain tubes follow their CAD paths; internal passages are "
-                        "illustrative positions, not drilled galleries, and the cooler core is a solid envelope."),
+        "description": ("Full-pressure wet sump after Lycoming 60294-7 Fig. 2-3: suction screen, pump, cooler by-pass "
+                        "valve and the 8406R cooler on its -8 hoses, spin-on filter, relief valve, right and left oil "
+                        "headers, main and camshaft bearings, crankpins and splash, tappets, hollow pushrods, and the "
+                        "return through the shroud tubes and the four rocker-box drain tubes. Hoses, fittings and drain "
+                        "tubes follow their CAD paths; passages inside the castings are illustrative positions, not "
+                        "drilled galleries, and the cooler core is a solid envelope."),
         "stages": [
-            {"progress": 0, "label": "Sump and pickup",
+            {"progress": 0, "label": "Sump, pickup and pump",
              "note": "Oil in the LW-10828 wet sump is drawn through the 70484 suction screen up to the pump in the accessory housing."},
-            {"progress": 20, "label": "Pump and spin-on filter",
-             "note": "The pump pushes oil through the spin-on filter: in through the outer holes, through the element, out the centre stud."},
-            {"progress": 40, "label": "8406R oil cooler loop",
-             "note": "The thermostatic valve sends warm oil out the -8 supply hose to the 8406R cooler on the rear baffle and back on the return hose."},
-            {"progress": 62, "label": "Tappet galleries and hollow pushrods",
-             "note": "Galleries along the camshaft feed the hydraulic tappets; oil rises through the hollow pushrods to the rockers. Drillings to the crankshaft bearings are not modelled."},
-            {"progress": 82, "label": "Rocker drainback to the sump",
-             "note": "Oil collects in each rocker box and runs back by gravity through the MS20823-6D elbow and its drain tube to the sump."},
+            {"progress": 18, "label": "Cooler by-pass valve and 8406R cooler",
+             "note": "The thermostatic by-pass valve sends warm oil out the -8 supply hose to the 8406R cooler on the rear baffle and back on the return hose."},
+            {"progress": 38, "label": "Filter, relief valve and oil headers",
+             "note": "Oil passes through the spin-on filter and the relief valve, which spills any excess back to the sump, into the right and left crankcase oil headers."},
+            {"progress": 58, "label": "Bearings, crankpins and splash",
+             "note": "Drillings feed the camshaft and main bearings; oil runs through the crankshaft to the crankpins and splashes onto the pistons, pins, cams, idler gears and tachometer drive."},
+            {"progress": 80, "label": "Pushrods, rockers and return",
+             "note": "The headers feed the hydraulic tappets; oil rises through the hollow pushrods to the rockers and returns by gravity down the shroud tubes and the rocker-box drain tubes."},
         ],
     }
 
@@ -2824,7 +2894,7 @@ def c172p_valve_train_routes(bake, rest_crank_deg, intake_valve_t, exhaust_valve
     names = bake.names
     system = "Valve train"
     cam = _one(names, lambda n: n == "Valvetrain__camshaft_LW18840", "LW-18840 camshaft", system)
-    cam_gear = _one(names, lambda n: n == "Valvetrain__camshaft_gear_LW18840_30T", "camshaft gear", system)
+    cam_gear = _one(names, lambda n: re.fullmatch(r"Valvetrain__camshaft_gear_LW18840_\d+T", n) is not None, "camshaft gear", system)
     shroud_r, shroud_sz = conduit_flow_radii(14.0, fill=0.62)  # 68987 pushrod shroud bore (~14 mm)
     routes = []
     glows = []

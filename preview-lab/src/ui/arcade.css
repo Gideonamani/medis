@@ -529,3 +529,133 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* --- Multiple-choice quiz --- */
+.quiz-mc .quiz-question {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.quiz-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quiz-choice:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+}
+
+.quiz-choice:disabled {
+  cursor: default;
+}
+
+.quiz-letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.quiz-choice-text {
+  flex: 1;
+}
+
+.quiz-choice svg {
+  flex: none;
+}
+
+.quiz-choice.is-right {
+  border-color: var(--status-val-fg);
+}
+
+.quiz-choice.is-right svg,
+.quiz-choice.is-right .quiz-letter {
+  color: var(--status-val-fg);
+  border-color: var(--status-val-fg);
+}
+
+.quiz-choice.is-wrong {
+  border-color: var(--danger);
+}
+
+.quiz-choice.is-wrong svg,
+.quiz-choice.is-wrong .quiz-letter {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.quiz-choice.is-other {
+  opacity: 0.55;
+}
+
+/* Answered: the choices shrink so the explanation and Next fit. */
+.quiz-panel.is-answered .quiz-choice {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.quiz-panel.is-answered .quiz-letter {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .quiz-choice {
+    min-height: 44px;
+  }
+}
+
+.quiz-inspect:not([hidden]) {
+  position: absolute;
+  inset: 6px 8px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.quiz-inspect > :not([hidden]) {
+  padding: 6px 12px;
+  border-radius: 24px;
+  color: var(--text-primary);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-inspect button {
+  min-height: 44px;
+  pointer-events: auto;
+}

@@ -65,9 +65,10 @@ test('QR and Ping are present-only and Ping resets on exit', () => {
 
 test('QR renders a live share URL with a four-module white quiet zone and no remote resources', () => {
   const url = buildShareableUrl({
-    model: 'engine', hidden: ['case'], camera: { pos: [1, 2, 3], target: [0, 0, 0] },
+    model: 'engine', rev: 'r1', hidden: ['case'], camera: { pos: [1, 2, 3], target: [0, 0, 0] },
     animation: { clip: 'cycle', time: 1, playing: true },
-  }, 'https://example.org/view');
+  }, 'https://example.org/view', ['case', 'shaft']);
+  assert.match(url, /hid=b\./);
   const svg = qrSvg(url);
   assert.match(svg, /fill="white".*fill="black"/);
   assert.doesNotMatch(svg, /href|<image/);

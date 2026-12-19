@@ -201,7 +201,14 @@ def c172p_oil_fixture():
         ("Baffle__MS20822-8_8406R_Elbow_Top_Out", "baffles", (-.51, .074, .38), (.03, .02, .02)),
         ("Valvetrain__camshaft_LW18840", "crankcase", (-.31, .114, 0), (.40, .05, .05)),
         ("Cowl__0552173-27_Oil_Access_Door_Assembly", "cowling", (-.4, .3, .1), (.2, .01, .2)),
+        ("engine_oil_filter_53E22144_thermostatic_valve", "accessories", (-.600, .030, .030), (.02, .02, .03)),
+        ("Valvetrain__idler_gear_UL_75072_26T", "crankcase", (-.540, .040, -.040), (.01, .06, .06)),
+        ("Valvetrain__idler_gear_LR_74996_26T", "crankcase", (-.540, -.040, .040), (.01, .06, .06)),
+        ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-.560, .114, 0), (.04, .01, .01)),
     ]
+    for cyl, x, side in ((1, -.180, -1), (2, -.238, 1), (3, -.361, -1), (4, -.419, 1)):
+        entries.append((f"PistonRod_Cyl{cyl}__conrod_bearing_shell_rod", "crankcase", (x, 0, -side * .049), (.02, .05, .05)))
+        entries.append((f"PistonRod_Cyl{cyl}__piston_wrist_pin", "cylinders", (x, 0, -side * .160), (.02, .02, .06)))
     for k, (x, y) in enumerate(((-.150, -.058), (-.210, -.058), (-.208, .063), (-.268, .058),
                                 (-.331, -.058), (-.392, -.061), (-.389, .058), (-.450, .066))):
         entries.append((f"Valvetrain__tappet_body_72877{'' if k == 0 else f'_{k + 1}'}", "crankcase",
@@ -211,6 +218,8 @@ def c172p_oil_fixture():
                         "harness_tubing", (x, -.13, -sign * .24), (.1, .12, .1)))
         for k, dx in ((1, 0.0), (2, .06)):
             entries.append((f"Cylinder_{cyl}__pushrod_{k}", "cylinders", (x + dx, .075, -sign * .226), (.008, .008, .17)))
+            entries.append((f"Cylinder_{cyl}__pushrod_shroud_{k}_68987", "cylinders", (x + dx, .075, -sign * .226),
+                            (.0164, .0164, .15)))
     bake = c172p_flow_fixture(entries)
     f = wsf.fillet_polyline
     lines = {
@@ -218,6 +227,8 @@ def c172p_oil_fixture():
         "oil_cooler_core": f([(-650.0, -385.0, 74.0), (-640.0, -385.0, 30.0), (-630.0, -385.0, -40.0)], 20.0),
         "oil_cooler_return": f([(-630.0, -385.0, -40.0), (-570.0, 90.0, 116.0), (-558.65, 90.0, 116.0)], 20.0),
     }
+    lines["oil_main_bearings"] = [(-82.25, 0.0, 0.0), (-299.6, 0.0, 0.0), (-479.0, 0.0, 0.0)]
+    lines["oil_relief_valve"] = [(-455.0, -108.0, 90.0)]
     for cyl, x, sign in ((1, -133.0, -1), (2, -285.0, 1), (3, -314.0, -1), (4, -466.0, 1)):
         lines[f"oil_drainback_{cyl}"] = f([(x, sign * 319.0, -72.0), (x, sign * 330.0, -90.0),
                                            (x - 80.0, sign * 160.0, -190.0)], 20.0)
@@ -422,11 +433,43 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertEqual(spec["systemId"], "lubrication")
         self.assertTrue(all(n["extras"]["motion_helper"] == "oil-flow" for n in bake.doc["nodes"][before:]))
         labels = [r["label"] for r in flow["routes"]]
-        for label in ("Oil pickup", "Pump to spin-on filter", "Cooler supply hose", "8406R cooler core",
-                      "Cooler return hose", "Left tappet gallery", "Cross-over and right tappet gallery"):
+        # Lycoming 60294-7 Fig. 2-3 order: pump, cooler by-pass valve and cooler, then the filter (the pressure
+        # screen's place), the headers and their relief valve.
+        order = ("Oil pickup", "Pump to cooler by-pass valve", "Cooler supply hose", "8406R cooler core",
+                 "Cooler return hose", "Cooler return through the spin-on filter", "Filter to right oil header",
+                 "Relief valve excess to the sump", "Cross-over and left oil header")
+        self.assertEqual(labels[:len(order)], list(order))
+        for label in ("front", "centre", "rear"):
+            self.assertIn(f"Header to camshaft and {label} main bearing", labels)
+        for cyl in (1, 2, 3, 4):
+            self.assertIn(f"Main bearing to crankpin {cyl}", labels)
+            self.assertIn(f"Splash to piston and pin cyl {cyl}", labels)
+        for label in ("Splash to upper idler gear", "Splash to lower idler gear", "Splash to tachometer drive"):
             self.assertIn(label, labels)
         self.assertEqual(sum(label.startswith("Hollow pushrod") for label in labels), 8)
+        self.assertEqual(sum(label.startswith("Shroud tube return") for label in labels), 8)
         self.assertEqual(sum(label.startswith("Oil drainback") for label in labels), 4)
+        curves = builder._recorded_curves
+        # The filter outlet feeds the header; the relief valve sits off the header and drops to the sump.
+        self.assertLess(math.dist(curves["oil-flow:Cooler return through the spin-on filter"][-1],
+                                  curves["oil-flow:Filter to right oil header"][0]), 1e-9)
+        relief = curves["oil-flow:Relief valve excess to the sump"]
+        self.assertLess(relief[-1][1], relief[0][1] - .2, "the relief valve spills down to the sump")
+        # The centre main feeds crankpins 2 and 3; each splash runs from its crankpin out to the piston pin.
+        mid = wsf.mm_to_gltf((-299.6, 0.0, 0.0))
+        for cyl in (2, 3):
+            self.assertLess(math.dist(curves[f"oil-flow:Main bearing to crankpin {cyl}"][0], mid), 1e-9)
+        splash = curves["oil-flow:Splash to piston and pin cyl 1"]
+        self.assertGreater(abs(splash[-1][2]), abs(splash[0][2]))
+        # The shroud return runs inboard (down the tube), below the pushrod and inside the 14.2 mm bore.
+        rod, back = curves["oil-flow:Hollow pushrod cyl 1 1"], curves["oil-flow:Shroud tube return cyl 1 1"]
+        self.assertGreater(abs(back[0][2]), abs(back[-1][2]))
+        axis = wsf._norm(wsf._sub(rod[-1], rod[0]))
+        def off_axis(p):
+            d = wsf._sub(p, rod[0])
+            return math.dist(d, wsf._scale(axis, wsf._dot(d, axis)))
+        self.assertTrue(all(.004 < off_axis(p) < .0071 for p in back))
+        self.assertTrue(all(b[1] < r[1] for b, r in zip(back, reversed(rod))))
         self.assertTrue(all(wsf.max_turn_deg(c) <= 18 for k, c in builder._recorded_curves.items()
                             if k.startswith("oil-flow:")))
         # The CAD-sampled conduits are used point for point (coaxial with their hoses).
@@ -453,6 +496,14 @@ class TestWebSystemFlows(unittest.TestCase):
         bake, lines = c172p_oil_fixture()
         lines.pop("oil_drainback_3")
         with self.assertRaisesRegex(ValueError, "oil_drainback_3"):
+            wsf.c172p_oil_routes(bake, lines)
+        bake, lines = c172p_oil_fixture()
+        bake.names.pop("engine_oil_filter_53E22144_thermostatic_valve")
+        with self.assertRaisesRegex(ValueError, "53E22144"):
+            wsf.c172p_oil_routes(bake, lines)
+        bake, lines = c172p_oil_fixture()
+        lines.pop("oil_relief_valve")
+        with self.assertRaisesRegex(ValueError, "oil_relief_valve"):
             wsf.c172p_oil_routes(bake, lines)
 
     def test_c172p_fuel_flow_follows_the_hoses_into_the_valves(self):
@@ -783,7 +834,7 @@ class TestWebSystemFlows(unittest.TestCase):
             ("Induction__0552164-4_formed_housing_and_collars", "intake_exhaust", (-0.30, -0.34, 0.0), (0.18, 0.10, 0.16)),
             ("10-5217_updraft_air_body", "intake_exhaust", (-0.32, -0.28, 0.0), (0.10, 0.10, 0.10)),
             ("Valvetrain__camshaft_LW18840", "crankcase", (-0.30, 0.095, 0.0), (0.45, 0.04, 0.04)),
-            ("Valvetrain__camshaft_gear_LW18840_30T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
+            ("Valvetrain__camshaft_gear_LW18840_26T", "crankcase", (-0.52, 0.095, 0.0), (0.02, 0.12, 0.12)),
             ("Crankcase__Crankcase_Left_Half_72081", "crankcase", (-0.30, 0.0, -0.08), (0.50, 0.22, 0.14)),
             ("Crankcase__Crankcase_Right_Half_72082", "crankcase", (-0.30, 0.0, 0.08), (0.50, 0.22, 0.14)),
         ]
