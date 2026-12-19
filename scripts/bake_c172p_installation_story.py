@@ -6,7 +6,8 @@ O-320-D2J with its moving parts, propeller and spinner, cowling, baffles and oil
 filter and exhaust) and bakes three glTF clips:
 
   1. `operating-cycle` (6 s, 720 deg, loops): everything installed and closed; propeller, spinner
-     and crankshaft turn, pistons, rods, valves and camshaft follow the crank, the alternator turns.
+     and crankshaft turn, pistons, rods, valves, camshaft and timing idlers follow the crank, the alternator
+     turns.
   2. `exploded` (the layered teardown, `EXPLODED_DURATION` s), with the engine running at first:
        0  running, cowling closed
        1  cowling opens and moves away (upper up, lower down, firewall aft)
@@ -67,6 +68,7 @@ from scripts.bake_o320_web_release import (  # noqa: E402
     _smoothstep,
 )
 import valvetrain_motion as VM  # noqa: E402
+from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
 
 REST_CRANK_DEG = 30.0          # pose the CAD is built in (standalone engine rest pose)
 OP_DURATION = 6.0
@@ -155,9 +157,10 @@ class Part:
     center_m: tuple[float, float, float]
     moves: list[Move] = field(default_factory=list)
     spin: tuple[float, float, float] | None = None      # bolt unthreading: (turns, t0, t1)
-    kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | static
+    kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | gear | static
     cyl: int = 0
     valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve"
+    gear: str | None = None                                # GEAR_TRAIN key when kind == "gear"
 
 
 def _window(stage: str, a: float, b: float) -> tuple[float, float]:
@@ -233,6 +236,12 @@ def plan_part(p: Part) -> None:
         "c172p_28v_alternator_claw_pole_rotor_envelope",
     ):
         p.kind = "alt"
+    # Timing idlers (and anything else in the gear-train graph not already turned above, such as the oil-pump
+    # drive shaft keyed into the crank gear): turned at the speed the graph gives, about their own shaft (#205).
+    hit = GEAR_TRAIN.match(p.name)
+    if hit is not None and p.kind == "static":
+        p.kind = "gear"
+        p.gear = hit[0].key
 
     # --- exit path by layer
     L = p.layer
@@ -498,6 +507,10 @@ def pose(p: Part, t0, r0, theta: float, d, spin: float):
     if p.kind == "alt":
         q = _q_axis_x(SIGN * 3.0 * theta)
         return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
+    if p.kind == "gear":
+        # Mesh recentred on its shaft (bake()): a pure turn at the gear-train speed keeps every pair in mesh.
+        q = _q_axis_x(GEAR_TRAIN.angle(p.gear, theta))
+        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
     return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), r0
 
 
@@ -653,6 +666,8 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, CAM_PIVOT)
         elif p.kind == "alt":
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, ALT_PIVOT)
+        elif p.kind == "gear":
+            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, pivot_m(p.gear))
 
     def track(p: Part, times: list[float], theta_of, disp_of, spin_of):
         node = nodes[p.old_idx]
@@ -849,7 +864,7 @@ def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> d
         "motions": [
             {"id": "operating-cycle", "label": "Operating mechanism", "loop": True, "loopable": True, "degrees": 720,
              "stages": [{"progress": 0, "label": "Installed and running",
-                         "note": "Two crank revolutions: propeller, spinner and crankshaft turn; pistons, rods, valves, camshaft and alternator follow."}]},
+                         "note": "Two crank revolutions: propeller, spinner and crankshaft turn; pistons, rods, valves, camshaft, timing gears and alternator follow."}]},
             {"id": "exploded", "label": "Exploded overview", "loop": False, "stages": stages(False)},
             {"id": "reassembly", "label": "Reassembly overview", "loop": False, "stages": stages(True)},
         ] + (story or {}).get("system_motions", []),

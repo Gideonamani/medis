@@ -237,6 +237,11 @@ def main() -> int:
         if not path.is_file():
             sys.exit(f"The bake did not write {path}")
 
+    # Every gear of the rear gear train turns in the operating clip, at its graph speed, about its own shaft (#205).
+    unopt = glb.with_suffix(".unopt.glb")
+    run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
+         "--json", str(out / f"{name}.gear-train.json")])
+
     sys.path.insert(0, str(ROOT / "scripts"))
     import release_descriptor as rd
 
