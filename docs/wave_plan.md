@@ -16,6 +16,8 @@ This repository uses **Wave Execution**: independent subassemblies sharing locke
 
 ## Wave Breakdown for Lycoming IO-320-B1A
 
+Codex claimed the [#165](https://github.com/Gideonamani/medis/issues/165) Milestone 1 [source inventory](../engines/lycoming_io320_b1a/research/standalone_inventory.md) on `codex/165-io320-inventory`. The unified build remains open.
+
 ### Wave 0 — Contract Lock, Reusable `accessories/` Scaffold & Side-by-Side IPC QA
 - Lock shared datums in `engines/lycoming_io320_b1a/spec.py` & `interfaces.py`.
 - Upgrade `scripts/qa_verify.py` and `skills/cad-visual-qa/SKILL.md` with Side-by-Side Source-vs-CAD comparison sheet generation.
@@ -78,7 +80,7 @@ The waves above are the original plan. This is what exists today; `docs/STATUS.m
 | 2D front drive (`front_drive.py`) | `starter_ring_gear.py`, `charging_variants.py`, `plane_power_10_1051.py` |
 | 3A fuel injection | `rsa_5ad1.py`, `fuel_distribution.py` |
 | 3B magnetos (S4LN-20/21) | `bendix_s20.py`, `slick_4373.py`: the configurations pin these, not the S4LN units |
-| 3C starter and alternator | Alternator built. **Starter motor not built:** only an illustrative envelope inside `assemblies/pa30_accessories.py`, and `components/starters/electro/mz/MZ-6222` is catalog-only. |
+| 3C starter and alternator | Alternator built. A standalone MZ-6222 builder exists in `accessories/electro_mz_6222/geometry.py`. The PA-30 fit in `assemblies/pa30_accessories.py` still uses a preview envelope. Installed applicability remains open. |
 | 3D fuel pump, governor, baffles | `lw_15473.py`, `governor_vacuum_pump.py`, `oil_filter_bypass.py`, `pa30_exhaust_baffles.py` |
 | Vendor library in `accessories/` | Built under `components/` and the engine's `subassemblies/`; `accessories/` is an unused scaffold |
 | 4 master assemblies | Partly: `assemblies/phase1_core.py` and the PA-30 installation assemblies. No whole-engine release exists. |
