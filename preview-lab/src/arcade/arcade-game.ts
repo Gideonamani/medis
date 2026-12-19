@@ -95,7 +95,8 @@ export function pickTargets(ids: readonly string[], count: number, random: () =>
 
 export interface ArcadeStats {
   rounds: number;
-  best: Partial<Record<ArcadeMode, number>>;
+  /** Keyed by game: `find`, `job`, or `quiz:<bank id>` for a quiz. */
+  best: Partial<Record<string, number>>;
   streakDays: number;
   /** The last day a round was finished, as YYYY-MM-DD in the player's own time. */
   lastDay: string;
@@ -118,7 +119,7 @@ export function currentDayStreak(stats: ArcadeStats, today: string): number {
   return stats.lastDay === today || stats.lastDay === dayBefore(today) ? stats.streakDays : 0;
 }
 
-export function recordRound(stats: ArcadeStats, mode: ArcadeMode, score: number, today: string): ArcadeStats {
+export function recordRound(stats: ArcadeStats, mode: ArcadeMode | `quiz:${string}`, score: number, today: string): ArcadeStats {
   const streak = currentDayStreak(stats, today);
   return {
     rounds: stats.rounds + 1,

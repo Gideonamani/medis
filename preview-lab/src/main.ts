@@ -24,6 +24,8 @@ import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
 import { renderAboutView } from './ui/about-view.ts';
 import { renderArcadeView } from './ui/arcade-view.ts';
 import { ArcadePlay } from './ui/arcade-play.ts';
+import { QuizPlay } from './ui/quiz-play.ts';
+import { findBank } from './quiz/quiz-banks.ts';
 import { applyMotionPreference } from './ui/preferences.ts';
 import { watchInput } from './ui/input-kind.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
@@ -39,13 +41,14 @@ const shellInfo = {
 let activeViewer: ViewerShell | null = null;
 let activeIpcViewer: IpcViewerShell | null = null;
 let activeArcade: ArcadePlay | null = null;
+let activeQuiz: QuizPlay | null = null;
 
 type ParsedRoute =
   | { view: 'library' }
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
-  | { view: 'arcade'; game?: 'find' | 'job' }
+  | { view: 'arcade'; game?: 'find' | 'job'; quiz?: string }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -64,6 +67,9 @@ function parseHashRoute(): ParsedRoute {
   }
   if (segments[0] === 'about') {
     return { view: 'about' };
+  }
+  if (segments[0] === 'arcade' && segments[1] === 'quiz' && segments[2]) {
+    return { view: 'arcade', quiz: decodeURIComponent(segments[2]) };
   }
   if (segments[0] === 'arcade') {
     return { view: 'arcade', game: segments[1] === 'find' || segments[1] === 'job' ? segments[1] : undefined };
@@ -109,6 +115,8 @@ function renderRoute(): void {
   const route = parseHashRoute();
   activeArcade?.dispose();
   activeArcade = null;
+  activeQuiz?.dispose();
+  activeQuiz = null;
 
   // Fast path: switching between IPC figures on the SAME engine reuses the loaded GLB in memory.
   if (route.view === 'ipc') {
@@ -193,6 +201,14 @@ function renderRoute(): void {
       onExit: () => navigateTo('#/arcade'),
     });
     void activeArcade.mount();
+    return;
+  }
+
+  const bank = route.view === 'arcade' ? findBank(route.quiz) : undefined;
+  if (bank) {
+    appRoot.appendChild(mainHost);
+    activeQuiz = new QuizPlay({ host: mainHost, registry, bank, header: wideHeader('arcade') });
+    void activeQuiz.mount();
     return;
   }
 
