@@ -114,7 +114,7 @@ class Lycoming4CylDatums:
     alt_fwd_pad_z: float
     alt_aft_pad_z: float
 
-    # Rear 9-DP timing gear train
+    # Rear 8-DP timing gear train
     crank_gear_teeth: int
     idler_gear_teeth: int
     cam_gear_teeth: int
@@ -281,8 +281,13 @@ def build_lycoming_4cyl_datums(
         (-spec.accessory_mag_center_spacing / 2.0, -13.0, -25.0),
     )
 
-    crank_t, idler_t, cam_t = 15, 29, 30
-    module = 25.4 / 9.0
+    # Rear timing train (issue #230): 13T crank gear, two 26T crankshaft idler gears and a 26T camshaft gear, 8 DP.
+    # documented: Lycoming 60294-7-13 Fig. 2-6 (O-235/O-290 4-cylinder: crank 13, idler 26, cam 26) and Fig. 2-10
+    # (typical 4-cylinder, dual magneto housing: crank 13, idler 26 at 3.250 in PD, cam 26); Fig. 2-7 (typical
+    # 4-cylinder) gives the ratios only: camshaft and the idler-eccentric diaphragm fuel pump 0.50:1, magnetos 1:1.
+    # derived: 8 DP from the 26T idler's 3.250 in pitch diameter (Fig. 2-10).
+    crank_t, idler_t, cam_t = 13, 26, 26
+    module = 25.4 / 8.0
     crank_pd, idler_pd, cam_pd = crank_t * module, idler_t * module, cam_t * module
     cd_crank_idler = 0.5 * (crank_pd + idler_pd)
     cd_cam_idler = 0.5 * (cam_pd + idler_pd)

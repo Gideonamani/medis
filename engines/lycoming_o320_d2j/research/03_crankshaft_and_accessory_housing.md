@@ -28,8 +28,8 @@ Per `PC-O-320-D2J` Fig. 4 (p.7) and `SI-1098Q` Tables 1–2:
 
 | Component | IO-320-B1A (`PC-303`) | O-320-D2J (`PC-O-320-D2J` Fig. 5) | Status |
 |---|---|---|---|
-| Crankshaft Gear | `13S19646` (15T, 9-DP) | `13S19646` + `LW-18639` lockplate | **Identical** (`documented`) |
-| Camshaft (FT) | `LW-18840` (30T, 9-DP) | `LW-18840` (FT) / `15M23452` (RT) | **Identical** (`documented`) |
+| Crankshaft Gear | `13S19646` (13T, 8-DP; 60294-7 Figs. 2-6, 2-10) | `13S19646` + `LW-18639` lockplate | **Identical** (`documented`) |
+| Camshaft (FT) | `LW-18840` (26T, 8-DP; 60294-7 Figs. 2-6, 2-10) | `LW-18840` (FT) / `15M23452` (RT) | **Identical** (`documented`) |
 | Idler Gears | `1× 75072` (fuel-pump eccentric) + `1× 74996` (plain) | **`2× 74996` (both plain!)** + `2× LW-13796` shafts | **Differs**: no fuel-pump drive eccentric (`documented`) |
 | Tachometer Drive | `76121` shaft + `76118` spacer | `76121` shaft + `76118` spacer + `LW-14260` seal | **Identical** (`documented`) |
 

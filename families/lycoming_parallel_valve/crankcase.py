@@ -693,7 +693,7 @@ def _build_rear_accessory_flange_and_dynafocal(
     main_boss = C.cyl_x(x_plat_main, x_rear + 32.0, 92.0, y=0.0, z=0.0)
 
     if side > 0:
-        iy, iz = I.IDLER_GEAR_CENTERS_YZ[0]  # Upper-Left 75072 (+44.12, +43.69)
+        iy, iz = I.IDLER_GEAR_CENTERS_YZ[0]  # Upper-Left 75072 (+43.45, +44.11)
         # 108 deg in (u, z) tilts pad '/' viewed from rear: upper hole closer to Y=0, lower hole outward & clear of crank collar!
         lobe_ang = math.radians(108.0)
         dy_e, dz_e = 24.0 * math.cos(lobe_ang), 24.0 * math.sin(lobe_ang)
@@ -704,7 +704,7 @@ def _build_rear_accessory_flange_and_dynafocal(
         ]
         plug_bosses = [C.cyl_x(x_rear + 6.5, x_rear + 28.0, 24.0, y=+96.6, z=+92.0)]
     else:
-        iy, iz = I.IDLER_GEAR_CENTERS_YZ[1]  # Lower-Right 74996 (-53.77, -31.04)
+        iy, iz = I.IDLER_GEAR_CENTERS_YZ[1]  # Lower-Right 74996 (-53.62, -30.96)
         lobe_ang = math.radians(24.0)
         dy_e, dz_e = 25.0 * math.cos(lobe_ang), 25.0 * math.sin(lobe_ang)
         idler_pieces = [

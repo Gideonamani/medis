@@ -9,7 +9,7 @@ gears turn, about which shaft and how fast. This check proves the graph, the CAD
 
 1. Graph: one gear on the crankshaft, every speed derived from tooth counts (external meshes counter-rotate), the
    camshaft at half crank speed in the crank's direction exactly as `camshaft.cam_rotation_deg` builds the lobes,
-   every meshing pair at its 9-DP pitch-circle centre distance, and every gear turning a whole number of teeth in a
+   every meshing pair at its pitch-circle centre distance, and every gear turning a whole number of teeth in a
    720 deg cycle (the looping clip shows the same teeth at its seam).
 2. Tooth mesh: the CAD gear outlines (the crank gear's own 0.515-pitch face, the 0.47-pitch idler and cam faces)
    built at the rest angle and turned the way the bakes turn them, at every operating keyframe (7.5 deg) and at

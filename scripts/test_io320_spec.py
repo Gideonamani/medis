@@ -57,7 +57,7 @@ def main() -> None:
             actual_rod_len = math.hypot(wrist_y - pin_y, -pin_z)
             assert abs(actual_rod_len - S.conrod_length) < 1e-6
 
-    # 7. Authentic 9-DP Rear Gear Train Mesh Invariants (15T crank -> 29T upper-left idler -> 30T cam, + 29T lower-right idler)
+    # 7. Rear Gear Train Mesh Invariants (8 DP: 13T crank -> 26T upper-left idler -> 26T cam, + 26T lower-right idler)
     assert I.CAM_GEAR_TEETH == 2 * I.CRANK_GEAR_TEETH
     ul_y, ul_z = I.IDLER_GEAR_CENTERS_YZ[0]
     lr_y, lr_z = I.IDLER_GEAR_CENTERS_YZ[1]
