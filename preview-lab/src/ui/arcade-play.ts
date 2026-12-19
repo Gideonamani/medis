@@ -4,6 +4,7 @@
  * never an answer. A double tap hides a part, as in Explore, and on empty space brings the last
  * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
+import { MissingPlay } from './missing-play.ts';
 import * as THREE from 'three';
 import {
   ArcadeRound,
@@ -101,6 +102,7 @@ export class ArcadePlay {
   /** A part being looked at from the results list. */
   private reviewing: string | null = null;
   private recorded = false;
+  private missing?: MissingPlay;
   private disposed = false;
   /** What everything else turns into while an answer is being shown. */
   private readonly ghost = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -136,7 +138,7 @@ export class ArcadePlay {
     window.addEventListener(THEME_EVENT, this.themeHandler);
 
     this.sceneManager = new SceneManager({ container: this.el('.quiz-canvas') });
-    this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
+    if (!this.options.mode.startsWith('missing-')) this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (point) => this.handleTap(point.clientX, point.clientY, point.pointerType === 'touch' ? 14 : 5),
       onDoubleTap: (point) => this.handleDoubleTap(point.clientX, point.clientY),
     }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
@@ -149,6 +151,7 @@ export class ArcadePlay {
     if (this.timer !== null) window.clearInterval(this.timer);
     window.removeEventListener(THEME_EVENT, this.themeHandler);
     this.loader.abortPending();
+    this.missing?.dispose();
     this.disposeGestures?.();
     this.visuals.dispose();
     this.ghost.dispose();
@@ -208,7 +211,15 @@ export class ArcadePlay {
       this.measure(root);
       overlay.classList.add('is-ready');
       this.options.host.querySelector('.quiz-stage')!.setAttribute('data-targets', String(this.targets.size));
-      this.startRound();
+      const mode = this.options.mode;
+      if (mode === 'missing-snap' || mode === 'missing-recall') {
+        this.focused = true;
+        this.resetView();
+        this.missing = new MissingPlay(mode, this.el('.quiz'), this.sceneManager, this.visuals,
+          this.hierarchy, this.targets, this.radius);
+      } else {
+        this.startRound();
+      }
     } catch (error) {
       if (this.disposed) return;
       showLoadError(overlay, { error, repository: this.options.registry.repository, onRetry: () => void this.load() });

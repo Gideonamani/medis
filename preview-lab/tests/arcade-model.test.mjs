@@ -1,3 +1,4 @@
+import { missingParts } from '../src/arcade/missing-parts.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -60,6 +61,7 @@ test(
       for (const child of node.children ?? []) visit(child, names);
     };
     for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
+    for (const part of missingParts) assert.ok(found.has(part.id), `Missing Parts target absent: ${part.id}`);
     const missing = ARCADE_PARTS.filter((part) => !found.has(part.id)).map((part) => part.id);
     assert.deepEqual(missing, [], `no part in ${entry.asset.file} for: ${missing.join(', ')}`);
   }

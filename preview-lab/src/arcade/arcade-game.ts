@@ -1,6 +1,6 @@
 /** The rules of the Arcade games, with no page or 3D code so they can be tested on their own. */
 
-export type ArcadeMode = 'find' | 'job' | 'internals';
+export type ArcadeMode = 'find' | 'job' | 'internals' | import('./missing-parts.ts').MissingMode;
 
 export const ROUND_LENGTH = 10;
 export const QUESTION_SECONDS = 30;
@@ -100,7 +100,7 @@ export function pickTargets(ids: readonly string[], count: number, random: () =>
 
 export interface ArcadeStats {
   rounds: number;
-  /** Keyed by game: `find`, `job`, `internals`, or `quiz:<bank id>` for a quiz. */
+  /** Keyed by Arcade mode or `quiz:<bank id>` for a quiz. */
   best: Partial<Record<string, number>>;
   streakDays: number;
   /** The last day a round was finished, as YYYY-MM-DD in the player's own time. */

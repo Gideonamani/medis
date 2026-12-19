@@ -48,7 +48,7 @@ type ParsedRoute =
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
-  | { view: 'arcade'; game?: 'find' | 'job' | 'internals'; quiz?: string }
+  | { view: 'arcade'; game?: import('./arcade/arcade-game.ts').ArcadeMode; quiz?: string }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -74,7 +74,8 @@ function parseHashRoute(): ParsedRoute {
   if (segments[0] === 'arcade') {
     return {
       view: 'arcade',
-      game: segments[1] === 'find' || segments[1] === 'job' || segments[1] === 'internals'
+      game: segments[1] === 'find' || segments[1] === 'job' || segments[1] === 'internals' ||
+        segments[1] === 'missing-snap' || segments[1] === 'missing-recall'
         ? segments[1]
         : undefined,
     };
