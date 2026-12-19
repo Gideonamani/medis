@@ -5,6 +5,8 @@ Bakes two real glTF animation clips into the reopened 554-solid GLB:
   1. `operating-cycle` (8.0 s, 720° 4-stroke cycle):
        - Crankshaft + 149T starter ring gear: 720° continuous rotation
        - Camshaft + 30T cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
+       - 2x 29T timing idlers: turned against the crank at 15/29 of its speed about their own shafts, and the
+         61174 oil-pump drive shaft with the crank gear (the gear-train graph, gear_train.py, issue #205)
        - 8x valve trains driven by the cam lobes (scripts/valvetrain_motion.py): hydraulic tappets
          slide on their lobes, pushrods follow the tappet sockets, rockers turn on their shafts and
          the valves (with retainers, keepers and rotator caps) open by the rocker travel
@@ -43,6 +45,7 @@ from engines.lycoming_io320_b1a.spec import S as S_B1A
 from engines.lycoming_o320_d2j import interfaces as I_D2J
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 import valvetrain_motion as VM
+from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m
 
 REST_CRANK_DEG = 30.0
 OP_DURATION = 8.0
@@ -655,6 +658,19 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
             op_tracks.append((new_idx, "rotation", op_times, rots))
             continue
 
+        # Timing idlers and the oil-pump drive shaft: the speed and shaft the gear-train graph gives (#205).
+        # (The crankshaft, its gear and the camshaft parts were turned above, so a hit here is not moving yet.)
+        hit = GEAR_TRAIN.match(raw_name)
+        if hit is not None:
+            key = hit[0].key
+            _recenter_node_mesh_to_pivot(doc, binary, old_idx, pivot_m(key))
+            rots = []
+            for cd in crank_degs:
+                q = _q_axis_x(GEAR_TRAIN.angle(key, cd - REST_CRANK_DEG))
+                rots.extend(_to_gltf_r(_qmul(q, r0)))
+            op_tracks.append((new_idx, "rotation", op_times, rots))
+            continue
+
         # Alternator pulley, cooling fan, rotor shaft & claw-pole rotor: pure rotation about alt_pivot
         if low in (
             "c172p_28v_alternator_v_belt_pulley_study",
@@ -907,6 +923,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
             f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
             f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
             f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
+            f"the rear timing gears in mesh (15T crank gear, two 29T idlers, 30T cam gear), "
             f"starter ring gear and alternator drive; "
             f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
             f"reassembly played in reverse from the same clip."
@@ -925,7 +942,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     {
                         "progress": 0,
                         "label": "Four-stroke engine operation",
-                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, starter ring gear and belt-driven alternator.",
+                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (15T crank gear, two 29T idlers, 30T cam gear) in mesh, starter ring gear and belt-driven alternator.",
                     }
                 ],
                 "display": {
