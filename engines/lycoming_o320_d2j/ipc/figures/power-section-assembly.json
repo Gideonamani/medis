@@ -80,15 +80,15 @@
     "StarterRing__74414_support_Type2_prop_flange",
     "StarterRing__72566_149_tooth_visual_ring",
     "Valvetrain__camshaft_LW18840",
-    "Valvetrain__camshaft_gear_LW18840_30T",
+    "Valvetrain__camshaft_gear_LW18840_26T",
     "Valvetrain__cam_gear_bolt_1",
     "Valvetrain__cam_gear_bolt_2",
     "Valvetrain__cam_gear_bolt_3",
     "Valvetrain__cam_gear_bolt_4",
     "Valvetrain__tachometer_drive_shaft_76121",
-    "Valvetrain__idler_gear_UL_75072_29T",
+    "Valvetrain__idler_gear_UL_75072_26T",
     "Valvetrain__idler_bushing_77309_UL_75072",
-    "Valvetrain__idler_gear_LR_74996_29T",
+    "Valvetrain__idler_gear_LR_74996_26T",
     "Valvetrain__idler_bushing_77309_LR_74996",
     "Valvetrain__idler_shaft_LW13796_UL_75072",
     "Valvetrain__idler_shaft_LW13796_LR_74996",
@@ -187,7 +187,7 @@
       0.12,
       0
     ],
-    "Valvetrain__camshaft_gear_LW18840_30T": [
+    "Valvetrain__camshaft_gear_LW18840_26T": [
       -0.045,
       0.12,
       0
@@ -227,7 +227,7 @@
       0.04,
       -0.03
     ],
-    "Valvetrain__idler_gear_UL_75072_29T": [
+    "Valvetrain__idler_gear_UL_75072_26T": [
       -0.12,
       0.04,
       -0.03
@@ -252,7 +252,7 @@
       -0.04,
       0.03
     ],
-    "Valvetrain__idler_gear_LR_74996_29T": [
+    "Valvetrain__idler_gear_LR_74996_26T": [
       -0.12,
       -0.04,
       0.03
@@ -375,14 +375,14 @@
       "itemNumber": 6,
       "figureCallout": "Fig. 5-8",
       "partNumber": "LW-18840",
-      "nomenclature": "CAMSHAFT ASSEMBLY (with 30T gear & bolts)",
+      "nomenclature": "CAMSHAFT ASSEMBLY (with 26T gear & bolts)",
       "indent": 0,
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "explodeSeparated": true,
       "glbNodeIds": [
         "Valvetrain__camshaft_LW18840",
-        "Valvetrain__camshaft_gear_LW18840_30T",
+        "Valvetrain__camshaft_gear_LW18840_26T",
         "Valvetrain__cam_gear_bolt_1",
         "Valvetrain__cam_gear_bolt_2",
         "Valvetrain__cam_gear_bolt_3",
@@ -404,18 +404,18 @@
       "qtyPerAssy": 2,
       "modeledOccurrences": 2,
       "glbNodeIds": [
-        "Valvetrain__idler_gear_UL_75072_29T",
+        "Valvetrain__idler_gear_UL_75072_26T",
         "Valvetrain__idler_bushing_77309_UL_75072",
         "Valvetrain__idler_shaft_LW13796_UL_75072",
         "Valvetrain__idler_stud_nut_STD2168_UL_75072",
         "Valvetrain__idler_shaft_bolt_LW31H_UL_75072_2",
-        "Valvetrain__idler_gear_LR_74996_29T",
+        "Valvetrain__idler_gear_LR_74996_26T",
         "Valvetrain__idler_bushing_77309_LR_74996",
         "Valvetrain__idler_shaft_LW13796_LR_74996",
         "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1",
         "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2"
       ],
-      "calloutAnchorNodeId": "Valvetrain__idler_gear_LR_74996_29T",
+      "calloutAnchorNodeId": "Valvetrain__idler_gear_LR_74996_26T",
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"

@@ -111,7 +111,7 @@ BASELINE: dict[str, Claim] = {
         "camshaft_z",
         4.500,
         M,
-        "Calibrated from kitplanes_case_split.jpg & airparts_1946_04/08 (114.14 mm = 4.494 in; matches 9-DP 15T/29T/30T gear train)",
+        "Calibrated from kitplanes_case_split.jpg & airparts_1946_04/08 (114.14 mm = 4.494 in; fits the 8-DP 13T/26T/26T gear train)",
     ),
     "camshaft_journal_dia": in_claim(
         "camshaft_journal_dia", 1.375 - 0.003, DRV,

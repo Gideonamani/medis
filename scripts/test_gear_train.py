@@ -49,9 +49,9 @@ class LycomingGearTrainTest(unittest.TestCase):
             self.assertTrue(g.evidence, g.key)
         # Every part the bakes look for resolves to exactly one gear.
         names = {
-            "Valvetrain__idler_gear_UL_75072_29T": ("idler_ul", False),
+            "Valvetrain__idler_gear_UL_75072_26T": ("idler_ul", False),
             "Valvetrain__idler_bushing_77309_LR_74996": ("idler_lr", True),
-            "Valvetrain__camshaft_gear_LW18840_30T": ("cam", False),
+            "Valvetrain__camshaft_gear_LW18840_26T": ("cam", False),
             "Valvetrain__cam_gear_bolt_3": ("cam", True),
             "Crankshaft__rear_timing_gear_13S19646": ("crank", False),
             "AccHousing__61174_Oil_pump_drive_shaft": ("crank", True),

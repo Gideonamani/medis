@@ -4,12 +4,13 @@ The single source for which gears the web bakes turn, about which axis, and how 
 counts come from the same interfaces the CAD builds the gears from (`camshaft.py`, `crankshaft.py`), so the
 animation pivots each gear on the axis its solid is built around.
 
-    15T crank gear 13S19646 (on the crankshaft)
-      -> 29T upper-left idler 75072 (with the fuel-pump eccentric) -> 30T cam gear LW-18840
-      -> 29T lower-right idler 74996
+    13T crank gear 13S19646 (on the crankshaft)
+      -> 26T upper-left idler 75072 (with the fuel-pump eccentric) -> 26T cam gear LW-18840
+      -> 26T lower-right idler 74996
 
-Speeds follow from the graph (`core.gear_train`): idlers -15/29 of crank speed against the crank, camshaft 1/2
-crank speed with the crank, which is what `camshaft.cam_rotation_deg` builds the lobes with.
+Speeds follow from the graph (`core.gear_train`): idlers 1/2 crank speed against the crank, camshaft 1/2 crank speed
+with the crank, which is what `camshaft.cam_rotation_deg` builds the lobes with. Tooth counts: Lycoming 60294-7
+Figs. 2-6 and 2-10 (issue #230).
 
 Not in the graph because the models have no solids for them: the magneto drive gears and the oil-pump gears inside
 the 78528 pump body. The 61174 oil-pump drive shaft is modelled; it is keyed into the crank gear's slotted hub
@@ -33,23 +34,23 @@ GEAR_TRAIN = GearTrain(
         Gear(
             "crank", ("rear_timing_gear_13s19646",), (0.0, 0.0), I.CRANK_GEAR_TEETH, None,
             riders=("rear_gear_lockplate_lw18639", "rear_gear_bolt_std2246", "61174_oil_pump_drive_shaft"),
-            evidence="documented: 13S19646 15T 9-DP, Lycoming SB-475C Fig. 5",
+            evidence="documented: 13T, Lycoming 60294-7-13 Figs. 2-6 and 2-10",
         ),
         Gear(
             "idler_ul", ("idler_gear_ul_75072",), IDLER_UL_YZ, I.IDLER_GEAR_TEETH, "crank",
             riders=("idler_bushing_77309_ul_75072",),
-            evidence="reconstructed: 29T fits the 9-DP centre distances to crank and cam (research/05 sec. 2); "
-                     "no published tooth count",
+            evidence="documented: 26T (3.250 in PD), Lycoming 60294-7-13 Figs. 2-6 and 2-10; the eccentric's "
+                     "0.50:1 fuel-pump drive, Fig. 2-7",
         ),
         Gear(
             "idler_lr", ("idler_gear_lr_74996",), IDLER_LR_YZ, I.IDLER_GEAR_TEETH, "crank",
             riders=("idler_bushing_77309_lr_74996",),
-            evidence="reconstructed: same 29T idler as 75072 (research/05 sec. 2); no published tooth count",
+            evidence="documented: 26T (3.250 in PD), Lycoming 60294-7-13 Figs. 2-6 and 2-10",
         ),
         Gear(
             "cam", ("camshaft_gear_lw18840",), CAM_CENTER_YZ, I.CAM_GEAR_TEETH, "idler_ul",
             riders=("cam_gear_bolt_", "tachometer_drive_shaft_76121"),
-            evidence="derived: 2 x the 15T crank gear for the 2:1 cam drive, Lycoming 60294-7 Fig. 2-7",
+            evidence="documented: 26T, 0.50:1, Lycoming 60294-7-13 Figs. 2-6, 2-7 and 2-10",
         ),
     ),
 )

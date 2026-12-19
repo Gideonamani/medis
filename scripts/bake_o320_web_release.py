@@ -4,8 +4,8 @@
 Bakes two real glTF animation clips into the reopened 554-solid GLB:
   1. `operating-cycle` (8.0 s, 720° 4-stroke cycle):
        - Crankshaft + 149T starter ring gear: 720° continuous rotation
-       - Camshaft + 30T cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
-       - 2x 29T timing idlers: turned against the crank at 15/29 of its speed about their own shafts, and the
+       - Camshaft + cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
+       - 2x timing idlers: turned against the crank at the gear-train ratio about their own shafts, and the
          61174 oil-pump drive shaft with the crank gear (the gear-train graph, gear_train.py, issue #205)
        - 8x valve trains driven by the cam lobes (scripts/valvetrain_motion.py): hydraulic tappets
          slide on their lobes, pushrods follow the tappet sockets, rockers turn on their shafts and
@@ -644,7 +644,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
                 op_tracks.append((new_idx, "rotation", op_times, rots))
             continue
 
-        # Camshaft, 30T Cam Gear, gear bolts & tach shaft: half-speed rotation about cam_pivot, in the crank's
+        # Camshaft, Cam Gear, gear bolts & tach shaft: half-speed rotation about cam_pivot, in the crank's
         # direction (crank -> idler -> cam gear), as camshaft.cam_rotation_deg builds the lobes.
         if low.startswith("valvetrain__") and any(
             k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")
@@ -923,7 +923,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
             f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
             f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
             f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
-            f"the rear timing gears in mesh (15T crank gear, two 29T idlers, 30T cam gear), "
+            f"the rear timing gears in mesh ({I_B1A.CRANK_GEAR_TEETH}T crank gear, two {I_B1A.IDLER_GEAR_TEETH}T idlers, "
+            f"{I_B1A.CAM_GEAR_TEETH}T cam gear), "
             f"starter ring gear and alternator drive; "
             f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
             f"reassembly played in reverse from the same clip."
@@ -942,7 +943,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     {
                         "progress": 0,
                         "label": "Four-stroke engine operation",
-                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (15T crank gear, two 29T idlers, 30T cam gear) in mesh, starter ring gear and belt-driven alternator.",
+                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (13T crank gear, two 26T idlers, 26T cam gear) in mesh, starter ring gear and belt-driven alternator.",
                     }
                 ],
                 "display": {

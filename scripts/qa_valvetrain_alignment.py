@@ -8,7 +8,7 @@ Checks on the built geometry (small probes, no large-slab booleans):
   2. Every cam journal sits inside the case cam bore with metal around it (bulkhead present).
   3. The crankpin really is where piston_rod.py puts each rod (probe on the built crankshaft) at
      8 crank angles -> catches any crank-rotation sign mismatch.
-  4. The 9-DP gear outlines (crank 15T / idlers 29T / cam 30T) have zero overlap at 8 angles,
+  4. The 8-DP gear outlines (crank 13T / idlers 26T / cam 26T) have zero overlap at 8 angles,
      and the cam turns at half crank speed in the crank's direction.
 """
 

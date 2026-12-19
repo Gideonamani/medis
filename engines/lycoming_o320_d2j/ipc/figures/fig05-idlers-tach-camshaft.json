@@ -7,7 +7,7 @@
   "viewType": "individual",
   "title": "Figure 5 — Crankshaft Idler Gears, Tachometer Drive and Camshaft",
   "subtitle": "ATA 72-20 (pp. 8–9) · 6/9 Modeled (17 GLB Solids)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 5 (Crankshaft Idler Gears, Tachometer Drive and Camshaft, pp. 8–9). Models the LW-18840 camshaft with 30T gear & bolts, both 29T idler gears & bushings, idler shafts, drilled bolts, slotted shear nut, and tachometer drive shaft.",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 5 (Crankshaft Idler Gears, Tachometer Drive and Camshaft, pp. 8–9). Models the LW-18840 camshaft with 26T gear & bolts, both 26T idler gears & bushings, idler shafts, drilled bolts, slotted shear nut, and tachometer drive shaft.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 5 (pp. 8–9).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -49,9 +49,9 @@
   },
   "defaultExplode": 0.85,
   "visibleParts": [
-    "Valvetrain__idler_gear_UL_75072_29T",
+    "Valvetrain__idler_gear_UL_75072_26T",
     "Valvetrain__idler_bushing_77309_UL_75072",
-    "Valvetrain__idler_gear_LR_74996_29T",
+    "Valvetrain__idler_gear_LR_74996_26T",
     "Valvetrain__idler_bushing_77309_LR_74996",
     "Valvetrain__tachometer_drive_shaft_76121",
     "Valvetrain__idler_shaft_LW13796_UL_75072",
@@ -61,7 +61,7 @@
     "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2",
     "Valvetrain__idler_stud_nut_STD2168_UL_75072",
     "Valvetrain__camshaft_LW18840",
-    "Valvetrain__camshaft_gear_LW18840_30T",
+    "Valvetrain__camshaft_gear_LW18840_26T",
     "Valvetrain__cam_gear_bolt_1",
     "Valvetrain__cam_gear_bolt_2",
     "Valvetrain__cam_gear_bolt_3",
@@ -77,7 +77,7 @@
       0.035,
       0
     ],
-    "Valvetrain__camshaft_gear_LW18840_30T": [
+    "Valvetrain__camshaft_gear_LW18840_26T": [
       -0.045,
       0.035,
       0
@@ -112,7 +112,7 @@
       0.02,
       -0.025
     ],
-    "Valvetrain__idler_gear_UL_75072_29T": [
+    "Valvetrain__idler_gear_UL_75072_26T": [
       -0.085,
       0.02,
       -0.025
@@ -137,7 +137,7 @@
       -0.025,
       0.025
     ],
-    "Valvetrain__idler_gear_LR_74996_29T": [
+    "Valvetrain__idler_gear_LR_74996_26T": [
       -0.085,
       -0.025,
       0.025
@@ -169,16 +169,16 @@
       "qtyPerAssy": 2,
       "modeledOccurrences": 2,
       "glbNodeIds": [
-        "Valvetrain__idler_gear_UL_75072_29T",
+        "Valvetrain__idler_gear_UL_75072_26T",
         "Valvetrain__idler_bushing_77309_UL_75072",
-        "Valvetrain__idler_gear_LR_74996_29T",
+        "Valvetrain__idler_gear_LR_74996_26T",
         "Valvetrain__idler_bushing_77309_LR_74996"
       ],
-      "calloutAnchorNodeId": "Valvetrain__idler_gear_LR_74996_29T",
+      "calloutAnchorNodeId": "Valvetrain__idler_gear_LR_74996_26T",
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Two 29T idler gear assemblies (upper-left & lower-right) with pressed 77309 bronze bushings."
+      "notes": "Two 26T idler gear assemblies (upper-left & lower-right) with pressed 77309 bronze bushings."
     },
     {
       "id": "fig5-2",
@@ -287,7 +287,7 @@
       "explodeSeparated": true,
       "glbNodeIds": [
         "Valvetrain__camshaft_LW18840",
-        "Valvetrain__camshaft_gear_LW18840_30T",
+        "Valvetrain__camshaft_gear_LW18840_26T",
         "Valvetrain__cam_gear_bolt_1",
         "Valvetrain__cam_gear_bolt_2",
         "Valvetrain__cam_gear_bolt_3",
@@ -297,7 +297,7 @@
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Flat-tappet camshaft LW-18840 modeled with separate 30T gear and 4 retaining bolts exploded aft for visual clarity (roller-tappet 15M23452 is alternate)."
+      "notes": "Flat-tappet camshaft LW-18840 modeled with separate 26T gear and 4 retaining bolts exploded aft for visual clarity (roller-tappet 15M23452 is alternate)."
     },
     {
       "id": "fig5-9",
