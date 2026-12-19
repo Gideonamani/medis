@@ -1856,5 +1856,37 @@
       }
     ],
     "note": "Preview Lab bake of main b8f0919 (PR #233; accessory gears 13T/26T/26T from PRs #228 and #231). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261219_d075b27": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "d075b27af26a1c470317ea5a55f42aa64a942419",
+    "bake_pr": 242,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-d075b27.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-d075b27.glb.gz",
+        "file_id": "1-72ycaCUmRRqPSVYxVNR1u3eDl8wJt0k",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 12237364,
+        "sha256": "4f9a08dd8ba8f5e81317f8114dc7dd5253f32fc9aa1639d84c64ff4d0e412db8",
+        "decoded_bytes": 23515024,
+        "decoded_sha256": "77347d542efd6ea2babc6a0182334286672b5410d4c73fe53d34928c62460e52"
+      },
+      {
+        "path": "c172p-17274010-installation-story-d075b27-contract.json",
+        "file_id": "15lTI79kBe0lajk84zxGnRh6ntFjqB9Gh",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 1786659,
+        "sha256": "b5ad7d9d1d226dbc3da789a650c619a72f389e21a2776209c7668d60c5602a83"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-d075b27.png",
+        "file_id": "1_Nm1xJ9bwgtnbl-_fPeLl3mlG7reoRhb",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100916,
+        "sha256": "6f8ed934a093a87bd98694ca9cfe3449a3df67d17e49e80601826f37d6172c29"
+      }
+    ],
+    "note": "Preview Lab bake of main d075b27 (PR #242; oil flow after Lycoming 60294-7 Fig. 2-3 from PR #234). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
   }
 }
