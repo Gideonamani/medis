@@ -449,6 +449,8 @@
         "engines/lycoming_o320_d2j/engine.py",
         "engines/lycoming_o320_d2j/harness_routes.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/18_oil_flow_fig2-3_reflection.md",
+        "scripts/web_system_flows.py",
         "skills/engine-component-research/SKILL.md"
       ]
     },
