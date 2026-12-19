@@ -40,7 +40,8 @@ class TestOilFlowCenterlines(unittest.TestCase):
         from engines.lycoming_o320_d2j import ports as D2J
 
         self.assertEqual(set(self.lines), {"oil_cooler_supply", "oil_cooler_core", "oil_cooler_return",
-                                           *(f"oil_drainback_{n}" for n in range(1, 5))})
+                                           *(f"oil_drainback_{n}" for n in range(1, 5)),
+                                           "oil_main_bearings", "oil_relief_valve"})
         supply, ret = self.lines["oil_cooler_supply"], self.lines["oil_cooler_return"]
         self.assertLess(math.dist(supply[0], D2J.oil_cooler_land("Supply").frame.origin), 1e-3)
         self.assertLess(math.dist(supply[-1], CP.cooler_hose_end("Supply")), 1e-3)
@@ -52,6 +53,15 @@ class TestOilFlowCenterlines(unittest.TestCase):
         for n in range(1, 5):
             drain = self.lines[f"oil_drainback_{n}"]
             self.assertGreater(drain[0][2], drain[-1][2], f"drain {n} runs downhill, head to sump")
+
+    def test_fixed_points_come_from_the_engine_datums(self):
+        from engines.lycoming_o320_d2j import interfaces as I
+
+        mains = self.lines["oil_main_bearings"]
+        self.assertEqual([p[0] for p in mains], [I.X_FRONT_MAIN_CENTER, I.X_CENTER_MAIN_CENTER, I.X_REAR_MAIN_CENTER])
+        self.assertTrue(all(p[1] == 0.0 and p[2] == 0.0 for p in mains), "on the crankshaft axis")
+        self.assertEqual(self.lines["oil_relief_valve"], [tuple(I.OIL_RELIEF_BOSS_XYZ)])
+        self.assertLess(self.lines["oil_relief_valve"][0][1], 0.0, "the relief valve is in the right half")
 
     def test_smooth_and_coaxial_with_the_swept_paths(self):
         from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import drain_tube_path
