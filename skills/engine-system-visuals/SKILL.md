@@ -91,6 +91,7 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - `smooth_wire` sizes Bézier handles from the shorter neighboring leg. A short leg near a sharp change in direction can crease the tube. Adjust the lead-out length or corridor and rerun the bend and clearance checks.
    - Bundled leads keep their order through every clamp: the lead that peels off first rides on the side it peels to. Where two leads must cross, separate them vertically and keep one ahead of the other all the way across.
    - Where the installation uses a rigid elbow, banjo, or tee, model the fitting and connect the flexible line coaxially. Check the flexible segment against its bend limit.
+   - A cue for air or fluid inside a passage that is not modelled as its own part (the gap between a muffler barrel and its shroud) takes its axis and radii from the datums of the parts that bound it, never from the parts' mesh bounding boxes (collars and spigots inflate those), and its ribbon and chevron fit the half-gap. The C172P wrap around the muffler was first centred on the shroud's bounding box and put 64 of 832 stream vertices inside the barrel; `c172p_exhaust.muffler_shroud_annulus()` and `test_c172p_flow_centerlines.py` now pin it.
 5. **Hardware Adherence**:
    - Verify that for every pipe-hosted flow curve (induction runners, fuel lines, ignition leads, oil drainbacks, exhaust stacks), the maximum point-to-centerline deviation between the flow ribbon and its host CAD `Route.path` is **`< 0.5 mm`** (coaxial).
 6. **Twist-Free Ribbon Sweep — No Frenet / Reference-Axis Frame Flips (Mandatory)**:
@@ -114,6 +115,7 @@ Run automated geometric checks on every generated flow curve **before** baking t
    - `node tools/web-export/inspect_motion.mjs <model.glb>` confirms real motion on every clip and satisfies `releases/completeness.json`.
 3. **Mandatory Reopened-GLB Visual Inspection**:
    - Render every system clip from the **reopened final `.glb`** in WebGL with `4212PistonEngine`'s X-Ray ghosting and `motion_helper` rules — including close-up views of cylinder ports, harness clamps, and fuel/oil junctions — and visually verify smooth curves, exact hardware tracking, and zero unnatural crossings before release.
+   - `python scripts/render_flow_review.py --glb <unoptimized.glb> --clip <clip> --out <dir>` renders a clip in Blender (Cycles, headless; `pip install bpy numpy pillow`) with the viewer's ghost, helper-colour and ribbon-streak rules, from a GLB baked with `--no-optimize`. `--focus`, `--context-radius` and `--reveal-opacity` frame a junction, `<clip>_report.json` lists each helper's effective colour and alpha (`baseColorFactor` times `COLOR_0`), and `--clearance "<helper prefix>:<part id>"` measures the nearest distance and the vertices inside a part, so "does not pierce the barrel" is measured on the baked file.
 
 
 ## Stage 6 — Editorial visual explanation (Phase 4)

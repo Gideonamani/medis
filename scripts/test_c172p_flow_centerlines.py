@@ -185,5 +185,67 @@ class TestExhaustFlowCenterlines(unittest.TestCase):
             self.assertLess(worst, 0.5, f"riser {n} gas strays {worst:.2f} mm from its tube")
 
 
+@unittest.skipUnless(HAS_CAD, "requires the CAD toolchain")
+class TestEnvironmentalWrapCenterlines(unittest.TestCase):
+    """The cabin-heat air inside the muffler shroud runs in the gap around the barrel, touching neither wall."""
+
+    @classmethod
+    def setUpClass(cls):
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
+        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_flow_centerlines as M
+
+        cls.X = X
+        cls.step_deg = M.WRAP_STEP_DEG
+        cls.lines = M.environmental_flow_centerlines()
+        cls.gap = X.muffler_shroud_annulus()
+
+    def _radius_about_axis(self, p):
+        return math.hypot(p[0] - self.gap["x"], p[2] - self.gap["z"])
+
+    def test_keys_and_ends_at_the_shroud_collars(self):
+        X = self.X
+        self.assertTrue({"muffler_wrap_direct", "muffler_wrap_coil"} <= set(self.lines))
+        for key in ("muffler_wrap_direct", "muffler_wrap_coil"):
+            line = self.lines[key]
+            self.assertAlmostEqual(line[0][1], X.FRESH_INLET_Y, places=6, msg=f"{key} starts under the fresh-air collar")
+            self.assertAlmostEqual(line[-1][1], X.HOT_OUTLET_Y, places=6, msg=f"{key} ends under the hot-air collar")
+            for end, phi_deg in ((line[0], X.FRESH_INLET_PHI_DEG), (line[-1], X.HOT_OUTLET_PHI_DEG)):
+                phi = math.atan2(end[2] - self.gap["z"], end[0] - self.gap["x"])
+                diff = (phi - math.radians(phi_deg) + math.pi) % math.tau - math.pi
+                self.assertLess(abs(diff), 1e-6, f"{key} end sits on its collar's radial line")
+
+    def test_stays_in_the_middle_of_the_gap_and_is_smooth(self):
+        from web_system_flows import max_turn_deg
+
+        self.assertGreater(self.gap["r_shroud"], self.gap["r_barrel"])
+        for key in ("muffler_wrap_direct", "muffler_wrap_coil"):
+            line = self.lines[key]
+            self.assertLessEqual(max_turn_deg(line), 18.0, key)
+            for p in line:
+                self.assertAlmostEqual(self._radius_about_axis(p), self.gap["r_mid"], places=6, msg=key)
+        # The long way round really goes round: more than half a turn about the axis, the short way under 90 degrees.
+        def sweep(line):
+            angles = [math.atan2(p[2] - self.gap["z"], p[0] - self.gap["x"]) for p in line]
+            total = 0.0
+            for a, b in zip(angles, angles[1:]):
+                total += (b - a + math.pi) % math.tau - math.pi
+            return abs(math.degrees(total))
+        self.assertLess(sweep(self.lines["muffler_wrap_direct"]), 90.0)
+        self.assertGreater(sweep(self.lines["muffler_wrap_coil"]), 270.0)
+
+    def test_flow_cue_fits_inside_the_gap(self):
+        import web_system_flows as wsf
+
+        half_gap = 0.5 * (self.gap["r_shroud"] - self.gap["r_barrel"])
+        self.assertAlmostEqual(wsf.MUFFLER_WRAP_HALF_GAP * 1000.0, half_gap, places=6)
+        ribbon = wsf.MUFFLER_WRAP_RIBBON_R * 1000.0
+        chevron = 0.62 * wsf.MUFFLER_WRAP_CHEVRON * 1000.0  # the widest ring of the pulse dart
+        self.assertLess(ribbon, half_gap)
+        self.assertLess(chevron, half_gap, "the chevron's widest ring fits the half-gap")
+        # The flat sag between two samples pulls a chord inside the circle by this much.
+        sag = self.gap["r_mid"] * (1.0 - math.cos(math.radians(self.step_deg / 2.0)))
+        self.assertLess(max(ribbon, chevron) + sag, half_gap)
+
+
 if __name__ == "__main__":
     unittest.main()
