@@ -1683,6 +1683,40 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
+    },
+    {
+      "id": "champion-av6-r",
+      "doc_no": "AV6-R",
+      "title": "Reciprocating Engines",
+      "publisher": "Champion Aerospace",
+      "kind": "product-brochure",
+      "edition": "August 2014",
+      "applicability": "CH48000 family, PDF pages 20–21",
+      "purpose": "Identify CH48110-1 and CH48111-1 and the centre support construction for the #105 cutaway. No internal measurements inferred.",
+      "supports": [
+        "lycoming_o320_d2j",
+        "lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.championaerospace.com/products/oil-filters",
+        "download_url": "https://www.championaerospace.com/wp-content/uploads/2015/06/AV6-R-Aug20141.pdf",
+        "retrieved": "2026-12-20",
+        "provenance": "Champion Aerospace"
+      },
+      "file": {
+        "name": "AV6-R-Aug20141.pdf",
+        "bytes": 2129154,
+        "pages": 28,
+        "sha256": "4524f5def7165b5d75e71f78c969ce7ab9921a4336f55ce275c768909c4971de"
+      },
+      "drive": {
+        "id": "1uUNxRDvTONafxtqMTLjrW9Tnv-0G6cFc",
+        "path": "MEDIS/Reference/Accessory makers/AV6-R-Aug20141.pdf"
+      },
+      "integrity_check": "2026-12-20 SHA-256 computed before Drive upload, PDF pages 20 and 21 inspected.",
+      "cited_by": [
+        "accessories/champion_oil_filter/README.md"
+      ]
     }
   ]
 }
