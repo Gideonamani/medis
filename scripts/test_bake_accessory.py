@@ -101,10 +101,9 @@ class Registry(unittest.TestCase):
                                  "complete": True}}
 
     def test_first_bake_adds_the_card(self):
-        # Start from the registry without the accessories, as before their first bake.
         registry = json.loads(json.dumps(REGISTRY))
         registry["models"] = [m for m in registry["models"] if m["id"] not in ba.ACCESSORIES]
-        before = len(registry["models"])
+        base_count = len(registry["models"])
         for model_id in ba.ACCESSORIES:
             registry = upd.apply_bake(registry, self.result(model_id), "https://example.invalid/r")
         added = {m["id"]: m for m in registry["models"]}
@@ -113,7 +112,7 @@ class Registry(unittest.TestCase):
             self.assertEqual(entry["category"], "Accessory Component")
             self.assertTrue(entry["asset"]["releaseUrl"].endswith(".glb.gz"))
             self.assertEqual(entry["completeness"]["complete"], True)
-        self.assertEqual(len(registry["models"]), before + len(ba.ACCESSORIES))
+        self.assertEqual(len(registry["models"]), base_count + len(ba.ACCESSORIES))
 
     def test_an_unknown_model_still_needs_a_card(self):
         with self.assertRaises(KeyError):
