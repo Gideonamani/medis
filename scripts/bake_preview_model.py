@@ -17,7 +17,8 @@ registry keeps pointing at the old files until the pull request that updates it 
 The bake refuses a dirty working tree (the files must come from one commit) unless
 --allow-dirty is given, and fails when a model that was complete in the registry would lose a
 clip. Only the models in BAKERS can be baked here; `scripts/preview_freshness.py` reports the
-others as having no automated bake.
+others as having no automated bake. The standalone accessories come from `scripts/bake_accessory.py`; an
+accessory not yet in the registry gets its library card from there on its first bake.
 """
 
 from __future__ import annotations
@@ -37,6 +38,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 PY = sys.executable
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from bake_accessory import ACCESSORIES  # noqa: E402  (standard library only at import)
 
 
 @dataclass(frozen=True)
@@ -77,6 +81,8 @@ BAKERS: dict[str, Baker] = {
             ("scripts/bake_io320_web_release.py",
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py"),
         ),
+        # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
+        *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
 }
 
@@ -213,21 +219,33 @@ def bake_airborne(baker, name, out, engine_cache):
     return bake_study(baker, name, out, engine_cache)
 
 
+def bake_accessory(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    from bake_accessory import bake
+
+    return bake(ACCESSORIES[baker.model_id], name, out)
+
+
 BAKE_FUNCS = {
     "airborne-211cc": bake_airborne,
     "lycoming-o320-d2j": bake_d2j,
     "c172p-o320-d2j-installation": bake_c172p,
     "lycoming-io320-b1a": bake_io320,
+    **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 
 
 def view_of(model_id: str) -> dict:
+    """The model's registry entry; an accessory baked for the first time uses the card it will get."""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     entry = next((m for m in registry["models"] if m["id"] == model_id), None)
     if entry is None and model_id == "airborne-211cc":
         return {"completeness": {"complete": True}}
+    if entry is None and model_id in ACCESSORIES:
+        from bake_accessory import registry_entry
+
+        return registry_entry(ACCESSORIES[model_id])
     if entry is None:
-        raise KeyError(model_id)
+        raise KeyError(f"{model_id} is not in the registry")
     return entry
 
 
@@ -294,10 +312,11 @@ def main() -> int:
             sys.exit(f"The bake did not write {path}")
 
     # Every gear of the rear gear train turns in the operating clip, at its graph speed, about its own shaft (#205).
+    # An accessory has no engine gear train; its bake samples its own exploded path instead.
     unopt = glb.with_suffix(".unopt.glb")
-    if args.model != "airborne-211cc":
+    if args.model != "airborne-211cc" and args.model not in ACCESSORIES:
         run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
-         "--json", str(out / f"{name}.gear-train.json")])
+             "--json", str(out / f"{name}.gear-train.json")])
 
     sys.path.insert(0, str(ROOT / "scripts"))
     import release_descriptor as rd
