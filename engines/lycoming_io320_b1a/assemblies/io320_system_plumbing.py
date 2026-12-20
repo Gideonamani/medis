@@ -358,9 +358,10 @@ def _build_clamped_ignition_harness(parts, centerlines):
     for number, station in I.CYLINDERS.items():
         for side in (-1, 1):
             term, axis = connector(station, cylinder_assembly.spark_connector(side))
-            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 20.0)
+            # 5/8"-24 B-nut hex across flats = 3/4 in (19.05 mm) -> circumradius 11.00 mm (L-1318H DOC).
+            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 19.6)
             bnut_hex = bd.extrude(
-                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(12.0, 6),
+                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(19.05 / math.sqrt(3), 6),
                 amount=9.0,
             )
             bore = C.cyl_along(term - axis * 13.0, term + axis * 5.0, 17.4)
