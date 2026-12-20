@@ -49,10 +49,10 @@ class IO320MotionBakeTests(unittest.TestCase):
             "Accessories__Airborne_211CC_vacuum_pump_rear": "vacuum",
             "Accessories__Delco_1101915_v_belt_pulley": "generator",
             "Accessories__breather_draft_elbow": "acc_housing",
+            "Plumbing__Induction_runner_cyl_1": "intake_r",
             "Plumbing__Induction_runner_cyl_2": "intake_l",
             "Plumbing__Oil_drainback_cyl_1": "drain_r",
             "Plumbing__Fuel_injector_line_cyl_4": "fuel_lines",
-            "Plumbing__PA30_23883_airbox_shell": "fuel_servo",
             "Plumbing__Harness_bnut_cyl_1_upper": "harness",
             "Plumbing__Ignition_lead_cyl_2_lower": "harness",
         }

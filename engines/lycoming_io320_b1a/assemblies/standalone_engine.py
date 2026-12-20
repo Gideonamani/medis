@@ -27,7 +27,11 @@ import build123d as bd
 from cad import model
 
 from engines.lycoming_io320_b1a import interfaces as I_B1A
-from engines.lycoming_io320_b1a.assemblies import io320_system_plumbing, pa30_accessories
+from engines.lycoming_io320_b1a.assemblies import (
+    io320_system_plumbing,
+    pa30_accessories,
+    pa30_routes,
+)
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.subassemblies import (
     crankcase,
@@ -125,15 +129,14 @@ def group_accessories() -> list[bd.Shape]:
 
 
 def group_plumbing() -> list[bd.Shape]:
-    """Intake runners, fuel lines/nozzles, clamped ignition harness, and oil drainback tubes."""
+    """Engine-mounted intake runners, fuel lines/nozzles, clamped ignition harness, and oil drainback tubes."""
     P = io320_system_plumbing
     parts: list[P.PlumbingPart] = []
     centerlines: dict[str, list[tuple[float, float, float]]] = {}
-    P._build_intake_system(parts, centerlines)
     P._build_fuel_plumbing(parts, centerlines)
     P._build_clamped_ignition_harness(parts, centerlines)
     P._build_oil_drainback_tubes(parts, centerlines)
-    shapes = []
+    shapes = [pa30_routes.intake_route(n).solid() for n in I_B1A.CYLINDERS]
     for p in parts:
         s = p.shape
         s.label = p.name

@@ -93,6 +93,8 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "mz6222_starter": sum(1 for l in labels if l.startswith("Starter__")) >= 9,
         "oil_filler_dipstick": sum(1 for l in labels if l.startswith("OilFiller__")) >= 4,
         "spark_plug_bnuts": sum(1 for l in labels if "Harness_bnut_cyl_" in l) == 8,
+        "intake_runners": sum(1 for l in labels if "Induction_runner_cyl_" in l) == 4,
+        "no_pa30_airframe_ducts": not any("PA30_" in l for l in labels),
     }
     missing = [k for k, ok in required_markers.items() if not ok]
     passed = (not invalid) and (not dupes) and (not missing)
