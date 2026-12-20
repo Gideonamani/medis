@@ -255,7 +255,285 @@ PA30_COWL_STATIONS: tuple[tuple[float, float, float, float, float, float], ...] 
     (PA30_NACELLE["nose_x"].value, _NOSE_R, _NOSE_R, -_NOSE_R, 2.00, 2.00),  # circular spinner boss face
 )
 
+# ---------------------------------------------------------------------------
+# Tiger Shark cowling, cowl flaps, cooling baffles, oil cooler & aft nacelle (Issue #9)
+# ---------------------------------------------------------------------------
+_IPC36 = "Piper PA-30/39 Parts Catalog 753-646 (Rev. 1982), Fig. 36 / Fig. 37"
+_AOH = "Piper PA-30C Twin Comanche Owner's Handbook 753-773 (Rev. 1973)"
+_PCBK = "Airforms / McFarlane PA30-PCBK Baffle Kit (Piper Dwg 23984, S/N 30-542..1744)"
+_BA105 = "Brackett Aero Filters BA-105 / BA-10 specification"
+
+PA30_COWLING = {
+    "nosebowl_joint_x": mm_claim(
+        "nosebowl_joint_x",
+        -80.0,
+        REC,
+        f"{_IPC36} (24029-00 fiberglass nosebowl split plane ahead of Cyl #1/-#2 forward baffles)",
+    ),
+    "inlet_center_y": mm_claim(
+        "inlet_center_y",
+        198.0,
+        REC,
+        f"Twin Tiger Shark cheek cooling inlet lateral offset outboard of spinner boss ({_3VIEW} & NASA 808 front view)",
+    ),
+    "inlet_center_z": mm_claim(
+        "inlet_center_z",
+        18.0,
+        REC,
+        f"Twin cheek cooling inlet vertical center aligned with cylinder head cooling plenum ({_IPC36})",
+    ),
+    "inlet_width": mm_claim(
+        "inlet_width",
+        152.0,
+        REC,
+        "Cheek cooling inlet opening width (approx. 6.0 in, scaled from NASA 808 front view & PA-30 3-view)",
+    ),
+    "inlet_height": mm_claim(
+        "inlet_height",
+        92.0,
+        REC,
+        "Cheek cooling inlet opening height (approx. 3.6 in, scaled from NASA 808 front view)",
+    ),
+    "inlet_lip_depth": mm_claim(
+        "inlet_lip_depth",
+        24.0,
+        ILL,
+        "Rolled fiberglass inlet bell-mouth lip depth aft of cheek opening",
+    ),
+    "spinner_lip_depth": mm_claim(
+        "spinner_lip_depth",
+        18.0,
+        ILL,
+        "24029-00 circular nosebowl spinner opening inward lip roll depth",
+    ),
+    "induction_inlet_x": mm_claim(
+        "induction_inlet_x",
+        -495.0,
+        REC,
+        f"{_AOH} & {_IPC36}: right-side induction air pickup station feeding 23883-00 airbox",
+    ),
+    "induction_inlet_width": mm_claim(
+        "induction_inlet_width",
+        105.0,
+        REC,
+        f"{_IPC36}: right-side cowling induction air intake grille opening fore-aft width",
+    ),
+    "induction_inlet_height": mm_claim(
+        "induction_inlet_height",
+        68.0,
+        REC,
+        f"{_IPC36}: right-side cowling induction air intake grille opening height",
+    ),
+    "cowl_flap_hinge_x": mm_claim(
+        "cowl_flap_hinge_x",
+        -680.0,
+        REC,
+        f"{_SM8} & {_AOH}: manual bottom-mounted cowl flap hinge station ahead of FIREWALL_X = -840 mm",
+    ),
+    "cowl_flap_chord": mm_claim(
+        "cowl_flap_chord",
+        152.0,
+        REC,
+        f"{_SM8} & {_IPC36}: bottom cowl flap chord spanning from hinge station to firewall exit lip",
+    ),
+    "cowl_flap_width": mm_claim(
+        "cowl_flap_width",
+        330.0,
+        REC,
+        f"{_IPC36}: bottom cowl flap lateral width between left and right exhaust exit cutouts",
+    ),
+    "cowl_flap_closed_deg": scalar_claim(
+        "cowl_flap_closed_deg",
+        4.0,
+        "deg",
+        D,
+        f"{_SM8} Sec. VIII & {_AOH}: stock PA-30 uses manual bottom-mounted cowl flaps (near-flush closed trail)",
+    ),
+    "cowl_flap_open_deg": scalar_claim(
+        "cowl_flap_open_deg",
+        28.0,
+        "deg",
+        REC,
+        f"{_SM8} Sec. VIII: full-open climb/ground-cooling deflection of manual bottom cowl flap",
+    ),
+    "fastener_boss_dia": mm_claim(
+        "fastener_boss_dia",
+        12.0,
+        ILL,
+        "Quarter-turn Dzus/Camloc fastener receptacle boss diameter along upper/lower cowl split flange",
+    ),
+}
+
+PA30_BAFFLES = {
+    "sheet_t": in_claim(
+        "sheet_t",
+        0.040,
+        REC,
+        f"{_PCBK}: 6061-T6 aluminum cooling baffle sheet stock (0.040 in = 1.016 mm)",
+    ),
+    "seal_t": mm_claim(
+        "seal_t",
+        2.4,
+        ILL,
+        "High-temp fiberglass-reinforced silicone perimeter cowl seal thickness",
+    ),
+    "seal_height": mm_claim(
+        "seal_height",
+        22.0,
+        REC,
+        "Silicone seal lip height bridging metal baffle flange to Tiger Shark inner OML",
+    ),
+    "seal_clearance": mm_claim(
+        "seal_clearance",
+        2.0,
+        ILL,
+        "Nominal CAD clearance between silicone seal tip and inner cowling skin (prevents boolean contact)",
+    ),
+    "rh_fwd_baffle_x": mm_claim(
+        "rh_fwd_baffle_x",
+        -83.0,
+        DRV,
+        f"{_PCBK} (AF23789-00 ref): 8 mm forward of IO-320-B1A Cyl #1 head front face (-91.0 mm)",
+    ),
+    "lh_fwd_baffle_x": mm_claim(
+        "lh_fwd_baffle_x",
+        -141.0,
+        DRV,
+        f"{_PCBK} (AF23807-12 ref): 8 mm forward of IO-320-B1A Cyl #2 head front face (-149.0 mm)",
+    ),
+    "rh_aft_baffle_x": mm_claim(
+        "rh_aft_baffle_x",
+        -488.0,
+        DRV,
+        f"{_PCBK} (AF23864-00 ref): aft of Cyl #3 (-450.2 mm) and 77526 oil filler (-479.1 mm), carries right-rear induction pickup",
+    ),
+    "lh_aft_baffle_x": mm_claim(
+        "lh_aft_baffle_x",
+        -516.0,
+        DRV,
+        f"{_PCBK} (AF23866-04 ref): 8 mm aft of IO-320-B1A Cyl #4 head rear face (-508.2 mm), carries Harrison AP07AU06-03 oil cooler",
+    ),
+    "side_baffle_y": mm_claim(
+        "side_baffle_y",
+        372.0,
+        DRV,
+        f"{_PCBK} (AF23849-04 / AF23854-00 / AF23860-00): outboard of IO-320-B1A cylinder heads (363.0 mm) clearing rocker covers",
+    ),
+    "ba105_filter_len": in_claim("ba105_filter_len", 8.00, D, f"{_BA105}: 8.00 x 3.75 x 1.00 in element for Piper 23883-00 airbox"),
+    "ba105_filter_w": in_claim("ba105_filter_w", 3.75, D, f"{_BA105}: 8.00 x 3.75 x 1.00 in element for Piper 23883-00 airbox"),
+    "ba105_filter_t": in_claim("ba105_filter_t", 1.00, D, f"{_BA105}: 8.00 x 3.75 x 1.00 in element for Piper 23883-00 airbox"),
+    "induction_pickup_w": mm_claim(
+        "induction_pickup_w",
+        96.0,
+        REC,
+        f"{_AOH} & {_IPC36}: right-rear baffle induction air duct pickup width feeding 23883-00 airbox",
+    ),
+    "induction_pickup_h": mm_claim(
+        "induction_pickup_h",
+        74.0,
+        REC,
+        f"{_AOH} & {_IPC36}: right-rear baffle induction air duct pickup height",
+    ),
+}
+
+PA30_OIL_COOLER = {
+    "dry_weight_lb": scalar_claim(
+        "dry_weight_lb",
+        2.1,
+        "lb",
+        D,
+        f"{_IPC36} & {_AOH}: Harrison AP07AU06-03 (8526250 / Piper 455-165) 7-row oil cooler on left rear baffle",
+    ),
+    "core_width": mm_claim(
+        "core_width",
+        136.0,
+        REC,
+        "Harrison AP07AU06-03 (8526250) 7-row drawn-cup oil cooler core width (approx. 5.35 in)",
+    ),
+    "core_height": mm_claim(
+        "core_height",
+        142.0,
+        REC,
+        "Harrison AP07AU06-03 (8526250) 7-row oil cooler core height (approx. 5.60 in)",
+    ),
+    "core_depth": mm_claim(
+        "core_depth",
+        64.0,
+        REC,
+        "Harrison AP07AU06-03 (8526250) 7-row oil cooler core depth (approx. 2.52 in)",
+    ),
+    "flange_margin": mm_claim(
+        "flange_margin",
+        14.0,
+        REC,
+        "Perimeter mounting flange width around AP07AU06-03 cooler face",
+    ),
+    "mount_center_y": mm_claim(
+        "mount_center_y",
+        255.0,
+        DRV,
+        f"{_AOH} & {_IPC36}: external left-rear baffle (+Y) oil cooler center clearing Cyl #4 & LH cowling inner skin",
+    ),
+    "mount_center_z": mm_claim(
+        "mount_center_z",
+        38.0,
+        DRV,
+        "External left-rear baffle oil cooler vertical center aligned with high-pressure upper cooling plenum",
+    ),
+    "an8_fitting_od": in_claim(
+        "an8_fitting_od",
+        0.50,
+        D,
+        f"{_IPC36}: -8 AN (1/2 in tube) oil cooler inlet/outlet hose fittings",
+    ),
+}
+
+PA30_AFT_NACELLE = {
+    "airfoil_thickness_ratio": scalar_claim(
+        "airfoil_thickness_ratio",
+        0.15,
+        "1",
+        D,
+        f"{_SM8} Table II-I: Piper PA-30 NACA 64_2A215 wing airfoil (15% max thickness ratio)",
+    ),
+    "wing_le_x": mm_claim(
+        "wing_le_x",
+        -760.0,
+        REC,
+        f"{_3VIEW}: NACA 64_2A215 wing leading edge station relative to IO-320-B1A crankcase datum (just ahead of firewall)",
+    ),
+    "wing_root_z": mm_claim(
+        "wing_root_z",
+        -95.0,
+        REC,
+        f"{_3VIEW}: low-wing chord-line Z at nacelle centerline (BL 58.75 in) clearing lower cowl exit",
+    ),
+    "wing_stub_inboard_span": mm_claim(
+        "wing_stub_inboard_span",
+        720.0,
+        ILL,
+        "Inboard (-Y toward fuselage) wing stub context span",
+    ),
+    "wing_stub_outboard_span": mm_claim(
+        "wing_stub_outboard_span",
+        680.0,
+        ILL,
+        "Outboard (+Y toward wingtip) wing stub context span",
+    ),
+    "aft_nacelle_length": mm_claim(
+        "aft_nacelle_length",
+        1320.0,
+        REC,
+        f"{_3VIEW} & Knots 2U 30NF: aft nacelle tailcone length behind FIREWALL_X = -840 mm",
+    ),
+}
+
 ALL_CLAIMS = {
     **PA30_PROPELLER,
     **PA30_NACELLE,
+    **PA30_COWLING,
+    **PA30_BAFFLES,
+    **PA30_OIL_COOLER,
+    **PA30_AFT_NACELLE,
 }
+
