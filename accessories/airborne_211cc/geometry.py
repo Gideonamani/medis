@@ -42,9 +42,12 @@ def _cyl(d: float, z: float, length: float) -> bd.Solid:
     return bd.Pos(Z=z) * bd.Cylinder(d / 2, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
 
 
-def _square(side: float, z: float, thickness: float, radius: float) -> bd.Solid:
-    plate = bd.extrude(bd.RectangleRounded(side, side, radius), amount=thickness)
-    return bd.Pos(Z=z) * plate
+def _eared(square: float, z: float, height: float) -> bd.Solid:
+    """Round casting with four full-depth ears around the independent hole pattern."""
+    casting = _cyl(adapter_mm("web_d"), z, height)
+    for x, y in _stud_xy(square):
+        casting += bd.Pos(x, y) * _cyl(adapter_mm("ear_d"), z, height)
+    return casting.clean()
 
 
 def _stud_xy(square: float) -> list[tuple[float, float]]:
@@ -64,7 +67,7 @@ def _hex(af: float, z: float, height: float) -> bd.Solid:
 
 def _gasket(z: float) -> bd.Solid:
     t = adapter_mm("gasket_thickness")
-    ring = _square(adapter_mm("side"), z, t, adapter_mm("corner_radius")) - _cyl(adapter_mm("bore"), z - 1, t + 2)
+    ring = _eared(adapter_mm("stud_square"), z, t) - _cyl(adapter_mm("bore"), z - 1, t + 2)
     return _drill(ring, adapter_mm("stud_square"), 8.4, z - 1, t + 2)
 
 
@@ -78,8 +81,13 @@ def _single(shape: bd.Shape) -> bd.Solid:
 # --- the 61098 adapter -------------------------------------------------------------------------------------------
 
 def _adapter_z_up() -> list[tuple[str, bd.Shape, str]]:
-    side, depth, r = adapter_mm("side"), adapter_mm("depth"), adapter_mm("corner_radius")
-    body = _square(side, 0.0, depth, r) - _cyl(adapter_mm("bore"), -1.0, depth + 2.0)
+    depth, relief = adapter_depth(), adapter_mm("face_relief")
+    body = _eared(adapter_mm("stud_square"), 0, depth-relief)
+    body += _cyl(adapter_mm("pilot_d"), depth-relief, relief)
+    for x, y in _stud_xy(adapter_mm("stud_square")):
+        body += bd.Pos(x, y) * _cyl(adapter_mm("ear_d"), depth-relief, relief)
+    body -= _cyl(adapter_mm("bore"), -1, depth+2)
+    body -= _cyl(dim("seal_od"), depth-dim("seal_width"), dim("seal_width")+1)
     # Blind tapped holes for the pump studs, from the aft face.
     body = _drill(body, adapter_mm("stud_square"), 6.6, depth - 12.0, 13.0)
     return [("61098_Vacuum_pump_drive_adapter", body, ADAPTER_TAN)]
@@ -120,7 +128,7 @@ def _pump_z_up(variant: Variant = "211cc", *, study=False) -> list[tuple[str, bd
     fin_depth = pump_mm("fin_depth")
     core_d = dia if variant == "211cc" else dia - 2 * fin_depth
 
-    flange = _square(pump_mm("flange_side"), 0.0, flange_t, 9.0) - _cyl(18.0, -1.0, flange_t + 2.0)
+    flange = _eared(pump_mm("stud_square"), 0, flange_t) - _cyl(18.0, -1.0, flange_t + 2.0)
     flange = _drill(flange, pump_mm("stud_square"), pump_mm("hole_d"), -1.0, flange_t + 2.0)
 
     neck = _cyl(pump_mm("neck_diameter"), flange_t, pump_mm("neck_length"))
@@ -128,9 +136,16 @@ def _pump_z_up(variant: Variant = "211cc", *, study=False) -> list[tuple[str, bd
     stator = _cyl(core_d, neck_end, stator_end - neck_end)
     if variant == "215cc":
         fins = int(PUMP["fin_count"].value)
-        pitch = (stator_end - neck_end - 6.0) / fins
+        start = pump_mm("inlet_x") + pump_mm("port_boss_d")/2 + 1
+        pitch = (stator_end - start - 2) / fins
         for i in range(fins):
-            stator += _cyl(dia, neck_end + 3 + (i + .25)*pitch, pitch*.5)
+            stator += _cyl(dia, start + (i + .25)*pitch, pitch*.5)
+    else:
+        # Thin retaining bands stay inside the nominal outside diameter.
+        for z in (neck_end + 26, stator_end - 7):
+            for edge in (z, z + pump_mm("band_width")):
+                groove = _cyl(dia+1, edge, .7) - _cyl(dia-2*pump_mm("band_relief"), edge-1, 3)
+                stator -= groove
     extras = []
     if study:
         chamber = bd.extrude(bd.Ellipse(dim("major"), dim("minor")), amount=stator_end-neck_end+2)
@@ -143,17 +158,24 @@ def _pump_z_up(variant: Variant = "211cc", *, study=False) -> list[tuple[str, bd
     cover_len = length - stator_end
     cover = _cyl(pump_mm("cover_diameter"), stator_end, cover_len - 4.0)
     cover += _cyl(pump_mm("cover_diameter") - 8.0, length - 4.0, 4.0)
-    off = pump_mm("port_offset")
-    boss_d = pump_mm("port_boss_d")
-    for y in (off, -off):
-        cover += bd.Pos(0, y) * _cyl(boss_d, length - 1.0, 7.0)
-    cover = cover.clean()
+    # Local +X becomes contract -Z. Both fittings share one radial generatrix.
+    seat = pump_mm("boss_radius")
+    def radial(role, solid):
+        return bd.Pos(Z=pump_mm(role + "_x")) * bd.Rot(Y=90) * solid
 
-    # 3/8-18 NPT hose nipples: inlet (from the firewall vacuum filter) on +Y, outlet (overboard) on -Y.
-    def nipple(y: float) -> bd.Solid:
-        hexpart = bd.Pos(0, y) * _hex(15.9, length + 6.0, 7.0)
-        barb = bd.Pos(0, y) * _cyl(12.7, length + 13.0, 16.0)
-        return (hexpart + barb) - bd.Pos(0, y) * _cyl(7.0, length + 5.0, 26.0)
+    def boss(role, casting):
+        root = pump_mm("cover_diameter")/2 - 2
+        pad = radial(role, _cyl(pump_mm("port_boss_d"), root, seat-root))
+        return (casting + pad) - radial(role, _cyl(7, root+1, seat-root))
+
+    stator = boss("inlet", stator)
+    cover = boss("outlet", cover)
+
+    def nipple(role):
+        h = pump_mm("nipple_length")
+        hexpart = _hex(15.9, seat, 7)
+        barb = _cyl(12.7, seat+7, h-7) + _cyl(14, seat+h-4, 2)
+        return radial(role, (hexpart + barb) - _cyl(7, seat-1, h+2))
 
     if variant == "215cc":
         center = bd.Pos(X=dim("wip_radius"))
@@ -169,8 +191,8 @@ def _pump_z_up(variant: Variant = "211cc", *, study=False) -> list[tuple[str, bd
         (prefix + "_Dry_air_pump_body", stator, PUMP_BLACK),
         (prefix + "_End_cover", cover, COVER_GREY),
         (prefix + "_Drive_coupling", coupling, "#c26937"),
-        (prefix + "_Inlet_nipple", nipple(off), BRASS),
-        (prefix + "_Outlet_nipple", nipple(-off), BRASS),
+        (prefix + "_Inlet_nipple", nipple("inlet"), BRASS),
+        (prefix + "_Outlet_nipple", nipple("outlet"), BRASS),
         *extras,
     ]
 
@@ -208,13 +230,14 @@ def build_study_parts(variant: Variant = "211cc"):
     origin = -depth-t
     name, body, color = _adapter_z_up()[0]
     seat = depth-dim("seal_width")
-    body -= _cyl(dim("seal_od"), seat, dim("seal_width")+1)
     seal = _cyl(dim("seal_od"), seat, dim("seal_width")) - _cyl(dim("seal_id"), seat-1, dim("seal_width")+2)
-    pin = bd.Pos(X=dim("dowel_radius")) * _cyl(dim("pin_d"), 0, dim("pin_length"))
+    pin = bd.Pos(X=dim("dowel_radius")) * _cyl(dim("pin_d"), depth-dim("pin_length"), dim("pin_length"))
     body -= pin
     # IPC Fig. 18 places the toothed end toward the engine, beyond 61183.
     gear = _toothed(dim("gear_root"), dim("gear_od"), -t-dim("gear_face"), dim("gear_face"), 18)
     gear += _cyl(dim("seal_id"), -t, dim("shaft_length")+t)
+    gear += _cyl(dim("gear_root"), -t-1, 2)
+    gear += _cyl(dim("spline_root"), -t-dim("gear_face")-4, 4)
     gear -= _toothed(dim("spline_root")+.3, pump_mm("drive_coupling_d")+.3,
                      depth-pump_mm("drive_coupling_length"), depth, 12)
     stack = [(name, body, color), ("06A19956_Seal", seal, "#323538"),
@@ -235,9 +258,8 @@ def pump_ports() -> list[Port]:
 
 def pump_port_outlets() -> dict[str, tuple[float, float, float]]:
     """Hose ends of the two nipples in the pump's contract frame (x along the axis)."""
-    end = pump_mm("length") + 29.0
-    off = pump_mm("port_offset")
-    return {"inlet": (end, off, 0.0), "outlet": (end, -off, 0.0)}
+    tip = pump_mm("boss_radius") + pump_mm("nipple_length")
+    return {role: (pump_mm(role + "_x"), 0., -tip) for role in ("inlet", "outlet")}
 
 
 # --- parts -------------------------------------------------------------------------------------------------------
@@ -268,8 +290,8 @@ def adapter_part() -> Part:
 def pump_part() -> Part:
     r = pump_mm("diameter") / 2
     return Part.build("airborne_211cc", ports=pump_ports(),
-                      envelopes=[Envelope("body", Frame(), (-pump_mm("drive_coupling_length"), -r, -r),
-                                          (pump_mm("length") + 29.0, r, r), "keep_out")],
+                      envelopes=[Envelope("body", Frame(), (-pump_mm("drive_coupling_length"), -r, pump_port_outlets()["inlet"][2]),
+                                          (pump_mm("length"), r, r), "keep_out")],
                       solids=[s for _, s, _ in build_pump_parts()], part_number="211CC",
                       metadata={"manufacturer": "Airborne (Parker)", "cessna_pn": "C431003-0101",
                                 "ports": str(PUMP["port_thread"].value)})

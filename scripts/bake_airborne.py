@@ -39,7 +39,9 @@ def static_model():
 def travel(name):
     if "Vane_" in name or "rotor" in name:
         return 32
-    if "nipple" in name or "cover" in name:
+    if name == "211CC_Inlet_nipple":
+        return 115
+    if "Outlet_nipple" in name or "cover" in name:
         return 145
     return {"211CC_Dry_air_pump_body": 115, "211CC_Flange": 0, "211CC_Drive_coupling": 0,
             "8313_Vacuum_pump_gasket": -24, "06A19956_Seal": -45,

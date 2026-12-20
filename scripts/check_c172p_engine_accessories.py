@@ -66,7 +66,7 @@ STACK_CONTACTS = (
     ("8313_Vacuum_pump_gasket", "211CC_Dry_air_pump_body"),
     ("211CC_Dry_air_pump_body", "211CC_End_cover"),
     ("211CC_Dry_air_pump_body", "211CC_Drive_coupling"),
-    ("211CC_End_cover", "211CC_Inlet_nipple"),
+    ("211CC_Dry_air_pump_body", "211CC_Inlet_nipple"),
     ("211CC_End_cover", "211CC_Outlet_nipple"),
     ("Tachometer_Cable_Housing_Nut", "Tachometer_Cable_Ferrule"),
     ("Tachometer_Cable_Ferrule", "C172P_Tachometer_Drive_Cable"),

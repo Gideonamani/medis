@@ -32,6 +32,9 @@ TEMPEST = "Tempest dry air pump specifications, 200 Series row (McFarlane AA3225
 PHOTOS = "211CC as-removed photos (baspartsales), scaled to the 3.50 in diameter"
 FIG18 = "PC-O-320-D2J Fig. 18 item 8 (61098), proportions read from the drawing"
 
+SIDE = "Owner photos, 211CC blue background and AA3215CC side view, normalized to body length"
+FACE = "Owner 61098 face view, scaled to retained 40 mm square"
+
 PUMP: dict[str, Claim] = {
     "length": in_claim("length", 4.375, D, f"{TEMPEST}: 4 3/8 in, taken as mounting face to the rear of the end cover"),
     "diameter": in_claim("diameter", 3.50, D, f"{TEMPEST}: 3.50 in"),
@@ -50,8 +53,13 @@ PUMP: dict[str, Claim] = {
     "fin_count": Claim("fin_count", 7, "count", REC, f"215CC comparison only, seven fins reconstructed"),
     "fin_depth": mm_claim("fin_depth", 4.5, REC, PHOTOS),
     "cover_diameter": mm_claim("cover_diameter", 80.0, REC, f"{PHOTOS}: rear end cover"),
-    "port_boss_d": mm_claim("port_boss_d", 22.0, REC, f"{PHOTOS}: the two 3/8-18 NPT bosses on the end cover"),
-    "port_offset": mm_claim("port_offset", 22.0, REC, f"{PHOTOS}: both bosses off the axis, opposite each other"),
+    "port_boss_d": mm_claim("port_boss_d", 22.0, REC, f"{SIDE}: radial bosses on stator and cover"),
+    "inlet_x": mm_claim("inlet_x", 28, REC, SIDE),
+    "outlet_x": mm_claim("outlet_x", 96, REC, SIDE),
+    "boss_radius": mm_claim("boss_radius", 48, REC, SIDE),
+    "nipple_length": mm_claim("nipple_length", 20, REC, "Hose fitting reconstruction, caps shown in photos"),
+    "band_width": mm_claim("band_width", 5, REC, SIDE),
+    "band_relief": mm_claim("band_relief", .6, REC, SIDE),
     "drive_coupling_d": mm_claim("drive_coupling_d", 15.0, REC, "Splined drive coupling stub into the adapter"),
     "drive_coupling_length": mm_claim("drive_coupling_length", 14.0, ILL, "Reach of the coupling into the adapter bore"),
 }
@@ -60,7 +68,10 @@ ADAPTER: dict[str, Claim] = {
     "side": mm_claim("side", 60.0, REC, f"{FIG18}: square body matching the AND20000 pad"),
     "depth": mm_claim("depth", 32.0, REC, f"{FIG18}: depth a little over half the width"),
     "bore": mm_claim("bore", 32.0, REC, "Drive bore, the same as the housing pad's through hole"),
-    "corner_radius": mm_claim("corner_radius", 8.0, ILL, "Cast corner radius"),
+    "ear_d": mm_claim("ear_d", 17, REC, FACE),
+    "web_d": mm_claim("web_d", 51, REC, FACE),
+    "pilot_d": mm_claim("pilot_d", 42, REC, FACE),
+    "face_relief": mm_claim("face_relief", 2, REC, FACE),
     "stud_square": mm_claim("stud_square", 40.0, REC, "Housing pad stud square (families accessory_housing pad_defs)"),
     "stud_d": mm_claim("stud_d", 7.9, REC, "5/16 in studs"),
     "stud_proud": mm_claim("stud_proud", 16.0, ILL, "Stud length proud of the aft face, through the pump flange and nut"),
@@ -89,8 +100,8 @@ INTERNAL = {
         "major": 34, "minor": 32, "offset": 4, "rotor_r": 27,
         "vane_length": 18, "vane_width": 2, "slot_root": 10, "clearance": .35,
         "end_gap": .4, "wip_radius": 26, "plug_d": 8,
-        "spline_root": 12, "shear_d": 8, "gear_root": 26, "gear_od": 30,
-        "gear_face": 6, "shaft_length": 29, "dowel_radius": 23,
+        "spline_root": 12, "shear_d": 8, "gear_root": 31, "gear_od": 38,
+        "gear_face": 7, "shaft_length": 31, "dowel_radius": 23,
     }.items()
 }
 for key, inches in (("seal_id", .875), ("seal_od", 1.5), ("seal_width", .3125),

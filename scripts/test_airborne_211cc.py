@@ -27,9 +27,9 @@ class AirborneBuild(unittest.TestCase):
         self.assertAlmostEqual(boxes["211CC_Drive_coupling"].min.X, -pump_mm("drive_coupling_length"))
         for role, (x, y, z) in pump_port_outlets().items():
             box = boxes[f"211CC_{role.title()}_nipple"]
-            self.assertAlmostEqual(box.max.X, x)
+            self.assertAlmostEqual(box.center().X, x)
             self.assertAlmostEqual(box.center().Y, y)
-            self.assertAlmostEqual(box.center().Z, z)
+            self.assertAlmostEqual(box.min.Z, z)
 
     def test_adapter_faces(self):
         from accessories.airborne_211cc.models import lycoming_61098
@@ -80,12 +80,30 @@ class AirborneBuild(unittest.TestCase):
             self.assertAlmostEqual(body.bounding_box().size.Y, 88.9, places=5)
             outer = [f for f in body.faces() if f.geom_type.name == "CYLINDER"
                      and abs(f.radius - pump_mm("diameter")/2) < .001]
-            self.assertEqual(len(outer), 1 if variant == "211cc" else 7)
+            self.assertEqual(len(outer), 5 if variant == "211cc" else 7)
+            prefix = variant.upper()
+            cover = solids[prefix + "_End_cover"]
+            self.assertAlmostEqual(cover.bounding_box().max.X, pump_mm("length"), places=5)
+            for role, casting in (("Inlet", body), ("Outlet", cover)):
+                fitting = solids[f"{prefix}_{role}_nipple"]
+                bounds = fitting.bounding_box()
+                self.assertLess(bounds.max.Z, -pump_mm("diameter") / 2)
+                self.assertAlmostEqual(bounds.center().X, pump_mm(role.lower() + "_x"), places=5)
+                self.assertAlmostEqual(fitting.distance_to(casting), 0, places=5)
             self.assertAlmostEqual(solids["06A19956_Seal"].bounding_box().size.Y, 38.1, places=5)
             self.assertAlmostEqual(solids["STD-1774_Dowel"].bounding_box().size.X, 6.35, places=5)
 
 
 class PumpMotion(unittest.TestCase):
+    def test_fittings_follow_their_castings(self):
+        from scripts.bake_airborne import travel
+
+        front = travel("211CC_Inlet_nipple")
+        rear = travel("211CC_Outlet_nipple")
+        self.assertEqual(front, travel("211CC_Dry_air_pump_body"))
+        self.assertEqual(rear, travel("211CC_End_cover"))
+        self.assertGreater(rear, front)
+
     def test_full_revolution_tracks_flat_tip_corners_and_slot_engagement(self):
         import math
         from accessories.airborne_211cc.kinematics import vane_radius
