@@ -12,16 +12,21 @@ const vector = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFin
 const direction = (v) => vector(v) && Math.hypot(...v) > 0;
 
 function checkPlace(place, where, errors) {
-  if (place?.ring) {
+  if (!place || Object.keys(place).length !== 1) {
+    errors.push(`${where}: needs a ring or points as its only property`);
+    return;
+  }
+  if (place.ring) {
     const { center, axis, radius, normal } = place.ring;
     if (!vector(center)) errors.push(`${where}: ring.center must be three numbers`);
     if (!direction(axis)) errors.push(`${where}: ring.axis must be a direction`);
-    if (!(radius > 0)) errors.push(`${where}: ring.radius must be positive`);
+    if (!Number.isFinite(radius) || radius <= 0) errors.push(`${where}: ring.radius must be a positive finite number`);
     if (normal !== undefined && !direction(normal)) errors.push(`${where}: ring.normal must be a direction`);
-  } else if (Array.isArray(place?.points) && place.points.length) {
-    for (const spot of place.points) {
-      if (!vector(spot.at)) errors.push(`${where}: a point's "at" must be three numbers`);
-      if (!direction(spot.normal)) errors.push(`${where}: a point's "normal" must be a direction`);
+  } else if (Array.isArray(place.points) && place.points.length) {
+    for (const [index, spot] of place.points.entries()) {
+      const point = `${where}.points[${index}]`;
+      if (!vector(spot?.at)) errors.push(`${point}: at must be three numbers`);
+      if (!direction(spot?.normal)) errors.push(`${point}: normal must be a direction`);
     }
   } else {
     errors.push(`${where}: needs a ring or points`);
@@ -60,7 +65,7 @@ export function validateFeatureSheet(sheet, name, modelIds) {
     if (feature.count !== undefined && feature.count !== places.length) {
       errors.push(`${where}: count ${feature.count} but ${places.length} places`);
     }
-    places.forEach((place) => checkPlace(place, where, errors));
+    places.forEach((place, index) => checkPlace(place, `${where}.places[${index}]`, errors));
   }
   return errors;
 }
