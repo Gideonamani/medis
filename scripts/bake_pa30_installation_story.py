@@ -77,7 +77,7 @@ def classify_pa30_node(name: str) -> tuple[str, tuple[float, float, float]]:
     # 2. Cowling & aft nacelle / NACA 64_2A215 wing stub
     if name.startswith("Cowl__"):
         if "24029-00" in low:
-            return "cowling", (0.62, 0.0, 0.08)
+            return "cowling", (0.24, 0.0, 0.62)
         if "24029-02" in low or "upper" in low or "fastener" in low or "flange" in low:
             return "cowling", (0.0, 0.0, 0.68)
         if "24034-" in low:
@@ -545,6 +545,8 @@ def main() -> int:
     budget = load_budget()
     report = optimize(unopt, out, args.name, budget=budget)
     print(opt_summary(args.name, report), flush=True)
+    if report.get("budget_violations"):
+        raise SystemExit(f"PA-30 installation GLB exceeded web budget: {report['budget_violations']}")
 
     # Measure motion clips from optimized GLB
     insp = subprocess.run(
