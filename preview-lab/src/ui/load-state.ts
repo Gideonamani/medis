@@ -1,3 +1,4 @@
+import { AssetHttpError } from '../assets/asset-error.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
 import { askBigDownloads, needsDownloadConsent, onMobileData } from './preferences.ts';
@@ -52,13 +53,16 @@ export function showLoadError(
   const detail = options.error instanceof Error ? options.error.message : String(options.error);
   const offline = navigator.onLine === false;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+  // On the published site a missing file means this page is older than the models, so retrying
+  // asks for the same missing file. Reloading fetches the page that knows the new names.
+  const stale = !offline && !local && options.error instanceof AssetHttpError && options.error.status === 404;
   overlay.classList.add('is-state');
   overlay.innerHTML = `
     <div class="load-state" role="alert">
       ${icons.alert(24)}
       <h2>${offline ? "You're offline" : "Couldn't load this model"}</h2>
-      <p>${offline ? 'Connect to the internet to open models and catalogues.' : 'Check your connection and try again.'}</p>
-      <button class="button-primary" data-retry="1">Try again</button>
+      <p>${offline ? 'Connect to the internet to open models and catalogues.' : stale ? 'A newer version was published while this page was open. Reload to get it.' : 'Check your connection and try again.'}</p>
+      <button class="button-primary" data-retry="1">${stale ? 'Reload' : 'Try again'}</button>
       ${
         offline
           ? ''
@@ -71,5 +75,5 @@ export function showLoadError(
       </details>
     </div>
   `;
-  overlay.querySelector('[data-retry]')!.addEventListener('click', options.onRetry);
+  overlay.querySelector('[data-retry]')!.addEventListener('click', stale ? () => window.location.reload() : options.onRetry);
 }
