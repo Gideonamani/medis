@@ -196,10 +196,13 @@ def paint_cowling_and_nacelle(
 
     painted_cowl = _paint_white_and_stripes(cowl_parts)
 
-    # Nacelle context: paint tailcone with stripes + cut charcoal de-ice boot on NACA 64_2A215 wing LE
+    # Nacelle context: paint tailcone with stripes + cut flush charcoal de-ice boot on NACA 64_2A215 wing LE,
+    # starting 48 mm clear of the nacelle root fillet for a clean Matterhorn White wing-root transition.
     x_le = AFT["wing_le_x"].value
-    boot_depth = N["wing_chord_at_nacelle"].value * LV["deice_boot_chord_frac"].value
-    boot_tool = _box(x_le - boot_depth, x_le + 40.0, -900.0, 900.0, -400.0, 200.0)
+    boot_depth = N["wing_chord_at_nacelle"].value * (LV["deice_boot_chord_frac"].value * 0.78)
+    y_boot_start = N["firewall_half_width"].value + 48.0
+    boot_tool_in = _box(x_le - boot_depth, x_le + 40.0, -900.0, -y_boot_start, -400.0, 200.0)
+    boot_tool_out = _box(x_le - boot_depth, x_le + 40.0, y_boot_start, 900.0, -400.0, 200.0)
 
     painted_nacelle: list[bd.Solid] = []
     for part in nacelle_parts:
@@ -207,7 +210,8 @@ def paint_cowling_and_nacelle(
             painted_nacelle.extend(_paint_white_and_stripes([part]))
         elif part.label.startswith("PA30_NACA64_2A215_Wing_"):
             sol = _solids(part)[0]
-            boot_in, wing_rem = _split_by_tool(sol, boot_tool)
+            tool = boot_tool_in if sol.bounding_box().center().Y < 0 else boot_tool_out
+            boot_in, wing_rem = _split_by_tool(sol, tool)
             for idx, s in enumerate(wing_rem, 1):
                 suf = "" if len(wing_rem) == 1 else f"_{idx}"
                 painted_nacelle.append(styled(s, f"{part.label}{suf}", MATTERHORN_WHITE))

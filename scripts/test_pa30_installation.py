@@ -75,6 +75,24 @@ class PA30Part3GeometryTests(unittest.TestCase):
             vol = inter.volume if inter else 0.0
             self.assertLess(vol, 0.05, f"Exhaust {p.label} overlaps open bottom cowl flap ({vol:.2f} mm^3)")
 
+        # Continuous fireproof firewall: zero exhaust penetration through firewall plate or perimeter flange
+        for e in exh:
+            ebb = e.bounding_box()
+            for f in fw:
+                fbb = f.bounding_box()
+                if (
+                    ebb.max.X < fbb.min.X
+                    or ebb.min.X > fbb.max.X
+                    or ebb.max.Y < fbb.min.Y
+                    or ebb.min.Y > fbb.max.Y
+                    or ebb.max.Z < fbb.min.Z
+                    or ebb.min.Z > fbb.max.Z
+                ):
+                    continue
+                inter = e & f
+                vol = inter.volume if inter else 0.0
+                self.assertLess(vol, 0.05, f"Exhaust {e.label} pierces firewall {f.label} ({vol:.2f} mm^3)")
+
         # Installation layer classifier covers every non-engine PA-30 part cleanly
         non_eng = INST.pa30_installation_parts(apply_livery=False, include_engine=False)
         self.assertGreater(len(non_eng), 100)

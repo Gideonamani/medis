@@ -68,14 +68,16 @@ def _exhaust_port_origin(cyl_n: int) -> bd.Vector:
 
 @memo
 def pa30_exhaust_components() -> list[bd.Shape]:
-    """23850-08/-10/-11/-14 4-stack crossover exhaust, ball/slip joints, hangers & aft fairings."""
+    """23850-08/-10/-11/-14 4-stack crossover exhaust, collectors forward of firewall & belly exit."""
     od = EP["exhaust_pipe_od"].value
     wall = EP["exhaust_wall_t"].value
     bj_r = EP["ball_joint_od"].value / 2.0
     x_fw = H.FIREWALL_X
     # Exit cleanly outboard of the manual bottom cowl flap (half-width = 165 mm) at Y = +/-215 mm
+    # and strictly BELOW the continuous stainless firewall lower lip (cowl_lower_z(-840, 215) ~ -280 mm).
     y_exit = CW["cowl_flap_width"].value / 2.0 + 50.0
-    z_exit = -282.0
+    z_fw_lip = H.cowl_lower_z(x_fw, y_exit, inset=0.0)
+    z_tail_exit = z_fw_lip - od * 0.85  # Clears firewall bottom lip & perimeter flange with margin
 
     p1 = _exhaust_port_origin(1)
     p2 = _exhaust_port_origin(2)
@@ -88,46 +90,46 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         out.append(styled(flange, f"23850_Exhaust_Flange_Cyl_{n}", EXHAUST_FLANGE))
 
     flange_drop = bd.Vector(0, 0, -9)  # xyz-ok: exhaust flange thickness offset
-    # 23850-08 (Cyl #1 RH fwd -> drops under sump -> exits starboard aft tailpipe)
+    # 23850-08 (Cyl #1 RH fwd -> drops under sump -> feeds RH collector forward of firewall)
     r1 = _sweep_pipe(
         [
             p1 + flange_drop,
             bd.Vector(p1.X - 18, p1.Y - 12, -210),
-            bd.Vector(-420, -y_exit - 18, -268),
-            bd.Vector(x_fw - 160, -y_exit, z_exit - 14),
+            bd.Vector(-430, -y_exit - 14, -258),
+            bd.Vector(-610, -y_exit, -264),
         ],
         od,
         wall,
     )
-    # 23850-10 (Cyl #3 RH aft -> merges smoothly into starboard exit collector)
+    # 23850-10 (Cyl #3 RH aft -> merges into RH collector forward of firewall)
     r3 = _sweep_pipe(
         [
             p3 + flange_drop,
             bd.Vector(p3.X - 24, p3.Y + 12, -205),
-            bd.Vector(-590, -y_exit + 18, -262),
-            bd.Vector(x_fw - 65, -y_exit + 8, z_exit - 6),
+            bd.Vector(-520, -y_exit + 18, -250),
+            bd.Vector(-630, -y_exit + 4, -260),
         ],
         od,
         wall,
     )
-    # 23850-11 (Cyl #2 LH fwd -> sweeps aft under port bank -> exits port aft tailpipe)
+    # 23850-11 (Cyl #2 LH fwd -> sweeps aft under port bank -> feeds LH collector forward of firewall)
     r2 = _sweep_pipe(
         [
             p2 + flange_drop,
             bd.Vector(p2.X - 18, p2.Y + 12, -210),
-            bd.Vector(-520, y_exit + 18, -268),
-            bd.Vector(x_fw - 160, y_exit, z_exit - 14),
+            bd.Vector(-490, y_exit + 14, -258),
+            bd.Vector(-610, y_exit, -264),
         ],
         od,
         wall,
     )
-    # 23850-14 (Cyl #4 LH aft -> spherical ball joint -> merges into port exit collector)
+    # 23850-14 (Cyl #4 LH aft -> spherical ball joint -> merges into LH collector forward of firewall)
     r4 = _sweep_pipe(
         [
             p4 + flange_drop,
             bd.Vector(p4.X - 28, p4.Y - 10, -205),
-            bd.Vector(-650, y_exit - 18, -262),
-            bd.Vector(x_fw - 65, y_exit - 8, z_exit - 6),
+            bd.Vector(-575, y_exit - 18, -250),
+            bd.Vector(-645, y_exit - 4, -260),
         ],
         od,
         wall,
@@ -140,27 +142,49 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         styled(r4, "23850-14_Exhaust_Stack_Cyl4_LH_Aft", EXHAUST_SS),
     ])
 
-    # LH rear spherical ball joint on 23850-14 + RH slip-joint collar
-    ball_joint = bd.Solid.make_sphere(bj_r).moved(bd.Location((-640.0, y_exit - 16.0, -260.0)))
+    # LH rear spherical ball joint on 23850-14 + RH slip-joint collar (both forward of firewall)
+    ball_joint = bd.Solid.make_sphere(bj_r).moved(bd.Location((-585.0, y_exit - 14.0, -252.0)))
     slip_rh = bd.Solid.make_cylinder(
         od / 2.0 + 4.5,
         36.0,
-        bd.Plane((-610.0, -y_exit + 16.0, -264.0), z_dir=_X_AXIS),
+        bd.Plane((-560.0, -y_exit + 12.0, -256.0), z_dir=_X_AXIS),
     )
     out.append(styled(ball_joint, "23850-14_LH_Rear_Ball_Joint", EXHAUST_FLANGE))
     out.append(styled(slip_rh, "23850-10_RH_Slip_Joint_Collar", EXHAUST_FLANGE))
 
-    # Firewall exhaust spring hangers + Knots 2U 30NF aft nacelle exhaust fairings
+    # Twin longitudinal collector/muffler cans FORWARD of FIREWALL_X (-805..-615 mm, inside lower cowl),
+    # short tailpipes exiting downward & aft strictly BELOW the firewall lower lip, hangers, and
+    # low-profile 30NF belly exhaust fairing blisters aft of FIREWALL_X.
     f_len = EP["exhaust_fairing_len"].value
     for side, tag in ((-1.0, "RH"), (1.0, "LH")):
-        hanger = bd.Solid.make_box(22.0, 26.0, 62.0).moved(
-            bd.Location((x_fw + 4.0, side * y_exit - 13.0, z_exit + 16.0))
+        ys = side * y_exit
+        collector = bd.Solid.make_cylinder(
+            od * 0.78,
+            185.0,
+            bd.Plane((-800.0, ys, -262.0), z_dir=_X_AXIS),
         )
-        fairing = bd.Solid.make_cylinder(
-            od * 0.72,
-            f_len,
-            bd.Plane((x_fw - f_len, side * y_exit, z_exit - 6.0), z_dir=_X_AXIS),
+        tailpipe = _sweep_pipe(
+            [
+                bd.Vector(-795.0, ys, -262.0),
+                bd.Vector(x_fw + 12.0, ys, z_tail_exit + 4.0),
+                bd.Vector(x_fw - 55.0, ys, z_tail_exit - 8.0),
+                bd.Vector(x_fw - 135.0, ys, z_tail_exit - 16.0),
+            ],
+            od * 0.92,
+            wall,
         )
+        hanger = bd.Solid.make_box(18.0, 22.0, 44.0).moved(
+            bd.Location((x_fw + 6.0, ys - 11.0, -245.0))
+        )
+        # Sleek half-round belly fairing blister hugging the aft-nacelle underside below FIREWALL_X
+        fairing = bd.Solid.make_cone(
+            od * 0.68,
+            12.0,
+            f_len * 0.72,
+            bd.Plane((x_fw - 18.0, ys, z_tail_exit - 2.0), z_dir=(-1, 0, 0)),  # xyz-ok: aft fairing taper axis
+        )
+        out.append(styled(collector, f"23850_Collector_Can_{tag}", EXHAUST_SS))
+        out.append(styled(tailpipe, f"23850_Tailpipe_Exit_{tag}", EXHAUST_SS))
         out.append(styled(hanger, f"23850_Firewall_Hanger_{tag}", EXHAUST_FLANGE))
         out.append(styled(fairing, f"30NF_Aft_Exhaust_Fairing_{tag}", FAIRING_WHITE))
 
