@@ -1,5 +1,5 @@
 import { showQr } from './qr-modal.ts';
-import { nextPingState, presentShortcut, syncPresentDock } from './present.ts';
+import { dockButtonMarkup, nextPingState, playButtonMarkup, presentShortcut, syncPresentDock } from './present.ts';
 import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
@@ -475,12 +475,13 @@ export class ViewerShell {
             </div>
             <div class="v-bottom" data-bottom="1"></div>
             <div class="v-present" data-present-dock role="group" aria-label="Presentation controls" tabindex="-1" hidden>
-              <button data-act="play" aria-keyshortcuts="Space">Play</button>
-              <button data-act="ping" aria-keyshortcuts="L" aria-pressed="false" title="Ping (L)">Ping</button>
-              <button data-act="qr" aria-keyshortcuts="Q" title="QR (Q)">QR</button>
-              <button data-act="present-reset">Reset camera</button>
-              <button data-act="share">Share</button>
-              <button data-act="present" aria-keyshortcuts="Escape">Exit</button>
+              <button class="v-dock-button" data-act="play" data-playing="false" aria-keyshortcuts="Space">${playButtonMarkup(false)}</button>
+              <button class="v-dock-button" data-act="ping" aria-keyshortcuts="L" aria-pressed="false" title="Ping (L)">${dockButtonMarkup(icons.ping(24), 'Ping', 'L')}</button>
+              <button class="v-dock-button" data-act="qr" aria-keyshortcuts="Q" title="QR (Q)">${dockButtonMarkup(icons.qr(24), 'QR', 'Q')}</button>
+              <button class="v-dock-button" data-act="present-reset">${dockButtonMarkup(icons.reset(24), 'Reset camera')}</button>
+              <button class="v-dock-button" data-act="share">${dockButtonMarkup(icons.share(24), 'Share')}</button>
+              <span class="v-dock-divider" aria-hidden="true"></span>
+              <button class="v-dock-button" data-act="present" aria-keyshortcuts="Escape" title="Exit (Esc)">${dockButtonMarkup(icons.close(24), 'Exit', 'Esc')}</button>
             </div>
           </div>
         </div>

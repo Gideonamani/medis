@@ -1,3 +1,15 @@
+import { icons } from './icons.ts';
+
+/** One dock button: its icon, its name, and the key that does the same. Upright phones show the icon alone. */
+export function dockButtonMarkup(icon: string, label: string, key = ''): string {
+  const hint = key ? `<kbd class="v-dock-key" aria-hidden="true">${key}</kbd>` : '';
+  return `${icon}<span class="v-dock-label">${label}</span>${hint}`;
+}
+
+export function playButtonMarkup(playing: boolean): string {
+  return dockButtonMarkup(playing ? icons.pause(24) : icons.play(24), playing ? 'Pause' : 'Play', 'Space');
+}
+
 /** Keep keyboard activation of focused controls native, including Space on buttons. */
 export function presentShortcut(event: KeyboardEvent, presenting: boolean, hasClip: boolean) {
   const target = event.target as HTMLElement | null;
@@ -20,7 +32,10 @@ export function syncPresentDock(root: HTMLElement, presenting: boolean, hasClip:
   dock.hidden = !presenting;
   const play = dock.querySelector<HTMLButtonElement>('[data-act="play"]')!;
   play.hidden = !hasClip;
-  play.textContent = playing ? 'Pause' : 'Play';
+  if (play.dataset.playing !== String(playing)) {
+    play.dataset.playing = String(playing);
+    play.innerHTML = playButtonMarkup(playing);
+  }
 }
 
 export function nextPingState(presenting: boolean, pinging: boolean, action: 'ping' | 'present') {
