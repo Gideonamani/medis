@@ -39,3 +39,27 @@ class AirborneBuild(unittest.TestCase):
         box = self.bounds(lycoming_61098.__wrapped__(), [name])[name]
         self.assertAlmostEqual(box.min.X, 0)
         self.assertAlmostEqual(box.max.X, adapter_mm("depth"))
+
+    def test_mount_reports_independent_flange_drilling(self):
+        from dataclasses import replace
+        from math import sqrt
+        from unittest.mock import patch
+
+        from accessories.airborne_211cc.geometry import adapter_ports, pump_ports
+        from accessories.airborne_211cc.spec import PUMP, pump_mm
+        from core.ports import check_mate, mate
+
+        pad = next(port for port in adapter_ports() if port.name == "pump_pad")
+
+        def seated():
+            mount, = pump_ports()
+            return check_mate(pad, mount.placed(mate(pad, mount)))
+
+        self.assertTrue(seated().ok())
+        # Synthetic pump-only change, no gasket gap. The adapter stays fixed.
+        delta = 2.0
+        changed = replace(PUMP["stud_square"], value=pump_mm("stud_square") + delta)
+        with patch.dict(PUMP, stud_square=changed):
+            report = seated()
+            self.assertAlmostEqual(report.worst_hole_mm, delta / sqrt(2))
+            self.assertFalse(report.ok())

@@ -83,7 +83,7 @@ def adapter_depth() -> float:
     return adapter_mm("depth")
 
 
-def _square_bolts(hole_d: float, thread: str = "") -> BoltPattern:
+def _adapter_bolts(hole_d: float, thread: str = "") -> BoltPattern:
     s = adapter_mm("stud_square")
     return BoltPattern.rectangular(s, s, hole_d, thread)
 
@@ -93,9 +93,9 @@ def adapter_ports() -> list[Port]:
     src = str(ADAPTER["depth"].source)
     return [
         Port("housing_face", Frame((0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), kind="pad",
-             size=adapter_mm("bore"), bolts=_square_bolts(8.4), source=src),
+             size=adapter_mm("bore"), bolts=_adapter_bolts(8.4), source=src),
         Port("pump_pad", Frame((depth, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), kind="pad",
-             size=adapter_mm("side"), bolts=_square_bolts(adapter_mm("stud_d"), "5/16-24 UNF"),
+             size=adapter_mm("side"), bolts=_adapter_bolts(adapter_mm("stud_d"), "5/16-24 UNF"),
              standard="AND20000", source=src),
     ]
 
@@ -150,9 +150,11 @@ def _pump_z_up() -> list[tuple[str, bd.Shape, str]]:
 
 
 def pump_ports() -> list[Port]:
+    square = pump_mm("stud_square")
+    holes = BoltPattern.rectangular(square, square, pump_mm("hole_d"))
     return [Port("mount", Frame((0.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), kind="pad",
-                 size=pump_mm("flange_side"), bolts=_square_bolts(pump_mm("hole_d")), standard="AND20000",
-                 source=str(PUMP["length"].source))]
+                 size=pump_mm("flange_side"), bolts=holes, standard="AND20000",
+                 source=str(PUMP["stud_square"].source))]
 
 
 def pump_port_outlets() -> dict[str, tuple[float, float, float]]:
