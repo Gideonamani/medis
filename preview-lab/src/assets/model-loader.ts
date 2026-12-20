@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
+import { AssetHttpError } from './asset-error.ts';
 import type { StudyContract } from '../selection/hierarchy-resolver.ts';
 
 export interface LoadProgress {
@@ -48,7 +49,7 @@ async function fetchWithProgress(
 ): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetch(url, { signal, cache: 'no-cache' });
   if (!response.ok) {
-    throw new Error(`Failed to fetch model asset (${response.status} ${response.statusText}): ${url}`);
+    throw new AssetHttpError(response.status, response.statusText, url);
   }
 
   const contentLengthHeader = response.headers.get('content-length');
