@@ -16,7 +16,7 @@ short hash at the end of its `revision` (`rev-2026.12.13-882710c`). The files it
 - for any other model: its `sourcePath`.
 
 Commits on main's first-parent line since the published one (a merged pull request counts once) that touch those
-files, Markdown aside, count as behind. A model
+files, Markdown and Drive manifests aside, count as behind. A model
 whose revision names no commit is reported as `unknown`. Needs the full history (`fetch-depth: 0`).
 It only reports: it never fails a build.
 """
@@ -39,6 +39,10 @@ from bake_preview_model import BAKERS  # noqa: E402
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 SHORT_SHA = re.compile(r"-([0-9a-f]{7,40})$")
 PROJECT_ROOTS = ("engines", "powerplants", "families", "components", "accessories")
+# Files under watched paths that no bake reads: Markdown, and the Drive manifests that record where earlier bakes
+# were archived (ci_checks.NO_CAD skips both too). Without the manifests here, recording a bake's Drive IDs makes
+# the model look behind and starts a rebake of unchanged models, which would need recording again.
+NOT_BAKE_INPUTS = (":(exclude)*.md", ":(exclude)*drive_manifest.json")
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -84,7 +88,7 @@ def report(registry: dict, head: str = "HEAD") -> list[dict]:
         if commit is None or not paths:
             row.update(state="unknown", behind=None, latest=None)
         else:
-            spec = [*paths, ":(exclude)*.md"]
+            spec = [*paths, *NOT_BAKE_INPUTS]
             behind = int(git("rev-list", "--count", "--first-parent", f"{commit}..{head}", "--", *spec).stdout.strip() or 0)
             latest = git("log", "-1", "--first-parent", "--format=%h %cs %s", f"{commit}..{head}", "--", *spec).stdout.strip() or None
             row.update(state="behind" if behind else "current", behind=behind, latest=latest)
