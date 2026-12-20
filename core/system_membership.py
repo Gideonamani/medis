@@ -134,8 +134,8 @@ def classify_part(part: dict, model: str) -> dict:
         return result("fuel_metering", "induction", note="Carburetor meters fuel into the inducted air; mounting parts seal or support that interface.")
     if starts("78914", "71973", "69603", "73346", "lw-15592", "d2j_induction", "induction__"):
         return result("induction")
-    if starts("lw-13353", "70484", "lw-12545", "std-111", "std-551", "56c23075", "72059", "74065",
-              "lw-14798", "75736", "oil_filter", "engine_oil_filter", "breather_", "68759", "68760", "68761", "std-2180", "oil_drainback"):
+    if starts("lw-13353", "70484", "lw-12545", "std-111", "std-551", "56c23075", "77526", "72059", "72312", "74065",
+              "lw-14798", "lw-14731", "75736", "oil_filter", "engine_oil_filter", "breather_", "68759", "68760", "68761", "std-2180", "oil_drainback"):
         return result("lubrication")
     if starts("rsa_sump_transition", "servo_2524145"):
         return result("fuel_metering", "induction", note="Injection servo and adapter meter fuel in relation to intake airflow.")
