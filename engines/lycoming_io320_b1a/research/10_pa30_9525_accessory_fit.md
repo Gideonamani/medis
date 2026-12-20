@@ -51,3 +51,26 @@ are illustrative choices for readability and separation. End the spans
 over the heads, leaving drilled holes, tails, routing and fastening direction
 unresolved. This illustrates the texture only. It cannot guide maintenance.
 Preserve a single selectable occurrence per pair when exporting an assembly.
+
+## Divider drilled heads, locking direction & pigtails (#262)
+
+Follow-up to #135 / PR #261 (`fb1e3f0`). Educational visual study only — **not an approved maintenance procedure**.
+
+### Sources and evidence status
+- **Component & placement (`DOC`/`REC`):** Precision Airmotive `2524232-2` flow divider ([product page](https://precisionairmotive.com/product/flow-divider-2524232-2/)), manual `15-338E` (Drive ID `1FmyaNEw77ZvbWvmjFceL9MyQr3VVeFUv`), and Lycoming `60297-31` Fig. 7-5. Neither public page nor `15-338E` excerpt gives the cover screw part number, cross-hole diameter, or factory wire grouping; those remain unresolved pending an exact Precision IPC sheet or measured unit.
+- **Safety-wire conventions (`ILL` study aligned with published standards):** FAA AC 43.13-1B Ch. 7 §7 (Figs. 7-3 / 7-5) and NASM33540 / MS20995C double-twist conventions:
+  - Standard right-hand threads (CW tightening viewed from `+Z`, so locking torque `τ_z = r × F < 0`).
+  - Double-twist density: 6–8 twists/in typical for `0.032 in` wire; here `8` turns across a `28.87 mm` (`1.14 in`) span ≈ `7.0 twists/in` with `0.27 mm` study wire radius (near `0.020 in` MS20995C20).
+  - Tucked pigtail: `8.0 mm` long (`0.31 in`, inside AC 43.13-1B `1/4–1/2 in` range), `4` twists (inside `3–6` twist range), bent inward toward the cover center and slightly down, clear of the cover, washers, and fittings.
+  - Strand twist direction (helix hand) is distinct from locking pull direction (which side of the fastener head the wire exits/enters).
+
+### Why two paired runs replace the four-span perimeter loop
+- The molded `2524232-2` cover rib extends to `x ≈ 25 mm` across `y ∈ [0, 8]`, `z = 31 mm`, blocking a straight wire between screws `1 (+18, +17)` and `4 (+18, -17)`.
+- Grouping into **two independent double-twist pairs** along the clear horizontal edges — Pair 1 (`1 → 2` at `y = +17 mm`) and Pair 2 (`3 → 4` at `y = -17 mm`, exact 180° symmetry) — clears the raised rib, isolates each pair against a single-wire failure, and demonstrates complete textbook anatomy (anchor hole pass-through + wrap, double-twist span, end hole pass-through + wrap, tucked pigtail).
+
+### Viewer ID mapping & mesh budget
+- `cover_safety_wire_1..4` (four disconnected perimeter spans in #261) → **`cover_safety_wire_1` (pair 1↔2)** and **`cover_safety_wire_2` (pair 3↔4)**. Updated `scripts/fixtures/canonical_system_inventory.json`; `pa30_accessories._divider` already matches prefix `cover_safety_wire`.
+- All four screw centers (`SCREW_LOCATIONS`), exploded `lift = 26 mm`, and `cover_hole_z = 30.2 mm` are preserved.
+- Switching from 8-sided sweeps to **6-sided (hexagonal)** sweeps with straight centered through-hole pins yields **51,164 triangles** (2.05 MB raw GLB) for both pairs combined — down **16.0%** from #261's 60,896 triangles and **29.5%** from the `fb1e3f0` raw baseline (72,544 triangles) — with **0** boolean intersections against screws, cover, outlets, or opposing wire.
+- Locking torque check: `τ_z = -3.242 mm` (strictly negative, CW tightening) at **all 4 fasteners**.
+
