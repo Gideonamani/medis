@@ -54,6 +54,76 @@ class GeometryCacheTest(unittest.TestCase):
         with mock.patch("builtins.print"):
             return self.G.cached_parts("unit", self._build, *args)
 
+    def test_preview_cache_keys_and_cap(self):
+        cache = self.root / "bake"
+        data = self.root / "table.json"
+        data.write_text("1")
+
+        def build(size):
+            return self._build(size)["first"]
+
+        def run(size=10):
+            return self.G.bake_group(cache, "case", build, size, data_files=("table.json",))
+
+        with mock.patch.dict(os.environ, {"MEDIS_BREP_CACHE": "1"}):
+            cold = run()
+            (self.root / "unrelated.py").write_text("changed")
+            warm = run()
+            self.assertEqual(self.calls, 1)
+            self.assertEqual(warm[0].label, cold[0].label)
+            self.assertEqual(tuple(warm[0].color), tuple(cold[0].color))
+            self.assertEqual(len(warm[0].solids()), len(cold[0].solids()))
+            self.assertAlmostEqual(warm[0].volume, cold[0].volume)
+            for a, b in zip(self.G._box(warm[0]), self.G._box(cold[0])):
+                self.assertAlmostEqual(a, b)
+            run(12)
+            run()
+            self.assertEqual(self.calls, 2)
+            data.write_text("2")
+            run()
+            (self.root / "engine.py").write_text("SIZE = 12")
+            run()
+            self.assertEqual(self.calls, 4)
+            self.assertEqual(len(list(cache.rglob("manifest.json"))), 2)
+            with mock.patch.object(self.G.OCP, "__version__", "different"):
+                run()
+            self.assertEqual(self.calls, 5)
+            with mock.patch.dict(os.environ, {"MEDIS_BREP_CACHE": "0"}):
+                run()
+                run()
+            self.assertEqual(self.calls, 7)
+
+    def test_preview_ignores_legacy_index_and_keeps_assembly_order(self):
+        from engines.lycoming_o320_d2j.assemblies import standalone_engine
+        from scripts.bake_c172p_installation_story import _engine_parts_cached
+        from scripts.check_preview_cache import compare, signature
+
+        cache = self.root / "bake"
+        cache.mkdir()
+        (cache / "index.json").write_text("[]")
+        groups = [("z", lambda: self._build()["second"], ()),
+                  ("a", lambda size: self._build(size)["first"], (4,))]
+        with mock.patch.object(standalone_engine, "standalone_groups", return_value=groups), \
+                mock.patch.dict(os.environ, {"MEDIS_BREP_CACHE": "1"}):
+            uncached = list(signature(_engine_parts_cached(None)))
+            self.assertEqual([row[0] for row in uncached], ["cyl_b", "part_c", "cylinder_d", "box_a"])
+            compare(uncached, signature(_engine_parts_cached(cache)))
+            compare(uncached, signature(_engine_parts_cached(cache)))
+            self.assertEqual(self.calls, 4)
+            groups[1] = ("a", groups[1][1], (7,))
+            changed = list(signature(_engine_parts_cached(cache)))
+            self.assertEqual(self.calls, 5)
+            with self.assertRaisesRegex(ValueError, "geometry mismatch at 3"):
+                compare(uncached, changed)
+
+    def test_preview_cache_rejects_damaged_solid(self):
+        cache = self.root / "bake"
+        with mock.patch.dict(os.environ, {"MEDIS_BREP_CACHE": "1"}):
+            for _ in range(2):
+                self.G.bake_group(cache, "case", lambda: self._build()["first"])
+                next(cache.rglob("*.brep")).write_text("incomplete")
+            self.assertEqual(self.calls, 2)
+
     def test_hit_returns_the_same_labelled_solids(self) -> None:
         built = self._get()
         loaded = self._get()

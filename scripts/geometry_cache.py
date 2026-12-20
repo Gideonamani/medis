@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Callable
 
 import build123d as bd
+import OCP
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = 3
@@ -189,6 +190,8 @@ def _fixed_inputs(name: str, args: tuple) -> dict:
         "name": name,
         "args": repr(args),
         "python": platform.python_version(),
+        "build123d": bd.__version__,
+        "ocp": OCP.__version__,
         "requirements.lock": _sha(ROOT / "requirements.lock"),
         "geometry_cache.py": _sha(Path(__file__)),
     }
@@ -299,3 +302,39 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
         if as_stored:
             return _load(entry, json.loads((entry / "manifest.json").read_text(encoding="utf-8")))
     return groups
+
+
+def bake_group(cache: Path, name: str, build: Callable, *args, data_files=()) -> list[bd.Shape]:
+    """Content-addressed cache for a single sequential preview bake worker.
+
+    Keep two recent poses per named group. Old flat engine indexes are never
+    read. Additional non-Python inputs must be repository-relative paths.
+    """
+    if not enabled() or os.environ.get("MEDIS_BREP_CACHE") == "0":
+        return build(*args)
+    start = time.monotonic()
+    own, files = _dependencies(build)
+    files.update(data_files)
+    sources = {rel: _sha(ROOT / rel) for rel in sorted(files)}
+    key = json.dumps([_fixed_inputs(name, args), own, sources], sort_keys=True)
+    folder = cache / "groups-v1" / name
+    entry = folder / hashlib.sha256(key.encode()).hexdigest()
+    index = entry / "manifest.json"
+    if index.is_file():
+        try:
+            manifest = json.loads(index.read_text(encoding="utf-8"))
+            if manifest["sources"] == sources and _inputs_match(manifest, name, args, own) is None:
+                parts = _load(entry, manifest)["parts"]
+                os.utime(entry, None)
+                print(f"BREP {name} hit {len(parts)} parts {time.monotonic() - start:.2f}s", flush=True)
+                return parts
+        except Exception as exc:
+            print(f"BREP {name} invalid entry: {exc}", flush=True)
+    parts = list(build(*args))
+    _store(entry, {"parts": parts}, name, args, own, files)
+    older = [p for p in folder.iterdir() if p != entry and len(p.name) == 64
+             and all(c in "0123456789abcdef" for c in p.name) and (p / "manifest.json").is_file()]
+    for stale in sorted(older, key=lambda p: p.stat().st_mtime_ns, reverse=True)[1:]:
+        shutil.rmtree(stale)
+    print(f"BREP {name} miss {len(parts)} parts {time.monotonic() - start:.2f}s", flush=True)
+    return parts

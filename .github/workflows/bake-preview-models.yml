@@ -144,7 +144,16 @@ jobs:
           cad server start
           cad doctor
 
-      # The O-320-D2J is built once and shared by both models (a BREP cache that lives only in this job).
+      # Restore only the per-group BREP store. The bake validates every group before reuse.
+      - name: Restore D2J preview geometry
+        if: steps.pick.outputs.models != ''
+        uses: actions/cache@v4
+        with:
+          path: build/preview-bake/engine/groups-v1
+          key: preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          restore-keys: |
+            preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-
+
       - name: Bake
         if: steps.pick.outputs.models != ''
         env:
