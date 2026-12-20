@@ -1,0 +1,89 @@
+"""Right-rear oil filler tube (77526) and dipstick stack for IO-320-B1A (#165).
+
+Grounds onto the crankcase right-rear angled oil filler / dipstick boss documented
+in `research/crankcase.md` (`PC-303` Fig. 2 p. 1-3, `X = -460, Y = -105..-135,
+Z = -68`, tilted `35 deg` up-out, `OD 44 mm`, bore `26 mm`).
+
+The tube exterior profile, gasket, seal, and removable dipstick dimensions mirror
+the reconstructed stack in `engines/lycoming_o320_d2j/subassemblies/oil_filler.py`
+pending direct measurement of an identified `77526` tube.
+"""
+
+from __future__ import annotations
+
+import math
+
+import build123d as bd
+from cad import model
+from cad.build123d import memo
+
+from core import castings as C
+from core.materials import Palette
+from engines.lycoming_io320_b1a import interfaces as I
+from powerplants.geometry import styled
+
+# Illustrative/reconstructed stack dimensions mirroring D2J oil_filler.py
+# until an identified PC-303 77526 tube is measured directly.
+_BOSS_OUTER_Y = -135.0
+_TILT_DEG = 35.0
+_TUBE_LENGTH = 235.0  # Nominal spigot-to-lip envelope for service access above boss.
+_GASKET_T = 0.9
+_GASKET_OD = 38.1
+_SPIGOT_LENGTH = 13.0
+_SEAL_T = 0.8
+_PROBE_OD = 4.0
+_PLUG_OD = 15.0
+_PLUG_INSET = 3.0
+_CAP_OD = 33.0
+_CAP_HEIGHT = 13.0
+_PROBE_DEPTH = 140.0  # Reaches into the oil sump cavity below the boss.
+
+_tilt = math.radians(_TILT_DEG)
+AXIS = bd.Vector(0.0, -math.cos(_tilt), math.sin(_tilt))
+# Start the mating face at the outer end of the crankcase boss (Y = -135 mm).
+_boss_x, _, _boss_z = I.OIL_FILLER_BOSS_XYZ
+SEAT = bd.Vector(_boss_x, _BOSS_OUTER_Y, _boss_z)
+_TUBE_ENDS_AT = _GASKET_T - _SPIGOT_LENGTH + _TUBE_LENGTH
+_CAP_START = _TUBE_ENDS_AT + _SEAL_T
+
+
+def _turned(profile: list[tuple[float, float]]) -> bd.Solid:
+    return bd.Plane(SEAT, x_dir=AXIS, z_dir=bd.Vector(1.0, 0.0, 0.0)) * C.revolve_x(profile)
+
+
+@memo
+def build_oil_filler_and_dipstick() -> list[bd.Solid]:
+    """Build the 77526 oil filler tube, gasket, cap seal, and removable dipstick gage."""
+    spigot = _GASKET_T - _SPIGOT_LENGTH
+    foot_end = _GASKET_T + 8.0
+    upper = _TUBE_ENDS_AT
+    tube = _turned([
+        (spigot, 8.0), (spigot, 12.6), (_GASKET_T, 12.6), (_GASKET_T, _GASKET_OD / 2),
+        (foot_end, _GASKET_OD / 2), (foot_end, 10.5), (upper - 94.0, 10.5),
+        (upper - 94.0, 14.5), (upper - 82.0, 14.5), (upper - 82.0, 10.5),
+        (upper - 14.0, 10.5), (upper - 14.0, 15.5), (upper, 15.5), (upper, 8.0),
+    ])
+    gasket = _turned([(0.0, 12.9), (_GASKET_T, 12.9), (_GASKET_T, _GASKET_OD / 2), (0.0, _GASKET_OD / 2)])
+    seal = _turned([(upper, 9.0), (_CAP_START, 9.0), (_CAP_START, 14.0), (upper, 14.0)])
+    gage = _turned([
+        (-_PROBE_DEPTH, 0.0), (-_PROBE_DEPTH, _PROBE_OD / 2), (upper - _PLUG_INSET, _PROBE_OD / 2),
+        (upper - _PLUG_INSET, _PLUG_OD / 2), (_CAP_START, _PLUG_OD / 2),
+        (_CAP_START, _CAP_OD / 2), (_CAP_START + _CAP_HEIGHT, _CAP_OD / 2),
+        (_CAP_START + _CAP_HEIGHT, 0.0),
+    ])
+    return [
+        styled(tube, "77526_Oil_filler_tube", Palette.CAST_ALUMINUM),
+        styled(gasket, "Oil_filler_gasket", Palette.COPPER_GASKET),
+        styled(seal, "Oil_gage_seal", Palette.RUBBER_HOSE),
+        styled(gage, "Oil_level_gage_dipstick", Palette.DARK_STEEL),
+    ]
+
+
+@model
+def oil_filler_and_dipstick() -> bd.Compound:
+    """Standalone entrypoint for the IO-320-B1A 77526 oil filler tube and dipstick."""
+    return bd.Compound(label="IO-320-B1A oil filler and dipstick", children=build_oil_filler_and_dipstick())
+
+
+if __name__ == "__main__":
+    oil_filler_and_dipstick()

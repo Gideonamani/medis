@@ -109,6 +109,13 @@ def group_starter() -> list[bd.Shape]:
     return _flat([part.moved(pose) for part in starter.children], "Starter")
 
 
+def group_oil_filler() -> list[bd.Shape]:
+    """Right-rear 77526 oil filler tube, gasket, seal, and dipstick gage."""
+    from engines.lycoming_io320_b1a.subassemblies.oil_filler import build_oil_filler_and_dipstick
+
+    return _flat(build_oil_filler_and_dipstick(), "OilFiller")
+
+
 def group_accessories() -> list[bd.Shape]:
     """Installed PA-30 9525 accessories (excluding starter ring, spark plugs, and starter)."""
     groups = pa30_accessories.accessory_groups(PA30Fit())
@@ -155,6 +162,7 @@ def standalone_groups(
         *(core if include_core_and_cylinders else []),
         ("sump", group_sump, ()),
         ("starter", group_starter, ()),
+        ("oil_filler", group_oil_filler, ()),
         ("accessories", group_accessories, ()),
         ("plumbing", group_plumbing, ()),
     ]
