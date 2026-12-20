@@ -92,6 +92,13 @@ function scrubber(stages: readonly Stage[]): string {
     </div>`;
 }
 
+/** How the motion plays and whether the rest of the model steps back: one row of options under the controls. */
+function optionsMarkup(state: PlayerState): string {
+  const modes = playbackModes(state.stages);
+  const isolate = isolateButton(state);
+  return modes || isolate ? `<div class="v-player-options">${modes}${isolate}</div>` : '';
+}
+
 function isolateButton(state: PlayerState): string {
   if (state.isolated === undefined) return '';
   return `<button class="v-motion-isolate" data-act="motion-isolate">${icons.isolate(18)}<span></span></button>`;
@@ -157,8 +164,8 @@ function sheetMarkup(state: PlayerState): string {
       ${nextStage()}
     </div>
     ${stack('note', 'p', words.notes)}
-    ${playbackModes(state.stages)}
-    <div class="v-player-controls">${playButton}${scrubber(state.stages)}${isolateButton(state)}</div>`;
+    <div class="v-player-controls">${playButton}${scrubber(state.stages)}</div>
+    ${optionsMarkup(state)}`;
 }
 
 /** The card: the same, packed tighter over the model. */
@@ -171,10 +178,10 @@ function cardMarkup(state: PlayerState): string {
       ${closeButton()}
     </div>
     ${stack('note', 'p', words.notes)}
-    ${playbackModes(state.stages)}
     <div class="v-player-controls">
-      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}${isolateButton(state)}
-    </div>`;
+      ${previousStage()}${playButton}${nextStage()}${scrubber(state.stages)}
+    </div>
+    ${optionsMarkup(state)}`;
 }
 
 function setText(root: HTMLElement, selector: string, text: string): void {
