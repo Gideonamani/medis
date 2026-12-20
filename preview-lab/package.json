@@ -12,6 +12,7 @@
     "validate:registry": "node scripts/validate-registry.mjs",
     "validate:ipc": "node scripts/validate-ipc.mjs",
     "validate:features": "node scripts/validate-features.mjs",
+    "check:ui": "node scripts/ui-style.mjs",
     "fetch:assets": "node scripts/fetch-assets.mjs",
     "test": "node scripts/validate-registry.mjs && node scripts/validate-ipc.mjs && node scripts/validate-features.mjs && node --test tests/*.test.mjs"
   },

@@ -1,0 +1,20 @@
+[
+  "ipc.css | .ipc-callout-balloon.active | border-color: #ffffff",
+  "ipc.css | .ipc-callout-balloon.active | color: #ffffff",
+  "ipc.css | .ipc-index-backdrop | background: rgba(0, 0, 0, 0.55)",
+  "styles.css | .modal-backdrop | background: rgba(0, 0, 0, 0.55)",
+  "styles.css | .sheet-backdrop | background: rgba(0, 0, 0, 0.55)",
+  "styles.css | .thumb-tile | background: #edf1f6",
+  "viewer.css | .v-flow-dot | box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25)",
+  "viewer.css | .v-flow-swatch | color: var(--text-primary, #e2eef2)",
+  "viewer.css | .v-playback-modes button",
+  "viewer.css | .v-present button",
+  "viewer.css | .v-present button[aria-pressed='true'] | background: #ffce46",
+  "viewer.css | .v-present button[aria-pressed='true'] | color: #111",
+  "viewer.css | .v-qr button | background: #222",
+  "viewer.css | .v-qr button | color: white",
+  "viewer.css | .v-qr | background: white",
+  "viewer.css | .v-qr | color: black",
+  "viewer.css | .v-qr::backdrop | background: rgb(0 0 0 / 75%)",
+  "viewer.css | .v-segments button"
+]
