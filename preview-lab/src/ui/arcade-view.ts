@@ -48,6 +48,8 @@ export function renderArcadeView(container: HTMLElement): void {
   const stats = loadStats();
   const best = Math.max(stats.best.find ?? -1, stats.best.job ?? -1, stats.best.internals ?? -1);
   const stat = (value: string | number, label: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  /** The button on a card (computers only): play icon, name, chevron. */
+  const cueMarkup = (label: string) => `${icons.play(24)}<span class="arcade-cue-label">${label}</span>${icons.chevron(24)}`;
 
   container.innerHTML = `
     <main class="arcade">
@@ -76,7 +78,7 @@ export function renderArcadeView(container: HTMLElement): void {
                   <small class="narrow-text">${game.short}</small>
                   <small class="wide-text">${game.long}</small>
                 </span>
-                <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">Play</span>
+                <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">${cueMarkup('Play')}</span>
                 ${icons.chevron(18)}
               </a>
             </li>`
@@ -99,7 +101,7 @@ export function renderArcadeView(container: HTMLElement): void {
                   <small class="narrow-text">${count}${record}</small>
                   <small class="wide-text">${escapeHtml(bank.summary)} ${count}${record}.</small>
                 </span>
-                <span class="button-outline arcade-play-cue" aria-hidden="true">Start</span>
+                <span class="button-outline arcade-play-cue" aria-hidden="true">${cueMarkup('Start')}</span>
                 ${icons.chevron(18)}
               </a>
             </li>`;
