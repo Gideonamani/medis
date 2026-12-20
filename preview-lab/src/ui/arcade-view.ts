@@ -48,6 +48,9 @@ export function renderArcadeView(container: HTMLElement): void {
   const stats = loadStats();
   const best = Math.max(stats.best.find ?? -1, stats.best.job ?? -1, stats.best.internals ?? -1);
   const stat = (value: string | number, label: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  /** The best score: 'Best 4/5' in a phone row's right-hand column, 'Best 4 / 5' under a card's text on computers. */
+  const bestMarkup = (value: string | number, total: number) =>
+    `<span class="arcade-best"><span class="narrow-text">Best ${value}/${total}</span><span class="wide-text">Best ${value} / ${total}</span></span>`;
   /** The button on a card (computers only): play icon, name, chevron. */
   const cueMarkup = (label: string) => `${icons.play(24)}<span class="arcade-cue-label">${label}</span>${icons.chevron(24)}`;
 
@@ -74,10 +77,10 @@ export function renderArcadeView(container: HTMLElement): void {
               <a class="arcade-game" href="#/arcade/${game.mode}">
                 <span class="menu-row-text">
                   <strong>${game.title}</strong>
-                  ${game.mode.startsWith('missing-') ? `<small>Best ${stats.best[game.mode] ?? '–'} / ${game.mode === 'missing-snap' ? 5 : 10}</small>` : ''}
                   <small class="narrow-text">${game.short}</small>
                   <small class="wide-text">${game.long}</small>
                 </span>
+                ${game.mode.startsWith('missing-') ? bestMarkup(stats.best[game.mode] ?? '–', game.mode === 'missing-snap' ? 5 : 10) : ''}
                 <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">${cueMarkup('Play')}</span>
                 ${icons.chevron(18)}
               </a>
@@ -92,15 +95,15 @@ export function renderArcadeView(container: HTMLElement): void {
           ${QUIZ_BANKS.map((bank) => {
             const best = stats.best[quizBestKey(bank)];
             const count = `${bank.draw} questions from ${bank.questions.length}`;
-            const record = best === undefined ? '' : ` · best ${best}/${bank.draw}`;
             return `
             <li>
               <a class="arcade-game" href="#/arcade/quiz/${encodeURIComponent(bank.id)}">
                 <span class="menu-row-text">
                   <strong>${escapeHtml(bank.title)}</strong>
-                  <small class="narrow-text">${count}${record}</small>
-                  <small class="wide-text">${escapeHtml(bank.summary)} ${count}${record}.</small>
+                  <small class="narrow-text">${count}</small>
+                  <small class="wide-text">${escapeHtml(bank.summary)} ${count}.</small>
                 </span>
+                ${best === undefined ? '' : bestMarkup(best, bank.draw)}
                 <span class="button-outline arcade-play-cue" aria-hidden="true">${cueMarkup('Start')}</span>
                 ${icons.chevron(18)}
               </a>
@@ -113,10 +116,6 @@ export function renderArcadeView(container: HTMLElement): void {
         <summary>Upcoming games (${UPCOMING.length}) <span></span></summary>
         <ul>${UPCOMING.map((name) => `<li>${name}</li>`).join('')}</ul>
       </details>
-      <section class="arcade-later">
-        <h2>Coming later</h2>
-        <p>${UPCOMING.join(' · ')}</p>
-      </section>
     </main>
   `;
 
