@@ -40,11 +40,24 @@ and translates by the change in reach along its instantaneous radial axis.
 | --- | --- |
 | 211CC | Smooth barrel and no wear plug. Rapco FAQ distinguishes the original from the finned successor. A reseller image labelled 211CC shows fins. Its label alone does not resolve the exact core, so the manufacturer distinction governs. |
 | 215cc option | Tempest AA3215CC comparison. Rear-cover wear indicator port (WIP) from SB-008, seven reconstructed fins. Not a generic feature of every 215CC. Plug and bore show location only. |
-| DOC, family envelope | 4.375 in (111.125 mm) face to cover, 3.50 in (88.9 mm) barrel, 3/8-18 NPT. Bosses and hose fittings extend beyond the cover. Threads are not cut. Cessna equipment weight 1.8 lb is distinct from 1.95 lb replacement-family data. |
+| DOC, family envelope | 4.375 in (111.125 mm) face to cover, 3.50 in (88.9 mm) barrel, 3/8-18 NPT. Both fittings project radially from the same side. Threads are not cut. Cessna equipment weight 1.8 lb is distinct from 1.95 lb replacement-family data. |
 | DOC, drive | Lycoming 60297-30 accessory drive table, vacuum pump and direction footnote. Fig. 18 in PC-O-320-D2J confirms the part numbers below. Ratio does not establish tooth counts. |
 | DOC, pumping group | Six movable vanes in an identified Airborne 211CC, NTSB NYC00FA248 p. 7. The count does not determine the ellipse or rotor dimensions. |
 | REC, internals | Semiaxes 34 and 32 mm, offset 4 mm, rotor radius 27 mm, 18 × 2 mm blades. Gear teeth and spline lobes are illustrative. Coupling type and material follow the supplied research pending a pinned applicable manufacturer drawing. |
 | UNRESOLVED | Actual core dimensions, wear limits, profile and engagement of splines, adapter depth, inlet clocking, compressed gasket thickness, true seal seat and shaft fits. Measure a known core before promoting these to manufacturing dimensions. |
+
+### Photo reconstruction (REC)
+
+The supplied blue-background 211CC and finned AA3215CC side views show two
+ports on one side. The smooth barrel has two shallow retaining bands. Only
+the finned comparison has a rear wear plug. Port centers are 28 and 96 mm
+from the mounting face, with hose ends at −68 mm along contract Z. The
+photos show protective caps. Fitting profiles and the forward inlet / aft
+outlet assignments remain provisional.
+
+The supplied 61098 face and shaft photo guides the four mounting ears,
+raised circular seal seat, adjacent dowel, compact gear face and longer
+journal. The 12-lobe drive profile is illustrative.
 
 ### Drive stack and mounting
 
@@ -72,7 +85,8 @@ With the CAD server and web tools installed, run
 `python scripts/bake_preview_model.py --model airborne-211cc --out build/preview-bake`.
 Inspect the 19-part ghosted 211CC study. Option A moves the drive, gaskets,
 adapter, seal, rotor group, stator and rear group along X. Dowel stays with
-adapter, vanes stay in their slots and nipples stay with cover. The flange
+adapter and vanes stay in their slots. The forward nipple travels 115 mm
+with the stator. The aft nipple travels 145 mm with the rear cover. The flange
 and coupling are stationary. Reassembly reverses the same exploded clip.
 Only the 211CC is a web release candidate. The 215CC is a CAD comparison.
 
@@ -97,14 +111,14 @@ folder use the opposite viewing direction and are superseded.
 
 ### Version 0.1.0 review package
 
-- [Verified GLB, gzip, source GLB and contract](https://drive.google.com/drive/folders/1pYKUKZgiQIdqyLp0_7Jh-ukj1LjXPIG4)
-- [Assembled view](https://drive.google.com/file/d/15eO1ZsjmVnQKlaCzLtwhmBa4W6CWwK5s/view) and [axial separation](https://drive.google.com/file/d/1Xnj_8iuWl4hdwLed-4yrzWIjflgYUVuB/view)
 - [Descriptor](../../releases/airborne-211cc-0.1.0.json) and [hash-bound contract](../../releases/contracts/airborne-211cc-0.1.0-contract.json)
 
 The independently regenerated web files matched both archived hashes.
 The four-second operating clip moves nine nodes. Axial separation moves
-17 nodes. The installed C172P exterior check evaluated 339 pairs with no
-overlaps and 17 listed contacts. The nearest pump body clearance was
+17 nodes. The installed C172P exterior check found no overlaps in the
+339 pairs selected by the previous geometry. Recomputing the 40 mm screen
+with the radial fittings tested 324 pairs with zero overlaps and all 17
+listed contacts. The count changes with the fitting bounds. The nearest pump body clearance was
 3.54 mm to the oil filter. These installed results apply to the exterior
 proxy and retained pad, not the reconstructed internal drive fit.
 
@@ -113,3 +127,35 @@ main CI, the Preview Lab bake can stage the registry card from actual
 uploaded hashes. Verify the deployed card, counterclockwise direction
 facing the pad, all six sliding vanes and reverse playback on the target
 phone before ending classroom review.
+
+### IO-320 fit study and limits
+
+The PA-30 standalone assembly still uses its own smaller pump. For a
+substitution study, screen the 603 parts from all 12 standalone groups at
+30° crank angle. Exclude the replaced pump, keep the service-pad center,
+and apply `rear_pose` at the service-pad angle plus quarter turns. Check
+solid intersections after bounding-box screening.
+
+* Keeping the 10 mm transition, the 172° legacy clocking puts the rear
+  nipple into the filter canister (121.79 mm³). At −8° both nipples clear,
+  but the body and cover still intersect the filter.
+* Replacing the transition with 61098 and two 0.8 mm gaskets puts the
+  mounting face 33.6 mm aft of the pad. The rear nipple hits the cylinder
+  3 upper lead at −8° (61.90 mm³). Both fittings intersect the filter at
+  172°. At 82° and 262° both nipples clear.
+  The 82° fitting gaps are 3.62 and 5.08 mm to the filter assembly.
+  The larger housing also conflicts with filter and lead routing in the
+  tested −8° installation. No full IO-320 substitution is approved.
+
+Check the adapter and clocking together before routing hoses. A fitting
+that clears on a short transition can hit a lead on a longer stack.
+
+### Radial revision review images
+
+Opaque exterior views show the castings. The animation retains 0.16 housing alpha.
+
+| View | Drive ID | SHA-256 |
+| --- | --- | --- |
+| 211cc.png | `1AoB0sC9YTD2Jjw8qlX9TzXcuEs7vtl5E` | `7869148ade28ee5aece45e95c2d052e9e9ce723d5a841332d8f93bd1441f901c` |
+| 215cc.png | `128s4Gv3ABQxs9OfBkCrOdFonGCy59P6M` | `7e76c9e6041e1892946a9eaca8150f5275d351c4f97fb49e552be4630dc74ff7` |
+| exploded.png | `1OcGUQ79R6cM59UVA65ejqqkHaJe-ib-s` | `167d6aae3023b490a570d83853dc600f50ed223ea7e6453f15164f060b2b2674` |

@@ -8,10 +8,10 @@
       "role": "accessory",
       "evidence": "reconstructed",
       "component_release": "0.1.0",
-      "source_glb": "build/air/final/airborne-211cc-0.1.0.unopt.glb",
-      "source_drive_id": "1BkHYs9gJd0gVrzcdyYrIv1l4cKrHgDWo",
-      "source_sha256": "b5c99e204377b73b6c4ff5778d83b782d9cc3a0e43e183b462ab272aed331018",
-      "note": "Six sliding vanes, ghosted housing, axial separation and reverse playback. Legacy 40 mm interface. Reconstructed teaching geometry."
+      "source_glb": "build/radial/final/airborne-211cc-0.1.0.unopt.glb",
+      "source_drive_id": "1jxuZ6Is7_R4htuUbQbwaNjexYRhn8Rke",
+      "source_sha256": "b75542a5ac57de4c0177278097c3790b4eda171a774556fafa45db0dd8678954",
+      "note": "Same-side radial fittings, six sliding vanes, ghosted housing and reversible axial separation. Reconstructed teaching geometry on the legacy 40 mm interface."
     }
   ]
 }

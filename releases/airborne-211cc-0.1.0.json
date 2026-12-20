@@ -3,12 +3,12 @@
   "id": "airborne-211cc-0.1.0",
   "title": "Airborne 211CC dry air pump with Lycoming 61098 drive",
   "engine_id": "lycoming_o320_d2j",
-  "source_commit": "ce742da1de79e93c26cd52bf749c1934b1637660",
+  "source_commit": "bab1dd60cdeda5ded1eee329706f188f19f44274",
   "toolchain": {
-    "python": "3.13.5",
-    "cad": "0.11.20",
-    "build123d": "0.13.0",
-    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "python": "3.12.16",
+    "cad": null,
+    "build123d": null,
+    "cadquery-ocp-novtk": null,
     "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
   },
   "optimizer": {
@@ -35,35 +35,35 @@
       "role": "accessory",
       "evidence": "reconstructed",
       "component_release": "0.1.0",
-      "note": "Six sliding vanes, ghosted housing, axial separation and reverse playback. Legacy 40 mm interface. Reconstructed teaching geometry.",
+      "note": "Same-side radial fittings, six sliding vanes, ghosted housing and reversible axial separation. Reconstructed teaching geometry on the legacy 40 mm interface.",
       "source": {
         "file": "airborne-211cc-0.1.0.unopt.glb",
-        "bytes": 333576,
-        "sha256": "b5c99e204377b73b6c4ff5778d83b782d9cc3a0e43e183b462ab272aed331018",
-        "drive_id": "1BkHYs9gJd0gVrzcdyYrIv1l4cKrHgDWo"
+        "bytes": 498288,
+        "sha256": "b75542a5ac57de4c0177278097c3790b4eda171a774556fafa45db0dd8678954",
+        "drive_id": "1jxuZ6Is7_R4htuUbQbwaNjexYRhn8Rke"
       },
       "web": {
         "glb": {
           "file": "airborne-211cc-0.1.0.glb",
-          "bytes": 120220,
-          "sha256": "e9e955653306b48a0c9669a756da72d4a95c38fb553c26764f6cc8a07e7aebca",
-          "drive_id": "125SX3z7m9pFa2lCKE-eatAyKpSYakQma"
+          "bytes": 163076,
+          "sha256": "96f73eb7fc14cc18383daf4422621f7e2e2903c55e0a2e863f2268fbc8a6a4ab",
+          "drive_id": "13u2mWE6c5S5rLooYwNwcK80au330-PTf"
         },
         "gzip": {
           "file": "airborne-211cc-0.1.0.glb.gz",
-          "bytes": 64418,
-          "sha256": "9de5b05bce19c481a0d88a20cf6c6660d36246d9d3a8806e574c904764a605a1",
-          "drive_id": "1t8Afr52Yu5mLO8QYY4JGBLb_YFIExL8q"
+          "bytes": 91044,
+          "sha256": "6bb971deeaa47e4a06d28dfdebed1e2326b26340081b859de106fd2f33db3169",
+          "drive_id": "1ZA1a1wYCfeFcTbWesbfDqnbnRxJpPpzp"
         }
       },
       "optimizer": {
         "roundTripExact": true,
         "trianglesUnchanged": true,
-        "positionErrorRelativeToModel": 2.6116932054769945e-06,
+        "positionErrorRelativeToModel": 3.0142018425815864e-06,
         "normalErrorDegrees": 0,
-        "verticesBefore": 16474,
-        "verticesAfter": 8074,
-        "triangles": 15880
+        "verticesBefore": 25666,
+        "verticesAfter": 12520,
+        "triangles": 24948
       },
       "budget": {
         "passed": true,
@@ -107,8 +107,8 @@
       },
       "contract": {
         "file": "contracts/airborne-211cc-0.1.0-contract.json",
-        "sha256": "4ef2e5adfa9cb7b7d634fb0250302ad807df604f43520e394ae88c6aa127f94f",
-        "drive_id": "1QZtJqu_29vY9GnyQIzlNajTkfNwQYJXi"
+        "drive_id": "1WmMxOIIg10lRbQ0gondIC7mzr_AqT-9u",
+        "sha256": "4916cd5c0a8d807df1756036de73e27325fd4bd2c59d4b351a04ebaa7d98a0bc"
       }
     }
   ],
