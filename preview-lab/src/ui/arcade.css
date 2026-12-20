@@ -30,26 +30,30 @@
   padding: 0 0 calc(80px + env(safe-area-inset-bottom));
 }
 
+/* The page name and what it is for, on one line (the design's App header). */
 .arcade h1 {
   margin: 0;
   padding: 12px var(--gutter);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
-}
-
-.arcade h1 span {
-  margin-left: 4px;
-  color: var(--text-secondary);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.arcade h2 {
-  margin: 0;
   font-size: 16px;
   font-weight: 500;
   line-height: 22px;
+}
+
+.arcade h1 span {
+  margin-left: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+/* Section header: 44 px high, the text 10 px down. */
+.arcade h2 {
+  margin: 0;
+  padding: 10px 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 .arcade ul {
@@ -58,22 +62,33 @@
   list-style: none;
 }
 
+.arcade .stat-strip dd {
+  font-weight: 500;
+}
+
+/* Switch row: 66 px, the name and its note 2 px apart. */
 .arcade .arcade-timed {
   width: calc(100% - 2 * var(--gutter));
-  min-height: 60px;
+  min-height: 66px;
   margin: 0 var(--gutter);
+  padding: 12px 0 11px;
+}
+
+.arcade .arcade-timed .menu-row-text {
+  gap: 2px;
 }
 
 .arcade-games {
-  padding: 12px var(--gutter) 0;
+  padding: 0 var(--gutter);
 }
 
+/* A phone row: name and note on the left, the best score and a chevron on the right. */
 .arcade-game {
   display: flex;
   align-items: center;
   gap: 16px;
-  min-height: 56px;
-  padding: 10px 0;
+  min-height: 62px;
+  padding: 10px 0 9px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
 }
@@ -82,14 +97,30 @@
   text-decoration: none;
 }
 
+.arcade-game > svg {
+  flex: none;
+}
+
+.arcade-game .menu-row-text {
+  gap: 2px;
+}
+
 .arcade-game strong {
   font-size: 16px;
   font-weight: 400;
+  line-height: 24px;
+}
+
+.arcade-best {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
 }
 
 .arcade .wide-text,
-.arcade .arcade-play-cue,
-.arcade-later {
+.arcade .arcade-play-cue {
   display: none;
 }
 
@@ -101,8 +132,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
+  min-height: 44px;
+  font-size: 18px;
   font-weight: 500;
+  line-height: 24px;
   cursor: pointer;
   list-style: none;
 }
@@ -115,6 +148,8 @@
   content: 'Show';
   color: var(--accent-text);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .arcade-upcoming[open] summary span::after {
@@ -128,27 +163,41 @@
 }
 
 @media (min-width: 821px) {
+  /* The content column is 1040 px wide, 56 px under the header. */
   .arcade {
-    max-width: 880px;
-    padding: 32px var(--gutter) 48px;
+    max-width: calc(1040px + 2 * var(--gutter));
+    padding: 56px var(--gutter) 48px;
   }
 
   .arcade h1 {
     padding: 0;
-    font-size: 28px;
-    line-height: 36px;
+    font-size: 32px;
+    line-height: 38px;
   }
 
   .arcade h1 span {
     display: block;
-    margin: 0 0 12px;
+    margin: 8px 0 14px;
+    font-size: 16px;
+    line-height: 24px;
   }
 
+  /* The strip reaches 20 px past the column so its text lines up with the title. */
   .arcade .stat-strip {
     justify-content: flex-start;
-    gap: 24px;
+    gap: 107px;
     width: fit-content;
-    padding: 0 12px;
+    margin-inline: -20px;
+    padding: 0 20px;
+  }
+
+  .arcade .stat-strip div + div::before {
+    left: -54px;
+  }
+
+  .arcade .arcade-timed {
+    width: 100%;
+    margin: 26px 0 0;
   }
 
   .arcade-games {
@@ -158,21 +207,28 @@
   }
 
   .arcade-games h2 {
-    display: none;
+    margin-top: 32px;
+    padding: 0;
+  }
+
+  .arcade-games + .arcade-games h2 {
+    margin-top: 24px;
   }
 
   .arcade-games ul {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 16px 0;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px 16px;
+    margin: 16px 0 0;
   }
 
   .arcade-game {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
     height: 100%;
-    padding: 20px;
+    min-height: 0;
+    padding: 24px;
     border: 0;
     border-radius: var(--radius-lg);
     background: var(--surface-elevated);
@@ -182,21 +238,38 @@
     background: var(--surface-subtle);
   }
 
+  /* 26 px between the text and the button; the best score, when there is one, sits inside that gap and keeps 10 px above and below it. */
+  .arcade-game .menu-row-text {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
   .arcade-game strong {
-    margin-bottom: 8px;
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 500;
+    line-height: 28px;
   }
 
   .arcade-game .menu-row-text small {
     color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* Two lines of room, so the buttons of a row line up. */
+  .arcade-game .menu-row-text .wide-text {
+    min-height: 48px;
+  }
+
+  .arcade-best {
+    margin: -16px 0 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .arcade-game > svg,
-  .arcade .narrow-text,
-  .arcade-upcoming {
+  .arcade .narrow-text {
     display: none;
   }
 
@@ -218,20 +291,9 @@
     text-align: center;
   }
 
-  .arcade .arcade-timed {
-    width: 100%;
-    margin: 0;
-  }
-
-  .arcade-later {
-    display: block;
-    margin-top: 32px;
-  }
-
-  .arcade-later p {
-    margin: 8px 0;
-    color: var(--text-muted);
-    font-size: 14px;
+  .arcade-upcoming {
+    margin-top: 16px;
+    padding: 0;
   }
 }
 
