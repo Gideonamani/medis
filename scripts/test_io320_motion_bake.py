@@ -52,6 +52,7 @@ class IO320MotionBakeTests(unittest.TestCase):
             "Plumbing__Induction_runner_cyl_2": "intake_l",
             "Plumbing__Oil_drainback_cyl_1": "drain_r",
             "Plumbing__Fuel_injector_line_cyl_4": "fuel_lines",
+            "Plumbing__PA30_23883_airbox_shell": "fuel_servo",
             "Plumbing__Harness_bnut_cyl_1_upper": "harness",
             "Plumbing__Ignition_lead_cyl_2_lower": "harness",
         }

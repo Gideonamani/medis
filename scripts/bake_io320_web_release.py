@@ -90,7 +90,7 @@ def classify_explode_group(name: str) -> str:
         return "sump_gasket"
     if raw_low.startswith("sump__") or low.startswith(("74513_", "69602_", "70484_", "lw-12545", "std-111", "std-551")):
         return "sump"
-    if low.startswith(("rsa_sump_transition", "servo_2524145")):
+    if low.startswith(("rsa_sump_transition", "servo_2524145", "pa30_")):
         return "fuel_servo"
     if low.startswith(("hip_fuel_pump", "fuel_pump_")):
         return "fuel_pump"
@@ -477,7 +477,8 @@ def _contract_group_for(cid: str) -> str:
                        "77526_", "72059_", "72312_", "lw-14731", "oil_drainback")):
         return "sump"
     if low.startswith(("rsa_sump_transition", "servo_2524145", "hip_fuel_pump", "fuel_pump_",
-                       "divider_2524232", "fuel_hose_", "fuel_injector_", "fuel_nozzle_", "induction_runner")):
+                       "divider_2524232", "fuel_hose_", "fuel_injector_", "fuel_nozzle_",
+                       "induction_runner", "pa30_")):
         return "fuel-induction"
     return "accessory-housing"
 
