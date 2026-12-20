@@ -1,0 +1,171 @@
+{
+  "schema": "4212.animated-study/v1",
+  "model": "airborne-211cc",
+  "scope": "Reconstructed dry air pump. Illustrative motion, not service data.",
+  "groups": [
+    {
+      "id": "pump",
+      "label": "Airborne 211CC"
+    },
+    {
+      "id": "drive",
+      "label": "61098 drive"
+    }
+  ],
+  "parts": [
+    {
+      "id": "61098_Vacuum_pump_drive_adapter",
+      "label": "61098 Vacuum pump drive adapter",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "06A19956_Seal",
+      "label": "06A19956 Seal",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "STD-1774_Dowel",
+      "label": "STD-1774 Dowel",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "72970_Driven_gear",
+      "label": "72970 Driven gear",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "61183_Accessory_adapter_gasket",
+      "label": "61183 Accessory adapter gasket",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "8313_Vacuum_pump_gasket",
+      "label": "8313 Vacuum pump gasket",
+      "group": "drive",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Dry_air_pump_body",
+      "label": "211CC Dry air pump body",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_End_cover",
+      "label": "211CC End cover",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Drive_coupling",
+      "label": "211CC Drive coupling",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Inlet_nipple",
+      "label": "211CC Inlet nipple",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Outlet_nipple",
+      "label": "211CC Outlet nipple",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Flange",
+      "label": "211CC Flange",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Carbon_rotor",
+      "label": "211CC Carbon rotor",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_1",
+      "label": "211CC Vane 1",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_2",
+      "label": "211CC Vane 2",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_3",
+      "label": "211CC Vane 3",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_4",
+      "label": "211CC Vane 4",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_5",
+      "label": "211CC Vane 5",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    },
+    {
+      "id": "211CC_Vane_6",
+      "label": "211CC Vane 6",
+      "group": "pump",
+      "description": "Reconstructed training model"
+    }
+  ],
+  "motions": [
+    {
+      "id": "operating-cycle",
+      "label": "Operating mechanism",
+      "loop": true,
+      "stages": [
+        {
+          "progress": 0,
+          "label": "Operating mechanism",
+          "note": "Facing the engine drive pad, the six vanes slide as the rotor turns counterclockwise."
+        }
+      ]
+    },
+    {
+      "id": "exploded",
+      "label": "Exploded overview",
+      "loop": false,
+      "stages": [
+        {
+          "progress": 0,
+          "label": "Exploded overview",
+          "note": "Separate along the drive axis."
+        }
+      ]
+    },
+    {
+      "id": "reassembly",
+      "label": "Reassembly overview",
+      "clip": "exploded",
+      "reverse": true,
+      "loop": false,
+      "stages": [
+        {
+          "progress": 0,
+          "label": "Return to the assembled position"
+        }
+      ]
+    }
+  ],
+  "asset_sha256": "96f73eb7fc14cc18383daf4422621f7e2e2903c55e0a2e863f2268fbc8a6a4ab"
+}

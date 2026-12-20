@@ -129,7 +129,11 @@ def main() -> int:
     rows = report(json.loads(args.registry.read_text(encoding="utf-8")), args.head)
     if args.select:
         # A model whose published commit is unknown is rebaked too: nothing shows it is current.
-        print(" ".join(r["id"] for r in rows if r["automated"] and r["state"] != "current"))
+        selected = [r["id"] for r in rows if r["automated"] and r["state"] != "current"]
+        # Bootstrap only after CI on main. The registry card needs the real asset hashes.
+        if not any(r["id"] == "airborne-211cc" for r in rows):
+            selected.append("airborne-211cc")
+        print(" ".join(selected))
         return 0
     print(table(rows, args.markdown))
     if args.json:

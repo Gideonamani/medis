@@ -1,0 +1,17 @@
+{
+  "id": "airborne-211cc-0.1.0",
+  "title": "Airborne 211CC dry air pump with Lycoming 61098 drive",
+  "engine_id": "lycoming_o320_d2j",
+  "assets": [
+    {
+      "name": "airborne-211cc-0.1.0",
+      "role": "accessory",
+      "evidence": "reconstructed",
+      "component_release": "0.1.0",
+      "source_glb": "build/radial/final/airborne-211cc-0.1.0.unopt.glb",
+      "source_drive_id": "1jxuZ6Is7_R4htuUbQbwaNjexYRhn8Rke",
+      "source_sha256": "b75542a5ac57de4c0177278097c3790b4eda171a774556fafa45db0dd8678954",
+      "note": "Same-side radial fittings, six sliding vanes, ghosted housing and reversible axial separation. Reconstructed teaching geometry on the legacy 40 mm interface."
+    }
+  ]
+}

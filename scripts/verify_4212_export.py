@@ -88,6 +88,9 @@ def verify(glb_path: Path, contract_path: Path) -> dict:
     for motion in contract.get("motions", []):
         mid = motion["id"]
         clip_name = motion.get("clip") or mid
+        if motion.get("reverse") and (clip_name == mid or clip_name not in motion_ids):
+            errors.append(f"Invalid reverse source: {clip_name}")
+            continue
         if clip_name not in measured_by_name:
             errors.append(f"Missing baked glTF animation clip: {clip_name} (for motion {mid})")
             continue
