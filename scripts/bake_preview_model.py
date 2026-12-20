@@ -195,12 +195,20 @@ def cad_command() -> str:
 
 
 def thumbnail_source(baker: Baker, glb: Path) -> Path:
-    """OCCT needs uncompressed geometry without the C172P flow overlays."""
+    """OCCT needs uncompressed geometry without the system-flow overlays.
+
+    The C172P bake writes a static thumbnail GLB. The D2J bake has carried the
+    starting-system flow since #256, so its thumbnail uses the static export the
+    animation bake starts from.
+    """
     if baker.model_id == "c172p-o320-d2j-installation":
         static = glb.with_suffix(".thumbnail.glb")
         if not static.is_file():
             raise FileNotFoundError(static)
         return static
+    raw = glb.with_suffix(".raw.glb")
+    if raw.is_file():
+        return raw
     unopt = glb.with_suffix(".unopt.glb")
     return unopt if unopt.is_file() else glb
 

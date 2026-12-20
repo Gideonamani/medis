@@ -89,6 +89,18 @@ class ThumbnailSource(unittest.TestCase):
             self.assertEqual(glb.read_bytes(), b"optimized")
             self.assertEqual(bake.thumbnail_source(bake.BAKERS["lycoming-o320-d2j"], glb), animated)
 
+    def test_d2j_snapshot_prefers_the_static_export(self):
+        baker = bake.BAKERS["lycoming-o320-d2j"]
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            glb = out / "d2j.glb"
+            animated = out / "d2j.unopt.glb"
+            animated.write_bytes(b"animated with starting-system flow")
+            self.assertEqual(bake.thumbnail_source(baker, glb), animated)
+            raw = out / "d2j.raw.glb"
+            raw.write_bytes(b"static export")
+            self.assertEqual(bake.thumbnail_source(baker, glb), raw)
+
 
 class RegistryMotion(unittest.TestCase):
     def test_reverse_playback_counts_as_reassembly(self):
