@@ -15,6 +15,15 @@ Tick what applies; write "n/a" with a reason for what does not. See AGENTS.md.
 - [ ] New numbers in `spec.py` carry an evidence category, applicable source revision, and exact locator
 - [ ] The model is **complete**: operating and exploded clips baked in, reassembly baked or declared as reverse of exploded, all measured (or a written waiver in the plan, with the approver). Say "not yet" if this PR leaves it incomplete: `docs/STATUS.md` will list it.
 
+## Preview Lab UI
+
+Only for a change under `preview-lab/src/ui/`; write "n/a" otherwise. See [the design system](../docs/preview-lab/DESIGN_SYSTEM.md).
+
+- [ ] Design screen or component this implements: <!-- name it, e.g. "D5 · Arcade" or "Present dock" -->
+- [ ] Colours are tokens, buttons are components, and `npm run check:ui` passes with no new baseline entry
+- [ ] Screenshots beside the design export: 390 px phone and computer, `teal-dark` and a light theme
+- [ ] What I did not look at:
+
 ## Project records
 
 - [ ] `python scripts/ci_checks.py --fast` passes (and the full run, if geometry changed)
