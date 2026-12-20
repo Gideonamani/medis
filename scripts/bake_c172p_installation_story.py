@@ -890,33 +890,13 @@ def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> d
 
 # --------------------------------------------------------------------------- main
 def _engine_parts_cached(cache: Path | None):
-    """standalone_o320_d2j_parts(crank_deg=REST), kept as BREP files in `cache` between runs."""
-    import build123d as bd
+    """Both previews share the D2J groups, in native assembly order."""
+    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+    from scripts.geometry_cache import bake_group
 
-    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
-
-    index = cache / "index.json" if cache else None
-    if index is not None and index.exists():
-        rows = json.loads(index.read_text())
-        parts = []
-        for row in rows:
-            shape = bd.import_brep(str(cache / row["file"]))
-            shape.label = row["label"]
-            shape.color = bd.Color(*row["rgba"])
-            parts.append(shape)
-        print(f"Loaded {len(parts)} cached engine parts from {cache}", flush=True)
-        return parts
-    parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=REST_CRANK_DEG)
-    if cache is not None:
-        cache.mkdir(parents=True, exist_ok=True)
-        rows = []
-        for i, p in enumerate(parts):
-            name = f"{i:04d}.brep"
-            bd.export_brep(p, str(cache / name))
-            rgba = tuple(p.color) if p.color is not None else (0.7, 0.7, 0.7, 1.0)
-            rows.append({"file": name, "label": p.label, "rgba": list(rgba)})
-        index.write_text(json.dumps(rows) + "\n", encoding="utf-8")
-        print(f"Cached {len(parts)} engine parts in {cache}", flush=True)
+    parts = []
+    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG):
+        parts.extend(build(*args) if cache is None else bake_group(cache, name, build, *args))
     return parts
 
 

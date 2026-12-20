@@ -84,6 +84,17 @@ imports, `requirements.lock` and the Python version. Anything else rebuilds them
 check script should also run inside `scripts/check_memo.py`'s `run_memo()`: `cad` memoises `@memo` builders only inside
 a model build, so without it a check rebuilds the same part every time it is asked for.
 
+The Preview Lab bake shares the eleven D2J engine groups between the standalone and C172P
+builds. Pass `--engine-cache build/preview-bake/engine` to reuse them across sequential bakes.
+The workflow restores only `groups-v1`. Each group keeps its two most recently used input
+keys, including the active build123d and OCP versions. A builder reading non-Python files must
+declare those repository-relative paths with `data_files`. The legacy unkeyed index is ignored.
+Use `MEDIS_BREP_CACHE=0` for a cold bake or omit `--engine-cache`. Do not share a writable
+cache between concurrent processes building the same group. Run
+`python -m scripts.check_preview_cache` with the CAD environment for an isolated full engine
+comparison of uncached, populated, warm and one-evicted-group runs. These timings exclude
+meshing, animation and packaging. Installation-only hardware is still rebuilt.
+
 A check over a whole engine should also split its build into groups and its meshing into parts, so that a run after a
 small change pays only for what changed. `scripts/check_o320_full_assembly.py` is the pattern. It builds the groups
 `standalone_engine.standalone_groups` lists, each through `geometry_cache.cached_list`. It then reads each solid back
