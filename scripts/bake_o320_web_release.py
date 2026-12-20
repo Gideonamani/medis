@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bake the verified 554-solid Lycoming O-320-D2J GLB into a 4212PistonEngine web release.
 
-Bakes two real glTF animation clips into the reopened 554-solid GLB:
+Bakes three glTF animation clips into the reopened 554-solid GLB:
   1. `operating-cycle` (8.0 s, 720° 4-stroke cycle):
        - Crankshaft + 149T starter ring gear: 720° continuous rotation
        - Camshaft + cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
@@ -18,6 +18,8 @@ Bakes two real glTF animation clips into the reopened 554-solid GLB:
          the fixed crankshaft anchor (0 collisions, 0 floating confetti).
        - Reassembly is declared in the 4212.animated-study/v1 contract via
          `"clip": "exploded", "reverse": true` (zero duplicate clip bytes).
+
+  3. `starting-system` (8.0 s): illustrative pinion travel and synchronized cranking.
 
 Then optimizes via `tools/web-export/optimize_model.mjs` (meshopt + gzip), checks
 `releases/web-budget.json`, verifies real motion via `inspect_motion.mjs`, and writes
@@ -524,7 +526,7 @@ def _merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
     return new_bin
 
 
-def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None) -> list[str]:
+def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None, study: dict | None = None) -> list[str]:
     doc, binary = _load_glb(source_glb)
     binary = _merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
@@ -614,6 +616,10 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
         low = raw_name.lower()
         t0 = tuple(node.get("translation", [0.0, 0.0, 0.0]))
         r0 = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+
+        if raw_name == "MZ_6222_sliding_pinion_study":
+            from scripts.starter_motion import pivot_m as starter_pivot
+            _recenter_node_mesh_to_pivot(doc, binary, old_idx, starter_pivot())
 
         # Crankshaft & Starter Ring Gear: 720 deg about +X at origin (offset -REST_CRANK_DEG so k=0 is Cyl 1 Firing TDC)
         if low.startswith(("crankshaft__", "starterring__")):
@@ -771,6 +777,23 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
     anim.add_clip("operating-cycle", op_tracks)
     anim.add_clip("exploded", exp_tracks)
 
+    if "MZ_6222_sliding_pinion_study" in part_names:
+        from scripts.bake_web_motion import Bake
+        from scripts.web_system_flows import SystemFlowBuilder
+
+        flow = Bake.for_existing_document(doc, binary, [{"id": name} for name in part_names])
+        builder = SystemFlowBuilder(flow)
+        operating = [(i, path, times, list(zip(*[iter(values)] * (4 if path == "rotation" else 3))), "LINEAR")
+                     for i, path, times, values in op_tracks]
+        builder.build_starting_and_charging(operating, ring_deg=0., starter_only=True)
+        if not builder.systems:
+            raise ValueError("Incomplete D2J starter hardware")
+        builder.finalize_systems()
+        metadata = {"systems": builder.systems, "motions": flow.motions}
+        doc["scenes"][scene_idx].setdefault("extras", {})["study"] = metadata
+        if study is not None:
+            study.update(metadata)
+
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)
     out_unopt_glb.write_bytes(_pack_glb(doc, binary))
     print(f"Baked unoptimized animated GLB: {out_unopt_glb} ({out_unopt_glb.stat().st_size / MIB:.2f} MiB, "
@@ -869,7 +892,7 @@ def _is_cylinder_valve_train(pid: str) -> bool:
     return False
 
 
-def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None) -> dict:
+def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None, study: dict | None = None) -> dict:
     groups = [
         {"id": "crankcase", "label": "Crankcase and crankshaft"},
         {"id": "cylinder-1", "label": "Cylinder 1"},
@@ -980,7 +1003,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     {"progress": 100, "label": "Assembled", "note": "Every part returned to its verified assembled place."},
                 ],
             },
-        ],
+        ] + (study or {}).get("motions", []),
+        "systems": (study or {}).get("systems", []),
         "asset_sha256": _sha256(decoded_glb),
     }, teardown_layers=teardown_layers)
 
@@ -995,7 +1019,8 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     unopt = args.out / f"{args.name}.unopt.glb"
     teardown_layers: dict[str, int] = {}
-    part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers)
+    study = {}
+    part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers, study=study)
 
     print("Optimizing animated GLB with meshopt (tools/web-export/optimize_model.mjs)...")
     report = optimize(unopt, args.out, args.name, load_budget())
@@ -1024,7 +1049,7 @@ def main() -> int:
               f"channels={clip['channels']}, animated_parts={len(clip['parts'])}, "
               f"max_trans={max_tr:.1f}mm, max_rot={max_rot:.1f}°")
 
-    contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers)
+    contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers, study=study)
     contract_path = args.out / "lycoming-o320-d2j-contract.json"
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
 

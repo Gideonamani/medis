@@ -36,7 +36,7 @@ the photographed drive-end boss is visibly offset toward the window.
 | Mounting foot | Image 4 and PC-615-2C Fig. 20. Four visible hole centers and contact perimeter | 96 × 94 mm sole, 80 × 74 mm centers, 8.8 mm draft bores | Four positions are documented by the catalog. Project case CAD supplies hole spacing. The 5/16 in hardware nominal is documented in the IO-540 figure and the CAD bore is illustrative. |
 | Recess and ribs | Images 2 and 4. Milled contact perimeter and central pocket | Shallow peripheral relief and a deeper blind pocket | Pocket shape is reconstructed. Hidden depths, cast wall thickness and mounting foot position are provisional. |
 | Drive-end bearing head | Images 4 and 6. Open window and protruding machined eccentric boss | Pinion axis 16 mm toward the mounting side | Reconstructed visually. The actual center distance and reduction internals require physical measurements or a section drawing. |
-| Pinion | Image 4 and PC-303 Fig. 6. Drive axis and ring face | Illustrative 10-tooth silhouette, 12 mm face, 17 mm trial translation | Ring designation is documented. Pinion tooth count, profile, travel and backlash remain unresolved. |
+| Pinion | Image 4 and PC-303 Fig. 6. Drive axis and ring face | SI-1121 nine-tooth study, 12 mm face, 17 mm trial translation | Ring designation is documented. Pinion tooth count, profile, travel and backlash remain unresolved. |
 | Terminal | Images 3 and 5. Rear cap with center boss, single post and insulator | Offset from motor axis by 25 mm laterally and 9 mm toward mount | Reconstructed clocking and appearance. Stud size, projection and cable clearance are provisional. |
 
 ## Interface contract
@@ -74,7 +74,7 @@ four mounting points. The hardware photos also show scallops and bosses
 around the sole recess. The CAD uses a rounded recess and simplified web
 for this pass.
 
-With the sole on the project pad, both poses clear the 71 archived
+Historical ten-tooth baseline (superseded). With the sole on the project pad, both poses clear the 71 archived
 crankcase solids. The draft casting intersects the 72566 ring by
 87.47 mm³ in both poses. At 17 mm of illustrative travel the pinion tooth
 band overlaps the ring face by 7.92 mm axially, and the study tooth shapes
@@ -94,3 +94,25 @@ The assembled and trial-extended STEP and GLB files, review sheet and
 fit report are archived as a draft set. All six were read back by file
 ID and matched the local filenames, sizes and destination.
 [MZ-6222 Model_Exports](https://drive.google.com/drive/folders/1zVGE16SmGBB5Z89hCZE5fCECnGQCzybB)
+
+## SI-1121 correction for #246
+
+Lycoming, Identification of Starters and Ring Gears, SI 1121, 24 December 1964,
+[transcription](https://www.scribd.com/document/1000314009/SI1121-Gears-Ring-Identification),
+12/14 row, Fig. 2 dimension A and pitch footnote. The 149-tooth family
+uses nine drive teeth and a 13/32 inch support shaft. The detailed model
+uses A at the drive shaft and retains illustrative diametral allowances.
+The source describes identification, not a manufacturing drawing. No
+archivable original was available. Confirm the shaft steps against a
+sectioned drive drawing before release.
+
+Pitch radii follow N × 25.4 / (2 × 12). Their sum is a reference spacing
+only. The legacy PA-30 cylindrical clearance proxy retains its independent
+11 mm envelope. Record the nominal and as-installed fits separately to
+avoid treating phase clearance as evidence of torque transmission.
+
+The nine-tooth rerun of `python -m scripts.check_mz_6222 <output>` reopened
+nine valid solids in each pose with no internal interference detected.
+At the sampled ring orientation, the casting intersects 72566 by 100.8756 mm³
+in both poses. The shaft spacing exceeds the pitch sum by 4.8863 mm.
+The case STEP was unavailable for this run. See #257 for the fit study.

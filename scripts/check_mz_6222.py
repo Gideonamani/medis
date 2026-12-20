@@ -25,7 +25,7 @@ def _fit_report(retracted, engaged, case):
     case_parts = bd.import_step(case).children if case else []
     pinion_axis = (pose * bd.Pos(0, *I.MZ6222_PINION_YZ)).position
     center_distance = bd.Vector(0, pinion_axis.Y, pinion_axis.Z).length
-    nominal_distance = starter_ring_gear.PITCH_RADIUS + S.starter_preview_pinion_radius
+    nominal_distance = starter_ring_gear.PITCH_RADIUS + S.mz6222_pinion_radius
     ring = ring_parts[-1].bounding_box()
     report = {
         "project_axis_spacing_mm": round(center_distance, 4),
