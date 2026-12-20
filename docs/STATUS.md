@@ -65,6 +65,7 @@ A model is complete only when its web GLB covers three clip roles that really mo
 
 | Release | Asset | Operating | Exploded | Reassembly | Complete |
 |---|---|---|---|---|---|
+| `airborne-211cc-0.1.0` | `airborne-211cc-0.1.0` | met | met | met | yes |
 | `io320-web-0.1.0` | `bendix_s20_cutaway` | missing | missing | missing | **no** |
 | `io320-engines-web-0.1.0` (plan, not built) | `lycoming-io320-b1a` | not built | not built | not built | **no** |
 | `io320-engines-web-0.1.0` (plan, not built) | `lycoming-o320-d2j` | not built | not built | not built | **no** |

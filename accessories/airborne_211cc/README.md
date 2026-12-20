@@ -94,3 +94,22 @@ folder use the opposite viewing direction and are superseded.
 - Tempest rear inspection port, SB-008 — https://aeroaccessories.com/wp-content/uploads/2019/01/Service-Bulletin-SB-008-Revision-O-060112.pdf
 - Family envelope reference carried from the original specification — https://www.mcfarlaneaviation.com/products/AA3225CC/
 - Comparison photo, identity uncertain — https://baspartsales.com/211cc-piper-airborne-dry-air-pump-assembly/
+
+### Version 0.1.0 review package
+
+- [Verified GLB, gzip, source GLB and contract](https://drive.google.com/drive/folders/1pYKUKZgiQIdqyLp0_7Jh-ukj1LjXPIG4)
+- [Assembled view](https://drive.google.com/file/d/15eO1ZsjmVnQKlaCzLtwhmBa4W6CWwK5s/view) and [axial separation](https://drive.google.com/file/d/1Xnj_8iuWl4hdwLed-4yrzWIjflgYUVuB/view)
+- [Descriptor](../../releases/airborne-211cc-0.1.0.json) and [hash-bound contract](../../releases/contracts/airborne-211cc-0.1.0-contract.json)
+
+The independently regenerated web files matched both archived hashes.
+The four-second operating clip moves nine nodes. Axial separation moves
+17 nodes. The installed C172P exterior check evaluated 339 pairs with no
+overlaps and 17 listed contacts. The nearest pump body clearance was
+3.54 mm to the oil filter. These installed results apply to the exterior
+proxy and retained pad, not the reconstructed internal drive fit.
+
+The release remains subject to human review. After review and successful
+main CI, the Preview Lab bake can stage the registry card from actual
+uploaded hashes. Verify the deployed card, counterclockwise direction
+facing the pad, all six sliding vanes and reverse playback on the target
+phone before ending classroom review.

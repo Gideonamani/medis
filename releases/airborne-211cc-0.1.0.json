@@ -1,0 +1,149 @@
+{
+  "schema": "lycoming.release/v1",
+  "id": "airborne-211cc-0.1.0",
+  "title": "Airborne 211CC dry air pump with Lycoming 61098 drive",
+  "engine_id": "lycoming_o320_d2j",
+  "source_commit": "ce742da1de79e93c26cd52bf749c1934b1637660",
+  "toolchain": {
+    "python": "3.13.5",
+    "cad": "0.11.20",
+    "build123d": "0.13.0",
+    "cadquery-ocp-novtk": "8.0.1.1.0",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "optimizer": {
+    "file": "optimize_model.mjs",
+    "source_repository": "Gideonamani/4212PistonEngine",
+    "source_path": "scripts/optimize_model.mjs",
+    "source_commit": "cb7501a7a30eb95cb13d0df6f0958e2e15e6944a",
+    "sha256": "1b51145b2e1e262c62c67cf49bab6916fffedf03cf61d6cc70707667398ecc46",
+    "modified": false,
+    "why": "4212PistonEngine's viewer already loads this optimizer's output (EXT_meshopt_compression and KHR_mesh_quantization), and the optimizer proves its own result: lossless welding and sharing, bounded rounding error, and an exact round-trip. A second optimizer would need the same proof.",
+    "how_to_update": "Copy the new scripts/optimize_model.mjs from 4212PistonEngine unchanged, then update source_commit and sha256 here and run: python -m unittest scripts.test_export_web"
+  },
+  "budget": {
+    "schema": "lycoming.web-budget/v1",
+    "transfer_mib_max": 16,
+    "decoded_mib_max": 40,
+    "basis": "Starting points, not measurements. 4212PistonEngine's largest published model transfers 16.5 MiB (Merlin III, 17.28 MB gzip) and its operating cylinder 15.2 MiB; its release gate is a Samsung Galaxy A16 in Chrome. Tune these after the first physical-phone check.",
+    "transfer": "the gzip file a browser downloads",
+    "decoded": "the .glb after unpacking, which is what the browser parses and uploads to the GPU"
+  },
+  "assets": [
+    {
+      "name": "airborne-211cc-0.1.0",
+      "role": "accessory",
+      "evidence": "reconstructed",
+      "component_release": "0.1.0",
+      "note": "Six sliding vanes, ghosted housing, axial separation and reverse playback. Legacy 40 mm interface. Reconstructed teaching geometry.",
+      "source": {
+        "file": "airborne-211cc-0.1.0.unopt.glb",
+        "bytes": 333576,
+        "sha256": "b5c99e204377b73b6c4ff5778d83b782d9cc3a0e43e183b462ab272aed331018",
+        "drive_id": "1BkHYs9gJd0gVrzcdyYrIv1l4cKrHgDWo"
+      },
+      "web": {
+        "glb": {
+          "file": "airborne-211cc-0.1.0.glb",
+          "bytes": 120220,
+          "sha256": "e9e955653306b48a0c9669a756da72d4a95c38fb553c26764f6cc8a07e7aebca",
+          "drive_id": "125SX3z7m9pFa2lCKE-eatAyKpSYakQma"
+        },
+        "gzip": {
+          "file": "airborne-211cc-0.1.0.glb.gz",
+          "bytes": 64418,
+          "sha256": "9de5b05bce19c481a0d88a20cf6c6660d36246d9d3a8806e574c904764a605a1",
+          "drive_id": "1t8Afr52Yu5mLO8QYY4JGBLb_YFIExL8q"
+        }
+      },
+      "optimizer": {
+        "roundTripExact": true,
+        "trianglesUnchanged": true,
+        "positionErrorRelativeToModel": 2.6116932054769945e-06,
+        "normalErrorDegrees": 0,
+        "verticesBefore": 16474,
+        "verticesAfter": 8074,
+        "triangles": 15880
+      },
+      "budget": {
+        "passed": true,
+        "violations": []
+      },
+      "motion": {
+        "policy_sha256": "a89a5d6c8a69ece3b77f585ab986acac4e66b1999287981d196fa29621babb64",
+        "parts_with_meshes": 19,
+        "requirements": {
+          "operating": {
+            "clip": "operating-cycle",
+            "present": true,
+            "duration_s": 4,
+            "parts_moved": 9,
+            "max_travel_mm": 8,
+            "max_turn_deg": 180,
+            "status": "met"
+          },
+          "exploded": {
+            "clip": "exploded",
+            "present": true,
+            "duration_s": 4,
+            "parts_moved": 17,
+            "max_travel_mm": 146,
+            "max_turn_deg": 0,
+            "status": "met"
+          },
+          "reassembly": {
+            "clip": "exploded",
+            "present": true,
+            "derived_from": "exploded",
+            "reverse": true,
+            "duration_s": 4,
+            "parts_moved": 17,
+            "max_travel_mm": 146,
+            "max_turn_deg": 0,
+            "status": "met"
+          }
+        },
+        "complete": true
+      },
+      "contract": {
+        "file": "contracts/airborne-211cc-0.1.0-contract.json",
+        "sha256": "4ef2e5adfa9cb7b7d634fb0250302ad807df604f43520e394ae88c6aa127f94f",
+        "drive_id": "1QZtJqu_29vY9GnyQIzlNajTkfNwQYJXi"
+      }
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "components-validate",
+        "outcome": "pass"
+      },
+      {
+        "name": "spec-invariants",
+        "outcome": "pass"
+      },
+      {
+        "name": "unit-tests",
+        "outcome": "pass"
+      },
+      {
+        "name": "part-versions",
+        "outcome": "pass"
+      },
+      {
+        "name": "compile",
+        "outcome": "pass"
+      },
+      {
+        "name": "status-fresh",
+        "outcome": "pass"
+      },
+      {
+        "name": "check_c172p_engine_accessories",
+        "outcome": "pass"
+      }
+    ]
+  },
+  "release_allowed": false
+}
