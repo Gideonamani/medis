@@ -2,14 +2,14 @@
 
 ## Scope and applicability
 
-This standalone study covers exterior geometry, quarter sections and the seal interface at MEDIS
+This standalone study covers exterior geometry, quarter sections and the seal interface based on MEDIS
 `67e7ff8`. It supports identification and comparison. The component catalogue still records
 CH48111-1 as `catalog_only`. No standalone motion, model release or installation approval is implied.
 
 | Variant | Repository application | Seal face to hex top | Thread class | Named parts per view |
 | --- | --- | ---: | --- | ---: |
-| CH48111-1 | O-320-D2J, C172P 17274010 study, LW-13216 | 5.73 in / 145.542 mm | 2A, male | 14 |
-| CH48110-1 | IO-320-B1A, PA-30 9525 study | 4.48 in / 113.792 mm | 2A, male | 14 |
+| CH48111-1 | O-320-D2J, C172P 17274010 study, LW-13216 | 5.73 in / 145.542 mm | 2A, male | 16 |
+| CH48110-1 | IO-320-B1A, PA-30 9525 study | 4.48 in / 113.792 mm | 2A, male | 16 |
 | CH48108-1 | Comparison only, no engine assigned | 4.48 in / 113.792 mm | 2B, female | 13 |
 
 Equal length does not establish interchangeability. The two shorter variants differ at the centre connection.
@@ -48,9 +48,20 @@ Measure the actual land, gasket contact band and compression before assessing se
 
 In the intended filtration path oil enters through the peripheral base openings,
 passes through the media toward the centre tube and returns through the centre connection.
-Trace those regions in the cutaway. The media is a solid annulus, the tube has no
-modeled perforations and the male stud is solid. A continuous fluid passage cannot
-be inferred from this model. The 53E22144 thermostatic valve belongs to the adapter
+For CH48111-1 and CH48110-1 the folded sheet represents the media boundary.
+The lower cap seats around the return, leaving the inlet holes open. The blind
+upper cap prevents a shortcut over the element. The perforations connect the
+inside of the folds to the bored stud. The CAD sheet is impermeable for the
+separation test. Flow through porous paper is a teaching inference, not CFD.
+
+[Champion product description](https://www.championaerospace.com/products/oil-filters)
+and [AV6-R, PDF pages 20–21](https://www.championaerospace.com/wp-content/uploads/2015/06/AV6-R-Aug20141.pdf)
+support pleated media and a corrugated steel centre tube at family level.
+AV6-R SHA-256 `4524f5def7165b5d75e71f78c969ce7ab9921a4336f55ce275c768909c4971de`.
+The smooth perforated support simplifies the corrugations. Fold count, holes,
+closures, bore and internal dimensions are illustrative pending teardown evidence.
+CH48108-1 retains its envelope only. No valve action is inferred for any model.
+The 53E22144 thermostatic valve belongs to the adapter
 study. Its presence does not establish the filter's internal bypass arrangement.
 
 ## Verification and handoff
@@ -64,8 +75,11 @@ The native check compares seal position, can diameter, hex station and stud proj
 within 0.001 mm. It checks valid positive-volume parts, stable names and a retained
 volume fraction of 0.75 ± 0.001 for the cut can, media and tube. At the seated pose
 it checks the gasket and stud separately against the adapter for both male filters
-(intersection threshold 0.0001 mm³). The six native views and four adapter comparisons
-passed on the baseline above without overrides. No female adapter, loaded seal,
+(intersection threshold 0.0001 mm³). For each male filter it gauges the eight inlet holes and outlet,
+then subtracts the solids from a bounded chamber starting inside the plate, past the
+gasket recess. Exactly two spaces must remain. Probe points verify that the outer
+folds communicate with the inlets and the inner gap communicates with the outlet.
+No female adapter, loaded seal,
 full engine clearance, STEP or GLB round trip was evaluated.
 
 For #105 and #102, obtain sectioned hardware evidence for the outlet, media, end seals
@@ -76,3 +90,11 @@ Keep the catalogue entry unreleased until these checks pass.
 **Design takeaway.** Measuring the complete bounding box would add stud projection
 to the catalogue length and print layers to the diameter. Check the physical datums
 on named parts so a label change cannot silently change the fit measurement.
+
+
+## Static review, 2026-12-20
+
+[CH48111-1 comparison](https://drive.google.com/file/d/1coo4nOOf3p46LAZkFTu75xsW75iQrPdG/view)
+in [Renders](https://drive.google.com/drive/folders/1eebzBlJEKKwJOh2hKbuy59nlABBXBW2-)
+shows the same section before and after the change, followed by the exposed element.
+The last view hides the shell and inlet hardware for inspection.

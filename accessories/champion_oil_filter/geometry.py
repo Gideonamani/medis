@@ -117,6 +117,35 @@ def _hex_nut(z: float, height: float) -> bd.Solid:
     return bd.Pos(Z=z) * nut
 
 
+def _element(base: float, seat: float, top: float):
+    """Male models only. Both ends seal the folded sheet and tube."""
+    od, bore, cap = mm("element_od"), mm("outlet_bore"), mm("cap_thickness")
+    lower = _ring(od, bore, seat, cap).fuse(_ring(mm("neck_od"), bore, base, seat - base))
+    upper = _cyl(od, top, cap)
+    start = seat + cap
+    span = top - start
+    folds = int(SERIES["pleats"].value)
+
+    def profile(inset):
+        points = []
+        for i in range(2 * folds):
+            angle = math.pi * i / folds
+            radius = (od / 2 if i % 2 else mm("fold_root_radius") + mm("fold_skin")) - inset
+            points.append((radius * math.cos(angle), radius * math.sin(angle)))
+        return bd.Polygon(*points, align=None)
+
+    sheet = profile(0) - profile(mm("fold_skin"))
+    media = bd.Pos(Z=start) * bd.extrude(sheet, amount=span)
+    tube = _ring(mm("tube_od"), mm("tube_id"), start, span)
+    rows, columns = (int(SERIES[key].value) for key in ("tube_rows", "tube_columns"))
+    # Each transverse cutter makes two opposite holes. Keep them off the section planes.
+    tool = bd.Rot(Y=90) * _cyl(mm("tube_hole_d"), -od / 2, od)
+    holes = [bd.Pos(Z=start + span * (row + .5) / rows) * bd.Rot(Z=360 * (col + .5) / columns) * tool
+             for row in range(rows) for col in range(columns // 2)]
+    return media, tube.cut(*holes), [("filter_inlet_end_cap", lower, ZINC),
+                                     ("filter_closed_end_cap", upper, ZINC)]
+
+
 def _filter_z_up(part_number: str, cutaway: bool) -> list[tuple[str, bd.Shape, str]]:
     v = VARIANTS[part_number]
     st = _stations(part_number)
@@ -152,9 +181,13 @@ def _filter_z_up(part_number: str, cutaway: bool) -> list[tuple[str, bd.Shape, s
                       shoulder - wall)
     can = outer - inner
 
-    media_top = can_top - 9.0
-    media = _ring(diameter - 2 * wall - 4.0, 42.0, seam_top + 1.0, media_top - seam_top - 1.0)
-    tube = _ring(38.0, 33.0, plate_z + plate_t + 0.5, media_top - plate_z - plate_t - 0.5)
+    media_top = can_top - mm("dome_space")
+    if v.thread_class == "2A":
+        media, tube, caps = _element(plate_z + plate_t, seam_top, media_top)
+    else:
+        caps = []
+        media = _ring(diameter - 2 * wall - 4.0, 42.0, seam_top + 1.0, media_top - seam_top - 1.0)
+        tube = _ring(38.0, 33.0, plate_z + plate_t + 0.5, media_top - plate_z - plate_t - 0.5)
 
     tab_plate = _tab_plate(can_top)
     nut = _hex_nut(can_top + mm("tab_plate_thickness"), mm("hex_height"))
@@ -171,12 +204,14 @@ def _filter_z_up(part_number: str, cutaway: bool) -> list[tuple[str, bd.Shape, s
         ("canister_wrench_nut", nut, ZINC),
         ("filter_media_study", media, MEDIA),
         ("perforated_center_tube_envelope", tube, STEEL),
+        *caps,
         *_champion_label(radius, label_centre, v.part_number),
     ]
     if v.thread_class == "2A":
         stud = _cyl(thread, -mm("stud_length"), mm("stud_length") + plate_z + plate_t)
         stud = bd.chamfer(stud.edges().filter_by_position(bd.Axis.Z, -mm("stud_length") - 0.01,
                                                           -mm("stud_length") + 0.01), 1.0)
+        stud -= _cyl(mm("outlet_bore"), -mm("stud_length") - 1, mm("stud_length") + plate_z + plate_t + 2)
         parts.insert(3, ("canister_base_threaded_stud", stud, ZINC))
 
     if cutaway:

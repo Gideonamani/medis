@@ -4,10 +4,23 @@ from pathlib import Path
 import unittest
 
 from accessories.champion_oil_filter.spec import APPLICATIONS, VARIANTS
-from scripts.check_champion_filter import check_dimensions
+from scripts.check_champion_filter import check_dimensions, check_separation
 
 
 class ChampionFilter(unittest.TestCase):
+    def test_flow_connectivity(self):
+        class Space(set):
+            is_inside = set.__contains__
+
+        clean = ["return", "inner folds"]
+        dirty = ["inlet", "outer folds"]
+        check_separation([Space(dirty), Space(clean)], clean, dirty)
+        for broken in ([Space(clean + dirty)],
+                       [Space(clean), Space(["inlet"])],
+                       [Space(["return"]), Space(["inner folds"]), Space(dirty)]):
+            with self.assertRaisesRegex(ValueError, "blocked passage"):
+                check_separation(broken, clean, dirty)
+
     def test_variant_dimensions_from_seal(self):
         cases = (("CH48111-1", 145.542, 14, "2A"),
                  ("CH48110-1", 113.792, 14, "2A"),
