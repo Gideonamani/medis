@@ -130,16 +130,24 @@ def _build_wing_nacelle_fillets() -> list[bd.Solid]:
 
 @memo
 def pa30_nacelle_context_components() -> list[bd.Shape]:
-    """Return the aft nacelle tailcone, NACA 64_2A215 wing stub, and root fillets."""
+    """Return the aft nacelle tailcone, NACA 64_2A215 wing stub, and trimmed root fillets."""
     wing = _build_wing_stub()
     tailcone = _build_aft_nacelle_tailcone()
-    # Keep wing stub and tailcone non-overlapping by trimming wing outside the tailcone volume.
+    # Keep wing stub, tailcone, and fillets strictly non-overlapping.
     wing_clean = wing - tailcone
     wing_solids = wing_clean.solids() if hasattr(wing_clean, "solids") else [wing_clean]
     out: list[bd.Shape] = [styled(tailcone, "PA30_Aft_Nacelle_Tailcone", AIRFRAME_WHITE)]
     for idx, ws in enumerate(sorted(wing_solids, key=lambda s: s.bounding_box().center().Y)):
         side = "Inboard" if ws.bounding_box().center().Y < 0 else "Outboard"
         out.append(styled(ws, f"PA30_NACA64_2A215_Wing_{side}_{idx + 1}", AIRFRAME_WHITE))
+
+    # Trim each streamlined root fillet outside both tailcone and wing stub so zero overlaps occur
+    for raw_fillet in _build_wing_nacelle_fillets():
+        trimmed = raw_fillet - tailcone - wing
+        sols = [s for s in (trimmed.solids() if hasattr(trimmed, "solids") else [trimmed]) if s.volume > 50.0]
+        for s_idx, fs in enumerate(sols, start=1):
+            suffix = "" if len(sols) == 1 else f"_{s_idx}"
+            out.append(styled(fs, f"{raw_fillet.label}{suffix}", FILLET_GRAY))
     return out
 
 

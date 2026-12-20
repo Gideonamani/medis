@@ -528,6 +528,152 @@ PA30_AFT_NACELLE = {
     ),
 }
 
+# ---------------------------------------------------------------------------
+# Type 2 (18 deg) dynafocal mount, Lord J-9613-19 isolators, firewall,
+# 23850 crossover exhaust, 23883-00 airbox/plumbing & illustrative livery (Issue #10)
+# ---------------------------------------------------------------------------
+_LORD = "Parker LORD Aerospace Application Guide (J-9613-19 Type 2 18 deg dynafocal isolator for PA-30)"
+_AWI = "AWI Mapped Piper PA-30 Exhaust Parts List (23850-08/-10/-11/-14 crossover stacks + LH rear ball joint)"
+_K2U = "Knots 2U 30NF Aft Nacelle Exhaust Fairing Kit (PA-30/PA-39)"
+
+PA30_MOUNT_FIREWALL = {
+    "firewall_sheet_t": in_claim(
+        "firewall_sheet_t",
+        0.025,
+        REC,
+        f"{_IPC36}: 301/321 stainless-steel nacelle firewall bulkhead thickness (approx. 0.025 in; modeled 3.0 mm watertight)",
+    ),
+    "firewall_model_t": mm_claim(
+        "firewall_model_t",
+        3.0,
+        ILL,
+        "Watertight CAD thickness for PA-30 stainless nacelle firewall plate",
+    ),
+    "mount_tube_od": in_claim(
+        "mount_tube_od",
+        0.750,
+        REC,
+        f"{_SM8} Fig. 8-5 & {_IPC36} (23561-00): 4130 chrome-moly welded dynafocal mount main strut OD (3/4 in)",
+    ),
+    "mount_ring_tube_od": in_claim(
+        "mount_ring_tube_od",
+        0.875,
+        REC,
+        f"{_SM8} Fig. 8-5 (23561-00): Type 2 (18 deg) dynafocal mounting ring tube OD (7/8 in)",
+    ),
+    "dynafocal_angle_deg": scalar_claim(
+        "dynafocal_angle_deg",
+        18.0,
+        "deg",
+        D,
+        f"{_LORD} & Lycoming 60297-31 Sec. 7: IO-320-B1A uses Type 2 (18 deg) dynafocal focal angle",
+    ),
+    "isolator_od": mm_claim(
+        "isolator_od",
+        62.0,
+        REC,
+        f"{_LORD}: Parker LORD J-9613-19 bonded elastomeric sandwich isolator biscuit OD",
+    ),
+    "isolator_stack_len": mm_claim(
+        "isolator_stack_len",
+        52.0,
+        REC,
+        f"{_LORD}: J-9613-19 paired forward/aft elastomer biscuits + spacer sleeve installed length",
+    ),
+    "isolator_bolt_dia": in_claim(
+        "isolator_bolt_dia",
+        0.375,
+        D,
+        f"{_LORD} & {_SM8} Sec. VIII: 3/8 in (AN6) dynafocal mount through-bolt",
+    ),
+    "fw_attach_y": mm_claim(
+        "fw_attach_y",
+        258.0,
+        REC,
+        f"{_SM8} Fig. 8-5: lateral half-span of the 4 nacelle firewall attach fittings inside FIREWALL_X = -840 mm",
+    ),
+    "fw_attach_z_upper": mm_claim(
+        "fw_attach_z_upper",
+        158.0,
+        REC,
+        f"{_SM8} Fig. 8-5: upper firewall attach fitting Z station",
+    ),
+    "fw_attach_z_lower": mm_claim(
+        "fw_attach_z_lower",
+        -168.0,
+        REC,
+        f"{_SM8} Fig. 8-5: lower firewall attach fitting Z station",
+    ),
+}
+
+PA30_EXHAUST_PLUMBING = {
+    "exhaust_pipe_od": in_claim(
+        "exhaust_pipe_od",
+        1.75,
+        D,
+        f"{_AWI}: 23850-08/-10/-11/-14 stainless crossover exhaust stack OD (1.75 in = 44.45 mm)",
+    ),
+    "exhaust_wall_t": in_claim(
+        "exhaust_wall_t",
+        0.049,
+        REC,
+        f"{_AWI}: 321 stainless exhaust tubing nominal wall thickness",
+    ),
+    "ball_joint_od": mm_claim(
+        "ball_joint_od",
+        58.0,
+        REC,
+        f"{_AWI}: 23850-14 LH rear crossover spherical ball-joint coupling OD",
+    ),
+    "scat_duct_od": in_claim(
+        "scat_duct_od",
+        2.50,
+        REC,
+        f"{_IPC36}: flexible SCAT/SCEET induction duct connecting 23883-00 airbox to RSA-5AD1 servo",
+    ),
+    "oil_hose_od": mm_claim(
+        "oil_hose_od",
+        17.5,
+        D,
+        f"{_IPC36}: -8 AN (1/2 in ID) Aeroquip braided oil-cooler supply/return hose OD",
+    ),
+    "fuel_hose_od": mm_claim(
+        "fuel_hose_od",
+        14.0,
+        D,
+        f"{_IPC36}: -6 AN (3/8 in ID) firewall-to-1H7-7 strainer-to-HiP pump fuel hose OD",
+    ),
+    "breather_tube_od": in_claim(
+        "breather_tube_od",
+        0.625,
+        REC,
+        f"{_IPC36}: 5/8 in crankcase breather tube routed aft to lower firewall exit",
+    ),
+    "control_cable_od": mm_claim(
+        "control_cable_od",
+        7.5,
+        ILL,
+        "Firewall-routed Bowden control cable jacket OD (throttle, mixture, F-6-3A prop, cowl flap)",
+    ),
+    "exhaust_fairing_len": mm_claim(
+        "exhaust_fairing_len",
+        260.0,
+        REC,
+        f"{_K2U}: aft nacelle exhaust fairing blister length behind FIREWALL_X = -840 mm",
+    ),
+}
+
+PA30_LIVERY = {
+    "crimson_band_z_low": mm_claim("crimson_band_z_low", -42.0, ILL, "Illustrative Piper Crimson side livery band lower Z"),
+    "crimson_band_z_high": mm_claim("crimson_band_z_high", 42.0, ILL, "Illustrative Piper Crimson side livery band upper Z"),
+    "gold_pinstripe_z_low": mm_claim("gold_pinstripe_z_low", -58.0, ILL, "Illustrative Metallic Gold accent pinstripe lower Z"),
+    "gold_pinstripe_z_high": mm_claim("gold_pinstripe_z_high", -48.0, ILL, "Illustrative Metallic Gold accent pinstripe upper Z"),
+    "deice_boot_chord_frac": scalar_claim("deice_boot_chord_frac", 0.11, "1", ILL, "Illustrative NACA 64_2A215 leading-edge de-ice boot chord fraction"),
+    "prop_tip_band_len": in_claim("prop_tip_band_len", 4.0, ILL, "Illustrative 4.0 in Hartzell 7663-4 red-white-red propeller tip stripe span"),
+    "oil_placard_depth": mm_claim("oil_placard_depth", 0.3, ILL, "Flush 0.3 mm OIL service placard inlay depth on upper cowl"),
+    "oil_placard_height": mm_claim("oil_placard_height", 28.0, ILL, "Illustrative OIL service placard letter height on upper cowl"),
+}
+
 ALL_CLAIMS = {
     **PA30_PROPELLER,
     **PA30_NACELLE,
@@ -535,5 +681,9 @@ ALL_CLAIMS = {
     **PA30_BAFFLES,
     **PA30_OIL_COOLER,
     **PA30_AFT_NACELLE,
+    **PA30_MOUNT_FIREWALL,
+    **PA30_EXHAUST_PLUMBING,
+    **PA30_LIVERY,
 }
+
 
