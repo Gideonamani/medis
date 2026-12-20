@@ -1021,7 +1021,8 @@
         "file": "bendix-s20-magneto-33969c7.png",
         "bytes": 64481,
         "sha256": "d336b5e651843e9d8116379903d08f5de30a4bee5a36d342822ca8b8e5a94107",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-33969c7.png",
+        "driveId": "17OgRegbpzSuo5MNcB8gBiDSpa8_7ZreP"
       },
       "metrics": {
         "nodeCount": 76,
@@ -1064,6 +1065,7 @@
           "format": "GLB.gz",
           "bytes": 281388,
           "sha256": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f",
+          "driveId": "19ZgaAIqp82jtKU8c4jUW7lphn0U66h8h",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 76 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1074,6 +1076,7 @@
           "format": "Contract JSON",
           "bytes": 18652,
           "sha256": "379d0691527649b496215576b155a523ea916d07353b4ca0541d6d37113c49f4",
+          "driveId": "19tpLPOsQCAjyJA0CuR0XS_gfyH5QmTTZ",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
@@ -1124,7 +1127,8 @@
         "file": "champion-ch48110-1-oil-filter-33969c7.png",
         "bytes": 117569,
         "sha256": "6386708fe4ebbb111c02001f622d1ad0216f55fe899b9c767b4a932b36a8ba80",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-33969c7.png",
+        "driveId": "1HUo-ZivO_Jm58URjal2Ny6Lo1K4DNdfl"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1167,6 +1171,7 @@
           "format": "GLB.gz",
           "bytes": 370180,
           "sha256": "0dd0243f596e5e21769026dbb701a6229311aa9572438f9d6d9e5eb61a803b97",
+          "driveId": "1rXWdQn37UMnAfD_q0-CB8Dl53kDQ8USy",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1177,6 +1182,7 @@
           "format": "Contract JSON",
           "bytes": 5065,
           "sha256": "12e7cba2e52a3b92336f0cfb9998313e0dcfd7c713cf0a24aebeefe80a0bcac4",
+          "driveId": "1Ivkd2QwmetTFSP92Mwzf9Ndz6eXS699e",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
@@ -1227,7 +1233,8 @@
         "file": "champion-ch48111-1-oil-filter-33969c7.png",
         "bytes": 120229,
         "sha256": "cc5f19ed732ac44f0b64c50e63747e3da6d8d57a2ffb96d00fe21c8c2c9ac3a6",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-33969c7.png",
+        "driveId": "1pFycnST2dxW5abd-HmFcNduKZWuSAnFE"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1270,6 +1277,7 @@
           "format": "GLB.gz",
           "bytes": 362833,
           "sha256": "315bc5ff95a61f50d707d93b271d7dc5d29320f68d89b3229acc9914c4b92de3",
+          "driveId": "1ZcQuiHm4DuOVpaI8IuMNtAjSN8BLii6d",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1280,6 +1288,7 @@
           "format": "Contract JSON",
           "bytes": 5064,
           "sha256": "9df908ba512e7b90689dcedea302f9c07931257b48a2cc0b3eec6b41fadc1d1a",
+          "driveId": "1crrKl3jxEl7RdFhUTUoadtCj2NMwWU66",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
@@ -1330,7 +1339,8 @@
         "file": "electro-mz-6222-starter-33969c7.png",
         "bytes": 101606,
         "sha256": "c3887e769295e5ca0cbc70473883d94ad2b9e337247c1c251892dc01f1799bf0",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-33969c7.png",
+        "driveId": "1SlqOXnDcDzaC-gwEPJwFAy4E3GX2px0p"
       },
       "metrics": {
         "nodeCount": 9,
@@ -1373,6 +1383,7 @@
           "format": "GLB.gz",
           "bytes": 40798,
           "sha256": "a3e00e50590fffd88c989120a8e7a22fe863b3d9a6600ca8a7937264db209c56",
+          "driveId": "11zrpjcFXMBp7gjYyLJxjTQ0GCq8H9900",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 9 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1383,6 +1394,7 @@
           "format": "Contract JSON",
           "bytes": 3278,
           "sha256": "90833a4e091b163a86375ef6efd20f17f94d902299d470149975a13728b4dcbf",
+          "driveId": "1PWGF4Be0s_qrBgBIeWUmjXAgzhkeLyb9",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
@@ -1433,7 +1445,8 @@
         "file": "plane-power-10-1051-alternator-33969c7.png",
         "bytes": 97125,
         "sha256": "36342a0a91088c3804239d751256e1adf2000ca9808bf69c0df22adb26d08666",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-33969c7.png",
+        "driveId": "1lVlft6AhL4zZSmjyRcQDT6LxQIRI4r4N"
       },
       "metrics": {
         "nodeCount": 47,
@@ -1476,6 +1489,7 @@
           "format": "GLB.gz",
           "bytes": 160611,
           "sha256": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
+          "driveId": "1mA-6zi2bbRLPPba29GDE0TiQXRgSZ5FT",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1486,6 +1500,7 @@
           "format": "Contract JSON",
           "bytes": 10780,
           "sha256": "683fc43b6315d1a462bec3970c65a932fa8df4a0107ba8b576f2f7ae81c30b6d",
+          "driveId": "1Ohj2DQCiFjJINXVj5e2OSFtnQ7dnIjwF",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
@@ -1536,7 +1551,8 @@
         "file": "slick-4373-magneto-33969c7.png",
         "bytes": 63107,
         "sha256": "346322fef581e98bb2dd62c3b6c1dd20f49ae61144ffd31dd5a44c64a375bfc4",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-33969c7.png"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-33969c7.png",
+        "driveId": "1KyvTTQh_3SHPFBHyDbbEo3mMxeYvaq7U"
       },
       "metrics": {
         "nodeCount": 29,
@@ -1579,6 +1595,7 @@
           "format": "GLB.gz",
           "bytes": 42334,
           "sha256": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956",
+          "driveId": "1yToFzZUSKrOO6Jo-ayQLswlAsOoOceyF",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-33969c7.glb.gz",
           "publicAccess": true,
           "note": "Baked from main 33969c7 by the Preview Lab bake workflow: 29 parts, clips operating-cycle, exploded, reassembly (reverse)."
@@ -1589,6 +1606,7 @@
           "format": "Contract JSON",
           "bytes": 6489,
           "sha256": "e6411453f729a24925717cabcfdc392a0abcff8ed4d9ca18cd768abbd0cfbea8",
+          "driveId": "15b9v8xHgWzw2myW-jrL6t8mvhTdfs6oU",
           "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-33969c7-contract.json",
           "publicAccess": true,
           "note": "4212.animated-study/v1 contract hash-bound to the 33969c7 GLB."
