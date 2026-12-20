@@ -116,3 +116,37 @@ nine valid solids in each pose with no internal interference detected.
 At the sampled ring orientation, the casting intersects 72566 by 100.8756 mm³
 in both poses. The shaft spacing exceeds the pitch sum by 4.8863 mm.
 The case STEP was unavailable for this run. See #257 for the fit study.
+
+## Fixed-sole constraint study (#257)
+
+Run `python -m scripts.check_starter_fit` at the repository root with the CAD
+environment. Each JSON line describes one static ring orientation. Keep the
+crankcase pad, motor, lateral shaft coordinate and sole fixed. Intersect the
+local Z line through the drive shaft with the reference pitch circle about
+the crank, choosing the nearer solution. The pad is tilted and the shaft
+is off the crank vertical, so the required local displacement is 5.2678 mm
+even though the radial difference is 4.8863 mm.
+
+| Quantity | Installed study | Trial only |
+| --- | ---: | ---: |
+| Local shaft Z (mm) | 16.0000 | 21.2678 |
+| Centre distance (mm) | 172.1029 | 167.2167 |
+| Indexed tooth profile gap at 0° (mm) | 2.1436 | 0.0517 |
+| Indexed tooth profile gap at 30° (mm) | 2.1044 | 0.0739 |
+| Casting intersection at 0° (mm³) | 100.8756 | 100.8756 |
+| Casting intersection at 30° (mm³) | 65.3821 | 65.3821 |
+
+The 2D gaps use indexed, unchamfered profiles. The solid screen checks
+each starter internally and against the 74414 support and 72566 ring,
+at rest and after 17 mm trial travel. It screens bounds at 0.0001 mm
+and reports intersection volumes over 0.0001 mm³. Only the casting
+intersects the ring, in all eight configurations. The case, cables
+and moving path are outside this static check.
+
+Keep the installed defaults. Matching the pitch sum alone cannot resolve
+the casting interference or prove torque transmission. Obtain the shaft
+location relative to the mounting face, window contour and axial limits,
+bearing and collar dimensions, actual travel and tooth profile from a
+dimensioned MZ-6222 drawing or measured hardware. Verify the ring's axial
+station independently before revising the casting. Repeat the static fit
+and full installation review before motion validation.

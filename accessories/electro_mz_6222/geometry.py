@@ -25,11 +25,11 @@ def _rounded_section(plane, width, height, radius):
 
 
 @memo
-def build_drive_housing():
+def build_drive_housing(pinion_yz=I.MZ6222_PINION_YZ):
     """Build the joined casting, then cut its windows, recesses and bores."""
     radius = S.mz6222_motor_od / 2
     end = S.mz6222_head_length
-    nose_y, nose_z = I.MZ6222_PINION_YZ
+    nose_y, nose_z = pinion_yz
     flange = bd.extrude(
         _rounded_section(C.yz_plane(0), S.mz6222_flange_width, S.mz6222_flange_width, 8),
         amount=S.mz6222_flange_thickness,
@@ -94,9 +94,9 @@ def build_drive_housing():
                        bearing_seat, guide, motor_relief)
 
 
-def _drive_parts(pinion_travel):
+def _drive_parts(pinion_travel, pinion_yz=I.MZ6222_PINION_YZ):
     end = S.mz6222_head_length
-    y, z = I.MZ6222_PINION_YZ
+    y, z = pinion_yz
     face = S.mz6222_pinion_face
     pinion_start = S.mz6222_pinion_retracted_x + pinion_travel - face / 2
     pitch_radius = S.mz6222_pinion_radius
@@ -144,12 +144,12 @@ def _motor_parts():
     ]
 
 
-def build_starter(pinion_travel=0.0, *, exploded=False):
+def build_starter(pinion_travel=0.0, *, exploded=False, pinion_yz=I.MZ6222_PINION_YZ):
     """Return the exterior in its local frame, with pinion travel in mm."""
     if not 0 <= pinion_travel <= S.mz6222_pinion_travel:
         raise ValueError("Pinion position is outside the modeled study travel")
-    casting = ("drive_casting_and_mount", build_drive_housing(), Palette.CAST_ALUMINUM)
-    drives = _drive_parts(pinion_travel)
+    casting = ("drive_casting_and_mount", build_drive_housing(pinion_yz), Palette.CAST_ALUMINUM)
+    drives = _drive_parts(pinion_travel, pinion_yz)
     motor = _motor_parts()
     if exploded:
         drives = [

@@ -22,9 +22,9 @@ def pivot_m():
             (z + s * (dy - sy) + c * (dz - sz)) / 1000)
 
 
-def index_angle(ring_deg):
+def index_angle(ring_deg, *, axis_yz=None):
     """Oppose a tooth to a space on the line of centres before axial entry."""
-    _, y, z = pivot_m()
+    y, z = pivot_m()[1:] if axis_yz is None else axis_yz
     # Both gears are installed with Rot(Y=90): tooth zero points along CAD -Z.
     bearing = math.degrees(math.atan2(y, -z))
     pitch = 360 / S.mz6222_pinion_teeth
