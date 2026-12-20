@@ -350,6 +350,25 @@ def _build_clamped_ignition_harness(parts, centerlines):
         # The pulse continues round the rigid elbow into the plug terminal.
         key = f"ignition_lead_{number}_lower"
         centerlines[key] = _round_elbow(centerlines[key], _elbow_terminal(number))
+    # 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel (D2J parity).
+    from core import castings as C
+    from core.materials import Palette
+    from engines.lycoming_io320_b1a.assemblies.pa30_routes import connector
+
+    for number, station in I.CYLINDERS.items():
+        for side in (-1, 1):
+            term, axis = connector(station, cylinder_assembly.spark_connector(side))
+            bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 20.0)
+            bnut_hex = bd.extrude(
+                bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(12.0, 6),
+                amount=9.0,
+            )
+            bore = C.cyl_along(term - axis * 13.0, term + axis * 5.0, 17.4)
+            collar = bnut_cyl.fuse(bnut_hex).cut(bore)
+            level = "upper" if side > 0 else "lower"
+            name = f"Harness_bnut_cyl_{number}_{level}"
+            _part(parts, name, f"Cylinder {number} {level} 5/8-24 ignition B-nut collar",
+                  "ignition", collar, Palette.MACHINED_STEEL)
 
 
 # ---------------------------------------------------------------------------
