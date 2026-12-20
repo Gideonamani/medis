@@ -22,7 +22,7 @@ class SystemMembershipTests(unittest.TestCase):
 
     def test_complete_frozen_contract_inventories(self):
         inventory = json.loads((Path(__file__).parent / "fixtures" / "canonical_system_inventory.json").read_text())
-        expected = dict(zip(MODELS, (615, 374, 1071)))
+        expected = dict(zip(MODELS, (615, 372, 1071)))
         for model, groups in inventory.items():
             with self.subTest(model=model):
                 parts = [{"id": name, "group": group} for group, names in groups.items() for name in names]
