@@ -150,3 +150,39 @@ bearing and collar dimensions, actual travel and tooth profile from a
 dimensioned MZ-6222 drawing or measured hardware. Verify the ring's axial
 station independently before revising the casting. Repeat the static fit
 and full installation review before motion validation.
+
+## Slim nose and crank-facing drive window (#257)
+
+The casting overlap with 72566 came from two features of `build_drive_housing()`.
+The barrel loft held full motor radius until 28 mm from the nose, 12 mm past the
+start of the drive window at 40 mm. The window was cut along local +Z, while the
+crank centreline lies 21.6° from local +Z about the pinion axis in the installed
+sole pose, so the ring crossed the window's side wall.
+
+The barrel now tapers from `mz6222_nose_taper_start` (40 mm from the nose,
+illustrative), the same station as the window start. The window keeps its 49 mm
+width and turns about the pinion axis to face the crank. `window_clock_deg()`
+derives the angle from `installation_datums.starter_crank_yz()`, so it follows
+the sole pose and a revised shaft position.
+
+Evidence. The slimmer nose follows photographs of a Prestolite PS-1432 drive
+housing and a Sky-Tec ERZ-8011 (an MZ-4222 replacement) that a review of #257
+supplied. Their applicability to the MZ-6222 was not confirmed, and the window
+contour, taper stations and wall thickness remain unmeasured.
+
+Result at the default datums (static, pinion at rest and at 17 mm trial travel):
+
+| Check | Before | After |
+| --- | ---: | ---: |
+| Casting ∩ 72566 at ring 0° (mm³) | 100.8756 | 0 |
+| Casting ∩ 72566 at ring 30° (mm³) | 65.3821 | 0 |
+| Casting ∩ 72566, seven ring angles over one tooth pitch | 66.8 to 102.4 | 0 |
+| Casting within 1.5 mm of the ring tip circle, ring face ±1.5 mm (mm³) | 322.1 | 0 |
+| Casting within 2.0 mm of the ring tip circle (mm³) | 399.8 | 6.1 |
+| Casting volume (mm³) | 758432 | 738219 |
+
+`python -m scripts.check_starter_fit` reports no overlap in all eight
+configurations, including the 21.2678 mm trial shaft position, which previously
+kept the same casting intersection. The pinion spacing residual of 4.886 mm
+(#257) is unchanged. `python -m scripts.check_mz_6222` reopened nine valid
+solids per pose with no internal overlap; the case STEP was again unavailable.

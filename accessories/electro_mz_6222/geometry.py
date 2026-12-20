@@ -1,5 +1,6 @@
 """Photo-derived MZ-6222 exterior with an illustrative sliding pinion."""
 
+import math
 import build123d as bd
 from cad.build123d import memo
 
@@ -24,12 +25,27 @@ def _rounded_section(plane, width, height, radius):
     return plane * bd.RectangleRounded(width, height, radius)
 
 
+def window_clock_deg(pinion_yz=I.MZ6222_PINION_YZ):
+    """Turn the drive window from local +Z about the pinion axis to face the crankshaft (degrees).
+
+    The starter sits outboard of the crank centreline, so the ring gear crosses
+    the nose obliquely; the angle follows the installed sole pose.
+    """
+    from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_crank_yz
+
+    crank_y, crank_z = starter_crank_yz()
+    return math.degrees(math.atan2(pinion_yz[0] - crank_y, crank_z - pinion_yz[1]))
+
+
 @memo
 def build_drive_housing(pinion_yz=I.MZ6222_PINION_YZ):
     """Build the joined casting, then cut its windows, recesses and bores."""
     radius = S.mz6222_motor_od / 2
     end = S.mz6222_head_length
     nose_y, nose_z = pinion_yz
+    # The barrel reaches full diameter only aft of the drive window, so the
+    # nose is slim where the ring gear passes (#257).
+    taper = end - S.mz6222_nose_taper_start
     flange = bd.extrude(
         _rounded_section(C.yz_plane(0), S.mz6222_flange_width, S.mz6222_flange_width, 8),
         amount=S.mz6222_flange_thickness,
@@ -40,9 +56,10 @@ def build_drive_housing(pinion_yz=I.MZ6222_PINION_YZ):
         for x, r, z in (
             (S.mz6222_flange_thickness - 2, radius + 3, 0),
             (S.mz6222_flange_thickness + 5, radius, 0),
-            (end - 28, radius, 0),
-            (end - 18, radius - 4, 3),
-            (end - 10, radius - 11, 6),
+            (taper, radius, 0),
+            (end - 26, radius - 7, 0),
+            (end - 16, radius - 10, 3),
+            (end - 10, radius - 13, 6),
             (end - 5, radius - 19, 8),
         )
     ], ruled=True)
@@ -79,13 +96,14 @@ def build_drive_housing(pinion_yz=I.MZ6222_PINION_YZ):
         for y in (-38, 38) for z in (-38, 38)
     ]
     cavity = C.cyl_x(end - 54, end - 8, 38, nose_y, nose_z)
-    window_start = end - 40
+    window_start = taper
     window_end = end - 8
     window = bd.extrude(
-        _rounded_section(bd.Plane(((window_start + window_end) / 2, nose_y, nose_z - 3)),
+        _rounded_section(bd.Plane(((window_start + window_end) / 2, 0, -3)),
                          window_end - window_start, 49, 7),
         amount=radius + 10,
     )
+    window = bd.Pos(0, nose_y, nose_z) * bd.Rot(X=window_clock_deg(pinion_yz)) * window
     bearing_seat = C.cyl_x(end - 9, end + 1, _BEARING_OD, nose_y, nose_z)
     guide = C.cyl_x(end - 58, end + 1, _SHAFT_OD + .4, nose_y, nose_z)
     # The sole web extends behind the split. Clear the motor can beneath it.

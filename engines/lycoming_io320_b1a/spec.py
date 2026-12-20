@@ -64,6 +64,7 @@ SPEC: dict[str, Claim] = {
     "mz6222_flange_width": mm_claim("mz6222_flange_width", 96, REC, "Starman lot 123 images 3 and 6, transverse joint flange"),
     "mz6222_flange_thickness": mm_claim("mz6222_flange_thickness", 8, REC, "Starman lot 123 image 3, machined joint flange edge"),
     "mz6222_head_length": mm_claim("mz6222_head_length", 140, REC, "Starman lot 123 image 3, shoulder to nose using assumed motor OD"),
+    "mz6222_nose_taper_start": mm_claim("mz6222_nose_taper_start", 40, ILL, "Nose taper begins at the drive-window start, after the slim nose of PS-1432 and ERZ-8011 drive housing photos (review of #257); MZ-6222 nose contour unmeasured"),
     "mz6222_sole_x": mm_claim("mz6222_sole_x", 29, REC, "Starman lot 123 image 4, center of mounting pattern relative to the motor seam"),
     "mz6222_sole_z": mm_claim("mz6222_sole_z", 67, REC, "Starman lot 123 images 2 and 3, motor axis to mounting sole"),
     "mz6222_sole_length": mm_claim("mz6222_sole_length", 96, REC, "Starman lot 123 image 4 and project case pad, sole axial envelope"),
