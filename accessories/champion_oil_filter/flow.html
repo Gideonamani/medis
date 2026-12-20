@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDIS · Spin-on oil flow</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0d1923;color:#eff5f7;font:17px/1.5 system-ui;margin:0 auto;max-width:860px;padding:4vw 18px}
+h1{font-size:clamp(26px,5vw,43px);margin:.2em 0 .5em;letter-spacing:-.04em}
+small,footer{color:#afc2cf;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+button,select{border:1px solid #566c7a;background:#172a38;color:inherit;font:inherit;min-height:46px;border-radius:8px;padding:9px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#b0ede7;color:#092020}
+button:disabled{opacity:.45;cursor:default}
+svg{display:block;width:100%;margin:1em 0;background:#142633;border-radius:14px}
+text{fill:#d2e1e8;font:17px system-ui}
+.flow{fill:none;stroke:#ffb354;stroke-width:6;stroke-linecap:round;stroke-dasharray:6 15;animation:move .85s linear infinite}
+@keyframes move{to{stroke-dashoffset:-42}}
+.clean{stroke:#58e3db}
+[data-mode=cold] .flow{animation-duration:2s}
+[data-mode=stop] .flow,[data-mode=relief] .normal,body:not([data-mode=relief]) .bypass,body:not(.female) .valve,.female .blind{display:none}
+.paused .flow{animation-play-state:paused}
+footer{border-top:1px solid #344958;padding-top:14px}
+</style>
+<body data-mode="normal">
+<small>MEDIS &nbsp; / &nbsp; LUBRICATION &nbsp; / &nbsp; SECTION STUDY</small>
+<h1>Inside a spin-on filter</h1>
+<nav aria-label="Filter controls">
+<select id="model" aria-label="Filter model"><option>CH48111-1</option><option>CH48110-1</option><option>CH48108-1</option></select>
+<button id="play">Pause</button>
+</nav>
+<svg viewBox="0 0 680 380" role="img" aria-label="Longitudinal schematic. Peripheral inlet at left, pleated media above and below the centre tube, dome at right. Return to engine at left.">
+<defs>
+<pattern id="folds" width="22" height="66" patternUnits="userSpaceOnUse" y="94">
+<path d="M0 0L11 66L22 0" stroke="#d6b77d" stroke-width="3" fill="none"/>
+</pattern>
+<g id="half">
+<path d="M122 190V143M122 116V59H533Q579 59 579 105V190" stroke="#a5b6c2" stroke-width="10" fill="none"/>
+<path d="M119 164H167V92M518 92V168" fill="none" stroke="#c6d0d3" stroke-width="8"/>
+<rect x="171" y="94" width="343" height="66" fill="url(#folds)"/>
+<path d="M170 164H518" stroke="#91a7b4" stroke-width="8" stroke-dasharray="20 15"/>
+<path class="lip" stroke="#fa8073" stroke-width="7" fill="none"/>
+<path d="M538 130l6 -14 6 28 6 -28 6 28 6 -28 6 14" stroke="#bfccd3" stroke-width="4" fill="none"/>
+</g>
+</defs>
+<use href="#half"/><use href="#half" transform="translate(0 380) scale(1 -1)"/>
+<path class="blind" d="M518 166V214" stroke="#c6d0d3" stroke-width="8"/>
+<path class="valve" d="M518 166V180M518 200V214" stroke="#c6d0d3" stroke-width="8"/>
+<path class="valve" id="disc" d="M510 174V206" stroke="#fa8073" stroke-width="8"/>
+<path class="flow" d="M28 130H135V77H300"/>
+<path class="flow normal" d="M300 77V125"/>
+<path class="flow normal clean" d="M300 125L302 154V190H28"/>
+<path class="flow bypass" d="M300 77H529V190H494V171H461V190H28"/>
+<text x="24" y="111">Inlet →</text><text x="20" y="220">← Return</text>
+<text x="264" y="39">Pleated media</text><text x="492" y="39">Spring</text>
+<text x="37" y="358">Inlet diaphragm</text><text x="288" y="358">Centre tube</text>
+<text class="valve" x="490" y="358">Bypass</text>
+<path d="M118 338L145 284M330 338L357 219M540 47V107" stroke="#a6bbc8" fill="none"/>
+</svg>
+<nav aria-label="Operating condition">
+<button data-state="normal">Normal</button><button data-state="stop">Shutdown</button>
+<button data-state="cold">Cold start</button><button data-state="relief">Bypass</button>
+</nav>
+<p id="note" aria-live="polite"></p>
+<footer>Amber marks unfiltered oil. Teal marks filtered oil. Select CH48108-1 to examine the internal bypass. The other two filters have no internal relief shown. External adapter circuits are outside this view. Illustrative paths and speeds only.</footer>
+<script>
+const body=document.body, model=document.querySelector('#model'), play=document.querySelector('#play');
+const modes=document.querySelectorAll('[data-state]');
+const notes={
+ normal:'Oil lifts the inlet diaphragm, crosses the media from outside to inside and returns through the perforated centre tube.',
+ stop:'The diaphragm seats over the inlet holes to resist reverse drainage. The flow markers stop.',
+ cold:'More viscous oil increases resistance. This example keeps the bypass closed. Temperature alone does not determine opening.',
+ relief:'With sufficient pressure difference, the poppet lifts inward. The highlighted path carries unfiltered oil to the return. Some flow may still cross the media.'
+};
+function show(mode){
+ const female=model.value==='CH48108-1';
+ if(!female && mode==='relief') mode='normal';
+ body.classList.toggle('female',female);
+ body.dataset.mode=mode;
+ for(const b of modes){
+  b.disabled=b.dataset.state==='relief'&&!female;
+  b.setAttribute('aria-pressed',String(b.dataset.state===mode));
+ }
+ for(const lip of document.querySelectorAll('.lip'))
+  lip.setAttribute('d',mode==='stop'?'M130 160V105':'M130 160L155 105');
+ document.querySelector('#disc').setAttribute('transform',mode==='relief'?'translate(-34 0)':'translate(0 0)');
+ document.querySelector('#note').textContent=notes[mode];
+ play.disabled=mode==='stop';
+}
+function pause(value){
+ body.classList.toggle('paused',value);
+ play.textContent=value?'Play':'Pause';
+}
+model.onchange=()=>show(body.dataset.mode);
+for(const b of modes)b.onclick=()=>show(b.dataset.state);
+play.onclick=()=>pause(!body.classList.contains('paused'));
+pause(matchMedia('(prefers-reduced-motion: reduce)').matches);
+show('normal');
+</script>
+</body>
+</html>

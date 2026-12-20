@@ -8,6 +8,14 @@ from scripts.check_champion_filter import check_dimensions, check_separation
 
 
 class ChampionFilter(unittest.TestCase):
+    def test_short_filter_identity_and_bypass_scope(self):
+        from components.registry import Library
+        library = Library()
+        short = library.variant("LW-13215")
+        self.assertEqual(short["part_number"], APPLICATIONS["lycoming_io320_b1a"])
+        self.assertEqual(short["model_status"], "catalog_only")
+        self.assertEqual([n for n, v in VARIANTS.items() if v.internal_bypass], ["CH48108-1"])
+
     def test_flow_connectivity(self):
         class Space(set):
             is_inside = set.__contains__

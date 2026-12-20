@@ -117,8 +117,29 @@ def _hex_nut(z: float, height: float) -> bd.Solid:
     return bd.Pos(Z=z) * nut
 
 
-def _element(base: float, seat: float, top: float):
-    """Male models only. Both ends seal the folded sheet and tube."""
+def _spring(bottom, ceiling):
+    wire = mm("spring_wire")
+    turns = int(SERIES["spring_turns"].value)
+    height = ceiling - bottom - wire
+    path = bd.Helix(height / turns, height, mm("spring_radius"))
+    section = bd.Plane(origin=path @ 0, z_dir=path % 0) * bd.Circle(wire / 2)
+    coil = bd.sweep(section, path=path, is_frenet=True)
+    return bd.Pos(Z=bottom + (ceiling - bottom - coil.bounding_box().size.Z) / 2
+                  - coil.bounding_box().min.Z) * coil
+
+
+def _diaphragm(base, closed):
+    # Fixed inner lip. The outer edge flexes up under inlet pressure.
+    inner, outer = mm("neck_od") / 2, mm("diaphragm_od") / 2
+    rim = base if closed else base + mm("diaphragm_lift")
+    skin = mm("diaphragm_skin")
+    section = bd.Plane.XZ * bd.Polygon((inner, base), (outer, rim),
+                                        (outer, rim + skin), (inner, base + skin), align=None)
+    return bd.revolve(section, axis=bd.Axis.Z)
+
+
+def _element(base: float, seat: float, top: float, variant, state):
+    """Both ends seal the folded sheet and tube."""
     od, bore, cap = mm("element_od"), mm("outlet_bore"), mm("cap_thickness")
     lower = _ring(od, bore, seat, cap).fuse(_ring(mm("neck_od"), bore, base, seat - base))
     upper = _cyl(od, top, cap)
@@ -142,12 +163,28 @@ def _element(base: float, seat: float, top: float):
     tool = bd.Rot(Y=90) * _cyl(mm("tube_hole_d"), -od / 2, od)
     holes = [bd.Pos(Z=start + span * (row + .5) / rows) * bd.Rot(Z=360 * (col + .5) / columns) * tool
              for row in range(rows) for col in range(columns // 2)]
-    return media, tube.cut(*holes), [("filter_inlet_end_cap", lower, ZINC),
-                                     ("filter_closed_end_cap", upper, ZINC)]
+    # Circumferential ribs between rows simplify the corrugated steel support.
+    ribs = [_ring(mm("tube_od") + 2 * mm("rib_height"), mm("tube_id"),
+                  start + span * i / rows - mm("rib_width") / 2, mm("rib_width"))
+            for i in range(1, rows)]
+    tube = tube.fuse(*ribs).cut(*holes)
+    hardware = [("filter_inlet_end_cap", lower, ZINC),
+                ("filter_anti_drainback", _diaphragm(base, state == "shutdown"), RUBBER),
+                ("filter_dome_spring", _spring(top + cap, top + mm("dome_space") - mm("can_wall")), STEEL)]
+    if variant.internal_bypass:
+        upper -= _cyl(mm("bypass_port"), top - cap, 3 * cap)
+        lift = mm("bypass_lift") if state == "bypass" else 0
+        thick = mm("poppet_thickness")
+        poppet = _cyl(mm("poppet_d"), top - thick - lift, thick)
+        hardware.append(("filter_bypass_poppet", poppet, ZINC))
+    hardware.append(("filter_closed_end_cap", upper, ZINC))
+    return media, tube, hardware
 
 
-def _filter_z_up(part_number: str, cutaway: bool) -> list[tuple[str, bd.Shape, str]]:
+def _filter_z_up(part_number: str, cutaway: bool, state: str = "normal") -> list[tuple[str, bd.Shape, str]]:
     v = VARIANTS[part_number]
+    if state not in ("normal", "shutdown") and not (state == "bypass" and v.internal_bypass):
+        raise ValueError(f"Unsupported filter state {state} for {part_number}")
     st = _stations(part_number)
     diameter = mm("diameter")
     radius = diameter / 2
@@ -182,12 +219,7 @@ def _filter_z_up(part_number: str, cutaway: bool) -> list[tuple[str, bd.Shape, s
     can = outer - inner
 
     media_top = can_top - mm("dome_space")
-    if v.thread_class == "2A":
-        media, tube, caps = _element(plate_z + plate_t, seam_top, media_top)
-    else:
-        caps = []
-        media = _ring(diameter - 2 * wall - 4.0, 42.0, seam_top + 1.0, media_top - seam_top - 1.0)
-        tube = _ring(38.0, 33.0, plate_z + plate_t + 0.5, media_top - plate_z - plate_t - 0.5)
+    media, tube, caps = _element(plate_z + plate_t, seam_top, media_top, v, state)
 
     tab_plate = _tab_plate(can_top)
     nut = _hex_nut(can_top + mm("tab_plate_thickness"), mm("hex_height"))
@@ -236,16 +268,16 @@ def _single(shape: bd.Shape) -> bd.Shape:
     return solids[0] if len(solids) == 1 else bd.Compound(list(solids))
 
 
-def build_filter_parts(part_number: str = "CH48111-1", cutaway: bool = False) -> list[tuple[str, bd.Shape, str]]:
+def build_filter_parts(part_number: str = "CH48111-1", cutaway: bool = False, *, state: str = "normal") -> list[tuple[str, bd.Shape, str]]:
     """(label, shape, colour) for every solid, in the contract frame (seal face X = 0, axis +X)."""
     if part_number not in VARIANTS:
         raise ValueError(f"Unknown Champion filter {part_number!r}; known: {', '.join(VARIANTS)}")
-    return [(name, _single(_TO_CONTRACT * shape), color) for name, shape, color in _filter_z_up(part_number, cutaway)]
+    return [(name, _single(_TO_CONTRACT * shape), color) for name, shape, color in _filter_z_up(part_number, cutaway, state)]
 
 
-def build_filter(part_number: str = "CH48111-1", cutaway: bool = False) -> bd.Compound:
+def build_filter(part_number: str = "CH48111-1", cutaway: bool = False, *, state: str = "normal") -> bd.Compound:
     children = []
-    for name, shape, color in build_filter_parts(part_number, cutaway):
+    for name, shape, color in build_filter_parts(part_number, cutaway, state=state):
         shape.label = name
         shape.color = bd.Color(color)
         children.append(shape)

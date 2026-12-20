@@ -1717,6 +1717,40 @@
       "cited_by": [
         "accessories/champion_oil_filter/README.md"
       ]
+    },
+    {
+      "id": "lyc-pc-aeio-360-b1f",
+      "doc_no": "PC-AEIO-360-B1F",
+      "title": "AEIO-360-B1F Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "June 2025",
+      "applicability": "AEIO-360-B1F, part identity only",
+      "purpose": "Figure 15 item 3, page 29 (PDF 43), identifies LW-13215 as CH48110-1. No installation applicability inferred.",
+      "supports": [
+        "lycoming_io320_b1a"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/sites/default/files/file/2025-06/PC-AEIO-360-B1F%20%283%29.pdf",
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2025-06/PC-AEIO-360-B1F%20%283%29.pdf",
+        "retrieved": "2026-12-20",
+        "provenance": "Lycoming"
+      },
+      "file": {
+        "name": "PC-AEIO-360-B1F-June-2025.pdf",
+        "bytes": 4566303,
+        "pages": 74,
+        "sha256": "fcad7a5cd35527c924a3cb9a459de02751937bcc29b24091c157b6a3a667cbe7"
+      },
+      "drive": {
+        "id": "1nmlXuCyik5sFpcHtbGNN8nZ3iAxzg88a",
+        "path": "MEDIS/Reference/Lycoming/PC-AEIO-360-B1F-June-2025.pdf"
+      },
+      "integrity_check": "2026-12-20 SHA-256 computed before upload. Checked title page and parts table.",
+      "cited_by": [
+        "accessories/champion_oil_filter/README.md",
+        "components/oil_filters/champion/ch48000/CH48110-1/variant.json"
+      ]
     }
   ]
 }
