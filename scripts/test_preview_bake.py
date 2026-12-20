@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -174,6 +175,28 @@ class Freshness(unittest.TestCase):
         self.assertNotIn("scripts/bake_c172p_installation_story.py", paths)
         self.assertIn("powerplants/c172p_17274010_lycoming_o320_d2j/",
                       fresh.watched_paths("c172p-o320-d2j-installation", {}))
+
+    def test_markdown_and_drive_manifests_do_not_make_a_model_behind(self):
+        with TemporaryDirectory() as tmp:
+            run = lambda *a: subprocess.run(["git", "-C", tmp, *a], check=True, capture_output=True, text=True)
+            run("init", "-q")
+            run("config", "user.email", "test@example.invalid")
+            run("config", "user.name", "test")
+            folder = Path(tmp, "engines", "e")
+            folder.mkdir(parents=True)
+            def commit(name, text):
+                Path(folder, name).write_text(text)
+                run("add", "-A")
+                run("commit", "-q", "-m", name)
+            commit("part.py", "a = 1\n")
+            base = run("rev-parse", "HEAD").stdout.strip()
+            commit("drive_manifest.json", "{}\n")
+            commit("notes.md", "notes\n")
+            spec = ["engines/e/", *fresh.NOT_BAKE_INPUTS]
+            count = lambda: int(run("rev-list", "--count", f"{base}..HEAD", "--", *spec).stdout)
+            self.assertEqual(count(), 0)
+            commit("part.py", "a = 2\n")
+            self.assertEqual(count(), 1)
 
     def test_a_model_with_no_bake_watches_its_source_path(self):
         self.assertEqual(fresh.watched_paths("x", {"sourcePath": "engines/lycoming_io320_b1a/"}),
