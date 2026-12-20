@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from scripts import bake_io320_web_release as baker
 from scripts import release_descriptor as rd
 from scripts.test_bake_web_motion import _make_synthetic_glb
 from scripts.verify_4212_export import verify as verify_4212
@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INSPECT_JS = ROOT / "tools" / "web-export" / "inspect_motion.mjs"
 
 
+@unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
 class IO320MotionBakeTests(unittest.TestCase):
     def test_classify_explode_group_covers_all_io320_families(self):
+        from scripts import bake_io320_web_release as baker
         samples = {
             "Crankcase__Crankcase_Left_Half": "case_l",
             "Crankcase__Crankcase_Right_Half": "case_r",
@@ -58,6 +60,7 @@ class IO320MotionBakeTests(unittest.TestCase):
                 self.assertEqual(baker.classify_explode_group(raw), expected)
 
     def test_synthetic_bake_motion_contract_and_completeness(self):
+        from scripts import bake_io320_web_release as baker
         parts = [
             ("Crankshaft__crankshaft_forging_75008", "crankshaft", (0.0, 0.0, 0.0)),
             ("Crankcase__Crankcase_Left_Half", "crankcase", (-0.2, 0.1, 0.0)),
@@ -98,17 +101,19 @@ class IO320MotionBakeTests(unittest.TestCase):
             contract = baker.build_contract(part_names, unopt, teardown_layers=layers)
             contract_path = out / "lycoming-io320-b1a-contract.json"
             contract_path.write_text(json.dumps(contract, indent=2), encoding="utf-8")
+            self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])
 
-            # Verify 4212 export contract & reverse reassembly motion.
-            vrep = verify_4212(unopt, contract_path)
-            self.assertEqual(vrep["errors"], [], f"verify_4212_export failed: {vrep['errors']}")
-            self.assertEqual([c["id"] for c in vrep["clips"]], ["operating-cycle", "exploded", "reassembly"])
+            if (ROOT / "tools" / "web-export" / "node_modules").exists():
+                # Verify 4212 export contract & reverse reassembly motion.
+                vrep = verify_4212(unopt, contract_path)
+                self.assertEqual(vrep["errors"], [], f"verify_4212_export failed: {vrep['errors']}")
+                self.assertEqual([c["id"] for c in vrep["clips"]], ["operating-cycle", "exploded", "reassembly"])
 
-            # Verify completeness via inspect_motion.mjs + release_descriptor.assess_motion.
-            insp = subprocess.run(["node", str(INSPECT_JS), str(unopt)], capture_output=True, text=True, check=True)
-            motion = json.loads(insp.stdout)
-            assessment = rd.assess_motion(motion, rd.load_completeness())
-            self.assertTrue(assessment["complete"], f"Motion incomplete: {assessment}")
+                # Verify completeness via inspect_motion.mjs + release_descriptor.assess_motion.
+                insp = subprocess.run(["node", str(INSPECT_JS), str(unopt)], capture_output=True, text=True, check=True)
+                motion = json.loads(insp.stdout)
+                assessment = rd.assess_motion(motion, rd.load_completeness())
+                self.assertTrue(assessment["complete"], f"Motion incomplete: {assessment}")
 
 
 if __name__ == "__main__":

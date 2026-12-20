@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -24,10 +25,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bake_o320_web_release as d2j  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
-from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
-from engines.lycoming_io320_b1a.subassemblies import oil_filler as IO320_FILLER  # noqa: E402
 from scripts import valvetrain_motion as VM  # noqa: E402
 from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
 from scripts.export_web import load_budget, optimize, summary as opt_summary  # noqa: E402
@@ -37,6 +36,8 @@ REST_CRANK_DEG = d2j.REST_CRANK_DEG
 OP_DURATION = d2j.OP_DURATION
 EXP_DURATION = d2j.EXP_DURATION
 GENERATOR_DRIVE_RATIO = 1.91  # FAA TCDS 1E12 Rev. 10 standard generator drive ratio.
+_FILLER_TILT_RAD = math.radians(35.0)
+FILLER_AXIS = (0.0, -math.cos(_FILLER_TILT_RAD), math.sin(_FILLER_TILT_RAD))
 
 _STRIP_PREFIXES = ("Sump__", "Starter__", "OilFiller__", "Accessories__", "Plumbing__")
 
@@ -171,8 +172,7 @@ def compute_option_a_offsets(g: dict) -> dict[str, tuple[float, float, float]]:
     place_after("harness", "fuel_lines", (0.0, 0.0, 1.0), 0.055)
 
     # Right-rear oil filler along its 35 deg axis
-    filler_axis = (float(IO320_FILLER.AXIS.X), float(IO320_FILLER.AXIS.Y), float(IO320_FILLER.AXIS.Z))
-    place_after("oil_filler", "case_r", filler_axis, 0.045)
+    place_after("oil_filler", "case_r", FILLER_AXIS, 0.045)
 
     # Forward (+X): starter ring -> Delco generator & MZ-6222 starter
     place_after("starter_ring", "crankshaft", (1.0, 0.0, 0.0), 0.050)
@@ -277,7 +277,7 @@ def bake_animations(
     op_tracks: list[tuple[int, str, list[float], list[float]]] = []
 
     cam_pivot = (0.0, 0.0, S_B1A.camshaft_z / 1000.0)
-    gen_y, gen_z = PA30Fit().generator_center
+    gen_y, gen_z = -S_B1A.generator_install_y, -S_B1A.generator_install_drop
     gen_pivot = (0.0, gen_y / 1000.0, gen_z / 1000.0)
 
     rest_state = {c: d2j._crankpin_and_rod_state(c, REST_CRANK_DEG) for c in (1, 2, 3, 4)}
