@@ -5,9 +5,24 @@ from core.gears import involute_profile, module_for
 from scripts.starter_motion import I, S, RATIO, index_angle, pivot_m
 
 
+def tooth_profiles():
+    """Use the same study involutes in static and synchronized checks."""
+    from shapely import Polygon
+    from engines.lycoming_io320_b1a.subassemblies import starter_ring_gear as ring
+
+    def outline(teeth, pitch, root, tip):
+        module = module_for(teeth, pitch)
+        return Polygon(involute_profile(teeth, module, thickness=.48,
+                                         addendum=(tip-pitch)/module, dedendum=(pitch-root)/module))
+
+    wheel = outline(ring.TEETH, ring.PITCH_RADIUS, ring.ROOT_RADIUS, ring.TIP_RADIUS)
+    radius = S.mz6222_pinion_radius
+    small = outline(int(S.mz6222_pinion_teeth), radius, radius - 2, radius + 2)
+    return wheel, small
+
+
 def check_mesh(samples=360):
     import build123d as bd
-    from shapely import Polygon
     from shapely.affinity import rotate, translate
     from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, starter_sole_pose
     from engines.lycoming_io320_b1a.subassemblies import starter_ring_gear as ring
@@ -24,14 +39,8 @@ def check_mesh(samples=360):
         half = S.mz6222_pinion_face / 2
         return max(0., min(x + travel + half, plane + 6) - max(x + travel - half, plane - 6))
 
-    def outline(teeth, pitch, root, tip):
-        module = module_for(teeth, pitch)
-        return Polygon(involute_profile(teeth, module, thickness=.48,
-                                         addendum=(tip-pitch)/module, dedendum=(pitch-root)/module))
-
-    wheel = outline(ring.TEETH, ring.PITCH_RADIUS, ring.ROOT_RADIUS, ring.TIP_RADIUS)
+    wheel, small = tooth_profiles()
     radius = S.mz6222_pinion_radius
-    small = outline(int(S.mz6222_pinion_teeth), radius, radius - 2, radius + 2)
     result = dict(spacing_mm=offset, pitch_residual_mm=offset-ring.PITCH_RADIUS-radius,
                   retracted_mm=overlap(0), engaged_mm=overlap(S.mz6222_pinion_travel))
     # Repetition after one ring pitch and one opposite pinion pitch. Bound
