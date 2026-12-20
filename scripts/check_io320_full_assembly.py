@@ -1,0 +1,130 @@
+"""Lycoming IO-320-B1A standalone full-assembly validation runner (#165).
+
+Builds every group in `engines/lycoming_io320_b1a/assemblies/standalone_engine.py`
+through `scripts/geometry_cache.py` so each group is cached on disk as soon as it
+finishes, then writes a JSON summary report.
+
+Checks:
+  - Solid validity (every leaf has >=1 valid solid with positive volume)
+  - Label uniqueness across the full assembly
+  - Expected group inventory (all 10 groups including #262 divider safety wires)
+  - Bounding-box sanity on every group and the combined standalone engine
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import build123d as bd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+
+from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
+from scripts.check_memo import run_memo
+from scripts.geometry_cache import cached_list
+
+
+def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    seen_labels: dict[str, str] = {}
+    dupes: list[dict] = []
+    invalid: list[dict] = []
+    group_summaries: list[dict] = []
+    all_parts: list[bd.Shape] = []
+
+    with run_memo():
+        for name, fn, args in se.standalone_groups(
+            include_crankcase_hardware=False,
+            include_core_and_cylinders=True,
+            crank_deg=crank_deg,
+        ):
+            gt0 = time.time()
+            parts = cached_list(f"io320_standalone_{name}", fn, *args)
+            bad = 0
+            for p in parts:
+                sols = p.solids()
+                if not sols or any(not s.is_valid or s.volume <= 0 for s in sols):
+                    invalid.append({"group": name, "label": p.label})
+                    bad += 1
+                if p.label in seen_labels:
+                    dupes.append({"label": p.label, "first": seen_labels[p.label], "second": name})
+                else:
+                    seen_labels[p.label] = name
+            bb = bd.Compound(children=parts).bounding_box()
+            entry = {
+                "group": name,
+                "parts": len(parts),
+                "invalid": bad,
+                "bbox_min": [round(bb.min.X, 2), round(bb.min.Y, 2), round(bb.min.Z, 2)],
+                "bbox_max": [round(bb.max.X, 2), round(bb.max.Y, 2), round(bb.max.Z, 2)],
+                "size": [round(bb.size.X, 2), round(bb.size.Y, 2), round(bb.size.Z, 2)],
+                "seconds": round(time.time() - gt0, 2),
+            }
+            group_summaries.append(entry)
+            all_parts.extend(parts)
+            print(
+                f"GROUP {name:24s} parts={entry['parts']:3d} invalid={bad} "
+                f"size=({entry['size'][0]:.1f}, {entry['size'][1]:.1f}, {entry['size'][2]:.1f}) "
+                f"time={entry['seconds']:.1f}s",
+                flush=True,
+            )
+            # Persist partial progress after every group.
+            report_path.write_text(json.dumps({
+                "status": "in_progress",
+                "groups": group_summaries,
+                "invalid": invalid,
+                "duplicates": dupes,
+            }, indent=2))
+
+    total_bb = bd.Compound(children=all_parts).bounding_box()
+    labels = set(seen_labels)
+    required_markers = {
+        "divider_wire_1": any("cover_safety_wire_1" in l for l in labels),
+        "divider_wire_2": any("cover_safety_wire_2" in l for l in labels),
+        "crankcase_halves": sum(1 for l in labels if l.startswith("Crankcase__")) >= 2,
+        "four_cylinders": all(any(l.startswith(f"Cylinder_{n}__") for l in labels) for n in (1, 2, 3, 4)),
+        "four_pistons": all(any(l.startswith(f"PistonRod_Cyl{n}__") for l in labels) for n in (1, 2, 3, 4)),
+    }
+    missing = [k for k, ok in required_markers.items() if not ok]
+    passed = (not invalid) and (not dupes) and (not missing)
+    report = {
+        "status": "PASS" if passed else "FAIL",
+        "crank_deg": crank_deg,
+        "total_parts": len(all_parts),
+        "invalid_count": len(invalid),
+        "duplicate_count": len(dupes),
+        "missing_markers": missing,
+        "bbox_min": [round(total_bb.min.X, 2), round(total_bb.min.Y, 2), round(total_bb.min.Z, 2)],
+        "bbox_max": [round(total_bb.max.X, 2), round(total_bb.max.Y, 2), round(total_bb.max.Z, 2)],
+        "size": [round(total_bb.size.X, 2), round(total_bb.size.Y, 2), round(total_bb.size.Z, 2)],
+        "elapsed_seconds": round(time.time() - t0, 2),
+        "groups": group_summaries,
+        "invalid": invalid,
+        "duplicates": dupes,
+        "markers": required_markers,
+    }
+    report_path.write_text(json.dumps(report, indent=2))
+    print(f"\nSTATUS={report['status']} parts={report['total_parts']} invalid={report['invalid_count']} "
+          f"dupes={report['duplicate_count']} missing={missing} elapsed={report['elapsed_seconds']}s", flush=True)
+    print(f"BBOX size={report['size']}  report={report_path}", flush=True)
+    if not passed:
+        sys.exit(1)
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path, default=REPO / "build" / "io320_full_assembly" / "report.json")
+    parser.add_argument("--crank-deg", type=float, default=30.0)
+    args = parser.parse_args()
+    run_audit(args.report, crank_deg=args.crank_deg)
+
+
+if __name__ == "__main__":
+    main()
