@@ -21,7 +21,7 @@ on:
       model:
         description: 'Which model to bake: "behind" bakes only the models main has moved past'
         type: choice
-        options: [behind, all, lycoming-o320-d2j, c172p-o320-d2j-installation]
+        options: [behind, all, lycoming-o320-d2j, c172p-o320-d2j-installation, lycoming-io320-b1a]
         default: behind
 
 permissions:
@@ -78,7 +78,7 @@ jobs:
           fi
           case "$CHOICE" in
             behind) models=$(python3 scripts/preview_freshness.py --select --registry "$selection") ;;
-            all) models="lycoming-o320-d2j c172p-o320-d2j-installation" ;;
+            all) models="lycoming-o320-d2j c172p-o320-d2j-installation lycoming-io320-b1a" ;;
             *) models="$CHOICE" ;;
           esac
           # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.
