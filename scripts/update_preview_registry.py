@@ -32,6 +32,21 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
     """Return the registry with one model updated from a bake result. Pure, so it is tested without a bake."""
     base = release_base.rstrip("/")
     entry = next((m for m in registry["models"] if m["id"] == result["model"]), None)
+    if entry is None and result["model"] == "airborne-211cc":
+        if not result["completeness"]["complete"]:
+            raise ValueError("The first pump bake must include all three motion roles")
+        entry = {
+            "id": result["model"], "name": "Airborne 211CC dry air pump",
+            "designation": "211CC · Lycoming 61098 drive", "category": "Accessory Component",
+            "status": "Under Review", "evidenceTier": "reconstructed", "featured": False,
+            "summary": "Watch six vanes slide in the eccentric chamber, then separate the drive stack.",
+            "engineeringScope": "O-320-D2J Fig. 18 drive and reconstructed dry pump with a transparent housing.",
+            "disclaimer": "Teaching reconstruction. Internal dimensions and legacy 40 mm mount are provisional.",
+            "sourcePath": "accessories/airborne_211cc/", "trackingIssues": [108],
+            "productionTarget": "4212PistonEngine / airborne-211cc",
+            "defaultView": {"azimuthDeg": 45, "elevationDeg": 20, "distanceScale": 2.3},
+        }
+        registry["models"].append(entry)
     if entry is None:
         raise KeyError(f"{result['model']} is not in the registry: add its entry by hand first")
     revision = revision_of(result)

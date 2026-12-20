@@ -46,8 +46,8 @@ PUMP: dict[str, Claim] = {
                               "40 mm stud square so they can be fitted and torqued (62 mm scaled from the photos "
                               "buried the nuts)"),
     "neck_length": mm_claim("neck_length", 9.0, REC, PHOTOS),
-    "stator_length": mm_claim("stator_length", 66.0, REC, f"{PHOTOS}: finned stator housing"),
-    "fin_count": Claim("fin_count", 7, "count", REC, f"{PHOTOS}: circumferential cooling fins on the stator"),
+    "stator_length": mm_claim("stator_length", 66.0, REC, f"{PHOTOS}: stator housing"),
+    "fin_count": Claim("fin_count", 7, "count", REC, f"215CC comparison only, seven fins reconstructed"),
     "fin_depth": mm_claim("fin_depth", 4.5, REC, PHOTOS),
     "cover_diameter": mm_claim("cover_diameter", 80.0, REC, f"{PHOTOS}: rear end cover"),
     "port_boss_d": mm_claim("port_boss_d", 22.0, REC, f"{PHOTOS}: the two 3/8-18 NPT bosses on the end cover"),
@@ -76,3 +76,27 @@ def pump_mm(name: str) -> float:
 
 def adapter_mm(name: str) -> float:
     return ADAPTER[name].mm
+
+
+# Local study coordinates, millimetres. These are not overhaul limits.
+NTSB = "NTSB NYC00FA248 p. 7, identified 211CC"
+IPC = "PC-O-320-D2J Fig. 18 items 9–10, printed p. 35"
+VANES = Claim("vane_count", 6, "count", D, NTSB)
+DRIVE_RATIO = Claim("pump_per_crank", 1.3, "ratio", D, "Lycoming 60297-30, accessory drive table, vacuum pump, CCW facing drive pad")
+INTERNAL = {
+    key: mm_claim(key, value, REC, f"README.md, teaching reconstruction: {key}")
+    for key, value in {
+        "major": 34, "minor": 32, "offset": 4, "rotor_r": 27,
+        "vane_length": 18, "vane_width": 2, "slot_root": 10, "clearance": .35,
+        "end_gap": .4, "wip_radius": 26, "plug_d": 8,
+        "spline_root": 12, "shear_d": 8, "gear_root": 26, "gear_od": 30,
+        "gear_face": 6, "shaft_length": 29, "dowel_radius": 23,
+    }.items()
+}
+for key, inches in (("seal_id", .875), ("seal_od", 1.5), ("seal_width", .3125),
+                    ("pin_d", .125), ("pin_length", .25)):
+    INTERNAL[key] = in_claim(key, inches, D, IPC)
+
+
+def dim(key: str) -> float:
+    return INTERNAL[key].mm

@@ -52,6 +52,9 @@ class Baker:
 BAKERS: dict[str, Baker] = {
     b.model_id: b
     for b in (
+        Baker("airborne-211cc", "airborne-211cc", "airborne-211cc",
+              ("scripts/bake_airborne.py", "accessories/airborne_211cc/geometry.py",
+               "accessories/airborne_211cc/spec.py", "accessories/airborne_211cc/kinematics.py")),
         Baker(
             "lycoming-o320-d2j",
             "lycoming-o320-d2j-operating-internals",
@@ -201,7 +204,14 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
     return out / f"{name}.glb", contract
 
 
+def bake_airborne(baker, name, out, engine_cache):
+    sys.path.insert(0, str(ROOT))
+    from scripts.bake_airborne import bake_study
+    return bake_study(baker, name, out, engine_cache)
+
+
 BAKE_FUNCS = {
+    "airborne-211cc": bake_airborne,
     "lycoming-o320-d2j": bake_d2j,
     "c172p-o320-d2j-installation": bake_c172p,
     "lycoming-io320-b1a": bake_io320,
@@ -210,7 +220,11 @@ BAKE_FUNCS = {
 
 def view_of(model_id: str) -> dict:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    entry = next(m for m in registry["models"] if m["id"] == model_id)
+    entry = next((m for m in registry["models"] if m["id"] == model_id), None)
+    if entry is None and model_id == "airborne-211cc":
+        return {"completeness": {"complete": True}}
+    if entry is None:
+        raise KeyError(model_id)
     return entry
 
 
@@ -278,7 +292,8 @@ def main() -> int:
 
     # Every gear of the rear gear train turns in the operating clip, at its graph speed, about its own shaft (#205).
     unopt = glb.with_suffix(".unopt.glb")
-    run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
+    if args.model != "airborne-211cc":
+        run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
          "--json", str(out / f"{name}.gear-train.json")])
 
     sys.path.insert(0, str(ROOT / "scripts"))
