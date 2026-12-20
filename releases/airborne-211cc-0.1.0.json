@@ -5,10 +5,10 @@
   "engine_id": "lycoming_o320_d2j",
   "source_commit": "bab1dd60cdeda5ded1eee329706f188f19f44274",
   "toolchain": {
-    "python": "3.12.16",
-    "cad": null,
-    "build123d": null,
-    "cadquery-ocp-novtk": null,
+    "python": "3.13.5",
+    "cad": "0.11.20",
+    "build123d": "0.13.0",
+    "cadquery-ocp-novtk": "8.0.1.1.0",
     "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
   },
   "optimizer": {
