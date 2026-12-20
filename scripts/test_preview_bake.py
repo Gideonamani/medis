@@ -101,6 +101,14 @@ class ThumbnailSource(unittest.TestCase):
             raw.write_bytes(b"static export")
             self.assertEqual(bake.thumbnail_source(baker, glb), raw)
 
+    def test_io320_baker_and_freshness_tracking(self):
+        self.assertIn("lycoming-io320-b1a", bake.BAKERS)
+        self.assertIn("lycoming-io320-b1a", bake.BAKE_FUNCS)
+        entry = next(m for m in REGISTRY["models"] if m["id"] == "lycoming-io320-b1a")
+        watched = fresh.watched_paths("lycoming-io320-b1a", entry)
+        self.assertIn("engines/lycoming_io320_b1a/", watched)
+        self.assertIn("scripts/bake_io320_web_release.py", watched)
+
 
 class RegistryMotion(unittest.TestCase):
     def test_reverse_playback_counts_as_reassembly(self):

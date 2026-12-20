@@ -67,6 +67,13 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
              "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_installation.py"),
         ),
+        Baker(
+            "lycoming-io320-b1a",
+            "lycoming-io320-b1a-operating-internals",
+            "lycoming-io320-b1a",
+            ("scripts/bake_io320_web_release.py",
+             "engines/lycoming_io320_b1a/assemblies/standalone_engine.py"),
+        ),
     )
 }
 
@@ -174,7 +181,31 @@ def bake_c172p(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
     return out / f"{name}.glb", out / f"{name}-contract.json"
 
 
-BAKE_FUNCS = {"lycoming-o320-d2j": bake_d2j, "c172p-o320-d2j-installation": bake_c172p}
+def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    import build123d as bd
+
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from engines.lycoming_io320_b1a.assemblies.standalone_engine import standalone_io320_b1a_parts
+    from scripts.check_memo import run_memo
+
+    raw = out / f"{name}.raw.glb"
+    with run_memo():
+        parts = standalone_io320_b1a_parts(include_crankcase_hardware=False)
+    compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
+    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
+    run([PY, "scripts/bake_io320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
+    contract = out / f"{name}-contract.json"
+    (out / "lycoming-io320-b1a-contract.json").replace(contract)
+    return out / f"{name}.glb", contract
+
+
+BAKE_FUNCS = {
+    "lycoming-o320-d2j": bake_d2j,
+    "c172p-o320-d2j-installation": bake_c172p,
+    "lycoming-io320-b1a": bake_io320,
+}
 
 
 def view_of(model_id: str) -> dict:
