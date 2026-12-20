@@ -21,6 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from bake_accessory import ACCESSORIES, registry_entry  # noqa: E402  (standard library only at import)
 
 
 def revision_of(result: dict) -> str:
@@ -46,6 +49,10 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
             "productionTarget": "4212PistonEngine / airborne-211cc",
             "defaultView": {"azimuthDeg": 45, "elevationDeg": 20, "distanceScale": 2.3},
         }
+        registry["models"].append(entry)
+    elif entry is None and result["model"] in ACCESSORIES:
+        # A standalone accessory's first bake adds its card to the Explore library (#102).
+        entry = registry_entry(ACCESSORIES[result["model"]])
         registry["models"].append(entry)
     if entry is None:
         raise KeyError(f"{result['model']} is not in the registry: add its entry by hand first")

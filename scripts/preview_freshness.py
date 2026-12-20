@@ -130,9 +130,10 @@ def main() -> int:
     if args.select:
         # A model whose published commit is unknown is rebaked too: nothing shows it is current.
         selected = [r["id"] for r in rows if r["automated"] and r["state"] != "current"]
-        # Bootstrap only after CI on main. The registry card needs the real asset hashes.
-        if not any(r["id"] == "airborne-211cc" for r in rows):
-            selected.append("airborne-211cc")
+        # A bakeable model with no card yet (a new standalone accessory) gets its first bake, only after CI on
+        # main: the registry card needs the real asset hashes.
+        listed = {r["id"] for r in rows}
+        selected += [model_id for model_id in BAKERS if model_id not in listed]
         print(" ".join(selected))
         return 0
     print(table(rows, args.markdown))

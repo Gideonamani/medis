@@ -25,3 +25,12 @@ The `cad` entry points stay where they were (`slick_4373_models.py`, `bendix_s20
 New accessories put their **mounting face at `X = 0`**, with the drive or mounting axis along `X` and the bolt-pattern centre at the origin, so an engine assembly places them with one `Location` from its `interfaces.py`, or by mating the part's `core.ports` port.
 
 Not every moved package meets this yet. The MZ-6222 still reads its pad and pinion positions from the IO-320-B1A `interfaces.py` and `spec.py`. Moving those numbers into the package, behind a port, is follow-up work.
+
+## In the Preview Lab Explore library
+
+Each accessory is also published on its own, as an Accessory Component card in the Preview Lab's Explore library.
+[`scripts/bake_accessory.py`](../scripts/bake_accessory.py) lists them: the geometry it builds, the parts that turn or
+slide in the operating clip, and the staged exploded path, which the viewer plays backwards for reassembly. The bake
+samples that path and refuses one where a part runs through another, so the reverse is a real reassembly. The Preview
+Lab bake workflow bakes an accessory the first time it is listed and again whenever its geometry changes. The motions
+are teaching overviews: directions, speeds and the order of removal are illustrative, not service data.
