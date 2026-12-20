@@ -45,14 +45,14 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Button (Primary, Secondary, Ghost) | `.button-primary` (styles.css), `.button-outline` (arcade.css), `.text-button` (styles.css) | Primary is 52 px high. In a card the button fills the card's inner width. |
 | Icon button | `.icon-link` (styles.css) | 44 × 44. |
 | Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). |
-| Isolate chip | `.v-motion-isolate` (viewer.css) | The design adds the isolate icon and the white pressed look. |
+| Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look. |
 | Sheet, Sheet header | `.sheet`, `.sheet-header` (styles.css) | |
 | Toast | `.toast` (styles.css) | |
 | Status badge | `.badge-*` (styles.css) | |
 | Switch (in a Switch row) | `.switch` (viewer.css) | The design's switch is 52 × 32; the code's is 48 × 28. |
-| Segmented control | `.v-segmented` (viewer.css) | |
+| Segmented control | `.v-segmented`, `.v-playback-modes` (viewer.css) | The mode toggle in the player is the same look. |
 | Quiz choice | `.quiz-choice` (arcade.css) | Default, Correct, Wrong. |
-| Motion player (Sheet, Card, One row, One row floating, Stage bar) | `.v-player` and `.v-player-*` (viewer.css) | Redrawn on 20 December 2026; the code has not caught up. |
+| Motion player (Sheet, Card, One row, One row floating, Stage bar) | `.v-player` and `.v-player-*`, `.v-segments` (viewer.css) | Matches the design. Done and current stages are progress, so they use `--accent-fill`. |
 | Present dock, Dock button, Share card | `.v-present`, `.v-qr` (viewer.css) | Redrawn on 20 December 2026; the code has not caught up. |
 
 ## Known drift
@@ -60,8 +60,6 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 `preview-lab/tests/ui-style-baseline.json` lists every breach that existed when the check was added. Do not copy a pattern from these places:
 
 - **Present mode** (`.v-present`, `.v-qr`): native grey buttons, a hard-coded amber pressed state (`#ffce46` on `#111`), and a white and black QR dialog with square `#222` buttons. The design replaces all of it.
-- **Playback mode buttons** (`.v-playback-modes`) and the **stage track** (`.v-segments`): flagged as buttons that never set a background. They are part of the motion player redesign.
-- **The Isolate chip** (`.v-motion-isolate[aria-pressed='true']`) is teal when pressed. On 20 December 2026 the owner chose the system's selected look (white fill, dark glyph) instead.
 - **Scrims and thumbnails**: `rgba(0, 0, 0, 0.55)` backdrops and `.thumb-tile`'s pale background. These want a `--scrim` token and a themed tile.
 - **The IPC callout** (`.ipc-callout-balloon.active`) writes `#ffffff`.
 
