@@ -99,10 +99,20 @@ def group_sump() -> list[bd.Shape]:
     return _flat(oil_sump_accessory.sump_components(), "Sump")
 
 
+def group_starter() -> list[bd.Shape]:
+    """Photo-derived 9-solid Electro MZ-6222 starter registered onto crankcase STARTER_PAD."""
+    from accessories.electro_mz_6222 import geometry as mz_6222
+    from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
+
+    pose = starter_sole_pose()
+    starter = mz_6222.build_starter()
+    return _flat([part.moved(pose) for part in starter.children], "Starter")
+
+
 def group_accessories() -> list[bd.Shape]:
-    """Installed PA-30 9525 accessories (excluding starter ring and spark plugs)."""
+    """Installed PA-30 9525 accessories (excluding starter ring, spark plugs, and starter)."""
     groups = pa30_accessories.accessory_groups(PA30Fit())
-    skip = {"starter_ring", "spark_plugs"}
+    skip = {"starter_ring", "spark_plugs", "electric_starter"}
     parts = [part for name, items in groups.items() if name not in skip for part in items]
     return _flat(parts, "Accessories")
 
@@ -144,6 +154,7 @@ def standalone_groups(
         ("crankcase", group_crankcase, (include_crankcase_hardware,)),
         *(core if include_core_and_cylinders else []),
         ("sump", group_sump, ()),
+        ("starter", group_starter, ()),
         ("accessories", group_accessories, ()),
         ("plumbing", group_plumbing, ()),
     ]
