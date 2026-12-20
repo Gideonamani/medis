@@ -16,7 +16,7 @@ ENGINE_LAYERS = {
     "exhaust": 1, "sump": 2, "accessory-housing": 2, "timing-train": 4, "crankcase": 5,
     **{f"cylinder-{i}": 3 for i in range(1, 5)},
 }
-MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story")
+MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left")
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
@@ -41,9 +41,9 @@ def _estimated_teardown_layer(name: str, group: str, model: str) -> int:
             return len(INSTALLATION_LAYERS)
         return INSTALLATION_LAYERS.index(group)
     anchor = name.startswith(("crankshaft", "prop_bushing_", "front_expansion_plug"))
-    if model == MODELS[1]:
+    if model in (MODELS[1], MODELS[3]):
         anchor = anchor or name.startswith(("72566_", "74414_support", "crank-timing-drive"))
-    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS[group]
+    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(group, 0)
 
 
 def _role(name: str) -> str:
@@ -195,6 +195,18 @@ def classify_part(part: dict, model: str) -> dict:
         if has("bulkhead_sheet", "recess_pan", "tunnel_pan"):
             return result("fire_protection", installation=True)
         return result(installation=True)
+    if starts("oilcooler__"):
+        return result("lubrication", "cooling", note="Oil cooler transfers heat from engine oil to cooling airflow.")
+    if starts("nacelle__"):
+        return result(installation=True)
+    if starts("fwplumbing__"):
+        if has("cable"):
+            return result("controls_indicating")
+        if has("fuel", "strainer"):
+            return result("fuel_metering")
+        if has("blast"):
+            return result("cooling")
+        return result("lubrication")
     if starts("mount__"):
         return result("electrical", installation=True) if has("ground_strap") else result(installation=True)
 

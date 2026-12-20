@@ -81,6 +81,14 @@ BAKERS: dict[str, Baker] = {
             ("scripts/bake_io320_web_release.py",
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py"),
         ),
+        Baker(
+            "pa30-io320-b1a-left",
+            "pa30-30-1231-left-installation-story",
+            "pa30-io320-b1a-left",
+            ("scripts/bake_pa30_installation_story.py",
+             "engines/lycoming_io320_b1a/assemblies/standalone_engine.py",
+             "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py"),
+        ),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
         *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
@@ -213,6 +221,22 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
     return out / f"{name}.glb", contract
 
 
+def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    sys.path.insert(0, str(ROOT))
+    import build123d as bd
+    from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_installation import pa30_installation_parts
+    from scripts.check_memo import run_memo
+
+    raw = out / f"{name}.raw.glb"
+    with run_memo():
+        items = pa30_installation_parts(apply_livery=True, include_engine=True, use_engine_cache=True)
+    compound = bd.Compound(label="PA30_30_1231_Left_IO320_B1A_Installation", children=[i.solid for i in items])
+    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.45, angular_deflection=0.35)
+    print(f"Exported {raw.name}: {len(items)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
+    run([PY, "scripts/bake_pa30_installation_story.py", "--source", str(raw), "--out", str(out), "--name", name])
+    return out / f"{name}.glb", out / f"{name}-contract.json"
+
+
 def bake_airborne(baker, name, out, engine_cache):
     sys.path.insert(0, str(ROOT))
     from scripts.bake_airborne import bake_study
@@ -230,6 +254,7 @@ BAKE_FUNCS = {
     "lycoming-o320-d2j": bake_d2j,
     "c172p-o320-d2j-installation": bake_c172p,
     "lycoming-io320-b1a": bake_io320,
+    "pa30-io320-b1a-left": bake_pa30,
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 
