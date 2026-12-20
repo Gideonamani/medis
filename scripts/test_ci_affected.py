@@ -51,6 +51,17 @@ class AffectedChecks(unittest.TestCase):
         hit = C.affected_checks(["scripts/check_c172p_livery.py"]) & CAD
         self.assertEqual(hit, {"c172p-livery"})
 
+    def test_firewall_mount_shard_tracks_each_assembly(self) -> None:
+        name = "c172p-firewall-mount"
+        script = "scripts/check_c172p_firewall_mount_battery.py"
+        self.assertEqual(C.affected_checks([script]) & CAD, {name})
+        check, = [c for c in C.CHECKS if c.name == name]
+        self.assertEqual((check.kind, check.shard), ("cad", name))
+        self.assertIn("--no-export", check.argv)
+        for module in ("firewall", "engine_mount", "battery_bay"):
+            path = f"powerplants/c172p_17274010_lycoming_o320_d2j/c172p_{module}.py"
+            self.assertIn(name, C.affected_checks([path]), path)
+
     def test_core_change_reaches_most_checks(self) -> None:
         hit = C.affected_checks(["core/castings.py"]) & CAD
         self.assertGreaterEqual(len(hit), len(CAD) // 2)
