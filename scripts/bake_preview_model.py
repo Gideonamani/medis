@@ -186,12 +186,15 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
 
     sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(ROOT / "scripts"))
-    from engines.lycoming_io320_b1a.assemblies.standalone_engine import standalone_io320_b1a_parts
+    from engines.lycoming_io320_b1a.assemblies.standalone_engine import standalone_groups
     from scripts.check_memo import run_memo
+    from scripts.geometry_cache import cached_list
 
     raw = out / f"{name}.raw.glb"
+    parts = []
     with run_memo():
-        parts = standalone_io320_b1a_parts(include_crankcase_hardware=False)
+        for gname, fn, gargs in standalone_groups(include_crankcase_hardware=False):
+            parts.extend(cached_list(f"io320_standalone_{gname}", fn, *gargs))
     compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
     bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
