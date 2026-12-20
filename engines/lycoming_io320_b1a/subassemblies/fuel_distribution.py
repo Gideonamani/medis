@@ -238,15 +238,16 @@ def _sweep_helix(start, end, turns, twist_radius, phase_deg=0.0, radius=None):
 
 def drilled_cap_screw(head_base=COVER_HEAD_BASE, head_height=COVER_HEAD_HEIGHT):
     """Cover cap screw (drilled slotted fillister head per Precision 15-338E Fig. 4) and washer."""
-    # Cylindrical fillister head (r = 3.03 mm, matching prior hex flat-to-flat radius)
-    # with screwdriver slot perpendicular to the cross-hole axis (local Y).
+    # `cylinder(diameter, z, length)` takes diameter, not radius.
+    # Fillister head radius = 3.03 mm (6.06 mm OD, matching prior hex flat-to-flat radius).
     fillister_r = COVER_HEAD_RADIUS * math.cos(math.pi / 6)
     cap = (cylinder(3.2, 24.3, 3.4)
            + cylinder(9, 27.7, 1)
-           + cylinder(fillister_r, head_base, head_height))
-    slot = bd.Pos(0, 0, head_base + head_height - 0.5) * bd.Box(1.1, fillister_r * 2.2, 1.2)
+           + cylinder(2 * fillister_r, head_base, head_height))
+    # Slot spans z=[31.0, 31.8] (0.7 mm deep into head), clearing cross-hole top at z=30.75 by 0.25 mm.
+    slot = bd.Pos(0, 0, head_base + head_height - 0.3) * bd.Box(1.1, fillister_r * 2.2, 0.8)
     z_hole = head_base + head_height * 0.5
-    hole = bd.Pos(0, 0, z_hole) * bd.Rot(X=90) * cylinder(S.divider_screw_hole_radius, -5.0, 10.0)
+    hole = bd.Pos(0, 0, z_hole) * bd.Rot(X=90) * cylinder(2 * S.divider_screw_hole_radius, -5.0, 10.0)
     return cap - slot - hole
 
 
