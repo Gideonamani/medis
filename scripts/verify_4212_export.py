@@ -87,19 +87,21 @@ def verify(glb_path: Path, contract_path: Path) -> dict:
     clip_summary = []
     for motion in contract.get("motions", []):
         mid = motion["id"]
-        clip = motion.get("clip", mid) if motion.get("reverse") else mid
-        if motion.get("reverse") and (clip == mid or clip not in motion_ids):
-            errors.append(f"Invalid reverse source: {clip}")
+        clip_name = motion.get("clip") or mid
+        if motion.get("reverse") and (clip_name == mid or clip_name not in motion_ids):
+            errors.append(f"Invalid reverse source: {clip_name}")
             continue
-        if clip not in measured_by_name:
-            errors.append(f"Missing baked glTF animation clip: {mid}")
+        if clip_name not in measured_by_name:
+            errors.append(f"Missing baked glTF animation clip: {clip_name} (for motion {mid})")
             continue
-        anim = measured_by_name[clip]
+        anim = measured_by_name[clip_name]
         moved = [p for p in anim["parts"] if p["translation_mm"] >= 0.5 or p["rotation_deg"] >= 1.0]
         if not moved and anim["channels"] == 0:
-            errors.append(f"Clip {mid} has zero animation channels")
+            errors.append(f"Clip {clip_name} has zero animation channels")
         clip_summary.append({
             "id": mid,
+            "clip": clip_name,
+            "reverse": bool(motion.get("reverse")),
             "duration_s": anim["duration_s"],
             "channels": anim["channels"],
             "moved_nodes": len(moved),
