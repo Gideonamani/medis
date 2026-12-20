@@ -39,6 +39,18 @@ SERIES: dict[str, Claim] = {
     "inlet_hole_d": mm_claim("inlet_hole_d", 9.0, REC, PHOTOS),
     "inlet_hole_pcd": mm_claim("inlet_hole_pcd", 46.0, REC, PHOTOS),
     "hub_od": mm_claim("hub_od", 30.0, REC, f"{PHOTOS}: raised centre hub around the stud"),
+    "spring_wire": mm_claim("spring_wire", 1.2, ILL, "Valve study, see dossier"),
+    "spring_radius": mm_claim("spring_radius", 12, ILL, "Valve study, see dossier"),
+    "diaphragm_od": mm_claim("diaphragm_od", 60, ILL, "Valve study, see dossier"),
+    "diaphragm_skin": mm_claim("diaphragm_skin", 0.55, ILL, "Valve study, see dossier"),
+    "diaphragm_lift": mm_claim("diaphragm_lift", 1.5, ILL, "Valve study, see dossier"),
+    "bypass_port": mm_claim("bypass_port", 12, ILL, "Valve study, see dossier"),
+    "poppet_d": mm_claim("poppet_d", 17, ILL, "Valve study, see dossier"),
+    "poppet_thickness": mm_claim("poppet_thickness", 1, ILL, "Valve study, see dossier"),
+    "bypass_lift": mm_claim("bypass_lift", 2, ILL, "Valve study, see dossier"),
+    "rib_height": mm_claim("rib_height", 0.6, ILL, "Valve study, see dossier"),
+    "rib_width": mm_claim("rib_width", 2, ILL, "Valve study, see dossier"),
+    "spring_turns": Claim("spring_turns", 3, "count", ILL, "Illustrative installed spring"),
     "outlet_bore": mm_claim("outlet_bore", 14.0, ILL, "Normal flow study, see dossier"),
     "neck_od": mm_claim("neck_od", 26.0, ILL, "Normal flow study, see dossier"),
     "cap_thickness": mm_claim("cap_thickness", 1.0, ILL, "Normal flow study, see dossier"),
@@ -66,12 +78,13 @@ class FilterVariant:
     part_number: str
     length: Claim          # chart column A, taken as gasket face to top of the hex
     thread_class: str      # 2A: the filter carries the male stud
+    internal_bypass: bool = False
 
 
 VARIANTS: dict[str, FilterVariant] = {
     "CH48111-1": FilterVariant("CH48111-1", in_claim("length", 5.73, D, f"{CHART}, column A (CH48111-1)"), "2A"),
     "CH48110-1": FilterVariant("CH48110-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48110-1)"), "2A"),
-    "CH48108-1": FilterVariant("CH48108-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48108-1)"), "2B"),
+    "CH48108-1": FilterVariant("CH48108-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48108-1)"), "2B", internal_bypass=True),
 }
 
 # Engine applications, from the same chart.

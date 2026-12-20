@@ -17,7 +17,7 @@ def check_dimensions(number, *, length, diameter, seal_x, stud_length):
     return {key: round(value, 4) for key, value in measured.items()}
 
 
-def check_flow_spaces(parts):
+def check_flow_spaces(parts, *, bypass=False, shutdown=False):
     """Flood the intact element with the paper treated as an impermeable boundary."""
     import build123d as bd
     from accessories.champion_oil_filter.spec import SERIES
@@ -30,11 +30,13 @@ def check_flow_spaces(parts):
     radius = mm("element_od") / 2 + .5
     chamber = bd.Pos(X=(start + top + 1) / 2) * bd.Rot(Y=90) * bd.Cylinder(
         radius, top + 1 - start)
-    stud = parts["canister_base_threaded_stud"]
+    stud = parts.get("canister_base_threaded_stud")
     keys = ("canister_base", "spin_on_canister_base_seam", "spin_on_canister",
             "filter_inlet_end_cap", "filter_closed_end_cap", "filter_media_study",
             "perforated_center_tube_envelope")
-    spaces = chamber.cut(stud, *(parts[k] for k in keys)).solids()
+    keys += ("filter_anti_drainback", "filter_dome_spring")
+    keys += tuple(k for k in ("canister_base_threaded_stud", "filter_bypass_poppet") if k in parts)
+    spaces = chamber.cut(*(parts[k] for k in keys)).solids()
     gap = (mm("tube_od") / 2 + mm("fold_root_radius")) / 2
     clean = [(start + .1, 0, 0), (mid, 0, 0), (mid, 0, gap)]
     dirty = [(mid, 0, radius - .2), (top + .5, 0, 0)]
@@ -48,9 +50,20 @@ def check_flow_spaces(parts):
             mm("inlet_hole_d") / 2 - .01, 2 * plate.size.X + 1)
         if parts["canister_base"].intersect(probe) is not None:
             raise ValueError(f"blocked inlet {i}")
-    check_separation(spaces, clean, dirty)
+    if shutdown:
+        # The closed diaphragm leaves each inlet as a separate blind pocket.
+        check_separation([s for s in spaces if not any(s.is_inside(p) for p in dirty[2:])],
+                         clean, dirty[:2])
+        if len(spaces) != count + 2 or any(
+                sum(s.is_inside(p) for p in dirty[2:]) > 1 for s in spaces):
+            raise ValueError("shutdown diaphragm did not isolate each inlet")
+    elif bypass:
+        if len(spaces) != 1 or not all(spaces[0].is_inside(p) for p in clean + dirty):
+            raise ValueError("dome bypass failed to connect inlet and return")
+    else:
+        check_separation(spaces, clean, dirty)
     gauge = bd.Rot(Y=90) * bd.Cylinder(mm("outlet_bore") / 2 - .01, 2 * mm("stud_length"))
-    if stud.intersect(gauge) is not None:
+    if stud is not None and stud.intersect(gauge) is not None:
         raise ValueError("blocked return stud")
     return dict(inlets=count, separate_spaces=len(spaces))
 
@@ -95,9 +108,23 @@ def check_variant(number):
             seal_x=parts["filter_base_seal"].bounding_box().min.X,
             stud_length=-stud.bounding_box().min.X if stud is not None else 0.)
         report["parts_per_view"] = len(parts)
+        report["normal_flow"] = check_flow_spaces(parts)
+        closed = build_filter(number, state="shutdown")
+        report["shutdown"] = check_flow_spaces({p.label: p for p in closed.children}, shutdown=True)
+        if ("filter_bypass_poppet" in parts) != VARIANTS[number].internal_bypass:
+            raise ValueError("incorrect bypass configuration")
+        if VARIANTS[number].internal_bypass:
+            opened = build_filter(number, state="bypass")
+            report["bypass"] = check_flow_spaces({p.label: p for p in opened.children}, bypass=True)
         if number in APPLICATIONS.values():
-            report["normal_flow"] = check_flow_spaces(parts)
             deck = adapter.build_adapter()
+            deck_face = max(deck.faces(), key=lambda f: f.center().Z)
+            land_od = deck_face.bounding_box().size.X
+            seal_od = parts["filter_base_seal"].bounding_box().size.Y
+            overhang = (seal_od - land_od) / 2
+            if not math.isclose(overhang, .5, abs_tol=.001):
+                raise ValueError(f"recheck seal support, radial overhang {overhang}")
+            report["radial_overhang_mm"] = round(overhang, 3)
             pose = bd.Pos(Z=adapter.FILTER_DECK_Z) * bd.Rot(Y=-90)
             for key in ("filter_base_seal", "canister_base_threaded_stud"):
                 common = deck.intersect(pose * parts[key])

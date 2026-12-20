@@ -1,0 +1,31 @@
+{
+  "id": "champion:CH48110-1",
+  "category": "oil_filters",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "CH48000 spin-on",
+  "model": "Champion CH48110-1 spin-on oil filter",
+  "part_number": "CH48110-1",
+  "aliases": [
+    "LW-13215"
+  ],
+  "model_status": "catalog_only",
+  "identity_source": {
+    "publication": "Champion Aerospace aircraft engine applications chart",
+    "locator": "Piper PA-30 / PA-39 IO-320 application rows, CH48110-1",
+    "url": "https://www.aircraftspruce.com/catalog/pdf/championoilfilterref.pdf"
+  },
+  "alias_source": {
+    "publication": "Lycoming PC-AEIO-360-B1F, June 2025",
+    "locator": "Figure 15 item 3, p. 29 (PDF 43), identity only",
+    "url": "https://www.lycoming.com/sites/default/files/file/2025-06/PC-AEIO-360-B1F%20%283%29.pdf"
+  },
+  "dossier": "accessories/champion_oil_filter/README.md",
+  "interfaces": {
+    "seal": {
+      "type": "fluid",
+      "form": "Gasket face on a 3/4-16 UNF-2A threaded stud",
+      "geometry": "documented"
+    }
+  }
+}
