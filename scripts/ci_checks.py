@@ -112,6 +112,9 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
           "cad",
           timeout=2400, shard="d2j-full-assembly"),
+    Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
+          "cad",
+          timeout=2400, shard="io320-full-assembly"),
     # One harness audit for every engine (issue #116): each lead against the others, the engine, the installation and
     # the exhaust, its bend radius and its stations. Known failures are listed in the script and may only shrink.
     Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
