@@ -28,6 +28,18 @@ class ComponentLibraryTest(unittest.TestCase):
         self.assertEqual(starter["engine_supply_voltage_v"], 12)
         self.assertIsNone(starter["release"])
 
+    def test_plane_power_alternator_is_distinct_from_conversion_kit(self):
+        record = self.library.variant("10-1051")
+        self.assertEqual(record, self.library.variant("plane_power:10-1051"))
+        self.assertEqual(record["category"], "alternators")
+        self.assertEqual(record["model_status"], "catalog_only")
+        self.assertFalse(self.library.releases[record["id"]])
+        self.assertIn("14-3001", record["identity_source"]["publication"])
+        dossier = (self.library.root / record["dossier"]).read_text(encoding="utf-8")
+        self.assertIn("accessories.plane_power_10_1051.geometry", dossier)
+        for separate_item in ("TAL12-70", "10-8099", "R1224"):
+            self.assertNotIn(separate_item, record["aliases"])
+
     def test_catalog_numbering_and_occurrences(self):
         args = ("LW-51360-37", "pc303-fig24")
         lockwasher = self.library.callout(*args, 53, "figure")
