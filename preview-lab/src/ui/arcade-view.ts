@@ -31,6 +31,14 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
     short: 'Peel back covers to find parts inside',
     long: 'Double-tap outer housings to hide them and find the internal part.',
   },
+  {
+    mode: 'missing-snap', title: 'Missing Parts · Medium',
+    short: 'Drag & snap', long: 'Drag & snap each part onto its mount.',
+  },
+  {
+    mode: 'missing-recall', title: 'Missing Parts · Hard',
+    short: 'Type the names', long: 'Type the names of the missing parts. Three mistakes end the round.',
+  },
 ];
 
 /** Listed so students know what is coming; see issue #53. */
@@ -64,6 +72,7 @@ export function renderArcadeView(container: HTMLElement): void {
               <a class="arcade-game" href="#/arcade/${game.mode}">
                 <span class="menu-row-text">
                   <strong>${game.title}</strong>
+                  ${game.mode.startsWith('missing-') ? `<small>Best ${stats.best[game.mode] ?? '–'} / ${game.mode === 'missing-snap' ? 5 : 10}</small>` : ''}
                   <small class="narrow-text">${game.short}</small>
                   <small class="wide-text">${game.long}</small>
                 </span>

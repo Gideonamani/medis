@@ -659,3 +659,23 @@
   min-height: 44px;
   pointer-events: auto;
 }
+
+.missing-tray, .missing-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.missing-tray button, .missing-form > * { min-height: 44px; }
+.missing-tray [data-drag] { touch-action: none; user-select: none; cursor: grab; }
+.missing-tray [data-drag]:active { cursor: grabbing; }
+.missing-form input {
+  flex: 1 1 120px;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: var(--surface-base);
+  border: 1px solid var(--text-muted);
+  border-radius: 8px;
+  padding: 0 12px;
+}
