@@ -23,6 +23,12 @@ def starter_sole_pose():
     return bd.Pos(x, y, z) * bd.Rot(X=tilt) * bd.Pos(-sole)
 
 
+def starter_crank_yz():
+    """Crankshaft centreline in the MZ-6222 local YZ frame, from the installed sole pose (mm)."""
+    _, y, z = (starter_sole_pose().inverse() * bd.Pos(0, 0, 0)).position
+    return y, z
+
+
 @dataclass(frozen=True)
 class RearStack:
     x: float
