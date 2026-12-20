@@ -17,6 +17,7 @@ from pathlib import Path
 
 import build123d as bd
 
+from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies.rsa_5ad1 import cylinder, ring, shape_part
 
 CAST = "#a1aaa7"
@@ -129,6 +130,21 @@ def build_divider_castings():
     return base, cover
 
 
+def cover_wire(first, second, head_top):
+    """Two illustrative strands, kept as one selectable leaf per screw pair."""
+    start = bd.Vector(*first, head_top + S.divider_twist_radius + S.divider_wire_radius)
+    span = bd.Vector(*second, start.Z) - start
+    length = span.length - 2 * S.divider_wire_inset
+    path = bd.Edge.make_helix(length / S.divider_wire_turns, length, S.divider_twist_radius)
+    # Parallel octagonal sections avoid the very dense mesh of a rotating circle.
+    profile = bd.Pos(path @ 0) * bd.RegularPolygon(S.divider_wire_radius, 8)
+    strand = bd.sweep(profile, path=path, normal=(0, 0, 1))
+    # Local +Z runs along the span and +X points down onto the cap.
+    origin = start + span.normalized() * S.divider_wire_inset
+    frame = bd.Plane(origin=origin, x_dir=(0, 0, -1), z_dir=span)
+    return frame * bd.Compound([strand, bd.Rot(Z=180) * strand])
+
+
 def build_distribution(exploded=False):
     base, cover = build_divider_castings()
     lift = 26 if exploded else 0
@@ -137,16 +153,13 @@ def build_distribution(exploded=False):
         fitting = (ring(9.8, 4, 25.5, 4.5) + hex_body(6, 30, 5)
                    + cylinder(8, 35, 5)) - cylinder(4, 25, 16)
         ports.append((f"divider_outlet_{index}", radial(fitting, angle, OUTLET_Z), BRASS))
+    head_base, head_height = 28.7, 3
     for index, (x, y) in enumerate(SCREW_LOCATIONS, 1):
-        cap = cylinder(3.2, 24.3, 3.4) + cylinder(9, 27.7, 1) + hex_body(3.5, 28.7, 3)
+        cap = cylinder(3.2, 24.3, 3.4) + cylinder(9, 27.7, 1) + hex_body(3.5, head_base, head_height)
         ports.append((f"cap_screw_and_washer_{index}", bd.Pos(x, y, lift) * cap, BRASS))
-    # The single linked loop gives each short wire a modeled endpoint at a head.
     next_locations = SCREW_LOCATIONS[1:] + SCREW_LOCATIONS[:1]
     for index, (first, second) in enumerate(zip(SCREW_LOCATIONS, next_locations), 1):
-        start = bd.Vector(*first, 31.9 + lift)
-        end = bd.Vector(*second, 31.9 + lift)
-        line = bd.Edge.make_line(start, end)
-        wire = bd.sweep(bd.Plane(origin=start, z_dir=end-start) * bd.Circle(.27), path=line)
+        wire = cover_wire(first, second, head_base + head_height + lift)
         ports.append((f"cover_safety_wire_{index}", wire, WIRE))
     reference = [
         ("divider_body_2524232_2", base, BRASS),

@@ -34,3 +34,20 @@ The useful reusable practice is to record accessory identity, installation stati
 The STEP reopened as 120 valid solids with distinct names for both magneto occurrences. The static audit ran 93 solid intersections after bounding-box filtering across accessory groups and the current crankcase, rear castings, forward crankshaft and relevant cylinder exteriors. It reported zero overlaps above 0.08 mm³. This checks the installed exterior CAD. Internal component fits and moving drives follow their own scope. The starter rear lip, filter transition and generator location cleared after the local geometry revisions. The generator position, starter envelope and transition plates are packaging choices pending measurement.
 
 The accessory STEP uses engine-world coordinates. The combined GLB supplies the existing crankcase, cylinders, rear castings and exposed crank nose around it. The [Drive fit package](https://drive.google.com/drive/folders/18sIQLnKqyTD3YOh_eqhCDloLY_QuhRDM) contains the models, view sheet and QA record.
+
+## Divider wire visual study (#135)
+
+Baseline a8fad97, IO-320-B1A 9525 study. The published IO-320 preview
+(rev-2026.12.01-meshopt) has four named cover wire spans. The report
+identifies straight wire on 2524232-2. The existing divider study uses
+the [Precision product reference](https://precisionairmotive.com/product/flow-divider-2524232-2/)
+for the housing and 60297-31 Fig. 7-5 for placement. Neither establishes
+the lockwire dimensions here. Keep the four cap centres in fuel_distribution.py
+and the installed transform in pa30_accessories._divider unchanged.
+
+Show two opposite strands per span. Reuse the former 0.27 mm study radius.
+The 0.30 mm winding radius, eight turns and 2 mm inset onto each head
+are illustrative choices for readability and separation. End the spans
+over the heads, leaving drilled holes, tails, routing and fastening direction
+unresolved. This illustrates the texture only. It cannot guide maintenance.
+Preserve a single selectable occurrence per pair when exporting an assembly.
