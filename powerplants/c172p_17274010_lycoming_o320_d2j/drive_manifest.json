@@ -1888,5 +1888,37 @@
       }
     ],
     "note": "Preview Lab bake of main d075b27 (PR #242; oil flow after Lycoming 60294-7 Fig. 2-3 from PR #234). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+  },
+  "preview_lab_c172p_20261220_b5e3aec": {
+    "scope": "Educational Preview Lab only",
+    "source_commit": "b5e3aec2b9d671a9572597e15851c26eb1c60627",
+    "bake_pr": 269,
+    "files": [
+      {
+        "path": "c172p-17274010-installation-story-b5e3aec.glb.gz",
+        "drive_title": "c172p-17274010-installation-story-b5e3aec.glb.gz",
+        "file_id": "1KszBP4yDpgDHIs6YcQgKxMNko_mx9WeD",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 12265329,
+        "sha256": "1ccf39e35e90e2ee31d4eee6a8935818e828379f73095d4eeda95d319c74df91",
+        "decoded_bytes": 23656532,
+        "decoded_sha256": "ad671a8bd218a28acf574d2584d7bad2a56abfee123ae1f419047b294376d4bc"
+      },
+      {
+        "path": "c172p-17274010-installation-story-b5e3aec-contract.json",
+        "file_id": "1zPzH4XRMViHX8rdgZGdDcyXTmIXLr9tI",
+        "folder_id": "1JQtoQRKkkIENY0OjK_nWnJsJjxJRxkPm",
+        "bytes": 1787980,
+        "sha256": "32621aee2cf15965b6d2a4ac39ac3bc59f93b95d6e8189cf31031eb3bec088d9"
+      },
+      {
+        "path": "c172p-o320-d2j-installation-b5e3aec.png",
+        "file_id": "166DDOhnTio-2wmlJa5Cyo4cdmtxvCf3x",
+        "folder_id": "1vUayzQZDUNWMqFuKUyLWaXS5-YRIblvk",
+        "bytes": 100915,
+        "sha256": "c5c5dd8cbc8f420a5e1c9682c839857eb7a1ea5a1a86cc4222bcd9712b48462d"
+      }
+    ],
+    "note": "Preview Lab bake of main b5e3aec (PR #269; slim MZ-6222 nose and crank-facing window from PR #263, D2J thumbnail fix from PR #265). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
   }
 }

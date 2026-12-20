@@ -211,6 +211,29 @@
       "thumbnail_sha256": "b5fdde4935554690135bb175475e98ad9ee87eff699ac5edcf9ccf4d50cbed21",
       "anonymous_drive_verified": false,
       "note": "Preview Lab bake of main d075b27 (PR #242; oil flow after Lycoming 60294-7 Fig. 2-3 from PR #234). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract uploaded by Claude, SHA-256 verified before upload. The thumbnail is byte-identical to the db46603 one, so its Drive copy is reused. Not shared publicly; the Preview Lab serves the preview-latest release copy."
+    },
+    "lycoming-o320-d2j-operating-internals-b5e3aec.glb.gz": {
+      "drive_id": "1JxLxPgVDuTTZc7oDjxEU_cmmvUxjfmL_",
+      "drive_title": "lycoming-o320-d2j-operating-internals-b5e3aec.glb.gz",
+      "parent_folder_id": "1PRxPR9aF99ogKnCZO-BZLgaZzTiKTekb",
+      "source_commit": "b5e3aec",
+      "transfer_bytes": 8896907,
+      "transfer_sha256": "9f2875c476c4545416ea98042f74b486b3dd113660f6885138487a2c04fc4a0e",
+      "decoded_bytes": 14978600,
+      "decoded_sha256": "409b4e665b554f1aa5aacbf34218adf10657c7d8ad64061ffd7c1bfcc0a54485",
+      "parts_count": 615,
+      "clips": [
+        "operating-cycle",
+        "exploded",
+        "starting-system"
+      ],
+      "reassembly": "reverse_of:exploded",
+      "contract_drive_id": "11MYw6nUEUrAZnyXO6j7IbtYiLKJhoAcd",
+      "contract_sha256": "e0c0e8fab016643761b7281561f47a86a3b213e860788b6bc3da7ebc54420a0d",
+      "thumbnail_drive_id": "1Pnsj8N2--wolu4JmYtLOT8nFtxFUIuiO",
+      "thumbnail_sha256": "d151761d700e2dbfb53ce969cf97ca422fa1b4be53c8f667484d349d3f732ca8",
+      "anonymous_drive_verified": false,
+      "note": "Preview Lab bake of main b5e3aec (PR #269; slim MZ-6222 nose and crank-facing window from PR #263, D2J thumbnail fix from PR #265). GLB uploaded by the owner (over the Drive connector size limit); Drive file size matches. Contract and thumbnail uploaded by Claude, SHA-256 verified before upload. Not shared publicly; the Preview Lab serves the preview-latest release copy."
     }
   }
 }
