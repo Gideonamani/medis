@@ -17,13 +17,17 @@ export function showQr(root: HTMLElement, url: string) {
   dialog.className = 'v-qr';
   dialog.setAttribute('aria-label', 'Share this view');
   const caption = document.createElement('p');
+  caption.className = 'v-qr-caption';
   try {
     dialog.innerHTML = qrSvg(url);
     caption.textContent = 'Scan to open this exact view';
   } catch {
     caption.textContent = 'This view is too large for QR. Copy the link instead.';
   }
+  const actions = document.createElement('div');
+  actions.className = 'v-qr-actions';
   const copy = document.createElement('button');
+  copy.className = 'button-primary';
   copy.textContent = 'Copy link';
   copy.onclick = async () => {
     try {
@@ -39,6 +43,7 @@ export function showQr(root: HTMLElement, url: string) {
     }
   };
   const close = document.createElement('button');
+  close.className = 'button-outline';
   close.textContent = 'Close';
   close.onclick = () => dialog.close();
   dialog.onclick = e => {
@@ -48,7 +53,8 @@ export function showQr(root: HTMLElement, url: string) {
         e.clientY < box.top || e.clientY > box.bottom) dialog.close();
   };
   dialog.onclose = () => dialog.remove();
-  dialog.append(caption, copy, close);
+  actions.append(copy, close);
+  dialog.append(caption, actions);
   root.append(dialog);
   dialog.showModal();
 }

@@ -29,7 +29,7 @@ test('shortcuts leave editing, native button activation and browser commands alo
 });
 
 test('projector controls follow clip availability and leave the existing panels intact', () => {
-  const play = {};
+  const play = { dataset: {}, innerHTML: '' };
   const dock = { querySelector: () => play };
   const root = { dataset: {}, querySelector: () => dock };
   syncPresentDock(root, true, false, false);
@@ -38,9 +38,11 @@ test('projector controls follow clip availability and leave the existing panels 
   assert.equal(play.hidden, true);
   syncPresentDock(root, true, true, true);
   assert.equal(play.hidden, false);
-  assert.equal(play.textContent, 'Pause');
+  assert.match(play.innerHTML, /Pause/);
+  assert.equal(play.dataset.playing, 'true');
   syncPresentDock(root, true, true, false);
-  assert.equal(play.textContent, 'Play');
+  assert.match(play.innerHTML, /Play/);
+  assert.doesNotMatch(play.innerHTML, /Pause/);
   syncPresentDock(root, false, true, false);
   assert.equal(root.dataset.present, 'false');
   assert.equal(dock.hidden, true);

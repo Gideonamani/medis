@@ -53,13 +53,12 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Segmented control | `.v-segmented`, `.v-playback-modes` (viewer.css) | The mode toggle in the player is the same look. |
 | Quiz choice | `.quiz-choice` (arcade.css) | Default, Correct, Wrong. |
 | Motion player (Sheet, Card, One row, One row floating, Stage bar) | `.v-player` and `.v-player-*`, `.v-segments` (viewer.css) | Matches the design. Done and current stages are progress, so they use `--accent-fill`. |
-| Present dock, Dock button, Share card | `.v-present`, `.v-qr` (viewer.css) | Redrawn on 20 December 2026; the code has not caught up. |
+| Present dock, Dock button, Share card | `.v-present`, `.v-dock-button`, `.v-qr` (viewer.css) | Matches the design. Upright phones show icons alone, others icon and name, computers add the keys. On is the selected look. |
 
 ## Known drift
 
 `preview-lab/tests/ui-style-baseline.json` lists every breach that existed when the check was added. Do not copy a pattern from these places:
 
-- **Present mode** (`.v-present`, `.v-qr`): native grey buttons, a hard-coded amber pressed state (`#ffce46` on `#111`), and a white and black QR dialog with square `#222` buttons. The design replaces all of it.
 - **Scrims and thumbnails**: `rgba(0, 0, 0, 0.55)` backdrops and `.thumb-tile`'s pale background. These want a `--scrim` token and a themed tile.
 - **The IPC callout** (`.ipc-callout-balloon.active`) writes `#ffffff`.
 
