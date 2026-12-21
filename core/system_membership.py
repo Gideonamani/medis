@@ -213,6 +213,12 @@ def classify_part(part: dict, model: str) -> dict:
     raise ValueError(f"Unmapped component {part['id']!r} ({model}, {group})")
 
 
+def _require_note(part: dict, field: str) -> None:
+    note = part.get(field)
+    if not isinstance(note, str) or not note.strip():
+        raise ValueError(f"Expected nonblank text for {field} on {part['id']}")
+
+
 def validate_contract(contract: dict) -> None:
     """Validate complete marked contracts; never require new metadata on legacy releases."""
     if contract.get("systemTaxonomy") != TAXONOMY_VERSION:
@@ -231,14 +237,14 @@ def validate_contract(contract: dict) -> None:
         if not isinstance(secondary, list) or (secondary and not primary):
             raise ValueError(f"Invalid secondary membership on {pid}")
         validate_membership(primary, secondary, installation)
-        if secondary and not part.get("interfaceNote"):
-            raise ValueError(f"Missing interface note on {pid}")
+        if secondary:
+            _require_note(part, "interfaceNote")
         if not isinstance(part.get("role"), str) or part["role"] not in PART_ROLES:
             raise ValueError(f"Missing or invalid role on {pid}: {part.get('role')!r}")
         if type(part.get("teardownLayer")) is not int or part["teardownLayer"] < 0:
             raise ValueError(f"Invalid teardown layer on {pid}")
-        if part["role"] == "blanking_cover" and not part.get("variantNote"):
-            raise ValueError(f"Missing variant note on {pid}")
+        if part["role"] == "blanking_cover":
+            _require_note(part, "variantNote")
 
 
 def enrich_contract(contract: dict, *, teardown_layers: dict[str, int] | None = None) -> dict:
