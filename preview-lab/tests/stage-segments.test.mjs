@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { advanceStage } from '../src/scene/stage-loop.ts';
 import { renderPlayerView } from '../src/ui/motion-player.ts';
 import { stageWindow, stageSegments, stageFill } from '../src/ui/stage-segments.ts';
 
@@ -50,6 +51,22 @@ test('phone sheet and desktop card use segments only for multi-stage motions', (
       assert.match(element.innerHTML, /data-scrub/);
       assert.doesNotMatch(element.innerHTML, /motion-step-toggle/);
       assert.doesNotMatch(element.innerHTML, /data-stage-index/);
+    }
+  }
+});
+
+test('decimal Step windows wrap at the boundary without sampling the next stage', () => {
+  const steps = [8, 32, 56, 80].map(progress => ({ progress }));
+  for (const index of steps.keys()) {
+    const [start, end] = stageWindow(steps, index).map(fraction => fraction * 8);
+    for (const window of [[start, end], [8 - start, 8 - end]]) {
+      const [from, to] = window;
+      const delta = (to - from) / 10;
+      assert.equal(advanceStage(from + 9 * delta, delta, window), from);
+      const before = advanceStage(from + 9 * delta, delta * .999999, window);
+      assert.ok(Math.abs(before - to) < 1e-6 && before !== to);
+      const after = advanceStage(from + 9 * delta, delta * 1.000001, window);
+      assert.ok(Math.abs(after - from - delta * .000001) < 1e-12);
     }
   }
 });
