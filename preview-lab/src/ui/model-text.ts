@@ -4,7 +4,7 @@ const KIND: Record<ModelCategory, string> = {
   'Powerplant Installation': 'Powerplant',
   'Piston Engine': 'Engine',
   Subassembly: 'Subassembly',
-  'Accessory Component': 'Cutaway',
+  'Accessory Component': 'Accessory',
 };
 
 /** The registry names carry their kind ("… Engine"); lists show the kind on its own line. */
@@ -19,8 +19,10 @@ export function shortDetail(model: PreviewModelEntry): string {
   return parts[parts.length - 1].replace(/^(Lycoming|Left)\s+/, '').replace(/\s*\([^)]*\)$/, '');
 }
 
+/** A sectioned model says so ("Bendix S-20 Magneto Cutaway"); a whole accessory reads as an accessory. */
 export function kindLine(model: PreviewModelEntry): string {
-  return `${KIND[model.category]} · ${shortDetail(model)}`;
+  const kind = /\sCutaway$/.test(model.name) ? 'Cutaway' : KIND[model.category];
+  return `${kind} · ${shortDetail(model)}`;
 }
 
 const STATUS: Record<DevelopmentStatus, { tone: string; mark: string }> = {
