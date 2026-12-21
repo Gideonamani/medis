@@ -63,6 +63,7 @@ class Line:
     b: End
     radii: tuple[float, ...] = (55.0,)  # bend radii to try, largest first (mm)
     margin: float = 4.0
+    stub: float = EP_STUB  # rigid elbow fitting length at each port; 0 for a duct clamp or a cable clevis
 
 
 def lines() -> list[Line]:
@@ -98,24 +99,24 @@ def lines() -> list[Line]:
              End(fw, [(xf + 30, -135, -240), (xf + 30, 0, -250)]), radii=BREATHER_R),
         Line("blast_lh", "PA30_Accessory_Blast_Tube_LH", 19.0,
              End("Baffle__AF23977-09_LH_Aft_Baffle_Metal", [(-540, 195, 130), (-540, 215, 100)]),
-             End("Accessories__magneto_1_4373_distributor_housing", [(-680, 100, 20), (-640, 160, 20)]), radii=BLAST_R),
+             End("Accessories__magneto_1_4373_distributor_housing", [(-680, 100, 20), (-640, 160, 20)]), radii=BLAST_R, stub=0.0),
         Line("blast_rh", "PA30_Accessory_Blast_Tube_RH", 19.0,
              End("Baffle__AF23907-07_RH_Aft_Baffle_Metal", [(-512, -195, 130), (-512, -215, 100)]),
              End("Accessories__Airborne_211CC_211CC_vacuum_pump_casting", [(-600, -60, 165), (-650, -60, 110)]),
-             radii=BLAST_R),
+             radii=BLAST_R, stub=0.0),
         Line("throttle", "PA30_Throttle_Cable", cab,
-             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Accessories__servo_2524145_12_throttle_lever", [(-690, -8, -260), (-660, -8, -250)]), radii=CABLE_R),
+             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 27, -183)]),
+             End("Accessories__servo_2524145_12_throttle_lever", [(-690, -8, -260), (-660, -8, -250)]), radii=CABLE_R, stub=0.0),
         Line("mixture", "PA30_Mixture_Cable", cab,
-             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
+             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 43, -183)]),
              End("Accessories__servo_2524145_12_manual_mixture_lever", [(-640, 12, -255), (-620, 12, -250)]),
-             radii=CABLE_R),
+             radii=CABLE_R, stub=0.0),
         Line("governor", "PA30_Prop_Governor_Cable", cab,
-             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Accessories__F_6_3A_perforated_control_lever", [(-610, -49, -80), (-600, -49, -30)]), radii=CABLE_R),
+             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 27, -167)]),
+             End("Accessories__F_6_3A_perforated_control_lever", [(-610, -49, -80), (-600, -49, -30)]), radii=CABLE_R, stub=0.0),
         Line("cowl_flap", "PA30_Cowl_Flap_Cable", cab,
-             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Cowl__24034-01_Cowl_Flap_Hinge", [(-690, 0, -290), (-690, 0, -250)]), radii=CABLE_R),
+             End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 43, -167)]),
+             End("Cowl__24034-01_Cowl_Flap_Hinge", [(-690, 0, -290), (-690, 0, -250)]), radii=CABLE_R, stub=0.0),
     ]
 
 
@@ -172,7 +173,41 @@ def main() -> int:
         return sorted(hit, key=len)[0]
 
     samples = {}
+    obst_samples: dict[str, PartSamples] = {}
+
+    def stub_clear(port: Port, od: float, own: str) -> bool:
+        """The rigid elbow fitting (a cylinder from the port tip along its axis) touches nothing but its own part."""
+        import build123d as bd
+        from core.explode_paths import Pair
+
+        tip, ax = np.asarray(port.tip, float), np.asarray(port.axis, float)
+        cyl = bd.Solid.make_cylinder(od / 2.0, EP_STUB, bd.Plane(bd.Vector(*(tip + ax * 1.5)), z_dir=bd.Vector(*ax)))
+        sc = PartSamples(cyl)
+        lo, hi = np.min([tip, tip + ax * EP_STUB], axis=0) - od, np.max([tip, tip + ax * EP_STUB], axis=0) + od
+        for l, sol in obstacles:
+            if l == own:
+                continue
+            bb = sol.bounding_box()
+            if (bb.max.X < lo[0] or bb.min.X > hi[0] or bb.max.Y < lo[1] or bb.min.Y > hi[1]
+                    or bb.max.Z < lo[2] or bb.min.Z > hi[2]):
+                continue
+            so = obst_samples.setdefault(l, PartSamples(sol))
+            if Pair(cyl, sol, sc, so).base > 5.0:
+                return False
+        return True
+
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
+    selected = [ln for ln in lines() if (not args.only or any(o in ln.id for o in args.only.split(",")))]
+    # routes already in the model are obstacles for the ones being routed now
+    import numpy as _np
+    from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as _pl
+    done = _pl.load_routes()
+    todo = {ln.label for ln in selected if ln.label not in result or args.redo}
+    for label in done:
+        if label not in todo:
+            hose, stubs = _pl.line_solids(label)
+            meshes.append(mesh_from_shape(hose))
+            meshes += [mesh_from_shape(st) for _, st in stubs]
     for ln in lines():
         if args.only and not any(o in ln.id for o in args.only.split(',')):
             continue
@@ -185,13 +220,15 @@ def main() -> int:
                 samples[e.part] = PartSamples(by[e.part]).points
         grid = build_grid(meshes, *REGION, h=GRID_MM)
         best = None
-        stub = EP_STUB
+        stub = ln.stub
         for ha in ln.a.hints:
             for hb in ln.b.hints:
                 a0, b0 = port_on(samples, ln.a.part, ha), port_on(samples, ln.b.part, hb)
                 # a rigid elbow fitting (stub) carries each port; the hose starts at its far end, already aimed
                 a = Port(tuple(np.add(a0.tip, np.multiply(a0.axis, stub))), a0.axis)
                 b = Port(tuple(np.add(b0.tip, np.multiply(b0.axis, stub))), b0.axis)
+                if stub and not (stub_clear(a0, ln.od, ln.a.part) and stub_clear(b0, ln.od, ln.b.part)):
+                    continue  # the elbow fitting itself would stand in something
                 for radius in ln.radii:
                     for lead in (28.0, 1.0 * radius):
                         r = None

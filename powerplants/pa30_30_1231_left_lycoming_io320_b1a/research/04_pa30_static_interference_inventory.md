@@ -86,3 +86,18 @@ So a compact ring fixes the cooler but runs through the accessory housing or the
 - The baffle-kit photograph and the 753-646 citation fix the baffle part numbers (see dossier 02, "Baffle part numbers corrected").
 
 **Follow-up, after #315 is green:** replace the lower ring segment by a swept U-bend (new tube path, bend radius at least the tube radius), rebuild, test whether `AccHousing x Mount` and `Accessories x Mount` stay at zero, then return the cooler to 255 mm without the baffle tab. The cooler stays at 330 mm (`derived`) until then so hose routing is done once.
+
+## Line routing (issue #315)
+
+`scripts/route_pa30_lines.py` places each hose, tube and cable with `core/routing/passage.py`; `pa30_line_routes.json` holds the result and `pa30_lines.py` builds the solids (a rigid 28 mm elbow fitting at each hose port, `spec.py` `port_fitting_stub_len`, illustrative). Ports now sit on the real parts (cooler fittings, 76112 housing, fuel pump, breather elbow, magneto, vacuum pump, firewall grommet, servo and governor levers). The bend radii are `spec.py` claims: -8 oil 117.3 mm and -6 fuel 101.6 mm (the review's Aeroquip 303 figures, catalog not held here), breather 35, blast tube 30, cable 75, and a relaxed 55 mm (illustrative, approved in the PR #314 review) where the catalog radius does not fit.
+
+| Line | Result |
+| --- | --- |
+| Fuel hose (strainer to pump) | routed, catalog radius 101.6 mm, 218 mm long |
+| Breather line (breather elbow to firewall) | routed, 35 mm, 492 mm |
+| Blast tube LH, RH | routed, 30 mm |
+| Throttle, cowl-flap cable | routed, 75 mm |
+| Mixture, prop-governor cable | routed at the relaxed 55 mm |
+| **Oil supply and return hoses** | **not routed.** With the elbow fitting checked against the other solids, no exit from either cooler fitting is free: the fittings stand 12 mm outboard of the mount ring segment. They keep their old hand paths, which cross the ring (3.2 and 2.3 cm3). This is the same ring-versus-cooler question as above; it settles with the curved lower U-bend ring. |
+
+Static pairs: 324 (327 before). Remaining line contacts are the intended ones (a hose against its own elbow fitting, cables bundled through the one firewall grommet) plus blast tubes against the mount cups (0.6 cm3 each), cables against the servo body (0.5 cm3) and the old oil hoses. The grid is an approximation: every routed line is judged by the exact check, not by the router.
