@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from core.explode_plan import Move, Plan
 from scripts import bake_preview_model as bpm
 from scripts import release_descriptor as rd
 from scripts.test_bake_web_motion import _make_synthetic_glb
@@ -30,29 +31,27 @@ class PA30PreviewRegistrationTests(unittest.TestCase):
         )
 
 
+class PA30ExplodePlanTests(unittest.TestCase):
+    def test_committed_plan_is_well_formed(self) -> None:
+        """The plan the baker reads: windows inside the clip, stages in order, every part in a layer."""
+        plan_json = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_explode_plan.json"
+        if not plan_json.exists():
+            self.skipTest("pa30_explode_plan.json not planned yet (scripts/plan_pa30_story.py)")
+        plan = Plan.from_json(json.loads(plan_json.read_text(encoding="utf-8")))
+        self.assertGreater(len(plan.moves), 700)
+        for label, moves in plan.moves.items():
+            for m in moves:
+                self.assertTrue(0.0 <= m.t0 < m.t1 <= plan.duration, (label, m))
+            self.assertEqual(bool(moves), plan.layer[label] > 0, label)
+        edges = [(st["start"], st["end"]) for st in plan.stages]
+        self.assertEqual(edges, sorted(edges))
+        self.assertTrue(all(0.0 <= a < b <= 1.0 for a, b in edges))
+
+
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
 class PA30InstallationStoryBakeTests(unittest.TestCase):
     def test_classify_pa30_nodes_and_synthetic_story_bake(self) -> None:
         from scripts import bake_pa30_installation_story as baker
-
-        samples = {
-            "Prop__23819-03_Spinner_Cap": "propeller",
-            "Cowl__24029-00_Nosebowl": "cowling",
-            "Nacelle__PA30_Aft_Nacelle_Tailcone": "cowling",
-            "Baffle__AF23866-04_LH_Aft_Baffle_Metal": "baffles",
-            "OilCooler__AP07AU06-03_7Row_Core_Body": "baffles",
-            "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd": "intake_exhaust",
-            "Ducting__23883-02_SCAT_Induction_Duct": "intake_exhaust",
-            "FWPlumbing__AN8_Oil_Cooler_Supply_Hose": "harness_tubing",
-            "Mount__23561-00_Strut_UL_main": "mount_firewall",
-            "Firewall__23610-00_Nacelle_Firewall_Plate": "mount_firewall",
-            "Crankshaft__crankshaft_forging_75008": "crankcase",
-            "Cylinder_1__nitrided_barrel": "cylinders",
-        }
-        for raw, expected_stage in samples.items():
-            with self.subTest(node=raw):
-                stage, _vec = baker.classify_pa30_node(raw)
-                self.assertEqual(stage, expected_stage)
 
         parts = [
             ("Crankshaft__crankshaft_forging_75008", "crankshaft", (0.0, 0.0, 0.0)),
@@ -81,12 +80,22 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
                     doc["meshes"].append(json.loads(json.dumps(base_mesh)))
             src.write_bytes(baker.d2j._pack_glb(doc, binary))
 
+            plan = Plan(duration=10.0, stages=[{"id": "tier-1", "label": "Outer", "start": 0.0, "end": 0.5},
+                                               {"id": "tier-2", "label": "Inner", "start": 0.5, "end": 1.0}])
+            for k, (name, _group, delta) in enumerate(parts):
+                if name.startswith("Crankshaft"):
+                    plan.moves[name], plan.layer[name] = [], 0  # the anchor stays
+                else:
+                    vec = tuple(1000.0 * c for c in delta)
+                    plan.moves[name] = [Move(vec, 0.0, 5.0)] if k % 2 else [Move(vec, 5.0, 10.0)]
+                    plan.layer[name] = 1 + k % 2
+
             unopt = out / "pa30.unopt.glb"
             layers: dict[str, int] = {}
-            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, require_valvetrain=False)
+            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, require_valvetrain=False, plan=plan)
             self.assertEqual(len(part_names), len(parts))
 
-            contract = baker.build_contract(part_names, unopt, teardown_layers=layers)
+            contract = baker.build_contract(part_names, unopt, teardown_layers=layers, plan=plan)
             cpath = out / "pa30-contract.json"
             cpath.write_text(json.dumps(contract, indent=2), encoding="utf-8")
             self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])
