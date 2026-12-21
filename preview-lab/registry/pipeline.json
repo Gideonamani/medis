@@ -153,7 +153,11 @@
         "reassembly": "reverse",
         "complete": true
       },
-      "relatedIssues": [3, 4, 7],
+      "relatedIssues": [
+        3,
+        4,
+        7
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
@@ -253,7 +257,12 @@
         "reassembly": "missing",
         "complete": false
       },
-      "relatedIssues": [3, 4, 6, 7],
+      "relatedIssues": [
+        3,
+        4,
+        6,
+        7
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
@@ -341,7 +350,11 @@
         "reassembly": "missing",
         "complete": false
       },
-      "relatedIssues": [5, 9, 10],
+      "relatedIssues": [
+        5,
+        9,
+        10
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
@@ -414,23 +427,25 @@
       ]
     },
     {
-      "id": "bendix-s20-magneto-cutaway",
+      "id": "bendix-s20-magneto",
       "name": "Bendix S-20 (S4LN-21) Magneto",
       "designation": "Component Variant · bendix:10-51360-37",
       "category": "Accessory Component",
       "status": "Under Review",
-      "previewModelId": "bendix-s20-magneto-cutaway",
-      "currentStage": "Interference & Clearance QA",
-      "progressPercent": 65,
-      "lastUpdated": "2026-12-09",
-      "evidenceSummary": "Lycoming PC-303 Fig. 24 crosswalk complete; release 0.2.0 refined cutaway staged (1.16 MB gzip).",
+      "previewModelId": "bendix-s20-magneto",
+      "currentStage": "Preview Lab Review",
+      "progressPercent": 80,
+      "lastUpdated": "2026-12-21",
+      "evidenceSummary": "Lycoming PC-303 Fig. 24 crosswalk complete; full standalone magneto live with operating, exploded and reassembly motions. The older sectioned cutaway card was retired.",
       "completeness": {
-        "operating": "missing",
-        "exploded": "missing",
-        "reassembly": "missing",
-        "complete": false
+        "operating": "present",
+        "exploded": "present",
+        "reassembly": "reverse",
+        "complete": true
       },
-      "relatedIssues": [],
+      "relatedIssues": [
+        103
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
@@ -452,24 +467,26 @@
         },
         {
           "stage": "Interference & Clearance QA",
-          "state": "in_progress",
-          "summary": "16 recorded static overlap pairs & provisional slotted mounting flange to resolve."
+          "state": "done",
+          "summary": "Explode path checked clear at 25 poses both ways.",
+          "date": "2026-12-20"
         },
         {
           "stage": "Motion & Animation Baking",
-          "state": "remaining",
-          "summary": "Bake glTF operating rotation (magnet, distributor gear, cam), exploded, and reassembly clips into web GLB."
+          "state": "done",
+          "summary": "Operating and exploded clips baked; reassembly plays the exploded clip in reverse.",
+          "date": "2026-12-20"
         },
         {
           "stage": "Preview Lab Review",
           "state": "in_progress",
-          "date": "2026-12-09",
-          "summary": "Cutaway model live in Preview Lab with cutaway-face boundary grouping."
+          "date": "2026-12-21",
+          "summary": "Full magneto live in Explore; sectioned cutaway card retired."
         },
         {
           "stage": "4212PistonEngine Release",
           "state": "remaining",
-          "summary": "Awaiting baked glTF clips (io320-web-0.1.0 currently shows 0/3 clips)."
+          "summary": "Awaiting a versioned release record (issue #102)."
         }
       ],
       "completedItems": [
@@ -482,16 +499,17 @@
           "title": "Lossless meshopt web GLB staged (5.33 MB -> 1.16 MB gzip)",
           "category": "done",
           "date": "2026-12-09"
+        },
+        {
+          "title": "Full standalone magneto with baked motions (PR #291)",
+          "category": "done",
+          "date": "2026-12-20"
         }
       ],
       "remainingItems": [
         {
-          "title": "Resolve 16 static overlap pairs & verify slotted dog-ear flange geometry",
+          "title": "Write a versioned release record (issue #102)",
           "category": "remaining"
-        },
-        {
-          "title": "Bake glTF operating, exploded, and reassembly clips (currently Blender-only MP4)",
-          "category": "blocker"
         }
       ]
     },
@@ -658,7 +676,11 @@
         "reassembly": "missing",
         "complete": false
       },
-      "relatedIssues": [5, 6, 7],
+      "relatedIssues": [
+        5,
+        6,
+        7
+      ],
       "milestones": [
         {
           "stage": "Research & Spec",
