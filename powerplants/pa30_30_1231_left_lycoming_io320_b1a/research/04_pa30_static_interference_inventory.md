@@ -35,4 +35,33 @@ The full list is `static_pa30.json` in the working archive (pairs, volumes); reg
 5. **Defined fits** (isolators, struts in cups, joints): either a real bore/insertion or a documented intentional contact.
 6. Then re-run `scripts/plan_pa30_story.py`, `scripts/check_pa30_story_paths.py`, and the visual freeze (AGENTS.md Principle 4) before baking.
 
-Nothing here was fixed yet.
+## Progress (issue #315)
+
+Interferences are now confirmed with OCCT after the mesh pass (two solids that share a curved face overlap by mesh noise, 9 cm3 on the wing/tailcone seam, which the first inventory did not filter).
+
+| Step | Pairs left | What changed |
+| --- | ---: | --- |
+| First inventory (`main` b32b88f) | 401 | |
+| Wing cut by the engine-bay envelope (`pa30_nacelle_context._build_engine_bay_envelope`), tailcone given a firewall pocket | 331 | Firewall x Nacelle (1484 cm3), Mount x Nacelle (38), FWPlumbing x Nacelle (53), most of Cowl x Nacelle (47) are gone. The wing stub was one solid across the nacelle, so its leading edge ran through the engine bay. |
+| Lower cowl given its exhaust cut-outs (`pa30_fit_cuts.cut_clearance`, 5 mm, `spec.PA30_COWLING["exhaust_cutout_clearance"]`, illustrative) | 326 | Cowl x Exhaust (49 cm3) is gone. Islands a cut leaves behind are listed in `DROPPED_ISLANDS`. |
+
+### Triage of what is left (pairs above 0.3 cm3)
+
+**Real conflicts, to re-place or re-route** (each needs the part's source position first, AGENTS.md Principle 7):
+- Oil cooler core x mount ring segment, 55 cm3 (43 % of the core). The ring runs through the cooler; the cooler centre `mount_center_y = 255` is `derived` only.
+- Blast tubes LH/RH x oil hoses, mount cups, vacuum pump, isolator (5.3, 3.9, 2.5, 1.3 cm3).
+- SCAT duct x mount strut `LR_main` (2.5) and the servo (6.8 + 0.9 + 0.6).
+- Mount ring x fuel pump flange (2.3); oil return hose x magneto frame (1.6, 0.5); throttle/mixture/governor cables x servo/governor (1.5, 0.6, 0.9, 0.4).
+- Exhaust stacks x induction runners (0.4 to 0.7 cm3 each, 8 pairs), x sump (0.9, 0.4), stack Cyl2 x stack Cyl4 (0.6), stack Cyl1 x stack Cyl3 (1.2).
+- Mount struts x ignition leads (0.3 to 0.7 cm3, 10 pairs); the two diagonal struts of each side cross each other (4.7 cm3 each side).
+- Stack Cyl1 x lower cowl 7.5 cm3 is now cut; check the cut-out clearance against the heat shield when it is sourced.
+
+**Contacts that are fits, to be modelled as fits** (insertion with a defined depth, then listed as intended):
+- Exhaust: stacks in the slip-joint collar and ball joint, collector can x tailpipe, tailpipe x 30NF fairing (the fairing is a solid, not a tube: 13.9 cm3 each).
+- Isolators in the crankcase ears (12, 7, 3.8 cm3 per side): the ears need a bore.
+- Duct ends in the airbox housing (9.2, 8.5), hose ends on fittings (strainer x AN6 hose 8.8), grommets in the firewall plate (4.6, 3.8, 3.0).
+- Propeller studs and bolts in the starter-ring support (2.0, 1.7 each), flange studs in the crankshaft (0.45).
+- Cowl: stripes on panels, split flanges, flap hinge (3.8), nosebowl x spinner lip and inlet lips.
+- Cylinder internals: base seals, pushrod sockets, valve gear.
+
+Next: decide the oil cooler position with a source, then route the blast tubes and hoses round it, then the fits.
