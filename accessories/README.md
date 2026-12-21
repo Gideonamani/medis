@@ -30,8 +30,11 @@ Not every moved package meets this yet. The MZ-6222 still reads its pad and pini
 ## In the Preview Lab Explore library
 
 Each accessory is also published on its own, as an Accessory Component card in the Preview Lab's Explore library.
-[`scripts/bake_accessory.py`](../scripts/bake_accessory.py) lists them: the geometry it builds, the parts that turn or
-slide in the operating clip, and the staged exploded path, which the viewer plays backwards for reassembly. The bake
-samples that path and refuses one where a part runs through another, so the reverse is a real reassembly. The Preview
-Lab bake workflow bakes an accessory the first time it is listed and again whenever its geometry changes. The motions
+Each card has its own definition file in [`scripts/explore_accessories/`](../scripts/explore_accessories/): the
+geometry it builds, the parts that turn or slide in the operating clip, and the staged exploded path, which the viewer
+plays backwards for reassembly. [`scripts/bake_accessory.py`](../scripts/bake_accessory.py) turns any definition into
+clips, using the shared types in [`scripts/accessory_motion.py`](../scripts/accessory_motion.py). The bake samples the
+exploded path and refuses one where a part runs through another, so the reverse is a real reassembly. The Preview Lab
+bake workflow bakes an accessory the first time it is listed and again whenever its geometry or its own definition
+changes; a change to the shared bake script or types rebakes every card. The motions
 are teaching overviews: directions, speeds and the order of removal are illustrative, not service data.

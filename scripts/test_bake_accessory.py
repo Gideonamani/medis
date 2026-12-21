@@ -125,5 +125,19 @@ class Registry(unittest.TestCase):
         self.assertIn("scripts/bake_accessory.py", watched)
 
 
+class DefinitionFilesTest(unittest.TestCase):
+    def test_each_accessory_reads_only_its_own_definition(self):
+        """A change to one card's motions rebakes that card alone, so no bake reads another card's definition."""
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import ci_checks
+
+        definitions = {a.definition for a in ba.ACCESSORIES.values()}
+        for accessory in ba.ACCESSORIES.values():
+            self.assertTrue((ROOT / accessory.definition).is_file(), accessory.model_id)
+            check = ci_checks.Check(accessory.model_id, ("python", *accessory.entry_points), "cad")
+            read = {str(p.relative_to(ROOT)) for p in ci_checks.check_closure(check)}
+            self.assertEqual(read & definitions, {accessory.definition}, accessory.model_id)
+
+
 if __name__ == "__main__":
     unittest.main()
