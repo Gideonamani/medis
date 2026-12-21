@@ -67,3 +67,15 @@ Interferences are now confirmed with OCCT after the mesh pass (two solids that s
 | Oil cooler moved outboard (`mount_center_y` 255 to 330 mm), LH aft baffle given a tab out to the cooler flange (`pa30_baffles`) | 327 | Mount x OilCooler (56 cm3) is gone. Checked: ring segment y <= 226, diagonal struts y <= 267, cowl inner skin well outboard. The source gives the side (external, left-rear baffle), not the offset: the 330 mm is `derived` from clearance. The two oil hoses now cross the mount ring (3.2 and 2.3 cm3) because their waypoints are hand-set. |
 
 Next: route the hoses, blast tubes and cables with `core/routing/passage.py` (as the C172P cabin-heat SCAT was) instead of hand waypoints, then the fits.
+
+## Review note on PR #314: mount ring and cooler position, tested (not adopted)
+
+A review of PR #314 proposed welding the ring straight onto the four cups (no outboard stub), returning the cooler to y = 255 mm with no baffle tab, and replacing the crossing diagonal struts. Its sources (a real 23561-00 photo, `AF23977-09` as the cooler baffle) carry no locator and contradict `spec.py`, which cites the PCBK kit with `AF23866-04` as the baffle that carries the cooler. Per AGENTS.md Principle 7 the source disagreement is **unresolved**; the geometry was tested so the decision does not rest on either side's memory. The ring offsets are now claims in `spec.py` (`ring_node_aft_offset` 38, `ring_node_outboard_offset` 58, `ring_node_vertical_offset` 36 mm, `reconstructed`, unchanged), and the full installation was rebuilt and checked with each variant:
+
+| Variant | Pairs | Mount x OilCooler | New conflicts |
+| --- | ---: | ---: | --- |
+| PR #314 head: ring offsets 38/58/36, cooler y 330 + tab | 327 | 0 | none new |
+| Review proposal: ring offsets 0/0/0, cooler y 255, no tab | 320 | 0 | AccHousing x Mount 20.1 cm3 (ring segments through the 76112 housing: 10.5 + 9.6), FWPlumbing x Mount 19.5 cm3 |
+| Ring straight, 80 mm aft of the cups, cooler y 255 | 316 | 0 | Accessories x Mount 27.2 cm3 (ring through the magnetos, pump and governor mounted on the housing) |
+
+So a compact ring fixes the cooler but runs through the accessory housing or the accessories behind it: the first model offset the ring outboard for that reason. The diagonal struts cross as an X on each side by construction (a welded cross-brace), 4.7 cm3 per side. Which layout the real 23561-00 has needs the Piper drawing or photograph (Sky-Tec/Piper IPC fig. 36 for 23561-00); until then the cooler stays at 330 mm, flagged `derived` from clearance, and the crossing is treated as a welded joint, not a clash.

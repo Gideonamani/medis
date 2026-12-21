@@ -165,9 +165,14 @@ def pa30_engine_mount_components() -> list[bd.Shape]:
         p = cup_centers[name]
         sy = 1.0 if "left" in name else -1.0
         sz = 1.0 if "upper" in name else -1.0
-        ring_nodes[name] = bd.Vector(p.X - 38.0, p.Y + sy * 58.0, p.Z + sz * 36.0)
+        ring_nodes[name] = bd.Vector(
+            p.X - MF["ring_node_aft_offset"].value,
+            p.Y + sy * MF["ring_node_outboard_offset"].value,
+            p.Z + sz * MF["ring_node_vertical_offset"].value,
+        )
         # Short gusset stub from cup to ring corner
-        out.append(styled(_tube_between(p, ring_nodes[name], r_strut), f"23561-00_Cup_Stub_{name}", MOUNT_GRAY))
+        if (ring_nodes[name] - p).length > 1.0:  # no stub when the ring is welded straight to the cup
+            out.append(styled(_tube_between(p, ring_nodes[name], r_strut), f"23561-00_Cup_Stub_{name}", MOUNT_GRAY))
 
     for i, a_name in enumerate(ring_order):
         b_name = ring_order[(i + 1) % 4]
