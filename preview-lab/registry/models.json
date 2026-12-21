@@ -1333,15 +1333,15 @@
     {
       "id": "electro-mz-6222-starter",
       "name": "Electro MZ-6222 Starter",
-      "designation": "Electro MZ-6222 · 12 V direct drive",
+      "designation": "Electro MZ-6222 · 12 V geared starter",
       "category": "Accessory Component",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
       "featured": false,
-      "summary": "Standalone Electro MZ-6222 starter showing the pinion sliding out to engage and turning, then the motor, drive shaft and pinion taken apart.",
-      "engineeringScope": "Photo-derived MZ-6222 exterior; component variant electro:mz/MZ-6222.",
+      "summary": "Standalone Electro MZ-6222 starter with its motor, brush gear, reduction gear, clutch and sliding pinion, shown cranking and taken apart.",
+      "engineeringScope": "Photo-derived MZ-6222 exterior with illustrative internals; component variant electro:mz/MZ-6222.",
       "disclaimer": "Educational reconstruction for maintenance training. Motions are illustrative teaching overviews; not for airworthiness, overhaul or maintenance certification.",
-      "sourcePath": "accessories/electro_mz_6222/",
+      "sourcePath": "accessories/electro_mz_6222_detail/",
       "trackingIssues": [
         106
       ],
