@@ -654,3 +654,29 @@ def plan_teardown(parts, groups, **kw) -> Teardown:
     td = Teardown(parts, groups, **kw)
     td.run()
     return td
+
+
+def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
+                    log: Callable[[str], None] | None = None) -> list[tuple[str, str, float]]:
+    """Every pair of solids that overlap at rest by more than `min_mm3`, largest first.
+
+    Mesh broad phase, manifold3d volume (OCCT for the few solids whose mesh is not watertight)."""
+    boxes = [_box(s) for _, s in parts]
+    sm: dict[int, PartSamples] = {}
+    out = []
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
+            if not (np.all(boxes[i][1] > boxes[j][0]) and np.all(boxes[j][1] > boxes[i][0])):
+                continue
+            for k in (i, j):
+                if k not in sm:
+                    sm[k] = PartSamples(parts[k][1])
+            pr = Pair(parts[i][1], parts[j][1], sm[i], sm[j])
+            if not sm[i].near(sm[j], (0.0, 0.0, 0.0)):
+                continue
+            v = pr.base
+            if v > min_mm3:
+                out.append((parts[i][0], parts[j][0], round(v, 1)))
+        if log and i % 100 == 0:
+            log(f"  {i}/{len(parts)} parts, {len(out)} overlaps")
+    return sorted(out, key=lambda r: -r[2])
