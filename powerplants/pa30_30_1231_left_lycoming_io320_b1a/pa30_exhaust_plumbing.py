@@ -335,8 +335,8 @@ def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
     )
 
     out: list[bd.Shape] = [
-        styled(oil_supply, "AN8_Oil_Cooler_Supply_Hose", OIL_HOSE_BRAID),
-        styled(oil_return, "AN8_Oil_Cooler_Return_Hose", OIL_HOSE_BRAID),
+        styled(oil_supply, "23745-05_AN8_Oil_Cooler_Supply_Hose", OIL_HOSE_BRAID),
+        styled(oil_return, "23745-06_AN8_Oil_Cooler_Return_Hose", OIL_HOSE_BRAID),
         styled(strainer, "1H7-7_Firewall_Fuel_Strainer", STRAINER_GOLD),
         styled(fuel_fw_to_pump, "AN6_Firewall_Fuel_Supply_Hose", FUEL_HOSE_DARK),
         styled(breather, "PA30_Crankcase_Breather_Line", OIL_HOSE_BRAID),

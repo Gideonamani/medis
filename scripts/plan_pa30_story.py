@@ -89,8 +89,7 @@ def group_of(label: str) -> tuple[str, int, bool]:
     if pre == "Ducting" or low.startswith(("23883", "ba-105")):
         return "airbox", T["baffle"], False
     if pre == "Baffle":
-        m = re.match(r"(AF\d+)", rest)
-        return f"baffle_{m.group(1)}", T["baffle"], False
+        return f"baffle_{rest.split('_')[0].split('-')[0]}", T["baffle"], False
     if pre == "Exhaust":
         side = "rh" if ("_rh" in low or re.search(r"cyl_?[13]", low)) else "lh"
         return f"exhaust_{side}", T["aft_dress"], False

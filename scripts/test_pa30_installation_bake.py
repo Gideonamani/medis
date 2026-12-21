@@ -59,7 +59,7 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             ("Prop__23818-00_Spinner_Dome", "propeller", (0.35, 0.0, 0.0)),
             ("Cowl__24029-02_Upper_Cowl_Panel", "cowling", (-0.40, 0.0, 0.25)),
             ("Nacelle__PA30_Aft_Nacelle_Tailcone", "cowling", (-1.10, 0.0, 0.0)),
-            ("Baffle__AF23866-04_LH_Aft_Baffle_Metal", "baffles", (-0.52, 0.25, 0.10)),
+            ("Baffle__AF23977-09_LH_Aft_Baffle_Metal", "baffles", (-0.52, 0.25, 0.10)),
             ("OilCooler__AP07AU06-03_7Row_Core_Body", "baffles", (-0.56, 0.25, 0.04)),
             ("Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd", "exhaust", (-0.55, -0.22, -0.26)),
             ("Mount__23561-00_Strut_UL_main", "mount", (-0.68, 0.22, 0.14)),

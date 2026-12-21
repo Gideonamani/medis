@@ -79,3 +79,10 @@ A review of PR #314 proposed welding the ring straight onto the four cups (no ou
 | Ring straight, 80 mm aft of the cups, cooler y 255 | 316 | 0 | Accessories x Mount 27.2 cm3 (ring through the magnetos, pump and governor mounted on the housing) |
 
 So a compact ring fixes the cooler but runs through the accessory housing or the accessories behind it: the first model offset the ring outboard for that reason. The diagonal struts cross as an X on each side by construction (a welded cross-brace), 4.7 cm3 per side. Which layout the real 23561-00 has needs the Piper drawing or photograph (Sky-Tec/Piper IPC fig. 36 for 23561-00); until then the cooler stays at 330 mm, flagged `derived` from clearance, and the crossing is treated as a welded joint, not a clash.
+
+### Evidence received after that test (owner photographs, issue #315)
+
+- The 23561-00 photograph shows a straight bar across the two upper cups and a **curved U-bend** lower ring dropping below the accessory housing, not four straight chords. That explains why straight `_tube_between` chords cut through 76112, and why the first model flared the ring outboard. A curved lower U-loop on the cup centreline may clear the housing and let the cooler return to about 255 mm behind cylinder 4. Class: `reconstructed` from the photograph (no dimensions).
+- The baffle-kit photograph and the 753-646 citation fix the baffle part numbers (see dossier 02, "Baffle part numbers corrected").
+
+**Follow-up, after #315 is green:** replace the lower ring segment by a swept U-bend (new tube path, bend radius at least the tube radius), rebuild, test whether `AccHousing x Mount` and `Accessories x Mount` stay at zero, then return the cooler to 255 mm without the baffle tab. The cooler stays at 330 mm (`derived`) until then so hose routing is done once.

@@ -1,7 +1,7 @@
 """Harrison AP07AU06-03 (8526250 / Piper 455-165) Oil Cooler for PA-30 Left Nacelle (Issue #9).
 
 Mounted externally on the aft (-X) face of the left rear vertical cooling baffle
-(`AF23866-04`, `X = -516.0 mm`, port `+Y` side) per Piper 753-773 Owner's Handbook and
+(`AF23977-09`, `X = -516.0 mm`, port `+Y` side) per Piper 753-773 Owner's Handbook and
 Piper 753-646 Parts Catalog Fig. 36/37, with `-8 AN` fittings facing inboard toward the
 76112 accessory housing oil ports.
 """

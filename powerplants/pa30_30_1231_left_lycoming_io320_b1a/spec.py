@@ -418,7 +418,7 @@ PA30_BAFFLES = {
         "lh_aft_baffle_x",
         -516.0,
         DRV,
-        f"{_PCBK} (AF23866-04 ref): 8 mm aft of IO-320-B1A Cyl #4 head rear face (-508.2 mm), carries Harrison AP07AU06-03 oil cooler",
+        f"{_PCBK} (AF23977-09 ref; Piper 753-646 IPC Powerplant Installation index -52 23977-09 left rear baffle, per review of PR #314, not yet verified against the PDF here): 8 mm aft of IO-320-B1A Cyl #4 head rear face (-508.2 mm), carries Harrison AP07AU06-03 oil cooler",
     ),
     "side_baffle_y": mm_claim(
         "side_baffle_y",
