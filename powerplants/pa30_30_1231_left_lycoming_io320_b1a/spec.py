@@ -573,23 +573,30 @@ PA30_MOUNT_FIREWALL = {
         REC,
         f"{_SM8} Fig. 8-5 (23561-00): Type 2 (18 deg) dynafocal mounting ring tube OD (7/8 in)",
     ),
+    "ring_bend_radius": mm_claim(
+        "ring_bend_radius",
+        67.0,
+        ILL,
+        "Bend radius of the welded 7/8 in ring tube between the cups (3 x OD); the 23561-00 photograph shows a straight "
+        "upper bar and a curved lower U-bend, no dimensions held",
+    ),
     "ring_node_aft_offset": mm_claim(
         "ring_node_aft_offset",
-        38.0,
+        0.0,
         REC,
         "Aft offset of each welded-ring corner behind its conical cup, on a gusset stub (the first PA-30 model chose it "
         "to clear the 76112 housing; no drawing dimension held)",
     ),
     "ring_node_outboard_offset": mm_claim(
         "ring_node_outboard_offset",
-        58.0,
+        0.0,
         REC,
         "Outboard offset of each welded-ring corner from its cup centre (as above; the review of PR #314 says the real "
         "23561-00 ring joins the cups directly, which no source held here shows: unresolved, issue #315)",
     ),
     "ring_node_vertical_offset": mm_claim(
         "ring_node_vertical_offset",
-        36.0,
+        0.0,
         REC,
         "Vertical offset of each welded-ring corner from its cup centre (as above)",
     ),

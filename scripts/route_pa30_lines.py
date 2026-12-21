@@ -33,7 +33,7 @@ OUT = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_line
 REGION = ((-880.0, -470.0, -340.0), (-400.0, 470.0, 300.0))
 GRID_MM = 4.0
 EP_STUB = 28.0  # = spec PA30_EXHAUST_PLUMBING['port_fitting_stub_len']
-LINE_PREFIXES = ("FWPlumbing__",)  # every line is rebuilt, so none is an obstacle (strainer excepted)
+LINE_PREFIXES = ("FWPlumbing__", "Mount__23561-00_Ring_Seg", "Mount__23561-00_Cup_Stub")  # every line is rebuilt, so none is an obstacle (strainer excepted)
 KEEP_AS_OBSTACLE = ("FWPlumbing__1H7-7",)
 
 
@@ -52,6 +52,7 @@ class End:
 
     part: str
     hints: list[tuple[float, float, float]]
+    ports: list[tuple[tuple, tuple]] | None = None  # fixed (tip, axis) candidates instead of hints (welded joints)
 
 
 @dataclass
@@ -64,6 +65,34 @@ class Line:
     radii: tuple[float, ...] = (55.0,)  # bend radii to try, largest first (mm)
     margin: float = 4.0
     stub: float = EP_STUB  # rigid elbow fitting length at each port; 0 for a duct clamp or a cable clevis
+
+
+def ring_lines() -> list[Line]:
+    """The four welded ring segments of the 23561-00 mount, node to node between the cup centres."""
+    import build123d as bd
+    from engines.lycoming_io320_b1a import interfaces as I_B1A
+    from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import PA30_MOUNT_FIREWALL as MF
+
+    node, away = {}, {}
+    for ear in I_B1A.DYNAFOCAL_EARS:
+        c, ax = bd.Vector(*ear.center), bd.Vector(*ear.axis).normalized()
+        n0 = c - ax * 42.0
+        node[ear.name] = (float(n0.X), float(n0.Y), float(n0.Z))
+        away[ear.name] = tuple(float(v) for v in (-ax.X, -ax.Y, -ax.Z))  # aft, along the cup axis
+    od = MF["mount_ring_tube_od"].value
+    r = (MF["ring_bend_radius"].value, 55.0, 40.0)  # catalog-style, then tighter where the housing area is crowded
+
+    def seg(a, b):
+        ends = []
+        for n, other in ((a, b), (b, a)):
+            toward = tuple(np.subtract(node[other], node[n]))
+            ports = [(node[n], away[n]), (node[n], tuple(unit(toward))),
+                     (node[n], tuple(unit(np.add(away[n], unit(toward)))))]
+            ends.append(End(f"Mount__23561-00_Dynafocal_Cup_{n}", [], ports))
+        return Line(f"ring_{a}_{b}", f"23561-00_Ring_Seg_{a}_to_{b}", od, ends[0], ends[1], radii=r, stub=0.0, margin=3.0)
+
+    return [seg("upper_left", "upper_right"), seg("upper_right", "lower_right"),
+            seg("lower_right", "lower_left"), seg("lower_left", "upper_left")]
 
 
 def lines() -> list[Line]:
@@ -86,10 +115,10 @@ def lines() -> list[Line]:
         # supply upper / return lower (753-646 Fig. 35 index -7 / -8 are 23745-05 upper / 23745-06 lower)
         Line("oil_supply", "23745-05_AN8_Oil_Cooler_Supply_Hose", oil,
              End(fit_in, [(-565, 150, 78), (-640, 238, 78), (-565, 238, 150)]),
-             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R),
+             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R, stub=0.0),
         Line("oil_return", "23745-06_AN8_Oil_Cooler_Return_Hose", oil,
              End(fit_out, [(-565, 150, -2), (-640, 238, -2), (-565, 238, -80)]),
-             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R),
+             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R, stub=0.0),
         Line("fuel", "AN6_Firewall_Fuel_Supply_Hose", fuel,
              End("FWPlumbing__1H7-7_Firewall_Fuel_Strainer", [(xf + 48, -115, -100), (xf + 100, -115, -175)]),
              End("Accessories__fuel_pump_HiP_reference_drive_housing_and_mounting_flange",
@@ -121,6 +150,8 @@ def lines() -> list[Line]:
 
 
 def port_on(samples: dict, label: str, hint) -> Port:
+    if isinstance(hint, Port):
+        return hint
     """Port on part `label`: its surface point nearest `hint`, leaving toward `hint`."""
     pts = samples[label]
     d = np.linalg.norm(pts - np.asarray(hint, float), axis=1)
@@ -157,6 +188,7 @@ def main() -> int:
     ap.add_argument("--parts-cache", type=Path, required=True)
     ap.add_argument("--only", default="", help="comma list of line id fragments")
     ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--set", default="lines", choices=["lines", "ring"])
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     parts = pickle.load(open(args.parts_cache, "rb"))
@@ -197,7 +229,8 @@ def main() -> int:
         return True
 
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
-    selected = [ln for ln in lines() if (not args.only or any(o in ln.id for o in args.only.split(",")))]
+    all_lines = ring_lines() if args.set == "ring" else lines()
+    selected = [ln for ln in all_lines if (not args.only or any(o in ln.id for o in args.only.split(",")))]
     # routes already in the model are obstacles for the ones being routed now
     import numpy as _np
     from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as _pl
@@ -208,7 +241,7 @@ def main() -> int:
             hose, stubs = _pl.line_solids(label)
             meshes.append(mesh_from_shape(hose))
             meshes += [mesh_from_shape(st) for _, st in stubs]
-    for ln in lines():
+    for ln in all_lines:
         if args.only and not any(o in ln.id for o in args.only.split(',')):
             continue
         if ln.label in result and not args.redo:
@@ -216,13 +249,13 @@ def main() -> int:
             continue
         for e in (ln.a, ln.b):
             e.part = resolve(e.part)
-            if e.part not in samples:
+            if e.part not in samples and not e.ports:
                 samples[e.part] = PartSamples(by[e.part]).points
         grid = build_grid(meshes, *REGION, h=GRID_MM)
         best = None
         stub = ln.stub
-        for ha in ln.a.hints:
-            for hb in ln.b.hints:
+        for ha in (ln.a.ports and [Port(*q) for q in ln.a.ports] or ln.a.hints):
+            for hb in (ln.b.ports and [Port(*q) for q in ln.b.ports] or ln.b.hints):
                 a0, b0 = port_on(samples, ln.a.part, ha), port_on(samples, ln.b.part, hb)
                 # a rigid elbow fitting (stub) carries each port; the hose starts at its far end, already aimed
                 a = Port(tuple(np.add(a0.tip, np.multiply(a0.axis, stub))), a0.axis)

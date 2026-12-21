@@ -1,0 +1,276 @@
+{
+  "purpose": "Pairs that overlap at rest on purpose: a weld, an insertion, a press fit, a clamp, livery on its panel. Each rule gives the largest overlap that is still a fit; anything bigger, or any pair not covered, is a defect (scripts/check_static_interference.py --allow).",
+  "evidence": "reconstructed: the model has no bores or sockets for these fits, so they are solids pushed into each other; the volume cap keeps a real clash from hiding behind a rule",
+  "rules": [
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Mount__J-9613-19",
+      "max_mm3": 1500,
+      "reason": "AN6 bolt through the isolator bores and washer"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Mount__23561-00",
+      "max_mm3": 1000,
+      "reason": "AN6 bolt and washer through the cup"
+    },
+    {
+      "a": "Ducting__23883-02",
+      "b": "Accessories__servo",
+      "max_mm3": 7000,
+      "reason": "SCAT duct end clamped on the servo air inlet"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Cylinder_",
+      "max_mm3": 300,
+      "reason": "exhaust flange on its pad studs and gasket"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Plumbing__Oil_drainback",
+      "max_mm3": 250,
+      "reason": "drainback clamp on the stack flange (a tube touching a stack: not covered above this)"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Plumbing__Harness",
+      "max_mm3": 120,
+      "reason": "harness clamp on the stack bracket"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Plumbing__",
+      "max_mm3": 200,
+      "reason": "lead in its elbow, clamp on its stay, drainback tube in its clamp"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Cylinder_",
+      "max_mm3": 200,
+      "reason": "nozzle in the head, drain elbow, harness clamps on the cylinder"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Sump__",
+      "max_mm3": 200,
+      "reason": "drainback tube in the sump boss"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Baffle__",
+      "max_mm3": 150,
+      "reason": "harness clamp and lead grommet through the baffle"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "Mount__23561-00",
+      "max_mm3": 100,
+      "reason": "cup touching the crankcase ear"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "OilFiller__",
+      "max_mm3": 100,
+      "reason": "washer against the filler gasket"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Cylinder_",
+      "max_mm3": 100,
+      "reason": "bolt end by the pushrod shroud"
+    },
+    {
+      "a": "Crankshaft__",
+      "b": "AccHousing__",
+      "max_mm3": 200,
+      "reason": "timing gear on the oil-pump drive shaft"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Mount__23561-00_Dynafocal",
+      "max_mm3": 300,
+      "reason": "baffle edge against the cup"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Mount__23561-00_Dynafocal",
+      "max_mm3": 300,
+      "reason": "tube clamp against the cup"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Baffle__",
+      "max_mm3": 100,
+      "reason": "tube end on its baffle opening"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Cowl__",
+      "max_mm3": 50,
+      "reason": "cable clevis on the flap hinge"
+    },
+    {
+      "a": "Mount__23561-00",
+      "b": "Mount__23561-00",
+      "max_mm3": 5000,
+      "reason": "welded tube joints: ring segments, cups and struts meet at the cup nodes"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Crankcase__",
+      "max_mm3": 13000,
+      "reason": "isolator biscuits in the crankcase ears (no bore modelled)"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "AccHousing__",
+      "max_mm3": 7000,
+      "reason": "isolator stack against the accessory housing flange"
+    },
+    {
+      "a": "Mount__23561-00_Strut",
+      "b": "Firewall__23610-04",
+      "max_mm3": 2500,
+      "reason": "strut end welded to the firewall attach fitting"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Exhaust__",
+      "max_mm3": 14500,
+      "reason": "stacks in slip-joint collar and ball joint, collector can on tailpipe, tailpipe in fairing (fairing is a solid, not a tube), flanges on stacks"
+    },
+    {
+      "a": "Firewall__",
+      "b": "Firewall__",
+      "max_mm3": 5000,
+      "reason": "stiffeners crossing, grommets in the plate"
+    },
+    {
+      "a": "Cowl__",
+      "b": "Cowl__",
+      "max_mm3": 4000,
+      "reason": "livery stripes on panels, split flanges, hinge, nosebowl lips"
+    },
+    {
+      "a": "Ducting__",
+      "b": "Ducting__",
+      "max_mm3": 10000,
+      "reason": "duct end seated in the airbox housing"
+    },
+    {
+      "a": "Ducting__",
+      "b": "Baffle__",
+      "max_mm3": 600,
+      "reason": "transfer duct on the baffle pickup collar"
+    },
+    {
+      "a": "Accessories__",
+      "b": "Accessories__",
+      "max_mm3": 7000,
+      "reason": "accessory parts bolted to each other (bracket on divider body, covers, fittings)"
+    },
+    {
+      "a": "Prop__",
+      "b": "StarterRing__",
+      "max_mm3": 2500,
+      "reason": "flange studs and bolts in the starter-ring support"
+    },
+    {
+      "a": "Prop__",
+      "b": "Crankshaft__",
+      "max_mm3": 1000,
+      "reason": "flange studs in the crankshaft"
+    },
+    {
+      "a": "Prop__",
+      "b": "Prop__",
+      "max_mm3": 500,
+      "reason": "hub hardware"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "FWPlumbing__",
+      "max_mm3": 3000,
+      "reason": "a hose on its own elbow fitting; control cables bundled through the one firewall grommet"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Firewall__23610-05",
+      "max_mm3": 700,
+      "reason": "line through its firewall grommet"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "OilCooler__",
+      "max_mm3": 700,
+      "reason": "hose end on the cooler fitting"
+    },
+    {
+      "a": "FWPlumbing__PA30_",
+      "b": "Accessories__",
+      "max_mm3": 700,
+      "reason": "cable end on its lever, tube end on its port"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "Cylinder_",
+      "max_mm3": 1500,
+      "reason": "cylinder base seal in the case"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "OilFiller__",
+      "max_mm3": 3000,
+      "reason": "oil filler tube and dipstick in the case"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Cylinder_",
+      "max_mm3": 1000,
+      "reason": "valve gear and seals inside one cylinder"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "PistonRod_",
+      "max_mm3": 100,
+      "reason": "rings in the bore"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Valvetrain__",
+      "max_mm3": 700,
+      "reason": "pushrod sockets in the shrouds"
+    },
+    {
+      "a": "PistonRod_",
+      "b": "PistonRod_",
+      "max_mm3": 100,
+      "reason": "pin in piston and rod"
+    },
+    {
+      "a": "Valvetrain__",
+      "b": "Valvetrain__",
+      "max_mm3": 400,
+      "reason": "gear train bushings"
+    },
+    {
+      "a": "OilCooler__",
+      "b": "OilCooler__",
+      "max_mm3": 700,
+      "reason": "flange, fittings and bolts on the core"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Baffle__",
+      "max_mm3": 700,
+      "reason": "seal on its baffle, tie rod on its baffle"
+    },
+    {
+      "a": "Cowl__",
+      "b": "Nacelle__",
+      "max_mm3": 1200,
+      "reason": "cowl aft rim on the wing root fillet seam (lower panel 1.1 cm3)"
+    }
+  ]
+}
