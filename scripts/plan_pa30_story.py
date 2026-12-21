@@ -82,7 +82,7 @@ def group_of(label: str) -> tuple[str, int, bool]:
         return "aft_structure", T["aft"], False
     if pre == "FWPlumbing":
         if "oil_cooler" in low or "blast_tube" in low:
-            return f"fw_{low}", T["plumbing"], False
+            return "fw_" + re.sub(r"_fitting_[ab]$", "", low), T["plumbing"], False  # elbows ride with their hose
         return "aft_structure", T["aft"], False
     if pre == "OilCooler":
         return "oil_cooler", T["baffle"], False

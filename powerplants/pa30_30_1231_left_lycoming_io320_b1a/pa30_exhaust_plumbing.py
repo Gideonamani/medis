@@ -25,6 +25,7 @@ from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CYL
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as LINES
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_BAFFLES as B,
     PA30_COWLING as CW,
@@ -48,6 +49,7 @@ ALT_AIR_RED = "#9e2a2b"
 OIL_HOSE_BRAID = "#2f343a"
 FUEL_HOSE_DARK = "#26292e"
 STRAINER_GOLD = "#b79144"
+FITTING_STEEL = "#8c949c"
 BLAST_TUBE_ALU = "#b8c0c8"
 CABLE_JACKET = "#1f2226"
 
@@ -345,7 +347,18 @@ def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
     ]
     for cname, pts in cables:
         out.append(styled(_sweep_pipe(pts, cable_od), f"PA30_{cname}", CABLE_JACKET))
-    return out
+
+    # Lines the router has placed (scripts/route_pa30_lines.py) replace their hand-waypoint version, with a rigid
+    # elbow fitting at each port; the rest keep the old path until they are routed.
+    final: list[bd.Shape] = []
+    for sh in out:
+        if LINES.routed(sh.label):
+            hose, stubs = LINES.line_solids(sh.label)
+            final.append(styled(hose, sh.label, sh.color))
+            final += [styled(st, lbl, FITTING_STEEL) for lbl, st in stubs]
+        else:
+            final.append(sh)
+    return final
 
 
 def pa30_exhaust_plumbing_components() -> list[bd.Shape]:

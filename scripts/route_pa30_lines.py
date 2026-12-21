@@ -26,11 +26,13 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 
 from core.routing.harness import fillet  # noqa: E402
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_lines import build_tube  # noqa: E402
 from core.routing.passage import Port, build_grid, mesh_from_shape, route  # noqa: E402
 
 OUT = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_line_routes.json"
 REGION = ((-880.0, -470.0, -340.0), (-400.0, 470.0, 300.0))
 GRID_MM = 4.0
+EP_STUB = 28.0  # = spec PA30_EXHAUST_PLUMBING['port_fitting_stub_len']
 LINE_PREFIXES = ("FWPlumbing__",)  # every line is rebuilt, so none is an obstacle (strainer excepted)
 KEEP_AS_OBSTACLE = ("FWPlumbing__1H7-7",)
 
@@ -59,7 +61,7 @@ class Line:
     od: float
     a: End
     b: End
-    bend_k: float = 4.0  # smallest bend radius as a multiple of OD
+    radii: tuple[float, ...] = (55.0,)  # bend radii to try, largest first (mm)
     margin: float = 4.0
 
 
@@ -68,6 +70,12 @@ def lines() -> list[Line]:
     from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import PA30_EXHAUST_PLUMBING as EP
 
     xf = H.FIREWALL_X
+    relaxed = EP["relaxed_hose_bend_radius"].value
+    OIL_R = (EP["oil_hose_min_bend_radius"].value, relaxed)
+    FUEL_R = (EP["fuel_hose_min_bend_radius"].value, relaxed)
+    BREATHER_R = (EP["breather_min_bend_radius"].value,)
+    BLAST_R = (EP["blast_tube_bend_radius"].value,)
+    CABLE_R = (EP["control_cable_bend_radius"].value, relaxed)
     oil, fuel, br, cab = (EP[k].value for k in ("oil_hose_od", "fuel_hose_od", "breather_tube_od", "control_cable_od"))
     fit_in = "OilCooler__AP07AU06-03_AN8_Inlet_Fitting"
     fit_out = "OilCooler__AP07AU06-03_AN8_Outlet_Fitting"
@@ -77,37 +85,37 @@ def lines() -> list[Line]:
         # supply upper / return lower (753-646 Fig. 35 index -7 / -8 are 23745-05 upper / 23745-06 lower)
         Line("oil_supply", "23745-05_AN8_Oil_Cooler_Supply_Hose", oil,
              End(fit_in, [(-565, 150, 78), (-640, 238, 78), (-565, 238, 150)]),
-             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), bend_k=4.0),
+             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R),
         Line("oil_return", "23745-06_AN8_Oil_Cooler_Return_Hose", oil,
              End(fit_out, [(-565, 150, -2), (-640, 238, -2), (-565, 238, -80)]),
-             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), bend_k=4.0),
+             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R),
         Line("fuel", "AN6_Firewall_Fuel_Supply_Hose", fuel,
              End("FWPlumbing__1H7-7_Firewall_Fuel_Strainer", [(xf + 48, -115, -100), (xf + 100, -115, -175)]),
              End("Accessories__fuel_pump_HiP_reference_drive_housing_and_mounting_flange",
-                 [(-690, 60, -108), (-640, 60, -60)])),
+                 [(-690, 60, -108), (-640, 60, -60)]), radii=FUEL_R),
         Line("breather", "PA30_Crankcase_Breather_Line", br,
              End("Accessories__breather_draft_elbow", [(-640, 42, 146), (-580, 42, 200)]),
-             End(fw, [(xf + 30, -135, -240), (xf + 30, 0, -250)])),
+             End(fw, [(xf + 30, -135, -240), (xf + 30, 0, -250)]), radii=BREATHER_R),
         Line("blast_lh", "PA30_Accessory_Blast_Tube_LH", 19.0,
              End("Baffle__AF23977-09_LH_Aft_Baffle_Metal", [(-540, 195, 130), (-540, 215, 100)]),
-             End("Accessories__magneto_1_4373_distributor_housing", [(-680, 100, 20), (-640, 160, 20)]), bend_k=3.0),
+             End("Accessories__magneto_1_4373_distributor_housing", [(-680, 100, 20), (-640, 160, 20)]), radii=BLAST_R),
         Line("blast_rh", "PA30_Accessory_Blast_Tube_RH", 19.0,
-             End("Baffle__AF23864-00_RH_Aft_Baffle_Metal", [(-512, -195, 130), (-512, -215, 100)]),
+             End("Baffle__AF23907-07_RH_Aft_Baffle_Metal", [(-512, -195, 130), (-512, -215, 100)]),
              End("Accessories__Airborne_211CC_211CC_vacuum_pump_casting", [(-600, -60, 165), (-650, -60, 110)]),
-             bend_k=3.0),
+             radii=BLAST_R),
         Line("throttle", "PA30_Throttle_Cable", cab,
              End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Accessories__servo_2524145_12_throttle_lever", [(-690, -8, -260), (-660, -8, -250)]), bend_k=6.0),
+             End("Accessories__servo_2524145_12_throttle_lever", [(-690, -8, -260), (-660, -8, -250)]), radii=CABLE_R),
         Line("mixture", "PA30_Mixture_Cable", cab,
              End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
              End("Accessories__servo_2524145_12_manual_mixture_lever", [(-640, 12, -255), (-620, 12, -250)]),
-             bend_k=6.0),
+             radii=CABLE_R),
         Line("governor", "PA30_Prop_Governor_Cable", cab,
              End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Accessories__F_6_3A_perforated_control_lever", [(-610, -49, -80), (-600, -49, -30)]), bend_k=6.0),
+             End("Accessories__F_6_3A_perforated_control_lever", [(-610, -49, -80), (-600, -49, -30)]), radii=CABLE_R),
         Line("cowl_flap", "PA30_Cowl_Flap_Cable", cab,
              End("Firewall__23610-05_Controls_PassThrough_Grommet", [(xf + 40, 35, -175)]),
-             End("Cowl__24034-01_Cowl_Flap_Hinge", [(-690, 0, -290), (-690, 0, -250)]), bend_k=6.0),
+             End("Cowl__24034-01_Cowl_Flap_Hinge", [(-690, 0, -290), (-690, 0, -250)]), radii=CABLE_R),
     ]
 
 
@@ -143,28 +151,11 @@ def straighten(grid, pts, radius, od, margin):
     return pts, fillet(pts, radius)
 
 
-def build_tube(pts, od: float, radius: float):
-    """Swept round tube along the filleted centreline (lines and arcs)."""
-    import build123d as bd
-
-    f = fillet(pts, radius)
-    if not f.feasible:
-        return None, f
-    edges = []
-    for p in f.pieces():
-        if p[0] == "line":
-            edges.append(bd.Edge.make_line(bd.Vector(*p[1]), bd.Vector(*p[2])))
-        else:
-            edges.append(bd.Edge.make_three_point_arc(bd.Vector(*p[1]), bd.Vector(*p[2]), bd.Vector(*p[3])))
-    wire = bd.Wire(edges)
-    plane = bd.Plane(edges[0] @ 0, z_dir=edges[0] % 0)
-    return bd.Solid.sweep(bd.Wire.make_circle(od / 2.0, plane), wire), f
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--parts-cache", type=Path, required=True)
-    ap.add_argument("--only", default="")
+    ap.add_argument("--only", default="", help="comma list of line id fragments")
+    ap.add_argument("--redo", action="store_true")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     parts = pickle.load(open(args.parts_cache, "rb"))
@@ -183,7 +174,10 @@ def main() -> int:
     samples = {}
     result = json.loads(args.out.read_text()) if args.out.exists() else {}
     for ln in lines():
-        if args.only not in ln.id:
+        if args.only and not any(o in ln.id for o in args.only.split(',')):
+            continue
+        if ln.label in result and not args.redo:
+            print(f"{ln.id}: already routed", flush=True)
             continue
         for e in (ln.a, ln.b):
             e.part = resolve(e.part)
@@ -191,36 +185,41 @@ def main() -> int:
                 samples[e.part] = PartSamples(by[e.part]).points
         grid = build_grid(meshes, *REGION, h=GRID_MM)
         best = None
+        stub = EP_STUB
         for ha in ln.a.hints:
             for hb in ln.b.hints:
-                a, b = port_on(samples, ln.a.part, ha), port_on(samples, ln.b.part, hb)
-                radius = ln.bend_k * ln.od
-                for lead in (0.7 * radius, 1.3 * radius, 2.0 * radius):
-                    r = None
-                    for margin in (ln.margin, 2.0):
-                        try:
-                            r = route(grid, a, b, ln.od, margin=margin, straight=max(25.0, lead),
-                                      end_margin=0.5, end_zone=40.0, shortcut_margin=1.0, turn_weight=18.0)
-                        except ValueError:
-                            r = None
-                        if r is not None:
-                            break
-                    if r is None:
-                        continue
-                    pts, f = straighten(grid, r.waypoints, radius, ln.od, margin)
-                    if f.feasible and (best is None or f.length() < best[0].length()):
-                        best = (f, pts, r, margin)
-                        break
-                else:
-                    print(f"    {ln.id} exit {ha} -> {hb}: no feasible lead", flush=True)
+                a0, b0 = port_on(samples, ln.a.part, ha), port_on(samples, ln.b.part, hb)
+                # a rigid elbow fitting (stub) carries each port; the hose starts at its far end, already aimed
+                a = Port(tuple(np.add(a0.tip, np.multiply(a0.axis, stub))), a0.axis)
+                b = Port(tuple(np.add(b0.tip, np.multiply(b0.axis, stub))), b0.axis)
+                for radius in ln.radii:
+                    for lead in (28.0, 1.0 * radius):
+                        r = None
+                        for margin in (ln.margin, 2.0):
+                            try:
+                                r = route(grid, a, b, ln.od, margin=margin, straight=max(25.0, lead), end_margin=0.5,
+                                          end_zone=40.0, shortcut_margin=1.0, turn_weight=18.0)
+                            except ValueError:
+                                r = None
+                            if r is not None:
+                                break
+                        if r is None:
+                            continue
+                        pts, f = straighten(grid, r.waypoints, radius, ln.od, margin)
+                        if f.feasible and (best is None or (radius, -f.length()) > (best[4], -best[0].length())):
+                            best = (f, pts, r, margin, radius, a0, b0)
+                    if best is not None and best[4] == radius:
+                        break  # the largest radius that fits wins for this exit pair
         if best is None:
             print(f"{ln.id}: NO FEASIBLE ROUTE", flush=True)
             continue
-        f, pts, r, margin = best
-        solid, _ = build_tube([tuple(p) for p in pts], ln.od, ln.bend_k * ln.od)
-        print(f"{ln.id}: {len(pts)} waypoints, length {f.length():.0f} mm, clearance {r.min_clearance:.1f} mm, "
-              f"bend R {ln.bend_k * ln.od:.0f} mm, margin {margin} mm", flush=True)
-        result[ln.label] = {"od": ln.od, "bend_radius": ln.bend_k * ln.od, "length": round(f.length(), 1),
+        f, pts, r, margin, radius, a0, b0 = best
+        solid, _ = build_tube([tuple(p) for p in pts], ln.od, radius)
+        print(f"{ln.id}: {len(pts)} waypoints, length {f.length():.0f} mm, bend R {radius:.0f} mm "
+              f"({'catalog' if radius >= ln.radii[0] else 'RELAXED'}), margin {margin} mm", flush=True)
+        result[ln.label] = {"od": ln.od, "bend_radius": radius, "relaxed": radius < ln.radii[0],
+                            "length": round(f.length(), 1), "stubs": [[list(a0.tip), list(pts[0])],
+                                                                      [list(b0.tip), list(pts[-1])]],
                             "points": [[round(float(c), 2) for c in p] for p in pts]}
         meshes.append(mesh_from_shape(solid))
         args.out.write_text(json.dumps(result, indent=1))

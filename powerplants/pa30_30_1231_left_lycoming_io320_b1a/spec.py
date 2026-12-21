@@ -412,7 +412,7 @@ PA30_BAFFLES = {
         "rh_aft_baffle_x",
         -488.0,
         DRV,
-        f"{_PCBK} (AF23864-00 ref): aft of Cyl #3 (-450.2 mm) and 77526 oil filler (-479.1 mm), carries right-rear induction pickup",
+        f"{_PCBK} (AF23907-07 ref; Piper 753-646 Fig. 35 index -50 right rear baffle): aft of Cyl #3 (-450.2 mm) and 77526 oil filler (-479.1 mm), carries right-rear induction pickup",
     ),
     "lh_aft_baffle_x": mm_claim(
         "lh_aft_baffle_x",
@@ -449,7 +449,9 @@ PA30_OIL_COOLER = {
         2.1,
         "lb",
         D,
-        f"{_IPC36} & {_AOH}: Harrison AP07AU06-03 (8526250 / Piper 455-165) 7-row oil cooler on left rear baffle",
+        f"{_IPC36} & {_AOH}: Harrison AP07AU06-03 (8526250 / Piper 455-165) 7-row oil cooler on left rear baffle. "
+        "Piper 753-646 Fig. 35 index -3 lists it as 18622-00; the review of PR #314 gives 18622-00 = Harrison 8526250 = "
+        "McFarlane 8000075 (catalog not held here)",
     ),
     "core_width": mm_claim(
         "core_width",
@@ -666,6 +668,39 @@ PA30_EXHAUST_PLUMBING = {
         17.5,
         D,
         f"{_IPC36}: -8 AN (1/2 in ID) Aeroquip braided oil-cooler supply/return hose OD",
+    ),
+    "oil_hose_min_bend_radius": mm_claim(
+        "oil_hose_min_bend_radius",
+        117.3,
+        REC,
+        "Aeroquip 303-8 (-8) hose minimum bend radius 4.62 in, as quoted in the review of PR #314 from the Eaton "
+        "Aeroquip catalog (not held here). Its OD there is 19.6 mm against the 17.5 mm above: unresolved",
+    ),
+    "fuel_hose_min_bend_radius": mm_claim(
+        "fuel_hose_min_bend_radius",
+        101.6,
+        REC,
+        "Aeroquip 303-6 (-6) hose minimum bend radius 4.00 in, as quoted in the review of PR #314 (catalog not held here)",
+    ),
+    "relaxed_hose_bend_radius": mm_claim(
+        "relaxed_hose_bend_radius",
+        55.0,
+        ILL,
+        "Bend radius a hose is allowed down to where the bay will not take its catalog radius (owner approval, PR #314 "
+        "review); every line that uses it is listed in pa30_line_routes.json",
+    ),
+    "breather_min_bend_radius": mm_claim(
+        "breather_min_bend_radius", 35.0, ILL, "Bent rigid aluminium breather tube, 30 to 40 mm bend radius"),
+    "blast_tube_bend_radius": mm_claim(
+        "blast_tube_bend_radius", 30.0, ILL, "SCAT blast tube, about 1.5 to 2 x ID bend radius"),
+    "control_cable_bend_radius": mm_claim(
+        "control_cable_bend_radius", 75.0, ILL, "Bowden control cable bend radius"),
+    "port_fitting_stub_len": mm_claim(
+        "port_fitting_stub_len",
+        28.0,
+        ILL,
+        "Rigid AN822 / MS20822 elbow fitting at a hose port: the flexible hose starts after it, already aimed down "
+        "its lane (review of PR #314; no fitting drawing held)",
     ),
     "fuel_hose_od": mm_claim(
         "fuel_hose_od",
