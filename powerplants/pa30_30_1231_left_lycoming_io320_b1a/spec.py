@@ -306,24 +306,6 @@ PA30_COWLING = {
         ILL,
         "24029-00 circular nosebowl spinner opening inward lip roll depth",
     ),
-    "induction_inlet_x": mm_claim(
-        "induction_inlet_x",
-        -495.0,
-        REC,
-        f"{_AOH} & {_IPC36}: right-side induction air pickup station feeding 23883-00 airbox",
-    ),
-    "induction_inlet_width": mm_claim(
-        "induction_inlet_width",
-        105.0,
-        REC,
-        f"{_IPC36}: right-side cowling induction air intake grille opening fore-aft width",
-    ),
-    "induction_inlet_height": mm_claim(
-        "induction_inlet_height",
-        68.0,
-        REC,
-        f"{_IPC36}: right-side cowling induction air intake grille opening height",
-    ),
     "exhaust_cutout_clearance": mm_claim(
         "exhaust_cutout_clearance",
         5.0,
@@ -687,49 +669,49 @@ PA30_EXHAUST_PLUMBING = {
     ),
     "exhaust_stack_shift_y_cyl1": mm_claim(
         "exhaust_stack_shift_y_cyl1",
-        -50.0,
+        0.0,
         ILL,
         "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_z_cyl1": mm_claim(
         "exhaust_stack_shift_z_cyl1",
-        -30.0,
+        0.0,
         ILL,
         "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_y_cyl2": mm_claim(
         "exhaust_stack_shift_y_cyl2",
-        30.0,
+        0.0,
         ILL,
         "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_z_cyl2": mm_claim(
         "exhaust_stack_shift_z_cyl2",
-        -20.0,
+        0.0,
         ILL,
         "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_y_cyl3": mm_claim(
         "exhaust_stack_shift_y_cyl3",
-        -30.0,
+        0.0,
         ILL,
         "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_z_cyl3": mm_claim(
         "exhaust_stack_shift_z_cyl3",
-        -30.0,
+        0.0,
         ILL,
         "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
     "exhaust_stack_shift_y_cyl4": mm_claim(
         "exhaust_stack_shift_y_cyl4",
-        -30.0,
+        0.0,
         ILL,
         "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
@@ -741,6 +723,22 @@ PA30_EXHAUST_PLUMBING = {
         "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
         "against the exact overlap (issue #315); the stack path is not drawn in any source held",
     ),
+    "filter_hood_depth": mm_claim(
+        "filter_hood_depth", 37.0, ILL,
+        "Depth of the 23883-03 hood on the upstream face of the BA-105 filter (no dimension held)"),
+    "transfer_duct_bend_radius": mm_claim(
+        "transfer_duct_bend_radius", 40.0, ILL, "Bend radius of the 40 mm baffle-pickup transfer duct"),
+    "scat_bend_radius": mm_claim(
+        "scat_bend_radius", 70.0, ILL,
+        "Bend radius of the 63.5 mm SCAT duct (1.1 x OD, tighter than the 1.5 to 2 x OD catalog range: the bay has no room)"),
+    "scat_insertion": mm_claim(
+        "scat_insertion", 20.0, ILL, "Depth the SCAT duct end sits inside the servo inlet bore"),
+    "servo_inlet_x": mm_claim(
+        "servo_inlet_x", -686.0, DRV, "RSA-5AD1 air throttle body aft flange face (from the servo model, derived)"),
+    "servo_inlet_y": mm_claim(
+        "servo_inlet_y", 0.0, DRV, "RSA-5AD1 inlet bore centre y (the servo model is on the engine centre plane)"),
+    "servo_inlet_z": mm_claim(
+        "servo_inlet_z", -230.0, DRV, "RSA-5AD1 inlet bore centre z (throttle body bbox -278 to -182)"),
     "oil_hose_od": mm_claim(
         "oil_hose_od",
         17.5,

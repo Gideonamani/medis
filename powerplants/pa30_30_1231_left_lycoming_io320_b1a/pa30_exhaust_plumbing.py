@@ -26,6 +26,7 @@ from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CYL
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as LINES
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_nacelle_context as NC
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_BAFFLES as B,
     PA30_COWLING as CW,
@@ -187,13 +188,19 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         hanger = bd.Solid.make_box(18.0, 22.0, 44.0).moved(
             bd.Location((x_fw + 6.0, ys - 11.0, -245.0))
         )
-        # Sleek half-round belly fairing blister hugging the aft-nacelle underside below FIREWALL_X
-        fairing = bd.Solid.make_cone(
-            od * 0.68,
-            12.0,
-            f_len * 0.72,
-            bd.Plane((x_fw - 18.0, ys, z_tail_exit - 2.0), z_dir=(-1, 0, 0)),  # xyz-ok: aft fairing taper axis
-        )
+        # 30NF aft exhaust fairing: a hollow shroud round the tailpipe, on the tailpipe's own slope, its upper half
+        # blended into the nacelle underside (the nacelle tailcone is subtracted, so the top is flush with the skin).
+        d = bd.Vector(-80.0, 0.0, -8.0).normalized()  # xyz-ok: tailpipe exit slope (-5.7 deg), from its last two waypoints
+        p0 = bd.Vector(x_fw - 20.0, ys, z_tail_exit + 4.0 - 12.0 * (32.0 / 67.0))  # tailpipe centre at the fairing mouth
+        r0, r1, wall_f = od * 0.68 + 8.0, od * 0.68 - 2.0, 2.0
+        far = p0 + d * f_len
+        outer = bd.loft([bd.Face(bd.Wire.make_circle(r0, bd.Plane(p0, z_dir=d))),
+                         bd.Face(bd.Wire.make_circle(r1, bd.Plane(far, z_dir=d)))])
+        inner = bd.loft([bd.Face(bd.Wire.make_circle(r0 - wall_f, bd.Plane(p0 - d * 1.0, z_dir=d))),
+                         bd.Face(bd.Wire.make_circle(r1 - wall_f, bd.Plane(far + d * 1.0, z_dir=d)))])
+        shroud = outer - inner - NC._build_aft_nacelle_tailcone()
+        pieces = sorted(shroud.solids(), key=lambda s_: -s_.volume)
+        fairing = pieces[0]
         out.append(styled(collector, f"23850_Collector_Can_{tag}", EXHAUST_SS))
         out.append(styled(tailpipe, f"23850_Tailpipe_Exit_{tag}", EXHAUST_SS))
         out.append(styled(hanger, f"23850_Firewall_Hanger_{tag}", EXHAUST_FLANGE))
@@ -226,38 +233,45 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
         bd.Location((fx0 - 11.0, box_y0 + 5.0, box_z0 + 18.0))
     )
 
-    # Flexible orange SCAT duct sweeping from 23883-00 outlet down to RSA-5AD1 servo air inlet
-    # (RSA-5AD1 air throttle body sits aft of the 74513 sump near X = -640, Y = 0, Z = -235)
-    scat = _sweep_pipe(
-        [
-            bd.Vector(fx0 + 48.0, box_y1, box_z0 + 44.0),
-            bd.Vector(fx0 - 10.0, -180.0, -180.0),
-            bd.Vector(-685.0, -85.0, -235.0),  # xyz-ok: routed SCAT duct waypoint
-            bd.Vector(-655.0, -12.0, -235.0),  # xyz-ok: RSA-5AD1 air inlet mate
-        ],
-        scat_od,
-        2.5,
-    )
+    # Induction path, in series (753-646 Fig. 35: -14 box assembly air filter, 23883-00; -16 cover; -24 air filter):
+    #   right-rear baffle pickup (AF23907-07) -> 23883-03 transfer duct -> filter hood on the UPSTREAM (outboard, dirty)
+    #   face of the BA-105 filter -> filter -> 23883-00 airbox (clean plenum, alternate-air door 23883-01 on its wall)
+    #   -> 23883-02 SCAT duct from the airbox underside -> RSA-5AD1 aft air inlet, arriving along +X.
+    hood_d = EP["filter_hood_depth"].value
+    hood_outer = bd.Solid.make_box(fl, hood_d, fw).moved(bd.Location((fx0, -360.0 - hood_d, -135.0)))
+    hood_cavity = bd.Solid.make_box(fl - 6.0, hood_d - 3.0 + 1.0, fw - 6.0).moved(bd.Location((fx0 + 3.0, -360.0 - hood_d + 3.0, -135.0 + 3.0)))
+    hood = hood_outer - hood_cavity  # open on the filter side (+Y face), closed elsewhere
 
-    if LINES.routed("23883-02_SCAT_Induction_Duct"):
-        scat = LINES.line_solids("23883-02_SCAT_Induction_Duct")[0]  # routed clear of the mount struts
+    hood_x = fx0 + fl / 2.0
+    transfer_pts = [
+        (x_rh_aft - 2.0, -275.0, 36.0),  # xyz-ok: aft face of the baffle pickup scoop
+        (hood_x, -275.0, 36.0),  # xyz-ok: runs aft above the filter
+        (hood_x, -360.0 - hood_d / 2.0, 36.0),  # xyz-ok: out over the hood
+        (hood_x, -360.0 - hood_d / 2.0, -135.0 + fw - 6.0),  # xyz-ok: down into the hood top
+    ]
+    chute, _ = LINES.build_tube(transfer_pts, 40.0, EP["transfer_duct_bend_radius"].value, 2.0)
 
-    # Upper baffle-to-airbox vertical transfer chute connecting RH baffle pickup (Z=+36) down to airbox
-    chute = _sweep_pipe(
-        [
-            bd.Vector(x_rh_aft - 24.0, -275.0, 0.0),
-            bd.Vector(x_rh_aft - 50.0, -295.0, -30.0),
-            bd.Vector(x_rh_aft - 75.0, -300.0, box_z1 - 4.0),
-        ],
-        56.0,
-        2.0,
-    )
+    # SCAT: out of the airbox underside, down below strut LR_main, inboard, then straight forward (+X) into the
+    # servo's aft inlet bore (throttle body centre y = 0, z = -230; flange face x = -686).
+    servo_x, servo_y, servo_z = EP["servo_inlet_x"].value, EP["servo_inlet_y"].value, EP["servo_inlet_z"].value
+    r_scat = EP["scat_bend_radius"].value
+    x_out = fx0 + 17.0
+    scat_pts = [
+        (x_out, -300.0, box_z0 + 12.0),  # xyz-ok: starts inside the airbox underside
+        (x_out, -300.0, servo_z),
+        (servo_x - 1.4 * r_scat - 40.0, servo_y, servo_z),
+        (servo_x + EP["scat_insertion"].value, servo_y, servo_z),
+    ]
+    scat, f_scat = LINES.build_tube(scat_pts, scat_od, r_scat, 2.5)
+    if scat is None:
+        raise ValueError(f"SCAT duct does not fillet at {r_scat} mm: {f_scat.shortfalls}")
 
     return [
         styled(airbox, "23883-00_Induction_Airbox_Housing", AIRBOX_ALUM),
         styled(alt_door, "23883-01_Alternate_Air_Door", ALT_AIR_RED),
         styled(scat, "23883-02_SCAT_Induction_Duct", SCAT_ORANGE),
         styled(chute, "23883-03_Baffle_Pickup_Transfer_Duct", AIRBOX_ALUM),
+        styled(hood, "23883-03_Filter_Hood", AIRBOX_ALUM),
     ]
 
 

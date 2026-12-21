@@ -146,3 +146,14 @@ Reopened GLB, `cad glb snapshot`: left and right elevations, belly, rear three-q
 - **Left-rear bay:** the cooler ports point down as in the photographs; the return hose loops below and back to the housing; the LH blast tube runs from the baffle over to the magneto without touching the struts. The two diagonal struts on each side cross as an X, so the truss looks like a star; whether the real 23561-00 has that cross-brace is still open.
 - **Exterior:** the right elevation shows a black D-shaped notch at the wing leading edge beside the nacelle, where the wing is cut by the engine-bay envelope: check that the cut face is closed and faces outward. The belly view is washed out by the preview lighting (use a shaded mode for that view).
 - Not looked at: the exploded and operating clips (no plan yet).
+
+## Render-review round 2 (five defects) – state after rebuild b21
+
+Changes: OEM induction path restored in series (AF23907-07 pickup, 23883-03 transfer duct, filter hood on the dirty face, 23883-00 clean plenum, 23883-02 SCAT from the airbox underside, coaxial +X into the RSA-5AD1 inlet); cowl induction bezel and side cut removed (the catalog's Fig. 36 lists no `24029-04` bezel, and the model's `24029-02…-06` numbers are not in it); exhaust stack shifts reset to 0 and cowl cut-outs limited to collector cans and tailpipes, so a stack through the belly now fails the check; 30NF aft fairing rebuilt as a hollow shroud; cowl seam gaps closed.
+
+Static check (cache b21): 298 fits, 4 labelled residuals, **16 uncovered defects**, left open on purpose and not hidden by a cap:
+- SCAT × RH collector can 16.2 cm³, × servo throttle body 9.2, × fuel strainer 5.1, × airbox 4.3, × three cables ≤0.3: the SCAT route needs a hand-tuned path under strut LR_main.
+- Lower cowl panel 1 × Cyl1 stack 5.3 and × Cyl2 stack 1.1: stacks hang below the belly; the stack/riser geometry or the cowl lower contour must change.
+- Stacks × induction runners 0.45–0.65 and × sump 0.46–1.07 (previously masked by the stack shifts).
+- Pickup baffle × transfer duct 0.72.
+Not yet done: renders, planner, Drive archive of working files. `ci_checks.py --fast`: 6/6 pass.
