@@ -596,10 +596,11 @@ PA30_MOUNT_FIREWALL = {
     ),
     "ring_node_outboard_offset": mm_claim(
         "ring_node_outboard_offset",
-        0.0,
+        10.0,
         REC,
-        "Outboard offset of each welded-ring corner from its cup centre (as above; the review of PR #314 says the real "
-        "23561-00 ring joins the cups directly, which no source held here shows: unresolved, issue #315)",
+        "Outboard offset of each ring weld node from its cup centre: the ring tube is mitered onto the outer wall of "
+        "the conical cup, not its centreline (owner review of PR #314: 10 to 12 mm; no dimension held; 10 mm clears the "
+        "76112 housing, whose side face is 6 mm inside the cup centre)",
     ),
     "ring_node_vertical_offset": mm_claim(
         "ring_node_vertical_offset",
@@ -676,6 +677,13 @@ PA30_EXHAUST_PLUMBING = {
         2.50,
         REC,
         f"{_IPC36}: flexible SCAT/SCEET induction duct connecting 23883-00 airbox to RSA-5AD1 servo",
+    ),
+    "exhaust_riser_drop": mm_claim(
+        "exhaust_riser_drop",
+        40.0,
+        ILL,
+        "Straight vertical drop of each 23850 stack under its flange before it sweeps aft (owner review of PR #314: "
+        "35 to 45 mm, like the real risers; no dimension held)",
     ),
     "oil_hose_od": mm_claim(
         "oil_hose_od",

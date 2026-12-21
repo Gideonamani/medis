@@ -77,6 +77,8 @@ def ring_lines() -> list[Line]:
     for ear in I_B1A.DYNAFOCAL_EARS:
         c, ax = bd.Vector(*ear.center), bd.Vector(*ear.axis).normalized()
         n0 = c - ax * 42.0
+        sy = 1.0 if "left" in ear.name else -1.0
+        n0 = n0 + bd.Vector(0.0, sy * MF["ring_node_outboard_offset"].value, 0.0)  # xyz-ok: outboard weld point on the cup wall
         node[ear.name] = (float(n0.X), float(n0.Y), float(n0.Z))
         away[ear.name] = tuple(float(v) for v in (-ax.X, -ax.Y, -ax.Z))  # aft, along the cup axis
     od = MF["mount_ring_tube_od"].value
@@ -117,7 +119,7 @@ def lines() -> list[Line]:
              End(fit_in, [(-565, 276, -130), (-640, 276, -60), (-565, 230, -80)]),
              End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R),
         Line("oil_return", "23745-06_AN8_Oil_Cooler_Return_Hose", oil,
-             End(fit_out, [(-565, 384, -130), (-640, 384, -60), (-565, 340, -110)]),
+             End(fit_out, [(-565, 384, -130), (-640, 384, -60), (-565, 340, -110), (-620, 384, -120), (-600, 420, -100)]),
              End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R),
         Line("fuel", "AN6_Firewall_Fuel_Supply_Hose", fuel,
              End("FWPlumbing__1H7-7_Firewall_Fuel_Strainer", [(xf + 48, -115, -100), (xf + 100, -115, -175)]),
@@ -127,7 +129,7 @@ def lines() -> list[Line]:
              End("Accessories__breather_draft_elbow", [(-640, 42, 146), (-580, 42, 200)]),
              End(fw, [(xf + 30, -135, -240), (xf + 30, 0, -250)]), radii=BREATHER_R),
         Line("blast_lh", "PA30_Accessory_Blast_Tube_LH", 19.0,
-             End("Baffle__AF23977-09_LH_Aft_Baffle_Metal", [(-540, 195, 130), (-540, 215, 100)]),
+             End("Baffle__AF23977-09_LH_Aft_Baffle_Metal", [(-540, 195, 130), (-540, 215, 100), (-540, 235, 170), (-540, 260, 190), (-540, 200, 200)]),
              End("Accessories__magneto_1_4373_distributor_housing", [(-680, 100, 20), (-640, 160, 20)]), radii=BLAST_R, stub=0.0),
         Line("blast_rh", "PA30_Accessory_Blast_Tube_RH", 19.0,
              End("Baffle__AF23907-07_RH_Aft_Baffle_Metal", [(-512, -195, 130), (-512, -215, 100)]),
@@ -188,6 +190,7 @@ def main() -> int:
     ap.add_argument("--parts-cache", type=Path, required=True)
     ap.add_argument("--only", default="", help="comma list of line id fragments")
     ap.add_argument("--redo", action="store_true")
+    ap.add_argument("--margin", type=float, default=None, help="clearance margin override (mm)")
     ap.add_argument("--set", default="lines", choices=["lines", "ring"])
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
@@ -237,11 +240,15 @@ def main() -> int:
     done = _pl.load_routes()
     todo = {ln.label for ln in selected if ln.label not in result or args.redo}
     for label in done:
+        if args.set == "ring" and "Ring_Seg" in label:
+            continue  # welded to this one at the cup nodes; their clashes elsewhere are caught by the exact check
         if label not in todo:
             hose, stubs = _pl.line_solids(label)
             meshes.append(mesh_from_shape(hose))
             meshes += [mesh_from_shape(st) for _, st in stubs]
     for ln in all_lines:
+        if args.margin is not None:
+            ln.margin = args.margin
         if args.only and not any(o in ln.id for o in args.only.split(',')):
             continue
         if ln.label in result and not args.redo:

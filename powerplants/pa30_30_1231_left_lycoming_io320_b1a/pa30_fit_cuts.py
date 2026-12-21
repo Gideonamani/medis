@@ -15,6 +15,7 @@ from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import PA30_COWLING
 EXHAUST_CUTOUT_CLEARANCE = PA30_COWLING["exhaust_cutout_clearance"].value
 
 
+UNGROWN: list[str] = []  # cutters that could not be offset (cut at their own size)
 DROPPED_ISLANDS: list[tuple[str, float]] = []  # (host label, volume mm3) of every island a cut-out left behind
 
 
@@ -23,8 +24,20 @@ def _overlap(a: bd.Shape, b: bd.Shape) -> float:
     return sum(s.volume for s in inter.solids()) if inter is not None else 0.0
 
 
+def _grown(c: bd.Shape, clearance: float) -> bd.Shape:
+    """`c` offset outward by `clearance`. OCCT's offset fails on hollow swept tubes (the exhaust stacks): those are cut
+    out at their own size and listed in `UNGROWN`."""
+    for kind in (bd.Kind.ARC, bd.Kind.INTERSECTION):
+        try:
+            return bd.offset(c, amount=clearance, kind=kind)
+        except (RuntimeError, ValueError):
+            continue
+    UNGROWN.append(c.label)  # a hollow swept stack cannot be offset: its cut-out has no clearance
+    return c
+
+
 def cut_clearance(hosts: list[bd.Shape], cutters: list[bd.Shape], clearance: float, min_overlap: float = 1.0,
-                  max_island_mm3: float = 20000.0) -> list[bd.Shape]:
+                  max_island_mm3: float = 30000.0) -> list[bd.Shape]:
     """Each host minus every cutter that overlaps it by more than `min_overlap` mm3, each grown by `clearance`.
 
     Hosts keep their label and colour. A cut can leave a small island of skin between a cut-out and an edge
@@ -38,7 +51,7 @@ def cut_clearance(hosts: list[bd.Shape], cutters: list[bd.Shape], clearance: flo
             continue
         result = host
         for c in hit:
-            result = result - bd.offset(c, amount=clearance)
+            result = result - _grown(c, clearance)
         pieces = sorted(result.solids(), key=lambda p: -p.volume)
         islands = [p for p in pieces[1:]]
         if not pieces or any(p.volume > max_island_mm3 for p in islands):

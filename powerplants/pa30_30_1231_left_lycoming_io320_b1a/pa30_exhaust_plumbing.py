@@ -68,6 +68,9 @@ def _exhaust_port_origin(cyl_n: int) -> bd.Vector:
     return (pose * bd.Vertex(*ec0)).center()
 
 
+_RISER_DROP = bd.Vector(0, 0, -EP["exhaust_riser_drop"].value)  # xyz-ok: straight drop below each flange
+
+
 @memo
 def pa30_exhaust_components() -> list[bd.Shape]:
     """23850-08/-10/-11/-14 4-stack crossover exhaust, collectors forward of firewall & belly exit."""
@@ -96,6 +99,7 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     r1 = _sweep_pipe(
         [
             p1 + flange_drop,
+            p1 + flange_drop + _RISER_DROP,
             bd.Vector(p1.X - 18, p1.Y - 12, -210),
             bd.Vector(-430, -y_exit - 14, -258),
             bd.Vector(-610, -y_exit, -264),
@@ -107,6 +111,7 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     r3 = _sweep_pipe(
         [
             p3 + flange_drop,
+            p3 + flange_drop + _RISER_DROP,
             bd.Vector(p3.X - 24, p3.Y + 12, -205),
             bd.Vector(-520, -y_exit + 18, -250),
             bd.Vector(-630, -y_exit + 4, -260),
@@ -118,6 +123,7 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     r2 = _sweep_pipe(
         [
             p2 + flange_drop,
+            p2 + flange_drop + _RISER_DROP,
             bd.Vector(p2.X - 18, p2.Y + 12, -210),
             bd.Vector(-490, y_exit + 14, -258),
             bd.Vector(-610, y_exit, -264),
@@ -129,6 +135,7 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     r4 = _sweep_pipe(
         [
             p4 + flange_drop,
+            p4 + flange_drop + _RISER_DROP,
             bd.Vector(p4.X - 28, p4.Y - 10, -205),
             bd.Vector(-575, y_exit - 18, -250),
             bd.Vector(-645, y_exit - 4, -260),
