@@ -492,6 +492,13 @@ PA30_OIL_COOLER = {
         DRV,
         "External left-rear baffle oil cooler vertical center aligned with high-pressure upper cooling plenum",
     ),
+    "port_end_inset": mm_claim(
+        "port_end_inset",
+        14.0,
+        ILL,
+        "Distance of each -8 AN port boss from its end of the core: the bosses sit at the lower ends of the two end "
+        "tanks (photographs only, no dimensions held)",
+    ),
     "an8_fitting_od": in_claim(
         "an8_fitting_od",
         0.50,

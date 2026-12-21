@@ -22,6 +22,7 @@ SYSTEM_TAG = "lubrication"
 EXPLODE_VECTOR = (-175, 70, 30)  # xyz-ok: explode offset
 
 _X_AXIS = (1, 0, 0)  # xyz-ok: engine +X unit axis
+_NEG_Z_AXIS = bd.Vector(0, 0, -1)  # xyz-ok: downward unit axis
 _NEG_Y_AXIS = (0, -1, 0)  # xyz-ok: inboard -Y unit axis
 
 COOLER_GOLD = "#b79144"
@@ -101,20 +102,17 @@ def pa30_oil_cooler_components() -> list[bd.Shape]:
         slat = _box(x_core_aft + 1.5, x_core_aft + 5.5, cy - cw / 2.0 + 9.0, cy + cw / 2.0 - 9.0, rz0 + 0.5, rz1 - 0.5)
         fin_slats.append(styled(slat, f"AP07AU06-03_Fin_Row_{i + 1}", COOLER_CORE))
 
-    # -8 AN (1/2 in) oil inlet & outlet fittings on the inboard (-Y) side of the cooler.
+    # -8 AN (1/2 in) inlet & outlet bosses at the lower ends of the two vertical end tanks, pointing down
+    # (photographs of Piper 455-165 / Harrison 8526250 and Aero-Classics 8000075, owner review of PR #314):
+    # inlet at the inboard end, outlet at the outboard end.
     an8_r = OC["an8_fitting_od"].value / 2.0
     fit_x = (x_core_aft + x_flange_aft) / 2.0
-    fit_y0 = cy - cw / 2.0
+    fit_z0 = cz - ch / 2.0
+    end_in = OC["port_end_inset"].value
     inlet = bd.Solid.make_cylinder(
-        an8_r + 3.5,
-        24.0,
-        bd.Plane((fit_x, fit_y0, cz + ch * 0.28), z_dir=_NEG_Y_AXIS),
-    )
+        an8_r + 3.5, 24.0, bd.Plane((fit_x, cy - cw / 2.0 + end_in, fit_z0), z_dir=_NEG_Z_AXIS))
     outlet = bd.Solid.make_cylinder(
-        an8_r + 3.5,
-        24.0,
-        bd.Plane((fit_x, fit_y0, cz - ch * 0.28), z_dir=_NEG_Y_AXIS),
-    )
+        an8_r + 3.5, 24.0, bd.Plane((fit_x, cy + cw / 2.0 - end_in, fit_z0), z_dir=_NEG_Z_AXIS))
 
     # 4x AN3 corner mounting bolts through the flange.
     bolts: list[bd.Solid] = []

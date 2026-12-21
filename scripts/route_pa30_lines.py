@@ -89,7 +89,7 @@ def ring_lines() -> list[Line]:
             ports = [(node[n], away[n]), (node[n], tuple(unit(toward))),
                      (node[n], tuple(unit(np.add(away[n], unit(toward)))))]
             ends.append(End(f"Mount__23561-00_Dynafocal_Cup_{n}", [], ports))
-        return Line(f"ring_{a}_{b}", f"23561-00_Ring_Seg_{a}_to_{b}", od, ends[0], ends[1], radii=r, stub=0.0, margin=3.0)
+        return Line(f"ring_{a}_{b}", f"23561-00_Ring_Seg_{a}_to_{b}", od, ends[0], ends[1], radii=r, stub=0.0, margin=8.0)
 
     return [seg("upper_left", "upper_right"), seg("upper_right", "lower_right"),
             seg("lower_right", "lower_left"), seg("lower_left", "upper_left")]
@@ -114,11 +114,11 @@ def lines() -> list[Line]:
     return [
         # supply upper / return lower (753-646 Fig. 35 index -7 / -8 are 23745-05 upper / 23745-06 lower)
         Line("oil_supply", "23745-05_AN8_Oil_Cooler_Supply_Hose", oil,
-             End(fit_in, [(-565, 150, 78), (-640, 238, 78), (-565, 238, 150)]),
-             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R, stub=0.0),
+             End(fit_in, [(-565, 276, -130), (-640, 276, -60), (-565, 230, -80)]),
+             End(hsg, [(-600, 40, 90), (-540, 60, 200), (-600, 150, 60)]), radii=OIL_R),
         Line("oil_return", "23745-06_AN8_Oil_Cooler_Return_Hose", oil,
-             End(fit_out, [(-565, 150, -2), (-640, 238, -2), (-565, 238, -80)]),
-             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R, stub=0.0),
+             End(fit_out, [(-565, 384, -130), (-640, 384, -60), (-565, 340, -110)]),
+             End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R),
         Line("fuel", "AN6_Firewall_Fuel_Supply_Hose", fuel,
              End("FWPlumbing__1H7-7_Firewall_Fuel_Strainer", [(xf + 48, -115, -100), (xf + 100, -115, -175)]),
              End("Accessories__fuel_pump_HiP_reference_drive_housing_and_mounting_flange",
