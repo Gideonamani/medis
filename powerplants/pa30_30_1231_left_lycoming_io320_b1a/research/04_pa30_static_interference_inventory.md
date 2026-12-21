@@ -64,4 +64,6 @@ Interferences are now confirmed with OCCT after the mesh pass (two solids that s
 - Cowl: stripes on panels, split flanges, flap hinge (3.8), nosebowl x spinner lip and inlet lips.
 - Cylinder internals: base seals, pushrod sockets, valve gear.
 
-Next: decide the oil cooler position with a source, then route the blast tubes and hoses round it, then the fits.
+| Oil cooler moved outboard (`mount_center_y` 255 to 330 mm), LH aft baffle given a tab out to the cooler flange (`pa30_baffles`) | 327 | Mount x OilCooler (56 cm3) is gone. Checked: ring segment y <= 226, diagonal struts y <= 267, cowl inner skin well outboard. The source gives the side (external, left-rear baffle), not the offset: the 330 mm is `derived` from clearance. The two oil hoses now cross the mount ring (3.2 and 2.3 cm3) because their waypoints are hand-set. |
+
+Next: route the hoses, blast tubes and cables with `core/routing/passage.py` (as the C172P cabin-heat SCAT was) instead of hand waypoints, then the fits.
