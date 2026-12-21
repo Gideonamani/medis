@@ -879,6 +879,28 @@ textarea {
   text-align: center;
 }
 
+/* Shown when this page's model pictures are older than the published site. */
+.stale-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px var(--gutter);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+.stale-note[hidden] {
+  display: none;
+}
+.stale-note span {
+  flex: 1;
+}
+.stale-note .button-primary {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
 /* --- Model detail --- */
 .page-header {
   position: sticky;
