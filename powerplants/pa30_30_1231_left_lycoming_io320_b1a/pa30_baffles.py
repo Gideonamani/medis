@@ -207,11 +207,15 @@ def pa30_baffles_components() -> list[bd.Shape]:
     # Left-rear Harrison AP07AU06-03 oil cooler cutout window in AF23866-04
     lh_cutout = OC_MOD.cooler_window_bounds()
 
+    # The cooler hangs on the aft face of AF23866-04, outboard of the mount ring, so this baffle carries a tab out to
+    # the cooler's mounting-flange edge (the side baffles end at `side_baffle_y`).
+    lh_aft_outer = max(y_side, lh_cutout[1] + OC_MOD.OC["flange_margin"].value)
+
     return [
         *_vertical_baffle_and_seal(rh_fwd_x, -y_side, -y_case, z_bot, "AF23789-00_RH_Fwd_Baffle"),
         *_vertical_baffle_and_seal(lh_fwd_x, y_case, y_side, z_bot, "AF23807-12_LH_Fwd_Baffle"),
         *_vertical_baffle_and_seal(rh_aft_x, -y_side, -y_case, z_bot, "AF23864-00_RH_Aft_Baffle", cutout_yz=rh_cutout),
-        *_vertical_baffle_and_seal(lh_aft_x, y_case, y_side, z_bot, "AF23866-04_LH_Aft_Baffle", cutout_yz=lh_cutout),
+        *_vertical_baffle_and_seal(lh_aft_x, y_case, lh_aft_outer, z_bot, "AF23866-04_LH_Aft_Baffle", cutout_yz=lh_cutout),
         *_side_baffle_and_seal(-y_side, rh_aft_x, rh_fwd_x, z_bot, "AF23849-04_RH_Side_Baffle"),
         *_side_baffle_and_seal(y_side, lh_aft_x, lh_fwd_x, z_bot, "AF23854-00_LH_Side_Baffle"),
         *_build_inter_cylinder_wraps(),

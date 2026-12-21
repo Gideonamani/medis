@@ -477,9 +477,12 @@ PA30_OIL_COOLER = {
     ),
     "mount_center_y": mm_claim(
         "mount_center_y",
-        255.0,
+        330.0,
         DRV,
-        f"{_AOH} & {_IPC36}: external left-rear baffle (+Y) oil cooler center clearing Cyl #4 & LH cowling inner skin",
+        f"{_AOH} & {_IPC36}: external left-rear baffle (+Y) oil cooler center clearing Cyl #4 & LH cowling inner skin; "
+        "moved outboard from 255 mm to clear the Type 2 mount ring segment (y <= 226 mm) and the diagonal struts "
+        "(y <= 267 mm), found by scripts/check_static_interference.py (issue #315). The source gives the side "
+        "(left-rear baffle, external), not the offset",
     ),
     "mount_center_z": mm_claim(
         "mount_center_z",
