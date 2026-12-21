@@ -9,6 +9,7 @@ Vendor accessories such as magnetos, starters, alternators and oil filters fit m
 | `slick_4373/` | Champion Slick 4373 magneto: `geometry.py` (exterior, cutaway, exploded) and `spec.py` | IO-320-B1A (PA-30), O-320-D2J (stands in for the Slick 4251) |
 | `bendix_s20/` | Bendix S4LN-21, LW-51360-37: `geometry.py` and the PC-303 `catalog.py` | IO-320-B1A PC-303 configuration, `components/catalogs/bendix_s20_pc303.py` |
 | `electro_mz_6222/` | Electro MZ-6222 starter, photo-derived exterior with a sliding pinion study | IO-320-B1A, O-320-D2J |
+| `electro_mz_6222_detail/` | The same starter with illustrative internals (motor, brush gear, 11/37 internal reduction, clutch, bolts) for the Explore model; a separate folder so the installed engines are not rebaked | Explore only |
 | `plane_power_10_1051/` | Plane-Power 10-1051 alternator: `geometry.py` and the photo-led `photo.py` | Standalone studies |
 | [`champion_oil_filter/`](champion_oil_filter/README.md) | Champion spin-on oil filters, CH48111-1 and CH48110-1: `spec.py`, `geometry.py` and the `models.py` entry points | O-320-D2J (CH48111-1), IO-320-B1A (CH48110-1) |
 
@@ -29,8 +30,11 @@ Not every moved package meets this yet. The MZ-6222 still reads its pad and pini
 ## In the Preview Lab Explore library
 
 Each accessory is also published on its own, as an Accessory Component card in the Preview Lab's Explore library.
-[`scripts/bake_accessory.py`](../scripts/bake_accessory.py) lists them: the geometry it builds, the parts that turn or
-slide in the operating clip, and the staged exploded path, which the viewer plays backwards for reassembly. The bake
-samples that path and refuses one where a part runs through another, so the reverse is a real reassembly. The Preview
-Lab bake workflow bakes an accessory the first time it is listed and again whenever its geometry changes. The motions
+Each card has its own definition file in [`scripts/explore_accessories/`](../scripts/explore_accessories/): the
+geometry it builds, the parts that turn or slide in the operating clip, and the staged exploded path, which the viewer
+plays backwards for reassembly. [`scripts/bake_accessory.py`](../scripts/bake_accessory.py) turns any definition into
+clips, using the shared types in [`scripts/accessory_motion.py`](../scripts/accessory_motion.py). The bake samples the
+exploded path and refuses one where a part runs through another, so the reverse is a real reassembly. The Preview Lab
+bake workflow bakes an accessory the first time it is listed and again whenever its geometry or its own definition
+changes; a change to the shared bake script or types rebakes every card. The motions
 are teaching overviews: directions, speeds and the order of removal are illustrative, not service data.

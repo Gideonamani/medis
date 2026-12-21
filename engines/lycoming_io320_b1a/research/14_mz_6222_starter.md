@@ -186,3 +186,23 @@ configurations, including the 21.2678 mm trial shaft position, which previously
 kept the same casting intersection. The pinion spacing residual of 4.886 mm
 (#257) is unchanged. `python -m scripts.check_mz_6222` reopened nine valid
 solids per pose with no internal overlap; the case STEP was again unavailable.
+
+## Illustrative internals for the Explore model (#106)
+
+The standalone Explore starter (`accessories/electro_mz_6222_detail/geometry.py`) adds the parts a student needs to
+see how the starter works. The installed engines keep the exterior above. No MZ-6222 section drawing, parts list or
+overhaul manual has been found, so every internal part is ILLUSTRATIVE, sized to the modelled envelope:
+
+| Part | Modelled as | Basis |
+| --- | --- | --- |
+| Motor | Hollow can (2.5 mm wall), four arc magnets, slotted armature core, winding end turns, 16-bar commutator | Common arrangement for a lightweight permanent-magnet starter; counts and sizes illustrative |
+| Brush gear | Brush plate, four carbon brushes, holders and springs | Illustrative |
+| Reduction | 11-tooth armature pinion inside a 37-tooth internal gear on the drive shaft, about 3.4 : 1 | Module chosen so the centre distance equals the photographed 16 mm pinion offset; tooth counts and ratio unsourced |
+| Bearings | Rear bearing in the brush cap, front bearing in a plate at the motor joint, bushing on the drive shaft | Illustrative |
+| Clutch | Overrunning clutch behind the sliding pinion | Illustrative |
+| Fasteners | Two through-bolts between the magnets; four bolts and nuts through the motor-joint flange corners | Positions follow the modelled flange bores; sizes illustrative |
+
+Checks at the time of the change: 44 valid solids with no static overlap; the gear pair clears at eight phases over
+one tooth (closest 0.002 mm); the pinion and clutch clear the casting at 17 mm travel; the exploded path is clear at
+25 samples. The drive gear stays in its chamber in the exploded clip, because the sole web behind the motor joint
+blocks an aft exit. Replace these parts with sourced geometry if a parts list or a sectioned unit becomes available.
