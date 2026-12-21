@@ -1,6 +1,7 @@
 import type { ModelCategory, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
+import { STALE_NOTICE_HTML, thumbnailImg, watchForStalePictures } from './thumbnail.ts';
 import { kindLine, shortDetail, shortName, statusLine } from './model-text.ts';
 
 const FILTERS: Array<{ label: string; categories: ModelCategory[] | null }> = [
@@ -12,9 +13,7 @@ const FILTERS: Array<{ label: string; categories: ModelCategory[] | null }> = [
 
 const detailHash = (model: PreviewModelEntry) => `#/model/${encodeURIComponent(model.id)}`;
 
-function thumbnail(model: PreviewModelEntry, alt: string, eager = false): string {
-  return `<img src="${escapeHtml(model.thumbnail)}" alt="${escapeHtml(alt)}" ${eager ? '' : 'loading="lazy"'} onerror="this.style.visibility='hidden'" />`;
-}
+const thumbnail = thumbnailImg;
 
 function modelRow(model: PreviewModelEntry): string {
   return `
@@ -79,12 +78,14 @@ export function renderLibraryView(
             <input type="search" placeholder="Search models and parts" aria-label="Search models and parts" />
           </label>
         </div>
+        ${STALE_NOTICE_HTML}
         <ul class="model-list"></ul>
       </section>
     </main>
   `;
 
   const list = container.querySelector<HTMLUListElement>('.model-list')!;
+  watchForStalePictures(container.querySelector<HTMLElement>('.stale-note')!);
   const renderList = () => {
     const needle = query.trim().toLowerCase();
     const shown = registry.models.filter((m) => {

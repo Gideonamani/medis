@@ -5,6 +5,7 @@ import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { shortName, statusLine } from './model-text.ts';
 import { showToast } from './toast.ts';
+import { thumbnailImg } from './thumbnail.ts';
 
 const MOTIONS = [
   { role: 'operating', title: 'Operating', note: 'The mechanism runs', icon: icons.play },
@@ -61,7 +62,7 @@ export function renderModelDetailView(
     </header>
     <main class="detail">
       <div class="thumb-tile detail-picture">
-        <img src="${escapeHtml(model.thumbnail)}" alt="${escapeHtml(model.name)} preview" onerror="this.style.visibility='hidden'" />
+        ${thumbnailImg(model, `${model.name} preview`, true)}
       </div>
       <div class="detail-intro">
         <h1>${escapeHtml(shortName(model))}</h1>
