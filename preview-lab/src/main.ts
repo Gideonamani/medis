@@ -29,6 +29,7 @@ import { findBank } from './quiz/quiz-banks.ts';
 import { applyMotionPreference } from './ui/preferences.ts';
 import { watchInput } from './ui/input-kind.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
+import { currentModelId } from './retired-models.ts';
 
 const registry = registryData as unknown as ModelRegistry;
 const pipeline = pipelineData as unknown as DevelopmentPipeline;
@@ -81,12 +82,12 @@ function parseHashRoute(): ParsedRoute {
     };
   }
   if (segments[0] === 'model' && segments[1]) {
-    return { view: 'model', modelId: decodeURIComponent(segments[1]) };
+    return { view: 'model', modelId: currentModelId(decodeURIComponent(segments[1])) };
   }
   if (segments[0] === 'viewer' && segments[1]) {
     return {
       view: 'viewer',
-      modelId: decodeURIComponent(segments[1]),
+      modelId: currentModelId(decodeURIComponent(segments[1])),
       params,
     };
   }
