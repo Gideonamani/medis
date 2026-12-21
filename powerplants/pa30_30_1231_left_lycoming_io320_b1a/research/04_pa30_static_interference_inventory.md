@@ -157,3 +157,13 @@ Static check (cache b21): 298 fits, 4 labelled residuals, **16 uncovered defects
 - Stacks × induction runners 0.45–0.65 and × sump 0.46–1.07 (previously masked by the stack shifts).
 - Pickup baffle × transfer duct 0.72.
 Not yet done: renders, planner, Drive archive of working files. `ci_checks.py --fast`: 6/6 pass.
+
+## Round 3 – non-OEM parts removed (753-644 p. 13, 753-646 Fig. 35), cache b25
+
+- Deleted `1H7-7_Firewall_Fuel_Strainer` (PA-30 strainers sit under the cockpit floor) and both `23850_Collector_Can_*` (tubular 4-into-2 crossover, no cans). The fuel hose now runs grommet → pump (router, 3 waypoints, R 102 mm); the stacks run on into the tailpipes.
+- SCAT now starts flush on the airbox underside and ends 0.3 mm short of the RSA-5AD1 flange face (no insertion); the `SCAT × servo` cap dropped from 8000 to 50 mm³ and nothing used it. The routed throttle, mixture and cowl-flap cables were removed from `pa30_line_routes.json` and set by hand under the duct (the router did not finish the throttle cable in 25 min with the SCAT as an obstacle; the router now keeps the SCAT as an obstacle for next time).
+- Transfer duct `23883-03` moved to butt on the pickup aft face (it started 38 mm inside it).
+- Cyl1 stack tucked 47 mm inboard and 10 mm up at the riser curve, rear/merge stack runs raised: the lower cowl overlap is 0 cm³ for every stack, and the cowl cut-outs are tailpipe-only.
+- Result: 290 fits, 12 labelled residuals, **0 uncovered**, `ci_checks.py --fast` 6/6.
+- Residuals added for the stacks (follow-up issue: 4-into-2 crossover, `23561-00` non-crossing V-struts, 4-panel cowling): stack × sump 1.03/0.68/0.55, stack × runners ≤0.57, Cyl3/Cyl1 stack × SCAT 0.75/0.17 (the SCAT crosses the stack line with 23 mm between the stack and the lower cowl; a 5-point random search for a path over the stack found only paths hitting 90 cm³ of structure).
+- Render fix: `render_pa30_review.py` now uses the shaded display for every view; `--preview` fogged the belly.

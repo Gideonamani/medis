@@ -56,7 +56,8 @@ def export(out: Path):
 
 def snap(cad: str, glb: Path, png: Path, camera: str, w: int = 1100, h: int = 760, isolated=None) -> None:
     cmd = [cad, "glb", "snapshot", str(glb), str(png), f"--camera={camera}", "--width", str(w), "--height", str(h)]
-    cmd += ["--display", json.dumps({"mode": "shaded", "isolated": isolated})] if isolated else ["--preview"]
+    # shaded display for every view: `--preview` adds a ground plane whose fog washes out the belly
+    cmd += ["--display", json.dumps({"mode": "shaded", "isolated": isolated} if isolated else {"mode": "shaded"})]
     subprocess.run(cmd, check=True)
 
 

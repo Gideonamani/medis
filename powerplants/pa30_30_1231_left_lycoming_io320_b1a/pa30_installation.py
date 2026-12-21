@@ -125,10 +125,10 @@ def pa30_installation_parts(
     use_engine_cache: bool = True,
 ) -> list[LayerPart]:
     """Build every installed solid of the PA-30 left nacelle powerplant sorted by teardown layer."""
-    # The lower cowl owns the exhaust exit cut-outs: the collector cans and tailpipes only, aft near the firewall. A stack
+    # The lower cowl owns the exhaust exit cut-outs: the tailpipes only, aft near the firewall. A stack
     # that touches the belly anywhere else is a defect the static check reports, not a hole to cut.
     raw_cowl = FC.cut_clearance(CW.pa30_cowling_components(flap_angle_deg=flap_angle_deg),
-                                [c for c in EP.pa30_exhaust_components() if "Collector_Can" in c.label or "Tailpipe" in c.label],
+                                [c for c in EP.pa30_exhaust_components() if "Tailpipe" in c.label],
                                 FC.EXHAUST_CUTOUT_CLEARANCE)
     raw_ctx = NC.pa30_nacelle_context_components()
     raw_prop = list(PROP.pa30_propeller_and_spinner.function().children)

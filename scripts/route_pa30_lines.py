@@ -33,8 +33,8 @@ OUT = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_line
 REGION = ((-880.0, -470.0, -340.0), (-400.0, 470.0, 300.0))
 GRID_MM = 4.0
 EP_STUB = 28.0  # = spec PA30_EXHAUST_PLUMBING['port_fitting_stub_len']
-LINE_PREFIXES = ("FWPlumbing__", "Ducting__23883-02", "Mount__23561-00_Ring_Seg", "Mount__23561-00_Cup_Stub")  # every line is rebuilt, so none is an obstacle (strainer excepted)
-KEEP_AS_OBSTACLE = ("FWPlumbing__1H7-7",)
+LINE_PREFIXES = ("FWPlumbing__", "Mount__23561-00_Ring_Seg", "Mount__23561-00_Cup_Stub")  # every routed line is rebuilt, so none is an obstacle; the hand-built SCAT duct (23883-02) stays one
+KEEP_AS_OBSTACLE = ()
 
 
 def unit(v):
@@ -128,7 +128,7 @@ def lines() -> list[Line]:
              End(fit_out, [(-565, 384, -130), (-640, 384, -60), (-565, 340, -110), (-620, 384, -120), (-600, 420, -100)]),
              End(hsg, [(-600, 40, 20), (-540, 60, -200), (-600, 150, -10)]), radii=OIL_R),
         Line("fuel", "AN6_Firewall_Fuel_Supply_Hose", fuel,
-             End("FWPlumbing__1H7-7_Firewall_Fuel_Strainer", [(xf + 48, -115, -100), (xf + 100, -115, -175)]),
+             End("Firewall__23610-05_Fuel_PassThrough_Grommet", [(xf + 40, -115, -185)]),
              End("Accessories__fuel_pump_HiP_reference_drive_housing_and_mounting_flange",
                  [(-690, 60, -108), (-640, 60, -60)]), radii=FUEL_R),
         Line("breather", "PA30_Crankcase_Breather_Line", br,

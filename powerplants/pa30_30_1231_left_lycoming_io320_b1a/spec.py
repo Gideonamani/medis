@@ -732,7 +732,7 @@ PA30_EXHAUST_PLUMBING = {
         "scat_bend_radius", 70.0, ILL,
         "Bend radius of the 63.5 mm SCAT duct (1.1 x OD, tighter than the 1.5 to 2 x OD catalog range: the bay has no room)"),
     "scat_insertion": mm_claim(
-        "scat_insertion", 20.0, ILL, "Depth the SCAT duct end sits inside the servo inlet bore"),
+        "scat_insertion", -0.3, ILL, "SCAT end stand-off from the servo inlet flange face (negative = short of the face, no insertion)"),
     "servo_inlet_x": mm_claim(
         "servo_inlet_x", -686.0, DRV, "RSA-5AD1 air throttle body aft flange face (from the servo model, derived)"),
     "servo_inlet_y": mm_claim(
@@ -782,7 +782,7 @@ PA30_EXHAUST_PLUMBING = {
         "fuel_hose_od",
         14.0,
         D,
-        f"{_IPC36}: -6 AN (3/8 in ID) firewall-to-1H7-7 strainer-to-HiP pump fuel hose OD",
+        f"{_IPC36}: -6 AN (3/8 in ID) firewall-to-HiP pump fuel hose OD (no firewall strainer on the PA-30)",
     ),
     "breather_tube_od": in_claim(
         "breather_tube_od",

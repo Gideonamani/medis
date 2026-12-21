@@ -49,7 +49,6 @@ SCAT_ORANGE = "#c95b2b"
 ALT_AIR_RED = "#9e2a2b"
 OIL_HOSE_BRAID = "#2f343a"
 FUEL_HOSE_DARK = "#26292e"
-STRAINER_GOLD = "#b79144"
 FITTING_STEEL = "#8c949c"
 BLAST_TUBE_ALU = "#b8c0c8"
 CABLE_JACKET = "#1f2226"
@@ -76,7 +75,7 @@ _RISER_DROP = bd.Vector(0, 0, -EP["exhaust_riser_drop"].value)  # xyz-ok: straig
 
 @memo
 def pa30_exhaust_components() -> list[bd.Shape]:
-    """23850-08/-10/-11/-14 4-stack crossover exhaust, collectors forward of firewall & belly exit."""
+    """23850-08/-10/-11/-14 4-stack crossover exhaust, tailpipes exit at the firewall."""
     od = EP["exhaust_pipe_od"].value
     wall = EP["exhaust_wall_t"].value
     bj_r = EP["ball_joint_od"].value / 2.0
@@ -98,19 +97,20 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         out.append(styled(flange, f"23850_Exhaust_Flange_Cyl_{n}", EXHAUST_FLANGE))
 
     flange_drop = bd.Vector(0, 0, -9)  # xyz-ok: exhaust flange thickness offset
-    # 23850-08 (Cyl #1 RH fwd -> drops under sump -> feeds RH collector forward of firewall)
+    # 23850-08 (Cyl #1 RH fwd -> drops under sump -> merges into the RH tailpipe line)
     r1 = _sweep_pipe(
         [
             p1 + flange_drop,
             p1 + flange_drop + _RISER_DROP,
-            bd.Vector(p1.X - 18, p1.Y - 12, -210) + _SHIFT[1] * 0.5,
-            bd.Vector(-430, -y_exit - 14, -258) + _SHIFT[1],
+            bd.Vector(p1.X - 18, p1.Y + 35, -200) + _SHIFT[1] * 0.5,
+            bd.Vector(-430, -y_exit + 4, -240) + _SHIFT[1],
             bd.Vector(-610, -y_exit, -264),
+            bd.Vector(-700, -y_exit, -252),  # xyz-ok: front stack merges into the tailpipe line
         ],
         od,
         wall,
     )
-    # 23850-10 (Cyl #3 RH aft -> merges into RH collector forward of firewall)
+    # 23850-10 (Cyl #3 RH aft -> runs on into the RH tailpipe)
     r3 = _sweep_pipe(
         [
             p3 + flange_drop,
@@ -118,23 +118,25 @@ def pa30_exhaust_components() -> list[bd.Shape]:
             bd.Vector(p3.X - 24, p3.Y + 12, -205) + _SHIFT[3] * 0.5,
             bd.Vector(-520, -y_exit + 18, -250) + _SHIFT[3],
             bd.Vector(-630, -y_exit + 4, -260),
+            bd.Vector(-795, -y_exit, -250),  # xyz-ok: rear stack runs on into the tailpipe
         ],
         od,
         wall,
     )
-    # 23850-11 (Cyl #2 LH fwd -> sweeps aft under port bank -> feeds LH collector forward of firewall)
+    # 23850-11 (Cyl #2 LH fwd -> sweeps aft under port bank -> merges into the LH tailpipe line)
     r2 = _sweep_pipe(
         [
             p2 + flange_drop,
             p2 + flange_drop + _RISER_DROP,
             bd.Vector(p2.X - 18, p2.Y + 12, -210) + _SHIFT[2] * 0.5,
-            bd.Vector(-490, y_exit + 14, -258) + _SHIFT[2],
+            bd.Vector(-490, y_exit - 4, -240) + _SHIFT[2],
             bd.Vector(-610, y_exit, -264),
+            bd.Vector(-700, y_exit, -252),  # xyz-ok: front stack merges into the tailpipe line
         ],
         od,
         wall,
     )
-    # 23850-14 (Cyl #4 LH aft -> spherical ball joint -> merges into LH collector forward of firewall)
+    # 23850-14 (Cyl #4 LH aft -> spherical ball joint -> runs on into the LH tailpipe)
     r4 = _sweep_pipe(
         [
             p4 + flange_drop,
@@ -142,6 +144,7 @@ def pa30_exhaust_components() -> list[bd.Shape]:
             bd.Vector(p4.X - 28, p4.Y - 10, -205) + _SHIFT[4] * 0.5,
             bd.Vector(-575, y_exit - 18, -250) + _SHIFT[4],
             bd.Vector(-645, y_exit - 4, -260),
+            bd.Vector(-795, y_exit, -245),  # xyz-ok: rear stack runs on into the tailpipe
         ],
         od,
         wall,
@@ -164,20 +167,15 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     out.append(styled(ball_joint, "23850-14_LH_Rear_Ball_Joint", EXHAUST_FLANGE))
     out.append(styled(slip_rh, "23850-10_RH_Slip_Joint_Collar", EXHAUST_FLANGE))
 
-    # Twin longitudinal collector/muffler cans FORWARD of FIREWALL_X (-805..-615 mm, inside lower cowl),
+    # No collector cans (753-646 Fig. 35: tubular crossover exhaust);
     # short tailpipes exiting downward & aft strictly BELOW the firewall lower lip, hangers, and
     # low-profile 30NF belly exhaust fairing blisters aft of FIREWALL_X.
     f_len = EP["exhaust_fairing_len"].value
     for side, tag in ((-1.0, "RH"), (1.0, "LH")):
         ys = side * y_exit
-        collector = bd.Solid.make_cylinder(
-            od * 0.78,
-            185.0,
-            bd.Plane((-800.0, ys, -262.0), z_dir=_X_AXIS),
-        )
         tailpipe = _sweep_pipe(
             [
-                bd.Vector(-795.0, ys, -262.0),
+                bd.Vector(-795.0, ys, -250.0),
                 bd.Vector(x_fw + 12.0, ys, z_tail_exit + 4.0),
                 bd.Vector(x_fw - 55.0, ys, z_tail_exit - 8.0),
                 bd.Vector(x_fw - 135.0, ys, z_tail_exit - 16.0),
@@ -201,7 +199,6 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         shroud = outer - inner - NC._build_aft_nacelle_tailcone()
         pieces = sorted(shroud.solids(), key=lambda s_: -s_.volume)
         fairing = pieces[0]
-        out.append(styled(collector, f"23850_Collector_Can_{tag}", EXHAUST_SS))
         out.append(styled(tailpipe, f"23850_Tailpipe_Exit_{tag}", EXHAUST_SS))
         out.append(styled(hanger, f"23850_Firewall_Hanger_{tag}", EXHAUST_FLANGE))
         out.append(styled(fairing, f"30NF_Aft_Exhaust_Fairing_{tag}", FAIRING_WHITE))
@@ -244,7 +241,7 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
 
     hood_x = fx0 + fl / 2.0
     transfer_pts = [
-        (x_rh_aft - 2.0, -275.0, 36.0),  # xyz-ok: aft face of the baffle pickup scoop
+        (x_rh_aft - 50.5, -275.0, 36.0),  # xyz-ok: butts on the aft face of the baffle pickup scoop
         (hood_x, -275.0, 36.0),  # xyz-ok: runs aft above the filter
         (hood_x, -360.0 - hood_d / 2.0, 36.0),  # xyz-ok: out over the hood
         (hood_x, -360.0 - hood_d / 2.0, -135.0 + fw - 6.0),  # xyz-ok: down into the hood top
@@ -257,7 +254,7 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
     r_scat = EP["scat_bend_radius"].value
     x_out = fx0 + 17.0
     scat_pts = [
-        (x_out, -300.0, box_z0 + 12.0),  # xyz-ok: starts inside the airbox underside
+        (x_out, -300.0, box_z0 - 0.3),  # xyz-ok: starts on the airbox outlet face (no insertion)
         (x_out, -300.0, servo_z),
         (servo_x - 1.4 * r_scat - 40.0, servo_y, servo_z),
         (servo_x + EP["scat_insertion"].value, servo_y, servo_z),
@@ -277,7 +274,7 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
 
 @memo
 def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
-    """-8 AN oil cooler hoses, 1H7-7 fuel strainer, breather, blast tubes & 4 control cables."""
+    """-8 AN oil cooler hoses, fuel supply hose, breather, blast tubes & 4 control cables."""
     x_fw = H.FIREWALL_X
     oil_od = EP["oil_hose_od"].value
     fuel_od = EP["fuel_hose_od"].value
@@ -309,17 +306,10 @@ def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
         oil_od,
     )
 
-    # 2. Firewall-mounted 1H7-7 gascolator fuel strainer + -6 AN fuel supply hose
-    strainer_pos = bd.Vector(x_fw + 48.0, -115.0, -175.0)
-    strainer = bd.Solid.make_cylinder(
-        28.0,
-        82.0,
-        bd.Plane(strainer_pos + bd.Vector(0, 0, -41), z_dir=_Z_AXIS),  # xyz-ok: strainer bowl half-height
-    )
+    # 2. -6 AN fuel supply hose, firewall pass-through straight to the pump inlet (the PA-30 strainer is under the cockpit floor, 753-644 p. 13)
     fuel_fw_to_pump = _sweep_pipe(
         [
             bd.Vector(x_fw + 4.0, -115.0, -185.0),
-            strainer_pos,
             bd.Vector(-700.0, -45.0, -145.0),  # xyz-ok: routed -6 AN fuel hose waypoint
             bd.Vector(-615.0, 48.0, -108.0),  # xyz-ok: HiP fuel pump inlet port
         ],
@@ -356,16 +346,15 @@ def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
 
     # 5. Four firewall-routed Bowden control cables (throttle, mixture, F-6-3A prop, cowl flap)
     cables = (
-        ("Throttle_Cable", [bd.Vector(x_fw + 4, 25, -170), bd.Vector(-730, 10, -210), bd.Vector(-635, -35, -240)]),  # xyz-ok: routed Bowden cable
-        ("Mixture_Cable", [bd.Vector(x_fw + 4, 42, -170), bd.Vector(-735, 35, -205), bd.Vector(-635, 28, -238)]),  # xyz-ok: routed Bowden cable
-        ("Prop_Governor_Cable", [bd.Vector(x_fw + 4, 25, -186), bd.Vector(-720, -45, -145), bd.Vector(-610, -68, -108)]),  # xyz-ok: routed Bowden cable
-        ("Cowl_Flap_Cable", [bd.Vector(x_fw + 4, 42, -186), bd.Vector(-765, 20, -265), bd.Vector(-700, 0, -295)]),  # xyz-ok: routed Bowden cable
+        ("Throttle_Cable", [bd.Vector(x_fw + 8, 25, -170), bd.Vector(-730, 10, -288), bd.Vector(-668, -15, -280)]),  # xyz-ok: routed Bowden cable
+        ("Mixture_Cable", [bd.Vector(x_fw + 8, 42, -170), bd.Vector(-735, 38, -290), bd.Vector(-627, 19, -277)]),  # xyz-ok: routed Bowden cable
+        ("Prop_Governor_Cable", [bd.Vector(x_fw + 8, 25, -186), bd.Vector(-720, -45, -145), bd.Vector(-610, -68, -108)]),  # xyz-ok: routed Bowden cable
+        ("Cowl_Flap_Cable", [bd.Vector(x_fw + 8, 42, -186), bd.Vector(-765, 22, -300), bd.Vector(-700, 0, -300)]),  # xyz-ok: routed Bowden cable
     )
 
     out: list[bd.Shape] = [
         styled(oil_supply, "23745-05_AN8_Oil_Cooler_Supply_Hose", OIL_HOSE_BRAID),
         styled(oil_return, "23745-06_AN8_Oil_Cooler_Return_Hose", OIL_HOSE_BRAID),
-        styled(strainer, "1H7-7_Firewall_Fuel_Strainer", STRAINER_GOLD),
         styled(fuel_fw_to_pump, "AN6_Firewall_Fuel_Supply_Hose", FUEL_HOSE_DARK),
         styled(breather, "PA30_Crankcase_Breather_Line", OIL_HOSE_BRAID),
         styled(blast_lh, "PA30_Accessory_Blast_Tube_LH", BLAST_TUBE_ALU),
