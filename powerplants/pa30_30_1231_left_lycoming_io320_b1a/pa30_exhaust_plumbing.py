@@ -68,6 +68,8 @@ def _exhaust_port_origin(cyl_n: int) -> bd.Vector:
     return (pose * bd.Vertex(*ec0)).center()
 
 
+_SHIFT = {n: bd.Vector(0.0, EP[f"exhaust_stack_shift_y_cyl{n}"].value, EP[f"exhaust_stack_shift_z_cyl{n}"].value)
+          for n in (1, 2, 3, 4)}  # xyz-ok: per-stack sideways and downward shift of the aft sweep
 _RISER_DROP = bd.Vector(0, 0, -EP["exhaust_riser_drop"].value)  # xyz-ok: straight drop below each flange
 
 
@@ -100,8 +102,8 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         [
             p1 + flange_drop,
             p1 + flange_drop + _RISER_DROP,
-            bd.Vector(p1.X - 18, p1.Y - 12, -210),
-            bd.Vector(-430, -y_exit - 14, -258),
+            bd.Vector(p1.X - 18, p1.Y - 12, -210) + _SHIFT[1] * 0.5,
+            bd.Vector(-430, -y_exit - 14, -258) + _SHIFT[1],
             bd.Vector(-610, -y_exit, -264),
         ],
         od,
@@ -112,8 +114,8 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         [
             p3 + flange_drop,
             p3 + flange_drop + _RISER_DROP,
-            bd.Vector(p3.X - 24, p3.Y + 12, -205),
-            bd.Vector(-520, -y_exit + 18, -250),
+            bd.Vector(p3.X - 24, p3.Y + 12, -205) + _SHIFT[3] * 0.5,
+            bd.Vector(-520, -y_exit + 18, -250) + _SHIFT[3],
             bd.Vector(-630, -y_exit + 4, -260),
         ],
         od,
@@ -124,8 +126,8 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         [
             p2 + flange_drop,
             p2 + flange_drop + _RISER_DROP,
-            bd.Vector(p2.X - 18, p2.Y + 12, -210),
-            bd.Vector(-490, y_exit + 14, -258),
+            bd.Vector(p2.X - 18, p2.Y + 12, -210) + _SHIFT[2] * 0.5,
+            bd.Vector(-490, y_exit + 14, -258) + _SHIFT[2],
             bd.Vector(-610, y_exit, -264),
         ],
         od,
@@ -136,8 +138,8 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         [
             p4 + flange_drop,
             p4 + flange_drop + _RISER_DROP,
-            bd.Vector(p4.X - 28, p4.Y - 10, -205),
-            bd.Vector(-575, y_exit - 18, -250),
+            bd.Vector(p4.X - 28, p4.Y - 10, -205) + _SHIFT[4] * 0.5,
+            bd.Vector(-575, y_exit - 18, -250) + _SHIFT[4],
             bd.Vector(-645, y_exit - 4, -260),
         ],
         od,
@@ -236,6 +238,9 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
         scat_od,
         2.5,
     )
+
+    if LINES.routed("23883-02_SCAT_Induction_Duct"):
+        scat = LINES.line_solids("23883-02_SCAT_Induction_Duct")[0]  # routed clear of the mount struts
 
     # Upper baffle-to-airbox vertical transfer chute connecting RH baffle pickup (Z=+36) down to airbox
     chute = _sweep_pipe(

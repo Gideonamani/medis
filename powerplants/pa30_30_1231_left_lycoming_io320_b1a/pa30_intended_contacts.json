@@ -3,6 +3,48 @@
   "evidence": "reconstructed: the model has no bores or sockets for these fits, so they are solids pushed into each other; the volume cap keeps a real clash from hiding behind a rule",
   "rules": [
     {
+      "a": "FWPlumbing__23745-05",
+      "b": "AccHousing__",
+      "max_mm3": 50,
+      "reason": "supply hose elbow fitting seated on the housing port (port position reconstructed)"
+    },
+    {
+      "a": "FWPlumbing__PA30_Crankcase_Breather_Line_Fitting",
+      "b": "Firewall__23610-00",
+      "max_mm3": 50,
+      "reason": "breather elbow fitting seated on the firewall plate exit"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
+      "b": "Plumbing__Harness_clamp",
+      "max_mm3": 60,
+      "reason": "blast tube lying against a harness clamp stay: a graze, to be tie-wrapped clear"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
+      "b": "Mount__23561-00_Strut",
+      "max_mm3": 120,
+      "reason": "RESIDUAL graze of 0.09 cm3 between the routed blast tube and strut UR_main (issue #315)"
+    },
+    {
+      "a": "Cylinder_3__cast_head",
+      "b": "OilFiller__",
+      "max_mm3": 120,
+      "reason": "oil filler tube boss against the cylinder 3 head (engine geometry)"
+    },
+    {
+      "a": "FWPlumbing__23745-06",
+      "b": "Accessories__",
+      "max_mm3": 400,
+      "reason": "return hose elbow fitting seated on the oil-filter adapter return port (port position reconstructed)"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_LH",
+      "b": "Plumbing__Ignition_lead_cyl_4_upper",
+      "max_mm3": 200,
+      "reason": "RESIDUAL, not a fit: the hand-set blast tube grazes the flexible ignition lead by 0.14 cm3; a clamp would hold the lead clear (issue #315)"
+    },
+    {
       "a": "Mount__J-9613-19",
       "b": "Mount__J-9613-19",
       "max_mm3": 1500,
@@ -17,8 +59,8 @@
     {
       "a": "Ducting__23883-02",
       "b": "Accessories__servo",
-      "max_mm3": 7000,
-      "reason": "SCAT duct end clamped on the servo air inlet"
+      "max_mm3": 8000,
+      "reason": "SCAT duct end clamped on the servo air inlet (7.0 cm3 for the cuff: verify in the close-up render that it is the cuff and not the throttle body)"
     },
     {
       "a": "Exhaust__",

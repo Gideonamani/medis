@@ -33,7 +33,7 @@ OUT = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_line
 REGION = ((-880.0, -470.0, -340.0), (-400.0, 470.0, 300.0))
 GRID_MM = 4.0
 EP_STUB = 28.0  # = spec PA30_EXHAUST_PLUMBING['port_fitting_stub_len']
-LINE_PREFIXES = ("FWPlumbing__", "Mount__23561-00_Ring_Seg", "Mount__23561-00_Cup_Stub")  # every line is rebuilt, so none is an obstacle (strainer excepted)
+LINE_PREFIXES = ("FWPlumbing__", "Ducting__23883-02", "Mount__23561-00_Ring_Seg", "Mount__23561-00_Cup_Stub")  # every line is rebuilt, so none is an obstacle (strainer excepted)
 KEEP_AS_OBSTACLE = ("FWPlumbing__1H7-7",)
 
 
@@ -62,6 +62,7 @@ class Line:
     od: float
     a: End
     b: End
+    wall: float = 0.0  # hollow duct wall (0 = solid tube)
     radii: tuple[float, ...] = (55.0,)  # bend radii to try, largest first (mm)
     margin: float = 4.0
     stub: float = EP_STUB  # rigid elbow fitting length at each port; 0 for a duct clamp or a cable clevis
@@ -113,7 +114,12 @@ def lines() -> list[Line]:
     fit_out = "OilCooler__AP07AU06-03_AN8_Outlet_Fitting"
     hsg = "AccHousing__76112_Accessory_housing_casting"
     fw = "Firewall__23610-00_Nacelle_Firewall_Plate"
+    scat_od = EP["scat_duct_od"].value
     return [
+        Line("scat", "23883-02_SCAT_Induction_Duct", scat_od,
+             End("Ducting__23883-00_Induction_Airbox_Housing", [(-640, -240, -100), (-700, -250, -60)]),
+             End("Accessories__servo_2524145_12_air_throttle_body", [(-690, -40, -200), (-640, -60, -190)]),
+             radii=(2.0 * scat_od, 1.5 * scat_od), stub=0.0, wall=2.5),
         # supply upper / return lower (753-646 Fig. 35 index -7 / -8 are 23745-05 upper / 23745-06 lower)
         Line("oil_supply", "23745-05_AN8_Oil_Cooler_Supply_Hose", oil,
              End(fit_in, [(-565, 276, -130), (-640, 276, -60), (-565, 230, -80)]),
@@ -291,10 +297,10 @@ def main() -> int:
             print(f"{ln.id}: NO FEASIBLE ROUTE", flush=True)
             continue
         f, pts, r, margin, radius, a0, b0 = best
-        solid, _ = build_tube([tuple(p) for p in pts], ln.od, radius)
+        solid, _ = build_tube([tuple(p) for p in pts], ln.od, radius, ln.wall)
         print(f"{ln.id}: {len(pts)} waypoints, length {f.length():.0f} mm, bend R {radius:.0f} mm "
               f"({'catalog' if radius >= ln.radii[0] else 'RELAXED'}), margin {margin} mm", flush=True)
-        result[ln.label] = {"od": ln.od, "bend_radius": radius, "relaxed": radius < ln.radii[0],
+        result[ln.label] = {"od": ln.od, "wall": ln.wall, "bend_radius": radius, "relaxed": radius < ln.radii[0],
                             "length": round(f.length(), 1), "stubs": [[list(a0.tip), list(pts[0])],
                                                                       [list(b0.tip), list(pts[-1])]],
                             "points": [[round(float(c), 2) for c in p] for p in pts]}

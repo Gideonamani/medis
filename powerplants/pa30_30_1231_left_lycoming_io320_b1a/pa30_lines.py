@@ -22,7 +22,7 @@ def load_routes() -> dict:
     return json.loads(ROUTES_JSON.read_text(encoding="utf-8")) if ROUTES_JSON.exists() else {}
 
 
-def build_tube(points, od: float, radius: float):
+def build_tube(points, od: float, radius: float, wall: float = 0.0):
     """Round tube swept along the polyline `points` rounded with arcs of `radius`; (solid, fillet) or (None, fillet)."""
     f = fillet(points, radius)
     if not f.feasible:
@@ -35,7 +35,8 @@ def build_tube(points, od: float, radius: float):
             edges.append(bd.Edge.make_three_point_arc(bd.Vector(*p[1]), bd.Vector(*p[2]), bd.Vector(*p[3])))
     wire = bd.Wire(edges)
     plane = bd.Plane(edges[0] @ 0, z_dir=edges[0] % 0)
-    return bd.Solid.sweep(bd.Wire.make_circle(od / 2.0, plane), wire), f
+    inner = [bd.Wire.make_circle(od / 2.0 - wall, plane)] if wall > 0 else []
+    return bd.Solid.sweep(bd.Wire.make_circle(od / 2.0, plane), wire, inner), f
 
 
 def routed(label: str) -> bool:
@@ -45,7 +46,7 @@ def routed(label: str) -> bool:
 def line_solids(label: str) -> tuple[bd.Solid, list[tuple[str, bd.Solid]]]:
     """(hose solid, [(fitting label, rigid elbow stub solid)]) of a routed line."""
     r = load_routes()[label]
-    hose, f = build_tube([tuple(p) for p in r["points"]], r["od"], r["bend_radius"])
+    hose, f = build_tube([tuple(p) for p in r["points"]], r["od"], r["bend_radius"], r.get("wall", 0.0))
     if hose is None:
         raise ValueError(f"{label}: stored route does not fillet at {r['bend_radius']} mm: {f.shortfalls}")
     stubs = []
