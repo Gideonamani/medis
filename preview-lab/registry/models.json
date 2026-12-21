@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-20T21:50:21Z",
+  "generatedAt": "2026-12-21T10:34:11Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -976,30 +976,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "bendix-s20-magneto-c7672da.glb.gz",
+        "file": "bendix-s20-magneto-ff54e52.glb.gz",
         "transferBytes": 281388,
         "decodedBytes": 497480,
         "sha256": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f",
         "decodedSha256": "417273c56e5a6ab3e661a83f706928ddf59c1c44dd69f6c3f65b5003c3925b08",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "bendix-s20-magneto-c7672da-contract.json",
+        "file": "bendix-s20-magneto-ff54e52-contract.json",
         "bytes": 18652,
         "sha256": "379d0691527649b496215576b155a523ea916d07353b4ca0541d6d37113c49f4",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c7672da-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/bendix-s20-magneto-c7672da.png",
+      "thumbnail": "./thumbnails/bendix-s20-magneto-ff54e52.png",
       "thumbnailAsset": {
-        "file": "bendix-s20-magneto-c7672da.png",
-        "bytes": 66451,
-        "sha256": "967cf11f242f88ae217c8771a286d91478978d19dc31453ac1904e5868bf4ed1",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c7672da.png"
+        "file": "bendix-s20-magneto-ff54e52.png",
+        "bytes": 64481,
+        "sha256": "d336b5e651843e9d8116379903d08f5de30a4bee5a36d342822ca8b8e5a94107",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-ff54e52.png"
       },
       "metrics": {
         "nodeCount": 76,
@@ -1037,24 +1037,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (76 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (76 parts, ff54e52)",
           "format": "GLB.gz",
           "bytes": 281388,
           "sha256": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c7672da.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 76 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 76 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 18652,
           "sha256": "379d0691527649b496215576b155a523ea916d07353b4ca0541d6d37113c49f4",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-c7672da-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/bendix-s20-magneto-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
@@ -1101,30 +1101,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "champion-ch48110-1-oil-filter-c7672da.glb.gz",
-        "transferBytes": 370104,
-        "decodedBytes": 563312,
-        "sha256": "bdec9b32ec6d5039b3c486dacf77a0c4e91a8d8910c6141c2a4ffd03102be78f",
-        "decodedSha256": "0c3d3ab868e1bf8534ecc8108824a6f708726063838a8a8182ac672f5f938c06",
+        "file": "champion-ch48110-1-oil-filter-ff54e52.glb.gz",
+        "transferBytes": 370091,
+        "decodedBytes": 563352,
+        "sha256": "2ce3e6adc1f6b6524242a4d91e84dd6482603dea5a3dba65702cf5c87088b0f8",
+        "decodedSha256": "3600643985ddf833b69a9fd98bfcd302aba3e38d37ca2f5b7832f25d8f450d8f",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "champion-ch48110-1-oil-filter-c7672da-contract.json",
+        "file": "champion-ch48110-1-oil-filter-ff54e52-contract.json",
         "bytes": 5065,
-        "sha256": "f6685f25dee433f0fb79e1131104f5a834eda525a685570e5d58d9fef39412b5",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c7672da-contract.json"
+        "sha256": "2718b3d6e9582d42bdeafd1c82a4340782fe0db5f3ea80d77e580dc6e5698605",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/champion-ch48110-1-oil-filter-c7672da.png",
+      "thumbnail": "./thumbnails/champion-ch48110-1-oil-filter-ff54e52.png",
       "thumbnailAsset": {
-        "file": "champion-ch48110-1-oil-filter-c7672da.png",
-        "bytes": 120414,
-        "sha256": "5f05698a1d7b21ec2965bfe7b7398267aa9dd7bc64f420f69477a8a24f85962e",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c7672da.png"
+        "file": "champion-ch48110-1-oil-filter-ff54e52.png",
+        "bytes": 117569,
+        "sha256": "6386708fe4ebbb111c02001f622d1ad0216f55fe899b9c767b4a932b36a8ba80",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-ff54e52.png"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1162,24 +1162,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (18 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (18 parts, ff54e52)",
           "format": "GLB.gz",
-          "bytes": 370104,
-          "sha256": "bdec9b32ec6d5039b3c486dacf77a0c4e91a8d8910c6141c2a4ffd03102be78f",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c7672da.glb.gz",
+          "bytes": 370091,
+          "sha256": "2ce3e6adc1f6b6524242a4d91e84dd6482603dea5a3dba65702cf5c87088b0f8",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 5065,
-          "sha256": "f6685f25dee433f0fb79e1131104f5a834eda525a685570e5d58d9fef39412b5",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-c7672da-contract.json",
+          "sha256": "2718b3d6e9582d42bdeafd1c82a4340782fe0db5f3ea80d77e580dc6e5698605",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48110-1-oil-filter-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
@@ -1226,30 +1226,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "champion-ch48111-1-oil-filter-c7672da.glb.gz",
-        "transferBytes": 362819,
-        "decodedBytes": 555264,
-        "sha256": "b2788ad722d7380ef5a3ed4461f1f427df255751c5b7ade817a6af8bd5a85b4e",
-        "decodedSha256": "f968d1fd10f60eae8014fc6ae9f474d83fbe9c0f80f187f3ccf92521c40e558f",
+        "file": "champion-ch48111-1-oil-filter-ff54e52.glb.gz",
+        "transferBytes": 362678,
+        "decodedBytes": 555284,
+        "sha256": "0373a79bd087eee2775512da09f3384451578d05420e26efcf5a217ff80b6db3",
+        "decodedSha256": "9b8fbaa77bd47c94192c37cb5d6087c5d1d94e4c6904abc5e69f3a90ad78cd55",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "champion-ch48111-1-oil-filter-c7672da-contract.json",
+        "file": "champion-ch48111-1-oil-filter-ff54e52-contract.json",
         "bytes": 5064,
-        "sha256": "30e702fd5dbd87b12ccfb1495f651e08ac42f23af5b02199df5193a9ccef3769",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c7672da-contract.json"
+        "sha256": "b73f3188ccd3d827ec219d8616ffab5d506458a7a1f1f5a12b4d72a8b7a5c9ad",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/champion-ch48111-1-oil-filter-c7672da.png",
+      "thumbnail": "./thumbnails/champion-ch48111-1-oil-filter-ff54e52.png",
       "thumbnailAsset": {
-        "file": "champion-ch48111-1-oil-filter-c7672da.png",
-        "bytes": 123000,
-        "sha256": "f64afbbe37832502c4a13fdb78bceba06a092293ba00364b3f7d73ae347bd46e",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c7672da.png"
+        "file": "champion-ch48111-1-oil-filter-ff54e52.png",
+        "bytes": 120229,
+        "sha256": "cc5f19ed732ac44f0b64c50e63747e3da6d8d57a2ffb96d00fe21c8c2c9ac3a6",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-ff54e52.png"
       },
       "metrics": {
         "nodeCount": 18,
@@ -1287,24 +1287,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (18 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (18 parts, ff54e52)",
           "format": "GLB.gz",
-          "bytes": 362819,
-          "sha256": "b2788ad722d7380ef5a3ed4461f1f427df255751c5b7ade817a6af8bd5a85b4e",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c7672da.glb.gz",
+          "bytes": 362678,
+          "sha256": "0373a79bd087eee2775512da09f3384451578d05420e26efcf5a217ff80b6db3",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 18 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 5064,
-          "sha256": "30e702fd5dbd87b12ccfb1495f651e08ac42f23af5b02199df5193a9ccef3769",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-c7672da-contract.json",
+          "sha256": "b73f3188ccd3d827ec219d8616ffab5d506458a7a1f1f5a12b4d72a8b7a5c9ad",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/champion-ch48111-1-oil-filter-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
@@ -1351,51 +1351,51 @@
         "elevationDeg": 20,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "electro-mz-6222-starter-c7672da.glb.gz",
-        "transferBytes": 40798,
-        "decodedBytes": 74100,
-        "sha256": "a3e00e50590fffd88c989120a8e7a22fe863b3d9a6600ca8a7937264db209c56",
-        "decodedSha256": "4f79e570bda29894f90019016808d2993470527e68e085823bcdc64328841ab7",
+        "file": "electro-mz-6222-starter-ff54e52.glb.gz",
+        "transferBytes": 89860,
+        "decodedBytes": 183496,
+        "sha256": "44db130db8f321279fecb88fe9463f62c76d0e48871474992fcb2b6037d15358",
+        "decodedSha256": "118b9fdfbcb9b549716550a2fcbd52572b78a0b06da4e3be1104bde00452bde3",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "electro-mz-6222-starter-c7672da-contract.json",
-        "bytes": 3278,
-        "sha256": "90833a4e091b163a86375ef6efd20f17f94d902299d470149975a13728b4dcbf",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c7672da-contract.json"
+        "file": "electro-mz-6222-starter-ff54e52-contract.json",
+        "bytes": 10460,
+        "sha256": "36ad9d6c17b01a92adf870aab41ab25c944c6aa29f193ba4cc762e15fbd421f3",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/electro-mz-6222-starter-c7672da.png",
+      "thumbnail": "./thumbnails/electro-mz-6222-starter-ff54e52.png",
       "thumbnailAsset": {
-        "file": "electro-mz-6222-starter-c7672da.png",
-        "bytes": 104403,
-        "sha256": "a7574fc395818677efa524d7808296dd758166ae903a8be6a1e644a2baf5baa5",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c7672da.png"
+        "file": "electro-mz-6222-starter-ff54e52.png",
+        "bytes": 102592,
+        "sha256": "f51b09985ec49af6b2ed7aa59a6e0a0652f41ba0a60115dd249a6ece331be329",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-ff54e52.png"
       },
       "metrics": {
-        "nodeCount": 9,
-        "meshCount": 9,
-        "triangleCount": 9824,
-        "materialCount": 9,
+        "nodeCount": 44,
+        "meshCount": 44,
+        "triangleCount": 25244,
+        "materialCount": 19,
         "textureCount": 0,
-        "partsCount": 9
+        "partsCount": 44
       },
       "animations": [
         {
           "name": "operating-cycle",
           "role": "operating",
           "durationSec": 4,
-          "channels": 4
+          "channels": 13
         },
         {
           "name": "exploded",
           "role": "exploded",
           "durationSec": 6,
-          "channels": 8
+          "channels": 41
         },
         {
           "name": "reassembly (reverse)",
@@ -1412,24 +1412,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (9 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (44 parts, ff54e52)",
           "format": "GLB.gz",
-          "bytes": 40798,
-          "sha256": "a3e00e50590fffd88c989120a8e7a22fe863b3d9a6600ca8a7937264db209c56",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c7672da.glb.gz",
+          "bytes": 89860,
+          "sha256": "44db130db8f321279fecb88fe9463f62c76d0e48871474992fcb2b6037d15358",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 9 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 44 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
-          "bytes": 3278,
-          "sha256": "90833a4e091b163a86375ef6efd20f17f94d902299d470149975a13728b4dcbf",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-c7672da-contract.json",
+          "bytes": 10460,
+          "sha256": "36ad9d6c17b01a92adf870aab41ab25c944c6aa29f193ba4cc762e15fbd421f3",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/electro-mz-6222-starter-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
@@ -1476,30 +1476,30 @@
         "elevationDeg": 22,
         "distanceScale": 2.2
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "plane-power-10-1051-alternator-c7672da.glb.gz",
+        "file": "plane-power-10-1051-alternator-ff54e52.glb.gz",
         "transferBytes": 160611,
         "decodedBytes": 275368,
         "sha256": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
         "decodedSha256": "8591425e9611c8528566f5031f29b5b7ef70e8ebf2b3242507c17e8257ce1e84",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "plane-power-10-1051-alternator-c7672da-contract.json",
+        "file": "plane-power-10-1051-alternator-ff54e52-contract.json",
         "bytes": 10780,
         "sha256": "683fc43b6315d1a462bec3970c65a932fa8df4a0107ba8b576f2f7ae81c30b6d",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c7672da-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-c7672da.png",
+      "thumbnail": "./thumbnails/plane-power-10-1051-alternator-ff54e52.png",
       "thumbnailAsset": {
-        "file": "plane-power-10-1051-alternator-c7672da.png",
-        "bytes": 99166,
-        "sha256": "78baed8c031d8ad768a414a7a6f2536faee48eafdca7f818412e46368c02d464",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c7672da.png"
+        "file": "plane-power-10-1051-alternator-ff54e52.png",
+        "bytes": 97125,
+        "sha256": "36342a0a91088c3804239d751256e1adf2000ca9808bf69c0df22adb26d08666",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-ff54e52.png"
       },
       "metrics": {
         "nodeCount": 47,
@@ -1537,24 +1537,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (47 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (47 parts, ff54e52)",
           "format": "GLB.gz",
           "bytes": 160611,
           "sha256": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c7672da.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 47 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 10780,
           "sha256": "683fc43b6315d1a462bec3970c65a932fa8df4a0107ba8b576f2f7ae81c30b6d",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-c7672da-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/plane-power-10-1051-alternator-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
@@ -1601,30 +1601,30 @@
         "elevationDeg": 20,
         "distanceScale": 2.3
       },
-      "revision": "rev-2026.12.20-c7672da",
-      "sourceCommit": "c7672daa6b2e9cf7555f0b2e8cdd1336deb57993",
-      "lastUpdated": "2026-12-20",
+      "revision": "rev-2026.12.21-ff54e52",
+      "sourceCommit": "ff54e52534a879674d515565bc97389a08d5aa6e",
+      "lastUpdated": "2026-12-21",
       "asset": {
-        "file": "slick-4373-magneto-c7672da.glb.gz",
+        "file": "slick-4373-magneto-ff54e52.glb.gz",
         "transferBytes": 42334,
         "decodedBytes": 92892,
         "sha256": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956",
         "decodedSha256": "75d981bae8a55de4dbb4e18ea827c53418ab069faa9d258d38bb5cbf2e9d9b54",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c7672da.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-ff54e52.glb.gz"
       },
       "contract": {
-        "file": "slick-4373-magneto-c7672da-contract.json",
+        "file": "slick-4373-magneto-ff54e52-contract.json",
         "bytes": 6489,
         "sha256": "e6411453f729a24925717cabcfdc392a0abcff8ed4d9ca18cd768abbd0cfbea8",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c7672da-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-ff54e52-contract.json"
       },
-      "thumbnail": "./thumbnails/slick-4373-magneto-c7672da.png",
+      "thumbnail": "./thumbnails/slick-4373-magneto-ff54e52.png",
       "thumbnailAsset": {
-        "file": "slick-4373-magneto-c7672da.png",
-        "bytes": 65640,
-        "sha256": "0321440720762a3a9469c588c43e393225e1db3f199fbadd11722fd1a03f66d7",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c7672da.png"
+        "file": "slick-4373-magneto-ff54e52.png",
+        "bytes": 63107,
+        "sha256": "346322fef581e98bb2dd62c3b6c1dd20f49ae61144ffd31dd5a44c64a375bfc4",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-ff54e52.png"
       },
       "metrics": {
         "nodeCount": 29,
@@ -1662,24 +1662,24 @@
       },
       "archives": [
         {
-          "revision": "rev-2026.12.20-c7672da",
-          "label": "Web model (29 parts, c7672da)",
+          "revision": "rev-2026.12.21-ff54e52",
+          "label": "Web model (29 parts, ff54e52)",
           "format": "GLB.gz",
           "bytes": 42334,
           "sha256": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c7672da.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-ff54e52.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main c7672da by the Preview Lab bake workflow: 29 parts, clips operating-cycle, exploded, reassembly (reverse)."
+          "note": "Baked from main ff54e52 by the Preview Lab bake workflow: 29 parts, clips operating-cycle, exploded, reassembly (reverse)."
         },
         {
-          "revision": "rev-2026.12.20-c7672da",
+          "revision": "rev-2026.12.21-ff54e52",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 6489,
           "sha256": "e6411453f729a24925717cabcfdc392a0abcff8ed4d9ca18cd768abbd0cfbea8",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-c7672da-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/slick-4373-magneto-ff54e52-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the c7672da GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the ff54e52 GLB."
         },
         {
           "revision": "rev-2026.12.20-33969c7",
