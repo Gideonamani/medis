@@ -324,6 +324,13 @@ PA30_COWLING = {
         REC,
         f"{_IPC36}: right-side cowling induction air intake grille opening height",
     ),
+    "exhaust_cutout_clearance": mm_claim(
+        "exhaust_cutout_clearance",
+        5.0,
+        ILL,
+        "Clearance each side of an exhaust collector can, tailpipe or stack where it passes through the lower cowl "
+        "skin. Illustrative: the real cut-out and its heat shield are not in the sources held (issue #315)",
+    ),
     "cowl_flap_hinge_x": mm_claim(
         "cowl_flap_hinge_x",
         -680.0,

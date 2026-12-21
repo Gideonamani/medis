@@ -657,7 +657,7 @@ def plan_teardown(parts, groups, **kw) -> Teardown:
 
 
 def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
-                    log: Callable[[str], None] | None = None) -> list[tuple[str, str, float]]:
+                    log: Callable[[str], None] | None = None, confirm: bool = True) -> list[tuple[str, str, float]]:
     """Every pair of solids that overlap at rest by more than `min_mm3`, largest first.
 
     Mesh broad phase, manifold3d volume (OCCT for the few solids whose mesh is not watertight)."""
@@ -679,4 +679,14 @@ def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
                 out.append((parts[i][0], parts[j][0], round(v, 1)))
         if log and i % 100 == 0:
             log(f"  {i}/{len(parts)} parts, {len(out)} overlaps")
+    if confirm:
+        # Two solids that share a curved face overlap by mesh noise (about 0.02 mm over the face, 9 cm3 on the
+        # wing/tailcone seam): measure every reported pair again with OCCT and keep it only if it still overlaps.
+        by = {l: s for l, s in parts}
+        kept = []
+        for a, b, v in out:
+            ex = overlap_mm3(by[a], by[b])
+            if not math.isnan(ex) and ex > min_mm3:
+                kept.append((a, b, round(ex, 1)))
+        out = kept
     return sorted(out, key=lambda r: -r[2])
