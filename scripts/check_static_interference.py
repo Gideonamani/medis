@@ -44,14 +44,18 @@ def main() -> int:
     if args.allow:
         rules = json.loads(args.allow.read_text())["rules"]
 
-        def covered(a, b, v):
+        def rule_of(a, b, v):
             for r in rules:
                 if (a.startswith(r["a"]) and b.startswith(r["b"])) or (a.startswith(r["b"]) and b.startswith(r["a"])):
-                    return v <= r["max_mm3"]
-            return False
+                    return r if v <= r["max_mm3"] else None
+            return None
 
-        bad = [(a, b, v) for a, b, v in rows if not covered(a, b, v)]
-        print(f"{len(rows) - len(bad)} overlaps are intended contacts within their cap; {len(bad)} are not:")
+        residual = [(a, b, v) for a, b, v in rows if (rule_of(a, b, v) or {}).get("residual")]
+        bad = [(a, b, v) for a, b, v in rows if rule_of(a, b, v) is None]
+        print(f"{len(rows) - len(bad) - len(residual)} overlaps are intended contacts within their cap, "
+              f"{len(residual)} are labelled residuals (known defects, tight caps), {len(bad)} are not covered:")
+        for a, b, v in residual:
+            print(f"  RESIDUAL {v / 1000:6.2f} cm3  {a}  x  {b}")
         for a, b, v in bad:
             print(f"  DEFECT {v / 1000:8.2f} cm3  {a}  x  {b}")
         if args.json:

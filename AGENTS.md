@@ -32,6 +32,7 @@ This repository is public. It continues the private [lycoming-io320-ttc](https:/
    - Solid validity (`is_valid`, positive volume, non-degenerate bounding box).
    - Dimensional assertions against `spec.py` (bore, stroke, flange pitch circles, overall envelope).
    - Pairwise assembly interference checks for non-mating and clearance-fit pairs. Record the checked pairs and poses, report tolerance, intentional contacts, and geometry excluded from the check.
+   - For a multi-part installation, run the [installation-integration skill](skills/installation-integration/SKILL.md) order first: static interference inventory with an intended-contact allowlist, routed lines, then the teardown plan and path sweep. A path sweep cannot see an overlap at rest.
    - Record native CAD inspection, STEP round-trip checks when STEP is delivered, and **reopened GLB** inspection separately. Use the [visual QA skill](skills/cad-visual-qa/SKILL.md) for the commands and coverage.
    - **Static Visual Freeze before motion/baking:** Complete full-context reopened-GLB static renders (assembled/cowling-on, service/cowling-off placed side-by-side against primary IPC figures and hardware photos, open-bay/close-up junctions, and a fast glTF-node static exploded preview) and resolve visual discrepancies *before* running swept-path checks or baking glTF animations.
 

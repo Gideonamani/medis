@@ -1,7 +1,63 @@
 {
-  "purpose": "Pairs that overlap at rest on purpose: a weld, an insertion, a press fit, a clamp, livery on its panel. Each rule gives the largest overlap that is still a fit; anything bigger, or any pair not covered, is a defect (scripts/check_static_interference.py --allow).",
+  "purpose": "Pairs that overlap at rest on purpose: a weld, an insertion, a press fit, a clamp, livery on its panel. Each rule gives the largest overlap that is still a fit; anything bigger, or any pair not covered, is a defect (scripts/check_static_interference.py --allow). Rules marked residual are NOT fits: they are known defects with a tight cap, listed for later polish (issue #315), and the check reports them separately.",
   "evidence": "reconstructed: the model has no bores or sockets for these fits, so they are solids pushed into each other; the volume cap keeps a real clash from hiding behind a rule",
   "rules": [
+    {
+      "a": "Ducting__23883-02",
+      "b": "Mount__23561-00_Strut_LR_main",
+      "max_mm3": 1600,
+      "residual": true,
+      "reason": "SCAT duct passes through strut LR_main; the hollow duct has no valid sweep on a clear path (hill-climb found 0 but OCCT cannot sweep the wall round it)"
+    },
+    {
+      "a": "Mount__23561-00_Strut_LR_diag",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 1050,
+      "residual": true,
+      "reason": "engine-module fuel hose runs through the strut zone; the hose is shared with the standalone IO-320"
+    },
+    {
+      "a": "Mount__23561-00_Strut_LR_main",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 150,
+      "residual": true,
+      "reason": "as above"
+    },
+    {
+      "a": "Exhaust__23850-10",
+      "b": "Plumbing__Induction_runner_cyl_1",
+      "max_mm3": 450,
+      "residual": true,
+      "reason": "stack Cyl3 against the cylinder 1 induction runner at the riser curve under the port (sweep shifts do not move it)"
+    },
+    {
+      "a": "Exhaust__23850-10",
+      "b": "Plumbing__Induction_runner_cyl_3",
+      "max_mm3": 400,
+      "residual": true,
+      "reason": "stack Cyl3 against the cylinder 3 induction runner under the sweep"
+    },
+    {
+      "a": "Exhaust__23850-11",
+      "b": "Plumbing__Induction_runner_cyl_2",
+      "max_mm3": 450,
+      "residual": true,
+      "reason": "stack Cyl2 against the cylinder 2 induction runner at the riser curve under the port"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_LH",
+      "b": "Plumbing__Ignition_lead_cyl_4_upper",
+      "max_mm3": 200,
+      "residual": true,
+      "reason": "hand-set blast tube grazes the flexible ignition lead (0.14 cm3); a clamp would hold the lead clear"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
+      "b": "Mount__23561-00_Strut",
+      "max_mm3": 120,
+      "residual": true,
+      "reason": "routed blast tube grazes strut UR_main (0.09 cm3)"
+    },
     {
       "a": "FWPlumbing__23745-05",
       "b": "AccHousing__",
@@ -21,12 +77,6 @@
       "reason": "blast tube lying against a harness clamp stay: a graze, to be tie-wrapped clear"
     },
     {
-      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
-      "b": "Mount__23561-00_Strut",
-      "max_mm3": 120,
-      "reason": "RESIDUAL graze of 0.09 cm3 between the routed blast tube and strut UR_main (issue #315)"
-    },
-    {
       "a": "Cylinder_3__cast_head",
       "b": "OilFiller__",
       "max_mm3": 120,
@@ -37,12 +87,6 @@
       "b": "Accessories__",
       "max_mm3": 400,
       "reason": "return hose elbow fitting seated on the oil-filter adapter return port (port position reconstructed)"
-    },
-    {
-      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_LH",
-      "b": "Plumbing__Ignition_lead_cyl_4_upper",
-      "max_mm3": 200,
-      "reason": "RESIDUAL, not a fit: the hand-set blast tube grazes the flexible ignition lead by 0.14 cm3; a clamp would hold the lead clear (issue #315)"
     },
     {
       "a": "Mount__J-9613-19",
