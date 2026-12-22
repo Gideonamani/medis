@@ -10,6 +10,10 @@ Sources:
   "the hub of the left hand gear should incorporate a cam. The fuel pump plunger should be inserted in the accessory
   housing"; para. 5-36: fit the pump with the plunger all the way up and the cam on its low side (`documented`).
 
+- SSP-1776 Table of Limits Ref. 719: plunger to accessory housing .0015L-.003L new, .005L service (`documented`).
+- Port sizes (1/4 NPT inlet and outlet, 1/8 NPT vent drain) from the owner's LW-15472 dossier, a compilation not yet
+  checked against a primary source (`reconstructed`). See `research/01_lw15472_fuel_pump.md`.
+
 What is not sourced: the pump's own shape and size (scaled from the owner's photo of an LW-15472, `illustrative`),
 the plunger's diameter (from the photo's length-to-diameter ratio) and its length (cam to the pump arm, `derived`
 from where the model puts the cam and the pad), and the arm's path. The plunger stands vertical in the housing under the
@@ -51,6 +55,12 @@ NECK = (40.0, 24.0)  # arm housing diameter, length aft of the flange
 STACK = (80.0, 44.0)  # diaphragm stack diameter, height (axis vertical)
 STACK_OFFSET = (52.0, -32.0)  # stack centre outboard (+Y) and below the pad centre, before the pad's turn
 SCREW = (9.525, 14.3, 9.5)  # 3/8 shank, socket head diameter and height
+# Ports (LW-15472 dossier, owner's compilation): 1/4 NPT inlet and outlet, 1/8 NPT vent drain. Bores are the usual
+# tap drills (7/16 in and 11/32 in); boss sizes are illustrative.
+NPT_QUARTER_DRILL = 11.11
+NPT_EIGHTH_DRILL = 8.73
+PORT_BOSS_D = 22.0
+VENT_BOSS = (16.0, 8.0)  # diameter, projection below the stack
 
 
 def pad_face_x() -> float:
@@ -134,7 +144,7 @@ def build_fuel_pump(crank_deg: float = 30.0) -> list[bd.Solid]:
     neck = C.cyl_x(x_back - NECK[1], x_back + 1.0, NECK[0], y=y, z=z)
     # The diaphragm stack hangs outboard of the arm housing, clear of the lower harness leads that cross behind the
     # housing from the left magneto (`harness_routes`, routed for the D2J's covered pad).
-    cx, cy, cz = face - STACK[0] / 2 - 3.0 - 40.0 + 40.0 - 1.0, y + STACK_OFFSET[0], z + STACK_OFFSET[1]
+    cx, cy, cz = face - STACK[0] / 2 - 4.0, y + STACK_OFFSET[0], z + STACK_OFFSET[1]
     cx = min(cx, x_back - NECK[1] - 8.0)  # stack wholly aft of the pad face
     y_web0 = y + 10.0  # the web leaves the neck on its outboard side
     web = bd.Pos((x_back - NECK[1] + cx) / 2 + 4.0, (y_web0 + cy) / 2, (z + cz + STACK[1] / 2) / 2) * bd.Box(
@@ -147,15 +157,20 @@ def build_fuel_pump(crank_deg: float = 30.0) -> list[bd.Solid]:
         body = body - C.cyl_x(x_back - 40.0, x_back + 0.01, SCREW[1] + 6.0, y=y, z=z + dz)  # screw head access
     parts.append(styled(_on_pad(body), "LW-15472_Fuel_pump_body", Palette.MACHINED_ALUMINUM))
 
-    # Inlet and outlet bosses on the stack's outboard side, 1/4 NPT (owner's research, not yet checked).
+    # Inlet and outlet bosses on the stack's outboard side (1/4 NPT), and the overboard vent drain under the stack
+    # (1/8 NPT). Port sizes per the LW-15472 dossier; their clocking and boss lengths are illustrative.
     for k, (dz, label) in enumerate(((6.0, "inlet"), (-12.0, "outlet"))):
         a = radians(60.0 if k == 0 else 120.0)
         p0 = bd.Vector(cx + (STACK[0] / 2 - 4) * cos(a) * -1, cy + (STACK[0] / 2 - 4) * sin(a), cz + dz)
         d = bd.Vector(-cos(a), sin(a), 0)
         p1 = p0 + d * 18.0
-        boss = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X, p1.Y, p1.Z), 17.0)
-        bore = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X + d.X, p1.Y + d.Y, p1.Z), 9.0)
+        boss = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X, p1.Y, p1.Z), PORT_BOSS_D)
+        bore = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X + d.X, p1.Y + d.Y, p1.Z), NPT_QUARTER_DRILL)
         parts.append(styled(_on_pad(boss - bore), f"LW-15472_Fuel_pump_{label}_port", Palette.MACHINED_ALUMINUM))
+    z_bottom = cz - STACK[1] / 2
+    vent = C.cyl_along((cx, cy, z_bottom + 2.0), (cx, cy, z_bottom - VENT_BOSS[1]), VENT_BOSS[0])
+    vent = vent - C.cyl_along((cx, cy, z_bottom + 2.5), (cx, cy, z_bottom - VENT_BOSS[1] - 1.0), NPT_EIGHTH_DRILL)
+    parts.append(styled(_on_pad(vent), "LW-15472_Fuel_pump_vent_drain", Palette.MACHINED_ALUMINUM))
 
     # The arm: through the pad's Ø34 bore to the plunger's head.
     tip = bd.Vector(plunger_x(), plunger_axis_y(), arm_tip_z() - ARM_SECTION[1] / 2 - 0.05)

@@ -15,10 +15,10 @@
     "entrypoint": "build_magneto",
     "family_builder": "build_magneto",
     "shared_with": "champion:4371",
-    "frame": "M3859",
+    "frame": "M3900",
     "distributor_housing": "M3902",
-    "evidence": "PC-203-6 Fig. 24 item 7 (plain 4370 beside the impulse 4371 on the O-320-E2D); housing as champion:4371 (Champion L-1363J, 2021-04-20, section 11.2, sheet 2)",
-    "limitations": "Reconstructed exterior shared with the 4371, plain drive (no impulse coupling). No released fit dimensions."
+    "evidence": "PC-203-6 Fig. 24 item 7 (plain 4370 beside the impulse 4371 on the O-320-E2D); frame M3900 and housing M3902 per Champion L-1363J, 2021-04-20, section 11.2, p. 11-4 (the 4371 uses frame M3859)",
+    "limitations": "Reconstructed exterior shared with the 4371, plain drive (no impulse coupling). Drawn with the 4371's M3859 frame shape; any M3900 frame difference is not modelled. No released fit dimensions."
   },
   "identity_source": {
     "publication": "Lycoming PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog",
