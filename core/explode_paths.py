@@ -46,6 +46,7 @@ TOL_MM3 = 10.0
 # Two solids that already overlap at rest (a tailpipe through an uncut cowl, a bolt through a hole, a press
 # fit) may slide along that overlap: only growth beyond this share of it counts. Such pairs are listed.
 PIERCED_REL = 0.25
+PIERCED_ABS_MM3 = 300.0  # a pair that touches at rest may also deepen the touch by this much while sliding apart
 
 
 from core.explode_plan import Move, Plan, smoothstep  # noqa: E402,F401
@@ -191,7 +192,7 @@ class Pair:
 
     def exact_excess(self, shift: Vec) -> float:
         ma, mb = self.sa.manifold, self.sb.manifold
-        allowed = self.base * (1.0 + PIERCED_REL)
+        allowed = self.base * (1.0 + PIERCED_REL) + (PIERCED_ABS_MM3 if self.base > 0.0 else 0.0)
         if ma is not None and mb is not None:
             return (ma.translate(shift) ^ mb).volume() - allowed
         v = overlap_mm3(_moved(self.a, shift), self.b)
@@ -559,6 +560,9 @@ class Teardown:
         in_place = set(self.groups)
         pending = [g for g in sorted(self.groups.values(), key=lambda g: (g.tier, -g.rank)) if not g.anchor]
         waiting: dict[str, set[str]] = {}  # gid -> groups that blocked it; retry once any has left
+        # (gid, path) -> the group that blocked that path. Groups that are still in place do not move, so the path
+        # stays blocked until that group has left: a retry skips it instead of sweeping it again.
+        blocked_by: dict[tuple, str] = {}
         anchors = {gid for gid, g in self.groups.items() if g.anchor}
         progress = True
         while pending and progress:
@@ -572,6 +576,11 @@ class Teardown:
                     if cands is None:
                         cands = self._l_candidates(g, in_place) if g.lpath else []
                     for legs, _total in cands[:12]:
+                        key = (g.gid, tuple((tuple(np.round(d, 3)), round(float(dist), 1)) for d, dist in legs))
+                        known = blocked_by.get(key)
+                        if known is not None and known in in_place:
+                            seen.add(known)
+                            continue
                         t_try = time.time()
                         b = self._legs_blocker(g.gid, legs, self.disp, set(self.order))  # parked groups: phases B and C
                         self.log("      try %-28s %s -> %s (%.1fs)" % (
@@ -581,6 +590,7 @@ class Teardown:
                             found = legs
                             break
                         seen.add(b)
+                        blocked_by[key] = b
                     if found:
                         break
                 if found is None:

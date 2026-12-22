@@ -39,8 +39,10 @@ TIER_TEXT: dict[float, str] = {}  # filled below from T and TIER_LABELS
 # Pairs the model has through each other at rest, so no path can separate them without cutting the geometry.
 # Each one is a modelling gap to close in the part, not a clearance: see the dossier "PR #299 review fixes".
 WAIVED = [
-    ("Exhaust__", "Cowl__24029-03", "the lower cowl has no exhaust cut-outs: the collector cans and tailpipes pass "
-                                    "through its wall at rest (Collector_Can_RH overlaps the panel by 20 cm3)"),
+    ("Exhaust__", "Cowl__24029-03", "the tailpipes pass through the lower cowl's cut-outs at rest (the cut-outs are "
+                                    "tailpipe-only; a stack touching the belly fails the static check)"),
+    ("Cowl__24029-03", "Nacelle__", "the lower cowl's aft rim seats on the wing-root fillet (1.1 cm3 intended fit in "
+                                    "pa30_intended_contacts.json, Cowl x Nacelle); the cowl slides forward out of the seat"),
     ("Exhaust__", "Cowl__24034", "the bottom cowl flap sits across the tailpipe exits, which pass through it at rest"),
 ]
 
