@@ -154,6 +154,28 @@ jobs:
           key: preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
           restore-keys: |
             preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-
+      # The IO-320-B1A and PA-30 bakes build the `io320_standalone_*` groups through scripts/geometry_cache.py, which
+      # this job never restored, so every IO-320 bake built them cold (23 to 31 min, issue #271). Two layers:
+      #   1. the bake's own copy, kept between bakes;
+      #   2. CI's io320-full-assembly shard, which saves the same groups for this very commit just before the bake
+      #      starts, restored on top.
+      # The helper re-hashes every source an entry was built from on load, so a stale entry is rebuilt, never used.
+      - name: Restore the bake's built engine geometry
+        if: steps.pick.outputs.models != ''
+        uses: actions/cache@v4
+        with:
+          path: .cache/cad-geometry
+          key: bake-geometry-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          restore-keys: |
+            bake-geometry-${{ hashFiles('requirements.lock') }}-
+      - name: Restore CI's IO-320-B1A geometry for this commit
+        if: steps.pick.outputs.models != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/cad-geometry
+          key: cad-geometry-io320-full-assembly-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          restore-keys: |
+            cad-geometry-io320-full-assembly-${{ hashFiles('requirements.lock') }}-
 
       - name: Bake
         if: steps.pick.outputs.models != ''
