@@ -56,7 +56,7 @@ import build123d as bd
 
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from engines.lycoming_o320_d2j.spec import S as D2J_S
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as P

@@ -38,13 +38,13 @@ from engines.lycoming_io320_b1a.subassemblies import (
     oil_sump_accessory,
 )
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,
 )
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import (
     flatten_compound_preserving_transforms,
 )

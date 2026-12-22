@@ -6,7 +6,7 @@ import build123d as bd
 from cad import model
 
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_camshaft, build_rear_idler_gears
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 
 SYSTEM_TAG = "cranktrain"
 EXPLODE_VECTOR = (0.0, 0.0, 0.0)

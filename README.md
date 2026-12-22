@@ -120,7 +120,7 @@ python scripts/ci_checks.py --fast                     # fast checks (no CAD run
 python scripts/ci_checks.py                            # full CAD + interference suite
 python scripts/ci_checks.py --changed <(git diff --name-only origin/main...)
 
-PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/crankshaft.py
+PYTHONPATH=. cad run families/lycoming_parallel_valve/cranktrain/crankshaft.py
 ```
 
 To run the Preview Lab locally:
