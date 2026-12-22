@@ -46,8 +46,11 @@ from engines.lycoming_o320_d2j.subassemblies import (
 )
 
 
-# The family registry entry: the cranktrain builders read the D2J spec and interfaces through it.
-D2J = variant("lycoming_o320_d2j")
+# The engine these groups build unless told otherwise. Another wide-deck carburetted O-320 of the family registry
+# (`families.lycoming_parallel_valve.variants`) passes its own `engine_id`: the groups that differ between such engines
+# (crankshaft, pistons) read its spec and interfaces; the rest are the D2J's parts. The id is a plain string, so the
+# geometry cache keys each group on it.
+D2J_ID = "lycoming_o320_d2j"
 
 
 def flatten_compound_preserving_transforms(
@@ -119,17 +122,17 @@ def group_crankcase(include_crankcase_hardware: bool = False) -> list[bd.Shape]:
     return _flat([crankcase.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
 
 
-def group_crankshaft(crank_deg: float = 30.0) -> list[bd.Shape]:
-    shaft = build_crankshaft(crank_deg, variant=D2J, label="o320_d2j_crankshaft_13B47020")
-    return _flat([shaft], "Crankshaft")
+def group_crankshaft(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
+    """The engine's crankshaft, labelled by its interfaces' `CRANKSHAFT_LABEL` (D2J: `o320_d2j_crankshaft_13B47020`)."""
+    return _flat([build_crankshaft(crank_deg, variant=variant(engine_id))], "Crankshaft")
 
 
 def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
-    """Each bank's piston and rod, then its cylinder, in cylinder order."""
+def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
+    """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
     base_cyl = build_cylinder_assembly(
         None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX
     )
@@ -139,7 +142,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
     clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole in HR.ROCKER_CLIPS.values()}
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
-        out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=D2J)], f"PistonRod_Cyl{n}"))
+        out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
         out.extend(p for p in _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
                    if p.label not in clip_screws)
     return out
@@ -192,15 +195,20 @@ def d2j_ignition():
 
 def standalone_groups(
     *,
+    engine_id: str = D2J_ID,
     include_crankcase_hardware: bool = False,
     include_core_and_cylinders: bool = True,
     crank_deg: float = 30.0,
 ) -> list[tuple[str, object, tuple]]:
-    """(name, group function, its arguments) in assembly order; `standalone_o320_d2j_parts` concatenates them."""
+    """(name, group function, its arguments) in assembly order; `standalone_o320_d2j_parts` concatenates them.
+
+    `engine_id` picks the registered engine whose crankshaft and pistons to build (default the O-320-D2J).
+    """
+    variant(engine_id)  # an unknown engine fails here, naming the registered ones
     core = [
-        ("crankshaft", group_crankshaft, (crank_deg,)),
+        ("crankshaft", group_crankshaft, (crank_deg, engine_id)),
         ("valvetrain", group_valvetrain, (crank_deg,)),
-        ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg,)),
+        ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg, engine_id)),
         ("spark_plugs", group_spark_plugs, ()),
         ("starter_ring", group_starter_ring, (crank_deg,)),
         ("accessory_housing", group_accessory_housing, ()),
