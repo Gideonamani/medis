@@ -38,6 +38,20 @@ export function syncPresentDock(root: HTMLElement, presenting: boolean, hasClip:
   }
 }
 
+/**
+ * What Present asks of the browser's full screen. Starting takes it unless the page already has it.
+ * Stopping gives it back only when Present was the one that took it, so a full screen the viewer
+ * entered on its own is left as it was.
+ */
+export function presentFullscreenAction(
+  presenting: boolean,
+  inFullscreen: boolean,
+  presentTookIt: boolean
+): 'enter' | 'exit' | 'none' {
+  if (presenting) return inFullscreen ? 'none' : 'enter';
+  return presentTookIt && inFullscreen ? 'exit' : 'none';
+}
+
 export function nextPingState(presenting: boolean, pinging: boolean, action: 'ping' | 'present') {
   return presenting && action === 'ping' && !pinging;
 }
