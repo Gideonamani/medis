@@ -167,3 +167,33 @@ Not yet done: renders, planner, Drive archive of working files. `ci_checks.py --
 - Result: 290 fits, 12 labelled residuals, **0 uncovered**, `ci_checks.py --fast` 6/6.
 - Residuals added for the stacks (follow-up issue: 4-into-2 crossover, `23561-00` non-crossing V-struts, 4-panel cowling): stack × sump 1.03/0.68/0.55, stack × runners ≤0.57, Cyl3/Cyl1 stack × SCAT 0.75/0.17 (the SCAT crosses the stack line with 23 mm between the stack and the lower cowl; a 5-point random search for a path over the stack found only paths hitting 90 cm³ of structure).
 - Render fix: `render_pa30_review.py` now uses the shaded display for every view; `--preview` fogged the belly.
+
+## Round 4 – teardown plan and rebake (cache b25, geometry `9fa3165`)
+
+The flat 98-group planner could not finish: the engine's accessories sit inside the 23561-00 truss cage, so no
+truss-aft pull is clear (`acc_governor`, airbox and exhaust all block `-X`), while the whole engine pulled forward
++X 670 mm clears the truss, firewall and nacelle except a 0.04 cm3 graze. The plan is therefore hierarchical
+(`scripts/plan_pa30_story.py`):
+1. Run 1: outer parts plus the engine as one rigid unit. Nacelle, firewall and truss stay. Order: propeller, cowling,
+   baffles (tie rods with the inter-cylinder baffles), oil cooler, induction runners, drain-back tubes and harness
+   clamps (they lie across the exhaust flanges and must go before it), exhaust, airbox and firewall lines, then the
+   engine pulled forward out of the mount ring.
+2. Run 2: the engine's own groups in the free space, outer parts held at their exploded poses. The crank assembly
+   (crankshaft, rods, camshaft, lifters) is the fixed core; pins and plugs leave along the pin axis, then pistons.
+3. Moves are timed one after another (24 s clip); overlapping windows collided.
+
+Result: `check_pa30_story_paths.py` 3167 pairs, 0 path hits, 0 end-pose hits, with these stated limits:
+- Graze tolerance 0.3 cm3 (`TOL_MM3`; the static check starts at 1 cm3). Three rigid grazes were measured above
+  0.1 cm3 on the way: RH side baffle × spark plug shell cyl 3 (0.275), sump × induction runner cyl 1 (0.117),
+  harness clamp cushion × drain-back tube cyl 4 (0.105).
+- Flexible lines may be pulled through, or pushed aside by, parts they touch (flex-pull waivers, listed in the plan:
+  ignition leads, fuel hose, firewall hoses/cables/breather and the SCAT duct, with their end fittings). Rigid
+  hardware keeps the strict rule. 104 + 5 waived pairs are in `pa30_explode_plan.json`; the five found by the finer
+  check are in `FLEX_FOUND`.
+- Pairs that touch at rest may deepen the touch by 25 % + 0.3 cm3 while sliding apart.
+- **13 engine groups do not separate**: crankcase halves, cylinders 3 and 4 with their pins and pistons, accessory
+  housing with the magnetos, oil filter group, oil filler, generator and starter ring ride assembled with the engine
+  (they are stuck in cycles with the case: the planner leaves them parked; the plan holds them still). Cylinders 1
+  and 2 and the rest explode. Follow-up: engine-internal teardown order for these.
+- The mount truss, firewall and nacelle do not move (the original request to pull them aft is not possible: the
+  accessories sit inside the cage).

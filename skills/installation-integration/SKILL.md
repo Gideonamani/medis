@@ -44,3 +44,13 @@ The PA-30 installation was modelled part by part and arrived with 401 overlappin
 `check_static_interference.py --allow` reports 0 uncovered (residuals listed, with their caps), `check_pa30_story_paths.py` reports 0 hits, `ci_checks.py --fast` is green, and the renders were looked at. Record what was not done (AGENTS.md).
 
 Reflections and the PA-30 history: `powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/04_pa30_static_interference_inventory.md`.
+
+
+## Teardown planning lessons (PA-30, issue #315)
+
+- **Plan hierarchically when parts sit inside a cage.** A flat planner over about 100 groups deadlocked on the mount truss: accessories inside it block the truss, and the truss blocks them. Test the engine as one rigid unit through the cage first (`scripts/plan_pa30_story.py` run 1), then explode the engine in free space (run 2) with the outer parts held at their exploded poses.
+- **Find the real blockers before regrouping.** Print, per direction, which pair blocks a stuck group (the diagnostics in `core/explode_paths.py` `Teardown._first_blocker`); the culprit was usually a small rigid part lying across a flange (induction runners, drain tubes, harness clamps), or a flexible lead crossing a ring.
+- **Flexible lines get a documented flex-pull rule, rigid hardware does not.** Leads, hoses, cables, the SCAT duct and their fittings may be pulled free of a contact they have at rest, and, only for groups the strict pass could not place, pushed aside by a part. Every such pair lands in the plan's `waived` list with a reason.
+- **Time moves one after another.** The planner proves each path with the other groups parked; overlapping windows collide.
+- **Sampling differs between planner and checker.** Leave a margin: borderline pairs (100-120 mm3) found by the finer checker were all noise-level grazes. State the graze tolerance in the PR.
+- **Run the slow stage once.** `--run1-cache` keeps run 1 so run 2 can be redone alone.

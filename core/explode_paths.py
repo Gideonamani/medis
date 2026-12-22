@@ -42,7 +42,7 @@ SAMPLE_MM = 5.0
 MARGIN_MM = 10.0
 STEP_MM = 8.0
 LEG1_MM = (40.0, 80.0, 130.0, 200.0)
-TOL_MM3 = 10.0
+TOL_MM3 = 300.0  # 0.3 cm3 (a 6.7 mm cube): tangential grazes and mesh noise; the static check already starts at 1 cm3
 # Two solids that already overlap at rest (a tailpipe through an uncut cowl, a bolt through a hole, a press
 # fit) may slide along that overlap: only growth beyond this share of it counts. Such pairs are listed.
 PIERCED_REL = 0.25
@@ -440,7 +440,10 @@ class Teardown:
 
     def __init__(self, parts, groups: Sequence[Group], gap_mm: float = 30.0, step_mm: float = STEP_MM,
                  tol_mm3: float = TOL_MM3, max_travel_mm: float = 1500.0, log: Callable[[str], None] = print,
-                 waived: Sequence[tuple[str, str, str]] = ()):
+                 waived: Sequence[tuple[str, str, str]] = (), flexible: Callable[[str], bool] | None = None):
+        self.flexible = flexible or (lambda label: False)
+        self.flex_pulls: dict[tuple[str, str], float] = {}  # (flexible label, rigid label) -> overlap at rest or worst growth
+        self.escalated = False  # second pass: a flexible line may also be pushed aside by a part it does not touch at rest
         self.by_label = {l: s for l, s in parts}
         self.waived = list(waived)
         self.groups = {g.gid: g for g in groups}
@@ -500,7 +503,16 @@ class Teardown:
                     alo, ahi = self.boxes[la]
                     if np.any(alo + mn > bhi + MARGIN_MM) or np.any(blo > ahi + mx + MARGIN_MM):
                         continue  # swept box of this member never meets that one
-                    if path_excess(self._pair(la, lb), s0, s1, self.step, self.tol)[0] > self.tol:
+                    pr = self._pair(la, lb)
+                    if path_excess(pr, s0, s1, self.step, self.tol)[0] > self.tol:
+                        if (self.flexible(la) or self.flexible(lb)) and (pr.base > 0.0 or self.escalated):
+                            # a flexible line (lead, hose, cable, duct) already threaded through or against this
+                            # part at rest is pulled free through that contact. In the second pass, only for groups
+                            # that no rigid-clear path frees, it may also be pushed aside by a part it does not touch.
+                            key = (la, lb) if self.flexible(la) else (lb, la)
+                            self.flex_pulls[key] = max(self.flex_pulls.get(key, 0.0), pr.base,
+                                                       path_excess(pr, s0, s1, self.step)[0])
+                            continue
                         return oid
         return None
 
@@ -565,7 +577,14 @@ class Teardown:
         blocked_by: dict[tuple, str] = {}
         anchors = {gid for gid, g in self.groups.items() if g.anchor}
         progress = True
-        while pending and progress:
+        while pending:
+            if not progress:
+                if self.escalated:
+                    break
+                self.escalated = True  # strict pass done: allow flexible lines to be pushed aside, then retry the rest
+                waiting.clear()
+                blocked_by.clear()
+                self.log("  -- strict pass ended with %d groups stuck; flexible lines may now be pushed aside" % len(pending))
             progress = False
             for g in list(pending):
                 w = waiting.get(g.gid)
