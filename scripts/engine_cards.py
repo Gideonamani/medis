@@ -19,9 +19,9 @@ FIRST_CARDS: dict[str, dict] = {
         "summary": "The 150 hp sister of the O-320-D2J, built from the same family template: the same 13B47020 "
                    "crankshaft, sump and intake, with 14D23915 low-compression (7.00:1) pistons, standard front main "
                    "bearings, one plain magneto and an engine-driven fuel pump.",
-        "engineeringScope": "Lycoming PC-203-6 (O-320-E2D, -E3D parts catalogue, Oct 2011) for what differs from the "
-                            "D2J, PC-O-320-D2J for the shared parts, 60297-30. The full engine passes the MEDIS "
-                            "assembly audit (615 solids, gates 1, 2, 3 and 5).",
+        "engineeringScope": "Lycoming PC-203-6 (O-320-E2D, -E3D parts catalogue, Oct 2011) and 60294-7 (overhaul "
+                            "manual) for what differs from the D2J, PC-O-320-D2J for the shared parts, 60297-30. The "
+                            "full engine passes the MEDIS assembly audit (623 solids, gates 1, 2, 3 and 5).",
         "disclaimer": "Under review. The 14D23915 crown height is derived from the 7.00:1 ratio, not measured; the "
                       "fuel pump's shape and the front main bearing positions are illustrative. "
                       "Not for airworthiness or maintenance certification.",
