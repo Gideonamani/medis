@@ -65,8 +65,10 @@ is missing or ran twice. To run one shard locally: `python scripts/ci_checks.py 
 On a pull request CI runs only the CAD checks your change can reach: the static import closure of each check, worked out
 by `scripts/ci_checks.py` with the standard library alone. The rest are recorded as `unaffected`. When in doubt it runs
 more, never less: the lock file, workflows, `tools/`, a deleted module, or a data file in a folder with no Python runs
-everything. Pushes to `main`, manual runs and the weekly schedule always run everything. To run what CI will run for your
-branch:
+everything. A push to `main` is scoped the same way against the commit `main` was at before the push, but only when
+CI's `verify` passed on that commit, so every check skipped there passed on the same inputs one commit earlier (#328).
+When that commit has no passing `verify` (still running, failed, or a force push), the push runs everything. Manual runs
+and the weekly schedule always run everything. To run what CI will run for your branch:
 
 ```bash
 git diff --name-only origin/main...HEAD > changed.txt

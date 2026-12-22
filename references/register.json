@@ -1156,6 +1156,8 @@
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Piper PA-30/; Drive byte count matches local excerpt and Figs. 35, 35A and 36 rendered and visually inspected.",
       "cited_by": [
         "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/01_pa30_left_propeller_spinner_and_datums.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/02_pa30_cowling_baffles_and_oil_cooler.md",
+        "powerplants/pa30_30_1231_left_lycoming_io320_b1a/research/04_pa30_static_interference_inventory.md",
         "powerplants/pa30_30_1231_left_lycoming_io320_b1a/spec.py"
       ]
     },

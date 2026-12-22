@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextPingState, presentShortcut, syncPresentDock } from '../src/ui/present.ts';
+import { nextPingState, presentFullscreenAction, presentShortcut, syncPresentDock } from '../src/ui/present.ts';
+
+test('Present takes the full screen, and gives back only what it took', () => {
+  assert.equal(presentFullscreenAction(true, false, false), 'enter');
+  assert.equal(presentFullscreenAction(true, true, false), 'none');
+  assert.equal(presentFullscreenAction(false, true, true), 'exit');
+  assert.equal(presentFullscreenAction(false, true, false), 'none');
+  assert.equal(presentFullscreenAction(false, false, true), 'none');
+});
 
 test('presentation entry, playback and exit respect the current state', () => {
   assert.equal(presentShortcut({ key: 'P' }, false, false), 'present');

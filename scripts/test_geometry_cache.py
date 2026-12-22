@@ -54,6 +54,29 @@ class GeometryCacheTest(unittest.TestCase):
         with mock.patch("builtins.print"):
             return self.G.cached_parts("unit", self._build, *args)
 
+    def test_finish_and_face_paint_survive_a_reload(self):
+        """A reloaded solid exports the same material as a freshly built one (#329)."""
+        from cad.build123d import paint
+        from cad.engine.kernel.memo import FACE_COLORS, FACE_MATERIALS
+        from core.materials import finish_of, get_finish, style
+
+        def build():
+            self.calls += 1
+            box = style(self.bd.Solid.make_box(4, 5, 6), "finished_box", "gear_steel")
+            paint(box, box.faces()[0], get_finish("fastener_cadmium"))
+            paint(box, box.faces()[1], "#c62828")
+            return {"parts": [box]}
+
+        with mock.patch("builtins.print"):
+            cold = self.G.cached_parts("finish", build)["parts"][0]
+            warm = self.G.cached_parts("finish", build)["parts"][0]
+        self.assertEqual(self.calls, 1)
+        self.assertEqual(finish_of(warm), "gear_steel")
+        self.assertEqual(tuple(warm.color), tuple(cold.color))
+        self.assertEqual(warm.__dict__[FACE_COLORS], cold.__dict__[FACE_COLORS])
+        self.assertEqual({k: finish_of(type("P", (), {"material": v})()) for k, v in warm.__dict__[FACE_MATERIALS].items()},
+                         {k: finish_of(type("P", (), {"material": v})()) for k, v in cold.__dict__[FACE_MATERIALS].items()})
+
     def test_preview_cache_keys_and_cap(self):
         cache = self.root / "bake"
         data = self.root / "table.json"

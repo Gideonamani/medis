@@ -2,7 +2,7 @@
   "schema": "medis.quiz-bank/v1",
   "id": "powerplant-internals",
   "title": "Engine internals quiz",
-  "summary": "Multiple choice on the internal parts of the Lycoming O-320, with each answer shown on the O-320-D2J model.",
+  "summary": "with each answer shown on the model",
   "model": "lycoming-o320-d2j",
   "draw": 15,
   "references": {

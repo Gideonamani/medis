@@ -22,6 +22,7 @@ from cad import model
 
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from powerplants.geometry import styled
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_fit_cuts as FC
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
     pa30_baffles as BF,
     pa30_cowling as CW,
@@ -124,7 +125,11 @@ def pa30_installation_parts(
     use_engine_cache: bool = True,
 ) -> list[LayerPart]:
     """Build every installed solid of the PA-30 left nacelle powerplant sorted by teardown layer."""
-    raw_cowl = CW.pa30_cowling_components(flap_angle_deg=flap_angle_deg)
+    # The lower cowl owns the exhaust exit cut-outs: the tailpipes only, aft near the firewall. A stack
+    # that touches the belly anywhere else is a defect the static check reports, not a hole to cut.
+    raw_cowl = FC.cut_clearance(CW.pa30_cowling_components(flap_angle_deg=flap_angle_deg),
+                                [c for c in EP.pa30_exhaust_components() if "Tailpipe" in c.label],
+                                FC.EXHAUST_CUTOUT_CLEARANCE)
     raw_ctx = NC.pa30_nacelle_context_components()
     raw_prop = list(PROP.pa30_propeller_and_spinner.function().children)
 

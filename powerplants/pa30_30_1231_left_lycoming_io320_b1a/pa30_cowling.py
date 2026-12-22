@@ -12,8 +12,7 @@ Parts produced (each as a separate, uniquely labelled, valid solid):
   - `24029-00_LH_Inlet_Lip`      Port (+Y) contoured cheek cooling inlet bezel
   - `24029-00_RH_Inlet_Lip`      Starboard (-Y) contoured cheek cooling inlet bezel
   - `24029-02_Upper_Cowl_Panel`  Removable upper cowl panel (`X in [-840, -80], Z >= +10`)
-  - `24029-03_Lower_Cowl_Panel`  Lower cowl panel with bottom cowl-flap exit & RH induction cutout
-  - `24029-04_Induction_Bezel`   Right-side induction air intake perimeter bezel
+  - `24029-03_Lower_Cowl_Panel`  Lower cowl panel with bottom cowl-flap exit (the sides are smooth: ram air reaches the airbox through the baffle, not a side inlet)
   - `24034-00_Bottom_Cowl_Flap`  Manual bottom-mounted cowl flap (supports closed/open poses)
   - `24034-01_Cowl_Flap_Hinge`   Bottom cowl flap piano-hinge barrel at `X = -680.0 mm`
   - `24029-05_Split_Flanges`     Upper/lower cowl split-seam joggle strips & fastener bosses
@@ -44,7 +43,6 @@ PART_EXPLODE_VECTORS: dict[str, tuple[float, float, float]] = {
     "24029-00_RH_Inlet_Lip": (235, -45, 40),  # xyz-ok: explode offset
     "24029-02_Upper_Cowl_Panel": (0, 0, 260),  # xyz-ok: explode offset
     "24029-03_Lower_Cowl_Panel": (0, 0, -240),  # xyz-ok: explode offset
-    "24029-04_Induction_Bezel": (0, -140, -120),  # xyz-ok: explode offset
     "24034-00_Bottom_Cowl_Flap": (-40, 0, -290),  # xyz-ok: explode offset
     "24034-01_Cowl_Flap_Hinge": (-40, 0, -260),  # xyz-ok: explode offset
     "24029-05_Split_Flanges": (0, 0, 180),  # xyz-ok: explode offset
@@ -95,7 +93,7 @@ def _build_nosebowl_group() -> list[bd.Solid]:
     # Open the aft mating face (x_joint) and circular spinner boss opening (x_nose).
     spinner_r = N["spinner_cutout_dia"].value / 2.0
     spinner_id = spinner_r - H.COWL_SKIN_T - 10.0
-    aft_cut = bd.Solid.make_cylinder(520.0, 12.0, bd.Plane((x_joint - 6.0, 0.0, 0.0), z_dir=_X_AXIS))
+    aft_cut = bd.Solid.make_cylinder(520.0, 12.0, bd.Plane((x_joint - 12.0, 0.0, 0.0), z_dir=_X_AXIS))
     spinner_cut = bd.Solid.make_cylinder(
         spinner_id,
         36.0,
@@ -148,7 +146,7 @@ def _build_nosebowl_group() -> list[bd.Solid]:
 
 @memo
 def _build_main_cowl_panels() -> list[bd.Solid]:
-    """Upper and lower removable Tiger Shark cowl panels (`X in [-840, -80]`) + induction bezel & flanges."""
+    """Upper and lower removable Tiger Shark cowl panels (`X in [-840, -80]`) + split flanges."""
     x_fw = H.FIREWALL_X
     x_joint = CW["nosebowl_joint_x"].value
     z_split = H.COWL_SPLIT_Z
@@ -157,12 +155,12 @@ def _build_main_cowl_panels() -> list[bd.Solid]:
 
     # Open both ends (firewall and nosebowl joint).
     end_cut_fw = _box(x_fw - 8.0, x_fw + 4.0, -520.0, 520.0, -400.0, 400.0)
-    end_cut_fwd = _box(x_joint - 4.0, x_joint + 8.0, -520.0, 520.0, -400.0, 400.0)
+    end_cut_fwd = _box(x_joint, x_joint + 8.0, -520.0, 520.0, -400.0, 400.0)
     open_shell = shell - end_cut_fw - end_cut_fwd
 
-    # Split cleanly at COWL_SPLIT_Z with a 1.2 mm panel-seam gap.
-    upper_box = _box(x_fw - 10.0, x_joint + 10.0, -520.0, 520.0, z_split + 0.6, 400.0)
-    lower_box = _box(x_fw - 10.0, x_joint + 10.0, -520.0, 520.0, -400.0, z_split - 0.6)
+    # Split cleanly at COWL_SPLIT_Z; the panels meet on the plane (a 1.2 mm gap showed as a black slit in the renders).
+    upper_box = _box(x_fw - 10.0, x_joint + 10.0, -520.0, 520.0, z_split, 400.0)
+    lower_box = _box(x_fw - 10.0, x_joint + 10.0, -520.0, 520.0, -400.0, z_split)
     upper = open_shell & upper_box
     lower = open_shell & lower_box
 
@@ -172,27 +170,6 @@ def _build_main_cowl_panels() -> list[bd.Solid]:
     flap_hw = CW["cowl_flap_width"].value / 2.0
     flap_cut = _box(flap_x0 - 8.0, flap_x1, -flap_hw, flap_hw, -380.0, -240.0)
     lower = lower - flap_cut
-
-    # Cut right-side (-Y) induction air intake opening feeding the 23883-00 airbox.
-    ind_x = CW["induction_inlet_x"].value
-    ind_w = CW["induction_inlet_width"].value
-    ind_h = CW["induction_inlet_height"].value
-    ind_z = -95.0
-    ind_plane = bd.Plane((ind_x, -480.0, ind_z), x_dir=_X_AXIS, z_dir=_Y_AXIS)
-    ind_cut = bd.extrude(bd.Face(_stadium_wire(ind_w, ind_h, ind_plane)), amount=120.0, dir=_Y_AXIS)
-    lower = lower - ind_cut
-
-    # Right-side induction intake bezel seated flush on the outer skin.
-    st_ind = H.interpolate_station(ind_x)
-    y_skin = -(st_ind.half_width - 12.0)
-    bez_plane = bd.Plane((ind_x, y_skin - 4.0, ind_z), x_dir=_X_AXIS, z_dir=_Y_AXIS)
-    bez_outer = bd.extrude(bd.Face(_stadium_wire(ind_w + 14.0, ind_h + 14.0, bez_plane)), amount=12.0, dir=_Y_AXIS)
-    bez_inner = bd.extrude(
-        bd.Face(_stadium_wire(ind_w - 2.0, ind_h - 2.0, bd.Plane((ind_x, y_skin - 6.0, ind_z), x_dir=_X_AXIS, z_dir=_Y_AXIS))),
-        amount=16.0,
-        dir=_Y_AXIS,
-    )
-    ind_bezel = bez_outer - bez_inner
 
     # Side split-seam joggle strips + quarter-turn fastener bosses along both sides.
     flanges: list[bd.Solid] = []
@@ -217,7 +194,6 @@ def _build_main_cowl_panels() -> list[bd.Solid]:
     return [
         styled(upper_main, "24029-02_Upper_Cowl_Panel", COWL_WHITE),
         styled(lower_main, "24029-03_Lower_Cowl_Panel", COWL_WHITE),
-        styled(ind_bezel, "24029-04_Induction_Bezel", INLET_DARK),
         *flanges,
     ]
 

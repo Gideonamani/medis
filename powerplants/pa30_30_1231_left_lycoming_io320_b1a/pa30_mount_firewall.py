@@ -21,6 +21,7 @@ from cad.build123d import memo
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as LINES
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_MOUNT_FIREWALL as MF,
 )
@@ -165,19 +166,24 @@ def pa30_engine_mount_components() -> list[bd.Shape]:
         p = cup_centers[name]
         sy = 1.0 if "left" in name else -1.0
         sz = 1.0 if "upper" in name else -1.0
-        ring_nodes[name] = bd.Vector(p.X - 38.0, p.Y + sy * 58.0, p.Z + sz * 36.0)
+        ring_nodes[name] = bd.Vector(
+            p.X - MF["ring_node_aft_offset"].value,
+            p.Y + sy * MF["ring_node_outboard_offset"].value,
+            p.Z + sz * MF["ring_node_vertical_offset"].value,
+        )
         # Short gusset stub from cup to ring corner
-        out.append(styled(_tube_between(p, ring_nodes[name], r_strut), f"23561-00_Cup_Stub_{name}", MOUNT_GRAY))
+        if (ring_nodes[name] - p).length > 1.0:  # no stub when the ring is welded straight to the cup
+            out.append(styled(_tube_between(p, ring_nodes[name], r_strut), f"23561-00_Cup_Stub_{name}", MOUNT_GRAY))
 
     for i, a_name in enumerate(ring_order):
         b_name = ring_order[(i + 1) % 4]
-        out.append(
-            styled(
-                _tube_between(ring_nodes[a_name], ring_nodes[b_name], r_ring),
-                f"23561-00_Ring_Seg_{a_name}_to_{b_name}",
-                MOUNT_GRAY,
-            )
-        )
+        label = f"23561-00_Ring_Seg_{a_name}_to_{b_name}"
+        if LINES.routed(label):
+            # routed round whatever stands behind the housing (scripts/route_pa30_lines.py --set ring)
+            tube = LINES.line_solids(label)[0]
+        else:
+            tube = _tube_between(ring_nodes[a_name], ring_nodes[b_name], r_ring)
+        out.append(styled(tube, label, MOUNT_GRAY))
 
     # 8 triangulated 4130 chrome-moly V-struts from the 4 ring corners to the 4 firewall attach pads
     strut_pairs = (

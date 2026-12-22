@@ -101,7 +101,7 @@ export function renderArcadeView(container: HTMLElement): void {
                 <span class="menu-row-text">
                   <strong>${escapeHtml(bank.title)}</strong>
                   <small class="narrow-text">${count}</small>
-                  <small class="wide-text">${escapeHtml(bank.summary)} ${count}.</small>
+                  <small class="wide-text">${count}, ${escapeHtml(bank.summary)}.</small>
                 </span>
                 ${best === undefined ? '' : bestMarkup(best, bank.draw)}
                 <span class="button-outline arcade-play-cue" aria-hidden="true">${cueMarkup('Start')}</span>

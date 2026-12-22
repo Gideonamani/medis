@@ -30,6 +30,7 @@ export interface QuizBank {
   schema: 'medis.quiz-bank/v1';
   id: string;
   title: string;
+  /** Ends the Arcade card's line "15 questions from 40, …", so it starts lower-case and has no full stop. */
   summary: string;
   /** The Preview Lab model the answers are shown on. */
   model: string;

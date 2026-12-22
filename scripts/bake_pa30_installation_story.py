@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bake_io320_web_release as io320  # noqa: E402
 import bake_o320_web_release as d2j  # noqa: E402
+from core.explode_plan import Plan  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
@@ -46,125 +47,12 @@ OP_DURATION = 8.0
 EXP_DURATION = 10.0
 GENERATOR_DRIVE_RATIO = io320.GENERATOR_DRIVE_RATIO
 
-# Outside-in teardown stage windows (t_start, t_end) within [0, EXP_DURATION]
-LAYER_WINDOW: dict[str, tuple[float, float]] = {
-    "cowling": (0.0, 2.0),
-    "baffles": (1.6, 3.4),
-    "intake_exhaust": (3.0, 4.8),
-    "harness_tubing": (4.4, 6.2),
-    "accessories": (5.6, 7.2),
-    "mount_firewall": (5.8, 7.6),
-    "cylinders": (6.8, 8.6),
-    "crankcase": (7.4, 9.0),
-    "propeller": (8.2, 10.0),
-}
+PLAN_JSON = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_explode_plan.json"
 
 
-def classify_pa30_node(name: str) -> tuple[str, tuple[float, float, float]]:
-    """Return `(stage_key, offset_engine_m)` for any PA-30 installation node."""
-    low = name.lower()
-
-    # 1. Propeller & Tiger Shark spinner (slide forward +X off extended hub)
-    if name.startswith("Prop__"):
-        if "23819-03" in low or "spinner_cap" in low:
-            return "propeller", (0.78, 0.0, 0.0)
-        if "23818-00" in low or "spinner_dome" in low:
-            return "propeller", (0.64, 0.0, 0.0)
-        if "23815-00" in low or "bulkhead" in low:
-            return "propeller", (0.36, 0.0, 0.0)
-        return "propeller", (0.50, 0.0, 0.0)
-
-    # 2. Cowling & aft nacelle / NACA 64_2A215 wing stub
-    if name.startswith("Cowl__"):
-        if "24029-00" in low:
-            return "cowling", (0.24, 0.0, 0.62)
-        if "24029-02" in low or "upper" in low or "fastener" in low or "flange" in low:
-            return "cowling", (0.0, 0.0, 0.68)
-        if "24034-" in low:
-            return "cowling", (-0.08, 0.0, -0.78)
-        return "cowling", (0.0, 0.0, -0.66)
-    if name.startswith("Nacelle__"):
-        return "cowling", (-0.95, 0.0, 0.0)
-
-    # 3. Cooling baffles & Harrison AP07AU06-03 oil cooler
-    if name.startswith("OilCooler__"):
-        return "baffles", (-0.32, 0.48, 0.20)
-    if name.startswith("Baffle__"):
-        if "_lh_" in low or "23807" in low or "23854" in low or "23866" in low:
-            return "baffles", (0.0, 0.42, 0.34)
-        if "_rh_" in low or "23789" in low or "23849" in low or "23864" in low or "ba-105" in low or "23883" in low:
-            return "baffles", (0.0, -0.42, 0.34)
-        return "baffles", (0.0, 0.0, 0.38)
-
-    # 4. Crossover exhaust & 23883-00 airbox / SCAT ducting
-    if name.startswith("Exhaust__"):
-        if "30nf_" in low:
-            return "intake_exhaust", (-0.58, 0.0, -0.42)
-        return "intake_exhaust", (-0.08, 0.0, -0.48)
-    if name.startswith("Ducting__"):
-        return "intake_exhaust", (-0.18, -0.42, -0.26)
-
-    # 5. Firewall plumbing & Bowden control cables
-    if name.startswith("FWPlumbing__"):
-        return "harness_tubing", (-0.42, 0.0, -0.18)
-
-    # 6. Type 2 dynafocal mount truss, Lord J-9613-19 isolators & stainless firewall
-    if name.startswith("Firewall__"):
-        return "mount_firewall", (-0.72, 0.0, 0.0)
-    if name.startswith("Mount__"):
-        return "mount_firewall", (-0.48, 0.0, 0.0)
-
-    # 7. Standalone IO-320-B1A engine solids — delegate to IO-320 Option A classification
-    grp = io320.classify_explode_group(name)
-    if grp == "crankshaft":
-        return "crankcase", (0.0, 0.0, 0.0)
-    if grp == "starter_ring":
-        return "propeller", (0.24, 0.0, 0.0)
-    if grp in ("intake_l", "intake_r", "flow_divider", "fuel_lines", "fuel_servo"):
-        vec = {
-            "intake_l": (0.0, 0.34, -0.16),
-            "intake_r": (0.0, -0.34, -0.16),
-            "flow_divider": (0.0, 0.0, 0.32),
-            "fuel_lines": (0.0, 0.0, 0.38),
-            "fuel_servo": (-0.16, 0.0, -0.38),
-        }[grp]
-        return "intake_exhaust", vec
-    if grp in ("harness", "drain_l", "drain_r"):
-        vec = {
-            "harness": (0.0, 0.0, 0.44),
-            "drain_l": (0.0, 0.38, -0.12),
-            "drain_r": (0.0, -0.38, -0.12),
-        }[grp]
-        return "harness_tubing", vec
-    if grp in ("mags", "fuel_pump", "governor", "vacuum", "generator", "starter", "oil_filler"):
-        vec = {
-            "mags": (-0.34, 0.0, 0.06),
-            "fuel_pump": (-0.34, 0.14, -0.10),
-            "governor": (-0.34, -0.14, -0.10),
-            "vacuum": (-0.34, -0.10, 0.16),
-            "generator": (0.26, -0.18, -0.14),
-            "starter": (0.26, 0.18, -0.14),
-            "oil_filler": (-0.08, -0.30, 0.22),
-        }[grp]
-        return "accessories", vec
-    if grp in ("cyl_l", "cyl_r", "piston_l", "piston_r"):
-        vec = {
-            "cyl_l": (0.0, 0.30, 0.0),
-            "cyl_r": (0.0, -0.30, 0.0),
-            "piston_l": (0.0, 0.14, 0.0),
-            "piston_r": (0.0, -0.14, 0.0),
-        }[grp]
-        return "cylinders", vec
-    vec = {
-        "case_l": (0.0, 0.20, 0.0),
-        "case_r": (0.0, -0.20, 0.0),
-        "valvetrain": (0.0, 0.0, 0.20),
-        "sump": (0.0, 0.0, -0.28),
-        "sump_gasket": (0.0, 0.0, -0.22),
-        "acc_housing": (-0.24, 0.0, 0.0),
-        "acc_gasket": (-0.18, 0.0, 0.0),
-    }.get(grp, (0.0, 0.0, 0.0))
-    return "crankcase", vec
+def load_plan(path: Path = PLAN_JSON) -> Plan:
+    """The planned teardown (`scripts/plan_pa30_story.py`); every part has its own moves, parts that stay have none."""
+    return Plan.from_json(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def _contract_group_for(name: str) -> str:
@@ -191,6 +79,7 @@ def bake_animations(
     *,
     teardown_layers: dict[str, int] | None = None,
     require_valvetrain: bool = True,
+    plan: Plan | None = None,
 ) -> list[str]:
     """Bake operating-cycle and layered exploded clips into a PA-30 installation GLB."""
     doc, binary = d2j._load_glb(source_glb)
@@ -380,31 +269,26 @@ def bake_animations(
 
     # ------------------------------------------------------------------ 2. exploded (10 s outside-in teardown)
     exp_channels: list[tuple[int, str, list[float], list[float]]] = []
-    stage_order = {k: i + 1 for i, k in enumerate(LAYER_WINDOW)}
+    plan = plan or load_plan()
+    missing = [raw for _, raw, *_ in rec_meta if raw not in plan.moves]
+    if missing:
+        raise ValueError(f"{len(missing)} PA-30 parts have no entry in the explode plan, e.g. {missing[:5]}; "
+                         "re-run scripts/plan_pa30_story.py")
     for new_idx, raw_name, cid, t_eng, _r_eng, _old_idx, _gear_key in rec_meta:
-        stage_key, delta = classify_pa30_node(raw_name)
         if teardown_layers is not None:
-            teardown_layers[cid] = stage_order[stage_key]
-        if delta == (0.0, 0.0, 0.0):
+            teardown_layers[cid] = plan.layer.get(raw_name, 0)
+        moves = plan.moves[raw_name]
+        if not moves or not any(any(m.vec) for m in moves):
             continue
-        t0, t1 = LAYER_WINDOW[stage_key]
-        n_steps = 12
-        ts = [0.0]
-        if t0 > 0.0:
-            ts.append(t0)
-        ts.extend(t0 + (t1 - t0) * k / n_steps for k in range(1, n_steps + 1))
-        if t1 < EXP_DURATION:
-            ts.append(EXP_DURATION)
+        ts = {0.0, plan.duration}
+        for m in moves:
+            ts.update(m.t0 + (m.t1 - m.t0) * k / 12 for k in range(13))
+        times = sorted(ts)
         vals: list[float] = []
-        for t in ts:
-            if t <= t0:
-                u = 0.0
-            elif t >= t1:
-                u = 1.0
-            else:
-                u = d2j._smoothstep((t - t0) / (t1 - t0))
-            vals.extend(_to_gltf_t((t_eng[0] + delta[0] * u, t_eng[1] + delta[1] * u, t_eng[2] + delta[2] * u)))
-        exp_channels.append((new_idx, "translation", ts, vals))
+        for t in times:
+            dx, dy, dz = plan.displacement(raw_name, t)  # mm
+            vals.extend(_to_gltf_t((t_eng[0] + dx / 1000.0, t_eng[1] + dy / 1000.0, t_eng[2] + dz / 1000.0)))
+        exp_channels.append((new_idx, "translation", times, vals))
 
     anim.add_clip("exploded", exp_channels)
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)
@@ -423,6 +307,7 @@ def build_contract(
     decoded_glb: Path,
     *,
     teardown_layers: dict[str, int] | None = None,
+    plan: Plan | None = None,
 ) -> dict:
     """Build a 4212.animated-study/v1 contract for the PA-30 left nacelle installation."""
     group_labels = {
@@ -448,6 +333,12 @@ def build_contract(
         "fuel-induction": "RSA-5AD1 fuel injection servo, HiP pump, 2524232-2 flow divider & lines",
     }
 
+    plan = plan or load_plan()
+    exploded_stages = [{"id": st["id"], "label": st["label"], "start": st["start"], "end": st["end"]}
+                       for st in plan.stages]
+    reassembly_stages = [{"id": "re-" + st["id"], "label": "Reinstall: " + st["label"],
+                          "start": round(1.0 - st["end"], 4), "end": round(1.0 - st["start"], 4)}
+                         for st in reversed(plan.stages)]
     present_groups: list[str] = []
     parts = []
     for pid in part_names:
@@ -492,13 +383,7 @@ def build_contract(
                 "label": "Exploded overview",
                 "loop": False,
                 "loopable": False,
-                "stages": [
-                    {"id": "cowling-off", "label": "Cowling, aft nacelle & wing context", "start": 0.0, "end": 0.20},
-                    {"id": "baffles-cooler", "label": "Cooling baffles & AP07AU06-03 oil cooler", "start": 0.16, "end": 0.34},
-                    {"id": "exhaust-induction", "label": "23850 exhaust, 23883-00 airbox & induction", "start": 0.30, "end": 0.48},
-                    {"id": "plumbing-mount", "label": "Plumbing, accessories, mount & firewall", "start": 0.44, "end": 0.76},
-                    {"id": "engine-prop", "label": "Cylinders, crankcase & Hartzell propeller", "start": 0.68, "end": 1.0},
-                ],
+                "stages": [dict(st) for st in exploded_stages],
             },
             {
                 "id": "reassembly",
@@ -507,12 +392,7 @@ def build_contract(
                 "reverse": True,
                 "loop": False,
                 "loopable": False,
-                "stages": [
-                    {"id": "reassemble-core", "label": "Reinstall cylinders, crankcase & propeller", "start": 0.0, "end": 0.32},
-                    {"id": "reassemble-mount", "label": "Reinstall firewall, mount, accessories & plumbing", "start": 0.24, "end": 0.56},
-                    {"id": "reassemble-exhaust", "label": "Reinstall exhaust, airbox & cooling baffles", "start": 0.52, "end": 0.84},
-                    {"id": "close-cowling", "label": "Close Tiger Shark cowling & nacelle", "start": 0.80, "end": 1.0},
-                ],
+                "stages": [dict(st) for st in reassembly_stages],
             },
         ],
         "teardownLayers": normalize_solver_layers(teardown_layers or {}),
@@ -539,7 +419,8 @@ def main() -> int:
     contract_path = out / f"{args.name}-contract.json"
 
     layers: dict[str, int] = {}
-    part_names = bake_animations(args.source.resolve(), unopt, teardown_layers=layers)
+    plan = load_plan()
+    part_names = bake_animations(args.source.resolve(), unopt, teardown_layers=layers, plan=plan)
 
     print("Optimizing animated PA-30 installation GLB with meshopt...", flush=True)
     budget = load_budget()
@@ -565,7 +446,7 @@ def main() -> int:
             flush=True,
         )
 
-    contract = build_contract(part_names, opt, teardown_layers=layers)
+    contract = build_contract(part_names, opt, teardown_layers=layers, plan=plan)
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     vrep = verify_4212(opt, contract_path)
     if vrep["errors"]:

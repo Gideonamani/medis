@@ -109,6 +109,18 @@ def _build_aft_nacelle_tailcone() -> bd.Solid:
 
 
 @memo
+def _build_engine_bay_envelope() -> bd.Solid:
+    """Outer envelope of the engine bay: the cowl's outside surface from the firewall to the nose.
+
+    The wing stub is one lofted solid across the nacelle, so its leading edge (`wing_le_x`) lies ahead of the
+    firewall, inside the bay. The bay is nacelle, not wing: the wing is cut by this envelope (issue #315)."""
+    x_fw = H.FIREWALL_X
+    x_nose = H.COWL_STATIONS[-1].x
+    xs = [x_fw, -700.0, -580.0, -430.0, -280.0, -160.0, 0.0, x_nose]
+    return bd.loft([H.cowl_section_face(H.interpolate_station(x), inset=0.0, samples=40) for x in xs])
+
+
+@memo
 def _build_wing_nacelle_fillets() -> list[bd.Solid]:
     """Smooth inboard and outboard wing-to-nacelle root fairing fillets."""
     x_fw = H.FIREWALL_X
@@ -132,10 +144,17 @@ def _build_wing_nacelle_fillets() -> list[bd.Solid]:
 def pa30_nacelle_context_components() -> list[bd.Shape]:
     """Return the aft nacelle tailcone, NACA 64_2A215 wing stub, and trimmed root fillets."""
     wing = _build_wing_stub()
-    tailcone = _build_aft_nacelle_tailcone()
+    tailcone_full = _build_aft_nacelle_tailcone()
     # Keep wing stub, tailcone, and fillets strictly non-overlapping.
-    wing_clean = wing - tailcone
+    wing_clean = wing - tailcone_full - _build_engine_bay_envelope()
     wing_solids = wing_clean.solids() if hasattr(wing_clean, "solids") else [wing_clean]
+    # The firewall's flange, stiffeners and grommets stand on its aft face, inside the tailcone: the tailcone
+    # carries a pocket for them (the tailcone is one solid, not a skin), so nothing of the firewall is in it.
+    from powerplants.geometry import single_solid
+    from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_mount_firewall import pa30_firewall_components
+
+    tailcone = single_solid(tailcone_full - bd.Compound(children=list(pa30_firewall_components())),
+                            "PA-30 aft nacelle tailcone with the firewall pocket")
     out: list[bd.Shape] = [styled(tailcone, "PA30_Aft_Nacelle_Tailcone", AIRFRAME_WHITE)]
     for idx, ws in enumerate(sorted(wing_solids, key=lambda s: s.bounding_box().center().Y)):
         side = "Inboard" if ws.bounding_box().center().Y < 0 else "Outboard"
@@ -143,7 +162,7 @@ def pa30_nacelle_context_components() -> list[bd.Shape]:
 
     # Trim each streamlined root fillet outside both tailcone and wing stub so zero overlaps occur
     for raw_fillet in _build_wing_nacelle_fillets():
-        trimmed = raw_fillet - tailcone - wing
+        trimmed = raw_fillet - tailcone_full - wing
         sols = [s for s in (trimmed.solids() if hasattr(trimmed, "solids") else [trimmed]) if s.volume > 50.0]
         for s_idx, fs in enumerate(sols, start=1):
             suffix = "" if len(sols) == 1 else f"_{s_idx}"
