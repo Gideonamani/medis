@@ -25,8 +25,6 @@ import build123d as bd
 from cad import model
 
 from engines.lycoming_io320_b1a import interfaces as I_B1A
-from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
-from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank, _spark_plugs
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
@@ -35,7 +33,10 @@ from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
     cylinder_mount_pose,
 )
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
+from engines.lycoming_io320_b1a.spec import S as S_B1A
 from engines.lycoming_o320_d2j import interfaces as I_D2J
+from engines.lycoming_o320_d2j.spec import S as S_D2J
+from families.lycoming_parallel_valve import placement
 from families.lycoming_parallel_valve.variants import variant
 from engines.lycoming_o320_d2j.subassemblies import (
     accessories_and_plumbing,
@@ -51,6 +52,8 @@ from engines.lycoming_o320_d2j.subassemblies import (
 # (crankshaft, pistons) read its spec and interfaces; the rest are the D2J's parts. The id is a plain string, so the
 # geometry cache keys each group on it.
 D2J_ID = "lycoming_o320_d2j"
+# REM38E packaging reach above the cylinder's plug port; the D2J's spec does not claim its own.
+_SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
 
 
 def flatten_compound_preserving_transforms(
@@ -149,11 +152,16 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
 
 
 def group_spark_plugs() -> list[bd.Shape]:
-    return _flat(_spark_plugs(), "SparkPlug")
+    return _flat(placement.spark_plugs(I_D2J.CYLINDERS, _SPARK_TERMINAL_REACH), "SparkPlug")
 
 
 def group_starter_ring(crank_deg: float = 30.0) -> list[bd.Shape]:
-    return _flat(_ring_on_crank(PA30Fit(), crank_deg, I_D2J.PROP_FLANGE_BUSHINGS), "StarterRing")
+    ring = placement.ring_on_crank(
+        I_D2J.X_PROP_FLANGE_FRONT, crank_deg, I_D2J.PROP_FLANGE_BUSHINGS,
+        prop_flange_od=S_D2J.prop_flange_od, prop_flange_bcd=S_D2J.prop_flange_bcd,
+        rotation_sign=I_D2J.CRANK_ROTATION_SIGN,
+    )
+    return _flat(ring, "StarterRing")
 
 
 def group_accessory_housing() -> list[bd.Shape]:

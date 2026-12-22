@@ -31,14 +31,8 @@ from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICAT
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_bolt_with_washer
-from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, RearStack, rear_pose
-from engines.lycoming_io320_b1a.assemblies.pa30_accessories import (
-    _axial_plate,
-    _breather,
-    _placed,
-    _starter,
-)
-from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+from families.lycoming_parallel_valve import placement
+from families.lycoming_parallel_valve.placement import RearStack, rear_pose
 from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly, oil_filter_bypass
 from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS, interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import OIL_FILTER, S
@@ -63,12 +57,12 @@ def build_dual_slick_4371() -> list[bd.Solid]:
         side_tag = "left" if y > 0 else "right"
         name = f"Slick_4371_{side_tag}"
         adaptor_label = f"{name}_pilot_adapter"
-        adapter = _axial_plate(
+        adapter = placement.axial_plate(
             adaptor_label, rear_pose(mount, (y, z)), (92.0, 92.0),
             depth, 61.0, axes, round_pad=True,
         )
         parts.append(adapter)
-        parts.extend(_placed(
+        parts.extend(placement.placed(
             exterior, stack.component, name,
             ("",),
         ))
@@ -78,11 +72,12 @@ def build_dual_slick_4371() -> list[bd.Solid]:
 @memo
 def build_bracketed_alternator() -> list[bd.Solid]:
     """Complete Prestolite ALX-8403 28 V alternator grounded to crankcase ALT_FWD / ALT_AFT pads."""
-    fit = PA30Fit()
+    # The belt runs on the starter ring support's pulley, set from the propeller flange's front face.
+    belt_x = placement.belt_x(I.X_PROP_FLANGE_FRONT)
     y, z = -137.0, -130.0
-    x = fit.belt_x - 15.0
+    x = belt_x - 15.0
     pose = rear_pose(x, (y, z), 90)
-    alt_parts = _placed(
+    alt_parts = placement.placed(
         charging_variants.build_variant("alx-8403"),
         pose,
         "C172P_28V_alternator",
@@ -111,7 +106,7 @@ def build_bracketed_alternator() -> list[bd.Solid]:
 
     # V-belt aligned to starter ring-gear pulley groove & alternator pulley
     belt_w = 10.0
-    plane = bd.Plane((fit.belt_x - belt_w / 2.0, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    plane = bd.Plane((belt_x - belt_w / 2.0, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     with bd.BuildSketch(plane) as outer:
         bd.Circle(94.0)
         with bd.Locations((y, z)):
@@ -213,10 +208,10 @@ def _alternator_adjusting_link(frame: bd.Vector) -> list[bd.Solid]:
 @memo
 def build_o320_starter_motor() -> list[bd.Solid]:
     """Photo-derived 9-solid Electro MZ-6222 starter registered onto crankcase STARTER_PAD."""
-    from engines.lycoming_io320_b1a.assemblies.installation_datums import starter_sole_pose
     from accessories.electro_mz_6222 import geometry as mz_6222
+    from engines.lycoming_io320_b1a.interfaces import MZ6222_SOLE_CENTER  # the starter's own sole, not the engine's
 
-    pose = starter_sole_pose()
+    pose = placement.starter_sole_pose(I, MZ6222_SOLE_CENTER)
     starter = mz_6222.build_starter()
     return [part.moved(pose) for part in starter.children]
 
@@ -227,7 +222,6 @@ def _filter(part_number: str) -> list[bd.Solid]:
     The plate's neck sits on the round pressure-screen land as on the IO-320 study; the 77852 adapter, its bypass
     valve and the Champion canister bolt to the plate's lower end (PC-O-320-D2J Fig. 19).
     """
-    from engines.lycoming_io320_b1a.assemblies.installation_datums import rear_pose
     from engines.lycoming_io320_b1a.spec import S as IO_S
 
     drop = OIL_FILTER["canister_drop"].value
@@ -246,14 +240,14 @@ def _filter(part_number: str) -> list[bd.Solid]:
                    "oil_filter_housing_transition", Palette.MACHINED_ALUMINUM)
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",
                 "53E22144_", "76510_", "canister_wrench")
-    return [plate, *_placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
+    return [plate, *placement.placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
                             rear_pose(x - depth - 6.95, (y + shift, z - drop)), "engine_oil_filter", exterior)]
 
 
 @memo
 def build_o320_oil_filter_and_breather() -> list[bd.Solid]:
     """77852 spin-on oil filter adapter/canister (Fig. 16, 19) and rear crankcase breather elbow."""
-    return [*_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"]), *list(_breather())]
+    return [*_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"]), *placement.breather(I.X_ACCESSORY_BACK)]
 
 
 def induction_pipe_path(n: int) -> bd.Edge:
@@ -262,7 +256,7 @@ def induction_pipe_path(n: int) -> bd.Edge:
     station = I.CYLINDERS[n]
     side = station.bank_sign
     outlet = oil_sump_lw10828.induction_outlet((n - 1) // 2, side)
-    target, outward = _connector(station, cylinder_assembly.intake_connector())
+    target, outward = placement.connector(station, cylinder_assembly.intake_connector())
     start = outlet + bd.Vector(0.0, side * 10.0, 0.0)
     end = target + outward * 0.5
     return bd.Edge.make_bezier(
@@ -289,7 +283,7 @@ def build_intake_runners_and_hardware() -> list[bd.Solid]:
         side = station.bank_sign
         pose = cylinder_assembly.cylinder_mount_pose(station)
         outlet = oil_sump_lw10828.induction_outlet((n - 1) // 2, side)
-        target, outward = _connector(station, (ic_pt, ic_n))
+        target, outward = placement.connector(station, (ic_pt, ic_n))
 
         # 69603 rubber coupling hose (1-3/4 ID x 2-3/16 OD) + 2x tight LW-15592-8-28 worm clamps
         hose_a = outlet - bd.Vector(0.0, side * 14.0, 0.0)
@@ -356,7 +350,7 @@ def drain_tube_ends(n: int):
     """
     from engines.lycoming_o320_d2j.drain_routes import SUMP_NIPPLES
 
-    head_tip, head_out = _connector(I.CYLINDERS[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
+    head_tip, head_out = placement.connector(I.CYLINDERS[n], cylinder_assembly.drain_connector(ROCKER_LAYOUT))
     face, axis = (bd.Vector(*v) for v in SUMP_NIPPLES[n])
     return head_tip - head_out * 4.0, head_out, face + axis * DRAIN_HOSE_INSERT, axis
 
@@ -446,7 +440,7 @@ def harness_plug_elbows_d2j() -> list[bd.Solid]:
     """Rigid 90 degree terminal elbows on the four lower plugs; the lead arrives level along `elbow_axis`."""
     elbows = []
     for number, station in I.CYLINDERS.items():
-        target, approach = _connector(station, cylinder_assembly.spark_connector(-1))
+        target, approach = placement.connector(station, cylinder_assembly.spark_connector(-1))
         end = target + approach * 0.18
         corner = end + approach * HR.ELBOW_DROP
         level = -bd.Vector(*HR.elbow_axis(number))
@@ -576,7 +570,7 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
     # 3. 5/8"-24 hex coupling B-nuts bridging every upper & lower harness boot onto the REM38E barrel
     for n, station in I.CYLINDERS.items():
         for side in (-1, 1):
-            term, axis = _connector(station, cylinder_assembly.spark_connector(side))
+            term, axis = placement.connector(station, cylinder_assembly.spark_connector(side))
             bnut_cyl = C.cyl_along(term - axis * 12.0, term + axis * 4.0, 19.0)
             bnut_hex = bd.extrude(
                 bd.Plane(origin=term - axis * 8.0, z_dir=axis) * bd.RegularPolygon(11.2, 6),

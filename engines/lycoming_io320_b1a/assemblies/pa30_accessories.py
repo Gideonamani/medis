@@ -7,7 +7,6 @@ from math import cos, radians, sin, sqrt
 import build123d as bd
 from cad import model
 from cad.build123d import memo
-from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 
 from core import castings as C
 from core.materials import Palette
@@ -15,61 +14,22 @@ from accessories.slick_4373 import geometry as slick_4373
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit, rear_pose as _rear
+from families.lycoming_parallel_valve import placement
 from engines.lycoming_io320_b1a.subassemblies import (
-    charging_variants, cylinder_assembly, fuel_distribution, governor_vacuum_pump, lw_15473,
+    charging_variants, fuel_distribution, governor_vacuum_pump, lw_15473,
     oil_filter_bypass, rsa_5ad1, starter_ring_gear,
 )
 
 
-def _part(shape, label, color=Palette.MACHINED_ALUMINUM, many=False):
-    solids = shape.solids()
-    if many and len(solids) > 1:
-        part = bd.Compound(list(solids))  # printed lettering: one leaf of several solids
-    elif len(solids) != 1:
-        raise ValueError(f"{label} must be one solid, got {len(solids)}")
-    else:
-        part = solids[0]
-    part.label = label
-    part.color = color if isinstance(color, bd.Color) else bd.Color(color)
-    return part
-
-
-def _leaf_parts(shape):
-    if shape.children:
-        for child in shape.children:
-            yield from _leaf_parts(child)
-    else:
-        yield shape
-
-
-def _placed(model, pose, name, prefixes):
-    leaves = []
-    for item in _leaf_parts(model):
-        if item.label.startswith(prefixes):
-            # Bake placement into the B-Rep so repeated variants retain distinct
-            # occurrence names when the STEP exporter indexes their geometry.
-            occurrence = BRepBuilderAPI_Transform(item.wrapped, pose.wrapped.Transformation(), True)
-            placed = bd.Shape.cast(occurrence.Shape())
-            leaves.append(_part(placed, f"{name}_{item.label}", item.color or Palette.MACHINED_ALUMINUM, many=True))
-    if not leaves:
-        raise ValueError(f"Missing exterior geometry for {name}")
-    return leaves
+# Moved to families.lycoming_parallel_valve.placement (#330, slice 4); the old names stay for this module's callers.
+_part = placement.part
+_leaf_parts = placement.leaf_parts
+_placed = placement.placed
+_axial_plate = placement.axial_plate
 
 
 def _box(xlow, ylow, zlow, length, width, height):
     return bd.Solid.make_box(length, width, height, bd.Plane((xlow, ylow, zlow)))
-
-
-def _axial_plate(name, pose, size, depth, opening, bolts, round_pad=False):
-    """Draft flange with an open register and the traced clearance axes."""
-    if round_pad:
-        face = bd.Circle(size[0] / 2)
-    else:
-        face = bd.RectangleRounded(*size, min(size) * .15)
-    plate = bd.extrude(face, amount=depth)
-    holes = [C.cyl_along((0, 0, -1), (0, 0, depth + 1), opening)]
-    holes.extend(C.cyl_along((u, v, -1), (u, v, depth + 1), dia) for u, v, dia in bolts)
-    return _part(plate.cut(*holes).moved(pose), name, Palette.CAST_ALUMINUM)
 
 
 def _square_axes(u, v, diameter):
@@ -195,34 +155,11 @@ def _divider():
 
 
 def _ring_on_crank(fit, crank_deg: float = 0.0, bushings=None):
-    """74414 support + 72566 ring gear bolted to the crank flange, turned with the crank.
-
-    The support is clamped between the crank flange and the propeller spacer and its
-    bores sit over the drive bushings, so it turns with the crankshaft. Pass the same
-    ``crank_deg`` given to ``build_crankshaft`` (rotation ``CRANK_ROTATION_SIGN *
-    crank_deg`` about +X) and the engine's ``PROP_FLANGE_BUSHINGS`` so the bores line
-    up with the bushings at every pose.
-    """
-    model = starter_ring_gear.build_ring()
-    # Remove the archived draft hub hole pattern and recut the installed support
-    # with a clean hub land on the engine's indexed Type 2 prop flange stations.
-    support, hub, ring = list(_leaf_parts(model))
-    blank = C.cyl_along((0, 0, 48), (0, 0, 69.6), 152.0)
-    support = support.fuse(blank, hub)
-    # The short aft lip clears the current split-spine envelope at every index.
-    aft_lip = C.cyl_along((0, 0, -26), (0, 0, -18.2), 196)
-    bores = [aft_lip, C.cyl_along((0, 0, 45), (0, 0, 72), 62.0),
-             C.cyl_along((0, 0, -26), (0, 0, 48), S.prop_flange_od + .6)]
-    for bushing in (I.PROP_FLANGE_BUSHINGS if bushings is None else bushings):
-        angle = radians(bushing.clock_cw_from_pin1_deg)
-        radius = S.prop_flange_bcd / 2
-        u, v = -radius * sin(angle), -radius * cos(angle)
-        bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
-    installed = bd.Rot(X=I.CRANK_ROTATION_SIGN * crank_deg) * bd.Pos(X=fit.ring_origin_x) * bd.Rot(Y=90)
-    return [
-        _part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),
-        _part(ring.moved(installed), "72566_149_tooth_visual_ring", Palette.GEAR_STEEL),
-    ]
+    """74414 support + 72566 ring gear on the IO-320-B1A's crank flange (`placement.ring_on_crank`)."""
+    return placement.ring_on_crank(
+        fit.prop_face_x, crank_deg, I.PROP_FLANGE_BUSHINGS if bushings is None else bushings,
+        prop_flange_od=S.prop_flange_od, prop_flange_bcd=S.prop_flange_bcd, rotation_sign=I.CRANK_ROTATION_SIGN,
+    )
 
 
 def _starter(fit):
@@ -286,38 +223,11 @@ def _generator(fit):
 
 
 def _spark_plugs():
-    parts = []
-    for number, station in I.CYLINDERS.items():
-        for side in (-1, 1):
-            terminal, axis = cylinder_assembly.spark_connector(side)
-            mouth = terminal - axis * S.spark_terminal_reach
-            tag = f"REM38E_cyl_{number}_{'upper' if side > 0 else 'lower'}"
-            # Use the modeled insert bore for the thread envelope. The outer
-            # shield and terminal dimensions still represent package geometry.
-            shell = C.cyl_along(mouth - axis * 9, mouth + axis * 2, 15.0)
-            wrench = bd.extrude(bd.Plane(mouth + axis * .1, z_dir=axis) * bd.RegularPolygon(11, 6), amount=8)
-            shield = C.cyl_along(mouth + axis * 7.8, mouth + axis * 36, 17.0)
-            contact = C.cyl_along(mouth + axis * 36, terminal, 6.0)
-            for part, suffix, color in (
-                (shell.fuse(wrench, shield), "shell", Palette.MACHINED_STEEL),
-                (contact, "terminal", Palette.BRASS_FITTING),
-            ):
-                part = part.moved(cylinder_assembly.cylinder_mount_pose(station))
-                parts.append(_part(part, f"{tag}_{suffix}", color))
-    return parts
+    return placement.spark_plugs(I.CYLINDERS, S.spark_terminal_reach)
 
 
 def _breather():
-    x = I.X_ACCESSORY_BACK - 9.08
-    origin = bd.Vector(x, 35, 140)
-    path = bd.Spline(origin, origin + bd.Vector(-18, 0, 0),
-                     origin + bd.Vector(-28, 8, 9), origin + bd.Vector(-31, 21, 18),
-                     tangents=[(-1, 0, 0), (0, 1, .6)])
-    section = bd.Plane(origin, z_dir=path % 0) * (bd.Circle(7.5) - bd.Circle(5.5))
-    elbow = bd.sweep(section, path=path)
-    hex_face = bd.Plane(origin, z_dir=(-1, 0, 0)) * (bd.RegularPolygon(12, 6) - bd.Circle(5.5))
-    root = bd.extrude(hex_face, amount=6)
-    return [_part(elbow.fuse(root), "breather_draft_elbow", Palette.STAINLESS_TUBE)]
+    return placement.breather(I.X_ACCESSORY_BACK)
 
 
 @memo

@@ -69,7 +69,7 @@ def rocker_clip(tag: str):
     inner side, above the cover inside the side baffle, where the upper lead runs; the cover itself sits outboard
     of the baffle through the baffle's cutout, so a loop on the outer side would cut the baffle sheet.
     """
-    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+    from families.lycoming_parallel_valve.placement import connector as _connector
     from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
     from engines.lycoming_o320_d2j import interfaces as I
     import build123d as bd
