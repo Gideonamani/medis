@@ -9,6 +9,7 @@ on:
     - cron: '23 5 * * 1'
 permissions:
   contents: read
+  checks: read  # the scope job reads `verify` on the commit before a push to main
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -16,13 +17,18 @@ jobs:
   # On a pull request only the CAD shards the change can reach run (scripts/ci_checks.py --plan: the static import
   # closure of each check, stdlib only). Files no check reads (Markdown, docs/, the register, Drive manifests ...) run no
   # CAD at all; the lock file, workflows, tools/ and data-only folders run everything. The unaffected checks are recorded
-  # as `unaffected` so `verify` still sees every check once. Pushes to main, manual runs and the schedule run everything.
+  # as `unaffected` so `verify` still sees every check once.
+  # A push to main is scoped the same way against the commit main was at before the push, but only when CI's `verify`
+  # passed on that commit: an unaffected check then passed there on byte-identical inputs (issue #328). If that commit
+  # has no passing `verify` (still running, failed, or a force push), the push runs everything. Manual runs and the
+  # weekly schedule always run everything.
   scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       cad: ${{ steps.plan.outputs.cad }}
       shards: ${{ steps.plan.outputs.shards }}
+      scoped: ${{ steps.plan.outputs.scoped }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,12 +38,31 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           changed=()
           if [ "$EVENT" = "pull_request" ]; then
             git diff --name-only "$BASE...$HEAD" | tee changed.txt
             changed=(--changed changed.txt)
+          elif [ "$EVENT" = "push" ]; then
+            # Scope a push to main only against a commit whose CI passed in full (issue #328).
+            verdict=none
+            if [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$BEFORE" != 0000000000000000000000000000000000000000 ]] \
+               && git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+               && git merge-base --is-ancestor "$BEFORE" "$GITHUB_SHA"; then
+              verdict=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BEFORE/check-runs?check_name=verify" \
+                        --jq '(.check_runs | max_by(.id) | .conclusion) // "none"' || echo none)
+            fi
+            echo "CI verify on the commit before this push (${BEFORE::7}): $verdict"
+            if [ "$verdict" = "success" ]; then
+              git diff --name-only "$BEFORE" "$GITHUB_SHA" | tee changed.txt
+              changed=(--changed changed.txt)
+            else
+              echo "No passing verify to build on: running every check."
+            fi
           fi
+          echo "scoped=$([ ${#changed[@]} -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           plan=$(python3 scripts/ci_checks.py "${changed[@]}" --plan --out build/ci-scope)
           echo "$plan"
           echo "cad=$(echo "$plan" | python3 -c 'import json,sys; print(str(json.load(sys.stdin)["cad"]).lower())')" >> "$GITHUB_OUTPUT"
@@ -48,7 +73,7 @@ jobs:
           path: build/ci-scope/ci-results.json
           retention-days: 14
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request'
+        if: steps.plan.outputs.scoped == 'true'
         with:
           name: changed-files
           path: changed.txt
@@ -145,7 +170,7 @@ jobs:
           restore-keys: |
             cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-
       - uses: actions/download-artifact@v4
-        if: github.event_name == 'pull_request'
+        if: needs.scope.outputs.scoped == 'true'
         with:
           name: changed-files
       - name: Checks and builds

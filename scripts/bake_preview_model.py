@@ -181,6 +181,13 @@ def registry_motion(assessment: dict, motion: dict) -> tuple[list[dict], dict]:
     return animations, completeness
 
 
+def export_raw_glb(compound, raw: Path, linear: float, angular: float) -> None:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from web_finishes import export_raw_glb as export
+
+    export(compound, raw, linear, angular)
+
+
 def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
     import build123d as bd
 
@@ -191,7 +198,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     raw = out / f"{name}.raw.glb"
     parts = _engine_parts_cached(engine_cache)
     compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
-    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
     contract = out / f"{name}-contract.json"
@@ -245,7 +252,7 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
         for gname, fn, gargs in standalone_groups(include_crankcase_hardware=False):
             parts.extend(cached_list(f"io320_standalone_{gname}", fn, *gargs))
     compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
-    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_io320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
     contract = out / f"{name}-contract.json"
@@ -263,7 +270,7 @@ def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> 
     with run_memo():
         items = pa30_installation_parts(apply_livery=True, include_engine=True, use_engine_cache=True)
     compound = bd.Compound(label="PA30_30_1231_Left_IO320_B1A_Installation", children=[i.solid for i in items])
-    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.45, angular_deflection=0.35)
+    export_raw_glb(compound, raw, 0.45, 0.35)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(items)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_pa30_installation_story.py", "--source", str(raw), "--out", str(out), "--name", name])
     return out / f"{name}.glb", out / f"{name}-contract.json"

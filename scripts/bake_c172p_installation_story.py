@@ -911,7 +911,10 @@ def build_source(out: Path, name: str, engine_cache: Path | None = None) -> Path
     (out / f"{name}.layers.json").write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8")
     raw = out / f"{name}.raw.glb"
     compound = bd.Compound(label="Cessna_172P_17274010_Installation", children=[lp.solid for lp in lps])
-    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from web_finishes import export_raw_glb
+
+    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(lps)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     return raw
 

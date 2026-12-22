@@ -1,0 +1,164 @@
+"""Export a build123d compound to GLB with every part's `core.materials` finish on its own node (issue #329).
+
+`build123d.export_gltf` writes each part's colour, then, when parts carry a physically based material, hands the file
+to `threejs_materials.inject_materials`. That step has two problems for MEDIS models:
+
+* it renumbers the materials of the parts that have a finish but leaves the other parts' primitives pointing at the old
+  numbers, so in a model that mixes both (every engine does) unfinished parts show a finished part's material;
+* it rescales every face's UVs in Python, which took more than 15 minutes for the O-320-D2J's 615 parts. No MEDIS finish
+  has a texture, so that work is never used.
+
+`export_raw_glb` exports with the finishes taken off, so the file holds each part's own colour, then `apply_finishes`
+sets each finished node's primitives to one material per finish and colour: the node's own base colour, the finish's
+metallic and roughness factors and, where the finish has one, its clearcoat. Nodes without a finish keep the material
+the exporter gave them. The result is the same whether a part was built just now or reloaded from a geometry cache,
+because the caches keep the finish (`scripts/geometry_cache.py`).
+
+`apply_finishes` and the GLB helpers are standard library only, so their tests run in the fast checks.
+"""
+
+from __future__ import annotations
+
+import json
+import struct
+from pathlib import Path
+
+GLB_MAGIC = 0x46546C67
+JSON_CHUNK = 0x4E4F534A
+BIN_CHUNK = 0x004E4942
+CLEARCOAT = "KHR_materials_clearcoat"
+
+
+def read_glb(path: Path) -> tuple[dict, bytes]:
+    data = Path(path).read_bytes()
+    magic, version, _length = struct.unpack_from("<III", data, 0)
+    if magic != GLB_MAGIC or version != 2:
+        raise ValueError(f"{path}: not a glTF 2.0 binary")
+    offset, doc, blob = 12, None, b""
+    while offset < len(data):
+        size, kind = struct.unpack_from("<II", data, offset)
+        chunk = data[offset + 8: offset + 8 + size]
+        if kind == JSON_CHUNK:
+            doc = json.loads(chunk)
+        elif kind == BIN_CHUNK:
+            blob = chunk
+        offset += 8 + size
+    if doc is None:
+        raise ValueError(f"{path}: no JSON chunk")
+    return doc, blob
+
+
+def write_glb(path: Path, doc: dict, blob: bytes) -> None:
+    text = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    blob = blob + b"\x00" * (-len(blob) % 4)
+    chunks = struct.pack("<II", len(text), JSON_CHUNK) + text
+    if blob:
+        chunks += struct.pack("<II", len(blob), BIN_CHUNK) + blob
+    Path(path).write_bytes(struct.pack("<III", GLB_MAGIC, 2, 12 + len(chunks)) + chunks)
+
+
+def finish_values(name: str) -> dict:
+    """The glTF values of a `core.materials` finish: metallic, roughness and optional clearcoat. Needs no CAD runtime."""
+    from core.materials import _FINISH_SPECS
+
+    _hex, _kind, spec = _FINISH_SPECS[name]
+    values = {"label": spec["label"], "metallic": float(spec.get("metalness", 1.0)),
+              "roughness": float(spec.get("roughness", 1.0))}
+    if spec.get("clearcoat"):
+        values["clearcoat"] = float(spec["clearcoat"])
+        values["clearcoat_roughness"] = float(spec.get("clearcoat_roughness", 0.0))
+    return values
+
+
+def apply_finishes(doc: dict, finishes: dict[int, str], labels: dict[int, str] | None = None) -> int:
+    """Give each node in `finishes` (glTF node index -> finish name) its finish; returns the number of nodes set.
+
+    `labels` (node index -> the part's label) are checked against the node names, so a node order that does not match
+    the part order fails loudly instead of painting the wrong part.
+    """
+    materials = doc.setdefault("materials", [])
+    nodes, meshes = doc.get("nodes", []), doc.get("meshes", [])
+    users: dict[int, int] = {}
+    for node in nodes:
+        if "mesh" in node:
+            users[node["mesh"]] = users.get(node["mesh"], 0) + 1
+    made: dict[str, int] = {}
+    count = 0
+    for index in sorted(finishes):
+        node = nodes[index]
+        if labels is not None and labels.get(index) and node.get("name") != labels[index]:
+            raise ValueError(f"glTF node {index} is {node.get('name')!r}, expected part {labels[index]!r}")
+        if "mesh" not in node:
+            continue
+        values = finish_values(finishes[index])
+        if users[node["mesh"]] > 1:  # a mesh shared with another node gets a copy, so only this part changes
+            users[node["mesh"]] -= 1
+            meshes.append(json.loads(json.dumps(meshes[node["mesh"]])))
+            node["mesh"] = len(meshes) - 1
+            users[node["mesh"]] = 1
+        for prim in meshes[node["mesh"]]["primitives"]:
+            old = materials[prim["material"]] if prim.get("material") is not None else {}
+            pbr = old.get("pbrMetallicRoughness", {})
+            material = {"name": values["label"],
+                        "pbrMetallicRoughness": {"baseColorFactor": pbr.get("baseColorFactor", [1.0, 1.0, 1.0, 1.0]),
+                                                 "metallicFactor": values["metallic"],
+                                                 "roughnessFactor": values["roughness"]}}
+            for key in ("doubleSided", "alphaMode", "alphaCutoff"):
+                if key in old:
+                    material[key] = old[key]
+            if "clearcoat" in values:
+                material["extensions"] = {CLEARCOAT: {"clearcoatFactor": values["clearcoat"],
+                                                      "clearcoatRoughnessFactor": values["clearcoat_roughness"]}}
+            key = json.dumps(material, sort_keys=True)
+            if key not in made:
+                made[key] = len(materials)
+                materials.append(material)
+            prim["material"] = made[key]
+        count += 1
+    if any(CLEARCOAT in m.get("extensions", {}) for m in materials):
+        used = set(doc.get("extensionsUsed", []))
+        used.add(CLEARCOAT)
+        doc["extensionsUsed"] = sorted(used)
+    return count
+
+
+def export_raw_glb(compound, path: Path, linear_deflection: float, angular_deflection: float) -> int:
+    """`bd.export_gltf(..., binary=True)` with each part's finish on its own node. Returns the finished nodes."""
+    import build123d as bd
+    from anytree import PreOrderIter
+
+    from core.materials import finish_of
+
+    order = list(PreOrderIter(compound))
+    finishes = {i: name for i, node in enumerate(order) if (name := finish_of(node))}
+    saved = [(node, node.material, node.color) for node in order if getattr(node, "material", None) is not None]
+    try:
+        for node, _material, color in saved:
+            node.material = None
+            node.color = color  # assigning a material resets the colour, so keep the part's own
+        if not bd.export_gltf(compound, str(path), binary=True, linear_deflection=linear_deflection,
+                              angular_deflection=angular_deflection):
+            raise RuntimeError(f"export_gltf failed for {path}")
+    finally:
+        for node, material, color in saved:
+            node.material = material
+            node.color = color
+    doc, blob = read_glb(path)
+    nodes = doc.get("nodes", [])
+    if len(nodes) == len(order) and all(nodes[i].get("name") == order[i].label for i in finishes):
+        mapped = finishes
+    else:  # the exporter laid the nodes out differently: match each finished part by its label, which must be unique
+        by_name: dict[str, list[int]] = {}
+        for index, node in enumerate(nodes):
+            by_name.setdefault(node.get("name"), []).append(index)
+        mapped = {}
+        for i, name in finishes.items():
+            hits = by_name.get(order[i].label, [])
+            if len(hits) != 1:
+                raise ValueError(f"{path}: part {order[i].label!r} matches {len(hits)} glTF nodes, so its finish "
+                                 "cannot be placed")
+            mapped[hits[0]] = name
+    count = apply_finishes(doc, mapped, {j: nodes[j].get("name") for j in mapped})
+    write_glb(path, doc, blob)
+    return count
