@@ -24,6 +24,9 @@ Bakes three glTF animation clips into the reopened 554-solid GLB:
 Then optimizes via `tools/web-export/optimize_model.mjs` (meshopt + gzip), checks
 `releases/web-budget.json`, verifies real motion via `inspect_motion.mjs`, and writes
 the hash-bound `lycoming-o320-d2j-contract.json` + release summary.
+
+`--engine` bakes another wide-deck carburetted O-320 of the family registry from the same groups (the O-320-E2D,
+issue #330): its model id, contract name and contract text follow the engine; the motions are the same mechanism.
 """
 
 from __future__ import annotations
@@ -413,7 +416,8 @@ def _canonical_part_id(raw_name: str) -> str:
     if raw_name == "Crankshaft__crankshaft_forging_75008":
         return "crankshaft_forging_75008"
     for n in (1, 2, 3, 4):
-        if raw_name == f"PistonRod_Cyl{n}__piston_forged_14D23912":
+        # The forged piston of whichever engine is baked (14D23912 on the D2J, 14D23915 on the E2D).
+        if raw_name.startswith(f"PistonRod_Cyl{n}__piston_forged_"):
             return f"cyl-{n}-piston"
         if raw_name == f"Cylinder_{n}__intake_valve_17A23938":
             return f"cyl-{n}-intake-valve"
@@ -892,7 +896,23 @@ def _is_cylinder_valve_train(pid: str) -> bool:
     return False
 
 
-def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None, study: dict | None = None) -> dict:
+# What the contract says of each engine this script can bake: model id, the words that differ, and its sources.
+ENGINE_TEXT = {
+    "lycoming_o320_d2j": {
+        "model": "lycoming-o320-d2j", "name": "O-320-D2J", "case": "LW-18402-2 Type 1 (30°) crankcase",
+        "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit.",
+    },
+    "lycoming_o320_e2d": {
+        "model": "lycoming-o320-e2d", "name": "O-320-E2D (7.00:1 14D23915 pistons)",
+        "case": "crankcase (modelled as the D2J's LW-18402-2; the E2D's 11B20061-1SB is not modelled yet)",
+        "reference": "PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog (Oct 2011), PC-O-320-D2J for the shared parts, 60297-30 Operator's Manual & MEDIS 6-Gate Audit.",
+    },
+}
+
+
+def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None,
+                   study: dict | None = None, engine: str = "lycoming_o320_d2j") -> dict:
+    text = ENGINE_TEXT[engine]
     groups = [
         {"id": "crankcase", "label": "Crankcase and crankshaft"},
         {"id": "cylinder-1", "label": "Cylinder 1"},
@@ -939,9 +959,9 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
 
     return enrich_contract({
         "schema": "4212.animated-study/v1",
-        "model": "lycoming-o320-d2j",
+        "model": text["model"],
         "scope": (
-            f"Pure-CAD standalone Lycoming O-320-D2J reconstruction verified across all 6 MEDIS "
+            f"Pure-CAD standalone Lycoming {text['name']} reconstruction verified across all 6 MEDIS "
             f"assembly gates ({len(part_names)} solids, photo-derived 9-solid Electro MZ-6222 starter, "
             f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
             f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
@@ -952,7 +972,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
             f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
             f"reassembly played in reverse from the same clip."
         ),
-        "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit.",
+        "reference": text["reference"],
         "groups": groups,
         "parts": parts,
         "motions": [
@@ -984,7 +1004,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     {"progress": 20, "label": "Tier 1 — Plumbing & external accessories", "note": "Harness, intake runners, drainbacks, magnetos, alternator, MZ-6222 starter & MA-4SPA carb clear first."},
                     {"progress": 40, "label": "Tier 2 — Sump, accessory housing & ring gear", "note": "LW-10828 oil sump, 21A21533-05 accessory housing, oil filter & starter ring gear separate."},
                     {"progress": 60, "label": "Tier 3 — Cylinders & primary gaskets", "note": "4 finned cylinders, 8 REM38E spark plugs, LW-13353 & 73818 gaskets withdraw cleanly."},
-                    {"progress": 80, "label": "Tier 4 — Crankcase halves & valvetrain", "note": "LW-18402-2 Type 1 (30°) crankcase halves split symmetrically; camshaft & tappets lift."},
+                    {"progress": 80, "label": "Tier 4 — Crankcase halves & valvetrain", "note": f"{text['case'][0].upper()}{text['case'][1:]} halves split symmetrically; camshaft & tappets lift."},
                     {"progress": 100, "label": "Fully apart", "note": f"Tier 5: pistons & rods off crankshaft; all {len(part_names)} parts separated with uniform parent-child clearance around the stationary crankshaft."},
                 ],
             },
@@ -997,7 +1017,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                 "stages": [
                     {"progress": 0, "label": "Fully apart", "note": "Single-clip reverse playback of the Option A exploded view."},
                     {"progress": 20, "label": "Pistons & rods onto crankpins", "note": "Connecting rods and pistons seat onto the crankshaft."},
-                    {"progress": 40, "label": "Crankcase & valvetrain closed", "note": "LW-18402-2 crankcase halves and camshaft close around the core."},
+                    {"progress": 40, "label": "Crankcase & valvetrain closed", "note": f"{text['case'][0].upper()}{text['case'][1:]} halves and camshaft close around the core."},
                     {"progress": 60, "label": "Cylinders & gaskets seated", "note": "4 cylinders, LW-13353 sump gasket & 73818 accessory gasket install."},
                     {"progress": 80, "label": "Sump & accessory housing bolted", "note": "LW-10828 sump, 21A21533-05 housing & starter ring gear bolt up."},
                     {"progress": 100, "label": "Assembled", "note": "Every part returned to its verified assembled place."},
@@ -1014,6 +1034,8 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True, help="Static verified 554-solid O-320-D2J GLB")
     parser.add_argument("--out", type=Path, required=True, help="Output directory for web release artifacts")
     parser.add_argument("--name", default="lycoming-o320-d2j-operating-internals-20261202", help="Release filename stem")
+    parser.add_argument("--engine", default="lycoming_o320_d2j", choices=sorted(ENGINE_TEXT),
+                        help="Registered engine the source GLB was built from (default the O-320-D2J)")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -1049,8 +1071,8 @@ def main() -> int:
               f"channels={clip['channels']}, animated_parts={len(clip['parts'])}, "
               f"max_trans={max_tr:.1f}mm, max_rot={max_rot:.1f}°")
 
-    contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers, study=study)
-    contract_path = args.out / "lycoming-o320-d2j-contract.json"
+    contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers, study=study, engine=args.engine)
+    contract_path = args.out / f"{ENGINE_TEXT[args.engine]['model']}-contract.json"
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
 
     meta = {

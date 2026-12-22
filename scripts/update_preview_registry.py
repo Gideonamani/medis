@@ -24,6 +24,7 @@ REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from bake_accessory import ACCESSORIES, registry_entry  # noqa: E402  (standard library only at import)
+from engine_cards import FIRST_CARDS  # noqa: E402  (standard library only at import)
 
 
 def revision_of(result: dict) -> str:
@@ -49,6 +50,10 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
             "productionTarget": "4212PistonEngine / airborne-211cc",
             "defaultView": {"azimuthDeg": 45, "elevationDeg": 20, "distanceScale": 2.3},
         }
+        registry["models"].append(entry)
+    elif entry is None and result["model"] in FIRST_CARDS:
+        # An engine built from the family template gets its card on its first bake (#330).
+        entry = json.loads(json.dumps(FIRST_CARDS[result["model"]]))
         registry["models"].append(entry)
     elif entry is None and result["model"] in ACCESSORIES:
         # A standalone accessory's first bake adds its card to the Explore library (#102).
