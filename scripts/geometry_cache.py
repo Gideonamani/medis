@@ -1,7 +1,7 @@
 """Reuse built solids across check runs when nothing they were built from has changed.
 
 A check that needs geometry it does not test (the engine a propeller bolts to, say) can spend minutes rebuilding it.
-``cached_parts`` builds it once, writes each solid as BREP with its class, label and colour, and on the next run loads
+``cached_parts`` builds it once, writes each solid as BREP with its class, label, colour, finish and face paint, and on the next run loads
 it instead, provided every input is byte-for-byte the same. The inputs are what the builder can reach:
 
 * the source of the builder and of every function in its own file that it calls, and the value of every constant
@@ -37,7 +37,7 @@ import build123d as bd
 import OCP
 
 ROOT = Path(__file__).resolve().parents[1]
-FORMAT = 3
+FORMAT = 4  # 4: entries record each solid's finish and per-face paint (issue #329)
 # Builders return Solid, Part and Part subclasses (Cylinder, Box, ...). Each shape is stored as the first of these base
 # classes it is an instance of and restored as that class; the checks use only the methods these provide.
 KINDS = {"Solid": bd.Solid, "Part": bd.Part, "Compound": bd.Compound}
@@ -221,6 +221,46 @@ def _color(solid: bd.Shape) -> list[float] | None:
     return [float(v) for v in color] if color is not None else None
 
 
+def _finish(solid: bd.Shape) -> str | None:
+    """The named finish (`core.materials.style`) of a solid, stored so a reloaded solid exports the same material."""
+    try:
+        from core.materials import finish_of
+    except ImportError:  # outside the repository's own packages
+        return None
+    return finish_of(solid)
+
+
+def _face_paint(solid: bd.Shape) -> dict | None:
+    """Per-face paint (`cad.build123d.paint`): colours and named finishes keyed by face ordinal. BREP keeps the face
+    order, so the ordinals still name the same faces after a reload."""
+    try:
+        from cad.engine.kernel.memo import FACE_COLORS, FACE_MATERIALS
+        from core.materials import finish_of
+    except ImportError:
+        return None
+    colors = solid.__dict__.get(FACE_COLORS) or {}
+    materials = solid.__dict__.get(FACE_MATERIALS) or {}
+    if not colors and not materials:
+        return None
+    finishes = {}
+    for ordinal, material in materials.items():
+        name = finish_of(type("_Painted", (), {"material": material})())
+        if name is None:
+            raise TypeError(f"{solid.label}: face {ordinal} has a material that is not a core.materials finish")
+        finishes[str(ordinal)] = name
+    return {"colors": {str(k): [float(v) for v in rgba] for k, rgba in colors.items()}, "finishes": finishes}
+
+
+def _restore_face_paint(solid: bd.Shape, paint: dict) -> None:
+    from cad.engine.kernel.memo import FACE_COLORS, FACE_MATERIALS
+    from core.materials import get_finish
+
+    if paint.get("colors"):
+        solid.__dict__[FACE_COLORS] = {int(k): tuple(v) for k, v in paint["colors"].items()}
+    if paint.get("finishes"):
+        solid.__dict__[FACE_MATERIALS] = {int(k): get_finish(v) for k, v in paint["finishes"].items()}
+
+
 def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tuple, own: dict[str, str],
            files: set[str]) -> None:
     tmp = entry.with_name(entry.name + ".tmp")
@@ -233,7 +273,8 @@ def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tupl
             file = f"{group}-{k:03d}.brep"
             assert bd.export_brep(solid, tmp / file), f"could not write {file}"
             records[group].append({"file": file, "kind": _kind(solid), "label": solid.label,
-                                   "color": _color(solid), "solids": len(solid.solids()), "volume": solid.volume,
+                                   "color": _color(solid), "finish": _finish(solid), "paint": _face_paint(solid),
+                                   "solids": len(solid.solids()), "volume": solid.volume,
                                    "valid": solid.is_valid,
                                    "box": _box(solid)})
     manifest = {"fixed": _fixed_inputs(name, args), "own": own, "sources": {rel: _sha(ROOT / rel) for rel in sorted(files)},
@@ -250,8 +291,14 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
         for rec in records:
             solid = KINDS[rec["kind"]](bd.import_brep(entry / rec["file"]).wrapped)
             solid.label = rec["label"]
+            if rec.get("finish"):
+                from core.materials import get_finish
+
+                solid.material = get_finish(rec["finish"])  # resets the colour, so the stored colour goes on after it
             if rec["color"] is not None:
                 solid.color = bd.Color(*rec["color"])
+            if rec.get("paint"):
+                _restore_face_paint(solid, rec["paint"])
             # it must reload as valid as it was built (a part built invalid stays a finding of the checks, not the cache)
             ok = solid.is_valid == rec.get("valid", True) and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
             ok = ok and all(abs(a - b) <= 1e-6 for a, b in zip(_box(solid), rec["box"]))

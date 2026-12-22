@@ -11,6 +11,8 @@ Also retains `Palette` sRGB hex constants for backward compatibility.
 
 from __future__ import annotations
 
+import dataclasses
+
 from typing import Any
 
 
@@ -229,9 +231,40 @@ def get_finish(name: str):
 
     pbr_args = dict(pbr_kw)
     label = pbr_args.pop("label")
-    fm = FinishedMaterial(base_mat, pbr=PbrProperties.create(label, color=_hex, **pbr_args))
+    # No MEDIS finish carries a texture, so the UVs build123d's glTF export would rescale for one are never read.
+    # Leaving `normalize_uvs` on makes every export with finishes rescale each face's UVs in Python, which took 15+
+    # minutes for the O-320-D2J's 615 parts (issue #329); with it off the export takes seconds.
+    pbr = dataclasses.replace(PbrProperties.create(label, color=_hex, **pbr_args), normalize_uvs=False)
+    fm = FinishedMaterial(base_mat, pbr=pbr)
     _FINISH_CACHE[name] = fm
     return fm
+
+
+def finish_of(shape) -> str | None:
+    """The name of the finish `style` gave `shape`, or None when it has none of these finishes.
+
+    The geometry caches store this name so that a solid reloaded from BREP gets the same physically based material as
+    a freshly built one (issue #329).
+    """
+    material = getattr(shape, "material", None)
+    if material is None:
+        return None
+    # A memoised build can hand back a copy of the material, so match by value too, then by the finish's PBR id.
+    for name, cached in _FINISH_CACHE.items():
+        if cached is material:
+            return name
+    for name, cached in _FINISH_CACHE.items():
+        try:
+            if cached == material:
+                return name
+        except Exception:  # noqa: BLE001 - an incomparable material is simply not one of these finishes
+            pass
+    pbr_id = getattr(getattr(material, "pbr", None), "id", None)
+    if pbr_id is not None:
+        for name in _FINISH_SPECS:
+            if get_finish(name).pbr.id == pbr_id:
+                return name
+    return None
 
 
 def finish_color(name: str) -> str:
