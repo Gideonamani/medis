@@ -2,7 +2,8 @@
 from accessories.slick_4373.spec import SLICK_4373 as CASE
 
 # M3859 frame and M3902 housing, item 5 differs.
-COUPLINGS = {"4371": "M3163", "4373": "M3529"}
+# The 4370 is the plain-drive (no impulse coupling) model on the same 4300-series housing (PC-203-6 Fig. 24 item 7).
+COUPLINGS = {"4370": None, "4371": "M3163", "4373": "M3529"}
 BLOCK_X = CASE.distributor_offset
 SOCKET_Z = CASE.frame_end + CASE.cover_depth + 5
 EXIT_Z = SOCKET_Z + 12

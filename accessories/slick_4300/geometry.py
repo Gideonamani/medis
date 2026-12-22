@@ -76,8 +76,9 @@ def build_magneto(variant="4371", *, drive=True, harness=False):
     parts = list(magneto_parts())
     if drive:
         # Shared schematic drive envelope only. Internal timing parts omitted.
-        parts.extend([labeled(library.coupling(), f"impulse_drum_{coupling}", STEEL),
-                      labeled(cyl(5.5, 35, -35), "drive_shaft", STEEL),
+        if coupling:  # a plain-drive magneto (4370) has no impulse drum
+            parts.append(labeled(library.coupling(), f"impulse_drum_{coupling}", STEEL))
+        parts.extend([labeled(cyl(5.5, 35, -35), "drive_shaft", STEEL),
                       labeled(cyl(22, 2, -23) - cyl(5.5, 2, -23), "drive_face", STEEL),
                       labeled(cyl(8, 3, -3) - cyl(5.5, 3, -3), "shaft_sleeve", BRASS)])
         washer = cyl(11, 2, -25) - cyl(5.5, 2, -25)

@@ -40,6 +40,12 @@ ADAPTER_DEPTH = 12.0  # existing illustrative pilot adapter, mm
 MAGNETO_TOWER_AFT_OF_PAD = ADAPTER_DEPTH + MAG.SOCKET_Z
 
 
+def magneto_side(number, upper) -> str:
+    """`left` or `right`: the magneto whose harness plate carries this lead (see `socket_center`)."""
+    bank = I.CYLINDERS[number].bank_sign
+    return "left" if (bank if upper else -bank) > 0 else "right"
+
+
 def socket_center(number, upper):
     """World centre of the harness plate socket that carries one lead, at the tower station.
 

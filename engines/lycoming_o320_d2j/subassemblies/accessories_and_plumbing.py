@@ -44,29 +44,46 @@ CLAMP_METAL = "#9aa4ae"
 ROCKER_LAYOUT = cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX
 
 
+def magneto_plain_sides(left: str, right: str) -> tuple[str, ...]:
+    """Sides whose magneto is a plain-drive model, seated on the pad without the impulse pilot adapter."""
+    return tuple(side for side, m in (("left", left), ("right", right)) if slick.S.COUPLINGS[m] is None)
+
+
 @memo
-def build_dual_slick_4371() -> list[bd.Solid]:
-    """Dual Slick 4371 impulse-coupling magnetos on the 21A21533-05 rear pads."""
-    exterior = slick.build_magneto("4371", drive=False, harness=True)
+def build_slick_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
+    """Slick 4300-series magnetos on the 21A21533-05 rear pads, `left` (+Y) and `right` (-Y) by model number.
+
+    An impulse-coupling magneto (4371) sits on its pilot adapter (LW-12706 on the E2D, PC-203-6 Fig. 24 item 5); a
+    plain-drive one (4370) mounts on the pad itself with only its gasket, so it sits `ADAPTER_DEPTH` further forward.
+    """
     parts: list[bd.Solid] = []
-    for y, z, clock in P.magneto_mounts_yzc():
-        stack = RearStack(P.magneto_pad_x(), (y, z), P.ADAPTER_DEPTH, 90 if y > 0 else -90)
+    for (y, z, clock), model_no in zip(P.magneto_mounts_yzc(), (left, right)):
+        exterior = slick.build_magneto(model_no, drive=False, harness=True)
+        impulse = slick.S.COUPLINGS[model_no] is not None
+        stack = RearStack(P.magneto_pad_x(), (y, z), P.ADAPTER_DEPTH if impulse else 0.0, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
         r = P.MAGNETO_STUD_PCD / 2
         axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
         side_tag = "left" if y > 0 else "right"
-        name = f"Slick_4371_{side_tag}"
-        adaptor_label = f"{name}_pilot_adapter"
-        adapter = placement.axial_plate(
-            adaptor_label, rear_pose(mount, (y, z)), (92.0, 92.0),
-            depth, 61.0, axes, round_pad=True,
-        )
-        parts.append(adapter)
+        name = f"Slick_{model_no}_{side_tag}"
+        if impulse:
+            adaptor_label = f"{name}_pilot_adapter"
+            adapter = placement.axial_plate(
+                adaptor_label, rear_pose(mount, (y, z)), (92.0, 92.0),
+                depth, 61.0, axes, round_pad=True,
+            )
+            parts.append(adapter)
         parts.extend(placement.placed(
             exterior, stack.component, name,
             ("",),
         ))
     return parts
+
+
+@memo
+def build_dual_slick_4371() -> list[bd.Solid]:
+    """Dual Slick 4371 impulse-coupling magnetos on the 21A21533-05 rear pads."""
+    return build_slick_pair("4371", "4371")
 
 
 @memo
@@ -413,7 +430,7 @@ def _arc_wire(f) -> bd.Wire:
     return bd.Wire(edges)
 
 
-def harness_lead_routes():
+def harness_lead_routes(plain_sides: tuple[str, ...] = ()):
     """(cylinder, upper, wire) for the eight D2J leads, magneto socket to plug terminal or elbow corner (#70, #116).
 
     Each lead runs straight through its stations (`harness_stations.py`) and along its stored spans between them
@@ -426,11 +443,13 @@ def harness_lead_routes():
 
     out = []
     for number, upper in sorted(((n, u) for n in I.CYLINDERS for u in (True, False)), key=lambda k: (not k[1], k[0])):
-        f = HR.lead_fillet(number, upper)
+        # A lead to a plain-drive magneto (no pilot adapter) leaves its plate ADAPTER_DEPTH further forward.
+        forward = P.ADAPTER_DEPTH if P.magneto_side(number, upper) in plain_sides else 0.0
+        f = HR.lead_fillet(number, upper, forward)
         if f.feasible:
             wire = _arc_wire(f)
         else:
-            pts = HR.route_points(number, upper)
+            pts = HR.route_points(number, upper, forward)
             wire = _filleted_wire(pts, pts[1] - pts[0], pts[-1] - pts[-2], bend_r=HR.BEND_R)
         out.append((number, upper, wire))
     return out
@@ -544,7 +563,7 @@ def harness_clips() -> list[bd.Solid]:
 
 
 @memo
-def build_o320_standalone_harness() -> list[bd.Solid]:
+def build_o320_standalone_harness(plain_sides: tuple[str, ...] = ()) -> list[bd.Solid]:
     """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts and clips.
 
     Standard Lycoming wiring (60297-30 Fig. 5-1): upper leads on the magneto's own bank, lower leads crossed
@@ -553,7 +572,7 @@ def build_o320_standalone_harness() -> list[bd.Solid]:
     parts: list[bd.Solid] = []
 
     # 1. Swept ignition leads (Slick 4371 towers -> all 8 REM38E plugs)
-    for number, upper, path in harness_lead_routes():
+    for number, upper, path in harness_lead_routes(plain_sides):
         parts.append(
             sweep(
                 f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}",

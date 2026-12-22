@@ -2092,15 +2092,30 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
         hw.append(_make_pipe_plug_1102((pg_a.X, pg_a.Y, pg_a.Z), (pg_b.X, pg_b.Y, pg_b.Z), 10.65, "Plug_PropGov_Right_1102"))
 
         # --- 6. 6x Precision Tri-Metal Main Bearing Shells (2x 18A26093 Front + 4x 18D26098 Center/Rear) ---
+        # An engine whose front main takes the centre/rear 18D26098 (O-320-E2D, 60294-7 para. 7-73 NOTE) sets
+        # FRONT_MAIN_BEARING in its interfaces; the rest take the long thin-wall 18A26093 split horizontally on 2 dowels.
+        front_standard = getattr(I, "FRONT_MAIN_BEARING", "18A26093") == "18D26098"
         for side, s_tag in ((+1, "Left"), (-1, "Right")):
-            # Long Thin-Wall Front Main Bearing (X=-139.5..-21.5 clears -140.1 crank fillet & -20.5 slinger!)
-            front_dowels = (I.X_FRONT_MAIN_END + 26.87, I.X_FRONT_MAIN_END + 51.56) if side > 0 else ()
-            hw.append(_make_bearing_shell_half(
-                side=side, x_aft=-139.5, x_fwd=-21.5, od=65.00, id_=60.55,
-                groove_x0=-84.0, groove_x1=-60.0, groove_id=62.30,
-                oil_hole_x=-72.0, oil_hole_d=5.0, dowel_xs=front_dowels,
-                label=f"Bearing_{s_tag}_Front_18A26093",
-            ))
+            if front_standard:
+                # Two 18D26098 pairs fill the long front saddle, one at each end, the oil hole between (illustrative:
+                # the parts catalogue lists eight halves, no source places them).
+                for k, (x_aft, x_fwd) in enumerate(((-139.5, -99.6), (-61.4, -21.5)), 1):
+                    mid = (x_aft + x_fwd) / 2.0
+                    hw.append(_make_bearing_shell_half(
+                        side=side, x_aft=x_aft, x_fwd=x_fwd, od=68.05, id_=60.55,
+                        groove_x0=mid - 3.0, groove_x1=mid + 3.0, groove_id=62.80,
+                        oil_hole_x=mid, oil_hole_d=4.5,
+                        label=f"Bearing_{s_tag}_Front_{k}_18D26098",
+                    ))
+            else:
+                # Long Thin-Wall Front Main Bearing (X=-139.5..-21.5 clears -140.1 crank fillet & -20.5 slinger!)
+                front_dowels = (I.X_FRONT_MAIN_END + 26.87, I.X_FRONT_MAIN_END + 51.56) if side > 0 else ()
+                hw.append(_make_bearing_shell_half(
+                    side=side, x_aft=-139.5, x_fwd=-21.5, od=65.00, id_=60.55,
+                    groove_x0=-84.0, groove_x1=-60.0, groove_id=62.30,
+                    oil_hole_x=-72.0, oil_hole_d=5.0, dowel_xs=front_dowels,
+                    label=f"Bearing_{s_tag}_Front_18A26093",
+                ))
             # Thick-Wall Center Main Bearing (X=-319.5..-279.6 clears both 2.5 mm crank fillets!)
             hw.append(_make_bearing_shell_half(
                 side=side, x_aft=-319.5, x_fwd=-279.6, od=68.05, id_=60.55,

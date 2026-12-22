@@ -17,12 +17,13 @@ FIRST_CARDS: dict[str, dict] = {
         "evidenceTier": "reconstructed",
         "featured": False,
         "summary": "The 150 hp sister of the O-320-D2J, built from the same family template: the same 13B47020 "
-                   "crankshaft, case, sump and accessories, with 14D23915 low-compression (7.00:1) pistons.",
+                   "crankshaft, sump and intake, with 14D23915 low-compression (7.00:1) pistons, standard front main "
+                   "bearings, one plain magneto and an engine-driven fuel pump.",
         "engineeringScope": "Lycoming PC-203-6 (O-320-E2D, -E3D parts catalogue, Oct 2011) for what differs from the "
                             "D2J, PC-O-320-D2J for the shared parts, 60297-30. The full engine passes the MEDIS "
                             "assembly audit (615 solids, gates 1, 2, 3 and 5).",
-        "disclaimer": "Under review. The 14D23915 crown height is derived from the 7.00:1 ratio, not measured, and the "
-                      "E2D's own 11B20061-1SB crankcase (eight 18D26098 main bearing halves) is shown as the D2J's. "
+        "disclaimer": "Under review. The 14D23915 crown height is derived from the 7.00:1 ratio, not measured; the "
+                      "fuel pump's shape and the front main bearing positions are illustrative. "
                       "Not for airworthiness or maintenance certification.",
         "sourcePath": "engines/lycoming_o320_e2d/",
         "trackingIssues": [330],

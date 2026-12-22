@@ -229,9 +229,13 @@ def trunk_points(name: str) -> list:
     return span_points(s, e, d["lead_out"], d["lead_in"], d["points"])
 
 
-def lead_path(number: int, upper: bool) -> tuple[list, list[float]]:
+def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[list, list[float]]:
     """The lead's polyline as numpy points, station runs joined by the stored spans and trunks, and the bend radius
-    at each point: BEND_R, except on a trunk, where the lead's corners run concentric with the trunk's."""
+    at each point: BEND_R, except on a trunk, where the lead's corners run concentric with the trunk's.
+
+    `socket_forward` (mm) moves the lead's start that far forward (+X) along its straight tower lead-out, for a
+    magneto seated that much further forward than the stations assume (a plain-drive magneto without the pilot
+    adapter): the lead leaves the plate earlier and joins the same route where the lead-out ends."""
     import numpy as np
 
     from core.routing.harness import offset_lead, offset_radii, span_points
@@ -241,7 +245,8 @@ def lead_path(number: int, upper: bool) -> tuple[list, list[float]]:
     runs = station_runs(number, upper)
     ends = span_ends(number, upper)
     spans = route_data()["leads"][t]
-    pts, radii = [runs[0][0], runs[0][1]], [BEND_R, BEND_R]
+    start = runs[0][0] + np.asarray((socket_forward, 0.0, 0.0)) if socket_forward else runs[0][0]
+    pts, radii = [start, runs[0][1]], [BEND_R, BEND_R]
     for k, span in enumerate(spans):
         if "trunk" in span:
             oa, ob = trunk_offsets(span["trunk"], t)
@@ -263,12 +268,12 @@ def lead_path(number: int, upper: bool) -> tuple[list, list[float]]:
     return out, out_r
 
 
-def lead_polyline(number: int, upper: bool) -> list:
+def lead_polyline(number: int, upper: bool, socket_forward: float = 0.0) -> list:
     """The lead's polyline as numpy points (`lead_path` without the radii)."""
-    return lead_path(number, upper)[0]
+    return lead_path(number, upper, socket_forward)[0]
 
 
-def lead_fillet(number: int, upper: bool):
+def lead_fillet(number: int, upper: bool, socket_forward: float = 0.0):
     """The lead's centreline rounded: BEND_R, concentric with its trunk's bends on a trunk
     (`core.routing.harness.Fillet`).
 
@@ -277,7 +282,7 @@ def lead_fillet(number: int, upper: bool):
     """
     from core.routing.harness import fillet
 
-    pts, radii = lead_path(number, upper)
+    pts, radii = lead_path(number, upper, socket_forward)
     radii = list(radii)
     f = fillet(pts, radii)
     for _ in range(6):
@@ -295,11 +300,11 @@ def lead_fillet(number: int, upper: bool):
     return f
 
 
-def route_points(number: int, upper: bool):
+def route_points(number: int, upper: bool, socket_forward: float = 0.0):
     """Corner points of one lead as build123d vectors, magneto socket to plug terminal or elbow corner."""
     import build123d as bd
 
-    return [bd.Vector(*map(float, q)) for q in lead_polyline(number, upper)]
+    return [bd.Vector(*map(float, q)) for q in lead_polyline(number, upper, socket_forward)]
 
 
 def stale_stations() -> list:

@@ -20,7 +20,7 @@
       "url": "https://drive.google.com/file/d/1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X/view"
     }
   ],
-  "effectivity": "Historical Cessna 172 I to M application named in the research note. PC-203-6 lists two E2D magneto arrangements (plain 4370 with impulse 4371, or two impulse 4371) and a fuel pump or a blanking cover; the model shows two 4371s and the cover, as on the D2J. Verify the specific airframe and configuration.",
+  "effectivity": "Historical Cessna 172 I to M application named in the research note. PC-203-6 lists two E2D magneto arrangements (plain 4370 with impulse 4371, or two impulse 4371) and a fuel pump or a blanking cover; the model shows the impulse 4371 on the left (60294-7 para. 4-2), the plain 4370 on the right and the LW-15472 pump. Verify the specific airframe and configuration.",
   "stations": {
     "magneto_left": {
       "variant_id": "champion:4371",
@@ -28,7 +28,7 @@
       "placement": "unverified"
     },
     "magneto_right": {
-      "variant_id": "champion:4371",
+      "variant_id": "champion:4370",
       "release": null,
       "placement": "unverified"
     }
@@ -37,28 +37,58 @@
     {
       "part_number": "61665",
       "name": "Impulse-coupling magneto gear",
-      "quantity": 2
+      "quantity": 1
+    },
+    {
+      "part_number": "68C19622",
+      "name": "Magneto gear (plain 4370)",
+      "quantity": 1
     },
     {
       "part_number": "62224",
       "name": "Magneto adapter gasket",
-      "quantity": 2
+      "quantity": 1
     },
     {
       "part_number": "LW-12706",
       "name": "Impulse-coupling magneto adapter",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-12681",
+      "name": "Magneto gasket",
       "quantity": 2
     },
     {
-      "part_number": "03D23350",
-      "name": "Fuel pump cover (in place of the LW-15472 pump)",
+      "part_number": "60096",
+      "name": "Fuel pump gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-15472",
+      "name": "Fuel pump, dual diaphragm, low pressure",
+      "quantity": 1
+    },
+    {
+      "part_number": "STD-1882",
+      "name": "Screw, 3/8-16 x 1-9/32 socket head, drilled (fuel pump)",
+      "quantity": 2
+    },
+    {
+      "part_number": "STD-33",
+      "name": "Washer, 3/8 plain (fuel pump)",
+      "quantity": 2
+    },
+    {
+      "part_number": "61544",
+      "name": "Fuel pump plunger, long (PC-203-6 Fig. 5)",
       "quantity": 1
     }
   ],
   "pending_stations": {
-    "magnetos_alternative": "PC-203-6 Fig. 24 also lists a plain Slick 4370 with one impulse 4371 (one 61665 gear, one LW-12706 adapter). The 4370 is not in the component library yet.",
-    "fuel_pump": "PC-203-6 Fig. 17 lists the LW-15472 dual-diaphragm pump for the E2D; the model shows the 03D23350 cover, also listed for the E2D.",
-    "front_main_bearing": "PC-203-6 lists crankcase 11B20061-1SB with eight 18D26098 bearing halves; the D2J's case has a long 18A26093 front main. The model shows the D2J's case."
+    "front_main_bearing": "60294-7 para. 7-73 says the E2D's front main takes the same 18D26098 bearings as the centre and rear, and the model bores the front saddle to suit; where its two pairs sit in the long saddle is illustrative.",
+    "magnetos_alternative": "PC-203-6 Fig. 24 also lists two impulse 4371s (two 61665 gears, two LW-12706 adapters), as on the D2J.",
+    "fuel_pump_shape": "The LW-15472's shape is scaled from a photo and the 61544 plunger's diameter from its length; no drawing dimensions either."
   },
   "fit_review": {
     "model": "engines/lycoming_o320_e2d/assemblies/standalone_engine.py",

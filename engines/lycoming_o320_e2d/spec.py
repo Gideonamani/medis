@@ -6,10 +6,12 @@ starter ring, 78030-S rods, 74241 rings and LW-15472 fuel pump or 03D23350 cover
 29.05 x 32.24 in envelope. So the spec starts from the D2J's claims and changes only what the sources give differently:
 the 14D23915 7.00:1 piston (Fig. 7 item 6), the 150 hp rating and the weight.
 
-Known differences not modelled yet:
-- crankcase 11B20061-1SB with eight 18D26098 main bearing halves (Fig. 2, Fig. 3 item 5), where the D2J's front main
-  takes 18A26093 (the "O-235 front main" of SSP-110-3); the model shows the D2J's case;
-- the 14D23915's own crown shape and compression height, which no source in the set dimensions.
+The crankcase is the 11B20061-1SB with eight 18D26098 main bearing halves (Fig. 2, Fig. 3 item 5): 60294-7 para. 7-73
+says the E2D employs the same main bearings in all locations, where the D2J's front main takes the thin-wall 18A26093
+split on two dowels. So the E2D's front saddle takes the centre and rear bore; where its two bearing pairs sit is
+illustrative.
+
+Not modelled yet: the 14D23915's own crown shape and compression height, which no source in the set dimensions.
 """
 
 from __future__ import annotations
@@ -48,6 +50,12 @@ SPEC.update({
         "piston_ring_belt_height", S_B1A.piston_compression_height, ILL,
         "Assumed: the 14D23915 keeps the 14D23912's ring belt (PC-203-6 Fig. 7 lists the same 74241 compression rings "
         f"and LW-14078 pin), so only its top land is {CROWN_DROP:.2f} mm shorter (crown 5.7 mm above the top groove).",
+    ),
+    "front_main_case_bore": in_claim(
+        "front_main_case_bore", 2.6870, D,
+        "60294-7 para. 7-73 NOTE: the O-320-E2D does not use the split front main bearing and employs the same main "
+        "bearings in all locations (PC-203-6 Fig. 3: eight 18D26098 halves), so its front saddle takes the centre and "
+        "rear bore, SSP-1776-5 Ref 500 Chart G (2.6865-2.6875 in)",
     ),
     # The skirt keeps the 14D23912's reach below the pin, so only the crown end is shorter and the skirt clears the
     # crankshaft exactly as before.

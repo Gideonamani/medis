@@ -208,7 +208,7 @@ def classify_explode_group(name: str) -> str:
         return "carb"
     if low.startswith(("lw-10828", "78914", "70484", "lw-12545", "std-111", "std-551", "31c-15")):
         return "sump"
-    if low.startswith("slick_4371"):
+    if low.startswith(("slick_4371", "slick_4370")):
         return "mags"
     if low.startswith("c172p_"):
         return "alt"
@@ -820,7 +820,7 @@ def _semantic_material_name(cid: str) -> str | None:
         return "Rocker gasket · oxide red"
     if "nitrided_barrel" in low or "barrel" in low:
         return "Cylinder barrels · black nitrided steel"
-    if any(k in low for k in ("harness_", "belt", "seal", "slick_4371", "magneto", "hose", "rubber", "boot")):
+    if any(k in low for k in ("harness_", "belt", "seal", "slick_437", "magneto", "hose", "rubber", "boot")):
         return "Ignition jacket and belt · graphite"
     if any(k in low for k in ("bolt", "screw", "stud", "fastener", "_nut", "nut_", "washer", "clamp", "b_nut")):
         return "Accessory hardware · zinc-plated steel"
@@ -871,9 +871,10 @@ def _contract_group_for(name: str) -> str:
         return "sump"
     if low.startswith("acchousing__") or "breather" in low:
         return "accessory-housing"
-    if low.startswith(("slick_4371", "harness_", "support_")):
+    if low.startswith(("slick_437", "harness_", "support_")):
         return "ignition"
-    if low.startswith(("10-5217", "66224", "69603_", "lw-15592_", "d2j_induction_", "73346_")):
+    if low.startswith(("10-5217", "66224", "69603_", "lw-15592_", "d2j_induction_", "73346_", "lw-15472_", "60096_",
+                       "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
         return "fuel-induction"
     if low.startswith(("starterring__", "mz_6222", "c172p_")):
         return "starter-charging"
@@ -904,8 +905,10 @@ ENGINE_TEXT = {
     },
     "lycoming_o320_e2d": {
         "model": "lycoming-o320-e2d", "name": "O-320-E2D (7.00:1 14D23915 pistons)",
-        "case": "crankcase (modelled as the D2J's LW-18402-2; the E2D's 11B20061-1SB is not modelled yet)",
-        "reference": "PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog (Oct 2011), PC-O-320-D2J for the shared parts, 60297-30 Operator's Manual & MEDIS 6-Gate Audit.",
+        "case": "11B20061-1SB crankcase (eight 18D26098 main bearing halves, the front pairs' positions illustrative)",
+        "reference": "PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog (Oct 2011), PC-O-320-D2J for the shared parts, 60294-7 Overhaul Manual, 60297-30 Operator's Manual & MEDIS 6-Gate Audit.",
+        "ignition": "Slick 4371 (left, impulse) and 4370 (right, plain) ignition",
+        "fuel": "MA-4SPA carburetor, LW-15472 fuel pump and intake",
     },
 }
 
@@ -921,8 +924,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
         {"id": "cylinder-4", "label": "Cylinder 4"},
         {"id": "sump", "label": "Oil sump, drainbacks and filter"},
         {"id": "accessory-housing", "label": "Accessory housing and oil pump"},
-        {"id": "ignition", "label": "Dual Slick 4371 ignition"},
-        {"id": "fuel-induction", "label": "MA-4SPA carburetor and intake"},
+        {"id": "ignition", "label": text.get("ignition", "Dual Slick 4371 ignition")},
+        {"id": "fuel-induction", "label": text.get("fuel", "MA-4SPA carburetor and intake")},
         {"id": "starter-charging", "label": "Starter and ALX-8403 alternator"},
         {"id": "timing-train", "label": "Timing gears, camshaft and tappets"},
     ]

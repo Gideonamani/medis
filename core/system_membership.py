@@ -140,6 +140,8 @@ def classify_part(part: dict, model: str) -> dict:
         return result("lubrication")
     if starts("rsa_sump_transition", "servo_2524145"):
         return result("fuel_metering", "induction", note="Injection servo and adapter meter fuel in relation to intake airflow.")
+    if starts("lw-15472_fuel_pump", "60096_fuel_pump", "61544_fuel_pump", "std-33_fuel_pump", "std-1882_fuel_pump"):
+        return result("fuel_metering")  # O-320-E2D engine-driven diaphragm pump, its plunger and attaching parts
     if starts("hip_fuel_pump", "fuel_pump_", "2524232_", "divider_", "fuel_hose_", "fuel_nozzle_", "fuel_injector_", "fuel_line_"):
         return result("fuel_metering")
     if starts("induction_runner", "pa30_", "69602"):

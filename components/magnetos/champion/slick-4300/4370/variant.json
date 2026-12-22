@@ -1,0 +1,49 @@
+{
+  "id": "champion:4370",
+  "category": "magnetos",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "Slick 4300",
+  "model": "Champion Slick 4370",
+  "part_number": "4370",
+  "aliases": [
+    "66GP-0SANN"
+  ],
+  "model_status": "catalog_only",
+  "draft_model": {
+    "module": "accessories.slick_4300.geometry",
+    "entrypoint": "build_magneto",
+    "family_builder": "build_magneto",
+    "shared_with": "champion:4371",
+    "frame": "M3859",
+    "distributor_housing": "M3902",
+    "evidence": "PC-203-6 Fig. 24 item 7 (plain 4370 beside the impulse 4371 on the O-320-E2D); housing as champion:4371 (Champion L-1363J, 2021-04-20, section 11.2, sheet 2)",
+    "limitations": "Reconstructed exterior shared with the 4371, plain drive (no impulse coupling). No released fit dimensions."
+  },
+  "identity_source": {
+    "publication": "Lycoming PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog",
+    "locator": "October 2011, Figure 24 item 7, 66GP-0SANN",
+    "url": "https://drive.google.com/file/d/1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb/view"
+  },
+  "dossier": null,
+  "interfaces": {
+    "mount": {
+      "type": "mechanical",
+      "geometry": "unresolved"
+    },
+    "drive": {
+      "type": "rotational",
+      "form": "Plain drive shaft (no impulse coupling)",
+      "geometry": "unresolved"
+    },
+    "p_lead": {
+      "type": "electrical",
+      "form": "Ground terminal"
+    },
+    "high_voltage_outputs": {
+      "type": "electrical",
+      "count": 4,
+      "cylinder_mapping": null
+    }
+  }
+}
