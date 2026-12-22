@@ -210,7 +210,9 @@ def classify_explode_group(name: str) -> str:
         return "sump"
     if low.startswith(("slick_4371", "slick_4370")):
         return "mags"
-    if low.startswith(("lw-15472_", "60096_", "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
+    if low.startswith("61544_"):
+        return "acc_housing"  # the plunger lives in the housing's bore under the idler eccentric
+    if low.startswith(("lw-15472_", "60096_", "std-33_fuel_pump", "std-1882_fuel_pump")):
         return "fuel_pump"
     if low.startswith("c172p_"):
         return "alt"
