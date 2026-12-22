@@ -47,8 +47,9 @@ ARM_SECTION = (10.0, 6.0)
 
 GASKET_T = 0.8
 FLANGE_T = 9.0
-NECK = (40.0, 30.0)  # arm housing diameter, length aft of the flange
-STACK = (88.0, 46.0)  # diaphragm stack diameter, height (axis vertical, hanging under the neck)
+NECK = (40.0, 24.0)  # arm housing diameter, length aft of the flange
+STACK = (80.0, 44.0)  # diaphragm stack diameter, height (axis vertical)
+STACK_OFFSET = (52.0, -32.0)  # stack centre outboard (+Y) and below the pad centre, before the pad's turn
 SCREW = (9.525, 14.3, 9.5)  # 3/8 shank, socket head diameter and height
 
 
@@ -129,26 +130,31 @@ def build_fuel_pump(crank_deg: float = 30.0) -> list[bd.Solid]:
 
     x_flange = face - GASKET_T
     flange = _rounded_plate(x_flange - FLANGE_T, x_flange, (PAD_SIZE[0] - 4.0, PAD_SIZE[1]))
-    neck = C.cyl_x(x_flange - FLANGE_T - NECK[1], x_flange - FLANGE_T + 1.0, NECK[0], y=y, z=z)
-    stack_x = x_flange - FLANGE_T - NECK[1] + 6.0
-    stack_top = z + NECK[0] / 2 - 4.0
-    stack = bd.Pos(stack_x - STACK[0] / 2 + 12.0, y, stack_top) * bd.Cylinder(
-        STACK[0] / 2, STACK[1], align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX))
-    rings = [bd.Pos(stack_x - STACK[0] / 2 + 12.0, y, stack_top - h) * bd.Cylinder(
-        STACK[0] / 2 + 2.0, 3.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.CENTER)) for h in (14.0, 32.0)]
-    body = C.fuse_all([flange, neck, stack, *rings])
+    x_back = x_flange - FLANGE_T
+    neck = C.cyl_x(x_back - NECK[1], x_back + 1.0, NECK[0], y=y, z=z)
+    # The diaphragm stack hangs outboard of the arm housing, clear of the lower harness leads that cross behind the
+    # housing from the left magneto (`harness_routes`, routed for the D2J's covered pad).
+    cx, cy, cz = face - STACK[0] / 2 - 3.0 - 40.0 + 40.0 - 1.0, y + STACK_OFFSET[0], z + STACK_OFFSET[1]
+    cx = min(cx, x_back - NECK[1] - 8.0)  # stack wholly aft of the pad face
+    y_web0 = y + 10.0  # the web leaves the neck on its outboard side
+    web = bd.Pos((x_back - NECK[1] + cx) / 2 + 4.0, (y_web0 + cy) / 2, (z + cz + STACK[1] / 2) / 2) * bd.Box(
+        abs(cx - (x_back - NECK[1])) + 16.0, cy - y_web0, abs(cz + STACK[1] / 2 - z) + NECK[0] / 2)
+    stack = bd.Pos(cx, cy, cz) * bd.Cylinder(STACK[0] / 2, STACK[1])
+    rings = [bd.Pos(cx, cy, cz + h) * bd.Cylinder(STACK[0] / 2 + 2.0, 3.0) for h in (-8.0, 10.0)]
+    body = C.fuse_all([flange, neck, web, stack, *rings])
     for dz in PAD_SCREW_DZ:
-        body = body - C.cyl_x(x_flange - FLANGE_T - 1, x_flange + 1, SCREW[0] + 0.8, y=y, z=z + dz)
+        body = body - C.cyl_x(x_back - 1, x_flange + 1, SCREW[0] + 0.8, y=y, z=z + dz)
+        body = body - C.cyl_x(x_back - 40.0, x_back + 0.01, SCREW[1] + 6.0, y=y, z=z + dz)  # screw head access
     parts.append(styled(_on_pad(body), "LW-15472_Fuel_pump_body", Palette.MACHINED_ALUMINUM))
 
     # Inlet and outlet bosses on the stack's outboard side, 1/4 NPT (owner's research, not yet checked).
-    cx = stack_x - STACK[0] / 2 + 12.0
-    for k, (dz, label) in enumerate(((-12.0, "inlet"), (-34.0, "outlet"))):
-        a = radians(70.0 if k == 0 else 110.0)
-        p0 = bd.Vector(cx + (STACK[0] / 2 - 4) * cos(a), y + (STACK[0] / 2 - 4) * sin(a), stack_top + dz)
-        p1 = p0 + bd.Vector(cos(a), sin(a), 0) * 18.0
+    for k, (dz, label) in enumerate(((6.0, "inlet"), (-12.0, "outlet"))):
+        a = radians(60.0 if k == 0 else 120.0)
+        p0 = bd.Vector(cx + (STACK[0] / 2 - 4) * cos(a) * -1, cy + (STACK[0] / 2 - 4) * sin(a), cz + dz)
+        d = bd.Vector(-cos(a), sin(a), 0)
+        p1 = p0 + d * 18.0
         boss = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X, p1.Y, p1.Z), 17.0)
-        bore = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X + cos(a), p1.Y + sin(a), p1.Z), 9.0)
+        bore = C.cyl_along((p0.X, p0.Y, p0.Z), (p1.X + d.X, p1.Y + d.Y, p1.Z), 9.0)
         parts.append(styled(_on_pad(boss - bore), f"LW-15472_Fuel_pump_{label}_port", Palette.MACHINED_ALUMINUM))
 
     # The arm: through the pad's Ø34 bore to the plunger's head.
