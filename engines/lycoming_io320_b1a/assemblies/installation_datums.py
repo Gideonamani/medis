@@ -1,48 +1,27 @@
-"""Mount poses and adjustable dimensions for the PA-30 accessory installation."""
+"""Mount poses and adjustable dimensions for the PA-30 accessory installation.
+
+The engine-agnostic poses (`rear_pose`, `RearStack`, the starter sole and ring stations) now live in
+`families.lycoming_parallel_valve.placement` (#330, slice 4); this module applies them to the IO-320-B1A.
+"""
 from dataclasses import dataclass
-from math import radians, sin
 
 import build123d as bd
 
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-
-
-def rear_pose(x, yz, clock=0):
-    """Component +Z points aft from its mounting face. Clock is about that axis."""
-    return bd.Pos(x, *yz) * bd.Rot(Y=-90) * bd.Rot(Z=clock)
+from families.lycoming_parallel_valve import placement
+from families.lycoming_parallel_valve.placement import RearStack, rear_pose  # noqa: F401  (moved; old names kept)
 
 
 def starter_sole_pose():
     """Register the draft MZ-6222 sole to the project crankcase pad."""
-    x = sum(I.STARTER_PAD_X_RANGE) / 2
-    y = sum(I.STARTER_PAD_Y_RANGE) / 2
-    tilt = I.STARTER_PAD_TILT_DEG
-    z = I.STARTER_PAD_Z_INNER + (y - I.STARTER_PAD_Y_RANGE[0]) * sin(radians(tilt))
-    sole = bd.Vector(I.MZ6222_SOLE_CENTER)
-    return bd.Pos(x, y, z) * bd.Rot(X=tilt) * bd.Pos(-sole)
+    return placement.starter_sole_pose(I, I.MZ6222_SOLE_CENTER)
 
 
 def starter_crank_yz():
     """Crankshaft centreline in the MZ-6222 local YZ frame, from the installed sole pose (mm)."""
     _, y, z = (starter_sole_pose().inverse() * bd.Pos(0, 0, 0)).position
     return y, z
-
-
-@dataclass(frozen=True)
-class RearStack:
-    x: float
-    yz: tuple[float, float]
-    depth: float
-    clock: float = 0
-
-    @property
-    def parent(self):
-        return rear_pose(self.x, self.yz, self.clock)
-
-    @property
-    def component(self):
-        return rear_pose(self.x - self.depth, self.yz, self.clock)
 
 
 @dataclass(frozen=True)
@@ -63,15 +42,15 @@ class PA30Fit:
 
     @property
     def ring_origin_x(self):
-        return self.prop_face_x + .08 - 48.0
+        return placement.ring_origin_x(self.prop_face_x)
 
     @property
     def pinion_plane_x(self):
-        return self.ring_origin_x + 17.0
+        return placement.pinion_plane_x(self.prop_face_x)
 
     @property
     def belt_x(self):
-        return self.ring_origin_x - 13.0
+        return placement.belt_x(self.prop_face_x)
 
     @property
     def generator_center(self):

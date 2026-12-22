@@ -100,7 +100,7 @@ def rocker_clip(clip: str) -> HarnessStation:
 
 
 def _plug(number: int, upper: bool):
-    from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
+    from families.lycoming_parallel_valve.placement import connector as _connector
     from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
 
     target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))

@@ -9,6 +9,7 @@ from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
+from families.lycoming_parallel_valve import placement
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly, oil_sump_accessory
 
 
@@ -29,15 +30,9 @@ class Route:
         return shape
 
 
-def _point(pose, value):
-    return (pose * bd.Vertex(*value)).center()
-
-
-def _connector(station, local):
-    pose = cylinder_assembly.cylinder_mount_pose(station)
-    origin, axis = local
-    point = _point(pose, origin)
-    return point, (_point(pose, origin + axis) - point).normalized()
+# Moved to families.lycoming_parallel_valve.placement (#330, slice 4); the old names stay for this module's callers.
+_point = placement._point
+_connector = placement.connector
 
 
 def intake_endpoints(number):
