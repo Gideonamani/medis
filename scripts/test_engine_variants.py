@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import importlib.util
 import unittest
 from pathlib import Path
 
@@ -64,6 +65,7 @@ class EngineVariantsTest(unittest.TestCase):
         self.assertEqual(e2d.interfaces.ACCESSORY_HOUSING_OPTIONS.fuel_pump_pad, PadMode.OPEN)
         self.assertEqual(d2j.interfaces.ACCESSORY_HOUSING_OPTIONS.fuel_pump_pad, PadMode.COVERED)
 
+    @unittest.skipUnless(importlib.util.find_spec("build123d"), "build123d required (runs in the cad CI job)")
     def test_the_e2d_plunger_clears_the_idler_and_reaches_the_arm(self) -> None:
         from engines.lycoming_io320_b1a.subassemblies import camshaft as cam
         from engines.lycoming_o320_e2d.subassemblies import fuel_pump as F
