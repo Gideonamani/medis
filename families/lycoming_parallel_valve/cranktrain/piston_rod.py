@@ -421,14 +421,15 @@ def _build_split_piston_ring(
 # Variant piston and rod values (plain tuples, so `@memo` can key them by value)
 # ---------------------------------------------------------------------------
 
-# (od_skirt, od_crown, compression_height, height, pin_bore, pin_dia, pin_id, bore)
-PistonValues = tuple[float, float, float, float, float, float, float, float]
+# (od_skirt, od_crown, compression_height, height, pin_bore, pin_dia, pin_id, bore, ring_belt_height)
+PistonValues = tuple[float, float, float, float, float, float, float, float, float]
 _PISTON_FIELDS = (
     "piston_od_skirt", "piston_od_crown", "piston_compression_height", "piston_height",
     "piston_pin_bore", "piston_pin_dia", "piston_pin_id", "bore",
 )
-# The 8.5:1 piston every modelled engine fits today (IO-320-B1A and O-320-D2J).
+# The 8.5:1 piston and its oil-regulating ring (IO-320-B1A and O-320-D2J).
 B1A_PISTON_PART_NUMBER = "14D23912"
+B1A_OIL_RING_PART_NUMBER = "14H29884"
 
 
 def _pick(spec, name: str) -> float:
@@ -437,8 +438,15 @@ def _pick(spec, name: str) -> float:
 
 
 def piston_values(spec=S) -> PistonValues:
-    """Piston values of a variant (`compression_height` is the pin-centre-to-crown distance that sets the ratio)."""
-    return tuple(_pick(spec, name) for name in _PISTON_FIELDS)  # type: ignore[return-value]
+    """Piston values of a variant (`compression_height` is the pin-centre-to-crown distance that sets the ratio).
+
+    The last value places the ring belt: `piston_ring_belt_height`, the pin-centre height the three grooves are laid
+    out from. A spec that does not claim it lays them out from its own crown (as the 14D23912 does); a low-compression
+    piston that keeps the 14D23912's rings claims the 14D23912's height, so only its top land is shorter.
+    """
+    values = tuple(_pick(spec, name) for name in _PISTON_FIELDS)
+    ring_belt = float(getattr(spec, "piston_ring_belt_height", values[2]))
+    return (*values, ring_belt)  # type: ignore[return-value]
 
 
 def piston_part_number(interfaces=I) -> str:
@@ -446,17 +454,26 @@ def piston_part_number(interfaces=I) -> str:
     return str(getattr(interfaces, "PISTON_PART_NUMBER", B1A_PISTON_PART_NUMBER))
 
 
+def oil_ring_part_number(interfaces=I) -> str:
+    """The oil ring a variant fits: its interfaces' `OIL_RING_PART_NUMBER`, else the B1A's 14H29884."""
+    return str(getattr(interfaces, "OIL_RING_PART_NUMBER", B1A_OIL_RING_PART_NUMBER))
+
+
 _B1A_PISTON: PistonValues = piston_values(S)
 
 
 @memo
-def build_piston_unit(piston: PistonValues = _B1A_PISTON, part_number: str = B1A_PISTON_PART_NUMBER) -> bd.Compound:
+def build_piston_unit(
+    piston: PistonValues = _B1A_PISTON,
+    part_number: str = B1A_PISTON_PART_NUMBER,
+    oil_ring: str = B1A_OIL_RING_PART_NUMBER,
+) -> bd.Compound:
     """Build one Lycoming forged piston + 3 rings + wrist pin + plugs (default: 8.5:1 14D23912).
 
     Centered on wrist pin axis at (0, 0, 0), crown facing +Y (`piston_compression_height`).
     `piston` comes from `piston_values(spec)`; a low-compression piston is a smaller compression height.
     """
-    od_skirt, od_crown, h_comp, height, pin_bore, pin_dia, pin_id, bore = piston
+    od_skirt, od_crown, h_comp, height, pin_bore, pin_dia, pin_id, bore, h_belt = piston
     r_skirt = od_skirt / 2.0                # 64.884 mm
     r_crown = od_crown / 2.0                # 64.503 mm
     h_skirt = height - h_comp               # 39.0 mm (pin center -> skirt bottom); h_comp 43.0 mm pin -> crown
@@ -465,7 +482,7 @@ def build_piston_unit(piston: PistonValues = _B1A_PISTON, part_number: str = B1A
     r_pin_id = pin_id / 2.0                 # 7.188 mm
 
     # Ring groove Y positions relative to wrist pin (Y=0)
-    groove_ys = [h_comp - 9.0, h_comp - 16.0, h_comp - 24.0]  # 34.0, 27.0, 19.0 mm
+    groove_ys = [h_belt - 9.0, h_belt - 16.0, h_belt - 24.0]  # 34.0, 27.0, 19.0 mm
     groove_hs = [2.4, 2.4, 4.8]             # 2 compression rings + 1 wider oil control ring
     groove_depth = 5.4
 
@@ -479,9 +496,9 @@ def build_piston_unit(piston: PistonValues = _B1A_PISTON, part_number: str = B1A
                 # Crisp 1.8 mm x 45 deg chamfered crown edge
                 (r_crown, h_comp - 1.8),
                 # Ring belt (crown land -> oil ring land)
-                (r_crown, h_comp - 26.5),
+                (r_crown, h_belt - 26.5),
                 # Smooth transition to full thrust skirt OD
-                (r_skirt, h_comp - 28.5),
+                (r_skirt, h_belt - 28.5),
                 (r_skirt, -h_skirt + 1.2),
                 # Bottom skirt edge chamfer
                 (r_skirt - 1.2, -h_skirt),
@@ -643,7 +660,7 @@ def build_piston_unit(piston: PistonValues = _B1A_PISTON, part_number: str = B1A
             stagger_deg=stag,
             oil_control=(idx == 3),
         )
-        children.append(label_shape(ring_part, f"piston_ring_{idx}_{'14H29884' if idx == 3 else '74241'}", Palette.PISTON_RING))
+        children.append(label_shape(ring_part, f"piston_ring_{idx}_{oil_ring if idx == 3 else '74241'}", Palette.PISTON_RING))
 
     # --- 4. Hollow Steel Wrist Pin (Ø28.56 OD × Ø14.38 ID × 98 mm long, Fig 7 item 6) ---
     pin_len = 98.0
@@ -740,7 +757,7 @@ def build_piston_rod_at_cylinder(
     rod.label = f"cyl{cyl_number}_conrod"
 
     # Piston crown faces +Y for left bank (+1) and -Y for right bank (-1)
-    piston = build_piston_unit(piston_values(sp), piston_part_number(iface))
+    piston = build_piston_unit(piston_values(sp), piston_part_number(iface), oil_ring_part_number(iface))
     if st.bank_sign < 0:
         piston = piston.rotate(bd.Axis.X, 180.0)
     piston = piston.moved(bd.Location((st.x, wrist_y, wrist_z)))

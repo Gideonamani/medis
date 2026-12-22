@@ -1,9 +1,8 @@
 """The engines of the Lycoming parallel-valve family, and what each one is made of (issue #330, slice 1).
 
 An `EngineVariant` names an engine's evidence-tagged spec, its mating interfaces and its accessory configurations, so a
-builder or a check can be handed "the O-320-D2J" instead of importing one engine's modules by name. This slice only
-describes the engines that exist; no builder takes a variant yet (slices 2 to 5 move the shared builders into this
-family and give them a `variant` argument).
+builder or a check can be handed "the O-320-D2J" instead of importing one engine's modules by name. The cranktrain builders take a variant (slice 2), and the O-320-D2J's assembly builds any registered
+wide-deck carburetted O-320 (slice 3); the O-320-E2D is the first engine added that way.
 
 Adding an engine to the family starts here: a folder under `engines/` with `spec.py` (starting from `BASELINE`),
 `interfaces.py` and `configurations/*.json`, and one entry in `VARIANTS`. `scripts/test_engine_variants.py` fails when
@@ -84,6 +83,8 @@ VARIANTS: dict[str, EngineVariant] = {
                       "Fuel injected (RSA-5AD1), Type 2 (18 deg) dynafocal mounts; the PA-30 installation's engine."),
         EngineVariant("lycoming_o320_d2j", "O-320-D2J", "E-274",
                       "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine."),
+        EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274",
+                      "150 hp, 7.00:1 pistons; otherwise the D2J's parts. First pilot of the family template (#330)."),
     )
 }
 

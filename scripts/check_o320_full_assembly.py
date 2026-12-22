@@ -254,8 +254,11 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
 ]
 
 
-def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bool):
-    """Build the engine group by group through the geometry cache and read each part back through the mesh cache."""
+def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bool, engine_id: str = "lycoming_o320_d2j"):
+    """Build the engine group by group through the geometry cache and read each part back through the mesh cache.
+
+    `engine_id` is any wide-deck carburetted O-320 of the family registry; the D2J's assembly groups build it.
+    """
     from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
     from scripts.audit_mesh_cache import prune, reopened_meshes
     from scripts.check_memo import run_memo
@@ -264,9 +267,11 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
     t = time.monotonic()
     parts = []
     with run_memo():
-        for name, build, build_args in standalone_groups(include_crankcase_hardware=False, crank_deg=crank_deg):
+        groups = standalone_groups(engine_id=engine_id, include_crankcase_hardware=False, crank_deg=crank_deg)
+        prefix = engine_id.removeprefix("lycoming_")  # o320_d2j: the cache entries the D2J always used
+        for name, build, build_args in groups:
             tg = time.monotonic()
-            group = cached_list(f"o320_d2j_standalone__{name}", build, *build_args, as_stored=True)
+            group = cached_list(f"{prefix}_standalone__{name}", build, *build_args, as_stored=True)
             print(f"  group {name}: {len(group)} parts in {time.monotonic() - tg:.0f} s", flush=True)
             parts.extend(group)
     print(f"Built {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)
@@ -294,6 +299,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--glb", type=Path, default=None, help="Audit this reopened full O-320-D2J GLB instead of the model")
     parser.add_argument("--crank-deg", type=float, default=30.0, help="Crank angle of the model build (default 30)")
+    parser.add_argument("--engine", default="lycoming_o320_d2j",
+                        help="Registered engine to build (default lycoming_o320_d2j; e.g. lycoming_o320_e2d)")
     parser.add_argument("--write-glb", type=Path, default=None,
                         help="Also export the full GLB here (slow: every part is meshed again); needed for --zones-out")
     parser.add_argument("--prune-cache", action="store_true", help="Delete cached meshes this run did not use")
@@ -309,8 +316,10 @@ def main() -> int:
         parts = None
         print(f"Loaded {len(meshes)} meshes from {glb} in {time.monotonic() - t0:.0f} s", flush=True)
     else:
-        meshes, glb, parts = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache)
-        target = f"standalone O-320-D2J model (crank {args.crank_deg:g} deg)"
+        from families.lycoming_parallel_valve.variants import variant
+
+        meshes, glb, parts = _meshes_from_model(args.crank_deg, args.write_glb, args.prune_cache, args.engine)
+        target = f"standalone {variant(args.engine).model} model (crank {args.crank_deg:g} deg)"
     if args.zones_out is not None and glb is None:
         parser.error("--zones-out renders a GLB: pass --glb or --write-glb")
     part_names = list(meshes.keys())

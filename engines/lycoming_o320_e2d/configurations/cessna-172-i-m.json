@@ -1,0 +1,69 @@
+{
+  "engine_id": "lycoming_o320_e2d",
+  "id": "cessna-172-i-m",
+  "title": "O-320-E2D as fitted to the Cessna 172 I to M (historical example)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog (October 2011)",
+      "locator": "Figure 24 (magnetos), Figure 17 (fuel pump or cover), Figures 2-4 (crankcase, bearings, crankshaft), Figure 7 (pistons)",
+      "url": "https://drive.google.com/file/d/1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb/view"
+    },
+    {
+      "publication": "MEDIS - Lycoming 320 family (owner's research note, 21 Dec 2026)",
+      "locator": "Model matrix pages 15 and 25 (O-320-E2D row, factory build F10495)",
+      "url": "https://drive.google.com/file/d/1lFEXg23yRgWAp4HhjkhGjiscEYenbSjz/view"
+    },
+    {
+      "publication": "Lycoming 60297-30 O-320 Operator's Manual",
+      "locator": "Section 1, Table 1 (-E1J, -E2D, -E3D magnetos 4051/4050); Section 2 Detail Weights",
+      "url": "https://drive.google.com/file/d/1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X/view"
+    }
+  ],
+  "effectivity": "Historical Cessna 172 I to M application named in the research note. PC-203-6 lists two E2D magneto arrangements (plain 4370 with impulse 4371, or two impulse 4371) and a fuel pump or a blanking cover; the model shows two 4371s and the cover, as on the D2J. Verify the specific airframe and configuration.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "champion:4371",
+      "release": null,
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:4371",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "61665",
+      "name": "Impulse-coupling magneto gear",
+      "quantity": 2
+    },
+    {
+      "part_number": "62224",
+      "name": "Magneto adapter gasket",
+      "quantity": 2
+    },
+    {
+      "part_number": "LW-12706",
+      "name": "Impulse-coupling magneto adapter",
+      "quantity": 2
+    },
+    {
+      "part_number": "03D23350",
+      "name": "Fuel pump cover (in place of the LW-15472 pump)",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "magnetos_alternative": "PC-203-6 Fig. 24 also lists a plain Slick 4370 with one impulse 4371 (one 61665 gear, one LW-12706 adapter). The 4370 is not in the component library yet.",
+    "fuel_pump": "PC-203-6 Fig. 17 lists the LW-15472 dual-diaphragm pump for the E2D; the model shows the 03D23350 cover, also listed for the E2D.",
+    "front_main_bearing": "PC-203-6 lists crankcase 11B20061-1SB with eight 18D26098 bearing halves; the D2J's case has a long 18A26093 front main. The model shows the D2J's case."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_e2d/assemblies/standalone_engine.py",
+    "entrypoint": "build_standalone_o320_e2d",
+    "evidence": "engines/lycoming_o320_e2d/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}

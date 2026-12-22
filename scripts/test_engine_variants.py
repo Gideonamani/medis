@@ -36,9 +36,35 @@ class EngineVariantsTest(unittest.TestCase):
 
     def test_an_unknown_engine_or_configuration_names_what_exists(self) -> None:
         with self.assertRaisesRegex(KeyError, "lycoming_o320_d2j"):
-            variant("lycoming_o320_e2d")
+            variant("lycoming_o360_a1a")
         with self.assertRaisesRegex(KeyError, "cessna-172p-17274010"):
             variant("lycoming_o320_d2j").configuration("piper-pa28")
+
+    def test_the_e2d_is_the_d2j_with_its_own_pistons_and_rating(self) -> None:
+        d2j, e2d = variant("lycoming_o320_d2j"), variant("lycoming_o320_e2d")
+        changed = {name for name, claim in e2d.claims.items() if d2j.claims.get(name) is not claim}
+        self.assertEqual(changed, {"compression_ratio", "rated_hp", "overall_height", "engine_dry_weight_lb",
+                                   "piston_compression_height", "piston_height",
+                                   "piston_ring_belt_height"})
+        self.assertEqual(e2d.spec.compression_ratio, 7.0)
+        self.assertEqual(e2d.interfaces.CYLINDERS, d2j.interfaces.CYLINDERS)
+        self.assertEqual(e2d.interfaces.PROP_FLANGE_BUSHINGS, d2j.interfaces.PROP_FLANGE_BUSHINGS)
+
+    def test_the_e2d_crown_drop_gives_7_to_1_with_the_same_chamber(self) -> None:
+        from math import pi
+
+        from engines.lycoming_io320_b1a.spec import S as B1A
+        from engines.lycoming_o320_e2d.spec import CROWN_DROP, S as E2D
+
+        area = pi * (B1A.bore / 2.0) ** 2
+        swept = area * B1A.stroke
+        chamber_8_5 = swept / (8.5 - 1.0)
+        ratio = (swept + chamber_8_5 + area * CROWN_DROP) / (chamber_8_5 + area * CROWN_DROP)
+        self.assertAlmostEqual(ratio, 7.0, places=9)
+        self.assertAlmostEqual(B1A.piston_compression_height - E2D.piston_compression_height, CROWN_DROP)
+        # Same skirt below the pin: only the crown end is shorter.
+        self.assertAlmostEqual(B1A.piston_height - B1A.piston_compression_height,
+                               E2D.piston_height - E2D.piston_compression_height)
 
 
 if __name__ == "__main__":

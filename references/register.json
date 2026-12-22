@@ -16,7 +16,11 @@
         "id": "lycoming_o320_d2j",
         "repo_path": "engines/lycoming_o320_d2j",
         "drive_folder_id": "1tkX3lJHgQlR4xsLy-UzunJAV8iyLHZrh"
-      }
+      },
+    {
+      "id": "lycoming_o320_e2d",
+      "repo_path": "engines/lycoming_o320_e2d"
+    }
     ],
     "powerplants": [
       {
@@ -1750,6 +1754,46 @@
       "cited_by": [
         "accessories/champion_oil_filter/README.md",
         "components/oil_filters/champion/ch48000/CH48110-1/variant.json"
+      ]
+    },
+    {
+      "id": "lyc-pc-203-6",
+      "doc_no": "PC-203-6",
+      "title": "O-320-E2D, -E3D Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "October 2011",
+      "applicability": "exact (O-320-E2D and -E3D columns)",
+      "purpose": "Part numbers and quantities that tell the O-320-E2D apart from the O-320-D2J: the 14D23915 7.00:1 piston and 14H21950 oil ring, the shared 13B47020 crankshaft and flange bushings, the 11B20061-1SB crankcase with eight 18D26098 main bearing halves, and the listed magneto and fuel pump arrangements.",
+      "supports": [
+        "lycoming_o320_e2d"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/CONTENT/PARTS-CATALOG-O-320-E2D-E3D",
+        "retrieved": "2026-12-22",
+        "provenance": "Supplied by the project owner in the scaling-plan thread on 2026-12-22 (Lycoming's site is not reachable from the build environment)."
+      },
+      "file": {
+        "name": "O-320-E2D-E3D_Parts_Catalog_PC-203-6.pdf",
+        "bytes": 4041347,
+        "pages": 78,
+        "sha256": "4ebd435c9a96bc6282c8c84417f106f6f0f8a046e5d5b79bdfe1cb7cebb83f77"
+      },
+      "drive": {
+        "id": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+        "path": "MEDIS/Reference/Lycoming/O-320-E2D-E3D_Parts_Catalog_PC-203-6.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1QVkRPUy0v-d2jOs0tbBVurnzadvmuQl2",
+          "path": "Aircraft Reciprocating Engine Manuals/Lycoming_O-320/Lycoming PC-203-6 O-320-E2D and E3D Parts Catalog.pdf"
+        }
+      ],
+      "integrity_check": "2026-12-22: pdfinfo reads 78 pages; Figures 2, 3, 4, 7, 17 and 24 read for the E2D pilot (#330).",
+      "cited_by": [
+        "engines/lycoming_o320_e2d/spec.py",
+        "engines/lycoming_o320_e2d/interfaces.py",
+        "engines/lycoming_o320_e2d/configurations/cessna-172-i-m.json"
       ]
     }
   ]
