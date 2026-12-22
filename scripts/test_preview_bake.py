@@ -160,8 +160,10 @@ class ApplyBake(unittest.TestCase):
         self.assertEqual(revisions, {"rev-2026.12.16-fffffff"})
 
     def test_an_engine_from_the_family_template_gets_its_card_on_the_first_bake(self):
-        self.assertNotIn("lycoming-o320-e2d", {m["id"] for m in REGISTRY["models"]})
-        registry = upd.apply_bake(copy.deepcopy(REGISTRY), result(model="lycoming-o320-e2d"), BASE)
+        # The E2D has had its first bake since; start from the registry as it was before it.
+        without = copy.deepcopy(REGISTRY)
+        without["models"] = [m for m in without["models"] if m["id"] != "lycoming-o320-e2d"]
+        registry = upd.apply_bake(without, result(model="lycoming-o320-e2d"), BASE)
         entry = next(m for m in registry["models"] if m["id"] == "lycoming-o320-e2d")
         self.assertEqual(entry["status"], "Under Review")
         self.assertEqual(entry["sourcePath"], "engines/lycoming_o320_e2d/")

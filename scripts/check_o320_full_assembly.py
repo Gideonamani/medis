@@ -67,7 +67,7 @@ O320_BOM_RULES: list[BomRule] = [
     BomRule("sump_gasket", r"^LW-13353_Oil_sump_gasket$", 1, "LW-13353 20-bolt sump gasket"),
     BomRule("carburetor", r"^10-5217_updraft_air_body$", 1, "10-5217 MA-4SPA updraft carb"),
     BomRule("carb_gasket", r"^66224_Carburetor_gasket$", 1, "66224 carb gasket"),
-    BomRule("magnetos", r"^Slick_4371_(left|right)_distributor_housing$", 2, "Dual Slick 4371 magnetos"),
+    BomRule("magnetos", r"^Slick_437[01]_(left|right)_distributor_housing$", 2, "Dual Slick 4300-series magnetos (4371 impulse; E2D right 4370 plain)"),
     BomRule("alternator_frames", r"^C172P_28V_alternator_(drive|rear)_end_casting$", 2, "ALX-8403 front/rear castings"),
     BomRule("alternator_fan_pulley_belt", r"^C172P_(28V_alternator_external_cooling_fan|28V_alternator_v_belt_pulley_study|alternator_belt)$", 3, "Fan, pulley & V-belt"),
     BomRule("oil_filler_dipstick", r"^(56C23075_Oil_filler_tube|72059_Oil_filler_gasket|74065_Oil_gage_seal|LW-14798_Oil_level_gage)$", 4, "PC-O-320-D2J Fig. 13 oil filler/dipstick"),
@@ -257,9 +257,14 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
 def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bool, engine_id: str = "lycoming_o320_d2j"):
     """Build the engine group by group through the geometry cache and read each part back through the mesh cache.
 
-    `engine_id` is any wide-deck carburetted O-320 of the family registry; the D2J's assembly groups build it.
+    `engine_id` is any wide-deck carburetted O-320 of the family registry. An engine with its own
+    `assemblies/standalone_engine.py` (the E2D adds its fuel pump there) builds through its own groups; the D2J's
+    groups build the rest.
     """
-    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+    from importlib import import_module
+
+    from engines.lycoming_o320_d2j.assemblies import standalone_engine as d2j
+    from families.lycoming_parallel_valve.variants import variant
     from scripts.audit_mesh_cache import prune, reopened_meshes
     from scripts.check_memo import run_memo
     from scripts.geometry_cache import cached_list
@@ -267,7 +272,11 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
     t = time.monotonic()
     parts = []
     with run_memo():
-        groups = standalone_groups(engine_id=engine_id, include_crankcase_hardware=False, crank_deg=crank_deg)
+        if engine_id == d2j.D2J_ID:
+            groups = d2j.standalone_groups(engine_id=engine_id, include_crankcase_hardware=False, crank_deg=crank_deg)
+        else:
+            own = import_module(f"{variant(engine_id).package}.assemblies.standalone_engine")
+            groups = own.standalone_groups(include_crankcase_hardware=False, crank_deg=crank_deg)
         prefix = engine_id.removeprefix("lycoming_")  # o320_d2j: the cache entries the D2J always used
         for name, build, build_args in groups:
             tg = time.monotonic()

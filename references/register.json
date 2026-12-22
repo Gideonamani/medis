@@ -411,7 +411,8 @@
       "purpose": "Disassembly and reassembly order, cross-sections and lubrication and valve-train diagrams. Sets the exploded and reassembly sequences and the internal oil passages.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_e2d"
       ],
       "source": {
         "landing_url": null,
@@ -455,7 +456,9 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/18_oil_flow_fig2-3_reflection.md",
         "scripts/web_system_flows.py",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "engines/lycoming_o320_e2d/research/01_lw15472_fuel_pump.md",
+        "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py"
       ]
     },
     {
@@ -1795,7 +1798,9 @@
       "cited_by": [
         "engines/lycoming_o320_e2d/spec.py",
         "engines/lycoming_o320_e2d/interfaces.py",
-        "engines/lycoming_o320_e2d/configurations/cessna-172-i-m.json"
+        "engines/lycoming_o320_e2d/configurations/cessna-172-i-m.json",
+        "engines/lycoming_o320_e2d/research/01_lw15472_fuel_pump.md",
+        "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py"
       ]
     }
   ]

@@ -21,6 +21,8 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
 
 from __future__ import annotations
 
+from importlib import import_module
+
 import build123d as bd
 from cad import model
 
@@ -121,8 +123,10 @@ def _flat(shapes, prefix: str) -> list[bd.Shape]:
 # Each group is built by its own zero-state function, so a caller can rebuild only the groups whose sources changed
 # (`scripts/geometry_cache.py` keys each function on its own source and import closure). The labels each group makes
 # carry their own prefix, so building the groups separately gives the same labels as building them together.
-def group_crankcase(include_crankcase_hardware: bool = False) -> list[bd.Shape]:
-    return _flat([crankcase.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
+def group_crankcase(include_crankcase_hardware: bool = False, engine_id: str = D2J_ID) -> list[bd.Shape]:
+    """The engine's crankcase: the D2J's `LW-18402-2`, or the one in the engine's own `subassemblies/crankcase.py`."""
+    module = crankcase if engine_id == D2J_ID else import_module(f"{variant(engine_id).package}.subassemblies.crankcase")
+    return _flat([module.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
 
 
 def group_crankshaft(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
@@ -164,19 +168,26 @@ def group_starter_ring(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat(ring, "StarterRing")
 
 
-def group_accessory_housing() -> list[bd.Shape]:
-    return _flat(accessory_housing.accessory_housing_components(), "AccHousing")
+def group_accessory_housing(engine_id: str = D2J_ID) -> list[bd.Shape]:
+    """The 21A21533-05 housing with the engine's own pad states (`ACCESSORY_HOUSING_OPTIONS`)."""
+    options = None if engine_id == D2J_ID else variant(engine_id).interfaces.ACCESSORY_HOUSING_OPTIONS
+    return _flat(accessory_housing.accessory_housing_components(options), "AccHousing")
 
 
 def group_sump_and_carburetor() -> list[bd.Shape]:
     return [*oil_sump_lw10828.sump_components(), *carburetor_ma4spa.carburetor_components()]
 
 
-def group_accessories() -> list[bd.Shape]:
+def magnetos(engine_id: str = D2J_ID) -> tuple[str, str]:
+    """(left, right) Slick model numbers: the engine interfaces' `MAGNETOS`, else two impulse-coupled 4371s."""
+    return tuple(getattr(variant(engine_id).interfaces, "MAGNETOS", ("4371", "4371")))
+
+
+def group_accessories(engine_id: str = D2J_ID) -> list[bd.Shape]:
     """Magnetos, alternator, starter, filler, filter and breather (`accessories_and_plumbing`)."""
     A = accessories_and_plumbing
     return [
-        *A.build_dual_slick_4371(),
+        *A.build_slick_pair(*magnetos(engine_id)),
         *A.build_bracketed_alternator(),
         *A.build_o320_starter_motor(),
         *A.build_o320_oil_filler_and_dipstick(),
@@ -189,8 +200,9 @@ def group_induction_and_drains() -> list[bd.Shape]:
     return [*A.build_intake_runners_and_hardware(), *A.build_oil_drainback_tubes()]
 
 
-def group_harness() -> list[bd.Shape]:
-    return list(accessories_and_plumbing.build_o320_standalone_harness())
+def group_harness(engine_id: str = D2J_ID) -> list[bd.Shape]:
+    A = accessories_and_plumbing
+    return list(A.build_o320_standalone_harness(A.magneto_plain_sides(*magnetos(engine_id))))
 
 
 @model
@@ -219,15 +231,15 @@ def standalone_groups(
         ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg, engine_id)),
         ("spark_plugs", group_spark_plugs, ()),
         ("starter_ring", group_starter_ring, (crank_deg,)),
-        ("accessory_housing", group_accessory_housing, ()),
+        ("accessory_housing", group_accessory_housing, (engine_id,)),
     ]
     return [
-        ("crankcase", group_crankcase, (include_crankcase_hardware,)),
+        ("crankcase", group_crankcase, (include_crankcase_hardware, engine_id)),
         *(core if include_core_and_cylinders else []),
         ("sump_and_carburetor", group_sump_and_carburetor, ()),
-        ("accessories", group_accessories, ()),
+        ("accessories", group_accessories, (engine_id,)),
         ("induction_and_drains", group_induction_and_drains, ()),
-        ("harness", group_harness, ()),
+        ("harness", group_harness, (engine_id,)),
     ]
 
 

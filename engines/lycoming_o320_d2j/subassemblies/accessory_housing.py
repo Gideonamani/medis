@@ -21,13 +21,14 @@ from families.lycoming_parallel_valve.accessory_housing import build_accessory_h
 
 
 @memo
-def accessory_housing_components():
+def accessory_housing_components(options=None):
+    """`options`: the engine's `AccessoryHousingOptions` (default the D2J's: fuel pump and governor pads covered)."""
     _, sump_gasket, *_ = sump_components()
     # The casting's magneto bores sit on the pads the housing publishes, so the magnetos and everything aimed at
     # them follow the same register.
     datums = replace(I.DATUMS, magneto_mounts_yzc=P.magneto_mounts_yzc())
     return build_accessory_housing_components(
-        datums, S, options=I.ACCESSORY_HOUSING_OPTIONS, casting=make_housing_casting(sump_gasket),
+        datums, S, options=options or I.ACCESSORY_HOUSING_OPTIONS, casting=make_housing_casting(sump_gasket),
     )
 
 
