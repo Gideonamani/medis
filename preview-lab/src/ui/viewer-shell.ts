@@ -1,5 +1,12 @@
 import { showQr } from './qr-modal.ts';
-import { dockButtonMarkup, nextPingState, playButtonMarkup, presentShortcut, syncPresentDock } from './present.ts';
+import {
+  dockButtonMarkup,
+  nextPingState,
+  playButtonMarkup,
+  presentFullscreenAction,
+  presentShortcut,
+  syncPresentDock,
+} from './present.ts';
 import { operatingParts, resolveMotionParts } from '../selection/motion-parts.ts';
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
@@ -271,9 +278,13 @@ export class ViewerShell {
   private presenting = false;
   private pinging = false;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
-  /** Leaving the browser's full screen (Esc, back gesture) brings the controls back. */
+  /** Present asked the browser for full screen, so stopping Present gives it back. */
+  private presentTookFullscreen = false;
+  /** Leaving the browser's full screen (Esc, back gesture) brings the controls back and ends Present. */
   private readonly fullscreenHandler = () => {
-    if (!document.fullscreenElement) this.setImmersive(false);
+    if (document.fullscreenElement) return;
+    this.setImmersive(false);
+    if (this.presenting) this.togglePresent();
   };
   private readonly themeHandler = () => {
     this.sceneManager?.setBackgroundTheme(isDarkTheme());
@@ -1405,6 +1416,33 @@ export class ViewerShell {
     if (!this.pinging) this.sceneManager?.clearPings();
   }
 
+  /**
+   * Present takes the whole screen where the browser allows it (an iPhone does not, so it still
+   * fills the page there). This runs inside the click or key press that started Present, which
+   * the browser requires. The page, not the viewer, goes full screen so sheets and the QR card show.
+   */
+  private syncPresentFullscreen(): void {
+    const action = presentFullscreenAction(
+      this.presenting,
+      Boolean(document.fullscreenElement),
+      this.presentTookFullscreen
+    );
+    if (action === 'enter') {
+      const request = document.documentElement.requestFullscreen?.();
+      this.presentTookFullscreen = request !== undefined;
+      request?.then(
+        () => {
+          // Present was already closed by the time the browser agreed: give the screen back.
+          if (!this.presenting && document.fullscreenElement) void document.exitFullscreen();
+        },
+        () => { this.presentTookFullscreen = false; }
+      );
+    } else if (action === 'exit') {
+      void document.exitFullscreen();
+    }
+    if (!this.presenting) this.presentTookFullscreen = false;
+  }
+
   private togglePresent(): void {
     this.updatePing('present');
     const entry = this.root.querySelector<HTMLButtonElement>('.v-top [data-act="present"]')!;
@@ -1412,6 +1450,7 @@ export class ViewerShell {
     this.contextMenu.dismiss();
     this.cancelPendingTap();
     this.presenting = !this.presenting;
+    this.syncPresentFullscreen();
     this.syncChrome();
     if (this.presenting) this.root.querySelector<HTMLElement>('[data-present-dock]')!.focus();
     else if (!this.immersive) entry.focus();
