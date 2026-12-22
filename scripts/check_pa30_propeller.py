@@ -47,7 +47,7 @@ from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank
 from engines.lycoming_io320_b1a.spec import S as B1A_S
 from engines.lycoming_io320_b1a.subassemblies.crankcase import build_crankcase
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
     pa30_housing_datums as H,
     pa30_propeller as M,

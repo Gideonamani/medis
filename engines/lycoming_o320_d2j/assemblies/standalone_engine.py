@@ -28,15 +28,15 @@ from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
 from engines.lycoming_io320_b1a.assemblies.pa30_accessories import _ring_on_crank, _spark_plugs
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,
 )
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
 from engines.lycoming_o320_d2j import interfaces as I_D2J
-from engines.lycoming_o320_d2j.spec import S as S_D2J
+from families.lycoming_parallel_valve.variants import variant
 from engines.lycoming_o320_d2j.subassemblies import (
     accessories_and_plumbing,
     accessory_housing,
@@ -44,6 +44,10 @@ from engines.lycoming_o320_d2j.subassemblies import (
     crankcase,
     oil_sump_lw10828,
 )
+
+
+# The family registry entry: the cranktrain builders read the D2J spec and interfaces through it.
+D2J = variant("lycoming_o320_d2j")
 
 
 def flatten_compound_preserving_transforms(
@@ -116,7 +120,7 @@ def group_crankcase(include_crankcase_hardware: bool = False) -> list[bd.Shape]:
 
 
 def group_crankshaft(crank_deg: float = 30.0) -> list[bd.Shape]:
-    shaft = build_crankshaft(crank_deg, interfaces=I_D2J, spec=S_D2J, label="o320_d2j_crankshaft_13B47020")
+    shaft = build_crankshaft(crank_deg, variant=D2J, label="o320_d2j_crankshaft_13B47020")
     return _flat([shaft], "Crankshaft")
 
 
@@ -135,7 +139,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
     clip_screws = {f"Cylinder_{cyl}__cover_screw_{hole}_STD-1925" for cyl, hole in HR.ROCKER_CLIPS.values()}
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
-        out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg)], f"PistonRod_Cyl{n}"))
+        out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=D2J)], f"PistonRod_Cyl{n}"))
         out.extend(p for p in _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
                    if p.label not in clip_screws)
     return out

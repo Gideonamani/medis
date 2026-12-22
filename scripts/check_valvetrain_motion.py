@@ -35,7 +35,7 @@ import valvetrain_motion as VM  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA  # noqa: E402
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder  # noqa: E402
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder  # noqa: E402
 
 REST = VM.REST_CRANK_DEG
 FIRING_CRANK_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}  # firing order 1-3-2-4

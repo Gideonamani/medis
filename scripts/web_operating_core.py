@@ -8,7 +8,8 @@ import build123d as bd
 
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies import camshaft, crankshaft, cylinder_assembly as head, piston_rod
+from engines.lycoming_io320_b1a.subassemblies import camshaft, cylinder_assembly as head
+from families.lycoming_parallel_valve.cranktrain import crankshaft, piston_rod
 
 
 def world(point):

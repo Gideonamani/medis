@@ -3,9 +3,9 @@ import build123d as bd
 from cad import model
 from engines.lycoming_io320_b1a.assemblies.phase1_core import _build_core
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from engines.lycoming_io320_b1a.subassemblies.crankcase import build_crankcase_half, build_crankcase_hardware
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
 from engines.lycoming_io320_b1a.subassemblies.dynafocal_mount import build_dynafocal_mount
 
 

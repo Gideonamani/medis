@@ -23,7 +23,7 @@ from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS
 from engines.lycoming_io320_b1a.subassemblies.crankcase import build_crankcase_half
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import _involute_spur_gear_face_yz, build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.crankshaft import _involute_spur_gear_face_yz, build_crankshaft
 
 ANGLES = (0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
 

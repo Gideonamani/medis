@@ -87,7 +87,7 @@ def _faces_at_rest():
     import build123d as bd
 
     from engines.lycoming_io320_b1a.subassemblies import camshaft as CS
-    from engines.lycoming_io320_b1a.subassemblies.crankshaft import _involute_spur_gear_face_yz
+    from families.lycoming_parallel_valve.cranktrain.crankshaft import _involute_spur_gear_face_yz
 
     ph = CS.gear_phases(REST_CRANK_DEG)
     faces = {

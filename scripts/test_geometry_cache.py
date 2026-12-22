@@ -222,7 +222,7 @@ class GeometryCacheDependencyTest(unittest.TestCase):
         own, files = _dependencies(C._build_engine_front)
         self.assertIn("powerplants/geometry.py", files)
         self.assertIn("engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py", files)
-        self.assertIn("engines/lycoming_io320_b1a/subassemblies/crankshaft.py", files)
+        self.assertIn("families/lycoming_parallel_valve/cranktrain/crankshaft.py", files)
         self.assertIn("scripts/check_c172p_propeller.py::_build_engine_front", own)
         # The propeller under test is not an input of the engine it bolts to.
         self.assertNotIn("powerplants/c172p_17274010_lycoming_o320_d2j/c172p_propeller.py", files)

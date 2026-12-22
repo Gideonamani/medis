@@ -17,8 +17,8 @@ from engines.lycoming_io320_b1a.subassemblies.crankcase import (
     build_crankcase_half,
     build_crankcase_hardware,
 )
-from engines.lycoming_io320_b1a.subassemblies.crankshaft import build_crankshaft
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_rod_at_cylinder
+from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder
 
 
 def _build_core(include_right_case: bool = True, crank_deg: float = 30.0) -> bd.Compound:

@@ -19,7 +19,7 @@ from core.materials import Palette
 from core.primitives import hex_head, label_shape
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies.piston_rod import build_piston_unit
+from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_unit
 
 SYSTEM_TAG = "cylinders_valvetrain"
 EXPLODE_VECTOR = (0, 90, 0)
