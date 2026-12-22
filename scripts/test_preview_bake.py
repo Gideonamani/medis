@@ -159,6 +159,19 @@ class ApplyBake(unittest.TestCase):
         revisions = {a["revision"] for a in entry["archives"] if not a.get("driveId")}
         self.assertEqual(revisions, {"rev-2026.12.16-fffffff"})
 
+    def test_an_engine_from_the_family_template_gets_its_card_on_the_first_bake(self):
+        self.assertNotIn("lycoming-o320-e2d", {m["id"] for m in REGISTRY["models"]})
+        registry = upd.apply_bake(copy.deepcopy(REGISTRY), result(model="lycoming-o320-e2d"), BASE)
+        entry = next(m for m in registry["models"] if m["id"] == "lycoming-o320-e2d")
+        self.assertEqual(entry["status"], "Under Review")
+        self.assertEqual(entry["sourcePath"], "engines/lycoming_o320_e2d/")
+        self.assertEqual(entry["asset"]["releaseUrl"], f"{BASE}/m-0123456.glb.gz")
+        self.assertEqual(bake.view_of("lycoming-o320-e2d")["defaultView"], entry["defaultView"])
+        self.assertIn("lycoming-o320-e2d", bake.BAKE_FUNCS)
+        watched = fresh.watched_paths("lycoming-o320-e2d", entry)
+        self.assertIn("engines/lycoming_o320_e2d/", watched)
+        self.assertIn("engines/lycoming_o320_d2j/", watched)
+
     def test_an_unknown_model_is_refused(self):
         with self.assertRaises(KeyError):
             upd.apply_bake(copy.deepcopy(REGISTRY), result(model="no-such-model"), BASE)

@@ -114,6 +114,12 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
           "cad",
           timeout=2400, shard="d2j-full-assembly"),
+    # The O-320-E2D (#330): the D2J's groups with the E2D's pistons, through the same gates. Its own shard, so it runs
+    # beside the D2J's instead of after it.
+    Check("e2d-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--engine", "lycoming_o320_e2d",
+                                "--json-out", "{out}/e2d_full_assembly.json"),
+          "cad",
+          timeout=2400, shard="e2d-full-assembly"),
     Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
           "cad",
           timeout=2400, shard="io320-full-assembly"),

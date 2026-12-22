@@ -16,7 +16,8 @@ ENGINE_LAYERS = {
     "exhaust": 1, "sump": 2, "accessory-housing": 2, "timing-train": 4, "crankcase": 5,
     **{f"cylinder-{i}": 3 for i in range(1, 5)},
 }
-MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left")
+MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left",
+          "lycoming-o320-e2d")  # the E2D (#330) is the D2J's parts with its own pistons, classified as the D2J's
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
