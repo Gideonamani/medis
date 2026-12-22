@@ -220,7 +220,7 @@ def bake_e2d(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
         # Own group names, so the shared engine cache keeps the D2J's entries as well.
         parts.extend(build(*args) if engine_cache is None else bake_group(engine_cache, f"e2d_{gname}", build, *args))
     compound = bd.Compound(label="Lycoming_O-320-E2D", children=parts)
-    bd.export_gltf(compound, str(raw), binary=True, linear_deflection=0.3, angular_deflection=0.25)
+    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
          "--engine", "lycoming_o320_e2d"])
