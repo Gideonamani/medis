@@ -34,12 +34,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
-import multiprocessing
 import os
 import pickle
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -49,13 +46,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build123d as bd  # noqa: E402
 
+from core.explode_paths import Move, Plan  # noqa: E402
+from core.explode_paths import sweep as core_sweep  # noqa: E402
 from scripts import bake_c172p_installation_story as STORY  # noqa: E402
 
 DEFAULT_FOCUS = ("Firewall__", "Mount__", "Battery__")
 STEP_MM = 8.0
 TOL_MM3 = 1.0
 
-_PARTS: list[tuple[str, str, bd.Solid]] = []
 
 
 def _build_parts() -> list[tuple[str, str, bd.Solid]]:
@@ -74,59 +72,14 @@ def _plan(label: str, solid: bd.Solid) -> STORY.Part:
     return p
 
 
-def _sample_times(pa: STORY.Part, pb: STORY.Part, step_mm: float) -> list[float]:
-    ts: set[float] = set()
-    for m in pa.moves + pb.moves:
-        travel_mm = 1000.0 * math.sqrt(sum(v * v for v in m.vec_m))
-        n = max(4, math.ceil(1.5 * travel_mm / step_mm))
-        ts.update(m.t0 + (m.t1 - m.t0) * k / n for k in range(1, n + 1))
-    return sorted(ts)
-
-
-def _rel_mm(pa: STORY.Part, pb: STORY.Part, t: float) -> bd.Vector:
-    da, db = STORY.displacement(pa, t), STORY.displacement(pb, t)
-    return bd.Vector(*(1000.0 * (da[i] - db[i]) for i in range(3)))
-
-
-def _overlap(a: bd.Solid, b: bd.Solid) -> float:
-    try:
-        inter = a.intersect(b)
-    except Exception:  # noqa: BLE001 - an OCCT failure is reported as an unknown, not a pass
-        return float("nan")
-    if inter is None:
-        return 0.0
-    return sum(s.volume for s in (inter.solids() if hasattr(inter, "solids") else []))
-
-
-def _boxes_meet(lo_a, hi_a, lo_b, hi_b, pad: float = 0.0) -> bool:
-    return all(hi_a[i] + pad > lo_b[i] and hi_b[i] + pad > lo_a[i] for i in range(3))
-
-
-def _sweep_job(job: tuple[int, int, list[tuple[float, tuple[float, float, float]]]]):
-    i, j, poses = job
-    la, _, a = _PARTS[i]
-    lb, _, b = _PARTS[j]
-    base = _overlap(a, b)
-    base = 0.0 if math.isnan(base) else base
-    worst = (0.0, None)
-    tested = 0
-    for t, rel in poses:
-        tested += 1
-        v = _overlap(bd.Pos(*rel) * a, b)
-        if math.isnan(v):
-            return tested, (la, lb, round(t, 2), "intersection failed")
-        excess = v - base
-        if excess > worst[0]:
-            worst = (excess, t)
-    if worst[0] > TOL_MM3:
-        return tested, (la, lb, round(worst[1], 2), round(worst[0], 1))
-    return tested, None
-
-
-def _init_worker(cache: str) -> None:
-    global _PARTS
-    with open(cache, "rb") as fh:
-        _PARTS = pickle.load(fh)
+def _plan_for(parts, override: tuple[str, list[STORY.Move]] | None = None) -> Plan:
+    """The baker's planned exit moves as a `core.explode_paths.Plan` (millimetres)."""
+    plan = Plan(duration=STORY.EXPLODED_DURATION)
+    for label, _, solid in parts:
+        p = _plan(label, solid)
+        moves = override[1] if override and override[0] == label else p.moves
+        plan.moves[label] = [Move(tuple(1000.0 * c for c in m.vec_m), m.t0, m.t1) for m in moves]
+    return plan
 
 
 def sweep(
@@ -136,72 +89,14 @@ def sweep(
     workers: int | None = None,
     override: tuple[str, list[STORY.Move]] | None = None,
 ) -> dict:
-    """Swept-path interferences of the exploded clip for pairs touching a `focus` prefix.
-
-    `override` = (label, moves) replaces the planned exit path of that one part, to try a path
-    before writing it into the baker."""
-    global _PARTS
-    plans = [_plan(label, s) for label, _, s in parts]
-    if override:
-        for plan in plans:
-            if plan.name == override[0]:
-                plan.moves = list(override[1])
-    boxes = []
-    for _, _, s in parts:
-        bb = s.bounding_box()
-        boxes.append(((bb.min.X, bb.min.Y, bb.min.Z), (bb.max.X, bb.max.Y, bb.max.Z)))
-    focus_idx = [k for k, (label, _, _) in enumerate(parts) if label.startswith(focus)]
-    jobs = []
-    seen: set[tuple[int, int]] = set()
-    for i in focus_idx:
-        for j in range(len(parts)):
-            if i == j or (min(i, j), max(i, j)) in seen:
-                continue
-            seen.add((min(i, j), max(i, j)))
-            pa, pb = plans[i], plans[j]
-            times = _sample_times(pa, pb, step_mm)
-            poses = []
-            lo_a, hi_a = boxes[i]
-            lo_b, hi_b = boxes[j]
-            for t in times:
-                rel = _rel_mm(pa, pb, t)
-                if rel.length < 1e-6:
-                    continue
-                r = (rel.X, rel.Y, rel.Z)
-                if _boxes_meet([lo_a[k] + r[k] for k in range(3)], [hi_a[k] + r[k] for k in range(3)], lo_b, hi_b):
-                    poses.append((t, r))
-            if poses:
-                jobs.append((i, j, poses))
-    jobs.sort(key=lambda job: -len(job[2]))
-    workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
-    if workers > 1:
-        # Building the installation takes minutes, so the workers load it from a pickle instead.
-        # Colours do not pickle (OCP Quantity_ColorRGBA), so only the bare shapes go across.
-        # Spawned, not forked: forked workers deadlock in OCCT booleans.
-        with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False) as fh:
-            pickle.dump([(label, layer, bd.Solid(s.wrapped)) for label, layer, s in parts], fh)
-            cache = fh.name
-        try:
-            ctx = multiprocessing.get_context("spawn")
-            with ctx.Pool(workers, initializer=_init_worker, initargs=(cache,)) as pool:
-                results = pool.map(_sweep_job, jobs, chunksize=1)
-        finally:
-            os.unlink(cache)
-    else:
-        _PARTS = list(parts)
-        results = [_sweep_job(job) for job in jobs]
-    hits = sorted((hit for _, hit in results if hit), key=lambda h: (h[0], h[1]))
-    return {
-        "focus": list(focus),
-        "parts": len(parts),
-        "focus_parts": len(focus_idx),
-        "pairs_swept": len(jobs),
-        "exact_intersections": sum(n for n, _ in results),
-        "max_step_mm": step_mm,
-        "tolerance_mm3": TOL_MM3,
-        "workers": workers,
-        "hits": hits,
-    }
+    """Swept-path interferences of the exploded clip for pairs touching a `focus` prefix, by the common
+    checker (`core.explode_paths.sweep`). `override` = (label, moves) replaces one part's planned path, to
+    try it before writing it into the baker."""
+    report = core_sweep([(label, s) for label, _, s in parts], _plan_for(parts, override), focus, step_mm=step_mm,
+                        tol_mm3=TOL_MM3, workers=workers)
+    report["exact_intersections"] = report["exact_calls"]
+    report["workers"] = workers or os.cpu_count() or 1
+    return report
 
 
 def main() -> int:

@@ -306,23 +306,12 @@ PA30_COWLING = {
         ILL,
         "24029-00 circular nosebowl spinner opening inward lip roll depth",
     ),
-    "induction_inlet_x": mm_claim(
-        "induction_inlet_x",
-        -495.0,
-        REC,
-        f"{_AOH} & {_IPC36}: right-side induction air pickup station feeding 23883-00 airbox",
-    ),
-    "induction_inlet_width": mm_claim(
-        "induction_inlet_width",
-        105.0,
-        REC,
-        f"{_IPC36}: right-side cowling induction air intake grille opening fore-aft width",
-    ),
-    "induction_inlet_height": mm_claim(
-        "induction_inlet_height",
-        68.0,
-        REC,
-        f"{_IPC36}: right-side cowling induction air intake grille opening height",
+    "exhaust_cutout_clearance": mm_claim(
+        "exhaust_cutout_clearance",
+        5.0,
+        ILL,
+        "Clearance each side of an exhaust collector can, tailpipe or stack where it passes through the lower cowl "
+        "skin. Illustrative: the real cut-out and its heat shield are not in the sources held (issue #315)",
     ),
     "cowl_flap_hinge_x": mm_claim(
         "cowl_flap_hinge_x",
@@ -405,13 +394,13 @@ PA30_BAFFLES = {
         "rh_aft_baffle_x",
         -488.0,
         DRV,
-        f"{_PCBK} (AF23864-00 ref): aft of Cyl #3 (-450.2 mm) and 77526 oil filler (-479.1 mm), carries right-rear induction pickup",
+        f"{_PCBK} (AF23907-07 ref; Piper 753-646 Fig. 35 index -50 right rear baffle): aft of Cyl #3 (-450.2 mm) and 77526 oil filler (-479.1 mm), carries right-rear induction pickup",
     ),
     "lh_aft_baffle_x": mm_claim(
         "lh_aft_baffle_x",
         -516.0,
         DRV,
-        f"{_PCBK} (AF23866-04 ref): 8 mm aft of IO-320-B1A Cyl #4 head rear face (-508.2 mm), carries Harrison AP07AU06-03 oil cooler",
+        f"{_PCBK} (AF23977-09 ref; Piper 753-646 IPC Powerplant Installation index -52 23977-09 left rear baffle, per review of PR #314, not yet verified against the PDF here): 8 mm aft of IO-320-B1A Cyl #4 head rear face (-508.2 mm), carries Harrison AP07AU06-03 oil cooler",
     ),
     "side_baffle_y": mm_claim(
         "side_baffle_y",
@@ -442,7 +431,9 @@ PA30_OIL_COOLER = {
         2.1,
         "lb",
         D,
-        f"{_IPC36} & {_AOH}: Harrison AP07AU06-03 (8526250 / Piper 455-165) 7-row oil cooler on left rear baffle",
+        f"{_IPC36} & {_AOH}: Harrison AP07AU06-03 (8526250 / Piper 455-165) 7-row oil cooler on left rear baffle. "
+        "Piper 753-646 Fig. 35 index -3 lists it as 18622-00; the review of PR #314 gives 18622-00 = Harrison 8526250 = "
+        "McFarlane 8000075 (catalog not held here)",
     ),
     "core_width": mm_claim(
         "core_width",
@@ -470,15 +461,25 @@ PA30_OIL_COOLER = {
     ),
     "mount_center_y": mm_claim(
         "mount_center_y",
-        255.0,
+        330.0,
         DRV,
-        f"{_AOH} & {_IPC36}: external left-rear baffle (+Y) oil cooler center clearing Cyl #4 & LH cowling inner skin",
+        f"{_AOH} & {_IPC36}: external left-rear baffle (+Y) oil cooler center clearing Cyl #4 & LH cowling inner skin; "
+        "moved outboard from 255 mm to clear the Type 2 mount ring segment (y <= 226 mm) and the diagonal struts "
+        "(y <= 267 mm), found by scripts/check_static_interference.py (issue #315). The source gives the side "
+        "(left-rear baffle, external), not the offset",
     ),
     "mount_center_z": mm_claim(
         "mount_center_z",
         38.0,
         DRV,
         "External left-rear baffle oil cooler vertical center aligned with high-pressure upper cooling plenum",
+    ),
+    "port_end_inset": mm_claim(
+        "port_end_inset",
+        14.0,
+        ILL,
+        "Distance of each -8 AN port boss from its end of the core: the bosses sit at the lower ends of the two end "
+        "tanks (photographs only, no dimensions held)",
     ),
     "an8_fitting_od": in_claim(
         "an8_fitting_od",
@@ -561,6 +562,34 @@ PA30_MOUNT_FIREWALL = {
         REC,
         f"{_SM8} Fig. 8-5 (23561-00): Type 2 (18 deg) dynafocal mounting ring tube OD (7/8 in)",
     ),
+    "ring_bend_radius": mm_claim(
+        "ring_bend_radius",
+        67.0,
+        ILL,
+        "Bend radius of the welded 7/8 in ring tube between the cups (3 x OD); the 23561-00 photograph shows a straight "
+        "upper bar and a curved lower U-bend, no dimensions held",
+    ),
+    "ring_node_aft_offset": mm_claim(
+        "ring_node_aft_offset",
+        0.0,
+        REC,
+        "Aft offset of each welded-ring corner behind its conical cup, on a gusset stub (the first PA-30 model chose it "
+        "to clear the 76112 housing; no drawing dimension held)",
+    ),
+    "ring_node_outboard_offset": mm_claim(
+        "ring_node_outboard_offset",
+        10.0,
+        REC,
+        "Outboard offset of each ring weld node from its cup centre: the ring tube is mitered onto the outer wall of "
+        "the conical cup, not its centreline (owner review of PR #314: 10 to 12 mm; no dimension held; 10 mm clears the "
+        "76112 housing, whose side face is 6 mm inside the cup centre)",
+    ),
+    "ring_node_vertical_offset": mm_claim(
+        "ring_node_vertical_offset",
+        0.0,
+        REC,
+        "Vertical offset of each welded-ring corner from its cup centre (as above)",
+    ),
     "dynafocal_angle_deg": scalar_claim(
         "dynafocal_angle_deg",
         18.0,
@@ -631,17 +660,129 @@ PA30_EXHAUST_PLUMBING = {
         REC,
         f"{_IPC36}: flexible SCAT/SCEET induction duct connecting 23883-00 airbox to RSA-5AD1 servo",
     ),
+    "exhaust_riser_drop": mm_claim(
+        "exhaust_riser_drop",
+        40.0,
+        ILL,
+        "Straight vertical drop of each 23850 stack under its flange before it sweeps aft (owner review of PR #314: "
+        "35 to 45 mm, like the real risers; no dimension held)",
+    ),
+    "exhaust_stack_shift_y_cyl1": mm_claim(
+        "exhaust_stack_shift_y_cyl1",
+        0.0,
+        ILL,
+        "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_z_cyl1": mm_claim(
+        "exhaust_stack_shift_z_cyl1",
+        0.0,
+        ILL,
+        "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_y_cyl2": mm_claim(
+        "exhaust_stack_shift_y_cyl2",
+        0.0,
+        ILL,
+        "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_z_cyl2": mm_claim(
+        "exhaust_stack_shift_z_cyl2",
+        0.0,
+        ILL,
+        "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_y_cyl3": mm_claim(
+        "exhaust_stack_shift_y_cyl3",
+        0.0,
+        ILL,
+        "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_z_cyl3": mm_claim(
+        "exhaust_stack_shift_z_cyl3",
+        0.0,
+        ILL,
+        "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_y_cyl4": mm_claim(
+        "exhaust_stack_shift_y_cyl4",
+        0.0,
+        ILL,
+        "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "exhaust_stack_shift_z_cyl4": mm_claim(
+        "exhaust_stack_shift_z_cyl4",
+        0.0,
+        ILL,
+        "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
+        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
+    ),
+    "filter_hood_depth": mm_claim(
+        "filter_hood_depth", 37.0, ILL,
+        "Depth of the 23883-03 hood on the upstream face of the BA-105 filter (no dimension held)"),
+    "transfer_duct_bend_radius": mm_claim(
+        "transfer_duct_bend_radius", 40.0, ILL, "Bend radius of the 40 mm baffle-pickup transfer duct"),
+    "scat_bend_radius": mm_claim(
+        "scat_bend_radius", 70.0, ILL,
+        "Bend radius of the 63.5 mm SCAT duct (1.1 x OD, tighter than the 1.5 to 2 x OD catalog range: the bay has no room)"),
+    "scat_insertion": mm_claim(
+        "scat_insertion", -0.3, ILL, "SCAT end stand-off from the servo inlet flange face (negative = short of the face, no insertion)"),
+    "servo_inlet_x": mm_claim(
+        "servo_inlet_x", -686.0, DRV, "RSA-5AD1 air throttle body aft flange face (from the servo model, derived)"),
+    "servo_inlet_y": mm_claim(
+        "servo_inlet_y", 0.0, DRV, "RSA-5AD1 inlet bore centre y (the servo model is on the engine centre plane)"),
+    "servo_inlet_z": mm_claim(
+        "servo_inlet_z", -230.0, DRV, "RSA-5AD1 inlet bore centre z (throttle body bbox -278 to -182)"),
     "oil_hose_od": mm_claim(
         "oil_hose_od",
         17.5,
         D,
         f"{_IPC36}: -8 AN (1/2 in ID) Aeroquip braided oil-cooler supply/return hose OD",
     ),
+    "oil_hose_min_bend_radius": mm_claim(
+        "oil_hose_min_bend_radius",
+        117.3,
+        REC,
+        "Aeroquip 303-8 (-8) hose minimum bend radius 4.62 in, as quoted in the review of PR #314 from the Eaton "
+        "Aeroquip catalog (not held here). Its OD there is 19.6 mm against the 17.5 mm above: unresolved",
+    ),
+    "fuel_hose_min_bend_radius": mm_claim(
+        "fuel_hose_min_bend_radius",
+        101.6,
+        REC,
+        "Aeroquip 303-6 (-6) hose minimum bend radius 4.00 in, as quoted in the review of PR #314 (catalog not held here)",
+    ),
+    "relaxed_hose_bend_radius": mm_claim(
+        "relaxed_hose_bend_radius",
+        55.0,
+        ILL,
+        "Bend radius a hose is allowed down to where the bay will not take its catalog radius (owner approval, PR #314 "
+        "review); every line that uses it is listed in pa30_line_routes.json",
+    ),
+    "breather_min_bend_radius": mm_claim(
+        "breather_min_bend_radius", 35.0, ILL, "Bent rigid aluminium breather tube, 30 to 40 mm bend radius"),
+    "blast_tube_bend_radius": mm_claim(
+        "blast_tube_bend_radius", 30.0, ILL, "SCAT blast tube, about 1.5 to 2 x ID bend radius"),
+    "control_cable_bend_radius": mm_claim(
+        "control_cable_bend_radius", 75.0, ILL, "Bowden control cable bend radius"),
+    "port_fitting_stub_len": mm_claim(
+        "port_fitting_stub_len",
+        28.0,
+        ILL,
+        "Rigid AN822 / MS20822 elbow fitting at a hose port: the flexible hose starts after it, already aimed down "
+        "its lane (review of PR #314; no fitting drawing held)",
+    ),
     "fuel_hose_od": mm_claim(
         "fuel_hose_od",
         14.0,
         D,
-        f"{_IPC36}: -6 AN (3/8 in ID) firewall-to-1H7-7 strainer-to-HiP pump fuel hose OD",
+        f"{_IPC36}: -6 AN (3/8 in ID) firewall-to-HiP pump fuel hose OD (no firewall strainer on the PA-30)",
     ),
     "breather_tube_od": in_claim(
         "breather_tube_od",

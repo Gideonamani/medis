@@ -1,0 +1,411 @@
+{
+  "purpose": "Pairs that overlap at rest on purpose: a weld, an insertion, a press fit, a clamp, livery on its panel. Each rule gives the largest overlap that is still a fit; anything bigger, or any pair not covered, is a defect (scripts/check_static_interference.py --allow). Rules marked residual are NOT fits: they are known defects with a tight cap, listed for later polish (issue #315), and the check reports them separately.",
+  "evidence": "reconstructed: the model has no bores or sockets for these fits, so they are solids pushed into each other; the volume cap keeps a real clash from hiding behind a rule",
+  "rules": [
+    {
+      "a": "Ducting__23883-02",
+      "b": "Mount__23561-00_Strut_LR_main",
+      "max_mm3": 1600,
+      "residual": true,
+      "reason": "SCAT duct passes through strut LR_main; the hollow duct has no valid sweep on a clear path (hill-climb found 0 but OCCT cannot sweep the wall round it)"
+    },
+    {
+      "a": "Mount__23561-00_Strut_LR_diag",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 1050,
+      "residual": true,
+      "reason": "engine-module fuel hose runs through the strut zone; the hose is shared with the standalone IO-320"
+    },
+    {
+      "a": "Mount__23561-00_Strut_LR_main",
+      "b": "Plumbing__Fuel_hose_servo_to_divider",
+      "max_mm3": 150,
+      "residual": true,
+      "reason": "as above"
+    },
+    {
+      "a": "Exhaust__23850-11",
+      "b": "Plumbing__Induction_runner_cyl_2",
+      "max_mm3": 450,
+      "residual": true,
+      "reason": "stack Cyl2 against the cylinder 2 induction runner at the riser curve under the port"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_LH",
+      "b": "Plumbing__Ignition_lead_cyl_4_upper",
+      "max_mm3": 200,
+      "residual": true,
+      "reason": "hand-set blast tube grazes the flexible ignition lead (0.14 cm3); a clamp would hold the lead clear"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
+      "b": "Mount__23561-00_Strut",
+      "max_mm3": 120,
+      "residual": true,
+      "reason": "routed blast tube grazes strut UR_main (0.09 cm3)"
+    },
+    {
+      "a": "FWPlumbing__23745-05",
+      "b": "AccHousing__",
+      "max_mm3": 50,
+      "reason": "supply hose elbow fitting seated on the housing port (port position reconstructed)"
+    },
+    {
+      "a": "FWPlumbing__PA30_Crankcase_Breather_Line_Fitting",
+      "b": "Firewall__23610-00",
+      "max_mm3": 50,
+      "reason": "breather elbow fitting seated on the firewall plate exit"
+    },
+    {
+      "a": "FWPlumbing__PA30_Accessory_Blast_Tube_RH",
+      "b": "Plumbing__Harness_clamp",
+      "max_mm3": 60,
+      "reason": "blast tube lying against a harness clamp stay: a graze, to be tie-wrapped clear"
+    },
+    {
+      "a": "Cylinder_3__cast_head",
+      "b": "OilFiller__",
+      "max_mm3": 120,
+      "reason": "oil filler tube boss against the cylinder 3 head (engine geometry)"
+    },
+    {
+      "a": "FWPlumbing__23745-06",
+      "b": "Accessories__",
+      "max_mm3": 400,
+      "reason": "return hose elbow fitting seated on the oil-filter adapter return port (port position reconstructed)"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Mount__J-9613-19",
+      "max_mm3": 1500,
+      "reason": "AN6 bolt through the isolator bores and washer"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Mount__23561-00",
+      "max_mm3": 1000,
+      "reason": "AN6 bolt and washer through the cup"
+    },
+    {
+      "a": "Ducting__23883-02",
+      "b": "Accessories__servo",
+      "max_mm3": 8000,
+      "reason": "SCAT duct end clamped on the servo air inlet (7.0 cm3 for the cuff: verify in the close-up render that it is the cuff and not the throttle body)"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Cylinder_",
+      "max_mm3": 300,
+      "reason": "exhaust flange on its pad studs and gasket"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Plumbing__Oil_drainback",
+      "max_mm3": 250,
+      "reason": "drainback clamp on the stack flange (a tube touching a stack: not covered above this)"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Plumbing__Harness",
+      "max_mm3": 120,
+      "reason": "harness clamp on the stack bracket"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Plumbing__",
+      "max_mm3": 200,
+      "reason": "lead in its elbow, clamp on its stay, drainback tube in its clamp"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Cylinder_",
+      "max_mm3": 200,
+      "reason": "nozzle in the head, drain elbow, harness clamps on the cylinder"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Sump__",
+      "max_mm3": 200,
+      "reason": "drainback tube in the sump boss"
+    },
+    {
+      "a": "Plumbing__",
+      "b": "Baffle__",
+      "max_mm3": 150,
+      "reason": "harness clamp and lead grommet through the baffle"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "Mount__23561-00",
+      "max_mm3": 100,
+      "reason": "cup touching the crankcase ear"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "OilFiller__",
+      "max_mm3": 100,
+      "reason": "washer against the filler gasket"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Cylinder_",
+      "max_mm3": 100,
+      "reason": "bolt end by the pushrod shroud"
+    },
+    {
+      "a": "Crankshaft__",
+      "b": "AccHousing__",
+      "max_mm3": 200,
+      "reason": "timing gear on the oil-pump drive shaft"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Mount__23561-00_Dynafocal",
+      "max_mm3": 300,
+      "reason": "baffle edge against the cup"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Mount__23561-00_Dynafocal",
+      "max_mm3": 300,
+      "reason": "tube clamp against the cup"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Baffle__",
+      "max_mm3": 100,
+      "reason": "tube end on its baffle opening"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Cowl__",
+      "max_mm3": 50,
+      "reason": "cable clevis on the flap hinge"
+    },
+    {
+      "a": "Mount__23561-00",
+      "b": "Mount__23561-00",
+      "max_mm3": 5000,
+      "reason": "welded tube joints: ring segments, cups and struts meet at the cup nodes"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "Crankcase__",
+      "max_mm3": 13000,
+      "reason": "isolator biscuits in the crankcase ears (no bore modelled)"
+    },
+    {
+      "a": "Mount__J-9613-19",
+      "b": "AccHousing__",
+      "max_mm3": 7000,
+      "reason": "isolator stack against the accessory housing flange"
+    },
+    {
+      "a": "Mount__23561-00_Strut",
+      "b": "Firewall__23610-04",
+      "max_mm3": 2500,
+      "reason": "strut end welded to the firewall attach fitting"
+    },
+    {
+      "a": "Exhaust__",
+      "b": "Exhaust__",
+      "max_mm3": 14500,
+      "reason": "stacks in slip-joint collar and ball joint, collector can on tailpipe, tailpipe in fairing (fairing is a solid, not a tube), flanges on stacks"
+    },
+    {
+      "a": "Firewall__",
+      "b": "Firewall__",
+      "max_mm3": 5000,
+      "reason": "stiffeners crossing, grommets in the plate"
+    },
+    {
+      "a": "Cowl__",
+      "b": "Cowl__",
+      "max_mm3": 4000,
+      "reason": "livery stripes on panels, split flanges, hinge, nosebowl lips"
+    },
+    {
+      "a": "Ducting__",
+      "b": "Ducting__",
+      "max_mm3": 10000,
+      "reason": "duct end seated in the airbox housing"
+    },
+    {
+      "a": "Ducting__",
+      "b": "Baffle__",
+      "max_mm3": 600,
+      "reason": "transfer duct on the baffle pickup collar"
+    },
+    {
+      "a": "Accessories__",
+      "b": "Accessories__",
+      "max_mm3": 7000,
+      "reason": "accessory parts bolted to each other (bracket on divider body, covers, fittings)"
+    },
+    {
+      "a": "Prop__",
+      "b": "StarterRing__",
+      "max_mm3": 2500,
+      "reason": "flange studs and bolts in the starter-ring support"
+    },
+    {
+      "a": "Prop__",
+      "b": "Crankshaft__",
+      "max_mm3": 1000,
+      "reason": "flange studs in the crankshaft"
+    },
+    {
+      "a": "Prop__",
+      "b": "Prop__",
+      "max_mm3": 500,
+      "reason": "hub hardware"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "FWPlumbing__",
+      "max_mm3": 3000,
+      "reason": "a hose on its own elbow fitting; control cables bundled through the one firewall grommet"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "Firewall__23610-05",
+      "max_mm3": 700,
+      "reason": "line through its firewall grommet"
+    },
+    {
+      "a": "FWPlumbing__",
+      "b": "OilCooler__",
+      "max_mm3": 700,
+      "reason": "hose end on the cooler fitting"
+    },
+    {
+      "a": "FWPlumbing__PA30_",
+      "b": "Accessories__",
+      "max_mm3": 700,
+      "reason": "cable end on its lever, tube end on its port"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "Cylinder_",
+      "max_mm3": 1500,
+      "reason": "cylinder base seal in the case"
+    },
+    {
+      "a": "Crankcase__",
+      "b": "OilFiller__",
+      "max_mm3": 3000,
+      "reason": "oil filler tube and dipstick in the case"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Cylinder_",
+      "max_mm3": 1000,
+      "reason": "valve gear and seals inside one cylinder"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "PistonRod_",
+      "max_mm3": 100,
+      "reason": "rings in the bore"
+    },
+    {
+      "a": "Cylinder_",
+      "b": "Valvetrain__",
+      "max_mm3": 700,
+      "reason": "pushrod sockets in the shrouds"
+    },
+    {
+      "a": "PistonRod_",
+      "b": "PistonRod_",
+      "max_mm3": 100,
+      "reason": "pin in piston and rod"
+    },
+    {
+      "a": "Valvetrain__",
+      "b": "Valvetrain__",
+      "max_mm3": 400,
+      "reason": "gear train bushings"
+    },
+    {
+      "a": "OilCooler__",
+      "b": "OilCooler__",
+      "max_mm3": 700,
+      "reason": "flange, fittings and bolts on the core"
+    },
+    {
+      "a": "Baffle__",
+      "b": "Baffle__",
+      "max_mm3": 700,
+      "reason": "seal on its baffle, tie rod on its baffle"
+    },
+    {
+      "a": "Cowl__",
+      "b": "Nacelle__",
+      "max_mm3": 1200,
+      "reason": "cowl aft rim on the wing root fillet seam (lower panel 1.1 cm3)"
+    },
+    {
+      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
+      "b": "Sump__69602_rear_starboard",
+      "max_mm3": 1150,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
+      "b": "Sump__69602_rear_starboard",
+      "max_mm3": 750,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-11_Exhaust_Stack_Cyl2_LH_Fwd",
+      "b": "Sump__69602_rear_port",
+      "max_mm3": 620,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
+      "b": "Ducting__23883-02",
+      "max_mm3": 830,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this; the SCAT crosses the stack line with 23 mm between stack and lower cowl"
+    },
+    {
+      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
+      "b": "Ducting__23883-02",
+      "max_mm3": 200,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-11_Exhaust_Stack_Cyl2_LH_Fwd",
+      "b": "Plumbing__Induction_runner_cyl_4",
+      "max_mm3": 630,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
+      "b": "Plumbing__Induction_runner_cyl_3",
+      "max_mm3": 630,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
+      "b": "Plumbing__Induction_runner_cyl_1",
+      "max_mm3": 620,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    },
+    {
+      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
+      "b": "Plumbing__Induction_runner_cyl_3",
+      "max_mm3": 430,
+      "residual": true,
+      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
+    }
+  ]
+}
