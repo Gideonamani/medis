@@ -27,7 +27,9 @@ checks whose closure holds it, and a changed data file selects the checks with a
 (``engines/<engine>``, ``powerplants/<installation>``) or top-level package. Anything the
 graph cannot vouch for runs every check: the toolchain lock, workflows, ``tools/``, this file, a deleted or renamed
 module, and a data file in a folder with no Python. A skipped check is recorded as ``unaffected``, so the merge still
-sees every check once. Pushes to ``main``, manual runs and the weekly schedule always run everything.
+sees every check once. A push to ``main`` is scoped the same way against the commit ``main`` was at before the push,
+but only when CI's ``verify`` passed on that commit (issue #328); otherwise it runs everything. Manual runs and the
+weekly schedule always run everything.
 
     python scripts/ci_checks.py --changed changed.txt --plan          # {"cad": ..., "shards": [...], "unaffected": [...]}
     python scripts/ci_checks.py --changed changed.txt --shard general # run the affected checks of one shard
