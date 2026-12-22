@@ -210,6 +210,8 @@ def classify_explode_group(name: str) -> str:
         return "sump"
     if low.startswith(("slick_4371", "slick_4370")):
         return "mags"
+    if low.startswith(("lw-15472_", "60096_", "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
+        return "fuel_pump"
     if low.startswith("c172p_"):
         return "alt"
     if low.startswith(("69603_", "lw-15592_", "d2j_induction_", "71973_", "73346_")):
@@ -223,7 +225,7 @@ def classify_explode_group(name: str) -> str:
 
 EXPLODE_TIER: dict[str, int] = {
     "harness": 1, "oil_filler": 1, "drain_l": 1, "drain_r": 1, "intake_l": 1, "intake_r": 1,
-    "mags": 1, "alt": 1, "starter": 1, "carb": 1,
+    "mags": 1, "fuel_pump": 1, "alt": 1, "starter": 1, "carb": 1,
     "carb_gasket": 2, "sump": 2, "acc_housing": 2, "starter_ring": 2,
     "sump_gasket": 3, "acc_gasket": 3, "cyl_l": 3, "cyl_r": 3,
     "case_l": 4, "case_r": 4, "valvetrain": 4,
@@ -279,6 +281,7 @@ def compute_option_a_offsets(g: dict) -> dict[str, tuple[float, float, float]]:
     place_after("acc_gasket", "case_l", (-1.0, 0.0, 0.0), 0.045)
     place_after("acc_housing", "acc_gasket", (-1.0, 0.0, 0.0), 0.050)
     place_after("mags", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
+    place_after("fuel_pump", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
 
     place_after("sump_gasket", "case_l", (0.0, 0.0, -1.0), 0.045)
     place_after("sump", "sump_gasket", (0.0, 0.0, -1.0), 0.050)
