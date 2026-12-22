@@ -42,8 +42,8 @@ class SweepAndPlannerTests(unittest.TestCase):
     def test_sweep_finds_a_part_driven_through_a_thin_sheet(self) -> None:
         from core.explode_paths import final_pose_hits, sweep
 
-        # a 1 mm sheet and a 5 mm block that jumps clean over it between two 8 mm samples
-        parts = [self._box("sheet", (60, 60, 1), (0, 0, 0)), self._box("block", (10, 10, 5), (0, 0, -20))]
+        # a 1 mm sheet and a 5 mm block (900 mm3 overlap, above the 300 mm3 graze tolerance) that jumps clean over it between two 8 mm samples
+        parts = [self._box("sheet", (60, 60, 1), (0, 0, 0)), self._box("block", (30, 30, 5), (0, 0, -20))]
         through = Plan(moves={"block": [Move((0, 0, 40), 0.0, 1.0)]}, duration=1.0)
         report = sweep(parts, through, workers=1)
         self.assertEqual([sorted(h[:2]) for h in report["hits"]], [["block", "sheet"]], report)
