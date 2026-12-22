@@ -8,7 +8,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 
 | Engine | Subassembly modules | Assembly modules | `@model` entry points | Research dossiers | Configurations |
 |---|---|---|---|---|---|
-| `lycoming_io320_b1a` | 34 | 9 | 60 | 24 | 2 |
+| `lycoming_io320_b1a` | 34 | 9 | 57 | 24 | 2 |
 | `lycoming_o320_d2j` | 7 | 1 | 7 | 7 | 1 |
 
 ## Specification evidence
