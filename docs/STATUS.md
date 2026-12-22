@@ -10,6 +10,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | 34 | 9 | 57 | 24 | 2 |
 | `lycoming_o320_d2j` | 7 | 1 | 7 | 7 | 1 |
+| `lycoming_o320_e2d` | 0 | 1 | 1 | 0 | 1 |
 
 ## Specification evidence
 
@@ -41,6 +42,19 @@ Unresolved: `tappet_guide_elevation`
 
 Unresolved: `tappet_guide_elevation`
 
+### `lycoming_o320_e2d` (81 claims, 64% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 36 | 44% |
+| derived | 6 | 7% |
+| measured | 10 | 12% |
+| reconstructed | 18 | 22% |
+| illustrative | 10 | 12% |
+| unresolved | 1 | 1% |
+
+Unresolved: `tappet_guide_elevation`
+
 ## Component library
 
 | Variant | Category | Model status | Releases | GLBs in releases |
@@ -58,6 +72,7 @@ Unresolved: `tappet_guide_elevation`
 | `lycoming_io320_b1a` / `pc303-bendix` | 2 | 2 | 2 |
 | `lycoming_io320_b1a` / `piper-pa30-9525` | 3 | 2 | 3 |
 | `lycoming_o320_d2j` / `cessna-172p-17274010` | 3 | 0 | 3 |
+| `lycoming_o320_e2d` / `cessna-172-i-m` | 2 | 0 | 2 |
 
 ## Completeness
 
@@ -98,4 +113,4 @@ Sizes are as exported, before any web optimization. Binaries live in Drive, neve
 
 - 7 model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): `bendix_s20_cutaway` (io320-web-0.1.0), `lycoming-io320-b1a` (plan io320-engines-web-0.1.0, not built), `lycoming-o320-d2j` (plan io320-engines-web-0.1.0, not built), `pa30-io320-b1a-left` (plan io320-engines-web-0.1.0, not built), `c172p-o320-d2j` (plan io320-engines-web-0.1.0, not built), `bendix:10-51360-37` (component variant: no complete web release), `champion:4373` (component variant: no complete web release)
 - Catalog-only variants (an identity record, no model): `champion:4251`, `champion:4371`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`
-- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter
+- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right
