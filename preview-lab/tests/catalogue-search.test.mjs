@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partNumberCount, searchParts, singleFigures } from '../src/ipc/ipc-search.ts';
+import { figureCoverage, partNumberCount, searchParts, singleFigures } from '../src/ipc/ipc-search.ts';
 import { BIG_DOWNLOAD_BYTES, needsDownloadConsent } from '../src/ui/preferences.ts';
 
 const item = (partNumber, nomenclature) => ({ partNumber, nomenclature });
@@ -30,4 +30,11 @@ test('only a large download on mobile data asks first', () => {
   assert.equal(needsDownloadConsent(big, false, true), false);
   assert.equal(needsDownloadConsent(big, true, false), false);
   assert.equal(needsDownloadConsent(BIG_DOWNLOAD_BYTES, true, true), false);
+});
+
+test('a figure says whether all, some or none of its rows are modeled', () => {
+  const of = (...flags) => figureCoverage({ items: flags.map((modeled) => ({ modeled })) });
+  assert.deepEqual(of(true, true), { state: 'full', modeled: 2, total: 2 });
+  assert.deepEqual(of(true, false), { state: 'partial', modeled: 1, total: 2 });
+  assert.deepEqual(of(false, false), { state: 'none', modeled: 0, total: 2 });
 });

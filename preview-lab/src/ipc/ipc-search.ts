@@ -31,3 +31,17 @@ export function searchParts(figures: readonly IpcFigureV1[], query: string): Par
   }
   return matches;
 }
+
+export type FigureCoverage = 'full' | 'partial' | 'none';
+
+/** How much of a figure's parts list has 3D geometry, counted by parts-list row. */
+export function figureCoverage(figure: IpcFigureV1): {
+  state: FigureCoverage;
+  modeled: number;
+  total: number;
+} {
+  const total = figure.items.length;
+  const modeled = figure.items.filter((item) => item.modeled).length;
+  const state = modeled === 0 ? 'none' : modeled === total ? 'full' : 'partial';
+  return { state, modeled, total };
+}
