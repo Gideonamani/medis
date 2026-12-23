@@ -244,7 +244,7 @@ def bake_animations(
         elif old_idx in spring_chain:
             (_, cyl, side), axis = spring_chain[old_idx]
             op_channels.append((new_idx, "scale", op_times,
-                                d2j._spring_scales(doc, old_idx, axis, cyl, side, op_crank_degs)))
+                                d2j._spring_scales(doc, new_idx, axis, cyl, side, op_crank_degs)))
         elif old_idx in valve_chain:
             role, t_cad, r_cad = valve_chain[old_idx]
             ts_v: list[float] = []

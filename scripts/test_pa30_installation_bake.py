@@ -69,6 +69,7 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             ("PistonRod_Cyl1__conrod_forging_78030", "cylinder-1", (-0.18, -0.10, 0.0)),
             ("PistonRod_Cyl1__piston_ring_1_74241", "cylinder-1", (-0.18, -0.24, 0.05)),
             ("PistonRod_Cyl1__piston_wrist_pin", "cylinder-1", (-0.18, -0.22, 0.0)),
+            ("Cylinder_1__intake_outer_spring", "cylinder-1", (-0.18, -0.35, 0.05)),
         ]
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -108,6 +109,7 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             self.assertEqual(paths["PistonRod_Cyl1__conrod_forging_78030"], {"rotation", "translation"})
             self.assertEqual(paths["PistonRod_Cyl1__piston_ring_1_74241"], {"translation"})
             self.assertEqual(paths["PistonRod_Cyl1__piston_wrist_pin"], {"translation"})
+            self.assertEqual(paths["Cylinder 1 · intake_outer_spring"], {"scale"})
 
             contract = baker.build_contract(part_names, unopt, teardown_layers=layers, plan=plan)
             cpath = out / "pa30-contract.json"
