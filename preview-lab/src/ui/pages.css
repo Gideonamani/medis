@@ -77,6 +77,34 @@
   width: 100%;
 }
 
+/* How much of each catalogue figure is modelled. The shape says it; colour only helps. */
+.coverage-mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent-text);
+}
+
+.coverage-mark.is-none {
+  color: var(--text-muted);
+}
+
+.coverage-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.coverage-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* --- Pipeline --- */
 .stage-list {
   margin: 8px 0 0;

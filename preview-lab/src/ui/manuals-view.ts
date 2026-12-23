@@ -1,7 +1,13 @@
 import type { ModelRegistry } from '../types/registry.ts';
 import type { IpcFigureV1 } from '../types/ipc.ts';
 import { getIpcFiguresForEngine } from '../ipc/ipc-catalog.ts';
-import { partNumberCount, searchParts, singleFigures } from '../ipc/ipc-search.ts';
+import {
+  figureCoverage,
+  partNumberCount,
+  searchParts,
+  singleFigures,
+  type FigureCoverage,
+} from '../ipc/ipc-search.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
@@ -25,9 +31,19 @@ const ATA_TITLES: Record<string, string> = {
 const figureHash = (engineId: string, figure: IpcFigureV1) =>
   `#/ipc/${encodeURIComponent(engineId)}/${encodeURIComponent(figure.figureId)}`;
 
-const row = (href: string, title: string, note: string) => `
+const COVERAGE: Record<FigureCoverage, { label: string; icon: (size: number) => string }> = {
+  full: { label: 'All modeled', icon: icons.coverageFull },
+  partial: { label: 'Partly modeled', icon: icons.coveragePartial },
+  none: { label: 'Not modeled', icon: icons.coverageNone },
+};
+
+const coverageMark = (state: FigureCoverage) =>
+  `<span class="coverage-mark is-${state}" role="img" aria-label="${COVERAGE[state].label}" title="${COVERAGE[state].label}">${COVERAGE[state].icon(20)}</span>`;
+
+const row = (href: string, title: string, note: string, mark = '') => `
   <li>
     <a class="menu-row" href="${href}">
+      ${mark}
       <span class="menu-row-text">${escapeHtml(title)}<small>${escapeHtml(note)}</small></span>
       ${icons.chevron(18)}
     </a>
@@ -143,7 +159,14 @@ export function renderFigureListView(
         .map((f) => {
           // Titles start "Figure 7 — "; the line under them already says which figure it is.
           const title = f.title.replace(/^Figure[^—]*—\s*/, '');
-          return row(figureHash(engineId, f), title, `${f.sourceLocator.figure} · ATA ${f.ataSection} · ${parts(f)}`);
+          const { state, modeled } = figureCoverage(f);
+          const count = state === 'partial' ? `${modeled} of ${parts(f)} modeled` : parts(f);
+          return row(
+            figureHash(engineId, f),
+            title,
+            `${f.sourceLocator.figure} · ATA ${f.ataSection} · ${count}`,
+            coverageMark(state)
+          );
         })
         .join('')}
     </ul>`;
@@ -157,6 +180,11 @@ export function renderFigureListView(
     </header>
     <main class="manuals">
       <h1 class="wide-title">${escapeHtml(name)}</h1>
+      <ul class="coverage-key" aria-label="What the figure icons mean">
+        ${(Object.keys(COVERAGE) as FigureCoverage[])
+          .map((state) => `<li><span class="coverage-mark is-${state}">${COVERAGE[state].icon(16)}</span>${COVERAGE[state].label}</li>`)
+          .join('')}
+      </ul>
       ${Array.from(sections, ([ata, list]) => section(ATA_TITLES[ata] ?? `ATA ${ata}`, list)).join('')}
       ${combined.length ? section('Combined views', combined) : ''}
       <p class="fine-print">Original MEDIS visuals, cross-referenced to Lycoming ${escapeHtml(figures[0].sourceLocator.publication)}. Not for airworthiness or maintenance.</p>

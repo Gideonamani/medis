@@ -5,6 +5,13 @@ export const icons = {
   book: (s = 18) =>
     svg('<path d="M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5Z"/><path d="M12 6v14"/>', s),
   chevron: (s = 18) => svg('<path d="m9 5 7 7-7 7"/>', s),
+  /** How much of a catalogue figure is modelled: all, some, none. */
+  coverageFull: (s = 18) =>
+    svg('<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m8 12 3 3 5-6" stroke="var(--surface-base)"/>', s),
+  coveragePartial: (s = 18) =>
+    svg('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>', s),
+  coverageNone: (s = 18) =>
+    svg('<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>', s),
   search: (s = 18) => svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', s),
   download: (s = 18) => svg('<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>', s),
   menu: (s = 18) => svg('<path d="M4 9h16"/><path d="M10 15h10"/>', s),
