@@ -18,6 +18,7 @@ import { StagedTask } from '../perf/staged-task.ts';
 import { CoverageProbe, coverageSamples } from './coverage.ts';
 import { timeBasedDampingFactor } from '../perf/damping.ts';
 import { easeInOut, orbitBetween } from './camera-glide.ts';
+import { sharedFramingScale } from './shared-framing.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
 import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
 import { reduceMotion } from '../ui/preferences.ts';
@@ -608,12 +609,12 @@ export class SceneManager {
     };
   }
 
-  /** Restore camera with the same vertical framing, widening it on a narrower viewport. */
+  /** Restore a shared camera so the view's shorter side shows what the sender's did (see sharedFramingScale). */
   restoreSharedCamera(cam: {
     pos: [number, number, number]; target: [number, number, number];
     up?: [number, number, number]; zoom?: number; aspect?: number; projection?: ProjectionMode;
   }): void {
-    const scale = cam.aspect ? Math.max(1, cam.aspect / this.perspCamera.aspect) : 1;
+    const scale = sharedFramingScale(cam.aspect, this.perspCamera.aspect);
     const projection = cam.projection ?? 'perspective';
     const position = new THREE.Vector3(...cam.pos);
     const target = new THREE.Vector3(...cam.target);
