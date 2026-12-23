@@ -324,8 +324,7 @@ LW15472 = Accessory(
     title="Lycoming LW-15472 fuel pump",
     issue=330,
     build="accessories.lycoming_lw15472.geometry:build_parts",
-    # Built whole: Preview Lab does the sectioning, so the reader can choose it.
-    kwargs={"sectioned": False},
+    # Built whole: Preview Lab does the sectioning (story.cut), so the reader can choose it.
     sources=("accessories/lycoming_lw15472/geometry.py", "accessories/lycoming_lw15472/spec.py"),
     groups=(
         (r"^(61544_plunger|idler_hub_eccentric_stand_in)", "drive", "Plunger and drive eccentric"),

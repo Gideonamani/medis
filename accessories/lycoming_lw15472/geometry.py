@@ -13,9 +13,9 @@ spring, not the cam, sets the delivery pressure. The rocker only pushes the link
 diaphragm stays up and the rocker idles under the link (lost motion). The space under the diaphragm spring is vented
 overboard through the vent spout; an oil seal round the rod keeps crankcase oil in the arm housing.
 
-`build_parts(sectioned=True)` cuts the castings, gaskets, seals and diaphragm parts on the +Y side (the outlet side)
-and lays a thin red skin on each cut face. Springs, rods, the arm and fasteners stay whole. `lift` poses the drive: the
-plunger stroke in millimetres, the same law the Explore definition uses for its operating clip.
+`build_parts` builds every part whole: Preview Lab cuts the model where the Explore card's story says, so the reader
+can choose the view. `stroke` poses the drive: the plunger stroke in millimetres, the same law the Explore definition
+uses for its operating clip.
 Dimensions and their evidence are in `spec.py`.
 """
 
@@ -39,8 +39,6 @@ SEAL = "#4a3b30"
 GASKET = "#7f93a3"      # blue-grey 60096 gasket
 FIBRE = "#3c3f44"
 CADMIUM = "#d2ba76"
-RED = "#c62828"
-SKIN = 0.4
 
 XS = dim("stack_axis_x")
 SPACING = dim("bolt_spacing")
@@ -545,7 +543,7 @@ def pose(phi_deg: float = 0.0, stroke: float | None = None) -> dict:
 
 
 def _raw(p: dict, drive: bool) -> list[tuple]:
-    """(name, shape, colour, cut) for every part."""
+    """(name, shape, colour, flag) for every part; the flag is unused since the viewer does the sectioning."""
     cover, cover_gasket = _cover()
     items = [
         *_mounting(),
@@ -568,29 +566,13 @@ def _largest_first(shape) -> list:
     return sorted((s for s in shape.solids() if s.volume > 1e-3), key=lambda s: -s.volume)
 
 
-def build_parts(sectioned: bool = True, phi_deg: float = 0.0, drive: bool = True,
-                stroke: float | None = None) -> list[tuple[str, bd.Shape, str]]:
-    """(unique name, single solid, colour) in the pump's frame. `drive` adds the plunger and the eccentric stand-in;
-    an engine leaves them out, builds its own and passes its plunger's `stroke`."""
-    keep = _box(-200, 200, -200, -SKIN, -200, 300)
-    skin = _box(-200, 200, -SKIN, 0, -200, 300)
+def build_parts(phi_deg: float = 0.0, drive: bool = True, stroke: float | None = None) -> list[tuple[str, bd.Shape, str]]:
+    """(unique name, single solid, colour) in the pump's frame, every part whole. `drive` adds the plunger and the
+    eccentric stand-in; an engine leaves them out, builds its own and passes its plunger's `stroke`."""
     out = []
-    for name, shape, color, cut in _raw(pose(phi_deg, stroke), drive):
-        if sectioned and cut:
-            pieces = [(name, shape & keep, color), (f"{name}_section", shape & skin, RED)]
-        elif sectioned and shape.bounding_box().min.Y > 0:
-            continue  # wholly on the cut-away side: a screw there would hang in the air
-        else:
-            pieces = [(name, shape, color)]
-        for label, piece, colour in pieces:
-            solids = _largest_first(piece)
-            if not solids:
-                raise ValueError(f"{label}: no solid")
-            if len(solids) == 1:
-                out.append((label, solids[0], colour))
-            elif label.endswith("_section"):
-                out += [(f"{label}_{i}", s, colour) for i, s in enumerate(solids, 1)]
-            else:
-                raise ValueError(f"{label}: {len(solids)} disconnected solids "
-                                 f"({[round(s.volume, 2) for s in solids]} mm3)")
+    for name, shape, color, _ in _raw(pose(phi_deg, stroke), drive):
+        solids = _largest_first(shape)
+        if len(solids) != 1:
+            raise ValueError(f"{name}: {len(solids)} solids ({[round(x.volume, 2) for x in solids]} mm3)")
+        out.append((name, solids[0], color))
     return out

@@ -126,7 +126,7 @@ def build_fuel_pump(crank_deg: float = 30.0) -> list[bd.Solid]:
     """The whole LW-15472 (internals included), its gasket, washers and screws, on the pad, arm on the plunger."""
     at = bd.Location(pump_origin())
     parts = []
-    for name, shape, colour in pump.build_parts(sectioned=False, drive=False, stroke=plunger_stroke(crank_deg)):
+    for name, shape, colour in pump.build_parts(drive=False, stroke=plunger_stroke(crank_deg)):
         solid = shape.moved(at)
         solid.label, solid.color = _engine_name(name), bd.Color(colour)
         parts.append(solid)

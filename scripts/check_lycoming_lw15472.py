@@ -38,7 +38,7 @@ def main() -> int:
     if abs(definition["PHI_REST"] - G.PHI_REST) > 1e-9:
         errors.append("rest angle of the eccentric differs from the geometry's")
 
-    parts = {n: s for n, s, _ in G.build_parts(sectioned=False)}
+    parts = {n: s for n, s, _ in G.build_parts()}
     radii = [round(f.radius, 3) for n in ("STD-1882_screw_1",)
              for f in parts[n].faces().filter_by(bd.GeomType.CYLINDER) if f.radius is not None]
     if round(dim("screw_diameter") / 2, 3) not in radii:
