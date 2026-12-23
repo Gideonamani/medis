@@ -58,9 +58,14 @@ def magneto_plain_sides(left: str, right: str) -> tuple[str, ...]:
                  if not is_bendix(m) and slick.S.COUPLINGS[m] is None)
 
 
-def _bendix_pose(y: float, z: float):
-    """A Bendix S-20 seats on the pad itself, with only its gasket (no pilot adapter; `reconstructed`)."""
-    return RearStack(P.magneto_pad_x(), (y, z), 0.0, 90 if y > 0 else -90).component
+def _bendix_impulse(model_no: str) -> bool:
+    return bendix.ENGINE_MODELS[model_no] == "impulse coupling"
+
+
+def _bendix_stack(y: float, z: float, impulse: bool) -> RearStack:
+    """An impulse-coupling Bendix seats on the LW-12706 pilot adapter, as the Slick 4371 does (PC-203-8 Fig. 22
+    items 3 and 4: one adapter, three 62224 gaskets); the other seats on the pad with its gasket."""
+    return RearStack(P.magneto_pad_x(), (y, z), P.ADAPTER_DEPTH if impulse else 0.0, 90 if y > 0 else -90)
 
 
 def _bendix_ear_angle(clock: float) -> float:
@@ -76,7 +81,15 @@ def build_bendix(model_no: str, side: str) -> list[bd.Solid]:
     y, z, clock = P.magneto_mounts_yzc()[0 if side == "left" else 1]
     exterior = bendix.build_bendix_exterior(model_no, slot_spacing=P.MAGNETO_STUD_PCD,
                                             ear_angle_deg=_bendix_ear_angle(clock))
-    return placement.placed(exterior, _bendix_pose(y, z), f"Bendix_{model_no}_{side}", ("",))
+    name = f"Bendix_{model_no}_{side}"
+    stack = _bendix_stack(y, z, _bendix_impulse(model_no))
+    parts: list[bd.Solid] = []
+    if stack.depth:
+        r = P.MAGNETO_STUD_PCD / 2
+        axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
+        parts.append(placement.axial_plate(f"{name}_pilot_adapter", rear_pose(stack.x, (y, z)), (92.0, 92.0),
+                                           stack.depth, 61.0, axes, round_pad=True))
+    return [*parts, *placement.placed(exterior, stack.component, name, ("",))]
 
 
 def build_magneto_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
@@ -102,7 +115,7 @@ def bendix_socket_shifts(left: str, right: str) -> dict[tuple[int, bool], tuple[
         if not is_bendix(model_no):
             continue
         y, z, _clock = P.magneto_mounts_yzc()[0 if side == "left" else 1]
-        pose = _bendix_pose(y, z)
+        pose = _bendix_stack(y, z, _bendix_impulse(model_no)).component
         outlets = [np.asarray(tuple((pose * bd.Pos(*q)).position)) for q in bendix.harness_outlets()]
         centre = np.mean(outlets, axis=0)
         sign = 1 if y > 0 else -1
