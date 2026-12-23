@@ -24,6 +24,21 @@ Local +Z follows the shaft from the rear cover toward the belt pulley. Origin is
 
 The front and rear cooling fans, claw pole geometry, windings, slip rings, brush holder and rectifier are schematic solids. Pole/slot counts, winding data, airflow, electrical performance, belt alignment and engine mounting are deferred. The model covers the alternator proper. The belt, mounting kit and external regulator are separate hardware.
 
+## Catalogue and standalone builds
+
+Run `python -m components variant 10-1051` to retrieve the study as
+`plane_power:10-1051`. Keep TAL12-70, 10-8099 and R1224 separate so a kit,
+mount or regulator lookup cannot silently select the alternator. The record
+makes no installation or release claim. The standalone Preview Lab card has
+operating and exploded clips; a versioned release record remains open under #107.
+
+Use separate output directories because the two studies write the same filenames.
+
+```sh
+python -m accessories.plane_power_10_1051.geometry shared/downloads/10-1051/prototype
+python -m accessories.plane_power_10_1051.photo shared/downloads/10-1051/photo
+```
+
 ## Rebuild
 
 ```sh

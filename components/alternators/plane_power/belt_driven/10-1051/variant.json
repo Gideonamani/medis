@@ -1,0 +1,21 @@
+{
+  "id": "plane_power:10-1051",
+  "category": "alternators",
+  "manufacturer_id": "plane_power",
+  "manufacturer": "Plane-Power",
+  "family": "Belt-driven alternators",
+  "model": "Plane-Power 10-1051 belt-driven alternator",
+  "part_number": "10-1051",
+  "aliases": [],
+  "model_status": "catalog_only",
+  "identity_source": {
+    "publication": "Plane-Power TAL12-70 drawing 14-3001, Rev. A",
+    "locator": "Page 1, two 10-1051 alternators in the conversion kit",
+    "url": "https://ep.turbifycdn.com/ty/cdn/stylespilotshop/TAL12-70.pdf"
+  },
+  "dossier": "engines/lycoming_io320_b1a/research/plane_power_10_1051.md",
+  "interfaces": {
+    "pulley": {"type": "mechanical", "form": "Single V groove for a nominal 1/2-inch belt, profile illustrative", "geometry": "illustrative"},
+    "mount": {"type": "mechanical", "form": "Offset lugs, unverified bore locations", "geometry": "illustrative"}
+  }
+}
