@@ -18,6 +18,7 @@ BUDGET = ROOT / "releases" / "web-budget.json"
 MIB = 1024 * 1024
 sys.path.insert(0, str(ROOT))
 from core.system_membership import validate_contract
+from core.systems import is_system_id
 
 
 def _read_glb_json(glb_bytes: bytes) -> dict:
@@ -75,7 +76,8 @@ def verify(glb_path: Path, contract_path: Path) -> dict:
         extra = sorted(set(selectable_ids) - set(contract_ids))
         errors.append(f"Part mismatch: missing={missing[:5]} extra={extra[:5]}")
 
-    motion_ids = [m["id"] for m in contract.get("motions", [])]
+    motions_by_id = {m["id"]: m for m in contract.get("motions", [])}
+    motion_ids = motions_by_id.keys()
     bad_helpers = sorted(set(helper_clips) - set(motion_ids))
     if bad_helpers:
         errors.append(f"Motion helpers reference unknown clips: {bad_helpers}")
@@ -112,8 +114,18 @@ def verify(glb_path: Path, contract_path: Path) -> dict:
     part_set = set(contract_ids)
     for sys_spec in contract.get("systems", []):
         sid = sys_spec.get("id")
-        if sys_spec.get("motionId") not in motion_ids:
+        motion_id = sys_spec.get("motionId")
+        motion = motions_by_id.get(motion_id) if isinstance(motion_id, str) else None
+        if motion is None:
             errors.append(f"System {sid} references unknown motionId {sys_spec.get('motionId')}")
+        elif "systemTaxonomy" in contract or "systemId" in sys_spec or "systemId" in motion:
+            # Legacy flows without either key predate the canonical taxonomy.
+            system_id = sys_spec.get("systemId")
+            if not is_system_id(system_id):
+                errors.append(f"System {sid} has missing or invalid systemId {system_id!r}")
+            elif motion.get("systemId") != system_id:
+                errors.append(f"System {sid} expects systemId {system_id!r} on motion {motion['id']}, "
+                              f"got {motion.get('systemId')!r}")
         comp = set(sys_spec.get("componentIds", []))
         ghost = set(sys_spec.get("contextGhostIds", []))
         if not comp:
