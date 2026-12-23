@@ -16,7 +16,7 @@ import build123d as bd
 from core import castings as C
 from core.engine_interface import AccessoryHousingOptions, PadMode
 from core.materials import Palette
-from engines.lycoming_io320_b1a.subassemblies.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
+from families.lycoming_parallel_valve.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
 from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS
 from families.lycoming_parallel_valve.sump_interface import (
     GASKET_COLOR,
