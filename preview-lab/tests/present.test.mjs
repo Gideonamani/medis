@@ -59,7 +59,9 @@ test('projector controls follow clip availability and leave the existing panels 
 import * as THREE from 'three';
 import { SurfacePings } from '../src/scene/surface-pings.ts';
 import { qrSvg } from '../src/ui/qr-modal.ts';
-import { buildShareableUrl } from '../src/state/scene-serializer.ts';
+import { stageAt } from '../src/ui/motion-player.ts';
+import { clipProgress } from '../src/ui/motions.ts';
+import { buildShareableUrl, deserializeSceneStateFromParams } from '../src/state/scene-serializer.ts';
 
 test('QR and Ping are present-only and Ping resets on exit', () => {
   for (const [key, action] of [['Q', 'qr'], ['l', 'ping']]) {
@@ -117,4 +119,17 @@ test('surface rings track moving parts, cap at three hits and release resources'
   pings.spawn(scene, hit, 3300);
   pings.clear();
   assert.equal(scene.children.length, 0);
+});
+
+test('sharing a paused induction flow keeps the same cylinder near a stage boundary', () => {
+  const stages = [0, 25, 50, 75].map((progress) => ({ progress }));
+  const stage = (motion) => stageAt(stages, clipProgress(motion.time, 8, motion.reversed));
+  const animation = { clip: 'airflow-induction', time: 1.9959, playing: false, reversed: false };
+  const model = 'lycoming-io320-b1a';
+  const url = buildShareableUrl({ model, animation }, 'https://example.org/medis/');
+  assert.doesNotThrow(() => qrSvg(url));
+  const params = new URLSearchParams(new URL(url).hash.split('?')[1]);
+  const restored = deserializeSceneStateFromParams(model, params);
+  assert.equal(stage(restored.animation), stage(animation));
+  assert.deepEqual(restored.animation, animation);
 });
