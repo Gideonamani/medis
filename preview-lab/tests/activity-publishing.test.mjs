@@ -28,6 +28,12 @@ test('browser picks the newest valid snapshot without credentials or API calls',
   assert.deepEqual(await choose(null), bundled);
   assert.deepEqual(await choose({ ...live, roadmap: [{ ...live.roadmap[0], url: 'javascript:alert(1)' }] }), bundled);
   assert.deepEqual(await choose({ ...live, generatedAt: 'invalid' }), bundled);
+  // Rendering reads mergedAt for pulls, even when a second date is present.
+  const broken = { ...live, recentChanges: [{ ...live.recentChanges[0], mergedAt: null, updatedAt: date }] };
+  assert.deepEqual(await choose(broken), bundled);
+  assert.deepEqual(await choose(null, broken), null);
+  assert.deepEqual(await choose({ ...live, roadmap: [...live.roadmap, ...live.roadmap] }), bundled);
+  assert.deepEqual(await choose({ ...live, roadmap: [{ ...live.roadmap[0], title: '  ' }] }), bundled);
   assert.equal(await choose(null, null), null);
 });
 
