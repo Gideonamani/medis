@@ -87,6 +87,10 @@ Any change under `preview-lab/src/ui/` follows the [design system](docs/preview-
 - **The check must pass**: `npm run check:ui` in `preview-lab` (it is part of `npm test`, so CI runs it). It fails on a new literal colour or a restyled button with no background. Never add to `preview-lab/tests/ui-style-baseline.json` to get past it; when you fix an entry, delete it. A literal with a real reason takes `/* ui-style-allow: reason */`.
 - **Done means seen.** Put a screenshot of the changed screen in the pull request, next to its design export, on a 390 px phone and on a computer, in `teal-dark` and in a light theme. The check cannot see layout; say what you did not look at.
 
+## Keyword: "MEDIS accessory"
+
+A research dossier uploaded with `/accessory` or the words "MEDIS accessory" means: follow [the accessory routine](skills/accessory-from-dossier/SKILL.md) through to a pull request.
+
 ## Design reflection
 
 After a research, modeling, or verification step, capture a short takeaway when a decision, failure, or finding would help the next assembly. Use the [design reflection template](docs/design-reflection-template.md) and link the evidence, check, or unresolved measurement from the component dossier or handoff. Carry the reusable practice into MEDIS and keep variant-specific evidence with the component.

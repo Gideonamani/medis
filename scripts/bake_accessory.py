@@ -106,6 +106,8 @@ def keyed(keys, t: float) -> float:
 def spin_angles(spin: Spin, samples: int) -> list[float]:
     """Angle (radians) at each of samples + 1 evenly spaced cycle fractions: the integral of the speed keys."""
     steps = [i / samples for i in range(samples + 1)]
+    if spin.angles:
+        return [math.radians(keyed(spin.angles, t)) for t in steps]
     speeds = [keyed(spin.speed, t) for t in steps]
     total = sum((a + b) / 2 for a, b in zip(speeds, speeds[1:])) / samples
     scale = spin.turns * math.tau / total if total else 0.0

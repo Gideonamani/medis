@@ -16,12 +16,15 @@ Vec = tuple[float, float, float]
 @dataclass(frozen=True)
 class Spin:
     """Parts matching `pattern` turn about the axis through `point` (CAD mm) along `axis`, `turns` per cycle.
-    `speed` gives (cycle fraction, share of full speed) keyframes; the angle is its integral."""
+    `speed` gives (cycle fraction, share of full speed) keyframes; the angle is its integral.
+    A part that swings out and back (a throttle) gives `angles` instead: (cycle fraction, degrees) keyframes from the
+    assembled position, and `turns` is ignored."""
     pattern: str
     point: Vec
     axis: Vec
     turns: float
     speed: tuple[tuple[float, float], ...] = ((0.0, 1.0), (1.0, 1.0))
+    angles: tuple[tuple[float, float], ...] = ()
 
 
 @dataclass(frozen=True)
