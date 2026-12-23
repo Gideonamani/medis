@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.explode_plan import Move, Plan
 from core.part_roles import ROLES, PartRole
 
 Vec = tuple[float, float, float]
@@ -209,6 +210,49 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
                            "groups": [str(g) for g in gs]})
         t = end
     return out
+
+
+# ---------------------------------------------------------------------------------------------------- clip
+STAGE_SECONDS = 2.0   # mean length of a stage in the baked clip
+STEP_OVERLAP = 0.5    # each step of a stage starts when the one before it is this far along
+HOLD = 0.04           # share of the clip that rests on the finished layout
+
+
+def clip_plan(layout: Layout, template: Template) -> Plan:
+    """The layout as a clip: stages in template order and, inside a stage, roles in the order the stage lists them.
+
+    Roles that are listed next to each other and share a rank leave together, and so do both banks.
+    """
+    rank_of = {r: (lane, k) for lane, ranks in template.lanes.items() for k, rank in enumerate(ranks) for r in rank.roles}
+    duration = round(STAGE_SECONDS * len(layout.stages) / (1 - HOLD), 1)
+    plan = Plan(duration=duration)
+    by_name = {str(g): g for g in layout.members}
+    listed = {s.id: s.roles for s in template.stages}
+    for k, stage in enumerate(layout.stages, 1):
+        t0, t1 = (stage[e] * duration * (1 - HOLD) for e in ("start", "end"))
+        plan.stages.append({"id": stage["id"], "label": stage["label"],
+                            "start": round(t0 / duration, 4), "end": round(t1 / duration, 4)})
+        steps: list[list[PartRole]] = []
+        last = None
+        for role in listed[stage["id"]]:
+            groups = [by_name[n] for n in stage["groups"] if by_name[n].role == role]
+            if not groups:
+                continue
+            if rank_of[role] == last:
+                steps[-1] += groups
+            else:
+                steps.append(groups)
+            last = rank_of[role]
+        length = (t1 - t0) / (1 + (len(steps) - 1) * STEP_OVERLAP)
+        for n, groups in enumerate(steps):
+            a = t0 + n * STEP_OVERLAP * length
+            for g in groups:
+                for part in layout.members[g]:
+                    plan.moves[part] = [Move(layout.offsets[g], a, a + length)]
+                    plan.layer[part] = k
+    for part in [p for g, names in layout.members.items() if g.role in layout.anchor for p in names] + layout.hidden:
+        plan.moves[part], plan.layer[part] = [], 0
+    return plan
 
 
 # ---------------------------------------------------------------------------------------------------- checks

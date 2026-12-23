@@ -1,6 +1,6 @@
 """Exploded-clip plans: per-part straight moves, eased like the bakers do (pure Python, no CAD runtime).
 
-`core/explode_paths.py` checks and plans them; the bakers and the fast tests only read them.
+`core/explode_layout.py` makes them, `core/explode_paths.py` checks them, the bakers play them.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ class Plan:
     # (prefix_a, prefix_b, reason): label pairs the sweep does not judge, because the model itself has the two
     # solids through each other at rest (a modelling gap to fix in the geometry, not a path to hide)
     waived: list[tuple[str, str, str]] = field(default_factory=list)
+    hidden: list[str] = field(default_factory=list)  # context parts that shrink away at the start of the clip
 
     def waives(self, la: str, lb: str) -> bool:
         return any((la.startswith(a) and lb.startswith(b)) or (la.startswith(b) and lb.startswith(a))
@@ -62,6 +63,7 @@ class Plan:
             "duration": self.duration,
             "stages": self.stages,
             "waived": [list(w) for w in self.waived],
+            "hidden": self.hidden,
             "parts": {
                 k: {"layer": self.layer.get(k, 0),
                     "moves": [{"vec": [round(c, 3) for c in m.vec], "t0": round(m.t0, 4), "t1": round(m.t1, 4)}
@@ -72,7 +74,8 @@ class Plan:
 
     @classmethod
     def from_json(cls, d: dict) -> "Plan":
-        p = cls(duration=d["duration"], stages=d.get("stages", []), waived=[tuple(w) for w in d.get("waived", [])])
+        p = cls(duration=d["duration"], stages=d.get("stages", []), waived=[tuple(w) for w in d.get("waived", [])],
+                hidden=d.get("hidden", []))
         for k, v in d["parts"].items():
             p.moves[k] = [Move(tuple(m["vec"]), m["t0"], m["t1"]) for m in v["moves"]]
             p.layer[k] = v.get("layer", 0)

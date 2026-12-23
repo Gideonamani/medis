@@ -22,15 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core import explode_layout as L  # noqa: E402
-from core.legacy_part_roles import role_of  # noqa: E402
+from installation_clip import layout_for  # noqa: E402
 
 # Component type -> divisor that turns a normalised integer into a float (glTF 2.0, KHR_mesh_quantization).
 _NORM = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
 # Installed powerplants and where their own files live. Every other model is a bare engine: template only.
-INSTALLATIONS = {
-    "pa30-io320-b1a-left": "pa30_30_1231_left_lycoming_io320_b1a",
-    "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
-}
 
 
 def read_glb(path: Path) -> dict:
@@ -102,11 +98,8 @@ def layout_glb(model: str, doc: dict, manifest: dict | None = None) -> tuple[L.L
         if name in parts:
             raise ValueError(f"two parts are called {name!r}")
         index[name] = i
-        parts[name] = (role_of(name, L.centre(box)), box)
-    folder = INSTALLATIONS.get(model)
-    exceptions = ROOT / "powerplants" / folder / "explode.json" if folder else None
-    layout = L.solve(parts, L.load_template(installation="tractor_installation" if folder else None),
-                     L.Exceptions.load(exceptions if exceptions and exceptions.is_file() else None))
+        parts[name] = box
+    layout, _ = layout_for(model, parts)
     drawn = {index[p]: v for p, v in layout.part_offsets().items()}
     stage_of = {g: k for k, s in enumerate(layout.stages) for g in s["groups"]}
     scene = {

@@ -1,4 +1,4 @@
-"""Tests for the common explode-path checker and planner (`core/explode_paths.py`)."""
+"""Tests for the common explode-path checker (`core/explode_paths.py`)."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ class PlanTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_CAD, "requires build123d, numpy and scipy")
-class SweepAndPlannerTests(unittest.TestCase):
+class SweepTests(unittest.TestCase):
     @staticmethod
     def _box(label: str, size, at):
         import build123d as bd
@@ -58,48 +58,6 @@ class SweepAndPlannerTests(unittest.TestCase):
         parts = [self._box("a", (20, 20, 20), (0, 0, 0)), self._box("b", (20, 20, 20), (0, 0, 10))]  # overlap at rest
         both = Plan(moves={k: [Move((0, 0, 100), 0.0, 1.0)] for k in "ab"}, duration=1.0)
         self.assertEqual(sweep(parts, both, workers=1)["hits"], [])
-
-    def test_planner_takes_the_lid_off_before_the_part_under_it(self) -> None:
-        from core.explode_paths import Group, Teardown
-
-        # a base with a part standing in a cup (4 walls) closed by a lid: the part can only leave upward
-        # once the lid has gone; the walls and the base stay.
-        parts = [
-            self._box("base", (60, 60, 6), (0, 0, -3)),
-            self._box("wall_n", (60, 4, 30), (0, 28, 15)), self._box("wall_s", (60, 4, 30), (0, -28, 15)),
-            self._box("wall_e", (4, 60, 30), (28, 0, 15)), self._box("wall_w", (4, 60, 30), (-28, 0, 15)),
-            self._box("inner", (20, 20, 20), (0, 0, 16)),
-            self._box("lid", (60, 60, 4), (0, 0, 32)),
-        ]
-        groups = [Group("base", ["base"], anchor=True),
-                  Group("cup", ["wall_n", "wall_s", "wall_e", "wall_w"], anchor=True),
-                  Group("inner", ["inner"], tier=0), Group("lid", ["lid"], tier=1)]
-        td = Teardown(parts, groups, gap_mm=10.0, log=lambda *_: None)
-        left = td.run()
-        self.assertEqual(td.order, ["lid", "inner"])  # tier 0 was blocked until the lid left
-        self.assertEqual(left, [])
-        self.assertEqual(td.stuck, {})
-        up = td.legs["inner"][-1][0]
-        self.assertAlmostEqual(float(up[2]), 1.0)
-        # the inner part ends above the parked lid's old place: clear of it by the gap, no overlap
-        self.assertGreaterEqual(td.disp["inner"][2], 10.0)
-
-    def test_layout_staggers_groups_along_x_instead_of_stacking_them(self) -> None:
-        from core.explode_paths import Group, Teardown
-
-        # two covers side by side on a base, both lifted +Z: stacked straight up they would share one column, staged
-        # they sit at different X stations at the same small height
-        parts = [self._box("base", (200, 60, 6), (0, 0, -3)),
-                 self._box("a", (60, 60, 10), (-60, 0, 5)), self._box("b", (60, 60, 10), (60, 0, 5))]
-        groups = [Group("base", ["base"], anchor=True), Group("a", ["a"], tier=0), Group("b", ["b"], tier=1)]
-        td = Teardown(parts, groups, gap_mm=10.0, log=lambda *_: None)
-        left = td.run(staged=True)
-        self.assertEqual(left, [])
-        (la, ha), (lb, hb) = td.gbox["a"], td.gbox["b"]
-        fa, fb = (la + td.disp["a"], ha + td.disp["a"]), (lb + td.disp["b"], hb + td.disp["b"])
-        apart = fa[1][0] + 10.0 <= fb[0][0] or fb[1][0] + 10.0 <= fa[0][0] or fa[1][2] + 10.0 <= fb[0][2] or fb[1][2] + 10.0 <= fa[0][2]
-        self.assertTrue(apart, (td.disp["a"], td.disp["b"]))
-        self.assertLess(abs(td.disp["a"][2]) + abs(td.disp["b"][2]), 100.0)  # no tall column
 
 
 if __name__ == "__main__":

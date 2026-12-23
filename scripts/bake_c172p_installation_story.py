@@ -3,31 +3,17 @@
 
 Starts from the whole firewall-forward installation (`c172p_installation.installation_parts`:
 O-320-D2J with its moving parts, propeller and spinner, cowling, baffles and oil cooler, airbox,
-filter and exhaust) and bakes three glTF clips:
+filter and exhaust) and bakes the glTF clips:
 
   1. `operating-cycle` (6 s, 720 deg, loops): everything installed and closed; propeller, spinner
      and crankshaft turn, pistons, rods, valves, camshaft and timing idlers follow the crank, the alternator
      turns.
-  2. `exploded` (the layered teardown, `EXPLODED_DURATION` s), with the engine running at first:
-       0  running, cowling closed
-       1  cowling opens and moves away (upper up, lower down, firewall aft)
-       2  baffles and oil cooler move away
-       3  intake (airbox, filter, carburetor, runners) and exhaust move away
-       4  ignition harness, spark plugs and tubing move away
-       5  accessories move away (magnetos, alternator, starter, oil filter...)
-          the engine runs down and stops at its rest pose
-       6  cylinder assemblies slide off the pistons; rod caps drop; pistons and rods withdraw
-       7  crankcase halves part, camshaft lifts, sump and accessory housing move away
-       8  crankshaft and propeller, alone, turn two revolutions
-       9  propeller comes off the crank as in the front-stack study (spinner dome, bolts
-          unthreading, forward bulkhead, propeller, dowels and aft bulkhead, spacer, ring gear)
-  3. `reassembly`: the same path back. Positions retrace the exploded clip in reverse time, but the
-     crank still turns forwards (it is not the exploded clip played backwards).
+  2. `exploded`: the powerplant comes apart around the crankshaft, stage by stage, from the outside in.
+     The layout and timing come from part roles (`scripts/installation_clip.py`), not from this file.
+  3. the system flows.
 
-Every motion is a function of two things: the crank angle (which drives pistons, rods, valves,
-camshaft, alternator, propeller) and each part's exit path (a list of straight moves). The
-renderer `tools/story-render/render_story.mjs` turns the clips into a video and fades each layer
-out once it has moved clear.
+Reassembly is the exploded clip played backwards by the viewer. `tools/story-render/render_story.mjs`
+turns the clips into a video.
 
 Usage:
   python scripts/bake_c172p_installation_story.py --out <dir>             # build CAD, export, bake
@@ -42,7 +28,7 @@ import json
 import math
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,155 +51,37 @@ from scripts.bake_o320_web_release import (  # noqa: E402
     _qrot,
     _recenter_node_mesh_to_pivot,
     _sha256,
-    _smoothstep,
 )
 import valvetrain_motion as VM  # noqa: E402
+from core.explode_plan import Plan  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
 
+MODEL_ID = "c172p-o320-d2j-installation"
 REST_CRANK_DEG = 30.0          # pose the CAD is built in (standalone engine rest pose)
 OP_DURATION = 6.0
-SAMPLE_HZ = 30.0               # keyframe rate while the crank turns (<= 6 deg a key at full speed)
-MOVE_SAMPLES = 10              # keys per straight move (smoothstep eased)
 SIGN = D2J_I.CRANK_ROTATION_SIGN
 
-# --------------------------------------------------------------------------- timeline (s)
-# Stage windows of the exploded clip; reassembly runs the same windows backwards.
-STAGES: list[tuple[str, float, float, str]] = [
-    ("running", 0.0, 5.0, "Engine running, cowling closed"),
-    ("cowling", 5.0, 9.5, "Cowling opens and moves away"),
-    ("baffles", 9.5, 12.5, "Baffles and oil cooler move away"),
-    ("intake_exhaust", 12.5, 15.5, "Intake and exhaust move away"),
-    ("harness_tubing", 15.5, 18.5, "Ignition harness, plugs and tubing move away"),
-    ("accessories", 18.5, 21.5, "Accessories move away"),
-    ("rundown", 21.5, 23.5, "Engine runs down and stops"),
-    ("cylinders", 23.5, 29.5, "Cylinders, pistons and rods come off"),
-    ("crankcase", 29.5, 33.0, "Crankcase parts"),
-    ("crank_spin", 33.0, 37.0, "Crankshaft and propeller turn on their own"),
-    ("propeller", 37.0, 47.0, "Propeller comes off the crankshaft"),
-    ("hold", 47.0, 48.0, "Crankshaft alone"),
-]
-EXPLODED_DURATION = STAGES[-1][2]
-STAGE = {name: (t0, t1) for name, t0, t1, _ in STAGES}
 
-# Crank turns (deg) in the two spinning spans: whole 4-stroke cycles, so the engine stops at its
-# rest pose and the pistons, valves and camshaft come back to where the CAD put them.
-RUN_SPAN = (0.0, STAGE["rundown"][1])
-RUN_DEG = 720.0 * 5
-SOLO_SPAN = STAGE["crank_spin"]
-SOLO_DEG = 720.0
-
-
-def _trapezoid(u: float, accel: float = 0.15) -> float:
-    """Position along a trapezoidal speed profile, 0..1 (smooth start, cruise, smooth stop)."""
-    u = min(max(u, 0.0), 1.0)
-    vmax = 1.0 / (1.0 - accel)
-    if u < accel:
-        return 0.5 * vmax * u * u / accel
-    if u <= 1.0 - accel:
-        return 0.5 * vmax * accel + vmax * (u - accel)
-    d = 1.0 - u
-    return 1.0 - 0.5 * vmax * d * d / accel
-
-
-def crank_angle_exploded(t: float) -> float:
-    """Crank angle (deg, from the rest pose) at time t of the exploded clip."""
-    a = RUN_DEG * _trapezoid((t - RUN_SPAN[0]) / (RUN_SPAN[1] - RUN_SPAN[0]))
-    if t > SOLO_SPAN[0]:
-        a += SOLO_DEG * _trapezoid((t - SOLO_SPAN[0]) / (SOLO_SPAN[1] - SOLO_SPAN[0]))
-    return a
-
-
-TOTAL_DEG = RUN_DEG + SOLO_DEG
-
-
-def crank_angle_reassembly(t: float) -> float:
-    """Crank angle in the reassembly clip: positions retrace, the crank still turns forwards."""
-    return TOTAL_DEG - crank_angle_exploded(EXPLODED_DURATION - t)
-
-
-def spin_sample_times(duration: float, spans: list[tuple[float, float]]) -> list[float]:
-    times = []
-    for a, b in spans:
-        n = max(2, int(math.ceil((b - a) * SAMPLE_HZ)))
-        times += [a + (b - a) * k / n for k in range(n + 1)]
-    return [t for t in times if 0.0 <= t <= duration]
-
-
-# --------------------------------------------------------------------------- exit paths
-@dataclass(frozen=True)
-class Move:
-    """Straight move `vec_m` (engine frame, metres) eased over [t0, t1] of the exploded clip."""
-
-    vec_m: tuple[float, float, float]
-    t0: float
-    t1: float
-
-
+# --------------------------------------------------------------------------- parts
 @dataclass
 class Part:
     old_idx: int
     name: str
     layer: str
     center_m: tuple[float, float, float]
-    moves: list[Move] = field(default_factory=list)
-    spin: tuple[float, float, float] | None = None      # bolt unthreading: (turns, t0, t1)
     kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | gear | static
     cyl: int = 0
     valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve"
     gear: str | None = None                                # GEAR_TRAIN key when kind == "gear"
 
 
-def _window(stage: str, a: float, b: float) -> tuple[float, float]:
-    """Sub-window [a, b] (fractions) of a stage."""
-    t0, t1 = STAGE[stage]
-    return t0 + (t1 - t0) * a, t0 + (t1 - t0) * b
-
-
-def _side(v: float) -> float:
-    return 1.0 if v >= 0.0 else -1.0
-
-
-def _prop_schedule(base: str) -> tuple[tuple[float, float, float], tuple[float, float], float] | None:
-    """Propeller removal (front-stack study order), mapped onto the `propeller` stage window.
-
-    Returns (move in metres, (t0, t1) fractions of the stage, unthreading turns)."""
-    if base == "0550236-8_Spinner_Dome":
-        return (1.065, 0, 0), (0.00, 0.14), 0.0
-    if base.startswith("A2513-38_"):
-        return (0.875, 0, 0), (0.14, 0.32), 4.0
-    if base.startswith("A1638-11_"):
-        return (0.615, 0, 0), (0.25, 0.35), 0.0
-    if base == "0550321-4_Spinner_Bulkhead_Fwd":
-        return (0.520, 0, 0), (0.35, 0.46), 0.0
-    if base.startswith("1C160_DTM7557_"):
-        return (0.460, 0, 0), (0.46, 0.60), 0.0
-    if base.startswith("A2973-6_"):
-        return (0.380, 0, 0), (0.60, 0.69), 0.0
-    if base == "0550321-10_Spinner_Bulkhead_Aft":
-        return (0.310, 0, 0), (0.63, 0.72), 0.0
-    if base == "C-4516_Propeller_Spacer":
-        return (0.225, 0, 0), (0.72, 0.85), 0.0
-    if base.startswith(("74414", "72566")):
-        return (0.165, 0, 0), (0.85, 1.00), 0.0
-    return None
-
-
-def plan_part(p: Part) -> None:
-    """Fill in `kind`, `moves` and `spin` for one part from its layer, name and position."""
+def classify_part(p: Part) -> None:
+    """Fill in how the crank drives one part (`kind`), from its layer, name and position."""
     low = p.name.lower()
     cx, cy, cz = p.center_m
-
-    # --- motion driven by the crank angle
     if p.layer == "crankshaft_propeller":
         p.kind = "crank"
-        base = p.name.split("__", 1)[1] if "__" in p.name else p.name
-        sched = _prop_schedule(base)
-        if sched is not None:
-            vec, (a, b), turns = sched
-            t0, t1 = _window("propeller", a, b)
-            p.moves.append(Move(vec, t0, t1))
-            if turns:
-                p.spin = (turns, t0, t1)
         return
     for n in (1, 2, 3, 4):
         if low.startswith(f"pistonrod_cyl{n}__"):
@@ -243,250 +111,22 @@ def plan_part(p: Part) -> None:
         p.kind = "gear"
         p.gear = hit[0].key
 
-    # --- exit path by layer
-    L = p.layer
-    if low.startswith("mount__") and "_firewall_mount_" not in low:
-        _plan_mount_part(p, low)
-        return
-    # The filter cover screws engage the raised seat. Keep the whole pan and
-    # element on the lower cowl while retaining their induction catalogue group.
-    chin_filter = low.startswith((
-        "induction__0552163-", "induction__c294510-", "induction__s1853-1_filter_fastener_",
-        "induction__an509-10r8_cover_screw_",
-    ))
-    if L == "cowling" or chin_filter:
-        if low.startswith("mount__") and "firewall_mount_bolt" in low:
-            # AN6 mount-to-firewall bolts: their heads are aft of the firewall, so they withdraw
-            # aft along their own axis, ahead of the firewall all the way (farther, earlier).
-            p.moves.append(Move((-1.80, 0, 0), *_window("cowling", 0.60, 0.80)))
-        elif low.startswith("mount__") and ("firewall_mount_nut" in low or "firewall_mount_washer" in low):
-            # Nut and washer off the forward end of the bolt first, then outboard.
-            p.moves.append(Move((0.03, 0, 0), *_window("cowling", 0.45, 0.52)))
-            if cz > 0:
-                p.moves.append(Move((0, _side(cy) * 0.40, 0), *_window("cowling", 0.52, 0.62)))
-            else:  # outboard of the lower lugs is the MS3506-1 receptacle
-                p.moves.append(Move((0, 0, -0.40), *_window("cowling", 0.52, 0.62)))
-        elif low.startswith(("cowl__firewall", "firewall__", "ducting__", "plumbing__")):
-            # Firewall and its forward-mounted valve box / fuel strainer leave aft together (1.6 m).
-            p.moves.append(Move((-1.60, 0, 0), *_window("cowling", 0.75, 1.0)))
-        elif not chin_filter and (cz > 0.012 or "upper" in low or "oil_door" in low or "oil_access" in low or "placard" in low):
-            p.moves.append(Move((0, 0, 0.06), *_window("cowling", 0.00, 0.20)))
-            p.moves.append(Move((0, 0, 0.80), *_window("cowling", 0.20, 0.65)))
-        else:
-            p.moves.append(Move((0, 0, -0.06), *_window("cowling", 0.15, 0.35)))
-            p.moves.append(Move((0, 0, -0.80), *_window("cowling", 0.35, 0.80)))
-    elif L == "baffles" and low.startswith("battery__"):
-        # The battery bay (tray, battery, contactors and hoods, receptacle, and the short cables
-        # between them) leaves as one rigid group as soon as the firewall has gone, before the
-        # mount and the lower ignition leads: its parts never move relative to each other, so a
-        # cable cannot pass through a contactor or its hood.
-        p.moves.append(Move((-0.65, 0.30, 0), *_window("baffles", 0.0, 0.30)))
-    elif L == "baffles" and low.startswith("plumbing__"):
-        # -8 oil cooler hoses detach aft before the 8406R oil cooler lifts out with the baffles.
-        p.moves.append(Move((-0.85, 0, 0), *_window("baffles", 0.0, 0.14)))
-    elif L == "baffles" and low.startswith("ducting__"):
-        if "0555309_cabin_heat" in low:
-            # Baffle takeoff collar rides up with 0555309-1 RH rear baffle.
-            p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
-            p.moves.append(Move((0, -0.15, 0), *_window("baffles", 0.15, 1.0)))
-        else:
-            p.moves.append(Move((-0.85, -0.15, 0), *_window("baffles", 0.0, 0.14)))
-    elif L == "baffles" and ("0555211-9_baffle_rear_vertical_lh" in low or "ms35489-18_grommet_rear_lh" in low):
-        # Its notch (and the grommet in it) closes round the upper-left isolator stack and truss
-        # cup: it waits until the pilot, the last piece of that stack, has gone.
-        p.moves.append(Move((0, 0, 0.60), *_window("accessories", MOUNT_PILOT[2], 1.0)))
-    elif L == "baffles":
-        if "intercyl" in low or "inter_cyl" in low or "tie_rod" in low or "0450277" in low:
-            p.moves.append(Move((0, 0, -0.65), *_window("baffles", 0.0, 0.8)))
-        else:
-            p.moves.append(Move((0, 0, 0.70), *_window("baffles", 0.15, 1.0)))
-            p.moves.append(Move((0, _side(cy) * 0.15, 0), *_window("baffles", 0.15, 1.0)))
-    elif L == "intake_exhaust" and low.startswith("battery__"):
-        # KA12 (starter) and C611503 (alternator B-lead) run below the exhaust risers and intake
-        # flanges: they go first, ahead of both. C611503 goes straight down. KA12 is threaded
-        # between induction pipe #2, the lower harness loop clamp and riser #2: outboard and down
-        # is the least bad straight path, and it still grazes the pipe and clamp (open item).
-        if "ka12" in low:
-            p.moves.append(Move((0, 0.50, -0.30), *_window("intake_exhaust", 0.0, 0.25)))
-        else:
-            p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", 0.0, 0.25)))
-    elif L == "intake_exhaust" and low.startswith("plumbing__"):
-        p.moves.append(Move((-0.55, 0, -0.45), *_window("intake_exhaust", 0.0, 0.35)))
-    elif L == "intake_exhaust":
-        early = low.startswith(("exhaust__", "ducting__"))
-        a, b = (0.0, 0.7) if early else (0.3, 1.0)
-        p.moves.append(Move((0, 0, -0.75), *_window("intake_exhaust", a, b)))
-    elif L == "harness_tubing":
-        if low.startswith("plumbing__"):
-            p.moves.append(Move((-0.75, 0, 0), *_window("harness_tubing", 0.0, 0.70)))
-        elif low.startswith("sparkplug__"):
-            p.moves.append(Move((0, _side(cy) * 0.30, 0), *_window("harness_tubing", 0.35, 1.0)))
-        elif cz < -0.05:
-            p.moves.append(Move((0, 0, -0.55), *_window("harness_tubing", 0.0, 0.75)))
-        else:
-            p.moves.append(Move((0, 0, 0.60), *_window("harness_tubing", 0.0, 0.75)))
-    elif L == "accessories":
-        if "breather_draft" in low:
-            # Under the truss's arched top tube: up only once the truss has gone.
-            p.moves.append(Move((0, 0, 0.50), *_window("accessories", MOUNT_TRUSS_WINDOW[1], 0.95)))
-        elif cz > 0.10:
-            p.moves.append(Move((0, 0, 0.50), *_window("accessories", 0.0, 0.85)))
-        elif cx < -0.45:
-            p.moves.append(Move((-0.65, 0, 0), *_window("accessories", 0.0, 0.85)))
-        else:
-            p.moves.append(Move((0, _side(cy) * 0.25, -0.50), *_window("accessories", 0.15, 1.0)))
-    elif L == "cylinders":
-        n = p.cyl or _nearest_cylinder(cx)
-        bank = I_B1A.CYLINDERS[n].bank_sign
-        if low.startswith(f"pistonrod_cyl{n}__") and any(k in low for k in ("conrod_cap", "conrod_bolt", "conrod_nut")):
-            # Cap, bolts and nuts: away from the pin towards the crank axis, then down between
-            # the cheeks of their own throw.
-            p.moves.append(Move((0, -bank * 0.022, 0), *_window("cylinders", 0.45, 0.55)))
-            p.moves.append(Move((0, 0, -0.55), *_window("cylinders", 0.55, 0.75)))
-        elif low.startswith(f"pistonrod_cyl{n}__"):
-            p.moves.append(Move((0, bank * 0.38, 0), *_window("cylinders", 0.75, 1.0)))
-        else:
-            p.moves.append(Move((0, bank * 0.62, 0), *_window("cylinders", 0.0, 0.45)))
-    elif L == "crankcase":
-        if p.kind == "cam" or (low.startswith("valvetrain__") and cz > 0.03):
-            p.moves.append(Move((0, 0, 0.45), *_window("crankcase", 0.35, 1.0)))
-        elif low.startswith("acchousing__") or cx < -0.53:
-            p.moves.append(Move((-0.55, 0, 0), *_window("crankcase", 0.0, 0.6)))
-        elif cz < -0.09:
-            p.moves.append(Move((0, 0, -0.55), *_window("crankcase", 0.0, 0.6)))
-        elif low.startswith("valvetrain__"):
-            p.moves.append(Move((0, _side(cy) * 0.45, 0.25), *_window("crankcase", 0.35, 1.0)))
-        else:
-            p.moves.append(Move((0, _side(cy) * 0.55, 0), *_window("crankcase", 0.2, 1.0)))
-
-
-# The 0551023-1 mount and its four Lord J-9613-49 isolator stacks leave in the accessories stage,
-# after the ignition leads: the leads wrap round behind the isolators to the magnetos, so the truss
-# cannot go aft while they are there. (The lower leads and the long starter and alternator cables
-# also lie on the truss's lower tubes, so they cannot come down cleanly before it goes either; that
-# circle is an open item, see the C172P firewall/mount dossier, PR #63 review fixes.)
-# Each truss cup is captive between an isolator's forward and aft bonded plates, and the four ear
-# axes are canted differently, so no straight move clears a stack that is still in the crankcase
-# ear. What passes through the ear comes out along the ear axis first; the rest of each stack never
-# moves relative to the truss and rides out with it; the pilot, which sits in the ear's counterbore
-# behind the forward plate, follows along its axis once the truss has gone:
-#   forward nut and washer        off the bolt (along the axis, toward the engine), then wait
-#   AN7 bolt, snubber, spacer      out along the axis, away from the engine, then with the truss
-#   aft half, forward body and plate, ground strap   with the truss
-#   pilot                          out along the axis, then aft, short of where the truss stops
-MOUNT_STAGE = "accessories"
-MOUNT_TRUSS_MOVE = (-0.70, 0.0, 0.0)
-MOUNT_TRUSS_WINDOW = (0.30, 0.62)
-MOUNT_RIDES_WITH_TRUSS = (
-    "isolator_aft_elastomer_pad_",
-    "isolator_aft_plate_",
-    "isolator_aft_elastomer_body_",
-    "isolator_fwd_elastomer_body_",
-    "isolator_fwd_plate_",
-    "ground_strap",
-    "engine_mount_truss",
-)
-MOUNT_AXIAL: tuple[tuple[str, float, float, float], ...] = (
-    # (label key, metres along the ear axis away from the engine, window); outside in
-    ("an7-45a_engine_mount_bolt_", 0.32, 0.06, 0.16),
-    ("s1450-7n32-125_snubber_washer_aft_", 0.30, 0.14, 0.22),
-    ("spacer_sleeve_", 0.28, 0.20, 0.30),
-)
-MOUNT_NUT_OFF = (0.012, 0.00, 0.04)     # along the axis toward the engine: clear of the bolt tip
-MOUNT_PILOT = (0.12, 0.62, 0.70)        # along the axis, after the truss
-MOUNT_PILOT_AWAY = (-0.40, 0.70, 0.85)  # then aft, stopping short of the parked truss
-
-
-def _ear_for(low: str):
-    for ear in D2J_I.DYNAFOCAL_EARS:
-        if low.endswith("_" + ear.name):
-            return ear
-    raise ValueError(f"no dynafocal ear named in {low!r}")
-
-
-# Once off the bolt, the forward nut and washer go 1 m outboard, beyond where the cylinders and
-# crankcase halves stop. (x, outboard, z) in metres. Straight up or down hits the pushrod shrouds,
-# sump and crankcase.
-MOUNT_NUT_AWAY = (0.0, 1.0, -0.05)
-MOUNT_NUT_AWAY_WINDOW = (0.16, 0.30)   # after the bolt has gone: outboard has a component back along the axis
-
-
-def _plan_mount_part(p: Part, low: str) -> None:
-    """Exit path of a `Mount__` part in `MOUNT_STAGE` (see the notes above)."""
-    def w(a: float, b: float) -> tuple[float, float]:
-        return _window(MOUNT_STAGE, a, b)
-
-    truss = Move(MOUNT_TRUSS_MOVE, *w(*MOUNT_TRUSS_WINDOW))
-    if any(k in low for k in MOUNT_RIDES_WITH_TRUSS):
-        p.moves.append(truss)
-        return
-    ear = _ear_for(low)
-    aft = tuple(-c for c in ear.axis)            # unit, along the ear axis away from the engine
-    if "ms20365-720c_engine_mount_nut_" in low or "nas1149f0732p_washer_fwd_" in low:
-        d, a, b = MOUNT_NUT_OFF
-        p.moves.append(Move(tuple(d * c for c in ear.axis), *w(a, b)))
-        x, out, z = MOUNT_NUT_AWAY
-        p.moves.append(Move((x, out * ear.sign_y, z), *w(*MOUNT_NUT_AWAY_WINDOW)))
-        return
-    for key, dist, a, b in MOUNT_AXIAL:
-        if key in low:
-            p.moves.append(Move(tuple(dist * c for c in aft), *w(a, b)))
-            p.moves.append(truss)
-            return
-    if "isolator_fwd_elastomer_pilot_" in low:
-        d, a, b = MOUNT_PILOT
-        p.moves.append(Move(tuple(d * c for c in aft), *w(a, b)))
-        dx, a, b = MOUNT_PILOT_AWAY
-        p.moves.append(Move((dx, 0, 0), *w(a, b)))
-        return
-    raise ValueError(f"no exit path for mount part {p.name!r}")
-
-
-def _nearest_cylinder(x_m: float) -> int:
-    return min(I_B1A.CYLINDERS, key=lambda n: abs(I_B1A.CYLINDERS[n].x / 1000.0 - x_m))
-
-
-def displacement(p: Part, t: float) -> tuple[float, float, float]:
-    d = [0.0, 0.0, 0.0]
-    for m in p.moves:
-        if t <= m.t0:
-            continue
-        u = 1.0 if t >= m.t1 else _smoothstep((t - m.t0) / (m.t1 - m.t0))
-        for i in range(3):
-            d[i] += m.vec_m[i] * u
-    return d[0], d[1], d[2]
-
-
-def spin_deg(p: Part, t: float) -> float:
-    if p.spin is None:
-        return 0.0
-    turns, t0, t1 = p.spin
-    if t <= t0:
-        return 0.0
-    u = 1.0 if t >= t1 else _smoothstep((t - t0) / (t1 - t0))
-    # A right-hand thread backs out turning CCW seen from its head (from the front, looking aft):
-    # a positive angle about +X.
-    return 360.0 * turns * u
-
 
 # --------------------------------------------------------------------------- pose evaluation
 CAM_PIVOT = (0.0, 0.0, S_B1A.camshaft_z / 1000.0)
 ALT_PIVOT = (0.0, -0.137, -0.130)
 
 
-def pose(p: Part, t0, r0, theta: float, d, spin: float):
+def pose(p: Part, t0, r0, theta: float):
     """Node (translation, rotation) in engine metres for crank angle `theta` (deg from rest)."""
     crank_abs = REST_CRANK_DEG + theta
     if p.kind == "crank":
         q = _q_axis_x(SIGN * theta)
-        # Bolts are recentred on their own axis: spin about it first, then turn with the crank.
-        r = _qmul(q, _qmul(_q_axis_x(spin), r0)) if spin else _qmul(q, r0)
-        tt = _qrot(q, t0)
-        return (tt[0] + d[0], tt[1] + d[1], tt[2] + d[2]), r
+        return _qrot(q, t0), _qmul(q, r0)
     if p.kind == "piston":
         _, _, wy0, _ = _crankpin_and_rod_state(p.cyl, REST_CRANK_DEG)
         _, _, wy, _ = _crankpin_and_rod_state(p.cyl, crank_abs)
-        return (t0[0] + d[0], t0[1] + (wy - wy0) + d[1], t0[2] + d[2]), r0
+        return (t0[0], t0[1] + (wy - wy0), t0[2]), r0
     if p.kind == "rod":
         st = I_B1A.CYLINDERS[p.cyl]
         sx = st.x / 1000.0
@@ -495,23 +135,22 @@ def pose(p: Part, t0, r0, theta: float, d, spin: float):
         q = _q_axis_x(a - a0)
         rel = (t0[0] - sx, t0[1] - py0, t0[2] - pz0)
         rt = _qrot(q, rel)
-        return (sx + rt[0] + d[0], py + rt[1] + d[1], pz + rt[2] + d[2]), _qmul(q, r0)
+        return (sx + rt[0], py + rt[1], pz + rt[2]), _qmul(q, r0)
     if p.kind == "valve":
         # t0, r0 are the CAD pose (rockers, pushrods and valves on the base circle; see valvetrain_motion.py).
-        tt, rr = VM.node_motion(*p.valve_train, crank_abs).node(t0, r0)
-        return (tt[0] + d[0], tt[1] + d[1], tt[2] + d[2]), rr
+        return VM.node_motion(*p.valve_train, crank_abs).node(t0, r0)
     if p.kind == "cam":
         # Half crank speed in the crank's direction (crank -> idler -> cam gear), as the CAD lobes are built.
         q = _q_axis_x(VM.cam_rotation_deg(crank_abs) - VM.cam_rotation_deg(REST_CRANK_DEG))
-        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
+        return t0, _qmul(q, r0)
     if p.kind == "alt":
         q = _q_axis_x(SIGN * 3.0 * theta)
-        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
+        return t0, _qmul(q, r0)
     if p.kind == "gear":
         # Mesh recentred on its shaft (bake()): a pure turn at the gear-train speed keeps every pair in mesh.
         q = _q_axis_x(GEAR_TRAIN.angle(p.gear, theta))
-        return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), _qmul(q, r0)
-    return (t0[0] + d[0], t0[1] + d[1], t0[2] + d[2]), r0
+        return t0, _qmul(q, r0)
+    return t0, r0
 
 
 def _crank_driven(p: Part) -> bool:
@@ -617,7 +256,7 @@ def write_thumbnail_source(doc: dict, binary: bytearray, out_glb: Path) -> None:
 
 
 def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
-         thumbnail_source: bool = False) -> tuple[list[Part], dict]:
+         thumbnail_source: bool = False) -> tuple[list[Part], dict, Plan]:
     doc, binary = _load_glb(source_glb)
     binary = _merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
@@ -637,6 +276,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         return _qmul(q_root, r)
 
     parts: list[Part] = []
+    boxes = {}
     missing = []
     for old_idx, node in enumerate(nodes):
         if "mesh" not in node:
@@ -649,22 +289,21 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         lo, hi = _node_world_bbox_m(doc, node)
         c = tuple(0.5 * (lo[i] + hi[i]) for i in range(3))
         p = Part(old_idx, name, layer, c)
-        plan_part(p)
+        classify_part(p)
         parts.append(p)
+        boxes[name] = tuple(1000.0 * v for v in (*lo, *hi))
     if missing:
         raise ValueError(f"{len(missing)} GLB nodes have no layer, e.g. {missing[:5]}")
     names = [p.name for p in parts]
     if len(set(names)) != len(names):
         raise ValueError("duplicate node names in the GLB")
+    plan = plan_for(MODEL_ID, boxes)
 
-    # Bolts spin about their own axis while they unthread: put each node origin on that axis.
-    # The camshaft and alternator rotor turn about their own axes: same treatment.
+    # The camshaft, alternator rotor and gears turn about their own axes: put each node origin on that axis.
     for p in parts:
         if p.name == "MZ_6222_sliding_pinion_study":
             from scripts.starter_motion import pivot_m as starter_pivot
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, starter_pivot())
-        elif p.spin is not None:
-            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, (0.0, p.center_m[1], p.center_m[2]))
         elif p.kind == "cam":
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, CAM_PIVOT)
         elif p.kind == "alt":
@@ -672,31 +311,9 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         elif p.kind == "gear":
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, pivot_m(p.gear))
 
-    def track(p: Part, times: list[float], theta_of, disp_of, spin_of):
+    def rest(p: Part):
         node = nodes[p.old_idx]
-        t0 = tuple(node.get("translation", [0.0, 0.0, 0.0]))
-        r0 = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-        trans, rots = [], []
-        for t in times:
-            tt, rr = pose(p, t0, r0, theta_of(t), disp_of(t), spin_of(t))
-            trans.extend(to_gltf_t(tt))
-            rots.extend(to_gltf_r(rr))
-        return trans, rots
-
-    def times_for(p: Part, duration: float, spin_spans, reverse: bool) -> list[float]:
-        ts = {0.0, duration}
-        if _crank_driven(p):
-            ts.update(spin_sample_times(duration, spin_spans))
-        for m in p.moves:
-            a, b = (duration - m.t1, duration - m.t0) if reverse else (m.t0, m.t1)
-            ts.update(a + (b - a) * k / MOVE_SAMPLES for k in range(MOVE_SAMPLES + 1))
-        if p.spin is not None:
-            _, a, b = p.spin
-            if reverse:
-                a, b = duration - b, duration - a
-            n = int((b - a) * SAMPLE_HZ * 2) + 2
-            ts.update(a + (b - a) * k / n for k in range(n + 1))
-        return sorted(ts)
+        return tuple(node.get("translation", [0.0, 0.0, 0.0])), tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
 
     # Clip 1: operating cycle, installed.
     op_tracks = []
@@ -704,31 +321,16 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     for p in parts:
         if not _crank_driven(p):
             continue
-        trans, rots = track(p, op_times, lambda t: 720.0 * t / OP_DURATION, lambda t: (0, 0, 0), lambda t: 0.0)
+        trans, rots = [], []
+        for t in op_times:
+            tt, rr = pose(p, *rest(p), 720.0 * t / OP_DURATION)
+            trans.extend(to_gltf_t(tt))
+            rots.extend(to_gltf_r(rr))
         op_tracks.append((p.old_idx, "translation", op_times, trans))
         op_tracks.append((p.old_idx, "rotation", op_times, rots))
 
-    # Clips 2 and 3: layered teardown and the way back.
-    T = EXPLODED_DURATION
-    spans = [RUN_SPAN, SOLO_SPAN]
-    rev_spans = [(T - b, T - a) for a, b in spans]
-    exp_tracks, re_tracks = [], []
-    for p in parts:
-        if not p.moves and not _crank_driven(p):
-            continue
-        ts = times_for(p, T, spans, reverse=False)
-        trans, rots = track(p, ts, crank_angle_exploded, lambda t, p=p: displacement(p, t), lambda t, p=p: spin_deg(p, t))
-        exp_tracks.append((p.old_idx, "translation", ts, trans))
-        if _crank_driven(p) or p.spin is not None:
-            exp_tracks.append((p.old_idx, "rotation", ts, rots))
-        tr = times_for(p, T, rev_spans, reverse=True)
-        trans, rots = track(
-            p, tr, crank_angle_reassembly,
-            lambda t, p=p: displacement(p, T - t), lambda t, p=p: spin_deg(p, T - t),
-        )
-        re_tracks.append((p.old_idx, "translation", tr, trans))
-        if _crank_driven(p) or p.spin is not None:
-            re_tracks.append((p.old_idx, "rotation", tr, rots))
+    # Clip 2: the exploded layout. Every part starts at its rest pose, where the valve train is on its cams.
+    exp_tracks = exploded_channels(plan, [(p.old_idx, p.name, pose(p, *rest(p), 0.0)[0]) for p in parts], to_gltf_t)
 
     # Flatten: every part a direct scene child in glTF (Y-up) space.
     index = {p.old_idx: i for i, p in enumerate(parts)}
@@ -739,7 +341,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         r0 = tuple(n.get("rotation", [0.0, 0.0, 0.0, 1.0]))
         if p.kind == "valve":
             # Rest the valve train at the rest crank angle, as every clip starts and ends there.
-            t0, r0 = pose(p, t0, r0, 0.0, (0.0, 0.0, 0.0), 0.0)
+            t0, r0 = pose(p, t0, r0, 0.0)
         n["translation"] = list(to_gltf_t(t0))
         n["rotation"] = list(to_gltf_r(r0))
         n.pop("children", None)
@@ -760,7 +362,6 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     anim = GlbAnimator(doc, binary)
     anim.add_clip("operating-cycle", remap(op_tracks))
     anim.add_clip("exploded", remap(exp_tracks))
-    anim.add_clip("reassembly", remap(re_tracks))
     from scripts.bake_web_motion import Bake
     from scripts.web_system_flows import (
         SystemFlowBuilder, c172p_controls_routes, c172p_cooling_routes, c172p_environmental_routes,
@@ -822,13 +423,16 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         "system_motions": flow_bake.motions,
         "systems": flows.systems,
         "rest_crank_deg": REST_CRANK_DEG,
-        "exploded_duration_s": T,
-        "stages": [{"id": s, "t0": a, "t1": b, "label": lbl} for s, a, b, lbl in STAGES],
-        "parts": {p.name: {"layer": p.layer, "kind": p.kind, "moves": [[*m.vec_m, m.t0, m.t1] for m in p.moves]} for p in parts},
+        "exploded_duration_s": plan.duration,
+        "stages": [{"id": st["id"], "t0": st["start"] * plan.duration, "t1": st["end"] * plan.duration,
+                    "label": st["label"]} for st in plan.stages],
+        "parts": {p.name: {"layer": p.layer, "kind": p.kind,
+                           "moves": [[c / 1000.0 for c in m.vec] + [m.t0, m.t1] for m in plan.moves[p.name]]}
+                  for p in parts},
     }
-    print(f"Baked {out_glb.name}: {len(parts)} parts, tracks op={len(op_tracks)} exp={len(exp_tracks)} re={len(re_tracks)}, "
+    print(f"Baked {out_glb.name}: {len(parts)} parts, tracks op={len(op_tracks)} exp={len(exp_tracks)}, "
           f"{out_glb.stat().st_size / 1e6:.1f} MB")
-    return parts, story
+    return parts, story, plan
 
 
 # --------------------------------------------------------------------------- contract
@@ -844,18 +448,8 @@ LAYER_LABELS = {
 }
 
 
-def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> dict:
-    def stages(reverse: bool):
-        out = []
-        for sid, a, b, label in STAGES:
-            if reverse:
-                prog = round(100 * (EXPLODED_DURATION - b) / EXPLODED_DURATION)
-            else:
-                prog = round(100 * a / EXPLODED_DURATION)
-            out.append({"progress": prog, "label": label, "note": f"Stage '{sid}', {a:.1f}-{b:.1f} s of the teardown."})
-        return sorted(out, key=lambda s: s["progress"])
-
-    from core.system_membership import enrich_contract
+def build_contract(parts: list[Part], glb: Path, plan: Plan, story: dict | None = None) -> dict:
+    from core.system_membership import enrich_contract, normalize_solver_layers
 
     return enrich_contract({
         "schema": "4212.animated-study/v1",
@@ -867,8 +461,8 @@ def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> d
             "isolators, 24 V battery bay, Fig. 71B baffles with 8406R oil cooler, airbox, filter, "
             "Fig. 70 1754001 end-entry exhaust and 0554001-9 shroud, Fig. 74 SCAT ducts and 0753011-1 "
             "valve box, -8 oil cooler hoses, breather, 0756005-8 fuel strainer and engine controls. "
-            "The exploded clip takes it apart layer by layer down to the crankshaft and propeller, "
-            "then takes the propeller off; reassembly puts it back."
+            "The exploded clip takes it apart around the crankshaft, from the propeller and cowling "
+            "inwards; reassembly plays it backwards."
         ),
         "reference": (
             "Cessna P696-12 IPC Figs. 64, 67A, 68C, 70, 71B, 74, 87A, 88; Cessna D2065-3-13 Secs. 11, "
@@ -880,12 +474,11 @@ def build_contract(parts: list[Part], glb: Path, story: dict | None = None) -> d
             {"id": "operating-cycle", "label": "Operating mechanism", "loop": True, "loopable": True, "degrees": 720,
              "stages": [{"progress": 0, "label": "Installed and running",
                          "note": "Two crank revolutions: propeller, spinner and crankshaft turn; pistons, rods, valves, camshaft, timing gears and alternator follow."}]},
-            {"id": "exploded", "label": "Exploded overview", "loop": False, "stages": stages(False)},
-            {"id": "reassembly", "label": "Reassembly overview", "loop": False, "stages": stages(True)},
+            *contract_motions(plan),
         ] + (story or {}).get("system_motions", []),
         "systems": (story or {}).get("systems", []),
         "asset_sha256": _sha256(glb),
-    })
+    }, teardown_layers=normalize_solver_layers(plan.layer))
 
 
 # --------------------------------------------------------------------------- main
@@ -940,7 +533,7 @@ def main() -> int:
     layers = json.loads(Path(args.layers).read_text()) if args.layers else None
 
     unopt = args.out / f"{args.name}.unopt.glb"
-    parts, story = bake(raw, layers, unopt, thumbnail_source=args.thumbnail_source)
+    parts, story, plan = bake(raw, layers, unopt, thumbnail_source=args.thumbnail_source)
     (args.out / f"{args.name}.story.json").write_text(json.dumps(story, indent=1) + "\n", encoding="utf-8")
     if args.no_optimize:
         return 0
@@ -962,7 +555,7 @@ def main() -> int:
         max_rot = max((q["rotation_deg"] for q in clip["parts"]), default=0.0)
         print(f"  clip {clip['name']!r}: {clip['duration_s']} s, {len(clip['parts'])} moving parts, "
               f"max {max_tr:.0f} mm, {max_rot:.0f} deg")
-    contract = build_contract(parts, opt_glb, story)
+    contract = build_contract(parts, opt_glb, plan, story)
     cpath = args.out / f"{args.name}-contract.json"
     cpath.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     vrep = verify_4212(opt_glb, cpath)

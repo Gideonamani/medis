@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Check an installation's exploded clip for parts passing through each other (`core.explode_paths`).
+
+Builds the installation (or loads `--parts-cache`), lays it out exactly as the baker does, poses every pair whose
+swept boxes meet at <= 8 mm of relative travel, and fails on any pair whose overlap grows by more than the tolerance
+on the way out or at the end. Reassembly plays the same clip backwards, so one sweep covers both.
+
+  python scripts/check_explode_paths.py pa30-io320-b1a-left --parts-cache build/pa30.pkl    # written if missing
+  python scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache build/c172p.pkl --focus Mount__
+
+Delete the cache after any geometry change. Crank-driven motion is not posed: parts are swept from their rest pose.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pickle
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+from core.explode_paths import TOL_MM3, final_pose_hits, sweep  # noqa: E402
+from installation_clip import INSTALLATIONS, plan_for  # noqa: E402
+
+
+def build_parts(model: str) -> list[tuple[str, object]]:
+    from scripts.check_memo import run_memo
+
+    with run_memo():
+        if model == "pa30-io320-b1a-left":
+            from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_installation import pa30_installation_parts
+
+            parts = pa30_installation_parts(apply_livery=True, include_engine=True)
+        elif model == "c172p-o320-d2j-installation":
+            from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
+
+            parts = installation_parts()
+        else:
+            raise ValueError(f"no builder for {model}")
+        return [(p.solid.label, p.solid) for p in parts]
+
+
+def boxes_of(parts) -> dict:
+    out = {}
+    for label, solid in parts:
+        b = solid.bounding_box()
+        out[label] = (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("model", choices=sorted(INSTALLATIONS))
+    ap.add_argument("--parts-cache", type=Path)
+    ap.add_argument("--focus", nargs="*", help="label prefixes; default: every pair")
+    ap.add_argument("--step", type=float, default=8.0)
+    ap.add_argument("--tol-mm3", type=float, default=TOL_MM3)
+    ap.add_argument("--workers", type=int)
+    ap.add_argument("--json", type=Path)
+    args = ap.parse_args()
+
+    t0 = time.time()
+    if args.parts_cache and args.parts_cache.exists():
+        parts = pickle.loads(args.parts_cache.read_bytes())
+    else:
+        import build123d as bd
+
+        parts = build_parts(args.model)
+        if args.parts_cache:
+            args.parts_cache.write_bytes(pickle.dumps([(l, bd.Solid(s.wrapped)) for l, s in parts]))
+    plan = plan_for(args.model, boxes_of(parts))
+    shown = [(l, s) for l, s in parts if l not in plan.hidden]
+    report = sweep(shown, plan, args.focus, step_mm=args.step, tol_mm3=args.tol_mm3, workers=args.workers)
+    report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)
+    report |= {"model": args.model, "hidden": plan.hidden, "waived": [list(w) for w in plan.waived],
+               "seconds": round(time.time() - t0)}
+    if args.json:
+        args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    hits = [("PATH", *h) for h in report["hits"]] + [("END ", *h) for h in report["final_pose_hits"]]
+    for h in hits:
+        print(" ", *h)
+    print(f"{args.model}: {report['pairs_swept']} pairs swept, {len(report['hits'])} path hit(s), "
+          f"{len(report['final_pose_hits'])} end-pose hit(s), {len(plan.waived)} waiver rule(s), {report['seconds']} s")
+    return 1 if hits else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

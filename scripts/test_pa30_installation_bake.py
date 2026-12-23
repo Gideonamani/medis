@@ -9,7 +9,6 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from core.explode_plan import Move, Plan
 from scripts import bake_preview_model as bpm
 from scripts import release_descriptor as rd
 from scripts.test_bake_web_motion import _make_synthetic_glb
@@ -29,23 +28,6 @@ class PA30PreviewRegistrationTests(unittest.TestCase):
             "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py",
             baker.entry_points,
         )
-
-
-class PA30ExplodePlanTests(unittest.TestCase):
-    def test_committed_plan_is_well_formed(self) -> None:
-        """The plan the baker reads: windows inside the clip, stages in order, every part in a layer."""
-        plan_json = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_explode_plan.json"
-        if not plan_json.exists():
-            self.skipTest("pa30_explode_plan.json not planned yet (scripts/plan_pa30_story.py)")
-        plan = Plan.from_json(json.loads(plan_json.read_text(encoding="utf-8")))
-        self.assertGreater(len(plan.moves), 700)
-        for label, moves in plan.moves.items():
-            for m in moves:
-                self.assertTrue(0.0 <= m.t0 < m.t1 <= plan.duration, (label, m))
-            self.assertEqual(bool(moves), plan.layer[label] > 0, label)
-        edges = [(st["start"], st["end"]) for st in plan.stages]
-        self.assertEqual(edges, sorted(edges))
-        self.assertTrue(all(0.0 <= a < b <= 1.0 for a, b in edges))
 
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
@@ -80,25 +62,18 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
                     doc["meshes"].append(json.loads(json.dumps(base_mesh)))
             src.write_bytes(baker.d2j._pack_glb(doc, binary))
 
-            plan = Plan(duration=10.0, stages=[{"id": "tier-1", "label": "Outer", "start": 0.0, "end": 0.5},
-                                               {"id": "tier-2", "label": "Inner", "start": 0.5, "end": 1.0}])
-            for k, (name, _group, delta) in enumerate(parts):
-                if name.startswith("Crankshaft"):
-                    plan.moves[name], plan.layer[name] = [], 0  # the anchor stays
-                else:
-                    vec = tuple(1000.0 * c for c in delta)
-                    plan.moves[name] = [Move(vec, 0.0, 5.0)] if k % 2 else [Move(vec, 5.0, 10.0)]
-                    plan.layer[name] = 1 + k % 2
-
             unopt = out / "pa30.unopt.glb"
-            layers: dict[str, int] = {}
-            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, require_valvetrain=False, plan=plan)
+            part_names, plan = baker.bake_animations(src, unopt, require_valvetrain=False)
             self.assertEqual(len(part_names), len(parts))
 
-            contract = baker.build_contract(part_names, unopt, teardown_layers=layers, plan=plan)
+            contract = baker.build_contract(part_names, unopt, plan)
             cpath = out / "pa30-contract.json"
             cpath.write_text(json.dumps(contract, indent=2), encoding="utf-8")
             self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])
+
+            layer = {p["id"]: p["teardownLayer"] for p in contract["parts"]}
+            self.assertLess(layer["Prop__23818-00_Spinner_Dome"], layer["Cowl__24029-02_Upper_Cowl_Panel"])
+            self.assertEqual(max(layer, key=layer.get), next(p for p in layer if "crankshaft" in p.lower()))
 
             if (ROOT / "tools" / "web-export" / "node_modules").exists():
                 vrep = verify_4212(unopt, cpath)

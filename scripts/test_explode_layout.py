@@ -99,6 +99,35 @@ class LayoutTests(unittest.TestCase):
         self.assertTrue(all(a["end"] == b["start"] for a, b in zip(stages, stages[1:])))
 
 
+class ClipTests(unittest.TestCase):
+    def clip(self, parts):
+        t = L.load_template()
+        layout = L.solve(parts, t)
+        return layout, L.clip_plan(layout, t)
+
+    def test_the_clip_ends_on_the_layout_and_the_anchor_stays(self):
+        layout, plan = self.clip(engine(6))
+        for name, offset in layout.part_offsets().items():
+            for got, want in zip(plan.total(name), offset):
+                self.assertAlmostEqual(got, want)
+        self.assertEqual((plan.moves["crank"], plan.layer["crank"]), ([], 0))
+
+    def test_roles_leave_in_the_order_the_stage_lists_them(self):
+        _, plan = self.clip(engine(4))
+        self.assertLess(plan.moves["barrel 1"][0].t0, plan.moves["piston 1"][0].t0)
+        self.assertEqual(plan.moves["barrel 1"][0].t0, plan.moves["barrel 2"][0].t0)
+        self.assertLess(plan.layer["sump"], plan.layer["barrel 1"])
+
+    def test_moves_stay_inside_their_stage_and_the_clip_holds_at_the_end(self):
+        _, plan = self.clip(engine(4))
+        for name, moves in plan.moves.items():
+            for m in moves:
+                stage = plan.stages[plan.layer[name] - 1]
+                self.assertGreaterEqual(m.t0 + 1e-3, stage["start"] * plan.duration)
+                self.assertLessEqual(m.t1 - 1e-2, stage["end"] * plan.duration)
+        self.assertLess(plan.stages[-1]["end"], 1.0)
+
+
 class ExceptionTests(unittest.TestCase):
     def test_model_exceptions_are_valid_and_explained(self):
         for path in ROOT.glob("*/*/explode.json"):

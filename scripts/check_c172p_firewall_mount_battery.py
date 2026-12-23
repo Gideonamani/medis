@@ -6,8 +6,8 @@ Runs the MEDIS geometric validation ladder for Issue #53:
      Lord J-9613-49 isolators, and 24 V port firewall battery bay + contactors + cables.
   2. Dimensional & spec assertions against `spec.py`, `c172p_housing_datums.py`, and
      `engines.lycoming_o320_d2j.interfaces.DYNAFOCAL_EARS`.
-  3. Teardown layer & story-baker exit-path checks for `c172p_installation.py` and
-     `scripts/bake_c172p_installation_story.py`.
+  3. Teardown layer & exploded-role checks for `c172p_installation.py` and
+     `core/legacy_part_roles.py`.
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (internal, cross-module, and against C172P baffles,
      8406R oil cooler, closed cowling without placeholder firewall, exhaust/muffler, O-320-D2J
@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 from itertools import combinations, product
 import json
-import math
 from pathlib import Path
 import sys
 
@@ -53,7 +52,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_FIREWALL,
 )
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust  # noqa: E402
-from scripts import bake_c172p_installation_story as STORY  # noqa: E402
+from core.legacy_part_roles import role_of  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 
 STEM = "c172p_17274010"
@@ -132,22 +131,19 @@ def _assert_specs_and_datums(fw: bd.Compound, mnt: bd.Compound, bat: bd.Compound
     expected_ext_x = H.FIREWALL_X + C172P_BATTERY_BAY["ext_power_poh_arm_fwd_firewall"].value
     assert abs(ext_cx - expected_ext_x) < 1.0, f"Ext-power X={ext_cx:.2f} vs POH {expected_ext_x:.2f}"
 
-    # 4. Verify c172p_installation layer_of + story baker plan_part for every new solid
-    for prefix, comp, expected_layers in (
-        (INST.PREFIX_FIREWALL, fw, {"cowling"}),
-        (INST.PREFIX_MOUNT, mnt, {"accessories", "cowling"}),
-        (INST.PREFIX_BATTERY, bat, {"baffles", "intake_exhaust"}),
+    # 4. Verify c172p_installation layer_of and the exploded role of every new solid
+    for prefix, comp, expected_layers, expected_roles in (
+        (INST.PREFIX_FIREWALL, fw, {"cowling"}, {"firewall"}),
+        (INST.PREFIX_MOUNT, mnt, {"accessories", "cowling"}, {"engine_mount", "firewall"}),
+        (INST.PREFIX_BATTERY, bat, {"baffles", "intake_exhaust"}, {"battery"}),
     ):
         for child in comp.children:
             full_name = f"{prefix}{child.label}"
             layer = INST.layer_of(full_name)
             assert layer in expected_layers, f"{full_name} mapped to unexpected layer {layer}"
             c = child.bounding_box().center()
-            part = STORY.Part(0, full_name, layer, (c.X / 1000.0, c.Y / 1000.0, c.Z / 1000.0))
-            STORY.plan_part(part)
-            assert part.moves, f"Story baker produced no exit moves for {full_name}"
-            dx, dy, dz = STORY.displacement(part, STORY.EXPLODED_DURATION)
-            assert math.sqrt(dx * dx + dy * dy + dz * dz) > 0.4, f"Too-short exit move for {full_name}"
+            role = role_of(full_name, (c.X, c.Y, c.Z)).role
+            assert role in expected_roles, f"{full_name} leaves with {role}, not with {sorted(expected_roles)}"
 
     return {
         "firewall_fwd_x_mm": round(fw_bb.max.X, 3),

@@ -36,6 +36,8 @@ _RULES: list[tuple[str, str, str]] = [
     (r"cowl__.*(upper|split_flange|fastener|oil_door|oil_access|placard)", "cowl_upper", ""),
     (r"cowl__.*(lower|flap|landing|lamp|filter_seat|livery_side)", "cowl_lower", ""),
     (r"(baffle|exhaust|ducting)__(23883|ba-105)", "airbox", ""),
+    # the chin filter is screwed to the raised seat of the lower cowl and comes off with it
+    (r"induction__(0552163-|c294510-|s1853-1_filter_fastener|an509-10r8_cover_screw)", "cowl_lower", ""),
     (r"induction__", "airbox", ""),
     (r"(baffle|oilcooler)__", "baffles", ""),
     (r"exhaust__", "exhaust", ""),
