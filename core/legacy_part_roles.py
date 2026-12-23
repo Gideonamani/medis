@@ -75,6 +75,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"magneto_([12])_", "magneto", r"\1"),
     (r"(f_6_3a|governor)", "governor", ""),
     (r"(airborne_211cc|211cc_|vacuum_)", "vacuum_pump", ""),
+    (r".*(generator_belt_envelope|alternator_belt)", "starter_ring", ""),  # looped round the ring gear support: leaves with it
     (r"(c172p_28v|c172p_alternator|delco_|generator_)", "generator", ""),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner)", "intake_pipes", "@side"),
     (r"(68759_|68760_|68761_|std-2180_|oil_drainback)", "drain_tubes", "@side"),
@@ -94,12 +95,12 @@ def normalise(name: str) -> str:
     return _ENGINE_PREFIX.sub("", name.split("@", 1)[0].replace(" · ", "__").replace(" ", "_").lower(), count=1)
 
 
-_FLEXIBLE = re.compile(r"(ignition_|harness_|fuel_hose_|fwplumbing__|(plumbing|ducting)__.*(hose|scat|cable|duct|lead)|ducting__23883-02)")
+_FLEXIBLE = re.compile(r"(generator_belt_|c172p_alternator_belt|ignition_|harness_|fuel_hose_|fwplumbing__|(plumbing|ducting)__.*(hose|scat|cable|duct|lead)|ducting__23883-02)")
 _RIGID = re.compile(r"harness_.*bracket_stay")
 
 
 def is_flexible(name: str) -> bool:
-    """A lead, hose, cable or duct with its end fittings: it bends, so it may be pulled past a neighbour."""
+    """A lead, hose, cable, duct or rubber belt, with its end fittings: it bends, so it may be pulled past a neighbour."""
     low = normalise(name)
     return bool(_FLEXIBLE.match(low)) and not _RIGID.match(low)
 

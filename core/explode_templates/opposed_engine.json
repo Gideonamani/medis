@@ -29,7 +29,7 @@
       {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60, "lead_mm": {"oil_filler": {"outboard": 300, "up": 215}}}
     ],
     "forward": [
-      {"roles": ["starter", "generator"], "gap_mm": 60, "lead_mm": {"generator": {"outboard": 150}}},
+      {"roles": ["starter", "generator"], "gap_mm": 60, "lead_mm": {"generator": {"outboard": 60}}},
       {"roles": ["starter_ring"], "gap_mm": 60}
     ]
   },
