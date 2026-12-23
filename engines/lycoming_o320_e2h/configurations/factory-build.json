@@ -1,0 +1,78 @@
+{
+  "engine_id": "lycoming_o320_e2h",
+  "id": "factory-build",
+  "title": "O-320-E2H as built (PC-203-8 E2H column)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-203-8 O-320-E2H, -E3H Series Illustrated Parts Catalog (December 2011)",
+      "url": "https://drive.google.com/file/d/1xb4th5JznpRQejLpVOEOsOWW6uh5fLA7/view",
+      "locator": "Fig. 2 (11B20061-1SB crankcase), Fig. 4 (13B47020 crankshaft), Fig. 5 (61544 plunger, 75072 idler), Fig. 7 (14D23915 pistons), Fig. 14 (LW-10828 sump), Fig. 17 (03D23350 cover), Fig. 22 (magnetos, LW-12706 adapter)"
+    },
+    {
+      "publication": "Lycoming 60297-30 O-320 Operator's Manual",
+      "url": "https://drive.google.com/file/d/1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X/view",
+      "locator": "Section 1, Table 1 (-E2H, -E3H: S4LN-21 / S4LN-20, 29.56 in length)"
+    }
+  ],
+  "effectivity": "The E2H column of PC-203-8: the fuel pump pad under its cover (the pump is the E3H's). PC-203-8 lists the S4LC-204 and S4LC-21 that replace the S4LN-21 and S4LN-20; the model draws the S4LN-21 exterior for both. Verify a specific engine's data plate and logbook.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "bendix:10-51360-37",
+      "release": "0.2.0",
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "bendix:10-51360-29",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "61665",
+      "name": "Impulse-coupling magneto gear",
+      "quantity": 1
+    },
+    {
+      "part_number": "68C19622",
+      "name": "Magneto gear",
+      "quantity": 1
+    },
+    {
+      "part_number": "62224",
+      "name": "Magneto adapter gasket",
+      "quantity": 3
+    },
+    {
+      "part_number": "LW-12706",
+      "name": "Impulse-coupling magneto adapter",
+      "quantity": 1
+    },
+    {
+      "part_number": "60096",
+      "name": "Fuel pump gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "03D23350",
+      "name": "Fuel pump cover",
+      "quantity": 1
+    },
+    {
+      "part_number": "61544",
+      "name": "Fuel pump plunger, long (PC-203-8 Fig. 5)",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "magneto_exteriors": "Both drawn as the Bendix S-20 S4LN-21 exterior with a reconstructed four-outlet harness cap; the S4LN-20 is not modelled on its own.",
+    "front_main_bearing": "As on the E2D: the 18D26098 front pairs' positions in the long saddle are illustrative."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
+    "entrypoint": "standalone_groups(engine_id='lycoming_o320_e2h')",
+    "evidence": "engines/lycoming_o320_e2h/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}

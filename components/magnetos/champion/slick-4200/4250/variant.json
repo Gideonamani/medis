@@ -1,0 +1,37 @@
+{
+  "id": "champion:4250",
+  "category": "magnetos",
+  "manufacturer_id": "champion",
+  "manufacturer": "Champion Aerospace",
+  "family": "Slick 4200",
+  "model": "Champion Slick 4250",
+  "part_number": "4250",
+  "aliases": [],
+  "model_status": "catalog_only",
+  "identity_source": {
+    "publication": "Lycoming PC-203-9 O-320-B and -D Series Parts Catalog",
+    "locator": "Rev. A (January 2012), Figure 22 item 10 (LW-15635 right magneto, Slick model 4250)",
+    "url": "https://drive.google.com/file/d/1NOJY4mZeGQllMoyyLVianhyN6giwS07D/view"
+  },
+  "dossier": null,
+  "interfaces": {
+    "mount": {
+      "type": "mechanical",
+      "geometry": "unresolved"
+    },
+    "drive": {
+      "type": "rotational",
+      "form": "Plain drive shaft (no impulse coupling)",
+      "geometry": "unresolved"
+    },
+    "p_lead": {
+      "type": "electrical",
+      "form": "Ground terminal"
+    },
+    "high_voltage_outputs": {
+      "type": "electrical",
+      "count": 4,
+      "cylinder_mapping": null
+    }
+  }
+}

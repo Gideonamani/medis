@@ -139,7 +139,7 @@ def classify_part(part: dict, model: str) -> dict:
         return result("starting")
     if starts("c172p_28v_alternator", "c172p_alternator", "alternator"):
         return result("electrical")
-    if starts("sparkplug", "slick_", "harness_", "support_", "magneto", "rem38e_", "ignition_"):
+    if starts("sparkplug", "slick_", "bendix_s4ln", "harness_", "support_", "magneto", "rem38e_", "ignition_"):
         return result("ignition")
     if starts("10-5217", "31c-15", "66224"):
         return result("fuel_metering", "induction", note="Carburetor meters fuel into the inducted air; mounting parts seal or support that interface.")
