@@ -1,0 +1,39 @@
+{
+  "id": "bendix:10-51360-29",
+  "category": "magnetos",
+  "manufacturer_id": "bendix",
+  "manufacturer": "Bendix",
+  "family": "S-20",
+  "model": "Bendix S-20 S4LN-20",
+  "part_number": "10-51360-29",
+  "aliases": [
+    "LW-51360-29"
+  ],
+  "model_status": "catalog_only",
+  "identity_source": {
+    "publication": "Lycoming PC-203-9 O-320-B and -D Series Parts Catalog",
+    "locator": "Rev. A (January 2012), Figure 22 item 8 (LW-51360-29, magneto S4LN-20)",
+    "url": "https://drive.google.com/file/d/1NOJY4mZeGQllMoyyLVianhyN6giwS07D/view"
+  },
+  "dossier": null,
+  "interfaces": {
+    "mount": {
+      "type": "mechanical",
+      "geometry": "unresolved"
+    },
+    "drive": {
+      "type": "rotational",
+      "form": "Plain drive shaft (no impulse coupling)",
+      "geometry": "unresolved"
+    },
+    "p_lead": {
+      "type": "electrical",
+      "form": "Ground terminal"
+    },
+    "high_voltage_outputs": {
+      "type": "electrical",
+      "count": 4,
+      "cylinder_mapping": null
+    }
+  }
+}

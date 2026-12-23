@@ -1,0 +1,94 @@
+{
+  "engine_id": "lycoming_o320_d2g",
+  "id": "factory-build",
+  "title": "O-320-D2G as built (PC-203-9 D2G column)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-203-9 O-320-B and -D Series Parts Catalog (Rev. A, January 2012)",
+      "url": "https://drive.google.com/file/d/1NOJY4mZeGQllMoyyLVianhyN6giwS07D/view",
+      "locator": "Fig. 1 (LW-18372 crankcase), Fig. 4 (LW-17064 crankshaft), Fig. 7 (61544 plunger, 75072 idler), Fig. 13 (LW-15472 fuel pump), Fig. 22 (Slick 4251 left, 4250 right), Fig. 28 (LW-10828 sump)"
+    },
+    {
+      "publication": "Lycoming 60297-30 O-320 Operator's Manual",
+      "url": "https://drive.google.com/file/d/1zJaXEkCFLYc7a0s9yCHLf657cbo9K-5X/view",
+      "locator": "Section 1, Table 1 (-D2G, -D2H, -D3G magnetos 4051/4050, 22.99 in height); Section 2 Detail Weights (281 lb)"
+    }
+  ],
+  "effectivity": "The D2G column of PC-203-9. Its magnetos are the older Slick 4251 (impulse) and 4250 (plain); 60297-30 names 4051/4050. The model draws the 4300-series exteriors in their places. Verify a specific engine's data plate and logbook.",
+  "stations": {
+    "magneto_left": {
+      "variant_id": "champion:4251",
+      "release": null,
+      "placement": "unverified"
+    },
+    "magneto_right": {
+      "variant_id": "champion:4250",
+      "release": null,
+      "placement": "unverified"
+    }
+  },
+  "installation_parts": [
+    {
+      "part_number": "61665",
+      "name": "Impulse-coupling magneto gear",
+      "quantity": 1
+    },
+    {
+      "part_number": "61163",
+      "name": "Magneto gear",
+      "quantity": 1
+    },
+    {
+      "part_number": "62224",
+      "name": "Magneto adapter and magneto gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-12706",
+      "name": "Impulse-coupling magneto adapter",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-12681",
+      "name": "Magneto gasket",
+      "quantity": 2
+    },
+    {
+      "part_number": "60096",
+      "name": "Fuel pump gasket",
+      "quantity": 1
+    },
+    {
+      "part_number": "LW-15472",
+      "name": "Fuel pump, low pressure, dual diaphragm",
+      "quantity": 1
+    },
+    {
+      "part_number": "STD-1882",
+      "name": "Screw, 3/8-16 x 1-9/32 socket head, drilled (fuel pump)",
+      "quantity": 2
+    },
+    {
+      "part_number": "STD-33",
+      "name": "Washer, 3/8 plain (fuel pump)",
+      "quantity": 2
+    },
+    {
+      "part_number": "61544",
+      "name": "Fuel pump plunger, long (PC-203-9 Fig. 7)",
+      "quantity": 1
+    }
+  ],
+  "pending_stations": {
+    "magneto_exteriors": "Drawn as the Slick 4371 and 4370 exteriors: the 4251 and 4250 are not modelled.",
+    "crankcase_studs": "LW-18372 is built as the family's wide-deck case; it lacks the D2J's three Sankyo compressor bracket studs, which the model does not draw on either case.",
+    "crankshaft": "LW-17064 is drawn as the family's 13B47020 crankshaft; PC-203-9 does not say how it differs from the D2J's LW-17071."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
+    "entrypoint": "standalone_groups(engine_id='lycoming_o320_d2g')",
+    "evidence": "engines/lycoming_o320_d2g/spec.py",
+    "placement_status": "static_cad_draft"
+  }
+}

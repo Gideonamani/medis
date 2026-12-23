@@ -124,9 +124,20 @@ def _flat(shapes, prefix: str) -> list[bd.Shape]:
 # (`scripts/geometry_cache.py` keys each function on its own source and import closure). The labels each group makes
 # carry their own prefix, so building the groups separately gives the same labels as building them together.
 def group_crankcase(include_crankcase_hardware: bool = False, engine_id: str = D2J_ID) -> list[bd.Shape]:
-    """The engine's crankcase: the D2J's `LW-18402-2`, or the one in the engine's own `subassemblies/crankcase.py`."""
-    module = crankcase if engine_id == D2J_ID else import_module(f"{variant(engine_id).package}.subassemblies.crankcase")
-    return _flat([module.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
+    """The engine's crankcase: the D2J's `LW-18402-2`, the one in the engine's own `subassemblies/crankcase.py`, or
+    else the family's case built from the engine's interfaces and spec and named by its `CRANKCASE_LABEL`."""
+    if engine_id == D2J_ID:
+        return _flat([crankcase.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
+    v = variant(engine_id)
+    if (v.folder / "subassemblies" / "crankcase.py").is_file():
+        module = import_module(f"{v.package}.subassemblies.crankcase")
+        return _flat([module.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
+    from engines.lycoming_o320_d2j.subassemblies.rear_casting import REAR_MOUNT
+    from families.lycoming_parallel_valve import crankcase as family_case
+
+    case = family_case.build_crankcase_for(v.interfaces, v.spec, include_hardware=include_crankcase_hardware,
+                                           label=v.interfaces.CRANKCASE_LABEL, rear_mount=REAR_MOUNT)
+    return _flat([case], "Crankcase")
 
 
 def group_crankshaft(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
@@ -215,6 +226,22 @@ def d2j_ignition():
     ])
 
 
+def fuel_pump_drive(engine_id: str = D2J_ID) -> str | None:
+    """The engine interfaces' `FUEL_PUMP`: "LW-15472" (the pump on the housing's lower left pad and its 61544 plunger
+    under the left idler's eccentric), "plunger" (the pad under its 03D23350 cover, the plunger still fitted), or
+    None (no plunger: the D2J)."""
+    return getattr(variant(engine_id).interfaces, "FUEL_PUMP", None)
+
+
+def group_fuel_pump(crank_deg: float = 30.0, engine_id: str = D2J_ID, include_plunger: bool = True) -> list[bd.Shape]:
+    """The engine-driven fuel pump and its plunger, as `fuel_pump_drive` says (the O-320-E2D's study,
+    `engines/lycoming_o320_e2d/subassemblies/fuel_pump.py`, on the family's shared housing stations)."""
+    from engines.lycoming_o320_e2d.subassemblies import fuel_pump
+
+    parts = list(fuel_pump.build_fuel_pump(crank_deg)) if fuel_pump_drive(engine_id) == "LW-15472" else []
+    return [*parts, *(fuel_pump.build_fuel_pump_plunger(crank_deg) if include_plunger else [])]
+
+
 def standalone_groups(
     *,
     engine_id: str = D2J_ID,
@@ -242,6 +269,8 @@ def standalone_groups(
         ("accessories", group_accessories, (engine_id,)),
         ("induction_and_drains", group_induction_and_drains, ()),
         ("harness", group_harness, (engine_id,)),
+        *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
+          if fuel_pump_drive(engine_id) else []),
     ]
 
 

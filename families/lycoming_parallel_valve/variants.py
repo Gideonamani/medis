@@ -112,6 +112,10 @@ VARIANTS: dict[str, EngineVariant] = {
                       "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine."),
         EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274",
                       "150 hp, 7.00:1 pistons; otherwise the D2J's parts. First pilot of the family template (#330)."),
+        EngineVariant("lycoming_o320_d2g", "O-320-D2G", "E-274",
+                      "160 hp; the D2J's parts with an LW-15472 fuel pump and impulse/plain Slick magnetos. Data only."),
+        EngineVariant("lycoming_o320_e2h", "O-320-E2H", "E-274",
+                      "150 hp; the E2D's parts with Bendix S-20 magnetos and the fuel pump pad covered. Data only."),
     )
 }
 

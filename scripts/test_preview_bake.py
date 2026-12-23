@@ -185,8 +185,10 @@ class ApplyBake(unittest.TestCase):
             r["familyVariant"] = {"library": library, "key": model,
                                   "manifest": {"file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64}}
             registry = upd.apply_bake(registry, r, BASE)
-        d2j, e2d = (next(m for m in registry["models"] if m["id"] == i) for i in bake.FAMILY_LIBRARIES[library])
-        self.assertEqual(d2j["asset"], e2d["asset"])
+        members = [next(m for m in registry["models"] if m["id"] == i) for i in bake.FAMILY_LIBRARIES[library]]
+        d2j, e2d = members[0], next(m for m in members if m["id"] == "lycoming-o320-e2d")
+        for member in members[1:]:
+            self.assertEqual(member["asset"], d2j["asset"], member["id"])
         self.assertEqual(e2d["familyVariant"], {"key": "lycoming-o320-e2d", "manifest": {
             "file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64,
             "releaseUrl": f"{BASE}/lib-0123456.manifest.json"}})
@@ -273,6 +275,8 @@ class TemplateEngines(unittest.TestCase):
 
         libraries = family_libraries()
         self.assertEqual(libraries["lycoming-o320-de-library"][:2], ("lycoming-o320-d2j", "lycoming-o320-e2d"))
+        self.assertIn("lycoming-o320-d2g", libraries["lycoming-o320-de-library"])
+        self.assertIn("lycoming-o320-e2h", libraries["lycoming-o320-de-library"])
         for library, members in libraries.items():
             bases = [v.preview["model_id"] for v in preview_engines()
                      if v.preview.get("library") == library and v.preview.get("library_base")]

@@ -17,10 +17,18 @@
         "repo_path": "engines/lycoming_o320_d2j",
         "drive_folder_id": "1tkX3lJHgQlR4xsLy-UzunJAV8iyLHZrh"
       },
-    {
-      "id": "lycoming_o320_e2d",
-      "repo_path": "engines/lycoming_o320_e2d"
-    }
+      {
+        "id": "lycoming_o320_e2d",
+        "repo_path": "engines/lycoming_o320_e2d"
+      },
+      {
+        "id": "lycoming_o320_d2g",
+        "repo_path": "engines/lycoming_o320_d2g"
+      },
+      {
+        "id": "lycoming_o320_e2h",
+        "repo_path": "engines/lycoming_o320_e2h"
+      }
     ],
     "powerplants": [
       {
@@ -360,7 +368,9 @@
       "supports": [
         "c172p_17274010_lycoming_o320_d2j",
         "engine-mounts",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_d2g",
+        "lycoming_o320_e2h"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/content/operator's-manual-O-320-60297-30",
@@ -397,7 +407,9 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
         "preview-lab/src/arcade/arcade-parts.ts",
         "studies/engine-mounts/research/01_mount_types.md",
-        "studies/engine-mounts/research/02_case_mount_features.md"
+        "studies/engine-mounts/research/02_case_mount_features.md",
+        "engines/lycoming_o320_d2g/spec.py",
+        "engines/lycoming_o320_e2h/spec.py"
       ]
     },
     {
@@ -1662,7 +1674,7 @@
     {
       "id": "cessna-172p-poh-sec1-threeview",
       "doc_no": "D1175-13 (Sec. 1)",
-      "title": "Cessna Model 172P Skyhawk Pilot's Operating Handbook — Section 1 General (Fig. 1-1 Three View & Descriptive Data)",
+      "title": "Cessna Model 172P Skyhawk Pilot's Operating Handbook \u2014 Section 1 General (Fig. 1-1 Three View & Descriptive Data)",
       "publisher": "Cessna",
       "kind": "operator-manual",
       "edition": "30 May 1980 (1981 Model 172P)",
@@ -1700,7 +1712,7 @@
       "publisher": "Champion Aerospace",
       "kind": "product-brochure",
       "edition": "August 2014",
-      "applicability": "CH48000 family, PDF pages 20–21",
+      "applicability": "CH48000 family, PDF pages 20\u201321",
       "purpose": "Identify CH48110-1 and CH48111-1 and the centre support construction for the #105 cutaway. No internal measurements inferred.",
       "supports": [
         "lycoming_o320_d2j",
@@ -1801,6 +1813,74 @@
         "engines/lycoming_o320_e2d/configurations/cessna-172-i-m.json",
         "engines/lycoming_o320_e2d/research/01_lw15472_fuel_pump.md",
         "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py"
+      ]
+    },
+    {
+      "id": "lyc-pc-203-9",
+      "doc_no": "PC-203-9",
+      "title": "O-320-B and -D Series Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "Rev. A, January 2012 (technical content December 1985)",
+      "applicability": "exact (O-320-D2G column; the D2J column is the older catalogue's)",
+      "purpose": "What tells the O-320-D2G apart from the O-320-D2J: the LW-18372 crankcase, LW-17064 crankshaft, the LW-15472 fuel pump with its 61544 plunger and 75072 eccentric idler gear, and the Slick 4251 / 4250 magnetos on one LW-12706 adapter.",
+      "supports": [
+        "lycoming_o320_d2g"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/",
+        "retrieved": "2026-12-23",
+        "provenance": "Supplied by the project owner in the scaling-plan thread on 2026-12-23."
+      },
+      "file": {
+        "name": "O-320-B-D_Parts_Catalog_PC-203-9.pdf",
+        "bytes": 6245795,
+        "pages": 85,
+        "sha256": "a19920b93665e7d6d2f24f44a1f3689d441dedeacfb66170ca0de5e6c0e3e1da"
+      },
+      "drive": {
+        "id": "1NOJY4mZeGQllMoyyLVianhyN6giwS07D",
+        "path": "MEDIS/Reference/Lycoming/O-320-B-D_Parts_Catalog_PC-203-9.pdf"
+      },
+      "integrity_check": "2026-12-23: pdfinfo reads 85 pages; Figures 1, 3, 4, 7, 13, 17, 22 and 28 read for the D2G (#330).",
+      "cited_by": [
+        "engines/lycoming_o320_d2g/spec.py",
+        "engines/lycoming_o320_d2g/interfaces.py",
+        "engines/lycoming_o320_d2g/configurations/factory-build.json"
+      ]
+    },
+    {
+      "id": "lyc-pc-203-8",
+      "doc_no": "PC-203-8",
+      "title": "O-320-E2H, -E3H Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "December 2011",
+      "applicability": "exact (O-320-E2H and -E3H columns)",
+      "purpose": "What tells the O-320-E2H apart from the O-320-E2D: the 03D23350 fuel pump cover with the 61544 plunger still fitted, and the Bendix magnetos (S4LC-204 impulse and S4LC-21 replacing the S4LN-21 and S4LN-20) on one LW-12706 adapter; the case, crankshaft, pistons and sump are the E2D's.",
+      "supports": [
+        "lycoming_o320_e2h"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/",
+        "retrieved": "2026-12-23",
+        "provenance": "Supplied by the project owner in the scaling-plan thread on 2026-12-23."
+      },
+      "file": {
+        "name": "O-320-E2H-E3H_Parts_Catalog_PC-203-8.pdf",
+        "bytes": 4436594,
+        "pages": 69,
+        "sha256": "b03127fbd3e7f2fe723bfa82333a9d572ec2f98a42a829bc14ba4cd7a8ecac27"
+      },
+      "drive": {
+        "id": "1xb4th5JznpRQejLpVOEOsOWW6uh5fLA7",
+        "path": "MEDIS/Reference/Lycoming/O-320-E2H-E3H_Parts_Catalog_PC-203-8.pdf"
+      },
+      "integrity_check": "2026-12-23: pdfinfo reads 69 pages; Figures 2, 3, 4, 5, 7, 14, 17, 18 and 22 read for the E2H (#330).",
+      "cited_by": [
+        "engines/lycoming_o320_e2h/spec.py",
+        "engines/lycoming_o320_e2h/interfaces.py",
+        "engines/lycoming_o320_e2h/configurations/factory-build.json"
       ]
     }
   ]
