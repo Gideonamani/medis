@@ -50,7 +50,10 @@ def validate(path):
     for key in sorted(CHECKS):
         require(string(checks.get(key)), f"checks.{key}")
 
-    media = record.get("media")
+    validate_media(record.get("media"))
+
+
+def validate_media(media):
     require(isinstance(media, list), "media")
     roles = set()
     ids = set()
