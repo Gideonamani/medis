@@ -87,6 +87,8 @@ import {
 } from './viewer-helpers.ts';
 import { clipProgress, clipTime, groupMotions, motionListMarkup, motionsFor, renderMotionList, type Motion } from './motions.ts';
 import { motionStage } from './stage-focus.ts';
+import { LessonView, type MotionView } from './lesson-view.ts';
+import { motionView } from './lesson-contract.ts';
 import { hasStageWindows, stageWindow } from './stage-segments.ts';
 import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type Stage, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
@@ -194,6 +196,9 @@ export class ViewerShell {
   private motionIsolated = false;
   private motionParts = new Map<string, string[]>();
   private flowFocus = new Map<string, string[]>();
+  /** Motions that open in a view of their own, by clip. */
+  private motionViews = new Map<string, MotionView>();
+  private readonly lessonView = new LessonView();
   /** The engineering system each flow clip belongs to, as the model's study says. */
   private readonly flowSystems = new Map<string, string>();
   private flowMeta = new Map<
@@ -560,7 +565,10 @@ export class ViewerShell {
         if (ids.length && participants.length < this.hierarchy.parts.size) {
           this.motionParts.set(system.motionId, participants);
         }
-        if (ids.length) this.flowFocus.set(system.motionId, ids);
+        const view = motionView(this.hierarchy, system, (axis, at) => this.sceneManager!.sectionPositionAt(axis, at));
+        // A motion with its own view leaves the fading to X-ray, so Solid shows every part.
+        if (view) this.motionViews.set(system.motionId, view);
+        else if (ids.length) this.flowFocus.set(system.motionId, ids);
         if (typeof system.systemId === 'string') this.flowSystems.set(system.motionId, system.systemId);
         const colors = Object.entries(system.fluidColors ?? {}).filter(
           (entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0
@@ -672,6 +680,8 @@ export class ViewerShell {
       const info = this.sceneManager.selectClip(state.animation.clip, Boolean(state.animation.reversed));
       if (info) {
         this.activeClipName = state.animation.clip;
+        // A shared link that says how it looked keeps that look.
+        if (!state.vizMode && !state.section) this.syncLessonView();
         this.activeClipDuration = info.duration;
         this.activeClipReversed = Boolean(state.animation.reversed);
         this.activeClipPlaying = Boolean(state.animation.playing);
@@ -1080,6 +1090,7 @@ export class ViewerShell {
       this.activeClipName = null;
       this.activeClipPlaying = false;
       this.activeClipTime = 0;
+      this.lessonView.forget();
       this.syncExplorerVisuals();
       this.sceneManager.setProjection('perspective');
       this.sceneManager.applyPresetView('iso', true);
@@ -1138,6 +1149,18 @@ export class ViewerShell {
     this.visualManager.setClippingPlanes(planes);
   }
 
+  private syncLessonView(): void {
+    if (!this.sceneManager) return;
+    const clip = this.activeClipName;
+    const next = this.lessonView.enter(clip, clip ? this.motionViews.get(clip) : undefined, {
+      vizMode: this.vizMode,
+      section: { ...this.sceneManager.currentSectionState },
+    });
+    if (!next) return;
+    this.setVizMode(next.vizMode);
+    this.setSection(next.section.axis, next.section.position, next.section.inverted);
+  }
+
   private openSection(): void {
     if (!this.sceneManager) return;
     this.sectionOpen = true;
@@ -1164,6 +1187,7 @@ export class ViewerShell {
     this.activeClipDuration = info.duration;
     this.activeClipTime = motion.reversed ? info.duration : 0;
     this.activeClipPlaying = play;
+    this.syncLessonView();
     this.lastMotionRole = role;
     if (!this.wide.matches) this.motionsOpen = false;
     this.sceneManager.setAnimationPlaying(play);
@@ -1180,6 +1204,7 @@ export class ViewerShell {
     this.activeClipPlaying = false;
     this.activeClipTime = 0;
     this.motionsOpen = false;
+    this.syncLessonView();
     this.syncExplorerVisuals();
     this.syncChrome();
   }
@@ -2577,7 +2602,10 @@ export class ViewerShell {
 
   private syncExplorerVisuals(): void {
     const hierarchy = this.hierarchy;
+    const view = this.activeClipName ? this.motionViews.get(this.activeClipName) : undefined;
     this.visualManager.setExplorerState({
+      coverIds: view?.coverIds ?? null,
+      wholeIds: view?.wholeIds ?? null,
       motionPartIds: this.motionIsolated && this.activeClipName ? this.motionParts.get(this.activeClipName) : null,
       systemPartIds: (this.activeClipName ? this.flowFocus.get(this.activeClipName) : undefined)
         ?? (hierarchy && this.activeSystemId ? canonicalSystemPartIds(hierarchy, this.activeSystemId) : null),

@@ -91,22 +91,23 @@ before changing the sump.
 
 ## Checks
 
-`python scripts/check_bendix_psh5bd.py`: solid validity; bore and bolt-hole radii; on both the sectioned and the
-whole-part model, no overlap above 0.01 mm3 between any two parts assembled, at 41 poses of the operating cycle, and along 25 samples of the
+`python scripts/check_bendix_psh5bd.py`: solid validity; bore and bolt-hole radii; no overlap above 0.01 mm3 between any two parts assembled, at 41 poses of the operating cycle, and along 25 samples of the
 exploded path. It is a sampled check, not a continuous clearance proof.
 
 ## Views
 
-- Sectioned card `bendix-psh5bd-carburetor`: cut castings, for watching it work.
-- Parts card `bendix-psh5bd-carburetor-parts`: whole castings, for the exploded view.
-- Line plate: `python scripts/draw_exploded_plate.py bendix-psh5bd-carburetor-parts plate.png`.
+One card, `bendix-psh5bd-carburetor`, built whole. Preview Lab's Views do the rest: Solid, X-ray (outer parts fade) and
+Section cut. The Operating motion opens in X-ray with a cut through the bore axis that leaves the mechanisms whole, and
+the reader can change both while it plays.
+
+Line plate: `python scripts/draw_exploded_plate.py bendix-psh5bd-carburetor plate.png`.
 
 ## Operation explainer
 
 [`operation/index.html`](../operation/index.html) is an animated, captioned diagram of how the carburetor works, with
 manual controls. Its circuits follow 15-186C sections 2-3 to 2-10 and the PSH schematic on printed pages 24-25; it is
 a redrawn diagram, not the modelled geometry. Passage routes, flow rates, mixture values and timing are
-`illustrative`. It differs from the 3D cards where they are wrong or simpler than the manual: the accelerating pump
+`illustrative`. It differs from the 3D model where they are wrong or simpler than the manual: the accelerating pump
 is shown driven by manifold suction, and the enrichment valve as a diaphragm valve beside the main jet.
 `node scripts/render_explainer.js accessories/bendix_psh5bd/operation/index.html out.mp4` records it as video.
 

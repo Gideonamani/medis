@@ -76,8 +76,8 @@ class Stream:
 
 @dataclass(frozen=True)
 class Fill:
-    """A chamber's pressure, drawn as a see-through half cylinder: axis along `axis` from `start` to `end`, kept on
-    the side of the cut away from `open_toward`."""
+    """A chamber's pressure, drawn as a see-through cylinder along `axis` from `start` to `end`. A section cut in
+    the viewer slices it with the model."""
     name: str
     color: str
     center: Vec
@@ -85,7 +85,6 @@ class Fill:
     start: float
     end: float
     radius: float
-    open_toward: Vec
 
 
 @dataclass(frozen=True)
@@ -99,8 +98,9 @@ class Caption:
 
 @dataclass(frozen=True)
 class Story:
-    """What turns an operating clip into a lesson in Preview Lab: captioned stages, a colour key, see-through
-    castings and flows. `solid` matches the parts that stay opaque."""
+    """What turns an operating clip into a lesson in Preview Lab: captioned stages, a colour key, flows and the view
+    it opens in. `solid` matches the parts that stay opaque when the reader looks see-through. `cut` is the teaching
+    cut as (glTF axis, coordinate in mm, keep the lower side); `whole` matches the mechanisms it leaves uncut."""
     system_id: str
     label: str
     description: str
@@ -108,6 +108,8 @@ class Story:
     colors: tuple[tuple[str, str], ...]
     stages: tuple[Caption, ...]
     camera: Vec  # glTF view direction for a stage
+    cut: tuple[str, float, bool] = ("z", 0.0, True)
+    whole: str = r"(?!)"
     streams: tuple[Stream, ...] = ()
     fills: tuple[Fill, ...] = ()
 

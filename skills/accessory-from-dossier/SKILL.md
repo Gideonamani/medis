@@ -43,8 +43,8 @@ Design in this order, because each step is expensive to change after the next:
 
 1. **What moves**, and how (axis, travel, driver). One solid per moving part.
 2. **Installed attitude.** Read the maker's installation section first: which way is up, and which face mates.
-3. **Section plane.** Centre every internal on it. Cut only fixed castings; add a thin red (`#c62828`) skin solid on
-   each cut face, named `<part>_section`. Moving parts stay whole.
+3. **Section plane.** Centre every internal on it. Build every casting whole: Preview Lab cuts the model and paints the
+   cut faces red, so each casting must be a closed solid.
 4. **Exploded path.** Every part needs a straight or cornered way out: open guides, no captured pins, stacks coaxial.
 5. **Exterior detail** to match the figures: parting flanges, screw lugs, cover lips, plugs, ribs. A first pass of
    plain cylinders is not finished.
@@ -59,8 +59,7 @@ swings back), `Slide`, staged `explode` moves, and the registry card.
 
 **Explode like a parts figure.** Each subassembly leaves along one straight axis, parts in assembly order with air
 between them; hardware goes furthest. A group that would hide behind the body takes a second leg into open space.
-Publish two cards from the one definition: sectioned (to watch it work) and `-parts` with whole castings (to take it
-apart), as `bendix_psh5bd.py` does with `dataclasses.replace`. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
+Publish one card per accessory. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
 the check script. Add the model id to both lists in `.github/workflows/bake-preview-models.yml` (the `options` choices and `all) models=`) and a row to
 `accessories/README.md`. After merge the bake workflow publishes the card.
 
@@ -70,9 +69,10 @@ fluid, moving dashes for flow, one highlighted circuit per captioned stage, and 
 of `bendix_psh5bd/operation/index.html`, keep its `window.videoFrame` hook, and record it with
 `node scripts/render_explainer.js <index.html> <out>.mp4 --stills <dir>`; look at every still.
 
-Then put the same lesson on the 3D model: give the sectioned card's definition a `story` (`Story`, `Caption`,
+Then put the same lesson on the 3D model: give the definition a `story` (`Story`, `Caption`,
 `Stream`, `Fill` in `scripts/accessory_motion.py`; `bendix_psh5bd.py` is the example). Preview Lab then shows captioned
-stages, a colour key, faded castings and flows on the Operating motion, with no UI work. Name enough parts in each
+stages, a colour key and flows on the Operating motion, opened see-through and cut at `story.cut` with the parts
+matching `story.whole` left uncut, with no UI work. The reader can change the view while it plays. Name enough parts in each
 stage's focus that the camera keeps the unit in view, bake locally, and look at the stages on desktop and phone.
 
 ## 5. Check, look, bake
@@ -80,7 +80,7 @@ stage's focus that the camera keeps the unit in view, bake locally, and look at 
 ```bash
 python scripts/check_accessory.py <model-id>                    # overlaps: assembled, operating, exploded
 python scripts/render_accessory.py <model-id> <scratch>/renders  # look at every picture
-python scripts/draw_exploded_plate.py <parts-model-id> <scratch>/plate.png   # numbered line plate with key
+python scripts/draw_exploded_plate.py <model-id> <scratch>/plate.png   # numbered line plate with key
 python scripts/bake_preview_model.py --model <model-id> --out <scratch>/bake --allow-dirty
 ```
 

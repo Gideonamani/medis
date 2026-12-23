@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capWriters, isClosed, removeCapWriter } from '../scene/section-caps.ts';
 import type { VisualizationMode } from '../types/scene-state.ts';
 import type { EngineeringHierarchy } from '../types/viewer.ts';
 import { isHardwarePart } from './hierarchy-resolver.ts';
@@ -78,6 +79,11 @@ export class SelectionVisualManager {
   private technicalMode = false;
   private linesPalette: LinesPalette = LIGHT_LINES_PALETTE;
   private clippingPlanes: THREE.Plane[] = [];
+  /** In a lesson: the outer parts X-ray fades, and the mechanisms its cut leaves whole. */
+  private coverIds: ReadonlySet<string> | null = null;
+  private wholeIds: ReadonlySet<string> | null = null;
+  private capMeshes = new Map<THREE.Mesh, THREE.Mesh[]>();
+  private closedParts = new Map<string, boolean>();
 
   attachHierarchy(hierarchy: EngineeringHierarchy): void {
     this.dispose();
@@ -111,7 +117,11 @@ export class SelectionVisualManager {
     systemPartIds: Iterable<string> | null;
     peeledPartIds: Iterable<string>;
     hideHardware: boolean;
+    coverIds?: Iterable<string> | null;
+    wholeIds?: Iterable<string> | null;
   }): void {
+    this.coverIds = state.coverIds ? new Set(state.coverIds) : null;
+    this.wholeIds = state.wholeIds ? new Set(state.wholeIds) : null;
     this.motionParts = state.motionPartIds ? new Set(state.motionPartIds) : null;
     this.focusedSystemIds = state.systemPartIds === null ? null : new Set(state.systemPartIds);
     this.peeledPartIds = new Set(state.peeledPartIds);
@@ -220,7 +230,11 @@ export class SelectionVisualManager {
       const selected = this.selectedPartIds.has(part.id);
       const systemFocused = this.focusedSystemIds?.has(part.id) ?? false;
       const translucent = !systemFocused && this.translucentPartIds.has(part.id);
-      const dimmed = this.focusedSystemIds !== null ? !systemFocused : this.vizMode === 'xray' && !selected;
+      const dimmed = this.focusedSystemIds !== null
+        ? !systemFocused
+        : this.vizMode === 'xray' && !selected && (this.coverIds?.has(part.id) ?? true);
+      const clipped = hasClipping && !this.wholeIds?.has(part.id);
+      this.syncCaps(part.id, part.meshes, visible && clipped);
       const showEdges =
         lineArt && visible && !dimmed && (this.edgeOverlayFilter ? this.edgeOverlayFilter(part.id) : true);
 
@@ -233,7 +247,7 @@ export class SelectionVisualManager {
         const record = this.originals.get(mesh);
         if (!record) continue;
 
-        const needsOverride = systemFocused || dimmed || selected || translucent || this.vizMode !== 'solid' || this.technicalMode || hasClipping;
+        const needsOverride = systemFocused || dimmed || selected || translucent || this.vizMode !== 'solid' || this.technicalMode || clipped;
 
         if (!needsOverride) {
           mesh.material = record.original;
@@ -242,7 +256,7 @@ export class SelectionVisualManager {
         }
 
         mesh.renderOrder = dimmed || translucent ? 1 : selected ? 2 : 0;
-        const state = { selected, translucent, dimmed, clipped: hasClipping, lineArt, systemFocused };
+        const state = { selected, translucent, dimmed, clipped, lineArt, systemFocused };
         mesh.material = Array.isArray(record.original)
           ? record.original.map((base) => this.variant(base, state))
           : this.variant(record.original, state);
@@ -268,6 +282,24 @@ export class SelectionVisualManager {
         color: this.linesPalette.selectedEdge,
         transparent: false,
       });
+    }
+  }
+
+  /** Stencil writers for a cut part, made the first time it is cut and hidden when it is not. */
+  private syncCaps(partId: string, meshes: readonly THREE.Mesh[], on: boolean): void {
+    let closed = this.closedParts.get(partId);
+    if (on && closed === undefined) {
+      closed = isClosed(meshes.map((mesh) => mesh.geometry));
+      this.closedParts.set(partId, closed);
+    }
+    for (const mesh of meshes) {
+      let writers = this.capMeshes.get(mesh);
+      if (on && closed && !writers) this.capMeshes.set(mesh, (writers = capWriters(mesh, this.clippingPlanes)));
+      for (const writer of writers ?? []) {
+        writer.userData.wanted = on;
+        writer.visible = on;
+        (writer.material as THREE.Material).clippingPlanes = this.clippingPlanes;
+      }
     }
   }
 
@@ -364,6 +396,9 @@ export class SelectionVisualManager {
   }
 
   dispose(): void {
+    for (const writers of this.capMeshes.values()) writers.forEach(removeCapWriter);
+    this.capMeshes.clear();
+    this.closedParts.clear();
     for (const [mesh, line] of this.edgeOverlays.entries()) {
       mesh.remove(line);
       line.geometry.dispose();

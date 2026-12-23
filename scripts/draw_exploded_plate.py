@@ -22,7 +22,7 @@ from bake_accessory import ACCESSORIES, _first, build_parts, explode_offset  # n
 # model id -> (direction from the model to the eye, screen-up direction). A model without an entry gets DEFAULT_VIEW;
 # add one when another angle keeps the explode chains apart on the sheet.
 DEFAULT_VIEW = ((0.6, 0.6, 0.45), (0.0, 0.0, 1.0))
-VIEWS = {"bendix-psh5bd-carburetor-parts": ((-0.5, 0.82, -0.24), (-1.0, 0.0, 0.0))}
+VIEWS = {"bendix-psh5bd-carburetor": ((-0.5, 0.82, -0.24), (-1.0, 0.0, 0.0))}
 NOTE = "Reconstructed teaching geometry. Not a manufacturer drawing and not for maintenance."
 WIDTH = 4200
 INK, SOFT, PAPER = (20, 20, 20), (120, 120, 120), (255, 255, 255)
