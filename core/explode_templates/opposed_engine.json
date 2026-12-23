@@ -10,7 +10,7 @@
       {"roles": ["piston"], "gap_mm": 50},
       {"roles": ["cylinder"], "gap_mm": 60},
       {"roles": ["intake_pipes"], "gap_mm": 60},
-      {"roles": ["drain_tubes"], "gap_mm": 50, "lead_mm": {"drain_tubes": {"down": 200}}}
+      {"roles": ["drain_tubes"], "gap_mm": 50}
     ],
     "up": [
       {"roles": ["camshaft"], "gap_mm": 60},

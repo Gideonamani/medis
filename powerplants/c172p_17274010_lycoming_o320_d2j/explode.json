@@ -1,0 +1,28 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "lead_mm": [
+    {
+      "role": "service_lines:breather",
+      "move": {
+        "down": 300
+      },
+      "reason": "The breather tube runs down behind the lower left mount tube: it drops clear before it goes aft."
+    },
+    {
+      "role": "oil_filler",
+      "move": {
+        "up": 366,
+        "outboard": 126,
+        "aft": 173
+      },
+      "reason": "This filler stands on the crankcase and leans aft: tube and dipstick come out along the dipstick's axis."
+    },
+    {
+      "role": "drain_tubes:3",
+      "move": {
+        "down": 60
+      },
+      "reason": "The tube passes under its intake pipe: it drops below the pipe first."
+    }
+  ]
+}
