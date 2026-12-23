@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -39,9 +40,10 @@ def main() -> int:
                        linear_deflection=0.08, angular_deflection=0.2)
         return glb
 
+    cad = shutil.which("cad") or str(Path(sys.executable).parent / "cad")   # the venv need not be activated
     assembled, apart = export("assembled", 0.0), export("exploded", 1.0)
     for glb, name, camera in [(assembled, *v) for v in VIEWS] + [(apart, "exploded", "-30:20")]:
-        subprocess.run(["cad", "glb", "snapshot", str(glb), str(out / f"{name}.png"), f"--camera={camera}",
+        subprocess.run([cad, "glb", "snapshot", str(glb), str(out / f"{name}.png"), f"--camera={camera}",
                         "--preview", "--width", "1400", "--height", "1100"], check=True)
     return 0
 

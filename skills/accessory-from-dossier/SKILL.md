@@ -36,6 +36,9 @@ maker's colour schematic, installation page and a sibling's exploded view: they 
 - Local frame: mounting face at X = 0, axis along X (`accessories/README.md`).
 - `geometry.py` exports `build_parts(sectioned)` returning `(unique name, one solid, colour)`.
 
+Model the part breakdown of a parts figure, not the outline: seats, gaskets, washers under every screw and plug,
+diaphragm washers and nuts, spring seats, locknuts, pins and bushings are each their own solid.
+
 Design in this order, because each step is expensive to change after the next:
 
 1. **What moves**, and how (axis, travel, driver). One solid per moving part.
@@ -52,7 +55,12 @@ renders as a silhouette.
 ## 4. Motions
 
 `scripts/explore_accessories/<maker>_<part>.py` (standard library only): groups, `Spin` (`angles=` for a part that
-swings back), `Slide`, staged `explode` moves, and the registry card. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
+swings back), `Slide`, staged `explode` moves, and the registry card.
+
+**Explode like a parts figure.** Each subassembly leaves along one straight axis, parts in assembly order with air
+between them; hardware goes furthest. A group that would hide behind the body takes a second leg into open space.
+Publish two cards from the one definition: sectioned (to watch it work) and `-parts` with whole castings (to take it
+apart), as `bendix_psh5bd.py` does with `dataclasses.replace`. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
 the check script. Add the model id to both lists in `.github/workflows/bake-preview-models.yml` (the `options` choices and `all) models=`) and a row to
 `accessories/README.md`. After merge the bake workflow publishes the card.
 
@@ -61,16 +69,18 @@ the check script. Add the model id to both lists in `.github/workflows/bake-prev
 ```bash
 python scripts/check_accessory.py <model-id>                    # overlaps: assembled, operating, exploded
 python scripts/render_accessory.py <model-id> <scratch>/renders  # look at every picture
+python scripts/draw_exploded_plate.py <parts-model-id> <scratch>/plate.png   # numbered line plate with key
 python scripts/bake_preview_model.py --model <model-id> --out <scratch>/bake --allow-dirty
 ```
 
-Fix overlaps at their cause; never raise the tolerance. Compare the renders with the dossier figures and say what
+The plate is a deliverable: check that chains do not cover each other, and set the model's view in `VIEWS` if they
+do. Fix overlaps at their cause; never raise the tolerance. Compare the renders with the dossier figures and say what
 differs. Register the check in `scripts/ci_checks.py` (copy `psh5bd-carburetor`), then run
 `python scripts/ci_checks.py --fast`.
 
 ## 6. Deliver
 
-Commit, push, open the pull request, and send the user the renders. Archive per
+Commit, push, open the pull request, and send the user the renders and the line plate. Archive per
 [component-assembly-archive](../component-assembly-archive/SKILL.md) where the connector allows; say what is pending.
 The report states: what was built, what was checked and its result, what is reconstructed or illustrative, conflicts
 found, and the few measurements or photographs that would most improve the next revision.

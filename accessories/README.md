@@ -7,7 +7,7 @@ Vendor accessories such as magnetos, starters, alternators and oil filters fit m
 | Package | Part | Used by |
 | --- | --- | --- |
 | `slick_4373/` | Champion Slick 4373 magneto: `geometry.py` (exterior, cutaway, exploded) and `spec.py` | IO-320-B1A (PA-30), O-320-D2J (stands in for the Slick 4251) |
-| `bendix_psh5bd/` | Bendix-Stromberg PSH-5BD pressure carburetor, sectioned teaching model and closed exterior, with its own `research/` dossier | Explore only |
+| `bendix_psh5bd/` | Bendix-Stromberg PSH-5BD pressure carburetor, sectioned teaching model and whole-parts model with a numbered exploded plate, with its own `research/` dossier | Explore only |
 | `bendix_s20/` | Bendix S4LN-21, LW-51360-37: `geometry.py` and the PC-303 `catalog.py` | IO-320-B1A PC-303 configuration, `components/catalogs/bendix_s20_pc303.py` |
 | `electro_mz_6222/` | Electro MZ-6222 starter, photo-derived exterior with a sliding pinion study | IO-320-B1A, O-320-D2J |
 | `electro_mz_6222_detail/` | The same starter with illustrative internals (motor, brush gear, 11/37 internal reduction, clutch, bolts) for the Explore model; a separate folder so the installed engines are not rebaked | Explore only |

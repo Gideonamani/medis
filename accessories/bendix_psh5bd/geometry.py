@@ -109,6 +109,30 @@ def _spring(axis: str, coil_r: float, wire: float, a0: float, a1: float, turns: 
     return bd.Pos(u, v, a0 + wire) * coil
 
 
+def _washer(axis: str, ro: float, ri: float, a0: float, a1: float, at=(0.0, 0.0)):
+    return _ring(axis, ro, ri, a0, a1, at)
+
+
+def _slot(axis: str, head_r: float, a0: float, a1: float, at, sign: int):
+    """A screwdriver slot in the outer face of a head spanning a0..a1; `sign` is the side the head faces."""
+    u, v = at
+    face = a1 if sign > 0 else a0
+    lo, hi = sorted((face - sign * 0.9, face + sign * 0.5))
+    if axis == "x":
+        return _box(lo, hi, u - head_r - 1, u + head_r + 1, v - 0.45, v + 0.45)
+    if axis == "y":
+        return _box(u - head_r - 1, u + head_r + 1, lo, hi, v - 0.45, v + 0.45)
+    return _box(u - head_r - 1, u + head_r + 1, v - 0.45, v + 0.45, lo, hi)
+
+
+def _screw(axis: str, r: float, head_r: float, tip: float, under: float, height: float, at=(0.0, 0.0)):
+    """Slotted screw from `tip` to the underside of its head at `under`."""
+    sign = 1 if under > tip else -1
+    a0, a1 = sorted((under, under + sign * height))
+    shank = _cyl(axis, r, *sorted((tip, under)), at)
+    return shank + _cyl(axis, head_r, a0, a1, at) - _slot(axis, head_r, a0, a1, at, sign)
+
+
 def _flange(x0: float, x1: float):
     side = dim("flange_side")
     plate = bd.extrude(bd.Plane.YZ.offset(x0) * bd.RectangleRounded(side, side, 8.0), amount=x1 - x0)
@@ -148,11 +172,12 @@ def _body() -> bd.Shape:
     for x, _ in DRAINS:
         body += _cyl("z", 7, -39, -30, (x, 0))
     body -= _cyl("x", R_BORE, -5, L + 5)
-    body -= _cyl("x", 30.5, 98, 140)                                          # venturi seat
-    body -= _cyl("x", 30.0, 146, 152)                                         # impact-air ring seat
+    body -= _cyl("x", 30.5, 98, L + 5)                                        # venturi and inlet liner bore
     body = _bolt_holes(body, 0, ft)
     body = _bolt_holes(body, L - ft, L)
     body -= _cyl("z", 4.05, -60, 60, (XT, 0))                                 # throttle shaft bearings
+    body -= _cyl("z", 5.5, -40, -28, (XT, 0))                                 # shaft bushing seats
+    body -= _cyl("z", 5.5, 28, 40, (XT, 0))
     body -= _cyl("y", 2.1, UNIT_FACE - 1, 0, (XN, 0))                         # nozzle needle passage
     body -= _cyl("x", 3.1, 110, 132, (ROD_Y, ROD_Z))                          # rod guide, open downward
     body -= _box(110, 132, ROD_Y - 3.1, ROD_Y + 3.1, -60, ROD_Z)
@@ -176,10 +201,30 @@ def _venturi() -> bd.Shape:
     return bd.revolve(profile, axis=bd.Axis.X)
 
 
-def _impact_ring() -> bd.Shape:
-    ring = _ring("x", 30.0, R_BORE, 146, 152)
-    ring -= _ring("x", 29.2, 28.4, 148, 154)                                  # annular impact-air slot
-    return ring
+def _inlet_end() -> list:
+    """Venturi gasket, impact-tube rings, inlet liner and the air intake adapter with its screws."""
+    inner = _ring("x", 30.45, R_BORE, 141, 149) - _ring("x", 29.2, 28.4, 147, 150)      # annular impact-air slot
+    outer = _ring("x", 30.45, R_BORE, 149, 152)
+    liner = _ring("x", 30.45, R_BORE, 152, L)
+    for y, z in ((0, 29.4), (0, -29.4), (29.4, 0), (-29.4, 0)):
+        outer -= _cyl("x", 0.7, 148, 153, (y, z))                                 # impact-tube holes
+    gasket = _flange(L, L + 1) - _cyl("x", R_BORE, L - 2, L + 3)
+    adapter = (_flange(L + 1, L + 7) + _ring("x", 33.0, R_BORE, L + 7, L + 13)) - _cyl("x", R_BORE, L - 2, L + 20)
+    gasket, adapter = _bolt_holes(gasket, L, L + 1), _bolt_holes(adapter, L + 1, L + 7)
+    out = [
+        ("venturi_gasket", _ring("x", 30.45, R_BORE, 140, 141), GASKET, True),
+        ("impact_air_ring", inner, BRASS, True),
+        ("impact_tube_plate", outer, MACHINED, True),
+        ("inlet_liner", liner, MACHINED, True),
+        ("adapter_gasket", gasket, GASKET, True),
+        ("intake_adapter", adapter, COVER, True),
+    ]
+    h = dim("bolt_square") / 2
+    for i, (y, z) in enumerate(((-h, -h), (h, -h), (-h, h), (h, h)), 1):
+        out.append((f"adapter_washer_{i}", _washer("x", 6.5, 4.0, L + 7, L + 8.5, (y, z)), DARK_STEEL, False, z > 0))
+        bolt = _cyl("x", 3.9, L - 10, L + 8.5, (y, z)) + _hex("x", 11, L + 8.5, L + 13, (y, z))
+        out.append((f"adapter_screw_{i}", bolt, CADMIUM, False, z > 0))
+    return out
 
 
 # --- regulator stack, +Y ----------------------------------------------------------------------------------------
@@ -230,6 +275,7 @@ def _d_body() -> bd.Shape:
     body -= _cyl("z", 4.0, -46, -20, (XR, 73))                                # main jet bore
     body -= _cyl("z", 3.5, -47, -24, (115, ENRICH_Y))                               # enrichment bore
     body -= _cyl("y", 2.0, ENRICH_Y - 2, ENRICH_Y + 2, (115, ENRICH_Y))
+    body -= _cyl("z", 6.3, -52, -38, (XR, 73))                                # main jet washer seat
     return _drill_stack(body, 67, 85)
 
 
@@ -246,63 +292,93 @@ def _e_cover() -> bd.Shape:
     return _drill_stack(cover, 83, 101)
 
 
+def _diaphragm(name: str, y: float, inner: float, bead: float) -> list:
+    """A regulator diaphragm at y..y+1: clamped rim, flexing centre with a pressed bead, and a washer each side."""
+    plate = _cyl("y", inner, y, y + 1, (XR, 0)) + _ring("y", bead, bead - 2, y + 1, y + 1.4, (XR, 0))
+    plate -= _cyl("y", 2.0, y - 2, y + 4, (XR, 0))
+    return [
+        (f"{name}_diaphragm_rim", _drill_stack(_ring("y", R_REG, inner, y, y + 1, (XR, 0)), y - 1, y + 2), RUBBER, True),
+        (f"{name}_diaphragm_plate", plate, RUBBER, True),
+        (f"{name}_washer_inner", _washer("y", 12.0, 2.0, y - 0.8, y, (XR, 0)), MACHINED, True),
+        (f"{name}_washer_outer", _washer("y", 12.0, 2.0, y + 1, y + 1.8, (XR, 0)), MACHINED, True),
+    ]
+
+
 def _regulator() -> list:
     travel_gap = dim("diaphragm_travel")
     air, fuel = dim("air_diaphragm_radius") - 4.0, dim("fuel_diaphragm_radius")
-    air_rim = _drill_stack(_ring("y", R_REG, air, 57, 58, (XR, 0)), 56, 59)
-    fuel_rim = _drill_stack(_ring("y", R_REG, fuel, 67, 68, (XR, 0)), 66, 69)
-    air_plate = _cyl("y", air, 57, 58, (XR, 0)) - _cyl("y", 2.0, 56, 59, (XR, 0))
-    fuel_plate = _cyl("y", fuel, 67, 68, (XR, 0)) - _cyl("y", 2.0, 66, 69, (XR, 0))
     stem = _cyl("y", 2.0, 45, 84, (XR, 0)) + _cyl("y", 7.0, 84, 87, (XR, 0))
+    nut = _hex("y", 8, 68.8, 71, (XR, 0)) - _cyl("y", 2.0, 66, 73, (XR, 0))
     lever = _box(81, 104, 46, 54, -27, -24.0)
+    retainer = _washer("y", 12.0, 2.6, 42, 43.2, (XR, 0)) + _washer("y", 8.6, 2.6, 43.2, 44, (XR, 0))
+    seat = _cyl("y", 4.95, 80, 84, (XR, 0)) - _cyl("y", 2.05, 79, 85, (XR, 0))
+    seat_gasket = _washer("y", 4.95, 2.6, 79.4, 80, (XR, 0))
+    cover_gasket = _drill_stack(_ring("y", R_REG, 31.0, 84, 84.6, (XR, 0)), 83, 86)
     out = [
         ("regulator_a_housing", _a_housing(), CAST, True),
-        ("balance_spring", _spring("y", 10.0, 1.1, 42, 57 - 0.05, 4, (XR, 0)), STEEL, False),
+        ("balance_spring_retainer", retainer, STEEL, False),
+        ("balance_spring", _spring("y", 10.0, 1.1, 44, 56.15, 4, (XR, 0)), STEEL, False),
         ("ico_release_lever", lever, STEEL, False),
-        ("air_diaphragm_rim", air_rim, RUBBER, True),
-        ("air_diaphragm_plate", air_plate, RUBBER, True),
+        *_diaphragm("air", 57, air, 22.0),
         ("regulator_b_spacer", _b_spacer(), COVER, True),
-        ("fuel_diaphragm_rim", fuel_rim, RUBBER, True),
-        ("fuel_diaphragm_plate", fuel_plate, RUBBER, True),
+        *_diaphragm("fuel", 67, fuel, 19.0),
+        ("diaphragm_nut", nut, CADMIUM, False),
         ("regulator_d_body", _d_body(), CAST, True),
+        ("poppet_seat_gasket", seat_gasket, GASKET, False),
+        ("poppet_seat", seat, MACHINED, False),
         ("poppet_valve", stem, BRASS, False),
-        ("regulator_e_cover", _e_cover(), COVER, True),
+        ("regulator_cover_gasket", cover_gasket, GASKET, True),
+        ("regulator_e_cover", _e_cover() - _cyl("y", R_REG + 2, 82, 84.6, (XR, 0)), COVER, True),
     ]
     for i, (x, z) in enumerate(_stack_screws(), 1):
-        screw = _cyl("y", 2.0, 48, 100, (x, z)) + _hex("y", 6.5, 100, 103, (x, z))
+        out.append((f"regulator_screw_washer_{i}", _washer("y", 3.6, 2.0, 100, 101, (x, z)), DARK_STEEL, False, z > 0))
+        screw = _cyl("y", 2.0, 48, 101, (x, z)) + _hex("y", 6.5, 101, 104.5, (x, z))
         out.append((f"regulator_screw_{i}", screw, CADMIUM, False, z > 0))
 
-    # Fuel side: strainer, inlet, gauge plug.
-    strainer = _ring("z", 6.5, 5.0, -46, -16, (XR, STRAINER_Y))
+    # Fuel side: strainer, inlet, gauge and vent plugs, each on its sealing washer.
+    strainer = _ring("z", 6.5, 5.0, -46, -16, (XR, STRAINER_Y)) + _washer("z", 6.8, 5.0, -46, -45, (XR, STRAINER_Y))
     for z in range(-41, -18, 6):
         strainer -= _box(XR - 8, XR + 8, STRAINER_Y - 2, STRAINER_Y + 2, z, z + 3)
-    plug = _hex("z", 17, -54, -46, (XR, STRAINER_Y))
-    inlet = (_cyl("y", 5.0, 94, 101, (XR, -10)) + _hex("y", 16, 101, 108, (XR, -10))
-             + _cyl("y", 6.6, 108, 118, (XR, -10))) - _cyl("y", 3.5, 92, 120, (XR, -10))
-    gauge = _cyl("y", 3.0, 94, 101, (XR + 18, -8)) + _hex("y", 10, 100, 105, (XR + 18, -8))
+    plug = _hex("z", 17, -55, -47, (XR, STRAINER_Y)) + _cyl("z", 4.8, -47, -44, (XR, STRAINER_Y))
+    strainer -= _cyl("z", 4.8, -48, -44, (XR, STRAINER_Y))
+    inlet = (_cyl("y", 5.0, 94, 102, (XR, -10)) + _hex("y", 16, 102, 109, (XR, -10))
+             + _cyl("y", 6.6, 109, 119, (XR, -10))) - _cyl("y", 3.5, 92, 121, (XR, -10))
+    for y in (111.5, 114.0, 116.5):
+        inlet -= _ring("y", 7.5, 5.9, y, y + 1, (XR, -10))                        # pipe thread
     out += [
         ("fuel_strainer", strainer, BRASS, False),
+        ("strainer_plug_washer", _washer("z", 9.0, 4.9, -47, -46, (XR, STRAINER_Y)), BRASS, False),
         ("strainer_hex_plug", plug, CADMIUM, False),
-        ("fuel_inlet_fitting_quarter_npt", inlet, BRASS, False),
-        ("fuel_gauge_plug_eighth_npt", gauge, BRASS, False),
+        ("fuel_inlet_washer", _washer("y", 8.5, 5.0, 101, 102, (XR, -10)), DARK_STEEL, False),
+        ("fuel_inlet_fitting_quarter_npt", inlet - _washer("y", 9, 5.0, 101, 102, (XR, -10)), BRASS, False),
     ]
+    for label, x in (("fuel_gauge_plug_eighth_npt", XR + 18), ("vapor_vent_plug", XR - 18)):
+        out.append((f"{label}_washer", _washer("y", 5.5, 3.0, 100, 101, (x, -8)), DARK_STEEL, False))
+        body = _cyl("y", 3.0, 94, 101, (x, -8)) + _hex("y", 9, 101, 106, (x, -8))
+        out.append((label, body, BRASS, False))
 
     for x, name in DRAINS:
-        out.append((name, _cyl("z", 3.0, -39, -34, (x, 0)) + _hex("z", 10, -44, -39, (x, 0)), BRASS, False))
-    out.append(("vapor_vent_plug", _cyl("y", 3.0, 93, 101, (XR - 18, -8)) + _hex("y", 10, 100, 105, (XR - 18, -8)),
-                BRASS, False))
+        out.append((f"{name}_washer", _washer("z", 5.5, 3.0, -40, -39, (x, 0)), DARK_STEEL, False))
+        out.append((name, _cyl("z", 3.0, -40, -34, (x, 0)) + _hex("z", 9, -45, -40, (x, 0)), BRASS, False))
 
     # Main metering jet and its plug; airflow-operated power enrichment valve.
-    jet = _ring("z", 3.95, 1.2, -36, -24, (XR, 73))
+    jet = _ring("z", 3.95, 1.2, -36, -24, (XR, 73)) - _box(XR - 5, XR + 5, 72.4, 73.6, -37, -34.5)
     jet_plug = _cyl("z", 3.95, -41.5, -36, (XR, 73)) + _hex("z", 11, -47.5, -41.5, (XR, 73))
-    valve = _cyl("z", 1.6, -34, -26, (115, ENRICH_Y)) + _cyl("z", 3.3, -34, -32, (115, ENRICH_Y))
-    cap = _hex("z", 12, -52, -46, (115, ENRICH_Y)) + _cyl("z", 3.45, -46, -43, (115, ENRICH_Y))
+    at = (115, ENRICH_Y)
+    valve = _cyl("z", 1.6, -34, -26, at) + _cyl("z", 3.3, -34, -32, at)
+    seat = _ring("z", 3.45, 1.65, -31, -28, at)
+    cap = _hex("z", 12, -53, -47, at) + _cyl("z", 3.45, -47, -43, at) - _cyl("z", 1.5, -54, -45, at)
+    adjuster = _screw("z", 1.5, 2.6, -45, -53, 2.0, at)
     out += [
         ("main_metering_jet", jet, BRASS, False),
+        ("main_jet_washer", _washer("z", 6.0, 3.95, -41.5, -40.5, (XR, 73)), DARK_STEEL, False),
         ("main_jet_plug", jet_plug, CADMIUM, False),
+        ("enrichment_seat", seat, MACHINED, False),
         ("enrichment_valve", valve, BRASS, False),
-        ("enrichment_spring", _spring("z", 2.5, 0.5, -43, -34 - travel_gap - 0.1, 5, (115, ENRICH_Y)), STEEL, False),
+        ("enrichment_spring", _spring("z", 2.5, 0.5, -43, -34 - travel_gap - 0.1, 5, at), STEEL, False),
+        ("enrichment_cap_washer", _washer("z", 6.0, 3.5, -47, -46, at), DARK_STEEL, False),
         ("enrichment_cap", cap, CADMIUM, False),
+        ("enrichment_adjusting_screw", adjuster, STEEL, False),
     ]
     return out
 
@@ -313,78 +389,123 @@ def _mixture() -> list:
     at = (MIX_Y, MIX_Z)
     needle = (_cyl("x", 2.5, 108, 158, at) + bd.Pos(106, *at) * bd.Rot(Y=90) * bd.Cone(1.5, 2.5, 4)
               + _cyl("x", 4.8, 142, 146, at))
+    sleeve = _ring("x", 4.95, 2.55, 108, 121.9, at) - _ring("x", 6, 4.2, 112, 114, at)
+    gland = _cyl("x", 4.95, 148.2, 150, at) + _hex("x", 14, 150, 156, at)
+    gland -= _cyl("x", 2.6, 140, 160, at)
+    pivot = _cyl("x", 1.6, 161, 172, at) + _cyl("x", 4.0, 172, 175, at) - _slot("x", 4.0, 172, 175, at, 1)
     cam = bd.Pos(163, *at) * bd.Rot(Y=90) * bd.Cone(9.0, 6.0, 10)
     cam -= _cyl("x", 2.5, 157, 160.5, at)                                     # room for the needle to move
-    arm = (_box(168, 172, MIX_Y - 4, MIX_Y + 4, MIX_Z - 30, MIX_Z) + _cyl("x", 7, 168, 172, (MIX_Y, MIX_Z))
+    cam -= _cyl("x", 1.6, 160, 170, at)
+    arm = (_box(168, 172, MIX_Y - 4, MIX_Y + 4, MIX_Z - 30, MIX_Z) + _cyl("x", 7, 168, 172, at)
            + _cyl("x", 6, 168, 172, (MIX_Y, MIX_Z - 30))) - _cyl("x", 2.6, 160, 180, (MIX_Y, MIX_Z - 30))
+    arm -= _cyl("x", 1.6, 160, 180, at)
     plunger = _cyl("z", 2.5, -63, -27.0, (85, MIX_Y)) + _cyl("z", 4.0, -69, -63, (85, MIX_Y))
+    plunger -= _ring("z", 4, 1.8, -60, -58.5, (85, MIX_Y))
     return [
-        ("mixture_needle", needle, BRASS, False),
+        ("mixture_sleeve", sleeve, BRASS, False),
         ("mixture_return_spring", _spring("x", 3.8, 0.7, 122, 141.9, 6, at), STEEL, False),
+        ("mixture_needle", needle, BRASS, False),
+        ("mixture_gland_nut", gland, CADMIUM, False),
         ("idle_cutoff_cam", cam, STEEL, False),
         ("mixture_control_lever", arm, CADMIUM, False),
+        ("mixture_lever_screw", pivot, DARK_STEEL, False),
         ("idle_cutoff_plunger", plunger, STEEL, False),
     ]
 
 
 def _amc() -> list:
-    """Automatic mixture control: sealed bellows moving a contoured bleed needle."""
+    """Automatic mixture control: sealed bellows moving a contoured needle in a fixed orifice (15-186C fig. 6)."""
+    at = (XN - 8, 0)
     x = XN - 8
-    at = (x, 0)
-    can = _cyl("y", 17, AMC_Y, 72, at) - _cyl("y", 13, 43, 73, at) - _cyl("y", 3.0, 38, 44, at)
-    cap = _hex("y", 30, 72, 80, at) + _cyl("y", 5, 80, 84, at)
-    bellows = _cyl("y", 6, 54, 72 - 0.0, at)
+    gasket = _washer("y", 17, 3.0, AMC_Y, AMC_Y + 0.6, at)
+    can = (_cyl("y", 17, AMC_Y + 0.6, 72, at) - _cyl("y", 13, 43, 73, at) - _cyl("y", 3.0, 38, 44, at))
+    for y in (46.0, 64.0):
+        can += _ring("y", 18, 16, y, y + 3, at)
+    orifice = _ring("y", 2.95, 2.1, AMC_Y + 0.6, 43, at)
+    bellows = _cyl("y", 6, 54, 72, at)
     for y in (55.0, 58.5, 62.0, 65.5, 69.0):
         bellows += _cyl("y", 11.0, y, y + 2.0, at)
     bellows -= _cyl("y", 4.5, 55, 71, at)
     needle = (bd.Pos(x, 46, 0) * bd.Rot(X=-90) * bd.Cone(1.0, 2.8, 12)
               + _cyl("y", 2.8, 52, 54, at) + _cyl("y", 1.0, 36, 40, at))
+    locknut = _hex("y", 33, 72, 75, at) - _cyl("y", 9, 70, 78, at)
+    cap = _cyl("y", 8.9, 72, 75, at) + _hex("y", 28, 75, 82, at) + _cyl("y", 5, 82, 86, at)
+    cap -= _cyl("y", 1.6, 80, 87, at)
+    vent = _screw("y", 1.6, 3.0, 80, 86, 2.0, at)
     return [
+        ("amc_gasket", gasket, GASKET, True),
         ("amc_housing", can, COVER, True),
-        ("amc_bellows", bellows, BRASS, True),
+        ("amc_fixed_orifice", orifice, MACHINED, False),
         ("amc_contoured_needle", needle, STEEL, False),
+        ("amc_bellows", bellows, BRASS, True),
+        ("amc_locknut", locknut, CADMIUM, True),
         ("amc_hex_cap", cap, MACHINED, True),
+        ("amc_cap_screw", vent, DARK_STEEL, False),
     ]
 
 
 # --- -Y diaphragm units ------------------------------------------------------------------------------------------
 
 def _units() -> list:
+    """The three units on the -Y side, listed from the body outward."""
     travel = dim("diaphragm_travel")
     out = []
+    f = UNIT_FACE
     for name, x, r in UNITS:
-        f = UNIT_FACE
-        rim = _ring("y", r, r - 5.0, f - 1, f, (x, 0))
-        plate = _cyl("y", r - 5.0, f - 1, f, (x, 0))
-        cover = _cyl("y", r, f - 18, f - 1, (x, 0)) - _cyl("y", r - 4.8, f - 14, f, (x, 0))
-        cover += _ring("y", r + 1.2, r - 4.8, f - 5, f - 1, (x, 0))
+        coil = 9.0 if name == "accel" else 7.0
+        gasket = _ring("y", r, r - 5.0, f - 0.6, f, (x, 0))
+        rim = _ring("y", r, r - 5.0, f - 1.6, f - 0.6, (x, 0))
+        plate = _cyl("y", r - 5.0, f - 1.6, f - 0.6, (x, 0)) + _ring("y", r - 5.5, r - 7.0, f - 2.0, f - 1.6, (x, 0))
+        washer = _cyl("y", coil, f - 2.6, f - 1.6, (x, 0))
+        seat = _cyl("y", coil + 1.0, f - 3.6, f - 2.6, (x, 0)) + _cyl("y", coil - 2.0, f - 4.6, f - 3.6, (x, 0))
+        spring = _spring("y", coil, 0.9, f - 14, f - 3.6 - travel - 0.1, 4, (x, 0))
+        seat -= spring
+        cover = _cyl("y", r, f - 18, f - 1.6, (x, 0)) - _cyl("y", r - 4.8, f - 14, f, (x, 0))
+        cover += _ring("y", r + 1.2, r - 4.8, f - 5, f - 1.6, (x, 0))
+        cover += _ring("y", r - 2, r - 6, f - 20, f - 18, (x, 0))
         if name == "accel":
             cover += _cyl("y", 9, f - 24, f - 18, (x, 0))
+            cover -= _cyl("y", 4.0, f - 25, f - 19, (x, 0))
         else:
-            cover -= _cyl("y", 3.0, f - 20, f - 13, (x, 0))
-        screws = []
+            cover -= _cyl("y", 3.0, f - 22, f - 13, (x, 0))
+        hardware = []
         for i, (sx, sz) in enumerate(_ring_screw_xz(x, r - 2.5), 1):
-            hole = _cyl("y", 1.9, f - 20, f + 1, (sx, sz))
+            cover += _cyl("y", 4.0, f - 18, f - 1.6, (sx, sz))
+            hole = _cyl("y", 1.9, f - 30, f + 1, (sx, sz))
+            gasket -= hole
             rim -= hole
             cover -= hole
-            screw = _cyl("y", 1.8, f - 18, f + 6, (sx, sz)) + _cyl("y", 3.0, f - 20.5, f - 18, (sx, sz))
-            screw -= _box(sx - 3.5, sx + 3.5, f - 20.6, f - 19.4, sz - 0.5, sz + 0.5)
-            screws.append((f"{name}_cover_screw_{i}", screw, CADMIUM, False, sz > 0))
+            cover -= _cyl("y", 3.7, f - 30, f - 18, (sx, sz))                      # spot face
+            cover -= _cyl("y", r - 4.8, f - 6, f + 1, (x, 0))                     # keep the bosses off the diaphragm
+            hardware.append((f"{name}_cover_washer_{i}", _washer("y", 3.4, 1.8, f - 19, f - 18, (sx, sz)),
+                             DARK_STEEL, False, sz > 0))
+            hardware.append((f"{name}_cover_screw_{i}", _screw("y", 1.8, 3.0, f + 6, f - 19, 2.5, (sx, sz)),
+                             CADMIUM, False, sz > 0))
         out += [
+            (f"{name}_gasket", gasket, GASKET, True),
             (f"{name}_diaphragm_rim", rim, RUBBER, True),
             (f"{name}_diaphragm_plate", plate, RUBBER, True),
-            (f"{name}_spring", _spring("y", 7.0 if name != "accel" else 9.0, 0.9, f - 14, f - 1 - travel - 0.1, 4,
-                                      (x, 0)), STEEL, False),
+            (f"{name}_diaphragm_washer", washer, MACHINED, True),
+            (f"{name}_spring_seat", seat, BRASS, True),
+            (f"{name}_spring", spring, STEEL, False),
             (f"{name}_cover", cover, COVER, True),
-            *screws,
+            *hardware,
         ]
-        if name != "accel":
-            out.append((f"{name}_adjusting_screw",
-                        _cyl("y", 3.0, f - 19, f - 14, (x, 0)) + _hex("y", 9, f - 24, f - 19, (x, 0)), BRASS, False))
-    needle = _cyl("y", 2.0, UNIT_FACE, -3.0, (XN, 0))
-    out.append(("discharge_nozzle_needle", needle, STEEL, False))
-    idle = _cyl("y", 2.0, UNIT_FACE, -33.0, (118.0, 0)) + bd.Pos(118, -32, 0) * bd.Rot(X=-90) * bd.Cone(2.0, 0.8, 2)
-    out.append(("idle_needle", idle, BRASS, False))
+        if name == "accel":
+            plug = _cyl("y", 3.9, f - 24, f - 20, (x, 0)) + _hex("y", 11, f - 29, f - 24, (x, 0))
+            out.append(("accel_cover_plug", plug, BRASS, False))
+        else:
+            locknut = _hex("y", 10, f - 20, f - 18, (x, 0)) - _cyl("y", 3.0, f - 22, f - 16, (x, 0))
+            adjuster = _screw("y", 3.0, 3.6, f - 14, f - 20, 3.0, (x, 0))
+            cap = _hex("y", 13, f - 28, f - 20, (x, 0)) - _cyl("y", 4.6, f - 25, f - 19, (x, 0))
+            out += [
+                (f"{name}_locknut", locknut, CADMIUM, False),
+                (f"{name}_adjusting_screw", adjuster, BRASS, False),
+                (f"{name}_protective_cap", cap, MACHINED, True),
+            ]
+    needle = _cyl("y", 2.0, f - 0.6, -3.0, (XN, 0))
+    idle = _cyl("y", 2.0, f - 0.6, -33.0, (118.0, 0)) + bd.Pos(118, -32, 0) * bd.Rot(X=-90) * bd.Cone(2.0, 0.8, 2)
+    out += [("discharge_nozzle_needle", needle, STEEL, False), ("idle_needle", idle, BRASS, False)]
     return out
 
 
@@ -393,6 +514,8 @@ def _nozzle() -> bd.Shape:
     bar = _cyl("y", 4.5, -27, -5, (XN, 0)) + _cyl("y", 4.5, -5, 27, (XN, 0))      # spans the bore
     nozzle = head + bar
     nozzle -= _cyl("y", 2.1, -28, -2.9, (XN, 0))
+    for a in (-18.0, -11.0, 11.0, 18.0):
+        nozzle -= _cyl("x", 1.0, XN - 8, XN, (a, 0))                          # spray holes
     nozzle -= _cyl("x", 2.5, XN - 13, XN - 2)
     return nozzle
 
@@ -401,37 +524,58 @@ def _nozzle() -> bd.Shape:
 
 def _throttle() -> list:
     tilt = bd.Pos(XT, 0, 0) * bd.Rot(Z=dim("throttle_closed_deg"))
-    disc = tilt * (bd.Rot(Y=90) * bd.Cylinder(R_BORE - 0.3, 1.6))
+    disc = tilt * (bd.Pos(-0.8, 0, 0) * bd.Rot(Y=90) * bd.Cylinder(R_BORE - 0.3, 1.6))
     shaft = _cyl("z", 4.0, -54, 34, (XT, 0))
-    screws = []
+    hardware = []
     for i, z in enumerate((-11.0, 11.0), 1):
         hole = tilt * _cyl("x", 1.4, -5, 5, (0, z))
-        screw = tilt * (_cyl("x", 1.3, -0.8, 3.0, (0, z)) + _cyl("x", 2.6, -5.6, -4.0, (0, z))
-                        + _cyl("x", 1.3, -4.0, -0.8, (0, z)))
+        screw = tilt * (_screw("x", 1.3, 2.6, 3.0, -2.2, 1.2, (0, z)))
+        washer = tilt * _washer("x", 2.8, 1.35, -2.2, -1.6, (0, z))
         disc -= hole
         shaft -= hole
-        screws.append((f"throttle_plate_screw_{i}", screw, BRASS, False))
-    shaft -= disc
-    shaft = max(shaft.solids(), key=lambda s: s.volume)
+        hardware += [(f"throttle_plate_washer_{i}", washer, DARK_STEEL, False),
+                     (f"throttle_plate_screw_{i}", screw, BRASS, False)]
+    shaft -= tilt * _box(-6, 0, -6, 6, -28, 28)                                  # flat the plate is screwed to
+    shaft -= _cyl("y", 0.75, -8, 8, (XT, -50.5))                                 # cotter pin hole
 
     swing = bd.Pos(XT, 0, -43) * bd.Rot(Z=PHI0)
     lever = swing * (bd.Pos(0, -18, 0) * bd.Box(9, 44, 6))
     lever += _cyl("z", 7.5, -46, -40, (XT, 0))
-    lever += swing * bd.Pos(0, -40, 0) * bd.Cylinder(5.5, 6)
-    lever -= swing * bd.Pos(0, -41, 0) * bd.Cylinder(2.2, 8)
+    lever += swing * bd.Pos(0, -40, 0) * bd.Cylinder(6.0, 6)
+    lever -= swing * bd.Pos(0, -41, 0) * bd.Cylinder(2.6, 8)
     lever -= swing * _box(-2.55, 2.55, -36.5, -25.0, -5, 5)
     lever -= _cyl("z", 4.0, -60, 0, (XT, 0))
     nut = _hex("z", 12, -52, -46, (XT, 0)) - _cyl("z", 4.0, -60, -40, (XT, 0))
+    nut -= _box(XT - 0.85, XT + 0.85, -9, 9, -53, -49.5)
+    cotter = _cyl("y", 0.7, -8, 8, (XT, -50.5)) + _ring("x", 1.6, 0.7, XT - 0.6, XT + 0.6, (-8.6, -50.5))
+
+    stop = _cyl("z", 8.0, -39.8, -37.7, (XT, 0)) + _box(XT - 3, XT + 3, 0, 13, -39.8, -37.7)
+    stop += _box(XT - 3, XT + 3, 10, 13, -46, -37.7)
+    stop -= _cyl("z", 4.0, -60, 0, (XT, 0))
+    stop -= _cyl("x", 1.3, XT - 6, XT + 6, (11.5, -43.5))
+    idle_screw = _screw("x", 1.3, 2.3, XT - 6, XT + 6.0, 2.0, (11.5, -43.5))
+    locknut = _hex("x", 4.6, XT + 3, XT + 5, (11.5, -43.5)) - _cyl("x", 1.3, XT, XT + 8, (11.5, -43.5))
 
     pin_x = XT + ARM * math.tan(math.radians(PHI0))
     rod = (_cyl("x", 3.0, pin_x, pin_x + 82, (ROD_Y, ROD_Z))
            + _cyl("z", 2.5, ROD_Z, -40, (pin_x, ROD_Y)) + bd.Pos(pin_x, ROD_Y, ROD_Z) * bd.Sphere(3.0))
+
+    bushing_low = _ring("z", 5.45, 4.05, -36, -28, (XT, 0))
+    bushing_high = _ring("z", 5.45, 4.05, 28, 34, (XT, 0))
+    plug = _cyl("z", 5.45, 34, 36, (XT, 0))
     return [
+        ("throttle_bushing_lower", bushing_low, BRASS, False),
+        ("throttle_bushing_upper", bushing_high, BRASS, False, True),
+        ("throttle_expansion_plug", plug, MACHINED, False, True),
         ("throttle_shaft", shaft, STEEL, False),
         ("throttle_plate", disc, BRASS, False),
-        *screws,
+        *hardware,
+        ("throttle_stop_lever", stop, CADMIUM, False),
+        ("idle_speed_screw", idle_screw, STEEL, False),
+        ("idle_speed_locknut", locknut, CADMIUM, False),
         ("throttle_lever", lever, CADMIUM, False),
         ("throttle_lever_nut", nut, CADMIUM, False),
+        ("throttle_cotter_pin", cotter, STEEL, False),
         ("idle_push_rod", rod, STEEL, False),
     ]
 
@@ -457,7 +601,7 @@ def _raw() -> list[tuple]:
         ("carburetor_gasket_66224", gasket, GASKET, True),
         ("throttle_body", _body(), CAST, True),
         ("venturi", _venturi(), MACHINED, True),
-        ("impact_air_ring", _impact_ring(), BRASS, True),
+        *_inlet_end(),
         ("discharge_nozzle", _nozzle(), BRASS, False),
         *_throttle(), *_units(), *_regulator(), *_mixture(), *_amc(), *_dataplate(),
     ]

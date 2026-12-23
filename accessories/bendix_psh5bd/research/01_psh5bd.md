@@ -61,9 +61,15 @@ The numbers are in [`spec.py`](../spec.py).
   unit on the regulator's far lower side. The schematic puts the mixture control near the top at the inlet end.
 - **Power enrichment valve.** The schematic puts it at the top of the regulator by the engine end; the model has it
   on the side of the regulator body.
-- **Next revision** (from the PS-5C exploded view and p. 4): many-lobed regulator covers and diaphragms with more
-  screws, the venturi as a separate flanged piece, a castellated nut and cotter on the throttle lever, the idle
-  speed and mixture screws on the lever.
+- **Part breakdown.** Modelled on the exploded view of the sibling PS-5C (T.O. 6R1-3-5-33, Fig. 2-9), with the BD
+  enrichment valve and altitude unit after 15-186C figures 5 and 6. The breakdown, the fastener counts and every new
+  part are `reconstructed` or `illustrative`; they are not the PSH-5BD parts list. Item numbers on the line plate are
+  its own, not Bendix figure numbers.
+- **Throttle plate.** Screwed to a flat milled on the shaft. The real shaft is slotted and the plate passes through
+  it, which straight-line explode moves cannot take apart.
+- **Intake adapter** and inlet liner stand in for the adapter the schematic shows at the air inlet.
+- **Not yet modelled:** many-lobed regulator covers and diaphragms with more screws, lock wire, studs, thread
+  inserts and the accelerating-pump check disc.
 - Internal fuel and air passages are not modelled.
 - Omitted: the airbox flange studs, safety wire, the primer nipple and markings on the dataplate.
 
@@ -85,11 +91,21 @@ before changing the sump.
 
 ## Checks
 
-`python scripts/check_bendix_psh5bd.py`: solid validity; bore and bolt-hole radii; no overlap above 0.01 mm3 between
-any two parts assembled (sectioned and exterior), at 41 poses of the operating cycle, and along 25 samples of the
+`python scripts/check_bendix_psh5bd.py`: solid validity; bore and bolt-hole radii; on both the sectioned and the
+whole-part model, no overlap above 0.01 mm3 between any two parts assembled, at 41 poses of the operating cycle, and along 25 samples of the
 exploded path. It is a sampled check, not a continuous clearance proof.
 
+## Views
+
+- Sectioned card `bendix-psh5bd-carburetor`: cut castings, for watching it work.
+- Parts card `bendix-psh5bd-carburetor-parts`: whole castings, for the exploded view.
+- Line plate: `python scripts/draw_exploded_plate.py bendix-psh5bd-carburetor-parts plate.png`.
+
 ## Reflection
+
+- A parts figure needs whole castings; a sectioned model cannot give one. Keep both from one geometry file.
+- Design each explode as one axis per subassembly, with offsets in assembly order. The path check catches the
+  parts that could not really come off (a collar behind a smaller hole, a plate through its own shaft).
 
 - A sectioned teaching model reads best when every internal is centred on the section plane. Choose the plane first,
   then place the internals.
