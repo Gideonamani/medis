@@ -63,6 +63,7 @@ def _depth(a: Box, b: Box) -> float:
 class Rank:
     roles: tuple[str, ...]
     gap: float
+    lead: dict[str, dict[str, float]] = field(default_factory=dict, hash=False)  # role -> direction -> mm
 
 
 @dataclass(frozen=True)
@@ -91,7 +92,7 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
     for doc in docs:
         if doc.get("schema") != TEMPLATE_SCHEMA:
             raise ValueError(f"{doc.get('id')}: not a {TEMPLATE_SCHEMA} template")
-    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"])) for d in docs for r in d["lanes"].get(lane, ()))
+    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"]), r.get("lead_mm", {})) for d in docs for r in d["lanes"].get(lane, ()))
              for lane in LANES}
     stages = tuple(Stage(s["id"], s["label"], tuple(s["roles"])) for d in reversed(docs) for s in d["stages"])
     t = Template(frozenset(r for d in docs for r in d.get("anchor", ())),
@@ -102,6 +103,9 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
     extra = {k for d in docs for k in d["lanes"]} - set(LANES)
     if unknown or extra:
         raise ValueError(f"template names unknown roles {sorted(unknown)} or lanes {sorted(extra)}")
+    for rank in (rank for ranks in lanes.values() for rank in ranks):
+        if set(rank.lead) - set(rank.roles) or {k for v in rank.lead.values() for k in v} - set(LANES):
+            raise ValueError(f"lead_mm of {rank.roles} names another role or an unknown direction")
     if len(set(in_lanes)) != len(in_lanes) or sorted(in_lanes) != sorted(in_stages):
         raise ValueError("every moving role needs exactly one lane and one stage; check "
                          f"{sorted(set(in_lanes) ^ set(in_stages)) or 'duplicates'}")
@@ -215,14 +219,18 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
 # ---------------------------------------------------------------------------------------------------- clip
 STAGE_SECONDS = 2.0   # mean length of a stage in the baked clip
 STEP_OVERLAP = 0.5    # each step of a stage starts when the one before it is this far along
+LEAD_SHARE = 0.3      # of a step, for stepping aside first; and again for coming back into line
 HOLD = 0.04           # share of the clip that rests on the finished layout
 
 
 def clip_plan(layout: Layout, template: Template) -> Plan:
     """The layout as a clip: stages in template order and, inside a stage, roles in the order the stage lists them.
 
-    Roles that are listed next to each other and share a rank leave together, and so do both banks.
+    Roles that are listed next to each other and share a rank leave together, and so do both banks. A role with a
+    `lead_mm` first steps aside by that much (off a stud, out of a bore), then takes its lane, and is back in line at
+    the end: the finished layout does not depend on it.
     """
+    lead_of = {r: v for ranks in template.lanes.values() for rank in ranks for r, v in rank.lead.items()}
     rank_of = {r: (lane, k) for lane, ranks in template.lanes.items() for k, rank in enumerate(ranks) for r in rank.roles}
     duration = round(STAGE_SECONDS * len(layout.stages) / (1 - HOLD), 1)
     plan = Plan(duration=duration)
@@ -247,8 +255,16 @@ def clip_plan(layout: Layout, template: Template) -> Plan:
         for n, groups in enumerate(steps):
             a = t0 + n * STEP_OVERLAP * length
             for g in groups:
+                moves = [Move(layout.offsets[g], a, a + length)]
+                if g.role in lead_of:
+                    side = "left" if centre(layout.rest[g])[1] >= 0 else "right"
+                    lead = tuple(sum(mm * DIRECTIONS[side if d == "outboard" else d][k] for d, mm in lead_of[g.role].items())
+                                 for k in range(3))
+                    b = a + LEAD_SHARE * length
+                    moves = [Move(lead, a, b), Move(layout.offsets[g], b, a + length),
+                             Move(tuple(-c for c in lead), a + (1 - LEAD_SHARE) * length, a + length)]
                 for part in layout.members[g]:
-                    plan.moves[part] = [Move(layout.offsets[g], a, a + length)]
+                    plan.moves[part] = list(moves)
                     plan.layer[part] = k
     for part in [p for g, names in layout.members.items() if g.role in layout.anchor for p in names] + layout.hidden:
         plan.moves[part], plan.layer[part] = [], 0

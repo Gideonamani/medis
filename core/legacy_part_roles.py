@@ -29,6 +29,8 @@ _RULES: list[tuple[str, str, str]] = [
     (r"nacelle__", "nacelle", ""),
     (r"cowl__.*(firewall_plate|firewall_sheet|__firewall)", "firewall", ""),
     (r"mount__.*firewall_mount", "firewall", ""),
+    # the forward half of each isolator sits ahead of the engine's lug: it stays on the engine when the mount goes aft
+    (r"mount__.*(fwd_isolator|fwd_washer|isolator_fwd)", "crankcase_half", "@side"),
     (r"mount__", "engine_mount", ""),
     (r"firewall__", "firewall", ""),
     (r"battery__", "battery", ""),
@@ -40,6 +42,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"induction__(0552163-|c294510-|s1853-1_filter_fastener|an509-10r8_cover_screw)", "cowl_lower", ""),
     (r"induction__", "airbox", ""),
     (r"(baffle|oilcooler)__", "baffles", ""),
+    (r"exhaust__(23850|30nf)", "exhaust", "@side"),  # PA-30: one stack a side
     (r"exhaust__", "exhaust", ""),
     (r"(ducting|plumbing)__(0753011|1253037|0756005|0756010|0716136|0500118-95|ms20822-8d)", "firewall", ""),
     (r"ducting__0555309", "baffles", ""),
@@ -50,6 +53,8 @@ _RULES: list[tuple[str, str, str]] = [
     (r"valvetrain__idler", "timing_idler", ""),
     (r"valvetrain__(cam|tachometer)", "camshaft", ""),
     (r"valvetrain__(tappet|hydraulic|pushrod_socket)", "crankcase_half", "@side"),
+    # rod caps stay on the crankpin when the rod and piston leave
+    (r"pistonrod_cyl\d__conrod_(cap|bearing_shell_cap|nut)", "crankshaft", ""),
     (r"pistonrod_cyl(\d)__", "piston", r"\1"),
     (r"cyl-(\d)-piston", "piston", r"\1"),
     (r"cyl-(\d)-(intake|exhaust)-valve", "cylinder", r"\1"),
@@ -87,6 +92,16 @@ _ENGINE_PREFIX = re.compile(
 
 def normalise(name: str) -> str:
     return _ENGINE_PREFIX.sub("", name.split("@", 1)[0].replace(" · ", "__").replace(" ", "_").lower(), count=1)
+
+
+_FLEXIBLE = re.compile(r"(ignition_|harness_|fuel_hose_|fwplumbing__|(plumbing|ducting)__.*(hose|scat|cable|duct|lead)|ducting__23883-02)")
+_RIGID = re.compile(r"harness_.*bracket_stay")
+
+
+def is_flexible(name: str) -> bool:
+    """A lead, hose, cable or duct with its end fittings: it bends, so it may be pulled past a neighbour."""
+    low = normalise(name)
+    return bool(_FLEXIBLE.match(low)) and not _RIGID.match(low)
 
 
 def role_of(name: str, centre_mm: Vec) -> PartRole:

@@ -9,7 +9,7 @@
     ],
     "down": [
       {"roles": ["airbox"], "gap_mm": 60},
-      {"roles": ["exhaust"], "gap_mm": 60},
+      {"roles": ["exhaust"], "gap_mm": 60, "lead_mm": {"exhaust": {"outboard": 160}}},
       {"roles": ["cowl_lower"], "gap_mm": 80}
     ],
     "aft": [

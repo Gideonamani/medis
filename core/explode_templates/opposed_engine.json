@@ -26,16 +26,16 @@
       {"roles": ["timing_idler"], "gap_mm": 40},
       {"roles": ["accessory_gasket"], "gap_mm": 40},
       {"roles": ["accessory_housing"], "gap_mm": 40},
-      {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60}
+      {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60, "lead_mm": {"oil_filler": {"outboard": 300, "up": 215}}}
     ],
     "forward": [
-      {"roles": ["starter_ring"], "gap_mm": 60},
-      {"roles": ["starter", "generator"], "gap_mm": 60}
+      {"roles": ["starter", "generator"], "gap_mm": 60, "lead_mm": {"generator": {"outboard": 150}}},
+      {"roles": ["starter_ring"], "gap_mm": 60}
     ]
   },
   "stages": [
-    {"id": "harness-induction", "label": "Harness, fuel and intake pipes", "roles": ["harness", "fuel_distribution", "fuel_metering", "intake_pipes", "drain_tubes"]},
-    {"id": "accessories", "label": "Accessories", "roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather", "starter", "generator", "starter_ring"]},
+    {"id": "harness-induction", "label": "Harness, fuel and intake pipes", "roles": ["harness", "fuel_distribution", "fuel_metering", "drain_tubes", "intake_pipes"]},
+    {"id": "accessories", "label": "Accessories", "roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather", "starter_ring", "starter", "generator"]},
     {"id": "sump-housing", "label": "Oil sump and accessory housing", "roles": ["sump", "sump_gasket", "accessory_housing", "accessory_gasket", "timing_idler"]},
     {"id": "cylinders", "label": "Cylinders and pistons", "roles": ["cylinder", "piston"]},
     {"id": "crankcase", "label": "Crankcase and camshaft", "roles": ["crankcase_half", "camshaft"]}

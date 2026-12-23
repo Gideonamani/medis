@@ -118,6 +118,20 @@ class ClipTests(unittest.TestCase):
         self.assertEqual(plan.moves["barrel 1"][0].t0, plan.moves["barrel 2"][0].t0)
         self.assertLess(plan.layer["sump"], plan.layer["barrel 1"])
 
+    def test_a_lead_steps_aside_first_and_does_not_change_the_layout(self):
+        import dataclasses
+        t = L.load_template()
+        layout = L.solve(engine(4), t)
+        ranks = {lane: tuple(dataclasses.replace(r, lead={"sump": {"outboard": 90}} if "sump" in r.roles else {}) for r in rs)
+                 for lane, rs in t.lanes.items()}
+        plan = L.clip_plan(layout, dataclasses.replace(t, lanes=ranks))
+        first = plan.moves["sump"][0]
+        x, y, z = plan.displacement("sump", first.t1)
+        self.assertAlmostEqual(abs(y), 90)
+        self.assertAlmostEqual(z, 0)
+        for got, want in zip(plan.total("sump"), layout.part_offsets()["sump"]):
+            self.assertAlmostEqual(got, want)
+
     def test_moves_stay_inside_their_stage_and_the_clip_holds_at_the_end(self):
         _, plan = self.clip(engine(4))
         for name, moves in plan.moves.items():
@@ -156,7 +170,7 @@ class LegacyNameTests(unittest.TestCase):
             "Slick_4371_left_main_frame": "magneto:left", "Bendix_S4LN-20_right_housing": "magneto:right",
             "Crankcase__Crankcase_Left_Half_75212": "crankcase_half:left", "crankshaft_forging_75008": "crankshaft",
             "Mount__AN6-23A_Firewall_Mount_Bolt_LL": "firewall", "Mount__0551023-1_Engine_Mount_Truss": "engine_mount",
-            "Exhaust__23850_Firewall_Hanger_LH": "exhaust", "Baffle__BA-105_Filter_Frame": "airbox",
+            "Exhaust__23850_Firewall_Hanger_LH": "exhaust:left", "Baffle__BA-105_Filter_Frame": "airbox",
             "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles",
             "Prop__A2513-38_Propeller_Bolt_1": "propeller_bolts", "Prop__0550236-8_Spinner_Dome": "spinner",
             "Nacelle__PA30_NACA64_2A215_Wing_Inboard": "context", "66224_Carburetor_gasket": "fuel_metering",

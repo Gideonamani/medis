@@ -20,8 +20,10 @@ The layout is authored once per engine architecture, and only the distances are 
 2. **Groups move whole.** Parts with the same role and unit always travel together.
 3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. Neighbours that would run into each other are staggered along the lane.
 4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build.
-5. **Timing.** Stages run in template order. Inside a stage, roles leave in the order the stage lists them, each starting when the one before it is half way; roles listed together that share a rank leave together. `STAGE_SECONDS`, `STEP_OVERLAP` and `HOLD` set the pace for every model.
-6. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
+5. **Stepping aside.** `lead_mm` on a rank lets a role move off a stud or out of a bore before it takes its lane; it is back in line at the end, so the picture does not change. Parts that stay with their neighbour in a real teardown share its role: rod caps stay on the crank, the forward half of an engine mount isolator stays on the engine.
+6. **Flexible lines.** A lead, hose, cable or duct bends (`is_flexible`): what it is pulled past on the way out is listed by the check but does not fail it. Rigid parts get no waivers.
+7. **Timing.** Stages run in template order. Inside a stage, roles leave in the order the stage lists them, each starting when the one before it is half way; roles listed together that share a rank leave together. `STAGE_SECONDS`, `STEP_OVERLAP` and `HOLD` set the pace for every model.
+8. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
 
 Lay out, check and draw any finished GLB in seconds, with no CAD runtime (drawing needs `npm ci --prefix preview-lab`):
 
