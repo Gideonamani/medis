@@ -98,3 +98,32 @@ test('camera up, orthographic zoom and aspect round-trip without losing near-pol
   const state = { schema: 'medis.scene-state/v1', v: 1, model: 'm', camera };
   assert.deepEqual(deserializeSceneStateFromParams('m', serializeSceneStateToParams(state)).camera, camera);
 });
+
+test('re-sharing before catalogue resolution retains visibility and respects explicit edits', async () => {
+  const { resolveVisibilityMasks } = await import('../src/state/scene-serializer.ts');
+  const ids = ['case', 'cover', 'gear', 'shaft'];
+  const original = {
+    schema: 'medis.scene-state/v1', v: 1, model: 'engine', rev: 'r1',
+    hidden: ['cover'], translucent: ['case'], isolated: ['gear', 'shaft'],
+  };
+  const params = serializeSceneStateToParams(original, ids);
+  const pending = deserializeSceneStateFromParams(original.model, params);
+  const link = buildShareableUrl(pending, 'https://example.org/medis/');
+  const forwarded = new URLSearchParams(new URL(link).hash.split('?')[1]);
+  assert.equal(forwarded.toString(), params.toString());
+  const decoded = deserializeSceneStateFromParams(original.model, forwarded);
+  assert.deepEqual(resolveVisibilityMasks(decoded, ids, 'r1'), original);
+  const stale = resolveVisibilityMasks(decoded, ids, 'r2');
+  assert.equal(stale.visibilityWarning, true);
+  assert.equal(stale.hidden, undefined);
+
+  const changes = { ...pending, hidden: [], isolated: ['shaft'] };
+  const resolved = resolveVisibilityMasks(changes, ids, 'r1');
+  assert.deepEqual(resolved.hidden, []);
+  assert.deepEqual(resolved.isolated, ['shaft']);
+  const edited = serializeSceneStateToParams(changes, ids);
+  assert.equal(edited.has('hid'), false);
+  assert.equal(edited.get('trn'), params.get('trn'));
+  const updated = deserializeSceneStateFromParams(original.model, edited);
+  assert.deepEqual(resolveVisibilityMasks(updated, ids, 'r1').isolated, ['shaft']);
+});
