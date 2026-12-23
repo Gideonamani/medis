@@ -11,6 +11,10 @@ test('old Bendix cutaway links open the full magneto', () => {
   assert.equal(currentModelId('slick-4373-magneto'), 'slick-4373-magneto');
 });
 
+test('old carburetor parts links open the one carburetor card', () => {
+  assert.equal(currentModelId('bendix-psh5bd-carburetor-parts'), 'bendix-psh5bd-carburetor');
+});
+
 test('every retired card is gone and points at a live card', () => {
   for (const [oldId, newId] of Object.entries(RETIRED_MODELS)) {
     assert.equal(ids.has(oldId), false, `${oldId} is still in models.json`);
