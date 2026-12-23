@@ -10,6 +10,7 @@ import build123d as bd
 from OCP.BRepCheck import BRepCheck_Analyzer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.check_pa30_geometry_invariants import check_intake_ports
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies import pa30_accessories, pa30_routes
 from engines.lycoming_io320_b1a.assemblies.installation_datums import PA30Fit
@@ -81,6 +82,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     fit = PA30Fit()
     routes = pa30_routes.routes(fit) if args.fast else _check_cascade(fit)
+    ports = check_intake_ports(routes, I.CYLINDERS, pa30_routes.intake_endpoints)
     solids = [route.solid() for route in routes]
     model = bd.Compound(label="PA-30 induction and ignition packaging", children=solids)
     step = args.output / "io320_b1a_pa30_routing_preview.step"
@@ -107,6 +109,7 @@ def main():
     assert bd.export_gltf(reopened, step.with_suffix(".glb"), binary=True,
                           linear_deflection=.20, angular_deflection=.23)
     report = {"step_solids_reopened": len(by_name), "geometry_perturbations": not args.fast, "routes": results}
+    report["intake_ports"] = ports
     (args.output / "routing_solid_check.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"Reopened {len(by_name)} named, valid route solids", flush=True)
 
