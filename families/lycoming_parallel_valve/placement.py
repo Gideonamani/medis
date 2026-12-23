@@ -128,7 +128,7 @@ def _point(pose, value):
 
 def connector(station, local):
     """A cylinder-frame (point, axis) at the engine station `station`: the point and its unit axis in engine space."""
-    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
+    from families.lycoming_parallel_valve import cylinder_assembly
 
     pose = cylinder_assembly.cylinder_mount_pose(station)
     origin, axis = local
@@ -138,7 +138,7 @@ def connector(station, local):
 
 def spark_plugs(cylinders, terminal_reach: float):
     """Two REM38E plug envelopes per cylinder in `cylinders` (number -> station)."""
-    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly
+    from families.lycoming_parallel_valve import cylinder_assembly
 
     parts = []
     for number, station in cylinders.items():
@@ -171,7 +171,7 @@ def ring_on_crank(prop_face_x: float, crank_deg: float, bushings, *, prop_flange
     bushings, so it turns with the crankshaft. Pass the crank angle given to the crankshaft builder and the engine's
     `PROP_FLANGE_BUSHINGS`, so the bores line up with the bushings at every pose.
     """
-    from engines.lycoming_io320_b1a.subassemblies import starter_ring_gear
+    from families.lycoming_parallel_valve import starter_ring_gear
 
     model = starter_ring_gear.build_ring()
     # Remove the archived draft hub hole pattern and recut the installed support
