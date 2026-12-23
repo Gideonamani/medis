@@ -206,3 +206,27 @@ Checks at the time of the change: 44 valid solids with no static overlap; the ge
 one tooth (closest 0.002 mm); the pinion and clutch clear the casting at 17 mm travel; the exploded path is clear at
 25 samples. The drive gear stays in its chamber in the exploded clip, because the sole web behind the motor joint
 blocks an aft exit. Replace these parts with sourced geometry if a parts list or a sectioned unit becomes available.
+
+### Reading the standalone operating cycle
+
+Follow the commutator and armature pinion first. The small pinion drives the
+larger gear from **inside** its rim, so the shafts rotate in the same direction.
+The sliding pinion at the nose is a different part. It moves with the clutch
+along the drive axis. The standalone clip has no engine ring gear and cannot
+demonstrate tooth contact or torque transfer to the crankshaft.
+
+| Fraction of cycle | What to look for in Explore |
+| --- | --- |
+| 0–15% | Both shafts accelerate as the clutch and nose pinion advance 17 mm. |
+| 15–75% | The pinion stays extended while the armature turns 37/11 times as fast as the drive shaft. |
+| 75–90% | Rotation slows to a stop. Retraction starts at 80%. |
+| 90–100% | The pinion finishes retracting at 95%, then rests until replay. |
+
+These are illustrative animation settings, not measured starter performance.
+The [standalone motion definition](../../../scripts/explore_accessories/electro_mz_6222.py)
+uses 11 drive revolutions and 37 armature revolutions in 7⅓ seconds. The
+previous six drive revolutions in four seconds gave the same average drive
+speed but left the armature 2/11 turn past its initial orientation. Using
+whole revolutions on both shafts prevents a reset jump. The regression test
+(`python -S -m unittest scripts.test_starter_explore_loop`) checks the generated
+tracks before GLB optimization. The installed starter animation uses its own timing.

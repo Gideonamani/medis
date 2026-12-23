@@ -31,9 +31,11 @@ STARTER = Accessory(
          "motor", "Motor can, magnets and terminal"),
         (r".", "housing", "Drive housing and flange bolts"),
     ),
+    cycle_s=4.0 * 11 / 6,  # Keep the original six-turn, four-second average drive speed.
+    # One full repeat of the illustrative 11:37 pair closes both shaft orientations.
     spins=(
-        Spin(r"_(drive_gear|drive_shaft|overrunning_clutch|sliding_pinion)$", (0, 0, 16), (1, 0, 0), 6, _MZ_KEYS),
-        Spin(r"_(armature_(shaft|core|windings|pinion)|commutator)$", (0, 0, 0), (1, 0, 0), 6 * 37 / 11, _MZ_KEYS),
+        Spin(r"_(drive_gear|drive_shaft|overrunning_clutch|sliding_pinion)$", (0, 0, 16), (1, 0, 0), 11, _MZ_KEYS),
+        Spin(r"_(armature_(shaft|core|windings|pinion)|commutator)$", (0, 0, 0), (1, 0, 0), 37, _MZ_KEYS),
     ),
     slides=(Slide(r"_(overrunning_clutch|sliding_pinion)$", (17, 0, 0),
                   ((0, 0), (0.15, 1), (0.8, 1), (0.95, 0), (1, 0))),),
