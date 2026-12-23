@@ -3,6 +3,10 @@
 Each span is stored relative to the stations at its ends (`core.routing.harness.encode_span`), so it
 moves with them; `stations` is the station record the spans were routed against, which
 `harness_routes.stale_stations` compares with the stations as they are now.
+
+2026-12-23: the 1L and 3L spans into the rear crossover clamp and the LH_lower trunk's first two corners were refitted
+by a clearance search (not this script) so the four lower leads clear the upright LW-15472 fuel pump on the O-320-E2D
+and D2G and the 03D23350 pad cover on the D2J. A rerun of the script without the pump as an obstacle would undo that.
 """
 
 ROUTES = {'schema': 'medis.harness-routes/v1',
@@ -97,24 +101,31 @@ ROUTES = {'schema': 'medis.harness-routes/v1',
             'LH_lower': {'leads': ['2L', '4L'],
                          'from': 'rear_crossover_clamp',
                          'to': 'rail_clamp_L',
-                         'lead_out': 14.22,
+                         'lead_out': 13.18,
                          'lead_in': 14.22,
-                         'points': [[0.42496, -52.935, -53.942],
-                                    [0.797443, -69.131, -45.762],
-                                    [0.870074, -55.881, -38.881],
-                                    [0.978642, -10.53, -17.333]]}},
+                         'points': [[0.058443, -25.886, -0.439],
+                                    [0.281848, -59.651, -49.029],
+                                    [0.799423, -69.202, -45.839],
+                                    [0.871567, -55.934, -38.922],
+                                    [0.979117, -10.545, -17.338]]}},
  'leads': {'1L': [{'from': 'magneto_socket_1L',
                    'to': 'rear_crossover_clamp',
                    'lead_out': 18.5,
-                   'lead_in': 11.576,
-                   'points': [[0.09649, -10.229, 12.823]]},
+                   'lead_in': 18.06,
+                   'points': [[0.097044, -10.159, 13.129],
+                              [0.462056, 23.725, 43.919],
+                              [0.772649, 7.147, 46.766],
+                              [0.888166, 24.867, 2.247]]},
                   {'trunk': 'RH_lower'},
                   {'from': 'rail_clamp_R', 'to': 'lower_elbow_1', 'lead_out': 10.8, 'lead_in': 10.8, 'points': []}],
            '3L': [{'from': 'magneto_socket_3L',
                    'to': 'rear_crossover_clamp',
                    'lead_out': 18.5,
-                   'lead_in': 18.541,
-                   'points': [[0.094149, -10.141, 12.932], [0.77423, -4.177, 26.327]]},
+                   'lead_in': 15.56,
+                   'points': [[0.094241, -10.112, 12.799],
+                              [0.380391, 21.388, 50.386],
+                              [0.949265, 40.216, -2.211],
+                              [0.968714, 19.562, -9.575]]},
                   {'trunk': 'RH_lower'},
                   {'from': 'rail_clamp_R',
                    'to': 'lower_elbow_3',

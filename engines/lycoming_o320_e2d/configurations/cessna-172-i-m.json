@@ -88,7 +88,7 @@
   "pending_stations": {
     "front_main_bearing": "60294-7 para. 7-73 says the E2D's front main takes the same 18D26098 bearings as the centre and rear, and the model bores the front saddle to suit; where its two pairs sit in the long saddle is illustrative.",
     "magnetos_alternative": "PC-203-6 Fig. 24 also lists two impulse 4371s (two 61665 gears, two LW-12706 adapters), as on the D2J.",
-    "fuel_pump_shape": "The LW-15472's shape is scaled from a photo and the 61544 plunger's diameter from its length; no drawing dimensions either."
+    "fuel_pump_shape": "The LW-15472 is scaled from photographs and its internals follow the owner's photographs and a standard AC pump; the 61544 plunger's size and axis are not drawn anywhere either."
   },
   "fit_review": {
     "model": "engines/lycoming_o320_e2d/assemblies/standalone_engine.py",
