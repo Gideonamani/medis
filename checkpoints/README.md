@@ -41,3 +41,14 @@ same command with the downloaded paths and add `--verify checkpoints/2026-12-08-
 using the actual record path. The command compares the full set by Drive ID, regardless
 of order, and exits nonzero for missing, extra or changed files. It runs offline.
 Verify the Drive IDs separately and run the record validator for non-media fields.
+
+## Create a checkpoint after archiving
+
+Prepare a UTF-8 JSON object outside this directory with all fields above except
+`media`. Record actual check outcomes, including checks that were skipped.
+Add `--create review.json checkpoints/2026-12-08-pr67.json` to the measurement
+command above, replacing both example paths. The output name must match the
+date and PR in the metadata. The tool inserts measured media, validates the
+complete record and creates the file only if the destination is unused.
+Use an existing output directory on a filesystem supporting hard links.
+The command does not upload files or verify remote content.

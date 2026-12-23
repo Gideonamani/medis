@@ -24,6 +24,37 @@ class Checkpoints(unittest.TestCase):
             ],
         }
 
+    def test_create_and_verify_record_without_overwriting(self):
+        from scripts.checkpoint_media import create_record, main as media_main
+
+        metadata = self.path.with_name("metadata.json")
+        media = self.record.pop("media")
+        metadata.write_text(json.dumps(self.record))
+        args = []
+        for item in media:
+            file = self.path.with_name(item["role"])
+            file.write_bytes(b"abc")
+            args.extend(["--file", item["role"], item["drive_id"], str(file)])
+        media_main(["--create", str(metadata), str(self.path), *args])
+        validate(self.path)
+        media_main(["--verify", str(self.path), *args])
+        original = self.path.read_bytes()
+        self.assertEqual(json.loads(original)["media"][0]["bytes"], 3)
+        with self.assertRaises(FileExistsError):
+            create_record(metadata, self.path, media)
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_invalid_record_leaves_no_output(self):
+        from scripts.checkpoint_media import create_record
+
+        metadata = self.path.with_name("metadata.json")
+        media = self.record.pop("media")
+        for data in (dict(self.record, pr=68), dict(self.record, checks={}), dict(self.record, media=[])):
+            metadata.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                create_record(metadata, self.path, media)
+            self.assertEqual(list(self.path.parent.iterdir()), [metadata])
+
     def test_valid_and_camera_files_ignored(self):
         self.path.write_text(json.dumps(self.record))
         cameras = self.path.parent / "cameras"
