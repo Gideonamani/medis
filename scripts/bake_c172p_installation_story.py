@@ -42,6 +42,8 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import laye
 from scripts.bake_o320_web_release import (  # noqa: E402
     GlbAnimator,
     _crankpin_and_rod_state,
+    _prepare_spring,
+    _spring_scales,
     _load_glb,
     _merge_mesh_primitives,
     _node_world_bbox_m,
@@ -72,7 +74,7 @@ class Part:
     center_m: tuple[float, float, float]
     kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | gear | static
     cyl: int = 0
-    valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve"
+    valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve" or "spring"
     gear: str | None = None                                # GEAR_TRAIN key when kind == "gear"
 
 
@@ -93,7 +95,7 @@ def classify_part(p: Part) -> None:
     center_mm = (cx * 1000.0, cy * 1000.0, cz * 1000.0) if VM.node_center_needed(p.name) else None
     chain = VM.classify(p.name, center_mm)
     if chain is not None:
-        p.kind = "valve"
+        p.kind = "spring" if chain[0] == "spring" else "valve"
         p.valve_train = chain
     if low.startswith("valvetrain__") and any(k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")):
         p.kind = "cam"
@@ -300,8 +302,11 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     plan = plan_for(MODEL_ID, boxes)
 
     # The camshaft, alternator rotor and gears turn about their own axes: put each node origin on that axis.
+    spring_axes: dict[int, int] = {}
     for p in parts:
-        if p.name == "MZ_6222_sliding_pinion_study":
+        if p.kind == "spring":
+            spring_axes[p.old_idx] = _prepare_spring(doc, binary, p.old_idx, *p.valve_train[1:])
+        elif p.name == "MZ_6222_sliding_pinion_study":
             from scripts.starter_motion import pivot_m as starter_pivot
             _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, starter_pivot())
         elif p.kind == "cam":
@@ -328,6 +333,10 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
             rots.extend(to_gltf_r(rr))
         op_tracks.append((p.old_idx, "translation", op_times, trans))
         op_tracks.append((p.old_idx, "rotation", op_times, rots))
+        if p.kind == "spring":
+            op_tracks.append((p.old_idx, "scale", op_times, _spring_scales(
+                doc, p.old_idx, spring_axes[p.old_idx], *p.valve_train[1:],
+                [REST_CRANK_DEG + 720.0 * t / OP_DURATION for t in op_times])))
 
     # Clip 2: the exploded layout. Every part starts at its rest pose, where the valve train is on its cams.
     exp_tracks = exploded_channels(plan, [(p.old_idx, p.name, pose(p, *rest(p), 0.0)[0]) for p in parts], to_gltf_t)

@@ -231,6 +231,7 @@ def bake_animations(
 
     # Pose valve trains at REST_CRANK_DEG so assembled & exploded start consistently.
     valve_chain: dict[int, tuple[tuple[str, int, str], tuple[float, float, float], tuple[float, float, float, float]]] = {}
+    spring_chain: dict[int, tuple[tuple[str, int, str], int]] = {}
     for old_idx, node in enumerate(nodes):
         if "mesh" not in node:
             continue
@@ -240,6 +241,9 @@ def bake_animations(
             center_mm = tuple(500.0 * (lo[i] + hi[i]) for i in range(3))
         role = VM.classify(node["name"], center_mm)
         if role is None:
+            continue
+        if role[0] == "spring":
+            spring_chain[old_idx] = (role, d2j._prepare_spring(doc, binary, old_idx, *role[1:]))
             continue
         t_cad = tuple(node.get("translation", [0.0, 0.0, 0.0]))
         r_cad = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
@@ -307,6 +311,12 @@ def bake_animations(
             op_tracks.append((new_idx, "rotation", op_times, rots))
             if any(abs(v) > 1e-7 for v in t0):
                 op_tracks.append((new_idx, "translation", op_times, trans))
+            continue
+
+        if old_idx in spring_chain:
+            (_, cyl, side), axis = spring_chain[old_idx]
+            op_tracks.append((new_idx, "scale", op_times,
+                              d2j._spring_scales(doc, old_idx, axis, cyl, side, crank_degs)))
             continue
 
         # Valve trains: tappets, pushrods, rockers, and valves
