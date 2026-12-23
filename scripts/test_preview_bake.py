@@ -236,6 +236,59 @@ class ApplyBake(unittest.TestCase):
         self.assertIn("### Checks on the new files", body)
 
 
+class TemplateEngines(unittest.TestCase):
+    """An engine's `preview.json` is all it takes to bake it, audit it and give it a card and a library (#330)."""
+
+    def test_every_engine_with_a_preview_record_is_wired_in(self):
+        import ci_checks
+        from core.system_membership import MODELS
+        from engine_cards import FIRST_CARDS
+        from families.lycoming_parallel_valve.variants import preview_engines
+
+        workflow = (ROOT / ".github/workflows/bake-preview-models.yml").read_text(encoding="utf-8")
+        options = workflow.split("options:", 1)[1].split("default:", 1)[0]
+        checks = {c.name: c for c in ci_checks.CHECKS}
+        engines = preview_engines()
+        self.assertIn("lycoming_o320_e2d", [v.engine_id for v in engines])
+        for v in engines:
+            rec, model_id = v.preview, v.preview["model_id"]
+            with self.subTest(engine=v.engine_id):
+                self.assertEqual(rec["schema"], "medis.engine-preview/v1")
+                self.assertIn(model_id, bake.BAKERS)
+                self.assertIn(model_id, bake.BAKE_FUNCS)
+                self.assertIn(model_id, MODELS)
+                self.assertIn(model_id, options)
+                self.assertTrue({"name", "case", "reference"} <= set(rec["contract"]))
+                if rec.get("card"):
+                    self.assertEqual(FIRST_CARDS[model_id]["id"], model_id)
+                if not rec.get("own_bake"):
+                    self.assertIs(bake.BAKE_FUNCS[model_id], bake.bake_template_engine)
+                    check = checks[f"{rec['short']}-full-assembly"]
+                    self.assertIn(v.engine_id, check.argv)
+                    for source in bake.BAKERS[model_id].entry_points:
+                        self.assertTrue((ROOT / source).is_file(), source)
+
+    def test_each_library_has_one_base_that_comes_first(self):
+        from families.lycoming_parallel_valve.variants import family_libraries, preview_engines
+
+        libraries = family_libraries()
+        self.assertEqual(libraries["lycoming-o320-de-library"][:2], ("lycoming-o320-d2j", "lycoming-o320-e2d"))
+        for library, members in libraries.items():
+            bases = [v.preview["model_id"] for v in preview_engines()
+                     if v.preview.get("library") == library and v.preview.get("library_base")]
+            self.assertEqual(bases, [members[0]], library)
+        self.assertEqual(bake.FAMILY_LIBRARIES, libraries)
+
+    def test_an_engine_without_its_own_assembly_is_built_from_the_d2j_groups(self):
+        from families.lycoming_parallel_valve.variants import EngineVariant, variant
+
+        self.assertEqual(variant("lycoming_o320_e2d").assembly_module,
+                         "engines.lycoming_o320_e2d.assemblies.standalone_engine")
+        bare = EngineVariant("lycoming_o320_not_here", "O-320-X", "E-274")
+        self.assertIsNone(bare.preview)
+        self.assertEqual(bare.assembly_module, "engines.lycoming_o320_d2j.assemblies.standalone_engine")
+
+
 class Freshness(unittest.TestCase):
     def test_the_commit_comes_from_source_commit_or_the_revision(self):
         head = fresh.git("rev-parse", "HEAD").stdout.strip()

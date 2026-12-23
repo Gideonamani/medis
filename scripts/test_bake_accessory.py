@@ -25,7 +25,7 @@ class Accessories(unittest.TestCase):
             self.assertIn(model_id, bake.BAKERS)
             self.assertIn(model_id, bake.BAKE_FUNCS)
             self.assertIn(model_id, WORKFLOW.split("options:", 1)[1].split("default:", 1)[0])
-            self.assertIn(model_id, WORKFLOW.split("all) models=", 1)[1].split(";;", 1)[0])
+            self.assertIn("bake_preview_model.py --list-models", WORKFLOW.split("all) models=", 1)[1].split(";;", 1)[0])
             for source in accessory.entry_points:
                 self.assertTrue((ROOT / source).is_file(), source)
             module = accessory.build.split(":")[0].replace(".", "/") + ".py"

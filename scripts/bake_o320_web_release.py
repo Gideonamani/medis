@@ -902,20 +902,15 @@ def _is_cylinder_valve_train(pid: str) -> bool:
     return False
 
 
-# What the contract says of each engine this script can bake: model id, the words that differ, and its sources.
-ENGINE_TEXT = {
-    "lycoming_o320_d2j": {
-        "model": "lycoming-o320-d2j", "name": "O-320-D2J", "case": "LW-18402-2 Type 1 (30°) crankcase",
-        "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit.",
-    },
-    "lycoming_o320_e2d": {
-        "model": "lycoming-o320-e2d", "name": "O-320-E2D (7.00:1 14D23915 pistons)",
-        "case": "11B20061-1SB crankcase (eight 18D26098 main bearing halves, the front pairs' positions illustrative)",
-        "reference": "PC-203-6 O-320-E2D, -E3D Illustrated Parts Catalog (Oct 2011), PC-O-320-D2J for the shared parts, 60294-7 Overhaul Manual, 60297-30 Operator's Manual & MEDIS 6-Gate Audit.",
-        "ignition": "Slick 4371 (left, impulse) and 4370 (right, plain) ignition",
-        "fuel": "MA-4SPA carburetor, LW-15472 fuel pump and intake",
-    },
-}
+# What the contract says of each engine this script can bake: model id, the words that differ, and its sources, from
+# the `contract` of each engine's `preview.json` (families/lycoming_parallel_valve/variants.py).
+def _engine_text() -> dict[str, dict]:
+    from families.lycoming_parallel_valve.variants import preview_engines
+
+    return {v.engine_id: {"model": v.preview["model_id"], **v.preview["contract"]} for v in preview_engines()}
+
+
+ENGINE_TEXT = _engine_text()
 
 
 def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None,
