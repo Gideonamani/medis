@@ -133,12 +133,12 @@
         "engines/lycoming_io320_b1a/subassemblies/accessory_housing_oil_pump.py",
         "accessories/bendix_s20/geometry.py",
         "accessories/bendix_s20/catalog.py",
-        "engines/lycoming_io320_b1a/subassemblies/cylinder_assembly.py",
+        "families/lycoming_parallel_valve/cylinder_assembly.py",
         "engines/lycoming_io320_b1a/subassemblies/cylinder_figure21.py",
         "engines/lycoming_io320_b1a/subassemblies/dynafocal_mount.py",
-        "engines/lycoming_io320_b1a/subassemblies/hydraulic_tappet.py",
+        "families/lycoming_parallel_valve/valvetrain/hydraulic_tappet.py",
         "families/lycoming_parallel_valve/cranktrain/piston_rod.py",
-        "engines/lycoming_io320_b1a/subassemblies/starter_ring_gear.py",
+        "families/lycoming_parallel_valve/starter_ring_gear.py",
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/research/04_lw10828_sump_and_ma4spa_carb.md",
@@ -184,7 +184,7 @@
       "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
       "cited_by": [
         "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
-        "engines/lycoming_io320_b1a/subassemblies/starter_ring_gear.py"
+        "families/lycoming_parallel_valve/starter_ring_gear.py"
       ]
     },
     {
@@ -229,7 +229,7 @@
         "engines/lycoming_io320_b1a/research/02_camshaft_and_rear_gears.md",
         "engines/lycoming_io320_b1a/research/crankcase.md",
         "engines/lycoming_io320_b1a/spec.py",
-        "engines/lycoming_io320_b1a/subassemblies/camshaft.py",
+        "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "families/lycoming_parallel_valve/cranktrain/crankshaft.py",
         "skills/cad-visual-qa/SKILL.md"
       ]
@@ -509,7 +509,7 @@
         "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
         "engines/lycoming_io320_b1a/research/crankcase.md",
         "engines/lycoming_io320_b1a/spec.py",
-        "engines/lycoming_io320_b1a/subassemblies/camshaft.py",
+        "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/spec.py",
         "skills/engine-component-research/SKILL.md"

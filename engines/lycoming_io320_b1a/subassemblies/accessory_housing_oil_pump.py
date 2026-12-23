@@ -17,8 +17,8 @@ from copy import copy
 
 import build123d as bd
 
-from core.gears import involute_profile, module_for
 
+from families.lycoming_parallel_valve.shapes import gear  # noqa: F401  (re-exported)
 from engines.lycoming_io320_b1a.subassemblies.fuel_distribution import (
     CAST, STEEL, compound, cylinder, export_views, ring,
 )
@@ -35,19 +35,6 @@ OUTLINE = ((-89,-83), (88,-83), (88,-15), (102,2), (118,17),
 PERIMETER_FIXINGS = ((-85,-56),(81,-57),(81,-11),(114,18),(115,57),
                      (76,143),(33,160),(-29,160),(-73,129),
                      (-102,85),(-112,21),(-81,-7))
-
-
-def gear(teeth, root, tip, width, pitch_radius=None):
-    """Involute spur gear between `root` and `tip` radii, extruded `width` along +Z.
-
-    The pitch radius defaults to the mid radius; addendum and dedendum follow from it.
-    """
-    pitch_radius = 0.5 * (root + tip) if pitch_radius is None else pitch_radius
-    module = module_for(teeth, pitch_radius)
-    points = involute_profile(teeth, module, thickness=0.48,
-                              addendum=(tip - pitch_radius) / module,
-                              dedendum=(pitch_radius - root) / module)
-    return bd.extrude(bd.Polygon(*points, align=None), amount=width)
 
 
 # Safeskies 78528 face photograph, digitized on a 480 px wide copy.

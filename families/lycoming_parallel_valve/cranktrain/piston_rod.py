@@ -19,9 +19,9 @@ from cad.build123d import memo
 from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
 from core.primitives import hex_head, label_shape
-from engines.lycoming_io320_b1a import interfaces as I
-from engines.lycoming_io320_b1a.spec import S as S_B1A
+from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.baseline_spec import B as S
+from families.lycoming_parallel_valve.reference_spec import R as S_B1A
 
 SYSTEM_TAG = "cranktrain"
 
