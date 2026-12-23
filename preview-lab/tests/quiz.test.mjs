@@ -179,12 +179,25 @@ test('quiz only enables inspection after load and restores the engine on early a
   quiz.showOnModel();
   assert.equal(quiz.inspection.phase, 'idle');
   assert.equal(controls.enabled, false);
-  quiz.beginInspection();
-  quiz.inspection.remaining(performance.now() + 16000);
-  quiz.updateInspection();
-  assert.equal(controls.enabled, false);
-  assert.equal(ticking, false);
-  quiz.round.phase = 'answered';
-  quiz.showOnModel();
-  assert.equal(controls.enabled, true);
+  let now = 100;
+  t.mock.method(performance, 'now', () => now);
+  for (const event of ['wheel', 'pointerdown', 'pointermove', 'tick']) {
+    quiz.round.phase = 'asking';
+    quiz.showOnModel();
+    quiz.beginInspection();
+    now += 14999;
+    const canvas = quiz.sceneManager.canvas;
+    canvas.dispatchEvent(new Event('wheel'));
+    assert.equal(controls.enabled, true);
+    // Input can arrive at the deadline before a delayed interval tick.
+    now++;
+    if (event === 'tick') quiz.updateInspection();
+    else canvas.dispatchEvent(new Event(event));
+    assert.equal(controls.enabled, false, event);
+    assert.equal(ticking, false);
+    assert.equal(quiz.detachGestures, undefined);
+    quiz.round.phase = 'answered';
+    quiz.showOnModel();
+    assert.equal(controls.enabled, true);
+  }
 });
