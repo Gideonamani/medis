@@ -180,3 +180,45 @@ test('IPC quantities distinguish an omitted scope, As Required, and catalog-only
     assert.match(validate().join(), /stationScale must be a positive integer/);
   }
 });
+
+test('required GLB verification fails closed for missing assets and incomplete node tables', (t) => {
+  const labRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'medis-ipc-glb-'));
+  t.after(() => fs.rmSync(labRoot, { recursive: true, force: true }));
+  const registry = path.join(labRoot, 'registry');
+  fs.mkdirSync(path.join(registry, 'schema'), { recursive: true });
+  const schema = 'schema/ipc-figure.v1.schema.json';
+  fs.copyFileSync(path.resolve(import.meta.dirname, '../registry', schema), path.join(registry, schema));
+  const source = path.resolve(import.meta.dirname, '../../engines/lycoming_o320_d2j/ipc/figures/fig12-intake-pipes.json');
+  const fig = JSON.parse(fs.readFileSync(source, 'utf8'));
+  const check = (file, requireGlb = true) => {
+    const models = [{ id: fig.engineId, asset: { file } }];
+    fs.writeFileSync(path.join(registry, 'models.json'), JSON.stringify({ models }));
+    return validateIpcFigures({ labRoot, figurePaths: [source], requireGlb });
+  };
+  assert.deepEqual(check(undefined, false).errors, []);
+  for (const file of [undefined, '', '  ', 42]) {
+    assert.match(check(file).errors.join(), /--require-glb.*asset.file/);
+  }
+  const dir = path.join(labRoot, 'public/assets/models');
+  fs.mkdirSync(dir, { recursive: true });
+  const writeNodes = (ids) => {
+    const json = JSON.stringify({ asset: { version: '2.0' }, nodes: ids.map(name => ({ name })) });
+    const chunk = Buffer.from(json.padEnd(Math.ceil(json.length / 4) * 4));
+    const header = Buffer.alloc(20);
+    header.write('glTF');
+    header.writeUInt32LE(2, 4);
+    header.writeUInt32LE(20 + chunk.length, 8);
+    header.writeUInt32LE(chunk.length, 12);
+    header.write('JSON', 16);
+    fs.writeFileSync(path.join(dir, 'fixture.glb'), Buffer.concat([header, chunk]));
+  };
+  const ids = [...fig.visibleParts, ...fig.contextParts];
+  writeNodes(ids.slice(1));
+  const missing = check('fixture.glb');
+  assert.match(missing.errors.join(), /does NOT exist/);
+  assert.equal(missing.summary[0].glbVerified, false);
+  writeNodes(ids);
+  const complete = check('fixture.glb');
+  assert.deepEqual(complete.errors, []);
+  assert.equal(complete.summary[0].glbVerified, true);
+});

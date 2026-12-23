@@ -380,14 +380,17 @@ export function validateIpcFigures(options = {}) {
     // Optional / required live GLB node existence verification
     const modelEntry = modelsById.get(fig.engineId);
     let glbVerified = false;
-    if (modelEntry?.asset?.file) {
-      const glbPath = path.join(labRoot, 'public', 'assets', 'models', modelEntry.asset.file);
+    const file = modelEntry?.asset?.file;
+    if (typeof file !== 'string' || !file.trim()) {
+      if (requireGlb) errors.push(`${pfx}: --require-glb needs a nonblank asset.file for ${fig.engineId}`);
+    } else {
+      const glbPath = path.join(labRoot, 'public', 'assets', 'models', file);
       if (fs.existsSync(glbPath)) {
         if (!glbNodeCache.has(glbPath)) {
           glbNodeCache.set(glbPath, extractGlbNodeNames(glbPath));
         }
         const glbNodes = glbNodeCache.get(glbPath);
-        glbVerified = true;
+        const beforeCrosswalk = errors.length;
         for (const id of visibleSet) {
           if (!glbNodes.has(id)) {
             errors.push(`${pfx}: visibleParts node "${id}" does NOT exist in ${modelEntry.asset.file}`);
@@ -398,6 +401,7 @@ export function validateIpcFigures(options = {}) {
             errors.push(`${pfx}: contextParts node "${id}" does NOT exist in ${modelEntry.asset.file}`);
           }
         }
+        glbVerified = errors.length === beforeCrosswalk;
       } else if (requireGlb) {
         errors.push(
           `${pfx}: --require-glb specified, but staged GLB is missing at ${glbPath}`
