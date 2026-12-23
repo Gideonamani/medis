@@ -292,8 +292,11 @@ def _pair_job(job):
     pair = Pair(a, b, _samples(i), _samples(j))
     worst, at, exact = 0.0, None, 0
     prev = (0.0, 0.0, 0.0)
-    for t in times:
+    for t, near_boxes in times:
         shift = _rel(plan, la, lb, t)
+        if not near_boxes:  # the boxes do not meet here: keep the path, measure nothing
+            prev = shift
+            continue
         ex, _ = path_excess(pair, prev, shift, _W["step"])
         prev = shift
         exact += 1
@@ -329,16 +332,16 @@ def sweep(
                 continue
             if plan.waives(la, lb):
                 continue
-            times = []
+            times, meets = [], False
             for t in _sample_times(plan, la, lb, step_mm):
                 rel = np.array(_rel(plan, la, lb, t))
-                if np.abs(rel).max() < 1e-6:
-                    continue
-                if np.all(boxes[i][1] + rel > boxes[j][0]) and np.all(boxes[j][1] > boxes[i][0] + rel):
-                    times.append(t)
-            if times:
+                near = bool(np.all(boxes[i][1] + rel > boxes[j][0]) and np.all(boxes[j][1] > boxes[i][0] + rel))
+                if near and np.abs(rel).max() >= 1e-6:
+                    meets = True
+                times.append((t, near and np.abs(rel).max() >= 1e-6))
+            if meets:  # every sample is kept: a segment runs between neighbouring samples, never across a gap
                 jobs.append((i, j, times))
-    jobs.sort(key=lambda j: -len(j[2]))
+    jobs.sort(key=lambda j: -sum(1 for _, n in j[2] if n))
     workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
     with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False) as fh:
         import build123d as bd
@@ -440,7 +443,9 @@ class Teardown:
 
     def __init__(self, parts, groups: Sequence[Group], gap_mm: float = 30.0, step_mm: float = STEP_MM,
                  tol_mm3: float = TOL_MM3, max_travel_mm: float = 1500.0, log: Callable[[str], None] = print,
-                 waived: Sequence[tuple[str, str, str]] = (), flexible: Callable[[str], bool] | None = None):
+                 waived: Sequence[tuple[str, str, str]] = (), flexible: Callable[[str], bool] | None = None,
+                 axis_weight: tuple[float, float, float] = (1.0, 1.0, 1.0)):
+        self.axis_weight = np.asarray(axis_weight, dtype=float)  # cost per mm along X, Y, Z: tilts the choice of path
         self.flexible = flexible or (lambda label: False)
         self.flex_pulls: dict[tuple[str, str], float] = {}  # (flexible label, rigid label) -> overlap at rest or worst growth
         self.escalated = False  # second pass: a flexible line may also be pushed aside by a part it does not touch at rest
@@ -535,8 +540,11 @@ class Teardown:
             dist = dist if dist > 0 else self.gap
             if dist <= self.max_travel:
                 out.append(([(d, dist)], dist))
-        out.sort(key=lambda c: c[1])
+        out.sort(key=lambda c: self._cost(c[0]))
         return out
+
+    def _cost(self, legs) -> float:
+        return float(sum(dist * float(np.abs(d) @ self.axis_weight) for d, dist in legs))
 
     def _l_candidates(self, g: Group, in_place) -> list[tuple[list[tuple[np.ndarray, float]], float]]:
         """Two-leg paths: a short first leg along an axis to clear a lip or flange, then a clear second leg."""
@@ -553,7 +561,7 @@ class Teardown:
                     dist2 = dist2 if dist2 > 0 else self.gap
                     if dist2 <= self.max_travel:
                         out.append(([(d1, float(a)), (d2, dist2)], a + dist2))
-        out.sort(key=lambda c: c[1])
+        out.sort(key=lambda c: self._cost(c[0]))
         return out
 
     # -- phase A
@@ -562,6 +570,11 @@ class Teardown:
         if g.directions is None and len(g.labels) <= 5:
             for l in g.labels:
                 dirs += principal_axes(self._smp(l))
+            # a small part may also leave a little off-axis, to slip a graze that a straight axis move catches
+            for a in AXES:
+                for b in AXES:
+                    if abs(sum(x * y for x, y in zip(a, b))) < 1e-9 and a != b and sum(b) > 0:
+                        dirs += [tuple(np.add(a, 0.35 * np.array(b))), tuple(np.add(a, -0.35 * np.array(b)))]
         out = []
         for d in dirs:
             v = np.asarray(d, dtype=float)
@@ -625,6 +638,138 @@ class Teardown:
                 self.log(f"  [{len(self.order):3d}] {g.gid:38s} " +
                          " + ".join(f"({d[0]:+.2f},{d[1]:+.2f},{d[2]:+.2f}) {dist:5.0f} mm" for d, dist in found))
         self.stuck = {g.gid: ",".join(sorted(waiting.get(g.gid, ()))) for g in pending}
+        self.legs_a = {gid: list(legs) for gid, legs in self.legs.items()}  # the shortest clear paths, before staging
+
+    # -- layout: stage each group on its own longitudinal shelf (replaces phases B and C)
+    def layout(self, shelf_step: float = 60.0, shelf_max: float = 3600.0, max_y: float = 450.0) -> list[tuple[str, str]]:
+        """Final poses in a stepped, longitudinal layout.
+
+        Groups leave in teardown order. Each keeps its shortest clear escape path (phase A) and then slides along
+        X, as little as possible, to a station where its box clears every other group's box (earlier ones at their
+        final pose, later ones still assembled) by the gap, with the whole path (escape, then slide) clear. Groups
+        therefore stagger along X at small heights instead of stacking in a column, and Y stays where it was.
+        Returns the groups no station was found for."""
+        # groups that leave along X stack up along X (the one removed first goes furthest, phase B); the rest are staged
+        self.legs = {k: list(v) for k, v in self.legs_a.items()}
+        self.phase_b()
+        legs_b = {k: list(v) for k, v in self.legs.items()}
+        poses = {gid: np.zeros(3) for gid in self.groups}
+        left: list[tuple[str, str]] = []
+        xs = np.array([1.0, 0.0, 0.0])
+
+        # the box each group still to leave sweeps on its way out: a parked group must not sit in it
+        corridor: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        for oid in self.order:
+            clo, chi = self.gbox[oid][0].copy(), self.gbox[oid][1].copy()
+            at = np.zeros(3)
+            for d, dist in self.legs_a[oid]:
+                at = at + d * dist
+                clo, chi = np.minimum(clo, self.gbox[oid][0] + at), np.maximum(chi, self.gbox[oid][1] + at)
+            corridor[oid] = (clo, chi)
+        left_group: set[str] = set(self.order)
+        replanned: set[str] = set()
+
+        lbox = {g: (np.array([self.boxes[l][0] for l in grp.labels]), np.array([self.boxes[l][1] for l in grp.labels]))
+                for g, grp in self.groups.items()}
+
+        corridors_on = [True]
+
+        def clear_at(gid: str, disp: np.ndarray) -> bool:
+            lo, hi = self.gbox[gid][0] + disp, self.gbox[gid][1] + disp
+            for oid in self.groups:
+                if oid == gid:
+                    continue
+                olo, ohi = self.gbox[oid][0] + poses[oid], self.gbox[oid][1] + poses[oid]
+                if np.all(lo < ohi + self.gap) and np.all(olo < hi + self.gap):
+                    # the group boxes meet: stack-ups of long parts (an exhaust under the engine) need the parts'
+                    # own boxes, which leave room between the arms
+                    a_lo, a_hi = lbox[gid][0] + disp, lbox[gid][1] + disp
+                    b_lo, b_hi = lbox[oid][0] + poses[oid], lbox[oid][1] + poses[oid]
+                    hit = np.all(a_lo[:, None, :] < b_hi[None, :, :] + self.gap, axis=2) & \
+                        np.all(b_lo[None, :, :] < a_hi[:, None, :] + self.gap, axis=2)
+                    if hit.any():
+                        return False
+            for oid in left_group if corridors_on[0] else ():  # groups still to leave need their way out
+                if oid != gid and oid in corridor and np.all(lo < corridor[oid][1]) and np.all(corridor[oid][0] < hi):
+                    return False
+            return True
+
+        for gid in self.order:
+            legs = self.legs_a[gid]
+            blocker = self._legs_blocker(gid, legs, poses)
+            if blocker is not None:
+                # the phase A path ran with the groups removed before it parked out of the way; with them at their
+                # staged poses it is blocked, so look for another straight or two-leg path against the real poses
+                g = self.groups[gid]
+                for cands in (self._single_candidates(g, left_group | {gid}),
+                              self._l_candidates(g, left_group | {gid}) if g.lpath else []):
+                    alt = next((c for c, _ in cands[:16] if self._legs_blocker(gid, c, poses) is None), None)
+                    if alt is not None:
+                        self.log(f"      {gid}: phase A path blocked by {blocker}; re-planned against the staged poses")
+                        legs = alt
+                        replanned.add(gid)
+                        break
+                self.legs_a[gid] = legs
+            base = sum((d * dist for d, dist in legs), np.zeros(3))
+            start = poses[gid].copy()
+            left_group.discard(gid)
+            if abs(float(legs[-1][0][0])) > 0.9:
+                self.legs[gid] = legs_b[gid]
+                poses[gid] = start + sum((d * dist for d, dist in legs_b[gid]), np.zeros(3))
+                self.log(f"  [{self.order.index(gid) + 1:3d}] {gid:36s} " + " + ".join(
+                    f"({d[0]:+.0f},{d[1]:+.0f},{d[2]:+.0f}){dist:.0f}" for d, dist in legs_b[gid]) + "  (stacked along X)")
+                continue
+            chosen = None
+            steps = [0.0]
+            k = 1
+            while k * shelf_step <= shelf_max:
+                steps += [k * shelf_step, -k * shelf_step]
+                k += 1
+            for corridors_on[0] in (True, False):  # first keep every later group's way out free, then only the boxes
+                dead: set[tuple[float, int]] = set()  # (form, sign): a slide blocked on the way stays blocked for longer ones
+                # forms: escape, then slide along X; or slide part-way through the escape; or slide first (a dogleg that
+                # slips round a part already parked on the escape line)
+                forms = (1.0, 0.5, 0.0) if len(legs) == 1 else (1.0,)
+                for s in steps:
+                    sg = int(np.sign(s))
+                    disp = start + base + xs * s
+                    if not clear_at(gid, disp):
+                        continue
+                    for f in forms:
+                        if (f, sg) in dead and s != 0.0:
+                            continue
+                        if s == 0.0 and f != 1.0:
+                            continue
+                        if s == 0.0:
+                            cand = list(legs)
+                        elif f == 1.0:
+                            cand = legs + [(xs * sg, abs(s))]
+                        else:
+                            e, a = legs[0]
+                            cand = [(e, a * f)] if f > 0 else []
+                            cand += [(xs * sg, abs(s)), (e, a * (1.0 - f))]
+                        b = self._legs_blocker(gid, cand, {**poses, gid: start})
+                        self.log("      shelf %-24s %+6.0f f=%.1f -> %s" % (gid, s, f, "clear" if b is None else "blocked by " + b))
+                        if b is None:
+                            chosen = cand
+                            break
+                        dead.add((f, sg))
+                    if chosen is not None:
+                        break
+                if chosen is not None:
+                    break
+            if chosen is None:
+                # no free station along X: stack it along its own escape direction instead (phase B)
+                self.log(f"      {gid}: no station along X, stacked along its escape direction")
+                chosen = legs_b[gid]
+                if gid in replanned:  # its phase A path was re-planned against the staged poses: stack that one
+                    chosen = legs
+            self.legs[gid] = chosen
+            poses[gid] = start + sum((d * dist for d, dist in chosen), np.zeros(3))
+            self.log(f"  [{self.order.index(gid) + 1:3d}] {gid:36s} " + " + ".join(
+                f"({d[0]:+.0f},{d[1]:+.0f},{d[2]:+.0f}){dist:.0f}" for d, dist in chosen))
+        self.disp = poses
+        return left
 
     # -- phase B
     def phase_b(self) -> None:
@@ -646,7 +791,7 @@ class Teardown:
         self.disp = final
 
     # -- phase C
-    def phase_c(self, rounds: int = 14) -> list[tuple[str, str]]:
+    def phase_c(self, rounds: int = 14, push_mm: float = 40.0) -> list[tuple[str, str]]:
         """Replay in order; a group that runs into a parked one pushes the parked one on. Returns leftovers."""
         left: list[tuple[str, str]] = []
         for _ in range(rounds):
@@ -656,12 +801,21 @@ class Teardown:
                 b = self._legs_blocker(gid, self.legs[gid], poses)
                 if b is not None:
                     left.append((gid, b))
-                    if b in self.legs:  # a parked group in the way: send it further out
+                    if b in self.legs:  # a parked group in the way: send it further out, at least clear of this one
                         d, dist = self.legs[b][-1]
-                        self.legs[b][-1] = (d, dist + 40.0)
+                        need = push_mm
+
+                        def ends(gid_, pose_):
+                            lo_, hi_ = self.gbox[gid_][0] + pose_, self.gbox[gid_][1] + pose_
+                            return (float(np.sum(np.minimum(lo_ * d, hi_ * d))), float(np.sum(np.maximum(lo_ * d, hi_ * d))))
+
+                        mine = sum((dd * dist_ for dd, dist_ in self.legs[gid]), np.zeros(3))
+                        need = max(need, ends(gid, mine)[1] + self.gap - ends(b, poses[b])[0])
+                        self.legs[b][-1] = (d, dist + need)
                         changed = True
                 poses[gid] = sum((d * dist for d, dist in self.legs[gid]), np.zeros(3))
             self.disp = {gid: sum((d * dist for d, dist in self.legs.get(gid, [])), np.zeros(3)) for gid in self.groups}
+            self.log(f"  replay round: {len(left)} conflicts {left[:6]}")
             if not changed:
                 break
         return left
@@ -670,9 +824,29 @@ class Teardown:
         """Pairs met on the way that already overlap at rest by more than `min_mm3` (modelling gaps, e.g. uncut holes)."""
         return sorted((la, lb, round(p._base)) for (la, lb), p in self._pairs.items() if p._base and p._base > min_mm3)
 
-    def run(self):
-        self.phase_a()
+    def run(self, staged: bool = False, phase_a_cache=None):
+        """`phase_a_cache`: a file that keeps the (slow) phase A result so the staging can be redone alone."""
+        import pickle
+        from pathlib import Path
+
+        if phase_a_cache is not None and Path(phase_a_cache).exists():
+            state = pickle.load(open(phase_a_cache, "rb"))
+            self.order, self.legs_a, self.stuck, self.flex_pulls, self.escalated = state
+            self.legs = {k: list(v) for k, v in self.legs_a.items()}
+            self.log(f"phase A reused from {phase_a_cache}: {len(self.order)} placed")
+        else:
+            self.phase_a()
+            if phase_a_cache is not None:
+                pickle.dump((self.order, self.legs_a, self.stuck, self.flex_pulls, self.escalated), open(phase_a_cache, "wb"))
         self.log(f"phase A: {len(self.order)} placed, {len(self.stuck)} stuck {sorted(self.stuck.items())[:12]}")
+        if staged:
+            left = self.layout()
+            self.log(f"layout: {len(left)} groups without a station {left[:12]}")
+            # groups stacked along their escape direction were not path-checked against the staged ones: replay, and
+            # push a parked group on when a later move runs into it
+            left = self.phase_c(rounds=12, push_mm=250.0)
+            self.log(f"replay: {len(left)} remaining conflicts {left[:12]}")
+            return left
         self.phase_b()
         left = self.phase_c()
         self.log(f"phase C: {len(left)} remaining conflicts {left[:12]}")
