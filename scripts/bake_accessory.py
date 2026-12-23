@@ -106,6 +106,8 @@ def keyed(keys, t: float) -> float:
 def spin_angles(spin: Spin, samples: int) -> list[float]:
     """Angle (radians) at each of samples + 1 evenly spaced cycle fractions: the integral of the speed keys."""
     steps = [i / samples for i in range(samples + 1)]
+    if spin.angles:
+        return [math.radians(keyed(spin.angles, t)) for t in steps]
     speeds = [keyed(spin.speed, t) for t in steps]
     total = sum((a + b) / 2 for a, b in zip(speeds, speeds[1:])) / samples
     scale = spin.turns * math.tau / total if total else 0.0
@@ -306,6 +308,7 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
 
     sys.path.insert(0, str(ROOT / "scripts"))
     from bake_web_motion import Bake, digest, pack_glb
+    from accessory_story import story_contract, story_tracks
     from export_web import optimize
     from verify_4212_export import verify
 
@@ -343,9 +346,10 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
             group_ids.append(gid)
         model.add_or_replace_part(part_name, _label(part_name), gid, mesh, f"{accessory.title}: {_label(part_name)}.")
 
-    model.clip("operating-cycle", "Operating mechanism",
-               checked_tracks(accessory, "operating-cycle", operating_tracks(accessory, model.names)), loop=True,
-               note=accessory.operating_note)
+    operating = checked_tracks(accessory, "operating-cycle", operating_tracks(accessory, model.names))
+    if accessory.story:
+        operating += story_tracks(model, accessory.story, accessory.cycle_s)
+    model.clip("operating-cycle", "Operating mechanism", operating, loop=True, note=accessory.operating_note)
     model.clip("exploded", "Exploded overview",
                checked_tracks(accessory, "exploded", explode_tracks(accessory, model.names)),
                note=accessory.explode_note)
@@ -356,6 +360,8 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
                 "scope": f"{accessory.scope} Illustrative teaching motions, not service data.",
                 "groups": [{"id": g, "label": labels.get(g, g.title())} for g in group_ids],
                 "parts": model.parts, "motions": model.motions}
+    if accessory.story:
+        contract["systems"] = [story_contract(accessory.story, model)]
 
     source = out / f"{name}.unopt.glb"
     source.write_bytes(pack_glb(model.doc, model.binary))

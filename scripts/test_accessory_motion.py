@@ -1,0 +1,49 @@
+"""The keyed swing of a Spin (a throttle that opens and closes). Standard library only."""
+
+import math
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from bake_accessory import ACCESSORIES, Spin, spin_angles  # noqa: E402
+
+
+class SpinAngles(unittest.TestCase):
+    def test_keyed_angles_go_out_and_back(self):
+        spin = Spin("x", (0, 0, 0), (0, 0, 1), 0, angles=((0.0, 0.0), (0.5, 60.0), (1.0, 0.0)))
+        got = [round(math.degrees(a), 6) for a in spin_angles(spin, 4)]
+        self.assertEqual(got, [0.0, 30.0, 60.0, 30.0, 0.0])
+
+    def test_turning_parts_are_unchanged(self):
+        self.assertAlmostEqual(spin_angles(Spin("x", (0, 0, 0), (0, 0, 1), 2), 4)[-1], 2 * math.tau)
+
+    def test_psh5bd_is_defined(self):
+        self.assertEqual(ACCESSORIES["bendix-psh5bd-carburetor"].issue, 353)
+
+
+class Lessons(unittest.TestCase):
+    def test_stages_and_flows_cover_the_clip(self):
+        for model, accessory in ACCESSORIES.items():
+            story = accessory.story
+            if story is None:
+                continue
+            with self.subTest(model):
+                starts = [stage.progress for stage in story.stages]
+                self.assertEqual(starts[0], 0)
+                self.assertTrue(all(a < b for a, b in zip(starts, starts[1:])) and starts[-1] < 100)
+                for stream in story.streams:
+                    at = [t for t, _ in stream.rate]
+                    self.assertEqual((at[0], at[-1]), (0.0, 1.0), stream.name)
+                    self.assertEqual(at, sorted(at), stream.name)
+                    self.assertTrue(all(0 <= rate <= 1 for _, rate in stream.rate), stream.name)
+                    self.assertTrue(all(a != b for a, b in zip(stream.points, stream.points[1:])), stream.name)
+
+    def test_cut_carburetor_has_a_lesson_and_parts_card_does_not(self):
+        self.assertEqual(len(ACCESSORIES["bendix-psh5bd-carburetor"].story.stages), 9)
+        self.assertIsNone(ACCESSORIES["bendix-psh5bd-carburetor-parts"].story)
+
+
+if __name__ == "__main__":
+    unittest.main()
