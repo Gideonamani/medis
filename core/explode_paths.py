@@ -305,6 +305,34 @@ def _pair_job(job):
     return exact, None
 
 
+def _candidates(parts, plan: Plan, focus: Sequence[str] | None, step_mm: float) -> list[tuple]:
+    """(i, j, [(time, boxes meet), ...]) for every pair whose boxes meet on the way.
+
+    Parts of one group move alike, so the times and relative shifts are worked out once per pair of groups."""
+    boxes = [_box(s) for _, s in parts]
+    lo, hi = np.array([b[0] for b in boxes]), np.array([b[1] for b in boxes])
+    sel = np.array([not focus or l.startswith(tuple(focus)) for l, _ in parts])
+    groups: dict[tuple, list[int]] = {}
+    for k, (l, _) in enumerate(parts):
+        groups.setdefault(tuple(plan.moves.get(l) or ()), []).append(k)
+    jobs = []
+    rows = [(parts[ks[0]][0], np.array(ks)) for ks in groups.values()]
+    for a, (la, ka) in enumerate(rows):
+        for lb, kb in rows[a + 1:]:  # parts of the same group never move against each other
+            ts = _sample_times(plan, la, lb, step_mm)
+            rel = np.array([_rel(plan, la, lb, t) for t in ts])
+            moved = np.abs(rel).max(axis=1) >= 1e-6
+            for i in ka:
+                js = kb[sel[kb] | sel[i]]
+                if not len(js):
+                    continue
+                near = moved & np.all((hi[i] + rel > lo[js][:, None]) & (hi[js][:, None] > lo[i] + rel), axis=2)
+                for j, row in zip(js[near.any(axis=1)], near[near.any(axis=1)]):
+                    if not plan.waives(parts[i][0], parts[j][0]):
+                        jobs.append((int(i), int(j), list(zip(ts, row.tolist()))))
+    return jobs
+
+
 def sweep(
     parts: Sequence[tuple[str, object]],
     plan: Plan,
@@ -315,28 +343,8 @@ def sweep(
     progress: Callable[[str], None] | None = None,
 ) -> dict:
     """Swept-path hits of `plan` over `parts` = [(label, solid)]. Pairs need one label starting with `focus`."""
-    boxes = [_box(s) for _, s in parts]
     moving = [k for k, (l, _) in enumerate(parts) if plan.moves.get(l)]
-    sel = set(range(len(parts))) if not focus else {k for k, (l, _) in enumerate(parts) if l.startswith(tuple(focus))}
-    jobs, seen = [], set()
-    for i in range(len(parts)):
-        for j in range(i + 1, len(parts)):
-            if i not in sel and j not in sel:
-                continue
-            la, lb = parts[i][0], parts[j][0]
-            if not plan.moves.get(la) and not plan.moves.get(lb):
-                continue
-            if plan.waives(la, lb):
-                continue
-            times, meets = [], False
-            for t in _sample_times(plan, la, lb, step_mm):
-                rel = np.array(_rel(plan, la, lb, t))
-                near = bool(np.all(boxes[i][1] + rel > boxes[j][0]) and np.all(boxes[j][1] > boxes[i][0] + rel))
-                if near and np.abs(rel).max() >= 1e-6:
-                    meets = True
-                times.append((t, near and np.abs(rel).max() >= 1e-6))
-            if meets:  # every sample is kept: a segment runs between neighbouring samples, never across a gap
-                jobs.append((i, j, times))
+    jobs = _candidates(parts, plan, focus, step_mm)
     jobs.sort(key=lambda j: -sum(1 for _, n in j[2] if n))
     workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
     with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False) as fh:
