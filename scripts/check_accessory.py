@@ -114,6 +114,8 @@ def report(result: dict, out: str | None) -> int:
     if out:
         Path(out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({**result, "errors": result["errors"][:60], "error_count": len(result["errors"])}, indent=2))
+    for error in result["errors"][:6]:  # last, so CI's kept tail names what failed
+        print(f"FAILED CHECK {error}", file=sys.stderr, flush=True)
     return 0 if result["ok"] else 1
 
 
