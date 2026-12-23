@@ -40,7 +40,7 @@ SPEC: dict[str, Claim] = {
     "mount_bolt_spacing": in_claim(
         "mount_bolt_spacing",
         2.340,
-        D,
+        REC,
         f"{PC106}; Van's VA-149 gasket 66224 drawing (2.340 in square)",
         source_value="2.340 in (VA-149); conflict: 2.375 in (Fresno)",
         notes="0.035 in vendor conflict between VA-149 (2.340 in, BCD 3.309 in) and Fresno (2.375 in, BCD 3.359 in).",
@@ -48,14 +48,14 @@ SPEC: dict[str, Claim] = {
     "mount_bolt_hole_d": in_claim(
         "mount_bolt_hole_d",
         0.340,
-        D,
+        REC,
         f"{PC106} (4x 5/16\"-18 studs STD-35, STD-1410, STD-36 palnut)",
         source_value="0.340 in (8.64 mm) clearance for 5/16\"-18",
     ),
     "mount_aperture_d": in_claim(
         "mount_aperture_d",
         2.410,
-        D,
+        REC,
         f"{PC106}; gasket 66224 center bore",
         source_value="2.410 in",
     ),
@@ -149,6 +149,12 @@ SPEC: dict[str, Claim] = {
         REC,
         f"{F186} pp. -24/-25 & Sec. 3-1b: discharge nozzle downstream of throttle, adjuster pointing down (-Z)",
     ),
+    "nozzle_head_z": mm_claim(
+        "nozzle_head_z",
+        -8.5,
+        ILL,
+        "Set so the spray bar stays clear of the butterfly's swing; the real bar-to-butterfly relation is UNRESOLVED",
+    ),
     "nozzle_housing_od": mm_claim("nozzle_housing_od", 32.0, REC, f"{F186} Fig. 4 & Fig. 9"),
     "nozzle_diaphragm_d": mm_claim("nozzle_diaphragm_d", 26.0, REC, f"{F186} Fig. 4"),
     "accel_pump_x": mm_claim("accel_pump_x", 65.5, REC, f"{F186} pp. -24/-25 centerfold"),
@@ -176,6 +182,12 @@ SPEC: dict[str, Claim] = {
         "Derived from air_diaphragm_d / sqrt(2) for documented 2:1 air-to-fuel diaphragm area ratio",
     ),
     "main_jet_x": mm_claim("main_jet_x", 41.0, REC, f"{F186} pp. -24/-25: main metering jet between Chambers D and C"),
+    "main_jet_z": mm_claim(
+        "main_jet_z",
+        80.0,
+        ILL,
+        "Set so the jet stays clear of the fuel diaphragm's teaching travel; actual jet station UNRESOLVED",
+    ),
     "strainer_x": mm_claim("strainer_x", 86.0, REC, f"{F186} pp. -24/-25: Chamber E inlet strainer cavity"),
 
     # --- Airflow Power Enrichment Valve (B) (+Z forward-top of fuel regulator) --------------------------

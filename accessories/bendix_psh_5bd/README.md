@@ -45,7 +45,7 @@ adjusting screw pointing down"*):
   enrichment (`B`) above ~50% power, altitude leaning via the nitrogen-filled AMC bellows (`D`),
   and mechanical Idle Cut-Off (`ICO`) unloading the poppet valve. Travels and timing are illustrative.
 - **`exploded` (7.0 s) & `reassembly` (`reverse: true`)**: Staged collision-free teardown verified
-  across 25 boolean samples (`explode_path_report`, `0.000 mm³` static overlaps and zero clashes).
+  across 201 boolean samples (`explode_path_report`, `0.000 mm³` static overlaps and zero clashes).
 
 ## Evidence boundaries & unresolved measurements
 
@@ -61,6 +61,24 @@ paid Bendix Form `15-241` / `15-245B`):
 5. Airbox / scoop flange bolt pattern and throttle/mixture arm radii.
 6. Primer port (`74753`) thread specification and AMC blast-tube OD.
 7. Dash-specific main metering jet size and discharge nozzle cracking pressure.
+
+## PR #356 review fixes
+
+Building the parts and sampling the poses showed clashes that the static and 25-sample explode checks had passed:
+
+- **Spray bar**: the butterfly passed through it (264 mm³ at full throttle). The bar is now bottom-fed and ends below
+  the barrel axis, without the upper bleed cap (`nozzle_head_z`, illustrative). How the real bar clears the butterfly
+  is unresolved: check Form 15-186C pp. `-24-/-25-`.
+- **Regulator and enrichment travel**: the main jet moved up (`main_jet_z`), the enrichment diaphragm moved down 3 mm,
+  and the Idle Cut-Off travels were reduced so no diaphragm or plunger enters its spring or cavity floor.
+- **Exploded path**: the enrichment internals now leave before the dome lifts, and the cover rises with the dome.
+- **Grouping**: the four cover screws are in the regulator group.
+
+The Drive files below were built **before** these fixes and are superseded once this card is rebaked.
+
+| What changed | Evidence and confidence | Rule to carry into the next build | Follow-up or repeatable check |
+| --- | --- | --- | --- |
+| Operating and exploded clips had interpenetrations | Exact booleans on the built solids (model check, not service data) | Sweep the operating clip too, and sample the explode finely enough for ≤ 8 mm of relative travel | `scripts/test_bendix_psh_5bd.py`, CI check `psh5bd-motion`: 0 hits |
 
 ## Primary sources
 

@@ -85,6 +85,7 @@ CHECKS: tuple[Check, ...] = (
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
+    Check("psh5bd-motion", (PY, "-m", "unittest", "-q", "scripts.test_bendix_psh_5bd"), "cad"),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),

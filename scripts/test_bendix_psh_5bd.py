@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import math
+import re
 import unittest
 
 
@@ -55,6 +56,17 @@ class BendixPsh5bdSpecTest(unittest.TestCase):
                 self.assertAlmostEqual(a, b, places=6, msg=f"non-looping {path} track")
 
 
+    def test_every_part_has_a_group(self):
+        import re
+
+        from scripts.bake_accessory import ACCESSORIES
+
+        groups = ACCESSORIES["bendix-stromberg-psh-5bd"].groups
+        for i in range(1, 5):
+            name = f"regulator_cover_screw_{i}"
+            self.assertEqual(next(g for p, g, _ in groups if re.search(p, name)), "regulator")
+
+
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
 class BendixPsh5bdBuildTest(unittest.TestCase):
     def test_cutaway_and_exterior_valid_zero_overlaps_and_datums(self):
@@ -89,12 +101,65 @@ class BendixPsh5bdBuildTest(unittest.TestCase):
             self.assertLess(adj_bb.max.Z, -mm("barrel_od") / 2.0)
 
             if cutaway:
-                report = explode_path_report(ACCESSORIES["bendix-stromberg-psh-5bd"], parts)
+                # 201 samples keep every pair within the 8 mm of relative travel Rule 5 allows; 25 did not.
+                fractions = [i / 200 for i in range(201)]
+                report = explode_path_report(ACCESSORIES["bendix-stromberg-psh-5bd"], parts, fractions=fractions)
                 self.assertEqual(report["static_overlaps"], {})
                 self.assertTrue(report["clear"], report["clashes"][:5])
             else:
                 report = explode_path_report(ACCESSORIES["bendix-stromberg-psh-5bd"], parts, fractions=[0.0])
                 self.assertEqual(report["static_overlaps"], {})
+
+
+    def test_operating_poses_do_not_clash(self):
+        """The exploded-path check does not look at the operating clip, so sweep its poses here (PR #356 review)."""
+        import build123d as bd
+
+        from accessories.bendix_psh_5bd.geometry import build_bendix_psh_5bd_parts
+        from scripts.bake_accessory import ACCESSORIES, keyed
+
+        acc = ACCESSORIES["bendix-stromberg-psh-5bd"]
+        shapes = {n: s for n, s, _ in build_bendix_psh_5bd_parts(cutaway=True)}
+        rules = {
+            n: tuple(next((r for r in kind if re.search(r.pattern, n)), None) for kind in (acc.swings, acc.slides))
+            for n in shapes
+        }
+        state = lambda n, t: tuple(round(keyed(r.keys, t), 6) if r else 0.0 for r in rules[n])
+        cache: dict = {}
+
+        def placed(n, t):
+            angle, share = state(n, t)
+            swing, slide = rules[n]
+            shape = shapes[n]
+            if angle:
+                shape = shape.rotate(bd.Axis(swing.point, swing.axis), angle)
+            if share:
+                shape = shape.moved(bd.Location(tuple(c * share for c in slide.vector)))
+            return shape
+
+        def overlap(a, b, t):
+            key = (a, b, state(a, t), state(b, t))
+            if key not in cache:
+                sa, sb = placed(a, t), placed(b, t)
+                ba, bb = sa.bounding_box(), sb.bounding_box()
+                volume = 0.0
+                if all(tuple(ba.min)[i] <= tuple(bb.max)[i] and tuple(bb.min)[i] <= tuple(ba.max)[i] for i in range(3)):
+                    common = sa.intersect(sb)
+                    if common is not None:
+                        volume = common.volume if hasattr(common, "volume") else sum(s.volume for s in common)
+                cache[key] = volume
+            return cache[key]
+
+        moving = [n for n, r in rules.items() if any(r)]
+        pairs = {tuple(sorted((a, b))) for a in moving for b in shapes if a != b}
+        times = {i / 100 for i in range(101)} | {t for r in (*acc.swings, *acc.slides) for t, _ in r.keys}
+        hits = {}
+        for t in sorted(times):
+            for a, b in pairs:
+                excess = overlap(a, b, t) - overlap(a, b, 0.0)
+                if excess > 0.05 and excess > hits.get((a, b), 0.0):
+                    hits[(a, b)] = excess
+        self.assertEqual(hits, {})
 
 
 if __name__ == "__main__":

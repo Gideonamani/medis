@@ -191,9 +191,8 @@ def _build_throttle_body(cutaway: bool) -> tuple[str, bd.Solid, str]:
     body = body.cut(_cyl_x(-1.0, 6.0, mm("mount_aperture_d")))
     # Throttle shaft clearance bore (+Y side and -Y boss)
     body = body.cut(_cyl_y(-42.0, 50.0, mm("throttle_shaft_d") + 0.6, th_x, 0.0))
-    # Vertical discharge nozzle bar clearance hole + upper bleed hex counterbore
-    body = body.cut(_cyl_z(-39.0, 36.0, 9.6, nozzle_x, 0.0))
-    body = body.cut(_cyl_z(27.0, 38.5, 14.5, nozzle_x, 0.0))
+    # Discharge nozzle bar clearance hole, from below only
+    body = body.cut(_cyl_z(-39.0, 1.0, 9.6, nozzle_x, 0.0))
     # Vertical metered-fuel / vacuum passages for accel pump & idle valve into bottom deck
     body = body.cut(_cyl_z(-39.0, -26.0, 6.0, mm("accel_pump_x"), 0.0))
     body = body.cut(_cyl_z(-39.0, -26.0, 6.5, mm("idle_valve_x"), 0.0))
@@ -296,13 +295,14 @@ def _build_discharge_nozzle_group(cutaway: bool) -> list[tuple[str, bd.Solid, st
     hod = mm("nozzle_housing_od")
     dd = mm("nozzle_diaphragm_d")
 
-    # Central vertical brass spray bar inside the horizontal throat (downstream of throttle)
-    bar_stem = _cyl_z(-35.0, 27.5, 8.8, nx, 0.0)
-    diffuser = _cyl_x(nx - 6.0, nx + 4.5, 13.5, 0.0, 0.0)
-    bleed_cap = _hex_z(27.5, 32.5, 12.0, nx, 0.0)
+    # Bottom-fed brass spray bar downstream of the throttle. It stops below the barrel axis: the butterfly's
+    # downstream half swings through the upper barrel and at full throttle lies just above the axis (PR #356 review).
+    head_z = mm("nozzle_head_z")
+    bar_stem = _cyl_z(-35.0, -1.5, 8.8, nx, 0.0)
+    diffuser = _cyl_x(nx - 6.0, nx + 4.5, 13.5, 0.0, head_z)
     # Bore internal central fuel passage & downstream atomizing orifice (-X)
-    spray_bar = bar_stem.fuse(diffuser, bleed_cap).cut(_cyl_z(-36.0, 26.0, 4.6, nx, 0.0))
-    spray_bar = spray_bar.cut(_cyl_x(nx - 7.0, nx, 3.8, 0.0, 0.0))
+    spray_bar = bar_stem.fuse(diffuser).cut(_cyl_z(-36.0, head_z + 2.0, 4.6, nx, 0.0))
+    spray_bar = spray_bar.cut(_cyl_x(nx - 7.0, nx, 3.8, 0.0, head_z))
 
     # Lower discharge nozzle diaphragm housing (Z = -74.0 to -38.2), stepped per Form 15-186C Fig. 4
     h_upper = _cyl_z(-56.0, -38.2, hod, nx, 0.0)
@@ -394,6 +394,7 @@ def _build_regulator_group(cutaway: bool) -> list[tuple[str, bd.Solid, str]]:
     ad = mm("air_diaphragm_d")
     fd = mm("fuel_diaphragm_d")
     jx = mm("main_jet_x")
+    jz = mm("main_jet_z")
     sx = mm("strainer_x")
 
     # Air Regulator Housing (Chambers A impact air below, B venturi suction above)
@@ -421,7 +422,7 @@ def _build_regulator_group(cutaway: bool) -> list[tuple[str, bd.Solid, str]]:
     # Chamber C metered fuel cavity (forward X = 20..35)
     fuel_outer = fuel_outer.cut(_box(20.0, 35.0, -14.0, 14.0, fz0 + 4.0, fz1 - 2.5))
     # Main metering jet cross-passage between D and C (X = 33..46)
-    fuel_outer = fuel_outer.cut(_cyl_x(33.0, 46.0, 11.0, 0.0, 76.0))
+    fuel_outer = fuel_outer.cut(_cyl_x(33.0, 46.0, 11.0, 0.0, jz))
     # Chamber E inlet fuel strainer cavity (aft around sx = 86)
     fuel_outer = fuel_outer.cut(_cyl_z(fz0 + 3.5, fz1 - 2.0, 16.0, sx, 0.0))
     # Fuel inlet NPT bore entering Chamber E from +X
@@ -454,7 +455,7 @@ def _build_regulator_group(cutaway: bool) -> list[tuple[str, bd.Solid, str]]:
     poppet = stem.fuse(poppet_head, poppet_guide)
 
     # Brass Main Metering Jet between Chamber D and Chamber C
-    jet = _cyl_x(jx - 4.0, jx + 4.0, 10.2, 0.0, 76.0).cut(_cyl_x(jx - 5.0, jx + 5.0, 3.6, 0.0, 76.0))
+    jet = _cyl_x(jx - 4.0, jx + 4.0, 10.2, 0.0, jz).cut(_cyl_x(jx - 5.0, jx + 5.0, 3.6, 0.0, jz))
 
     # Chamber E Removable Cylindrical Fuel Strainer Screen (clear of Chamber D wall)
     strainer = _cyl_z(fz0 + 4.2, fz1 - 3.0, 13.5, sx, 0.0).cut(_cyl_z(fz0 + 5.8, fz1 - 2.0, 10.4, sx, 0.0))
@@ -507,8 +508,9 @@ def _build_power_enrichment_group(cutaway: bool) -> list[tuple[str, bd.Solid, st
     if cutaway:
         housing = housing.cut(_box(ex - 22.0, ex + 22.0, -24.0, -1.0, z0 - 0.5, z0 + 36.0))
 
-    diaph = _cyl_z(z0 + 11.0, z0 + 12.8, dd, ex, 0.0).fuse(_cyl_z(z0 + 10.4, z0 + 13.4, 14.0, ex, 0.0))
-    valve_stem = _cyl_z(z0 - 2.0, z0 + 10.0, 4.6, ex, 0.0)
+    # Diaphragm sits low enough that its full travel stops short of the spring at z0 + 13.8
+    diaph = _cyl_z(z0 + 8.0, z0 + 9.8, dd, ex, 0.0).fuse(_cyl_z(z0 + 7.4, z0 + 10.4, 14.0, ex, 0.0))
+    valve_stem = _cyl_z(z0 - 2.0, z0 + 7.0, 4.6, ex, 0.0)
     valve_tip = bd.Pos(ex, 0.0, z0 - 2.0) * bd.Rot(X=180) * bd.Cone(2.3, 0.5, 3.5, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     valve = valve_stem.fuse(valve_tip)
     spring = _spring_z(ex, 0.0, z0 + 13.8, z0 + 20.8, 14.5, 1.8, turns=3)

@@ -33,7 +33,7 @@ PSH_5BD = Accessory(
          "throttle", "Throttle butterfly and lever"),
         (r"^(air_regulator_housing|air_diaphragm_AB|regulator_balance_spring|fuel_regulator_housing|"
          r"fuel_regulator_cover|fuel_diaphragm_CD|poppet_valve|main_metering_jet|fuel_strainer_screen|"
-         r"fuel_inlet_fitting|vapor_vent_fitting|regulator_cover_screw_|air_chamber_drain_plug)$",
+         r"fuel_inlet_fitting|vapor_vent_fitting|regulator_cover_screw_\d|air_chamber_drain_plug)$",
          "regulator", "5-chamber air/fuel regulator (A–E)"),
         (r"^enrich_",
          "enrichment", "Airflow power enrichment valve (B)"),
@@ -93,8 +93,8 @@ PSH_5BD = Accessory(
                 (0.58, 0.65),
                 (0.70, 0.42),
                 (0.76, 0.00),
-                (0.80, -0.35),
-                (0.90, -0.35),
+                (0.80, -0.10),
+                (0.90, -0.10),
                 (0.96, 0.00),
                 (1.00, 0.00),
             ),
@@ -112,8 +112,8 @@ PSH_5BD = Accessory(
                 (0.58, 0.65),
                 (0.70, 0.45),
                 (0.78, 0.00),
-                (0.82, -0.25),
-                (0.90, -0.25),
+                (0.82, -0.10),
+                (0.90, -0.10),
                 (0.96, 0.00),
                 (1.00, 0.00),
             ),
@@ -175,7 +175,7 @@ PSH_5BD = Accessory(
         # ICO plunger slides into Chamber A to release regulator spring tension and snap poppet shut
         Slide(
             r"^ico_plunger$",
-            (-6.5, 0.0, 0.0),
+            (-2.5, 0.0, 0.0),
             (
                 (0.00, 0.0),
                 (0.74, 0.0),
@@ -211,11 +211,11 @@ PSH_5BD = Accessory(
         Move(r"^amc_bellows_D$", (122, 0, 0), 0.14, 0.36),
         Move(r"^amc_needle_D$", (96, 0, 0), 0.20, 0.40),
         Move(r"^amc_housing_D$", (72, 0, 0), 0.24, 0.44),
-        Move(r"^fuel_regulator_cover$", (0, 0, 108), 0.20, 0.42),
-        Move(r"^enrich_housing_B$", (0, 0, 148), 0.20, 0.42),
+        Move(r"^fuel_regulator_cover$", (0, 0, 108), 0.48, 0.70),
+        Move(r"^enrich_housing_B$", (0, 0, 148), 0.48, 0.70),
         path(r"^enrich_spring_B$", (0.20, (0, 0, 0)), (0.34, (0, -48, 0)), (0.50, (0, -48, 118))),
         path(r"^enrich_diaphragm_B$", (0.20, (0, 0, 0)), (0.34, (0, -48, 0)), (0.50, (0, -48, 98))),
-        path(r"^enrich_valve_B$", (0.22, (0, 0, 0)), (0.30, (0, 0, 8)), (0.42, (0, -48, 8)), (0.54, (0, -48, 76))),
+        path(r"^enrich_valve_B$", (0.34, (0, 0, 0)), (0.38, (0, 0, 8)), (0.48, (0, -48, 8)), (0.60, (0, -48, 76))),
 
         # Stage 3 (0.30-0.80): Pull regulator internals cleanly out the open -Y cutaway, then lift housings +Z
         path(r"^ico_plunger$", (0.32, (0, 0, 0)), (0.40, (-12, 0, 0)), (0.54, (-12, -74, 0)), (0.70, (-12, -74, 14))),

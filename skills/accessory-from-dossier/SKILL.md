@@ -24,7 +24,7 @@ Explore, CI, and Google Drive archiving.
 
 1. **Check overlaps first** (`AGENTS.md`): inspect open issues, open PRs, and recent remote
    branches (`git fetch && git branch -r --sort=-committerdate`, `gh issue list`, `gh pr list`).
-   Claim or open an issue and create an agent-named branch (`antigravity/<issue>-<slug>`).
+   Claim or open an issue and create an agent-named branch (`<agent>/<issue>-<slug>`).
 2. **Ensure pinned toolchain** (`.venv` from `requirements.lock`, `npm ci --prefix tools/web-export`,
    and `cad server start`). Never install unpinned `cad` or `build123d`.
 
@@ -145,5 +145,5 @@ This creates:
    (using `gdrive mutate mkdir` / `gdrive mutate upload`, verifying IDs and SHA-256 checksums)
    and record verified Drive folder/file IDs in the PR description and `README.md`.
 4. Verify `git status` contains NO binaries (`.glb`, `.step`, `.pdf`, raw photos). Commit on
-   `antigravity/<issue>-<slug>`, push, and open a PR referencing the issue with quoted check
+   `<agent>/<issue>-<slug>`, push, and open a PR referencing the issue with quoted check
    results and Drive links.
