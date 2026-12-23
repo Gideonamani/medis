@@ -79,7 +79,7 @@ jobs:
           fi
           case "$CHOICE" in
             behind) models=$(python3 scripts/preview_freshness.py --select --registry "$selection") ;;
-            all) models="lycoming-o320-d2j lycoming-o320-e2d c172p-o320-d2j-installation lycoming-io320-b1a pa30-io320-b1a-left airborne-211cc bendix-psh5bd-carburetor bendix-psh5bd-carburetor-parts bendix-s20-magneto slick-4373-magneto champion-ch48111-1-oil-filter champion-ch48110-1-oil-filter electro-mz-6222-starter plane-power-10-1051-alternator" ;;
+            all) models=$(python3 scripts/bake_preview_model.py --list-models) ;;
             *) models="$CHOICE" ;;
           esac
           # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.

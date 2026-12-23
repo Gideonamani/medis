@@ -8,6 +8,11 @@ Adding an engine to the family starts here: a folder under `engines/` with `spec
 `interfaces.py` and `configurations/*.json`, and one entry in `VARIANTS`. `scripts/test_engine_variants.py` fails when
 an engine folder is missing from the registry or the registry names something that is not there.
 
+A `preview.json` beside them (`medis.engine-preview/v1`) puts the engine in the Preview Lab with no code of its own: the
+bake, its CI assembly audit, its contract's words, its first library card and its family part library are all read
+from it (`preview_engines`, `family_libraries`). An engine with no `assemblies/standalone_engine.py` is built from the
+O-320-D2J's groups with its own spec and interfaces.
+
 Standard library only: the fast checks import it.
 """
 
@@ -65,6 +70,20 @@ class EngineVariant:
         return {name: claim for name, claim in self.claims.items()
                 if name not in BASELINE or claim is not BASELINE[name]}
 
+    @cached_property
+    def preview(self) -> dict | None:
+        """The engine's Preview Lab record (`preview.json`), or None when it has none."""
+        path = self.folder / "preview.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+    @property
+    def assembly_module(self) -> str:
+        """The module whose `standalone_groups` builds the engine: its own, or the O-320-D2J's (which takes
+        `engine_id`)."""
+        own = self.folder / "assemblies" / "standalone_engine.py"
+        return f"{self.package}.assemblies.standalone_engine" if own.is_file() else \
+            "engines.lycoming_o320_d2j.assemblies.standalone_engine"
+
     def configuration_ids(self) -> list[str]:
         return sorted(p.stem for p in (self.folder / "configurations").glob("*.json"))
 
@@ -95,3 +114,19 @@ def variant(engine_id: str) -> EngineVariant:
         return VARIANTS[engine_id]
     except KeyError:
         raise KeyError(f"Unknown engine {engine_id!r}; the family has {sorted(VARIANTS)}") from None
+
+
+def preview_engines() -> list[EngineVariant]:
+    """The engines with a Preview Lab record, in registry order."""
+    return [v for v in VARIANTS.values() if v.preview is not None]
+
+
+def family_libraries() -> dict[str, tuple[str, ...]]:
+    """Each shared part library and its member models, its `library_base` first (that engine keeps its own part
+    names, so it must not change once published), then the rest in registry order."""
+    members: dict[str, list[EngineVariant]] = {}
+    for v in preview_engines():
+        if v.preview.get("library"):
+            members.setdefault(v.preview["library"], []).append(v)
+    return {lib: tuple(v.preview["model_id"] for v in sorted(vs, key=lambda v: not v.preview.get("library_base")))
+            for lib, vs in members.items()}
