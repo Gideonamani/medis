@@ -26,7 +26,6 @@ from installation_clip import layout_for  # noqa: E402
 
 # Component type -> divisor that turns a normalised integer into a float (glTF 2.0, KHR_mesh_quantization).
 _NORM = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
-# Installed powerplants and where their own files live. Every other model is a bare engine: template only.
 
 
 def read_glb(path: Path) -> dict:

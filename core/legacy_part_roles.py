@@ -79,8 +79,14 @@ _RULES: list[tuple[str, str, str]] = [
 _COMPILED = [(re.compile(p), role, unit) for p, role, unit in _RULES]
 
 
+# engine subassembly prefixes that CAD labels carry and the published engine files drop
+_ENGINE_PREFIX = re.compile(
+    r"(sump|starter|oilfiller|accessories|plumbing(?=__(induction_runner|fuel_(hose|nozzle|injector|line)_|harness_|ignition_|"
+    r"oil_drainback)))__")
+
+
 def normalise(name: str) -> str:
-    return name.split("@", 1)[0].replace(" · ", "__").replace(" ", "_").lower()
+    return _ENGINE_PREFIX.sub("", name.split("@", 1)[0].replace(" · ", "__").replace(" ", "_").lower(), count=1)
 
 
 def role_of(name: str, centre_mm: Vec) -> PartRole:

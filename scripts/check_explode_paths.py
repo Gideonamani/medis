@@ -5,10 +5,10 @@ Builds the installation (or loads `--parts-cache`), lays it out exactly as the b
 swept boxes meet at <= 8 mm of relative travel, and fails on any pair whose overlap grows by more than the tolerance
 on the way out or at the end. Reassembly plays the same clip backwards, so one sweep covers both.
 
-  python scripts/check_explode_paths.py pa30-io320-b1a-left --parts-cache build/pa30.pkl    # written if missing
+  python scripts/check_explode_paths.py pa30-io320-b1a-left --parts-cache build/pa30.pkl --glb pa30.glb.gz
   python scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache build/c172p.pkl --focus Mount__
 
-Delete the cache after any geometry change. Crank-driven motion is not posed: parts are swept from their rest pose.
+The cache is written if missing. Delete it after any geometry change. Crank-driven motion is not posed: parts are swept from their rest pose.
 """
 
 from __future__ import annotations
@@ -56,6 +56,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("model", choices=sorted(INSTALLATIONS))
     ap.add_argument("--parts-cache", type=Path)
+    ap.add_argument("--glb", type=Path, help="the finished GLB: check the distances that play, not the CAD's own")
     ap.add_argument("--focus", nargs="*", help="label prefixes; default: every pair")
     ap.add_argument("--step", type=float, default=8.0)
     ap.add_argument("--tol-mm3", type=float, default=TOL_MM3)
@@ -72,7 +73,13 @@ def main() -> int:
         parts = build_parts(args.model)
         if args.parts_cache:
             args.parts_cache.write_bytes(pickle.dumps([(l, bd.Solid(s.wrapped)) for l, s in parts]))
-    plan = plan_for(args.model, boxes_of(parts))
+    played = None
+    if args.glb:
+        from exploded_stills import part_boxes, read_glb
+
+        doc = read_glb(args.glb)
+        played = {doc["nodes"][i]["name"]: box for i, box in part_boxes(doc).items()}
+    plan = plan_for(args.model, boxes_of(parts), played)
     shown = [(l, s) for l, s in parts if l not in plan.hidden]
     report = sweep(shown, plan, args.focus, step_mm=args.step, tol_mm3=args.tol_mm3, workers=args.workers)
     report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)

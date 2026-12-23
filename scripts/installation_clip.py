@@ -36,9 +36,18 @@ def layout_for(model: str, boxes_mm: Mapping[str, L.Box]) -> tuple[L.Layout, L.T
     return L.solve(parts, template, exceptions), template
 
 
-def plan_for(model: str, boxes_mm: Mapping[str, L.Box]) -> Plan:
-    """The checked clip plan; raises when the layout has a problem, so a bad one cannot be baked."""
+def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None) -> Plan:
+    """The checked clip plan; raises when the layout has a problem, so a bad one cannot be baked.
+
+    `played_boxes_mm`: the parts of the finished GLB. The plan then keeps this model's labels but takes every distance
+    from the GLB, whose crank rests at another angle than the CAD, so that what is checked is what plays.
+    """
     layout, template = layout_for(model, boxes_mm)
+    if played_boxes_mm is not None:
+        played, _ = layout_for(model, played_boxes_mm)
+        if set(played.offsets) != set(layout.offsets):
+            raise ValueError(f"{model}: groups differ from the GLB: {sorted(map(str, set(played.offsets) ^ set(layout.offsets)))}")
+        layout.offsets = played.offsets
     if found := L.problems(layout):
         raise ValueError(f"{model}: " + "; ".join(found))
     plan = L.clip_plan(layout, template)
