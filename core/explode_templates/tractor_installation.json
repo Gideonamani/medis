@@ -8,13 +8,15 @@
       {"roles": ["cowl_upper"], "gap_mm": 80}
     ],
     "down": [
-      {"roles": ["lower_baffles"], "gap_mm": 40},
-      {"roles": ["airbox"], "gap_mm": 60},
       {"roles": ["exhaust"], "gap_mm": 60, "lead_mm": {"exhaust": {"outboard": 160}}},
+      {"roles": ["airbox"], "gap_mm": 60},
       {"roles": ["cowl_lower"], "gap_mm": 80}
     ],
     "aft": [
       {"roles": ["engine_mount"], "gap_mm": 80},
+      {"roles": ["mount_bolts"], "gap_mm": 60, "lead_mm": {
+        "mount_bolts:upper_left": {"aft": 277, "outboard": 123, "up": 103}, "mount_bolts:upper_right": {"aft": 277, "outboard": 123, "up": 103},
+        "mount_bolts:lower_left": {"aft": 277, "outboard": 126, "down": 99}, "mount_bolts:lower_right": {"aft": 277, "outboard": 126, "down": 99}}},
       {"roles": ["battery"], "gap_mm": 80},
       {"roles": ["service_lines"], "gap_mm": 80},
       {"roles": ["firewall"], "gap_mm": 80},
@@ -33,7 +35,7 @@
   "stages": [
     {"id": "propeller", "label": "Propeller and spinner", "roles": ["spinner", "propeller_bolts", "spinner_bulkhead_fwd", "propeller", "spinner_bulkhead_aft", "propeller_spacer"]},
     {"id": "cowling", "label": "Cowling", "roles": ["cowl_nose", "cowl_upper", "cowl_lower"]},
-    {"id": "baffles-exhaust", "label": "Baffles, drain tubes, exhaust and airbox", "roles": ["baffles", "drain_tubes", "exhaust", "airbox", "lower_baffles"]},
-    {"id": "airframe", "label": "Lines, engine mount and firewall", "roles": ["nacelle", "firewall", "service_lines", "battery", "engine_mount"]}
+    {"id": "baffles-exhaust", "label": "Baffles, drain tubes, airbox and exhaust", "roles": ["baffles", "drain_tubes", "airbox", "exhaust"]},
+    {"id": "airframe", "label": "Lines, engine mount and firewall", "roles": ["nacelle", "firewall", "service_lines", "battery", "mount_bolts", "engine_mount"]}
   ]
 }

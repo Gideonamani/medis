@@ -54,7 +54,7 @@ def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping
         layout.offsets = played.offsets
     if found := L.problems(layout):
         raise ValueError(f"{model}: " + "; ".join(found))
-    plan = L.clip_plan(layout, template)
+    plan = L.clip_plan(layout, template, exceptions_for(model))
     plan.hidden = sorted(layout.hidden)
     return plan
 

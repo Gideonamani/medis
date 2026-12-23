@@ -31,7 +31,9 @@ _RULES: list[tuple[str, str, str]] = [
     (r"mount__.*firewall_mount_(nut|washer)", "engine_mount", ""),  # forward of the mount's lugs: they stay on it
     (r"mount__.*firewall_mount", "firewall", ""),
     # the forward half of each isolator sits ahead of the engine's lug: it stays on the engine when the mount goes aft
-    (r"mount__.*(fwd_isolator|fwd_washer|isolator_fwd|spacer_sleeve|washer_fwd|engine_mount_nut)", "crankcase_half", "@side"),
+    (r"mount__.*(fwd_isolator|fwd_washer|isolator_fwd|washer_fwd|engine_mount_nut)", "crankcase_half", "@side"),
+    # C172P: the bolts are canted, so each comes out along its own axis with its sleeve before the mount can go
+    (r"mount__.*(spacer_sleeve|snubber_washer_aft|engine_mount_bolt)_(upper|lower)_(left|right)", "mount_bolts", r"\2_\3"),
     (r"mount__", "engine_mount", ""),
     (r"firewall__", "firewall", ""),
     (r"battery__", "battery", ""),
@@ -42,15 +44,20 @@ _RULES: list[tuple[str, str, str]] = [
     # the chin filter is screwed to the raised seat of the lower cowl and comes off with it
     (r"induction__(0552163-|c294510-|s1853-1_filter_fastener|an509-10r8_cover_screw)", "cowl_lower", ""),
     (r"induction__", "airbox", ""),
-    # C172P: the front baffles are a left and a right half round the case; the centre piece and barrel wraps hang below
-    (r"baffle__(.*intercyl|10487-06|0555307-1)", "lower_baffles", ""),
+    # the wraps and tie rods between the barrels come off with the cylinders of their bank
+    (r"baffle__.*(intercyl|10487-06).*_rh", "cylinder", "1"),
+    (r"baffle__.*(intercyl|10487-06).*_lh", "cylinder", "2"),
+    # C172P: the front baffles are a left and a right half round the case
+    (r"baffle__0555307-1", "baffles", "right"),
+    (r"baffle__(0555211-9|ms35489-18_grommet_rear_lh|0555211-10)", "baffles", "rear_left"),
     (r"baffle__(0555250|0555259|ms35489-22)", "baffles", "@side"),
     (r"(baffle|oilcooler)__", "baffles", ""),
     (r"exhaust__(23850|30nf)", "exhaust", "@side"),  # PA-30: one stack a side
+    (r"exhaust__(77611|17540(07|08|09|10)|1555014|0554006|an737)", "exhaust", "@side"),  # C172P: risers slip off the muffler
     (r"exhaust__", "exhaust", ""),
     (r"(ducting|plumbing)__(0753011|1253037|0756005|0756010|0716136|0500118-95|ms20822-8d)", "firewall", ""),
     (r"ducting__0555309", "baffles", ""),
-    (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "breather", ""),  # on the engine's breather elbow
+    (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "service_lines", "breather"),
     (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
     # --- engine
     (r"crankshaft_", "crankshaft", ""),
@@ -80,11 +87,16 @@ _RULES: list[tuple[str, str, str]] = [
     (r"magneto_([12])_", "magneto", r"\1"),
     (r"(f_6_3a|governor)", "governor", ""),
     (r"(airborne_211cc|211cc_|vacuum_)", "vacuum_pump", ""),
-    (r".*(generator_belt_envelope|alternator_belt)", "starter_ring", ""),  # looped round the ring gear support: leaves with it
+    (r".*(generator_belt_envelope|alternator_belt|alternator_adjusting)", "starter_ring", ""),  # the belt is looped round
+    # the ring gear support: it leaves with it, and so does the link that tightens it
     (r"(c172p_28v|c172p_alternator|delco_|generator_)", "generator", ""),
+    (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner).*cyl_(\d)", "intake_pipes", r"\2"),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner)", "intake_pipes", "@side"),
+    (r"(6875|6876|std-2180_|oil_drainback).*cyl_(\d)", "drain_tubes", r"\2"),
     (r"(68759_|68760_|68761_|std-2180_|oil_drainback)", "drain_tubes", "@side"),
     (r"(divider_2524232|2524232_|fuel_hose_|fuel_injector_|fuel_nozzle_|fuel_line_)", "fuel_distribution", ""),
+    (r"harness_clamp_r_\w+_bracket_stay", "cylinder", "3"),  # screwed to the head
+    (r"harness_clamp_l_\w+_bracket_stay", "cylinder", "4"),
     (r"support_r_top_rocker_box", "cylinder", "3"),  # screwed into the rocker box
     (r"support_l_top_rocker_box", "cylinder", "4"),
     (r"(harness_|ignition_|support_)", "harness", ""),
@@ -102,13 +114,13 @@ def normalise(name: str) -> str:
     return _ENGINE_PREFIX.sub("", name.split("@", 1)[0].replace(" · ", "__").replace(" ", "_").lower(), count=1)
 
 
-_FLEXIBLE = re.compile(r"(generator_belt_|c172p_alternator_belt|ignition_|harness_|fuel_hose_|fwplumbing__|support_.*harness_clamp|battery__.*(cable|lead)|"
+_FLEXIBLE = re.compile(r"(mount__.*elastomer|baffle__.*_seal(_(?!backing)|$)|std-2180_drain_hose|generator_belt_|c172p_alternator_belt|ignition_|harness_|fuel_hose_|fwplumbing__|support_.*harness_clamp|battery__.*(cable|lead)|"
                        r"(plumbing|ducting)__(.*(hose|scat|cable|duct|lead)|s1891|ms21919)|ducting__23883-02)")
 _RIGID = re.compile(r"harness_.*bracket_stay")
 
 
 def is_flexible(name: str) -> bool:
-    """A lead, hose, cable, duct or rubber belt, with its end fittings: it bends, so it may be pulled past a neighbour."""
+    """A lead, hose, cable, duct, belt, rubber mount or rubber seal, with its end fittings: it bends, so it may be pulled past a neighbour."""
     low = normalise(name)
     return bool(_FLEXIBLE.match(low)) and not _RIGID.match(low)
 

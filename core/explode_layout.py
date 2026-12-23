@@ -124,10 +124,12 @@ class Exceptions:
 
     `keep_together`: roles that leave as one group. `accepted`: contacts of rigid parts on the way out that no simple
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
+    `lead`: a role (or role:unit) that steps aside another way than the template says.
     """
 
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
     accepted: tuple[tuple[str, str, float, str], ...] = ()
+    lead: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
 
     def accepts(self, a: str, b: str, mm3: float) -> bool:
         return any(mm3 <= cap and ((re.match(x, a) and re.match(y, b)) or (re.match(x, b) and re.match(y, a)))
@@ -138,7 +140,7 @@ class Exceptions:
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
         rows = []
         for e in doc.get("keep_together", ()):
@@ -151,7 +153,11 @@ class Exceptions:
         accepted = [(e["a"], e["b"], float(e["max_mm3"]), str(e.get("reason", "")).strip()) for e in doc.get("accepted", ())]
         if not all(e[3] for e in accepted):
             raise ValueError(f"{path}: an accepted contact needs a reason")
-        return cls(tuple(rows), tuple(accepted))
+        lead = {e["role"]: e["move"] for e in doc.get("lead_mm", ()) if str(e.get("reason", "")).strip()}
+        if len(lead) != len(doc.get("lead_mm", ())) or {k.split(":")[0] for k in lead} - set(ROLES) or {
+                d for v in lead.values() for d in v} - set(LANES):
+            raise ValueError(f"{path}: a lead_mm needs a known role, known directions and a reason")
+        return cls(tuple(rows), tuple(accepted), lead)
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:
@@ -247,14 +253,14 @@ def _lead(rest: Box, lead: Mapping[str, float]) -> Vec:
     return tuple(float(sum(mm * d[k] for d, mm in steps)) for k in range(3))
 
 
-def clip_plan(layout: Layout, template: Template) -> Plan:
+def clip_plan(layout: Layout, template: Template, exceptions: Exceptions = Exceptions()) -> Plan:
     """The layout as a clip: stages in template order and, inside a stage, roles in the order the stage lists them.
 
     Roles that are listed next to each other and share a rank leave together, and so do both banks. A role with a
     `lead_mm` first steps aside by that much (off a stud, out of a bore), then takes its lane, and is back in line at
     the end: the finished layout does not depend on it.
     """
-    lead_of = {r: v for ranks in template.lanes.values() for rank in ranks for r, v in rank.lead.items()}
+    lead_of = {r: v for ranks in template.lanes.values() for rank in ranks for r, v in rank.lead.items()} | dict(exceptions.lead)
     rank_of = {r: (lane, k) for lane, ranks in template.lanes.items() for k, rank in enumerate(ranks) for r in rank.roles}
     duration = round(STAGE_SECONDS * len(layout.stages) / (1 - HOLD), 1)
     plan = Plan(duration=duration)

@@ -176,6 +176,20 @@ class ExceptionTests(unittest.TestCase):
                 L.Exceptions.load(path)
 
 
+    def test_a_model_can_step_aside_its_own_way(self):
+        t = L.load_template()
+        parts = engine(4)
+        plan = L.clip_plan(L.solve(parts, t), t, L.Exceptions(lead={"sump": {"forward": 40}}))
+        self.assertEqual(plan.moves["sump"][0].vec, (40.0, 0.0, 0.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            for bad in ({"role": "sump", "move": {"down": 5}}, {"role": "nose", "move": {"down": 5}, "reason": "x"},
+                        {"role": "sump", "move": {"sideways": 5}, "reason": "x"}):
+                path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "lead_mm": [bad]}))
+                with self.assertRaises(ValueError):
+                    L.Exceptions.load(path)
+
+
 class LegacyNameTests(unittest.TestCase):
     def test_names_from_the_published_models(self):
         cases = {
