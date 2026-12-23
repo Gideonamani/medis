@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import type { IpcFigureItem, IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import type { EngineeringHierarchy } from '../types/viewer.ts';
-import { ModelAssetLoader } from '../assets/model-loader.ts';
+import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
@@ -306,7 +306,7 @@ export class IpcViewerShell {
     const allowed = await confirmDownload(
       overlay,
       this.entry.id,
-      this.entry.asset.transferBytes,
+      downloadBytes(this.entry),
       () => {
         window.location.hash = '#/manuals';
       }

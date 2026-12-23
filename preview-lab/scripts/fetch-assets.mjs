@@ -163,6 +163,19 @@ async function main() {
         externalUrl: model.contract.externalUrl,
       });
     }
+    if (model.familyVariant) {
+      const manifest = model.familyVariant.manifest;
+      queue.push({
+        kind: 'manifest',
+        targetDir: MODELS_DIR,
+        file: manifest.file,
+        expectedBytes: manifest.bytes,
+        expectedSha256: manifest.sha256,
+        releaseUrl: manifest.releaseUrl,
+        driveId: manifest.driveId,
+        externalUrl: manifest.externalUrl,
+      });
+    }
     if (model.thumbnailAsset) {
       queue.push({
         kind: 'thumbnail',
@@ -176,6 +189,23 @@ async function main() {
       });
     }
   }
+
+  // The engines of a family part library share one GLB and one manifest: fetch and count each file once.
+  const unique = new Map();
+  for (const item of queue) {
+    const key = path.join(item.targetDir, item.file);
+    const seen = unique.get(key);
+    if (!seen) {
+      unique.set(key, { ...item });
+      continue;
+    }
+    if (seen.expectedSha256 !== item.expectedSha256 || seen.expectedBytes !== item.expectedBytes) {
+      throw new Error(`${item.file} is listed twice with different sizes or hashes`);
+    }
+    for (const source of ['driveId', 'releaseUrl', 'externalUrl']) seen[source] ??= item[source];
+  }
+  queue.length = 0;
+  queue.push(...unique.values());
 
   console.log(`Fetching & verifying ${queue.length} Preview Lab asset(s) (budget <= ${(MAX_TOTAL_BYTES / 1048576).toFixed(0)} MB):`);
   let totalBytes = 0;

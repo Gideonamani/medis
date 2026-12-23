@@ -17,7 +17,7 @@ import type {
   VisualizationMode,
 } from '../types/scene-state.ts';
 import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
-import { ModelAssetLoader } from '../assets/model-loader.ts';
+import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import {
@@ -512,7 +512,7 @@ export class ViewerShell {
       const allowed = await confirmDownload(
         overlay,
         this.entry.id,
-        this.entry.asset.transferBytes,
+        downloadBytes(this.entry),
         () => {
           window.location.hash = `#/model/${encodeURIComponent(this.entry.id)}`;
         }

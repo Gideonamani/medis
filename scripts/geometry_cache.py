@@ -377,8 +377,11 @@ def bake_group(cache: Path, name: str, build: Callable, *args, data_files=()) ->
                 return parts
         except Exception as exc:
             print(f"BREP {name} invalid entry: {exc}", flush=True)
-    parts = list(build(*args))
-    _store(entry, {"parts": parts}, name, args, own, files)
+    _store(entry, {"parts": list(build(*args))}, name, args, own, files)
+    # Use the stored copy, not the shapes just built: a shape read back from BREP tessellates differently from the
+    # one in memory, so this makes a cold bake write the same GLB as a warm one, and lets two engines that build the
+    # same part share it byte for byte in a family library (scripts/family_library.py, #330).
+    parts = _load(entry, json.loads(index.read_text(encoding="utf-8")))["parts"]
     older = [p for p in folder.iterdir() if p != entry and len(p.name) == 64
              and all(c in "0123456789abcdef" for c in p.name) and (p / "manifest.json").is_file()]
     for stale in sorted(older, key=lambda p: p.stat().st_mtime_ns, reverse=True)[1:]:

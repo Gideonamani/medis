@@ -183,6 +183,8 @@ jobs:
           MODELS: ${{ steps.pick.outputs.models }}
         run: |
           for model in $MODELS; do
+            # A member of a family part library is baked with the rest of its library (FAMILY_LIBRARIES, #330).
+            if [ -f "build/preview-bake/$model.bake.json" ]; then echo "$model: baked with its family library"; continue; fi
             python scripts/bake_preview_model.py --model "$model" --out build/preview-bake --engine-cache build/preview-bake/engine
           done
 
@@ -195,6 +197,7 @@ jobs:
             build/preview-bake/*.bake.json
             build/preview-bake/*/*.glb.gz
             build/preview-bake/*/*-contract.json
+            build/preview-bake/*/*.manifest.json
             build/preview-bake/*/*.png
             build/preview-bake/*/*.motion.json
             build/preview-bake/*/*.report.json
@@ -203,7 +206,8 @@ jobs:
       - name: Upload to the preview-latest release
         if: steps.pick.outputs.models != ''
         run: |
-          files=$(python3 -c 'import json,glob; print(" ".join(p for f in glob.glob("build/preview-bake/*.bake.json") for k in ("asset","contract","thumbnail") for p in [json.load(open(f))[k]["path"]]))')
+          # The engines of a family library share one GLB and one manifest: each file is uploaded once.
+          files=$(python3 -c 'import json,glob; bakes=[json.load(open(f)) for f in sorted(glob.glob("build/preview-bake/*.bake.json"))]; paths=[b[k]["path"] for b in bakes for k in ("asset","contract","thumbnail")]+[b["familyVariant"]["manifest"]["path"] for b in bakes if "familyVariant" in b]; print(" ".join(dict.fromkeys(paths)))')
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --prerelease --title "MEDIS Preview Lab: latest models" \
               --notes "Web models, contracts and thumbnails for the MEDIS Preview Lab, baked from main. File names carry the source commit."

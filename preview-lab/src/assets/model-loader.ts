@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { AssetHttpError } from './asset-error.ts';
 import type { StudyContract } from '../selection/hierarchy-resolver.ts';
+import { applyFamilyVariant, variantOf, type FamilyVariantManifest } from './family-variant.ts';
 
 export interface LoadProgress {
   phase: 'downloading' | 'decompressing' | 'parsing' | 'ready';
@@ -88,14 +89,18 @@ function isGzipPayload(bytes: Uint8Array): boolean {
   return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
 }
 
+async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  if (!globalThis.crypto?.subtle) throw new Error('Model verification requires HTTPS or localhost.');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function verifyModelBytes(bytes: Uint8Array<ArrayBuffer>, asset: PreviewModelEntry['asset']): Promise<void> {
   // HTTP Content-Encoding can transparently unwrap a .gz file before fetch returns it.
   const decoded = asset.encoding === 'gzip' && !isGzipPayload(bytes);
   const expected = decoded ? asset.decodedSha256 : asset.sha256;
   if (!expected) throw new Error('Missing decoded SHA-256 for ' + asset.file);
-  if (!globalThis.crypto?.subtle) throw new Error('Model verification requires HTTPS or localhost.');
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  const actual = await sha256Hex(bytes);
   if (actual !== expected.toLowerCase()) {
     throw new Error('Model SHA-256 mismatch for ' + asset.file + '. Reload to get the latest revision.');
   }
@@ -146,6 +151,36 @@ export function disposeObject3D(root: THREE.Object3D): void {
   for (const geo of geometries) geo.dispose();
 }
 
+/** The engine's recipe from its family library manifest, after checking the manifest's hash. */
+async function fetchFamilyVariant(entry: PreviewModelEntry, registry: ModelRegistry, signal: AbortSignal): Promise<FamilyVariantManifest | null> {
+  const family = entry.familyVariant;
+  if (!family) return null;
+  const url = resolveAssetUrl(family.manifest.file, registry, family.manifest.externalUrl);
+  const response = await fetch(url, { signal, cache: 'no-cache' });
+  if (!response.ok) throw new AssetHttpError(response.status, response.statusText, url);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if ((await sha256Hex(bytes)) !== family.manifest.sha256.toLowerCase()) {
+    throw new Error('Family library manifest SHA-256 mismatch for ' + family.manifest.file + '. Reload to get the latest revision.');
+  }
+  return variantOf(JSON.parse(new TextDecoder().decode(bytes)), family.key);
+}
+
+/**
+ * The last family library downloaded, unpacked, kept for every viewer: the engines of one family share one GLB, so
+ * opening another of them parses the library again without downloading it.
+ */
+let familyLibrary: { sha256: string; glb: ArrayBuffer; transferBytes: number } | null = null;
+
+/** Whether this model's file is already downloaded, so opening it costs no data. */
+export function isDownloaded(entry: PreviewModelEntry): boolean {
+  return Boolean(entry.familyVariant) && familyLibrary?.sha256 === entry.asset.sha256;
+}
+
+/** Bytes still to download to open this model: none when its family library is already here. */
+export function downloadBytes(entry: PreviewModelEntry): number {
+  return isDownloaded(entry) ? 0 : entry.asset.transferBytes;
+}
+
 export class ModelAssetLoader {
   private readonly loader: GLTFLoader;
   private activeAbort: AbortController | null = null;
@@ -192,7 +227,10 @@ export class ModelAssetLoader {
           .catch(() => null)
       : Promise.resolve(null);
 
-    const rawBytes = await fetchWithProgress(
+    const variantPromise = fetchFamilyVariant(entry, registry, abort.signal);
+    variantPromise.catch(() => undefined); // its error is raised below, with the model's
+    const cached = isDownloaded(entry) ? familyLibrary : null;
+    const rawBytes = cached ? new Uint8Array(0) : await fetchWithProgress(
       assetUrl,
       entry.asset.transferBytes,
       abort.signal,
@@ -208,23 +246,32 @@ export class ModelAssetLoader {
       }
     );
 
+    const transferBytes = cached ? cached.transferBytes : rawBytes.byteLength;
     if (abort.signal.aborted) {
       throw new DOMException('Model load aborted', 'AbortError');
     }
 
     onProgress?.({
       phase: 'decompressing',
-      loadedBytes: rawBytes.byteLength,
-      totalBytes: rawBytes.byteLength,
+      loadedBytes: transferBytes,
+      totalBytes: transferBytes,
       percent: 82,
       message:
-        entry.asset.encoding === 'gzip' || isGzipPayload(rawBytes)
+        cached
+          ? 'Reusing the family part library already downloaded…'
+          : entry.asset.encoding === 'gzip' || isGzipPayload(rawBytes)
           ? 'Decompressing gzip archive…'
           : 'Preparing GLB buffer…',
     });
 
-    await verifyModelBytes(rawBytes, entry.asset);
-    const glbBuffer = await maybeDecompressGzip(rawBytes);
+    let glbBuffer: ArrayBuffer;
+    if (cached) {
+      glbBuffer = cached.glb;
+    } else {
+      await verifyModelBytes(rawBytes, entry.asset);
+      glbBuffer = await maybeDecompressGzip(rawBytes);
+      if (entry.familyVariant) familyLibrary = { sha256: entry.asset.sha256, glb: glbBuffer, transferBytes: transferBytes };
+    }
 
     if (abort.signal.aborted) {
       throw new DOMException('Model load aborted', 'AbortError');
@@ -232,19 +279,21 @@ export class ModelAssetLoader {
 
     onProgress?.({
       phase: 'parsing',
-      loadedBytes: rawBytes.byteLength,
-      totalBytes: rawBytes.byteLength,
+      loadedBytes: transferBytes,
+      totalBytes: transferBytes,
       percent: 90,
       message: 'Decoding Meshopt geometry and scene hierarchy…',
     });
 
     await MeshoptDecoder.ready;
-    const [gltf, contract] = await Promise.all([
+    const [gltf, contract, variant] = await Promise.all([
       new Promise<GLTF>((resolve, reject) => {
         this.loader.parse(glbBuffer, '', resolve, (err) => reject(err));
       }),
       contractPromise,
+      variantPromise,
     ]);
+    if (variant) applyFamilyVariant(gltf, variant);
 
     if (abort.signal.aborted) {
       disposeObject3D(gltf.scene);
@@ -262,8 +311,8 @@ export class ModelAssetLoader {
     const loadTimeMs = Math.round(performance.now() - startTime);
     onProgress?.({
       phase: 'ready',
-      loadedBytes: rawBytes.byteLength,
-      totalBytes: rawBytes.byteLength,
+      loadedBytes: transferBytes,
+      totalBytes: transferBytes,
       percent: 100,
       message: `Loaded in ${(loadTimeMs / 1000).toFixed(2)}s`,
     });
@@ -277,7 +326,7 @@ export class ModelAssetLoader {
       gltf,
       contract,
       loadTimeMs,
-      transferBytes: rawBytes.byteLength,
+      transferBytes: transferBytes,
       decodedBytes: glbBuffer.byteLength,
     };
   }

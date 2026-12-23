@@ -1,0 +1,88 @@
+import * as THREE from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/**
+ * Engines of one family drawn from a shared part library (scripts/family_library.py, scaling plan #330).
+ *
+ * The library GLB holds every part of every engine in the family once. An engine hides the library parts it does not
+ * have, gives back their own names to its parts stored under `<name>@<engine>` (a part that differs from another
+ * engine's part of the same name), and plays its own clips, stored as `<clip>@<engine>`. The first engine of a library
+ * keeps every name as it is, so its parts read the same as in its own GLB.
+ */
+
+/** How one engine is built from the library. */
+export interface FamilyVariantManifest {
+  /** Library nodes this engine does not have. */
+  hide: string[];
+  /** Library node name -> the engine's own part name. */
+  rename: Record<string, string>;
+  /** The engine's own clip name -> the library clip that holds it. */
+  clips: Record<string, string>;
+  /** How many parts the engine has. */
+  parts: number;
+}
+
+export interface FamilyLibraryManifest {
+  schema: 'medis.family-library/v1';
+  variants: Record<string, FamilyVariantManifest>;
+  library: { nodes: number; shared_by_all: number; variants: string[] };
+}
+
+/** The named engine's recipe, or an error that says what is wrong with the manifest. */
+export function variantOf(manifest: unknown, key: string): FamilyVariantManifest {
+  const m = manifest as Partial<FamilyLibraryManifest> | null;
+  if (!m || m.schema !== 'medis.family-library/v1' || typeof m.variants !== 'object' || m.variants === null) {
+    throw new Error('The family library manifest is not a medis.family-library/v1 file.');
+  }
+  const variant = m.variants[key];
+  if (!variant || !Array.isArray(variant.hide) || typeof variant.rename !== 'object' || typeof variant.clips !== 'object') {
+    throw new Error(`The family library has no engine "${key}".`);
+  }
+  return variant;
+}
+
+/** Node names as GLTFLoader writes them (spaces become underscores; `[ ] . : /` are dropped). */
+const loaderName = (name: string): string => THREE.PropertyBinding.sanitizeNodeName(name);
+
+function splitTrackName(name: string): [string, string] {
+  const dot = name.lastIndexOf('.');
+  return dot < 0 ? [name, ''] : [name.slice(0, dot), name.slice(dot)];
+}
+
+/**
+ * Turns a loaded family library into one engine, in place: hidden parts leave the scene, renamed parts take their
+ * own names, and only the engine's clips stay, under their own names and retargeted to those parts. Returns how many
+ * parts were hidden.
+ */
+export function applyFamilyVariant(gltf: Pick<GLTF, 'scene' | 'animations'>, variant: FamilyVariantManifest): number {
+  const hide = new Set(variant.hide.map(loaderName));
+  const rename = new Map(Object.entries(variant.rename).map(([lib, own]) => [loaderName(lib), loaderName(own)]));
+
+  const doomed: THREE.Object3D[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj !== gltf.scene && hide.has(obj.name)) doomed.push(obj);
+  });
+  for (const obj of doomed) obj.removeFromParent();
+
+  // Rename after removal, so a kept part never shares its name with a hidden one still in the scene.
+  gltf.scene.traverse((obj) => {
+    const own = rename.get(obj.name);
+    if (own !== undefined) obj.name = own;
+  });
+
+  const wanted = new Map(Object.entries(variant.clips).map(([own, lib]) => [lib, own]));
+  gltf.animations = gltf.animations
+    .filter((clip) => wanted.has(clip.name))
+    .map((clip) => {
+      const tracks = clip.tracks
+        .filter((track) => !hide.has(splitTrackName(track.name)[0]))
+        .map((track) => {
+          const [target, path] = splitTrackName(track.name);
+          const own = rename.get(target);
+          if (own !== undefined) track.name = own + path;
+          return track;
+        });
+      return new THREE.AnimationClip(wanted.get(clip.name) as string, clip.duration, tracks, clip.blendMode);
+    });
+  return doomed.length;
+}

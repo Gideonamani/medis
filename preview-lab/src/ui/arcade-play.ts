@@ -27,7 +27,7 @@ import {
   type ArcadePart,
 } from '../arcade/arcade-parts.ts';
 import { loadStats, saveStats, timedRounds } from '../arcade/arcade-store.ts';
-import { disposeObject3D, ModelAssetLoader } from '../assets/model-loader.ts';
+import { disposeObject3D, ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
 import { VisibilityHistory } from '../history/visibility-history.ts';
 import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
@@ -174,7 +174,7 @@ export class ArcadePlay {
         <div class="loading-note" data-loading-msg>Starting…</div>
       </div>`;
 
-    if (!(await confirmDownload(overlay, this.entry.id, this.entry.asset.transferBytes, this.options.onExit))) return;
+    if (!(await confirmDownload(overlay, this.entry.id, downloadBytes(this.entry), this.options.onExit))) return;
 
     try {
       const bundle = await this.loader.loadModel(this.entry, this.options.registry, (progress) => {
