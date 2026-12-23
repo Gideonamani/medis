@@ -190,6 +190,19 @@ class ExceptionTests(unittest.TestCase):
                     L.Exceptions.load(path)
 
 
+    def test_one_unit_can_leave_before_a_role_of_an_earlier_step(self):
+        t = L.load_template()
+        parts = engine(4)
+        unit = next(str(r) for r, _ in parts.values() if r.role == "cylinder")
+        ex = L.Exceptions(leaves_before={unit: "sump"})
+        layout = L.solve(parts, t, ex)
+        plan = L.clip_plan(layout, t, ex)
+        first = {str(g): plan.moves[names[0]][0].t0 for g, names in layout.members.items() if plan.moves[names[0]]}
+        self.assertLess(first[unit], first["sump"])
+        self.assertTrue(all(first["sump"] < v for g, v in first.items() if g.startswith("cylinder") and g != unit))
+        self.assertEqual(layout.offsets, L.solve(parts, t).offsets)
+
+
 class LegacyNameTests(unittest.TestCase):
     def test_names_from_the_published_models(self):
         cases = {

@@ -1,5 +1,21 @@
 {
   "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "intake_pipes:2",
+      "roles": [
+        "drain_tubes:2"
+      ],
+      "reason": "The drain tube sits in the bend of its intake pipe, under the cylinder: neither can leave sideways without the other."
+    }
+  ],
+  "leaves_before": [
+    {
+      "unit": "intake_pipes:4",
+      "before": "exhaust",
+      "reason": "The rear left exhaust riser stands inside the bend of this pipe and can only come out once it is off."
+    }
+  ],
   "lead_mm": [
     {
       "role": "service_lines:breather",

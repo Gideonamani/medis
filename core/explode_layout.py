@@ -122,7 +122,8 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
 class Exceptions:
     """What one model does differently, each with its reason.
 
-    `keep_together`: roles that leave as one group. `accepted`: contacts of rigid parts on the way out that no simple
+    `keep_together`: roles (or role:unit) that leave as one group. `leaves_before`: a role:unit that has to go before
+    a role of an earlier stage, which it would trap. `accepted`: contacts of rigid parts on the way out that no simple
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
     `lead`: a role (or role:unit) that steps aside another way than the template says.
     """
@@ -130,6 +131,7 @@ class Exceptions:
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
     accepted: tuple[tuple[str, str, float, str], ...] = ()
     lead: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    leaves_before: Mapping[str, str] = field(default_factory=dict)
 
     def accepts(self, a: str, b: str, mm3: float) -> bool:
         return any(mm3 <= cap and ((re.match(x, a) and re.match(y, b)) or (re.match(x, b) and re.match(y, a)))
@@ -140,13 +142,13 @@ class Exceptions:
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
         rows = []
         for e in doc.get("keep_together", ()):
             if not str(e.get("reason", "")).strip():
                 raise ValueError(f"{path}: an exception needs a reason")
-            unknown = {e["as"], *e["roles"]} - set(ROLES)
+            unknown = {r.split(":")[0] for r in (e["as"], *e["roles"])} - set(ROLES)
             if unknown:
                 raise ValueError(f"{path}: unknown roles {sorted(unknown)}")
             rows.append((e["as"], tuple(e["roles"]), e["reason"]))
@@ -157,12 +159,16 @@ class Exceptions:
         if len(lead) != len(doc.get("lead_mm", ())) or {k.split(":")[0] for k in lead} - set(ROLES) or {
                 d for v in lead.values() for d in v} - set(LANES):
             raise ValueError(f"{path}: a lead_mm needs a known role, known directions and a reason")
-        return cls(tuple(rows), tuple(accepted), lead)
+        before = {e["unit"]: e["before"] for e in doc.get("leaves_before", ()) if str(e.get("reason", "")).strip()}
+        if len(before) != len(doc.get("leaves_before", ())) or {
+                r.split(":")[0] for r in (*before, *before.values())} - set(ROLES) or any(":" not in u for u in before):
+            raise ValueError(f"{path}: a leaves_before needs a role:unit, a known role and a reason")
+        return cls(tuple(rows), tuple(accepted), lead, before)
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:
-            if role.role in roles:
-                return PartRole(target)
+            if role.role in roles or str(role) in roles:
+                return PartRole(*target.split(":"))
         return role
 
 
@@ -227,7 +233,7 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
             edge = max(_span(out.final(g), DIRECTIONS[s])[1] for g, s in groups)
             travel = max(sum(map(abs, out.offsets[g])) for g, _ in groups)
 
-    present = [(s, sorted(g for g in members if g.role in s.roles)) for s in template.stages]
+    present = [(s, sorted(g for g in members if exceptions.leaves_before.get(str(g), g.role) in s.roles)) for s in template.stages]
     present = [(s, gs) for s, gs in present if gs]
     weight = [1.0 + 0.25 * math.sqrt(len(gs)) for _, gs in present]
     t = 0.0
@@ -273,7 +279,10 @@ def clip_plan(layout: Layout, template: Template, exceptions: Exceptions = Excep
         steps: list[list[PartRole]] = []
         last = None
         for role in listed[stage["id"]]:
-            groups = [by_name[n] for n in stage["groups"] if by_name[n].role == role]
+            if early := [by_name[n] for n in stage["groups"] if exceptions.leaves_before.get(n) == role]:
+                steps.append(early)
+                last = None
+            groups = [by_name[n] for n in stage["groups"] if by_name[n].role == role and n not in exceptions.leaves_before]
             if not groups:
                 continue
             if rank_of[role] == last:

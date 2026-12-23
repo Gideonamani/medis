@@ -35,7 +35,7 @@
   "stages": [
     {"id": "propeller", "label": "Propeller and spinner", "roles": ["spinner", "propeller_bolts", "spinner_bulkhead_fwd", "propeller", "spinner_bulkhead_aft", "propeller_spacer"]},
     {"id": "cowling", "label": "Cowling", "roles": ["cowl_nose", "cowl_upper", "cowl_lower"]},
-    {"id": "baffles-exhaust", "label": "Ring gear, starter, baffles, intake pipes, drain tubes, airbox and exhaust", "roles": ["starter_ring", "starter", "baffles", "intake_pipes", "drain_tubes", "airbox", "exhaust"]},
+    {"id": "baffles-exhaust", "label": "Ring gear, starter, baffles, drain tubes, airbox and exhaust", "roles": ["starter_ring", "starter", "baffles", "drain_tubes", "airbox", "exhaust"]},
     {"id": "airframe", "label": "Lines, engine mount and firewall", "roles": ["nacelle", "firewall", "service_lines", "battery", "mount_bolts", "engine_mount"]}
   ]
 }
