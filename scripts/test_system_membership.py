@@ -130,6 +130,20 @@ class SystemMembershipTests(unittest.TestCase):
         for key, value in original["parts"][0].items():
             self.assertEqual(value, enriched["parts"][0][key])
 
+    def test_required_notes_are_nonblank_strings(self):
+        for pid, group, field in (
+            ("LW-10828_Oil_sump_casting", "sump", "interfaceNote"),
+            ("AccHousing__69106_Governor_pad_cover", "accessory-housing", "variantNote"),
+        ):
+            contract = enrich_contract({"model": MODELS[0], "parts": [{"id": pid, "group": group}]})
+            part = contract["parts"][0]
+            self.assertTrue(part[field].strip())
+            for value in (None, "", "  \t\n", True, 1, ["note"], {"text": "note"}):
+                with self.subTest(field=field, value=value):
+                    part[field] = value
+                    with self.assertRaisesRegex(ValueError, pid):
+                        validate_contract(contract)
+
     def test_invalid_metadata_rejected(self):
         original = {"model": MODELS[0], "parts": [{"id": "LW-10828_Oil_sump_casting", "group": "sump"}]}
         for mutation in ({"primarySystem": "general_assembly"}, {"secondarySystems": ["lubrication"]},

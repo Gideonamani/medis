@@ -148,3 +148,35 @@ test('"N shown in this view" is separate from Qty/Assy; one-assembly rows explod
   const res = validateIpcFigures({ figurePaths: [path.join(dir, "f.json")] });
   assert.ok(res.errors.some((e) => /one assembly/.test(e)), JSON.stringify(res.errors).slice(0, 300));
 });
+
+test('IPC quantities distinguish an omitted scope, As Required, and catalog-only rows', (t) => {
+  const file = 'fig12-intake-pipes.json';
+  const source = path.resolve(import.meta.dirname, '../../engines/lycoming_o320_d2j/ipc/figures', file);
+  const fig = JSON.parse(fs.readFileSync(source, 'utf8'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'medis-ipc-qty-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fixture = path.join(dir, file);
+  const validate = () => {
+    fs.writeFileSync(fixture, JSON.stringify(fig));
+    return validateIpcFigures({ figurePaths: [fixture] }).errors;
+  };
+
+  delete fig.figureScope;
+  const modeled = fig.items.find((item) => item.modeled);
+  const catalog = fig.items.find((item) => !item.modeled);
+  modeled.qtyPerAssy = 'AR';
+  catalog.modeledOccurrences = 0;
+  assert.deepEqual(validate(), []);
+  for (const count of [0, -1, 1.5, '2', null]) {
+    modeled.modeledOccurrences = count;
+    assert.match(validate().join(), /modeledOccurrences must be a positive integer/);
+  }
+  delete modeled.modeledOccurrences;
+  catalog.modeledOccurrences = 1;
+  assert.match(validate().join(), /catalog-only.*modeledOccurrences/);
+  delete catalog.modeledOccurrences;
+  for (const scope of [null, { label: 'Full engine' }, { stationScale: null }]) {
+    fig.figureScope = scope;
+    assert.match(validate().join(), /stationScale must be a positive integer/);
+  }
+});

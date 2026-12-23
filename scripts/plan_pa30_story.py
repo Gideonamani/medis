@@ -10,6 +10,7 @@ takes a while, so it is a separate, detached job. The plan is checked by `check_
 from __future__ import annotations
 
 import argparse
+import os
 import math
 import numpy as np
 import json
@@ -66,6 +67,8 @@ FLEX_FOUND = [
     ("Plumbing__Fuel_hose_servo_to_divider", "Mount__23561-00_Ring_Seg_lower_right_to_lower_left", 108),
     ("Plumbing__Fuel_hose_servo_to_divider", "Plumbing__Ignition_lead_cyl_1_upper", 107),
     ("Plumbing__Fuel_hose_servo_to_divider", "Plumbing__Ignition_lead_cyl_3_upper", 105),
+    ("Plumbing__Ignition_lead_cyl_2_upper", "Plumbing__Ignition_lead_cyl_4_upper", 353),
+    ("Plumbing__Ignition_lead_cyl_3_upper", "Mount__23561-00_Dynafocal_Cup_upper_right", 339),
 ]
 
 
@@ -86,6 +89,8 @@ def _cyl(label: str) -> str:
 ENGINE_PREFIXES = ("Plumbing", "SparkPlug", "StarterRing", "Starter", "OilFiller", "Accessories", "AccHousing", "Sump",
                    "Cylinder_", "PistonRod_", "Valvetrain", "Crankcase", "Crankshaft")
 UNIT_TIER = 4.5
+MERGE_CORE = os.environ.get("PA30_MERGE_CORE", "0") == "1"  # the fuel pump, oil filter and generator ride with the accessory housing
+AXIS_WEIGHT = (1.0, 4.0, 1.6)  # longitudinal first: a mm along X costs 1, along Z 1.6, along Y 4
 OUTER_PLUMBING = ("Induction_runner", "Oil_drainback", "Harness_clamp", "Harness_loop_clamp")
 MERGED = False  # run 1 plans the whole engine as one rigid unit (pulled forward through the mount ring)
 
@@ -123,7 +128,7 @@ def group_of(label: str) -> tuple[str, int, bool]:
             kind = "bolt" if "bolt" in low or "washer" in low else "fwd" if "fwd" in low else "aft"
             corner = re.search(r"(upper|lower)_(left|right)", low).group(0)
             # an isolator and its bolts sit in the crankcase lug and come off with that half
-            return ("case_l" if corner.endswith("left") else "case_r"), T["case"], False
+            return ("case_l" if corner.endswith("left") else "case_r"), T["cylinder"] + 0.5, False
         # airframe side: nacelle, firewall and the 23561-00 mount truss are pulled aft as one unit, early
         return "airframe_aft", T["aft"], MERGED  # stays put in run 1: the engine leaves forward through the mount ring
     if pre == "FWPlumbing":
@@ -159,8 +164,8 @@ def group_of(label: str) -> tuple[str, int, bool]:
         n = pre[-1]
         # gudgeon pin and plugs leave along the pin axis first, then the piston and rings along the bore
         if low.startswith(("piston_wrist_pin", "piston_pin_plug")):
-            return f"pin_{n}", T["cylinder"] + 0.55, False
-        return f"piston_{n}", T["cylinder"] + 0.6, False
+            return f"pin_{n}", T["cylinder"] + 0.2, False
+        return f"piston_{n}", T["cylinder"] + 0.8, False
     if pre in ("Crankshaft", "Valvetrain") or pre.startswith("PistonRod_Cyl"):
         # the crank assembly (crankshaft, connecting rods, camshaft and lifters) is one rigid body, the fixed core
         # the other engine groups come off
@@ -177,8 +182,10 @@ def group_of(label: str) -> tuple[str, int, bool]:
         g = classify_explode_group(label)
         if "mag" in g:
             return "acc_housing", T["housing"], False  # the magnetos sit in the accessory housing
+        if MERGE_CORE and not MERGED and g in ("fuel_pump", "generator"):
+            return "acc_housing", T["housing"], False
         if g in ("acc_housing", "acc_gasket"):
-            return "oil_filter_group", T["accessory"], False
+            return ("acc_housing", T["housing"], False) if MERGE_CORE else ("oil_filter_group", T["accessory"], False)
         return f"acc_{g}", T["accessory"], False
     if pre == "AccHousing":
         return "acc_housing", T["housing"], False
@@ -194,8 +201,20 @@ def group_of(label: str) -> tuple[str, int, bool]:
     if pre == "Valvetrain":
         return "valvetrain", T["core"] - 0.5, False
     if pre == "Crankcase":
-        return ("case_l" if "left" in low else "case_r"), T["case"], False
+        return ("case_l" if "left" in low else "case_r"), T["cylinder"] + 0.5, False
     raise ValueError(f"unclassified PA-30 label: {label}")
+
+
+# The standalone IO-320-B1A explode order (bake_io320_web_release.compute_option_a_offsets), as removal directions:
+# banks apart along Y (port +Y: cylinders 2 and 4, left case half), pins along their axis, accessories aft, starter
+# gear forward, sump and servo down, flow divider up. Free groups choose their own.
+ENGINE_DIRECTIONS: dict[str, list] = {
+    **{f"cylinder_{n}": [(0.0, 1.0 if n in (2, 4) else -1.0, 0.0)] for n in (1, 2, 3, 4)},
+    **{f"piston_{n}": [(0.0, 1.0 if n in (2, 4) else -1.0, 0.0)] for n in (1, 2, 3, 4)},
+    **{f"pin_{n}": [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)] for n in (1, 2, 3, 4)},
+    "case_l": [(0.0, 1.0, 0.0)], "case_r": [(0.0, -1.0, 0.0)],
+        "sump": [(0.0, 0.0, -1.0)], "sump_gasket": [(0.0, 0.0, -1.0)],
+}
 
 
 def groups_for(labels) -> list[Group]:
@@ -204,6 +223,8 @@ def groups_for(labels) -> list[Group]:
         gid, tier, anchor = group_of(l)
         g = by.setdefault(gid, Group(gid, [], tier=tier, anchor=anchor))
         g.labels.append(l)
+    for gid, g in by.items():
+        g.directions = ENGINE_DIRECTIONS.get(gid, g.directions)
     return list(by.values())
 
 
@@ -345,8 +366,8 @@ def main() -> int:
         td1.by_label, td1.flexible, td1.log = dict(parts), is_flexible, print
         print("run 1 reused from", args.run1_cache, flush=True)
     else:
-        td1 = Teardown(parts, groups1, gap_mm=args.gap, waived=WAIVED, flexible=is_flexible)
-        left1 = td1.run()
+        td1 = Teardown(parts, groups1, gap_mm=args.gap, waived=WAIVED, flexible=is_flexible, axis_weight=AXIS_WEIGHT)
+        left1 = td1.run(staged=True, phase_a_cache=(args.run1_cache.with_suffix('.a1') if args.run1_cache else None))
         print(f"run 1 done: stuck={td1.stuck} conflicts={left1}", flush=True)
         if not (td1.stuck or left1) and args.run1_cache:
             td1.log = print
@@ -373,9 +394,9 @@ def main() -> int:
             g.anchor = True    # an outer group sits where run 1 left it
             groups2.append(g)
     print(f"run 2: {sum(1 for g in groups2 if not g.anchor)} engine groups in front of the airframe", flush=True)
-    td2 = Teardown(shifted, groups2, gap_mm=args.gap, waived=WAIVED, flexible=is_flexible)
+    td2 = Teardown(shifted, groups2, gap_mm=args.gap, waived=WAIVED, flexible=is_flexible, axis_weight=AXIS_WEIGHT)
     # the outer groups are held, but the run-2 geometry already has them displaced: nothing else to set
-    left2 = td2.run()
+    left2 = td2.run(staged=True, phase_a_cache=(args.run1_cache.with_suffix('.a2') if args.run1_cache else None))
     print(f"run 2 done: stuck={td2.stuck} conflicts={left2}", flush=True)
 
     # outer groups removed after the pull stay in run-1 order; the engine explosion follows all of them

@@ -30,7 +30,8 @@ from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
 from engines.lycoming_io320_b1a import interfaces as I
-from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.spec import S as S_B1A
+from families.lycoming_parallel_valve.baseline_spec import B as S
 
 SYSTEM_TAG = "cranktrain"
 EXPLODE_VECTOR = (120.0, 0.0, 0.0)
@@ -426,20 +427,20 @@ _SHARED_BODY_STATIONS = (
 _SHARED_BODY_SPEC = ("crank_radius", "crankpin_dia", "crankpin_width", "main_journal_dia")
 
 
-def flange_values(interfaces=I, spec=S) -> FlangeValues:
+def flange_values(interfaces=I, spec=S_B1A) -> FlangeValues:
     """Prop-flange values of a variant: each from its interfaces/spec, else the IO-320-B1A's.
 
     Honoured: X_PROP_FLANGE_FRONT/BACK, prop_flange_od, prop_flange_bcd, prop_flange_pilot_od,
     prop_flange_bore_id, prop_flange_pilot_protrusion and the bushing thread ID
     (`prop_bushing_id`, else `prop_bolt_dia`). A field the variant spec does not define
-    falls back to the IO-320-B1A value.
+    falls back to the family baseline (the shared prop flange claims).
     """
     def pick(name: str) -> float:
         return float(getattr(spec, name, getattr(S, name)))
 
     bushing_id = getattr(spec, "prop_bushing_id", None)
     if bushing_id is None:
-        bushing_id = getattr(spec, "prop_bolt_dia", S.prop_bushing_id)
+        bushing_id = getattr(spec, "prop_bolt_dia", S_B1A.prop_bushing_id)
     return (
         float(interfaces.X_PROP_FLANGE_FRONT),
         float(interfaces.X_PROP_FLANGE_BACK),
@@ -460,7 +461,7 @@ def bushing_values(bushings) -> BushingValues:
     )
 
 
-_B1A_FLANGE: FlangeValues = flange_values(I, S)
+_B1A_FLANGE: FlangeValues = flange_values(I, S_B1A)
 _B1A_BUSHINGS: BushingValues = bushing_values(I.PROP_FLANGE_BUSHINGS)
 
 
@@ -1396,7 +1397,7 @@ def build_crankshaft(
     if spec is None:
         spec = variant.spec if variant is not None else None
     iface = I if interfaces is None else interfaces
-    sp = S if spec is None else spec
+    sp = S_B1A if spec is None else spec
     _check_shared_body(iface, sp)
     flange = flange_values(iface, sp)
     bushings = bushing_values(iface.PROP_FLANGE_BUSHINGS)

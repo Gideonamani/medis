@@ -163,3 +163,26 @@ test('the labels can be set to all, the default few, or none', () => {
   assert.equal(featuresViewMatches(features, new Set(), 'none'), true);
   assert.equal(featuresViewMatches(features, new Set(['a', 'b', 'c']), 'all'), true);
 });
+
+test('a feature place has exactly one anchor and a finite numeric ring radius', () => {
+  const point = { at: [0, 0, 0], normal: [0, 1, 0] };
+  const errorsFor = (place) => {
+    const copy = structuredClone(sheet);
+    copy.features[0].places[0] = place;
+    return validateFeatureSheet(copy, name, models);
+  };
+  assert.deepEqual(errorsFor({ ring }), []);
+  assert.deepEqual(errorsFor({ points: [point] }), []);
+  for (const radius of ['2', true, Infinity, 0, -1]) {
+    assert.match(errorsFor({ ring: { ...ring, radius } }).join(), /ring.radius/);
+  }
+  assert.match(errorsFor({ ring, points: [point] }).join(), /ring or points/);
+});
+
+test('a null point reports its location and validation continues', () => {
+  const copy = structuredClone(sheet);
+  copy.features[0].places[0] = { points: [null, { at: [1, 2, 3], normal: [0, 0, 0] }] };
+  const errors = validateFeatureSheet(copy, name, models).join();
+  assert.match(errors, /places\[0\]\.points\[0\]/);
+  assert.match(errors, /places\[0\]\.points\[1\].*normal/);
+});
