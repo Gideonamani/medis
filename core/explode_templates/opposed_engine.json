@@ -1,0 +1,43 @@
+{
+  "schema": "medis.explode-template/v1",
+  "id": "opposed_engine",
+  "title": "Horizontally opposed piston engine",
+  "anchor": ["crankshaft"],
+  "hidden": ["context"],
+  "lanes": {
+    "outboard": [
+      {"roles": ["crankcase_half"], "gap_mm": 60},
+      {"roles": ["piston"], "gap_mm": 50},
+      {"roles": ["cylinder"], "gap_mm": 60},
+      {"roles": ["intake_pipes"], "gap_mm": 60},
+      {"roles": ["drain_tubes"], "gap_mm": 50}
+    ],
+    "up": [
+      {"roles": ["camshaft"], "gap_mm": 60},
+      {"roles": ["fuel_distribution"], "gap_mm": 60},
+      {"roles": ["harness"], "gap_mm": 60}
+    ],
+    "down": [
+      {"roles": ["sump_gasket"], "gap_mm": 60},
+      {"roles": ["sump"], "gap_mm": 40},
+      {"roles": ["fuel_metering"], "gap_mm": 40}
+    ],
+    "aft": [
+      {"roles": ["timing_idler"], "gap_mm": 40},
+      {"roles": ["accessory_gasket"], "gap_mm": 40},
+      {"roles": ["accessory_housing"], "gap_mm": 40},
+      {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60}
+    ],
+    "forward": [
+      {"roles": ["starter_ring"], "gap_mm": 60},
+      {"roles": ["starter", "generator"], "gap_mm": 60}
+    ]
+  },
+  "stages": [
+    {"id": "harness-induction", "label": "Harness, fuel and intake pipes", "roles": ["harness", "fuel_distribution", "fuel_metering", "intake_pipes", "drain_tubes"]},
+    {"id": "accessories", "label": "Accessories", "roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather", "starter", "generator", "starter_ring"]},
+    {"id": "sump-housing", "label": "Oil sump and accessory housing", "roles": ["sump", "sump_gasket", "accessory_housing", "accessory_gasket", "timing_idler"]},
+    {"id": "cylinders", "label": "Cylinders and pistons", "roles": ["cylinder", "piston"]},
+    {"id": "crankcase", "label": "Crankcase and camshaft", "roles": ["crankcase_half", "camshaft"]}
+  ]
+}

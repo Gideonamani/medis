@@ -2,6 +2,36 @@
 
 > **Status**: Adopted design standard for MEDIS (`medis`) and the `4212PistonEngine` viewer. Implementation is scheduled for **Phase 3 (Web Export, Motion Baking & Completeness Gate)** alongside the linked cross-repo contract PR (`4212.animated-study/v1` + `releases/completeness.json`).
 
+> **Changing (first of two steps).** The layout rules in section 2 (Rules 2 to 4, and Rule 5 items 6 and 7) are being replaced by the role-based layout in section 0. The published clips still come from section 2 until the owner has approved the still pictures. Then the clips move over, and the planner, the solver and the hand-set distances are deleted.
+
+---
+
+## 0. Role-based layout (new)
+
+The layout is authored once per engine architecture, and only the distances are computed. Adding a model should add no layout code.
+
+| Piece | Where | Grows when |
+| --- | --- | --- |
+| **Roles**: what a part is (`cylinder`, `sump`, `cowl_upper`), with a unit where there are several (`cylinder:2`) | `core/part_roles.py` | a new kind of part appears |
+| **Templates**: each role's lane, order, gap and stage | `core/explode_templates/` | a new architecture appears (radial, inline, turboprop) |
+| **Solver and checks**: stacks each lane outwards from the crankshaft on measured boxes | `core/explode_layout.py` | not with the number of models |
+| **Exceptions**: what one model does differently, each with a reason | `explode.json` beside the model | rarely; one that several models need belongs in the template |
+| **Names to roles** (temporary) | `core/legacy_part_roles.py` | never: it shrinks as builders state their own roles |
+
+1. **Lanes.** Forward, aft, up, down, and outboard to both sides, from a fixed crankshaft. An installation template wraps an engine template: its lanes go outside, its stages come first.
+2. **Groups move whole.** Parts with the same role and unit always travel together.
+3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. Neighbours that would run into each other are staggered along the lane.
+4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build.
+5. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
+
+Lay out, check and draw any finished GLB in seconds, with no CAD runtime (drawing needs `npm ci --prefix preview-lab`):
+
+```bash
+python scripts/exploded_stills.py <model id> --glb model.glb.gz [--manifest library.manifest.json] --out build/stills
+```
+
+It does not judge the way out: the path sweep (Rule 5, items 1 to 5) still has to pass before a clip is baked.
+
 ---
 
 ## 1. Single Baked Clip (`exploded`) + Viewer-Side Reverse Reassembly

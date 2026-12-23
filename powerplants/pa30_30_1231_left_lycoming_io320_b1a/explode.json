@@ -1,0 +1,10 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "propeller",
+      "roles": ["propeller", "spinner", "spinner_bulkhead_aft"],
+      "reason": "The blades pass through round holes in the spinner dome, so the spinner cannot slide off alone; propeller, hub and spinner leave as one unit."
+    }
+  ]
+}
