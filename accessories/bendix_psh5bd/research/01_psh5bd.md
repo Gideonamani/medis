@@ -110,6 +110,12 @@ a redrawn diagram, not the modelled geometry. Passage routes, flow rates, mixtur
 is shown driven by manifold suction, and the enrichment valve as a diaphragm valve beside the main jet.
 `node scripts/render_explainer.js accessories/bendix_psh5bd/operation/index.html out.mp4` records it as video.
 
+The sectioned card's **Operating** motion in Preview Lab teaches the same nine stages on the 3D model: castings fade,
+chambers A, B, D and E fill with their colours, and particles follow the flows. The stages, timing and simulation are in
+`scripts/explore_accessories/bendix_psh5bd.py`, which also drives the moving parts. The flows are viewer overlays, not
+geometry: passage routes, chamber fills and particle speeds are `illustrative` and take no part in the clearance
+checks. The diagram and the 3D lesson are written separately, so a change to one must be made in the other.
+
 ## Reflection
 
 - How a unit works is clearest as a flat diagram with colour-coded pressures and visible flow, one circuit

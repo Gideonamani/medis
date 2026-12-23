@@ -9,7 +9,7 @@ import math
 
 import dataclasses
 
-from accessory_motion import Accessory, Move, Slide, Spin, path
+from accessory_motion import Accessory, Caption, Fill, Move, Slide, Spin, Story, Stream, path
 
 # Vectors below are in the geometry's section frame (regulator +Y, units -Y, linkage -Z); `_installed` rolls them
 # with the solids, 90 degrees about X.
@@ -19,8 +19,120 @@ THROTTLE_X = 68.0
 CLOSED_DEG = 10.0
 TRAVEL_DEG, LEVER_START_DEG, LEVER_ARM = 65.0, -32.0, 28.0
 
-# Cycle: idle, throttle opens, holds at power, closes, then idle cut-off at the end.
-THROTTLE = ((0.0, 0.0), (0.2, 0.0), (0.45, TRAVEL_DEG), (0.65, TRAVEL_DEG), (0.8, 0.0), (1.0, 0.0))
+# The operating clip tells the same nine-stage lesson as accessories/bendix_psh5bd/operation/index.html, with the
+# same timing: (title, note, seconds, (second, throttle, mixture, altitude) keys, parts to look at).
+# What a student stepping to a stage sees. The camera frames these, so each takes in enough of the unit to keep its
+# place; a stage that named only a jet and a valve would fill the screen with casting.
+_WHOLE = r"^(venturi$|poppet_valve$|discharge_nozzle$|accel_spring$|fuel_strainer$|amc_bellows$)"
+_REGULATOR = r"^(venturi$|poppet_valve$|balance_spring$|fuel_strainer$|(air|fuel)_diaphragm_rim)"
+_LESSON = (
+    ("Air in, two signals out",
+     "Air passes the venturi and the throttle. The inlet gives impact pressure (yellow) and the narrow venturi throat "
+     "gives a suction (blue) that grows with air flow.",
+     8, ((0, .25, .8, 0), (3, .25, .8, 0), (7, .8, .8, 0)), r"^(venturi$|impact_tube_plate$|throttle_plate$|discharge_nozzle$)"),
+    ("Air flow becomes fuel pressure",
+     "Impact pressure in A and venturi suction in B push the air diaphragm and open the poppet. Fuel in D pushes "
+     "back. More air gives more fuel pressure.",
+     11, ((0, .3, .8, 0), (3, .3, .8, 0), (6, .85, .8, 0), (9, .35, .8, 0), (11, .35, .8, 0)), _REGULATOR),
+    ("Idle: a spring and a small needle",
+     "With little suction, the spring in A holds the poppet open. The idle needle, nearly closed by the throttle "
+     "linkage, sets the fuel flow to the nozzle.",
+     10, ((0, 0, .8, 0), (10, 0, .8, 0)), r"^(poppet_valve$|balance_spring$|discharge_nozzle$|idle_needle$|idle_push_rod$)"),
+    ("Throttle opens: the pump fills the gap",
+     "Open the throttle quickly and manifold suction collapses. The pump spring pushes its stored fuel out while the "
+     "regulator catches up.",
+     11, ((0, 0, .8, 0), (3, 0, .8, 0), (3.6, .7, .8, 0), (6.5, .7, .8, 0), (7.5, 0, .8, 0), (9, 0, .8, 0),
+          (9.6, .7, .8, 0), (11, .7, .8, 0)), r"^(venturi$|throttle_plate$|discharge_nozzle$|accel_spring$)"),
+    ("Cruise: the main jet is in charge",
+     "The linkage lets go of the idle needle. Fuel goes from D through the main metering jet to the nozzle, and its "
+     "flow follows the air.",
+     10, ((0, .55, .8, 0), (10, .55, .8, 0)), _WHOLE),
+    ("High power: extra fuel",
+     "At high air flow the enrichment valve opens a second path around the main jet. The richer mixture helps keep "
+     "the engine cool.",
+     10, ((0, .6, .8, 0), (2, .6, .8, 0), (5, 1, .8, 0), (10, 1, .8, 0)), _WHOLE),
+    ("Climbing: the bellows leans for you",
+     "In thinner air the sealed bellows stretches and moves its needle, bleeding impact pressure into the suction "
+     "side to hold the mixture.",
+     11, ((0, .7, .8, 0), (2, .7, .8, 0), (7, .7, .8, 1), (11, .7, .8, 1)), r"^(amc_bellows$|amc_contoured_needle$|poppet_valve$|balance_spring$|impact_tube_plate$)"),
+    ("Manual mixture: your own bleed",
+     "The mixture needle is a second bleed between A and B. Move the lever toward lean and fuel flow falls.",
+     10, ((0, .6, 1, 0), (2, .6, 1, 0), (5, .6, .4, 0), (8, .6, .4, 0), (10, .6, .8, 0)),
+     r"^(mixture_(needle|control_lever)$|poppet_valve$|amc_bellows$)"),
+    ("Idle cut-off",
+     "A cam pushes the release lever, taking the spring off the diaphragm, and the poppet closes. The mixture needle "
+     "opens fully. The engine stops.",
+     11, ((0, 0, .8, 0), (3, 0, .8, 0), (4.5, 0, 0, 0), (9.5, 0, 0, 0), (11, .25, .8, 0)),
+     r"^(idle_cutoff_(plunger|cam)$|ico_release_lever$|poppet_valve$|discharge_nozzle$)"),
+)
+_SECONDS = sum(stage[2] for stage in _LESSON)
+_DT, _KEY = 1 / 40, 5  # simulation step, and steps between keys
+
+
+def _simulate() -> dict[str, tuple[tuple[float, float], ...]]:
+    """The diagram's model of the carburetor, stepped through the lesson: (cycle fraction, value) keys."""
+    def clamp(v, low=0.0, high=1.0):
+        return max(low, min(high, v))
+
+    def lerp(a, b, u):
+        return a + (b - a) * u
+
+    def scripted(t):
+        for stage in _LESSON:
+            if t <= stage[2]:
+                break
+            t -= stage[2]
+        keys = stage[3]
+        a = b = keys[0]
+        for nxt in keys[1:]:
+            a, b = b, nxt
+            if t <= b[0]:
+                break
+        f = clamp((t - a[0]) / (b[0] - a[0])) if b[0] > a[0] else 1.0
+        e = f * f * (3 - 2 * f)
+        return tuple(lerp(a[i], b[i], e) for i in (1, 2, 3))
+
+    q, rpm, enrich, pump = .14 + .86 * .25, 1.0, 0.0, clamp(1 - .25 / .6)
+    steps = round(_SECONDS / _DT)
+    out: dict[str, list] = {}
+    for n in range(steps + 1):
+        th, mx, al = scripted(n * _DT)
+        cut = clamp((.2 - mx) / .15)
+        rpm += ((0 if cut > .8 else 1) - rpm) * (1 - math.exp(-_DT / (1.6 if cut > .8 else .6)))
+        q += ((.14 + .86 * th) * rpm - q) * (1 - math.exp(-_DT / .25))
+        lever = 1 - .45 * clamp((.8 - mx) / .6) + .08 * clamp((mx - .8) / .2)
+        share = clamp((th - .02) / .22)  # 0: the idle needle meters; 1: the main jet
+        metered = lerp(q * 1.08, q * (1 - .35 * al) * lever, share) * (1 - cut) * clamp(rpm * 1.4 - .2)
+        enrich += (clamp((q - .72) / .18) * (1 - cut) - enrich) * (1 - math.exp(-_DT / .2))
+        vacuum = (1 - clamp(th / .6)) * rpm
+        before = pump
+        pump += (vacuum - pump) * (1 - math.exp(-_DT / (.55 if vacuum < pump else .9)))
+        if n % _KEY == 0:
+            values = {
+                "throttle": th, "air": q, "fuel": clamp(metered + .18 * enrich), "enrich": enrich,
+                "cut": cut, "altitude": al, "lean": clamp((1 - mx) * .9 + cut), "mixture_cut": clamp((.8 - mx) / .8),
+                "stroke": 1 - pump, "squirt": clamp(max(0.0, (before - pump) / _DT) * 1.4),
+                "idle": clamp(metered * (1 - share) * 4),
+            }
+            for key, value in values.items():
+                out.setdefault(key, []).append((n / steps, round(value, 4)))
+    return {key: _thin(value) for key, value in out.items()}
+
+
+def _thin(keys: list, tolerance: float = 0.004) -> tuple[tuple[float, float], ...]:
+    """Drop keys that a straight line between their neighbours already gives."""
+    kept = [keys[0]]
+    start = 0
+    for end in range(2, len(keys)):
+        (x0, y0), (x1, y1) = keys[start], keys[end]
+        if any(abs(y - (y0 + (y1 - y0) * (x - x0) / (x1 - x0))) > tolerance for x, y in keys[start + 1:end]):
+            kept.append(keys[end - 1])
+            start = end - 1
+    return (*kept, keys[-1])
+
+
+SIM = _simulate()
+THROTTLE = tuple((t, v * TRAVEL_DEG) for t, v in SIM["throttle"])
 
 
 def _rod_keys() -> tuple[tuple[float, float], ...]:
@@ -28,23 +140,95 @@ def _rod_keys() -> tuple[tuple[float, float], ...]:
     def x(deg: float) -> float:
         return LEVER_ARM * math.tan(math.radians(LEVER_START_DEG + deg))
 
-    keys = []
+    keys = [THROTTLE[0]]
     for (t0, a0), (t1, a1) in zip(THROTTLE, THROTTLE[1:]):
-        steps = 8 if a0 != a1 else 1
-        for i in range(steps):
-            f = i / steps
-            keys.append((t0 + (t1 - t0) * f, (x(a0 + (a1 - a0) * f) - x(0)) / (x(TRAVEL_DEG) - x(0))))
-    return (*keys, (1.0, 0.0))
+        steps = max(1, math.ceil(abs(a1 - a0) / 2))  # the tangent bends: a key every 2 degrees or less
+        keys += [(t0 + (t1 - t0) * i / steps, a0 + (a1 - a0) * i / steps) for i in range(1, steps + 1)]
+    return tuple((t, (x(a) - x(0)) / (x(TRAVEL_DEG) - x(0))) for t, a in keys)
 
 
 ROD_TRAVEL = LEVER_ARM * (math.tan(math.radians(LEVER_START_DEG + TRAVEL_DEG)) - math.tan(math.radians(LEVER_START_DEG)))
-# Metering follows airflow: a little fuel at idle, more at power, none at idle cut-off.
-FLOW = ((0.0, 0.25), (0.2, 0.25), (0.45, 1.0), (0.65, 1.0), (0.8, 0.25), (0.86, 0.25), (0.9, 0.0), (0.96, 0.0),
-        (1.0, 0.25))
-ENRICH = ((0.0, 0.0), (0.33, 0.0), (0.45, 1.0), (0.65, 1.0), (0.72, 0.0), (1.0, 0.0))
-ACCEL = ((0.0, 0.0), (0.2, 0.0), (0.28, 1.0), (0.48, 0.0), (1.0, 0.0))
-CUTOFF = ((0.0, 0.0), (0.84, 0.0), (0.9, 1.0), (0.96, 1.0), (1.0, 0.0))
-ALTITUDE = ((0.0, 0.0), (0.45, 0.0), (0.65, 1.0), (0.8, 0.0), (1.0, 0.0))
+
+
+# The flows, in the section frame (the cut keeps z <= 0). Passage routes are drawn to be followed, not measured: the
+# castings' drillings are unresolved. Colours are the diagram's.
+IMPACT, SUCTION, INLET, UNMETERED, METERED = "#ffd95a", "#4aa8e8", "#8e6cc9", "#e8453c", "#f0509a"
+AIR = "#2f7fd0"
+
+
+def _level(value: float, key: str = "") -> tuple[tuple[float, float], ...]:
+    if not key:
+        return ((0.0, value), (1.0, value))
+    return tuple((t, value * v) for t, v in SIM[key])
+
+
+def _streams() -> tuple[Stream, ...]:
+    bore = tuple(
+        Stream(f"air {i}", AIR, ((163, y, z), (140, y, z), (126, y * .7, z * .7), (118, y * .7, z * .7), (96, y, z),
+                                 (4, y, z)), SIM["air"], speed=110, count=7, radius=1.6)
+        for i, (y, z) in enumerate(((17, -5), (6, -16), (-7, -14), (-18, -6)), 1))
+    spray = tuple(
+        Stream(f"spray {i}", METERED, ((28, a, -3), (17, a * 1.35, -6), (4, a * 1.7, -10)), SIM["fuel"], speed=34,
+               count=4, radius=1.4)
+        for i, a in enumerate((-17, -8, 3, 13), 1))
+    return (
+        *bore,
+        Stream("impact pressure", IMPACT, ((150, 29, -3), (152, 39, -3), (136, 48, -3), (124, 50, -4)),
+               _level(1.0, "air"), speed=24, count=6, radius=2.1, guide=2.2),
+        Stream("venturi suction", SUCTION, ((122, 20, -3), (122, 36, -3), (138, 52, -4), (124, 63, -4)),
+               _level(1.0, "air"), speed=28, count=6, radius=2.1, guide=2.2),
+        Stream("altitude bleed", IMPACT, ((68, 49, -3), (46, 41, -3), (22, 45, -3), (22, 41, -2), (30, 58, -8),
+                                          (68, 62, -4)), SIM["altitude"], speed=30, count=7, radius=2.0, guide=1.6),
+        Stream("mixture bleed", IMPACT, ((112, 46, -20), (108, 50, -50), (100, 50, -50), (96, 56, -30), (108, 63, -16)),
+               SIM["lean"], speed=30, count=6, radius=2.0, guide=1.6),
+        Stream("fuel inlet", INLET, ((100, 126, -10), (100, 101, -10), (100, 99, -22), (100, 94, -32), (100, 92, -14),
+                                     (100, 87, -6)), _level(1.0, "fuel"), speed=34, count=8, radius=2.6, guide=2.6),
+        Stream("through the poppet", UNMETERED, ((100, 86, -4), (100, 80, -4), (100, 74, -8)), _level(1.0, "fuel"),
+               speed=16, count=4, radius=2.1),
+        Stream("to the main jet", UNMETERED, ((100, 73, -12), (100, 73, -24), (100, 73, -34)), SIM["fuel"], speed=24,
+               count=4, radius=2.4, guide=2.4),
+        Stream("enrichment", UNMETERED, ((102, 76, -16), (115, 75.5, -26), (115, 75.5, -38), (108, 70, -44),
+                                         (101, 70, -45)), SIM["enrich"], speed=26, count=5, guide=2.0),
+        Stream("metered fuel", METERED, ((100, 72, -36), (100, 60, -47), (112, 20, -47), (118, -14, -40),
+                                         (118, -30, -12), (96, -32, -8), (75, -33, -8), (50, -32, -8), (30, -31, -8),
+                                         (30, -20, -3), (30, -5, -3)), SIM["fuel"], speed=55, count=22, radius=2.6,
+               guide=2.6),
+        Stream("pump shot", METERED, ((75, -33, -8), (50, -32, -8), (30, -31, -8), (30, -10, -3), (20, -2, -6),
+                                      (4, 4, -12)), SIM["squirt"], speed=95, count=10, radius=3.2),
+        *spray,
+    )
+
+
+def _chambers() -> tuple[Fill, ...]:
+    def fill(name, color, y0, y1, radius):
+        return Fill(name, color, (100, 0, 0), (0, 1, 0), y0, y1, radius, (0, 0, 1))
+
+    return (fill("A impact", IMPACT, 42.3, 56.4, 33.6), fill("B venturi suction", SUCTION, 58.4, 66.4, 33.6),
+            fill("D unmetered fuel", UNMETERED, 68.6, 77.6, 29.6), fill("E inlet fuel", INLET, 84.8, 93.6, 13.6))
+
+
+def _story() -> Story:
+    at, captions = 0.0, []
+    for title, note, seconds, _, focus in _LESSON:
+        captions.append(Caption(round(100 * at / _SECONDS, 3), title, note, focus))
+        at += seconds
+    return Story(
+        system_id="fuel_metering",
+        label="How it works",
+        description="Air flow sets the fuel pressure, and the fuel pressure sets the flow.",
+        # Moving and metering parts and the red cut faces stay solid; castings, covers and fasteners fade.
+        solid=(r"(_section(_\d+)?$)|^(throttle_|idle_(push_rod|needle|speed|diaphragm|spring|cutoff)|accel_(diaphragm|"
+               r"spring)|nozzle_(diaphragm|spring)|discharge_nozzle|(air|fuel)_(diaphragm|washer)|poppet_|diaphragm_nut|"
+               r"balance_spring|ico_release|main_metering_jet|enrichment_(valve|spring|seat)|fuel_strainer|"
+               r"mixture_(needle|return|sleeve|control_lever)|amc_(bellows|contoured|fixed)|venturi$)"),
+        colors=(("A: impact pressure", IMPACT), ("B: venturi suction", SUCTION), ("E: inlet fuel", INLET),
+                ("D: unmetered fuel", UNMETERED), ("C: metered fuel", METERED), ("air", AIR)),
+        stages=tuple(captions),
+        camera=(0.12, 0.18, 1.0),
+        streams=_streams(),
+        fills=_chambers(),
+    )
+
 
 _SHAFT = dict(point=(THROTTLE_X, 0, 0), axis=(0, 0, 1), turns=0, angles=THROTTLE)
 
@@ -207,26 +391,27 @@ PSH5BD = Accessory(
         Spin(r"^(throttle_(shaft|plate|plate_screw_\d|plate_washer_\d|lever|lever_nut|stop_lever|cotter_pin)"
              r"|idle_speed_(screw|locknut))$", **_SHAFT),
         Spin(r"^(idle_cutoff_cam|mixture_control_lever|mixture_lever_screw)$", (165, 50, -50), (1, 0, 0), 0,
-             angles=tuple((t, 40.0 * v) for t, v in CUTOFF)),
+             angles=tuple((t, 40.0 * v) for t, v in SIM["mixture_cut"])),
     ),
     slides=(
         Slide(r"^idle_push_rod$", (ROD_TRAVEL, 0, 0), _rod_keys()),
         Slide(r"^(discharge_nozzle_needle|nozzle_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?)$",
-              (0, -1.5, 0), FLOW),
+              (0, -1.5, 0), SIM["fuel"]),
         Slide(r"^(poppet_valve|diaphragm_nut|((air|fuel)_(diaphragm_plate|washer_inner|washer_outer))(_section(_\d+)?)?)$",
-              (0, 1.5, 0), FLOW),
-        Slide(r"^accel_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?$", (0, -1.5, 0), ACCEL),
+              (0, 1.5, 0), SIM["fuel"]),
+        Slide(r"^accel_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?$", (0, -1.5, 0), SIM["stroke"]),
         Slide(r"^(idle_needle|idle_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?)$", (0, -1.5, 0),
               _rod_keys()),
-        Slide(r"^enrichment_valve$", (0, 0, -1.5), ENRICH),
-        Slide(r"^(amc_contoured_needle|amc_bellows(_section(_\d+)?)?)$", (0, -2.0, 0), ALTITUDE),
-        Slide(r"^(idle_cutoff_plunger|ico_release_lever)$", (0, 0, 2.5), CUTOFF),
-        Slide(r"^mixture_needle$", (2.0, 0, 0), CUTOFF),
+        Slide(r"^enrichment_valve$", (0, 0, -1.5), SIM["enrich"]),
+        Slide(r"^(amc_contoured_needle|amc_bellows(_section(_\d+)?)?)$", (0, -2.0, 0), SIM["altitude"]),
+        Slide(r"^(idle_cutoff_plunger|ico_release_lever)$", (0, 0, 2.5), SIM["cut"]),
+        Slide(r"^mixture_needle$", (2.0, 0, 0), SIM["mixture_cut"]),
     ),
-    cycle_s=10.0,
-    operating_note=("Idle, then the throttle opens: the accelerating pump pulses, the regulator opens the poppet, the "
-                    "nozzle flows and the enrichment valve opens. The altitude bellows expands, then idle cut-off "
-                    "snaps the poppet shut. Travel is exaggerated and the timing is illustrative."),
+    cycle_s=float(_SECONDS),
+    operating_note=("A nine-stage lesson: the air signals, the regulator, idle, the accelerating pump, cruise, power "
+                    "enrichment, altitude, manual mixture and idle cut-off. Travel is exaggerated; timing, flow rates "
+                    "and passage routes are illustrative."),
+    story=_story(),
     explode=(
         Move(_part("carburetor_gasket_66224"), (-250, 0, 0), 0.0, 0.2),
         *_throttle_and_nozzle(),
@@ -266,11 +451,21 @@ def _roll(v):
     return (x, -z, y)
 
 
+def _installed_story(story: Story) -> Story:
+    return dataclasses.replace(
+        story,
+        streams=tuple(dataclasses.replace(s, points=tuple(map(_roll, s.points))) for s in story.streams),
+        fills=tuple(dataclasses.replace(f, center=_roll(f.center), axis=_roll(f.axis),
+                                        open_toward=_roll(f.open_toward)) for f in story.fills),
+    )
+
+
 def _installed(a: Accessory) -> Accessory:
     """The section-frame vectors rolled into the installed frame, as build_parts rolls the solids."""
     return dataclasses.replace(
         a,
         spins=tuple(dataclasses.replace(s, point=_roll(s.point), axis=_roll(s.axis)) for s in a.spins),
+        story=a.story and _installed_story(a.story),
         slides=tuple(dataclasses.replace(s, vector=_roll(s.vector)) for s in a.slides),
         explode=tuple(dataclasses.replace(m, vector=_roll(m.vector), via=tuple((t, _roll(v)) for t, v in m.via))
                       for m in a.explode),
@@ -283,6 +478,8 @@ PSH5BD_PARTS = dataclasses.replace(
     model_id="bendix-psh5bd-carburetor-parts",
     title="Bendix-Stromberg PSH-5BD carburetor, parts",
     kwargs={"sectioned": False},
+    # The lesson needs the cut castings; the parts card turns its mechanism without it.
+    story=None,
     scope="Bendix-Stromberg PSH-5BD pressure carburetor, whole parts. Reconstructed teaching geometry.",
     registry={**PSH5BD.registry,
               "name": "Bendix-Stromberg PSH-5BD Parts",

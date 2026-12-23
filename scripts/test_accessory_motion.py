@@ -23,5 +23,27 @@ class SpinAngles(unittest.TestCase):
         self.assertEqual(ACCESSORIES["bendix-psh5bd-carburetor"].issue, 353)
 
 
+class Lessons(unittest.TestCase):
+    def test_stages_and_flows_cover_the_clip(self):
+        for model, accessory in ACCESSORIES.items():
+            story = accessory.story
+            if story is None:
+                continue
+            with self.subTest(model):
+                starts = [stage.progress for stage in story.stages]
+                self.assertEqual(starts[0], 0)
+                self.assertTrue(all(a < b for a, b in zip(starts, starts[1:])) and starts[-1] < 100)
+                for stream in story.streams:
+                    at = [t for t, _ in stream.rate]
+                    self.assertEqual((at[0], at[-1]), (0.0, 1.0), stream.name)
+                    self.assertEqual(at, sorted(at), stream.name)
+                    self.assertTrue(all(0 <= rate <= 1 for _, rate in stream.rate), stream.name)
+                    self.assertTrue(all(a != b for a, b in zip(stream.points, stream.points[1:])), stream.name)
+
+    def test_cut_carburetor_has_a_lesson_and_parts_card_does_not(self):
+        self.assertEqual(len(ACCESSORIES["bendix-psh5bd-carburetor"].story.stages), 9)
+        self.assertIsNone(ACCESSORIES["bendix-psh5bd-carburetor-parts"].story)
+
+
 if __name__ == "__main__":
     unittest.main()

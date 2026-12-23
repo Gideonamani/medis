@@ -61,6 +61,58 @@ def path(pattern: str, *keys: tuple[float, Vec]) -> Move:
 
 
 @dataclass(frozen=True)
+class Stream:
+    """Particles of one fluid along `points` (CAD mm). `rate` gives (cycle fraction, share of full flow) keys: the
+    particles move at `speed` mm/s times the share, and vanish where nothing flows."""
+    name: str
+    color: str
+    points: tuple[Vec, ...]
+    rate: tuple[tuple[float, float], ...]
+    speed: float = 40.0
+    count: int = 6
+    radius: float = 1.3
+    guide: float = 0.0  # radius of a faint passage drawn under the particles, 0 for none
+
+
+@dataclass(frozen=True)
+class Fill:
+    """A chamber's pressure, drawn as a see-through half cylinder: axis along `axis` from `start` to `end`, kept on
+    the side of the cut away from `open_toward`."""
+    name: str
+    color: str
+    center: Vec
+    axis: Vec
+    start: float
+    end: float
+    radius: float
+    open_toward: Vec
+
+
+@dataclass(frozen=True)
+class Caption:
+    """One stage of the operating clip. `focus` is a pattern for the parts a student stepping to it should see."""
+    progress: float  # percent of the clip
+    label: str
+    note: str
+    focus: str
+
+
+@dataclass(frozen=True)
+class Story:
+    """What turns an operating clip into a lesson in Preview Lab: captioned stages, a colour key, see-through
+    castings and flows. `solid` matches the parts that stay opaque."""
+    system_id: str
+    label: str
+    description: str
+    solid: str
+    colors: tuple[tuple[str, str], ...]
+    stages: tuple[Caption, ...]
+    camera: Vec  # glTF view direction for a stage
+    streams: tuple[Stream, ...] = ()
+    fills: tuple[Fill, ...] = ()
+
+
+@dataclass(frozen=True)
 class Accessory:
     model_id: str
     title: str
@@ -79,13 +131,14 @@ class Accessory:
     scope: str = ""
     tolerance: float = 0.08
     registry: dict = field(default_factory=dict)
+    story: Story | None = None
     definition: str = ""  # the definition file under scripts/explore_accessories/, set when it is loaded
 
     @property
     def entry_points(self) -> tuple[str, ...]:
         """The files a bake of this accessory reads: the shared bake script, its own definition and its geometry.
         Another accessory's definition is not among them, so editing it does not mark this one behind."""
-        return ("scripts/bake_accessory.py", *((self.definition,) if self.definition else ()), *self.sources)
+        return ("scripts/bake_accessory.py", *(("scripts/accessory_story.py",) if self.story else ()), *((self.definition,) if self.definition else ()), *self.sources)
 
 
 DISCLAIMER = ("Educational reconstruction for maintenance training. Motions are illustrative teaching overviews; "

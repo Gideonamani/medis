@@ -70,6 +70,11 @@ fluid, moving dashes for flow, one highlighted circuit per captioned stage, and 
 of `bendix_psh5bd/operation/index.html`, keep its `window.videoFrame` hook, and record it with
 `node scripts/render_explainer.js <index.html> <out>.mp4 --stills <dir>`; look at every still.
 
+Then put the same lesson on the 3D model: give the sectioned card's definition a `story` (`Story`, `Caption`,
+`Stream`, `Fill` in `scripts/accessory_motion.py`; `bendix_psh5bd.py` is the example). Preview Lab then shows captioned
+stages, a colour key, faded castings and flows on the Operating motion, with no UI work. Name enough parts in each
+stage's focus that the camera keeps the unit in view, bake locally, and look at the stages on desktop and phone.
+
 ## 5. Check, look, bake
 
 ```bash
