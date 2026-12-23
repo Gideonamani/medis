@@ -331,7 +331,7 @@ class GlbAnimator:
     def add_clip(self, name: str, tracks: list[tuple[int, str, list[float], list[float]]]) -> None:
         channels, samplers = [], []
         for node_idx, path, times, values in tracks:
-            width = 3 if path == "translation" else 4
+            width = 3 if path in ("translation", "scale") else 4
             inp = self.add_accessor(times, 1)
             out = self.add_accessor(values, width)
             s_idx = len(samplers)
