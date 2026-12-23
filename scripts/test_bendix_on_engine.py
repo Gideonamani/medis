@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
+@unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
 class BendixOnEngine(unittest.TestCase):
     def test_each_bendix_lead_has_its_own_cap_socket_and_a_full_radius_route(self):
         from engines.lycoming_o320_d2j import harness_routes as HR, ports as P
