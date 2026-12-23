@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Drawn by scripts/exploded_stills.cjs: poses the GLB's nodes by the solved offsets and draws one review sheet.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eef1f4');
+scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment()).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(2, 4, 3);
+scene.add(sun);
+scene.environmentIntensity = 0.55;
+gl.toneMapping = THREE.ACESFilmicToneMapping;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+window.sheet = async (spec, scale) => {
+  const g = await loader.loadAsync('/model.glb');
+  scene.add(g.scene);
+  const node = new Map();
+  for (const i of [...spec.hide, ...Object.keys(spec.offsets).map(Number)]) node.set(i, await g.parser.getDependency('node', i));
+  for (const i of spec.hide) node.get(i).removeFromParent();
+  const parts = Object.entries(spec.offsets).map(([i, v]) => ({ o: node.get(+i), v: new THREE.Vector3(...v), rest: node.get(+i).position.clone(), stage: spec.stage[i] }));
+  const pose = (last) => {
+    for (const p of parts) p.o.position.copy(p.rest).addScaledVector(p.v, p.stage <= last ? 1 : 0);
+    scene.updateMatrixWorld(true);
+  };
+  const last = spec.stages.length - 1;
+  pose(last);
+  const frame = new THREE.Box3().setFromObject(g.scene);
+  // the corners of every part's final box: what the camera has to hold
+  const points = parts.flatMap(({ o }) => {
+    const b = new THREE.Box3().setFromObject(o);
+    return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+  });
+
+  const cols = 5, W = 1500 * scale, pad = 12 * scale, small = (W - pad * (cols + 1)) / cols;
+  const rows = Math.ceil((last + 2) / cols), bigH = 760 * scale, midH = 520 * scale, smallH = small * 0.8;
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = bigH + midH + rows * (smallH + pad) + pad * 3;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+
+  const draw = (x, y, w, h, dir, title, labels) => {
+    w = Math.round(w); h = Math.round(h);
+    gl.setSize(w, h, false);
+    const d = new THREE.Vector3(...dir).normalize(), c = frame.getCenter(new THREE.Vector3()), r = frame.getSize(new THREE.Vector3()).length();
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, r * 4);
+    if (Math.abs(d.y) > 0.9) cam.up.set(0, 0, -1);
+    cam.position.copy(c).addScaledVector(d, r * 1.5);
+    cam.lookAt(c);
+    cam.updateMatrixWorld(true);
+    const inv = cam.matrixWorld.clone().invert();
+    const seen = new THREE.Box3().setFromPoints(points.map((p) => p.clone().applyMatrix4(inv)));
+    const cx = (seen.min.x + seen.max.x) / 2, cy = (seen.min.y + seen.max.y) / 2;
+    const k = 1.08 * Math.max((seen.max.x - seen.min.x) / 2 / w, (seen.max.y - seen.min.y) / 2 / (h - 30 * scale));
+    Object.assign(cam, { left: cx - k * w, right: cx + k * w, top: cy + k * h, bottom: cy - k * h });
+    cam.updateProjectionMatrix();
+    gl.render(scene, cam);
+    ctx.drawImage(gl.domElement, x, y);
+    ctx.fillStyle = '#12303a';
+    ctx.font = `600 ${15 * scale}px sans-serif`;
+    ctx.fillText(title, x + pad, y + 22 * scale);
+    if (!labels) return;
+    ctx.font = `${12 * scale}px sans-serif`;
+    const used = [];
+    for (const l of labels) {
+      const p = new THREE.Vector3(...l.at).project(cam);
+      const px = x + (p.x + 1) / 2 * w, py = y + (1 - p.y) / 2 * h, tw = ctx.measureText(l.text).width, th = 14 * scale;
+      // nearest free spot on a widening ring round the group
+      let best = null;
+      for (let q = 1; q < 14 && !best; q++) {
+        for (let a = 0; a < 12 && !best; a++) {
+          const bx = px + Math.cos(a * Math.PI / 6) * q * 16 * scale - (Math.cos(a * Math.PI / 6) < 0 ? tw : 0), by = py + Math.sin(a * Math.PI / 6) * q * 16 * scale;
+          const box = [bx - 3, by - th, bx + tw + 3, by + 4];
+          if (box[0] > x && box[2] < x + w && box[1] > y + 26 * scale && box[3] < y + h && !used.some((u) => u[0] < box[2] && u[2] > box[0] && u[1] < box[3] && u[3] > box[1])) best = { bx, by, box };
+        }
+      }
+      if (!best) continue;
+      used.push(best.box);
+      ctx.strokeStyle = '#0b6e75';
+      ctx.lineWidth = scale;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(best.bx + (best.bx < px ? tw : 0), best.by - th / 3); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.86)';
+      ctx.fillRect(best.box[0], best.box[1], best.box[2] - best.box[0], best.box[3] - best.box[1]);
+      ctx.fillStyle = '#12303a';
+      ctx.fillText(l.text, best.bx, best.by);
+    }
+  };
+  draw(0, 0, W, bigH, [1, 0.6, 1.1], `${spec.title}: final pose`, spec.labels);
+  draw(0, bigH + pad, W / 2 - pad / 2, midH, [0, 0, 1], 'Right side (nose to the right)');
+  draw(W / 2 + pad / 2, bigH + pad, W / 2 - pad / 2, midH, [0, 1, 0], 'Top (nose to the right)');
+  for (let s = -1; s <= last; s++) {
+    pose(s);
+    const n = s + 1;
+    draw(pad + (n % cols) * (small + pad), bigH + midH + pad * 2 + Math.floor(n / cols) * (smallH + pad), small, smallH, [1, 0.6, 1.1], s < 0 ? 'Assembled' : `${n}. ${spec.stages[s]}`);
+  }
+  return out.toDataURL('image/png');
+};
+window.ready = true;
+</script>
