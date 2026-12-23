@@ -83,7 +83,8 @@
   "pending_stations": {
     "magneto_exteriors": "Drawn as the Slick 4371 and 4370 exteriors: the 4251 and 4250 are not modelled.",
     "crankcase_studs": "LW-18372 is built as the family's wide-deck case; it lacks the D2J's three Sankyo compressor bracket studs, which the model does not draw on either case.",
-    "crankshaft": "LW-17064 is drawn as the family's 13B47020 crankshaft; PC-203-9 does not say how it differs from the D2J's LW-17071."
+    "crankshaft": "LW-17064 is drawn as the family's 13B47020 crankshaft; PC-203-9 does not say how it differs from the D2J's LW-17071.",
+    "pistons": "PC-203-9 lists the 75089 8.50:1 piston for the D2G; the model fits the D2J's 14D23912 8.50:1 piston from PC-O-320-D2J."
   },
   "fit_review": {
     "model": "engines/lycoming_o320_d2j/assemblies/standalone_engine.py",
