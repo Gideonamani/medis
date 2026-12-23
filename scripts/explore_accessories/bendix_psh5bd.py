@@ -201,7 +201,7 @@ def _streams() -> tuple[Stream, ...]:
 
 def _chambers() -> tuple[Fill, ...]:
     def fill(name, color, y0, y1, radius):
-        return Fill(name, color, (100, 0, 0), (0, 1, 0), y0, y1, radius, (0, 0, 1))
+        return Fill(name, color, (100, 0, 0), (0, 1, 0), y0, y1, radius)
 
     return (fill("A impact", IMPACT, 42.3, 56.4, 33.6), fill("B venturi suction", SUCTION, 58.4, 66.4, 33.6),
             fill("D unmetered fuel", UNMETERED, 68.6, 77.6, 29.6), fill("E inlet fuel", INLET, 84.8, 93.6, 13.6))
@@ -216,8 +216,8 @@ def _story() -> Story:
         system_id="fuel_metering",
         label="How it works",
         description="Air flow sets the fuel pressure, and the fuel pressure sets the flow.",
-        # Moving and metering parts and the red cut faces stay solid; castings, covers and fasteners fade.
-        solid=(r"(_section(_\d+)?$)|^(throttle_|idle_(push_rod|needle|speed|diaphragm|spring|cutoff)|accel_(diaphragm|"
+        # See-through: moving and metering parts stay solid; castings, covers and fasteners fade.
+        solid=(r"^(throttle_|idle_(push_rod|needle|speed|diaphragm|spring|cutoff)|accel_(diaphragm|"
                r"spring)|nozzle_(diaphragm|spring)|discharge_nozzle|(air|fuel)_(diaphragm|washer)|poppet_|diaphragm_nut|"
                r"balance_spring|ico_release|main_metering_jet|enrichment_(valve|spring|seat)|fuel_strainer|"
                r"mixture_(needle|return|sleeve|control_lever)|amc_(bellows|contoured|fixed)|venturi$)"),
@@ -225,6 +225,12 @@ def _story() -> Story:
                 ("D: unmetered fuel", UNMETERED), ("C: metered fuel", METERED), ("air", AIR)),
         stages=tuple(captions),
         camera=(0.12, 0.18, 1.0),
+        # The cut through the bore axis (CAD y = 0), seen from the side the camera is on.
+        cut=("z", 0.0, True),
+        whole=(r"^(throttle_(shaft|plate|lever|stop_lever|cotter_pin)|idle_(push_rod|needle|speed|spring)|"
+               r"(accel|nozzle)_spring|discharge_nozzle|poppet_|diaphragm_nut|balance_spring|ico_release|"
+               r"main_metering_jet|enrichment_(valve|spring|seat)|fuel_strainer|mixture_|idle_cutoff|"
+               r"amc_(contoured|fixed))"),
         streams=_streams(),
         fills=_chambers(),
     )
@@ -234,8 +240,7 @@ _SHAFT = dict(point=(THROTTLE_X, 0, 0), axis=(0, 0, 1), turns=0, angles=THROTTLE
 
 
 def _part(name: str) -> str:
-    """A part and the red skin on its cut face."""
-    return rf"^{name}(_section(_\d+)?)?$"
+    return rf"^{name}$"
 
 
 # The exploded view follows the factory style of a parts figure: each subassembly comes off along one straight axis,
@@ -374,7 +379,8 @@ PSH5BD = Accessory(
     title="Bendix-Stromberg PSH-5BD pressure carburetor",
     issue=353,
     build="accessories.bendix_psh5bd.geometry:build_parts",
-    kwargs={"sectioned": True},
+    # Built whole: Preview Lab does the sectioning, so the reader can choose it.
+    kwargs={"sectioned": False},
     sources=("accessories/bendix_psh5bd/geometry.py", "accessories/bendix_psh5bd/spec.py"),
     groups=(
         (r"^(throttle_|idle_speed|idle_push_rod|carburetor_gasket)", "air", "Throttle body and linkage"),
@@ -395,15 +401,15 @@ PSH5BD = Accessory(
     ),
     slides=(
         Slide(r"^idle_push_rod$", (ROD_TRAVEL, 0, 0), _rod_keys()),
-        Slide(r"^(discharge_nozzle_needle|nozzle_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?)$",
+        Slide(r"^(discharge_nozzle_needle|nozzle_(diaphragm_plate|diaphragm_washer|spring_seat))$",
               (0, -1.5, 0), SIM["fuel"]),
-        Slide(r"^(poppet_valve|diaphragm_nut|((air|fuel)_(diaphragm_plate|washer_inner|washer_outer))(_section(_\d+)?)?)$",
+        Slide(r"^(poppet_valve|diaphragm_nut|((air|fuel)_(diaphragm_plate|washer_inner|washer_outer)))$",
               (0, 1.5, 0), SIM["fuel"]),
-        Slide(r"^accel_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?$", (0, -1.5, 0), SIM["stroke"]),
-        Slide(r"^(idle_needle|idle_(diaphragm_plate|diaphragm_washer|spring_seat)(_section(_\d+)?)?)$", (0, -1.5, 0),
+        Slide(r"^accel_(diaphragm_plate|diaphragm_washer|spring_seat)$", (0, -1.5, 0), SIM["stroke"]),
+        Slide(r"^(idle_needle|idle_(diaphragm_plate|diaphragm_washer|spring_seat))$", (0, -1.5, 0),
               _rod_keys()),
         Slide(r"^enrichment_valve$", (0, 0, -1.5), SIM["enrich"]),
-        Slide(r"^(amc_contoured_needle|amc_bellows(_section(_\d+)?)?)$", (0, -2.0, 0), SIM["altitude"]),
+        Slide(r"^(amc_contoured_needle|amc_bellows)$", (0, -2.0, 0), SIM["altitude"]),
         Slide(r"^(idle_cutoff_plunger|ico_release_lever)$", (0, 0, 2.5), SIM["cut"]),
         Slide(r"^mixture_needle$", (2.0, 0, 0), SIM["mixture_cut"]),
     ),
@@ -429,14 +435,14 @@ PSH5BD = Accessory(
     explode_s=10.0,
     explode_note=("Each subassembly comes off along its own axis, parts in assembly order: intake and venturi from the "
                   "inlet, the three diaphragm units from one side, the regulator from the other, linkage downward."),
-    scope="Bendix-Stromberg PSH-5BD pressure carburetor, sectioned. Reconstructed teaching geometry.",
+    scope="Bendix-Stromberg PSH-5BD pressure carburetor. Reconstructed teaching geometry.",
     registry={
         "name": "Bendix-Stromberg PSH-5BD Carburetor",
         "designation": "Bendix PSH-5BD · pressure injection, horizontal",
         "evidenceTier": "reconstructed",
-        "summary": ("Sectioned Bendix-Stromberg PSH-5BD pressure carburetor: throttle and venturi, discharge nozzle, "
+        "summary": ("Bendix-Stromberg PSH-5BD pressure carburetor: throttle and venturi, discharge nozzle, "
                     "fuel regulator, accelerating pump, idle unit, power enrichment, automatic and manual mixture "
-                    "control, shown working and taken apart."),
+                    "control, shown working in section and taken apart."),
         "engineeringScope": "Teaching reconstruction from the research dossier; internal layout is schematic.",
         "sourcePath": "accessories/bendix_psh5bd/",
         "productionTarget": "4212PistonEngine / bendix-psh5bd-carburetor",
@@ -455,8 +461,7 @@ def _installed_story(story: Story) -> Story:
     return dataclasses.replace(
         story,
         streams=tuple(dataclasses.replace(s, points=tuple(map(_roll, s.points))) for s in story.streams),
-        fills=tuple(dataclasses.replace(f, center=_roll(f.center), axis=_roll(f.axis),
-                                        open_toward=_roll(f.open_toward)) for f in story.fills),
+        fills=tuple(dataclasses.replace(f, center=_roll(f.center), axis=_roll(f.axis)) for f in story.fills),
     )
 
 
@@ -472,20 +477,4 @@ def _installed(a: Accessory) -> Accessory:
     )
 
 
-# The same carburetor with every casting whole: the parts view. It shares every motion, so the two cannot drift apart.
-PSH5BD_PARTS = dataclasses.replace(
-    PSH5BD,
-    model_id="bendix-psh5bd-carburetor-parts",
-    title="Bendix-Stromberg PSH-5BD carburetor, parts",
-    kwargs={"sectioned": False},
-    # The lesson needs the cut castings; the parts card turns its mechanism without it.
-    story=None,
-    scope="Bendix-Stromberg PSH-5BD pressure carburetor, whole parts. Reconstructed teaching geometry.",
-    registry={**PSH5BD.registry,
-              "name": "Bendix-Stromberg PSH-5BD Parts",
-              "summary": ("Every part of the reconstructed Bendix-Stromberg PSH-5BD pressure carburetor, uncut, taken "
-                          "apart along the assembly axes like a parts figure."),
-              "defaultView": {"azimuthDeg": 20, "elevationDeg": 25, "distanceScale": 2.6}},
-)
-
-ACCESSORIES = (_installed(PSH5BD), _installed(PSH5BD_PARTS))
+ACCESSORIES = (_installed(PSH5BD),)

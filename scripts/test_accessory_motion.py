@@ -1,5 +1,6 @@
 """The keyed swing of a Spin (a throttle that opens and closes). Standard library only."""
 
+import re
 import math
 import sys
 import unittest
@@ -40,9 +41,13 @@ class Lessons(unittest.TestCase):
                     self.assertTrue(all(0 <= rate <= 1 for _, rate in stream.rate), stream.name)
                     self.assertTrue(all(a != b for a, b in zip(stream.points, stream.points[1:])), stream.name)
 
-    def test_cut_carburetor_has_a_lesson_and_parts_card_does_not(self):
-        self.assertEqual(len(ACCESSORIES["bendix-psh5bd-carburetor"].story.stages), 9)
-        self.assertIsNone(ACCESSORIES["bendix-psh5bd-carburetor-parts"].story)
+    def test_carburetor_is_built_whole_and_opens_its_lesson_in_section(self):
+        carburetor = ACCESSORIES["bendix-psh5bd-carburetor"]
+        self.assertEqual(len(carburetor.story.stages), 9)
+        self.assertEqual(carburetor.kwargs, {"sectioned": False})
+        self.assertEqual(carburetor.story.cut, ("z", 0.0, True))
+        whole = re.compile(carburetor.story.whole)
+        self.assertTrue(whole.search("throttle_plate") and not whole.search("throttle_body"))
 
 
 if __name__ == "__main__":

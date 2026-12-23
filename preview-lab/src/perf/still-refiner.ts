@@ -96,9 +96,9 @@ export class StillRefiner {
     this.renderer = renderer;
     this.samples = samples;
     renderer.getDrawingBufferSize(this.size);
-    const opts = { type: THREE.HalfFloatType, depthBuffer: true, samples: 0 };
+    const opts = { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true, samples: 0 };
     this.sampleTarget = new THREE.WebGLRenderTarget(this.size.x, this.size.y, opts);
-    this.accumTarget = new THREE.WebGLRenderTarget(this.size.x, this.size.y, { ...opts, depthBuffer: false });
+    this.accumTarget = new THREE.WebGLRenderTarget(this.size.x, this.size.y, { ...opts, depthBuffer: false, stencilBuffer: false });
 
     this.blendMaterial = new THREE.ShaderMaterial({
       uniforms: { tDiffuse: { value: null }, weight: { value: 1 } },

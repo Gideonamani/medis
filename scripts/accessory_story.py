@@ -71,31 +71,29 @@ def _keyed(keys, x: float) -> float:
 
 
 def _fill_triangles(fill):
-    """A closed half cylinder, its flat face on the cut."""
+    """A closed cylinder."""
     def unit(v):
         length = math.hypot(*v)
         return tuple(c / length for c in v)
 
-    axis, open_toward = unit(fill.axis), unit(fill.open_toward)
-    side = unit((axis[1] * open_toward[2] - axis[2] * open_toward[1],
-                 axis[2] * open_toward[0] - axis[0] * open_toward[2],
-                 axis[0] * open_toward[1] - axis[1] * open_toward[0]))
+    axis = unit(fill.axis)
+    helper = (0.0, 0.0, 1.0) if abs(axis[2]) < 0.9 else (1.0, 0.0, 0.0)
+    side = unit((axis[1] * helper[2] - axis[2] * helper[1], axis[2] * helper[0] - axis[0] * helper[2],
+                 axis[0] * helper[1] - axis[1] * helper[0]))
+    other = (axis[1] * side[2] - axis[2] * side[1], axis[2] * side[0] - axis[0] * side[2],
+             axis[0] * side[1] - axis[1] * side[0])
 
-    def at(t, a):
-        return _gltf(tuple(c + axis[i] * t + fill.radius * (side[i] * math.cos(a) - open_toward[i] * math.sin(a))
-                           - open_toward[i] * 0.6 for i, c in enumerate(fill.center)))
+    def at(t, a, radius=fill.radius):
+        return _gltf(tuple(c + axis[i] * t + radius * (side[i] * math.cos(a) + other[i] * math.sin(a))
+                           for i, c in enumerate(fill.center)))
 
-    out, steps = [], 24
-    arc = [math.pi * i / steps for i in range(steps + 1)]
-    for a, b in itertools.pairwise(arc):
+    out, steps = [], 48
+    for n in range(steps):
+        a, b = math.tau * n / steps, math.tau * (n + 1) / steps
         out += [at(fill.start, a), at(fill.end, a), at(fill.end, b), at(fill.start, a), at(fill.end, b),
                 at(fill.start, b)]
         for t in (fill.start, fill.end):
-            hub = _gltf(tuple(c + axis[i] * t - open_toward[i] * 0.6 for i, c in enumerate(fill.center)))
-            out += [hub, at(t, a), at(t, b)]
-    first, last = arc[0], arc[-1]
-    out += [at(fill.start, first), at(fill.end, first), at(fill.end, last),
-            at(fill.start, first), at(fill.end, last), at(fill.start, last)]
+            out += [at(t, 0.0, 0.0), at(t, a), at(t, b)]
     return out
 
 
@@ -173,4 +171,8 @@ def story_contract(story, model) -> None:
     motion["stages"], motion["systemId"] = stages, story.system_id
     return {"id": "operation", "systemId": story.system_id, "motionId": CLIP, "label": story.label,
             "description": story.description, "componentIds": solid,
-            "contextGhostIds": [n for n in names if n not in set(solid)], "fluidColors": dict(story.colors)}
+            "contextGhostIds": [n for n in names if n not in set(solid)], "fluidColors": dict(story.colors),
+            "view": {"vizMode": "xray",
+                     "section": {"axis": story.cut[0], "at": story.cut[1] / 1000.0,
+                                 "inverted": story.cut[2]},
+                     "wholeIds": [n for n in names if re.search(story.whole, n)]}}

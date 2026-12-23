@@ -22,7 +22,7 @@ on:
         description: 'Which model to bake: "behind" bakes only the models main has moved past'
         type: choice
         options: [behind, all, lycoming-o320-d2j, lycoming-o320-e2d, lycoming-o320-d2g, lycoming-o320-e2h, c172p-o320-d2j-installation, lycoming-io320-b1a, pa30-io320-b1a-left, airborne-211cc,
-                  bendix-psh5bd-carburetor, bendix-psh5bd-carburetor-parts, bendix-s20-magneto, slick-4373-magneto, champion-ch48111-1-oil-filter, champion-ch48110-1-oil-filter, electro-mz-6222-starter, plane-power-10-1051-alternator]
+                  bendix-psh5bd-carburetor, bendix-s20-magneto, slick-4373-magneto, champion-ch48111-1-oil-filter, champion-ch48110-1-oil-filter, electro-mz-6222-starter, plane-power-10-1051-alternator]
         default: behind
 
 permissions:

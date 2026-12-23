@@ -44,6 +44,14 @@ export interface StudyContract {
     systemId?: string;
     revealGhostIds?: string[];
     fluidColors?: Record<string, string>;
+    contextGhostIds?: string[];
+    /** The view the motion opens in: see-through covers and a teaching cut the reader can change. */
+    view?: {
+      vizMode?: 'solid' | 'xray';
+      /** `at` is the plane's coordinate along the axis, in the model's glTF units. */
+      section: { axis: 'x' | 'y' | 'z'; at: number; inverted?: boolean };
+      wholeIds?: string[];
+    };
     description?: string;
   }[];
 }

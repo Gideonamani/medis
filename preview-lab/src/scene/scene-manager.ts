@@ -21,6 +21,7 @@ import { easeInOut, orbitBetween } from './camera-glide.ts';
 import { sharedFramingScale } from './shared-framing.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
 import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
+import { capQuad, cullCaps } from './section-caps.ts';
 import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
@@ -107,6 +108,7 @@ export class SceneManager {
   private isPlayingAnimation = false;
   private isReversedAnimation = false;
 
+  private readonly cap = capQuad();
   private sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
   private sectionState: SectionPlaneState = { axis: 'none', position: 0, inverted: false };
   private gridHelper: THREE.GridHelper | null = null;
@@ -162,7 +164,10 @@ export class SceneManager {
     this.scene = new THREE.Scene();
     this.scene.background = themeColor('surface-base', 0x082028);
     // Runs for every render (frames, refinement, screenshots), after matrices are updated.
-    this.scene.onBeforeRender = () => this.batcher?.sync();
+    this.scene.onBeforeRender = () => {
+      this.batcher?.sync();
+      if (this.cap.visible) cullCaps(this.sectionPlane);
+    };
     // Batched source meshes sit on their own layer and must still be tappable.
     this.raycaster.layers.enable(BATCH_SOURCE_LAYER);
 
@@ -180,6 +185,7 @@ export class SceneManager {
       alpha: false,
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
+      stencil: true, // filled section faces
       ...(this.flags.prec ? { precision: this.flags.prec } : {}),
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.flags.dpr ?? this.qualityInfo.maxDpr));
@@ -188,6 +194,7 @@ export class SceneManager {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
     this.renderer.localClippingEnabled = true;
+    this.scene.add(this.cap);
     // Asking for each new shader's log makes the driver finish it there and then. Add
     // `?shaderlog=1` to the address to turn it back on when a shader fails to build.
     this.renderer.debug.checkShaderErrors = this.flags.shaderlog;
@@ -755,9 +762,18 @@ export class SceneManager {
     return nearest;
   }
 
+  /** The section slider's value, -1 to 1, that puts the plane at this coordinate. */
+  sectionPositionAt(axis: 'x' | 'y' | 'z', at: number): number {
+    const min = this.modelBounds.min[axis];
+    const span = this.modelBounds.max[axis] - min;
+    return span > 0 ? THREE.MathUtils.clamp((2 * (at - min)) / span - 1, -1, 1) : 0;
+  }
+
   updateSectionPlane(next: SectionPlaneState): THREE.Plane[] {
     this.sectionState = { ...next };
     if (next.axis === 'none' || this.modelBounds.isEmpty()) {
+      this.cap.visible = false;
+      this.clipMotionHelpers([]);
       this.requestRender();
       return [];
     }
@@ -776,9 +792,29 @@ export class SceneManager {
 
     const pointOnPlane = this.modelCenter.clone();
     pointOnPlane[next.axis] = coord;
+    // A hair off the asked place: a face lying exactly on the plane, such as a parting face at mid-model,
+    // would speckle.
+    pointOnPlane.addScaledVector(normal, this.modelRadius * 2e-4);
     this.sectionPlane.setFromNormalAndCoplanarPoint(normal, pointOnPlane);
+    this.cap.position.copy(pointOnPlane);
+    this.cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+    this.cap.scale.setScalar(this.modelRadius * 2.5);
+    this.cap.visible = true;
+    this.clipMotionHelpers([this.sectionPlane]);
     this.requestRender();
     return [this.sectionPlane];
+  }
+
+  /** Chamber colours and flows are cut with the model they sit in. */
+  private clipMotionHelpers(planes: THREE.Plane[]): void {
+    this.modelRoot?.traverse((node) => {
+      if (typeof node.userData?.motion_helper !== 'string' || !(node instanceof THREE.Mesh)) return;
+      for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+        const changed = (material.clippingPlanes?.length ?? 0) !== planes.length;
+        material.clippingPlanes = planes.length ? planes : null;
+        if (changed) material.needsUpdate = true;
+      }
+    });
   }
 
   /** Upgrade UV-mapped motion_helper flow ribbons with subtle luminous directional streaks synced to uFlowTime. */

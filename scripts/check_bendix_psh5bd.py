@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PSH-5BD checks: the generic accessory checks, for the sectioned and whole-part models, and the key dimensions against spec.py.
+"""PSH-5BD checks: the generic accessory checks and the key dimensions against spec.py.
 
     python scripts/check_bendix_psh5bd.py [report.json]
 """
@@ -24,15 +24,12 @@ MIRRORED = (("THROTTLE_X", "throttle_x"), ("TRAVEL_DEG", "throttle_travel_deg"),
 def main() -> int:
     result = check("bendix-psh5bd-carburetor")
     errors = result["errors"]
-    whole = check("bendix-psh5bd-carburetor-parts")                    # static, operating and explode path, uncut
-    errors += [f"parts model: {e}" for e in whole["errors"]]
 
     definition = runpy.run_path(str(ROOT / "scripts" / "explore_accessories" / "bendix_psh5bd.py"))
     errors += [f"definition {name} = {definition[name]}, spec.py has {dim(key)}"
                for name, key in MIRRORED if abs(definition[name] - dim(key)) > 1e-9]
 
     exterior = G.build_parts(sectioned=False)
-    result["whole_parts"], result["whole_explode_samples"] = whole["parts"], whole["explode_samples"]
     body = next(s for n, s, _ in exterior if n == "throttle_body")
     radii = [f.radius for f in body.faces().filter_by(bd.GeomType.CYLINDER)]
     for label, radius in (("bore", dim("bore") / 2), ("bolt hole", dim("bolt_hole") / 2)):
