@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from accessory_motion import DISCLAIMER, Accessory, Move, Slide, Spin, Vec, path  # noqa: E402,F401  (shared)
+from accessory_motion import DISCLAIMER, Accessory, Move, Slide, Spin, Swing, Vec, path  # noqa: E402,F401  (shared)
 
 DEFINITIONS = ROOT / "scripts" / "explore_accessories"
 
@@ -130,23 +130,31 @@ def rotate(q, p: Vec) -> Vec:
     return (p[0] + 2 * (w * cx + ccx), p[1] + 2 * (w * cy + ccy), p[2] + 2 * (w * cz + ccz))
 
 
+def swing_angles(swing: Swing, samples: int) -> list[float]:
+    """Angle (radians) at each of samples + 1 evenly spaced cycle fractions."""
+    return [math.radians(keyed(swing.keys, i / samples)) for i in range(samples + 1)]
+
+
 def operating_tracks(accessory: Accessory, names: dict[str, int], samples: int = 240):
     """glTF tracks (node, path, times, values, interpolation) for the operating clip."""
     times = [accessory.cycle_s * i / samples for i in range(samples + 1)]
     for name, node in names.items():
         spin = _first(accessory.spins, name)
+        swing = _first(accessory.swings, name) if spin is None else None
         slide = _first(accessory.slides, name)
-        if spin is None and slide is None:
+        if spin is None and swing is None and slide is None:
             continue
         offsets = [(0.0, 0.0, 0.0)] * len(times)
         if slide is not None:
             d = to_gltf(slide.vector)
             offsets = [tuple(c * keyed(slide.keys, i / samples) for c in d) for i in range(samples + 1)]
-        if spin is None:
+        rot_rule = spin if spin is not None else swing
+        if rot_rule is None:
             yield node, "translation", times, offsets, "LINEAR"
             continue
-        axis, centre = to_gltf(spin.axis), to_gltf(spin.point)
-        rotations = [quaternion(axis, a) for a in spin_angles(spin, samples)]
+        axis, centre = to_gltf(rot_rule.axis), to_gltf(rot_rule.point)
+        angles = spin_angles(spin, samples) if spin is not None else swing_angles(swing, samples)
+        rotations = [quaternion(axis, a) for a in angles]
         translations = []
         for q, off in zip(rotations, offsets):
             r = rotate(q, centre)

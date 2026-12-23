@@ -25,6 +25,16 @@ class Spin:
 
 
 @dataclass(frozen=True)
+class Swing:
+    """Parts matching `pattern` pivot about the axis through `point` (CAD mm) along `axis`.
+    `keys` gives (cycle fraction, angle in degrees) keyframes, linearly interpolated."""
+    pattern: str
+    point: Vec
+    axis: Vec
+    keys: tuple[tuple[float, float], ...]
+
+
+@dataclass(frozen=True)
 class Slide:
     """Parts matching `pattern` move by `vector` (CAD mm) times the keyframed share."""
     pattern: str
@@ -67,6 +77,7 @@ class Accessory:
     sources: tuple[str, ...] = ()  # the geometry files, for preview freshness
     groups: tuple[tuple[str, str, str], ...] = ()  # (pattern, group id, label); first match wins
     spins: tuple[Spin, ...] = ()
+    swings: tuple[Swing, ...] = ()
     slides: tuple[Slide, ...] = ()
     cycle_s: float = 4.0
     operating_note: str = ""

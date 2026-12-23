@@ -53,7 +53,7 @@ class Accessories(unittest.TestCase):
 
     def test_patterns_compile(self):
         for accessory in ba.ACCESSORIES.values():
-            for rule in (*accessory.spins, *accessory.slides):
+            for rule in (*accessory.spins, *accessory.swings, *accessory.slides):
                 re.compile(rule.pattern)
             for pattern, _, _ in accessory.groups:
                 re.compile(pattern)
@@ -71,6 +71,20 @@ class Motion(unittest.TestCase):
         accessory = ba.Accessory("t", "t", 0, "m:f", spins=(ba.Spin("^gear$", (27, 0, 0), (0, 0, 1), 1),))
         tracks = {path: values for _, path, _, values, _ in ba.operating_tracks(accessory, {"gear": 0}, 8)}
         centre = ba.to_gltf((27, 0, 0))
+        for q, t in zip(tracks["rotation"], tracks["translation"]):
+            moved = tuple(a + b for a, b in zip(ba.rotate(q, centre), t))
+            for a, b in zip(moved, centre):
+                self.assertAlmostEqual(a, b, places=9)
+
+    def test_swing_returns_to_zero_and_keeps_pivot_fixed(self):
+        swing = ba.Swing("^butterfly$", (50, 0, 0), (0, 1, 0), ((0.0, 0.0), (0.5, -74.0), (1.0, 0.0)))
+        angles = ba.swing_angles(swing, 8)
+        self.assertAlmostEqual(angles[0], 0.0)
+        self.assertAlmostEqual(angles[4], math.radians(-74.0), places=9)
+        self.assertAlmostEqual(angles[-1], 0.0)
+        accessory = ba.Accessory("t", "t", 0, "m:f", swings=(swing,))
+        tracks = {path: values for _, path, _, values, _ in ba.operating_tracks(accessory, {"butterfly": 0}, 8)}
+        centre = ba.to_gltf((50, 0, 0))
         for q, t in zip(tracks["rotation"], tracks["translation"]):
             moved = tuple(a + b for a, b in zip(ba.rotate(q, centre), t))
             for a, b in zip(moved, centre):
