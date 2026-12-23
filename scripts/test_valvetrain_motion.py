@@ -52,6 +52,22 @@ class ValveTrainMotionTest(unittest.TestCase):
             lifts = [VM.valve_lift(idx, x * 0.5) for x in range(17)]
             self.assertEqual(lifts, sorted(lifts), f"{side} valve lift must grow with tappet lift")
 
+    def test_springs_shorten_by_the_valve_opening(self):
+        span = VM.LAYOUT.valve_tip - 5.0 - VM.CA.SPRING_SEAT_Z
+        for cyl in (1, 2, 3, 4):
+            for side in VM.SIDES:
+                axis = VM.spring_axis(cyl)
+                closed_lengths = []
+                for crank in CRANKS:
+                    pose = VM.valve_pose(cyl, side, crank)
+                    scale = VM.spring_scale(cyl, side, crank)
+                    top = [s + a * span * scale for s, a in zip(VM.spring_seat(cyl, side), axis)]
+                    retainer = pose.valve.point(tuple(s + a * span for s, a in zip(VM.spring_seat(cyl, side), axis)))
+                    self.assertLess(math.dist(top, retainer), 1e-9)
+                    closed_lengths.append(scale)
+                self.assertAlmostEqual(max(closed_lengths), 1.0)
+                self.assertLess(min(closed_lengths), 0.8)
+
     def test_pushrod_keeps_its_length(self):
         for side in VM.SIDES:
             length0 = None
@@ -83,7 +99,9 @@ class ValveTrainMotionTest(unittest.TestCase):
         self.assertEqual(VM.classify("Cylinder_4__rocker_arm_bushing_1"), ("rocker", 4, "intake"))
         self.assertEqual(VM.classify("Cylinder_1__exhaust_rotator_cap"), ("valve", 1, "exhaust"))
         self.assertEqual(VM.classify("Cylinder_1__intake_upper_retainer"), ("valve", 1, "intake"))
-        self.assertIsNone(VM.classify("Cylinder_1__intake_outer_spring"))
+        self.assertEqual(VM.classify("Cylinder_1__intake_outer_spring"), ("spring", 1, "intake"))
+        self.assertEqual(VM.classify("Cylinder_4__exhaust_inner_spring"), ("spring", 4, "exhaust"))
+        self.assertIsNone(VM.classify("Cylinder_1__intake_lower_spring_seat"))
         self.assertIsNone(VM.classify("Cylinder_1__rocker_shaft_LW-13790"))
         self.assertTrue(VM.node_center_needed("Valvetrain__tappet_body_72877_3"))
         with self.assertRaises(ValueError):

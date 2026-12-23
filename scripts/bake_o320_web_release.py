@@ -400,6 +400,54 @@ def _recenter_node_mesh_to_pivot(
     return pivot
 
 
+def _prepare_spring(doc: dict, binary: bytearray, node_idx: int, cyl: int, side: str) -> int:
+    """Set a valve spring up to be compressed by a node scale; returns the scale component along the valve axis.
+
+    The node's origin moves to the lower spring seat, so scaling it shortens the coils toward the seat, and the
+    node takes the length it has at the rest angle. Call while node transforms are still in the engine frame.
+    """
+    node = doc["nodes"][node_idx]
+    if sum(n.get("mesh") == node["mesh"] for n in doc["nodes"]) > 1:
+        # The exporter may instance one spring mesh on several valves; recentring moves vertices, so copy it.
+        mesh = json.loads(json.dumps(doc["meshes"][node["mesh"]]))
+        for prim in mesh["primitives"]:
+            acc = dict(doc["accessors"][prim["attributes"]["POSITION"]])
+            view = dict(doc["bufferViews"][acc["bufferView"]])
+            stride = view.get("byteStride", 12)
+            start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            data = b"".join(bytes(binary[start + k * stride:start + k * stride + 12]) for k in range(acc["count"]))
+            binary.extend(b"\0" * (-len(binary) % 4))
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data),
+                                       "target": 34962})
+            binary.extend(data)
+            acc.update(bufferView=len(doc["bufferViews"]) - 1, byteOffset=0)
+            doc["accessors"].append(acc)
+            prim["attributes"]["POSITION"] = len(doc["accessors"]) - 1
+        doc["meshes"].append(mesh)
+        node["mesh"] = len(doc["meshes"]) - 1
+    _recenter_node_mesh_to_pivot(doc, binary, node_idx, tuple(v / 1000.0 for v in VM.spring_seat(cyl, side)))
+    local = _qrot(_qinv(tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))), VM.spring_axis(cyl))
+    axis = max(range(3), key=lambda i: abs(local[i]))
+    if abs(local[axis]) < 0.999:
+        raise ValueError(f"{node['name']}: the valve axis is not an axis of the spring mesh ({local})")
+    scale = list(node.get("scale", [1.0, 1.0, 1.0]))
+    scale[axis] *= VM.spring_scale(cyl, side, REST_CRANK_DEG)
+    node["scale"] = scale
+    return axis
+
+
+def _spring_scales(doc: dict, node_idx: int, axis: int, cyl: int, side: str, crank_degs) -> list[float]:
+    """Flat scale keyframes of a prepared spring at each crank angle."""
+    rest = doc["nodes"][node_idx]["scale"]
+    closed = rest[axis] / VM.spring_scale(cyl, side, REST_CRANK_DEG)
+    values: list[float] = []
+    for cd in crank_degs:
+        key = list(rest)
+        key[axis] = closed * VM.spring_scale(cyl, side, cd)
+        values.extend(key)
+    return values
+
+
 def _crankpin_and_rod_state(cyl_no: int, crank_deg: float) -> tuple[float, float, float, float]:
     """Return (pin_y_m, pin_z_m, wrist_y_m, rod_angle_deg) matching piston_rod.py exactly."""
     st = I_B1A.CYLINDERS[cyl_no]
@@ -562,6 +610,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
     # model and the exploded clip start from a consistent valve train, and keep the CAD pose: every
     # operating keyframe is a rigid motion from it (scripts/valvetrain_motion.py).
     valve_chain: dict[int, tuple[tuple[str, int, str], tuple[float, float, float], tuple[float, float, float, float]]] = {}
+    spring_chain: dict[int, tuple[tuple[str, int, str], int]] = {}
     for old_idx, node in enumerate(nodes):
         if "mesh" not in node:
             continue
@@ -571,6 +620,9 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
             center_mm = tuple(500.0 * (lo[i] + hi[i]) for i in range(3))
         role = VM.classify(node["name"], center_mm)
         if role is None:
+            continue
+        if role[0] == "spring":
+            spring_chain[old_idx] = (role, _prepare_spring(doc, binary, old_idx, *role[1:]))
             continue
         t_cad = tuple(node.get("translation", [0.0, 0.0, 0.0]))
         r_cad = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
@@ -644,6 +696,12 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
             op_tracks.append((new_idx, "rotation", op_times, rots))
             if any(abs(v) > 1e-7 for v in t0):
                 op_tracks.append((new_idx, "translation", op_times, trans))
+            continue
+
+        if old_idx in spring_chain:
+            (_, cyl, side), axis = spring_chain[old_idx]
+            op_tracks.append((new_idx, "scale", op_times,
+                              _spring_scales(doc, old_idx, axis, cyl, side, crank_degs)))
             continue
 
         # Valve trains: tappets, pushrods, rockers and valves, driven by the cam lobes.

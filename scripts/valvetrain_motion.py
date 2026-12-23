@@ -14,6 +14,8 @@ One chain, driven by the modelled cam lobes, for every cylinder and both valves:
 * Rocker: turns about the rocker shaft by the angle that keeps the pushrod at that length.
 * Valve (with its retainer, keepers and rotator cap): moves along its axis until the tilted rocker toe just
   touches its tip (or the exhaust rotator cap).
+* Valve springs: compressed between the fixed lower seat and the moving retainer, as a scale along the valve axis
+  about the seat (`spring_scale`).
 
 The CAD poses these move from (`standalone_engine.standalone_groups`, crank 30 deg):
   - camshaft and tappets are built at the crank angle (tappet lift at 30 deg already in the solid),
@@ -332,6 +334,26 @@ TAPPET_PART = re.compile(
 _CYL_PART = re.compile(r"^cylinder_(\d)__(.+)$")
 
 
+def spring_seat(cyl: int, side: str) -> Vec:
+    """Where the springs of a valve stand on their lower seat, on the valve axis (engine mm)."""
+    return _to_world(I.CYLINDERS[cyl], (_local_valve(SIDES.index(side)).x, CA.VALVE_Y, CA.SPRING_SEAT_Z))
+
+
+def spring_axis(cyl: int) -> Vec:
+    """Unit vector from the spring seat toward the retainer (engine frame)."""
+    return _dir_to_world(I.CYLINDERS[cyl], (0.0, 0.0, 1.0))
+
+
+def spring_scale(cyl: int, side: str, crank_deg: float) -> float:
+    """Length of the springs at a crank angle over their length with the valve closed.
+
+    The retainer sits 5 mm under the valve tip (`cylinder_assembly._valve_hardware`) and moves with the valve, so
+    the span from the lower seat to it shortens by exactly the valve opening.
+    """
+    span = LAYOUT.valve_tip - 5.0 - CA.SPRING_SEAT_Z
+    return 1.0 - valve_pose(cyl, side, float(crank_deg)).valve_lift / span
+
+
 def _side_of_valve_part(rest: str) -> str | None:
     for side in SIDES:
         if rest.startswith(f"{side}_") and any(k in rest for k in ("valve_", "upper_retainer", "keeper_", "rotator_cap")):
@@ -342,7 +364,8 @@ def _side_of_valve_part(rest: str) -> str | None:
 def classify(raw_name: str, center_mm: Vec | None = None) -> tuple[str, int, str] | None:
     """(role, cylinder, side) of a valve-train node that moves with its valve, else None.
 
-    Roles: "tappet", "pushrod", "rocker" (the arm and its bushing) and "valve" (valve, retainer, keepers, rotator cap).
+    Roles: "tappet", "pushrod", "rocker" (the arm and its bushing) and "valve" (valve, retainer, keepers, rotator cap),
+    and "spring" (the inner and outer coils, which shorten rather than move: not one of the rigid `ROLES`).
     Tappet parts carry no cylinder in their name, so their centre (engine mm) picks the nearest tappet guide.
     """
     low = raw_name.lower()
@@ -368,6 +391,9 @@ def classify(raw_name: str, center_mm: Vec | None = None) -> tuple[str, int, str
         tail = rest[len(prefix):]
         if rest.startswith(prefix) and tail in ("1", "2"):
             return role, cyl, SIDES[int(tail) - 1]
+    for side in SIDES:
+        if rest in (f"{side}_inner_spring", f"{side}_outer_spring"):
+            return "spring", cyl, side
     side = _side_of_valve_part(rest)
     if side:
         return "valve", cyl, side

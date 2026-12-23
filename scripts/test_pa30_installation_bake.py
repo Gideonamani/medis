@@ -66,6 +66,10 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             ("Firewall__23610-00_Nacelle_Firewall_Plate", "firewall", (-0.84, 0.0, 0.0)),
             ("Crankcase__Crankcase_Left_Half", "crankcase", (-0.25, 0.10, 0.0)),
             ("Cylinder_1__nitrided_barrel", "cylinder-1", (-0.18, -0.24, 0.0)),
+            ("PistonRod_Cyl1__conrod_forging_78030", "cylinder-1", (-0.18, -0.10, 0.0)),
+            ("PistonRod_Cyl1__piston_ring_1_74241", "cylinder-1", (-0.18, -0.24, 0.05)),
+            ("PistonRod_Cyl1__piston_wrist_pin", "cylinder-1", (-0.18, -0.22, 0.0)),
+            ("Cylinder_1__intake_outer_spring", "cylinder-1", (-0.18, -0.35, 0.05)),
         ]
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -94,6 +98,18 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             layers: dict[str, int] = {}
             part_names = baker.bake_animations(src, unopt, teardown_layers=layers, require_valvetrain=False, plan=plan)
             self.assertEqual(len(part_names), len(parts))
+
+            # Rings and wrist pin ride in the piston: they slide with it, and only the rod swings.
+            baked = baker.d2j._load_glb(unopt)[0]
+            operating = baked["animations"][0]
+            paths: dict[str, set[str]] = {}
+            for channel in operating["channels"]:
+                name = baked["nodes"][channel["target"]["node"]]["name"]
+                paths.setdefault(name, set()).add(channel["target"]["path"])
+            self.assertEqual(paths["PistonRod_Cyl1__conrod_forging_78030"], {"rotation", "translation"})
+            self.assertEqual(paths["PistonRod_Cyl1__piston_ring_1_74241"], {"translation"})
+            self.assertEqual(paths["PistonRod_Cyl1__piston_wrist_pin"], {"translation"})
+            self.assertEqual(paths["Cylinder 1 · intake_outer_spring"], {"scale"})
 
             contract = baker.build_contract(part_names, unopt, teardown_layers=layers, plan=plan)
             cpath = out / "pa30-contract.json"
