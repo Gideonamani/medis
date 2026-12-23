@@ -75,7 +75,7 @@ try {
   // The camera follows the measured size of the powerplant as it comes apart, a little ahead of the parts.
   const T = story.exploded_duration_s;
   const context = new Set(story.hidden || []);
-  function sphereAt(t) {
+  function boxAt(t) {
     actions.exploded.reset().play();
     actions.exploded.time = Math.min(t, T - 1e-4);
     mixer.update(0);
@@ -86,24 +86,28 @@ try {
       if (!o.userData?.motion_helper && !context.has(id)) box.expandByObject(o);
     }
     actions.exploded.stop();
-    return box.getBoundingSphere(new THREE.Sphere());
+    return box;
   }
   const SAMPLES = 40;
-  const spheres = Array.from({ length: SAMPLES + 1 }, (_, k) => sphereAt((k / SAMPLES) * T));
-  function frameAt(s) {
-    const x = Math.min(Math.max(s / T, 0), 1) * SAMPLES, k = Math.min(Math.floor(x), SAMPLES - 1);
-    const at = (i) => spheres[Math.min(i, SAMPLES)];
-    const mix = (a, b, u) => ({ center: a.center.clone().lerp(b.center, u), radius: THREE.MathUtils.lerp(a.radius, b.radius, u) });
-    const now = mix(at(k), at(k + 1), x - k);
-    const soon = mix(at(k + 1), at(k + 2), x - k);
-    return { center: now.center, radius: Math.max(now.radius, soon.radius) };
-  }
+  const boxes = Array.from({ length: SAMPLES + 1 }, (_, k) => boxAt((k / SAMPLES) * T));
   function camAt(s) {
-    const f = frameAt(s);
+    const x = Math.min(Math.max(s / T, 0), 1) * SAMPLES, k = Math.min(Math.floor(x), SAMPLES - 1);
+    const mix = (n) => {
+      const a = boxes[Math.min(n, SAMPLES)], b = boxes[Math.min(n + 1, SAMPLES)];
+      return new THREE.Box3(a.min.clone().lerp(b.min, x - k), a.max.clone().lerp(b.max, x - k));
+    };
+    const box = mix(k).union(mix(k + 1));
     const az = THREE.MathUtils.degToRad(40 + 15 * (s / T)), el = THREE.MathUtils.degToRad(20);
-    const target = f.center;
-    const d = (0.82 * f.radius) / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.copy(target).addScaledVector(e2g(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el)), d);
+    const back = e2g(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el));
+    const right = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(right);
+    // Nearest distance at which every corner of the box is inside the picture, clear of the captions.
+    const target = box.getCenter(new THREE.Vector3()), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let d = 0;
+    for (let n = 0; n < 8; n++) {
+      const c = new THREE.Vector3(n & 1 ? box.max.x : box.min.x, n & 2 ? box.max.y : box.min.y, n & 4 ? box.max.z : box.min.z).sub(target);
+      d = Math.max(d, c.dot(back) + Math.max(Math.abs(c.dot(up)) / (tan * 0.98), Math.abs(c.dot(right)) / (tan * camera.aspect * 0.98)));
+    }
+    camera.position.copy(target).addScaledVector(back, d);
     camera.lookAt(target);
   }
 
