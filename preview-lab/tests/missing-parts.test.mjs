@@ -176,6 +176,26 @@ test('a finger is lifted clear of the part it carries', t => {
   assert.equal(round.score, 1);
 });
 
+test('a sideways swipe scrolls the tray, and leaving the tray picks the part up', t => {
+  const { play, event, button, pose, initial, held, round } = dragSetup(t);
+  const tray = { scrollLeft: 0, scrollWidth: 500, clientWidth: 300,
+    getBoundingClientRect: () => ({ left: 0, right: 300, top: 100, bottom: 200 }) };
+  play.panel.querySelector = selector => selector === '.missing-parts' ? tray : null;
+  const touch = { ...event, pointerType: 'touch', clientX: 150, clientY: 150 };
+  play.drag(touch, button);
+  button.onpointermove({ ...touch, clientX: 110, clientY: 145 });
+  assert.equal(tray.scrollLeft, 40);
+  assert.deepEqual([held, pose()], [[], initial]);
+  button.onpointermove({ ...touch, clientX: 50, clientY: 95 });
+  assert.deepEqual(held, [2]);
+  button.onpointercancel(touch);
+  play.drag({ ...touch, clientX: 60 }, button);
+  button.onpointermove({ ...touch, clientX: 55, clientY: 130 });
+  assert.equal(held.at(-1), 2, 'an upward pull does not scroll first');
+  button.onpointercancel(touch);
+  assert.equal(round.misses, 0);
+});
+
 test('a mount out of sight is explained, not counted as a miss', t => {
   const { play, event, button, pose, initial, round, said, felt } = dragSetup(t, { visible: .05 });
   play.drag(event, button);

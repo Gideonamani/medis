@@ -242,6 +242,9 @@ export class MissingPlay {
     const camera = controls.object as THREE.Camera;
     const enabled = controls.enabled;
     const lift = e.pointerType === 'touch' ? FINGER_LIFT_PX : 0;
+    const tray = this.panel.querySelector<HTMLElement>('.missing-parts');
+    const scrollFrom = tray?.scrollLeft ?? 0;
+    let scrolling = false;
     let live = false;
     let growth = 0;
     let started = 0;
@@ -293,6 +296,17 @@ export class MissingPlay {
     button.onpointermove = event => {
       if (event.pointerId !== e.pointerId) return;
       if (!live && Math.hypot(event.clientX - e.clientX, event.clientY - e.clientY) < DRAG_START_PX) return;
+      if (!live && e.pointerType === 'touch' && tray && tray.scrollWidth > tray.clientWidth) {
+        // A sideways swipe scrolls the row; pulling the part out of the tray picks it up.
+        const across = event.clientX - e.clientX;
+        scrolling ||= Math.abs(across) > Math.abs(event.clientY - e.clientY);
+        const box = tray.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (scrolling && inside) {
+          tray.scrollLeft = scrollFrom - across;
+          return;
+        }
+      }
       const at = point(event);
       if (at) offset = at;
       if (!offset) return;

@@ -737,21 +737,23 @@
 }
 .missing-tray button, .missing-form > * { min-height: 44px; }
 
-/* Medium: a tray of part pictures. */
+/* Medium: a tray of part pictures, always one row. It scrolls sideways when they do not all fit. */
 .missing-parts {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  --tile: 64px;
+  display: flex;
+  flex: none;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
   width: 100%;
   max-width: 620px;
   margin-inline: auto;
 }
-/* Fewer to a row where a long name such as "Carburetor" would not fit. */
-.missing-parts.is-large { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.missing-parts.is-large .missing-part { height: 88px; }
+.missing-parts.is-large { --tile: 92px; }
 .missing-part {
   container-type: inline-size;
   position: relative;
+  flex: 0 0 max(var(--tile), (100% - 24px) / 5);
   height: 108px;
   padding: 0;
   overflow: hidden;
@@ -790,10 +792,9 @@
 .missing-parts.is-large span { font-size: min(15px, 18cqw); }
 .missing-part.is-selected { border-color: var(--text-primary); }
 .missing-part.is-selected img { transform: translateY(-17px) scale(0.74); }
-.missing-parts.is-large .is-selected img { transform: translateY(-16px) scale(0.55); }
 .missing-part.is-selected span { opacity: 1; }
 .missing-part.is-held img { opacity: 0.15; }
-.missing-part.is-placed { visibility: hidden; }
+.missing-part.is-placed { display: none; }
 .missing-actions {
   display: flex;
   justify-content: space-between;
@@ -857,10 +858,7 @@
   pointer-events: none;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .missing-parts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .missing-part, .missing-parts.is-large .missing-part { height: 72px; }
-  .missing-part img { width: min(88%, 58px); }
-  .missing-part.is-selected img, .missing-parts.is-large .is-selected img { transform: translateY(-14px) scale(0.6); }
+  .missing-parts { --tile: 68px; }
 }
 .missing-form input {
   flex: 1 1 120px;
