@@ -55,6 +55,20 @@ test('independent publication handles CAD merges, registry merges, issue edits a
     await refresh();
     assert.equal(snapshot().recentChanges[0].number, number);
   }
+  // An HTTP 200 can still carry incomplete data. Preserve both lists atomically.
+  const goodHead = git('--git-dir=remote.git', 'rev-parse', 'activity-data');
+  for (const [changes, roadmap] of [
+    [pulls, 'unavailable'],
+    [pulls, [{}]],
+    [pulls, [{ ...issue, updated_at: 'invalid' }]],
+    [pulls, [{ ...issue, number: 0 }]],
+    [[{ ...pull, labels: [{}] }], issues],
+    [[...pulls, { ...pull, merged_at: undefined }], issues],
+  ]) {
+    await assert.rejects(publishActivity(cwd, async url =>
+      Response.json(url.includes('/pulls?') ? changes : roadmap)), /Invalid GitHub/);
+    assert.equal(git('--git-dir=remote.git', 'rev-parse', 'activity-data'), goodHead);
+  }
   // Pause one writer after reading the branch, then let another writer advance it.
   let resume;
   const paused = new Promise(resolve => { resume = resolve; });
