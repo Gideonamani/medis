@@ -122,13 +122,13 @@ class ClipTests(unittest.TestCase):
         import dataclasses
         t = L.load_template()
         layout = L.solve(engine(4), t)
-        ranks = {lane: tuple(dataclasses.replace(r, lead={"sump": {"outboard": 90}} if "sump" in r.roles else {}) for r in rs)
+        ranks = {lane: tuple(dataclasses.replace(r, lead={"sump": {"forward": 90, "outboard": 50}} if "sump" in r.roles else {}) for r in rs)
                  for lane, rs in t.lanes.items()}
         plan = L.clip_plan(layout, dataclasses.replace(t, lanes=ranks))
         first = plan.moves["sump"][0]
         x, y, z = plan.displacement("sump", first.t1)
-        self.assertAlmostEqual(abs(y), 90)
-        self.assertAlmostEqual(z, 0)
+        self.assertAlmostEqual(x, 90)
+        self.assertEqual((y, z), (0, 0))  # across the centre line: nothing to step aside to
         for got, want in zip(plan.total("sump"), layout.part_offsets()["sump"]):
             self.assertAlmostEqual(got, want)
 
@@ -160,6 +160,20 @@ class ExceptionTests(unittest.TestCase):
         ex = L.Exceptions((("propeller", ("propeller", "spinner"), "why"),))
         self.assertEqual(ex.apply(PartRole("spinner")), PartRole("propeller"))
         self.assertEqual(ex.apply(PartRole("sump")), PartRole("sump"))
+
+
+    def test_an_accepted_contact_needs_a_reason_and_has_a_limit(self):
+        entry = {"a": "Mount__Bolt", "b": "Crankcase", "max_mm3": 500, "reason": "canted bolt"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "accepted": [entry]}))
+            known = L.Exceptions.load(path)
+            self.assertTrue(known.accepts("Crankcase_Left", "Mount__Bolt_UL", 499))
+            self.assertFalse(known.accepts("Crankcase_Left", "Mount__Bolt_UL", 501))
+            self.assertFalse(known.accepts("Crankcase_Left", "Mount__Truss", 10))
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "accepted": [dict(entry, reason=" ")]}))
+            with self.assertRaisesRegex(ValueError, "reason"):
+                L.Exceptions.load(path)
 
 
 class LegacyNameTests(unittest.TestCase):

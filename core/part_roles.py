@@ -49,6 +49,7 @@ ROLES: dict[str, str] = {
     "cowl_upper": "Upper cowl",
     "cowl_lower": "Lower cowl",
     "baffles": "Cooling baffles and the oil cooler they carry",
+    "lower_baffles": "Baffles fixed under the engine: between the cylinder barrels, or below the nose",
     "exhaust": "Exhaust stacks, muffler and tailpipe",
     "airbox": "Induction airbox, filter and its ducts",
     "engine_mount": "Engine mount and its isolators",

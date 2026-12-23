@@ -26,14 +26,18 @@ INSTALLATIONS = {
 }
 
 
+def exceptions_for(model: str) -> L.Exceptions:
+    folder = INSTALLATIONS.get(model)
+    path = ROOT / "powerplants" / folder / "explode.json" if folder else None
+    return L.Exceptions.load(path if path and path.is_file() else None)
+
+
 def layout_for(model: str, boxes_mm: Mapping[str, L.Box]) -> tuple[L.Layout, L.Template]:
     """Lay out one model from its part names and boxes (CAD frame, mm). Any other model is laid out as a bare engine."""
     folder = INSTALLATIONS.get(model)
     template = L.load_template(installation="tractor_installation" if folder else None)
-    path = ROOT / "powerplants" / folder / "explode.json" if folder else None
-    exceptions = L.Exceptions.load(path if path and path.is_file() else None)
     parts = {name: (role_of(name, L.centre(box)), box) for name, box in boxes_mm.items()}
-    return L.solve(parts, template, exceptions), template
+    return L.solve(parts, template, exceptions_for(model)), template
 
 
 def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None) -> Plan:

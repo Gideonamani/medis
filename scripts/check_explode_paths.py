@@ -4,7 +4,8 @@
 Builds the installation (or loads `--parts-cache`), lays it out exactly as the baker does, poses every pair whose
 swept boxes meet at <= 8 mm of relative travel, and fails on any pair whose overlap grows by more than the tolerance
 on the way out or at the end. A lead, hose, cable or duct bends, so what it is pulled past on the way out is listed
-but does not fail; at the end it must be clear like everything else. Reassembly plays the same clip backwards, so one sweep covers both.
+but does not fail; at the end it must be clear like everything else. Contacts accepted in the
+model's explode.json (with a reason and a largest overlap) are listed too. Reassembly plays the same clip backwards, so one sweep covers both.
 
   python scripts/check_explode_paths.py pa30-io320-b1a-left --parts-cache build/pa30.pkl --glb pa30.glb.gz
   python scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache build/c172p.pkl --focus Mount__
@@ -26,7 +27,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from core.explode_paths import TOL_MM3, final_pose_hits, sweep  # noqa: E402
 from core.legacy_part_roles import is_flexible  # noqa: E402
-from installation_clip import INSTALLATIONS, plan_for  # noqa: E402
+from installation_clip import INSTALLATIONS, exceptions_for, plan_for  # noqa: E402
 
 
 def build_parts(model: str) -> list[tuple[str, object]]:
@@ -87,16 +88,21 @@ def main() -> int:
     report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)
     report["pulled_past"] = [h for h in report["hits"] if is_flexible(h[0]) or is_flexible(h[1])]
     report["hits"] = [h for h in report["hits"] if h not in report["pulled_past"]]
+    known = exceptions_for(args.model)
+    report["accepted"] = [h for h in report["hits"] if not isinstance(h[3], str) and known.accepts(h[0], h[1], h[3])]
+    report["hits"] = [h for h in report["hits"] if h not in report["accepted"]]
     report |= {"model": args.model, "hidden": plan.hidden, "seconds": round(time.time() - t0)}
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     for h in report["pulled_past"]:
         print("  flexible", *h)
+    for h in report["accepted"]:
+        print("  accepted", *h)
     hits = [("PATH", *h) for h in report["hits"]] + [("END ", *h) for h in report["final_pose_hits"]]
     for h in hits:
         print(" ", *h)
     print(f"{args.model}: {report['pairs_swept']} pairs swept, {len(report['hits'])} path hit(s), "
-          f"{len(report['final_pose_hits'])} end-pose hit(s), {len(report['pulled_past'])} flexible line(s) pulled past, {report['seconds']} s")
+          f"{len(report['final_pose_hits'])} end-pose hit(s), {len(report['pulled_past'])} flexible line(s) pulled past, {len(report['accepted'])} accepted contact(s), {report['seconds']} s")
     return 1 if hits else 0
 
 

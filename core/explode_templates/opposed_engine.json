@@ -10,7 +10,7 @@
       {"roles": ["piston"], "gap_mm": 50},
       {"roles": ["cylinder"], "gap_mm": 60},
       {"roles": ["intake_pipes"], "gap_mm": 60},
-      {"roles": ["drain_tubes"], "gap_mm": 50}
+      {"roles": ["drain_tubes"], "gap_mm": 50, "lead_mm": {"drain_tubes": {"down": 200}}}
     ],
     "up": [
       {"roles": ["camshaft"], "gap_mm": 60},
@@ -26,10 +26,10 @@
       {"roles": ["timing_idler"], "gap_mm": 40},
       {"roles": ["accessory_gasket"], "gap_mm": 40},
       {"roles": ["accessory_housing"], "gap_mm": 40},
-      {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60, "lead_mm": {"oil_filler": {"outboard": 300, "up": 215}}}
+      {"roles": ["magneto", "fuel_pump", "governor", "vacuum_pump", "oil_filter", "oil_filler", "breather"], "gap_mm": 60, "lead_mm": {"oil_filler": {"outboard": 300, "up": 215, "aft": 60}}}
     ],
     "forward": [
-      {"roles": ["starter", "generator"], "gap_mm": 60, "lead_mm": {"generator": {"outboard": 60}}},
+      {"roles": ["starter", "generator"], "gap_mm": 60, "lead_mm": {"generator": {"down": 100}}},
       {"roles": ["starter_ring"], "gap_mm": 60}
     ]
   },
