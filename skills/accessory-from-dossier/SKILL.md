@@ -64,6 +64,12 @@ apart), as `bendix_psh5bd.py` does with `dataclasses.replace`. Keep the card's `
 the check script. Add the model id to both lists in `.github/workflows/bake-preview-models.yml` (the `options` choices and `all) models=`) and a row to
 `accessories/README.md`. After merge the bake workflow publishes the card.
 
+**Explain the operation with a diagram.** When the part has flows or pressures, the 3D clip cannot show how it works.
+Add `accessories/<package>/operation/index.html` after the maker's description of operation: colour per pressure or
+fluid, moving dashes for flow, one highlighted circuit per captioned stage, and controls to try it. Copy the structure
+of `bendix_psh5bd/operation/index.html`, keep its `window.videoFrame` hook, and record it with
+`node scripts/render_explainer.js <index.html> <out>.mp4 --stills <dir>`; look at every still.
+
 ## 5. Check, look, bake
 
 ```bash

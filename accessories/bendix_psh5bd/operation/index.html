@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSH-5BD: how it works</title>
+<meta name="claude:search" content="Animated cutaway diagram of the Bendix-Stromberg PSH-5BD aircraft pressure carburetor. Follow nine captioned stages, from air signals to idle cut-off, or move throttle, mixture and altitude yourself and watch diaphragms and fuel flow respond.">
+<style>
+:root{--ink:#16202b;--soft:#5b6876;--paper:#fbfaf7;--card:#ffffff;--line:#d9d6cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1600px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:2px 4px 8px}
+h1 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:8px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.caption{display:flex;gap:18px;align-items:flex-start;padding:12px 18px;border-top:1px solid var(--line);min-height:104px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
+.caption h2{margin:0 0 3px;font-size:21px}
+.caption p{margin:0;font-size:17px;max-width:92ch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:10px 4px;align-items:center}
+button{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sliders{display:flex;flex-wrap:wrap;gap:18px;padding:4px}
+.sliders label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+input[type=range]{width:180px}
+.pan{overflow-x:auto}
+@media (min-width:701px){.pan svg{max-height:max(420px,calc(100vh - 270px))}}
+@media (max-width:700px){.pan svg{width:860px}.caption{gap:10px;padding:10px 12px}.num{width:30px;height:30px;font-size:15px}.caption h2{font-size:17px}.caption p{font-size:15px}h1{font-size:17px}h1 small{display:block;margin:0}}
+body.video .pan{overflow:visible}
+.note{color:var(--soft);font-size:13px;padding:6px 4px}
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink)}
+.lbl{font-size:17px;font-weight:600}
+.sub{font-size:14px;fill:var(--soft)}
+.tag{font-size:26px;font-weight:800;fill:#16202b;opacity:.55}
+body.video main{max-width:none;padding:0;width:1920px}
+body.video h1,body.video .controls,body.video .sliders,body.video .note{display:none}
+body.video .stage{border:0;border-radius:0;height:1080px}
+body.video .pan svg{width:1920px;height:930px;max-height:none}
+body.video .caption{height:150px;padding:18px 40px}
+body.video .caption h2{font-size:30px}
+body.video .caption p{font-size:23px;max-width:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Bendix-Stromberg PSH-5BD: how it works<small>Animated teaching diagram. Not to scale, motion exaggerated.</small></h1>
+<div class="stage">
+<div class="pan" id="pan"><svg id="d" viewBox="0 0 1600 900" role="img" aria-label="Animated cutaway diagram of a pressure carburetor"></svg></div>
+<div class="caption"><div class="num" id="num">1</div><div><h2 id="title"></h2><p id="text" aria-live="polite"></p></div></div>
+</div>
+<div class="controls">
+<button id="play" aria-pressed="true">Pause</button>
+<button id="prev">Back</button><button id="next">Next</button>
+<span id="chips"></span>
+</div>
+<div class="sliders">
+<label>Throttle <input id="s-th" type="range" min="0" max="100"></label>
+<label>Mixture (cut-off → rich) <input id="s-mx" type="range" min="0" max="100"></label>
+<label>Altitude <input id="s-al" type="range" min="0" max="100"></label>
+<button id="free" aria-pressed="false">Try it yourself</button>
+</div>
+<p class="note">Circuits and behaviour follow Bendix PS Series Carburetor Manual, Form 15-186C, sections 2-3 to 2-10 and its PSH schematic. Passages are drawn for clarity, not where they run in the casting. Flow rates are illustrative. Not for maintenance.</p>
+</main>
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg", svg=document.getElementById("d");
+const C={impact:"#ffd95a",suction:"#9fd3f5",manifold:"#4f9bd9",unmetered:"#e8453c",metered:"#f58ab8",inlet:"#8e6cc9",
+  metal:"#c7ccd3",metal2:"#aeb5be",ink:"#16202b",brass:"#c99a3b",rubber:"#6b4a2f",steel:"#7b8592",air:"#3b82c4"};
+const groups={};
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+function G(name){return groups[name]||(groups[name]=el("g",{id:"g-"+name}))}
+const rect=(g,x,y,w,h,fill,o={})=>el("rect",{x,y,width:w,height:h,fill,stroke:C.ink,"stroke-width":2,...o},g);
+const path=(g,d,o={})=>el("path",{d,fill:"none",stroke:C.ink,"stroke-width":2,"stroke-linejoin":"round",...o},g);
+const poly=(g,pts,fill,o={})=>el("polygon",{points:pts,fill,stroke:C.ink,"stroke-width":2,...o},g);
+const label=(g,x,y,t,cls="lbl",anchor="start")=>{const e=el("text",{x,y,class:cls,"text-anchor":anchor},g);e.textContent=t;return e};
+
+/* A passage: dark casing, coloured contents, and moving dashes that show which way and how fast it flows. */
+const flows=[];
+function pipe(group,d,colour,flow,width=16){
+  const g=G(group);
+  path(g,d,{stroke:C.ink,"stroke-width":width+4,"stroke-linecap":"round"});
+  path(g,d,{stroke:colour,"stroke-width":width,"stroke-linecap":"round"});
+  const dash=path(g,d,{stroke:"#ffffff","stroke-width":Math.max(4,width*.4),"stroke-linecap":"round","stroke-dasharray":"2 22"});
+  flows.push({dash,flow,phase:0});
+}
+
+/* ---------- draw order: body, passages, chambers, moving parts, labels ---------- */
+// Throttle body and bore. Engine to the left, air inlet to the right.
+const body=G("air");
+rect(body,200,416,1000,228,C.metal,{rx:8});
+rect(body,188,398,26,264,C.metal2,{rx:4});rect(body,1186,398,26,264,C.metal2,{rx:4});
+el("rect",{x:200,y:446,width:1000,height:168,fill:"#eef6fd",stroke:C.ink,"stroke-width":2},body);
+el("rect",{x:200,y:446,width:500,height:168,fill:C.manifold,opacity:.18},body);
+poly(body,"860,446 960,484 1000,484 1110,446",C.metal);
+poly(body,"860,614 960,576 1000,576 1110,614",C.metal);
+const streaks=[];
+for(let i=0;i<30;i++){const s=el("path",{d:"M0 0h-22m8 -5l-8 5l8 5",fill:"none",stroke:C.air,"stroke-width":2.5},body);streaks.push({s,lane:(i*7)%5,u:(i/30)})}
+label(body,1224,522,"AIR IN","lbl");label(body,1224,544,"from the airbox","sub");
+path(body,"M1330 560 h-100 m14 -9 l-14 9 l14 9",{stroke:C.air,"stroke-width":5});
+label(body,172,522,"TO ENGINE","lbl","end");
+path(body,"M170 560 h-100 m14 -9 l-14 9 l14 9",{stroke:C.air,"stroke-width":5});
+label(body,980,604,"venturi","sub","middle");
+
+// Air pressure passages.
+pipe("impact","M1150 446 V374 H878 H842",C.impact,s=>s.bleed*.9+.05);
+pipe("suction","M980 484 V258 H842",C.suction,s=>s.q*s.q*.8);
+label(G("impact"),1176,366,"impact pressure","sub");
+label(G("suction"),970,242,"venturi suction","sub","end");
+
+// Fuel in.
+pipe("inlet","M1010 98 H842",C.inlet,s=>s.fuel,22);
+rect(G("inlet"),900,82,46,32,C.brass,{opacity:.9});for(let x=908;x<944;x+=9)path(G("inlet"),`M${x} 84v28`,{stroke:C.ink,"stroke-width":1.5});
+label(G("inlet"),1022,96,"FUEL from the engine pump");label(G("inlet"),1022,116,"through a strainer","sub");
+
+// Regulator: four chambers stacked, two diaphragms on one stem.
+const reg=G("regulator");
+rect(reg,522,52,340,366,C.metal,{rx:12});
+rect(reg,640,70,202,58,C.inlet);            // E
+rect(reg,540,138,302,82,C.unmetered);       // D
+rect(reg,540,220,302,80,C.suction);         // B
+rect(reg,540,300,302,100,C.impact);         // A
+rect(reg,678,124,44,18,C.metal2);           // poppet seat
+const throat=el("rect",{x:690,y:124,width:20,height:18,fill:C.unmetered},reg);
+label(reg,808,108,"E","tag");label(reg,560,170,"D","tag");label(reg,560,268,"B","tag");label(reg,560,390,"A","tag");
+
+pipe("jet","M540 196 H470 H56 V862 H600",C.metered,s=>s.jet,14);
+pipe("enrich","M540 156 H406",C.unmetered,s=>s.enrich,12);
+pipe("enrich","M300 156 H258 V196 H236",C.metered,s=>s.enrich,12);
+const jet=G("jet");rect(jet,436,182,40,28,C.brass,{rx:3});el("rect",{x:440,y:192,width:32,height:8,fill:C.metered},jet);
+label(jet,456,234,"main metering jet","lbl","middle");
+label(jet,70,222,"metered fuel (C)","sub");
+
+// Power enrichment valve.
+const en=G("enrich");
+rect(en,286,62,132,116,C.metal,{rx:14});
+rect(en,298,74,48,92,C.suction);rect(en,346,74,60,92,C.unmetered);
+const enDia=path(en,"",{stroke:C.rubber,"stroke-width":7});
+const enSpring=path(en,"",{stroke:C.steel,"stroke-width":3});
+const enValve=path(en,"",{stroke:C.brass,"stroke-width":9,"stroke-linecap":"round"});
+label(en,352,50,"power enrichment valve","lbl","middle");label(en,304,160,"B","tag");
+
+// Regulator moving parts.
+const airDia=path(reg,"",{stroke:C.rubber,"stroke-width":8});
+const fuelDia=path(reg,"",{stroke:C.rubber,"stroke-width":8});
+const stem=path(reg,"",{stroke:C.brass,"stroke-width":9});
+const poppet=el("path",{fill:C.brass,stroke:C.ink,"stroke-width":2},reg);
+const regSpring=path(reg,"",{stroke:C.steel,"stroke-width":4});
+const release=path(reg,"",{stroke:C.ink,"stroke-width":8,"stroke-linecap":"round"});
+const arrowUp=el("path",{fill:"#c98a00",stroke:C.ink,"stroke-width":1.5},reg);
+const arrowDown=el("path",{fill:"#8d1d17",stroke:C.ink,"stroke-width":1.5},reg);
+label(reg,656,262,"air","sub","middle");label(reg,814,170,"fuel","sub","middle");
+label(reg,534,36,"FUEL REGULATOR");label(reg,736,36,"poppet valve","sub");
+
+// Manual mixture and idle cut-off.
+const mx=G("mixture");
+pipe("mixture","M914 374 V346",C.impact,s=>s.manualBleed,12);
+pipe("mixture","M914 286 V258",C.suction,s=>s.manualBleed,12);
+rect(mx,886,286,56,60,C.metal,{rx:8});
+const mxNeedle=el("path",{fill:C.brass,stroke:C.ink,"stroke-width":2},mx);
+const mxLever=path(mx,"",{stroke:C.ink,"stroke-width":9,"stroke-linecap":"round"});
+el("circle",{cx:914,cy:316,r:7,fill:C.ink},mx);
+const icoRod=path(mx,"",{stroke:C.ink,"stroke-width":6,"stroke-linecap":"round"});
+label(mx,992,404,"manual mixture");const mxState=label(mx,970,404,"","sub","end");
+
+// Automatic mixture control.
+const amc=G("amc");
+pipe("amc","M1150 374 V330 H1110",C.impact,s=>s.autoBleed,12);
+pipe("amc","M1056 318 H980",C.suction,s=>s.autoBleed,12);
+rect(amc,1056,160,108,184,C.metal,{rx:12});rect(amc,1068,172,84,160,C.impact);
+const bellows=el("path",{fill:C.brass,stroke:C.ink,"stroke-width":2},amc);
+const amcNeedle=el("path",{fill:C.steel,stroke:C.ink,"stroke-width":2},amc);
+rect(amc,1068,306,32,14,C.metal2);rect(amc,1120,306,32,14,C.metal2);
+label(amc,1180,210,"automatic mixture");label(amc,1180,230,"control","lbl");label(amc,1180,252,"altitude bellows","sub");
+
+// Discharge nozzle unit.
+const nz=G("nozzle");
+rect(nz,262,646,136,150,C.metal,{rx:16});
+rect(nz,274,658,112,60,C.suction);rect(nz,274,718,112,66,C.metered);
+rect(nz,318,530,24,128,C.brass);
+const nzDia=path(nz,"",{stroke:C.rubber,"stroke-width":8});
+const nzSpring=path(nz,"",{stroke:C.steel,"stroke-width":4});
+const nzNeedle=path(nz,"",{stroke:C.steel,"stroke-width":8});
+rect(nz,300,508,46,44,C.brass,{rx:10});
+const nzGate=el("rect",{x:298,y:522,width:12,height:16,fill:C.brass},nz);
+const spray=[];for(let i=0;i<46;i++)spray.push({c:el("circle",{r:4,fill:C.metered,stroke:"#b0246a","stroke-width":1},nz),u:i/46,a:((i*37)%23)/23-.5});
+label(nz,250,682,"discharge","lbl","end");label(nz,250,702,"nozzle","lbl","end");label(nz,356,706,"B","tag");
+
+// Idle valve, worked by the throttle linkage.
+const idle=G("idle");
+pipe("idle","M636 862 H700 V824 H600 H386 H362 V760 H386",C.metered,s=>s.fuel,14);
+rect(idle,596,796,84,86,C.metal,{rx:10});rect(idle,610,842,56,28,C.metered);
+const idleNeedle=el("path",{fill:C.brass,stroke:C.ink,"stroke-width":2},idle);
+label(idle,638,898,"idle valve","lbl","middle");
+
+// Accelerating pump.
+const acc=G("accel");
+pipe("accel","M560 614 V660",C.manifold,s=>Math.abs(s.pumpRate)*.8,12);
+pipe("accel","M492 824 V778 H520",C.metered,s=>-s.pumpRate*1.2,12);
+rect(acc,506,660,132,138,C.metal,{rx:16});
+const accTop=el("rect",{x:518,y:672,width:108,fill:C.manifold,opacity:.55},acc);
+const accBot=el("rect",{x:518,width:108,fill:C.metered},acc);
+const accDia=path(acc,"",{stroke:C.rubber,"stroke-width":8});
+const accSpring=path(acc,"",{stroke:C.steel,"stroke-width":4});
+label(acc,544,658,"accelerating pump","lbl","end");
+
+// Throttle plate, lever and push rod, drawn last so they stay readable.
+const thr=G("air");
+const linkRod=path(G("idle"),"",{stroke:C.steel,"stroke-width":6,"stroke-linecap":"round"});
+const plate=path(thr,"",{stroke:C.brass,"stroke-width":13,"stroke-linecap":"round"});
+const lever=path(thr,"",{stroke:C.ink,"stroke-width":8,"stroke-linecap":"round"});
+el("circle",{cx:700,cy:530,r:10,fill:C.steel,stroke:C.ink,"stroke-width":2},thr);
+label(thr,700,438,"throttle","lbl","middle");
+
+// Read-outs.
+const hud=G("hud");
+rect(hud,1232,600,344,278,"#ffffff",{rx:14,stroke:"#d9d6cc"});
+label(hud,1252,630,"Air flow");label(hud,1252,680,"Fuel flow");label(hud,1252,730,"Mixture");
+const bar=(y,fill)=>{rect(hud,1252,y,304,14,"#eef0f3",{rx:7,stroke:"none"});return el("rect",{x:1252,y,height:14,rx:7,fill},hud)};
+const airBar=bar(640,C.air),fuelBar=bar(690,"#d63b7f");
+rect(hud,1252,742,304,14,"#eef0f3",{rx:7,stroke:"none"});
+el("rect",{x:1372,y:742,width:64,height:14,fill:"#bfe3c4"},hud);
+const mixPin=el("path",{fill:C.ink},hud);
+label(hud,1252,776,"lean","sub");label(hud,1556,776,"rich","sub","end");
+[["impact","A  impact pressure"],["suction","B  venturi suction"],["inlet","E  inlet fuel"],["unmetered","D  unmetered fuel"],["metered","C  metered fuel"],["manifold","manifold suction"]].forEach(([k,t],i)=>{
+  const x=1252+(i%2)*160,y=794+Math.floor(i/2)*26;
+  rect(hud,x,y,16,16,C[k],{rx:3,"stroke-width":1});const e=label(hud,x+22,y+13,t,"sub");e.style.fontSize="12.5px";});
+
+/* ---------- the story ---------- */
+const ALL=["air","impact","suction","inlet","regulator","jet","enrich","mixture","amc","nozzle","idle","accel"];
+const STAGES=[
+ {t:"Air in, two signals out",d:"Air passes the venturi and the throttle on its way to the engine. At the inlet it gives impact pressure (yellow). At the narrow venturi throat it gives a suction (blue) that grows with air flow.",
+  focus:["air","impact","suction"],dur:8,k:[[0,.25,.8,0],[3,.25,.8,0],[7,.8,.8,0]]},
+ {t:"The regulator turns air flow into fuel pressure",d:"Impact pressure in A and venturi suction in B push the air diaphragm up and open the poppet. Unmetered fuel in D pushes the fuel diaphragm down. More air, more push, so the poppet settles at a higher fuel pressure.",
+  focus:["air","impact","suction","inlet","regulator"],dur:11,k:[[0,.3,.8,0],[3,.3,.8,0],[6,.85,.8,0],[9,.35,.8,0],[11,.35,.8,0]]},
+ {t:"Idle: a spring and a small needle",d:"There is hardly any venturi suction at idle, so the spring in A holds the poppet open. The throttle linkage keeps the idle needle nearly closed, and that needle, not the main jet, sets the fuel flow. The nozzle sprays it in behind the throttle.",
+  focus:["air","inlet","regulator","jet","idle","nozzle"],dur:10,k:[[0,0,.8,0],[10,0,.8,0]]},
+ {t:"Throttle opens: the pump fills the gap",d:"Manifold suction had held the pump diaphragm back, storing fuel under it. Open the throttle quickly and the suction collapses: the spring pushes that fuel out for a moment, while the regulator catches up.",
+  focus:["air","idle","nozzle","accel"],dur:11,k:[[0,0,.8,0],[3,0,.8,0],[3.6,.7,.8,0],[6.5,.7,.8,0],[7.5,0,.8,0],[9,0,.8,0],[9.6,.7,.8,0],[11,.7,.8,0]]},
+ {t:"Cruise: the main jet is in charge",d:"The linkage has let go of the idle needle. Fuel now goes from D through the main metering jet (C) to the nozzle. The nozzle diaphragm holds a steady pressure behind the jet, so flow follows the air.",
+  focus:["air","impact","suction","inlet","regulator","jet","idle","nozzle"],dur:10,k:[[0,.55,.8,0],[10,.55,.8,0]]},
+ {t:"High power: the enrichment valve adds fuel",d:"At high air flow the difference between fuel pressure and venturi suction beats a spring. The enrichment valve opens a second path around the main jet, giving the richer mixture that keeps the engine cool.",
+  focus:["air","inlet","regulator","jet","enrich","idle","nozzle"],dur:10,k:[[0,.6,.8,0],[2,.6,.8,0],[5,1,.8,0],[10,1,.8,0]]},
+ {t:"Climbing: the altitude bellows leans for you",d:"Thinner air would make the mixture too rich. The sealed bellows stretches and draws its needle back, letting impact pressure bleed into the venturi side. That weakens the metering signal and holds the mixture.",
+  focus:["air","impact","suction","regulator","amc"],dur:11,k:[[0,.7,.8,0],[2,.7,.8,0],[7,.7,.8,1],[11,.7,.8,1]]},
+ {t:"Manual mixture: your own bleed",d:"The mixture needle is a second bleed between A and B, in parallel with the automatic one. Move the lever toward lean: more impact air reaches B, the diaphragm pushes less, and fuel flow falls.",
+  focus:["air","impact","suction","regulator","mixture"],dur:10,k:[[0,.6,1,0],[2,.6,1,0],[5,.6,.4,0],[8,.6,.4,0],[10,.6,.8,0]]},
+ {t:"Idle cut-off: the fuel is shut off",d:"At cut-off a cam pushes a plunger onto the release lever, which takes the spring off the diaphragm. Fuel pressure closes the poppet. The mixture needle also opens fully and bleeds away the metering signal. The engine stops.",
+  focus:["air","inlet","regulator","jet","mixture","nozzle"],dur:11,k:[[0,0,.8,0],[3,0,.8,0],[4.5,0,0,0],[11,0,0,0]]},
+];
+const starts=[];let total=0;for(const s of STAGES){starts.push(total);total+=s.dur}
+
+/* ---------- state ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,u)=>a+(b-a)*u;
+function scripted(t){
+  let i=STAGES.length-1;while(i>0&&t<starts[i])i--;
+  const k=STAGES[i].k,u=t-starts[i];let a=k[0],b=k[0];
+  for(let j=1;j<k.length;j++){a=k[j-1];b=k[j];if(u<=b[0])break;a=b}
+  const f=b[0]>a[0]?clamp((u-a[0])/(b[0]-a[0])):1,e=f*f*(3-2*f);
+  return {stage:i,th:lerp(a[1],b[1],e),mx:lerp(a[2],b[2],e),al:lerp(a[3],b[3],e)};
+}
+const s={th:0,mx:.8,al:0,q:.14,pump:1,pumpRate:0,open:.2,clock:0,rpm:1,enrich:0,fuel:.12,jet:.1,autoBleed:0,manualBleed:.1,bleed:.1,ratio:.5,ico:0};
+function step(input,dt){
+  s.clock+=dt;s.th=input.th;s.mx=input.mx;s.al=input.al;
+  s.ico=clamp((.2-s.mx)/.15);
+  s.rpm+=((s.ico>.8?0:1)-s.rpm)*(1-Math.exp(-dt/(s.ico>.8?1.6:.6)));
+  const q=(.14+.86*s.th)*s.rpm;s.q+=(q-s.q)*(1-Math.exp(-dt/.25));
+  const density=1-.35*s.al;
+  s.autoBleed=.1+.9*s.al;
+  s.manualBleed=clamp((1-s.mx)*.9+s.ico);
+  s.bleed=clamp((s.autoBleed+s.manualBleed)/2);
+  const leanByLever=1-.45*clamp((.8-s.mx)/.6)+.08*clamp((s.mx-.8)/.2);
+  const idleShare=clamp((s.th-.02)/.22);                       // 0 = idle needle meters, 1 = main jet meters
+  // Fuel follows air; the idle needle sets it a little rich.
+  const metered=lerp(s.q*1.08,s.q*density*leanByLever,idleShare)*(1-s.ico)*clamp(s.rpm*1.4-.2);
+  const enrichTarget=clamp((s.q-.72)/.18)*(1-s.ico);
+  s.enrich+=(enrichTarget-s.enrich)*(1-Math.exp(-dt/.2));
+  // Pump: manifold suction (high with the throttle shut) holds the diaphragm back and fills the well.
+  const vac=(1-clamp(s.th/.6))*s.rpm,prev=s.pump;
+  s.pump+=(vac-s.pump)*(1-Math.exp(-dt/(vac<s.pump?.55:.9)));
+  s.pumpRate=dt>0?(s.pump-prev)/dt:0;
+  s.jet=metered*idleShare+metered*(1-idleShare);
+  s.fuel=clamp(metered+.18*s.enrich);
+  s.open=s.ico>.5?0:clamp(.2+.75*s.fuel);
+  const air=s.q*density||.001;
+  s.ratio=clamp(.5+(s.fuel/Math.max(air,.14)-1)*.7+Math.max(0,-s.pumpRate)*.35);
+  if(s.fuel<.02)s.ratio=0;
+}
+
+/* ---------- drawing ---------- */
+const zig=(x,y0,y1,w,n)=>{let d=`M${x} ${y0}`;const h=(y1-y0)/(n*2);for(let i=1;i<n*2;i++)d+=` L${x+(i%2?w:-w)} ${y0+h*i}`;return d+` L${x} ${y1}`};
+const zigH=(y,x0,x1,w,n)=>{let d=`M${x0} ${y}`;const h=(x1-x0)/(n*2);for(let i=1;i<n*2;i++)d+=` L${x0+h*i} ${y+(i%2?w:-w)}`;return d+` L${x1} ${y}`};
+const flat=(x0,x1,y,sag)=>`M${x0} ${y} L${x0+28} ${y} C${x0+50} ${y} ${x0+50} ${y+sag} ${x0+74} ${y+sag} H${x1-74} C${x1-50} ${y+sag} ${x1-50} ${y} ${x1-28} ${y} H${x1}`;
+const set=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+function draw(dt){
+  const lift=-24*s.open;                                  // stem rises to open the poppet
+  set(airDia,{d:flat(540,842,300,lift)});set(fuelDia,{d:flat(540,842,220,lift)});
+  set(stem,{d:`M700 ${318+lift} V${122+lift}`});
+  set(poppet,{d:`M680 ${110+lift} h40 l-10 ${14} h-20 z`});
+  throat.style.opacity=s.open>.02?1:0;
+  const low=s.ico*24;
+  set(regSpring,{d:zig(700,318+lift+low,398,26,5)});
+  set(release,{d:`M${842-6} ${336+low*1.4} L724 ${316+lift+low}`});
+  const up=clamp(.25+.75*s.q*s.q*(1-.6*s.bleed)-.25*s.ico),down=clamp(.15+.8*s.fuel);
+  set(arrowUp,{d:arrow(624,296,-(16+42*up))});set(arrowDown,{d:arrow(772,148,16+42*down)});
+  arrowUp.style.opacity=arrowDown.style.opacity=s.rpm>.15?1:.15;
+
+  const ex=-14*s.enrich;
+  set(enDia,{d:`M346 76 C346 94 ${346+ex} 98 ${346+ex} 120 C${346+ex} 142 346 146 346 164`});
+  set(enSpring,{d:zigH(120,300,346+ex,14,4)});
+  set(enValve,{d:`M${348+ex} 120 H${388+ex} M${388+ex} 142 V156`});
+
+  const stroke=-20*s.mx;
+  set(mxNeedle,{d:`M${905} ${290+22*(1-s.mx)} h18 v20 l-9 ${14} l-9 -14 z`});
+  const a=(-35+110*(1-s.mx))*Math.PI/180;
+  set(mxLever,{d:`M914 316 L${914+62*Math.sin(a)} ${316+62*Math.cos(a)}`});
+  set(icoRod,{d:`M886 ${336} L${842+2-s.ico*4} ${336+low*1.4}`});
+  icoRod.style.opacity=s.ico;
+  mxState.textContent=s.ico>.6?"IDLE CUT-OFF":s.mx<.65?"leaned":"rich";
+
+  const h=92+34*s.al;
+  let d=`M1084 180 h52`;const n=6;
+  for(let i=0;i<n;i++){const y=180+i*h/n;d+=` L1146 ${y+h/n*.25} L1134 ${y+h/n*.75} L1136 ${y+h/n}`}
+  d+=` L1084 ${180+h}`;
+  for(let i=n-1;i>=0;i--){const y=180+i*h/n;d+=` L1086 ${y+h/n*.75} L1074 ${y+h/n*.25} L1084 ${y}`}
+  set(bellows,{d:d+" z"});
+  const tip=180+h;
+  set(amcNeedle,{d:`M1103 ${tip} h14 l-2 ${26} l-3 ${20} h-4 l-3 -20 z`});
+
+  const nzLift=-16*clamp(s.fuel*1.1+Math.max(0,-s.pumpRate)*.6)*(s.fuel>.02?1:0);
+  set(nzDia,{d:flat(274,386,718,nzLift*.9)});
+  set(nzSpring,{d:zig(352,660,718+nzLift*.9,12,4)+" "+zig(308,660,718+nzLift*.9,12,4)});
+  set(nzNeedle,{d:`M330 ${718+nzLift} V${552+nzLift}`});
+  set(nzGate,{x:298+Math.min(0,nzLift)*.2,y:522+nzLift*.9});
+  const rate=(s.fuel+Math.max(0,-s.pumpRate)*.5);
+  spray.forEach((p,i)=>{p.u=(p.u+dt*(.35+1.3*s.q))%1;
+    const x=296-p.u*92,y=530+p.a*140*p.u;set(p.c,{cx:x,cy:y,r:4.5-2*p.u});
+    p.c.style.opacity=(i/spray.length)<clamp(rate*1.15)?1-p.u*.6:0});
+
+  const idleGap=clamp(.18+s.th/.25*.82);
+  const tipY=842-4-22*idleGap;
+  set(idleNeedle,{d:`M630 ${tipY-44} h16 v34 l-8 ${18} l-8 -18 z`});
+
+  const ay=712+34*(1-s.pump)-12;                          // full well (diaphragm up) with the throttle shut
+  set(accDia,{d:`M518 ${ay+12} C540 ${ay+12} 540 ${ay} 560 ${ay} H584 C604 ${ay} 604 ${ay+12} 626 ${ay+12}`});
+  set(accSpring,{d:zig(572,674,ay,18,4)});
+  set(accTop,{height:Math.max(0,ay+12-672)});set(accBot,{y:ay+12,height:Math.max(0,786-ay-12)});
+
+  const open=(10+72*s.th)*Math.PI/180,px=700,py=530,L=82;
+  set(plate,{d:`M${px-L*Math.sin(open)} ${py-L*Math.cos(open)} L${px+L*Math.sin(open)} ${py+L*Math.cos(open)}`});
+  const la=(35-60*s.th)*Math.PI/180,lx=px-70*Math.sin(la),ly=py+70*Math.cos(la);
+  set(lever,{d:`M${px} ${py} L${lx} ${ly}`});
+  set(linkRod,{d:`M${lx} ${ly} L638 ${tipY-44}`});
+
+  streaks.forEach(p=>{p.u=(p.u+dt*(.04+.5*s.q))%1;
+    const x=1196-p.u*980,squeeze=(x>860&&x<1110)?1-.45*(1-Math.min(1,Math.abs(x-980)/120)):1;
+    let y=530+(p.lane-2)*30*squeeze;
+    if(x>640&&x<760){const gap=Math.sin(open);y=530+(p.lane-2)*30*(gap>.75?1:1.6-.6*gap)}
+    set(p.s,{transform:`translate(${x} ${y})`});
+    p.s.style.opacity=(x<700&&s.th<.08&&Math.abs(p.lane-2)<2)?.15:.25+.7*clamp(s.q*1.6)});
+
+  flows.forEach(f=>{const v=f.flow(s);f.phase+=dt*v*150;f.dash.setAttribute("stroke-dashoffset",-f.phase);f.dash.style.opacity=Math.abs(v)>.02?1:0});
+  set(airBar,{width:Math.max(4,304*s.q)});set(fuelBar,{width:Math.max(0,304*s.fuel)});
+  const m=1252+304*s.ratio;set(mixPin,{d:`M${m} 740 l-8 -12 h16 z M${m-2} 740 h4 v18 h-4 z`});
+}
+function arrow(x,y,len){const sg=Math.sign(len),head=16*sg,y1=y+len;return `M${x-6} ${y} H${x+6} V${y1-head} H${x+15} L${x} ${y1} L${x-15} ${y1-head} H${x-6} Z`}
+
+/* ---------- captions, focus, controls ---------- */
+const $=id=>document.getElementById(id);
+let shown=-1,time=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,free=false;
+function focus(i){
+  if(i===shown)return;shown=i;
+  const st=i<0?null:STAGES[i],on=new Set(st?st.focus:ALL);
+  ALL.forEach(n=>G(n).style.opacity=on.has(n)?1:.22);
+  $("num").textContent=st?i+1:"✋";
+  $("title").textContent=st?st.t:"Try it yourself";
+  $("text").textContent=st?st.d:"Move the throttle, mixture and altitude and watch the chambers, diaphragms and flows answer. Snap the throttle open to see the pump.";
+  [...$("chips").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));
+  // On a narrow screen the diagram is wider than the view: bring the circuit being explained into it.
+  const pan=$("pan");if(st&&pan.scrollWidth>pan.clientWidth){
+    const boxes=st.focus.filter(n=>n!=="air").map(n=>G(n).getBBox()).filter(b=>b.width),all=boxes.length?boxes:[G("air").getBBox()];
+    const mid=(Math.min(...all.map(b=>b.x))+Math.max(...all.map(b=>b.x+b.width)))/2;
+    pan.scrollTo({left:mid/1600*pan.scrollWidth-pan.clientWidth/2,behavior:"smooth"})}
+}
+function frame(dt){
+  let input;
+  if(free){input={th:$("s-th").value/100,mx:$("s-mx").value/100,al:$("s-al").value/100};focus(-1)}
+  else{input=scripted(time);focus(input.stage);$("s-th").value=input.th*100;$("s-mx").value=input.mx*100;$("s-al").value=input.al*100}
+  step(input,dt);draw(dt);
+}
+function jump(i){i=(i+STAGES.length)%STAGES.length;free=false;$("free").setAttribute("aria-pressed",false);time=starts[i]+.001;shown=-1;
+  const k=scripted(time);step(k,1.5);s.pumpRate=0;frame(0)}
+STAGES.forEach((st,i)=>{const b=document.createElement("button");b.textContent=i+1;b.title=st.t;b.setAttribute("aria-label",st.t);b.onclick=()=>jump(i);$("chips").appendChild(b)});
+function setPlaying(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>setPlaying(!playing);
+$("prev").onclick=()=>jump((shown<0?0:shown)-1);$("next").onclick=()=>jump((shown<0?-1:shown)+1);
+$("free").onclick=()=>{free=!free;$("free").setAttribute("aria-pressed",free);if(free)setPlaying(true);shown=-2};
+["s-th","s-mx","s-al"].forEach(id=>$(id).addEventListener("input",()=>{if(!free){free=true;$("free").setAttribute("aria-pressed",true);setPlaying(true)}}));
+$("s-mx").value=80;
+
+/* Fixed-step rendering for the video export: call with rising times. */
+window.tourSeconds=total;window.stageStarts=starts;
+let videoTime=0;
+window.videoFrame=(dt)=>{document.body.classList.add("video");setPlaying(false);time=videoTime;videoTime+=dt;frame(dt)};
+
+setPlaying(playing);frame(0);
+let last=null;
+function loop(now){const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;
+  if(playing){if(!free)time=(time+dt)%total;frame(dt)}else if(free)frame(0);
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

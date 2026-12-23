@@ -101,7 +101,19 @@ exploded path. It is a sampled check, not a continuous clearance proof.
 - Parts card `bendix-psh5bd-carburetor-parts`: whole castings, for the exploded view.
 - Line plate: `python scripts/draw_exploded_plate.py bendix-psh5bd-carburetor-parts plate.png`.
 
+## Operation explainer
+
+[`operation/index.html`](../operation/index.html) is an animated, captioned diagram of how the carburetor works, with
+manual controls. Its circuits follow 15-186C sections 2-3 to 2-10 and the PSH schematic on printed pages 24-25; it is
+a redrawn diagram, not the modelled geometry. Passage routes, flow rates, mixture values and timing are
+`illustrative`. It differs from the 3D cards where they are wrong or simpler than the manual: the accelerating pump
+is shown driven by manifold suction, and the enrichment valve as a diaphragm valve beside the main jet.
+`node scripts/render_explainer.js accessories/bendix_psh5bd/operation/index.html out.mp4` records it as video.
+
 ## Reflection
+
+- How a unit works is clearest as a flat diagram with colour-coded pressures and visible flow, one circuit
+  highlighted at a time. A moving 3D cutaway shows where parts are, not why they move.
 
 - A parts figure needs whole castings; a sectioned model cannot give one. Keep both from one geometry file.
 - Design each explode as one axis per subassembly, with offsets in assembly order. The path check catches the
