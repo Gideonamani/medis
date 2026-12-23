@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector2, Vector3 } from 'three';
-import { MissingRound, identify, missingParts } from '../src/arcade/missing-parts.ts';
+import { MissingRound, identify, missingParts, snapParts } from '../src/arcade/missing-parts.ts';
 import { recordRound, EMPTY_STATS } from '../src/arcade/arcade-game.ts';
+import { MISSING_CHOICES, missingOptions, setMissingOptions } from '../src/arcade/arcade-store.ts';
 import { mateOffset, MissingPlay } from '../src/ui/missing-play.ts';
 
 test('each curated name resolves uniquely, with bounded tolerance and explicit aliases', () => {
@@ -57,7 +58,45 @@ test('pointer rays respect the mounted plane after orbit and reject off-stage dr
   assert.equal(mateOffset(camera, anchor, new Vector2(0, 1.1)), null);
 });
 
-test('a drag moves grouped meshes together and restores exact poses on cancel and snap', t => {
+test('each magneto is dragged to its own mount, and "magneto" still answers for both in Hard', () => {
+  assert.equal(snapParts.length, missingParts.length + 1);
+  for (const side of ['left', 'right']) {
+    const part = snapParts.find(p => p.id === `magneto-${side}`);
+    const other = side === 'left' ? 'right' : 'left';
+    assert.match(`Slick_4371_${side}_main_frame`, part.match);
+    assert.doesNotMatch(`Slick_4371_${other}_main_frame`, part.match);
+  }
+  assert.equal(new MissingRound('missing-snap', ['magneto-left', 'magneto-right']).total, 2);
+  assert.throws(() => new MissingRound('missing-recall', ['magneto-left']));
+  assert.throws(() => new MissingRound('missing-snap', ['magnetos']));
+});
+
+test('options fall back to their defaults one by one', t => {
+  const store = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v),
+  } });
+  t.after(() => previous ? Object.defineProperty(globalThis, 'localStorage', previous) : delete globalThis.localStorage);
+  const defaults = Object.fromEntries(Object.entries(MISSING_CHOICES).map(([k, v]) => [k, v[0]]));
+  assert.deepEqual(missingOptions(), defaults);
+  setMissingOptions({ ...defaults, vibration: 'off' });
+  assert.deepEqual(missingOptions(), { ...defaults, vibration: 'off' });
+  for (const [key] of store) store.set(key, '{"vibration":"loud","dragName":"always"}');
+  assert.deepEqual(missingOptions(), { ...defaults, dragName: 'always' });
+  for (const [key] of store) store.set(key, '{');
+  assert.deepEqual(missingOptions(), defaults);
+});
+
+/** The real drag with the page and renderer stood in for. `visible` is how much of the mount shows. */
+function dragSetup(t, { visible = 1, id = 'starter', others = {} } = {}) {
+  const previous = { raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, window: globalThis.window };
+  t.after(() => { globalThis.requestAnimationFrame = previous.raf; globalThis.cancelAnimationFrame = previous.caf; globalThis.window = previous.window; });
+  const frames = [];
+  globalThis.requestAnimationFrame = cb => frames.push(cb);
+  globalThis.cancelAnimationFrame = () => {};
+  // Reduced motion: the part is full size and seats at once.
+  globalThis.window = { matchMedia: () => ({ matches: true }), setTimeout: () => 0 };
   const parent = new Group();
   parent.rotation.z = Math.PI / 3;
   parent.scale.setScalar(2);
@@ -71,35 +110,96 @@ test('a drag moves grouped meshes together and restores exact poses on cancel an
   const camera = new PerspectiveCamera(45, 1, .1, 100);
   camera.position.z = 10;
   camera.updateMatrixWorld();
+  const classes = () => ({ add() {}, remove() {}, toggle() {} });
+  const said = [], felt = [], held = [];
   const controls = { enabled: true, object: camera };
-  const round = new MissingRound('missing-snap', ['starter']);
+  const round = new MissingRound('missing-snap', [id, 'battery']);
   const play = Object.assign(Object.create(MissingPlay.prototype), {
-    scene: { controls, requestRender() {}, canvas: { getBoundingClientRect: () => ({left:0,top:0,width:100,height:100}) } },
-    targets: new Map([['starter', {partIds: ['motor']}]]),
-    hierarchy: { parts: new Map([['motor', {meshes}]]) },
-    round, tolerance: .2, show() {}, render() {},
+    scene: {
+      controls, requestRender() {}, setHeld: m => held.push(m?.length ?? 0), visibleShare: () => visible,
+      canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) },
+    },
+    fade: { apply() {}, restore() {}, clear: false, meshes: new Set() },
+    panel: { querySelector: () => null },
+    tag: { classList: classes(), style: {}, offsetWidth: 10, offsetHeight: 5 },
+    targets: new Map([[id, { partIds: ['motor'] }], ...Object.keys(others).map(o => [o, { partIds: [o] }])]),
+    hierarchy: { parts: new Map([['motor', { meshes }], ...Object.entries(others).map(([o, m]) => [o, { meshes: [m] }])]) },
+    round, tolerance: .5, show() {}, score() {}, frame: 0,
+    say: (message, tone = '', title = '') => { if (message) said.push([tone, title || message]); },
+    feel: right => felt.push(right),
   });
-  const event = {pointerId: 2, button: 0, isPrimary: true, clientX: 51, clientY: 50};
-  const button = {dataset: {drag:'starter'}, setPointerCapture() {}};
-  const positions = () => meshes.map(m => m.position.toArray());
-  const initial = positions();
+  const event = { pointerId: 2, pointerType: 'mouse', button: 0, isPrimary: true, clientX: 50, clientY: 90 };
+  const button = { dataset: { drag: id }, classList: classes(), setPointerCapture() {} };
+  const pose = () => meshes.map(m => [m.position.toArray(), m.scale.toArray()]);
+  return { play, round, controls, event, button, pose, meshes, said, felt, held, frames, initial: pose() };
+}
+
+test('a touch on the tray is not a drag until the finger moves', t => {
+  const { play, event, button, pose, initial, round, controls, said, held } = dragSetup(t);
+  play.drag(event, button);
+  button.onpointermove({ ...event, clientX: 53 });
+  assert.deepEqual(pose(), initial);
+  button.onpointerup(event);
+  assert.deepEqual([round.misses, said, held, controls.enabled], [0, [], [], true]);
+});
+
+test('a drag moves grouped meshes together and restores exact poses on cancel and snap', t => {
+  const { play, event, button, pose, initial, meshes, round, controls, said, felt, held, frames } = dragSetup(t);
   play.drag(event, button);
   assert.equal(controls.enabled, false);
-  button.onpointermove({...event, clientX: 75});
-  assert.notDeepEqual(positions(), initial);
+  button.onpointermove({ ...event, clientX: 75 });
+  assert.notDeepEqual(pose(), initial);
   assert.ok(Math.abs(meshes[0].position.distanceTo(meshes[1].position) - 2) < 1e-8);
   button.onpointercancel(event);
-  assert.deepEqual(positions(), initial);
-  assert.equal(controls.enabled, true);
-  assert.equal(round.misses, 0);
-  let settle;
-  const prev = globalThis.requestAnimationFrame;
-  t.after(() => { if (prev) globalThis.requestAnimationFrame = prev; else delete globalThis.requestAnimationFrame; });
-  globalThis.requestAnimationFrame = cb => { settle = cb; return 1; };
+  assert.deepEqual(pose(), initial);
+  assert.deepEqual([controls.enabled, round.misses, felt], [true, 0, []]);
+
   play.drag(event, button);
-  button.onpointerup(event);
-  settle(performance.now() + 200);
+  button.onpointermove({ ...event, clientY: 52 });
+  button.onpointerup({ ...event, clientY: 51 });
+  frames.at(-1)(performance.now());
   assert.equal(round.score, 1);
   assert.equal(controls.enabled, true);
-  assert.deepEqual(positions(), initial);
+  assert.deepEqual(pose(), initial);
+  assert.deepEqual(said.at(-1), ['right', 'Starter motor mounted']);
+  assert.deepEqual(felt, [true]);
+  assert.deepEqual(held, [2, 0, 2, 0]);
+});
+
+test('a finger is lifted clear of the part it carries', t => {
+  const { play, event, button, round, frames } = dragSetup(t);
+  const touch = { ...event, pointerType: 'touch', clientY: 150 };
+  play.drag(touch, button);
+  button.onpointermove({ ...touch, clientY: 121 });
+  button.onpointerup({ ...touch, clientY: 120 });
+  frames.at(-1)(performance.now());
+  assert.equal(round.score, 1);
+});
+
+test('a mount out of sight is explained, not counted as a miss', t => {
+  const { play, event, button, pose, initial, round, said, felt } = dragSetup(t, { visible: .05 });
+  play.drag(event, button);
+  button.onpointermove({ ...event, clientY: 50 });
+  button.onpointerup({ ...event, clientY: 50 });
+  assert.deepEqual([round.misses, round.score, felt], [0, 0, []]);
+  assert.equal(said.at(-1)[0], '');
+  assert.match(said.at(-1)[1], /hidden from this side/);
+  assert.deepEqual(pose(), initial);
+});
+
+test('a miss names the other magneto when that is where it was put', t => {
+  const right = new Mesh(new BoxGeometry());
+  right.position.set(3, 0, -4);
+  right.updateMatrixWorld();
+  const { play, event, button, round, said, felt } = dragSetup(t, { id: 'magneto-left', others: { 'magneto-right': right } });
+  const drop = clientX => {
+    play.drag(event, button);
+    button.onpointermove({ ...event, clientX, clientY: 50 });
+    button.onpointerup({ ...event, clientX, clientY: 50 });
+  };
+  drop(50 + 50 * 3 / (10 * Math.tan(Math.PI / 8)));
+  assert.match(said.at(-1)[1], /right magneto’s place/);
+  drop(10);
+  assert.match(said.at(-1)[1], /^Not there/);
+  assert.deepEqual([round.misses, felt], [2, [false, false]]);
 });

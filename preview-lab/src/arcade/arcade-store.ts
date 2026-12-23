@@ -3,6 +3,38 @@ import { EMPTY_STATS, type ArcadeStats } from './arcade-game.ts';
 
 const STATS_KEY = 'medis.arcade';
 const TIMED_KEY = 'medis.arcade-timed';
+const MISSING_KEY = 'medis.arcade-missing';
+
+/** How Missing Parts looks and responds. The first value of each is the default. */
+export const MISSING_CHOICES = {
+  nameSize: ['small', 'large'],
+  dragName: ['short', 'always', 'off'],
+  vibration: ['both', 'right', 'off'],
+} as const;
+export type MissingOptions = { [K in keyof typeof MISSING_CHOICES]: (typeof MISSING_CHOICES)[K][number] };
+
+export function missingOptions(): MissingOptions {
+  let saved: Record<string, unknown> = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(MISSING_KEY) ?? 'null') ?? {};
+  } catch {
+    // Storage may be unavailable or contain incomplete JSON.
+  }
+  return Object.fromEntries(
+    Object.entries(MISSING_CHOICES).map(([key, values]) => [
+      key,
+      (values as readonly unknown[]).includes(saved[key]) ? saved[key] : values[0],
+    ])
+  ) as MissingOptions;
+}
+
+export function setMissingOptions(options: MissingOptions): void {
+  try {
+    localStorage.setItem(MISSING_KEY, JSON.stringify(options));
+  } catch {
+    // As below: the choice lasts until the page closes.
+  }
+}
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;

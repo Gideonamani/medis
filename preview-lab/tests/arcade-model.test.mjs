@@ -1,4 +1,4 @@
-import { missingParts } from '../src/arcade/missing-parts.ts';
+import { missingParts, snapParts } from '../src/arcade/missing-parts.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -62,6 +62,13 @@ test(
     };
     for (const root of gltf.scenes[gltf.scene ?? 0].nodes) visit(root, []);
     for (const part of missingParts) assert.ok(found.has(part.id), `Missing Parts target absent: ${part.id}`);
+    const names = gltf.nodes.map((node) => PropertyBinding.sanitizeNodeName(node.name ?? ''));
+    for (const part of snapParts) assert.ok(names.some((name) => part.match.test(name)), `Missing Parts target absent: ${part.id}`);
+    // Neither magneto may leave a piece floating when both are missing.
+    const magnetos = ARCADE_PARTS.find((part) => part.id === 'magnetos');
+    for (const name of names.filter((n) => magnetos.match.test(n))) {
+      assert.equal(snapParts.filter((part) => part.match.test(name)).length, 1, name);
+    }
     const missing = ARCADE_PARTS.filter((part) => !found.has(part.id)).map((part) => part.id);
     assert.deepEqual(missing, [], `no part in ${entry.asset.file} for: ${missing.join(', ')}`);
   }

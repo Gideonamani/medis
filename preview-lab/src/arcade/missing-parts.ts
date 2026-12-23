@@ -1,4 +1,4 @@
-import { ARCADE_PARTS } from './arcade-parts.ts';
+import { ARCADE_PARTS, type ArcadePart } from './arcade-parts.ts';
 
 export type MissingMode = 'missing-snap' | 'missing-recall';
 
@@ -18,6 +18,19 @@ const aliases: Record<string, string[]> = {
   'fuel-strainer': ['gascolator'],
 };
 export const missingParts = ARCADE_PARTS.filter(part => Object.hasOwn(aliases, part.id));
+
+/** Dragged one at a time, so each magneto has its own mount. Typing "magneto" still answers for both. */
+const magneto = (side: 'left' | 'right'): ArcadePart => ({
+  ...ARCADE_PARTS.find(part => part.id === 'magnetos')!,
+  id: `magneto-${side}`,
+  name: `${side === 'left' ? 'Left' : 'Right'} magneto`,
+  match: new RegExp(`^Slick_(?:4251|4371)_${side}_`),
+  job: 'One of two. Makes the spark for the spark plugs.',
+});
+export const snapParts: ArcadePart[] = missingParts.flatMap(part =>
+  part.id === 'magnetos' ? [magneto('left'), magneto('right')]
+    // Short enough for its tile.
+    : part.id === 'dipstick' ? [{ ...part, name: 'Oil dipstick' }] : [part]);
 const normal = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // Permit one insertion, deletion, substitution or adjacent transposition on longer names.
@@ -55,7 +68,8 @@ export class MissingRound {
     this.mode = mode;
     this.remaining = new Set(ids);
     this.total = this.remaining.size;
-    if (!this.total || this.total !== ids.length || ids.some(id => !missingParts.some(p => p.id === id))) {
+    const known = mode === 'missing-snap' ? snapParts : missingParts;
+    if (!this.total || this.total !== ids.length || ids.some(id => !known.some(p => p.id === id))) {
       throw new Error('Invalid missing-part targets');
     }
   }
