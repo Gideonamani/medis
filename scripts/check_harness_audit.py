@@ -72,6 +72,8 @@ D2J_ALLOWANCES = (
               "a lead leaves its magneto outlet through the socket bore, 0.5 mm round the lead"),
     Allowance("Harness_lead_cyl_*", "Slick_4371_*_harness_plate", 0.4,
               "the harness plate's outlet holes clear each lead by 0.5 mm"),
+    Allowance("Harness_lead_cyl_*", "Bendix_S4LN-2*_harness_cap", 0.4,
+              "a Bendix harness cap's outlet bores (7.2 mm) clear each lead by about 0.45 mm"),
     Allowance("Harness_lead_cyl_*_upper", "Support_*_top_Harness_loop_clamp_cushion", 0.4,
               "top clip cushion bore is OD + 1 mm: 0.5 mm round the lead it holds"),
     Allowance("Harness_lead_cyl_*_lower", "Support_*_Harness_clamp_cushion", 0.1,
@@ -85,7 +87,10 @@ D2J_ALLOWANCES = (
 D2J_KNOWN: tuple[KnownFailure, ...] = ()
 
 
-def _d2j_leads():
+D2J_ID = "lycoming_o320_d2j"
+
+
+def _d2j_leads(engine_id: str = D2J_ID):
     import build123d as bd
 
     from engines.lycoming_io320_b1a.assemblies.pa30_routes import _connector
@@ -94,10 +99,21 @@ def _d2j_leads():
     from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as A
     from powerplants.geometry import sweep
 
+    from engines.lycoming_o320_d2j.assemblies.standalone_engine import magnetos
+
+    # The engine's own magnetos: a plain-drive Slick sits forward without its pilot adapter, and a Bendix lead starts
+    # at its harness cap socket (`accessories_and_plumbing.bendix_socket_shifts`).
+    pair = magnetos(engine_id)
+    plain, shifts = A.magneto_plain_sides(*pair), A.bendix_socket_shifts(*pair)
     leads = []
-    for number, upper, wire in A.harness_lead_routes():
+    for number, upper, wire in A.harness_lead_routes(plain, shifts):
         label = f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}"
-        start = Station("magneto socket", _vec(P.socket_center(number, upper)), (-1.0, 0.0, 0.0))
+        socket = bd.Vector(*P.socket_center(number, upper))
+        if (number, upper) in shifts:
+            socket += bd.Vector(*shifts[number, upper])
+        elif P.magneto_side(number, upper) in plain:
+            socket += bd.Vector(P.ADAPTER_DEPTH, 0.0, 0.0)
+        start = Station("magneto socket", _vec(socket), (-1.0, 0.0, 0.0))
         target, approach = _connector(I.CYLINDERS[number], cylinder_assembly.spark_connector(1 if upper else -1))
         tip = target + approach * 0.18
         if upper:
@@ -116,20 +132,23 @@ def _d2j_leads():
     return leads
 
 
-def _d2j_context() -> dict[str, list]:
-    """{group: [solids]} round the D2J harness: the standalone engine (cached group by group, the leads left out) and
-    the C172P installation parts that sit round the engine."""
-    from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
+def _d2j_context(engine_id: str = D2J_ID) -> dict[str, list]:
+    """{group: [solids]} round the harness of the D2J, or of another O-320 built from its groups: the standalone
+    engine (cached group by group as the full assembly check caches it, the leads left out) and the C172P
+    installation parts that sit round the engine."""
+    from families.lycoming_parallel_valve.variants import variant
     from scripts.check_memo import run_memo
     from scripts.geometry_cache import cached_list, cached_parts
 
+    prefix = engine_id.removeprefix("lycoming_")
     groups: dict[str, list] = {}
     with run_memo():
-        for name, build, build_args in standalone_groups(include_crankcase_hardware=False, crank_deg=30.0):
+        for name, build, build_args in variant(engine_id).standalone_groups(include_crankcase_hardware=False,
+                                                                             crank_deg=30.0):
             if name in ("crankshaft", "starter_ring"):
                 continue  # inside the case, or at the front of it: nowhere near a lead
             t = time.monotonic()
-            parts = cached_list(f"o320_d2j_standalone__{name}", build, *build_args)
+            parts = cached_list(f"{prefix}_standalone__{name}", build, *build_args)
             if name == "harness":
                 parts = [p for p in parts if not (p.label or "").startswith("Harness_lead_")]
             groups[f"engine:{name}"] = parts
@@ -177,17 +196,18 @@ def _d2j_zones() -> list[SharedZone]:
     return zones
 
 
-def audit_d2j(limits: Limits):
+def audit_d2j(limits: Limits, engine_id: str = D2J_ID):
     from engines.lycoming_o320_d2j import harness_routes as HR
+    from families.lycoming_parallel_valve.variants import variant
 
     t = time.monotonic()
-    leads = _d2j_leads()
+    leads = _d2j_leads(engine_id)
     print(f"Built {len(leads)} leads in {time.monotonic() - t:.0f} s", flush=True)
-    groups = _d2j_context()
+    groups = _d2j_context(engine_id)
     parts, hot = split_context(groups, D2J_EXHAUST)  # exhaust is a part too: see `split_context`
     print(f"Context: {len(parts)} parts, {len(hot)} of them exhaust", flush=True)
     stale = [str(d) for d in HR.stale_stations()]
-    return audit("O-320-D2J (C172P 17274010)", leads, zones=_d2j_zones(), parts=parts, exhaust=hot,
+    return audit(f"{variant(engine_id).model} (C172P 17274010)", leads, zones=_d2j_zones(), parts=parts, exhaust=hot,
                  allowances=D2J_ALLOWANCES,
                  known=D2J_KNOWN, limits=Limits(**{**limits.__dict__, "bend_r": HR.BEND_R}), stale=stale)
 
@@ -292,7 +312,18 @@ def audit_io320(limits: Limits):
                  known=IO320_KNOWN, limits=limits)
 
 
-ENGINES = {"o320-d2j": audit_d2j, "io320-b1a": audit_io320}
+def _o320_engines() -> dict:
+    """`o320-<suffix>` for every other O-320 of the family registry: the D2J's harness audit with that engine's
+    magnetos and parts, in the same C172P bay (the routes were made there)."""
+    from functools import partial
+
+    from families.lycoming_parallel_valve.variants import VARIANTS
+
+    return {f"o320-{eid.removeprefix('lycoming_o320_')}": partial(audit_d2j, engine_id=eid)
+            for eid in VARIANTS if eid.startswith("lycoming_o320_") and eid != D2J_ID}
+
+
+ENGINES = {"o320-d2j": audit_d2j, "io320-b1a": audit_io320, **_o320_engines()}
 
 
 def main(argv: list[str] | None = None) -> int:

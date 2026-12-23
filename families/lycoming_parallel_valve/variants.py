@@ -84,6 +84,14 @@ class EngineVariant:
         return f"{self.package}.assemblies.standalone_engine" if own.is_file() else \
             "engines.lycoming_o320_d2j.assemblies.standalone_engine"
 
+    def standalone_groups(self, **kwargs) -> list[tuple[str, object, tuple]]:
+        """(name, group function, its arguments) in assembly order, from `assembly_module` (the D2J's is told
+        which engine to build)."""
+        module = import_module(self.assembly_module)
+        if self.assembly_module.startswith(f"{self.package}."):
+            return module.standalone_groups(**kwargs)
+        return module.standalone_groups(engine_id=self.engine_id, **kwargs)
+
     def configuration_ids(self) -> list[str]:
         return sorted(p.stem for p in (self.folder / "configurations").glob("*.json"))
 

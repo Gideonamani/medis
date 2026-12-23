@@ -187,7 +187,7 @@ def group_accessories(engine_id: str = D2J_ID) -> list[bd.Shape]:
     """Magnetos, alternator, starter, filler, filter and breather (`accessories_and_plumbing`)."""
     A = accessories_and_plumbing
     return [
-        *A.build_slick_pair(*magnetos(engine_id)),
+        *A.build_magneto_pair(*magnetos(engine_id)),
         *A.build_bracketed_alternator(),
         *A.build_o320_starter_motor(),
         *A.build_o320_oil_filler_and_dipstick(),
@@ -202,7 +202,9 @@ def group_induction_and_drains() -> list[bd.Shape]:
 
 def group_harness(engine_id: str = D2J_ID) -> list[bd.Shape]:
     A = accessories_and_plumbing
-    return list(A.build_o320_standalone_harness(A.magneto_plain_sides(*magnetos(engine_id))))
+    pair = magnetos(engine_id)
+    shifts = tuple(sorted(A.bendix_socket_shifts(*pair).items()))
+    return list(A.build_o320_standalone_harness(A.magneto_plain_sides(*pair), shifts or None))
 
 
 @model

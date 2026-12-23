@@ -22,6 +22,8 @@ from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
 LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
+SOCKET_STUB = 16.0  # straight lead aft of a socket that is not where the stored routes start: past a Bendix cap tower
+# (12 mm above its base) before the lead bends, mm (`illustrative`)
 TOWER_LEAD_OUT = 37.0  # allow for ferrules and tangent setback at first bend, mm (`derived`)
 PLUG_LEAD_IN = 30.0  # straight run into the upper plug terminal, mm (`illustrative`)
 ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
@@ -235,7 +237,10 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
 
     `socket_forward` (mm) moves the lead's start that far forward (+X) along its straight tower lead-out, for a
     magneto seated that much further forward than the stations assume (a plain-drive magneto without the pilot
-    adapter): the lead leaves the plate earlier and joins the same route where the lead-out ends."""
+    adapter): the lead leaves the plate earlier and joins the same route where the lead-out ends. A `(dx, dy, dz)`
+    instead moves the start by all of it, for a socket in another place (a Bendix harness cap): the lead leaves the
+    socket straight aft for `SOCKET_STUB` and then runs straight to the route's next corner past its lead-out, so it
+    takes up the sideways step in one shallow bend."""
     import numpy as np
 
     from core.routing.harness import offset_lead, offset_radii, span_points
@@ -245,8 +250,18 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
     runs = station_runs(number, upper)
     ends = span_ends(number, upper)
     spans = route_data()["leads"][t]
-    start = runs[0][0] + np.asarray((socket_forward, 0.0, 0.0)) if socket_forward else runs[0][0]
-    pts, radii = [start, runs[0][1]], [BEND_R, BEND_R]
+    shift = np.asarray(socket_forward if isinstance(socket_forward, (tuple, list)) else (socket_forward, 0.0, 0.0),
+                       float)
+    start = runs[0][0] + shift
+    sideways = bool(np.linalg.norm(shift[1:]) > 1e-6)
+    pts, radii = [start], [BEND_R]
+    if sideways:
+        aft = (runs[0][1] - runs[0][0]) / np.linalg.norm(runs[0][1] - runs[0][0])
+        pts.append(start + aft * SOCKET_STUB)
+        radii.append(BEND_R)
+    else:
+        pts.append(runs[0][1])
+        radii.append(BEND_R)
     for k, span in enumerate(spans):
         if "trunk" in span:
             oa, ob = trunk_offsets(span["trunk"], t)
@@ -261,6 +276,7 @@ def lead_path(number: int, upper: bool, socket_forward: float = 0.0) -> tuple[li
         pts.extend(runs[k + 1])
         radii.extend([BEND_R] * len(runs[k + 1]))
     out, out_r = [pts[0]], [radii[0]]
+    # (sideways: the route's lead-out end was never added, so the stub runs straight to the span's first corner)
     for q, r in zip(pts[1:], radii[1:]):
         if np.linalg.norm(q - out[-1]) > 1e-6:
             out.append(q)
