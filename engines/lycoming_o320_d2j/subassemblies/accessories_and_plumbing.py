@@ -26,6 +26,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from accessories.bendix_s20 import geometry as bendix
 from accessories.slick_4300 import geometry as slick
 from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
 from core import castings as C
@@ -44,9 +45,83 @@ CLAMP_METAL = "#9aa4ae"
 ROCKER_LAYOUT = cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX
 
 
+def is_bendix(model_no: str) -> bool:
+    """A Bendix S-20 (S4LN-21, S4LN-20) rather than a Slick 4300-series magneto."""
+    return model_no in bendix.ENGINE_MODELS
+
+
 def magneto_plain_sides(left: str, right: str) -> tuple[str, ...]:
-    """Sides whose magneto is a plain-drive model, seated on the pad without the impulse pilot adapter."""
-    return tuple(side for side, m in (("left", left), ("right", right)) if slick.S.COUPLINGS[m] is None)
+    """Sides whose Slick magneto is a plain-drive model, seated on the pad without the impulse pilot adapter.
+
+    A Bendix side is not listed: its leads start at its harness cap (`bendix_socket_shifts`)."""
+    return tuple(side for side, m in (("left", left), ("right", right))
+                 if not is_bendix(m) and slick.S.COUPLINGS[m] is None)
+
+
+def _bendix_pose(y: float, z: float):
+    """A Bendix S-20 seats on the pad itself, with only its gasket (no pilot adapter; `reconstructed`)."""
+    return RearStack(P.magneto_pad_x(), (y, z), 0.0, 90 if y > 0 else -90).component
+
+
+def _bendix_ear_angle(clock: float) -> float:
+    """Turn of the Bendix flange ears, from its local +Y, onto the pad studs at the register clock +-90 deg (the
+    same stud axes as the Slick pilot adapter's)."""
+    return -(clock + 90.0)
+
+
+@memo
+def build_bendix(model_no: str, side: str) -> list[bd.Solid]:
+    """One Bendix S-20 on its rear pad, `side` left (+Y) or right (-Y): exterior and harness cap
+    (`accessories.bendix_s20.build_bendix_exterior`, flange ears on the pad's studs)."""
+    y, z, clock = P.magneto_mounts_yzc()[0 if side == "left" else 1]
+    exterior = bendix.build_bendix_exterior(model_no, slot_spacing=P.MAGNETO_STUD_PCD,
+                                            ear_angle_deg=_bendix_ear_angle(clock))
+    return placement.placed(exterior, _bendix_pose(y, z), f"Bendix_{model_no}_{side}", ("",))
+
+
+def build_magneto_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
+    """The two magnetos by model number: Slick 4300-series (`build_slick_pair`) or Bendix S-20 (`build_bendix`)."""
+    if not (is_bendix(left) or is_bendix(right)):
+        return build_slick_pair(left, right)
+    if not (is_bendix(left) and is_bendix(right)):
+        raise ValueError(f"A mixed Slick and Bendix pair ({left}, {right}) is not modelled")
+    return [*build_bendix(left, "left"), *build_bendix(right, "right")]
+
+
+def bendix_socket_shifts(left: str, right: str) -> dict[tuple[int, bool], tuple[float, float, float]]:
+    """(cylinder, upper) -> world shift from the Slick plate socket the stored lead routes start at to the Bendix
+    harness cap socket that carries the lead, for each lead from a Bendix side.
+
+    The distributor fires its outputs in turn round the block on both makes; the Slick plate's square of sockets
+    turned 45 deg about the block's centre lands on the Bendix cap's diamond, so each lead keeps its place in the
+    firing order (`derived` from the two reconstructions)."""
+    import numpy as np
+
+    shifts: dict[tuple[int, bool], tuple[float, float, float]] = {}
+    for side, model_no in (("left", left), ("right", right)):
+        if not is_bendix(model_no):
+            continue
+        y, z, _clock = P.magneto_mounts_yzc()[0 if side == "left" else 1]
+        pose = _bendix_pose(y, z)
+        outlets = [np.asarray(tuple((pose * bd.Pos(*q)).position)) for q in bendix.harness_outlets()]
+        centre = np.mean(outlets, axis=0)
+        sign = 1 if y > 0 else -1
+        slick_centre = np.asarray((P.magneto_tower_x(), y + sign * slick.S.BLOCK_X, z))
+        taken = set()
+        for number in I.CYLINDERS:
+            for upper in (True, False):
+                if P.magneto_side(number, upper) != side:
+                    continue
+                socket = np.asarray(P.socket_center(number, upper), float)
+                dy, dz = (socket - slick_centre)[1:]
+                c, s_ = cos(radians(45.0)), sin(radians(45.0))
+                target = centre[1:] + np.asarray((c * dy - s_ * dz, s_ * dy + c * dz))
+                k = min(range(len(outlets)), key=lambda i: float(np.linalg.norm(outlets[i][1:] - target)))
+                if k in taken:
+                    raise AssertionError(f"Two leads of the {side} Bendix map to one cap socket")
+                taken.add(k)
+                shifts[(number, upper)] = tuple(float(v) for v in outlets[k] - socket)
+    return shifts
 
 
 @memo
@@ -430,7 +505,7 @@ def _arc_wire(f) -> bd.Wire:
     return bd.Wire(edges)
 
 
-def harness_lead_routes(plain_sides: tuple[str, ...] = ()):
+def harness_lead_routes(plain_sides: tuple[str, ...] = (), socket_shifts: dict | None = None):
     """(cylinder, upper, wire) for the eight D2J leads, magneto socket to plug terminal or elbow corner (#70, #116).
 
     Each lead runs straight through its stations (`harness_stations.py`) and along its stored spans between them
@@ -445,6 +520,8 @@ def harness_lead_routes(plain_sides: tuple[str, ...] = ()):
     for number, upper in sorted(((n, u) for n in I.CYLINDERS for u in (True, False)), key=lambda k: (not k[1], k[0])):
         # A lead to a plain-drive magneto (no pilot adapter) leaves its plate ADAPTER_DEPTH further forward.
         forward = P.ADAPTER_DEPTH if P.magneto_side(number, upper) in plain_sides else 0.0
+        # A lead from a Bendix cap socket starts where that socket is (`bendix_socket_shifts`).
+        forward = (socket_shifts or {}).get((number, upper), forward)
         f = HR.lead_fillet(number, upper, forward)
         if f.feasible:
             wire = _arc_wire(f)
@@ -563,7 +640,8 @@ def harness_clips() -> list[bd.Solid]:
 
 
 @memo
-def build_o320_standalone_harness(plain_sides: tuple[str, ...] = ()) -> list[bd.Solid]:
+def build_o320_standalone_harness(plain_sides: tuple[str, ...] = (),
+                                  socket_shifts: tuple | None = None) -> list[bd.Solid]:
     """O-320-D2J ignition harness (#70): 8 leads, lower terminal elbows, 5/8"-24 B-nuts and clips.
 
     Standard Lycoming wiring (60297-30 Fig. 5-1): upper leads on the magneto's own bank, lower leads crossed
@@ -572,7 +650,7 @@ def build_o320_standalone_harness(plain_sides: tuple[str, ...] = ()) -> list[bd.
     parts: list[bd.Solid] = []
 
     # 1. Swept ignition leads (Slick 4371 towers -> all 8 REM38E plugs)
-    for number, upper, path in harness_lead_routes(plain_sides):
+    for number, upper, path in harness_lead_routes(plain_sides, dict(socket_shifts or ())):
         parts.append(
             sweep(
                 f"Harness_lead_cyl_{number}_{'upper' if upper else 'lower'}",

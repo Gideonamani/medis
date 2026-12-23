@@ -102,13 +102,16 @@ def flat_spring():
     return bd.extrude(bd.Polygon(*edges, align=None), amount=4)
 
 
-def main_housing():
+def main_housing(slot_spacing: float | None = None, ear_angle_deg: float = 0.0):
+    """The cast housing. On an engine, `slot_spacing` is the pad's stud spacing and `ear_angle_deg` turns the flange
+    ears (about the drive axis, from local +Y) onto its studs; the standalone model keeps the photo reconstruction."""
     frame = rounded_prism(S.width, S.height, 19, S.frame_end - 8, S.case_x, 8)
     shoulder = rounded_prism(S.width - 6, S.height - 6, 17, 5, S.case_x, 4)
-    flange = cylinder(S.flange_radius, S.flange_height, 0) + block(30, 94, 5)
-    half_spacing = S.mount_slot_spacing / 2
+    half_spacing = (S.mount_slot_spacing if slot_spacing is None else slot_spacing) / 2
+    ears = block(30, max(94, 2 * half_spacing + 8), 5)
     for y in (-half_spacing, half_spacing):
-        flange -= bd.Pos(0, y, 0) * bd.extrude(bd.SlotOverall(18, 7), amount=S.flange_height)
+        ears -= bd.Pos(0, y, 0) * bd.extrude(bd.SlotOverall(18, 7), amount=S.flange_height)
+    flange = cylinder(S.flange_radius, S.flange_height, 0) + bd.Rot(0, 0, ear_angle_deg) * ears
     cavity = rounded_prism(
         S.width - 2 * S.wall, S.height - 2 * S.wall, 16, S.frame_end - 9, S.case_x, 9
     )
@@ -202,6 +205,50 @@ def identification_plate():
         drill = bd.Pos(x - 5, .1, z - 25) * bd.Rot(90, 0, 0) * cylinder(1.25, .9, 0)
         plate -= drill
     return plate
+
+
+# The harness cap over the distributor housing's rear outlet: a lead socket over each distributor block output
+# (`OUTPUTS`, reconstructed), so the outlets sit on a diamond round the block where the Slick plate's sit on a square.
+CAP_DEPTH = 5.0
+CAP_TOWER = 7.0
+
+
+def harness_cap():
+    gx = S.gear_axis_x
+    cap = cylinder(19.5, CAP_DEPTH, S.cover_end, gx)
+    for x, y in OUTPUTS:
+        cap += cylinder(6, CAP_TOWER, S.cover_end + CAP_DEPTH, gx + x, y)
+        cap -= cylinder(3.6, CAP_DEPTH + CAP_TOWER + 1, S.cover_end - 0.5, gx + x, y)
+    return cap
+
+
+def harness_outlets() -> tuple[tuple[float, float, float], ...]:
+    """Local (x, y, z) of each harness cap socket at the cap's base, where a lead's straight lead-out starts."""
+    return tuple((S.gear_axis_x + x, y, S.cover_end) for x, y in OUTPUTS)
+
+
+ENGINE_MODELS = {"S4LN-21": "impulse coupling", "S4LN-20": "no impulse coupling"}
+
+
+def build_bendix_exterior(model: str = "S4LN-21", *, slot_spacing: float | None = None,
+                          ear_angle_deg: float = 0.0) -> bd.Compound:
+    """The exterior an engine assembly shows: housing, distributor housing, breaker cover, data plate, their screws
+    and the harness cap. The S4LN-21 and S4LN-20 look the same outside (the -21 has the impulse coupling)."""
+    if model not in ENGINE_MODELS:
+        raise KeyError(f"No Bendix {model!r}; the engine exteriors are {sorted(ENGINE_MODELS)}")
+    parts = [
+        labeled(main_housing(slot_spacing, ear_angle_deg), "housing", CAST),
+        labeled(distributor_housing(), "distributor_housing", CAST),
+        labeled(bd.Pos(-18, 0, 76) * breaker_cover(), "breaker_cover", CAST),
+        labeled(bd.Pos(5, 37.1, 25) * identification_plate(), "data_plate", STEEL),
+        labeled(harness_cap(), "harness_cap", BLACK),
+    ]
+    for group, shape, places in (("join_screw", screw(1.45, 6), HOUSING_JOIN_SCREWS),
+                                 ("breaker_cover_screw", screw(1.5, 3), BREAKER_COVER_SCREWS),
+                                 ("data_plate_screw", bd.Rot(90, 0, 0) * screw(1.1, 1.6), DATA_PLATE_SCREWS)):
+        for i, xyz in enumerate(places, 1):
+            parts.append(labeled(bd.Pos(*xyz) * deepcopy(shape), f"{group}_{i}", STEEL))
+    return bd.Compound(label=f"Bendix {model}", children=parts)
 
 
 def _parts() -> dict[int, tuple[bd.Shape, str, list[tuple[float, float, float]]]]:

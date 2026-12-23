@@ -263,16 +263,13 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
 def bake_template_engine(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
     """Any engine of TEMPLATE_ENGINES: its `standalone_groups`, each group cached under the engine's `short` name."""
     import build123d as bd
-    from importlib import import_module
 
     sys.path.insert(0, str(ROOT))
     from scripts.bake_c172p_installation_story import REST_CRANK_DEG
     from scripts.geometry_cache import bake_group
 
     v = TEMPLATE_ENGINES[baker.model_id]
-    module = import_module(v.assembly_module)
-    groups = module.standalone_groups(crank_deg=REST_CRANK_DEG) if v.assembly_module.startswith(v.package) else \
-        module.standalone_groups(engine_id=v.engine_id, crank_deg=REST_CRANK_DEG)
+    groups = v.standalone_groups(crank_deg=REST_CRANK_DEG)
     raw = out / f"{name}.raw.glb"
     parts = []
     for gname, build, args in groups:
