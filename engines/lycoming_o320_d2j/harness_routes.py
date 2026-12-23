@@ -22,7 +22,8 @@ from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import S
 
 LEAD_OD = S.harness_lead_od  # spec.py, `illustrative`
-SOCKET_STUB = 12.0  # straight lead aft of a socket that is not where the stored routes start (Bendix cap), mm (`illustrative`)
+SOCKET_STUB = 16.0  # straight lead aft of a socket that is not where the stored routes start: past a Bendix cap tower
+# (12 mm above its base) before the lead bends, mm (`illustrative`)
 TOWER_LEAD_OUT = 37.0  # allow for ferrules and tangent setback at first bend, mm (`derived`)
 PLUG_LEAD_IN = 30.0  # straight run into the upper plug terminal, mm (`illustrative`)
 ELBOW_DROP = 9.0  # lower terminal elbow: plug face to bend, mm (`illustrative`)
