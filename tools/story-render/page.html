@@ -67,7 +67,12 @@ try {
   // Engine frame (+X forward, +Y left, +Z up, metres) to glTF (+Y up).
   const e2g = (x, y, z) => new THREE.Vector3(x, z, -y);
 
-  // The camera backs off from the assembled powerplant to the finished layout as the clip plays.
+  // Flow markers belong to one clip each, as in the viewers: they show only while that clip plays.
+  const helpers = [];
+  gltf.scene.traverse((o) => { if (typeof o.userData?.motion_helper === "string") helpers.push(o); });
+  const showHelpers = (clip) => { for (const o of helpers) o.visible = o.userData.motion_helper === clip; };
+
+  // The camera follows the measured size of the powerplant as it comes apart, a little ahead of the parts.
   const T = story.exploded_duration_s;
   const context = new Set(story.hidden || []);
   function sphereAt(t) {
@@ -83,12 +88,21 @@ try {
     actions.exploded.stop();
     return box.getBoundingSphere(new THREE.Sphere());
   }
-  const [near, far] = [sphereAt(0), sphereAt(T)];
+  const SAMPLES = 40;
+  const spheres = Array.from({ length: SAMPLES + 1 }, (_, k) => sphereAt((k / SAMPLES) * T));
+  function frameAt(s) {
+    const x = Math.min(Math.max(s / T, 0), 1) * SAMPLES, k = Math.min(Math.floor(x), SAMPLES - 1);
+    const at = (i) => spheres[Math.min(i, SAMPLES)];
+    const mix = (a, b, u) => ({ center: a.center.clone().lerp(b.center, u), radius: THREE.MathUtils.lerp(a.radius, b.radius, u) });
+    const now = mix(at(k), at(k + 1), x - k);
+    const soon = mix(at(k + 1), at(k + 2), x - k);
+    return { center: now.center, radius: Math.max(now.radius, soon.radius) };
+  }
   function camAt(s) {
-    const u = THREE.MathUtils.smoothstep(s / T, 0, 0.6);
+    const f = frameAt(s);
     const az = THREE.MathUtils.degToRad(40 + 15 * (s / T)), el = THREE.MathUtils.degToRad(20);
-    const target = near.center.clone().lerp(far.center, u);
-    const d = (0.82 * THREE.MathUtils.lerp(near.radius, far.radius, u)) / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
+    const target = f.center;
+    const d = (0.82 * f.radius) / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
     camera.position.copy(target).addScaledVector(e2g(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el)), d);
     camera.lookAt(target);
   }
@@ -146,6 +160,7 @@ try {
     if (current !== name) {
       for (const a of Object.values(actions)) a.stop();
       actions[name].reset().play();
+      showHelpers(name);
       current = name;
     }
     const dur = actions[name].getClip().duration;

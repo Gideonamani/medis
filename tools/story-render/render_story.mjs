@@ -5,7 +5,7 @@
 //        [--fps 30] [--width 1280] [--height 720] [--clips exploded,reassembly] [--frames N]
 //
 // Plays the named clips one after another in three.js (headless Chromium, software WebGL),
-// backs the camera off from the assembled powerplant to the finished layout (reassembly is the
+// keeps the camera on the powerplant as it comes apart (reassembly is the
 // exploded clip played backwards), captions each
 // stage from story.json, and pipes the frames to ffmpeg (H.264, yuv420p).
 //
