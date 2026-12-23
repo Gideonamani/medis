@@ -1,12 +1,10 @@
 # MEDIS Exploded-View & Single-Clip Reassembly Standard (Option B)
 
-> **Status**: Adopted design standard for MEDIS (`medis`) and the `4212PistonEngine` viewer. Implementation is scheduled for **Phase 3 (Web Export, Motion Baking & Completeness Gate)** alongside the linked cross-repo contract PR (`4212.animated-study/v1` + `releases/completeness.json`).
-
-> **Changing (first of two steps).** The layout rules in section 2 (Rules 2 to 4, and Rule 5 items 6 and 7) are being replaced by the role-based layout in section 0. The published clips still come from section 2 until the owner has approved the still pictures. Then the clips move over, and the planner, the solver and the hand-set distances are deleted.
+> **Status**: the PA-30 and C172P installations use section 0. The standalone engines and the accessories still bake their exploded clips from section 2; the engines already lay out from the same template (`scripts/exploded_stills.py`) and move over next.
 
 ---
 
-## 0. Role-based layout (new)
+## 0. Role-based layout
 
 The layout is authored once per engine architecture, and only the distances are computed. Adding a model should add no layout code.
 
@@ -22,7 +20,8 @@ The layout is authored once per engine architecture, and only the distances are 
 2. **Groups move whole.** Parts with the same role and unit always travel together.
 3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. Neighbours that would run into each other are staggered along the lane.
 4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build.
-5. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
+5. **Timing.** Stages run in template order. Inside a stage, roles leave in the order the stage lists them, each starting when the one before it is half way; roles listed together that share a rank leave together. `STAGE_SECONDS`, `STEP_OVERLAP` and `HOLD` set the pace for every model.
+6. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
 
 Lay out, check and draw any finished GLB in seconds, with no CAD runtime (drawing needs `npm ci --prefix preview-lab`):
 
@@ -30,7 +29,13 @@ Lay out, check and draw any finished GLB in seconds, with no CAD runtime (drawin
 python scripts/exploded_stills.py <model id> --glb model.glb.gz [--manifest library.manifest.json] --out build/stills
 ```
 
-It does not judge the way out: the path sweep (Rule 5, items 1 to 5) still has to pass before a clip is baked.
+Then check the way out on the CAD solids, before the clip is published (long: run it detached):
+
+```bash
+python scripts/check_explode_paths.py <model id> --parts-cache build/<model>.pkl --json build/<model>.sweep.json
+```
+
+The bakers call the same layout (`scripts/installation_clip.py`), so what was checked is what plays. To change a layout, edit the template line, look at the stills, sweep, bake.
 
 ---
 
@@ -83,10 +88,8 @@ Before a baked exploded clip can pass QA:
 2. Run AABB broad-phase + triangle-mesh narrow-phase overlap checks across all non-mating moving/stationary part pairs.
 3. Fail the check if any transit pass-through or final-pose overlap exceeds the tolerance threshold, reporting the exact colliding pair, timestamp, and axis needed to fix the manifest.
 4. With a single straight-line explode (each part at `explode × vector`), a part that sits ahead of another along the axis must move at least as far, or the two pass through each other early in the clip even when the end pose is clear. A pairwise check needs only the relative vector of each pair; pairs that share a vector never change. `explode_path_interferences()` in `scripts/check_pa30_propeller.py` does this with exact solids at ≤ 8 mm of relative travel per sample, and found 16 such pass-throughs that its `explode = 1.0` check had passed (PR #59 review).
-5. **One checker, one planner (`core/explode_paths.py`).** Every baked exploded clip is a `core.explode_plan.Plan` (per label, straight eased `Move`s; JSON beside the model) and is judged by `core.explode_paths.sweep` (every pair whose swept boxes meet, posed at ≤ 8 mm of relative travel; overlap growth over the assembled overlap, so bolts in holes are not reported) plus `final_pose_hits` (end pose). A mesh-sample broad phase and a manifold3d overlap volume keep it to minutes for an 800-solid installation. Pairs the model itself has through each other at rest (an uncut cowl) are listed as `waived` in the plan with a reason; they are modelling gaps to fix in the part. Per-model scripts only build the parts and the plan: `scripts/check_pa30_story_paths.py`, `scripts/check_c172p_story_paths.py`.
-6. **Plan, do not guess vectors.** `core.explode_paths.Teardown` plans a teardown as sequential disassembly of rigid groups: outermost first, each along the shortest straight (or two-leg) path that is clear of every other group, as far as it takes to clear what is still in place plus the gap; phase B then stacks distances up from the last group out, and phase C replays the order and pushes out any parked group a later move runs into. A group blocked in every direction is reported as stuck, which is a design issue, not something to hide in the schedule. `scripts/plan_pa30_story.py` is the PA-30 example.
-7. **Stage the layout, longitudinal first (`Teardown.run(staged=True)`).** A planner that only stacks groups along their escape direction builds a tall column (cowls, hoses and exhaust above and below the engine) and scatters side hardware along Y. The staged layout keeps each group's shortest clear escape path and then slides it along X to the nearest station whose box clears every other group's box (earlier groups at their final pose, later ones still assembled) by the gap, with the whole path clear: the exploded assembly reads left to right, at small heights, in a staircase. A slide blocked on the way stays blocked for every longer slide that way. Where no station is free the group is stacked along its escape direction (phase B), and groups that leave along X stack up along X (the one removed first goes furthest). `axis_weight` makes X cheap and Y dear so that path choice avoids Y. Hierarchy: a part inside a cage (the PA-30 accessories inside the mount truss) is planned as one rigid unit with its neighbours first, then exploded in the free space in front of the cage.
-8. **Context that is not the model's subject is hidden in the clip, not left as a backdrop.** The PA-30 wing-root slab shrinks away in the first second of the exploded clip (scale track), so the layout and the camera frame the powerplant; reassembly plays the clip backwards and grows it back.
+5. **One checker (`core/explode_paths.py`).** An installation's exploded clip is a `core.explode_plan.Plan` (per label, straight eased `Move`s) made from part roles (section 0) and judged by `core.explode_paths.sweep` (every pair whose swept boxes meet, posed at ≤ 8 mm of relative travel; overlap growth over the assembled overlap, so bolts in holes are not reported) plus `final_pose_hits` (end pose). `scripts/check_explode_paths.py` runs both for any installation.
+6. **Context that is not the model's subject is hidden in the clip, not left as a backdrop.** Parts with the `context` role shrink away in the first second of the exploded clip (scale track), so the layout and the camera frame the powerplant; reassembly plays the clip backwards and grows it back.
 
 ---
 

@@ -37,7 +37,7 @@ from core.system_membership import enrich_contract, normalize_solver_layers  # n
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
-from installation_clip import contract_motions, exploded_channels, plan_for  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for, video_story  # noqa: E402
 from scripts import valvetrain_motion as VM  # noqa: E402
 from scripts.export_web import load_budget, optimize, summary as opt_summary  # noqa: E402
 from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
@@ -370,6 +370,9 @@ def main() -> int:
     contract_path = out / f"{args.name}-contract.json"
 
     part_names, plan = bake_animations(args.source.resolve(), unopt)
+
+    (out / f"{args.name}.story.json").write_text(
+        json.dumps(video_story("Piper PA-30 left · Lycoming IO-320-B1A · firewall forward", plan), indent=1) + "\n", encoding="utf-8")
 
     print("Optimizing animated PA-30 installation GLB with meshopt...", flush=True)
     budget = load_budget()

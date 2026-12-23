@@ -5,8 +5,8 @@
 //        [--fps 30] [--width 1280] [--height 720] [--clips exploded,reassembly] [--frames N]
 //
 // Plays the named clips one after another in three.js (headless Chromium, software WebGL),
-// fades each part of a layer out once it has moved clear of where it was installed (the
-// crankshaft and propeller never fade), moves the camera along a fixed path, captions each
+// backs the camera off from the assembled powerplant to the finished layout (reassembly is the
+// exploded clip played backwards), captions each
 // stage from story.json, and pipes the frames to ffmpeg (H.264, yuv420p).
 //
 // Needs: `npm ci --prefix tools/story-render` (three.js), the pre-installed Playwright

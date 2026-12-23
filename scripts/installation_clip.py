@@ -80,3 +80,12 @@ def contract_motions(plan: Plan) -> list[dict]:
         {"id": "reassembly", "label": "Reassembly overview", "clip": "exploded", "reverse": True,
          "loop": False, "loopable": False, "stages": back},
     ]
+
+
+def video_story(title: str, plan: Plan) -> dict:
+    """What `tools/story-render/render_story.mjs` needs to film the clip."""
+    return {
+        "title": title, "exploded_duration_s": plan.duration, "hidden": plan.hidden,
+        "stages": [{"id": s["id"], "label": s["label"], "t0": s["start"] * plan.duration, "t1": s["end"] * plan.duration}
+                   for s in plan.stages],
+    }

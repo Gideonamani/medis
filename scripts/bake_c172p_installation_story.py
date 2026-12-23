@@ -54,7 +54,7 @@ from scripts.bake_o320_web_release import (  # noqa: E402
 )
 import valvetrain_motion as VM  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
-from installation_clip import contract_motions, exploded_channels, plan_for  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for, video_story  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
 
 MODEL_ID = "c172p-o320-d2j-installation"
@@ -423,12 +423,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         "system_motions": flow_bake.motions,
         "systems": flows.systems,
         "rest_crank_deg": REST_CRANK_DEG,
-        "exploded_duration_s": plan.duration,
-        "stages": [{"id": st["id"], "t0": st["start"] * plan.duration, "t1": st["end"] * plan.duration,
-                    "label": st["label"]} for st in plan.stages],
-        "parts": {p.name: {"layer": p.layer, "kind": p.kind,
-                           "moves": [[c / 1000.0 for c in m.vec] + [m.t0, m.t1] for m in plan.moves[p.name]]}
-                  for p in parts},
+        **video_story("Cessna 172P · Lycoming O-320-D2J · firewall forward", plan),
     }
     print(f"Baked {out_glb.name}: {len(parts)} parts, tracks op={len(op_tracks)} exp={len(exp_tracks)}, "
           f"{out_glb.stat().st_size / 1e6:.1f} MB")
