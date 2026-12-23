@@ -1,0 +1,13 @@
+{
+  "schema": "medis.engine-preview/v1",
+  "model_id": "lycoming-o320-d2j",
+  "short": "d2j",
+  "library": "lycoming-o320-de-library",
+  "library_base": true,
+  "own_bake": true,
+  "contract": {
+    "name": "O-320-D2J",
+    "case": "LW-18402-2 Type 1 (30°) crankcase",
+    "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit."
+  }
+}

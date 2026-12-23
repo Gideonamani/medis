@@ -16,8 +16,18 @@ ENGINE_LAYERS = {
     "exhaust": 1, "sump": 2, "accessory-housing": 2, "timing-train": 4, "crankcase": 5,
     **{f"cylinder-{i}": 3 for i in range(1, 5)},
 }
+
+
+def _template_models() -> tuple[str, ...]:
+    """The family template's engines other than the D2J (#330, the O-320-E2D first): the D2J's parts with their own,
+    classified as the D2J's."""
+    from families.lycoming_parallel_valve.variants import preview_engines
+
+    return tuple(v.preview["model_id"] for v in preview_engines() if not v.preview.get("own_bake"))
+
+
 MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left",
-          "lycoming-o320-e2d")  # the E2D (#330) is the D2J's parts with its own pistons, classified as the D2J's
+          *_template_models())
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:

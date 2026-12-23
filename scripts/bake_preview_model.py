@@ -39,7 +39,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 PY = sys.executable
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
+from families.lycoming_parallel_valve.variants import EngineVariant, family_libraries, preview_engines  # noqa: E402
 from bake_accessory import ACCESSORIES  # noqa: E402  (standard library only at import)
 from engine_cards import FIRST_CARDS  # noqa: E402  (standard library only at import)
 
@@ -54,6 +56,21 @@ class Baker:
     entry_points: tuple[str, ...]
 
 
+# Engines with a `preview.json` that the D2J's groups build (`bake_template_engine`), by model id. The O-320-D2J
+# itself has `own_bake`: its bake shares its built engine with the C172P installation's.
+TEMPLATE_ENGINES: dict[str, EngineVariant] = {
+    v.preview["model_id"]: v for v in preview_engines() if not v.preview.get("own_bake")
+}
+
+
+def template_baker(v: EngineVariant) -> Baker:
+    """The bake of a template engine: the D2J's web release script, its assembly module and its own folder (the
+    folder through its spec, which the variant registry imports by name)."""
+    assembly = v.assembly_module.replace(".", "/") + ".py"
+    return Baker(v.preview["model_id"], f"{v.preview['model_id']}-operating-internals", v.preview["model_id"],
+                 ("scripts/bake_o320_web_release.py", assembly, f"engines/{v.engine_id}/spec.py"))
+
+
 BAKERS: dict[str, Baker] = {
     b.model_id: b
     for b in (
@@ -66,14 +83,6 @@ BAKERS: dict[str, Baker] = {
             "lycoming-o320-d2j",
             ("scripts/bake_o320_web_release.py",
              "engines/lycoming_o320_d2j/assemblies/standalone_engine.py"),
-        ),
-        # The first engine built from the family template (#330): the D2J's groups with the E2D's pistons.
-        Baker(
-            "lycoming-o320-e2d",
-            "lycoming-o320-e2d-operating-internals",
-            "lycoming-o320-e2d",
-            ("scripts/bake_o320_web_release.py",
-             "engines/lycoming_o320_e2d/assemblies/standalone_engine.py"),
         ),
         Baker(
             "c172p-o320-d2j-installation",
@@ -98,6 +107,8 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py",
              "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py"),
         ),
+        # Engines built from the family template (#330), one `preview.json` each: the O-320-E2D first.
+        *(template_baker(v) for v in TEMPLATE_ENGINES.values()),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
         *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
@@ -106,9 +117,7 @@ BAKERS: dict[str, Baker] = {
 # Engines baked together into one shared part library (scripts/family_library.py, scaling plan #330). Baking any
 # member bakes them all: each still gets its own bake result, clips, contract and thumbnail, but they share one GLB, which
 # the Preview Lab downloads once and builds each engine from. The first member keeps every part name as in its own GLB.
-FAMILY_LIBRARIES: dict[str, tuple[str, ...]] = {
-    "lycoming-o320-de-library": ("lycoming-o320-d2j", "lycoming-o320-e2d"),
-}
+FAMILY_LIBRARIES: dict[str, tuple[str, ...]] = family_libraries()
 
 
 def library_of(model_id: str) -> str | None:
@@ -251,27 +260,33 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     return out / f"{name}.glb", contract
 
 
-def bake_e2d(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+def bake_template_engine(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    """Any engine of TEMPLATE_ENGINES: its `standalone_groups`, each group cached under the engine's `short` name."""
     import build123d as bd
+    from importlib import import_module
 
     sys.path.insert(0, str(ROOT))
-    from engines.lycoming_o320_e2d.assemblies.standalone_engine import standalone_groups
     from scripts.bake_c172p_installation_story import REST_CRANK_DEG
     from scripts.geometry_cache import bake_group
 
+    v = TEMPLATE_ENGINES[baker.model_id]
+    module = import_module(v.assembly_module)
+    groups = module.standalone_groups(crank_deg=REST_CRANK_DEG) if v.assembly_module.startswith(v.package) else \
+        module.standalone_groups(engine_id=v.engine_id, crank_deg=REST_CRANK_DEG)
     raw = out / f"{name}.raw.glb"
     parts = []
-    for gname, build, args in standalone_groups(crank_deg=REST_CRANK_DEG):
+    for gname, build, args in groups:
         # Own group names, so the shared engine cache keeps the D2J's entries as well.
-        parts.extend(build(*args) if engine_cache is None else bake_group(engine_cache, f"e2d_{gname}", build, *args))
+        parts.extend(build(*args) if engine_cache is None else
+                     bake_group(engine_cache, f"{v.preview['short']}_{gname}", build, *args))
     parts = share_parts(parts)
-    compound = bd.Compound(label="Lycoming_O-320-E2D", children=parts)
+    compound = bd.Compound(label=f"Lycoming_{v.model}", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
-         "--engine", "lycoming_o320_e2d"])
+         "--engine", v.engine_id])
     contract = out / f"{name}-contract.json"
-    (out / "lycoming-o320-e2d-contract.json").replace(contract)
+    (out / f"{baker.model_id}-contract.json").replace(contract)
     return out / f"{name}.glb", contract
 
 
@@ -337,10 +352,10 @@ def bake_accessory(baker: Baker, name: str, out: Path, engine_cache: Path | None
 BAKE_FUNCS = {
     "airborne-211cc": bake_airborne,
     "lycoming-o320-d2j": bake_d2j,
-    "lycoming-o320-e2d": bake_e2d,
     "c172p-o320-d2j-installation": bake_c172p,
     "lycoming-io320-b1a": bake_io320,
     "pa30-io320-b1a-left": bake_pa30,
+    **{model_id: bake_template_engine for model_id in TEMPLATE_ENGINES},
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 
@@ -502,11 +517,18 @@ def bake_library(library: str, results: list[dict], out_root: Path, commit: str)
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, choices=sorted(BAKERS))
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--model", choices=sorted(BAKERS))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--list-models", action="store_true",
+                    help="print every model this script bakes, space-separated, and stop (the workflow's 'all')")
     ap.add_argument("--engine-cache", type=Path, help="keep the built O-320-D2J (BREP) here between bakes")
     ap.add_argument("--allow-dirty", action="store_true", help="bake uncommitted changes (local trials only)")
     args = ap.parse_args()
+    if args.list_models:
+        print(" ".join(BAKERS))
+        return 0
+    if args.model is None or args.out is None:
+        ap.error("--model and --out are required")
 
     if git("status", "--porcelain", "--untracked-files=no") and not args.allow_dirty:
         sys.exit("The working tree has uncommitted changes: a preview is baked from one commit. Commit, or pass --allow-dirty.")

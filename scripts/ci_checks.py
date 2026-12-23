@@ -61,6 +61,15 @@ WEB_EXPORT_MODULES = ROOT / "tools" / "web-export" / "node_modules"
 SCHEMA = "lycoming.ci-results/v1"
 
 
+def _template_engines():
+    """The family template's engines with a Preview Lab record, the O-320-D2J (its own checks) left out."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from families.lycoming_parallel_valve.variants import preview_engines
+
+    return [v for v in preview_engines() if not v.preview.get("own_bake")]
+
+
 @dataclass(frozen=True)
 class Check:
     name: str
@@ -117,12 +126,13 @@ CHECKS: tuple[Check, ...] = (
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
           "cad",
           timeout=2400, shard="d2j-full-assembly"),
-    # The O-320-E2D (#330): the D2J's groups with the E2D's pistons, through the same gates. Its own shard, so it runs
-    # beside the D2J's instead of after it.
-    Check("e2d-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--engine", "lycoming_o320_e2d",
-                                "--json-out", "{out}/e2d_full_assembly.json"),
-          "cad",
-          timeout=2400, shard="e2d-full-assembly"),
+    # Every engine built from the family template (#330, one `preview.json` each), through the same gates as the D2J.
+    # Each its own shard, so they run beside the D2J's instead of after it: the O-320-E2D's is `e2d-full-assembly`.
+    *(Check(f"{v.preview['short']}-full-assembly",
+            (PY, "scripts/check_o320_full_assembly.py", "--engine", v.engine_id,
+             "--json-out", f"{{out}}/{v.preview['short']}_full_assembly.json"),
+            "cad", timeout=2400, shard=f"{v.preview['short']}-full-assembly")
+      for v in _template_engines()),
     Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
           "cad",
           timeout=2400, shard="io320-full-assembly"),
