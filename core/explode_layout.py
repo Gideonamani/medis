@@ -1,0 +1,235 @@
+"""Exploded layout from part roles: an authored template says where, the geometry says how far.
+
+A template (`core/explode_templates/*.json`) puts each role in a lane (forward, aft, up, down, outboard), in order from
+the anchor outwards, and in a stage. The solver only stacks: each rank of a lane starts one gap past the rank inside
+it, measured on the parts' boxes. There is no search and no per-model code. An installation template wraps an engine
+template: its lanes go outside the engine's, its stages come before.
+
+A model that truly differs has an `explode.json` beside it (`medis.explode-exceptions/v1`); every entry gives a reason.
+
+Units are millimetres in the CAD frame (+X forward, +Y left, +Z up). Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from core.part_roles import ROLES, PartRole
+
+Vec = tuple[float, float, float]
+Box = tuple[float, float, float, float, float, float]  # x0, y0, z0, x1, y1, z1
+
+TEMPLATES = Path(__file__).with_name("explode_templates")
+TEMPLATE_SCHEMA = "medis.explode-template/v1"
+EXCEPTIONS_SCHEMA = "medis.explode-exceptions/v1"
+DIRECTIONS: dict[str, Vec] = {"forward": (1, 0, 0), "aft": (-1, 0, 0), "up": (0, 0, 1), "down": (0, 0, -1),
+                              "left": (0, 1, 0), "right": (0, -1, 0)}
+LANES = ("forward", "aft", "up", "down", "outboard")
+OVERLAP_MM = 5.0   # group boxes may touch by this much before a pair is reported
+STAGE_RATIO = 2.5  # the longest stage may take this many times the shortest
+
+
+def union(boxes) -> Box:
+    boxes = list(boxes)
+    return tuple([min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)])
+
+
+def shifted(b: Box, v: Vec) -> Box:
+    return (b[0] + v[0], b[1] + v[1], b[2] + v[2], b[3] + v[0], b[4] + v[1], b[5] + v[2])
+
+
+def centre(b: Box) -> Vec:
+    return ((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2)
+
+
+def _span(b: Box, d: Vec) -> tuple[float, float]:
+    """Extent of a box along an axis direction."""
+    i = next(k for k in range(3) if d[k])
+    return (b[i], b[i + 3]) if d[i] > 0 else (-b[i + 3], -b[i])
+
+
+def _depth(a: Box, b: Box) -> float:
+    """How far two boxes run into each other (mm); negative when they are apart."""
+    return min(min(a[k + 3], b[k + 3]) - max(a[k], b[k]) for k in range(3))
+
+
+# -------------------------------------------------------------------------------------------------- template
+@dataclass(frozen=True)
+class Rank:
+    roles: tuple[str, ...]
+    gap: float
+
+
+@dataclass(frozen=True)
+class Stage:
+    id: str
+    label: str
+    roles: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Template:
+    anchor: frozenset[str]
+    hidden: frozenset[str]
+    lanes: dict[str, tuple[Rank, ...]]
+    stages: tuple[Stage, ...]
+
+    @property
+    def placed(self) -> set[str]:
+        return {r for ranks in self.lanes.values() for rank in ranks for r in rank.roles} | self.anchor | self.hidden
+
+
+def load_template(engine: str = "opposed_engine", installation: str | None = None) -> Template:
+    """The engine template, wrapped by an installation template when one is named."""
+    docs = [json.loads((TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
+            for name in (engine, installation) if name]
+    for doc in docs:
+        if doc.get("schema") != TEMPLATE_SCHEMA:
+            raise ValueError(f"{doc.get('id')}: not a {TEMPLATE_SCHEMA} template")
+    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"])) for d in docs for r in d["lanes"].get(lane, ()))
+             for lane in LANES}
+    stages = tuple(Stage(s["id"], s["label"], tuple(s["roles"])) for d in reversed(docs) for s in d["stages"])
+    t = Template(frozenset(r for d in docs for r in d.get("anchor", ())),
+                 frozenset(r for d in docs for r in d.get("hidden", ())), lanes, stages)
+    in_lanes = [r for ranks in lanes.values() for rank in ranks for r in rank.roles]
+    in_stages = [r for s in stages for r in s.roles]
+    unknown = (set(in_lanes) | set(in_stages) | t.anchor | t.hidden) - set(ROLES)
+    extra = {k for d in docs for k in d["lanes"]} - set(LANES)
+    if unknown or extra:
+        raise ValueError(f"template names unknown roles {sorted(unknown)} or lanes {sorted(extra)}")
+    if len(set(in_lanes)) != len(in_lanes) or sorted(in_lanes) != sorted(in_stages):
+        raise ValueError("every moving role needs exactly one lane and one stage; check "
+                         f"{sorted(set(in_lanes) ^ set(in_stages)) or 'duplicates'}")
+    if not t.anchor or t.anchor & set(in_lanes):
+        raise ValueError("a template needs an anchor role that no lane moves")
+    return t
+
+
+@dataclass(frozen=True)
+class Exceptions:
+    """What one model does differently, each with its reason. `keep_together`: roles that leave as one group."""
+
+    keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
+
+    @classmethod
+    def load(cls, path: Path | None) -> "Exceptions":
+        if path is None:
+            return cls()
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together"}:
+            raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
+        rows = []
+        for e in doc.get("keep_together", ()):
+            if not str(e.get("reason", "")).strip():
+                raise ValueError(f"{path}: an exception needs a reason")
+            unknown = {e["as"], *e["roles"]} - set(ROLES)
+            if unknown:
+                raise ValueError(f"{path}: unknown roles {sorted(unknown)}")
+            rows.append((e["as"], tuple(e["roles"]), e["reason"]))
+        return cls(tuple(rows))
+
+    def apply(self, role: PartRole) -> PartRole:
+        for target, roles, _ in self.keep_together:
+            if role.role in roles:
+                return PartRole(target)
+        return role
+
+
+# ---------------------------------------------------------------------------------------------------- layout
+@dataclass
+class Layout:
+    members: dict[PartRole, list[str]]
+    rest: dict[PartRole, Box]
+    offsets: dict[PartRole, Vec]
+    hidden: list[str]
+    stages: list[dict]
+    anchor: frozenset[str]
+    lane: dict[PartRole, str] = field(default_factory=dict)
+
+    def final(self, g: PartRole) -> Box:
+        return shifted(self.rest[g], self.offsets[g])
+
+    def part_offsets(self) -> dict[str, Vec]:
+        return {p: self.offsets[g] for g, parts in self.members.items() for p in parts}
+
+
+def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, exceptions: Exceptions = Exceptions()) -> Layout:
+    """Place every group. `parts` maps a part's name to its role and its box in the assembled pose (mm)."""
+    members: dict[PartRole, list[str]] = {}
+    hidden: list[str] = []
+    for name, (role, _) in parts.items():
+        if role.role in template.hidden:
+            hidden.append(name)
+        else:
+            members.setdefault(exceptions.apply(role), []).append(name)
+    lost = sorted({g.role for g in members} - template.placed)
+    if lost:
+        raise ValueError(f"the template does not place these roles: {lost}")
+    if not any(g.role in template.anchor for g in members):
+        raise ValueError(f"no part has the anchor role {sorted(template.anchor)}")
+    rest = {g: union(parts[p][1] for p in names) for g, names in members.items()}
+    core = union(rest[g] for g in members if g.role in template.anchor)
+    out = Layout(members, rest, {g: (0.0, 0.0, 0.0) for g in members}, hidden, [], template.anchor)
+
+    for lane, ranks in template.lanes.items():
+        sides = ("left", "right") if lane == "outboard" else (lane,)
+        edge, travel = max(_span(core, DIRECTIONS[s])[1] for s in sides), 0.0
+        for rank in ranks:
+            groups = [(g, side) for g in sorted(members) if g.role in rank.roles
+                      for side in [("left" if centre(rest[g])[1] >= 0 else "right") if lane == "outboard" else lane]]
+            if not groups:
+                continue
+            # The whole rank moves by one distance (both banks alike), so a rank keeps its alignment. It always goes
+            # at least a gap further than the rank inside it, so nothing stays behind or is caught up.
+            dist = max(travel + rank.gap, max(edge + rank.gap - _span(rest[g], DIRECTIONS[s])[0] for g, s in groups))
+            stood: list[Box] = []
+            for g, s in sorted(groups, key=lambda x: (rank.roles.index(x[0].role), x[0])):
+                d, box = dist, shifted(rest[g], tuple(c * dist for c in DIRECTIONS[s]))
+                # neighbours that run into each other are staggered along the lane, in the order the template lists them
+                while blockers := [b for b in stood if _depth(b, box) > OVERLAP_MM]:
+                    d = max(_span(b, DIRECTIONS[s])[1] for b in blockers) + rank.gap - _span(rest[g], DIRECTIONS[s])[0]
+                    box = shifted(rest[g], tuple(c * d for c in DIRECTIONS[s]))
+                stood.append(box)
+                out.offsets[g] = tuple(c * d for c in DIRECTIONS[s])
+                out.lane[g] = s
+            edge = max(_span(out.final(g), DIRECTIONS[s])[1] for g, s in groups)
+            travel = max(sum(map(abs, out.offsets[g])) for g, _ in groups)
+
+    present = [(s, sorted(g for g in members if g.role in s.roles)) for s in template.stages]
+    present = [(s, gs) for s, gs in present if gs]
+    weight = [1.0 + 0.25 * math.sqrt(len(gs)) for _, gs in present]
+    t = 0.0
+    for (s, gs), w in zip(present, weight):
+        end = t + w / sum(weight)
+        out.stages.append({"id": s.id, "label": s.label, "start": round(t, 4), "end": round(end, 4),
+                           "groups": [str(g) for g in gs]})
+        t = end
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- checks
+def overlapping_groups(boxes: Mapping[PartRole, Box], tol: float = OVERLAP_MM) -> list[tuple[PartRole, PartRole, float]]:
+    """Pairs of groups whose boxes run into each other, with the smallest overlap (mm)."""
+    keys, hits = sorted(boxes), []
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            depth = _depth(boxes[a], boxes[b])
+            if depth > tol:
+                hits.append((a, b, round(depth, 1)))
+    return hits
+
+
+def problems(layout: Layout) -> list[str]:
+    """What keeps a layout from being accepted; an empty list is a pass."""
+    out = [f"groups overlap at the end: {a} and {b} ({d} mm)"
+           for a, b, d in overlapping_groups({g: layout.final(g) for g in layout.members})]
+    out += [f"group never moves: {g}" for g in sorted(layout.members)
+            if g.role not in layout.anchor and not any(layout.offsets[g])]
+    spans = [s["end"] - s["start"] for s in layout.stages]
+    if spans and max(spans) > STAGE_RATIO * min(spans):
+        out.append(f"stage times are unbalanced: longest is {max(spans) / min(spans):.1f} times the shortest")
+    return out

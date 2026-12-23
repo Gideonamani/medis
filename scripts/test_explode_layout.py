@@ -1,0 +1,159 @@
+"""Tests for the role-based exploded layout (core/explode_layout.py): no CAD runtime, no model files."""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+from core import explode_layout as L  # noqa: E402
+from core.legacy_part_roles import role_of  # noqa: E402
+from core.part_roles import ROLES, PartRole  # noqa: E402
+
+
+def cube(x, y, z, size=100.0):
+    h = size / 2
+    return (x - h, y - h, z - h, x + h, y + h, z + h)
+
+
+def engine(cylinders: int, scale: float = 1.0) -> dict:
+    """A toy opposed engine with any even number of cylinders."""
+    parts = {"crank": (PartRole("crankshaft"), (-100.0 * cylinders * scale, -60 * scale, -60 * scale, 0.0, 60 * scale, 60 * scale))}
+    for n in range(1, cylinders + 1):
+        side = 1 if n % 2 == 0 else -1
+        at = (-100.0 * n * scale, side * 250.0 * scale, 0.0)
+        parts[f"barrel {n}"] = (PartRole("cylinder", str(n)), cube(*at, size=90 * scale))
+        parts[f"piston {n}"] = (PartRole("piston", str(n)), cube(at[0], at[1] - side * 60 * scale, 0, size=60 * scale))
+    parts["sump"] = (PartRole("sump"), cube(-200 * scale, 0, -150 * scale, 150 * scale))
+    return parts
+
+
+class TemplateTests(unittest.TestCase):
+    def test_every_role_is_placed(self):
+        self.assertEqual(L.load_template(installation="tractor_installation").placed, set(ROLES))
+
+    def test_installation_goes_outside_the_engine_and_comes_off_first(self):
+        t = L.load_template(installation="tractor_installation")
+        self.assertEqual([r.roles[0] for r in t.lanes["down"]][-1], "cowl_lower")
+        self.assertEqual(t.stages[0].id, "propeller")
+        self.assertEqual(t.stages[-1].id, "crankcase")
+
+    def test_unknown_role_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "unknown part role"):
+            PartRole("gizmo")
+
+    def test_a_role_the_template_does_not_place_is_refused(self):
+        parts = engine(4) | {"cowl": (PartRole("cowl_upper"), cube(0, 0, 400))}
+        with self.assertRaisesRegex(ValueError, "cowl_upper"):
+            L.solve(parts, L.load_template())
+
+
+class LayoutTests(unittest.TestCase):
+    def test_any_cylinder_count_and_size_uses_the_same_template(self):
+        for cylinders in (2, 4, 6, 8):
+            for scale in (0.5, 1.0, 2.0):
+                with self.subTest(cylinders=cylinders, scale=scale):
+                    layout = L.solve(engine(cylinders, scale), L.load_template())
+                    self.assertEqual(L.problems(layout), [])
+
+    def test_banks_move_apart_by_the_same_distance(self):
+        layout = L.solve(engine(6), L.load_template())
+        ys = [layout.offsets[PartRole("cylinder", str(n))][1] for n in range(1, 7)]
+        self.assertEqual({round(abs(y), 6) for y in ys}, {round(ys[1], 6)})
+        self.assertTrue(all((y > 0) == (n % 2 == 0) for n, y in enumerate(ys, 1)))
+
+    def test_ranks_keep_the_authored_gap(self):
+        layout = L.solve(engine(4), L.load_template())
+        piston, cylinder = (layout.final(PartRole(r, "2")) for r in ("piston", "cylinder"))
+        self.assertAlmostEqual(cylinder[1] - piston[4], 60.0)
+
+    def test_neighbours_in_a_rank_are_staggered_not_stacked_on_each_other(self):
+        parts = engine(4) | {
+            "mag": (PartRole("magneto", "left"), cube(-600, 50, 0)),
+            "filter": (PartRole("oil_filter"), cube(-600, 90, 0)),
+            "pump": (PartRole("vacuum_pump"), cube(-600, -200, 0)),
+        }
+        layout = L.solve(parts, L.load_template())
+        self.assertEqual(L.problems(layout), [])
+        self.assertLess(layout.final(PartRole("oil_filter"))[3], layout.final(PartRole("magneto", "left"))[0])
+
+    def test_parts_of_a_group_move_together(self):
+        parts = engine(4) | {"rocker cover": (PartRole("cylinder", "1"), cube(-100, -310, 0, 40))}
+        moved = L.solve(parts, L.load_template()).part_offsets()
+        self.assertEqual(moved["rocker cover"], moved["barrel 1"])
+
+    def test_problems_reports_an_overlap_and_a_group_that_stays(self):
+        layout = L.solve(engine(4), L.load_template())
+        layout.offsets[PartRole("sump")] = (0.0, 0.0, 0.0)
+        layout.offsets[PartRole("cylinder", "2")] = layout.offsets[PartRole("piston", "2")]
+        text = "\n".join(L.problems(layout))
+        self.assertIn("group never moves: sump", text)
+        self.assertIn("groups overlap at the end: cylinder:2 and piston:2", text)
+
+    def test_stages_fill_the_clip_in_order(self):
+        stages = L.solve(engine(4), L.load_template()).stages
+        self.assertEqual((stages[0]["start"], stages[-1]["end"]), (0.0, 1.0))
+        self.assertTrue(all(a["end"] == b["start"] for a, b in zip(stages, stages[1:])))
+
+
+class ExceptionTests(unittest.TestCase):
+    def test_model_exceptions_are_valid_and_explained(self):
+        for path in ROOT.glob("*/*/explode.json"):
+            with self.subTest(path=path.name):
+                L.Exceptions.load(path)
+
+    def test_an_exception_without_a_reason_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "keep_together": [
+                {"as": "propeller", "roles": ["spinner"], "reason": " "}]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "reason"):
+                L.Exceptions.load(path)
+
+    def test_keep_together_merges_the_groups(self):
+        ex = L.Exceptions((("propeller", ("propeller", "spinner"), "why"),))
+        self.assertEqual(ex.apply(PartRole("spinner")), PartRole("propeller"))
+        self.assertEqual(ex.apply(PartRole("sump")), PartRole("sump"))
+
+
+class LegacyNameTests(unittest.TestCase):
+    def test_names_from_the_published_models(self):
+        cases = {
+            "Cylinder 2 · nitrided_barrel": "cylinder:2", "Cylinder_3__cast_head_LW-12416": "cylinder:3",
+            "cyl-4-piston@lycoming-o320-e2d": "piston:4", "cyl-1-intake-valve": "cylinder:1",
+            "Slick_4371_left_main_frame": "magneto:left", "Bendix_S4LN-20_right_housing": "magneto:right",
+            "Crankcase__Crankcase_Left_Half_75212": "crankcase_half:left", "crankshaft_forging_75008": "crankshaft",
+            "Mount__AN6-23A_Firewall_Mount_Bolt_LL": "firewall", "Mount__0551023-1_Engine_Mount_Truss": "engine_mount",
+            "Exhaust__23850_Firewall_Hanger_LH": "exhaust", "Baffle__BA-105_Filter_Frame": "airbox",
+            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles",
+            "Prop__A2513-38_Propeller_Bolt_1": "propeller_bolts", "Prop__0550236-8_Spinner_Dome": "spinner",
+            "Nacelle__PA30_NACA64_2A215_Wing_Inboard": "context", "66224_Carburetor_gasket": "fuel_metering",
+        }
+        for name, want in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(str(role_of(name, (0, 0, 0))), want)
+
+    def test_an_unknown_name_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "no role for part"):
+            role_of("Mystery_widget", (0, 0, 0))
+
+
+class GlbBoxTests(unittest.TestCase):
+    def test_boxes_follow_nested_transforms_and_quantised_positions(self):
+        from exploded_stills import part_boxes
+
+        doc = {"scenes": [{"nodes": [0, 2]}],
+               "nodes": [{"name": "a", "translation": [1, 2, 3], "children": [1]},
+                         {"mesh": 0, "scale": [2, 2, 2]},
+                         {"name": "flow", "mesh": 0, "extras": {"motion_helper": "oil-flow"}}],
+               "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+               "accessors": [{"componentType": 5122, "normalized": True, "min": [-32767, 0, 0], "max": [32767, 32767, 0]}]}
+        # glTF x -1..3, y 2..4, z 3 (m) -> CAD x, -z, y (mm)
+        self.assertEqual(part_boxes(doc), {0: (-1000.0, -3000.0, 2000.0, 3000.0, -3000.0, 4000.0)})
+
+
+if __name__ == "__main__":
+    unittest.main()
