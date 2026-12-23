@@ -134,7 +134,7 @@ def _assert_specs_and_datums(fw: bd.Compound, mnt: bd.Compound, bat: bd.Compound
     # 4. Verify c172p_installation layer_of and the exploded role of every new solid
     for prefix, comp, expected_layers, expected_roles in (
         (INST.PREFIX_FIREWALL, fw, {"cowling"}, {"firewall"}),
-        (INST.PREFIX_MOUNT, mnt, {"accessories", "cowling"}, {"engine_mount", "firewall"}),
+        (INST.PREFIX_MOUNT, mnt, {"accessories", "cowling"}, {"engine_mount", "firewall", "mount_bolts", "crankcase_half"}),
         (INST.PREFIX_BATTERY, bat, {"baffles", "intake_exhaust"}, {"battery"}),
     ):
         for child in comp.children:
@@ -144,6 +144,11 @@ def _assert_specs_and_datums(fw: bd.Compound, mnt: bd.Compound, bat: bd.Compound
             c = child.bounding_box().center()
             role = role_of(full_name, (c.X, c.Y, c.Z)).role
             assert role in expected_roles, f"{full_name} leaves with {role}, not with {sorted(expected_roles)}"
+            # each canted bolt comes out with its sleeve and aft snubber washer; only the forward isolator half stays on the engine
+            bolt_set = prefix == INST.PREFIX_MOUNT and any(
+                k in child.label for k in ("Engine_Mount_Bolt", "Spacer_Sleeve", "Snubber_Washer_Aft"))
+            assert (role == "mount_bolts") == bolt_set, f"{full_name} leaves with {role}"
+            assert role != "crankcase_half" or "Aft" not in child.label, f"{full_name} stays on the engine"
 
     return {
         "firewall_fwd_x_mm": round(fw_bb.max.X, 3),
