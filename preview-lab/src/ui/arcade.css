@@ -737,7 +737,8 @@
 }
 .missing-tray button, .missing-form > * { min-height: 44px; }
 
-/* Medium: a tray of part pictures, always one row. It scrolls sideways when they do not all fit. */
+/* Medium: a tray of part pictures, one row that scrolls sideways when they do not all fit.
+   On a phone held sideways it is one column that scrolls up and down. */
 .missing-parts {
   --tile: 64px;
   display: flex;
@@ -858,7 +859,22 @@
   pointer-events: none;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .missing-parts { --tile: 68px; }
+  .missing-parts, .missing-parts.is-large {
+    --tile: 84px;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+  .missing-part { flex: none; height: var(--tile); }
+  .missing-part img { width: 76px; }
+  .missing-part.is-selected img { transform: translateX(-32cqw) scale(0.9); }
+  .missing-part span {
+    inset: 0 8px 0 40%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 .missing-form input {
   flex: 1 1 120px;

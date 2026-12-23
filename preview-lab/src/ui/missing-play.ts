@@ -243,7 +243,10 @@ export class MissingPlay {
     const enabled = controls.enabled;
     const lift = e.pointerType === 'touch' ? FINGER_LIFT_PX : 0;
     const tray = this.panel.querySelector<HTMLElement>('.missing-parts');
-    const scrollFrom = tray?.scrollLeft ?? 0;
+    // A column on a phone held sideways, a row everywhere else.
+    const column = !!tray && tray.scrollHeight > tray.clientHeight && tray.scrollWidth <= tray.clientWidth;
+    const scrolls = column || (!!tray && tray.scrollWidth > tray.clientWidth);
+    const scrollFrom = (column ? tray?.scrollTop : tray?.scrollLeft) ?? 0;
     let scrolling = false;
     let live = false;
     let growth = 0;
@@ -296,14 +299,16 @@ export class MissingPlay {
     button.onpointermove = event => {
       if (event.pointerId !== e.pointerId) return;
       if (!live && Math.hypot(event.clientX - e.clientX, event.clientY - e.clientY) < DRAG_START_PX) return;
-      if (!live && e.pointerType === 'touch' && tray && tray.scrollWidth > tray.clientWidth) {
-        // A sideways swipe scrolls the row; pulling the part out of the tray picks it up.
+      if (!live && e.pointerType === 'touch' && tray && scrolls) {
+        // A swipe along the tray scrolls it; pulling the part out of the tray picks it up.
         const across = event.clientX - e.clientX;
-        scrolling ||= Math.abs(across) > Math.abs(event.clientY - e.clientY);
+        const down = event.clientY - e.clientY;
+        const along = column ? down : across;
+        scrolling ||= Math.abs(along) > Math.abs(column ? across : down);
         const box = tray.getBoundingClientRect();
         const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
         if (scrolling && inside) {
-          tray.scrollLeft = scrollFrom - across;
+          tray[column ? 'scrollTop' : 'scrollLeft'] = scrollFrom - along;
           return;
         }
       }
