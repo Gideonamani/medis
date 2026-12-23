@@ -16,6 +16,7 @@ python -m components callout LW-51360-37 pc303-fig24 48
 python -m components callout LW-51360-37 pc303-fig24 53
 python -m components callout LW-51360-37 pc303-fig24 53 --numbering table
 python -m components variant MZ-6222
+python -m components variant 10-1051
 ```
 
 The commands return JSON and do not require the CAD runtime. For the Bendix,

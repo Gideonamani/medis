@@ -245,13 +245,26 @@ export class QuizPlay {
     const scene = this.sceneManager;
     if (!scene || !this.hierarchy || this.round?.phase !== 'asking' ||
         !this.el('[data-overlay]').classList.contains('is-ready') || !this.inspection.start(performance.now())) return;
-    this.detachGestures = attachCanvasGestures(scene.canvas, {
+    // A backgrounded tab can receive input before its next countdown tick.
+    // Check in capture phase, before OrbitControls handles the event.
+    const guard = new AbortController();
+    const checkDeadline = () => {
+      if (!this.inspection.remaining(performance.now())) this.updateInspection();
+    };
+    for (const event of ['pointerdown', 'pointermove', 'wheel']) {
+      scene.canvas.addEventListener(event, checkDeadline, { capture: true, passive: true, signal: guard.signal });
+    }
+    const gestures = attachCanvasGestures(scene.canvas, {
       onDoubleTap: ({ clientX, clientY }) => {
         const mesh = scene.pickMeshAt(clientX, clientY);
         const id = mesh && this.hierarchy?.meshToPartId.get(mesh);
         if (id) this.peel(id);
       },
-    }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
+    }, { multiTapWindowMs: DOUBLE_TAP_MS });
+    this.detachGestures = () => {
+      guard.abort();
+      gestures.dispose();
+    };
     this.timer = window.setInterval(() => this.updateInspection(), 100);
     this.updateInspection();
   }

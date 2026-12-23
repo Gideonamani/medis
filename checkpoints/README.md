@@ -24,3 +24,20 @@ Each media object has five required fields. Set `role` to a role above, `drive_i
 Run `python scripts/check_checkpoints.py` from the repository root or use `python scripts/ci_checks.py --fast`. Every top-level JSON file is checked. Invalid records produce a nonzero exit status. An empty archive is valid during rollout.
 
 The validator works offline. Reviewers still need to verify commit and registry references, inspect the evidence and compare downloaded bytes with the recorded hashes. A valid record can document failed engineering checks.
+
+## Measure archived media
+
+Use the actual Drive file IDs and the exact copies uploaded. Replace the example IDs below.
+The command prints the complete JSON array for the record's `media` field.
+
+```sh
+python scripts/checkpoint_media.py \
+  --file sheet SHEET_ID sheet.png --file diff DIFF_ID diff.png \
+  --file pdf PDF_ID summary.pdf --file web_glb MODEL_ID model.glb
+```
+
+Repeat `--file` for additional sheets or optional exports. To audit a download, run the
+same command with the downloaded paths and add `--verify checkpoints/2026-12-08-pr67.json`
+using the actual record path. The command compares the full set by Drive ID, regardless
+of order, and exits nonzero for missing, extra or changed files. It runs offline.
+Verify the Drive IDs separately and run the record validator for non-media fields.

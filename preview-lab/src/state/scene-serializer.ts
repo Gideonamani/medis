@@ -73,10 +73,9 @@ export function serializeSceneStateToParams(state: SceneStateV1, partIds?: Itera
   if (state.animation && state.animation.clip) {
     const play = state.animation.playing ? '1' : '0';
     const rev = state.animation.reversed ? '1' : '0';
-    params.set(
-      'anim',
-      `${state.animation.clip}:${roundSig(state.animation.time, 4)}:${play}:${rev}`
-    );
+    // Rounding a paused clip time can advance the shared view to the next stage.
+    const time = Number.isFinite(state.animation.time) ? state.animation.time : 0;
+    params.set('anim', `${state.animation.clip}:${time}:${play}:${rev}`);
   }
 
   const index = partIds && state.rev ? visibilityIndex(partIds) : undefined;

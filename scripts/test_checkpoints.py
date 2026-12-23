@@ -56,3 +56,42 @@ class Checkpoints(unittest.TestCase):
         self.path.write_text('{"pr": 1, "pr": 2}')
         with self.assertRaisesRegex(ValueError, "unique key"):
             validate(self.path)
+
+
+class MediaInventory(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.files = []
+        for role in ("sheet", "diff", "pdf", "web_glb", "step"):
+            path = Path(directory.name) / role
+            path.write_bytes(b"abc")
+            self.files.append((role, role + "_1", path))
+
+    def test_multichunk_and_same_size_corruption(self):
+        import hashlib
+        from scripts.checkpoint_media import inventory, verify
+
+        path = self.files[-1][2]
+        data = b"x" * (1024 * 1024) + b"a"
+        path.write_bytes(data)
+        expected = inventory(self.files)
+        self.assertEqual(expected[-1]["bytes"], len(data))
+        self.assertEqual(expected[-1]["sha256"], hashlib.sha256(data).hexdigest())
+        verify(inventory(reversed(self.files)), expected)
+        with self.assertRaisesRegex(ValueError, "missing files"):
+            verify(inventory(self.files[:-1]), expected)
+        path.write_bytes(data[:-1] + b"b")
+        with self.assertRaisesRegex(ValueError, "step_1"):
+            verify(inventory(self.files), expected)
+
+    def test_invalid_inventory(self):
+        from scripts.checkpoint_media import inventory
+
+        with self.assertRaisesRegex(ValueError, "drive_id"):
+            inventory(self.files + self.files[:1])
+        with self.assertRaisesRegex(ValueError, "media roles"):
+            inventory(self.files[1:])
+        self.files[0][2].write_bytes(b"")
+        with self.assertRaisesRegex(ValueError, "bytes"):
+            inventory(self.files)

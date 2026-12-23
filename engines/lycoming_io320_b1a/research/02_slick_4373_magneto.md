@@ -68,3 +68,47 @@ PYTHONPATH=. cad run engines/lycoming_io320_b1a/subassemblies/slick_4373_models.
 All three text-to-cad entry points built. The assembled, cutaway, and exploded builds contain 29, 35, and 29 valid positive-volume solids, respectively. The standalone assembled bounds are approximately 89.5 × 75.6 × 114 mm in this reconstruction. The exported STEP reimported as a valid shape. The three GLBs reopened in Blender with their separate named meshes and materials. This draft has schematic overlaps at the drive hardware, gear mesh, and around the condenser and distributor housing. The exported views are static poses. Installed fit, mechanical motion, and terminal assignment are pending.
 
 [Source manuals, photos, and inspected figures](https://drive.google.com/drive/folders/1cquLXEfXjKLtrFLN2abY8cXQaVHhPiIh) · [GLB, STEP, and reopened-GLB review renders](https://drive.google.com/drive/folders/1JMylyZDkkGE4fHT6nOENeKiSllr1b_a5)
+
+## Reading the standalone Explore animation (#104)
+
+The [Explore definition](../../../scripts/explore_accessories/slick_4373.py)
+adds motion to the assembled model. The static views above describe the
+earlier component study. In Explore, hide the distributor housing and
+insulator to follow the electrode, then expose the cam and rotor drive gear.
+
+### Operating cycle
+
+Use the cam as a reference. The rotor drive gear and two-lobe cam turn twice
+while the distributor gear and electrode turn once in the opposite direction.
+The distributor rotates about its own shaft, offset 25 mm from the rotor in
+the [model specification](../../../accessories/slick_4373/spec.py).
+
+| Elapsed clip time | Rotor travel | Distributor travel |
+| --- | ---: | ---: |
+| Start | 0° | 0° |
+| One quarter | 180° | 90° |
+| Half | 360° | 180° |
+| Three quarters | 540° | 270° |
+| End | 720° | 360° |
+
+Angles are cumulative magnitudes in the teaching model. At halfway the
+rotor looks as it did at the start, but the electrode points the other way.
+This is a useful place to pause and ask which component distinguishes the
+two rotor revolutions. One cam lobe passes per quarter cycle. The clip does
+not time an actual spark or assign a cylinder to a terminal.
+
+The impulse drum, spring and flyweights rotate together. There is no separate
+wind-up or snap release. The breaker arm stays still and no electrical pulse
+is simulated. Use the component references above for those mechanisms.
+Direction, shaft spacing and starting phase are illustrative.
+
+### Exploded view and return
+
+The drive hardware moves toward the drive end. The terminals and insulator
+move through the harness opening ahead of the cover. The breaker parts first
+move sideways before lifting out. Reassembly plays the same path backwards.
+This sequence explains the layout and is unsuitable as a servicing procedure.
+
+Run `python -S -m unittest scripts.test_slick_explore` to check shaft directions,
+electrode motion and the offset pivot at 241 poses before optimization. This
+check does not measure tooth contact, electrical timing or installed fit.

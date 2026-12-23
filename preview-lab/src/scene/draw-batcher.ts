@@ -127,6 +127,16 @@ export class DrawBatcher {
     return this.batches.length;
   }
 
+  /** Additional vertex and index allocations. The originals remain available for picking. */
+  get geometryBytes(): number {
+    let bytes = 0;
+    for (const { geometry } of this.batches) {
+      bytes += geometry.getIndex()?.array.byteLength ?? 0;
+      for (const attribute of Object.values(geometry.attributes)) bytes += attribute.array.byteLength;
+    }
+    return bytes;
+  }
+
   /** Source meshes the batches can draw. */
   get meshCount(): number {
     return this.entries.length;

@@ -344,11 +344,10 @@ export class SceneManager {
       }
     }
 
-    // Measure static geometry stats for diagnostics.
-    this.lastLoadStats = loadStats;
-    this.computeStaticGeometryStats(root);
     // Built now, while every mesh still wears its loaded material.
     if (this.flags.batch) this.batcher = new DrawBatcher(this.scene, root);
+    this.lastLoadStats = loadStats;
+    this.computeStaticGeometryStats(root);
 
     // Frame model with default engineering isometric angle.
     const az = ((defaultView?.azimuthDeg ?? 38) * Math.PI) / 180;
@@ -1277,7 +1276,8 @@ export class SceneManager {
   private computeStaticGeometryStats(root: THREE.Object3D): void {
     let meshCount = 0;
     let triangleCount = 0;
-    let gpuBytes = 0;
+    // Batches live beside the model root. Count their storage, not their triangles twice.
+    let gpuBytes = this.batcher?.geometryBytes ?? 0;
     const geos = new Set<THREE.BufferGeometry>();
     const texs = new Set<THREE.Texture>();
 

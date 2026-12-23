@@ -29,6 +29,22 @@ export function formatActivity(pulls, issues) {
   return { generatedAt: new Date().toISOString(), recentChanges, roadmap };
 }
 
+function validDate(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+// Validate before filtering. A missing state or merge date can silently drop a row.
+function validRow(row, pulls) {
+  if (!Number.isSafeInteger(row?.number) || row.number <= 0 ||
+      typeof row.title !== 'string' || !row.title.trim() || !validDate(row.updated_at) ||
+      !Array.isArray(row.labels) || !row.labels.every(label => typeof label?.name === 'string')) {
+    return false;
+  }
+  return pulls
+    ? typeof row.base?.ref === 'string' && (row.merged_at === null || validDate(row.merged_at))
+    : row.state === 'open';
+}
+
 export async function generateActivity(request = fetch, token = process.env.GITHUB_TOKEN, { strict = false } = {}) {
   const signal = AbortSignal.timeout(15000);
   async function list(query) {
@@ -41,6 +57,9 @@ export async function generateActivity(request = fetch, token = process.env.GITH
       });
       if (!response.ok) throw new Error('GitHub HTTP ' + response.status);
       const batch = await response.json();
+      if (!Array.isArray(batch) || !batch.every(row => validRow(row, query.startsWith('pulls')))) {
+        throw new Error('Invalid GitHub activity response');
+      }
       rows.push(...batch);
       if (batch.length < 100) return rows;
       // A PR cannot have merged after its last update.

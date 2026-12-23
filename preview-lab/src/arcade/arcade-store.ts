@@ -4,13 +4,35 @@ import { EMPTY_STATS, type ArcadeStats } from './arcade-game.ts';
 const STATS_KEY = 'medis.arcade';
 const TIMED_KEY = 'medis.arcade-timed';
 
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function loadStats(): ArcadeStats {
+  const stats: ArcadeStats = { ...EMPTY_STATS, best: {} };
   try {
-    const saved = JSON.parse(localStorage.getItem(STATS_KEY) ?? 'null') as Partial<ArcadeStats> | null;
-    return { ...EMPTY_STATS, ...saved };
+    const saved = JSON.parse(localStorage.getItem(STATS_KEY) ?? 'null');
+    if (isCount(saved?.rounds)) stats.rounds = saved.rounds;
+    // Keep the pair together: a date without a streak prevents a same-day restart.
+    if (isDay(saved?.lastDay) && isCount(saved.streakDays) && saved.streakDays > 0) {
+      stats.lastDay = saved.lastDay;
+      stats.streakDays = saved.streakDays;
+    }
+    if (saved?.best && typeof saved.best === 'object' && !Array.isArray(saved.best)) {
+      for (const [key, score] of Object.entries(saved.best)) {
+        if (isCount(score)) stats.best[key] = score;
+      }
+    }
   } catch {
-    return { ...EMPTY_STATS };
+    // Storage may be unavailable or contain incomplete JSON.
   }
+  return stats;
 }
 
 export function saveStats(stats: ArcadeStats): void {
