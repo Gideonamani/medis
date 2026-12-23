@@ -210,7 +210,9 @@ def classify_explode_group(name: str) -> str:
         return "sump"
     if low.startswith(("slick_4371", "slick_4370")):
         return "mags"
-    if low.startswith(("lw-15472_", "60096_", "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
+    if low.startswith("61544_"):
+        return "acc_housing"  # the plunger lives in the housing's bore under the idler eccentric
+    if low.startswith(("lw-15472_", "60096_", "std-33_fuel_pump", "std-1882_fuel_pump")):
         return "fuel_pump"
     if low.startswith("c172p_"):
         return "alt"
@@ -334,7 +336,7 @@ class GlbAnimator:
     def add_clip(self, name: str, tracks: list[tuple[int, str, list[float], list[float]]]) -> None:
         channels, samplers = [], []
         for node_idx, path, times, values in tracks:
-            width = 3 if path == "translation" else 4
+            width = 3 if path in ("translation", "scale") else 4
             inp = self.add_accessor(times, 1)
             out = self.add_accessor(values, width)
             s_idx = len(samplers)

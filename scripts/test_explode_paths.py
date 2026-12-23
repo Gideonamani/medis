@@ -84,6 +84,23 @@ class SweepAndPlannerTests(unittest.TestCase):
         # the inner part ends above the parked lid's old place: clear of it by the gap, no overlap
         self.assertGreaterEqual(td.disp["inner"][2], 10.0)
 
+    def test_layout_staggers_groups_along_x_instead_of_stacking_them(self) -> None:
+        from core.explode_paths import Group, Teardown
+
+        # two covers side by side on a base, both lifted +Z: stacked straight up they would share one column, staged
+        # they sit at different X stations at the same small height
+        parts = [self._box("base", (200, 60, 6), (0, 0, -3)),
+                 self._box("a", (60, 60, 10), (-60, 0, 5)), self._box("b", (60, 60, 10), (60, 0, 5))]
+        groups = [Group("base", ["base"], anchor=True), Group("a", ["a"], tier=0), Group("b", ["b"], tier=1)]
+        td = Teardown(parts, groups, gap_mm=10.0, log=lambda *_: None)
+        left = td.run(staged=True)
+        self.assertEqual(left, [])
+        (la, ha), (lb, hb) = td.gbox["a"], td.gbox["b"]
+        fa, fb = (la + td.disp["a"], ha + td.disp["a"]), (lb + td.disp["b"], hb + td.disp["b"])
+        apart = fa[1][0] + 10.0 <= fb[0][0] or fb[1][0] + 10.0 <= fa[0][0] or fa[1][2] + 10.0 <= fb[0][2] or fb[1][2] + 10.0 <= fa[0][2]
+        self.assertTrue(apart, (td.disp["a"], td.disp["b"]))
+        self.assertLess(abs(td.disp["a"][2]) + abs(td.disp["b"][2]), 100.0)  # no tall column
+
 
 if __name__ == "__main__":
     unittest.main()

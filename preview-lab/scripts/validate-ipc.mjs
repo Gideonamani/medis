@@ -263,8 +263,9 @@ export function validateIpcFigures(options = {}) {
     }
 
     // figureScope
-    const stationScale = fig.figureScope?.stationScale ?? 1;
-    if (!Number.isInteger(stationScale) || stationScale < 1) {
+    const stationScale = fig.figureScope === undefined ? 1 : fig.figureScope?.stationScale;
+    const validScale = Number.isInteger(stationScale) && stationScale >= 1;
+    if (!validScale) {
       errors.push(`${pfx}: figureScope.stationScale must be a positive integer`);
     }
 
@@ -355,22 +356,20 @@ export function validateIpcFigures(options = {}) {
             );
           }
 
-          // Reconcile qtyPerAssy against modeled occurrences * stationScale
-          if (typeof item.qtyPerAssy === 'number') {
-            const occ =
-              item.modeledOccurrences !== undefined
-                ? item.modeledOccurrences
-                : item.glbNodeIds.length;
-            if (!Number.isInteger(occ) || occ < 1) {
-              errors.push(`${ipfx}: modeledOccurrences must be a positive integer`);
-            } else if (occ * stationScale !== item.qtyPerAssy) {
-              errors.push(
-                `${ipfx}: qtyPerAssy reconciliation failed: modeledOccurrences (${occ}) * stationScale (${stationScale}) = ${occ * stationScale}, expected qtyPerAssy=${item.qtyPerAssy}`
-              );
-            }
+          // "AR" skips the quantity comparison, but still describes modeled parts.
+          const occ = item.modeledOccurrences === undefined ? item.glbNodeIds.length : item.modeledOccurrences;
+          if (!Number.isInteger(occ) || occ < 1) {
+            errors.push(`${ipfx}: modeledOccurrences must be a positive integer`);
+          } else if (validScale && typeof item.qtyPerAssy === 'number' && occ * stationScale !== item.qtyPerAssy) {
+            errors.push(
+              `${ipfx}: qtyPerAssy reconciliation failed: modeledOccurrences (${occ}) * stationScale (${stationScale}) = ${occ * stationScale}, expected qtyPerAssy=${item.qtyPerAssy}`
+            );
           }
         } else {
           catalogOnlyCount += 1;
+          if (item.modeledOccurrences !== undefined && item.modeledOccurrences !== 0) {
+            errors.push(`${ipfx}: catalog-only item must omit modeledOccurrences or set it to zero`);
+          }
           if (item.glbNodeIds.length !== 0) {
             errors.push(`${ipfx}: catalog-only item must have empty glbNodeIds[]`);
           }

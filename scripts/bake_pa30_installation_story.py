@@ -47,6 +47,8 @@ OP_DURATION = 8.0
 EXP_DURATION = 10.0
 GENERATOR_DRIVE_RATIO = io320.GENERATOR_DRIVE_RATIO
 
+HIDE_IN_EXPLODED = ("Nacelle__PA30_NACA64_2A215_Wing_Inboard", "Nacelle__PA30_Wing_Nacelle_Fillet")
+HIDE_SECONDS = 1.0
 PLAN_JSON = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_explode_plan.json"
 
 
@@ -289,6 +291,13 @@ def bake_animations(
             dx, dy, dz = plan.displacement(raw_name, t)  # mm
             vals.extend(_to_gltf_t((t_eng[0] + dx / 1000.0, t_eng[1] + dy / 1000.0, t_eng[2] + dz / 1000.0)))
         exp_channels.append((new_idx, "translation", times, vals))
+
+    # The wing-root slab is context, not part of the powerplant: it shrinks away in the first second of the exploded
+    # clip so the layout reads as the powerplant (the reassembly plays this clip reversed, so it grows back at the end).
+    for new_idx, raw_name, *_rest in rec_meta:
+        if raw_name.startswith(HIDE_IN_EXPLODED):
+            exp_channels.append((new_idx, "scale", [0.0, HIDE_SECONDS, plan.duration],
+                                 [1.0, 1.0, 1.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001]))
 
     anim.add_clip("exploded", exp_channels)
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)

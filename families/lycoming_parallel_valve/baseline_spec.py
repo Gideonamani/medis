@@ -1,6 +1,6 @@
 """Evidence-tagged baseline for the Lycoming wide-deck parallel-valve four-cylinder family (millimetres).
 
-These claims hold for every engine in the family that the repository models: the IO-320-B1A and the O-320-D2J.
+These claims hold for every engine in the family that the repository models: the IO-320-B1A, the O-320-D2J and the O-320-E2D.
 Each engine's spec starts from `BASELINE` and adds or overrides its own claims with their own sources.
 A claim belongs here only when the parts catalogs show the same part or casting dimension on every engine that uses it.
 """
@@ -145,4 +145,86 @@ BASELINE: dict[str, Claim] = {
     "accessory_mag_center_spacing": mm_claim("accessory_mag_center_spacing", 192.0, REC, "Scaled 60297-31 Fig. 7-6 upper rough estimate, adjusted to current case flange envelope"),
     "accessory_mag_register": mm_claim("accessory_mag_register", 76.0, REC, "PC-303 Fig. 9 opening ratios and 60297-31 Fig. 7-6"),
     "accessory_pump_standoff": mm_claim("accessory_pump_standoff", 13.0, ILL, "PC-303 Fig. 10 packaging estimate, clears current crank drive hub"),
+    # Shared cranktrain and oil-pump claims, moved from the IO-320-B1A spec (same parts on every family engine).
+    "accessory_pump_photo_scale": scalar_claim(
+        "accessory_pump_photo_scale", .235, "mm/px", REC, "78528 component study, 480 px Safe Skies face view"
+    ),
+    "accessory_pump_mount_hole": mm_claim(
+        "accessory_pump_mount_hole", 8.2, REC, "78528 component study, photo ear pattern and PC-303 Fig. 10 5/16 hardware"
+    ),
+    "accessory_pump_drive_bore": mm_claim(
+        "accessory_pump_drive_bore", 17.4, ILL, "Current 61174 shaft envelope, with 0.5 mm diametral CAD clearance"
+    ),
+    "main_journal_dia": in_claim(
+        "main_journal_dia", 2.375, D, "SSP-1776-5 Ref 500 Chart G (2.3745-2.3760 in)"
+    ),
+    "crankpin_bore_id": in_claim(
+        "crankpin_bore_id",
+        1.000,
+        M,
+        "Calibrated from real O-320 crankshaft photos (drive_crankshaft_real_ebay, redtag) & PC-O-320-B1A Fig 4 (~1.00 in = 25.4 mm bore giving ~3.0x cheek-to-bore wall ratio)",
+    ),
+    "prop_flange_bore_id": in_claim(
+        "prop_flange_bore_id", 2.000, D, "PC-O-320-B1A Fig 4 item 7 STD-1211 2.00 in expansion plug (50.80 mm)"
+    ),
+    "prop_flange_pilot_protrusion": mm_claim(
+        "prop_flange_pilot_protrusion",
+        19.5,
+        M,
+        "SAE AS127 Type 2 hollow pilot projection (~0.77 in = 19.5 mm, extends ~3.5 mm past 16 mm bushings; verified on drive_crankshaft_real_ebay.jpg & AirPower photo)",
+    ),
+    "crank_rear_counterbore_id": in_claim(
+        "crank_rear_counterbore_id", 2.126, D, "SB-475C Fig 1 & p.2 (2.125-2.126 in = 54.00 mm pilot counterbore)"
+    ),
+    "crank_rear_dowel_base_dia": in_claim(
+        "crank_rear_dowel_base_dia", 0.3098, D, "SB-475C Table 1 & Fig 4 (STD-1065: 0.3095-0.3100 in)"
+    ),
+    "crank_rear_dowel_pin_dia": in_claim(
+        "crank_rear_dowel_pin_dia", 0.2508, D, "SB-475C Fig 4 (STD-1065 protruding tip: 0.2505-0.2510 in)"
+    ),
+    "crank_gear_flange_od": in_claim(
+        "crank_gear_flange_od", 2.1253, D, "SB-475C p.4 & Fig 5 (13S19646 pilot flange OD 2.1250-2.1255 in = 53.98 mm)"
+    ),
+    "crank_gear_scallop_r": in_claim(
+        "crank_gear_scallop_r", 0.75, D, "SB-475C Fig 5 (3x 0.75 in R = 19.05 mm scallops, apex at 0.78 in from center)"
+    ),
+    "crank_gear_scallop_apex_r": in_claim(
+        "crank_gear_scallop_apex_r", 0.78, D, "SB-475C Fig 5 (0.78 in = 19.81 mm from gear axis to scallop apex)"
+    ),
+    "crank_gear_hub_bore": in_claim(
+        "crank_gear_hub_bore",
+        0.94,
+        D,
+        "SB-475C Fig 5 P/N 13S19646 section view (0.94 in = 23.88 mm counterbore x 0.56 in deep, leaving 4.7 mm solid hub wall matching Univair/Spruce 13S19646 photos)",
+    ),
+    "conrod_length": in_claim(
+        "conrod_length", 6.500, D, "SSP-1776-5 Ref 601 Chart G (6.4985-6.5015 in)"
+    ),
+    "conrod_big_end_bore": in_claim(
+        "conrod_big_end_bore", 2.2872, D, "SSP-1776-5 Ref 501 Chart G (2.2870-2.2875 in)"
+    ),
+    "conrod_big_end_width": mm_claim(
+        "conrod_big_end_width", 35.4, DRV, "crankpin_width - 0.6 mm axial clearance (Ref 502)"
+    ),
+    "conrod_small_end_width": mm_claim(
+        "conrod_small_end_width", 32.0, REC, "Real 78030 connecting rod photo"
+    ),
+    "conrod_bolt_dia": in_claim(
+        "conrod_bolt_dia", 0.375, D, "SSP-1776-5 Sec V (3/8-24 connecting rod bolts)"
+    ),
+    "piston_pin_dia": in_claim(
+        "piston_pin_dia", 1.1244, D, "SSP-1776-5 Ref 603 (1.1241-1.1246 in)"
+    ),
 }
+
+
+class _BaselineAccessor:
+    """Attribute-style numeric accessor over the family baseline (`B.crankpin_dia` -> 53.975 mm)."""
+
+    def __getattr__(self, name: str) -> float:
+        if name in BASELINE:
+            return float(BASELINE[name].value)
+        raise AttributeError(f"Unknown family baseline parameter: '{name}'")
+
+
+B = _BaselineAccessor()

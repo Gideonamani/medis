@@ -135,10 +135,11 @@ def _bindings(tree: ast.Module, package: str) -> dict[str, list[str]]:
         for alias in getattr(node, "names", []) if isinstance(node, (ast.Import, ast.ImportFrom)) else []:
             bound = alias.asname or alias.name.split(".")[0]
             if isinstance(node, ast.Import):
-                out[bound] = [alias.name if alias.asname else alias.name.split(".")[0]]
+                # Both import pump.rotor and import pump.vanes bind pump.
+                out.setdefault(bound, []).append(alias.name)
             else:
                 base = _imported(node, package)[0]
-                out[bound] = [base, f"{base}.{alias.name}"]
+                out.setdefault(bound, []).extend([base, f"{base}.{alias.name}"])
     return out
 
 
@@ -326,7 +327,9 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
     if enabled() and (entry / "manifest.json").exists():
         try:
             manifest = json.loads((entry / "manifest.json").read_text(encoding="utf-8"))
-            why = _inputs_match(manifest, name, args, own)
+            # A newly resolvable module has no digest in the previous manifest.
+            why = ("source set changed" if manifest["sources"].keys() != files
+                   else _inputs_match(manifest, name, args, own))
             if why is None:
                 t = time.monotonic()
                 groups = _load(entry, manifest)

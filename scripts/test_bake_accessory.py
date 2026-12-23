@@ -60,6 +60,31 @@ class Accessories(unittest.TestCase):
 
 
 class Motion(unittest.TestCase):
+    def test_representative_parts_move_in_both_clips(self):
+        parts = {
+            "bendix-s20-magneto": "pc303_53_impulse_bushing_1",
+            "slick-4373-magneto": "impulse_drum",
+            "champion-ch48111-1-oil-filter": "filter_anti_drainback",
+            "champion-ch48110-1-oil-filter": "filter_anti_drainback",
+            "electro-mz-6222-starter": "starter_sliding_pinion",
+            "plane-power-10-1051-alternator": "single_v_belt_pulley",
+        }
+        for model_id, part in parts.items():
+            with self.subTest(model=model_id):
+                study = ba.ACCESSORIES[model_id]
+                names = {part: 0}
+                ba.checked_tracks(study, "operating-cycle", ba.operating_tracks(study, names))
+                ba.checked_tracks(study, "exploded", ba.explode_tracks(study, names))
+
+    def test_unmatched_and_frozen_tracks_rejected(self):
+        study = ba.ACCESSORIES["slick-4373-magneto"]
+        with self.assertRaisesRegex(ValueError, "slick-4373-magneto: exploded: no matching parts"):
+            ba.checked_tracks(study, "exploded", ba.explode_tracks(study, {"renamed": 1}))
+        for channel, values in (("translation", [(0, 0, 0)] * 2),
+                                ("rotation", [(0, 0, 0, 1), (0, 0, 0, -1)])):
+            with self.subTest(channel=channel), self.assertRaisesRegex(ValueError, "stationary"):
+                ba.checked_tracks(study, "operating-cycle", [(1, channel, [0, 1], values, "LINEAR")])
+
     def test_spin_integrates_to_the_turn_count(self):
         spin = ba.Spin("x", (0, 0, 0), (0, 0, 1), 6, ((0, 0), (0.15, 1), (0.75, 1), (0.9, 0), (1, 0)))
         angles = ba.spin_angles(spin, 240)

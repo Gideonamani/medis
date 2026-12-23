@@ -176,6 +176,22 @@ def explode_tracks(accessory: Accessory, names: dict[str, int]):
         yield node, "translation", times, values, "LINEAR"
 
 
+def checked_tracks(accessory: Accessory, role: str, tracks):
+    """Reject empty or stationary clips before writing them to the model."""
+    tracks = list(tracks)
+    for _, channel, _, values, _ in tracks:
+        first = values[0]
+        # Opposite quaternion signs represent the same orientation.
+        opposite = tuple(-x for x in first)
+        for value in values[1:]:
+            if channel == "rotation" and math.dist(value, opposite) <= 1e-9:
+                continue
+            if math.dist(value, first) > 1e-9:
+                return tracks
+    reason = "all tracks stationary" if tracks else "no matching parts"
+    raise ValueError(f"{accessory.model_id}: {role}: {reason}")
+
+
 # --- CAD side --------------------------------------------------------------------------------------------------------
 
 def build_parts(accessory: Accessory) -> list[tuple[str, object, tuple[float, float, float]]]:
@@ -329,9 +345,11 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
             group_ids.append(gid)
         model.add_or_replace_part(part_name, _label(part_name), gid, mesh, f"{accessory.title}: {_label(part_name)}.")
 
-    model.clip("operating-cycle", "Operating mechanism", list(operating_tracks(accessory, model.names)), loop=True,
+    model.clip("operating-cycle", "Operating mechanism",
+               checked_tracks(accessory, "operating-cycle", operating_tracks(accessory, model.names)), loop=True,
                note=accessory.operating_note)
-    model.clip("exploded", "Exploded overview", list(explode_tracks(accessory, model.names)),
+    model.clip("exploded", "Exploded overview",
+               checked_tracks(accessory, "exploded", explode_tracks(accessory, model.names)),
                note=accessory.explode_note)
     model.motions.append({"id": "reassembly", "label": "Reassembly overview", "clip": "exploded", "reverse": True,
                           "loop": False, "stages": [{"progress": 0, "label": "Back to the assembled position"}]})

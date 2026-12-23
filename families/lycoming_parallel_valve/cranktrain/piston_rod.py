@@ -20,7 +20,8 @@ from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
 from core.primitives import hex_head, label_shape
 from engines.lycoming_io320_b1a import interfaces as I
-from engines.lycoming_io320_b1a.spec import S
+from engines.lycoming_io320_b1a.spec import S as S_B1A
+from families.lycoming_parallel_valve.baseline_spec import B as S
 
 SYSTEM_TAG = "cranktrain"
 
@@ -434,10 +435,10 @@ B1A_OIL_RING_PART_NUMBER = "14H29884"
 
 def _pick(spec, name: str) -> float:
     """A variant's value, or the IO-320-B1A's when its spec does not claim one."""
-    return float(getattr(spec, name, getattr(S, name)))
+    return float(getattr(spec, name, getattr(S_B1A, name)))
 
 
-def piston_values(spec=S) -> PistonValues:
+def piston_values(spec=S_B1A) -> PistonValues:
     """Piston values of a variant (`compression_height` is the pin-centre-to-crown distance that sets the ratio).
 
     The last value places the ring belt: `piston_ring_belt_height`, the pin-centre height the three grooves are laid
@@ -459,7 +460,7 @@ def oil_ring_part_number(interfaces=I) -> str:
     return str(getattr(interfaces, "OIL_RING_PART_NUMBER", B1A_OIL_RING_PART_NUMBER))
 
 
-_B1A_PISTON: PistonValues = piston_values(S)
+_B1A_PISTON: PistonValues = piston_values(S_B1A)
 
 
 @memo
@@ -722,7 +723,7 @@ def build_piston_rod_at_cylinder(
     piston; a value its spec does not claim is the IO-320-B1A's. With none it builds the IO-320-B1A.
     """
     iface = I if variant is None else variant.interfaces
-    sp = S if variant is None else variant.spec
+    sp = S_B1A if variant is None else variant.spec
     crank_radius = _pick(sp, "crank_radius")
     conrod_length = _pick(sp, "conrod_length")
     st = iface.CYLINDERS[cyl_number]
