@@ -9,7 +9,7 @@ import { Inspection } from '../quiz/inspection.ts';
 import * as THREE from 'three';
 import { currentDayStreak, dayKey, formatClock, recordRound } from '../arcade/arcade-game.ts';
 import { loadStats, saveStats } from '../arcade/arcade-store.ts';
-import { ModelAssetLoader } from '../assets/model-loader.ts';
+import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
 import { drawQuestions, quizBestKey, QuizRound, type DrawnQuestion, type QuizBank } from '../quiz/quiz-game.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
@@ -137,7 +137,7 @@ export class QuizPlay {
         <div class="loading-note" data-loading-msg>Starting…</div>
       </div>`;
 
-    const go = await confirmDownload(overlay, entry.id, entry.asset.transferBytes, () =>
+    const go = await confirmDownload(overlay, entry.id, downloadBytes(entry), () =>
       this.stageMessage('The engine model waits for Wi-Fi. The quiz works without it.')
     );
     if (!go || this.disposed) return;

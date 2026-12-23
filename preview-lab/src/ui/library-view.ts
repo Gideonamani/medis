@@ -35,7 +35,9 @@ export function renderLibraryView(
   modelsInDevelopment: number
 ): void {
   const featured = registry.models.find((m) => m.featured) ?? registry.models[0];
-  const totalBytes = registry.models.reduce((sum, m) => sum + m.asset.transferBytes, 0);
+  // Engines of one family share their part library file: count it once.
+  const totalBytes = [...new Map(registry.models.map((m) => [m.asset.file, m.asset.transferBytes])).values()]
+    .reduce((sum, bytes) => sum + bytes, 0);
   let filter = FILTERS[0];
   let query = '';
 

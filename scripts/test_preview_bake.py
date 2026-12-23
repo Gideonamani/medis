@@ -174,6 +174,46 @@ class ApplyBake(unittest.TestCase):
         self.assertIn("engines/lycoming_o320_e2d/", watched)
         self.assertIn("engines/lycoming_o320_d2j/", watched)
 
+    def test_engines_of_a_family_library_share_one_asset_and_name_their_recipe(self):
+        library = "lycoming-o320-de-library"
+        self.assertEqual(bake.library_of("lycoming-o320-e2d"), library)
+        self.assertEqual(bake.FAMILY_LIBRARIES[library][0], "lycoming-o320-d2j", "the D2J keeps its own part names")
+        self.assertIsNone(bake.library_of("lycoming-io320-b1a"))
+        registry = copy.deepcopy(REGISTRY)
+        for model in bake.FAMILY_LIBRARIES[library]:
+            r = result(model=model)
+            r["familyVariant"] = {"library": library, "key": model,
+                                  "manifest": {"file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64}}
+            registry = upd.apply_bake(registry, r, BASE)
+        d2j, e2d = (next(m for m in registry["models"] if m["id"] == i) for i in bake.FAMILY_LIBRARIES[library])
+        self.assertEqual(d2j["asset"], e2d["asset"])
+        self.assertEqual(e2d["familyVariant"], {"key": "lycoming-o320-e2d", "manifest": {
+            "file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64,
+            "releaseUrl": f"{BASE}/lib-0123456.manifest.json"}})
+        self.assertIn("part library", e2d["archives"][0]["note"])
+        # A later bake of the engine's own GLB drops the recipe, here and when carried from an unmerged bake.
+        again = upd.apply_bake(copy.deepcopy(registry), result(model="lycoming-o320-e2d", commit="f" * 40), BASE)
+        self.assertNotIn("familyVariant", next(m for m in again["models"] if m["id"] == "lycoming-o320-e2d"))
+        upd.carry_bakes(registry, again, skip=set())
+        self.assertNotIn("familyVariant", next(m for m in registry["models"] if m["id"] == "lycoming-o320-e2d"))
+
+    def test_a_later_engine_takes_the_earlier_engines_solid_where_it_builds_the_same_part(self):
+        class Part:
+            def __init__(self, label, volume, top):
+                self.label, self.volume, self.top, self.color, self.material = label, volume, top, None, None
+            def bounding_box(self):
+                return type("Box", (), {"min": (0.0, 0.0, 0.0), "max": (1.0, 1.0, self.top)})()
+            def faces(self): return [0] * 6
+
+        with patch.dict(bake._BUILT, clear=True):
+            d2j = [Part("crankcase", 2.0, 1.0), Part("piston", 1.0, 0.5)]
+            self.assertEqual(bake.share_parts(d2j), d2j)
+            e2d = [Part("crankcase", 2.0, 1.0), Part("piston", 1.0, 0.45), Part("fuel_pump", 0.1, 0.1)]
+            got = bake.share_parts(e2d)
+            self.assertIs(got[0], d2j[0], "the same crankcase: the D2J's solid, so it tessellates the same")
+            self.assertIs(got[1], e2d[1], "a different piston stays the E2D's own")
+            self.assertIs(got[2], e2d[2])
+
     def test_an_unknown_model_is_refused(self):
         with self.assertRaises(KeyError):
             upd.apply_bake(copy.deepcopy(REGISTRY), result(model="no-such-model"), BASE)

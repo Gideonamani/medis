@@ -65,6 +65,17 @@ export interface ThumbnailAssetSource {
   externalUrl?: string;
 }
 
+/**
+ * An engine drawn from its family's shared part library (scripts/family_library.py): `asset` is the library GLB,
+ * shared by every engine of the family, and the manifest says which of its parts and clips make up this one.
+ */
+export interface FamilyVariantSource {
+  /** This engine's key in the manifest's `variants`. */
+  key: string;
+  /** The library manifest (`medis.family-library/v1`), hash-checked before use. */
+  manifest: ContractAssetSource;
+}
+
 export interface ArchiveDownloadEntry {
   revision: string;
   label: string;
@@ -119,6 +130,8 @@ export interface PreviewModelEntry {
   productionTarget?: string;
   asset: ModelAssetSource;
   contract?: ContractAssetSource;
+  /** Set when `asset` is a family part library that this engine shares with others. */
+  familyVariant?: FamilyVariantSource;
   /** Previous revisions and Google Drive download archives for students/reviewers. */
   archives?: ArchiveDownloadEntry[];
   metrics: ModelMetrics;

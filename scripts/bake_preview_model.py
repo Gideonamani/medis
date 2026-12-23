@@ -103,6 +103,18 @@ BAKERS: dict[str, Baker] = {
     )
 }
 
+# Engines baked together into one shared part library (scripts/family_library.py, scaling plan #330). Baking any
+# member bakes them all: each still gets its own bake result, clips, contract and thumbnail, but they share one GLB, which
+# the Preview Lab downloads once and builds each engine from. The first member keeps every part name as in its own GLB.
+FAMILY_LIBRARIES: dict[str, tuple[str, ...]] = {
+    "lycoming-o320-de-library": ("lycoming-o320-d2j", "lycoming-o320-e2d"),
+}
+
+
+def library_of(model_id: str) -> str | None:
+    return next((lib for lib, members in FAMILY_LIBRARIES.items() if model_id in members), None)
+
+
 THUMB_SIZE = (960, 540)
 
 
@@ -188,6 +200,39 @@ def export_raw_glb(compound, raw: Path, linear: float, angular: float) -> None:
     export(compound, raw, linear, angular)
 
 
+# Parts already built by an earlier engine in this bake, by label. Two builds of the same solid tessellate differently,
+# so an engine of a family library takes the earlier engine's solid wherever it builds the same part, and the library
+# stores that part once (scripts/family_library.py, #330).
+_BUILT: dict[str, tuple[tuple, object]] = {}
+
+
+def _part_key(part) -> tuple:
+    box = part.bounding_box()
+    finish = getattr(getattr(part, "material", None), "name", None)
+    color = tuple(round(c, 6) for c in part.color) if getattr(part, "color", None) is not None else None
+    return (round(part.volume, 9), len(part.faces()), finish, color,
+            tuple(round(v, 6) for v in (*box.min, *box.max)))
+
+
+def share_parts(parts: list) -> list:
+    """`parts`, with each one an earlier engine of this bake built the same way replaced by that engine's solid."""
+    out, shared = [], 0
+    for part in parts:
+        label = getattr(part, "label", "") or ""
+        key = _part_key(part)
+        earlier = _BUILT.get(label)
+        if label and earlier is not None and earlier[0] == key:
+            out.append(earlier[1])
+            shared += 1
+        else:
+            out.append(part)
+            if label and earlier is None:
+                _BUILT[label] = (key, part)
+    if shared:
+        print(f"Reused {shared} of {len(parts)} parts as built for an earlier engine of this bake", flush=True)
+    return out
+
+
 def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
     import build123d as bd
 
@@ -196,7 +241,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     from scripts.bake_c172p_installation_story import _engine_parts_cached
 
     raw = out / f"{name}.raw.glb"
-    parts = _engine_parts_cached(engine_cache)
+    parts = share_parts(_engine_parts_cached(engine_cache))
     compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
@@ -219,6 +264,7 @@ def bake_e2d(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     for gname, build, args in standalone_groups(crank_deg=REST_CRANK_DEG):
         # Own group names, so the shared engine cache keeps the D2J's entries as well.
         parts.extend(build(*args) if engine_cache is None else bake_group(engine_cache, f"e2d_{gname}", build, *args))
+    parts = share_parts(parts)
     compound = bd.Compound(label="Lycoming_O-320-E2D", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
@@ -353,6 +399,107 @@ def render_thumbnail(glb: Path, png: Path, view: dict | None) -> None:
          "--width", str(THUMB_SIZE[0]), "--height", str(THUMB_SIZE[1])])
 
 
+def bake_one(model: str, out_root: Path, engine_cache: Path | None, commit: str) -> dict:
+    """Bake one model into `<out_root>/<model>/` and return its bake result (not yet written)."""
+    short = commit[:7]
+    baker = BAKERS[model]
+    out = out_root / model
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    name = f"{baker.stem}-{short}"
+
+    glb, contract = BAKE_FUNCS[model](baker, name, out, engine_cache)
+    gz = glb.with_suffix(".glb.gz")
+    for path in (glb, gz, contract):
+        if not path.is_file():
+            sys.exit(f"The bake did not write {path}")
+
+    # Every gear of the rear gear train turns in the operating clip, at its graph speed, about its own shaft (#205).
+    # An accessory has no engine gear train; its bake samples its own exploded path instead.
+    unopt = glb.with_suffix(".unopt.glb")
+    if model != "airborne-211cc" and model not in ACCESSORIES:
+        run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
+             "--json", str(out / f"{name}.gear-train.json")])
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import release_descriptor as rd
+
+    motion = rd.measure_motion(gz)
+    assessment = rd.assess_motion(motion, rd.load_completeness())
+    animations, completeness = registry_motion(assessment, motion)
+
+    entry = view_of(model)
+    thumb = out / f"{baker.thumb_stem}-{short}.png"
+    render_thumbnail(thumbnail_source(baker, glb), thumb, entry.get("defaultView"))
+
+    return {
+        "schema": "medis.preview-bake/v1",
+        "model": model,
+        "sourceCommit": commit,
+        "bakedAt": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "asset": asset_of(gz, glb),
+        "contract": file_of(contract),
+        "thumbnail": file_of(thumb),
+        "metrics": metrics(glb_json(glb)),
+        "animations": animations,
+        "completeness": completeness,
+        "assessment": assessment,
+        "unopt": str(unopt),
+    }
+
+
+def asset_of(gz: Path, glb: Path) -> dict:
+    return {"file": gz.name, "path": str(gz), "transferBytes": gz.stat().st_size, "decodedBytes": glb.stat().st_size,
+            "sha256": sha256(gz), "decodedSha256": sha256(glb), "encoding": "gzip"}
+
+
+def file_of(path: Path) -> dict:
+    return {"file": path.name, "path": str(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
+
+
+def bake_library(library: str, results: list[dict], out_root: Path, commit: str) -> None:
+    """Merge the members' animated GLBs into the family part library and point each result at it (#330).
+
+    Each member keeps its own metrics, clips, thumbnail and contract; its contract is bound to the library GLB, which
+    is what the Preview Lab downloads, and its `familyVariant` names its recipe in the library manifest."""
+    from export_web import load_budget, optimize, summary
+    import family_library
+
+    out = out_root / library
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    name = f"{library}-{commit[:7]}"
+    members = [(r["model"], Path(r["unopt"])) for r in results]
+    glb_bytes, manifest = family_library.build_library(members)
+    family_library.check_library(glb_bytes, manifest, members)
+    unopt = out / f"{name}.unopt.glb"
+    unopt.write_bytes(glb_bytes)
+    report = optimize(unopt, out, name, load_budget())
+    print(summary(name, report), flush=True)
+    if report["budget_violations"]:
+        sys.exit(f"The {library} library is over the web budget: {report['budget_violations']}")
+    glb, gz = Path(report["glb_path"]), Path(report["gzip_path"])
+    family_library.check_library(glb, manifest, members)  # the optimizer kept every part and clip name
+    manifest["asset"] = {"file": gz.name, "decodedSha256": sha256(glb)}
+    manifest_path = out / f"{name}.manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"{library}: {manifest['library']['nodes']} parts for {len(results)} engines, "
+          f"{manifest['library']['shared_by_all']} shared by all; {gz.stat().st_size / 1048576:.2f} MiB to download",
+          flush=True)
+
+    asset, decoded = asset_of(gz, glb), sha256(glb)
+    for r in results:
+        contract = Path(r["contract"]["path"])
+        doc = json.loads(contract.read_text(encoding="utf-8"))
+        doc["asset_sha256"] = decoded
+        contract.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+        r["contract"] = file_of(contract)
+        r["asset"] = asset
+        r["familyVariant"] = {"library": library, "key": r["model"], "manifest": file_of(manifest_path)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, choices=sorted(BAKERS))
@@ -364,69 +511,24 @@ def main() -> int:
     if git("status", "--porcelain", "--untracked-files=no") and not args.allow_dirty:
         sys.exit("The working tree has uncommitted changes: a preview is baked from one commit. Commit, or pass --allow-dirty.")
     commit = git("rev-parse", "HEAD")
-    short = commit[:7]
-    baker = BAKERS[args.model]
-    out = args.out.resolve() / args.model
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
-    name = f"{baker.stem}-{short}"
+    out_root = args.out.resolve()
+    library = library_of(args.model)
+    members = FAMILY_LIBRARIES[library] if library else (args.model,)
+    results = [bake_one(model, out_root, args.engine_cache, commit) for model in members]
+    if library:
+        bake_library(library, results, out_root, commit)
 
-    glb, contract = BAKE_FUNCS[args.model](baker, name, out, args.engine_cache)
-    gz = glb.with_suffix(".glb.gz")
-    for path in (glb, gz, contract):
-        if not path.is_file():
-            sys.exit(f"The bake did not write {path}")
-
-    # Every gear of the rear gear train turns in the operating clip, at its graph speed, about its own shaft (#205).
-    # An accessory has no engine gear train; its bake samples its own exploded path instead.
-    unopt = glb.with_suffix(".unopt.glb")
-    if args.model != "airborne-211cc" and args.model not in ACCESSORIES:
-        run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
-             "--json", str(out / f"{name}.gear-train.json")])
-
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import release_descriptor as rd
-
-    motion = rd.measure_motion(gz)
-    assessment = rd.assess_motion(motion, rd.load_completeness())
-    animations, completeness = registry_motion(assessment, motion)
-
-    entry = view_of(args.model)
-    thumb = out / f"{baker.thumb_stem}-{short}.png"
-    render_thumbnail(thumbnail_source(baker, glb), thumb, entry.get("defaultView"))
-
-    result = {
-        "schema": "medis.preview-bake/v1",
-        "model": args.model,
-        "sourceCommit": commit,
-        "bakedAt": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-        "asset": {
-            "file": gz.name,
-            "path": str(gz),
-            "transferBytes": gz.stat().st_size,
-            "decodedBytes": glb.stat().st_size,
-            "sha256": sha256(gz),
-            "decodedSha256": sha256(glb),
-            "encoding": "gzip",
-        },
-        "contract": {"file": contract.name, "path": str(contract), "bytes": contract.stat().st_size,
-                     "sha256": sha256(contract)},
-        "thumbnail": {"file": thumb.name, "path": str(thumb), "bytes": thumb.stat().st_size, "sha256": sha256(thumb)},
-        "metrics": metrics(glb_json(glb)),
-        "animations": animations,
-        "completeness": completeness,
-        "assessment": assessment,
-    }
-    (args.out.resolve() / f"{args.model}.bake.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ("model", "sourceCommit", "metrics", "completeness")}, indent=2))
-
-    was_complete = bool(entry.get("completeness", {}).get("complete"))
-    if was_complete and not completeness["complete"]:
-        missing = [k for k, v in completeness.items() if v == "missing"]
-        print(f"REFUSED: {args.model} was complete in the registry and this bake is missing {', '.join(missing)}.")
-        return 1
-    return 0
+    refused = 0
+    for result in results:
+        result.pop("unopt")
+        (out_root / f"{result['model']}.bake.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({k: result[k] for k in ("model", "sourceCommit", "metrics", "completeness")}, indent=2))
+        was_complete = bool(view_of(result["model"]).get("completeness", {}).get("complete"))
+        if was_complete and not result["completeness"]["complete"]:
+            missing = [k for k, v in result["completeness"].items() if v == "missing"]
+            print(f"REFUSED: {result['model']} was complete in the registry and this bake is missing {', '.join(missing)}.")
+            refused = 1
+    return refused
 
 
 if __name__ == "__main__":

@@ -52,6 +52,17 @@ export function validateRegistries(labRoot = LAB_ROOT) {
 
   const modelIds = new Set();
   let totalStagedBytes = 0;
+  // A family part library's GLB and manifest are shared by its engines and staged once (#330).
+  const staged = new Map();
+  const stage = (pfx, file, bytes, sha256) => {
+    const seen = staged.get(file);
+    if (!seen) {
+      staged.set(file, { bytes, sha256 });
+      totalStagedBytes += bytes ?? 0;
+    } else if (seen.bytes !== bytes || seen.sha256 !== sha256) {
+      errors.push(`${pfx}: ${file} is listed again with a different size or hash`);
+    }
+  };
 
   for (const m of modelsDoc.models ?? []) {
     const pfx = `models.json[${m.id ?? '?'}]`;
@@ -85,7 +96,20 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     if (!m.asset?.releaseUrl && !m.asset?.driveId && !m.asset?.externalUrl) {
       errors.push(`${pfx}: asset must define at least one persistent source (driveId, releaseUrl, or externalUrl)`);
     }
-    totalStagedBytes += m.asset?.transferBytes ?? 0;
+    stage(pfx, m.asset?.file, m.asset?.transferBytes, m.asset?.sha256);
+
+    if (m.familyVariant !== undefined) {
+      const man = m.familyVariant?.manifest;
+      if (!m.familyVariant?.key || typeof m.familyVariant.key !== 'string') errors.push(`${pfx}: familyVariant needs a key`);
+      if (!man?.file || !SHA256_RE.test(man.sha256 ?? '') || !(man.bytes > 0)) {
+        errors.push(`${pfx}: familyVariant.manifest needs file, bytes and sha256`);
+      } else {
+        if (!man.releaseUrl && !man.driveId && !man.externalUrl) {
+          errors.push(`${pfx}: familyVariant.manifest must define a source (driveId, releaseUrl, or externalUrl)`);
+        }
+        stage(pfx, man.file, man.bytes, man.sha256);
+      }
+    }
 
     if (m.contract) {
       if (!SHA256_RE.test(m.contract.sha256 ?? '')) {

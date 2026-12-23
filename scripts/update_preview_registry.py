@@ -82,6 +82,14 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
     entry["thumbnail"] = f"./thumbnails/{thumb['file']}"
     entry["thumbnailAsset"] = {"file": thumb["file"], "bytes": thumb["bytes"], "sha256": thumb["sha256"],
                                "releaseUrl": f"{base}/{thumb['file']}"}
+    family = result.get("familyVariant")
+    if family:
+        # The asset is the family part library this engine shares (scripts/family_library.py, #330).
+        man = family["manifest"]
+        entry["familyVariant"] = {"key": family["key"], "manifest": {
+            "file": man["file"], "bytes": man["bytes"], "sha256": man["sha256"], "releaseUrl": f"{base}/{man['file']}"}}
+    else:
+        entry.pop("familyVariant", None)
     entry["metrics"] = result["metrics"]
     entry["animations"] = result["animations"]
     entry["completeness"] = result["completeness"]
@@ -89,6 +97,8 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
     parts = result["metrics"]["partsCount"]
     clips = ", ".join(a["name"] for a in result["animations"])
     note = f"Baked from main {short} by the Preview Lab bake workflow: {parts} parts, clips {clips}."
+    if family:
+        note += f" The file is the {family['library']} part library, shared with the family's other engines."
     kept = [a for a in entry.get("archives", []) if a.get("driveId")]
     entry["archives"] = [
         {"revision": revision, "label": f"Web model ({parts} parts, {short})", "format": "GLB.gz",
@@ -103,8 +113,8 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
     return registry
 
 
-BAKE_FIELDS = ("revision", "sourceCommit", "lastUpdated", "asset", "contract", "thumbnail", "thumbnailAsset", "metrics",
-               "animations", "completeness", "archives")
+BAKE_FIELDS = ("revision", "sourceCommit", "lastUpdated", "asset", "contract", "familyVariant", "thumbnail",
+               "thumbnailAsset", "metrics", "animations", "completeness", "archives")
 
 
 def carry_bakes(registry: dict, earlier: dict, skip: set[str]) -> list[str]:
@@ -120,6 +130,8 @@ def carry_bakes(registry: dict, earlier: dict, skip: set[str]) -> list[str]:
         for field in BAKE_FIELDS:
             if field in old:
                 entry[field] = old[field]
+            elif field == "familyVariant":
+                entry.pop(field, None)  # the earlier bake's asset is the engine's own GLB
         carried.append(old["id"])
     return carried
 
