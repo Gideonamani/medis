@@ -7,9 +7,12 @@ from __future__ import annotations
 
 import math
 
+import dataclasses
+
 from accessory_motion import Accessory, Move, Slide, Spin, path
 
-# Local frame: engine flange at X = 0, barrel along +X, regulator on +Y, diaphragm units on -Y, linkage below (-Z).
+# Vectors below are in the geometry's section frame (regulator +Y, units -Y, linkage -Z); `_installed` rolls them
+# with the solids, 90 degrees about X.
 # The numbers below mirror accessories/bendix_psh5bd/spec.py (this file may not import the CAD packages);
 # scripts/check_bendix_psh5bd.py compares them.
 THROTTLE_X = 68.0
@@ -106,7 +109,7 @@ PSH5BD = Accessory(
         Slide(r"^(poppet_valve|air_diaphragm_plate(_section(_\d+)?)?|fuel_diaphragm_plate(_section(_\d+)?)?)$",
               (0, 1.5, 0), FLOW),
         Slide(_unit("accel", "diaphragm_plate"), (0, -1.5, 0), ACCEL),
-        Slide(_unit("idle", "diaphragm_plate"), (0, -1.5, 0), _rod_keys()),
+        Slide(r"^(idle_needle|idle_diaphragm_plate(_section(_\d+)?)?)$", (0, -1.5, 0), _rod_keys()),
         Slide(r"^enrichment_valve$", (0, 0, -1.5), ENRICH),
         Slide(r"^(amc_contoured_needle|amc_bellows(_section(_\d+)?)?)$", (0, -2.0, 0), ALTITUDE),
         Slide(r"^(idle_cutoff_plunger|ico_release_lever)$", (0, 0, 2.5), CUTOFF),
@@ -127,7 +130,7 @@ PSH5BD = Accessory(
         Move(r"^discharge_nozzle$", (0, 0, 90), 0.55, 0.75),
         Move(_part("venturi"), (0, 0, 75), 0.3, 0.6),
         Move(_part("impact_air_ring"), (0, 0, 95), 0.3, 0.6),
-        Move(r"^discharge_nozzle_needle$", (0, -25, 0), 0.1, 0.5),
+        Move(r"^(discharge_nozzle_needle|idle_needle)$", (0, -25, 0), 0.1, 0.5),
         *_units(),
         # Regulator stack toward +Y.
         _regulator(r"^regulator_screw_\d$", 185),
@@ -136,6 +139,7 @@ PSH5BD = Accessory(
         _regulator(r"^strainer_hex_plug$", 140, (0, 0, -90)),
         _regulator(r"^fuel_inlet_fitting_quarter_npt$", 140, (0, 45, 0)),
         _regulator(r"^fuel_gauge_plug_eighth_npt$", 140, (0, 30, 0)),
+        _regulator(r"^vapor_vent_plug$", 140, (0, 45, 0)),
         _regulator(r"^poppet_valve$", 108),
         _regulator(_part("regulator_d_body"), 85),
         _regulator(r"^main_metering_jet$", 85, (0, 0, -40)),
@@ -179,8 +183,26 @@ PSH5BD = Accessory(
         "engineeringScope": "Teaching reconstruction from the research dossier; internal layout is schematic.",
         "sourcePath": "accessories/bendix_psh5bd/",
         "productionTarget": "4212PistonEngine / bendix-psh5bd-carburetor",
-        "defaultView": {"azimuthDeg": 35, "elevationDeg": 45, "distanceScale": 2.2},
+        "defaultView": {"azimuthDeg": 335, "elevationDeg": 18, "distanceScale": 2.2},
     },
 )
 
-ACCESSORIES = (PSH5BD,)
+
+
+def _roll(v):
+    x, y, z = v
+    return (x, -z, y)
+
+
+def _installed(a: Accessory) -> Accessory:
+    """The section-frame vectors rolled into the installed frame, as build_parts rolls the solids."""
+    return dataclasses.replace(
+        a,
+        spins=tuple(dataclasses.replace(s, point=_roll(s.point), axis=_roll(s.axis)) for s in a.spins),
+        slides=tuple(dataclasses.replace(s, vector=_roll(s.vector)) for s in a.slides),
+        explode=tuple(dataclasses.replace(m, vector=_roll(m.vector), via=tuple((t, _roll(v)) for t, v in m.via))
+                      for m in a.explode),
+    )
+
+
+ACCESSORIES = (_installed(PSH5BD),)

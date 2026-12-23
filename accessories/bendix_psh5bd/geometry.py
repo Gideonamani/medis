@@ -1,12 +1,15 @@
 """Bendix-Stromberg PSH-5BD single-barrel horizontal pressure carburetor, reconstructed teaching geometry.
 
-Local frame (accessories/README.md): the engine flange face is the plane X = 0, the barrel axis runs +X to the air
-inlet, the bolt square is centred on the origin. Air flows toward -X. +Y carries the automatic mixture control and
-the pressure regulator, -Y the discharge-nozzle, accelerating-pump and idle units, -Z the throttle linkage, fuel
-strainer, jet and enrichment valve. The throttle shaft is along Z.
+Frame (accessories/README.md): the engine flange face is the plane X = 0, the barrel axis runs +X to the air inlet,
+the bolt square is centred on the origin, Z is up as installed. Air flows toward -X. The regulator and automatic
+mixture control are on top (+Z) and the discharge-nozzle, accelerating-pump and idle units underneath, so the nozzle
+adjusting screw points down (Bendix 15-186C para. 3-1.b). The throttle shaft is horizontal, along Y.
 
-`build_parts(sectioned=True)` removes the fixed castings above Z = 0 and adds a thin red skin on the cut, so the
-venturi, throttle, nozzle, diaphragms and poppet are visible. Moving parts stay whole. `sectioned=False` is the
+The solids are built in a section frame (regulator +Y, units -Y, linkage -Z, shaft Z) and rolled 90 degrees about X
+once, in `build_parts`. Coordinates in this file are section-frame coordinates.
+
+`build_parts(sectioned=True)` removes the fixed castings on the -Y side of the installed part (section-frame Z > 0)
+and adds a thin red skin on the cut, so the venturi, throttle, nozzle, diaphragms and poppet are visible. Moving parts stay whole. `sectioned=False` is the
 closed exterior. Dimensions and their evidence are in `spec.py`; `linkage_share` is shared with the motion
 definition so the clip and the checks use one linkage law.
 """
@@ -153,6 +156,7 @@ def _body() -> bd.Shape:
     body -= _cyl("y", 2.1, UNIT_FACE - 1, 0, (XN, 0))                         # nozzle needle passage
     body -= _cyl("x", 3.1, 110, 132, (ROD_Y, ROD_Z))                          # rod guide, open downward
     body -= _box(110, 132, ROD_Y - 3.1, ROD_Y + 3.1, -60, ROD_Z)
+    body -= _cyl("y", 2.1, UNIT_FACE - 1, -30.8, (118.0, 0))                   # idle needle seat
     body -= _cyl("y", 3.0, 30, AMC_Y + 1, (XN - 8, 0))                               # mixture control needle seat
     for _, x, r in UNITS:
         for sx, sz in _ring_screw_xz(x, r - 2.5):
@@ -221,8 +225,6 @@ def _d_body() -> bd.Shape:
     body = _cyl("y", R_REG, 68, 84, (XR, 0))
     body += _cyl("z", 7, -46, -28, (115, ENRICH_Y))                                 # enrichment valve boss
     body = _parting(body, 68, 72)
-    body += _box(XR - 6, XR + 6, 70, 82, 34, 43)                              # vapour vent boss
-    body -= _cyl("z", 3.0, 27, 45, (XR, 74))
     body -= _cyl("y", 30, 67, 78, (XR, 0))
     body -= _cyl("y", 5, 77, 85, (XR, 0))                                     # poppet seat
     body -= _cyl("z", 4.0, -46, -20, (XR, 73))                                # main jet bore
@@ -239,6 +241,7 @@ def _e_cover() -> bd.Shape:
     cover -= _cyl("y", 14, 83, 94, (XR, 0))
     cover -= _cyl("z", 7.0, -52, -6, (XR, STRAINER_Y))                                # strainer bore
     cover -= _cyl("y", 5.0, 90, 101, (XR, -10))                               # fuel inlet
+    cover -= _cyl("y", 3.0, 93, 101, (XR - 18, -8))                           # vapour vent
     cover -= _cyl("y", 3.0, 93, 101, (XR + 18, -8))                           # gauge port
     return _drill_stack(cover, 83, 101)
 
@@ -286,8 +289,8 @@ def _regulator() -> list:
 
     for x, name in DRAINS:
         out.append((name, _cyl("z", 3.0, -39, -34, (x, 0)) + _hex("z", 10, -44, -39, (x, 0)), BRASS, False))
-    out.append(("vapor_vent_plug", _cyl("z", 3.0, 35, 43, (XR, 74)) + _hex("z", 10, 43, 48, (XR, 74)),
-                BRASS, False, True))
+    out.append(("vapor_vent_plug", _cyl("y", 3.0, 93, 101, (XR - 18, -8)) + _hex("y", 10, 100, 105, (XR - 18, -8)),
+                BRASS, False))
 
     # Main metering jet and its plug; airflow-operated power enrichment valve.
     jet = _ring("z", 3.95, 1.2, -36, -24, (XR, 73))
@@ -380,12 +383,14 @@ def _units() -> list:
                         _cyl("y", 3.0, f - 19, f - 14, (x, 0)) + _hex("y", 9, f - 24, f - 19, (x, 0)), BRASS, False))
     needle = _cyl("y", 2.0, UNIT_FACE, -3.0, (XN, 0))
     out.append(("discharge_nozzle_needle", needle, STEEL, False))
+    idle = _cyl("y", 2.0, UNIT_FACE, -33.0, (118.0, 0)) + bd.Pos(118, -32, 0) * bd.Rot(X=-90) * bd.Cone(2.0, 0.8, 2)
+    out.append(("idle_needle", idle, BRASS, False))
     return out
 
 
 def _nozzle() -> bd.Shape:
     head = _cyl("x", 7.0, XN - 8, XN + 6) + bd.Pos(XN - 10, 0, 0) * bd.Rot(Y=90) * bd.Cone(10.0, 7.0, 4)
-    bar = _cyl("y", 4.5, -27, -5, (XN, 0))
+    bar = _cyl("y", 4.5, -27, -5, (XN, 0)) + _cyl("y", 4.5, -5, 27, (XN, 0))      # spans the bore
     nozzle = head + bar
     nozzle -= _cyl("y", 2.1, -28, -2.9, (XN, 0))
     nozzle -= _cyl("x", 2.5, XN - 13, XN - 2)
@@ -464,7 +469,7 @@ def _largest_first(shape) -> list:
 
 
 def build_parts(sectioned: bool = True) -> list[tuple[str, bd.Shape, str]]:
-    """(unique name, single solid, colour) in the local frame."""
+    """(unique name, single solid, colour) in the installed frame."""
     below = _box(-20, 200, -120, 200, -200, -SKIN)
     skin = _box(-20, 200, -120, 200, -SKIN, 0)
     out = []
@@ -480,9 +485,9 @@ def build_parts(sectioned: bool = True) -> list[tuple[str, bd.Shape, str]]:
             if not solids:
                 raise ValueError(f"{label}: no solid")
             if len(solids) == 1:
-                out.append((label, solids[0], colour))
+                out.append((label, solids[0].rotate(bd.Axis.X, 90), colour))
             elif label.endswith("_section"):
-                out += [(f"{label}_{i}", s, colour) for i, s in enumerate(solids, 1)]
+                out += [(f"{label}_{i}", s.rotate(bd.Axis.X, 90), colour) for i, s in enumerate(solids, 1)]
             else:
                 raise ValueError(f"{label}: {len(solids)} disconnected solids "
                                  f"({[round(s.volume, 2) for s in solids]} mm3)")

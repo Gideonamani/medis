@@ -1,9 +1,8 @@
 """Evidence-tagged dimensions for the Bendix-Stromberg PSH-5BD pressure carburetor (millimetres).
 
 Source: the owner's research dossier (research/01_psh5bd.md), which cites Bendix Form 15-186C, FAA TCDS E-286 and
-Lycoming publications. Those publications were not opened in the session that wrote this file (their hosts were
-not reachable), so a `documented` value here is documented *as quoted by the dossier* until someone checks it
-against the page.
+Lycoming publications. The research record says which of them have since been opened. A `documented` dimension
+here is documented as the dossier quotes it: none of the opened publications gives these dimensions.
 
 Nothing published gives the envelope, the casting shapes or any internal dimension. Those are `reconstructed` from
 the Bendix Form 15-186C p. 4 drawing, two photographs of serial 860247R and a PS-series teaching cutaway, or

@@ -24,7 +24,8 @@ the dossier does not settle). Worked example: `accessories/bendix_psh5bd/`, `scr
 Try the dossier's primary sources and search for photographs and drawings (also the project Drive). If the network
 refuses a host, carry on and request the hosts once, at the end of the work that does not need them. Values you could
 not check stay labelled "as quoted by the dossier". Follow [engine-component-research](../engine-component-research/SKILL.md)
-for anything you do retrieve.
+for anything you do retrieve. Before building, look for the
+maker's colour schematic, installation page and a sibling's exploded view: they settle layout and part breakdown.
 
 ## 3. Package
 
@@ -38,10 +39,11 @@ for anything you do retrieve.
 Design in this order, because each step is expensive to change after the next:
 
 1. **What moves**, and how (axis, travel, driver). One solid per moving part.
-2. **Section plane.** Centre every internal on it. Cut only fixed castings; add a thin red (`#c62828`) skin solid on
+2. **Installed attitude.** Read the maker's installation section first: which way is up, and which face mates.
+3. **Section plane.** Centre every internal on it. Cut only fixed castings; add a thin red (`#c62828`) skin solid on
    each cut face, named `<part>_section`. Moving parts stay whole.
-3. **Exploded path.** Every part needs a straight or cornered way out: open guides, no captured pins, stacks coaxial.
-4. **Exterior detail** to match the figures: parting flanges, screw lugs, cover lips, plugs, ribs. A first pass of
+4. **Exploded path.** Every part needs a straight or cornered way out: open guides, no captured pins, stacks coaxial.
+5. **Exterior detail** to match the figures: parting flanges, screw lugs, cover lips, plugs, ribs. A first pass of
    plain cylinders is not finished.
 
 Exaggerate travel that would be invisible, and tag it `illustrative`. Lift black finishes to mid grey or the part
@@ -50,7 +52,7 @@ renders as a silhouette.
 ## 4. Motions
 
 `scripts/explore_accessories/<maker>_<part>.py` (standard library only): groups, `Spin` (`angles=` for a part that
-swings back), `Slide`, staged `explode` moves, and the registry card. Numbers it repeats from `spec.py` are compared by
+swings back), `Slide`, staged `explode` moves, and the registry card. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
 the check script. Add the model id to both lists in `.github/workflows/bake-preview-models.yml` (the `options` choices and `all) models=`) and a row to
 `accessories/README.md`. After merge the bake workflow publishes the card.
 

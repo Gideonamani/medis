@@ -1,9 +1,20 @@
 # Bendix-Stromberg PSH-5BD pressure carburetor
 
 Issue #353. Source of this record: the owner's "MEDIS Component Research Dossier, Bendix-Stromberg PSH-5BD"
-(PDF, 6 pages, dated 2026-12-22). The publications it cites were **not opened** when this model was built, because
-their hosts were outside the session's network. Values marked `documented` below are documented as the dossier quotes
-them.
+(PDF, 6 pages, dated 2026-12-22), and the publications below, retrieved on 2026-12-23.
+
+## Publications opened
+
+| Publication | SHA-256 | Pages looked at | What it settled |
+| --- | --- | --- | --- |
+| [Bendix PS Series Carburetor Manual, Form 15-186C, 1 April 1976](https://www.bonanza.org/contentassets/4b1f5a95b06c4311bd0725a527487323/ps-series-carburetor-manual.pdf) (scan) | `006f85626592f944dfa9f46932719a1df0164cda230a3af303acbdf6edbae4d1` | Contact sheets of all; PDF p. 27 (printed 24-25) and p. 33 (31) enlarged; p. 21-23, 29 read at sheet size | Installed attitude (para. 3-1.b); horizontal layout (PSH-7BD colour schematic); 1/4 in inlet and 1/8 in gauge and vent ports |
+| [Lycoming PC-106](https://www.lycoming.com/sites/default/files/attachments/O-IO-HO-HIO-360%2520Parts%2520Catalog%2520PC-106.pdf) | `034527b073b7ba919585f197a3daebc390caf5a8b84a0bf17117c83691bfd720` | Fig. 28 and its parts table (printed 6-7) | 73132 = 391820-2 and 73392 = 391679-9, PSH-5BD; gasket 66224; 5/16-18 nuts. It gives no dimensions and draws a float carburetor |
+| [USAF T.O. 6R1-3-5-33, PS-5C overhaul](https://intaerotechamt.com/Carb/PS5COH.pdf) (sibling, updraft) | `c9cc1eb3ba26554527656ccaa83c9e065b9ee92101ba49f073c85c0eb79fb1c0` | Contact sheets; PDF p. 148, Fig. 2-9 exploded view | What the next revision should add (below). Not this model's configuration |
+
+[FAA-H-8083-32B ch. 2](https://www.faa.gov/sites/faa.gov/files/04_amtp_ch2.pdf) was downloaded
+(`7abd86a293695abba20ea47ecf788c350c13ccacd3498423dd6aae1ab992b826`) and not read. None of these is archived in the
+Drive `Reference/` library yet, so none is in the reference register: the files are too large for the Drive connector.
+Other values marked `documented` below are as the dossier quotes them.
 
 ## Scope and applicability
 
@@ -21,6 +32,7 @@ them.
 | Bendix Form 15-186C p. 4, PSH-5BD line drawing | Two square flanges, three diaphragm covers in a row, regulator stack on one side, screwed parting flanges, levers | Oblique, no scale |
 | BAS Part Sales photo, whole unit | Black enamel finish, lever and dataplate on one face, idle rod | One view, no scale |
 | BAS Part Sales photo, dataplate | Identity | Identity only |
+| Form 15-186C printed 24-25, PSH-7BD schematic | Regulator on top; nozzle, accelerating pump and idle units underneath in that order from the engine; nozzle bar across the bore | A larger sibling, and a schematic: no scale |
 | PS-series teaching cutaway (FAA-H-8083-32B style) | Chambers A, B, C, D, E; poppet, jet, nozzle, accelerating pump, idle and cut-off topology | Updraft schematic of the family, not this part |
 
 The photographs and drawing are in the dossier PDF. They are not yet archived in the Drive `Reference/` library.
@@ -41,13 +53,17 @@ The numbers are in [`spec.py`](../spec.py).
 
 ## Where the model differs from the dossier or the real unit
 
-- **Throttle shaft.** The dossier's motion table turns the plate about its "Y". Here the shaft is along `Z`, because
-  the regulator is on a side face (so the vapour vent stays on top) and the cutaway puts the shaft at right angles
-  to that stack.
-- **Automatic mixture control.** It lies on its side by the engine flange so the section plane opens it. The line
-  drawing shows a canister with a hex cap; its true station and passages are unresolved.
-- **Linkage.** The lever, fork and rod sit under the barrel. The photograph shows them on a face with the dataplate;
-  the arm radius and angles are unresolved.
+- **Installed attitude.** Nozzle adjusting screw down, regulator up, throttle shaft horizontal, as 15-186C
+  para. 3-1.b and the PSH schematic show. This agrees with the dossier's "Rot Y".
+- **Automatic mixture control.** An upright canister on the body by the engine flange. 15-186C para. 3-2 says PS-5
+  units carry it on the main body or on an adapter; its exact station and passages are unresolved.
+- **Linkage and manual mixture control.** The lever, fork and rod sit on the far side from the section, the mixture
+  unit on the regulator's far lower side. The schematic puts the mixture control near the top at the inlet end.
+- **Power enrichment valve.** The schematic puts it at the top of the regulator by the engine end; the model has it
+  on the side of the regulator body.
+- **Next revision** (from the PS-5C exploded view and p. 4): many-lobed regulator covers and diaphragms with more
+  screws, the venturi as a separate flanged piece, a castellated nut and cotter on the throttle lever, the idle
+  speed and mixture screws on the lever.
 - Internal fuel and air passages are not modelled.
 - Omitted: the airbox flange studs, safety wire, the primer nipple and markings on the dataplate.
 

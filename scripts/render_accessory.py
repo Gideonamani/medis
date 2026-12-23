@@ -16,7 +16,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from bake_accessory import ACCESSORIES, _first, build_parts, explode_offset  # noqa: E402
 
-VIEWS = (("iso", "35:35"), ("opposite", "215:25"), ("top", "0:90"), ("under", "35:-35"))
+VIEWS = (("iso", "-30:20"), ("opposite", "150:25"), ("front", "0:0"), ("under", "35:-35"))
 
 
 def main() -> int:
@@ -40,8 +40,8 @@ def main() -> int:
         return glb
 
     assembled, apart = export("assembled", 0.0), export("exploded", 1.0)
-    for glb, name, camera in [(assembled, *v) for v in VIEWS] + [(apart, "exploded", "35:30")]:
-        subprocess.run(["cad", "glb", "snapshot", str(glb), str(out / f"{name}.png"), "--camera", camera,
+    for glb, name, camera in [(assembled, *v) for v in VIEWS] + [(apart, "exploded", "-30:20")]:
+        subprocess.run(["cad", "glb", "snapshot", str(glb), str(out / f"{name}.png"), f"--camera={camera}",
                         "--preview", "--width", "1400", "--height", "1100"], check=True)
     return 0
 
