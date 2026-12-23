@@ -212,6 +212,19 @@ jobs:
             gh release create "$TAG" --prerelease --title "MEDIS Preview Lab: latest models" \
               --notes "Web models, contracts and thumbnails for the MEDIS Preview Lab, baked from main. File names carry the source commit."
           fi
+          # GitHub caps a release at 1,000 files, and every bake adds new ones. Delete the files no registry in use
+          # names (main's, the open bake pull request's) and this bake does not upload. The live site keeps its own
+          # copies in GitHub Pages; earlier versions are archived on Google Drive.
+          git fetch origin main
+          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' > build/registry/assets.txt
+          python3 scripts/prune_preview_release.py build/registry/assets.txt \
+            --registry build/registry/main.json --registry build/registry/earlier.json \
+            --keep $(for f in $files; do basename "$f"; done) > build/registry/retired.txt
+          echo "Retiring $(wc -l < build/registry/retired.txt) of $(wc -l < build/registry/assets.txt) release files"
+          while read -r asset; do
+            gh release delete-asset "$TAG" "$asset" --yes
+          done < build/registry/retired.txt
           gh release upload "$TAG" $files --clobber
 
       - name: Start the registry change from the latest main
