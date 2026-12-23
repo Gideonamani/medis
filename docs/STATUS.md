@@ -29,28 +29,28 @@ Every number in an engine's `spec.py` carries an evidence category. Only documen
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_d2j` (78 claims, 67% documented, derived or measured)
+### `lycoming_o320_d2j` (98 claims, 69% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 36 | 46% |
-| derived | 6 | 8% |
-| measured | 10 | 13% |
-| reconstructed | 18 | 23% |
-| illustrative | 7 | 9% |
+| documented | 49 | 50% |
+| derived | 7 | 7% |
+| measured | 12 | 12% |
+| reconstructed | 21 | 21% |
+| illustrative | 8 | 8% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_e2d` (81 claims, 64% documented, derived or measured)
+### `lycoming_o320_e2d` (101 claims, 67% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 36 | 44% |
-| derived | 6 | 7% |
-| measured | 10 | 12% |
-| reconstructed | 18 | 22% |
-| illustrative | 10 | 12% |
+| documented | 49 | 49% |
+| derived | 7 | 7% |
+| measured | 12 | 12% |
+| reconstructed | 21 | 21% |
+| illustrative | 11 | 11% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`

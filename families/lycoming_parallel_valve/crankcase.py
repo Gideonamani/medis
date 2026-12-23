@@ -2169,13 +2169,3 @@ def build_crankcase_for(
     if include_hardware:
         children.extend(build_crankcase_hardware(v))
     return bd.Compound(label=label, children=children)
-
-
-def build_crankcase(include_hardware: bool = False) -> bd.Compound:
-    """Default family builder: the IO-320-B1A datums and spec."""
-    from engines.lycoming_io320_b1a import interfaces as io320_interfaces
-    from engines.lycoming_io320_b1a.spec import S as io320_spec
-
-    return build_crankcase_for(io320_interfaces, io320_spec, include_hardware=include_hardware,
-                               label="IO320_B1A_Crankcase_LW13810")
-
