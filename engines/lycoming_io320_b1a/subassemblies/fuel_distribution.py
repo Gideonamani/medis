@@ -19,9 +19,8 @@ import build123d as bd
 
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies.rsa_5ad1 import cylinder, ring, shape_part
+from families.lycoming_parallel_valve.shapes import CAST, STEEL, compound  # noqa: F401  (re-exported)
 
-CAST = "#a1aaa7"
-STEEL = "#63717b"
 BRASS = "#bd975a"
 RUBBER = "#343936"
 RED = "#c62828"
@@ -35,12 +34,6 @@ def radial(shape, angle, z):
 
 def hex_body(radius, z, depth):
     return bd.Pos(Z=z) * bd.extrude(bd.RegularPolygon(radius, 6), amount=depth)
-
-
-def compound(parts, label):
-    return bd.Compound(label=label, children=[
-        shape_part(shape, name, color) for name, shape, color in parts
-    ])
 
 
 def export_views(stem, views):

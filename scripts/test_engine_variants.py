@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import sys
+import ast
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
@@ -34,6 +35,15 @@ class EngineVariantsTest(unittest.TestCase):
                 self.assertLessEqual(set(BASELINE), set(v.claims))
                 self.assertTrue(v.own_claims(), f"{engine_id} adds nothing to the baseline")
                 self.assertFalse(set(v.own_claims()) & {n for n in BASELINE if v.claims[n] is BASELINE[n]})
+
+    def test_the_family_imports_no_engine(self) -> None:
+        # Builders are handed an engine; they never reach into one (issue #330).
+        for path in sorted((ROOT / "families").rglob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                names = [node.module or ""] if isinstance(node, ast.ImportFrom) else \
+                    [a.name for a in node.names] if isinstance(node, ast.Import) else []
+                with self.subTest(file=str(path.relative_to(ROOT))):
+                    self.assertFalse([n for n in names if n.split(".")[0] == "engines"])
 
     def test_an_unknown_engine_or_configuration_names_what_exists(self) -> None:
         with self.assertRaisesRegex(KeyError, "lycoming_o320_d2j"):
