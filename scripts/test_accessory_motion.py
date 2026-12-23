@@ -49,6 +49,12 @@ class Lessons(unittest.TestCase):
         whole = re.compile(carburetor.story.whole)
         self.assertTrue(whole.search("throttle_plate") and not whole.search("throttle_body"))
 
+    def test_fuel_pump_teaches_six_stages_cut_at_its_centre_plane(self):
+        story = ACCESSORIES["lycoming-lw15472-fuel-pump"].story
+        self.assertEqual(len(story.stages), 6)
+        self.assertEqual(story.cut, ("z", 0.0, True))
+        self.assertNotIn("lycoming-lw15472-fuel-pump-parts", ACCESSORIES)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -84,7 +84,13 @@ def _pad(yz, size, through, spacing, start, end, inner_back, angle=0.0, mode=Pad
         stock = stock.rotate(bd.Axis((start, y, z), (1, 0, 0)), angle)
     if mode == PadMode.UNMACHINED:
         return stock, []
-    cuts = [x_cylinder(yz, start - 1.0, inner_back + 3.0, through)]
+    if isinstance(through, tuple):  # a slot with round ends, long in Z
+        half, z0, z1 = through
+        slot = bd.Solid.make_box(inner_back + 4.0 - start, 2 * half, z1 - z0 - 2 * half,
+                                 bd.Plane((start - 1.0, y - half, z + z0 + half)))
+        cuts = [slot, *(x_cylinder((y, z + zc), start - 1.0, inner_back + 3.0, 2 * half) for zc in (z0 + half, z1 - half))]
+    else:
+        cuts = [x_cylinder(yz, start - 1.0, inner_back + 3.0, through)]
     for sy, sz in spacing:
         tool = x_cylinder((y + sy, z + sz), start - 1.0, end + 1.0, 6.8)
         if angle:
@@ -184,7 +190,9 @@ def build_accessory_housing_components(
     pad_defs = (
         (datums.vacuum_mount_yz, (59.0, 61.0), 32.0, ((-20, -20), (-20, 20), (20, -20), (20, 20)), 12.0, -8.0, opts.vacuum_pad, "60430_Vacuum_pad_cover"),
         (datums.governor_mount_yz, (64.0, 69.0), 40.0, ((-22, -24), (-22, 24), (22, -24), (22, 24)), 14.0, 8.0, opts.governor_pad, f"{opts.governor_cover_pn}_Governor_pad_cover"),
-        (datums.fuel_pump_mount_yz, (62.0, 65.0), 34.0, ((0, -24), (0, 24)), 11.5, -12.0, opts.fuel_pump_pad, f"{opts.fuel_pump_cover_pn}_Fuel_pump_pad_cover"),
+        # PC-203-6 Fig. 17 draws the pump upright with its two screws side by side, the arm through a tall slot
+        # between them (the 60096 gasket's shape): the slot is (half width, bottom, top) about the pad centre.
+        (datums.fuel_pump_mount_yz, (62.0, 65.0), (12.0, -6.0, 34.0), ((-24, 0), (24, 0)), 11.5, 0.0, opts.fuel_pump_pad, f"{opts.fuel_pump_cover_pn}_Fuel_pump_pad_cover"),
     )
     for yz, size, through, spacing, projection, angle, mode, cover_label in pad_defs:
         boss, pad_cuts = _pad(yz, size, through, spacing, back - projection, back + 5.0, inner_back, angle, mode=mode)
@@ -203,6 +211,9 @@ def build_accessory_housing_components(
         if hole:
             drills.append(x_cylinder(yz, back - projection - 1.0, back + 3.3, hole))
 
+    # The tapped hole the harness crossover clamp's stay screws into, under the magnetos (the stay's foot,
+    # `engines/lycoming_o320_d2j/ports.py` HARNESS_CROSSOVER_CLAMP).
+    drills.append(x_cylinder((0.0, z_flange + 8.0), back - 1.0, back + 8.0, 5.0))
     stock.extend([
         x_cylinder(tach_yz, back - 13.0, back + 3.0, 30.0),
         x_cylinder(tach_yz, back + 3.0, inner_back + 8.0, 34.0),
