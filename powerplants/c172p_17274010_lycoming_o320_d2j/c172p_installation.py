@@ -177,7 +177,9 @@ def installation_parts(
     """
     out: list[LayerPart] = []
     if engine_parts is None:
-        engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg)
+        # The 172P fits its own vacuum pump drive on the pad (c172p_engine_accessories.py).
+        engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg,
+                                                 include_vacuum_drive=False)
     for s in engine_parts:
         solids = s.solids()
         for i, solid in enumerate(solids, 1):

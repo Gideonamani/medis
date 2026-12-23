@@ -192,3 +192,14 @@ Following [`docs/design-reflection-template.md`](../design-reflection-template.m
 
 
 
+
+---
+
+## 9. Catalog-only rows modelled (#65, 2026-12-23)
+
+- **Coverage:** 245 of the 249 rows in the 22 individual figures now map to CAD nodes, up from 110 in Wave 2. The four left are alternates this engine does not fit: `LRT23381` roller tappet (Fig. 3-11), `01L23459` and `06A23493` RT washer and seal (Fig. 9-18, 9-20) and the Kelly-only `STD-35` starter washer (Fig. 22-2).
+- **Where the geometry is:** `engines/lycoming_o320_d2j/subassemblies/ipc_hardware.py`. Labels are `Hw_<group>__<part number>_<what>_<n>`. It also drills, spot-faces and trims the host parts, and moves the bolts that now sit on washers.
+- **Evidence:** part numbers, sizes and quantities come from the parts lists. Shapes are illustrative and positions are reconstructed on the modelled castings; rows whose position the drawing does not show say so in their `notes`. Nothing here is a dimensional source.
+- **Quantity fields:** `offStationOccurrences` counts occurrences outside a representative station once (Fig. 10-10, 10-12). `unlocatedQty` counts occurrences no source locates (Fig. 2-4: three of nineteen studs), and such a row counts as partial coverage. Both need `notes`.
+- **Installations:** the C172P installation fits its own vacuum pump, so it builds the engine with `include_vacuum_drive=False`.
+- **Not yet published:** the Preview Lab GLB of this engine predates these nodes, so the live figures show the new geometry only after the model is rebuilt and republished (AGENTS.md principle 8).

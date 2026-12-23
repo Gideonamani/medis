@@ -45,6 +45,7 @@ from engines.lycoming_o320_d2j.subassemblies import (
     accessory_housing,
     carburetor_ma4spa,
     crankcase,
+    ipc_hardware,
     oil_sump_lw10828,
 )
 
@@ -211,6 +212,19 @@ def group_induction_and_drains() -> list[bd.Shape]:
     return [*A.build_intake_runners_and_hardware(), *A.build_oil_drainback_tubes()]
 
 
+def group_relieved(name: str, build_name: str, args: tuple) -> list[bd.Shape]:
+    """The `name` group with the clearances of the D2J's parts-list hardware cut into it."""
+    return ipc_hardware.relieve(globals()[build_name](*args))
+
+
+def group_ipc_hardware() -> list[bd.Shape]:
+    return ipc_hardware.build()
+
+
+def group_vacuum_drive() -> list[bd.Shape]:
+    return ipc_hardware.build_vacuum_drive()
+
+
 def group_harness(engine_id: str = D2J_ID) -> list[bd.Shape]:
     A = accessories_and_plumbing
     pair = magnetos(engine_id)
@@ -248,6 +262,7 @@ def standalone_groups(
     include_crankcase_hardware: bool = False,
     include_core_and_cylinders: bool = True,
     crank_deg: float = 30.0,
+    include_vacuum_drive: bool = True,
 ) -> list[tuple[str, object, tuple]]:
     """(name, group function, its arguments) in assembly order; `standalone_o320_d2j_parts` concatenates them.
 
@@ -262,7 +277,7 @@ def standalone_groups(
         ("starter_ring", group_starter_ring, (crank_deg,)),
         ("accessory_housing", group_accessory_housing, (engine_id,)),
     ]
-    return [
+    groups = [
         ("crankcase", group_crankcase, (include_crankcase_hardware, engine_id)),
         *(core if include_core_and_cylinders else []),
         ("sump_and_carburetor", group_sump_and_carburetor, ()),
@@ -272,6 +287,15 @@ def standalone_groups(
         *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
           if fuel_pump_drive(engine_id) else []),
     ]
+    if engine_id != D2J_ID or include_crankcase_hardware or not include_core_and_cylinders:
+        return groups
+    # The D2J carries the rest of its parts-list hardware: cut its clearances into the groups it passes through,
+    # then add the parts. The vacuum pump drive is its own group, so an installation with its own pump omits it.
+    return [
+        *[(name, group_relieved, (name, build.__name__, args)) for name, build, args in groups],
+        ("ipc_hardware", group_ipc_hardware, ()),
+        *([("vacuum_drive", group_vacuum_drive, ())] if include_vacuum_drive else []),
+    ]
 
 
 def standalone_o320_d2j_parts(
@@ -279,12 +303,14 @@ def standalone_o320_d2j_parts(
     include_crankcase_hardware: bool = False,
     include_core_and_cylinders: bool = True,
     crank_deg: float = 30.0,
+    include_vacuum_drive: bool = True,
 ) -> list[bd.Shape]:
     """Return every standalone O-320-D2J solid as a separate uniquely labelled part."""
     groups = standalone_groups(
         include_crankcase_hardware=include_crankcase_hardware,
         include_core_and_cylinders=include_core_and_cylinders,
         crank_deg=crank_deg,
+        include_vacuum_drive=include_vacuum_drive,
     )
     return [part for _name, build, args in groups for part in build(*args)]
 

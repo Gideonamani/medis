@@ -42,6 +42,18 @@ _RULES: list[tuple[str, str, str]] = [
     (r"(ducting|plumbing)__(0753011|1253037|0756005|0756010|0716136|0500118-95|ms20822-8d)", "firewall", ""),
     (r"ducting__0555309", "baffles", ""),
     (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
+    # --- the D2J's parts-list hardware (subassemblies/ipc_hardware.py): Hw_<group>__<part number>_...
+    (r"hw_case_(left|right|l|r)__", "crankcase_half", "@side"),
+    (r"hw_cyl_[lr]__.*cyl(\d)", "cylinder", r"\1"),
+    (r"hw_cyl_[lr]__", "baffles", ""),
+    (r"hw_(acc_housing|vac)__", "accessory_housing", ""),
+    (r"hw_sump__", "sump", ""),
+    (r"hw_mags__", "magneto", "@side"),
+    (r"hw_starter__", "starter", ""),
+    (r"hw_alternator__", "generator", ""),
+    (r"hw_carburetor__", "fuel_metering", ""),
+    (r"hw_intake_[lr]__", "intake_pipes", "@side"),
+    (r"hw_drain_[lr]__", "drain_tubes", "@side"),
     # --- engine
     (r"crankshaft_", "crankshaft", ""),
     (r"crankcase.*_(left|right)_half", "crankcase_half", r"\1"),

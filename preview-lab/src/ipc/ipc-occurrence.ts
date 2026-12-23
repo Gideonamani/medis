@@ -6,10 +6,10 @@ import type { IpcFigureItem } from '../types/ipc.ts';
  * selected as a whole even when several GLB nodes draw them: no stepper, one row, one callout.
  */
 export function getSteppableOccurrenceCount(
-  item: Pick<IpcFigureItem, 'glbNodeIds' | 'modeledOccurrences'>
+  item: Pick<IpcFigureItem, 'glbNodeIds' | 'modeledOccurrences' | 'offStationOccurrences'>
 ): number {
   const nodes = item.glbNodeIds.length;
-  if (item.modeledOccurrences !== undefined && item.modeledOccurrences <= 1) return 1;
+  if (!item.offStationOccurrences && item.modeledOccurrences !== undefined && item.modeledOccurrences <= 1) return 1;
   return Math.max(1, nodes);
 }
 
@@ -18,7 +18,7 @@ export function getSteppableOccurrenceCount(
  * Returns null when the view shows exactly the catalogued quantity (or the quantity is "AR").
  */
 export function describeShownInView(
-  item: Pick<IpcFigureItem, 'glbNodeIds' | 'modeledOccurrences' | 'qtyPerAssy'>
+  item: Pick<IpcFigureItem, 'glbNodeIds' | 'modeledOccurrences' | 'offStationOccurrences' | 'qtyPerAssy'>
 ): string | null {
   const shown = getSteppableOccurrenceCount(item);
   if (typeof item.qtyPerAssy === 'number' && shown === item.qtyPerAssy) return null;

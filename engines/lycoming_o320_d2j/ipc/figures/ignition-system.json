@@ -153,7 +153,9 @@
     "SparkPlug__REM38E_cyl_4_lower_shell",
     "SparkPlug__REM38E_cyl_4_lower_terminal",
     "SparkPlug__REM38E_cyl_4_upper_shell",
-    "SparkPlug__REM38E_cyl_4_upper_terminal"
+    "SparkPlug__REM38E_cyl_4_upper_terminal",
+    "Hw_mags__61665_impulse_gear_1",
+    "Hw_mags__61665_impulse_gear_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting",
@@ -689,6 +691,16 @@
       0,
       0.05,
       0
+    ],
+    "Hw_mags__61665_impulse_gear_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_mags__61665_impulse_gear_2": [
+      -0.08,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -702,7 +714,6 @@
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "Slick_4371_left_pilot_adapter",
         "Slick_4371_left_main_frame",
         "Slick_4371_left_mount_lip",
         "Slick_4371_left_data_plate",
@@ -745,7 +756,6 @@
       "qtyPerAssy": 1,
       "modeledOccurrences": 1,
       "glbNodeIds": [
-        "Slick_4371_right_pilot_adapter",
         "Slick_4371_right_main_frame",
         "Slick_4371_right_mount_lip",
         "Slick_4371_right_data_plate",
@@ -903,11 +913,18 @@
       "nomenclature": "MAGNETO DRIVE GEARS, ADAPTERS & HOLD-DOWN CLAMPS",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_mags__61665_impulse_gear_1",
+        "Hw_mags__61665_impulse_gear_2",
+        "Slick_4371_left_pilot_adapter",
+        "Slick_4371_right_pilot_adapter"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Drive gears, impulse adapters, gaskets, and 4 hold-down clamps are tracked in #65."
+      "notes": "Impulse coupling gears and the pilot adapters they turn in.",
+      "modeledOccurrences": 2,
+      "explodeSeparated": true
     }
   ]
 }

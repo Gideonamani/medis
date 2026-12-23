@@ -84,6 +84,13 @@ O320_BOM_RULES: list[BomRule] = [
 
 def o320_subsystem(name: str) -> str:
     low = name.lower()
+    if low.startswith("hw_"):
+        # The parts-list hardware belongs with the casting or assembly it fastens.
+        return {
+            "case": "crankcase", "cyl": "cylinder", "acc": "accessory_housing", "vac": "accessory_housing",
+            "sump": "sump", "mags": "magneto", "starter": "starter", "alternator": "alt_mount",
+            "carburetor": "carburetor", "intake": "intake", "drain": "drainback",
+        }.get(low[3:].split("_")[0], "other")
     if "crankcase" in low:
         return "crankcase"
     if low.startswith("crankshaft__"):

@@ -6,8 +6,8 @@
   "ataSection": "72-60",
   "viewType": "individual",
   "title": "Figure 15 — Accessory Housing Assembly",
-  "subtitle": "ATA 72-60 (pp. 28–29) · 2/9 Modeled (Casting & Gasket)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 15 (Accessory Housing Assembly, pp. 28–29). Models the 21A21533-05 accessory housing casting and 73818 forward mating gasket; studs, NPT plugs, and breather oil shield (76119) are catalog-only.",
+  "subtitle": "ATA 72-60 (pp. 28–29) · 9/9 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 15 (Accessory Housing Assembly, pp. 28–29). The accessory housing and gasket with its studs, pipe plugs and breather oil shield.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 15 (pp. 28–29).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -50,7 +50,28 @@
   "defaultExplode": 0.85,
   "visibleParts": [
     "AccHousing__73818_Accessory_housing_gasket",
-    "AccHousing__21A21533-05_Accessory_housing_casting"
+    "AccHousing__21A21533-05_Accessory_housing_casting",
+    "Hw_vac__25C-22_stud_1",
+    "Hw_vac__25C-22_stud_2",
+    "Hw_vac__25C-22_stud_3",
+    "Hw_vac__25C-22_stud_4",
+    "Hw_mags__31C-12_stud_1",
+    "Hw_mags__31C-12_stud_2",
+    "Hw_mags__31C-12_stud_3",
+    "Hw_mags__31C-12_stud_4",
+    "Hw_acc_housing__31CD-17_pump_stud_1",
+    "Hw_acc_housing__31CD-17_pump_stud_2",
+    "Hw_acc_housing__31CD-17_pump_stud_3",
+    "Hw_acc_housing__31C-19_gov_stud_1",
+    "Hw_acc_housing__31C-19_gov_stud_2",
+    "Hw_acc_housing__31C-19_gov_stud_3",
+    "Hw_acc_housing__31C-19_gov_stud_4",
+    "Hw_acc_housing__1102_plug_1",
+    "Hw_acc_housing__1102_plug_2",
+    "Hw_acc_housing__1102_plug_3",
+    "Hw_acc_housing__1102_plug_4",
+    "Hw_acc_housing__STD-784_plug_1",
+    "Hw_acc_housing__76119_breather_shield_1"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -66,6 +87,111 @@
       -0.035,
       0,
       0
+    ],
+    "Hw_vac__25C-22_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__25C-22_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__25C-22_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__25C-22_stud_4": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_mags__31C-12_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_mags__31C-12_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_mags__31C-12_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_mags__31C-12_stud_4": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31CD-17_pump_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31CD-17_pump_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31CD-17_pump_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31C-19_gov_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31C-19_gov_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31C-19_gov_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__31C-19_gov_stud_4": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__1102_plug_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__1102_plug_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__1102_plug_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__1102_plug_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-784_plug_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__76119_breather_shield_1": [
+      -0.08,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -109,10 +235,16 @@
       "nomenclature": "STUD, 1/4-20 x 2-3/4 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__25C-22_stud_1",
+        "Hw_vac__25C-22_stud_2",
+        "Hw_vac__25C-22_stud_3",
+        "Hw_vac__25C-22_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig15-4",
@@ -122,10 +254,16 @@
       "nomenclature": "STUD, 5/16-18 x 1-1/2 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_mags__31C-12_stud_1",
+        "Hw_mags__31C-12_stud_2",
+        "Hw_mags__31C-12_stud_3",
+        "Hw_mags__31C-12_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig15-5",
@@ -135,10 +273,15 @@
       "nomenclature": "STUD, 5/16-18 x 2-1/8 long, drilled",
       "indent": 1,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__31CD-17_pump_stud_1",
+        "Hw_acc_housing__31CD-17_pump_stud_2",
+        "Hw_acc_housing__31CD-17_pump_stud_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shown shorter than 2-1/8 in: the reconstructed pump body is too thin for the full length."
     },
     {
       "id": "fig15-6",
@@ -148,10 +291,16 @@
       "nomenclature": "STUD, 5/16-18 x 2-3/8 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__31C-19_gov_stud_1",
+        "Hw_acc_housing__31C-19_gov_stud_2",
+        "Hw_acc_housing__31C-19_gov_stud_3",
+        "Hw_acc_housing__31C-19_gov_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig15-7",
@@ -161,10 +310,16 @@
       "nomenclature": "PLUG, 1/8-27 NPT, allen head",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__1102_plug_1",
+        "Hw_acc_housing__1102_plug_2",
+        "Hw_acc_housing__1102_plug_3",
+        "Hw_acc_housing__1102_plug_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Plug positions illustrative."
     },
     {
       "id": "fig15-8",
@@ -174,10 +329,13 @@
       "nomenclature": "PLUG, 3/8-18 NPT, allen head",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-784_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative."
     },
     {
       "id": "fig15-9",
@@ -187,10 +345,13 @@
       "nomenclature": "SHIELD, Accessory breather oil",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__76119_breather_shield_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape and position illustrative."
     }
   ]
 }

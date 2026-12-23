@@ -904,7 +904,7 @@ def _engine_parts_cached(cache: Path | None):
     from scripts.geometry_cache import bake_group
 
     parts = []
-    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG):
+    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG, include_vacuum_drive=False):
         parts.extend(build(*args) if cache is None else bake_group(cache, name, build, *args))
     return parts
 

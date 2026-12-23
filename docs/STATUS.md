@@ -10,7 +10,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | 34 | 9 | 49 | 24 | 2 |
 | `lycoming_o320_d2g` | 0 | 0 | 0 | 0 | 1 |
-| `lycoming_o320_d2j` | 7 | 1 | 7 | 7 | 1 |
+| `lycoming_o320_d2j` | 8 | 1 | 7 | 7 | 1 |
 | `lycoming_o320_e2d` | 2 | 1 | 3 | 1 | 1 |
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 

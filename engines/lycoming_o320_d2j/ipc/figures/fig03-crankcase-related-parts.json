@@ -6,8 +6,8 @@
   "ataSection": "72-20",
   "viewType": "individual",
   "title": "Figure 3 — Crankcase Related Parts",
-  "subtitle": "ATA 72-20 (pp. 4–5) · 1/11 Modeled (8× Tappet Bodies; Bearings & Relief Valve Pending #65)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 3 (Crankcase Related Parts, pp. 4–5). Models all 8 flat-tappet hydraulic lifter bodies (15B26262); crankshaft main bearings, front crank oil seal (LW-13792), and oil pressure relief valve assembly (77808) are flagged catalog-only for CAD modeling in #65.",
+  "subtitle": "ATA 72-20 (pp. 4–5) · 10/11 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 3 (Crankcase Related Parts, pp. 4–5). The oil pressure relief valve, main bearings, front oil seal, seal rings and the eight tappet bodies. The LRT23381 roller tappet is an alternate and is not modelled.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 3 (pp. 4–5).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -56,7 +56,22 @@
     "Valvetrain__tappet_body_72877_5",
     "Valvetrain__tappet_body_72877_6",
     "Valvetrain__tappet_body_72877_7",
-    "Valvetrain__tappet_body_72877_8"
+    "Valvetrain__tappet_body_72877_8",
+    "Hw_case_r__1028-B_relief_ball_1",
+    "Hw_case_r__61084_relief_spring_1",
+    "Hw_case_r__06E19769-1.25_annular_gasket_1",
+    "Hw_case_r__77808_relief_valve_body_1",
+    "Hw_case_l__18D26098_main_bearing_1",
+    "Hw_case_l__18D26098_main_bearing_2",
+    "Hw_case_r__18D26098_main_bearing_1",
+    "Hw_case_r__18D26098_main_bearing_2",
+    "Hw_case_l__18A26093_main_bearing_1",
+    "Hw_case_r__18A26093_main_bearing_1",
+    "Hw_case_l__LW-13792_front_oil_seal_1",
+    "Hw_case_l__72075_oil_seal_ring_1",
+    "Hw_case_l__72075_oil_seal_ring_2",
+    "Hw_case_l__72091_oil_seal_ring_1",
+    "Hw_case_l__72091_oil_seal_ring_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -103,6 +118,81 @@
       0,
       0.02,
       -0.05
+    ],
+    "Hw_case_r__1028-B_relief_ball_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__61084_relief_spring_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__06E19769-1.25_annular_gasket_1": [
+      0.0,
+      0.0,
+      0.035
+    ],
+    "Hw_case_r__77808_relief_valve_body_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case_l__18D26098_main_bearing_1": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case_l__18D26098_main_bearing_2": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case_r__18D26098_main_bearing_1": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case_r__18D26098_main_bearing_2": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case_l__18A26093_main_bearing_1": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_case_r__18A26093_main_bearing_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case_l__LW-13792_front_oil_seal_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__72075_oil_seal_ring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case_l__72075_oil_seal_ring_2": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case_l__72091_oil_seal_ring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case_l__72091_oil_seal_ring_2": [
+      0.0,
+      0.0,
+      0.08
     ]
   },
   "items": [
@@ -114,10 +204,13 @@
       "nomenclature": "BALL, 11/16 diameter",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_r__1028-B_relief_ball_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-2",
@@ -127,10 +220,13 @@
       "nomenclature": "SPRING, Oil pressure relief valve (select per SSP-1776)",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_r__61084_relief_spring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-3",
@@ -140,10 +236,13 @@
       "nomenclature": "GASKET, 1-1/4 I.D., annular",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_r__06E19769-1.25_annular_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-4",
@@ -153,11 +252,13 @@
       "nomenclature": "VALVE ASSEMBLY, Oil pressure relief",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case_r__77808_relief_valve_body_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-5",
@@ -167,11 +268,16 @@
       "nomenclature": "BEARING, Crankshaft (4 halves)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case_l__18D26098_main_bearing_1",
+        "Hw_case_l__18D26098_main_bearing_2",
+        "Hw_case_r__18D26098_main_bearing_1",
+        "Hw_case_r__18D26098_main_bearing_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-6",
@@ -181,11 +287,14 @@
       "nomenclature": "BEARING, Crankshaft (2 halves)",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case_l__18A26093_main_bearing_1",
+        "Hw_case_r__18A26093_main_bearing_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-7",
@@ -195,11 +304,13 @@
       "nomenclature": "SEAL, Crankshaft oil (front)",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case_l__LW-13792_front_oil_seal_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig3-8",
@@ -209,10 +320,14 @@
       "nomenclature": "SEAL, Oil, 3/32 section x 15/32 I.D.",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__72075_oil_seal_ring_1",
+        "Hw_case_l__72075_oil_seal_ring_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: round the centre through studs in the parting face."
     },
     {
       "id": "fig3-9",
@@ -222,10 +337,14 @@
       "nomenclature": "RING, Oil seal, 23/64 I.D. x 7/64 diameter",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__72091_oil_seal_ring_1",
+        "Hw_case_l__72091_oil_seal_ring_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: round two belly bolts in the parting face."
     },
     {
       "id": "fig3-10",

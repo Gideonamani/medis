@@ -174,6 +174,12 @@ def _proj(b, axis):
 
 def classify_explode_group(name: str) -> str:
     low = name.lower()
+    if low.startswith("hw_"):
+        # The parts-list hardware names its group: Hw_<group>__<part number>_<description>.
+        group = low[3:].split("__", 1)[0]
+        group = {"alternator": "alt", "carburetor": "carb", "vac": "acc_housing"}.get(group, group)
+        if group in EXPLODE_TIER:
+            return group
     if low.startswith("crankshaft__"):
         return "crankshaft"
     if low.startswith("valvetrain__"):

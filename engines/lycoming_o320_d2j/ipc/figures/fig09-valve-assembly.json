@@ -6,8 +6,8 @@
   "ataSection": "72-30",
   "viewType": "individual",
   "title": "Figure 9 — Valve Assembly and Related Parts",
-  "subtitle": "ATA 72-30 (pp. 16–17) · Valves, Springs, Retainers, Lifters & Shroud Tubes (Station #1)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 9 (Valve Assembly and Related Parts, pp. 16–17) on Cylinder #1, with the cylinder assembly available as ghosted context. Maps 16 modeled rows (valves, springs, seats, retainers, keys, rotator cap, hydraulic lifter plungers & sockets, shroud tubes, seals) and explicitly flags 5 unmodeled/roller-tappet catalog-only rows.",
+  "subtitle": "ATA 72-30 (pp. 16–17) · 19/21 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 9 (Valve Assembly and Related Parts, pp. 16–17). Valves, springs, seats, lifter parts and shroud tubes on Cylinder #1, with the shroud tube spring, lockplate and nut. The RT alternate washer and seal are not modelled.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-30 Fig. 9 (pp. 16–17).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -33,9 +33,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.92, 0.36, 0.72],
-    "target": [-0.18, 0.03, 0.24],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.92,
+      0.36,
+      0.72
+    ],
+    "target": [
+      -0.18,
+      0.03,
+      0.24
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 1.0,
     "notes": "Matches PC-O-320-D2J Fig. 9 orthographic isometric orientation: intake/exhaust valves upper-left (-Z), springs/retainers/keepers lower-right (+Z), hydraulic lifter plunger/socket & shroud tubes top (+Y)."
   },
@@ -65,38 +77,156 @@
     "Cylinder 1 · shroud_1_seal_1",
     "Cylinder 1 · shroud_2_seal_1",
     "Cylinder 1 · shroud_1_seal_2",
-    "Cylinder 1 · shroud_2_seal_2"
+    "Cylinder 1 · shroud_2_seal_2",
+    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1",
+    "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1",
+    "Hw_cyl_r__STD-1411_cyl1_nut_1"
   ],
   "contextParts": [
     "Cylinder 1 · nitrided_barrel",
     "Cylinder 1 · cast_head_LW-12416"
   ],
   "explodeOffsets": {
-    "cyl-1-intake-valve": [-0.02, 0.04, -0.2],
-    "cyl-1-exhaust-valve": [0.02, 0.04, -0.2],
-    "Cylinder 1 · intake_lower_spring_seat": [0, 0, 0.09],
-    "Cylinder 1 · exhaust_lower_spring_seat": [0, 0, 0.09],
-    "Cylinder 1 · intake_outer_spring": [0, 0, 0.14],
-    "Cylinder 1 · exhaust_outer_spring": [0, 0, 0.14],
-    "Cylinder 1 · intake_inner_spring": [0, 0, 0.19],
-    "Cylinder 1 · exhaust_inner_spring": [0, 0, 0.19],
-    "Cylinder 1 · intake_upper_retainer": [0, 0, 0.24],
-    "Cylinder 1 · exhaust_upper_retainer": [0, 0, 0.24],
-    "Cylinder 1 · intake_keeper_left": [-0.008, 0, 0.275],
-    "Cylinder 1 · intake_keeper_right": [0.008, 0, 0.275],
-    "Cylinder 1 · exhaust_keeper_left": [-0.008, 0, 0.275],
-    "Cylinder 1 · exhaust_keeper_right": [0.008, 0, 0.275],
-    "Cylinder 1 · exhaust_rotator_cap": [0, 0, 0.305],
-    "Valvetrain__hydraulic_plunger_78290": [0, 0.11, -0.04],
-    "Valvetrain__hydraulic_plunger_78290_2": [0, 0.11, -0.04],
-    "Valvetrain__pushrod_socket_78524": [0, 0.11, 0.01],
-    "Valvetrain__pushrod_socket_78524_2": [0, 0.11, 0.01],
-    "Cylinder 1 · pushrod_shroud_1_68987": [0, 0.11, 0.045],
-    "Cylinder 1 · pushrod_shroud_2_68987": [0, 0.11, 0.045],
-    "Cylinder 1 · shroud_1_seal_1": [0, 0.11, 0.005],
-    "Cylinder 1 · shroud_2_seal_1": [0, 0.11, 0.005],
-    "Cylinder 1 · shroud_1_seal_2": [0, 0.11, 0.095],
-    "Cylinder 1 · shroud_2_seal_2": [0, 0.11, 0.095]
+    "cyl-1-intake-valve": [
+      -0.02,
+      0.04,
+      -0.2
+    ],
+    "cyl-1-exhaust-valve": [
+      0.02,
+      0.04,
+      -0.2
+    ],
+    "Cylinder 1 · intake_lower_spring_seat": [
+      0,
+      0,
+      0.09
+    ],
+    "Cylinder 1 · exhaust_lower_spring_seat": [
+      0,
+      0,
+      0.09
+    ],
+    "Cylinder 1 · intake_outer_spring": [
+      0,
+      0,
+      0.14
+    ],
+    "Cylinder 1 · exhaust_outer_spring": [
+      0,
+      0,
+      0.14
+    ],
+    "Cylinder 1 · intake_inner_spring": [
+      0,
+      0,
+      0.19
+    ],
+    "Cylinder 1 · exhaust_inner_spring": [
+      0,
+      0,
+      0.19
+    ],
+    "Cylinder 1 · intake_upper_retainer": [
+      0,
+      0,
+      0.24
+    ],
+    "Cylinder 1 · exhaust_upper_retainer": [
+      0,
+      0,
+      0.24
+    ],
+    "Cylinder 1 · intake_keeper_left": [
+      -0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · intake_keeper_right": [
+      0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_keeper_left": [
+      -0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_keeper_right": [
+      0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_rotator_cap": [
+      0,
+      0,
+      0.305
+    ],
+    "Valvetrain__hydraulic_plunger_78290": [
+      0,
+      0.11,
+      -0.04
+    ],
+    "Valvetrain__hydraulic_plunger_78290_2": [
+      0,
+      0.11,
+      -0.04
+    ],
+    "Valvetrain__pushrod_socket_78524": [
+      0,
+      0.11,
+      0.01
+    ],
+    "Valvetrain__pushrod_socket_78524_2": [
+      0,
+      0.11,
+      0.01
+    ],
+    "Cylinder 1 · pushrod_shroud_1_68987": [
+      0,
+      0.11,
+      0.045
+    ],
+    "Cylinder 1 · pushrod_shroud_2_68987": [
+      0,
+      0.11,
+      0.045
+    ],
+    "Cylinder 1 · shroud_1_seal_1": [
+      0,
+      0.11,
+      0.005
+    ],
+    "Cylinder 1 · shroud_2_seal_1": [
+      0,
+      0.11,
+      0.005
+    ],
+    "Cylinder 1 · shroud_1_seal_2": [
+      0,
+      0.11,
+      0.095
+    ],
+    "Cylinder 1 · shroud_2_seal_2": [
+      0,
+      0.11,
+      0.095
+    ],
+    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_cyl_r__STD-1411_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ]
   },
   "items": [
     {
@@ -107,7 +237,9 @@
       "nomenclature": "VALVE, Intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["cyl-1-intake-valve"],
+      "glbNodeIds": [
+        "cyl-1-intake-valve"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -120,7 +252,9 @@
       "nomenclature": "VALVE, Exhaust",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["cyl-1-exhaust-valve"],
+      "glbNodeIds": [
+        "cyl-1-exhaust-valve"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -165,7 +299,9 @@
       "nomenclature": "SEAT, Valve spring, lower intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_lower_spring_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_lower_spring_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -178,7 +314,9 @@
       "nomenclature": "SEAT, Valve spring, lower exhaust",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_lower_spring_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_lower_spring_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -191,7 +329,9 @@
       "nomenclature": "SEAT, Valve spring, upper intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_upper_retainer"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_upper_retainer"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -204,7 +344,9 @@
       "nomenclature": "SEAT, Valve spring, upper exhaust (rotator type)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_upper_retainer"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_upper_retainer"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -249,7 +391,9 @@
       "nomenclature": "CAP, Valve stem exhaust (rotator type)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_rotator_cap"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_rotator_cap"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -314,11 +458,13 @@
       "nomenclature": "SPRING, Shroud tube",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only retaining spring (not modeled in O-320-D2J GLB)."
+      "glbNodeIds": [
+        "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig9-16",
@@ -328,11 +474,13 @@
       "nomenclature": "LOCKPLATE, Shroud tube",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only shroud tube lockplate (not modeled in O-320-D2J GLB)."
+      "glbNodeIds": [
+        "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig9-17",
@@ -342,11 +490,13 @@
       "nomenclature": "NUT, 1/4-20 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only shroud lockplate attaching nut."
+      "glbNodeIds": [
+        "Hw_cyl_r__STD-1411_cyl1_nut_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig9-18",
