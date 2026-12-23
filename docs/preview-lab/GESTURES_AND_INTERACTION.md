@@ -53,7 +53,7 @@ In Missing Parts · Medium (`src/ui/missing-play.ts`) a touch on a tray picture 
 8 px of movement picks the part up. The model's own meshes move, drawn over the engine
 (`SceneManager.setHeld`), and float 70 px above a finger so it does not cover them.
 
-The tray is one row, or one column on a phone held sideways. When the pictures do not all fit, a swipe
+The tray is one row, or one slim column of the same cards on a phone held sideways. When the pictures do not all fit, a swipe
 along it scrolls it, and pulling a part out of the tray picks it up.
 
 - A drop counts when it is within 8.5% of the engine's radius of the mount, as seen from here, and at

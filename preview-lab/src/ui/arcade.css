@@ -859,22 +859,20 @@
   pointer-events: none;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .missing-parts, .missing-parts.is-large {
-    --tile: 84px;
+  /* A slim dock while the tray is up; the engine gets the rest of the width. */
+  .quiz:has(.missing-parts) { grid-template-columns: minmax(0, 1fr) 136px; }
+  .quiz:has(.missing-parts) :is(.quiz-top, .quiz-panel) { padding: 12px 12px 0; }
+  .quiz:has(.missing-parts) .quiz-panel { gap: 4px; overflow: hidden; }
+  .missing-parts {
     flex: 1 1 0;
     flex-direction: column;
     min-height: 0;
     overflow: hidden auto;
   }
-  .missing-part { flex: none; height: var(--tile); }
-  .missing-part img { width: 76px; }
-  .missing-part.is-selected img { transform: translateX(-32cqw) scale(0.9); }
-  .missing-part span {
-    inset: 0 8px 0 40%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .missing-part { flex: none; height: 92px; }
+  .missing-part img { width: 78px; }
+  .missing-part.is-selected img { transform: translateY(-12px) scale(0.72); }
+  .missing-actions { flex-direction: column; gap: 0; }
 }
 .missing-form input {
   flex: 1 1 120px;
