@@ -864,6 +864,8 @@ def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
     """Every pair of solids that overlap at rest by more than `min_mm3`, largest first.
 
     Mesh broad phase, manifold3d volume (OCCT for the few solids whose mesh is not watertight)."""
+    if not math.isfinite(min_mm3) or min_mm3 < 0:
+        raise ValueError("min_mm3 must be finite and non-negative")
     boxes = [_box(s) for _, s in parts]
     sm: dict[int, PartSamples] = {}
     out = []
@@ -878,7 +880,10 @@ def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
             if not sm[i].near(sm[j], (0.0, 0.0, 0.0)):
                 continue
             v = pr.base
-            if v > min_mm3:
+            # Keep indeterminate candidates for exact confirmation instead of losing NaN to comparison.
+            if not math.isfinite(v) and not confirm:
+                raise ValueError(f"Non-finite overlap estimate: {parts[i][0]} x {parts[j][0]}")
+            if not math.isfinite(v) or v > min_mm3:
                 out.append((parts[i][0], parts[j][0], round(v, 1)))
         if log and i % 100 == 0:
             log(f"  {i}/{len(parts)} parts, {len(out)} overlaps")
@@ -889,7 +894,9 @@ def static_overlaps(parts: Sequence[tuple[str, object]], min_mm3: float = 1.0,
         kept = []
         for a, b, v in out:
             ex = overlap_mm3(by[a], by[b])
-            if not math.isnan(ex) and ex > min_mm3:
+            if not math.isfinite(ex):
+                raise ValueError(f"Cannot confirm static overlap: {a} x {b} (OCCT returned {ex} mm3)")
+            if ex > min_mm3:
                 kept.append((a, b, round(ex, 1)))
         out = kept
     return sorted(out, key=lambda r: -r[2])
