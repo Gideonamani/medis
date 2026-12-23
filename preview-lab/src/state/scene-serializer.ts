@@ -81,6 +81,13 @@ export function serializeSceneStateToParams(state: SceneStateV1, partIds?: Itera
   const index = partIds && state.rev ? visibilityIndex(partIds) : undefined;
   for (const [field, key] of visibilityFields) {
     const ids = state[field];
+    // A parsed link can be forwarded before its catalogue loads. Keep the
+    // original mask for validation on arrival unless the field was edited.
+    const pending = state.visibilityMasks?.[field];
+    if (ids === undefined && pending?.startsWith('b.')) {
+      params.set(key, pending);
+      continue;
+    }
     if (ids?.length) {
       params.set(key, index && ids.every(id => index.ids.includes(id))
         ? encodeMask(ids, index) : encodeBase64Url(JSON.stringify(ids)));
@@ -130,7 +137,7 @@ export function resolveVisibilityMasks(state: SceneStateV1, partIds: Iterable<st
   const index = visibilityIndex(partIds);
   for (const [field] of visibilityFields) {
     const mask = state.visibilityMasks[field];
-    if (!mask) continue;
+    if (!mask || state[field] !== undefined) continue;
     try {
       const [tag, fingerprint, payload, extra] = mask.split('.');
       if (tag !== 'b' || extra !== undefined || !payload || !/^[A-Za-z0-9_-]+$/.test(payload)
