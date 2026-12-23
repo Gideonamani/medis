@@ -106,6 +106,7 @@ def bake_animations(
 
     # Pose valve trains at REST_CRANK_DEG so assembled & exploded start identically
     valve_chain: dict[int, tuple[tuple[str, int, str], tuple[float, float, float], tuple[float, float, float, float]]] = {}
+    spring_chain: dict[int, tuple[tuple[str, int, str], int]] = {}
     for old_idx, node in enumerate(nodes):
         if "mesh" not in node:
             continue
@@ -115,6 +116,9 @@ def bake_animations(
             center_mm = tuple(500.0 * (lo[i] + hi[i]) for i in range(3))
         role = VM.classify(node["name"], center_mm)
         if role is None:
+            continue
+        if role[0] == "spring":
+            spring_chain[old_idx] = (role, d2j._prepare_spring(doc, binary, old_idx, *role[1:]))
             continue
         t_cad = tuple(node.get("translation", [0.0, 0.0, 0.0]))
         r_cad = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
@@ -185,7 +189,7 @@ def bake_animations(
             pivot = cam_pivot_m
         elif low in ("delco_1101915_v_belt_pulley", "delco_1101915_armature_shaft"):
             pivot = gen_pivot_m
-        elif raw_name.startswith("PistonRod_Cyl") and any(k in low for k in ("conrod", "rod_")):
+        elif raw_name.startswith("PistonRod_Cyl") and "__conrod" in raw_name:
             cyl_n = int(raw_name.split("PistonRod_Cyl")[1][0])
             cy, cz, _, _ = d2j._crankpin_and_rod_state(cyl_n, REST_CRANK_DEG)
             pivot = (I_B1A.CYLINDERS[cyl_n].x / 1000.0, cy, cz)
@@ -237,6 +241,10 @@ def bake_animations(
                 q = d2j._q_axis_x(GENERATOR_DRIVE_RATIO * sign * (a - REST_CRANK_DEG))
                 rots.extend(_to_gltf_r(d2j._qmul(q, r_eng)))
             op_channels.append((new_idx, "rotation", op_times, rots))
+        elif old_idx in spring_chain:
+            (_, cyl, side), axis = spring_chain[old_idx]
+            op_channels.append((new_idx, "scale", op_times,
+                                d2j._spring_scales(doc, old_idx, axis, cyl, side, op_crank_degs)))
         elif old_idx in valve_chain:
             role, t_cad, r_cad = valve_chain[old_idx]
             ts_v: list[float] = []
@@ -251,7 +259,7 @@ def bake_animations(
         elif raw_name.startswith("PistonRod_Cyl"):
             cyl_n = int(raw_name.split("PistonRod_Cyl")[1][0])
             cy0, cz0, py0, phi0 = d2j._crankpin_and_rod_state(cyl_n, REST_CRANK_DEG)
-            if any(k in low for k in ("conrod", "rod_")):
+            if "__conrod" in raw_name:
                 ts_r: list[float] = []
                 rs_r: list[float] = []
                 for a in op_crank_degs:

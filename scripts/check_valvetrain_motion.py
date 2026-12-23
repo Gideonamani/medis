@@ -127,9 +127,9 @@ def check_chain(angles, fails, report):
         roles = {}
         for name in parts:
             c = VM.classify(f"Cylinder_{cyl}__{name}")
-            if c and c[2] == side:
+            if c and c[0] in VM.ROLES and c[2] == side:
                 roles[name] = c[0]
-        # The valve springs stay as the CAD draws them (closed-valve length), so they are left out.
+        # The valve springs are compressed by a scale, not moved as rigid solids, so they are left out here.
         statics = [n for n in parts if VM.classify(f"Cylinder_{cyl}__{n}") is None
                    and ("spring" not in n or n.endswith("spring_seat"))]
         socket = sockets[VM.guide_index(cyl, side)]
