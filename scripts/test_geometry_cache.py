@@ -160,6 +160,16 @@ class GeometryCacheTest(unittest.TestCase):
                                  [round(v, 6) for v in (*y.bounding_box().min, *y.bounding_box().max)])
         self.assertEqual(tuple(loaded["first"][0].color), tuple(built["first"][0].color))
 
+    def test_new_dependency_invalidates_stored_solids(self):
+        self._get()
+        (self.root / "spec.py").write_text("SIZE = 12\n")
+        with mock.patch.object(self.G, "_dependencies", return_value=({"builder": "v1"}, {"engine.py", "spec.py"})):
+            self._get()
+            self._get()
+        self.assertEqual(self.calls, 2, "the expanded source set must rebuild once")
+        self._get()
+        self.assertEqual(self.calls, 3, "dropping a dependency must also rebuild")
+
     def test_changed_source_lock_or_arguments_is_a_miss(self) -> None:
         self._get()
         (self.root / "engine.py").write_text("SIZE = 11\n")
@@ -235,6 +245,20 @@ def _builder_for_dependency_test() -> dict:
 @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
 class GeometryCacheDependencyTest(unittest.TestCase):
     """What a builder can reach is its key (real repository files, no mocks)."""
+
+    def test_dotted_imports_share_a_package_binding(self):
+        import ast
+
+        from scripts import geometry_cache as G
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(G, "ROOT", Path(tmp)):
+            package = Path(tmp) / "pump"
+            package.mkdir()
+            for name in ("__init__", "rotor", "vanes", "unused"):
+                (package / f"{name}.py").touch()
+            tree = ast.parse("import pump.rotor\nimport pump.vanes\nimport pump.unused as other")
+            files = G._closure(set(G._bindings(tree, "")["pump"]))
+            self.assertEqual(files, {"pump/__init__.py", "pump/rotor.py", "pump/vanes.py"})
 
     def test_engine_code_importing_powerplants_is_tracked(self) -> None:
         """Regression: keying on loaded modules outside powerplants/ missed powerplants.geometry, which the O-320
