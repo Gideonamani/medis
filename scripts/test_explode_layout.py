@@ -199,7 +199,7 @@ class LegacyNameTests(unittest.TestCase):
             "Crankcase__Crankcase_Left_Half_75212": "crankcase_half:left", "crankshaft_forging_75008": "crankshaft",
             "Mount__AN6-23A_Firewall_Mount_Bolt_LL": "firewall", "Mount__0551023-1_Engine_Mount_Truss": "engine_mount",
             "Exhaust__23850_Firewall_Hanger_LH": "exhaust:left", "Baffle__BA-105_Filter_Frame": "airbox",
-            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles",
+            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles:rear_left",
             "Prop__A2513-38_Propeller_Bolt_1": "propeller_bolts", "Prop__0550236-8_Spinner_Dome": "spinner",
             "Nacelle__PA30_NACA64_2A215_Wing_Inboard": "context", "66224_Carburetor_gasket": "fuel_metering",
         }

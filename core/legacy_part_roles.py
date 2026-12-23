@@ -40,6 +40,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"cowl__24029-00", "cowl_nose", ""),
     (r"cowl__.*(upper|split_flange|fastener|oil_door|oil_access|placard)", "cowl_upper", ""),
     (r"cowl__.*(lower|flap|landing|lamp|filter_seat|livery_side)", "cowl_lower", ""),
+    (r"baffle__23883-00", "baffles", ""),  # PA-30: the air pickup is riveted to the rear right baffle
     (r"(baffle|exhaust|ducting)__(23883|ba-105)", "airbox", ""),
     # the chin filter is screwed to the raised seat of the lower cowl and comes off with it
     (r"induction__(0552163-|c294510-|s1853-1_filter_fastener|an509-10r8_cover_screw)", "cowl_lower", ""),
@@ -48,7 +49,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"baffle__.*(intercyl|10487-06).*_rh", "cylinder", "1"),
     (r"baffle__.*(intercyl|10487-06).*_lh", "cylinder", "2"),
     # C172P: the front baffles are a left and a right half round the case
-    (r"baffle__0555307-1", "baffles", "right"),
+    (r"baffle__0555307-1", "airbox", "nose_adapter"),  # hangs under the nose: it drops, the halves go sideways
     (r"baffle__(0555211-9|ms35489-18_grommet_rear_lh|0555211-10)", "baffles", "rear_left"),
     (r"baffle__(0555250|0555259|ms35489-22)", "baffles", "@side"),
     (r"(baffle|oilcooler)__", "baffles", ""),
@@ -56,7 +57,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"exhaust__(77611|17540(07|08|09|10)|1555014|0554006|an737)", "exhaust", "@side"),  # C172P: risers slip off the muffler
     (r"exhaust__", "exhaust", ""),
     (r"(ducting|plumbing)__(0753011|1253037|0756005|0756010|0716136|0500118-95|ms20822-8d)", "firewall", ""),
-    (r"ducting__0555309", "baffles", ""),
+    (r"ducting__0555309", "baffles", "rear_left"),
     (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "service_lines", "breather"),
     (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
     # --- engine
@@ -87,8 +88,9 @@ _RULES: list[tuple[str, str, str]] = [
     (r"magneto_([12])_", "magneto", r"\1"),
     (r"(f_6_3a|governor)", "governor", ""),
     (r"(airborne_211cc|211cc_|vacuum_)", "vacuum_pump", ""),
-    (r".*(generator_belt_envelope|alternator_belt|alternator_adjusting)", "starter_ring", ""),  # the belt is looped round
-    # the ring gear support: it leaves with it, and so does the link that tightens it
+    (r"c172p_alternator_adjusting", "generator", "adjuster"),  # its boss bolt screws sideways into the case
+    (r".*(generator_belt_envelope|alternator_belt)", "starter_ring", ""),  # the belt is looped round
+    # the ring gear support: it leaves with it
     (r"(c172p_28v|c172p_alternator|delco_|generator_)", "generator", ""),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner).*cyl_(\d)", "intake_pipes", r"\2"),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner)", "intake_pipes", "@side"),

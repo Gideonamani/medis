@@ -23,6 +23,13 @@
         "down": 60
       },
       "reason": "The tube passes under its intake pipe: it drops below the pipe first."
+    },
+    {
+      "role": "generator:adjuster",
+      "move": {
+        "outboard": 60
+      },
+      "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
     }
   ]
 }
