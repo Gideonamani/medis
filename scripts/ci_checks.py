@@ -80,6 +80,7 @@ FILLET = "Fillet algorithm failed under cad 0.11.20 / build123d 0.13.0 / OCP 8.0
 
 CHECKS: tuple[Check, ...] = (
     Check("components-validate", (PY, "-m", "components", "validate"), "fast"),
+    Check("checkpoints", (PY, "scripts/check_checkpoints.py"), "fast"),
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
     Check("unit-tests", (PY, "-m", "unittest", "-q", *unit_test_modules()), "fast"),
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
