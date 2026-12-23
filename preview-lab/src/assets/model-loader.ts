@@ -167,7 +167,9 @@ async function fetchFamilyVariant(entry: PreviewModelEntry, registry: ModelRegis
 
 /**
  * The last family library downloaded, unpacked, kept for every viewer: the engines of one family share one GLB, so
- * opening another of them parses the library again without downloading it.
+ * opening another of them parses the library again without downloading it. One slot on purpose, to keep phone memory
+ * low while there is one library; with a second family library, moving between families downloads again (make this
+ * a small keyed cache then).
  */
 let familyLibrary: { sha256: string; glb: ArrayBuffer; transferBytes: number } | null = null;
 

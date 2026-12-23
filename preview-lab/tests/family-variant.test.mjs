@@ -63,3 +63,22 @@ test('a manifest that is not a family library, or lacks the engine, is refused',
   assert.throws(() => variantOf({ schema: 'other' }, 'lycoming-o320-d2j'), /not a medis.family-library/);
   assert.throws(() => variantOf(manifest, 'lycoming-o320-h2ad'), /no engine "lycoming-o320-h2ad"/);
 });
+
+test('a recipe with a missing or null name map, a bad hide list or no part count is refused before loading', () => {
+  const recipe = manifest.variants['lycoming-o320-e2d'];
+  const broken = [
+    { rename: null }, { clips: null }, { rename: [] }, { clips: { 'operating-cycle': 3 } },
+    { hide: null }, { hide: [1] }, { parts: undefined }, { parts: -1 },
+  ];
+  for (const change of broken) {
+    const bad = { ...manifest, variants: { 'lycoming-o320-e2d': { ...recipe, ...change } } };
+    assert.throws(() => variantOf(bad, 'lycoming-o320-e2d'), /recipe for "lycoming-o320-e2d" is malformed/,
+      JSON.stringify(change));
+  }
+  assert.throws(() => variantOf({ ...manifest, variants: { 'lycoming-o320-e2d': null } }, 'lycoming-o320-e2d'),
+    /no engine/);
+  assert.throws(() => variantOf({ ...manifest, variants: null }, 'lycoming-o320-e2d'), /not a medis.family-library/);
+  assert.throws(() => variantOf(manifest, 'toString'), /no engine "toString"/, 'inherited keys are not engines');
+  // A valid recipe still loads.
+  assert.deepEqual(variantOf(manifest, 'lycoming-o320-e2d'), recipe);
+});

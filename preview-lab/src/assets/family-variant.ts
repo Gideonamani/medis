@@ -28,17 +28,31 @@ export interface FamilyLibraryManifest {
   library: { nodes: number; shared_by_all: number; variants: string[] };
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A plain object whose every value is a string (a name map), or null. */
+function stringMap(value: unknown): Record<string, string> | null {
+  if (!isRecord(value)) return null;
+  return Object.values(value).every((v) => typeof v === 'string') ? (value as Record<string, string>) : null;
+}
+
 /** The named engine's recipe, or an error that says what is wrong with the manifest. */
 export function variantOf(manifest: unknown, key: string): FamilyVariantManifest {
-  const m = manifest as Partial<FamilyLibraryManifest> | null;
-  if (!m || m.schema !== 'medis.family-library/v1' || typeof m.variants !== 'object' || m.variants === null) {
+  if (!isRecord(manifest) || manifest.schema !== 'medis.family-library/v1' || !isRecord(manifest.variants)) {
     throw new Error('The family library manifest is not a medis.family-library/v1 file.');
   }
-  const variant = m.variants[key];
-  if (!variant || !Array.isArray(variant.hide) || typeof variant.rename !== 'object' || typeof variant.clips !== 'object') {
-    throw new Error(`The family library has no engine "${key}".`);
+  const variant = Object.hasOwn(manifest.variants, key) ? manifest.variants[key] : undefined;
+  if (!isRecord(variant)) throw new Error(`The family library has no engine "${key}".`);
+  const { hide, parts } = variant;
+  const rename = stringMap(variant.rename);
+  const clips = stringMap(variant.clips);
+  if (!Array.isArray(hide) || !hide.every((n) => typeof n === 'string') || !rename || !clips
+      || typeof parts !== 'number' || !Number.isInteger(parts) || parts < 0) {
+    throw new Error(`The family library's recipe for "${key}" is malformed: it needs a list of hidden part names, `
+      + 'name and clip maps of strings, and a part count.');
   }
-  return variant;
+  return { hide: hide as string[], rename, clips, parts };
 }
 
 /** Node names as GLTFLoader writes them (spaces become underscores; `[ ] . : /` are dropped). */
