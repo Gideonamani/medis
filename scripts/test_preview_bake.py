@@ -14,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from core.part_roles import PartRole
 from scripts import bake_preview_model as bake, preview_freshness as fresh, release_descriptor as rd
 from scripts import update_preview_registry as upd
 
@@ -280,17 +281,28 @@ class PartSorting(unittest.TestCase):
 
         box = (0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
         found = sorting_problems({"Crankshaft__crankshaft_forging_75008": box, "Mystery_bracket": box, "Unknown_clip": box},
-                                 "lycoming-o320-d2j", o320_part_id, o320_group)
+                                 "lycoming-o320-d2j", o320_part_id, o320_group,
+                                 {"Crankshaft__crankshaft_forging_75008": PartRole("crankshaft"), "Mystery_bracket": None})
         self.assertTrue(any("Mystery_bracket" in f for f in found), found)
         self.assertTrue(any("Unknown_clip" in f for f in found), found)
         self.assertFalse(any("crankshaft_forging" in f for f in found), found)
+
+    def test_a_part_the_name_table_knows_still_has_to_state_its_role(self):
+        from part_sorting import o320_group, o320_part_id, sorting_problems
+
+        label = "Crankshaft__crankshaft_forging_75008"
+        found = sorting_problems({label: (0.0, 0.0, 0.0, 10.0, 10.0, 10.0)}, "lycoming-o320-d2j", o320_part_id,
+                                 o320_group, {label: None})
+        self.assertTrue(any("states no role" in f for f in found), found)
 
     def test_two_parts_with_one_id_are_reported(self):
         from part_sorting import o320_group, o320_part_id, sorting_problems
 
         box = (0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
         found = sorting_problems({"Cylinder_1__intake_valve_17A23938": box, "cyl-1-intake-valve": box},
-                                 "lycoming-o320-d2j", o320_part_id, o320_group)
+                                 "lycoming-o320-d2j", o320_part_id, o320_group,
+                                 dict.fromkeys(("Cylinder_1__intake_valve_17A23938", "cyl-1-intake-valve"),
+                                               PartRole("cylinder", "1")))
         self.assertIn("two parts have the id 'cyl-1-intake-valve'", found)
 
 

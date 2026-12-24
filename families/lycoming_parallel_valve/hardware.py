@@ -12,6 +12,7 @@ from collections import Counter
 import build123d as bd
 
 from core.hardware_names import name_stem
+from core.part_roles import carry_role
 from families.lycoming_parallel_valve.crankcase import _make_hex_prism
 from families.lycoming_parallel_valve.parts_list import HardwareList, Row
 
@@ -210,7 +211,7 @@ def relieve_parts(parts: list[bd.Shape], voids: dict[str, list[bd.Shape]], moves
             if shape.volume < 0.6 * part.volume:
                 raise ValueError(f"hardware relief removed {1 - shape.volume / part.volume:.0%} of {label}")
             shape.label, shape.color = label, part.color
-            part = shape
+            part = carry_role(part, shape)
         out.append(part)
     return out
 

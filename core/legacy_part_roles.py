@@ -1,4 +1,7 @@
-"""TEMPORARY: part role from a part's NAME, for the models whose builders do not stamp roles yet.
+"""TEMPORARY: part role from a part's NAME, for the installations and for files that carry no roles.
+
+The bare engines do not use it: their builders state the roles (`core.part_roles.with_role`), and a part that states none
+stops the full assembly check and the bake.
 
 This is the only place that reads names for the exploded layout, and it should only shrink: when a builder is touched,
 let it state its parts' roles and delete the lines here. Rules run in order and the first match wins. A name no rule

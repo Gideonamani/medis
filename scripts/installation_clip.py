@@ -12,7 +12,9 @@ from pathlib import Path
 
 from core import explode_layout as L
 from core.explode_plan import Plan
+from core.hardware_names import parse as parse_hardware
 from core.legacy_part_roles import role_of
+from core.part_roles import PartRole
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYS_PER_MOVE = 12
@@ -34,24 +36,40 @@ def exceptions_for(model: str) -> L.Exceptions:
     return L.Exceptions.load(path if path.is_file() else None)
 
 
-def layout_for(model: str, boxes_mm: Mapping[str, L.Box]) -> tuple[L.Layout, L.Template]:
-    """Lay out one model from its part names and boxes (CAD frame, mm). Any other model is laid out as a bare engine."""
+def part_role(model: str, name: str, box: L.Box, stated: Mapping[str, PartRole] | None,
+              exceptions: L.Exceptions) -> PartRole:
+    """The role of one part: the model's own exception, else what its builder stated (`core.part_roles.with_role`),
+    else its catalogue slot (small hardware). Only then, and never for a bare engine, the table of names.
+
+    `stated` is None when the parts come from a file that does not carry roles, such as a published GLB."""
+    if role := exceptions.role_for(name) or (stated or {}).get(name):
+        return role
+    if stated is not None and model not in INSTALLATIONS and not parse_hardware(name):
+        raise ValueError(f"part {name!r} states no role: give it one where it is built (core.part_roles.with_role)")
+    return role_of(name, L.centre(box))
+
+
+def layout_for(model: str, boxes_mm: Mapping[str, L.Box],
+               stated: Mapping[str, PartRole] | None = None) -> tuple[L.Layout, L.Template]:
+    """Lay out one model from its part names, boxes (CAD frame, mm) and stated roles. Any other model is laid out as a
+    bare engine."""
     folder = INSTALLATIONS.get(model)
     template = L.load_template(installation="tractor_installation" if folder else None)
     exceptions = exceptions_for(model)
-    parts = {name: (exceptions.role_for(name) or role_of(name, L.centre(box)), box) for name, box in boxes_mm.items()}
+    parts = {name: (part_role(model, name, box, stated, exceptions), box) for name, box in boxes_mm.items()}
     return L.solve(parts, template, exceptions), template
 
 
-def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None) -> Plan:
+def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None,
+             stated: Mapping[str, PartRole] | None = None) -> Plan:
     """The checked clip plan; raises when the layout has a problem, so a bad one cannot be baked.
 
     `played_boxes_mm`: the parts of the finished GLB. The plan then keeps this model's labels but takes every distance
     from the GLB, whose crank rests at another angle than the CAD, so that what is checked is what plays.
     """
-    layout, template = layout_for(model, boxes_mm)
+    layout, template = layout_for(model, boxes_mm, stated)
     if played_boxes_mm is not None:
-        played, _ = layout_for(model, played_boxes_mm)
+        played, _ = layout_for(model, played_boxes_mm, stated)
         if set(played.offsets) != set(layout.offsets):
             raise ValueError(f"{model}: groups differ from the GLB: {sorted(map(str, set(played.offsets) ^ set(layout.offsets)))}")
         layout.offsets = played.offsets

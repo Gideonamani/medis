@@ -14,6 +14,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.engine_interface import AccessoryHousingOptions, PadMode
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from families.lycoming_parallel_valve import accessory_housing as _acc
@@ -137,12 +138,12 @@ def sump_components():
         "74513",
     )
     gasket = _sump.build_lw13353_gasket(I.DATUMS, S)
-    return (
+    return with_role((
         _sump.style(body, "74513_Oil_sump_casting", Palette.ALODINE_TAN),
         gasket,
         *sleeves,
         *plugs,
-    )
+    ), "sump")
 
 
 def sump_casting():

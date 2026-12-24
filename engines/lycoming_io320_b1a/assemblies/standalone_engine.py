@@ -26,6 +26,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.assemblies import (
     io320_system_plumbing,
@@ -83,7 +84,8 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg)], f"PistonRod_Cyl{n}"))
-        out.extend(_flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}"))
+        cylinder = _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
+        out.extend(with_role(cylinder, "cylinder", str(n)))
     return out
 
 
@@ -110,7 +112,7 @@ def group_starter() -> list[bd.Shape]:
 
     pose = starter_sole_pose()
     starter = mz_6222.build_starter()
-    return _flat([part.moved(pose) for part in starter.children], "Starter")
+    return with_role(_flat([part.moved(pose) for part in starter.children], "Starter"), "starter")
 
 
 def group_oil_filler() -> list[bd.Shape]:
@@ -134,9 +136,11 @@ def group_plumbing() -> list[bd.Shape]:
     parts: list[P.PlumbingPart] = []
     centerlines: dict[str, list[tuple[float, float, float]]] = {}
     P._build_fuel_plumbing(parts, centerlines)
+    with_role([p.shape for p in parts], "fuel_distribution")
     P._build_clamped_ignition_harness(parts, centerlines)
+    with_role([p.shape for p in parts], "harness")  # the fuel parts above already state theirs
     P._build_oil_drainback_tubes(parts, centerlines)
-    shapes = [pa30_routes.intake_route(n).solid() for n in I_B1A.CYLINDERS]
+    shapes = [with_role(pa30_routes.intake_route(n).solid(), "intake_pipes", str(n)) for n in I_B1A.CYLINDERS]
     for p in parts:
         s = p.shape
         s.label = p.name

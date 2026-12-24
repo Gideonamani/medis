@@ -16,6 +16,7 @@ import build123d as bd
 from core import castings as C
 from core.engine_interface import AccessoryHousingOptions, PadMode
 from core.materials import Palette
+from core.part_roles import with_role
 from families.lycoming_parallel_valve.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
 from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS
 from families.lycoming_parallel_valve.sump_interface import (
@@ -263,12 +264,12 @@ def build_accessory_housing_components(
     )
 
     pump_parts = build_pump_components(datums, spec)
-    return (
+    return with_role((
         style(housing, f"{opts.part_number}_Accessory_housing_casting", Palette.ALODINE_TAN),
-        style(casting.gasket, "73818_Accessory_housing_gasket", GASKET_COLOR),
+        with_role(style(casting.gasket, "73818_Accessory_housing_gasket", GASKET_COLOR), "accessory_gasket"),
         *pump_parts,
         *covers,
-    )
+    ), "accessory_housing")
 
 
 def build_pump_components(datums, spec) -> list[bd.Solid]:

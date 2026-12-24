@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts import release_descriptor as rd
-from scripts.test_bake_web_motion import _make_synthetic_glb
+from scripts.test_bake_web_motion import _make_synthetic_glb, state_roles
 from scripts.verify_4212_export import verify as verify_4212
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +83,7 @@ class IO320MotionBakeTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             src = out / "raw.glb"
-            raw_bytes = _make_synthetic_glb(parts)[0]
+            raw_bytes = state_roles(_make_synthetic_glb(parts)[0])
             src.write_bytes(raw_bytes)
             # OCCT exports one mesh per part; clone mesh 0 per node so pivot recentering can edit vertices.
             doc, binary = baker.d2j._load_glb(src)

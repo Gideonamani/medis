@@ -30,6 +30,7 @@ from cad import model
 
 from core.gears import involute_gear, module_for
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.assemblies import pa30_accessories, pa30_routes
 from engines.lycoming_io320_b1a.subassemblies import (
@@ -421,6 +422,7 @@ def _build_oil_drainback_tubes(parts, centerlines):
             band = _hose_clamp_band(path @ u, path % u, od)
             _part(parts, f"Oil_drainback_clamp_cyl_{n}_{tag}", f"Cylinder {n} oil drainback {tag} hose clamp",
                   "sump", band, STAINLESS)
+        with_role([p.shape for p in parts[-3:]], "drain_tubes", str(n))
         _record(centerlines, f"oil_drainback_{n}", path, 48)
 
 

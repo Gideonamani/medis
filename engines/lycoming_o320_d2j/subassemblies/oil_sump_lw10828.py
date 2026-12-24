@@ -21,6 +21,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import S
 from families.lycoming_parallel_valve import sump_interface as _sump
@@ -162,13 +163,13 @@ def sump_components():
         "LW-10828",
     )
     gasket = _sump.build_lw13353_gasket(I.DATUMS, S)
-    return (
+    return with_role((
         _sump.style(body, "LW-10828_Oil_sump_casting", Palette.ALODINE_TAN),
         gasket,
         *sleeves,
         *plugs,
         *studs,
-    )
+    ), "sump")
 
 
 def sump_casting() -> bd.Solid:

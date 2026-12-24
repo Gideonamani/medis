@@ -32,6 +32,7 @@ from cad.build123d import memo
 
 from accessories.lycoming_lw15472 import geometry as pump
 from core.materials import Palette
+from core.part_roles import with_role
 from families.lycoming_parallel_valve.valvetrain import camshaft as cam
 from engines.lycoming_o320_e2d import interfaces as I
 from core.shape_ops import styled
@@ -111,7 +112,8 @@ def build_fuel_pump_plunger(crank_deg: float = 30.0) -> list[bd.Solid]:
     shaft = bd.Pos(x, y, bottom) * bd.Cylinder(PLUNGER_D / 2, length, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
     head = bd.Pos(x, y, bottom) * bd.Cylinder(PLUNGER_HEAD[0] / 2, PLUNGER_HEAD[1],
                                                 align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
-    return [styled(shaft.fuse(head), "61544_Fuel_pump_plunger", Palette.MACHINED_STEEL)]
+    # It slides in the housing and stays there when the pump leaves.
+    return with_role([styled(shaft.fuse(head), "61544_Fuel_pump_plunger", Palette.MACHINED_STEEL)], "accessory_housing")
 
 
 def _engine_name(name: str) -> str:
@@ -130,7 +132,7 @@ def build_fuel_pump(crank_deg: float = 30.0) -> list[bd.Solid]:
         solid = shape.moved(at)
         solid.label, solid.color = _engine_name(name), bd.Color(colour)
         parts.append(solid)
-    return parts
+    return with_role(parts, "fuel_pump")
 
 
 @model
