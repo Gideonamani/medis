@@ -101,6 +101,7 @@ def main() -> int:
     args = ap.parse_args()
 
     t0 = time.time()
+    known = exceptions_for(args.model)
     if args.parts_cache and args.parts_cache.exists():
         parts = pickle.loads(args.parts_cache.read_bytes())
     else:
@@ -124,7 +125,6 @@ def main() -> int:
     report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)
     report["pulled_past"] = [h for h in report["hits"] if is_flexible(h[0]) or is_flexible(h[1])]
     report["hits"] = [h for h in report["hits"] if h not in report["pulled_past"]]
-    known = exceptions_for(args.model)
     report["accepted"] = [h for h in report["hits"] if not isinstance(h[3], str) and known.accepts(h[0], h[1], h[3])]
     report["hits"] = [h for h in report["hits"] if h not in report["accepted"]]
     report |= {"model": args.model, "hidden": plan.hidden, "seconds": round(time.time() - t0)}
