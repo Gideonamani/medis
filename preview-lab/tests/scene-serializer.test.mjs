@@ -127,3 +127,18 @@ test('re-sharing before catalogue resolution retains visibility and respects exp
   const updated = deserializeSceneStateFromParams(original.model, edited);
   assert.deepEqual(resolveVisibilityMasks(updated, ids, 'r1').isolated, ['shaft']);
 });
+
+test('a damaged camera in a classroom link does not move the view or lose selection', () => {
+  for (const cam of ['1,,3|0,0,0', '1,2,3|0, ,0', '1,2,3|0,0,0|extra', '1,2,3|1,2,3']) {
+    const state = deserializeSceneStateFromParams('engine', new URLSearchParams({ cam, sel: 'pump' }));
+    assert.equal(state.camera, undefined, cam);
+    assert.equal(state.selected, 'pump');
+  }
+});
+
+test('a malformed up vector alone leaves a valid camera intact', () => {
+  const params = new URLSearchParams({ cam: '-1.5,0,1e-6|0,0,0', up: '0,1,' });
+  assert.deepEqual(deserializeSceneStateFromParams('engine', params).camera, {
+    pos: [-1.5, 0, 1e-6], target: [0, 0, 0], projection: 'perspective',
+  });
+});
