@@ -15,7 +15,7 @@ Compare parts catalogues before writing any code, and pick the row that fits.
 | **C. New member that bends the family** | Same maker and layout, but a shared casting, the stroke or the valve gear differs | First give the family builder a parameter, with zero change to the existing engines. Then B | Expected: O-360 (another stroke) |
 | **D. New family** | Another maker, cylinder count or architecture | All the steps below | Expected: O-320-H2AD (same maker and size, its own case and valve gear), IO-520, Rotax, Wright |
 
-If in doubt, choose the harder row. A shared casting assumed to be the same is the expensive mistake, and a type designation is a poor guide: the O-320-H2AD sounds like the O-320-D2J and shares little of its catalogue.
+If in doubt, choose the harder row. A shared casting assumed to be the same is the expensive mistake, and a type designation is a poor guide: the O-320-H2AD sounds like the O-320-D2J, but more than half of its main part numbers (77 of 138) are its own, and among them are the case, crankshaft and cylinders.
 
 ## The steps
 
