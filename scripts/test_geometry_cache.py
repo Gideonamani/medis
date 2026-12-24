@@ -270,14 +270,14 @@ class GeometryCacheDependencyTest(unittest.TestCase):
             files = G._closure(set(G._bindings(tree, "")["pump"]))
             self.assertEqual(files, {"pump/__init__.py", "pump/rotor.py", "pump/vanes.py"})
 
-    def test_engine_code_importing_powerplants_is_tracked(self) -> None:
-        """Regression: keying on loaded modules outside powerplants/ missed powerplants.geometry, which the O-320
-        starter motor and alternator builders import, so an edit there would have reused stale geometry."""
+    def test_shared_shape_code_is_tracked(self) -> None:
+        """Regression: keying on loaded modules only missed the shape helpers the O-320 starter motor and alternator
+        builders import, so an edit there would have reused stale geometry. They were in powerplants/ then (#432)."""
         from scripts import check_c172p_propeller as C
         from scripts.geometry_cache import _dependencies
 
         own, files = _dependencies(C._build_engine_front)
-        self.assertIn("powerplants/geometry.py", files)
+        self.assertIn("core/shape_ops.py", files)
         self.assertIn("engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py", files)
         self.assertIn("families/lycoming_parallel_valve/cranktrain/crankshaft.py", files)
         self.assertIn("scripts/check_c172p_propeller.py::_build_engine_front", own)

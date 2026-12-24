@@ -41,7 +41,7 @@ from engines.lycoming_io320_b1a.subassemblies import (
 )
 from engines.lycoming_io320_b1a.spec import S
 from powerplants import firewall_forward
-from powerplants.geometry import sweep
+from core.shape_ops import sweep
 from powerplants.layouts import PA30, pa30_airbox_pose
 
 STRAP = "#536773"

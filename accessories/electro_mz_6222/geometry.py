@@ -7,9 +7,9 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_head, label_shape
+from core.shape_ops import gear
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump import gear
 
 SYSTEM_TAG = "ignition_electrical"
 EXPLODE_VECTOR = (125, 0, 0)

@@ -29,9 +29,9 @@ from cad import model
 
 from core.shared_parts import shared
 from engines.lycoming_io320_b1a import interfaces as I_B1A
-from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
+from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrain
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
-from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
+from families.lycoming_parallel_valve.cylinder_assembly import (
     CLEARANCE_REVIEW_ROCKER_BOX,
     build_cylinder_assembly,
     cylinder_mount_pose,

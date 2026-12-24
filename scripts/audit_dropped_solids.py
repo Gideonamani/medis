@@ -14,7 +14,7 @@ Usage:
       powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_mount:build_c172p_engine_mount
 
 Only callers whose path contains `--match` are reported (default: the builders' own files).
-Exit status 1 if any site dropped a solid. Fix a site with `powerplants.geometry.single_solid`.
+Exit status 1 if any site dropped a solid. Fix a site with `core.shape_ops.single_solid`.
 """
 
 from __future__ import annotations

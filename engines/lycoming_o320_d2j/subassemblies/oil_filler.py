@@ -9,7 +9,7 @@ from core import castings as C
 from core.materials import Palette
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import FILLER
-from powerplants.geometry import styled
+from core.shape_ops import styled
 
 # Axial stations and radii read from the original filler study GLB. These are
 # reconstructed envelopes. The tube catalogue length is measured from its spigot.

@@ -33,14 +33,14 @@ from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICAT
 from core import castings as C
 from core.materials import Palette
 from core.primitives import hex_bolt_with_washer
-from families.lycoming_parallel_valve import placement
+from families.lycoming_parallel_valve import cylinder_assembly, placement
 from families.lycoming_parallel_valve.placement import RearStack, rear_pose
-from engines.lycoming_io320_b1a.subassemblies import charging_variants, cylinder_assembly, oil_filter_bypass
+from engines.lycoming_io320_b1a.subassemblies import charging_variants, oil_filter_bypass
 from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS, interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import OIL_FILTER, S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
 from engines.lycoming_o320_d2j.subassemblies.oil_filler import build_oil_filler_and_dipstick as build_o320_oil_filler_and_dipstick
-from powerplants.geometry import round_tube, single_solid, styled, sweep
+from core.shape_ops import filleted_wire, round_tube, single_solid, styled, sweep
 
 CLAMP_METAL = "#9aa4ae"
 ROCKER_LAYOUT = cylinder_assembly.CLEARANCE_REVIEW_ROCKER_BOX
@@ -508,12 +508,11 @@ def drain_tube_ends(n: int):
 def drain_tube_path(n: int) -> bd.Wire:
     """Centreline of drain tube `n`, head end to sump end, world mm: the tube's sweep path and the oil-flow cue's."""
     from engines.lycoming_o320_d2j.drain_routes import DRAIN_ROUTES
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
 
     head_start, head_out, sump_end, axis = drain_tube_ends(n)
     mid = [bd.Vector(*p) for p in DRAIN_ROUTES[n]]
     pts = [head_start, head_start + head_out * DRAIN_HEAD_LEG, *mid, sump_end + axis * DRAIN_SUMP_LEG, sump_end]
-    return _filleted_wire(pts, bend_r=DRAIN_BEND_R)
+    return filleted_wire(pts, bend_r=DRAIN_BEND_R)
 
 
 @memo
@@ -572,8 +571,6 @@ def harness_lead_routes(plain_sides: tuple[str, ...] = (), socket_shifts: dict |
     corner no longer takes that radius (the spans are stale: run `scripts/route_d2j_harness.py`), the corner is
     rounded tighter so the build still works, and the harness audit fails on the bend and the stale stations.
     """
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire
-
     out = []
     for number, upper in sorted(((n, u) for n in I.CYLINDERS for u in (True, False)), key=lambda k: (not k[1], k[0])):
         # A lead to a plain-drive magneto (no pilot adapter) leaves its plate ADAPTER_DEPTH further forward.
@@ -585,7 +582,7 @@ def harness_lead_routes(plain_sides: tuple[str, ...] = (), socket_shifts: dict |
             wire = _arc_wire(f)
         else:
             pts = HR.route_points(number, upper, forward)
-            wire = _filleted_wire(pts, pts[1] - pts[0], pts[-1] - pts[-2], bend_r=HR.BEND_R)
+            wire = filleted_wire(pts, pts[1] - pts[0], pts[-1] - pts[-2], bend_r=HR.BEND_R)
         out.append((number, upper, wire))
     return out
 
@@ -624,7 +621,7 @@ def _clip_loop(w, target: bd.Vector, tag: str):
 
 def rocker_clip_screw(tag: str) -> bd.Solid:
     """STD-1874 rocker box screw (01P19762-1-43 bag) holding a top clip: the STD-1925 lifted by the clip's tab."""
-    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
+    from families.lycoming_parallel_valve import cylinder_assembly as CA
 
     cyl, hole_index = HR.ROCKER_CLIPS[tag]
     hx, hy = CA._cover_hole_centers()[hole_index - 1]

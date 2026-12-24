@@ -30,6 +30,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.shape_ops import filleted_wire as _filleted_wire, round_tube, single_solid, styled, sweep
 from engines.lycoming_io320_b1a.subassemblies.pa30_exhaust_baffles import stack_mate
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_cabin_heat_routes as ROUTES_CABIN
@@ -37,7 +38,6 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_heat_shroud import build_shroud
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_DUCTING as DU
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
-from powerplants.geometry import round_tube, single_solid, styled, sweep
 
 SYSTEM_TAG = "exhaust"
 EXPLODE_VECTOR = (0.0, 0.0, -180.0)
@@ -46,73 +46,6 @@ EXHAUST_STAINLESS = "#b7afa4"   # Heat-tinted 321 stainless steel risers & muffl
 SHROUD_METAL = "#adb5be"        # Formed aluminum/stainless cabin-heat shroud
 CLAMP_STEEL = "#6d757e"         # 1555014-2 stainless slip clamp halves
 FLANGE_STEEL = "#9da5ae"        # Machined exhaust port flange
-
-
-def _filleted_wire(
-    points: list[bd.Vector],
-    start_tan: bd.Vector | None = None,
-    end_tan: bd.Vector | None = None,
-    bend_r: float = 34.0,
-    straight_ends: float | None = None,
-) -> bd.Wire:
-    """Analytical Line + tangent ThreePointArc wire (pure cylindrical + toroidal pipe faces).
-
-    Each bend is shortened to fit 42 % of its shorter leg. With `straight_ends` (mm), the first and last
-    bends may instead use their whole end leg except `straight_ends` mm kept straight at the end, and two
-    bends share a middle leg half each, for a duct that must run straight over a spigot and then turn.
-    """
-    pts = [points[0]]
-    if start_tan is not None:
-        t0 = start_tan.normalized()
-        if (points[1] - points[0]).normalized().dot(t0) < 0.995:
-            d0 = min(14.0, 0.28 * (points[1] - points[0]).length)
-            pts.append(points[0] + t0 * d0)
-    pts.extend(points[1:-1])
-    if end_tan is not None:
-        t1 = end_tan.normalized()
-        if (points[-1] - points[-2]).normalized().dot(t1) < 0.995:
-            d1 = min(14.0, 0.28 * (points[-1] - points[-2]).length)
-            pts.append(points[-1] - t1 * d1)
-    pts.append(points[-1])
-
-    edges: list[bd.Edge] = []
-    prev_end = pts[0]
-    for i in range(1, len(pts) - 1):
-        p_prev, p_cur, p_next = pts[i - 1], pts[i], pts[i + 1]
-        v_in, v_out = p_cur - p_prev, p_next - p_cur
-        if v_in.length < 1e-3 or v_out.length < 1e-3:
-            continue
-        u_in, u_out = v_in.normalized(), v_out.normalized()
-        cos_a = max(-0.999, min(0.999, (-u_in).dot(u_out)))
-        half_ang = 0.5 * math.acos(cos_a)
-        if half_ang > math.radians(88.0):
-            if (p_cur - prev_end).length > 1e-3:
-                edges.append(bd.Edge.make_line(prev_end, p_cur))
-            prev_end = p_cur
-            continue
-        tan_d = bend_r / math.tan(half_ang)
-        max_d = 0.42 * min((p_cur - prev_end).length, v_out.length)
-        if straight_ends is not None:
-            room_in = (p_cur - prev_end).length - straight_ends if i == 1 else 0.5 * (p_cur - prev_end).length
-            room_out = v_out.length - straight_ends if i == len(pts) - 2 else 0.5 * v_out.length
-            max_d = max(0.0, min(room_in, room_out))
-        if tan_d > max_d:
-            tan_d = max_d
-            r_eff = tan_d * math.tan(half_ang)
-        else:
-            r_eff = bend_r
-        p_a = p_cur - u_in * tan_d
-        p_b = p_cur + u_out * tan_d
-        bis = ((-u_in) + u_out).normalized()
-        center = p_cur + bis * (r_eff / math.sin(half_ang))
-        mid = center - bis * r_eff
-        if (p_a - prev_end).length > 1e-3:
-            edges.append(bd.Edge.make_line(prev_end, p_a))
-        edges.append(bd.Edge.make_three_point_arc(p_a, mid, p_b))
-        prev_end = p_b
-    if (pts[-1] - prev_end).length > 1e-3:
-        edges.append(bd.Edge.make_line(prev_end, pts[-1]))
-    return bd.Wire(edges)
 
 
 # Swept parts allowed a bend tighter than their tube radius, each with the reason it is still open.

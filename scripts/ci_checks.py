@@ -99,9 +99,12 @@ CHECKS: tuple[Check, ...] = (
     Check("spec-invariants", (PY, "scripts/test_io320_spec.py"), "fast"),
     Check("unit-tests", (PY, "-m", "unittest", "-q", *unit_test_modules()), "fast"),
     Check("part-versions", (PY, "scripts/check_part_versions.py"), "fast"),
+    Check("layers", (PY, "scripts/check_layers.py"), "fast"),
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
+    # A study no assembly uses: nothing else would build it.
+    Check("build-oil-pump-study", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.accessory_housing_oil_pump", "build_accessory"), "cad"),
     # Skipped by `unit-tests`, which has no build123d.
     Check("geometry-cache", (PY, "-m", "unittest", "-q", "scripts.test_geometry_cache",
           "scripts.test_shared_parts"), "cad"),

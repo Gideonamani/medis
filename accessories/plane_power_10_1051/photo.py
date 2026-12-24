@@ -5,7 +5,7 @@ from pathlib import Path
 
 import build123d as bd
 
-from engines.lycoming_io320_b1a.subassemblies.rsa_5ad1 import cylinder, ring, shape_part
+from core.shape_ops import cylinder, ring, shape_part
 
 ALUMINUM = "#a5a8a5"
 STAMPED = "#777e7d"
