@@ -104,3 +104,20 @@ test('explicit starter targets survive a caption change in both D2J exports', ()
     assert.deepEqual(stage.focusParts, focusParts);
   }
 });
+
+test('sibling O-320s infer Step focus only from matching participants and respect explicit targets', () => {
+  const stage = { progress: 0, label: 'Cyl 2 intake surge' };
+  const ids = ['cyl-1-intake-valve', 'cyl-2-intake-valve', 'cyl-2-exhaust-valve'];
+  for (const model of ['lycoming-o320-e2d', 'lycoming-o320-d2g', 'lycoming-o320-e2h']) {
+    const inferred = motionStage(model, 'airflow-induction', stage, ids);
+    assert.deepEqual(inferred.focusParts, ['cyl-2-intake-valve'], model);
+    assert.equal(Math.sign(inferred.cameraDir[2]), -1);
+    const missing = motionStage(model, 'airflow-induction', stage, [ids[0]]);
+    assert.deepEqual(missing.focusParts, []);
+    assert.equal(missing.cameraDir, undefined);
+    const explicit = motionStage(model, 'airflow-induction', { ...stage, focusParts: [ids[0]] }, ids);
+    assert.deepEqual(explicit.focusParts, [ids[0]]);
+    assert.equal(explicit.cameraDir, undefined);
+  }
+  assert.equal(motionStage('unknown', 'airflow-induction', stage, ids).focusParts, undefined);
+});
