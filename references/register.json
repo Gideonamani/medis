@@ -478,6 +478,39 @@
       ]
     },
     {
+      "id": "lyc-60294-9",
+      "doc_no": "60294-9",
+      "title": "Overhaul Manual, Avco Lycoming 76 Series Engines",
+      "publisher": "Lycoming",
+      "kind": "overhaul-manual",
+      "edition": "August 1977 (Cessna dealer reproduction, 60294-9-13CE, 3/78)",
+      "applicability": "O-320-H 76 Series",
+      "purpose": "Gear train of the O-320-H2AD (teeth, ratios, directions, Fig. 2-2), timing marks, pump and camshaft arrangement, valve seat angles and guide heights, and the order of assembly.",
+      "supports": [
+        "lycoming_o320_h2ad"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-24",
+        "provenance": "Supplied by the owner as a scanned PDF; the download address was not recorded. Pages 5-2, 5-3 and Section 9 are missing from the scan."
+      },
+      "file": {
+        "name": "76_Series_Overhaul_Manual_60294-9_1977-08.pdf",
+        "bytes": 4881107,
+        "pages": 39,
+        "sha256": "5c2885c52233d4780886903c015867e6409009ea94311734f5dbe6bc413fbee2"
+      },
+      "drive": {
+        "id": "1noDmsw9-zF-MzuoUWmJFPTDGk7v7SWQU",
+        "path": "MEDIS/Reference/Lycoming/76_Series_Overhaul_Manual_60294-9_1977-08.pdf"
+      },
+      "integrity_check": "2026-12-24: uploaded by content hash; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md"
+      ]
+    },
+    {
       "id": "lyc-ssp-1776-5",
       "doc_no": "SSP-1776-5",
       "title": "Service Table of Limits and Torque Value Recommendations",

@@ -52,16 +52,16 @@ class EngineMotion(unittest.TestCase):
 
     def test_the_gears_between_give_the_camshaft_its_direction(self):
         """The O-320-H2AD's layout: the oil and vacuum pump gear sits between crank and camshaft, and the magneto runs
-        off the crank gear. The tooth counts are made up; the engine's own are not known yet."""
-        def layout(cam_teeth=40):
+        off the crank gear. Teeth and speeds: Lycoming 60294-9 Fig. 2-2; the shaft centres here are placeholders."""
+        def layout(cam_teeth=42):
             return replace(self.EM.PARALLEL_VALVE, belts={}, gears=GearTrain(crank_sign=1, gears=(
-                Gear("crank", (), (0.0, 0.0), 20, None), Gear("pump", (), (0.0, 80.0), 30, "crank"),
-                Gear("cam", (), (0.0, 190.0), cam_teeth, "pump"), Gear("magneto", (), (-60.0, 0.0), 40, "crank"))))
+                Gear("crank", (), (0.0, 0.0), 21, None), Gear("pump", (), (0.0, 80.0), 16, "crank"),
+                Gear("cam", (), (0.0, 190.0), cam_teeth, "pump"), Gear("magneto", (), (-60.0, 0.0), 21, "crank"))))
 
         run = layout()
         self.assertAlmostEqual(run.cam_speed, 0.5)  # with the crank
-        self.assertLess(run.gears.speed("pump"), 0.0)
-        self.assertLess(run.gears.speed("magneto"), 0.0)
+        self.assertAlmostEqual(run.gears.speed("pump"), -1.3125)
+        self.assertAlmostEqual(run.gears.speed("magneto"), -1.0)
         still = (0.0, 0.0, 0.0, 1.0)
         (_, turn) = self.EM.pose(run, PartMotion("cam"), (0.0, 0.0, 0.0), still, run.rest_crank_deg + 180.0)
         self.assertAlmostEqual(math.degrees(2.0 * math.atan2(turn[0], turn[3])), 90.0)
