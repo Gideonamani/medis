@@ -141,6 +141,9 @@ CHECKS: tuple[Check, ...] = (
     # outlines turned the way the bakes turn them, at every operating keyframe and at angles that divide no pitch.
     Check("gear-train-motion", (PY, "scripts/check_gear_train_motion.py", "--json", "{out}/gear_train_motion.json"),
           "cad", shard="valvetrain-motion"),
+    # The O-320-H2AD's crankshaft, rods, pistons, camshaft and gears (issue #450): an engine of another family.
+    Check("h2ad-cranktrain", (PY, "scripts/check_h2ad_cranktrain.py", "--json", "{out}/h2ad_cranktrain.json"), "cad",
+          timeout=1800, shard="h2ad"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
