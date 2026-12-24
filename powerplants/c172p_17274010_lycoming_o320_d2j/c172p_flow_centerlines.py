@@ -206,7 +206,6 @@ def exhaust_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     `TAILPIPE_PLUME` past its tip).
     """
     from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
-    from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as ROUTES
     from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
 
     mz = EX["muffler_z"].value
@@ -215,7 +214,7 @@ def exhaust_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
     out: dict[str, list[tuple[float, float, float]]] = {}
     for n in (1, 2, 3, 4):
         pts, down, inward = X._riser_waypoints(n)
-        riser = sample_path(X._filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R))
+        riser = sample_path(X.riser_path(n))
         port = pts[0] - down * (EXHAUST_PORT_DEPTH + 5.2)  # the wire starts 5.2 mm below the flange face
         out[f"exhaust_riser_{n}"] = [tuple(round(v, 4) for v in port)] + riser
         end = pts[-1]

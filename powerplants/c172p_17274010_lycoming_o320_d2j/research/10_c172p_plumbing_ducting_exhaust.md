@@ -218,8 +218,8 @@ A bottom view of a 172P lower cowl would settle the hole's exact station; none i
 
 ### What was rebuilt
 
-- **Risers** are fixed-radius bent tubes: straight runs with 30 mm centreline bends, at least the 19.05 mm tube radius. The corners are optimised for clearance (`bent_tube`: Nelder-Mead on the grid clearance field) and stored in `c172p_exhaust_routes.py`. Riser 3 is routed for the 78 mm 0554006-1 jacket over its longest straight (109 mm against the 96 mm seat), not just for the 38.1 mm riser.
-- **Carb-heat SCAT** S1053K20T: pickup direction chosen from 24 around riser 3; 326 mm long, 42 mm bends, 5 mm grid clearance; **0 exact overlaps**.
+- *(Routes superseded 2026-12-24, see "Smoother risers and intake pipes".)* **Risers** are fixed-radius bent tubes: straight runs with 30 mm centreline bends, at least the 19.05 mm tube radius. The corners are optimised for clearance (`bent_tube`: Nelder-Mead on the grid clearance field) and stored in `c172p_exhaust_routes.py`. Riser 3 is routed for the 78 mm 0554006-1 jacket over its longest straight (109 mm against the 96 mm seat), not just for the 38.1 mm riser.
+- *(Routes superseded 2026-12-24, see "Smoother risers and intake pipes".)* **Carb-heat SCAT** S1053K20T: pickup direction chosen from 24 around riser 3; 326 mm long, 42 mm bends, 5 mm grid clearance; **0 exact overlaps**.
 - **Hot-air SCAT** S1053K24T27.00: leaves the starboard end of the shroud aft and down (Y −110, 225°), runs down the starboard side outboard of the mount, and enters the 0753011-1 valve body at a new `outboard_down` collar. The collar sits on the lower outboard corner, axis parallel to the firewall (D2065-3-13 Fig. 14-1 Detail A). The control arm moves to the inboard face. Hose 756 mm against 686 mm documented (+10 %); **0 exact overlaps**.
 - **Tailpipe** is vertical (`tailpipe_root_x` = `tailpipe_rake_x` = 25 mm, `illustrative`), so the lower cowl lowers straight off it. Its root moved forward to clear the hot collar. The exit tip is 100 mm below the cowl (`tailpipe_exit_z` −640), and the lower cowl has a matching hole on the tailpipe axis.
 - **Lower cowl, PROVISIONAL** (`C172P_PROVISIONAL_BELLY_DROP`, `illustrative`): the PR #40 keel was nearly flat and left no room under the shroud. Four aft stations are lowered (X −620: 45 mm, −456: 75 mm, −280: 70 mm, −120: 40 mm); the firewall and nose stations are unchanged. It is a stand-in until the cowl is re-lofted as a streamlined fairing (#74).
@@ -260,6 +260,25 @@ Three changes, made together, from the N65107 port-rear photo (Drive `1WBUzw6dqb
 - **Plenum side clear.** A 59.7 mm cylinder running 60 mm forward and up from the sheet's forward face touches no solid in the cached installation, apart from the baffle itself and the cowl. Its end (X −477, Z +191) is forward of the rear baffle, above the No. 4 head and 58 mm under the upper cowl, so the collar draws from the pressurised plenum the nose inlets feed.
 - **Hose length.** The documented 470 mm cannot reach. The straight line from the collar tip to the shroud's fresh-inlet tip is 494 mm, so the shortest possible hose is 550 mm once the 28 mm insertion at each end is added. The routed hose is 685 mm (+46 %). The documented 18.5 in suggests that Cessna's shroud inlet sits higher, or closer to the port rear baffle, than the forward muffler (#71) puts it. Another possibility is that the length is a cut length for a hose that stretches when installed. Neither is shown by a source found so far. Next evidence: a photo of the shroud's port end and its fresh-air collar on a 17274010-range aircraft.
 - **Harness.** The duct still touches the No. 2 and No. 4 lower leads (#70). The 7 RH upper-loop overlaps from the old RH collar have been gone since #75. *Update:* the re-derived harness clears the duct, neither of which moved ([dossier 12](12_c172p_ignition_harness.md)).
+
+## Smoother risers and intake pipes (#428, 2026-12-24)
+
+The #71 risers cleared the bay but did not look like the aircraft's: 30 mm bends, four to eight per riser. P696-12 Fig. 68C and Fig. 70 and the N65107 photos show each riser leaving its flange straight and making one long sweep into the muffler, riser 3 with a slight S. Shapes follow those figures; corners and radii are `derived` from clearance in the modelled bay and `illustrative` as dimensions.
+
+| Pipe | Bends before | Bends now | Centreline radius before | Now |
+|---|---|---|---|---|
+| Riser 1 | 5 | 2 | 30 mm | 57.15 mm |
+| Riser 2 | 4 | 3 | 30 mm | 57.15 mm |
+| Riser 3 | 5 | 3 | 30 mm | 50 mm |
+| Riser 4 | 8 | 3 | 30 mm | 57.15 mm |
+| 74084 intake pipes 1 to 4 | Bezier curve | 2 each | 42 to 52 mm at the tightest | 38, 36, 38, 38 mm |
+
+- **Radii.** 57.15 mm is 1.5 times the 1.50 in riser OD. Riser 3 is 50 mm so that its straight (98.5 mm) holds the 0554006-1 jacket (96 mm seat). The intake bends are tighter than the old curves' because the pipes now run straight through the 69603 hoses and 73346 flanges; the old curves cut 337 to 999 mm³ into each hose.
+- **Riser 4** passes outboard of intake pipe 4 instead of weaving round it.
+- **Carb-heat jacket and SCAT** follow riser 3. The duct needs one free corner instead of two.
+- **`bent_tube_wire`** (`c172p_exhaust.py`) builds exactly the radius asked for and raises if a leg is too short; `_filleted_wire` shortens the bend instead.
+- **Clearance.** Routes were optimised for about 4 mm to neighbours, with some near 3 mm; the minimum was not re-measured after the corners were rounded to 0.5 mm. Exact booleans find no overlap except the pipes with their own flanges and fasteners, as before (the exhaust-nut overlap above is still open).
+- **Not established.** Real bend radii and corner positions: they need measurements or photos with a scale.
 
 ## Design reflection (muffler position, #71)
 
