@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from bake_engine_web_release import human_label  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
-from engine_motion import REST_CRANK_DEG, Mechanism, operating_tracks  # noqa: E402
+from engine_motion import REST_CRANK_DEG, Mechanism, operating_tracks, running_gear  # noqa: E402
 from part_sorting import io320_group, io320_part_id  # noqa: E402
 from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
 from web_glb import (  # noqa: E402
@@ -76,7 +76,7 @@ def bake_animations(
 
     scene_idx = doc.get("scene", 0)
     frame = RootFrame(doc)
-    mechanism = Mechanism(doc, binary, require_all=require_all)
+    mechanism = Mechanism(doc, binary, running_gear("lycoming_io320_b1a"), require_all=require_all)
 
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):

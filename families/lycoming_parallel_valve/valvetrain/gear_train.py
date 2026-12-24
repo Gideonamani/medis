@@ -54,15 +54,3 @@ GEAR_TRAIN = GearTrain(
         ),
     ),
 )
-
-# The gears the web bakes turn with the crank or camshaft code they already had; the rest turn from the graph.
-# `scripts/check_gear_train_motion.py` proves both against this graph.
-CRANK_DRIVEN = ("crank",)
-CAM_DRIVEN = ("cam",)
-GRAPH_DRIVEN = tuple(g.key for g in GEAR_TRAIN.gears if g.key not in CRANK_DRIVEN + CAM_DRIVEN)
-
-
-def pivot_m(key: str) -> tuple[float, float, float]:
-    """Shaft axis point (engine metres, X = 0) the bakes recentre a gear's mesh on."""
-    y, z = GEAR_TRAIN[key].center_yz
-    return (0.0, y / 1000.0, z / 1000.0)

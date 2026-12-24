@@ -377,7 +377,7 @@ def exhaust_lift(opens_after_tc=122.0, closes_after_tc=378.0):
 
 
 class TestWebSystemFlows(unittest.TestCase):
-    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
+    @unittest.skipUnless(importlib.util.find_spec("build123d") is not None, "requires build123d")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
         from scripts.bake_engine_web_release import bake_animations
 
@@ -437,7 +437,7 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertEqual(_semantic_material_name("Slick_4251_left_main_frame"),
                          _semantic_material_name("Slick_4371_left_main_frame"))
 
-    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
+    @unittest.skipUnless(importlib.util.find_spec("build123d") is not None, "requires build123d")
     def test_standalone_starter_contract_and_clip_agree(self):
         import copy
         from scripts.bake_engine_web_release import bake_animations, build_contract

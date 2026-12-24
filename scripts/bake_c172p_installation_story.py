@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import layer_of  # noqa: E402
-from engine_motion import REST_CRANK_DEG, Mechanism, operating_tracks  # noqa: E402
+from engine_motion import REST_CRANK_DEG, Mechanism, operating_tracks, running_gear  # noqa: E402
 from web_glb import (  # noqa: E402
     GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256,
 )
@@ -184,7 +184,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     plan = plan_for(MODEL_ID, boxes, stated=stated)
 
     # Clip 1: operating cycle, installed.
-    mechanism = Mechanism(doc, binary)
+    mechanism = Mechanism(doc, binary, running_gear("lycoming_o320_d2j"))
     mechanism.settle()
     index = {p.old_idx: i for i, p in enumerate(parts)}
     op_tracks = operating_tracks(mechanism, list(index.items()), OP_DURATION, frame, REST_CRANK_DEG)

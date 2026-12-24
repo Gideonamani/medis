@@ -57,8 +57,8 @@ This is what the next engine will hit, found by searching the code on 24 Decembe
 |---|---|---|
 | Four cylinders, written as `(1, 2, 3, 4)` | `cranktrain/`, `valvetrain/camshaft.py`, `part_sorting.py`, `bake_engine_web_release.py`, `core/system_membership.py` | Six-cylinder engines |
 | Firing order 1-3-2-4, odd cylinders on the right | `core/kinematics.py` (default), `web_system_flows.py`, `check_valvetrain_motion.py` | Six-cylinder engines, other makers |
-| The IO-320-B1A's stroke, rod length and gears drive every engine's motion | `engine_motion.py`, `valvetrain_motion.py`, `starter_motion.py` | Any other stroke, so also the O-360 |
-| Alternator and generator positions and belt ratios are fixed values in the bake | `BELTS` in `engine_motion.py` | Another alternator mount, or one driven by gears |
+| The IO-320-B1A's valve gear and starter position are the only ones the motion knows. *Stroke, rod length, cylinders and gears are now each engine's own (#450): `core/running_gear.py`* | `valvetrain_motion.py`, `starter_motion.py` | Another rocker layout or starter mount |
+| Alternator and generator positions and belt ratios are fixed values for the whole family. *Another engine can now give its own (#450)* | `PARALLEL_VALVE` in `engine_motion.py` | Another alternator mount in this family |
 | Systems and contract groups are sorted by part name | `part_sorting.py` | Every new family |
 | Shared O-320 assembly code sits in the D2J's folder | 20 engine-to-engine exceptions in `scripts/layer_exceptions.json` | Any variant that is not close to the D2J |
 
@@ -69,7 +69,7 @@ The exploded template names no cylinder count, so it should carry over to a flat
 Recommended order:
 
 1. **O-320-H2AD first.** It is the harder test the family needs. A first read of its own catalogue (PC-122-H, January 2013) shows it is not a small variant. It lists no accessory housing, and one dual magneto instead of two. The case, crankshaft, crank and cam gears, tappets, pushrods, rockers, cylinders, sump and oil pump all have their own part numbers. The connecting rods (78030-S), starter ring gear (72566) and carburettor (MA-4SPA 10-5217) are familiar numbers. The owner's variant table already gives the six 76-series engines a template group of their own.
-2. **Let the motion read the engine.** `engine_motion.py` takes stroke, rod, cylinders, firing order, gears and belts from the engine being baked, with no change to today's clips. The O-360 needs it, and the IO-520 cannot start without it.
+2. **Let the motion read the engine.** `engine_motion.py` takes stroke, rod, cylinders, firing order, gears and belts from the engine being baked, with no change to today's clips. *Done in #450, slice 2, except the firing order, which the crankpins and cam lobes carry.* The O-360 needs it, and the IO-520 cannot start without it.
 3. **Then the IO-520**, as a family of its own. It shares the workflow, the evidence schema and the checks, not Lycoming's datums. No Continental publication is in the reference register yet, so sources come first.
 
 Smaller, whenever convenient:

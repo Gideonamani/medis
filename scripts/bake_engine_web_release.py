@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from core.explode_plan import Plan
 from core.part_roles import PartRole
-from engine_motion import STARTER_PINION, Mechanism, operating_tracks
+from engine_motion import STARTER_PINION, Mechanism, operating_tracks, running_gear
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 from installation_clip import contract_motions, exploded_channels, plan_for
@@ -157,7 +157,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, engine: str = "lyc
     nodes = doc["nodes"]
     scene_idx = doc.get("scene", 0)
     frame = RootFrame(doc)
-    mechanism = Mechanism(doc, binary, require_all=require_all)
+    mechanism = Mechanism(doc, binary, running_gear(engine), require_all=require_all)
 
     # Collect mesh nodes in stable order and map old index -> flattened index (0..N-1).
     mesh_entries: list[tuple[int, int, str, str]] = []

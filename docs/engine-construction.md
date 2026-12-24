@@ -36,6 +36,7 @@ If in doubt, choose the harder row. A shared casting assumed to be the same is t
 
 - `spec.py` for sizes, each with its evidence category. `interfaces.py` for where parts meet: crank axis, case faces, cylinder stations, pads, mount points, gear centres.
 - Write firing order, cylinder numbering and rotation as data here. Everything that moves reads them.
+- Give the engine a `RunningGear` ([`core/running_gear.py`](../core/running_gear.py)): cylinders, rod length, gear train, belts and valve train. The gears between crank and camshaft give the camshaft its direction. Take the pairs that mesh from the maker's table of limits, not from the parts list.
 - Test the datums without CAD: crankpins opposite where they should be, mount axes meeting at the focal point, gear centres equal to the sum of the pitch radii.
 - **Go on when** those tests pass. Moving a datum later rebuilds every part and every bake.
 
@@ -63,7 +64,7 @@ Crankshaft, rods and pistons; camshaft and gear train; case halves; cylinders an
 ### 7. Make it move
 
 - Exploded: use the architecture's template in `core/explode_templates/`. Add an exception only with a reason, and move an exception that two engines need into the template ([standard](exploded-view-standard.md)).
-- Operating: the shared bake (`scripts/bake_engine_web_release.py`). It refuses an engine with a missing motion.
+- Operating: the shared bake (`scripts/bake_engine_web_release.py`). It refuses an engine with a missing motion, and one with no `RunningGear` of its own.
 - Check that the mechanism joins at every key: rod to crankpin, rod to piston pin, pushrod to socket. A clip that "moves enough" can still be wrong.
 - **Go on when** operating, exploded and reassembly are measured as `met`.
 

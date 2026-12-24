@@ -13,12 +13,15 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. Research
 | Source | Used for | Locator | Archive |
 |---|---|---|---|
 | Lycoming PC-122-H 76 Series, January 2013 | What is fitted, and how it goes together | Figs. 1 to 19 | Drive `1yAsBPfAdMGdw_O8LZnpk8Ydj94yqcjX_`, SHA-256 `559a7d75…1be339` |
+| Lycoming **60294-9**, 76 Series Overhaul Manual, August 1977 (Cessna dealer copy, supplied by the owner on 24 December 2026) | Gear teeth and ratios, order of assembly, valve seat angles | Fig. 2-2 and paragraphs quoted below. A 39-page scan without text. Pages 5-2 and 5-3 (Figs. 5-1 to 5-3) and Section 9 (limits) are not in it | Drive `1noDmsw9-zF-MzuoUWmJFPTDGk7v7SWQU`, SHA-256 `5c2885c5…13fbee2` |
 | Lycoming SSP-1776-5, Service Table of Limits | Fits, sizes, and which gears mesh. The O-320-H is chart **BD** (PDF p. 5) | Reference numbers quoted below | [Register](../../../references/README.md): `lyc-ssp-1776-5` |
 | Lycoming SSP-110-3, Certificated Engines | Model differences and layout | PDF p. 9 | `lyc-ssp-110-3` |
 | Lycoming SL114BK | Which manuals exist: overhaul manual **60294-9** and operator's manual **60297-22** | PDF p. 4 | `lyc-sl114bk` |
 | Cessna D2065-3-13, Section 11 | Engine data, magneto, engine mount bolts | pp. 11-3, 11-4, 11-11, 11-23 | `cessna-d2065-3-13-mount-ng-battery` (pp. 11-1 to 11-12). Page 11-23 was read in the full download and is not archived: the file does not allow pages to be extracted |
 
-**Not held:** overhaul manual 60294-9 and operator's manual 60297-22. The overhaul manual we hold, 60294-7, is the edition for the other 320 engines.
+**Not held:** operator's manual 60297-22, and the later revisions of 60294-9 (SL114BK lists a third printing of August 1996).
+
+**Do not measure this engine from every picture in 60294-9.** Its figures are "typical" (p. i). Fig. 7-4 shows a case half with three cylinder openings, so it is a six-cylinder engine.
 
 ## Architecture
 
@@ -34,7 +37,7 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. Research
 | Magneto | One dual unit, driven through a bushing in the case | documented | Fig. 18; Ref. 753 |
 | Valve gear | Hydraulic lifters 15B28040, pushrods, rockers on studs. No rocker shaft | documented | Figs. 3, 9, 10; Ref. 902 |
 | Starter ring | 76628 support and 72566 gear, same as the D2J | documented | Fig. 4 |
-| Engine mount | Four feet, shock pads and ring sockets on the airframe mount. Angle and focal point are not given | unresolved | Cessna Fig. 11-2 |
+| Engine mount | Four feet, shock pads and ring sockets on the airframe mount. The engine takes dynafocal mounting adapters (64898). Type, angle and focal point are not given | dynafocal documented, rest unresolved | 60294-9, 3-5; Cessna Fig. 11-2 |
 
 ### Gear train
 
@@ -46,14 +49,31 @@ No idler gears are listed. The Table of Limits names the gear pairs that touch:
 | Camshaft and vacuum and oil pump drive | .006 to .014 in | 801 |
 | Magneto drive and crankshaft gear | .006 to .014 in | 806 |
 
-There is no crank-to-camshaft pair for this engine, while the other 320 engines have crank to idler (804) and idler to camshaft (803). So the pump gear does the idler's job:
+There is no crank-to-camshaft pair for this engine, while the other 320 engines have crank to idler (804) and idler to camshaft (803). So the pump gear does the idler's job. The overhaul manual's gear train diagram (60294-9, Fig. 2-2, drawn from the rear) confirms it and gives the teeth:
 
-- **Camshaft: same direction as the crankshaft**, at half speed. Derived: two meshes, and a four-stroke cycle.
-- **Oil and vacuum pump shaft: opposite direction.** Speed unresolved, it needs the tooth counts.
-- **Magneto: opposite direction.** Derived from one mesh. Cessna agrees: the rotor turns right seen from the propeller end, and a Lycoming crankshaft turns left seen from there. Speed unresolved. Cessna describes a four-pole rotor, which would suit half speed; the tooth counts have to confirm it.
-- **Tachometer shaft:** pinned to the camshaft (Fig. 5), so it turns with it at half speed.
+| Gear | Teeth | Turns per crank turn | Direction, from the rear | Status |
+|---|---|---|---|---|
+| Crankshaft | 21 | 1 | clockwise | documented |
+| Vacuum and oil pump drive | 16 | 1.31 (21/16) | counter-clockwise | documented |
+| Camshaft | 42 | 0.50 | clockwise, with the crank | documented |
+| Magneto | not printed; 21 from the ratio | 1 | counter-clockwise | ratio documented, teeth derived |
+| Oil pump impellers | 12 each | 1.31 | the driving one with the pump shaft, the driven one against it | documented |
+| Tachometer shaft | pinned to the camshaft | 0.50 | clockwise | documented |
 
-The first reading of the catalogue alone took this for crank driving camshaft directly, which would have turned the camshaft backwards. The limits table settled it.
+- 21/16 x 16/42 = 0.5, so the printed teeth and ratios agree.
+- The pump shaft runs in the **left** case half (60294-9, 7-51). The diagram puts the pump up and to the left of the crank and the magneto down and to the right. PC-122-H Fig. 2 agrees.
+- The camshaft is above the crankshaft (60294-9, 2-6), on the case parting plane (7-52, Fig. 7-9).
+- **Centre distances are still open.** The gears' pitch is not printed. Crank to pump is 18.5 times the module and pump to camshaft 29 times, whatever the module is. The diagram is not to scale: its circles are up to about 6 % off the tooth counts between gears.
+
+The first reading of the parts catalogue alone took this for crank driving camshaft directly, which would have turned the camshaft backwards. The limits table and then the manual settled it.
+
+### Timing and assembly facts
+
+- Both timing marks lie on the case parting plane, the camshaft gear's mark between the camshaft and the crankshaft gear (60294-9, 7-52, 7-54, Fig. 7-9).
+- Ignition advance is 20° or 25°, whichever the nameplate says (4-17).
+- Valve seats: 30° intake, 45° exhaust (Fig. 5-10, O-320-H). Its face diameters are in the conflicts below.
+- Valve guides stand .775 in (exhaust) and .715 in (intake) above the spring pocket (5-67).
+- Dry tappet clearance, .028 to .080 in, is set with square washers under the rocker fulcrum (5-90).
 
 ## Sizes ready for `spec.py`
 
@@ -85,12 +105,13 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 
 | Question | Sources | Disposition |
 |---|---|---|
-| Dual magneto type | Cessna 11-8 says Bendix D4RN-2021. SSP-110-3 says D4RN-3000 with impulse coupling. PC-122-H lists 66E21567 (10-785124-115) and LW-682555-14, "20° lag" | Unresolved. Probably an early and a later fit. Model the catalogue's part, and settle the fit with the airframe serial |
+| Dual magneto type | Cessna 11-8 says Bendix D4RN-2021, and 60294-9 (1977) times a D-2000 magneto (4-20). SSP-110-3 says D4RN-3000 with impulse coupling. PC-122-H lists 66E21567 (10-785124-115) and LW-682555-14, "20° lag" | Unresolved. The 1977 engine has a D-2000; the D-3000 looks like a later fit, not confirmed. Model the catalogue's part, and settle the fit with the airframe serial |
+| Valve seat sizes | 60294-9 Fig. 5-10 gives the ground face an outer diameter of 2.154 to 2.155 in (intake) and 1.740 to 1.750 in (exhaust). SSP-1776-5 gives the whole seat an outside diameter of 2.0815 to 2.083 and 1.7395 to 1.741 in, and a face cannot be wider than its seat | Unresolved. Use SSP-1776-5, the later source and the one that matches seats 72057 and 72058 |
 | Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | Unresolved. See measurement 2 |
 
 ## Open measurements, most important first
 
-1. **Gear centres and tooth counts**: crank to pump, pump to camshaft, crank to magneto. They place the camshaft, and with it every lifter, pushrod and the shape of the case rear. Best source: overhaul manual 60294-9, or a square-on photo of the open case with a scale.
+1. **Gear pitch or one centre distance**, crank to camshaft best. The tooth counts are known, so one measurement places the camshaft, and with it every lifter, pushrod and the shape of the case rear. Best source: the outside diameter of any one gear (crank gear LW-15949 or cam gear LW-15031), or a square-on photo of the open case with a scale.
 2. **Mount feet**: positions, bolt axes and angle. They fix the case outline and block any installation.
 3. **Cylinder stations and bank stagger** along the crank. The D2J's are the starting guess, as `reconstructed`.
 4. **Crankshaft lengths**: journal and crankpin positions, and the flange face.
@@ -102,10 +123,10 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 ## Readiness
 
 - **Ready to model:** piston pins, rings, rods, starter ring and support, valve springs, the carburettor: existing parts with the same numbers.
-- **Ready to change in shared code (slice 2):** the motion code can take the gear pairs, directions and camshaft speed above. Pump and magneto speed stay `unresolved` until the teeth are counted.
+- **Ready to change in shared code (slice 2):** the motion code can take the gear pairs, directions and camshaft speed above. Every gear's speed is known.
 - **Provisional:** case, cylinder and sump exteriors from the catalogue's drawings.
 - **Blocked:** final camshaft position and the case rear (1), any installation (2).
 
 ## Reflection
 
-The parts catalogue says what is fitted, not how it runs. A missing part ("no idlers") has two explanations, and the table of limits, which lists every pair that touches, tells them apart. Read both before writing down a gear train. Practice for the next engine: take the list of meshing pairs from the limits table in step 2.
+The parts catalogue says what is fitted, not how it runs. A missing part ("no idlers") has two explanations, and the table of limits, which lists every pair that touches, tells them apart. The overhaul manual's gear diagram then gave the teeth. Read them before writing down a gear train. Practice for the next engine: take the list of meshing pairs from the limits table in step 2.

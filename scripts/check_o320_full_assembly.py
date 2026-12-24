@@ -378,14 +378,14 @@ def main() -> int:
         from families.lycoming_parallel_valve.variants import variant
         from core.part_motion import stated_motion
         from core.part_roles import stated_role
-        from engine_motion import missing_motions
+        from engine_motion import running_gear
         from part_sorting import o320_group, o320_part_id, sorting_problems
 
         boxes = {n: (*map(float, m.lo_mm), *map(float, m.hi_mm)) for n, m in meshes.items()}
         unsorted = sorting_problems(boxes, variant(args.engine).preview["model_id"], o320_part_id, o320_group,
                                     {p.label: stated_role(p) for p in parts})
         extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
-        still = missing_motions(stated_motion(p) for p in parts)
+        still = running_gear(args.engine).missing(stated_motion(p) for p in parts)
         extra_checks.append(("The web bake can run the engine", not still, "no part states: " + ", ".join(still) if still else ""))
 
     t_gates = time.monotonic()
