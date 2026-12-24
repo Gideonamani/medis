@@ -134,6 +134,7 @@ class Accessory:
     tolerance: float = 0.08
     registry: dict = field(default_factory=dict)
     story: Story | None = None
+    samples: int = 240  # operating-clip keyframes; a long lesson with fast parts needs more
     definition: str = ""  # the definition file under scripts/explore_accessories/, set when it is loaded
 
     @property

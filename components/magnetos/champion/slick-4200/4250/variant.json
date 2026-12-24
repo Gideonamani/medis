@@ -8,12 +8,22 @@
   "part_number": "4250",
   "aliases": [],
   "model_status": "catalog_only",
+  "draft_model": {
+    "module": "accessories.slick_4250.geometry",
+    "entrypoint": "build_exterior",
+    "explore_entrypoint": "build_parts",
+    "explore_model": "slick-4250-magneto",
+    "frame": "M3900",
+    "coupling": null,
+    "evidence": "Owner's Slick 4250/4251 dossier rev 2 (Champion L-1363J, L-1318H, Lycoming SI 1443S); PC-203-9 Fig. 22 for the O-320-D2G pair",
+    "limitations": "Teaching reconstruction: the outside keeps the 4300-series datums the O-320 engines use (the dossier's boxed envelope is longer and is not modelled); the inside is a 2-pole Slick layout drawn to fit. No released fit dimensions."
+  },
   "identity_source": {
     "publication": "Lycoming PC-203-9 O-320-B and -D Series Parts Catalog",
     "locator": "Rev. A (January 2012), Figure 22 item 10 (LW-15635 right magneto, Slick model 4250)",
     "url": "https://drive.google.com/file/d/1NOJY4mZeGQllMoyyLVianhyN6giwS07D/view"
   },
-  "dossier": null,
+  "dossier": "accessories/slick_4250/research/01_slick_4250_4251.md",
   "interfaces": {
     "mount": {
       "type": "mechanical",
