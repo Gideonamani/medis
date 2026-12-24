@@ -108,6 +108,9 @@ CHECKS: tuple[Check, ...] = (
     # Skipped by `unit-tests`, which has no build123d.
     Check("geometry-cache", (PY, "-m", "unittest", "-q", "scripts.test_geometry_cache",
           "scripts.test_shared_parts"), "cad"),
+    # The shared operating mechanism, the valve train and the bakes that use them.
+    Check("motion-tests", (PY, "-m", "unittest", "-q", "scripts.test_engine_motion", "scripts.test_valvetrain_motion",
+          "scripts.test_bake_web_motion", "scripts.test_io320_motion_bake", "scripts.test_pa30_installation_bake"), "cad"),
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),
     Check("firewall-forward", (PY, "scripts/check_firewall_forward.py", "{out}/firewall_forward"), "cad"),

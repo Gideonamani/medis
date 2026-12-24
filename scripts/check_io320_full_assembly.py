@@ -28,7 +28,7 @@ sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 from core.part_motion import stated_motion
 from core.part_roles import stated_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
-from engine_motion import missing_motions
+from engine_motion import running_gear
 from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
 from scripts.geometry_cache import cached_list
@@ -109,7 +109,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
                                 {p.label: stated_role(p) for p in all_parts})
     for problem in unsorted:
         print(f"UNSORTED for the web bake: {problem}", flush=True)
-    still = missing_motions(stated_motion(p) for p in all_parts)
+    still = running_gear("lycoming_io320_b1a").missing(stated_motion(p) for p in all_parts)
     for motion in still:
         print(f"NO PART STATES the motion {motion}: the web bake cannot run the engine", flush=True)
     passed = not (invalid or dupes or missing or unsorted or still)

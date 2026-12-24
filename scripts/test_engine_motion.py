@@ -3,12 +3,15 @@ import importlib.util
 import math
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from core.engine_interface import CylinderStation  # noqa: E402
+from core.gear_train import Gear, GearTrain  # noqa: E402
 from core.part_motion import PartMotion, on_cylinder, stated_motion, with_motion  # noqa: E402
 from core.part_roles import carry_role  # noqa: E402
 
@@ -22,28 +25,71 @@ class EngineMotion(unittest.TestCase):
 
         self.EM = engine_motion
 
-    def test_every_rod_joins_its_crankpin_to_its_piston_pin(self):
+    def assert_rods_join(self, run):
         EM = self.EM
         still = (0.0, 0.0, 0.0, 1.0)
-        for cyl, station in EM.I.CYLINDERS.items():
+        for cyl, station in run.cylinders.items():
             x = station.x / 1000.0
-            y0, z0, wrist0, _ = EM.crankpin_and_rod_state(cyl, EM.REST_CRANK_DEG)
+            y0, z0, wrist0, _ = EM.crankpin_and_rod_state(run, cyl, run.rest_crank_deg)
             for deg in EM.cycle(8.0)[1]:
                 with self.subTest(cyl=cyl, deg=deg):
-                    small_end, _ = EM.pose(PartMotion("rod", str(cyl)), (x, wrist0, 0.0), still, deg)
-                    pin, _ = EM.pose(PartMotion("piston", str(cyl)), (x, wrist0, 0.0), still, deg)
-                    big_end, _ = EM.pose(PartMotion("rod", str(cyl)), (x, y0, z0), still, deg)
-                    journal, _ = EM.pose(PartMotion("crank"), (x, y0, z0), still, deg)
+                    small_end, _ = EM.pose(run, PartMotion("rod", str(cyl)), (x, wrist0, 0.0), still, deg)
+                    pin, _ = EM.pose(run, PartMotion("piston", str(cyl)), (x, wrist0, 0.0), still, deg)
+                    big_end, _ = EM.pose(run, PartMotion("rod", str(cyl)), (x, y0, z0), still, deg)
+                    journal, _ = EM.pose(run, PartMotion("crank"), (x, y0, z0), still, deg)
                     self.assertLess(math.dist(small_end, pin), 1e-6)
                     self.assertLess(math.dist(big_end, journal), 1e-6)
+
+    def test_every_rod_joins_its_crankpin_to_its_piston_pin(self):
+        self.assert_rods_join(self.EM.PARALLEL_VALVE)
+
+    def test_a_six_of_another_stroke_and_rod_joins_too(self):
+        cylinders = {n: CylinderStation(n, -100.0 * n, 1 if n % 2 == 0 else -1, 120.0 * n, 0.0, 180.0, 50.0)
+                     for n in range(1, 7)}
+        six = replace(self.EM.PARALLEL_VALVE, cylinders=cylinders, conrod_length=171.45)
+        self.assert_rods_join(six)
+        self.assertIn("piston:6", six.missing([]))
+
+    def test_the_gears_between_give_the_camshaft_its_direction(self):
+        """The O-320-H2AD's layout: the oil and vacuum pump gear sits between crank and camshaft, and the magneto runs
+        off the crank gear. The tooth counts are made up; the engine's own are not known yet."""
+        def layout(cam_teeth=40):
+            return replace(self.EM.PARALLEL_VALVE, belts={}, gears=GearTrain(crank_sign=1, gears=(
+                Gear("crank", (), (0.0, 0.0), 20, None), Gear("pump", (), (0.0, 80.0), 30, "crank"),
+                Gear("cam", (), (0.0, 190.0), cam_teeth, "pump"), Gear("magneto", (), (-60.0, 0.0), 40, "crank"))))
+
+        run = layout()
+        self.assertAlmostEqual(run.cam_speed, 0.5)  # with the crank
+        self.assertLess(run.gears.speed("pump"), 0.0)
+        self.assertLess(run.gears.speed("magneto"), 0.0)
+        still = (0.0, 0.0, 0.0, 1.0)
+        (_, turn) = self.EM.pose(run, PartMotion("cam"), (0.0, 0.0, 0.0), still, run.rest_crank_deg + 180.0)
+        self.assertAlmostEqual(math.degrees(2.0 * math.atan2(turn[0], turn[3])), 90.0)
+        needs = run.missing([])
+        self.assertTrue({"gear:pump", "gear:magneto", "cam", "crank"} <= set(needs))
+        self.assertFalse([m for m in needs if "idler" in m or m == "belt"])
+        with self.assertRaisesRegex(ValueError, "half crank speed"):
+            layout(cam_teeth=41)
+
+    def test_the_graph_and_the_lobes_agree_on_the_camshaft(self):
+        EM = self.EM
+        for deg in EM.cycle(8.0)[1]:
+            self.assertEqual(EM.PARALLEL_VALVE.cam_speed * deg, EM.VM.cam_rotation_deg(deg))
+
+    def test_every_built_engine_has_its_own_entry_and_an_unknown_one_is_refused(self):
+        from families.lycoming_parallel_valve.variants import VARIANTS
+
+        self.assertEqual(set(self.EM.RUNNING_GEAR), {"lycoming_io320_b1a", *VARIANTS})
+        with self.assertRaisesRegex(KeyError, "lycoming_o320_h2ad has no running gear"):
+            self.EM.running_gear("lycoming_o320_h2ad")
 
     def test_an_engine_without_a_motion_it_must_have_is_refused(self):
         node = {"name": "any name at all", "mesh": 0, "extras": {"part_motion": "crank"}}
         doc = {"nodes": [node]}
         with self.assertRaisesRegex(ValueError, "cam, .*piston:1.*spring:4:intake.*belt"):
-            self.EM.Mechanism(doc, bytearray())
+            self.EM.Mechanism(doc, bytearray(), self.EM.PARALLEL_VALVE)
         node["extras"]["part_motion"] = "crank"
-        self.assertEqual(self.EM.Mechanism(doc, bytearray(), require_all=False).movers, {0: PartMotion("crank")})
+        self.assertEqual(self.EM.Mechanism(doc, bytearray(), self.EM.PARALLEL_VALVE, require_all=False).movers, {0: PartMotion("crank")})
         self.assertEqual(node["extras"], {})  # the motion is the bake's, not the published file's
 
 
