@@ -1,19 +1,21 @@
 """Mating datums of the Lycoming O-320-H2AD (repository world frame, millimetres). Issue #450, slice 3.
 
-Every number comes from `spec.py`, which says how well each is known. The deck half-width in the cylinder stations is
-still a placeholder. The mount feet and the pump, filter and magneto pads are not here: nothing in the sources places
-them (`research/01_architecture_and_sources.md`, open measurements).
+Every number comes from `spec.py`, which says how well each is known. The mount feet are not
+here: nothing in the sources places them (`research/01_architecture_and_sources.md`, open measurements).
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from core.engine_interface import CylinderStation, PropFlangeBushingSpec
 from core.gear_train import Gear, GearTrain
 from engines.lycoming_o320_h2ad.spec import S
+from families.lycoming_76_series.valve_mechanism import Mechanism
 
 FIRING_ORDER = (1, 3, 2, 4)  # documented: Cessna D2065-3-13 p. 11-8
+REST_CRANK_DEG = 30.0  # the crank angle the assembled engine is built at, as the other 320 engines
 CRANK_ROTATION_SIGN = 1  # about +X. documented: clockwise seen from the rear, 60294-9 paras. 1-7 and Fig. 2-2
 
 # Stations along the crankshaft
@@ -95,9 +97,10 @@ X_PUMP_GEAR_AFT = X_CRANK_REAR_END - 0.5 * (S.crank_gear_face_width + S.pump_gea
 X_TACH_SHAFT_AFT = X_CRANKCASE_REAR - 12.0
 
 # Crankcase LW-18652. The parting face is PC-122-H Fig. 6, read at .4342 mm per unit (research/04).
-CYLINDER_STUDS = tuple((sx * 61.5, sz * S.thru_stud_z, 12.7) for sx in (1, -1) for sz in (1, -1)) + tuple(
+STUD_DX = (X_CYL2 - X_CYL3) / 2  # half the distance between cylinders 2 and 3, which share the middle through studs
+CYLINDER_STUDS = tuple((sx * STUD_DX, sz * S.thru_stud_z, 12.7) for sx in (1, -1) for sz in (1, -1)) + tuple(
     (sx * 25.5, sz * 76.0, 9.525) for sx in (1, -1) for sz in (1, -1))  # (x from the cylinder, z, diameter)
-THRU_STUD_XS = (X_CYL1 + 61.5, X_CENTER_MAIN_CENTER, X_CYL4 - 61.5)
+THRU_STUD_XS = (X_CYL1 + STUD_DX, X_CENTER_MAIN_CENTER, X_CYL4 - STUD_DX)
 NOSE_BOLTS_XZ = ((-48.8, 42.0), (-48.8, -42.0))  # AN6-36A, items 1 to 4
 CASE_OUTLINE_XZ = (
     (0.0, 50.7), (-49.9, 79.3), (-49.9, 112.2), (-47.7, 153.3), (-56.5, 179.1), (-115.2, 179.1), (-133.3, S.crankcase_top_z),
@@ -139,3 +142,16 @@ FILTER_HOLES_YZ = ((-28.0, 90.0), (-88.0, 90.0), (-88.0, 38.0), (-28.0, 38.0))
 # Two of the three 1/2 in dowels STD-557: the round holes in Fig. 6 that no stud or bolt uses. The third is not found.
 CASE_DOWELS_XZ = ((-134.4, 94.1), (-496.4, 94.1))
 FILLER_XY = (-468.0, -58.0)  # threaded boss, right half (Fig. 2)
+
+# Valve mechanism, one set of sizes for all eight, in the rocker box's frame: `ROCKER_BOX` is that frame's (y, z) in the
+# cylinder's. Its height is the one at which the pushrod has its published length.
+LIFTER_GAP = 0.02  # lifter face to lobe
+_BALL_Z = S.cam_lobe_base_radius + LIFTER_GAP + S.lifter_face_to_ball - S.crankcase_deck_half_width  # inner ball, cylinder frame
+_BOX = Mechanism(lifter_x=S.tappet_half_spacing_x, lifter_y=S.camshaft_z - S.rocker_box_offset, lifter_ball_z=0.0)
+ROCKER_BOX = (S.rocker_box_offset, _BALL_Z - _BOX.rod_ball[1] + math.sqrt(
+    (S.pushrod_length - 2 * S.pushrod_ball_radius) ** 2 - (_BOX.lifter_x - _BOX.valve_x) ** 2 - (_BOX.lifter_y - _BOX.rod_ball[0]) ** 2))
+VALVE_MECHANISM = replace(_BOX, lifter_ball_z=_BALL_Z - ROCKER_BOX[1])
+_ROD = [b - a for a, b in zip(VALVE_MECHANISM.inner_ball, VALVE_MECHANISM.outer_ball)]
+# Pushrod in the case's frame: inner ball (|x| from the cylinder, |y|, z), and its direction. The shroud seats follow it.
+PUSHROD_LINE = ((VALVE_MECHANISM.lifter_x, S.crankcase_deck_half_width + _BALL_Z, S.camshaft_z), (_ROD[0], _ROD[2], _ROD[1]))
+VALVE_SIDES = {1: ("exhaust", "intake"), 2: ("intake", "exhaust"), 3: ("exhaust", "intake"), 4: ("intake", "exhaust")}  # (front, rear lifter)

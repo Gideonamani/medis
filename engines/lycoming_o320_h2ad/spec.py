@@ -125,6 +125,29 @@ SPEC.update({
     ),
     "tappet_half_spacing_x": mm_claim("tappet_half_spacing_x", 31.0, REC, FIG6 + "143.4 and 142.2 units between a cylinder's two bores"),
 
+    "lifter_face_to_ball": mm_claim("lifter_face_to_ball", 49.5, ILL, "15B28040 is drawn nowhere; a 2 in lifter with its cup near the end"),
+    "pushrod_length": in_claim("pushrod_length", 13.410, D, "SI 1060U Table 1 p. 3: LW-15315, O-320-H, 13.410 in (approximate length)"),
+    "pushrod_ball_radius": mm_claim("pushrod_ball_radius", 4.8, ILL, "Ball ends of LW-15315 (PC-122-H Fig. 9); not dimensioned"),
+    "rocker_box_offset": mm_claim("rocker_box_offset", 5.0, REC, "Valves and rocker box above the bore axis, so that the shroud tubes clear the barrel (research/05)"),
+    "shroud_seat_bore": in_claim(
+        "shroud_seat_bore", 0.955, REC, LIMITS + "511, the larger bore (.9545-.9555 in)",
+        notes="The chart does not say where this bore is. It is taken as the shroud tube's seat in the case, around the "
+              "3/4 in LW-R-0.750-275 ring (PC-122-H Fig. 9).",
+    ),
+
+    # Cylinder LW-15318, valves and rockers
+    "intake_stem_dia": in_claim("intake_stem_dia", 0.4026, D, LIMITS + "616 (.4022-.4030 in)"),
+    "intake_guide_id": in_claim("intake_guide_id", 0.4045, D, LIMITS + "616 (.4040-.4050 in)"),
+    "exhaust_stem_dia": in_claim("exhaust_stem_dia", 0.49385, D, LIMITS + "615 (.4932-.4945 in)"),
+    "exhaust_guide_id": in_claim("exhaust_guide_id", 0.4990, D, LIMITS + "615 (.4985-.4995 in)"),
+    "intake_guide_od": in_claim("intake_guide_od", 0.5933, D, LIMITS + "614"),
+    "exhaust_guide_od": in_claim("exhaust_guide_od", 0.6633, D, LIMITS + "613"),
+    "intake_seat_od": in_claim("intake_seat_od", 2.0815, D, LIMITS + "612"),
+    "exhaust_seat_od": in_claim("exhaust_seat_od", 1.7395, D, LIMITS + "611"),
+    "intake_guide_height": in_claim("intake_guide_height", 0.715, D, LIMITS + "625 (.705-.725 in above the spring seat)"),
+    "exhaust_guide_height": in_claim("exhaust_guide_height", 0.775, D, LIMITS + "625 (.765-.785 in above the spring seat)"),
+    "shroud_tube_od": in_claim("shroud_tube_od", 0.75, REC, "LW-16055 inside the LW-R-0.750-275 ring (PC-122-H Fig. 9 items 12 and 16)"),
+
     # Stations along the crankshaft
     "cyl_bank_pitch_x": in_claim(
         "cyl_bank_pitch_x", 7.132, REC, "The other four-cylinder 320 crankshafts, SB-475C Fig. 7",

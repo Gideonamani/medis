@@ -147,6 +147,11 @@ CHECKS: tuple[Check, ...] = (
     # Its crankcase (LW-18652): the halves, bearings, studs and bolts against each other and the turning crank train.
     Check("h2ad-crankcase", (PY, "scripts/check_h2ad_crankcase.py", "--json", "{out}/h2ad_crankcase.json"), "cad",
           timeout=1800, shard="h2ad"),
+    # Its cylinders (LW-15318): valves, stud-mounted rockers and pushrods through their lift, in the case and running.
+    Check("h2ad-cylinders", (PY, "scripts/check_h2ad_cylinders.py", "--part", "solids", "--part", "mechanism", "--part", "installed",
+                             "--json", "{out}/h2ad_cylinders.json"), "cad", timeout=1800, shard="h2ad-cylinders"),
+    Check("h2ad-cylinders-running", (PY, "scripts/check_h2ad_cylinders.py", "--part", "running", "--json",
+                                     "{out}/h2ad_cylinders_running.json"), "cad", timeout=1800, shard="h2ad-cylinders-running"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

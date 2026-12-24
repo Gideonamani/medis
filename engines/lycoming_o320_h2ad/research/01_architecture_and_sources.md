@@ -16,6 +16,7 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. No geome
 | Lycoming **60294-9**, 76 Series Overhaul Manual, August 1977 (Cessna dealer copy, supplied by the owner on 24 December 2026) | Gear teeth and ratios, order of assembly, valve seat angles | Fig. 2-2 and paragraphs quoted below. A 39-page scan without text. Pages 5-2 and 5-3 (Figs. 5-1 to 5-3) and Section 9 (limits) are not in it | Drive `1noDmsw9-zF-MzuoUWmJFPTDGk7v7SWQU`, SHA-256 `5c2885c5…13fbee2` |
 | Lycoming SSP-1776-5, Service Table of Limits | Fits, sizes, and which gears mesh. The O-320-H is chart **BD** (PDF p. 5) | Reference numbers quoted below | [Register](../../../references/README.md): `lyc-ssp-1776-5` |
 | Lycoming SSP-110-3, Certificated Engines | Model differences and layout | PDF p. 9 | `lyc-ssp-110-3` |
+| Lycoming SI 1060U, Push Rod Identification, 22 April 2020 | Length of pushrod LW-15315 | Table 1, p. 3 | [lycoming.com](https://www.lycoming.com/sites/default/files/attachments/SI1060U%2520Push%2520Rods.pdf), SHA-256 `731f28fd…656875`. Not in Drive yet |
 | Lycoming SL114BK | Which manuals exist: overhaul manual **60294-9** and operator's manual **60297-22** | PDF p. 4 | `lyc-sl114bk` |
 | Cessna D2065-3-13, Section 11 | Engine data, magneto, engine mount bolts | pp. 11-3, 11-4, 11-11, 11-23 | `cessna-d2065-3-13-mount-ng-battery` (pp. 11-1 to 11-12). Page 11-23 was read in the full download and is not archived: the file does not allow pages to be extracted |
 
@@ -93,7 +94,7 @@ All `documented`, SSP-1776-5, chart BD, manufacturing limits in inches.
 | Exhaust valve stem | .4932 to .4945 | 615 |
 | Intake valve stem | .4022 to .4030 | 616 |
 
-The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bearings, pins and rings can be reused as they are. The two lifter bore sizes are not explained in the table: the case drawing shows the small one from inside the case, and where the .9545 bore is stays unresolved.
+The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bearings, pins and rings can be reused as they are. The two lifter bore sizes are not explained in the table. The case drawing shows the small one from inside the case. The .9545 bore is taken as the seat of the shroud tube ([05](05_cylinders_and_valve_gear.md)), `reconstructed`.
 
 ## What can be reused
 
@@ -116,7 +117,7 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 3. **Confirm the camshaft height**, 5.0 in, and the bank stagger, 60 mm, both scaled from a drawing. An outside diameter of a gear settles the first: at 8 pitch with standard teeth the crank gear LW-15949 is 2.875 in and the camshaft gear LW-15031 is 5.5 in.
 4. **Crankshaft lengths**: journal and crankpin positions, and the flange face.
 5. **Cam lobes**: order, lift and timing, and whether opposite cylinders share intake lobes.
-6. **Rocker ratio and stud positions**, pushrod length, and valve angles.
+6. **Rocker ratio, stud positions and valve angles.** The pushrod's length is now `documented`: 13.410 in (SI 1060U). A measured distance from the cylinder flange to the rocker cover face would test what follows from it, 269 mm ([05](05_cylinders_and_valve_gear.md)).
 7. **Case rear pads**: pump, filter adapter and magneto faces. PC-122-H Fig. 2 shows one rear view only.
 8. **Sump**: carburettor face and intake openings.
 
