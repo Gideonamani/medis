@@ -355,9 +355,10 @@ jobs:
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
             --carry build/registry/earlier.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
           python3 scripts/preview_freshness.py --markdown > /dev/null  # the registry still parses
+          python3 scripts/generate_status.py  # the status page lists the registry's models
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview-lab/registry/models.json
+          git add preview-lab/registry/models.json docs/STATUS.md
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
           git push --force origin "$BRANCH"
           title="Preview Lab: rebake models from main ${SHA::7}"

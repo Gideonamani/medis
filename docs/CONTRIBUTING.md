@@ -67,7 +67,7 @@ by path or a number copied by hand still has to be kept out by you.
 ```bash
 python scripts/ci_checks.py --fast      # registry, spec invariants, unit tests, compile, status page; needs no CAD runtime
 python scripts/ci_checks.py             # also builds the models and runs the geometry checks; run it if you touched geometry
-python scripts/generate_status.py       # if you changed the registry, a spec.py, a configuration or a drive manifest
+python scripts/generate_status.py       # if you changed the registry, a spec.py, a configuration, a drive manifest, a Preview Lab model or an Arcade activity
 ```
 
 The fast checks include `scripts/check_coordinates.py`. In files that place parts on an engine (`powerplants/` and the

@@ -140,6 +140,33 @@ Modeled component variants (complete when a complete release asset carries their
 | `bendix:10-51360-37` | magnetos | **no** |
 | `champion:4373` | magnetos | **no** |
 
+## Model characteristics
+
+The nine characteristics are in `AGENTS.md` (What every model must have). For each model in the Preview Lab, this table shows the four that committed files can show: its registered clips (4, 5), a step-by-step teardown activity, named by what it covers (6), and use by at least one Arcade game or quiz (7). A "no" is a gap to fill, not a release block.
+
+| Model | 4 Operates | 5 Explodes and collapses | 6 Comes apart and goes together | 7 Used in the Arcade |
+|---|---|---|---|---|
+| `airborne-211cc` | yes | yes | no | no |
+| `bendix-psh5bd-carburetor` | yes | yes | no | no |
+| `bendix-s20-magneto` | yes | yes | no | no |
+| `c172p-o320-d2j-installation` | yes | yes | no | yes |
+| `champion-ch48110-1-oil-filter` | yes | yes | no | no |
+| `champion-ch48111-1-oil-filter` | yes | yes | no | no |
+| `electro-mz-6222-starter` | yes | yes | no | no |
+| `lycoming-io320-b1a` | yes | yes | no | no |
+| `lycoming-lw15472-fuel-pump` | yes | yes | no | no |
+| `lycoming-o320-d2g` | yes | yes | no | no |
+| `lycoming-o320-d2j` | yes | yes | One cylinder | yes |
+| `lycoming-o320-e2d` | yes | yes | no | no |
+| `lycoming-o320-e2h` | yes | yes | no | no |
+| `pa30-io320-b1a-left` | yes | yes | no | no |
+| `plane-power-10-1051-alternator` | yes | yes | no | no |
+| `slick-4250-magneto` | yes | yes | no | no |
+| `slick-4251-magneto` | yes | yes | Slick 4251 magneto | yes |
+| `slick-4373-magneto` | yes | yes | no | no |
+
+Not recorded per model yet, so not shown: 1 Comparable, 2 Scalable, 3 2D walkthrough, 8 Functions, 9 Faults and condition.
+
 ## Exported models on Drive
 
 Sizes are as exported, before any web optimization. Binaries live in Drive, never in Git; these are the manifest's records.
