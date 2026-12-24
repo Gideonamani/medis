@@ -10,11 +10,14 @@
  *
  * Either way pieces that do not depend on each other can be moved in either order.
  */
+import bendixS20 from './activities/bendix-s20-magneto.json' with { type: 'json' };
 import o320Cylinder from './activities/o320-cylinder.json' with { type: 'json' };
 import lw15472 from './activities/lycoming-lw15472-fuel-pump.json' with { type: 'json' };
 import mz6222 from './activities/electro-mz-6222-starter.json' with { type: 'json' };
 import planePower from './activities/plane-power-10-1051-alternator.json' with { type: 'json' };
+import slick4250 from './activities/slick-4250-magneto.json' with { type: 'json' };
 import slick4251 from './activities/slick-4251-magneto.json' with { type: 'json' };
+import slick4373 from './activities/slick-4373-magneto.json' with { type: 'json' };
 
 export type TeardownDirection = 'off' | 'on';
 type Vector = readonly [number, number, number];
@@ -67,7 +70,9 @@ export interface TeardownActivity {
   pieces: readonly TeardownPiece[];
 }
 
-export const TEARDOWN_ACTIVITIES = [o320Cylinder, slick4251, planePower, mz6222, lw15472] as unknown as readonly TeardownActivity[];
+export const TEARDOWN_ACTIVITIES = [
+  o320Cylinder, slick4251, slick4250, slick4373, bendixS20, planePower, mz6222, lw15472,
+] as unknown as readonly TeardownActivity[];
 
 export const TEARDOWN_LEVELS: Readonly<Record<TeardownActivity['level'], string>> = {
   manual: 'Manual order',

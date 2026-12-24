@@ -75,9 +75,29 @@ test('a nut or clip holds what it is fastened to, which the shapes alone would m
     ['electro-mz-6222-starter', 'mounting-bolts', 'mounting-nuts'],
     ['lycoming-lw15472-fuel-pump', 'lower-body-and-valves', 'clamp-screws'],
     ['lycoming-lw15472-fuel-pump', 'pivot-pin', 'pivot-pin-clips'],
+    ['bendix-s20-magneto', 'breaker-cam', 'cam-screw-and-washer'],
+    ['bendix-s20-magneto', 'coil', 'coil-clamps'],
+    ['slick-4373-magneto', 'flyweights', 'impulse-drum'],
   ]) {
     const piece = findActivity(id).pieces.find((candidate) => candidate.id === held);
-    assert.match(piece.offAfter[fastener], /still hold it\.$/, `${id}: ${held}`);
+    assert.match(piece.offAfter[fastener], /still holds? it\.$/, `${id}: ${held}`);
+  }
+});
+
+test('the Bendix breaker cover is its own piece, apart from the screws that leave with it', () => {
+  const bendix = findActivity('bendix-s20-magneto');
+  const cover = bendix.pieces.find(({ id }) => id === 'breaker-cover');
+  assert.deepEqual(cover.nodes, ['pc303_36_breaker_cover_1']);
+  assert.ok(cover.offAfter['breaker-cover-screws']);
+  // A nut comes off the shaft it is threaded on, never the other way round.
+  assert.deepEqual(bendix.pieces.find(({ id }) => id === 'drive-nut-and-cotter-pin').offAfter, {});
+});
+
+test('a reason uses "is" for one part, even when its name ends in ss', () => {
+  for (const activity of TEARDOWN_ACTIVITIES) {
+    for (const { offAfter, onAfter } of activity.pieces) {
+      for (const reason of [...Object.values(offAfter), ...Object.values(onAfter)]) assert.doesNotMatch(reason, /harness are/);
+    }
   }
 });
 

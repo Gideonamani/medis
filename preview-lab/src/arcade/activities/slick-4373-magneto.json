@@ -1,0 +1,266 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "slick-4373-magneto",
+  "model": "slick-4373-magneto",
+  "level": "practice",
+  "title": "Slick 4373 magneto",
+  "summary": "A simpler Slick, with its impulse coupling",
+  "source": "Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.",
+  "done": {
+    "off": "Magneto apart",
+    "on": "Magneto together"
+  },
+  "exposure": 1.25,
+  "side": {
+    "azimuthDeg": 40,
+    "elevationDeg": 30
+  },
+  "base": [
+    "main_frame",
+    "rotor_shaft",
+    "permanent_magnet_rotor",
+    "two_lobe_cam",
+    "rotor_drive_gear"
+  ],
+  "pieces": [
+    {
+      "id": "retaining-nut-and-drive-nose",
+      "name": "Retaining nut and drive nose",
+      "tile": "Nut and drive nose",
+      "nodes": [
+        "retaining_nut",
+        "drive_nose"
+      ],
+      "path": [
+        [0, -0.12, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "impulse-drum": "The impulse drum is not in yet, and could not get past this.",
+        "coupling-spring": "The coupling spring is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "impulse-drum",
+      "name": "Impulse drum",
+      "nodes": [
+        "impulse_drum"
+      ],
+      "path": [
+        [0, -0.085, 0]
+      ],
+      "offAfter": {
+        "retaining-nut-and-drive-nose": "The retaining nut and drive nose are in the way."
+      },
+      "onAfter": {
+        "coupling-spring": "The coupling spring is not in yet, so there is nothing to hold.",
+        "flyweights": "The flyweights are not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "coupling-spring",
+      "name": "Coupling spring",
+      "nodes": [
+        "impulse_flat_spring"
+      ],
+      "path": [
+        [0, -0.06, 0]
+      ],
+      "offAfter": {
+        "impulse-drum": "The impulse drum still holds it.",
+        "retaining-nut-and-drive-nose": "The retaining nut and drive nose are in the way."
+      },
+      "onAfter": {
+        "flyweights": "The flyweights are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "flyweights",
+      "name": "Flyweights",
+      "tile": "Flyweights ×2",
+      "nodes": [
+        "flyweight_left",
+        "flyweight_right"
+      ],
+      "path": [
+        [0, -0.045, 0]
+      ],
+      "offAfter": {
+        "impulse-drum": "The impulse drum still holds it.",
+        "coupling-spring": "The coupling spring is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "cover-fasteners",
+      "name": "Cover fasteners",
+      "tile": "Cover fasteners ×3",
+      "nodes": [
+        "cover_fastener_1",
+        "cover_fastener_2",
+        "cover_fastener_3"
+      ],
+      "path": [
+        [0, 0.17, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "distributor-housing": "The distributor housing is not in yet, and could not get past this.",
+        "condenser": "The condenser is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-block",
+      "name": "Distributor block",
+      "nodes": [
+        "distributor_insulator",
+        "output_terminal_1",
+        "output_terminal_2",
+        "output_terminal_3",
+        "output_terminal_4"
+      ],
+      "path": [
+        [0, 0.19, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "distributor-electrode": "The distributor electrode is not in yet, and could not get past this.",
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-housing",
+      "name": "Distributor housing",
+      "nodes": [
+        "distributor_housing"
+      ],
+      "path": [
+        [0, 0.15, 0]
+      ],
+      "offAfter": {
+        "cover-fasteners": "The cover fasteners are in the way."
+      },
+      "onAfter": {
+        "coil": "The coil is not in yet, and could not get past this.",
+        "contact-points": "The contact points are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "p-lead-terminal",
+      "name": "P-lead terminal",
+      "nodes": [
+        "p_lead_terminal"
+      ],
+      "path": [
+        [0, 0.105, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "condenser": "The condenser is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "condenser",
+      "name": "Condenser",
+      "nodes": [
+        "condenser_body"
+      ],
+      "path": [
+        [0, 0.09, 0]
+      ],
+      "offAfter": {
+        "p-lead-terminal": "The P-lead terminal is in the way.",
+        "cover-fasteners": "The cover fasteners are in the way."
+      },
+      "onAfter": {
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-electrode",
+      "name": "Distributor electrode",
+      "nodes": [
+        "distributor_electrode"
+      ],
+      "path": [
+        [0, 0.08, 0]
+      ],
+      "offAfter": {
+        "distributor-block": "The distributor block is in the way."
+      },
+      "onAfter": {
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-gear",
+      "name": "Distributor gear",
+      "nodes": [
+        "distributor_gear"
+      ],
+      "path": [
+        [0, 0.07, 0]
+      ],
+      "offAfter": {
+        "distributor-block": "The distributor block is in the way.",
+        "distributor-electrode": "The distributor electrode is in the way.",
+        "condenser": "The condenser is in the way."
+      },
+      "onAfter": {
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "coil",
+      "name": "Coil",
+      "nodes": [
+        "coil_winding_pack",
+        "laminated_coil_core"
+      ],
+      "path": [
+        [0, 0.055, 0]
+      ],
+      "offAfter": {
+        "distributor-block": "The distributor block is in the way.",
+        "distributor-gear": "The distributor gear is in the way.",
+        "distributor-housing": "The distributor housing is in the way.",
+        "condenser": "The condenser is in the way.",
+        "distributor-electrode": "The distributor electrode is in the way.",
+        "p-lead-terminal": "The P-lead terminal is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "contact-points",
+      "name": "Contact points",
+      "nodes": [
+        "breaker_arm",
+        "fixed_breaker_contact"
+      ],
+      "path": [
+        [0, 0, -0.008],
+        [0, 0.04, 0]
+      ],
+      "offAfter": {
+        "distributor-housing": "The distributor housing is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "data-plate",
+      "name": "Data plate",
+      "nodes": [
+        "data_plate"
+      ],
+      "path": [
+        [0, 0, -0.03]
+      ],
+      "offAfter": {},
+      "onAfter": {}
+    }
+  ]
+}
