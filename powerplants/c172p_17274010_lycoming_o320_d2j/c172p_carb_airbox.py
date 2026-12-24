@@ -6,6 +6,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_INDUCTION as S
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as I
 from powerplants.geometry import round_tube, styled
@@ -109,7 +110,7 @@ def build_airbox(angle=None):
         fixed.append(styled(round_tube(start, end, 27, 9.3),
                             f"0750113-1_bearing_{'port' if side > 0 else 'starboard'}",
                             Palette.BEARING_BRONZE))
-    return bd.Compound(label="Cessna 172P 0552164-4 carb-heat airbox", children=[*fixed, *_valve(angle)])
+    return bd.Compound(label="Cessna 172P 0552164-4 carb-heat airbox", children=with_role([*fixed, *_valve(angle)], "airbox"))
 
 
 @model

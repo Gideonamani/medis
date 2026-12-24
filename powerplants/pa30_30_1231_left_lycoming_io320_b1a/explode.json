@@ -1,5 +1,17 @@
 {
   "schema": "medis.explode-exceptions/v1",
+  "roles": [
+    {
+      "parts": "(Plumbing__)?Harness_clamp_R_(top|lower)_bracket_stay$",
+      "role": "cylinder:3",
+      "reason": "Kept with the number 3 head, as this installation has always been drawn and swept. The bare engine lets these stays go with the leads they hold; doing so here needs its own path check first."
+    },
+    {
+      "parts": "(Plumbing__)?Harness_clamp_L_(top|lower)_bracket_stay$",
+      "role": "cylinder:4",
+      "reason": "Kept with the number 4 head, for the same reason as the right side."
+    }
+  ],
   "keep_together": [
     {
       "as": "propeller",

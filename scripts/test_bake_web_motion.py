@@ -21,9 +21,10 @@ import bake_web_motion as bwm  # noqa: E402
 import web_system_flows as wsf  # noqa: E402
 
 
-def state_roles(glb: bytes) -> bytes:
+def state_roles(glb: bytes, installed: dict[str, str] | None = None) -> bytes:
     """The synthetic raw engine file as the CAD export writes one: each part's node carries the role its builder states.
-    The parts here have no builder, so the role is the one their name has always had."""
+    The parts here have no builder, so an engine part gets the role its name has always had, and an installed part the
+    one given in `installed` (name to role)."""
     from core.legacy_part_roles import role_of
     from scripts.bake_o320_web_release import _load_glb, _pack_glb
 
@@ -34,7 +35,7 @@ def state_roles(glb: bytes) -> bytes:
     for node in doc["nodes"]:
         if "mesh" in node:
             at = tuple(1000.0 * v for v in node.get("translation", (0.0, 0.0, 0.0)))
-            node.setdefault("extras", {})["part_role"] = str(role_of(node["name"], at))
+            node.setdefault("extras", {})["part_role"] = (installed or {}).get(node["name"]) or str(role_of(node["name"], at))
     return _pack_glb(doc, binary)
 
 

@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from scripts import bake_preview_model as bpm
 from scripts import release_descriptor as rd
-from scripts.test_bake_web_motion import _make_synthetic_glb
+from scripts.test_bake_web_motion import _make_synthetic_glb, state_roles
 from scripts.verify_4212_export import verify as verify_4212
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +56,14 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             out = Path(tmp)
             src = out / "raw.glb"
-            src.write_bytes(_make_synthetic_glb(parts)[0])
+            installed = {
+                "Prop__7663-4_Blade_A": "propeller", "Prop__23818-00_Spinner_Dome": "spinner",
+                "Cowl__24029-02_Upper_Cowl_Panel": "cowl_upper", "Nacelle__PA30_Aft_Nacelle_Tailcone": "nacelle",
+                "Baffle__AF23977-09_LH_Aft_Baffle_Metal": "baffles", "OilCooler__AP07AU06-03_7Row_Core_Body": "baffles",
+                "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd": "exhaust:right", "Mount__23561-00_Strut_UL_main": "engine_mount",
+                "Firewall__23610-00_Nacelle_Firewall_Plate": "firewall",
+            }
+            src.write_bytes(state_roles(_make_synthetic_glb(parts)[0], installed))
             doc, binary = baker.d2j._load_glb(src)
             base_mesh = doc["meshes"][0]
             doc["meshes"] = []
@@ -72,6 +79,7 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
 
             # Rings and wrist pin ride in the piston: they slide with it, and only the rod swings.
             baked = baker.d2j._load_glb(unopt)[0]
+            self.assertNotIn("part_role", json.dumps(baked))  # the roles are the bake's, not the published file's
             operating = baked["animations"][0]
             paths: dict[str, set[str]] = {}
             for channel in operating["channels"]:

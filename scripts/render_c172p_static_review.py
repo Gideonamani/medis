@@ -50,12 +50,12 @@ def _write_glb(doc: dict, binary: bytes | bytearray, out_path: Path) -> None:
 def make_static_exploded_glb(src_glb: Path, dst_glb: Path) -> None:
     """Create a <1 s static exploded preview (the baked clip's final layout) by moving the glTF nodes directly."""
     from scripts.bake_c172p_installation_story import MODEL_ID, _load_glb, _node_world_bbox_m
-    from scripts.installation_clip import layout_for
+    from scripts.installation_clip import layout_for, take_roles
 
     doc, binary = _load_glb(src_glb)
     nodes = {n["name"]: n for n in doc["nodes"] if "mesh" in n}
     boxes = {name: tuple(1000.0 * v for corner in _node_world_bbox_m(doc, n) for v in corner) for name, n in nodes.items()}
-    for name, offset in layout_for(MODEL_ID, boxes)[0].part_offsets().items():
+    for name, offset in layout_for(MODEL_ID, boxes, take_roles(nodes.values()))[0].part_offsets().items():
         rest = nodes[name].get("translation", [0.0, 0.0, 0.0])
         nodes[name]["translation"] = [r + o / 1000.0 for r, o in zip(rest, offset)]
     _write_glb(doc, binary, dst_glb)
@@ -66,6 +66,7 @@ def export_static_glbs(out_dir: Path, engine_cache: Path | None, *, reuse: bool 
 
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import installation_parts
     from scripts.bake_c172p_installation_story import _engine_parts_cached
+    from scripts.web_finishes import export_raw_glb
 
     paths = {
         "on": out_dir / "c172p_full_cowling_on.glb",
@@ -91,7 +92,7 @@ def export_static_glbs(out_dir: Path, engine_cache: Path | None, *, reuse: bool 
             if reuse and paths[key].exists():
                 continue
             comp = bd.Compound(label=label, children=solids)
-            bd.export_gltf(comp, str(paths[key]), binary=True, linear_deflection=0.35, angular_deflection=0.25)
+            export_raw_glb(comp, paths[key], 0.35, 0.25, part_roles=True)  # the exploded previews read the roles
             print(f"Exported {paths[key].name}: {len(solids)} solids, {paths[key].stat().st_size / 1e6:.2f} MB", flush=True)
 
     make_static_exploded_glb(paths["on"], paths["exp_on"])

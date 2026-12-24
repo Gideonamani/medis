@@ -149,11 +149,16 @@ class ClipTests(unittest.TestCase):
         self.assertLess(plan.stages[-1]["end"], 1.0)
 
 
+INSTALLED = ("Prop__", "Cowl__", "Firewall__", "Mount__", "Battery__", "Baffle__", "Induction__", "Exhaust__", "Ducting__",
+             "Plumbing__")
+
+
 class NameTests(unittest.TestCase):
-    def test_every_part_of_the_recorded_exports_has_a_role(self):
+    def test_every_engine_part_of_the_recorded_exports_has_a_role(self):
         inventory = json.loads((ROOT / "scripts/fixtures/canonical_system_inventory.json").read_text(encoding="utf-8"))
         for model, groups in inventory.items():
-            for name in (n for names in groups.values() for n in names):
+            # the parts an installation adds state their own: scripts/check_installation_roles.py asks them
+            for name in (n for names in groups.values() for n in names if not n.startswith(INSTALLED)):
                 with self.subTest(model=model, part=name):
                     role_of(name, (0.0, -1.0, 0.0))
 
@@ -247,11 +252,7 @@ class LegacyNameTests(unittest.TestCase):
             "cyl-4-piston@lycoming-o320-e2d": "piston:4", "cyl-1-intake-valve": "cylinder:1",
             "Slick_4371_left_main_frame": "magneto:left", "Bendix_S4LN-20_right_housing": "magneto:right",
             "Crankcase__Crankcase_Left_Half_75212": "crankcase_half:left", "crankshaft_forging_75008": "crankshaft",
-            "Mount__AN6-23A_Firewall_Mount_Bolt_LL": "firewall", "Mount__0551023-1_Engine_Mount_Truss": "engine_mount",
-            "Exhaust__23850_Firewall_Hanger_LH": "exhaust:left", "Baffle__BA-105_Filter_Frame": "airbox",
-            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles:rear_left",
-            "Prop__A2513-38_Propeller_Bolt_1": "propeller_bolts", "Prop__0550236-8_Spinner_Dome": "spinner",
-            "Nacelle__PA30_NACA64_2A215_Wing_Inboard": "context", "66224_Carburetor_gasket": "fuel_metering",
+            "66224_Carburetor_gasket": "fuel_metering",
         }
         for name, want in cases.items():
             with self.subTest(name=name):
@@ -274,6 +275,23 @@ class GlbBoxTests(unittest.TestCase):
                "accessors": [{"componentType": 5122, "normalized": True, "min": [-32767, 0, 0], "max": [32767, 32767, 0]}]}
         # glTF x -1..3, y 2..4, z 3 (m) -> CAD x, -z, y (mm)
         self.assertEqual(part_boxes(doc), {0: (-1000.0, -3000.0, 2000.0, 3000.0, -3000.0, 4000.0)})
+
+    def test_a_raw_export_is_read_through_its_root_with_its_roles(self):
+        from exploded_stills import layout_glb
+
+        half = 0.5 ** 0.5
+        parts = {"Crankshaft__forging": ("crankshaft", [0, 0, 0]), "Sump__casting": ("sump", [0, 0, -0.3])}
+        doc = {"scenes": [{"nodes": [0]}],
+               "nodes": [{"name": "Engine", "rotation": [-half, 0, 0, half], "children": [1, 2]},
+                         *({"name": n, "mesh": 0, "translation": at, "extras": {"part_role": role}} for n, (role, at) in parts.items())],
+               "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+               "accessors": [{"componentType": 5126, "min": [-0.1] * 3, "max": [0.1] * 3}]}
+        layout, scene = layout_glb("lycoming-o320-d2g", doc)
+        self.assertEqual({str(g) for g in layout.members}, {"crankshaft", "sump"})
+        down = layout.part_offsets()["Sump__casting"]
+        self.assertLess(down[2], 0)
+        for got, want in zip(scene["offsets"][2], down):  # under the turned root a node moves in CAD axes
+            self.assertAlmostEqual(got, want / 1000)
 
 
 if __name__ == "__main__":

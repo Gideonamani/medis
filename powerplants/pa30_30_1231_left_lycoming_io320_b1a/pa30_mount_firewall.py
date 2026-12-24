@@ -18,6 +18,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
@@ -117,7 +118,7 @@ def pa30_firewall_components() -> list[bd.Shape]:
         g = bd.Solid.make_cylinder(gr, 12.0, bd.Plane((x_fw - 4.0, gy, gz), z_dir=_X_AXIS))
         out.append(styled(g, f"23610-05_{gname}_Grommet", GROMMET_DARK))
 
-    return out
+    return with_role(out, "firewall")
 
 
 @memo
@@ -149,11 +150,13 @@ def pa30_engine_mount_components() -> list[bd.Shape]:
         bolt = bd.Solid.make_cylinder(r_bolt, 88.0, bd.Plane(c - ax * 48.0, z_dir=ax))
         washer = bd.Solid.make_cylinder(r_bolt + 9.0, 4.0, bd.Plane(c + ax * 32.0, z_dir=ax))
 
-        out.append(styled(fwd_biscuit, f"J-9613-19_Fwd_Isolator_{ear.name}", ISOLATOR_RUBBER))
+        # the forward half sits ahead of the engine's lug: it stays on the engine when the mount goes aft
+        on_engine = ("crankcase_half", "left" if "left" in ear.name else "right")
+        out.append(with_role(styled(fwd_biscuit, f"J-9613-19_Fwd_Isolator_{ear.name}", ISOLATOR_RUBBER), *on_engine))
         out.append(styled(aft_biscuit, f"J-9613-19_Aft_Isolator_{ear.name}", ISOLATOR_RUBBER))
         out.append(styled(cup, f"23561-00_Dynafocal_Cup_{ear.name}", MOUNT_GRAY))
         out.append(styled(bolt, f"J-9613-19_AN6_Bolt_{ear.name}", BOLT_CADMIUM))
-        out.append(styled(washer, f"J-9613-19_Fwd_Washer_{ear.name}", ISOLATOR_STEEL))
+        out.append(with_role(styled(washer, f"J-9613-19_Fwd_Washer_{ear.name}", ISOLATOR_STEEL), *on_engine))
 
         # Truss node sits on the aft face of each conical mount cup
         cup_centers[ear.name] = c - ax * 42.0
@@ -201,7 +204,7 @@ def pa30_engine_mount_components() -> list[bd.Shape]:
         p1 = fw_pts[f_key] + bd.Vector(14.0, 0.0, 0.0)  # xyz-ok: attach fitting weld center
         out.append(styled(_tube_between(p0, p1, r_strut), f"23561-00_Strut_{tag}", MOUNT_GRAY))
 
-    return out
+    return with_role(out, "engine_mount")
 
 
 def pa30_mount_firewall_components() -> list[bd.Shape]:

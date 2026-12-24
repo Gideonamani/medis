@@ -13,14 +13,16 @@ import build123d as bd
 
 from core.castings import cyl_along
 from core.gears import involute_profile, module_for
+from core.part_roles import carry_role
 from core.primitives import label_shape
 
 
 def styled(shape, label, color):
+    """`shape`, which must be one solid, labelled and coloured. It keeps the part role `shape` states."""
     solids = shape.solids()
     if len(solids) != 1:
         raise ValueError(f"{label} has {len(solids)} solids")
-    return label_shape(solids[0], label, color)
+    return carry_role(shape, label_shape(solids[0], label, color))
 
 
 def single_solid(result, what=""):

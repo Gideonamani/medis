@@ -3,6 +3,9 @@
 
   python scripts/exploded_stills.py <model id> --glb model.glb[.gz] [--manifest library.manifest.json] --out build/stills
 
+The GLB is a bake's raw export (`<name>.raw.glb`), whose nodes carry the roles the builders stated, or a published
+bare engine, which carries none and is sorted by name. A published installation cannot be sorted by name.
+
 Reads the assembled pose from the GLB's node transforms, so it needs no CAD runtime and takes seconds. With --manifest
 the GLB is a family part library and the model is one of its variants. Exit code 1 when the layout has a problem.
 Drawing needs `npm ci --prefix preview-lab` (three.js) and Playwright; --no-render only solves and checks.
@@ -22,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core import explode_layout as L  # noqa: E402
-from installation_clip import layout_for  # noqa: E402
+from installation_clip import layout_for, take_roles  # noqa: E402
 
 # Component type -> divisor that turns a normalised integer into a float (glTF 2.0, KHR_mesh_quantization).
 _NORM = {5120: 127.0, 5121: 255.0, 5122: 32767.0, 5123: 65535.0}
@@ -52,8 +55,20 @@ def _mul(a, b):
     return [[sum(a[r][k] * b[k][c] for k in range(3)) + (a[r][3] if c == 3 else 0.0) for c in range(4)] for r in range(3)]
 
 
+IDENTITY = [[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0]]
+
+
+def part_nodes(doc: dict) -> tuple[list[int], list[list[float]]]:
+    """The part nodes and the transform above them. A CAD export wraps every part in one node that turns Z up into
+    glTF's Y up; a published file has the parts at the top."""
+    top = doc["scenes"][doc.get("scene", 0)]["nodes"]
+    if len(top) == 1 and "mesh" not in doc["nodes"][top[0]] and len(doc["nodes"][top[0]].get("children", ())) > 1:
+        return doc["nodes"][top[0]]["children"], _matrix(doc["nodes"][top[0]])
+    return top, IDENTITY
+
+
 def part_boxes(doc: dict) -> dict[int, L.Box]:
-    """Assembled box (CAD frame, mm) of every top-level part node, flow helpers left out."""
+    """Assembled box (CAD frame, mm) of every part node, flow helpers left out."""
     def corners(index: int, parent, out: list):
         node = doc["nodes"][index]
         m = _mul(parent, _matrix(node))
@@ -68,13 +83,13 @@ def part_boxes(doc: dict) -> dict[int, L.Box]:
         for child in node.get("children", ()):
             corners(child, m, out)
 
-    identity = [[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0]]
     boxes = {}
-    for i in doc["scenes"][doc.get("scene", 0)]["nodes"]:
+    nodes, above = part_nodes(doc)
+    for i in nodes:
         if doc["nodes"][i].get("extras", {}).get("motion_helper"):
             continue
         pts: list = []
-        corners(i, identity, pts)
+        corners(i, above, pts)
         if pts:  # glTF metres, Y up -> CAD millimetres, Z up
             cad = [(p[0] * 1000, -p[2] * 1000, p[1] * 1000) for p in pts]
             boxes[i] = tuple([min(p[k] for p in cad) for k in range(3)] + [max(p[k] for p in cad) for k in range(3)])
@@ -88,6 +103,7 @@ def layout_glb(model: str, doc: dict, manifest: dict | None = None) -> tuple[L.L
         variant = manifest["variants"][model]
         hide, rename = set(variant["hide"]), variant["rename"]
     boxes = part_boxes(doc)
+    stated = {rename.get(name, name): role for name, role in take_roles(doc["nodes"]).items()}
     index, parts = {}, {}
     for i, box in boxes.items():
         name = doc["nodes"][i]["name"]
@@ -98,12 +114,19 @@ def layout_glb(model: str, doc: dict, manifest: dict | None = None) -> tuple[L.L
             raise ValueError(f"two parts are called {name!r}")
         index[name] = i
         parts[name] = box
-    layout, _ = layout_for(model, parts)
+    layout, _ = layout_for(model, parts, stated or None)
     drawn = {index[p]: v for p, v in layout.part_offsets().items()}
     stage_of = {g: k for k, s in enumerate(layout.stages) for g in s["groups"]}
+    nodes, above = part_nodes(doc)
+
+    def local(v) -> list[float]:
+        """A CAD offset (mm) as the part node's own translation: glTF metres, turned back by the transform above it."""
+        world = (v[0] / 1000, v[2] / 1000, -v[1] / 1000)
+        return [sum(above[r][c] * world[r] for r in range(3)) for c in range(3)]
+
     scene = {
-        "hide": [i for i in doc["scenes"][doc.get("scene", 0)]["nodes"] if i not in drawn],
-        "offsets": {i: [v[0] / 1000, v[2] / 1000, -v[1] / 1000] for i, v in drawn.items()},
+        "hide": [i for i in nodes if i not in drawn],
+        "offsets": {i: local(v) for i, v in drawn.items()},
         "stage": {index[p]: stage_of.get(str(g), -1) for g, names in layout.members.items() for p in names},
         "stages": [s["label"] for s in layout.stages],
         "labels": [{"text": str(g).replace("_", " ").replace(":", " "),

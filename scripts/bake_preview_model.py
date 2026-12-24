@@ -328,7 +328,7 @@ def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> 
     with run_memo():
         items = pa30_installation_parts(apply_livery=True, include_engine=True, use_engine_cache=True)
     compound = bd.Compound(label="PA30_30_1231_Left_IO320_B1A_Installation", children=[i.solid for i in items])
-    export_raw_glb(compound, raw, 0.45, 0.35)  # each part keeps its own finish (#329)
+    export_raw_glb(compound, raw, 0.45, 0.35, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(items)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_pa30_installation_story.py", "--source", str(raw), "--out", str(out), "--name", name])
     return out / f"{name}.glb", out / f"{name}-contract.json"

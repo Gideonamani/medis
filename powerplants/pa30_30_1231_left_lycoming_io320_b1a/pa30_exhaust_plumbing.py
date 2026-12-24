@@ -21,6 +21,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CYL
 from powerplants.geometry import styled
@@ -203,7 +204,8 @@ def pa30_exhaust_components() -> list[bd.Shape]:
         out.append(styled(hanger, f"23850_Firewall_Hanger_{tag}", EXHAUST_FLANGE))
         out.append(styled(fairing, f"30NF_Aft_Exhaust_Fairing_{tag}", FAIRING_WHITE))
 
-    return out
+    # one stack a side
+    return [with_role(p, "exhaust", "left" if p.center().Y >= 0 else "right") for p in out]
 
 
 @memo
@@ -263,13 +265,13 @@ def pa30_airbox_and_ducting_components() -> list[bd.Shape]:
     if scat is None:
         raise ValueError(f"SCAT duct does not fillet at {r_scat} mm: {f_scat.shortfalls}")
 
-    return [
+    return with_role([
         styled(airbox, "23883-00_Induction_Airbox_Housing", AIRBOX_ALUM),
         styled(alt_door, "23883-01_Alternate_Air_Door", ALT_AIR_RED),
         styled(scat, "23883-02_SCAT_Induction_Duct", SCAT_ORANGE),
         styled(chute, "23883-03_Baffle_Pickup_Transfer_Duct", AIRBOX_ALUM),
         styled(hood, "23883-03_Filter_Hood", AIRBOX_ALUM),
-    ]
+    ], "airbox")
 
 
 @memo
@@ -373,7 +375,7 @@ def pa30_firewall_plumbing_and_controls() -> list[bd.Shape]:
             final += [styled(st, lbl, FITTING_STEEL) for lbl, st in stubs]
         else:
             final.append(sh)
-    return final
+    return with_role(final, "service_lines")
 
 
 def pa30_exhaust_plumbing_components() -> list[bd.Shape]:

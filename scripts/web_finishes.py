@@ -128,7 +128,7 @@ def export_raw_glb(compound, path: Path, linear_deflection: float, angular_defle
     """`bd.export_gltf(..., binary=True)` with each part's finish on its own node. Returns the finished nodes.
 
     With `part_roles`, each node's `extras.part_role` is the role its builder stated, for a bake that reads it and
-    takes it off again (`bake_o320_web_release.explode_plan`)."""
+    takes it off again (`bake_o320_web_release.explode_plan`, `installation_clip.take_roles`)."""
     import build123d as bd
     from anytree import PreOrderIter
 

@@ -39,14 +39,21 @@ def exceptions_for(model: str) -> L.Exceptions:
 def part_role(model: str, name: str, box: L.Box, stated: Mapping[str, PartRole] | None,
               exceptions: L.Exceptions) -> PartRole:
     """The role of one part: the model's own exception, else what its builder stated (`core.part_roles.with_role`),
-    else its catalogue slot (small hardware). Only then, and never for a bare engine, the table of names.
+    else its catalogue slot (small hardware).
 
-    `stated` is None when the parts come from a file that does not carry roles, such as a published GLB."""
+    `stated` is None when the parts come from a file that does not carry roles, such as a published GLB. Only then is
+    the table of names asked, and it knows engine parts only."""
     if role := exceptions.role_for(name) or (stated or {}).get(name):
         return role
-    if stated is not None and model not in INSTALLATIONS and not parse_hardware(name):
+    if stated is not None and not parse_hardware(name):
         raise ValueError(f"part {name!r} states no role: give it one where it is built (core.part_roles.with_role)")
     return role_of(name, L.centre(box))
+
+
+def take_roles(nodes: Iterable[dict]) -> dict[str, PartRole]:
+    """Node name -> the role its builder stated, from the raw GLB of a bake (`web_finishes.export_raw_glb` with
+    `part_roles`). Takes the roles off the nodes: they are the bake's, not the published file's."""
+    return {node["name"]: PartRole.parse(role) for node in nodes if (role := node.get("extras", {}).pop("part_role", None))}
 
 
 def layout_for(model: str, boxes_mm: Mapping[str, L.Box],

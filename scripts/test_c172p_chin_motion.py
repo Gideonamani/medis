@@ -2,21 +2,21 @@
 import importlib.util
 import unittest
 
-from core.legacy_part_roles import role_of
+from core.part_roles import PartRole, stated_role
 
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "CAD runtime required")
 class ChinMotionTest(unittest.TestCase):
     def test_filter_follows_lower_cowling(self):
+        """The lower cowl's own parts, its filter seat among them, are asked by scripts/check_installation_roles.py."""
+        from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_carb_airbox import build_airbox
         from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import build_filter
 
-        def group(name):
-            return role_of(name, (0, 0, -340))
-
-        lower = group("Cowl__0552162-35_Lower_Cowl_Assembly")
-        self.assertEqual(lower.role, "cowl_lower")
-        for ref in ("Cowl__Filter_Seat_Surround", "Cowl__Filter_Seat_Seal"):
-            self.assertEqual(group(ref), lower)
         for solid in build_filter(service=False).children:
-            self.assertEqual(group("Induction__" + solid.label), lower, solid.label)
-        self.assertNotEqual(group("Induction__0552164-4_formed_housing_and_collars"), lower)
+            self.assertEqual(stated_role(solid), PartRole("cowl_lower"), solid.label)
+        for solid in build_airbox().children:
+            self.assertEqual(stated_role(solid), PartRole("airbox"), solid.label)
+
+
+if __name__ == "__main__":
+    unittest.main()

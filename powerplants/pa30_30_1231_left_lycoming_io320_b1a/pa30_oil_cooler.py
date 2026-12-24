@@ -12,6 +12,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_BAFFLES as B,
@@ -129,7 +130,7 @@ def pa30_oil_cooler_components() -> list[bd.Shape]:
             )
             bolts.append(styled(bolt, f"AP07AU06-03_Mount_Bolt_{bidx}", BOLT_STEEL))
 
-    return [
+    return with_role([
         styled(shroud, "AP07AU06-03_Plenum_Shroud", SHROUD_ALUM),
         styled(flange, "AP07AU06-03_Mounting_Flange", COOLER_GOLD),
         styled(core_shell, "AP07AU06-03_7Row_Core_Body", COOLER_GOLD),
@@ -137,7 +138,7 @@ def pa30_oil_cooler_components() -> list[bd.Shape]:
         styled(inlet, "AP07AU06-03_AN8_Inlet_Fitting", FITTING_BLUE),
         styled(outlet, "AP07AU06-03_AN8_Outlet_Fitting", FITTING_BLUE),
         *bolts,
-    ]
+    ], "baffles")  # it hangs on the rear left one
 
 
 @model

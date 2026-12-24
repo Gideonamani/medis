@@ -6,6 +6,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_COWLING as COWL, C172P_INDUCTION as S
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as I
 from powerplants.geometry import styled
@@ -94,7 +95,8 @@ def build_filter(service=False):
     filter_pose = bd.Pos(X=FILTER_WITHDRAWAL if service else 0)
     cover_pose = bd.Pos(X=COVER_WITHDRAWAL if service else 0)
     parts = [_pan(), *[filter_pose * p for p in _filter()], *[cover_pose * p for p in _cover()]]
-    return bd.Compound(label="Cessna 172P lower-cowl induction filter", children=parts)
+    # the filter is screwed to the raised seat of the lower cowl and comes off with it
+    return bd.Compound(label="Cessna 172P lower-cowl induction filter", children=with_role(parts, "cowl_lower"))
 
 
 @model

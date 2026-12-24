@@ -20,6 +20,7 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 
+from core.part_roles import carry_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_fit_cuts as FC
@@ -78,7 +79,7 @@ def _relabel(parts, prefix: str) -> list[bd.Solid]:
             count = seen.get(base, 0) + 1
             seen[base] = count
             name = base if count == 1 else f"{base}_{count}"
-            out.append(styled(s, name, p.color))
+            out.append(carry_role(p, styled(s, name, p.color)))
     return out
 
 

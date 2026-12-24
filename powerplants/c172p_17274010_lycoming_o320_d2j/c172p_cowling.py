@@ -24,6 +24,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import tailpipe_axis
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_EXHAUST as EX
@@ -547,12 +548,14 @@ def build_c172p_cowling(
         parts.extend(upper_internal)
         parts.extend(p for p in _build_inlet_lips() if p.label.startswith("0552019-6"))
         parts.extend(h for h in _build_fasteners()[0] if "Camloc" in h.label or "_Upper_" in h.label)
+        with_role(parts, "cowl_upper")
     if include_lower:
         parts.extend(_build_lower_cowl_parts())
         parts.extend(p for p in _build_inlet_lips() if p.label.startswith("0552019-25"))
         parts.extend(h for h in _build_fasteners()[0] if "_Lower_" in h.label)
+        with_role(parts, "cowl_lower")  # what is not the upper cowl's already
     if include_firewall:
-        parts.append(_build_firewall())
+        parts.append(with_role(_build_firewall(), "firewall"))
     return bd.Compound(label="Cessna_172P_17274010_Engine_Cowling", children=parts)
 
 

@@ -56,7 +56,7 @@ from scripts.bake_o320_web_release import (  # noqa: E402
 )
 import valvetrain_motion as VM  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
-from installation_clip import contract_motions, exploded_channels, plan_for, video_story  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
 
 MODEL_ID = "c172p-o320-d2j-installation"
@@ -277,6 +277,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     def to_gltf_r(r):
         return _qmul(q_root, r)
 
+    stated = take_roles(nodes)
     parts: list[Part] = []
     boxes = {}
     missing = []
@@ -299,7 +300,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     names = [p.name for p in parts]
     if len(set(names)) != len(names):
         raise ValueError("duplicate node names in the GLB")
-    plan = plan_for(MODEL_ID, boxes)
+    plan = plan_for(MODEL_ID, boxes, stated=stated)
 
     # The camshaft, alternator rotor and gears turn about their own axes: put each node origin on that axis.
     spring_axes: dict[int, int] = {}
@@ -511,7 +512,7 @@ def build_source(out: Path, name: str, engine_cache: Path | None = None) -> Path
     sys.path.insert(0, str(ROOT / "scripts"))
     from web_finishes import export_raw_glb
 
-    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
+    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(lps)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     return raw
 

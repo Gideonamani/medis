@@ -37,7 +37,7 @@ from core.system_membership import enrich_contract, normalize_solver_layers  # n
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
-from installation_clip import contract_motions, exploded_channels, plan_for, video_story  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
 from scripts import valvetrain_motion as VM  # noqa: E402
 from scripts.export_web import load_budget, optimize, summary as opt_summary  # noqa: E402
 from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
@@ -132,7 +132,7 @@ def bake_animations(
     # Deduplicate any identical IDs cleanly
     plan = plan_for(MODEL_ID, {
         raw: tuple(1000.0 * v for corner in d2j._node_world_bbox_m(doc, nodes[i]) for v in corner)
-        for i, _, raw, _ in mesh_entries})
+        for i, _, raw, _ in mesh_entries}, stated=take_roles(nodes))
     seen_ids: dict[str, int] = {}
     new_nodes: list[dict] = []
     part_names: list[str] = []

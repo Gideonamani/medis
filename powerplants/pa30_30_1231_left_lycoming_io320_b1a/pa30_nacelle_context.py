@@ -14,6 +14,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
@@ -155,7 +156,7 @@ def pa30_nacelle_context_components() -> list[bd.Shape]:
 
     tailcone = single_solid(tailcone_full - bd.Compound(children=list(pa30_firewall_components())),
                             "PA-30 aft nacelle tailcone with the firewall pocket")
-    out: list[bd.Shape] = [styled(tailcone, "PA30_Aft_Nacelle_Tailcone", AIRFRAME_WHITE)]
+    out: list[bd.Shape] = [with_role(styled(tailcone, "PA30_Aft_Nacelle_Tailcone", AIRFRAME_WHITE), "nacelle")]
     for idx, ws in enumerate(sorted(wing_solids, key=lambda s: s.bounding_box().center().Y)):
         side = "Inboard" if ws.bounding_box().center().Y < 0 else "Outboard"
         out.append(styled(ws, f"PA30_NACA64_2A215_Wing_{side}_{idx + 1}", AIRFRAME_WHITE))
@@ -167,7 +168,7 @@ def pa30_nacelle_context_components() -> list[bd.Shape]:
         for s_idx, fs in enumerate(sols, start=1):
             suffix = "" if len(sols) == 1 else f"_{s_idx}"
             out.append(styled(fs, f"{raw_fillet.label}{suffix}", FILLET_GRAY))
-    return out
+    return with_role(out, "context")  # the wing and its fillets
 
 
 @model

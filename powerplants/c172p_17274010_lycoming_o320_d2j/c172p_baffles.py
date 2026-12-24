@@ -29,6 +29,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H, c172p_ports as CP
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BAFFLES as B
@@ -567,8 +568,10 @@ def _build_inter_cylinder_baffles() -> list[bd.Solid]:
             120.0,
             bd.Plane((x_mid, side * 136.0, -108.0), z_dir=(0.0, float(side), 0.0)),
         )
-        parts.append(styled(wrap, f"InterCyl_Barrel_Wrap_Baffle_{tag}", BAFFLE_BRACKET))
-        parts.append(styled(rod, f"0450277_InterCyl_Tie_Rod_{tag}", Palette.STAINLESS_TUBE))
+        # they sit between the barrels of one bank and come off with its cylinders
+        parts += with_role([styled(wrap, f"InterCyl_Barrel_Wrap_Baffle_{tag}", BAFFLE_BRACKET),
+                            styled(rod, f"0450277_InterCyl_Tie_Rod_{tag}", Palette.STAINLESS_TUBE)],
+                           "cylinder", "1" if side < 0 else "2")
     return parts
 
 
@@ -677,18 +680,19 @@ def oil_cooler_lower_tee() -> list[bd.Solid]:
 def build_c172p_baffles(*, include_oil_cooler: bool = True) -> bd.Compound:
     """Build the complete Cessna 172P (17274010) Fig. 71B baffles & 8406R oil cooler."""
     parts: list[bd.Solid] = [
-        *_build_fwd_rh(),
-        *_build_fwd_lh(),
-        *_build_fwd_center_adapter(),
+        # the front baffles are a left and a right half round the case; the adapter hangs under the nose and drops
+        *with_role(_build_fwd_rh(), "baffles", "right"),
+        *with_role(_build_fwd_lh(), "baffles", "left"),
+        *with_role(_build_fwd_center_adapter(), "airbox", "nose_adapter"),
         *_build_all_side_baffles(),
         *_build_aft_rh(),
-        *_build_aft_lh(),
+        *with_role(_build_aft_lh(), "baffles", "rear_left"),
         *_build_aft_center_support(),
         *_build_inter_cylinder_baffles(),
     ]
     if include_oil_cooler:
         parts.extend(_build_oil_cooler_8406r())
-    return bd.Compound(label="Cessna_172P_17274010_Engine_Baffles", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Engine_Baffles", children=with_role(parts, "baffles"))
 
 
 @model

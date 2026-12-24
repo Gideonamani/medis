@@ -9,7 +9,7 @@ Runs the MEDIS geometric validation ladder for Issue #54:
   2. Dimensional & spec assertions against `spec.py`, `c172p_housing_datums.py`, and
      `c172p_induction_datums.py`.
   3. Teardown layer & exploded-role checks for `c172p_installation.py` and
-     `core/legacy_part_roles.py`.
+     its builder (`core.part_roles.with_role`).
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (self, cross-module, and against Part 1 firewall,
      engine mount, battery bay, Fig. 71B baffles & 8406R oil cooler, induction airbox & filter,
@@ -58,7 +58,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_EXHAUST as EX,
     C172P_PLUMBING as PL,
 )
-from core.legacy_part_roles import role_of  # noqa: E402
+from core.part_roles import stated_role  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 from scripts.geometry_cache import cached_parts  # noqa: E402
 
@@ -209,19 +209,17 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
                 full_name = f"{prefix}{child.label}"
                 layer = INST.layer_of(full_name)
                 assert layer in expected_layers, f"{full_name} mapped to unexpected layer {layer}"
-                c = child.bounding_box().center()
-                role_of(full_name, (c.X, c.Y, c.Z))  # raises when the part has no place in the exploded view
+                assert stated_role(child) is not None, f"{full_name} states no role: it has no place in the exploded view"
 
         # Hoses, ducts and the clamps and nuts on them leave as one rigid group: the same role, so a band cannot pass through the duct it holds (#67 review: the cabin
         # SCAT ducts stayed in intake_exhaust while their clamps left with the baffles).
-        def _leaves_with(label: str, comp: bd.Compound, prefix: str):
-            c = {c.label: c for c in comp.children}[label].bounding_box().center()
-            return role_of(prefix + label, (c.X, c.Y, c.Z))
+        def _leaves_with(label: str, comp: bd.Compound):
+            return stated_role({c.label: c for c in comp.children}[label])
 
         for comp, prefix, carrier, riders in RIGID_GROUPS(exh, duc, plm):
-            ref = _leaves_with(carrier, comp, prefix)
+            ref = _leaves_with(carrier, comp)
             for rider in riders:
-                got = _leaves_with(rider, comp, prefix)
+                got = _leaves_with(rider, comp)
                 assert got == ref, f"{prefix}{rider} {got} does not leave with {prefix}{carrier} {ref}"
 
     # Bends tighter than the tube radius raise in tube_sweep except for the named open items (#67 review).

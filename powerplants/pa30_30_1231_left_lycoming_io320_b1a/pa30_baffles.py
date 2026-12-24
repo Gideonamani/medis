@@ -14,6 +14,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
     pa30_housing_datums as H,
@@ -140,11 +141,13 @@ def _build_inter_cylinder_wraps() -> list[bd.Solid]:
     # Lower spring-hook tie rods below barrel wraps
     rh_rod = bd.Solid.make_cylinder(2.0, 150.0, bd.Plane((x_rh_mid, -(y_side - 27.0), -88.0), z_dir=_Y_AXIS))
     lh_rod = bd.Solid.make_cylinder(2.0, 150.0, bd.Plane((x_lh_mid, y_side - 177.0, -88.0), z_dir=_Y_AXIS))
+    # they sit between the barrels of one bank and come off with its cylinders
+    rh, lh = ("cylinder", "1"), ("cylinder", "2")
     return [
-        styled(rh_wrap, "InterCyl_Wrap_RH", BAFFLE_ALUM),
-        styled(lh_wrap, "InterCyl_Wrap_LH", BAFFLE_ALUM),
-        styled(rh_rod, "10487-06_Baffle_Tie_Rod_RH", TIE_ROD_STEEL),
-        styled(lh_rod, "10487-06_Baffle_Tie_Rod_LH", TIE_ROD_STEEL),
+        with_role(styled(rh_wrap, "InterCyl_Wrap_RH", BAFFLE_ALUM), *rh),
+        with_role(styled(lh_wrap, "InterCyl_Wrap_LH", BAFFLE_ALUM), *lh),
+        with_role(styled(rh_rod, "10487-06_Baffle_Tie_Rod_RH", TIE_ROD_STEEL), *rh),
+        with_role(styled(lh_rod, "10487-06_Baffle_Tie_Rod_LH", TIE_ROD_STEEL), *lh),
     ]
 
 
@@ -182,8 +185,8 @@ def _build_rh_induction_pickup_and_filter() -> list[bd.Solid]:
 
     return [
         styled(pickup, "23883-00_RH_Baffle_Induction_Pickup", BAFFLE_ALUM),
-        styled(filter_frame, "BA-105_Filter_Frame", FILTER_FRAME),
-        styled(filter_media, "BA-105_Filter_Element", FILTER_FOAM),
+        with_role(styled(filter_frame, "BA-105_Filter_Frame", FILTER_FRAME), "airbox"),
+        with_role(styled(filter_media, "BA-105_Filter_Element", FILTER_FOAM), "airbox"),
     ]
 
 
@@ -211,7 +214,7 @@ def pa30_baffles_components() -> list[bd.Shape]:
     # the cooler's mounting-flange edge (the side baffles end at `side_baffle_y`).
     lh_aft_outer = max(y_side, lh_cutout[1] + OC_MOD.OC["flange_margin"].value)
 
-    return [
+    return with_role([
         *_vertical_baffle_and_seal(rh_fwd_x, -y_side, -y_case, z_bot, "AF23789-00_RH_Fwd_Baffle"),
         *_vertical_baffle_and_seal(lh_fwd_x, y_case, y_side, z_bot, "AF23807-12_LH_Fwd_Baffle"),
         *_vertical_baffle_and_seal(rh_aft_x, -y_side, -y_case, z_bot, "AF23907-07_RH_Aft_Baffle", cutout_yz=rh_cutout),
@@ -220,7 +223,7 @@ def pa30_baffles_components() -> list[bd.Shape]:
         *_side_baffle_and_seal(y_side, lh_aft_x, lh_fwd_x, z_bot, "AF23854-00_LH_Side_Baffle"),
         *_build_inter_cylinder_wraps(),
         *_build_rh_induction_pickup_and_filter(),
-    ]
+    ], "baffles")  # the air pickup is riveted to the rear right one
 
 
 @model

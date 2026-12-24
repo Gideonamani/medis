@@ -16,21 +16,21 @@ The layout is authored once per engine architecture, and only the distances are 
 | **Solver and checks**: stacks each lane outwards from the crankshaft on measured boxes | `core/explode_layout.py` | not with the number of models |
 | **Exceptions**: what one model does differently, each with a reason | `explode.json` beside the model | rarely; one that several models need belongs in the template |
 | **Parts-list hardware**: the role of each catalogue slot | `core/hardware_teardown.py` | an engine's list has a new slot |
-| **Names to roles** (temporary; installations and published files only) | `core/legacy_part_roles.py` | never: it shrinks as builders state their own roles |
+| **Names to roles** (engine parts of files that carry no roles: the 2026 teaching exports, a published engine) | `core/legacy_part_roles.py` | never: a part that has a builder states its own |
 
 1. **Lanes.** Forward, aft, up, down, and outboard to both sides, from a fixed crankshaft. An installation template wraps an engine template: its lanes go outside, its stages come first.
 2. **Groups move whole.** Parts with the same role and unit always travel together.
 3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. `alone_gap_mm` on a rank replaces its gap when no installation wraps the engine: a bare engine opens its crankcase wider, so the crankshaft shows. Neighbours that would run into each other are staggered along the lane.
-4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build.
+4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build. The full assembly checks (engines) and `scripts/check_installation_roles.py` (what an installation adds) find it on the pull request.
 5. **Stepping aside.** `lead_mm` on a rank lets a role move off a stud or out of a bore before it takes its lane; it is back in line at the end, so the picture does not change. A part across the centre line has no side to step to, so `outboard` skips it. When one model's part is trapped by a neighbour, its `explode.json` can keep the two together (`keep_together`), send one off earlier (`leaves_before`) or give it another first step (`lead_mm`), each with a reason. `roles` there renames what a part is on that model alone, when its name says otherwise. A file can `extends` another: the C172P and the other O-320s take what the O-320-D2J records, so a trait of an engine is written once. An installation template may list an engine role in one of its own stages to take it off earlier. Parts that stay with their neighbour in a real teardown share its role: rod caps stay on the crank, the forward half of an engine mount isolator stays on the engine.
 6. **Flexible lines.** A lead, hose, cable, duct or rubber belt bends (`is_flexible`): what it is pulled past on the way out is listed by the check but does not fail it. A contact of rigid parts that no simple path avoids goes in the model's `explode.json` under `accepted`, with a reason and a largest overlap; the check still measures and lists it, and fails above that size.
 7. **Timing.** Stages run in template order. Inside a stage, roles leave in the order the stage lists them, each starting when the one before it is half way; roles listed together that share a rank leave together. `STAGE_SECONDS`, `STEP_OVERLAP` and `HOLD` set the pace for every model.
 8. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
 
-Lay out, check and draw any finished GLB in seconds, with no CAD runtime (drawing needs `npm ci --prefix preview-lab`):
+Lay out, check and draw the raw GLB of any bake (`<name>.raw.glb`, whose parts carry their roles) or a published engine in seconds, with no CAD runtime (drawing needs `npm ci --prefix preview-lab`):
 
 ```bash
-python scripts/exploded_stills.py <model id> --glb model.glb.gz [--manifest library.manifest.json] --out build/stills
+python scripts/exploded_stills.py <model id> --glb model.raw.glb [--manifest library.manifest.json] --out build/stills
 ```
 
 Then check the way out on the CAD solids, before the clip is published (long: run it detached):

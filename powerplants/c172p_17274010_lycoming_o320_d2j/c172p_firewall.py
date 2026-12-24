@@ -29,6 +29,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from core.primitives import hex_head
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
@@ -331,7 +332,7 @@ def build_c172p_firewall(*, include_nose_gear_stub: bool = True) -> bd.Compound:
         *_build_heater_duct_and_shock_mounts(),
         *_build_nose_gear_trunnion(include_stub=include_nose_gear_stub),
     ]
-    return bd.Compound(label="Cessna_172P_17274010_Firewall_Bulkhead", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Firewall_Bulkhead", children=with_role(parts, "firewall"))
 
 
 @model

@@ -26,6 +26,7 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
+from core.part_roles import with_role
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
@@ -192,9 +193,9 @@ def _build_main_cowl_panels() -> list[bd.Solid]:
     upper_main = max(upper.solids(), key=lambda s: s.volume)
     lower_main = max(lower.solids(), key=lambda s: s.volume)
     return [
-        styled(upper_main, "24029-02_Upper_Cowl_Panel", COWL_WHITE),
-        styled(lower_main, "24029-03_Lower_Cowl_Panel", COWL_WHITE),
-        *flanges,
+        with_role(styled(upper_main, "24029-02_Upper_Cowl_Panel", COWL_WHITE), "cowl_upper"),
+        with_role(styled(lower_main, "24029-03_Lower_Cowl_Panel", COWL_WHITE), "cowl_lower"),
+        *with_role(flanges, "cowl_upper"),
     ]
 
 
@@ -225,9 +226,9 @@ def build_cowl_flap(flap_angle_deg: float | None = None) -> list[bd.Solid]:
 def pa30_cowling_components(*, flap_angle_deg: float | None = None) -> list[bd.Shape]:
     """Return every PA-30 Tiger Shark cowling component as a labelled, styled shape."""
     return [
-        *_build_nosebowl_group(),
+        *with_role(_build_nosebowl_group(), "cowl_nose"),
         *_build_main_cowl_panels(),
-        *build_cowl_flap(flap_angle_deg=flap_angle_deg),
+        *with_role(build_cowl_flap(flap_angle_deg=flap_angle_deg), "cowl_lower"),
     ]
 
 

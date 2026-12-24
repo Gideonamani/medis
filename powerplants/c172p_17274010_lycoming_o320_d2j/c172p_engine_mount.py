@@ -31,6 +31,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from core.primitives import hex_head
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
@@ -280,7 +281,8 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
         nut = C.locate(hex_head(14.3, 8.0), bd.Vector(nut_x0, pt.Y, pt.Z), bd.Vector(1.0, 0.0, 0.0))
         nut = single_solid(nut.cut(C.cyl_x(nut_x0 - 1.0, nut_x0 + 10.0, fw_bolt_d + 0.4, pt.Y, pt.Z)))
         bolt_parts.extend([
-            styled(bolt, f"{pn}_Firewall_Mount_Bolt_{tag}", CADMIUM_GOLD),
+            # the bolt leaves aft with the firewall; its washer and nut stay on the mount's lug
+            with_role(styled(bolt, f"{pn}_Firewall_Mount_Bolt_{tag}", CADMIUM_GOLD), "firewall"),
             styled(washer, f"S1450_Firewall_Mount_Washer_{tag}", CADMIUM_GOLD),
             styled(nut, f"MS20365-624C_Firewall_Mount_Nut_{tag}", CADMIUM_GOLD),
         ])
@@ -296,7 +298,7 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
     strap = sweep("0412007-8_Engine_Ground_Strap", strap_edge, 7.5, 0.0, COPPER_BRAID)
     bolt_parts.append(strap)
 
-    return bolt_parts
+    return with_role(bolt_parts, "engine_mount")
 
 
 @memo
@@ -322,9 +324,13 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
     # extending out through the rear plate (X = -506.0 -> s_aft ~ 22.5..36.0 mm across the diameter).
     for ear in D2J_I.DYNAFOCAL_EARS:
         n = ear.name
+        # The bolts are canted, so each comes out along its own axis with its sleeve before the mount can go. The
+        # forward isolator half sits ahead of the crankcase ear: it stays on the engine when the mount goes aft.
+        own_bolt = ("mount_bolts", n.lower())
+        on_engine = ("crankcase_half", "left" if "left" in n.lower() else "right")
         # 1. Internal steel damper/spacer sleeve passing through crankcase ear bore & both isolator halves
         spacer = _annulus(ear, -14.2, s_cup_aft + 12.2, spacer_od, bolt_d + 0.6)
-        parts.append(styled(spacer, f"J-9613-49_Spacer_Sleeve_{n}", SPACER_STEEL))
+        parts.append(with_role(styled(spacer, f"J-9613-49_Spacer_Sleeve_{n}", SPACER_STEEL), *own_bolt))
 
         # 2. Forward bonded-sandwich isolator half:
         #    - Forward elastomer pilot seated inside the Ø40 crankcase counterbore (OD 39.2 mm, s_aft 2.0..39.4)
@@ -334,9 +340,9 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
         fwd_pilot = _annulus(ear, 2.0, s_cup_fwd - 3.6, 39.2, spacer_od + 0.6)
         fwd_body = _annulus(ear, s_cup_fwd - 0.4, s_cup - 0.8, body_od, spacer_od + 0.6)
         fwd_plate = _annulus(ear, s_cup_fwd - 3.4, s_cup_fwd - 0.6, flange_od, spacer_od + 0.6)
-        parts.append(styled(fwd_pilot, f"J-9613-49_Isolator_Fwd_Elastomer_Pilot_{n}", LORD_ELASTOMER))
-        parts.append(styled(fwd_body, f"J-9613-49_Isolator_Fwd_Elastomer_Body_{n}", LORD_ELASTOMER))
-        parts.append(styled(fwd_plate, f"J-9613-49_Isolator_Fwd_Plate_{n}", LORD_BONDED_PLATE))
+        parts.append(with_role(styled(fwd_pilot, f"J-9613-49_Isolator_Fwd_Elastomer_Pilot_{n}", LORD_ELASTOMER), *on_engine))
+        parts.append(with_role(styled(fwd_body, f"J-9613-49_Isolator_Fwd_Elastomer_Body_{n}", LORD_ELASTOMER), *on_engine))
+        parts.append(with_role(styled(fwd_plate, f"J-9613-49_Isolator_Fwd_Plate_{n}", LORD_BONDED_PLATE), *on_engine))
 
         # 3. Aft bonded-sandwich isolator half (cup midpoint to aft snubber washer): cup-seated body,
         #    bonded plate, then the snubber pad behind it (two elastomer solids again)
@@ -350,13 +356,13 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
         # 4. Aft large gold snubber washer (S1450-7N32-125, 2.00 in OD) + AN7-45A bolt head & shank
         s_aft_w0 = s_cup_aft + 12.5
         w_aft_snub = _annulus(ear, s_aft_w0, s_aft_w0 + snub_t, snub_od, bolt_d + 0.6)
-        parts.append(styled(w_aft_snub, f"S1450-7N32-125_Snubber_Washer_Aft_{n}", CADMIUM_GOLD))
+        parts.append(with_role(styled(w_aft_snub, f"S1450-7N32-125_Snubber_Washer_Aft_{n}", CADMIUM_GOLD), *own_bolt))
 
         # Forward NAS1149F0732P washer + MS20365-720C locknut ahead of crankcase ear (-14.5)
         w_nut = _annulus(ear, -15.8 - wash_t, -15.0, wash_od, bolt_d + 0.6)
         nut = _hex_on_ear(ear, -24.6, -16.9, af=17.5, bore_d=bolt_d + 0.4)
-        parts.append(styled(w_nut, f"NAS1149F0732P_Washer_Fwd_{n}", CADMIUM_GOLD))
-        parts.append(styled(nut, f"MS20365-720C_Engine_Mount_Nut_{n}", CADMIUM_GOLD))
+        parts.append(with_role(styled(w_nut, f"NAS1149F0732P_Washer_Fwd_{n}", CADMIUM_GOLD), *on_engine))
+        parts.append(with_role(styled(nut, f"MS20365-720C_Engine_Mount_Nut_{n}", CADMIUM_GOLD), *on_engine))
 
         # AN7-45A bolt (7/16-20 x 4-5/8 in = 117.48 mm nominal shank length)
         s_head0 = s_aft_w0 + snub_t + 0.4
@@ -365,9 +371,9 @@ def build_lord_j9613_49_isolators() -> list[bd.Solid]:
             _hex_on_ear(ear, s_head0, s_head1, af=15.9),
             C.cyl_along(_aft_point(ear, -26.5), _aft_point(ear, s_head0 + 0.2), bolt_d),
         ]), f"AN7-45A bolt {n}")
-        parts.append(styled(bolt, f"AN7-45A_Engine_Mount_Bolt_{n}", CADMIUM_GOLD))
+        parts.append(with_role(styled(bolt, f"AN7-45A_Engine_Mount_Bolt_{n}", CADMIUM_GOLD), *own_bolt))
 
-    return parts
+    return with_role(parts, "engine_mount")
 
 
 def build_c172p_engine_mount(*, include_isolators: bool = True) -> bd.Compound:

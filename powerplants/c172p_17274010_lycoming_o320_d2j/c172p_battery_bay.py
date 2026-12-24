@@ -38,6 +38,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
@@ -504,7 +505,7 @@ def build_c172p_battery_bay(*, include_ext_power: bool = True) -> bd.Compound:
         *_build_contactors_and_ext_power(include_ext_power=include_ext_power),
         *_build_heavy_cables(include_ext_power=include_ext_power),
     ]
-    return bd.Compound(label="Cessna_172P_17274010_Battery_Bay_24V", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Battery_Bay_24V", children=with_role(parts, "battery"))
 
 
 @model
