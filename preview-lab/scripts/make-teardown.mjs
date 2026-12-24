@@ -6,10 +6,11 @@
  *   node scripts/make-teardown.mjs --report lycoming-lw15472-fuel-pump   # only says what it would make
  *
  * Parts that leave together in the model's `exploded` clip are one piece. `teardown-recipes.json`
- * may join and name them and say which to offer first; it holds no rules. The rules come from the shapes (`teardown-blocks.mjs`).
+ * may join and name them, say which to offer first, and say which nut or screw is threaded onto what
+ * (`fastened`), which a shape cannot show. The rules come from the shapes (`teardown-blocks.mjs`).
  */
 import fs from 'node:fs';
-import { findBlocks, movingParts, readModel, trianglesOf } from './teardown-blocks.mjs';
+import { blockedArea, findBlocks, MIN_AREA, movingParts, readModel, trianglesOf } from './teardown-blocks.mjs';
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = (path) => JSON.parse(fs.readFileSync(at(path), 'utf8'));
@@ -74,12 +75,14 @@ export async function makeTeardown(entry, recipe = {}) {
   // Groups become pieces: the recipe's first, then one each for the rest.
   const pieces = [];
   const unused = new Set(all.filter((group) => group !== still));
-  const add = (name, tile, members) => {
+  const add = (name, tile, face, members) => {
     members.forEach((group) => unused.delete(group));
-    pieces.push({ id: slug(name), name, tile, members });
+    // The part the recipe names first is the one in the piece's picture.
+    const names = members.flatMap((group) => group.names).sort((a, b) => (b === face) - (a === face));
+    pieces.push({ id: slug(name), name, tile, names, members });
   };
   for (const { name, tile, of } of recipe.pieces ?? []) {
-    add(name, tile, of.map((part) => {
+    add(name, tile, of[0], of.map((part) => {
       const group = [...unused].find(({ names }) => names.includes(part));
       if (!group) throw new Error(`${entry.id}: no group left for "${part}" (${name})`);
       return group;
@@ -89,7 +92,7 @@ export async function makeTeardown(entry, recipe = {}) {
   // In the clip's order, which `all` is in.
   for (const group of [...unused]) {
     const biggest = group.names.reduce((a, b, i) => (size({ nodes: [group.nodes[i]] }) > size({ nodes: [scene.getObjectByName(a)] }) ? b : a));
-    add(labels.get(biggest) ?? biggest, undefined, [group]);
+    add(labels.get(biggest) ?? biggest, undefined, biggest, [group]);
   }
   const ids = pieces.map(({ id }) => id);
   if (new Set(ids).size !== ids.length) throw new Error(`${entry.id}: two pieces are called the same`);
@@ -107,10 +110,34 @@ export async function makeTeardown(entry, recipe = {}) {
     }
     piece.areas = areas;
   }
+  // A nut goes along with its stud until it is undone. If it then catches on anything, it holds that piece.
+  const holds = new Map();
+  for (const [fastener, held] of recipe.fastened ?? []) {
+    const [nut, stud] = [fastener, held].map((name) => {
+      const piece = pieces.find((candidate) => candidate.name === name);
+      if (!piece) throw new Error(`${entry.id}: no piece called "${name}" (fastened)`);
+      return piece;
+    });
+    const nuts = trianglesOf(nut.members.flatMap(({ nodes }) => nodes));
+    const own = new Set([...nut.members, ...stud.members]);
+    const caught = Math.max(...all.filter((group) => !own.has(group))
+      .map((group) => blockedArea(nuts, stud.members[0].path, trianglesOf(group.nodes))));
+    if (caught < MIN_AREA) throw new Error(`${entry.id}: ${fastener} would not hold ${held}`);
+    stud.areas.set(nut, Math.max(caught, stud.areas.get(nut) ?? 0));
+    holds.set(stud, [...(holds.get(stud) ?? []), nut]);
+  }
   const order = workableOrder(pieces, (piece, other, area) =>
     notes.push(`${piece.name} and ${other.name} are in each other's way: ${other.name} does not count (${area.toFixed(1)} mm²)`));
   for (const piece of pieces) piece.after = [...piece.areas].sort((a, b) => b[1] - a[1]).map(([other]) => other);
 
+  const why = (piece, other) => {
+    const many = plural(other.name);
+    return holds.get(piece)?.includes(other)
+      ? `${the(other)} still ${many ? 'hold' : 'holds'} it.`
+      : `${the(other)} ${many ? 'are' : 'is'} in the way.`;
+  };
+  const notYet = (piece, other) => `${the(other)} ${plural(other.name) ? 'are' : 'is'} not in yet, ${
+    holds.get(other)?.includes(piece) ? 'so there is nothing to hold.' : 'and could not get past this.'}`;
   const the = ({ name }) => `The ${lower(name)}`;
   const metres = (mm) => Number((mm / 1000).toFixed(4));
   const activity = {
@@ -130,12 +157,12 @@ export async function makeTeardown(entry, recipe = {}) {
       id: piece.id,
       name: piece.name,
       ...(piece.tile && { tile: piece.tile }),
-      nodes: piece.members.flatMap(({ names }) => names),
+      nodes: piece.names,
       path: piece.members[0].path.map((step) => step.toArray().map(metres)),
       offAfter: Object.fromEntries(piece.after.map((other) =>
-        [other.id, `${the(other)} ${plural(other.name) ? 'are' : 'is'} in the way.`])),
+        [other.id, why(piece, other)])),
       onAfter: Object.fromEntries(order.filter((other) => other.after.includes(piece)).map((other) =>
-        [other.id, `${the(other)} ${plural(other.name) ? 'are' : 'is'} not in yet, and could not get past this.`])),
+        [other.id, notYet(piece, other)])),
     })),
   };
   return { activity, notes };

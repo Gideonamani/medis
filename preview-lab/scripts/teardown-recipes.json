@@ -33,5 +33,71 @@
       { "name": "Breaker plate", "of": ["breaker_base_plate"] },
       { "name": "Oil seal", "of": ["M3062_oil_seal"] }
     ]
+  },
+  "plane-power-10-1051-alternator": {
+    "title": "Plane-Power 10-1051 alternator",
+    "short": "Alternator",
+    "summary": "A belt-driven alternator",
+    "side": {"azimuthDeg": 35, "elevationDeg": 24},
+    "fastened": [["Case nuts", "Drive end frame"]],
+    "pieces": [
+      { "name": "Pulley nut", "of": ["pulley_retaining_nut"] },
+      { "name": "Pulley", "of": ["single_v_belt_pulley"] },
+      { "name": "Rear vent cover", "of": ["rear_rectifier_vent_cover"] },
+      { "name": "Case nuts", "tile": "Case nuts ×2", "of": ["case_closing_nut_1", "case_closing_nut_2"] },
+      { "name": "Slip ring end frame", "of": ["rear_slip_ring_end_cast_frame"] },
+      { "name": "Rear bearing, fan and slip rings", "tile": "Bearing, fan, slip rings", "of": ["rear_bearing_proxy"] },
+      { "name": "Drive end frame", "of": ["front_drive_end_cast_frame"] },
+      { "name": "Stator", "of": ["laminated_stator_core"] }
+    ]
+  },
+  "electro-mz-6222-starter": {
+    "title": "Electro MZ-6222 starter",
+    "short": "Starter",
+    "summary": "A 12-volt geared starter",
+    "side": {"azimuthDeg": 35, "elevationDeg": 22},
+    "fastened": [["Mounting nuts", "Mounting bolts"]],
+    "pieces": [
+      { "name": "Mounting nuts", "tile": "Mounting nuts ×4", "of": ["MZ_6222_flange_nut_1"] },
+      { "name": "Mounting bolts", "tile": "Mounting bolts ×4", "of": ["MZ_6222_flange_bolt_1"] },
+      { "name": "Terminal nut", "of": ["MZ_6222_terminal_nut"] },
+      { "name": "Terminal post and insulator", "tile": "Terminal post", "of": ["MZ_6222_terminal_post", "MZ_6222_terminal_insulator"] },
+      { "name": "Through bolts", "tile": "Through bolts ×2", "of": ["MZ_6222_through_bolt_1"] },
+      { "name": "Brush cap", "of": ["MZ_6222_brush_cap"] },
+      { "name": "Brush plate", "of": ["MZ_6222_brush_plate"] },
+      { "name": "Motor case and magnets", "of": ["MZ_6222_motor_can"] },
+      { "name": "Armature", "of": ["MZ_6222_armature_shaft"] },
+      { "name": "Drive bearing", "of": ["MZ_6222_drive_bearing"] },
+      { "name": "Drive shaft", "of": ["MZ_6222_drive_shaft"] },
+      { "name": "Pinion and clutch", "of": ["MZ_6222_overrunning_clutch"] }
+    ]
+  },
+  "lycoming-lw15472-fuel-pump": {
+    "title": "Lycoming LW-15472 fuel pump",
+    "short": "Fuel pump",
+    "summary": "The engine-driven diaphragm pump",
+    "side": {"azimuthDeg": 20, "elevationDeg": 12},
+    "fastened": [["Clamp screws", "Lower body and valves"], ["Pivot pin clips", "Pivot pin"]],
+    "pieces": [
+      { "name": "Idler hub eccentric", "of": ["idler_hub_eccentric_stand_in"] },
+      { "name": "Plunger", "of": ["61544_plunger"] },
+      { "name": "Mounting screws", "tile": "Mounting screws ×2", "of": ["STD-1882_screw_1", "STD-33_washer_1", "STD-33_washer_2"] },
+      { "name": "Mounting gasket", "of": ["60096_gasket"] },
+      { "name": "Cover screws", "tile": "Cover screws ×6", "of": ["cover_screw_1", "cover_screw_lockwasher_1"] },
+      { "name": "Bottom cover and gasket", "of": ["bottom_cover", "cover_gasket"] },
+      { "name": "Clamp screws", "tile": "Clamp screws ×6", "of": ["clamp_screw_1", "clamp_screw_lockwasher_1"] },
+      { "name": "Lower body and valves", "of": ["lower_body", "inlet_valve_seat", "outlet_valve_seat", "inlet_valve_disc", "inlet_valve_spring_turn_1", "outlet_valve_disc", "outlet_valve_spring_turn_1"] },
+      { "name": "Diaphragm nut and lockwasher", "tile": "Diaphragm nut", "of": ["diaphragm_nut", "diaphragm_lockwasher"] },
+      { "name": "Lower protector plate", "of": ["diaphragm_lower_protector"] },
+      { "name": "Diaphragm", "of": ["diaphragm_centre"] },
+      { "name": "Upper plate", "of": ["diaphragm_upper_plate"] },
+      { "name": "Diaphragm spring and seat", "tile": "Diaphragm spring", "of": ["diaphragm_spring_turn_1", "spring_seat_washer"] },
+      { "name": "Pull rod and oil seal", "of": ["pull_rod"] },
+      { "name": "Pivot pin clips", "tile": "Pivot pin clips ×2", "of": ["pivot_pin_clip_1", "pivot_pin_clip_2"] },
+      { "name": "Pivot pin", "of": ["rocker_pivot_pin"] },
+      { "name": "Rocker arm", "of": ["rocker_arm"] },
+      { "name": "Return spring", "of": ["arm_return_spring_turn_1"] },
+      { "name": "Link", "of": ["link"] }
+    ]
   }
 }

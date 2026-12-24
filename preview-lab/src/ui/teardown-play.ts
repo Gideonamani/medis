@@ -80,6 +80,10 @@ export class TeardownPlay {
   private readonly activity: TeardownActivity;
   /** The size of the assembled thing, which the distances of a move go by. */
   private span = 1;
+  private whole = new THREE.Sphere();
+  private model: THREE.Object3D | null = null;
+  /** The size of what the view is made to fit. */
+  private reach = 1;
   private round: TeardownRound;
   private playing = false;
   /** A piece is on its way somewhere, so nothing else can be moved. */
@@ -152,6 +156,7 @@ export class TeardownPlay {
   /** Keeps what the activity names, in its starting position, and groups each piece's meshes. */
   private build({ gltf, transferBytes, decodedBytes, loadTimeMs }: LoadedModelBundle): void {
     const model = gltf.scene;
+    this.model = model;
     const { pieces, restClip, exposure } = this.activity;
     const sort = nodeSorter(this.activity);
     const cycle = restClip && gltf.animations.find((clip) => clip.name === restClip);
@@ -210,11 +215,14 @@ export class TeardownPlay {
     if (exposure) this.scene.renderer.toneMappingExposure = exposure;
     const whole = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
     this.span = whole.radius;
+    this.whole = whole;
     this.aim(whole);
     for (const piece of this.pieces.values()) {
       // One screw or nut shows better than a ring of dots.
       const single = /×/.test(piece.info.tile ?? '');
-      const meshes = piece.meshes.map(({ mesh }) => mesh);
+      const first = piece.info.nodes?.[0];
+      const meshes = piece.meshes.map(({ mesh }) => mesh)
+        .sort((a, b) => Number(b.name === first) - Number(a.name === first));
       piece.picture = this.scene.partPicture(single ? meshes.slice(0, 1) : meshes, new THREE.Vector3(1, 0.7, 1.1), 180);
     }
     this.home();
@@ -231,13 +239,14 @@ export class TeardownPlay {
       // `from` is only a direction here: far enough back for the whole thing to fit the narrower way.
       const camera = this.scene.controls.object as THREE.PerspectiveCamera;
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, this.pad.clientWidth / this.pad.clientHeight);
-      back = (this.span * SNUG) / Math.sin(Math.atan(half));
+      back = (this.reach * SNUG) / Math.sin(Math.atan(half));
     }
     this.scene.setCameraPose(from.clone().multiplyScalar(back).add(at), at, false);
   }
 
   /** Where the view starts: the activity's own, or the whole thing from a good side. */
-  private aim({ center }: THREE.Sphere): void {
+  private aim({ center, radius }: THREE.Sphere): void {
+    this.reach = radius;
     const { view, side } = this.activity;
     if (view) {
       this.eye = { at: new THREE.Vector3(...view.at), from: new THREE.Vector3(...view.from) };
@@ -246,7 +255,21 @@ export class TeardownPlay {
     const { azimuthDeg = 38, elevationDeg = 22 } = side ?? this.defaultView ?? {};
     const [az, el] = [azimuthDeg, elevationDeg].map(THREE.MathUtils.degToRad);
     const from = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
-    this.eye = { at: center, from };
+    this.eye = { at: center.clone(), from };
+  }
+
+  /** Reset view: what is left may be much smaller than what was there at the start. */
+  private reset(): void {
+    if (!this.activity.view && this.round.direction === 'off' && this.model) {
+      const box = new THREE.Box3();
+      this.model.traverseVisible((object) => {
+        if ((object as THREE.Mesh).isMesh) box.expandByObject(object);
+      });
+      const { center, radius } = box.getBoundingSphere(new THREE.Sphere());
+      this.eye.at.copy(center);
+      this.reach = radius;
+    }
+    this.home();
   }
 
   /** How far a piece is from its mount after part `t` of its way off. */
@@ -401,6 +424,7 @@ export class TeardownPlay {
   }
 
   private intro(): void {
+    this.aim(this.whole);
     this.playing = false;
     this.select(null);
     this.say('');
@@ -441,6 +465,7 @@ export class TeardownPlay {
   }
 
   private start(direction: TeardownDirection): void {
+    this.aim(this.whole);
     for (const timer of this.timers) clearTimeout(timer);
     this.timers.clear();
     this.round = new TeardownRound(this.activity, direction);
@@ -607,7 +632,7 @@ export class TeardownPlay {
       }
       const act = target.closest<HTMLElement>('[data-act]')?.dataset.act;
       if (act === 'hint') this.hint();
-      else if (act === 'view') this.home();
+      else if (act === 'view') this.reset();
       else if (act === 'restart' && this.playing && !this.busy) this.intro();
       else if (act === 'close') {
         if (!this.busy) this.select(null);

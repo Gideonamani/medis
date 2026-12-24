@@ -1,0 +1,419 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "lycoming-lw15472-fuel-pump",
+  "model": "lycoming-lw15472-fuel-pump",
+  "level": "practice",
+  "title": "Lycoming LW-15472 fuel pump",
+  "summary": "The engine-driven diaphragm pump",
+  "source": "Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.",
+  "done": {
+    "off": "Fuel pump apart",
+    "on": "Fuel pump together"
+  },
+  "side": {
+    "azimuthDeg": 20,
+    "elevationDeg": 12
+  },
+  "base": [
+    "upper_body"
+  ],
+  "pieces": [
+    {
+      "id": "idler-hub-eccentric",
+      "name": "Idler hub eccentric",
+      "nodes": [
+        "idler_hub_eccentric_stand_in"
+      ],
+      "path": [
+        [0, 0.22, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "plunger": "The plunger is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "plunger",
+      "name": "Plunger",
+      "nodes": [
+        "61544_plunger"
+      ],
+      "path": [
+        [0, 0.15, 0]
+      ],
+      "offAfter": {
+        "idler-hub-eccentric": "The idler hub eccentric is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "mounting-screws",
+      "name": "Mounting screws",
+      "tile": "Mounting screws ×2",
+      "nodes": [
+        "STD-1882_screw_1",
+        "STD-1882_screw_2",
+        "STD-33_washer_1",
+        "STD-33_washer_2"
+      ],
+      "path": [
+        [-0.14, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {}
+    },
+    {
+      "id": "mounting-gasket",
+      "name": "Mounting gasket",
+      "nodes": [
+        "60096_gasket"
+      ],
+      "path": [
+        [0.028, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {}
+    },
+    {
+      "id": "cover-screws",
+      "name": "Cover screws",
+      "tile": "Cover screws ×6",
+      "nodes": [
+        "cover_screw_1",
+        "cover_screw_2",
+        "cover_screw_3",
+        "cover_screw_4",
+        "cover_screw_5",
+        "cover_screw_6",
+        "cover_screw_lockwasher_1",
+        "cover_screw_lockwasher_2",
+        "cover_screw_lockwasher_3",
+        "cover_screw_lockwasher_4",
+        "cover_screw_lockwasher_5",
+        "cover_screw_lockwasher_6"
+      ],
+      "path": [
+        [0, -0.33, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are not in yet, and could not get past this.",
+        "lower-body-and-valves": "The lower body and valves are not in yet, and could not get past this.",
+        "diaphragm": "The diaphragm is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "bottom-cover-and-gasket",
+      "name": "Bottom cover and gasket",
+      "nodes": [
+        "bottom_cover",
+        "cover_gasket"
+      ],
+      "path": [
+        [0, -0.28, 0]
+      ],
+      "offAfter": {
+        "cover-screws": "The cover screws are in the way."
+      },
+      "onAfter": {
+        "lower-body-and-valves": "The lower body and valves are not in yet, and could not get past this.",
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are not in yet, and could not get past this.",
+        "lower-protector-plate": "The lower protector plate is not in yet, and could not get past this.",
+        "diaphragm": "The diaphragm is not in yet, and could not get past this.",
+        "upper-plate": "The upper plate is not in yet, and could not get past this.",
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "clamp-screws",
+      "name": "Clamp screws",
+      "tile": "Clamp screws ×6",
+      "nodes": [
+        "clamp_screw_1",
+        "clamp_screw_2",
+        "clamp_screw_3",
+        "clamp_screw_4",
+        "clamp_screw_5",
+        "clamp_screw_6",
+        "clamp_screw_lockwasher_1",
+        "clamp_screw_lockwasher_2",
+        "clamp_screw_lockwasher_3",
+        "clamp_screw_lockwasher_4",
+        "clamp_screw_lockwasher_5",
+        "clamp_screw_lockwasher_6"
+      ],
+      "path": [
+        [0, 0.06, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "lower-body-and-valves": "The lower body and valves are not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "lower-body-and-valves",
+      "name": "Lower body and valves",
+      "nodes": [
+        "lower_body",
+        "inlet_valve_seat",
+        "outlet_valve_cage",
+        "outlet_valve_seat",
+        "inlet_valve_cage",
+        "inlet_valve_disc",
+        "inlet_valve_spring_turn_1",
+        "inlet_valve_spring_turn_2",
+        "inlet_valve_spring_turn_3",
+        "outlet_valve_disc",
+        "outlet_valve_spring_turn_1",
+        "outlet_valve_spring_turn_2",
+        "outlet_valve_spring_turn_3"
+      ],
+      "path": [
+        [0, -0.19, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "cover-screws": "The cover screws are in the way.",
+        "clamp-screws": "The clamp screws still hold it."
+      },
+      "onAfter": {
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are not in yet, and could not get past this.",
+        "lower-protector-plate": "The lower protector plate is not in yet, and could not get past this.",
+        "diaphragm": "The diaphragm is not in yet, and could not get past this.",
+        "upper-plate": "The upper plate is not in yet, and could not get past this.",
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "diaphragm-nut-and-lockwasher",
+      "name": "Diaphragm nut and lockwasher",
+      "tile": "Diaphragm nut",
+      "nodes": [
+        "diaphragm_nut",
+        "diaphragm_lockwasher"
+      ],
+      "path": [
+        [0, -0.16, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "lower-body-and-valves": "The lower body and valves are in the way."
+      },
+      "onAfter": {
+        "lower-protector-plate": "The lower protector plate is not in yet, and could not get past this.",
+        "diaphragm": "The diaphragm is not in yet, and could not get past this.",
+        "upper-plate": "The upper plate is not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "lower-protector-plate",
+      "name": "Lower protector plate",
+      "nodes": [
+        "diaphragm_lower_protector"
+      ],
+      "path": [
+        [0, -0.138, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "lower-body-and-valves": "The lower body and valves are in the way.",
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are in the way."
+      },
+      "onAfter": {
+        "diaphragm": "The diaphragm is not in yet, and could not get past this.",
+        "upper-plate": "The upper plate is not in yet, and could not get past this.",
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "diaphragm",
+      "name": "Diaphragm",
+      "nodes": [
+        "diaphragm_centre",
+        "diaphragm_rim",
+        "diaphragm_flex_ring_1",
+        "diaphragm_flex_ring_2",
+        "diaphragm_flex_ring_3",
+        "diaphragm_flex_ring_4"
+      ],
+      "path": [
+        [0, -0.126, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "lower-body-and-valves": "The lower body and valves are in the way.",
+        "lower-protector-plate": "The lower protector plate is in the way.",
+        "cover-screws": "The cover screws are in the way.",
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are in the way."
+      },
+      "onAfter": {
+        "upper-plate": "The upper plate is not in yet, and could not get past this.",
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "upper-plate",
+      "name": "Upper plate",
+      "nodes": [
+        "diaphragm_upper_plate"
+      ],
+      "path": [
+        [0, -0.112, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "diaphragm": "The diaphragm is in the way.",
+        "lower-protector-plate": "The lower protector plate is in the way.",
+        "lower-body-and-valves": "The lower body and valves are in the way.",
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are in the way."
+      },
+      "onAfter": {
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are not in yet, and could not get past this.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "diaphragm-spring-and-seat",
+      "name": "Diaphragm spring and seat",
+      "tile": "Diaphragm spring",
+      "nodes": [
+        "diaphragm_spring_turn_1",
+        "diaphragm_spring_turn_2",
+        "diaphragm_spring_turn_3",
+        "diaphragm_spring_turn_4",
+        "spring_seat_washer"
+      ],
+      "path": [
+        [0, -0.09, 0]
+      ],
+      "offAfter": {
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "diaphragm": "The diaphragm is in the way.",
+        "upper-plate": "The upper plate is in the way.",
+        "lower-body-and-valves": "The lower body and valves are in the way.",
+        "lower-protector-plate": "The lower protector plate is in the way."
+      },
+      "onAfter": {
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "pivot-pin-clips",
+      "name": "Pivot pin clips",
+      "tile": "Pivot pin clips ×2",
+      "nodes": [
+        "pivot_pin_clip_1",
+        "pivot_pin_clip_2"
+      ],
+      "path": [
+        [0, 0, -0.07]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "pivot-pin": "The pivot pin is not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "pivot-pin",
+      "name": "Pivot pin",
+      "nodes": [
+        "rocker_pivot_pin"
+      ],
+      "path": [
+        [0, 0, -0.045]
+      ],
+      "offAfter": {
+        "pivot-pin-clips": "The pivot pin clips still hold it."
+      },
+      "onAfter": {
+        "rocker-arm": "The rocker arm is not in yet, and could not get past this.",
+        "return-spring": "The return spring is not in yet, and could not get past this.",
+        "link": "The link is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "rocker-arm",
+      "name": "Rocker arm",
+      "nodes": [
+        "rocker_arm"
+      ],
+      "path": [
+        [0.26, 0, 0]
+      ],
+      "offAfter": {
+        "pivot-pin": "The pivot pin is in the way."
+      },
+      "onAfter": {
+        "return-spring": "The return spring is not in yet, and could not get past this.",
+        "link": "The link is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "return-spring",
+      "name": "Return spring",
+      "nodes": [
+        "arm_return_spring_turn_1",
+        "arm_return_spring_turn_2",
+        "arm_return_spring_turn_3"
+      ],
+      "path": [
+        [0.2, 0, 0]
+      ],
+      "offAfter": {
+        "rocker-arm": "The rocker arm is in the way.",
+        "pivot-pin": "The pivot pin is in the way."
+      },
+      "onAfter": {
+        "link": "The link is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "pull-rod-and-oil-seal",
+      "name": "Pull rod and oil seal",
+      "nodes": [
+        "pull_rod",
+        "oil_seal",
+        "oil_seal_retainer",
+        "oil_seal_spring_turn_1",
+        "oil_seal_spring_turn_2"
+      ],
+      "path": [
+        [0, -0.06, 0]
+      ],
+      "offAfter": {
+        "lower-body-and-valves": "The lower body and valves are in the way.",
+        "lower-protector-plate": "The lower protector plate is in the way.",
+        "diaphragm": "The diaphragm is in the way.",
+        "upper-plate": "The upper plate is in the way.",
+        "diaphragm-spring-and-seat": "The diaphragm spring and seat are in the way.",
+        "bottom-cover-and-gasket": "The bottom cover and gasket are in the way.",
+        "diaphragm-nut-and-lockwasher": "The diaphragm nut and lockwasher are in the way."
+      },
+      "onAfter": {
+        "link": "The link is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "nodes": [
+        "link"
+      ],
+      "path": [
+        [0.15, 0, 0]
+      ],
+      "offAfter": {
+        "pivot-pin": "The pivot pin is in the way.",
+        "rocker-arm": "The rocker arm is in the way.",
+        "pull-rod-and-oil-seal": "The pull rod and oil seal are in the way.",
+        "return-spring": "The return spring is in the way."
+      },
+      "onAfter": {}
+    }
+  ]
+}
