@@ -21,7 +21,6 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
 
 from __future__ import annotations
 
-from importlib import import_module
 
 import build123d as bd
 from cad import model
@@ -130,8 +129,8 @@ def group_crankcase(include_crankcase_hardware: bool = False, engine_id: str = D
     if engine_id == D2J_ID:
         return _flat([crankcase.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
     v = variant(engine_id)
-    if (v.folder / "subassemblies" / "crankcase.py").is_file():
-        module = import_module(f"{v.package}.subassemblies.crankcase")
+    if v.has("subassemblies.crankcase"):
+        module = v.load("subassemblies.crankcase")
         return _flat([module.build_crankcase(include_hardware=include_crankcase_hardware)], "Crankcase")
     from engines.lycoming_o320_d2j.subassemblies.rear_casting import REAR_MOUNT
     from families.lycoming_parallel_valve import crankcase as family_case

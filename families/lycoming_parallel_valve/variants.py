@@ -19,6 +19,8 @@ Standard library only: the fast checks import it.
 from __future__ import annotations
 
 import json
+import os
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cached_property
 from importlib import import_module
@@ -26,6 +28,14 @@ from pathlib import Path
 from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Every module of an engine's folder that is imported by a computed name (`EngineVariant.load`). A static import scan
+# cannot see those imports, so CI's check selection (`ci_checks.check_closure`) and the geometry cache's key
+# (`geometry_cache`) read them from here, through `modules_loaded_for`. `load` refuses any other name.
+LOADED_BY_NAME = ("spec", "interfaces", "hardware_list", "subassemblies.crankcase", "assemblies.standalone_engine")
+
+# Set by `ci_checks.run_check`: the engines whose files the running check is known to depend on, comma separated.
+CHECK_ENGINES = "MEDIS_CHECK_ENGINES"
 
 
 @dataclass(frozen=True)
@@ -46,13 +56,32 @@ class EngineVariant:
     def folder(self) -> Path:
         return ROOT / "engines" / self.engine_id
 
+    def has(self, name: str) -> bool:
+        """Whether the engine's folder has the module `name` (one of `LOADED_BY_NAME`)."""
+        return self.folder.joinpath(*name.split(".")).with_suffix(".py").is_file()
+
+    def load(self, name: str) -> ModuleType:
+        """Import the engine's own module `name`, one of `LOADED_BY_NAME`: the only place it is done by a computed name."""
+        if name not in LOADED_BY_NAME:
+            raise ValueError(f"{name!r} is not in LOADED_BY_NAME, so CI and the geometry cache would not follow it")
+        known = os.environ.get(CHECK_ENGINES)
+        if known is not None and self.engine_id not in known.split(","):
+            raise RuntimeError(f"this check loads {self.engine_id}, but ci_checks.py does not list that engine for it, "
+                               "so a change to the engine would skip the check: add it to the check's `engines`")
+        return import_module(f"{self.package}.{name}")
+
+    @property
+    def loaded_modules(self) -> tuple[str, ...]:
+        """The full names of the engine's modules that `load` can import."""
+        return tuple(f"{self.package}.{name}" for name in LOADED_BY_NAME if self.has(name))
+
     @cached_property
     def spec_module(self) -> ModuleType:
-        return import_module(f"{self.package}.spec")
+        return self.load("spec")
 
     @cached_property
     def interfaces(self) -> ModuleType:
-        return import_module(f"{self.package}.interfaces")
+        return self.load("interfaces")
 
     @property
     def spec(self):
@@ -68,9 +97,7 @@ class EngineVariant:
     def hardware(self):
         """The small hardware read from the engine's own parts catalogue (`parts_list.HardwareList`), or None until its
         catalogue has been checked. An engine never takes another's."""
-        if not (self.folder / "hardware_list.py").is_file():
-            return None
-        return import_module(f"{self.package}.hardware_list").HARDWARE
+        return self.load("hardware_list").HARDWARE if self.has("hardware_list") else None
 
     def own_claims(self) -> dict:
         """The claims the engine adds to the family baseline or overrides there: what makes it this engine."""
@@ -89,17 +116,15 @@ class EngineVariant:
     def assembly_module(self) -> str:
         """The module whose `standalone_groups` builds the engine: its own, or the O-320-D2J's (which takes
         `engine_id`)."""
-        own = self.folder / "assemblies" / "standalone_engine.py"
-        return f"{self.package}.assemblies.standalone_engine" if own.is_file() else \
+        return f"{self.package}.assemblies.standalone_engine" if self.has("assemblies.standalone_engine") else \
             "engines.lycoming_o320_d2j.assemblies.standalone_engine"
 
     def standalone_groups(self, **kwargs) -> list[tuple[str, object, tuple]]:
         """(name, group function, its arguments) in assembly order, from `assembly_module` (the D2J's is told
         which engine to build)."""
-        module = import_module(self.assembly_module)
-        if self.assembly_module.startswith(f"{self.package}."):
-            return module.standalone_groups(**kwargs)
-        return module.standalone_groups(engine_id=self.engine_id, **kwargs)
+        if self.has("assemblies.standalone_engine"):
+            return self.load("assemblies.standalone_engine").standalone_groups(**kwargs)
+        return import_module(self.assembly_module).standalone_groups(engine_id=self.engine_id, **kwargs)
 
     def configuration_ids(self) -> list[str]:
         return sorted(p.stem for p in (self.folder / "configurations").glob("*.json"))
@@ -135,6 +160,13 @@ def variant(engine_id: str) -> EngineVariant:
         return VARIANTS[engine_id]
     except KeyError:
         raise KeyError(f"Unknown engine {engine_id!r}; the family has {sorted(VARIANTS)}") from None
+
+
+def modules_loaded_for(names: Iterable[object]) -> tuple[str, ...]:
+    """The engine modules that code given `names` (a check's or a builder's arguments) can load by name: those of the
+    engines among them, or of every engine when it names none, because it may then pick any."""
+    named = {n for n in names if isinstance(n, str) and n in VARIANTS} or VARIANTS.keys()
+    return tuple(module for engine_id in VARIANTS if engine_id in named for module in VARIANTS[engine_id].loaded_modules)
 
 
 def preview_engines() -> list[EngineVariant]:

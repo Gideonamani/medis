@@ -9,6 +9,8 @@ it instead, provided every input is byte-for-byte the same. The inputs are what 
 * every repository module the builder's file imports for them (top-level imports of a name they use, and imports
   inside their bodies), with the whole static import closure of each: every module those import, at any depth and
   from inside function bodies too, and the packages' ``__init__`` files;
+* the modules the engine registry imports by a computed name (`variants.LOADED_BY_NAME`), when the builder can reach
+  the registry: those of the engine its arguments name, or of every engine when they name none;
 * ``requirements.lock``, the Python version, this file, the entry's name and the build arguments.
 
 Python sources are the inputs: a builder that read a data file would need the file in its key, and none of the
@@ -28,6 +30,7 @@ import json
 import os
 import platform
 import shutil
+import sys
 import textwrap
 import time
 from pathlib import Path
@@ -37,6 +40,10 @@ import build123d as bd
 import OCP
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from families.lycoming_parallel_valve import variants  # noqa: E402
 FORMAT = 4  # 4: entries record each solid's finish and per-face paint (issue #329)
 # Builders return Solid, Part and Part subclasses (Cylinder, Box, ...). Each shape is stored as the first of these base
 # classes it is an instance of and restored as that class; the checks use only the methods these provide.
@@ -100,6 +107,11 @@ def _imported(node: ast.AST, package: str) -> list[str]:
             parent = package.split(".")[: len(package.split(".")) - node.level + 1] if package else []
             base = ".".join([*parent, base] if base else parent)
         return [base, *(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")]
+    if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
+        # importlib.import_module("accessories....") in the modules that stand in for one that moved
+        called = getattr(node.func, "attr", getattr(node.func, "id", None))
+        if called in ("import_module", "run_module") and isinstance(node.args[0].value, str):
+            return [node.args[0].value]
     return []
 
 
@@ -182,6 +194,16 @@ def _dependencies(build: Callable) -> tuple[dict[str, str], set[str]]:
 
     visit(build)
     files = _closure(modules) | whole
+    return own, files
+
+
+def _inputs(build: Callable, args: tuple) -> tuple[dict[str, str], set[str]]:
+    """`_dependencies`, with the engine modules this call can load by a computed name (module docstring)."""
+    own, files = _dependencies(build)
+    if _rel(Path(variants.__file__)) in files:
+        call = inspect.signature(build).bind(*args)
+        call.apply_defaults()
+        files = files | _closure(set(variants.modules_loaded_for(call.arguments.values())))
     return own, files
 
 
@@ -323,7 +345,7 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
     solids read back from the entry it just wrote, so a run sees the same BREP whether the cache hit or missed: a
     check that meshes the parts then meshes identical geometry on every run (`audit_mesh_cache.py`)."""
     entry = cache_dir() / name
-    own, files = _dependencies(build)
+    own, files = _inputs(build, args)
     if enabled() and (entry / "manifest.json").exists():
         try:
             manifest = json.loads((entry / "manifest.json").read_text(encoding="utf-8"))
@@ -363,7 +385,7 @@ def bake_group(cache: Path, name: str, build: Callable, *args, data_files=()) ->
     if not enabled() or os.environ.get("MEDIS_BREP_CACHE") == "0":
         return build(*args)
     start = time.monotonic()
-    own, files = _dependencies(build)
+    own, files = _inputs(build, args)
     files.update(data_files)
     sources = {rel: _sha(ROOT / rel) for rel in sorted(files)}
     key = json.dumps([_fixed_inputs(name, args), own, sources], sort_keys=True)
