@@ -1,4 +1,5 @@
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
+import { activityOfModel } from '../arcade/teardown-order.ts';
 import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
@@ -42,6 +43,7 @@ export function renderModelDetailView(
   });
   const repo = `https://github.com/${registry.repository}`;
   const id = encodeURIComponent(model.id);
+  const activity = activityOfModel(model.id);
   const downloads = (model.archives ?? [])
     .map(
       (a) => `
@@ -105,7 +107,10 @@ export function renderModelDetailView(
       </section>
     </main>
     <div class="action-bar">
-      <a class="button-primary" href="#/viewer/${id}">Open in 3D</a>
+      <div>
+        ${activity ? `<a class="button-outline" href="#/arcade/teardown/${encodeURIComponent(activity.id)}?from=model">${escapeHtml(activity.action ?? 'Take it apart')}</a>` : ''}
+        <a class="button-primary" href="#/viewer/${id}">Open in 3D</a>
+      </div>
     </div>
   `;
   container.querySelector('[data-share]')!.addEventListener('click', () => void share(model));

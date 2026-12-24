@@ -4,6 +4,7 @@
   "model": "lycoming-o320-d2j",
   "level": "manual",
   "title": "One cylinder",
+  "action": "Take a cylinder off",
   "summary": "Lycoming O-320-D2J",
   "intro": "The leads, intake pipe and oil drain tube are already off. Piston 1 is at top centre with both valves closed.",
   "source": "Order from the Lycoming overhaul manual 60294-7-13, section 6. For learning the order only: use the current manual for real work.",

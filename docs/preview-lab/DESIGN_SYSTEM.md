@@ -42,7 +42,7 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 
 | Design component | In code | Notes |
 |---|---|---|
-| Button (Primary, Secondary, Ghost) | `.button-primary` (styles.css), `.button-outline` (arcade.css), `.text-button` (styles.css) | Primary is 52 px high. In a card the button fills the card's inner width. |
+| Button (Primary, Secondary, Ghost) | `.button-primary` (styles.css), `.button-outline` (arcade.css), `.text-button` (styles.css) | Primary is 52 px high. In a card the button fills the card's inner width. The model page's bottom bar (`.action-bar`) holds Open in 3D and, beside it in outline, Take it apart when the model has a Teardown order activity. |
 | Icon button | `.icon-link` (styles.css) | 44 × 44. |
 | Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). |
 | Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look. |

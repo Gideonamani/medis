@@ -50,7 +50,7 @@ type ParsedRoute =
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
-  | { view: 'arcade'; game?: import('./arcade/arcade-game.ts').ArcadeMode; activity?: string; quiz?: string }
+  | { view: 'arcade'; game?: import('./arcade/arcade-game.ts').ArcadeMode; activity?: string; fromModel?: boolean; quiz?: string }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -82,6 +82,7 @@ function parseHashRoute(): ParsedRoute {
         ? segments[1]
         : undefined,
       activity: segments[2] ? decodeURIComponent(segments[2]) : undefined,
+      fromModel: params.get('from') === 'model',
     };
   }
   if (segments[0] === 'model' && segments[1]) {
@@ -201,15 +202,19 @@ function renderRoute(): void {
   window.scrollTo(0, 0);
   const mainHost = document.createElement('div');
 
-  if (route.view === 'arcade' && route.game && (route.game !== 'teardown' || findActivity(route.activity))) {
+  const activity = route.view === 'arcade' && route.game === 'teardown' ? findActivity(route.activity) : undefined;
+  if (route.view === 'arcade' && route.game && (route.game !== 'teardown' || activity)) {
     appRoot.appendChild(mainHost);
     activeArcade = new ArcadePlay({
       host: mainHost,
       registry,
       mode: route.game,
       activity: route.activity,
+      fromModel: route.fromModel,
       header: wideHeader('arcade'),
-      onExit: () => navigateTo(route.activity ? '#/arcade/teardown' : '#/arcade'),
+      onExit: () => navigateTo(
+        !activity ? '#/arcade' : route.fromModel ? `#/model/${encodeURIComponent(activity.model)}` : '#/arcade/teardown'
+      ),
     });
     void activeArcade.mount();
     return;
