@@ -13,6 +13,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_d2j` | 8 | 1 | 7 | 7 | 1 |
 | `lycoming_o320_e2d` | 2 | 1 | 3 | 2 | 1 |
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
+| `lycoming_o320_h2ad` | 0 | 0 | 0 | 2 | 0 |
 
 ## Parts-list hardware
 
@@ -94,6 +95,19 @@ Unresolved: `tappet_guide_elevation`
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
+
+### `lycoming_o320_h2ad` (40 claims, 50% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 17 | 42% |
+| derived | 3 | 8% |
+| measured | 0 | 0% |
+| reconstructed | 19 | 48% |
+| illustrative | 0 | 0% |
+| unresolved | 1 | 2% |
+
+Unresolved: `crankcase_deck_half_width`
 
 ## Component library
 

@@ -15,10 +15,15 @@ from families.lycoming_parallel_valve.baseline_spec import BASELINE  # noqa: E40
 from families.lycoming_parallel_valve.variants import VARIANTS, variant  # noqa: E402
 
 
+# Engines whose case, crankshaft and valve gear are not this family's, so its builders are never handed them.
+OTHER_FAMILIES = {"lycoming_o320_h2ad"}  # 76 series, issue #450
+
+
 class EngineVariantsTest(unittest.TestCase):
     def test_every_engine_folder_with_a_spec_is_registered(self) -> None:
         folders = {p.parent.name for p in (ROOT / "engines").glob("*/spec.py")}
-        self.assertEqual(folders, set(VARIANTS), "add new engines to VARIANTS; remove retired ones")
+        self.assertFalse(OTHER_FAMILIES & set(VARIANTS), "an engine is in this family or in another, not both")
+        self.assertEqual(folders, set(VARIANTS) | OTHER_FAMILIES, "add new engines to VARIANTS; remove retired ones")
 
     def test_each_variant_resolves_its_spec_interfaces_and_configurations(self) -> None:
         for engine_id, v in VARIANTS.items():

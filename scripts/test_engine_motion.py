@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from core.engine_interface import CylinderStation  # noqa: E402
-from core.gear_train import Gear, GearTrain  # noqa: E402
 from core.part_motion import PartMotion, on_cylinder, stated_motion, with_motion  # noqa: E402
 from core.part_roles import carry_role  # noqa: E402
 
@@ -52,11 +51,12 @@ class EngineMotion(unittest.TestCase):
 
     def test_the_gears_between_give_the_camshaft_its_direction(self):
         """The O-320-H2AD's layout: the oil and vacuum pump gear sits between crank and camshaft, and the magneto runs
-        off the crank gear. Teeth and speeds: Lycoming 60294-9 Fig. 2-2; the shaft centres here are placeholders."""
+        off the crank gear."""
+        from engines.lycoming_o320_h2ad.interfaces import GEAR_TRAIN
+
         def layout(cam_teeth=42):
-            return replace(self.EM.PARALLEL_VALVE, belts={}, gears=GearTrain(crank_sign=1, gears=(
-                Gear("crank", (), (0.0, 0.0), 21, None), Gear("pump", (), (0.0, 80.0), 16, "crank"),
-                Gear("cam", (), (0.0, 190.0), cam_teeth, "pump"), Gear("magneto", (), (-60.0, 0.0), 21, "crank"))))
+            gears = tuple(replace(g, teeth=cam_teeth) if g.key == "cam" else g for g in GEAR_TRAIN.gears)
+            return replace(self.EM.PARALLEL_VALVE, belts={}, gears=replace(GEAR_TRAIN, gears=gears))
 
         run = layout()
         self.assertAlmostEqual(run.cam_speed, 0.5)  # with the crank
