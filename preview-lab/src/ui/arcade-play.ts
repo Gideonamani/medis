@@ -54,6 +54,8 @@ export interface ArcadePlayOptions {
   mode: ArcadeMode;
   /** In Teardown order: which activity. */
   activity?: string;
+  /** In Teardown order: opened from the model's page, so Back returns there. */
+  fromModel?: boolean;
   /** The app header, shown on wide screens. */
   header: HTMLElement;
   onExit: () => void;
@@ -126,10 +128,13 @@ export class ArcadePlay {
   async mount(): Promise<void> {
     const title = ARCADE_GAMES.find((game) => game.mode === this.options.mode)!.title;
     const teardown = this.options.mode === 'teardown';
+    const [back, backLabel] = !teardown ? ['#/arcade', 'Back to Arcade']
+      : this.options.fromModel ? [`#/model/${encodeURIComponent(this.activity.model)}`, 'Back to the model']
+        : ['#/arcade/teardown', 'Back to the list'];
     this.options.host.innerHTML = `
       <div class="quiz">
         <header class="page-header quiz-head">
-          <a class="icon-link" href="${teardown ? '#/arcade/teardown' : '#/arcade'}" aria-label="${teardown ? 'Back to the list' : 'Back to Arcade'}">${icons.arrowLeft(24)}</a>
+          <a class="icon-link" href="${back}" aria-label="${backLabel}">${icons.arrowLeft(24)}</a>
           <span class="page-header-title">${title}</span>
           ${pageHeaderActions()}
         </header>

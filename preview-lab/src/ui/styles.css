@@ -1034,9 +1034,18 @@ textarea {
   background: var(--surface-base);
 }
 
-.action-bar .button-primary {
+.action-bar > div {
+  display: flex;
+  gap: 8px;
   max-width: 680px;
   margin: 0 auto;
+}
+
+.action-bar :is(.button-primary, .button-outline) {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 52px;
+  padding-inline: 12px;
 }
 
 /* --- Manuals --- */

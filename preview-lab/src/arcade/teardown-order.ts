@@ -47,6 +47,8 @@ export interface TeardownActivity {
   model: string;
   level: 'manual' | 'practice';
   title: string;
+  /** The button on the model's page, when it is not the whole model that comes apart. */
+  action?: string;
   summary: string;
   /** What is already done when it starts. */
   intro?: string;
@@ -74,6 +76,11 @@ export const TEARDOWN_LEVELS: Readonly<Record<TeardownActivity['level'], string>
 
 export function findActivity(id: string | undefined): TeardownActivity | undefined {
   return TEARDOWN_ACTIVITIES.find((activity) => activity.id === id);
+}
+
+/** The activity a model's page offers, if it has one. */
+export function activityOfModel(modelId: string): TeardownActivity | undefined {
+  return TEARDOWN_ACTIVITIES.find((activity) => activity.model === modelId);
 }
 
 /** Says which piece a node belongs to, `base` for what stays put, or null for what is not in the game. */

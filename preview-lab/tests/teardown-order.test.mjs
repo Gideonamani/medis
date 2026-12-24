@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { EMPTY_STATS, recordRound } from '../src/arcade/arcade-game.ts';
 import { loadStats, saveStats } from '../src/arcade/arcade-store.ts';
 import {
-  findActivity, maxPoints, nodeSorter, TEARDOWN_ACTIVITIES, teardownBestKey, TeardownRound,
+  activityOfModel, findActivity, maxPoints, nodeSorter, TEARDOWN_ACTIVITIES, teardownBestKey, TeardownRound,
 } from '../src/arcade/teardown-order.ts';
 
 const cylinder = findActivity('o320-cylinder');
@@ -148,4 +148,12 @@ test('node names go to one piece, and hardware goes with what it holds', () => {
   assert.equal(pieceOfNode('Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1'), 'tubes');
   assert.equal(pieceOfNode('Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1'), 'cylinder');
   assert.equal(pieceOfNode('Hw_case-large_cylinder_stud__50-15_cylinder_stud_1'), 'base');
+});
+
+test('a model page offers its own activity, and no model has two', () => {
+  assert.equal(activityOfModel('plane-power-10-1051-alternator').action, undefined);
+  assert.equal(activityOfModel('lycoming-o320-d2j').action, 'Take a cylinder off');
+  assert.equal(activityOfModel('airborne-211cc'), undefined);
+  const models = TEARDOWN_ACTIVITIES.map(({ model }) => model);
+  assert.equal(new Set(models).size, models.length);
 });
