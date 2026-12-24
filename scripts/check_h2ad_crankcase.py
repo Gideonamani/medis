@@ -14,12 +14,9 @@ source places.
 from __future__ import annotations
 
 import argparse
-import concurrent.futures
 import itertools
 import json
 import math
-import multiprocessing
-import os
 import sys
 from pathlib import Path
 
@@ -98,14 +95,13 @@ def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
 
 
 def check_moving(fails: list[str]) -> dict:
-    case()
-    train._groups(0.0)
-    # Two processes: each needs about 2 GB. An executor, unlike a Pool, fails when a process is killed.
-    with concurrent.futures.ProcessPoolExecutor(min(os.cpu_count() or 1, 2), multiprocessing.get_context("fork")) as pool:
-        results = list(pool.map(_pose, train.POSES))
-    for found, _ in results:
+    """One angle after another: building the case starts the CAD kernel's threads, and a process forked after that hangs."""
+    out = {}
+    for deg in train.POSES:
+        found, out[f"{deg:g}"] = _pose(deg)
         fails += found
-    return {f"{deg:g}": nearest for deg, (_, nearest) in zip(train.POSES, results, strict=True)}
+        print(f"  {deg:g} deg: {len(found)} overlap(s)", flush=True)
+    return out
 
 
 PARTS = {"solids": check_solids, "fixed": check_fixed, "moving": check_moving}
