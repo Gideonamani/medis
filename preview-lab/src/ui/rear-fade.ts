@@ -138,5 +138,6 @@ export class RearFade {
     this.outline?.removeFromParent();
     this.outline?.geometry.dispose();
     (this.outline?.material as THREE.Material | undefined)?.dispose();
+    this.scene.setSeeThrough(false);
   }
 }

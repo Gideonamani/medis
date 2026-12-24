@@ -5,6 +5,7 @@ import { MissingRound, identify, missingParts, snapParts } from '../src/arcade/m
 import { recordRound, EMPTY_STATS } from '../src/arcade/arcade-game.ts';
 import { MISSING_CHOICES, missingOptions, setMissingOptions } from '../src/arcade/arcade-store.ts';
 import { mateOffset, MissingPlay } from '../src/ui/missing-play.ts';
+import { RearFade } from '../src/ui/rear-fade.ts';
 
 test('each curated name resolves uniquely, with bounded tolerance and explicit aliases', () => {
   assert.ok(missingParts.length >= 10);
@@ -238,4 +239,37 @@ test('a miss names the other magneto when that is where it was put', t => {
   drop(10);
   assert.match(said.at(-1)[1], /^Not there/);
   assert.deepEqual([round.misses, felt], [2, [false, false]]);
+});
+
+test('closing the firewall fade from behind leaves the scene as it was', t => {
+  const mocks = {
+    requestAnimationFrame: cb => { cb(); return 0; },
+    cancelAnimationFrame: () => {},
+    window: { matchMedia: () => ({ matches: true }) },
+    document: { documentElement: {} },
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  };
+  for (const [name, value] of Object.entries(mocks)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
+    t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+  }
+  const wall = new Mesh(new BoxGeometry());
+  wall.name = 'Firewall__test';
+  const solid = wall.material;
+  const camera = new PerspectiveCamera();
+  let move = null;
+  let seeThrough = false;
+  const root = new Group();
+  const fade = new RearFade({
+    scene: root,
+    controls: { object: camera, addEventListener: (_, fn) => { move = fn; }, removeEventListener: () => { move = null; } },
+    setSeeThrough: on => { seeThrough = on; },
+    requestRender: () => {},
+  }, { parts: new Map([['wall', { meshes: [wall] }]]) }, 1);
+  camera.position.x = -5;
+  move();
+  assert.deepEqual([seeThrough, fade.clear, wall.material === solid, root.children.length], [true, true, false, 1]);
+  fade.dispose();
+  assert.deepEqual([seeThrough, wall.material === solid, root.children.length, move], [false, true, 0, null]);
 });
