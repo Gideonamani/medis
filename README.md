@@ -84,6 +84,7 @@ Explore all published models directly in your browser on phone or desktop—no i
 ### Longer term
 
 - **Engine family expansion** ([#101](https://github.com/Gideonamani/medis/issues/101)) — additional O-320 variants and Lycoming IO-520 built on the same port-anchored methodology.
+- **Frontier probes** ([`docs/frontier.md`](docs/frontier.md)) — tasks AI cannot do here yet, retested monthly to choose what to build next.
 - **Per-PR visual checkpoint gallery** ([#12](https://github.com/Gideonamani/medis/issues/12)) — fixed-camera before/after renders recording the full engineering history of every model.
 
 ---
