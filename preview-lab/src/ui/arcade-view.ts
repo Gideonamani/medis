@@ -7,6 +7,7 @@ import {
   type ArcadeMode,
 } from '../arcade/arcade-game.ts';
 import { loadStats, setTimedRounds, timedRounds } from '../arcade/arcade-store.ts';
+import { QUICK_ROUND } from '../arcade/quick-fire.ts';
 import { maxPoints, teardownBestKey, TEARDOWN_ACTIVITIES, TEARDOWN_LEVELS } from '../arcade/teardown-order.ts';
 import { QUIZ_BANKS } from '../quiz/quiz-banks.ts';
 import { quizBestKey } from '../quiz/quiz-game.ts';
@@ -39,6 +40,11 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
   {
     mode: 'missing-recall', title: 'Missing Parts · Hard',
     short: 'Type the names', long: 'Type the names of the missing parts. Three mistakes end the round.',
+  },
+  {
+    mode: 'quick', title: 'Quick Fire',
+    short: 'Read a clue, tap the part, beat the clock',
+    long: 'Ten quick clues about names, functions, materials and types. Explode the engine to reach the parts inside.',
   },
   {
     mode: 'teardown', title: 'Teardown order',
@@ -123,6 +129,7 @@ export function renderArcadeView(container: HTMLElement): void {
                   <small class="wide-text">${game.long}</small>
                 </span>
                 ${game.mode.startsWith('missing-') ? bestMarkup(stats.best[game.mode] ?? '–', game.mode === 'missing-snap' ? 5 : 10) : ''}
+                ${game.mode === 'quick' ? bestMarkup(stats.best.quick ?? '–', QUICK_ROUND) : ''}
                 <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">${cueMarkup('Play')}</span>
                 ${icons.chevron(18)}
               </a>

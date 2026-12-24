@@ -1,6 +1,6 @@
 /** The rules of the Arcade games, with no page or 3D code so they can be tested on their own. */
 
-export type ArcadeMode = 'find' | 'job' | 'internals' | 'teardown' | import('./missing-parts.ts').MissingMode;
+export type ArcadeMode = 'find' | 'job' | 'internals' | 'teardown' | 'quick' | import('./missing-parts.ts').MissingMode;
 
 export const ROUND_LENGTH = 10;
 export const QUESTION_SECONDS = 30;
