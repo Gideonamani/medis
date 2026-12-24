@@ -341,7 +341,8 @@ def main() -> int:
         from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
 
         def _build_full_engine():
-            return {"engine": _flatten_labeled(standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=30.0))}
+            return {"engine": _flatten_labeled(standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=30.0,
+                                                                  include_vacuum_drive=False))}
 
         full_eng = cached_parts("o320_d2j_standalone_rest30_v1", _build_full_engine)["engine"]
         checks["part2_vs_full_o320_d2j"] = interferences(product(part2_all, full_eng))

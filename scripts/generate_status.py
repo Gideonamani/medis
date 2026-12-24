@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from components.registry import Library  # noqa: E402
+from families.lycoming_parallel_valve.variants import VARIANTS  # noqa: E402
 
 OUT = ROOT / "docs" / "STATUS.md"
 BUDGET = ROOT / "releases" / "web-budget.json"
@@ -195,6 +196,23 @@ def gaps_section(lib: Library, over: list[tuple[str, str, int]], budget: dict, i
     return "## Gaps this page can see\n\n" + "\n".join(f"- {i}" for i in items)
 
 
+def hardware_section() -> str:
+    rows = []
+    for v in VARIANTS.values():
+        parts = v.hardware
+        if parts is None:
+            rows.append([f"`{v.engine_id}`", v.parts_catalogue, "not checked", 0, 0, "-"])
+            continue
+        missing = [f"{r.unplaced} x {r.part_number} (Fig. {r.figure}-{r.item})" for r in parts.rows if r.unplaced]
+        rows.append([f"`{v.engine_id}`", v.parts_catalogue, "checked", len(parts.rows),
+                     sum(r.qty - r.unplaced for r in parts.rows), ", ".join(missing) or "-"])
+    return ("## Parts-list hardware\n\n"
+            "Fasteners, washers, gaskets and other small parts, each from the engine's own parts catalogue "
+            "(`hardware_list.py`). An engine whose catalogue has not been checked gets none of them, and never "
+            "another engine's.\n\n"
+            + table(["Engine", "Its parts catalogue", "Catalogue", "Rows", "Parts fitted", "Not located, so not modelled"], rows))
+
+
 def build() -> str:
     lib = Library(ROOT)
     budget = json.loads(BUDGET.read_text(encoding="utf-8"))
@@ -205,7 +223,7 @@ def build() -> str:
               "CI fails when it is stale. Change the sources (registry, `spec.py`, manifests) and regenerate.\n\n"
               f"Web budget for published models: {budget['transfer_mib_max']} MiB transfer (gzip), "
               f"{budget['decoded_mib_max']} MiB decoded (`releases/web-budget.json`).")
-    sections = [header, engines_section(), evidence_section(), library_section(lib), completeness, drive, gaps_section(lib, over, budget, incomplete)]
+    sections = [header, engines_section(), hardware_section(), evidence_section(), library_section(lib), completeness, drive, gaps_section(lib, over, budget, incomplete)]
     return "\n\n".join(sections) + "\n"
 
 

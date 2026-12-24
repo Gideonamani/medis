@@ -41,7 +41,8 @@ export function figureCoverage(figure: IpcFigureV1): {
   total: number;
 } {
   const total = figure.items.length;
-  const modeled = figure.items.filter((item) => item.modeled).length;
+  // A row with occurrences nobody could place is not completely modeled.
+  const modeled = figure.items.filter((item) => item.modeled && !item.unlocatedQty).length;
   const state = modeled === 0 ? 'none' : modeled === total ? 'full' : 'partial';
   return { state, modeled, total };
 }

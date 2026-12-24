@@ -358,11 +358,23 @@ export function validateIpcFigures(options = {}) {
 
           // "AR" skips the quantity comparison, but still describes modeled parts.
           const occ = item.modeledOccurrences === undefined ? item.glbNodeIds.length : item.modeledOccurrences;
-          if (!Number.isInteger(occ) || occ < 1) {
+          // Occurrences outside the representative station count once, not per station; unlocated ones are
+          // catalogued but have no known position, and the row's notes must say so.
+          const offStation = item.offStationOccurrences ?? 0;
+          const unlocated = item.unlocatedQty ?? 0;
+          for (const [field, value] of [['offStationOccurrences', offStation], ['unlocatedQty', unlocated]]) {
+            if (!Number.isInteger(value) || value < 0) errors.push(`${ipfx}: ${field} must be a non-negative integer`);
+          }
+          if ((offStation || unlocated) && !item.notes) {
+            errors.push(`${ipfx}: offStationOccurrences and unlocatedQty need notes explaining them`);
+          }
+          const total = occ * stationScale + offStation + unlocated;
+          if (!Number.isInteger(occ) || occ < (offStation ? 0 : 1)) {
             errors.push(`${ipfx}: modeledOccurrences must be a positive integer`);
-          } else if (validScale && typeof item.qtyPerAssy === 'number' && occ * stationScale !== item.qtyPerAssy) {
+          } else if (validScale && typeof item.qtyPerAssy === 'number' && total !== item.qtyPerAssy) {
             errors.push(
-              `${ipfx}: qtyPerAssy reconciliation failed: modeledOccurrences (${occ}) * stationScale (${stationScale}) = ${occ * stationScale}, expected qtyPerAssy=${item.qtyPerAssy}`
+              `${ipfx}: qtyPerAssy reconciliation failed: modeledOccurrences (${occ}) * stationScale (${stationScale})`
+              + ` + off station (${offStation}) + unlocated (${unlocated}) = ${total}, expected qtyPerAssy=${item.qtyPerAssy}`
             );
           }
         } else {

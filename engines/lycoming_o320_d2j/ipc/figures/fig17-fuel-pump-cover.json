@@ -6,8 +6,8 @@
   "ataSection": "72-60",
   "viewType": "individual",
   "title": "Figure 17 — Fuel Pump Cover and Attaching Parts",
-  "subtitle": "ATA 72-60 (pp. 32–33) · 1/5 Modeled (Pad Cover Plate)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 17 (Fuel Pump Cover and Attaching Parts, pp. 32–33). Models the 03D23350 fuel pump pad cover plate on the lower-left accessory housing pad; gasket (60096) and 2 mounting bolts/washers are catalog-only.",
+  "subtitle": "ATA 72-60 (pp. 32–33) · 5/5 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 17 (Fuel Pump Cover and Attaching Parts, pp. 32–33). The fuel pump pad cover, its gasket, bolts and washers.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 17 (pp. 32–33).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -49,7 +49,14 @@
   },
   "defaultExplode": 0.85,
   "visibleParts": [
-    "AccHousing__03D23350_Fuel_pump_pad_cover"
+    "AccHousing__03D23350_Fuel_pump_pad_cover",
+    "Hw_acc_housing__60096_fuel_gasket_1",
+    "Hw_acc_housing__STD-678_fuel_lockwasher_1",
+    "Hw_acc_housing__STD-678_fuel_lockwasher_2",
+    "Hw_acc_housing__STD-33_fuel_washer_1",
+    "Hw_acc_housing__STD-33_fuel_washer_2",
+    "Hw_acc_housing__LW-38-0.75_fuel_bolt_1",
+    "Hw_acc_housing__LW-38-0.75_fuel_bolt_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -59,6 +66,41 @@
       -0.045,
       0,
       -0.02
+    ],
+    "Hw_acc_housing__60096_fuel_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-678_fuel_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-678_fuel_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-33_fuel_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-33_fuel_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__LW-38-0.75_fuel_bolt_1": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__LW-38-0.75_fuel_bolt_2": [
+      -0.11,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -70,10 +112,13 @@
       "nomenclature": "GASKET, Fuel pump",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__60096_fuel_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig17-2",
@@ -99,10 +144,14 @@
       "nomenclature": "WASHER, 3/8 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-678_fuel_lockwasher_1",
+        "Hw_acc_housing__STD-678_fuel_lockwasher_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig17-4",
@@ -112,10 +161,14 @@
       "nomenclature": "WASHER, 3/8 plain",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-33_fuel_washer_1",
+        "Hw_acc_housing__STD-33_fuel_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig17-5",
@@ -125,10 +178,14 @@
       "nomenclature": "BOLT, 3/8-16 x 3/4 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__LW-38-0.75_fuel_bolt_1",
+        "Hw_acc_housing__LW-38-0.75_fuel_bolt_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

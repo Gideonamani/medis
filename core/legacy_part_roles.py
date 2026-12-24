@@ -60,6 +60,23 @@ _RULES: list[tuple[str, str, str]] = [
     (r"ducting__0555309", "baffles", "rear_left"),
     (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "service_lines", "breather"),
     (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
+    # --- the D2J's parts-list hardware (subassemblies/ipc_hardware.py): Hw_<group>__<part number>_...
+    (r"hw_case_l__lw-13792_", "crankshaft", ""),  # the split seal is wrapped round the crankshaft: the halves leave it
+    (r"hw_case_(left|right|l|r)__", "crankcase_half", "@side"),
+    (r"hw_cyl_[lr]__.*cyl(\d)", "cylinder", r"\1"),
+    # the intercylinder baffles, their retainers and hooks come off with the cylinders of their bank
+    (r"hw_cyl_r__", "cylinder", "1"),
+    (r"hw_cyl_l__", "cylinder", "2"),
+    (r"hw_acc_housing__.*_filter_(washer|lockwasher|nut|bolt)_", "oil_filter", ""),  # over the adapter flange
+    (r"hw_(acc_housing|vac)__", "accessory_housing", ""),
+    (r"hw_sump__", "sump", ""),
+    (r"hw_mags__", "magneto", "@side"),
+    (r"hw_starter__", "starter", ""),
+    (r"hw_alternator__", "generator", ""),
+    (r"hw_carburetor__", "fuel_metering", ""),
+    (r"hw_intake_[lr]__.*cyl(\d)", "intake_pipes", r"\1"),
+    (r"hw_drain_[lr]__std-684_", "sump", ""),  # the nipple is screwed into the sump: the hose slides off it
+    (r"hw_drain_[lr]__.*cyl(\d)", "drain_tubes", r"\1"),
     # --- engine
     (r"(crankshaft_|prop_bushing_|crank-timing-drive)", "crankshaft", ""),
     # names of the 2026 teaching exports (scripts/bake_web_motion.py)
@@ -120,7 +137,7 @@ _COMPILED = [(re.compile(p), role, unit) for p, role, unit in _RULES]
 
 # engine subassembly prefixes that CAD labels carry and the published engine files drop
 _ENGINE_PREFIX = re.compile(
-    r"(sump|starter|oilfiller|accessories|plumbing(?=__(induction_runner|fuel_(hose|nozzle|injector|line)_|harness_|ignition_|"
+    r"(?<!hw_)(sump|starter|oilfiller|accessories|plumbing(?=__(induction_runner|fuel_(hose|nozzle|injector|line)_|harness_|ignition_|"
     r"oil_drainback)))__")
 
 

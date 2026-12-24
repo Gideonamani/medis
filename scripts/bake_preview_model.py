@@ -250,7 +250,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     from scripts.bake_c172p_installation_story import _engine_parts_cached
 
     raw = out / f"{name}.raw.glb"
-    parts = share_parts(_engine_parts_cached(engine_cache))
+    parts = share_parts(_engine_parts_cached(engine_cache, include_vacuum_drive=True))
     compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)

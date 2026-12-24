@@ -330,6 +330,9 @@ def _build_muffler_and_shroud() -> list[bd.Solid]:
     ]
 
 
+FLANGE_THICKNESS = 5.0  # riser port flange, mm
+
+
 @memo
 def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
     """Build all 4 P696-12 Fig. 70 exhaust risers, port flanges, 1555014-2 slip clamps & 0554006-1 shroud."""
@@ -351,7 +354,7 @@ def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
         plate -= bd.Circle(0.5 * (r_od - 2.0 * r_wall))
         plate -= bd.Pos(X=holes[0]) * bd.Circle(3.3)
         plate -= bd.Pos(X=-holes[1]) * bd.Circle(3.3)
-        flange = single_solid(bd.extrude(mate * plate, amount=5.0), f"77611_Exhaust_Flange_Cyl{n}")
+        flange = single_solid(bd.extrude(mate * plate, amount=FLANGE_THICKNESS), f"77611_Exhaust_Flange_Cyl{n}")
         parts.append(styled(flange, f"77611_Exhaust_Flange_Cyl{n}", FLANGE_STEEL))
 
         # Analytical Line+Arc riser sweep

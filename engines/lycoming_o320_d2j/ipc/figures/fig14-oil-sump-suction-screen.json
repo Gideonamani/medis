@@ -6,8 +6,8 @@
   "ataSection": "72-50",
   "viewType": "individual",
   "title": "Figure 14 — Oil Sump Assembly and Oil Suction Screen",
-  "subtitle": "ATA 72-50 (pp. 26–27) · LW-10828 Sump & Suction Screen (Full Engine)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 14 (Oil Sump Assembly and Oil Suction Screen, pp. 26–27). Lists all 15 printed catalog rows individually (8 modeled, 7 catalog-only perimeter fasteners & recessed plug) for exact missing-part audit.",
+  "subtitle": "ATA 72-50 (pp. 26–27) · 15/15 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 14 (Oil Sump Assembly and Oil Suction Screen, pp. 26–27). The oil sump, suction screen and their studs, bolts, washers, nuts and plug.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-50 Fig. 14 (pp. 26–27).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -33,9 +33,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.9, 0.34, 0.64],
-    "target": [-0.43, -0.22, 0.0],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.9,
+      0.34,
+      0.64
+    ],
+    "target": [
+      -0.43,
+      -0.22,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 1.3,
     "notes": "Matches PC-O-320-D2J Fig. 14 orthographic rear-starboard isometric orientation: gasket lifts upward (+Y), suction screen extracts lower-left (-X), intake connections extend laterally (±Z)."
   },
@@ -55,28 +67,574 @@
     "STD-551_Drain_-1",
     "70484_Oil_suction_screen_envelope",
     "STD-111_Suction_screen_gasket",
-    "LW-12545_Suction_screen_plug"
+    "LW-12545_Suction_screen_plug",
+    "Hw_sump__61400_stud_1",
+    "Hw_sump__61400_stud_2",
+    "Hw_sump__61400_stud_3",
+    "Hw_sump__61400_stud_4",
+    "Hw_sump__STD-91_plug_1",
+    "Hw_sump__STD-8_washer_1",
+    "Hw_sump__STD-8_washer_2",
+    "Hw_sump__STD-8_washer_3",
+    "Hw_sump__STD-8_washer_4",
+    "Hw_case_l__STD-8_sump_washer_1",
+    "Hw_sump__STD-8_washer_5",
+    "Hw_case_r__STD-8_sump_washer_1",
+    "Hw_sump__STD-8_washer_6",
+    "Hw_case_l__STD-8_sump_washer_2",
+    "Hw_sump__STD-8_washer_7",
+    "Hw_case_r__STD-8_sump_washer_2",
+    "Hw_sump__STD-8_washer_8",
+    "Hw_case_l__STD-8_sump_washer_3",
+    "Hw_sump__STD-8_washer_9",
+    "Hw_case_r__STD-8_sump_washer_3",
+    "Hw_sump__STD-8_washer_10",
+    "Hw_case_l__STD-8_sump_washer_4",
+    "Hw_sump__STD-8_washer_11",
+    "Hw_case_r__STD-8_sump_washer_4",
+    "Hw_sump__STD-8_washer_12",
+    "Hw_sump__STD-8_washer_13",
+    "Hw_sump__STD-8_washer_14",
+    "Hw_sump__STD-8_washer_15",
+    "Hw_sump__STD-8_washer_16",
+    "Hw_sump__STD-8_washer_17",
+    "Hw_sump__STD-8_washer_18",
+    "Hw_sump__STD-8_washer_19",
+    "Hw_sump__STD-8_washer_20",
+    "Hw_sump__STD-160_lockwasher_1",
+    "Hw_sump__STD-160_lockwasher_2",
+    "Hw_sump__STD-160_lockwasher_3",
+    "Hw_sump__STD-160_lockwasher_4",
+    "Hw_sump__STD-160_lockwasher_5",
+    "Hw_sump__STD-160_lockwasher_6",
+    "Hw_sump__STD-160_lockwasher_7",
+    "Hw_sump__STD-160_lockwasher_8",
+    "Hw_sump__STD-160_lockwasher_9",
+    "Hw_sump__STD-160_lockwasher_10",
+    "Hw_sump__STD-160_lockwasher_11",
+    "Hw_sump__STD-160_lockwasher_12",
+    "Hw_sump__STD-160_lockwasher_13",
+    "Hw_sump__STD-160_lockwasher_14",
+    "Hw_sump__STD-160_lockwasher_15",
+    "Hw_sump__STD-160_lockwasher_16",
+    "Hw_sump__STD-160_lockwasher_17",
+    "Hw_sump__STD-160_lockwasher_18",
+    "Hw_sump__STD-160_lockwasher_19",
+    "Hw_sump__STD-160_lockwasher_20",
+    "Hw_sump__LW-25-0.94_bolt_1",
+    "Hw_sump__LW-25-0.94_bolt_2",
+    "Hw_sump__LW-25-0.94_bolt_3",
+    "Hw_sump__LW-25-0.94_bolt_4",
+    "Hw_sump__LW-25-0.94_bolt_5",
+    "Hw_sump__LW-25-0.94_bolt_6",
+    "Hw_sump__LW-25-0.94_bolt_7",
+    "Hw_sump__LW-25-0.94_bolt_8",
+    "Hw_sump__LW-25-0.94_bolt_9",
+    "Hw_sump__LW-25-0.94_bolt_10",
+    "Hw_sump__LW-25-0.94_bolt_11",
+    "Hw_sump__LW-25-0.94_bolt_12",
+    "Hw_sump__LW-25-0.94_bolt_13",
+    "Hw_sump__LW-25-0.94_bolt_14",
+    "Hw_sump__LW-25-1.13_bolt_1",
+    "Hw_sump__LW-25-1.13_bolt_2",
+    "Hw_case_l__STD-1411_sump_nut_1",
+    "Hw_case_r__STD-1411_sump_nut_1",
+    "Hw_case_l__STD-1411_sump_nut_2",
+    "Hw_case_r__STD-1411_sump_nut_2",
+    "Hw_case_l__STD-1411_sump_nut_3",
+    "Hw_case_r__STD-1411_sump_nut_3",
+    "Hw_case_l__STD-1411_sump_nut_4",
+    "Hw_case_r__STD-1411_sump_nut_4",
+    "Hw_sump__STD-1411_nut_1",
+    "Hw_sump__STD-1411_nut_2",
+    "Hw_sump__STD-1411_nut_3",
+    "Hw_sump__STD-1411_nut_4"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
     "Crankcase_Right_Half_72082"
   ],
   "explodeOffsets": {
-    "LW-10828_Oil_sump_casting": [0, 0, 0],
-    "LW-13353_Oil_sump_gasket": [0, 0.11, 0],
-    "78914_forward_starboard": [0, 0, 0.065],
-    "78914_rear_starboard": [0, 0, 0.065],
-    "78914_forward_port": [0, 0, -0.065],
-    "78914_rear_port": [0, 0, -0.065],
-    "31C-15_Carb_stud_1": [0, -0.055, 0],
-    "31C-15_Carb_stud_2": [0, -0.055, 0],
-    "31C-15_Carb_stud_3": [0, -0.055, 0],
-    "31C-15_Carb_stud_4": [0, -0.055, 0],
-    "STD-551_Drain_+1": [0, -0.065, 0],
-    "STD-551_Drain_-1": [0, -0.065, 0],
-    "70484_Oil_suction_screen_envelope": [-0.085, 0, 0],
-    "STD-111_Suction_screen_gasket": [-0.135, 0, 0],
-    "LW-12545_Suction_screen_plug": [-0.175, 0, 0]
+    "LW-10828_Oil_sump_casting": [
+      0,
+      0,
+      0
+    ],
+    "LW-13353_Oil_sump_gasket": [
+      0,
+      0.11,
+      0
+    ],
+    "78914_forward_starboard": [
+      0,
+      0,
+      0.065
+    ],
+    "78914_rear_starboard": [
+      0,
+      0,
+      0.065
+    ],
+    "78914_forward_port": [
+      0,
+      0,
+      -0.065
+    ],
+    "78914_rear_port": [
+      0,
+      0,
+      -0.065
+    ],
+    "31C-15_Carb_stud_1": [
+      0,
+      -0.055,
+      0
+    ],
+    "31C-15_Carb_stud_2": [
+      0,
+      -0.055,
+      0
+    ],
+    "31C-15_Carb_stud_3": [
+      0,
+      -0.055,
+      0
+    ],
+    "31C-15_Carb_stud_4": [
+      0,
+      -0.055,
+      0
+    ],
+    "STD-551_Drain_+1": [
+      0,
+      -0.065,
+      0
+    ],
+    "STD-551_Drain_-1": [
+      0,
+      -0.065,
+      0
+    ],
+    "70484_Oil_suction_screen_envelope": [
+      -0.085,
+      0,
+      0
+    ],
+    "STD-111_Suction_screen_gasket": [
+      -0.135,
+      0,
+      0
+    ],
+    "LW-12545_Suction_screen_plug": [
+      -0.175,
+      0,
+      0
+    ],
+    "Hw_sump__61400_stud_1": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_sump__61400_stud_2": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_sump__61400_stud_3": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_sump__61400_stud_4": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_sump__STD-91_plug_1": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_sump__STD-8_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_3": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_4": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_l__STD-8_sump_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_5": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_r__STD-8_sump_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_6": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_l__STD-8_sump_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_7": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_r__STD-8_sump_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_8": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_l__STD-8_sump_washer_3": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_9": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_r__STD-8_sump_washer_3": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_10": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_l__STD-8_sump_washer_4": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_11": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_case_r__STD-8_sump_washer_4": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_12": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_13": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_14": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_15": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_16": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_17": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_18": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_19": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-8_washer_20": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_3": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_4": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_5": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_6": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_7": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_8": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_9": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_10": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_11": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_12": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_13": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_14": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_15": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_16": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_17": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_18": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_19": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__STD-160_lockwasher_20": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_1": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_2": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_3": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_4": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_5": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_6": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_7": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_8": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_9": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_10": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_11": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_12": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_13": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-0.94_bolt_14": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-1.13_bolt_1": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_sump__LW-25-1.13_bolt_2": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_case_l__STD-1411_sump_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_r__STD-1411_sump_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_l__STD-1411_sump_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_r__STD-1411_sump_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_l__STD-1411_sump_nut_3": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_r__STD-1411_sump_nut_3": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_l__STD-1411_sump_nut_4": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_case_r__STD-1411_sump_nut_4": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_sump__STD-1411_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_sump__STD-1411_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_sump__STD-1411_nut_3": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_sump__STD-1411_nut_4": [
+      0.0,
+      -0.085,
+      0.0
+    ]
   },
   "items": [
     {
@@ -87,7 +645,9 @@
       "nomenclature": "GASKET, Oil sump",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["LW-13353_Oil_sump_gasket"],
+      "glbNodeIds": [
+        "LW-13353_Oil_sump_gasket"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -100,7 +660,9 @@
       "nomenclature": "SUMP ASSEMBLY, Oil",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["LW-10828_Oil_sump_casting"],
+      "glbNodeIds": [
+        "LW-10828_Oil_sump_casting"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -132,11 +694,16 @@
       "nomenclature": "STUD, 1/4-20 x 1-3/16 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter mounting studs."
+      "glbNodeIds": [
+        "Hw_sump__61400_stud_1",
+        "Hw_sump__61400_stud_2",
+        "Hw_sump__61400_stud_3",
+        "Hw_sump__61400_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-5",
@@ -164,11 +731,13 @@
       "nomenclature": "PLUG, 1/2-14 NPT, allen head",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only recessed NPT plug."
+      "glbNodeIds": [
+        "Hw_sump__STD-91_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: on the sump side wall."
     },
     {
       "id": "fig14-7",
@@ -194,11 +763,40 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 28,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter attaching washer."
+      "glbNodeIds": [
+        "Hw_sump__STD-8_washer_1",
+        "Hw_sump__STD-8_washer_2",
+        "Hw_sump__STD-8_washer_3",
+        "Hw_sump__STD-8_washer_4",
+        "Hw_case_l__STD-8_sump_washer_1",
+        "Hw_sump__STD-8_washer_5",
+        "Hw_case_r__STD-8_sump_washer_1",
+        "Hw_sump__STD-8_washer_6",
+        "Hw_case_l__STD-8_sump_washer_2",
+        "Hw_sump__STD-8_washer_7",
+        "Hw_case_r__STD-8_sump_washer_2",
+        "Hw_sump__STD-8_washer_8",
+        "Hw_case_l__STD-8_sump_washer_3",
+        "Hw_sump__STD-8_washer_9",
+        "Hw_case_r__STD-8_sump_washer_3",
+        "Hw_sump__STD-8_washer_10",
+        "Hw_case_l__STD-8_sump_washer_4",
+        "Hw_sump__STD-8_washer_11",
+        "Hw_case_r__STD-8_sump_washer_4",
+        "Hw_sump__STD-8_washer_12",
+        "Hw_sump__STD-8_washer_13",
+        "Hw_sump__STD-8_washer_14",
+        "Hw_sump__STD-8_washer_15",
+        "Hw_sump__STD-8_washer_16",
+        "Hw_sump__STD-8_washer_17",
+        "Hw_sump__STD-8_washer_18",
+        "Hw_sump__STD-8_washer_19",
+        "Hw_sump__STD-8_washer_20"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-9",
@@ -208,11 +806,32 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 20,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter lockwasher."
+      "glbNodeIds": [
+        "Hw_sump__STD-160_lockwasher_1",
+        "Hw_sump__STD-160_lockwasher_2",
+        "Hw_sump__STD-160_lockwasher_3",
+        "Hw_sump__STD-160_lockwasher_4",
+        "Hw_sump__STD-160_lockwasher_5",
+        "Hw_sump__STD-160_lockwasher_6",
+        "Hw_sump__STD-160_lockwasher_7",
+        "Hw_sump__STD-160_lockwasher_8",
+        "Hw_sump__STD-160_lockwasher_9",
+        "Hw_sump__STD-160_lockwasher_10",
+        "Hw_sump__STD-160_lockwasher_11",
+        "Hw_sump__STD-160_lockwasher_12",
+        "Hw_sump__STD-160_lockwasher_13",
+        "Hw_sump__STD-160_lockwasher_14",
+        "Hw_sump__STD-160_lockwasher_15",
+        "Hw_sump__STD-160_lockwasher_16",
+        "Hw_sump__STD-160_lockwasher_17",
+        "Hw_sump__STD-160_lockwasher_18",
+        "Hw_sump__STD-160_lockwasher_19",
+        "Hw_sump__STD-160_lockwasher_20"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-10",
@@ -222,11 +841,26 @@
       "nomenclature": "BOLT, 1/4-20 x 15/16 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 14,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter bolt."
+      "glbNodeIds": [
+        "Hw_sump__LW-25-0.94_bolt_1",
+        "Hw_sump__LW-25-0.94_bolt_2",
+        "Hw_sump__LW-25-0.94_bolt_3",
+        "Hw_sump__LW-25-0.94_bolt_4",
+        "Hw_sump__LW-25-0.94_bolt_5",
+        "Hw_sump__LW-25-0.94_bolt_6",
+        "Hw_sump__LW-25-0.94_bolt_7",
+        "Hw_sump__LW-25-0.94_bolt_8",
+        "Hw_sump__LW-25-0.94_bolt_9",
+        "Hw_sump__LW-25-0.94_bolt_10",
+        "Hw_sump__LW-25-0.94_bolt_11",
+        "Hw_sump__LW-25-0.94_bolt_12",
+        "Hw_sump__LW-25-0.94_bolt_13",
+        "Hw_sump__LW-25-0.94_bolt_14"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-11",
@@ -236,11 +870,14 @@
       "nomenclature": "BOLT, 1/4-20 x 1-1/8 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter bolt."
+      "glbNodeIds": [
+        "Hw_sump__LW-25-1.13_bolt_1",
+        "Hw_sump__LW-25-1.13_bolt_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-12",
@@ -250,11 +887,24 @@
       "nomenclature": "NUT, 1/4-20 plain",
       "indent": 0,
       "qtyPerAssy": 12,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only sump perimeter nut."
+      "glbNodeIds": [
+        "Hw_case_l__STD-1411_sump_nut_1",
+        "Hw_case_r__STD-1411_sump_nut_1",
+        "Hw_case_l__STD-1411_sump_nut_2",
+        "Hw_case_r__STD-1411_sump_nut_2",
+        "Hw_case_l__STD-1411_sump_nut_3",
+        "Hw_case_r__STD-1411_sump_nut_3",
+        "Hw_case_l__STD-1411_sump_nut_4",
+        "Hw_case_r__STD-1411_sump_nut_4",
+        "Hw_sump__STD-1411_nut_1",
+        "Hw_sump__STD-1411_nut_2",
+        "Hw_sump__STD-1411_nut_3",
+        "Hw_sump__STD-1411_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig14-13",
@@ -264,7 +914,9 @@
       "nomenclature": "SCREEN, Oil suction screen",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["70484_Oil_suction_screen_envelope"],
+      "glbNodeIds": [
+        "70484_Oil_suction_screen_envelope"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -278,7 +930,9 @@
       "nomenclature": "GASKET, Annular, 1.00 I.D.",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["STD-111_Suction_screen_gasket"],
+      "glbNodeIds": [
+        "STD-111_Suction_screen_gasket"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -292,7 +946,9 @@
       "nomenclature": "PLUG, 5/8 hex. head x 1.00-20 thread",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["LW-12545_Suction_screen_plug"],
+      "glbNodeIds": [
+        "LW-12545_Suction_screen_plug"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"

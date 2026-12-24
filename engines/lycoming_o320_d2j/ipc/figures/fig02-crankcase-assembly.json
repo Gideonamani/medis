@@ -6,8 +6,8 @@
   "ataSection": "72-20",
   "viewType": "individual",
   "title": "Figure 2 — Crankcase Assembly",
-  "subtitle": "ATA 72-20 (pp. 2–3) · 1/15 Modeled (Redesigned LW-18402-2 Halves)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 2 (Crankcase Assembly, pp. 2–3). Models the redesigned LW-18402-2 left and right wide-deck crankcase halves (split laterally to inspect main bearing webs & tappet bores); studs, dowels, heli-coils, and NPT plugs are listed catalog-only.",
+  "subtitle": "ATA 72-20 (pp. 2–3) · 15/15 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 2 (Crankcase Assembly, pp. 2–3). The LW-18402-2 crankcase halves with the studs, dowels, heli-coil inserts and pipe plugs of the parts list. Three of the nineteen 3/8 studs are not placed, because the drawing does not show where they go.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 2 (pp. 2–3).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -50,7 +50,57 @@
   "defaultExplode": 0.85,
   "visibleParts": [
     "Crankcase_Left_Half_72081",
-    "Crankcase_Right_Half_72082"
+    "Crankcase_Right_Half_72082",
+    "Hw_case_l__75154_through_stud_1",
+    "Hw_case_l__75154_through_stud_2",
+    "Hw_case_l__50-15_cylinder_stud_1",
+    "Hw_case_l__50-15_cylinder_stud_2",
+    "Hw_case_l__50-15_cylinder_stud_3",
+    "Hw_case_l__50-15_cylinder_stud_4",
+    "Hw_case_r__50-15_cylinder_stud_1",
+    "Hw_case_r__50-15_cylinder_stud_2",
+    "Hw_case_r__50-15_cylinder_stud_3",
+    "Hw_case_r__50-15_cylinder_stud_4",
+    "Hw_case_l__38-13_cylinder_stud_1",
+    "Hw_case_l__38-13_cylinder_stud_2",
+    "Hw_case_l__38-13_cylinder_stud_3",
+    "Hw_case_l__38-13_cylinder_stud_4",
+    "Hw_case_l__38-13_cylinder_stud_5",
+    "Hw_case_l__38-13_cylinder_stud_6",
+    "Hw_case_l__38-13_cylinder_stud_7",
+    "Hw_case_l__38-13_cylinder_stud_8",
+    "Hw_case_r__38-13_cylinder_stud_1",
+    "Hw_case_r__38-13_cylinder_stud_2",
+    "Hw_case_r__38-13_cylinder_stud_3",
+    "Hw_case_r__38-13_cylinder_stud_4",
+    "Hw_case_r__38-13_cylinder_stud_5",
+    "Hw_case_r__38-13_cylinder_stud_6",
+    "Hw_case_r__38-13_cylinder_stud_7",
+    "Hw_case_r__38-13_cylinder_stud_8",
+    "Hw_case_l__38D-17_stud_1",
+    "Hw_case_l__31C-12_starter_stud_1",
+    "Hw_case_l__31C-12_starter_stud_2",
+    "Hw_case_l__31C-13_starter_stud_1",
+    "Hw_case_l__STD-557_hollow_dowel_1",
+    "Hw_case_l__STD-557_hollow_dowel_2",
+    "Hw_case_l__STD-514_dowel_1",
+    "Hw_case_r__STD-514_dowel_1",
+    "Hw_case_l__STD-1623_helicoil_1",
+    "Hw_case_l__STD-1623_helicoil_2",
+    "Hw_case_l__LW-13793_idler_stud_1",
+    "Hw_case_l__69796_bearing_dowel_1",
+    "Hw_case_l__69796_bearing_dowel_2",
+    "Hw_case_r__38-22_stud_1",
+    "Hw_case_l__1102_plug_1",
+    "Hw_case_l__1102_plug_2",
+    "Hw_case_r__1102_plug_1",
+    "Hw_case_r__1102_plug_2",
+    "Hw_case_r__1102_plug_3",
+    "Hw_case_l__STD-1339_plug_1",
+    "Hw_case_l__STD-1339_plug_2",
+    "Hw_case_l__STD-1339_plug_3",
+    "Hw_case_r__STD-1339_plug_1",
+    "Hw_case_r__STD-1339_plug_2"
   ],
   "contextParts": [
     "crankshaft_forging_75008",
@@ -66,6 +116,256 @@
       0,
       0,
       0.14
+    ],
+    "Hw_case_l__75154_through_stud_1": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__75154_through_stud_2": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__50-15_cylinder_stud_1": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__50-15_cylinder_stud_2": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__50-15_cylinder_stud_3": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__50-15_cylinder_stud_4": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_r__50-15_cylinder_stud_1": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__50-15_cylinder_stud_2": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__50-15_cylinder_stud_3": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__50-15_cylinder_stud_4": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_1": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_2": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_3": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_4": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_5": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_6": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_7": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__38-13_cylinder_stud_8": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_1": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_2": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_3": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_4": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_5": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_6": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_7": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_r__38-13_cylinder_stud_8": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_l__38D-17_stud_1": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case_l__31C-12_starter_stud_1": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_case_l__31C-12_starter_stud_2": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_case_l__31C-13_starter_stud_1": [
+      0.0,
+      -0.05,
+      0.0
+    ],
+    "Hw_case_l__STD-557_hollow_dowel_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-557_hollow_dowel_2": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-514_dowel_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__STD-514_dowel_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-1623_helicoil_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-1623_helicoil_2": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__LW-13793_idler_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__69796_bearing_dowel_1": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_case_l__69796_bearing_dowel_2": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_case_r__38-22_stud_1": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case_l__1102_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__1102_plug_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__1102_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__1102_plug_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__1102_plug_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-1339_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-1339_plug_2": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_l__STD-1339_plug_3": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__STD-1339_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__STD-1339_plug_2": [
+      0.07,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -97,10 +397,14 @@
       "nomenclature": "STUD, 1/2-13 x 10-1/32 long",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__75154_through_stud_1",
+        "Hw_case_l__75154_through_stud_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-3",
@@ -110,10 +414,20 @@
       "nomenclature": "STUD, 1/2-13 x 1-7/8 long",
       "indent": 1,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__50-15_cylinder_stud_1",
+        "Hw_case_l__50-15_cylinder_stud_2",
+        "Hw_case_l__50-15_cylinder_stud_3",
+        "Hw_case_l__50-15_cylinder_stud_4",
+        "Hw_case_r__50-15_cylinder_stud_1",
+        "Hw_case_r__50-15_cylinder_stud_2",
+        "Hw_case_r__50-15_cylinder_stud_3",
+        "Hw_case_r__50-15_cylinder_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-4",
@@ -123,10 +437,29 @@
       "nomenclature": "STUD, 3/8-16 x 1-5/8 long",
       "indent": 1,
       "qtyPerAssy": 19,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__38-13_cylinder_stud_1",
+        "Hw_case_l__38-13_cylinder_stud_2",
+        "Hw_case_l__38-13_cylinder_stud_3",
+        "Hw_case_l__38-13_cylinder_stud_4",
+        "Hw_case_l__38-13_cylinder_stud_5",
+        "Hw_case_l__38-13_cylinder_stud_6",
+        "Hw_case_l__38-13_cylinder_stud_7",
+        "Hw_case_l__38-13_cylinder_stud_8",
+        "Hw_case_r__38-13_cylinder_stud_1",
+        "Hw_case_r__38-13_cylinder_stud_2",
+        "Hw_case_r__38-13_cylinder_stud_3",
+        "Hw_case_r__38-13_cylinder_stud_4",
+        "Hw_case_r__38-13_cylinder_stud_5",
+        "Hw_case_r__38-13_cylinder_stud_6",
+        "Hw_case_r__38-13_cylinder_stud_7",
+        "Hw_case_r__38-13_cylinder_stud_8"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "unlocatedQty": 3,
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. 16 of 19 are the cylinder deck studs; the positions of the other 3 are not shown by the drawing and are not modelled."
     },
     {
       "id": "fig2-5",
@@ -136,10 +469,13 @@
       "nomenclature": "STUD, 3/8-16 x 2-1/8 long, drilled",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__38D-17_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-6",
@@ -149,10 +485,14 @@
       "nomenclature": "STUD, 5/16-18 x 1-1/2 long",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__31C-12_starter_stud_1",
+        "Hw_case_l__31C-12_starter_stud_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-7",
@@ -162,10 +502,13 @@
       "nomenclature": "STUD, 5/16-18 x 1-5/8 long",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__31C-13_starter_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-8",
@@ -175,10 +518,14 @@
       "nomenclature": "DOWEL, 1/2 diameter x 11/16 long, hollow",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__STD-557_hollow_dowel_1",
+        "Hw_case_l__STD-557_hollow_dowel_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: at the two front main clamp bolts."
     },
     {
       "id": "fig2-9",
@@ -188,10 +535,14 @@
       "nomenclature": "DOWEL, 5/16 diameter x 1/2 long",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__STD-514_dowel_1",
+        "Hw_case_r__STD-514_dowel_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-10",
@@ -201,10 +552,14 @@
       "nomenclature": "INSERT, 1/4-20 Heli-coil x 3/8 long",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__STD-1623_helicoil_1",
+        "Hw_case_l__STD-1623_helicoil_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: in the two tapped nose-slope bolt holes."
     },
     {
       "id": "fig2-11",
@@ -214,10 +569,13 @@
       "nomenclature": "STUD, 5/16-18 x 15/16 long, drilled",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__LW-13793_idler_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-12",
@@ -227,10 +585,14 @@
       "nomenclature": "DOWEL, Crankshaft bearing",
       "indent": 1,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__69796_bearing_dowel_1",
+        "Hw_case_l__69796_bearing_dowel_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-13",
@@ -240,10 +602,13 @@
       "nomenclature": "STUD, 3/8-16 x 2-3/4 long",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_r__38-22_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-14",
@@ -253,10 +618,17 @@
       "nomenclature": "PLUG, 1/8-27 NPT, allen head",
       "indent": 0,
       "qtyPerAssy": 5,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__1102_plug_1",
+        "Hw_case_l__1102_plug_2",
+        "Hw_case_r__1102_plug_1",
+        "Hw_case_r__1102_plug_2",
+        "Hw_case_r__1102_plug_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig2-15",
@@ -266,10 +638,17 @@
       "nomenclature": "PLUG, 1/16-27 NPT, allen head",
       "indent": 0,
       "qtyPerAssy": 5,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_l__STD-1339_plug_1",
+        "Hw_case_l__STD-1339_plug_2",
+        "Hw_case_l__STD-1339_plug_3",
+        "Hw_case_r__STD-1339_plug_1",
+        "Hw_case_r__STD-1339_plug_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: five spots on the front face."
     }
   ]
 }

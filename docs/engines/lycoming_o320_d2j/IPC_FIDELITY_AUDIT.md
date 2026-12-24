@@ -100,3 +100,7 @@ python preview-lab/scripts/score_ipc.py ../audit65/reference.pdf ../audit65/repl
 ```
 
 The viewer reopens the staged model offline. The capture uses each print direction, orthographic projection, no callouts, a wider zoom to prevent clipping, and explosion factors 0 and 1. Figure 6 has no active nodes and gets a single outlined context capture. The 22 sheets use PDF pages 14, 16, …, 56 with a figure-number check. Review the new sheets manually before revising the shape grades. Keep all source pages, rendered images and binary assets outside Git.
+
+## Since this audit
+
+23 December 2026: the rows without geometry were modelled, so the coverage counts and scores above are out of date (245 of 249 rows now map to CAD nodes). Shape fidelity was not re-scored. See [the IPC guide, section 9](../../preview-lab/INTERACTIVE_3D_IPC.md).

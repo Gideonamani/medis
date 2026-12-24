@@ -6,8 +6,8 @@
   "ataSection": "80-10",
   "viewType": "individual",
   "title": "Figure 22 — Starter Motor and Attaching Parts",
-  "subtitle": "ATA 80-10 (pp. 42–43) · 1/5 Modeled (9 GLB Solids)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 22 (Starter Motor and Attaching Parts, pp. 42–43). Models the 9-solid starter assembly (C172P Electro MZ-6222 geometry; D2J IPC Sky-Tec 149NL variant comparison tracked in #65) engaging the starter ring gear.",
+  "subtitle": "ATA 80-10 (pp. 42–43) · 4/5 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 22 (Starter Motor and Attaching Parts, pp. 42–43). The starter motor with its washers, nuts and bolt. The washers for Kelly starters are not fitted to the MZ-6222 shown and are not modelled.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 80-10 Fig. 22 (pp. 42–43).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -57,7 +57,15 @@
     "MZ_6222_brush_cap",
     "MZ_6222_terminal_insulator",
     "MZ_6222_terminal_post",
-    "MZ_6222_terminal_nut"
+    "MZ_6222_terminal_nut",
+    "Hw_starter__STD-475_lockwasher_1",
+    "Hw_starter__STD-475_lockwasher_2",
+    "Hw_starter__STD-475_lockwasher_3",
+    "Hw_starter__STD-475_lockwasher_4",
+    "Hw_starter__LW-31-0.94_bolt_1",
+    "Hw_starter__STD-1410_nut_1",
+    "Hw_starter__STD-1410_nut_2",
+    "Hw_starter__STD-1410_nut_3"
   ],
   "contextParts": [
     "StarterRing__74414_support_Type2_prop_flange",
@@ -109,6 +117,46 @@
       -0.085,
       -0.055,
       -0.055
+    ],
+    "Hw_starter__STD-475_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter__STD-475_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter__STD-475_lockwasher_3": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter__STD-475_lockwasher_4": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter__LW-31-0.94_bolt_1": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_starter__STD-1410_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_starter__STD-1410_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_starter__STD-1410_nut_3": [
+      0.0,
+      -0.085,
+      0.0
     ]
   },
   "items": [
@@ -161,10 +209,16 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_starter__STD-475_lockwasher_1",
+        "Hw_starter__STD-475_lockwasher_2",
+        "Hw_starter__STD-475_lockwasher_3",
+        "Hw_starter__STD-475_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig22-4",
@@ -174,10 +228,13 @@
       "nomenclature": "BOLT, 5/16-18 x 15/16 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_starter__LW-31-0.94_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig22-5",
@@ -187,10 +244,15 @@
       "nomenclature": "NUT, 5/16-18 plain",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_starter__STD-1410_nut_1",
+        "Hw_starter__STD-1410_nut_2",
+        "Hw_starter__STD-1410_nut_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

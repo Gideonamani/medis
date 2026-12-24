@@ -6,8 +6,8 @@
   "ataSection": "24-20",
   "viewType": "individual",
   "title": "Figure 1 — Alternator Mounting and Attaching Parts",
-  "subtitle": "ATA 24-20 (p. 1) · Front-Right Alternator Mount",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 1 (Alternator Mounting and Attaching Parts, p. 1). Shows the forward bracket, aft brace, adjusting link, and hinge bolt modeled in the O-320-D2J GLB (C172P-derived bracket geometry; P/N alignment tracked in #65) with the 28V alternator, drive belt, and starter ring available as ghosted context.",
+  "subtitle": "ATA 24-20 (p. 1) · 10/10 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 1 (Alternator Mounting and Attaching Parts, p. p. 1). The forward bracket, aft brace, adjusting link and bolts (C172P-derived bracket geometry; part-number alignment tracked in #65), with the lockplate, washers and support strut.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 24-20 Fig. 1 (p. 1).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -56,7 +56,11 @@
     "C172P_alternator_aft_pad_bolt_1",
     "C172P_alternator_adjusting_link",
     "C172P_alternator_adjusting_slot_bolt",
-    "C172P_alternator_adjusting_boss_bolt"
+    "C172P_alternator_adjusting_boss_bolt",
+    "Hw_alternator__73383_lockplate_1",
+    "Hw_alternator__STD-475_lockwasher_1",
+    "Hw_alternator__STD-35_washer_1",
+    "Hw_alternator__76908_support_strut_1"
   ],
   "contextParts": [
     "C172P_28V_alternator_drive_end_casting",
@@ -120,6 +124,26 @@
       -0.015,
       0.085,
       0.085
+    ],
+    "Hw_alternator__73383_lockplate_1": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_alternator__STD-475_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_alternator__STD-35_washer_1": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_alternator__76908_support_strut_1": [
+      0.08,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -167,10 +191,13 @@
       "nomenclature": "LOCKPLATE, 5/16 bolt x 1.00",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_alternator__73383_lockplate_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig1-4",
@@ -180,10 +207,13 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_alternator__STD-475_lockwasher_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig1-5",
@@ -230,10 +260,13 @@
       "nomenclature": "WASHER, 5/16 plain",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_alternator__STD-35_washer_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig1-8",
@@ -261,10 +294,13 @@
       "nomenclature": "STRUT, Alternator support",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_alternator__76908_support_strut_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig1-10",

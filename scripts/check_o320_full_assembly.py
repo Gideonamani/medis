@@ -85,6 +85,13 @@ O320_BOM_RULES: list[BomRule] = [
 
 def o320_subsystem(name: str) -> str:
     low = name.lower()
+    if low.startswith("hw_"):
+        # The parts-list hardware belongs with the casting or assembly it fastens.
+        return {
+            "case": "crankcase", "cyl": "cylinder", "acc": "accessory_housing", "vac": "accessory_housing",
+            "sump": "sump", "mags": "magneto", "starter": "starter", "alternator": "alt_mount",
+            "carburetor": "carburetor", "intake": "intake", "drain": "drainback",
+        }.get(low[3:].split("_")[0], "other")
     if "crankcase" in low:
         return "crankcase"
     if low.startswith("crankshaft__"):
@@ -340,6 +347,17 @@ def main() -> int:
         extra_checks.append(("V-belt X vs ALX pulley X", abs(bx - px) <= 3.0, f"|{bx:.1f} - {px:.1f}| = {abs(bx - px):.1f} mm"))
     dup_gaskets = [n for n in part_names if n.startswith("71973_intake_gasket_cyl_")]
     extra_checks.append(("Zero duplicate 71973 intake gaskets", not dup_gaskets, f"Found duplicate gaskets: {dup_gaskets}"))
+
+    if parts is not None:
+        from engines.lycoming_o320_d2j.subassemblies import ipc_hardware
+
+        if args.engine in ipc_hardware.LISTS:
+            wrong = ipc_hardware.problems(args.engine, set(part_names))
+            extra_checks.append(("Parts-list hardware matches the engine's own catalogue", not wrong, "; ".join(wrong)))
+        else:
+            fitted = [n for n in part_names if n.startswith("Hw_")]
+            extra_checks.append(("No parts-list hardware: this engine's catalogue is not checked", not fitted,
+                                 f"{len(fitted)} parts from another engine's list"))
 
     t_gates = time.monotonic()
     report = AuditReport(target=target, part_count=len(meshes))

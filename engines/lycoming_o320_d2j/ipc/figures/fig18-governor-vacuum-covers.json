@@ -6,8 +6,8 @@
   "ataSection": "72-60",
   "viewType": "individual",
   "title": "Figure 18 — Propeller Governor Drive Cover, Vacuum Pump Drive and Cover",
-  "subtitle": "ATA 72-60 (pp. 34–35) · 1/17 Modeled (Governor Cover; Vacuum Pump Drive Pending #65)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 18 (Propeller Governor Drive Cover, Vacuum Pump Drive and Cover, pp. 34–35). Models the 69106 governor drive pad cover; the entire vacuum pump drive adapter (61098), driven gear (72970), oil seal, gaskets, and cover (60430) are flagged for CAD modeling in #65.",
+  "subtitle": "ATA 72-60 (pp. 34–35) · 17/17 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 18 (Propeller Governor Drive Cover, Vacuum Pump Drive and Cover, pp. 34–35). The governor pad cover and the vacuum pump drive: adapter, driven gear, seal, gaskets, cover and hardware.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 18 (pp. 34–35).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -49,7 +49,41 @@
   },
   "defaultExplode": 0.85,
   "visibleParts": [
-    "AccHousing__69106_Governor_pad_cover"
+    "AccHousing__69106_Governor_pad_cover",
+    "Hw_acc_housing__69551_gov_gasket_1",
+    "Hw_acc_housing__STD-35_gov_washer_1",
+    "Hw_acc_housing__STD-35_gov_washer_2",
+    "Hw_acc_housing__STD-35_gov_washer_3",
+    "Hw_acc_housing__STD-35_gov_washer_4",
+    "Hw_acc_housing__STD-475_gov_lockwasher_1",
+    "Hw_acc_housing__STD-475_gov_lockwasher_2",
+    "Hw_acc_housing__STD-475_gov_lockwasher_3",
+    "Hw_acc_housing__STD-475_gov_lockwasher_4",
+    "Hw_acc_housing__STD-1410_gov_nut_1",
+    "Hw_acc_housing__STD-1410_gov_nut_2",
+    "Hw_acc_housing__STD-1410_gov_nut_3",
+    "Hw_acc_housing__STD-1410_gov_nut_4",
+    "Hw_case_r__STD-783_plug_1",
+    "Hw_vac__61183_gasket_1",
+    "Hw_vac__61098_vacuum_adapter_1",
+    "Hw_vac__STD-1774_dowel_pin_1",
+    "Hw_vac__06A19956_oil_seal_1",
+    "Hw_vac__72970_driven_gear_1",
+    "Hw_vac__71596_drive_gear_washer_1",
+    "Hw_vac__8313_gasket_1",
+    "Hw_vac__60430_vacuum_pump_cover_1",
+    "Hw_vac__STD-8_washer_1",
+    "Hw_vac__STD-8_washer_2",
+    "Hw_vac__STD-8_washer_3",
+    "Hw_vac__STD-8_washer_4",
+    "Hw_vac__STD-160_lockwasher_1",
+    "Hw_vac__STD-160_lockwasher_2",
+    "Hw_vac__STD-160_lockwasher_3",
+    "Hw_vac__STD-160_lockwasher_4",
+    "Hw_vac__STD-1411_nut_1",
+    "Hw_vac__STD-1411_nut_2",
+    "Hw_vac__STD-1411_nut_3",
+    "Hw_vac__STD-1411_nut_4"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -59,6 +93,176 @@
       -0.045,
       0,
       0.02
+    ],
+    "Hw_acc_housing__69551_gov_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-35_gov_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-35_gov_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-35_gov_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-35_gov_washer_4": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-475_gov_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-475_gov_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-475_gov_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-475_gov_lockwasher_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-1410_gov_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-1410_gov_nut_2": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-1410_gov_nut_3": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_acc_housing__STD-1410_gov_nut_4": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_case_r__STD-783_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__61183_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__61098_vacuum_adapter_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-1774_dowel_pin_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__06A19956_oil_seal_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__72970_driven_gear_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__71596_drive_gear_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__8313_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__60430_vacuum_pump_cover_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-8_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-8_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-8_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-8_washer_4": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-160_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-160_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-160_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-160_lockwasher_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-1411_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-1411_nut_2": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-1411_nut_3": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vac__STD-1411_nut_4": [
+      -0.085,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -70,10 +274,13 @@
       "nomenclature": "GASKET, Accessory drive adapter",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__69551_gov_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-2",
@@ -99,10 +306,16 @@
       "nomenclature": "WASHER, 5/16 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-35_gov_washer_1",
+        "Hw_acc_housing__STD-35_gov_washer_2",
+        "Hw_acc_housing__STD-35_gov_washer_3",
+        "Hw_acc_housing__STD-35_gov_washer_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-4",
@@ -112,10 +325,16 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-475_gov_lockwasher_1",
+        "Hw_acc_housing__STD-475_gov_lockwasher_2",
+        "Hw_acc_housing__STD-475_gov_lockwasher_3",
+        "Hw_acc_housing__STD-475_gov_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-5",
@@ -125,10 +344,16 @@
       "nomenclature": "NUT, 5/16-18 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_acc_housing__STD-1410_gov_nut_1",
+        "Hw_acc_housing__STD-1410_gov_nut_2",
+        "Hw_acc_housing__STD-1410_gov_nut_3",
+        "Hw_acc_housing__STD-1410_gov_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-6",
@@ -138,10 +363,13 @@
       "nomenclature": "PLUG, 1/4-18 NPT, allen head (assemble in crankcase, front)",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case_r__STD-783_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Assembled in the crankcase front, where the engine model already had this plug."
     },
     {
       "id": "fig18-7",
@@ -151,10 +379,13 @@
       "nomenclature": "GASKET, Accessory adapter",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__61183_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-8",
@@ -164,11 +395,13 @@
       "nomenclature": "ADAPTER ASSEMBLY, Vacuum pump",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Major missing CAD assembly tracked in #65."
+      "glbNodeIds": [
+        "Hw_vac__61098_vacuum_adapter_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-9",
@@ -178,10 +411,13 @@
       "nomenclature": "PIN, 1/8 diameter x 1/4 long",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__STD-1774_dowel_pin_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-10",
@@ -191,10 +427,13 @@
       "nomenclature": "OIL SEAL, 7/8 I.D. x 1-1/2 O.D. x 5/16 wide",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__06A19956_oil_seal_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-11",
@@ -204,11 +443,13 @@
       "nomenclature": "GEAR ASSEMBLY, Vacuum pump driven",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Major missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_vac__72970_driven_gear_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-12",
@@ -218,10 +459,13 @@
       "nomenclature": "WASHER, Accessory drive gear",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__71596_drive_gear_washer_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-13",
@@ -231,10 +475,13 @@
       "nomenclature": "GASKET, Vacuum pump",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__8313_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-14",
@@ -244,11 +491,13 @@
       "nomenclature": "COVER, Vacuum pump",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Major missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_vac__60430_vacuum_pump_cover_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-15",
@@ -258,10 +507,16 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__STD-8_washer_1",
+        "Hw_vac__STD-8_washer_2",
+        "Hw_vac__STD-8_washer_3",
+        "Hw_vac__STD-8_washer_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-16",
@@ -271,10 +526,16 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__STD-160_lockwasher_1",
+        "Hw_vac__STD-160_lockwasher_2",
+        "Hw_vac__STD-160_lockwasher_3",
+        "Hw_vac__STD-160_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig18-17",
@@ -284,10 +545,16 @@
       "nomenclature": "NUT, 1/4-20 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_vac__STD-1411_nut_1",
+        "Hw_vac__STD-1411_nut_2",
+        "Hw_vac__STD-1411_nut_3",
+        "Hw_vac__STD-1411_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

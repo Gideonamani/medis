@@ -45,6 +45,7 @@ from engines.lycoming_o320_d2j.subassemblies import (
     accessory_housing,
     carburetor_ma4spa,
     crankcase,
+    ipc_hardware,
     oil_sump_lw10828,
 )
 
@@ -211,6 +212,14 @@ def group_induction_and_drains() -> list[bd.Shape]:
     return [*A.build_intake_runners_and_hardware(), *A.build_oil_drainback_tubes()]
 
 
+def group_ipc_hardware(engine_id: str = D2J_ID) -> list[bd.Shape]:
+    return ipc_hardware.build(engine_id)
+
+
+def group_vacuum_drive(engine_id: str = D2J_ID) -> list[bd.Shape]:
+    return ipc_hardware.build_vacuum_drive(engine_id)
+
+
 def group_harness(engine_id: str = D2J_ID) -> list[bd.Shape]:
     A = accessories_and_plumbing
     pair = magnetos(engine_id)
@@ -242,12 +251,70 @@ def group_fuel_pump(crank_deg: float = 30.0, engine_id: str = D2J_ID, include_pl
     return [*parts, *(fuel_pump.build_fuel_pump_plunger(crank_deg) if include_plunger else [])]
 
 
+# Each group with the clearances of the engine's own parts-list hardware cut into it. Written out one by one, so the
+# geometry cache sees which builder each one calls and rebuilds it when that builder changes.
+def relieved_crankcase(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_crankcase(*args), engine_id)
+
+
+def relieved_crankshaft(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_crankshaft(*args), engine_id)
+
+
+def relieved_valvetrain(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_valvetrain(*args), engine_id)
+
+
+def relieved_pistons_and_cylinders(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_pistons_and_cylinders(*args), engine_id)
+
+
+def relieved_spark_plugs(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_spark_plugs(*args), engine_id)
+
+
+def relieved_starter_ring(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_starter_ring(*args), engine_id)
+
+
+def relieved_accessory_housing(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_accessory_housing(*args), engine_id)
+
+
+def relieved_sump_and_carburetor(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_sump_and_carburetor(*args), engine_id)
+
+
+def relieved_accessories(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_accessories(*args), engine_id)
+
+
+def relieved_induction_and_drains(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_induction_and_drains(*args), engine_id)
+
+
+def relieved_harness(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_harness(*args), engine_id)
+
+
+def relieved_fuel_pump(engine_id: str, *args) -> list[bd.Shape]:
+    return ipc_hardware.relieve(group_fuel_pump(*args), engine_id)
+
+
+RELIEVED = {f.__name__.removeprefix("relieved_"): f for f in (
+    relieved_crankcase, relieved_crankshaft, relieved_valvetrain, relieved_pistons_and_cylinders,
+    relieved_spark_plugs, relieved_starter_ring, relieved_accessory_housing, relieved_sump_and_carburetor,
+    relieved_accessories, relieved_induction_and_drains, relieved_harness, relieved_fuel_pump,
+)}
+
+
 def standalone_groups(
     *,
     engine_id: str = D2J_ID,
     include_crankcase_hardware: bool = False,
     include_core_and_cylinders: bool = True,
     crank_deg: float = 30.0,
+    include_vacuum_drive: bool = True,
 ) -> list[tuple[str, object, tuple]]:
     """(name, group function, its arguments) in assembly order; `standalone_o320_d2j_parts` concatenates them.
 
@@ -262,7 +329,7 @@ def standalone_groups(
         ("starter_ring", group_starter_ring, (crank_deg,)),
         ("accessory_housing", group_accessory_housing, (engine_id,)),
     ]
-    return [
+    groups = [
         ("crankcase", group_crankcase, (include_crankcase_hardware, engine_id)),
         *(core if include_core_and_cylinders else []),
         ("sump_and_carburetor", group_sump_and_carburetor, ()),
@@ -272,6 +339,16 @@ def standalone_groups(
         *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
           if fuel_pump_drive(engine_id) else []),
     ]
+    if engine_id not in ipc_hardware.LISTS or include_crankcase_hardware or not include_core_and_cylinders:
+        return groups
+    # An engine whose own catalogue has been read (`hardware_list.py`) carries the rest of its parts-list hardware: cut
+    # its clearances into the groups it passes through, then add the parts. Any other engine gets none. The vacuum pump
+    # drive is its own group, so an installation with its own pump omits it.
+    return [
+        *[(name, RELIEVED[name], (engine_id, *args)) for name, _build, args in groups],
+        ("ipc_hardware", group_ipc_hardware, (engine_id,)),
+        *([("vacuum_drive", group_vacuum_drive, (engine_id,))] if include_vacuum_drive else []),
+    ]
 
 
 def standalone_o320_d2j_parts(
@@ -279,12 +356,14 @@ def standalone_o320_d2j_parts(
     include_crankcase_hardware: bool = False,
     include_core_and_cylinders: bool = True,
     crank_deg: float = 30.0,
+    include_vacuum_drive: bool = True,
 ) -> list[bd.Shape]:
     """Return every standalone O-320-D2J solid as a separate uniquely labelled part."""
     groups = standalone_groups(
         include_crankcase_hardware=include_crankcase_hardware,
         include_core_and_cylinders=include_core_and_cylinders,
         crank_deg=crank_deg,
+        include_vacuum_drive=include_vacuum_drive,
     )
     return [part for _name, build, args in groups for part in build(*args)]
 

@@ -89,6 +89,14 @@ def classify_part(part: dict, model: str) -> dict:
             data["variantNote"] = variant
         return data
 
+    if starts("hw__", "hw_"):
+        system = {
+            "case": "power_section", "cyl": "power_section", "acc": "power_section", "sump": "lubrication",
+            "mags": "ignition", "starter": "starting", "alternator": "electrical", "carburetor": "fuel_metering",
+            "intake": "induction", "drain": "lubrication", "vac": "environmental_pneumatic",
+        }.get(name[3:].split("_")[0])
+        if system:
+            return result(system)
     if has("lw-10828", "74513_oil_sump_casting"):
         return result("lubrication", "induction", "power_section",
                       note="Wet sump stores oil, incorporates intake passages and closes the crankcase.")
