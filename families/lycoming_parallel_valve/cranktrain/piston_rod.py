@@ -18,6 +18,7 @@ from cad.build123d import memo
 
 from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
+from core.part_roles import with_role
 from core.primitives import hex_head, label_shape
 from core.shared_parts import shared
 from families.lycoming_parallel_valve import reference_interfaces as I
@@ -266,7 +267,8 @@ def build_conrod_unit() -> bd.Compound:
             with bd.Locations((110.0 - split_half, 0.0)):
                 bd.Rectangle(220.0, 120.0)
         bd.extrude(amount=50.0, mode=bd.Mode.SUBTRACT)
-    cap_solid = label_shape(cap_half_bp.part, "conrod_cap_78030", Palette.FORGED_STEEL)
+    # The cap, its shell and its nuts stay on the crankpin when the rod and piston leave.
+    cap_solid = with_role(label_shape(cap_half_bp.part, "conrod_cap_78030", Palette.FORGED_STEEL), "crankshaft")
 
     # --- 2. Split Tri-Metal Big-End Bearing Shells (Fig 7 item 4) ---
     # Shells stop short of the crankshaft's R4.6-4.8 crankpin root fillets (crankshaft.py cheeks):
@@ -301,7 +303,8 @@ def build_conrod_unit() -> bd.Compound:
                 with bd.Locations((y_cut_center, 0.0)):
                     bd.Rectangle(y_cut_span, 80.0)
             bd.extrude(amount=w_shell + 4.0, mode=bd.Mode.SUBTRACT)
-        shell_children.append(label_shape(sh_bp.part, lbl, Palette.BEARING_SHELL))
+        shell = label_shape(sh_bp.part, lbl, Palette.BEARING_SHELL)
+        shell_children.append(with_role(shell, "crankshaft") if lbl.endswith("_cap") else shell)
 
     # --- 3. Bronze Small-End Piston Pin Bushing (LW-13923) ---
     with bd.BuildPart() as bush_bp:
@@ -353,7 +356,8 @@ def build_conrod_unit() -> bd.Compound:
             # Central threaded bore so dark steel bolt tip projects cleanly through nut
             with bd.Locations((0.0, -(pad_y + (washer_h + nut_h) / 2.0), sz * bolt_z)):
                 bd.Cylinder(radius=r_bolt + 0.08, height=washer_h + nut_h + 2.0, rotation=(90, 0, 0), mode=bd.Mode.SUBTRACT)
-        children.append(label_shape(nut_bp.part, f"conrod_nut_{idx}_74646", Palette.COPPER_GASKET))
+        children.append(with_role(label_shape(nut_bp.part, f"conrod_nut_{idx}_74646", Palette.COPPER_GASKET),
+                                  "crankshaft"))
 
     return bd.Compound(label="conrod_assembly_78030", children=children)
 
@@ -767,6 +771,7 @@ def build_piston_rod_at_cylinder(
         bd.Location((st.x, pin_y, pin_z))
     )
     rod.label = f"cyl{cyl_number}_conrod"
+    with_role(rod, "piston", str(cyl_number))
 
     # Piston crown faces +Y for left bank (+1) and -Y for right bank (-1)
     piston = bd.Compound(children=shared(
@@ -775,6 +780,7 @@ def build_piston_rod_at_cylinder(
         piston = piston.rotate(bd.Axis.X, 180.0)
     piston = piston.moved(bd.Location((st.x, wrist_y, wrist_z)))
     piston.label = f"cyl{cyl_number}_piston"
+    with_role(piston, "piston", str(cyl_number))
 
     return bd.Compound(label=f"cyl{cyl_number}_piston_rod", children=[rod, piston])
 

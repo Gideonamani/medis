@@ -15,6 +15,7 @@ from cad.build123d import memo
 
 from core.castings import cyl_along, cyl_x, cyl_z
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j.spec import S
 from engines.lycoming_o320_d2j.subassemblies.oil_sump_lw10828 import (
     CARB_PAD_X,
@@ -103,7 +104,7 @@ def carburetor_components() -> list[bd.Solid]:
     mix_stem = cyl_along((CARB_PAD_X - 6.0, 10.0, mix_z), (CARB_PAD_X - 6.0, 58.0, mix_z), 10.0)
     mix_arm = mix_stem.fuse(bd.Pos(CARB_PAD_X - 16.0, 58.0, mix_z) * bd.Box(28.0, 4.5, 10.0))
 
-    return [
+    return with_role([
         style(single(gasket, "66224"), "66224_Carburetor_gasket", "#544443"),
         style(single(body, "10-5217_body"), "10-5217_updraft_air_body", Palette.MACHINED_ALUMINUM),
         style(single(butterfly, "10-5217_butterfly"), "10-5217_throttle_butterfly", Palette.BRASS_FITTING),
@@ -112,7 +113,7 @@ def carburetor_components() -> list[bd.Solid]:
         style(single(drain_plug, "10-5217_drain"), "10-5217_bowl_drain_plug", Palette.DARK_STEEL),
         style(single(throttle_arm, "10-5217_throttle_arm"), "10-5217_throttle_control_lever", Palette.BRASS_FITTING),
         style(single(mix_arm, "10-5217_mixture_arm"), "10-5217_mixture_control_lever", Palette.BRASS_FITTING),
-    ]
+    ], "fuel_metering")
 
 
 @model

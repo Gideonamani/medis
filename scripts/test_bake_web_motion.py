@@ -7,6 +7,7 @@ import importlib.util
 import math
 import struct
 import sys
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,6 +19,23 @@ if str(SCRIPTS) not in sys.path:
 
 import bake_web_motion as bwm  # noqa: E402
 import web_system_flows as wsf  # noqa: E402
+
+
+def state_roles(glb: bytes) -> bytes:
+    """The synthetic raw engine file as the CAD export writes one: each part's node carries the role its builder states.
+    The parts here have no builder, so the role is the one their name has always had."""
+    from core.legacy_part_roles import role_of
+    from scripts.bake_o320_web_release import _load_glb, _pack_glb
+
+    path = Path(tempfile.mkdtemp()) / "raw.glb"
+    path.write_bytes(glb)
+    doc, binary = _load_glb(path)
+    shutil.rmtree(path.parent)
+    for node in doc["nodes"]:
+        if "mesh" in node:
+            at = tuple(1000.0 * v for v in node.get("translation", (0.0, 0.0, 0.0)))
+            node.setdefault("extras", {})["part_role"] = str(role_of(node["name"], at))
+    return _pack_glb(doc, binary)
 
 
 def _make_synthetic_glb(part_specs):
@@ -346,7 +364,7 @@ class TestWebSystemFlows(unittest.TestCase):
         glb, _ = _make_synthetic_glb(specs)
         with tempfile.TemporaryDirectory() as tmp:
             source, baseline, enriched = (Path(tmp) / name for name in ("input.glb", "baseline.glb", "enriched.glb"))
-            source.write_bytes(glb)
+            source.write_bytes(state_roles(glb))
             expected_ids = bake_animations(source, baseline)
             layers = {}
             self.assertEqual(bake_animations(source, enriched, teardown_layers=layers), expected_ids)
@@ -414,7 +432,7 @@ class TestWebSystemFlows(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as tmp:
             source, out = Path(tmp)/"raw.glb", Path(tmp)/"animated.glb"
-            source.write_bytes(_make_synthetic_glb(parts)[0])
+            source.write_bytes(state_roles(_make_synthetic_glb(parts)[0]))
             doc, binary = _load_glb(source)
             # Recentring a pinion requires a dedicated mesh like the CAD export.
             doc["meshes"].append(copy.deepcopy(doc["meshes"][0]))

@@ -14,9 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "scripts")) if p not in sys.path]
 
-from core.legacy_part_roles import role_of  # noqa: E402
+from core.part_roles import PartRole  # noqa: E402
 from core.system_membership import classify_part  # noqa: E402
-from installation_clip import exceptions_for, plan_for  # noqa: E402
+from installation_clip import exceptions_for, part_role, plan_for  # noqa: E402
 
 OIL_FILLER_PREFIXES = ("56c23075_", "72059_", "74065_", "lw-14798_", "75736_")
 
@@ -116,10 +116,12 @@ def io320_group(cid: str) -> str:
 
 
 def sorting_problems(boxes_mm: Mapping[str, tuple], model: str, part_id: Callable[[str], str],
-                     group: Callable[[str], str]) -> list[str]:
+                     group: Callable[[str], str], roles_by_label: Mapping[str, PartRole]) -> list[str]:
     """What would stop the web bake of `model`: every part (CAD label to its box, x0 y0 z0 x1 y1 z1 in mm) with no
-    exploded role or no system, two parts with one id, or an exploded layout that does not work."""
-    roles = exceptions_for(model)
+    stated role (`roles_by_label`, from `core.part_roles.stated_role`) or no system, two parts with one id, or an
+    exploded layout that does not work."""
+    exceptions = exceptions_for(model)
+    stated = {part_id(label): role for label, role in roles_by_label.items() if role is not None}
     found: list[str] = []
     boxes: dict[str, tuple] = {}
     for label, box in boxes_mm.items():
@@ -127,7 +129,7 @@ def sorting_problems(boxes_mm: Mapping[str, tuple], model: str, part_id: Callabl
         if pid in boxes:
             found.append(f"two parts have the id {pid!r}")
         boxes[pid] = box
-        for sort in (lambda: roles.role_for(pid) or role_of(pid, tuple((box[k] + box[k + 3]) / 2 for k in range(3))),
+        for sort in (lambda: part_role(model, pid, box, stated, exceptions),
                      lambda: classify_part({"id": pid, "group": group(pid)}, model)):
             try:
                 sort()
@@ -135,7 +137,7 @@ def sorting_problems(boxes_mm: Mapping[str, tuple], model: str, part_id: Callabl
                 found.append(str(error))
     if not found:
         try:
-            plan_for(model, boxes)
+            plan_for(model, boxes, stated=stated)
         except ValueError as error:
             found.append(str(error))
     return found

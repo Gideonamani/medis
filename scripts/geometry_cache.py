@@ -1,7 +1,7 @@
 """Reuse built solids across check runs when nothing they were built from has changed.
 
 A check that needs geometry it does not test (the engine a propeller bolts to, say) can spend minutes rebuilding it.
-``cached_parts`` builds it once, writes each solid as BREP with its class, label, colour, finish and face paint, and on the next run loads
+``cached_parts`` builds it once, writes each solid as BREP with its class, label, colour, finish, role and face paint, and on the next run loads
 it instead, provided every input is byte-for-byte the same. The inputs are what the builder can reach:
 
 * the source of the builder and of every function in its own file that it calls, and the value of every constant
@@ -270,6 +270,11 @@ def _finish(solid: bd.Shape) -> str | None:
     return finish_of(solid)
 
 
+def _role(solid: bd.Shape) -> str | None:
+    """The part role its builder stated (`core.part_roles.with_role`)."""
+    return getattr(solid, "part_role", None)
+
+
 def _face_paint(solid: bd.Shape) -> dict | None:
     """Per-face paint (`cad.build123d.paint`): colours and named finishes keyed by face ordinal. BREP keeps the face
     order, so the ordinals still name the same faces after a reload."""
@@ -314,6 +319,7 @@ def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tupl
             assert bd.export_brep(solid, tmp / file), f"could not write {file}"
             records[group].append({"file": file, "kind": _kind(solid), "label": solid.label,
                                    "color": _color(solid), "finish": _finish(solid), "paint": _face_paint(solid),
+                                   "role": _role(solid),
                                    "solids": len(solid.solids()), "volume": solid.volume,
                                    "valid": solid.is_valid,
                                    "box": _box(solid)})
@@ -339,6 +345,8 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
                 solid.color = bd.Color(*rec["color"])
             if rec.get("paint"):
                 _restore_face_paint(solid, rec["paint"])
+            if rec["role"] is not None:
+                solid.part_role = rec["role"]
             # it must reload as valid as it was built (a part built invalid stays a finding of the checks, not the cache)
             ok = solid.is_valid == rec.get("valid", True) and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
             ok = ok and all(abs(a - b) <= 1e-6 for a, b in zip(_box(solid), rec["box"]))

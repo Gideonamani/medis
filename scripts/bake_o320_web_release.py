@@ -47,6 +47,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.spec import S as S_B1A
 from core.explode_plan import Plan
+from core.part_roles import PartRole
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 from installation_clip import contract_motions, exploded_channels, plan_for
 from part_sorting import o320_group as _contract_group_for, o320_part_id as _canonical_part_id
@@ -138,12 +139,16 @@ def _node_world_bbox_m(g: dict, node: dict) -> tuple[tuple[float, float, float],
 
 
 def explode_plan(model: str, doc: dict, mesh_entries: list[tuple[int, int, str, str]]) -> Plan:
-    """The shared exploded layout, from the boxes of the parts at rest (engine frame, Z up, before flattening)."""
-    boxes = {}
+    """The shared exploded layout, from the boxes of the parts at rest (engine frame, Z up, before flattening) and the
+    roles their builders stated. Takes the roles off the nodes: they are the bake's, not the published file's."""
+    boxes, stated = {}, {}
     for old_idx, _, _, cid in mesh_entries:
-        lo, hi = _node_world_bbox_m(doc, doc["nodes"][old_idx])
+        node = doc["nodes"][old_idx]
+        lo, hi = _node_world_bbox_m(doc, node)
         boxes[cid] = tuple(1000.0 * v for v in (*lo, *hi))
-    return plan_for(model, boxes)
+        if role := node.get("extras", {}).pop("part_role", None):
+            stated[cid] = PartRole.parse(role)
+    return plan_for(model, boxes, stated=stated)
 
 
 class GlbAnimator:

@@ -19,6 +19,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I
 from core.shape_ops import styled
 
@@ -85,12 +86,12 @@ def build_oil_filler_and_dipstick() -> list[bd.Solid]:
         (_CAP_START, _CAP_OD / 2), (_CAP_START + _CAP_HEIGHT, _CAP_OD / 2),
         (_CAP_START + _CAP_HEIGHT, 0.0),
     ])
-    return [
+    return with_role([
         styled(tube, "77526_Oil_filler_tube", Palette.CAST_ALUMINUM),
         styled(gasket, "72059_Oil_filler_gasket", Palette.COPPER_GASKET),
         styled(seal, "72312_Oil_gage_seal", Palette.RUBBER_HOSE),
         styled(gage, "LW-14731_Oil_level_gage_dipstick", Palette.DARK_STEEL),
-    ]
+    ], "oil_filler")
 
 
 @model

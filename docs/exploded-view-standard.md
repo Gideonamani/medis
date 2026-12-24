@@ -11,11 +11,12 @@ The layout is authored once per engine architecture, and only the distances are 
 | Piece | Where | Grows when |
 | --- | --- | --- |
 | **Roles**: what a part is (`cylinder`, `sump`, `cowl_upper`), with a unit where there are several (`cylinder:2`) | `core/part_roles.py` | a new kind of part appears |
+| **Stated roles**: each builder says what it makes, with `with_role(parts, "sump")` | where the part is built | a part is added |
 | **Templates**: each role's lane, order, gap and stage | `core/explode_templates/` | a new architecture appears (radial, inline, turboprop) |
 | **Solver and checks**: stacks each lane outwards from the crankshaft on measured boxes | `core/explode_layout.py` | not with the number of models |
 | **Exceptions**: what one model does differently, each with a reason | `explode.json` beside the model | rarely; one that several models need belongs in the template |
 | **Parts-list hardware**: the role of each catalogue slot | `core/hardware_teardown.py` | an engine's list has a new slot |
-| **Names to roles** (temporary) | `core/legacy_part_roles.py` | never: it shrinks as builders state their own roles |
+| **Names to roles** (temporary; installations and published files only) | `core/legacy_part_roles.py` | never: it shrinks as builders state their own roles |
 
 1. **Lanes.** Forward, aft, up, down, and outboard to both sides, from a fixed crankshaft. An installation template wraps an engine template: its lanes go outside, its stages come first.
 2. **Groups move whole.** Parts with the same role and unit always travel together.

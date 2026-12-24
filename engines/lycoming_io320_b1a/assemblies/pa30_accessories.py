@@ -10,6 +10,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from accessories.slick_4373 import geometry as slick_4373
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
@@ -55,6 +56,7 @@ def _magnetos(fit):
         parts.append(adapter)
         parts.extend(_placed(exterior, stack.component,
                              name, ("main_frame", "data_plate", "distributor_housing", "cover_fastener", "p_lead_terminal")))
+        with_role(parts, "magneto", str(index))  # this one's: the first one's parts already state theirs
     return parts
 
 
@@ -219,7 +221,8 @@ def _generator(fit):
             bd.Circle(33)
         bd.make_hull()
     belt = bd.extrude(outer.sketch - inner.sketch, amount=S.generator_belt_width)
-    return [*exterior, *mounts, _part(belt, "generator_belt_envelope", Palette.RUBBER_HOSE)]
+    # The belt is looped round the ring gear support: it leaves with it.
+    return [*exterior, *mounts, with_role(_part(belt, "generator_belt_envelope", Palette.RUBBER_HOSE), "starter_ring")]
 
 
 def _spark_plugs():
@@ -230,9 +233,24 @@ def _breather():
     return placement.breather(I.X_ACCESSORY_BACK)
 
 
+# The role each group states; the magnetos, starter ring, spark plugs and breather state theirs where they are built.
+_GROUP_ROLES = {
+    "fuel_servo": "fuel_metering", "mechanical_fuel_pump": "fuel_pump", "fuel_divider": "fuel_distribution",
+    "governor": "governor", "vacuum_pump": "vacuum_pump", "oil_filter_and_bypass": "oil_filter",
+    "electric_starter": "starter", "generator_drive": "generator",
+}
+
+
 @memo
 def accessory_groups(fit=PA30Fit()):
     """Installed exterior groups used by the model entry point and mating audit."""
+    groups = _accessory_groups(fit)
+    for name, role in _GROUP_ROLES.items():
+        with_role(groups[name], role)
+    return groups
+
+
+def _accessory_groups(fit):
     return {
         "magnetos": _magnetos(fit),
         "fuel_servo": _servo(fit),

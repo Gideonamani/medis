@@ -32,6 +32,7 @@ from accessories.slick_4250 import geometry as slick_4200
 from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from core.primitives import hex_bolt_with_washer
 from families.lycoming_parallel_valve import cylinder_assembly, placement
 from families.lycoming_parallel_valve.placement import RearStack, rear_pose
@@ -90,7 +91,7 @@ def build_bendix(model_no: str, side: str) -> list[bd.Solid]:
         axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
         parts.append(placement.axial_plate(f"{name}_pilot_adapter", rear_pose(stack.x, (y, z)), (92.0, 92.0),
                                            stack.depth, 61.0, axes, round_pad=True))
-    return [*parts, *placement.placed(exterior, stack.component, name, ("",))]
+    return with_role([*parts, *placement.placed(exterior, stack.component, name, ("",))], "magneto", side)
 
 
 def build_magneto_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
@@ -173,6 +174,7 @@ def build_slick_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
             exterior, stack.component, name,
             ("",),
         ))
+        with_role(parts, "magneto", side_tag)  # this side's: the other side's parts already state theirs
     return parts
 
 
@@ -237,7 +239,9 @@ def build_bracketed_alternator(one_bracket: str | None = None) -> list[bd.Solid]
             bd.Circle(30.5)
         bd.make_hull()
     belt = styled(bd.extrude(outer.sketch - inner.sketch, amount=belt_w), "C172P_alternator_belt", Palette.RUBBER_HOSE)
-    return [*alt_parts, *fwd, *aft, *adjusting, belt]
+    with_role(belt, "starter_ring")  # looped round the ring gear support: it leaves with it
+    with_role(adjusting, "generator", "adjuster")  # its boss bolt screws sideways into the case
+    return with_role([*alt_parts, *fwd, *aft, *adjusting, belt], "generator")
 
 
 def _alternator_bolt(
@@ -363,7 +367,7 @@ def build_o320_starter_motor() -> list[bd.Solid]:
 
     pose = placement.starter_sole_pose(I, MZ6222_SOLE_CENTER)
     starter = mz_6222.build_starter()
-    return [part.moved(pose) for part in starter.children]
+    return with_role([part.moved(pose) for part in starter.children], "starter")
 
 
 def _filter(part_number: str) -> list[bd.Solid]:
@@ -390,8 +394,9 @@ def _filter(part_number: str) -> list[bd.Solid]:
                    "oil_filter_housing_transition", Palette.MACHINED_ALUMINUM)
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",
                 "53E22144_", "76510_", "canister_wrench")
-    return [plate, *placement.placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
-                            rear_pose(x - depth - 6.95, (y + shift, z - drop)), "engine_oil_filter", exterior)]
+    return with_role([plate, *placement.placed(oil_filter_bypass.build_oil_filter(part_number=part_number),
+                                               rear_pose(x - depth - 6.95, (y + shift, z - drop)), "engine_oil_filter",
+                                               exterior)], "oil_filter")
 
 
 @memo
@@ -481,6 +486,7 @@ def build_intake_runners_and_hardware() -> list[bd.Solid]:
                 bd.extrude(bd.Plane(origin=(bx, ic_pt.Y - 6.5, bz), z_dir=ic_n) * bd.RegularPolygon(5.8, 6), amount=5.5)
             )
             parts.append(styled(bolt_local.moved(pose), f"73346_intake_bolt_cyl_{n}_{bi}", Palette.DARK_STEEL))
+        with_role(parts, "intake_pipes", str(n))  # this cylinder's: the earlier ones already state theirs
     return parts
 
 
@@ -536,6 +542,7 @@ def build_oil_drainback_tubes() -> list[bd.Solid]:
         sleeve_a = sump_end - axis * (DRAIN_HOSE_INSERT + 0.5)
         sleeve_b = sleeve_a + axis * 47.6
         parts.append(styled(round_tube(sleeve_a, sleeve_b, DRAIN_TUBE_OD + 6.0, 3.4), f"STD-2180_drain_hose_cyl_{n}", Palette.RUBBER_HOSE))
+        with_role(parts, "drain_tubes", str(n))  # this cylinder's: the earlier ones already state theirs
     return parts
 
 
@@ -688,7 +695,7 @@ def harness_clips() -> list[bd.Solid]:
         strap = strap.fuse(tab)
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))
-        parts.append(rocker_clip_screw(tag))
+        parts.append(with_role(rocker_clip_screw(tag), "cylinder", str(cyl)))  # screwed into its rocker box
     for station in (HS.rear_crossover_clamp(), HS.rail_clamp("R"), HS.rail_clamp("L")):
         parts.extend(harness_clamp(station))
     return parts
@@ -735,7 +742,7 @@ def build_o320_standalone_harness(plain_sides: tuple[str, ...] = (),
     # The upper leads pass the rear baffles through their MS35489-18 grommets (C172P baffles, #40).
     parts.extend(harness_clips())
 
-    return parts
+    return with_role(parts, "harness")
 
 
 @model

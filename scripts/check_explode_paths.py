@@ -28,6 +28,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from core.explode_paths import TOL_MM3, final_pose_hits, sweep  # noqa: E402
 from core.legacy_part_roles import is_flexible  # noqa: E402
+from core.part_roles import stated_role  # noqa: E402
 from installation_clip import INSTALLATIONS, exceptions_for, plan_for  # noqa: E402
 
 IO320, D2J = "lycoming-io320-b1a", "lycoming-o320-d2j"
@@ -103,13 +104,14 @@ def main() -> int:
     t0 = time.time()
     known = exceptions_for(args.model)
     if args.parts_cache and args.parts_cache.exists():
-        parts = pickle.loads(args.parts_cache.read_bytes())
+        parts, stated = pickle.loads(args.parts_cache.read_bytes())
     else:
         import build123d as bd
 
         parts = build_parts(args.model)
+        stated = {label: role for label, solid in parts if (role := stated_role(solid))}
         if args.parts_cache:
-            args.parts_cache.write_bytes(pickle.dumps([(l, bd.Solid(s.wrapped)) for l, s in parts]))
+            args.parts_cache.write_bytes(pickle.dumps(([(l, bd.Solid(s.wrapped)) for l, s in parts], stated)))
     played = None
     if args.glb:
         from exploded_stills import part_boxes, read_glb
@@ -119,7 +121,7 @@ def main() -> int:
         names = {i: doc["nodes"][i]["name"] for i in part_boxes(doc)}
         played = {member.get("rename", {}).get(names[i], names[i]): box for i, box in part_boxes(doc).items()
                   if names[i] not in member.get("hide", ())}
-    plan = plan_for(args.model, boxes_of(parts), played)
+    plan = plan_for(args.model, boxes_of(parts), played, stated)
     shown = [(l, s) for l, s in parts if l not in plan.hidden]
     report = sweep(shown, plan, args.focus, step_mm=args.step, tol_mm3=args.tol_mm3, workers=args.workers)
     report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)

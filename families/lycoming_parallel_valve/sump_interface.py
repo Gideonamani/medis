@@ -14,6 +14,7 @@ import build123d as bd
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 
 GASKET_COLOR = "#544443"
 PICKUP_DIAMETER = 13.0
@@ -132,7 +133,7 @@ def build_lw13353_gasket(datums, spec) -> bd.Solid:
         ),
         "LW-13353",
     )
-    return style(gasket, "LW-13353_Oil_sump_gasket", GASKET_COLOR)
+    return with_role(style(gasket, "LW-13353_Oil_sump_gasket", GASKET_COLOR), "sump_gasket")
 
 
 def build_pickup_and_plugs(datums, spec):

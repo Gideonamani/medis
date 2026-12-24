@@ -202,11 +202,11 @@ def registry_motion(assessment: dict, motion: dict) -> tuple[list[dict], dict]:
     return animations, completeness
 
 
-def export_raw_glb(compound, raw: Path, linear: float, angular: float) -> None:
+def export_raw_glb(compound, raw: Path, linear: float, angular: float, part_roles: bool = False) -> None:
     sys.path.insert(0, str(ROOT / "scripts"))
     from web_finishes import export_raw_glb as export
 
-    export(compound, raw, linear, angular)
+    export(compound, raw, linear, angular, part_roles=part_roles)
 
 
 # Parts already built by an earlier engine in this bake, by label. Two builds of the same solid tessellate differently,
@@ -219,7 +219,7 @@ def _part_key(part) -> tuple:
     box = part.bounding_box()
     finish = getattr(getattr(part, "material", None), "name", None)
     color = tuple(round(c, 6) for c in part.color) if getattr(part, "color", None) is not None else None
-    return (round(part.volume, 9), len(part.faces()), finish, color,
+    return (round(part.volume, 9), len(part.faces()), finish, color, getattr(part, "part_role", None),
             tuple(round(v, 6) for v in (*box.min, *box.max)))
 
 
@@ -252,7 +252,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     raw = out / f"{name}.raw.glb"
     parts = share_parts(_engine_parts_cached(engine_cache, include_vacuum_drive=True))
     compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
-    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
+    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
     contract = out / f"{name}-contract.json"
@@ -278,7 +278,7 @@ def bake_template_engine(baker: Baker, name: str, out: Path, engine_cache: Path 
                      bake_group(engine_cache, f"{v.preview['short']}_{gname}", build, *args))
     parts = share_parts(parts)
     compound = bd.Compound(label=f"Lycoming_{v.model}", children=parts)
-    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
+    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
          "--engine", v.engine_id])
@@ -310,7 +310,7 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
         for gname, fn, gargs in standalone_groups(include_crankcase_hardware=False):
             parts.extend(cached_list(f"io320_standalone_{gname}", fn, *gargs))
     compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
-    export_raw_glb(compound, raw, 0.3, 0.25)  # each part keeps its own finish (#329)
+    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_io320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
     contract = out / f"{name}-contract.json"

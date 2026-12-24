@@ -31,6 +31,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import paint_faces, style
+from core.part_roles import with_role
 from core.shared_parts import Datums, shared
 
 
@@ -2202,7 +2203,8 @@ def build_crankcase_for(
     v = Variant(interfaces_mod, spec_accessor)
     inputs = half_inputs(interfaces_mod, spec_accessor)
     children: list[bd.Shape] = [half for side in (+1, -1)
-                                for half in shared(crankcase_half_parts, inputs, side, rear_mount)]
+                                for half in with_role(shared(crankcase_half_parts, inputs, side, rear_mount),
+                                                      "crankcase_half", "left" if side > 0 else "right")]
     if include_hardware:
         children.extend(build_crankcase_hardware(v))
     return bd.Compound(label=label, children=children)

@@ -7,6 +7,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import interfaces as I
 from engines.lycoming_o320_d2j.spec import FILLER
 from core.shape_ops import styled
@@ -55,12 +56,12 @@ def build_oil_filler_and_dipstick() -> list[bd.Solid]:
         (_CAP_START, _CAP_OD / 2), (_CAP_START + _CAP_HEIGHT, _CAP_OD / 2),
         (_CAP_START + _CAP_HEIGHT, 0.0),
     ])
-    return [
+    return with_role([
         styled(tube, "56C23075_Oil_filler_tube", Palette.CAST_ALUMINUM),
         styled(gasket, "72059_Oil_filler_gasket", Palette.COPPER_GASKET),
         styled(seal, "74065_Oil_gage_seal", Palette.RUBBER_HOSE),
         styled(gage, "LW-14798_Oil_level_gage", Palette.DARK_STEEL),
-    ]
+    ], "oil_filler")
 
 
 def withdrawal_envelopes() -> dict[str, bd.Solid]:

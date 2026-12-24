@@ -25,6 +25,7 @@ import build123d as bd
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 
+from core.part_roles import stated_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
@@ -102,7 +103,8 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "no_pa30_airframe_ducts": not any("PA30_" in l for l in labels),
     }
     missing = [k for k, ok in required_markers.items() if not ok]
-    unsorted = sorting_problems(boxes, "lycoming-io320-b1a", io320_part_id, io320_group)
+    unsorted = sorting_problems(boxes, "lycoming-io320-b1a", io320_part_id, io320_group,
+                                {p.label: stated_role(p) for p in all_parts})
     for problem in unsorted:
         print(f"UNSORTED for the web bake: {problem}", flush=True)
     passed = not (invalid or dupes or missing or unsorted)

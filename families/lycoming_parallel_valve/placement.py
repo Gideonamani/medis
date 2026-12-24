@@ -19,6 +19,7 @@ from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 
 
 # --- poses ------------------------------------------------------------------------------------------------------------
@@ -157,7 +158,7 @@ def spark_plugs(cylinders, terminal_reach: float):
                 (contact, "terminal", Palette.BRASS_FITTING),
             ):
                 solid = solid.moved(cylinder_assembly.cylinder_mount_pose(station))
-                parts.append(part(solid, f"{tag}_{suffix}", color))
+                parts.append(with_role(part(solid, f"{tag}_{suffix}", color), "cylinder", str(number)))
     return parts
 
 
@@ -189,10 +190,10 @@ def ring_on_crank(prop_face_x: float, crank_deg: float, bushings, *, prop_flange
         u, v = -radius * sin(angle), -radius * cos(angle)
         bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
     installed = bd.Rot(X=rotation_sign * crank_deg) * bd.Pos(X=ring_origin_x(prop_face_x)) * bd.Rot(Y=90)
-    return [
+    return with_role([
         part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),
         part(ring.moved(installed), "72566_149_tooth_visual_ring", Palette.GEAR_STEEL),
-    ]
+    ], "starter_ring")
 
 
 def breather(x_accessory_back: float):
@@ -206,4 +207,4 @@ def breather(x_accessory_back: float):
     elbow = bd.sweep(section, path=path)
     hex_face = bd.Plane(origin, z_dir=(-1, 0, 0)) * (bd.RegularPolygon(12, 6) - bd.Circle(5.5))
     root = bd.extrude(hex_face, amount=6)
-    return [part(elbow.fuse(root), "breather_draft_elbow", Palette.STAINLESS_TUBE)]
+    return with_role([part(elbow.fuse(root), "breather_draft_elbow", Palette.STAINLESS_TUBE)], "breather")

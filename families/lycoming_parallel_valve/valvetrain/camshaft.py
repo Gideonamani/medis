@@ -37,6 +37,7 @@ from cad.build123d import memo
 from core import castings as C
 from core import materials as M
 from core.materials import Palette
+from core.part_roles import with_role
 from core.primitives import hex_head
 from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.reference_spec import R as S
@@ -246,7 +247,8 @@ def tappet_socket_center(cyl: int, index: int, crank_deg: float) -> tuple[float,
 def _tappet(cyl: int, index: int, crank_deg: float) -> bd.Compound:
     guide = I.tappet_guide(cyl, index)
     side = "fwd" if index == 0 else "aft"
-    return locate_tappet(guide, tappet_cam_face_station(cyl, index, crank_deg), f"hydraulic_tappet_cyl{cyl}_{side}")
+    tappet = locate_tappet(guide, tappet_cam_face_station(cyl, index, crank_deg), f"hydraulic_tappet_cyl{cyl}_{side}")
+    return with_role(tappet, "crankcase_half", "left" if guide.station.bank_sign > 0 else "right")
 
 
 # ----------------------------------------------------------------------
@@ -329,8 +331,9 @@ def build_rear_idler_gears(include_left: bool = True, include_right: bool = True
 
 def build_valvetrain(crank_deg: float = 0.0, include_left: bool = True, include_right: bool = True) -> bd.Compound:
     return bd.Compound(label="io320_b1a_cam_tappets_gear_train", children=[
-        build_camshaft(crank_deg), build_tappets(crank_deg),
-        build_rear_idler_gears(include_left=include_left, include_right=include_right, crank_deg=crank_deg),
+        with_role(build_camshaft(crank_deg), "camshaft"), build_tappets(crank_deg),
+        with_role(build_rear_idler_gears(include_left=include_left, include_right=include_right, crank_deg=crank_deg),
+                  "timing_idler"),
     ])
 
 

@@ -4,6 +4,10 @@ The exploded layout is chosen by role, never by part number or model. A role is 
 several groups with the same role (cylinder number, left or right magneto). Parts with the same role and unit move as
 one group. Add a role only for a new KIND of part, and place it in a template at the same time.
 
+A builder states the role of what it makes with `with_role`. The role stays on the part through moves, copies, `@memo`,
+the geometry cache and the raw GLB of a bake; a boolean cut makes a new shape, so whoever cuts a part carries it over
+(`carry_role`).
+
 Standard library only.
 """
 
@@ -72,3 +76,34 @@ class PartRole:
 
     def __str__(self) -> str:
         return f"{self.role}:{self.unit}" if self.unit else self.role
+
+    @classmethod
+    def parse(cls, text: str) -> PartRole:
+        role, _, unit = text.partition(":")
+        return cls(role, unit)
+
+
+def with_role(parts, role: str, unit: str = ""):
+    """`parts` (one shape, or a list of them) with every leaf part's role stated. A part whose own builder already
+    stated its role keeps it, so a group can name its general role after the exceptions inside it."""
+    stated = str(PartRole(role, unit))
+    for part in parts if isinstance(parts, (list, tuple)) else (parts,):
+        children = getattr(part, "children", None)
+        if children:
+            with_role(list(children), role, unit)
+        elif stated_role(part) is None:
+            part.part_role = stated
+    return parts
+
+
+def stated_role(part) -> PartRole | None:
+    """The role the part's builder stated, if it did."""
+    text = getattr(part, "part_role", None)
+    return PartRole.parse(text) if text else None
+
+
+def carry_role(source, target):
+    """`target`, a new shape made from `source`, with the role `source` states."""
+    if stated_role(source) is not None:
+        target.part_role = source.part_role
+    return target
