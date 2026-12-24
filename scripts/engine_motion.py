@@ -1,7 +1,8 @@
 """What moves when a parallel-valve flat four runs, and where it is at a crank angle.
 
-Every web bake of an engine, bare or installed, uses this one mechanism: `Mechanism` finds the moving parts of a raw
-export, puts each on its own axis, and gives its keyframes. What differs between engines is data (`BeltDrive`).
+Every web bake of an engine, bare or installed, uses this one mechanism. A part moves as its builder stated
+(`core.part_motion`); no name is read. `Mechanism` takes those motions off a raw export, puts each part on its own axis
+and gives its keyframes. An engine that lacks a motion it must have is refused.
 
 The CAD is built at `REST_CRANK_DEG`, except that rockers, pushrods and valves are built with the valves closed
 (scripts/valvetrain_motion.py). `Mechanism` poses those at the rest angle too, so the assembled model and the exploded
@@ -12,21 +13,20 @@ from __future__ import annotations
 
 import json
 import math
-from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 import valvetrain_motion as VM
+from core.part_motion import SIDED, SIDES, PartMotion
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
-from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m
-from web_glb import RootFrame, node_pose, node_world_bbox_m, q_axis_x, qinv, qmul, qrot, recenter_node_mesh_to_pivot
+from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, GRAPH_DRIVEN, pivot_m
+from web_glb import RootFrame, node_pose, q_axis_x, qinv, qmul, qrot, recenter_node_mesh_to_pivot
 
 REST_CRANK_DEG = VM.REST_CRANK_DEG
 CYCLE_DEG = 720.0
 CYCLE_STEPS = 96  # keyframes 7.5 crank degrees apart
 CAM_PIVOT = (0.0, 0.0, S.camshaft_z / 1000.0)
-CAM_PARTS = ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")
 STARTER_PINION = "MZ_6222_sliding_pinion_study"
 
 Vec = tuple[float, float, float]
@@ -35,61 +35,29 @@ Quat = tuple[float, float, float, float]
 
 @dataclass(frozen=True)
 class BeltDrive:
-    """A machine the crank turns through a belt: its turning parts (lower case, without a group prefix)."""
+    """A machine the crank turns through a belt."""
 
-    parts: tuple[str, ...]
     pivot: Vec
     ratio: float  # turns per crank turn, in the crank's direction
 
 
-ALTERNATOR = BeltDrive(
-    ("c172p_28v_alternator_v_belt_pulley_study", "c172p_28v_alternator_external_cooling_fan",
-     "c172p_28v_alternator_rotor_shaft", "c172p_28v_alternator_claw_pole_rotor_envelope"),
-    (0.0, -0.137, -0.130), 3.0)
-GENERATOR = BeltDrive(  # Delco-Remy 1101915; ratio: FAA TCDS 1E12 Rev. 10, standard generator drive
-    ("delco_1101915_v_belt_pulley_study", "delco_1101915_armature_shaft"),
-    (0.0, -S.generator_install_y / 1000.0, -S.generator_install_drop / 1000.0), 1.91)
+BELTS = {  # by the unit of the `belt` motion
+    "alternator": BeltDrive((0.0, -0.137, -0.130), 3.0),
+    # Delco-Remy 1101915; ratio: FAA TCDS 1E12 Rev. 10, standard generator drive
+    "generator": BeltDrive((0.0, -S.generator_install_y / 1000.0, -S.generator_install_drop / 1000.0), 1.91),
+}
+# What every engine of the family must have moving; which belt drive it has is its own.
+REQUIRED = frozenset(
+    [PartMotion("crank"), PartMotion("cam"), *(PartMotion("gear", key) for key in GRAPH_DRIVEN)]
+    + [PartMotion(kind, str(cyl)) for kind in ("piston", "rod") for cyl in I.CYLINDERS]
+    + [PartMotion(kind, str(cyl), side) for kind in SIDED for cyl in I.CYLINDERS for side in SIDES])
 
 
-@dataclass(frozen=True)
-class Mover:
-    """How the crank drives one part."""
-
-    kind: str  # crank | cam | gear | belt | piston | rod | valve | spring
-    cyl: int = 0
-    role: str = ""  # of a valve part: one of valvetrain_motion.ROLES
-    side: str = ""
-    gear: str = ""  # key in the gear-train graph
-    belt: BeltDrive | None = None
-
-
-def turns_with_crank(name: str) -> bool:
-    return name.lower().startswith(("crankshaft__", "starterring__"))
-
-
-def find_mover(name: str, center_mm: Vec | None, belts: Sequence[BeltDrive],
-               on_crank: Callable[[str], bool] = turns_with_crank) -> Mover | None:
-    """How the part called `name` moves, or None. `center_mm` is needed only when `VM.node_center_needed(name)`."""
-    low = name.lower()
-    if on_crank(name):
-        return Mover("crank")
-    chain = VM.classify(name, center_mm)
-    if chain is not None:
-        role, cyl, side = chain
-        return Mover("spring" if role == "spring" else "valve", cyl=cyl, role=role, side=side)
-    if low.startswith("valvetrain__") and any(k in low for k in CAM_PARTS):
-        return Mover("cam")
-    # Timing idlers and the oil-pump drive shaft (#205). The crank's and cam's own gears were found above.
-    hit = GEAR_TRAIN.match(name)
-    if hit is not None:
-        return Mover("gear", gear=hit[0].key)
-    for belt in belts:
-        if low.split("__")[-1] in belt.parts:
-            return Mover("belt", belt=belt)
-    for cyl in I.CYLINDERS:
-        if low.startswith(f"pistonrod_cyl{cyl}__"):
-            return Mover("rod" if "conrod" in low else "piston", cyl=cyl)
-    return None
+def missing_motions(stated: Iterable[PartMotion | None]) -> list[str]:
+    """What a whole engine whose parts state these motions still lacks."""
+    found = set(stated) - {None}
+    belt = [] if any(m.kind == "belt" for m in found) else ["belt"]
+    return sorted(str(m) for m in REQUIRED - found) + belt
 
 
 def crankpin_and_rod_state(cyl_no: int, crank_deg: float) -> tuple[float, float, float, float]:
@@ -106,7 +74,7 @@ def crankpin_and_rod_state(cyl_no: int, crank_deg: float) -> tuple[float, float,
     return pin_y / 1000.0, pin_z / 1000.0, wrist_y / 1000.0, rod_angle_deg
 
 
-def pose(m: Mover, t0: Vec, r0: Quat, crank_deg: float) -> tuple[Vec, Quat]:
+def pose(m: PartMotion, t0: Vec, r0: Quat, crank_deg: float) -> tuple[Vec, Quat]:
     """Translation and rotation at `crank_deg` of a node that is at (t0, r0) in the CAD pose."""
     turned = crank_deg - REST_CRANK_DEG
     if m.kind == "crank":
@@ -115,18 +83,19 @@ def pose(m: Mover, t0: Vec, r0: Quat, crank_deg: float) -> tuple[Vec, Quat]:
     if m.kind == "cam":  # half speed in the crank's direction (crank -> idler -> cam gear), as the lobes are built
         return t0, qmul(q_axis_x(VM.cam_rotation_deg(crank_deg) - VM.cam_rotation_deg(REST_CRANK_DEG)), r0)
     if m.kind == "gear":
-        return t0, qmul(q_axis_x(GEAR_TRAIN.angle(m.gear, turned)), r0)
+        return t0, qmul(q_axis_x(GEAR_TRAIN.angle(m.unit, turned)), r0)
     if m.kind == "belt":
-        return t0, qmul(q_axis_x(I.CRANK_ROTATION_SIGN * m.belt.ratio * turned), r0)
-    if m.kind == "valve":
-        return VM.node_motion(m.role, m.cyl, m.side, crank_deg).node(t0, r0)
+        return t0, qmul(q_axis_x(I.CRANK_ROTATION_SIGN * BELTS[m.unit].ratio * turned), r0)
+    cyl = int(m.unit)
+    if m.kind in VM.ROLES:
+        return VM.node_motion(m.kind, cyl, m.side, crank_deg).node(t0, r0)
     if m.kind == "piston":
-        slid = crankpin_and_rod_state(m.cyl, crank_deg)[2] - crankpin_and_rod_state(m.cyl, REST_CRANK_DEG)[2]
+        slid = crankpin_and_rod_state(cyl, crank_deg)[2] - crankpin_and_rod_state(cyl, REST_CRANK_DEG)[2]
         return (t0[0], t0[1] + slid, t0[2]), r0
     if m.kind == "rod":
-        x = I.CYLINDERS[m.cyl].x / 1000.0
-        y0, z0, _, a0 = crankpin_and_rod_state(m.cyl, REST_CRANK_DEG)
-        y, z, _, a = crankpin_and_rod_state(m.cyl, crank_deg)
+        x = I.CYLINDERS[cyl].x / 1000.0
+        y0, z0, _, a0 = crankpin_and_rod_state(cyl, REST_CRANK_DEG)
+        y, z, _, a = crankpin_and_rod_state(cyl, crank_deg)
         q = q_axis_x(a - a0)
         rt = qrot(q, (t0[0] - x, t0[1] - y0, t0[2] - z0))
         return (x + rt[0], y + rt[1], z + rt[2]), qmul(q, r0)
@@ -184,42 +153,30 @@ def spring_scales(doc: dict, node_idx: int, axis: int, cyl: int, side: str, cran
 class Mechanism:
     """The moving parts of a raw export whose nodes are still in the engine frame.
 
-    Making one finds them and poses the valve train at the rest angle. Measure the boxes for the exploded layout next,
+    Making one takes the stated motions off the nodes and poses the valve train at the rest angle. Measure the boxes for the exploded layout next,
     then call `settle`, which moves mesh origins and changes no shape.
     """
 
-    def __init__(self, doc: dict, binary: bytearray, belts: Sequence[BeltDrive], *,
-                 on_crank: Callable[[str], bool] = turns_with_crank, require_valvetrain: bool = True):
+    def __init__(self, doc: dict, binary: bytearray, *, require_all: bool = True):
         self.doc, self.binary = doc, binary
-        self.movers: dict[int, Mover] = {}
+        self.movers: dict[int, PartMotion] = {}
         self._from: dict[int, tuple[Vec, Quat]] = {}  # the pose each part's motion starts from
         self._spring_axis: dict[int, int] = {}
         for i, node in enumerate(doc["nodes"]):
-            if "mesh" not in node:
-                continue
-            center = None
-            if VM.node_center_needed(node["name"]):
-                lo, hi = node_world_bbox_m(doc, node)
-                center = tuple(500.0 * (lo[k] + hi[k]) for k in range(3))
-            m = find_mover(node["name"], center, belts, on_crank)
-            if m is None:
-                continue
-            self.movers[i] = m
+            stated = node.get("extras", {}).pop("part_motion", None)  # the bake's, not the published file's
+            if "mesh" in node and stated:
+                self.movers[i] = PartMotion.parse(stated)
+        if require_all and (missing := missing_motions(self.movers.values())):
+            raise ValueError(f"no part states these motions: {', '.join(missing)}. State them where the parts are built "
+                             "(core.part_motion.with_motion)")
+        for i, m in self.movers.items():
+            node = doc["nodes"][i]
             if m.kind == "spring":
-                self._spring_axis[i] = prepare_spring(doc, binary, i, m.cyl, m.side)
-            elif m.kind == "valve":
+                self._spring_axis[i] = prepare_spring(doc, binary, i, int(m.unit), m.side)
+            elif m.kind in VM.ROLES:
                 self._from[i] = node_pose(node)
                 t, r = pose(m, *self._from[i], REST_CRANK_DEG)
                 node["translation"], node["rotation"] = list(t), list(r)
-        found = Counter(m.role for m in self.movers.values() if m.kind == "valve")
-        if require_valvetrain and any(not found[role] for role in VM.ROLES):
-            raise ValueError(f"valve-train parts missing from the GLB: { {r: found[r] for r in VM.ROLES} }")
-
-        names = {node["name"].lower().split("__")[-1] for node in doc["nodes"] if "mesh" in node}
-        for belt in belts:
-            missing = [part for part in belt.parts if part not in names]
-            if missing and len(missing) < len(belt.parts):  # a renamed part would stand still while its shaft turns
-                raise ValueError(f"belt-driven parts missing from the GLB: {missing}")
 
     def settle(self) -> None:
         """Put the origin of every part that turns about its own shaft on that shaft, so it turns without sagging
@@ -234,8 +191,8 @@ class Mechanism:
 
                 pivot = starter_pivot()
             elif m is not None:
-                pivot = {"cam": lambda: CAM_PIVOT, "gear": lambda: pivot_m(m.gear),
-                         "belt": lambda: m.belt.pivot}.get(m.kind, lambda: None)()
+                pivot = {"cam": lambda: CAM_PIVOT, "gear": lambda: pivot_m(m.unit),
+                         "belt": lambda: BELTS[m.unit].pivot}.get(m.kind, lambda: None)()
             if pivot is not None:
                 recenter_node_mesh_to_pivot(self.doc, self.binary, i, pivot)
             if m is not None:
@@ -247,7 +204,7 @@ class Mechanism:
         if m is None:
             return []
         if m.kind == "spring":
-            return [("scale", spring_scales(self.doc, i, self._spring_axis[i], m.cyl, m.side, crank_degs))]
+            return [("scale", spring_scales(self.doc, i, self._spring_axis[i], int(m.unit), m.side, crank_degs))]
         t0, r0 = self._from[i]
         trans: list[float] = []
         rots: list[float] = []
@@ -255,8 +212,8 @@ class Mechanism:
             t, r = pose(m, t0, r0, cd)
             trans.extend(frame.translation(t))
             rots.extend(frame.rotation(r))
-        if m.kind == "valve":
-            return [("translation", trans)] + ([("rotation", rots)] if m.role in ("pushrod", "rocker") else [])
+        if m.kind in VM.ROLES:
+            return [("translation", trans)] + ([("rotation", rots)] if m.kind in ("pushrod", "rocker") else [])
         if m.kind == "piston":
             return [("translation", trans)]
         travels = m.kind == "rod" or (m.kind == "crank" and any(abs(v) > 1e-7 for v in t0))

@@ -7,6 +7,7 @@ import importlib.util
 import math
 import struct
 import sys
+import re
 import shutil
 import tempfile
 import unittest
@@ -21,10 +22,25 @@ import bake_web_motion as bwm  # noqa: E402
 import web_system_flows as wsf  # noqa: E402
 
 
+# What the builders of these parts state (core.part_motion), for the synthetic files that have no builder.
+_MOTIONS = (
+    (r"crankshaft__|starterring__|prop__", "crank"),
+    (r"valvetrain__cam", "cam"),
+    (r"valvetrain__tappet_body", "tappet:1:intake"),
+    (r"pistonrod_cyl(\d)__conrod", r"rod:\1"),
+    (r"pistonrod_cyl(\d)__", r"piston:\1"),
+    (r"cylinder_(\d)__(pushrod|rocker)_1$", r"\2:\1:intake"),
+    (r"cylinder_(\d)__(pushrod|rocker)_2$", r"\2:\1:exhaust"),
+    (r"cylinder_(\d)__(intake|exhaust)_(?:inner|outer)_spring", r"spring:\1:\2"),
+    (r"cylinder_(\d)__(intake|exhaust)_(?:valve_|upper_retainer|keeper_)", r"valve:\1:\2"),
+    (r"accessories__delco_1101915_(?:v_belt_pulley_study|armature_shaft)", "belt:generator"),
+)
+
+
 def state_roles(glb: bytes, installed: dict[str, str] | None = None) -> bytes:
     """The synthetic raw engine file as the CAD export writes one: each part's node carries the role its builder states.
     The parts here have no builder, so an engine part gets the role its name has always had, and an installed part the
-    one given in `installed` (name to role)."""
+    one given in `installed` (name to role). Moving parts get their motion from `_MOTIONS`."""
     from core.legacy_part_roles import role_of
     from scripts.web_glb import load_glb, pack_glb
 
@@ -36,6 +52,10 @@ def state_roles(glb: bytes, installed: dict[str, str] | None = None) -> bytes:
         if "mesh" in node:
             at = tuple(1000.0 * v for v in node.get("translation", (0.0, 0.0, 0.0)))
             node.setdefault("extras", {})["part_role"] = (installed or {}).get(node["name"]) or str(role_of(node["name"], at))
+            for pattern, motion in _MOTIONS:
+                if hit := re.match(pattern, node["name"].lower()):
+                    node["extras"]["part_motion"] = hit.expand(motion)
+                    break
     return pack_glb(doc, binary)
 
 
@@ -359,16 +379,16 @@ def exhaust_lift(opens_after_tc=122.0, closes_after_tc=378.0):
 class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_exports_normalized_layers_without_changing_glb(self):
-        from scripts.bake_o320_web_release import bake_animations
+        from scripts.bake_engine_web_release import bake_animations
 
         specs = self._standalone_parts()
         glb, _ = _make_synthetic_glb(specs)
         with tempfile.TemporaryDirectory() as tmp:
             source, baseline, enriched = (Path(tmp) / name for name in ("input.glb", "baseline.glb", "enriched.glb"))
             source.write_bytes(state_roles(glb))
-            expected_ids = bake_animations(source, baseline)
+            expected_ids = bake_animations(source, baseline, require_all=False)
             layers = {}
-            self.assertEqual(bake_animations(source, enriched, teardown_layers=layers), expected_ids)
+            self.assertEqual(bake_animations(source, enriched, teardown_layers=layers, require_all=False), expected_ids)
             self.assertEqual(baseline.read_bytes(), enriched.read_bytes())
         self.assertEqual(layers, {
             "crankshaft_forging_75008": 4,
@@ -384,9 +404,8 @@ class TestWebSystemFlows(unittest.TestCase):
 
     @staticmethod
     def _standalone_parts():
-        from scripts.bake_o320_web_release import VM
-        # The full O-320 bake requires all four valve-train roles. Place the
-        # synthetic tappet mesh centre on the actual cylinder 1 intake guide.
+        from scripts import valvetrain_motion as VM
+        # Place the synthetic tappet mesh centre on the actual cylinder 1 intake guide.
         guide = VM.I.tappet_guide(1, VM.guide_index(1, "intake"))
         gx, gy, gz = guide.point(0.0)
         tappet_origin = (gx / 1000 - 0.005, gy / 1000 - 0.005, gz / 1000)
@@ -406,21 +425,22 @@ class TestWebSystemFlows(unittest.TestCase):
     def test_o320_bake_sorts_every_magneto_the_engines_place(self):
         """Every Slick model the engines place gets the magneto role, material and ignition group (#412)."""
         from core.legacy_part_roles import role_of
-        from scripts.bake_o320_web_release import _contract_group_for, _semantic_material_name
+        from scripts.bake_engine_web_release import _semantic_material_name
+        from scripts.part_sorting import o320_group
 
         for model in ("4371", "4370", "4251", "4250"):
             for part in ("main_frame", "distributor_housing", "pilot_adapter", "harness_plate"):
                 name = f"Slick_{model}_left_{part}"
                 with self.subTest(name=name):
                     self.assertEqual(role_of(name, (0.0, 100.0, 0.0)).role, "magneto")
-                    self.assertEqual(_contract_group_for(name), "ignition")
+                    self.assertEqual(o320_group(name), "ignition")
         self.assertEqual(_semantic_material_name("Slick_4251_left_main_frame"),
                          _semantic_material_name("Slick_4371_left_main_frame"))
 
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_standalone_starter_contract_and_clip_agree(self):
         import copy
-        from scripts.bake_o320_web_release import bake_animations, build_contract
+        from scripts.bake_engine_web_release import bake_animations, build_contract
         from scripts.web_glb import load_glb, pack_glb
         from scripts.starter_motion import pivot_m
 
@@ -441,7 +461,7 @@ class TestWebSystemFlows(unittest.TestCase):
             doc["nodes"][-2]["mesh"] = 1
             source.write_bytes(pack_glb(doc, binary))
             study, layers = {}, {}
-            ids = bake_animations(source, out, teardown_layers=layers, study=study)
+            ids = bake_animations(source, out, teardown_layers=layers, study=study, require_all=False)
             contract = build_contract(ids, out, teardown_layers=layers, study=study)
             doc, _ = load_glb(out)
         self.assertEqual(doc["animations"][-1]["name"], "starting-system")

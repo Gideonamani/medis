@@ -71,12 +71,10 @@ def build_parts(model: str) -> list[tuple[str, object]]:
             parts = installation_parts()
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
-            if model == IO320:
-                from bake_io320_web_release import _canonical_part_id
-            else:
-                from bake_o320_web_release import _canonical_part_id
+            from part_sorting import io320_part_id, o320_part_id
 
-            return [(_canonical_part_id(s.label), s) for _, build, args in engine_groups(model) for s in build(*args)]
+            part_id = io320_part_id if model == IO320 else o320_part_id
+            return [(part_id(s.label), s) for _, build, args in engine_groups(model) for s in build(*args)]
         return [(p.solid.label, p.solid) for p in parts]
 
 

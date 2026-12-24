@@ -27,6 +27,7 @@ import build123d as bd
 from build123d.topology import downcast
 from cad import model
 
+from core.part_motion import on_cylinder
 from core.part_roles import with_role
 from core.shared_parts import shared
 from engines.lycoming_io320_b1a import interfaces as I_B1A
@@ -189,7 +190,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
         cylinder = _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
-        out.extend(p for p in with_role(cylinder, "cylinder", str(n)) if p.label not in clip_screws)
+        out.extend(p for p in on_cylinder(with_role(cylinder, "cylinder", str(n)), n) if p.label not in clip_screws)
     return out
 
 

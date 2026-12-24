@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import functools
 import math
-import re
 from dataclasses import dataclass
 
 from engines.lycoming_io320_b1a import interfaces as I
@@ -326,14 +325,6 @@ def valve_pose(cyl: int, side: str, crank_deg: float) -> ValvePose:
     return ValvePose(lift, opening, math.degrees(angle), tappet, pushrod, rocker, valve, case1, ball1)
 
 
-# ----------------------------------------------------------------------------------------------- web-model node names
-TAPPET_PART = re.compile(
-    r"^valvetrain__(tappet_body_72877|hydraulic_(cylinder|plunger|return_spring|check_ball|check_pin)_78290"
-    r"|pushrod_socket_78524)(_\d+)?$"
-)
-_CYL_PART = re.compile(r"^cylinder_(\d)__(.+)$")
-
-
 def spring_seat(cyl: int, side: str) -> Vec:
     """Where the springs of a valve stand on their lower seat, on the valve axis (engine mm)."""
     return _to_world(I.CYLINDERS[cyl], (_local_valve(SIDES.index(side)).x, CA.VALVE_Y, CA.SPRING_SEAT_Z))
@@ -354,60 +345,9 @@ def spring_scale(cyl: int, side: str, crank_deg: float) -> float:
     return 1.0 - valve_pose(cyl, side, float(crank_deg)).valve_lift / span
 
 
-def _side_of_valve_part(rest: str) -> str | None:
-    for side in SIDES:
-        if rest.startswith(f"{side}_") and any(k in rest for k in ("valve_", "upper_retainer", "keeper_", "rotator_cap")):
-            return side
-    return None
-
-
-def classify(raw_name: str, center_mm: Vec | None = None) -> tuple[str, int, str] | None:
-    """(role, cylinder, side) of a valve-train node that moves with its valve, else None.
-
-    Roles: "tappet", "pushrod", "rocker" (the arm and its bushing) and "valve" (valve, retainer, keepers, rotator cap),
-    and "spring" (the inner and outer coils, which shorten rather than move: not one of the rigid `ROLES`).
-    Tappet parts carry no cylinder in their name, so their centre (engine mm) picks the nearest tappet guide.
-    """
-    low = raw_name.lower()
-    if TAPPET_PART.match(low):
-        if center_mm is None:
-            raise ValueError(f"{raw_name}: a tappet part needs its centre")
-        best = None
-        for cyl in I.CYLINDERS:
-            for side in SIDES:
-                guide = I.tappet_guide(cyl, guide_index(cyl, side))
-                rel = _sub(center_mm, guide.point(0.0))
-                d = _len(_sub(rel, _mul(guide.direction, _dot(rel, guide.direction))))
-                if best is None or d < best[0]:
-                    best = (d, cyl, side)
-        if best[0] > 0.5 * CS.LOBE_R_BASE:
-            raise ValueError(f"{raw_name} is {best[0]:.1f} mm off every tappet guide")
-        return "tappet", best[1], best[2]
-    m = _CYL_PART.match(low)
-    if not m:
-        return None
-    cyl, rest = int(m.group(1)), m.group(2)
-    for prefix, role in (("pushrod_", "pushrod"), ("rocker_arm_bushing_", "rocker"), ("rocker_", "rocker")):
-        tail = rest[len(prefix):]
-        if rest.startswith(prefix) and tail in ("1", "2"):
-            return role, cyl, SIDES[int(tail) - 1]
-    for side in SIDES:
-        if rest in (f"{side}_inner_spring", f"{side}_outer_spring"):
-            return "spring", cyl, side
-    side = _side_of_valve_part(rest)
-    if side:
-        return "valve", cyl, side
-    return None
-
-
 def node_motion(role: str, cyl: int, side: str, crank_deg: float) -> Rigid:
-    """Rigid motion of a classified node from its CAD pose to its pose at `crank_deg`."""
+    """Rigid motion of a part (`role` is one of ROLES) from its CAD pose to its pose at `crank_deg`."""
     return getattr(valve_pose(cyl, side, float(crank_deg)), role)
-
-
-def node_center_needed(raw_name: str) -> bool:
-    """True when `classify` needs the node's centre (the tappet parts carry no cylinder in their name)."""
-    return bool(TAPPET_PART.match(raw_name.lower()))
 
 
 if __name__ == "__main__":

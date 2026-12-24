@@ -1,31 +1,19 @@
 #!/usr/bin/env python3
-"""Bake the verified 554-solid Lycoming O-320-D2J GLB into a 4212PistonEngine web release.
+"""Bake a bare engine of the parallel-valve family into an animated 4212PistonEngine web release.
 
-Bakes three glTF animation clips into the reopened 554-solid GLB:
-  1. `operating-cycle` (8.0 s, 720° 4-stroke cycle):
-       - Crankshaft + 149T starter ring gear: 720° continuous rotation
-       - Camshaft + cam gear: 360° half-speed rotation about camshaft axis, in the crank's direction
-       - 2x timing idlers: turned against the crank at the gear-train ratio about their own shafts, and the
-         61174 oil-pump drive shaft with the crank gear (the gear-train graph, gear_train.py, issue #205)
-       - 8x valve trains driven by the cam lobes (scripts/valvetrain_motion.py): hydraulic tappets
-         slide on their lobes, pushrods follow the tappet sockets, rockers turn on their shafts and
-         the valves (with retainers, keepers and rotator caps) open by the rocker travel
-       - 4x Pistons: exact slider-crank reciprocation (stroke = 98.425 mm)
-       - 4x Connecting rods: exact crankpin orbit + wrist-pin angular swing
-       - ALX-8403 pulley, 12-blade fan & rotor shaft: belt-driven rotation
-  2. `exploded`: the engine comes apart around the crankshaft, stage by stage, from the outside in. The layout and
-       its order come from the engine template (`installation_clip.py`, docs/exploded-view-standard.md section 0).
-       - Reassembly is declared in the 4212.animated-study/v1 contract via
-         `"clip": "exploded", "reverse": true` (zero duplicate clip bytes).
+`--engine` names it; what each engine says of itself (names, contract words) is an `EngineBake` below, and everything
+else is shared. The raw GLB carries what each part's builder stated: its role and its motion (`core/part_roles.py`,
+`core/part_motion.py`).
 
-  3. `starting-system` (8.0 s): illustrative pinion travel and synchronized cranking.
+  1. `operating-cycle` (8 s, one 720 degree cycle): crank, cam, timing gears, pistons, rods, valve trains and the belt
+     drive, posed by `scripts/engine_motion.py`.
+  2. `exploded`: the engine comes apart around the crankshaft, from the outside in. Layout and order come from the engine
+     template (`installation_clip.py`, docs/exploded-view-standard.md section 0). Reassembly is the same clip in
+     reverse, declared in the contract.
+  3. `starting-system` (O-320s): illustrative pinion travel and synchronized cranking.
 
-Then optimizes via `tools/web-export/optimize_model.mjs` (meshopt + gzip), checks
-`releases/web-budget.json`, verifies real motion via `inspect_motion.mjs`, and writes
-the hash-bound `lycoming-o320-d2j-contract.json` + release summary.
-
-`--engine` bakes another wide-deck carburetted O-320 of the family registry from the same groups (the O-320-E2D,
-issue #330): its model id, contract name and contract text follow the engine; the motions are the same mechanism.
+Then optimizes via `tools/web-export/optimize_model.mjs` (meshopt + gzip), checks `releases/web-budget.json`, measures the
+motion with `inspect_motion.mjs`, writes the hash-bound contract and checks it (`verify_4212_export.py`).
 """
 
 from __future__ import annotations
@@ -34,23 +22,116 @@ import argparse
 import json
 import subprocess
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import valvetrain_motion as VM
 from core.explode_plan import Plan
 from core.part_roles import PartRole
-from engine_motion import ALTERNATOR, STARTER_PINION, BeltDrive, Mechanism, operating_tracks
+from engine_motion import STARTER_PINION, Mechanism, operating_tracks
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 from installation_clip import contract_motions, exploded_channels, plan_for
-from part_sorting import o320_group as _contract_group_for, o320_part_id as _canonical_part_id
+from part_sorting import io320_group, io320_part_id, o320_group, o320_part_id
+from verify_4212_export import verify as verify_4212
 from web_glb import GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256
 
 OP_DURATION = 8.0
+
+
+@dataclass(frozen=True)
+class EngineBake:
+    """What one engine says of itself; everything else is shared."""
+
+    model: str
+    part_id: Callable[[str], str]  # a raw node's published name
+    group_of: Callable[[str], str]
+    groups: dict[str, str]  # contract group -> label, in the order they are listed
+    scope: Callable[[int], str]  # from the number of parts
+    operating_note: str
+    reference: str
+    starting_system: bool = True  # bake the starter's own clip
+
+
+def _o320(text: dict) -> EngineBake:
+    """A wide-deck carburetted O-320 of the family registry, from the `contract` of its `preview.json`."""
+    return EngineBake(
+        model=text["model"], part_id=o320_part_id, group_of=o320_group, reference=text["reference"],
+        groups={
+            "crankcase": "Crankcase and crankshaft",
+            **{f"cylinder-{n}": f"Cylinder {n}" for n in (1, 2, 3, 4)},
+            "sump": "Oil sump, drainbacks and filter",
+            "accessory-housing": "Accessory housing and oil pump",
+            "ignition": text.get("ignition", "Dual Slick 4371 ignition"),
+            "fuel-induction": text.get("fuel", "MA-4SPA carburetor and intake"),
+            "starter-charging": "Starter and ALX-8403 alternator",
+            "timing-train": "Timing gears, camshaft and tappets",
+        },
+        scope=lambda count: (
+            f"Pure-CAD standalone Lycoming {text['name']} reconstruction verified across all 6 MEDIS "
+            f"assembly gates ({count} solids, photo-derived 9-solid Electro MZ-6222 starter, "
+            f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
+            f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
+            f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
+            f"the rear timing gears in mesh ({I_B1A.CRANK_GEAR_TEETH}T crank gear, two {I_B1A.IDLER_GEAR_TEETH}T idlers, "
+            f"{I_B1A.CAM_GEAR_TEETH}T cam gear), "
+            f"starter ring gear and alternator drive; "
+            f"the exploded clip takes the engine apart around the crankshaft, from the outside in, with "
+            f"reassembly played in reverse from the same clip."
+        ),
+        operating_note="720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (13T crank gear, two 26T idlers, 26T cam gear) in mesh, starter ring gear and belt-driven alternator.",
+    )
+
+
+IO320_GROUPS = {
+    "crankcase": "Crankcase (Type 2 18° dynafocal)",
+    "crankshaft": "Crankshaft & propeller flange",
+    "timing-train": "Camshaft, tappets & rear timing gear train",
+    "cylinder-1": "Cylinder 1 & piston/rod",
+    "cylinder-2": "Cylinder 2 & piston/rod",
+    "cylinder-3": "Cylinder 3 & piston/rod",
+    "cylinder-4": "Cylinder 4 & piston/rod",
+    "ignition": "Dual Slick 4373 magnetos, REM38E plugs & harness",
+    "starter-charging": "Starter ring gear, Electro MZ-6222 starter & Delco 1101915 generator",
+    "accessory-housing": "76112 rear accessory housing, 78528 oil pump & filter/bypass",
+    "sump": "74513 oil sump, 77526 oil filler/dipstick & drainbacks",
+    "fuel-induction": "RSA-5AD1 fuel injection servo, HiP pump, 2524232-2 flow divider & lines",
+    "governor-vacuum": "Hartzell F-6-3A prop governor & Airborne 211CC vacuum pump",
+}
+
+
+def _io320_scope(count: int) -> str:
+    return (
+        f"Pure-CAD standalone Lycoming IO-320-B1A reconstruction ({count} solids: "
+        f"Type 2 18° dynafocal crankcase, full cranktrain/valvetrain internals, 4 parallel-valve cylinders, "
+        f"RSA-5AD1 rear fuel injection servo, 2524232-2 flow divider with drilled slotted fillister screws "
+        f"and CW-locking paired safety wires, 9-solid Electro MZ-6222 starter, 8.00 in 77526 oil filler/dipstick, "
+        f"and 5/8\"-24 ignition harness B-nuts). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
+        f"8 cam-driven valve trains (1-3-2-4 firing order), rear timing gears ({I_B1A.CRANK_GEAR_TEETH}T crank, "
+        f"two {I_B1A.IDLER_GEAR_TEETH}T idlers, {I_B1A.CAM_GEAR_TEETH}T cam), starter ring gear and Delco 1101915 "
+        f"generator drive (1.91:1); the exploded clip takes the engine apart around the crankshaft, from the outside in, and reassembly plays it in reverse."
+    )
+
+
+def _engines() -> dict[str, EngineBake]:
+    from families.lycoming_parallel_valve.variants import preview_engines
+
+    return {
+        **{v.engine_id: _o320({"model": v.preview["model_id"], **v.preview["contract"]}) for v in preview_engines()},
+        "lycoming_io320_b1a": EngineBake(
+            model="lycoming-io320-b1a", part_id=io320_part_id, group_of=io320_group, groups=IO320_GROUPS,
+            scope=_io320_scope, starting_system=False,
+            operating_note="720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & rods, half-speed camshaft driving 8 tappets, pushrods, rockers & valves, rear timing gear train (13T/26T/26T), starter ring gear, and 1.91:1 Delco 1101915 generator drive.",
+            reference="Lycoming PC-303, 60297-31, 60294-7-13, SSP-499C, SI-1121, SB-342E/H, FAA TCDS 1E12, Precision Airmotive 15-338E & Champion L-1318H.",
+        ),
+    }
+
+
+ENGINES = _engines()
 
 
 def explode_plan(model: str, doc: dict, mesh_entries: list[tuple[int, int, str, str]]) -> Plan:
@@ -66,34 +147,35 @@ def explode_plan(model: str, doc: dict, mesh_entries: list[tuple[int, int, str, 
     return plan_for(model, boxes, stated=stated)
 
 
-def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None,
-                    study: dict | None = None, model: str = "lycoming-o320-d2j", part_id=_canonical_part_id,
-                    belts: tuple[BeltDrive, ...] = (ALTERNATOR,), starting_system: bool = True,
-                    require_valvetrain: bool = True) -> list[str]:
-    """Bake the operating and exploded clips of a bare engine. `part_id` gives a raw node its published name."""
+def bake_animations(source_glb: Path, out_unopt_glb: Path, *, engine: str = "lycoming_o320_d2j",
+                    teardown_layers: dict[str, int] | None = None, study: dict | None = None,
+                    require_all: bool = True) -> list[str]:
+    """Bake the operating and exploded clips of a bare engine. `require_all=False` lets a test bake part of one."""
+    profile = ENGINES[engine]
     doc, binary = load_glb(source_glb)
     binary = merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
     scene_idx = doc.get("scene", 0)
     frame = RootFrame(doc)
-    mechanism = Mechanism(doc, binary, belts, require_valvetrain=require_valvetrain)
+    mechanism = Mechanism(doc, binary, require_all=require_all)
 
     # Collect mesh nodes in stable order and map old index -> flattened index (0..N-1).
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):
         if "mesh" in node:
-            mesh_entries.append((old_idx, len(mesh_entries), node["name"], part_id(node["name"])))
+            mesh_entries.append((old_idx, len(mesh_entries), node["name"], profile.part_id(node["name"])))
 
     part_names = [cid for _, _, _, cid in mesh_entries]
     if len(set(part_names)) != len(part_names):
         raise ValueError("Duplicate canonical part IDs detected during normalization")
-    plan = explode_plan(model, doc, mesh_entries)
+    plan = explode_plan(profile.model, doc, mesh_entries)
     if teardown_layers is not None:
         from core.system_membership import normalize_solver_layers
 
         teardown_layers.update(normalize_solver_layers(plan.layer))
     if study is not None:
         study["exploded"] = contract_motions(plan)
+        study["moving"] = {cid for old, _, _, cid in mesh_entries if old in mechanism.movers}
 
     # --- Clip 1: operating-cycle, from cylinder 1 firing TDC (0 deg): scripts/engine_motion.py ---
     mechanism.settle()
@@ -127,7 +209,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
     anim.add_clip("operating-cycle", op_tracks)
     anim.add_clip("exploded", exp_tracks)
 
-    if starting_system and STARTER_PINION in part_names:
+    if profile.starting_system and STARTER_PINION in part_names:
         from scripts.bake_web_motion import Bake
         from scripts.web_system_flows import SystemFlowBuilder
 
@@ -146,7 +228,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
 
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)
     out_unopt_glb.write_bytes(pack_glb(doc, binary))
-    print(f"Baked unoptimized animated {model} GLB: {out_unopt_glb} ({out_unopt_glb.stat().st_size / MIB:.2f} MiB, "
+    print(f"Baked unoptimized animated {profile.model} GLB: {out_unopt_glb} ({out_unopt_glb.stat().st_size / MIB:.2f} MiB, "
           f"{len(op_tracks)} operating tracks, {len(exp_tracks)} exploded tracks)")
     return part_names
 
@@ -208,86 +290,34 @@ def human_label(name: str) -> str:
     return name.replace("__", " · ").replace("_", " ")
 
 
-def _is_cylinder_valve_train(pid: str) -> bool:
-    """A cylinder's rocker shaft, rockers, pushrods or valve hardware (shown in the operating display)."""
-    for n in (1, 2, 3, 4):
-        pref = f"Cylinder {n} · "
-        if pid.startswith(pref):
-            rest = pid[len(pref):]
-            return rest.startswith("rocker_shaft") or VM.classify(f"Cylinder_{n}__{rest}") is not None
-    return False
-
-
-# What the contract says of each engine this script can bake: model id, the words that differ, and its sources, from
-# the `contract` of each engine's `preview.json` (families/lycoming_parallel_valve/variants.py).
-def _engine_text() -> dict[str, dict]:
-    from families.lycoming_parallel_valve.variants import preview_engines
-
-    return {v.engine_id: {"model": v.preview["model_id"], **v.preview["contract"]} for v in preview_engines()}
-
-
-ENGINE_TEXT = _engine_text()
-
-
 def build_contract(part_names: list[str], decoded_glb: Path, *, study: dict,
                    teardown_layers: dict[str, int] | None = None, engine: str = "lycoming_o320_d2j") -> dict:
-    text = ENGINE_TEXT[engine]
-    groups = [
-        {"id": "crankcase", "label": "Crankcase and crankshaft"},
-        {"id": "cylinder-1", "label": "Cylinder 1"},
-        {"id": "cylinder-2", "label": "Cylinder 2"},
-        {"id": "cylinder-3", "label": "Cylinder 3"},
-        {"id": "cylinder-4", "label": "Cylinder 4"},
-        {"id": "sump", "label": "Oil sump, drainbacks and filter"},
-        {"id": "accessory-housing", "label": "Accessory housing and oil pump"},
-        {"id": "ignition", "label": text.get("ignition", "Dual Slick 4371 ignition")},
-        {"id": "fuel-induction", "label": text.get("fuel", "MA-4SPA carburetor and intake")},
-        {"id": "starter-charging", "label": "Starter and ALX-8403 alternator"},
-        {"id": "timing-train", "label": "Timing gears, camshaft and tappets"},
-    ]
-    group_labels = {g["id"]: g["label"] for g in groups}
+    """The hash-bound 4212.animated-study/v1 contract, with the canonical systems (`core.system_membership`)."""
+    from core.system_membership import enrich_contract
 
-    parts = []
-    visible_operating = []
-    ghost_operating = []
-
+    profile = ENGINES[engine]
+    parts, visible, ghost = [], [], []
     for pid in part_names:
-        gid = _contract_group_for(pid)
+        gid = profile.group_of(pid)
         parts.append({
             "id": pid,
             "label": human_label(pid),
             "group": gid,
-            "description": f"{group_labels[gid]}. Parametric CAD solid: {pid}.",
+            "description": f"{profile.groups[gid]}. Parametric CAD solid: {pid}.",
         })
         low = pid.lower()
-        if (
-            low.startswith(("crankshaft", "valvetrain__", "pistonrod_", "starterring__", "cyl-"))
-            or _is_cylinder_valve_train(pid)
-            or low in ALTERNATOR.parts
-        ):
-            visible_operating.append(pid)
+        # The operating view shows what moves and the shafts and gears it moves on, inside ghosted castings.
+        if pid in study["moving"] or "rocker_shaft" in low or low.startswith(("crankshaft", "valvetrain__", "starterring__")):
+            visible.append(pid)
         elif low.startswith("crankcase_") or low.endswith(("nitrided_barrel", "cast_head_lw-12416")):
-            ghost_operating.append(pid)
-
-    from core.system_membership import enrich_contract
-
+            ghost.append(pid)
+    present = {part["group"] for part in parts}
     return enrich_contract({
         "schema": "4212.animated-study/v1",
-        "model": text["model"],
-        "scope": (
-            f"Pure-CAD standalone Lycoming {text['name']} reconstruction verified across all 6 MEDIS "
-            f"assembly gates ({len(part_names)} solids, photo-derived 9-solid Electro MZ-6222 starter, "
-            f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
-            f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
-            f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
-            f"the rear timing gears in mesh ({I_B1A.CRANK_GEAR_TEETH}T crank gear, two {I_B1A.IDLER_GEAR_TEETH}T idlers, "
-            f"{I_B1A.CAM_GEAR_TEETH}T cam gear), "
-            f"starter ring gear and alternator drive; "
-            f"the exploded clip takes the engine apart around the crankshaft, from the outside in, with "
-            f"reassembly played in reverse from the same clip."
-        ),
-        "reference": text["reference"],
-        "groups": groups,
+        "model": profile.model,
+        "scope": profile.scope(len(part_names)),
+        "reference": profile.reference,
+        "groups": [{"id": gid, "label": label} for gid, label in profile.groups.items() if gid in present],
         "parts": parts,
         "motions": [
             {
@@ -296,18 +326,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, study: dict,
                 "loop": True,
                 "loopable": True,
                 "degrees": 720,
-                "stages": [
-                    {
-                        "progress": 0,
-                        "label": "Four-stroke engine operation",
-                        "note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (13T crank gear, two 26T idlers, 26T cam gear) in mesh, starter ring gear and belt-driven alternator.",
-                    }
-                ],
-                "display": {
-                    "visiblePartIds": visible_operating,
-                    "ghostPartIds": ghost_operating,
-                    "allowAssembled": True,
-                },
+                "stages": [{"progress": 0, "label": "Four-stroke engine operation", "note": profile.operating_note}],
+                "display": {"visiblePartIds": visible, "ghostPartIds": ghost, "allowAssembled": True},
             },
             *study["exploded"],
         ] + study.get("motions", []),
@@ -318,10 +338,10 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, study: dict,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True, help="Static verified 554-solid O-320-D2J GLB")
+    parser.add_argument("--source", type=Path, required=True, help="Raw GLB of the engine, with its parts' roles and motions")
     parser.add_argument("--out", type=Path, required=True, help="Output directory for web release artifacts")
-    parser.add_argument("--name", default="lycoming-o320-d2j-operating-internals-20261202", help="Release filename stem")
-    parser.add_argument("--engine", default="lycoming_o320_d2j", choices=sorted(ENGINE_TEXT),
+    parser.add_argument("--name", required=True, help="Release filename stem")
+    parser.add_argument("--engine", default="lycoming_o320_d2j", choices=sorted(ENGINES),
                         help="Registered engine the source GLB was built from (default the O-320-D2J)")
     args = parser.parse_args()
 
@@ -330,7 +350,7 @@ def main() -> int:
     teardown_layers: dict[str, int] = {}
     study = {}
     part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers, study=study,
-                                 model=ENGINE_TEXT[args.engine]["model"])
+                                 engine=args.engine)
 
     print("Optimizing animated GLB with meshopt (tools/web-export/optimize_model.mjs)...")
     report = optimize(unopt, args.out, args.name, load_budget())
@@ -360,8 +380,13 @@ def main() -> int:
               f"max_trans={max_tr:.1f}mm, max_rot={max_rot:.1f}°")
 
     contract = build_contract(part_names, opt_glb, teardown_layers=teardown_layers, study=study, engine=args.engine)
-    contract_path = args.out / f"{ENGINE_TEXT[args.engine]['model']}-contract.json"
+    contract_path = args.out / f"{ENGINES[args.engine].model}-contract.json"
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
+    checked = verify_4212(opt_glb, contract_path)
+    if checked["errors"]:
+        print("verify_4212_export ERRORS:", checked["errors"])
+        return 1
+    print(f"verify_4212_export PASSED ({len(part_names)} parts, {len(checked['clips'])} motions).")
 
     meta = {
         "name": args.name,

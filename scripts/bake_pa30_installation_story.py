@@ -29,11 +29,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import bake_io320_web_release as io320  # noqa: E402
-from bake_o320_web_release import human_label  # noqa: E402
+from bake_engine_web_release import human_label  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
-from engine_motion import GENERATOR, REST_CRANK_DEG, Mechanism, operating_tracks, turns_with_crank  # noqa: E402
+from engine_motion import REST_CRANK_DEG, Mechanism, operating_tracks  # noqa: E402
+from part_sorting import io320_group, io320_part_id  # noqa: E402
 from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
 from web_glb import (  # noqa: E402
     GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256,
@@ -60,14 +60,14 @@ def _contract_group_for(name: str) -> str:
         return "firewall-plumbing"
     if name.startswith(("Mount__", "Firewall__")):
         return "mount-firewall"
-    return io320._contract_group_for(name)
+    return io320_group(name)
 
 
 def bake_animations(
     source_glb: Path,
     out_unopt_glb: Path,
     *,
-    require_valvetrain: bool = True,
+    require_all: bool = True,
 ) -> tuple[list[str], Plan]:
     """Bake operating-cycle and layered exploded clips into a PA-30 installation GLB."""
     doc, binary = load_glb(source_glb)
@@ -76,8 +76,7 @@ def bake_animations(
 
     scene_idx = doc.get("scene", 0)
     frame = RootFrame(doc)
-    mechanism = Mechanism(doc, binary, (GENERATOR,), require_valvetrain=require_valvetrain,
-                          on_crank=lambda name: turns_with_crank(name) or name.startswith("Prop__"))
+    mechanism = Mechanism(doc, binary, require_all=require_all)
 
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):
@@ -85,7 +84,7 @@ def bake_animations(
             continue
         raw_name = node["name"]
         cid = raw_name if raw_name.startswith(("Prop__", "Cowl__", "Nacelle__", "Baffle__", "OilCooler__",
-                                               "Exhaust__", "Ducting__", "FWPlumbing__", "Mount__", "Firewall__")) else io320._canonical_part_id(raw_name)
+                                               "Exhaust__", "Ducting__", "FWPlumbing__", "Mount__", "Firewall__")) else io320_part_id(raw_name)
         mesh_entries.append((old_idx, node["mesh"], raw_name, cid))
 
     # Deduplicate any identical IDs cleanly

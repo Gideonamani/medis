@@ -55,10 +55,11 @@ class GeometryCacheTest(unittest.TestCase):
             return self.G.cached_parts("unit", self._build, *args)
 
     def test_finish_and_face_paint_survive_a_reload(self):
-        """A reloaded solid exports the same material and part role as a freshly built one (#329, #398)."""
+        """A reloaded solid exports the same material, part role and motion as a freshly built one (#329, #398)."""
         from cad.build123d import paint
         from cad.engine.kernel.memo import FACE_COLORS, FACE_MATERIALS
         from core.materials import finish_of, get_finish, style
+        from core.part_motion import stated_motion, with_motion
         from core.part_roles import stated_role, with_role
 
         def build():
@@ -66,7 +67,7 @@ class GeometryCacheTest(unittest.TestCase):
             box = style(self.bd.Solid.make_box(4, 5, 6), "finished_box", "gear_steel")
             paint(box, box.faces()[0], get_finish("fastener_cadmium"))
             paint(box, box.faces()[1], "#c62828")
-            return {"parts": [with_role(box, "cylinder", "2")]}
+            return {"parts": [with_motion(with_role(box, "cylinder", "2"), "valve", "2", "intake")]}
 
         with mock.patch("builtins.print"):
             cold = self.G.cached_parts("finish", build)["parts"][0]
@@ -74,6 +75,7 @@ class GeometryCacheTest(unittest.TestCase):
         self.assertEqual(self.calls, 1)
         self.assertEqual(finish_of(warm), "gear_steel")
         self.assertEqual(str(stated_role(warm)), "cylinder:2")
+        self.assertEqual(str(stated_motion(warm)), "valve:2:intake")
         self.assertEqual(tuple(warm.color), tuple(cold.color))
         self.assertEqual(warm.__dict__[FACE_COLORS], cold.__dict__[FACE_COLORS])
         self.assertEqual({k: finish_of(type("P", (), {"material": v})()) for k, v in warm.__dict__[FACE_MATERIALS].items()},

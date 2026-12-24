@@ -108,7 +108,7 @@ class ThumbnailSource(unittest.TestCase):
         entry = next(m for m in REGISTRY["models"] if m["id"] == "lycoming-io320-b1a")
         watched = fresh.watched_paths("lycoming-io320-b1a", entry)
         self.assertIn("engines/lycoming_io320_b1a/", watched)
-        self.assertIn("scripts/bake_io320_web_release.py", watched)
+        self.assertIn("scripts/bake_engine_web_release.py", watched)
 
 
 class RegistryMotion(unittest.TestCase):
@@ -371,7 +371,7 @@ class Freshness(unittest.TestCase):
     def test_a_baked_model_watches_its_import_closure(self):
         paths = fresh.watched_paths("lycoming-o320-d2j", {})
         self.assertIn("engines/lycoming_o320_d2j/", paths)
-        self.assertIn("scripts/bake_o320_web_release.py", paths)
+        self.assertIn("scripts/bake_engine_web_release.py", paths)
         self.assertNotIn("scripts/bake_c172p_installation_story.py", paths)
         self.assertIn("powerplants/c172p_17274010_lycoming_o320_d2j/",
                       fresh.watched_paths("c172p-o320-d2j-installation", {}))

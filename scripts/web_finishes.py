@@ -127,17 +127,20 @@ def export_raw_glb(compound, path: Path, linear_deflection: float, angular_defle
                    part_roles: bool = False) -> int:
     """`bd.export_gltf(..., binary=True)` with each part's finish on its own node. Returns the finished nodes.
 
-    With `part_roles`, each node's `extras.part_role` is the role its builder stated, for a bake that reads it and
-    takes it off again (`bake_o320_web_release.explode_plan`, `installation_clip.take_roles`)."""
+    With `part_roles`, each node's `extras.part_role` and `extras.part_motion` are what its builder stated
+    (`core.part_roles`, `core.part_motion`), for a bake that reads them and takes them off again."""
     import build123d as bd
     from anytree import PreOrderIter
 
     from core.materials import finish_of
+    from core.part_motion import stated_motion
     from core.part_roles import stated_role
 
     order = list(PreOrderIter(compound))
     finishes = {i: name for i, node in enumerate(order) if (name := finish_of(node))}
-    roles = {i: str(role) for i, node in enumerate(order) if part_roles and (role := stated_role(node))}
+    stated = {i: {key: str(value) for key, value in (("part_role", stated_role(node)), ("part_motion", stated_motion(node)))
+                  if value} for i, node in enumerate(order)} if part_roles else {}
+    roles = {i: extras for i, extras in stated.items() if extras}
     saved = [(node, node.material, node.color) for node in order if getattr(node, "material", None) is not None]
     try:
         for node, _material, color in saved:
@@ -166,8 +169,8 @@ def export_raw_glb(compound, path: Path, linear_deflection: float, angular_defle
                                  "or role cannot be placed")
             node_of[i] = hits[0]
     mapped = {node_of[i]: name for i, name in finishes.items()}
-    for i, role in roles.items():
-        nodes[node_of[i]].setdefault("extras", {})["part_role"] = role
+    for i, extras in roles.items():
+        nodes[node_of[i]].setdefault("extras", {}).update(extras)
     count = apply_finishes(doc, mapped, {j: nodes[j].get("name") for j in mapped})
     write_glb(path, doc, blob)
     return count

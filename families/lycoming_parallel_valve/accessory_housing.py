@@ -16,6 +16,7 @@ import build123d as bd
 from core import castings as C
 from core.engine_interface import AccessoryHousingOptions, PadMode
 from core.materials import Palette
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from families.lycoming_parallel_valve.oil_pump_78528 import PUMP_MOUNT_YZ, pump_body
 from families.lycoming_parallel_valve.datums import OIL_COOLER_PORTS
@@ -287,4 +288,5 @@ def build_pump_components(datums, spec) -> list[bd.Solid]:
     shaft = x_cylinder(_PUMP_DRIVE_YZ, front - 7.0, hub + 4.0, 16.9)
     tang = bd.Solid.make_box(4.0, 28.7, 8.3, bd.Plane((hub - 0.1, -14.35, -4.15)))
     coupling = style(single(shaft.fuse(tang), "61174"), "61174_Oil_pump_drive_shaft", Palette.MACHINED_STEEL)
+    with_motion(coupling, "gear", "crank")  # keyed into the crank gear's slotted hub
     return [style(body, "78528_Oil_pump_body", Palette.MACHINED_ALUMINUM), coupling, *fasteners]

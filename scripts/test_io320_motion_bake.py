@@ -62,7 +62,7 @@ class IO320MotionBakeTests(unittest.TestCase):
                 self.assertEqual(str(role_of(raw, (0.0, 0.0, 0.0))), expected)
 
     def test_synthetic_bake_motion_contract_and_completeness(self):
-        from scripts import bake_io320_web_release as baker
+        from scripts import bake_engine_web_release as baker
         parts = [
             ("Crankshaft__crankshaft_forging_75008", "crankshaft", (0.0, 0.0, 0.0)),
             ("Crankcase__Crankcase_Left_Half", "crankcase", (-0.2, 0.1, 0.0)),
@@ -99,10 +99,12 @@ class IO320MotionBakeTests(unittest.TestCase):
             unopt = out / "io320.unopt.glb"
             layers: dict[str, int] = {}
             study: dict = {}
-            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, study=study, require_valvetrain=False)
+            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, study=study, engine="lycoming_io320_b1a",
+                                               require_all=False)
             self.assertEqual(len(part_names), len(parts))
 
-            contract = baker.build_contract(part_names, unopt, study=study, teardown_layers=layers)
+            contract = baker.build_contract(part_names, unopt, study=study, teardown_layers=layers,
+                                            engine="lycoming_io320_b1a")
             contract_path = out / "lycoming-io320-b1a-contract.json"
             contract_path.write_text(json.dumps(contract, indent=2), encoding="utf-8")
             self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])
