@@ -33,7 +33,7 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 5. The halv
 
 `scripts/check_h2ad_crankcase.py` runs in CI as `h2ad-crankcase`. It tests solids and extents, every pair of fixed parts that come near each other, and the crank train against the case at eight crank angles.
 
-The first run found the camshaft, tachometer drive and crankshaft cutting the case. The camshaft bore was 0.5 mm short of the rear chamber, a stud column stood under the rear lobe, and the front bearing had no relief for the shoulder on the crankshaft's cheek. All three were corrected in the case.
+The first run found the camshaft, tachometer drive and crankshaft cutting the case. The camshaft bore was 0.5 mm short of the rear chamber, a stud column stood under the rear lobe, and the front bearing left no room for the crankshaft's cheek. All three were corrected in the case.
 
 ## Reflection
 

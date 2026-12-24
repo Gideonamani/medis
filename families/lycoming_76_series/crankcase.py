@@ -128,7 +128,7 @@ def _hollows(v) -> list[bd.Shape]:
 def _inside(v, side: int) -> list[bd.Shape]:
     """What stands in the hollow: saddles, camshaft bearings, lifter bosses and stud columns, joined to the walls."""
     bore, cam = v.main_bore, v.cam_z
-    out = [C.cyl_x(-157.7, -26.0, bore + 26.0)]
+    out = [C.cyl_x(-157.2, -26.0, bore + 26.0)]  # 0.5 mm clear of the crank cheek
     for x0, x1 in v.saddles:
         out.append(C.cyl_x(x0, x1, bore + 26.0))
     for x0, x1 in v.cam_bearings:
@@ -201,7 +201,7 @@ def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]
         # What stands proud of the parting line: the starter pad on the left, the oil filler on the right.
         allowed.append(_box(v.starter_x, v.starter_y, (v.starter_z, 0.0)) if side > 0 else
                        C.cyl_z(100.0, 200.0, 46.0, v.filler[0], -v.filler[1]))
-        allowed += [_cyl_y(x, z, 0.0, RAIL, 17.0) for x, z, *_ in v.split_bolts]
+        allowed += [_cyl_y(x, z, 0.0, RAIL, 14.0) for x, z, *_ in v.split_bolts]
         silhouette = _sound("outline", C.fuse_all, allowed)
         body = _sound("outside", C.fuse_all, _outside(v, side))
         body = _sound("hollows", C.cut_all, body & silhouette, _hollows(v))

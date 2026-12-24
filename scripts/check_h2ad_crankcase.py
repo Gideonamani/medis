@@ -5,7 +5,7 @@
 
 - solids: every part is one valid solid, the halves meet at Y = 0, and their extents are PC-122-H Fig. 6's.
 - fixed: halves, bearings, seal, studs and bolts do not cut each other. A bearing may fill its bore, not enter its wall.
-- moving: at eight crank angles nothing that turns or slides cuts the case or its bearings.
+- moving: at eight crank angles nothing that turns or slides touches the case or cuts its bearings.
 
 Not covered: the cylinders, lifters, sump and accessories, which are not modelled yet, and the engine mount feet, which no
 source places.
@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+import build123d as bd  # noqa: E402
 import check_h2ad_cranktrain as train  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
@@ -30,6 +31,7 @@ from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
 
 VOLUME_TOL = 0.5  # mm3
+NEAR = 3.0  # mm: distances above this are not reported
 _case: list = []
 
 
@@ -77,18 +79,30 @@ def check_fixed(fails: list[str]) -> dict:
     return {"pairs_compared": pairs}
 
 
+def _around(fixed, box) -> bd.Shape | None:
+    """What a case half has within `NEAR` of a box: measuring a rod against the whole half takes seconds."""
+    size = [b - a + 2 * NEAR for a, b in zip(box.min, box.max)]
+    common = fixed & bd.Solid.make_box(*size).moved(bd.Location(tuple(a - NEAR for a in box.min)))
+    return bd.Compound(list(common.solids())) if common is not None and common.solids() else None
+
+
 def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
     fails, nearest = [], {}
     for group, parts in train._groups(deg).items():
         for part in parts:
             box = part.bounding_box()
             for fixed, fixed_box in case():
-                if not train._near(box, fixed_box, 1.0):
+                if not train._near(box, fixed_box, NEAR):
                     continue
-                gap = part.distance_to(fixed)
+                around = _around(fixed, box) if fixed.label in CC.HALF_LABELS.values() else fixed
+                gap = math.inf if around is None else part.distance_to(around)
+                if gap > NEAR:
+                    continue
                 key = f"{group}-{'case' if fixed.label in CC.HALF_LABELS.values() else 'bearings, seal and studs'}"
                 nearest[key] = round(min(gap, nearest.get(key, math.inf)), 3)
-                volume = _overlap(part, fixed) if gap <= 1e-6 else 0.0
+                if gap <= 1e-6 and fixed.label in CC.HALF_LABELS.values():
+                    fails.append(f"{deg:g} deg: {part.label} touches {fixed.label}")
+                volume = _overlap(part, around) if gap <= 1e-6 else 0.0
                 if volume > VOLUME_TOL:
                     fails.append(f"{deg:g} deg: {part.label} / {fixed.label}: overlap {volume:.1f} mm3")
     return fails, dict(sorted(nearest.items()))
@@ -100,7 +114,7 @@ def check_moving(fails: list[str]) -> dict:
     for deg in train.POSES:
         found, out[f"{deg:g}"] = _pose(deg)
         fails += found
-        print(f"  {deg:g} deg: {len(found)} overlap(s)", flush=True)
+        print(f"  {deg:g} deg: {len(found)} failure(s)", flush=True)
     return out
 
 
