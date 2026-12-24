@@ -706,7 +706,7 @@ def _semantic_material_name(cid: str) -> str | None:
         return "Rocker gasket · oxide red"
     if "nitrided_barrel" in low or "barrel" in low:
         return "Cylinder barrels · black nitrided steel"
-    if any(k in low for k in ("harness_", "belt", "seal", "slick_437", "bendix_s4ln", "magneto", "hose", "rubber", "boot")):
+    if any(k in low for k in ("harness_", "belt", "seal", "slick_437", "slick_425", "bendix_s4ln", "magneto", "hose", "rubber", "boot")):
         return "Ignition jacket and belt · graphite"
     if any(k in low for k in ("bolt", "screw", "stud", "fastener", "_nut", "nut_", "washer", "clamp", "b_nut")):
         return "Accessory hardware · zinc-plated steel"
@@ -757,7 +757,7 @@ def _contract_group_for(name: str) -> str:
         return "sump"
     if low.startswith("acchousing__") or "breather" in low:
         return "accessory-housing"
-    if low.startswith(("slick_437", "bendix_s4ln", "harness_", "support_")):
+    if low.startswith(("slick_437", "slick_425", "bendix_s4ln", "harness_", "support_")):
         return "ignition"
     if low.startswith(("10-5217", "66224", "69603_", "lw-15592_", "d2j_induction_", "73346_", "lw-15472_", "60096_",
                        "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
