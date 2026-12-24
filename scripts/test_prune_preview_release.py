@@ -22,6 +22,10 @@ class PrunePreviewReleaseTest(unittest.TestCase):
         out = retired(assets, [_registry("a-1"), _registry("a-2")], keep=["b-9.png"])
         self.assertEqual(out, ["a-3.glb.gz"])
 
+    def test_reads_id_and_name_lines_and_caps_the_count_oldest_first(self):
+        assets = ["11\ta-1.glb.gz", "12\ta-0.glb.gz", "13\ta-9.glb.gz", "14\tb-0.png"]
+        self.assertEqual(retired(assets, [_registry("a-1")], limit=2), ["12\ta-0.glb.gz", "13\ta-9.glb.gz"])
+
     def test_ignores_urls_that_are_not_release_downloads(self):
         reg = {"models": [{"source": {"url": "https://example.com/a-4.glb.gz"}}]}
         self.assertEqual(registry_files(reg), set())
@@ -33,6 +37,13 @@ class PrunePreviewReleaseTest(unittest.TestCase):
             empty.write_text(json.dumps({"models": []}))
             self.assertEqual(main([str(assets), "--registry", str(empty)]), 1)
             self.assertEqual(main([str(assets), "--registry", str(Path(d, "missing.json"))]), 1)
+
+    def test_the_open_bake_registry_never_stands_in_for_a_missing_main(self):
+        with tempfile.TemporaryDirectory() as d:
+            assets, earlier = Path(d, "assets.txt"), Path(d, "earlier.json")
+            assets.write_text("a-1.glb.gz\na-2.glb.gz\n")
+            earlier.write_text(json.dumps(_registry("a-1")))
+            self.assertEqual(main([str(assets), "--registry", str(Path(d, "main.json")), "--registry", str(earlier)]), 1)
 
 
 if __name__ == "__main__":
