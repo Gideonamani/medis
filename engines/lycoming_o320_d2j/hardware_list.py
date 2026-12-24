@@ -91,9 +91,9 @@ HARDWARE = HardwareList("lycoming_o320_d2j", "PC-O-320-D2J, 21 October 2016", (
     Row("sump.nut", 14, 12, "STD-1411", 12, "1/4"),
     # Fig. 15
     Row("vacuum.stud", 15, 3, "25C-22", 4, "1/4", 2.75),
-    Row("magneto.stud", 15, 4, "31C-12", 4, "5/16", 1.5),
+    Row("governor.stud", 15, 4, "31C-12", 4, "5/16", 1.5),
     Row("pump.stud", 15, 5, "31CD-17", 3, "5/16", 2.125),
-    Row("governor.stud", 15, 6, "31C-19", 4, "5/16", 2.375),
+    Row("magneto.stud", 15, 6, "31C-19", 4, "5/16", 2.375),
     Row("housing.plug", 15, 7, "1102", 4),
     Row("housing.large_plug", 15, 8, "STD-784", 1),
     Row("housing.breather_shield", 15, 9, "76119", 1),
@@ -146,7 +146,7 @@ HARDWARE = HardwareList("lycoming_o320_d2j", "PC-O-320-D2J, 21 October 2016", (
     Row("carburetor.nut", 20, 5, "STD-1410", 4, "5/16"),
     # Fig. 21
     Row("magneto.gear", 21, 1, "61665", 2),
-    Row("magneto.cotter", 21, 2, "MS-9245-44", 2),
+    Row("magneto.cotter", 21, 2, "MS-9245-44", 2, "", 0.625),
     Row("magneto.adapter_gasket", 21, 3, "62224", 2),
     Row("magneto.gasket", 21, 5, "LW-12681", 2),
     Row("magneto.clamp", 21, 9, "66M21195", 4),

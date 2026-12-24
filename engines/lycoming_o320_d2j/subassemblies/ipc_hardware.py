@@ -9,8 +9,8 @@ is here: every position is `reconstructed` on the face of the modelled casting t
 Every part is a separate solid named after its parts-list row (`core/hardware_names.py`), so the row can be picked out in
 the IPC viewer. How a part comes apart is not decided here or in its name (`core/hardware_teardown.py`). `build()` returns the
 parts and `relieve()` cuts the clearance each one needs out of the castings it passes through, and moves or trims the
-few existing parts a new washer or gasket sits under. The vacuum pump drive (Fig. 18 items 7-17 and the Fig. 15 pad
-studs of the D2J) is separate, `build_vacuum_drive()`: an aircraft installation that fits its own pump on the pad
+few existing parts a new washer or gasket sits under. The vacuum pump drive (Fig. 18 from item 7 and the Fig. 15 pad
+studs) is separate, `build_vacuum_drive()`: an aircraft installation that fits its own pump on the pad
 leaves it out.
 """
 
@@ -24,6 +24,7 @@ from cad.build123d import memo
 from accessories.airborne_211cc import geometry as pump_geo
 from core import castings as C
 from engines.lycoming_o320_d2j import drain_routes, hardware_list as d2j_list, ports as P
+from engines.lycoming_o320_e2d import hardware_list as e2d_list
 from families.lycoming_parallel_valve import cylinder_assembly as CA, placement
 from families.lycoming_parallel_valve.accessory_housing import PUMP_MOUNT_YZ, oil_pump_drive_yz, oil_pump_face_x
 from families.lycoming_parallel_valve.crankcase import build_crankcase_hardware
@@ -35,11 +36,15 @@ from families.lycoming_parallel_valve.parts_list import HardwareList
 from families.lycoming_parallel_valve.variants import variant
 
 # Engines whose own catalogue has been read. Import each list by name: the geometry cache follows static imports.
-LISTS: dict[str, HardwareList] = {h.engine_id: h for h in (d2j_list.HARDWARE,)}
+LISTS: dict[str, HardwareList] = {h.engine_id: h for h in (d2j_list.HARDWARE, e2d_list.HARDWARE)}
 
 # --- faces measured on the modelled castings (mm) -----------------------------------------------------------------
 SPOT_Y = 14.5             # spot faces for the 1/4 through bolts on the lower split flange
-FRONT_STUD_SEAT_Y = 28.0  # spot face for the 38-22 stud's nut on the second front-main position
+FRONT_MAIN_SEAT_Y = 42.5  # faces of the two front-main clamp bosses
+FRONT_STUD_SEAT_Y = 28.0  # spot face for the 38-22 stud's nut on the second front-main position (D2J)
+TOP_PLUG = (-485.0, -75.0, 161.3)  # top of the right half, over the rear wall
+# Rear-face holes of the left half whose thread inserts both catalogues draw (Fig. 2), as housing bolt centres.
+HELICOIL_YZ = ((120.569, 84.711), (107.823, -17.621))
 SUMP_HEAD_Z = -163.15     # under face of the LW-10828 flange
 SUMP_THROUGH_HEAD_Z = -160.15   # the same, spot faced 3 mm for the through bolts
 CASE_NUT_Z = -144.5             # crankcase flange, spot faced 3 mm for the through-bolt nuts
@@ -56,6 +61,7 @@ HOUSING_PLUG_STD784 = (-560.65, 70.0, 60.0)
 RELIEF_FACE_Y = -94.0     # outer face of the oil relief boss on the right half
 STARTER_FLANGE_T = {"FwdIn": 8.0, "AftIn": 10.5, "AftOut": 13.0, "FwdOut": 8.0}
 CARB_FLANGE_UNDER_Z = -301.7
+SLOT_WASHER_T = 1.6
 
 
 class Kit(BaseKit):
@@ -127,27 +133,29 @@ def _crankcase_attaching_parts(k: Kit) -> None:
         elif label == "Stud_RearCam_38D17":
             k.stud("case.rear_cam_stud", 9.3, (-495.5, -11.5, 141.0), (0, 1, 0), CASES, drilled=True, shown=40.0)
 
-    # Rear cam stud: thin washer, two plain washers and a slotted nut on its left end.
+    # Rear cam stud: thin washer, the row's plain washers and a slotted nut on its left end.
+    plain = [("washer", "case.rear_cam_washer")] * (k.row("case.rear_cam_washer").qty if k.has("case.rear_cam_washer") else 0)
     k.stack((-495.5, 12.0, 141.0), (0, 1, 0),
-            [("thin_washer", "case.rear_cam_thin_washer"), ("washer", "case.rear_cam_washer"), ("washer", "case.rear_cam_washer"),
-             ("slotted_nut", "case.rear_cam_nut")], (CASE_L,))
+            [("thin_washer", "case.rear_cam_thin_washer"), *plain, ("slotted_nut", "case.rear_cam_nut")], (CASE_L,))
 
-    # 1/4 through bolts: the six top-spine positions (the fourth carries the lifting strap) and three on the belly.
+    # 1/4 through bolts (Fig. 6): the six top-spine positions (the fourth carries the lifting strap), the upper bolt on
+    # the nose slope and the two rearmost on the belly.
     for i, x in enumerate(k.I.TOP_SPINE_BOLT_XS):
         lift = abs(x - k.I.LIFTING_STRAP_BOLT_X) < 1.0
         _split_bolt(k, x, 156.0, 19.15 if lift else 14.8, bolt="case.strap_bolt" if lift else "case.through_bolt", head_washer=not lift and i != 5)
     first, _, last = k.I.CLOSED_BELLY_BOLT_XZS
-    for x, z in (first, SPARE_THROUGH_XZ, last):
-        _split_bolt(k, x, z, SPOT_Y, bolt="case.through_bolt", head_washer=True)
-    # Four tapped positions: the head is on the right half and the thread is in the left (heli-coiled at the nose).
-    tapped = [(x, z, 15.3, -1) for x, z in k.I.NOSE_SLOPE_BOLT_XZS] + [(x, z, 22.3, 1) for x, z in LEFT_HEADED_XZ]
+    *nose_tapped, nose_through = k.I.NOSE_SLOPE_BOLT_XZS
+    for (x, z), seat in ((nose_through, 15.3), (SPARE_THROUGH_XZ, SPOT_Y), (last, SPOT_Y)):
+        _split_bolt(k, x, z, seat, bolt="case.through_bolt", head_washer=True)
+    # Tapped positions: the lower nose bolt, where the engine has one, and the three foremost on the belly.
+    tapped = [*[(x, z, 15.3, -1) for x, z in nose_tapped], (*first, 22.3, -1), *[(x, z, 22.3, 1) for x, z in LEFT_HEADED_XZ]]
     for x, z, seat, side in tapped:
         half = CASE_L if side > 0 else CASE_R
         h = k.stack((x, side * seat, z), (0, side, 0),
                     [("washer", "case.washer"), ("lock", "case.lock")], (half,))
         k.bolt("case.tapped_bolt", (x, side * (seat + h), z), (0, side, 0), CASES)
-    for x, z in k.I.NOSE_SLOPE_BOLT_XZS:
-        k.ring("case.helicoil", "helicoil", (x, 1.0, z), (0, 1, 0), 8.0, 6.45, 9.5, STUD_STEEL, (CASE_L,))
+    for y, z in HELICOIL_YZ:
+        k.ring("case.helicoil", "helicoil", (k.I.X_CRANKCASE_REAR + 1.0, y, z), (1, 0, 0), 8.0, 6.65, 9.5, STUD_STEEL, (CASE_L,))
     # Three drilled-end bolts with slotted nuts across the open sump bay.
     for x in k.I.SUMP_BAY_SPLIT_BOLT_XS:
         seat = 11.0 if x > -470 else 9.5
@@ -157,15 +165,20 @@ def _crankcase_attaching_parts(k: Kit) -> None:
                 [("washer", "case.drilled_bolt_washer"), ("slotted_nut", "case.slotted_nut")], (CASE_L,))
         k.bolt("case.drilled_bolt", (x, -(seat + h), -130.0), (0, -1, 0), CASES, drilled=True)
 
-    # Front mains: the AN6-34A bolt, then the 38-22 stud tapped into the left half. Hollow dowels locate both.
-    (x1, z1), (x2, z2) = k.I.FRONT_MAIN_CLAMP_BOLT_XZS
-    head = k.stack((x1, -42.5, z1), (0, -1, 0), [("washer", "case.front_main_washer")], (CASE_R,))
-    k.stack((x1, 42.5, z1), (0, 1, 0),
-            [("washer", "case.front_main_washer"), ("lock", "case.front_main_lock"), ("nut", "case.front_main_nut")], (CASE_L,))
-    k.bolt("case.front_main_bolt", (x1, -(42.5 + head), z1), (0, -1, 0), CASES)
-    h = k.stack((x2, -FRONT_STUD_SEAT_Y, z2), (0, -1, 0),
-                [("washer", "case.front_main_washer"), ("lock", "case.front_main_lock"), ("nut", "case.front_main_nut")], (CASE_R,))
-    k.stud("case.front_main_stud", 9.3, (x2, -(FRONT_STUD_SEAT_Y + h + 0.6), z2), (0, 1, 0), CASES)
+    # Front mains: two AN6-34A bolts, or one and the 38-22 stud tapped into the left half. Hollow dowels locate both.
+    # A washer goes under each nut, and under a bolt head while the row has any left.
+    nut_stack = [("washer", "case.front_main_washer"), ("lock", "case.front_main_lock"), ("nut", "case.front_main_nut")]
+    clamps = list(k.I.FRONT_MAIN_CLAMP_BOLT_XZS)
+    spare = k.row("case.front_main_washer").qty - len(clamps) if k.has("case.front_main_washer") else 0
+    stud_at = clamps.pop() if k.has("case.front_main_stud") else None
+    for n, (x, z) in enumerate(clamps):
+        head = k.stack((x, -FRONT_MAIN_SEAT_Y, z), (0, -1, 0), nut_stack[:1], (CASE_R,)) if n < spare else 0.0
+        k.stack((x, FRONT_MAIN_SEAT_Y, z), (0, 1, 0), nut_stack, (CASE_L,))
+        k.bolt("case.front_main_bolt", (x, -(FRONT_MAIN_SEAT_Y + head), z), (0, -1, 0), CASES)
+    if stud_at:
+        x, z = stud_at
+        h = k.stack((x, -FRONT_STUD_SEAT_Y, z), (0, -1, 0), nut_stack, (CASE_R,))
+        k.stud("case.front_main_stud", 9.3, (x, -(FRONT_STUD_SEAT_Y + h + 0.6), z), (0, 1, 0), CASES)
     for x, z in k.I.FRONT_MAIN_CLAMP_BOLT_XZS:
         k.ring("case.hollow_dowel", "hollow_dowel", (x, -8.73, z), (0, 1, 0), 12.7, 9.9, 17.46, STUD_STEEL, CASES)
 
@@ -177,8 +190,9 @@ def _crankcase_attaching_parts(k: Kit) -> None:
         k.ring("case.bolt_seal", "oil_seal_ring", (x, -1.4, z), (0, 1, 0), 11.9, 6.6, 2.8, RUBBER, CASES)
 
     # 1/16-27 NPT gallery plugs on the front face.
-    for x, y, z in FRONT_PLUG_SPOTS:
+    for x, y, z in FRONT_PLUG_SPOTS[: k.row("case.front_plug").qty if k.has("case.front_plug") else 0]:
         k.plug("case.front_plug", 7.9, (x, y, z), (1, 0, 0), CASES, length=7.0)
+    k.plug("case.top_plug", 10.2, TOP_PLUG, (0, 0, 1), (CASE_R,))
 
 
 # --- Fig. 3: oil pressure relief valve ---------------------------------------------------------------------------
@@ -379,11 +393,12 @@ def _alternator_hardware(k: Kit) -> None:
         plate -= bd.Pos(x, pad_y, fwd_z - 0.6) * bd.Cylinder(4.2, 4.0)
     tab = bd.Pos((x0 + x1) / 2, pad_y - 8.0, fwd_z - 3.0) * bd.Box(8.0, 1.2, 4.4)
     lockplate = k.add("alternator.lockplate", "lockplate", plate.fuse(tab), CAD_STEEL)
-    k.void(("C172P_alternator_forward_bracket",), lockplate)
+    k.void((getattr(k.I, "ALTERNATOR_BRACKET_LABEL", "C172P_alternator_forward_bracket"),), lockplate)
     for n in (1, 2) if k.has("alternator.lockplate") else ():
         k.moves[f"C172P_alternator_forward_pad_bolt_{n}"] = bd.Vector(0, 0, -1.2)
-    lock_t = k.stack((k.I.ALT_PAD_BOLT_XS[1][0], pad_y, aft_z), (0, 0, -1), [("lock", "alternator.lock")])
-    k.moves["C172P_alternator_aft_pad_bolt_1"] = bd.Vector(0, 0, -lock_t)
+    if k.has("alternator.lock"):  # under the brace's bolt
+        lock_t = k.stack((k.I.ALT_PAD_BOLT_XS[1][0], pad_y, aft_z), (0, 0, -1), [("lock", "alternator.lock")])
+        k.moves["C172P_alternator_aft_pad_bolt_1"] = bd.Vector(0, 0, -lock_t)
     bx, by, bz = k.I.ALT_ADJUSTING_BOSS
     washer_t = k.stack((bx, by - 7.0, bz), (0, -1, 0), [("washer", "alternator.washer")])
     # The washer laps the reconstructed arm where it leaves the root eye; cutting the arm there would sever it.
@@ -391,16 +406,19 @@ def _alternator_hardware(k: Kit) -> None:
     # The support strut between the adjusting link's slot and the alternator ear, under the slot bolt's head.
     if k.has("alternator.strut"):
         k.moves["C172P_alternator_adjusting_slot_bolt"] = bd.Vector(2.0, 0, 0)
+    if k.has("alternator.slot_washer"):
+        k.moves["C172P_alternator_adjusting_slot_bolt"] = bd.Vector(SLOT_WASHER_T, 0, 0)
 
 
-def _alternator_strut(k: Kit) -> None:
-    """The support strut under the alternator adjusting slot bolt's head, as that bolt is built."""
+def _alternator_slot_bolt(k: Kit) -> None:
+    """What sits under the alternator adjusting slot bolt's head: the D2J's support strut or the E2D's STD-1727 washer."""
     from engines.lycoming_o320_d2j.subassemblies.accessories_and_plumbing import build_bracketed_alternator
 
     slot_bolt = next(p for p in build_bracketed_alternator() if p.label == "C172P_alternator_adjusting_slot_bolt")
     bb = slot_bolt.bounding_box()
     y, z = (bb.min.Y + bb.max.Y) / 2, (bb.min.Z + bb.max.Z) / 2
     x = bb.max.X - 0.55 * 7.9375
+    k.ring("alternator.slot_washer", "slot_washer", (x, y, z), (1, 0, 0), 3 / 4 * INCH, 11 / 32 * INCH, SLOT_WASHER_T)
     strut = bd.Pos(x + 1.0, y, z - 9.0) * bd.Box(2.0, 15.0, 33.0)
     for dz in (0.0, -18.0):
         strut -= bd.Pos(x + 1.0, y, z + dz) * (bd.Rot(0, 90, 0) * bd.Cylinder(4.2, 8.0))
@@ -441,7 +459,7 @@ def _pad_cover_hardware(k: Kit) -> None:
         h = k.stack((seat_x, y, z), aft,
                     [("washer", "fuel_pad.washer"), ("lock", "fuel_pad.lock")], (cover,), spot=4.0)
         k.bolt("fuel_pad.bolt", (seat_x - h, y, z), aft, (cover, HOUSING))
-    # Governor pad: gasket, then washers and nuts on the four 31C-19 studs (Figs. 15, 18).
+    # Governor pad: gasket, then washers and nuts on the four 31C-12 studs (Figs. 15, 18).
     yz, holes = k.I.GOVERNOR_MOUNT_YZ, ((-22.0, -24.0), (-22.0, 24.0), (22.0, -24.0), (22.0, 24.0))
     cover = "AccHousing__69106_Governor_pad_cover"
     cover_gasket("governor.gasket", yz, (64.0, 69.0), 8.0, holes, 8.4, back - 14.0)
@@ -507,33 +525,50 @@ def _housing_studs_and_plugs(k: Kit) -> None:
     k.add("housing.breather_shield", "breather_shield", shield, CAD_STEEL)
     if k.has("housing.breather_shield"):
         k.void((HOUSING,), shield)
-    # Magneto studs, washers, nuts, clamps, gaskets and impulse gears (Fig. 21).
+    _magneto_drives(k)
+
+
+def _magneto_drives(k: Kit) -> None:
+    """Studs, clamps, nuts, gaskets, gears and cotter pins of the two magnetos (D2J Fig. 21, E2D Fig. 24).
+
+    An impulse 4371 stands on its pilot adapter; a plain 4370 sits on the pad itself, so its studs are the short ones,
+    it has one gasket and its gear reaches into the housing.
+    """
+    aft = (-1, 0, 0)
     pad_x = P.magneto_pad_x()
     r = P.MAGNETO_STUD_PCD / 2
     for (y0, z0, clock), tag, model in zip(P.magneto_mounts_yzc(), ("left", "right"), k.magnetos):
+        impulse = model == "4371"
         magneto = f"Slick_{model}_{tag}"
-        parts = (f"{magneto}_pilot_adapter", f"{magneto}_mount_lip", f"{magneto}_main_frame")
+        adapter, lip, frame = f"{magneto}_pilot_adapter", f"{magneto}_mount_lip", f"{magneto}_main_frame"
+        parts = (adapter, lip, frame) if impulse else (lip, frame)
+        # The long stud's extra length goes into the boss as far as the housing's web allows; the rest stands proud.
+        stud, depth = ("magneto.stud", 20.0) if impulse else ("magneto.plain_stud", 14.0)
+        seat_x = pad_x - (P.ADAPTER_DEPTH if impulse else 0.0)  # what the magneto's flange sits on
+        clamp_x = seat_x - 4.0
         for a in (clock + 90, clock + 270):
             y, z = y0 + r * math.sin(math.radians(a)), z0 + r * math.cos(math.radians(a))
-            k.stud("magneto.stud", 7.94, (pad_x + 14.0, y, z), aft, (HOUSING, *parts))
-            clamp_x = pad_x - 16.0
+            k.stud(stud, 7.94, (pad_x + depth, y, z), aft, (HOUSING, *parts))
             toward = bd.Vector(0, y0 - y, z0 - z).normalized()
             body = cyl(13.0, 0.0, 4.0) + bd.Pos(4.5, 0, 2.0) * bd.Box(9.0, 11.0, 4.0)
             body -= cyl(8.3, -1, 6)
             clamp = bd.Plane(origin=(clamp_x, y, z), x_dir=tuple(toward), z_dir=aft) * body
-            k.add("magneto.clamp", "magneto_clamp", clamp, CAD_STEEL)
-            if k.has("magneto.clamp"):
-                k.void(parts[1:], clamp)
+            k.void((lip, frame), k.add("magneto.clamp", "magneto_clamp", clamp, CAD_STEEL))
             k.stack((clamp_x - 4.0, y, z), aft,
                     [("lock", "magneto.lock"), ("nut", "magneto.nut")], parts, spot=8.0)
-        k.ring("magneto.adapter_gasket", "adapter_gasket", (pad_x, y0, z0), aft, 76.0, 61.2, 0.4, GASKET_TAN)
-        k.ring("magneto.gasket", "magneto_gasket", (pad_x - P.ADAPTER_DEPTH + 0.4, y0, z0), aft, 74.0, 61.2, 0.4,
-               GASKET_TAN, (parts[1], parts[2]))
-        for slot, x0, x1 in (("magneto.adapter_gasket", pad_x - 0.4, pad_x + 1.0),
-                             ("magneto.gasket", pad_x - P.ADAPTER_DEPTH - 1.0, pad_x - P.ADAPTER_DEPTH + 0.4)):
-            if k.has(slot):
-                k.trims.setdefault(f"{magneto}_pilot_adapter", []).append(C.cyl_x(x0, x1, 130.0, y0, z0))
-        # Impulse coupling gear inside the adapter's bore, with its cotter pin.
+        if impulse:
+            k.ring("magneto.adapter_gasket", "adapter_gasket", (pad_x, y0, z0), aft, 76.0, 61.2, 0.4, GASKET_TAN)
+            k.ring("magneto.gasket", "magneto_gasket", (seat_x + 0.4, y0, z0), aft, 74.0, 61.2, 0.4, GASKET_TAN, (lip, frame))
+            for slot, x0, x1 in (("magneto.adapter_gasket", pad_x - 0.4, pad_x + 1.0), ("magneto.gasket", seat_x - 1.0, seat_x + 0.4)):
+                if k.has(slot):
+                    k.trims.setdefault(adapter, []).append(C.cyl_x(x0, x1, 130.0, y0, z0))
+        else:
+            k.ring("magneto.gasket", "magneto_gasket", (seat_x, y0, z0), aft, 74.0, 61.2, 0.4, GASKET_TAN, (frame,))
+            if k.has("magneto.gasket"):
+                k.trims.setdefault(lip, []).append(C.cyl_x(seat_x - 0.4, seat_x + 1.0, 130.0, y0, z0))
+        # The drive gear and its cotter pin: inside the adapter, or ahead of the plain magneto's pilot in the housing.
+        gear_slot, what = ("magneto.gear", "impulse_gear") if impulse else ("magneto.plain_gear", "magneto_gear")
+        base, axis = ((pad_x - 0.6, y0, z0), aft) if impulse else ((pad_x + 3.4, y0, z0), (1, 0, 0))
         points = []
         for i in range(20):
             for part, d in ((0.0, 45.0), (0.25, 52.0), (0.5, 52.0), (0.75, 45.0)):
@@ -541,16 +576,16 @@ def _housing_studs_and_plugs(k: Kit) -> None:
                 points.append((d / 2 * math.cos(a), d / 2 * math.sin(a)))
         gear = bd.extrude(bd.Polygon(*points, align=None), amount=5.0) + cyl(13.0, 5.0, 5.0)
         gear -= cyl(9.0, -1, 14)
-        pin_hole = bd.Pos(0, 0, 7.5) * (bd.Rot(0, 90, 0) * bd.Cylinder(1.25, 30.0))
-        gear -= pin_hole
-        k.add("magneto.gear", "impulse_gear", place(gear, (pad_x - 0.6, y0, z0), aft), STUD_STEEL)
-        pin = bd.Rot(0, 90, 0) * bd.Cylinder(1.19, 5 / 8 * INCH)
-        pin += bd.Pos(8.4, 0, 0) * bd.Sphere(1.6)
-        k.add("magneto.cotter", "cotter_pin", place(bd.Pos(0, 0, 7.5) * pin, (pad_x - 0.6, y0, z0), aft),
-              CAD_STEEL)
-        if k.has("magneto.gear"):
-            k.void((HOUSING, magneto + "_mount_lip", magneto + "_main_frame", f"{magneto}_pilot_adapter"),
-                   place(cyl(52.6, 0.0, 10.4), (pad_x - 0.4, y0, z0), aft))
+        gear -= bd.Pos(0, 0, 7.5) * (bd.Rot(0, 90, 0) * bd.Cylinder(1.25, 30.0))
+        k.add(gear_slot, what, place(gear, base, axis), STUD_STEEL)
+        if k.has("magneto.cotter"):
+            half = k.row("magneto.cotter").length_in * INCH / 2
+            pin = bd.Rot(0, 90, 0) * bd.Cylinder(1.19, 2 * half)
+            pin += bd.Pos(half + 0.46, 0, 0) * bd.Sphere(1.6)
+            k.add("magneto.cotter", "cotter_pin", place(bd.Pos(0, 0, 7.5) * pin, base, axis), CAD_STEEL)
+        if k.has(gear_slot):
+            hosts = (HOUSING, *parts) if impulse else (HOUSING, frame)
+            k.void(hosts, place(cyl(52.6, 0.0, 10.4), (base[0] + (0.2 if impulse else -0.2), y0, z0), axis))
 
 
 def _filter_and_cooler(k: Kit) -> None:
@@ -606,12 +641,20 @@ def _filter_and_cooler(k: Kit) -> None:
         k.add("cooler.elbow", "cooler_elbow", elbow, STUD_STEEL)
         if k.has("cooler.elbow"):
             k.void((HOUSING,), elbow)
-    spot = (-553.65, 45.0, 110.0)
-    k.ring("cooler.gasket", "annular_gasket", spot, (-1, 0, 0), 21.0, 15.9, 0.8, GASKET_TAN, (HOUSING,))
-    plug = hex_solid(19.0, 0.8, 6.0) + cyl(14.0, -7.0, 7.8)
-    k.add("cooler.bypass_plug", "cooler_bypass_plug", place(plug, spot, (-1, 0, 0)), BLACK_STEEL)
     if k.has("cooler.bypass_plug"):
+        spot = (-553.65, 45.0, 110.0)
+        k.ring("cooler.gasket", "annular_gasket", spot, (-1, 0, 0), 21.0, 15.9, 0.8, GASKET_TAN, (HOUSING,))
+        plug = hex_solid(19.0, 0.8, 6.0) + cyl(14.0, -7.0, 7.8)
+        k.add("cooler.bypass_plug", "cooler_bypass_plug", place(plug, spot, (-1, 0, 0)), BLACK_STEEL)
         k.bore((HOUSING,), spot, (-1, 0, 0), 14.1, -7.2, 7.3)
+    if k.has("cooler.connector"):  # E2D Fig. 19: a connector on the upper land, a pipe plug in the lower one
+        spot = oil_cooler_land("Return").frame.origin
+        k.ring("cooler.gasket", "annular_gasket", spot, (-1, 0, 0), 21.0, 15.9, 0.8, GASKET_TAN, (HOUSING,))
+        body = hex_solid(19.0, 0.8, 7.0) + cyl(14.0, -7.0, 7.8) + cyl(11.1, 7.8, 13.0)
+        body -= cyl(7.5, -8.0, 30.0)
+        k.add("cooler.connector", "cooler_connector", place(body, spot, (-1, 0, 0)), STUD_STEEL)
+        k.bore((HOUSING,), spot, (-1, 0, 0), 14.1, -7.2, 7.3)
+    k.plug("cooler.port_plug", 17.0, oil_cooler_land("Supply").frame.origin, (-1, 0, 0), (HOUSING,))
 
 
 def _carb_and_starter(k: Kit) -> None:
@@ -653,7 +696,7 @@ def _kit(engine_id: str) -> Kit:
     _housing_studs_and_plugs(k)
     _filter_and_cooler(k)
     _carb_and_starter(k)
-    _alternator_strut(k)
+    _alternator_slot_bolt(k)
     return k
 
 

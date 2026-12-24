@@ -11,7 +11,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_io320_b1a` | 34 | 9 | 49 | 24 | 2 |
 | `lycoming_o320_d2g` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_d2j` | 8 | 1 | 7 | 7 | 1 |
-| `lycoming_o320_e2d` | 2 | 1 | 3 | 1 | 1 |
+| `lycoming_o320_e2d` | 2 | 1 | 3 | 2 | 1 |
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 
 ## Parts-list hardware
@@ -22,7 +22,7 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | PC-O-320-B1A | not checked | 0 | 0 | - |
 | `lycoming_o320_d2j` | PC-O-320-D2J | checked | 133 | 520 | 3 x 38-13 (Fig. 2-4) |
-| `lycoming_o320_e2d` | PC-203-6 | not checked | 0 | 0 | - |
+| `lycoming_o320_e2d` | PC-203-6 | checked | 128 | 507 | 1 x STD-784 (Fig. 19-3) |
 | `lycoming_o320_d2g` | PC-203-9 | not checked | 0 | 0 | - |
 | `lycoming_o320_e2h` | PC-203-8 | not checked | 0 | 0 | - |
 

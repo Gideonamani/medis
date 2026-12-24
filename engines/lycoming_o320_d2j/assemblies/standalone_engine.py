@@ -200,7 +200,7 @@ def group_accessories(engine_id: str = D2J_ID) -> list[bd.Shape]:
     A = accessories_and_plumbing
     return [
         *A.build_magneto_pair(*magnetos(engine_id)),
-        *A.build_bracketed_alternator(),
+        *A.build_bracketed_alternator(getattr(variant(engine_id).interfaces, "ALTERNATOR_BRACKET_LABEL", None)),
         *A.build_o320_starter_motor(),
         *A.build_o320_oil_filler_and_dipstick(),
         *A.build_o320_oil_filter_and_breather(),
