@@ -1,4 +1,4 @@
 {
   "schema": "medis.explode-exceptions/v1",
-  "extends": "../lycoming_o320_d2j/explode.json"
+  "extends": "../lycoming_o320_e2d/explode.json"
 }
