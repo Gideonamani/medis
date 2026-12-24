@@ -8,6 +8,7 @@ Checks:
   - Solid validity (every leaf has >=1 valid solid with positive volume)
   - Label uniqueness across the full assembly
   - Expected group inventory (all 10 groups including #262 divider safety wires)
+  - Every part can be sorted by the web bake (part_sorting.py)
   - Bounding-box sanity on every group and the combined standalone engine
 """
 
@@ -22,9 +23,10 @@ from pathlib import Path
 import build123d as bd
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
+sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
+from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
 from scripts.geometry_cache import cached_list
 
@@ -37,6 +39,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
     invalid: list[dict] = []
     group_summaries: list[dict] = []
     all_parts: list[bd.Shape] = []
+    boxes: dict[str, tuple] = {}
 
     with run_memo():
         for name, fn, args in se.standalone_groups(
@@ -49,6 +52,8 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
             bad = 0
             for p in parts:
                 sols = p.solids()
+                pb = p.bounding_box()
+                boxes[p.label] = (*pb.min, *pb.max)
                 if not sols or any(not s.is_valid or s.volume <= 0 for s in sols):
                     invalid.append({"group": name, "label": p.label})
                     bad += 1
@@ -97,7 +102,10 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "no_pa30_airframe_ducts": not any("PA30_" in l for l in labels),
     }
     missing = [k for k, ok in required_markers.items() if not ok]
-    passed = (not invalid) and (not dupes) and (not missing)
+    unsorted = sorting_problems(boxes, "lycoming-io320-b1a", io320_part_id, io320_group)
+    for problem in unsorted:
+        print(f"UNSORTED for the web bake: {problem}", flush=True)
+    passed = not (invalid or dupes or missing or unsorted)
     report = {
         "status": "PASS" if passed else "FAIL",
         "crank_deg": crank_deg,
@@ -105,6 +113,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "invalid_count": len(invalid),
         "duplicate_count": len(dupes),
         "missing_markers": missing,
+        "unsorted": unsorted,
         "bbox_min": [round(total_bb.min.X, 2), round(total_bb.min.Y, 2), round(total_bb.min.Z, 2)],
         "bbox_max": [round(total_bb.max.X, 2), round(total_bb.max.Y, 2), round(total_bb.max.Z, 2)],
         "size": [round(total_bb.size.X, 2), round(total_bb.size.Y, 2), round(total_bb.size.Z, 2)],

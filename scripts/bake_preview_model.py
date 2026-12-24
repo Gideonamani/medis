@@ -357,6 +357,30 @@ BAKE_FUNCS = {
 }
 
 
+# An installation is built from its engine's geometry, so the two bake in one job and the second reuses the first's groups.
+BAKED_WITH = {"c172p-o320-d2j-installation": "lycoming-o320-d2j", "pa30-io320-b1a-left": "lycoming-io320-b1a"}
+
+
+def bake_jobs(models: list[str]) -> list[dict]:
+    """The bake workflow's jobs for these models: models that share geometry together, everything else on its own.
+
+    `models` names what the job's loop bakes: one member stands for its whole family library, which is baked as one."""
+    jobs: dict[str, dict] = {}
+    libraries: set[str] = set()
+    for model in sorted(models, key=list(BAKERS).index):
+        library = library_of(model)
+        if library in libraries:
+            continue
+        if library:
+            libraries.add(library)
+        engine = BAKED_WITH.get(model, model)
+        name = library_of(engine) or engine
+        job = jobs.setdefault(name, {"name": name, "engine": model != "airborne-211cc" and model not in ACCESSORIES,
+                                     "models": []})
+        job["models"].append(model)
+    return [{**job, "models": " ".join(job["models"])} for job in jobs.values()]
+
+
 def view_of(model_id: str) -> dict:
     """The model's registry entry; an accessory baked for the first time uses the card it will get."""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -518,11 +542,18 @@ def main() -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--list-models", action="store_true",
                     help="print every model this script bakes, space-separated, and stop (the workflow's 'all')")
+    ap.add_argument("--jobs", metavar="MODELS", help="print the workflow's bake jobs for these space-separated models, as JSON, and stop")
     ap.add_argument("--engine-cache", type=Path, help="keep the built O-320-D2J (BREP) here between bakes")
     ap.add_argument("--allow-dirty", action="store_true", help="bake uncommitted changes (local trials only)")
     args = ap.parse_args()
     if args.list_models:
         print(" ".join(BAKERS))
+        return 0
+    if args.jobs is not None:
+        unknown = sorted(set(args.jobs.split()) - set(BAKERS))
+        if unknown:
+            ap.error(f"no such model: {', '.join(unknown)}")
+        print(json.dumps(bake_jobs(args.jobs.split())))
         return 0
     if args.model is None or args.out is None:
         ap.error("--model and --out are required")
@@ -537,17 +568,25 @@ def main() -> int:
     if library:
         bake_library(library, results, out_root, commit)
 
-    refused = 0
+    lost = {r["model"]: lost_roles(view_of(r["model"]), r["completeness"]) for r in results}
+    # Only a *.bake.json is published. The engines of a family library share one file, so one refusal holds them all.
+    suffix = "refused" if any(lost.values()) else "bake"
     for result in results:
         result.pop("unopt")
-        (out_root / f"{result['model']}.bake.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        for kind in ("bake", "refused"):
+            (out_root / f"{result['model']}.{kind}.json").unlink(missing_ok=True)
+        (out_root / f"{result['model']}.{suffix}.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({k: result[k] for k in ("model", "sourceCommit", "metrics", "completeness")}, indent=2))
-        was_complete = bool(view_of(result["model"]).get("completeness", {}).get("complete"))
-        if was_complete and not result["completeness"]["complete"]:
-            missing = [k for k, v in result["completeness"].items() if v == "missing"]
+        if missing := lost[result["model"]]:
             print(f"REFUSED: {result['model']} was complete in the registry and this bake is missing {', '.join(missing)}.")
-            refused = 1
-    return refused
+    return 1 if any(lost.values()) else 0
+
+
+def lost_roles(entry: dict, completeness: dict) -> list[str]:
+    """The motion roles a model that was complete in the registry would lose with this bake."""
+    if completeness["complete"] or not entry.get("completeness", {}).get("complete"):
+        return []
+    return [k for k, v in completeness.items() if v == "missing"] or ["a complete motion"]
 
 
 if __name__ == "__main__":

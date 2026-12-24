@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bake_o320_web_release as d2j  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
 from installation_clip import contract_motions, exploded_channels  # noqa: E402
+from part_sorting import io320_group as _contract_group_for, io320_part_id as _canonical_part_id  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
@@ -36,18 +37,6 @@ MODEL_ID = "lycoming-io320-b1a"
 REST_CRANK_DEG = d2j.REST_CRANK_DEG
 OP_DURATION = d2j.OP_DURATION
 GENERATOR_DRIVE_RATIO = 1.91  # FAA TCDS 1E12 Rev. 10 standard generator drive ratio.
-
-_STRIP_PREFIXES = ("Sump__", "Starter__", "OilFiller__", "Accessories__", "Plumbing__")
-
-
-def _canonical_part_id(raw_name: str) -> str:
-    """Map IO-320-B1A standalone node names onto canonical 4212/MEDIS IDs."""
-    name = raw_name
-    for pref in _STRIP_PREFIXES:
-        if name.startswith(pref):
-            name = name[len(pref):]
-            break
-    return d2j._canonical_part_id(name)
 
 
 def bake_animations(
@@ -281,40 +270,6 @@ def bake_animations(
     print(f"Baked unoptimized animated IO-320-B1A GLB: {out_unopt_glb} ({out_unopt_glb.stat().st_size / d2j.MIB:.2f} MiB, "
           f"{len(op_tracks)} operating tracks, {len(exp_tracks)} exploded tracks)", flush=True)
     return part_names
-
-
-def _contract_group_for(cid: str) -> str:
-    low = cid.lower()
-    if low.startswith("crankcase_"):
-        return "crankcase"
-    if low.startswith("crankshaft") or low == "crankshaft_forging_75008":
-        return "crankshaft"
-    if low.startswith("valvetrain__"):
-        return "timing-train"
-    if low.startswith("pistonrod_cyl") or low.startswith("cyl-"):
-        for n in (1, 2, 3, 4):
-            if f"cyl{n}__" in low or low.startswith(f"cyl-{n}-"):
-                return f"cylinder-{n}"
-    if low.startswith("cylinder "):
-        for n in (1, 2, 3, 4):
-            if low.startswith(f"cylinder {n} "):
-                return f"cylinder-{n}"
-    if low.startswith(("sparkplug__", "magneto_", "slick_4373", "harness_", "ignition_", "support_")):
-        return "ignition"
-    if low.startswith(("starterring__", "mz_6222", "delco_", "generator_")):
-        return "starter-charging"
-    if low.startswith(("f_6_3a", "airborne_211cc", "211cc_")):
-        return "governor-vacuum"
-    if low.startswith(("acchousing__", "76112_", "73818_", "78528_", "oil_filter", "77852", "53e22144", "breather")):
-        return "accessory-housing"
-    if low.startswith(("74513_", "lw-13353", "69602_", "70484_", "lw-12545", "std-111", "std-551",
-                       "77526_", "72059_", "72312_", "lw-14731", "oil_drainback")):
-        return "sump"
-    if low.startswith(("rsa_sump_transition", "servo_2524145", "hip_fuel_pump", "fuel_pump_",
-                       "divider_2524232", "fuel_hose_", "fuel_injector_", "fuel_nozzle_",
-                       "induction_runner")):
-        return "fuel-induction"
-    return "accessory-housing"
 
 
 def build_contract(

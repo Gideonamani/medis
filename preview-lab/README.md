@@ -49,7 +49,9 @@ The O-320-D2J engine and the C172P installation are rebaked automatically
    (merges since the published commit that touch the files the model's bake imports). The table is in the run's summary.
 2. `scripts/bake_preview_model.py` rebuilds each of them from that commit: geometry, clips, contract and a `cad glb snapshot`
    thumbnail, with every clip measured and judged against `releases/completeness.json`. A model that was complete and
-   would lose a clip is refused.
+   would lose a clip is refused. Models that share geometry (an engine family and its installation) bake in one job and
+   each other model in its own, side by side. One that fails stops nothing else: it keeps its last verified preview, the
+   pull request names it, and the run ends red. **Re-run failed jobs** bakes only what failed.
 3. The files go to the rolling `preview-latest` release under names that carry the commit, so the live models do not
    change yet.
 4. `scripts/update_preview_registry.py` points the registry at them on the `preview-bake/latest` branch, the new files
