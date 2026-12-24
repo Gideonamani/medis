@@ -383,7 +383,6 @@ class TestWebSystemFlows(unittest.TestCase):
             ("Cylinder_1__intake_valve_17A23938", "cylinder-1", (0, 0, 0)),
         ]
 
-    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     @unittest.skipUnless(importlib.util.find_spec("build123d") is not None, "requires build123d")
     def test_o320_bake_sorts_every_magneto_the_engines_place(self):
         """Every Slick model the engines place gets the magneto role, material and ignition group (#412)."""
@@ -399,6 +398,7 @@ class TestWebSystemFlows(unittest.TestCase):
         self.assertEqual(_semantic_material_name("Slick_4251_left_main_frame"),
                          _semantic_material_name("Slick_4371_left_main_frame"))
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_standalone_starter_contract_and_clip_agree(self):
         import copy
         from scripts.bake_o320_web_release import _load_glb, _pack_glb, bake_animations, build_contract
