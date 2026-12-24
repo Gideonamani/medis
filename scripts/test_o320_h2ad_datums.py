@@ -127,6 +127,33 @@ class CaseDrawingTests(unittest.TestCase):
             self.assertAlmostEqual(I.tappet_x(n, i), (NOSE - at) * self.scale, delta=1.5)
 
 
+class CrankcaseTests(unittest.TestCase):
+    """What the catalogue counts for the case (PC-122-H Figs. 2, 3, 6 and 14)."""
+
+    def test_the_studs_and_bolts_are_as_many_as_the_catalogue_lists(self):
+        in_deck = [d for c in I.CYLINDERS.values() for dx, _, d in I.CYLINDER_STUDS
+                   if d < 10 or all(abs(c.x + dx - x) > 4.0 for x in I.THRU_STUD_XS)]
+        self.assertEqual((in_deck.count(12.7), in_deck.count(9.525)), (8, 16))
+        self.assertEqual(2 * len(I.THRU_STUD_XS), 2 + 4)
+        parts = [I.split_bolt(n)[0] for n in range(1, len(I.SPLIT_BOLTS_XZ) + 1)]
+        self.assertEqual([parts.count(p) for p in ("LW-25-1.25", "LW-25-3.38", "STD-2047")], [19, 4, 2])
+        self.assertEqual(2 * len(I.SUMP_BOLTS_XY), 14)
+        self.assertEqual(len(I.PUMP_STUDS_YZ) + len(I.MAGNETO_STUDS_YZ) + len(I.STARTER_STUDS_XY), 8 + 1)
+
+    def test_a_through_stud_passes_a_cylinder_of_each_bank(self):
+        big = {round(dx, 1) for dx, _, d in I.CYLINDER_STUDS if d > 10}
+        for x in I.THRU_STUD_XS:
+            banks = {c.bank_sign for c in I.CYLINDERS.values() if any(abs(c.x + dx - x) < 4.0 for dx in big)}
+            self.assertEqual(banks, {1, -1} if x == I.THRU_STUD_XS[1] else {1 if x == I.THRU_STUD_XS[2] else -1})
+
+    def test_every_bolt_is_inside_the_outline(self):
+        outline = I.CASE_OUTLINE_XZ
+        for x, z in I.SPLIT_BOLTS_XZ + I.NOSE_BOLTS_XZ + I.CASE_DOWELS_XZ:
+            crossed = sum((z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0)
+                          for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]))
+            self.assertEqual(crossed % 2, 1, (x, z))
+
+
 class EvidenceTests(unittest.TestCase):
     def test_every_claim_says_where_it_comes_from(self):
         for name, claim in SPEC.items():
@@ -134,10 +161,10 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(claim.source, name)
 
     def test_what_was_scaled_from_a_figure_is_not_called_documented(self):
-        for name in ("camshaft_z", "gear_diametral_pitch", "cyl_bank_pitch_x", "cyl_bank_stagger_x", "crankcase_length"):
+        for name in ("camshaft_z", "gear_diametral_pitch", "cyl_bank_pitch_x", "cyl_bank_stagger_x", "crankcase_length",
+                     "crankcase_deck_half_width"):
             self.assertIs(SPEC[name].status, EvidenceStatus.RECONSTRUCTED, name)
-        for name in ("crankcase_deck_half_width", "cam_lobe_lift"):
-            self.assertIs(SPEC[name].status, EvidenceStatus.UNRESOLVED, name)
+        self.assertIs(SPEC["cam_lobe_lift"].status, EvidenceStatus.UNRESOLVED)
 
 
 if __name__ == "__main__":

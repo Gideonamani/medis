@@ -93,3 +93,49 @@ CAM_JOURNALS = ((-67.5, -49.5), (-145.5, -122.5), (-329.0, -305.0), (-510.0, -49
 CAM_FLANGE_X = (-519.5, X_CRANK_REAR_END - 1.0)  # (forward, aft face, which the gear seats on)
 X_PUMP_GEAR_AFT = X_CRANK_REAR_END - 0.5 * (S.crank_gear_face_width + S.pump_gear_face_width)  # centred on the crank gear
 X_TACH_SHAFT_AFT = X_CRANKCASE_REAR - 12.0
+
+# Crankcase LW-18652. The parting face is PC-122-H Fig. 6, read at .4342 mm per unit (research/04).
+CYLINDER_STUDS = tuple((sx * 61.5, sz * S.thru_stud_z, 12.7) for sx in (1, -1) for sz in (1, -1)) + tuple(
+    (sx * 25.5, sz * 76.0, 9.525) for sx in (1, -1) for sz in (1, -1))  # (x from the cylinder, z, diameter)
+THRU_STUD_XS = (X_CYL1 + 61.5, X_CENTER_MAIN_CENTER, X_CYL4 - 61.5)
+NOSE_BOLTS_XZ = ((-48.8, 42.0), (-48.8, -42.0))  # AN6-36A, items 1 to 4
+CASE_OUTLINE_XZ = (
+    (0.0, 50.7), (-49.9, 79.3), (-49.9, 112.2), (-47.7, 153.3), (-56.5, 179.1), (-115.2, 179.1), (-133.3, S.crankcase_top_z),
+    (-437.7, S.crankcase_top_z), (-455.3, 181.5), (-498.1, 181.8), (-498.1, S.crankcase_rear_top_z), (-573.2, S.crankcase_rear_top_z),
+    (X_CRANKCASE_REAR, 208.2), (X_CRANKCASE_REAR, S.sump_flange_z), (-313.2, S.sump_flange_z), (-311.6, -135.8), (-302.2, -131.4),
+    (-175.5, -131.4), (-52.1, -96.3), (0.0, -50.7))
+SPLIT_BOLTS_XZ = (
+    (-57.6, 147.8), (-49.9, 77.1), (-134.4, 167.0), (-195.3, 167.0), (-256.2, 167.0), (-316.5, 167.0), (-373.6, 167.0),
+    (-436.1, 167.0), (-494.2, 174.7), (-505.7, 206.5), (-569.9, 206.5), (-571.0, 160.4), (-572.1, 105.0), (-572.1, 33.7),
+    (-572.1, -21.1), (-572.1, -77.6), (-572.1, -129.2), (-59.2, -91.3), (-107.0, -103.4), (-178.3, -123.7), (-239.2, -123.7),
+    (-303.3, -127.5), (-376.8, -131.4), (-436.6, -131.4), (-495.9, -131.9))
+# PC-122-H Fig. 6 lists 25 bolts and no 1/4 in nuts, so each bolt is tapped into the far half. Heads on the left, but for
+# the one behind the oil pump pad, where a head could not be put in (reconstructed).
+LONG_SPLIT_BOLTS = (12, 13, 15, 16)  # item 6, LW-25-3.38, counted from 1 in SPLIT_BOLTS_XZ
+EYE_SPLIT_BOLTS = (3, 8)  # items 9 and 10, a lifting eye LW-15063 under the head
+PUMP_SPLIT_BOLT = 14
+
+
+def split_bolt(number: int) -> tuple[str, float, int, float]:
+    """(part number, length, side of the head, head seat from the parting face) of a parting bolt."""
+    part, length, seat = (("LW-25-3.38", 85.73, 66.0) if number in LONG_SPLIT_BOLTS else
+                          ("STD-2047", 34.93, 12.0) if number in EYE_SPLIT_BOLTS else ("LW-25-1.25", 31.75, 12.0))
+    return part, length, -1 if number == PUMP_SPLIT_BOLT else 1, seat
+
+
+MAIN_SHELL_XS = (-49.0, -134.0, X_CENTER_MAIN_CENTER, 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END))  # oil holes in Fig. 6
+SEAL_X = (-9.5, -3.2)
+DRAIN_SLOTS_X = ((-363.0, -331.0), (-422.0, -391.0), (-480.0, -451.0))  # three ovals in Fig. 6's lower rail
+# Seven sump bolts a side (PC-122-H Fig. 14 items 6 to 8: fourteen). Their places are not drawn square-on: illustrative.
+SUMP_BOLTS_XY = ((-323.0, 40.0), (-323.0, 92.0), (-388.0, 92.0), (-453.0, 92.0), (-513.0, 92.0), (-571.0, 92.0), (-571.0, 40.0))
+# The starter, its ring gear and its three studs are the D2J's parts, so its pad is taken to be in the D2J's place.
+STARTER_PAD_X, STARTER_PAD_Y, STARTER_PAD_Z = (-141.0, -43.0), (22.0, 116.0), -108.0
+STARTER_STUDS_XY = ((-52.0, 106.0), (-132.0, 106.0), (-132.0, 32.0))
+PAD_X_REAR = X_CRANKCASE_REAR - 6.0  # faces of the pump and magneto pads
+PUMP_STUDS_YZ = tuple((PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset + a * 41.0, PUMP_CENTER_YZ[1] + b * 43.0) for a in (1, -1) for b in (1, -1))
+MAGNETO_STUDS_YZ = tuple((MAGNETO_CENTER_YZ[0], MAGNETO_CENTER_YZ[1] + b * 52.0) for b in (1, -1))
+TACH_STUDS_YZ = ((19.0, S.camshaft_z), (-19.0, S.camshaft_z))
+FILTER_HOLES_YZ = ((-28.0, 90.0), (-88.0, 90.0), (-88.0, 38.0), (-28.0, 38.0))
+# Two of the three 1/2 in dowels STD-557: the round holes in Fig. 6 that no stud or bolt uses. The third is not found.
+CASE_DOWELS_XZ = ((-134.4, 94.1), (-496.4, 94.1))
+FILLER_XY = (-468.0, -58.0)  # threaded boss, right half (Fig. 2)

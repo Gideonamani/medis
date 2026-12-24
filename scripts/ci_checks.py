@@ -144,6 +144,9 @@ CHECKS: tuple[Check, ...] = (
     # The O-320-H2AD's crankshaft, rods, pistons, camshaft and gears (issue #450): an engine of another family.
     Check("h2ad-cranktrain", (PY, "scripts/check_h2ad_cranktrain.py", "--json", "{out}/h2ad_cranktrain.json"), "cad",
           timeout=1800, shard="h2ad"),
+    # Its crankcase (LW-18652): the halves, bearings, studs and bolts against each other and the turning crank train.
+    Check("h2ad-crankcase", (PY, "scripts/check_h2ad_crankcase.py", "--json", "{out}/h2ad_crankcase.json"), "cad",
+          timeout=1800, shard="h2ad"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
