@@ -38,6 +38,7 @@ If in doubt, choose the harder row. A shared casting assumed to be the same is t
 - Write firing order, cylinder numbering and rotation as data here. Everything that moves reads them.
 - Give the engine a `RunningGear` ([`core/running_gear.py`](../core/running_gear.py)): cylinders, rod length, gear train, belts and valve train. The gears between crank and camshaft give the camshaft its direction. Take the pairs that mesh from the maker's table of limits, not from the parts list.
 - Test the datums without CAD: crankpins opposite where they should be, mount axes meeting at the focal point, gear centres equal to the sum of the pitch radii.
+- Look through every figure of the parts catalogue for a square-on view, and scale it from two known sizes at right angles. The O-320-H2AD's camshaft height and stations came from its case bolt drawing ([how](../engines/lycoming_o320_h2ad/research/02_case_drawing_measurements.md)). Mark such sizes `reconstructed`.
 - **Go on when** those tests pass. Moving a datum later rebuilds every part and every bake.
 
 ### 4. Build from the crankshaft outwards

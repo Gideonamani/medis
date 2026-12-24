@@ -1,6 +1,6 @@
 # O-320-H2AD: architecture, sources and open measurements
 
-Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. Research only: no geometry exists yet. It follows steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md).
+Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. No geometry exists yet; `spec.py` and `interfaces.py` hold the sizes and datums, and [the case drawing](02_case_drawing_measurements.md) says how the scaled ones were read. It follows steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md).
 
 ## Scope and applicability
 
@@ -63,7 +63,7 @@ There is no crank-to-camshaft pair for this engine, while the other 320 engines 
 - 21/16 x 16/42 = 0.5, so the printed teeth and ratios agree.
 - The pump shaft runs in the **left** case half (60294-9, 7-51). The diagram puts the pump up and to the left of the crank and the magneto down and to the right. PC-122-H Fig. 2 agrees.
 - The camshaft is above the crankshaft (60294-9, 2-6), on the case parting plane (7-52, Fig. 7-9).
-- **Centre distances are still open.** The gears' pitch is not printed. Crank to pump is 18.5 times the module and pump to camshaft 29 times, whatever the module is. The diagram is not to scale: its circles are up to about 6 % off the tooth counts between gears.
+- **The gears are 8 pitch, `reconstructed`.** The pitch is not printed; it follows from [the case drawing](02_case_drawing_measurements.md), which puts the camshaft 5.0 in above the crankshaft. Crank to pump is 18.5 times the module and pump to camshaft 29 times, whatever the module is. The diagram is not to scale: its circles are up to about 6 % off the tooth counts between gears.
 
 The first reading of the parts catalogue alone took this for crank driving camshaft directly, which would have turned the camshaft backwards. The limits table and then the manual settled it.
 
@@ -93,7 +93,7 @@ All `documented`, SSP-1776-5, chart BD, manufacturing limits in inches.
 | Exhaust valve stem | .4932 to .4945 | 615 |
 | Intake valve stem | .4022 to .4030 | 616 |
 
-The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bearings, pins and rings can be reused as they are. The two lifter bore sizes are not explained in the table: which lifter goes with the .9545 bore is unresolved.
+The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bearings, pins and rings can be reused as they are. The two lifter bore sizes are not explained in the table: the case drawing shows the small one from inside the case, and where the .9545 bore is stays unresolved.
 
 ## What can be reused
 
@@ -107,13 +107,13 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 |---|---|---|
 | Dual magneto type | Cessna 11-8 says Bendix D4RN-2021, and 60294-9 (1977) times a D-2000 magneto (4-20). SSP-110-3 says D4RN-3000 with impulse coupling. PC-122-H lists 66E21567 (10-785124-115) and LW-682555-14, "20° lag" | Unresolved. The 1977 engine has a D-2000; the D-3000 looks like a later fit, not confirmed. Model the catalogue's part, and settle the fit with the airframe serial |
 | Valve seat sizes | 60294-9 Fig. 5-10 gives the ground face an outer diameter of 2.154 to 2.155 in (intake) and 1.740 to 1.750 in (exhaust). SSP-1776-5 gives the whole seat an outside diameter of 2.0815 to 2.083 and 1.7395 to 1.741 in, and a face cannot be wider than its seat | Unresolved. Use SSP-1776-5, the later source and the one that matches seats 72057 and 72058 |
-| Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | Unresolved. See measurement 2 |
+| Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | Unresolved. See measurement 1 |
 
 ## Open measurements, most important first
 
-1. **Gear pitch or one centre distance**, crank to camshaft best. The tooth counts are known, so one measurement places the camshaft, and with it every lifter, pushrod and the shape of the case rear. Best source: the outside diameter of any one gear (crank gear LW-15949 or cam gear LW-15031), or a square-on photo of the open case with a scale.
-2. **Mount feet**: positions, bolt axes and angle. They fix the case outline and block any installation.
-3. **Cylinder stations and bank stagger** along the crank. The D2J's are the starting guess, as `reconstructed`.
+1. **Mount feet**: positions, bolt axes and angle. They fix the case outline and block any installation.
+2. **Case width**: the cylinder pads' distance from the crankshaft. The D2J's 108 mm is a placeholder.
+3. **Confirm the camshaft height**, 5.0 in, and the bank stagger, 60 mm, both scaled from a drawing. An outside diameter of a gear settles the first: at 8 pitch with standard teeth the crank gear LW-15949 is 2.875 in and the camshaft gear LW-15031 is 5.5 in.
 4. **Crankshaft lengths**: journal and crankpin positions, and the flange face.
 5. **Cam lobes**: order, lift and timing, and whether opposite cylinders share intake lobes.
 6. **Rocker ratio and stud positions**, pushrod length, and valve angles.
@@ -125,7 +125,7 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 - **Ready to model:** piston pins, rings, rods, starter ring and support, valve springs, the carburettor: existing parts with the same numbers.
 - **Ready to change in shared code (slice 2):** the motion code can take the gear pairs, directions and camshaft speed above. Every gear's speed is known.
 - **Provisional:** case, cylinder and sump exteriors from the catalogue's drawings.
-- **Blocked:** final camshaft position and the case rear (1), any installation (2).
+- **Blocked:** any installation (1), and the cylinder pads (2).
 
 ## Reflection
 
