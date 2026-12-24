@@ -87,13 +87,16 @@ class Template:
 
 
 def load_template(engine: str = "opposed_engine", installation: str | None = None) -> Template:
-    """The engine template, wrapped by an installation template when one is named."""
+    """The engine template, wrapped by an installation template when one is named.
+
+    A rank's `alone_gap_mm` replaces its `gap_mm` when no installation wraps the engine: a bare engine has room to open wider.
+    """
     docs = [json.loads((TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
             for name in (engine, installation) if name]
     for doc in docs:
         if doc.get("schema") != TEMPLATE_SCHEMA:
             raise ValueError(f"{doc.get('id')}: not a {TEMPLATE_SCHEMA} template")
-    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"]), r.get("lead_mm", {})) for d in docs for r in d["lanes"].get(lane, ()))
+    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"] if installation else r.get("alone_gap_mm", r["gap_mm"])), r.get("lead_mm", {})) for d in docs for r in d["lanes"].get(lane, ()))
              for lane in LANES}
     # an installation may take a role of the engine off earlier, in one of its own stages
     early = {r for d in docs[1:] for s in d["stages"] for r in s["roles"]}
@@ -126,12 +129,17 @@ class Exceptions:
     a role of an earlier stage, which it would trap. `accepted`: contacts of rigid parts on the way out that no simple
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
     `lead`: a role (or role:unit) that steps aside another way than the template says.
+    `roles`: parts, by name pattern, that are something else on this model than their name says.
     """
 
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
     accepted: tuple[tuple[str, str, float, str], ...] = ()
     lead: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
     leaves_before: Mapping[str, str] = field(default_factory=dict)
+    roles: tuple[tuple[str, PartRole], ...] = ()
+
+    def role_for(self, name: str) -> PartRole | None:
+        return next((role for pattern, role in self.roles if re.match(pattern, name)), None)
 
     def accepts(self, a: str, b: str, mm3: float) -> bool:
         return any(mm3 <= cap and ((re.match(x, a) and re.match(y, b)) or (re.match(x, b) and re.match(y, a)))
@@ -142,7 +150,7 @@ class Exceptions:
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before", "roles"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
         rows = []
         for e in doc.get("keep_together", ()):
@@ -163,7 +171,10 @@ class Exceptions:
         if len(before) != len(doc.get("leaves_before", ())) or {
                 r.split(":")[0] for r in (*before, *before.values())} - set(ROLES) or any(":" not in u for u in before):
             raise ValueError(f"{path}: a leaves_before needs a role:unit, a known role and a reason")
-        return cls(tuple(rows), tuple(accepted), lead, before)
+        if not all(str(e.get("reason", "")).strip() for e in doc.get("roles", ())):
+            raise ValueError(f"{path}: a role needs a reason")
+        roles = tuple((e["parts"], PartRole(*e["role"].split(":"))) for e in doc.get("roles", ()))
+        return cls(tuple(rows), tuple(accepted), lead, before, roles)
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:

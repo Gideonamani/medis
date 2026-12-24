@@ -1,6 +1,6 @@
 # MEDIS Exploded-View & Single-Clip Reassembly Standard (Option B)
 
-> **Status**: the PA-30 and C172P installations use section 0. The standalone engines and the accessories still bake their exploded clips from section 2; the engines already lay out from the same template (`scripts/exploded_stills.py`) and move over next.
+> **Status**: the installations and the standalone engines use section 0. Only the standalone accessories still bake their exploded clips from section 2.
 
 ---
 
@@ -18,9 +18,9 @@ The layout is authored once per engine architecture, and only the distances are 
 
 1. **Lanes.** Forward, aft, up, down, and outboard to both sides, from a fixed crankshaft. An installation template wraps an engine template: its lanes go outside, its stages come first.
 2. **Groups move whole.** Parts with the same role and unit always travel together.
-3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. Neighbours that would run into each other are staggered along the lane.
+3. **Ranks.** Groups in one rank travel the same distance, both banks alike. Each rank starts one gap past the rank inside it and travels at least a gap further. `alone_gap_mm` on a rank replaces its gap when no installation wraps the engine: a bare engine opens its crankcase wider, so the crankshaft shows. Neighbours that would run into each other are staggered along the lane.
 4. **Unknown is an error.** A part without a role, or a role the template does not place, stops the build.
-5. **Stepping aside.** `lead_mm` on a rank lets a role move off a stud or out of a bore before it takes its lane; it is back in line at the end, so the picture does not change. A part across the centre line has no side to step to, so `outboard` skips it. When one model's part is trapped by a neighbour, its `explode.json` can keep the two together (`keep_together`), send one off earlier (`leaves_before`) or give it another first step (`lead_mm`), each with a reason. An installation template may list an engine role in one of its own stages to take it off earlier. Parts that stay with their neighbour in a real teardown share its role: rod caps stay on the crank, the forward half of an engine mount isolator stays on the engine.
+5. **Stepping aside.** `lead_mm` on a rank lets a role move off a stud or out of a bore before it takes its lane; it is back in line at the end, so the picture does not change. A part across the centre line has no side to step to, so `outboard` skips it. When one model's part is trapped by a neighbour, its `explode.json` can keep the two together (`keep_together`), send one off earlier (`leaves_before`) or give it another first step (`lead_mm`), each with a reason. `roles` there renames what a part is on that model alone, when its name says otherwise. An installation template may list an engine role in one of its own stages to take it off earlier. Parts that stay with their neighbour in a real teardown share its role: rod caps stay on the crank, the forward half of an engine mount isolator stays on the engine.
 6. **Flexible lines.** A lead, hose, cable, duct or rubber belt bends (`is_flexible`): what it is pulled past on the way out is listed by the check but does not fail it. A contact of rigid parts that no simple path avoids goes in the model's `explode.json` under `accepted`, with a reason and a largest overlap; the check still measures and lists it, and fails above that size.
 7. **Timing.** Stages run in template order. Inside a stage, roles leave in the order the stage lists them, each starting when the one before it is half way; roles listed together that share a rank leave together. `STAGE_SECONDS`, `STEP_OVERLAP` and `HOLD` set the pace for every model.
 8. **Accepted means**: no two group boxes overlap at the end, every group but the anchor moves, no stage takes more than 2.5 times the shortest, and a person has looked at the stills.
@@ -90,7 +90,7 @@ Before a baked exploded clip can pass QA:
 2. Run AABB broad-phase + triangle-mesh narrow-phase overlap checks across all non-mating moving/stationary part pairs.
 3. Fail the check if any transit pass-through or final-pose overlap exceeds the tolerance threshold, reporting the exact colliding pair, timestamp, and axis needed to fix the manifest.
 4. With a single straight-line explode (each part at `explode × vector`), a part that sits ahead of another along the axis must move at least as far, or the two pass through each other early in the clip even when the end pose is clear. A pairwise check needs only the relative vector of each pair; pairs that share a vector never change. `explode_path_interferences()` in `scripts/check_pa30_propeller.py` does this with exact solids at ≤ 8 mm of relative travel per sample, and found 16 such pass-throughs that its `explode = 1.0` check had passed (PR #59 review).
-5. **One checker (`core/explode_paths.py`).** An installation's exploded clip is a `core.explode_plan.Plan` (per label, straight eased `Move`s) made from part roles (section 0) and judged by `core.explode_paths.sweep` (every pair whose swept boxes meet, posed at ≤ 8 mm of relative travel; overlap growth over the assembled overlap, so bolts in holes are not reported) plus `final_pose_hits` (end pose). `scripts/check_explode_paths.py` runs both for any installation.
+5. **One checker (`core/explode_paths.py`).** An installation's exploded clip is a `core.explode_plan.Plan` (per label, straight eased `Move`s) made from part roles (section 0) and judged by `core.explode_paths.sweep` (every pair whose swept boxes meet, posed at ≤ 8 mm of relative travel; overlap growth over the assembled overlap, so bolts in holes are not reported) plus `final_pose_hits` (end pose). `scripts/check_explode_paths.py` runs both for any installation or bare engine.
 6. **Context that is not the model's subject is hidden in the clip, not left as a backdrop.** Parts with the `context` role shrink away in the first second of the exploded clip (scale track), so the layout and the camera frame the powerplant; reassembly plays the clip backwards and grows it back.
 
 ---
@@ -99,6 +99,6 @@ Before a baked exploded clip can pass QA:
 
 - **Phase 2 (Current Next Step — Hardware Fidelity)**: Ensure every newly built O-320-D2J part (`LW-10828` sump, `LW-13353` gasket, `MA-4SPA` carb, Slick `4251` magnetos, bracketed alternator, flanged intake runners, oil drainbacks, clamped harness) is exported as a **separate, uniquely labelled solid** with a clean physical mating axis—no fused multi-part blobs.
 - **Phase 3 (Web Export, Plumbing & Completeness Gate)**:
-  1. Implement the shared MEDIS Explode Solver (`core/explode_solver.py`) and collision auditor (`scripts/check_exploded_motion.py`).
+  1. Shared layout and path check: done, see section 0 (they replaced the first solver, `core/explode_solver.py`).
   2. Open linked cross-repo PRs in `medis` and `4212PistonEngine` adopting single-clip `exploded` + `reverse: true` reassembly in `4212.animated-study/v1` and `releases/completeness.json`.
   3. Apply Option B first to the standalone **O-320-D2J** and **IO-320-B1A** web exports, then reuse across all follow-on engines (O-360, IO-540, Continental).
