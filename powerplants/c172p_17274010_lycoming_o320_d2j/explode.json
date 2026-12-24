@@ -46,14 +46,6 @@
         "outboard": 60
       },
       "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
-    },
-    {
-      "role": "starter",
-      "move": {
-        "down": 45,
-        "outboard": 2.4
-      },
-      "reason": "The starter hangs on studs square to its pad, which is tilted 3 degrees: it comes off along them before it moves aside."
     }
   ],
   "accepted": [
@@ -62,6 +54,18 @@
       "b": "Crankcase__Crankcase_Right_Half_72082",
       "max_mm3": 900,
       "reason": "The lifting strap straddles the split line on top of the case. The halves part sideways, so whichever half carries it, it brushes the other's spine."
+    },
+    {
+      "a": "Hw_case_l__31C-13_starter_stud_",
+      "b": "MZ_6222_drive_casting_and_mount",
+      "max_mm3": 700,
+      "reason": "The starter comes forward through its opening in the front left baffle, which leaves it no room to drop off its studs first (10 mm down already cuts the baffle)."
+    },
+    {
+      "a": "Hw_starter__LW-31-0.94_bolt_",
+      "b": "Crankcase__Crankcase_Left_Half_72081",
+      "max_mm3": 500,
+      "reason": "The starter comes forward through its opening in the front left baffle, which leaves it no room to drop off its studs first (10 mm down already cuts the baffle)."
     }
   ]
 }
