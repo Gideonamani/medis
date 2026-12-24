@@ -76,7 +76,7 @@ function parseHashRoute(): ParsedRoute {
     return {
       view: 'arcade',
       game: segments[1] === 'find' || segments[1] === 'job' || segments[1] === 'internals' ||
-        segments[1] === 'missing-snap' || segments[1] === 'missing-recall'
+        segments[1] === 'missing-snap' || segments[1] === 'missing-recall' || segments[1] === 'teardown'
         ? segments[1]
         : undefined,
     };

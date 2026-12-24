@@ -58,7 +58,8 @@ export function loadStats(): ArcadeStats {
     }
     if (saved?.best && typeof saved.best === 'object' && !Array.isArray(saved.best)) {
       for (const [key, score] of Object.entries(saved.best)) {
-        if (isCount(score)) stats.best[key] = score;
+        // Teardown order takes points away, so its best can be below zero.
+        if (isCount(score) || (key.startsWith('teardown:') && Number.isSafeInteger(score))) stats.best[key] = score as number;
       }
     }
   } catch {

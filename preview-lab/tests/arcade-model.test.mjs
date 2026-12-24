@@ -1,4 +1,5 @@
 import { missingParts, snapParts } from '../src/arcade/missing-parts.ts';
+import { pieceOfNode, TEARDOWN_BASE, TEARDOWN_PIECES } from '../src/arcade/teardown-order.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -136,3 +137,28 @@ for (const bank of quizBanks) {
     }
   );
 }
+
+test(
+  'every Teardown order piece still has its parts in the standalone engine',
+  { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+  () => {
+    const engine = registry.models.find((model) => model.id === INTERNALS_MODEL_ID);
+    const gltf = readGltf(new URL(`../public/assets/models/${engine.asset.file}`, import.meta.url));
+    const names = gltf.nodes
+      .filter((node) => !/@/.test(node.name ?? ''))
+      .map((node) => PropertyBinding.sanitizeNodeName(node.name ?? ''));
+    const count = (id) => names.filter((name) => pieceOfNode(name) === id).length;
+    for (const { id } of TEARDOWN_PIECES) {
+      // The base nuts are drawn as stand-ins until the published engine has them.
+      if (id === 'nuts') assert.ok([0, 8].includes(count(id)), `${count(id)} base nuts`);
+      else assert.ok(count(id) > 0, `no part in ${engine.asset.file} for: ${id}`);
+    }
+    assert.equal(count('screws'), 6);
+    assert.equal(count('rods'), 2);
+    assert.equal(names.filter((name) => /^Crankcase_/.test(name) && TEARDOWN_BASE.test(name)).length, 2);
+    assert.ok(
+      gltf.animations.some((clip) => clip.name.startsWith('operating-cycle')),
+      'the operating cycle sets piston 1 at top centre'
+    );
+  }
+);
