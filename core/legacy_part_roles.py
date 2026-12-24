@@ -70,8 +70,9 @@ _RULES: list[tuple[str, str, str]] = [
     (r"hw_starter__", "starter", ""),
     (r"hw_alternator__", "generator", ""),
     (r"hw_carburetor__", "fuel_metering", ""),
-    (r"hw_intake_[lr]__", "intake_pipes", "@side"),
-    (r"hw_drain_[lr]__", "drain_tubes", "@side"),
+    (r"hw_intake_[lr]__.*cyl(\d)", "intake_pipes", r"\1"),
+    (r"hw_drain_[lr]__std-684_", "sump", ""),  # the nipple is screwed into the sump: the hose slides off it
+    (r"hw_drain_[lr]__.*cyl(\d)", "drain_tubes", r"\1"),
     # --- engine
     (r"crankshaft_", "crankshaft", ""),
     (r"crankcase.*_(left|right)_half", "crankcase_half", r"\1"),
@@ -120,7 +121,7 @@ _COMPILED = [(re.compile(p), role, unit) for p, role, unit in _RULES]
 
 # engine subassembly prefixes that CAD labels carry and the published engine files drop
 _ENGINE_PREFIX = re.compile(
-    r"(sump|starter|oilfiller|accessories|plumbing(?=__(induction_runner|fuel_(hose|nozzle|injector|line)_|harness_|ignition_|"
+    r"(?<!hw_)(sump|starter|oilfiller|accessories|plumbing(?=__(induction_runner|fuel_(hose|nozzle|injector|line)_|harness_|ignition_|"
     r"oil_drainback)))__")
 
 

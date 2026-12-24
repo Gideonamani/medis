@@ -14,6 +14,18 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_e2d` | 2 | 1 | 3 | 1 | 1 |
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 
+## Parts-list hardware
+
+Fasteners, washers, gaskets and other small parts, each from the engine's own parts catalogue (`hardware_list.py`). An engine whose catalogue has not been checked gets none of them, and never another engine's.
+
+| Engine | Its parts catalogue | Catalogue | Rows | Parts fitted | Not located, so not modelled |
+|---|---|---|---|---|---|
+| `lycoming_io320_b1a` | PC-O-320-B1A | not checked | 0 | 0 | - |
+| `lycoming_o320_d2j` | PC-O-320-D2J | checked | 133 | 520 | 3 x 38-13 (Fig. 2-4) |
+| `lycoming_o320_e2d` | PC-203-6 | not checked | 0 | 0 | - |
+| `lycoming_o320_d2g` | PC-203-9 | not checked | 0 | 0 | - |
+| `lycoming_o320_e2h` | PC-203-8 | not checked | 0 | 0 | - |
+
 ## Specification evidence
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.

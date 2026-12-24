@@ -57,18 +57,18 @@
     "STD-2180_drain_hose_cyl_2",
     "STD-2180_drain_hose_cyl_3",
     "STD-2180_drain_hose_cyl_4",
-    "Hw_drain_l__STD-684_hose_nipple_1",
-    "Hw_drain_l__STD-684_hose_nipple_2",
-    "Hw_drain_r__STD-684_hose_nipple_1",
-    "Hw_drain_r__STD-684_hose_nipple_2",
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_1",
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_2",
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_3",
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_4",
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_1",
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_2",
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_3",
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_4",
+    "Hw_drain_l__STD-684_cyl2_hose_nipple_1",
+    "Hw_drain_l__STD-684_cyl4_hose_nipple_1",
+    "Hw_drain_r__STD-684_cyl1_hose_nipple_1",
+    "Hw_drain_r__STD-684_cyl3_hose_nipple_1",
+    "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_1",
+    "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_2",
+    "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_1",
+    "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_2",
+    "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_1",
+    "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_2",
+    "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_1",
+    "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_2",
     "Hw_cyl_l__72569_intercylinder_baffle_1",
     "Hw_cyl_r__72569_intercylinder_baffle_1",
     "Hw_cyl_l__71611_baffle_retainer_1",
@@ -124,62 +124,62 @@
       -0.075,
       -0.02
     ],
-    "Hw_drain_l__STD-684_hose_nipple_1": [
+    "Hw_drain_l__STD-684_cyl2_hose_nipple_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_l__STD-684_hose_nipple_2": [
+    "Hw_drain_l__STD-684_cyl4_hose_nipple_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_r__STD-684_hose_nipple_1": [
+    "Hw_drain_r__STD-684_cyl1_hose_nipple_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_r__STD-684_hose_nipple_2": [
+    "Hw_drain_r__STD-684_cyl3_hose_nipple_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_1": [
+    "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_2": [
+    "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_2": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_3": [
+    "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_l__LW-15592-5-05_hose_clamp_4": [
+    "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_2": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_1": [
+    "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_2": [
+    "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_2": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_3": [
+    "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_drain_r__LW-15592-5-05_hose_clamp_4": [
+    "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_2": [
       0.0,
       0.0,
       0.08
@@ -225,10 +225,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_drain_l__STD-684_hose_nipple_1",
-        "Hw_drain_l__STD-684_hose_nipple_2",
-        "Hw_drain_r__STD-684_hose_nipple_1",
-        "Hw_drain_r__STD-684_hose_nipple_2"
+        "Hw_drain_l__STD-684_cyl2_hose_nipple_1",
+        "Hw_drain_l__STD-684_cyl4_hose_nipple_1",
+        "Hw_drain_r__STD-684_cyl1_hose_nipple_1",
+        "Hw_drain_r__STD-684_cyl3_hose_nipple_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -264,14 +264,14 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_drain_l__LW-15592-5-05_hose_clamp_1",
-        "Hw_drain_l__LW-15592-5-05_hose_clamp_2",
-        "Hw_drain_l__LW-15592-5-05_hose_clamp_3",
-        "Hw_drain_l__LW-15592-5-05_hose_clamp_4",
-        "Hw_drain_r__LW-15592-5-05_hose_clamp_1",
-        "Hw_drain_r__LW-15592-5-05_hose_clamp_2",
-        "Hw_drain_r__LW-15592-5-05_hose_clamp_3",
-        "Hw_drain_r__LW-15592-5-05_hose_clamp_4"
+        "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_1",
+        "Hw_drain_l__LW-15592-5-05_cyl2_hose_clamp_2",
+        "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_1",
+        "Hw_drain_l__LW-15592-5-05_cyl4_hose_clamp_2",
+        "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_1",
+        "Hw_drain_r__LW-15592-5-05_cyl1_hose_clamp_2",
+        "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_1",
+        "Hw_drain_r__LW-15592-5-05_cyl3_hose_clamp_2"
       ],
       "modeled": true,
       "status": "modeled",

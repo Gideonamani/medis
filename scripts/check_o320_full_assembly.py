@@ -347,6 +347,17 @@ def main() -> int:
     dup_gaskets = [n for n in part_names if n.startswith("71973_intake_gasket_cyl_")]
     extra_checks.append(("Zero duplicate 71973 intake gaskets", not dup_gaskets, f"Found duplicate gaskets: {dup_gaskets}"))
 
+    if parts is not None:
+        from engines.lycoming_o320_d2j.subassemblies import ipc_hardware
+
+        if args.engine in ipc_hardware.LISTS:
+            wrong = ipc_hardware.problems(args.engine, set(part_names))
+            extra_checks.append(("Parts-list hardware matches the engine's own catalogue", not wrong, "; ".join(wrong)))
+        else:
+            fitted = [n for n in part_names if n.startswith("Hw_")]
+            extra_checks.append(("No parts-list hardware: this engine's catalogue is not checked", not fitted,
+                                 f"{len(fitted)} parts from another engine's list"))
+
     t_gates = time.monotonic()
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))

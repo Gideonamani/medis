@@ -35,6 +35,7 @@ class EngineVariant:
     engine_id: str  # its folder under engines/
     model: str  # the type designation, as the type certificate writes it
     type_certificate: str  # FAA type certificate data sheet
+    parts_catalogue: str  # its own illustrated parts catalogue (references/register.json)
     notes: str = ""
 
     @property
@@ -62,6 +63,14 @@ class EngineVariant:
     def claims(self) -> dict:
         """Every evidence-tagged claim of the engine, family baseline included."""
         return dict(self.spec_module.SPEC)
+
+    @cached_property
+    def hardware(self):
+        """The small hardware read from the engine's own parts catalogue (`parts_list.HardwareList`), or None until its
+        catalogue has been checked. An engine never takes another's."""
+        if not (self.folder / "hardware_list.py").is_file():
+            return None
+        return import_module(f"{self.package}.hardware_list").HARDWARE
 
     def own_claims(self) -> dict:
         """The claims the engine adds to the family baseline or overrides there: what makes it this engine."""
@@ -106,15 +115,15 @@ class EngineVariant:
 VARIANTS: dict[str, EngineVariant] = {
     variant.engine_id: variant
     for variant in (
-        EngineVariant("lycoming_io320_b1a", "IO-320-B1A", "1E12",
+        EngineVariant("lycoming_io320_b1a", "IO-320-B1A", "1E12", "PC-O-320-B1A",
                       "Fuel injected (RSA-5AD1), Type 2 (18 deg) dynafocal mounts; the PA-30 installation's engine."),
-        EngineVariant("lycoming_o320_d2j", "O-320-D2J", "E-274",
+        EngineVariant("lycoming_o320_d2j", "O-320-D2J", "E-274", "PC-O-320-D2J",
                       "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine."),
-        EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274",
+        EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274", "PC-203-6",
                       "150 hp, 7.00:1 pistons; otherwise the D2J's parts. First pilot of the family template (#330)."),
-        EngineVariant("lycoming_o320_d2g", "O-320-D2G", "E-274",
+        EngineVariant("lycoming_o320_d2g", "O-320-D2G", "E-274", "PC-203-9",
                       "160 hp; the D2J's parts with an LW-15472 fuel pump and impulse/plain Slick magnetos. Data only."),
-        EngineVariant("lycoming_o320_e2h", "O-320-E2H", "E-274",
+        EngineVariant("lycoming_o320_e2h", "O-320-E2H", "E-274", "PC-203-8",
                       "150 hp; the E2D's parts with Bendix S-20 magnetos and the fuel pump pad covered. Data only."),
     )
 }
