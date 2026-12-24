@@ -155,6 +155,14 @@ export function resolveVisibilityMasks(state: SceneStateV1, partIds: Iterable<st
   return result;
 }
 
+function cameraVector(raw: string | null): [number, number, number] | undefined {
+  const fields = raw?.split(',');
+  // Number('') is zero, so check for missing coordinates before converting.
+  if (fields?.length !== 3 || fields.some(field => !field.trim())) return undefined;
+  const values = fields.map(Number);
+  if (values.every(Number.isFinite)) return [values[0], values[1], values[2]];
+}
+
 function parseListParam(raw: string | null): string[] | undefined {
   if (!raw) return undefined;
   const decoded = decodeBase64Url(raw);
@@ -197,28 +205,16 @@ export function deserializeSceneStateFromParams(
 
   const camRaw = params.get('cam');
   if (camRaw) {
-    const [posStr, tgtStr] = camRaw.split('|');
-    const pos = posStr?.split(',').map(Number);
-    const target = tgtStr?.split(',').map(Number);
-    if (
-      pos &&
-      target &&
-      pos.length === 3 &&
-      target.length === 3 &&
-      pos.every(Number.isFinite) &&
-      target.every(Number.isFinite)
-    ) {
+    const [posStr, tgtStr, extra] = camRaw.split('|');
+    const pos = cameraVector(posStr);
+    const target = cameraVector(tgtStr ?? null);
+    if (extra === undefined && pos && target && pos.some((value, i) => value !== target[i])) {
       const projRaw = params.get('proj');
       const projection: ProjectionMode =
         projRaw === 'orthographic' ? 'orthographic' : 'perspective';
-      state.camera = {
-        pos: [pos[0], pos[1], pos[2]],
-        target: [target[0], target[1], target[2]],
-        projection,
-      };
-      const up = params.get('up')?.split(',').map(Number);
-      if (up?.length === 3 && up.every(Number.isFinite) && Math.hypot(...up) > 0)
-        state.camera.up = [up[0], up[1], up[2]];
+      state.camera = { pos, target, projection };
+      const up = cameraVector(params.get('up'));
+      if (up && Math.hypot(...up) > 0) state.camera.up = up;
       const zoom = Number(params.get('z'));
       if (Number.isFinite(zoom) && zoom > 0) state.camera.zoom = zoom;
       const aspect = Number(params.get('ar'));
