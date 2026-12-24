@@ -6,7 +6,7 @@ from pathlib import Path
 
 import build123d as bd
 
-from engines.lycoming_io320_b1a.subassemblies.rsa_5ad1 import cylinder, ring, shape_part
+from core.shape_ops import cylinder, ring, shape_part
 
 CAST = "#a4aaa9"
 STEEL = "#65717a"

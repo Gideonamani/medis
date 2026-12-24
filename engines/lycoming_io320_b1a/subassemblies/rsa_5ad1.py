@@ -5,7 +5,7 @@ from pathlib import Path
 
 import build123d as bd
 
-from families.lycoming_parallel_valve.shapes import cylinder, shape_part  # noqa: F401  (re-exported)
+from core.shape_ops import cylinder, ring, shape_part  # noqa: F401  (re-exported)
 
 BORE = 2.3125 * 25.4
 BODY_LENGTH = 102
@@ -17,10 +17,6 @@ BRASS = "#ba9154"
 AIR = "#43818d"
 FUEL = "#b99958"
 RED = "#c62828"
-
-
-def ring(outer, inner, z, length):
-    return cylinder(outer, z, length) - cylinder(inner, z - 1, length + 2)
 
 
 def flange(side, pattern, z, thickness):

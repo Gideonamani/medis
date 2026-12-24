@@ -32,9 +32,9 @@ from cad.build123d import memo
 
 from accessories.lycoming_lw15472 import geometry as pump
 from core.materials import Palette
-from engines.lycoming_io320_b1a.subassemblies import camshaft as cam
+from families.lycoming_parallel_valve.valvetrain import camshaft as cam
 from engines.lycoming_o320_e2d import interfaces as I
-from powerplants.geometry import styled
+from core.shape_ops import styled
 
 PAD_PROJECTION = 11.5  # pad face aft of X_ACCESSORY_BACK (families/lycoming_parallel_valve/accessory_housing.py)
 

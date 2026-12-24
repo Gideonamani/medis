@@ -20,7 +20,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from engines.lycoming_io320_b1a import interfaces as I
-from powerplants.geometry import styled
+from core.shape_ops import styled
 
 # PC-303 Fig. 2 p. 1-3 & SSP-499C Note 146 documented values (DOC):
 #   - 77526 tube nominal length: 8.00 in (203.2 mm)

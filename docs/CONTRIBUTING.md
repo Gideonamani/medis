@@ -39,6 +39,29 @@ cad server start
 
 To change a version, edit `requirements.in`, regenerate the lock (the command is in that file), and run the full checks.
 
+## Which folder may import which
+
+Imports go one way, so that a change reaches only what is built on it and a new engine family starts from shared code
+rather than from another engine:
+
+| Folder | May import |
+|---|---|
+| `core` | nothing of ours |
+| `families` | `core` |
+| `accessories` | `core` |
+| `components` | `core`, `families`, `accessories` |
+| `engines` | the four above |
+| `powerplants` | the five above |
+| `scripts`, `tools` | anything; nothing above may import them |
+
+One family, one engine or one installation never imports another. When an engine needs a part another engine has, move
+the part down: to the family, or to `core` when it knows nothing of any engine (`core/shape_ops.py`).
+
+`scripts/check_layers.py` checks this in the fast checks. `scripts/layer_exceptions.json` lists the imports that still
+break the rule, each with its reason. Never add one to get past the check: CI compares the list with `main` and refuses
+more entries of any kind. When you remove such an import, delete its entry. Imports are all the check sees; a file read
+by path or a number copied by hand still has to be kept out by you.
+
 ## Before every pull request
 
 ```bash

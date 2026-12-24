@@ -22,6 +22,7 @@ This repository is public. It continues the private [lycoming-io320-ttc](https:/
      - `+Z` = Up (toward crankcase top / flow divider)
      - Origin `(0, 0, 0)` = Crankshaft centerline at the forward face of the crankcase nose (or engine-specific datum declared in `interfaces.py`).
    - All subassemblies import dimensions from `spec.py` and mating datums from `interfaces.py`. Never hardcode mating coordinates in individual part files.
+   - Imports go one way: `core`, then `families` and `accessories`, `components`, `engines`, `powerplants`, `scripts`. One engine never imports another; move the shared part down instead. `scripts/check_layers.py` checks it, and its exception list only gets shorter ([CONTRIBUTING](docs/CONTRIBUTING.md#which-folder-may-import-which)).
 
 3. **text-to-cad (`cad`) Conventions**
    - Follow `earthtojake/text-to-cad` conventions: `import build123d as bd` (attribute-style), `@model` on zero-argument build entrypoints, `@memo` on heavy reusable sub-builds, descriptive `.label` and `.color` on every solid.

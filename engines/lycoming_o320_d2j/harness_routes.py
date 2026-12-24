@@ -72,7 +72,7 @@ def rocker_clip(tag: str):
     of the baffle through the baffle's cutout, so a loop on the outer side would cut the baffle sheet.
     """
     from families.lycoming_parallel_valve.placement import connector as _connector
-    from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
+    from families.lycoming_parallel_valve import cylinder_assembly as CA
     from engines.lycoming_o320_d2j import interfaces as I
     import build123d as bd
 

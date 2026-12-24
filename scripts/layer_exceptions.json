@@ -1,0 +1,74 @@
+{
+  "accessories/electro_mz_6222/geometry.py": {
+    "engines.lycoming_io320_b1a.assemblies.installation_datums": "The MZ-6222's own sizes and datums were recorded in the IO-320-B1A; they belong in the accessory.",
+    "engines.lycoming_io320_b1a.interfaces": "The MZ-6222's own sizes and datums were recorded in the IO-320-B1A; they belong in the accessory.",
+    "engines.lycoming_io320_b1a.spec": "The MZ-6222's own sizes and datums were recorded in the IO-320-B1A; they belong in the accessory."
+  },
+  "accessories/electro_mz_6222_detail/geometry.py": {
+    "engines.lycoming_io320_b1a.interfaces": "The MZ-6222's own sizes and datums were recorded in the IO-320-B1A; they belong in the accessory.",
+    "engines.lycoming_io320_b1a.spec": "The MZ-6222's own sizes and datums were recorded in the IO-320-B1A; they belong in the accessory."
+  },
+  "components/registry.py": {
+    "(computed)": "Loads the adapter a component catalogue names."
+  },
+  "core/part_record.py": {
+    "(computed)": "Loads the builder a part record names, to check its ports."
+  },
+  "core/system_membership.py": {
+    "families.lycoming_parallel_valve.variants": "Reads the template engines' model names from the family registry; the caller should pass them in."
+  },
+  "engines/lycoming_io320_b1a/assemblies/io320_system_plumbing.py": {
+    "powerplants.firewall_forward": "The PA-30 air box, ignition leads and layout are built from both sides (issue #330); the engine's share should move down.",
+    "powerplants.layouts": "The PA-30 air box, ignition leads and layout are built from both sides (issue #330); the engine's share should move down."
+  },
+  "engines/lycoming_io320_b1a/assemblies/standalone_engine.py": {
+    "engines.lycoming_o320_d2j.assemblies.standalone_engine": "The shared assembly code still sits in the O-320-D2J; it should be family code."
+  },
+  "engines/lycoming_o320_d2g/interfaces.py": {
+    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
+  },
+  "engines/lycoming_o320_d2g/spec.py": {
+    "engines.lycoming_o320_d2j.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
+  },
+  "engines/lycoming_o320_d2j/assemblies/standalone_engine.py": {
+    "engines.lycoming_io320_b1a.interfaces": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_o320_e2d.subassemblies.fuel_pump": "The group list builds the E2D's fuel pump for any engine that fits it; the pump should be family code."
+  },
+  "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py": {
+    "engines.lycoming_io320_b1a.interfaces": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_io320_b1a.subassemblies.charging_variants": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_io320_b1a.subassemblies.oil_filter_bypass": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory."
+  },
+  "engines/lycoming_o320_d2j/subassemblies/ipc_hardware.py": {
+    "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
+    "engines.lycoming_o320_e2d.hardware_list": "The hardware fitter holds every engine's list; it should be family code that each engine passes its list to."
+  },
+  "engines/lycoming_o320_e2d/assemblies/standalone_engine.py": {
+    "engines.lycoming_o320_d2j.assemblies.standalone_engine": "The shared assembly code still sits in the O-320-D2J; it should be family code."
+  },
+  "engines/lycoming_o320_e2d/interfaces.py": {
+    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
+  },
+  "engines/lycoming_o320_e2d/spec.py": {
+    "engines.lycoming_io320_b1a.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family.",
+    "engines.lycoming_o320_d2j.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
+  },
+  "engines/lycoming_o320_e2d/subassemblies/crankcase.py": {
+    "engines.lycoming_o320_d2j.subassemblies.rear_casting": "The E2D uses the D2J's Type 1 rear mount; it should be family code."
+  },
+  "engines/lycoming_o320_e2h/interfaces.py": {
+    "engines.lycoming_o320_d2j.interfaces": "Takes the unchanged datums from its sibling; they belong in the family.",
+    "engines.lycoming_o320_e2d.interfaces": "Takes the unchanged datums from its sibling; they belong in the family."
+  },
+  "engines/lycoming_o320_e2h/spec.py": {
+    "engines.lycoming_o320_e2d.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
+  },
+  "families/lycoming_parallel_valve/variants.py": {
+    "(computed)": "The engine registry loads an engine's modules by its name; scripts/geometry_cache.py follows them (LOADED_BY_NAME)."
+  },
+  "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py": {
+    "scripts.geometry_cache": "The cad entry point reuses the engine groups stored by the checks; the cache should live below the installations."
+  }
+}
