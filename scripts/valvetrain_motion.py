@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA
+from engines.lycoming_io320_b1a.subassemblies.hydraulic_tappet import ball_station
 
 REST_CRANK_DEG = 30.0  # the crank angle the standalone engine (and so both web models) is built at
 LAYOUT = CA.CLEARANCE_REVIEW_ROCKER_BOX  # the rocker box the O-320-D2J cylinders use (standalone_engine.py)
