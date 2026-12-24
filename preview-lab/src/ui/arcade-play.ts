@@ -5,6 +5,7 @@
  * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import { MissingPlay } from './missing-play.ts';
+import { QuickPlay } from './quick-play.ts';
 import { TeardownPlay } from './teardown-play.ts';
 import { snapParts } from '../arcade/missing-parts.ts';
 import * as THREE from 'three';
@@ -104,7 +105,7 @@ export class ArcadePlay {
   /** A part being looked at from the results list. */
   private reviewing: string | null = null;
   private recorded = false;
-  private play?: MissingPlay | TeardownPlay;
+  private play?: MissingPlay | TeardownPlay | QuickPlay;
   private disposed = false;
   /** What everything else turns into while an answer is being shown. */
   private readonly ghost = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -112,7 +113,7 @@ export class ArcadePlay {
 
   constructor(options: ArcadePlayOptions) {
     this.options = options;
-    const modelId = options.mode === 'internals' || options.mode === 'teardown' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
+    const modelId = ['internals', 'teardown', 'quick'].includes(options.mode) ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
     this.entry = options.registry.models.find((model) => model.id === modelId) ?? options.registry.models[0];
   }
 
@@ -145,7 +146,7 @@ export class ArcadePlay {
       container: this.el('.quiz-canvas'),
       surface: teardown ? this.el('.quiz') : undefined,
     });
-    if (!teardown && !this.options.mode.startsWith('missing-')) this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
+    if (!teardown && this.options.mode !== 'quick' && !this.options.mode.startsWith('missing-')) this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (point) => this.handleTap(point.clientX, point.clientY, point.pointerType === 'touch' ? 14 : 5),
       onDoubleTap: (point) => this.handleDoubleTap(point.clientX, point.clientY),
     }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
@@ -193,8 +194,9 @@ export class ArcadePlay {
       if (this.disposed || !this.sceneManager) return;
 
       const root = bundle.gltf.scene;
-      if (this.options.mode === 'teardown') {
-        this.play = new TeardownPlay(this.el('.quiz'), this.sceneManager, bundle);
+      if (this.options.mode === 'teardown' || this.options.mode === 'quick') {
+        const Play = this.options.mode === 'teardown' ? TeardownPlay : QuickPlay;
+        this.play = new Play(this.el('.quiz'), this.sceneManager, bundle);
         overlay.classList.add('is-ready');
         return;
       }
