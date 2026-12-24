@@ -74,7 +74,7 @@ export class ArcadePlay {
   private disposeGestures: (() => void) | null = null;
   private round: ArcadeRound | null = null;
   private timed = timedRounds();
-  private remaining = QUESTION_SECONDS;
+  private remainingMs = QUESTION_SECONDS * 1000;
   private elapsed = 0;
   private lastTick = 0;
   private timer: number | null = null;
@@ -314,7 +314,8 @@ export class ArcadePlay {
   }
 
   private startQuestion(): void {
-    this.remaining = questionSecondsForMode(this.options.mode);
+    this.lastTick = performance.now();
+    this.remainingMs = questionSecondsForMode(this.options.mode) * 1000;
     this.tapped = null;
     this.marked = null;
     this.hintShown = false;
@@ -326,15 +327,15 @@ export class ArcadePlay {
 
   private tick(): void {
     const now = performance.now();
-    const passed = (now - this.lastTick) / 1000;
+    const passedMs = now - this.lastTick;
     this.lastTick = now;
     // The clock only runs while a question is waiting and the page is in front.
     if (!this.round || this.round.phase !== 'asking' || document.hidden) return;
-    this.elapsed += passed;
+    this.elapsed += passedMs / 1000;
     if (!this.timed) return;
-    this.remaining -= passed;
-    if (this.remaining <= 0) {
-      this.remaining = 0;
+    this.remainingMs -= passedMs;
+    if (this.remainingMs <= 0) {
+      this.remainingMs = 0;
       this.timedOut = true;
       this.marked = null;
       this.round.reveal();
@@ -342,7 +343,7 @@ export class ArcadePlay {
       return;
     }
     const clock = this.options.host.querySelector('[data-clock]');
-    if (clock) clock.textContent = formatClock(this.remaining);
+    if (clock) clock.textContent = formatClock(this.remainingMs / 1000);
   }
 
   /**
@@ -420,6 +421,8 @@ export class ArcadePlay {
 
   /** Hands in the marked part as the answer. */
   private submit(): void {
+    // The interval can lag behind the click. Expiry clears the mark before scoring.
+    if (this.marked && this.round?.phase === 'asking') this.tick();
     const mark = this.marked;
     if (!mark || !this.round || this.round.phase !== 'asking') return;
     this.marked = null;
@@ -444,6 +447,7 @@ export class ArcadePlay {
       this.round.skip();
       this.startQuestion();
     } else if (action === 'retry') {
+      this.lastTick = performance.now();
       this.round.retry();
       this.tapped = null;
       this.marked = null;
@@ -522,7 +526,7 @@ export class ArcadePlay {
       <div class="quiz-meta">
         <strong>Question ${number} of ${total}</strong>
         <span>Streak ${round.streak}</span>
-        ${this.timed ? `<span data-clock>${formatClock(this.remaining)}</span>` : ''}
+        ${this.timed ? `<span data-clock>${formatClock(this.remainingMs / 1000)}</span>` : ''}
       </div>
       <div class="quiz-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${number}">
         <div style="width:${(number / total) * 100}%"></div>
