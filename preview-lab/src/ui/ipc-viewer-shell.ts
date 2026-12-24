@@ -1302,7 +1302,7 @@ export class IpcViewerShell {
       `
           : `
         <div class="ipc-sel-catalog-msg">
-          Small hardware or catalog-only item: listed so the PC-O-320-D2J cross-reference is complete, but not modeled on its own.
+          Small hardware or catalog-only item: listed so the ${escapeHtml(this.figure.sourceLocator.publication)} cross-reference is complete, but not modeled on its own.
         </div>
       `
       }

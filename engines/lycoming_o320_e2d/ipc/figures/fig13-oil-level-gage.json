@@ -1,0 +1,151 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig13-oil-level-gage",
+  "ataSection": "72-50",
+  "viewType": "individual",
+  "title": "Figure 13 — Oil Level Gage",
+  "subtitle": "ATA 72-50 (pp. 24–25) · 4/4 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 13 (Oil Level Gage, pp. 24–25), O-320-E2D column. The oil filler tube, gasket, seal ring and oil level gage.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-50 Fig. 13 (pp. 24–25).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-50 Lubrication System",
+    "figure": "Figure 13",
+    "pages": "pp. 24–25",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-50",
+        "figure": "Figure 13",
+        "title": "Oil Level Gage",
+        "diagramPage": 24,
+        "partsListPage": 25
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.15,
+      0.14,
+      0.62
+    ],
+    "target": [
+      -0.5,
+      0.09,
+      0.18
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.78,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "56C23075_Oil_filler_tube",
+    "72059_Oil_filler_gasket",
+    "74065_Oil_gage_seal",
+    "LW-14798_Oil_level_gage"
+  ],
+  "contextParts": [
+    "Crankcase_Right_Half_72082",
+    "AccHousing__21A21533-05_Accessory_housing_casting"
+  ],
+  "explodeOffsets": {
+    "56C23075_Oil_filler_tube": [
+      0,
+      0,
+      0
+    ],
+    "72059_Oil_filler_gasket": [
+      0,
+      -0.045,
+      0
+    ],
+    "74065_Oil_gage_seal": [
+      0,
+      0.065,
+      0.02
+    ],
+    "LW-14798_Oil_level_gage": [
+      0,
+      0.145,
+      0.045
+    ]
+  },
+  "items": [
+    {
+      "id": "fig13-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 13-1",
+      "partNumber": "56C23075",
+      "nomenclature": "TUBE, Oil level gage, 15-1/8 long",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "56C23075_Oil_filler_tube"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig13-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 13-2",
+      "partNumber": "72059",
+      "nomenclature": "GASKET, Oil level gage",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "72059_Oil_filler_gasket"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig13-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 13-3",
+      "partNumber": "74065",
+      "nomenclature": "RING, Oil level gage seal",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "74065_Oil_gage_seal"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig13-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 13-4",
+      "partNumber": "LW-14768",
+      "nomenclature": "GAGE ASSEMBLY, Oil level",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "fidelity": "verify-pn",
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "LW-14798_Oil_level_gage"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "The model node name carries the O-320-D2J's LW-14798. Alternative: LW-14780."
+    }
+  ]
+}

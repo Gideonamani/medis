@@ -107,7 +107,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"c172p_alternator_adjusting", "generator", "adjuster"),  # its boss bolt screws sideways into the case
     (r".*(generator_belt_envelope|alternator_belt)", "starter_ring", ""),  # the belt is looped round
     # the ring gear support: it leaves with it
-    (r"(c172p_28v|c172p_alternator|delco_|generator_)", "generator", ""),
+    (r"(c172p_28v|c172p_alternator|alternator_bracket_|delco_|generator_)", "generator", ""),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner).*cyl_(\d)", "intake_pipes", r"\2"),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner)", "intake_pipes", "@side"),
     (r"(6875|6876|std-2180_|oil_drainback).*cyl_(\d)", "drain_tubes", r"\2"),

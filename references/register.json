@@ -1806,9 +1806,11 @@
           "path": "Aircraft Reciprocating Engine Manuals/Lycoming_O-320/Lycoming PC-203-6 O-320-E2D and E3D Parts Catalog.pdf"
         }
       ],
-      "integrity_check": "2026-12-22: pdfinfo reads 78 pages; Figures 2, 3, 4, 7, 17 and 24 read for the E2D pilot (#330).",
+      "integrity_check": "2026-12-22: pdfinfo reads 78 pages; Figures 2, 3, 4, 7, 17 and 24 read for the E2D pilot (#330). 2026-12-24: all 26 figures read, drawing and list, for the small hardware and the 3D parts catalogue (#65).",
       "cited_by": [
         "engines/lycoming_o320_e2d/spec.py",
+        "engines/lycoming_o320_e2d/hardware_list.py",
+        "engines/lycoming_o320_e2d/research/02_ipc_hardware.md",
         "engines/lycoming_o320_e2d/interfaces.py",
         "engines/lycoming_o320_e2d/configurations/cessna-172-i-m.json",
         "engines/lycoming_o320_e2d/research/01_lw15472_fuel_pump.md",

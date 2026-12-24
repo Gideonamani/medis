@@ -168,8 +168,8 @@
       -0.11
     ],
     "Hw_case-through_bolt__LW-25-1.50_bolt_6": [
-      0.0,
-      0.0,
+      0,
+      0,
       -0.11
     ],
     "Hw_case-through_bolt__LW-25-1.50_bolt_7": [
@@ -213,8 +213,8 @@
       -0.055
     ],
     "Hw_case-washer__STD-8_washer_12": [
-      0.0,
-      0.0,
+      0,
+      0,
       -0.055
     ],
     "Hw_case-washer__STD-8_washer_14": [
@@ -308,8 +308,8 @@
       0.11
     ],
     "Hw_case-tapped_bolt__LW-25-1.13_bolt_2": [
-      0.0,
-      0.0,
+      0,
+      0,
       0.11
     ],
     "Hw_case-lock__STD-160_lockwasher_1": [
@@ -343,8 +343,8 @@
       -0.07
     ],
     "Hw_case-lock__STD-160_lockwasher_7": [
-      0.0,
-      0.0,
+      0,
+      0,
       -0.07
     ],
     "Hw_case-lock__STD-160_lockwasher_8": [
@@ -373,8 +373,8 @@
       0.07
     ],
     "Hw_case-lock__STD-160_lockwasher_11": [
-      0.0,
-      0.0,
+      0,
+      0,
       0.07
     ],
     "Hw_case-nut__STD-1411_nut_1": [
@@ -408,8 +408,8 @@
       -0.085
     ],
     "Hw_case-nut__STD-1411_nut_7": [
-      0.0,
-      0.0,
+      0,
+      0,
       -0.085
     ],
     "Hw_case-nut__STD-1411_nut_8": [
