@@ -60,7 +60,7 @@ swings back), `Slide`, staged `explode` moves, and the registry card.
 **Explode like a parts figure.** Each subassembly leaves along one straight axis, parts in assembly order with air
 between them; hardware goes furthest. A group that would hide behind the body takes a second leg into open space.
 Publish one card per accessory. Keep the card's `azimuthDeg` between 0 and 360. Numbers it repeats from `spec.py` are compared by
-the check script. Add the model id to both lists in `.github/workflows/bake-preview-models.yml` (the `options` choices and `all) models=`) and a row to
+the check script. Add the model id to the `options` choices in `.github/workflows/bake-preview-models.yml` and a row to
 `accessories/README.md`. After merge the bake workflow publishes the card.
 
 **Explain the operation with a diagram.** When the part has flows or pressures, the 3D clip cannot show how it works.

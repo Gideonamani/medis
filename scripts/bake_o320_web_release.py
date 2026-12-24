@@ -49,12 +49,12 @@ from engines.lycoming_io320_b1a.spec import S as S_B1A
 from core.explode_plan import Plan
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 from installation_clip import contract_motions, exploded_channels, plan_for
+from part_sorting import o320_group as _contract_group_for, o320_part_id as _canonical_part_id
 import valvetrain_motion as VM
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m
 
 REST_CRANK_DEG = 30.0
 OP_DURATION = 8.0
-OIL_FILLER_PREFIXES = ("56c23075_", "72059_", "74065_", "lw-14798_", "75736_")
 
 
 def _sha256(path: Path) -> str:
@@ -308,26 +308,6 @@ def _crankpin_and_rod_state(cyl_no: int, crank_deg: float) -> tuple[float, float
     wrist_y = pin_y + st.bank_sign * dy_mag
     rod_angle_deg = math.degrees(math.atan2(-pin_z, wrist_y - pin_y))
     return pin_y / 1000.0, pin_z / 1000.0, wrist_y / 1000.0, rod_angle_deg
-
-
-def _canonical_part_id(raw_name: str) -> str:
-    """Map standalone CAD node names onto the canonical 4212PistonEngine Lycoming IDs."""
-    if raw_name.startswith("Crankcase__"):
-        return raw_name.split("__", 1)[1]
-    if raw_name == "Crankshaft__crankshaft_forging_75008":
-        return "crankshaft_forging_75008"
-    for n in (1, 2, 3, 4):
-        # The forged piston of whichever engine is baked (14D23912 on the D2J, 14D23915 on the E2D).
-        if raw_name.startswith(f"PistonRod_Cyl{n}__piston_forged_"):
-            return f"cyl-{n}-piston"
-        if raw_name == f"Cylinder_{n}__intake_valve_17A23938":
-            return f"cyl-{n}-intake-valve"
-        if raw_name == f"Cylinder_{n}__exhaust_valve_17B23936":
-            return f"cyl-{n}-exhaust-valve"
-        pref = f"Cylinder_{n}__"
-        if raw_name.startswith(pref):
-            return f"Cylinder {n} · {raw_name[len(pref):]}"
-    return raw_name
 
 
 def _merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
@@ -742,33 +722,6 @@ def _assign_semantic_materials(doc: dict) -> None:
                 cache[key] = len(materials)
                 materials.append(cloned)
             prim["material"] = cache[key]
-
-
-def _contract_group_for(name: str) -> str:
-    low = name.lower()
-    if low.startswith(("crankcase", "crankshaft")):
-        return "crankcase"
-    for n in (1, 2, 3, 4):
-        if (
-            low.startswith((f"cylinder {n} ", f"cylinder_{n}__", f"pistonrod_cyl{n}__", f"cyl-{n}-", f"sparkplug__rem38e_cyl_{n}"))
-        ):
-            return f"cylinder-{n}"
-    sump_prefixes = ("lw-10828", "lw-13353", "78914", "70484", "lw-12545", "std-111", "std-551",
-                     "31c-15", "68759_", "68760_", "68761_", "std-2180_", *OIL_FILLER_PREFIXES)
-    if low.startswith(sump_prefixes) or any(k in low for k in ("filter", "canister", "77852", "53e22144", "76510")):
-        return "sump"
-    if low.startswith("acchousing__") or "breather" in low:
-        return "accessory-housing"
-    if low.startswith(("slick_437", "slick_425", "bendix_s4ln", "harness_", "support_")):
-        return "ignition"
-    if low.startswith(("10-5217", "66224", "69603_", "lw-15592_", "d2j_induction_", "73346_", "lw-15472_", "60096_",
-                       "61544_", "std-33_fuel_pump", "std-1882_fuel_pump")):
-        return "fuel-induction"
-    if low.startswith(("starterring__", "mz_6222", "c172p_")):
-        return "starter-charging"
-    if low.startswith("valvetrain__"):
-        return "timing-train"
-    return "crankcase"
 
 
 def _human_label(name: str) -> str:

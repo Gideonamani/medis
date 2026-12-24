@@ -6,7 +6,9 @@ name: Bake Preview Lab models
 # tested commit with scripts/bake_preview_model.py: geometry, clips, contract and thumbnail, measured and judged
 # against releases/completeness.json. The files go to the rolling `preview-latest` release under names that carry the
 # commit, so the published models are untouched until GitHub merges the registry pull request this opens on the
-# `preview-bake/latest` branch. Passing bakes explicitly dispatch preview-lab.yml, which fetches the files, checks their hashes and
+# `preview-bake/latest` branch. Models that share geometry bake in one job and the others each in their own, so a model
+# that fails stops nothing else: the models that baked are published, the failed one keeps its last verified preview,
+# and the run ends red. "Re-run failed jobs" bakes only what failed. Passing bakes explicitly dispatch preview-lab.yml, which fetches the files, checks their hashes and
 # deploys. There is at most one bake pull request: a newer bake replaces it and keeps any model it did not rebake.
 #
 # Run it by hand from the Actions tab to bake one model or all of them from main.
@@ -26,28 +28,34 @@ on:
         default: behind
 
 permissions:
-  contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
-  pull-requests: write  # open or update the registry pull request
-  checks: read          # a manual run refuses a commit whose CI has not passed
-  actions: write        # start preview-lab.yml on main after merge or on the branch for review
+  contents: read
 
 # One bake at a time, never cancelled: a newer run waits and then bakes the newer commit.
 concurrency:
   group: bake-preview-models
   cancel-in-progress: false
 
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  TAG: preview-latest
+  BRANCH: preview-bake/latest
+
 jobs:
-  bake:
+  choose:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read  # find the open bake pull request
+      checks: read         # a manual run refuses a commit whose CI has not passed
+    outputs:
+      models: ${{ steps.pick.outputs.models }}
+      jobs: ${{ steps.pick.outputs.jobs }}
     env:
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: preview-latest
-      BRANCH: preview-bake/latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,74 +93,76 @@ jobs:
           # Never let an older bake replace a newer one: stop if main or the open bake publishes a later commit.
           git fetch origin main
           git show origin/main:preview-lab/registry/models.json > build/registry/main.json
-          newer=$(python3 - <<'EOF'
-          import json, os, subprocess
-          sha = os.environ["SHA"]
-          for path in ("build/registry/main.json", "build/registry/earlier.json"):
-              if not os.path.isfile(path):
-                  continue
-              for m in json.load(open(path))["models"]:
-                  c = m.get("sourceCommit")
-                  if c and c != sha and subprocess.run(["git", "merge-base", "--is-ancestor", sha, c]).returncode == 0:
-                      print(f"{m['id']} is already published from {c[:7]}, newer than {sha[:7]}")
-          EOF
-          )
+          newer=$(python3 scripts/preview_freshness.py --newer-than "$SHA" build/registry/main.json build/registry/earlier.json)
           if [ -n "$newer" ]; then echo "$newer"; echo "Nothing to bake."; models=""; fi
           echo "Models to bake: ${models:-none}"
           echo "models=$models" >> "$GITHUB_OUTPUT"
+          jobs=$(python3 scripts/bake_preview_model.py --jobs "$models")
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+  bake:
+    name: bake (${{ matrix.job.name }})
+    needs: choose
+    if: needs.choose.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.choose.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
-        if: steps.pick.outputs.models != ''
         id: python
         with:
           python-version-file: .python-version
       - uses: actions/setup-node@v4
-        if: steps.pick.outputs.models != ''
         with:
           node-version: '22'
       # The same toolchain as the CAD checks in ci.yml, from the same cache.
       - name: Restore the installed CAD toolchain
-        if: steps.pick.outputs.models != ''
         id: venv
         uses: actions/cache@v4
         with:
           path: .venv
           key: venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-uv0.11.32
       - name: Install the locked CAD toolchain (hashes enforced)
-        if: steps.pick.outputs.models != '' && steps.venv.outputs.cache-hit != 'true'
+        if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m pip install --quiet uv==0.11.32
           uv venv .venv
           uv pip install --python .venv/bin/python --require-hashes -r requirements.lock
       - name: Use the toolchain
-        if: steps.pick.outputs.models != ''
         run: |
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
       - name: Restore the web-export optimizer
-        if: steps.pick.outputs.models != ''
         id: node_modules
         uses: actions/cache@v4
         with:
           path: tools/web-export/node_modules
           key: node-modules-${{ runner.os }}-node22-${{ hashFiles('tools/web-export/package-lock.json') }}
       - name: Install the web-export optimizer
-        if: steps.pick.outputs.models != '' && steps.node_modules.outputs.cache-hit != 'true'
+        if: steps.node_modules.outputs.cache-hit != 'true'
         run: npm ci --prefix tools/web-export
       - name: Start the cad server
-        if: steps.pick.outputs.models != ''
         run: |
           cad server start
           cad doctor
 
       # Restore only the per-group BREP store. The bake validates every group before reuse.
       - name: Restore D2J preview geometry
-        if: steps.pick.outputs.models != ''
+        if: matrix.job.engine
         uses: actions/cache@v4
         with:
           path: build/preview-bake/engine/groups-v1
-          key: preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          key: preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-${{ matrix.job.name }}-${{ env.SHA }}
           restore-keys: |
+            preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-${{ matrix.job.name }}-
             preview-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements.lock') }}-
       # The IO-320-B1A and PA-30 bakes build the `io320_standalone_*` groups through scripts/geometry_cache.py, which
       # this job never restored, so every IO-320 bake built them cold (23 to 31 min, issue #271). Two layers:
@@ -161,15 +171,16 @@ jobs:
       #      starts, restored on top.
       # The helper re-hashes every source an entry was built from on load, so a stale entry is rebuilt, never used.
       - name: Restore the bake's built engine geometry
-        if: steps.pick.outputs.models != ''
+        if: matrix.job.engine
         uses: actions/cache@v4
         with:
           path: .cache/cad-geometry
-          key: bake-geometry-${{ hashFiles('requirements.lock') }}-${{ env.SHA }}
+          key: bake-geometry-${{ hashFiles('requirements.lock') }}-${{ matrix.job.name }}-${{ env.SHA }}
           restore-keys: |
+            bake-geometry-${{ hashFiles('requirements.lock') }}-${{ matrix.job.name }}-
             bake-geometry-${{ hashFiles('requirements.lock') }}-
       - name: Restore CI's IO-320-B1A geometry for this commit
-        if: steps.pick.outputs.models != ''
+        if: matrix.job.engine
         uses: actions/cache/restore@v4
         with:
           path: .cache/cad-geometry
@@ -178,23 +189,29 @@ jobs:
             cad-geometry-io320-full-assembly-${{ hashFiles('requirements.lock') }}-
 
       - name: Bake
-        if: steps.pick.outputs.models != ''
         env:
-          MODELS: ${{ steps.pick.outputs.models }}
+          MODELS: ${{ matrix.job.models }}
         run: |
+          # Bake every model of the job even when one fails, then fail the job. A *.bake.json is written only for a
+          # model that baked and was not refused, and only those are published.
+          failed=""
           for model in $MODELS; do
-            # A member of a family part library is baked with the rest of its library (FAMILY_LIBRARIES, #330).
-            if [ -f "build/preview-bake/$model.bake.json" ]; then echo "$model: baked with its family library"; continue; fi
-            python scripts/bake_preview_model.py --model "$model" --out build/preview-bake --engine-cache build/preview-bake/engine
+            if ! python scripts/bake_preview_model.py --model "$model" --out build/preview-bake --engine-cache build/preview-bake/engine; then
+              failed="$failed $model"
+              echo "::error::$model did not bake; the Preview Lab keeps its last verified version"
+            fi
           done
+          [ -z "$failed" ]
 
       - name: Keep the bake for review
-        if: always() && steps.pick.outputs.models != ''
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: preview-bake-${{ env.SHA }}
+          name: preview-bake-${{ env.SHA }}-${{ matrix.job.name }}
+          overwrite: true  # a re-run of a failed job replaces what the first try left
           path: |
             build/preview-bake/*.bake.json
+            build/preview-bake/*.refused.json
             build/preview-bake/*/*.glb.gz
             build/preview-bake/*/*-contract.json
             build/preview-bake/*/*.manifest.json
@@ -203,8 +220,70 @@ jobs:
             build/preview-bake/*/*.report.json
           retention-days: 14
 
+  publish:
+    needs: [choose, bake]
+    # Also when a bake job failed: what did bake is published.
+    if: ${{ !cancelled() && needs.choose.result == 'success' && needs.choose.outputs.jobs != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
+      pull-requests: write  # open or update the registry pull request
+      actions: write        # start preview-lab.yml on main after merge or on the branch for review
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CHOSEN: ${{ needs.choose.outputs.models }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Collect the bakes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: preview-bake-${{ env.SHA }}-*
+          path: build/preview-bake
+          merge-multiple: true
+      - name: See what baked
+        id: baked
+        run: |
+          mkdir -p build/registry
+          if [ -n "$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ] && git fetch origin "$BRANCH"; then
+            git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
+          fi
+          git fetch origin main
+          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          # After "Re-run failed jobs", what the first try published is left alone.
+          published() {
+            [ "${GITHUB_RUN_ATTEMPT:-1}" -gt 1 ] && jq -e --arg m "$1" --arg s "$SHA" \
+              'any(.models[]; .id == $m and .sourceCommit == $s)' build/registry/main.json > /dev/null
+          }
+          for file in build/preview-bake/*.bake.json; do
+            if published "$(basename "$file" .bake.json)"; then rm "$file"; fi
+          done
+          missing=""
+          for model in $CHOSEN; do
+            if [ ! -f "build/preview-bake/$model.bake.json" ] && ! published "$model"; then missing="$missing $model"; fi
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+          if [ -n "$missing" ]; then
+            echo "**Not baked, last verified version kept:**$missing" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          any=false
+          if compgen -G "build/preview-bake/*.bake.json" > /dev/null; then any=true; fi
+          # A re-run can come after a newer bake was published.
+          newer=$(python3 scripts/preview_freshness.py --newer-than "$SHA" build/registry/main.json build/registry/earlier.json)
+          if [ -n "$newer" ]; then echo "$newer"; echo "Nothing to publish."; any=false; fi
+          echo "any=$any" >> "$GITHUB_OUTPUT"
+
       - name: Upload to the preview-latest release
-        if: steps.pick.outputs.models != ''
+        if: steps.baked.outputs.any == 'true'
         run: |
           # The engines of a family library share one GLB and one manifest: each file is uploaded once.
           files=$(python3 -c 'import json,glob; bakes=[json.load(open(f)) for f in sorted(glob.glob("build/preview-bake/*.bake.json"))]; paths=[b[k]["path"] for b in bakes for k in ("asset","contract","thumbnail")]+[b["familyVariant"]["manifest"]["path"] for b in bakes if "familyVariant" in b]; print(" ".join(dict.fromkeys(paths)))')
@@ -236,14 +315,14 @@ jobs:
           gh release upload "$TAG" $files --clobber
 
       - name: Start the registry change from the latest main
-        if: steps.pick.outputs.models != ''
+        if: steps.baked.outputs.any == 'true'
         run: |
           git fetch origin main
           git checkout -B "$BRANCH" origin/main
           echo "RELEASE_BASE=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" >> "$GITHUB_ENV"
 
       - name: Check the new files as the Preview Lab will use them
-        if: steps.pick.outputs.models != ''
+        if: steps.baked.outputs.any == 'true'
         run: |
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
             --carry build/registry/earlier.json
@@ -268,11 +347,13 @@ jobs:
 
       - name: Open or update the registry pull request
         id: registry
-        if: steps.pick.outputs.models != ''
+        if: steps.baked.outputs.any == 'true'
+        env:
+          MISSING: ${{ steps.baked.outputs.missing }}
         run: |
           git checkout -- preview-lab/registry/models.json
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
-            --carry build/registry/earlier.json --pr-body build/registry/body.md --checks build/registry/checks.md
+            --carry build/registry/earlier.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
           python3 scripts/preview_freshness.py --markdown > /dev/null  # the registry still parses
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -290,7 +371,7 @@ jobs:
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
 
       - name: Merge a verified registry and dispatch Preview Lab
-        if: steps.pick.outputs.models != ''
+        if: steps.baked.outputs.any == 'true'
         env:
           PR: ${{ steps.registry.outputs.pr }}
         run: |

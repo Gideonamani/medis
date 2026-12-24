@@ -361,6 +361,14 @@ def main() -> int:
             extra_checks.append(("No parts-list hardware: this engine's catalogue is not checked", not fitted,
                                  f"{len(fitted)} parts from another engine's list"))
 
+    if parts is not None:
+        from families.lycoming_parallel_valve.variants import variant
+        from part_sorting import o320_group, o320_part_id, sorting_problems
+
+        boxes = {n: (*map(float, m.lo_mm), *map(float, m.hi_mm)) for n, m in meshes.items()}
+        unsorted = sorting_problems(boxes, variant(args.engine).preview["model_id"], o320_part_id, o320_group)
+        extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
+
     t_gates = time.monotonic()
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))

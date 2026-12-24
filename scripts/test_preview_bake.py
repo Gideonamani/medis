@@ -238,6 +238,62 @@ class ApplyBake(unittest.TestCase):
         self.assertIn("### Checks on the new files", body)
 
 
+class BakeJobs(unittest.TestCase):
+    """One job per set of models that share geometry, so a failure in one stops no other."""
+
+    def test_every_model_is_in_exactly_one_job(self):
+        jobs = {j["name"]: j for j in bake.bake_jobs(list(bake.BAKERS))}
+        covered = []
+        for job in jobs.values():
+            for model in job["models"].split():
+                library = bake.library_of(model)
+                covered += bake.FAMILY_LIBRARIES[library] if library else [model]
+        self.assertEqual(sorted(covered), sorted(bake.BAKERS))
+        self.assertEqual(jobs["lycoming-o320-de-library"]["models"], "lycoming-o320-d2j c172p-o320-d2j-installation")
+        self.assertEqual(jobs["lycoming-io320-b1a"]["models"], "lycoming-io320-b1a pa30-io320-b1a-left")
+        self.assertEqual(jobs["slick-4373-magneto"], {"name": "slick-4373-magneto", "engine": False,
+                                                      "models": "slick-4373-magneto"})
+
+    def test_one_library_member_stands_for_the_library(self):
+        self.assertEqual([j["models"] for j in bake.bake_jobs(["lycoming-o320-e2h", "lycoming-o320-d2g"])],
+                         ["lycoming-o320-d2g"])
+        self.assertEqual(bake.bake_jobs([]), [])
+
+    def test_a_bake_that_loses_a_clip_is_not_publishable(self):
+        whole = {"completeness": {"complete": True}}
+        lost = {"operating": "missing", "exploded": "present", "reassembly": "reverse", "complete": False}
+        self.assertEqual(bake.lost_roles(whole, lost), ["operating"])
+        self.assertEqual(bake.lost_roles({}, lost), [])
+        self.assertEqual(bake.lost_roles(whole, {**lost, "operating": "present", "complete": True}), [])
+
+    def test_the_pull_request_names_what_failed(self):
+        body = upd.pr_body([result()], REGISTRY, None, failed=["slick-4373-magneto"])
+        self.assertIn("**Not baked:** `slick-4373-magneto`", body)
+        self.assertNotIn("Not baked", upd.pr_body([result()], REGISTRY, None))
+
+
+class PartSorting(unittest.TestCase):
+    """The question the full assembly checks ask on a pull request: can the web bake sort this part?"""
+
+    def test_an_unknown_part_is_reported_with_every_other(self):
+        from part_sorting import o320_group, o320_part_id, sorting_problems
+
+        box = (0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
+        found = sorting_problems({"Crankshaft__crankshaft_forging_75008": box, "Mystery_bracket": box, "Unknown_clip": box},
+                                 "lycoming-o320-d2j", o320_part_id, o320_group)
+        self.assertTrue(any("Mystery_bracket" in f for f in found), found)
+        self.assertTrue(any("Unknown_clip" in f for f in found), found)
+        self.assertFalse(any("crankshaft_forging" in f for f in found), found)
+
+    def test_two_parts_with_one_id_are_reported(self):
+        from part_sorting import o320_group, o320_part_id, sorting_problems
+
+        box = (0.0, 0.0, 0.0, 10.0, 10.0, 10.0)
+        found = sorting_problems({"Cylinder_1__intake_valve_17A23938": box, "cyl-1-intake-valve": box},
+                                 "lycoming-o320-d2j", o320_part_id, o320_group)
+        self.assertIn("two parts have the id 'cyl-1-intake-valve'", found)
+
+
 class TemplateEngines(unittest.TestCase):
     """An engine's `preview.json` is all it takes to bake it, audit it and give it a card and a library (#330)."""
 

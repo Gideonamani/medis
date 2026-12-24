@@ -140,7 +140,8 @@ def _mib(n: int) -> str:
     return f"{n / 1048576:.2f} MiB"
 
 
-def pr_body(results: list[dict], registry_before: dict, checks: str | None, carried: list[str] = ()) -> str:
+def pr_body(results: list[dict], registry_before: dict, checks: str | None, carried: list[str] = (),
+            failed: list[str] = ()) -> str:
     """The bake pull request's description: what changed in each model and what the checks found."""
     before = {m["id"]: m for m in registry_before["models"]}
     lines = ["Rebakes Preview Lab models from `main` (issue #118). Merging this points the registry at the new files "
@@ -162,6 +163,9 @@ def pr_body(results: list[dict], registry_before: dict, checks: str | None, carr
               "bake."]
     if carried:
         lines += ["", "Also keeps the earlier unmerged bake of " + ", ".join(f"`{c}`" for c in carried) + "."]
+    if failed:
+        lines += ["", "**Not baked:** " + ", ".join(f"`{m}`" for m in failed) + ". The bake failed or was refused, so "
+                  "the Preview Lab keeps the last verified version and the next bake tries again. The run's log has the reason."]
     if checks:
         lines += ["", "### Checks on the new files", "", checks]
     return "\n".join(lines) + "\n"
@@ -175,6 +179,7 @@ def main() -> int:
     ap.add_argument("--carry", type=Path, help="the registry of an earlier, unmerged bake whose other models to keep")
     ap.add_argument("--pr-body", type=Path, help="write the pull request description here")
     ap.add_argument("--checks", type=Path, help="Markdown with the checks' results, for the description")
+    ap.add_argument("--failed", default="", help="models this run could not bake, space-separated, for the description")
     args = ap.parse_args()
 
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
@@ -194,7 +199,7 @@ def main() -> int:
             print(f"{model_id}: kept from the earlier bake")
     if args.pr_body:
         checks = args.checks.read_text(encoding="utf-8") if args.checks and args.checks.is_file() else None
-        args.pr_body.write_text(pr_body(results, before, checks, carried), encoding="utf-8")
+        args.pr_body.write_text(pr_body(results, before, checks, carried, args.failed.split()), encoding="utf-8")
     args.registry.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return 0
 
