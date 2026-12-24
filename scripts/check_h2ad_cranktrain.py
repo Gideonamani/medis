@@ -18,6 +18,8 @@ import argparse
 import itertools
 import json
 import math
+import multiprocessing
+import os
 import sys
 from pathlib import Path
 
@@ -55,9 +57,17 @@ def _once(build, *values):
     return list(_built[key])
 
 
-def _solids(shape) -> list[bd.Shape]:
+def _solids(shape, at: bd.Location | None = None) -> list[bd.Shape]:
+    """The parts of an assembly where they are installed: a rod or piston holds its place on its parent, not itself."""
     children = getattr(shape, "children", ())
-    return [s for c in children for s in _solids(c)] if children else [shape]
+    if not children:
+        if at is None:
+            return [shape]
+        placed = shape.moved(at)
+        placed.label = shape.label
+        return [placed]
+    here = shape.location if at is None else at * shape.location
+    return [s for c in children for s in _solids(c, here)]
 
 
 def check_solids(fails: list[str]) -> dict:
@@ -148,28 +158,46 @@ def _near(a, b, gap: float) -> bool:
 
 
 def check_clearance(fails: list[str], poses=POSES) -> dict:
-    """Contacts by design are left out: a rod's bearing on its crankpin, and whatever is inside one group."""
-    out = {}
-    for deg in poses:
-        groups = {"crankshaft": _solids(CT.build_crankshaft(deg)), "camshaft": _solids(CT.build_camshaft(deg)),
-                  "pump": _solids(CT.build_pump_gear(deg)),
-                  **{f"piston_{n}": _solids(CT.build_piston_rod(n, deg)) for n in I.CYLINDERS}}
-        boxed = {g: [(p, p.bounding_box()) for p in parts] for g, parts in groups.items()}
-        nearest = {}
-        for (ga, pa), (gb, pb) in itertools.combinations(boxed.items(), 2):
-            for (a, box_a), (b, box_b) in itertools.product(pa, pb):
-                if not _near(box_a, box_b, MIN_RUNNING_CLEARANCE):
-                    continue
-                gap = a.distance_to(b)
-                nearest[f"{ga}-{gb}"] = min(gap, nearest.get(f"{ga}-{gb}", math.inf))
-                if gap > 1e-6 and not ("camshaft" in (ga, gb) and gap < MIN_RUNNING_CLEARANCE and "gear" not in a.label + b.label):
-                    continue
-                common = a & b if gap <= 1e-6 else None
-                volume = 0.0 if common is None else sum(s.volume for s in common.solids())
-                if volume > VOLUME_TOL or gap > 1e-6:
-                    fails.append(f"{deg:g} deg: {a.label} / {b.label}: overlap {volume:.2f} mm3, gap {gap:.2f} mm")
-        out[f"{deg:g}"] = {k: round(v, 3) for k, v in sorted(nearest.items())}
-    return out
+    """Each pose in a process of its own, all turning the parts built here once."""
+    _groups(0.0)
+    with multiprocessing.get_context("fork").Pool(min(len(poses), os.cpu_count() or 1, 4)) as pool:
+        results = pool.map(_pose, poses, chunksize=1)
+    for found, _ in results:
+        fails += found
+    return {f"{deg:g}": nearest for deg, (_, nearest) in zip(poses, results)}
+
+
+def _groups(deg: float) -> dict[str, list[bd.Shape]]:
+    return {"crankshaft": _solids(CT.build_crankshaft(deg)), "camshaft": _solids(CT.build_camshaft(deg)),
+            "pump": _solids(CT.build_pump_gear(deg)), **{f"piston_{n}": _solids(CT.build_piston_rod(n, deg)) for n in I.CYLINDERS}}
+
+
+def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
+    """(failures, nearest distance of each pair of groups). Parts of one group are not compared with each other."""
+    fails: list[str] = []
+    groups = _groups(deg)
+    boxed = {g: [(p, p.bounding_box()) for p in parts] for g, parts in groups.items()}
+    for n, station in I.CYLINDERS.items():
+        crown = next(b for p, b in boxed[f"piston_{n}"] if p.label.startswith("piston_forged_"))
+        centre = crown.center()
+        if abs(centre.X - station.x) > 1.0 or centre.Y * station.bank_sign < S.conrod_length - S.crank_radius:
+            fails.append(f"{deg:g} deg: piston {n} is at X {centre.X:.1f}, Y {centre.Y:.1f}, not in its cylinder")
+    nearest: dict[str, float] = {}
+    for (ga, pa), (gb, pb) in itertools.combinations(boxed.items(), 2):
+        for (a, box_a), (b, box_b) in itertools.product(pa, pb):
+            if not _near(box_a, box_b, MIN_RUNNING_CLEARANCE):
+                continue
+            gap = a.distance_to(b)
+            nearest[f"{ga}-{gb}"] = round(min(gap, nearest.get(f"{ga}-{gb}", math.inf)), 3)
+            if gap > 1e-6:
+                if "camshaft" in (ga, gb) and gap < MIN_RUNNING_CLEARANCE and "gear" not in a.label + b.label:
+                    fails.append(f"{deg:g} deg: {a.label} / {b.label}: only {gap:.2f} mm apart")
+                continue
+            common = a & b
+            volume = 0.0 if common is None else sum(s.volume for s in common.solids())
+            if volume > VOLUME_TOL:
+                fails.append(f"{deg:g} deg: {a.label} / {b.label}: overlap {volume:.2f} mm3")
+    return fails, dict(sorted(nearest.items()))
 
 
 PARTS = {"solids": check_solids, "mesh": check_mesh, "timing": check_timing, "clearance": check_clearance}
