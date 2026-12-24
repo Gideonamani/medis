@@ -887,7 +887,9 @@
 }
 
 /* --- Teardown order --- */
-/* The canvas covers the whole game, so the part in hand is drawn over the dock too. */
+
+.arcade-note { margin: 16px 0 0; padding-inline: 16px; color: var(--text-secondary); font-size: 14px; }
+* The canvas covers the whole game, so the part in hand is drawn over the dock too. */
 .quiz.is-teardown { position: relative; isolation: isolate; }
 .scene-surface {
   position: absolute;

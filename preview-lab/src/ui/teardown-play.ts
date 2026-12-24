@@ -1,24 +1,24 @@
 /**
- * Teardown order: drag the pieces of one cylinder from the engine to the dock, or back again. The
- * rules live in `arcade/teardown-order.ts`; this draws them.
+ * Teardown order: drag the pieces of an activity from the model to the dock, or back again. The
+ * rules live in `arcade/teardown-order.ts`; this draws them, whatever the model.
  */
 import * as THREE from 'three';
 import { dayKey, pickTargets, recordRound } from '../arcade/arcade-game.ts';
 import { loadStats, missingOptions, saveStats } from '../arcade/arcade-store.ts';
 import {
   HINT_POINTS,
-  pieceOfNode,
+  maxPoints,
+  nodeSorter,
   RIGHT_POINTS,
-  TEARDOWN_BASE,
-  TEARDOWN_MAX,
-  TEARDOWN_PIECES,
   teardownBestKey,
   TeardownRound,
   WRONG_POINTS,
+  type TeardownActivity,
   type TeardownDirection,
   type TeardownPiece,
 } from '../arcade/teardown-order.ts';
 import { disposeObject3D, type LoadedModelBundle } from '../assets/model-loader.ts';
+import type { PreviewModelEntry } from '../types/registry.ts';
 import type { SceneManager } from '../scene/scene-manager.ts';
 import { buzz } from './haptics.ts';
 import { escapeHtml } from './html.ts';
@@ -34,13 +34,14 @@ const FINGER_LIFT_PX = 60;
 /** A part over the dock shrinks to about this radius, the size of a tile. */
 const DOCKED_RADIUS_PX = 36;
 const RED_MS = 1300;
+/** As parts of the assembled size: how near its place a part must be let go, and how far out it lines up first. */
+const NEAR = 0.2;
+const LEAD = 0.17;
+/** The bounding sphere may stick out this much: nothing fills its corners. */
+const SNUG = 0.86;
 
 const PICKED = 0x0fb3b1;
 const REFUSED = 0xe0201b;
-
-/** Cylinder 1 on the case, in metres: x forward, y up, z out. */
-const LOOK_AT = new THREE.Vector3(-0.18, 0.005, 0.19);
-const LOOK_FROM = new THREE.Vector3(0.31, 0.225, 0.53);
 
 interface Piece {
   info: TeardownPiece;
@@ -76,7 +77,10 @@ export class TeardownPlay {
   private readonly events = new AbortController();
   private readonly resize = new ResizeObserver(() => this.onResize());
   private onResize = () => {};
-  private round = new TeardownRound('off');
+  private readonly activity: TeardownActivity;
+  /** The size of the assembled thing, which the distances of a move go by. */
+  private span = 1;
+  private round: TeardownRound;
   private playing = false;
   /** A piece is on its way somewhere, so nothing else can be moved. */
   private busy = false;
@@ -87,9 +91,15 @@ export class TeardownPlay {
   private dragging = false;
   private cardTimer = 0;
   private frame = 0;
+  private readonly defaultView: PreviewModelEntry['defaultView'];
+  private eye = { at: new THREE.Vector3(), from: new THREE.Vector3() };
   private disposed = false;
 
-  constructor(root: HTMLElement, scene: SceneManager, bundle: LoadedModelBundle) {
+  constructor(root: HTMLElement, scene: SceneManager, bundle: LoadedModelBundle, activity: TeardownActivity,
+    defaultView?: PreviewModelEntry['defaultView']) {
+    this.activity = activity;
+    this.defaultView = defaultView;
+    this.round = new TeardownRound(activity, 'off');
     this.root = root;
     this.scene = scene;
     this.top = root.querySelector('.quiz-top')!;
@@ -139,11 +149,12 @@ export class TeardownPlay {
 
   // --- The model ---
 
-  /** Keeps the case, rod and cylinder 1, with piston 1 at top centre, and groups each piece's meshes. */
+  /** Keeps what the activity names, in its starting position, and groups each piece's meshes. */
   private build({ gltf, transferBytes, decodedBytes, loadTimeMs }: LoadedModelBundle): void {
     const model = gltf.scene;
-    // The operating cycle starts at top centre with both valves shut, as the manual asks for.
-    const cycle = gltf.animations.find((clip) => clip.name === 'operating-cycle');
+    const { pieces, restClip, exposure } = this.activity;
+    const sort = nodeSorter(this.activity);
+    const cycle = restClip && gltf.animations.find((clip) => clip.name === restClip);
     if (cycle) {
       const mixer = new THREE.AnimationMixer(model);
       mixer.clipAction(cycle).play();
@@ -151,7 +162,7 @@ export class TeardownPlay {
     }
     model.updateMatrixWorld(true);
 
-    const groups = new Map(TEARDOWN_PIECES.map((info) => [info.id, new THREE.Group()]));
+    const groups = new Map(pieces.map((info) => [info.id, new THREE.Group()]));
     const parts: { mesh: THREE.Mesh; piece: string }[] = [];
     const others: THREE.Mesh[] = [];
     model.traverse((object) => {
@@ -159,14 +170,12 @@ export class TeardownPlay {
       if (!mesh.isMesh) return;
       let node: THREE.Object3D | null = mesh;
       let piece: string | null = null;
-      let base = false;
-      while (node && node !== model && !piece && !base) {
-        piece = pieceOfNode(node.name);
-        base = !piece && TEARDOWN_BASE.test(node.name);
+      while (node && node !== model && !piece) {
+        piece = sort(node.name);
         node = node.parent;
       }
-      if (piece) parts.push({ mesh, piece });
-      else if (!base) others.push(mesh);
+      if (!piece) others.push(mesh);
+      else if (piece !== 'base') parts.push({ mesh, piece });
     });
     for (const [id, group] of groups) {
       group.name = `teardown-${id}`;
@@ -178,7 +187,7 @@ export class TeardownPlay {
       disposeObject3D(mesh);
     }
 
-    for (const info of TEARDOWN_PIECES) {
+    for (const info of pieces) {
       const group = groups.get(info.id)!;
       const meshes: Piece['meshes'] = [];
       group.traverse((object) => {
@@ -187,7 +196,7 @@ export class TeardownPlay {
         meshes.push({ mesh, loaded: mesh.material });
         this.pieceOfMesh.set(mesh, info.id);
       });
-      if (!meshes.length) throw new Error('Teardown order requires the current O-320-D2J model.');
+      if (!meshes.length) throw new Error(`Teardown order: the published model has no ${info.name.toLowerCase()}.`);
       const sphere = new THREE.Box3().setFromObject(group).getBoundingSphere(new THREE.Sphere());
       this.pieces.set(info.id, {
         info, group, meshes, centre: sphere.center, radius: sphere.radius, picture: '', by: new THREE.Vector3(), size: 1,
@@ -197,11 +206,14 @@ export class TeardownPlay {
     this.scene.setModel(model, [], { transferBytes, decodedBytes, loadTimeMs });
     this.scene.setFloorGridVisible(false);
     this.scene.controls.enablePan = false;
-    // The bare castings fill the view and wash out at the exposure meant for a whole engine.
-    this.scene.renderer.toneMappingExposure = 0.78;
+    // Bare castings fill the view and can wash out at the exposure meant for a whole engine.
+    if (exposure) this.scene.renderer.toneMappingExposure = exposure;
+    const whole = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere());
+    this.span = whole.radius;
+    this.aim(whole);
     for (const piece of this.pieces.values()) {
       // One screw or nut shows better than a ring of dots.
-      const single = piece.info.tile !== undefined;
+      const single = /×/.test(piece.info.tile ?? '');
       const meshes = piece.meshes.map(({ mesh }) => mesh);
       piece.picture = this.scene.partPicture(single ? meshes.slice(0, 1) : meshes, new THREE.Vector3(1, 0.7, 1.1), 180);
     }
@@ -213,7 +225,42 @@ export class TeardownPlay {
   }
 
   private home(): void {
-    this.scene.setCameraPose(LOOK_FROM.clone().multiplyScalar(this.tall ? 1.28 : 1).add(LOOK_AT), LOOK_AT, false);
+    const { at, from } = this.eye;
+    let back = this.tall ? 1.28 : 1;
+    if (!this.activity.view) {
+      // `from` is only a direction here: far enough back for the whole thing to fit the narrower way.
+      const camera = this.scene.controls.object as THREE.PerspectiveCamera;
+      const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, this.pad.clientWidth / this.pad.clientHeight);
+      back = (this.span * SNUG) / Math.sin(Math.atan(half));
+    }
+    this.scene.setCameraPose(from.clone().multiplyScalar(back).add(at), at, false);
+  }
+
+  /** Where the view starts: the activity's own, or the whole thing from a good side. */
+  private aim({ center }: THREE.Sphere): void {
+    const { view, side } = this.activity;
+    if (view) {
+      this.eye = { at: new THREE.Vector3(...view.at), from: new THREE.Vector3(...view.from) };
+      return;
+    }
+    const { azimuthDeg = 38, elevationDeg = 22 } = side ?? this.defaultView ?? {};
+    const [az, el] = [azimuthDeg, elevationDeg].map(THREE.MathUtils.degToRad);
+    const from = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+    this.eye = { at: center, from };
+  }
+
+  /** How far a piece is from its mount after part `t` of its way off. */
+  private along(id: string, t: number): THREE.Vector3 {
+    const steps = this.pieces.get(id)!.info.path.map((step) => new THREE.Vector3(...step));
+    let left = t * steps.reduce((sum, step) => sum + step.length(), 0);
+    const by = new THREE.Vector3();
+    for (const step of steps) {
+      const length = step.length();
+      by.addScaledVector(step, Math.min(1, left / length));
+      left -= length;
+      if (left <= 0) break;
+    }
+    return by;
   }
 
   /** Puts a piece `by` away from its mount, sized about its own centre. */
@@ -304,11 +351,11 @@ export class TeardownPlay {
 
   private status(): void {
     const { direction, moves, score } = this.round;
-    const total = TEARDOWN_PIECES.length;
+    const total = this.activity.pieces.length;
     this.top.innerHTML = `
       <div class="quiz-meta">
         <strong><b class="teardown-way">${direction === 'off' ? 'Taking apart' : 'Putting together'} · </b>${moves} of ${total}</strong>
-        <span class="teardown-score${score < 0 ? ' is-negative' : ''}" aria-live="polite"><b>${signed(score)}</b> of ${TEARDOWN_MAX} points</span>
+        <span class="teardown-score${score < 0 ? ' is-negative' : ''}" aria-live="polite"><b>${signed(score)}</b> of ${maxPoints(this.activity)} points</span>
       </div>
       <div class="quiz-bar" role="progressbar" aria-label="Moves" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${moves}">
         <div style="width:${(moves / total) * 100}%"></div>
@@ -349,7 +396,7 @@ export class TeardownPlay {
       this.say(name, 'Drag it to the dock.', '', 'Take off');
     } else {
       this.tile(id)?.classList.add('is-selected');
-      this.say(name, 'Drag it onto the engine.', '', 'Fit it');
+      this.say(name, 'Drag it to its place.', '', 'Fit it');
     }
   }
 
@@ -362,24 +409,25 @@ export class TeardownPlay {
       piece.group.visible = true;
     }
     this.order = [];
-    this.round = new TeardownRound('off');
+    this.round = new TeardownRound(this.activity, 'off');
     this.status();
     this.tiles();
     this.home();
     const { best } = loadStats();
     const was = (direction: TeardownDirection) => {
-      const score = best[teardownBestKey(direction)];
+      const score = best[teardownBestKey(this.activity, direction)];
       return score === undefined ? '' : ` · best ${signed(score)}`;
     };
+    const { title, pieces, intro, source } = this.activity;
     this.showSheet(`
-      <h2>One cylinder, ${TEARDOWN_PIECES.length} moves</h2>
+      <h2>${escapeHtml(title)}, ${pieces.length} moves</h2>
       <p>Right move +${RIGHT_POINTS}. Out of order: the part flashes red and you lose ${WRONG_POINTS}.</p>
-      <p>The leads, intake pipe and oil drain tube are already off. Piston 1 is at top centre with both valves closed.</p>
+      ${intro ? `<p>${escapeHtml(intro)}</p>` : ''}
       <div class="teardown-choices">
         <button class="button-primary" data-start="off">Take it apart${was('off')}</button>
         <button class="button-outline" data-start="on">Put it together${was('on')}</button>
       </div>
-      <small>Order from the Lycoming overhaul manual 60294-7-13, section 6. For learning the order only: use the current manual for real work.</small>`);
+      <small>${escapeHtml(source)}</small>`);
   }
 
   private showSheet(html: string): void {
@@ -395,11 +443,11 @@ export class TeardownPlay {
   private start(direction: TeardownDirection): void {
     for (const timer of this.timers) clearTimeout(timer);
     this.timers.clear();
-    this.round = new TeardownRound(direction);
+    this.round = new TeardownRound(this.activity, direction);
     this.playing = true;
     this.busy = false;
     this.selected = null;
-    this.order = direction === 'on' ? pickTargets(TEARDOWN_PIECES.map((piece) => piece.id), TEARDOWN_PIECES.length) : [];
+    this.order = direction === 'on' ? pickTargets([...this.pieces.keys()], this.pieces.size) : [];
     for (const [id, piece] of this.pieces) {
       this.pose(id, new THREE.Vector3());
       this.paint(id, null);
@@ -411,21 +459,21 @@ export class TeardownPlay {
     this.status();
     this.home();
     this.say('', direction === 'off'
-      ? 'Tap a part to pick it, then drag it to the dock. Turn the engine to reach the hidden ones.'
-      : 'Drag each part from the dock to its place on the engine.');
+      ? 'Tap a part to pick it, then drag it to the dock. Turn the view to reach the hidden ones.'
+      : 'Drag each part from the dock to its place.');
   }
 
   private end(): void {
     this.say('');
     const { direction, score, wrong, hints, mistakes } = this.round;
-    const key = teardownBestKey(direction);
+    const key = teardownBestKey(this.activity, direction);
     const stats = recordRound(loadStats(), key, score, dayKey(new Date()));
     saveStats(stats);
     const other = direction === 'off' ? 'on' : 'off';
     this.showSheet(`
-      <h2>${direction === 'off' ? 'Cylinder apart' : 'Cylinder together'}</h2>
+      <h2>${escapeHtml(this.activity.done[direction])}</h2>
       <strong class="teardown-total">${signed(score)}</strong>
-      <p>of ${TEARDOWN_MAX} points · best ${signed(stats.best[key]!)} · ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'} · ${hints} ${hints === 1 ? 'hint' : 'hints'}</p>
+      <p>of ${maxPoints(this.activity)} points · best ${signed(stats.best[key]!)} · ${wrong} wrong ${wrong === 1 ? 'move' : 'moves'} · ${hints} ${hints === 1 ? 'hint' : 'hints'}</p>
       ${mistakes.length
         ? `<ul>${mistakes.map(({ piece, reason, times }) =>
             `<li><b>${this.pieces.get(piece)!.info.name}${times > 1 ? ` · ${times} times` : ''}</b>${escapeHtml(reason)}</li>`).join('')}</ul>`
@@ -459,11 +507,10 @@ export class TeardownPlay {
     const off = round.direction === 'off';
     const piece = this.pieces.get(id)!;
     const { info, group } = piece;
-    const way = new THREE.Vector3(...info.axis);
     if (this.selected) this.select(null);
     if (!off && !group.visible) {
       group.visible = true;
-      this.pose(id, way.clone().multiplyScalar(0.14));
+      this.pose(id, this.along(id, 0.875));
     }
 
     const blockers = round.blockers(id);
@@ -500,14 +547,15 @@ export class TeardownPlay {
       await this.tween(inHand ? 160 : 420, (t) =>
         inHand
           ? this.pose(id, from, size * (1 - 0.9 * ease(t)))
-          : this.pose(id, from.clone().addScaledVector(way, 0.16 * ease(t))));
+          : this.pose(id, this.along(id, ease(t)).add(from)));
       group.visible = false;
       this.hold(null);
       this.pose(id, new THREE.Vector3());
       this.order.push(id);
     } else {
       // Lined up first, then in along the way it really goes.
-      const lead = way.multiplyScalar(Math.max(0.05, piece.radius * 0.6));
+      const lead = new THREE.Vector3(...info.path[0]);
+      lead.clampLength(0, Math.max(this.span * LEAD, piece.radius * 0.6));
       if (inHand) {
         await this.tween(220, (t) => {
           const near = 1 - (1 - t) ** 3;
@@ -521,7 +569,7 @@ export class TeardownPlay {
     this.tiles();
     this.status();
     this.busy = false;
-    this.say(`${info.name} ${round.direction} +${points}`, `${info[round.direction]} Manual ${info.para[off ? 0 : 1]}`, 'right');
+    this.say(`${info.name} ${round.direction} +${points}`, moveNote(info, off), 'right');
     if (round.done) {
       this.playing = false;
       this.later(CARD_MS, () => this.end());
@@ -685,7 +733,7 @@ export class TeardownPlay {
       const off = this.round.direction === 'off';
       if (dropped && off && overDock) void this.attempt(id, true, true);
       else if (dropped && !off && !overDock && inside(this.pad.getBoundingClientRect(), event.clientX, event.clientY)) {
-        void this.attempt(id, piece.by.length() < Math.max(0.06, piece.radius * 0.7), true);
+        void this.attempt(id, piece.by.length() < Math.max(this.span * NEAR, piece.radius * 0.7), true);
       } else {
         // Let go somewhere that means nothing: no move, no penalty.
         this.busy = true;
@@ -701,6 +749,12 @@ export class TeardownPlay {
       source.addEventListener(type, stop, { signal });
     }
   }
+}
+
+/** What the card says after a right move: the fact, and the manual's paragraph if there is one. */
+function moveNote(info: TeardownPiece, off: boolean): string {
+  const para = info.para?.[off ? 0 : 1];
+  return [off ? info.off : info.on, para && `Manual ${para}`].filter(Boolean).join(' ');
 }
 
 /** A minus sign, not a hyphen. */
