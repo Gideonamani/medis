@@ -126,8 +126,8 @@ export const TEARDOWN_PIECES: readonly TeardownPiece[] = [
   {
     id: 'tubes',
     name: 'Shroud tubes',
-    // The lockplate and its spring, once the model has them, hold the tubes.
-    match: /^Cylinder_1_·_(pushrod_shroud|shroud_\d_seal)|^Hw_cyl_r__.*_cyl1_shroud_/,
+    // The lockplate that holds the tubes comes off with them, with its spring and nut.
+    match: /^Cylinder_1_·_(pushrod_shroud|shroud_\d_seal)|^Hw_cylinder-(shroud_spring|shroud_lockplate|lockplate_nut)__.*_cyl1_/,
     axis: OUT,
     para: ['6-11', '6-131'],
     off: 'They pull out through the cylinder head. Throw the old seals away.',
@@ -139,7 +139,7 @@ export const TEARDOWN_PIECES: readonly TeardownPiece[] = [
     id: 'nuts',
     name: 'Base nuts',
     tile: 'Base nuts ×8',
-    match: /^Hw_cyl_r__(383-B|STD-2090)_cyl1_nut_/,
+    match: /^Hw_cylinder-(large|small)_base_nut__.*_cyl1_nut_/,
     axis: OUT,
     para: ['6-14', '6-126'],
     off: 'Eight hold-down nuts: four ½ inch and four ⅜ inch.',
@@ -151,7 +151,7 @@ export const TEARDOWN_PIECES: readonly TeardownPiece[] = [
     id: 'cylinder',
     name: 'Cylinder',
     // Everything else on the cylinder stays with it: valves, springs, guides, inserts, base seal.
-    match: /^Cylinder_1_·_|^cyl-1-(intake|exhaust)-valve$/,
+    match: /^Cylinder_1_·_|^cyl-1-(intake|exhaust)-valve$|^Hw_cylinder-(plug|cover_insert|lockplate_stud)__.*_cyl1_/,
     axis: OUT,
     para: ['6-14', '6-124'],
     off: 'Pull it straight out, and hold the piston so it does not drop onto the case.',
@@ -197,12 +197,9 @@ export const TEARDOWN_PIECES: readonly TeardownPiece[] = [
   },
 ];
 
-/** What stays put for the cylinder to come off: the case, the crankshaft, the rod and the tappets. */
+/** What stays put for the cylinder to come off: the case, the deck studs, the crankshaft, the rod and the tappets. */
 export const TEARDOWN_BASE =
-  /^Crankcase_|^crankshaft|^PistonRod_Cyl1__conrod|^Valvetrain__(tappet|hydraulic|pushrod_socket)|^Hw_case_r__.*_cylinder_stud_/i;
-
-/** The case studs, in the catalogue hardware. The published engine does not have them yet. */
-export const TEARDOWN_STUDS = /^Hw_case_r__.*_cylinder_stud_/;
+  /^Crankcase_|^crankshaft|^PistonRod_Cyl1__conrod|^Valvetrain__(tappet|hydraulic|pushrod_socket)|^Hw_case-(large_cylinder|small_cylinder|long_through|short_through)_stud__/i;
 
 export function pieceOfNode(name: string): string | null {
   return TEARDOWN_PIECES.find((piece) => piece.match.test(name))?.id ?? null;

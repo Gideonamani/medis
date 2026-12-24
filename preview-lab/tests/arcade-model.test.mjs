@@ -149,11 +149,11 @@ test(
       .map((node) => PropertyBinding.sanitizeNodeName(node.name ?? ''));
     const count = (id) => names.filter((name) => pieceOfNode(name) === id).length;
     for (const { id } of TEARDOWN_PIECES) {
-      // The base nuts are drawn as stand-ins until the published engine has them.
-      if (id === 'nuts') assert.ok([0, 8].includes(count(id)), `${count(id)} base nuts`);
-      else assert.ok(count(id) > 0, `no part in ${engine.asset.file} for: ${id}`);
+      assert.ok(count(id) > 0, `no part in ${engine.asset.file} for: ${id}`);
     }
     assert.equal(count('screws'), 6);
+    assert.equal(count('nuts'), 8);
+    assert.ok(names.some((name) => /cylinder_stud/.test(name) && TEARDOWN_BASE.test(name)), 'no deck studs');
     assert.equal(count('rods'), 2);
     assert.equal(names.filter((name) => /^Crankcase_/.test(name) && TEARDOWN_BASE.test(name)).length, 2);
     assert.ok(

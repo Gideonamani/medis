@@ -84,12 +84,14 @@ test('a best score below zero is kept, and beaten by a better one', (t) => {
   assert.equal(loadStats().best[key], 5);
 });
 
-test('node names go to one piece, and hardware the model may gain is ready for', () => {
+test('node names go to one piece, and hardware goes with what it holds', () => {
   assert.equal(pieceOfNode('Cylinder_1_·_rocker_1'), 'rocker1');
   assert.equal(pieceOfNode('Cylinder_1_·_rocker_support_bushing_1_66610'), 'cylinder');
   assert.equal(pieceOfNode('Cylinder_1_·_rocker_cover_gasket_75906'), 'cover');
-  assert.equal(pieceOfNode('Hw_cyl_r__383-B_cyl1_nut_3'), 'nuts');
-  assert.equal(pieceOfNode('Hw_cyl_r__STD-2090_cyl3_nut_1'), null);
+  assert.equal(pieceOfNode('Hw_cylinder-small_base_nut__383-B_cyl1_nut_3'), 'nuts');
+  assert.equal(pieceOfNode('Hw_cylinder-large_base_nut__STD-2090_cyl3_nut_1'), null);
   assert.equal(pieceOfNode('Cylinder_2_·_pushrod_shroud_1_68987'), null);
-  assert.ok(TEARDOWN_BASE.test('Hw_case_r__50-15_cylinder_stud_1'));
+  assert.equal(pieceOfNode('Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1'), 'tubes');
+  assert.equal(pieceOfNode('Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1'), 'cylinder');
+  assert.ok(TEARDOWN_BASE.test('Hw_case-large_cylinder_stud__50-15_cylinder_stud_1'));
 });

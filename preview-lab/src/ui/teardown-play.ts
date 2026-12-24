@@ -12,7 +12,6 @@ import {
   TEARDOWN_BASE,
   TEARDOWN_MAX,
   TEARDOWN_PIECES,
-  TEARDOWN_STUDS,
   teardownBestKey,
   TeardownRound,
   WRONG_POINTS,
@@ -42,15 +41,6 @@ const REFUSED = 0xe0201b;
 /** Cylinder 1 on the case, in metres: x forward, y up, z out. */
 const LOOK_AT = new THREE.Vector3(-0.18, 0.005, 0.19);
 const LOOK_FROM = new THREE.Vector3(0.31, 0.225, 0.53);
-
-/**
- * The deck studs of cylinder 1, for stand-ins while the published engine has no studs or base nuts:
- * millimetres forward of the bore and up from it, then the thread. The pattern is the crankcase's.
- */
-const STUDS: readonly (readonly [x: number, y: number, thread: number])[] = [
-  ...[61.5, -61.5].flatMap((x) => [55.8, -55.8].map((y) => [x, y, 12.7] as const)),
-  ...[25.5, -25.5].flatMap((x) => [76, -76].map((y) => [x, y, 9.525] as const)),
-];
 
 interface Piece {
   info: TeardownPiece;
@@ -164,7 +154,6 @@ export class TeardownPlay {
     const groups = new Map(TEARDOWN_PIECES.map((info) => [info.id, new THREE.Group()]));
     const parts: { mesh: THREE.Mesh; piece: string }[] = [];
     const others: THREE.Mesh[] = [];
-    let studs = false;
     model.traverse((object) => {
       const mesh = object as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -174,7 +163,6 @@ export class TeardownPlay {
       while (node && node !== model && !piece && !base) {
         piece = pieceOfNode(node.name);
         base = !piece && TEARDOWN_BASE.test(node.name);
-        studs ||= TEARDOWN_STUDS.test(node.name);
         node = node.parent;
       }
       if (piece) parts.push({ mesh, piece });
@@ -189,7 +177,6 @@ export class TeardownPlay {
       mesh.removeFromParent();
       disposeObject3D(mesh);
     }
-    this.addStandIns(model, groups.get('nuts')!, studs);
 
     for (const info of TEARDOWN_PIECES) {
       const group = groups.get(info.id)!;
@@ -219,36 +206,6 @@ export class TeardownPlay {
       piece.picture = this.scene.partPicture(single ? meshes.slice(0, 1) : meshes, new THREE.Vector3(1, 0.7, 1.1), 180);
     }
     this.home();
-  }
-
-  /** Plain studs and nuts, only while the published model has none of its own. */
-  private addStandIns(model: THREE.Object3D, nuts: THREE.Group, hasStuds: boolean): void {
-    const hasNuts = nuts.children.length > 0;
-    const steel = new THREE.MeshStandardMaterial({ color: 0x8d9196, metalness: 0.7, roughness: 0.45 });
-    const plated = new THREE.MeshStandardMaterial({ color: 0xb9b38f, metalness: 0.7, roughness: 0.4 });
-    for (const [x, y, thread] of STUDS) {
-      const at = [LOOK_AT.x + x / 1000, y / 1000] as const;
-      if (!hasStuds) {
-        const stud = new THREE.Mesh(new THREE.CylinderGeometry(thread / 2000, thread / 2000, 0.042, 20), steel);
-        stud.rotation.x = Math.PI / 2;
-        stud.position.set(...at, 0.115);
-        model.add(stud);
-      }
-      if (hasNuts) continue;
-      // Across flats of plain nuts for these threads: 3/4 in and 9/16 in.
-      const corner = (thread > 10 ? 19.05 : 14.29) / 2000 / Math.cos(Math.PI / 6);
-      const hexagon = new THREE.Shape(
-        Array.from({ length: 6 }, (_, i) => new THREE.Vector2(Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3)).multiplyScalar(corner))
-      );
-      hexagon.holes.push(new THREE.Path().absarc(0, 0, (thread / 2000) * 0.98, 0, 2 * Math.PI) as THREE.Path);
-      const nut = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(hexagon, { depth: thread * 0.00085, bevelSize: 0.0006, bevelThickness: 0.0006, bevelSegments: 1 }),
-        plated
-      );
-      nut.position.set(...at, 0.1196);
-      nuts.add(nut);
-    }
-    model.updateMatrixWorld(true);
   }
 
   private get tall(): boolean {
