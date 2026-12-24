@@ -26,17 +26,17 @@ def state_roles(glb: bytes, installed: dict[str, str] | None = None) -> bytes:
     The parts here have no builder, so an engine part gets the role its name has always had, and an installed part the
     one given in `installed` (name to role)."""
     from core.legacy_part_roles import role_of
-    from scripts.bake_o320_web_release import _load_glb, _pack_glb
+    from scripts.web_glb import load_glb, pack_glb
 
     path = Path(tempfile.mkdtemp()) / "raw.glb"
     path.write_bytes(glb)
-    doc, binary = _load_glb(path)
+    doc, binary = load_glb(path)
     shutil.rmtree(path.parent)
     for node in doc["nodes"]:
         if "mesh" in node:
             at = tuple(1000.0 * v for v in node.get("translation", (0.0, 0.0, 0.0)))
             node.setdefault("extras", {})["part_role"] = (installed or {}).get(node["name"]) or str(role_of(node["name"], at))
-    return _pack_glb(doc, binary)
+    return pack_glb(doc, binary)
 
 
 def _make_synthetic_glb(part_specs):
@@ -420,7 +420,8 @@ class TestWebSystemFlows(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_standalone_starter_contract_and_clip_agree(self):
         import copy
-        from scripts.bake_o320_web_release import _load_glb, _pack_glb, bake_animations, build_contract
+        from scripts.bake_o320_web_release import bake_animations, build_contract
+        from scripts.web_glb import load_glb, pack_glb
         from scripts.starter_motion import pivot_m
 
         pin = "MZ_6222_sliding_pinion_study"
@@ -434,15 +435,15 @@ class TestWebSystemFlows(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, out = Path(tmp)/"raw.glb", Path(tmp)/"animated.glb"
             source.write_bytes(state_roles(_make_synthetic_glb(parts)[0]))
-            doc, binary = _load_glb(source)
+            doc, binary = load_glb(source)
             # Recentring a pinion requires a dedicated mesh like the CAD export.
             doc["meshes"].append(copy.deepcopy(doc["meshes"][0]))
             doc["nodes"][-2]["mesh"] = 1
-            source.write_bytes(_pack_glb(doc, binary))
+            source.write_bytes(pack_glb(doc, binary))
             study, layers = {}, {}
             ids = bake_animations(source, out, teardown_layers=layers, study=study)
             contract = build_contract(ids, out, teardown_layers=layers, study=study)
-            doc, _ = _load_glb(out)
+            doc, _ = load_glb(out)
         self.assertEqual(doc["animations"][-1]["name"], "starting-system")
         self.assertEqual(tuple(next(n for n in doc["nodes"] if n["name"] == pin)["translation"]), pivot_m())
         self.assertEqual(contract["systems"][0]["motionId"], "starting-system")

@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from scripts import bake_preview_model as bpm
 from scripts import release_descriptor as rd
+from scripts import web_glb
 from scripts.test_bake_web_motion import _make_synthetic_glb, state_roles
 from scripts.verify_4212_export import verify as verify_4212
 
@@ -64,21 +65,21 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
                 "Firewall__23610-00_Nacelle_Firewall_Plate": "firewall",
             }
             src.write_bytes(state_roles(_make_synthetic_glb(parts)[0], installed))
-            doc, binary = baker.d2j._load_glb(src)
+            doc, binary = web_glb.load_glb(src)
             base_mesh = doc["meshes"][0]
             doc["meshes"] = []
             for node in doc["nodes"]:
                 if "mesh" in node:
                     node["mesh"] = len(doc["meshes"])
                     doc["meshes"].append(json.loads(json.dumps(base_mesh)))
-            src.write_bytes(baker.d2j._pack_glb(doc, binary))
+            src.write_bytes(web_glb.pack_glb(doc, binary))
 
             unopt = out / "pa30.unopt.glb"
             part_names, plan = baker.bake_animations(src, unopt, require_valvetrain=False)
             self.assertEqual(len(part_names), len(parts))
 
             # Rings and wrist pin ride in the piston: they slide with it, and only the rod swings.
-            baked = baker.d2j._load_glb(unopt)[0]
+            baked = web_glb.load_glb(unopt)[0]
             self.assertNotIn("part_role", json.dumps(baked))  # the roles are the bake's, not the published file's
             operating = baked["animations"][0]
             paths: dict[str, set[str]] = {}

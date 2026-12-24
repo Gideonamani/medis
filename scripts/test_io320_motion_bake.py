@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts import release_descriptor as rd
+from scripts import web_glb
 from scripts.test_bake_web_motion import _make_synthetic_glb, state_roles
 from scripts.verify_4212_export import verify as verify_4212
 
@@ -47,7 +48,7 @@ class IO320MotionBakeTests(unittest.TestCase):
             "Accessories__divider_2524232_2_cover_safety_wire_1": "fuel_distribution",
             "Accessories__F_6_3A_governor_axial_cover": "governor",
             "Accessories__Airborne_211CC_vacuum_pump_rear": "vacuum_pump",
-            "Accessories__Delco_1101915_v_belt_pulley": "generator",
+            "Accessories__Delco_1101915_v_belt_pulley_study": "generator",
             "Accessories__breather_draft_elbow": "breather",
             "Plumbing__Induction_runner_cyl_1": "intake_pipes:1",
             "Plumbing__Induction_runner_cyl_2": "intake_pipes:2",
@@ -76,7 +77,8 @@ class IO320MotionBakeTests(unittest.TestCase):
             ("OilFiller__77526_Oil_filler_tube", "sump", (-0.46, -0.18, -0.02)),
             ("OilFiller__72312_Oil_gage_seal", "sump", (-0.46, -0.25, 0.04)),
             ("OilFiller__LW-14731_Oil_level_gage_dipstick", "sump", (-0.46, -0.26, 0.05)),
-            ("Accessories__Delco_1101915_v_belt_pulley", "starter-charging", (-0.05, -0.15, -0.15)),
+            ("Accessories__Delco_1101915_v_belt_pulley_study", "starter-charging", (-0.05, -0.15, -0.15)),
+            ("Accessories__Delco_1101915_armature_shaft", "starter-charging", (-0.07, -0.15, -0.15)),
             ("Accessories__divider_2524232_2_cover_safety_wire_1", "fuel-induction", (-0.25, 0.0, 0.21)),
             ("Plumbing__Harness_bnut_cyl_1_upper", "ignition", (-0.15, -0.25, 0.10)),
         ]
@@ -86,14 +88,14 @@ class IO320MotionBakeTests(unittest.TestCase):
             raw_bytes = state_roles(_make_synthetic_glb(parts)[0])
             src.write_bytes(raw_bytes)
             # OCCT exports one mesh per part; clone mesh 0 per node so pivot recentering can edit vertices.
-            doc, binary = baker.d2j._load_glb(src)
+            doc, binary = web_glb.load_glb(src)
             base_mesh = doc["meshes"][0]
             doc["meshes"] = []
             for idx, node in enumerate(doc["nodes"]):
                 if "mesh" in node:
                     node["mesh"] = len(doc["meshes"])
                     doc["meshes"].append(json.loads(json.dumps(base_mesh)))
-            src.write_bytes(baker.d2j._pack_glb(doc, binary))
+            src.write_bytes(web_glb.pack_glb(doc, binary))
             unopt = out / "io320.unopt.glb"
             layers: dict[str, int] = {}
             study: dict = {}

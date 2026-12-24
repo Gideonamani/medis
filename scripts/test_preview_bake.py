@@ -54,13 +54,13 @@ class ThumbnailSource(unittest.TestCase):
     def test_occt_reads_static_copy_and_animation_input_is_unchanged(self):
         from cad.engine.formats.glb import _document
         from scripts.bake_c172p_installation_story import write_thumbnail_source
-        from scripts.bake_o320_web_release import _load_glb
+        from scripts.web_glb import load_glb
         from scripts.test_bake_web_motion import _make_synthetic_glb
 
         with TemporaryDirectory() as tmp:
             glb = Path(tmp) / "story.unopt.glb"
             glb.write_bytes(_make_synthetic_glb([("part", "engine", (0, 0, 0))])[0])
-            doc, binary = _load_glb(glb)
+            doc, binary = load_glb(glb)
             doc["animations"] = []
             before = copy.deepcopy(doc), bytes(binary)
             write_thumbnail_source(doc, binary, glb)

@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import subprocess
 import sys
 from pathlib import Path
@@ -31,21 +30,19 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import bake_io320_web_release as io320  # noqa: E402
-import bake_o320_web_release as d2j  # noqa: E402
+from bake_o320_web_release import human_label  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
-from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
-from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
-from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
+from engine_motion import GENERATOR, REST_CRANK_DEG, Mechanism, operating_tracks, turns_with_crank  # noqa: E402
 from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
-from scripts import valvetrain_motion as VM  # noqa: E402
+from web_glb import (  # noqa: E402
+    GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256,
+)
 from scripts.export_web import load_budget, optimize, summary as opt_summary  # noqa: E402
 from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
 
 MODEL_ID = "pa30-io320-b1a-left"
-REST_CRANK_DEG = d2j.REST_CRANK_DEG
 OP_DURATION = 8.0
-GENERATOR_DRIVE_RATIO = io320.GENERATOR_DRIVE_RATIO
 
 
 def _contract_group_for(name: str) -> str:
@@ -73,52 +70,14 @@ def bake_animations(
     require_valvetrain: bool = True,
 ) -> tuple[list[str], Plan]:
     """Bake operating-cycle and layered exploded clips into a PA-30 installation GLB."""
-    doc, binary = d2j._load_glb(source_glb)
-    binary = d2j._merge_mesh_primitives(doc, binary)
+    doc, binary = load_glb(source_glb)
+    binary = merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
 
     scene_idx = doc.get("scene", 0)
-    scene_roots = doc["scenes"][scene_idx]["nodes"]
-    q_root = (0.0, 0.0, 0.0, 1.0)
-    t_root = (0.0, 0.0, 0.0)
-    if len(scene_roots) == 1 and "mesh" not in nodes[scene_roots[0]] and nodes[scene_roots[0]].get("children"):
-        root_node = nodes[scene_roots[0]]
-        q_root = tuple(root_node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-        t_root = tuple(root_node.get("translation", [0.0, 0.0, 0.0]))
-
-    def _to_gltf_t(t_eng: tuple[float, float, float]) -> tuple[float, float, float]:
-        rt = d2j._qrot(q_root, t_eng)
-        return (t_root[0] + rt[0], t_root[1] + rt[1], t_root[2] + rt[2])
-
-    def _to_gltf_r(r_eng: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
-        return d2j._qmul(q_root, r_eng)
-
-    # Pose valve trains at REST_CRANK_DEG so assembled & exploded start identically
-    valve_chain: dict[int, tuple[tuple[str, int, str], tuple[float, float, float], tuple[float, float, float, float]]] = {}
-    spring_chain: dict[int, tuple[tuple[str, int, str], int]] = {}
-    for old_idx, node in enumerate(nodes):
-        if "mesh" not in node:
-            continue
-        center_mm = None
-        if VM.node_center_needed(node["name"]):
-            lo, hi = d2j._node_world_bbox_m(doc, node)
-            center_mm = tuple(500.0 * (lo[i] + hi[i]) for i in range(3))
-        role = VM.classify(node["name"], center_mm)
-        if role is None:
-            continue
-        if role[0] == "spring":
-            spring_chain[old_idx] = (role, d2j._prepare_spring(doc, binary, old_idx, *role[1:]))
-            continue
-        t_cad = tuple(node.get("translation", [0.0, 0.0, 0.0]))
-        r_cad = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-        t_rest, r_rest = VM.node_motion(*role, REST_CRANK_DEG).node(t_cad, r_cad)
-        node["translation"] = list(t_rest)
-        node["rotation"] = list(r_rest)
-        valve_chain[old_idx] = (role, t_cad, r_cad)
-    if require_valvetrain:
-        chain_counts = {r: sum(1 for (role, _, _) in valve_chain.values() if role[0] == r) for r in VM.ROLES}
-        if any(v == 0 for v in chain_counts.values()):
-            raise ValueError(f"valve-train parts missing from PA-30 GLB: {chain_counts}")
+    frame = RootFrame(doc)
+    mechanism = Mechanism(doc, binary, (GENERATOR,), require_valvetrain=require_valvetrain,
+                          on_crank=lambda name: turns_with_crank(name) or name.startswith("Prop__"))
 
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):
@@ -131,12 +90,13 @@ def bake_animations(
 
     # Deduplicate any identical IDs cleanly
     plan = plan_for(MODEL_ID, {
-        raw: tuple(1000.0 * v for corner in d2j._node_world_bbox_m(doc, nodes[i]) for v in corner)
+        raw: tuple(1000.0 * v for corner in node_world_bbox_m(doc, nodes[i]) for v in corner)
         for i, _, raw, _ in mesh_entries}, stated=take_roles(nodes))
+    mechanism.settle()
     seen_ids: dict[str, int] = {}
     new_nodes: list[dict] = []
     part_names: list[str] = []
-    node_meta: list[tuple[int, str, str, tuple[float, float, float], tuple[float, float, float, float], int]] = []
+    node_meta: list[tuple[int, int, str, str, tuple[float, float, float]]] = []
 
     for old_idx, mesh_idx, raw_name, base_cid in mesh_entries:
         cnt = seen_ids.get(base_cid, 0) + 1
@@ -144,137 +104,30 @@ def bake_animations(
         cid = base_cid if cnt == 1 else f"{base_cid}_{cnt}"
 
         old_node = nodes[old_idx]
-        t_eng = tuple(old_node.get("translation", [0.0, 0.0, 0.0]))
-        r_eng = tuple(old_node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        t_eng, r_eng = node_pose(old_node)
         new_node: dict = {"name": cid, "mesh": mesh_idx}
         if "scale" in old_node:
             new_node["scale"] = list(old_node["scale"])
-        new_node["translation"] = list(_to_gltf_t(t_eng))
-        new_node["rotation"] = list(_to_gltf_r(r_eng))
+        new_node["translation"] = list(frame.translation(t_eng))
+        new_node["rotation"] = list(frame.rotation(r_eng))
         new_idx = len(new_nodes)
         new_nodes.append(new_node)
         part_names.append(cid)
-        node_meta.append((new_idx, raw_name, cid, t_eng, r_eng, old_idx))
+        node_meta.append((old_idx, new_idx, raw_name, cid, t_eng))
 
+    op_channels = operating_tracks(mechanism, [(m[0], m[1]) for m in node_meta], OP_DURATION, frame, REST_CRANK_DEG)
     doc["nodes"] = new_nodes
     doc["scenes"][scene_idx]["nodes"] = list(range(len(new_nodes)))
 
-    # Recenter rotating pivots (cam, rear timing gears, Delco 1101915 generator, rods)
-    cam_pivot_m = (0.0, 0.0, S_B1A.camshaft_z / 1000.0)
-    gen_y = -S_B1A.generator_install_y
-    gen_z = -S_B1A.generator_install_drop
-    gen_pivot_m = (0.0, gen_y / 1000.0, gen_z / 1000.0)
-
-    rec_meta: list[tuple[int, str, str, tuple[float, float, float], tuple[float, float, float, float], int, str | None]] = []
-    for new_idx, raw_name, cid, t_eng, r_eng, old_idx in node_meta:
-        low = cid.lower()
-        raw_low = raw_name.lower()
-        pivot: tuple[float, float, float] | None = None
-        gear_key: str | None = None
-        hit = GEAR_TRAIN.match(raw_name)
-        if hit is not None:
-            gear_key = hit[0].key
-            pivot = pivot_m(gear_key)
-        elif raw_low.startswith("valvetrain__") and any(
-            k in raw_low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")
-        ):
-            pivot = cam_pivot_m
-        elif low in ("delco_1101915_v_belt_pulley", "delco_1101915_armature_shaft"):
-            pivot = gen_pivot_m
-        elif raw_name.startswith("PistonRod_Cyl") and "__conrod" in raw_name:
-            cyl_n = int(raw_name.split("PistonRod_Cyl")[1][0])
-            cy, cz, _, _ = d2j._crankpin_and_rod_state(cyl_n, REST_CRANK_DEG)
-            pivot = (I_B1A.CYLINDERS[cyl_n].x / 1000.0, cy, cz)
-
-        if pivot is not None:
-            d2j._recenter_node_mesh_to_pivot(doc, binary, new_idx, _to_gltf_t(pivot))
-            t_eng = pivot
-        rec_meta.append((new_idx, raw_name, cid, t_eng, r_eng, old_idx, gear_key))
-
-    anim = d2j.GlbAnimator(doc, binary)
-
-    # ------------------------------------------------------------------ 1. operating-cycle (720 deg, 8s)
-    n_op = 97
-    op_times = [OP_DURATION * i / (n_op - 1) for i in range(n_op)]
-    op_crank_degs = [REST_CRANK_DEG + 720.0 * i / (n_op - 1) for i in range(n_op)]
-    sign = I_B1A.CRANK_ROTATION_SIGN
-    op_channels: list[tuple[int, str, list[float], list[float]]] = []
-
-    for new_idx, raw_name, cid, t_eng, r_eng, old_idx, gear_key in rec_meta:
-        low = cid.lower()
-        raw_low = raw_name.lower()
-        if raw_name.startswith(("Crankshaft__", "StarterRing__", "Prop__")):
-            rots: list[float] = []
-            trans: list[float] = []
-            for a in op_crank_degs:
-                q = d2j._q_axis_x(sign * (a - REST_CRANK_DEG))
-                rots.extend(_to_gltf_r(d2j._qmul(q, r_eng)))
-                trans.extend(_to_gltf_t(d2j._qrot(q, t_eng)))
-            op_channels.append((new_idx, "rotation", op_times, rots))
-            if any(abs(v) > 1e-7 for v in t_eng):
-                op_channels.append((new_idx, "translation", op_times, trans))
-        elif gear_key is not None:
-            rots = []
-            for a in op_crank_degs:
-                q = d2j._q_axis_x(GEAR_TRAIN.angle(gear_key, a - REST_CRANK_DEG))
-                rots.extend(_to_gltf_r(d2j._qmul(q, r_eng)))
-            op_channels.append((new_idx, "rotation", op_times, rots))
-        elif raw_low.startswith("valvetrain__") and any(
-            k in raw_low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")
-        ):
-            rots = []
-            for a in op_crank_degs:
-                deg = VM.cam_rotation_deg(a) - VM.cam_rotation_deg(REST_CRANK_DEG)
-                rots.extend(_to_gltf_r(d2j._qmul(d2j._q_axis_x(deg), r_eng)))
-            op_channels.append((new_idx, "rotation", op_times, rots))
-        elif low in ("delco_1101915_v_belt_pulley", "delco_1101915_armature_shaft"):
-            rots = []
-            for a in op_crank_degs:
-                q = d2j._q_axis_x(GENERATOR_DRIVE_RATIO * sign * (a - REST_CRANK_DEG))
-                rots.extend(_to_gltf_r(d2j._qmul(q, r_eng)))
-            op_channels.append((new_idx, "rotation", op_times, rots))
-        elif old_idx in spring_chain:
-            (_, cyl, side), axis = spring_chain[old_idx]
-            op_channels.append((new_idx, "scale", op_times,
-                                d2j._spring_scales(doc, new_idx, axis, cyl, side, op_crank_degs)))
-        elif old_idx in valve_chain:
-            role, t_cad, r_cad = valve_chain[old_idx]
-            ts_v: list[float] = []
-            rs_v: list[float] = []
-            for a in op_crank_degs:
-                tv, rv = VM.node_motion(*role, a).node(t_cad, r_cad)
-                ts_v.extend(_to_gltf_t(tv))
-                rs_v.extend(_to_gltf_r(rv))
-            op_channels.append((new_idx, "translation", op_times, ts_v))
-            if role[0] in ("pushrod", "rocker"):
-                op_channels.append((new_idx, "rotation", op_times, rs_v))
-        elif raw_name.startswith("PistonRod_Cyl"):
-            cyl_n = int(raw_name.split("PistonRod_Cyl")[1][0])
-            cy0, cz0, py0, phi0 = d2j._crankpin_and_rod_state(cyl_n, REST_CRANK_DEG)
-            if "__conrod" in raw_name:
-                ts_r: list[float] = []
-                rs_r: list[float] = []
-                for a in op_crank_degs:
-                    cy, cz, _, phi = d2j._crankpin_and_rod_state(cyl_n, a)
-                    ts_r.extend(_to_gltf_t((t_eng[0], t_eng[1] + (cy - cy0), t_eng[2] + (cz - cz0))))
-                    rs_r.extend(_to_gltf_r(d2j._qmul(d2j._q_axis_x(math.degrees(phi - phi0)), r_eng)))
-                op_channels.append((new_idx, "translation", op_times, ts_r))
-                op_channels.append((new_idx, "rotation", op_times, rs_r))
-            else:
-                ts_p: list[float] = []
-                for a in op_crank_degs:
-                    _, _, py, _ = d2j._crankpin_and_rod_state(cyl_n, a)
-                    ts_p.extend(_to_gltf_t((t_eng[0], t_eng[1] + (py - py0), t_eng[2])))
-                op_channels.append((new_idx, "translation", op_times, ts_p))
-
+    anim = GlbAnimator(doc, binary)
     anim.add_clip("operating-cycle", op_channels)
 
     # ------------------------------------------------------------------ 2. exploded
-    exp_channels = exploded_channels(plan, [(m[0], m[1], m[3]) for m in rec_meta], _to_gltf_t)
-    plan.layer = {cid: plan.layer[raw] for _, raw, cid, *_ in rec_meta}  # the contract uses the published part ids
+    exp_channels = exploded_channels(plan, [(new, raw, t) for _, new, raw, _, t in node_meta], frame.translation)
+    plan.layer = {cid: plan.layer[raw] for _, _, raw, cid, _ in node_meta}  # the contract uses the published part ids
     anim.add_clip("exploded", exp_channels)
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)
-    out_unopt_glb.write_bytes(d2j._pack_glb(doc, bytes(anim.binary)))
+    out_unopt_glb.write_bytes(pack_glb(doc, bytes(anim.binary)))
     print(
         f"Baked unoptimized PA-30 installation GLB: {out_unopt_glb} "
         f"({out_unopt_glb.stat().st_size / (1024 * 1024):.2f} MiB, "
@@ -321,7 +174,7 @@ def build_contract(
             present_groups.append(gid)
         parts.append({
             "id": pid,
-            "label": d2j._human_label(pid),
+            "label": human_label(pid),
             "group": gid,
             "description": f"{group_labels[gid]}. Parametric CAD solid: {pid}.",
         })
@@ -355,10 +208,10 @@ def build_contract(
             *contract_motions(plan),
         ],
         "teardownLayers": normalize_solver_layers(plan.layer),
-        "asset_sha256": d2j._sha256(decoded_glb),
+        "asset_sha256": sha256(decoded_glb),
         "asset": {
             "file": decoded_glb.name,
-            "sha256": d2j._sha256(decoded_glb),
+            "sha256": sha256(decoded_glb),
             "bytes": decoded_glb.stat().st_size,
         },
     }, teardown_layers=normalize_solver_layers(plan.layer))
