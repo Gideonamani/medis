@@ -50,40 +50,40 @@
   "defaultExplode": 0.85,
   "visibleParts": [
     "AccHousing__69106_Governor_pad_cover",
-    "Hw_acc_housing__69551_gov_gasket_1",
-    "Hw_acc_housing__STD-35_gov_washer_1",
-    "Hw_acc_housing__STD-35_gov_washer_2",
-    "Hw_acc_housing__STD-35_gov_washer_3",
-    "Hw_acc_housing__STD-35_gov_washer_4",
-    "Hw_acc_housing__STD-475_gov_lockwasher_1",
-    "Hw_acc_housing__STD-475_gov_lockwasher_2",
-    "Hw_acc_housing__STD-475_gov_lockwasher_3",
-    "Hw_acc_housing__STD-475_gov_lockwasher_4",
-    "Hw_acc_housing__STD-1410_gov_nut_1",
-    "Hw_acc_housing__STD-1410_gov_nut_2",
-    "Hw_acc_housing__STD-1410_gov_nut_3",
-    "Hw_acc_housing__STD-1410_gov_nut_4",
-    "Hw_case_r__STD-783_plug_1",
-    "Hw_vac__61183_gasket_1",
-    "Hw_vac__61098_vacuum_adapter_1",
-    "Hw_vac__STD-1774_dowel_pin_1",
-    "Hw_vac__06A19956_oil_seal_1",
-    "Hw_vac__72970_driven_gear_1",
-    "Hw_vac__71596_drive_gear_washer_1",
-    "Hw_vac__8313_gasket_1",
-    "Hw_vac__60430_vacuum_pump_cover_1",
-    "Hw_vac__STD-8_washer_1",
-    "Hw_vac__STD-8_washer_2",
-    "Hw_vac__STD-8_washer_3",
-    "Hw_vac__STD-8_washer_4",
-    "Hw_vac__STD-160_lockwasher_1",
-    "Hw_vac__STD-160_lockwasher_2",
-    "Hw_vac__STD-160_lockwasher_3",
-    "Hw_vac__STD-160_lockwasher_4",
-    "Hw_vac__STD-1411_nut_1",
-    "Hw_vac__STD-1411_nut_2",
-    "Hw_vac__STD-1411_nut_3",
-    "Hw_vac__STD-1411_nut_4"
+    "Hw_governor-gasket__69551_gasket_1",
+    "Hw_governor-washer__STD-35_washer_1",
+    "Hw_governor-washer__STD-35_washer_2",
+    "Hw_governor-washer__STD-35_washer_3",
+    "Hw_governor-washer__STD-35_washer_4",
+    "Hw_governor-lock__STD-475_lockwasher_1",
+    "Hw_governor-lock__STD-475_lockwasher_2",
+    "Hw_governor-lock__STD-475_lockwasher_3",
+    "Hw_governor-lock__STD-475_lockwasher_4",
+    "Hw_governor-nut__STD-1410_nut_1",
+    "Hw_governor-nut__STD-1410_nut_2",
+    "Hw_governor-nut__STD-1410_nut_3",
+    "Hw_governor-nut__STD-1410_nut_4",
+    "Hw_case-governor_plug__STD-783_plug_1",
+    "Hw_vacuum-adapter_gasket__61183_gasket_1",
+    "Hw_vacuum-adapter__61098_vacuum_adapter_1",
+    "Hw_vacuum-pin__STD-1774_dowel_pin_1",
+    "Hw_vacuum-seal__06A19956_oil_seal_1",
+    "Hw_vacuum-gear__72970_driven_gear_1",
+    "Hw_vacuum-gear_washer__71596_drive_gear_washer_1",
+    "Hw_vacuum-pump_gasket__8313_gasket_1",
+    "Hw_vacuum-cover__60430_vacuum_pump_cover_1",
+    "Hw_vacuum-washer__STD-8_washer_1",
+    "Hw_vacuum-washer__STD-8_washer_2",
+    "Hw_vacuum-washer__STD-8_washer_3",
+    "Hw_vacuum-washer__STD-8_washer_4",
+    "Hw_vacuum-lock__STD-160_lockwasher_1",
+    "Hw_vacuum-lock__STD-160_lockwasher_2",
+    "Hw_vacuum-lock__STD-160_lockwasher_3",
+    "Hw_vacuum-lock__STD-160_lockwasher_4",
+    "Hw_vacuum-nut__STD-1411_nut_1",
+    "Hw_vacuum-nut__STD-1411_nut_2",
+    "Hw_vacuum-nut__STD-1411_nut_3",
+    "Hw_vacuum-nut__STD-1411_nut_4"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -94,172 +94,172 @@
       0,
       0.02
     ],
-    "Hw_acc_housing__69551_gov_gasket_1": [
+    "Hw_governor-gasket__69551_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_gov_washer_1": [
+    "Hw_governor-washer__STD-35_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_gov_washer_2": [
+    "Hw_governor-washer__STD-35_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_gov_washer_3": [
+    "Hw_governor-washer__STD-35_washer_3": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_gov_washer_4": [
+    "Hw_governor-washer__STD-35_washer_4": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-475_gov_lockwasher_1": [
+    "Hw_governor-lock__STD-475_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-475_gov_lockwasher_2": [
+    "Hw_governor-lock__STD-475_lockwasher_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-475_gov_lockwasher_3": [
+    "Hw_governor-lock__STD-475_lockwasher_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-475_gov_lockwasher_4": [
+    "Hw_governor-lock__STD-475_lockwasher_4": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-1410_gov_nut_1": [
+    "Hw_governor-nut__STD-1410_nut_1": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-1410_gov_nut_2": [
+    "Hw_governor-nut__STD-1410_nut_2": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-1410_gov_nut_3": [
+    "Hw_governor-nut__STD-1410_nut_3": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-1410_gov_nut_4": [
+    "Hw_governor-nut__STD-1410_nut_4": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_case_r__STD-783_plug_1": [
+    "Hw_case-governor_plug__STD-783_plug_1": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_vac__61183_gasket_1": [
+    "Hw_vacuum-adapter_gasket__61183_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_vac__61098_vacuum_adapter_1": [
+    "Hw_vacuum-adapter__61098_vacuum_adapter_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-1774_dowel_pin_1": [
+    "Hw_vacuum-pin__STD-1774_dowel_pin_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_vac__06A19956_oil_seal_1": [
+    "Hw_vacuum-seal__06A19956_oil_seal_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_vac__72970_driven_gear_1": [
+    "Hw_vacuum-gear__72970_driven_gear_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_vac__71596_drive_gear_washer_1": [
+    "Hw_vacuum-gear_washer__71596_drive_gear_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_vac__8313_gasket_1": [
+    "Hw_vacuum-pump_gasket__8313_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_vac__60430_vacuum_pump_cover_1": [
+    "Hw_vacuum-cover__60430_vacuum_pump_cover_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-8_washer_1": [
+    "Hw_vacuum-washer__STD-8_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-8_washer_2": [
+    "Hw_vacuum-washer__STD-8_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-8_washer_3": [
+    "Hw_vacuum-washer__STD-8_washer_3": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-8_washer_4": [
+    "Hw_vacuum-washer__STD-8_washer_4": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-160_lockwasher_1": [
+    "Hw_vacuum-lock__STD-160_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-160_lockwasher_2": [
+    "Hw_vacuum-lock__STD-160_lockwasher_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-160_lockwasher_3": [
+    "Hw_vacuum-lock__STD-160_lockwasher_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-160_lockwasher_4": [
+    "Hw_vacuum-lock__STD-160_lockwasher_4": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-1411_nut_1": [
+    "Hw_vacuum-nut__STD-1411_nut_1": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-1411_nut_2": [
+    "Hw_vacuum-nut__STD-1411_nut_2": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-1411_nut_3": [
+    "Hw_vacuum-nut__STD-1411_nut_3": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_vac__STD-1411_nut_4": [
+    "Hw_vacuum-nut__STD-1411_nut_4": [
       -0.085,
       0.0,
       0.0
@@ -275,7 +275,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__69551_gov_gasket_1"
+        "Hw_governor-gasket__69551_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -307,10 +307,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-35_gov_washer_1",
-        "Hw_acc_housing__STD-35_gov_washer_2",
-        "Hw_acc_housing__STD-35_gov_washer_3",
-        "Hw_acc_housing__STD-35_gov_washer_4"
+        "Hw_governor-washer__STD-35_washer_1",
+        "Hw_governor-washer__STD-35_washer_2",
+        "Hw_governor-washer__STD-35_washer_3",
+        "Hw_governor-washer__STD-35_washer_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -326,10 +326,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-475_gov_lockwasher_1",
-        "Hw_acc_housing__STD-475_gov_lockwasher_2",
-        "Hw_acc_housing__STD-475_gov_lockwasher_3",
-        "Hw_acc_housing__STD-475_gov_lockwasher_4"
+        "Hw_governor-lock__STD-475_lockwasher_1",
+        "Hw_governor-lock__STD-475_lockwasher_2",
+        "Hw_governor-lock__STD-475_lockwasher_3",
+        "Hw_governor-lock__STD-475_lockwasher_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -345,10 +345,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-1410_gov_nut_1",
-        "Hw_acc_housing__STD-1410_gov_nut_2",
-        "Hw_acc_housing__STD-1410_gov_nut_3",
-        "Hw_acc_housing__STD-1410_gov_nut_4"
+        "Hw_governor-nut__STD-1410_nut_1",
+        "Hw_governor-nut__STD-1410_nut_2",
+        "Hw_governor-nut__STD-1410_nut_3",
+        "Hw_governor-nut__STD-1410_nut_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -364,7 +364,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__STD-783_plug_1"
+        "Hw_case-governor_plug__STD-783_plug_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -380,7 +380,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__61183_gasket_1"
+        "Hw_vacuum-adapter_gasket__61183_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -396,7 +396,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__61098_vacuum_adapter_1"
+        "Hw_vacuum-adapter__61098_vacuum_adapter_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -412,7 +412,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__STD-1774_dowel_pin_1"
+        "Hw_vacuum-pin__STD-1774_dowel_pin_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -428,7 +428,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__06A19956_oil_seal_1"
+        "Hw_vacuum-seal__06A19956_oil_seal_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -444,7 +444,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__72970_driven_gear_1"
+        "Hw_vacuum-gear__72970_driven_gear_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -460,7 +460,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__71596_drive_gear_washer_1"
+        "Hw_vacuum-gear_washer__71596_drive_gear_washer_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -476,7 +476,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__8313_gasket_1"
+        "Hw_vacuum-pump_gasket__8313_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -492,7 +492,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_vac__60430_vacuum_pump_cover_1"
+        "Hw_vacuum-cover__60430_vacuum_pump_cover_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -508,10 +508,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_vac__STD-8_washer_1",
-        "Hw_vac__STD-8_washer_2",
-        "Hw_vac__STD-8_washer_3",
-        "Hw_vac__STD-8_washer_4"
+        "Hw_vacuum-washer__STD-8_washer_1",
+        "Hw_vacuum-washer__STD-8_washer_2",
+        "Hw_vacuum-washer__STD-8_washer_3",
+        "Hw_vacuum-washer__STD-8_washer_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -527,10 +527,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_vac__STD-160_lockwasher_1",
-        "Hw_vac__STD-160_lockwasher_2",
-        "Hw_vac__STD-160_lockwasher_3",
-        "Hw_vac__STD-160_lockwasher_4"
+        "Hw_vacuum-lock__STD-160_lockwasher_1",
+        "Hw_vacuum-lock__STD-160_lockwasher_2",
+        "Hw_vacuum-lock__STD-160_lockwasher_3",
+        "Hw_vacuum-lock__STD-160_lockwasher_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -546,10 +546,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_vac__STD-1411_nut_1",
-        "Hw_vac__STD-1411_nut_2",
-        "Hw_vac__STD-1411_nut_3",
-        "Hw_vac__STD-1411_nut_4"
+        "Hw_vacuum-nut__STD-1411_nut_1",
+        "Hw_vacuum-nut__STD-1411_nut_2",
+        "Hw_vacuum-nut__STD-1411_nut_3",
+        "Hw_vacuum-nut__STD-1411_nut_4"
       ],
       "modeled": true,
       "status": "modeled",

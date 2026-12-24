@@ -51,56 +51,56 @@
   "visibleParts": [
     "Crankcase_Left_Half_72081",
     "Crankcase_Right_Half_72082",
-    "Hw_case_l__75154_through_stud_1",
-    "Hw_case_l__75154_through_stud_2",
-    "Hw_case_l__50-15_cylinder_stud_1",
-    "Hw_case_l__50-15_cylinder_stud_2",
-    "Hw_case_l__50-15_cylinder_stud_3",
-    "Hw_case_l__50-15_cylinder_stud_4",
-    "Hw_case_r__50-15_cylinder_stud_1",
-    "Hw_case_r__50-15_cylinder_stud_2",
-    "Hw_case_r__50-15_cylinder_stud_3",
-    "Hw_case_r__50-15_cylinder_stud_4",
-    "Hw_case_l__38-13_cylinder_stud_1",
-    "Hw_case_l__38-13_cylinder_stud_2",
-    "Hw_case_l__38-13_cylinder_stud_3",
-    "Hw_case_l__38-13_cylinder_stud_4",
-    "Hw_case_l__38-13_cylinder_stud_5",
-    "Hw_case_l__38-13_cylinder_stud_6",
-    "Hw_case_l__38-13_cylinder_stud_7",
-    "Hw_case_l__38-13_cylinder_stud_8",
-    "Hw_case_r__38-13_cylinder_stud_1",
-    "Hw_case_r__38-13_cylinder_stud_2",
-    "Hw_case_r__38-13_cylinder_stud_3",
-    "Hw_case_r__38-13_cylinder_stud_4",
-    "Hw_case_r__38-13_cylinder_stud_5",
-    "Hw_case_r__38-13_cylinder_stud_6",
-    "Hw_case_r__38-13_cylinder_stud_7",
-    "Hw_case_r__38-13_cylinder_stud_8",
-    "Hw_case_l__38D-17_stud_1",
-    "Hw_case_l__31C-12_starter_stud_1",
-    "Hw_case_l__31C-12_starter_stud_2",
-    "Hw_case_l__31C-13_starter_stud_1",
-    "Hw_case_l__STD-557_hollow_dowel_1",
-    "Hw_case_l__STD-557_hollow_dowel_2",
-    "Hw_case_l__STD-514_dowel_1",
-    "Hw_case_r__STD-514_dowel_1",
-    "Hw_case_l__STD-1623_helicoil_1",
-    "Hw_case_l__STD-1623_helicoil_2",
-    "Hw_case_l__LW-13793_idler_stud_1",
-    "Hw_case_l__69796_bearing_dowel_1",
-    "Hw_case_l__69796_bearing_dowel_2",
-    "Hw_case_r__38-22_stud_1",
-    "Hw_case_l__1102_plug_1",
-    "Hw_case_l__1102_plug_2",
-    "Hw_case_r__1102_plug_1",
-    "Hw_case_r__1102_plug_2",
-    "Hw_case_r__1102_plug_3",
-    "Hw_case_l__STD-1339_plug_1",
-    "Hw_case_l__STD-1339_plug_2",
-    "Hw_case_l__STD-1339_plug_3",
-    "Hw_case_r__STD-1339_plug_1",
-    "Hw_case_r__STD-1339_plug_2"
+    "Hw_case-short_through_stud__75154_through_stud_1",
+    "Hw_case-short_through_stud__75154_through_stud_2",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_1",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_2",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_3",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_4",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_5",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_6",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_7",
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_8",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_1",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_2",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_3",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_4",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_5",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_6",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_7",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_8",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_9",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_10",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_11",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_12",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_13",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_14",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_15",
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_16",
+    "Hw_case-rear_cam_stud__38D-17_stud_1",
+    "Hw_case-starter_stud__31C-12_starter_stud_1",
+    "Hw_case-starter_stud__31C-12_starter_stud_2",
+    "Hw_case-long_starter_stud__31C-13_starter_stud_1",
+    "Hw_case-hollow_dowel__STD-557_hollow_dowel_1",
+    "Hw_case-hollow_dowel__STD-557_hollow_dowel_2",
+    "Hw_case-rear_dowel__STD-514_dowel_1",
+    "Hw_case-rear_dowel__STD-514_dowel_2",
+    "Hw_case-helicoil__STD-1623_helicoil_1",
+    "Hw_case-helicoil__STD-1623_helicoil_2",
+    "Hw_case-idler_stud__LW-13793_idler_stud_1",
+    "Hw_case-bearing_dowel__69796_bearing_dowel_1",
+    "Hw_case-bearing_dowel__69796_bearing_dowel_2",
+    "Hw_case-front_main_stud__38-22_stud_1",
+    "Hw_case-plug__1102_plug_1",
+    "Hw_case-plug__1102_plug_3",
+    "Hw_case-plug__1102_plug_2",
+    "Hw_case-plug__1102_plug_4",
+    "Hw_case-plug__1102_plug_5",
+    "Hw_case-front_plug__STD-1339_plug_1",
+    "Hw_case-front_plug__STD-1339_plug_3",
+    "Hw_case-front_plug__STD-1339_plug_5",
+    "Hw_case-front_plug__STD-1339_plug_2",
+    "Hw_case-front_plug__STD-1339_plug_4"
   ],
   "contextParts": [
     "crankshaft_forging_75008",
@@ -117,252 +117,252 @@
       0,
       0.14
     ],
-    "Hw_case_l__75154_through_stud_1": [
+    "Hw_case-short_through_stud__75154_through_stud_1": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__75154_through_stud_2": [
+    "Hw_case-short_through_stud__75154_through_stud_2": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__50-15_cylinder_stud_1": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_1": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__50-15_cylinder_stud_2": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_2": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__50-15_cylinder_stud_3": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_3": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__50-15_cylinder_stud_4": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_4": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_r__50-15_cylinder_stud_1": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_5": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__50-15_cylinder_stud_2": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_6": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__50-15_cylinder_stud_3": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_7": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__50-15_cylinder_stud_4": [
+    "Hw_case-large_cylinder_stud__50-15_cylinder_stud_8": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_1": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_1": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_2": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_2": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_3": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_3": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_4": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_4": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_5": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_5": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_6": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_6": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_7": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_7": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__38-13_cylinder_stud_8": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_8": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_1": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_9": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_2": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_10": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_3": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_11": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_4": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_12": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_5": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_13": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_6": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_14": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_7": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_15": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_r__38-13_cylinder_stud_8": [
+    "Hw_case-small_cylinder_stud__38-13_cylinder_stud_16": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__38D-17_stud_1": [
+    "Hw_case-rear_cam_stud__38D-17_stud_1": [
       0.0,
       0.0,
       -0.05
     ],
-    "Hw_case_l__31C-12_starter_stud_1": [
+    "Hw_case-starter_stud__31C-12_starter_stud_1": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_case_l__31C-12_starter_stud_2": [
+    "Hw_case-starter_stud__31C-12_starter_stud_2": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_case_l__31C-13_starter_stud_1": [
+    "Hw_case-long_starter_stud__31C-13_starter_stud_1": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_case_l__STD-557_hollow_dowel_1": [
+    "Hw_case-hollow_dowel__STD-557_hollow_dowel_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-557_hollow_dowel_2": [
+    "Hw_case-hollow_dowel__STD-557_hollow_dowel_2": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-514_dowel_1": [
+    "Hw_case-rear_dowel__STD-514_dowel_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_case_r__STD-514_dowel_1": [
+    "Hw_case-rear_dowel__STD-514_dowel_2": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-1623_helicoil_1": [
+    "Hw_case-helicoil__STD-1623_helicoil_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-1623_helicoil_2": [
+    "Hw_case-helicoil__STD-1623_helicoil_2": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__LW-13793_idler_stud_1": [
+    "Hw_case-idler_stud__LW-13793_idler_stud_1": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_case_l__69796_bearing_dowel_1": [
+    "Hw_case-bearing_dowel__69796_bearing_dowel_1": [
       0.0,
       0.0,
       -0.08
     ],
-    "Hw_case_l__69796_bearing_dowel_2": [
+    "Hw_case-bearing_dowel__69796_bearing_dowel_2": [
       0.0,
       0.0,
       -0.08
     ],
-    "Hw_case_r__38-22_stud_1": [
+    "Hw_case-front_main_stud__38-22_stud_1": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__1102_plug_1": [
+    "Hw_case-plug__1102_plug_1": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_l__1102_plug_2": [
+    "Hw_case-plug__1102_plug_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_case_r__1102_plug_1": [
+    "Hw_case-plug__1102_plug_2": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_r__1102_plug_2": [
+    "Hw_case-plug__1102_plug_4": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_case_r__1102_plug_3": [
+    "Hw_case-plug__1102_plug_5": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-1339_plug_1": [
+    "Hw_case-front_plug__STD-1339_plug_1": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-1339_plug_2": [
+    "Hw_case-front_plug__STD-1339_plug_3": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-1339_plug_3": [
+    "Hw_case-front_plug__STD-1339_plug_5": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_r__STD-1339_plug_1": [
+    "Hw_case-front_plug__STD-1339_plug_2": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_case_r__STD-1339_plug_2": [
+    "Hw_case-front_plug__STD-1339_plug_4": [
       0.07,
       0.0,
       0.0
@@ -398,8 +398,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__75154_through_stud_1",
-        "Hw_case_l__75154_through_stud_2"
+        "Hw_case-short_through_stud__75154_through_stud_1",
+        "Hw_case-short_through_stud__75154_through_stud_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -415,14 +415,14 @@
       "indent": 1,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_case_l__50-15_cylinder_stud_1",
-        "Hw_case_l__50-15_cylinder_stud_2",
-        "Hw_case_l__50-15_cylinder_stud_3",
-        "Hw_case_l__50-15_cylinder_stud_4",
-        "Hw_case_r__50-15_cylinder_stud_1",
-        "Hw_case_r__50-15_cylinder_stud_2",
-        "Hw_case_r__50-15_cylinder_stud_3",
-        "Hw_case_r__50-15_cylinder_stud_4"
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_1",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_2",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_3",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_4",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_5",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_6",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_7",
+        "Hw_case-large_cylinder_stud__50-15_cylinder_stud_8"
       ],
       "modeled": true,
       "status": "modeled",
@@ -438,22 +438,22 @@
       "indent": 1,
       "qtyPerAssy": 19,
       "glbNodeIds": [
-        "Hw_case_l__38-13_cylinder_stud_1",
-        "Hw_case_l__38-13_cylinder_stud_2",
-        "Hw_case_l__38-13_cylinder_stud_3",
-        "Hw_case_l__38-13_cylinder_stud_4",
-        "Hw_case_l__38-13_cylinder_stud_5",
-        "Hw_case_l__38-13_cylinder_stud_6",
-        "Hw_case_l__38-13_cylinder_stud_7",
-        "Hw_case_l__38-13_cylinder_stud_8",
-        "Hw_case_r__38-13_cylinder_stud_1",
-        "Hw_case_r__38-13_cylinder_stud_2",
-        "Hw_case_r__38-13_cylinder_stud_3",
-        "Hw_case_r__38-13_cylinder_stud_4",
-        "Hw_case_r__38-13_cylinder_stud_5",
-        "Hw_case_r__38-13_cylinder_stud_6",
-        "Hw_case_r__38-13_cylinder_stud_7",
-        "Hw_case_r__38-13_cylinder_stud_8"
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_1",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_2",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_3",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_4",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_5",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_6",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_7",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_8",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_9",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_10",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_11",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_12",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_13",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_14",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_15",
+        "Hw_case-small_cylinder_stud__38-13_cylinder_stud_16"
       ],
       "modeled": true,
       "status": "modeled",
@@ -470,7 +470,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__38D-17_stud_1"
+        "Hw_case-rear_cam_stud__38D-17_stud_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -486,8 +486,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__31C-12_starter_stud_1",
-        "Hw_case_l__31C-12_starter_stud_2"
+        "Hw_case-starter_stud__31C-12_starter_stud_1",
+        "Hw_case-starter_stud__31C-12_starter_stud_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -503,7 +503,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__31C-13_starter_stud_1"
+        "Hw_case-long_starter_stud__31C-13_starter_stud_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -519,8 +519,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-557_hollow_dowel_1",
-        "Hw_case_l__STD-557_hollow_dowel_2"
+        "Hw_case-hollow_dowel__STD-557_hollow_dowel_1",
+        "Hw_case-hollow_dowel__STD-557_hollow_dowel_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -536,8 +536,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-514_dowel_1",
-        "Hw_case_r__STD-514_dowel_1"
+        "Hw_case-rear_dowel__STD-514_dowel_1",
+        "Hw_case-rear_dowel__STD-514_dowel_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -553,8 +553,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-1623_helicoil_1",
-        "Hw_case_l__STD-1623_helicoil_2"
+        "Hw_case-helicoil__STD-1623_helicoil_1",
+        "Hw_case-helicoil__STD-1623_helicoil_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -570,7 +570,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__LW-13793_idler_stud_1"
+        "Hw_case-idler_stud__LW-13793_idler_stud_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -586,8 +586,8 @@
       "indent": 1,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__69796_bearing_dowel_1",
-        "Hw_case_l__69796_bearing_dowel_2"
+        "Hw_case-bearing_dowel__69796_bearing_dowel_1",
+        "Hw_case-bearing_dowel__69796_bearing_dowel_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -603,7 +603,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__38-22_stud_1"
+        "Hw_case-front_main_stud__38-22_stud_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -619,11 +619,11 @@
       "indent": 0,
       "qtyPerAssy": 5,
       "glbNodeIds": [
-        "Hw_case_l__1102_plug_1",
-        "Hw_case_l__1102_plug_2",
-        "Hw_case_r__1102_plug_1",
-        "Hw_case_r__1102_plug_2",
-        "Hw_case_r__1102_plug_3"
+        "Hw_case-plug__1102_plug_1",
+        "Hw_case-plug__1102_plug_3",
+        "Hw_case-plug__1102_plug_2",
+        "Hw_case-plug__1102_plug_4",
+        "Hw_case-plug__1102_plug_5"
       ],
       "modeled": true,
       "status": "modeled",
@@ -639,11 +639,11 @@
       "indent": 0,
       "qtyPerAssy": 5,
       "glbNodeIds": [
-        "Hw_case_l__STD-1339_plug_1",
-        "Hw_case_l__STD-1339_plug_2",
-        "Hw_case_l__STD-1339_plug_3",
-        "Hw_case_r__STD-1339_plug_1",
-        "Hw_case_r__STD-1339_plug_2"
+        "Hw_case-front_plug__STD-1339_plug_1",
+        "Hw_case-front_plug__STD-1339_plug_3",
+        "Hw_case-front_plug__STD-1339_plug_5",
+        "Hw_case-front_plug__STD-1339_plug_2",
+        "Hw_case-front_plug__STD-1339_plug_4"
       ],
       "modeled": true,
       "status": "modeled",

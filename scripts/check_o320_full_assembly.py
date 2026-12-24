@@ -43,6 +43,7 @@ from core.assembly_audit import (
     load_glb_meshes_mm,
     render_six_zone_sheet,
 )
+from core.hardware_names import parse as parse_hardware
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 
 O320_BOM_RULES: list[BomRule] = [
@@ -85,13 +86,14 @@ O320_BOM_RULES: list[BomRule] = [
 
 def o320_subsystem(name: str) -> str:
     low = name.lower()
-    if low.startswith("hw_"):
+    hardware = parse_hardware(name)
+    if hardware:
         # The parts-list hardware belongs with the casting or assembly it fastens.
-        return {
-            "case": "crankcase", "cyl": "cylinder", "acc": "accessory_housing", "vac": "accessory_housing",
-            "sump": "sump", "mags": "magneto", "starter": "starter", "alternator": "alt_mount",
-            "carburetor": "carburetor", "intake": "intake", "drain": "drainback",
-        }.get(low[3:].split("_")[0], "other")
+        return "crankcase" if hardware.place == "case" else {
+            "case": "crankcase", "relief": "crankcase", "cylinder": "cylinder", "baffle": "cylinder", "sump": "sump",
+            "magneto": "magneto", "starter": "starter", "alternator": "alt_mount", "carburetor": "carburetor",
+            "intake": "intake", "drain": "drainback",
+        }.get(hardware.family, "accessory_housing")
     if "crankcase" in low:
         return "crankcase"
     if low.startswith("crankshaft__"):

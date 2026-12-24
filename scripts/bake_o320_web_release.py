@@ -694,6 +694,8 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
 def _semantic_material_name(cid: str) -> str | None:
     """Return Lycoming exporter semantic material name for 4212 Toy Plastic classification."""
     low = cid.lower()
+    if low.startswith("hw_magneto-"):
+        low = low.split("__", 1)[1]  # the fasteners are steel, whatever they hold
     if low == "mz_6222_motor_can":
         return "Ignition jacket and belt · graphite"
     if low in ("mz_6222_terminal_post", "mz_6222_terminal_insulator", "mz_6222_drive_bearing"):

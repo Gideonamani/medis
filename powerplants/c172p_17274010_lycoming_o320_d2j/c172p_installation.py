@@ -24,6 +24,7 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 
+from core.hardware_names import parse as parse_hardware
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
@@ -180,9 +181,10 @@ def fitted_hardware(engine_parts: list) -> list:
     out = []
     for part in engine_parts:
         label = part.label
-        if label.startswith("Hw_acc_housing__MS20823-8_"):
+        slot = getattr(parse_hardware(label), "slot", "")
+        if slot == "cooler.elbow":
             continue
-        fastener = re.match(r"Hw_cyl_[lr]__(STD-35|STD-475|STD-1410)_cyl\d_", label)
+        fastener = slot in ("cylinder.exhaust_washer", "cylinder.exhaust_lock", "cylinder.exhaust_nut")
         stud = re.match(r"Cylinder_\d__exhaust_pad_stud_", label)
         if fastener or stud:  # the exhaust ports face straight down (-Z)
             moved = part.moved(bd.Pos(0, 0, -FLANGE_THICKNESS)) if fastener else part

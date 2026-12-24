@@ -11,6 +11,7 @@ from collections import Counter
 
 import build123d as bd
 
+from core.hardware_names import name_stem
 from families.lycoming_parallel_valve.crankcase import _make_hex_prism
 from families.lycoming_parallel_valve.parts_list import HardwareList, Row
 
@@ -81,7 +82,7 @@ class Kit:
         self.moves: dict[str, bd.Vector] = {}
         self.trims: dict[str, list[bd.Shape]] = {}
         self._count: dict[str, int] = {}
-        self.tag = ""   # added to the description while one cylinder's parts are built (``cyl3_``)
+        self.place = ""   # where a row fitted in several places is being built: ``cyl3``, ``case``
 
     def has(self, slot: str) -> bool:
         return slot in self.hardware.by_slot
@@ -89,11 +90,11 @@ class Kit:
     def row(self, slot: str) -> Row:
         return self.hardware.by_slot[slot]
 
-    def add(self, group: str, slot: str, what: str, shape: bd.Shape, color: str = CAD_STEEL) -> bd.Shape | None:
+    def add(self, slot: str, what: str, shape: bd.Shape, color: str = CAD_STEEL) -> bd.Shape | None:
         if not self.has(slot):
             return None
         self.built[slot] += 1
-        stem = f"Hw_{group}__{self.row(slot).part_number}_{self.tag}{what}"
+        stem = name_stem(slot, self.row(slot).part_number, what, self.place)
         self._count[stem] = self._count.get(stem, 0) + 1
         solid = one_solid(shape)
         solid.label = f"{stem}_{self._count[stem]}"
@@ -111,7 +112,7 @@ class Kit:
         self.void(hosts, place(cyl(d, z0, length), origin, axis))
 
     # A layer is (kind, slot), stacked outward from a face point along `n`.
-    def stack(self, group: str, face, n, layers, hosts=(), *, spot: float = 6.0) -> float:
+    def stack(self, face, n, layers, hosts=(), *, spot: float = 6.0) -> float:
         """Washers, lockwashers and a nut or bolt head stacked outward from `face`; returns the stack height."""
         h = 0.0
         widest = 0.0
@@ -138,13 +139,13 @@ class Kit:
                 widest = max(widest, af * 1.16)
             else:
                 raise ValueError(kind)
-            self.add(group, slot, what, place(bd.Pos(0, 0, h) * shape, face, n), color)
+            self.add(slot, what, place(bd.Pos(0, 0, h) * shape, face, n), color)
             h += t
         if hosts and widest:
             self.void(hosts, place(cyl(widest + 0.6, 0.0, max(spot, h)), face, n))
         return h
 
-    def bolt(self, group: str, slot: str, seat, n, hosts=(), *, drilled: bool = False,
+    def bolt(self, slot: str, seat, n, hosts=(), *, drilled: bool = False,
              finish: str = CAD_STEEL) -> None:
         """Hex bolt whose head underside sits at `seat`, shank running against the outward normal `n`."""
         if not self.has(slot):
@@ -154,12 +155,12 @@ class Kit:
         shape = hex_solid(af, 0.0, head_h).fuse(cyl(d, -length, length + 0.01))
         if drilled:
             shape -= bd.Pos(0, 0, head_h / 2) * (bd.Rot(90, 0, 0) * bd.Cylinder(0.9, af * 2))
-        self.add(group, slot, "bolt", place(shape, seat, n), finish)
+        self.add(slot, "bolt", place(shape, seat, n), finish)
         if hosts:
             self.bore(hosts, seat, n, d + 0.3, -length - 0.6, length + 0.6)
             self.bore(hosts, seat, n, af * 1.16 + 0.6, -0.05, head_h + 0.5)
 
-    def stud(self, group: str, slot: str, d: float, start, axis, hosts=(), *, drilled: bool = False,
+    def stud(self, slot: str, d: float, start, axis, hosts=(), *, drilled: bool = False,
              color: str = STUD_STEEL, shown: float | None = None) -> None:
         """A stud of the row's length, or `shown` (mm) where the modelled castings cannot take all of it."""
         if not self.has(slot):
@@ -169,24 +170,24 @@ class Kit:
         shape = shape.chamfer(0.6, None, shape.edges().filter_by(bd.GeomType.CIRCLE))
         if drilled:
             shape -= bd.Pos(0, 0, length - 3.0) * (bd.Rot(90, 0, 0) * bd.Cylinder(0.8, d * 2))
-        self.add(group, slot, "stud", place(shape, start, axis), color)
+        self.add(slot, "stud", place(shape, start, axis), color)
         self.bore(hosts, start, axis, d + 0.1, -0.4, length + 0.8)
 
-    def plug(self, group: str, slot: str, d: float, face, n, hosts=(), *, length: float = 9.0) -> None:
+    def plug(self, slot: str, d: float, face, n, hosts=(), *, length: float = 9.0) -> None:
         """Allen-head pipe plug, its socket face flush with `face` (outward normal `n`)."""
         if not self.has(slot):
             return
         body = cyl(d, -length, length)
         body = body.chamfer(0.6, None, body.edges().filter_by(bd.GeomType.CIRCLE).group_by(bd.Axis.Z)[0])
         body -= hex_solid(d * 0.48, -length * 0.55, length)
-        self.add(group, slot, "plug", place(body, face, n), BLACK_STEEL)
+        self.add(slot, "plug", place(body, face, n), BLACK_STEEL)
         self.bore(hosts, face, n, d + 0.1, -length - 0.3, length + 0.8)
 
-    def ring(self, group: str, slot: str, what: str, origin, axis, od: float, id_: float, t: float,
+    def ring(self, slot: str, what: str, origin, axis, od: float, id_: float, t: float,
              color: str = CAD_STEEL, hosts=()) -> None:
         if not self.has(slot):
             return
-        self.add(group, slot, what, place(ring_solid(od, id_, t), origin, axis), color)
+        self.add(slot, what, place(ring_solid(od, id_, t), origin, axis), color)
         self.bore(hosts, origin, axis, od + 0.1, -0.05, t + 0.1)
 
 

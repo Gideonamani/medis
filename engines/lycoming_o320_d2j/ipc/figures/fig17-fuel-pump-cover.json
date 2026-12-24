@@ -50,13 +50,13 @@
   "defaultExplode": 0.85,
   "visibleParts": [
     "AccHousing__03D23350_Fuel_pump_pad_cover",
-    "Hw_acc_housing__60096_fuel_gasket_1",
-    "Hw_acc_housing__STD-678_fuel_lockwasher_1",
-    "Hw_acc_housing__STD-678_fuel_lockwasher_2",
-    "Hw_acc_housing__STD-33_fuel_washer_1",
-    "Hw_acc_housing__STD-33_fuel_washer_2",
-    "Hw_acc_housing__LW-38-0.75_fuel_bolt_1",
-    "Hw_acc_housing__LW-38-0.75_fuel_bolt_2"
+    "Hw_fuel_pad-gasket__60096_gasket_1",
+    "Hw_fuel_pad-lock__STD-678_lockwasher_1",
+    "Hw_fuel_pad-lock__STD-678_lockwasher_2",
+    "Hw_fuel_pad-washer__STD-33_washer_1",
+    "Hw_fuel_pad-washer__STD-33_washer_2",
+    "Hw_fuel_pad-bolt__LW-38-0.75_bolt_1",
+    "Hw_fuel_pad-bolt__LW-38-0.75_bolt_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -67,37 +67,37 @@
       0,
       -0.02
     ],
-    "Hw_acc_housing__60096_fuel_gasket_1": [
+    "Hw_fuel_pad-gasket__60096_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-678_fuel_lockwasher_1": [
+    "Hw_fuel_pad-lock__STD-678_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-678_fuel_lockwasher_2": [
+    "Hw_fuel_pad-lock__STD-678_lockwasher_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-33_fuel_washer_1": [
+    "Hw_fuel_pad-washer__STD-33_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-33_fuel_washer_2": [
+    "Hw_fuel_pad-washer__STD-33_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-38-0.75_fuel_bolt_1": [
+    "Hw_fuel_pad-bolt__LW-38-0.75_bolt_1": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-38-0.75_fuel_bolt_2": [
+    "Hw_fuel_pad-bolt__LW-38-0.75_bolt_2": [
       -0.11,
       0.0,
       0.0
@@ -113,7 +113,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__60096_fuel_gasket_1"
+        "Hw_fuel_pad-gasket__60096_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -145,8 +145,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-678_fuel_lockwasher_1",
-        "Hw_acc_housing__STD-678_fuel_lockwasher_2"
+        "Hw_fuel_pad-lock__STD-678_lockwasher_1",
+        "Hw_fuel_pad-lock__STD-678_lockwasher_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -162,8 +162,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-33_fuel_washer_1",
-        "Hw_acc_housing__STD-33_fuel_washer_2"
+        "Hw_fuel_pad-washer__STD-33_washer_1",
+        "Hw_fuel_pad-washer__STD-33_washer_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -179,8 +179,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-38-0.75_fuel_bolt_1",
-        "Hw_acc_housing__LW-38-0.75_fuel_bolt_2"
+        "Hw_fuel_pad-bolt__LW-38-0.75_bolt_1",
+        "Hw_fuel_pad-bolt__LW-38-0.75_bolt_2"
       ],
       "modeled": true,
       "status": "modeled",

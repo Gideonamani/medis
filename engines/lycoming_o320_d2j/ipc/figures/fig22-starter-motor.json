@@ -58,14 +58,14 @@
     "MZ_6222_terminal_insulator",
     "MZ_6222_terminal_post",
     "MZ_6222_terminal_nut",
-    "Hw_starter__STD-475_lockwasher_1",
-    "Hw_starter__STD-475_lockwasher_2",
-    "Hw_starter__STD-475_lockwasher_3",
-    "Hw_starter__STD-475_lockwasher_4",
-    "Hw_starter__LW-31-0.94_bolt_1",
-    "Hw_starter__STD-1410_nut_1",
-    "Hw_starter__STD-1410_nut_2",
-    "Hw_starter__STD-1410_nut_3"
+    "Hw_starter-lock__STD-475_lockwasher_1",
+    "Hw_starter-lock__STD-475_lockwasher_2",
+    "Hw_starter-lock__STD-475_lockwasher_3",
+    "Hw_starter-lock__STD-475_lockwasher_4",
+    "Hw_starter-bolt__LW-31-0.94_bolt_1",
+    "Hw_starter-nut__STD-1410_nut_1",
+    "Hw_starter-nut__STD-1410_nut_2",
+    "Hw_starter-nut__STD-1410_nut_3"
   ],
   "contextParts": [
     "StarterRing__74414_support_Type2_prop_flange",
@@ -118,42 +118,42 @@
       -0.055,
       -0.055
     ],
-    "Hw_starter__STD-475_lockwasher_1": [
+    "Hw_starter-lock__STD-475_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_starter__STD-475_lockwasher_2": [
+    "Hw_starter-lock__STD-475_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_starter__STD-475_lockwasher_3": [
+    "Hw_starter-lock__STD-475_lockwasher_3": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_starter__STD-475_lockwasher_4": [
+    "Hw_starter-lock__STD-475_lockwasher_4": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_starter__LW-31-0.94_bolt_1": [
+    "Hw_starter-bolt__LW-31-0.94_bolt_1": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_starter__STD-1410_nut_1": [
+    "Hw_starter-nut__STD-1410_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_starter__STD-1410_nut_2": [
+    "Hw_starter-nut__STD-1410_nut_2": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_starter__STD-1410_nut_3": [
+    "Hw_starter-nut__STD-1410_nut_3": [
       0.0,
       -0.085,
       0.0
@@ -210,10 +210,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_starter__STD-475_lockwasher_1",
-        "Hw_starter__STD-475_lockwasher_2",
-        "Hw_starter__STD-475_lockwasher_3",
-        "Hw_starter__STD-475_lockwasher_4"
+        "Hw_starter-lock__STD-475_lockwasher_1",
+        "Hw_starter-lock__STD-475_lockwasher_2",
+        "Hw_starter-lock__STD-475_lockwasher_3",
+        "Hw_starter-lock__STD-475_lockwasher_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -229,7 +229,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_starter__LW-31-0.94_bolt_1"
+        "Hw_starter-bolt__LW-31-0.94_bolt_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -245,9 +245,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_starter__STD-1410_nut_1",
-        "Hw_starter__STD-1410_nut_2",
-        "Hw_starter__STD-1410_nut_3"
+        "Hw_starter-nut__STD-1410_nut_1",
+        "Hw_starter-nut__STD-1410_nut_2",
+        "Hw_starter-nut__STD-1410_nut_3"
       ],
       "modeled": true,
       "status": "modeled",

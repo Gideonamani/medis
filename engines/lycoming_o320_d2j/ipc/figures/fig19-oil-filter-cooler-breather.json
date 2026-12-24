@@ -66,24 +66,24 @@
     "engine_oil_filter_spin_on_canister_label_champion",
     "engine_oil_filter_spin_on_canister_label_red_box",
     "engine_oil_filter_spin_on_canister_tab_plate",
-    "Hw_acc_housing__06E19769-0.63_annular_gasket_1",
-    "Hw_acc_housing__62417_cooler_bypass_plug_1",
-    "Hw_acc_housing__MS20823-8_cooler_elbow_1",
-    "Hw_acc_housing__MS20823-8_cooler_elbow_2",
-    "Hw_acc_housing__06B23862_filter_adapter_gasket_1",
-    "Hw_acc_housing__STD-8_filter_washer_1",
-    "Hw_acc_housing__STD-8_filter_washer_2",
-    "Hw_acc_housing__STD-8_filter_washer_3",
-    "Hw_acc_housing__STD-8_filter_washer_4",
-    "Hw_acc_housing__STD-160_filter_lockwasher_4",
-    "Hw_acc_housing__STD-1411_filter_nut_1",
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_1",
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_2",
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_3",
-    "Hw_acc_housing__STD-160_filter_lockwasher_1",
-    "Hw_acc_housing__STD-160_filter_lockwasher_2",
-    "Hw_acc_housing__STD-160_filter_lockwasher_3",
-    "Hw_acc_housing__25C-10_filter_stud_1"
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1",
+    "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1",
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_1",
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_2",
+    "Hw_filter-gasket__06B23862_filter_adapter_gasket_1",
+    "Hw_filter-washer__STD-8_washer_1",
+    "Hw_filter-washer__STD-8_washer_2",
+    "Hw_filter-washer__STD-8_washer_3",
+    "Hw_filter-washer__STD-8_washer_4",
+    "Hw_filter-stud_lock__STD-160_lockwasher_1",
+    "Hw_filter-nut__STD-1411_nut_1",
+    "Hw_filter-bolt__LW-25-1.00_bolt_1",
+    "Hw_filter-bolt__LW-25-1.00_bolt_2",
+    "Hw_filter-bolt__LW-25-1.00_bolt_3",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_1",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_2",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_3",
+    "Hw_filter-stud__25C-10_stud_1"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -174,92 +174,92 @@
       0,
       0
     ],
-    "Hw_acc_housing__06E19769-0.63_annular_gasket_1": [
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__62417_cooler_bypass_plug_1": [
+    "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__MS20823-8_cooler_elbow_1": [
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__MS20823-8_cooler_elbow_2": [
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_2": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__06B23862_filter_adapter_gasket_1": [
+    "Hw_filter-gasket__06B23862_filter_adapter_gasket_1": [
       -0.035,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_filter_washer_1": [
+    "Hw_filter-washer__STD-8_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_filter_washer_2": [
+    "Hw_filter-washer__STD-8_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_filter_washer_3": [
+    "Hw_filter-washer__STD-8_washer_3": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_filter_washer_4": [
+    "Hw_filter-washer__STD-8_washer_4": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_filter_lockwasher_4": [
+    "Hw_filter-stud_lock__STD-160_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-1411_filter_nut_1": [
+    "Hw_filter-nut__STD-1411_nut_1": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_1": [
+    "Hw_filter-bolt__LW-25-1.00_bolt_1": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_2": [
+    "Hw_filter-bolt__LW-25-1.00_bolt_2": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.00_filter_bolt_3": [
+    "Hw_filter-bolt__LW-25-1.00_bolt_3": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_filter_lockwasher_1": [
+    "Hw_filter-bolt_lock__STD-160_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_filter_lockwasher_2": [
+    "Hw_filter-bolt_lock__STD-160_lockwasher_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_filter_lockwasher_3": [
+    "Hw_filter-bolt_lock__STD-160_lockwasher_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__25C-10_filter_stud_1": [
+    "Hw_filter-stud__25C-10_stud_1": [
       -0.05,
       0.0,
       0.0
@@ -275,7 +275,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__06E19769-0.63_annular_gasket_1"
+        "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -291,7 +291,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__62417_cooler_bypass_plug_1"
+        "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -323,8 +323,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_acc_housing__MS20823-8_cooler_elbow_1",
-        "Hw_acc_housing__MS20823-8_cooler_elbow_2"
+        "Hw_cooler-elbow__MS20823-8_cooler_elbow_1",
+        "Hw_cooler-elbow__MS20823-8_cooler_elbow_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -340,7 +340,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__06B23862_filter_adapter_gasket_1"
+        "Hw_filter-gasket__06B23862_filter_adapter_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -402,10 +402,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-8_filter_washer_1",
-        "Hw_acc_housing__STD-8_filter_washer_2",
-        "Hw_acc_housing__STD-8_filter_washer_3",
-        "Hw_acc_housing__STD-8_filter_washer_4"
+        "Hw_filter-washer__STD-8_washer_1",
+        "Hw_filter-washer__STD-8_washer_2",
+        "Hw_filter-washer__STD-8_washer_3",
+        "Hw_filter-washer__STD-8_washer_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -421,7 +421,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-160_filter_lockwasher_4"
+        "Hw_filter-stud_lock__STD-160_lockwasher_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -437,7 +437,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-1411_filter_nut_1"
+        "Hw_filter-nut__STD-1411_nut_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -453,9 +453,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-25-1.00_filter_bolt_1",
-        "Hw_acc_housing__LW-25-1.00_filter_bolt_2",
-        "Hw_acc_housing__LW-25-1.00_filter_bolt_3"
+        "Hw_filter-bolt__LW-25-1.00_bolt_1",
+        "Hw_filter-bolt__LW-25-1.00_bolt_2",
+        "Hw_filter-bolt__LW-25-1.00_bolt_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -471,9 +471,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-160_filter_lockwasher_1",
-        "Hw_acc_housing__STD-160_filter_lockwasher_2",
-        "Hw_acc_housing__STD-160_filter_lockwasher_3"
+        "Hw_filter-bolt_lock__STD-160_lockwasher_1",
+        "Hw_filter-bolt_lock__STD-160_lockwasher_2",
+        "Hw_filter-bolt_lock__STD-160_lockwasher_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -507,7 +507,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__25C-10_filter_stud_1"
+        "Hw_filter-stud__25C-10_stud_1"
       ],
       "modeled": true,
       "status": "modeled",

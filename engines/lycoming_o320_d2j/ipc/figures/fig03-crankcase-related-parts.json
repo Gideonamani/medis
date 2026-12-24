@@ -57,21 +57,21 @@
     "Valvetrain__tappet_body_72877_6",
     "Valvetrain__tappet_body_72877_7",
     "Valvetrain__tappet_body_72877_8",
-    "Hw_case_r__1028-B_relief_ball_1",
-    "Hw_case_r__61084_relief_spring_1",
-    "Hw_case_r__06E19769-1.25_annular_gasket_1",
-    "Hw_case_r__77808_relief_valve_body_1",
-    "Hw_case_l__18D26098_main_bearing_1",
-    "Hw_case_l__18D26098_main_bearing_2",
-    "Hw_case_r__18D26098_main_bearing_1",
-    "Hw_case_r__18D26098_main_bearing_2",
-    "Hw_case_l__18A26093_main_bearing_1",
-    "Hw_case_r__18A26093_main_bearing_1",
-    "Hw_case_l__LW-13792_front_oil_seal_1",
-    "Hw_case_l__72075_oil_seal_ring_1",
-    "Hw_case_l__72075_oil_seal_ring_2",
-    "Hw_case_l__72091_oil_seal_ring_1",
-    "Hw_case_l__72091_oil_seal_ring_2"
+    "Hw_relief-ball__1028-B_relief_ball_1",
+    "Hw_relief-spring__61084_relief_spring_1",
+    "Hw_relief-gasket__06E19769-1.25_annular_gasket_1",
+    "Hw_relief-valve__77808_relief_valve_body_1",
+    "Hw_case-main_bearing__18D26098_main_bearing_1",
+    "Hw_case-main_bearing__18D26098_main_bearing_2",
+    "Hw_case-main_bearing__18D26098_main_bearing_3",
+    "Hw_case-main_bearing__18D26098_main_bearing_4",
+    "Hw_case-front_main_bearing__18A26093_main_bearing_1",
+    "Hw_case-front_main_bearing__18A26093_main_bearing_2",
+    "Hw_case-front_seal__LW-13792_front_oil_seal_1",
+    "Hw_case-stud_seal__72075_oil_seal_ring_1",
+    "Hw_case-stud_seal__72075_oil_seal_ring_2",
+    "Hw_case-bolt_seal__72091_oil_seal_ring_1",
+    "Hw_case-bolt_seal__72091_oil_seal_ring_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -119,77 +119,77 @@
       0.02,
       -0.05
     ],
-    "Hw_case_r__1028-B_relief_ball_1": [
+    "Hw_relief-ball__1028-B_relief_ball_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_case_r__61084_relief_spring_1": [
+    "Hw_relief-spring__61084_relief_spring_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_case_r__06E19769-1.25_annular_gasket_1": [
+    "Hw_relief-gasket__06E19769-1.25_annular_gasket_1": [
       0.0,
       0.0,
       0.035
     ],
-    "Hw_case_r__77808_relief_valve_body_1": [
+    "Hw_relief-valve__77808_relief_valve_body_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_case_l__18D26098_main_bearing_1": [
+    "Hw_case-main_bearing__18D26098_main_bearing_1": [
       0.0,
       0.08,
       0.0
     ],
-    "Hw_case_l__18D26098_main_bearing_2": [
+    "Hw_case-main_bearing__18D26098_main_bearing_2": [
       0.0,
       0.08,
       0.0
     ],
-    "Hw_case_r__18D26098_main_bearing_1": [
+    "Hw_case-main_bearing__18D26098_main_bearing_3": [
       0.0,
       -0.08,
       0.0
     ],
-    "Hw_case_r__18D26098_main_bearing_2": [
+    "Hw_case-main_bearing__18D26098_main_bearing_4": [
       0.0,
       -0.08,
       0.0
     ],
-    "Hw_case_l__18A26093_main_bearing_1": [
+    "Hw_case-front_main_bearing__18A26093_main_bearing_1": [
       0.0,
       0.0,
       -0.08
     ],
-    "Hw_case_r__18A26093_main_bearing_1": [
+    "Hw_case-front_main_bearing__18A26093_main_bearing_2": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_case_l__LW-13792_front_oil_seal_1": [
+    "Hw_case-front_seal__LW-13792_front_oil_seal_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_l__72075_oil_seal_ring_1": [
+    "Hw_case-stud_seal__72075_oil_seal_ring_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_case_l__72075_oil_seal_ring_2": [
+    "Hw_case-stud_seal__72075_oil_seal_ring_2": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_case_l__72091_oil_seal_ring_1": [
+    "Hw_case-bolt_seal__72091_oil_seal_ring_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_case_l__72091_oil_seal_ring_2": [
+    "Hw_case-bolt_seal__72091_oil_seal_ring_2": [
       0.0,
       0.0,
       0.08
@@ -205,7 +205,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__1028-B_relief_ball_1"
+        "Hw_relief-ball__1028-B_relief_ball_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -221,7 +221,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__61084_relief_spring_1"
+        "Hw_relief-spring__61084_relief_spring_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -237,7 +237,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__06E19769-1.25_annular_gasket_1"
+        "Hw_relief-gasket__06E19769-1.25_annular_gasket_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -253,7 +253,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__77808_relief_valve_body_1"
+        "Hw_relief-valve__77808_relief_valve_body_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -269,10 +269,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_case_l__18D26098_main_bearing_1",
-        "Hw_case_l__18D26098_main_bearing_2",
-        "Hw_case_r__18D26098_main_bearing_1",
-        "Hw_case_r__18D26098_main_bearing_2"
+        "Hw_case-main_bearing__18D26098_main_bearing_1",
+        "Hw_case-main_bearing__18D26098_main_bearing_2",
+        "Hw_case-main_bearing__18D26098_main_bearing_3",
+        "Hw_case-main_bearing__18D26098_main_bearing_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -288,8 +288,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__18A26093_main_bearing_1",
-        "Hw_case_r__18A26093_main_bearing_1"
+        "Hw_case-front_main_bearing__18A26093_main_bearing_1",
+        "Hw_case-front_main_bearing__18A26093_main_bearing_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -305,7 +305,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__LW-13792_front_oil_seal_1"
+        "Hw_case-front_seal__LW-13792_front_oil_seal_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -321,8 +321,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__72075_oil_seal_ring_1",
-        "Hw_case_l__72075_oil_seal_ring_2"
+        "Hw_case-stud_seal__72075_oil_seal_ring_1",
+        "Hw_case-stud_seal__72075_oil_seal_ring_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -338,8 +338,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__72091_oil_seal_ring_1",
-        "Hw_case_l__72091_oil_seal_ring_2"
+        "Hw_case-bolt_seal__72091_oil_seal_ring_1",
+        "Hw_case-bolt_seal__72091_oil_seal_ring_2"
       ],
       "modeled": true,
       "status": "modeled",

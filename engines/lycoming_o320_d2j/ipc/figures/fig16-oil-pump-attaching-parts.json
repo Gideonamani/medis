@@ -54,48 +54,48 @@
     "AccHousing__Oil_pump_fastener_1",
     "AccHousing__Oil_pump_fastener_2",
     "AccHousing__Oil_pump_fastener_3",
-    "Hw_acc_housing__LW-18109_pump_impeller_1",
-    "Hw_acc_housing__LW-18110_pump_impeller_1",
-    "Hw_acc_housing__STD-35_pump_washer_1",
-    "Hw_acc_housing__STD-35_pump_washer_2",
-    "Hw_acc_housing__STD-35_pump_washer_3",
-    "Hw_acc_housing__LW-14260_tach_oil_seal_1",
-    "Hw_acc_housing__STD-8_joint_washer_1",
-    "Hw_acc_housing__STD-8_joint_washer_2",
-    "Hw_acc_housing__STD-8_joint_washer_3",
-    "Hw_acc_housing__STD-8_joint_washer_4",
-    "Hw_acc_housing__STD-8_joint_washer_5",
-    "Hw_acc_housing__STD-8_joint_washer_6",
-    "Hw_acc_housing__STD-8_joint_washer_7",
-    "Hw_acc_housing__STD-8_joint_washer_8",
-    "Hw_acc_housing__STD-8_joint_washer_9",
-    "Hw_acc_housing__STD-8_joint_washer_10",
-    "Hw_acc_housing__STD-8_joint_washer_11",
-    "Hw_acc_housing__STD-8_joint_washer_12",
-    "Hw_acc_housing__STD-160_joint_lockwasher_1",
-    "Hw_acc_housing__STD-160_joint_lockwasher_2",
-    "Hw_acc_housing__STD-160_joint_lockwasher_3",
-    "Hw_acc_housing__STD-160_joint_lockwasher_4",
-    "Hw_acc_housing__STD-160_joint_lockwasher_5",
-    "Hw_acc_housing__STD-160_joint_lockwasher_6",
-    "Hw_acc_housing__STD-160_joint_lockwasher_7",
-    "Hw_acc_housing__STD-160_joint_lockwasher_8",
-    "Hw_acc_housing__STD-160_joint_lockwasher_9",
-    "Hw_acc_housing__STD-160_joint_lockwasher_10",
-    "Hw_acc_housing__STD-160_joint_lockwasher_11",
-    "Hw_acc_housing__STD-160_joint_lockwasher_12",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_1",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_2",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_3",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_4",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_5",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_6",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_7",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_8",
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_9",
-    "Hw_acc_housing__LW-25-1.13_joint_bolt_1",
-    "Hw_acc_housing__LW-25-1.44_joint_bolt_1",
-    "Hw_acc_housing__LW-25-1.44_joint_bolt_2"
+    "Hw_pump-driving_impeller__LW-18109_impeller_1",
+    "Hw_pump-driven_impeller__LW-18110_impeller_1",
+    "Hw_pump-washer__STD-35_washer_1",
+    "Hw_pump-washer__STD-35_washer_2",
+    "Hw_pump-washer__STD-35_washer_3",
+    "Hw_tach-seal__LW-14260_tach_oil_seal_1",
+    "Hw_housing-washer__STD-8_washer_1",
+    "Hw_housing-washer__STD-8_washer_2",
+    "Hw_housing-washer__STD-8_washer_3",
+    "Hw_housing-washer__STD-8_washer_4",
+    "Hw_housing-washer__STD-8_washer_5",
+    "Hw_housing-washer__STD-8_washer_6",
+    "Hw_housing-washer__STD-8_washer_7",
+    "Hw_housing-washer__STD-8_washer_8",
+    "Hw_housing-washer__STD-8_washer_9",
+    "Hw_housing-washer__STD-8_washer_10",
+    "Hw_housing-washer__STD-8_washer_11",
+    "Hw_housing-washer__STD-8_washer_12",
+    "Hw_housing-lock__STD-160_lockwasher_1",
+    "Hw_housing-lock__STD-160_lockwasher_2",
+    "Hw_housing-lock__STD-160_lockwasher_3",
+    "Hw_housing-lock__STD-160_lockwasher_4",
+    "Hw_housing-lock__STD-160_lockwasher_5",
+    "Hw_housing-lock__STD-160_lockwasher_6",
+    "Hw_housing-lock__STD-160_lockwasher_7",
+    "Hw_housing-lock__STD-160_lockwasher_8",
+    "Hw_housing-lock__STD-160_lockwasher_9",
+    "Hw_housing-lock__STD-160_lockwasher_10",
+    "Hw_housing-lock__STD-160_lockwasher_11",
+    "Hw_housing-lock__STD-160_lockwasher_12",
+    "Hw_housing-bolt__LW-25-0.94_bolt_1",
+    "Hw_housing-bolt__LW-25-0.94_bolt_2",
+    "Hw_housing-bolt__LW-25-0.94_bolt_3",
+    "Hw_housing-bolt__LW-25-0.94_bolt_4",
+    "Hw_housing-bolt__LW-25-0.94_bolt_5",
+    "Hw_housing-bolt__LW-25-0.94_bolt_6",
+    "Hw_housing-bolt__LW-25-0.94_bolt_7",
+    "Hw_housing-bolt__LW-25-0.94_bolt_8",
+    "Hw_housing-bolt__LW-25-0.94_bolt_9",
+    "Hw_housing-medium_bolt__LW-25-1.13_bolt_1",
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_1",
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -126,212 +126,212 @@
       0,
       0
     ],
-    "Hw_acc_housing__LW-18109_pump_impeller_1": [
+    "Hw_pump-driving_impeller__LW-18109_impeller_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-18110_pump_impeller_1": [
+    "Hw_pump-driven_impeller__LW-18110_impeller_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_pump_washer_1": [
+    "Hw_pump-washer__STD-35_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_pump_washer_2": [
+    "Hw_pump-washer__STD-35_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-35_pump_washer_3": [
+    "Hw_pump-washer__STD-35_washer_3": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-14260_tach_oil_seal_1": [
+    "Hw_tach-seal__LW-14260_tach_oil_seal_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_1": [
+    "Hw_housing-washer__STD-8_washer_1": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_2": [
+    "Hw_housing-washer__STD-8_washer_2": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_3": [
+    "Hw_housing-washer__STD-8_washer_3": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_4": [
+    "Hw_housing-washer__STD-8_washer_4": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_5": [
+    "Hw_housing-washer__STD-8_washer_5": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_6": [
+    "Hw_housing-washer__STD-8_washer_6": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_7": [
+    "Hw_housing-washer__STD-8_washer_7": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_8": [
+    "Hw_housing-washer__STD-8_washer_8": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_9": [
+    "Hw_housing-washer__STD-8_washer_9": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_10": [
+    "Hw_housing-washer__STD-8_washer_10": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_11": [
+    "Hw_housing-washer__STD-8_washer_11": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-8_joint_washer_12": [
+    "Hw_housing-washer__STD-8_washer_12": [
       -0.055,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_1": [
+    "Hw_housing-lock__STD-160_lockwasher_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_2": [
+    "Hw_housing-lock__STD-160_lockwasher_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_3": [
+    "Hw_housing-lock__STD-160_lockwasher_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_4": [
+    "Hw_housing-lock__STD-160_lockwasher_4": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_5": [
+    "Hw_housing-lock__STD-160_lockwasher_5": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_6": [
+    "Hw_housing-lock__STD-160_lockwasher_6": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_7": [
+    "Hw_housing-lock__STD-160_lockwasher_7": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_8": [
+    "Hw_housing-lock__STD-160_lockwasher_8": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_9": [
+    "Hw_housing-lock__STD-160_lockwasher_9": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_10": [
+    "Hw_housing-lock__STD-160_lockwasher_10": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_11": [
+    "Hw_housing-lock__STD-160_lockwasher_11": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-160_joint_lockwasher_12": [
+    "Hw_housing-lock__STD-160_lockwasher_12": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_1": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_1": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_2": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_2": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_3": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_3": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_4": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_4": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_5": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_5": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_6": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_6": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_7": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_7": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_8": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_8": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-0.94_joint_bolt_9": [
+    "Hw_housing-bolt__LW-25-0.94_bolt_9": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.13_joint_bolt_1": [
+    "Hw_housing-medium_bolt__LW-25-1.13_bolt_1": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.44_joint_bolt_1": [
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_1": [
       -0.11,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__LW-25-1.44_joint_bolt_2": [
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_2": [
       -0.11,
       0.0,
       0.0
@@ -381,8 +381,8 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-18109_pump_impeller_1",
-        "Hw_acc_housing__LW-18110_pump_impeller_1"
+        "Hw_pump-driving_impeller__LW-18109_impeller_1",
+        "Hw_pump-driven_impeller__LW-18110_impeller_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -400,7 +400,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-18110_pump_impeller_1"
+        "Hw_pump-driven_impeller__LW-18110_impeller_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -416,7 +416,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-18109_pump_impeller_1"
+        "Hw_pump-driving_impeller__LW-18109_impeller_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -432,9 +432,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-35_pump_washer_1",
-        "Hw_acc_housing__STD-35_pump_washer_2",
-        "Hw_acc_housing__STD-35_pump_washer_3"
+        "Hw_pump-washer__STD-35_washer_1",
+        "Hw_pump-washer__STD-35_washer_2",
+        "Hw_pump-washer__STD-35_washer_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -469,7 +469,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-14260_tach_oil_seal_1"
+        "Hw_tach-seal__LW-14260_tach_oil_seal_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -485,18 +485,18 @@
       "indent": 0,
       "qtyPerAssy": 12,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-8_joint_washer_1",
-        "Hw_acc_housing__STD-8_joint_washer_2",
-        "Hw_acc_housing__STD-8_joint_washer_3",
-        "Hw_acc_housing__STD-8_joint_washer_4",
-        "Hw_acc_housing__STD-8_joint_washer_5",
-        "Hw_acc_housing__STD-8_joint_washer_6",
-        "Hw_acc_housing__STD-8_joint_washer_7",
-        "Hw_acc_housing__STD-8_joint_washer_8",
-        "Hw_acc_housing__STD-8_joint_washer_9",
-        "Hw_acc_housing__STD-8_joint_washer_10",
-        "Hw_acc_housing__STD-8_joint_washer_11",
-        "Hw_acc_housing__STD-8_joint_washer_12"
+        "Hw_housing-washer__STD-8_washer_1",
+        "Hw_housing-washer__STD-8_washer_2",
+        "Hw_housing-washer__STD-8_washer_3",
+        "Hw_housing-washer__STD-8_washer_4",
+        "Hw_housing-washer__STD-8_washer_5",
+        "Hw_housing-washer__STD-8_washer_6",
+        "Hw_housing-washer__STD-8_washer_7",
+        "Hw_housing-washer__STD-8_washer_8",
+        "Hw_housing-washer__STD-8_washer_9",
+        "Hw_housing-washer__STD-8_washer_10",
+        "Hw_housing-washer__STD-8_washer_11",
+        "Hw_housing-washer__STD-8_washer_12"
       ],
       "modeled": true,
       "status": "modeled",
@@ -512,18 +512,18 @@
       "indent": 0,
       "qtyPerAssy": 12,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-160_joint_lockwasher_1",
-        "Hw_acc_housing__STD-160_joint_lockwasher_2",
-        "Hw_acc_housing__STD-160_joint_lockwasher_3",
-        "Hw_acc_housing__STD-160_joint_lockwasher_4",
-        "Hw_acc_housing__STD-160_joint_lockwasher_5",
-        "Hw_acc_housing__STD-160_joint_lockwasher_6",
-        "Hw_acc_housing__STD-160_joint_lockwasher_7",
-        "Hw_acc_housing__STD-160_joint_lockwasher_8",
-        "Hw_acc_housing__STD-160_joint_lockwasher_9",
-        "Hw_acc_housing__STD-160_joint_lockwasher_10",
-        "Hw_acc_housing__STD-160_joint_lockwasher_11",
-        "Hw_acc_housing__STD-160_joint_lockwasher_12"
+        "Hw_housing-lock__STD-160_lockwasher_1",
+        "Hw_housing-lock__STD-160_lockwasher_2",
+        "Hw_housing-lock__STD-160_lockwasher_3",
+        "Hw_housing-lock__STD-160_lockwasher_4",
+        "Hw_housing-lock__STD-160_lockwasher_5",
+        "Hw_housing-lock__STD-160_lockwasher_6",
+        "Hw_housing-lock__STD-160_lockwasher_7",
+        "Hw_housing-lock__STD-160_lockwasher_8",
+        "Hw_housing-lock__STD-160_lockwasher_9",
+        "Hw_housing-lock__STD-160_lockwasher_10",
+        "Hw_housing-lock__STD-160_lockwasher_11",
+        "Hw_housing-lock__STD-160_lockwasher_12"
       ],
       "modeled": true,
       "status": "modeled",
@@ -539,15 +539,15 @@
       "indent": 0,
       "qtyPerAssy": 9,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_1",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_2",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_3",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_4",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_5",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_6",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_7",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_8",
-        "Hw_acc_housing__LW-25-0.94_joint_bolt_9"
+        "Hw_housing-bolt__LW-25-0.94_bolt_1",
+        "Hw_housing-bolt__LW-25-0.94_bolt_2",
+        "Hw_housing-bolt__LW-25-0.94_bolt_3",
+        "Hw_housing-bolt__LW-25-0.94_bolt_4",
+        "Hw_housing-bolt__LW-25-0.94_bolt_5",
+        "Hw_housing-bolt__LW-25-0.94_bolt_6",
+        "Hw_housing-bolt__LW-25-0.94_bolt_7",
+        "Hw_housing-bolt__LW-25-0.94_bolt_8",
+        "Hw_housing-bolt__LW-25-0.94_bolt_9"
       ],
       "modeled": true,
       "status": "modeled",
@@ -563,7 +563,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-25-1.13_joint_bolt_1"
+        "Hw_housing-medium_bolt__LW-25-1.13_bolt_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -579,8 +579,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_acc_housing__LW-25-1.44_joint_bolt_1",
-        "Hw_acc_housing__LW-25-1.44_joint_bolt_2"
+        "Hw_housing-long_bolt__LW-25-1.44_bolt_1",
+        "Hw_housing-long_bolt__LW-25-1.44_bolt_2"
       ],
       "modeled": true,
       "status": "modeled",

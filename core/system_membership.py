@@ -5,10 +5,17 @@ import re
 from collections import Counter
 from copy import deepcopy
 
+from core.hardware_names import parse as parse_hardware
 from core.systems import INSTALLATION_STRUCTURE, validate_membership
 
 TAXONOMY_VERSION = "medis.systems/v1"
 PART_ROLES = frozenset({"component", "hardware", "seal", "blanking_cover", "cosmetic"})
+# Parts-list hardware by the first part of its slot (core/hardware_names.py); the rest holds the engine together.
+HARDWARE_SYSTEMS = {
+    "sump": "lubrication", "drain": "lubrication", "magneto": "ignition", "starter": "starting",
+    "alternator": "electrical", "carburetor": "fuel_metering", "intake": "induction",
+    "vacuum": "environmental_pneumatic",
+}
 INSTALLATION_LAYERS = ("cowling", "baffles", "intake_exhaust", "harness_tubing",
                        "accessories", "cylinders", "crankcase", "crankshaft_propeller")
 ENGINE_LAYERS = {
@@ -89,14 +96,9 @@ def classify_part(part: dict, model: str) -> dict:
             data["variantNote"] = variant
         return data
 
-    if starts("hw__", "hw_"):
-        system = {
-            "case": "power_section", "cyl": "power_section", "acc": "power_section", "sump": "lubrication",
-            "mags": "ignition", "starter": "starting", "alternator": "electrical", "carburetor": "fuel_metering",
-            "intake": "induction", "drain": "lubrication", "vac": "environmental_pneumatic",
-        }.get(name[3:].split("_")[0])
-        if system:
-            return result(system)
+    hardware = parse_hardware(name)
+    if hardware:
+        return result(HARDWARE_SYSTEMS.get(hardware.family, "power_section"))
     if has("lw-10828", "74513_oil_sump_casting"):
         return result("lubrication", "induction", "power_section",
                       note="Wet sump stores oil, incorporates intake passages and closes the crankcase.")

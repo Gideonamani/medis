@@ -78,9 +78,9 @@
     "Cylinder 1 · shroud_2_seal_1",
     "Cylinder 1 · shroud_1_seal_2",
     "Cylinder 1 · shroud_2_seal_2",
-    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1",
-    "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1",
-    "Hw_cyl_r__STD-1411_cyl1_nut_1"
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1",
+    "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1",
+    "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1"
   ],
   "contextParts": [
     "Cylinder 1 · nitrided_barrel",
@@ -212,17 +212,17 @@
       0.11,
       0.095
     ],
-    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1": [
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1": [
+    "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_cyl_r__STD-1411_cyl1_nut_1": [
+    "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1": [
       0.0,
       0.0,
       0.085
@@ -459,7 +459,7 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1"
+        "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -475,7 +475,7 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__LW-12272_cyl1_shroud_lockplate_1"
+        "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -491,7 +491,7 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-1411_cyl1_nut_1"
+        "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1"
       ],
       "modeled": true,
       "status": "modeled",
