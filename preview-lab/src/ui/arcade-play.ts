@@ -6,6 +6,7 @@
  */
 import { MissingPlay } from './missing-play.ts';
 import { TeardownPlay } from './teardown-play.ts';
+import { findActivity, TEARDOWN_ACTIVITIES, type TeardownActivity } from '../arcade/teardown-order.ts';
 import { snapParts } from '../arcade/missing-parts.ts';
 import * as THREE from 'three';
 import {
@@ -50,6 +51,8 @@ export interface ArcadePlayOptions {
   host: HTMLElement;
   registry: ModelRegistry;
   mode: ArcadeMode;
+  /** In Teardown order: which activity. */
+  activity?: string;
   /** The app header, shown on wide screens. */
   header: HTMLElement;
   onExit: () => void;
@@ -105,6 +108,7 @@ export class ArcadePlay {
   private reviewing: string | null = null;
   private recorded = false;
   private play?: MissingPlay | TeardownPlay;
+  private readonly activity: TeardownActivity;
   private disposed = false;
   /** What everything else turns into while an answer is being shown. */
   private readonly ghost = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -112,16 +116,19 @@ export class ArcadePlay {
 
   constructor(options: ArcadePlayOptions) {
     this.options = options;
-    const modelId = options.mode === 'internals' || options.mode === 'teardown' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
+    this.activity = findActivity(options.activity) ?? TEARDOWN_ACTIVITIES[0];
+    const modelId = options.mode === 'teardown' ? this.activity.model
+      : options.mode === 'internals' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
     this.entry = options.registry.models.find((model) => model.id === modelId) ?? options.registry.models[0];
   }
 
   async mount(): Promise<void> {
     const title = ARCADE_GAMES.find((game) => game.mode === this.options.mode)!.title;
+    const teardown = this.options.mode === 'teardown';
     this.options.host.innerHTML = `
       <div class="quiz">
         <header class="page-header quiz-head">
-          <a class="icon-link" href="#/arcade" aria-label="Back to Arcade">${icons.arrowLeft(24)}</a>
+          <a class="icon-link" href="${teardown ? '#/arcade/teardown' : '#/arcade'}" aria-label="${teardown ? 'Back to the list' : 'Back to Arcade'}">${icons.arrowLeft(24)}</a>
           <span class="page-header-title">${title}</span>
           ${pageHeaderActions()}
         </header>
@@ -139,7 +146,6 @@ export class ArcadePlay {
     this.options.host.querySelector('.quiz')!.addEventListener('click', (event) => this.handleClick(event));
     window.addEventListener(THEME_EVENT, this.themeHandler);
 
-    const teardown = this.options.mode === 'teardown';
     // In Teardown order the part in hand is also drawn over the dock, outside the stage.
     this.sceneManager = new SceneManager({
       container: this.el('.quiz-canvas'),
@@ -194,7 +200,7 @@ export class ArcadePlay {
 
       const root = bundle.gltf.scene;
       if (this.options.mode === 'teardown') {
-        this.play = new TeardownPlay(this.el('.quiz'), this.sceneManager, bundle);
+        this.play = new TeardownPlay(this.el('.quiz'), this.sceneManager, bundle, this.activity, this.entry.defaultView);
         overlay.classList.add('is-ready');
         return;
       }

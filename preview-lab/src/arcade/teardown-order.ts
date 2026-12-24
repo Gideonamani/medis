@@ -1,217 +1,103 @@
 /**
  * The rules of Teardown order, with no page or 3D code so they can be tested on their own.
  *
- * One O-320-D2J cylinder comes off its crankcase piece by piece, or goes back on. The order is the
- * overhaul manual's for parallel-valve cylinders. Only what really stands in the way counts, so
- * pieces that do not depend on each other can be moved in either order. One rule is the manual's
- * choice, not geometry: the shroud tubes come off before the base nuts.
+ * An activity is a JSON file in `activities/`: the pieces of one model, the way each comes off, and
+ * what has to come off before it. There are two levels:
  *
- * Source: Lycoming 60294-7-13, register id lyc-60294-7, section 6. `para` gives the paragraph for
- * taking the piece off and for fitting it.
+ * - `manual`: the order and the reasons are written by hand from a manual, with its paragraphs.
+ * - `practice`: made by `scripts/make-teardown.mjs` from the model's own shapes. A piece only waits
+ *   for what is really in its way, so any order that works is right.
+ *
+ * Either way pieces that do not depend on each other can be moved in either order.
  */
+import o320Cylinder from './activities/o320-cylinder.json' with { type: 'json' };
+import slick4251 from './activities/slick-4251-magneto.json' with { type: 'json' };
 
 export type TeardownDirection = 'off' | 'on';
+type Vector = readonly [number, number, number];
 
 export interface TeardownPiece {
   id: string;
   name: string;
   /** The tile's text, when it says how many there are. */
   tile?: string;
-  /** Matches the model's node names, as three.js writes them. The first piece to match has the node. */
-  match: RegExp;
-  /** The way it comes off, in the model's frame: x forward, y up, z out along the cylinder. */
-  axis: readonly [number, number, number];
-  para: readonly [off: string, on: string];
+  /** A pattern for the model's node names, or the names themselves, as three.js writes them. */
+  match?: string;
+  nodes?: readonly string[];
+  /** The way it comes off, one straight move after another, in metres in the model's frame. */
+  path: readonly Vector[];
+  /** The manual's paragraph for taking it off and for fitting it. */
+  para?: readonly string[];
   /** Said when it is taken off, and when it is fitted. */
-  off: string;
-  on: string;
+  off?: string;
+  on?: string;
   /** What must come off before it, and why. */
   offAfter: Readonly<Record<string, string>>;
   /** What must be fitted before it, and why. */
   onAfter: Readonly<Record<string, string>>;
 }
 
-const OUT = [0, 0, 1] as const;
-const SIDEWAYS = [1, 0, 0] as const;
+export interface TeardownActivity {
+  schema: 'medis.teardown-activity/v1';
+  id: string;
+  /** The model's id in the registry. */
+  model: string;
+  level: 'manual' | 'practice';
+  title: string;
+  summary: string;
+  /** What is already done when it starts. */
+  intro?: string;
+  /** Where the order comes from, and what it is not for. */
+  source: string;
+  done: Readonly<Record<TeardownDirection, string>>;
+  /** The clip whose first frame is the starting position; without one, the model as published. */
+  restClip?: string;
+  exposure?: number;
+  /** Where to look from, in metres; or only the side to see the whole thing from. Without either, the model's own view. */
+  view?: { at: Vector; from: Vector };
+  side?: { azimuthDeg: number; elevationDeg: number };
+  /** What stays put: a pattern for its node names, or the names. */
+  base: string | readonly string[];
+  /** In a good order for taking it apart. */
+  pieces: readonly TeardownPiece[];
+}
 
-/** In the manual's order for taking the cylinder off. */
-export const TEARDOWN_PIECES: readonly TeardownPiece[] = [
-  {
-    id: 'screws',
-    name: 'Cover screws',
-    tile: 'Cover screws ×6',
-    match: /^Cylinder_1_·_cover_screw/,
-    axis: OUT,
-    para: ['6-10', '6-138'],
-    off: 'Six screws hold the rocker cover.',
-    on: 'The six screws hold the cover and squeeze its gasket.',
-    offAfter: {},
-    onAfter: { cover: 'The rocker cover is not on yet.' },
-  },
-  {
-    id: 'cover',
-    name: 'Rocker cover and gasket',
-    match: /^Cylinder_1_·_rocker_cover/,
-    axis: OUT,
-    para: ['6-10', '6-138'],
-    off: 'The rocker gear is open. The gasket comes off with it.',
-    on: 'Gasket first, then the cover.',
-    offAfter: { screws: 'The cover screws are still in.' },
-    onAfter: { shaft: 'The rocker shaft is not in yet. The cover would shut it out.' },
-  },
-  {
-    id: 'shaft',
-    name: 'Rocker shaft',
-    match: /^Cylinder_1_·_rocker_(shaft|thrust)/,
-    axis: SIDEWAYS,
-    para: ['6-11', '6-134'],
-    off: 'The shaft slides out sideways and frees both rockers.',
-    on: 'The shaft passes through both rockers and sticks out equally each side.',
-    offAfter: { cover: 'The rocker cover is still on, over the shaft.' },
-    onAfter: {
-      rocker1: 'The intake rocker is not in place for the shaft to go through.',
-      rocker2: 'The exhaust rocker is not in place for the shaft to go through.',
-    },
-  },
-  {
-    id: 'rocker1',
-    name: 'Intake rocker',
-    match: /^Cylinder_1_·_rocker(_arm_bushing)?_1$/,
-    axis: OUT,
-    para: ['6-11', '6-134'],
-    off: 'It opens the intake valve. The two rockers are different, so keep them apart.',
-    on: 'It sits between the push rod and the intake valve.',
-    offAfter: { shaft: 'The rocker shaft still runs through it.' },
-    onAfter: { rods: 'The push rods are not in yet.' },
-  },
-  {
-    id: 'rocker2',
-    name: 'Exhaust rocker',
-    match: /^Cylinder_1_·_rocker(_arm_bushing)?_2$/,
-    axis: OUT,
-    para: ['6-11', '6-134'],
-    off: 'It opens the exhaust valve.',
-    on: 'It goes on after the exhaust valve cap.',
-    offAfter: { shaft: 'The rocker shaft still runs through it.' },
-    onAfter: {
-      cap: 'The cap is not on the exhaust valve stem yet.',
-      rods: 'The push rods are not in yet.',
-    },
-  },
-  {
-    id: 'cap',
-    name: 'Exhaust valve cap',
-    match: /^Cylinder_1_·_exhaust_rotator_cap/,
-    axis: OUT,
-    para: ['6-11', '6-134'],
-    off: 'A small loose cap on the exhaust valve stem. Easy to lose.',
-    on: 'The cap sits on the exhaust valve stem, under the rocker.',
-    offAfter: { rocker2: 'The exhaust rocker is sitting on it.' },
-    onAfter: { cylinder: 'There is no valve stem yet. The cylinder comes first.' },
-  },
-  {
-    id: 'rods',
-    name: 'Push rods',
-    match: /^Cylinder_1_·_pushrod_\d$/,
-    axis: OUT,
-    para: ['6-11', '6-133'],
-    off: 'They pull straight out through the shroud tubes.',
-    on: 'They slide in through the shroud tubes, down to the tappets.',
-    offAfter: {
-      rocker1: 'The intake rocker is still over its push rod.',
-      rocker2: 'The exhaust rocker is still over its push rod.',
-    },
-    onAfter: { tubes: 'The shroud tubes are not in yet.' },
-  },
-  {
-    id: 'tubes',
-    name: 'Shroud tubes',
-    // The lockplate that holds the tubes comes off with them, with its spring and nut.
-    match: /^Cylinder_1_·_(pushrod_shroud|shroud_\d_seal)|^Hw_cylinder-(shroud_spring|shroud_lockplate|lockplate_nut)__.*_cyl1_/,
-    axis: OUT,
-    para: ['6-11', '6-131'],
-    off: 'They pull out through the cylinder head. Throw the old seals away.',
-    on: 'They go in through the rocker box and seat in the crankcase, on new seals.',
-    offAfter: { rods: 'The push rods are still inside the tubes.' },
-    onAfter: { nuts: 'The cylinder is not held down yet. The base nuts come first.' },
-  },
-  {
-    id: 'nuts',
-    name: 'Base nuts',
-    tile: 'Base nuts ×8',
-    match: /^Hw_cylinder-(large|small)_base_nut__.*_cyl1_nut_/,
-    axis: OUT,
-    para: ['6-14', '6-126'],
-    off: 'Eight hold-down nuts: four ½ inch and four ⅜ inch.',
-    on: 'Eight hold-down nuts. The manual sets their tightening order and torque.',
-    offAfter: { tubes: 'The manual clears the shroud tubes before the hold-down nuts.' },
-    onAfter: { cylinder: 'The cylinder is not on yet.' },
-  },
-  {
-    id: 'cylinder',
-    name: 'Cylinder',
-    // Everything else on the cylinder stays with it: valves, springs, guides, inserts, base seal.
-    match: /^Cylinder_1_·_|^cyl-1-(intake|exhaust)-valve$|^Hw_cylinder-(plug|cover_insert|lockplate_stud)__.*_cyl1_/,
-    axis: OUT,
-    para: ['6-14', '6-124'],
-    off: 'Pull it straight out, and hold the piston so it does not drop onto the case.',
-    on: 'It slides over the piston and rings, with a new base seal.',
-    offAfter: {
-      nuts: 'The base nuts still hold it to the crankcase.',
-      cap: 'The loose cap is still on the exhaust valve stem. It would fall off.',
-    },
-    onAfter: { plugs: 'The piston pin plugs are not in yet. You cannot reach them once the cylinder is on.' },
-  },
-  {
-    id: 'plugs',
-    name: 'Piston pin plugs',
-    match: /^PistonRod_Cyl1__piston_pin_plug/,
-    axis: SIDEWAYS,
-    para: ['6-15', '6-123'],
-    off: 'One soft plug at each end of the pin protects the cylinder wall.',
-    on: 'One plug at each end of the pin.',
-    offAfter: { cylinder: 'The cylinder still covers the piston.' },
-    onAfter: { pin: 'The piston pin is not in yet.' },
-  },
-  {
-    id: 'pin',
-    name: 'Piston pin',
-    match: /^PistonRod_Cyl1__piston_wrist_pin/,
-    axis: SIDEWAYS,
-    para: ['6-15', '6-123'],
-    off: 'It joins the piston to the connecting rod.',
-    on: 'A push fit by hand through the piston and rod.',
-    offAfter: { plugs: 'The pin plugs are still in the ends.' },
-    onAfter: { piston: 'The piston is not on the connecting rod yet.' },
-  },
-  {
-    id: 'piston',
-    name: 'Piston',
-    match: /^cyl-1-piston$|^PistonRod_Cyl1__piston_ring/,
-    axis: OUT,
-    para: ['6-15', '6-123'],
-    off: 'Last one. Support the connecting rod now, so it cannot hit the case.',
-    on: 'It goes onto the connecting rod first, numbered side to the front.',
-    offAfter: { pin: 'The piston pin still holds it to the connecting rod.' },
-    onAfter: {},
-  },
-];
+export const TEARDOWN_ACTIVITIES = [o320Cylinder, slick4251] as unknown as readonly TeardownActivity[];
 
-/** What stays put for the cylinder to come off: the case, the deck studs, the crankshaft, the rod and the tappets. */
-export const TEARDOWN_BASE =
-  /^Crankcase_|^crankshaft|^PistonRod_Cyl1__conrod|^Valvetrain__(tappet|hydraulic|pushrod_socket)|^Hw_case-(large_cylinder|small_cylinder|long_through|short_through)_stud__/i;
+export const TEARDOWN_LEVELS: Readonly<Record<TeardownActivity['level'], string>> = {
+  manual: 'Manual order',
+  practice: 'Practice',
+};
 
-export function pieceOfNode(name: string): string | null {
-  return TEARDOWN_PIECES.find((piece) => piece.match.test(name))?.id ?? null;
+export function findActivity(id: string | undefined): TeardownActivity | undefined {
+  return TEARDOWN_ACTIVITIES.find((activity) => activity.id === id);
+}
+
+/** Says which piece a node belongs to, `base` for what stays put, or null for what is not in the game. */
+export function nodeSorter(activity: TeardownActivity): (name: string) => string | null {
+  const tests = [
+    ...activity.pieces.map(({ id, match, nodes }) => ({ id, by: match ?? nodes ?? [] })),
+    { id: 'base', by: activity.base },
+  ].map(({ id, by }) => {
+    if (typeof by === 'string') {
+      const pattern = new RegExp(by, id === 'base' ? 'i' : '');
+      return { id, has: (name: string) => pattern.test(name) };
+    }
+    const names = new Set(by);
+    return { id, has: (name: string) => names.has(name) };
+  });
+  // The first piece to match has the node.
+  return (name) => tests.find(({ has }) => has(name))?.id ?? null;
 }
 
 export const RIGHT_POINTS = 10;
 export const WRONG_POINTS = 5;
 export const HINT_POINTS = 5;
-export const TEARDOWN_MAX = TEARDOWN_PIECES.length * RIGHT_POINTS;
+export const maxPoints = (activity: TeardownActivity) => activity.pieces.length * RIGHT_POINTS;
 
-/** Where the best score of each direction is kept. */
-export const teardownBestKey = (direction: TeardownDirection) => `teardown:${direction}` as const;
+/** Where the best score of each direction is kept. The cylinder was there first, and keeps its short key. */
+export const teardownBestKey = (activity: TeardownActivity, direction: TeardownDirection) =>
+  activity.id === 'o320-cylinder' ? `teardown:${direction}` as const : `teardown:${activity.id}:${direction}` as const;
 
 export interface TeardownMistake {
   piece: string;
@@ -220,6 +106,7 @@ export interface TeardownMistake {
 }
 
 export class TeardownRound {
+  readonly activity: TeardownActivity;
   readonly direction: TeardownDirection;
   readonly fitted: Set<string>;
   /** Right moves add, wrong ones take away, every time. It can go below zero. */
@@ -230,22 +117,23 @@ export class TeardownRound {
   readonly mistakes: TeardownMistake[] = [];
   private hinted: string | null = null;
 
-  constructor(direction: TeardownDirection) {
+  constructor(activity: TeardownActivity, direction: TeardownDirection) {
+    this.activity = activity;
     this.direction = direction;
-    this.fitted = new Set(direction === 'off' ? TEARDOWN_PIECES.map((piece) => piece.id) : []);
+    this.fitted = new Set(direction === 'off' ? this.activity.pieces.map((piece) => piece.id) : []);
   }
 
   get done(): boolean {
-    return this.moves === TEARDOWN_PIECES.length;
+    return this.moves === this.activity.pieces.length;
   }
 
-  /** The pieces still to be moved, in the manual's order for taking apart. */
+  /** The pieces still to be moved, in the activity's order for taking apart. */
   get left(): TeardownPiece[] {
-    return TEARDOWN_PIECES.filter((piece) => this.fitted.has(piece.id) === (this.direction === 'off'));
+    return this.activity.pieces.filter((piece) => this.fitted.has(piece.id) === (this.direction === 'off'));
   }
 
   private rules(id: string): Readonly<Record<string, string>> {
-    const piece = TEARDOWN_PIECES.find((candidate) => candidate.id === id)!;
+    const piece = this.activity.pieces.find((candidate) => candidate.id === id)!;
     return this.direction === 'off' ? piece.offAfter : piece.onAfter;
   }
 

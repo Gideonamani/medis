@@ -64,12 +64,12 @@ along it scrolls it, and pulling a part out of the tray picks it up.
 - A right drop buzzes once and a wrong one twice (`src/ui/haptics.ts`). The student can change this, the
   name size and the name shown while dragging, under Options.
 
-## Teardown order: drag between the engine and the dock
+## Teardown order: drag between the model and the dock
 
 In Teardown order (`src/ui/teardown-play.ts`) a tap on a part picks it. Dragging the picked part moves
-it; a drag anywhere else turns the engine. Letting go over the dock is a move. Letting go anywhere else
+it; a drag anywhere else turns the model. Letting go over the dock is a move. Letting go anywhere else
 puts the part back and costs nothing. When putting together, a part is pulled out of the dock as from
-the Missing Parts tray, and dropped on the engine: the order is checked first, then the place, and only
+the Missing Parts tray, and dropped on the model: the order is checked first, then the place, and only
 a wrong order costs points. **Take off** and **Fit it** on the card do the same without a drag.
 
 The part in hand is drawn over the whole game, dock included (`SceneManagerOptions.surface`), and

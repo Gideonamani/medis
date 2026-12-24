@@ -1,5 +1,5 @@
 import { missingParts, snapParts } from '../src/arcade/missing-parts.ts';
-import { pieceOfNode, TEARDOWN_BASE, TEARDOWN_PIECES } from '../src/arcade/teardown-order.ts';
+import { findActivity, nodeSorter, TEARDOWN_ACTIVITIES } from '../src/arcade/teardown-order.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -142,23 +142,46 @@ test(
   'every Teardown order piece still has its parts in the standalone engine',
   { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
   () => {
-    const engine = registry.models.find((model) => model.id === INTERNALS_MODEL_ID);
+    const activity = findActivity('o320-cylinder');
+    const pieceOfNode = nodeSorter(activity);
+    const engine = registry.models.find((model) => model.id === activity.model);
     const gltf = readGltf(new URL(`../public/assets/models/${engine.asset.file}`, import.meta.url));
     const names = gltf.nodes
       .filter((node) => !/@/.test(node.name ?? ''))
       .map((node) => PropertyBinding.sanitizeNodeName(node.name ?? ''));
     const count = (id) => names.filter((name) => pieceOfNode(name) === id).length;
-    for (const { id } of TEARDOWN_PIECES) {
+    for (const { id } of activity.pieces) {
       assert.ok(count(id) > 0, `no part in ${engine.asset.file} for: ${id}`);
     }
     assert.equal(count('screws'), 6);
     assert.equal(count('nuts'), 8);
-    assert.ok(names.some((name) => /cylinder_stud/.test(name) && TEARDOWN_BASE.test(name)), 'no deck studs');
+    assert.ok(names.some((name) => /cylinder_stud/.test(name) && pieceOfNode(name) === 'base'), 'no deck studs');
     assert.equal(count('rods'), 2);
-    assert.equal(names.filter((name) => /^Crankcase_/.test(name) && TEARDOWN_BASE.test(name)).length, 2);
+    assert.equal(names.filter((name) => /^Crankcase_/.test(name) && pieceOfNode(name) === 'base').length, 2);
     assert.ok(
       gltf.animations.some((clip) => clip.name.startsWith('operating-cycle')),
       'the operating cycle sets piston 1 at top centre'
     );
   }
 );
+
+for (const activity of TEARDOWN_ACTIVITIES.filter(({ level }) => level === 'practice')) {
+  const { asset } = registry.models.find((model) => model.id === activity.model);
+  const model = new URL(`../public/assets/models/${asset.file}`, import.meta.url);
+  test(
+    `${activity.id}: the activity names every part of the published model, and no others`,
+    { skip: !required && !existsSync(model) && 'model not downloaded: npm run fetch:assets' },
+    () => {
+      const gltf = readGltf(model);
+      const name = (node) => PropertyBinding.sanitizeNodeName(node.name ?? '');
+      const parts = new Set(activity.pieces.flatMap(({ nodes }) => nodes));
+      const known = new Set([...parts, ...activity.base]);
+      const names = new Set(gltf.nodes.map(name));
+      const again = `run: node scripts/make-teardown.mjs ${activity.id}`;
+      assert.deepEqual([...known].filter((part) => !names.has(part)), [], `gone from ${asset.file}; ${again}`);
+      const moving = gltf.animations.find((clip) => clip.name === 'exploded' || clip.name === `exploded@${activity.model}`)
+        .channels.map(({ target }) => name(gltf.nodes[target.node]));
+      assert.deepEqual([...new Set(moving)].filter((part) => !known.has(part)), [], `new in ${asset.file}; ${again}`);
+    }
+  );
+}

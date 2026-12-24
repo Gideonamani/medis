@@ -1,0 +1,246 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "o320-cylinder",
+  "model": "lycoming-o320-d2j",
+  "level": "manual",
+  "title": "One cylinder",
+  "summary": "Lycoming O-320-D2J",
+  "intro": "The leads, intake pipe and oil drain tube are already off. Piston 1 is at top centre with both valves closed.",
+  "source": "Order from the Lycoming overhaul manual 60294-7-13, section 6. For learning the order only: use the current manual for real work.",
+  "done": {
+    "off": "Cylinder apart",
+    "on": "Cylinder together"
+  },
+  "restClip": "operating-cycle",
+  "exposure": 0.78,
+  "view": {
+    "at": [-0.18, 0.005, 0.19],
+    "from": [0.31, 0.225, 0.53]
+  },
+  "base": "^Crankcase_|^crankshaft|^PistonRod_Cyl1__conrod|^Valvetrain__(tappet|hydraulic|pushrod_socket)|^Hw_case-(large_cylinder|small_cylinder|long_through|short_through)_stud__",
+  "pieces": [
+    {
+      "id": "screws",
+      "name": "Cover screws",
+      "tile": "Cover screws ×6",
+      "match": "^Cylinder_1_·_cover_screw",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-10", "6-138"],
+      "off": "Six screws hold the rocker cover.",
+      "on": "The six screws hold the cover and squeeze its gasket.",
+      "offAfter": {},
+      "onAfter": {
+        "cover": "The rocker cover is not on yet."
+      }
+    },
+    {
+      "id": "cover",
+      "name": "Rocker cover and gasket",
+      "match": "^Cylinder_1_·_rocker_cover",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-10", "6-138"],
+      "off": "The rocker gear is open. The gasket comes off with it.",
+      "on": "Gasket first, then the cover.",
+      "offAfter": {
+        "screws": "The cover screws are still in."
+      },
+      "onAfter": {
+        "shaft": "The rocker shaft is not in yet. The cover would shut it out."
+      }
+    },
+    {
+      "id": "shaft",
+      "name": "Rocker shaft",
+      "match": "^Cylinder_1_·_rocker_(shaft|thrust)",
+      "path": [
+        [0.16, 0, 0]
+      ],
+      "para": ["6-11", "6-134"],
+      "off": "The shaft slides out sideways and frees both rockers.",
+      "on": "The shaft passes through both rockers and sticks out equally each side.",
+      "offAfter": {
+        "cover": "The rocker cover is still on, over the shaft."
+      },
+      "onAfter": {
+        "rocker1": "The intake rocker is not in place for the shaft to go through.",
+        "rocker2": "The exhaust rocker is not in place for the shaft to go through."
+      }
+    },
+    {
+      "id": "rocker1",
+      "name": "Intake rocker",
+      "match": "^Cylinder_1_·_rocker(_arm_bushing)?_1$",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-11", "6-134"],
+      "off": "It opens the intake valve. The two rockers are different, so keep them apart.",
+      "on": "It sits between the push rod and the intake valve.",
+      "offAfter": {
+        "shaft": "The rocker shaft still runs through it."
+      },
+      "onAfter": {
+        "rods": "The push rods are not in yet."
+      }
+    },
+    {
+      "id": "rocker2",
+      "name": "Exhaust rocker",
+      "match": "^Cylinder_1_·_rocker(_arm_bushing)?_2$",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-11", "6-134"],
+      "off": "It opens the exhaust valve.",
+      "on": "It goes on after the exhaust valve cap.",
+      "offAfter": {
+        "shaft": "The rocker shaft still runs through it."
+      },
+      "onAfter": {
+        "cap": "The cap is not on the exhaust valve stem yet.",
+        "rods": "The push rods are not in yet."
+      }
+    },
+    {
+      "id": "cap",
+      "name": "Exhaust valve cap",
+      "match": "^Cylinder_1_·_exhaust_rotator_cap",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-11", "6-134"],
+      "off": "A small loose cap on the exhaust valve stem. Easy to lose.",
+      "on": "The cap sits on the exhaust valve stem, under the rocker.",
+      "offAfter": {
+        "rocker2": "The exhaust rocker is sitting on it."
+      },
+      "onAfter": {
+        "cylinder": "There is no valve stem yet. The cylinder comes first."
+      }
+    },
+    {
+      "id": "rods",
+      "name": "Push rods",
+      "match": "^Cylinder_1_·_pushrod_\\d$",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-11", "6-133"],
+      "off": "They pull straight out through the shroud tubes.",
+      "on": "They slide in through the shroud tubes, down to the tappets.",
+      "offAfter": {
+        "rocker1": "The intake rocker is still over its push rod.",
+        "rocker2": "The exhaust rocker is still over its push rod."
+      },
+      "onAfter": {
+        "tubes": "The shroud tubes are not in yet."
+      }
+    },
+    {
+      "id": "tubes",
+      "name": "Shroud tubes",
+      "match": "^Cylinder_1_·_(pushrod_shroud|shroud_\\d_seal)|^Hw_cylinder-(shroud_spring|shroud_lockplate|lockplate_nut)__.*_cyl1_",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-11", "6-131"],
+      "off": "They pull out through the cylinder head. Throw the old seals away.",
+      "on": "They go in through the rocker box and seat in the crankcase, on new seals.",
+      "offAfter": {
+        "rods": "The push rods are still inside the tubes."
+      },
+      "onAfter": {
+        "nuts": "The cylinder is not held down yet. The base nuts come first."
+      }
+    },
+    {
+      "id": "nuts",
+      "name": "Base nuts",
+      "tile": "Base nuts ×8",
+      "match": "^Hw_cylinder-(large|small)_base_nut__.*_cyl1_nut_",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-14", "6-126"],
+      "off": "Eight hold-down nuts: four ½ inch and four ⅜ inch.",
+      "on": "Eight hold-down nuts. The manual sets their tightening order and torque.",
+      "offAfter": {
+        "tubes": "The manual clears the shroud tubes before the hold-down nuts."
+      },
+      "onAfter": {
+        "cylinder": "The cylinder is not on yet."
+      }
+    },
+    {
+      "id": "cylinder",
+      "name": "Cylinder",
+      "match": "^Cylinder_1_·_|^cyl-1-(intake|exhaust)-valve$|^Hw_cylinder-(plug|cover_insert|lockplate_stud)__.*_cyl1_",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-14", "6-124"],
+      "off": "Pull it straight out, and hold the piston so it does not drop onto the case.",
+      "on": "It slides over the piston and rings, with a new base seal.",
+      "offAfter": {
+        "nuts": "The base nuts still hold it to the crankcase.",
+        "cap": "The loose cap is still on the exhaust valve stem. It would fall off."
+      },
+      "onAfter": {
+        "plugs": "The piston pin plugs are not in yet. You cannot reach them once the cylinder is on."
+      }
+    },
+    {
+      "id": "plugs",
+      "name": "Piston pin plugs",
+      "match": "^PistonRod_Cyl1__piston_pin_plug",
+      "path": [
+        [0.16, 0, 0]
+      ],
+      "para": ["6-15", "6-123"],
+      "off": "One soft plug at each end of the pin protects the cylinder wall.",
+      "on": "One plug at each end of the pin.",
+      "offAfter": {
+        "cylinder": "The cylinder still covers the piston."
+      },
+      "onAfter": {
+        "pin": "The piston pin is not in yet."
+      }
+    },
+    {
+      "id": "pin",
+      "name": "Piston pin",
+      "match": "^PistonRod_Cyl1__piston_wrist_pin",
+      "path": [
+        [0.16, 0, 0]
+      ],
+      "para": ["6-15", "6-123"],
+      "off": "It joins the piston to the connecting rod.",
+      "on": "A push fit by hand through the piston and rod.",
+      "offAfter": {
+        "plugs": "The pin plugs are still in the ends."
+      },
+      "onAfter": {
+        "piston": "The piston is not on the connecting rod yet."
+      }
+    },
+    {
+      "id": "piston",
+      "name": "Piston",
+      "match": "^cyl-1-piston$|^PistonRod_Cyl1__piston_ring",
+      "path": [
+        [0, 0, 0.16]
+      ],
+      "para": ["6-15", "6-123"],
+      "off": "Last one. Support the connecting rod now, so it cannot hit the case.",
+      "on": "It goes onto the connecting rod first, numbered side to the front.",
+      "offAfter": {
+        "pin": "The piston pin still holds it to the connecting rod."
+      },
+      "onAfter": {}
+    }
+  ]
+}

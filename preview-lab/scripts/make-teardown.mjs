@@ -1,0 +1,158 @@
+/**
+ * Makes a Practice activity for Teardown order from a published model:
+ *
+ *   npm run fetch:assets
+ *   node scripts/make-teardown.mjs slick-4251-magneto          # writes src/arcade/activities/<id>.json
+ *   node scripts/make-teardown.mjs --report lycoming-lw15472-fuel-pump   # only says what it would make
+ *
+ * Parts that leave together in the model's `exploded` clip are one piece. `teardown-recipes.json`
+ * may join and name them and say which to offer first; it holds no rules. The rules come from the shapes (`teardown-blocks.mjs`).
+ */
+import fs from 'node:fs';
+import { findBlocks, movingParts, readModel, trianglesOf } from './teardown-blocks.mjs';
+
+const at = (path) => new URL(`../${path}`, import.meta.url);
+const json = (path) => JSON.parse(fs.readFileSync(at(path), 'utf8'));
+
+const plural = (name) => / and |s$/.test(name);
+/** "The base nuts", but "The P-lead nut": only a plain first word loses its capital. */
+const lower = (name) => (/^[A-Z][a-z]+\b/.test(name) ? name[0].toLowerCase() + name.slice(1) : name);
+const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * The pieces in an order that works, as near the given one as the shapes allow. Pieces that wait for
+ * each other, straight or in a ring, are a snug fit and not a block: the smallest touch in the ring is
+ * taken out of `areas` until something can move.
+ */
+export function workableOrder(pieces, drop = () => {}) {
+  const left = new Set(pieces);
+  const order = [];
+  const waits = (piece) => [...piece.areas.keys()].filter((other) => left.has(other));
+  const leadsTo = (from, to, seen = new Set()) =>
+    from === to || (!seen.has(from) && Boolean(seen.add(from)) && waits(from).some((next) => leadsTo(next, to, seen)));
+  while (left.size) {
+    const next = [...left].find((piece) => waits(piece).length === 0);
+    if (next) {
+      left.delete(next);
+      order.push(next);
+      continue;
+    }
+    const [piece, other, area] = [...left]
+      .flatMap((from) => waits(from).filter((to) => leadsTo(to, from)).map((to) => [from, to, from.areas.get(to)]))
+      .reduce((a, b) => (b[2] < a[2] ? b : a));
+    piece.areas.delete(other);
+    drop(piece, other, area);
+  }
+  return order;
+}
+
+export async function makeTeardown(entry, recipe = {}) {
+  const { scene, animations } = await readModel(at(`public/assets/models/${entry.asset.file}`));
+  const clip = animations.find(({ name }) => name === 'exploded' || name === `exploded@${entry.id}`);
+  if (!clip) throw new Error(`${entry.id} has no exploded clip`);
+  const labels = new Map(json(`public/assets/models/${entry.contract.file}`).parts.map(({ id, label }) => [id, label]));
+  const moving = movingParts(scene, clip);
+
+  // Parts that start together and go the same way are one group.
+  const groups = new Map();
+  for (const [name, { node, start, path }] of moving) {
+    const key = JSON.stringify([start.toFixed(2), path.map((step) => step.toArray().map((x) => x.toFixed(1)))]);
+    if (!groups.has(key)) groups.set(key, { id: name, names: [], nodes: [], start, path });
+    groups.get(key).names.push(name);
+    groups.get(key).nodes.push(node);
+  }
+  const still = { id: 'base', names: [], nodes: [], start: Infinity, path: [] };
+  scene.traverse((node) => {
+    if (!node.isMesh || node.userData.motion_helper) return;
+    for (let up = node; up; up = up.parent) if (moving.has(up.name) || up.userData.motion_helper) return;
+    still.names.push(node.name);
+    still.nodes.push(node);
+  });
+  const all = [...[...groups.values()].sort((a, b) => a.start - b.start), still];
+  const blocks = findBlocks(all);
+
+  // Groups become pieces: the recipe's first, then one each for the rest.
+  const pieces = [];
+  const unused = new Set(all.filter((group) => group !== still));
+  const add = (name, tile, members) => {
+    members.forEach((group) => unused.delete(group));
+    pieces.push({ id: slug(name), name, tile, members });
+  };
+  for (const { name, tile, of } of recipe.pieces ?? []) {
+    add(name, tile, of.map((part) => {
+      const group = [...unused].find(({ names }) => names.includes(part));
+      if (!group) throw new Error(`${entry.id}: no group left for "${part}" (${name})`);
+      return group;
+    }));
+  }
+  const size = ({ nodes }) => trianglesOf(nodes).length;
+  // In the clip's order, which `all` is in.
+  for (const group of [...unused]) {
+    const biggest = group.names.reduce((a, b, i) => (size({ nodes: [group.nodes[i]] }) > size({ nodes: [scene.getObjectByName(a)] }) ? b : a));
+    add(labels.get(biggest) ?? biggest, undefined, [group]);
+  }
+  const ids = pieces.map(({ id }) => id);
+  if (new Set(ids).size !== ids.length) throw new Error(`${entry.id}: two pieces are called the same`);
+
+  const owner = new Map(pieces.flatMap((piece) => piece.members.map((group) => [group.id, piece])));
+  const notes = [];
+  for (const piece of pieces) {
+    const areas = new Map();
+    for (const group of piece.members) {
+      for (const { id, area } of blocks[all.indexOf(group)]) {
+        const other = owner.get(id);
+        if (!other) notes.push(`${piece.name} meets what stays put (${area.toFixed(1)} mm²)`);
+        else if (other !== piece) areas.set(other, Math.max(areas.get(other) ?? 0, area));
+      }
+    }
+    piece.areas = areas;
+  }
+  const order = workableOrder(pieces, (piece, other, area) =>
+    notes.push(`${piece.name} and ${other.name} are in each other's way: ${other.name} does not count (${area.toFixed(1)} mm²)`));
+  for (const piece of pieces) piece.after = [...piece.areas].sort((a, b) => b[1] - a[1]).map(([other]) => other);
+
+  const the = ({ name }) => `The ${lower(name)}`;
+  const metres = (mm) => Number((mm / 1000).toFixed(4));
+  const activity = {
+    schema: 'medis.teardown-activity/v1',
+    id: entry.id,
+    model: entry.id,
+    level: 'practice',
+    title: recipe.title ?? entry.name,
+    summary: recipe.summary ?? entry.designation,
+    ...(recipe.intro && { intro: recipe.intro }),
+    source: 'Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.',
+    done: { off: `${recipe.short ?? entry.name} apart`, on: `${recipe.short ?? entry.name} together` },
+    ...(recipe.exposure && { exposure: recipe.exposure }),
+    ...(recipe.side && { side: recipe.side }),
+    base: still.names,
+    pieces: order.map((piece) => ({
+      id: piece.id,
+      name: piece.name,
+      ...(piece.tile && { tile: piece.tile }),
+      nodes: piece.members.flatMap(({ names }) => names),
+      path: piece.members[0].path.map((step) => step.toArray().map(metres)),
+      offAfter: Object.fromEntries(piece.after.map((other) =>
+        [other.id, `${the(other)} ${plural(other.name) ? 'are' : 'is'} in the way.`])),
+      onAfter: Object.fromEntries(order.filter((other) => other.after.includes(piece)).map((other) =>
+        [other.id, `${the(other)} ${plural(other.name) ? 'are' : 'is'} not in yet, and could not get past this.`])),
+    })),
+  };
+  return { activity, notes };
+}
+
+/** One line for a short list, so the file reads well. */
+export const print = (activity) => `${JSON.stringify(activity, null, 2).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, ' ')}]`)}\n`;
+
+if (process.argv[1]?.endsWith('make-teardown.mjs')) {
+  const report = process.argv.includes('--report');
+  const id = process.argv.slice(2).find((word) => !word.startsWith('--'));
+  const entry = json('registry/models.json').models.find((model) => model.id === id);
+  if (!entry) throw new Error(`No model "${id}" in registry/models.json`);
+  const { activity, notes } = await makeTeardown(entry, json('scripts/teardown-recipes.json')[id]);
+  if (!report) fs.writeFileSync(at(`src/arcade/activities/${id}.json`), print(activity));
+  const rules = activity.pieces.map(({ offAfter }) => Object.keys(offAfter).length);
+  console.log(`${id}: ${activity.pieces.length} pieces, ${rules.filter(Boolean).length} of them wait for another, ${rules.reduce((a, b) => a + b, 0)} rules`);
+  if (!report) for (const piece of activity.pieces) console.log(`  ${piece.name} <- ${Object.keys(piece.offAfter).join(', ')}`);
+  for (const note of new Set(notes)) console.log(`  note: ${note}`);
+}
