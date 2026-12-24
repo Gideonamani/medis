@@ -21,6 +21,17 @@ from families.lycoming_parallel_valve.variants import VARIANTS, variant  # noqa:
 
 D2J = ROOT / "engines" / "lycoming_o320_d2j"
 KITS = {(16, 3)}  # listed as a kit; its contents are the rows
+LISTED = {e: v for e, v in VARIANTS.items() if v.hardware is not None}
+# Items that show parts of another figure's row: the E2D's primer figures list the head plugs of Fig. 8 item 12 again.
+SHOWN_AGAIN = {"lycoming_o320_d2j": set(), "lycoming_o320_e2d": {(22, 12), (23, 13)}}
+
+
+def figure_items(engine_id: str):
+    """((figure, item), item) of every single-figure manifest of the engine."""
+    for path in sorted((ROOT / "engines" / engine_id / "ipc" / "figures").glob("fig*.json")):
+        number = int(re.match(r"fig(\d+)", path.name)[1])
+        for item in json.loads(path.read_text(encoding="utf-8"))["items"]:
+            yield (number, int(item["itemNumber"])), item
 
 
 def d2j_labels() -> list[str]:
@@ -56,18 +67,27 @@ class HardwareListsTest(unittest.TestCase):
             if not (ROOT / "engines" / engine_id / "hardware_list.py").exists():
                 self.assertIsNone(variant(engine_id).hardware)
 
-    def test_the_d2j_rows_are_the_figure_manifests_rows(self) -> None:
-        listed = {}
-        for path in (D2J / "ipc" / "figures").glob("fig*.json"):
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            number = re.match(r"fig(\d+)", path.name)
-            for item in doc.get("items", []) if number else []:
-                if any(n.startswith("Hw_") for n in item["glbNodeIds"]):
-                    key = (int(number[1]), int(item["itemNumber"]))
-                    if key not in KITS:
-                        listed[key] = (item["partNumber"], item["qtyPerAssy"])
-        rows = {(r.figure, r.item): (r.part_number, r.qty) for r in variant("lycoming_o320_d2j").hardware.rows}
-        self.assertEqual(rows, listed)
+    def test_the_rows_are_the_engines_own_figure_manifests_rows(self) -> None:
+        for engine_id, v in LISTED.items():
+            with self.subTest(engine_id):
+                shown = {}
+                for key, item in figure_items(engine_id):
+                    if any(n.startswith("Hw_") for n in item["glbNodeIds"]) and key not in KITS | SHOWN_AGAIN[engine_id]:
+                        shown[key] = (item["partNumber"], item["qtyPerAssy"], item.get("unlocatedQty", 0))
+                rows = {}
+                for r in v.hardware.rows:  # a catalogue row can be two slots (the E2D's top plug and its other five)
+                    _, qty, unplaced = rows.get((r.figure, r.item), (r.part_number, 0, 0))
+                    rows[r.figure, r.item] = (r.part_number, qty + r.qty, unplaced + r.unplaced)
+                self.assertEqual(rows, shown)
+
+    def test_the_e2d_differs_from_the_d2j_where_its_catalogue_does(self) -> None:
+        d2j, e2d = (variant(e).hardware.by_slot for e in ("lycoming_o320_d2j", "lycoming_o320_e2d"))
+        self.assertEqual((d2j["case.main_bearing"].qty, e2d["case.main_bearing"].qty), (4, 8))
+        self.assertEqual((d2j["magneto.gear"].qty, e2d["magneto.gear"].qty), (2, 1))
+        for slot in ("fuel_pad.gasket", "fuel_pad.bolt", "alternator.strut", "case.front_main_bearing"):
+            self.assertNotIn(slot, e2d)  # the E2D carries the pump, its own bracket and one kind of bearing
+        for slot in ("magneto.plain_gear", "magneto.plain_stud", "case.top_plug", "cooler.connector"):
+            self.assertNotIn(slot, d2j)
 
     def test_the_d2j_carries_the_quantity_of_every_part_number(self) -> None:
         want: Counter = Counter()
@@ -93,15 +113,13 @@ class HardwareNamesTest(unittest.TestCase):
             self.assertEqual(part.part_number, rows[part.slot].part_number, name)
 
     def test_the_figures_pick_parts_of_their_own_row(self) -> None:
-        rows = variant("lycoming_o320_d2j").hardware.by_slot
-        for path in (D2J / "ipc" / "figures").glob("fig*.json"):
-            number = re.match(r"fig(\d+)", path.name)
-            for item in json.loads(path.read_text(encoding="utf-8")).get("items", []) if number else []:
+        for engine_id, v in LISTED.items():
+            for key, item in figure_items(engine_id):
                 for name in item["glbNodeIds"]:
-                    key = (int(number[1]), int(item["itemNumber"]))
-                    if name.startswith("Hw_") and key not in KITS:
-                        row = rows[parse(name).slot]
-                        self.assertEqual((row.figure, row.item), key, name)
+                    if name.startswith("Hw_") and key not in KITS | SHOWN_AGAIN[engine_id]:
+                        row = v.hardware.by_slot[parse(name).slot]
+                        self.assertEqual((row.figure, row.item), key, f"{engine_id} {name}")
+                        self.assertEqual(row.part_number, parse(name).part_number, f"{engine_id} {name}")
 
     def test_a_name_is_made_and_read_alike(self) -> None:
         part = parse(name_stem("fuel_pad.lock", "STD-475", "lockwasher", "cyl3") + "_2")

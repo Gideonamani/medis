@@ -120,7 +120,7 @@ def o320_subsystem(name: str) -> str:
         return "magneto"
     if low.startswith("c172p_28v_alternator"):
         return "alternator"
-    if low.startswith("c172p_alternator_"):
+    if low.startswith(("c172p_alternator_", "alternator_bracket_")):
         return "alt_mount"
     if low.startswith(("69603_", "lw-15592_", "d2j_induction_", "73346_")):
         return "intake"
@@ -149,7 +149,7 @@ def build_o320_contact_rules() -> list[PairContactRule]:
         PairContactRule("Mixture lever <-> MA-4SPA body", r"10-5217_mixture_control_lever", r"10-5217_updraft_air_body", 1.5),
         PairContactRule("MZ-6222 sole <-> crankcase", r"MZ_6222_drive_casting_and_mount", r"Crankcase_Left", 2.5),
         PairContactRule("MZ-6222 motor can <-> drive casting", r"MZ_6222_motor_can", r"MZ_6222_drive_casting_and_mount", 1.5),
-        PairContactRule("Alt fwd bracket <-> crankcase", r"C172P_alternator_forward_bracket", r"Crankcase_Right", 2.5),
+        PairContactRule("Alt fwd bracket <-> crankcase", r"(C172P_alternator_forward_bracket|Alternator_bracket_07A21443)", r"Crankcase_Right", 2.5),
         PairContactRule("Alt fwd bracket <-> ALX drive frame", r"C172P_alternator_forward_bracket", r"C172P_28V_alternator_drive_end_casting", 2.5),
         PairContactRule("Alt aft bracket <-> crankcase", r"C172P_alternator_aft_bracket", r"Crankcase_Right", 2.5),
         PairContactRule("Alt aft bracket <-> ALX rear frame", r"C172P_alternator_aft_bracket", r"C172P_28V_alternator_rear_end_casting", 2.5),

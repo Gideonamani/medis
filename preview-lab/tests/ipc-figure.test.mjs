@@ -5,17 +5,20 @@ import os from 'node:os';
 import path from 'node:path';
 import { validateIpcFigures } from '../scripts/validate-ipc.mjs';
 
-test('PC-O-320-D2J IPC figure manifests pass schema, qty reconciliation, and GLB crosswalk validation', () => {
+test('IPC figure manifests pass schema, qty reconciliation, and GLB crosswalk validation', () => {
   const result = validateIpcFigures();
   assert.deepEqual(result.errors, []);
-  const individual = result.summary.filter((s) =>
-    s.figureKey.startsWith('lycoming-o320-d2j/') && s.viewType === 'individual'
-  );
-  assert.equal(individual.length, 22);
-  for (let n = 1; n <= 22; n++) {
-    const rows = individual.filter((s) => s.sourceFigure === 'Figure ' + n);
-    assert.equal(rows.length, 1, 'missing or duplicate Figure ' + n);
-    assert.ok(rows[0].figureKey.startsWith('lycoming-o320-d2j/fig' + String(n).padStart(2, '0') + '-'));
+  // Every printed figure of the engine's own catalogue: PC-O-320-D2J has 22, PC-203-6 (O-320-E2D) has 26.
+  for (const [engineId, count] of [['lycoming-o320-d2j', 22], ['lycoming-o320-e2d', 26]]) {
+    const individual = result.summary.filter(
+      (s) => s.figureKey.startsWith(`${engineId}/`) && s.viewType === 'individual'
+    );
+    assert.equal(individual.length, count);
+    for (let n = 1; n <= count; n++) {
+      const rows = individual.filter((s) => s.sourceFigure === 'Figure ' + n);
+      assert.equal(rows.length, 1, `${engineId}: missing or duplicate Figure ${n}`);
+      assert.ok(rows[0].figureKey.startsWith(`${engineId}/fig${String(n).padStart(2, '0')}-`));
+    }
   }
 
   const keys = new Set(result.summary.map((s) => s.figureKey));

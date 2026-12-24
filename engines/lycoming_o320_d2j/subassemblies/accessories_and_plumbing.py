@@ -183,8 +183,11 @@ def build_dual_slick_4371() -> list[bd.Solid]:
 
 
 @memo
-def build_bracketed_alternator() -> list[bd.Solid]:
-    """Complete Prestolite ALX-8403 28 V alternator grounded to crankcase ALT_FWD / ALT_AFT pads."""
+def build_bracketed_alternator(one_bracket: str | None = None) -> list[bd.Solid]:
+    """Complete Prestolite ALX-8403 28 V alternator grounded to crankcase ALT_FWD / ALT_AFT pads.
+
+    `one_bracket` names the single two-eared bracket of an engine whose catalogue lists no brace on the aft pad.
+    """
     # The belt runs on the starter ring support's pulley, set from the propeller flange's front face.
     belt_x = placement.belt_x(I.X_PROP_FLANGE_FRONT)
     y, z = -137.0, -130.0
@@ -213,8 +216,11 @@ def build_bracketed_alternator() -> list[bd.Solid]:
     front_pivot = (pose * bd.Location((69.0, 0.0, 0.0))).position
     rear_pivot = (pose * bd.Location((69.0, 0.0, 76.0))).position
     front_adj = (pose * bd.Location((-66.0, 0.0, 0.0))).position
-    fwd = _alternator_bracket("forward", I.ALT_FWD_PAD_Z, I.ALT_PAD_BOLT_XS[0], front_pivot, +1)
-    aft = _alternator_bracket("aft", I.ALT_AFT_PAD_Z, I.ALT_PAD_BOLT_XS[1], rear_pivot, -1)
+    if one_bracket:
+        fwd, aft = _alternator_u_bracket(one_bracket, front_pivot, rear_pivot), []
+    else:
+        fwd = _alternator_bracket("forward", I.ALT_FWD_PAD_Z, I.ALT_PAD_BOLT_XS[0], front_pivot, +1)
+        aft = _alternator_bracket("aft", I.ALT_AFT_PAD_Z, I.ALT_PAD_BOLT_XS[1], rear_pivot, -1)
     adjusting = _alternator_adjusting_link(front_adj)
 
     # V-belt aligned to starter ring-gear pulley groove & alternator pulley
@@ -288,6 +294,37 @@ def _alternator_bracket(name, z, bolt_xs, frame, direction) -> list[bd.Solid]:
             for n, x in enumerate(bolt_xs, 1)
         ],
         pivot_bolt,
+    ]
+
+
+def _alternator_u_bracket(label: str, front: bd.Vector, rear: bd.Vector) -> list[bd.Solid]:
+    """One bent-plate bracket on the forward pad, an ear at each end of the alternator (PC-203-6 Fig. 1 item 1).
+
+    The shape follows the drawing; the size is what reaches the modelled alternator's two pivots (`illustrative`).
+    """
+    pad_y, z, base_t, ear_t = I.ALT_PAD_BOLT_Y, I.ALT_FWD_PAD_Z, 8.0, 6.0
+    y_in, y_out = pad_y - 14.0, pad_y + 14.0
+    x_aft, x_fwd = rear.X - ear_t, front.X + ear_t
+    solid = bd.Pos((x_aft + x_fwd) / 2, pad_y, z - base_t / 2) * bd.Box(x_fwd - x_aft, y_out - y_in, base_t)
+    for pivot, x0 in ((rear, x_aft), (front, front.X)):
+        with bd.BuildSketch(bd.Plane((x0, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))) as ear:
+            with bd.Locations((pad_y, z - base_t / 2)):
+                bd.Rectangle(y_out - y_in, base_t)
+            with bd.Locations((pivot.Y, pivot.Z)):
+                bd.Circle(10.5)
+            bd.make_hull()
+        solid = solid.fuse(bd.extrude(ear.sketch, amount=ear_t))
+        solid -= C.cyl_x(x0 - 1.0, x0 + ear_t + 1.0, 10.2, pivot.Y, pivot.Z)
+    bolts = []
+    for n, x in enumerate(I.ALT_PAD_BOLT_XS[0], 1):
+        solid -= C.cyl_z(z - base_t - 1.0, z + 1.0, 8.5, x, pad_y)
+        bolts.append(_alternator_bolt(f"C172P_alternator_forward_pad_bolt_{n}", bd.Vector(x, pad_y, z - base_t), (0, 0, -1),
+                                      7.9375, 23.8125))
+    aft = bd.Vector(-1, 0, 0)
+    return [
+        styled(solid.solids()[0], label, Palette.MACHINED_ALUMINUM), *bolts,
+        _alternator_bolt("C172P_alternator_forward_pivot_bolt", front + aft * 6.0, tuple(aft), 9.5, 15.0, head_width=13.0),
+        _alternator_bolt("C172P_alternator_aft_pivot_bolt", rear + aft * ear_t, tuple(aft), 9.5, 12.0),
     ]
 
 
