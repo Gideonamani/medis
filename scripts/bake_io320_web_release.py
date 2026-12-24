@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bake operating-cycle, exploded & reassembly animations for standalone IO-320-B1A (#165).
 
-Reuses the shared glTF kinematic & Option A exploding helpers from
-`scripts/bake_o320_web_release.py` and `scripts/valvetrain_motion.py`, optimizes
+Reuses the shared glTF kinematic helpers from `scripts/bake_o320_web_release.py` and
+`scripts/valvetrain_motion.py` and the shared exploded layout (`scripts/installation_clip.py`), optimizes
 the animated GLB with meshopt + gzip within `releases/web-budget.json`, verifies
 motion via `tools/web-export/inspect_motion.mjs` and `scripts/verify_4212_export.py`,
 and emits a hash-bound `4212.animated-study/v1` contract enriched with canonical
@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import bake_o320_web_release as d2j  # noqa: E402
 from core.system_membership import enrich_contract, normalize_solver_layers  # noqa: E402
+from installation_clip import contract_motions, exploded_channels  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
@@ -34,10 +35,7 @@ from scripts.export_web import load_budget, optimize, summary as opt_summary  # 
 MODEL_ID = "lycoming-io320-b1a"
 REST_CRANK_DEG = d2j.REST_CRANK_DEG
 OP_DURATION = d2j.OP_DURATION
-EXP_DURATION = d2j.EXP_DURATION
 GENERATOR_DRIVE_RATIO = 1.91  # FAA TCDS 1E12 Rev. 10 standard generator drive ratio.
-_FILLER_TILT_RAD = math.radians(35.0)
-FILLER_AXIS = (0.0, -math.cos(_FILLER_TILT_RAD), math.sin(_FILLER_TILT_RAD))
 
 _STRIP_PREFIXES = ("Sump__", "Starter__", "OilFiller__", "Accessories__", "Plumbing__")
 
@@ -50,154 +48,6 @@ def _canonical_part_id(raw_name: str) -> str:
             name = name[len(pref):]
             break
     return d2j._canonical_part_id(name)
-
-
-def classify_explode_group(name: str) -> str:
-    """Assign every IO-320-B1A standalone node to an Option A explode group."""
-    cid = _canonical_part_id(name)
-    low = cid.lower()
-    raw_low = name.lower()
-
-    if raw_low.startswith("crankshaft__") or low == "crankshaft_forging_75008":
-        return "crankshaft"
-    if raw_low.startswith("valvetrain__"):
-        return "valvetrain"
-    if raw_low.startswith(("pistonrod_cyl1__", "pistonrod_cyl3__")) or low in ("cyl-1-piston", "cyl-3-piston"):
-        return "piston_r"
-    if raw_low.startswith(("pistonrod_cyl2__", "pistonrod_cyl4__")) or low in ("cyl-2-piston", "cyl-4-piston"):
-        return "piston_l"
-    if "crankcase_left" in low:
-        return "case_l"
-    if "crankcase_right" in low:
-        return "case_r"
-    if raw_low.startswith(("cylinder_1__", "cylinder_3__", "sparkplug__rem38e_cyl_1", "sparkplug__rem38e_cyl_3")):
-        return "cyl_r"
-    if raw_low.startswith(("cylinder_2__", "cylinder_4__", "sparkplug__rem38e_cyl_2", "sparkplug__rem38e_cyl_4")):
-        return "cyl_l"
-    if raw_low.startswith("starterring__"):
-        return "starter_ring"
-    if raw_low.startswith("starter__") or low.startswith("mz_6222"):
-        return "starter"
-    if raw_low.startswith("oilfiller__") or low.startswith(("77526_", "72059_", "72312_", "lw-14731")):
-        return "oil_filler"
-    if raw_low.startswith("acchousing__73818") or low.startswith("73818_"):
-        return "acc_gasket"
-    if raw_low.startswith("acchousing__") or any(
-        k in low for k in ("oil_filter", "filter_", "canister", "77852", "53e22144", "76510", "breather", "bypass")
-    ):
-        return "acc_housing"
-    if low.startswith("lw-13353"):
-        return "sump_gasket"
-    if raw_low.startswith("sump__") or low.startswith(("74513_", "69602_", "70484_", "lw-12545", "std-111", "std-551")):
-        return "sump"
-    if low.startswith(("rsa_sump_transition", "servo_2524145")):
-        return "fuel_servo"
-    if low.startswith(("hip_fuel_pump", "fuel_pump_")):
-        return "fuel_pump"
-    if low.startswith(("divider_2524232", "2524232_")):
-        return "flow_divider"
-    if low.startswith(("f_6_3a", "governor")):
-        return "governor"
-    if low.startswith(("airborne_211cc", "211cc_", "vacuum_")):
-        return "vacuum"
-    if low.startswith(("magneto_", "slick_4373")):
-        return "mags"
-    if low.startswith(("delco_", "generator_")):
-        return "generator"
-    if low.startswith(("induction_runner", "intake_", "69603_", "lw-15592_")):
-        return "intake_l" if ("cyl_2" in low or "cyl_4" in low) else "intake_r"
-    if low.startswith(("oil_drainback", "68759_", "68760_", "68761_", "std-2180_")):
-        return "drain_l" if ("cyl_2" in low or "cyl_4" in low) else "drain_r"
-    if low.startswith(("fuel_hose_", "fuel_injector_", "fuel_nozzle_", "fuel_line_")):
-        return "fuel_lines"
-    if low.startswith(("harness_", "ignition_", "support_")):
-        return "harness"
-    raise ValueError(f"Unclassified IO-320-B1A node: {name} (canonical: {cid})")
-
-
-EXPLODE_TIER: dict[str, int] = {
-    "harness": 1, "fuel_lines": 1, "flow_divider": 1, "oil_filler": 1,
-    "drain_l": 1, "drain_r": 1, "intake_l": 1, "intake_r": 1,
-    "mags": 1, "fuel_pump": 1, "governor": 1, "vacuum": 1,
-    "generator": 1, "starter": 1, "fuel_servo": 1,
-    "sump": 2, "acc_housing": 2, "starter_ring": 2,
-    "sump_gasket": 3, "acc_gasket": 3, "cyl_l": 3, "cyl_r": 3,
-    "case_l": 4, "case_r": 4, "valvetrain": 4,
-    "piston_l": 5, "piston_r": 5,
-    "crankshaft": 0,
-}
-
-
-def compute_option_a_offsets(g: dict) -> dict[str, tuple[float, float, float]]:
-    """Compute Option A uniform parent-child orthogonal explode offsets (engine Z-up meters)."""
-    node_boxes: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {}
-    groups: dict[str, list[str]] = {}
-    for node in g["nodes"]:
-        if "mesh" not in node:
-            continue
-        name = node["name"]
-        node_boxes[name] = d2j._node_world_bbox_m(g, node)
-        groups.setdefault(classify_explode_group(name), []).append(name)
-
-    gbox = {grp: d2j._union_box([node_boxes[n] for n in names]) for grp, names in groups.items()}
-    goff: dict[str, tuple[float, float, float]] = {"crankshaft": (0.0, 0.0, 0.0)}
-
-    def place_after(grp: str, parent: str, raw_axis: tuple[float, float, float], gap_m: float = 0.050):
-        if grp not in gbox:
-            return
-        parent_key = parent if parent in gbox else "crankshaft"
-        ax = d2j._norm(raw_axis)
-        p_shifted = d2j._shift_box(gbox[parent_key], goff.get(parent_key, (0.0, 0.0, 0.0)))
-        _, p_hi = d2j._proj(p_shifted, ax)
-        c_lo, _ = d2j._proj(gbox[grp], ax)
-        dist = max(0.0, (p_hi + gap_m) - c_lo)
-        goff[grp] = (ax[0] * dist, ax[1] * dist, ax[2] * dist)
-
-    # Port (+Y) and Starboard (-Y) banks
-    place_after("piston_l", "crankshaft", (0.0, 1.0, 0.0), 0.040)
-    place_after("piston_r", "crankshaft", (0.0, -1.0, 0.0), 0.040)
-    place_after("case_l", "piston_l", (0.0, 1.0, 0.0), 0.055)
-    place_after("case_r", "piston_r", (0.0, -1.0, 0.0), 0.055)
-    place_after("cyl_l", "case_l", (0.0, 1.0, 0.0), 0.060)
-    place_after("cyl_r", "case_r", (0.0, -1.0, 0.0), 0.060)
-    place_after("intake_l", "cyl_l", (0.0, 1.0, 0.0), 0.050)
-    place_after("intake_r", "cyl_r", (0.0, -1.0, 0.0), 0.050)
-    place_after("drain_l", "intake_l", (0.0, 1.0, 0.0), 0.045)
-    place_after("drain_r", "intake_r", (0.0, -1.0, 0.0), 0.045)
-
-    # Top (+Z) spine: valvetrain -> flow divider -> injector fuel lines -> harness
-    place_after("valvetrain", "crankshaft", (0.0, 0.0, 1.0), 0.055)
-    place_after("flow_divider", "valvetrain", (0.0, 0.0, 1.0), 0.050)
-    place_after("fuel_lines", "flow_divider", (0.0, 0.0, 1.0), 0.050)
-    place_after("harness", "fuel_lines", (0.0, 0.0, 1.0), 0.055)
-
-    # Right-rear oil filler along its 35 deg axis
-    place_after("oil_filler", "case_r", FILLER_AXIS, 0.045)
-
-    # Forward (+X): starter ring -> Delco generator & MZ-6222 starter
-    place_after("starter_ring", "crankshaft", (1.0, 0.0, 0.0), 0.050)
-    place_after("generator", "starter_ring", (1.0, 0.0, 0.0), 0.055)
-    place_after("starter", "starter_ring", (1.0, 0.0, 0.0), 0.055)
-
-    # Aft (-X): accessory gasket -> accessory housing -> magnetos, fuel pump, governor, vacuum
-    place_after("acc_gasket", "case_l", (-1.0, 0.0, 0.0), 0.045)
-    place_after("acc_housing", "acc_gasket", (-1.0, 0.0, 0.0), 0.050)
-    place_after("mags", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-    place_after("fuel_pump", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-    place_after("governor", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-    place_after("vacuum", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-
-    # Bottom (-Z): sump gasket -> 74513 sump -> RSA-5AD1 fuel servo
-    place_after("sump_gasket", "case_l", (0.0, 0.0, -1.0), 0.045)
-    place_after("sump", "sump_gasket", (0.0, 0.0, -1.0), 0.050)
-    place_after("fuel_servo", "sump", (0.0, 0.0, -1.0), 0.050)
-
-    out: dict[str, tuple[float, float, float]] = {}
-    for grp, names in groups.items():
-        d = goff.get(grp, (0.0, 0.0, 0.0))
-        for n in names:
-            out[n] = d
-    return out
 
 
 def bake_animations(
@@ -256,9 +106,6 @@ def bake_animations(
         if any(v == 0 for v in chain_counts.values()):
             raise ValueError(f"valve-train parts missing from the GLB: {chain_counts}")
 
-    # Compute Option A explode offsets before recentering/flattening.
-    offsets = compute_option_a_offsets(doc)
-
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):
         if "mesh" not in node:
@@ -267,13 +114,14 @@ def bake_animations(
         cid = _canonical_part_id(raw)
         mesh_entries.append((old_idx, len(mesh_entries), raw, cid))
 
-    if teardown_layers is not None:
-        teardown_layers.update(normalize_solver_layers(
-            {cid: EXPLODE_TIER[classify_explode_group(raw)] for _, _, raw, cid in mesh_entries}
-        ))
     part_names = [cid for _, _, _, cid in mesh_entries]
     if len(set(part_names)) != len(part_names):
         raise ValueError("Duplicate canonical part IDs detected during normalization")
+    plan = d2j.explode_plan(MODEL_ID, doc, mesh_entries)
+    if teardown_layers is not None:
+        teardown_layers.update(normalize_solver_layers(plan.layer))
+    if study is not None:
+        study["exploded"] = contract_motions(plan)
 
     # --- Clip 1: operating-cycle (720 deg 4-stroke cycle, 97 keyframes @ 7.5 deg) ---
     n_steps = 96
@@ -397,33 +245,9 @@ def bake_animations(
                 op_tracks.append((new_idx, "translation", op_times, trans))
                 break
 
-    # --- Clip 2: exploded (Option A, 5 tiers, 6.0 s) ---
-    n_tiers = 5
-    exp_tracks: list[tuple[int, str, list[float], list[float]]] = []
-    for old_idx, new_idx, raw_name, _cid in mesh_entries:
-        node = nodes[old_idx]
-        dx, dy, dz = offsets[raw_name]
-        if abs(dx) + abs(dy) + abs(dz) < 1e-6:
-            continue
-        grp = classify_explode_group(raw_name)
-        tier = EXPLODE_TIER[grp]
-        t_start = EXP_DURATION * (tier - 1) / n_tiers
-        t_end = EXP_DURATION * tier / n_tiers
-        t0 = tuple(node.get("translation", [0.0, 0.0, 0.0]))
-
-        times: list[float] = [0.0]
-        vals: list[float] = list(_to_gltf_t(t0))
-        if t_start > 1e-6:
-            times.append(t_start)
-            vals.extend(_to_gltf_t(t0))
-        for s in range(1, 9):
-            u = d2j._smoothstep(s / 8.0)
-            times.append(t_start + (t_end - t_start) * (s / 8.0))
-            vals.extend(_to_gltf_t((t0[0] + dx * u, t0[1] + dy * u, t0[2] + dz * u)))
-        if t_end < EXP_DURATION - 1e-6:
-            times.append(EXP_DURATION)
-            vals.extend(_to_gltf_t((t0[0] + dx, t0[1] + dy, t0[2] + dz)))
-        exp_tracks.append((new_idx, "translation", times, vals))
+    # --- Clip 2: exploded (roles, template and measured boxes: core/explode_layout.py) ---
+    exp_tracks = exploded_channels(plan, [(new_idx, cid, tuple(nodes[old_idx].get("translation", (0.0, 0.0, 0.0))))
+                                          for old_idx, new_idx, _, cid in mesh_entries], _to_gltf_t)
 
     # --- Flatten scene into direct world-space mesh nodes ---
     flat_nodes: list[dict] = []
@@ -498,7 +322,7 @@ def build_contract(
     decoded_glb: Path,
     *,
     teardown_layers: dict[str, int] | None = None,
-    study: dict | None = None,
+    study: dict,
 ) -> dict:
     """Build a 4212.animated-study/v1 contract enriched with canonical system taxonomy."""
     group_labels = {
@@ -554,7 +378,7 @@ def build_contract(
             f"and 5/8\"-24 ignition harness B-nuts). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
             f"8 cam-driven valve trains (1-3-2-4 firing order), rear timing gears ({I_B1A.CRANK_GEAR_TEETH}T crank, "
             f"two {I_B1A.IDLER_GEAR_TEETH}T idlers, {I_B1A.CAM_GEAR_TEETH}T cam), starter ring gear and Delco 1101915 "
-            f"generator drive (1.91:1); exploded separation uses MEDIS Option A orthogonal stacking with reverse reassembly."
+            f"generator drive (1.91:1); the exploded clip takes the engine apart around the crankshaft, from the outside in, and reassembly plays it in reverse."
         ),
         "reference": "Lycoming PC-303, 60297-31, 60294-7-13, SSP-499C, SI-1121, SB-342E/H, FAA TCDS 1E12, Precision Airmotive 15-338E & Champion L-1318H.",
         "groups": groups,
@@ -579,36 +403,9 @@ def build_contract(
                     "allowAssembled": True,
                 },
             },
-            {
-                "id": "exploded",
-                "label": "Exploded overview",
-                "loop": False,
-                "stages": [
-                    {"progress": 0, "label": "Assembled", "note": "Every part seated in its verified assembled place."},
-                    {"progress": 20, "label": "Tier 1 — Plumbing & external accessories", "note": "Ignition harness, injector lines, 2524232-2 flow divider, 77526 oil filler, intake/drain tubes, magnetos, fuel pump, governor, vacuum pump, Delco generator, MZ-6222 starter & RSA-5AD1 servo clear first."},
-                    {"progress": 40, "label": "Tier 2 — Sump, accessory housing & ring gear", "note": "74513 oil sump, 76112 accessory housing, oil filter/bypass & starter ring gear separate."},
-                    {"progress": 60, "label": "Tier 3 — Cylinders & primary gaskets", "note": "4 finned cylinders, 8 REM38E spark plugs, LW-13353 sump gasket & 73818 accessory gasket withdraw cleanly."},
-                    {"progress": 80, "label": "Tier 4 — Crankcase halves & valvetrain", "note": "Type 2 (18°) dynafocal crankcase halves split symmetrically; camshaft & tappets lift."},
-                    {"progress": 100, "label": "Fully apart", "note": f"Tier 5: pistons & rods off crankshaft; all {len(part_names)} parts separated with uniform parent-child clearance around the stationary crankshaft."},
-                ],
-            },
-            {
-                "id": "reassembly",
-                "clip": "exploded",
-                "reverse": True,
-                "label": "Reassembly overview",
-                "loop": False,
-                "stages": [
-                    {"progress": 0, "label": "Fully apart", "note": "Single-clip reverse playback of the Option A exploded view."},
-                    {"progress": 20, "label": "Pistons & rods onto crankpins", "note": "Connecting rods and pistons seat onto the crankshaft."},
-                    {"progress": 40, "label": "Crankcase & valvetrain closed", "note": "Type 2 crankcase halves and camshaft close around the core."},
-                    {"progress": 60, "label": "Cylinders & gaskets seated", "note": "4 cylinders, LW-13353 sump gasket & 73818 accessory gasket install."},
-                    {"progress": 80, "label": "Sump & accessory housing bolted", "note": "74513 sump, 76112 housing & starter ring gear bolt up."},
-                    {"progress": 100, "label": "Assembled", "note": "Every part returned to its verified assembled place."},
-                ],
-            },
-        ] + (study or {}).get("motions", []),
-        "systems": (study or {}).get("systems", []),
+            *study["exploded"],
+        ] + study.get("motions", []),
+        "systems": study.get("systems", []),
         "asset_sha256": d2j._sha256(decoded_glb),
     }, teardown_layers=teardown_layers)
 

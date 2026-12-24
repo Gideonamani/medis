@@ -352,15 +352,15 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertEqual(bake_animations(source, enriched, teardown_layers=layers), expected_ids)
             self.assertEqual(baseline.read_bytes(), enriched.read_bytes())
         self.assertEqual(layers, {
-            "crankshaft_forging_75008": 6,
-            "cyl-1-piston": 4,
-            "Crankcase_Right_Half_72082": 3,
-            "Cylinder 1 · nitrided_barrel": 2,
+            "crankshaft_forging_75008": 4,
+            "cyl-1-piston": 1,
+            "Crankcase_Right_Half_72082": 2,
+            "Cylinder 1 · nitrided_barrel": 1,
             "D2J_induction_pipe_cyl_1": 0,
-            "ValveTrain__tappet_body_72877": 3,
-            "Cylinder 1 · pushrod_1": 2,
-            "Cylinder 1 · rocker_1": 2,
-            "cyl-1-intake-valve": 2,
+            "ValveTrain__tappet_body_72877": 2,
+            "Cylinder 1 · pushrod_1": 1,
+            "Cylinder 1 · rocker_1": 1,
+            "cyl-1-intake-valve": 1,
         })
 
     @staticmethod
@@ -385,14 +385,16 @@ class TestWebSystemFlows(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
     def test_o320_bake_sorts_every_magneto_the_engines_place(self):
-        """A magneto part the web export cannot sort stops the whole bake (the D2G's 4251/4250, #412)."""
-        from scripts.bake_o320_web_release import classify_explode_group, _semantic_material_name
+        """Every Slick model the engines place gets the magneto role, material and ignition group (#412)."""
+        from core.legacy_part_roles import role_of
+        from scripts.bake_o320_web_release import _contract_group_for, _semantic_material_name
 
         for model in ("4371", "4370", "4251", "4250"):
             for part in ("main_frame", "distributor_housing", "pilot_adapter", "harness_plate"):
                 name = f"Slick_{model}_left_{part}"
                 with self.subTest(name=name):
-                    self.assertEqual(classify_explode_group(name), "mags")
+                    self.assertEqual(role_of(name, (0.0, 100.0, 0.0)).role, "magneto")
+                    self.assertEqual(_contract_group_for(name), "ignition")
         self.assertEqual(_semantic_material_name("Slick_4251_left_main_frame"),
                          _semantic_material_name("Slick_4371_left_main_frame"))
 
@@ -1238,11 +1240,11 @@ class TestWebSystemFlows(unittest.TestCase):
         # the animation but is the deepest metadata layer, after moving parts.
         layers = bake.teardown_layers
         self.assertEqual(set(layers), {part["id"] for part in bake.parts})
-        self.assertEqual(layers["Induction_runner_cyl_1"], 0)
-        self.assertEqual(layers["magneto_1_4373_distributor_housing"], 1)
-        self.assertEqual(layers["Crankcase_Left_Half_72081"], 4)
-        self.assertEqual(layers["crankshaft_forging_75008"], 6)
-        self.assertEqual(layers["72566_149_tooth_visual_ring"], max(layers.values()))
+        self.assertEqual(layers["Induction_runner_cyl_1"], 1)
+        self.assertEqual(layers["magneto_1_4373_distributor_housing"], 2)
+        self.assertEqual(layers["Crankcase_Left_Half_72081"], 5)
+        self.assertEqual(layers["crankshaft_forging_75008"], max(layers.values()))
+        self.assertEqual(layers["72566_149_tooth_visual_ring"], 0)  # the ring gear leaves first
 
         clip_ids = [m["id"] for m in bake.motions]
         expected_clips = (
