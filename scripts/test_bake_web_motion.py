@@ -384,6 +384,7 @@ class TestWebSystemFlows(unittest.TestCase):
         ]
 
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
+    @unittest.skipUnless(importlib.util.find_spec("build123d") is not None, "requires build123d")
     def test_o320_bake_sorts_every_magneto_the_engines_place(self):
         """Every Slick model the engines place gets the magneto role, material and ignition group (#412)."""
         from core.legacy_part_roles import role_of
