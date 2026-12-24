@@ -22,7 +22,8 @@ import { createAppHeader, createTabBar, type AppSection } from './ui/app-shell.t
 import { renderModelDetailView } from './ui/model-detail-view.ts';
 import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
 import { renderAboutView } from './ui/about-view.ts';
-import { renderArcadeView } from './ui/arcade-view.ts';
+import { findActivity } from './arcade/teardown-order.ts';
+import { renderArcadeView, renderTeardownList } from './ui/arcade-view.ts';
 import { ArcadePlay } from './ui/arcade-play.ts';
 import { QuizPlay } from './ui/quiz-play.ts';
 import { findBank } from './quiz/quiz-banks.ts';
@@ -49,7 +50,7 @@ type ParsedRoute =
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
   | { view: 'about' }
-  | { view: 'arcade'; game?: import('./arcade/arcade-game.ts').ArcadeMode; quiz?: string }
+  | { view: 'arcade'; game?: import('./arcade/arcade-game.ts').ArcadeMode; activity?: string; quiz?: string }
   | { view: 'model'; modelId: string }
   | { view: 'viewer'; modelId: string; params: URLSearchParams }
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
@@ -76,9 +77,11 @@ function parseHashRoute(): ParsedRoute {
     return {
       view: 'arcade',
       game: segments[1] === 'find' || segments[1] === 'job' || segments[1] === 'internals' ||
-        segments[1] === 'missing-snap' || segments[1] === 'missing-recall'
+        segments[1] === 'missing-snap' || segments[1] === 'missing-recall' || segments[1] === 'teardown' ||
+        segments[1] === 'quick'
         ? segments[1]
         : undefined,
+      activity: segments[2] ? decodeURIComponent(segments[2]) : undefined,
     };
   }
   if (segments[0] === 'model' && segments[1]) {
@@ -198,14 +201,15 @@ function renderRoute(): void {
   window.scrollTo(0, 0);
   const mainHost = document.createElement('div');
 
-  if (route.view === 'arcade' && route.game) {
+  if (route.view === 'arcade' && route.game && (route.game !== 'teardown' || findActivity(route.activity))) {
     appRoot.appendChild(mainHost);
     activeArcade = new ArcadePlay({
       host: mainHost,
       registry,
       mode: route.game,
+      activity: route.activity,
       header: wideHeader('arcade'),
-      onExit: () => navigateTo('#/arcade'),
+      onExit: () => navigateTo(route.activity ? '#/arcade/teardown' : '#/arcade'),
     });
     void activeArcade.mount();
     return;
@@ -234,6 +238,12 @@ function renderRoute(): void {
     appRoot.append(wideHeader(null), mainHost);
     if (route.view === 'pipeline') renderPipelineView(mainHost, pipeline, registry.repository);
     else renderAboutView(mainHost, registry);
+    return;
+  }
+  if (route.view === 'arcade' && route.game === 'teardown') {
+    mainHost.className = 'sub-page';
+    appRoot.append(wideHeader('arcade'), mainHost);
+    renderTeardownList(mainHost);
     return;
   }
   if (route.view === 'manuals' && route.engineId && hasIpcForEngine(route.engineId)) {

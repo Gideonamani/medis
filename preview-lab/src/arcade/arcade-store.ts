@@ -4,6 +4,7 @@ import { EMPTY_STATS, type ArcadeStats } from './arcade-game.ts';
 const STATS_KEY = 'medis.arcade';
 const TIMED_KEY = 'medis.arcade-timed';
 const MISSING_KEY = 'medis.arcade-missing';
+const QUICK_KEY = 'medis.arcade-quick';
 
 /** How Missing Parts looks and responds. The first value of each is the default. */
 export const MISSING_CHOICES = {
@@ -36,6 +37,32 @@ export function setMissingOptions(options: MissingOptions): void {
   }
 }
 
+/** The choices of time for a Quick Fire clue; 0 is no timer. The first is the default. */
+export const QUICK_SECONDS: readonly number[] = [15, 25, 0];
+
+let quick: number | null = null;
+
+export function quickSeconds(): number {
+  if (quick !== null) return quick;
+  try {
+    const saved = localStorage.getItem(QUICK_KEY);
+    if (saved !== null && QUICK_SECONDS.includes(Number(saved))) return Number(saved);
+  } catch {
+    // As below.
+  }
+  return QUICK_SECONDS[0];
+}
+
+export function setQuickSeconds(seconds: number): void {
+  quick = null;
+  try {
+    localStorage.setItem(QUICK_KEY, String(seconds));
+  } catch {
+    // Without storage the choice lasts until the page closes.
+    quick = seconds;
+  }
+}
+
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
@@ -58,7 +85,8 @@ export function loadStats(): ArcadeStats {
     }
     if (saved?.best && typeof saved.best === 'object' && !Array.isArray(saved.best)) {
       for (const [key, score] of Object.entries(saved.best)) {
-        if (isCount(score)) stats.best[key] = score;
+        // Teardown order takes points away, so its best can be below zero.
+        if (isCount(score) || (key.startsWith('teardown:') && Number.isSafeInteger(score))) stats.best[key] = score as number;
       }
     }
   } catch {

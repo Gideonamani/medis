@@ -1,0 +1,37 @@
+{
+  "slick-4251-magneto": {
+    "title": "Slick 4251 magneto",
+    "short": "Magneto",
+    "summary": "The O-320-D2G's left magneto, with its impulse coupling",
+    "side": { "azimuthDeg": 30, "elevationDeg": 38 },
+    "exposure": 1.25,
+    "pieces": [
+      { "name": "Mounting clamps", "tile": "Mounting clamps ×2", "of": ["M-1723_clamp_1", "M-1723_clamp_2"] },
+      { "name": "Drive gear and cushions", "of": ["engine_drive_gear_stand_in"] },
+      { "name": "Cotter pin", "of": ["M2556_cotter_pin"] },
+      { "name": "Harness screws", "tile": "Harness screws ×3", "of": ["harness_screw_1"] },
+      { "name": "Ignition harness", "of": ["harness_plate", "ignition_lead_1"] },
+      { "name": "Castle nut", "of": ["M3019_castle_nut"] },
+      { "name": "P-lead nut and washer", "of": ["M-1053_p_lead_nut", "p_lead_washer"] },
+      { "name": "Housing screws", "tile": "Housing screws ×4", "of": ["housing_screw_1"] },
+      { "name": "Block screws", "tile": "Block screws ×2", "of": ["block_screw_1"] },
+      { "name": "Distributor housing and gasket", "tile": "Housing and gasket", "of": ["distributor_housing", "housing_gasket"] },
+      { "name": "Coupling shell and spring", "of": ["M3163_coupling_shell"] },
+      { "name": "Distributor block", "of": ["K3822_distributor_block"] },
+      { "name": "Timing hole plug", "of": ["timing_hole_plug"] },
+      { "name": "Condenser strap screw", "of": ["condenser_strap_screw"] },
+      { "name": "Coupling hub and pawls", "of": ["M3163_coupling_hub"] },
+      { "name": "High tension spring", "of": ["high_tension_spring"] },
+      { "name": "Woodruff key", "of": ["M2536_woodruff_key"] },
+      { "name": "Distributor gear", "of": ["K3008_distributor_gear"] },
+      { "name": "Condenser", "of": ["K3984_condenser"] },
+      { "name": "Rear bearing plate", "of": ["rear_bearing_plate"] },
+      { "name": "Contact points", "of": ["breaker_arm", "breaker_pivot_post", "breaker_spring_post", "fixed_contact"] },
+      { "name": "Breaker plate screws", "tile": "Breaker plate screws ×2", "of": ["breaker_screw_1"] },
+      { "name": "Coil", "of": ["coil_core"] },
+      { "name": "Rotor", "of": ["rotor_shaft"] },
+      { "name": "Breaker plate", "of": ["breaker_base_plate"] },
+      { "name": "Oil seal", "of": ["M3062_oil_seal"] }
+    ]
+  }
+}

@@ -64,6 +64,27 @@ along it scrolls it, and pulling a part out of the tray picks it up.
 - A right drop buzzes once and a wrong one twice (`src/ui/haptics.ts`). The student can change this, the
   name size and the name shown while dragging, under Options.
 
+## Teardown order: drag between the model and the dock
+
+In Teardown order (`src/ui/teardown-play.ts`) a tap on a part picks it. Dragging the picked part moves
+it; a drag anywhere else turns the model. Letting go over the dock is a move. Letting go anywhere else
+puts the part back and costs nothing. When putting together, a part is pulled out of the dock as from
+the Missing Parts tray, and dropped on the model: the order is checked first, then the place, and only
+a wrong order costs points. **Take off** and **Fit it** on the card do the same without a drag.
+
+The part in hand is drawn over the whole game, dock included (`SceneManagerOptions.surface`), and
+shrinks to the size of a tile as it goes into the dock. A card about a move closes by itself after two
+seconds; a card that waits for the player stays. Both have an ✕.
+
+## Quick Fire: one tap answers
+
+Quick Fire (`src/ui/quick-play.ts`) is a race, so it has no mark and no Submit: one tap on a part answers,
+and there is no double tap to hide one. The parts inside are reached with **Explode**, which moves whole
+groups apart and keeps the side the player was looking from. A drag still turns the engine and never answers.
+A tap on nothing looks 12 px around itself (5 px with a mouse), since push rods and valves are thin. The
+answer is drawn in green over everything else, and the next clue comes by itself. The clock stops while a
+sheet is open or the page is hidden.
+
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 
 1. **Drag vs. Click/Tap Separation**

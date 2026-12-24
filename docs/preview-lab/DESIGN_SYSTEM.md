@@ -53,6 +53,8 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Segmented control | `.v-segmented`, `.v-playback-modes` (viewer.css) | The mode toggle in the player is the same look. |
 | Quiz choice | `.quiz-choice` (arcade.css) | Default, Correct, Wrong. |
 | Part tile, Result card | `.missing-part`, `.missing-card` (arcade.css) | Missing Parts. From the mock-up the owner approved on 23 December 2026, not yet drawn in the design file. |
+| Dock, Dock tile, Teardown sheet | `.teardown-dock`, `.teardown-part`, `.teardown-sheet` (arcade.css) | Teardown order, with the Result card. From the mock-up the owner approved on 24 December 2026, not yet drawn in the design file. |
+| Clue bar, Missed list | `.quiz.is-quick .quiz-top`, `.quick-missed` (arcade.css) | Quick Fire, with the Result card and the Segmented control. From the mock-up the owner approved on 24 December 2026, not yet drawn in the design file. |
 | Motion player (Sheet, Card, One row, One row floating, Stage bar) | `.v-player` and `.v-player-*`, `.v-segments` (viewer.css) | Matches the design. Done and current stages are progress, so they use `--accent-fill`. |
 | Present dock, Dock button, Share card | `.v-present`, `.v-dock-button`, `.v-qr` (viewer.css) | Matches the design. Upright phones show icons alone, others icon and name, computers add the keys. On is the selected look. Present takes the browser's full screen where it allows one (an iPhone does not, so it fills the page there); Esc or leaving full screen ends it. |
 
