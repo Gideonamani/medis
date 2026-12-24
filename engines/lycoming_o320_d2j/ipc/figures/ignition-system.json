@@ -154,8 +154,8 @@
     "SparkPlug__REM38E_cyl_4_lower_terminal",
     "SparkPlug__REM38E_cyl_4_upper_shell",
     "SparkPlug__REM38E_cyl_4_upper_terminal",
-    "Hw_mags__61665_impulse_gear_1",
-    "Hw_mags__61665_impulse_gear_2"
+    "Hw_magneto-gear__61665_impulse_gear_1",
+    "Hw_magneto-gear__61665_impulse_gear_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting",
@@ -692,12 +692,12 @@
       0.05,
       0
     ],
-    "Hw_mags__61665_impulse_gear_1": [
+    "Hw_magneto-gear__61665_impulse_gear_1": [
       -0.08,
       0.0,
       0.0
     ],
-    "Hw_mags__61665_impulse_gear_2": [
+    "Hw_magneto-gear__61665_impulse_gear_2": [
       -0.08,
       0.0,
       0.0
@@ -914,8 +914,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_mags__61665_impulse_gear_1",
-        "Hw_mags__61665_impulse_gear_2",
+        "Hw_magneto-gear__61665_impulse_gear_1",
+        "Hw_magneto-gear__61665_impulse_gear_2",
         "Slick_4371_left_pilot_adapter",
         "Slick_4371_right_pilot_adapter"
       ],

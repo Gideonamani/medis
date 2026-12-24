@@ -69,15 +69,15 @@
     "Cylinder 1 · rocker_support_bushing_3_66610",
     "Cylinder 1 · rocker_support_bushing_4_66610",
     "Cylinder 1 · exhaust_port_gasket",
-    "Hw_cyl_r__STD-1353_cyl1_insert_1",
-    "Hw_cyl_r__25C-8_cyl1_stud_1",
-    "Hw_cyl_r__1102_cyl1_plug_1",
-    "Hw_cyl_r__STD-35_cyl1_washer_1",
-    "Hw_cyl_r__STD-35_cyl1_washer_2",
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_1",
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_2",
-    "Hw_cyl_r__STD-1410_cyl1_nut_1",
-    "Hw_cyl_r__STD-1410_cyl1_nut_2"
+    "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1",
+    "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1",
+    "Hw_cylinder-plug__1102_cyl1_plug_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -164,47 +164,47 @@
       -0.11,
       0
     ],
-    "Hw_cyl_r__STD-1353_cyl1_insert_1": [
+    "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_cyl_r__25C-8_cyl1_stud_1": [
+    "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_cyl_r__1102_cyl1_plug_1": [
+    "Hw_cylinder-plug__1102_cyl1_plug_1": [
       0.07,
       0.0,
       0.0
     ],
-    "Hw_cyl_r__STD-35_cyl1_washer_1": [
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_cyl_r__STD-35_cyl1_washer_2": [
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_1": [
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_2": [
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_cyl_r__STD-1410_cyl1_nut_1": [
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_cyl_r__STD-1410_cyl1_nut_2": [
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2": [
       0.0,
       -0.085,
       0.0
@@ -318,7 +318,7 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-1353_cyl1_insert_1"
+        "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -350,7 +350,7 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__25C-8_cyl1_stud_1"
+        "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -399,7 +399,7 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__1102_cyl1_plug_1"
+        "Hw_cylinder-plug__1102_cyl1_plug_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -430,8 +430,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-35_cyl1_washer_1",
-        "Hw_cyl_r__STD-35_cyl1_washer_2"
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -447,8 +447,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-475_cyl1_lockwasher_1",
-        "Hw_cyl_r__STD-475_cyl1_lockwasher_2"
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -464,8 +464,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-1410_cyl1_nut_1",
-        "Hw_cyl_r__STD-1410_cyl1_nut_2"
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
       ],
       "modeled": true,
       "status": "modeled",

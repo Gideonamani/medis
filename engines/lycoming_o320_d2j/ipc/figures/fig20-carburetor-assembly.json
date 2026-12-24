@@ -61,18 +61,18 @@
     "10-5217_bowl_drain_plug",
     "10-5217_throttle_control_lever",
     "10-5217_mixture_control_lever",
-    "Hw_carburetor__STD-35_washer_1",
-    "Hw_carburetor__STD-35_washer_2",
-    "Hw_carburetor__STD-35_washer_3",
-    "Hw_carburetor__STD-35_washer_4",
-    "Hw_carburetor__STD-475_lockwasher_1",
-    "Hw_carburetor__STD-475_lockwasher_2",
-    "Hw_carburetor__STD-475_lockwasher_3",
-    "Hw_carburetor__STD-475_lockwasher_4",
-    "Hw_carburetor__STD-1410_nut_1",
-    "Hw_carburetor__STD-1410_nut_2",
-    "Hw_carburetor__STD-1410_nut_3",
-    "Hw_carburetor__STD-1410_nut_4"
+    "Hw_carburetor-washer__STD-35_washer_1",
+    "Hw_carburetor-washer__STD-35_washer_2",
+    "Hw_carburetor-washer__STD-35_washer_3",
+    "Hw_carburetor-washer__STD-35_washer_4",
+    "Hw_carburetor-lock__STD-475_lockwasher_1",
+    "Hw_carburetor-lock__STD-475_lockwasher_2",
+    "Hw_carburetor-lock__STD-475_lockwasher_3",
+    "Hw_carburetor-lock__STD-475_lockwasher_4",
+    "Hw_carburetor-nut__STD-1410_nut_1",
+    "Hw_carburetor-nut__STD-1410_nut_2",
+    "Hw_carburetor-nut__STD-1410_nut_3",
+    "Hw_carburetor-nut__STD-1410_nut_4"
   ],
   "contextParts": [
     "LW-10828_Oil_sump_casting",
@@ -122,62 +122,62 @@
       -0.02,
       0
     ],
-    "Hw_carburetor__STD-35_washer_1": [
+    "Hw_carburetor-washer__STD-35_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_carburetor__STD-35_washer_2": [
+    "Hw_carburetor-washer__STD-35_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_carburetor__STD-35_washer_3": [
+    "Hw_carburetor-washer__STD-35_washer_3": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_carburetor__STD-35_washer_4": [
+    "Hw_carburetor-washer__STD-35_washer_4": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_carburetor__STD-475_lockwasher_1": [
+    "Hw_carburetor-lock__STD-475_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_carburetor__STD-475_lockwasher_2": [
+    "Hw_carburetor-lock__STD-475_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_carburetor__STD-475_lockwasher_3": [
+    "Hw_carburetor-lock__STD-475_lockwasher_3": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_carburetor__STD-475_lockwasher_4": [
+    "Hw_carburetor-lock__STD-475_lockwasher_4": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_carburetor__STD-1410_nut_1": [
+    "Hw_carburetor-nut__STD-1410_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_carburetor__STD-1410_nut_2": [
+    "Hw_carburetor-nut__STD-1410_nut_2": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_carburetor__STD-1410_nut_3": [
+    "Hw_carburetor-nut__STD-1410_nut_3": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_carburetor__STD-1410_nut_4": [
+    "Hw_carburetor-nut__STD-1410_nut_4": [
       0.0,
       -0.085,
       0.0
@@ -232,10 +232,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_carburetor__STD-35_washer_1",
-        "Hw_carburetor__STD-35_washer_2",
-        "Hw_carburetor__STD-35_washer_3",
-        "Hw_carburetor__STD-35_washer_4"
+        "Hw_carburetor-washer__STD-35_washer_1",
+        "Hw_carburetor-washer__STD-35_washer_2",
+        "Hw_carburetor-washer__STD-35_washer_3",
+        "Hw_carburetor-washer__STD-35_washer_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -251,10 +251,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_carburetor__STD-475_lockwasher_1",
-        "Hw_carburetor__STD-475_lockwasher_2",
-        "Hw_carburetor__STD-475_lockwasher_3",
-        "Hw_carburetor__STD-475_lockwasher_4"
+        "Hw_carburetor-lock__STD-475_lockwasher_1",
+        "Hw_carburetor-lock__STD-475_lockwasher_2",
+        "Hw_carburetor-lock__STD-475_lockwasher_3",
+        "Hw_carburetor-lock__STD-475_lockwasher_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -270,10 +270,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_carburetor__STD-1410_nut_1",
-        "Hw_carburetor__STD-1410_nut_2",
-        "Hw_carburetor__STD-1410_nut_3",
-        "Hw_carburetor__STD-1410_nut_4"
+        "Hw_carburetor-nut__STD-1410_nut_1",
+        "Hw_carburetor-nut__STD-1410_nut_2",
+        "Hw_carburetor-nut__STD-1410_nut_3",
+        "Hw_carburetor-nut__STD-1410_nut_4"
       ],
       "modeled": true,
       "status": "modeled",

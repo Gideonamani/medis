@@ -6,11 +6,12 @@ of every row (`documented`). An engine without a list gets nothing; it never tak
 is here: every position is `reconstructed` on the face of the modelled casting that the row's drawing shows, or
 `illustrative` where the drawing fixes no place. Positions measured on the modelled castings are the constants below.
 
-Every part is a separate solid named `Hw_<explode group>__<part number>_<description>_<n>`, so each parts-list row can
-be picked out in the IPC viewer. `build()` returns the parts and `relieve()` cuts the clearance each one needs out of
-the castings it passes through, and moves or trims the few existing parts a new washer or gasket sits under. The vacuum
-pump drive (Fig. 18 items 7-17 and the Fig. 15 pad studs of the D2J) is separate, `build_vacuum_drive()`: an aircraft
-installation that fits its own pump on the pad leaves it out.
+Every part is a separate solid named after its parts-list row (`core/hardware_names.py`), so the row can be picked out in
+the IPC viewer. How a part comes apart is not decided here or in its name (`core/hardware_teardown.py`). `build()` returns the
+parts and `relieve()` cuts the clearance each one needs out of the castings it passes through, and moves or trims the
+few existing parts a new washer or gasket sits under. The vacuum pump drive (Fig. 18 items 7-17 and the Fig. 15 pad
+studs of the D2J) is separate, `build_vacuum_drive()`: an aircraft installation that fits its own pump on the pad
+leaves it out.
 """
 
 from __future__ import annotations
@@ -67,10 +68,6 @@ class Kit(BaseKit):
         self.magnetos = getattr(self.I, "MAGNETOS", ("4371", "4371"))
 
 
-def _side(y: float) -> str:
-    return "case_l" if y > 0 else "case_r"
-
-
 CASE_L = "Crankcase__Crankcase_Left_Half_72081"
 CASE_R = "Crankcase__Crankcase_Right_Half_72082"
 CASES = (CASE_L, CASE_R)
@@ -85,56 +82,53 @@ def _split_bolt(k: Kit, x: float, z: float, seat: float, *, bolt: str, head_wash
     """A 1/4 bolt through the split: head on the right half (-Y), washer, lockwasher and nut on the left."""
     y_head = seat
     if head_washer:
-        y_head += k.stack("case_r", (x, -seat, z), (0, -1, 0), [("washer", "case.washer")], (CASE_R,))
+        y_head += k.stack((x, -seat, z), (0, -1, 0), [("washer", "case.washer")], (CASE_R,))
     layers = [("washer", "case.washer"), ("lock", "case.lock"), ("nut", "case.nut")]
-    k.stack("case_l", (x, seat, z), (0, 1, 0), layers, (CASE_L,))
-    k.bolt("case_r", bolt, (x, -y_head, z), (0, -1, 0), CASES)
+    k.stack((x, seat, z), (0, 1, 0), layers, (CASE_L,))
+    k.bolt(bolt, (x, -y_head, z), (0, -1, 0), CASES)
 
 
 def _crankcase_attaching_parts(k: Kit) -> None:
     # Family hardware that the standalone crankcase leaves out, renamed to its parts-list number.
     family = {p.label: p for p in build_crankcase_hardware(k.variant)}
 
-    def take(label: str, group: str, slot: str, what: str, hosts=CASES, *, void_solid: bool = True):
+    def take(label: str, slot: str, what: str, hosts=CASES, *, void_solid: bool = True):
         part = family[label]
-        solid = k.add(group, slot, what, part, "#%02x%02x%02x" % tuple(int(c * 255) for c in tuple(part.color)[:3]))
+        solid = k.add(slot, what, part, "#%02x%02x%02x" % tuple(int(c * 255) for c in tuple(part.color)[:3]))
         if void_solid:
             k.void(hosts, solid)
 
     for label in sorted(family):
         if label.startswith("Stud_Thru_"):
-            take(label, "case_l", "case.short_through_stud" if "_B3_" in label else "case.long_through_stud",
+            take(label, "case.short_through_stud" if "_B3_" in label else "case.long_through_stud",
                  "through_stud")
         elif label.startswith("Stud_Left_Cyl") or label.startswith("Stud_Right_Cyl"):
-            side = "cyl_l" if label.startswith("Stud_Left") else "cyl_r"
-            take(label, side.replace("cyl", "case"),
-                 "case.large_cylinder_stud" if label[-1] in "1234" else "case.small_cylinder_stud", "cylinder_stud")
+            take(label, "case.large_cylinder_stud" if label[-1] in "1234" else "case.small_cylinder_stud", "cylinder_stud")
         elif label.startswith("Starter_Stud"):
-            take(label, "case_l", "case.long_starter_stud" if label.endswith("FwdIn") else "case.starter_stud", "starter_stud")
+            take(label, "case.long_starter_stud" if label.endswith("FwdIn") else "case.starter_stud", "starter_stud")
         elif label.startswith("Dowel_Rear"):
-            take(label, _side(1 if "Left" in label else -1), "case.rear_dowel", "dowel",
+            take(label, "case.rear_dowel", "dowel",
                  (*CASES, HOUSING, "AccHousing__73818_Accessory_housing_gasket"))
         elif label.startswith("Dowel_FrontMain"):
-            take(label, "case_l", "case.bearing_dowel", "bearing_dowel", CASES)
+            take(label, "case.bearing_dowel", "bearing_dowel", CASES)
         elif label.startswith("Idler_Stud"):
-            take(label, "case_l", "case.idler_stud", "idler_stud")
+            take(label, "case.idler_stud", "idler_stud")
         elif label == "Plug_PropGov_Right_1102":
-            take(label, "case_r", "case.governor_plug", "plug")
+            take(label, "case.governor_plug", "plug")
         elif label.startswith("Plug_"):
-            take(label, _side(1 if "Left" in label else -1), "case.plug", "plug")
+            take(label, "case.plug", "plug")
         elif label.startswith("Bearing_"):
-            side = _side(1 if "Left" in label else -1)
             front = "_Front_" in label and k.has("case.front_main_bearing")
-            take(label, side, "case.front_main_bearing" if front else "case.main_bearing", "main_bearing")
+            take(label, "case.front_main_bearing" if front else "case.main_bearing", "main_bearing")
         elif label == "Front_Oil_Seal_LW13792":
-            take(label, "case_l", "case.front_seal", "front_oil_seal")
+            take(label, "case.front_seal", "front_oil_seal")
         elif label == "Lifting_Eye_Strap_60803":
-            take(label, "case_l", "case.lifting_strap", "lifting_strap")
+            take(label, "case.lifting_strap", "lifting_strap")
         elif label == "Stud_RearCam_38D17":
-            k.stud("case_l", "case.rear_cam_stud", 9.3, (-495.5, -11.5, 141.0), (0, 1, 0), CASES, drilled=True, shown=40.0)
+            k.stud("case.rear_cam_stud", 9.3, (-495.5, -11.5, 141.0), (0, 1, 0), CASES, drilled=True, shown=40.0)
 
     # Rear cam stud: thin washer, two plain washers and a slotted nut on its left end.
-    k.stack("case_l", (-495.5, 12.0, 141.0), (0, 1, 0),
+    k.stack((-495.5, 12.0, 141.0), (0, 1, 0),
             [("thin_washer", "case.rear_cam_thin_washer"), ("washer", "case.rear_cam_washer"), ("washer", "case.rear_cam_washer"),
              ("slotted_nut", "case.rear_cam_nut")], (CASE_L,))
 
@@ -149,42 +143,42 @@ def _crankcase_attaching_parts(k: Kit) -> None:
     tapped = [(x, z, 15.3, -1) for x, z in k.I.NOSE_SLOPE_BOLT_XZS] + [(x, z, 22.3, 1) for x, z in LEFT_HEADED_XZ]
     for x, z, seat, side in tapped:
         half = CASE_L if side > 0 else CASE_R
-        h = k.stack(_side(side), (x, side * seat, z), (0, side, 0),
+        h = k.stack((x, side * seat, z), (0, side, 0),
                     [("washer", "case.washer"), ("lock", "case.lock")], (half,))
-        k.bolt(_side(side), "case.tapped_bolt", (x, side * (seat + h), z), (0, side, 0), CASES)
+        k.bolt("case.tapped_bolt", (x, side * (seat + h), z), (0, side, 0), CASES)
     for x, z in k.I.NOSE_SLOPE_BOLT_XZS:
-        k.ring("case_l", "case.helicoil", "helicoil", (x, 1.0, z), (0, 1, 0), 8.0, 6.45, 9.5, STUD_STEEL, (CASE_L,))
+        k.ring("case.helicoil", "helicoil", (x, 1.0, z), (0, 1, 0), 8.0, 6.45, 9.5, STUD_STEEL, (CASE_L,))
     # Three drilled-end bolts with slotted nuts across the open sump bay.
     for x in k.I.SUMP_BAY_SPLIT_BOLT_XS:
         seat = 11.0 if x > -470 else 9.5
-        h = k.stack("case_r", (x, -seat, -130.0), (0, -1, 0),
+        h = k.stack((x, -seat, -130.0), (0, -1, 0),
                     [("washer", "case.drilled_bolt_washer"), ("washer", "case.drilled_bolt_washer")], (CASE_R,))
-        k.stack("case_l", (x, seat, -130.0), (0, 1, 0),
+        k.stack((x, seat, -130.0), (0, 1, 0),
                 [("washer", "case.drilled_bolt_washer"), ("slotted_nut", "case.slotted_nut")], (CASE_L,))
-        k.bolt("case_r", "case.drilled_bolt", (x, -(seat + h), -130.0), (0, -1, 0), CASES, drilled=True)
+        k.bolt("case.drilled_bolt", (x, -(seat + h), -130.0), (0, -1, 0), CASES, drilled=True)
 
     # Front mains: the AN6-34A bolt, then the 38-22 stud tapped into the left half. Hollow dowels locate both.
     (x1, z1), (x2, z2) = k.I.FRONT_MAIN_CLAMP_BOLT_XZS
-    head = k.stack("case_r", (x1, -42.5, z1), (0, -1, 0), [("washer", "case.front_main_washer")], (CASE_R,))
-    k.stack("case_l", (x1, 42.5, z1), (0, 1, 0),
+    head = k.stack((x1, -42.5, z1), (0, -1, 0), [("washer", "case.front_main_washer")], (CASE_R,))
+    k.stack((x1, 42.5, z1), (0, 1, 0),
             [("washer", "case.front_main_washer"), ("lock", "case.front_main_lock"), ("nut", "case.front_main_nut")], (CASE_L,))
-    k.bolt("case_r", "case.front_main_bolt", (x1, -(42.5 + head), z1), (0, -1, 0), CASES)
-    h = k.stack("case_r", (x2, -FRONT_STUD_SEAT_Y, z2), (0, -1, 0),
+    k.bolt("case.front_main_bolt", (x1, -(42.5 + head), z1), (0, -1, 0), CASES)
+    h = k.stack((x2, -FRONT_STUD_SEAT_Y, z2), (0, -1, 0),
                 [("washer", "case.front_main_washer"), ("lock", "case.front_main_lock"), ("nut", "case.front_main_nut")], (CASE_R,))
-    k.stud("case_r", "case.front_main_stud", 9.3, (x2, -(FRONT_STUD_SEAT_Y + h + 0.6), z2), (0, 1, 0), CASES)
+    k.stud("case.front_main_stud", 9.3, (x2, -(FRONT_STUD_SEAT_Y + h + 0.6), z2), (0, 1, 0), CASES)
     for x, z in k.I.FRONT_MAIN_CLAMP_BOLT_XZS:
-        k.ring(_side(1), "case.hollow_dowel", "hollow_dowel", (x, -8.73, z), (0, 1, 0), 12.7, 9.9, 17.46, STUD_STEEL, CASES)
+        k.ring("case.hollow_dowel", "hollow_dowel", (x, -8.73, z), (0, 1, 0), 12.7, 9.9, 17.46, STUD_STEEL, CASES)
 
     # Oil seals in the parting face round the centre through studs, and rings round two belly bolts.
     for z in (k.I.THRU_STUD_Z, -k.I.THRU_STUD_Z):
-        k.ring("case_l", "case.stud_seal", "oil_seal_ring", (k.I.THRU_STUD_BULKHEAD_XS[1], -1.2, z), (0, 1, 0),
+        k.ring("case.stud_seal", "oil_seal_ring", (k.I.THRU_STUD_BULKHEAD_XS[1], -1.2, z), (0, 1, 0),
                16.7, 12.5, 2.4, RUBBER, CASES)
     for x, z in k.I.CLOSED_BELLY_BOLT_XZS[1:]:
-        k.ring("case_l", "case.bolt_seal", "oil_seal_ring", (x, -1.4, z), (0, 1, 0), 11.9, 6.6, 2.8, RUBBER, CASES)
+        k.ring("case.bolt_seal", "oil_seal_ring", (x, -1.4, z), (0, 1, 0), 11.9, 6.6, 2.8, RUBBER, CASES)
 
     # 1/16-27 NPT gallery plugs on the front face.
     for x, y, z in FRONT_PLUG_SPOTS:
-        k.plug(_side(y), "case.front_plug", 7.9, (x, y, z), (1, 0, 0), CASES, length=7.0)
+        k.plug("case.front_plug", 7.9, (x, y, z), (1, 0, 0), CASES, length=7.0)
 
 
 # --- Fig. 3: oil pressure relief valve ---------------------------------------------------------------------------
@@ -197,18 +191,18 @@ def _relief_valve(k: Kit) -> None:
     out = (0, -1, 0)
     ball_d = 11 / 16 * INCH
     k.bore((CASE_R,), face, out, 19.0, -34.0, 34.1)
-    k.add("case_r", "relief.ball", "relief_ball", bd.Pos(x, RELIEF_FACE_Y + 23.0, z) * bd.Solid.make_sphere(ball_d / 2),
+    k.add("relief.ball", "relief_ball", bd.Pos(x, RELIEF_FACE_Y + 23.0, z) * bd.Solid.make_sphere(ball_d / 2),
           STUD_STEEL)
     pitch, length = 4.4, 19.0
     helix = bd.Helix(pitch, length, 6.6)
     wire = bd.Plane(helix @ 0, z_dir=helix % 0) * bd.Circle(1.1)
     spring = bd.sweep(wire, path=helix, is_frenet=True)
     low = RELIEF_FACE_Y + 23.0 - ball_d / 2 - 0.2
-    k.add("case_r", "relief.spring", "relief_spring", place(spring, (x, low - length - 1.3, z), (0, 1, 0)), STUD_STEEL)
-    k.ring("case_r", "relief.gasket", "annular_gasket", face, out, 36.0, 31.75, 0.8, GASKET_TAN, (CASE_R,))
+    k.add("relief.spring", "relief_spring", place(spring, (x, low - length - 1.3, z), (0, 1, 0)), STUD_STEEL)
+    k.ring("relief.gasket", "annular_gasket", face, out, 36.0, 31.75, 0.8, GASKET_TAN, (CASE_R,))
     cap = hex_solid(31.0, 0.8, 9.0) + cyl(18.6, -2.4, 3.2)
     cap -= cyl(14.6, -3.0, 6.0)
-    body = k.add("case_r", "relief.valve", "relief_valve_body", place(cap, face, out), BLACK_STEEL)
+    body = k.add("relief.valve", "relief_valve_body", place(cap, face, out), BLACK_STEEL)
     k.void((CASE_R,), body)
 
 
@@ -220,14 +214,14 @@ def _tach_drive(k: Kit) -> None:
     pin_d = 3 / 16 * INCH
     shaft = "Valvetrain__tachometer_drive_shaft_76121"
     start = (-550.0, 0.0, z)
-    k.stud("acc_housing", "tach.pin", pin_d, start, (1, 0, 0),
+    k.stud("tach.pin", pin_d, start, (1, 0, 0),
            (shaft, "Valvetrain__camshaft_gear_LW18840_26T", "Valvetrain__camshaft_LW18840"), color=CAD_STEEL)
-    k.ring("acc_housing", "tach.spacer", "centering_spacer", (-531.0, 0.0, z), (1, 0, 0), 12.9, pin_d + 0.2, 6.0,
+    k.ring("tach.spacer", "centering_spacer", (-531.0, 0.0, z), (1, 0, 0), 12.9, pin_d + 0.2, 6.0,
            BRONZE, (HOUSING,))
-    k.ring("acc_housing", "tach.seal", "tach_oil_seal", (back - 13.0, 0.0, z), (1, 0, 0), 20.0, pin_d + 0.1, 5.0,
+    k.ring("tach.seal", "tach_oil_seal", (back - 13.0, 0.0, z), (1, 0, 0), 20.0, pin_d + 0.1, 5.0,
            RUBBER, (HOUSING,))
     ring = ring_solid(22.0, 17.6, 1.2) - bd.Pos(10.0, 0, 0.6) * bd.Box(6.0, 3.0, 3.0)
-    k.add("acc_housing", "tach.retaining_ring", "retaining_ring", place(ring, (back - 14.6, 0.0, z), (1, 0, 0)), BLACK_STEEL)
+    k.add("tach.retaining_ring", "retaining_ring", place(ring, (back - 14.6, 0.0, z), (1, 0, 0)), BLACK_STEEL)
     if k.has("tach.retaining_ring"):
         k.bore((HOUSING,), (back - 14.6, 0.0, z), (1, 0, 0), 22.1, -0.1, 1.5)
 
@@ -240,7 +234,7 @@ def _sump_attaching_parts(k: Kit) -> None:
 
     def under(x, y, z_face, *extra):
         layers = [("washer", "sump.washer"), ("lock", "sump.lock"), *extra]
-        return k.stack("sump", (x, y, z_face), down, layers, (SUMP,), spot=12.0)
+        return k.stack((x, y, z_face), down, layers, (SUMP,), spot=12.0)
 
     for x, ay in k.I.SUMP_CASE_BOLT_XY:
         through = ay > 150.0
@@ -250,21 +244,21 @@ def _sump_attaching_parts(k: Kit) -> None:
             if through and k.has("sump.bolt"):
                 k.bore((SUMP,), (x, y, z_head), down, 14.0, 0.0, 14.0)
                 k.bore((case,), (x, y, CASE_NUT_Z), (0, 0, 1), 14.5, 0.0, 14.0)
-                k.tag = "sump_"  # on top of the case flange, so they stay with the case when the sump drops
-                k.stack("case_l" if y > 0 else "case_r", (x, y, CASE_NUT_Z), (0, 0, 1),
+                k.place = "case"  # on top of the case flange
+                k.stack((x, y, CASE_NUT_Z), (0, 0, 1),
                         [("washer", "sump.washer"), ("nut", "sump.nut")], (case,))
-                k.tag = ""
+                k.place = ""
             h = under(x, y, z_head)
-            k.bolt("sump", "sump.bolt", (x, y, z_head - h), down, (case, *hosts))
+            k.bolt("sump.bolt", (x, y, z_head - h), down, (case, *hosts))
     for x, ay in k.I.ACCESSORY_SUMP_BOLT_XY:
         for y in (ay, -ay):
             if ay > 100.0:
                 h = under(x, y, SUMP_HEAD_Z)
-                k.bolt("sump", "sump.long_bolt", (x, y, SUMP_HEAD_Z - h), down, (HOUSING, *hosts))
+                k.bolt("sump.long_bolt", (x, y, SUMP_HEAD_Z - h), down, (HOUSING, *hosts))
             else:
                 under(x, y, SUMP_HEAD_Z, ("nut", "sump.nut"))
-                k.stud("sump", "sump.stud", 6.35, (x, y, -170.2), (0, 0, 1), (HOUSING, *hosts))
-    k.plug("sump", "sump.plug", 20.9, (-420.0, 162.8, -260.0), (0, 1, 0), (SUMP,), length=10.0)
+                k.stud("sump.stud", 6.35, (x, y, -170.2), (0, 0, 1), (HOUSING, *hosts))
+    k.plug("sump.plug", 20.9, (-420.0, 162.8, -260.0), (0, 1, 0), (SUMP,), length=10.0)
 
 
 # --- Fig. 11: drain hose fittings and intercylinder baffles --------------------------------------------------------
@@ -274,17 +268,16 @@ def _drains_and_baffles(k: Kit) -> None:
         face, a = bd.Vector(*face), bd.Vector(*axis).normalized()
         nipple = cyl(8.6, -0.6, 8.6) + cyl(12.0, -9.0, 8.4)
         nipple -= cyl(6.6, -10.0, 20.0)
-        drain = "drain_l" if face.Y > 0 else "drain_r"
-        k.tag = f"cyl{n}_"
-        k.add(drain, "drain.nipple", "hose_nipple", place(nipple, face, a), BRONZE)
+        k.place = f"cyl{n}"
+        k.add("drain.nipple", "hose_nipple", place(nipple, face, a), BRONZE)
         if k.has("drain.nipple"):
             k.bore((SUMP,), face, a, 12.8, -9.2, 9.3)
         for at in (3.0, 30.0):
             clamp = ring_solid(18.0, 15.65, 6.0) + bd.Pos(0, 9.6, 3.0) * bd.Box(8.0, 4.0, 6.0)
             clamp -= cyl(15.65, -1.0, 8.0)
-            band = k.add(drain, "drain.clamp", "hose_clamp", place(clamp, face + a * at, a), CAD_STEEL)
+            band = k.add("drain.clamp", "hose_clamp", place(clamp, face + a * at, a), CAD_STEEL)
             k.void((SUMP,), band)
-    k.tag = ""
+    k.place = ""
 
     for x, side, reach in ((-270.0, -1, 195.0), (-328.0, 1, 200.0)):
         ys = (side * 128.0, side * reach)
@@ -293,13 +286,12 @@ def _drains_and_baffles(k: Kit) -> None:
         lip = bd.Pos(x, ys[0], -76.0) * bd.Box(14.0, 1.2, 8.0)
         rod_y = side * 150.0
         sheet = sheet.fuse(lip) - bd.Pos(x, rod_y, -80.0) * bd.Cylinder(1.7, 30.0)
-        group = "cyl_l" if side > 0 else "cyl_r"
-        k.add(group, "baffle.sheet", "intercylinder_baffle", sheet, ALUMINUM)
+        k.add("baffle.sheet", "intercylinder_baffle", sheet, ALUMINUM)
         retainer = bd.Pos(x, rod_y, 100.0) * bd.Box(20.0, 14.0, 2.0) - bd.Pos(x, rod_y, 100.0) * bd.Cylinder(1.7, 6.0)
-        k.add(group, "baffle.retainer", "baffle_retainer", retainer, ALUMINUM)
+        k.add("baffle.retainer", "baffle_retainer", retainer, ALUMINUM)
         rod = bd.Pos(x, rod_y, 10.0) * bd.Cylinder(1.6, 185.0)
         hook = bd.Pos(x, rod_y, -82.3) * bd.Box(9.0, 3.2, 3.2)
-        k.add(group, "baffle.hook", "retainer_hook", rod.fuse(hook), STUD_STEEL)
+        k.add("baffle.hook", "retainer_hook", rod.fuse(hook), STUD_STEEL)
 
 
 # --- Figs. 8-10 and 12: cylinder hardware --------------------------------------------------------------------------
@@ -313,8 +305,7 @@ def _cylinder_hardware(k: Kit) -> None:
 
     for n, st in k.I.CYLINDERS.items():
         pose = CA.cylinder_mount_pose(st)
-        group = "cyl_l" if st.bank_sign > 0 else "cyl_r"
-        k.tag = f"cyl{n}_"
+        k.place = f"cyl{n}"
         stem = f"Cylinder_{n}__"
         head, barrel = stem + "cast_head_LW-12416", stem + "nitrided_barrel"
 
@@ -326,27 +317,27 @@ def _cylinder_hardware(k: Kit) -> None:
 
         # Exhaust stud washers and nuts (Fig. 8 items 14-16).
         for hole in exhaust_holes:
-            k.stack(group, world(tuple(hole)), vector((0, -1, 0)),
+            k.stack(world(tuple(hole)), vector((0, -1, 0)),
                     [("washer", "cylinder.exhaust_washer"), ("lock", "cylinder.exhaust_lock"), ("nut", "cylinder.exhaust_nut")])
         # Intake flange washers (Fig. 12 items 6, 7); the bolt heads sit on them.
         for bx, bz in bolts:
             seat = (bx, ic_pt.Y - 6.5, bz)
-            h = k.stack("intake_l" if st.bank_sign > 0 else "intake_r", world(seat), vector(tuple(ic_n)),
+            h = k.stack(world(seat), vector(tuple(ic_n)),
                         [("washer", "intake.washer"), ("lock", "intake.lock")], (f"D2J_induction_pipe_cyl_{n}",))
         for bi in (1, 2):
             k.moves[f"73346_intake_bolt_cyl_{n}_{bi}"] = bd.Vector(*vector(tuple(ic_n))) * h
         # 1/8 NPT plug beside the intake port (Fig. 8 item 12).
-        k.plug(group, "cylinder.plug", 10.2, world((-20.0, -60.4, 205.0)), vector((0, -1, 0)), (head,))
+        k.plug("cylinder.plug", 10.2, world((-20.0, -60.4, 205.0)), vector((0, -1, 0)), (head,))
         # Rocker cover screw insert (Fig. 8 item 7).
-        k.ring(group, "cylinder.cover_insert", "insert", world((-59.0, -29.0, 215.6)), vector((0, 0, -1)), 8.6, 6.4, 9.5,
+        k.ring("cylinder.cover_insert", "insert", world((-59.0, -29.0, 215.6)), vector((0, 0, -1)), 8.6, 6.4, 9.5,
                STUD_STEEL, (head, stem + "rocker_cover_gasket_75906"))
         # Shroud-tube lockplate, its spring, stud and nut (Fig. 8 item 9, Fig. 9 items 15-17).
         up = vector((0, 0, 1))
-        k.stud(group, "cylinder.lockplate_stud", 6.35, world((0.0, 37.0, 184.0)), up, (head,))
+        k.stud("cylinder.lockplate_stud", 6.35, world((0.0, 37.0, 184.0)), up, (head,))
         wave = ring_solid(13.0, 7.0, 2.0)
         for i in range(3):
             wave -= bd.Rot(0, 0, 120 * i) * (bd.Pos(5.5, 0, 2.0) * bd.Box(5.0, 3.0, 1.6))
-        k.add(group, "cylinder.shroud_spring", "shroud_spring", place(wave, world((0.0, 37.0, 191.0)), up), STUD_STEEL)
+        k.add("cylinder.shroud_spring", "shroud_spring", place(wave, world((0.0, 37.0, 191.0)), up), STUD_STEEL)
         plate = bd.Pos(0, 37.0, 194.0) * bd.Box(74.0, 14.0, 2.0)
         plate -= bd.Pos(0, 37.0, 194.0) * bd.Cylinder(3.3, 6.0)
         plate = plate.moved(pose)
@@ -354,27 +345,28 @@ def _cylinder_hardware(k: Kit) -> None:
                      stem + "pushrod_shroud_1_68987", stem + "pushrod_shroud_2_68987",
                      stem + "shroud_1_seal_2", stem + "shroud_2_seal_2"):
             k.trims.setdefault(tube, []).append(plate)
-        k.add(group, "cylinder.shroud_lockplate", "shroud_lockplate", plate, CAD_STEEL)
+        k.add("cylinder.shroud_lockplate", "shroud_lockplate", plate, CAD_STEEL)
         if k.has("cylinder.shroud_lockplate"):
             k.void((head,), plate)
-        k.stack(group, world((0.0, 37.0, 195.0)), up, [("nut", "cylinder.lockplate_nut")])
+        k.stack(world((0.0, 37.0, 195.0)), up, [("nut", "cylinder.lockplate_nut")])
         # Base nuts (Fig. 10 items 11, 12) on the deck studs, 1/2 on the large pattern and 3/8 on the small.
         for dx, dz, dia in pattern:
             large = dia > 11.0
             face = (st.x + dx, st.bank_sign * flange_u, dz)
-            k.stack(group, face, (0, st.bank_sign, 0),
+            k.stack(face, (0, st.bank_sign, 0),
                     [("nut", "cylinder.large_base_nut" if large else "cylinder.small_base_nut")],
                     (head, barrel, CASE_L if st.bank_sign > 0 else CASE_R), spot=12.0)
 
-    k.tag = ""
+    k.place = ""
     # Spacers and nuts on the two through-stud ends that carry no cylinder (Fig. 10 items 10, 12).
     for x, y, side in ((k.I.THRU_STUD_BULKHEAD_XS[0], 108.0, 1), (k.I.THRU_STUD_BULKHEAD_XS[2], -108.0, -1)):
-        group = "case_l" if side > 0 else "case_r"
         base = (x, y, k.I.THRU_STUD_Z)
         axis = (0, side, 0)
-        k.ring(group, "case.stud_spacer", "stud_spacer", base, axis, 7 / 8 * INCH, 33 / 64 * INCH, 3 / 8 * INCH, STUD_STEEL, CASES)
+        k.ring("case.stud_spacer", "stud_spacer", base, axis, 7 / 8 * INCH, 33 / 64 * INCH, 3 / 8 * INCH, STUD_STEEL, CASES)
         top = (x, y + side * 3 / 8 * INCH, k.I.THRU_STUD_Z)
-        k.stack(group, top, axis, [("nut", "cylinder.large_base_nut")], CASES)
+        k.place = "case"
+        k.stack(top, axis, [("nut", "cylinder.large_base_nut")], CASES)
+        k.place = ""
 
 
 # --- Figs. 1, 17, 19, 20, 22: accessory fasteners -------------------------------------------------------------------
@@ -386,14 +378,14 @@ def _alternator_hardware(k: Kit) -> None:
     for x in (x0, x1):
         plate -= bd.Pos(x, pad_y, fwd_z - 0.6) * bd.Cylinder(4.2, 4.0)
     tab = bd.Pos((x0 + x1) / 2, pad_y - 8.0, fwd_z - 3.0) * bd.Box(8.0, 1.2, 4.4)
-    lockplate = k.add("alternator", "alternator.lockplate", "lockplate", plate.fuse(tab), CAD_STEEL)
+    lockplate = k.add("alternator.lockplate", "lockplate", plate.fuse(tab), CAD_STEEL)
     k.void(("C172P_alternator_forward_bracket",), lockplate)
     for n in (1, 2) if k.has("alternator.lockplate") else ():
         k.moves[f"C172P_alternator_forward_pad_bolt_{n}"] = bd.Vector(0, 0, -1.2)
-    lock_t = k.stack("alternator", (k.I.ALT_PAD_BOLT_XS[1][0], pad_y, aft_z), (0, 0, -1), [("lock", "alternator.lock")])
+    lock_t = k.stack((k.I.ALT_PAD_BOLT_XS[1][0], pad_y, aft_z), (0, 0, -1), [("lock", "alternator.lock")])
     k.moves["C172P_alternator_aft_pad_bolt_1"] = bd.Vector(0, 0, -lock_t)
     bx, by, bz = k.I.ALT_ADJUSTING_BOSS
-    washer_t = k.stack("alternator", (bx, by - 7.0, bz), (0, -1, 0), [("washer", "alternator.washer")])
+    washer_t = k.stack((bx, by - 7.0, bz), (0, -1, 0), [("washer", "alternator.washer")])
     # The washer laps the reconstructed arm where it leaves the root eye; cutting the arm there would sever it.
     k.moves["C172P_alternator_adjusting_boss_bolt"] = bd.Vector(0, -washer_t, 0)
     # The support strut between the adjusting link's slot and the alternator ear, under the slot bolt's head.
@@ -412,7 +404,7 @@ def _alternator_strut(k: Kit) -> None:
     strut = bd.Pos(x + 1.0, y, z - 9.0) * bd.Box(2.0, 15.0, 33.0)
     for dz in (0.0, -18.0):
         strut -= bd.Pos(x + 1.0, y, z + dz) * (bd.Rot(0, 90, 0) * bd.Cylinder(4.2, 8.0))
-    k.add("alternator", "alternator.strut", "support_strut", strut, BLACK_STEEL)
+    k.add("alternator.strut", "support_strut", strut, BLACK_STEEL)
 
 
 def _pad_cover_hardware(k: Kit) -> None:
@@ -423,7 +415,7 @@ def _pad_cover_hardware(k: Kit) -> None:
         c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         return yz[0] + u * c - v * s, yz[1] + u * s + v * c
 
-    def cover_gasket(slot, group, yz, size, angle, holes, hole_d, x):
+    def cover_gasket(slot, yz, size, angle, holes, hole_d, x):
         with bd.BuildSketch(bd.Plane.XY) as sk:
             bd.RectangleRounded(size[1], size[0], 10.0)
             bd.Circle(16.0, mode=bd.Mode.SUBTRACT)
@@ -435,34 +427,31 @@ def _pad_cover_hardware(k: Kit) -> None:
         for u, v in holes:
             y, z = pad_hole(yz, angle, u, v)
             shape -= C.cyl_x(x - 3, x + 3, hole_d, y, z)
-        k.add(group, slot, "gasket", shape, GASKET_TAN)
+        k.add(slot, "gasket", shape, GASKET_TAN)
 
-    k.tag = "fuel_"
     # Fuel pump pad: gasket, then two 3/8 bolts with plain and lock washers (Fig. 17).
     yz, holes = k.I.FUEL_PUMP_MOUNT_YZ, ((-24.0, 0.0), (24.0, 0.0))
     cover = "AccHousing__03D23350_Fuel_pump_pad_cover"
-    cover_gasket("fuel_pad.gasket", "acc_housing", yz, (62.0, 65.0), 0.0, holes, 10.0, back - 11.5)
+    cover_gasket("fuel_pad.gasket", yz, (62.0, 65.0), 0.0, holes, 10.0, back - 11.5)
     for u, v in holes:
         y, z = pad_hole(yz, 0.0, u, v)
         seat_x = back - 18.0
         if k.has("fuel_pad.bolt"):
             k.bore((cover,), (seat_x, y, z), (1, 0, 0), SIZE["3/8"][0] + 0.3, -0.5, 7.0)
-        h = k.stack("acc_housing", (seat_x, y, z), aft,
+        h = k.stack((seat_x, y, z), aft,
                     [("washer", "fuel_pad.washer"), ("lock", "fuel_pad.lock")], (cover,), spot=4.0)
-        k.bolt("acc_housing", "fuel_pad.bolt", (seat_x - h, y, z), aft, (cover, HOUSING))
-    k.tag = "gov_"
+        k.bolt("fuel_pad.bolt", (seat_x - h, y, z), aft, (cover, HOUSING))
     # Governor pad: gasket, then washers and nuts on the four 31C-19 studs (Figs. 15, 18).
     yz, holes = k.I.GOVERNOR_MOUNT_YZ, ((-22.0, -24.0), (-22.0, 24.0), (22.0, -24.0), (22.0, 24.0))
     cover = "AccHousing__69106_Governor_pad_cover"
-    cover_gasket("governor.gasket", "acc_housing", yz, (64.0, 69.0), 8.0, holes, 8.4, back - 14.0)
+    cover_gasket("governor.gasket", yz, (64.0, 69.0), 8.0, holes, 8.4, back - 14.0)
     for u, v in holes:
         y, z = pad_hole(yz, 8.0, u, v)
         seat_x = back - 20.5
-        k.stack("acc_housing", (seat_x, y, z), aft,
+        k.stack((seat_x, y, z), aft,
                 [("washer", "governor.washer"), ("lock", "governor.lock"), ("nut", "governor.nut")],
                 (cover,), spot=4.0)
-        k.stud("acc_housing", "governor.stud", 7.94, (back + 6.0, y, z), aft, (cover, HOUSING))
-    k.tag = ""
+        k.stud("governor.stud", 7.94, (back + 6.0, y, z), aft, (cover, HOUSING))
 
 
 def _oil_pump(k: Kit) -> None:
@@ -470,12 +459,11 @@ def _oil_pump(k: Kit) -> None:
     front = face + k.S.accessory_pump_standoff
     dy, dz = oil_pump_drive_yz()
     body = "AccHousing__78528_Oil_pump_body"
-    k.tag = "pump_"
     for n, (y, z) in enumerate(PUMP_MOUNT_YZ, 1):
-        washer_t = k.stack("acc_housing", (front + 0.03, y, z), (1, 0, 0), [("washer", "pump.washer")], (body,))
+        washer_t = k.stack((front + 0.03, y, z), (1, 0, 0), [("washer", "pump.washer")], (body,))
         k.moves[f"AccHousing__Oil_pump_fastener_{n}"] = bd.Vector(washer_t, 0, 0)
         # Shown shorter than its catalogued 2-1/8 in: the reconstructed body is too thin to take the full length.
-        k.stud("acc_housing", "pump.stud", 7.94, (face - 6.0, y, z), (1, 0, 0),
+        k.stud("pump.stud", 7.94, (face - 6.0, y, z), (1, 0, 0),
                (body, HOUSING, f"AccHousing__Oil_pump_fastener_{n}"), drilled=True, shown=k.S.accessory_pump_standoff + 14.0)
     # The two impellers in the body's pocket (Fig. 16 items 3-5): driving on the drive shaft, driven below it.
     for slot, (py, pz), phase in (("pump.driving_impeller", (0.0, 0.0), 0.0), ("pump.driven_impeller", (-0.235, -29.375), 15.0)):
@@ -487,8 +475,7 @@ def _oil_pump(k: Kit) -> None:
                 points.append((d / 2 * math.cos(a), d / 2 * math.sin(a)))
         gear = bd.extrude(bd.Polygon(*points, align=None), amount=8.0) - cyl(17.2, -1, 10)
         gear = bd.Plane(origin=(face + 0.1, dy + py, dz + pz), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * gear
-        k.add("acc_housing", slot, "impeller", gear, BRONZE)
-    k.tag = ""
+        k.add(slot, "impeller", gear, BRONZE)
     # Clearance the impellers need inside the body, and the shaft bore through the driving one.
     for py, pz in ((0.0, 0.0), (-0.235, -29.375)) if k.has("pump.driving_impeller") else ():
         k.bore((body,), (face, dy + py, dz + pz), (1, 0, 0), 34.0, -0.6, 8.9)
@@ -500,26 +487,24 @@ def _housing_case_bolts(k: Kit) -> None:
 
     order = sorted(BOLT_CENTERS, key=lambda yz: -yz[1])
     aft = (-1, 0, 0)
-    k.tag = "joint_"
     for i, (y, z) in enumerate(order):
         bolt = "housing.long_bolt" if i < 2 else "housing.medium_bolt" if i == 2 else "housing.bolt"
-        h = k.stack("acc_housing", (EAR_AFT_X, y, z), aft,
+        h = k.stack((EAR_AFT_X, y, z), aft,
                     [("washer", "housing.washer"), ("lock", "housing.lock")], (HOUSING,))
-        k.bolt("acc_housing", bolt, (EAR_AFT_X - h, y, z), aft, (HOUSING, *CASES,
+        k.bolt(bolt, (EAR_AFT_X - h, y, z), aft, (HOUSING, *CASES,
                "AccHousing__73818_Accessory_housing_gasket"))
-    k.tag = ""
 
 
 def _housing_studs_and_plugs(k: Kit) -> None:
     back = k.I.X_ACCESSORY_BACK
     aft = (-1, 0, 0)
     for x, y, z in HOUSING_PLUGS_1102:
-        k.plug("acc_housing", "housing.plug", 10.2, (x, y, z), aft, (HOUSING,))
-    k.plug("acc_housing", "housing.large_plug", 17.0, HOUSING_PLUG_STD784, aft, (HOUSING,))
+        k.plug("housing.plug", 10.2, (x, y, z), aft, (HOUSING,))
+    k.plug("housing.large_plug", 17.0, HOUSING_PLUG_STD784, aft, (HOUSING,))
     # Breather oil shield behind the breather elbow's boss, inside the housing.
     shield = bd.Pos(-544.0, 35.0, 140.0) * bd.Box(1.2, 30.0, 30.0)
     shield = shield.fuse(bd.Pos(-545.8, 35.0, 154.4) * bd.Box(4.8, 30.0, 1.2))
-    k.add("acc_housing", "housing.breather_shield", "breather_shield", shield, CAD_STEEL)
+    k.add("housing.breather_shield", "breather_shield", shield, CAD_STEEL)
     if k.has("housing.breather_shield"):
         k.void((HOUSING,), shield)
     # Magneto studs, washers, nuts, clamps, gaskets and impulse gears (Fig. 21).
@@ -530,19 +515,19 @@ def _housing_studs_and_plugs(k: Kit) -> None:
         parts = (f"{magneto}_pilot_adapter", f"{magneto}_mount_lip", f"{magneto}_main_frame")
         for a in (clock + 90, clock + 270):
             y, z = y0 + r * math.sin(math.radians(a)), z0 + r * math.cos(math.radians(a))
-            k.stud("mags", "magneto.stud", 7.94, (pad_x + 14.0, y, z), aft, (HOUSING, *parts))
+            k.stud("magneto.stud", 7.94, (pad_x + 14.0, y, z), aft, (HOUSING, *parts))
             clamp_x = pad_x - 16.0
             toward = bd.Vector(0, y0 - y, z0 - z).normalized()
             body = cyl(13.0, 0.0, 4.0) + bd.Pos(4.5, 0, 2.0) * bd.Box(9.0, 11.0, 4.0)
             body -= cyl(8.3, -1, 6)
             clamp = bd.Plane(origin=(clamp_x, y, z), x_dir=tuple(toward), z_dir=aft) * body
-            k.add("mags", "magneto.clamp", "magneto_clamp", clamp, CAD_STEEL)
+            k.add("magneto.clamp", "magneto_clamp", clamp, CAD_STEEL)
             if k.has("magneto.clamp"):
                 k.void(parts[1:], clamp)
-            k.stack("mags", (clamp_x - 4.0, y, z), aft,
+            k.stack((clamp_x - 4.0, y, z), aft,
                     [("lock", "magneto.lock"), ("nut", "magneto.nut")], parts, spot=8.0)
-        k.ring("mags", "magneto.adapter_gasket", "adapter_gasket", (pad_x, y0, z0), aft, 76.0, 61.2, 0.4, GASKET_TAN)
-        k.ring("mags", "magneto.gasket", "magneto_gasket", (pad_x - P.ADAPTER_DEPTH + 0.4, y0, z0), aft, 74.0, 61.2, 0.4,
+        k.ring("magneto.adapter_gasket", "adapter_gasket", (pad_x, y0, z0), aft, 76.0, 61.2, 0.4, GASKET_TAN)
+        k.ring("magneto.gasket", "magneto_gasket", (pad_x - P.ADAPTER_DEPTH + 0.4, y0, z0), aft, 74.0, 61.2, 0.4,
                GASKET_TAN, (parts[1], parts[2]))
         for slot, x0, x1 in (("magneto.adapter_gasket", pad_x - 0.4, pad_x + 1.0),
                              ("magneto.gasket", pad_x - P.ADAPTER_DEPTH - 1.0, pad_x - P.ADAPTER_DEPTH + 0.4)):
@@ -558,10 +543,10 @@ def _housing_studs_and_plugs(k: Kit) -> None:
         gear -= cyl(9.0, -1, 14)
         pin_hole = bd.Pos(0, 0, 7.5) * (bd.Rot(0, 90, 0) * bd.Cylinder(1.25, 30.0))
         gear -= pin_hole
-        k.add("mags", "magneto.gear", "impulse_gear", place(gear, (pad_x - 0.6, y0, z0), aft), STUD_STEEL)
+        k.add("magneto.gear", "impulse_gear", place(gear, (pad_x - 0.6, y0, z0), aft), STUD_STEEL)
         pin = bd.Rot(0, 90, 0) * bd.Cylinder(1.19, 5 / 8 * INCH)
         pin += bd.Pos(8.4, 0, 0) * bd.Sphere(1.6)
-        k.add("mags", "magneto.cotter", "cotter_pin", place(bd.Pos(0, 0, 7.5) * pin, (pad_x - 0.6, y0, z0), aft),
+        k.add("magneto.cotter", "cotter_pin", place(bd.Pos(0, 0, 7.5) * pin, (pad_x - 0.6, y0, z0), aft),
               CAD_STEEL)
         if k.has("magneto.gear"):
             k.void((HOUSING, magneto + "_mount_lip", magneto + "_main_frame", f"{magneto}_pilot_adapter"),
@@ -582,26 +567,24 @@ def _filter_and_cooler(k: Kit) -> None:
     for a in (45, 135, 225, 315):
         gasket -= C.cyl_x(land_x - 2.0, land_x + 1.0, 6.6,
                           y0 + 19.0 * math.cos(math.radians(a)), z0 + 19.0 * math.sin(math.radians(a)))
-    k.add("acc_housing", "filter.gasket", "filter_adapter_gasket", gasket, GASKET_TAN)
+    k.add("filter.gasket", "filter_adapter_gasket", gasket, GASKET_TAN)
     if k.has("filter.gasket"):
         k.trims.setdefault(plate, []).append(C.cyl_x(land_x - 0.8, land_x + 2.0, 60.0, y0, z0))
     spots = [(y0 + 19.0 * math.cos(math.radians(a)), z0 + 19.0 * math.sin(math.radians(a)))
              for a in (45, 135, 225, 315)]
     seat_x = aft_x - 0.02
-    k.tag = "filter_"
     for i, (y, z) in enumerate(spots):
         is_stud = i == 3
         head = [("washer", "filter.washer"), ("lock", "filter.stud_lock" if is_stud else "filter.bolt_lock")]
         if is_stud:
             head.append(("nut", "filter.nut"))
-        h = k.stack("acc_housing", (seat_x, y, z), (-1, 0, 0), head, (adapter,), spot=13.0)
+        h = k.stack((seat_x, y, z), (-1, 0, 0), head, (adapter,), spot=13.0)
         if is_stud:
-            k.stud("acc_housing", "filter.stud", 6.35, (seat_x - 7.2, y, z), (1, 0, 0),
+            k.stud("filter.stud", 6.35, (seat_x - 7.2, y, z), (1, 0, 0),
                    (plate, adapter, HOUSING))
         else:
-            k.bolt("acc_housing", "filter.bolt", (seat_x - h, y, z), (-1, 0, 0),
+            k.bolt("filter.bolt", (seat_x - h, y, z), (-1, 0, 0),
                    (plate, adapter, HOUSING))
-    k.tag = ""
     # Oil cooler lands: two elbows, and the bypass plug with its gasket beside the return land.
     from engines.lycoming_o320_d2j.ports import oil_cooler_land
 
@@ -620,13 +603,13 @@ def _filter_and_cooler(k: Kit) -> None:
         tube = bd.sweep(section, path=path)
         fitting = hex_solid(17.5, 0.0, 7.0) - cyl(9.6, -1, 9)
         elbow = place(fitting, (x, y, z), tuple(a)).fuse(tube)
-        k.add("acc_housing", "cooler.elbow", "cooler_elbow", elbow, STUD_STEEL)
+        k.add("cooler.elbow", "cooler_elbow", elbow, STUD_STEEL)
         if k.has("cooler.elbow"):
             k.void((HOUSING,), elbow)
     spot = (-553.65, 45.0, 110.0)
-    k.ring("acc_housing", "cooler.gasket", "annular_gasket", spot, (-1, 0, 0), 21.0, 15.9, 0.8, GASKET_TAN, (HOUSING,))
+    k.ring("cooler.gasket", "annular_gasket", spot, (-1, 0, 0), 21.0, 15.9, 0.8, GASKET_TAN, (HOUSING,))
     plug = hex_solid(19.0, 0.8, 6.0) + cyl(14.0, -7.0, 7.8)
-    k.add("acc_housing", "cooler.bypass_plug", "cooler_bypass_plug", place(plug, spot, (-1, 0, 0)), BLACK_STEEL)
+    k.add("cooler.bypass_plug", "cooler_bypass_plug", place(plug, spot, (-1, 0, 0)), BLACK_STEEL)
     if k.has("cooler.bypass_plug"):
         k.bore((HOUSING,), spot, (-1, 0, 0), 14.1, -7.2, 7.3)
 
@@ -634,7 +617,7 @@ def _filter_and_cooler(k: Kit) -> None:
 def _carb_and_starter(k: Kit) -> None:
     for x in (-441.0, -369.0):
         for y in (-30.0, 30.0):
-            k.stack("carburetor", (x, y, CARB_FLANGE_UNDER_Z), (0, 0, -1),
+            k.stack((x, y, CARB_FLANGE_UNDER_Z), (0, 0, -1),
                     [("washer", "carburetor.washer"), ("lock", "carburetor.lock"), ("nut", "carburetor.nut")],
                     ("10-5217_updraft_air_body",))
     x_sf, x_sa = k.I.STARTER_PAD_X_RANGE
@@ -647,11 +630,11 @@ def _carb_and_starter(k: Kit) -> None:
         pad = bd.Vector(x, y, k.I.STARTER_PAD_Z_INNER + (y - y_si) * math.sin(tilt))
         face = pad + bd.Vector(*n) * STARTER_FLANGE_T[tag]
         if tag == "FwdOut":
-            h = k.stack("starter", tuple(face), n, [("lock", "starter.lock")], (mount,))
-            k.bolt("starter", "starter.bolt", tuple(face + bd.Vector(*n) * h), n,
+            h = k.stack(tuple(face), n, [("lock", "starter.lock")], (mount,))
+            k.bolt("starter.bolt", tuple(face + bd.Vector(*n) * h), n,
                    (mount, CASE_L))
         else:
-            k.stack("starter", tuple(face), n, [("lock", "starter.lock"), ("nut", "starter.nut")], (mount,))
+            k.stack(tuple(face), n, [("lock", "starter.lock"), ("nut", "starter.nut")], (mount,))
 
 
 @memo
@@ -693,7 +676,7 @@ def _vacuum_kit(engine_id: str) -> Kit:
     shift = bd.Pos(X=depth + t)
 
     def put(slot, what, shape, color):
-        return k.add("vac", slot, what, shape.moved(loc), color)
+        return k.add(slot, what, shape.moved(loc), color)
 
     holes = [bd.Pos(-1, y, z) * (bd.Rot(0, 90, 0) * bd.Cylinder(3.3, depth + 20, align=(
         bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))) for y, z in pump_geo._stud_xy(square)]
@@ -721,10 +704,10 @@ def _vacuum_kit(engine_id: str) -> Kit:
     for y, z in pump_geo._stud_xy(square):
         base = (loc * bd.Pos(x_face, y, z)).position
         axis = tuple((loc * bd.Pos(1, 0, 0)).position - loc.position)
-        k.stack("vac", tuple(base), axis,
+        k.stack(tuple(base), axis,
                 [("washer", "vacuum.washer"), ("lock", "vacuum.lock"), ("nut", "vacuum.nut")])
         start = (loc * bd.Pos(-t - 16.0, y, z)).position
-        k.stud("vac", "vacuum.stud", 6.35, tuple(start), axis, (HOUSING,))
+        k.stud("vacuum.stud", 6.35, tuple(start), axis, (HOUSING,))
     if k.has("vacuum.adapter"):
         k.bore((HOUSING,), tuple((loc * bd.Pos(-t, 0, 0)).position),
                tuple((loc * bd.Pos(1, 0, 0)).position - loc.position), 40.0, -14.0, 14.1)

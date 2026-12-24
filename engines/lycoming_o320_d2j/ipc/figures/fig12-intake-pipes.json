@@ -85,22 +85,22 @@
     "73346_intake_bolt_cyl_3_2",
     "73346_intake_bolt_cyl_4_1",
     "73346_intake_bolt_cyl_4_2",
-    "Hw_intake_l__STD-8_cyl2_washer_1",
-    "Hw_intake_l__STD-8_cyl2_washer_2",
-    "Hw_intake_l__STD-8_cyl4_washer_1",
-    "Hw_intake_l__STD-8_cyl4_washer_2",
-    "Hw_intake_r__STD-8_cyl1_washer_1",
-    "Hw_intake_r__STD-8_cyl1_washer_2",
-    "Hw_intake_r__STD-8_cyl3_washer_1",
-    "Hw_intake_r__STD-8_cyl3_washer_2",
-    "Hw_intake_l__STD-160_cyl2_lockwasher_1",
-    "Hw_intake_l__STD-160_cyl2_lockwasher_2",
-    "Hw_intake_l__STD-160_cyl4_lockwasher_1",
-    "Hw_intake_l__STD-160_cyl4_lockwasher_2",
-    "Hw_intake_r__STD-160_cyl1_lockwasher_1",
-    "Hw_intake_r__STD-160_cyl1_lockwasher_2",
-    "Hw_intake_r__STD-160_cyl3_lockwasher_1",
-    "Hw_intake_r__STD-160_cyl3_lockwasher_2"
+    "Hw_intake-washer__STD-8_cyl2_washer_1",
+    "Hw_intake-washer__STD-8_cyl2_washer_2",
+    "Hw_intake-washer__STD-8_cyl4_washer_1",
+    "Hw_intake-washer__STD-8_cyl4_washer_2",
+    "Hw_intake-washer__STD-8_cyl1_washer_1",
+    "Hw_intake-washer__STD-8_cyl1_washer_2",
+    "Hw_intake-washer__STD-8_cyl3_washer_1",
+    "Hw_intake-washer__STD-8_cyl3_washer_2",
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_2"
   ],
   "contextParts": [
     "LW-10828_Oil_sump_casting",
@@ -270,82 +270,82 @@
       0.095,
       -0.125
     ],
-    "Hw_intake_l__STD-8_cyl2_washer_1": [
+    "Hw_intake-washer__STD-8_cyl2_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_l__STD-8_cyl2_washer_2": [
+    "Hw_intake-washer__STD-8_cyl2_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_l__STD-8_cyl4_washer_1": [
+    "Hw_intake-washer__STD-8_cyl4_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_l__STD-8_cyl4_washer_2": [
+    "Hw_intake-washer__STD-8_cyl4_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_r__STD-8_cyl1_washer_1": [
+    "Hw_intake-washer__STD-8_cyl1_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_r__STD-8_cyl1_washer_2": [
+    "Hw_intake-washer__STD-8_cyl1_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_r__STD-8_cyl3_washer_1": [
+    "Hw_intake-washer__STD-8_cyl3_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_r__STD-8_cyl3_washer_2": [
+    "Hw_intake-washer__STD-8_cyl3_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_intake_l__STD-160_cyl2_lockwasher_1": [
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_l__STD-160_cyl2_lockwasher_2": [
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_l__STD-160_cyl4_lockwasher_1": [
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_l__STD-160_cyl4_lockwasher_2": [
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_r__STD-160_cyl1_lockwasher_1": [
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_r__STD-160_cyl1_lockwasher_2": [
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_r__STD-160_cyl3_lockwasher_1": [
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_intake_r__STD-160_cyl3_lockwasher_2": [
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_2": [
       0.0,
       -0.07,
       0.0
@@ -460,14 +460,14 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_intake_l__STD-8_cyl2_washer_1",
-        "Hw_intake_l__STD-8_cyl2_washer_2",
-        "Hw_intake_l__STD-8_cyl4_washer_1",
-        "Hw_intake_l__STD-8_cyl4_washer_2",
-        "Hw_intake_r__STD-8_cyl1_washer_1",
-        "Hw_intake_r__STD-8_cyl1_washer_2",
-        "Hw_intake_r__STD-8_cyl3_washer_1",
-        "Hw_intake_r__STD-8_cyl3_washer_2"
+        "Hw_intake-washer__STD-8_cyl2_washer_1",
+        "Hw_intake-washer__STD-8_cyl2_washer_2",
+        "Hw_intake-washer__STD-8_cyl4_washer_1",
+        "Hw_intake-washer__STD-8_cyl4_washer_2",
+        "Hw_intake-washer__STD-8_cyl1_washer_1",
+        "Hw_intake-washer__STD-8_cyl1_washer_2",
+        "Hw_intake-washer__STD-8_cyl3_washer_1",
+        "Hw_intake-washer__STD-8_cyl3_washer_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -483,14 +483,14 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_intake_l__STD-160_cyl2_lockwasher_1",
-        "Hw_intake_l__STD-160_cyl2_lockwasher_2",
-        "Hw_intake_l__STD-160_cyl4_lockwasher_1",
-        "Hw_intake_l__STD-160_cyl4_lockwasher_2",
-        "Hw_intake_r__STD-160_cyl1_lockwasher_1",
-        "Hw_intake_r__STD-160_cyl1_lockwasher_2",
-        "Hw_intake_r__STD-160_cyl3_lockwasher_1",
-        "Hw_intake_r__STD-160_cyl3_lockwasher_2"
+        "Hw_intake-lock__STD-160_cyl2_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl2_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl4_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl4_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl1_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl1_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl3_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl3_lockwasher_2"
       ],
       "modeled": true,
       "status": "modeled",

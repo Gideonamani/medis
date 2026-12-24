@@ -57,10 +57,10 @@
     "C172P_alternator_adjusting_link",
     "C172P_alternator_adjusting_slot_bolt",
     "C172P_alternator_adjusting_boss_bolt",
-    "Hw_alternator__73383_lockplate_1",
-    "Hw_alternator__STD-475_lockwasher_1",
-    "Hw_alternator__STD-35_washer_1",
-    "Hw_alternator__76908_support_strut_1"
+    "Hw_alternator-lockplate__73383_lockplate_1",
+    "Hw_alternator-lock__STD-475_lockwasher_1",
+    "Hw_alternator-washer__STD-35_washer_1",
+    "Hw_alternator-strut__76908_support_strut_1"
   ],
   "contextParts": [
     "C172P_28V_alternator_drive_end_casting",
@@ -125,22 +125,22 @@
       0.085,
       0.085
     ],
-    "Hw_alternator__73383_lockplate_1": [
+    "Hw_alternator-lockplate__73383_lockplate_1": [
       0.0,
       -0.08,
       0.0
     ],
-    "Hw_alternator__STD-475_lockwasher_1": [
+    "Hw_alternator-lock__STD-475_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_alternator__STD-35_washer_1": [
+    "Hw_alternator-washer__STD-35_washer_1": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_alternator__76908_support_strut_1": [
+    "Hw_alternator-strut__76908_support_strut_1": [
       0.08,
       0.0,
       0.0
@@ -192,7 +192,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_alternator__73383_lockplate_1"
+        "Hw_alternator-lockplate__73383_lockplate_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -208,7 +208,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_alternator__STD-475_lockwasher_1"
+        "Hw_alternator-lock__STD-475_lockwasher_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -261,7 +261,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_alternator__STD-35_washer_1"
+        "Hw_alternator-washer__STD-35_washer_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -295,7 +295,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_alternator__76908_support_strut_1"
+        "Hw_alternator-strut__76908_support_strut_1"
       ],
       "modeled": true,
       "status": "modeled",

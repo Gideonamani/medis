@@ -51,27 +51,27 @@
   "visibleParts": [
     "AccHousing__73818_Accessory_housing_gasket",
     "AccHousing__21A21533-05_Accessory_housing_casting",
-    "Hw_vac__25C-22_stud_1",
-    "Hw_vac__25C-22_stud_2",
-    "Hw_vac__25C-22_stud_3",
-    "Hw_vac__25C-22_stud_4",
-    "Hw_mags__31C-12_stud_1",
-    "Hw_mags__31C-12_stud_2",
-    "Hw_mags__31C-12_stud_3",
-    "Hw_mags__31C-12_stud_4",
-    "Hw_acc_housing__31CD-17_pump_stud_1",
-    "Hw_acc_housing__31CD-17_pump_stud_2",
-    "Hw_acc_housing__31CD-17_pump_stud_3",
-    "Hw_acc_housing__31C-19_gov_stud_1",
-    "Hw_acc_housing__31C-19_gov_stud_2",
-    "Hw_acc_housing__31C-19_gov_stud_3",
-    "Hw_acc_housing__31C-19_gov_stud_4",
-    "Hw_acc_housing__1102_plug_1",
-    "Hw_acc_housing__1102_plug_2",
-    "Hw_acc_housing__1102_plug_3",
-    "Hw_acc_housing__1102_plug_4",
-    "Hw_acc_housing__STD-784_plug_1",
-    "Hw_acc_housing__76119_breather_shield_1"
+    "Hw_vacuum-stud__25C-22_stud_1",
+    "Hw_vacuum-stud__25C-22_stud_2",
+    "Hw_vacuum-stud__25C-22_stud_3",
+    "Hw_vacuum-stud__25C-22_stud_4",
+    "Hw_magneto-stud__31C-12_stud_1",
+    "Hw_magneto-stud__31C-12_stud_2",
+    "Hw_magneto-stud__31C-12_stud_3",
+    "Hw_magneto-stud__31C-12_stud_4",
+    "Hw_pump-stud__31CD-17_stud_1",
+    "Hw_pump-stud__31CD-17_stud_2",
+    "Hw_pump-stud__31CD-17_stud_3",
+    "Hw_governor-stud__31C-19_stud_1",
+    "Hw_governor-stud__31C-19_stud_2",
+    "Hw_governor-stud__31C-19_stud_3",
+    "Hw_governor-stud__31C-19_stud_4",
+    "Hw_housing-plug__1102_plug_1",
+    "Hw_housing-plug__1102_plug_2",
+    "Hw_housing-plug__1102_plug_3",
+    "Hw_housing-plug__1102_plug_4",
+    "Hw_housing-large_plug__STD-784_plug_1",
+    "Hw_housing-breather_shield__76119_breather_shield_1"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -88,107 +88,107 @@
       0,
       0
     ],
-    "Hw_vac__25C-22_stud_1": [
+    "Hw_vacuum-stud__25C-22_stud_1": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_vac__25C-22_stud_2": [
+    "Hw_vacuum-stud__25C-22_stud_2": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_vac__25C-22_stud_3": [
+    "Hw_vacuum-stud__25C-22_stud_3": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_vac__25C-22_stud_4": [
+    "Hw_vacuum-stud__25C-22_stud_4": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_mags__31C-12_stud_1": [
+    "Hw_magneto-stud__31C-12_stud_1": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_mags__31C-12_stud_2": [
+    "Hw_magneto-stud__31C-12_stud_2": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_mags__31C-12_stud_3": [
+    "Hw_magneto-stud__31C-12_stud_3": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_mags__31C-12_stud_4": [
+    "Hw_magneto-stud__31C-12_stud_4": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31CD-17_pump_stud_1": [
+    "Hw_pump-stud__31CD-17_stud_1": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31CD-17_pump_stud_2": [
+    "Hw_pump-stud__31CD-17_stud_2": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31CD-17_pump_stud_3": [
+    "Hw_pump-stud__31CD-17_stud_3": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31C-19_gov_stud_1": [
+    "Hw_governor-stud__31C-19_stud_1": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31C-19_gov_stud_2": [
+    "Hw_governor-stud__31C-19_stud_2": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31C-19_gov_stud_3": [
+    "Hw_governor-stud__31C-19_stud_3": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__31C-19_gov_stud_4": [
+    "Hw_governor-stud__31C-19_stud_4": [
       -0.05,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__1102_plug_1": [
+    "Hw_housing-plug__1102_plug_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__1102_plug_2": [
+    "Hw_housing-plug__1102_plug_2": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__1102_plug_3": [
+    "Hw_housing-plug__1102_plug_3": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__1102_plug_4": [
+    "Hw_housing-plug__1102_plug_4": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__STD-784_plug_1": [
+    "Hw_housing-large_plug__STD-784_plug_1": [
       -0.07,
       0.0,
       0.0
     ],
-    "Hw_acc_housing__76119_breather_shield_1": [
+    "Hw_housing-breather_shield__76119_breather_shield_1": [
       -0.08,
       0.0,
       0.0
@@ -236,10 +236,10 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_vac__25C-22_stud_1",
-        "Hw_vac__25C-22_stud_2",
-        "Hw_vac__25C-22_stud_3",
-        "Hw_vac__25C-22_stud_4"
+        "Hw_vacuum-stud__25C-22_stud_1",
+        "Hw_vacuum-stud__25C-22_stud_2",
+        "Hw_vacuum-stud__25C-22_stud_3",
+        "Hw_vacuum-stud__25C-22_stud_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -255,10 +255,10 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_mags__31C-12_stud_1",
-        "Hw_mags__31C-12_stud_2",
-        "Hw_mags__31C-12_stud_3",
-        "Hw_mags__31C-12_stud_4"
+        "Hw_magneto-stud__31C-12_stud_1",
+        "Hw_magneto-stud__31C-12_stud_2",
+        "Hw_magneto-stud__31C-12_stud_3",
+        "Hw_magneto-stud__31C-12_stud_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -274,9 +274,9 @@
       "indent": 1,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_acc_housing__31CD-17_pump_stud_1",
-        "Hw_acc_housing__31CD-17_pump_stud_2",
-        "Hw_acc_housing__31CD-17_pump_stud_3"
+        "Hw_pump-stud__31CD-17_stud_1",
+        "Hw_pump-stud__31CD-17_stud_2",
+        "Hw_pump-stud__31CD-17_stud_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -292,10 +292,10 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__31C-19_gov_stud_1",
-        "Hw_acc_housing__31C-19_gov_stud_2",
-        "Hw_acc_housing__31C-19_gov_stud_3",
-        "Hw_acc_housing__31C-19_gov_stud_4"
+        "Hw_governor-stud__31C-19_stud_1",
+        "Hw_governor-stud__31C-19_stud_2",
+        "Hw_governor-stud__31C-19_stud_3",
+        "Hw_governor-stud__31C-19_stud_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -311,10 +311,10 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_acc_housing__1102_plug_1",
-        "Hw_acc_housing__1102_plug_2",
-        "Hw_acc_housing__1102_plug_3",
-        "Hw_acc_housing__1102_plug_4"
+        "Hw_housing-plug__1102_plug_1",
+        "Hw_housing-plug__1102_plug_2",
+        "Hw_housing-plug__1102_plug_3",
+        "Hw_housing-plug__1102_plug_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -330,7 +330,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__STD-784_plug_1"
+        "Hw_housing-large_plug__STD-784_plug_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -346,7 +346,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_acc_housing__76119_breather_shield_1"
+        "Hw_housing-breather_shield__76119_breather_shield_1"
       ],
       "modeled": true,
       "status": "modeled",

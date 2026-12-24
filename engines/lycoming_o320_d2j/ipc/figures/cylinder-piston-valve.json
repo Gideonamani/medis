@@ -145,23 +145,23 @@
     "PistonRod_Cyl1__piston_ring_1_74241",
     "PistonRod_Cyl1__piston_ring_2_74241",
     "PistonRod_Cyl1__piston_ring_3_14H29884",
-    "Hw_cyl_r__STD-35_cyl1_washer_1",
-    "Hw_cyl_r__STD-35_cyl1_washer_2",
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_1",
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_2",
-    "Hw_cyl_r__STD-1410_cyl1_nut_1",
-    "Hw_cyl_r__STD-1410_cyl1_nut_2",
-    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1",
-    "Hw_cyl_r__383-B_cyl1_nut_1",
-    "Hw_cyl_r__383-B_cyl1_nut_2",
-    "Hw_cyl_r__383-B_cyl1_nut_3",
-    "Hw_cyl_r__383-B_cyl1_nut_4",
-    "Hw_cyl_r__STD-2090_cyl1_nut_1",
-    "Hw_cyl_r__STD-2090_cyl1_nut_2",
-    "Hw_cyl_r__STD-2090_cyl1_nut_3",
-    "Hw_cyl_r__STD-2090_cyl1_nut_4",
-    "Hw_case_l__STD-2090_nut_1",
-    "Hw_case_r__STD-2090_nut_1"
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2",
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -527,87 +527,87 @@
       -0.05,
       -0.255
     ],
-    "Hw_cyl_r__STD-35_cyl1_washer_1": [
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_cyl_r__STD-35_cyl1_washer_2": [
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_1": [
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_cyl_r__STD-475_cyl1_lockwasher_2": [
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_cyl_r__STD-1410_cyl1_nut_1": [
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_cyl_r__STD-1410_cyl1_nut_2": [
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1": [
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1": [
       0.0,
       0.0,
       0.08
     ],
-    "Hw_cyl_r__383-B_cyl1_nut_1": [
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__383-B_cyl1_nut_2": [
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__383-B_cyl1_nut_3": [
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__383-B_cyl1_nut_4": [
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__STD-2090_cyl1_nut_1": [
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__STD-2090_cyl1_nut_2": [
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__STD-2090_cyl1_nut_3": [
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_cyl_r__STD-2090_cyl1_nut_4": [
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_case_l__STD-2090_nut_1": [
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_r__STD-2090_nut_1": [
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2": [
       0.0,
       0.0,
       0.085
@@ -785,8 +785,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-35_cyl1_washer_1",
-        "Hw_cyl_r__STD-35_cyl1_washer_2"
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -802,8 +802,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-475_cyl1_lockwasher_1",
-        "Hw_cyl_r__STD-475_cyl1_lockwasher_2"
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -819,8 +819,8 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-1410_cyl1_nut_1",
-        "Hw_cyl_r__STD-1410_cyl1_nut_2"
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -1021,7 +1021,7 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_cyl_r__LW-14995_cyl1_shroud_spring_1"
+        "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -1201,10 +1201,10 @@
       "indent": 0,
       "qtyPerAssy": 16,
       "glbNodeIds": [
-        "Hw_cyl_r__383-B_cyl1_nut_1",
-        "Hw_cyl_r__383-B_cyl1_nut_2",
-        "Hw_cyl_r__383-B_cyl1_nut_3",
-        "Hw_cyl_r__383-B_cyl1_nut_4"
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -1220,12 +1220,12 @@
       "indent": 0,
       "qtyPerAssy": 18,
       "glbNodeIds": [
-        "Hw_cyl_r__STD-2090_cyl1_nut_1",
-        "Hw_cyl_r__STD-2090_cyl1_nut_2",
-        "Hw_cyl_r__STD-2090_cyl1_nut_3",
-        "Hw_cyl_r__STD-2090_cyl1_nut_4",
-        "Hw_case_l__STD-2090_nut_1",
-        "Hw_case_r__STD-2090_nut_1"
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
       ],
       "modeled": true,
       "status": "modeled",

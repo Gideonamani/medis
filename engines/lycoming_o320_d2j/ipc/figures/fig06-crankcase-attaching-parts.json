@@ -49,530 +49,530 @@
   },
   "defaultExplode": 0.85,
   "visibleParts": [
-    "Hw_case_r__LW-25-1.50_bolt_1",
-    "Hw_case_r__LW-25-1.50_bolt_2",
-    "Hw_case_r__LW-25-1.50_bolt_3",
-    "Hw_case_r__LW-25-1.50_bolt_4",
-    "Hw_case_r__LW-25-1.50_bolt_5",
-    "Hw_case_r__LW-25-1.50_bolt_6",
-    "Hw_case_r__LW-25-1.50_bolt_7",
-    "Hw_case_r__LW-25-1.50_bolt_8",
-    "Hw_case_l__STD-8_washer_1",
-    "Hw_case_l__STD-8_washer_2",
-    "Hw_case_l__STD-8_washer_3",
-    "Hw_case_l__STD-8_washer_4",
-    "Hw_case_l__STD-8_washer_5",
-    "Hw_case_l__STD-8_washer_6",
-    "Hw_case_l__STD-8_washer_7",
-    "Hw_case_l__STD-8_washer_8",
-    "Hw_case_l__STD-8_washer_9",
-    "Hw_case_l__STD-8_washer_10",
-    "Hw_case_l__STD-8_washer_11",
-    "Hw_case_r__STD-8_washer_1",
-    "Hw_case_r__STD-8_washer_2",
-    "Hw_case_r__STD-8_washer_3",
-    "Hw_case_r__STD-8_washer_4",
-    "Hw_case_r__STD-8_washer_5",
-    "Hw_case_r__STD-8_washer_6",
-    "Hw_case_r__STD-8_washer_7",
-    "Hw_case_r__STD-8_washer_8",
-    "Hw_case_r__STD-8_washer_9",
-    "Hw_case_l__60803_lifting_strap_1",
-    "Hw_case_r__LW-25-1.75_bolt_1",
-    "Hw_case_l__LW-25-1.13_bolt_1",
-    "Hw_case_l__LW-25-1.13_bolt_2",
-    "Hw_case_r__LW-25-1.13_bolt_1",
-    "Hw_case_r__LW-25-1.13_bolt_2",
-    "Hw_case_l__STD-160_lockwasher_1",
-    "Hw_case_l__STD-160_lockwasher_2",
-    "Hw_case_l__STD-160_lockwasher_3",
-    "Hw_case_l__STD-160_lockwasher_4",
-    "Hw_case_l__STD-160_lockwasher_5",
-    "Hw_case_l__STD-160_lockwasher_6",
-    "Hw_case_l__STD-160_lockwasher_7",
-    "Hw_case_l__STD-160_lockwasher_8",
-    "Hw_case_l__STD-160_lockwasher_9",
-    "Hw_case_l__STD-160_lockwasher_10",
-    "Hw_case_l__STD-160_lockwasher_11",
-    "Hw_case_r__STD-160_lockwasher_1",
-    "Hw_case_r__STD-160_lockwasher_2",
-    "Hw_case_l__STD-1411_nut_1",
-    "Hw_case_l__STD-1411_nut_2",
-    "Hw_case_l__STD-1411_nut_3",
-    "Hw_case_l__STD-1411_nut_4",
-    "Hw_case_l__STD-1411_nut_5",
-    "Hw_case_l__STD-1411_nut_6",
-    "Hw_case_l__STD-1411_nut_7",
-    "Hw_case_l__STD-1411_nut_8",
-    "Hw_case_l__STD-1411_nut_9",
-    "Hw_case_r__LW-25S1.50_bolt_1",
-    "Hw_case_r__LW-25S1.50_bolt_2",
-    "Hw_case_r__LW-25S1.50_bolt_3",
-    "Hw_case_l__STD-8_washer_12",
-    "Hw_case_l__STD-8_washer_13",
-    "Hw_case_l__STD-8_washer_14",
-    "Hw_case_r__STD-8_washer_10",
-    "Hw_case_r__STD-8_washer_11",
-    "Hw_case_r__STD-8_washer_12",
-    "Hw_case_r__STD-8_washer_13",
-    "Hw_case_r__STD-8_washer_14",
-    "Hw_case_r__STD-8_washer_15",
-    "Hw_case_l__STD-2249_nut_1",
-    "Hw_case_l__STD-2249_nut_2",
-    "Hw_case_l__STD-2249_nut_3",
-    "Hw_case_l__STD-33_washer_3",
-    "Hw_case_r__STD-33_washer_1",
-    "Hw_case_r__STD-33_washer_2",
-    "Hw_case_l__AN960-616L_washer_thin_1",
-    "Hw_case_l__STD-872_nut_1",
-    "Hw_case_r__AN6-34A_bolt_1",
-    "Hw_case_l__STD-33_washer_1",
-    "Hw_case_l__STD-33_washer_2",
-    "Hw_case_l__STD-678_lockwasher_1",
-    "Hw_case_r__STD-678_lockwasher_1",
-    "Hw_case_l__STD-596_nut_1",
-    "Hw_case_r__STD-596_nut_1",
-    "Hw_case_l__76220_through_stud_1",
-    "Hw_case_l__76220_through_stud_2",
-    "Hw_case_l__76220_through_stud_3",
-    "Hw_case_l__76220_through_stud_4"
+    "Hw_case-through_bolt__LW-25-1.50_bolt_1",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_2",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_3",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_4",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_5",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_6",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_7",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_8",
+    "Hw_case-washer__STD-8_washer_2",
+    "Hw_case-washer__STD-8_washer_4",
+    "Hw_case-washer__STD-8_washer_6",
+    "Hw_case-washer__STD-8_washer_7",
+    "Hw_case-washer__STD-8_washer_9",
+    "Hw_case-washer__STD-8_washer_10",
+    "Hw_case-washer__STD-8_washer_12",
+    "Hw_case-washer__STD-8_washer_14",
+    "Hw_case-washer__STD-8_washer_16",
+    "Hw_case-washer__STD-8_washer_19",
+    "Hw_case-washer__STD-8_washer_20",
+    "Hw_case-washer__STD-8_washer_1",
+    "Hw_case-washer__STD-8_washer_3",
+    "Hw_case-washer__STD-8_washer_5",
+    "Hw_case-washer__STD-8_washer_8",
+    "Hw_case-washer__STD-8_washer_11",
+    "Hw_case-washer__STD-8_washer_13",
+    "Hw_case-washer__STD-8_washer_15",
+    "Hw_case-washer__STD-8_washer_17",
+    "Hw_case-washer__STD-8_washer_18",
+    "Hw_case-lifting_strap__60803_lifting_strap_1",
+    "Hw_case-strap_bolt__LW-25-1.75_bolt_1",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_3",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_4",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_1",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_2",
+    "Hw_case-lock__STD-160_lockwasher_1",
+    "Hw_case-lock__STD-160_lockwasher_2",
+    "Hw_case-lock__STD-160_lockwasher_3",
+    "Hw_case-lock__STD-160_lockwasher_4",
+    "Hw_case-lock__STD-160_lockwasher_5",
+    "Hw_case-lock__STD-160_lockwasher_6",
+    "Hw_case-lock__STD-160_lockwasher_7",
+    "Hw_case-lock__STD-160_lockwasher_8",
+    "Hw_case-lock__STD-160_lockwasher_9",
+    "Hw_case-lock__STD-160_lockwasher_12",
+    "Hw_case-lock__STD-160_lockwasher_13",
+    "Hw_case-lock__STD-160_lockwasher_10",
+    "Hw_case-lock__STD-160_lockwasher_11",
+    "Hw_case-nut__STD-1411_nut_1",
+    "Hw_case-nut__STD-1411_nut_2",
+    "Hw_case-nut__STD-1411_nut_3",
+    "Hw_case-nut__STD-1411_nut_4",
+    "Hw_case-nut__STD-1411_nut_5",
+    "Hw_case-nut__STD-1411_nut_6",
+    "Hw_case-nut__STD-1411_nut_7",
+    "Hw_case-nut__STD-1411_nut_8",
+    "Hw_case-nut__STD-1411_nut_9",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_1",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_2",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_3",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_3",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_6",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_9",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_1",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_2",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_4",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_5",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_7",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_8",
+    "Hw_case-slotted_nut__STD-2249_nut_1",
+    "Hw_case-slotted_nut__STD-2249_nut_2",
+    "Hw_case-slotted_nut__STD-2249_nut_3",
+    "Hw_case-front_main_washer__STD-33_washer_2",
+    "Hw_case-front_main_washer__STD-33_washer_1",
+    "Hw_case-front_main_washer__STD-33_washer_3",
+    "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1",
+    "Hw_case-rear_cam_nut__STD-872_nut_1",
+    "Hw_case-front_main_bolt__AN6-34A_bolt_1",
+    "Hw_case-rear_cam_washer__STD-33_washer_1",
+    "Hw_case-rear_cam_washer__STD-33_washer_2",
+    "Hw_case-front_main_lock__STD-678_lockwasher_1",
+    "Hw_case-front_main_lock__STD-678_lockwasher_2",
+    "Hw_case-front_main_nut__STD-596_nut_1",
+    "Hw_case-front_main_nut__STD-596_nut_2",
+    "Hw_case-long_through_stud__76220_through_stud_1",
+    "Hw_case-long_through_stud__76220_through_stud_2",
+    "Hw_case-long_through_stud__76220_through_stud_3",
+    "Hw_case-long_through_stud__76220_through_stud_4"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
     "Crankcase_Right_Half_72082"
   ],
   "explodeOffsets": {
-    "Hw_case_r__LW-25-1.50_bolt_1": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_1": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_2": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_2": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_3": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_3": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_4": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_4": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_5": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_5": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_6": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_6": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_7": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_7": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.50_bolt_8": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_8": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_l__STD-8_washer_1": [
+    "Hw_case-washer__STD-8_washer_2": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_2": [
+    "Hw_case-washer__STD-8_washer_4": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_3": [
+    "Hw_case-washer__STD-8_washer_6": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_4": [
+    "Hw_case-washer__STD-8_washer_7": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_5": [
+    "Hw_case-washer__STD-8_washer_9": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_6": [
+    "Hw_case-washer__STD-8_washer_10": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_7": [
+    "Hw_case-washer__STD-8_washer_12": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_8": [
+    "Hw_case-washer__STD-8_washer_14": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_9": [
+    "Hw_case-washer__STD-8_washer_16": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_10": [
+    "Hw_case-washer__STD-8_washer_19": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_11": [
+    "Hw_case-washer__STD-8_washer_20": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_r__STD-8_washer_1": [
+    "Hw_case-washer__STD-8_washer_1": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_2": [
+    "Hw_case-washer__STD-8_washer_3": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_3": [
+    "Hw_case-washer__STD-8_washer_5": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_4": [
+    "Hw_case-washer__STD-8_washer_8": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_5": [
+    "Hw_case-washer__STD-8_washer_11": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_6": [
+    "Hw_case-washer__STD-8_washer_13": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_7": [
+    "Hw_case-washer__STD-8_washer_15": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_8": [
+    "Hw_case-washer__STD-8_washer_17": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_9": [
+    "Hw_case-washer__STD-8_washer_18": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_l__60803_lifting_strap_1": [
+    "Hw_case-lifting_strap__60803_lifting_strap_1": [
       0.08,
       0.0,
       0.0
     ],
-    "Hw_case_r__LW-25-1.75_bolt_1": [
+    "Hw_case-strap_bolt__LW-25-1.75_bolt_1": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_l__LW-25-1.13_bolt_1": [
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_3": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_l__LW-25-1.13_bolt_2": [
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_4": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25-1.13_bolt_1": [
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_1": [
       0.0,
       0.0,
       0.11
     ],
-    "Hw_case_r__LW-25-1.13_bolt_2": [
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_2": [
       0.0,
       0.0,
       0.11
     ],
-    "Hw_case_l__STD-160_lockwasher_1": [
+    "Hw_case-lock__STD-160_lockwasher_1": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_2": [
+    "Hw_case-lock__STD-160_lockwasher_2": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_3": [
+    "Hw_case-lock__STD-160_lockwasher_3": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_4": [
+    "Hw_case-lock__STD-160_lockwasher_4": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_5": [
+    "Hw_case-lock__STD-160_lockwasher_5": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_6": [
+    "Hw_case-lock__STD-160_lockwasher_6": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_7": [
+    "Hw_case-lock__STD-160_lockwasher_7": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_8": [
+    "Hw_case-lock__STD-160_lockwasher_8": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_9": [
+    "Hw_case-lock__STD-160_lockwasher_9": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_10": [
+    "Hw_case-lock__STD-160_lockwasher_12": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_l__STD-160_lockwasher_11": [
+    "Hw_case-lock__STD-160_lockwasher_13": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_r__STD-160_lockwasher_1": [
+    "Hw_case-lock__STD-160_lockwasher_10": [
       0.0,
       0.0,
       0.07
     ],
-    "Hw_case_r__STD-160_lockwasher_2": [
+    "Hw_case-lock__STD-160_lockwasher_11": [
       0.0,
       0.0,
       0.07
     ],
-    "Hw_case_l__STD-1411_nut_1": [
+    "Hw_case-nut__STD-1411_nut_1": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_2": [
+    "Hw_case-nut__STD-1411_nut_2": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_3": [
+    "Hw_case-nut__STD-1411_nut_3": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_4": [
+    "Hw_case-nut__STD-1411_nut_4": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_5": [
+    "Hw_case-nut__STD-1411_nut_5": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_6": [
+    "Hw_case-nut__STD-1411_nut_6": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_7": [
+    "Hw_case-nut__STD-1411_nut_7": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_8": [
+    "Hw_case-nut__STD-1411_nut_8": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_l__STD-1411_nut_9": [
+    "Hw_case-nut__STD-1411_nut_9": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_r__LW-25S1.50_bolt_1": [
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_1": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25S1.50_bolt_2": [
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_2": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_r__LW-25S1.50_bolt_3": [
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_3": [
       0.0,
       0.0,
       -0.11
     ],
-    "Hw_case_l__STD-8_washer_12": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_3": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_13": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_6": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-8_washer_14": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_9": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_r__STD-8_washer_10": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_1": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_11": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_2": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_12": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_4": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_13": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_5": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_14": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_7": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-8_washer_15": [
+    "Hw_case-drilled_bolt_washer__STD-8_washer_8": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_l__STD-2249_nut_1": [
+    "Hw_case-slotted_nut__STD-2249_nut_1": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-2249_nut_2": [
+    "Hw_case-slotted_nut__STD-2249_nut_2": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-2249_nut_3": [
+    "Hw_case-slotted_nut__STD-2249_nut_3": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_case_l__STD-33_washer_3": [
+    "Hw_case-front_main_washer__STD-33_washer_2": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_r__STD-33_washer_1": [
+    "Hw_case-front_main_washer__STD-33_washer_1": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_r__STD-33_washer_2": [
+    "Hw_case-front_main_washer__STD-33_washer_3": [
       0.0,
       0.0,
       0.055
     ],
-    "Hw_case_l__AN960-616L_washer_thin_1": [
+    "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-872_nut_1": [
+    "Hw_case-rear_cam_nut__STD-872_nut_1": [
       -0.085,
       0.0,
       0.0
     ],
-    "Hw_case_r__AN6-34A_bolt_1": [
+    "Hw_case-front_main_bolt__AN6-34A_bolt_1": [
       0.0,
       0.0,
       0.11
     ],
-    "Hw_case_l__STD-33_washer_1": [
+    "Hw_case-rear_cam_washer__STD-33_washer_1": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-33_washer_2": [
+    "Hw_case-rear_cam_washer__STD-33_washer_2": [
       0.0,
       0.0,
       -0.055
     ],
-    "Hw_case_l__STD-678_lockwasher_1": [
+    "Hw_case-front_main_lock__STD-678_lockwasher_1": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_case_r__STD-678_lockwasher_1": [
+    "Hw_case-front_main_lock__STD-678_lockwasher_2": [
       0.0,
       0.0,
       0.07
     ],
-    "Hw_case_l__STD-596_nut_1": [
+    "Hw_case-front_main_nut__STD-596_nut_1": [
       0.0,
       0.0,
       -0.085
     ],
-    "Hw_case_r__STD-596_nut_1": [
+    "Hw_case-front_main_nut__STD-596_nut_2": [
       0.0,
       0.0,
       0.085
     ],
-    "Hw_case_l__76220_through_stud_1": [
+    "Hw_case-long_through_stud__76220_through_stud_1": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__76220_through_stud_2": [
+    "Hw_case-long_through_stud__76220_through_stud_2": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__76220_through_stud_3": [
+    "Hw_case-long_through_stud__76220_through_stud_3": [
       0.0,
       0.0,
       0.05
     ],
-    "Hw_case_l__76220_through_stud_4": [
+    "Hw_case-long_through_stud__76220_through_stud_4": [
       0.0,
       0.0,
       0.05
@@ -588,14 +588,14 @@
       "indent": 0,
       "qtyPerAssy": 8,
       "glbNodeIds": [
-        "Hw_case_r__LW-25-1.50_bolt_1",
-        "Hw_case_r__LW-25-1.50_bolt_2",
-        "Hw_case_r__LW-25-1.50_bolt_3",
-        "Hw_case_r__LW-25-1.50_bolt_4",
-        "Hw_case_r__LW-25-1.50_bolt_5",
-        "Hw_case_r__LW-25-1.50_bolt_6",
-        "Hw_case_r__LW-25-1.50_bolt_7",
-        "Hw_case_r__LW-25-1.50_bolt_8"
+        "Hw_case-through_bolt__LW-25-1.50_bolt_1",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_2",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_3",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_4",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_5",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_6",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_7",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_8"
       ],
       "modeled": true,
       "status": "modeled",
@@ -611,26 +611,26 @@
       "indent": 0,
       "qtyPerAssy": 20,
       "glbNodeIds": [
-        "Hw_case_l__STD-8_washer_1",
-        "Hw_case_l__STD-8_washer_2",
-        "Hw_case_l__STD-8_washer_3",
-        "Hw_case_l__STD-8_washer_4",
-        "Hw_case_l__STD-8_washer_5",
-        "Hw_case_l__STD-8_washer_6",
-        "Hw_case_l__STD-8_washer_7",
-        "Hw_case_l__STD-8_washer_8",
-        "Hw_case_l__STD-8_washer_9",
-        "Hw_case_l__STD-8_washer_10",
-        "Hw_case_l__STD-8_washer_11",
-        "Hw_case_r__STD-8_washer_1",
-        "Hw_case_r__STD-8_washer_2",
-        "Hw_case_r__STD-8_washer_3",
-        "Hw_case_r__STD-8_washer_4",
-        "Hw_case_r__STD-8_washer_5",
-        "Hw_case_r__STD-8_washer_6",
-        "Hw_case_r__STD-8_washer_7",
-        "Hw_case_r__STD-8_washer_8",
-        "Hw_case_r__STD-8_washer_9"
+        "Hw_case-washer__STD-8_washer_2",
+        "Hw_case-washer__STD-8_washer_4",
+        "Hw_case-washer__STD-8_washer_6",
+        "Hw_case-washer__STD-8_washer_7",
+        "Hw_case-washer__STD-8_washer_9",
+        "Hw_case-washer__STD-8_washer_10",
+        "Hw_case-washer__STD-8_washer_12",
+        "Hw_case-washer__STD-8_washer_14",
+        "Hw_case-washer__STD-8_washer_16",
+        "Hw_case-washer__STD-8_washer_19",
+        "Hw_case-washer__STD-8_washer_20",
+        "Hw_case-washer__STD-8_washer_1",
+        "Hw_case-washer__STD-8_washer_3",
+        "Hw_case-washer__STD-8_washer_5",
+        "Hw_case-washer__STD-8_washer_8",
+        "Hw_case-washer__STD-8_washer_11",
+        "Hw_case-washer__STD-8_washer_13",
+        "Hw_case-washer__STD-8_washer_15",
+        "Hw_case-washer__STD-8_washer_17",
+        "Hw_case-washer__STD-8_washer_18"
       ],
       "modeled": true,
       "status": "modeled",
@@ -646,7 +646,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__60803_lifting_strap_1"
+        "Hw_case-lifting_strap__60803_lifting_strap_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -662,7 +662,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__LW-25-1.75_bolt_1"
+        "Hw_case-strap_bolt__LW-25-1.75_bolt_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -678,10 +678,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_case_l__LW-25-1.13_bolt_1",
-        "Hw_case_l__LW-25-1.13_bolt_2",
-        "Hw_case_r__LW-25-1.13_bolt_1",
-        "Hw_case_r__LW-25-1.13_bolt_2"
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_3",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_4",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_1",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -697,19 +697,19 @@
       "indent": 0,
       "qtyPerAssy": 13,
       "glbNodeIds": [
-        "Hw_case_l__STD-160_lockwasher_1",
-        "Hw_case_l__STD-160_lockwasher_2",
-        "Hw_case_l__STD-160_lockwasher_3",
-        "Hw_case_l__STD-160_lockwasher_4",
-        "Hw_case_l__STD-160_lockwasher_5",
-        "Hw_case_l__STD-160_lockwasher_6",
-        "Hw_case_l__STD-160_lockwasher_7",
-        "Hw_case_l__STD-160_lockwasher_8",
-        "Hw_case_l__STD-160_lockwasher_9",
-        "Hw_case_l__STD-160_lockwasher_10",
-        "Hw_case_l__STD-160_lockwasher_11",
-        "Hw_case_r__STD-160_lockwasher_1",
-        "Hw_case_r__STD-160_lockwasher_2"
+        "Hw_case-lock__STD-160_lockwasher_1",
+        "Hw_case-lock__STD-160_lockwasher_2",
+        "Hw_case-lock__STD-160_lockwasher_3",
+        "Hw_case-lock__STD-160_lockwasher_4",
+        "Hw_case-lock__STD-160_lockwasher_5",
+        "Hw_case-lock__STD-160_lockwasher_6",
+        "Hw_case-lock__STD-160_lockwasher_7",
+        "Hw_case-lock__STD-160_lockwasher_8",
+        "Hw_case-lock__STD-160_lockwasher_9",
+        "Hw_case-lock__STD-160_lockwasher_12",
+        "Hw_case-lock__STD-160_lockwasher_13",
+        "Hw_case-lock__STD-160_lockwasher_10",
+        "Hw_case-lock__STD-160_lockwasher_11"
       ],
       "modeled": true,
       "status": "modeled",
@@ -725,15 +725,15 @@
       "indent": 0,
       "qtyPerAssy": 9,
       "glbNodeIds": [
-        "Hw_case_l__STD-1411_nut_1",
-        "Hw_case_l__STD-1411_nut_2",
-        "Hw_case_l__STD-1411_nut_3",
-        "Hw_case_l__STD-1411_nut_4",
-        "Hw_case_l__STD-1411_nut_5",
-        "Hw_case_l__STD-1411_nut_6",
-        "Hw_case_l__STD-1411_nut_7",
-        "Hw_case_l__STD-1411_nut_8",
-        "Hw_case_l__STD-1411_nut_9"
+        "Hw_case-nut__STD-1411_nut_1",
+        "Hw_case-nut__STD-1411_nut_2",
+        "Hw_case-nut__STD-1411_nut_3",
+        "Hw_case-nut__STD-1411_nut_4",
+        "Hw_case-nut__STD-1411_nut_5",
+        "Hw_case-nut__STD-1411_nut_6",
+        "Hw_case-nut__STD-1411_nut_7",
+        "Hw_case-nut__STD-1411_nut_8",
+        "Hw_case-nut__STD-1411_nut_9"
       ],
       "modeled": true,
       "status": "modeled",
@@ -749,9 +749,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_case_r__LW-25S1.50_bolt_1",
-        "Hw_case_r__LW-25S1.50_bolt_2",
-        "Hw_case_r__LW-25S1.50_bolt_3"
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_1",
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_2",
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -767,15 +767,15 @@
       "indent": 0,
       "qtyPerAssy": 9,
       "glbNodeIds": [
-        "Hw_case_l__STD-8_washer_12",
-        "Hw_case_l__STD-8_washer_13",
-        "Hw_case_l__STD-8_washer_14",
-        "Hw_case_r__STD-8_washer_10",
-        "Hw_case_r__STD-8_washer_11",
-        "Hw_case_r__STD-8_washer_12",
-        "Hw_case_r__STD-8_washer_13",
-        "Hw_case_r__STD-8_washer_14",
-        "Hw_case_r__STD-8_washer_15"
+        "Hw_case-drilled_bolt_washer__STD-8_washer_3",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_6",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_9",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_1",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_2",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_4",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_5",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_7",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_8"
       ],
       "modeled": true,
       "status": "modeled",
@@ -791,9 +791,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_case_l__STD-2249_nut_1",
-        "Hw_case_l__STD-2249_nut_2",
-        "Hw_case_l__STD-2249_nut_3"
+        "Hw_case-slotted_nut__STD-2249_nut_1",
+        "Hw_case-slotted_nut__STD-2249_nut_2",
+        "Hw_case-slotted_nut__STD-2249_nut_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -809,9 +809,9 @@
       "indent": 0,
       "qtyPerAssy": 3,
       "glbNodeIds": [
-        "Hw_case_l__STD-33_washer_3",
-        "Hw_case_r__STD-33_washer_1",
-        "Hw_case_r__STD-33_washer_2"
+        "Hw_case-front_main_washer__STD-33_washer_2",
+        "Hw_case-front_main_washer__STD-33_washer_1",
+        "Hw_case-front_main_washer__STD-33_washer_3"
       ],
       "modeled": true,
       "status": "modeled",
@@ -827,7 +827,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__AN960-616L_washer_thin_1"
+        "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -843,7 +843,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_l__STD-872_nut_1"
+        "Hw_case-rear_cam_nut__STD-872_nut_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -859,7 +859,7 @@
       "indent": 0,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_case_r__AN6-34A_bolt_1"
+        "Hw_case-front_main_bolt__AN6-34A_bolt_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -875,8 +875,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-33_washer_1",
-        "Hw_case_l__STD-33_washer_2"
+        "Hw_case-rear_cam_washer__STD-33_washer_1",
+        "Hw_case-rear_cam_washer__STD-33_washer_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -892,8 +892,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-678_lockwasher_1",
-        "Hw_case_r__STD-678_lockwasher_1"
+        "Hw_case-front_main_lock__STD-678_lockwasher_1",
+        "Hw_case-front_main_lock__STD-678_lockwasher_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -909,8 +909,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_case_l__STD-596_nut_1",
-        "Hw_case_r__STD-596_nut_1"
+        "Hw_case-front_main_nut__STD-596_nut_1",
+        "Hw_case-front_main_nut__STD-596_nut_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -926,10 +926,10 @@
       "indent": 0,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_case_l__76220_through_stud_1",
-        "Hw_case_l__76220_through_stud_2",
-        "Hw_case_l__76220_through_stud_3",
-        "Hw_case_l__76220_through_stud_4"
+        "Hw_case-long_through_stud__76220_through_stud_1",
+        "Hw_case-long_through_stud__76220_through_stud_2",
+        "Hw_case-long_through_stud__76220_through_stud_3",
+        "Hw_case-long_through_stud__76220_through_stud_4"
       ],
       "modeled": true,
       "status": "modeled",

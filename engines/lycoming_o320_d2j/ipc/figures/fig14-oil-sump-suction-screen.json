@@ -68,87 +68,87 @@
     "70484_Oil_suction_screen_envelope",
     "STD-111_Suction_screen_gasket",
     "LW-12545_Suction_screen_plug",
-    "Hw_sump__61400_stud_1",
-    "Hw_sump__61400_stud_2",
-    "Hw_sump__61400_stud_3",
-    "Hw_sump__61400_stud_4",
-    "Hw_sump__STD-91_plug_1",
-    "Hw_sump__STD-8_washer_1",
-    "Hw_sump__STD-8_washer_2",
-    "Hw_sump__STD-8_washer_3",
-    "Hw_sump__STD-8_washer_4",
-    "Hw_case_l__STD-8_sump_washer_1",
-    "Hw_sump__STD-8_washer_5",
-    "Hw_case_r__STD-8_sump_washer_1",
-    "Hw_sump__STD-8_washer_6",
-    "Hw_case_l__STD-8_sump_washer_2",
-    "Hw_sump__STD-8_washer_7",
-    "Hw_case_r__STD-8_sump_washer_2",
-    "Hw_sump__STD-8_washer_8",
-    "Hw_case_l__STD-8_sump_washer_3",
-    "Hw_sump__STD-8_washer_9",
-    "Hw_case_r__STD-8_sump_washer_3",
-    "Hw_sump__STD-8_washer_10",
-    "Hw_case_l__STD-8_sump_washer_4",
-    "Hw_sump__STD-8_washer_11",
-    "Hw_case_r__STD-8_sump_washer_4",
-    "Hw_sump__STD-8_washer_12",
-    "Hw_sump__STD-8_washer_13",
-    "Hw_sump__STD-8_washer_14",
-    "Hw_sump__STD-8_washer_15",
-    "Hw_sump__STD-8_washer_16",
-    "Hw_sump__STD-8_washer_17",
-    "Hw_sump__STD-8_washer_18",
-    "Hw_sump__STD-8_washer_19",
-    "Hw_sump__STD-8_washer_20",
-    "Hw_sump__STD-160_lockwasher_1",
-    "Hw_sump__STD-160_lockwasher_2",
-    "Hw_sump__STD-160_lockwasher_3",
-    "Hw_sump__STD-160_lockwasher_4",
-    "Hw_sump__STD-160_lockwasher_5",
-    "Hw_sump__STD-160_lockwasher_6",
-    "Hw_sump__STD-160_lockwasher_7",
-    "Hw_sump__STD-160_lockwasher_8",
-    "Hw_sump__STD-160_lockwasher_9",
-    "Hw_sump__STD-160_lockwasher_10",
-    "Hw_sump__STD-160_lockwasher_11",
-    "Hw_sump__STD-160_lockwasher_12",
-    "Hw_sump__STD-160_lockwasher_13",
-    "Hw_sump__STD-160_lockwasher_14",
-    "Hw_sump__STD-160_lockwasher_15",
-    "Hw_sump__STD-160_lockwasher_16",
-    "Hw_sump__STD-160_lockwasher_17",
-    "Hw_sump__STD-160_lockwasher_18",
-    "Hw_sump__STD-160_lockwasher_19",
-    "Hw_sump__STD-160_lockwasher_20",
-    "Hw_sump__LW-25-0.94_bolt_1",
-    "Hw_sump__LW-25-0.94_bolt_2",
-    "Hw_sump__LW-25-0.94_bolt_3",
-    "Hw_sump__LW-25-0.94_bolt_4",
-    "Hw_sump__LW-25-0.94_bolt_5",
-    "Hw_sump__LW-25-0.94_bolt_6",
-    "Hw_sump__LW-25-0.94_bolt_7",
-    "Hw_sump__LW-25-0.94_bolt_8",
-    "Hw_sump__LW-25-0.94_bolt_9",
-    "Hw_sump__LW-25-0.94_bolt_10",
-    "Hw_sump__LW-25-0.94_bolt_11",
-    "Hw_sump__LW-25-0.94_bolt_12",
-    "Hw_sump__LW-25-0.94_bolt_13",
-    "Hw_sump__LW-25-0.94_bolt_14",
-    "Hw_sump__LW-25-1.13_bolt_1",
-    "Hw_sump__LW-25-1.13_bolt_2",
-    "Hw_case_l__STD-1411_sump_nut_1",
-    "Hw_case_r__STD-1411_sump_nut_1",
-    "Hw_case_l__STD-1411_sump_nut_2",
-    "Hw_case_r__STD-1411_sump_nut_2",
-    "Hw_case_l__STD-1411_sump_nut_3",
-    "Hw_case_r__STD-1411_sump_nut_3",
-    "Hw_case_l__STD-1411_sump_nut_4",
-    "Hw_case_r__STD-1411_sump_nut_4",
-    "Hw_sump__STD-1411_nut_1",
-    "Hw_sump__STD-1411_nut_2",
-    "Hw_sump__STD-1411_nut_3",
-    "Hw_sump__STD-1411_nut_4"
+    "Hw_sump-stud__61400_stud_1",
+    "Hw_sump-stud__61400_stud_2",
+    "Hw_sump-stud__61400_stud_3",
+    "Hw_sump-stud__61400_stud_4",
+    "Hw_sump-plug__STD-91_plug_1",
+    "Hw_sump-washer__STD-8_washer_1",
+    "Hw_sump-washer__STD-8_washer_2",
+    "Hw_sump-washer__STD-8_washer_3",
+    "Hw_sump-washer__STD-8_washer_4",
+    "Hw_sump-washer__STD-8_case_washer_1",
+    "Hw_sump-washer__STD-8_washer_5",
+    "Hw_sump-washer__STD-8_case_washer_2",
+    "Hw_sump-washer__STD-8_washer_6",
+    "Hw_sump-washer__STD-8_case_washer_3",
+    "Hw_sump-washer__STD-8_washer_7",
+    "Hw_sump-washer__STD-8_case_washer_4",
+    "Hw_sump-washer__STD-8_washer_8",
+    "Hw_sump-washer__STD-8_case_washer_5",
+    "Hw_sump-washer__STD-8_washer_9",
+    "Hw_sump-washer__STD-8_case_washer_6",
+    "Hw_sump-washer__STD-8_washer_10",
+    "Hw_sump-washer__STD-8_case_washer_7",
+    "Hw_sump-washer__STD-8_washer_11",
+    "Hw_sump-washer__STD-8_case_washer_8",
+    "Hw_sump-washer__STD-8_washer_12",
+    "Hw_sump-washer__STD-8_washer_13",
+    "Hw_sump-washer__STD-8_washer_14",
+    "Hw_sump-washer__STD-8_washer_15",
+    "Hw_sump-washer__STD-8_washer_16",
+    "Hw_sump-washer__STD-8_washer_17",
+    "Hw_sump-washer__STD-8_washer_18",
+    "Hw_sump-washer__STD-8_washer_19",
+    "Hw_sump-washer__STD-8_washer_20",
+    "Hw_sump-lock__STD-160_lockwasher_1",
+    "Hw_sump-lock__STD-160_lockwasher_2",
+    "Hw_sump-lock__STD-160_lockwasher_3",
+    "Hw_sump-lock__STD-160_lockwasher_4",
+    "Hw_sump-lock__STD-160_lockwasher_5",
+    "Hw_sump-lock__STD-160_lockwasher_6",
+    "Hw_sump-lock__STD-160_lockwasher_7",
+    "Hw_sump-lock__STD-160_lockwasher_8",
+    "Hw_sump-lock__STD-160_lockwasher_9",
+    "Hw_sump-lock__STD-160_lockwasher_10",
+    "Hw_sump-lock__STD-160_lockwasher_11",
+    "Hw_sump-lock__STD-160_lockwasher_12",
+    "Hw_sump-lock__STD-160_lockwasher_13",
+    "Hw_sump-lock__STD-160_lockwasher_14",
+    "Hw_sump-lock__STD-160_lockwasher_15",
+    "Hw_sump-lock__STD-160_lockwasher_16",
+    "Hw_sump-lock__STD-160_lockwasher_17",
+    "Hw_sump-lock__STD-160_lockwasher_18",
+    "Hw_sump-lock__STD-160_lockwasher_19",
+    "Hw_sump-lock__STD-160_lockwasher_20",
+    "Hw_sump-bolt__LW-25-0.94_bolt_1",
+    "Hw_sump-bolt__LW-25-0.94_bolt_2",
+    "Hw_sump-bolt__LW-25-0.94_bolt_3",
+    "Hw_sump-bolt__LW-25-0.94_bolt_4",
+    "Hw_sump-bolt__LW-25-0.94_bolt_5",
+    "Hw_sump-bolt__LW-25-0.94_bolt_6",
+    "Hw_sump-bolt__LW-25-0.94_bolt_7",
+    "Hw_sump-bolt__LW-25-0.94_bolt_8",
+    "Hw_sump-bolt__LW-25-0.94_bolt_9",
+    "Hw_sump-bolt__LW-25-0.94_bolt_10",
+    "Hw_sump-bolt__LW-25-0.94_bolt_11",
+    "Hw_sump-bolt__LW-25-0.94_bolt_12",
+    "Hw_sump-bolt__LW-25-0.94_bolt_13",
+    "Hw_sump-bolt__LW-25-0.94_bolt_14",
+    "Hw_sump-long_bolt__LW-25-1.13_bolt_1",
+    "Hw_sump-long_bolt__LW-25-1.13_bolt_2",
+    "Hw_sump-nut__STD-1411_case_nut_1",
+    "Hw_sump-nut__STD-1411_case_nut_2",
+    "Hw_sump-nut__STD-1411_case_nut_3",
+    "Hw_sump-nut__STD-1411_case_nut_4",
+    "Hw_sump-nut__STD-1411_case_nut_5",
+    "Hw_sump-nut__STD-1411_case_nut_6",
+    "Hw_sump-nut__STD-1411_case_nut_7",
+    "Hw_sump-nut__STD-1411_case_nut_8",
+    "Hw_sump-nut__STD-1411_nut_1",
+    "Hw_sump-nut__STD-1411_nut_2",
+    "Hw_sump-nut__STD-1411_nut_3",
+    "Hw_sump-nut__STD-1411_nut_4"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -230,407 +230,407 @@
       0,
       0
     ],
-    "Hw_sump__61400_stud_1": [
+    "Hw_sump-stud__61400_stud_1": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_sump__61400_stud_2": [
+    "Hw_sump-stud__61400_stud_2": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_sump__61400_stud_3": [
+    "Hw_sump-stud__61400_stud_3": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_sump__61400_stud_4": [
+    "Hw_sump-stud__61400_stud_4": [
       0.0,
       -0.05,
       0.0
     ],
-    "Hw_sump__STD-91_plug_1": [
+    "Hw_sump-plug__STD-91_plug_1": [
       0.0,
       0.0,
       -0.07
     ],
-    "Hw_sump__STD-8_washer_1": [
+    "Hw_sump-washer__STD-8_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_2": [
+    "Hw_sump-washer__STD-8_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_3": [
+    "Hw_sump-washer__STD-8_washer_3": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_4": [
+    "Hw_sump-washer__STD-8_washer_4": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_l__STD-8_sump_washer_1": [
+    "Hw_sump-washer__STD-8_case_washer_1": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_5": [
+    "Hw_sump-washer__STD-8_washer_5": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_r__STD-8_sump_washer_1": [
+    "Hw_sump-washer__STD-8_case_washer_2": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_6": [
+    "Hw_sump-washer__STD-8_washer_6": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_l__STD-8_sump_washer_2": [
+    "Hw_sump-washer__STD-8_case_washer_3": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_7": [
+    "Hw_sump-washer__STD-8_washer_7": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_r__STD-8_sump_washer_2": [
+    "Hw_sump-washer__STD-8_case_washer_4": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_8": [
+    "Hw_sump-washer__STD-8_washer_8": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_l__STD-8_sump_washer_3": [
+    "Hw_sump-washer__STD-8_case_washer_5": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_9": [
+    "Hw_sump-washer__STD-8_washer_9": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_r__STD-8_sump_washer_3": [
+    "Hw_sump-washer__STD-8_case_washer_6": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_10": [
+    "Hw_sump-washer__STD-8_washer_10": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_l__STD-8_sump_washer_4": [
+    "Hw_sump-washer__STD-8_case_washer_7": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_11": [
+    "Hw_sump-washer__STD-8_washer_11": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_case_r__STD-8_sump_washer_4": [
+    "Hw_sump-washer__STD-8_case_washer_8": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_12": [
+    "Hw_sump-washer__STD-8_washer_12": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_13": [
+    "Hw_sump-washer__STD-8_washer_13": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_14": [
+    "Hw_sump-washer__STD-8_washer_14": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_15": [
+    "Hw_sump-washer__STD-8_washer_15": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_16": [
+    "Hw_sump-washer__STD-8_washer_16": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_17": [
+    "Hw_sump-washer__STD-8_washer_17": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_18": [
+    "Hw_sump-washer__STD-8_washer_18": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_19": [
+    "Hw_sump-washer__STD-8_washer_19": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-8_washer_20": [
+    "Hw_sump-washer__STD-8_washer_20": [
       0.0,
       -0.055,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_1": [
+    "Hw_sump-lock__STD-160_lockwasher_1": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_2": [
+    "Hw_sump-lock__STD-160_lockwasher_2": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_3": [
+    "Hw_sump-lock__STD-160_lockwasher_3": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_4": [
+    "Hw_sump-lock__STD-160_lockwasher_4": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_5": [
+    "Hw_sump-lock__STD-160_lockwasher_5": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_6": [
+    "Hw_sump-lock__STD-160_lockwasher_6": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_7": [
+    "Hw_sump-lock__STD-160_lockwasher_7": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_8": [
+    "Hw_sump-lock__STD-160_lockwasher_8": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_9": [
+    "Hw_sump-lock__STD-160_lockwasher_9": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_10": [
+    "Hw_sump-lock__STD-160_lockwasher_10": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_11": [
+    "Hw_sump-lock__STD-160_lockwasher_11": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_12": [
+    "Hw_sump-lock__STD-160_lockwasher_12": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_13": [
+    "Hw_sump-lock__STD-160_lockwasher_13": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_14": [
+    "Hw_sump-lock__STD-160_lockwasher_14": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_15": [
+    "Hw_sump-lock__STD-160_lockwasher_15": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_16": [
+    "Hw_sump-lock__STD-160_lockwasher_16": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_17": [
+    "Hw_sump-lock__STD-160_lockwasher_17": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_18": [
+    "Hw_sump-lock__STD-160_lockwasher_18": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_19": [
+    "Hw_sump-lock__STD-160_lockwasher_19": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__STD-160_lockwasher_20": [
+    "Hw_sump-lock__STD-160_lockwasher_20": [
       0.0,
       -0.07,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_1": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_1": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_2": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_2": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_3": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_3": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_4": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_4": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_5": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_5": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_6": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_6": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_7": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_7": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_8": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_8": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_9": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_9": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_10": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_10": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_11": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_11": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_12": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_12": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_13": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_13": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-0.94_bolt_14": [
+    "Hw_sump-bolt__LW-25-0.94_bolt_14": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-1.13_bolt_1": [
+    "Hw_sump-long_bolt__LW-25-1.13_bolt_1": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_sump__LW-25-1.13_bolt_2": [
+    "Hw_sump-long_bolt__LW-25-1.13_bolt_2": [
       0.0,
       -0.11,
       0.0
     ],
-    "Hw_case_l__STD-1411_sump_nut_1": [
+    "Hw_sump-nut__STD-1411_case_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_r__STD-1411_sump_nut_1": [
+    "Hw_sump-nut__STD-1411_case_nut_2": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_l__STD-1411_sump_nut_2": [
+    "Hw_sump-nut__STD-1411_case_nut_3": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_r__STD-1411_sump_nut_2": [
+    "Hw_sump-nut__STD-1411_case_nut_4": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_l__STD-1411_sump_nut_3": [
+    "Hw_sump-nut__STD-1411_case_nut_5": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_r__STD-1411_sump_nut_3": [
+    "Hw_sump-nut__STD-1411_case_nut_6": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_l__STD-1411_sump_nut_4": [
+    "Hw_sump-nut__STD-1411_case_nut_7": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_case_r__STD-1411_sump_nut_4": [
+    "Hw_sump-nut__STD-1411_case_nut_8": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_sump__STD-1411_nut_1": [
+    "Hw_sump-nut__STD-1411_nut_1": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_sump__STD-1411_nut_2": [
+    "Hw_sump-nut__STD-1411_nut_2": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_sump__STD-1411_nut_3": [
+    "Hw_sump-nut__STD-1411_nut_3": [
       0.0,
       -0.085,
       0.0
     ],
-    "Hw_sump__STD-1411_nut_4": [
+    "Hw_sump-nut__STD-1411_nut_4": [
       0.0,
       -0.085,
       0.0
@@ -695,10 +695,10 @@
       "indent": 1,
       "qtyPerAssy": 4,
       "glbNodeIds": [
-        "Hw_sump__61400_stud_1",
-        "Hw_sump__61400_stud_2",
-        "Hw_sump__61400_stud_3",
-        "Hw_sump__61400_stud_4"
+        "Hw_sump-stud__61400_stud_1",
+        "Hw_sump-stud__61400_stud_2",
+        "Hw_sump-stud__61400_stud_3",
+        "Hw_sump-stud__61400_stud_4"
       ],
       "modeled": true,
       "status": "modeled",
@@ -732,7 +732,7 @@
       "indent": 1,
       "qtyPerAssy": 1,
       "glbNodeIds": [
-        "Hw_sump__STD-91_plug_1"
+        "Hw_sump-plug__STD-91_plug_1"
       ],
       "modeled": true,
       "status": "modeled",
@@ -764,34 +764,34 @@
       "indent": 0,
       "qtyPerAssy": 28,
       "glbNodeIds": [
-        "Hw_sump__STD-8_washer_1",
-        "Hw_sump__STD-8_washer_2",
-        "Hw_sump__STD-8_washer_3",
-        "Hw_sump__STD-8_washer_4",
-        "Hw_case_l__STD-8_sump_washer_1",
-        "Hw_sump__STD-8_washer_5",
-        "Hw_case_r__STD-8_sump_washer_1",
-        "Hw_sump__STD-8_washer_6",
-        "Hw_case_l__STD-8_sump_washer_2",
-        "Hw_sump__STD-8_washer_7",
-        "Hw_case_r__STD-8_sump_washer_2",
-        "Hw_sump__STD-8_washer_8",
-        "Hw_case_l__STD-8_sump_washer_3",
-        "Hw_sump__STD-8_washer_9",
-        "Hw_case_r__STD-8_sump_washer_3",
-        "Hw_sump__STD-8_washer_10",
-        "Hw_case_l__STD-8_sump_washer_4",
-        "Hw_sump__STD-8_washer_11",
-        "Hw_case_r__STD-8_sump_washer_4",
-        "Hw_sump__STD-8_washer_12",
-        "Hw_sump__STD-8_washer_13",
-        "Hw_sump__STD-8_washer_14",
-        "Hw_sump__STD-8_washer_15",
-        "Hw_sump__STD-8_washer_16",
-        "Hw_sump__STD-8_washer_17",
-        "Hw_sump__STD-8_washer_18",
-        "Hw_sump__STD-8_washer_19",
-        "Hw_sump__STD-8_washer_20"
+        "Hw_sump-washer__STD-8_washer_1",
+        "Hw_sump-washer__STD-8_washer_2",
+        "Hw_sump-washer__STD-8_washer_3",
+        "Hw_sump-washer__STD-8_washer_4",
+        "Hw_sump-washer__STD-8_case_washer_1",
+        "Hw_sump-washer__STD-8_washer_5",
+        "Hw_sump-washer__STD-8_case_washer_2",
+        "Hw_sump-washer__STD-8_washer_6",
+        "Hw_sump-washer__STD-8_case_washer_3",
+        "Hw_sump-washer__STD-8_washer_7",
+        "Hw_sump-washer__STD-8_case_washer_4",
+        "Hw_sump-washer__STD-8_washer_8",
+        "Hw_sump-washer__STD-8_case_washer_5",
+        "Hw_sump-washer__STD-8_washer_9",
+        "Hw_sump-washer__STD-8_case_washer_6",
+        "Hw_sump-washer__STD-8_washer_10",
+        "Hw_sump-washer__STD-8_case_washer_7",
+        "Hw_sump-washer__STD-8_washer_11",
+        "Hw_sump-washer__STD-8_case_washer_8",
+        "Hw_sump-washer__STD-8_washer_12",
+        "Hw_sump-washer__STD-8_washer_13",
+        "Hw_sump-washer__STD-8_washer_14",
+        "Hw_sump-washer__STD-8_washer_15",
+        "Hw_sump-washer__STD-8_washer_16",
+        "Hw_sump-washer__STD-8_washer_17",
+        "Hw_sump-washer__STD-8_washer_18",
+        "Hw_sump-washer__STD-8_washer_19",
+        "Hw_sump-washer__STD-8_washer_20"
       ],
       "modeled": true,
       "status": "modeled",
@@ -807,26 +807,26 @@
       "indent": 0,
       "qtyPerAssy": 20,
       "glbNodeIds": [
-        "Hw_sump__STD-160_lockwasher_1",
-        "Hw_sump__STD-160_lockwasher_2",
-        "Hw_sump__STD-160_lockwasher_3",
-        "Hw_sump__STD-160_lockwasher_4",
-        "Hw_sump__STD-160_lockwasher_5",
-        "Hw_sump__STD-160_lockwasher_6",
-        "Hw_sump__STD-160_lockwasher_7",
-        "Hw_sump__STD-160_lockwasher_8",
-        "Hw_sump__STD-160_lockwasher_9",
-        "Hw_sump__STD-160_lockwasher_10",
-        "Hw_sump__STD-160_lockwasher_11",
-        "Hw_sump__STD-160_lockwasher_12",
-        "Hw_sump__STD-160_lockwasher_13",
-        "Hw_sump__STD-160_lockwasher_14",
-        "Hw_sump__STD-160_lockwasher_15",
-        "Hw_sump__STD-160_lockwasher_16",
-        "Hw_sump__STD-160_lockwasher_17",
-        "Hw_sump__STD-160_lockwasher_18",
-        "Hw_sump__STD-160_lockwasher_19",
-        "Hw_sump__STD-160_lockwasher_20"
+        "Hw_sump-lock__STD-160_lockwasher_1",
+        "Hw_sump-lock__STD-160_lockwasher_2",
+        "Hw_sump-lock__STD-160_lockwasher_3",
+        "Hw_sump-lock__STD-160_lockwasher_4",
+        "Hw_sump-lock__STD-160_lockwasher_5",
+        "Hw_sump-lock__STD-160_lockwasher_6",
+        "Hw_sump-lock__STD-160_lockwasher_7",
+        "Hw_sump-lock__STD-160_lockwasher_8",
+        "Hw_sump-lock__STD-160_lockwasher_9",
+        "Hw_sump-lock__STD-160_lockwasher_10",
+        "Hw_sump-lock__STD-160_lockwasher_11",
+        "Hw_sump-lock__STD-160_lockwasher_12",
+        "Hw_sump-lock__STD-160_lockwasher_13",
+        "Hw_sump-lock__STD-160_lockwasher_14",
+        "Hw_sump-lock__STD-160_lockwasher_15",
+        "Hw_sump-lock__STD-160_lockwasher_16",
+        "Hw_sump-lock__STD-160_lockwasher_17",
+        "Hw_sump-lock__STD-160_lockwasher_18",
+        "Hw_sump-lock__STD-160_lockwasher_19",
+        "Hw_sump-lock__STD-160_lockwasher_20"
       ],
       "modeled": true,
       "status": "modeled",
@@ -842,20 +842,20 @@
       "indent": 0,
       "qtyPerAssy": 14,
       "glbNodeIds": [
-        "Hw_sump__LW-25-0.94_bolt_1",
-        "Hw_sump__LW-25-0.94_bolt_2",
-        "Hw_sump__LW-25-0.94_bolt_3",
-        "Hw_sump__LW-25-0.94_bolt_4",
-        "Hw_sump__LW-25-0.94_bolt_5",
-        "Hw_sump__LW-25-0.94_bolt_6",
-        "Hw_sump__LW-25-0.94_bolt_7",
-        "Hw_sump__LW-25-0.94_bolt_8",
-        "Hw_sump__LW-25-0.94_bolt_9",
-        "Hw_sump__LW-25-0.94_bolt_10",
-        "Hw_sump__LW-25-0.94_bolt_11",
-        "Hw_sump__LW-25-0.94_bolt_12",
-        "Hw_sump__LW-25-0.94_bolt_13",
-        "Hw_sump__LW-25-0.94_bolt_14"
+        "Hw_sump-bolt__LW-25-0.94_bolt_1",
+        "Hw_sump-bolt__LW-25-0.94_bolt_2",
+        "Hw_sump-bolt__LW-25-0.94_bolt_3",
+        "Hw_sump-bolt__LW-25-0.94_bolt_4",
+        "Hw_sump-bolt__LW-25-0.94_bolt_5",
+        "Hw_sump-bolt__LW-25-0.94_bolt_6",
+        "Hw_sump-bolt__LW-25-0.94_bolt_7",
+        "Hw_sump-bolt__LW-25-0.94_bolt_8",
+        "Hw_sump-bolt__LW-25-0.94_bolt_9",
+        "Hw_sump-bolt__LW-25-0.94_bolt_10",
+        "Hw_sump-bolt__LW-25-0.94_bolt_11",
+        "Hw_sump-bolt__LW-25-0.94_bolt_12",
+        "Hw_sump-bolt__LW-25-0.94_bolt_13",
+        "Hw_sump-bolt__LW-25-0.94_bolt_14"
       ],
       "modeled": true,
       "status": "modeled",
@@ -871,8 +871,8 @@
       "indent": 0,
       "qtyPerAssy": 2,
       "glbNodeIds": [
-        "Hw_sump__LW-25-1.13_bolt_1",
-        "Hw_sump__LW-25-1.13_bolt_2"
+        "Hw_sump-long_bolt__LW-25-1.13_bolt_1",
+        "Hw_sump-long_bolt__LW-25-1.13_bolt_2"
       ],
       "modeled": true,
       "status": "modeled",
@@ -888,18 +888,18 @@
       "indent": 0,
       "qtyPerAssy": 12,
       "glbNodeIds": [
-        "Hw_case_l__STD-1411_sump_nut_1",
-        "Hw_case_r__STD-1411_sump_nut_1",
-        "Hw_case_l__STD-1411_sump_nut_2",
-        "Hw_case_r__STD-1411_sump_nut_2",
-        "Hw_case_l__STD-1411_sump_nut_3",
-        "Hw_case_r__STD-1411_sump_nut_3",
-        "Hw_case_l__STD-1411_sump_nut_4",
-        "Hw_case_r__STD-1411_sump_nut_4",
-        "Hw_sump__STD-1411_nut_1",
-        "Hw_sump__STD-1411_nut_2",
-        "Hw_sump__STD-1411_nut_3",
-        "Hw_sump__STD-1411_nut_4"
+        "Hw_sump-nut__STD-1411_case_nut_1",
+        "Hw_sump-nut__STD-1411_case_nut_2",
+        "Hw_sump-nut__STD-1411_case_nut_3",
+        "Hw_sump-nut__STD-1411_case_nut_4",
+        "Hw_sump-nut__STD-1411_case_nut_5",
+        "Hw_sump-nut__STD-1411_case_nut_6",
+        "Hw_sump-nut__STD-1411_case_nut_7",
+        "Hw_sump-nut__STD-1411_case_nut_8",
+        "Hw_sump-nut__STD-1411_nut_1",
+        "Hw_sump-nut__STD-1411_nut_2",
+        "Hw_sump-nut__STD-1411_nut_3",
+        "Hw_sump-nut__STD-1411_nut_4"
       ],
       "modeled": true,
       "status": "modeled",
