@@ -288,7 +288,7 @@ class TemplateEngines(unittest.TestCase):
 
         self.assertEqual(variant("lycoming_o320_e2d").assembly_module,
                          "engines.lycoming_o320_e2d.assemblies.standalone_engine")
-        bare = EngineVariant("lycoming_o320_not_here", "O-320-X", "E-274")
+        bare = EngineVariant("lycoming_o320_not_here", "O-320-X", "E-274", "PC-X")
         self.assertIsNone(bare.preview)
         self.assertEqual(bare.assembly_module, "engines.lycoming_o320_d2j.assemblies.standalone_engine")
 
