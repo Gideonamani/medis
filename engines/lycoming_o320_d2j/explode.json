@@ -1,0 +1,57 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "intake_pipes:2",
+      "roles": [
+        "drain_tubes:2"
+      ],
+      "reason": "The drain tube sits in the bend of its intake pipe, under the cylinder: neither can leave sideways without the other."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "oil_filler",
+      "move": {
+        "up": 366,
+        "outboard": 126,
+        "aft": 173
+      },
+      "reason": "This filler stands on the crankcase and leans aft: tube and dipstick come out along the dipstick's axis."
+    },
+    {
+      "role": "drain_tubes:3",
+      "move": {
+        "down": 60
+      },
+      "reason": "The tube passes under its intake pipe: it drops below the pipe first."
+    },
+    {
+      "role": "generator:adjuster",
+      "move": {
+        "outboard": 60
+      },
+      "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
+    }
+  ],
+  "accepted": [
+    {
+      "a": "Hw_case_l__60803_lifting_strap_",
+      "b": "Crankcase__Crankcase_Right_Half_72082",
+      "max_mm3": 900,
+      "reason": "The lifting strap straddles the split line on top of the case. The halves part sideways, so whichever half carries it, it brushes the other's spine."
+    },
+    {
+      "a": "Hw_case_l__31C-13_starter_stud_",
+      "b": "MZ_6222_drive_casting_and_mount",
+      "max_mm3": 700,
+      "reason": "The starter comes straight forward: on the C172P it stands in an opening of the front left baffle, which leaves no room to drop off its studs first (10 mm down already cuts the baffle). The bare engine shares the path."
+    },
+    {
+      "a": "Hw_starter__LW-31-0.94_bolt_",
+      "b": "Crankcase__Crankcase_Left_Half_72081",
+      "max_mm3": 500,
+      "reason": "The starter comes straight forward: on the C172P it stands in an opening of the front left baffle, which leaves no room to drop off its studs first (10 mm down already cuts the baffle). The bare engine shares the path."
+    }
+  ]
+}

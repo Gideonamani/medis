@@ -1,0 +1,12 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "extends": "../lycoming_o320_d2j/explode.json",
+  "accepted": [
+    {
+      "a": "AccHousing__.*_Accessory_housing_casting$",
+      "b": "LW-15472_Fuel_pump_rocker_arm$",
+      "max_mm3": 800,
+      "reason": "The arm's offset foot is wider than a straight way through the open pump pad: steps of 0 to 17 mm across and 6 mm up or down all touch. The clip only slides parts, so the arm brushes the edge of the opening between 20 and 45 mm of travel."
+    }
+  ]
+}

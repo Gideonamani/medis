@@ -13,9 +13,8 @@ Bakes three glTF animation clips into the reopened 554-solid GLB:
        - 4x Pistons: exact slider-crank reciprocation (stroke = 98.425 mm)
        - 4x Connecting rods: exact crankpin orbit + wrist-pin angular swing
        - ALX-8403 pulley, 12-blade fan & rotor shaft: belt-driven rotation
-  2. `exploded` (6.0 s, 5-tier Option A Uniform Parent-Child Orthogonal Stacking):
-       - Staged non-intersecting separation from outer plumbing/accessories down to
-         the fixed crankshaft anchor (0 collisions, 0 floating confetti).
+  2. `exploded`: the engine comes apart around the crankshaft, stage by stage, from the outside in. The layout and
+       its order come from the engine template (`installation_clip.py`, docs/exploded-view-standard.md section 0).
        - Reassembly is declared in the 4212.animated-study/v1 contract via
          `"clip": "exploded", "reverse": true` (zero duplicate clip bytes).
 
@@ -47,14 +46,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.spec import S as S_B1A
-from engines.lycoming_o320_d2j import interfaces as I_D2J
+from core.explode_plan import Plan
 from export_web import MIB, load_budget, optimize, summary as opt_summary
+from installation_clip import contract_motions, exploded_channels, plan_for
 import valvetrain_motion as VM
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m
 
 REST_CRANK_DEG = 30.0
 OP_DURATION = 8.0
-EXP_DURATION = 6.0
 OIL_FILLER_PREFIXES = ("56c23075_", "72059_", "74065_", "lw-14798_", "75736_")
 
 
@@ -89,16 +88,6 @@ def _qrot(q: tuple[float, float, float, float], v: tuple[float, float, float]) -
 def _q_axis_x(deg: float) -> tuple[float, float, float, float]:
     h = math.radians(deg) * 0.5
     return (math.sin(h), 0.0, 0.0, math.cos(h))
-
-
-def _smoothstep(u: float) -> float:
-    u = max(0.0, min(1.0, u))
-    return u * u * (3.0 - 2.0 * u)
-
-
-def _norm(v: tuple[float, float, float]) -> tuple[float, float, float]:
-    m = math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2)
-    return (0.0, 0.0, 0.0) if m < 1e-12 else (v[0] / m, v[1] / m, v[2] / m)
 
 
 def _load_glb(path: Path) -> tuple[dict, bytearray]:
@@ -148,160 +137,13 @@ def _node_world_bbox_m(g: dict, node: dict) -> tuple[tuple[float, float, float],
     )
 
 
-def _union_box(boxes):
-    return (
-        (min(b[0][0] for b in boxes), min(b[0][1] for b in boxes), min(b[0][2] for b in boxes)),
-        (max(b[1][0] for b in boxes), max(b[1][1] for b in boxes), max(b[1][2] for b in boxes)),
-    )
-
-
-def _shift_box(b, d):
-    return (
-        (b[0][0] + d[0], b[0][1] + d[1], b[0][2] + d[2]),
-        (b[1][0] + d[0], b[1][1] + d[1], b[1][2] + d[2]),
-    )
-
-
-def _proj(b, axis):
-    vals = [
-        x * axis[0] + y * axis[1] + z * axis[2]
-        for x in (b[0][0], b[1][0])
-        for y in (b[0][1], b[1][1])
-        for z in (b[0][2], b[1][2])
-    ]
-    return min(vals), max(vals)
-
-
-def classify_explode_group(name: str) -> str:
-    low = name.lower()
-    if low.startswith("hw_"):
-        # The parts-list hardware names its group: Hw_<group>__<part number>_<description>.
-        group = low[3:].split("__", 1)[0]
-        group = {"alternator": "alt", "carburetor": "carb", "vac": "acc_housing"}.get(group, group)
-        if group in EXPLODE_TIER:
-            return group
-    if low.startswith("crankshaft__"):
-        return "crankshaft"
-    if low.startswith("valvetrain__"):
-        return "valvetrain"
-    if low.startswith(("pistonrod_cyl1__", "pistonrod_cyl3__")):
-        return "piston_r"
-    if low.startswith(("pistonrod_cyl2__", "pistonrod_cyl4__")):
-        return "piston_l"
-    if "crankcase_left" in low:
-        return "case_l"
-    if "crankcase_right" in low:
-        return "case_r"
-    if low.startswith(("cylinder_1__", "cylinder_3__", "sparkplug__rem38e_cyl_1", "sparkplug__rem38e_cyl_3")):
-        return "cyl_r"
-    if low.startswith(("cylinder_2__", "cylinder_4__", "sparkplug__rem38e_cyl_2", "sparkplug__rem38e_cyl_4")):
-        return "cyl_l"
-    if low.startswith("starterring__"):
-        return "starter_ring"
-    if low.startswith("mz_6222"):
-        return "starter"
-    if low.startswith(OIL_FILLER_PREFIXES):
-        return "oil_filler"
-    if low.startswith("acchousing__73818"):
-        return "acc_gasket"
-    if low.startswith("acchousing__") or any(k in low for k in ("filter", "canister", "77852", "53e22144", "76510", "breather")):
-        return "acc_housing"
-    if low.startswith("lw-13353"):
-        return "sump_gasket"
-    if low.startswith("66224"):
-        return "carb_gasket"
-    if low.startswith("10-5217"):
-        return "carb"
-    if low.startswith(("lw-10828", "78914", "70484", "lw-12545", "std-111", "std-551", "31c-15")):
-        return "sump"
-    if low.startswith(("slick_4371", "slick_4370", "bendix_s4ln")):
-        return "mags"
-    if low.startswith("61544_"):
-        return "acc_housing"  # the plunger lives in the housing's bore under the idler eccentric
-    if low.startswith(("lw-15472_", "60096_", "std-33_fuel_pump", "std-1882_fuel_pump")):
-        return "fuel_pump"
-    if low.startswith("c172p_"):
-        return "alt"
-    if low.startswith(("69603_", "lw-15592_", "d2j_induction_", "71973_", "73346_")):
-        return "intake_l" if ("cyl_2" in low or "cyl_4" in low) else "intake_r"
-    if low.startswith(("68759_", "68760_", "68761_", "std-2180_")):
-        return "drain_l" if ("cyl_2" in low or "cyl_4" in low) else "drain_r"
-    if low.startswith(("harness_", "support_")):
-        return "harness"
-    raise ValueError(f"Unclassified O-320 node: {name}")
-
-
-EXPLODE_TIER: dict[str, int] = {
-    "harness": 1, "oil_filler": 1, "drain_l": 1, "drain_r": 1, "intake_l": 1, "intake_r": 1,
-    "mags": 1, "fuel_pump": 1, "alt": 1, "starter": 1, "carb": 1,
-    "carb_gasket": 2, "sump": 2, "acc_housing": 2, "starter_ring": 2,
-    "sump_gasket": 3, "acc_gasket": 3, "cyl_l": 3, "cyl_r": 3,
-    "case_l": 4, "case_r": 4, "valvetrain": 4,
-    "piston_l": 5, "piston_r": 5,
-    "crankshaft": 0,
-}
-
-
-def compute_option_a_offsets(g: dict) -> dict[str, tuple[float, float, float]]:
-    node_boxes: dict[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = {}
-    groups: dict[str, list[str]] = {}
-    for node in g["nodes"]:
-        if "mesh" not in node:
-            continue
-        name = node["name"]
-        node_boxes[name] = _node_world_bbox_m(g, node)
-        groups.setdefault(classify_explode_group(name), []).append(name)
-
-    gbox = {grp: _union_box([node_boxes[n] for n in names]) for grp, names in groups.items()}
-    goff: dict[str, tuple[float, float, float]] = {"crankshaft": (0.0, 0.0, 0.0)}
-
-    def place_after(grp: str, parent: str, raw_axis: tuple[float, float, float], gap_m: float = 0.050):
-        if grp not in gbox:
-            return
-        ax = _norm(raw_axis)
-        p_shifted = _shift_box(gbox[parent], goff[parent])
-        _, p_hi = _proj(p_shifted, ax)
-        c_lo, _ = _proj(gbox[grp], ax)
-        dist = max(0.0, (p_hi + gap_m) - c_lo)
-        goff[grp] = (ax[0] * dist, ax[1] * dist, ax[2] * dist)
-
-    place_after("piston_l", "crankshaft", (0.0, 1.0, 0.0), 0.040)
-    place_after("piston_r", "crankshaft", (0.0, -1.0, 0.0), 0.040)
-    place_after("case_l", "piston_l", (0.0, 1.0, 0.0), 0.055)
-    place_after("case_r", "piston_r", (0.0, -1.0, 0.0), 0.055)
-    place_after("cyl_l", "case_l", (0.0, 1.0, 0.0), 0.060)
-    place_after("cyl_r", "case_r", (0.0, -1.0, 0.0), 0.060)
-    place_after("intake_l", "cyl_l", (0.0, 1.0, 0.0), 0.050)
-    place_after("intake_r", "cyl_r", (0.0, -1.0, 0.0), 0.050)
-    place_after("drain_l", "intake_l", (0.0, 1.0, 0.0), 0.045)
-    place_after("drain_r", "intake_r", (0.0, -1.0, 0.0), 0.045)
-
-    place_after("valvetrain", "crankshaft", (0.0, 0.0, 1.0), 0.055)
-    new_filler = any(name.lower().startswith("56c23075_") for name in node_boxes)
-    filler_axis = I_D2J.OIL_FILLER_AXIS if new_filler else (0.0, 0.0, 1.0)
-    place_after("oil_filler", "valvetrain", filler_axis, 0.045)
-    place_after("harness", "oil_filler", (0.0, 0.0, 1.0), 0.055)
-
-    place_after("starter_ring", "crankshaft", (1.0, 0.0, 0.0), 0.050)
-    place_after("alt", "starter_ring", (1.0, 0.0, 0.0), 0.055)
-    place_after("starter", "starter_ring", (1.0, 0.0, 0.0), 0.055)
-
-    place_after("acc_gasket", "case_l", (-1.0, 0.0, 0.0), 0.045)
-    place_after("acc_housing", "acc_gasket", (-1.0, 0.0, 0.0), 0.050)
-    place_after("mags", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-    place_after("fuel_pump", "acc_housing", (-1.0, 0.0, 0.0), 0.055)
-
-    place_after("sump_gasket", "case_l", (0.0, 0.0, -1.0), 0.045)
-    place_after("sump", "sump_gasket", (0.0, 0.0, -1.0), 0.050)
-    place_after("carb_gasket", "sump", (0.0, 0.0, -1.0), 0.040)
-    place_after("carb", "carb_gasket", (0.0, 0.0, -1.0), 0.045)
-
-    out: dict[str, tuple[float, float, float]] = {}
-    for grp, names in groups.items():
-        d = goff.get(grp, (0.0, 0.0, 0.0))
-        for n in names:
-            out[n] = d
-    return out
+def explode_plan(model: str, doc: dict, mesh_entries: list[tuple[int, int, str, str]]) -> Plan:
+    """The shared exploded layout, from the boxes of the parts at rest (engine frame, Z up, before flattening)."""
+    boxes = {}
+    for old_idx, _, _, cid in mesh_entries:
+        lo, hi = _node_world_bbox_m(doc, doc["nodes"][old_idx])
+        boxes[cid] = tuple(1000.0 * v for v in (*lo, *hi))
+    return plan_for(model, boxes)
 
 
 class GlbAnimator:
@@ -589,7 +431,8 @@ def _merge_mesh_primitives(doc: dict, binary: bytearray) -> bytearray:
     return new_bin
 
 
-def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None, study: dict | None = None) -> list[str]:
+def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: dict[str, int] | None = None,
+                    study: dict | None = None, model: str = "lycoming-o320-d2j") -> list[str]:
     doc, binary = _load_glb(source_glb)
     binary = _merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
@@ -640,9 +483,6 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
     if any(v == 0 for v in chain_counts.values()):
         raise ValueError(f"valve-train parts missing from the GLB: {chain_counts}")
 
-    # Compute Option A explode offsets in engine Z-up coords BEFORE recentering/flattening.
-    offsets = compute_option_a_offsets(doc)
-
     # Collect mesh nodes in stable order and map old index -> flattened index (0..N-1).
     mesh_entries: list[tuple[int, int, str, str]] = []
     for old_idx, node in enumerate(nodes):
@@ -652,15 +492,16 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
         cid = _canonical_part_id(raw)
         mesh_entries.append((old_idx, len(mesh_entries), raw, cid))
 
-    if teardown_layers is not None:
-        from core.system_membership import normalize_solver_layers
-
-        teardown_layers.update(normalize_solver_layers(
-            {cid: EXPLODE_TIER[classify_explode_group(raw)] for _, _, raw, cid in mesh_entries}
-        ))
     part_names = [cid for _, _, _, cid in mesh_entries]
     if len(set(part_names)) != len(part_names):
         raise ValueError("Duplicate canonical part IDs detected during normalization")
+    plan = explode_plan(model, doc, mesh_entries)
+    if teardown_layers is not None:
+        from core.system_membership import normalize_solver_layers
+
+        teardown_layers.update(normalize_solver_layers(plan.layer))
+    if study is not None:
+        study["exploded"] = contract_motions(plan)
 
     # --- Clip 1: operating-cycle (720 deg 4-stroke cycle, 97 keyframes @ 7.5 deg, starting at Cyl 1 Firing TDC = 0 deg) ---
     n_steps = 96
@@ -795,33 +636,9 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, teardown_layers: d
                 op_tracks.append((new_idx, "translation", op_times, trans))
                 break
 
-    # --- Clip 2: exploded (Option A Uniform Parent-Child Orthogonal Stacking, 5 tiers, 6.0 s) ---
-    n_tiers = 5
-    exp_tracks: list[tuple[int, str, list[float], list[float]]] = []
-    for old_idx, new_idx, raw_name, _cid in mesh_entries:
-        node = nodes[old_idx]
-        dx, dy, dz = offsets[raw_name]
-        if abs(dx) + abs(dy) + abs(dz) < 1e-6:
-            continue
-        grp = classify_explode_group(raw_name)
-        tier = EXPLODE_TIER[grp]
-        t_start = EXP_DURATION * (tier - 1) / n_tiers
-        t_end = EXP_DURATION * tier / n_tiers
-        t0 = tuple(node.get("translation", [0.0, 0.0, 0.0]))
-
-        times: list[float] = [0.0]
-        vals: list[float] = list(_to_gltf_t(t0))
-        if t_start > 1e-6:
-            times.append(t_start)
-            vals.extend(_to_gltf_t(t0))
-        for s in range(1, 9):
-            u = _smoothstep(s / 8.0)
-            times.append(t_start + (t_end - t_start) * (s / 8.0))
-            vals.extend(_to_gltf_t((t0[0] + dx * u, t0[1] + dy * u, t0[2] + dz * u)))
-        if t_end < EXP_DURATION - 1e-6:
-            times.append(EXP_DURATION)
-            vals.extend(_to_gltf_t((t0[0] + dx, t0[1] + dy, t0[2] + dz)))
-        exp_tracks.append((new_idx, "translation", times, vals))
+    # --- Clip 2: exploded (roles, template and measured boxes: core/explode_layout.py) ---
+    exp_tracks = exploded_channels(plan, [(new_idx, cid, tuple(nodes[old_idx].get("translation", (0.0, 0.0, 0.0))))
+                                          for old_idx, new_idx, _, cid in mesh_entries], _to_gltf_t)
 
     # --- Flatten scene: replace wrapper node with direct world-space mesh nodes ---
     flat_nodes: list[dict] = []
@@ -977,8 +794,8 @@ def _engine_text() -> dict[str, dict]:
 ENGINE_TEXT = _engine_text()
 
 
-def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers: dict[str, int] | None = None,
-                   study: dict | None = None, engine: str = "lycoming_o320_d2j") -> dict:
+def build_contract(part_names: list[str], decoded_glb: Path, *, study: dict,
+                   teardown_layers: dict[str, int] | None = None, engine: str = "lycoming_o320_d2j") -> dict:
     text = ENGINE_TEXT[engine]
     groups = [
         {"id": "crankcase", "label": "Crankcase and crankshaft"},
@@ -1036,7 +853,7 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
             f"the rear timing gears in mesh ({I_B1A.CRANK_GEAR_TEETH}T crank gear, two {I_B1A.IDLER_GEAR_TEETH}T idlers, "
             f"{I_B1A.CAM_GEAR_TEETH}T cam gear), "
             f"starter ring gear and alternator drive; "
-            f"exploded separation follows MEDIS Option A uniform parent-child orthogonal stacking, with "
+            f"the exploded clip takes the engine apart around the crankshaft, from the outside in, with "
             f"reassembly played in reverse from the same clip."
         ),
         "reference": text["reference"],
@@ -1062,36 +879,9 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, teardown_layers:
                     "allowAssembled": True,
                 },
             },
-            {
-                "id": "exploded",
-                "label": "Exploded overview",
-                "loop": False,
-                "stages": [
-                    {"progress": 0, "label": "Assembled", "note": "Every part seated in its verified assembled place."},
-                    {"progress": 20, "label": "Tier 1 — Plumbing & external accessories", "note": "Harness, intake runners, drainbacks, magnetos, alternator, MZ-6222 starter & MA-4SPA carb clear first."},
-                    {"progress": 40, "label": "Tier 2 — Sump, accessory housing & ring gear", "note": "LW-10828 oil sump, 21A21533-05 accessory housing, oil filter & starter ring gear separate."},
-                    {"progress": 60, "label": "Tier 3 — Cylinders & primary gaskets", "note": "4 finned cylinders, 8 REM38E spark plugs, LW-13353 & 73818 gaskets withdraw cleanly."},
-                    {"progress": 80, "label": "Tier 4 — Crankcase halves & valvetrain", "note": f"{text['case'][0].upper()}{text['case'][1:]} halves split symmetrically; camshaft & tappets lift."},
-                    {"progress": 100, "label": "Fully apart", "note": f"Tier 5: pistons & rods off crankshaft; all {len(part_names)} parts separated with uniform parent-child clearance around the stationary crankshaft."},
-                ],
-            },
-            {
-                "id": "reassembly",
-                "clip": "exploded",
-                "reverse": True,
-                "label": "Reassembly overview",
-                "loop": False,
-                "stages": [
-                    {"progress": 0, "label": "Fully apart", "note": "Single-clip reverse playback of the Option A exploded view."},
-                    {"progress": 20, "label": "Pistons & rods onto crankpins", "note": "Connecting rods and pistons seat onto the crankshaft."},
-                    {"progress": 40, "label": "Crankcase & valvetrain closed", "note": f"{text['case'][0].upper()}{text['case'][1:]} halves and camshaft close around the core."},
-                    {"progress": 60, "label": "Cylinders & gaskets seated", "note": "4 cylinders, LW-13353 sump gasket & 73818 accessory gasket install."},
-                    {"progress": 80, "label": "Sump & accessory housing bolted", "note": "LW-10828 sump, 21A21533-05 housing & starter ring gear bolt up."},
-                    {"progress": 100, "label": "Assembled", "note": "Every part returned to its verified assembled place."},
-                ],
-            },
-        ] + (study or {}).get("motions", []),
-        "systems": (study or {}).get("systems", []),
+            *study["exploded"],
+        ] + study.get("motions", []),
+        "systems": study.get("systems", []),
         "asset_sha256": _sha256(decoded_glb),
     }, teardown_layers=teardown_layers)
 
@@ -1109,7 +899,8 @@ def main() -> int:
     unopt = args.out / f"{args.name}.unopt.glb"
     teardown_layers: dict[str, int] = {}
     study = {}
-    part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers, study=study)
+    part_names = bake_animations(args.source, unopt, teardown_layers=teardown_layers, study=study,
+                                 model=ENGINE_TEXT[args.engine]["model"])
 
     print("Optimizing animated GLB with meshopt (tools/web-export/optimize_model.mjs)...")
     report = optimize(unopt, args.out, args.name, load_budget())

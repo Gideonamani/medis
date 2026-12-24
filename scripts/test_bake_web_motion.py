@@ -352,15 +352,15 @@ class TestWebSystemFlows(unittest.TestCase):
             self.assertEqual(bake_animations(source, enriched, teardown_layers=layers), expected_ids)
             self.assertEqual(baseline.read_bytes(), enriched.read_bytes())
         self.assertEqual(layers, {
-            "crankshaft_forging_75008": 6,
-            "cyl-1-piston": 4,
-            "Crankcase_Right_Half_72082": 3,
-            "Cylinder 1 · nitrided_barrel": 2,
+            "crankshaft_forging_75008": 4,
+            "cyl-1-piston": 1,
+            "Crankcase_Right_Half_72082": 2,
+            "Cylinder 1 · nitrided_barrel": 1,
             "D2J_induction_pipe_cyl_1": 0,
-            "ValveTrain__tappet_body_72877": 3,
-            "Cylinder 1 · pushrod_1": 2,
-            "Cylinder 1 · rocker_1": 2,
-            "cyl-1-intake-valve": 2,
+            "ValveTrain__tappet_body_72877": 2,
+            "Cylinder 1 · pushrod_1": 1,
+            "Cylinder 1 · rocker_1": 1,
+            "cyl-1-intake-valve": 1,
         })
 
     @staticmethod
@@ -1226,11 +1226,11 @@ class TestWebSystemFlows(unittest.TestCase):
         # the animation but is the deepest metadata layer, after moving parts.
         layers = bake.teardown_layers
         self.assertEqual(set(layers), {part["id"] for part in bake.parts})
-        self.assertEqual(layers["Induction_runner_cyl_1"], 0)
-        self.assertEqual(layers["magneto_1_4373_distributor_housing"], 1)
-        self.assertEqual(layers["Crankcase_Left_Half_72081"], 4)
-        self.assertEqual(layers["crankshaft_forging_75008"], 6)
-        self.assertEqual(layers["72566_149_tooth_visual_ring"], max(layers.values()))
+        self.assertEqual(layers["Induction_runner_cyl_1"], 1)
+        self.assertEqual(layers["magneto_1_4373_distributor_housing"], 2)
+        self.assertEqual(layers["Crankcase_Left_Half_72081"], 5)
+        self.assertEqual(layers["crankshaft_forging_75008"], max(layers.values()))
+        self.assertEqual(layers["72566_149_tooth_visual_ring"], 0)  # the ring gear leaves first
 
         clip_ids = [m["id"] for m in bake.motions]
         expected_clips = (

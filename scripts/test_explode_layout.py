@@ -41,6 +41,13 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(t.stages[0].id, "propeller")
         self.assertEqual(t.stages[-1].id, "crankcase")
 
+    def test_a_bare_engine_opens_the_case_wider_and_an_installation_does_not(self):
+        doc = json.loads((L.TEMPLATES / "opposed_engine.json").read_text(encoding="utf-8"))
+        rank = doc["lanes"]["outboard"][0]
+        self.assertEqual(rank["roles"], ["crankcase_half"])
+        self.assertEqual(L.load_template().lanes["outboard"][0].gap, rank["alone_gap_mm"])
+        self.assertEqual(L.load_template(installation="tractor_installation").lanes["outboard"][0].gap, rank["gap_mm"])
+
     def test_unknown_role_is_refused(self):
         with self.assertRaisesRegex(ValueError, "unknown part role"):
             PartRole("gizmo")
@@ -142,7 +149,37 @@ class ClipTests(unittest.TestCase):
         self.assertLess(plan.stages[-1]["end"], 1.0)
 
 
+class NameTests(unittest.TestCase):
+    def test_every_part_of_the_recorded_exports_has_a_role(self):
+        inventory = json.loads((ROOT / "scripts/fixtures/canonical_system_inventory.json").read_text(encoding="utf-8"))
+        for model, groups in inventory.items():
+            for name in (n for names in groups.values() for n in names):
+                with self.subTest(model=model, part=name):
+                    role_of(name, (0.0, -1.0, 0.0))
+
+
 class ExceptionTests(unittest.TestCase):
+    def test_a_file_extends_another_and_wins_over_it(self):
+        def lead(role, mm):
+            return {"role": role, "move": {"up": mm}, "reason": "it stands on a stud"}
+        with tempfile.TemporaryDirectory() as tmp:
+            engine, aircraft = Path(tmp) / "engine.json", Path(tmp) / "aircraft.json"
+            engine.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "lead_mm": [lead("sump", 10), lead("breather", 20)]}))
+            aircraft.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "extends": "engine.json", "lead_mm": [lead("sump", 30)]}))
+            self.assertEqual(L.Exceptions.load(aircraft).lead, {"sump": {"up": 30}, "breather": {"up": 20}})
+
+    def test_a_model_can_say_what_a_part_is_and_must_say_why(self):
+        entry = {"parts": "clamp_.*stay$", "role": "harness"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "roles": [entry]}))
+            with self.assertRaisesRegex(ValueError, "reason"):
+                L.Exceptions.load(path)
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "roles": [entry | {"reason": "it hangs on the leads"}]}))
+            found = L.Exceptions.load(path)
+        self.assertEqual(found.role_for("clamp_left_stay"), PartRole("harness"))
+        self.assertIsNone(found.role_for("clamp_left_strap"))
+
     def test_model_exceptions_are_valid_and_explained(self):
         for path in ROOT.glob("*/*/explode.json"):
             with self.subTest(path=path.name):
