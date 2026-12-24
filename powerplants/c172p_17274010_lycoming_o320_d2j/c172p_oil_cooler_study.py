@@ -41,9 +41,10 @@ _CANDIDATES = (
 
 
 # The installed routes: scripts/study_c172p_cooler_refit.py output (clock rad, standoff and handles mm, pole
-# offsets mm) refitted with the engine elbow screened. scripts/check_c172p_oil_cooler_study.py --refit reports them.
+# offsets mm) refitted with the engine elbow screened, and the supply again with the governor pad studs in the way
+# (#65). scripts/check_c172p_oil_cooler_study.py --refit reports them.
 INSTALLED_REFIT = (
-    ("Supply", (-1.555450, 31.986865, 195.467080, 174.490830, 2.797600, 1.300790, 1.336933, -4.334803, -2.026807, -1.952178)),
+    ("Supply", (-0.659152, 34.028527, 245.864650, 244.450201, -9.422731, -3.356788, -0.826033, -21.131363, -30.009230, -12.787177)),
     ("Return", (1.965217, 24.104772, 155.852704, 146.664276, -35.770103, 21.712755, 61.011110, 65.681925, 83.179728, -47.800721, 40.272280, -6.540345, 3.767114, 49.750055, -0.167156, 30.188970)),
 )
 

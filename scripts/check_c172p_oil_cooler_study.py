@@ -12,7 +12,7 @@ from OCP.gp import gp_Pnt, gp_Vec
 
 from core import castings as C
 from engines.lycoming_o320_d2j.subassemblies import accessories_and_plumbing as accessories
-from engines.lycoming_o320_d2j.subassemblies import accessory_housing, oil_filler
+from engines.lycoming_o320_d2j.subassemblies import accessory_housing, ipc_hardware, oil_filler
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import build_c172p_baffles
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_battery_bay import build_c172p_battery_bay
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
@@ -76,6 +76,9 @@ def _context() -> dict[str, list[bd.Solid]]:
             if "Oil_" not in p.label and not p.label.startswith(("S2495-8-0272", "S2495-8-0306"))
         ],
         "harness": [*accessories.build_o320_standalone_harness(), *accessories.build_dual_slick_4371()],
+        # the elbows left out are the routes' own (MS20823-8)
+        "parts_list_hardware": [p for p in ipc_hardware.build()
+                                if p.label.startswith(("Hw_acc_housing__", "Hw_mags__")) and "MS20823-8" not in p.label],
         "filter_and_breather": accessories.build_o320_oil_filter_and_breather(),
         "dipstick_withdrawal": [
             styled(part, f"Dipstick_{name}_withdrawal", "#e58c28")
