@@ -98,7 +98,7 @@
       ],
       "offAfter": {},
       "onAfter": {
-        "ignition-harness": "The ignition harness are not in yet, and could not get past this.",
+        "ignition-harness": "The ignition harness is not in yet, and could not get past this.",
         "distributor-housing-and-gasket": "The distributor housing and gasket are not in yet, and could not get past this.",
         "distributor-block": "The distributor block is not in yet, and could not get past this.",
         "coil": "The coil is not in yet, and could not get past this.",
@@ -199,7 +199,7 @@
         [0, 0.175, 0]
       ],
       "offAfter": {
-        "ignition-harness": "The ignition harness are in the way."
+        "ignition-harness": "The ignition harness is in the way."
       },
       "onAfter": {
         "distributor-housing-and-gasket": "The distributor housing and gasket are not in yet, and could not get past this.",
@@ -220,7 +220,7 @@
         [0, 0.122, 0]
       ],
       "offAfter": {
-        "ignition-harness": "The ignition harness are in the way.",
+        "ignition-harness": "The ignition harness is in the way.",
         "harness-screws": "The harness screws are in the way.",
         "housing-screws": "The housing screws are in the way.",
         "p-lead-nut-and-washer": "The P-lead nut and washer are in the way.",
@@ -276,7 +276,7 @@
         [0.05, 0, 0]
       ],
       "offAfter": {
-        "ignition-harness": "The ignition harness are in the way.",
+        "ignition-harness": "The ignition harness is in the way.",
         "distributor-housing-and-gasket": "The distributor housing and gasket are in the way.",
         "block-screws": "The block screws are in the way.",
         "harness-screws": "The harness screws are in the way."
@@ -327,7 +327,7 @@
       ],
       "offAfter": {
         "distributor-housing-and-gasket": "The distributor housing and gasket are in the way.",
-        "ignition-harness": "The ignition harness are in the way.",
+        "ignition-harness": "The ignition harness is in the way.",
         "distributor-block": "The distributor block is in the way."
       },
       "onAfter": {
@@ -453,7 +453,7 @@
         "distributor-block": "The distributor block is in the way.",
         "rear-bearing-plate": "The rear bearing plate is in the way.",
         "distributor-gear": "The distributor gear is in the way.",
-        "ignition-harness": "The ignition harness are in the way.",
+        "ignition-harness": "The ignition harness is in the way.",
         "distributor-housing-and-gasket": "The distributor housing and gasket are in the way.",
         "harness-screws": "The harness screws are in the way.",
         "high-tension-spring": "The high tension spring is in the way.",
@@ -565,7 +565,7 @@
       ],
       "offAfter": {
         "distributor-housing-and-gasket": "The distributor housing and gasket are in the way.",
-        "ignition-harness": "The ignition harness are in the way.",
+        "ignition-harness": "The ignition harness is in the way.",
         "rear-bearing-plate": "The rear bearing plate is in the way.",
         "distributor-block": "The distributor block is in the way.",
         "distributor-gear": "The distributor gear is in the way.",

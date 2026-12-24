@@ -6,7 +6,7 @@
  *   node scripts/make-teardown.mjs --report lycoming-lw15472-fuel-pump   # only says what it would make
  *
  * Parts that leave together in the model's `exploded` clip are one piece. `teardown-recipes.json`
- * may join and name them, say which to offer first, and say which nut or screw is threaded onto what
+ * may join, split and name them, say which to offer first, and say which nut, screw or clamp holds what
  * (`fastened`), which a shape cannot show. The rules come from the shapes (`teardown-blocks.mjs`).
  */
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ import { blockedArea, findBlocks, MIN_AREA, movingParts, readModel, trianglesOf 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = (path) => JSON.parse(fs.readFileSync(at(path), 'utf8'));
 
-const plural = (name) => / and |s$/.test(name);
+const plural = (name) => / and |[^s]s$/.test(name);
 /** "The base nuts", but "The P-lead nut": only a plain first word loses its capital. */
 const lower = (name) => (/^[A-Z][a-z]+\b/.test(name) ? name[0].toLowerCase() + name.slice(1) : name);
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -54,10 +54,10 @@ export async function makeTeardown(entry, recipe = {}) {
   const labels = new Map(json(`public/assets/models/${entry.contract.file}`).parts.map(({ id, label }) => [id, label]));
   const moving = movingParts(scene, clip);
 
-  // Parts that start together and go the same way are one group.
+  // Parts that start together and go the same way are one group, unless the recipe splits one off.
   const groups = new Map();
   for (const [name, { node, start, path }] of moving) {
-    const key = JSON.stringify([start.toFixed(2), path.map((step) => step.toArray().map((x) => x.toFixed(1)))]);
+    const key = JSON.stringify([start.toFixed(2), path.map((step) => step.toArray().map((x) => x.toFixed(1))), recipe.split?.includes(name) && name]);
     if (!groups.has(key)) groups.set(key, { id: name, names: [], nodes: [], start, path });
     groups.get(key).names.push(name);
     groups.get(key).nodes.push(node);
@@ -122,8 +122,9 @@ export async function makeTeardown(entry, recipe = {}) {
     const own = new Set([...nut.members, ...stud.members]);
     const caught = Math.max(...all.filter((group) => !own.has(group))
       .map((group) => blockedArea(nuts, stud.members[0].path, trianglesOf(group.nodes))));
-    if (caught < MIN_AREA) throw new Error(`${entry.id}: ${fastener} would not hold ${held}`);
-    stud.areas.set(nut, Math.max(caught, stud.areas.get(nut) ?? 0));
+    if (caught < MIN_AREA) notes.push(`${held} waits for ${fastener} only because the recipe says so`);
+    nut.areas.delete(stud); // It comes off what it holds, however snug the two are.
+    stud.areas.set(nut, Math.max(caught, MIN_AREA, stud.areas.get(nut) ?? 0));
     holds.set(stud, [...(holds.get(stud) ?? []), nut]);
   }
   const order = workableOrder(pieces, (piece, other, area) =>

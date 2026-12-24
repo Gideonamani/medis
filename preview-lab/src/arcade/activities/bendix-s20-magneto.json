@@ -1,0 +1,648 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "bendix-s20-magneto",
+  "model": "bendix-s20-magneto",
+  "level": "practice",
+  "title": "Bendix S-20 magneto",
+  "summary": "The S4LN-21, with its impulse coupling",
+  "source": "Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.",
+  "done": {
+    "off": "Magneto apart",
+    "on": "Magneto together"
+  },
+  "exposure": 1.25,
+  "side": {
+    "azimuthDeg": 40,
+    "elevationDeg": 30
+  },
+  "base": [
+    "pc303_01_magneto_housing_1",
+    "pc303_02_housing_vent_1",
+    "pc303_42_drive_sleeve_bearing_1",
+    "pc303_43_drive_oil_seal_1",
+    "pc303_44_oil_deflector_1",
+    "pc303_47_impulse_stop_pin_1",
+    "pc303_47_impulse_stop_pin_2"
+  ],
+  "pieces": [
+    {
+      "id": "drive-nut-and-cotter-pin",
+      "name": "Drive nut and cotter pin",
+      "nodes": [
+        "pc303_55_impulse_drive_nut_1",
+        "pc303_56_drive_cotter_pin_1"
+      ],
+      "path": [
+        [0, -0.15, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "bushing-washers-and-outer-key": "The bushing, washers and outer key are not in yet, and could not get past this.",
+        "coupling-body": "The coupling body is not in yet, and could not get past this.",
+        "coupling-spring": "The coupling spring is not in yet, and could not get past this.",
+        "coupling-cam-and-weights": "The coupling cam and weights are not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "bushing-washers-and-outer-key",
+      "name": "Bushing, washers and outer key",
+      "tile": "Bushing and washers",
+      "nodes": [
+        "pc303_53_impulse_bushing_1",
+        "pc303_54_drive_lockwasher_1",
+        "pc303_52_impulse_plain_washer_1",
+        "pc303_09_woodruff_key_3"
+      ],
+      "path": [
+        [0, -0.115, 0]
+      ],
+      "offAfter": {
+        "drive-nut-and-cotter-pin": "The drive nut and cotter pin are in the way."
+      },
+      "onAfter": {
+        "coupling-body": "The coupling body is not in yet, and could not get past this.",
+        "coupling-spring": "The coupling spring is not in yet, and could not get past this.",
+        "coupling-cam-and-weights": "The coupling cam and weights are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "coupling-body",
+      "name": "Coupling body",
+      "nodes": [
+        "pc303_51_impulse_coupling_body_1"
+      ],
+      "path": [
+        [0, -0.085, 0]
+      ],
+      "offAfter": {
+        "bushing-washers-and-outer-key": "The bushing, washers and outer key are in the way.",
+        "drive-nut-and-cotter-pin": "The drive nut and cotter pin are in the way."
+      },
+      "onAfter": {
+        "coupling-spring": "The coupling spring is not in yet, and could not get past this.",
+        "coupling-cam-and-weights": "The coupling cam and weights are not in yet, and could not get past this.",
+        "woodruff-key": "The woodruff key is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "coupling-spring",
+      "name": "Coupling spring",
+      "nodes": [
+        "pc303_50_flat_impulse_spring_1"
+      ],
+      "path": [
+        [0, -0.07, 0]
+      ],
+      "offAfter": {
+        "coupling-body": "The coupling body is in the way.",
+        "bushing-washers-and-outer-key": "The bushing, washers and outer key are in the way.",
+        "drive-nut-and-cotter-pin": "The drive nut and cotter pin are in the way."
+      },
+      "onAfter": {
+        "coupling-cam-and-weights": "The coupling cam and weights are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "coupling-cam-and-weights",
+      "name": "Coupling cam and weights",
+      "nodes": [
+        "pc303_49_impulse_cam_and_weights_1"
+      ],
+      "path": [
+        [0, -0.055, 0]
+      ],
+      "offAfter": {
+        "coupling-body": "The coupling body is in the way.",
+        "bushing-washers-and-outer-key": "The bushing, washers and outer key are in the way.",
+        "coupling-spring": "The coupling spring is in the way.",
+        "drive-nut-and-cotter-pin": "The drive nut and cotter pin are in the way."
+      },
+      "onAfter": {
+        "woodruff-key": "The woodruff key is not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "ventilator",
+      "name": "Ventilator",
+      "nodes": [
+        "pc303_40_ventilator_shield_1",
+        "pc303_05_clamp_and_vent_screw_3",
+        "pc303_39_ventilator_shield_washer_1",
+        "pc303_38_ventilator_retainer_1",
+        "pc303_37_ventilator_screen_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.104, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "breaker-cover": "The breaker cover is not in yet, and could not get past this.",
+        "contact-screws": "The contact screws are not in yet, and could not get past this.",
+        "contact-points": "The contact points are not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "breaker-cover-screws",
+      "name": "Breaker cover screws",
+      "tile": "Cover screws ×4",
+      "nodes": [
+        "pc303_41_breaker_cover_screw_1",
+        "pc303_41_breaker_cover_screw_2",
+        "pc303_41_breaker_cover_screw_3",
+        "pc303_41_breaker_cover_screw_4"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.12, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "breaker-cover": "The breaker cover is not in yet, and could not get past this.",
+        "distributor-housing-and-screws": "The distributor housing and screws are not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "output-springs",
+      "name": "Output springs",
+      "tile": "Output springs ×4",
+      "nodes": [
+        "pc303_20_output_contact_spring_1",
+        "pc303_20_output_contact_spring_2",
+        "pc303_20_output_contact_spring_3",
+        "pc303_20_output_contact_spring_4"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.06, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "distributor-block-and-screws": "The distributor block and screws are not in yet, and could not get past this.",
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "retaining-ring-and-washers",
+      "name": "Retaining ring and washers",
+      "tile": "Ring and washers",
+      "nodes": [
+        "pc303_22_distributor_felt_washer_1",
+        "pc303_25_distributor_axle_washer_1",
+        "pc303_26_distributor_retaining_ring_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.036, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "distributor-block-and-screws": "The distributor block and screws are not in yet, and could not get past this.",
+        "felt-strip": "The felt strip is not in yet, and could not get past this.",
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "woodruff-key",
+      "name": "Woodruff key",
+      "nodes": [
+        "pc303_09_woodruff_key_2"
+      ],
+      "path": [
+        [0, 0, -0.025]
+      ],
+      "offAfter": {
+        "coupling-cam-and-weights": "The coupling cam and weights still hold it.",
+        "coupling-body": "The coupling body is in the way."
+      },
+      "onAfter": {
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "identification-plate",
+      "name": "Identification plate",
+      "nodes": [
+        "pc303_57_identification_plate_1",
+        "pc303_58_identification_drive_screw_1",
+        "pc303_58_identification_drive_screw_2"
+      ],
+      "path": [
+        [0, 0, -0.03]
+      ],
+      "offAfter": {},
+      "onAfter": {}
+    },
+    {
+      "id": "ground-screw-and-lockwasher",
+      "name": "Ground screw and lockwasher",
+      "tile": "Ground screw",
+      "nodes": [
+        "pc303_35_ground_fillister_screw_1",
+        "pc303_34_ground_lockwasher_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.05, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "breaker-cover": "The breaker cover is not in yet, and could not get past this.",
+        "ground-spring": "The ground spring is not in yet, and could not get past this.",
+        "capacitor": "The capacitor is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "breaker-cover",
+      "name": "Breaker cover",
+      "nodes": [
+        "pc303_36_breaker_cover_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.07, 0]
+      ],
+      "offAfter": {
+        "breaker-cover-screws": "The breaker cover screws are in the way.",
+        "ground-screw-and-lockwasher": "The ground screw and lockwasher are in the way.",
+        "ventilator": "The ventilator is in the way."
+      },
+      "onAfter": {
+        "ground-spring": "The ground spring is not in yet, and could not get past this.",
+        "contact-screws": "The contact screws are not in yet, and could not get past this.",
+        "contact-points": "The contact points are not in yet, and could not get past this.",
+        "distributor-housing-and-screws": "The distributor housing and screws are not in yet, and could not get past this.",
+        "capacitor": "The capacitor is not in yet, and could not get past this.",
+        "cam-screw-and-washer": "The cam screw and washer are not in yet, and could not get past this.",
+        "breaker-cam": "The breaker cam is not in yet, and could not get past this.",
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "ground-spring",
+      "name": "Ground spring",
+      "nodes": [
+        "pc303_33_ground_leaf_spring_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.038, 0]
+      ],
+      "offAfter": {
+        "breaker-cover": "The breaker cover is in the way.",
+        "ground-screw-and-lockwasher": "The ground screw and lockwasher are in the way."
+      },
+      "onAfter": {
+        "capacitor": "The capacitor is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "contact-screws",
+      "name": "Contact screws",
+      "tile": "Contact screws ×2",
+      "nodes": [
+        "pc303_31_breaker_and_capacitor_screw_1",
+        "pc303_31_breaker_and_capacitor_screw_2",
+        "pc303_30_contact_plain_washer_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.03, 0]
+      ],
+      "offAfter": {
+        "breaker-cover": "The breaker cover is in the way.",
+        "ventilator": "The ventilator is in the way."
+      },
+      "onAfter": {
+        "contact-points": "The contact points are not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "contact-points",
+      "name": "Contact points",
+      "nodes": [
+        "pc303_29_tungsten_breaker_contacts_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, 0.018, 0]
+      ],
+      "offAfter": {
+        "breaker-cover": "The breaker cover is in the way.",
+        "contact-screws": "The contact screws are in the way.",
+        "ventilator": "The ventilator is in the way."
+      },
+      "onAfter": {
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-housing-and-screws",
+      "name": "Distributor housing and screws",
+      "tile": "Distributor housing",
+      "nodes": [
+        "pc303_17_distributor_housing_1",
+        "pc303_18_distributor_housing_plug_1",
+        "pc303_28_housing_join_screw_1",
+        "pc303_28_housing_join_screw_2",
+        "pc303_28_housing_join_screw_3",
+        "pc303_28_housing_join_screw_4",
+        "pc303_28_housing_join_screw_5"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0]
+      ],
+      "offAfter": {
+        "breaker-cover": "The breaker cover is in the way.",
+        "breaker-cover-screws": "The breaker cover screws are in the way."
+      },
+      "onAfter": {
+        "capacitor": "The capacitor is not in yet, and could not get past this.",
+        "distributor-block-and-screws": "The distributor block and screws are not in yet, and could not get past this.",
+        "cam-screw-and-washer": "The cam screw and washer are not in yet, and could not get past this.",
+        "breaker-cam": "The breaker cam is not in yet, and could not get past this.",
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "coil-clamp-screws": "The coil clamp screws are not in yet, and could not get past this.",
+        "coil-clamps": "The coil clamps are not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "capacitor",
+      "name": "Capacitor",
+      "nodes": [
+        "pc303_32_capacitor_1",
+        "pc303_31_breaker_and_capacitor_screw_3"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.042, 0]
+      ],
+      "offAfter": {
+        "breaker-cover": "The breaker cover is in the way.",
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "ground-screw-and-lockwasher": "The ground screw and lockwasher are in the way.",
+        "ground-spring": "The ground spring is in the way."
+      },
+      "onAfter": {
+        "coil": "The coil is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-block-and-screws",
+      "name": "Distributor block and screws",
+      "tile": "Distributor block",
+      "nodes": [
+        "pc303_19_distributor_block_1",
+        "pc303_23_distributor_block_screw_1",
+        "pc303_23_distributor_block_screw_2",
+        "pc303_23_distributor_block_screw_3"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.026, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "retaining-ring-and-washers": "The retaining ring and washers are in the way.",
+        "output-springs": "The output springs are in the way."
+      },
+      "onAfter": {
+        "felt-strip": "The felt strip is not in yet, and could not get past this.",
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this.",
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "coil": "The coil is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "felt-strip",
+      "name": "Felt strip",
+      "nodes": [
+        "pc303_21_electrode_felt_strip_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.038, 0]
+      ],
+      "offAfter": {
+        "distributor-block-and-screws": "The distributor block and screws are in the way.",
+        "retaining-ring-and-washers": "The retaining ring and washers are in the way."
+      },
+      "onAfter": {
+        "distributor-gear": "The distributor gear is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-gear",
+      "name": "Distributor gear",
+      "nodes": [
+        "pc303_24_large_distributor_gear_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.045, 0]
+      ],
+      "offAfter": {
+        "distributor-block-and-screws": "The distributor block and screws are in the way.",
+        "felt-strip": "The felt strip is in the way.",
+        "retaining-ring-and-washers": "The retaining ring and washers are in the way.",
+        "output-springs": "The output springs are in the way."
+      },
+      "onAfter": {
+        "distributor-brush": "The distributor brush is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "distributor-brush",
+      "name": "Distributor brush",
+      "nodes": [
+        "pc303_27_distributor_brush_1"
+      ],
+      "path": [
+        [0, 0.06, 0],
+        [0.11, 0, 0],
+        [0, -0.06, 0]
+      ],
+      "offAfter": {
+        "distributor-gear": "The distributor gear is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "cam-screw-and-washer",
+      "name": "Cam screw and washer",
+      "nodes": [
+        "pc303_16_cam_screw_1",
+        "pc303_15_cam_screw_washer_1"
+      ],
+      "path": [
+        [0, 0.135, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "breaker-cover": "The breaker cover is in the way."
+      },
+      "onAfter": {
+        "breaker-cam": "The breaker cam is not in yet, so there is nothing to hold.",
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "breaker-cam",
+      "name": "Breaker cam",
+      "nodes": [
+        "pc303_14_breaker_cam_1"
+      ],
+      "path": [
+        [0, 0.125, 0]
+      ],
+      "offAfter": {
+        "cam-screw-and-washer": "The cam screw and washer still hold it.",
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "breaker-cover": "The breaker cover is in the way."
+      },
+      "onAfter": {
+        "small-drive-gear": "The small drive gear is not in yet, and could not get past this.",
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "small-drive-gear",
+      "name": "Small drive gear",
+      "nodes": [
+        "pc303_10_small_drive_gear_1",
+        "pc303_09_woodruff_key_1",
+        "pc303_11_breaker_plain_washer_1",
+        "pc303_12_breaker_selected_shim_1"
+      ],
+      "path": [
+        [0, 0.12, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "breaker-cam": "The breaker cam is in the way.",
+        "breaker-cover": "The breaker cover is in the way.",
+        "cam-screw-and-washer": "The cam screw and washer are in the way.",
+        "distributor-block-and-screws": "The distributor block and screws are in the way.",
+        "contact-points": "The contact points are in the way."
+      },
+      "onAfter": {
+        "rotating-magnet-and-bearings": "The rotating magnet and bearings are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "coil-clamp-screws",
+      "name": "Coil clamp screws",
+      "tile": "Coil clamp screws ×2",
+      "nodes": [
+        "pc303_05_clamp_and_vent_screw_1",
+        "pc303_05_clamp_and_vent_screw_2"
+      ],
+      "path": [
+        [0, 0.07, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way."
+      },
+      "onAfter": {
+        "coil-clamps": "The coil clamps are not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "coil-clamps",
+      "name": "Coil clamps",
+      "tile": "Coil clamps ×2",
+      "nodes": [
+        "pc303_04_coil_core_clamp_1",
+        "pc303_04_coil_core_clamp_2"
+      ],
+      "path": [
+        [0, 0.06, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "coil-clamp-screws": "The coil clamp screws still hold it."
+      },
+      "onAfter": {
+        "coil": "The coil is not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "coil",
+      "name": "Coil",
+      "nodes": [
+        "pc303_03_ignition_coil_1"
+      ],
+      "path": [
+        [0, 0.05, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "breaker-cover": "The breaker cover is in the way.",
+        "distributor-block-and-screws": "The distributor block and screws are in the way.",
+        "breaker-cover-screws": "The breaker cover screws are in the way.",
+        "capacitor": "The capacitor is in the way.",
+        "coil-clamps": "The coil clamps still hold it."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "rotating-magnet-and-bearings",
+      "name": "Rotating magnet and bearings",
+      "tile": "Rotating magnet",
+      "nodes": [
+        "pc303_08_rotating_magnet_1",
+        "pc303_06_drive_ball_bearing_1",
+        "pc303_07_drive_selected_shim_1",
+        "pc303_13_breaker_ball_bearing_1"
+      ],
+      "path": [
+        [0, 0.095, 0]
+      ],
+      "offAfter": {
+        "distributor-housing-and-screws": "The distributor housing and screws are in the way.",
+        "breaker-cover": "The breaker cover is in the way.",
+        "small-drive-gear": "The small drive gear is in the way.",
+        "drive-nut-and-cotter-pin": "The drive nut and cotter pin still hold it.",
+        "distributor-block-and-screws": "The distributor block and screws are in the way.",
+        "breaker-cam": "The breaker cam is in the way.",
+        "cam-screw-and-washer": "The cam screw and washer are in the way.",
+        "contact-points": "The contact points are in the way.",
+        "distributor-gear": "The distributor gear is in the way.",
+        "contact-screws": "The contact screws are in the way.",
+        "woodruff-key": "The woodruff key is in the way.",
+        "breaker-cover-screws": "The breaker cover screws are in the way.",
+        "ventilator": "The ventilator is in the way.",
+        "ground-spring": "The ground spring is in the way."
+      },
+      "onAfter": {}
+    }
+  ]
+}
