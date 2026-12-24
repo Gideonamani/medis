@@ -396,7 +396,7 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
     return groups
 
 
-KEEP = 6  # stored versions of one builder, besides those this process used
+KEEP = 3  # stored versions of one builder, besides those this process used
 _used: set[Path] = set()
 
 

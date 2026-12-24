@@ -21,8 +21,10 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
 
 from __future__ import annotations
 
+import copy
 
 import build123d as bd
+from build123d.topology import downcast
 from cad import model
 
 from core.shared_parts import shared
@@ -59,6 +61,14 @@ D2J_ID = "lycoming_o320_d2j"
 _SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
 
 
+def moved_leaf(shape: bd.Shape, loc: bd.Location) -> bd.Shape:
+    """``shape.moved(loc)`` for one solid of an assembly, without the assembly. `moved` copies everything the shape
+    points at, its parent and so every solid beside it included: flattening n solids made n copies of all n."""
+    leaf = copy.deepcopy(shape, {id(shape.parent): None} if shape.parent is not None else None)
+    leaf.wrapped = downcast(shape.wrapped.Moved(loc.wrapped))
+    return leaf
+
+
 def flatten_compound_preserving_transforms(
     shape: bd.Shape,
     prefix: str,
@@ -84,7 +94,7 @@ def flatten_compound_preserving_transforms(
                 )
             )
     else:
-        moved = shape.moved(acc)
+        moved = moved_leaf(shape, acc)
         raw = (getattr(shape, "label", "") or "solid").strip()
         base = raw if raw.startswith(f"{prefix}__") else f"{prefix}__{raw}"
         count = seen.get(base, 0) + 1
@@ -162,7 +172,7 @@ def _leaves(shape: bd.Shape, at: bd.Location) -> list[bd.Shape]:
     children = getattr(shape, "children", None)
     if children:
         return [leaf for child in children for leaf in _leaves(child, at * shape.location)]
-    leaf = shape.moved(at)
+    leaf = moved_leaf(shape, at)
     leaf.label, leaf.color = shape.label, shape.color
     return [leaf]
 

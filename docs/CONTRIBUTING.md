@@ -90,7 +90,7 @@ a model build, so without it a check rebuilds the same part every time it is ask
 
 The Preview Lab bake shares the eleven D2J engine groups between the standalone and C172P
 builds. Pass `--engine-cache build/preview-bake/engine` to reuse them across sequential bakes.
-The workflow restores only `groups-v1`. A builder keeps the versions the run used and the six
+The workflow restores only `groups-v1`. A builder keeps the versions the run used and the three
 most recently used others; the key includes the active build123d and OCP versions. A builder reading non-Python files must
 declare those repository-relative paths with `data_files`. The legacy unkeyed index is ignored.
 Use `MEDIS_BREP_CACHE=0` for a cold bake or omit `--engine-cache`. Do not share a writable

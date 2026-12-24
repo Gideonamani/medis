@@ -17,9 +17,9 @@ leaves it out.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import build123d as bd
-from cad.build123d import memo
 
 from accessories.airborne_211cc import geometry as pump_geo
 from core import castings as C
@@ -680,8 +680,9 @@ def _carb_and_starter(k: Kit) -> None:
             k.stack(tuple(face), n, [("lock", "starter.lock"), ("nut", "starter.nut")], (mount,))
 
 
-@memo
+@lru_cache(maxsize=None)  # `@memo` keeps geometry only, so it built the whole kit again for every group relieved
 def _kit(engine_id: str) -> Kit:
+    """The engine's hardware, built once: read it, do not change it."""
     k = Kit(engine_id)
     _crankcase_attaching_parts(k)
     _relief_valve(k)
@@ -702,10 +703,10 @@ def _kit(engine_id: str) -> Kit:
 
 def build(engine_id: str = "lycoming_o320_d2j") -> list[bd.Shape]:
     """Every listed part but the vacuum pump drive."""
-    return list(_kit(engine_id).parts)
+    return [part.moved(bd.Location()) for part in _kit(engine_id).parts]
 
 
-@memo
+@lru_cache(maxsize=None)
 def _vacuum_kit(engine_id: str) -> Kit:
     """The vacuum pump drive the engine carries on its vacuum pad (Fig. 18 items 7-17) with its Fig. 15 studs."""
     k = Kit(engine_id)
@@ -758,7 +759,7 @@ def _vacuum_kit(engine_id: str) -> Kit:
 
 
 def build_vacuum_drive(engine_id: str = "lycoming_o320_d2j") -> list[bd.Shape]:
-    return list(_vacuum_kit(engine_id).parts)
+    return [part.moved(bd.Location()) for part in _vacuum_kit(engine_id).parts]
 
 
 def _cuts(engine_id: str) -> dict[str, list[bd.Shape]]:

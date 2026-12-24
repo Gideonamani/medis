@@ -132,6 +132,30 @@ class Engines(unittest.TestCase):
                 with self.subTest(engine=engine, group=name):
                     describe(args)
 
+    def test_flattening_one_solid_does_not_copy_its_neighbours(self):
+        import build123d as bd
+
+        from core.materials import finish_of, style
+        from engines.lycoming_o320_d2j.assemblies.standalone_engine import moved_leaf
+
+        solids = [style(bd.Solid.make_box(k, 1, 1), f"box_{k}", "cast_aluminum") for k in (1, 2, 3)]
+        solids[1].label = "two"
+        assembly = bd.Compound(children=solids)
+        leaf, by_build123d = moved_leaf(solids[1], bd.Location((5, 0, 0))), solids[1].moved(bd.Location((5, 0, 0)))
+        self.assertIsNone(leaf.parent)
+        self.assertIsNotNone(by_build123d.parent)  # when this fails, build123d no longer copies it: use `moved`
+        self.assertEqual((leaf.label, leaf.volume, finish_of(leaf), tuple(leaf.color)),
+                         ("two", by_build123d.volume, finish_of(by_build123d), tuple(by_build123d.color)))
+        self.assertEqual(self._box(leaf), self._box(by_build123d))
+        self.assertEqual(len(assembly.children), 3)
+        self.assertIs(solids[1].parent, assembly)
+
+    @staticmethod
+    def _box(shape):
+        from scripts.geometry_cache import _box
+
+        return _box(shape)
+
 
 @unittest.skipUnless(HAS_BUILD123D, "needs build123d")
 class SharedStore(unittest.TestCase):
