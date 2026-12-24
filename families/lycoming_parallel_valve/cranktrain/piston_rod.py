@@ -19,6 +19,7 @@ from cad.build123d import memo
 from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
 from core.primitives import hex_head, label_shape
+from core.shared_parts import shared
 from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.baseline_spec import B as S
 from families.lycoming_parallel_valve.reference_spec import R as S_B1A
@@ -711,6 +712,16 @@ def build_piston_unit(
     return bd.Compound(label=f"piston_assembly_{part_number}", children=children)
 
 
+def conrod_parts() -> list[bd.Shape]:
+    """The solids of `build_conrod_unit`, in its order."""
+    return list(build_conrod_unit().children)
+
+
+def piston_parts(piston: PistonValues, part_number: str, oil_ring: str) -> list[bd.Shape]:
+    """The solids of `build_piston_unit`, in its order."""
+    return list(build_piston_unit(piston, part_number, oil_ring).children)
+
+
 def build_piston_rod_at_cylinder(
     cyl_number: int,
     global_crank_deg: float = 0.0,
@@ -752,13 +763,14 @@ def build_piston_rod_at_cylinder(
     # Rod angle in YZ plane from crankpin -> wrist pin (local rod points along +Y)
     rod_angle_deg = math.degrees(math.atan2(wrist_z - pin_z, wrist_y - pin_y))
 
-    rod = build_conrod_unit().rotate(bd.Axis.X, rod_angle_deg).moved(
+    rod = bd.Compound(children=shared(conrod_parts)).rotate(bd.Axis.X, rod_angle_deg).moved(
         bd.Location((st.x, pin_y, pin_z))
     )
     rod.label = f"cyl{cyl_number}_conrod"
 
     # Piston crown faces +Y for left bank (+1) and -Y for right bank (-1)
-    piston = build_piston_unit(piston_values(sp), piston_part_number(iface), oil_ring_part_number(iface))
+    piston = bd.Compound(children=shared(
+        piston_parts, piston_values(sp), piston_part_number(iface), oil_ring_part_number(iface)))
     if st.bank_sign < 0:
         piston = piston.rotate(bd.Axis.X, 180.0)
     piston = piston.moved(bd.Location((st.x, wrist_y, wrist_z)))

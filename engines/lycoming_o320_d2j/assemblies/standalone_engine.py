@@ -21,10 +21,13 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
 
 from __future__ import annotations
 
+import copy
 
 import build123d as bd
+from build123d.topology import downcast
 from cad import model
 
+from core.shared_parts import shared
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.subassemblies.camshaft import build_valvetrain
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
@@ -58,6 +61,14 @@ D2J_ID = "lycoming_o320_d2j"
 _SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
 
 
+def moved_leaf(shape: bd.Shape, loc: bd.Location) -> bd.Shape:
+    """``shape.moved(loc)`` for one solid of an assembly, without the assembly. `moved` copies everything the shape
+    points at, its parent and so every solid beside it included: flattening n solids made n copies of all n."""
+    leaf = copy.deepcopy(shape, {id(shape.parent): None} if shape.parent is not None else None)
+    leaf.wrapped = downcast(shape.wrapped.Moved(loc.wrapped))
+    return leaf
+
+
 def flatten_compound_preserving_transforms(
     shape: bd.Shape,
     prefix: str,
@@ -83,7 +94,7 @@ def flatten_compound_preserving_transforms(
                 )
             )
     else:
-        moved = shape.moved(acc)
+        moved = moved_leaf(shape, acc)
         raw = (getattr(shape, "label", "") or "solid").strip()
         base = raw if raw.startswith(f"{prefix}__") else f"{prefix}__{raw}"
         count = seen.get(base, 0) + 1
@@ -149,11 +160,26 @@ def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
-    """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
-    base_cyl = build_cylinder_assembly(
+def cylinder_parts(crank_deg: float) -> list[bd.Shape]:
+    """One cylinder assembly's solids at its own origin, with their own labels: every engine here has the same four."""
+    base = build_cylinder_assembly(
         None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX
     )
+    return _leaves(base, bd.Location())
+
+
+def _leaves(shape: bd.Shape, at: bd.Location) -> list[bd.Shape]:
+    children = getattr(shape, "children", None)
+    if children:
+        return [leaf for child in children for leaf in _leaves(child, at * shape.location)]
+    leaf = moved_leaf(shape, at)
+    leaf.label, leaf.color = shape.label, shape.color
+    return [leaf]
+
+
+def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
+    """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
+    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg))
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
@@ -251,53 +277,54 @@ def group_fuel_pump(crank_deg: float = 30.0, engine_id: str = D2J_ID, include_pl
 
 
 # Each group with the clearances of the engine's own parts-list hardware cut into it. Written out one by one, so the
-# geometry cache sees which builder each one calls and rebuilds it when that builder changes.
+# geometry cache sees which builder each one calls and rebuilds it when that builder changes. The group itself is
+# `shared`, so a change to the hardware cuts it again without building it again.
 def relieved_crankcase(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_crankcase(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_crankcase, *args), engine_id)
 
 
 def relieved_crankshaft(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_crankshaft(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_crankshaft, *args), engine_id)
 
 
 def relieved_valvetrain(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_valvetrain(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_valvetrain, *args), engine_id)
 
 
 def relieved_pistons_and_cylinders(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_pistons_and_cylinders(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_pistons_and_cylinders, *args), engine_id)
 
 
 def relieved_spark_plugs(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_spark_plugs(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_spark_plugs, *args), engine_id)
 
 
 def relieved_starter_ring(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_starter_ring(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_starter_ring, *args), engine_id)
 
 
 def relieved_accessory_housing(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_accessory_housing(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_accessory_housing, *args), engine_id)
 
 
 def relieved_sump_and_carburetor(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_sump_and_carburetor(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_sump_and_carburetor, *args), engine_id)
 
 
 def relieved_accessories(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_accessories(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_accessories, *args), engine_id)
 
 
 def relieved_induction_and_drains(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_induction_and_drains(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_induction_and_drains, *args), engine_id)
 
 
 def relieved_harness(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_harness(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_harness, *args), engine_id)
 
 
 def relieved_fuel_pump(engine_id: str, *args) -> list[bd.Shape]:
-    return ipc_hardware.relieve(group_fuel_pump(*args), engine_id)
+    return ipc_hardware.relieve(shared(group_fuel_pump, *args), engine_id)
 
 
 RELIEVED = {f.__name__.removeprefix("relieved_"): f for f in (
