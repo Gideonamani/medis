@@ -19,6 +19,8 @@ TEARDOWN: dict[str, tuple[str, str]] = {
     "baffle": ("cylinder", "@bank"),  # intercylinder baffles, their retainers and hooks
     "carburetor": ("fuel_metering", ""),
     "case": ("crankcase_half", "@side"),
+    # Head on the right half, centre almost on the split line: its centre cannot say which way it comes out.
+    "case.front_main_bolt": ("crankcase_half", "right"),
     "case.front_seal": ("crankshaft", ""),  # the split seal is wrapped round the crankshaft: the halves leave it
     "cooler": ("accessory_housing", ""),
     "cylinder": ("cylinder", "@cyl"),

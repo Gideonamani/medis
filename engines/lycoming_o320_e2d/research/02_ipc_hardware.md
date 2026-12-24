@@ -54,6 +54,17 @@ Reading both sets of drawings side by side showed three places that PR #406 had 
 - The two STD-1623 thread inserts are in the rear face of the left case half, not on the nose slope. The exact holes are `reconstructed`.
 - The upper nose bolt goes through both halves and has a nut; the front belly bolt is a tapped one. They were exchanged.
 
+## Checks
+
+Tested on commit `c91e8d5`, crank at 30° for the assembly audit.
+
+- Full assembly audit: 1,191 valid solids, 63 of 63 interface rules, gates 1, 2, 3 and 5 pass.
+- Overlap at rest, every listed part and the alternator bracket against each part whose box it meets (2,068 pairs, 1 mm³): the oil pump gears in mesh 26 mm³, the alternator washer in the slotted link 8.3 mm³, the drain nipple in the sump 1.1 mm³. The O-320-D2J has the same three.
+- Take-apart sweep (3,882 pairs, 8 mm steps, 300 mm³): the two front main bolts cut the right case half. Their centres lie 0.1 mm left of the split line, and the teardown took the side from the centre. `core/hardware_teardown.py` now sends them out on their head's side. Every other pair is clear or an accepted contact.
+
 ## Takeaway
+
+A side taken from a part's centre is a guess when the part spans the split line. State the side for such parts.
+
 
 Two catalogues that list the same part number do not have to put it in the same place, and one item number can cover two places. Rows are therefore keyed by place (slot), the quantity is checked per place, and each engine's drawing is compared with the other's before a shared position is reused.

@@ -144,6 +144,12 @@ class HardwareRolesTest(unittest.TestCase):
         for name in d2j_labels():
             role_of(name, (0.0, 1.0, 0.0))
 
+    def test_front_main_bolts_leave_on_their_head_side(self) -> None:
+        """Their centre is almost on the split line, and 0.1 mm to its left on the E2D."""
+        part = parse("Hw_case-front_main_bolt__AN6-34A_bolt_1")
+        for y_mm in (0.1, -1.5):
+            self.assertEqual(teardown_role(part, y_mm).unit, "right")
+
     def test_every_listed_slot_has_a_teardown_role_and_no_entry_is_spare(self) -> None:
         slots = {slot for v in VARIANTS.values() if v.hardware for slot in v.hardware.by_slot}
         self.assertFalse([s for s in slots if s not in TEARDOWN and s.split(".")[0] not in TEARDOWN])
