@@ -159,6 +159,15 @@ class NameTests(unittest.TestCase):
 
 
 class ExceptionTests(unittest.TestCase):
+    def test_a_file_extends_another_and_wins_over_it(self):
+        def lead(role, mm):
+            return {"role": role, "move": {"up": mm}, "reason": "it stands on a stud"}
+        with tempfile.TemporaryDirectory() as tmp:
+            engine, aircraft = Path(tmp) / "engine.json", Path(tmp) / "aircraft.json"
+            engine.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "lead_mm": [lead("sump", 10), lead("breather", 20)]}))
+            aircraft.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "extends": "engine.json", "lead_mm": [lead("sump", 30)]}))
+            self.assertEqual(L.Exceptions.load(aircraft).lead, {"sump": {"up": 30}, "breather": {"up": 20}})
+
     def test_a_model_can_say_what_a_part_is_and_must_say_why(self):
         entry = {"parts": "clamp_.*stay$", "role": "harness"}
         with tempfile.TemporaryDirectory() as tmp:

@@ -130,6 +130,7 @@ class Exceptions:
     path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
     `lead`: a role (or role:unit) that steps aside another way than the template says.
     `roles`: parts, by name pattern, that are something else on this model than their name says.
+    A file may extend another one (`extends`, a path relative to it): an aircraft its engine, a variant its sister.
     """
 
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
@@ -150,8 +151,9 @@ class Exceptions:
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before", "roles"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before", "roles", "extends"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
+        base = cls.load(Path(path).parent / doc["extends"]) if "extends" in doc else cls()
         rows = []
         for e in doc.get("keep_together", ()):
             if not str(e.get("reason", "")).strip():
@@ -174,7 +176,8 @@ class Exceptions:
         if not all(str(e.get("reason", "")).strip() for e in doc.get("roles", ())):
             raise ValueError(f"{path}: a role needs a reason")
         roles = tuple((e["parts"], PartRole(*e["role"].split(":"))) for e in doc.get("roles", ()))
-        return cls(tuple(rows), tuple(accepted), lead, before, roles)
+        return cls((*rows, *base.keep_together), (*accepted, *base.accepted), {**base.lead, **lead},
+                   {**base.leaves_before, **before}, (*roles, *base.roles))
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:
