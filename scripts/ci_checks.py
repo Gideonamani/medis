@@ -103,7 +103,8 @@ CHECKS: tuple[Check, ...] = (
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
     # Skipped by `unit-tests`, which has no build123d.
-    Check("geometry-cache", (PY, "-m", "unittest", "-q", "scripts.test_geometry_cache"), "cad"),
+    Check("geometry-cache", (PY, "-m", "unittest", "-q", "scripts.test_geometry_cache",
+          "scripts.test_shared_parts"), "cad"),
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),
     Check("firewall-forward", (PY, "scripts/check_firewall_forward.py", "{out}/firewall_forward"), "cad"),

@@ -29,6 +29,7 @@ from cad.build123d import memo
 from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
+from core.shared_parts import shared
 from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.baseline_spec import B as S
 from families.lycoming_parallel_valve.reference_spec import R as S_B1A
@@ -1368,6 +1369,20 @@ def _build_rear_lockplate_and_bolt() -> list[bd.Part]:
 # Public Builder & `@model` Entrypoint
 # ---------------------------------------------------------------------------
 
+def crankshaft_parts(flange: FlangeValues, bushings: BushingValues, include_rear_gear: bool) -> list[bd.Shape]:
+    """The crankshaft's solids at crank angle 0. These values are all that varies between the engines."""
+    children: list[bd.Shape] = [
+        _build_forged_crankshaft_solid(flange, bushings),
+        _build_front_expansion_plug(flange),
+        *_build_prop_flange_bushings(flange, bushings),
+        _build_rear_dowel(),
+    ]
+    if include_rear_gear:
+        children.append(_build_rear_timing_gear_13S19646())
+        children.extend(_build_rear_lockplate_and_bolt())
+    return children
+
+
 def build_crankshaft(
     crank_deg: float = 0.0,
     include_rear_gear: bool = True,
@@ -1402,16 +1417,7 @@ def build_crankshaft(
     flange = flange_values(iface, sp)
     bushings = bushing_values(iface.PROP_FLANGE_BUSHINGS)
 
-    children: list[bd.Shape] = [
-        _build_forged_crankshaft_solid(flange, bushings),
-        _build_front_expansion_plug(flange),
-        *_build_prop_flange_bushings(flange, bushings),
-        _build_rear_dowel(),
-    ]
-    if include_rear_gear:
-        children.append(_build_rear_timing_gear_13S19646())
-        children.extend(_build_rear_lockplate_and_bolt())
-
+    children = shared(crankshaft_parts, flange, bushings, include_rear_gear)
     if abs(crank_deg) > 1e-6:
         children = [c.rotate(bd.Axis.X, iface.CRANK_ROTATION_SIGN * crank_deg) for c in children]
 

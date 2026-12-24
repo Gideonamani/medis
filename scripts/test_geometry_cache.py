@@ -107,14 +107,18 @@ class GeometryCacheTest(unittest.TestCase):
             (self.root / "engine.py").write_text("SIZE = 12")
             run()
             self.assertEqual(self.calls, 4)
+            self.assertEqual(len(list(cache.rglob("manifest.json"))), 4)  # a version this process used is kept
+            with mock.patch.object(self.G, "KEEP", 1), mock.patch.object(self.G, "_used", set()):
+                run(14)
+            self.assertEqual(self.calls, 5)
             self.assertEqual(len(list(cache.rglob("manifest.json"))), 2)
             with mock.patch.object(self.G.OCP, "__version__", "different"):
                 run()
-            self.assertEqual(self.calls, 5)
+            self.assertEqual(self.calls, 6)
             with mock.patch.dict(os.environ, {"MEDIS_BREP_CACHE": "0"}):
                 run()
                 run()
-            self.assertEqual(self.calls, 7)
+            self.assertEqual(self.calls, 8)
 
     def test_preview_ignores_legacy_index_and_keeps_assembly_order(self):
         from engines.lycoming_o320_d2j.assemblies import standalone_engine

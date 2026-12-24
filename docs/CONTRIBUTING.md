@@ -90,14 +90,26 @@ a model build, so without it a check rebuilds the same part every time it is ask
 
 The Preview Lab bake shares the eleven D2J engine groups between the standalone and C172P
 builds. Pass `--engine-cache build/preview-bake/engine` to reuse them across sequential bakes.
-The workflow restores only `groups-v1`. Each group keeps its two most recently used input
-keys, including the active build123d and OCP versions. A builder reading non-Python files must
+The workflow restores only `groups-v1`. A builder keeps the versions the run used and the six
+most recently used others; the key includes the active build123d and OCP versions. A builder reading non-Python files must
 declare those repository-relative paths with `data_files`. The legacy unkeyed index is ignored.
 Use `MEDIS_BREP_CACHE=0` for a cold bake or omit `--engine-cache`. Do not share a writable
 cache between concurrent processes building the same group. Run
 `python -m scripts.check_preview_cache` with the CAD environment for an isolated full engine
 comparison of uncached, populated, warm and one-evicted-group runs. These timings exclude
 meshing, animation and packaging. Installation-only hardware is still rebuilt.
+
+Engines are made of many of the same parts, so a part is stored by what it is, not by the engine it was built for. A
+builder marks such a part with `core.shared_parts.shared(build, *values)`, where the values are plain and are all that
+the part depends on: the O-320-D2G's crankcase halves have the O-320-D2J's datums, so they are the D2J's. When you add
+a builder that several engines use:
+
+- Work out the engine's values first and pass those, never the engine's name. A group that takes no engine at all, such
+  as the valve train, needs nothing more.
+- A builder that reads many datums takes a `Datums` holding only the names it declares (`crankcase.half_inputs`). It
+  fails on a name that was not declared, so a new datum cannot be left out of the key.
+- `shared` returns copies you may move and relabel. Do that outside the shared builder, so that a cylinder's number or
+  an engine's label is not part of what is stored.
 
 A check over a whole engine should also split its build into groups and its meshing into parts, so that a run after a
 small change pays only for what changed. `scripts/check_o320_full_assembly.py` is the pattern. It builds the groups

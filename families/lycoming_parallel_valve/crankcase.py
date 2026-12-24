@@ -31,6 +31,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import paint_faces, style
+from core.shared_parts import Datums, shared
 
 
 @dataclass(frozen=True)
@@ -2139,6 +2140,42 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
     return hw
 
 
+# Every engine value a crankcase half is made from. `half_inputs` passes on nothing else, so a builder that starts to
+# read another one fails until it is added here, and two engines share a half only when all of these agree.
+HALF_DATUMS = (
+    "ACCESSORY_CASE_BOLT_YZ", "ALT_AFT_PAD_X_RANGE", "ALT_AFT_PAD_Z", "ALT_FWD_PAD_X_RANGE", "ALT_FWD_PAD_Z",
+    "ALT_PAD_BOLT_XS", "ALT_PAD_BOLT_Y", "ALT_PAD_Y_OUTER", "CLOSED_BELLY_BOLT_XZS", "CYLINDERS",
+    "DYNAFOCAL_BARREL_AFT", "DYNAFOCAL_BARREL_FWD", "DYNAFOCAL_BARREL_OD", "DYNAFOCAL_BORE_LAND",
+    "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
+    "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
+    "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
+    "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
+    "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_OUTER_Y",
+    "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
+    "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_REAR", "X_CYL3", "X_CYL4", "X_FRONT_MAIN_END",
+    "X_FRONT_MAIN_START", "X_REAR_MAIN_START",
+)
+HALF_SPEC = (
+    "camshaft_case_bore", "camshaft_z", "center_rear_main_case_bore", "crankcase_cyl_spigot_bore",
+    "crankcase_deck_half_width", "crankcase_rear_peak_z", "crankpin_width", "cyl_stud_large_dia",
+    "front_main_case_bore", "front_oil_seal_bore", "tappet_bore_id", "tappet_cast_draft", "tappet_cast_lip_od",
+    "tappet_foot_dia", "tappet_foot_pocket_end", "tappet_foot_pocket_radial_allowance",
+    "tappet_shroud_seat_depth", "tappet_shroud_seat_dia",
+)
+
+
+def half_inputs(interfaces_mod, spec_accessor) -> Variant:
+    """The engine as a crankcase half sees it: a `Variant` holding only `HALF_DATUMS` and `HALF_SPEC`."""
+    calls = {"dynafocal_ear": [(side, upper) for side in (1, -1) for upper in (True, False)],
+             "tappet_guide": [(cylinder, index) for cylinder in interfaces_mod.CYLINDERS for index in range(len(interfaces_mod.TAPPET_BOSS_DX))]}
+    return Variant(Datums(interfaces_mod, HALF_DATUMS, calls), Datums(spec_accessor, HALF_SPEC))
+
+
+def crankcase_half_parts(inputs: Variant, side: int, rear_mount: RearMountGeometry | None) -> list[bd.Shape]:
+    """One half as a list, from its `half_inputs`: the part engines with the same case share."""
+    return [build_crankcase_half(inputs, side, rear_mount=rear_mount)]
+
+
 def build_crankcase_half_for(
     side: int, interfaces_mod, spec_accessor, *, rear_mount: RearMountGeometry | None = None,
     legacy_filler: bool = True,
@@ -2163,9 +2200,9 @@ def build_crankcase_for(
 ) -> bd.Compound:
     """Build a complete Lycoming parallel-valve 4-cylinder crankcase assembly for any variant."""
     v = Variant(interfaces_mod, spec_accessor)
-    left_half = build_crankcase_half(v, +1, rear_mount=rear_mount)
-    right_half = build_crankcase_half(v, -1, rear_mount=rear_mount)
-    children: list[bd.Shape] = [left_half, right_half]
+    inputs = half_inputs(interfaces_mod, spec_accessor)
+    children: list[bd.Shape] = [half for side in (+1, -1)
+                                for half in shared(crankcase_half_parts, inputs, side, rear_mount)]
     if include_hardware:
         children.extend(build_crankcase_hardware(v))
     return bd.Compound(label=label, children=children)

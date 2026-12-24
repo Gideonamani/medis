@@ -41,7 +41,7 @@ def main():
         compare(baseline, measure("populate", cache))
         compare(baseline, measure("warm", cache))
         # Model the cost of one missing group without editing the source tree.
-        manifest, = (cache / "groups-v1" / "accessories").glob("*/manifest.json")
+        manifest, = (cache / "groups-v1").glob("*relieved_accessories/*/manifest.json")
         manifest.unlink()
         compare(baseline, measure("accessories miss", cache))
 

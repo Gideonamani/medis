@@ -18,6 +18,11 @@ engine builders does (they make their geometry in code). The inputs are compared
 is never returned: it misses and is rebuilt. Loaded solids are checked (valid, same solid count, volume and bounding
 box as stored) before use. ``CAD_GEOMETRY_CACHE=0`` disables the cache and ``CAD_GEOMETRY_CACHE_DIR`` moves it (default
 ``.cache/cad-geometry``; CI keeps it in ``actions/cache``).
+
+A builder can be made of parts other engines have too: it says so with `core.shared_parts.shared`. Those parts, and
+every group a preview bake stores (`bake_group`), are kept under the builder that makes them and the exact values it
+was given (`shared_part`), so an engine whose crankcase datums equal another's loads that crankcase, and an engine
+whose datums differ cannot: the values are in the key. An engine's name is there only when it is an argument.
 """
 
 from __future__ import annotations
@@ -29,10 +34,12 @@ import inspect
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import textwrap
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
@@ -43,7 +50,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.shared_parts import describe, functions_in, sharing  # noqa: E402
 from families.lycoming_parallel_valve import variants  # noqa: E402
+
 FORMAT = 4  # 4: entries record each solid's finish and per-face paint (issue #329)
 # Builders return Solid, Part and Part subclasses (Cylinder, Box, ...). Each shape is stored as the first of these base
 # classes it is an instance of and restored as that class; the checks use only the methods these provide.
@@ -115,6 +124,12 @@ def _imported(node: ast.AST, package: str) -> list[str]:
     return []
 
 
+@lru_cache(maxsize=None)
+def _imports_of(source: str, package: str) -> tuple[str, ...]:
+    """Every module name the text of a file may import, remembered by that text."""
+    return tuple(dict.fromkeys(name for node in ast.walk(ast.parse(source)) for name in _imported(node, package)))
+
+
 def _closure(modules: set[str]) -> set[str]:
     """Repository files reachable from ``modules`` by static imports at any depth, with their packages' __init__."""
     files: set[str] = set()
@@ -128,9 +143,7 @@ def _closure(modules: set[str]) -> set[str]:
                 continue
             files.add(rel)
             package = _module_name(rel) if rel.endswith("__init__.py") else _module_name(rel).rpartition(".")[0]
-            tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                todo.extend(_imported(node, package))
+            todo.extend(_imports_of((ROOT / rel).read_text(encoding="utf-8"), package))
     return files
 
 
@@ -197,13 +210,17 @@ def _dependencies(build: Callable) -> tuple[dict[str, str], set[str]]:
     return own, files
 
 
-def _inputs(build: Callable, args: tuple) -> tuple[dict[str, str], set[str]]:
-    """`_dependencies`, with the engine modules this call can load by a computed name (module docstring)."""
+def _inputs(build: Callable, args: tuple | None) -> tuple[dict[str, str], set[str]]:
+    """`_dependencies`, with the engine modules this call can load by a computed name (module docstring). ``args`` is
+    None for a function whose arguments are not known: it may load any engine."""
     own, files = _dependencies(build)
     if _rel(Path(variants.__file__)) in files:
-        call = inspect.signature(build).bind(*args)
-        call.apply_defaults()
-        files = files | _closure(set(variants.modules_loaded_for(call.arguments.values())))
+        names = []
+        if args is not None:
+            call = inspect.signature(build).bind(*args)
+            call.apply_defaults()
+            names = call.arguments.values()
+        files = files | _closure(set(variants.modules_loaded_for(names)))
     return own, files
 
 
@@ -361,7 +378,10 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
             print(f"      geometry cache miss: {name}: {why}", flush=True)
         except Exception as exc:  # a damaged entry is rebuilt, never trusted
             print(f"      geometry cache miss: {name}: unreadable entry ({exc})", flush=True)
-    groups = build(*args)
+    # Parts several engines or groups are made of (`core.shared_parts`) are kept on their own beside the entries, so
+    # rebuilding this entry reuses those that did not change.
+    with _sharing(cache_dir() / "shared") if enabled() else sharing(None):
+        groups = build(*args)
     if as_list:
         groups = {"parts": list(groups)}
     for solids in groups.values():
@@ -376,40 +396,75 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
     return groups
 
 
-def bake_group(cache: Path, name: str, build: Callable, *args, data_files=()) -> list[bd.Shape]:
-    """Content-addressed cache for a single sequential preview bake worker.
+KEEP = 6  # stored versions of one builder, besides those this process used
+_used: set[Path] = set()
 
-    Keep two recent poses per named group. Old flat engine indexes are never
-    read. Additional non-Python inputs must be repository-relative paths.
+
+def bake_group(cache: Path, name: str, build: Callable, *args, data_files=()) -> list[bd.Shape]:
+    """``build(*args)`` -> [solids] for a preview bake, stored under ``cache/groups-v1`` by what it is (`shared_part`):
+    engines whose group comes from the same builder and arguments use one entry. ``name`` is for the log.
+
+    Additional non-Python inputs must be repository-relative paths.
     """
     if not enabled() or os.environ.get("MEDIS_BREP_CACHE") == "0":
         return build(*args)
     start = time.monotonic()
+    parts, how = shared_part(cache / "groups-v1", build, args, data_files)
+    print(f"BREP {name} {how} {len(parts)} parts {time.monotonic() - start:.2f}s", flush=True)
+    return parts
+
+
+def shared_part(store: Path, build: Callable, args: tuple, data_files=()) -> tuple[list[bd.Shape], str]:
+    """The solids of ``build(*args)`` and "hit" or "miss", from ``store/<builder>/<key>``.
+
+    The key is what makes the part: the builder with everything it can reach (`_inputs`), the exact values of its
+    arguments (`core.shared_parts.describe`, which refuses a value it cannot spell out) and the source of any function
+    among them. No engine's name is in it unless it is an argument. `shared` calls inside ``build`` use the same store.
+    """
+    fn = inspect.unwrap(build)
+    name = re.sub(r"[^\w.]+", "-", f"{fn.__module__}.{fn.__qualname__}")
+    described = tuple(describe(a) for a in args)
     own, files = _inputs(build, args)
+    for extra in functions_in(args):
+        more_own, more_files = _inputs(extra, None)
+        own, files = {**own, **more_own}, files | more_files
     files.update(data_files)
     sources = {rel: _sha(ROOT / rel) for rel in sorted(files)}
-    key = json.dumps([_fixed_inputs(name, args), own, sources], sort_keys=True)
-    folder = cache / "groups-v1" / name
+    key = json.dumps([_fixed_inputs(name, described), own, sources], sort_keys=True)
+    folder = store / name
     entry = folder / hashlib.sha256(key.encode()).hexdigest()
     index = entry / "manifest.json"
     if index.is_file():
         try:
             manifest = json.loads(index.read_text(encoding="utf-8"))
-            if manifest["sources"] == sources and _inputs_match(manifest, name, args, own) is None:
+            if manifest["sources"] == sources and _inputs_match(manifest, name, described, own) is None:
                 parts = _load(entry, manifest)["parts"]
                 os.utime(entry, None)
-                print(f"BREP {name} hit {len(parts)} parts {time.monotonic() - start:.2f}s", flush=True)
-                return parts
+                _used.add(entry)
+                return parts, "hit"
         except Exception as exc:
             print(f"BREP {name} invalid entry: {exc}", flush=True)
-    _store(entry, {"parts": list(build(*args))}, name, args, own, files)
+    with _sharing(store):
+        built = list(build(*args))
+    _store(entry, {"parts": built}, name, described, own, files)
+    _used.add(entry)
     # Use the stored copy, not the shapes just built: a shape read back from BREP tessellates differently from the
     # one in memory, so this makes a cold bake write the same GLB as a warm one, and lets two engines that build the
     # same part share it byte for byte in a family library (scripts/family_library.py, #330).
     parts = _load(entry, json.loads(index.read_text(encoding="utf-8")))["parts"]
-    older = [p for p in folder.iterdir() if p != entry and len(p.name) == 64
+    older = [p for p in folder.iterdir() if p not in _used and len(p.name) == 64
              and all(c in "0123456789abcdef" for c in p.name) and (p / "manifest.json").is_file()]
-    for stale in sorted(older, key=lambda p: p.stat().st_mtime_ns, reverse=True)[1:]:
+    for stale in sorted(older, key=lambda p: p.stat().st_mtime_ns, reverse=True)[KEEP:]:
         shutil.rmtree(stale)
-    print(f"BREP {name} miss {len(parts)} parts {time.monotonic() - start:.2f}s", flush=True)
-    return parts
+    return parts, "miss"
+
+
+def _sharing(store: Path):
+    """Take the `core.shared_parts.shared` calls of the block from ``store``."""
+    def take(build: Callable, *values) -> list[bd.Shape]:
+        start = time.monotonic()
+        parts, how = shared_part(store, build, values)
+        print(f"      shared part {how}: {getattr(inspect.unwrap(build), '__name__', build)} "
+              f"({len(parts)} solids) in {time.monotonic() - start:.1f}s", flush=True)
+        return parts
+    return sharing(take)
