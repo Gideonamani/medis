@@ -88,6 +88,15 @@ class HardwareRolesTest(unittest.TestCase):
         for name in d2j_labels():
             role_of(name, (0.0, 1.0, 0.0))
 
+    def test_the_bare_engine_can_be_laid_out(self) -> None:
+        # An aircraft-only role (baffles, cowling) on an engine part stops the engine's own bake.
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from installation_clip import plan_for
+
+        parts = json.loads((D2J / "fingerprints.json").read_text(encoding="utf-8"))["parts"]
+        plan = plan_for("lycoming-o320-d2j", {name: tuple(p["box"]) for name, p in parts.items()})
+        self.assertFalse([n for n in d2j_labels() if n in plan.hidden])
+
     def test_per_cylinder_parts_leave_with_their_own_cylinder(self) -> None:
         units = defaultdict(set)
         for name in d2j_labels():

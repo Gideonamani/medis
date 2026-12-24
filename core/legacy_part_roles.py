@@ -64,7 +64,9 @@ _RULES: list[tuple[str, str, str]] = [
     (r"hw_case_l__lw-13792_", "crankshaft", ""),  # the split seal is wrapped round the crankshaft: the halves leave it
     (r"hw_case_(left|right|l|r)__", "crankcase_half", "@side"),
     (r"hw_cyl_[lr]__.*cyl(\d)", "cylinder", r"\1"),
-    (r"hw_cyl_[lr]__", "baffles", ""),
+    # the intercylinder baffles, their retainers and hooks come off with the cylinders of their bank
+    (r"hw_cyl_r__", "cylinder", "1"),
+    (r"hw_cyl_l__", "cylinder", "2"),
     (r"hw_acc_housing__.*_filter_(washer|lockwasher|nut|bolt)_", "oil_filter", ""),  # over the adapter flange
     (r"hw_(acc_housing|vac)__", "accessory_housing", ""),
     (r"hw_sump__", "sump", ""),
