@@ -27,6 +27,12 @@ import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
   container: HTMLElement;
+  /**
+   * A larger element around `container` for the canvas to cover, so `setHeld` can draw a part
+   * outside the stage. The view still fills only `container`, which also takes the pointer; the
+   * rest of the canvas is clear and lets touches through.
+   */
+  surface?: HTMLElement;
   onDiagnostics?: (diag: PerformanceDiagnostics) => void;
   onCameraSettled?: () => void;
   onAnimationTime?: (time: number, duration: number) => void;
@@ -186,15 +192,16 @@ export class SceneManager {
 
     // Experiment flags (issue #29) override the tier defaults only when set in the URL.
     this.renderer = new THREE.WebGLRenderer({
-      antialias: this.flags.aa ?? this.qualityInfo.tier !== 'mobile-eco',
-      alpha: false,
+      // With a surface there is no refining at rest, so edges are always smoothed here.
+      antialias: this.flags.aa ?? (Boolean(options.surface) || this.qualityInfo.tier !== 'mobile-eco'),
+      alpha: Boolean(options.surface),
       powerPreference: 'high-performance',
       preserveDrawingBuffer: false,
       stencil: true, // filled section faces
       ...(this.flags.prec ? { precision: this.flags.prec } : {}),
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.flags.dpr ?? this.qualityInfo.maxDpr));
-    this.renderer.setSize(width, height, false);
+    this.sizeCanvas();
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
@@ -208,10 +215,16 @@ export class SceneManager {
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
-    canvas.style.touchAction = 'none';
-    this.container.appendChild(canvas);
+    if (options.surface) {
+      canvas.classList.add('scene-surface');
+      this.container.style.touchAction = 'none';
+      options.surface.appendChild(canvas);
+    } else {
+      canvas.style.touchAction = 'none';
+      this.container.appendChild(canvas);
+    }
 
-    this.controls = new OrbitControls(this.activeCamera, canvas);
+    this.controls = new OrbitControls(this.activeCamera, options.surface ? this.container : canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.rotateSpeed = 0.85;
@@ -243,11 +256,12 @@ export class SceneManager {
 
     this.setupLighting();
     if (this.flags.env) this.setupEnvironment();
-    if (this.flags.still && StillRefiner.isSupported(this.renderer)) this.refiner = new StillRefiner(this.renderer, 8);
+    if (this.flags.still && !options.surface && StillRefiner.isSupported(this.renderer)) this.refiner = new StillRefiner(this.renderer, 8);
     if (!this.flags.glass) document.documentElement.classList.add('medis-no-glass');
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(this.container);
+    if (options.surface) this.resizeObserver.observe(options.surface);
 
     this.requestRender();
   }
@@ -739,7 +753,7 @@ export class SceneManager {
 
   private pickHit(clientX: number, clientY: number, prefer?: (mesh: THREE.Mesh) => boolean) {
     if (!this.modelRoot) return null;
-    const rect = this.renderer.domElement.getBoundingClientRect();
+    const rect = (this.options.surface ? this.container : this.renderer.domElement).getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return null;
 
     this.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
@@ -1016,6 +1030,31 @@ export class SceneManager {
     this.scene.background = background;
   }
 
+  /** The engine inside the stage, then the held part over the whole surface. */
+  private renderOnSurface(surface: HTMLElement): void {
+    const all = surface.getBoundingClientRect();
+    const stage = this.container.getBoundingClientRect();
+    const x = stage.left - all.left;
+    const y = stage.top - all.top;
+    const up = all.height - y - stage.height;
+    const { renderer, perspCamera } = this;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, all.width, all.height);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.setViewport(x, up, stage.width, stage.height);
+    renderer.setScissor(x, up, stage.width, stage.height);
+    renderer.setScissorTest(true);
+    renderer.render(this.scene, this.activeCamera);
+    this.lastSceneCalls = renderer.info.render.calls;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, all.width, all.height);
+    if (!this.held.size) return;
+    perspCamera.setViewOffset(stage.width, stage.height, -x, -y, all.width, all.height);
+    this.renderHeld();
+    perspCamera.clearViewOffset();
+  }
+
   /** How much of a part shows from here, 0 to 1, looking past the meshes in `ignore`. */
   visibleShare(meshes: readonly THREE.Mesh[], ignore: ReadonlySet<THREE.Mesh>): number {
     return visibleShare(this.renderer, this.scene, this.activeCamera, meshes, ignore);
@@ -1251,9 +1290,12 @@ export class SceneManager {
     if (this.needsRender) {
       this.needsRender = false;
       renderedThisTick = true;
-      this.renderer.render(this.scene, this.activeCamera);
-      this.lastSceneCalls = this.renderer.info.render.calls;
-      if (this.held.size) this.renderHeld();
+      if (this.options.surface) this.renderOnSurface(this.options.surface);
+      else {
+        this.renderer.render(this.scene, this.activeCamera);
+        this.lastSceneCalls = this.renderer.info.render.calls;
+        if (this.held.size) this.renderHeld();
+      }
       this.options.onRender?.();
 
       this.frameCounter += 1;
@@ -1295,8 +1337,13 @@ export class SceneManager {
       this.orthoCamera.updateProjectionMatrix();
     }
 
-    this.renderer.setSize(width, height, false);
+    this.sizeCanvas();
     this.requestRender();
+  }
+
+  private sizeCanvas(): void {
+    const { clientWidth, clientHeight } = this.options.surface ?? this.container;
+    this.renderer.setSize(Math.max(1, clientWidth), Math.max(1, clientHeight), false);
   }
 
   private syncOrthoFrustumToDistance(dist: number): void {

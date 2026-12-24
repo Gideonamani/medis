@@ -7,6 +7,7 @@ import {
   type ArcadeMode,
 } from '../arcade/arcade-game.ts';
 import { loadStats, setTimedRounds, timedRounds } from '../arcade/arcade-store.ts';
+import { teardownBestKey, TEARDOWN_MAX } from '../arcade/teardown-order.ts';
 import { QUIZ_BANKS } from '../quiz/quiz-banks.ts';
 import { quizBestKey } from '../quiz/quiz-game.ts';
 import { escapeHtml } from './html.ts';
@@ -39,10 +40,15 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
     mode: 'missing-recall', title: 'Missing Parts · Hard',
     short: 'Type the names', long: 'Type the names of the missing parts. Three mistakes end the round.',
   },
+  {
+    mode: 'teardown', title: 'Teardown order',
+    short: 'Take a cylinder off, then refit it',
+    long: 'Drag the parts of one cylinder off the engine in a workable order, then put them back.',
+  },
 ];
 
 /** Listed so students know what is coming; see issue #53. */
-const UPCOMING = ['Trace the flow', 'Teardown order', 'Fault finder', 'Spot the defect', 'IPC match'];
+const UPCOMING = ['Trace the flow', 'Fault finder', 'Spot the defect', 'IPC match'];
 
 export function renderArcadeView(container: HTMLElement): void {
   const stats = loadStats();
@@ -51,6 +57,7 @@ export function renderArcadeView(container: HTMLElement): void {
   /** The best score: 'Best 4/5' in a phone row's right-hand column, 'Best 4 / 5' under a card's text on computers. */
   const bestMarkup = (value: string | number, total: number) =>
     `<span class="arcade-best"><span class="narrow-text">Best ${value}/${total}</span><span class="wide-text">Best ${value} / ${total}</span></span>`;
+  const teardown = [stats.best[teardownBestKey('off')], stats.best[teardownBestKey('on')]].filter((score) => score !== undefined);
   /** The button on a card (computers only): play icon, name, chevron. */
   const cueMarkup = (label: string) => `${icons.play(24)}<span class="arcade-cue-label">${label}</span>${icons.chevron(24)}`;
 
@@ -81,6 +88,7 @@ export function renderArcadeView(container: HTMLElement): void {
                   <small class="wide-text">${game.long}</small>
                 </span>
                 ${game.mode.startsWith('missing-') ? bestMarkup(stats.best[game.mode] ?? '–', game.mode === 'missing-snap' ? 5 : 10) : ''}
+                ${game.mode === 'teardown' ? bestMarkup(teardown.length ? Math.max(...teardown) : '–', TEARDOWN_MAX) : ''}
                 <span class="${index === 0 ? 'button-primary' : 'button-outline'} arcade-play-cue" aria-hidden="true">${cueMarkup('Play')}</span>
                 ${icons.chevron(18)}
               </a>

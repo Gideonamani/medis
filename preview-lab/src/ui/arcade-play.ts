@@ -5,6 +5,7 @@
  * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import { MissingPlay } from './missing-play.ts';
+import { TeardownPlay } from './teardown-play.ts';
 import { snapParts } from '../arcade/missing-parts.ts';
 import * as THREE from 'three';
 import {
@@ -103,7 +104,7 @@ export class ArcadePlay {
   /** A part being looked at from the results list. */
   private reviewing: string | null = null;
   private recorded = false;
-  private missing?: MissingPlay;
+  private play?: MissingPlay | TeardownPlay;
   private disposed = false;
   /** What everything else turns into while an answer is being shown. */
   private readonly ghost = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -111,7 +112,7 @@ export class ArcadePlay {
 
   constructor(options: ArcadePlayOptions) {
     this.options = options;
-    const modelId = options.mode === 'internals' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
+    const modelId = options.mode === 'internals' || options.mode === 'teardown' ? INTERNALS_MODEL_ID : ARCADE_MODEL_ID;
     this.entry = options.registry.models.find((model) => model.id === modelId) ?? options.registry.models[0];
   }
 
@@ -138,8 +139,13 @@ export class ArcadePlay {
     this.options.host.querySelector('.quiz')!.addEventListener('click', (event) => this.handleClick(event));
     window.addEventListener(THEME_EVENT, this.themeHandler);
 
-    this.sceneManager = new SceneManager({ container: this.el('.quiz-canvas') });
-    if (!this.options.mode.startsWith('missing-')) this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
+    const teardown = this.options.mode === 'teardown';
+    // In Teardown order the part in hand is also drawn over the dock, outside the stage.
+    this.sceneManager = new SceneManager({
+      container: this.el('.quiz-canvas'),
+      surface: teardown ? this.el('.quiz') : undefined,
+    });
+    if (!teardown && !this.options.mode.startsWith('missing-')) this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (point) => this.handleTap(point.clientX, point.clientY, point.pointerType === 'touch' ? 14 : 5),
       onDoubleTap: (point) => this.handleDoubleTap(point.clientX, point.clientY),
     }, { multiTapWindowMs: DOUBLE_TAP_MS }).dispose;
@@ -152,7 +158,7 @@ export class ArcadePlay {
     if (this.timer !== null) window.clearInterval(this.timer);
     window.removeEventListener(THEME_EVENT, this.themeHandler);
     this.loader.abortPending();
-    this.missing?.dispose();
+    this.play?.dispose();
     this.disposeGestures?.();
     this.visuals.dispose();
     this.ghost.dispose();
@@ -187,6 +193,11 @@ export class ArcadePlay {
       if (this.disposed || !this.sceneManager) return;
 
       const root = bundle.gltf.scene;
+      if (this.options.mode === 'teardown') {
+        this.play = new TeardownPlay(this.el('.quiz'), this.sceneManager, bundle);
+        overlay.classList.add('is-ready');
+        return;
+      }
       if (this.options.mode !== 'internals') {
         // Take the cowling off before framing, so the engine fills the view.
         const covers: THREE.Object3D[] = [];
@@ -216,7 +227,7 @@ export class ArcadePlay {
       if (mode === 'missing-snap' || mode === 'missing-recall') {
         this.focused = true;
         this.resetView();
-        this.missing = new MissingPlay(mode, this.el('.quiz'), this.sceneManager, this.visuals,
+        this.play = new MissingPlay(mode, this.el('.quiz'), this.sceneManager, this.visuals,
           this.hierarchy, this.targets, this.radius);
       } else {
         this.startRound();

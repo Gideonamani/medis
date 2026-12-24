@@ -885,3 +885,154 @@
   border-radius: 8px;
   padding: 0 12px;
 }
+
+/* --- Teardown order --- */
+/* The canvas covers the whole game, so the part in hand is drawn over the dock too. */
+.quiz.is-teardown { position: relative; isolation: isolate; }
+.scene-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.quiz.is-teardown .quiz-top,
+.quiz.is-teardown .quiz-head { z-index: 32; }
+.quiz.is-teardown .quiz-bar { margin-bottom: 8px; }
+.quiz.is-teardown .quiz-panel { gap: 4px; padding-block: 10px calc(4px + env(safe-area-inset-bottom)); overflow: hidden; background: var(--surface-elevated); }
+.quiz.is-teardown .missing-card { z-index: 33; gap: 4px; }
+.quiz.is-teardown .missing-card .button-outline {
+  flex: none;
+  min-height: 44px;
+  margin-left: 8px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.quiz.is-teardown .missing-card .icon-link { flex: none; align-self: start; }
+.teardown-way { font-weight: inherit; }
+.teardown-score b {
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 500;
+}
+.teardown-score.is-negative b { color: var(--danger); }
+
+.teardown-dock {
+  display: flex;
+  gap: 6px;
+  height: 108px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  border: 2px dashed transparent;
+  border-radius: var(--radius-md);
+}
+.teardown-dock.is-empty {
+  align-items: center;
+  justify-content: center;
+  border-color: var(--border);
+  color: var(--text-secondary);
+  text-align: center;
+}
+.teardown-dock.is-over { border-color: var(--accent-text); background: var(--surface-subtle); }
+.teardown-part {
+  display: flex;
+  flex: 0 0 92px;
+  flex-direction: column;
+  align-items: center;
+  height: 100px;
+  padding: 2px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  /* A swipe along the dock scrolls it; a pull out of it picks the part up. */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Dark metal needs a lighter ground than the dark themes' subtle surface. */
+:root:not([data-theme='warm-light']) .teardown-part { background: var(--border); }
+button.teardown-part { cursor: grab; }
+.teardown-part img { width: 62px; height: 62px; pointer-events: none; }
+.teardown-part span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+}
+.teardown-part.is-selected { border-color: var(--text-primary); }
+.teardown-part.is-held img { opacity: 0.15; }
+.teardown-part.is-wrong,
+:root:not([data-theme='warm-light']) .teardown-part.is-wrong { border-color: var(--danger); background: var(--danger-bg); }
+.teardown-actions { display: flex; justify-content: space-between; gap: 8px; }
+.quiz.is-waiting .teardown-actions { visibility: hidden; }
+
+.teardown-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  display: grid;
+  place-items: end center;
+  overflow-y: auto;
+  padding: 16px;
+}
+.teardown-sheet[hidden] { display: none; }
+.teardown-sheet > div {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+}
+.teardown-sheet h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 28px; }
+.teardown-sheet p { margin: 0; color: var(--text-secondary); }
+.teardown-sheet small { color: var(--text-secondary); font-size: 13px; }
+.teardown-sheet ul {
+  display: grid;
+  gap: 8px;
+  max-height: 30vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.teardown-sheet li { padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-subtle); font-size: 14px; }
+.teardown-sheet li b { display: block; font-weight: 500; }
+.teardown-total { font-size: 44px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.teardown-choices { display: grid; gap: 8px; }
+
+@media (min-width: 821px), (orientation: landscape) and (max-height: 520px) {
+  /* The dock stands beside the engine: tiles wrap, and it scrolls up and down. */
+  .teardown-dock {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    height: auto;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+  .teardown-dock.is-empty { align-content: center; }
+  .teardown-part { touch-action: pan-y; }
+  .teardown-sheet { place-items: center; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .quiz.is-teardown { grid-template-columns: minmax(0, 1fr) 136px; }
+  .quiz.is-teardown :is(.quiz-top, .quiz-panel) { padding: 8px 8px 0; }
+  .quiz.is-teardown .quiz-meta { flex-direction: column; gap: 0; }
+  .teardown-way { display: none; }
+  .teardown-dock { flex-flow: column nowrap; align-content: stretch; }
+  .teardown-part { flex: 0 0 100px; }
+  .teardown-actions { flex-direction: column; gap: 0; }
+  .teardown-actions .text-button { padding-block: 0; }
+  .teardown-sheet { place-items: start center; padding: 52px 8px 8px; }
+  .teardown-sheet > div { gap: 8px; max-width: 600px; padding: 12px 16px; }
+  .teardown-choices { grid-template-columns: 1fr 1fr; }
+}
