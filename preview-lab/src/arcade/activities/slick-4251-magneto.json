@@ -388,9 +388,9 @@
       "id": "rear-bearing-plate",
       "name": "Rear bearing plate",
       "nodes": [
+        "rear_bearing_plate",
         "rear_bearing_outer_race",
         "gear_shaft_bushing",
-        "rear_bearing_plate",
         "bearing_plate_screw_1",
         "bearing_plate_screw_2"
       ],

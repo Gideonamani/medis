@@ -49,7 +49,7 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
   {
     mode: 'teardown', title: 'Teardown order',
     short: 'Take something apart, then rebuild it',
-    long: 'Pick a cylinder or a magneto, drag its parts off in an order that works, then put them back.',
+    long: 'Pick a cylinder, magneto, alternator, starter or fuel pump, drag its parts off in an order that works, then put them back.',
   },
 ];
 

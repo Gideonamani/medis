@@ -69,6 +69,18 @@ test('the magneto comes apart from both ends, and only what is in the way counts
   }
 });
 
+test('a nut or clip holds what it is fastened to, which the shapes alone would miss', () => {
+  for (const [id, held, fastener] of [
+    ['plane-power-10-1051-alternator', 'drive-end-frame', 'case-nuts'],
+    ['electro-mz-6222-starter', 'mounting-bolts', 'mounting-nuts'],
+    ['lycoming-lw15472-fuel-pump', 'lower-body-and-valves', 'clamp-screws'],
+    ['lycoming-lw15472-fuel-pump', 'pivot-pin', 'pivot-pin-clips'],
+  ]) {
+    const piece = findActivity(id).pieces.find((candidate) => candidate.id === held);
+    assert.match(piece.offAfter[fastener], /still hold it\.$/, `${id}: ${held}`);
+  }
+});
+
 test('pieces that do not depend on each other go in either order', () => {
   const round = new TeardownRound(cylinder, 'off');
   for (const id of ['screws', 'cover', 'shaft', 'rocker2', 'cap', 'rocker1']) {

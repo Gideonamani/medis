@@ -1,0 +1,194 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "plane-power-10-1051-alternator",
+  "model": "plane-power-10-1051-alternator",
+  "level": "practice",
+  "title": "Plane-Power 10-1051 alternator",
+  "summary": "A belt-driven alternator",
+  "source": "Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.",
+  "done": {
+    "off": "Alternator apart",
+    "on": "Alternator together"
+  },
+  "side": {
+    "azimuthDeg": 35,
+    "elevationDeg": 24
+  },
+  "base": [
+    "rotor_shaft",
+    "drive_end_cooling_fan_proxy",
+    "rotor_field_winding_proxy",
+    "drive_end_claw_poles_proxy",
+    "rear_claw_poles_proxy"
+  ],
+  "pieces": [
+    {
+      "id": "pulley-nut",
+      "name": "Pulley nut",
+      "nodes": [
+        "pulley_retaining_nut"
+      ],
+      "path": [
+        [0, 0.185, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "pulley": "The pulley is not in yet, and could not get past this.",
+        "drive-end-frame": "The drive end frame is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "pulley",
+      "name": "Pulley",
+      "nodes": [
+        "single_v_belt_pulley"
+      ],
+      "path": [
+        [0, 0.15, 0]
+      ],
+      "offAfter": {
+        "pulley-nut": "The pulley nut is in the way."
+      },
+      "onAfter": {
+        "drive-end-frame": "The drive end frame is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "rear-vent-cover",
+      "name": "Rear vent cover",
+      "nodes": [
+        "rear_rectifier_vent_cover",
+        "field_terminal_1",
+        "field_terminal_2"
+      ],
+      "path": [
+        [0, -0.18, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "slip-ring-end-frame": "The slip ring end frame is not in yet, and could not get past this.",
+        "rear-bearing-fan-and-slip-rings": "The rear bearing, fan and slip rings are not in yet, and could not get past this.",
+        "stator": "The stator is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "case-nuts",
+      "name": "Case nuts",
+      "tile": "Case nuts ×2",
+      "nodes": [
+        "case_closing_nut_1",
+        "case_closing_washer_1",
+        "case_closing_washer_2",
+        "case_closing_nut_2"
+      ],
+      "path": [
+        [0, -0.03, 0],
+        [-0.039, 0, 0.0089]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "slip-ring-end-frame": "The slip ring end frame is not in yet, and could not get past this.",
+        "drive-end-frame": "The drive end frame is not in yet, so there is nothing to hold.",
+        "stator": "The stator is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "slip-ring-end-frame",
+      "name": "Slip ring end frame",
+      "nodes": [
+        "rear_slip_ring_end_cast_frame",
+        "field_brush_holder_proxy",
+        "rectifier_heat_sink_proxy",
+        "output_stud_insulator",
+        "output_stud"
+      ],
+      "path": [
+        [0, -0.13, 0]
+      ],
+      "offAfter": {
+        "rear-vent-cover": "The rear vent cover is in the way.",
+        "case-nuts": "The case nuts are in the way."
+      },
+      "onAfter": {
+        "rear-bearing-fan-and-slip-rings": "The rear bearing, fan and slip rings are not in yet, and could not get past this.",
+        "stator": "The stator is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "rear-bearing-fan-and-slip-rings",
+      "name": "Rear bearing, fan and slip rings",
+      "tile": "Bearing, fan, slip rings",
+      "nodes": [
+        "rear_bearing_proxy",
+        "rear_cooling_fan_proxy",
+        "field_slip_ring_a_proxy",
+        "field_slip_ring_b_proxy"
+      ],
+      "path": [
+        [0, -0.096, 0]
+      ],
+      "offAfter": {
+        "slip-ring-end-frame": "The slip ring end frame is in the way.",
+        "rear-vent-cover": "The rear vent cover is in the way."
+      },
+      "onAfter": {
+        "stator": "The stator is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "drive-end-frame",
+      "name": "Drive end frame",
+      "nodes": [
+        "front_drive_end_cast_frame",
+        "drive_end_bearing_proxy",
+        "case_closing_stud_1",
+        "case_closing_stud_2"
+      ],
+      "path": [
+        [0, 0.1, 0]
+      ],
+      "offAfter": {
+        "pulley": "The pulley is in the way.",
+        "case-nuts": "The case nuts still hold it.",
+        "pulley-nut": "The pulley nut is in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "stator",
+      "name": "Stator",
+      "nodes": [
+        "laminated_stator_core",
+        "frame_join_register",
+        "stator_winding_packet_01",
+        "stator_winding_packet_02",
+        "stator_winding_packet_03",
+        "stator_winding_packet_04",
+        "stator_winding_packet_05",
+        "stator_winding_packet_06",
+        "stator_winding_packet_07",
+        "stator_winding_packet_08",
+        "stator_winding_packet_09",
+        "stator_winding_packet_10",
+        "stator_winding_packet_11",
+        "stator_winding_packet_12",
+        "stator_winding_packet_13",
+        "stator_winding_packet_14",
+        "stator_winding_packet_15",
+        "stator_winding_packet_16",
+        "stator_winding_packet_17",
+        "stator_winding_packet_18"
+      ],
+      "path": [
+        [0, -0.095, 0]
+      ],
+      "offAfter": {
+        "slip-ring-end-frame": "The slip ring end frame is in the way.",
+        "rear-vent-cover": "The rear vent cover is in the way.",
+        "rear-bearing-fan-and-slip-rings": "The rear bearing, fan and slip rings are in the way.",
+        "case-nuts": "The case nuts are in the way."
+      },
+      "onAfter": {}
+    }
+  ]
+}
