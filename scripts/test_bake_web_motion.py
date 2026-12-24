@@ -384,6 +384,18 @@ class TestWebSystemFlows(unittest.TestCase):
         ]
 
     @unittest.skipUnless(importlib.util.find_spec("numpy") is not None, "requires numpy")
+    def test_o320_bake_sorts_every_magneto_the_engines_place(self):
+        """A magneto part the web export cannot sort stops the whole bake (the D2G's 4251/4250, #412)."""
+        from scripts.bake_o320_web_release import classify_explode_group, _semantic_material_name
+
+        for model in ("4371", "4370", "4251", "4250"):
+            for part in ("main_frame", "distributor_housing", "pilot_adapter", "harness_plate"):
+                name = f"Slick_{model}_left_{part}"
+                with self.subTest(name=name):
+                    self.assertEqual(classify_explode_group(name), "mags")
+        self.assertEqual(_semantic_material_name("Slick_4251_left_main_frame"),
+                         _semantic_material_name("Slick_4371_left_main_frame"))
+
     def test_standalone_starter_contract_and_clip_agree(self):
         import copy
         from scripts.bake_o320_web_release import _load_glb, _pack_glb, bake_animations, build_contract
