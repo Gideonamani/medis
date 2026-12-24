@@ -16,6 +16,7 @@ import build123d as bd
 from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
+from families.lycoming_76_series.strict import cut_all, fuse_all
 
 RAIL = 12.0  # half width of the parting flange
 POCKET = 24.0  # how far from the parting face the pocket round a bolt head reaches
@@ -43,19 +44,6 @@ REAR_CAVITY = ((-1.0, -135.0), (94.0, -135.0), (94.0, 82.0), (84.0, 112.0), (82.
                (-1.0, 197.0))
 
 
-def _sound(step: str, build, *args):
-    """`C.fuse_all` and `C.cut_all` leave out a piece they cannot join and only print a warning. Here that is an error."""
-    lost: list[str] = []
-    warn, C._warn = C._warn, lambda text: lost.append(text) if "dropped" in text else None
-    try:
-        result = build(*args)
-    finally:
-        C._warn = warn
-    if lost:
-        raise RuntimeError(f"crankcase, {step}: {'; '.join(lost)}")
-    return result
-
-
 def _box(x, y, z) -> bd.Solid:
     (x0, x1), (y0, y1), (z0, z1) = sorted(x), sorted(y), sorted(z)
     return bd.Solid.make_box(x1 - x0, y1 - y0, z1 - z0).moved(bd.Location((x0, y0, z0)))
@@ -73,6 +61,14 @@ def _loft(sections) -> bd.Part:
 def _outline(pts, y0: float, y1: float) -> bd.Part:
     face = bd.make_face(bd.Polyline(*[(x, y0, z) for x, z in pts], close=True))
     return bd.extrude(face, amount=y1 - y0, dir=(0, 1, 0))
+
+
+def _on_rod(v, x: float, y: float) -> tuple[float, float, float]:
+    """The point at |y| on the pushrod of the lifter at `x`: `rod_line` runs from (dx, |y|, z) of its inner ball."""
+    (x0, y0, z0), (dx, dy, dz) = v.rod_line
+    t = (y - y0) / dy
+    sign = 1 if x > min((c for _, c in (*v.cylinders[1], *v.cylinders[-1])), key=lambda c: abs(abs(c - x) - x0)) else -1
+    return (x + sign * dx * t, y, z0 + dz * t)
 
 
 def _cylinder_pad(x: float, v, y0: float) -> list[bd.Shape]:
@@ -93,7 +89,8 @@ def _outside(v, side: int) -> list[bd.Shape]:
     for x in v.rods[-side]:  # the other bank's rods pass between this bank's pads
         out.append(C.cyl_x(x - 25.0, x + 25.0, 2 * v.rod_sweep + 11.0))
     for x in v.lifters[side]:
-        out.append(_cyl_y(x, v.cam_z, 30.0, 99.0, 35.0))
+        out.append(_cyl_y(x, v.cam_z, 30.0, 88.0, 35.0))
+        out.append(C.cyl_along(_on_rod(v, x, 76.0), _on_rod(v, x, 100.0), 34.0))  # it turns to meet the pushrod
     for x in v.thru_xs:
         out += [_cyl_y(x, sz * v.thru_z, 0.0, v.deck if abs(x - v.thru_xs[1]) < 1 else 104.0, 25.0) for sz in (1, -1)]
     out += [_cyl_y(x, z, 0.0, 50.0, 24.0) for x, z in v.nose_bolts]
@@ -136,7 +133,7 @@ def _inside(v, side: int) -> list[bd.Shape]:
         out.append(_box((x0, x1), (0.0, 20.0), (cam, 165.0)))
     out += [_box((x - 12.0, x + 12.0), (0.0, 24.0), (40.0, 104.0)) for x in v.thru_xs]  # below the lobes
     for x in v.lifters[side]:
-        out += [_cyl_y(x, cam, 30.0, 99.0, 35.0), _box((x - 5.0, x + 5.0), (40.0, 72.0), (cam, 146.0))]
+        out += [_cyl_y(x, cam, 30.0, 88.0, 35.0), _box((x - 5.0, x + 5.0), (40.0, 72.0), (cam, 146.0))]
     out += [_cyl_y(x, sz * v.thru_z, 0.0, 100.0, 25.0) for x in v.thru_xs for sz in (1, -1)]
     out += [C.cyl_x(v.rear_chamber[1], v.rear_chamber[1] + 3.0, 36.0, 0.0, cam)]
     return out
@@ -150,9 +147,11 @@ def _cuts(v, side: int) -> list[bd.Shape]:
             C.cyl_x(-158.7, v.cheek_relief[0], v.cheek_relief[1])]
     out += [C.cyl_x(x0 - 1.5, x1 + 0.5, v.cam_bore, 0.0, cam) for x0, x1 in v.cam_bearings]
     out += [_cyl_y(x, 0.0, 74.0, v.deck + 5.0, v.spigot) for _, x in v.cylinders[side]]
+    r = v.spigot / 2  # the base seal sits in a 45 degree chamfer
+    out += [bd.Solid.make_cone(r + 0.2, r + 5.2, 5.0, bd.Plane(origin=(x, v.deck - 4.0, 0), z_dir=(0, 1, 0))) for _, x in v.cylinders[side]]
     out += [C.cyl_x(x - 20.0, x + 20.0, 2 * v.rod_sweep) for x in v.rods[-side]]
     for x in v.lifters[side]:
-        out += [_cyl_y(x, cam, 20.0, 120.0, v.lifter_bore), _cyl_y(x, cam, 87.0, 120.0, 27.0)]
+        out += [_cyl_y(x, cam, 20.0, 88.0, v.lifter_bore), C.cyl_along(_on_rod(v, x, 82.0), _on_rod(v, x, 130.0), v.shroud_seat)]
     deep = {12.7: 27.0, 9.525: 24.0}
     for _, x in v.cylinders[side]:
         out += [_cyl_y(x + dx, z, v.deck - deep[d], v.deck + 5.0, d + 0.1) for dx, z, d in v.studs
@@ -202,13 +201,13 @@ def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]
         allowed.append(_box(v.starter_x, v.starter_y, (v.starter_z, 0.0)) if side > 0 else
                        C.cyl_z(100.0, 200.0, 46.0, v.filler[0], -v.filler[1]))
         allowed += [_cyl_y(x, z, 0.0, RAIL, 14.0) for x, z, *_ in v.split_bolts]
-        silhouette = _sound("outline", C.fuse_all, allowed)
-        body = _sound("outside", C.fuse_all, _outside(v, side))
-        body = _sound("hollows", C.cut_all, body & silhouette, _hollows(v))
-        body = _sound("inside", C.fuse_all, [body, *[p & silhouette for p in _inside(v, side)],
+        silhouette = fuse_all(allowed)
+        body = fuse_all(_outside(v, side))
+        body = cut_all(body & silhouette, _hollows(v))
+        body = fuse_all([body, *[p & silhouette for p in _inside(v, side)],
                            *[_cyl_y(x, z, 0.0, RAIL, 17.0) & silhouette for x, z, *_ in v.split_bolts]])
         half_space = _box((-700.0, 50.0), (0.0, 200.0), (-300.0, 300.0))
-        body = _sound("bores", C.cut_all, body & half_space, _cuts(v, side))
+        body = cut_all(body & half_space, _cuts(v, side))
         body = max(body.solids(), key=lambda s: s.volume)
     finally:
         C.BOP_CHECK = before
@@ -219,7 +218,7 @@ def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]
 
 def bearing_shell(x: float, length: float, od: float, bore: float, side: int, label: str) -> bd.Shape:
     """Half of a main bearing 18D26097, with its oil hole in the middle."""
-    ring = C.cut_all(C.cyl_x(x - length / 2, x + length / 2, od), [C.cyl_x(x - length, x + length, bore),
+    ring = cut_all(C.cyl_x(x - length / 2, x + length / 2, od), [C.cyl_x(x - length, x + length, bore),
                                                                  _cyl_y(x, 0.0, 0.0, 60.0, 6.0)])
     half = max((ring & _box((x - 50, x + 50), (0.1, 60), (-60, 60))).solids(), key=lambda s: s.volume)
     return M.style(half if side > 0 else half.mirror(bd.Plane.XZ), label, "bearing_shell")
@@ -240,7 +239,7 @@ def pad_stud(root: tuple[float, float, float], tip: tuple[float, float, float], 
 
 
 def stud(x: float, z: float, y0: float, y1: float, d: float, label: str) -> bd.Shape:
-    return M.style(C.fuse_all([_cyl_y(x, z, y0 + 1.0, y1 - 1.0, d), _cyl_y(x, z, y0, y1, d - 2.0)]), label, "fastener_black")
+    return M.style(fuse_all([_cyl_y(x, z, y0 + 1.0, y1 - 1.0, d), _cyl_y(x, z, y0, y1, d - 2.0)]), label, "fastener_black")
 
 
 def _hex_y(af: float, height: float, x: float, z: float, seat: float, side: int) -> bd.Shape:
@@ -252,15 +251,15 @@ def split_bolt(x: float, z: float, length: float, side: int, seat: float, eye: b
     """A 1/4 in bolt with its washer, tapped into the half opposite its head, and the lifting eye if it holds one."""
     out, under = [], seat
     if eye:
-        plate = C.fuse_all([_cyl_y(x, z, seat, seat + EYE, 13.0), _box((x - 5.0, x + 5.0), (seat, seat + EYE), (z, z + 16.0)),
+        plate = fuse_all([_cyl_y(x, z, seat, seat + EYE, 13.0), _box((x - 5.0, x + 5.0), (seat, seat + EYE), (z, z + 16.0)),
                             _cyl_y(x, z + 21.0, seat, seat + EYE, 23.0)])
-        plate = C.cut_all(plate, [_cyl_y(x, z, 0.0, 60.0, 6.6), _cyl_y(x, z + 21.0, 0.0, 60.0, 15.0)])
+        plate = cut_all(plate, [_cyl_y(x, z, 0.0, 60.0, 6.6), _cyl_y(x, z + 21.0, 0.0, 60.0, 15.0)])
         out.append(M.style(plate, label.replace("bolt", "lifting_eye") + "_LW15063", "plated_bolt_steel"))
         under += EYE
-    washer = C.cut_all(_cyl_y(x, z, under, under + 1.6, 12.6), [_cyl_y(x, z, 0.0, 90.0, 6.6)])
+    washer = cut_all(_cyl_y(x, z, under, under + 1.6, 12.6), [_cyl_y(x, z, 0.0, 90.0, 6.6)])
     out.append(M.style(washer, label.replace("bolt", "washer") + "_STD8", "plated_bolt_steel"))
     under += 1.6
-    bolt = C.fuse_all([_cyl_y(x, z, under - length, under + 0.5, 6.2), _hex_y(11.1, 4.4, x, z, under, 1)])
+    bolt = fuse_all([_cyl_y(x, z, under - length, under + 0.5, 6.2), _hex_y(11.1, 4.4, x, z, under, 1)])
     out.append(M.style(bolt, label, "fastener_cadmium"))
     if side > 0:
         return out
@@ -274,8 +273,8 @@ def nose_bolt(x: float, z: float, label: str) -> list[bd.Shape]:
     """AN6-36A across the nose, 3-13/16 in long, with a washer at each end and its nut."""
     s = NOSE_SEAT
     end = -s - 1.6 + 96.8
-    bolt = C.fuse_all([_cyl_y(x, z, -s - 2.0, end, 9.5), _hex_y(14.3, 5.6, x, z, s + 1.6, -1)])
-    nut = C.cut_all(_hex_y(14.3, 7.0, x, z, s + 1.6, 1), [_cyl_y(x, z, 0.0, 90.0, 9.6)])
-    ring = [C.cut_all(_cyl_y(x, z, side * s, side * (s + 1.6), 16.0), [_cyl_y(x, z, -90.0, 90.0, 9.7)]) for side in (1, -1)]
+    bolt = fuse_all([_cyl_y(x, z, -s - 2.0, end, 9.5), _hex_y(14.3, 5.6, x, z, s + 1.6, -1)])
+    nut = cut_all(_hex_y(14.3, 7.0, x, z, s + 1.6, 1), [_cyl_y(x, z, 0.0, 90.0, 9.6)])
+    ring = [cut_all(_cyl_y(x, z, side * s, side * (s + 1.6), 16.0), [_cyl_y(x, z, -90.0, 90.0, 9.7)]) for side in (1, -1)]
     return [M.style(bolt, f"{label}_AN6_36A", "fastener_cadmium"), M.style(nut, f"{label}_nut_STD596", "fastener_cadmium"),
             *(M.style(r, f"{label}_washer_{n}_STD33", "plated_bolt_steel") for n, r in enumerate(ring, 1))]

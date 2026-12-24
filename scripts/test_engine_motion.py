@@ -40,7 +40,8 @@ class EngineMotion(unittest.TestCase):
                     self.assertLess(math.dist(big_end, journal), 1e-6)
 
     def test_every_rod_joins_its_crankpin_to_its_piston_pin(self):
-        self.assert_rods_join(self.EM.PARALLEL_VALVE)
+        for engine in ("lycoming_o320_d2j", "lycoming_o320_h2ad"):
+            self.assert_rods_join(self.EM.running_gear(engine))
 
     def test_a_six_of_another_stroke_and_rod_joins_too(self):
         cylinders = {n: CylinderStation(n, -100.0 * n, 1 if n % 2 == 0 else -1, 120.0 * n, 0.0, 180.0, 50.0)
@@ -79,9 +80,9 @@ class EngineMotion(unittest.TestCase):
     def test_every_built_engine_has_its_own_entry_and_an_unknown_one_is_refused(self):
         from families.lycoming_parallel_valve.variants import VARIANTS
 
-        self.assertEqual(set(self.EM.RUNNING_GEAR), {"lycoming_io320_b1a", *VARIANTS})
-        with self.assertRaisesRegex(KeyError, "lycoming_o320_h2ad has no running gear"):
-            self.EM.running_gear("lycoming_o320_h2ad")
+        self.assertEqual(set(self.EM.RUNNING_GEAR), {"lycoming_io320_b1a", "lycoming_o320_h2ad", *VARIANTS})
+        with self.assertRaisesRegex(KeyError, "lycoming_o235 has no running gear"):
+            self.EM.running_gear("lycoming_o235")
 
     def test_an_engine_without_a_motion_it_must_have_is_refused(self):
         node = {"name": "any name at all", "mesh": 0, "extras": {"part_motion": "crank"}}

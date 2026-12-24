@@ -31,6 +31,7 @@ def case_values() -> tuple:
         ("cylinders", by_side((c.bank_sign, (n, c.x)) for n, c in cylinders)), ("rods", by_side((c.bank_sign, c.x) for _, c in cylinders)),
         ("rod_sweep", 102.0), ("spigot", S.crankcase_cyl_spigot_bore), ("studs", I.CYLINDER_STUDS),
         ("lifters", by_side((c.bank_sign, I.tappet_x(n, k)) for n, c in cylinders for k in (0, 1))), ("lifter_bore", S.tappet_bore_id),
+        ("rod_line", I.PUSHROD_LINE), ("shroud_seat", S.shroud_seat_bore),
         ("thru_xs", I.THRU_STUD_XS), ("thru_z", S.thru_stud_z), ("nose_bolts", I.NOSE_BOLTS_XZ),
         ("main_bore", S.main_case_bore), ("cheek_relief", CHEEK_RELIEF),
         ("saddles", ((-334.1, -300.6), (I.X_REAR_MAIN_END, I.X_REAR_MAIN_START))),

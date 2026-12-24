@@ -18,12 +18,15 @@ import json
 import math
 from collections.abc import Sequence
 
+import h2ad_valvetrain_motion
 import valvetrain_motion as VM
 from core.part_motion import SIDED, PartMotion
 from core.running_gear import BeltDrive, RunningGear
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN
+from engines.lycoming_o320_h2ad import interfaces as H2AD
+from engines.lycoming_o320_h2ad.spec import S as H2AD_S
 from web_glb import RootFrame, node_pose, q_axis_x, qinv, qmul, qrot, recenter_node_mesh_to_pivot
 
 REST_CRANK_DEG = VM.REST_CRANK_DEG
@@ -56,6 +59,10 @@ RUNNING_GEAR: dict[str, RunningGear] = {
     "lycoming_o320_d2j": PARALLEL_VALVE,
     "lycoming_o320_e2d": PARALLEL_VALVE,
     "lycoming_o320_e2h": PARALLEL_VALVE,
+    # The 76 series: camshaft off the pump gear, rockers on studs. Its alternator belt comes with the alternator.
+    "lycoming_o320_h2ad": RunningGear(
+        cylinders=H2AD.CYLINDERS, conrod_length=H2AD_S.conrod_length, gears=H2AD.GEAR_TRAIN,
+        valve_train=h2ad_valvetrain_motion, belts={}, rest_crank_deg=H2AD.REST_CRANK_DEG),
 }
 
 
