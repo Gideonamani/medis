@@ -18,11 +18,13 @@ crankcase nose face.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 import build123d as bd
 from cad import model
 
+from core.hardware_names import parse as parse_hardware
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
@@ -33,7 +35,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_carb_airbox import build
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_ducting import build_c172p_ducting
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_mount import build_c172p_engine_mount
-from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust
+from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import FLANGE_THICKNESS, build_c172p_exhaust, stack_mate
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import build_c172p_firewall
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_induction_filter import build_filter
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import build_c172p_plumbing
@@ -167,6 +169,36 @@ def layer_of(name: str) -> str:
     return _engine_layer(name)
 
 
+def fitted_hardware(engine_parts: list) -> list:
+    """The engine's parts-list hardware as this aircraft fits it.
+
+    * The MS20823-8 cooler elbows are the ones the hoses are routed from (`c172p_plumbing.py`), clocked to them, so
+      the engine's own pair is left out.
+    * The exhaust washers and nuts clamp the riser flanges, so they sit outboard of them, and each 31C-12 exhaust pad
+      stud shows its catalogued 1-1/2 in. less the 5/8 in. (two diameters, `illustrative`) screwed into the head.
+    """
+    head_face_z = stack_mate(1)[0].origin.Z
+    out = []
+    for part in engine_parts:
+        label = part.label
+        slot = getattr(parse_hardware(label), "slot", "")
+        if slot == "cooler.elbow":
+            continue
+        fastener = slot in ("cylinder.exhaust_washer", "cylinder.exhaust_lock", "cylinder.exhaust_nut")
+        stud = re.match(r"Cylinder_\d__exhaust_pad_stud_", label)
+        if fastener or stud:  # the exhaust ports face straight down (-Z)
+            moved = part.moved(bd.Pos(0, 0, -FLANGE_THICKNESS)) if fastener else part
+            if stud:
+                box = part.bounding_box()
+                tip = head_face_z - (1.5 - 0.625) * 25.4
+                shank = bd.Solid.make_cylinder((box.max.X - box.min.X) / 2, box.max.Z - tip,
+                                               bd.Plane((box.center().X, box.center().Y, tip)))
+                moved = part.fuse(shank).solids()[0]
+            part = styled(moved, label, part.color)
+        out.append(part)
+    return out
+
+
 def installation_parts(
     *, crank_deg: float = REST_CRANK_DEG, livery: bool = True, engine_parts: list | None = None
 ) -> list[LayerPart]:
@@ -177,8 +209,10 @@ def installation_parts(
     """
     out: list[LayerPart] = []
     if engine_parts is None:
-        engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg)
-    for s in engine_parts:
+        # The 172P fits its own vacuum pump drive on the pad (c172p_engine_accessories.py).
+        engine_parts = standalone_o320_d2j_parts(include_crankcase_hardware=False, crank_deg=crank_deg,
+                                                 include_vacuum_drive=False)
+    for s in fitted_hardware(engine_parts):
         solids = s.solids()
         for i, solid in enumerate(solids, 1):
             # A few engine parts (the conrod bolts) are two solids under one label.

@@ -54,9 +54,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.95, 0.36, 0.72],
-    "target": [-0.18, 0.01, 0.16],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.95,
+      0.36,
+      0.72
+    ],
+    "target": [
+      -0.18,
+      0.01,
+      0.16
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 0.82,
     "notes": "Matches PC-O-320-D2J Figs. 8–10 orthographic isometric orientation: cylinder base flange & piston upper-left (-Z), cylinder head & rocker box lower-right (+Z), pushrod shroud tubes top (+Y), exhaust port bottom (-Y)."
   },
@@ -132,7 +144,24 @@
     "PistonRod_Cyl1__piston_pin_plug_2",
     "PistonRod_Cyl1__piston_ring_1_74241",
     "PistonRod_Cyl1__piston_ring_2_74241",
-    "PistonRod_Cyl1__piston_ring_3_14H29884"
+    "PistonRod_Cyl1__piston_ring_3_14H29884",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2",
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -143,77 +172,446 @@
     "Cylinder 3 · cast_head_LW-12416"
   ],
   "explodeOffsets": {
-    "Cylinder 1 · nitrided_barrel": [0, 0, 0],
-    "Cylinder 1 · cast_head_LW-12416": [0, 0, 0],
-    "Cylinder 1 · installed_base_seal_71481": [0, 0, -0.055],
-    "Cylinder 1 · intake_seat": [-0.015, 0.045, -0.155],
-    "Cylinder 1 · exhaust_seat": [0.015, 0.045, -0.155],
-    "Cylinder 1 · intake_guide": [0, 0, 0.075],
-    "Cylinder 1 · exhaust_guide": [0, 0, 0.075],
-    "Cylinder 1 · spark_plug_insert_-1_66796": [0, -0.045, 0.03],
-    "Cylinder 1 · spark_plug_insert_1_66796": [0, 0.045, 0.03],
-    "Cylinder 1 · exhaust_pad_stud_1": [0, -0.055, 0],
-    "Cylinder 1 · exhaust_pad_stud_2": [0, -0.055, 0],
-    "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D": [0, -0.06, -0.02],
-    "Cylinder 1 · rocker_support_bushing_1_66610": [0, 0, 0.045],
-    "Cylinder 1 · rocker_support_bushing_2_66610": [0, 0, 0.045],
-    "Cylinder 1 · rocker_support_bushing_3_66610": [0, 0, 0.045],
-    "Cylinder 1 · rocker_support_bushing_4_66610": [0, 0, 0.045],
-    "Cylinder 1 · exhaust_port_gasket": [0, -0.105, 0],
-    "cyl-1-intake-valve": [-0.025, 0.085, -0.22],
-    "cyl-1-exhaust-valve": [0.025, 0.085, -0.22],
-    "Cylinder 1 · intake_lower_spring_seat": [0, 0, 0.115],
-    "Cylinder 1 · exhaust_lower_spring_seat": [0, 0, 0.115],
-    "Cylinder 1 · intake_outer_spring": [0, 0, 0.155],
-    "Cylinder 1 · exhaust_outer_spring": [0, 0, 0.155],
-    "Cylinder 1 · intake_inner_spring": [0, 0, 0.195],
-    "Cylinder 1 · exhaust_inner_spring": [0, 0, 0.195],
-    "Cylinder 1 · intake_upper_retainer": [0, 0, 0.235],
-    "Cylinder 1 · exhaust_upper_retainer": [0, 0, 0.235],
-    "Cylinder 1 · intake_keeper_left": [-0.008, 0, 0.268],
-    "Cylinder 1 · intake_keeper_right": [0.008, 0, 0.268],
-    "Cylinder 1 · exhaust_keeper_left": [-0.008, 0, 0.268],
-    "Cylinder 1 · exhaust_keeper_right": [0.008, 0, 0.268],
-    "Cylinder 1 · exhaust_rotator_cap": [0, 0, 0.295],
-    "Cylinder 1 · pushrod_shroud_1_68987": [0, 0.12, 0.02],
-    "Cylinder 1 · pushrod_shroud_2_68987": [0, 0.12, 0.02],
-    "Cylinder 1 · shroud_1_seal_1": [0, 0.12, -0.025],
-    "Cylinder 1 · shroud_1_seal_2": [0, 0.12, 0.055],
-    "Cylinder 1 · shroud_2_seal_1": [0, 0.12, -0.025],
-    "Cylinder 1 · shroud_2_seal_2": [0, 0.12, 0.055],
-    "Cylinder 1 · pushrod_1": [0, 0.175, 0.02],
-    "Cylinder 1 · pushrod_2": [0, 0.175, 0.02],
-    "Cylinder 1 · rocker_shaft_LW-13790": [0, -0.055, 0.175],
-    "Cylinder 1 · rocker_thrust_button_-1_LW-12892": [-0.03, -0.055, 0.175],
-    "Cylinder 1 · rocker_thrust_button_1_LW-12892": [0.03, -0.055, 0.175],
-    "Cylinder 1 · rocker_1": [0, -0.055, 0.21],
-    "Cylinder 1 · rocker_2": [0, -0.055, 0.21],
-    "Cylinder 1 · rocker_arm_bushing_1": [0, -0.055, 0.192],
-    "Cylinder 1 · rocker_arm_bushing_2": [0, -0.055, 0.192],
-    "Cylinder 1 · rocker_cover_gasket_75906": [0, 0, 0.265],
-    "Cylinder 1 · rocker_cover_61247": [0, 0, 0.32],
-    "Cylinder 1 · cover_screw_1_STD-1925": [0, 0, 0.365],
-    "Cylinder 1 · cover_screw_2_STD-1925": [0, 0, 0.365],
-    "Cylinder 1 · cover_screw_3_STD-1925": [0, 0, 0.365],
-    "Cylinder 1 · cover_screw_4_STD-1925": [0, 0, 0.365],
-    "Cylinder 1 · cover_screw_5_STD-1925": [0, 0, 0.365],
-    "Cylinder 1 · cover_screw_6_STD-1925": [0, 0, 0.365],
-    "cyl-1-piston": [0, -0.05, -0.19],
-    "PistonRod_Cyl1__piston_ring_1_74241": [0, -0.05, -0.13],
-    "PistonRod_Cyl1__piston_ring_2_74241": [0, -0.05, -0.148],
-    "PistonRod_Cyl1__piston_ring_3_14H29884": [0, -0.05, -0.165],
-    "PistonRod_Cyl1__piston_wrist_pin": [-0.075, -0.05, -0.19],
-    "PistonRod_Cyl1__piston_pin_plug_1": [-0.115, -0.05, -0.19],
-    "PistonRod_Cyl1__piston_pin_plug_2": [0.065, -0.05, -0.19],
-    "PistonRod_Cyl1__conrod_small_end_bushing_LW13923": [-0.045, -0.05, -0.255],
-    "PistonRod_Cyl1__conrod_forging_78030": [0, -0.05, -0.285],
-    "PistonRod_Cyl1__conrod_bearing_shell_rod": [0, -0.05, -0.325],
-    "PistonRod_Cyl1__conrod_bearing_shell_cap": [0, -0.05, -0.35],
-    "PistonRod_Cyl1__conrod_cap_78030": [0, -0.05, -0.385],
-    "PistonRod_Cyl1__conrod_bolt_1": [0, -0.05, -0.415],
-    "PistonRod_Cyl1__conrod_bolt_2": [0, -0.05, -0.415],
-    "PistonRod_Cyl1__conrod_nut_1_74646": [0, -0.05, -0.255],
-    "PistonRod_Cyl1__conrod_nut_2_74646": [0, -0.05, -0.255]
+    "Cylinder 1 · nitrided_barrel": [
+      0,
+      0,
+      0
+    ],
+    "Cylinder 1 · cast_head_LW-12416": [
+      0,
+      0,
+      0
+    ],
+    "Cylinder 1 · installed_base_seal_71481": [
+      0,
+      0,
+      -0.055
+    ],
+    "Cylinder 1 · intake_seat": [
+      -0.015,
+      0.045,
+      -0.155
+    ],
+    "Cylinder 1 · exhaust_seat": [
+      0.015,
+      0.045,
+      -0.155
+    ],
+    "Cylinder 1 · intake_guide": [
+      0,
+      0,
+      0.075
+    ],
+    "Cylinder 1 · exhaust_guide": [
+      0,
+      0,
+      0.075
+    ],
+    "Cylinder 1 · spark_plug_insert_-1_66796": [
+      0,
+      -0.045,
+      0.03
+    ],
+    "Cylinder 1 · spark_plug_insert_1_66796": [
+      0,
+      0.045,
+      0.03
+    ],
+    "Cylinder 1 · exhaust_pad_stud_1": [
+      0,
+      -0.055,
+      0
+    ],
+    "Cylinder 1 · exhaust_pad_stud_2": [
+      0,
+      -0.055,
+      0
+    ],
+    "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D": [
+      0,
+      -0.06,
+      -0.02
+    ],
+    "Cylinder 1 · rocker_support_bushing_1_66610": [
+      0,
+      0,
+      0.045
+    ],
+    "Cylinder 1 · rocker_support_bushing_2_66610": [
+      0,
+      0,
+      0.045
+    ],
+    "Cylinder 1 · rocker_support_bushing_3_66610": [
+      0,
+      0,
+      0.045
+    ],
+    "Cylinder 1 · rocker_support_bushing_4_66610": [
+      0,
+      0,
+      0.045
+    ],
+    "Cylinder 1 · exhaust_port_gasket": [
+      0,
+      -0.105,
+      0
+    ],
+    "cyl-1-intake-valve": [
+      -0.025,
+      0.085,
+      -0.22
+    ],
+    "cyl-1-exhaust-valve": [
+      0.025,
+      0.085,
+      -0.22
+    ],
+    "Cylinder 1 · intake_lower_spring_seat": [
+      0,
+      0,
+      0.115
+    ],
+    "Cylinder 1 · exhaust_lower_spring_seat": [
+      0,
+      0,
+      0.115
+    ],
+    "Cylinder 1 · intake_outer_spring": [
+      0,
+      0,
+      0.155
+    ],
+    "Cylinder 1 · exhaust_outer_spring": [
+      0,
+      0,
+      0.155
+    ],
+    "Cylinder 1 · intake_inner_spring": [
+      0,
+      0,
+      0.195
+    ],
+    "Cylinder 1 · exhaust_inner_spring": [
+      0,
+      0,
+      0.195
+    ],
+    "Cylinder 1 · intake_upper_retainer": [
+      0,
+      0,
+      0.235
+    ],
+    "Cylinder 1 · exhaust_upper_retainer": [
+      0,
+      0,
+      0.235
+    ],
+    "Cylinder 1 · intake_keeper_left": [
+      -0.008,
+      0,
+      0.268
+    ],
+    "Cylinder 1 · intake_keeper_right": [
+      0.008,
+      0,
+      0.268
+    ],
+    "Cylinder 1 · exhaust_keeper_left": [
+      -0.008,
+      0,
+      0.268
+    ],
+    "Cylinder 1 · exhaust_keeper_right": [
+      0.008,
+      0,
+      0.268
+    ],
+    "Cylinder 1 · exhaust_rotator_cap": [
+      0,
+      0,
+      0.295
+    ],
+    "Cylinder 1 · pushrod_shroud_1_68987": [
+      0,
+      0.12,
+      0.02
+    ],
+    "Cylinder 1 · pushrod_shroud_2_68987": [
+      0,
+      0.12,
+      0.02
+    ],
+    "Cylinder 1 · shroud_1_seal_1": [
+      0,
+      0.12,
+      -0.025
+    ],
+    "Cylinder 1 · shroud_1_seal_2": [
+      0,
+      0.12,
+      0.055
+    ],
+    "Cylinder 1 · shroud_2_seal_1": [
+      0,
+      0.12,
+      -0.025
+    ],
+    "Cylinder 1 · shroud_2_seal_2": [
+      0,
+      0.12,
+      0.055
+    ],
+    "Cylinder 1 · pushrod_1": [
+      0,
+      0.175,
+      0.02
+    ],
+    "Cylinder 1 · pushrod_2": [
+      0,
+      0.175,
+      0.02
+    ],
+    "Cylinder 1 · rocker_shaft_LW-13790": [
+      0,
+      -0.055,
+      0.175
+    ],
+    "Cylinder 1 · rocker_thrust_button_-1_LW-12892": [
+      -0.03,
+      -0.055,
+      0.175
+    ],
+    "Cylinder 1 · rocker_thrust_button_1_LW-12892": [
+      0.03,
+      -0.055,
+      0.175
+    ],
+    "Cylinder 1 · rocker_1": [
+      0,
+      -0.055,
+      0.21
+    ],
+    "Cylinder 1 · rocker_2": [
+      0,
+      -0.055,
+      0.21
+    ],
+    "Cylinder 1 · rocker_arm_bushing_1": [
+      0,
+      -0.055,
+      0.192
+    ],
+    "Cylinder 1 · rocker_arm_bushing_2": [
+      0,
+      -0.055,
+      0.192
+    ],
+    "Cylinder 1 · rocker_cover_gasket_75906": [
+      0,
+      0,
+      0.265
+    ],
+    "Cylinder 1 · rocker_cover_61247": [
+      0,
+      0,
+      0.32
+    ],
+    "Cylinder 1 · cover_screw_1_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "Cylinder 1 · cover_screw_2_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "Cylinder 1 · cover_screw_3_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "Cylinder 1 · cover_screw_4_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "Cylinder 1 · cover_screw_5_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "Cylinder 1 · cover_screw_6_STD-1925": [
+      0,
+      0,
+      0.365
+    ],
+    "cyl-1-piston": [
+      0,
+      -0.05,
+      -0.19
+    ],
+    "PistonRod_Cyl1__piston_ring_1_74241": [
+      0,
+      -0.05,
+      -0.13
+    ],
+    "PistonRod_Cyl1__piston_ring_2_74241": [
+      0,
+      -0.05,
+      -0.148
+    ],
+    "PistonRod_Cyl1__piston_ring_3_14H29884": [
+      0,
+      -0.05,
+      -0.165
+    ],
+    "PistonRod_Cyl1__piston_wrist_pin": [
+      -0.075,
+      -0.05,
+      -0.19
+    ],
+    "PistonRod_Cyl1__piston_pin_plug_1": [
+      -0.115,
+      -0.05,
+      -0.19
+    ],
+    "PistonRod_Cyl1__piston_pin_plug_2": [
+      0.065,
+      -0.05,
+      -0.19
+    ],
+    "PistonRod_Cyl1__conrod_small_end_bushing_LW13923": [
+      -0.045,
+      -0.05,
+      -0.255
+    ],
+    "PistonRod_Cyl1__conrod_forging_78030": [
+      0,
+      -0.05,
+      -0.285
+    ],
+    "PistonRod_Cyl1__conrod_bearing_shell_rod": [
+      0,
+      -0.05,
+      -0.325
+    ],
+    "PistonRod_Cyl1__conrod_bearing_shell_cap": [
+      0,
+      -0.05,
+      -0.35
+    ],
+    "PistonRod_Cyl1__conrod_cap_78030": [
+      0,
+      -0.05,
+      -0.385
+    ],
+    "PistonRod_Cyl1__conrod_bolt_1": [
+      0,
+      -0.05,
+      -0.415
+    ],
+    "PistonRod_Cyl1__conrod_bolt_2": [
+      0,
+      -0.05,
+      -0.415
+    ],
+    "PistonRod_Cyl1__conrod_nut_1_74646": [
+      0,
+      -0.05,
+      -0.255
+    ],
+    "PistonRod_Cyl1__conrod_nut_2_74646": [
+      0,
+      -0.05,
+      -0.255
+    ],
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ]
   },
   "items": [
     {
@@ -243,7 +641,9 @@
       "nomenclature": "SEAT, Intake valve",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -256,7 +656,9 @@
       "nomenclature": "SEAT, Exhaust valve",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -269,7 +671,9 @@
       "nomenclature": "GUIDE, Valve, intake",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_guide"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_guide"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -283,7 +687,9 @@
       "nomenclature": "GUIDE, Valve, exhaust",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_guide"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_guide"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -330,7 +736,9 @@
       "nomenclature": "ELBOW, 45°, 3/8 flared tube (Oil drain)",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -361,7 +769,9 @@
       "nomenclature": "GASKET, Exhaust flange",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_port_gasket"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_port_gasket"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -374,11 +784,14 @@
       "nomenclature": "WASHER, 5/16 plain (Exhaust flange)",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only attaching hardware (not individually modeled in engine GLB)."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig8-15",
@@ -388,11 +801,14 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth (Exhaust flange)",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only attaching hardware."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig8-16",
@@ -402,11 +818,14 @@
       "nomenclature": "NUT, 5/16-18 plain (Exhaust flange)",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only attaching hardware."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig9-1",
@@ -416,7 +835,9 @@
       "nomenclature": "VALVE, Intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["cyl-1-intake-valve"],
+      "glbNodeIds": [
+        "cyl-1-intake-valve"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -429,7 +850,9 @@
       "nomenclature": "VALVE, Exhaust",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["cyl-1-exhaust-valve"],
+      "glbNodeIds": [
+        "cyl-1-exhaust-valve"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -474,7 +897,9 @@
       "nomenclature": "SEAT, Valve spring, lower intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_lower_spring_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_lower_spring_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -487,7 +912,9 @@
       "nomenclature": "SEAT, Valve spring, lower exhaust",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_lower_spring_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_lower_spring_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -500,7 +927,9 @@
       "nomenclature": "SEAT, Valve spring, upper intake",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_upper_retainer"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_upper_retainer"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -513,7 +942,9 @@
       "nomenclature": "SEAT, Valve spring, upper exhaust (rotator type)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_upper_retainer"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_upper_retainer"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -558,7 +989,9 @@
       "nomenclature": "CAP, Valve stem exhaust (rotator type)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_rotator_cap"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_rotator_cap"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed"
@@ -587,11 +1020,13 @@
       "nomenclature": "SPRING, Shroud tube",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only retaining spring; not individually modeled."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig9-19",
@@ -669,7 +1104,9 @@
       "nomenclature": "SHAFT, Valve rocker",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_shaft_LW-13790"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_shaft_LW-13790"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -698,7 +1135,9 @@
       "nomenclature": "GASKET, Rocker box cover",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_cover_gasket_75906"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_cover_gasket_75906"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -711,7 +1150,9 @@
       "nomenclature": "COVER, Rocker box",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_cover_61247"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_cover_61247"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -744,7 +1185,9 @@
       "nomenclature": "RING, Oil seal, 3/32 dia. x 4-27/32 I.D.",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · installed_base_seal_71481"],
+      "glbNodeIds": [
+        "Cylinder 1 · installed_base_seal_71481"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -757,11 +1200,16 @@
       "nomenclature": "NUT, 3/8-24 plain (Cylinder base hold-down)",
       "indent": 0,
       "qtyPerAssy": 16,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only cylinder base hold-down hardware."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig10-12",
@@ -771,11 +1219,20 @@
       "nomenclature": "NUT, 1/2-20 plain (Cylinder base hold-down)",
       "indent": 0,
       "qtyPerAssy": 18,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Catalog-only cylinder base hold-down hardware."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings.",
+      "modeledOccurrences": 4,
+      "offStationOccurrences": 2
     },
     {
       "id": "fig7-1",
@@ -805,7 +1262,9 @@
       "nomenclature": "BUSHING, Connecting rod, upper",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["PistonRod_Cyl1__conrod_small_end_bushing_LW13923"],
+      "glbNodeIds": [
+        "PistonRod_Cyl1__conrod_small_end_bushing_LW13923"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -867,7 +1326,9 @@
       "nomenclature": "PISTON, 8.50:1 compression ratio",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["cyl-1-piston"],
+      "glbNodeIds": [
+        "cyl-1-piston"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -880,7 +1341,9 @@
       "nomenclature": "PIN, Piston",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["PistonRod_Cyl1__piston_wrist_pin"],
+      "glbNodeIds": [
+        "PistonRod_Cyl1__piston_wrist_pin"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -927,7 +1390,9 @@
       "nomenclature": "RING, Piston, oil",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["PistonRod_Cyl1__piston_ring_3_14H29884"],
+      "glbNodeIds": [
+        "PistonRod_Cyl1__piston_ring_3_14H29884"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",

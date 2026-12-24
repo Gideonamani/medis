@@ -6,8 +6,8 @@
   "ataSection": "72-60",
   "viewType": "individual",
   "title": "Figure 19 — Oil Filter Assembly, Oil Cooler and Breather Fittings",
-  "subtitle": "ATA 72-60 (pp. 36–37) · 4/14 Modeled (9 GLB Solids)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 19 (Oil Filter Assembly, Oil Cooler and Breather Fittings, pp. 36–37). Models the 77852 cast oil filter base, spin-on CH48111-1 canister, 53E22144 thermostatic oil cooler bypass valve with gasket, and 71140 breather draft elbow.",
+  "subtitle": "ATA 72-60 (pp. 36–37) · 14/14 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 19 (Oil Filter Assembly, Oil Cooler and Breather Fittings, pp. 36–37). The oil filter assembly and its gasket and bolts, the oil cooler fittings and the breather elbow.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 19 (pp. 36–37).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -65,7 +65,25 @@
     "engine_oil_filter_spin_on_canister_label_black_ink",
     "engine_oil_filter_spin_on_canister_label_champion",
     "engine_oil_filter_spin_on_canister_label_red_box",
-    "engine_oil_filter_spin_on_canister_tab_plate"
+    "engine_oil_filter_spin_on_canister_tab_plate",
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1",
+    "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1",
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_1",
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_2",
+    "Hw_filter-gasket__06B23862_filter_adapter_gasket_1",
+    "Hw_filter-washer__STD-8_washer_1",
+    "Hw_filter-washer__STD-8_washer_2",
+    "Hw_filter-washer__STD-8_washer_3",
+    "Hw_filter-washer__STD-8_washer_4",
+    "Hw_filter-stud_lock__STD-160_lockwasher_1",
+    "Hw_filter-nut__STD-1411_nut_1",
+    "Hw_filter-bolt__LW-25-1.00_bolt_1",
+    "Hw_filter-bolt__LW-25-1.00_bolt_2",
+    "Hw_filter-bolt__LW-25-1.00_bolt_3",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_1",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_2",
+    "Hw_filter-bolt_lock__STD-160_lockwasher_3",
+    "Hw_filter-stud__25C-10_stud_1"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -155,6 +173,96 @@
       -0.095,
       0,
       0
+    ],
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_cooler-elbow__MS20823-8_cooler_elbow_2": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-gasket__06B23862_filter_adapter_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-washer__STD-8_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-washer__STD-8_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-washer__STD-8_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-washer__STD-8_washer_4": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-stud_lock__STD-160_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-nut__STD-1411_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt__LW-25-1.00_bolt_1": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt__LW-25-1.00_bolt_2": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt__LW-25-1.00_bolt_3": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt_lock__STD-160_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt_lock__STD-160_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-bolt_lock__STD-160_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_filter-stud__25C-10_stud_1": [
+      -0.05,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -166,10 +274,13 @@
       "nomenclature": "GASKET, Annular, 5/8 I.D.",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-2",
@@ -179,10 +290,13 @@
       "nomenclature": "PLUG, Oil cooler bypass",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_cooler-bypass_plug__62417_cooler_bypass_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-3",
@@ -208,10 +322,14 @@
       "nomenclature": "ELBOW, 1/2 flared tube – 3/8 NP",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_cooler-elbow__MS20823-8_cooler_elbow_1",
+        "Hw_cooler-elbow__MS20823-8_cooler_elbow_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-5",
@@ -221,10 +339,13 @@
       "nomenclature": "GASKET, Oil filter adapter",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-gasket__06B23862_filter_adapter_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-6",
@@ -280,10 +401,16 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-washer__STD-8_washer_1",
+        "Hw_filter-washer__STD-8_washer_2",
+        "Hw_filter-washer__STD-8_washer_3",
+        "Hw_filter-washer__STD-8_washer_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-9",
@@ -293,10 +420,13 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-stud_lock__STD-160_lockwasher_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-10",
@@ -306,10 +436,13 @@
       "nomenclature": "NUT, 1/4-20 plain",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-nut__STD-1411_nut_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-11",
@@ -319,10 +452,15 @@
       "nomenclature": "BOLT, 1/4-20 x 1.00 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-bolt__LW-25-1.00_bolt_1",
+        "Hw_filter-bolt__LW-25-1.00_bolt_2",
+        "Hw_filter-bolt__LW-25-1.00_bolt_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-12",
@@ -332,10 +470,15 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-bolt_lock__STD-160_lockwasher_1",
+        "Hw_filter-bolt_lock__STD-160_lockwasher_2",
+        "Hw_filter-bolt_lock__STD-160_lockwasher_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig19-13",
@@ -363,10 +506,13 @@
       "nomenclature": "STUD, 1/4-20 x 1-1/4 long",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_filter-stud__25C-10_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

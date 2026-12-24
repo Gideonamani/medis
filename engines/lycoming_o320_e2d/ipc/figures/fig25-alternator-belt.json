@@ -1,0 +1,309 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig25-alternator-belt",
+  "ataSection": "74-20",
+  "viewType": "individual",
+  "title": "Figure 25 — Alternator Assembly and Belt",
+  "subtitle": "ATA 74-20 (pp. 48–49) · 3/4 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 25 (Alternator Assembly and Belt, pp. 48–49), O-320-E2D column. The alternator, pulley and belt. The model carries a 28 V alternator of another make in their place.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 74-20 Fig. 25 (pp. 48–49).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "74-20 Distribution",
+    "figure": "Figure 25",
+    "pages": "pp. 48–49",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "74-20",
+        "figure": "Figure 25",
+        "title": "Alternator Assembly and Belt",
+        "diagramPage": 48,
+        "partsListPage": 49
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.55,
+      0.08,
+      0.62
+    ],
+    "target": [
+      -0.06,
+      -0.08,
+      0.07
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.6,
+    "notes": "Aft-starboard view, the pulley end to the right, as the drawing shows the alternator."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "C172P_28V_alternator_drive_end_casting",
+    "C172P_28V_alternator_rear_end_casting",
+    "C172P_28V_alternator_stator_band",
+    "C172P_28V_alternator_external_cooling_fan",
+    "C172P_28V_alternator_rotor_shaft",
+    "C172P_28V_alternator_claw_pole_rotor_envelope",
+    "C172P_28V_alternator_stator_end_turn_15",
+    "C172P_28V_alternator_stator_end_turn_45",
+    "C172P_28V_alternator_stator_end_turn_75",
+    "C172P_28V_alternator_stator_end_turn_105",
+    "C172P_28V_alternator_stator_end_turn_135",
+    "C172P_28V_alternator_stator_end_turn_165",
+    "C172P_28V_alternator_stator_end_turn_195",
+    "C172P_28V_alternator_stator_end_turn_225",
+    "C172P_28V_alternator_stator_end_turn_255",
+    "C172P_28V_alternator_stator_end_turn_285",
+    "C172P_28V_alternator_stator_end_turn_315",
+    "C172P_28V_alternator_stator_end_turn_345",
+    "C172P_28V_alternator_rear_brush_holder",
+    "C172P_28V_alternator_output_insulator",
+    "C172P_28V_alternator_output_stud",
+    "C172P_28V_alternator_field_insulator",
+    "C172P_28V_alternator_field_stud",
+    "C172P_28V_alternator_v_belt_pulley_study",
+    "C172P_alternator_belt"
+  ],
+  "contextParts": [
+    "Crankcase_Right_Half_72082",
+    "StarterRing__74414_support_Type2_prop_flange",
+    "StarterRing__72566_149_tooth_visual_ring",
+    "Alternator_bracket_07A21443",
+    "C172P_alternator_forward_pad_bolt_1",
+    "C172P_alternator_forward_pad_bolt_2",
+    "C172P_alternator_forward_pivot_bolt",
+    "C172P_alternator_aft_pivot_bolt",
+    "C172P_alternator_adjusting_link",
+    "C172P_alternator_adjusting_spacer",
+    "C172P_alternator_adjusting_boss_bolt",
+    "C172P_alternator_adjusting_slot_bolt"
+  ],
+  "explodeOffsets": {
+    "C172P_28V_alternator_drive_end_casting": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_rear_end_casting": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_band": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_external_cooling_fan": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_rotor_shaft": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_claw_pole_rotor_envelope": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_15": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_45": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_75": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_105": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_135": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_165": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_195": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_225": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_255": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_285": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_315": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_stator_end_turn_345": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_rear_brush_holder": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_output_insulator": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_output_stud": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_field_insulator": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_field_stud": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_28V_alternator_v_belt_pulley_study": [
+      0.08,
+      0,
+      0.0
+    ],
+    "C172P_alternator_belt": [
+      0.08,
+      0,
+      0.0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig25-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 25-1",
+      "partNumber": "LW-14371",
+      "nomenclature": "ALTERNATOR ASSEMBLY, 12V.-60Amp.",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "fidelity": "substitute",
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "C172P_28V_alternator_drive_end_casting",
+        "C172P_28V_alternator_rear_end_casting",
+        "C172P_28V_alternator_stator_band",
+        "C172P_28V_alternator_external_cooling_fan",
+        "C172P_28V_alternator_rotor_shaft",
+        "C172P_28V_alternator_claw_pole_rotor_envelope",
+        "C172P_28V_alternator_stator_end_turn_15",
+        "C172P_28V_alternator_stator_end_turn_45",
+        "C172P_28V_alternator_stator_end_turn_75",
+        "C172P_28V_alternator_stator_end_turn_105",
+        "C172P_28V_alternator_stator_end_turn_135",
+        "C172P_28V_alternator_stator_end_turn_165",
+        "C172P_28V_alternator_stator_end_turn_195",
+        "C172P_28V_alternator_stator_end_turn_225",
+        "C172P_28V_alternator_stator_end_turn_255",
+        "C172P_28V_alternator_stator_end_turn_285",
+        "C172P_28V_alternator_stator_end_turn_315",
+        "C172P_28V_alternator_stator_end_turn_345",
+        "C172P_28V_alternator_rear_brush_holder",
+        "C172P_28V_alternator_output_insulator",
+        "C172P_28V_alternator_output_stud",
+        "C172P_28V_alternator_field_insulator",
+        "C172P_28V_alternator_field_stud"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The alternator shown is a 28 V Prestolite ALX-8403, not this 12 V, 60 A unit."
+    },
+    {
+      "id": "fig25-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 25-2",
+      "partNumber": "LW-14313",
+      "nomenclature": "ALTERNATOR, ALY-8520LS",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "The vendor's number for a unit listed beside item 1; not modelled separately."
+    },
+    {
+      "id": "fig25-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 25-3",
+      "partNumber": "36B19484",
+      "nomenclature": "PULLEY, Alternator",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "fidelity": "substitute",
+      "glbNodeIds": [
+        "C172P_28V_alternator_v_belt_pulley_study"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The pulley of the alternator shown."
+    },
+    {
+      "id": "fig25-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 25-4",
+      "partNumber": "37A19773-376",
+      "nomenclature": "BELT, Alternator drive, 3/8 wide",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "fidelity": "substitute",
+      "glbNodeIds": [
+        "C172P_alternator_belt"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Sized to the alternator shown."
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig15-accessory-housing",
+  "ataSection": "72-60",
+  "viewType": "individual",
+  "title": "Figure 15 — Accessory Housing Assembly",
+  "subtitle": "ATA 72-60 (pp. 28–29) · 9/9 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 15 (Accessory Housing Assembly, pp. 28–29), O-320-E2D column. The accessory housing and gasket with its studs, pipe plugs and breather oil shield.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-60 Fig. 15 (pp. 28–29).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-60 Accessory Drives",
+    "figure": "Figure 15",
+    "pages": "pp. 28–29",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-60",
+        "figure": "Figure 15",
+        "title": "Accessory Housing Assembly",
+        "diagramPage": 28,
+        "partsListPage": 29
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -1.05,
+      0.22,
+      0.45
+    ],
+    "target": [
+      -0.54,
+      0.01,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.05,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "AccHousing__73818_Accessory_housing_gasket",
+    "AccHousing__21A21533-05_Accessory_housing_casting",
+    "Hw_vacuum-stud__25C-22_stud_1",
+    "Hw_vacuum-stud__25C-22_stud_2",
+    "Hw_vacuum-stud__25C-22_stud_3",
+    "Hw_vacuum-stud__25C-22_stud_4",
+    "Hw_governor-stud__31C-12_stud_1",
+    "Hw_governor-stud__31C-12_stud_2",
+    "Hw_governor-stud__31C-12_stud_3",
+    "Hw_governor-stud__31C-12_stud_4",
+    "Hw_magneto-plain_stud__31C-12_stud_1",
+    "Hw_magneto-plain_stud__31C-12_stud_2",
+    "Hw_pump-stud__31CD-17_stud_1",
+    "Hw_pump-stud__31CD-17_stud_2",
+    "Hw_pump-stud__31CD-17_stud_3",
+    "Hw_magneto-stud__31C-19_stud_1",
+    "Hw_magneto-stud__31C-19_stud_2",
+    "Hw_housing-plug__1102_plug_1",
+    "Hw_housing-plug__1102_plug_2",
+    "Hw_housing-plug__1102_plug_3",
+    "Hw_housing-plug__1102_plug_4",
+    "Hw_housing-large_plug__STD-784_plug_1",
+    "Hw_housing-breather_shield__76119_breather_shield_1"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082"
+  ],
+  "explodeOffsets": {
+    "AccHousing__73818_Accessory_housing_gasket": [
+      0.055,
+      0,
+      0
+    ],
+    "AccHousing__21A21533-05_Accessory_housing_casting": [
+      -0.035,
+      0,
+      0
+    ],
+    "Hw_vacuum-stud__25C-22_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-stud__25C-22_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-stud__25C-22_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-stud__25C-22_stud_4": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_governor-stud__31C-12_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_governor-stud__31C-12_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_governor-stud__31C-12_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_governor-stud__31C-12_stud_4": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-plain_stud__31C-12_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-plain_stud__31C-12_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-stud__31CD-17_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-stud__31CD-17_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-stud__31CD-17_stud_3": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-stud__31C-19_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-stud__31C-19_stud_2": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-plug__1102_plug_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-plug__1102_plug_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-plug__1102_plug_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-plug__1102_plug_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-large_plug__STD-784_plug_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-breather_shield__76119_breather_shield_1": [
+      -0.08,
+      0.0,
+      0.0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig15-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 15-1",
+      "partNumber": "73818",
+      "nomenclature": "GASKET, Accessory housing",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__73818_Accessory_housing_gasket"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig15-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 15-2",
+      "partNumber": "21A21533-05",
+      "nomenclature": "HOUSING ASSEMBLY, Accessory",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "AccHousing__21A21533-05_Accessory_housing_casting"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Alternative: 21A21533-04."
+    },
+    {
+      "id": "fig15-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 15-3",
+      "partNumber": "25C-22",
+      "nomenclature": "STUD, 1/4-20 x 2-3/4 long",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_vacuum-stud__25C-22_stud_1",
+        "Hw_vacuum-stud__25C-22_stud_2",
+        "Hw_vacuum-stud__25C-22_stud_3",
+        "Hw_vacuum-stud__25C-22_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig15-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 15-4",
+      "partNumber": "31C-12",
+      "nomenclature": "STUD, 5/16-18 x 1-1/2 long",
+      "indent": 0,
+      "qtyPerAssy": 6,
+      "glbNodeIds": [
+        "Hw_governor-stud__31C-12_stud_1",
+        "Hw_governor-stud__31C-12_stud_2",
+        "Hw_governor-stud__31C-12_stud_3",
+        "Hw_governor-stud__31C-12_stud_4",
+        "Hw_magneto-plain_stud__31C-12_stud_1",
+        "Hw_magneto-plain_stud__31C-12_stud_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Four stand at the governor pad and two at the right (plain) magneto. The drawing numbers the magneto studs the other way round from the lengths the modelled parts need; see the hardware dossier."
+    },
+    {
+      "id": "fig15-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 15-5",
+      "partNumber": "31CD-17",
+      "nomenclature": "STUD, 5/16-18 x 2-1/8 long, drilled",
+      "indent": 0,
+      "qtyPerAssy": 3,
+      "glbNodeIds": [
+        "Hw_pump-stud__31CD-17_stud_1",
+        "Hw_pump-stud__31CD-17_stud_2",
+        "Hw_pump-stud__31CD-17_stud_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shown shorter than 2-1/8 in: the reconstructed pump body is too thin for the full length."
+    },
+    {
+      "id": "fig15-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 15-6",
+      "partNumber": "31C-19",
+      "nomenclature": "STUD, 5/16-18 x 2-3/8 long",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_magneto-stud__31C-19_stud_1",
+        "Hw_magneto-stud__31C-19_stud_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Both stand at the left (impulse) magneto, whose adapter needs the length. The drawing numbers the magneto studs the other way round; see the hardware dossier."
+    },
+    {
+      "id": "fig15-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 15-7",
+      "partNumber": "1102",
+      "nomenclature": "PLUG, 1/8-27 NPT, allen head",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_housing-plug__1102_plug_1",
+        "Hw_housing-plug__1102_plug_2",
+        "Hw_housing-plug__1102_plug_3",
+        "Hw_housing-plug__1102_plug_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Plug positions illustrative."
+    },
+    {
+      "id": "fig15-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 15-8",
+      "partNumber": "STD-784",
+      "nomenclature": "PLUG, 3/8-18 NPT, allen head",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_housing-large_plug__STD-784_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative."
+    },
+    {
+      "id": "fig15-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 15-9",
+      "partNumber": "76119",
+      "nomenclature": "SHIELD, Accessory breather oil",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_housing-breather_shield__76119_breather_shield_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape and position illustrative."
+    }
+  ]
+}

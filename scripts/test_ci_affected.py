@@ -2,16 +2,57 @@
 
 from __future__ import annotations
 
+import ast
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from families.lycoming_parallel_valve import variants  # noqa: E402
 from scripts import ci_checks as C  # noqa: E402
 
 CAD = {c.name for c in C.CHECKS if c.kind != "fast"}
+
+# Modules no CAD check reaches, as found on 2026-12-24 (#422). This list may only shrink. The PA-30 ones wait for a check
+# that builds the installation (#315, #323); most of the IO-320 ones are old names of moved modules and review scenes.
+UNCHECKED = {
+    "engines/lycoming_io320_b1a/assemblies/engine_mount_fit.py",
+    "engines/lycoming_io320_b1a/assemblies/phase1_core.py",
+    "engines/lycoming_io320_b1a/assemblies/phase1_core_sweep.py",
+    "engines/lycoming_io320_b1a/assemblies/visual_gallery.py",
+    "engines/lycoming_io320_b1a/subassemblies/bendix_s20.py",
+    "engines/lycoming_io320_b1a/subassemblies/bendix_s20_catalog.py",
+    "engines/lycoming_io320_b1a/subassemblies/bendix_s20_models.py",
+    "engines/lycoming_io320_b1a/subassemblies/crankshaft.py",
+    "engines/lycoming_io320_b1a/subassemblies/cylinder_figure21.py",
+    "engines/lycoming_io320_b1a/subassemblies/dynafocal_mount.py",
+    "engines/lycoming_io320_b1a/subassemblies/mz_6222.py",
+    "engines/lycoming_io320_b1a/subassemblies/piston_rod.py",
+    "engines/lycoming_io320_b1a/subassemblies/plane_power_10_1051.py",
+    "engines/lycoming_io320_b1a/subassemblies/plane_power_10_1051_photo.py",
+    "engines/lycoming_io320_b1a/subassemblies/slick_4373.py",
+    "engines/lycoming_io320_b1a/subassemblies/slick_4373_models.py",
+    "engines/lycoming_io320_b1a/subassemblies/slick_4373_spec.py",
+    "engines/lycoming_io320_b1a/subassemblies/timing_gears.py",
+    "engines/lycoming_io320_b1a/subassemblies/timing_train.py",
+    "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_engine_accessories.py",
+    "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_flow_centerlines.py",
+    "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_induction.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_baffles.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_cowling.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_exhaust_plumbing.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_fit_cuts.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_lines.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_livery.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_mount_firewall.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_nacelle_context.py",
+    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_oil_cooler.py",
+}
 
 
 class AffectedChecks(unittest.TestCase):
@@ -70,6 +111,58 @@ class AffectedChecks(unittest.TestCase):
         affected = C.affected_checks(["scripts/check_c172p_livery.py"])
         shards = {c.shard for c in C.CHECKS if c.kind != "fast" and c.name in affected}
         self.assertEqual(shards, {"c172p-livery"})
+
+    def test_every_file_of_a_template_engine_selects_its_own_audit(self) -> None:
+        # The registry imports these by a computed name, which an import scan alone cannot see (#422).
+        for v in variants.preview_engines():
+            if v.preview.get("own_bake"):
+                continue
+            files = [p for p in v.folder.rglob("*") if p.suffix in (".py", ".json") and p.name != "drive_manifest.json"]
+            self.assertIn(v.folder / "spec.py", files)
+            for path in files:
+                rel = path.relative_to(ROOT).as_posix()
+                hit = C.affected_checks([rel])
+                self.assertIsNotNone(hit, rel)
+                self.assertIn(f"{v.preview['short']}-full-assembly", hit, rel)
+
+    def test_a_template_engine_leaves_the_other_engines_audits_alone(self) -> None:
+        hit = C.affected_checks(["engines/lycoming_o320_e2h/spec.py"]) & CAD
+        self.assertFalse(hit & {"d2j-full-assembly", "e2d-full-assembly", "d2g-full-assembly", "io320-full-assembly"}, hit)
+
+    def test_a_check_that_names_no_engine_follows_them_all(self) -> None:
+        argv = ("python", "scripts/check_o320_full_assembly.py")
+        self.assertEqual(C.engines_followed(C.Check("any", argv, "cad")), list(variants.VARIANTS))
+
+    def test_a_check_cannot_load_an_engine_it_does_not_follow(self) -> None:
+        e2h = variants.EngineVariant("lycoming_o320_e2h", "O-320-E2H", "", "")
+        with mock.patch.dict(os.environ, {variants.CHECK_ENGINES: "lycoming_o320_d2j"}):
+            with self.assertRaisesRegex(RuntimeError, "add it to the check's `engines`"):
+                e2h.spec_module
+        with mock.patch.dict(os.environ, {variants.CHECK_ENGINES: "lycoming_o320_d2j,lycoming_o320_e2h"}):
+            self.assertTrue(e2h.spec_module.SPEC)
+
+    def test_only_the_registry_imports_by_a_computed_name(self) -> None:
+        """An import the scans cannot follow would skip the checks of the file it loads."""
+        followed = {"families/lycoming_parallel_valve/variants.py",
+                    "components/registry.py",  # catalogue adapters, read by the fast checks, which always run
+                    "core/part_record.py"}  # the part records' builders, read by the fast checks too
+        found = set()
+        for package in C.PACKAGES[:-1]:  # all but scripts/
+            for path in (ROOT / package).rglob("*.py"):
+                for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                    if isinstance(node, ast.Call) and node.args and not isinstance(node.args[0], ast.Constant):
+                        if getattr(node.func, "attr", getattr(node.func, "id", None)) in (
+                                "import_module", "__import__", "run_module", "run_path", "spec_from_file_location"):
+                            found.add(path.relative_to(ROOT).as_posix())
+        self.assertEqual(found - followed, set(), "load it with EngineVariant.load, or import it by its full name")
+
+    def test_every_engine_and_powerplant_module_reaches_a_cad_check(self) -> None:
+        # `geometry-cache` names modules without building them, so it covers none.
+        reached = set().union(*(C.check_closure(c) for c in C.CHECKS if c.kind != "fast" and c.name != "geometry-cache"))
+        missed = {p.relative_to(ROOT).as_posix() for package in ("engines", "powerplants")
+                  for p in (ROOT / package).rglob("*.py")} - {p.relative_to(ROOT).as_posix() for p in reached}
+        self.assertEqual(missed - UNCHECKED, set(), "no CAD check builds these: add one, not an entry in UNCHECKED")
+        self.assertEqual(UNCHECKED - missed, set(), "a CAD check reaches these now: delete them from UNCHECKED")
 
 
 if __name__ == "__main__":

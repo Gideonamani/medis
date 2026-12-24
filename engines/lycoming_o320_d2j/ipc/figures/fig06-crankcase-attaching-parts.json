@@ -6,8 +6,8 @@
   "ataSection": "72-20",
   "viewType": "individual",
   "title": "Figure 6 — Crankcase Attaching Parts",
-  "subtitle": "ATA 72-20 (pp. 10–11) · 0/18 Modeled (CAD Gap Tracker · Ghosted Crankcase Context)",
-  "summary": "1:1 interactive catalog crosswalk and CAD gap tracker for PC-O-320-D2J Figure 6 (Crankcase Attaching Parts, pp. 10–11). Displays the redesigned LW-18402-2 crankcase halves as ghosted spatial context while tracking all 18 unmodeled perimeter fasteners, lifting strap (60803), and 4 through-studs (76220) for CAD modeling in #65.",
+  "subtitle": "ATA 72-20 (pp. 10–11) · 18/18 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 6 (Crankcase Attaching Parts, pp. 10–11). The through studs, split-line bolts, washers and nuts and the lifting strap, on the ghosted crankcase halves.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D gap-tracking reference cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 6 (pp. 10–11).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -47,13 +47,537 @@
     "zoom": 0.95,
     "notes": "Ghosted crankcase isometric context showing perimeter flange & through-stud locations pending CAD modeling."
   },
-  "defaultExplode": 0.0,
-  "visibleParts": [],
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "Hw_case-through_bolt__LW-25-1.50_bolt_1",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_2",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_3",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_4",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_5",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_6",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_7",
+    "Hw_case-through_bolt__LW-25-1.50_bolt_8",
+    "Hw_case-washer__STD-8_washer_2",
+    "Hw_case-washer__STD-8_washer_4",
+    "Hw_case-washer__STD-8_washer_6",
+    "Hw_case-washer__STD-8_washer_7",
+    "Hw_case-washer__STD-8_washer_9",
+    "Hw_case-washer__STD-8_washer_10",
+    "Hw_case-washer__STD-8_washer_12",
+    "Hw_case-washer__STD-8_washer_14",
+    "Hw_case-washer__STD-8_washer_16",
+    "Hw_case-washer__STD-8_washer_19",
+    "Hw_case-washer__STD-8_washer_20",
+    "Hw_case-washer__STD-8_washer_1",
+    "Hw_case-washer__STD-8_washer_3",
+    "Hw_case-washer__STD-8_washer_5",
+    "Hw_case-washer__STD-8_washer_8",
+    "Hw_case-washer__STD-8_washer_11",
+    "Hw_case-washer__STD-8_washer_13",
+    "Hw_case-washer__STD-8_washer_15",
+    "Hw_case-washer__STD-8_washer_17",
+    "Hw_case-washer__STD-8_washer_18",
+    "Hw_case-lifting_strap__60803_lifting_strap_1",
+    "Hw_case-strap_bolt__LW-25-1.75_bolt_1",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_3",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_4",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_1",
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_2",
+    "Hw_case-lock__STD-160_lockwasher_1",
+    "Hw_case-lock__STD-160_lockwasher_2",
+    "Hw_case-lock__STD-160_lockwasher_3",
+    "Hw_case-lock__STD-160_lockwasher_4",
+    "Hw_case-lock__STD-160_lockwasher_5",
+    "Hw_case-lock__STD-160_lockwasher_6",
+    "Hw_case-lock__STD-160_lockwasher_7",
+    "Hw_case-lock__STD-160_lockwasher_8",
+    "Hw_case-lock__STD-160_lockwasher_9",
+    "Hw_case-lock__STD-160_lockwasher_12",
+    "Hw_case-lock__STD-160_lockwasher_13",
+    "Hw_case-lock__STD-160_lockwasher_10",
+    "Hw_case-lock__STD-160_lockwasher_11",
+    "Hw_case-nut__STD-1411_nut_1",
+    "Hw_case-nut__STD-1411_nut_2",
+    "Hw_case-nut__STD-1411_nut_3",
+    "Hw_case-nut__STD-1411_nut_4",
+    "Hw_case-nut__STD-1411_nut_5",
+    "Hw_case-nut__STD-1411_nut_6",
+    "Hw_case-nut__STD-1411_nut_7",
+    "Hw_case-nut__STD-1411_nut_8",
+    "Hw_case-nut__STD-1411_nut_9",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_1",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_2",
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_3",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_3",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_6",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_9",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_1",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_2",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_4",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_5",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_7",
+    "Hw_case-drilled_bolt_washer__STD-8_washer_8",
+    "Hw_case-slotted_nut__STD-2249_nut_1",
+    "Hw_case-slotted_nut__STD-2249_nut_2",
+    "Hw_case-slotted_nut__STD-2249_nut_3",
+    "Hw_case-front_main_washer__STD-33_washer_2",
+    "Hw_case-front_main_washer__STD-33_washer_1",
+    "Hw_case-front_main_washer__STD-33_washer_3",
+    "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1",
+    "Hw_case-rear_cam_nut__STD-872_nut_1",
+    "Hw_case-front_main_bolt__AN6-34A_bolt_1",
+    "Hw_case-rear_cam_washer__STD-33_washer_1",
+    "Hw_case-rear_cam_washer__STD-33_washer_2",
+    "Hw_case-front_main_lock__STD-678_lockwasher_1",
+    "Hw_case-front_main_lock__STD-678_lockwasher_2",
+    "Hw_case-front_main_nut__STD-596_nut_1",
+    "Hw_case-front_main_nut__STD-596_nut_2",
+    "Hw_case-long_through_stud__76220_through_stud_1",
+    "Hw_case-long_through_stud__76220_through_stud_2",
+    "Hw_case-long_through_stud__76220_through_stud_3",
+    "Hw_case-long_through_stud__76220_through_stud_4"
+  ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
     "Crankcase_Right_Half_72082"
   ],
-  "explodeOffsets": {},
+  "explodeOffsets": {
+    "Hw_case-through_bolt__LW-25-1.50_bolt_1": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_2": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_3": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_4": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_5": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_6": [
+      0,
+      0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_7": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-through_bolt__LW-25-1.50_bolt_8": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-washer__STD-8_washer_2": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_4": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_6": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_7": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_9": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_10": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_12": [
+      0,
+      0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_14": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_16": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_19": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_20": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-washer__STD-8_washer_1": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_3": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_5": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_8": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_11": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_13": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_15": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_17": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-washer__STD-8_washer_18": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-lifting_strap__60803_lifting_strap_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case-strap_bolt__LW-25-1.75_bolt_1": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_3": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_4": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_1": [
+      0.0,
+      0.0,
+      0.11
+    ],
+    "Hw_case-tapped_bolt__LW-25-1.13_bolt_2": [
+      0,
+      0,
+      0.11
+    ],
+    "Hw_case-lock__STD-160_lockwasher_1": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_2": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_3": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_4": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_5": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_6": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_7": [
+      0,
+      0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_8": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_9": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_12": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_13": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_10": [
+      0.0,
+      0.0,
+      0.07
+    ],
+    "Hw_case-lock__STD-160_lockwasher_11": [
+      0,
+      0,
+      0.07
+    ],
+    "Hw_case-nut__STD-1411_nut_1": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_2": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_3": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_4": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_5": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_6": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_7": [
+      0,
+      0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_8": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-nut__STD-1411_nut_9": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_1": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_2": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-drilled_bolt__LW-25S1.50_bolt_3": [
+      0.0,
+      0.0,
+      -0.11
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_3": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_6": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_9": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_1": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_2": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_4": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_5": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_7": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-drilled_bolt_washer__STD-8_washer_8": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-slotted_nut__STD-2249_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_case-slotted_nut__STD-2249_nut_2": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_case-slotted_nut__STD-2249_nut_3": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_case-front_main_washer__STD-33_washer_2": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-front_main_washer__STD-33_washer_1": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-front_main_washer__STD-33_washer_3": [
+      0.0,
+      0.0,
+      0.055
+    ],
+    "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-rear_cam_nut__STD-872_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_case-front_main_bolt__AN6-34A_bolt_1": [
+      0.0,
+      0.0,
+      0.11
+    ],
+    "Hw_case-rear_cam_washer__STD-33_washer_1": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-rear_cam_washer__STD-33_washer_2": [
+      0.0,
+      0.0,
+      -0.055
+    ],
+    "Hw_case-front_main_lock__STD-678_lockwasher_1": [
+      0.0,
+      0.0,
+      -0.07
+    ],
+    "Hw_case-front_main_lock__STD-678_lockwasher_2": [
+      0.0,
+      0.0,
+      0.07
+    ],
+    "Hw_case-front_main_nut__STD-596_nut_1": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_case-front_main_nut__STD-596_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_case-long_through_stud__76220_through_stud_1": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case-long_through_stud__76220_through_stud_2": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case-long_through_stud__76220_through_stud_3": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_case-long_through_stud__76220_through_stud_4": [
+      0.0,
+      0.0,
+      0.05
+    ]
+  },
   "items": [
     {
       "id": "fig6-1",
@@ -63,10 +587,20 @@
       "nomenclature": "BOLT, 1/4-20 x 1-1/2 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-through_bolt__LW-25-1.50_bolt_1",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_2",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_3",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_4",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_5",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_6",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_7",
+        "Hw_case-through_bolt__LW-25-1.50_bolt_8"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-2",
@@ -76,10 +610,32 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 20,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-washer__STD-8_washer_2",
+        "Hw_case-washer__STD-8_washer_4",
+        "Hw_case-washer__STD-8_washer_6",
+        "Hw_case-washer__STD-8_washer_7",
+        "Hw_case-washer__STD-8_washer_9",
+        "Hw_case-washer__STD-8_washer_10",
+        "Hw_case-washer__STD-8_washer_12",
+        "Hw_case-washer__STD-8_washer_14",
+        "Hw_case-washer__STD-8_washer_16",
+        "Hw_case-washer__STD-8_washer_19",
+        "Hw_case-washer__STD-8_washer_20",
+        "Hw_case-washer__STD-8_washer_1",
+        "Hw_case-washer__STD-8_washer_3",
+        "Hw_case-washer__STD-8_washer_5",
+        "Hw_case-washer__STD-8_washer_8",
+        "Hw_case-washer__STD-8_washer_11",
+        "Hw_case-washer__STD-8_washer_13",
+        "Hw_case-washer__STD-8_washer_15",
+        "Hw_case-washer__STD-8_washer_17",
+        "Hw_case-washer__STD-8_washer_18"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-3",
@@ -89,11 +645,13 @@
       "nomenclature": "STRAP, Lifting",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case-lifting_strap__60803_lifting_strap_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-4",
@@ -103,10 +661,13 @@
       "nomenclature": "BOLT, 1/4-20 x 1-3/4 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-strap_bolt__LW-25-1.75_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-5",
@@ -116,10 +677,16 @@
       "nomenclature": "BOLT, 1/4-20 x 1-1/8 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_3",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_4",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_1",
+        "Hw_case-tapped_bolt__LW-25-1.13_bolt_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-6",
@@ -129,10 +696,25 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 13,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-lock__STD-160_lockwasher_1",
+        "Hw_case-lock__STD-160_lockwasher_2",
+        "Hw_case-lock__STD-160_lockwasher_3",
+        "Hw_case-lock__STD-160_lockwasher_4",
+        "Hw_case-lock__STD-160_lockwasher_5",
+        "Hw_case-lock__STD-160_lockwasher_6",
+        "Hw_case-lock__STD-160_lockwasher_7",
+        "Hw_case-lock__STD-160_lockwasher_8",
+        "Hw_case-lock__STD-160_lockwasher_9",
+        "Hw_case-lock__STD-160_lockwasher_12",
+        "Hw_case-lock__STD-160_lockwasher_13",
+        "Hw_case-lock__STD-160_lockwasher_10",
+        "Hw_case-lock__STD-160_lockwasher_11"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-7",
@@ -142,10 +724,21 @@
       "nomenclature": "NUT, 1/4-20 plain",
       "indent": 0,
       "qtyPerAssy": 9,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-nut__STD-1411_nut_1",
+        "Hw_case-nut__STD-1411_nut_2",
+        "Hw_case-nut__STD-1411_nut_3",
+        "Hw_case-nut__STD-1411_nut_4",
+        "Hw_case-nut__STD-1411_nut_5",
+        "Hw_case-nut__STD-1411_nut_6",
+        "Hw_case-nut__STD-1411_nut_7",
+        "Hw_case-nut__STD-1411_nut_8",
+        "Hw_case-nut__STD-1411_nut_9"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-8",
@@ -155,10 +748,15 @@
       "nomenclature": "BOLT, 1/4-20 x 1-1/2 long, drilled end",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_1",
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_2",
+        "Hw_case-drilled_bolt__LW-25S1.50_bolt_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-9",
@@ -168,10 +766,21 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 9,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-drilled_bolt_washer__STD-8_washer_3",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_6",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_9",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_1",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_2",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_4",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_5",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_7",
+        "Hw_case-drilled_bolt_washer__STD-8_washer_8"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-10",
@@ -181,10 +790,15 @@
       "nomenclature": "NUT, 1/4-20 slotted",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-slotted_nut__STD-2249_nut_1",
+        "Hw_case-slotted_nut__STD-2249_nut_2",
+        "Hw_case-slotted_nut__STD-2249_nut_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-11",
@@ -194,10 +808,15 @@
       "nomenclature": "WASHER, 3/8 plain",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-front_main_washer__STD-33_washer_2",
+        "Hw_case-front_main_washer__STD-33_washer_1",
+        "Hw_case-front_main_washer__STD-33_washer_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-12",
@@ -207,10 +826,13 @@
       "nomenclature": "WASHER, 3/8 plain (thin)",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-rear_cam_thin_washer__AN960-616L_washer_thin_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-13",
@@ -220,10 +842,13 @@
       "nomenclature": "NUT, 3/8-24 slotted",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-rear_cam_nut__STD-872_nut_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-14",
@@ -233,10 +858,13 @@
       "nomenclature": "BOLT, 3/8-24 x 3-19/32 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-front_main_bolt__AN6-34A_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-15",
@@ -246,10 +874,14 @@
       "nomenclature": "WASHER, 3/8 plain",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-rear_cam_washer__STD-33_washer_1",
+        "Hw_case-rear_cam_washer__STD-33_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-16",
@@ -259,10 +891,14 @@
       "nomenclature": "WASHER, 3/8 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-front_main_lock__STD-678_lockwasher_1",
+        "Hw_case-front_main_lock__STD-678_lockwasher_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-17",
@@ -272,10 +908,14 @@
       "nomenclature": "NUT, 3/8-24 plain",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_case-front_main_nut__STD-596_nut_1",
+        "Hw_case-front_main_nut__STD-596_nut_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig6-18",
@@ -285,11 +925,16 @@
       "nomenclature": "STUD, 1/2-20 x 10-11/16 long (through-stud)",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "High-priority missing CAD component tracked in #65."
+      "glbNodeIds": [
+        "Hw_case-long_through_stud__76220_through_stud_1",
+        "Hw_case-long_through_stud__76220_through_stud_2",
+        "Hw_case-long_through_stud__76220_through_stud_3",
+        "Hw_case-long_through_stud__76220_through_stud_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

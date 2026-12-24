@@ -1,0 +1,565 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig09-valve-assembly",
+  "ataSection": "72-30",
+  "viewType": "individual",
+  "title": "Figure 9 — Valve Assembly and Related Parts",
+  "subtitle": "ATA 72-30 (pp. 16–17) · 19/21 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 9 (Valve Assembly and Related Parts, pp. 16–17), O-320-E2D column. Valves, springs, seats, lifter parts and shroud tubes on cylinder #1, with the shroud tube spring, lockplate and nut. The roller-tappet washer and seal are not modelled.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-30 Fig. 9 (pp. 16–17).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-30 Cylinder Section",
+    "figure": "Figure 9",
+    "pages": "pp. 16–17",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-30",
+        "figure": "Figure 9",
+        "title": "Valve Assembly and Related Parts",
+        "diagramPage": 16,
+        "partsListPage": 17
+      }
+    ]
+  },
+  "figureScope": {
+    "stationScale": 4,
+    "label": "Cylinder #1 representative (1 of 4 identical stations; Qty/Assy shows full-engine totals)"
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.92,
+      0.36,
+      0.72
+    ],
+    "target": [
+      -0.18,
+      0.03,
+      0.24
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.0,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "cyl-1-intake-valve",
+    "cyl-1-exhaust-valve",
+    "Cylinder 1 · intake_inner_spring",
+    "Cylinder 1 · exhaust_inner_spring",
+    "Cylinder 1 · intake_outer_spring",
+    "Cylinder 1 · exhaust_outer_spring",
+    "Cylinder 1 · intake_lower_spring_seat",
+    "Cylinder 1 · exhaust_lower_spring_seat",
+    "Cylinder 1 · intake_upper_retainer",
+    "Cylinder 1 · exhaust_upper_retainer",
+    "Cylinder 1 · intake_keeper_left",
+    "Cylinder 1 · intake_keeper_right",
+    "Cylinder 1 · exhaust_keeper_left",
+    "Cylinder 1 · exhaust_keeper_right",
+    "Cylinder 1 · exhaust_rotator_cap",
+    "Valvetrain__hydraulic_plunger_78290",
+    "Valvetrain__hydraulic_plunger_78290_2",
+    "Valvetrain__pushrod_socket_78524",
+    "Valvetrain__pushrod_socket_78524_2",
+    "Cylinder 1 · pushrod_shroud_1_68987",
+    "Cylinder 1 · pushrod_shroud_2_68987",
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1",
+    "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1",
+    "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1",
+    "Cylinder 1 · shroud_1_seal_1",
+    "Cylinder 1 · shroud_2_seal_1",
+    "Cylinder 1 · shroud_1_seal_2",
+    "Cylinder 1 · shroud_2_seal_2"
+  ],
+  "contextParts": [
+    "Cylinder 1 · nitrided_barrel",
+    "Cylinder 1 · cast_head_LW-12416"
+  ],
+  "explodeOffsets": {
+    "cyl-1-intake-valve": [
+      -0.02,
+      0.04,
+      -0.2
+    ],
+    "cyl-1-exhaust-valve": [
+      0.02,
+      0.04,
+      -0.2
+    ],
+    "Cylinder 1 · intake_inner_spring": [
+      0,
+      0,
+      0.19
+    ],
+    "Cylinder 1 · exhaust_inner_spring": [
+      0,
+      0,
+      0.19
+    ],
+    "Cylinder 1 · intake_outer_spring": [
+      0,
+      0,
+      0.14
+    ],
+    "Cylinder 1 · exhaust_outer_spring": [
+      0,
+      0,
+      0.14
+    ],
+    "Cylinder 1 · intake_lower_spring_seat": [
+      0,
+      0,
+      0.09
+    ],
+    "Cylinder 1 · exhaust_lower_spring_seat": [
+      0,
+      0,
+      0.09
+    ],
+    "Cylinder 1 · intake_upper_retainer": [
+      0,
+      0,
+      0.24
+    ],
+    "Cylinder 1 · exhaust_upper_retainer": [
+      0,
+      0,
+      0.24
+    ],
+    "Cylinder 1 · intake_keeper_left": [
+      -0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · intake_keeper_right": [
+      0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_keeper_left": [
+      -0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_keeper_right": [
+      0.008,
+      0,
+      0.275
+    ],
+    "Cylinder 1 · exhaust_rotator_cap": [
+      0,
+      0,
+      0.305
+    ],
+    "Valvetrain__hydraulic_plunger_78290": [
+      0,
+      0.11,
+      -0.04
+    ],
+    "Valvetrain__hydraulic_plunger_78290_2": [
+      0,
+      0.11,
+      -0.04
+    ],
+    "Valvetrain__pushrod_socket_78524": [
+      0,
+      0.11,
+      0.01
+    ],
+    "Valvetrain__pushrod_socket_78524_2": [
+      0,
+      0.11,
+      0.01
+    ],
+    "Cylinder 1 · pushrod_shroud_1_68987": [
+      0,
+      0.11,
+      0.045
+    ],
+    "Cylinder 1 · pushrod_shroud_2_68987": [
+      0,
+      0.11,
+      0.045
+    ],
+    "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Cylinder 1 · shroud_1_seal_1": [
+      0,
+      0.11,
+      0.005
+    ],
+    "Cylinder 1 · shroud_2_seal_1": [
+      0,
+      0.11,
+      0.005
+    ],
+    "Cylinder 1 · shroud_1_seal_2": [
+      0,
+      0.11,
+      0.095
+    ],
+    "Cylinder 1 · shroud_2_seal_2": [
+      0,
+      0.11,
+      0.095
+    ]
+  },
+  "items": [
+    {
+      "id": "fig09-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 9-1",
+      "partNumber": "17A23938",
+      "nomenclature": "VALVE, Intake",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "cyl-1-intake-valve"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig09-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 9-2",
+      "partNumber": "17B23936",
+      "nomenclature": "VALVE, Exhaust (rotator type)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "cyl-1-exhaust-valve"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig09-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 9-3",
+      "partNumber": "LW-11795",
+      "nomenclature": "SPRING, Valve, inner",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · intake_inner_spring",
+        "Cylinder 1 · exhaust_inner_spring"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 9-4",
+      "partNumber": "LW-11800",
+      "nomenclature": "SPRING, Valve, outer",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · intake_outer_spring",
+        "Cylinder 1 · exhaust_outer_spring"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 9-5",
+      "partNumber": "65441",
+      "nomenclature": "SEAT, Valve spring, lower intake",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Cylinder 1 · intake_lower_spring_seat"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 9-6",
+      "partNumber": "LW-13323",
+      "nomenclature": "SEAT, Valve, spring, lower exhaust",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_lower_spring_seat"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 9-7",
+      "partNumber": "LW-10077",
+      "nomenclature": "SEAT, Valve spring, upper intake",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Cylinder 1 · intake_upper_retainer"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 9-8",
+      "partNumber": "LW-16475",
+      "nomenclature": "SEAT, Valve spring, upper exhaust (rotator type)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_upper_retainer"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 9-9",
+      "partNumber": "60009",
+      "nomenclature": "KEY, Valve, intake",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · intake_keeper_left",
+        "Cylinder 1 · intake_keeper_right"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 9-10",
+      "partNumber": "17C21191",
+      "nomenclature": "KEY, Valve, exhaust (rotator type)",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_keeper_left",
+        "Cylinder 1 · exhaust_keeper_right"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 9-11",
+      "partNumber": "17C19386",
+      "nomenclature": "CAP, Valve stem, exhaust (rotator type)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_rotator_cap"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig09-12",
+      "itemNumber": 12,
+      "figureCallout": "Fig. 9-12",
+      "partNumber": "15B26066",
+      "nomenclature": "PLUNGER ASSEMBLY, Hydraulic lifter",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "fidelity": "verify-pn",
+      "glbNodeIds": [
+        "Valvetrain__hydraulic_plunger_78290",
+        "Valvetrain__hydraulic_plunger_78290_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The model node name keeps the earlier number 78290."
+    },
+    {
+      "id": "fig09-13",
+      "itemNumber": 13,
+      "figureCallout": "Fig. 9-13",
+      "partNumber": "15B21319",
+      "nomenclature": "SOCKET, Hydraulic tappet",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "fidelity": "verify-pn",
+      "glbNodeIds": [
+        "Valvetrain__pushrod_socket_78524",
+        "Valvetrain__pushrod_socket_78524_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The model node name keeps the earlier number 78524."
+    },
+    {
+      "id": "fig09-14",
+      "itemNumber": 14,
+      "figureCallout": "Fig. 9-14",
+      "partNumber": "68987",
+      "nomenclature": "SHROUD TUBE ASSEMBLY, Push rod",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · pushrod_shroud_1_68987",
+        "Cylinder 1 · pushrod_shroud_2_68987"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Roller tappet engines: 15G23494."
+    },
+    {
+      "id": "fig09-15",
+      "itemNumber": 15,
+      "figureCallout": "Fig. 9-15",
+      "partNumber": "LW-14995",
+      "nomenclature": "SPRING, Shroud tube",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_cylinder-shroud_spring__LW-14995_cyl1_shroud_spring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig09-16",
+      "itemNumber": 16,
+      "figureCallout": "Fig. 9-16",
+      "partNumber": "LW-12272",
+      "nomenclature": "LOCKPLATE, Shroud tube",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_cylinder-shroud_lockplate__LW-12272_cyl1_shroud_lockplate_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig09-17",
+      "itemNumber": 17,
+      "figureCallout": "Fig. 9-17",
+      "partNumber": "STD-1411",
+      "nomenclature": "NUT, 1/4-20 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_cylinder-lockplate_nut__STD-1411_cyl1_nut_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig09-18",
+      "itemNumber": 18,
+      "figureCallout": "Fig. 9-18",
+      "partNumber": "01L23459",
+      "nomenclature": "WASHER, 25/32 I.D. x 3/8 O.D. x 1/32 thick",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Roller tappet engines only."
+    },
+    {
+      "id": "fig09-19",
+      "itemNumber": 19,
+      "figureCallout": "Fig. 9-19",
+      "partNumber": "LW-18661",
+      "nomenclature": "SEAL, Shroud tube",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · shroud_1_seal_1",
+        "Cylinder 1 · shroud_2_seal_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Used on flat tappet engines only."
+    },
+    {
+      "id": "fig09-20",
+      "itemNumber": 20,
+      "figureCallout": "Fig. 9-20",
+      "partNumber": "06A23493",
+      "nomenclature": "SEAL, Shroud tube (Roller tappet engines)",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Roller tappet engines only."
+    },
+    {
+      "id": "fig09-21",
+      "itemNumber": 21,
+      "figureCallout": "Fig. 9-21",
+      "partNumber": "70310",
+      "nomenclature": "SEAL, Shroud tube",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Cylinder 1 · shroud_1_seal_2",
+        "Cylinder 1 · shroud_2_seal_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "Used on both flat tappet and roller tappet engines."
+    }
+  ]
+}

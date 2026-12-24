@@ -6,8 +6,8 @@
   "ataSection": "72-30",
   "viewType": "individual",
   "title": "Figure 10 — Cylinder Related Parts",
-  "subtitle": "ATA 72-30 (pp. 18–19) · Pushrods, Rockers, Cover & Base Seal (Station #1)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 10 (Cylinder Related Parts, pp. 18–19) on Cylinder #1. Shows cylinder assembly as ghosted context with pushrods, valve rockers, rocker shaft, thrust buttons, cover gasket, cover, screws, base seal ring, and catalog-only hold-down nuts & spacer.",
+  "subtitle": "ATA 72-30 (pp. 18–19) · 12/12 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 10 (Cylinder Related Parts, pp. 18–19). Pushrods, rockers, cover and base seal on Cylinder #1, with the hold-down nuts and stud spacers.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-30 Fig. 10 (pp. 18–19).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -33,9 +33,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.88, 0.36, 0.72],
-    "target": [-0.18, 0.02, 0.25],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.88,
+      0.36,
+      0.72
+    ],
+    "target": [
+      -0.18,
+      0.02,
+      0.25
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 1.15,
     "notes": "Matches PC-O-320-D2J Fig. 10 orthographic isometric orientation: base seal ring upper-left (-Z), pushrods top (+Y), rockers/shaft/cover exploding lower-right (+Z)."
   },
@@ -58,7 +70,19 @@
     "Cylinder 1 · cover_screw_4_STD-1925",
     "Cylinder 1 · cover_screw_5_STD-1925",
     "Cylinder 1 · cover_screw_6_STD-1925",
-    "Cylinder 1 · installed_base_seal_71481"
+    "Cylinder 1 · installed_base_seal_71481",
+    "Hw_case-stud_spacer__74887_stud_spacer_1",
+    "Hw_case-stud_spacer__74887_stud_spacer_2",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
   ],
   "contextParts": [
     "Cylinder 1 · nitrided_barrel",
@@ -66,24 +90,156 @@
     "Crankcase_Right_Half_72082"
   ],
   "explodeOffsets": {
-    "Cylinder 1 · pushrod_1": [0, 0.13, 0.01],
-    "Cylinder 1 · pushrod_2": [0, 0.13, 0.01],
-    "Cylinder 1 · rocker_shaft_LW-13790": [0, -0.025, 0.095],
-    "Cylinder 1 · rocker_thrust_button_-1_LW-12892": [-0.035, -0.025, 0.095],
-    "Cylinder 1 · rocker_thrust_button_1_LW-12892": [0.035, -0.025, 0.095],
-    "Cylinder 1 · rocker_arm_bushing_1": [0, -0.025, 0.125],
-    "Cylinder 1 · rocker_arm_bushing_2": [0, -0.025, 0.125],
-    "Cylinder 1 · rocker_1": [0, -0.025, 0.15],
-    "Cylinder 1 · rocker_2": [0, -0.025, 0.15],
-    "Cylinder 1 · rocker_cover_gasket_75906": [0, 0, 0.195],
-    "Cylinder 1 · rocker_cover_61247": [0, 0, 0.255],
-    "Cylinder 1 · cover_screw_1_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · cover_screw_2_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · cover_screw_3_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · cover_screw_4_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · cover_screw_5_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · cover_screw_6_STD-1925": [0, 0, 0.3],
-    "Cylinder 1 · installed_base_seal_71481": [0, 0, -0.075]
+    "Cylinder 1 · pushrod_1": [
+      0,
+      0.13,
+      0.01
+    ],
+    "Cylinder 1 · pushrod_2": [
+      0,
+      0.13,
+      0.01
+    ],
+    "Cylinder 1 · rocker_shaft_LW-13790": [
+      0,
+      -0.025,
+      0.095
+    ],
+    "Cylinder 1 · rocker_thrust_button_-1_LW-12892": [
+      -0.035,
+      -0.025,
+      0.095
+    ],
+    "Cylinder 1 · rocker_thrust_button_1_LW-12892": [
+      0.035,
+      -0.025,
+      0.095
+    ],
+    "Cylinder 1 · rocker_arm_bushing_1": [
+      0,
+      -0.025,
+      0.125
+    ],
+    "Cylinder 1 · rocker_arm_bushing_2": [
+      0,
+      -0.025,
+      0.125
+    ],
+    "Cylinder 1 · rocker_1": [
+      0,
+      -0.025,
+      0.15
+    ],
+    "Cylinder 1 · rocker_2": [
+      0,
+      -0.025,
+      0.15
+    ],
+    "Cylinder 1 · rocker_cover_gasket_75906": [
+      0,
+      0,
+      0.195
+    ],
+    "Cylinder 1 · rocker_cover_61247": [
+      0,
+      0,
+      0.255
+    ],
+    "Cylinder 1 · cover_screw_1_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · cover_screw_2_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · cover_screw_3_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · cover_screw_4_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · cover_screw_5_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · cover_screw_6_STD-1925": [
+      0,
+      0,
+      0.3
+    ],
+    "Cylinder 1 · installed_base_seal_71481": [
+      0,
+      0,
+      -0.075
+    ],
+    "Hw_case-stud_spacer__74887_stud_spacer_1": [
+      0.0,
+      0.0,
+      -0.05
+    ],
+    "Hw_case-stud_spacer__74887_stud_spacer_2": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4": [
+      0.0,
+      0.0,
+      0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_1": [
+      0.0,
+      0.0,
+      -0.085
+    ],
+    "Hw_cylinder-large_base_nut__STD-2090_case_nut_2": [
+      0.0,
+      0.0,
+      0.085
+    ]
   },
   "items": [
     {
@@ -143,7 +299,9 @@
       "nomenclature": "SHAFT, Valve rocker",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_shaft_LW-13790"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_shaft_LW-13790"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -172,7 +330,9 @@
       "nomenclature": "GASKET, Rocker box cover",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_cover_gasket_75906"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_cover_gasket_75906"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -185,7 +345,9 @@
       "nomenclature": "COVER, Rocker box",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_cover_61247"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_cover_61247"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -218,7 +380,9 @@
       "nomenclature": "RING, Oil seal, 3/32 dia. x 4-27/32 I.D.",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · installed_base_seal_71481"],
+      "glbNodeIds": [
+        "Cylinder 1 · installed_base_seal_71481"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -231,11 +395,16 @@
       "nomenclature": "SPACER, 33/64 I.D. x 7/8 O.D. x 3/8 thick",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only front through-stud spacer (not modeled in O-320-D2J GLB)."
+      "glbNodeIds": [
+        "Hw_case-stud_spacer__74887_stud_spacer_1",
+        "Hw_case-stud_spacer__74887_stud_spacer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings.",
+      "modeledOccurrences": 0,
+      "offStationOccurrences": 2
     },
     {
       "id": "fig10-11",
@@ -245,11 +414,16 @@
       "nomenclature": "NUT, 3/8-24 plain",
       "indent": 0,
       "qtyPerAssy": 16,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only cylinder base hold-down hardware."
+      "glbNodeIds": [
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_1",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_2",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_3",
+        "Hw_cylinder-small_base_nut__383-B_cyl1_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig10-12",
@@ -259,11 +433,20 @@
       "nomenclature": "NUT, 1/2-20 plain",
       "indent": 0,
       "qtyPerAssy": 18,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only cylinder base hold-down hardware."
+      "glbNodeIds": [
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_2",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_3",
+        "Hw_cylinder-large_base_nut__STD-2090_cyl1_nut_4",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_1",
+        "Hw_cylinder-large_base_nut__STD-2090_case_nut_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings.",
+      "modeledOccurrences": 4,
+      "offStationOccurrences": 2
     }
   ]
 }

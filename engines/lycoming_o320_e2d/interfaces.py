@@ -11,7 +11,7 @@ from dataclasses import replace
 
 from core.engine_interface import PadMode
 from engines.lycoming_o320_d2j.interfaces import *  # noqa: F403  (same case stations, mounts and flange as the D2J)
-from engines.lycoming_o320_d2j.interfaces import ACCESSORY_HOUSING_OPTIONS as _D2J_HOUSING
+from engines.lycoming_o320_d2j.interfaces import ACCESSORY_HOUSING_OPTIONS as _D2J_HOUSING, NOSE_SLOPE_BOLT_XZS as _D2J_NOSE
 
 CRANKSHAFT_LABEL = "o320_e2d_crankshaft_13B47020"  # PC-203-6 Fig. 4 item 1 (E2D column)
 PISTON_PART_NUMBER = "14D23915"  # PC-203-6 Fig. 7 item 6: piston, 7.00:1 compression ratio
@@ -28,3 +28,10 @@ ACCESSORY_HOUSING_OPTIONS = replace(_D2J_HOUSING, fuel_pump_pad=PadMode.OPEN)
 
 # Front main bearing: the centre/rear 18D26098, two pairs (PC-203-6 Fig. 3 item 5, eight halves; 60294-7 para. 7-73).
 FRONT_MAIN_BEARING = "18D26098"
+
+# PC-203-6 Fig. 6 draws one bolt on the case's nose slope; the D2J has two (PC-O-320-D2J Fig. 6). The station of the
+# one is the D2J's lower bolt (`reconstructed`).
+NOSE_SLOPE_BOLT_XZS = _D2J_NOSE[:1]
+
+# PC-203-6 Fig. 1: the E2D's alternator hangs on the 07A21443 bracket alone; the LW-13365 brace is the E3D's.
+ALTERNATOR_BRACKET_LABEL = "Alternator_bracket_07A21443"

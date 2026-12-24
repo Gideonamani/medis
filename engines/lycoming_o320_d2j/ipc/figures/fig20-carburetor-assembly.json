@@ -6,8 +6,8 @@
   "ataSection": "73-10",
   "viewType": "individual",
   "title": "Figure 20 — Carburetor Assembly",
-  "subtitle": "ATA 73-10 (pp. 38–39) · MA-4SPA / LVC-5-4PA (AV 10-5217)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 20 (Carburetor Assembly, pp. 38–39). Shows carburetor gasket (1) and 7-solid MA-4SPA carburetor assembly (2), with attaching washers and nuts (3–5) explicitly flagged catalog-only.",
+  "subtitle": "ATA 73-10 (pp. 38–39) · 5/5 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 20 (Carburetor Assembly, pp. 38–39). The carburetor, its gasket and the washers and nuts on its studs.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 73-10 Fig. 20 (pp. 38–39).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -33,9 +33,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.68, -0.18, 0.28],
-    "target": [-0.405, -0.32, 0.0],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.68,
+      -0.18,
+      0.28
+    ],
+    "target": [
+      -0.405,
+      -0.32,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 1.45,
     "notes": "Matches PC-O-320-D2J Fig. 20 orthographic 3/4 isometric view looking down at the carburetor mounting flange and gasket."
   },
@@ -48,7 +60,19 @@
     "10-5217_fuel_inlet_fitting",
     "10-5217_bowl_drain_plug",
     "10-5217_throttle_control_lever",
-    "10-5217_mixture_control_lever"
+    "10-5217_mixture_control_lever",
+    "Hw_carburetor-washer__STD-35_washer_1",
+    "Hw_carburetor-washer__STD-35_washer_2",
+    "Hw_carburetor-washer__STD-35_washer_3",
+    "Hw_carburetor-washer__STD-35_washer_4",
+    "Hw_carburetor-lock__STD-475_lockwasher_1",
+    "Hw_carburetor-lock__STD-475_lockwasher_2",
+    "Hw_carburetor-lock__STD-475_lockwasher_3",
+    "Hw_carburetor-lock__STD-475_lockwasher_4",
+    "Hw_carburetor-nut__STD-1410_nut_1",
+    "Hw_carburetor-nut__STD-1410_nut_2",
+    "Hw_carburetor-nut__STD-1410_nut_3",
+    "Hw_carburetor-nut__STD-1410_nut_4"
   ],
   "contextParts": [
     "LW-10828_Oil_sump_casting",
@@ -58,14 +82,106 @@
     "31C-15_Carb_stud_4"
   ],
   "explodeOffsets": {
-    "66224_Carburetor_gasket": [0, 0.055, 0],
-    "10-5217_updraft_air_body": [0, -0.02, 0],
-    "10-5217_throttle_butterfly": [0, -0.02, 0],
-    "10-5217_float_chamber": [0, -0.02, 0],
-    "10-5217_fuel_inlet_fitting": [0, -0.02, 0],
-    "10-5217_bowl_drain_plug": [0, -0.02, 0],
-    "10-5217_throttle_control_lever": [0, -0.02, 0],
-    "10-5217_mixture_control_lever": [0, -0.02, 0]
+    "66224_Carburetor_gasket": [
+      0,
+      0.055,
+      0
+    ],
+    "10-5217_updraft_air_body": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_throttle_butterfly": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_float_chamber": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_fuel_inlet_fitting": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_bowl_drain_plug": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_throttle_control_lever": [
+      0,
+      -0.02,
+      0
+    ],
+    "10-5217_mixture_control_lever": [
+      0,
+      -0.02,
+      0
+    ],
+    "Hw_carburetor-washer__STD-35_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_carburetor-washer__STD-35_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_carburetor-washer__STD-35_washer_3": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_carburetor-washer__STD-35_washer_4": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_carburetor-lock__STD-475_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_carburetor-lock__STD-475_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_carburetor-lock__STD-475_lockwasher_3": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_carburetor-lock__STD-475_lockwasher_4": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_carburetor-nut__STD-1410_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_carburetor-nut__STD-1410_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_carburetor-nut__STD-1410_nut_3": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_carburetor-nut__STD-1410_nut_4": [
+      0.0,
+      -0.085,
+      0.0
+    ]
   },
   "items": [
     {
@@ -76,7 +192,9 @@
       "nomenclature": "GASKET, Carburetor",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": ["66224_Carburetor_gasket"],
+      "glbNodeIds": [
+        "66224_Carburetor_gasket"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -113,11 +231,16 @@
       "nomenclature": "WASHER, 5/16 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only carburetor attaching hardware."
+      "glbNodeIds": [
+        "Hw_carburetor-washer__STD-35_washer_1",
+        "Hw_carburetor-washer__STD-35_washer_2",
+        "Hw_carburetor-washer__STD-35_washer_3",
+        "Hw_carburetor-washer__STD-35_washer_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig20-4",
@@ -127,11 +250,16 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only carburetor attaching hardware."
+      "glbNodeIds": [
+        "Hw_carburetor-lock__STD-475_lockwasher_1",
+        "Hw_carburetor-lock__STD-475_lockwasher_2",
+        "Hw_carburetor-lock__STD-475_lockwasher_3",
+        "Hw_carburetor-lock__STD-475_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig20-5",
@@ -141,11 +269,16 @@
       "nomenclature": "NUT, 5/16-18 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only carburetor attaching hardware."
+      "glbNodeIds": [
+        "Hw_carburetor-nut__STD-1410_nut_1",
+        "Hw_carburetor-nut__STD-1410_nut_2",
+        "Hw_carburetor-nut__STD-1410_nut_3",
+        "Hw_carburetor-nut__STD-1410_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

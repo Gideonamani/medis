@@ -25,6 +25,32 @@ import cylinderPistonValve from '../../../engines/lycoming_o320_d2j/ipc/figures/
 import oilSumpCarburetorInduction from '../../../engines/lycoming_o320_d2j/ipc/figures/oil-sump-carburetor-induction.json';
 import accessorySectionAssembly from '../../../engines/lycoming_o320_d2j/ipc/figures/accessory-section-assembly.json';
 import ignitionSystem from '../../../engines/lycoming_o320_d2j/ipc/figures/ignition-system.json';
+import e2dFig01 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig01-alternator-mounting.json';
+import e2dFig02 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig02-crankcase-assembly.json';
+import e2dFig03 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig03-crankcase-related-parts.json';
+import e2dFig04 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig04-crankshaft-assembly.json';
+import e2dFig05 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig05-idlers-tach-camshaft.json';
+import e2dFig06 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig06-crankcase-attaching-parts.json';
+import e2dFig07 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig07-connecting-rods-pistons-rings.json';
+import e2dFig08 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig08-cylinder-assembly.json';
+import e2dFig09 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig09-valve-assembly.json';
+import e2dFig10 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig10-cylinder-related-parts.json';
+import e2dFig11 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig11-drain-tubes-baffles.json';
+import e2dFig12 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig12-intake-pipes.json';
+import e2dFig13 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig13-oil-level-gage.json';
+import e2dFig14 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig14-oil-sump-suction-screen.json';
+import e2dFig15 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig15-accessory-housing.json';
+import e2dFig16 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig16-oil-pump-attaching-parts.json';
+import e2dFig17 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig17-fuel-pump.json';
+import e2dFig18 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig18-governor-vacuum-covers.json';
+import e2dFig19 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig19-oil-cooler-screen-breather.json';
+import e2dFig20 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig20-oil-filter.json';
+import e2dFig21 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig21-carburetor-assembly.json';
+import e2dFig22 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig22-priming-lines-four-cylinder.json';
+import e2dFig23 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig23-priming-lines-three-cylinder.json';
+import e2dFig24 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig24-magnetos-harnesses-plugs.json';
+import e2dFig25 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig25-alternator-belt.json';
+import e2dFig26 from '../../../engines/lycoming_o320_e2d/ipc/figures/fig26-starter-motor.json';
 import type { IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import { deserializeSceneStateFromParams, serializeSceneStateToParams } from '../state/scene-serializer.ts';
 
@@ -58,6 +84,33 @@ const ALL_IPC_FIGURES: IpcFigureV1[] = [
   oilSumpCarburetorInduction as unknown as IpcFigureV1,
   accessorySectionAssembly as unknown as IpcFigureV1,
   ignitionSystem as unknown as IpcFigureV1,
+  // O-320-E2D: the 26 figures of its own catalogue, PC-203-6
+  e2dFig01 as unknown as IpcFigureV1,
+  e2dFig02 as unknown as IpcFigureV1,
+  e2dFig03 as unknown as IpcFigureV1,
+  e2dFig04 as unknown as IpcFigureV1,
+  e2dFig05 as unknown as IpcFigureV1,
+  e2dFig06 as unknown as IpcFigureV1,
+  e2dFig07 as unknown as IpcFigureV1,
+  e2dFig08 as unknown as IpcFigureV1,
+  e2dFig09 as unknown as IpcFigureV1,
+  e2dFig10 as unknown as IpcFigureV1,
+  e2dFig11 as unknown as IpcFigureV1,
+  e2dFig12 as unknown as IpcFigureV1,
+  e2dFig13 as unknown as IpcFigureV1,
+  e2dFig14 as unknown as IpcFigureV1,
+  e2dFig15 as unknown as IpcFigureV1,
+  e2dFig16 as unknown as IpcFigureV1,
+  e2dFig17 as unknown as IpcFigureV1,
+  e2dFig18 as unknown as IpcFigureV1,
+  e2dFig19 as unknown as IpcFigureV1,
+  e2dFig20 as unknown as IpcFigureV1,
+  e2dFig21 as unknown as IpcFigureV1,
+  e2dFig22 as unknown as IpcFigureV1,
+  e2dFig23 as unknown as IpcFigureV1,
+  e2dFig24 as unknown as IpcFigureV1,
+  e2dFig25 as unknown as IpcFigureV1,
+  e2dFig26 as unknown as IpcFigureV1,
 ];
 
 export const DEFAULT_IPC_ENGINE_ID = 'lycoming-o320-d2j';

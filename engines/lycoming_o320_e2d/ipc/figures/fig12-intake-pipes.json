@@ -1,0 +1,520 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig12-intake-pipes",
+  "ataSection": "72-30",
+  "viewType": "individual",
+  "title": "Figure 12 — Intake Pipes and Attaching Parts",
+  "subtitle": "ATA 72-30 (pp. 22–23) · 8/8 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 12 (Intake Pipes and Attaching Parts, pp. 22–23), O-320-E2D column. The four intake pipes with their flanges, couplings, clamps, bolts and washers.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-30 Fig. 12 (pp. 22–23).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-30 Cylinder Section",
+    "figure": "Figure 12",
+    "pages": "pp. 22–23",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-30",
+        "figure": "Figure 12",
+        "title": "Intake Pipes and Attaching Parts",
+        "diagramPage": 22,
+        "partsListPage": 23
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.92,
+      0.36,
+      0.68
+    ],
+    "target": [
+      -0.36,
+      -0.15,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.92,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "D2J_induction_pipe_cyl_1",
+    "D2J_induction_pipe_cyl_2",
+    "D2J_induction_pipe_cyl_3",
+    "D2J_induction_pipe_cyl_4",
+    "69603_intake_hose_cyl_1",
+    "69603_intake_hose_cyl_2",
+    "69603_intake_hose_cyl_3",
+    "69603_intake_hose_cyl_4",
+    "LW-15592_intake_clamp_cyl_1_1",
+    "LW-15592_intake_clamp_cyl_1_2",
+    "LW-15592_intake_clamp_cyl_2_1",
+    "LW-15592_intake_clamp_cyl_2_2",
+    "LW-15592_intake_clamp_cyl_3_1",
+    "LW-15592_intake_clamp_cyl_3_2",
+    "LW-15592_intake_clamp_cyl_4_1",
+    "LW-15592_intake_clamp_cyl_4_2",
+    "Cylinder 1 · intake_port_gasket",
+    "Cylinder 2 · intake_port_gasket",
+    "Cylinder 3 · intake_port_gasket",
+    "Cylinder 4 · intake_port_gasket",
+    "73346_intake_flange_cyl_1",
+    "73346_intake_flange_cyl_2",
+    "73346_intake_flange_cyl_3",
+    "73346_intake_flange_cyl_4",
+    "Hw_intake-washer__STD-8_cyl1_washer_1",
+    "Hw_intake-washer__STD-8_cyl1_washer_2",
+    "Hw_intake-washer__STD-8_cyl2_washer_1",
+    "Hw_intake-washer__STD-8_cyl2_washer_2",
+    "Hw_intake-washer__STD-8_cyl3_washer_1",
+    "Hw_intake-washer__STD-8_cyl3_washer_2",
+    "Hw_intake-washer__STD-8_cyl4_washer_1",
+    "Hw_intake-washer__STD-8_cyl4_washer_2",
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_2",
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_1",
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_2",
+    "73346_intake_bolt_cyl_1_1",
+    "73346_intake_bolt_cyl_1_2",
+    "73346_intake_bolt_cyl_2_1",
+    "73346_intake_bolt_cyl_2_2",
+    "73346_intake_bolt_cyl_3_1",
+    "73346_intake_bolt_cyl_3_2",
+    "73346_intake_bolt_cyl_4_1",
+    "73346_intake_bolt_cyl_4_2"
+  ],
+  "contextParts": [
+    "LW-10828_Oil_sump_casting",
+    "78914_forward_starboard",
+    "78914_rear_starboard",
+    "78914_forward_port",
+    "78914_rear_port"
+  ],
+  "explodeOffsets": {
+    "D2J_induction_pipe_cyl_1": [
+      0,
+      0.025,
+      0.125
+    ],
+    "D2J_induction_pipe_cyl_2": [
+      0,
+      0.025,
+      -0.125
+    ],
+    "D2J_induction_pipe_cyl_3": [
+      0,
+      0.025,
+      0.125
+    ],
+    "D2J_induction_pipe_cyl_4": [
+      0,
+      0.025,
+      -0.125
+    ],
+    "69603_intake_hose_cyl_1": [
+      0,
+      0,
+      0.055
+    ],
+    "69603_intake_hose_cyl_2": [
+      0,
+      0,
+      -0.055
+    ],
+    "69603_intake_hose_cyl_3": [
+      0,
+      0,
+      0.055
+    ],
+    "69603_intake_hose_cyl_4": [
+      0,
+      0,
+      -0.055
+    ],
+    "LW-15592_intake_clamp_cyl_1_1": [
+      0,
+      0,
+      0.07
+    ],
+    "LW-15592_intake_clamp_cyl_1_2": [
+      0,
+      0,
+      0.09
+    ],
+    "LW-15592_intake_clamp_cyl_2_1": [
+      0,
+      0,
+      -0.07
+    ],
+    "LW-15592_intake_clamp_cyl_2_2": [
+      0,
+      0,
+      -0.09
+    ],
+    "LW-15592_intake_clamp_cyl_3_1": [
+      0,
+      0,
+      0.07
+    ],
+    "LW-15592_intake_clamp_cyl_3_2": [
+      0,
+      0,
+      0.09
+    ],
+    "LW-15592_intake_clamp_cyl_4_1": [
+      0,
+      0,
+      -0.07
+    ],
+    "LW-15592_intake_clamp_cyl_4_2": [
+      0,
+      0,
+      -0.09
+    ],
+    "Cylinder 1 · intake_port_gasket": [
+      0,
+      0.095,
+      0.125
+    ],
+    "Cylinder 2 · intake_port_gasket": [
+      0,
+      0.095,
+      -0.125
+    ],
+    "Cylinder 3 · intake_port_gasket": [
+      0,
+      0.095,
+      0.125
+    ],
+    "Cylinder 4 · intake_port_gasket": [
+      0,
+      0.095,
+      -0.125
+    ],
+    "73346_intake_flange_cyl_1": [
+      0,
+      0.06,
+      0.125
+    ],
+    "73346_intake_flange_cyl_2": [
+      0,
+      0.06,
+      -0.125
+    ],
+    "73346_intake_flange_cyl_3": [
+      0,
+      0.06,
+      0.125
+    ],
+    "73346_intake_flange_cyl_4": [
+      0,
+      0.06,
+      -0.125
+    ],
+    "Hw_intake-washer__STD-8_cyl1_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl1_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl2_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl2_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl3_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl3_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl4_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-washer__STD-8_cyl4_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl1_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl2_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl3_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_intake-lock__STD-160_cyl4_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "73346_intake_bolt_cyl_1_1": [
+      0,
+      0.032,
+      0.125
+    ],
+    "73346_intake_bolt_cyl_1_2": [
+      0,
+      0.032,
+      0.125
+    ],
+    "73346_intake_bolt_cyl_2_1": [
+      0,
+      0.032,
+      -0.125
+    ],
+    "73346_intake_bolt_cyl_2_2": [
+      0,
+      0.032,
+      -0.125
+    ],
+    "73346_intake_bolt_cyl_3_1": [
+      0,
+      0.032,
+      0.125
+    ],
+    "73346_intake_bolt_cyl_3_2": [
+      0,
+      0.032,
+      0.125
+    ],
+    "73346_intake_bolt_cyl_4_1": [
+      0,
+      0.032,
+      -0.125
+    ],
+    "73346_intake_bolt_cyl_4_2": [
+      0,
+      0.032,
+      -0.125
+    ]
+  },
+  "items": [
+    {
+      "id": "fig12-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 12-1",
+      "partNumber": "74084",
+      "nomenclature": "PIPE, Intake",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "calloutAnchorNodeId": "D2J_induction_pipe_cyl_1",
+      "glbNodeIds": [
+        "D2J_induction_pipe_cyl_1",
+        "D2J_induction_pipe_cyl_2",
+        "D2J_induction_pipe_cyl_3",
+        "D2J_induction_pipe_cyl_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig12-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 12-2",
+      "partNumber": "69603",
+      "nomenclature": "HOSE, 1-3/4 I.D. x 2-3/16 O.D. x 1-3/4 long",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "calloutAnchorNodeId": "69603_intake_hose_cyl_3",
+      "glbNodeIds": [
+        "69603_intake_hose_cyl_1",
+        "69603_intake_hose_cyl_2",
+        "69603_intake_hose_cyl_3",
+        "69603_intake_hose_cyl_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig12-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 12-3",
+      "partNumber": "LW-15592-8-28",
+      "nomenclature": "CLAMP, Hose",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "calloutAnchorNodeId": "LW-15592_intake_clamp_cyl_3_2",
+      "glbNodeIds": [
+        "LW-15592_intake_clamp_cyl_1_1",
+        "LW-15592_intake_clamp_cyl_1_2",
+        "LW-15592_intake_clamp_cyl_2_1",
+        "LW-15592_intake_clamp_cyl_2_2",
+        "LW-15592_intake_clamp_cyl_3_1",
+        "LW-15592_intake_clamp_cyl_3_2",
+        "LW-15592_intake_clamp_cyl_4_1",
+        "LW-15592_intake_clamp_cyl_4_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig12-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 12-4",
+      "partNumber": "71973",
+      "nomenclature": "GASKET, 2 bolt flange, 1-13/16 I.D.",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "calloutAnchorNodeId": "Cylinder 1 · intake_port_gasket",
+      "glbNodeIds": [
+        "Cylinder 1 · intake_port_gasket",
+        "Cylinder 2 · intake_port_gasket",
+        "Cylinder 3 · intake_port_gasket",
+        "Cylinder 4 · intake_port_gasket"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig12-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 12-5",
+      "partNumber": "73346",
+      "nomenclature": "FLANGE, Intake pipe, upper",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "calloutAnchorNodeId": "73346_intake_flange_cyl_1",
+      "glbNodeIds": [
+        "73346_intake_flange_cyl_1",
+        "73346_intake_flange_cyl_2",
+        "73346_intake_flange_cyl_3",
+        "73346_intake_flange_cyl_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig12-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 12-6",
+      "partNumber": "STD-8",
+      "nomenclature": "WASHER, 1/4 plain",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Hw_intake-washer__STD-8_cyl1_washer_1",
+        "Hw_intake-washer__STD-8_cyl1_washer_2",
+        "Hw_intake-washer__STD-8_cyl2_washer_1",
+        "Hw_intake-washer__STD-8_cyl2_washer_2",
+        "Hw_intake-washer__STD-8_cyl3_washer_1",
+        "Hw_intake-washer__STD-8_cyl3_washer_2",
+        "Hw_intake-washer__STD-8_cyl4_washer_1",
+        "Hw_intake-washer__STD-8_cyl4_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig12-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 12-7",
+      "partNumber": "STD-160",
+      "nomenclature": "WASHER, 1/4 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Hw_intake-lock__STD-160_cyl1_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl1_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl2_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl2_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl3_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl3_lockwasher_2",
+        "Hw_intake-lock__STD-160_cyl4_lockwasher_1",
+        "Hw_intake-lock__STD-160_cyl4_lockwasher_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig12-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 12-8",
+      "partNumber": "LW-25-1.25",
+      "nomenclature": "BOLT, 1/4-20 x 1-1/4 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "calloutAnchorNodeId": "73346_intake_bolt_cyl_1_1",
+      "glbNodeIds": [
+        "73346_intake_bolt_cyl_1_1",
+        "73346_intake_bolt_cyl_1_2",
+        "73346_intake_bolt_cyl_2_1",
+        "73346_intake_bolt_cyl_2_2",
+        "73346_intake_bolt_cyl_3_1",
+        "73346_intake_bolt_cyl_3_2",
+        "73346_intake_bolt_cyl_4_1",
+        "73346_intake_bolt_cyl_4_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    }
+  ]
+}

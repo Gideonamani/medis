@@ -6,8 +6,8 @@
   "ataSection": "72-20",
   "viewType": "individual",
   "title": "Figure 5 — Crankshaft Idler Gears, Tachometer Drive and Camshaft",
-  "subtitle": "ATA 72-20 (pp. 8–9) · 6/9 Modeled (17 GLB Solids)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 5 (Crankshaft Idler Gears, Tachometer Drive and Camshaft, pp. 8–9). Models the LW-18840 camshaft with 26T gear & bolts, both 26T idler gears & bushings, idler shafts, drilled bolts, slotted shear nut, and tachometer drive shaft.",
+  "subtitle": "ATA 72-20 (pp. 8–9) · 9/9 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 5 (Crankshaft Idler Gears, Tachometer Drive and Camshaft, pp. 8–9). The camshaft, idler gears and shafts, and the tachometer drive with its pin, retaining ring and spacer.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-20 Fig. 5 (pp. 8–9).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -65,7 +65,10 @@
     "Valvetrain__cam_gear_bolt_1",
     "Valvetrain__cam_gear_bolt_2",
     "Valvetrain__cam_gear_bolt_3",
-    "Valvetrain__cam_gear_bolt_4"
+    "Valvetrain__cam_gear_bolt_4",
+    "Hw_tach-pin__LW-18667_stud_1",
+    "Hw_tach-retaining_ring__STD-2231_retaining_ring_1",
+    "Hw_tach-spacer__76118_centering_spacer_1"
   ],
   "contextParts": [
     "crankshaft_forging_75008",
@@ -156,6 +159,21 @@
       -0.145,
       0.035,
       0
+    ],
+    "Hw_tach-pin__LW-18667_stud_1": [
+      -0.05,
+      0.0,
+      0.0
+    ],
+    "Hw_tach-retaining_ring__STD-2231_retaining_ring_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_tach-spacer__76118_centering_spacer_1": [
+      -0.08,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -204,10 +222,13 @@
       "nomenclature": "PIN, 3/16 diameter x 2-11/32 long",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_tach-pin__LW-18667_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position reconstructed: on the tach drive axis, through the drive shaft into the camshaft."
     },
     {
       "id": "fig5-4",
@@ -217,10 +238,13 @@
       "nomenclature": "RING, Internal retaining (13/16)",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_tach-retaining_ring__STD-2231_retaining_ring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig5-5",
@@ -307,10 +331,13 @@
       "nomenclature": "SPACER, Tachometer shaft centering",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_tach-spacer__76118_centering_spacer_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

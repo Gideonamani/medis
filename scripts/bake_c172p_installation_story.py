@@ -486,13 +486,13 @@ def build_contract(parts: list[Part], glb: Path, plan: Plan, story: dict | None 
 
 
 # --------------------------------------------------------------------------- main
-def _engine_parts_cached(cache: Path | None):
-    """Both previews share the D2J groups, in native assembly order."""
+def _engine_parts_cached(cache: Path | None, include_vacuum_drive: bool = False):
+    """Both previews share the D2J groups, in native assembly order. The 172P fits its own vacuum pump drive."""
     from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
     from scripts.geometry_cache import bake_group
 
     parts = []
-    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG):
+    for name, build, args in standalone_groups(crank_deg=REST_CRANK_DEG, include_vacuum_drive=include_vacuum_drive):
         parts.extend(build(*args) if cache is None else bake_group(cache, name, build, *args))
     return parts
 

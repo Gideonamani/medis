@@ -33,5 +33,25 @@
       },
       "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
     }
+  ],
+  "accepted": [
+    {
+      "a": "Hw_case-lifting_strap__",
+      "b": "(Crankcase__)?Crankcase_Right_Half_72082",
+      "max_mm3": 900,
+      "reason": "The lifting strap straddles the split line on top of the case. The halves part sideways, so whichever half carries it, it brushes the other's spine."
+    },
+    {
+      "a": "Hw_case-long_starter_stud__",
+      "b": "MZ_6222_drive_casting_and_mount",
+      "max_mm3": 700,
+      "reason": "The starter comes straight forward: on the C172P it stands in an opening of the front left baffle, which leaves no room to drop off its studs first (10 mm down already cuts the baffle). The bare engine shares the path."
+    },
+    {
+      "a": "Hw_starter-bolt__",
+      "b": "(Crankcase__)?Crankcase_Left_Half_72081",
+      "max_mm3": 500,
+      "reason": "The starter comes straight forward: on the C172P it stands in an opening of the front left baffle, which leaves no room to drop off its studs first (10 mm down already cuts the baffle). The bare engine shares the path."
+    }
   ]
 }

@@ -55,6 +55,7 @@ Claim a component here before starting it, and keep the status current. One owne
 
 | Component or task | Branch | Owner | Status |
 |---|---|---|---|
+| O-320-D2J IPC catalog-only rows: hardware and small parts for Figs 1-22 (#65) | `code/fervent-hawking-2yyeg3` | Claude Code | In review |
 | Canonical systems registry and viewer metadata (#137) | `codex/canonical-systems-137` | Codex | In review; Phase 1 only |
 | Canonical part mapping (#138) | `codex/canonical-part-mapping-138` | Codex | In review; depends on #137; metadata only |
 | Systems and teardown Explorer (#139) | `codex/system-teardown-explorer-139` | Codex | In review; depends on #138 |

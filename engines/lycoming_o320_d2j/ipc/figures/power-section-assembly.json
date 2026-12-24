@@ -95,7 +95,13 @@
     "Valvetrain__idler_shaft_bolt_LW31H_UL_75072_2",
     "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_1",
     "Valvetrain__idler_shaft_bolt_LW31H_LR_74996_2",
-    "Valvetrain__idler_stud_nut_STD2168_UL_75072"
+    "Valvetrain__idler_stud_nut_STD2168_UL_75072",
+    "Hw_case-main_bearing__18D26098_main_bearing_1",
+    "Hw_case-main_bearing__18D26098_main_bearing_2",
+    "Hw_case-main_bearing__18D26098_main_bearing_3",
+    "Hw_case-main_bearing__18D26098_main_bearing_4",
+    "Hw_case-front_main_bearing__18A26093_main_bearing_1",
+    "Hw_case-front_main_bearing__18A26093_main_bearing_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting",
@@ -266,6 +272,36 @@
       -0.16,
       -0.04,
       0.03
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_1": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_2": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_3": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_4": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-front_main_bearing__18A26093_main_bearing_1": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_case-front_main_bearing__18A26093_main_bearing_2": [
+      0.0,
+      0.0,
+      0.08
     ]
   },
   "items": [
@@ -444,11 +480,18 @@
       "nomenclature": "BEARINGS, Crankshaft main (6 halves) & front seal",
       "indent": 0,
       "qtyPerAssy": 6,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_case-main_bearing__18D26098_main_bearing_1",
+        "Hw_case-main_bearing__18D26098_main_bearing_2",
+        "Hw_case-main_bearing__18D26098_main_bearing_3",
+        "Hw_case-main_bearing__18D26098_main_bearing_4",
+        "Hw_case-front_main_bearing__18A26093_main_bearing_1",
+        "Hw_case-front_main_bearing__18A26093_main_bearing_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Main bearings and front crank oil seal LW-13792 are tracked for CAD modeling in #65."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

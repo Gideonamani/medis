@@ -6,8 +6,8 @@
   "ataSection": "72-30",
   "viewType": "individual",
   "title": "Figure 8 — Cylinder Assembly",
-  "subtitle": "ATA 72-30 (pp. 14–15) · Station #1 Representative",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 8 (Cylinder Assembly, pp. 14–15) on Cylinder #1. Includes all 16 printed items so modeled components (10) and unmodeled catalog-only inserts/studs/plugs/fasteners (6) can be compared directly against the printed figure.",
+  "subtitle": "ATA 72-30 (pp. 14–15) · 16/16 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 8 (Cylinder Assembly, pp. 14–15). The cylinder assembly on Cylinder #1, with its inserts, studs, plug and exhaust stud hardware.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-30 Fig. 8 (pp. 14–15).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -33,9 +33,21 @@
   },
   "printCamera": {
     "projection": "orthographic",
-    "pos": [-0.82, 0.34, 0.66],
-    "target": [-0.18, -0.01, 0.22],
-    "up": [0, 1, 0],
+    "pos": [
+      -0.82,
+      0.34,
+      0.66
+    ],
+    "target": [
+      -0.18,
+      -0.01,
+      0.22
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
     "zoom": 1.35,
     "notes": "Matches PC-O-320-D2J Fig. 8 orthographic isometric orientation: barrel flange upper-left (-Z), rocker box face lower-right (+Z), exhaust flange downward (-Y)."
   },
@@ -56,29 +68,147 @@
     "Cylinder 1 · rocker_support_bushing_2_66610",
     "Cylinder 1 · rocker_support_bushing_3_66610",
     "Cylinder 1 · rocker_support_bushing_4_66610",
-    "Cylinder 1 · exhaust_port_gasket"
+    "Cylinder 1 · exhaust_port_gasket",
+    "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1",
+    "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1",
+    "Hw_cylinder-plug__1102_cyl1_plug_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
     "Crankcase_Right_Half_72082"
   ],
   "explodeOffsets": {
-    "Cylinder 1 · nitrided_barrel": [0, 0, 0],
-    "Cylinder 1 · cast_head_LW-12416": [0, 0, 0],
-    "Cylinder 1 · intake_seat": [-0.02, 0.035, -0.145],
-    "Cylinder 1 · exhaust_seat": [0.02, 0.055, -0.145],
-    "Cylinder 1 · intake_guide": [0, 0, 0.095],
-    "Cylinder 1 · exhaust_guide": [0, 0, 0.095],
-    "Cylinder 1 · spark_plug_insert_-1_66796": [0, -0.05, 0.035],
-    "Cylinder 1 · spark_plug_insert_1_66796": [0, 0.055, 0.035],
-    "Cylinder 1 · exhaust_pad_stud_1": [0, -0.055, 0],
-    "Cylinder 1 · exhaust_pad_stud_2": [0, -0.055, 0],
-    "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D": [0, -0.065, -0.02],
-    "Cylinder 1 · rocker_support_bushing_1_66610": [0, 0, 0.055],
-    "Cylinder 1 · rocker_support_bushing_2_66610": [0, 0, 0.055],
-    "Cylinder 1 · rocker_support_bushing_3_66610": [0, 0, 0.055],
-    "Cylinder 1 · rocker_support_bushing_4_66610": [0, 0, 0.055],
-    "Cylinder 1 · exhaust_port_gasket": [0, -0.11, 0]
+    "Cylinder 1 · nitrided_barrel": [
+      0,
+      0,
+      0
+    ],
+    "Cylinder 1 · cast_head_LW-12416": [
+      0,
+      0,
+      0
+    ],
+    "Cylinder 1 · intake_seat": [
+      -0.02,
+      0.035,
+      -0.145
+    ],
+    "Cylinder 1 · exhaust_seat": [
+      0.02,
+      0.055,
+      -0.145
+    ],
+    "Cylinder 1 · intake_guide": [
+      0,
+      0,
+      0.095
+    ],
+    "Cylinder 1 · exhaust_guide": [
+      0,
+      0,
+      0.095
+    ],
+    "Cylinder 1 · spark_plug_insert_-1_66796": [
+      0,
+      -0.05,
+      0.035
+    ],
+    "Cylinder 1 · spark_plug_insert_1_66796": [
+      0,
+      0.055,
+      0.035
+    ],
+    "Cylinder 1 · exhaust_pad_stud_1": [
+      0,
+      -0.055,
+      0
+    ],
+    "Cylinder 1 · exhaust_pad_stud_2": [
+      0,
+      -0.055,
+      0
+    ],
+    "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D": [
+      0,
+      -0.065,
+      -0.02
+    ],
+    "Cylinder 1 · rocker_support_bushing_1_66610": [
+      0,
+      0,
+      0.055
+    ],
+    "Cylinder 1 · rocker_support_bushing_2_66610": [
+      0,
+      0,
+      0.055
+    ],
+    "Cylinder 1 · rocker_support_bushing_3_66610": [
+      0,
+      0,
+      0.055
+    ],
+    "Cylinder 1 · rocker_support_bushing_4_66610": [
+      0,
+      0,
+      0.055
+    ],
+    "Cylinder 1 · exhaust_port_gasket": [
+      0,
+      -0.11,
+      0
+    ],
+    "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1": [
+      0.0,
+      0.0,
+      0.05
+    ],
+    "Hw_cylinder-plug__1102_cyl1_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2": [
+      0.0,
+      -0.055,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ]
   },
   "items": [
     {
@@ -108,7 +238,9 @@
       "nomenclature": "SEAT, Intake valve",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -121,7 +253,9 @@
       "nomenclature": "SEAT, Exhaust valve",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_seat"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_seat"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -134,7 +268,9 @@
       "nomenclature": "GUIDE, Valve, intake",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · intake_guide"],
+      "glbNodeIds": [
+        "Cylinder 1 · intake_guide"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -148,7 +284,9 @@
       "nomenclature": "GUIDE, Valve, exhaust",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_guide"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_guide"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented",
@@ -179,11 +317,13 @@
       "nomenclature": "INSERT, No. 10-24 UNC x 3/8 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only helicoil/threaded insert (not modeled in O-320-D2J GLB)."
+      "glbNodeIds": [
+        "Hw_cylinder-cover_insert__STD-1353_cyl1_insert_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: at one rocker cover screw per cylinder."
     },
     {
       "id": "fig8-8",
@@ -209,11 +349,13 @@
       "nomenclature": "STUD, 1/4-20 x 1.00 long",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only shroud-tube lockplate stud (not modeled in O-320-D2J GLB)."
+      "glbNodeIds": [
+        "Hw_cylinder-lockplate_stud__25C-8_cyl1_stud_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig8-10",
@@ -223,7 +365,9 @@
       "nomenclature": "ELBOW, 45°, 3/8 flared tube (Oil drain)",
       "indent": 1,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D"],
+      "glbNodeIds": [
+        "Cylinder 1 · rocker_oil_drain_elbow_MS20823-6D"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -254,11 +398,13 @@
       "nomenclature": "PLUG, 1/8-27 NPT, allen head",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Used on installations without injector or priming lines (not modeled)."
+      "glbNodeIds": [
+        "Hw_cylinder-plug__1102_cyl1_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: beside the intake port."
     },
     {
       "id": "fig8-13",
@@ -268,7 +414,9 @@
       "nomenclature": "GASKET, Exhaust flange",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": ["Cylinder 1 · exhaust_port_gasket"],
+      "glbNodeIds": [
+        "Cylinder 1 · exhaust_port_gasket"
+      ],
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "documented"
@@ -281,11 +429,14 @@
       "nomenclature": "WASHER, 5/16 plain",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only exhaust flange attaching hardware."
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_1",
+        "Hw_cylinder-exhaust_washer__STD-35_cyl1_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig8-15",
@@ -295,11 +446,14 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only exhaust flange attaching hardware."
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_1",
+        "Hw_cylinder-exhaust_lock__STD-475_cyl1_lockwasher_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig8-16",
@@ -309,11 +463,14 @@
       "nomenclature": "NUT, 5/16-18 plain",
       "indent": 0,
       "qtyPerAssy": 8,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Catalog-only exhaust flange attaching hardware."
+      "glbNodeIds": [
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_1",
+        "Hw_cylinder-exhaust_nut__STD-1410_cyl1_nut_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

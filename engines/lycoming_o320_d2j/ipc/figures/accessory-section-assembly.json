@@ -102,7 +102,28 @@
     "engine_oil_filter_spin_on_canister_label_black_ink",
     "engine_oil_filter_spin_on_canister_label_champion",
     "engine_oil_filter_spin_on_canister_label_red_box",
-    "engine_oil_filter_spin_on_canister_tab_plate"
+    "engine_oil_filter_spin_on_canister_tab_plate",
+    "Hw_case-governor_plug__STD-783_plug_1",
+    "Hw_vacuum-adapter_gasket__61183_gasket_1",
+    "Hw_vacuum-adapter__61098_vacuum_adapter_1",
+    "Hw_vacuum-pin__STD-1774_dowel_pin_1",
+    "Hw_vacuum-seal__06A19956_oil_seal_1",
+    "Hw_vacuum-gear__72970_driven_gear_1",
+    "Hw_vacuum-gear_washer__71596_drive_gear_washer_1",
+    "Hw_vacuum-pump_gasket__8313_gasket_1",
+    "Hw_vacuum-cover__60430_vacuum_pump_cover_1",
+    "Hw_vacuum-washer__STD-8_washer_1",
+    "Hw_vacuum-washer__STD-8_washer_2",
+    "Hw_vacuum-washer__STD-8_washer_3",
+    "Hw_vacuum-washer__STD-8_washer_4",
+    "Hw_vacuum-lock__STD-160_lockwasher_1",
+    "Hw_vacuum-lock__STD-160_lockwasher_2",
+    "Hw_vacuum-lock__STD-160_lockwasher_3",
+    "Hw_vacuum-lock__STD-160_lockwasher_4",
+    "Hw_vacuum-nut__STD-1411_nut_1",
+    "Hw_vacuum-nut__STD-1411_nut_2",
+    "Hw_vacuum-nut__STD-1411_nut_3",
+    "Hw_vacuum-nut__STD-1411_nut_4"
   ],
   "contextParts": [
     "Crankcase_Left_Half_72081",
@@ -238,6 +259,111 @@
       -0.135,
       0.02,
       0.015
+    ],
+    "Hw_case-governor_plug__STD-783_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-adapter_gasket__61183_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-adapter__61098_vacuum_adapter_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-pin__STD-1774_dowel_pin_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-seal__06A19956_oil_seal_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-gear__72970_driven_gear_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-gear_washer__71596_drive_gear_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-pump_gasket__8313_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-cover__60430_vacuum_pump_cover_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-washer__STD-8_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-washer__STD-8_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-washer__STD-8_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-washer__STD-8_washer_4": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-lock__STD-160_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-lock__STD-160_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-lock__STD-160_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-lock__STD-160_lockwasher_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-nut__STD-1411_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-nut__STD-1411_nut_2": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-nut__STD-1411_nut_3": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_vacuum-nut__STD-1411_nut_4": [
+      -0.085,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -431,11 +557,35 @@
       "nomenclature": "VACUUM PUMP DRIVE ADAPTER, GEAR & COVER",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
+      "glbNodeIds": [
+        "Hw_case-governor_plug__STD-783_plug_1",
+        "Hw_vacuum-adapter_gasket__61183_gasket_1",
+        "Hw_vacuum-adapter__61098_vacuum_adapter_1",
+        "Hw_vacuum-pin__STD-1774_dowel_pin_1",
+        "Hw_vacuum-seal__06A19956_oil_seal_1",
+        "Hw_vacuum-gear__72970_driven_gear_1",
+        "Hw_vacuum-gear_washer__71596_drive_gear_washer_1",
+        "Hw_vacuum-pump_gasket__8313_gasket_1",
+        "Hw_vacuum-cover__60430_vacuum_pump_cover_1",
+        "Hw_vacuum-washer__STD-8_washer_1",
+        "Hw_vacuum-washer__STD-8_washer_2",
+        "Hw_vacuum-washer__STD-8_washer_3",
+        "Hw_vacuum-washer__STD-8_washer_4",
+        "Hw_vacuum-lock__STD-160_lockwasher_1",
+        "Hw_vacuum-lock__STD-160_lockwasher_2",
+        "Hw_vacuum-lock__STD-160_lockwasher_3",
+        "Hw_vacuum-lock__STD-160_lockwasher_4",
+        "Hw_vacuum-nut__STD-1411_nut_1",
+        "Hw_vacuum-nut__STD-1411_nut_2",
+        "Hw_vacuum-nut__STD-1411_nut_3",
+        "Hw_vacuum-nut__STD-1411_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
       "evidenceTier": "documented",
-      "notes": "Entire vacuum pump drive adapter, driven gear, and cover assembly tracked for CAD modeling in #65."
+      "notes": "The plug and vacuum pump drive stack of Fig. 18, shown as separate parts.",
+      "modeledOccurrences": 1,
+      "explodeSeparated": true
     }
   ]
 }

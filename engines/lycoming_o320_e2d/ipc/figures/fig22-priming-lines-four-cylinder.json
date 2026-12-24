@@ -1,0 +1,271 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig22-priming-lines-four-cylinder",
+  "ataSection": "73-10",
+  "viewType": "individual",
+  "title": "Figure 22 — Priming Lines (Four Cylinders)",
+  "subtitle": "ATA 73-10 (pp. 42–43) · 1/12 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 22 (Priming Lines, pp. 42–43), O-320-E2D column. The optional priming lines to all four cylinders. The model has no primer, so it carries the four head plugs of item 12 instead of the lines.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 73-10 Fig. 22 (pp. 42–43).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "73-10 Fuel Distribution",
+    "figure": "Figure 22",
+    "pages": "pp. 42–43",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "73-10",
+        "figure": "Figure 22",
+        "title": "Priming Lines",
+        "diagramPage": 42,
+        "partsListPage": 43
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.15,
+      -0.95,
+      0.0
+    ],
+    "target": [
+      -0.27,
+      -0.05,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.85,
+    "notes": "From below with the propeller end up, as the drawing shows the engine."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "Hw_cylinder-plug__1102_cyl1_plug_1",
+    "Hw_cylinder-plug__1102_cyl2_plug_1",
+    "Hw_cylinder-plug__1102_cyl3_plug_1",
+    "Hw_cylinder-plug__1102_cyl4_plug_1"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082",
+    "Cylinder 1 · nitrided_barrel",
+    "Cylinder 1 · cast_head_LW-12416",
+    "Cylinder 2 · nitrided_barrel",
+    "Cylinder 2 · cast_head_LW-12416",
+    "Cylinder 3 · nitrided_barrel",
+    "Cylinder 3 · cast_head_LW-12416",
+    "Cylinder 4 · nitrided_barrel",
+    "Cylinder 4 · cast_head_LW-12416",
+    "LW-10828_Oil_sump_casting",
+    "D2J_induction_pipe_cyl_1",
+    "D2J_induction_pipe_cyl_2",
+    "D2J_induction_pipe_cyl_3",
+    "D2J_induction_pipe_cyl_4"
+  ],
+  "explodeOffsets": {
+    "Hw_cylinder-plug__1102_cyl1_plug_1": [
+      0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_cylinder-plug__1102_cyl2_plug_1": [
+      0.07,
+      0,
+      0.0
+    ],
+    "Hw_cylinder-plug__1102_cyl3_plug_1": [
+      -0.07,
+      0,
+      0.0
+    ],
+    "Hw_cylinder-plug__1102_cyl4_plug_1": [
+      -0.07,
+      0,
+      0.0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig22-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 22-1",
+      "partNumber": "LW-12098-0-170",
+      "nomenclature": "TUBE ASSEMBLY, Primer, cyls. no. 1 & 2",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 22-2",
+      "partNumber": "LW-12098-0-130",
+      "nomenclature": "TUBE ASSEMBLY, Primer, cyls. no. 3 & 4",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 22-3",
+      "partNumber": "LW-12098-0-100",
+      "nomenclature": "TUBE ASSEMBLY, Primer, intermediate",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 22-4",
+      "partNumber": "LW-12598",
+      "nomenclature": "SLEEVE, Priming line",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 22-5",
+      "partNumber": "LW-16266-25-13",
+      "nomenclature": "CLAMP",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 22-6",
+      "partNumber": "LW-18959-175-25",
+      "nomenclature": "CLAMP, 1-3/4 I.D.",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 22-7",
+      "partNumber": "STD-553",
+      "nomenclature": "SCREW, No. 6-32 x 1/2 long, round head",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 22-8",
+      "partNumber": "MS21044N06",
+      "nomenclature": "NUT, No. 6-32 self-locking",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 22-9",
+      "partNumber": "STD-853",
+      "nomenclature": "TEE, Union, 1/8 tube",
+      "indent": 0,
+      "qtyPerAssy": 3,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 22-10",
+      "partNumber": "63D21408",
+      "nomenclature": "NIPPLE ASSEMBLY, Primer",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 22-11",
+      "partNumber": "61597",
+      "nomenclature": "CAP, Sealing, 5/16 diameter x 1.00 long",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the engine model has no priming system."
+    },
+    {
+      "id": "fig22-12",
+      "itemNumber": 12,
+      "figureCallout": "Fig. 22-12",
+      "partNumber": "1102",
+      "nomenclature": "PLUG, 1/8-27 NPT, allen head (assemble in cylinder head)",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_cylinder-plug__1102_cyl1_plug_1",
+        "Hw_cylinder-plug__1102_cyl2_plug_1",
+        "Hw_cylinder-plug__1102_cyl3_plug_1",
+        "Hw_cylinder-plug__1102_cyl4_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: beside the intake port. Fitted because the priming lines of Figs. 22 and 23 are not."
+    }
+  ]
+}

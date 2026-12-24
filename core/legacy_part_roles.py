@@ -4,6 +4,8 @@ This is the only place that reads names for the exploded layout, and it should o
 let it state its parts' roles and delete the lines here. Rules run in order and the first match wins. A name no rule
 knows is an error, never a guess.
 
+Parts-list hardware is not here: its roles are data, in `core/hardware_teardown.py`.
+
 Standard library only.
 """
 
@@ -11,6 +13,8 @@ from __future__ import annotations
 
 import re
 
+from core.hardware_names import parse as parse_hardware
+from core.hardware_teardown import teardown_role
 from core.part_roles import PartRole
 
 Vec = tuple[float, float, float]
@@ -103,7 +107,7 @@ _RULES: list[tuple[str, str, str]] = [
     (r"c172p_alternator_adjusting", "generator", "adjuster"),  # its boss bolt screws sideways into the case
     (r".*(generator_belt_envelope|alternator_belt)", "starter_ring", ""),  # the belt is looped round
     # the ring gear support: it leaves with it
-    (r"(c172p_28v|c172p_alternator|delco_|generator_)", "generator", ""),
+    (r"(c172p_28v|c172p_alternator|alternator_bracket_|delco_|generator_)", "generator", ""),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner).*cyl_(\d)", "intake_pipes", r"\2"),
     (r"(69603_|lw-15592_|d2j_induction_|71973_|73346_|induction_runner)", "intake_pipes", "@side"),
     (r"(6875|6876|std-2180_|oil_drainback).*cyl_(\d)", "drain_tubes", r"\2"),
@@ -141,6 +145,9 @@ def is_flexible(name: str) -> bool:
 
 def role_of(name: str, centre_mm: Vec) -> PartRole:
     """Role of a part from its name; `centre_mm` (CAD frame: +X forward, +Y left, +Z up) only settles a side."""
+    hardware = parse_hardware(name)
+    if hardware:
+        return teardown_role(hardware, centre_mm[1])
     low = normalise(name)
     for pattern, role, unit in _COMPILED:
         m = pattern.match(low)

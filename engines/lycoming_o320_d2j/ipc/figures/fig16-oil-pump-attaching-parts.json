@@ -6,8 +6,8 @@
   "ataSection": "72-60",
   "viewType": "individual",
   "title": "Figure 16 — Oil Pump Assembly and Accessory Housing Attaching Parts",
-  "subtitle": "ATA 72-60 (pp. 30–31) · 3/13 Modeled (Pump Body, Shaft & Nuts; Impellers Pending #65)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 16 (Oil Pump Assembly and Accessory Housing Attaching Parts, pp. 30–31). Models the oil pump body, drive shaft (61174), and 3 pump retaining fasteners; internal impellers (LW-18109/LW-18110), tachometer seal (LW-14260), and perimeter housing bolts are tracked in #65.",
+  "subtitle": "ATA 72-60 (pp. 30–31) · 13/13 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 16 (Oil Pump Assembly and Accessory Housing Attaching Parts, pp. 30–31). The oil pump body, shaft, impellers and fasteners, the tachometer oil seal and the housing-to-crankcase bolts.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 72-60 Fig. 16 (pp. 30–31).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -31,12 +31,12 @@
     "projection": "orthographic",
     "pos": [
       -0.88,
-      0.08,
+      0.1,
       0.28
     ],
     "target": [
-      -0.56,
-      -0.02,
+      -0.58,
+      0.015,
       0.0
     ],
     "up": [
@@ -44,7 +44,7 @@
       1,
       0
     ],
-    "zoom": 1.65,
+    "zoom": 0.8,
     "notes": "Aft-starboard 3/4 view isolating the oil pump body, drive shaft, and 3 slotted retaining nuts."
   },
   "defaultExplode": 0.85,
@@ -53,7 +53,49 @@
     "AccHousing__78528_Oil_pump_body",
     "AccHousing__Oil_pump_fastener_1",
     "AccHousing__Oil_pump_fastener_2",
-    "AccHousing__Oil_pump_fastener_3"
+    "AccHousing__Oil_pump_fastener_3",
+    "Hw_pump-driving_impeller__LW-18109_impeller_1",
+    "Hw_pump-driven_impeller__LW-18110_impeller_1",
+    "Hw_pump-washer__STD-35_washer_1",
+    "Hw_pump-washer__STD-35_washer_2",
+    "Hw_pump-washer__STD-35_washer_3",
+    "Hw_tach-seal__LW-14260_tach_oil_seal_1",
+    "Hw_housing-washer__STD-8_washer_1",
+    "Hw_housing-washer__STD-8_washer_2",
+    "Hw_housing-washer__STD-8_washer_3",
+    "Hw_housing-washer__STD-8_washer_4",
+    "Hw_housing-washer__STD-8_washer_5",
+    "Hw_housing-washer__STD-8_washer_6",
+    "Hw_housing-washer__STD-8_washer_7",
+    "Hw_housing-washer__STD-8_washer_8",
+    "Hw_housing-washer__STD-8_washer_9",
+    "Hw_housing-washer__STD-8_washer_10",
+    "Hw_housing-washer__STD-8_washer_11",
+    "Hw_housing-washer__STD-8_washer_12",
+    "Hw_housing-lock__STD-160_lockwasher_1",
+    "Hw_housing-lock__STD-160_lockwasher_2",
+    "Hw_housing-lock__STD-160_lockwasher_3",
+    "Hw_housing-lock__STD-160_lockwasher_4",
+    "Hw_housing-lock__STD-160_lockwasher_5",
+    "Hw_housing-lock__STD-160_lockwasher_6",
+    "Hw_housing-lock__STD-160_lockwasher_7",
+    "Hw_housing-lock__STD-160_lockwasher_8",
+    "Hw_housing-lock__STD-160_lockwasher_9",
+    "Hw_housing-lock__STD-160_lockwasher_10",
+    "Hw_housing-lock__STD-160_lockwasher_11",
+    "Hw_housing-lock__STD-160_lockwasher_12",
+    "Hw_housing-bolt__LW-25-0.94_bolt_1",
+    "Hw_housing-bolt__LW-25-0.94_bolt_2",
+    "Hw_housing-bolt__LW-25-0.94_bolt_3",
+    "Hw_housing-bolt__LW-25-0.94_bolt_4",
+    "Hw_housing-bolt__LW-25-0.94_bolt_5",
+    "Hw_housing-bolt__LW-25-0.94_bolt_6",
+    "Hw_housing-bolt__LW-25-0.94_bolt_7",
+    "Hw_housing-bolt__LW-25-0.94_bolt_8",
+    "Hw_housing-bolt__LW-25-0.94_bolt_9",
+    "Hw_housing-medium_bolt__LW-25-1.13_bolt_1",
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_1",
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_2"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting"
@@ -83,6 +125,216 @@
       -0.085,
       0,
       0
+    ],
+    "Hw_pump-driving_impeller__LW-18109_impeller_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-driven_impeller__LW-18110_impeller_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-washer__STD-35_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-washer__STD-35_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_pump-washer__STD-35_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_tach-seal__LW-14260_tach_oil_seal_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_1": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_2": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_3": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_4": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_5": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_6": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_7": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_8": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_9": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_10": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_11": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-washer__STD-8_washer_12": [
+      -0.055,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_5": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_6": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_7": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_8": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_9": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_10": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_11": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-lock__STD-160_lockwasher_12": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_1": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_2": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_3": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_4": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_5": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_6": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_7": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_8": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-bolt__LW-25-0.94_bolt_9": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-medium_bolt__LW-25-1.13_bolt_1": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_1": [
+      -0.11,
+      0.0,
+      0.0
+    ],
+    "Hw_housing-long_bolt__LW-25-1.44_bolt_2": [
+      -0.11,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -128,11 +380,16 @@
       "nomenclature": "IMPELLER KIT",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented",
-      "notes": "Internal oil pump impeller kit tracked in #65."
+      "glbNodeIds": [
+        "Hw_pump-driving_impeller__LW-18109_impeller_1",
+        "Hw_pump-driven_impeller__LW-18110_impeller_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. The kit is the driving and driven impellers, shown together.",
+      "modeledOccurrences": 1,
+      "explodeSeparated": true
     },
     {
       "id": "fig16-4",
@@ -142,10 +399,13 @@
       "nomenclature": "IMPELLER ASSEMBLY, Oil pump driven",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_pump-driven_impeller__LW-18110_impeller_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-5",
@@ -155,10 +415,13 @@
       "nomenclature": "IMPELLER, Oil pump driving",
       "indent": 1,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_pump-driving_impeller__LW-18109_impeller_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-6",
@@ -168,10 +431,15 @@
       "nomenclature": "WASHER, 5/16 plain",
       "indent": 0,
       "qtyPerAssy": 3,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_pump-washer__STD-35_washer_1",
+        "Hw_pump-washer__STD-35_washer_2",
+        "Hw_pump-washer__STD-35_washer_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-7",
@@ -200,10 +468,13 @@
       "nomenclature": "SEAL, Oil, tachometer drive",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_tach-seal__LW-14260_tach_oil_seal_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-9",
@@ -213,10 +484,24 @@
       "nomenclature": "WASHER, 1/4 plain",
       "indent": 0,
       "qtyPerAssy": 12,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_housing-washer__STD-8_washer_1",
+        "Hw_housing-washer__STD-8_washer_2",
+        "Hw_housing-washer__STD-8_washer_3",
+        "Hw_housing-washer__STD-8_washer_4",
+        "Hw_housing-washer__STD-8_washer_5",
+        "Hw_housing-washer__STD-8_washer_6",
+        "Hw_housing-washer__STD-8_washer_7",
+        "Hw_housing-washer__STD-8_washer_8",
+        "Hw_housing-washer__STD-8_washer_9",
+        "Hw_housing-washer__STD-8_washer_10",
+        "Hw_housing-washer__STD-8_washer_11",
+        "Hw_housing-washer__STD-8_washer_12"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-10",
@@ -226,10 +511,24 @@
       "nomenclature": "WASHER, 1/4 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 12,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_housing-lock__STD-160_lockwasher_1",
+        "Hw_housing-lock__STD-160_lockwasher_2",
+        "Hw_housing-lock__STD-160_lockwasher_3",
+        "Hw_housing-lock__STD-160_lockwasher_4",
+        "Hw_housing-lock__STD-160_lockwasher_5",
+        "Hw_housing-lock__STD-160_lockwasher_6",
+        "Hw_housing-lock__STD-160_lockwasher_7",
+        "Hw_housing-lock__STD-160_lockwasher_8",
+        "Hw_housing-lock__STD-160_lockwasher_9",
+        "Hw_housing-lock__STD-160_lockwasher_10",
+        "Hw_housing-lock__STD-160_lockwasher_11",
+        "Hw_housing-lock__STD-160_lockwasher_12"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-11",
@@ -239,10 +538,21 @@
       "nomenclature": "BOLT, 1/4-20 x 15/16 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 9,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_housing-bolt__LW-25-0.94_bolt_1",
+        "Hw_housing-bolt__LW-25-0.94_bolt_2",
+        "Hw_housing-bolt__LW-25-0.94_bolt_3",
+        "Hw_housing-bolt__LW-25-0.94_bolt_4",
+        "Hw_housing-bolt__LW-25-0.94_bolt_5",
+        "Hw_housing-bolt__LW-25-0.94_bolt_6",
+        "Hw_housing-bolt__LW-25-0.94_bolt_7",
+        "Hw_housing-bolt__LW-25-0.94_bolt_8",
+        "Hw_housing-bolt__LW-25-0.94_bolt_9"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-12",
@@ -252,10 +562,13 @@
       "nomenclature": "BOLT, 1/4-20 x 1-1/8 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 1,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_housing-medium_bolt__LW-25-1.13_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig16-13",
@@ -265,10 +578,14 @@
       "nomenclature": "BOLT, 1/4-20 x 1-7/16 long, hex. head",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_housing-long_bolt__LW-25-1.44_bolt_1",
+        "Hw_housing-long_bolt__LW-25-1.44_bolt_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     }
   ]
 }

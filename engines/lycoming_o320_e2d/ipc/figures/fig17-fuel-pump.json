@@ -1,0 +1,702 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig17-fuel-pump",
+  "ataSection": "72-60",
+  "viewType": "individual",
+  "title": "Figure 17 — Fuel Pump Assembly and Attaching Parts",
+  "subtitle": "ATA 72-60 (pp. 32–33) · 4/9 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 17 (Fuel Pump Assembly and Attaching Parts, pp. 32–33), O-320-E2D column. The engine-driven fuel pump with its gasket, washers and screws. Items 5 to 9 are the cover fitted on an engine without the pump and are not modelled.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-60 Fig. 17 (pp. 32–33).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-60 Accessory Drives",
+    "figure": "Figure 17",
+    "pages": "pp. 32–33",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-60",
+        "figure": "Figure 17",
+        "title": "Fuel Pump Assembly and Attaching Parts",
+        "diagramPage": 32,
+        "partsListPage": 33
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -1.05,
+      0.12,
+      0.14
+    ],
+    "target": [
+      -0.62,
+      -0.09,
+      -0.03
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.05,
+    "notes": "Aft view of the fuel pump off its pad at the lower left of the accessory housing."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "60096_Fuel_pump_gasket",
+    "LW-15472_Fuel_pump_upper_body",
+    "LW-15472_Fuel_pump_lower_body",
+    "LW-15472_Fuel_pump_cover_gasket",
+    "LW-15472_Fuel_pump_bottom_cover",
+    "LW-15472_Fuel_pump_diaphragm_rim",
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_1",
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_2",
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_3",
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_4",
+    "LW-15472_Fuel_pump_diaphragm_centre",
+    "LW-15472_Fuel_pump_diaphragm_upper_plate",
+    "LW-15472_Fuel_pump_diaphragm_lower_protector",
+    "LW-15472_Fuel_pump_diaphragm_lockwasher",
+    "LW-15472_Fuel_pump_diaphragm_nut",
+    "LW-15472_Fuel_pump_pull_rod",
+    "LW-15472_Fuel_pump_oil_seal",
+    "LW-15472_Fuel_pump_oil_seal_retainer",
+    "LW-15472_Fuel_pump_spring_seat_washer",
+    "LW-15472_Fuel_pump_oil_seal_spring_turn_1",
+    "LW-15472_Fuel_pump_oil_seal_spring_turn_2",
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_1",
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_2",
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_3",
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_4",
+    "LW-15472_Fuel_pump_inlet_valve_seat",
+    "LW-15472_Fuel_pump_outlet_valve_seat",
+    "LW-15472_Fuel_pump_inlet_valve_cage",
+    "LW-15472_Fuel_pump_inlet_valve_disc",
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_1",
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_2",
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_3",
+    "LW-15472_Fuel_pump_outlet_valve_cage",
+    "LW-15472_Fuel_pump_outlet_valve_disc",
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_1",
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_2",
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_3",
+    "LW-15472_Fuel_pump_rocker_arm",
+    "LW-15472_Fuel_pump_inner_lever",
+    "LW-15472_Fuel_pump_rocker_pivot_pin",
+    "LW-15472_Fuel_pump_pivot_pin_clip_1",
+    "LW-15472_Fuel_pump_pivot_pin_clip_2",
+    "LW-15472_Fuel_pump_arm_return_spring_turn_1",
+    "LW-15472_Fuel_pump_arm_return_spring_turn_2",
+    "LW-15472_Fuel_pump_arm_return_spring_turn_3",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_1",
+    "LW-15472_Fuel_pump_clamp_screw_1",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_2",
+    "LW-15472_Fuel_pump_clamp_screw_2",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_3",
+    "LW-15472_Fuel_pump_clamp_screw_3",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_4",
+    "LW-15472_Fuel_pump_clamp_screw_4",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_5",
+    "LW-15472_Fuel_pump_clamp_screw_5",
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_6",
+    "LW-15472_Fuel_pump_clamp_screw_6",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_1",
+    "LW-15472_Fuel_pump_cover_screw_1",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_2",
+    "LW-15472_Fuel_pump_cover_screw_2",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_3",
+    "LW-15472_Fuel_pump_cover_screw_3",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_4",
+    "LW-15472_Fuel_pump_cover_screw_4",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_5",
+    "LW-15472_Fuel_pump_cover_screw_5",
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_6",
+    "LW-15472_Fuel_pump_cover_screw_6",
+    "STD-33_Fuel_pump_washer_1",
+    "STD-33_Fuel_pump_washer_2",
+    "STD-1882_Fuel_pump_screw_1",
+    "STD-1882_Fuel_pump_screw_2"
+  ],
+  "contextParts": [
+    "AccHousing__21A21533-05_Accessory_housing_casting"
+  ],
+  "explodeOffsets": {
+    "60096_Fuel_pump_gasket": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_upper_body": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_lower_body": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_gasket": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_bottom_cover": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_rim": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_flex_ring_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_centre": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_upper_plate": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_lower_protector": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_lockwasher": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_nut": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_pull_rod": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_oil_seal": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_oil_seal_retainer": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_spring_seat_washer": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_oil_seal_spring_turn_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_oil_seal_spring_turn_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_diaphragm_spring_turn_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_seat": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_seat": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_cage": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_disc": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inlet_valve_spring_turn_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_cage": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_disc": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_outlet_valve_spring_turn_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_rocker_arm": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_inner_lever": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_rocker_pivot_pin": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_pivot_pin_clip_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_pivot_pin_clip_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_arm_return_spring_turn_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_arm_return_spring_turn_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_arm_return_spring_turn_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_5": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_5": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_lockwasher_6": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_clamp_screw_6": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_2": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_3": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_4": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_5": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_5": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_lockwasher_6": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "LW-15472_Fuel_pump_cover_screw_6": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "STD-33_Fuel_pump_washer_1": [
+      -0.055,
+      0,
+      0.0
+    ],
+    "STD-33_Fuel_pump_washer_2": [
+      -0.055,
+      0,
+      0.0
+    ],
+    "STD-1882_Fuel_pump_screw_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "STD-1882_Fuel_pump_screw_2": [
+      -0.08,
+      0,
+      0.0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig17-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 17-1",
+      "partNumber": "60096",
+      "nomenclature": "GASKET, Fuel pump",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "60096_Fuel_pump_gasket"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled with the fuel pump."
+    },
+    {
+      "id": "fig17-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 17-2",
+      "partNumber": "LW-15472",
+      "nomenclature": "FUEL PUMP, Dual diaphragm, low pressure",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "LW-15472_Fuel_pump_upper_body",
+        "LW-15472_Fuel_pump_lower_body",
+        "LW-15472_Fuel_pump_cover_gasket",
+        "LW-15472_Fuel_pump_bottom_cover",
+        "LW-15472_Fuel_pump_diaphragm_rim",
+        "LW-15472_Fuel_pump_diaphragm_flex_ring_1",
+        "LW-15472_Fuel_pump_diaphragm_flex_ring_2",
+        "LW-15472_Fuel_pump_diaphragm_flex_ring_3",
+        "LW-15472_Fuel_pump_diaphragm_flex_ring_4",
+        "LW-15472_Fuel_pump_diaphragm_centre",
+        "LW-15472_Fuel_pump_diaphragm_upper_plate",
+        "LW-15472_Fuel_pump_diaphragm_lower_protector",
+        "LW-15472_Fuel_pump_diaphragm_lockwasher",
+        "LW-15472_Fuel_pump_diaphragm_nut",
+        "LW-15472_Fuel_pump_pull_rod",
+        "LW-15472_Fuel_pump_oil_seal",
+        "LW-15472_Fuel_pump_oil_seal_retainer",
+        "LW-15472_Fuel_pump_spring_seat_washer",
+        "LW-15472_Fuel_pump_oil_seal_spring_turn_1",
+        "LW-15472_Fuel_pump_oil_seal_spring_turn_2",
+        "LW-15472_Fuel_pump_diaphragm_spring_turn_1",
+        "LW-15472_Fuel_pump_diaphragm_spring_turn_2",
+        "LW-15472_Fuel_pump_diaphragm_spring_turn_3",
+        "LW-15472_Fuel_pump_diaphragm_spring_turn_4",
+        "LW-15472_Fuel_pump_inlet_valve_seat",
+        "LW-15472_Fuel_pump_outlet_valve_seat",
+        "LW-15472_Fuel_pump_inlet_valve_cage",
+        "LW-15472_Fuel_pump_inlet_valve_disc",
+        "LW-15472_Fuel_pump_inlet_valve_spring_turn_1",
+        "LW-15472_Fuel_pump_inlet_valve_spring_turn_2",
+        "LW-15472_Fuel_pump_inlet_valve_spring_turn_3",
+        "LW-15472_Fuel_pump_outlet_valve_cage",
+        "LW-15472_Fuel_pump_outlet_valve_disc",
+        "LW-15472_Fuel_pump_outlet_valve_spring_turn_1",
+        "LW-15472_Fuel_pump_outlet_valve_spring_turn_2",
+        "LW-15472_Fuel_pump_outlet_valve_spring_turn_3",
+        "LW-15472_Fuel_pump_rocker_arm",
+        "LW-15472_Fuel_pump_inner_lever",
+        "LW-15472_Fuel_pump_rocker_pivot_pin",
+        "LW-15472_Fuel_pump_pivot_pin_clip_1",
+        "LW-15472_Fuel_pump_pivot_pin_clip_2",
+        "LW-15472_Fuel_pump_arm_return_spring_turn_1",
+        "LW-15472_Fuel_pump_arm_return_spring_turn_2",
+        "LW-15472_Fuel_pump_arm_return_spring_turn_3",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_1",
+        "LW-15472_Fuel_pump_clamp_screw_1",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_2",
+        "LW-15472_Fuel_pump_clamp_screw_2",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_3",
+        "LW-15472_Fuel_pump_clamp_screw_3",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_4",
+        "LW-15472_Fuel_pump_clamp_screw_4",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_5",
+        "LW-15472_Fuel_pump_clamp_screw_5",
+        "LW-15472_Fuel_pump_clamp_screw_lockwasher_6",
+        "LW-15472_Fuel_pump_clamp_screw_6",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_1",
+        "LW-15472_Fuel_pump_cover_screw_1",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_2",
+        "LW-15472_Fuel_pump_cover_screw_2",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_3",
+        "LW-15472_Fuel_pump_cover_screw_3",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_4",
+        "LW-15472_Fuel_pump_cover_screw_4",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_5",
+        "LW-15472_Fuel_pump_cover_screw_5",
+        "LW-15472_Fuel_pump_cover_screw_lockwasher_6",
+        "LW-15472_Fuel_pump_cover_screw_6"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The pump's own parts, shown together. Modelled as a separate accessory with its internals."
+    },
+    {
+      "id": "fig17-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 17-3",
+      "partNumber": "STD-33",
+      "nomenclature": "WASHER, 3/8 plain",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "STD-33_Fuel_pump_washer_1",
+        "STD-33_Fuel_pump_washer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled with the fuel pump."
+    },
+    {
+      "id": "fig17-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 17-4",
+      "partNumber": "STD-1882",
+      "nomenclature": "SCREW, 3/8-16 x 1-9/32 long, socket head, drilled",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "STD-1882_Fuel_pump_screw_1",
+        "STD-1882_Fuel_pump_screw_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled with the fuel pump."
+    },
+    {
+      "id": "fig17-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 17-5",
+      "partNumber": "60096",
+      "nomenclature": "GASKET, Fuel pump",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: fitted on an engine without the engine-driven pump, which the model carries."
+    },
+    {
+      "id": "fig17-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 17-6",
+      "partNumber": "03D23350",
+      "nomenclature": "COVER, Fuel pump",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: fitted on an engine without the engine-driven pump, which the model carries."
+    },
+    {
+      "id": "fig17-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 17-7",
+      "partNumber": "STD-33",
+      "nomenclature": "WASHER, 3/8 plain",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: fitted on an engine without the engine-driven pump, which the model carries."
+    },
+    {
+      "id": "fig17-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 17-8",
+      "partNumber": "LW-38-0.75",
+      "nomenclature": "BOLT, 3/8-16 x 3/4 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: fitted on an engine without the engine-driven pump, which the model carries."
+    },
+    {
+      "id": "fig17-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 17-9",
+      "partNumber": "STD-678",
+      "nomenclature": "WASHER, 3/8 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: fitted on an engine without the engine-driven pump, which the model carries."
+    }
+  ]
+}

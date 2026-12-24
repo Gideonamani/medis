@@ -22,7 +22,8 @@ CI runs the CAD checks as parallel shards: each slow check gets a shard of its o
 ``--merge`` puts the shard results back into one ``ci-results.json``. The merge fails when a check is missing or ran twice.
 
 On a pull request CI runs only the CAD checks a change can reach (``--changed``). Each check's reach is the static
-import closure of its entry script and module arguments (``ast``, stdlib only): a changed ``.py`` file selects the
+import closure of its entry script and module arguments (``ast``, stdlib only), with the modules the engine registry
+imports by a computed name (``families/lycoming_parallel_valve/variants.py``): a changed ``.py`` file selects the
 checks whose closure holds it, and a changed data file selects the checks with a module in its project folder
 (``engines/<engine>``, ``powerplants/<installation>``) or top-level package. Anything the
 graph cannot vouch for runs every check: the toolchain lock, workflows, ``tools/``, this file, a deleted or renamed
@@ -61,10 +62,12 @@ WEB_EXPORT_MODULES = ROOT / "tools" / "web-export" / "node_modules"
 SCHEMA = "lycoming.ci-results/v1"
 
 
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
 def _template_engines():
     """The family template's engines with a Preview Lab record, the O-320-D2J (its own checks) left out."""
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
     from families.lycoming_parallel_valve.variants import preview_engines
 
     return [v for v in preview_engines() if not v.preview.get("own_bake")]
@@ -79,6 +82,9 @@ class Check:
     reason: str = ""
     timeout: int = 900
     shard: str = "general"  # the CI job that runs it; give a check its own shard once it takes minutes
+    # The family engines whose own modules it loads by name (families/.../variants.py). None works them out: the engines
+    # its command line names, or else all of them. A check that loads an engine missing from here fails (`run_check`).
+    engines: tuple[str, ...] | None = None
 
 
 def unit_test_modules() -> list[str]:
@@ -96,12 +102,17 @@ CHECKS: tuple[Check, ...] = (
     Check("compile", (PY, "-m", "compileall", "-q", "core", "families", "components", "engines", "powerplants", "accessories", "scripts"), "fast"),
     Check("status-fresh", (PY, "scripts/generate_status.py", "--check"), "fast"),
     Check("build-oil-sump", (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.oil_sump_accessory", "build_oil_sump"), "cad"),
+    # Skipped by `unit-tests`, which has no build123d.
+    Check("geometry-cache", (PY, "-m", "unittest", "-q", "scripts.test_geometry_cache"), "cad"),
     Check("pa30-routes", (PY, "scripts/check_pa30_routes.py", "--fast", "{out}/pa30_routes.json"), "cad"),
     Check("pa30-nacelle", (PY, "scripts/check_pa30_nacelle.py", "{out}/pa30_nacelle.json"), "cad"),
     Check("firewall-forward", (PY, "scripts/check_firewall_forward.py", "{out}/firewall_forward"), "cad"),
-    Check("io320-plumbing", (PY, "scripts/check_io320_plumbing.py", "{out}/io320_plumbing.json"), "cad", shard="io320-plumbing"),
-    Check("c172p-propeller", (PY, "scripts/check_c172p_propeller.py", "{out}/c172p_propeller", "--no-export"), "cad", shard="c172p-propeller"),
-    Check("pa30-propeller", (PY, "scripts/check_pa30_propeller.py", "{out}/pa30_propeller", "--no-export"), "cad", shard="pa30-propeller"),
+    Check("io320-plumbing", (PY, "scripts/check_io320_plumbing.py", "{out}/io320_plumbing.json"), "cad", shard="io320-plumbing",
+          engines=("lycoming_io320_b1a",)),
+    Check("c172p-propeller", (PY, "scripts/check_c172p_propeller.py", "{out}/c172p_propeller", "--no-export"), "cad", shard="c172p-propeller",
+          engines=("lycoming_o320_d2j",)),
+    Check("pa30-propeller", (PY, "scripts/check_pa30_propeller.py", "{out}/pa30_propeller", "--no-export"), "cad", shard="pa30-propeller",
+          engines=("lycoming_io320_b1a",)),
     Check("d2j-castings", (PY, "scripts/check_d2j_casting_rebuild.py", "--out", "{out}/d2j_castings"), "cad", shard="d2j-castings"),
     Check("d2j-accessories", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories"), "cad", shard="d2j-castings"),
     Check("d2j-accessories-installed", (PY, "scripts/check_d2j_accessories.py", "--out", "{out}/d2j_accessories_installed", "--installed"),
@@ -131,7 +142,7 @@ CHECKS: tuple[Check, ...] = (
           shard="d2j-sump-interface"),
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
           "cad",
-          timeout=2400, shard="d2j-full-assembly"),
+          timeout=2400, shard="d2j-full-assembly", engines=("lycoming_o320_d2j",)),
     # Every engine built from the family template (#330, one `preview.json` each), through the same gates as the D2J.
     # Each its own shard, so they run beside the D2J's instead of after it: the O-320-E2D's is `e2d-full-assembly`.
     *(Check(f"{v.preview['short']}-full-assembly",
@@ -141,14 +152,17 @@ CHECKS: tuple[Check, ...] = (
       for v in _template_engines()),
     Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
           "cad",
-          timeout=2400, shard="io320-full-assembly"),
+          timeout=2400, shard="io320-full-assembly", engines=("lycoming_io320_b1a",)),
     # One harness audit for every engine (issue #116): each lead against the others, the engine, the installation and
     # the exhaust, its bend radius and its stations. Known failures are listed in the script and may only shrink.
     Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
-                                "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="harness-audit"),
+                                "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="harness-audit",
+          engines=("lycoming_o320_d2j",)),
     Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
-                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit"),
-    Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2"),
+                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit",
+          engines=("lycoming_io320_b1a",)),
+    Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2",
+          engines=("lycoming_o320_d2j",)),
     Check("c172p-cowl-shape", (PY, "scripts/check_c172p_cowl_shape.py", "--out", "{out}/c172p_cowl_shape"), "cad", shard="c172p-part2"),
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
@@ -165,7 +179,7 @@ CHECKS: tuple[Check, ...] = (
     ),
     # Report only: lists the O-320-D2J parts a change moved or reshaped against the committed baseline. Never fails.
     Check("change-report", (PY, "scripts/change_report.py", "--out", "{out}/change_report"), "cad", timeout=2400,
-          shard="change-report"),
+          shard="change-report", engines=("lycoming_o320_d2j",)),
 )
 
 
@@ -195,6 +209,7 @@ def _module_files(name: str) -> list[Path]:
     return files
 
 
+@functools.lru_cache(maxsize=None)  # the checks' closures share most of their files
 def _imported_names(path: Path) -> set[str]:
     rel = path.relative_to(ROOT).with_suffix("")
     package = list(rel.parts[:-1])  # the package a relative import starts from, for a module and an __init__ alike
@@ -221,7 +236,10 @@ def _imported_names(path: Path) -> set[str]:
 
 @functools.lru_cache(maxsize=None)
 def check_closure(check: Check) -> frozenset[Path]:
-    """Every repository .py file the check can import, by static analysis of its entry points."""
+    """Every repository .py file the check can import: static analysis of its entry points, and the modules the engine
+    registry imports by a computed name, which that analysis cannot see (`variants.LOADED_BY_NAME`)."""
+    from families.lycoming_parallel_valve import variants
+
     todo: list[Path] = []
     argv = list(check.argv)
     for i, part in enumerate(argv):
@@ -240,7 +258,20 @@ def check_closure(check: Check) -> frozenset[Path]:
         seen.add(path)
         for name in _imported_names(path):
             todo += _module_files(name)
+        if path == Path(variants.__file__):
+            named = check.argv if check.engines is None else check.engines
+            for name in variants.modules_loaded_for(named) if named else ():
+                todo += _module_files(name)
     return frozenset(seen)
+
+
+def engines_followed(check: Check) -> list[str]:
+    """The registered engines whose modules loaded by name are all in the check's closure."""
+    from families.lycoming_parallel_valve import variants
+
+    closure = check_closure(check)
+    return [engine_id for engine_id, v in variants.VARIANTS.items()
+            if all(file in closure for module in v.loaded_modules for file in _module_files(module))]
 
 
 def affected_checks(changed: list[str]) -> set[str] | None:
@@ -304,6 +335,10 @@ def ensure_cad_server() -> None:
 def run_check(check: Check, out: Path) -> dict:
     argv = [part.format(out=out) for part in check.argv]
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH", "")]))}
+    if check.kind != "fast":  # the fast checks always run, so nothing they load can be missed
+        from families.lycoming_parallel_valve.variants import CHECK_ENGINES
+
+        env[CHECK_ENGINES] = ",".join(engines_followed(check))
     started = time.monotonic()
     try:
         proc = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, text=True, timeout=check.timeout, check=False)

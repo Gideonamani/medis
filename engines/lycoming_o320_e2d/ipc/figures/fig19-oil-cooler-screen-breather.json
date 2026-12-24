@@ -1,0 +1,275 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig19-oil-cooler-screen-breather",
+  "ataSection": "72-60",
+  "viewType": "individual",
+  "title": "Figure 19 — Oil Cooler Bypass Valve, Oil Pressure Screen and Breather Fitting",
+  "subtitle": "ATA 72-60 (pp. 36–37) · 4/13 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 19 (Oil Cooler Bypass Valve, Oil Pressure Screen and Breather Fitting, pp. 36–37), O-320-E2D column. The oil cooler connector, its gasket and plug, and the breather fitting. The pressure screen of items 12 to 19 is the alternative to the oil filter of Figure 20, which the model carries. Items 5 to 10 are the O-320-E3D's.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-60 Fig. 19 (pp. 36–37).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-60 Accessory Drives",
+    "figure": "Figure 19",
+    "pages": "pp. 36–37",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-60",
+        "figure": "Figure 19",
+        "title": "Oil Cooler Bypass Valve, Oil Pressure Screen and Breather Fitting",
+        "diagramPage": 36,
+        "partsListPage": 37
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      -0.98,
+      0.22,
+      0.28
+    ],
+    "target": [
+      -0.67,
+      0.1,
+      -0.01
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.05,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1",
+    "Hw_cooler-connector__69675_cooler_connector_1",
+    "Hw_cooler-port_plug__STD-784_plug_1",
+    "breather_draft_elbow"
+  ],
+  "contextParts": [
+    "AccHousing__21A21533-05_Accessory_housing_casting"
+  ],
+  "explodeOffsets": {
+    "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1": [
+      -0.035,
+      0,
+      0.0
+    ],
+    "Hw_cooler-connector__69675_cooler_connector_1": [
+      -0.08,
+      0,
+      0.0
+    ],
+    "Hw_cooler-port_plug__STD-784_plug_1": [
+      -0.07,
+      0,
+      0.0
+    ],
+    "breather_draft_elbow": [
+      -0.03,
+      0.055,
+      -0.045
+    ]
+  },
+  "items": [
+    {
+      "id": "fig19-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 19-1",
+      "partNumber": "06E19769-0.63",
+      "nomenclature": "GASKET, 5/8 I.D. annular",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_cooler-gasket__06E19769-0.63_annular_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig19-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 19-2",
+      "partNumber": "69675",
+      "nomenclature": "CONNECTOR, Accessory housing oil cooler",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_cooler-connector__69675_cooler_connector_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape illustrative."
+    },
+    {
+      "id": "fig19-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 19-3",
+      "partNumber": "STD-784",
+      "nomenclature": "PLUG, 3/8-18 NPT, allen head",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "unlocatedQty": 1,
+      "glbNodeIds": [
+        "Hw_cooler-port_plug__STD-784_plug_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. One of the two is not placed: the drawing shows it in the opening that the Fig. 15 item 8 plug already closes."
+    },
+    {
+      "id": "fig19-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 19-4",
+      "partNumber": "AN844-10D",
+      "nomenclature": "ELBOW, Pipe",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the elbow belongs to the aircraft's oil cooler hoses."
+    },
+    {
+      "id": "fig19-11",
+      "itemNumber": 11,
+      "figureCallout": "Fig. 19-11",
+      "partNumber": "71140",
+      "nomenclature": "FITTING, Breather",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "breather_draft_elbow"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed"
+    },
+    {
+      "id": "fig19-12",
+      "itemNumber": 12,
+      "figureCallout": "Fig. 19-12",
+      "partNumber": "62817",
+      "nomenclature": "SCREEN ASSEMBLY, Oil pressure",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-13",
+      "itemNumber": 13,
+      "figureCallout": "Fig. 19-13",
+      "partNumber": "61173",
+      "nomenclature": "GASKET, Oil pressure housing",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-14",
+      "itemNumber": 14,
+      "figureCallout": "Fig. 19-14",
+      "partNumber": "69510",
+      "nomenclature": "HOUSING, Oil pressure screen",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-15",
+      "itemNumber": 15,
+      "figureCallout": "Fig. 19-15",
+      "partNumber": "06E19769-0.63",
+      "nomenclature": "GASKET, 5/8 I.D. annular",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-16",
+      "itemNumber": 16,
+      "figureCallout": "Fig. 19-16",
+      "partNumber": "STD-8",
+      "nomenclature": "WASHER, 1/4 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-17",
+      "itemNumber": 17,
+      "figureCallout": "Fig. 19-17",
+      "partNumber": "LW-25-1.00",
+      "nomenclature": "BOLT, 1/4-20 x 1.00 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-18",
+      "itemNumber": 18,
+      "figureCallout": "Fig. 19-18",
+      "partNumber": "STD-160",
+      "nomenclature": "WASHER, 1/4 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Not modelled: the pressure screen is the alternative to the oil filter of Fig. 20, which the model carries."
+    },
+    {
+      "id": "fig19-19",
+      "itemNumber": 19,
+      "figureCallout": "Fig. 19-19",
+      "partNumber": "53E22144",
+      "nomenclature": "VALVE ASSEMBLY, Temperature control, oil cooler bypass valve",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Shown in Fig. 20 item 8: the model carries the valve on the oil filter base."
+    }
+  ]
+}

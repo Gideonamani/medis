@@ -51,6 +51,10 @@ export interface IpcFigureItem {
   indent?: number;
   qtyPerAssy: number | 'AR';
   modeledOccurrences?: number;
+  /** Occurrences outside the representative station, counted once (needs `notes`). */
+  offStationOccurrences?: number;
+  /** Catalogued occurrences whose position no source shows, so they are not modeled (needs `notes`). */
+  unlocatedQty?: number;
   /** One-assembly row whose nodes the exploded view deliberately separates (needs `notes`). */
   explodeSeparated?: boolean;
   glbNodeIds: string[];

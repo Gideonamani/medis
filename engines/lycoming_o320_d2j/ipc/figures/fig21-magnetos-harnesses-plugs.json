@@ -6,8 +6,8 @@
   "ataSection": "74-20",
   "viewType": "individual",
   "title": "Figure 21 — Magnetos, Magneto Drives, Harnesses and Spark Plugs",
-  "subtitle": "ATA 74-20 (pp. 40–41) · 5/13 Modeled (64 GLB Solids)",
-  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 21 (Magnetos, Magneto Drives, Harnesses and Spark Plugs, pp. 40–41). Models dual Slick 4371 magnetos (per D2J IPC, since #114), left & right ignition harnesses, the harness support clamps and stays (top, rail and rear crossover), and all 8 Champion REM38E spark plugs.",
+  "subtitle": "ATA 74-20 (pp. 40–41) · 13/13 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-O-320-D2J Figure 21 (Magnetos, Magneto Drives, Harnesses and Spark Plugs, pp. 40–41). Both magnetos with their adapters, gaskets, impulse gears, clamps and hardware, the ignition harnesses and spark plugs.",
   "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-O-320-D2J (Oct 21, 2016), ATA 74-20 Fig. 21 (pp. 40–41).",
   "sourceLocator": {
     "publication": "PC-O-320-D2J",
@@ -153,7 +153,27 @@
     "SparkPlug__REM38E_cyl_4_lower_shell",
     "SparkPlug__REM38E_cyl_4_lower_terminal",
     "SparkPlug__REM38E_cyl_4_upper_shell",
-    "SparkPlug__REM38E_cyl_4_upper_terminal"
+    "SparkPlug__REM38E_cyl_4_upper_terminal",
+    "Hw_magneto-gear__61665_impulse_gear_1",
+    "Hw_magneto-gear__61665_impulse_gear_2",
+    "Hw_magneto-cotter__MS-9245-44_cotter_pin_1",
+    "Hw_magneto-cotter__MS-9245-44_cotter_pin_2",
+    "Hw_magneto-adapter_gasket__62224_adapter_gasket_1",
+    "Hw_magneto-adapter_gasket__62224_adapter_gasket_2",
+    "Hw_magneto-gasket__LW-12681_magneto_gasket_1",
+    "Hw_magneto-gasket__LW-12681_magneto_gasket_2",
+    "Hw_magneto-clamp__66M21195_magneto_clamp_1",
+    "Hw_magneto-clamp__66M21195_magneto_clamp_2",
+    "Hw_magneto-clamp__66M21195_magneto_clamp_3",
+    "Hw_magneto-clamp__66M21195_magneto_clamp_4",
+    "Hw_magneto-lock__STD-475_lockwasher_1",
+    "Hw_magneto-lock__STD-475_lockwasher_2",
+    "Hw_magneto-lock__STD-475_lockwasher_3",
+    "Hw_magneto-lock__STD-475_lockwasher_4",
+    "Hw_magneto-nut__STD-1410_nut_1",
+    "Hw_magneto-nut__STD-1410_nut_2",
+    "Hw_magneto-nut__STD-1410_nut_3",
+    "Hw_magneto-nut__STD-1410_nut_4"
   ],
   "contextParts": [
     "AccHousing__21A21533-05_Accessory_housing_casting",
@@ -685,6 +705,106 @@
       0,
       0.05,
       0
+    ],
+    "Hw_magneto-gear__61665_impulse_gear_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-gear__61665_impulse_gear_2": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-cotter__MS-9245-44_cotter_pin_1": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_magneto-cotter__MS-9245-44_cotter_pin_2": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_magneto-adapter_gasket__62224_adapter_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-adapter_gasket__62224_adapter_gasket_2": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-gasket__LW-12681_magneto_gasket_1": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-gasket__LW-12681_magneto_gasket_2": [
+      -0.035,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-clamp__66M21195_magneto_clamp_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-clamp__66M21195_magneto_clamp_2": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-clamp__66M21195_magneto_clamp_3": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-clamp__66M21195_magneto_clamp_4": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-lock__STD-475_lockwasher_1": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-lock__STD-475_lockwasher_2": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-lock__STD-475_lockwasher_3": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-lock__STD-475_lockwasher_4": [
+      -0.07,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-nut__STD-1410_nut_1": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-nut__STD-1410_nut_2": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-nut__STD-1410_nut_3": [
+      -0.085,
+      0.0,
+      0.0
+    ],
+    "Hw_magneto-nut__STD-1410_nut_4": [
+      -0.085,
+      0.0,
+      0.0
     ]
   },
   "items": [
@@ -696,10 +816,14 @@
       "nomenclature": "GEAR, Magneto, impulse coupling",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-gear__61665_impulse_gear_1",
+        "Hw_magneto-gear__61665_impulse_gear_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-2",
@@ -709,10 +833,14 @@
       "nomenclature": "COTTER PIN, 3/32 diameter x 5/8 long",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-cotter__MS-9245-44_cotter_pin_1",
+        "Hw_magneto-cotter__MS-9245-44_cotter_pin_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-3",
@@ -722,10 +850,14 @@
       "nomenclature": "GASKET, Magneto adapter",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-adapter_gasket__62224_adapter_gasket_1",
+        "Hw_magneto-adapter_gasket__62224_adapter_gasket_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-4",
@@ -735,10 +867,14 @@
       "nomenclature": "ADAPTER, Magneto, impulse coupling",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Slick_4371_left_pilot_adapter",
+        "Slick_4371_right_pilot_adapter"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "illustrative",
+      "notes": "The pilot adapter the engine model already carried under item 6, now on its own row; its shape is illustrative."
     },
     {
       "id": "fig21-5",
@@ -748,10 +884,14 @@
       "nomenclature": "GASKET, Magneto",
       "indent": 0,
       "qtyPerAssy": 2,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-gasket__LW-12681_magneto_gasket_1",
+        "Hw_magneto-gasket__LW-12681_magneto_gasket_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-6",
@@ -764,7 +904,6 @@
       "qtyPerAssy": 2,
       "modeledOccurrences": 2,
       "glbNodeIds": [
-        "Slick_4371_left_pilot_adapter",
         "Slick_4371_left_main_frame",
         "Slick_4371_left_mount_lip",
         "Slick_4371_left_data_plate",
@@ -791,7 +930,6 @@
         "Slick_4371_left_harness_screw_1",
         "Slick_4371_left_harness_screw_2",
         "Slick_4371_left_harness_screw_3",
-        "Slick_4371_right_pilot_adapter",
         "Slick_4371_right_main_frame",
         "Slick_4371_right_mount_lip",
         "Slick_4371_right_data_plate",
@@ -885,10 +1023,16 @@
       "nomenclature": "CLAMP, Magneto",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-clamp__66M21195_magneto_clamp_1",
+        "Hw_magneto-clamp__66M21195_magneto_clamp_2",
+        "Hw_magneto-clamp__66M21195_magneto_clamp_3",
+        "Hw_magneto-clamp__66M21195_magneto_clamp_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-10",
@@ -898,10 +1042,16 @@
       "nomenclature": "WASHER, 5/16 lock, internal teeth",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-lock__STD-475_lockwasher_1",
+        "Hw_magneto-lock__STD-475_lockwasher_2",
+        "Hw_magneto-lock__STD-475_lockwasher_3",
+        "Hw_magneto-lock__STD-475_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-11",
@@ -911,10 +1061,16 @@
       "nomenclature": "NUT, 5/16-18 plain",
       "indent": 0,
       "qtyPerAssy": 4,
-      "glbNodeIds": [],
-      "modeled": false,
-      "status": "catalog-only",
-      "evidenceTier": "documented"
+      "glbNodeIds": [
+        "Hw_magneto-nut__STD-1410_nut_1",
+        "Hw_magneto-nut__STD-1410_nut_2",
+        "Hw_magneto-nut__STD-1410_nut_3",
+        "Hw_magneto-nut__STD-1410_nut_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
     },
     {
       "id": "fig21-12",

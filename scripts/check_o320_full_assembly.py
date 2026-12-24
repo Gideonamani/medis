@@ -43,6 +43,7 @@ from core.assembly_audit import (
     load_glb_meshes_mm,
     render_six_zone_sheet,
 )
+from core.hardware_names import parse as parse_hardware
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 
 O320_BOM_RULES: list[BomRule] = [
@@ -85,6 +86,14 @@ O320_BOM_RULES: list[BomRule] = [
 
 def o320_subsystem(name: str) -> str:
     low = name.lower()
+    hardware = parse_hardware(name)
+    if hardware:
+        # The parts-list hardware belongs with the casting or assembly it fastens.
+        return "crankcase" if hardware.place == "case" else {
+            "case": "crankcase", "relief": "crankcase", "cylinder": "cylinder", "baffle": "cylinder", "sump": "sump",
+            "magneto": "magneto", "starter": "starter", "alternator": "alt_mount", "carburetor": "carburetor",
+            "intake": "intake", "drain": "drainback",
+        }.get(hardware.family, "accessory_housing")
     if "crankcase" in low:
         return "crankcase"
     if low.startswith("crankshaft__"):
@@ -111,7 +120,7 @@ def o320_subsystem(name: str) -> str:
         return "magneto"
     if low.startswith("c172p_28v_alternator"):
         return "alternator"
-    if low.startswith("c172p_alternator_"):
+    if low.startswith(("c172p_alternator_", "alternator_bracket_")):
         return "alt_mount"
     if low.startswith(("69603_", "lw-15592_", "d2j_induction_", "73346_")):
         return "intake"
@@ -130,7 +139,23 @@ def o320_subsystem(name: str) -> str:
     return "other"
 
 
-def build_o320_contact_rules() -> list[PairContactRule]:
+def alternator_bracket_rules(engine_id: str) -> list[PairContactRule]:
+    """The engine's own alternator mounting: one bracket it names itself, or the forward bracket and aft brace."""
+    from families.lycoming_parallel_valve.variants import variant
+
+    drive, rear = r"C172P_28V_alternator_drive_end_casting", r"C172P_28V_alternator_rear_end_casting"
+    one = getattr(variant(engine_id).interfaces, "ALTERNATOR_BRACKET_LABEL", None)
+    fwd = one or r"C172P_alternator_forward_bracket"
+    aft = one or r"C172P_alternator_aft_bracket"
+    rules = [PairContactRule("Alt fwd bracket <-> crankcase", fwd, r"Crankcase_Right", 2.5),
+             PairContactRule("Alt fwd bracket <-> ALX drive frame", fwd, drive, 2.5),
+             PairContactRule("Alt aft bracket <-> ALX rear frame", aft, rear, 2.5)]
+    if not one:
+        rules.append(PairContactRule("Alt aft bracket <-> crankcase", aft, r"Crankcase_Right", 2.5))
+    return rules
+
+
+def build_o320_contact_rules(engine_id: str = "lycoming_o320_d2j") -> list[PairContactRule]:
     rules: list[PairContactRule] = [
         PairContactRule("73818 gasket <-> crankcase", r"73818_Accessory_housing_gasket", r"Crankcase_Left", 1.5),
         PairContactRule("LW-13353 gasket <-> crankcase", r"LW-13353_Oil_sump_gasket", r"Crankcase_Left", 1.5),
@@ -140,10 +165,7 @@ def build_o320_contact_rules() -> list[PairContactRule]:
         PairContactRule("Mixture lever <-> MA-4SPA body", r"10-5217_mixture_control_lever", r"10-5217_updraft_air_body", 1.5),
         PairContactRule("MZ-6222 sole <-> crankcase", r"MZ_6222_drive_casting_and_mount", r"Crankcase_Left", 2.5),
         PairContactRule("MZ-6222 motor can <-> drive casting", r"MZ_6222_motor_can", r"MZ_6222_drive_casting_and_mount", 1.5),
-        PairContactRule("Alt fwd bracket <-> crankcase", r"C172P_alternator_forward_bracket", r"Crankcase_Right", 2.5),
-        PairContactRule("Alt fwd bracket <-> ALX drive frame", r"C172P_alternator_forward_bracket", r"C172P_28V_alternator_drive_end_casting", 2.5),
-        PairContactRule("Alt aft bracket <-> crankcase", r"C172P_alternator_aft_bracket", r"Crankcase_Right", 2.5),
-        PairContactRule("Alt aft bracket <-> ALX rear frame", r"C172P_alternator_aft_bracket", r"C172P_28V_alternator_rear_end_casting", 2.5),
+        *alternator_bracket_rules(engine_id),
         PairContactRule("Alt adj link <-> crankcase", r"C172P_alternator_adjusting_link", r"Crankcase_Right", 4.0),
         PairContactRule("Alt adj link <-> ALX drive frame", r"C172P_alternator_adjusting_link", r"C172P_28V_alternator_drive_end_casting", 3.0),
         PairContactRule("Oil filler tube <-> crankcase", r"56C23075_Oil_filler_tube", r"Crankcase_Right", 2.5),
@@ -341,6 +363,25 @@ def main() -> int:
     dup_gaskets = [n for n in part_names if n.startswith("71973_intake_gasket_cyl_")]
     extra_checks.append(("Zero duplicate 71973 intake gaskets", not dup_gaskets, f"Found duplicate gaskets: {dup_gaskets}"))
 
+    if parts is not None:
+        from engines.lycoming_o320_d2j.subassemblies import ipc_hardware
+
+        if args.engine in ipc_hardware.LISTS:
+            wrong = ipc_hardware.problems(args.engine, set(part_names))
+            extra_checks.append(("Parts-list hardware matches the engine's own catalogue", not wrong, "; ".join(wrong)))
+        else:
+            fitted = [n for n in part_names if n.startswith("Hw_")]
+            extra_checks.append(("No parts-list hardware: this engine's catalogue is not checked", not fitted,
+                                 f"{len(fitted)} parts from another engine's list"))
+
+    if parts is not None:
+        from families.lycoming_parallel_valve.variants import variant
+        from part_sorting import o320_group, o320_part_id, sorting_problems
+
+        boxes = {n: (*map(float, m.lo_mm), *map(float, m.hi_mm)) for n, m in meshes.items()}
+        unsorted = sorting_problems(boxes, variant(args.engine).preview["model_id"], o320_part_id, o320_group)
+        extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
+
     t_gates = time.monotonic()
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))
@@ -374,7 +415,7 @@ def main() -> int:
     report.gates.append(
         audit_gate3_interfaces(
             meshes,
-            build_o320_contact_rules(),
+            build_o320_contact_rules(args.engine),
             flange_rules=flange_rules,
             extra_checks=extra_checks,
         )

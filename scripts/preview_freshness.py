@@ -63,7 +63,8 @@ def watched_paths(model_id: str, entry: dict) -> list[str]:
     baker = BAKERS.get(model_id)
     if baker is None:
         return [entry["sourcePath"]] if entry.get("sourcePath") else []
-    check = ci_checks.Check(model_id, ("python", *baker.entry_points), "cad")
+    # The entry points name the engine's own spec (`template_baker`), so follow no other engine of the registry.
+    check = ci_checks.Check(model_id, ("python", *baker.entry_points), "cad", engines=())
     paths: set[str] = set()
     for file in ci_checks.check_closure(check):
         rel = file.relative_to(ROOT)
@@ -96,6 +97,17 @@ def report(registry: dict, head: str = "HEAD") -> list[dict]:
     return rows
 
 
+def newer_than(sha: str, registries: list[Path]) -> list[str]:
+    """Models these registries already publish from a commit after `sha`: an older bake must not replace them."""
+    found = []
+    for path in registries:
+        for m in json.loads(path.read_text(encoding="utf-8"))["models"] if path.is_file() else []:
+            commit = m.get("sourceCommit")
+            if commit and commit != sha and git("merge-base", "--is-ancestor", sha, commit, check=False).returncode == 0:
+                found.append(f"{m['id']} is already published from {commit[:7]}, newer than {sha[:7]}")
+    return found
+
+
 def table(rows: list[dict], markdown: bool) -> str:
     def cell(row: dict) -> str:
         if row["state"] == "unknown":
@@ -119,13 +131,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--registry", type=Path, default=REGISTRY)
     ap.add_argument("--head", default="HEAD")
+    ap.add_argument("--newer-than", nargs="+", metavar=("SHA", "REGISTRY"),
+                    help="print the models these registries publish from a commit after SHA, and stop")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--json", type=Path)
     ap.add_argument("--select", action="store_true", help="print only the ids of automated models that are behind")
     args = ap.parse_args()
     if git("rev-parse", "--is-shallow-repository").stdout.strip() == "true":
         print("This checkout is shallow, so commits behind cannot be counted (fetch-depth: 0).", file=sys.stderr)
-        return 1 if args.select else 0
+        return 1 if args.select or args.newer_than else 0
+    if args.newer_than:
+        sha, *registries = args.newer_than
+        print("\n".join(newer_than(sha, [Path(p) for p in registries])))
+        return 0
     rows = report(json.loads(args.registry.read_text(encoding="utf-8")), args.head)
     if args.select:
         # A model whose published commit is unknown is rebaked too: nothing shows it is current.
