@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import math
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -35,32 +34,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
-from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import layer_of  # noqa: E402
-from scripts.bake_o320_web_release import (  # noqa: E402
-    GlbAnimator,
-    _crankpin_and_rod_state,
-    _prepare_spring,
-    _spring_scales,
-    _load_glb,
-    _merge_mesh_primitives,
-    _node_world_bbox_m,
-    _pack_glb,
-    _q_axis_x,
-    _qmul,
-    _qrot,
-    _recenter_node_mesh_to_pivot,
-    _sha256,
+from engine_motion import ALTERNATOR, REST_CRANK_DEG, Mechanism, operating_tracks  # noqa: E402
+from web_glb import (  # noqa: E402
+    GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256,
 )
 import valvetrain_motion as VM  # noqa: E402
 from core.explode_plan import Plan  # noqa: E402
 from installation_clip import contract_motions, exploded_channels, plan_for, take_roles, video_story  # noqa: E402
-from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
 
 MODEL_ID = "c172p-o320-d2j-installation"
-REST_CRANK_DEG = 30.0          # pose the CAD is built in (standalone engine rest pose)
 OP_DURATION = 6.0
 SIGN = D2J_I.CRANK_ROTATION_SIGN
 
@@ -71,95 +55,8 @@ class Part:
     old_idx: int
     name: str
     layer: str
-    center_m: tuple[float, float, float]
-    kind: str = "static"                                  # crank | piston | rod | valve | cam | alt | gear | static
-    cyl: int = 0
-    valve_train: tuple[str, int, str] | None = None        # (role, cylinder, side) when kind == "valve" or "spring"
-    gear: str | None = None                                # GEAR_TRAIN key when kind == "gear"
 
 
-def classify_part(p: Part) -> None:
-    """Fill in how the crank drives one part (`kind`), from its layer, name and position."""
-    low = p.name.lower()
-    cx, cy, cz = p.center_m
-    if p.layer == "crankshaft_propeller":
-        p.kind = "crank"
-        return
-    for n in (1, 2, 3, 4):
-        if low.startswith(f"pistonrod_cyl{n}__"):
-            p.cyl = n
-            p.kind = "rod" if "conrod" in low else "piston"
-        if low.startswith(f"cylinder_{n}__"):
-            p.cyl = n
-    # Valve trains (tappets, pushrods, rockers, valves): driven by the cam lobes, scripts/valvetrain_motion.py.
-    center_mm = (cx * 1000.0, cy * 1000.0, cz * 1000.0) if VM.node_center_needed(p.name) else None
-    chain = VM.classify(p.name, center_mm)
-    if chain is not None:
-        p.kind = "spring" if chain[0] == "spring" else "valve"
-        p.valve_train = chain
-    if low.startswith("valvetrain__") and any(k in low for k in ("camshaft", "cam_gear", "cam_lobe", "cam_journal", "tachometer_drive")):
-        p.kind = "cam"
-    if low in (
-        "c172p_28v_alternator_v_belt_pulley_study",
-        "c172p_28v_alternator_external_cooling_fan",
-        "c172p_28v_alternator_rotor_shaft",
-        "c172p_28v_alternator_claw_pole_rotor_envelope",
-    ):
-        p.kind = "alt"
-    # Timing idlers (and anything else in the gear-train graph not already turned above, such as the oil-pump
-    # drive shaft keyed into the crank gear): turned at the speed the graph gives, about their own shaft (#205).
-    hit = GEAR_TRAIN.match(p.name)
-    if hit is not None and p.kind == "static":
-        p.kind = "gear"
-        p.gear = hit[0].key
-
-
-# --------------------------------------------------------------------------- pose evaluation
-CAM_PIVOT = (0.0, 0.0, S_B1A.camshaft_z / 1000.0)
-ALT_PIVOT = (0.0, -0.137, -0.130)
-
-
-def pose(p: Part, t0, r0, theta: float):
-    """Node (translation, rotation) in engine metres for crank angle `theta` (deg from rest)."""
-    crank_abs = REST_CRANK_DEG + theta
-    if p.kind == "crank":
-        q = _q_axis_x(SIGN * theta)
-        return _qrot(q, t0), _qmul(q, r0)
-    if p.kind == "piston":
-        _, _, wy0, _ = _crankpin_and_rod_state(p.cyl, REST_CRANK_DEG)
-        _, _, wy, _ = _crankpin_and_rod_state(p.cyl, crank_abs)
-        return (t0[0], t0[1] + (wy - wy0), t0[2]), r0
-    if p.kind == "rod":
-        st = I_B1A.CYLINDERS[p.cyl]
-        sx = st.x / 1000.0
-        py0, pz0, _, a0 = _crankpin_and_rod_state(p.cyl, REST_CRANK_DEG)
-        py, pz, _, a = _crankpin_and_rod_state(p.cyl, crank_abs)
-        q = _q_axis_x(a - a0)
-        rel = (t0[0] - sx, t0[1] - py0, t0[2] - pz0)
-        rt = _qrot(q, rel)
-        return (sx + rt[0], py + rt[1], pz + rt[2]), _qmul(q, r0)
-    if p.kind == "valve":
-        # t0, r0 are the CAD pose (rockers, pushrods and valves on the base circle; see valvetrain_motion.py).
-        return VM.node_motion(*p.valve_train, crank_abs).node(t0, r0)
-    if p.kind == "cam":
-        # Half crank speed in the crank's direction (crank -> idler -> cam gear), as the CAD lobes are built.
-        q = _q_axis_x(VM.cam_rotation_deg(crank_abs) - VM.cam_rotation_deg(REST_CRANK_DEG))
-        return t0, _qmul(q, r0)
-    if p.kind == "alt":
-        q = _q_axis_x(SIGN * 3.0 * theta)
-        return t0, _qmul(q, r0)
-    if p.kind == "gear":
-        # Mesh recentred on its shaft (bake()): a pure turn at the gear-train speed keeps every pair in mesh.
-        q = _q_axis_x(GEAR_TRAIN.angle(p.gear, theta))
-        return t0, _qmul(q, r0)
-    return t0, r0
-
-
-def _crank_driven(p: Part) -> bool:
-    return p.kind != "static"
-
-
-# --------------------------------------------------------------------------- materials
 def _finish(name: str, rgb: tuple[float, float, float]) -> tuple[str, float, float]:
     """(material name, metallic, roughness) for a part: painted, polished, cast or steel."""
     low = name.lower()
@@ -254,29 +151,16 @@ def write_thumbnail_source(doc: dict, binary: bytearray, out_glb: Path) -> None:
     static.pop("animations", None)
     out_glb.parent.mkdir(parents=True, exist_ok=True)
     path = out_glb.with_name(out_glb.name.removesuffix(".unopt.glb") + ".thumbnail.glb")
-    path.write_bytes(_pack_glb(static, binary.copy()))
+    path.write_bytes(pack_glb(static, binary.copy()))
 
 
 def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
          thumbnail_source: bool = False) -> tuple[list[Part], dict, Plan]:
-    doc, binary = _load_glb(source_glb)
-    binary = _merge_mesh_primitives(doc, binary)
+    doc, binary = load_glb(source_glb)
+    binary = merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
 
-    scene_roots = doc["scenes"][doc.get("scene", 0)]["nodes"]
-    q_root, t_root = (0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)
-    if len(scene_roots) == 1 and "mesh" not in nodes[scene_roots[0]] and nodes[scene_roots[0]].get("children"):
-        root = nodes[scene_roots[0]]
-        q_root = tuple(root.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-        t_root = tuple(root.get("translation", [0.0, 0.0, 0.0]))
-
-    def to_gltf_t(t):
-        rt = _qrot(q_root, t)
-        return (t_root[0] + rt[0], t_root[1] + rt[1], t_root[2] + rt[2])
-
-    def to_gltf_r(r):
-        return _qmul(q_root, r)
-
+    frame = RootFrame(doc)
     stated = take_roles(nodes)
     parts: list[Part] = []
     boxes = {}
@@ -289,11 +173,8 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         if layer is None:
             missing.append(name)
             continue
-        lo, hi = _node_world_bbox_m(doc, node)
-        c = tuple(0.5 * (lo[i] + hi[i]) for i in range(3))
-        p = Part(old_idx, name, layer, c)
-        classify_part(p)
-        parts.append(p)
+        lo, hi = node_world_bbox_m(doc, node)
+        parts.append(Part(old_idx, name, layer))
         boxes[name] = tuple(1000.0 * v for v in (*lo, *hi))
     if missing:
         raise ValueError(f"{len(missing)} GLB nodes have no layer, e.g. {missing[:5]}")
@@ -302,58 +183,25 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         raise ValueError("duplicate node names in the GLB")
     plan = plan_for(MODEL_ID, boxes, stated=stated)
 
-    # The camshaft, alternator rotor and gears turn about their own axes: put each node origin on that axis.
-    spring_axes: dict[int, int] = {}
-    for p in parts:
-        if p.kind == "spring":
-            spring_axes[p.old_idx] = _prepare_spring(doc, binary, p.old_idx, *p.valve_train[1:])
-        elif p.name == "MZ_6222_sliding_pinion_study":
-            from scripts.starter_motion import pivot_m as starter_pivot
-            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, starter_pivot())
-        elif p.kind == "cam":
-            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, CAM_PIVOT)
-        elif p.kind == "alt":
-            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, ALT_PIVOT)
-        elif p.kind == "gear":
-            _recenter_node_mesh_to_pivot(doc, binary, p.old_idx, pivot_m(p.gear))
-
-    def rest(p: Part):
-        node = nodes[p.old_idx]
-        return tuple(node.get("translation", [0.0, 0.0, 0.0])), tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-
-    # Clip 1: operating cycle, installed.
-    op_tracks = []
-    op_times = [OP_DURATION * k / 96 for k in range(97)]
-    for p in parts:
-        if not _crank_driven(p):
-            continue
-        trans, rots = [], []
-        for t in op_times:
-            tt, rr = pose(p, *rest(p), 720.0 * t / OP_DURATION)
-            trans.extend(to_gltf_t(tt))
-            rots.extend(to_gltf_r(rr))
-        op_tracks.append((p.old_idx, "translation", op_times, trans))
-        op_tracks.append((p.old_idx, "rotation", op_times, rots))
-        if p.kind == "spring":
-            op_tracks.append((p.old_idx, "scale", op_times, _spring_scales(
-                doc, p.old_idx, spring_axes[p.old_idx], *p.valve_train[1:],
-                [REST_CRANK_DEG + 720.0 * t / OP_DURATION for t in op_times])))
+    # Clip 1: operating cycle, installed. The crank turns the propeller, spinner and their hardware with it.
+    layer_by_name = {p.name: p.layer for p in parts}
+    mechanism = Mechanism(doc, binary, (ALTERNATOR,),
+                          on_crank=lambda name: layer_by_name.get(name) == "crankshaft_propeller")
+    mechanism.settle()
+    index = {p.old_idx: i for i, p in enumerate(parts)}
+    op_tracks = operating_tracks(mechanism, list(index.items()), OP_DURATION, frame, REST_CRANK_DEG)
 
     # Clip 2: the exploded layout. Every part starts at its rest pose, where the valve train is on its cams.
-    exp_tracks = exploded_channels(plan, [(p.old_idx, p.name, pose(p, *rest(p), 0.0)[0]) for p in parts], to_gltf_t)
+    exp_tracks = exploded_channels(
+        plan, [(index[p.old_idx], p.name, node_pose(nodes[p.old_idx])[0]) for p in parts], frame.translation)
 
     # Flatten: every part a direct scene child in glTF (Y-up) space.
-    index = {p.old_idx: i for i, p in enumerate(parts)}
     new_nodes = []
     for p in parts:
         n = copy.deepcopy(nodes[p.old_idx])
-        t0 = tuple(n.get("translation", [0.0, 0.0, 0.0]))
-        r0 = tuple(n.get("rotation", [0.0, 0.0, 0.0, 1.0]))
-        if p.kind == "valve":
-            # Rest the valve train at the rest crank angle, as every clip starts and ends there.
-            t0, r0 = pose(p, t0, r0, 0.0)
-        n["translation"] = list(to_gltf_t(t0))
-        n["rotation"] = list(to_gltf_r(r0))
+        t0, r0 = node_pose(n)
+        n["translation"] = list(frame.translation(t0))
+        n["rotation"] = list(frame.rotation(r0))
         n.pop("children", None)
         n["extras"] = {**(n.get("extras") or {}), "cad_part_id": p.name, "layer": p.layer}
         new_nodes.append(n)
@@ -366,12 +214,9 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     if thumbnail_source:
         write_thumbnail_source(doc, binary, out_glb)
 
-    def remap(tracks):
-        return [(index[i], path, ts, vals) for i, path, ts, vals in tracks]
-
     anim = GlbAnimator(doc, binary)
-    anim.add_clip("operating-cycle", remap(op_tracks))
-    anim.add_clip("exploded", remap(exp_tracks))
+    anim.add_clip("operating-cycle", op_tracks)
+    anim.add_clip("exploded", exp_tracks)
     from scripts.bake_web_motion import Bake
     from scripts.web_system_flows import (
         SystemFlowBuilder, c172p_controls_routes, c172p_cooling_routes, c172p_environmental_routes,
@@ -393,7 +238,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
     # Resample its time axis to the eight-second teaching flow convention.
     flow_op = [(i, path, [t * 8.0 / OP_DURATION for t in ts],
                 list(zip(*[iter(vals)] * (4 if path == "rotation" else 3))), "LINEAR")
-               for i, path, ts, vals in remap(op_tracks)]
+               for i, path, ts, vals in op_tracks]
     flows.build_starting_and_charging(flow_op, ring_deg=SIGN * REST_CRANK_DEG)
     flows.build_cooling(c172p_cooling_routes(flow_bake))
     flows.build_routed_flow(c172p_oil_routes(flow_bake, oil_flow_centerlines()))
@@ -427,7 +272,7 @@ def bake(source_glb: Path, layers: dict[str, str] | None, out_glb: Path, *,
         "systems": flows.systems, "motions": flow_bake.motions,
     }
     out_glb.parent.mkdir(parents=True, exist_ok=True)
-    out_glb.write_bytes(_pack_glb(doc, binary))
+    out_glb.write_bytes(pack_glb(doc, binary))
 
     story = {
         "system_motions": flow_bake.motions,
@@ -482,7 +327,7 @@ def build_contract(parts: list[Part], glb: Path, plan: Plan, story: dict | None 
             *contract_motions(plan),
         ] + (story or {}).get("system_motions", []),
         "systems": (story or {}).get("systems", []),
-        "asset_sha256": _sha256(glb),
+        "asset_sha256": sha256(glb),
     }, teardown_layers=normalize_solver_layers(plan.layer))
 
 

@@ -61,17 +61,16 @@ from engines.lycoming_o320_d2j import interfaces as D2J_I
 from engines.lycoming_o320_d2j.spec import S as D2J_S
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as P
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
-from scripts.bake_o320_web_release import (
+from scripts.web_glb import (
     GlbAnimator,
-    _load_glb,
-    _merge_mesh_primitives,
-    _pack_glb,
-    _q_axis_x,
-    _qmul,
-    _qrot,
-    _recenter_node_mesh_to_pivot,
-    _sha256,
-    _smoothstep,
+    load_glb,
+    merge_mesh_primitives,
+    pack_glb,
+    q_axis_x,
+    qmul,
+    qrot,
+    recenter_node_mesh_to_pivot,
+    sha256,
 )
 from scripts.export_web import load_budget, optimize, summary as opt_summary
 from scripts.verify_4212_export import verify as verify_4212
@@ -98,6 +97,11 @@ _LOWER_COWL_PREFIXES = (
     "0552210-1_",
     "0552010-92_",
 )
+
+
+def _smoothstep(u: float) -> float:
+    u = max(0.0, min(1.0, u))
+    return u * u * (3.0 - 2.0 * u)
 
 
 def build_front_stack_compound() -> bd.Compound:
@@ -188,8 +192,8 @@ def _bolt_pivots_m() -> dict[str, tuple[float, float, float]]:
 
 
 def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
-    doc, binary = _load_glb(source_glb)
-    binary = _merge_mesh_primitives(doc, binary)
+    doc, binary = load_glb(source_glb)
+    binary = merge_mesh_primitives(doc, binary)
     nodes = doc["nodes"]
 
     scene_idx = doc.get("scene", 0)
@@ -202,11 +206,11 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
         t_root = tuple(root_node.get("translation", [0.0, 0.0, 0.0]))
 
     def _to_gltf_t(t_eng: tuple[float, float, float]) -> tuple[float, float, float]:
-        rt = _qrot(q_root, t_eng)
+        rt = qrot(q_root, t_eng)
         return (t_root[0] + rt[0], t_root[1] + rt[1], t_root[2] + rt[2])
 
     def _to_gltf_r(r_eng: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
-        return _qmul(q_root, r_eng)
+        return qmul(q_root, r_eng)
 
     bolt_pivots = _bolt_pivots_m()
 
@@ -225,7 +229,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
     # about its own axis while unthreading/threading AND orbit (0, 0, 0) during operating-cycle.
     for old_idx, _, name in mesh_entries:
         if name in bolt_pivots:
-            _recenter_node_mesh_to_pivot(doc, binary, old_idx, bolt_pivots[name])
+            recenter_node_mesh_to_pivot(doc, binary, old_idx, bolt_pivots[name])
 
     # --- Clip 1: operating-cycle (6.0 s, 720 deg / 2 revolutions, 96 steps @ 7.5 deg) ---
     n_op = 96
@@ -244,9 +248,9 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
         trans: list[float] = []
         for cd in op_degs:
             deg = D2J_I.CRANK_ROTATION_SIGN * cd
-            q = _q_axis_x(deg)
-            rots.extend(_to_gltf_r(_qmul(q, r0)))
-            trans.extend(_to_gltf_t(_qrot(q, t0)))
+            q = q_axis_x(deg)
+            rots.extend(_to_gltf_r(qmul(q, r0)))
+            trans.extend(_to_gltf_t(qrot(q, t0)))
         op_tracks.append((new_idx, "rotation", op_times, rots))
         if any(abs(v) > 1e-7 for v in t0):
             op_tracks.append((new_idx, "translation", op_times, trans))
@@ -279,8 +283,8 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
                 # someone in front of the propeller looking aft along -X. By the right-hand
                 # rule (thumb along +X, towards that viewer) CCW is a positive angle about +X.
                 spin_deg = +360.0 * spin_turns * u
-                q_spin = _q_axis_x(spin_deg)
-                rots_fwd.extend(_to_gltf_r(_qmul(q_spin, r0)))
+                q_spin = q_axis_x(spin_deg)
+                rots_fwd.extend(_to_gltf_r(qmul(q_spin, r0)))
 
         exp_tracks.append((new_idx, "translation", exp_times, trans_fwd))
         # Exact time reversal for dedicated reassembly clip
@@ -321,7 +325,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path) -> list[str]:
     builder.add_clip("exploded", exp_tracks)
     builder.add_clip("reassembly", reasm_tracks)
 
-    out_unopt_glb.write_bytes(_pack_glb(doc, binary))
+    out_unopt_glb.write_bytes(pack_glb(doc, binary))
     print(f"Baked 3 clips into {out_unopt_glb.name} ({len(new_nodes)} parts, {out_unopt_glb.stat().st_size / 1e6:.2f} MB)")
     return part_names
 
@@ -413,7 +417,7 @@ def build_contract(part_names: list[str], decoded_glb: Path) -> dict:
                 ],
             },
         ],
-        "asset_sha256": _sha256(decoded_glb),
+        "asset_sha256": sha256(decoded_glb),
     }
 
 
@@ -491,9 +495,9 @@ def main() -> int:
         "gzip_path": str(opt_gz),
         "contract_path": str(contract_path),
         "decoded_bytes": opt_glb.stat().st_size,
-        "decoded_sha256": _sha256(opt_glb),
+        "decoded_sha256": sha256(opt_glb),
         "transfer_bytes": opt_gz.stat().st_size,
-        "transfer_sha256": _sha256(opt_gz),
+        "transfer_sha256": sha256(opt_gz),
         "parts_count": len(part_names),
         "clips": [c["name"] for c in motion["animations"]],
     }
