@@ -47,6 +47,23 @@ on empty space clears it, and **Submit answer** is the only thing that answers. 
 and never named, since the name would give the answer away. It is cleared by Skip, Try again and
 the next question; a Hint keeps it. The viewer keeps its one-tap selection.
 
+## Missing Parts: drag a part from the tray
+
+In Missing Parts · Medium (`src/ui/missing-play.ts`) a touch on a tray picture shows its name, and
+8 px of movement picks the part up. The model's own meshes move, drawn over the engine
+(`SceneManager.setHeld`), and float 70 px above a finger so it does not cover them.
+
+The tray is one row, or one slim column of the same cards on a phone held sideways. When the pictures do not all fit, a swipe
+along it scrolls it, and pulling a part out of the tray picks it up.
+
+- A drop counts when it is within 8.5% of the engine's radius of the mount, as seen from here, and at
+  least 12% of the part would show there (`src/scene/part-pass.ts`). Too little showing is explained and
+  is not a miss. Neither is letting go off the stage.
+- While the camera is behind the firewall, the firewall, engine mount and battery fade to an outline
+  (`src/ui/rear-fade.ts`), in Hard as well. No mount is ever lit up: that would give the place away.
+- A right drop buzzes once and a wrong one twice (`src/ui/haptics.ts`). The student can change this, the
+  name size and the name shown while dragging, under Options.
+
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 
 1. **Drag vs. Click/Tap Separation**
