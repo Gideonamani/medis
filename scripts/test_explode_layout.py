@@ -99,6 +99,49 @@ class LayoutTests(unittest.TestCase):
         self.assertTrue(all(a["end"] == b["start"] for a, b in zip(stages, stages[1:])))
 
 
+class ClipTests(unittest.TestCase):
+    def clip(self, parts):
+        t = L.load_template()
+        layout = L.solve(parts, t)
+        return layout, L.clip_plan(layout, t)
+
+    def test_the_clip_ends_on_the_layout_and_the_anchor_stays(self):
+        layout, plan = self.clip(engine(6))
+        for name, offset in layout.part_offsets().items():
+            for got, want in zip(plan.total(name), offset):
+                self.assertAlmostEqual(got, want)
+        self.assertEqual((plan.moves["crank"], plan.layer["crank"]), ([], 0))
+
+    def test_roles_leave_in_the_order_the_stage_lists_them(self):
+        _, plan = self.clip(engine(4))
+        self.assertLess(plan.moves["barrel 1"][0].t0, plan.moves["piston 1"][0].t0)
+        self.assertEqual(plan.moves["barrel 1"][0].t0, plan.moves["barrel 2"][0].t0)
+        self.assertLess(plan.layer["sump"], plan.layer["barrel 1"])
+
+    def test_a_lead_steps_aside_first_and_does_not_change_the_layout(self):
+        import dataclasses
+        t = L.load_template()
+        layout = L.solve(engine(4), t)
+        ranks = {lane: tuple(dataclasses.replace(r, lead={"sump": {"forward": 90, "outboard": 50}} if "sump" in r.roles else {}) for r in rs)
+                 for lane, rs in t.lanes.items()}
+        plan = L.clip_plan(layout, dataclasses.replace(t, lanes=ranks))
+        first = plan.moves["sump"][0]
+        x, y, z = plan.displacement("sump", first.t1)
+        self.assertAlmostEqual(x, 90)
+        self.assertEqual((y, z), (0, 0))  # across the centre line: nothing to step aside to
+        for got, want in zip(plan.total("sump"), layout.part_offsets()["sump"]):
+            self.assertAlmostEqual(got, want)
+
+    def test_moves_stay_inside_their_stage_and_the_clip_holds_at_the_end(self):
+        _, plan = self.clip(engine(4))
+        for name, moves in plan.moves.items():
+            for m in moves:
+                stage = plan.stages[plan.layer[name] - 1]
+                self.assertGreaterEqual(m.t0 + 1e-3, stage["start"] * plan.duration)
+                self.assertLessEqual(m.t1 - 1e-2, stage["end"] * plan.duration)
+        self.assertLess(plan.stages[-1]["end"], 1.0)
+
+
 class ExceptionTests(unittest.TestCase):
     def test_model_exceptions_are_valid_and_explained(self):
         for path in ROOT.glob("*/*/explode.json"):
@@ -119,6 +162,47 @@ class ExceptionTests(unittest.TestCase):
         self.assertEqual(ex.apply(PartRole("sump")), PartRole("sump"))
 
 
+    def test_an_accepted_contact_needs_a_reason_and_has_a_limit(self):
+        entry = {"a": "Mount__Bolt", "b": "Crankcase", "max_mm3": 500, "reason": "canted bolt"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "accepted": [entry]}))
+            known = L.Exceptions.load(path)
+            self.assertTrue(known.accepts("Crankcase_Left", "Mount__Bolt_UL", 499))
+            self.assertFalse(known.accepts("Crankcase_Left", "Mount__Bolt_UL", 501))
+            self.assertFalse(known.accepts("Crankcase_Left", "Mount__Truss", 10))
+            path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "accepted": [dict(entry, reason=" ")]}))
+            with self.assertRaisesRegex(ValueError, "reason"):
+                L.Exceptions.load(path)
+
+
+    def test_a_model_can_step_aside_its_own_way(self):
+        t = L.load_template()
+        parts = engine(4)
+        plan = L.clip_plan(L.solve(parts, t), t, L.Exceptions(lead={"sump": {"forward": 40}}))
+        self.assertEqual(plan.moves["sump"][0].vec, (40.0, 0.0, 0.0))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "explode.json"
+            for bad in ({"role": "sump", "move": {"down": 5}}, {"role": "nose", "move": {"down": 5}, "reason": "x"},
+                        {"role": "sump", "move": {"sideways": 5}, "reason": "x"}):
+                path.write_text(json.dumps({"schema": L.EXCEPTIONS_SCHEMA, "lead_mm": [bad]}))
+                with self.assertRaises(ValueError):
+                    L.Exceptions.load(path)
+
+
+    def test_one_unit_can_leave_before_a_role_of_an_earlier_step(self):
+        t = L.load_template()
+        parts = engine(4)
+        unit = next(str(r) for r, _ in parts.values() if r.role == "cylinder")
+        ex = L.Exceptions(leaves_before={unit: "sump"})
+        layout = L.solve(parts, t, ex)
+        plan = L.clip_plan(layout, t, ex)
+        first = {str(g): plan.moves[names[0]][0].t0 for g, names in layout.members.items() if plan.moves[names[0]]}
+        self.assertLess(first[unit], first["sump"])
+        self.assertTrue(all(first["sump"] < v for g, v in first.items() if g.startswith("cylinder") and g != unit))
+        self.assertEqual(layout.offsets, L.solve(parts, t).offsets)
+
+
 class LegacyNameTests(unittest.TestCase):
     def test_names_from_the_published_models(self):
         cases = {
@@ -127,8 +211,8 @@ class LegacyNameTests(unittest.TestCase):
             "Slick_4371_left_main_frame": "magneto:left", "Bendix_S4LN-20_right_housing": "magneto:right",
             "Crankcase__Crankcase_Left_Half_75212": "crankcase_half:left", "crankshaft_forging_75008": "crankshaft",
             "Mount__AN6-23A_Firewall_Mount_Bolt_LL": "firewall", "Mount__0551023-1_Engine_Mount_Truss": "engine_mount",
-            "Exhaust__23850_Firewall_Hanger_LH": "exhaust", "Baffle__BA-105_Filter_Frame": "airbox",
-            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles",
+            "Exhaust__23850_Firewall_Hanger_LH": "exhaust:left", "Baffle__BA-105_Filter_Frame": "airbox",
+            "Plumbing__0756005-8_Firewall_Fuel_Strainer": "firewall", "Ducting__0555309_Cabin_Heat_Baffle_Collar": "baffles:rear_left",
             "Prop__A2513-38_Propeller_Bolt_1": "propeller_bolts", "Prop__0550236-8_Spinner_Dome": "spinner",
             "Nacelle__PA30_NACA64_2A215_Wing_Inboard": "context", "66224_Carburetor_gasket": "fuel_metering",
         }

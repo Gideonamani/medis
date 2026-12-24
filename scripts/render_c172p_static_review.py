@@ -47,30 +47,17 @@ def _write_glb(doc: dict, binary: bytes | bytearray, out_path: Path) -> None:
         fh.write(bb)
 
 
-def make_static_exploded_glb(src_glb: Path, dst_glb: Path, *, t_exp: float = 29.0, scale: float = 0.58) -> None:
-    """Create a <1 s static exploded preview by translating glTF node transforms directly."""
-    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_installation import layer_of
-    from scripts.bake_c172p_installation_story import Part, _load_glb, _node_world_bbox_m, displacement, plan_part
+def make_static_exploded_glb(src_glb: Path, dst_glb: Path) -> None:
+    """Create a <1 s static exploded preview (the baked clip's final layout) by moving the glTF nodes directly."""
+    from scripts.bake_c172p_installation_story import MODEL_ID, _load_glb, _node_world_bbox_m
+    from scripts.installation_clip import layout_for
 
     doc, binary = _load_glb(src_glb)
-    for idx, node in enumerate(doc["nodes"]):
-        if "mesh" not in node:
-            continue
-        name = node["name"]
-        lyr = layer_of(name)
-        if lyr is None:
-            continue
-        lo, hi = _node_world_bbox_m(doc, node)
-        c = tuple(0.5 * (lo[i] + hi[i]) for i in range(3))
-        p = Part(idx, name, lyr, c)
-        plan_part(p)
-        dx, dy, dz = displacement(p, t_exp)
-        # Keep lower cowling cleanly separated below dropped exhaust/induction in static preview
-        if name.startswith("Cowl__") and dz < -0.1:
-            dz -= 0.45
-        if abs(dx) + abs(dy) + abs(dz) > 1e-6:
-            t0 = list(node.get("translation", [0.0, 0.0, 0.0]))
-            node["translation"] = [t0[0] + dx * scale, t0[1] + dy * scale, t0[2] + dz * scale]
+    nodes = {n["name"]: n for n in doc["nodes"] if "mesh" in n}
+    boxes = {name: tuple(1000.0 * v for corner in _node_world_bbox_m(doc, n) for v in corner) for name, n in nodes.items()}
+    for name, offset in layout_for(MODEL_ID, boxes)[0].part_offsets().items():
+        rest = nodes[name].get("translation", [0.0, 0.0, 0.0])
+        nodes[name]["translation"] = [r + o / 1000.0 for r, o in zip(rest, offset)]
     _write_glb(doc, binary, dst_glb)
 
 
@@ -107,8 +94,8 @@ def export_static_glbs(out_dir: Path, engine_cache: Path | None, *, reuse: bool 
             bd.export_gltf(comp, str(paths[key]), binary=True, linear_deflection=0.35, angular_deflection=0.25)
             print(f"Exported {paths[key].name}: {len(solids)} solids, {paths[key].stat().st_size / 1e6:.2f} MB", flush=True)
 
-    make_static_exploded_glb(paths["on"], paths["exp_on"], t_exp=29.0, scale=0.58)
-    make_static_exploded_glb(paths["off"], paths["exp_off"], t_exp=29.0, scale=0.55)
+    make_static_exploded_glb(paths["on"], paths["exp_on"])
+    make_static_exploded_glb(paths["off"], paths["exp_off"])
     print("Generated glTF-node static exploded previews (<1 s each)", flush=True)
     return paths
 

@@ -48,7 +48,7 @@ The command renders the exported STEP and GLB from a matching camera projection 
 
 ## Hard Gate: Static Visual Freeze Before Motion & Animation Baking
 
-Never proceed to swept-path teardown checks (`check_*_story_paths.py`) or glTF animation baking (`bake_*_story.py`) until the static geometry has passed **Rungs 1–4** in full assembly context:
+Never proceed to swept-path teardown checks (`check_explode_paths.py`) or glTF animation baking (`bake_*_story.py`) until the static geometry has passed **Rungs 1–4** in full assembly context:
 
 1. **Full-context static clearance freeze**: `0` dropped solids, STEP round-trip `BRepCheck_Analyzer` pass, and `0` static overlaps against the complete mated assembly (including full engine core, not only simplified context subsets).
 2. **Four-sheet static visual pack (reopened GLBs, never CAD in isolation)**:

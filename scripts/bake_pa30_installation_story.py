@@ -11,10 +11,10 @@ SCAT ducting + -8 AN hoses / 1H7-7 strainer / control cables + 23561-00 Type 2 d
   1. `operating-cycle` (8 s, 720 deg, loops): IO-320-B1A cranktrain, 4 pistons/rods, camshaft,
      8 cam-driven valve trains, 13T/26T/26T rear timing gear train, Delco 1101915 generator (1.91:1),
      starter ring gear, AND the 45-solid Hartzell propeller + Tiger Shark spinner all turning in sync.
-  2. `exploded` (10 s, outside-in layered teardown): cowling/nacelle -> baffles/oil cooler ->
-     exhaust/airbox/induction -> harness/plumbing -> accessories/mount/firewall -> cylinders/case ->
-     Hartzell propeller & spinner sliding forward off the crankshaft.
-  3. `reassembly` (`reverse: true` of `exploded`): smooth reverse reassembly back to closed cowling.
+  2. `exploded`: the powerplant comes apart around the crankshaft, stage by stage, from the outside in. The layout and
+     timing come from part roles (`scripts/installation_clip.py`), not from this file.
+
+Reassembly is the exploded clip played backwards by the viewer.
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ from core.system_membership import enrich_contract, normalize_solver_layers  # n
 from engines.lycoming_io320_b1a import interfaces as I_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.spec import S as S_B1A  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies.gear_train import GEAR_TRAIN, pivot_m  # noqa: E402
+from installation_clip import contract_motions, exploded_channels, plan_for, video_story  # noqa: E402
 from scripts import valvetrain_motion as VM  # noqa: E402
 from scripts.export_web import load_budget, optimize, summary as opt_summary  # noqa: E402
 from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
@@ -44,17 +45,7 @@ from scripts.verify_4212_export import verify as verify_4212  # noqa: E402
 MODEL_ID = "pa30-io320-b1a-left"
 REST_CRANK_DEG = d2j.REST_CRANK_DEG
 OP_DURATION = 8.0
-EXP_DURATION = 10.0
 GENERATOR_DRIVE_RATIO = io320.GENERATOR_DRIVE_RATIO
-
-HIDE_IN_EXPLODED = ("Nacelle__PA30_NACA64_2A215_Wing_Inboard", "Nacelle__PA30_Wing_Nacelle_Fillet")
-HIDE_SECONDS = 1.0
-PLAN_JSON = ROOT / "powerplants" / "pa30_30_1231_left_lycoming_io320_b1a" / "pa30_explode_plan.json"
-
-
-def load_plan(path: Path = PLAN_JSON) -> Plan:
-    """The planned teardown (`scripts/plan_pa30_story.py`); every part has its own moves, parts that stay have none."""
-    return Plan.from_json(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def _contract_group_for(name: str) -> str:
@@ -79,10 +70,8 @@ def bake_animations(
     source_glb: Path,
     out_unopt_glb: Path,
     *,
-    teardown_layers: dict[str, int] | None = None,
     require_valvetrain: bool = True,
-    plan: Plan | None = None,
-) -> list[str]:
+) -> tuple[list[str], Plan]:
     """Bake operating-cycle and layered exploded clips into a PA-30 installation GLB."""
     doc, binary = d2j._load_glb(source_glb)
     binary = d2j._merge_mesh_primitives(doc, binary)
@@ -141,6 +130,9 @@ def bake_animations(
         mesh_entries.append((old_idx, node["mesh"], raw_name, cid))
 
     # Deduplicate any identical IDs cleanly
+    plan = plan_for(MODEL_ID, {
+        raw: tuple(1000.0 * v for corner in d2j._node_world_bbox_m(doc, nodes[i]) for v in corner)
+        for i, _, raw, _ in mesh_entries})
     seen_ids: dict[str, int] = {}
     new_nodes: list[dict] = []
     part_names: list[str] = []
@@ -277,36 +269,9 @@ def bake_animations(
 
     anim.add_clip("operating-cycle", op_channels)
 
-    # ------------------------------------------------------------------ 2. exploded (10 s outside-in teardown)
-    exp_channels: list[tuple[int, str, list[float], list[float]]] = []
-    plan = plan or load_plan()
-    missing = [raw for _, raw, *_ in rec_meta if raw not in plan.moves]
-    if missing:
-        raise ValueError(f"{len(missing)} PA-30 parts have no entry in the explode plan, e.g. {missing[:5]}; "
-                         "re-run scripts/plan_pa30_story.py")
-    for new_idx, raw_name, cid, t_eng, _r_eng, _old_idx, _gear_key in rec_meta:
-        if teardown_layers is not None:
-            teardown_layers[cid] = plan.layer.get(raw_name, 0)
-        moves = plan.moves[raw_name]
-        if not moves or not any(any(m.vec) for m in moves):
-            continue
-        ts = {0.0, plan.duration}
-        for m in moves:
-            ts.update(m.t0 + (m.t1 - m.t0) * k / 12 for k in range(13))
-        times = sorted(ts)
-        vals: list[float] = []
-        for t in times:
-            dx, dy, dz = plan.displacement(raw_name, t)  # mm
-            vals.extend(_to_gltf_t((t_eng[0] + dx / 1000.0, t_eng[1] + dy / 1000.0, t_eng[2] + dz / 1000.0)))
-        exp_channels.append((new_idx, "translation", times, vals))
-
-    # The wing-root slab is context, not part of the powerplant: it shrinks away in the first second of the exploded
-    # clip so the layout reads as the powerplant (the reassembly plays this clip reversed, so it grows back at the end).
-    for new_idx, raw_name, *_rest in rec_meta:
-        if raw_name.startswith(HIDE_IN_EXPLODED):
-            exp_channels.append((new_idx, "scale", [0.0, HIDE_SECONDS, plan.duration],
-                                 [1.0, 1.0, 1.0, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001]))
-
+    # ------------------------------------------------------------------ 2. exploded
+    exp_channels = exploded_channels(plan, [(m[0], m[1], m[3]) for m in rec_meta], _to_gltf_t)
+    plan.layer = {cid: plan.layer[raw] for _, raw, cid, *_ in rec_meta}  # the contract uses the published part ids
     anim.add_clip("exploded", exp_channels)
     out_unopt_glb.parent.mkdir(parents=True, exist_ok=True)
     out_unopt_glb.write_bytes(d2j._pack_glb(doc, bytes(anim.binary)))
@@ -316,15 +281,13 @@ def bake_animations(
         f"{len(op_channels)} operating tracks, {len(exp_channels)} exploded tracks)",
         flush=True,
     )
-    return part_names
+    return part_names, plan
 
 
 def build_contract(
     part_names: list[str],
     decoded_glb: Path,
-    *,
-    teardown_layers: dict[str, int] | None = None,
-    plan: Plan | None = None,
+    plan: Plan,
 ) -> dict:
     """Build a 4212.animated-study/v1 contract for the PA-30 left nacelle installation."""
     group_labels = {
@@ -350,12 +313,6 @@ def build_contract(
         "fuel-induction": "RSA-5AD1 fuel injection servo, HiP pump, 2524232-2 flow divider & lines",
     }
 
-    plan = plan or load_plan()
-    exploded_stages = [{"id": st["id"], "label": st["label"], "start": st["start"], "end": st["end"]}
-                       for st in plan.stages]
-    reassembly_stages = [{"id": "re-" + st["id"], "label": "Reinstall: " + st["label"],
-                          "start": round(1.0 - st["end"], 4), "end": round(1.0 - st["start"], 4)}
-                         for st in reversed(plan.stages)]
     present_groups: list[str] = []
     parts = []
     for pid in part_names:
@@ -395,31 +352,16 @@ def build_contract(
                     {"id": "power-exhaust", "label": "360°–720° (Cyl 1 Intake/Compression, Prop Turning)", "start": 0.5, "end": 1.0},
                 ],
             },
-            {
-                "id": "exploded",
-                "label": "Exploded overview",
-                "loop": False,
-                "loopable": False,
-                "stages": [dict(st) for st in exploded_stages],
-            },
-            {
-                "id": "reassembly",
-                "label": "Reassembly overview",
-                "clip": "exploded",
-                "reverse": True,
-                "loop": False,
-                "loopable": False,
-                "stages": [dict(st) for st in reassembly_stages],
-            },
+            *contract_motions(plan),
         ],
-        "teardownLayers": normalize_solver_layers(teardown_layers or {}),
+        "teardownLayers": normalize_solver_layers(plan.layer),
         "asset_sha256": d2j._sha256(decoded_glb),
         "asset": {
             "file": decoded_glb.name,
             "sha256": d2j._sha256(decoded_glb),
             "bytes": decoded_glb.stat().st_size,
         },
-    })
+    }, teardown_layers=normalize_solver_layers(plan.layer))
 
 
 def main() -> int:
@@ -435,9 +377,10 @@ def main() -> int:
     opt = out / f"{args.name}.glb"
     contract_path = out / f"{args.name}-contract.json"
 
-    layers: dict[str, int] = {}
-    plan = load_plan()
-    part_names = bake_animations(args.source.resolve(), unopt, teardown_layers=layers, plan=plan)
+    part_names, plan = bake_animations(args.source.resolve(), unopt)
+
+    (out / f"{args.name}.story.json").write_text(
+        json.dumps(video_story("Piper PA-30 left · Lycoming IO-320-B1A · firewall forward", plan), indent=1) + "\n", encoding="utf-8")
 
     print("Optimizing animated PA-30 installation GLB with meshopt...", flush=True)
     budget = load_budget()
@@ -463,7 +406,7 @@ def main() -> int:
             flush=True,
         )
 
-    contract = build_contract(part_names, opt, teardown_layers=layers, plan=plan)
+    contract = build_contract(part_names, opt, plan)
     contract_path.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     vrep = verify_4212(opt, contract_path)
     if vrep["errors"]:

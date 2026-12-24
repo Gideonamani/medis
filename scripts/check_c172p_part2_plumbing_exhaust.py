@@ -8,8 +8,8 @@ Runs the MEDIS geometric validation ladder for Issue #54:
      strainer, fuel supply hose & control cables.
   2. Dimensional & spec assertions against `spec.py`, `c172p_housing_datums.py`, and
      `c172p_induction_datums.py`.
-  3. Teardown layer & story-baker exit-path checks for `c172p_installation.py` and
-     `scripts/bake_c172p_installation_story.py`.
+  3. Teardown layer & exploded-role checks for `c172p_installation.py` and
+     `core/legacy_part_roles.py`.
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (self, cross-module, and against Part 1 firewall,
      engine mount, battery bay, Fig. 71B baffles & 8406R oil cooler, induction airbox & filter,
@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 from itertools import combinations, product
 import json
-import math
 from pathlib import Path
 import subprocess
 import sys
@@ -59,7 +58,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_EXHAUST as EX,
     C172P_PLUMBING as PL,
 )
-from scripts import bake_c172p_installation_story as STORY  # noqa: E402
+from core.legacy_part_roles import role_of  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 from scripts.geometry_cache import cached_parts  # noqa: E402
 
@@ -211,26 +210,18 @@ def _assert_specs_and_datums(exh: bd.Compound, duc: bd.Compound, plm: bd.Compoun
                 layer = INST.layer_of(full_name)
                 assert layer in expected_layers, f"{full_name} mapped to unexpected layer {layer}"
                 c = child.bounding_box().center()
-                part = STORY.Part(0, full_name, layer, (c.X / 1000.0, c.Y / 1000.0, c.Z / 1000.0))
-                STORY.plan_part(part)
-                assert part.moves, f"Story baker produced no exit moves for {full_name}"
-                dx, dy, dz = STORY.displacement(part, STORY.EXPLODED_DURATION)
-                assert math.sqrt(dx * dx + dy * dy + dz * dz) > 0.4, f"Too-short exit move for {full_name}"
+                role_of(full_name, (c.X, c.Y, c.Z))  # raises when the part has no place in the exploded view
 
-        # Hoses, ducts and the clamps and nuts on them leave as one rigid group: the same layer and
-        # the same moves, so a band cannot pass through the duct it holds (#67 review: the cabin
+        # Hoses, ducts and the clamps and nuts on them leave as one rigid group: the same role, so a band cannot pass through the duct it holds (#67 review: the cabin
         # SCAT ducts stayed in intake_exhaust while their clamps left with the baffles).
-        def _plan(label: str, comp: bd.Compound, prefix: str) -> tuple[str, list]:
-            child = {c.label: c for c in comp.children}[label]
-            c = child.bounding_box().center()
-            part = STORY.Part(0, prefix + label, INST.layer_of(prefix + label), (c.X / 1000.0, c.Y / 1000.0, c.Z / 1000.0))
-            STORY.plan_part(part)
-            return part.layer, [(m.vec_m, m.t0, m.t1) for m in part.moves]
+        def _leaves_with(label: str, comp: bd.Compound, prefix: str):
+            c = {c.label: c for c in comp.children}[label].bounding_box().center()
+            return role_of(prefix + label, (c.X, c.Y, c.Z))
 
         for comp, prefix, carrier, riders in RIGID_GROUPS(exh, duc, plm):
-            ref = _plan(carrier, comp, prefix)
+            ref = _leaves_with(carrier, comp, prefix)
             for rider in riders:
-                got = _plan(rider, comp, prefix)
+                got = _leaves_with(rider, comp, prefix)
                 assert got == ref, f"{prefix}{rider} {got} does not leave with {prefix}{carrier} {ref}"
 
     # Bends tighter than the tube radius raise in tube_sweep except for the named open items (#67 review).

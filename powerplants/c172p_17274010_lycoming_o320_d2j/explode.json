@@ -1,0 +1,51 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "keep_together": [
+    {
+      "as": "intake_pipes:2",
+      "roles": [
+        "drain_tubes:2"
+      ],
+      "reason": "The drain tube sits in the bend of its intake pipe, under the cylinder: neither can leave sideways without the other."
+    }
+  ],
+  "leaves_before": [
+    {
+      "unit": "intake_pipes:4",
+      "before": "exhaust",
+      "reason": "The rear left exhaust riser stands inside the bend of this pipe and can only come out once it is off."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "service_lines:breather",
+      "move": {
+        "down": 300
+      },
+      "reason": "The breather tube runs down behind the lower left mount tube: it drops clear before it goes aft."
+    },
+    {
+      "role": "oil_filler",
+      "move": {
+        "up": 366,
+        "outboard": 126,
+        "aft": 173
+      },
+      "reason": "This filler stands on the crankcase and leans aft: tube and dipstick come out along the dipstick's axis."
+    },
+    {
+      "role": "drain_tubes:3",
+      "move": {
+        "down": 60
+      },
+      "reason": "The tube passes under its intake pipe: it drops below the pipe first."
+    },
+    {
+      "role": "generator:adjuster",
+      "move": {
+        "outboard": 60
+      },
+      "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
+    }
+  ]
+}

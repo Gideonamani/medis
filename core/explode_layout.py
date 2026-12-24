@@ -14,10 +14,12 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.explode_plan import Move, Plan
 from core.part_roles import ROLES, PartRole
 
 Vec = tuple[float, float, float]
@@ -62,6 +64,7 @@ def _depth(a: Box, b: Box) -> float:
 class Rank:
     roles: tuple[str, ...]
     gap: float
+    lead: dict[str, dict[str, float]] = field(default_factory=dict, hash=False)  # role or role:unit -> direction -> mm
 
 
 @dataclass(frozen=True)
@@ -90,9 +93,12 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
     for doc in docs:
         if doc.get("schema") != TEMPLATE_SCHEMA:
             raise ValueError(f"{doc.get('id')}: not a {TEMPLATE_SCHEMA} template")
-    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"])) for d in docs for r in d["lanes"].get(lane, ()))
+    lanes = {lane: tuple(Rank(tuple(r["roles"]), float(r["gap_mm"]), r.get("lead_mm", {})) for d in docs for r in d["lanes"].get(lane, ()))
              for lane in LANES}
-    stages = tuple(Stage(s["id"], s["label"], tuple(s["roles"])) for d in reversed(docs) for s in d["stages"])
+    # an installation may take a role of the engine off earlier, in one of its own stages
+    early = {r for d in docs[1:] for s in d["stages"] for r in s["roles"]}
+    stages = tuple(Stage(s["id"], s["label"], tuple(r for r in s["roles"] if d is not docs[0] or r not in early))
+                   for d in reversed(docs) for s in d["stages"])
     t = Template(frozenset(r for d in docs for r in d.get("anchor", ())),
                  frozenset(r for d in docs for r in d.get("hidden", ())), lanes, stages)
     in_lanes = [r for ranks in lanes.values() for rank in ranks for r in rank.roles]
@@ -101,6 +107,9 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
     extra = {k for d in docs for k in d["lanes"]} - set(LANES)
     if unknown or extra:
         raise ValueError(f"template names unknown roles {sorted(unknown)} or lanes {sorted(extra)}")
+    for rank in (rank for ranks in lanes.values() for rank in ranks):
+        if {k.split(":")[0] for k in rank.lead} - set(rank.roles) or {k for v in rank.lead.values() for k in v} - set(LANES):
+            raise ValueError(f"lead_mm of {rank.roles} names another role or an unknown direction")
     if len(set(in_lanes)) != len(in_lanes) or sorted(in_lanes) != sorted(in_stages):
         raise ValueError("every moving role needs exactly one lane and one stage; check "
                          f"{sorted(set(in_lanes) ^ set(in_stages)) or 'duplicates'}")
@@ -111,31 +120,55 @@ def load_template(engine: str = "opposed_engine", installation: str | None = Non
 
 @dataclass(frozen=True)
 class Exceptions:
-    """What one model does differently, each with its reason. `keep_together`: roles that leave as one group."""
+    """What one model does differently, each with its reason.
+
+    `keep_together`: roles (or role:unit) that leave as one group. `leaves_before`: a role:unit that has to go before
+    a role of an earlier stage, which it would trap. `accepted`: contacts of rigid parts on the way out that no simple
+    path avoids, as (name pattern, name pattern, largest overlap in mm3, reason); the path check still measures them.
+    `lead`: a role (or role:unit) that steps aside another way than the template says.
+    """
 
     keep_together: tuple[tuple[str, tuple[str, ...], str], ...] = ()
+    accepted: tuple[tuple[str, str, float, str], ...] = ()
+    lead: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
+    leaves_before: Mapping[str, str] = field(default_factory=dict)
+
+    def accepts(self, a: str, b: str, mm3: float) -> bool:
+        return any(mm3 <= cap and ((re.match(x, a) and re.match(y, b)) or (re.match(x, b) and re.match(y, a)))
+                   for x, y, cap, _ in self.accepted)
 
     @classmethod
     def load(cls, path: Path | None) -> "Exceptions":
         if path is None:
             return cls()
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together"}:
+        if doc.get("schema") != EXCEPTIONS_SCHEMA or set(doc) - {"schema", "keep_together", "accepted", "lead_mm", "leaves_before"}:
             raise ValueError(f"{path}: not a {EXCEPTIONS_SCHEMA} file")
         rows = []
         for e in doc.get("keep_together", ()):
             if not str(e.get("reason", "")).strip():
                 raise ValueError(f"{path}: an exception needs a reason")
-            unknown = {e["as"], *e["roles"]} - set(ROLES)
+            unknown = {r.split(":")[0] for r in (e["as"], *e["roles"])} - set(ROLES)
             if unknown:
                 raise ValueError(f"{path}: unknown roles {sorted(unknown)}")
             rows.append((e["as"], tuple(e["roles"]), e["reason"]))
-        return cls(tuple(rows))
+        accepted = [(e["a"], e["b"], float(e["max_mm3"]), str(e.get("reason", "")).strip()) for e in doc.get("accepted", ())]
+        if not all(e[3] for e in accepted):
+            raise ValueError(f"{path}: an accepted contact needs a reason")
+        lead = {e["role"]: e["move"] for e in doc.get("lead_mm", ()) if str(e.get("reason", "")).strip()}
+        if len(lead) != len(doc.get("lead_mm", ())) or {k.split(":")[0] for k in lead} - set(ROLES) or {
+                d for v in lead.values() for d in v} - set(LANES):
+            raise ValueError(f"{path}: a lead_mm needs a known role, known directions and a reason")
+        before = {e["unit"]: e["before"] for e in doc.get("leaves_before", ()) if str(e.get("reason", "")).strip()}
+        if len(before) != len(doc.get("leaves_before", ())) or {
+                r.split(":")[0] for r in (*before, *before.values())} - set(ROLES) or any(":" not in u for u in before):
+            raise ValueError(f"{path}: a leaves_before needs a role:unit, a known role and a reason")
+        return cls(tuple(rows), tuple(accepted), lead, before)
 
     def apply(self, role: PartRole) -> PartRole:
         for target, roles, _ in self.keep_together:
-            if role.role in roles:
-                return PartRole(target)
+            if role.role in roles or str(role) in roles:
+                return PartRole(*target.split(":"))
         return role
 
 
@@ -186,20 +219,21 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
             # The whole rank moves by one distance (both banks alike), so a rank keeps its alignment. It always goes
             # at least a gap further than the rank inside it, so nothing stays behind or is caught up.
             dist = max(travel + rank.gap, max(edge + rank.gap - _span(rest[g], DIRECTIONS[s])[0] for g, s in groups))
-            stood: list[Box] = []
+            stood: list[tuple[str, Box]] = []
             for g, s in sorted(groups, key=lambda x: (rank.roles.index(x[0].role), x[0])):
                 d, box = dist, shifted(rest[g], tuple(c * dist for c in DIRECTIONS[s]))
-                # neighbours that run into each other are staggered along the lane, in the order the template lists them
-                while blockers := [b for b in stood if _depth(b, box) > OVERLAP_MM]:
+                # neighbours that run into each other are staggered along the lane, in the order the template lists them;
+                # units of one role keep the spacing they have when assembled
+                while blockers := [b for role, b in stood if role != g.role and _depth(b, box) > OVERLAP_MM]:
                     d = max(_span(b, DIRECTIONS[s])[1] for b in blockers) + rank.gap - _span(rest[g], DIRECTIONS[s])[0]
                     box = shifted(rest[g], tuple(c * d for c in DIRECTIONS[s]))
-                stood.append(box)
+                stood.append((g.role, box))
                 out.offsets[g] = tuple(c * d for c in DIRECTIONS[s])
                 out.lane[g] = s
             edge = max(_span(out.final(g), DIRECTIONS[s])[1] for g, s in groups)
             travel = max(sum(map(abs, out.offsets[g])) for g, _ in groups)
 
-    present = [(s, sorted(g for g in members if g.role in s.roles)) for s in template.stages]
+    present = [(s, sorted(g for g in members if exceptions.leaves_before.get(str(g), g.role) in s.roles)) for s in template.stages]
     present = [(s, gs) for s, gs in present if gs]
     weight = [1.0 + 0.25 * math.sqrt(len(gs)) for _, gs in present]
     t = 0.0
@@ -209,6 +243,69 @@ def solve(parts: Mapping[str, tuple[PartRole, Box]], template: Template, excepti
                            "groups": [str(g) for g in gs]})
         t = end
     return out
+
+
+# ---------------------------------------------------------------------------------------------------- clip
+STAGE_SECONDS = 2.0   # mean length of a stage in the baked clip
+STEP_OVERLAP = 0.5    # each step of a stage starts when the one before it is this far along
+LEAD_SHARE = 0.3      # of a step, for stepping aside first; and again for coming back into line
+HOLD = 0.04           # share of the clip that rests on the finished layout
+
+
+def _lead(rest: Box, lead: Mapping[str, float]) -> Vec:
+    """A `lead_mm` entry as a vector; a group that lies across the centre line has no side to step to."""
+    side = None if rest[1] < 0 < rest[4] else "left" if rest[1] >= 0 else "right"
+    steps = [(DIRECTIONS[side if d == "outboard" else d], mm) for d, mm in lead.items() if d != "outboard" or side]
+    return tuple(float(sum(mm * d[k] for d, mm in steps)) for k in range(3))
+
+
+def clip_plan(layout: Layout, template: Template, exceptions: Exceptions = Exceptions()) -> Plan:
+    """The layout as a clip: stages in template order and, inside a stage, roles in the order the stage lists them.
+
+    Roles that are listed next to each other and share a rank leave together, and so do both banks. A role with a
+    `lead_mm` first steps aside by that much (off a stud, out of a bore), then takes its lane, and is back in line at
+    the end: the finished layout does not depend on it.
+    """
+    lead_of = {r: v for ranks in template.lanes.values() for rank in ranks for r, v in rank.lead.items()} | dict(exceptions.lead)
+    rank_of = {r: (lane, k) for lane, ranks in template.lanes.items() for k, rank in enumerate(ranks) for r in rank.roles}
+    duration = round(STAGE_SECONDS * len(layout.stages) / (1 - HOLD), 1)
+    plan = Plan(duration=duration)
+    by_name = {str(g): g for g in layout.members}
+    listed = {s.id: s.roles for s in template.stages}
+    for k, stage in enumerate(layout.stages, 1):
+        t0, t1 = (stage[e] * duration * (1 - HOLD) for e in ("start", "end"))
+        plan.stages.append({"id": stage["id"], "label": stage["label"],
+                            "start": round(t0 / duration, 4), "end": round(t1 / duration, 4)})
+        steps: list[list[PartRole]] = []
+        last = None
+        for role in listed[stage["id"]]:
+            if early := [by_name[n] for n in stage["groups"] if exceptions.leaves_before.get(n) == role]:
+                steps.append(early)
+                last = None
+            groups = [by_name[n] for n in stage["groups"] if by_name[n].role == role and n not in exceptions.leaves_before]
+            if not groups:
+                continue
+            if rank_of[role] == last:
+                steps[-1] += groups
+            else:
+                steps.append(groups)
+            last = rank_of[role]
+        length = (t1 - t0) / (1 + (len(steps) - 1) * STEP_OVERLAP)
+        for n, groups in enumerate(steps):
+            a = t0 + n * STEP_OVERLAP * length
+            for g in groups:
+                moves = [Move(layout.offsets[g], a, a + length)]
+                lead = _lead(layout.rest[g], lead_of.get(f"{g.role}:{g.unit}", lead_of.get(g.role, {})))
+                if any(lead):
+                    b = a + LEAD_SHARE * length
+                    moves = [Move(lead, a, b), Move(layout.offsets[g], b, a + length),
+                             Move(tuple(-c for c in lead), a + (1 - LEAD_SHARE) * length, a + length)]
+                for part in layout.members[g]:
+                    plan.moves[part] = list(moves)
+                    plan.layer[part] = k
+    for part in [p for g, names in layout.members.items() if g.role in layout.anchor for p in names] + layout.hidden:
+        plan.moves[part], plan.layer[part] = [], 0
+    return plan
 
 
 # ---------------------------------------------------------------------------------------------------- checks
@@ -226,7 +323,8 @@ def overlapping_groups(boxes: Mapping[PartRole, Box], tol: float = OVERLAP_MM) -
 def problems(layout: Layout) -> list[str]:
     """What keeps a layout from being accepted; an empty list is a pass."""
     out = [f"groups overlap at the end: {a} and {b} ({d} mm)"
-           for a, b, d in overlapping_groups({g: layout.final(g) for g in layout.members})]
+           for a, b, d in overlapping_groups({g: layout.final(g) for g in layout.members})
+           if a.role != b.role or layout.offsets[a] != layout.offsets[b]]
     out += [f"group never moves: {g}" for g in sorted(layout.members)
             if g.role not in layout.anchor and not any(layout.offsets[g])]
     spans = [s["end"] - s["start"] for s in layout.stages]

@@ -51,6 +51,7 @@ ROLES: dict[str, str] = {
     "baffles": "Cooling baffles and the oil cooler they carry",
     "exhaust": "Exhaust stacks, muffler and tailpipe",
     "airbox": "Induction airbox, filter and its ducts",
+    "mount_bolts": "Engine mount bolts with their sleeves, when each has its own angle",
     "engine_mount": "Engine mount and its isolators",
     "battery": "Battery, tray, contactors and cables",
     "service_lines": "Hoses, cables and ducts between the engine and the airframe",

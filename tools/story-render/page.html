@@ -54,25 +54,6 @@ try {
   const gltf = await loader.loadAsync("/model.glb");
   scene.add(gltf.scene);
 
-  // One material per mesh, so each part can fade on its own.
-  const parts = [];
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh) return;
-    o.material = o.material.clone();
-    o.material.side = THREE.DoubleSide;
-    const layer = (o.userData && o.userData.layer) || (o.parent && o.parent.userData && o.parent.userData.layer) || "";
-    const node = o.userData && o.userData.layer ? o : o.parent;
-    const id = (node.userData && node.userData.cad_part_id) || node.name;
-    const info = story.parts[id];
-    let travel = 0;
-    if (info) {
-      const v = [0, 0, 0];
-      for (const m of info.moves) for (let k = 0; k < 3; k++) v[k] += m[k];
-      travel = Math.hypot(v[0], v[1], v[2]);
-    }
-    parts.push({ mesh: o, node, layer, travel, rest: node.position.clone() });
-  });
-
   const mixer = new THREE.AnimationMixer(gltf.scene);
   const actions = {};
   for (const clip of gltf.animations) {
@@ -86,54 +67,48 @@ try {
   // Engine frame (+X forward, +Y left, +Z up, metres) to glTF (+Y up).
   const e2g = (x, y, z) => new THREE.Vector3(x, z, -y);
 
-  // Camera keys over the teardown time s (0..T): azimuth from +X towards +Y, elevation, distance, target.
-  const T = story.exploded_duration_s;
-  const KEYS = [
-    [0, 32, 14, 3.9, [-0.22, 0, -0.05]],
-    [5, 40, 18, 3.9, [-0.25, 0, -0.05]],
-    [10, 62, 26, 3.6, [-0.28, 0, 0.0]],
-    [16, 95, 30, 3.0, [-0.30, 0, 0.0]],
-    [22, 70, 24, 2.7, [-0.30, 0, 0.0]],
-    [29, 45, 22, 2.4, [-0.28, 0, 0.0]],
-    [33, 35, 14, 2.6, [-0.10, 0, 0.0]],
-    [37, 30, 12, 2.9, [0.15, 0, 0.0]],
-    [47, 60, 12, 3.1, [0.35, 0, 0.0]],
-    [48, 62, 12, 3.1, [0.35, 0, 0.0]],
-  ];
-  const ease = (u) => u * u * (3 - 2 * u);
-  function camAt(s, mirror) {
-    s = Math.min(Math.max(s, 0), T);
-    let i = 0;
-    while (i < KEYS.length - 2 && s > KEYS[i + 1][0]) i++;
-    const [a, b] = [KEYS[i], KEYS[i + 1]];
-    const u = ease((s - a[0]) / Math.max(1e-6, b[0] - a[0]));
-    const lerp = (x, y) => x + (y - x) * u;
-    const az = THREE.MathUtils.degToRad(lerp(a[1], b[1]) * (mirror ? -1 : 1));
-    const el = THREE.MathUtils.degToRad(lerp(a[2], b[2]));
-    const d = lerp(a[3], b[3]);
-    const tg = [0, 1, 2].map((k) => lerp(a[4][k], b[4][k]));
-    const pos = [tg[0] + d * Math.cos(el) * Math.cos(az), tg[1] + d * Math.cos(el) * Math.sin(az), tg[2] + d * Math.sin(el)];
-    camera.position.copy(e2g(...pos));
-    camera.up.set(0, 1, 0);
-    camera.lookAt(e2g(...tg));
-  }
+  // Flow markers belong to one clip each, as in the viewers: they show only while that clip plays.
+  const helpers = [];
+  gltf.scene.traverse((o) => { if (typeof o.userData?.motion_helper === "string") helpers.push(o); });
+  const showHelpers = (clip) => { for (const o of helpers) o.visible = o.userData.motion_helper === clip; };
 
-  const smooth = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
-  function applyFades() {
-    for (const p of parts) {
-      if (p.layer === "crankshaft_propeller") { p.mesh.visible = true; continue; }
-      // Fade over the part's own exit path: starts a sixth of the way out, gone by 60 %.
-      // (Turning parts pass through the rest point, so their travel is measured on the path.)
-      const dist = p.node.position.distanceTo(p.rest);
-      const L = Math.max(p.travel, 0.05);
-      const op = p.travel > 0 ? 1 - smooth(0.16 * L, 0.6 * L, dist) : 1;
-      p.mesh.visible = op > 0.01;
-      const m = p.mesh.material;
-      const transparent = op < 0.999;
-      if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true; }
-      m.opacity = op;
-      m.depthWrite = !transparent;
+  // The camera follows the measured size of the powerplant as it comes apart, a little ahead of the parts.
+  const T = story.exploded_duration_s;
+  const context = new Set(story.hidden || []);
+  function boxAt(t) {
+    actions.exploded.reset().play();
+    actions.exploded.time = Math.min(t, T - 1e-4);
+    mixer.update(0);
+    gltf.scene.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    for (const o of gltf.scene.children[0]?.isMesh || gltf.scene.children.length > 1 ? gltf.scene.children : gltf.scene.children[0].children) {
+      const id = (o.userData && o.userData.cad_part_id) || o.name;
+      if (!o.userData?.motion_helper && !context.has(id)) box.expandByObject(o);
     }
+    actions.exploded.stop();
+    return box;
+  }
+  const SAMPLES = 40;
+  const boxes = Array.from({ length: SAMPLES + 1 }, (_, k) => boxAt((k / SAMPLES) * T));
+  function camAt(s) {
+    const x = Math.min(Math.max(s / T, 0), 1) * SAMPLES, k = Math.min(Math.floor(x), SAMPLES - 1);
+    const mix = (n) => {
+      const a = boxes[Math.min(n, SAMPLES)], b = boxes[Math.min(n + 1, SAMPLES)];
+      return new THREE.Box3(a.min.clone().lerp(b.min, x - k), a.max.clone().lerp(b.max, x - k));
+    };
+    const box = mix(k).union(mix(k + 1));
+    const az = THREE.MathUtils.degToRad(40 + 15 * (s / T)), el = THREE.MathUtils.degToRad(20);
+    const back = e2g(Math.cos(el) * Math.cos(az), -Math.cos(el) * Math.sin(az), Math.sin(el));
+    const right = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(right);
+    // Nearest distance at which every corner of the box is inside the picture, clear of the captions.
+    const target = box.getCenter(new THREE.Vector3()), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let d = 0;
+    for (let n = 0; n < 8; n++) {
+      const c = new THREE.Vector3(n & 1 ? box.max.x : box.min.x, n & 2 ? box.max.y : box.min.y, n & 4 ? box.max.z : box.min.z).sub(target);
+      d = Math.max(d, c.dot(back) + Math.max(Math.abs(c.dot(up)) / (tan * 0.98), Math.abs(c.dot(right)) / (tan * camera.aspect * 0.98)));
+    }
+    camera.position.copy(target).addScaledVector(back, d);
+    camera.lookAt(target);
   }
 
   const overlay = document.createElement("canvas");
@@ -146,21 +121,6 @@ try {
     for (const st of story.stages) if (s >= st.t0 && s <= st.t1) return st.label;
     return "";
   }
-  const STAGE_REVERSE = {
-    "Engine running, cowling closed": "Cowling closed, engine running",
-    "Cowling opens and moves away": "Cowling goes back on",
-    "Baffles and oil cooler move away": "Baffles and oil cooler go back",
-    "Intake and exhaust move away": "Intake and exhaust go back",
-    "Ignition harness, plugs and tubing move away": "Ignition harness, plugs and tubing go back",
-    "Accessories move away": "Accessories go back",
-    "Engine runs down and stops": "Engine starts",
-    "Cylinders, pistons and rods come off": "Pistons, rods and cylinders go back on",
-    "Crankcase parts": "Crankcase closes around the crankshaft",
-    "Crankshaft and propeller turn on their own": "Crankshaft and propeller turn on their own",
-    "Propeller comes off the crankshaft": "Propeller goes back on the crankshaft",
-    "Crankshaft alone": "Crankshaft alone",
-  };
-
   function caption(clip, t) {
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(renderer.domElement, 0, 0);
@@ -168,13 +128,13 @@ try {
     ctx.font = `600 ${Math.round(H * 0.026)}px "DejaVu Sans", sans-serif`;
     ctx.fillStyle = "rgba(255,255,255,0.92)";
     ctx.textBaseline = "top";
-    ctx.fillText("Cessna 172P · Lycoming O-320-D2J · firewall forward", pad, pad);
+    ctx.fillText(story.title, pad, pad);
     ctx.font = `400 ${Math.round(H * 0.02)}px "DejaVu Sans", sans-serif`;
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     const mode = clip === "reassembly" ? "Putting it back together" : clip === "exploded" ? "Taking it apart, layer by layer" : "Operating";
     ctx.fillText(mode, pad, pad + Math.round(H * 0.036));
     let label = stageAt(clip, t);
-    if (clip === "reassembly") label = STAGE_REVERSE[label] || label;
+    if (clip === "reassembly" && label) label = `Reinstall: ${label.toLowerCase()}`;
     if (label) {
       ctx.font = `600 ${Math.round(H * 0.03)}px "DejaVu Sans", sans-serif`;
       const w = ctx.measureText(label).width + pad * 1.4;
@@ -189,26 +149,29 @@ try {
 
   window.plan = (clips) => {
     const durations = {};
-    for (const c of clips) {
+    for (let c of clips) {
+      const id = c;
+      if (c === "reassembly") c = "exploded"; // played backwards
       if (!actions[c]) throw new Error(`no clip ${c}`);
-      durations[c] = actions[c].getClip().duration;
+      durations[id] = actions[c].getClip().duration;
     }
-    return { meshes: parts.length, durations };
+    return { meshes: gltf.scene.children.length, durations };
   };
 
   let current = null;
   window.renderAt = (clip, t, mime = "image/jpeg") => {
-    if (current !== clip) {
+    const name = clip === "reassembly" ? "exploded" : clip;
+    if (current !== name) {
       for (const a of Object.values(actions)) a.stop();
-      actions[clip].reset().play();
-      current = clip;
+      actions[name].reset().play();
+      showHelpers(name);
+      current = name;
     }
-    const dur = actions[clip].getClip().duration;
-    actions[clip].time = Math.min(t, dur - 1e-4);
+    const dur = actions[name].getClip().duration;
+    const at = clip === "reassembly" ? dur - t : t;
+    actions[name].time = Math.min(Math.max(at, 0), dur - 1e-4);
     mixer.update(0);
-    applyFades();
-    if (clip === "operating-cycle") camAt(0, false);
-    else camAt(clip === "reassembly" ? T - t : t, clip === "reassembly");
+    camAt(clip === "operating-cycle" ? 0 : at);
     renderer.render(scene, camera);
     caption(clip, t);
     return overlay.toDataURL(mime, 0.92);
