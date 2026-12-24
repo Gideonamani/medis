@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
-import type { IpcFigureItem, IpcFigureV1, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
+import type { IpcFigureItem, IpcFigureV1, IpcPrintCamera, IpcQueryState, IpcViewStyle } from '../types/ipc.ts';
 import type { EngineeringHierarchy } from '../types/viewer.ts';
 import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
@@ -8,6 +8,7 @@ import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
+import { fitPrintCamera } from '../ipc/print-framing.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { escapeHtml } from './html.ts';
@@ -79,10 +80,11 @@ export class IpcViewerShell {
   private showLeaders = true;
   /** Phones number only the selected part unless the reader asks for every one. */
   private numberEveryPart = false;
-  private contextPreference = false;
+  /** The reader's own choice, kept from figure to figure; until then each figure's default holds. */
+  private contextPreference: boolean | undefined;
 
   private get showContext(): boolean {
-    return this.figure.visibleParts.length === 0 || this.contextPreference;
+    return this.figure.visibleParts.length === 0 || (this.contextPreference ?? this.figure.defaultContext ?? false);
   }
 
   private fidelityLabel(item: IpcFigureItem): string {
@@ -131,6 +133,10 @@ export class IpcViewerShell {
   private leaderSvgPool = new Map<string, LeaderSvgEntry>();
   private smoothedLabelPos = new Map<string, { x: number; y: number }>();
 
+  /** Where the print view was last put, to frame it again when the stage changes size and the reader has not moved. */
+  private printPose: Pick<IpcPrintCamera, 'pos' | 'target'> | null = null;
+  private stageObserver: ResizeObserver | null = null;
+
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   /** The selected part's sheet on phones, while it is open. */
   private partSheet: Sheet | null = null;
@@ -164,7 +170,7 @@ export class IpcViewerShell {
     this.viewStyle = params.initialQuery.style ?? 'shaded';
     this.showCallouts = params.initialQuery.callouts ?? true;
     this.showLeaders = params.initialQuery.leaders ?? true;
-    this.contextPreference = params.initialQuery.context ?? false;
+    this.contextPreference = params.initialQuery.context;
   }
 
   get currentEngineId(): string {
@@ -184,6 +190,11 @@ export class IpcViewerShell {
       container: canvasHost,
       onRender: () => this.updateCalloutPositions(),
     });
+    // Made after the scene's own observer, so the view already has its new shape when this runs.
+    this.stageObserver = new ResizeObserver(() => {
+      if (this.atPrintPose()) this.resetToPrintView(false);
+    });
+    this.stageObserver.observe(canvasHost);
 
     this.disposeGestures = attachCanvasGestures(this.sceneManager.canvas, {
       onSingleTap: (pt) => this.handleCanvasPick(pt.clientX, pt.clientY),
@@ -287,6 +298,8 @@ export class IpcViewerShell {
     }
     this.partSheet?.close();
     this.loader.abortPending();
+    this.stageObserver?.disconnect();
+    this.stageObserver = null;
     this.disposeGestures?.();
     this.visualManager.dispose();
     this.sceneManager?.dispose();
@@ -565,17 +578,58 @@ export class IpcViewerShell {
 
   private resetToPrintView(animate: boolean): void {
     if (!this.sceneManager) return;
-    this.sceneManager.setPrintCamera(
-      {
-        pos: this.figure.printCamera.pos,
-        target: this.figure.printCamera.target,
-        up: this.figure.printCamera.up,
-        zoom: this.figure.printCamera.zoom,
-        projection: this.figure.printCamera.projection ?? 'orthographic',
-      },
-      animate
-    );
+    const camera = this.fittedPrintCamera();
+    this.printPose = { pos: camera.pos, target: camera.target };
+    this.sceneManager.setPrintCamera({ ...camera, projection: camera.projection ?? 'orthographic' }, animate);
     this.syncToolbarState();
+  }
+
+  private atPrintPose(): boolean {
+    if (!this.printPose || !this.sceneManager || !this.modelRoot) return false;
+    const { pos, target } = this.sceneManager.getCameraState();
+    const reach = Math.hypot(...this.printPose.pos.map((v, i) => v - this.printPose!.target[i]));
+    const near = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < reach * 1e-3);
+    return near(pos, this.printPose.pos) && near(target, this.printPose.target);
+  }
+
+  /** The figure's print camera, backed off or moved where this screen would cut parts off (`fitPrintCamera`). */
+  private fittedPrintCamera(): IpcPrintCamera {
+    const camera = this.figure.printCamera;
+    const canvasHost = this.host.querySelector<HTMLElement>('[data-ipc-canvas-host]');
+    // Hidden behind the parts table on a phone: the resize observer frames it when it is shown.
+    if (!canvasHost || !this.hierarchy || !this.sceneManager || canvasHost.clientWidth < 2) return camera;
+
+    const { visibleParts, contextParts, defaultContext } = this.figure;
+    const ids = visibleParts.length && !defaultContext ? visibleParts : [...visibleParts, ...contextParts];
+    const points: number[] = [];
+    const p = new THREE.Vector3();
+    this.modelRoot?.updateMatrixWorld(true);
+    for (const id of ids) {
+      for (const mesh of this.hierarchy.parts.get(this.resolveRuntimeId(id))?.meshes ?? []) {
+        const position = mesh.geometry.getAttribute('position');
+        // A sample is enough for the outline of a dense part.
+        const step = Math.max(1, Math.floor(position.count / 1500));
+        for (let i = 0; i < position.count; i += step) {
+          p.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+          points.push(p.x, p.y, p.z);
+        }
+      }
+    }
+
+    const stage = canvasHost.getBoundingClientRect();
+    const toolbar = this.host.querySelector('.ipc-stage-toolbar')?.getBoundingClientRect();
+    const margin = Math.min(stage.width, stage.height) * 0.04;
+    const controls = this.host.querySelector('.ipc-bottom')?.getBoundingClientRect();
+    const covered = {
+      top: toolbar?.height ? toolbar.bottom - stage.top : 0,
+      bottom: controls?.height ? stage.bottom - controls.top : 0,
+    };
+    return fitPrintCamera(camera, points, {
+      width: stage.width,
+      height: stage.height,
+      fovDeg: this.sceneManager.fovDeg,
+      insets: { top: covered.top + margin, right: margin, bottom: covered.bottom + margin, left: margin },
+    });
   }
 
   private handleCanvasPick(clientX: number, clientY: number): void {
@@ -1662,7 +1716,7 @@ export class IpcViewerShell {
   }
 
   private toggleContext(): void {
-    this.contextPreference = !this.contextPreference;
+    this.contextPreference = !this.showContext;
     this.applyVisibilityAndVisuals();
     this.syncToolbarState();
   }

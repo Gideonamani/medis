@@ -622,6 +622,11 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** Vertical field of view, which also sizes the orthographic view at the same distance. */
+  get fovDeg(): number {
+    return this.perspCamera.fov;
+  }
+
   getCameraState(): { pos: [number, number, number]; target: [number, number, number]; projection: ProjectionMode; up: [number, number, number]; zoom?: number; aspect: number } {
     const p = this.activeCamera.position;
     const t = this.controls.target;

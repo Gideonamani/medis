@@ -141,6 +141,11 @@
       "default": 0.85,
       "description": "Initial Assembled (0) -> Figure-Exploded (1) slider value on page load."
     },
+    "defaultContext": {
+      "type": "boolean",
+      "default": false,
+      "description": "Start with the surrounding contextParts shown, for a figure whose own parts mean little alone."
+    },
     "visibleParts": {
       "type": "array",
       "minItems": 0,
