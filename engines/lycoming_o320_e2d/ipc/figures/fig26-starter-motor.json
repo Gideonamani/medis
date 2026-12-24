@@ -1,0 +1,259 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig26-starter-motor",
+  "ataSection": "80-10",
+  "viewType": "individual",
+  "title": "Figure 26 — Starter Motor and Attaching Parts",
+  "subtitle": "ATA 80-10 (pp. 50–51) · 4/5 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 26 (Starter Motor and Attaching Parts, pp. 50–51), O-320-E2D column. The starter motor with its washers, nuts and bolt. The washers of item 2 go with Kelly starters and are not fitted to the starter shown.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 80-10 Fig. 26 (pp. 50–51).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "80-10 Cranking",
+    "figure": "Figure 26",
+    "pages": "pp. 50–51",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "80-10",
+        "figure": "Figure 26",
+        "title": "Starter Motor and Attaching Parts",
+        "diagramPage": 50,
+        "partsListPage": 51
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      -0.05,
+      -0.52
+    ],
+    "target": [
+      -0.11,
+      -0.16,
+      -0.07
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.95,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.85,
+  "visibleParts": [
+    "MZ_6222_drive_casting_and_mount",
+    "MZ_6222_drive_shaft",
+    "MZ_6222_drive_bearing",
+    "MZ_6222_sliding_pinion_study",
+    "MZ_6222_motor_can",
+    "MZ_6222_brush_cap",
+    "MZ_6222_terminal_insulator",
+    "MZ_6222_terminal_post",
+    "MZ_6222_terminal_nut",
+    "Hw_starter-lock__STD-475_lockwasher_1",
+    "Hw_starter-lock__STD-475_lockwasher_2",
+    "Hw_starter-lock__STD-475_lockwasher_3",
+    "Hw_starter-lock__STD-475_lockwasher_4",
+    "Hw_starter-bolt__LW-31-0.94_bolt_1",
+    "Hw_starter-nut__STD-1410_nut_1",
+    "Hw_starter-nut__STD-1410_nut_2",
+    "Hw_starter-nut__STD-1410_nut_3"
+  ],
+  "contextParts": [
+    "StarterRing__74414_support_Type2_prop_flange",
+    "StarterRing__72566_149_tooth_visual_ring",
+    "Crankcase_Left_Half_72081"
+  ],
+  "explodeOffsets": {
+    "MZ_6222_drive_casting_and_mount": [
+      0.02,
+      0,
+      0
+    ],
+    "MZ_6222_drive_shaft": [
+      0.085,
+      0,
+      0
+    ],
+    "MZ_6222_drive_bearing": [
+      0.055,
+      0,
+      0
+    ],
+    "MZ_6222_sliding_pinion_study": [
+      0.115,
+      0,
+      0
+    ],
+    "MZ_6222_motor_can": [
+      -0.035,
+      0,
+      0
+    ],
+    "MZ_6222_brush_cap": [
+      -0.085,
+      0,
+      0
+    ],
+    "MZ_6222_terminal_insulator": [
+      -0.085,
+      -0.025,
+      -0.025
+    ],
+    "MZ_6222_terminal_post": [
+      -0.085,
+      -0.04,
+      -0.04
+    ],
+    "MZ_6222_terminal_nut": [
+      -0.085,
+      -0.055,
+      -0.055
+    ],
+    "Hw_starter-lock__STD-475_lockwasher_1": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter-lock__STD-475_lockwasher_2": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter-lock__STD-475_lockwasher_3": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter-lock__STD-475_lockwasher_4": [
+      0.0,
+      -0.07,
+      0.0
+    ],
+    "Hw_starter-bolt__LW-31-0.94_bolt_1": [
+      0.0,
+      -0.11,
+      0.0
+    ],
+    "Hw_starter-nut__STD-1410_nut_1": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_starter-nut__STD-1410_nut_2": [
+      0.0,
+      -0.085,
+      0.0
+    ],
+    "Hw_starter-nut__STD-1410_nut_3": [
+      0.0,
+      -0.085,
+      0.0
+    ]
+  },
+  "items": [
+    {
+      "id": "fig26-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 26-1",
+      "partNumber": "31B23592",
+      "nomenclature": "STARTER, 12/24V., Sky-Tec 149NL",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "fidelity": "variant",
+      "modeledOccurrences": 1,
+      "calloutAnchorNodeId": "MZ_6222_motor_can",
+      "explodeSeparated": true,
+      "glbNodeIds": [
+        "MZ_6222_drive_casting_and_mount",
+        "MZ_6222_drive_shaft",
+        "MZ_6222_drive_bearing",
+        "MZ_6222_sliding_pinion_study",
+        "MZ_6222_motor_can",
+        "MZ_6222_brush_cap",
+        "MZ_6222_terminal_insulator",
+        "MZ_6222_terminal_post",
+        "MZ_6222_terminal_nut"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "The starter shown is an Electrosystems MZ-6222. Alternatives: 31A26041 and 31B26040 (Kelly), 31A22100, 31A22110 and 31A22104 (Sky-Tec)."
+    },
+    {
+      "id": "fig26-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 26-2",
+      "partNumber": "STD-35",
+      "nomenclature": "WASHER, 5/16 plain",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Used with Kelly starters only."
+    },
+    {
+      "id": "fig26-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 26-3",
+      "partNumber": "STD-475",
+      "nomenclature": "WASHER, 5/16 lock, internal teeth",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_starter-lock__STD-475_lockwasher_1",
+        "Hw_starter-lock__STD-475_lockwasher_2",
+        "Hw_starter-lock__STD-475_lockwasher_3",
+        "Hw_starter-lock__STD-475_lockwasher_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig26-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 26-4",
+      "partNumber": "LW-31-0.94",
+      "nomenclature": "BOLT, 5/16-18 x 15/16 long, hex. head",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_starter-bolt__LW-31-0.94_bolt_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. LW-31-1.16 is used with Kelly starters."
+    },
+    {
+      "id": "fig26-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 26-5",
+      "partNumber": "STD-1410",
+      "nomenclature": "NUT, 5/16-18 plain",
+      "indent": 0,
+      "qtyPerAssy": 3,
+      "glbNodeIds": [
+        "Hw_starter-nut__STD-1410_nut_1",
+        "Hw_starter-nut__STD-1410_nut_2",
+        "Hw_starter-nut__STD-1410_nut_3"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    }
+  ]
+}

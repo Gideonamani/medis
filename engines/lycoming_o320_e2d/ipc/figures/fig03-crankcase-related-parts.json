@@ -1,0 +1,389 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig03-crankcase-related-parts",
+  "ataSection": "72-20",
+  "viewType": "individual",
+  "title": "Figure 3 — Crankcase Related Parts",
+  "subtitle": "ATA 72-20 (pp. 4–5) · 9/10 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 3 (Crankcase Related Parts, pp. 4–5), O-320-E2D column. The oil pressure relief valve, the eight main bearing halves, front oil seal, seal rings and the eight tappet bodies. The roller tappet is an alternate and is not modelled.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-20 Fig. 3 (pp. 4–5).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-20 Power Section",
+    "figure": "Figure 3",
+    "pages": "pp. 4–5",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-20",
+        "figure": "Figure 3",
+        "title": "Crankcase Related Parts",
+        "diagramPage": 4,
+        "partsListPage": 5
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      0.34,
+      0.56
+    ],
+    "target": [
+      -0.3,
+      0.11,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 1.15,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.75,
+  "visibleParts": [
+    "Hw_relief-ball__1028-B_relief_ball_1",
+    "Hw_relief-spring__61084_relief_spring_1",
+    "Hw_relief-gasket__06E19769-1.25_annular_gasket_1",
+    "Hw_relief-valve__77808_relief_valve_body_1",
+    "Hw_case-main_bearing__18D26098_main_bearing_1",
+    "Hw_case-main_bearing__18D26098_main_bearing_2",
+    "Hw_case-main_bearing__18D26098_main_bearing_3",
+    "Hw_case-main_bearing__18D26098_main_bearing_4",
+    "Hw_case-main_bearing__18D26098_main_bearing_5",
+    "Hw_case-main_bearing__18D26098_main_bearing_6",
+    "Hw_case-main_bearing__18D26098_main_bearing_7",
+    "Hw_case-main_bearing__18D26098_main_bearing_8",
+    "Hw_case-front_seal__LW-13792_front_oil_seal_1",
+    "Hw_case-stud_seal__72075_oil_seal_ring_1",
+    "Hw_case-stud_seal__72075_oil_seal_ring_2",
+    "Hw_case-bolt_seal__72091_oil_seal_ring_1",
+    "Hw_case-bolt_seal__72091_oil_seal_ring_2",
+    "Valvetrain__tappet_body_72877",
+    "Valvetrain__tappet_body_72877_2",
+    "Valvetrain__tappet_body_72877_3",
+    "Valvetrain__tappet_body_72877_4",
+    "Valvetrain__tappet_body_72877_5",
+    "Valvetrain__tappet_body_72877_6",
+    "Valvetrain__tappet_body_72877_7",
+    "Valvetrain__tappet_body_72877_8"
+  ],
+  "contextParts": [
+    "Crankcase_Left_Half_72081",
+    "Crankcase_Right_Half_72082",
+    "Valvetrain__camshaft_LW18840"
+  ],
+  "explodeOffsets": {
+    "Hw_relief-ball__1028-B_relief_ball_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_relief-spring__61084_relief_spring_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_relief-gasket__06E19769-1.25_annular_gasket_1": [
+      0.0,
+      0.0,
+      0.035
+    ],
+    "Hw_relief-valve__77808_relief_valve_body_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_1": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_2": [
+      0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_3": [
+      0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_4": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_5": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_6": [
+      0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_7": [
+      0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-main_bearing__18D26098_main_bearing_8": [
+      0.0,
+      -0.08,
+      0.0
+    ],
+    "Hw_case-front_seal__LW-13792_front_oil_seal_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_case-stud_seal__72075_oil_seal_ring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case-stud_seal__72075_oil_seal_ring_2": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case-bolt_seal__72091_oil_seal_ring_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_case-bolt_seal__72091_oil_seal_ring_2": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Valvetrain__tappet_body_72877": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_2": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_3": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_4": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_5": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_6": [
+      0,
+      0.02,
+      0.05
+    ],
+    "Valvetrain__tappet_body_72877_7": [
+      0,
+      0.02,
+      -0.05
+    ],
+    "Valvetrain__tappet_body_72877_8": [
+      0,
+      0.02,
+      -0.05
+    ]
+  },
+  "items": [
+    {
+      "id": "fig03-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 3-1",
+      "partNumber": "1028-B",
+      "nomenclature": "BALL, 11/16 diameter",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_relief-ball__1028-B_relief_ball_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig03-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 3-2",
+      "partNumber": "61084",
+      "nomenclature": "SPRING, Oil pressure relief valve",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_relief-spring__61084_relief_spring_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Selective: 68668, 77467, LW-11713 or LW-18085 set the oil pressure."
+    },
+    {
+      "id": "fig03-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 3-3",
+      "partNumber": "06E19769-1.25",
+      "nomenclature": "GASKET, 1-1/4 I.D., annular",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_relief-gasket__06E19769-1.25_annular_gasket_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig03-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 3-4",
+      "partNumber": "77808",
+      "nomenclature": "VALVE ASSEMBLY, Oil pressure relief",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_relief-valve__77808_relief_valve_body_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig03-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 3-5",
+      "partNumber": "18D26098",
+      "nomenclature": "BEARING, Crankshaft",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Hw_case-main_bearing__18D26098_main_bearing_1",
+        "Hw_case-main_bearing__18D26098_main_bearing_2",
+        "Hw_case-main_bearing__18D26098_main_bearing_3",
+        "Hw_case-main_bearing__18D26098_main_bearing_4",
+        "Hw_case-main_bearing__18D26098_main_bearing_5",
+        "Hw_case-main_bearing__18D26098_main_bearing_6",
+        "Hw_case-main_bearing__18D26098_main_bearing_7",
+        "Hw_case-main_bearing__18D26098_main_bearing_8"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. All eight are the same part on this engine. The front pairs' positions are illustrative."
+    },
+    {
+      "id": "fig03-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 3-6",
+      "partNumber": "LW-13792",
+      "nomenclature": "SEAL, Crankshaft oil",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "glbNodeIds": [
+        "Hw_case-front_seal__LW-13792_front_oil_seal_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig03-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 3-7",
+      "partNumber": "72075",
+      "nomenclature": "SEAL, Oil, 3/32 section x 15/32 I.D.",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_case-stud_seal__72075_oil_seal_ring_1",
+        "Hw_case-stud_seal__72075_oil_seal_ring_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: round the centre through studs in the parting face."
+    },
+    {
+      "id": "fig03-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 3-8",
+      "partNumber": "72091",
+      "nomenclature": "RING, Oil seal, 23/64 I.D. x 7/64 diameter",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_case-bolt_seal__72091_oil_seal_ring_1",
+        "Hw_case-bolt_seal__72091_oil_seal_ring_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: round two belly bolts in the parting face."
+    },
+    {
+      "id": "fig03-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 3-9",
+      "partNumber": "15B26064",
+      "nomenclature": "BODY, Hydraulic tappet",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "fidelity": "verify-pn",
+      "modeledOccurrences": 8,
+      "calloutAnchorNodeId": "Valvetrain__tappet_body_72877",
+      "glbNodeIds": [
+        "Valvetrain__tappet_body_72877",
+        "Valvetrain__tappet_body_72877_2",
+        "Valvetrain__tappet_body_72877_3",
+        "Valvetrain__tappet_body_72877_4",
+        "Valvetrain__tappet_body_72877_5",
+        "Valvetrain__tappet_body_72877_6",
+        "Valvetrain__tappet_body_72877_7",
+        "Valvetrain__tappet_body_72877_8"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented",
+      "notes": "The model node names keep an earlier tappet body number (72877)."
+    },
+    {
+      "id": "fig03-10",
+      "itemNumber": 10,
+      "figureCallout": "Fig. 3-10",
+      "partNumber": "LRT23381",
+      "nomenclature": "BODY ASSEMBLY, Hydraulic tappet (Roller",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [],
+      "modeled": false,
+      "status": "catalog-only",
+      "evidenceTier": "documented",
+      "notes": "Roller tappet engines only."
+    }
+  ]
+}

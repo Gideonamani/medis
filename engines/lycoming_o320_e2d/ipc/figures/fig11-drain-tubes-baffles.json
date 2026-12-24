@@ -1,0 +1,383 @@
+{
+  "schema": "medis.ipc-figure/v1",
+  "v": 1,
+  "engineId": "lycoming-o320-e2d",
+  "figureId": "fig11-drain-tubes-baffles",
+  "ataSection": "72-30",
+  "viewType": "individual",
+  "title": "Figure 11 — Cylinder Head Drain Tubes and Intercylinder Cooling Baffles",
+  "subtitle": "ATA 72-30 (pp. 20–21) · 9/9 Modeled",
+  "summary": "1:1 interactive 3D crosswalk to PC-203-6 Figure 11 (Cylinder Head Drain Tubes and Intercylinder Cooling Baffles, pp. 20–21), O-320-E2D column. The drain tubes and hoses with their nipples and clamps, and the intercylinder baffles with their retainers and hooks.",
+  "disclaimer": "EDUCATIONAL & ENGINEERING REFERENCE ONLY — NOT FOR AIRWORTHINESS OR MAINTENANCE. Original MEDIS 3D visualization cross-referenced to Lycoming PC-203-6 (October 2011), ATA 72-30 Fig. 11 (pp. 20–21).",
+  "sourceLocator": {
+    "publication": "PC-203-6",
+    "revision": "October 2011",
+    "effectivity": "O-320-E2D (E2D column; the catalogue also covers the O-320-E3D)",
+    "section": "72-30 Cylinder Section",
+    "figure": "Figure 11",
+    "pages": "pp. 20–21",
+    "driveArchiveId": "1w2tRXMjlUnC_uZ2_pvn3WmO-IkeBv_Xb",
+    "references": [
+      {
+        "section": "72-30",
+        "figure": "Figure 11",
+        "title": "Cylinder Head Drain Tubes and Intercylinder Cooling Baffles",
+        "diagramPage": 20,
+        "partsListPage": 21
+      }
+    ]
+  },
+  "printCamera": {
+    "projection": "orthographic",
+    "pos": [
+      0.22,
+      -0.35,
+      0.72
+    ],
+    "target": [
+      -0.32,
+      -0.14,
+      0.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "zoom": 0.92,
+    "notes": "The view of the same figure in the O-320-D2J catalogue."
+  },
+  "defaultExplode": 0.75,
+  "visibleParts": [
+    "Hw_drain-nipple__STD-684_cyl1_hose_nipple_1",
+    "Hw_drain-nipple__STD-684_cyl2_hose_nipple_1",
+    "Hw_drain-nipple__STD-684_cyl3_hose_nipple_1",
+    "Hw_drain-nipple__STD-684_cyl4_hose_nipple_1",
+    "STD-2180_drain_hose_cyl_1",
+    "STD-2180_drain_hose_cyl_2",
+    "STD-2180_drain_hose_cyl_3",
+    "STD-2180_drain_hose_cyl_4",
+    "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_1",
+    "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_2",
+    "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_1",
+    "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_2",
+    "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_1",
+    "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_2",
+    "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_1",
+    "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_2",
+    "68759_oil_drain_tube_cyl_1",
+    "68760_oil_drain_tube_cyl_2",
+    "68761_oil_drain_tube_cyl_3",
+    "68761_oil_drain_tube_cyl_4",
+    "Hw_baffle-sheet__72569_intercylinder_baffle_1",
+    "Hw_baffle-sheet__72569_intercylinder_baffle_2",
+    "Hw_baffle-retainer__71611_baffle_retainer_1",
+    "Hw_baffle-retainer__71611_baffle_retainer_2",
+    "Hw_baffle-hook__71610_retainer_hook_1",
+    "Hw_baffle-hook__71610_retainer_hook_2"
+  ],
+  "contextParts": [
+    "LW-10828_Oil_sump_casting",
+    "Cylinder 1 · cast_head_LW-12416",
+    "Cylinder 2 · cast_head_LW-12416",
+    "Cylinder 3 · cast_head_LW-12416",
+    "Cylinder 4 · cast_head_LW-12416"
+  ],
+  "explodeOffsets": {
+    "Hw_drain-nipple__STD-684_cyl1_hose_nipple_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-nipple__STD-684_cyl2_hose_nipple_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-nipple__STD-684_cyl3_hose_nipple_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-nipple__STD-684_cyl4_hose_nipple_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "STD-2180_drain_hose_cyl_1": [
+      0.02,
+      -0.075,
+      0.02
+    ],
+    "STD-2180_drain_hose_cyl_2": [
+      0.02,
+      -0.075,
+      -0.02
+    ],
+    "STD-2180_drain_hose_cyl_3": [
+      -0.02,
+      -0.075,
+      0.02
+    ],
+    "STD-2180_drain_hose_cyl_4": [
+      -0.02,
+      -0.075,
+      -0.02
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_2": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_1": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_2": [
+      0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_2": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_1": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_2": [
+      -0.08,
+      0.0,
+      0.0
+    ],
+    "68759_oil_drain_tube_cyl_1": [
+      0.02,
+      -0.04,
+      0.06
+    ],
+    "68760_oil_drain_tube_cyl_2": [
+      0.02,
+      -0.04,
+      -0.06
+    ],
+    "68761_oil_drain_tube_cyl_3": [
+      -0.02,
+      -0.04,
+      0.06
+    ],
+    "68761_oil_drain_tube_cyl_4": [
+      -0.02,
+      -0.04,
+      -0.06
+    ],
+    "Hw_baffle-sheet__72569_intercylinder_baffle_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_baffle-sheet__72569_intercylinder_baffle_2": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "Hw_baffle-retainer__71611_baffle_retainer_1": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_baffle-retainer__71611_baffle_retainer_2": [
+      0.0,
+      0.08,
+      0.0
+    ],
+    "Hw_baffle-hook__71610_retainer_hook_1": [
+      0.0,
+      0.0,
+      0.08
+    ],
+    "Hw_baffle-hook__71610_retainer_hook_2": [
+      0.0,
+      0.0,
+      -0.08
+    ]
+  },
+  "items": [
+    {
+      "id": "fig11-1",
+      "itemNumber": 1,
+      "figureCallout": "Fig. 11-1",
+      "partNumber": "STD-684",
+      "nomenclature": "NIPPLE, Straight, 3/8 I.D. hose",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "glbNodeIds": [
+        "Hw_drain-nipple__STD-684_cyl1_hose_nipple_1",
+        "Hw_drain-nipple__STD-684_cyl2_hose_nipple_1",
+        "Hw_drain-nipple__STD-684_cyl3_hose_nipple_1",
+        "Hw_drain-nipple__STD-684_cyl4_hose_nipple_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig11-2",
+      "itemNumber": 2,
+      "figureCallout": "Fig. 11-2",
+      "partNumber": "STD-2180",
+      "nomenclature": "HOSE, 3/8 I.D. x 1-7/8 long",
+      "indent": 0,
+      "qtyPerAssy": 4,
+      "modeledOccurrences": 4,
+      "calloutAnchorNodeId": "STD-2180_drain_hose_cyl_1",
+      "glbNodeIds": [
+        "STD-2180_drain_hose_cyl_1",
+        "STD-2180_drain_hose_cyl_2",
+        "STD-2180_drain_hose_cyl_3",
+        "STD-2180_drain_hose_cyl_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-3",
+      "itemNumber": 3,
+      "figureCallout": "Fig. 11-3",
+      "partNumber": "LW-15592-5-05",
+      "nomenclature": "CLAMP, Hose",
+      "indent": 0,
+      "qtyPerAssy": 8,
+      "glbNodeIds": [
+        "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_1",
+        "Hw_drain-clamp__LW-15592-5-05_cyl1_hose_clamp_2",
+        "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_1",
+        "Hw_drain-clamp__LW-15592-5-05_cyl2_hose_clamp_2",
+        "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_1",
+        "Hw_drain-clamp__LW-15592-5-05_cyl3_hose_clamp_2",
+        "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_1",
+        "Hw_drain-clamp__LW-15592-5-05_cyl4_hose_clamp_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings."
+    },
+    {
+      "id": "fig11-4",
+      "itemNumber": 4,
+      "figureCallout": "Fig. 11-4",
+      "partNumber": "68759",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinder no. 1",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "68759_oil_drain_tube_cyl_1"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-5",
+      "itemNumber": 5,
+      "figureCallout": "Fig. 11-5",
+      "partNumber": "68760",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinder no. 2",
+      "indent": 0,
+      "qtyPerAssy": 1,
+      "modeledOccurrences": 1,
+      "glbNodeIds": [
+        "68760_oil_drain_tube_cyl_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-6",
+      "itemNumber": 6,
+      "figureCallout": "Fig. 11-6",
+      "partNumber": "68761",
+      "nomenclature": "TUBE ASSEMBLY, Oil drain, cylinders no. 3 & 4",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "modeledOccurrences": 2,
+      "calloutAnchorNodeId": "68761_oil_drain_tube_cyl_3",
+      "glbNodeIds": [
+        "68761_oil_drain_tube_cyl_3",
+        "68761_oil_drain_tube_cyl_4"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "documented"
+    },
+    {
+      "id": "fig11-7",
+      "itemNumber": 7,
+      "figureCallout": "Fig. 11-7",
+      "partNumber": "72569",
+      "nomenclature": "BAFFLE ASSEMBLY, Intercylinder",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_baffle-sheet__72569_intercylinder_baffle_1",
+        "Hw_baffle-sheet__72569_intercylinder_baffle_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape and position illustrative."
+    },
+    {
+      "id": "fig11-8",
+      "itemNumber": 8,
+      "figureCallout": "Fig. 11-8",
+      "partNumber": "71611",
+      "nomenclature": "RETAINER, Intercylinder baffle",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_baffle-retainer__71611_baffle_retainer_1",
+        "Hw_baffle-retainer__71611_baffle_retainer_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape and position illustrative."
+    },
+    {
+      "id": "fig11-9",
+      "itemNumber": 9,
+      "figureCallout": "Fig. 11-9",
+      "partNumber": "71610",
+      "nomenclature": "HOOK, Intercylinder baffle retainer",
+      "indent": 0,
+      "qtyPerAssy": 2,
+      "glbNodeIds": [
+        "Hw_baffle-hook__71610_retainer_hook_1",
+        "Hw_baffle-hook__71610_retainer_hook_2"
+      ],
+      "modeled": true,
+      "status": "modeled",
+      "evidenceTier": "reconstructed",
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Shape and position illustrative."
+    }
+  ]
+}

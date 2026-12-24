@@ -288,13 +288,13 @@
       0.0
     ],
     "Hw_case-helicoil__STD-1623_helicoil_1": [
-      0.08,
-      0.0,
+      -0.08,
+      0,
       0.0
     ],
     "Hw_case-helicoil__STD-1623_helicoil_2": [
-      0.08,
-      0.0,
+      -0.08,
+      0,
       0.0
     ],
     "Hw_case-idler_stud__LW-13793_idler_stud_1": [
@@ -559,7 +559,7 @@
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed",
-      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: in the two tapped nose-slope bolt holes."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position reconstructed: in the left half's rear face, where the drawing shows them; the exact holes are not dimensioned."
     },
     {
       "id": "fig2-11",
@@ -648,7 +648,7 @@
       "modeled": true,
       "status": "modeled",
       "evidenceTier": "reconstructed",
-      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: five spots on the front face."
+      "notes": "Modelled from the parts-list row (part number, size and quantity); head, washer and seat proportions are illustrative and the position is reconstructed on the modelled castings. Position illustrative: on the front face. The drawing shows them inside the cylinder openings, where the model has no wall to carry them."
     }
   ]
 }
