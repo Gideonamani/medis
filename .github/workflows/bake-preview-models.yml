@@ -212,6 +212,27 @@ jobs:
             gh release create "$TAG" --prerelease --title "MEDIS Preview Lab: latest models" \
               --notes "Web models, contracts and thumbnails for the MEDIS Preview Lab, baked from main. File names carry the source commit."
           fi
+          # GitHub caps a release at 1,000 files, and every bake adds new ones. Delete the files no registry in use
+          # names (main's, the open bake pull request's) and this bake does not upload, oldest first. At most 300 a
+          # bake, one request each and about one a second, so a bake stays inside the workflow token's 1,000 requests
+          # an hour and GitHub's limit of about 500 writes an hour; a backlog clears over the next bakes. A delete that
+          # fails stops the deleting but not the upload. The live site keeps its own copies in GitHub Pages; earlier
+          # versions are archived on Google Drive.
+          git fetch origin main
+          git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.assets | sort_by(.id) | .[] | "\(.id)\t\(.name)"' > build/registry/assets.tsv
+          python3 scripts/prune_preview_release.py build/registry/assets.tsv --limit 300 \
+            --registry build/registry/main.json --registry build/registry/earlier.json \
+            --keep $(for f in $files; do basename "$f"; done) > build/registry/retired.tsv
+          echo "Retiring $(wc -l < build/registry/retired.tsv) of $(wc -l < build/registry/assets.tsv) release files"
+          while IFS=$'\t' read -r id asset; do
+            if ! gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id" --silent; then
+              echo "::warning::Stopped retiring release files at $asset; the next bake carries on"
+              break
+            fi
+            sleep 1
+          done < build/registry/retired.tsv
           gh release upload "$TAG" $files --clobber
 
       - name: Start the registry change from the latest main
