@@ -112,7 +112,7 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 ## Open measurements, most important first
 
 1. **Mount feet**: positions, bolt axes and angle. They fix the case outline and block any installation.
-2. **Case width**: the cylinder pads' distance from the crankshaft. The D2J's 108 mm is a placeholder.
+2. **Case width**: the cylinder pads' distance from the crankshaft. 108 mm, the D2J's, is now supported by the through studs ([04](04_crankcase.md)); a measurement would confirm it.
 3. **Confirm the camshaft height**, 5.0 in, and the bank stagger, 60 mm, both scaled from a drawing. An outside diameter of a gear settles the first: at 8 pitch with standard teeth the crank gear LW-15949 is 2.875 in and the camshaft gear LW-15031 is 5.5 in.
 4. **Crankshaft lengths**: journal and crankpin positions, and the flange face.
 5. **Cam lobes**: order, lift and timing, and whether opposite cylinders share intake lobes.

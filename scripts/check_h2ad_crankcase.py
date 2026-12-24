@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Check the O-320-H2AD crankcase against its drawing and against what turns inside it (issue #450, slice 5).
+
+    python scripts/check_h2ad_crankcase.py [--json OUT.json] [--part solids|fixed|moving ...]
+
+- solids: every part is one valid solid, the halves meet at Y = 0, and their extents are PC-122-H Fig. 6's.
+- fixed: halves, bearings, seal, studs and bolts do not cut each other. A bearing may fill its bore, not enter its wall.
+- moving: at eight crank angles nothing that turns or slides cuts the case or its bearings.
+
+Not covered: the cylinders, lifters, sump and accessories, which are not modelled yet, and the engine mount feet, which no
+source places.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import itertools
+import json
+import math
+import multiprocessing
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+import check_h2ad_cranktrain as train  # noqa: E402
+from core.shared_parts import sharing  # noqa: E402
+from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
+from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
+from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
+
+VOLUME_TOL = 0.5  # mm3
+_case: list = []
+
+
+def case() -> list:
+    if not _case:
+        _case.extend((p, p.bounding_box()) for p in train._solids(CC.build_crankcase()))
+    return _case
+
+
+def _overlap(a, b) -> float:
+    if a.distance_to(b) > 1e-6:
+        return 0.0
+    common = a & b
+    return 0.0 if common is None else sum(s.volume for s in common.solids())
+
+
+def check_solids(fails: list[str]) -> dict:
+    out = {}
+    for part, box in case():
+        if not part.is_valid or part.volume <= 0 or len(part.solids()) != 1:
+            fails.append(f"{part.label}: valid {part.is_valid}, volume {part.volume:.1f}, solids {len(part.solids())}")
+        out[part.label] = {"volume_mm3": round(part.volume, 1), "min": [round(v, 2) for v in box.min], "max": [round(v, 2) for v in box.max]}
+    deck = S.crankcase_deck_half_width
+    for side, label in CC.HALF_LABELS.items():
+        box = out[label]
+        inner, outer = sorted((box["min"][1], box["max"][1]), key=abs)
+        for what, got, want, tol in (("parting face", abs(inner), 0.0, 0.01), ("top", box["max"][2], S.crankcase_rear_top_z, 0.15),
+                                     ("sump face", box["min"][2], S.sump_flange_z, 0.05), ("nose", box["max"][0], 0.0, 0.01),
+                                     ("rear pads", box["min"][0], I.X_CRANKCASE_REAR - 6.0, 0.05)):
+            if abs(got - want) > tol:
+                fails.append(f"{label} {what}: {got}, wanted {want}")
+        if side * outer < deck - 0.01:
+            fails.append(f"{label}: cylinder pads at {outer}, wanted {side * deck}")
+    return out
+
+
+def check_fixed(fails: list[str]) -> dict:
+    pairs = 0
+    for (a, box_a), (b, box_b) in itertools.combinations(case(), 2):
+        if train._near(box_a, box_b, 0.0):
+            pairs += 1
+            volume = _overlap(a, b)
+            if volume > VOLUME_TOL:
+                fails.append(f"{a.label} / {b.label}: overlap {volume:.1f} mm3")
+    return {"pairs_compared": pairs}
+
+
+def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
+    fails, nearest = [], {}
+    for group, parts in train._groups(deg).items():
+        for part in parts:
+            box = part.bounding_box()
+            for fixed, fixed_box in case():
+                if not train._near(box, fixed_box, 1.0):
+                    continue
+                gap = part.distance_to(fixed)
+                key = f"{group}-{'case' if fixed.label in CC.HALF_LABELS.values() else 'bearings, seal and studs'}"
+                nearest[key] = round(min(gap, nearest.get(key, math.inf)), 3)
+                volume = _overlap(part, fixed) if gap <= 1e-6 else 0.0
+                if volume > VOLUME_TOL:
+                    fails.append(f"{deg:g} deg: {part.label} / {fixed.label}: overlap {volume:.1f} mm3")
+    return fails, dict(sorted(nearest.items()))
+
+
+def check_moving(fails: list[str]) -> dict:
+    case()
+    train._groups(0.0)
+    # Two processes: each needs about 2 GB. An executor, unlike a Pool, fails when a process is killed.
+    with concurrent.futures.ProcessPoolExecutor(min(os.cpu_count() or 1, 2), multiprocessing.get_context("fork")) as pool:
+        results = list(pool.map(_pose, train.POSES))
+    for found, _ in results:
+        fails += found
+    return {f"{deg:g}": nearest for deg, (_, nearest) in zip(train.POSES, results, strict=True)}
+
+
+PARTS = {"solids": check_solids, "fixed": check_fixed, "moving": check_moving}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--json", type=Path)
+    parser.add_argument("--part", choices=PARTS, action="append", help="only these; default all")
+    args = parser.parse_args()
+    fails: list[str] = []
+    with sharing(train._once):
+        report: dict = {name: PARTS[name](fails) for name in args.part or PARTS}
+    report["failures"] = fails
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    for f in fails:
+        print("FAIL", f)
+    print(f"{'FAILED' if fails else 'passed'}: {', '.join(args.part or PARTS)}; {len(fails)} failure(s)")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

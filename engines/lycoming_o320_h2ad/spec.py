@@ -148,9 +148,19 @@ SPEC.update({
     "sump_flange_z": mm_claim("sump_flange_z", -149.4, REC, FIG6 + "lower face of the case"),
     "crankcase_cyl_spigot_bore": mm_claim("crankcase_cyl_spigot_bore", 136.4, REC, FIG6 + "314 units"),
     "crankcase_deck_half_width": mm_claim(
-        "crankcase_deck_half_width", 108.0, U, "The D2J's, as a placeholder",
-        notes="No view across this case is dimensioned or square-on. Do not machine a cylinder pad from it.",
+        "crankcase_deck_half_width", 108.0, REC,
+        "The D2J's. PC-122-H Fig. 2 item 4 (LW-15276) and PC-O-320-D2J Fig. 6 item 18 (76220) are both 1/2 x 10-11/16 in "
+        "through studs, and both hold a cylinder at each end",
+        notes="Assumes this engine's cylinder flange and nut are as thick as the D2J's. No view across the case is dimensioned.",
     ),
+    "crankcase_wall": mm_claim("crankcase_wall", 6.0, ILL, "A usual sand-cast wall; no section of this case is drawn"),
+    "crank_seal_od": mm_claim("crank_seal_od", 83.8, REC, "The D2J model's LW-13792, same part number (PC-122-H Fig. 3)",
+                              notes="Fig. 6 draws no groove of this size at the nose, only the slinger's."),
+    "main_shell_length": mm_claim("main_shell_length", 32.5, REC, "Eight like halves 18D26097 (Fig. 3) in saddles 32.3 to 33.5 long (Fig. 6)"),
+    "main_bearing_clearance": in_claim("main_bearing_clearance", 0.003, REC, "Running clearance as modelled for the other 320 engines"),
+    "pump_body_bore": in_claim("pump_body_bore", 3.69, REC, "Around the LW-15070 O-ring, 3-1/2 I.D. x 3/32 (PC-122-H Fig. 15 item 10)"),
+    "pump_idler_offset": mm_claim("pump_idler_offset", 28.0, ILL, "PC-122-H Fig. 2, two bores side by side in the pump recess, by proportion"),
+    "magneto_opening": mm_claim("magneto_opening", 76.0, REC, "The 21T magneto gear, 72.5 mm over its teeth, goes in through it"),
 })
 
 
