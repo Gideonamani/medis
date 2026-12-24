@@ -30,6 +30,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from core.shape_ops import filleted_wire as _filleted_wire, round_tube, single_solid, styled, sweep
 from engines.lycoming_io320_b1a.subassemblies.pa30_exhaust_baffles import stack_mate
 from engines.lycoming_o320_d2j import interfaces as D2J_I
@@ -306,12 +307,13 @@ def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
         bore = C.cyl_along(c_p0 - inward * 2.0, c_p1 + inward * 2.0, r_od + 1.0)
         clamp = single_solid(clamp_ring.fuse(ear).cut(bore), f"1555014-2_Slip_Clamp_Cyl{n}")
         parts.append(styled(clamp, f"1555014-2_Slip_Clamp_Cyl{n}", CLAMP_STEEL))
+        with_role(parts[-3:], "exhaust", "right" if n % 2 else "left")  # the risers slip off the muffler, a bank at a time
 
     # 0554006-1 No. 3 riser carburetor heat shroud & AN737TW66 bands (reused from c172p_heat_shroud.py)
     shroud_loc, _, _ = riser_3_shroud_pose()
     for child in build_shroud().children:
         moved = single_solid(child.moved(shroud_loc), child.label)
-        parts.append(styled(moved, child.label, child.color))
+        parts.append(with_role(styled(moved, child.label, child.color), "exhaust", "right"))
 
     return parts
 
@@ -322,7 +324,7 @@ def build_c172p_exhaust() -> bd.Compound:
         *_build_muffler_and_shroud(),
         *_build_risers_clamps_and_carb_shroud(),
     ]
-    return bd.Compound(label="Cessna_172P_17274010_Exhaust_1754001", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Exhaust_1754001", children=with_role(parts, "exhaust"))
 
 
 @model

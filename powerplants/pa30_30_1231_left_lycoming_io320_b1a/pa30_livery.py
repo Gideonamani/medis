@@ -15,6 +15,7 @@ import math
 
 import build123d as bd
 
+from core.part_roles import carry_role
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
     pa30_housing_datums as H,
@@ -147,12 +148,13 @@ def paint_cowling_and_nacelle(
     def _paint_white_and_stripes(parts: list[bd.Shape]) -> list[bd.Solid]:
         out: list[bd.Solid] = []
         for part in parts:
+            start = len(out)
             label = part.label
             sol = _solids(part)[0]
             if label not in stripe_targets:
                 # Re-gloss white cowl flap & fillets to Matterhorn White; keep dark/metal hardware as-is
                 col = MATTERHORN_WHITE if label in ("24034-00_Bottom_Cowl_Flap",) or "Fillet" in label else part.color
-                out.append(styled(sol, label, col))
+                out.append(carry_role(part, styled(sol, label, col)))
                 continue
 
             # Cut crimson band, then gold pinstripe, then OIL placard (on upper cowl only)
@@ -192,6 +194,8 @@ def paint_cowling_and_nacelle(
                 out.append(styled(s, f"{label}_Gold_Pinstripe{suf}", METALLIC_GOLD))
             for idx, s in enumerate(oil_in, 1):
                 out.append(styled(s, f"{label}_OIL_Placard_{idx}", PLACARD_DARK))
+            for piece in out[start:]:
+                carry_role(part, piece)
         return out
 
     painted_cowl = _paint_white_and_stripes(cowl_parts)
@@ -206,6 +210,7 @@ def paint_cowling_and_nacelle(
 
     painted_nacelle: list[bd.Solid] = []
     for part in nacelle_parts:
+        start = len(painted_nacelle)
         if part.label == "PA30_Aft_Nacelle_Tailcone":
             painted_nacelle.extend(_paint_white_and_stripes([part]))
         elif part.label.startswith("PA30_NACA64_2A215_Wing_"):
@@ -221,6 +226,8 @@ def paint_cowling_and_nacelle(
         else:
             sol = _solids(part)[0]
             painted_nacelle.append(styled(sol, part.label, MATTERHORN_WHITE))
+        for piece in painted_nacelle[start:]:
+            carry_role(part, piece)
 
     return painted_cowl, painted_nacelle
 
@@ -251,6 +258,7 @@ def paint_propeller_and_spinner(prop_parts: list[bd.Shape]) -> list[bd.Solid]:
 
     out: list[bd.Solid] = []
     for part in prop_parts:
+        start = len(out)
         label = part.label
         sol = _solids(part)[0]
         low = label.lower()
@@ -290,4 +298,6 @@ def paint_propeller_and_spinner(prop_parts: list[bd.Shape]) -> list[bd.Solid]:
                 out.append(styled(s, f"{label}_Tip_Red_Inner_{idx}", TIP_RED))
         else:
             out.append(styled(sol, label, part.color))
+        for piece in out[start:]:
+            carry_role(part, piece)
     return out

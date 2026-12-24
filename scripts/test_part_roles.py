@@ -66,13 +66,23 @@ class EngineLayouts(unittest.TestCase):
     def test_small_hardware_goes_by_its_catalogue_slot(self):
         self.assertEqual(self.role("lycoming-o320-d2j", "Hw_sump-nut__STD-1411_nut_3", {}).role, "sump")
 
-    def test_an_installation_still_reads_names(self):
-        name = "Cowl__0552162-35_Lower_Cowl_Assembly"
-        self.assertEqual(self.role("c172p-o320-d2j-installation", name, {}).role, "cowl_lower")
+    def test_an_installation_never_falls_back_to_names(self):
+        for name in ("Cowl__0552162-35_Lower_Cowl_Assembly", "10-5217_float_chamber"):
+            with self.assertRaisesRegex(ValueError, "states no role"):
+                self.role("c172p-o320-d2j-installation", name, {})
 
 
 @unittest.skipUnless(HAS_CAD, "build123d required")
 class OnRealShapes(unittest.TestCase):
+    def test_labelling_a_shape_keeps_its_role(self):
+        import build123d as bd
+
+        from core.shape_ops import styled
+
+        box = with_role(bd.Solid.make_box(10, 10, 10), "cowl_upper")
+        self.assertEqual(stated_role(styled(box, "painted", "#ffffff")), PartRole("cowl_upper"))
+        self.assertIsNone(stated_role(styled(bd.Solid.make_box(1, 1, 1), "plain", "#ffffff")))
+
     def test_flattening_and_hardware_cuts_keep_the_role(self):
         import build123d as bd
 

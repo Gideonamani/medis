@@ -1,11 +1,10 @@
-"""TEMPORARY: part role from a part's NAME, for the installations and for files that carry no roles.
+"""TEMPORARY: part role from an ENGINE part's name, for files that carry no roles.
 
-The bare engines do not use it: their builders state the roles (`core.part_roles.with_role`), and a part that states none
-stops the full assembly check and the bake.
+No model built here uses it: builders state the roles (`core.part_roles.with_role`), and a part that states none stops
+the checks and the bake. It is left for the 2026 teaching exports (`scripts/bake_web_motion.py`) and for stills of a
+published engine (`scripts/exploded_stills.py`). Never add a line for a part that has a builder.
 
-This is the only place that reads names for the exploded layout, and it should only shrink: when a builder is touched,
-let it state its parts' roles and delete the lines here. Rules run in order and the first match wins. A name no rule
-knows is an error, never a guess.
+Rules run in order and the first match wins. A name no rule knows is an error, never a guess.
 
 Parts-list hardware is not here: its roles are data, in `core/hardware_teardown.py`.
 
@@ -21,53 +20,9 @@ from core.hardware_teardown import teardown_role
 from core.part_roles import PartRole
 
 Vec = tuple[float, float, float]
-COWL_SPLIT_Z_MM = 12.0  # C172P cowl halves part here; its camloc studs are not named upper or lower
 
 # (pattern on the normalised name, role, unit). A unit like r"\1" is filled from the match.
 _RULES: list[tuple[str, str, str]] = [
-    # --- installation: labelled with a prefix per subassembly
-    (r"prop__.*spinner_(dome|nose_cap|lock_nut)", "spinner", ""),
-    (r"prop__.*spinner_bulkhead_fwd", "spinner_bulkhead_fwd", ""),
-    (r"prop__.*spinner_bulkhead_aft", "spinner_bulkhead_aft", ""),
-    (r"prop__.*propeller_spacer", "propeller_spacer", ""),
-    (r"prop__(a2513-38|a1638-11)_", "propeller_bolts", ""),
-    (r"prop__", "propeller", ""),
-    (r"nacelle__pa30_(naca64_2a215_wing|wing_nacelle_fillet)", "context", ""),
-    (r"nacelle__", "nacelle", ""),
-    (r"cowl__.*(firewall_plate|firewall_sheet|__firewall)", "firewall", ""),
-    (r"mount__.*firewall_mount_(nut|washer)", "engine_mount", ""),  # forward of the mount's lugs: they stay on it
-    (r"mount__.*firewall_mount", "firewall", ""),
-    # the forward half of each isolator sits ahead of the engine's lug: it stays on the engine when the mount goes aft
-    (r"mount__.*(fwd_isolator|fwd_washer|isolator_fwd|washer_fwd|engine_mount_nut)", "crankcase_half", "@side"),
-    # C172P: the bolts are canted, so each comes out along its own axis with its sleeve before the mount can go
-    (r"mount__.*(spacer_sleeve|snubber_washer_aft|engine_mount_bolt)_(upper|lower)_(left|right)", "mount_bolts", r"\2_\3"),
-    (r"mount__", "engine_mount", ""),
-    (r"firewall__", "firewall", ""),
-    (r"battery__", "battery", ""),
-    (r"cowl__24029-00", "cowl_nose", ""),
-    (r"cowl__.*(upper|split_flange|fastener|oil_door|oil_access|placard)", "cowl_upper", ""),
-    (r"cowl__.*(lower|flap|landing|lamp|filter_seat|livery_side)", "cowl_lower", ""),
-    (r"baffle__23883-00", "baffles", ""),  # PA-30: the air pickup is riveted to the rear right baffle
-    (r"(baffle|exhaust|ducting)__(23883|ba-105)", "airbox", ""),
-    # the chin filter is screwed to the raised seat of the lower cowl and comes off with it
-    (r"induction__(0552163-|c294510-|s1853-1_filter_fastener|an509-10r8_cover_screw)", "cowl_lower", ""),
-    (r"induction__", "airbox", ""),
-    # the wraps and tie rods between the barrels come off with the cylinders of their bank
-    (r"baffle__.*(intercyl|10487-06).*_rh", "cylinder", "1"),
-    (r"baffle__.*(intercyl|10487-06).*_lh", "cylinder", "2"),
-    # C172P: the front baffles are a left and a right half round the case
-    (r"baffle__0555307-1", "airbox", "nose_adapter"),  # hangs under the nose: it drops, the halves go sideways
-    (r"baffle__(0555211-9|ms35489-18_grommet_rear_lh|0555211-10)", "baffles", "rear_left"),
-    (r"baffle__(0555250|0555259|ms35489-22)", "baffles", "@side"),
-    (r"(baffle|oilcooler)__", "baffles", ""),
-    (r"exhaust__(23850|30nf)", "exhaust", "@side"),  # PA-30: one stack a side
-    (r"exhaust__(77611|17540(07|08|09|10)|1555014|0554006|an737)", "exhaust", "@side"),  # C172P: risers slip off the muffler
-    (r"exhaust__", "exhaust", ""),
-    (r"(ducting|plumbing)__(0753011|1253037|0756005|0756010|0716136|0500118-95|ms20822-8d)", "firewall", ""),
-    (r"ducting__0555309", "baffles", "rear_left"),
-    (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "service_lines", "breather"),
-    (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
-    # --- engine
     (r"(crankshaft_|prop_bushing_|crank-timing-drive)", "crankshaft", ""),
     # names of the 2026 teaching exports (scripts/bake_web_motion.py)
     (r"(72566_|74414_support)", "starter_ring", ""),
@@ -157,6 +112,4 @@ def role_of(name: str, centre_mm: Vec) -> PartRole:
         if m:
             side = "left" if centre_mm[1] >= 0 else "right"
             return PartRole(role, side if unit == "@side" else m.expand(unit))
-    if low.startswith("cowl__"):
-        return PartRole("cowl_upper" if centre_mm[2] > COWL_SPLIT_Z_MM else "cowl_lower")
     raise ValueError(f"no role for part {name!r}: state it where the part is built (core/part_roles.py)")

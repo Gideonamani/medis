@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import build123d as bd
 
+from core.part_roles import carry_role
 from powerplants.geometry import single_solid
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import PA30_COWLING
 
@@ -59,5 +60,5 @@ def cut_clearance(hosts: list[bd.Shape], cutters: list[bd.Shape], clearance: flo
         DROPPED_ISLANDS.extend((host.label, round(p.volume, 1)) for p in islands)
         solid = pieces[0]
         solid.label, solid.color = host.label, host.color
-        out.append(solid)
+        out.append(carry_role(host, solid))
     return out

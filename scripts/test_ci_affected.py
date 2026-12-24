@@ -42,16 +42,6 @@ UNCHECKED = {
     "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_engine_accessories.py",
     "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_flow_centerlines.py",
     "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_induction.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_baffles.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_cowling.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_exhaust_plumbing.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_fit_cuts.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_lines.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_livery.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_mount_firewall.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_nacelle_context.py",
-    "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_oil_cooler.py",
 }
 
 

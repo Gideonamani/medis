@@ -20,6 +20,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_BLADE_STATIONS,
@@ -301,20 +302,22 @@ def _spinner_dome() -> bd.Solid:
 def propeller_parts(*, include_spinner: bool = True) -> list[bd.Solid]:
     """Every rotating part as a separate labelled solid, at the build pose (blade A up)."""
     parts = [
-        styled(_spacer(), "C-4516_Propeller_Spacer", SPACER_GRAY),
+        with_role(styled(_spacer(), "C-4516_Propeller_Spacer", SPACER_GRAY), "propeller_spacer"),
         styled(_propeller(), "1C160_DTM7557_McCauley_Propeller", PROP_ALUMINUM),
     ]
     if include_spinner:
         parts += [
-            styled(_aft_bulkhead(), "0550321-10_Spinner_Bulkhead_Aft", BULKHEAD_GRAY),
-            styled(_fwd_bulkhead(), "0550321-4_Spinner_Bulkhead_Fwd", BULKHEAD_GRAY),
-            styled(_spinner_dome(), "0550236-8_Spinner_Dome", SPINNER_SILVER),
+            with_role(styled(_aft_bulkhead(), "0550321-10_Spinner_Bulkhead_Aft", BULKHEAD_GRAY), "spinner_bulkhead_aft"),
+            with_role(styled(_fwd_bulkhead(), "0550321-4_Spinner_Bulkhead_Fwd", BULKHEAD_GRAY), "spinner_bulkhead_fwd"),
+            with_role(styled(_spinner_dome(), "0550236-8_Spinner_Dome", SPINNER_SILVER), "spinner"),
         ]
     for i, (y, z) in enumerate(dowel_positions_yz(), start=1):
         parts.append(styled(_dowel(y, z), f"A2973-6_Dowel_{i}", Palette.MACHINED_STEEL))
     for i, ((y, z), xb) in enumerate(zip(bolt_positions_yz(), bushing_front_x()), start=1):
-        parts.append(styled(_washer(y, z), f"A1638-11_Washer_{i}", Palette.MACHINED_STEEL))
-        parts.append(styled(_bolt(y, z, xb), f"A2513-38_Propeller_Bolt_{i}", Palette.MACHINED_STEEL))
+        parts += with_role([styled(_washer(y, z), f"A1638-11_Washer_{i}", Palette.MACHINED_STEEL),
+                            styled(_bolt(y, z, xb), f"A2513-38_Propeller_Bolt_{i}", Palette.MACHINED_STEEL)],
+                           "propeller_bolts")
+    with_role(parts, "propeller")
     clock = P["blade_clock_deg"].value
     if abs(clock) > 1e-9:
         parts = [styled(p.rotate(bd.Axis.X, clock), p.label, p.color) for p in parts]

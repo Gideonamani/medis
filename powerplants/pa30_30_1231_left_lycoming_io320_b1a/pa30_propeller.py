@@ -28,6 +28,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
@@ -653,9 +654,9 @@ def _cylinder_nose_hardware() -> list[bd.Solid]:
     )
     valve = _disc(X_DOME_FWD + 12.05, X_DOME_FWD + 12.05 + P["air_valve_len"].value, P["air_valve_od"].value)
     return [
-        styled(nut_a, "A-2405-1_Spinner_Lock_Nut_A", STEEL_HARDWARE),
+        with_role(styled(nut_a, "A-2405-1_Spinner_Lock_Nut_A", STEEL_HARDWARE), "spinner"),
         styled(stop_screw, "A-2404-1_Low_Pitch_Stop_Screw", STEEL_HARDWARE),
-        styled(nut_b, "A-2405-2_Spinner_Lock_Nut_B", STEEL_HARDWARE),
+        with_role(styled(nut_b, "A-2405-2_Spinner_Lock_Nut_B", STEEL_HARDWARE), "spinner"),
         styled(valve, "A-625_Schrader_Air_Valve", BRASS_VALVE),
     ]
 
@@ -714,9 +715,9 @@ def build_pa30_propeller(
     if include_spinner:
         parts.extend(
             [
-                styled(_aft_spinner_bulkhead(), "23815-00_Spinner_Bulkhead_Aft", BULKHEAD_ALUMINUM),
-                styled(_spinner_dome_23818(), "23818-00_Spinner_Dome", SPINNER_WHITE),
-                styled(_spinner_nose_cap_23819(), "23819-03_Spinner_Nose_Cap", SPINNER_WHITE),
+                with_role(styled(_aft_spinner_bulkhead(), "23815-00_Spinner_Bulkhead_Aft", BULKHEAD_ALUMINUM), "spinner_bulkhead_aft"),
+                with_role(styled(_spinner_dome_23818(), "23818-00_Spinner_Dome", SPINNER_WHITE), "spinner"),
+                with_role(styled(_spinner_nose_cap_23819(), "23819-03_Spinner_Nose_Cap", SPINNER_WHITE), "spinner"),
             ]
         )
 
@@ -731,7 +732,7 @@ def build_pa30_propeller(
         rot = bd.Rot(X=I.CRANK_ROTATION_SIGN * prop_deg)
         parts = [styled(p.moved(rot), p.label, p.color) for p in parts]
 
-    return bd.Compound(label="PA30_HC_E2YL_2BS_Propeller_and_Spinner", children=parts)
+    return bd.Compound(label="PA30_HC_E2YL_2BS_Propeller_and_Spinner", children=with_role(parts, "propeller"))
 
 
 @model

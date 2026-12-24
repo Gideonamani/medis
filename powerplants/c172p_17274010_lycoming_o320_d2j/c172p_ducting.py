@@ -30,6 +30,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
@@ -321,7 +322,8 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
     bore_cut = C.cyl_along(face_pt + bf_dir * -20.0, face_pt + bf_dir * (collar_len + 5.0), bore)
     flange = single_solid(flange, "0555309 collar flange")
     baf_collar = single_solid(C.fuse_all([baf_collar, flange]).cut(bore_cut), "0555309_Cabin_Heat_Baffle_Collar")
-    parts.append(styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL))
+    collar = styled(single_solid(baf_collar, "0555309_Cabin_Heat_Baffle_Collar"), "0555309_Cabin_Heat_Baffle_Collar", VALVE_BOX_METAL)
+    parts.append(with_role(collar, "baffles", "rear_left"))  # riveted to that baffle
     parts.append(tube_sweep("S1053K20T18_50_Cabin_Heat_Fresh_Air_SCAT", cabin_fresh_scat_path(), fr_od, wall, SCAT_ORANGE))
     # Clamp bands (4-13 mm along the axis from the point given) sit over the middle of each overlap.
     parts.append(_clamp_band("S1891-48_Cabin_Fresh_Clamp_Baffle", bf_tip - bf_dir * (insertion / 2.0 + 8.5), bf_dir, fr_od))
@@ -350,10 +352,10 @@ def _build_induction_and_cabin_ducts() -> list[bd.Solid]:
 def build_c172p_ducting() -> bd.Compound:
     """Build all Cessna 172P (17274010) induction and cabin-heat SCAT ducts and the warm-air valve box."""
     parts: list[bd.Solid] = [
-        *_build_cabin_heat_valve_box(),
+        *with_role(_build_cabin_heat_valve_box(), "firewall"),
         *_build_induction_and_cabin_ducts(),
     ]
-    return bd.Compound(label="Cessna_172P_17274010_Ducting_and_Cabin_Heat", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Ducting_and_Cabin_Heat", children=with_role(parts, "service_lines"))
 
 
 @model

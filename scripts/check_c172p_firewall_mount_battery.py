@@ -7,7 +7,7 @@ Runs the MEDIS geometric validation ladder for Issue #53:
   2. Dimensional & spec assertions against `spec.py`, `c172p_housing_datums.py`, and
      `engines.lycoming_o320_d2j.interfaces.DYNAFOCAL_EARS`.
   3. Teardown layer & exploded-role checks for `c172p_installation.py` and
-     `core/legacy_part_roles.py`.
+     its builder (`core.part_roles.with_role`).
   4. STEP round-trip BRepCheck_Analyzer + GLB export mesh & size budget verification.
   5. Exact 3D pairwise interference checks (internal, cross-module, and against C172P baffles,
      8406R oil cooler, closed cowling without placeholder firewall, exhaust/muffler, O-320-D2J
@@ -52,7 +52,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (  # noqa: E402
     C172P_FIREWALL,
 )
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import build_c172p_exhaust  # noqa: E402
-from core.legacy_part_roles import role_of  # noqa: E402
+from core.part_roles import stated_role  # noqa: E402
 from scripts.cad_component_exports import export_component, interferences, validate_parts  # noqa: E402
 
 STEM = "c172p_17274010"
@@ -141,8 +141,9 @@ def _assert_specs_and_datums(fw: bd.Compound, mnt: bd.Compound, bat: bd.Compound
             full_name = f"{prefix}{child.label}"
             layer = INST.layer_of(full_name)
             assert layer in expected_layers, f"{full_name} mapped to unexpected layer {layer}"
-            c = child.bounding_box().center()
-            role = role_of(full_name, (c.X, c.Y, c.Z)).role
+            stated = stated_role(child)
+            assert stated is not None, f"{full_name} states no role"
+            role = stated.role
             assert role in expected_roles, f"{full_name} leaves with {role}, not with {sorted(expected_roles)}"
             # each canted bolt comes out with its sleeve and aft snubber washer; only the forward isolator half stays on the engine
             bolt_set = prefix == INST.PREFIX_MOUNT and any(

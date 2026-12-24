@@ -27,6 +27,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_roles import with_role
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import _filleted_wire, tube_sweep
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_firewall import FIREWALL_FWD_X
@@ -220,6 +221,7 @@ def _build_fuel_strainer_and_hose() -> list[bd.Solid]:
     x_out = xc + 27.5
     outlet_fit = C.cyl_x(x_out, x_out + 18.0, 14.0, yc, z_top_mid)
     parts.append(styled(single_solid(outlet_fit, "MS20822-8D_Strainer_Outlet_Fitting"), "MS20822-8D_Strainer_Outlet_Fitting", FITTING_BLUE))
+    with_role(parts, "firewall")  # the strainer and its drain are bolted to it; the hose below is not
 
     p_str_fuel, p_carb_fuel = fuel_hose_ends()
     hose_od = PL["an8_firesleeve_od"].value
@@ -287,11 +289,11 @@ def build_c172p_plumbing() -> bd.Compound:
     """Build Cessna 172P (17274010) oil-cooler hoses, breather, firewall fuel strainer, fuel hose & controls."""
     parts: list[bd.Solid] = [
         *_build_oil_cooler_hoses(),
-        *_build_crankcase_breather(),
+        *with_role(_build_crankcase_breather(), "service_lines", "breather"),
         *_build_fuel_strainer_and_hose(),
         *_build_engine_control_cables(),
     ]
-    return bd.Compound(label="Cessna_172P_17274010_Oil_Fuel_Plumbing", children=parts)
+    return bd.Compound(label="Cessna_172P_17274010_Oil_Fuel_Plumbing", children=with_role(parts, "service_lines"))
 
 
 @model

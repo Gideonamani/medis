@@ -25,6 +25,7 @@ import build123d as bd
 from cad import model
 
 from core.hardware_names import parse as parse_hardware
+from core.part_roles import carry_role
 from engines.lycoming_o320_d2j import engine as d2j_eng
 from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_o320_d2j_parts
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H
@@ -87,7 +88,7 @@ def _relabel(parts, prefix: str) -> list[bd.Solid]:
         solids = p.solids()
         for i, s in enumerate(solids, 1):
             suffix = "" if len(solids) == 1 else f"_s{i}"
-            out.append(styled(s, f"{prefix}{p.label}{suffix}", p.color))
+            out.append(carry_role(p, styled(s, f"{prefix}{p.label}{suffix}", p.color)))
     return out
 
 
@@ -194,7 +195,7 @@ def fitted_hardware(engine_parts: list) -> list:
                 shank = bd.Solid.make_cylinder((box.max.X - box.min.X) / 2, box.max.Z - tip,
                                                bd.Plane((box.center().X, box.center().Y, tip)))
                 moved = part.fuse(shank).solids()[0]
-            part = styled(moved, label, part.color)
+            part = carry_role(part, styled(moved, label, part.color))
         out.append(part)
     return out
 
@@ -217,7 +218,7 @@ def installation_parts(
         for i, solid in enumerate(solids, 1):
             # A few engine parts (the conrod bolts) are two solids under one label.
             label = s.label if len(solids) == 1 else f"{s.label}_s{i}"
-            out.append(LayerPart(styled(solid, label, s.color), layer_of(s.label)))
+            out.append(LayerPart(carry_role(s, styled(solid, label, s.color)), layer_of(s.label)))
 
     prop = list(build_c172p_propeller(prop_deg=crank_deg).children)
     if livery:

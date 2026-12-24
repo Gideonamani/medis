@@ -29,6 +29,7 @@ import math
 import build123d as bd
 
 from core import castings as C
+from core.part_roles import carry_role
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_propeller as PROP
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BLADE_STATIONS, C172P_COWLING, C172P_PROPELLER as P
@@ -170,7 +171,7 @@ def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd
         middle = _solids(part.cut(shank_cyl).intersect(tip_cyl))
         if len(tips) != 2 or len(middle) != 2:
             raise ValueError(f"propeller split: {len(tips)} tips, {len(middle)} blade spans")
-        out.append(styled(hub, PROP_LABEL, HUB_GRAY))
+        painted = [styled(hub, PROP_LABEL, HUB_GRAY)]
         for blade_idx in (0, 1):
             blade_turn = turn + 180.0 * blade_idx
             tool = _camber_cut_tool(blade_turn)
@@ -183,13 +184,14 @@ def finished_propeller(parts: list[bd.Solid], prop_deg: float = 30.0) -> list[bd
                 letter = "AB"[blade_idx]
                 face_black = _fine_faces(_single(span.cut(tool), f"blade {letter} face black"), f"blade {letter} face black")
                 camber_gray = _fine_faces(_single(span.intersect(tool), f"blade {letter} camber gray"), f"blade {letter} camber gray")
-                out.append(styled(face_black, f"1C160_DTM7557_Blade_{letter}_Face_Black", BLADE_FACE_BLACK))
-                out.append(styled(camber_gray, f"1C160_DTM7557_Blade_{letter}_Camber_Gray", BLADE_CAMBER_GRAY))
+                painted.append(styled(face_black, f"1C160_DTM7557_Blade_{letter}_Face_Black", BLADE_FACE_BLACK))
+                painted.append(styled(camber_gray, f"1C160_DTM7557_Blade_{letter}_Camber_Gray", BLADE_CAMBER_GRAY))
             for tip in tips:
                 c = tip.center()
                 ang = math.degrees(math.atan2(-c.Y, c.Z))
                 if abs(((ang - blade_turn) + 180.0) % 360.0 - 180.0) <= 45.0:
-                    out.append(styled(tip, f"1C160_DTM7557_Blade_{'AB'[blade_idx]}_Tip_Stripe_White", BLADE_TIP_WHITE))
+                    painted.append(styled(tip, f"1C160_DTM7557_Blade_{'AB'[blade_idx]}_Tip_Stripe_White", BLADE_TIP_WHITE))
+        out += [carry_role(part, piece) for piece in painted]
     return out
 
 
@@ -220,6 +222,7 @@ def finished_cowling(parts: list[bd.Solid]) -> list[bd.Solid]:
     out: list[bd.Solid] = []
     blue, gold = _band(*STRIPE_Z), _band(*PINSTRIPE_Z)
     for part in parts:
+        painted: list[bd.Solid] = []
         if part.label in (UPPER_COWL, LOWER_COWL):
             body = part
             if part.label == LOWER_COWL:
@@ -228,14 +231,15 @@ def finished_cowling(parts: list[bd.Solid]) -> list[bd.Solid]:
                     body = _single(body.cut(tool), f"{part.label} minus {name}")
                     for piece in sorted(pieces, key=lambda s: s.center().Y):
                         side = "RH" if piece.center().Y < 0 else "LH"
-                        out.append(styled(piece, f"Livery_{name}_{side}", colour))
-            out.append(styled(body, part.label, COWL_WHITE))
+                        painted.append(styled(piece, f"Livery_{name}_{side}", colour))
+            painted.append(styled(body, part.label, COWL_WHITE))
         elif part.label == OIL_DOOR:
             letters = _oil_placard(part)
             body = _single(part.cut(*letters), "oil door minus placard")
-            out.append(styled(body, part.label, COWL_WHITE))
+            painted.append(styled(body, part.label, COWL_WHITE))
             for i, letter in enumerate(sorted(letters, key=lambda s: s.center().X), 1):
-                out.append(styled(letter, f"Livery_Oil_Door_Placard_{i}", PLACARD_BLACK))
+                painted.append(styled(letter, f"Livery_Oil_Door_Placard_{i}", PLACARD_BLACK))
         else:
-            out.append(part)
+            painted.append(part)
+        out += [carry_role(part, piece) for piece in painted]
     return out
