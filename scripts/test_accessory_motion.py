@@ -55,6 +55,15 @@ class Lessons(unittest.TestCase):
         self.assertEqual(story.cut, ("z", 0.0, True))
         self.assertNotIn("lycoming-lw15472-fuel-pump-parts", ACCESSORIES)
 
+    def test_slick_magnetos_teach_the_impulse_coupling_and_the_plain_drive(self):
+        impulse, plain = ACCESSORIES["slick-4251-magneto"], ACCESSORIES["slick-4250-magneto"]
+        self.assertEqual((len(impulse.story.stages), len(plain.story.stages)), (7, 5))
+        self.assertEqual(impulse.story.cut, ("z", 0.0, True))
+        self.assertEqual(impulse.kwargs, {"model": "4251"})
+        self.assertGreater(impulse.samples, 240)  # a long lesson with the rotor turning fast
+        self.assertTrue(any(s.pattern.startswith(r"^impulse_pawl") for s in impulse.slides))
+        self.assertFalse(plain.slides)
+
 
 if __name__ == "__main__":
     unittest.main()

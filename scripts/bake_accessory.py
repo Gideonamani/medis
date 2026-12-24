@@ -346,7 +346,8 @@ def bake(accessory: Accessory, name: str, out: Path, check_path: bool = True) ->
             group_ids.append(gid)
         model.add_or_replace_part(part_name, _label(part_name), gid, mesh, f"{accessory.title}: {_label(part_name)}.")
 
-    operating = checked_tracks(accessory, "operating-cycle", operating_tracks(accessory, model.names))
+    operating = checked_tracks(accessory, "operating-cycle",
+                               operating_tracks(accessory, model.names, samples=accessory.samples))
     if accessory.story:
         operating += story_tracks(model, accessory.story, accessory.cycle_s)
     model.clip("operating-cycle", "Operating mechanism", operating, loop=True, note=accessory.operating_note)

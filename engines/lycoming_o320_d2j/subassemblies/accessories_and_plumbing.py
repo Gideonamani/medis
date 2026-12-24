@@ -28,6 +28,7 @@ from cad.build123d import memo
 
 from accessories.bendix_s20 import geometry as bendix
 from accessories.slick_4300 import geometry as slick
+from accessories.slick_4250 import geometry as slick_4200
 from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
 from core import castings as C
 from core.materials import Palette
@@ -139,19 +140,26 @@ def bendix_socket_shifts(left: str, right: str) -> dict[tuple[int, bool], tuple[
 
 @memo
 def build_slick_pair(left: str = "4371", right: str = "4371") -> list[bd.Solid]:
-    """Slick 4300-series magnetos on the 21A21533-05 rear pads, `left` (+Y) and `right` (-Y) by model number.
+    """Slick magnetos on the 21A21533-05 rear pads, `left` (+Y) and `right` (-Y) by model number: the 4300-series
+    exteriors (4370, 4371) or the 4200-series 4250 and 4251 (`accessories.slick_4250`, the O-320-D2G's).
 
     An impulse-coupling magneto (4371) sits on its pilot adapter (LW-12706 on the E2D, PC-203-6 Fig. 24 item 5); a
     plain-drive one (4370) mounts on the pad itself with only its gasket, so it sits `ADAPTER_DEPTH` further forward.
     """
     parts: list[bd.Solid] = []
     for (y, z, clock), model_no in zip(P.magneto_mounts_yzc(), (left, right)):
-        exterior = slick.build_magneto(model_no, drive=False, harness=True)
         impulse = slick.S.COUPLINGS[model_no] is not None
         stack = RearStack(P.magneto_pad_x(), (y, z), P.ADAPTER_DEPTH if impulse else 0.0, 90 if y > 0 else -90)
         mount, depth = stack.x, stack.depth
         r = P.MAGNETO_STUD_PCD / 2
         axes = tuple((r * sin(radians(a)), r * cos(radians(a)), P.MAGNETO_STUD_D) for a in (clock + 90, clock + 270))
+        if model_no in slick_4200.MODELS:
+            # The 4200-series model, its two M-1723 clamps turned onto the pad's studs.
+            stud = stack.component.inverse() * rear_pose(mount, (y, z)) * bd.Pos(axes[0][0], axes[0][1], 0)
+            sx, sy, _ = tuple(stud.position)
+            exterior = slick_4200.build_exterior(model_no, clamp_deg=degrees(atan2(sx, sy)), harness=True)
+        else:
+            exterior = slick.build_magneto(model_no, drive=False, harness=True)
         side_tag = "left" if y > 0 else "right"
         name = f"Slick_{model_no}_{side_tag}"
         if impulse:
