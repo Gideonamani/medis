@@ -19,46 +19,46 @@ INSPECT_JS = ROOT / "tools" / "web-export" / "inspect_motion.mjs"
 
 @unittest.skipUnless(importlib.util.find_spec("build123d"), "requires build123d")
 class IO320MotionBakeTests(unittest.TestCase):
-    def test_classify_explode_group_covers_all_io320_families(self):
-        from scripts import bake_io320_web_release as baker
+    def test_roles_cover_all_io320_families(self):
+        from core.legacy_part_roles import role_of
         samples = {
-            "Crankcase__Crankcase_Left_Half": "case_l",
-            "Crankcase__Crankcase_Right_Half": "case_r",
+            "Crankcase__Crankcase_Left_Half": "crankcase_half:left",
+            "Crankcase__Crankcase_Right_Half": "crankcase_half:right",
             "Crankshaft__crankshaft_forging_75008": "crankshaft",
-            "Valvetrain__camshaft_main": "valvetrain",
-            "PistonRod_Cyl1__piston_forged_14D23912": "piston_r",
-            "PistonRod_Cyl2__piston_forged_14D23912": "piston_l",
-            "Cylinder_1__nitrided_barrel": "cyl_r",
-            "Cylinder_2__nitrided_barrel": "cyl_l",
-            "SparkPlug__REM38E_cyl_3_upper_shell": "cyl_r",
+            "Valvetrain__camshaft_main": "camshaft",
+            "PistonRod_Cyl1__piston_forged_14D23912": "piston:1",
+            "PistonRod_Cyl2__piston_forged_14D23912": "piston:2",
+            "Cylinder_1__nitrided_barrel": "cylinder:1",
+            "Cylinder_2__nitrided_barrel": "cylinder:2",
+            "SparkPlug__REM38E_cyl_3_upper_shell": "cylinder:3",
             "StarterRing__72566_149_tooth_visual_ring": "starter_ring",
             "Starter__MZ_6222_motor_can": "starter",
-            "AccHousing__73818_Accessory_housing_gasket": "acc_gasket",
-            "AccHousing__76112_Accessory_housing_casting": "acc_housing",
+            "AccHousing__73818_Accessory_housing_gasket": "accessory_gasket",
+            "AccHousing__76112_Accessory_housing_casting": "accessory_housing",
             "Sump__LW-13353_Oil_sump_gasket": "sump_gasket",
             "Sump__74513_Oil_sump_casting": "sump",
             "OilFiller__77526_Oil_filler_tube": "oil_filler",
             "OilFiller__72059_Oil_filler_gasket": "oil_filler",
             "OilFiller__72312_Oil_gage_seal": "oil_filler",
             "OilFiller__LW-14731_Oil_level_gage_dipstick": "oil_filler",
-            "Accessories__magneto_1_4373_main_frame": "mags",
-            "Accessories__servo_2524145_12_air_throttle_body": "fuel_servo",
+            "Accessories__magneto_1_4373_main_frame": "magneto:1",
+            "Accessories__servo_2524145_12_air_throttle_body": "fuel_metering",
             "Accessories__fuel_pump_HiP_reference_drive_housing": "fuel_pump",
-            "Accessories__divider_2524232_2_cover_safety_wire_1": "flow_divider",
+            "Accessories__divider_2524232_2_cover_safety_wire_1": "fuel_distribution",
             "Accessories__F_6_3A_governor_axial_cover": "governor",
-            "Accessories__Airborne_211CC_vacuum_pump_rear": "vacuum",
+            "Accessories__Airborne_211CC_vacuum_pump_rear": "vacuum_pump",
             "Accessories__Delco_1101915_v_belt_pulley": "generator",
-            "Accessories__breather_draft_elbow": "acc_housing",
-            "Plumbing__Induction_runner_cyl_1": "intake_r",
-            "Plumbing__Induction_runner_cyl_2": "intake_l",
-            "Plumbing__Oil_drainback_cyl_1": "drain_r",
-            "Plumbing__Fuel_injector_line_cyl_4": "fuel_lines",
+            "Accessories__breather_draft_elbow": "breather",
+            "Plumbing__Induction_runner_cyl_1": "intake_pipes:1",
+            "Plumbing__Induction_runner_cyl_2": "intake_pipes:2",
+            "Plumbing__Oil_drainback_cyl_1": "drain_tubes:1",
+            "Plumbing__Fuel_injector_line_cyl_4": "fuel_distribution",
             "Plumbing__Harness_bnut_cyl_1_upper": "harness",
             "Plumbing__Ignition_lead_cyl_2_lower": "harness",
         }
         for raw, expected in samples.items():
             with self.subTest(node=raw):
-                self.assertEqual(baker.classify_explode_group(raw), expected)
+                self.assertEqual(str(role_of(raw, (0.0, 0.0, 0.0))), expected)
 
     def test_synthetic_bake_motion_contract_and_completeness(self):
         from scripts import bake_io320_web_release as baker
@@ -96,10 +96,11 @@ class IO320MotionBakeTests(unittest.TestCase):
             src.write_bytes(baker.d2j._pack_glb(doc, binary))
             unopt = out / "io320.unopt.glb"
             layers: dict[str, int] = {}
-            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, require_valvetrain=False)
+            study: dict = {}
+            part_names = baker.bake_animations(src, unopt, teardown_layers=layers, study=study, require_valvetrain=False)
             self.assertEqual(len(part_names), len(parts))
 
-            contract = baker.build_contract(part_names, unopt, teardown_layers=layers)
+            contract = baker.build_contract(part_names, unopt, study=study, teardown_layers=layers)
             contract_path = out / "lycoming-io320-b1a-contract.json"
             contract_path.write_text(json.dumps(contract, indent=2), encoding="utf-8")
             self.assertEqual([m["id"] for m in contract["motions"]], ["operating-cycle", "exploded", "reassembly"])

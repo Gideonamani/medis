@@ -6,7 +6,7 @@
   "hidden": ["context"],
   "lanes": {
     "outboard": [
-      {"roles": ["crankcase_half"], "gap_mm": 60},
+      {"roles": ["crankcase_half"], "gap_mm": 60, "alone_gap_mm": 220},
       {"roles": ["piston"], "gap_mm": 50},
       {"roles": ["cylinder"], "gap_mm": 60},
       {"roles": ["intake_pipes"], "gap_mm": 60},

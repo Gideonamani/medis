@@ -1,8 +1,8 @@
-"""The exploded clip of a firewall-forward installation, the same for every aircraft.
+"""The exploded clip of a bare engine or a firewall-forward installation, the same for every model.
 
 Roles, templates and measured boxes give a plan (`core/explode_layout.py`); this module applies it to a GLB being
 baked and writes the matching contract entries. Reassembly is the exploded clip played backwards by the viewer.
-A new installation needs one line in `INSTALLATIONS`.
+A new installation needs one line in `INSTALLATIONS`; a new engine needs none.
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ KEYS_PER_MOVE = 12
 HIDE_SECONDS = 1.0   # context parts shrink away at the start of the clip
 HIDDEN_SCALE = 0.001
 
-# model id -> its folder in powerplants/, which may hold an explode.json (what that model does differently, and why)
+# model id -> its folder in powerplants/. That folder, or a bare engine's in engines/, may hold an explode.json
+# (what that model does differently, and why)
 INSTALLATIONS = {
     "pa30-io320-b1a-left": "pa30_30_1231_left_lycoming_io320_b1a",
     "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
@@ -28,16 +29,18 @@ INSTALLATIONS = {
 
 def exceptions_for(model: str) -> L.Exceptions:
     folder = INSTALLATIONS.get(model)
-    path = ROOT / "powerplants" / folder / "explode.json" if folder else None
-    return L.Exceptions.load(path if path and path.is_file() else None)
+    home = ROOT / "powerplants" / folder if folder else ROOT / "engines" / model.replace("-", "_")
+    path = home / "explode.json"
+    return L.Exceptions.load(path if path.is_file() else None)
 
 
 def layout_for(model: str, boxes_mm: Mapping[str, L.Box]) -> tuple[L.Layout, L.Template]:
     """Lay out one model from its part names and boxes (CAD frame, mm). Any other model is laid out as a bare engine."""
     folder = INSTALLATIONS.get(model)
     template = L.load_template(installation="tractor_installation" if folder else None)
-    parts = {name: (role_of(name, L.centre(box)), box) for name, box in boxes_mm.items()}
-    return L.solve(parts, template, exceptions_for(model)), template
+    exceptions = exceptions_for(model)
+    parts = {name: (exceptions.role_for(name) or role_of(name, L.centre(box)), box) for name, box in boxes_mm.items()}
+    return L.solve(parts, template, exceptions), template
 
 
 def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None) -> Plan:
