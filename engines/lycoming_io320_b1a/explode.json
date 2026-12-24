@@ -6,5 +6,14 @@
       "role": "harness",
       "reason": "These stays hold the lead clamps and stop short of the cylinder heads here; on the O-320 the same names are screwed to a head."
     }
+  ],
+  "lead_mm": [
+    {
+      "role": "harness",
+      "move": {
+        "aft": 20
+      },
+      "reason": "The lower left clamp stay sits under a cooling fin of the number 4 head: the harness eases aft past it before it lifts."
+    }
   ]
 }
