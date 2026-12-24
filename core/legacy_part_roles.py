@@ -61,9 +61,11 @@ _RULES: list[tuple[str, str, str]] = [
     (r"plumbing__(0500118-167|s1495|nas397|ms21919dg12_breather)", "service_lines", "breather"),
     (r"(ducting|fwplumbing|plumbing)__", "service_lines", ""),
     # --- the D2J's parts-list hardware (subassemblies/ipc_hardware.py): Hw_<group>__<part number>_...
+    (r"hw_case_l__lw-13792_", "crankshaft", ""),  # the split seal is wrapped round the crankshaft: the halves leave it
     (r"hw_case_(left|right|l|r)__", "crankcase_half", "@side"),
     (r"hw_cyl_[lr]__.*cyl(\d)", "cylinder", r"\1"),
     (r"hw_cyl_[lr]__", "baffles", ""),
+    (r"hw_acc_housing__.*_filter_(washer|lockwasher|nut|bolt)_", "oil_filter", ""),  # over the adapter flange
     (r"hw_(acc_housing|vac)__", "accessory_housing", ""),
     (r"hw_sump__", "sump", ""),
     (r"hw_mags__", "magneto", "@side"),

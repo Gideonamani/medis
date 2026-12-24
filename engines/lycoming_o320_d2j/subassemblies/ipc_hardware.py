@@ -250,8 +250,10 @@ def _sump_attaching_parts(k: Kit) -> None:
             if through and k.has("sump.bolt"):
                 k.bore((SUMP,), (x, y, z_head), down, 14.0, 0.0, 14.0)
                 k.bore((case,), (x, y, CASE_NUT_Z), (0, 0, 1), 14.5, 0.0, 14.0)
-                k.stack("sump", (x, y, CASE_NUT_Z), (0, 0, 1),
+                k.tag = "sump_"  # on top of the case flange, so they stay with the case when the sump drops
+                k.stack("case_l" if y > 0 else "case_r", (x, y, CASE_NUT_Z), (0, 0, 1),
                         [("washer", "sump.washer"), ("nut", "sump.nut")], (case,))
+                k.tag = ""
             h = under(x, y, z_head)
             k.bolt("sump", "sump.bolt", (x, y, z_head - h), down, (case, *hosts))
     for x, ay in k.I.ACCESSORY_SUMP_BOLT_XY:

@@ -46,6 +46,22 @@
         "outboard": 60
       },
       "reason": "The adjusting link's bolt screws sideways into the crankcase boss: it backs out before the link goes forward."
+    },
+    {
+      "role": "starter",
+      "move": {
+        "down": 45,
+        "outboard": 2.4
+      },
+      "reason": "The starter hangs on studs square to its pad, which is tilted 3 degrees: it comes off along them before it moves aside."
+    }
+  ],
+  "accepted": [
+    {
+      "a": "Hw_case_l__60803_lifting_strap_",
+      "b": "Crankcase__Crankcase_Right_Half_72082",
+      "max_mm3": 900,
+      "reason": "The lifting strap straddles the split line on top of the case. The halves part sideways, so whichever half carries it, it brushes the other's spine."
     }
   ]
 }
