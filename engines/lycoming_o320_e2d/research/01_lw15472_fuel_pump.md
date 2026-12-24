@@ -5,7 +5,10 @@
 - Lycoming LW-15472 low-pressure (4-6 psi) dual-diaphragm pump on the O-320-E2D, with the 61544 long plunger and
   the 60096 gasket. Modelled in [`subassemblies/fuel_pump.py`](../subassemblies/fuel_pump.py) (#330, PR #346).
 - The D2J blanks the same accessory-housing pad with a cover; the E2D opens it (`interfaces.ACCESSORY_HOUSING_OPTIONS`).
-- CAD scope: exterior envelope, mounting stack, ports and the plunger on the idler-gear eccentric. No internals.
+- CAD scope: since Dec 23 2026 the pump is the shared accessory
+  [`accessories/lycoming_lw15472`](../../../accessories/lycoming_lw15472/research/01_lw15472.md), internals and
+  all, placed on the pad and driven by the engine's plunger. That record holds the pump's sources and claims; this
+  page keeps the engine-side ones.
 
 ## Sources and reference views
 
