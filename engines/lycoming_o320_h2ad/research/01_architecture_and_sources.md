@@ -71,7 +71,7 @@ The first reading of the parts catalogue alone took this for crank driving camsh
 
 - Both timing marks lie on the case parting plane, the camshaft gear's mark between the camshaft and the crankshaft gear (60294-9, 7-52, 7-54, Fig. 7-9).
 - Ignition advance is 20° or 25°, whichever the nameplate says (4-17).
-- Valve seats: 30° intake, 45° exhaust. Seat outer diameter 2.154 to 2.155 in intake, 1.740 to 1.750 in exhaust (Fig. 5-10, O-320-H).
+- Valve seats: 30° intake, 45° exhaust (Fig. 5-10, O-320-H). Its face diameters are in the conflicts below.
 - Valve guides stand .775 in (exhaust) and .715 in (intake) above the spring pocket (5-67).
 - Dry tappet clearance, .028 to .080 in, is set with square washers under the rocker fulcrum (5-90).
 
@@ -106,6 +106,7 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 | Question | Sources | Disposition |
 |---|---|---|
 | Dual magneto type | Cessna 11-8 says Bendix D4RN-2021, and 60294-9 (1977) times a D-2000 magneto (4-20). SSP-110-3 says D4RN-3000 with impulse coupling. PC-122-H lists 66E21567 (10-785124-115) and LW-682555-14, "20° lag" | Unresolved. The 1977 engine has a D-2000; the D-3000 looks like a later fit, not confirmed. Model the catalogue's part, and settle the fit with the airframe serial |
+| Valve seat sizes | 60294-9 Fig. 5-10 gives the ground face an outer diameter of 2.154 to 2.155 in (intake) and 1.740 to 1.750 in (exhaust). SSP-1776-5 gives the whole seat an outside diameter of 2.0815 to 2.083 and 1.7395 to 1.741 in, and a face cannot be wider than its seat | Unresolved. Use SSP-1776-5, the later source and the one that matches seats 72057 and 72058 |
 | Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | Unresolved. See measurement 2 |
 
 ## Open measurements, most important first
