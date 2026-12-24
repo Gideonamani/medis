@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from core.engine_interface import CylinderStation
+from core.engine_interface import CylinderStation, PropFlangeBushingSpec
 from core.gear_train import Gear, GearTrain
 from engines.lycoming_o320_h2ad.spec import S
 
@@ -29,6 +29,26 @@ X_CENTER_MAIN_END = X_CENTER_MAIN_CENTER - 0.5 * S.center_main_saddle_length
 X_REAR_MAIN_START = -S.rear_main_start
 X_REAR_MAIN_END = -S.rear_main_end
 X_CRANKCASE_REAR = -S.crankcase_length
+
+# The crankshaft's own faces. Its webs stand clear of the case's narrower saddles.
+X_PROP_FLANGE_FRONT = S.crank_nose_protrusion
+X_PROP_FLANGE_BACK = X_PROP_FLANGE_FRONT - S.prop_flange_thickness
+X_OIL_SLINGER_FWD, X_OIL_SLINGER_AFT = -S.oil_slinger_fwd, -S.oil_slinger_aft
+_PIN_AND_WEB = 0.5 * S.crankpin_width + S.crank_web_thickness
+X_CRANK_CENTER_START = X_CYL2 - _PIN_AND_WEB
+X_CRANK_CENTER_END = X_CYL3 + _PIN_AND_WEB
+X_CRANK_REAR_START = X_CYL4 - _PIN_AND_WEB
+X_CRANK_REAR_END = -S.crank_rear_end
+
+# Bushing A is indexed, the other five are alike: SI-1098Q Table 1, O-320-H2AD fixed pitch, 0.38 in flange.
+PROP_FLANGE_BUSHINGS = tuple(
+    PropFlangeBushingSpec(loc, "LW-18817-S" if loc == "A" else "LW-18815-S", 60.0 * n,
+                          S.bushing_lw18817_od if loc == "A" else S.bushing_lw18815_od, S.bushing_length,
+                          S.prop_flange_thickness, indexed=loc == "A")
+    for n, loc in enumerate("ABCDEF"))
+CRANKSHAFT_LABEL = "o320_h2ad_crankshaft_13B47026"  # PC-122-H Fig. 4 item 1
+PISTON_PART_NUMBER = "14D23914"  # PC-122-H Fig. 7 item 6
+OIL_RING_PART_NUMBER = "14H21950"  # item 10
 
 # (station, bank, crankpin angle): 1 right front, 2 left front, 3 right rear, 4 left rear (Cessna D2065-3-13 p. 11-7).
 _PLACES = {1: (X_CYL1, -1, 0.0), 2: (X_CYL2, +1, 180.0), 3: (X_CYL3, -1, 180.0), 4: (X_CYL4, +1, 0.0)}
@@ -67,3 +87,9 @@ GEAR_TRAIN = GearTrain(crank_sign=CRANK_ROTATION_SIGN, gears=(
     Gear("magneto", (), MAGNETO_CENTER_YZ, int(S.magneto_gear_teeth), "crank",
          evidence="derived: 21T from the 1:1 ratio, 60294-9 Fig. 2-2"),
 ))
+
+# Stations of the gears and the camshaft. The camshaft bores are PC-122-H Fig. 6's (research/02), 1 mm in from each edge.
+CAM_JOURNALS = ((-67.5, -49.5), (-145.5, -122.5), (-329.0, -305.0), (-510.0, -491.0))  # (aft, forward)
+CAM_FLANGE_X = (-519.5, X_CRANK_REAR_END - 1.0)  # (forward, aft face, which the gear seats on)
+X_PUMP_GEAR_AFT = X_CRANK_REAR_END - 0.5 * (S.crank_gear_face_width + S.pump_gear_face_width)  # centred on the crank gear
+X_TACH_SHAFT_AFT = X_CRANKCASE_REAR - 12.0

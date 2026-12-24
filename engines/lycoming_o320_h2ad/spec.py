@@ -17,6 +17,7 @@ from families.lycoming_parallel_valve.baseline_spec import BASELINE
 D = EvidenceStatus.DOCUMENTED
 DRV = EvidenceStatus.DERIVED
 REC = EvidenceStatus.RECONSTRUCTED
+ILL = EvidenceStatus.ILLUSTRATIVE
 U = EvidenceStatus.UNRESOLVED
 
 LIMITS = "SSP-1776-5 chart BD, ref. "
@@ -28,7 +29,16 @@ FIG6 = "PC-122-H Fig. 6, scaled (research/02), "
 SHARED = (
     "crank_radius", "crankpin_dia", "main_journal_dia", "conrod_length", "conrod_big_end_bore", "conrod_big_end_width",
     "conrod_small_end_width", "conrod_bolt_dia", "piston_pin_dia",
+    # The crankshaft is its own forging (13B47026), but the rods fix its pin width, and its flange takes the same bolts,
+    # pilot and STD-1211 plug (PC-122-H Fig. 4).
+    "crankpin_width", "crankpin_bore_id", "crank_nose_protrusion", "prop_flange_od", "prop_flange_bcd",
+    "prop_flange_pilot_od", "prop_flange_bore_id", "prop_flange_pilot_protrusion",
 )
+
+# The 9.00:1 piston's crown stands higher than the 8.5:1 piston's by the drop in clearance length, stroke / (ratio - 1),
+# if both work under the same chamber. This engine's head is its own, so the result is only illustrative.
+_STROKE = 3.875 * 25.4
+_CROWN_RISE = _STROKE * (1.0 / 7.5 - 1.0 / 8.0)
 
 SPEC: dict[str, Claim] = {name: BASELINE[name] for name in SHARED}
 SPEC.update({
@@ -59,6 +69,52 @@ SPEC.update({
     "magneto_shaft_clock_deg": scalar_claim(
         "magneto_shaft_clock_deg", 48.2, "deg", REC, GEARS + ": below horizontal, to the right of the crankshaft",
         notes="A diagram, not a drawing. Confirm from the case rear before the magneto pad is cut.",
+    ),
+
+    "crank_gear_face_width": mm_claim("crank_gear_face_width", 13.0, REC, "PC-122-H Fig. 4 item 6, by proportion to its 21 teeth"),
+    "cam_gear_face_width": mm_claim("cam_gear_face_width", 9.5, REC, "PC-122-H Fig. 5 item 5, by proportion to its 42 teeth"),
+    "pump_gear_face_width": mm_claim("pump_gear_face_width", 15.0, REC, "60294-9 Fig. 7-1 item 3, by proportion to its 16 teeth"),
+    "pump_shaft_dia": in_claim("pump_shaft_dia", 0.875, REC, "PC-122-H Fig. 15 item 15: the drive shaft's oil seal is 7/8 I.D."),
+
+    # Crankshaft
+    "crank_web_thickness": mm_claim("crank_web_thickness", 18.0, REC, "The D2J forging's, which Fig. 4 of PC-122-H resembles"),
+    "prop_flange_thickness": in_claim("prop_flange_thickness", 0.38, D, "SI-1098Q Table 1, O-320-H2AD fixed pitch"),
+    "prop_bolt_dia": in_claim("prop_bolt_dia", 7.0 / 16.0, D, "SI-1098Q Table 2 (LW-18815-S, LW-18817-S)"),
+    "bushing_lw18817_od": in_claim(
+        "bushing_lw18817_od", 0.67275, D, "SI-1098Q Tables 1 and 2, location A (0.6725-0.6730 in)",
+        notes="PC-122-H Fig. 4 prints LW-11817-S and LW-11815-S. SI-1098Q (2020) lists no such numbers and names this engine.",
+    ),
+    "bushing_lw18815_od": in_claim("bushing_lw18815_od", 0.62575, D, "SI-1098Q Tables 1 and 2, locations B to F (0.6255-0.6260 in)"),
+    "bushing_length": in_claim("bushing_length", 1.01, D, "SI-1098Q Table 2, dimension B of both"),
+    "oil_slinger_fwd": mm_claim("oil_slinger_fwd", 16.5, REC, FIG6 + "slinger groove 16.0 to 25.6 behind the nose, less running clearance"),
+    "oil_slinger_aft": mm_claim("oil_slinger_aft", 25.0, REC, FIG6 + "as above"),
+    "crank_rear_end": mm_claim(
+        "crank_rear_end", 524.0, REC, "Behind the rear saddle (513.3), leaving room for the pump gear's nut in front of the gears",
+        notes="The gear bolts to the end of the shaft: PC-122-H Fig. 4 items 2, 6, 7, 8.",
+    ),
+    "crank_gear_bolt_circle": mm_claim("crank_gear_bolt_circle", 45.0, REC, "PC-122-H Fig. 4 items 2, 7 and 8, by proportion"),
+
+    # Pistons (14D23914) and rings
+    "piston_od_skirt": in_claim("piston_od_skirt", 5.1090, D, "SSP-1776-5 piston table, 14D23914 minimum at the skirt"),
+    "piston_od_crown": in_claim("piston_od_crown", 5.0790, D, "SSP-1776-5 piston table, 14D23914 minimum at the top land"),
+    "piston_pin_bore": in_claim("piston_pin_bore", 1.1251, D, LIMITS + "603 (1.1249-1.1254 in)"),
+    "piston_pin_id": in_claim("piston_pin_id", 0.566, REC, "The LW-14078 pin's, same part number as the D2J's"),
+    "piston_compression_height": mm_claim(
+        "piston_compression_height", 43.0 + _CROWN_RISE, ILL,
+        f"The 8.5:1 piston's provisional 43.0 mm plus {_CROWN_RISE:.2f} mm for 9.00:1 under the same chamber",
+        notes="No source dimensions the 14D23914, and this cylinder head's chamber is not known.",
+    ),
+    "piston_ring_belt_height": mm_claim("piston_ring_belt_height", 43.0, ILL, "The 8.5:1 piston's; the same 74241 rings"),
+    "piston_height": mm_claim("piston_height", 82.0 + _CROWN_RISE, ILL, "The 8.5:1 piston's skirt with the higher crown"),
+
+    # Camshaft
+    "cam_journal_clearance": in_claim("cam_journal_clearance", 0.003, D, "SSP-1776-5 ref. 514 (.002 to .004 in, all engines)"),
+    "cam_lobe_base_radius": mm_claim("cam_lobe_base_radius", 14.5, ILL, "The D2J model's; Fig. 5 draws lobes a little larger than the journals"),
+    "cam_lobe_nose_radius": mm_claim("cam_lobe_nose_radius", 8.5, ILL, "The D2J model's"),
+    "cam_lobe_lift": mm_claim("cam_lobe_lift", 8.0, U, "The D2J model's, as a placeholder. No source gives this camshaft's lift"),
+    "fuel_pump_eccentric_x": mm_claim(
+        "fuel_pump_eccentric_x", 98.0, REC, FIG6 + "round boss ahead of the front bulkhead, 394.9 units",
+        notes="PC-122-H Fig. 5 draws one cam ahead of the six lobes, and the fuel pump pad is at the front (SSP-110-3).",
     ),
 
     # Lifters

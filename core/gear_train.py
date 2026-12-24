@@ -87,6 +87,19 @@ class GearTrain:
     def pitch_deg(self, key: str) -> float:
         return 360.0 / self[key].teeth
 
+    def tooth_phase_deg(self, key: str, crank_phase_deg: float = 0.0) -> float:
+        """Angle of one tooth of gear `key` from +Y towards +Z, so that every external mesh down to it runs tooth in
+        gap when the crank gear has a tooth at `crank_phase_deg`."""
+        g = self[key]
+        if g.driver is None:
+            return crank_phase_deg % self.pitch_deg(key)
+        if g.mesh != "external":
+            raise NotImplementedError(f"{key}: tooth phase of an internal mesh")
+        d = self[g.driver]
+        line = math.degrees(math.atan2(g.center_yz[1] - d.center_yz[1], g.center_yz[0] - d.center_yz[0]))
+        past = (line - self.tooth_phase_deg(d.key, crank_phase_deg)) % self.pitch_deg(d.key)
+        return (line + 180.0 + 0.5 * self.pitch_deg(key) + past * d.teeth / g.teeth) % self.pitch_deg(key)
+
     def center_distance(self, a: str, b: str) -> float:
         (ya, za), (yb, zb) = self[a].center_yz, self[b].center_yz
         return math.hypot(yb - ya, zb - za)

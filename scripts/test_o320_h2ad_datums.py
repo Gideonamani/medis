@@ -75,6 +75,37 @@ class GearTests(unittest.TestCase):
         self.assertLess(I.MAGNETO_CENTER_YZ[0], 0.0)
 
 
+    def test_a_tooth_meets_a_gap_on_every_line_of_centres(self):
+        for key in ("pump", "cam", "magneto"):
+            gear, driver = I.GEAR_TRAIN[key], I.GEAR_TRAIN[I.GEAR_TRAIN[key].driver]
+            line = math.degrees(math.atan2(gear.center_yz[1] - driver.center_yz[1], gear.center_yz[0] - driver.center_yz[0]))
+            for crank in (0.0, 41.3, 263.9):
+                turns = [(line + side - I.GEAR_TRAIN.tooth_phase_deg(g.key) - I.GEAR_TRAIN.angle(g.key, crank)) * g.teeth / 360.0
+                         for g, side in ((driver, 0.0), (gear, 180.0))]
+                # Mirrored across the line, the gears' tooth positions differ by half a tooth.
+                self.assertAlmostEqual((sum(turns) - 0.5) % 1.0 % 0.999999, 0.0, places=5, msg=key)
+
+
+class CrankTrainTests(unittest.TestCase):
+    def test_the_crankshaft_fits_between_and_behind_its_bearings(self):
+        self.assertGreater(I.X_CRANK_CENTER_START, I.X_CENTER_MAIN_CENTER + 0.5 * 33.5)
+        self.assertLess(I.X_CRANK_CENTER_END, I.X_CENTER_MAIN_CENTER - 0.5 * 33.5)
+        self.assertGreater(I.X_CRANK_REAR_START, I.X_REAR_MAIN_START)
+        self.assertLess(I.X_CRANK_REAR_END, I.X_REAR_MAIN_END)
+
+    def test_the_gears_share_a_plane_inside_the_rear_chamber(self):
+        crank = (I.X_CRANK_REAR_END - S.crank_gear_face_width, I.X_CRANK_REAR_END)
+        cam = (I.CAM_FLANGE_X[1] - S.cam_gear_face_width, I.CAM_FLANGE_X[1])
+        pump = (I.X_PUMP_GEAR_AFT, I.X_PUMP_GEAR_AFT + S.pump_gear_face_width)
+        for wide, narrow in ((pump, crank), (pump, cam)):
+            self.assertLessEqual(wide[0], narrow[0])
+            self.assertGreaterEqual(wide[1], narrow[1])
+        self.assertGreater(min(crank[0], cam[0], pump[0]), I.X_CRANKCASE_REAR)
+
+    def test_one_indexed_bushing_and_five_alike(self):
+        self.assertEqual([b.part_no for b in I.PROP_FLANGE_BUSHINGS], ["LW-18817-S"] + 5 * ["LW-18815-S"])
+
+
 class CaseDrawingTests(unittest.TestCase):
     """The case half in PC-122-H Fig. 6. A reading is good to about two units, 0.9 mm."""
 
@@ -105,7 +136,8 @@ class EvidenceTests(unittest.TestCase):
     def test_what_was_scaled_from_a_figure_is_not_called_documented(self):
         for name in ("camshaft_z", "gear_diametral_pitch", "cyl_bank_pitch_x", "cyl_bank_stagger_x", "crankcase_length"):
             self.assertIs(SPEC[name].status, EvidenceStatus.RECONSTRUCTED, name)
-        self.assertIs(SPEC["crankcase_deck_half_width"].status, EvidenceStatus.UNRESOLVED)
+        for name in ("crankcase_deck_half_width", "cam_lobe_lift"):
+            self.assertIs(SPEC[name].status, EvidenceStatus.UNRESOLVED, name)
 
 
 if __name__ == "__main__":
