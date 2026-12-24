@@ -28,6 +28,10 @@
       {
         "id": "lycoming_o320_e2h",
         "repo_path": "engines/lycoming_o320_e2h"
+      },
+      {
+        "id": "lycoming_o320_h2ad",
+        "repo_path": "engines/lycoming_o320_h2ad"
       }
     ],
     "powerplants": [
@@ -484,7 +488,8 @@
       "purpose": "Factory-new fits, clearances and shaft, bore and journal sizes. Gives the documented dimensions behind the clearance-fit pairs in the interference checks.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_h2ad"
       ],
       "source": {
         "landing_url": null,
@@ -521,9 +526,10 @@
         "engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md",
         "engines/lycoming_io320_b1a/research/crankcase.md",
         "engines/lycoming_io320_b1a/spec.py",
-        "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_d2j/spec.py",
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
+        "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "skills/engine-component-research/SKILL.md"
       ]
     },
@@ -587,7 +593,8 @@
       "purpose": "Maps each dash number to its parts catalogue, operator manual and overhaul manual, so the right publication is chosen before modelling a new variant.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_h2ad"
       ],
       "source": {
         "landing_url": null,
@@ -614,7 +621,8 @@
       ],
       "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
       "cited_by": [
-        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md"
+        "engines/lycoming_io320_b1a/research/01_core_datums_crankcase_cranktrain.md",
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md"
       ]
     },
     {
@@ -718,7 +726,8 @@
       "supports": [
         "engine-mounts",
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_h2ad"
       ],
       "source": {
         "landing_url": null,
@@ -739,10 +748,11 @@
       "also_at": [],
       "integrity_check": "2026-12-03: uploaded from the hashed download; Drive reports the same byte count.",
       "cited_by": [
-        "studies/engine-mounts/research/01_mount_types.md",
-        "studies/engine-mounts/research/02_case_mount_features.md",
         "engines/lycoming_io320_b1a/research/03_dynafocal_type2_mounts.md",
-        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md"
+        "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
+        "studies/engine-mounts/research/01_mount_types.md",
+        "studies/engine-mounts/research/02_case_mount_features.md"
       ]
     },
     {
@@ -1415,7 +1425,8 @@
       "applicability": "Cessna 172P (1981 & on, serial 17274010)",
       "purpose": "Establishes firewall-mounted nose-gear upper/lower trunnion attachment (Fig. 5-7), engine-mount/isolator stackup and bolt torques (Fig. 11-2, 11A-1), discontinuation of the enclosed battery box after 17272884 (\u00a716-20), and 1981 ground service receptacle Detail A (Fig. 16-3).",
       "supports": [
-        "c172p_17274010_lycoming_o320_d2j"
+        "c172p_17274010_lycoming_o320_d2j",
+        "lycoming_o320_h2ad"
       ],
       "source": {
         "download_url": "https://intaerotechamt.com/Cessna/C172_7786_SM.pdf",
@@ -1434,6 +1445,7 @@
       },
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (2,168,926 B) and SHA-256 verified against local extract; key diagrams visually inspected.",
       "cited_by": [
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
@@ -1883,6 +1895,39 @@
         "engines/lycoming_o320_e2h/spec.py",
         "engines/lycoming_o320_e2h/interfaces.py",
         "engines/lycoming_o320_e2h/configurations/factory-build.json"
+      ]
+    },
+    {
+      "id": "lyc-pc-122-h",
+      "doc_no": "PC-122-H 76 Series",
+      "title": "O-320-H 76 Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "January 2013",
+      "applicability": "exact-model (O-320-H1AD, -H1BD, -H2AD, -H2BD, -H3AD, -H3BD)",
+      "purpose": "Part numbers and figures for the O-320-H2AD: crankcase with its rear built in, crankshaft, camshaft and gears, lifters and stud rockers, sump, external oil pump and dual magneto; and the part-number comparison with the O-320-D2J.",
+      "supports": [
+        "lycoming_o320_h2ad"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-320-H%2520%252876%2520Series%2529%2520Parts%2520Catalog%2520PC-122-H.pdf",
+        "retrieved": "2026-12-24",
+        "provenance": "Publisher's website"
+      },
+      "file": {
+        "name": "O-320-H_76_Series_Parts_Catalog_PC-122-H.pdf",
+        "bytes": 2967737,
+        "pages": 61,
+        "sha256": "559a7d7547dcd924cd89a4dd81e936f98fdff6a9762bb363ffb71346831be339"
+      },
+      "drive": {
+        "id": "1yAsBPfAdMGdw_O8LZnpk8Ydj94yqcjX_",
+        "path": "MEDIS/Reference/Lycoming/O-320-H_76_Series_Parts_Catalog_PC-122-H.pdf"
+      },
+      "integrity_check": "2026-12-24: uploaded from the download by content hash; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md"
       ]
     }
   ]
