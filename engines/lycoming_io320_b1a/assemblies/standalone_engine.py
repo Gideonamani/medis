@@ -26,6 +26,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from core.part_motion import on_cylinder
 from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.assemblies import (
@@ -85,7 +86,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0) -> list[bd.Shape]:
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg)], f"PistonRod_Cyl{n}"))
         cylinder = _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
-        out.extend(with_role(cylinder, "cylinder", str(n)))
+        out.extend(on_cylinder(with_role(cylinder, "cylinder", str(n)), n))
     return out
 
 

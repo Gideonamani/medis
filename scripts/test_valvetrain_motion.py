@@ -93,27 +93,6 @@ class ValveTrainMotionTest(unittest.TestCase):
                 pose = VM.valve_pose(cyl, side, VM.REST_CRANK_DEG)
                 self.assertEqual(pose.tappet.shift, (0.0, 0.0, 0.0))
 
-    def test_classify_names(self):
-        self.assertEqual(VM.classify("Cylinder_2__pushrod_1"), ("pushrod", 2, "intake"))
-        self.assertEqual(VM.classify("Cylinder_3__rocker_2"), ("rocker", 3, "exhaust"))
-        self.assertEqual(VM.classify("Cylinder_4__rocker_arm_bushing_1"), ("rocker", 4, "intake"))
-        self.assertEqual(VM.classify("Cylinder_1__exhaust_rotator_cap"), ("valve", 1, "exhaust"))
-        self.assertEqual(VM.classify("Cylinder_1__intake_upper_retainer"), ("valve", 1, "intake"))
-        self.assertEqual(VM.classify("Cylinder_1__intake_outer_spring"), ("spring", 1, "intake"))
-        self.assertEqual(VM.classify("Cylinder_4__exhaust_inner_spring"), ("spring", 4, "exhaust"))
-        self.assertIsNone(VM.classify("Cylinder_1__intake_lower_spring_seat"))
-        self.assertIsNone(VM.classify("Cylinder_1__rocker_shaft_LW-13790"))
-        self.assertTrue(VM.node_center_needed("Valvetrain__tappet_body_72877_3"))
-        with self.assertRaises(ValueError):
-            VM.classify("Valvetrain__tappet_body_72877")
-
-    def test_tappet_parts_find_their_guide(self):
-        for cyl in (1, 2, 3, 4):
-            for side in VM.SIDES:
-                guide = VM.I.tappet_guide(cyl, VM.guide_index(cyl, side))
-                centre = guide.point(10.0)
-                self.assertEqual(VM.classify("Valvetrain__pushrod_socket_78524_5", centre), ("tappet", cyl, side))
-
 
 if __name__ == "__main__":
     unittest.main()

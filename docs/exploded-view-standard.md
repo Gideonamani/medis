@@ -12,6 +12,7 @@ The layout is authored once per engine architecture, and only the distances are 
 | --- | --- | --- |
 | **Roles**: what a part is (`cylinder`, `sump`, `cowl_upper`), with a unit where there are several (`cylinder:2`) | `core/part_roles.py` | a new kind of part appears |
 | **Stated roles**: each builder says what it makes, with `with_role(parts, "sump")` | where the part is built | a part is added |
+| **Stated motions**: how the running engine moves a part, with `with_motion(parts, "crank")` (`core/part_motion.py`); posed by `scripts/engine_motion.py` | where the part is built | a moving part is added |
 | **Templates**: each role's lane, order, gap and stage | `core/explode_templates/` | a new architecture appears (radial, inline, turboprop) |
 | **Solver and checks**: stacks each lane outwards from the crankshaft on measured boxes | `core/explode_layout.py` | not with the number of models |
 | **Exceptions**: what one model does differently, each with a reason | `explode.json` beside the model | rarely; one that several models need belongs in the template |

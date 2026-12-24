@@ -20,6 +20,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from engines.lycoming_o320_d2j import interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
@@ -317,7 +318,7 @@ def propeller_parts(*, include_spinner: bool = True) -> list[bd.Solid]:
         parts += with_role([styled(_washer(y, z), f"A1638-11_Washer_{i}", Palette.MACHINED_STEEL),
                             styled(_bolt(y, z, xb), f"A2513-38_Propeller_Bolt_{i}", Palette.MACHINED_STEEL)],
                            "propeller_bolts")
-    with_role(parts, "propeller")
+    with_motion(with_role(parts, "propeller"), "crank")
     clock = P["blade_clock_deg"].value
     if abs(clock) > 1e-9:
         parts = [styled(p.rotate(bd.Axis.X, clock), p.label, p.color) for p in parts]

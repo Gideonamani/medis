@@ -212,6 +212,8 @@ def build_bracketed_alternator(one_bracket: str | None = None) -> list[bd.Solid]
             "output_",
             "field_",
         ),
+        turning=("v_belt_pulley_study", "external_cooling_fan", "rotor_shaft", "claw_pole_rotor_envelope"),
+        belt="alternator",
     )
 
     # Register the eyes to the ALX end-frame faces and the shoes to the current case pads.

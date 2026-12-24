@@ -37,6 +37,7 @@ from cad.build123d import memo
 from core import castings as C
 from core import materials as M
 from core.materials import Palette
+from core.part_motion import SIDES, with_motion
 from core.part_roles import with_role
 from core.primitives import hex_head
 from families.lycoming_parallel_valve import reference_interfaces as I
@@ -248,6 +249,9 @@ def _tappet(cyl: int, index: int, crank_deg: float) -> bd.Compound:
     guide = I.tappet_guide(cyl, index)
     side = "fwd" if index == 0 else "aft"
     tappet = locate_tappet(guide, tappet_cam_face_station(cyl, index, crank_deg), f"hydraulic_tappet_cyl{cyl}_{side}")
+    # the valve it works: the intake valve is forward on the left bank and aft on the right, which is turned round
+    side = SIDES[index if guide.station.bank_sign > 0 else 1 - index]
+    with_motion(tappet, "tappet", str(cyl), side)
     return with_role(tappet, "crankcase_half", "left" if guide.station.bank_sign > 0 else "right")
 
 
@@ -267,10 +271,11 @@ def _idler(which: int, crank_deg: float) -> list[bd.Shape]:
         ey, ez = iy + 4.5 * math.cos(ecc_a), iz + 4.5 * math.sin(ecc_a)
         gear = C.fuse_all([gear, C.cyl_x(IDLER_TEETH_X[0] - 7.0, IDLER_TEETH_X[0] + 0.5, 35.0, y=ey, z=ez)])
     gear = C.cut_all(gear, [C.cyl_x(IDLER_TEETH_X[0] - 9.0, IDLER_TEETH_X[1] + 2.0, 22.2, y=iy, z=iz)])
-    out: list[bd.Shape] = [M.style(gear, f"idler_gear_{tag}_{I.IDLER_GEAR_TEETH}T", "gear_steel")]
+    key = "idler_ul" if which == 0 else "idler_lr"  # in valvetrain/gear_train.py
+    out: list[bd.Shape] = [with_motion(M.style(gear, f"idler_gear_{tag}_{I.IDLER_GEAR_TEETH}T", "gear_steel"), "gear", key)]
     bush = C.cut_all(C.cyl_x(IDLER_TEETH_X[0] - 0.5, IDLER_FLANGE[0] - 0.6, 22.0, y=iy, z=iz),
                      [C.cyl_x(IDLER_TEETH_X[0] - 2.0, IDLER_FLANGE[0] + 1.0, 18.3, y=iy, z=iz)])
-    out.append(M.style(bush, f"idler_bushing_77309_{tag}", "bearing_bronze"))
+    out.append(with_motion(M.style(bush, f"idler_bushing_77309_{tag}", "bearing_bronze"), "gear", key))
     # flanged idler shaft LW-13796 bolted to the crankcase pad (ears at IDLER_EAR_R)
     a = math.radians(IDLER_EAR_ANG_DEG[which])
     ears = [(iy + IDLER_EAR_R * math.cos(a), iz + IDLER_EAR_R * math.sin(a)),
@@ -310,7 +315,7 @@ def build_camshaft(crank_deg: float = 0.0) -> bd.Compound:
     body = _cam_body(crank_deg)
     children: list[bd.Shape] = [M.style(body, "camshaft_LW18840", "machined_steel", Palette.MACHINED_STEEL)]
     children.extend(_cam_gear(crank_deg))
-    return bd.Compound(label="io320_b1a_camshaft_LW18840", children=children)
+    return bd.Compound(label="io320_b1a_camshaft_LW18840", children=with_motion(children, "cam"))
 
 
 @memo

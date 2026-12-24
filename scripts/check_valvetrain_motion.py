@@ -32,6 +32,7 @@ import build123d as bd  # noqa: E402
 from OCP.gp import gp_Quaternion, gp_Trsf, gp_Vec  # noqa: E402
 
 import valvetrain_motion as VM  # noqa: E402
+from core.part_motion import stated_motion  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA  # noqa: E402
@@ -125,13 +126,12 @@ def check_chain(angles, fails, report):
     for side in VM.SIDES:
         index = VM.SIDES.index(side) + 1
         roles = {}
-        for name in parts:
-            c = VM.classify(f"Cylinder_{cyl}__{name}")
-            if c and c[0] in VM.ROLES and c[2] == side:
-                roles[name] = c[0]
+        for name, part in parts.items():
+            motion = stated_motion(part)
+            if motion and motion.kind in VM.ROLES and motion.side == side:
+                roles[name] = motion.kind
         # The valve springs are compressed by a scale, not moved as rigid solids, so they are left out here.
-        statics = [n for n in parts if VM.classify(f"Cylinder_{cyl}__{n}") is None
-                   and ("spring" not in n or n.endswith("spring_seat"))]
+        statics = [n for n, part in parts.items() if stated_motion(part) is None]
         socket = sockets[VM.guide_index(cyl, side)]
         tip = "exhaust_rotator_cap" if side == "exhaust" else "intake_valve_17A23938"
         rocker, rod = f"rocker_{index}", f"pushrod_{index}"

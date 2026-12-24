@@ -28,6 +28,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I
 from powerplants.geometry import styled
@@ -732,7 +733,7 @@ def build_pa30_propeller(
         rot = bd.Rot(X=I.CRANK_ROTATION_SIGN * prop_deg)
         parts = [styled(p.moved(rot), p.label, p.color) for p in parts]
 
-    return bd.Compound(label="PA30_HC_E2YL_2BS_Propeller_and_Spinner", children=with_role(parts, "propeller"))
+    return bd.Compound(label="PA30_HC_E2YL_2BS_Propeller_and_Spinner", children=with_motion(with_role(parts, "propeller"), "crank"))
 
 
 @model

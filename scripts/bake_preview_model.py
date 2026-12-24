@@ -68,7 +68,7 @@ def template_baker(v: EngineVariant) -> Baker:
     folder through its spec, which the variant registry imports by name)."""
     assembly = v.assembly_module.replace(".", "/") + ".py"
     return Baker(v.preview["model_id"], f"{v.preview['model_id']}-operating-internals", v.preview["model_id"],
-                 ("scripts/bake_o320_web_release.py", assembly, f"engines/{v.engine_id}/spec.py"))
+                 ("scripts/bake_engine_web_release.py", assembly, f"engines/{v.engine_id}/spec.py"))
 
 
 BAKERS: dict[str, Baker] = {
@@ -81,7 +81,7 @@ BAKERS: dict[str, Baker] = {
             "lycoming-o320-d2j",
             "lycoming-o320-d2j-operating-internals",
             "lycoming-o320-d2j",
-            ("scripts/bake_o320_web_release.py",
+            ("scripts/bake_engine_web_release.py",
              "engines/lycoming_o320_d2j/assemblies/standalone_engine.py"),
         ),
         Baker(
@@ -96,7 +96,7 @@ BAKERS: dict[str, Baker] = {
             "lycoming-io320-b1a",
             "lycoming-io320-b1a-operating-internals",
             "lycoming-io320-b1a",
-            ("scripts/bake_io320_web_release.py",
+            ("scripts/bake_engine_web_release.py",
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py"),
         ),
         Baker(
@@ -220,6 +220,7 @@ def _part_key(part) -> tuple:
     finish = getattr(getattr(part, "material", None), "name", None)
     color = tuple(round(c, 6) for c in part.color) if getattr(part, "color", None) is not None else None
     return (round(part.volume, 9), len(part.faces()), finish, color, getattr(part, "part_role", None),
+            getattr(part, "part_motion", None),
             tuple(round(v, 6) for v in (*box.min, *box.max)))
 
 
@@ -254,7 +255,7 @@ def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> t
     compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
+    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
     contract = out / f"{name}-contract.json"
     (out / "lycoming-o320-d2j-contract.json").replace(contract)
     return out / f"{name}.glb", contract
@@ -280,7 +281,7 @@ def bake_template_engine(baker: Baker, name: str, out: Path, engine_cache: Path 
     compound = bd.Compound(label=f"Lycoming_{v.model}", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_o320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
+    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
          "--engine", v.engine_id])
     contract = out / f"{name}-contract.json"
     (out / f"{baker.model_id}-contract.json").replace(contract)
@@ -312,7 +313,8 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
     compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_io320_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
+    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
+         "--engine", "lycoming_io320_b1a"])
     contract = out / f"{name}-contract.json"
     (out / "lycoming-io320-b1a-contract.json").replace(contract)
     return out / f"{name}.glb", contract

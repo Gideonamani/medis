@@ -19,6 +19,7 @@ from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 
 from core import castings as C
 from core.materials import Palette
+from core.part_motion import with_motion
 from core.part_roles import with_role
 
 
@@ -94,8 +95,10 @@ def leaf_parts(shape):
         yield shape
 
 
-def placed(model, pose, name, prefixes):
-    """The leaves of `model` whose labels start with `prefixes`, moved by `pose` and renamed `<name>_<label>`."""
+def placed(model, pose, name, prefixes, *, turning=(), belt=""):
+    """The leaves of `model` whose labels start with `prefixes`, moved by `pose` and renamed `<name>_<label>`. Those
+    labelled in `turning`, which must all be there, turn with the belt drive `belt`."""
+    missing = set(turning)
     leaves = []
     for item in leaf_parts(model):
         if item.label.startswith(prefixes):
@@ -104,8 +107,13 @@ def placed(model, pose, name, prefixes):
             occurrence = BRepBuilderAPI_Transform(item.wrapped, pose.wrapped.Transformation(), True)
             moved = bd.Shape.cast(occurrence.Shape())
             leaves.append(part(moved, f"{name}_{item.label}", item.color or Palette.MACHINED_ALUMINUM, many=True))
+            if item.label in turning:
+                with_motion(leaves[-1], "belt", belt)
+                missing.discard(item.label)
     if not leaves:
         raise ValueError(f"Missing exterior geometry for {name}")
+    if missing:
+        raise ValueError(f"{name}: no turning part {sorted(missing)}")
     return leaves
 
 
@@ -190,10 +198,10 @@ def ring_on_crank(prop_face_x: float, crank_deg: float, bushings, *, prop_flange
         u, v = -radius * sin(angle), -radius * cos(angle)
         bores.append(C.cyl_along((u, v, 44), (u, v, 72), bushing.od + .35))
     installed = bd.Rot(X=rotation_sign * crank_deg) * bd.Pos(X=ring_origin_x(prop_face_x)) * bd.Rot(Y=90)
-    return with_role([
+    return with_motion(with_role([
         part(support.cut(*bores).moved(installed), "74414_support_Type2_prop_flange", Palette.DARK_CAST_GRAY),
         part(ring.moved(installed), "72566_149_tooth_visual_ring", Palette.GEAR_STEEL),
-    ], "starter_ring")
+    ], "starter_ring"), "crank")
 
 
 def breather(x_accessory_back: float):

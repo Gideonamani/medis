@@ -75,12 +75,13 @@ class PA30InstallationStoryBakeTests(unittest.TestCase):
             src.write_bytes(web_glb.pack_glb(doc, binary))
 
             unopt = out / "pa30.unopt.glb"
-            part_names, plan = baker.bake_animations(src, unopt, require_valvetrain=False)
+            part_names, plan = baker.bake_animations(src, unopt, require_all=False)
             self.assertEqual(len(part_names), len(parts))
 
             # Rings and wrist pin ride in the piston: they slide with it, and only the rod swings.
             baked = web_glb.load_glb(unopt)[0]
-            self.assertNotIn("part_role", json.dumps(baked))  # the roles are the bake's, not the published file's
+            self.assertNotIn("part_role", json.dumps(baked))  # what the builders stated is the bake's, not the published file's
+            self.assertNotIn("part_motion", json.dumps(baked))
             operating = baked["animations"][0]
             paths: dict[str, set[str]] = {}
             for channel in operating["channels"]:

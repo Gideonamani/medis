@@ -18,6 +18,7 @@ from cad.build123d import memo
 
 from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from core.primitives import hex_head, label_shape
 from core.shared_parts import shared
@@ -771,7 +772,7 @@ def build_piston_rod_at_cylinder(
         bd.Location((st.x, pin_y, pin_z))
     )
     rod.label = f"cyl{cyl_number}_conrod"
-    with_role(rod, "piston", str(cyl_number))
+    with_motion(with_role(rod, "piston", str(cyl_number)), "rod", str(cyl_number))
 
     # Piston crown faces +Y for left bank (+1) and -Y for right bank (-1)
     piston = bd.Compound(children=shared(
@@ -780,7 +781,7 @@ def build_piston_rod_at_cylinder(
         piston = piston.rotate(bd.Axis.X, 180.0)
     piston = piston.moved(bd.Location((st.x, wrist_y, wrist_z)))
     piston.label = f"cyl{cyl_number}_piston"
-    with_role(piston, "piston", str(cyl_number))
+    with_motion(with_role(piston, "piston", str(cyl_number)), "piston", str(cyl_number))
 
     return bd.Compound(label=f"cyl{cyl_number}_piston_rod", children=[rod, piston])
 

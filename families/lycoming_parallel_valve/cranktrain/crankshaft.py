@@ -28,6 +28,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core import materials as M
+from core.part_motion import with_motion
 from core.part_roles import with_role
 from core.primitives import hex_head
 from core.shared_parts import shared
@@ -1424,7 +1425,7 @@ def build_crankshaft(
 
     default_label = "io320_b1a_crankshaft_75012" if iface is I else "lycoming_crankshaft"
     compound_label = label or getattr(iface, "CRANKSHAFT_LABEL", default_label)
-    return bd.Compound(label=compound_label, children=with_role(children, "crankshaft"))
+    return bd.Compound(label=compound_label, children=with_motion(with_role(children, "crankshaft"), "crank"))
 
 
 @model

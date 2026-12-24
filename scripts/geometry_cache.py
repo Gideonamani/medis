@@ -275,6 +275,11 @@ def _role(solid: bd.Shape) -> str | None:
     return getattr(solid, "part_role", None)
 
 
+def _motion(solid: bd.Shape) -> str | None:
+    """How the running engine moves it (`core.part_motion.with_motion`), if it does."""
+    return getattr(solid, "part_motion", None)
+
+
 def _face_paint(solid: bd.Shape) -> dict | None:
     """Per-face paint (`cad.build123d.paint`): colours and named finishes keyed by face ordinal. BREP keeps the face
     order, so the ordinals still name the same faces after a reload."""
@@ -319,7 +324,7 @@ def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tupl
             assert bd.export_brep(solid, tmp / file), f"could not write {file}"
             records[group].append({"file": file, "kind": _kind(solid), "label": solid.label,
                                    "color": _color(solid), "finish": _finish(solid), "paint": _face_paint(solid),
-                                   "role": _role(solid),
+                                   "role": _role(solid), "motion": _motion(solid),
                                    "solids": len(solid.solids()), "volume": solid.volume,
                                    "valid": solid.is_valid,
                                    "box": _box(solid)})
@@ -347,6 +352,8 @@ def _load(entry: Path, manifest: dict) -> dict[str, list[bd.Shape]]:
                 _restore_face_paint(solid, rec["paint"])
             if rec["role"] is not None:
                 solid.part_role = rec["role"]
+            if rec["motion"] is not None:
+                solid.part_motion = rec["motion"]
             # it must reload as valid as it was built (a part built invalid stays a finding of the checks, not the cache)
             ok = solid.is_valid == rec.get("valid", True) and len(solid.solids()) == rec["solids"] and abs(solid.volume - rec["volume"]) <= _TOL * max(1.0, rec["volume"])
             ok = ok and all(abs(a - b) <= 1e-6 for a, b in zip(_box(solid), rec["box"]))

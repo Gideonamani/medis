@@ -16,6 +16,7 @@ from cad.build123d import memo
 
 from core import castings as C
 from core.materials import Palette
+from core.part_motion import SIDES, with_motion
 from core.primitives import hex_head, label_shape
 from families.lycoming_parallel_valve import reference_interfaces as I
 from families.lycoming_parallel_valve.reference_spec import R as S
@@ -444,7 +445,12 @@ def _valve_hardware(index, layout=BASELINE_ROCKER_BOX):
         rows.append((keeper & clip, f"keeper_{'left' if sign < 0 else 'right'}", Palette.DARK_STEEL))
     if not intake:
         rows.append((_cylinder(stem + 1.6, top, top + EXHAUST_CAP_HEIGHT, x, VALVE_Y), "rotator_cap", Palette.MACHINED_STEEL))
-    return [label_shape(shape, f"{side}_{name}", color) for shape, name, color in rows]
+    parts = [label_shape(shape, f"{side}_{name}", color) for shape, name, color in rows]
+    fixed = ("seat", "guide", "lower_spring_seat")
+    for part, (_, name, _) in zip(parts, rows, strict=True):
+        if name not in fixed:
+            with_motion(part, "spring" if name.endswith("_spring") else "valve", side=side)
+    return parts
 
 
 def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
@@ -577,13 +583,14 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
         retainer = retainer - _cylinder(2, retainer_z - 1, retainer_z + 3, 0, 49)
         yield label_shape(retainer, "shroud_lockplate_LW-12272", Palette.FASTENER_CADMIUM)
     for index, x in enumerate(VALVE_X, 1):
+        side = SIDES[index - 1]
         first, last = _shroud_endpoints(x, layout)
         rocker = _rocker_arm(x, exhaust=index == 2, rod_start=first, rod_tip=last, layout=layout)
-        yield _named_solid(rocker, f"rocker_{index}", Palette.FORGED_STEEL)
+        yield with_motion(_named_solid(rocker, f"rocker_{index}", Palette.FORGED_STEEL), "rocker", side=side)
         sleeve = _between(S.head_rocker_arm_bush_od / 2,
                           (x - 5.8, SHAFT_Y, shaft_z), (x + 5.8, SHAFT_Y, shaft_z),
                           S.head_rocker_arm_bush_bore / 2)
-        yield label_shape(sleeve, f"rocker_arm_bushing_{index}", Palette.BEARING_BRONZE)
+        yield with_motion(label_shape(sleeve, f"rocker_arm_bushing_{index}", Palette.BEARING_BRONZE), "rocker", side=side)
         start, tip = map(bd.Vector, (first, last))
         axis = tip - start
         end = _shroud_stop(start, axis, layout)
@@ -605,7 +612,7 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
             )
             finish = Palette.STAINLESS_TUBE
         yield _named_solid(shroud, f"pushrod_shroud_{index}_68987", finish)
-        yield _named_solid(rod, f"pushrod_{index}", Palette.MACHINED_STEEL)
+        yield with_motion(_named_solid(rod, f"pushrod_{index}", Palette.MACHINED_STEEL), "pushrod", side=side)
         for number, seal in enumerate(seals, 1):
             yield label_shape(seal, f"shroud_{index}_seal_{number}", Palette.RUBBER_HOSE)
 

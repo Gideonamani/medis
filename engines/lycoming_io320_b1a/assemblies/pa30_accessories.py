@@ -197,7 +197,8 @@ def _generator(fit):
     options = ("field_frame", "drive_end_frame", "brush_end_frame", "v_belt_pulley",
                "armature_shaft", "barrel_terminal")
     exterior = _placed(charging_variants.build_variant("1101915"),
-                       _rear(x, (y, z), 90), "Delco_1101915", options)
+                       _rear(x, (y, z), 90), "Delco_1101915", options,
+                       turning=("v_belt_pulley_study", "armature_shaft"), belt="generator")
     shoes = [
         _box(-116, -104, I.ALT_FWD_PAD_Z - 11.5, 38, 92, 11.4),
         _box(-221, -105, I.ALT_AFT_PAD_Z - 11.5, 47, 93, 11.4),

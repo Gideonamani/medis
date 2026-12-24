@@ -1,6 +1,6 @@
 """Merge the web GLBs of several engines of one family into one shared part library (scaling plan, shared-part bake).
 
-Each input is an engine's animated, unoptimised GLB (`<name>.unopt.glb` from scripts/bake_o320_web_release.py). A part
+Each input is an engine's animated, unoptimised GLB (`<name>.unopt.glb` from scripts/bake_engine_web_release.py). A part
 that two engines build alike (same mesh data, same material, same place) is stored once. A part only one engine has, or
 one that differs, is stored under its own node; when its name is already taken by a different part it gets the suffix
 `@<variant>`. Every clip is kept per engine as `<clip>@<variant>`, retargeted to the library's nodes.

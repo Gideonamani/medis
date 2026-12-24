@@ -103,7 +103,8 @@ def stated_role(part) -> PartRole | None:
 
 
 def carry_role(source, target):
-    """`target`, a new shape made from `source`, with the role `source` states."""
-    if stated_role(source) is not None:
-        target.part_role = source.part_role
+    """`target`, a new shape made from `source`, with the role `source` states, and its motion (`core.part_motion`)."""
+    for stated in ("part_role", "part_motion"):
+        if getattr(source, stated, None) is not None:
+            setattr(target, stated, getattr(source, stated))
     return target

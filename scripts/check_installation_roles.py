@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Every part an installation adds round its engine says what it is, so the exploded view has a place for it.
+"""Every part an installation adds round its engine says what it is, so the exploded view has a place for it, and the
+propeller and spinner say they turn with the crank.
 
   python scripts/check_installation_roles.py c172p-o320-d2j-installation
   python scripts/check_installation_roles.py pa30-io320-b1a-left
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
 from core.hardware_names import parse as parse_hardware  # noqa: E402
+from core.part_motion import stated_motion  # noqa: E402
 from core.part_roles import PartRole, stated_role  # noqa: E402
 from installation_clip import INSTALLATIONS  # noqa: E402
 
@@ -50,8 +52,12 @@ def problems(roles: dict[str, PartRole | None]) -> list[str]:
 def main() -> int:
     if len(sys.argv) != 2 or sys.argv[1] not in INSTALLATIONS:
         raise SystemExit(f"usage: check_installation_roles.py {'|'.join(INSTALLATIONS)}")
-    roles = {name: stated_role(solid) for name, solid in installed_parts(sys.argv[1]).items()}
-    found = problems(roles)
+    parts = installed_parts(sys.argv[1])
+    roles = {name: stated_role(solid) for name, solid in parts.items()}
+    found = problems(roles) + [
+        f"{name} does not turn with the crank: state it where it is built (core.part_motion.with_motion)"
+        for name, role in roles.items()
+        if role and role.role.startswith(("propeller", "spinner")) and str(stated_motion(parts[name])) != "crank"]
     for line in found:
         print("  " + line)
     print(f"{sys.argv[1]}: {len(roles)} installed parts, {len({str(r) for r in roles.values()})} roles, {len(found)} problem(s)")
