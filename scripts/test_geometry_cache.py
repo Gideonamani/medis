@@ -242,6 +242,12 @@ def _builder_for_dependency_test() -> dict:
     return {"x": [_helper_for_dependency_test()]}
 
 
+def _any_engine_builder() -> dict:
+    from families.lycoming_parallel_valve.variants import VARIANTS
+
+    return {"x": [v.spec.stroke for v in VARIANTS.values()]}
+
+
 @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
 class GeometryCacheDependencyTest(unittest.TestCase):
     """What a builder can reach is its key (real repository files, no mocks)."""
@@ -285,6 +291,36 @@ class GeometryCacheDependencyTest(unittest.TestCase):
         self.assertEqual(own[f"{here}::_helper_for_dependency_test:_CONSTANT_FOR_DEPENDENCY_TEST"], "4.5")
         self.assertIn("engines/lycoming_io320_b1a/subassemblies/crankcase.py", files, "imports inside a body count")
         self.assertIn("engines/lycoming_io320_b1a/__init__.py", files, "package __init__ files count")
+
+    def test_an_engine_group_is_keyed_on_the_engine_it_builds(self) -> None:
+        """The registry imports an engine's spec and interfaces by a computed name, so an edit there reused the solids
+        built from the old ones (#422)."""
+        from families.lycoming_parallel_valve.variants import VARIANTS
+        from scripts.geometry_cache import _inputs
+
+        e2h = {"engines/lycoming_o320_e2h/spec.py", "engines/lycoming_o320_e2h/interfaces.py"}
+        for engine_id in ("lycoming_o320_e2h", "lycoming_o320_d2j"):
+            for name, build, args in VARIANTS[engine_id].standalone_groups(crank_deg=0.0):
+                if engine_id not in args:
+                    continue  # the same parts on every engine
+                files = _inputs(build, args)[1]
+                if engine_id == "lycoming_o320_e2h":
+                    self.assertLessEqual(e2h, files, name)
+                else:
+                    self.assertFalse(e2h & files, f"{name}: another engine's edit must not rebuild the D2J")
+
+    def test_a_builder_that_names_no_engine_is_keyed_on_all_of_them(self) -> None:
+        from families.lycoming_parallel_valve.variants import VARIANTS
+        from scripts.geometry_cache import _inputs
+
+        files = _inputs(_any_engine_builder, ())[1]
+        self.assertLessEqual({f"engines/{engine_id}/spec.py" for engine_id in VARIANTS}, files)
+
+    def test_a_stand_in_for_a_moved_module_is_followed(self) -> None:
+        from scripts.geometry_cache import _closure
+
+        self.assertIn("accessories/slick_4373/geometry.py",
+                      _closure({"engines.lycoming_io320_b1a.subassemblies.slick_4373"}))
 
 
 if __name__ == "__main__":
