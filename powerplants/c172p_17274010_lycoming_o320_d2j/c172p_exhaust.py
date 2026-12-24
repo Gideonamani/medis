@@ -115,6 +115,38 @@ def _filleted_wire(
     return bd.Wire(edges)
 
 
+def bent_tube_wire(points, bend_r: float, straight_ends: tuple[float, float] = (0.0, 0.0)) -> bd.Wire:
+    """Line + tangent-arc wire through `points` with every corner bent at exactly `bend_r`.
+
+    Unlike `_filleted_wire`, which shortens a bend that does not fit, this raises, so a published radius is the one built.
+    """
+    pts = [bd.Vector(p) for p in points]
+    dirs = [(b - a).normalized() for a, b in zip(pts, pts[1:])]
+    tangents = [0.0] + [
+        bend_r * math.tan(0.5 * math.acos(max(-1.0, min(1.0, u.dot(v))))) for u, v in zip(dirs, dirs[1:])
+    ] + [0.0]
+    edges: list[bd.Edge] = []
+    start = pts[0]
+    for i, u in enumerate(dirs):
+        spare = (pts[i + 1] - pts[i]).length - tangents[i] - tangents[i + 1]
+        need = (straight_ends[0] if i == 0 else 0.0) + (straight_ends[1] if i == len(dirs) - 1 else 0.0)
+        if spare < need - 1e-6:
+            raise ValueError(f"leg {i}: {spare:.1f} mm straight left at R {bend_r}, needs {need:.1f}")
+        end = pts[i + 1] - u * tangents[i + 1]
+        if (end - start).length > 1e-3:
+            edges.append(bd.Edge.make_line(start, end))
+        if i < len(dirs) - 1:
+            v = dirs[i + 1]
+            leave = pts[i + 1] + v * tangents[i + 1]
+            if tangents[i + 1] > 1e-3:
+                to_center = (v - u).normalized()
+                half = math.atan(tangents[i + 1] / bend_r)
+                middle = pts[i + 1] + to_center * (bend_r / math.cos(half) - bend_r)
+                edges.append(bd.Edge.make_three_point_arc(end, middle, leave))
+            start = leave
+    return bd.Wire(edges)
+
+
 # Swept parts allowed a bend tighter than their tube radius, each with the reason it is still open.
 # Anything else raises in `tube_sweep`; scripts/check_c172p_part2_plumbing_exhaust.py prints this
 # list and fails if it grows.
@@ -168,8 +200,7 @@ def _stub_anchor(cyl_num: int) -> tuple[bd.Vector, bd.Vector]:
 
 def _longest_straight(cyl_num: int) -> tuple[bd.Vector, bd.Vector, float]:
     """(start, unit direction, length) of the longest straight run of riser `cyl_num`, between its bends."""
-    pts, _, _ = _riser_waypoints(cyl_num)
-    wire = _filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
+    wire = riser_path(cyl_num)
     best = max((e for e in wire.edges() if e.geom_type == bd.GeomType.LINE), key=lambda e: e.length)
     a, b = best @ 0.0, best @ 1.0
     return a, (b - a).normalized(), best.length
@@ -246,16 +277,19 @@ def muffler_shroud_ports() -> dict[str, tuple[bd.Vector, bd.Vector, float]]:
 
 def _riser_waypoints(cyl_num: int) -> tuple[list[bd.Vector], bd.Vector, bd.Vector]:
     """Polyline of riser `cyl_num`: straight down out of its `stack_mate(n)` port, through the routed corners
-    in `c172p_exhaust_routes.py`, and straight into its muffler end stub. Each corner is rounded at
-    `ROUTES.RISER_BEND_R` by `_filleted_wire`."""
+    in `c172p_exhaust_routes.py`, and straight into its muffler end stub. `riser_path` rounds each corner."""
     mate, _ = stack_mate(cyl_num)
     start = mate.origin + mate.z_dir * 5.2  # 0.2 mm below 5 mm exhaust flange
     tip, inward = _stub_anchor(cyl_num)
     # Riser stops 1.5 mm outboard of the muffler stub tip so the 1555014-2 slip clamp bridges cleanly
     end = tip - inward * 1.5
-    lead = ROUTES.RISER_LEAD
-    pts = [start, start + mate.z_dir * lead, *(bd.Vector(*c) for c in ROUTES.RISER_CORNERS[cyl_num]), end - inward * lead, end]
+    pts = [start, *(bd.Vector(*c) for c in ROUTES.RISER_CORNERS[cyl_num]), end]
     return pts, mate.z_dir, inward
+
+
+def riser_path(cyl_num: int) -> bd.Wire:
+    """Centreline of riser `cyl_num`, port flange to muffler stub, world mm: the sweep path and the exhaust cue's."""
+    return bent_tube_wire(_riser_waypoints(cyl_num)[0], ROUTES.RISER_BEND_R[cyl_num], ROUTES.RISER_STRAIGHT_ENDS)
 
 
 @memo
@@ -358,8 +392,7 @@ def _build_risers_clamps_and_carb_shroud() -> list[bd.Solid]:
         parts.append(styled(flange, f"77611_Exhaust_Flange_Cyl{n}", FLANGE_STEEL))
 
         # Analytical Line+Arc riser sweep
-        pts, _, _ = _riser_waypoints(n)
-        wire = _filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
+        wire = riser_path(n)
         riser = tube_sweep(riser_pns[n], wire, r_od, r_wall, EXHAUST_STAINLESS)
         parts.append(riser)
 

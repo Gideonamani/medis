@@ -182,14 +182,12 @@ class TestExhaustFlowCenterlines(unittest.TestCase):
 
     def test_smooth_and_coaxial_with_the_riser_sweeps(self):
         from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust as X
-        from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_exhaust_routes as ROUTES
         from web_system_flows import max_turn_deg
 
         for key, line in self.lines.items():
             self.assertLessEqual(max_turn_deg(line), 18.0, key)
         for n in range(1, 5):
-            pts, _, _ = X._riser_waypoints(n)
-            wire = X._filleted_wire(pts, bend_r=ROUTES.RISER_BEND_R)
+            wire = X.riser_path(n)
             line = self.lines[f"exhaust_riser_{n}"]
             worst = max(_distance_to_polyline(tuple(wire.position_at(i / 200)), line) for i in range(201))
             self.assertLess(worst, 0.5, f"riser {n} gas strays {worst:.2f} mm from its tube")

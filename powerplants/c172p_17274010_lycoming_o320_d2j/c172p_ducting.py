@@ -35,6 +35,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_induction_datums as IND
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import (
     _filleted_wire,
+    bent_tube_wire,
     muffler_shroud_ports,
     riser_3_shroud_pose,
     tube_sweep,
@@ -235,7 +236,7 @@ def carb_heat_scat_path() -> bd.Wire:
     p0_ch = s_world + s_dir * 2.0
     p1_ch = h_world + h_n * 2.0
     ch_pts = bent_duct_points(p0_ch, s_dir, p1_ch, h_n, EXR.CARB_HEAT_SCAT_CORNERS, lead=EXR.CARB_HEAT_LEAD)
-    return _filleted_wire(ch_pts, bend_r=EXR.CARB_HEAT_BEND_R)
+    return bent_tube_wire(ch_pts, EXR.CARB_HEAT_BEND_R)
 
 
 def cabin_fresh_scat_path() -> bd.Wire:

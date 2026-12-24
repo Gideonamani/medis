@@ -400,7 +400,17 @@ def build_o320_oil_filter_and_breather() -> list[bd.Solid]:
     return [*_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"]), *placement.breather(I.X_ACCESSORY_BACK)]
 
 
-def induction_pipe_path(n: int) -> bd.Edge:
+# 74084 intake pipes as constant-radius bent tubes: (Y where the run out of the sump hose turns, Z where the drop from the
+# head turns, centreline bend radius), world mm (`derived`: clear of the C172P risers and drain tubes).
+INDUCTION_PIPE_BENDS: dict[int, tuple[float, float, float]] = {
+    1: (-272.0, -152.0, 38.0),
+    2: (268.5, -204.0, 36.0),
+    3: (-269.0, -116.5, 38.0),
+    4: (270.5, -139.0, 38.0),
+}
+
+
+def induction_pipe_path(n: int) -> bd.Wire:
     """Centreline of 74084 intake pipe `n`, sump coupling to cylinder head port, world mm: the pipe's sweep path and
     the fuel-flow cue's."""
     station = I.CYLINDERS[n]
@@ -409,11 +419,12 @@ def induction_pipe_path(n: int) -> bd.Edge:
     target, outward = placement.connector(station, cylinder_assembly.intake_connector())
     start = outlet + bd.Vector(0.0, side * 10.0, 0.0)
     end = target + outward * 0.5
-    return bd.Edge.make_bezier(
-        start,
-        start + bd.Vector(0.0, side * 74.0, 0.0),
-        end + outward * 72.0,
-        end,
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_exhaust import bent_tube_wire
+
+    turn_y, turn_z, bend_r = INDUCTION_PIPE_BENDS[n]
+    # Straight through the 69603 hose (22 mm past the pipe end) and through the 73346 flange (11 mm).
+    return bent_tube_wire(
+        [start, bd.Vector(start.X, turn_y, start.Z), bd.Vector(end.X, end.Y, turn_z), end], bend_r, (22.0, 11.0)
     )
 
 
