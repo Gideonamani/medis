@@ -18,7 +18,7 @@ The grid is an approximation: the chosen candidate is confirmed afterwards with 
 (scripts/check_c172p_part2_plumbing_exhaust.py).
 
 Usage:
-  python scripts/check_c172p_story_paths.py --parts-cache /path/inst.pkl --focus Exhaust__0554001 --workers 1
+  python scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache /path/inst.pkl --focus Exhaust__0554001 --workers 1
   python scripts/study_c172p_muffler_position.py --parts-cache /path/inst.pkl --json out.json
 """
 
@@ -83,7 +83,7 @@ def load_parts(cache: Path):
 
     with cache.open("rb") as fh:
         parts = pickle.load(fh)
-    return [(label, layer, bd.Solid(w) if not isinstance(w, bd.Shape) else w) for label, layer, w in parts]
+    return [(label, None, bd.Solid(w) if not isinstance(w, bd.Shape) else w) for label, *_, w in parts]
 
 
 HARNESS = ("Harness_", "Support_")

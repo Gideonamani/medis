@@ -15,7 +15,7 @@ Fixed ends, as the builders use them:
   * KA12: from the last aft waypoint the cable keeps (`c172p_battery_bay.KA12_AFT`) to the MZ-6222 terminal,
     entered axially (+X) for `KA12_TERMINAL_LEG` mm.
 
-Usage (after `check_c172p_story_paths.py --parts-cache inst.pkl`, or any pickle of (label, layer, solid)):
+Usage (after `check_explode_paths.py c172p-o320-d2j-installation --parts-cache inst.pkl`):
   python scripts/study_c172p_drain_ka12.py --parts-cache inst.pkl --work work/ --json routes.json
 The exact OCCT checks (`check_c172p_part2_plumbing_exhaust.py`, `check_c172p_firewall_mount_battery.py`)
 are the judge of the stored routes.

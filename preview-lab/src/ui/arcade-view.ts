@@ -33,7 +33,7 @@ export const ARCADE_GAMES: { mode: ArcadeMode; title: string; short: string; lon
   },
   {
     mode: 'missing-snap', title: 'Missing Parts · Medium',
-    short: 'Drag & snap', long: 'Drag & snap each part onto its mount.',
+    short: 'Drag each part onto its mount', long: 'Pick a part from the tray and drag it onto its mount.',
   },
   {
     mode: 'missing-recall', title: 'Missing Parts · Hard',

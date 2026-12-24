@@ -18,7 +18,7 @@ Evidence for the port directions (Reference/Airframe/Cessna 172P):
 
 Usage:
   python scripts/route_c172p_cabin_heat.py --parts-cache /path/inst.pkl --json out.json
-The parts cache is the pickle written by scripts/check_c172p_story_paths.py --parts-cache.
+The parts cache is the pickle written by scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def load_obstacles(cache: Path):
         parts = pickle.load(fh)
     lo, hi = np.array(REGION[0]), np.array(REGION[1])
     meshes, labels = [], []
-    for label, _layer, wrapped in parts:
+    for label, *_, wrapped in parts:
         if label.startswith(REDESIGNED):
             continue
         s = bd.Solid(wrapped) if not isinstance(wrapped, bd.Shape) else wrapped

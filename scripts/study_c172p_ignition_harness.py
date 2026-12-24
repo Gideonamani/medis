@@ -39,7 +39,7 @@ def sample_surfaces(parts_cache: Path, out: Path, step: float = 1.8, skip: tuple
 
     rows = pickle.load(parts_cache.open("rb"))
     pts, idx, labels = [], [], []
-    for label, _layer, w in rows:
+    for label, *_, w in rows:
         s = w if isinstance(w, bd.Shape) else bd.Solid(w)
         if skip is None and label.split("__", 1)[-1].startswith(HARNESS):
             continue

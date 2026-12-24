@@ -5,6 +5,7 @@
  * one back. The rules live in `arcade/arcade-game.ts`; this draws them.
  */
 import { MissingPlay } from './missing-play.ts';
+import { snapParts } from '../arcade/missing-parts.ts';
 import * as THREE from 'three';
 import {
   ArcadeRound,
@@ -226,11 +227,13 @@ export class ArcadePlay {
     }
   }
 
-  /** The engine's middle and size, leaving out the propeller blades, which would shrink everything else. */
+  /** The engine's middle and size, leaving out what would shrink it: the propeller blades and the flow shapes. */
   private measure(root: THREE.Object3D): void {
     const box = new THREE.Box3();
     root.updateMatrixWorld(true);
     root.traverse((object) => {
+      // The shapes that draw oil, fuel and air flows are hidden here and reach far past the engine.
+      if (object.userData.motion_helper || object.parent?.userData.motion_helper) return;
       if ((object as THREE.Mesh).isMesh && !/^Prop__1C160/.test(object.parent?.name ?? '') && !/^Prop__1C160/.test(object.name)) {
         box.expandByObject(object);
       }
@@ -259,7 +262,8 @@ export class ArcadePlay {
   private findTargets(root: THREE.Object3D): void {
     this.targets.clear();
     this.targetByPart.clear();
-    const catalog = this.options.mode === 'internals' ? INTERNAL_ARCADE_PARTS : ARCADE_PARTS;
+    const catalog = this.options.mode === 'internals' ? INTERNAL_ARCADE_PARTS
+      : this.options.mode === 'missing-snap' ? snapParts : ARCADE_PARTS;
     for (const modelPart of this.hierarchy!.parts.values()) {
       let object: THREE.Object3D | null = modelPart.meshes[0];
       let match: ArcadePart | undefined;

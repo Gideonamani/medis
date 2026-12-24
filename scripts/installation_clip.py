@@ -1,0 +1,104 @@
+"""The exploded clip of a firewall-forward installation, the same for every aircraft.
+
+Roles, templates and measured boxes give a plan (`core/explode_layout.py`); this module applies it to a GLB being
+baked and writes the matching contract entries. Reassembly is the exploded clip played backwards by the viewer.
+A new installation needs one line in `INSTALLATIONS`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable, Mapping
+from pathlib import Path
+
+from core import explode_layout as L
+from core.explode_plan import Plan
+from core.legacy_part_roles import role_of
+
+ROOT = Path(__file__).resolve().parents[1]
+KEYS_PER_MOVE = 12
+HIDE_SECONDS = 1.0   # context parts shrink away at the start of the clip
+HIDDEN_SCALE = 0.001
+
+# model id -> its folder in powerplants/, which may hold an explode.json (what that model does differently, and why)
+INSTALLATIONS = {
+    "pa30-io320-b1a-left": "pa30_30_1231_left_lycoming_io320_b1a",
+    "c172p-o320-d2j-installation": "c172p_17274010_lycoming_o320_d2j",
+}
+
+
+def exceptions_for(model: str) -> L.Exceptions:
+    folder = INSTALLATIONS.get(model)
+    path = ROOT / "powerplants" / folder / "explode.json" if folder else None
+    return L.Exceptions.load(path if path and path.is_file() else None)
+
+
+def layout_for(model: str, boxes_mm: Mapping[str, L.Box]) -> tuple[L.Layout, L.Template]:
+    """Lay out one model from its part names and boxes (CAD frame, mm). Any other model is laid out as a bare engine."""
+    folder = INSTALLATIONS.get(model)
+    template = L.load_template(installation="tractor_installation" if folder else None)
+    parts = {name: (role_of(name, L.centre(box)), box) for name, box in boxes_mm.items()}
+    return L.solve(parts, template, exceptions_for(model)), template
+
+
+def plan_for(model: str, boxes_mm: Mapping[str, L.Box], played_boxes_mm: Mapping[str, L.Box] | None = None) -> Plan:
+    """The checked clip plan; raises when the layout has a problem, so a bad one cannot be baked.
+
+    `played_boxes_mm`: the parts of the finished GLB. The plan then keeps this model's labels but takes every distance
+    from the GLB, whose crank rests at another angle than the CAD, so that what is checked is what plays.
+    """
+    layout, template = layout_for(model, boxes_mm)
+    if played_boxes_mm is not None:
+        played, _ = layout_for(model, played_boxes_mm)
+        if set(played.offsets) != set(layout.offsets):
+            raise ValueError(f"{model}: groups differ from the GLB: {sorted(map(str, set(played.offsets) ^ set(layout.offsets)))}")
+        layout.offsets = played.offsets
+    if found := L.problems(layout):
+        raise ValueError(f"{model}: " + "; ".join(found))
+    plan = L.clip_plan(layout, template, exceptions_for(model))
+    plan.hidden = sorted(layout.hidden)
+    return plan
+
+
+def exploded_channels(plan: Plan, nodes: Iterable[tuple[int, str, tuple[float, float, float]]],
+                      to_gltf: Callable[[tuple[float, float, float]], tuple[float, float, float]]) -> list[tuple]:
+    """Animation channels for (node index, plan label, rest translation in CAD metres)."""
+    nodes = list(nodes)
+    missing = [label for _, label, _ in nodes if label not in plan.moves]
+    if missing:
+        raise ValueError(f"{len(missing)} parts have no entry in the explode plan, e.g. {missing[:5]}")
+    out = []
+    for index, label, rest in nodes:
+        if label in plan.hidden:
+            out.append((index, "scale", [0.0, HIDE_SECONDS, plan.duration], [1.0] * 3 + [HIDDEN_SCALE] * 6))
+        moves = plan.moves[label]
+        if not moves:
+            continue
+        times = sorted({0.0, plan.duration}
+                       | {m.t0 + (m.t1 - m.t0) * k / KEYS_PER_MOVE for m in moves for k in range(KEYS_PER_MOVE + 1)})
+        values: list[float] = []
+        for t in times:
+            d = plan.displacement(label, t)
+            values.extend(to_gltf(tuple(r + c / 1000.0 for r, c in zip(rest, d))))
+        out.append((index, "translation", times, values))
+    return out
+
+
+def contract_motions(plan: Plan) -> list[dict]:
+    """The exploded and reassembly entries of a 4212.animated-study/v1 contract."""
+    stages = [{k: s[k] for k in ("id", "label", "start", "end")} for s in plan.stages]
+    back = [{"id": "re-" + s["id"], "label": "Reinstall: " + s["label"],
+             "start": round(1.0 - s["end"], 4), "end": round(1.0 - s["start"], 4)} for s in reversed(stages)]
+    return [
+        {"id": "exploded", "label": "Exploded overview", "loop": False, "loopable": False, "stages": stages},
+        {"id": "reassembly", "label": "Reassembly overview", "clip": "exploded", "reverse": True,
+         "loop": False, "loopable": False, "stages": back},
+    ]
+
+
+def video_story(title: str, plan: Plan) -> dict:
+    """What `tools/story-render/render_story.mjs` needs to film the clip."""
+    return {
+        "title": title, "exploded_duration_s": plan.duration, "hidden": plan.hidden,
+        "stages": [{"id": s["id"], "label": s["label"], "t0": s["start"] * plan.duration, "t1": s["end"] * plan.duration}
+                   for s in plan.stages],
+    }

@@ -736,8 +736,144 @@
   gap: 8px;
 }
 .missing-tray button, .missing-form > * { min-height: 44px; }
-.missing-tray [data-drag] { touch-action: none; user-select: none; cursor: grab; }
-.missing-tray [data-drag]:active { cursor: grabbing; }
+
+/* Medium: a tray of part pictures, one row that scrolls sideways when they do not all fit.
+   On a phone held sideways it is one column that scrolls up and down. */
+.missing-parts {
+  --tile: 64px;
+  display: flex;
+  flex: none;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.missing-parts.is-large { --tile: 92px; }
+.missing-part {
+  container-type: inline-size;
+  position: relative;
+  flex: 0 0 max(var(--tile), (100% - 24px) / 5);
+  height: 108px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+/* Dark metal needs a lighter ground than the dark themes' subtle surface. */
+:root:not([data-theme='warm-light']) .missing-part { background: var(--border); }
+.missing-part:active { cursor: grabbing; }
+.missing-part img {
+  position: absolute;
+  inset: 0;
+  width: min(88%, 92px);
+  margin: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.16s, opacity 0.16s;
+}
+.missing-part span {
+  position: absolute;
+  inset: auto 2px 5px;
+  font-size: min(13px, 18cqw);
+  font-weight: 500;
+  line-height: 1.12;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.missing-parts.is-large span { font-size: min(15px, 18cqw); }
+.missing-part.is-selected { border-color: var(--text-primary); }
+.missing-part.is-selected img { transform: translateY(-17px) scale(0.74); }
+.missing-part.is-selected span { opacity: 1; }
+.missing-part.is-held img { opacity: 0.15; }
+.missing-part.is-placed { display: none; }
+.missing-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* The name that travels with the part, and the card that says how the drop went. */
+.missing-tag, .missing-card {
+  position: absolute;
+  z-index: 33;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+}
+.missing-tag {
+  top: 0;
+  left: 0;
+  padding: 5px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.missing-tag.is-on { opacity: 1; }
+.missing-card {
+  inset: auto 12px 10px;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 440px;
+  margin-inline: auto;
+  font-size: 14px;
+  line-height: 20px;
+}
+.missing-card:empty { display: none; }
+.missing-card p {
+  margin: 0;
+  padding: 10px 0 10px 16px;
+}
+.missing-card strong {
+  display: block;
+  font-size: 16px;
+}
+.missing-card.is-right { background: var(--status-val-bg); border-color: var(--status-val-fg); }
+.missing-card.is-right strong { color: var(--status-val-fg); }
+.missing-card.is-wrong { background: var(--danger-bg); border-color: var(--danger); animation: missing-shake 0.28s; }
+:root[data-reduce-motion] .missing-card { animation: none; }
+@keyframes missing-shake {
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+.missing-options { display: grid; gap: 20px; }
+.haptic-tick {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* A slim dock while the tray is up; the engine gets the rest of the width. */
+  .quiz:has(.missing-parts) { grid-template-columns: minmax(0, 1fr) 136px; }
+  .quiz:has(.missing-parts) :is(.quiz-top, .quiz-panel) { padding: 12px 12px 0; }
+  .quiz:has(.missing-parts) .quiz-panel { gap: 4px; overflow: hidden; }
+  .missing-parts {
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden auto;
+  }
+  .missing-part { flex: none; height: 92px; }
+  .missing-part img { width: 78px; }
+  .missing-part.is-selected img { transform: translateY(-12px) scale(0.72); }
+  .missing-actions { flex-direction: column; gap: 0; }
+}
 .missing-form input {
   flex: 1 1 120px;
   min-width: 0;

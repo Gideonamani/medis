@@ -22,6 +22,7 @@ import { sharedFramingScale } from './shared-framing.ts';
 import { isDarkTheme, themeColor } from '../ui/theme.ts';
 import { BATCH_SOURCE_LAYER, DrawBatcher } from './draw-batcher.ts';
 import { capQuad, cullCaps } from './section-caps.ts';
+import { HELD_LAYER, partPicture, visibleShare } from './part-pass.ts';
 import { reduceMotion } from '../ui/preferences.ts';
 
 export interface SceneManagerOptions {
@@ -98,6 +99,8 @@ export class SceneManager {
   private mixer: THREE.AnimationMixer | null = null;
   private clips = new Map<string, THREE.AnimationClip>();
   private stageLoop: StageLoop | null = null;
+  /** The part in the student's hand, and the materials its meshes were wearing. */
+  private readonly held = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
 
   setStageLoop(window: StageLoop | null): void {
     this.stageLoop = window;
@@ -166,6 +169,8 @@ export class SceneManager {
     // Runs for every render (frames, refinement, screenshots), after matrices are updated.
     this.scene.onBeforeRender = () => {
       this.batcher?.sync();
+      // After the batcher, which puts a mesh wearing another material back on the ordinary layer.
+      for (const mesh of this.held.keys()) mesh.layers.set(HELD_LAYER);
       if (this.cap.visible) cullCaps(this.sectionPlane);
     };
     // Batched source meshes sit on their own layer and must still be tappable.
@@ -980,6 +985,47 @@ export class SceneManager {
     return urls;
   }
 
+  /**
+   * Draws these meshes over everything else, so a part being dragged never vanishes inside the
+   * engine. Null puts them back. Their looks must not be changed while they are held.
+   */
+  setHeld(meshes: readonly THREE.Mesh[] | null): void {
+    for (const [mesh, material] of this.held) {
+      for (const copy of [mesh.material].flat()) copy.dispose();
+      mesh.material = material;
+      mesh.layers.set(0);
+    }
+    this.held.clear();
+    for (const mesh of meshes ?? []) {
+      this.held.set(mesh, mesh.material);
+      // A copy of its own material makes the batcher leave the mesh to be drawn by itself.
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => m.clone()) : mesh.material.clone();
+    }
+    this.setRefinerSuspended(this.held.size > 0);
+  }
+
+  private renderHeld(): void {
+    const { background } = this.scene;
+    this.scene.background = null;
+    this.renderer.autoClear = false;
+    this.renderer.clearDepth();
+    this.activeCamera.layers.set(HELD_LAYER);
+    this.renderer.render(this.scene, this.activeCamera);
+    this.activeCamera.layers.set(0);
+    this.renderer.autoClear = true;
+    this.scene.background = background;
+  }
+
+  /** How much of a part shows from here, 0 to 1, looking past the meshes in `ignore`. */
+  visibleShare(meshes: readonly THREE.Mesh[], ignore: ReadonlySet<THREE.Mesh>): number {
+    return visibleShare(this.renderer, this.scene, this.activeCamera, meshes, ignore);
+  }
+
+  /** A picture of one part by itself on a clear ground, seen from `direction`. */
+  partPicture(meshes: readonly THREE.Mesh[], direction: THREE.Vector3, size: number): string {
+    return partPicture(this.renderer, this.scene, meshes, direction, size);
+  }
+
   /** Renders one synchronous frame and captures a PNG data URL (zero persistent drawing-buffer overhead). */
   captureScreenshot(): string {
     this.renderer.render(this.scene, this.activeCamera);
@@ -1207,6 +1253,7 @@ export class SceneManager {
       renderedThisTick = true;
       this.renderer.render(this.scene, this.activeCamera);
       this.lastSceneCalls = this.renderer.info.render.calls;
+      if (this.held.size) this.renderHeld();
       this.options.onRender?.();
 
       this.frameCounter += 1;
@@ -1279,6 +1326,8 @@ export class SceneManager {
     const rim = new THREE.DirectionalLight(0xf1f5f9, 0.55);
     rim.position.set(0, -6, 6);
     this.scene.add(rim);
+
+    for (const light of [hemi, key, fill, rim]) light.layers.enable(HELD_LAYER);
   }
 
   /** Pre-filtered environment for PBR reflections (flag `env`, issue #29). Built once; one cube texture. */
