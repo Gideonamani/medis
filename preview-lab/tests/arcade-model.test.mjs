@@ -1,5 +1,6 @@
 import { missingParts, snapParts } from '../src/arcade/missing-parts.ts';
 import { pieceOfNode, TEARDOWN_BASE, TEARDOWN_PIECES } from '../src/arcade/teardown-order.ts';
+import { QUICK_PARTS, quickPartOf } from '../src/arcade/quick-fire.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -160,5 +161,25 @@ test(
       gltf.animations.some((clip) => clip.name.startsWith('operating-cycle')),
       'the operating cycle sets piston 1 at top centre'
     );
+  }
+);
+
+test(
+  'every Quick Fire part is in the standalone engine, and nothing else on it can be tapped by mistake',
+  { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+  () => {
+    const engine = registry.models.find((model) => model.id === INTERNALS_MODEL_ID);
+    const family = engine.familyVariant;
+    const gltf = readGltf(new URL(`../public/assets/models/${engine.asset.file}`, import.meta.url));
+    const manifest = JSON.parse(readFileSync(new URL(`../public/assets/models/${family.manifest.file}`, import.meta.url), 'utf8'));
+    const hidden = new Set(manifest.variants[family.key].hide);
+    const names = gltf.nodes
+      .filter((node) => node.mesh !== undefined && !hidden.has(node.name))
+      .map((node) => PropertyBinding.sanitizeNodeName(node.name));
+    const found = new Set(names.map((name) => quickPartOf(name)?.id));
+    for (const { id } of QUICK_PARTS) assert.ok(found.has(id), `no part in ${engine.asset.file} for: ${id}`);
+    // A new part of the engine must be given a place in the game, or be left out on purpose.
+    const leftOut = /^Hw_|ribbon|_#\d$|terminal_cue|tachometer_drive_shaft|port_gasket/;
+    assert.deepEqual(names.filter((name) => !quickPartOf(name) && !leftOut.test(name)), []);
   }
 );

@@ -76,6 +76,15 @@ The part in hand is drawn over the whole game, dock included (`SceneManagerOptio
 shrinks to the size of a tile as it goes into the dock. A card about a move closes by itself after two
 seconds; a card that waits for the player stays. Both have an ✕.
 
+## Quick Fire: one tap answers
+
+Quick Fire (`src/ui/quick-play.ts`) is a race, so it has no mark and no Submit: one tap on a part answers,
+and there is no double tap to hide one. The parts inside are reached with **Explode**, which moves whole
+groups apart and keeps the side the player was looking from. A drag still turns the engine and never answers.
+A tap on nothing looks 12 px around itself (5 px with a mouse), since push rods and valves are thin. The
+answer is drawn in green over everything else, and the next clue comes by itself. The clock stops while a
+sheet is open or the page is hidden.
+
 ## State-Machine Safeguards (`src/interaction/gesture-controller.ts`)
 
 1. **Drag vs. Click/Tap Separation**
