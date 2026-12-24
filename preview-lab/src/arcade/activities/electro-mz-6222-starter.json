@@ -1,0 +1,260 @@
+{
+  "schema": "medis.teardown-activity/v1",
+  "id": "electro-mz-6222-starter",
+  "model": "electro-mz-6222-starter",
+  "level": "practice",
+  "title": "Electro MZ-6222 starter",
+  "summary": "A 12-volt geared starter",
+  "source": "Practice: worked out from the shapes of the model, not from a manual. A part only has to wait for what is in its way. Use the current manual for real work.",
+  "done": {
+    "off": "Starter apart",
+    "on": "Starter together"
+  },
+  "side": {
+    "azimuthDeg": 35,
+    "elevationDeg": 22
+  },
+  "base": [
+    "MZ_6222_drive_casting_and_mount",
+    "MZ_6222_drive_gear",
+    "MZ_6222_drive_shaft_bushing"
+  ],
+  "pieces": [
+    {
+      "id": "mounting-nuts",
+      "name": "Mounting nuts",
+      "tile": "Mounting nuts ×4",
+      "nodes": [
+        "MZ_6222_flange_nut_1",
+        "MZ_6222_flange_nut_2",
+        "MZ_6222_flange_nut_3",
+        "MZ_6222_flange_nut_4"
+      ],
+      "path": [
+        [-0.03, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "mounting-bolts": "The mounting bolts are not in yet, so there is nothing to hold."
+      }
+    },
+    {
+      "id": "mounting-bolts",
+      "name": "Mounting bolts",
+      "tile": "Mounting bolts ×4",
+      "nodes": [
+        "MZ_6222_flange_bolt_1",
+        "MZ_6222_flange_bolt_2",
+        "MZ_6222_flange_bolt_3",
+        "MZ_6222_flange_bolt_4"
+      ],
+      "path": [
+        [0.04, 0, 0]
+      ],
+      "offAfter": {
+        "mounting-nuts": "The mounting nuts still hold it."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "terminal-nut",
+      "name": "Terminal nut",
+      "nodes": [
+        "MZ_6222_terminal_nut"
+      ],
+      "path": [
+        [-0.26, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "terminal-post-and-insulator": "The terminal post and insulator are not in yet, and could not get past this.",
+        "brush-cap": "The brush cap is not in yet, and could not get past this.",
+        "brush-plate": "The brush plate is not in yet, and could not get past this.",
+        "motor-case-and-magnets": "The motor case and magnets are not in yet, and could not get past this.",
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "terminal-post-and-insulator",
+      "name": "Terminal post and insulator",
+      "tile": "Terminal post",
+      "nodes": [
+        "MZ_6222_terminal_post",
+        "MZ_6222_terminal_insulator"
+      ],
+      "path": [
+        [-0.24, 0, 0]
+      ],
+      "offAfter": {
+        "terminal-nut": "The terminal nut is in the way."
+      },
+      "onAfter": {
+        "brush-cap": "The brush cap is not in yet, and could not get past this.",
+        "brush-plate": "The brush plate is not in yet, and could not get past this.",
+        "motor-case-and-magnets": "The motor case and magnets are not in yet, and could not get past this.",
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "through-bolts",
+      "name": "Through bolts",
+      "tile": "Through bolts ×2",
+      "nodes": [
+        "MZ_6222_through_bolt_1",
+        "MZ_6222_through_bolt_2"
+      ],
+      "path": [
+        [-0.3, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "brush-cap": "The brush cap is not in yet, and could not get past this.",
+        "brush-plate": "The brush plate is not in yet, and could not get past this.",
+        "motor-case-and-magnets": "The motor case and magnets are not in yet, and could not get past this.",
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "brush-cap",
+      "name": "Brush cap",
+      "nodes": [
+        "MZ_6222_brush_cap",
+        "MZ_6222_rear_armature_bearing"
+      ],
+      "path": [
+        [-0.19, 0, 0]
+      ],
+      "offAfter": {
+        "terminal-post-and-insulator": "The terminal post and insulator are in the way.",
+        "terminal-nut": "The terminal nut is in the way.",
+        "through-bolts": "The through bolts are in the way."
+      },
+      "onAfter": {
+        "brush-plate": "The brush plate is not in yet, and could not get past this.",
+        "motor-case-and-magnets": "The motor case and magnets are not in yet, and could not get past this.",
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "brush-plate",
+      "name": "Brush plate",
+      "nodes": [
+        "MZ_6222_brush_plate",
+        "MZ_6222_brush_holders",
+        "MZ_6222_carbon_brush_1",
+        "MZ_6222_carbon_brush_2",
+        "MZ_6222_carbon_brush_3",
+        "MZ_6222_carbon_brush_4",
+        "MZ_6222_brush_spring_1",
+        "MZ_6222_brush_spring_2",
+        "MZ_6222_brush_spring_3",
+        "MZ_6222_brush_spring_4"
+      ],
+      "path": [
+        [-0.15, 0, 0]
+      ],
+      "offAfter": {
+        "brush-cap": "The brush cap is in the way.",
+        "terminal-post-and-insulator": "The terminal post and insulator are in the way.",
+        "terminal-nut": "The terminal nut is in the way.",
+        "through-bolts": "The through bolts are in the way."
+      },
+      "onAfter": {
+        "motor-case-and-magnets": "The motor case and magnets are not in yet, and could not get past this.",
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "motor-case-and-magnets",
+      "name": "Motor case and magnets",
+      "nodes": [
+        "MZ_6222_motor_can",
+        "MZ_6222_field_magnet_1",
+        "MZ_6222_field_magnet_2",
+        "MZ_6222_field_magnet_3",
+        "MZ_6222_field_magnet_4"
+      ],
+      "path": [
+        [-0.13, 0, 0],
+        [0, -0.11, 0]
+      ],
+      "offAfter": {
+        "brush-cap": "The brush cap is in the way.",
+        "brush-plate": "The brush plate is in the way.",
+        "terminal-post-and-insulator": "The terminal post and insulator are in the way.",
+        "terminal-nut": "The terminal nut is in the way.",
+        "through-bolts": "The through bolts are in the way."
+      },
+      "onAfter": {
+        "armature": "The armature is not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "armature",
+      "name": "Armature",
+      "nodes": [
+        "MZ_6222_armature_shaft",
+        "MZ_6222_armature_core",
+        "MZ_6222_armature_windings",
+        "MZ_6222_commutator",
+        "MZ_6222_armature_pinion",
+        "MZ_6222_armature_bearing_plate",
+        "MZ_6222_armature_front_bearing"
+      ],
+      "path": [
+        [-0.13, 0, 0]
+      ],
+      "offAfter": {
+        "brush-cap": "The brush cap is in the way.",
+        "brush-plate": "The brush plate is in the way.",
+        "motor-case-and-magnets": "The motor case and magnets are in the way.",
+        "terminal-post-and-insulator": "The terminal post and insulator are in the way.",
+        "terminal-nut": "The terminal nut is in the way.",
+        "through-bolts": "The through bolts are in the way."
+      },
+      "onAfter": {}
+    },
+    {
+      "id": "drive-bearing",
+      "name": "Drive bearing",
+      "nodes": [
+        "MZ_6222_drive_bearing"
+      ],
+      "path": [
+        [0.11, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {}
+    },
+    {
+      "id": "drive-shaft",
+      "name": "Drive shaft",
+      "nodes": [
+        "MZ_6222_drive_shaft"
+      ],
+      "path": [
+        [0.14, 0, 0]
+      ],
+      "offAfter": {},
+      "onAfter": {
+        "pinion-and-clutch": "The pinion and clutch are not in yet, and could not get past this."
+      }
+    },
+    {
+      "id": "pinion-and-clutch",
+      "name": "Pinion and clutch",
+      "nodes": [
+        "MZ_6222_overrunning_clutch",
+        "MZ_6222_sliding_pinion"
+      ],
+      "path": [
+        [0.017, 0, 0],
+        [0, 0.0558, 0.0221]
+      ],
+      "offAfter": {
+        "drive-shaft": "The drive shaft is in the way."
+      },
+      "onAfter": {}
+    }
+  ]
+}

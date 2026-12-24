@@ -18,7 +18,7 @@ const MAX_CELLS = 1100;
 /** Faces this close count as touching, so a head resting on a plate still blocks it. */
 const TOUCH = 0.3;
 /** The least area, in square millimetres, that makes a part an obstacle. */
-const MIN_AREA = 0.4;
+export const MIN_AREA = 0.4;
 const STILL = 0.05;
 
 export async function readModel(file) {
