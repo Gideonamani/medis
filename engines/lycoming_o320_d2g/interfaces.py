@@ -19,10 +19,9 @@ CRANKCASE_LABEL = "O320_D2G_Crankcase_LW18372"
 CRANKSHAFT_LABEL = "o320_d2g_crankshaft_LW-17064"  # PC-203-9 Fig. 4 item 1 (D2G column; the D2J's is LW-17071 there)
 
 # (left, right) magnetos. PC-203-9 Fig. 22 lists the D2G with LW-15637 (Slick 4251, impulse coupling) on the left and
-# LW-15635 (Slick 4250, plain) on the right, one LW-12706 adapter; 60297-30 Table 1 gives 4051 / 4050. The model draws
-# the Slick 4300-series exteriors as stand-ins for these older 4200 models (same impulse-left, plain-right layout).
-MAGNETOS = ("4371", "4370")
-MAGNETO_STAND_INS = {"4371": "4251", "4370": "4250"}
+# LW-15635 (Slick 4250, plain) on the right, one LW-12706 adapter; 60297-30 Table 1 gives 4051 / 4050. The model
+# places the 4200-series 4251 and 4250 themselves (accessories/slick_4250), on the 4300-series datums.
+MAGNETOS = ("4251", "4250")
 
 # PC-203-9 Fig. 13: the LW-15472 pump with its 60096 gasket, two STD-1882 screws and STD-33 washers; Fig. 7: the 61544
 # plunger and the 75072 idler gear whose hub carries the eccentric.

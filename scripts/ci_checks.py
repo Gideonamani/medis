@@ -113,6 +113,8 @@ CHECKS: tuple[Check, ...] = (
           shard="psh5bd"),
     Check("lw15472-fuel-pump", (PY, "scripts/check_lycoming_lw15472.py", "{out}/lw15472.json"), "cad", timeout=1800,
           shard="lw15472"),
+    Check("slick-4250-4251", (PY, "scripts/check_slick_4250.py", "{out}/slick_4250.json"), "cad", timeout=1800,
+          shard="slick-4250"),
     # The cam-driven valve train of both O-320-D2J web models (issue #153): lobes against tappets, the pushrod, rocker
     # and valve chain against each other, and the valves against the piston, across sampled crank angles.
     Check("valvetrain-motion", (PY, "scripts/check_valvetrain_motion.py", "--json", "{out}/valvetrain_motion.json"),

@@ -70,7 +70,7 @@ D2J_ALLOWANCES = (
     Allowance("Harness_lead_cyl_*", "*REM38E_cyl_{n}_{level}_*", -1.0, "a lead ends on its own plug's terminal"),
     Allowance("Harness_lead_cyl_*", "Slick_437[01]_*_output_socket_*", 0.4,
               "a lead leaves its magneto outlet through the socket bore, 0.5 mm round the lead"),
-    Allowance("Harness_lead_cyl_*", "Slick_437[01]_*_harness_plate", 0.4,
+    Allowance("Harness_lead_cyl_*", "Slick_4[32][75][01]_*_harness_plate", 0.4,
               "the harness plate's outlet holes clear each lead by 0.5 mm"),
     Allowance("Harness_lead_cyl_*", "Bendix_S4LN-2*_harness_cap", 0.4,
               "a Bendix harness cap's outlet bores (7.2 mm) clear each lead by about 0.45 mm"),
