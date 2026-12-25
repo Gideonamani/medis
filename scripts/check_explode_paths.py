@@ -28,39 +28,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from core.engine_registry import ENGINES, by_model_id  # noqa: E402
 from core.explode_paths import TOL_MM3  # noqa: E402
 from core.part_roles import stated_role  # noqa: E402
 from explode_sweep import failures, summary, sweep_model  # noqa: E402
 from installation_clip import INSTALLATIONS  # noqa: E402
 
-IO320, D2J, H2AD = "lycoming-io320-b1a", "lycoming-o320-d2j", "lycoming-o320-h2ad"
-
 
 def engine_models() -> list[str]:
-    from families.lycoming_parallel_valve.variants import preview_engines
-
-    return sorted({IO320, D2J, H2AD} | {v.preview["model_id"] for v in preview_engines()})
+    return sorted(e.model_id for e in ENGINES.values())
 
 
 def engine_groups(model: str) -> list:
     """(name, builder, arguments) of a bare engine, as `scripts/bake_preview_model.py` builds it."""
-    if model == IO320:
-        from engines.lycoming_io320_b1a.assemblies.standalone_engine import standalone_groups
+    from all_engines import standalone_groups
+    from engine_motion import running_gear
 
-        return standalone_groups(include_crankcase_hardware=False)
-    if model == H2AD:
-        from engines.lycoming_o320_h2ad.assemblies.standalone_engine import standalone_groups
-
-        return standalone_groups()
-    from scripts.bake_c172p_installation_story import REST_CRANK_DEG
-
-    if model == D2J:
-        from engines.lycoming_o320_d2j.assemblies.standalone_engine import standalone_groups
-
-        return standalone_groups(crank_deg=REST_CRANK_DEG)
-    from families.lycoming_parallel_valve.variants import preview_engines
-
-    return next(v for v in preview_engines() if v.preview["model_id"] == model).standalone_groups(crank_deg=REST_CRANK_DEG)
+    engine_id = by_model_id(model).engine_id
+    return standalone_groups(engine_id, crank_deg=running_gear(engine_id).rest_crank_deg)
 
 
 def build_parts(model: str) -> list[tuple[str, object]]:
@@ -77,9 +62,9 @@ def build_parts(model: str) -> list[tuple[str, object]]:
             parts = installation_parts()
         else:
             # a bare engine: labelled as its bake names the parts in the GLB
-            from part_sorting import h2ad_part_id, io320_part_id, o320_part_id
+            from part_sorting import NAMING
 
-            part_id = {IO320: io320_part_id, H2AD: h2ad_part_id}.get(model, o320_part_id)
+            part_id, _ = NAMING[by_model_id(model).record["part_names"]]
             return [(part_id(s.label), s) for _, build, args in engine_groups(model) for s in build(*args)]
         return [(p.solid.label, p.solid) for p in parts]
 

@@ -102,8 +102,8 @@ class AffectedChecks(unittest.TestCase):
 
     def test_every_file_of_a_template_engine_selects_its_own_audit(self) -> None:
         # The registry imports these by a computed name, which an import scan alone cannot see (#422).
-        for v in variants.preview_engines():
-            if v.preview.get("own_bake"):
+        for v in variants.VARIANTS.values():
+            if v.short in ("io320", "d2j"):  # their folders also hold studies that other checks run
                 continue
             files = [p for p in v.folder.rglob("*") if p.suffix in (".py", ".json") and p.name != "drive_manifest.json"]
             self.assertIn(v.folder / "spec.py", files)
@@ -111,7 +111,7 @@ class AffectedChecks(unittest.TestCase):
                 rel = path.relative_to(ROOT).as_posix()
                 hit = C.affected_checks([rel])
                 self.assertIsNotNone(hit, rel)
-                self.assertIn(f"{v.preview['short']}-full-assembly", hit, rel)
+                self.assertIn(f"{v.short}-full-assembly", hit, rel)
 
     def test_a_template_engine_leaves_the_other_engines_audits_alone(self) -> None:
         hit = C.affected_checks(["engines/lycoming_o320_e2h/spec.py"]) & CAD
@@ -122,7 +122,7 @@ class AffectedChecks(unittest.TestCase):
         self.assertEqual(C.engines_followed(C.Check("any", argv, "cad")), list(variants.VARIANTS))
 
     def test_a_check_cannot_load_an_engine_it_does_not_follow(self) -> None:
-        e2h = variants.EngineVariant("lycoming_o320_e2h", "O-320-E2H", "", "")
+        e2h = variants.EngineVariant("lycoming_o320_e2h", {})
         with mock.patch.dict(os.environ, {variants.CHECK_ENGINES: "lycoming_o320_d2j"}):
             with self.assertRaisesRegex(RuntimeError, "add it to the check's `engines`"):
                 e2h.spec_module
@@ -185,7 +185,7 @@ class PassedBefore(unittest.TestCase):
     def test_a_changed_file_runs_every_check_the_path_rules_select(self) -> None:
         self._record()
         files = ["engines/lycoming_o320_h2ad/spec.py", "core/castings.py", "families/lycoming_parallel_valve/variants.py",
-                 "engines/lycoming_o320_e2d/preview.json", "powerplants/geometry.py", "scripts/check_d2j_castings.py"]
+                 "engines/lycoming_o320_e2d/engine.json", "powerplants/geometry.py", "scripts/check_d2j_castings.py"]
         for f in filter(lambda f: (ROOT / f).is_file(), files):
             with self.subTest(f):
                 self.assertEqual(self._skipped_after(f), CAD - C.affected_checks([f]))

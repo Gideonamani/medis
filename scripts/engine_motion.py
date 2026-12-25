@@ -20,6 +20,7 @@ from collections.abc import Sequence
 
 import h2ad_valvetrain_motion
 import valvetrain_motion as VM
+from core.engine_registry import engine
 from core.part_motion import SIDED, PartMotion
 from core.running_gear import BeltDrive, RunningGear
 from engines.lycoming_io320_b1a import interfaces as I
@@ -52,15 +53,12 @@ PARALLEL_VALVE = RunningGear(
     },
     rest_crank_deg=REST_CRANK_DEG,
 )
-# Listed one by one: an engine that joins the family with another stroke or gear must say so, not inherit these.
-RUNNING_GEAR: dict[str, RunningGear] = {
-    "lycoming_io320_b1a": PARALLEL_VALVE,
-    "lycoming_o320_d2g": PARALLEL_VALVE,
-    "lycoming_o320_d2j": PARALLEL_VALVE,
-    "lycoming_o320_e2d": PARALLEL_VALVE,
-    "lycoming_o320_e2h": PARALLEL_VALVE,
+# An engine's `running_gear` (engines/<engine>/engine.json) -> what turns in it. Each engine states its own: one that
+# joins a family with another stroke or gear needs another entry here, and does not inherit its family's.
+GEAR: dict[str, RunningGear] = {
+    "parallel_valve": PARALLEL_VALVE,
     # The 76 series: camshaft off the pump gear, rockers on studs. The alternator is the D2J's, in the same place.
-    "lycoming_o320_h2ad": RunningGear(
+    "76_series": RunningGear(
         cylinders=H2AD.CYLINDERS, conrod_length=H2AD_S.conrod_length, gears=H2AD.GEAR_TRAIN,
         valve_train=h2ad_valvetrain_motion,
         belts={"alternator": BeltDrive((0.0, *(v / 1000.0 for v in H2AD.ALTERNATOR_CENTER_YZ)), 3.0)}, rest_crank_deg=H2AD.REST_CRANK_DEG),
@@ -69,10 +67,11 @@ RUNNING_GEAR: dict[str, RunningGear] = {
 
 def running_gear(engine_id: str) -> RunningGear:
     """What `engine_id` (its folder under engines/) runs on."""
+    kind = engine(engine_id).record["running_gear"]
     try:
-        return RUNNING_GEAR[engine_id]
+        return GEAR[kind]
     except KeyError:
-        raise KeyError(f"{engine_id} has no running gear: add it to RUNNING_GEAR in scripts/engine_motion.py") from None
+        raise KeyError(f"{engine_id} has no running gear {kind!r}: add it to GEAR in scripts/engine_motion.py") from None
 
 
 def crankpin_and_rod_state(run: RunningGear, cyl_no: int, crank_deg: float) -> tuple[float, float, float, float]:

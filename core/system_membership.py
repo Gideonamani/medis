@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from copy import deepcopy
 
+from core.engine_registry import ENGINES
 from core.hardware_names import parse as parse_hardware
 from core.systems import INSTALLATION_STRUCTURE, validate_membership
 
@@ -25,22 +26,16 @@ ENGINE_LAYERS = {
 }
 
 
-def _template_models() -> tuple[str, ...]:
-    """The family template's engines other than the D2J (#330, the O-320-E2D first): the D2J's parts with their own,
-    classified as the D2J's."""
-    from families.lycoming_parallel_valve.variants import preview_engines
-
-    return tuple(v.preview["model_id"] for v in preview_engines() if not v.preview.get("own_bake"))
-
-
-MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left",
-          *_template_models(), "lycoming-o320-h2ad")
-# The O-320-H2AD's parts say their group first (`Sump__...`), so their system comes from it.
+D2J, IO320 = "lycoming-o320-d2j", "lycoming-io320-b1a"
+C172P, PA30 = "c172p-17274010-installation-story", "pa30-io320-b1a-left"
+MODELS = (D2J, IO320, C172P, PA30, *(e.model_id for e in ENGINES.values() if e.model_id not in (D2J, IO320)))
+# Some engines' parts say their group first (`Sump__...`; `part_names` is "grouped"), so their system comes from it.
 GROUP_SYSTEMS = {
     "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
     "oilsystem": "lubrication", "drains": "lubrication", "fuel": "fuel_metering", "induction": "induction",
     "ignition": "ignition", "starting": "starting", "charging": "electrical", "baffles": "cooling",
 }
+GROUPED = {e.model_id for e in ENGINES.values() if e.record["part_names"] == "grouped"}
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
@@ -58,14 +53,14 @@ def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
 
 def _estimated_teardown_layer(name: str, group: str, model: str) -> int:
     """Group-order estimate when exact solver metadata is not available."""
-    if model == MODELS[2]:
+    if model == C172P:
         # The installed front-stack group removes the propeller and starter ring;
         # the crankshaft remains in place for the final hold.
         if group == "crankshaft_propeller" and name.startswith("crankshaft"):
             return len(INSTALLATION_LAYERS)
         return INSTALLATION_LAYERS.index(group)
     anchor = name.startswith(("crankshaft", "prop_bushing_", "front_expansion_plug"))
-    if model in (MODELS[1], MODELS[3]):
+    if model in (IO320, PA30):
         anchor = anchor or name.startswith(("72566_", "74414_support", "crank-timing-drive"))
     return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(group, 0)
 
@@ -102,7 +97,7 @@ def classify_part(part: dict, model: str) -> dict:
             data["variantNote"] = variant
         return data
 
-    if model == "lycoming-o320-h2ad":
+    if model in GROUPED:
         family = name.split("__", 1)[0]
         if family in GROUP_SYSTEMS:
             return result(GROUP_SYSTEMS[family])

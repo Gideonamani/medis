@@ -4,14 +4,9 @@ An `EngineVariant` names an engine's evidence-tagged spec, its mating interfaces
 builder or a check can be handed "the O-320-D2J" instead of importing one engine's modules by name. The cranktrain builders take a variant (slice 2), and the O-320-D2J's assembly builds any registered
 wide-deck carburetted O-320 (slice 3); the O-320-E2D is the first engine added that way.
 
-Adding an engine to the family starts here: a folder under `engines/` with `spec.py` (starting from `BASELINE`),
-`interfaces.py` and `configurations/*.json`, and one entry in `VARIANTS`. `scripts/test_engine_variants.py` fails when
-an engine folder is missing from the registry or the registry names something that is not there.
-
-A `preview.json` beside them (`medis.engine-preview/v1`) puts the engine in the Preview Lab with no code of its own: the
-bake, its CI assembly audit, its contract's words, its first library card and its family part library are all read
-from it (`preview_engines`, `family_libraries`). An engine with no `assemblies/standalone_engine.py` is built from the
-O-320-D2J's groups with its own spec and interfaces.
+Adding an engine to the family is a folder under `engines/` with `spec.py` (starting from `BASELINE`), `interfaces.py`,
+`configurations/*.json` and its registry entry, `engine.json` (`core/engine_registry.py`). `VARIANTS` holds every entry
+whose `family` is this one. `scripts/test_engine_variants.py` fails when an entry names something that is not there.
 
 Standard library only: the fast checks import it.
 """
@@ -24,10 +19,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cached_property
 from importlib import import_module
-from pathlib import Path
 from types import ModuleType
 
-ROOT = Path(__file__).resolve().parents[2]
+from core.engine_registry import ENGINES, Engine
+
+FAMILY = "lycoming_parallel_valve"
 
 # Every module of an engine's folder that is imported by a computed name (`EngineVariant.load`). A static import scan
 # cannot see those imports, so CI's check selection (`ci_checks.check_closure`) and the geometry cache's key
@@ -39,22 +35,8 @@ CHECK_ENGINES = "MEDIS_CHECK_ENGINES"
 
 
 @dataclass(frozen=True)
-class EngineVariant:
-    """One engine of the family: where its spec, interfaces and configurations live."""
-
-    engine_id: str  # its folder under engines/
-    model: str  # the type designation, as the type certificate writes it
-    type_certificate: str  # FAA type certificate data sheet
-    parts_catalogue: str  # its own illustrated parts catalogue (references/register.json)
-    notes: str = ""
-
-    @property
-    def package(self) -> str:
-        return f"engines.{self.engine_id}"
-
-    @property
-    def folder(self) -> Path:
-        return ROOT / "engines" / self.engine_id
+class EngineVariant(Engine):
+    """One engine of the family: its registry entry, and where its spec, interfaces and configurations live."""
 
     def has(self, name: str) -> bool:
         """Whether the engine's folder has the module `name` (one of `LOADED_BY_NAME`)."""
@@ -106,25 +88,12 @@ class EngineVariant:
         return {name: claim for name, claim in self.claims.items()
                 if name not in BASELINE or claim is not BASELINE[name]}
 
-    @cached_property
-    def preview(self) -> dict | None:
-        """The engine's Preview Lab record (`preview.json`), or None when it has none."""
-        path = self.folder / "preview.json"
-        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
-    @property
-    def assembly_module(self) -> str:
-        """The module whose `standalone_groups` builds the engine: its own, or the O-320-D2J's (which takes
-        `engine_id`)."""
-        return f"{self.package}.assemblies.standalone_engine" if self.has("assemblies.standalone_engine") else \
-            "engines.lycoming_o320_d2j.assemblies.standalone_engine"
-
     def standalone_groups(self, **kwargs) -> list[tuple[str, object, tuple]]:
-        """(name, group function, its arguments) in assembly order, from `assembly_module` (the D2J's is told
-        which engine to build)."""
-        if self.has("assemblies.standalone_engine"):
-            return self.load("assemblies.standalone_engine").standalone_groups(**kwargs)
-        return import_module(self.assembly_module).standalone_groups(engine_id=self.engine_id, **kwargs)
+        """(name, group function, its arguments) in assembly order, from `assembly_module`. A borrowed assembly is told
+        which engine to build."""
+        if "assembly_of" in self.record:
+            return import_module(self.assembly_module).standalone_groups(engine_id=self.engine_id, **kwargs)
+        return self.load("assemblies.standalone_engine").standalone_groups(**kwargs)
 
     def configuration_ids(self) -> list[str]:
         return sorted(p.stem for p in (self.folder / "configurations").glob("*.json"))
@@ -138,19 +107,7 @@ class EngineVariant:
 
 
 VARIANTS: dict[str, EngineVariant] = {
-    variant.engine_id: variant
-    for variant in (
-        EngineVariant("lycoming_io320_b1a", "IO-320-B1A", "1E12", "PC-O-320-B1A",
-                      "Fuel injected (RSA-5AD1), Type 2 (18 deg) dynafocal mounts; the PA-30 installation's engine."),
-        EngineVariant("lycoming_o320_d2j", "O-320-D2J", "E-274", "PC-O-320-D2J",
-                      "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine."),
-        EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274", "PC-203-6",
-                      "150 hp, 7.00:1 pistons; otherwise the D2J's parts. First pilot of the family template (#330)."),
-        EngineVariant("lycoming_o320_d2g", "O-320-D2G", "E-274", "PC-203-9",
-                      "160 hp; the D2J's parts with an LW-15472 fuel pump and impulse/plain Slick magnetos. Data only."),
-        EngineVariant("lycoming_o320_e2h", "O-320-E2H", "E-274", "PC-203-8",
-                      "150 hp; the E2D's parts with Bendix S-20 magnetos and the fuel pump pad covered. Data only."),
-    )
+    e.engine_id: EngineVariant(e.engine_id, e.record) for e in ENGINES.values() if e.record["family"] == FAMILY
 }
 
 
@@ -167,19 +124,3 @@ def modules_loaded_for(names: Iterable[object]) -> tuple[str, ...]:
     engines among them, or of every engine when it names none, because it may then pick any."""
     named = {n for n in names if isinstance(n, str) and n in VARIANTS} or VARIANTS.keys()
     return tuple(module for engine_id in VARIANTS if engine_id in named for module in VARIANTS[engine_id].loaded_modules)
-
-
-def preview_engines() -> list[EngineVariant]:
-    """The engines with a Preview Lab record, in registry order."""
-    return [v for v in VARIANTS.values() if v.preview is not None]
-
-
-def family_libraries() -> dict[str, tuple[str, ...]]:
-    """Each shared part library and its member models, its `library_base` first (that engine keeps its own part
-    names, so it must not change once published), then the rest in registry order."""
-    members: dict[str, list[EngineVariant]] = {}
-    for v in preview_engines():
-        if v.preview.get("library"):
-            members.setdefault(v.preview["library"], []).append(v)
-    return {lib: tuple(v.preview["model_id"] for v in sorted(vs, key=lambda v: not v.preview.get("library_base")))
-            for lib, vs in members.items()}

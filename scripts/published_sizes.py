@@ -4,7 +4,7 @@ The five parallel-valve engines were 93 mm too narrow for months: their width wa
 compared with nothing. So every full-assembly check now measures its engine against its published overall sizes and
 pushrod length, from the boxes it already has.
 
-- A size that differs from the published one fails, unless `KNOWN` declares the gap with its amount and reason.
+- A size that differs from the published one fails, unless the engine's `size_gaps` declares the gap and its reason.
 - A declared gap that has changed, or closed, fails too: a correction has to remove its entry.
 - A documented `overall_*` claim that nothing here measures fails, so a new engine cannot leave one uncompared.
 
@@ -17,11 +17,9 @@ import importlib
 import math
 import re
 
+from core.engine_registry import ENGINES
 from core.evidence import EvidenceStatus
 from engines.lycoming_io320_b1a.spec import S as S_B1A
-
-IO320, D2J, D2G, E2D, E2H, H2AD = (f"lycoming_{name}" for name in (
-    "io320_b1a", "o320_d2j", "o320_d2g", "o320_e2d", "o320_e2h", "o320_h2ad"))
 
 TOLERANCE_MM = 3.0  # between a published overall size and the model
 ROD_TOLERANCE_MM = 1.0  # between a published pushrod length and the model
@@ -36,20 +34,13 @@ SPANS = {
     "overall_height": (2, r"", _LOOSE, "lowest part to highest, without lifting strap, oil gage, leads and lines"),
 }
 
-_TAPPET_SOCKET = "the tappet's socket sits too far from the cam, or the rocker's too near the crankcase; neither is measured (#494)"
-_NO_DATUM = "60297 Table 1 does not say where it is measured from; to settle on the installation figures (#494)"
-# Measured minus published, mm.
+REASONS = {
+    "tappet_socket": "the tappet's socket sits too far from the cam, or the rocker's too near the crankcase; neither is measured (#494)",
+    "no_datum": "60297 Table 1 does not say where it is measured from; to settle on the installation figures (#494)",
+}
+# (engine, size) -> measured minus published in mm, and why: the `size_gaps` of engines/<engine>/engine.json.
 KNOWN: dict[tuple[str, str], tuple[float, str]] = {
-    **{(engine, "pushrod"): (-17.8, _TAPPET_SOCKET)
-       for engine in (IO320, D2J, D2G, E2D, E2H)},
-    (IO320, "overall_length"): (-111.0, _NO_DATUM),
-    (IO320, "overall_height"): (32.3, _NO_DATUM),
-    (D2J, "overall_length"): (-25.1, _NO_DATUM),
-    (D2G, "overall_length"): (-27.6, _NO_DATUM),
-    (E2D, "overall_length"): (-25.1, _NO_DATUM),
-    (E2H, "overall_length"): (-38.0, _NO_DATUM),
-    (D2J, "overall_height"): (-19.9, _NO_DATUM),
-    **{(engine, "overall_height"): (-19.6, _NO_DATUM) for engine in (D2G, E2D, E2H)},
+    (e.engine_id, size): (gap["mm"], REASONS[gap["why"]]) for e in ENGINES.values() for size, gap in e.record["size_gaps"].items()
 }
 
 
@@ -73,7 +64,7 @@ def rod_lengths(boxes: dict[str, tuple], ball_radius: float) -> list[float]:
 
 def _published_rod(engine: str, spec) -> tuple[float, float, float]:
     """(shortest, longest, ball radius) of the engine's published pushrods, SI 1060U Table 1."""
-    if engine == H2AD:
+    if "pushrod_length" in spec:  # its catalogue gives one rod
         return spec["pushrod_length"].value, spec["pushrod_length"].value, spec["pushrod_ball_radius"].value
     # The parallel-valve models all have the flat tappets, and the rods of that row of the table.
     return S_B1A.flat_pushrod_overall_min, S_B1A.flat_pushrod_overall_max, S_B1A.tappet_socket_ball_radius
@@ -90,7 +81,7 @@ def _judge(engine: str, name: str, measured: float, low: float, high: float) -> 
         return line, None if agrees else f"{line}: {gap:+.1f} mm, and no known gap is declared"
     amount, reason = declared
     if agrees:
-        return line, f"{line}: it agrees now, so remove its entry from KNOWN"
+        return line, f"{line}: it agrees now, so remove its entry from the engine's size_gaps"
     if abs(gap - amount) > GAP_TOLERANCE_MM:
         return line, f"{line}: {gap:+.1f} mm, but the declared gap is {amount:+.1f} mm ({reason})"
     return f"{line} (known, {gap:+.1f} mm: {reason})", None

@@ -1,8 +1,35 @@
 {
-  "schema": "medis.engine-preview/v1",
+  "schema": "medis.engine/v1",
+  "order": 40,
+  "model": "O-320-D2G",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-274",
+  "parts_catalogue": "PC-203-9",
+  "notes": "160 hp; the D2J's parts with an LW-15472 fuel pump and impulse/plain Slick magnetos. Data only.",
   "model_id": "lycoming-o320-d2g",
   "short": "d2g",
   "library": "lycoming-o320-de-library",
+  "assembly_of": "lycoming_o320_d2j",
+  "part_names": "o320",
+  "running_gear": "parallel_valve",
+  "audit": {
+    "script": "scripts/check_o320_full_assembly.py",
+    "shard": "o320-engines"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -17.8,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -27.6,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.6,
+      "why": "no_datum"
+    }
+  },
   "contract": {
     "name": "O-320-D2G",
     "case": "LW-18372 Type 1 (30°) crankcase",

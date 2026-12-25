@@ -162,7 +162,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--report", type=Path, default=REPO / "build" / "io320_full_assembly" / "report.json")
+    parser.add_argument("--json-out", "--report", dest="report", type=Path, default=REPO / "build" / "io320_full_assembly" / "report.json")
     parser.add_argument("--crank-deg", type=float, default=30.0)
     args = parser.parse_args()
     run_audit(args.report, crank_deg=args.crank_deg)

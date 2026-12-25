@@ -70,12 +70,19 @@ SCHEMA = "lycoming.ci-results/v1"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.engine_registry import ENGINES, engine  # noqa: E402  (standard library only)
 
-def _template_engines():
-    """The family template's engines with a Preview Lab record, the O-320-D2J (its own checks) left out."""
-    from families.lycoming_parallel_valve.variants import preview_engines
 
-    return [v for v in preview_engines() if not v.preview.get("own_bake")]
+def _full_assembly(engine_id: str) -> Check:
+    """The full-assembly check of an engine, from the `audit` of its registry entry. The engines of one shard share a job and a
+    store, so a pair of parts that several of them have is measured once (#481)."""
+    from families.lycoming_parallel_valve.variants import VARIANTS
+
+    e = engine(engine_id)
+    script = e.record["audit"]["script"]
+    named = ("--engine", engine_id) if e.record["part_names"] == "o320" else ()
+    return Check(f"{e.short}-full-assembly", (PY, script, *named, "--json-out", f"{{out}}/{e.short}_full_assembly.json"), "cad",
+                 timeout=2400, shard=e.record["audit"]["shard"], engines=(engine_id,) if engine_id in VARIANTS else None)
 
 
 @dataclass(frozen=True)
@@ -184,26 +191,15 @@ CHECKS: tuple[Check, ...] = (
     Check("h2ad-electrical", (PY, "scripts/check_h2ad_electrical.py", "--json", "{out}/h2ad_electrical.json"), "cad",
           timeout=1800, shard="h2ad-electrical", engines=()),
     # The whole engine: every part present, grounded, sorted and movable, as its web bake needs.
-    Check("h2ad-full-assembly", (PY, "scripts/check_h2ad_full_assembly.py", "--json-out", "{out}/h2ad_full_assembly.json"), "cad",
-          timeout=2400, shard="h2ad-full-assembly"),
+    _full_assembly("lycoming_o320_h2ad"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
     # The O-320-D2J standalone engine: sump and carburetor fit against the crankcase, then the full assembly gates.
     Check("d2j-sump-interface", (PY, "scripts/check_o320_sump_interface.py", "{out}/d2j_sump_interface"), "cad",
           shard="d2j-sump-interface"),
-    # The O-320s share one job and one store: a pair of parts that several of them have is measured once (#481).
-    Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
-          "cad", timeout=2400, shard="o320-engines", engines=("lycoming_o320_d2j",)),
-    # Every engine built from the family template (#330, one `preview.json` each), through the same gates as the D2J.
-    *(Check(f"{v.preview['short']}-full-assembly",
-            (PY, "scripts/check_o320_full_assembly.py", "--engine", v.engine_id,
-             "--json-out", f"{{out}}/{v.preview['short']}_full_assembly.json"),
-            "cad", timeout=2400, shard="o320-engines")
-      for v in _template_engines()),
-    Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
-          "cad",
-          timeout=2400, shard="io320-full-assembly", engines=("lycoming_io320_b1a",)),
+    # Every other engine's full assembly, from its registry entry.
+    *(_full_assembly(engine_id) for engine_id in ENGINES if engine_id != "lycoming_o320_h2ad"),
     # One harness audit for every engine (issue #116): each lead against the others, the engine, the installation and
     # the exhaust, its bend radius and its stations. Known failures are listed in the script and may only shrink.
     # Each runs in the job of its engine, whose parts it needs.
@@ -318,6 +314,10 @@ def check_closure(check: Check) -> frozenset[Path]:
             named = check.argv if check.engines is None else check.engines
             for name in variants.modules_loaded_for(named) if named else ():
                 todo += _module_files(name)
+        elif path == SCRIPTS / "all_engines.py" and check.engines is None:  # it loads the other families' engines
+            for e in ENGINES.values():
+                if e.engine_id not in variants.VARIANTS:
+                    todo += _module_files(e.assembly_module)
     return frozenset(seen)
 
 

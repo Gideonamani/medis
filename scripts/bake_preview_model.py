@@ -41,7 +41,7 @@ PY = sys.executable
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 
-from families.lycoming_parallel_valve.variants import EngineVariant, family_libraries, preview_engines  # noqa: E402
+from core.engine_registry import ENGINES, Engine, by_model_id, libraries  # noqa: E402
 from bake_accessory import ACCESSORIES  # noqa: E402  (standard library only at import)
 from engine_cards import FIRST_CARDS  # noqa: E402  (standard library only at import)
 
@@ -56,34 +56,21 @@ class Baker:
     entry_points: tuple[str, ...]
 
 
-# Engines with a `preview.json` that the D2J's groups build (`bake_template_engine`), by model id. The O-320-D2J
-# itself has `own_bake`: its bake shares its built engine with the C172P installation's.
-TEMPLATE_ENGINES: dict[str, EngineVariant] = {
-    v.preview["model_id"]: v for v in preview_engines() if not v.preview.get("own_bake")
-}
-
-
-def template_baker(v: EngineVariant) -> Baker:
-    """The bake of a template engine: the D2J's web release script, its assembly module and its own folder (the
-    folder through its spec, which the variant registry imports by name)."""
-    assembly = v.assembly_module.replace(".", "/") + ".py"
-    return Baker(v.preview["model_id"], f"{v.preview['model_id']}-operating-internals", v.preview["model_id"],
-                 ("scripts/bake_engine_web_release.py", assembly, f"engines/{v.engine_id}/spec.py"))
+def engine_baker(e: Engine) -> Baker:
+    """The bake of a bare engine: the web release script, its assembly module and its own folder (through its spec, which
+    the variant registry imports by name)."""
+    assembly = e.assembly_module.replace(".", "/") + ".py"
+    return Baker(e.model_id, f"{e.model_id}-operating-internals", e.model_id,
+                 ("scripts/bake_engine_web_release.py", assembly, f"engines/{e.engine_id}/spec.py"))
 
 
 BAKERS: dict[str, Baker] = {
     b.model_id: b
     for b in (
+        *map(engine_baker, ENGINES.values()),
         Baker("airborne-211cc", "airborne-211cc", "airborne-211cc",
               ("scripts/bake_airborne.py", "accessories/airborne_211cc/geometry.py",
                "accessories/airborne_211cc/spec.py", "accessories/airborne_211cc/kinematics.py")),
-        Baker(
-            "lycoming-o320-d2j",
-            "lycoming-o320-d2j-operating-internals",
-            "lycoming-o320-d2j",
-            ("scripts/bake_engine_web_release.py",
-             "engines/lycoming_o320_d2j/assemblies/standalone_engine.py"),
-        ),
         Baker(
             "c172p-o320-d2j-installation",
             "c172p-17274010-installation-story",
@@ -93,13 +80,6 @@ BAKERS: dict[str, Baker] = {
              "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_installation.py"),
         ),
         Baker(
-            "lycoming-io320-b1a",
-            "lycoming-io320-b1a-operating-internals",
-            "lycoming-io320-b1a",
-            ("scripts/bake_engine_web_release.py",
-             "engines/lycoming_io320_b1a/assemblies/standalone_engine.py"),
-        ),
-        Baker(
             "pa30-io320-b1a-left",
             "pa30-30-1231-left-installation-story",
             "pa30-io320-b1a-left",
@@ -107,15 +87,6 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py",
              "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py"),
         ),
-        Baker(
-            "lycoming-o320-h2ad",
-            "lycoming-o320-h2ad-operating-internals",
-            "lycoming-o320-h2ad",
-            ("scripts/bake_engine_web_release.py",
-             "engines/lycoming_o320_h2ad/assemblies/standalone_engine.py"),
-        ),
-        # Engines built from the family template (#330), one `preview.json` each: the O-320-E2D first.
-        *(template_baker(v) for v in TEMPLATE_ENGINES.values()),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
         *(Baker(a.model_id, a.model_id, a.model_id, a.entry_points) for a in ACCESSORIES.values()),
     )
@@ -124,7 +95,7 @@ BAKERS: dict[str, Baker] = {
 # Engines baked together into one shared part library (scripts/family_library.py, scaling plan #330). Baking any
 # member bakes them all: each still gets its own bake result, clips, contract and thumbnail, but they share one GLB, which
 # the Preview Lab downloads once and builds each engine from. The first member keeps every part name as in its own GLB.
-FAMILY_LIBRARIES: dict[str, tuple[str, ...]] = family_libraries()
+FAMILY_LIBRARIES: dict[str, tuple[str, ...]] = libraries()
 
 
 def library_of(model_id: str) -> str | None:
@@ -250,49 +221,40 @@ def share_parts(parts: list) -> list:
     return out
 
 
-def bake_d2j(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+def bake_engine(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    """Any bare engine of the registry: its `standalone_groups` at its rest angle, exported and handed to its web release."""
     import build123d as bd
 
     sys.path.insert(0, str(ROOT))
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from scripts.bake_c172p_installation_story import _engine_parts_cached
+    from all_engines import standalone_groups
+    from engine_motion import running_gear
 
+    e = by_model_id(baker.model_id)
     raw = out / f"{name}.raw.glb"
-    parts = share_parts(_engine_parts_cached(engine_cache, include_vacuum_drive=True))
-    compound = bd.Compound(label="Lycoming_O-320-D2J", children=parts)
-    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
-    print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name])
-    contract = out / f"{name}-contract.json"
-    (out / "lycoming-o320-d2j-contract.json").replace(contract)
-    return out / f"{name}.glb", contract
-
-
-def bake_template_engine(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
-    """Any engine of TEMPLATE_ENGINES: its `standalone_groups`, each group cached under the engine's `short` name."""
-    import build123d as bd
-
-    sys.path.insert(0, str(ROOT))
-    from scripts.bake_c172p_installation_story import REST_CRANK_DEG
-    from scripts.geometry_cache import bake_group
-
-    v = TEMPLATE_ENGINES[baker.model_id]
-    groups = v.standalone_groups(crank_deg=REST_CRANK_DEG)
-    raw = out / f"{name}.raw.glb"
-    parts = []
-    for gname, build, args in groups:
-        # Own group names, so the shared engine cache keeps the D2J's entries as well.
-        parts.extend(build(*args) if engine_cache is None else
-                     bake_group(engine_cache, f"{v.preview['short']}_{gname}", build, *args))
-    parts = share_parts(parts)
-    compound = bd.Compound(label=f"Lycoming_{v.model}", children=parts)
+    groups = standalone_groups(e.engine_id, crank_deg=running_gear(e.engine_id).rest_crank_deg)
+    parts = _engine_solids(e, groups, engine_cache)
+    if library_of(e.model_id):
+        parts = share_parts(parts)
+    compound = bd.Compound(label=f"Lycoming_{e.model}", children=parts)
     export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
     print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
     run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
-         "--engine", v.engine_id])
+         "--engine", e.engine_id])
     contract = out / f"{name}-contract.json"
-    (out / f"{baker.model_id}-contract.json").replace(contract)
+    (out / f"{e.model_id}-contract.json").replace(contract)
     return out / f"{name}.glb", contract
+
+
+def _engine_solids(e: Engine, groups: list, engine_cache: Path | None) -> list:
+    from scripts.check_memo import run_memo
+    from scripts.geometry_cache import bake_group, cached_list
+
+    if store := e.record.get("store"):  # the installation baked after it reads its engine from this store
+        with run_memo():
+            return [part for gname, build, args in groups for part in cached_list(f"{store}{gname}", build, *args)]
+    return [part for gname, build, args in groups
+            for part in (build(*args) if engine_cache is None else
+                         bake_group(engine_cache, f"{e.short}_{gname}", build, *args))]
 
 
 def bake_c172p(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
@@ -301,49 +263,6 @@ def bake_c172p(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
         argv += ["--engine-cache", str(engine_cache)]
     run(argv)
     return out / f"{name}.glb", out / f"{name}-contract.json"
-
-
-def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
-    import build123d as bd
-
-    sys.path.insert(0, str(ROOT))
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from engines.lycoming_io320_b1a.assemblies.standalone_engine import standalone_groups
-    from scripts.check_memo import run_memo
-    from scripts.geometry_cache import cached_list
-
-    raw = out / f"{name}.raw.glb"
-    parts = []
-    with run_memo():
-        for gname, fn, gargs in standalone_groups(include_crankcase_hardware=False):
-            parts.extend(cached_list(f"io320_standalone_{gname}", fn, *gargs))
-    compound = bd.Compound(label="Lycoming_IO-320-B1A", children=parts)
-    export_raw_glb(compound, raw, 0.3, 0.25, part_roles=True)  # each part keeps its own finish (#329)
-    print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
-         "--engine", "lycoming_io320_b1a"])
-    contract = out / f"{name}-contract.json"
-    (out / "lycoming-io320-b1a-contract.json").replace(contract)
-    return out / f"{name}.glb", contract
-
-
-def bake_h2ad(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
-    import build123d as bd
-
-    sys.path.insert(0, str(ROOT))
-    from engines.lycoming_o320_h2ad.assemblies.standalone_engine import standalone_groups
-    from scripts.geometry_cache import bake_group
-
-    raw = out / f"{name}.raw.glb"
-    parts = [part for gname, build, args in standalone_groups()
-             for part in (build(*args) if engine_cache is None else bake_group(engine_cache, f"h2ad_{gname}", build, *args))]
-    export_raw_glb(bd.Compound(label="Lycoming_O-320-H2AD", children=parts), raw, 0.3, 0.25, part_roles=True)
-    print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
-    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
-         "--engine", "lycoming_o320_h2ad"])
-    contract = out / f"{name}-contract.json"
-    (out / "lycoming-o320-h2ad-contract.json").replace(contract)
-    return out / f"{name}.glb", contract
 
 
 def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
@@ -375,13 +294,10 @@ def bake_accessory(baker: Baker, name: str, out: Path, engine_cache: Path | None
 
 
 BAKE_FUNCS = {
+    **{e.model_id: bake_engine for e in ENGINES.values()},
     "airborne-211cc": bake_airborne,
-    "lycoming-o320-d2j": bake_d2j,
     "c172p-o320-d2j-installation": bake_c172p,
-    "lycoming-io320-b1a": bake_io320,
     "pa30-io320-b1a-left": bake_pa30,
-    "lycoming-o320-h2ad": bake_h2ad,
-    **{model_id: bake_template_engine for model_id in TEMPLATE_ENGINES},
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
 

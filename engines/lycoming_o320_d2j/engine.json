@@ -1,0 +1,38 @@
+{
+  "schema": "medis.engine/v1",
+  "order": 20,
+  "model": "O-320-D2J",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-274",
+  "parts_catalogue": "PC-O-320-D2J",
+  "notes": "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine.",
+  "model_id": "lycoming-o320-d2j",
+  "short": "d2j",
+  "library": "lycoming-o320-de-library",
+  "library_base": true,
+  "part_names": "o320",
+  "running_gear": "parallel_valve",
+  "audit": {
+    "script": "scripts/check_o320_full_assembly.py",
+    "shard": "o320-engines"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -17.8,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -25.1,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.9,
+      "why": "no_datum"
+    }
+  },
+  "contract": {
+    "name": "O-320-D2J",
+    "case": "LW-18402-2 Type 1 (30°) crankcase",
+    "reference": "PC-O-320-D2J Illustrated Parts Catalog, 60297-30 Operator's Manual, 60294-7 Overhaul Manual, MZ-6222 Component Study & MEDIS 6-Gate Audit."
+  }
+}
