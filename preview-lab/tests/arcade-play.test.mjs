@@ -10,6 +10,7 @@ import { ArcadePlay } from '../src/ui/arcade-play.ts';
  * one answer. Everything else is the real ArcadePlay.
  */
 function setup(mode = 'find') {
+  globalThis.document ??= { hidden: false }; // Submitting reads the clock, which stops while the page is hidden.
   const meshes = { 100: { name: 'a' }, 200: { name: 'b' }, 300: { name: 'c' } };
   const partOf = new Map([[meshes[100], 'part-a'], [meshes[200], 'part-b'], [meshes[300], 'part-c']]);
   const partIdsOf = { alpha: ['part-a', 'part-c'], beta: ['part-b'] };
@@ -38,7 +39,7 @@ function setup(mode = 'find') {
     markBeforeTap: null,
     el: (selector) => (selector === '.quiz-panel' ? panel : quiet),
     timed: false,
-    remaining: 60,
+    remainingMs: 60_000,
     elapsed: 0,
     hintShown: false,
     keyboard: false,
