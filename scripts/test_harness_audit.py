@@ -140,7 +140,7 @@ class ExhaustIsAlsoAPartTest(unittest.TestCase):
         parts, hot = split_context({"installation": [riser, other]}, ("_Exhaust_Riser_",))
         self.assertEqual([label for _, label, _ in parts], [riser.label, "Bracket"])
         self.assertEqual(list(hot), [riser.label])
-        self.assertGreater(len(hot[riser.label]), 0)
+        self.assertGreater(len(hot[riser.label].points), 0)
 
     def test_exhaust_solids_that_share_a_label_pool_their_points(self):
         a = bd.Pos(0, 0, 0) * bd.Box(10, 10, 10)
@@ -148,9 +148,9 @@ class ExhaustIsAlsoAPartTest(unittest.TestCase):
         a.label = b.label = "Exhaust_Riser"
         (_, hot), (_, only_a), (_, only_b) = (split_context({"g": solids}, ("Exhaust_",)) for solids in ([a, b], [a], [b]))
         self.assertEqual(list(hot), ["Exhaust_Riser"])
-        self.assertEqual(len(hot["Exhaust_Riser"]), len(only_a["Exhaust_Riser"]) + len(only_b["Exhaust_Riser"]))
-        self.assertGreater(hot["Exhaust_Riser"][:, 0].max(), 200.0)  # the second solid is not overwritten by the first
-        self.assertLess(hot["Exhaust_Riser"][:, 0].min(), 0.0)
+        self.assertEqual(len(hot["Exhaust_Riser"].points), len(only_a["Exhaust_Riser"].points) + len(only_b["Exhaust_Riser"].points))
+        self.assertGreater(hot["Exhaust_Riser"].points[:, 0].max(), 200.0)  # the second solid is not overwritten by the first
+        self.assertLess(hot["Exhaust_Riser"].points[:, 0].min(), 0.0)
 
     def test_overlap_inside_the_terminal_zone_fails_the_part_rule(self):
         lead, riser = self._fixture()

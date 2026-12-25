@@ -30,6 +30,15 @@ from core.routing.audit import (  # noqa: E402
 )
 
 
+def _measurements():
+    """The measurements kept between runs and engines (`scripts/proofs.py`)."""
+    from core.routing import measure, passage
+    from scripts.geometry_cache import enabled
+    from scripts.proofs import Proofs, code_of
+
+    return Proofs("harness", code_of(measure, passage)) if enabled() else None
+
+
 def _flatten(obj, fallback: str = "") -> list:
     import build123d as bd
 
@@ -138,7 +147,7 @@ def _d2j_context(engine_id: str = D2J_ID) -> dict[str, list]:
     installation parts that sit round the engine."""
     from families.lycoming_parallel_valve.variants import variant
     from scripts.check_memo import run_memo
-    from scripts.geometry_cache import cached_list, cached_parts
+    from scripts.stored_parts import engine_groups, engine_parts
 
     prefix = engine_id.removeprefix("lycoming_")
     groups: dict[str, list] = {}
@@ -148,13 +157,13 @@ def _d2j_context(engine_id: str = D2J_ID) -> dict[str, list]:
             if name in ("crankshaft", "starter_ring"):
                 continue  # inside the case, or at the front of it: nowhere near a lead
             t = time.monotonic()
-            parts = cached_list(f"{prefix}_standalone__{name}", build, *build_args)
+            parts = engine_parts(f"{prefix}_standalone__{name}", build, *build_args)
             if name == "harness":
                 parts = [p for p in parts if not (p.label or "").startswith("Harness_lead_")]
             groups[f"engine:{name}"] = parts
             print(f"  engine group {name}: {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)
     t = time.monotonic()
-    groups.update(cached_parts("c172p_harness_audit_installation_v1", _d2j_installation))
+    groups.update(engine_groups("c172p_harness_audit_installation_v1", _d2j_installation))
     print(f"  installation: {sum(len(v) for k, v in groups.items() if k.startswith('c172p'))} parts in "
           f"{time.monotonic() - t:.0f} s", flush=True)
     return groups
@@ -209,7 +218,7 @@ def audit_d2j(limits: Limits, engine_id: str = D2J_ID):
     stale = [str(d) for d in HR.stale_stations()]
     return audit(f"{variant(engine_id).model} (C172P 17274010)", leads, zones=_d2j_zones(), parts=parts, exhaust=hot,
                  allowances=D2J_ALLOWANCES,
-                 known=D2J_KNOWN, limits=Limits(**{**limits.__dict__, "bend_r": HR.BEND_R}), stale=stale)
+                 known=D2J_KNOWN, limits=Limits(**{**limits.__dict__, "bend_r": HR.BEND_R}), stale=stale, remember=_measurements())
 
 
 # --- IO-320-B1A in the PA-30 nacelle (powerplants/firewall_forward.py) ----------------------------------------------
@@ -285,11 +294,11 @@ def _io320_leads():
 
 
 def _io320_context() -> dict[str, list]:
-    from scripts.check_io320_plumbing import engine_context
-    from scripts.geometry_cache import cached_parts
+    from scripts.check_io320_plumbing import _build_engine_context
+    from scripts.stored_parts import engine_groups
 
-    groups = {"engine": [s for _, s in engine_context()]}
-    groups.update(cached_parts("io320_pa30_harness_audit_installation_v1", _io320_installation))
+    groups = {"engine": engine_groups("io320_b1a_plumbing_engine_context", _build_engine_context)["context"]}
+    groups.update(engine_groups("io320_pa30_harness_audit_installation_v1", _io320_installation))
     return groups
 
 
@@ -309,7 +318,7 @@ def audit_io320(limits: Limits):
     parts, hot = split_context(groups, IO320_EXHAUST)  # exhaust is a part too: see `split_context`
     print(f"Context: {len(parts)} parts, {len(hot)} of them exhaust", flush=True)
     return audit("IO-320-B1A (PA-30)", leads, zones=zones, parts=parts, exhaust=hot, allowances=IO320_ALLOWANCES,
-                 known=IO320_KNOWN, limits=limits)
+                 known=IO320_KNOWN, limits=limits, remember=_measurements())
 
 
 def _o320_engines() -> dict:
@@ -343,6 +352,8 @@ def main(argv: list[str] | None = None) -> int:
     for k in report.stale_known:
         print(f"  STALE known failure (no longer fails, remove it): {k.check} {k.subject} ({k.issue})")
     c = data["counts"]
+    if report.measured:
+        print(f"Measurements: {report.measured}")
     print(f"{report.engine}: {c['pass']} pass, {c['fail']} fail, {c['known_fail']} known in "
           f"{time.monotonic() - t:.0f} s")
     if report.passed:

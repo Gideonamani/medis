@@ -25,6 +25,7 @@ import build123d as bd
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "scripts")]
 
+from core import explode_paths
 from core.part_motion import stated_motion
 from core.part_roles import stated_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
@@ -32,7 +33,17 @@ from engine_motion import running_gear
 from explode_sweep import explode_gate
 from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
-from scripts.geometry_cache import cached_list
+from scripts.geometry_cache import enabled
+from scripts.proofs import Proofs, code_of
+from scripts.stored_parts import engine_parts
+
+
+def around(boxes) -> bd.BoundBox:
+    """The box round all `boxes`."""
+    first, *rest = boxes
+    for box in rest:
+        first = first.add(box)
+    return first
 
 
 def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
@@ -52,20 +63,19 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
             crank_deg=crank_deg,
         ):
             gt0 = time.time()
-            parts = cached_list(f"io320_standalone_{name}", fn, *args)
+            parts = engine_parts(f"io320_standalone_{name}", fn, *args)
             bad = 0
             for p in parts:
-                sols = p.solids()
                 pb = p.bounding_box()
                 boxes[p.label] = (*pb.min, *pb.max)
-                if not sols or any(not s.is_valid or s.volume <= 0 for s in sols):
+                if not p.is_valid or p.volume <= 0:
                     invalid.append({"group": name, "label": p.label})
                     bad += 1
                 if p.label in seen_labels:
                     dupes.append({"label": p.label, "first": seen_labels[p.label], "second": name})
                 else:
                     seen_labels[p.label] = name
-            bb = bd.Compound(children=parts).bounding_box()
+            bb = around(p.bounding_box() for p in parts)
             entry = {
                 "group": name,
                 "parts": len(parts),
@@ -91,7 +101,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
                 "duplicates": dupes,
             }, indent=2))
 
-    total_bb = bd.Compound(children=all_parts).bounding_box()
+    total_bb = around(p.bounding_box() for p in all_parts)
     labels = set(seen_labels)
     required_markers = {
         "divider_wire_1": any("cover_safety_wire_1" in l for l in labels),
@@ -113,9 +123,10 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
     still = running_gear("lycoming_io320_b1a").missing(stated_motion(p) for p in all_parts)
     for motion in still:
         print(f"NO PART STATES the motion {motion}: the web bake cannot run the engine", flush=True)
-    exploded = explode_gate("lycoming-io320-b1a", all_parts, io320_part_id) if not (dupes or unsorted) else None
+    paths = Proofs("explode", code_of(explode_paths)) if enabled() else None
+    exploded = explode_gate("lycoming-io320-b1a", all_parts, io320_part_id, remember=paths) if not (dupes or unsorted) else None
     if exploded:
-        print("\n".join([f"Exploded view: {exploded.summary}", *exploded.failures]), flush=True)
+        print("\n".join([f"Exploded view: {exploded.summary}", *exploded.failures, *([f"Measurements: {paths}"] if paths else [])]), flush=True)
     passed = not (invalid or dupes or missing or unsorted or still) and exploded is not None and exploded.passed
     report = {
         "status": "PASS" if passed else "FAIL",

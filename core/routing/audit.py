@@ -39,6 +39,8 @@ from typing import Any, Iterable, Sequence
 
 import numpy as np
 
+from core.routing.measure import Measure, Surface, sample_surface  # noqa: F401 - the router samples from here
+
 Vec3 = tuple[float, float, float]
 
 
@@ -145,6 +147,7 @@ class Report:
     limits: Limits
     findings: list[Finding] = field(default_factory=list)
     stale_known: list[KnownFailure] = field(default_factory=list)
+    measured: str = ""  # what was looked up and what was measured, when measurements are kept
 
     @property
     def passed(self) -> bool:
@@ -284,18 +287,13 @@ def lead_pair_gaps(leads: Sequence[Lead], zones: Iterable[SharedZone], limits: L
     return out
 
 
-def exhaust_gaps(leads: Sequence[Lead], exhaust: dict[str, np.ndarray], limits: Limits) -> list[Finding]:
+def exhaust_gaps(leads: Sequence[Lead], exhaust: dict[str, Any], limits: Limits, measure: Measure | None = None) -> list[Finding]:
     """Surface gap from each lead to the exhaust, outside its plug terminal zone. `exhaust` maps each exhaust part's
-    label to points sampled on its surface (spacing <= 1 mm keeps the error under about 0.1 mm at 25 mm)."""
-    from scipy.spatial import cKDTree
-
+    label to points sampled on its surface (spacing <= 1 mm keeps the error under about 0.1 mm at 25 mm), or to a
+    `Surface` that is sampled when a lead has no measurement already."""
     if not exhaust:
         return []
-    labels = list(exhaust)
-    pts = np.concatenate([exhaust[k] for k in labels])
-    owner = np.concatenate([np.full(len(exhaust[k]), j) for j, k in enumerate(labels)])
-    tree = cKDTree(pts)
-    out = []
+    measure, out = measure or Measure(), []
     for lead in leads:
         s = lead.samples
         keep = np.ones(len(s), bool)
@@ -304,12 +302,10 @@ def exhaust_gaps(leads: Sequence[Lead], exhaust: dict[str, np.ndarray], limits: 
             keep &= np.linalg.norm(s - np.asarray(c, float), axis=1) > r
         if not keep.any():
             continue
-        d, j = tree.query(s[keep])
-        gap = d - lead.od / 2
-        k = int(np.argmin(gap))
-        ok = gap[k] >= limits.exhaust_gap
-        part = labels[owner[j[k]]]
-        out.append(Finding("exhaust", f"{lead.label} <-> {part}", float(gap[k]), limits.exhaust_gap,
+        distance, k, part = measure.nearest_surface(s[keep], exhaust)
+        gap = distance - lead.od / 2
+        ok = gap >= limits.exhaust_gap
+        out.append(Finding("exhaust", f"{lead.label} <-> {part}", gap, limits.exhaust_gap,
                            "pass" if ok else "fail", tuple(float(v) for v in s[keep][k]),
                            "outside the plug terminal zone" if lead.hot_exempt else ""))
     return out
@@ -324,21 +320,15 @@ def _boxes_near(a, b, margin: float) -> bool:
                 or y.min.Y > x.max.Y + margin or x.min.Z > y.max.Z + margin or y.min.Z > x.max.Z + margin)
 
 
-def _overlap(a, b) -> float:
-    common = a & b
-    return sum(s.volume for s in common.solids()) if common is not None else 0.0
-
-
-def lead_pair_overlaps(leads: Sequence[Lead], limits: Limits) -> list[Finding]:
+def lead_pair_overlaps(leads: Sequence[Lead], limits: Limits, measure: Measure | None = None) -> list[Finding]:
     """Exact common volume of every two leads whose solids touch."""
-    out = []
-    for i, a in enumerate(leads):
-        for b in leads[i + 1:]:
-            if a.solid is None or b.solid is None or not _boxes_near(a.solid, b.solid, 0.01):
-                continue
-            if a.solid.distance_to(b.solid) > 0.001:
-                continue
-            v = _overlap(a.solid, b.solid)
+    measure, out = measure or Measure(), []
+    pairs = [(a, b) for i, a in enumerate(leads) for b in leads[i + 1:]
+             if a.solid is not None and b.solid is not None and _boxes_near(a.solid, b.solid, 0.01)]
+    measure.gaps([(a.solid, b.solid) for a, b in pairs])
+    for a, b in pairs:
+        if measure.gap(a.solid, b.solid) <= 0.001:
+            v = measure.overlap(a.solid, b.solid)
             out.append(Finding("lead-lead-overlap", f"{a.label} <-> {b.label}", v, limits.overlap,
                                "pass" if v <= limits.overlap else "fail", note="touching solids"))
     return out
@@ -351,25 +341,28 @@ def _near_samples(samples: np.ndarray, box, reach: float) -> bool:
 
 
 def part_gaps(leads: Sequence[Lead], parts: Sequence[tuple[str, str, Any]], limits: Limits,
-              allowances: Sequence[Allowance] = ()) -> list[Finding]:
+              allowances: Sequence[Allowance] = (), measure: Measure | None = None) -> list[Finding]:
     """Exact gap and overlap from each lead to each (group, label, solid) part near its centreline.
 
     A part is measured only when its bounding box comes within reach of a centreline sample. The closest part of
     each group per lead is kept as a passing finding; every failing pair is kept."""
     boxes = [(group, label, solid, solid.bounding_box()) for group, label, solid in parts]
-    out = []
+    measure, out, near = measure or Measure(), [], []
     for lead in leads:
-        best: dict[str, Finding] = {}
         for group, label, solid, box in boxes:
             allowed = next((al for al in allowances if al.matches(lead.label, label)), None)
             limit = allowed.min_gap if allowed else limits.part_gap
-            if not _near_samples(lead.samples, box, max(limit, 0.0) + lead.od / 2 + 1.0):
-                continue
-            gap = lead.solid.distance_to(solid)
+            if _near_samples(lead.samples, box, max(limit, 0.0) + lead.od / 2 + 1.0):
+                near.append((lead, group, label, solid, allowed, limit))
+    measure.gaps([(lead.solid, solid) for lead, _, _, solid, _, _ in near])
+    for lead in leads:
+        best: dict[str, Finding] = {}
+        for _, group, label, solid, allowed, limit in (n for n in near if n[0] is lead):
+            gap = measure.gap(lead.solid, solid)
             if gap <= 0.001:
                 if allowed is not None and allowed.min_gap < 0:
                     continue  # an allowed overlap: the lead ends inside this part
-                v = _overlap(lead.solid, solid)
+                v = measure.overlap(lead.solid, solid)
                 if v > limits.overlap:
                     out.append(Finding("lead-part", f"{lead.label} <-> {label}", -v, limit, "fail",
                                        note=f"{group}: overlaps by {v:.3f} mm^3"))
@@ -403,12 +396,12 @@ def apply_known(report: Report, known: Sequence[KnownFailure]) -> None:
 def audit(engine: str, leads: Sequence[Lead], *, zones: Iterable[SharedZone] = (),
           parts: Sequence[tuple[str, str, Any]] = (), exhaust: dict[str, np.ndarray] | None = None,
           allowances: Sequence[Allowance] = (), known: Sequence[KnownFailure] = (),
-          limits: Limits = Limits(), stale: Sequence[str] | None = None) -> Report:
+          limits: Limits = Limits(), stale: Sequence[str] | None = None, remember=None) -> Report:
     """Run every rule on `leads`: the centreline rules always, the exact ones where the leads carry solids.
 
     `stale` lists the stations that moved since the engine's stored routes were made (None: the engine stores no
     routes relative to stations); each fails the freshness rule, because a route past a moved station was never
-    checked by the router."""
+    checked by the router. `remember` (`scripts.proofs.Proofs`) keeps the measurements of each lead and part."""
     report = Report(engine, limits)
     if stale is not None:
         report.findings.extend(freshness(stale))
@@ -416,12 +409,14 @@ def audit(engine: str, leads: Sequence[Lead], *, zones: Iterable[SharedZone] = (
         report.findings.extend(continuity(lead))
         report.findings.append(bend(lead, limits))
     report.findings.extend(lead_pair_gaps(leads, zones, limits))
-    report.findings.extend(exhaust_gaps(leads, exhaust or {}, limits))
+    measure = Measure(remember)
+    report.findings.extend(exhaust_gaps(leads, exhaust or {}, limits, measure))
     if all(lead.solid is not None for lead in leads):
-        report.findings.extend(lead_pair_overlaps(leads, limits))
+        report.findings.extend(lead_pair_overlaps(leads, limits, measure))
         if parts:
-            report.findings.extend(part_gaps(leads, parts, limits, allowances))
+            report.findings.extend(part_gaps(leads, parts, limits, allowances, measure))
     apply_known(report, known)
+    report.measured = str(remember or "")
     return report
 
 
@@ -442,16 +437,8 @@ def sample_wire(wire, spacing: float = 1.0) -> np.ndarray:
                      for t in np.linspace(0.0, 1.0, n)], float)
 
 
-def sample_surface(solid, step: float = 1.0, tolerance: float = 0.2) -> np.ndarray:
-    """Points on a solid's surface, no more than `step` mm apart (tessellated to `tolerance`)."""
-    from core.routing.passage import _sample_triangles, mesh_from_shape
-
-    tris = mesh_from_shape(solid, tolerance)
-    return _sample_triangles(tris, step) if len(tris) else np.zeros((0, 3))
-
-
 def split_context(groups: dict[str, Sequence[Any]], exhaust_keys: Sequence[str],
-                  step: float = 1.0) -> tuple[list[tuple[str, str, Any]], dict[str, np.ndarray]]:
+                  step: float = 1.0) -> tuple[list[tuple[str, str, Any]], dict[str, Surface]]:
     """Turn `{group: [solids]}` into the `parts` and `exhaust` arguments of `audit`.
 
     Every solid is a part, the exhaust included, so rule 2 (no overlap, `Limits.part_gap`) holds everywhere along a
@@ -459,9 +446,9 @@ def split_context(groups: dict[str, Sequence[Any]], exhaust_keys: Sequence[str],
     `exhaust_gap` inside a lead's plug terminal zone. Leaving the exhaust out of `parts` would let a lead cut straight
     through a riser inside that zone, where neither rule would look."""
     parts = [(group, s.label or "unlabelled", s) for group, solids in groups.items() for s in solids]
-    sampled: dict[str, list[np.ndarray]] = {}
+    sampled: dict[str, Surface] = {}
     for solids in groups.values():
         for s in solids:
             if any(k in (s.label or "") for k in exhaust_keys):
-                sampled.setdefault(s.label, []).append(sample_surface(s, step))  # solids sharing a label pool their points
-    return parts, {label: np.concatenate(chunks) for label, chunks in sampled.items()}
+                sampled.setdefault(s.label, Surface([], step)).solids.append(s)  # solids sharing a label pool their points
+    return parts, sampled

@@ -10,7 +10,7 @@ so a run pays only for what changed:
    `accessories_and_plumbing.py` rebuilds that module's groups and reloads the crankcase, crankshaft, valvetrain
    and cylinders from BREP.
 2. **Mesh per part.** Each solid is keyed by the SHA-256 of its BREP (geometry and placement), the deflections,
-   the GLB loader's source (`core/assembly_audit.py`), this file, `requirements.lock` and the Python version. On a
+   the GLB loader's source (`core/glb_meshes.py`), this file, `requirements.lock` and the Python version. On a
    miss the solid alone is written to a GLB with the same exporter and settings as a full export and read back with
    `load_glb_meshes_mm`; the sampled points and box are stored. On a hit they are loaded. A part's reopened mesh
    does not depend on the other parts in the file (the loader returns world millimetres per node), so the result
@@ -29,6 +29,7 @@ import platform
 import sys
 import tempfile
 import time
+from functools import cached_property
 from pathlib import Path
 
 import build123d as bd
@@ -40,8 +41,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core import assembly_audit  # noqa: E402
-from core.assembly_audit import MeshNode, load_glb_meshes_mm  # noqa: E402
+from core import glb_meshes  # noqa: E402
+from core.glb_meshes import MeshNode, load_glb_meshes_mm  # noqa: E402
 from scripts import geometry_cache  # noqa: E402
 
 LINEAR_DEFLECTION = 0.08  # mm, as `cad_component_exports.export_component`
@@ -57,7 +58,7 @@ def _fixed_key() -> str:
     parts = [
         f"lin={LINEAR_DEFLECTION}",
         f"ang={ANGULAR_DEFLECTION}",
-        _sha_file(Path(assembly_audit.__file__)),
+        _sha_file(Path(glb_meshes.__file__)),
         _sha_file(Path(__file__)),
         _sha_file(ROOT / "requirements.lock"),
         platform.python_version(),
@@ -82,6 +83,49 @@ def part_key(part: bd.Shape, fixed: str) -> str:
     buf = io.BytesIO()
     assert bd.export_brep(part, buf), part.label
     return hashlib.sha256(fixed.encode() + buf.getvalue()).hexdigest()
+
+
+class StoredMesh:
+    """A `MeshNode` whose samples are read when a gate measures them. Its box and fingerprint are known without."""
+
+    def __init__(self, name: str, path: Path, lo, hi):
+        self.name, self.lo_mm, self.hi_mm, self._path = name, np.asarray(lo), np.asarray(hi), path
+        self.fingerprint = path.stem
+
+    @cached_property
+    def verts_mm(self) -> np.ndarray:
+        with np.load(self._path) as stored:
+            return stored["pts"]
+
+    @cached_property
+    def tree(self) -> cKDTree:
+        return cKDTree(self.verts_mm)
+
+
+def stored_meshes(parts: list, proofs) -> dict[str, StoredMesh]:
+    """`reopened_meshes` of `stored_parts.StoredPart`s, opening neither the parts nor the meshes that are stored.
+
+    `proofs` keeps each mesh's box beside it. A part without a stored mesh is loaded and meshed."""
+    fixed, folder, out = _fixed_key(), mesh_dir(), {}
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = {p.label: folder / f"{hashlib.sha256((fixed + p.fingerprint).encode()).hexdigest()}.npz" for p in parts}
+    if len(paths) != len(parts):
+        raise ValueError("two parts have the same label")
+    keys = {label: proofs.key(path.stem) for label, path in paths.items()}
+    boxes, there, new = proofs.get(keys.values()), {p.name for p in folder.glob("*.npz")}, {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for part in parts:
+            path, key = paths[part.label], keys[part.label]
+            if path.name not in there or key not in boxes:
+                pts, lo, hi = _reopen(part.solid, Path(tmp))
+                partial = path.with_suffix(f".{os.getpid()}.tmp.npz")
+                np.savez(partial, pts=pts, lo=lo, hi=hi)
+                os.replace(partial, path)
+                there.add(path.name)
+                boxes[key] = new[key] = [lo.tolist(), hi.tolist()]
+            out[part.label] = StoredMesh(part.label, path, *boxes[key])
+    proofs.put(new)
+    return out
 
 
 def _reopen(part: bd.Shape, work: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

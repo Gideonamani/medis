@@ -26,13 +26,13 @@ def boxes_of(parts) -> dict:
 
 def sweep_model(model: str, parts: Sequence[tuple[str, object]], stated: Mapping[str, object], *, played: Mapping | None = None,
                 focus: Sequence[str] | None = None, step_mm: float = STEP_MM, tol_mm3: float = TOL_MM3,
-                workers: int | None = None) -> dict:
+                workers: int | None = None, remember=None) -> dict:
     """The report of one model. `hits` and `final_pose_hits` are failures. A flexible part's path (`pulled_past`) and
     the contacts its explode.json allows (`accepted`) are not."""
     known, plan = exceptions_for(model), plan_for(model, boxes_of(parts), played, stated)
     shown = [(l, s) for l, s in parts if l not in plan.hidden]
-    report = sweep(shown, plan, focus, step_mm=step_mm, tol_mm3=tol_mm3, workers=workers)
-    report["final_pose_hits"] = [] if focus else final_pose_hits(shown, plan)
+    report = sweep(shown, plan, focus, step_mm=step_mm, tol_mm3=tol_mm3, workers=workers, remember=remember)
+    report["final_pose_hits"] = [] if focus else final_pose_hits(shown, plan, remember=remember)
     report["pulled_past"] = [h for h in report["hits"] if is_flexible(h[0]) or is_flexible(h[1])]
     report["hits"] = [h for h in report["hits"] if h not in report["pulled_past"]]
     report["accepted"] = [h for h in report["hits"] if not isinstance(h[3], str) and known.accepts(h[0], h[1], h[3])]
@@ -49,11 +49,11 @@ def summary(report: dict) -> str:
             f"{len(report['pulled_past'])} flexible line(s) pulled past, {len(report['accepted'])} accepted contact(s)")
 
 
-def explode_gate(model: str, solids: Sequence, part_id: Callable[[str], str]) -> GateResult:
+def explode_gate(model: str, solids: Sequence, part_id: Callable[[str], str], remember=None) -> GateResult:
     """The exploded view of a bare engine as one gate of its assembly audit. `part_id` names a part as its web bake does."""
     start = time.monotonic()
     parts = [(part_id(s.label), s) for s in solids]
-    report = sweep_model(model, parts, {label: role for label, solid in parts if (role := stated_role(solid))})
+    report = sweep_model(model, parts, {label: role for label, solid in parts if (role := stated_role(solid))}, remember=remember)
     failed = failures(report)
     return GateResult("Exploded view", bool(report["pairs_swept"]) and not failed,
                       f"{summary(report)}, {time.monotonic() - start:.0f} s", failed, report)
