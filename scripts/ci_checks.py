@@ -222,6 +222,7 @@ CHECKS: tuple[Check, ...] = (
     Check("c172p-livery", (PY, "scripts/check_c172p_livery.py", "{out}/c172p_livery.json"), "cad", shard="c172p-livery"),
     Check("web-export-smoke", (PY, "scripts/export_web.py", "smoke", "--out", "{out}/web_export"), "node"),
     Check("motion-inspector", (PY, "scripts/check_motion_inspector.py"), "node"),
+    Check("tappet-pushrod-fit", (PY, "scripts/check_tappet_pushrod_fit.py", "--output", "{out}/tappet_pushrod_fit.json"), "cad"),
     Check(
         "build-cylinder-assembly",
         (PY, "scripts/smoke_build.py", "engines.lycoming_io320_b1a.subassemblies.cylinder_assembly", "build_cylinder_assembly"),

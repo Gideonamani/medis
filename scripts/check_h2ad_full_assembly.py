@@ -139,8 +139,9 @@ def bake_checks(parts: list, meshes: dict) -> list[tuple[str, bool, str]]:
     from core.part_roles import stated_role
     from engine_motion import running_gear
     from part_sorting import h2ad_group, h2ad_part_id, sorting_problems
+    from published_sizes import mesh_boxes
 
-    boxes = {n: (*map(float, m.lo_mm), *map(float, m.hi_mm)) for n, m in meshes.items()}
+    boxes = mesh_boxes(meshes)
     unsorted = sorting_problems(boxes, MODEL, h2ad_part_id, h2ad_group, {p.label: stated_role(p) for p in parts})
     still = running_gear(ENGINE).missing(stated_motion(p) for p in parts)
     return [("every part can be sorted and taken apart", not unsorted, "; ".join(unsorted)),
@@ -181,7 +182,9 @@ def main() -> int:
     ])
     from explode_sweep import explode_gate
     from part_sorting import h2ad_part_id
+    from published_sizes import mesh_boxes, published_gate
 
+    report.gates.append(published_gate(ENGINE, mesh_boxes(meshes)))
     report.gates.append(explode_gate(MODEL, parts, h2ad_part_id, remember=paths))
     print(report.format_text())
     if enabled():
