@@ -28,7 +28,6 @@ from core.leaves import moved_leaf
 from core.part_motion import on_cylinder
 from core.part_roles import with_role
 from core.shared_parts import shared
-from engines.lycoming_io320_b1a import interfaces as I_B1A
 from families.lycoming_parallel_valve.valvetrain.camshaft import build_valvetrain
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft
 from families.lycoming_parallel_valve.cylinder_assembly import (
@@ -152,10 +151,12 @@ def group_valvetrain(crank_deg: float = 30.0) -> list[bd.Shape]:
     return _flat([build_valvetrain(crank_deg)], "Valvetrain")
 
 
-def cylinder_parts(crank_deg: float) -> list[bd.Shape]:
-    """One cylinder assembly's solids at its own origin, with their own labels: every engine here has the same four."""
+def cylinder_parts(crank_deg: float, head_lift: float = 0.0) -> list[bd.Shape]:
+    """One cylinder assembly's solids at its own origin, with their own labels: an engine has the same four, and so have
+    all engines whose heads stand as far out (`CylinderStation.head_lift`)."""
     base = build_cylinder_assembly(
-        None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX
+        None, cover=True, piston=False, crank_deg=crank_deg, hardware=True, rocker_layout=CLEARANCE_REVIEW_ROCKER_BOX,
+        head_lift=head_lift,
     )
     return _leaves(base, bd.Location())
 
@@ -171,7 +172,8 @@ def _leaves(shape: bd.Shape, at: bd.Location) -> list[bd.Shape]:
 
 def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
     """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
-    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg))
+    stations = variant(engine_id).interfaces.CYLINDERS
+    base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift))
     from engines.lycoming_o320_d2j import harness_routes as HR
 
     # A top harness clip's STD-1874 replaces the STD-1925 at its cover hole; the harness group carries it.
@@ -179,7 +181,7 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
     out: list[bd.Shape] = []
     for n in (1, 2, 3, 4):
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
-        cylinder = _flat([base_cyl.moved(cylinder_mount_pose(I_B1A.CYLINDERS[n]))], f"Cylinder_{n}")
+        cylinder = _flat([base_cyl.moved(cylinder_mount_pose(stations[n]))], f"Cylinder_{n}")
         out.extend(p for p in on_cylinder(with_role(cylinder, "cylinder", str(n)), n) if p.label not in clip_screws)
     return out
 

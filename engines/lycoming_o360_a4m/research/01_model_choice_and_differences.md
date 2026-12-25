@@ -66,7 +66,7 @@ The catalogue figures were compared by eye, side by side, for the case, cranksha
 
 ### The crankshaft photographs
 
-Three views (side, oblique, flange) supplied by the owner on 25 December 2026, from a [sale listing](https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485) for a `77037` reported removed from an O-360-A4A. Rights remain with the seller, so they are cited here and not published. SHA-256 begins `3f8c256a9ae0ebee` (side), `9ab8e67648bccd13` (oblique), `ed243f208e67c5e1` (flange). They are not in the Drive library yet, so they have no entry in the reference register.
+Three views (side, oblique, flange) supplied by the owner on 25 December 2026, from a [sale listing](https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485) for a `77037` reported removed from an O-360-A4A. Rights remain with the seller, so they are cited here and not published. The archive, `O360_A4M_Photos.zip`, is `o360-a4m-photos` in the [reference register](../../../references/register.json).
 
 Compared from the same side with the shared crankshaft built at the A4M's sizes:
 
@@ -151,14 +151,12 @@ Two gaps in the shared family also reach this engine: the modelled pushrods are 
 
 Done in step 1 (#526): `cranktrain/crankshaft.py` and `cranktrain/piston_rod.py` build the throw, crankpins and rod each engine states, and use the family baseline for what it does not.
 
-Still to do:
-
-- `cylinder_assembly.py` works out the piston's top position, and so the height of the head, from the baseline.
+Done in step 2 (#528): an engine's spec states `cylinder_head_lift`, how much further its heads stand from the case than the O-320s'. The head moves out whole. The barrel takes the whole difference, which is `reconstructed` (open point 2), and the pushrods, their tubes, the tubes' seats in head and case and the baffles between the cylinders follow. The value for the A4M is the 14.4 mm worked out above.
 
 Order of work proposed, one pull request each:
 
 1. Crankshaft and rod take their sizes from the engine. All six engines unchanged. Done, #526.
-2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged.
+2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged. Done, #528.
 3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case.
 4. Its new parts: crankshaft, sump, carburetor, starter ring support, intake pipes, 4370 magneto.
 5. Assembly, exploded view, motion and preview.

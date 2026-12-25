@@ -232,6 +232,7 @@ def build_lycoming_4cyl_datums(
     cylinders = flat_engine_cylinders(
         {1: x_cyl1, 2: x_cyl2, 3: x_cyl3, 4: x_cyl4}, FIRING_ORDER, crank_sign=CRANK_ROTATION_SIGN,
         deck_half_width=spec.crankcase_deck_half_width, crank_radius=spec.crank_radius,
+        head_lift=getattr(spec, "cylinder_head_lift", 0.0),
     )
 
     if prop_flange_bushings is None:

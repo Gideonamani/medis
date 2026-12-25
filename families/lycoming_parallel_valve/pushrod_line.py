@@ -19,7 +19,7 @@ def rocker_cup(guide) -> Point:
     """Pushrod cup of the rocker this guide's tappet works, valve closed, in engine coordinates."""
     st = guide.station
     x_sign = math.copysign(1.0, guide.boss_dx[guide.index])
-    z = S.head_rocker_face_station + S.raised_box_shaft_offset
+    z = S.head_rocker_face_station + S.raised_box_shaft_offset + st.head_lift
     return (st.x + x_sign * S.head_valve_half_spacing, st.bank_sign * (S.crankcase_deck_half_width + z), S.raised_box_socket_y)
 
 

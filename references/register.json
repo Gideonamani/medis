@@ -2050,6 +2050,37 @@
       ]
     },
     {
+      "id": "o360-a4m-photos",
+      "doc_no": "O-360-A4M photos",
+      "title": "Lycoming 77037 solid crankshaft and O-360-A4M engine reference photo set",
+      "publisher": "AFORS, Aircraft Parts List, Marketplace Aviation and Huidi Aviation listings",
+      "kind": "photo-set",
+      "edition": "Undated listing photographs, collected 25 December 2026",
+      "applicability": "Three views of a 77037 crankshaft reported removed from an O-360-A4A, not the 13B47134 of PC-306-A4M; six views of one engine sold as an O-360-A4M with replacement Superior cylinders; one inverted engine listed as an A4M; one vendor illustration of unverified suffix; three pages of PC-306-A4M and PC-306-1",
+      "purpose": "Crankpin size as a ratio to the main journals, the shape of the crankshaft webs, and the outside of an assembled O-360-A4M for later comparison.",
+      "supports": [
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": "https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485",
+        "retrieved": "2026-12-25",
+        "provenance": "Collected and supplied by the owner; Guide.txt in the archive gives the address of each listing. Third-party photographs, kept for reference only."
+      },
+      "file": {
+        "name": "O360_A4M_Photos.zip",
+        "bytes": 7555345,
+        "sha256": "3e0827b4f0f6f6dfb87fb5092ca9acdd786453db554b07f9c55380dd8be229b1"
+      },
+      "drive": {
+        "id": "1uuZx87_jLpiNmGtqsJ1sB_qV5LfrqvNK",
+        "path": "MEDIS/Reference/Lycoming/O360_A4M_Photos.zip"
+      },
+      "integrity_check": "2026-12-25: hash computed from the copy the owner supplied; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
       "id": "lyc-pc-306-a4m",
       "doc_no": "PC-306-A4M",
       "title": "O-360-A4M Series Illustrated Parts Catalog",

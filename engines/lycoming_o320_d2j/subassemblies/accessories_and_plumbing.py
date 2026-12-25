@@ -445,7 +445,7 @@ def build_intake_runners_and_hardware() -> list[bd.Solid]:
 
     for n, station in I.CYLINDERS.items():
         side = station.bank_sign
-        pose = cylinder_assembly.cylinder_mount_pose(station)
+        pose = cylinder_assembly.head_mount_pose(station)
         outlet = oil_sump_lw10828.induction_outlet((n - 1) // 2, side)
         target, outward = placement.connector(station, (ic_pt, ic_n))
 
@@ -642,7 +642,7 @@ def rocker_clip_screw(tag: str) -> bd.Solid:
     cyl, hole_index = HR.ROCKER_CLIPS[tag]
     seat = CA.cover_screw_seat(hole_index - 1)
     local = CA._cover_screw(seat.X, seat.Y, seat.Z + HR.CLIP_TAB_T)
-    return styled(local.moved(CA.cylinder_mount_pose(I.CYLINDERS[cyl])), f"Support_{tag}_rocker_box_screw_STD-1874",
+    return styled(local.moved(CA.head_mount_pose(I.CYLINDERS[cyl])), f"Support_{tag}_rocker_box_screw_STD-1874",
                   Palette.PLATED_BOLT_STEEL)
 
 
