@@ -28,7 +28,7 @@ import build123d as bd
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from core import explode_paths, glb_meshes
+from core import explode_paths, glb_meshes, mesh_contact
 from core.assembly_audit import (
     AuditReport,
     BomRule,
@@ -398,7 +398,7 @@ def main() -> int:
 
     t_gates = time.monotonic()
     stored = parts is not None and all(hasattr(p, "fingerprint") for p in parts)
-    contacts = Proofs("contact", code_of(glb_meshes)) if stored else None
+    contacts = Proofs("contact", code_of(mesh_contact)) if stored else None
     paths = Proofs("explode", code_of(explode_paths)) if stored else None
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))

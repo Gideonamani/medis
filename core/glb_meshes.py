@@ -119,22 +119,3 @@ def load_glb_meshes_mm(glb_path: Path, *, max_verts_per_node: int = 18000) -> di
         hi = np.max(np.vstack(raw_maxs), axis=0)
         meshes[node["name"]] = MeshNode(node["name"], pts, lo, hi, cKDTree(pts))
     return meshes
-
-
-def surface_distance_mm(a: MeshNode, b: MeshNode) -> float:
-    """Minimum distance between the samples of two meshes in mm. The same from either side, so ask the smaller one."""
-    if len(a.verts_mm) > len(b.verts_mm):
-        a, b = b, a
-    return float(b.tree.query(a.verts_mm, k=1)[0].min())
-
-
-def surface_distances_mm(pairs: list[tuple[MeshNode, MeshNode]], remember=None) -> list[float]:
-    """`surface_distance_mm` of every pair. `remember` (`scripts.proofs.Proofs`) keeps them under the meshes' fingerprints."""
-    if remember is None:
-        return [surface_distance_mm(a, b) for a, b in pairs]
-    keys = [remember.key(*sorted((a.fingerprint, b.fingerprint))) for a, b in pairs]
-    known = remember.get(set(keys))
-    new = {key: surface_distance_mm(a, b) for key, (a, b) in zip(keys, pairs) if key not in known}
-    remember.put(new)
-    known.update(new)
-    return [known[key] for key in keys]

@@ -28,12 +28,8 @@ from typing import Callable
 
 import numpy as np
 
-from core.glb_meshes import (  # noqa: F401 - the audits import the loader from here
-    MeshNode,
-    load_glb_meshes_mm,
-    surface_distance_mm,
-    surface_distances_mm,
-)
+from core.glb_meshes import MeshNode, load_glb_meshes_mm  # noqa: F401 - the audits import the loader from here
+from core.mesh_contact import surface_distance_mm, surface_distances_mm
 
 
 @dataclass(frozen=True)
@@ -209,8 +205,8 @@ def audit_gate2_grounding(
         gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo[i] - hi[i + 1:], lo[i + 1:] - hi[i])), axis=1)
         near += [(names[i], names[i + 1 + int(k)]) for k in np.flatnonzero(gap <= contact_tol_mm)]
     adj: dict[str, list[str]] = {n: [] for n in names}
-    for (a, b), d in zip(near, surface_distances_mm([(meshes[a], meshes[b]) for a, b in near], remember)):
-        if d <= contact_tol_mm:
+    for (a, b), d in zip(near, surface_distances_mm([(meshes[a], meshes[b]) for a, b in near], remember, contact_tol_mm)):
+        if d is not None:
             adj[a].append(b)
             adj[b].append(a)
 
