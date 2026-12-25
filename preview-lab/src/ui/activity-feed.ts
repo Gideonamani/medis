@@ -3,14 +3,16 @@ import type { PipelineActivity } from '../types/pipeline.ts';
 const remote = 'https://raw.githubusercontent.com/Gideonamani/medis/activity-data/activity.json';
 
 function validRows(rows: unknown, kind: 'pull' | 'issues'): boolean {
-  return Array.isArray(rows) && rows.length <= 12 && rows.every(row =>
+  if (!Array.isArray(rows) || rows.length > 12) return false;
+  const dateKey = kind === 'pull' ? 'mergedAt' : 'updatedAt';
+  const valid = rows.every(row =>
     row && Number.isSafeInteger(row.number) && row.number > 0 &&
     row.url === `https://github.com/Gideonamani/medis/${kind}/${row.number}` &&
-    typeof row.title === 'string' && Array.isArray(row.labels) &&
+    typeof row.title === 'string' && row.title.trim().length > 0 && Array.isArray(row.labels) &&
     row.labels.every((label: unknown) => typeof label === 'string') &&
     ('mergedAt' in row) === (kind === 'pull') &&
-    typeof (row.mergedAt ?? row.updatedAt) === 'string' &&
-    Number.isFinite(Date.parse(row.mergedAt ?? row.updatedAt)));
+    typeof row[dateKey] === 'string' && Number.isFinite(Date.parse(row[dateKey])));
+  return valid && new Set(rows.map(row => row.number)).size === rows.length;
 }
 
 export async function latestActivity(request = fetch): Promise<PipelineActivity | null> {
