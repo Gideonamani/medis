@@ -22,6 +22,8 @@ jobs:
   # passed on that commit: an unaffected check then passed there on byte-identical inputs (issue #328). If that commit
   # has no passing `verify` (still running, failed, or a force push), the push runs everything. Manual runs and the
   # weekly schedule always run everything.
+  # On a pull request and a push, a check that already passed on the same inputs is skipped too: `verify` keeps the
+  # hash of what each check read when it passed (`--passed`), so a second push runs only what it changed.
   scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -33,6 +35,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Restore the record of passed checks
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-passed.json
+          key: ci-passed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ci-passed-
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
@@ -62,7 +71,9 @@ jobs:
               echo "No passing verify to build on: running every check."
             fi
           fi
-          echo "scoped=$([ ${#changed[@]} -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ -f changed.txt ] || [ -f ci-passed.json ]; then scoped=true; else scoped=false; fi
+          echo "scoped=$scoped" >> "$GITHUB_OUTPUT"
+          if [ -f ci-passed.json ]; then changed+=(--passed ci-passed.json); fi
           plan=$(python3 scripts/ci_checks.py "${changed[@]}" --plan --out build/ci-scope)
           echo "$plan"
           echo "cad=$(echo "$plan" | python3 -c 'import json,sys; print(str(json.load(sys.stdin)["cad"]).lower())')" >> "$GITHUB_OUTPUT"
@@ -75,8 +86,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.plan.outputs.scoped == 'true'
         with:
-          name: changed-files
-          path: changed.txt
+          name: scope-inputs
+          path: |
+            changed.txt
+            ci-passed.json
           retention-days: 14
 
   # Registry, spec invariants, unit tests, compile, status page. Standard library only: no CAD runtime, no installs.
@@ -161,9 +174,11 @@ jobs:
           cad doctor
       # Engine geometry the checks need but do not change (scripts/geometry_cache.py). The helper re-hashes every
       # source it was built from on load, so an out-of-date entry is rebuilt, never used: the key here only picks the
-      # newest entry. A pull request reads main's entries; a failed job saves nothing.
+      # newest entry. A pull request reads main's entries. A failed or cancelled job saves what it finished too: an entry
+      # is complete once its manifest is there, and is checked against its sources and its files when it is loaded.
       - name: Restore built engine geometry
-        uses: actions/cache@v4
+        id: geometry
+        uses: actions/cache/restore@v4
         with:
           path: .cache/cad-geometry
           key: cad-geometry-${{ matrix.shard }}-${{ hashFiles('requirements.lock') }}-${{ github.sha }}
@@ -172,15 +187,22 @@ jobs:
       - uses: actions/download-artifact@v4
         if: needs.scope.outputs.scoped == 'true'
         with:
-          name: changed-files
+          name: scope-inputs
       - name: Checks and builds
         env:
           # The weekly run trusts no stored measurement: it takes every one again and fails if one differs (scripts/proofs.py).
           CAD_PROOFS: ${{ github.event_name == 'schedule' && '0' || '1' }}
         run: |
           changed=()
-          if [ -f changed.txt ]; then changed=(--changed changed.txt); fi
+          if [ -f changed.txt ]; then changed+=(--changed changed.txt); fi
+          if [ -f ci-passed.json ]; then changed+=(--passed ci-passed.json); fi
           python scripts/ci_checks.py --shard "${{ matrix.shard }}" "${changed[@]}" --require-all --out build/ci
+      - name: Save built engine geometry
+        if: always() && steps.geometry.outcome == 'success' && steps.geometry.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/cad-geometry
+          key: ${{ steps.geometry.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -203,9 +225,23 @@ jobs:
         with:
           pattern: ci-results-shard-*
           path: build/ci-shards
+      - name: Restore the record of passed checks
+        if: needs.scope.outputs.cad == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-passed.json
+          key: ci-passed-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ci-passed-
       - name: Merge the CAD shard results
         if: needs.scope.outputs.cad == 'true'
-        run: python3 scripts/ci_checks.py --merge build/ci-shards/*/ci-results.json --require-all --out build/ci
+        run: python3 scripts/ci_checks.py --merge build/ci-shards/*/ci-results.json --require-all --passed ci-passed.json --out build/ci
+      # Also when a check failed: the next push then runs that check, not the ones that passed.
+      - name: Save the record of passed checks
+        if: always() && needs.scope.outputs.cad == 'true' && hashFiles('ci-passed.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ci-passed.json
+          key: ci-passed-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always() && needs.scope.outputs.cad == 'true'
         with:
