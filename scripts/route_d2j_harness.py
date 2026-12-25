@@ -38,9 +38,10 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
-BOX_LO = (-725.0, -345.0, -255.0)
-BOX_HI = (-60.0, 345.0, 205.0)
+BOX_LO = (-725.0, -400.0, -255.0)
+BOX_HI = (-60.0, 400.0, 205.0)
 STEP = 1.5  # surface sample spacing, mm
+MAX_SKIPPED = 5  # parts whose surface cannot be meshed before the sample stage gives up
 DEDUPE = 0.75  # keep one sample per cube of this size, mm (big flat faces sample very densely)
 EXHAUST = ("_Exhaust_Riser_", "1754001-25_Transverse_Muffler", "0554001-9_Muffler_Cabin_Heat_Shroud", "0554006-1_",
            "1754008-1", "Exhaust")
@@ -56,13 +57,46 @@ def _skip(label: str) -> bool:
 
 # ---- stage: sample ----
 
+def _surface_points(shape, lo, hi) -> np.ndarray:
+    """Points on the surface of `shape` inside the box, at most `STEP` apart along and across each mesh triangle.
+
+    Triangles of one subdivision are filled together, and only inside the box: a finned head takes seconds, where
+    filling every triangle on its own took minutes.
+    """
+    from core.routing.passage import mesh_from_shape
+
+    tris = np.asarray(mesh_from_shape(shape, 0.3)).reshape(-1, 3, 3)
+    tris = tris[np.all((tris.max(1) >= lo) & (tris.min(1) <= hi), axis=1)]
+    if not len(tris):
+        return np.zeros((0, 3))
+    # rows run from the corner facing the shortest edge, so a sliver is filled along its length only
+    edges = np.stack([np.linalg.norm(tris[:, (k + 2) % 3] - tris[:, (k + 1) % 3], axis=1) for k in range(3)], 1)
+    rows, apex = np.arange(len(tris)), edges.argmin(1)
+    a, b, c = tris[rows, apex], tris[rows, (apex + 1) % 3], tris[rows, (apex + 2) % 3]
+    along = np.ceil(edges.max(1) / STEP).astype(int).clip(1)
+    across = np.ceil(edges.min(1) / STEP).astype(int).clip(1)
+    out = []
+    for nu, nv in {*zip(along.tolist(), across.tolist())}:
+        pick = (along == nu) & (across == nv)
+        u, v = (g.ravel()[None, :, None] for g in np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)))
+        p = (a[pick][:, None] * (1 - u) + (b[pick][:, None] * (1 - v) + c[pick][:, None] * v) * u).reshape(-1, 3)
+        out.append(p[np.all((p >= lo) & (p <= hi), axis=1)])
+    p = np.concatenate(out)
+    _, first = np.unique(np.floor(p / DEDUPE).astype(np.int32), axis=0, return_index=True)
+    return p[np.sort(first)]
+
+
 def stage_sample(work: Path) -> None:
-    from core.routing.audit import sample_surface
     from scripts.check_harness_audit import _d2j_context
+    from scripts.stored_parts import StoredPart
 
     t0 = time.monotonic()
-    groups = _d2j_context()
-    pts, idx, labels = [], [], []
+    groups = dict(_d2j_context())
+    # The O-320-E2D and -D2G carry this harness past an upright fuel pump where the D2J has a flat cover.
+    from engines.lycoming_o320_e2d.subassemblies.fuel_pump import build_fuel_pump
+
+    groups["other_engines_fuel_pump"] = list(build_fuel_pump(30.0))
+    pts, idx, labels, skipped = [], [], [], []
     lo, hi = np.array(BOX_LO), np.array(BOX_HI)
     for g, solids in groups.items():
         for s in solids:
@@ -73,18 +107,18 @@ def stage_sample(work: Path) -> None:
             if np.any(np.array(tuple(b.max)) < lo) or np.any(np.array(tuple(b.min)) > hi):
                 continue
             try:
-                p = sample_surface(s, STEP, 0.3)
+                p = _surface_points(s.solid if isinstance(s, StoredPart) else s, lo, hi)  # a stored part loads its solid here
             except Exception as e:  # a face OCCT cannot mesh: say so, carry on
                 print(f"  skip {label}: {e}", flush=True)
+                skipped.append(label)
                 continue
-            p = p[np.all((p >= lo) & (p <= hi), axis=1)]
             if not len(p):
                 continue
-            _, first = np.unique(np.floor(p / DEDUPE).astype(np.int32), axis=0, return_index=True)
-            p = p[np.sort(first)]
             labels.append(label)
             pts.append(p.astype(np.float32))
             idx.append(np.full(len(p), len(labels) - 1, np.int32))
+    if len(skipped) > MAX_SKIPPED:  # a lead must not be routed through parts nobody sampled
+        raise SystemExit(f"{len(skipped)} parts could not be sampled, more than {MAX_SKIPPED}: {', '.join(skipped[:5])}")
     P = np.vstack(pts)
     np.savez(work / "samples.npz", pts=P, idx=np.concatenate(idx), labels=np.array(labels))
     print(f"sample: {len(P)} points on {len(labels)} parts in {time.monotonic() - t0:.0f} s", flush=True)
@@ -500,7 +534,7 @@ def clip_loop_seed(start, end, radius: float):
     return [a, b, c]
 
 
-def stage_route(work: Path, out: Path, order: list[str], margins) -> None:
+def stage_route(work: Path, out: Path, order: list[str], margins, keep_unmoved: bool = False) -> None:
     from core.routing import harness as H
     from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS
 
@@ -512,9 +546,27 @@ def stage_route(work: Path, out: Path, order: list[str], margins) -> None:
     runs = {t: [r for r in HR.station_runs(int(t[0]), t[1] == "U") if np.linalg.norm(r[1] - r[0]) > 1e-6]
             for t in order}
     routed: set[str] = set()
+    stored = HR.route_data() if keep_unmoved else {"leads": {}, "trunks": {}}
+    moved = {d.name for d in HR.stale_stations()} if keep_unmoved else set()
+    kept_report = {"ok": True, "kept": True}
+    kept_runs: dict[tuple[str, ...], list] = {}  # leads -> the legs of a kept span, an obstacle until they are routed
+
+    def keep(members, ends, span):
+        a, b = H.span_chord(*ends, span["lead_out"], span["lead_in"])
+        pts = [np.asarray(ends[0].point, float), a, *H.decode_span(span["points"], a, b), b, np.asarray(ends[1].point, float)]
+        kept_runs.setdefault(tuple(members), []).extend([p, q] for p, q in zip(pts, pts[1:]) if np.linalg.norm(q - p) > 1e-6)
+
+    for t, spans in stored["leads"].items():
+        for span, ends in zip(spans, HR.span_ends(int(t[0]), t[1] == "U")):
+            if "trunk" not in span and not {span["from"], span["to"]} & moved:
+                keep((t,), ends, span)
+    for name, trunk in stored["trunks"].items():
+        if not {trunk["from"], trunk["to"]} & moved:
+            keep(trunk["leads"], HR.trunk_ends(name), trunk)
 
     def pending(*skip):
-        return [list(r) for t, rs in runs.items() if t not in routed and t not in skip for r in rs]
+        return [list(r) for t, rs in runs.items() if t not in routed and t not in skip for r in rs] + [
+            leg for leads, legs in kept_runs.items() if not set(leads) & {*routed, *skip} for leg in legs]
     data = {"schema": "medis.harness-routes/v1", "engine": "o320-d2j", "installation": "C172P 17274010",
             "bend_r": HR.BEND_R, "lead_od": HR.LEAD_OD, "made": _dt.date.today().isoformat(),
             "made_by": "scripts/route_d2j_harness.py", "stations": {}, "trunks": {}, "leads": {}}
@@ -529,6 +581,9 @@ def stage_route(work: Path, out: Path, order: list[str], margins) -> None:
         for k, (st_a, st_b) in enumerate(zip(stations, stations[1:])):
             trunk = HR.trunk_name(st_a, st_b, t)
             if trunk:
+                if trunk in stored["trunks"] and trunk not in done_trunks and not {st_a.name, st_b.name} & moved:
+                    done_trunks[trunk] = {**stored["trunks"][trunk], "report": kept_report}
+                    reports[f"trunk {trunk}"] = kept_report
                 if trunk not in done_trunks:
                     tends = HR.trunk_ends(trunk)
                     members = HR.TRUNKS[trunk]["leads"]
@@ -543,6 +598,10 @@ def stage_route(work: Path, out: Path, order: list[str], margins) -> None:
                                           "points": H.encode_span(pts[2:-2], a, b), "report": rep}
                     reports[f"trunk {trunk}"] = rep
                 spans.append({"trunk": trunk})
+                continue
+            if t in stored["leads"] and not {st_a.name, st_b.name} & moved:
+                spans.append({**stored["leads"][t][k], "report": kept_report})
+                reports[f"{t} {st_a.name}"] = kept_report
                 continue
             s_end, e_end = ends[k]
             seed = HINTS.get((t, k))
@@ -600,6 +659,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "engines/lycoming_o320_d2j/harness_spans.py")
     ap.add_argument("--order", default="1L,3L,2L,4L,1U,3U,2U,4U")
     ap.add_argument("--margins", default="4,3,2,1.5")
+    ap.add_argument("--keep-unmoved", action="store_true",
+                    help="route only the spans at a station that has moved, and keep the others as they are stored")
     args = ap.parse_args(argv)
     args.work.mkdir(parents=True, exist_ok=True)
     if args.stage in ("sample", "all"):
@@ -607,7 +668,7 @@ def main(argv=None) -> int:
     if args.stage in ("grid", "all"):
         stage_grid(args.work, args.grid)
     if args.stage in ("route", "all"):
-        stage_route(args.work, args.out, args.order.split(","), [float(x) for x in args.margins.split(",")])
+        stage_route(args.work, args.out, args.order.split(","), [float(x) for x in args.margins.split(",")], args.keep_unmoved)
     return 0
 
 

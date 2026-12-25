@@ -36,12 +36,12 @@ from families.lycoming_parallel_valve import cylinder_assembly as PV
 VM = I.VALVE_MECHANISM
 BOX_Y, BOX_Z = I.ROCKER_BOX
 BOX = bd.Location((0, BOX_Y, BOX_Z))
-PORTS = bd.Location((0, 0, 19.0))  # ports: from the borrowed head's place to about half way up this one
+PORTS = bd.Location((0, 0, PV.CHAMBER_ROOF + 22.0 - PV.S.head_port_station))  # ports: from the borrowed head's place to about half way up this one
 SIDE_X = {"intake": -VM.valve_x, "exhaust": VM.valve_x}
 PILOT_R = S.crankcase_cyl_spigot_bore / 2 - 0.2
-JOINT, FACE = PV.S.head_joint_station, PV.ROCKER_FACE
+JOINT, FACE = 70.0, PV.BOX_FACE  # where the head starts on the barrel, by proportion; gasket face in the box frame
 CHAMBER_START, ROOF = PV.TDC_PIN + S.piston_compression_height + 0.3, PV.CHAMBER_ROOF
-SPRING_SEAT_Z, RETAINER_Z = PV.SPRING_SEAT_Z, VM.tip_z - 5.0
+SPRING_SEAT_Z, RETAINER_Z = FACE - 30.0, VM.tip_z - 5.0
 SPRINGS = {"outer": (15.0, 4.4958, 4.3), "inner": (10.4, 3.429, 5.5)}  # coil radius, wire, turns
 SEAL_R, SEAL_Z = PILOT_R + 1.25, -1.3
 ROOF_B = ROOF - BOX_Z  # chamber roof in the box frame

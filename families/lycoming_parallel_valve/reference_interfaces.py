@@ -35,6 +35,7 @@ CYLINDERS = DATUMS.cylinders
 PROP_FLANGE_BUSHINGS = DATUMS.prop_flange_bushings
 TAPPET_BOSS_DX = DATUMS.tappet_boss_dx
 TAPPET_BOSS_OUTER_Y = DATUMS.tappet_boss_outer_y
+TAPPET_BOSS_Z = DATUMS.tappet_boss_z
 CRANK_GEAR_TEETH = DATUMS.crank_gear_teeth
 IDLER_GEAR_TEETH = DATUMS.idler_gear_teeth
 CAM_GEAR_TEETH = DATUMS.cam_gear_teeth

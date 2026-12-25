@@ -25,6 +25,7 @@ from core.part_roles import with_role
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CYL
 from powerplants.geometry import styled
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_exhaust_routes as RT
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_housing_datums as H
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_lines as LINES
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import pa30_nacelle_context as NC
@@ -34,6 +35,7 @@ from powerplants.pa30_30_1231_left_lycoming_io320_b1a.spec import (
     PA30_EXHAUST_PLUMBING as EP,
     PA30_OIL_COOLER as OC,
 )
+from powerplants.pa30_30_1231_left_lycoming_io320_b1a.pa30_lines import build_tube
 
 SYSTEM_TAG = "exhaust-plumbing"
 EXPLODE_VECTOR = (0, 0, -140)  # xyz-ok: explode offset
@@ -44,6 +46,7 @@ _Z_AXIS = (0, 0, 1)  # xyz-ok: engine +Z unit axis
 
 EXHAUST_SS = "#9a958d"
 EXHAUST_FLANGE = "#54585e"
+FLANGE_T = 9.0  # exhaust flange thickness, mm
 FAIRING_WHITE = "#e8ecf0"
 AIRBOX_ALUM = "#cfd6dd"
 SCAT_ORANGE = "#c95b2b"
@@ -69,9 +72,15 @@ def _exhaust_port_origin(cyl_n: int) -> bd.Vector:
     return (pose * bd.Vertex(*ec0)).center()
 
 
-_SHIFT = {n: bd.Vector(0.0, EP[f"exhaust_stack_shift_y_cyl{n}"].value, EP[f"exhaust_stack_shift_z_cyl{n}"].value)
-          for n in (1, 2, 3, 4)}  # xyz-ok: per-stack sideways and downward shift of the aft sweep
-_RISER_DROP = bd.Vector(0, 0, -EP["exhaust_riser_drop"].value)  # xyz-ok: straight drop below each flange
+def _stack(cyl_n: int, port: bd.Vector, od: float, wall: float) -> bd.Solid:
+    """One 23850 stack: straight down out of its flange, then along its corners (`pa30_exhaust_routes.py`)."""
+    drop, corners, end = RT.STACKS[cyl_n]
+    start = port - bd.Vector(0, 0, FLANGE_T)
+    points = [tuple(start), tuple(start - bd.Vector(0, 0, drop)), *corners, end]
+    pipe, f = build_tube(points, od, RT.BEND_R_PER_OD * od, wall)
+    if pipe is None:
+        raise ValueError(f"stack {cyl_n} does not bend at {f.radius} mm: {f.shortfalls}")
+    return pipe
 
 
 @memo
@@ -94,62 +103,10 @@ def pa30_exhaust_components() -> list[bd.Shape]:
 
     out: list[bd.Shape] = []
     for n, p in ((1, p1), (2, p2), (3, p3), (4, p4)):
-        flange = bd.Solid.make_box(58.0, 86.0, 9.0).moved(bd.Location((p.X - 29.0, p.Y - 43.0, p.Z - 9.0)))
+        flange = bd.Solid.make_box(58.0, 86.0, FLANGE_T).moved(bd.Location((p.X - 29.0, p.Y - 43.0, p.Z - FLANGE_T)))
         out.append(styled(flange, f"23850_Exhaust_Flange_Cyl_{n}", EXHAUST_FLANGE))
 
-    flange_drop = bd.Vector(0, 0, -9)  # xyz-ok: exhaust flange thickness offset
-    # 23850-08 (Cyl #1 RH fwd -> drops under sump -> merges into the RH tailpipe line)
-    r1 = _sweep_pipe(
-        [
-            p1 + flange_drop,
-            p1 + flange_drop + _RISER_DROP,
-            bd.Vector(p1.X - 18, p1.Y + 35, -200) + _SHIFT[1] * 0.5,
-            bd.Vector(-430, -y_exit + 4, -240) + _SHIFT[1],
-            bd.Vector(-610, -y_exit, -264),
-            bd.Vector(-700, -y_exit, -252),  # xyz-ok: front stack merges into the tailpipe line
-        ],
-        od,
-        wall,
-    )
-    # 23850-10 (Cyl #3 RH aft -> runs on into the RH tailpipe)
-    r3 = _sweep_pipe(
-        [
-            p3 + flange_drop,
-            p3 + flange_drop + _RISER_DROP,
-            bd.Vector(p3.X - 24, p3.Y + 12, -205) + _SHIFT[3] * 0.5,
-            bd.Vector(-520, -y_exit + 18, -250) + _SHIFT[3],
-            bd.Vector(-630, -y_exit + 4, -260),
-            bd.Vector(-795, -y_exit, -250),  # xyz-ok: rear stack runs on into the tailpipe
-        ],
-        od,
-        wall,
-    )
-    # 23850-11 (Cyl #2 LH fwd -> sweeps aft under port bank -> merges into the LH tailpipe line)
-    r2 = _sweep_pipe(
-        [
-            p2 + flange_drop,
-            p2 + flange_drop + _RISER_DROP,
-            bd.Vector(p2.X - 18, p2.Y + 12, -210) + _SHIFT[2] * 0.5,
-            bd.Vector(-490, y_exit - 4, -240) + _SHIFT[2],
-            bd.Vector(-610, y_exit, -264),
-            bd.Vector(-700, y_exit, -252),  # xyz-ok: front stack merges into the tailpipe line
-        ],
-        od,
-        wall,
-    )
-    # 23850-14 (Cyl #4 LH aft -> spherical ball joint -> runs on into the LH tailpipe)
-    r4 = _sweep_pipe(
-        [
-            p4 + flange_drop,
-            p4 + flange_drop + _RISER_DROP,
-            bd.Vector(p4.X - 28, p4.Y - 10, -205) + _SHIFT[4] * 0.5,
-            bd.Vector(-575, y_exit - 18, -250) + _SHIFT[4],
-            bd.Vector(-645, y_exit - 4, -260),
-            bd.Vector(-795, y_exit, -245),  # xyz-ok: rear stack runs on into the tailpipe
-        ],
-        od,
-        wall,
-    )
+    r1, r2, r3, r4 = (_stack(n, p, od, wall) for n, p in ((1, p1), (2, p2), (3, p3), (4, p4)))
 
     out.extend([
         styled(r1, "23850-08_Exhaust_Stack_Cyl1_RH_Fwd", EXHAUST_SS),
@@ -159,11 +116,11 @@ def pa30_exhaust_components() -> list[bd.Shape]:
     ])
 
     # LH rear spherical ball joint on 23850-14 + RH slip-joint collar (both forward of firewall)
-    ball_joint = bd.Solid.make_sphere(bj_r).moved(bd.Location((-585.0, y_exit - 14.0, -252.0)))
+    ball_joint = bd.Solid.make_sphere(bj_r).moved(bd.Location(RT.BALL_JOINT))
     slip_rh = bd.Solid.make_cylinder(
         od / 2.0 + 4.5,
         36.0,
-        bd.Plane((-560.0, -y_exit + 12.0, -256.0), z_dir=_X_AXIS),
+        bd.Plane(bd.Vector(*RT.SLIP_JOINT[0]) - bd.Vector(*RT.SLIP_JOINT[1]) * 18.0, z_dir=RT.SLIP_JOINT[1]),
     )
     out.append(styled(ball_joint, "23850-14_LH_Rear_Ball_Joint", EXHAUST_FLANGE))
     out.append(styled(slip_rh, "23850-10_RH_Slip_Joint_Collar", EXHAUST_FLANGE))

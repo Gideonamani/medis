@@ -80,12 +80,14 @@ The 32.24 in overall width of these engines is `documented` in two specification
 
 The width alone asks for 46.5 mm more on each side, which puts the face near **266 to 269 mm**. The pushrod gap, 56 to 59 mm along its slope, points the same way and also depends on where the lifter's socket sits. [IO-320-B1A dossier 07](../engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md) had scaled 268 mm from the installation drawing, and the H2AD, drawn from its pushrod, came out at 269.2 mm. The shroud tubes also cut the barrels, by 221 mm³ each.
 
+*Corrected in #494: the face is at 265.5 mm, the engines are 818.9 mm wide, and the pushrod is 284 mm. The last 18 mm belong to the tappet's socket and stay open.*
+
 It reaches the IO-320-B1A, O-320-D2J, -E2D, -D2G and -E2H, and the baffles, cowlings, plug leads, exhaust and drain tubes of the PA-30 and the Cessna 172P. Suggested order:
 
 1. Repair the pushrod check, and add the width and pushrod assertions as known failures.
 2. Settle how the extra length divides between barrel, head and valves. *Mostly in the barrel. Two installation drawings show a head of about the right length, 46 mm too close to the case; two photographs give the head up to 15 mm of it ([dossier 07](../engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md), #494).* A measured LW-12416 head would confirm it.
 3. Change the head on the bare engines. Compare with photographs.
-4. Then the two installations, each in its own pull request.
+4. Then the two installations, each in its own pull request. *Done in the same one: they mount these cylinders, so their checks fail until they are refitted.*
 
 ### The rest
 

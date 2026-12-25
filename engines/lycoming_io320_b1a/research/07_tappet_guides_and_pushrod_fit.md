@@ -31,16 +31,33 @@ Matching the drawing-based gasket plane and shroud slope with the SI 1060U range
 
 The rear views 60297-30 Fig. 7-7 (O-320-D, -E) and 60297-31 Fig. 7-6 (IO-320-B) were read again at 300 dpi. Each is scaled by the 818.9 mm Table 1 width over its own two rocker covers, and distances are taken from the cylinder flange with the model's 108 mm deck half-width.
 
-| From the cylinder flange | 60297-30 Fig. 7-7 | 60297-31 Fig. 7-6 | Model |
+| From the cylinder flange | 60297-30 Fig. 7-7 | 60297-31 Fig. 7-6 | Model until #494 |
 |---|---|---|---|
 | Scale | 2.62 px/mm | 2.57 px/mm | |
-| Rocker cover gasket face | 265.6 mm | 265.3 mm | 219 mm |
-| First fin of the head | 113 to 116 mm | 114 mm | 70 mm |
+| Rocker cover gasket face | 265.6 mm | 265.3 mm | 219 mm, now 265.5 |
+| First fin of the head | 113 to 116 mm | 114 mm | 70 mm, now 116 |
 | Head, first fin to gasket face | about 151 mm | about 151 mm | 149 mm |
 
 In the drawings the head has about the right length and sits about 46 mm too close to the crankcase: the exposed barrel is what is short. Two photographs of LW-12416 cylinders (S/N 14DA0 from the pushrod side, PGA102500 from the port side) agree on the total, about 270 mm by the 14DA0 view, but put the first fin nearer, at 100 to 107 mm after a rough allowance for the camera's tilt. So most of the missing length is in the barrel and some may be in the head. The published width alone, less the deck and the cover stack, gives 265.5 mm. Both drawings are "typical" views, line positions repeat to about 1 mm, and the split assumes the 108 mm deck, which is itself reconstructed. A measured LW-12416 cylinder would replace all of this.
 
-With the face at 265.5 mm the base-circle pushrod comes to about 290 mm, still about 12 mm under the shortest published rod. That part belongs to the height of the tappet's socket, not to the cylinder.
+The model now has the head and rocker box there, and its width over the covers is the published 818.9 mm. The rocker box also stands 24 mm above the bore axis, as both photographs show it. The base-circle pushrod is 284 mm overall, 18 mm under the shortest published rod. That part belongs to the height of the tappet's socket, not to the cylinder, and it stays open: two photographs give the tappet body 86 to 88 mm, so it was not shortened to close the gap. `scripts/published_sizes.py` states the gap and fails if it changes.
+
+### Straight pushrod tubes
+
+The tube (68987) is one straight cylinder from the crankcase to the head, Ø21.6 mm outside. An earlier model bent its lower end to meet a seat square to the crankcase. The seat in each tappet boss is now bored on the tube's own axis instead, and the boss is one smooth slanted cylinder about the same axis. The tappet's guide stays square to the split plane. The two axes cross 105.5 mm from the split plane, the middle of the tappet end's travel past the seat, which leaves the most room round the rod.
+
+### Rocker arms
+
+The arm (17F19357, which replaced 69444 and 74636) was drawn as an 8.8 mm wide web. PC-O-320-D2J Fig. 10 item 2 draws a wide hub, a flared arm with a curved rib along its back, and a round cup on a short neck. The PGA102500 photograph shows two arms in place: each hub fills the gap between its supports, and one wide block stands between the two arms. The model follows both.
+
+| Feature | Model | Source |
+|---|---|---|
+| Hub | Ø28 × 18.6 mm | Fig. 10, scaled by the shaft beside it; width by the photograph, fitted between the supports |
+| Toe | 10 mm wide | Photograph, by the 58 mm valve spacing |
+| Cup end | Ø19 mm | Fig. 10 draws it larger; held to what clears the cover |
+| Block between the arms | 37 mm wide | Photograph, about 39 mm by the valve spacing |
+
+No arm has been measured. The two arms differ only in the toe and the drain hole. `scripts/check_valvetrain_motion.py` turns them through the whole cycle against the head, cover, springs, valves and pushrods. That check also showed that the toe outline in `scripts/valvetrain_motion.py` carried the flat pad on past its rounded nose, which made the valve open up to 0.2 mm too far; it is corrected.
 
 A supplier lists 10.50 in (266.7 mm) among the 68987 shroud's product dimensions. That number has no stated measurement datum and may describe packaging. The product and paired shroud photos are useful for identifying the formed ends and finding a tube to measure. [68987 listing](https://www.aviationpartsinc.com/product/68987-lycoming-tube-push-rod-shroud/) · [68987 Altair photos](https://www.altairaircraft.com/products/68987-lycoming-o-320-piper-pa-28-140-push-rod-housing-shroud-tube)
 

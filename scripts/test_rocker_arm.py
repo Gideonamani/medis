@@ -1,10 +1,8 @@
 """Shared Lycoming rocker arm (`engines/lycoming_io320_b1a/subassemblies/cylinder_assembly.py::_rocker_arm`).
 
-Every layout's intake and exhaust arm is a valid solid of its full volume. With the socket sphere's poles on +Z the
-north pole sat exactly on a web vertex: the fuse dropped ~230 mm³ of every arm, and the O-320 clearance-review exhaust
-arm (`Cylinder_n__rocker_2`) came out invalid. The volumes below are the arm built with the sphere in any other
-orientation (or nudged by 0.001 mm), so a drop back to the old values means the degenerate contact is back.
-The clearance-review arms also carry the 32° pushrod cup flare (issue #153), which takes ~87.5 mm³ off each.
+Every layout's intake and exhaust arm is one valid solid of its full volume. An earlier arm lost about 230 mm³ of its
+cup without an error, because a pole of the cup's sphere sat on a vertex of the arm. The poles now lie along the shaft;
+a drop from the volumes below means a contact like that is back.
 """
 
 from __future__ import annotations
@@ -16,9 +14,9 @@ HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
 
 # layout -> (intake rocker_1, exhaust rocker_2) volume in mm³
 EXPECTED = {
-    "BASELINE_ROCKER_BOX": (3558.0, 3584.0),
-    "RAISED_ROCKER_BOX": (3346.2, 3371.6),
-    "CLEARANCE_REVIEW_ROCKER_BOX": (3259.4, 3284.8),
+    "BASELINE_ROCKER_BOX": (12633.8, 12656.4),
+    "RAISED_ROCKER_BOX": (12650.6, 12677.5),
+    "CLEARANCE_REVIEW_ROCKER_BOX": (12650.6, 12677.5),
 }
 
 

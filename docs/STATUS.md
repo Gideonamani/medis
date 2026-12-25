@@ -31,46 +31,46 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 
 Every number in an engine's `spec.py` carries an evidence category. Only documented, derived and measured values rest directly on a source; reconstructed and illustrative values do not.
 
-### `lycoming_io320_b1a` (313 claims, 37% documented, derived or measured)
+### `lycoming_io320_b1a` (319 claims, 37% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 79 | 25% |
-| derived | 21 | 7% |
+| derived | 25 | 8% |
 | measured | 15 | 5% |
-| reconstructed | 79 | 25% |
-| illustrative | 118 | 38% |
+| reconstructed | 89 | 28% |
+| illustrative | 110 | 34% |
 | unresolved | 1 | 0% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_d2g` (98 claims, 69% documented, derived or measured)
+### `lycoming_o320_d2g` (97 claims, 70% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 49 | 50% |
+| documented | 49 | 51% |
 | derived | 7 | 7% |
 | measured | 12 | 12% |
-| reconstructed | 21 | 21% |
-| illustrative | 8 | 8% |
+| reconstructed | 21 | 22% |
+| illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_d2j` (98 claims, 69% documented, derived or measured)
+### `lycoming_o320_d2j` (97 claims, 70% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
-| documented | 49 | 50% |
+| documented | 49 | 51% |
 | derived | 7 | 7% |
 | measured | 12 | 12% |
-| reconstructed | 21 | 21% |
-| illustrative | 8 | 8% |
+| reconstructed | 21 | 22% |
+| illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_e2d` (101 claims, 67% documented, derived or measured)
+### `lycoming_o320_e2d` (100 claims, 68% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
@@ -78,12 +78,12 @@ Unresolved: `tappet_guide_elevation`
 | derived | 7 | 7% |
 | measured | 12 | 12% |
 | reconstructed | 21 | 21% |
-| illustrative | 11 | 11% |
+| illustrative | 10 | 10% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_e2h` (101 claims, 67% documented, derived or measured)
+### `lycoming_o320_e2h` (100 claims, 68% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
@@ -91,7 +91,7 @@ Unresolved: `tappet_guide_elevation`
 | derived | 7 | 7% |
 | measured | 12 | 12% |
 | reconstructed | 21 | 21% |
-| illustrative | 11 | 11% |
+| illustrative | 10 | 10% |
 | unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`

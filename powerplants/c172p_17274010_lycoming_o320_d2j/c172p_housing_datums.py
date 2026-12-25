@@ -314,7 +314,7 @@ BAFFLE_RH_FWD_X: float = B["baffle_rh_fwd_x"].value    # -82.0 (ahead of Cyl #1 
 BAFFLE_LH_FWD_X: float = B["baffle_lh_fwd_x"].value    # -142.0 (ahead of Cyl #2 head -149.0)
 BAFFLE_RH_AFT_X: float = B["baffle_rh_aft_x"].value    # -456.0 (behind Cyl #3 head -450.2)
 BAFFLE_LH_AFT_X: float = B["baffle_lh_aft_x"].value    # -514.0 (behind Cyl #4 head -508.2)
-BAFFLE_SIDE_Y: float = B["baffle_side_y"].value        # 334.0 (inboard of outer rocker covers)
+BAFFLE_SIDE_Y: float = B["baffle_side_y"].value        # inboard of the rocker covers
 
 # Inter-cylinder midplanes between same-bank barrels (#1/#3 on RH, #2/#4 on LH)
 INTER_CYL_RH_X: float = 0.5 * (D2J_I.X_CYL1 + D2J_I.X_CYL3)  # -270.6 mm
@@ -326,7 +326,7 @@ SEAL_CLEARANCE: float = B["seal_clearance"].value
 INSET_METAL: float = COWL_SKIN_T + SEAL_HEIGHT + SEAL_CLEARANCE  # metal lip inset from cowl OML
 INSET_SEAL: float = COWL_SKIN_T + SEAL_CLEARANCE                  # seal edge inset from cowl OML
 # Outboard edge of every vertical dam: 1 mm inboard of the side-baffle sheet
-DAM_OUTBOARD_Y: float = BAFFLE_SIDE_Y - BAFFLE_SHEET_T - 1.0      # 331.4 mm
+DAM_OUTBOARD_Y: float = BAFFLE_SIDE_Y - BAFFLE_SHEET_T - 1.0      
 
 # Stewart Warner 8406R oil cooler mounted on aft face of RH rear baffle 0555309-1
 OIL_COOLER_W: float = OC["cooler_width"].value    # 120.65 mm (along Y)

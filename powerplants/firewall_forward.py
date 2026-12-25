@@ -137,21 +137,22 @@ def _spinner(layout):
 
 
 def _wire_hold(bank, upper):
-    return bd.Vector(-488, bank * (231 if upper else 323), 152 if upper else -151)
+    return bd.Vector(-488, bank * (231 if upper else 372), 152 if upper else -151)
 
 
 
 HARNESS_LEAD_OD = 4.6
 HARNESS_CROSSING_LIFT = 16.0
 HARNESS_RUN_OUT_SPLIT = 8.0
-HARNESS_LOWER_CORRIDOR_DROP = 50.0  # under the rear stacks' tails on the way to the clamp
+HARNESS_LOWER_CORRIDOR_DROP = 62.0  # under the rear stacks' tails on the way to the clamp
 HARNESS_TOWER_LEAD_OUT = 14.0  # straight run out of the distributor tower
 HARNESS_PLUG_LEAD_IN = 30.0  # straight run into the plug terminal elbow
-HARNESS_ELBOW_DROP = 9.0  # lower terminal elbow, plug face to bend
+HARNESS_ELBOW_DROP = 6.5  # lower terminal elbow, plug face to bend
 HARNESS_ELBOW_LEAD_IN = 24.0
 HARNESS_ELBOW_OD = 7.0
 HARNESS_LOWER_RISE = 20.0
 HARNESS_LOWER_RUN_OUT_X = 40.0
+HARNESS_LOWER_RUN_OUT = 75.0  # outboard of the plug
 # Two leads side by side in the loop clamp, 0.3 mm inside its cushion bore.
 HARNESS_LEAD_HALF_PITCH = S.nacelle_harness_clamp_id / 2 - HARNESS_LEAD_OD / 2 - 0.3
 
@@ -195,10 +196,12 @@ def harness_plug_elbows(d2j_harness=False, c172_heat_clearance=False):
     """Rigid lower-plug terminal elbows as (cylinder, solid)."""
     elbows = []
     for number, end, corner, level in _harness(d2j_harness, c172_heat_clearance)[1]:
-        body = cyl_along(end, corner, HARNESS_ELBOW_OD).fuse(
-            bd.Solid.make_sphere(HARNESS_ELBOW_OD / 2, bd.Plane(corner)),
-            cyl_along(corner, corner - level * HARNESS_ELBOW_OD, HARNESS_ELBOW_OD),
-        )
+        # One swept bend: straight pieces fused round a ball lost a side at some lengths.
+        turn = HARNESS_ELBOW_OD / 2 + .5
+        a, b = corner + (end - corner).normalized() * turn, corner - level * turn
+        path = bd.Wire([bd.Edge.make_line(end, a), bd.Edge.make_tangent_arc(a, corner - end, b),
+                        bd.Edge.make_line(b, corner - level * HARNESS_ELBOW_OD)])
+        body = bd.Solid.sweep(bd.Wire.make_circle(HARNESS_ELBOW_OD / 2, bd.Plane(end, z_dir=corner - end)), path)
         elbows.append((number, styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148")))
     return elbows
 
@@ -241,7 +244,7 @@ def _harness(d2j_harness, c172_heat_clearance):
                 if c172_heat_clearance and number == 3 and not upper:
                     points.extend((bd.Vector(end.X + 26, -330, -147), bd.Vector(end.X + 22, -282, -153)))
                 else:
-                    run_out = (264 if upper else 318) + (2 * j - 1) * HARNESS_RUN_OUT_SPLIT
+                    run_out = (264 if upper else abs(end.Y) + HARNESS_LOWER_RUN_OUT) + (2 * j - 1) * HARNESS_RUN_OUT_SPLIT
                     # The front lead (j = 0) runs on past the rear lead's plug turn-off,
                     # a little below it (below the PA-30 raw-air duct on the upper run).
                     run_z = hold.Z - HARNESS_RUN_OUT_SPLIT * (1 - j)

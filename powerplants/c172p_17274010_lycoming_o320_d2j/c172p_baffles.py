@@ -30,7 +30,7 @@ from cad.build123d import memo
 from core import castings as C
 from core.materials import Palette
 from core.part_roles import with_role
-from engines.lycoming_o320_d2j import interfaces as D2J_I
+from engines.lycoming_o320_d2j import harness_routes as HR, interfaces as D2J_I
 from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as H, c172p_ports as CP
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BAFFLES as B
 from powerplants.geometry import styled
@@ -103,7 +103,7 @@ def _build_fwd_rh() -> list[bd.Solid]:
 
     # Outboard Y limit is min of side baffle (334) and cowl inner contour
     y_in = -54.0
-    y_out = -H.DAM_OUTBOARD_Y  # -331.4 mm
+    y_out = -H.DAM_OUTBOARD_Y
 
     # Bottom curve follows lower cowl inner skin minus seal height
     y_bot = _sample_range(y_in, y_out, 14)
@@ -177,7 +177,7 @@ def _build_fwd_lh() -> list[bd.Solid]:
     inset_seal = H.INSET_SEAL
 
     y_in = 22.0
-    y_out = H.DAM_OUTBOARD_Y  # +331.4 mm
+    y_out = H.DAM_OUTBOARD_Y
 
     y_bot = _sample_range(y_in, y_out, 14)
     bot_pts = [(y, max(H.cowl_lower_z(x, y, inset=inset_metal), -390.0)) for y in y_bot]
@@ -271,7 +271,7 @@ def _build_side_baffle(
     side = st.bank_sign  # -1 = RH (#1, #3), +1 = LH (#2, #4)
     t = H.BAFFLE_SHEET_T
     seal_t = H.BAFFLE_SEAL_T
-    y_inner = side * H.BAFFLE_SIDE_Y  # ±334.0 mm
+    y_inner = side * H.BAFFLE_SIDE_Y
     y_ext_start = y_inner if side > 0 else y_inner - t
 
     inset_metal = H.INSET_METAL
@@ -282,24 +282,30 @@ def _build_side_baffle(
     top_pts = [(x, H.cowl_upper_z(x, y_inner, inset=inset_metal)) for x in xs]
 
     # Bottom edge sits at Z=-88 mm (just below head/rocker-box lower profile), with deep U-scallop
-    # clearing the entire protruding rocker box & rocker cover (X in [x_cyl-73, x_cyl+73], Z in [-68, +68])
+    # clearing the entire protruding rocker box & rocker cover (X in [x_cyl-73, x_cyl+73], Z up to +86: it stands above the bore axis)
     z_bot = -88.0
     xc = st.x
     rc_half_x = 73.0
-    rc_top_z = 69.0
+    rc_top_z = 91.0
     rc_bot_z = -69.0
 
     # Build outer rectangle-like side sheet from z_bot up to top_pts
     poly = [(x_fwd, z_bot), (x_aft, z_bot), *top_pts]
     sheet = _extrude_xz_polygon(y_ext_start, t, poly)
 
-    # Subtract deep rounded U-cutout for rocker cover & raised rocker box rim (Z from -100 up to +69)
+    # Subtract deep rounded U-cutout for rocker cover & raised rocker box rim (Z from -105 up)
     u_plane = bd.Plane((xc, y_ext_start - 4.0, (rc_top_z - 105.0) / 2.0), x_dir=(1.0, 0.0, 0.0), z_dir=(0.0, 1.0, 0.0))
     u_cut = bd.extrude(
         u_plane * bd.RectangleRounded(2.0 * rc_half_x, rc_top_z + 105.0, 26.0),
         amount=t + 8.0,
     )
     sheet = sheet.cut(u_cut)
+    clip = next((c for c, (cyl, _) in HR.ROCKER_CLIPS.items() if cyl == cyl_no), None)
+    if clip:  # a slot over the cutout for the arm of the ignition lead's clip
+        hole = HR.rocker_clip(clip)[0]
+        slot_top = hole.Z + HR.clip_arm_height() + 5.0
+        slot = bd.Box(HR.CLIP_TAB_W + 5.0, t + 8.0, slot_top - rc_top_z + 10.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX))
+        sheet = sheet.cut(slot.moved(bd.Location((hole.X, y_inner, slot_top))))
 
     # Add upper-edge seal tracking the analytic cowling inner skin at the seal's outboard face
     z_mid_top = 0.5 * (top_pts[0][1] + top_pts[-1][1])
@@ -372,7 +378,7 @@ def _build_aft_rh() -> list[bd.Solid]:
     inset_metal = H.INSET_METAL
     inset_seal = H.INSET_SEAL
 
-    y_out = -H.DAM_OUTBOARD_Y  # -331.4 mm
+    y_out = -H.DAM_OUTBOARD_Y
     ys = _sample_range(y_out, -2.0, 14)
     top_pts = [(y, H.cowl_upper_z(x, y, inset=inset_metal)) for y in ys]
 
@@ -481,7 +487,7 @@ def _build_aft_lh() -> list[bd.Solid]:
     inset_metal = H.INSET_METAL
     inset_seal = H.INSET_SEAL
 
-    y_out = H.DAM_OUTBOARD_Y  # +331.4 mm
+    y_out = H.DAM_OUTBOARD_Y
     ys = _sample_range(2.0, y_out, 14)
     top_pts = [(y, H.cowl_upper_z(x, y, inset=inset_metal)) for y in ys]
 

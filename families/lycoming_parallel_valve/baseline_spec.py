@@ -127,7 +127,6 @@ BASELINE: dict[str, Claim] = {
     "tappet_foot_pocket_end": mm_claim("tappet_foot_pocket_end", 31.5, DRV, "Draft sweep: 22.9 mm maximum cam-face station plus 6 mm foot, 2 mm foot root, and 0.6 mm axial allowance"),
     "tappet_foot_pocket_radial_allowance": mm_claim("tappet_foot_pocket_radial_allowance", .75, ILL, "Radial CAD allowance around the photo-scaled mushroom foot; casting pocket dimensions remain provisional"),
     "tappet_shroud_seat_dia": mm_claim("tappet_shroud_seat_dia", 24, REC, "Airparts 1946_01 machined shroud entrance, scaled by the cylinder pitch"),
-    "tappet_shroud_seat_depth": mm_claim("tappet_shroud_seat_depth", 9, ILL, "60294-7 Fig. 6-9 shows separate shroud seat and ground guide; actual seat depth unresolved"),
     "tappet_guide_elevation": scalar_claim("tappet_guide_elevation", 0, "deg", U, "Airparts 1946_01, _05, _09 and 60294-7 Fig. 6-9. Nominal estimate; precision-bore angle requires a measured datum"),
     "sump_flange_z": mm_claim(
         "sump_flange_z",

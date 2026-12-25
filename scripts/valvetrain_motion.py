@@ -204,7 +204,7 @@ def _rotate_x(p: Vec, about: Vec, angle: float) -> Vec:
 def rocker_angle(index: int, lift: float) -> float:
     """Rocker turn (rad, about local +X) that keeps the pushrod at its length for a tappet lift (mm)."""
     v = _local_valve(index)
-    case = _add(v.case_ball, (0.0, 0.0, lift))  # the guide axis is local +Z (cylinder_assembly._local_case_guide)
+    case = _add(v.case_ball, (0.0, 0.0, lift))  # the guide axis is local +Z (the tappet's own)
 
     def err(a: float) -> float:
         return _len(_sub(_rotate_x(v.rocker_ball, v.shaft, a), case)) - v.rod_length
@@ -249,7 +249,7 @@ def _pad_profile(index: int) -> tuple[tuple[tuple[float, float], ...], float]:
     a, b = (nose, pad_z), (CA.VALVE_Y + 3.7, pad_z)
     before_a = (nose + 1.5, pad_z + 5.5)       # the outline's last vertex
     after_b = (CA.VALVE_Y + 9.0, pad_z + 2.1)  # the outline's third vertex
-    pts = _fillet_arc(a, before_a, b, 1.0)[::-1]
+    pts = _fillet_arc(a, before_a, b, 1.0)  # ends on the flat pad, which starts there
     arc_b = _fillet_arc(b, a, after_b, 1.0)
     pts += [(pts[-1][0] + (arc_b[0][0] - pts[-1][0]) * k / 200, pad_z) for k in range(1, 200)] + arc_b
     stem = (CA.S.head_intake_stem_dia, CA.S.head_exhaust_stem_dia)[index] / 2

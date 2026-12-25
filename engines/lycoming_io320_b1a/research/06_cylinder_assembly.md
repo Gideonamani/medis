@@ -109,6 +109,8 @@ The geometry check matched the transformed intake gasket, exhaust gasket and bot
 
 ## Revision 07 rocker gear and installed engine review
 
+> Superseded in 2026-12 (#494): the rocker arms, the shroud tubes and the distance of the heads from the crankshaft described below were redrawn. [The current shapes and their sources](07_tappet_guides_and_pushrod_fit.md). This section stays as the record of revision 07.
+
 The two forged rocker drafts have a tapered web, a thicker bushed pivot, a rounded pushrod socket and separate intake and exhaust toe profiles. The visible drain opening is at the pushrod side of the 69444 intake pattern and the valve end of the 74636 exhaust pattern. These locations follow Lycoming SI 1454A. The instruction depicts the older arms and discusses supersessions, so part identification and hidden lubrication passages still require matched specimens. The profile is reconstructed from oblique photos. [SI 1454A](https://www.lycoming.com/publications/service-instruction-no-1454) · [69444 intake photographs](https://safeskiesparts.com/products/lycoming-o-320-intake-rocker-arm-p-n-69444-lot-of-4-0925-855) · [Paired arm photographs](https://www.airward.com/products/arm-rocker-intake-exhaust-set-lycoming)
 
 Two tapered open troughs in the fin stack now lead to separate bored receiver bosses with a central plug boss between the channels. The cut and receiver for each tube share the existing tube axis. The rocker cavity uses a common revised shaft datum for the pivot, supports and bushings while keeping the cover gasket face continuous. The marked LW12416 core provides the cast features and rocker box topology. The radii, seat depths and shaft location are CAD estimates. [LW12416 S/N 14DA0](https://www.ebay.com/itm/128091691415)

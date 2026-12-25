@@ -35,6 +35,9 @@ _point = placement._point
 _connector = placement.connector
 
 
+RUNNER_REACH = 121.0  # mm outboard of the sump outlet to the curve's first control point
+
+
 def intake_endpoints(number):
     station = I.CYLINDERS[number]
     source = oil_sump_accessory.induction_outlet((number - 1) // 2, station.bank_sign)
@@ -64,9 +67,8 @@ def _intake(number):
     # Keep the two planar seating faces distinguishable in tessellated exports.
     start = source + bd.Vector(0, side * .15, 0)
     end = target + axis * .15
-    path = bd.Edge.make_bezier(
-        start, start + bd.Vector(0, side * 78, 0), end + axis * 86, end
-    )
+    # It runs outboard low, below the lower plug and its lead, and turns up at the port.
+    path = bd.Edge.make_bezier(start, start + bd.Vector(0, side * RUNNER_REACH, 0), end + axis * 86, end)
     return Route(f"Induction_runner_cyl_{number}", path, diameter=S.intake_runner_od, bore=S.intake_runner_bore)
 
 

@@ -8,6 +8,10 @@ installation solid, and the corners are then optimised for clearance with each b
 down for `RISER_LEAD` mm and enters its stub straight along the stub axis for the same length, so only the
 free corners are stored here. `c172p_exhaust._riser_waypoints` adds the ends from the port and stub datums.
 
+The engine's heads moved 46 mm further out in #494 and the risers, their ports 43 mm further out, were routed again. The
+carb-heat duct's corners then came from the same measure started from many random corner pairs, because the study's own
+start ended in a single corner that did not clear.
+
 Evidence status: `derived` routing in the modelled bay. P696-12 Fig. 70 gives the riser part numbers and
 the end-entry muffler, not the bends; re-run the study after the muffler, the engine's induction pipes and
 drain tubes, or the Part 1 battery cables change.
@@ -23,27 +27,24 @@ RISER_BEND_R = 30.0
 # Free corners of each riser (mm, world axes), between the port lead and the stub lead.
 RISER_CORNERS: dict[int, tuple[tuple[float, float, float], ...]] = {
     1: (
-        (-140.4, -283.3, -178.0),
-        (-201.6, -331.2, -278.9),
-        (-216.8, -293.3, -323.9),
+        (-139.4, -311.4, -133.8),
+        (-212.6, -280.4, -317.8),
     ),
     2: (
-        (-344.1, 295.4, -193.9),
-        (-241.0, 311.4, -304.9),
+        (-300.6, 341.7, -182.6),
+        (-272.7, 330.2, -281.1),
+        (-250.3, 280.1, -291.8),
     ),
     # Riser 3 is routed for the 78 mm 0554006-1 jacket over its longest straight, not just the 38.1 mm riser.
     3: (
-        (-306.7, -297.1, -140.1),
-        (-350.6, -391.5, -227.9),
-        (-285.7, -288.7, -331.5),
+        (-304.3, -337.8, -168.2),
+        (-294.3, -373.7, -305.0),
+        (-293.0, -295.1, -346.1),
     ),
     4: (
-        (-462.5, 259.3, -142.3),
-        (-428.9, 211.3, -161.9),
-        (-404.2, 213.6, -198.0),
-        (-393.5, 248.2, -236.5),
-        (-328.1, 268.6, -248.0),
-        (-301.5, 264.5, -308.1),
+        (-485.8, 301.6, -172.7),
+        (-383.8, 348.6, -293.6),
+        (-294.9, 288.5, -329.0),
     ),
 }
 
@@ -51,13 +52,13 @@ RISER_CORNERS: dict[int, tuple[tuple[float, float, float], ...]] = {
 # and the direction its pickup collar faces before it is squared to the riser: the direction around riser 3
 # with the most room for the duct's first straight run, chosen by the study (#71).
 CARB_HEAT_JACKET_SEAT = 96.0
-CARB_HEAT_PICKUP_DIR = (-0.846, 0.534, 0.0)
+CARB_HEAT_PICKUP_DIR = (-0.864, 0.468, -0.186)
 
 # S1053K20T carb-heat SCAT from the jacket pickup to the 0552164-4 airbox hot collar: straight lead beyond
 # each end (mm), bend radius (1.25 x its outside radius, illustrative) and free corners (mm, world axes).
 CARB_HEAT_LEAD = 24.0
 CARB_HEAT_BEND_R = 42.0
 CARB_HEAT_SCAT_CORNERS: tuple[tuple[float, float, float], ...] = (
-    (-450.4, -253.9, -316.4),
-    (-458.3, -183.7, -409.3),
+    (-444.7, -266.3, -304.7),
+    (-460.8, -154.0, -425.1),
 )

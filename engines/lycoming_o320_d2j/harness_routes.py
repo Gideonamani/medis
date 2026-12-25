@@ -56,8 +56,8 @@ ROCKER_CLIPS = {"R_top": (3, 6), "L_top": (4, 6)}
 CLIP_TAB_T = 1.6  # two 0.8 mm strap layers in the tab (`illustrative`)
 CLIP_TAB_W = 9.5  # strap and tab width (`illustrative`)
 CLIP_HOLE_D = 6.6  # tab hole for the 1/4-20 screw (`illustrative`)
-CLIP_REACH = 16.5  # screw hole centre to loop centre along the tab, mm (`derived`: the loop clears the flange edge)
-CLIP_TAB_PAST = 3.0  # tab length past the loop centre, mm (`illustrative`)
+CLIP_REACH = 20.0  # screw hole centre up to loop centre, mm (`derived`: the loop clears the rocker box and the head's fins)
+CLIP_SET_BACK = 35.0  # screw hole inboard to loop centre, mm (`derived`: 5 mm inside the C172P side baffle)
 CLIP_RUN = 9.0  # straight lead each side of the loop centre, mm (`illustrative`: past the cushion ends)
 CLIP_LEAD_OUT = 10.0  # further straight run out of the clip before the router takes over, mm (`illustrative`)
 
@@ -67,9 +67,8 @@ def rocker_clip(tag: str):
 
     Returns (hole, out, up, along, centre): the screw hole centre on the cover flange's outer face, the screw's
     outward axis, the tab direction (cover-local +y, toward the upper plug), the lead direction through the
-    loop (cover-local +x) and the loop centre. The tab runs up off the flange's top edge and the loop hangs on its
-    inner side, above the cover inside the side baffle, where the upper lead runs; the cover itself sits outboard
-    of the baffle through the baffle's cutout, so a loop on the outer side would cut the baffle sheet.
+    loop (cover-local +x) and the loop centre. The tab runs up off the flange's top edge, then inboard over the rocker
+    box and through the side baffle's cutout: the cover sits outboard of the baffle and the upper lead runs inside it.
     """
     from families.lycoming_parallel_valve.placement import connector as _connector
     from families.lycoming_parallel_valve import cylinder_assembly as CA
@@ -77,15 +76,18 @@ def rocker_clip(tag: str):
     import build123d as bd
 
     cyl, hole_index = ROCKER_CLIPS[tag]
-    hx, hy = CA._cover_hole_centers()[hole_index - 1]
-    face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
+    seat = CA.cover_screw_seat(hole_index - 1)
     st = I.CYLINDERS[cyl]
-    hole, out = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
-    _, up = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(0, 1, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
-    _, along = _connector(st, (bd.Vector(hx, hy, face), bd.Vector(1, 0, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
-    r_out = (LEAD_OD + 1.0 + 5.0) / 2  # strap OD of the loop, as harness_clips builds it
-    centre = hole + up * CLIP_REACH - out * (r_out - 0.4)  # strap overlaps the tab 0.4 mm
+    hole, out = _connector(st, (seat, bd.Vector(0, 0, 1)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, up = _connector(st, (seat, bd.Vector(0, 1, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    _, along = _connector(st, (seat, bd.Vector(1, 0, 0)))  # xyz-ok: unit axis in the cylinder frame, not a point
+    centre = hole + up * CLIP_REACH - out * CLIP_SET_BACK
     return hole, out, up, along, centre
+
+
+def clip_arm_height() -> float:
+    """Screw hole up to the middle of the clip's arm, mm: the arm runs along the bottom of the loop's strap."""
+    return CLIP_REACH - (LEAD_OD + 1.0 + 3.0) / 2 - CLIP_TAB_T / 2
 
 
 def clip_points(tag: str, entry_from=None):
