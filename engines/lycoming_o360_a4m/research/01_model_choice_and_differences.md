@@ -147,7 +147,7 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 5. **Crankpin size**: proof for `13B47134` itself, above.
 6. **Dipstick tube `56C23075`.** The two catalogues disagree on its length: 15-1/8 in (A4M, Fig. 15) and 10-9/16 in (D2J, Fig. 13). Our D2J uses the second. Unresolved; no geometry changed.
 
-Two gaps in the shared family also reach this engine: the modelled pushrods are too short (17.8 mm in the O-320s, 19.2 mm here against the shortest of its own rods, `15F19957-34`), and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected. Overall width, which does have a datum, measures 847.7 mm on the assembled model against 847.6 published; the head height was worked out without it.
+Two gaps in the shared family also reach this engine: the modelled pushrods are too short (17.8 mm in the O-320s, 19.2 mm here against the shortest of its own rods, `15F19957-34`), and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected. Overall width, which does have a datum, measures 847.7 mm on the assembled model against 847.6 published. That shows the parts are assembled as intended; it is no separate proof of the head height, because the widths were one of the two routes to it.
 
 ## What the family code needs first
 
