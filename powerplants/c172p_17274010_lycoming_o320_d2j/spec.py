@@ -43,7 +43,7 @@ C172P_BAFFLES = {
     "baffle_lh_fwd_x": mm_claim("baffle_lh_fwd_x", -142.0, EvidenceStatus.DERIVED, "0555259-14 front dam: clears Cyl #2 head (-149.0 mm) by 7.0 mm and sits 2.0 mm aft of MZ-6222 drive casting (-140.0 mm)"),
     "baffle_rh_aft_x": mm_claim("baffle_rh_aft_x", -456.0, EvidenceStatus.DERIVED, "0555309-1 rear dam: clears Cyl #3 head (-450.2 mm) by 5.8 mm; supports 8406R cooler aft"),
     "baffle_lh_aft_x": mm_claim("baffle_lh_aft_x", -514.0, EvidenceStatus.DERIVED, "0555211-9 rear dam (Code B): clears Cyl #4 head (-508.2 mm) by 5.8 mm"),
-    "baffle_side_y": mm_claim("baffle_side_y", 334.0, EvidenceStatus.DERIVED, "0555213-5/-318-1/-214-7/-215-4 rocker-cover side baffle plane (rocker covers extend to |Y|=340-356.5 mm)"),
+    "baffle_side_y": mm_claim("baffle_side_y", 353.0, EvidenceStatus.DERIVED, "0555213-5/-318-1/-214-7/-215-4 rocker-cover side baffle plane: just outboard of the head's last fin (351.7 mm), inboard of the cover's gasket face (373.5 mm)"),
     "plug_button_dia": mm_claim("plug_button_dia", 38.1, EvidenceStatus.RECONSTRUCTED, "CM2692-48-1S 1.5 in circular baffle plug button on 0555318-1 & 0555215-4, Fig. 71B-59/-78"),
     "seal_height": mm_claim("seal_height", 24.0, EvidenceStatus.ILLUSTRATIVE, "Silicone cowl seal protrusion beyond the metal baffle lip; Fig. 71B seals, height not dimensioned"),
     "seal_clearance": mm_claim("seal_clearance", 3.2, EvidenceStatus.ILLUSTRATIVE, "Modelled air gap between seal edge and cowl inner skin (real seals lie against the skin under plenum pressure)"),

@@ -78,11 +78,11 @@ RAISED_ROCKER_BOX = RockerBoxLayout(
 
 
 CLEARANCE_REVIEW_ROCKER_BOX = replace(RAISED_ROCKER_BOX, clearance_review=True)
-# Pushrod cup relief on the clearance-review rockers (see _rocker_arm): cone half-angle (deg), radius at the
+# Pushrod cup relief on the rockers (see _rocker_arm): cone half-angle (deg), radius at the
 # ball centre and depth (mm) below it.
-ROCKER_CUP_FLARE_DEG = 32.0
+ROCKER_CUP_FLARE_DEG = 20.0
 ROCKER_CUP_FLARE_RADIUS = 4.6
-ROCKER_CUP_FLARE_DEPTH = 9.0
+ROCKER_CUP_FLARE_DEPTH = 11.0
 
 
 def _cylinder(radius, start, end, x=0, y=0):
@@ -372,11 +372,10 @@ def _head(layout=BASELINE_ROCKER_BOX):
         head = head.fuse(_between(12, bd.Vector(mouth) - axis * 24, mouth))
         head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + axis * 8)
 
-    # The cavity stays open around four integral supports for the shared shaft.
+    # The shaft runs through a post at each side and one wide block between the rockers (LW12416 PGA102500 photo).
     support_pocket_radius = S.head_rocker_support_pocket_dia / 2
-    for index in (-1.5, -.5, .5, 1.5):
-        x = index * 30
-        support = _round_plate(11, 26, 4, ROCKER_FACE - 31, layout.support_top, x, SHAFT_Y)
+    for x, width in ((-45, 11), (0, S.rocker_block_width), (45, 11)):
+        support = _round_plate(width, 26, 4, ROCKER_FACE - 31, layout.support_top, x, SHAFT_Y)
         head = head.fuse(support)
     head = head - _between(support_pocket_radius, (-61, SHAFT_Y, layout.shaft_z),
                             (61, SHAFT_Y, layout.shaft_z))
@@ -455,55 +454,54 @@ def _valve_hardware(index, layout=BASELINE_ROCKER_BOX):
 
 
 def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
-    """Draft forged arm with machined shaft bore, toe and pushrod socket."""
+    """Forged arm: a wide hub, a flared arm with a rib along its back, and a round cup on a short neck.
+
+    The shape follows PC-O-320-D2J Fig. 10 item 2, and the widths at the hub and the toe the LW12416 PGA102500 photo.
+    """
     pad_z = layout.valve_tip + (EXHAUST_CAP_HEIGHT if exhaust else 0)
     shaft_z = layout.shaft_z
     nose = VALVE_Y - (4.7 if exhaust else 4)
     y_end = rod_tip[1]
-    outline = bd.Polygon(
-        (nose, pad_z), (VALVE_Y + 3.7, pad_z),
-        (VALVE_Y + 9, pad_z + 2.1), (SHAFT_Y - 8, shaft_z + 3),
-        (SHAFT_Y - 1, shaft_z - 9), (SHAFT_Y + 9, shaft_z - 6),
-        (y_end - 11, shaft_z - 4), (y_end - 3, shaft_z - 5),
-        (y_end + 4, shaft_z - 1), (y_end + 4, shaft_z + 5),
-        (y_end - 1, shaft_z + 8), (y_end - 13, shaft_z + 7),
-        (SHAFT_Y + 4, shaft_z + 11), (SHAFT_Y - 5, shaft_z + 11.5),
-        (VALVE_Y + 5.5, pad_z + 6.7), (nose + 1.5, pad_z + 5.5),
-        align=None,
-    )
-    try:
-        profile = bd.fillet(outline.vertices(), radius=1)
-    except ValueError:
-        profile = outline
-    web = bd.extrude(bd.Plane.YZ.offset(x - 4.4) * profile, amount=8.8)
-    pivot = _between(10.4, (x - 5.8, SHAFT_Y, shaft_z), (x + 5.8, SHAFT_Y, shaft_z))
-    # Keep the sphere's poles on the shaft axis (X). With the default +Z poles the
-    # north pole lands exactly on the web vertex (y_end - 1, shaft_z + 8): the fuse
-    # then drops part of the socket (~230 mm3 short on every rocker) and the
-    # pushrod-bore cut leaves invalid sphere faces on the O-320 review exhaust arm.
-    socket_blank = bd.Solid.make_sphere(7, bd.Plane(origin=(x, y_end - 1, shaft_z + 1), z_dir=(1, 0, 0)))
-    arm = web.fuse(pivot, socket_blank)
-    arm = arm - _between(S.head_rocker_arm_bush_od / 2,
-                          (x - 7, SHAFT_Y, shaft_z), (x + 7, SHAFT_Y, shaft_z))
-    arm = arm - _between(4.45, rod_start, rod_tip)
-    if layout.clearance_review:
-        # The review pushrod's ball turns in this socket: from the base circle to full lobe lift the rocker
-        # turns about 27 deg about its shaft while the rod barely tilts (scripts/valvetrain_motion.py).
-        # Flare the bore under the socket into a 32 deg cone, as a forged rocker cup is relieved, so the
-        # rod stem clears the arm over the whole swing.
-        down = (bd.Vector(rod_start) - bd.Vector(rod_tip)).normalized()
-        depth = ROCKER_CUP_FLARE_DEPTH
-        arm = arm - bd.Solid.make_cone(
-            ROCKER_CUP_FLARE_RADIUS, ROCKER_CUP_FLARE_RADIUS + depth * tan(radians(ROCKER_CUP_FLARE_DEG)), depth,
-            bd.Plane(origin=bd.Vector(rod_tip), z_dir=down))
+
+    def profile(root, rise, half_width):
+        """The arm from the toe to the hub, arched beneath; its back leaves the hub at `root` and bows by `rise`."""
+        tip, heel, pad = (nose + 1.5, pad_z + 5.5), (VALVE_Y + 9, pad_z + 2.1), (VALVE_Y + 3.7, pad_z)
+        under = (SHAFT_Y - 9, shaft_z + 1)
+        crown = ((root[0] + tip[0]) / 2, (root[1] + tip[1]) / 2 + rise)
+        arch = ((heel[0] + under[0]) / 2, (heel[1] + under[1]) / 2 + 2)
+        outline = bd.make_face(bd.Wire([
+            bd.Line((nose, pad_z), pad), bd.Line(pad, heel), bd.ThreePointArc(heel, arch, under), bd.Line(under, root),
+            bd.ThreePointArc(root, crown, tip), bd.Line(tip, (nose, pad_z))]))
+        outline = bd.fillet([v for v in outline.vertices() if abs(v.Y - pad_z) < .01], radius=1)
+        return bd.extrude(bd.Plane.YZ.offset(x - half_width) * outline, amount=2 * half_width)
+
+    hub = _between(S.rocker_hub_od / 2, (x - S.rocker_hub_width / 2, SHAFT_Y, shaft_z), (x + S.rocker_hub_width / 2, SHAFT_Y, shaft_z))
+    wing = profile((SHAFT_Y - 4, shaft_z + 11.5), 2.5, S.rocker_hub_width / 2)
+    toe, root = S.rocker_toe_width / 2, S.rocker_hub_width / 2 - .6
+    plan = bd.Polygon((x - toe, nose - 1), (x + toe, nose - 1), (x + toe, VALVE_Y + 6), (x + root, SHAFT_Y - 8), (x + root, SHAFT_Y),
+                      (x - root, SHAFT_Y), (x - root, SHAFT_Y - 8), (x - toe, VALVE_Y + 6), align=None)
+    wing &= bd.extrude(bd.Plane.XY.offset(shaft_z - 30) * bd.fillet(
+        [v for v in plan.vertices() if abs(v.Y - (VALVE_Y + 6)) < .01], radius=20), amount=70)
+    rib = profile((SHAFT_Y, shaft_z + 13.5), 6.5, 1.7)
+    neck = bd.Solid.make_cone(8.2, 6.2, y_end - 2 - (SHAFT_Y + 7), bd.Plane(origin=(x, SHAFT_Y + 7, shaft_z), z_dir=(0, 1, 0)))
+    # The cup's poles lie along the shaft: a pole on another face's vertex once cost every arm part of its cup.
+    cup = bd.Solid.make_sphere(S.rocker_cup_od / 2, bd.Plane(origin=(x, y_end - 1, shaft_z + 1), z_dir=(1, 0, 0)))
+    arm = hub.fuse(*wing.solids(), rib, neck, cup)
+    arm = arm - _between(S.head_rocker_arm_bush_od / 2, (x - 12, SHAFT_Y, shaft_z), (x + 12, SHAFT_Y, shaft_z))
+    down = (bd.Vector(rod_start) - bd.Vector(rod_tip)).normalized()
+    # The rod leaves the cup through a cone, as a forged cup is relieved, so its stem clears the arm over the whole
+    # swing (scripts/valvetrain_motion.py): about 14 degrees.
+    depth = ROCKER_CUP_FLARE_DEPTH
+    arm = arm - bd.Solid.make_cone(
+        ROCKER_CUP_FLARE_RADIUS, ROCKER_CUP_FLARE_RADIUS + depth * tan(radians(ROCKER_CUP_FLARE_DEG)), depth,
+        bd.Plane(origin=bd.Vector(rod_tip), z_dir=down))
     arm = arm - bd.Solid.make_sphere(5.1, bd.Plane(origin=rod_tip))
     # SI 1454A distinguishes the valve-end drain from the pushrod-end drain.
     # These short visible bores indicate location, not the hidden oil passages.
-    hole_y = VALVE_Y + 1 if exhaust else y_end - 11
-    hole_z = pad_z if exhaust else shaft_z - 4
-    result = arm - _cylinder(1.05, hole_z - 1, hole_z + 3, x, hole_y)
-    positive = [s for s in result.solids() if s.volume > 0]
-    return max(positive, key=lambda s: s.volume) if positive else result
+    hole_y, hole_z = (VALVE_Y + 1, pad_z) if exhaust else (SHAFT_Y + 16, shaft_z - 5.5)
+    arm = arm - _cylinder(1.05, hole_z - 4, hole_z + 3, x, hole_y)
+    (solid,) = arm.solids()
+    return solid
 
 
 def _review_shroud(start, stop, axis):
@@ -537,7 +535,7 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
     shaft = _between(radius, (-half_length, SHAFT_Y, shaft_z),
                      (half_length, SHAFT_Y, shaft_z), 6 if raised else 0)
     yield label_shape(shaft, "rocker_shaft_LW-13790", Palette.MACHINED_STEEL)
-    for idx, x in enumerate((-45, -15, 15, 45), 1):
+    for idx, x in enumerate((-45, 5 - S.rocker_block_width / 2, S.rocker_block_width / 2 - 5, 45), 1):
         sleeve = _between(S.head_rocker_support_pocket_dia / 2,
                           (x - 5, SHAFT_Y, shaft_z), (x + 5, SHAFT_Y, shaft_z),
                           S.head_rocker_support_bush_bore / 2)
@@ -561,7 +559,7 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
         rocker = _rocker_arm(x, exhaust=index == 2, rod_start=first, rod_tip=last, layout=layout)
         yield with_motion(_named_solid(rocker, f"rocker_{index}", Palette.FORGED_STEEL), "rocker", side=side)
         sleeve = _between(S.head_rocker_arm_bush_od / 2,
-                          (x - 5.8, SHAFT_Y, shaft_z), (x + 5.8, SHAFT_Y, shaft_z),
+                          (x - S.rocker_hub_width / 2, SHAFT_Y, shaft_z), (x + S.rocker_hub_width / 2, SHAFT_Y, shaft_z),
                           S.head_rocker_arm_bush_bore / 2)
         yield with_motion(label_shape(sleeve, f"rocker_arm_bushing_{index}", Palette.BEARING_BRONZE), "rocker", side=side)
         start, tip = map(bd.Vector, (first, last))
