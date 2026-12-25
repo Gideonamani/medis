@@ -196,7 +196,8 @@ def harness_plug_elbows(d2j_harness=False, c172_heat_clearance=False):
     elbows = []
     for number, end, corner, level in _harness(d2j_harness, c172_heat_clearance)[1]:
         body = cyl_along(end, corner, HARNESS_ELBOW_OD).fuse(
-            bd.Solid.make_sphere(HARNESS_ELBOW_OD / 2, bd.Plane(corner)),
+            # Its poles across the bend: on either tube's own seam the fuse can lose a tube.
+            bd.Solid.make_sphere(HARNESS_ELBOW_OD / 2, bd.Plane(corner, z_dir=level.cross(corner - end))),
             cyl_along(corner, corner - level * HARNESS_ELBOW_OD, HARNESS_ELBOW_OD),
         )
         elbows.append((number, styled(body, f"Harness_elbow_cyl_{number}_lower", "#3c4148")))

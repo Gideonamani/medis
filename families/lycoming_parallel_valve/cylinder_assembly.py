@@ -243,16 +243,6 @@ def _plug_path(side):
     return inner, mouth
 
 
-def _local_case_guide(x):
-    """Cylinder-local position and outward axis of the nearest case mouth."""
-    index = min(range(len(I.TAPPET_BOSS_DX)), key=lambda i: abs(I.TAPPET_BOSS_DX[i] - x))
-    guide = I.tappet_guide(1, index)
-    _, _, height = guide.mouth
-    _, dy, dz = guide.direction
-    mouth = bd.Vector(I.TAPPET_BOSS_DX[index], height, I.TAPPET_BOSS_OUTER_Y - S.crankcase_deck_half_width)
-    return mouth, bd.Vector(0, dz, abs(dy))
-
-
 def _review_rod_case_ball(x, cylinder, crank_deg):
     from families.lycoming_parallel_valve.valvetrain.camshaft import tappet_socket_center
 
@@ -264,17 +254,10 @@ def _review_rod_case_ball(x, cylinder, crank_deg):
 
 
 def _shroud_endpoints(x, layout=BASELINE_ROCKER_BOX):
-    mouth, guide_axis = _local_case_guide(x)
-    if layout.clearance_review:
-        # Use the center of the cam-driven socket travel as the shroud aiming point.
-        from families.lycoming_parallel_valve.valvetrain.camshaft import LOBE_LIFT, LOBE_R_BASE, TAPPET_LASH
-        from families.lycoming_parallel_valve.valvetrain.hydraulic_tappet import ball_station
-
-        guide = I.tappet_guide(1, 0)
-        socket_middle = LOBE_R_BASE + TAPPET_LASH + LOBE_LIFT / 2 + ball_station()
-        mouth += guide_axis * (socket_middle - guide.mouth_station)
-    rocker_end = (x, layout.socket_y, layout.shaft_z)
-    return tuple(mouth), rocker_end
+    """Two points on the shroud's axis: where it crosses the tappet's, and the pushrod cup."""
+    index = min(range(len(I.TAPPET_BOSS_DX)), key=lambda i: abs(I.TAPPET_BOSS_DX[i] - x))
+    start = (I.TAPPET_BOSS_DX[index], I.TAPPET_BOSS_Z, S.shroud_crossing_station - S.crankcase_deck_half_width)
+    return start, (x, layout.socket_y, layout.shaft_z)
 
 
 def rocker_pushrod_reference(cylinder: int, guide_index: int, layout=RAISED_ROCKER_BOX):
@@ -523,43 +506,14 @@ def _rocker_arm(x, exhaust, rod_start, rod_tip, layout=BASELINE_ROCKER_BOX):
     return max(positive, key=lambda s: s.volume) if positive else result
 
 
-def _review_shroud(x, start, stop, axis):
-    """Form a coaxial case entrance that turns onto the angled head receiver."""
-    mouth, guide_axis = _local_case_guide(x)
-    collar_end = mouth + guide_axis * S.review_shroud_collar_run
-    collar_r = S.review_shroud_collar_od / 2
-    collar_bore = S.review_shroud_collar_id / 2
-    runner_r = S.review_shroud_od / 2
-    runner_bore = S.review_shroud_id / 2
-    pilot = mouth - guide_axis * S.review_shroud_case_recess
-    blend_z = collar_end.Z + S.review_shroud_transition_run
-    blend_end = start + axis * ((blend_z - start.Z) / axis.Z)
-    middle = (collar_end + blend_end) / 2
-    middle_axis = (guide_axis + axis).normalized()
-
-    def loft(stations):
-        sections = [C.frame(point, normal, (1, 0, 0)) * bd.Circle(radius)
-                    for point, normal, radius in stations]
-        return bd.loft(sections, ruled=True)
-
-    outer = loft([
-        (pilot, guide_axis, collar_r),
-        (collar_end, guide_axis, collar_r),
-        (middle, middle_axis, (collar_r + runner_r) / 2),
-        (blend_end, axis, runner_r),
-        (stop, axis, runner_r),
-    ])
-    inner = loft([
-        (pilot - guide_axis, guide_axis, collar_bore),
-        (collar_end, guide_axis, collar_bore),
-        (middle, middle_axis, (collar_bore + runner_bore) / 2),
-        (blend_end, axis, runner_bore),
-        (stop + axis, axis, runner_bore),
-    ])
-    case_seal = bd.Solid.make_torus(10.94, .62, bd.Plane(origin=mouth - guide_axis * 1.6, z_dir=guide_axis))
-    head_seal = bd.Solid.make_torus(8.08, .58,
-                                   bd.Plane(origin=stop - axis * S.review_shroud_head_seal_recess, z_dir=axis))
-    return outer.cut(inner, case_seal, head_seal), (case_seal, head_seal)
+def _review_shroud(start, stop, axis):
+    """The straight tube from the floor of its seat in the case to the head, with the seal at each end."""
+    first = start - axis * S.shroud_tube_start
+    outer_r = S.review_shroud_od / 2
+    tube = _between(outer_r, first, stop, S.review_shroud_id / 2)
+    case_seal, head_seal = (bd.Solid.make_torus(outer_r - .1, .62, bd.Plane(origin=at, z_dir=axis))
+                            for at in (first + axis * 1.6, stop - axis * S.review_shroud_head_seal_recess))
+    return tube.cut(case_seal, head_seal), (case_seal, head_seal)
 
 
 def _review_pushrod(x, rocker_ball, cylinder, crank_deg):
@@ -615,7 +569,7 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
         end = _shroud_stop(start, axis, layout)
         if layout.clearance_review:
             direction = axis.normalized()
-            shroud, seals = _review_shroud(x, start, end, direction)
+            shroud, seals = _review_shroud(start, end, direction)
             rod = _review_pushrod(x, tip + direction * .25, cylinder, crank_deg)
             finish = Palette.NITRIDED_BARREL
         else:

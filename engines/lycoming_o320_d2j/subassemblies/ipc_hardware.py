@@ -294,12 +294,13 @@ def _drains_and_baffles(k: Kit) -> None:
             k.void((SUMP,), band)
     k.place = ""
 
-    for x, side, reach in ((-270.0, -1, 195.0), (-328.0, 1, 200.0)):
-        ys = (side * 128.0, side * reach)
-        mid_y = side * (128.0 + reach) / 2.0
+    head = k.I.CYLINDERS[1].deck_half_width + CA.S.head_joint_station  # the sheets close the gap where the heads start
+    for x, side, reach in ((-270.0, -1, head + 17.0), (-328.0, 1, head + 22.0)):
+        ys = (side * (head - 50.0), side * reach)
+        mid_y = side * (head - 50.0 + reach) / 2.0
         sheet = bd.Pos(x, mid_y, -80.0) * bd.Box(14.0, abs(ys[1] - ys[0]), 1.2)
         lip = bd.Pos(x, ys[0], -76.0) * bd.Box(14.0, 1.2, 8.0)
-        rod_y = side * 150.0
+        rod_y = side * (head - 28.0)
         sheet = sheet.fuse(lip) - bd.Pos(x, rod_y, -80.0) * bd.Cylinder(1.7, 30.0)
         k.add("baffle.sheet", "intercylinder_baffle", sheet, ALUMINUM)
         retainer = bd.Pos(x, rod_y, 100.0) * bd.Box(20.0, 14.0, 2.0) - bd.Pos(x, rod_y, 100.0) * bd.Cylinder(1.7, 6.0)

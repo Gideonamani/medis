@@ -33,6 +33,7 @@ from core import castings as C
 from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shared_parts import Datums, shared
+from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
 
 
 @dataclass(frozen=True)
@@ -758,43 +759,47 @@ def _build_rear_accessory_flange_and_dynafocal(
     return C.fuse_all([*rear_stock, cam_collar, main_boss, *dyna_barrels, *idler_pieces, *plug_bosses, *ribs])
 
 
+def _tappet_mouth(guide: I.TappetGuide) -> bd.Plane:
+    """Plane of the case's mouth round a pushrod tube: square to the tube, which comes down to the level tappet bore."""
+    start, axis = shroud_line(guide)
+    return C.frame(bd.Vector(start) + bd.Vector(axis) * SHROUD.shroud_mouth_run, axis, (1, 0, 0))
+
+
 def _tappet_cast_boss(v: Variant, guide: I.TappetGuide) -> bd.Solid:
-    """Photo-derived cast draft around the cylindrical ground guide."""
-    I, S = v.interfaces, v.spec
-    mouth = guide.mouth_station
+    """One smooth cone from the root round the tappet's bore to the lip round the pushrod tube's seat."""
+    S = v.spec
     lip = S.tappet_cast_lip_od / 2
-    bevel_start = mouth - 1.8
     taper = math.tan(math.radians(S.tappet_cast_draft))
-
-    def radius_at(distance):
-        return lip + taper * (bevel_start - distance)
-
-    profile = [
+    waist = 62.0
+    mouth = _tappet_mouth(guide)
+    root = C.locate(C.revolve_x([
         (14.0, 0), (14.0, 25.5), (38.0, 23.5),
-        (62.0, radius_at(62.0)), (bevel_start, lip),
-        (mouth, lip - .7), (mouth, 0),
-    ]
-    axial = C.revolve_x(profile).rotate(bd.Axis.Y, -90)
-    return C.locate(axial, guide.point(0), guide.direction, (1, 0, 0)).solids()[0]
+        (waist, lip + taper * (S.crankcase_deck_half_width - waist)), (waist, 0),
+    ]).rotate(bd.Axis.Y, -90), guide.point(0), guide.direction, (1, 0, 0))
+    cone = bd.loft([
+        C.frame(guide.point(waist), guide.direction, (1, 0, 0)) * bd.Circle(lip + taper * (S.crankcase_deck_half_width - waist)),
+        mouth.offset(-1.0) * bd.Circle(lip), mouth * bd.Circle(lip - .7),
+    ], ruled=True)
+    return root.fuse(cone).solids()[0]
 
 
 def _tappet_guide_tool(v: Variant, guide: I.TappetGuide) -> bd.Solid:
-    """Cam-side foot relief, ground guide, stepped shroud seat and entry chamfer."""
-    I, S = v.interfaces, v.spec
-    mouth = guide.mouth_station
+    """Cam-side foot relief, ground guide, and the tube's seat and entry chamfer on the tube's own axis."""
+    S = v.spec
     seat = S.tappet_shroud_seat_dia / 2
     bore = S.tappet_bore_id / 2
-    seat_start = mouth - S.tappet_shroud_seat_depth
     pocket = S.tappet_foot_pocket_end
     relief = S.tappet_foot_dia / 2 + S.tappet_foot_pocket_radial_allowance
-    shape = C.revolve_x([
+    mouth = _tappet_mouth(guide)
+    depth = SHROUD.shroud_mouth_run + SHROUD.shroud_tube_start
+    guide_bore = C.locate(C.revolve_x([
         (12, 0), (12, relief), (pocket, relief), (pocket + 2.5, bore),
-        (seat_start - .45, bore),
-        (seat_start, bore + .45), (seat_start, seat),
-        (mouth - .9, seat), (mouth + 1.1, seat + 1.4),
-        (mouth + 4, seat + 1.4), (mouth + 4, 0),
-    ]).rotate(bd.Axis.Y, -90)
-    return C.locate(shape, guide.point(0), guide.direction, (1, 0, 0)).solids()[0]
+        (SHROUD.shroud_crossing_station, bore), (SHROUD.shroud_crossing_station, 0),
+    ]).rotate(bd.Axis.Y, -90), guide.point(0), guide.direction, (1, 0, 0))
+    entry = C.revolve_x([
+        (-depth, 0), (-depth, seat), (-.9, seat), (1.1, seat + 1.4), (12, seat + 1.4), (12, 0),
+    ]).rotate(bd.Axis.Y, -90).moved(mouth.location)
+    return guide_bore.fuse(entry).solids()[0]
 
 
 def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler: bool = True) -> list[bd.Solid]:
@@ -1473,7 +1478,8 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
     """
     I, S = v.interfaces, v.spec
     deck_y = side * S.crankcase_deck_half_width  # ±108.0
-    tappet_y = side * I.TAPPET_BOSS_OUTER_Y      # ±100.5
+    mouths = [_tappet_mouth(I.tappet_guide(st.number, k)) for st in I.CYLINDERS.values() if st.bank_sign == side
+              for k in range(len(I.TAPPET_BOSS_DX))]
     x_rear = I.X_CRANKCASE_REAR                  # -506.0
     x_plat_main = x_rear + 6.0                   # -500.0 (compact rear main boss)
     x_plat_idler = x_rear + 5.0                  # -501.0 (distinct raised idler pads)
@@ -1496,7 +1502,10 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
             if abs(abs(n.Y) - 1.0) < 0.02 and abs(bb.min.Y) < 0.25 and abs(bb.max.Y) < 0.25:
                 machined.append(f)
                 continue
-            if abs(abs(n.Y) - 1.0) < 0.02 and (abs(c.Y - deck_y) < 0.35 or abs(c.Y - tappet_y) < 0.35):
+            if abs(abs(n.Y) - 1.0) < 0.02 and abs(c.Y - deck_y) < 0.35:
+                machined.append(f)
+                continue
+            if any((c - m.origin).length < 6.0 and abs(n.dot(m.z_dir)) > 0.999 for m in mouths):
                 machined.append(f)
                 continue
             if abs(abs(n.X) - 1.0) < 0.02 and (abs(c.X) < 0.35 or (abs(c.X - (-94.0)) < 0.35 and abs(c.Z - 89.0) < 12.0)):
@@ -2151,8 +2160,7 @@ HALF_DATUMS = (
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
     "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
     "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
-    "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_OUTER_Y",
-    "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
+    "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
     "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_REAR", "X_CYL3", "X_CYL4", "X_FRONT_MAIN_END",
     "X_FRONT_MAIN_START", "X_REAR_MAIN_START",
 )
@@ -2161,7 +2169,7 @@ HALF_SPEC = (
     "crankcase_deck_half_width", "crankcase_rear_peak_z", "crankpin_width", "cyl_stud_large_dia",
     "front_main_case_bore", "front_oil_seal_bore", "tappet_bore_id", "tappet_cast_draft", "tappet_cast_lip_od",
     "tappet_foot_dia", "tappet_foot_pocket_end", "tappet_foot_pocket_radial_allowance",
-    "tappet_shroud_seat_depth", "tappet_shroud_seat_dia",
+    "tappet_shroud_seat_dia",
 )
 
 
