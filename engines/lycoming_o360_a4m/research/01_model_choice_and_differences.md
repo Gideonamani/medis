@@ -66,7 +66,7 @@ The catalogue figures were compared by eye, side by side, for the case, cranksha
 
 ### The crankshaft photographs
 
-Three views (side, oblique, flange) supplied by the owner on 25 December 2026, from a [sale listing](https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485) for a `77037` reported removed from an O-360-A4A. Rights remain with the seller, so they are cited here and not published. SHA-256 begins `3f8c256a9ae0ebee` (side), `9ab8e67648bccd13` (oblique), `ed243f208e67c5e1` (flange). They are not in the Drive library yet, so they have no entry in the reference register.
+Three views (side, oblique, flange) supplied by the owner on 25 December 2026, from a [sale listing](https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485) for a `77037` reported removed from an O-360-A4A. Rights remain with the seller, so they are cited here and not published. The archive, `O360_A4M_Photos.zip`, is `o360-a4m-photos` in the [reference register](../../../references/register.json).
 
 Compared from the same side with the shared crankshaft built at the A4M's sizes:
 
