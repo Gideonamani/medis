@@ -59,10 +59,11 @@ RUNNING_GEAR: dict[str, RunningGear] = {
     "lycoming_o320_d2j": PARALLEL_VALVE,
     "lycoming_o320_e2d": PARALLEL_VALVE,
     "lycoming_o320_e2h": PARALLEL_VALVE,
-    # The 76 series: camshaft off the pump gear, rockers on studs. Its alternator belt comes with the alternator.
+    # The 76 series: camshaft off the pump gear, rockers on studs. The alternator is the D2J's, in the same place.
     "lycoming_o320_h2ad": RunningGear(
         cylinders=H2AD.CYLINDERS, conrod_length=H2AD_S.conrod_length, gears=H2AD.GEAR_TRAIN,
-        valve_train=h2ad_valvetrain_motion, belts={}, rest_crank_deg=H2AD.REST_CRANK_DEG),
+        valve_train=h2ad_valvetrain_motion,
+        belts={"alternator": BeltDrive((0.0, *(v / 1000.0 for v in H2AD.ALTERNATOR_CENTER_YZ)), 3.0)}, rest_crank_deg=H2AD.REST_CRANK_DEG),
 }
 
 

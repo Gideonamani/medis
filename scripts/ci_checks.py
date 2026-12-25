@@ -155,6 +155,9 @@ CHECKS: tuple[Check, ...] = (
     # Its sump, carburettor, intake pipes, oil pump and filter: fits, the pump's mesh, and the turning parts inside.
     Check("h2ad-oil-and-induction", (PY, "scripts/check_h2ad_oil_and_induction.py", "--json", "{out}/h2ad_oil_and_induction.json"), "cad",
           timeout=1800, shard="h2ad-oil-and-induction"),
+    # Its magneto, starter, alternator, ignition leads, drain tubes and baffles: fits, both meshes, and the turning parts.
+    Check("h2ad-electrical", (PY, "scripts/check_h2ad_electrical.py", "--json", "{out}/h2ad_electrical.json"), "cad",
+          timeout=1800, shard="h2ad-electrical"),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

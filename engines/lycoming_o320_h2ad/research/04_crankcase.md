@@ -26,7 +26,7 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 5. The halv
 - **Engine mount feet.** No source gives their place, bolt axes or angle.
 - An outline in dash-dot lines in Fig. 6, below the nose (X -3 to -43, down to Z -151). The catalogue does not say what it is.
 - The third dowel STD-557: only two holes in Fig. 6 fit one.
-- The magneto drive bushing LW-15045 and its dowel, which come with the magneto (slice 8). Pipe plugs, oil galleries, the relief valve, the breather baffle and the tachometer adapter are also left out.
+- The magneto drive bushing LW-15045 and its dowel, which came with the magneto ([dossier 07](07_magneto_starter_alternator_drains.md)), as did the alternator, strut, link and drain bosses. Pipe plugs, oil galleries, the relief valve, the breather baffle and the tachometer adapter are also left out.
 - Casting fillets: edges are left sharp.
 
 ## Check

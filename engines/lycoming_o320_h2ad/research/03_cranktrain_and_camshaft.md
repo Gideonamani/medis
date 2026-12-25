@@ -29,4 +29,4 @@ It allows one known fault: in the rod model that all engines share, each rod bol
 
 ## Left for later slices
 
-The starter ring gear 72566 and its support 76628 come with the starter (slice 8). The camshaft's end play, the bearing shells 18D26097 and the front seal LW-13792 come with the case (slice 5).
+The starter ring gear 72566 and its support 76628 came with the starter ([dossier 07](07_magneto_starter_alternator_drains.md)). The camshaft's end play, the bearing shells 18D26097 and the front seal LW-13792 come with the case (slice 5).

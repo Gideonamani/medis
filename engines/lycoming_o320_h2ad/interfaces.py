@@ -158,6 +158,17 @@ def runner(cylinder: int, port_xy: tuple[float, float]) -> tuple[tuple, tuple[fl
 # The starter, its ring gear and its three studs are the D2J's parts, so its pad is taken to be in the D2J's place.
 STARTER_PAD_X, STARTER_PAD_Y, STARTER_PAD_Z = (-141.0, -43.0), (22.0, 116.0), -108.0
 STARTER_STUDS_XY = ((-52.0, 106.0), (-132.0, 106.0), (-132.0, 32.0))
+STARTER_BOLT_XY = (-52.0, 32.0)  # LW-31-1.16 takes the place of the fourth stud (Fig. 19)
+# Alternator mount, PC-122-H Fig. 1: two bolts up into the right half, a strut from the left one and the slotted link from the
+# right side. The figure is not dimensioned; the bosses stand where these parts reach the D2J's alternator place.
+ALTERNATOR_CENTER_YZ = (-137.0, -130.0)
+ALTERNATOR_PAD_Z, ALTERNATOR_BOLTS_XY = -116.0, ((-94.0, -24.0), (-74.0, -24.0))
+STRUT_BOSS, LINK_BOSS = (-46.0, 12.0, -104.0), (-50.0, -70.0, -10.0)  # (face, y, z)
+# Cylinder drains return to the case below the cylinders (small bosses in Fig. 2): each tube passes the lower plug on the side
+# away from the exhaust port.
+DRAIN_LANE = 24.0
+DRAIN_SEATS = {n: (c.x - c.bank_sign * DRAIN_LANE, c.bank_sign * 104.0, -108.0) for n, c in CYLINDERS.items()}
+MAGNETO_BUSHING_X = (-521.0, -505.0)  # LW-15045, in a boss on the chamber's front wall; a through stud passes ahead of it
 PAD_X_REAR = X_CRANKCASE_REAR - 6.0  # faces of the pump and magneto pads
 PUMP_STUDS_YZ = tuple((PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset + a * 41.0, PUMP_CENTER_YZ[1] + b * 43.0) for a in (1, -1) for b in (1, -1))
 MAGNETO_STUDS_YZ = tuple((MAGNETO_CENTER_YZ[0], MAGNETO_CENTER_YZ[1] + b * 52.0) for b in (1, -1))
