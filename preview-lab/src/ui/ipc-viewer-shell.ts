@@ -12,6 +12,7 @@ import { fitPrintCamera, type FramingInsets } from '../ipc/print-framing.ts';
 import { sharedFramingScale } from '../scene/shared-framing.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
+import { shareLink } from '../share-link.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
@@ -1761,7 +1762,7 @@ export class IpcViewerShell {
       });
       if (navigator.clipboard?.writeText) {
         navigator.clipboard
-          .writeText(url)
+          .writeText(shareLink(url))
           .then(() => showToast('IPC deep link copied to clipboard'))
           .catch(() => showToast('Deep link ready in address bar'));
       } else {

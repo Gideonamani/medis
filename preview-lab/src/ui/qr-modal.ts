@@ -1,3 +1,4 @@
+import { shareLink } from '../share-link.ts';
 import QRCode from '../vendor/qr.js';
 
 export function qrSvg(url: string): string {
@@ -31,7 +32,7 @@ export function showQr(root: HTMLElement, url: string) {
   copy.textContent = 'Copy link';
   copy.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareLink(url));
       copy.textContent = 'Copied';
     } catch {
       const field = document.createElement('input');

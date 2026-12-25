@@ -99,6 +99,7 @@ import {
   type MotionOrderChoice,
 } from './motion-order.ts';
 import { SYSTEM_TAXONOMY } from '../selection/system-taxonomy.ts';
+import { shareLink } from '../share-link.ts';
 import { MARKER_DESCRIPTION, markerMarkup, viewBasis } from './orientation-marker.ts';
 import {
   CAMERA_VIEWS,
@@ -3207,7 +3208,7 @@ export class ViewerShell {
   private openShare(): void {
     const state = this.captureCurrentSceneState();
     openShareSheet({
-      url: buildShareableUrl(state, window.location.href, this.hierarchy?.parts.keys()),
+      url: shareLink(buildShareableUrl(state, window.location.href, this.hierarchy?.parts.keys())),
       onSavePicture: () => this.takeScreenshot(),
       onSaveScene: () =>
         triggerFileDownload(
