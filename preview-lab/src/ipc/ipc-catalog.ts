@@ -224,7 +224,7 @@ export function buildIpcShareUrl(options: {
   if (options.style !== 'shaded') params.set('style', options.style);
   if (!options.callouts) params.set('callouts', '0');
   if (options.leaders === false) params.set('leaders', '0');
-  if (options.context) params.set('context', '1');
+  if (options.context !== (options.figure.defaultContext ?? false)) params.set('context', options.context ? '1' : '0');
 
   url.search = '';
   url.hash = `#/ipc/${encodeURIComponent(options.figure.engineId)}/${encodeURIComponent(

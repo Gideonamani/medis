@@ -48,6 +48,7 @@
     "notes": "From below with the propeller end up, as the drawing shows the engine."
   },
   "defaultExplode": 0.85,
+  "defaultContext": true,
   "visibleParts": [
     "Hw_cylinder-plug__1102_cyl1_plug_1",
     "Hw_cylinder-plug__1102_cyl2_plug_1",

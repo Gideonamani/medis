@@ -195,6 +195,9 @@ export function validateIpcFigures(options = {}) {
     ) {
       errors.push(`${pfx}: defaultExplode must be in [0, 1]`);
     }
+    if (fig.defaultContext !== undefined && typeof fig.defaultContext !== 'boolean') {
+      errors.push(`${pfx}: defaultContext must be true or false`);
+    }
 
     // visibleParts & contextParts
     const visibleSet = new Set();

@@ -81,6 +81,8 @@ export interface IpcFigureV1 {
   figureScope?: IpcFigureScope;
   printCamera: IpcPrintCamera;
   defaultExplode?: number;
+  /** The surrounding engine starts shown: for a figure whose own parts mean little alone. */
+  defaultContext?: boolean;
   visibleParts: string[];
   contextParts: string[];
   explodeOffsets: Record<string, [number, number, number]>;
