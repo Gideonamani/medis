@@ -13,6 +13,7 @@ short hash at the end of its `revision` (`rev-2026.12.13-882710c`). The files it
   (`ci_checks.check_closure`), widened to the project folder of every module in it
   (`engines/<engine>`, `powerplants/<installation>`, ...) because those modules read data files
   beside them;
+  for an engine baked into a family part library, also the files that build the library (`LIBRARY_BAKE`);
 - for any other model: its `sourcePath`.
 
 Commits on main's first-parent line since the published one (a merged pull request counts once) that touch those
@@ -34,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_checks  # noqa: E402
-from bake_preview_model import BAKERS  # noqa: E402
+from bake_preview_model import BAKERS, library_of  # noqa: E402
 
 REGISTRY = ROOT / "preview-lab" / "registry" / "models.json"
 SHORT_SHA = re.compile(r"-([0-9a-f]{7,40})$")
@@ -43,6 +44,10 @@ PROJECT_ROOTS = ("engines", "powerplants", "families", "components", "accessorie
 # were archived (ci_checks.NO_CAD skips both too). Without the manifests here, recording a bake's Drive IDs makes
 # the model look behind and starts a rebake of unchanged models, which would need recording again.
 NOT_BAKE_INPUTS = (":(exclude)*.md", ":(exclude)*drive_manifest.json")
+# What turns the members of a family part library into its published files. bake_preview_model.py imports these only
+# inside its functions, so the import closure misses them, and a change to them alone left the library as it was.
+LIBRARY_BAKE = ("scripts/family_library.py", "scripts/glb_instancing.py", "scripts/web_finishes.py",
+                "tools/web-export/optimize_model.mjs")
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -75,6 +80,8 @@ def watched_paths(model_id: str, entry: dict) -> list[str]:
             paths.add(str(rel))
         else:
             paths.add(rel.parts[0] + "/")
+    if library_of(model_id):
+        paths.update(LIBRARY_BAKE)
     return sorted(paths)
 
 
