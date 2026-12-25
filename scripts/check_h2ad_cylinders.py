@@ -32,7 +32,7 @@ import check_h2ad_cranktrain as train  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
-from scripts.proofs import measured  # noqa: E402
+from scripts.proofs import box_of, face_count, measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -57,7 +57,7 @@ def _peak_gb() -> float:
 
 
 def _boxed(parts) -> list:
-    return [(p, p.bounding_box()) for p in parts]
+    return [(p, box_of(p)) for p in parts]
 
 
 def _loose(compound) -> list:
@@ -84,7 +84,7 @@ def _compare(ones, others, fails: list[str], where: str) -> int:
         if a is b or not train._near(box_a, box_b, 0.0):
             continue
         pairs += 1
-        big, small = (a, b) if len(a.faces()) > len(b.faces()) else (b, a)
+        big, small = (a, b) if face_count(a) > face_count(b) else (b, a)
         volume = measured("h2ad-overlap", case_check.overlap_near, small, big)
         if volume > VOLUME_TOL:
             fails.append(f"{where}: {a.label} / {b.label}: overlap {volume:.1f} mm3")
@@ -184,7 +184,7 @@ def check_running(fails: list[str]) -> dict:
             # Along the bore, from the crown's highest point to the lowest valve: less than the true distance, never more.
             sign = I.CYLINDERS[n].bank_sign
             along = lambda box: sorted((sign * box.min.Y, sign * box.max.Y))  # noqa: B023, E731
-            near[n] = round(min(along(box)[0] for _, box in valves) - along(crown.bounding_box())[1], 2)
+            near[n] = round(min(along(box)[0] for _, box in valves) - along(box_of(crown))[1], 2)
             if near[n] < 1.0:
                 fails.append(f"{deg:g} deg: cylinder {n}'s piston is {near[n]} mm from a valve")
         out[f"{deg:g}"] = {"piston_to_valve_mm": near}

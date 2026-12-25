@@ -5,21 +5,26 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 from itertools import combinations
 from pathlib import Path
 
 import build123d as bd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S
 from engines.lycoming_io320_b1a.subassemblies.camshaft import (
     LOBE_LIFT, build_tappets, tappet_cam_face_station, tappet_socket_center,
 )
-from engines.lycoming_io320_b1a.subassemblies.crankcase import _tappet_cast_boss, _tappet_guide_tool
 from engines.lycoming_io320_b1a.subassemblies.cylinder_assembly import (
     COVER_GASKET_THICKNESS, RAISED_ROCKER_BOX, ROCKER_FACE, rocker_pushrod_reference,
 )
 from engines.lycoming_io320_b1a.subassemblies.hydraulic_tappet import locate_tappet, tappet_parts
+from families.lycoming_parallel_valve.crankcase import Variant, _tappet_cast_boss, _tappet_guide_tool
+
+CASE = Variant(I, S)
 
 
 def volume(shape):
@@ -116,7 +121,7 @@ def check_tappets():
     for cylinder in I.CYLINDERS:
         for index in range(len(I.TAPPET_BOSS_DX)):
             guide = I.tappet_guide(cylinder, index)
-            blank, tool = _tappet_cast_boss(guide), _tappet_guide_tool(guide)
+            blank, tool = _tappet_cast_boss(CASE, guide), _tappet_guide_tool(CASE, guide)
             land = blank.cut(tool)
             assert land.is_valid and len(land.solids()) == 1 and land.volume < blank.volume
             radii = [face.radius for face in land.faces() if face.geom_type == bd.GeomType.CYLINDER]

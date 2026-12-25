@@ -105,6 +105,18 @@ class ProofsTest(unittest.TestCase):
         BRep_Builder().UpdateVertex(box.vertices()[0].wrapped, 0.01)  # what a boolean does to its arguments
         self.assertEqual(fingerprint(box.moved(bd.Location((5, 0, 0)))), moved)
 
+    def test_a_stored_box_and_a_face_count_are_the_shapes_own(self):
+        import build123d as bd
+        from scripts.proofs import box_of, face_count
+
+        part = bd.Solid.make_box(10, 20, 30).cut(bd.Solid.make_cylinder(3, 50)).solids()[0].moved(bd.Location((1, 2, 3), (10, 20, 30)))
+        want = part.bounding_box()
+        self.assertEqual(face_count(part), len(part.faces()))
+        box_of(part)
+        with mock.patch.object(type(part), "bounding_box", side_effect=AssertionError("measured again")):
+            box = box_of(part)
+        self.assertEqual([*box.min, *box.max, *box.size], [*want.min, *want.max, *want.size])
+
     def test_an_unchanged_engine_measures_nothing_and_opens_no_part(self):
         floor, hits, cold, _ = self._audit()
         self.assertEqual((floor, hits), ([], []))

@@ -110,3 +110,29 @@ def measured(kind: str, measure: Callable[..., object], *what):
         found[key] = measure(*what)
         proofs.put(found)
     return found[key]
+
+
+def _corners(shape) -> list[float]:
+    box = shape.bounding_box()
+    return [*box.min, *box.max]
+
+
+def box_of(shape):
+    """`shape.bounding_box()`, worked out once for the same shape in the same place."""
+    import build123d as bd
+    from OCP.Bnd import Bnd_Box
+
+    box = Bnd_Box()
+    box.Update(*measured("box", _corners, shape))
+    return bd.BoundBox(box)
+
+
+def face_count(shape) -> int:
+    """`len(shape.faces())` without making a build123d face of each."""
+    from OCP.TopAbs import TopAbs_FACE
+    from OCP.TopExp import TopExp
+    from OCP.collections import IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher as ShapeMap
+
+    faces = ShapeMap()
+    TopExp.MapShapes_s(shape.wrapped, TopAbs_FACE, faces)
+    return faces.Extent()
