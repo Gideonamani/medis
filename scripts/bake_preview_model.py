@@ -536,11 +536,12 @@ def anchored_parts(models: list[str]) -> set[str]:
 
 
 def bake_library(library: str, results: list[dict], out_root: Path, commit: str) -> None:
-    """Merge the members' animated GLBs into the family part library and point each result at it (#330).
+    """Merge the members' animated GLBs into the family part library, split it into a base and one file per engine,
+    and point each result at them (#330).
 
-    Each member keeps its own metrics, clips, thumbnail and contract; its contract is bound to the library GLB, which
-    is what the Preview Lab downloads, and its `familyVariant` names its recipe in the library manifest."""
-    from export_web import load_budget, optimize, summary
+    Each member keeps its own metrics, clips, thumbnail and contract. Its asset is its own file, its contract is bound
+    to that file, and its `familyVariant` names the base it is drawn with and the library manifest."""
+    from export_web import budget_violations, load_budget, optimize, summary
     import family_library
 
     out = out_root / library
@@ -563,30 +564,60 @@ def bake_library(library: str, results: list[dict], out_root: Path, commit: str)
     print(f"{library}: {instancing['copies']} of {instancing['parts']} parts draw another part's mesh "
           f"({instancing['bytes_before'] / 1e6:.1f} -> {instancing['bytes_after'] / 1e6:.1f} MB before optimising)",
           flush=True)
-    unopt = out / f"{name}.unopt.glb"
-    unopt.write_bytes(glb_bytes)
-    report = optimize(unopt, out, name, load_budget())
-    print(summary(name, report), flush=True)
-    if report["budget_violations"]:
-        sys.exit(f"The {library} library is over the web budget: {report['budget_violations']}")
-    glb, gz = Path(report["glb_path"]), Path(report["gzip_path"])
-    family_library.check_library(glb, manifest, members)  # the optimizer kept every part and clip name
-    manifest["asset"] = {"file": gz.name, "decodedSha256": sha256(glb)}
-    manifest_path = out / f"{name}.manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"{library}: {manifest['library']['nodes']} parts for {len(results)} engines, "
-          f"{manifest['library']['shared_by_all']} shared by all; {gz.stat().st_size / 1048576:.2f} MiB to download",
-          flush=True)
+    # Split it: one base every engine needs, plus a small file per engine (#330 step 3). A student opening one engine
+    # downloads the base and that engine's file; opening another engine of the family downloads only its own file.
+    base_glb, own_glbs, split = family_library.split_library(glb_bytes, manifest)
+    family_library.check_split(base_glb, own_glbs, members)
+    budget = load_budget()
 
-    asset, decoded = asset_of(gz, glb), sha256(glb)
+    def optimise(stem: str, data: bytes) -> dict:
+        source = out / f"{stem}.unopt.glb"
+        source.write_bytes(data)
+        report = optimize(source, out, stem, budget)
+        print(summary(stem, report), flush=True)
+        if report["budget_violations"]:
+            sys.exit(f"{stem} is over the web budget: {report['budget_violations']}")
+        return report
+
+    base_report = optimise(f"{library}-base-{commit[:7]}", base_glb)
+    base_glb_path, base_gz = Path(base_report["glb_path"]), Path(base_report["gzip_path"])
+    own = {}
+    for key, data in own_glbs.items():
+        report = optimise(f"{library}-{key.rsplit('-', 1)[-1]}-{commit[:7]}", data)
+        own[key] = (Path(report["glb_path"]), Path(report["gzip_path"]))
+    # the optimizer kept every part and clip name, and each engine's download is within the budget as a whole
+    family_library.check_split(base_glb_path, {k: glb for k, (glb, _) in own.items()}, members)
+    for key, (glb, gz) in own.items():
+        both = {"gzipBytes": base_gz.stat().st_size + gz.stat().st_size,
+                "optimizedBytes": base_glb_path.stat().st_size + glb.stat().st_size,
+                "roundTripExact": True, "trianglesUnchanged": True}
+        if budget_violations(both, budget):
+            sys.exit(f"{key}'s download (base and its own file) is over the web budget: {budget_violations(both, budget)}")
+
+    split["library"] = {**manifest["library"], "name": library}
+    split["instancing"] = manifest["instancing"]
+    split["base"].update({"file": base_gz.name, "decodedSha256": sha256(base_glb_path)})
+    for key, (glb, gz) in own.items():
+        split["variants"][key].update({"file": gz.name, "decodedSha256": sha256(glb)})
+    manifest_path = out / f"{name}.manifest.json"
+    manifest_path.write_text(json.dumps(split, indent=2) + "\n", encoding="utf-8")
+    sizes = ", ".join(f"{k.rsplit('-', 1)[-1]} {(base_gz.stat().st_size + gz.stat().st_size) / 1048576:.2f}"
+                      for k, (_, gz) in own.items())
+    print(f"{library}: {manifest['library']['nodes']} parts for {len(results)} engines, "
+          f"{split['base']['parts']} in the base ({base_gz.stat().st_size / 1048576:.2f} MiB); MiB to download for "
+          f"each engine: {sizes}", flush=True)
+
+    base_asset = asset_of(base_gz, base_glb_path)
     for r in results:
+        glb, gz = own[r["model"]]
         contract = Path(r["contract"]["path"])
         doc = json.loads(contract.read_text(encoding="utf-8"))
-        doc["asset_sha256"] = decoded
+        doc["asset_sha256"] = sha256(glb)
         contract.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
         r["contract"] = file_of(contract)
-        r["asset"] = asset
-        r["familyVariant"] = {"library": library, "key": r["model"], "manifest": file_of(manifest_path)}
+        r["asset"] = asset_of(gz, glb)
+        r["familyVariant"] = {"library": library, "key": r["model"], "manifest": file_of(manifest_path),
+                              "base": base_asset}
 
 
 def main() -> int:

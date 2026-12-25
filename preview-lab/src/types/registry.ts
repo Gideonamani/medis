@@ -72,8 +72,13 @@ export interface ThumbnailAssetSource {
 export interface FamilyVariantSource {
   /** This engine's key in the manifest's `variants`. */
   key: string;
-  /** The library manifest (`medis.family-library/v1`), hash-checked before use. */
+  /** The library manifest: `medis.family-library/v1` (one shared file, a recipe per engine) or `v2` (a base file). */
   manifest: ContractAssetSource;
+  /**
+   * The library's base, which every engine of the family shares (`medis.family-library/v2`). With a base, the
+   * entry's own asset holds only this engine's other parts and its clips; the two files are drawn together.
+   */
+  base?: ModelAssetSource;
 }
 
 export interface ArchiveDownloadEntry {

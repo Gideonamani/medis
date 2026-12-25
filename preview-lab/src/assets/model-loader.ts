@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { AssetHttpError } from './asset-error.ts';
 import type { StudyContract } from '../selection/hierarchy-resolver.ts';
-import { applyFamilyVariant, variantOf, type FamilyVariantManifest } from './family-variant.ts';
+import { applyFamilyVariant, mergeFamilyParts, variantOf, type FamilyVariantManifest } from './family-variant.ts';
 
 export interface LoadProgress {
   phase: 'downloading' | 'decompressing' | 'parsing' | 'ready';
@@ -151,10 +151,11 @@ export function disposeObject3D(root: THREE.Object3D): void {
   for (const geo of geometries) geo.dispose();
 }
 
-/** The engine's recipe from its family library manifest, after checking the manifest's hash. */
+/** The engine's recipe from its family library manifest, after checking the manifest's hash. A split library
+ * (one with a base) needs no recipe: the engine's own file already holds its parts under their own names. */
 async function fetchFamilyVariant(entry: PreviewModelEntry, registry: ModelRegistry, signal: AbortSignal): Promise<FamilyVariantManifest | null> {
   const family = entry.familyVariant;
-  if (!family) return null;
+  if (!family || family.base) return null;
   const url = resolveAssetUrl(family.manifest.file, registry, family.manifest.externalUrl);
   const response = await fetch(url, { signal, cache: 'no-cache' });
   if (!response.ok) throw new AssetHttpError(response.status, response.statusText, url);
@@ -173,14 +174,28 @@ async function fetchFamilyVariant(entry: PreviewModelEntry, registry: ModelRegis
  */
 let familyLibrary: { sha256: string; glb: ArrayBuffer; transferBytes: number } | null = null;
 
-/** Whether this model's file is already downloaded, so opening it costs no data. */
+/** Whether this model's file is already downloaded, so opening it costs no data. A split library's engine always
+ * downloads its own file; only its base can already be here. */
 export function isDownloaded(entry: PreviewModelEntry): boolean {
-  return Boolean(entry.familyVariant) && familyLibrary?.sha256 === entry.asset.sha256;
+  return Boolean(entry.familyVariant) && !entry.familyVariant?.base && familyLibrary?.sha256 === entry.asset.sha256;
 }
 
-/** Bytes still to download to open this model: none when its family library is already here. */
+/** Whether this engine's family base is already downloaded. */
+function baseDownloaded(entry: PreviewModelEntry): boolean {
+  const base = entry.familyVariant?.base;
+  return Boolean(base) && familyLibrary?.sha256 === base?.sha256;
+}
+
+/** Bytes a model takes to download from nothing: its file, and its family base where it has one. */
+export function modelBytes(entry: PreviewModelEntry): number {
+  return entry.asset.transferBytes + (entry.familyVariant?.base?.transferBytes ?? 0);
+}
+
+/** Bytes still to download to open this model: none when its family library is already here, and only the engine's
+ * own file when its family base is. */
 export function downloadBytes(entry: PreviewModelEntry): number {
-  return isDownloaded(entry) ? 0 : entry.asset.transferBytes;
+  if (isDownloaded(entry)) return 0;
+  return entry.asset.transferBytes + (baseDownloaded(entry) ? 0 : (entry.familyVariant?.base?.transferBytes ?? 0));
 }
 
 export class ModelAssetLoader {
@@ -214,7 +229,7 @@ export class ModelAssetLoader {
     onProgress?.({
       phase: 'downloading',
       loadedBytes: 0,
-      totalBytes: entry.asset.transferBytes,
+      totalBytes: downloadBytes(entry),
       percent: 0,
       message: `Downloading ${entry.name}…`,
     });
@@ -232,23 +247,44 @@ export class ModelAssetLoader {
     const variantPromise = fetchFamilyVariant(entry, registry, abort.signal);
     variantPromise.catch(() => undefined); // its error is raised below, with the model's
     const cached = isDownloaded(entry) ? familyLibrary : null;
+    // A split family library: the base every engine shares (kept once downloaded) and this engine's own file.
+    const base = entry.familyVariant?.base;
+    const cachedBase = base && baseDownloaded(entry) ? familyLibrary : null;
+    const baseToFetch = base && !cachedBase ? base : null;
+    const total = (cached ? 0 : entry.asset.transferBytes) + (baseToFetch?.transferBytes ?? 0);
+    let before = 0;
+    const report = (loaded: number) => {
+      const done = before + loaded;
+      const pct = total > 0 ? Math.min(75, Math.round((done / total) * 75)) : 25;
+      onProgress?.({
+        phase: 'downloading',
+        loadedBytes: done,
+        totalBytes: total,
+        percent: pct,
+        message: `Downloading ${(done / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB…`,
+      });
+    };
+    let baseBuffer: ArrayBuffer | null = cachedBase ? cachedBase.glb : null;
+    let baseTransfer = 0;
+    if (baseToFetch) {
+      const baseRaw = await fetchWithProgress(
+        resolveAssetUrl(baseToFetch.file, registry, baseToFetch.externalUrl), baseToFetch.transferBytes, abort.signal,
+        (loaded) => report(loaded));
+      if (abort.signal.aborted) throw new DOMException('Model load aborted', 'AbortError');
+      await verifyModelBytes(baseRaw, baseToFetch);
+      baseBuffer = await maybeDecompressGzip(baseRaw);
+      baseTransfer = baseRaw.byteLength;
+      familyLibrary = { sha256: baseToFetch.sha256, glb: baseBuffer, transferBytes: baseTransfer };
+      before = baseTransfer;
+    }
     const rawBytes = cached ? new Uint8Array(0) : await fetchWithProgress(
       assetUrl,
       entry.asset.transferBytes,
       abort.signal,
-      (loaded, total) => {
-        const pct = total > 0 ? Math.min(75, Math.round((loaded / total) * 75)) : 25;
-        onProgress?.({
-          phase: 'downloading',
-          loadedBytes: loaded,
-          totalBytes: total,
-          percent: pct,
-          message: `Downloading ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB…`,
-        });
-      }
+      (loaded) => report(loaded)
     );
 
-    const transferBytes = cached ? cached.transferBytes : rawBytes.byteLength;
+    const transferBytes = cached ? cached.transferBytes : rawBytes.byteLength + baseTransfer;
     if (abort.signal.aborted) {
       throw new DOMException('Model load aborted', 'AbortError');
     }
@@ -272,7 +308,7 @@ export class ModelAssetLoader {
     } else {
       await verifyModelBytes(rawBytes, entry.asset);
       glbBuffer = await maybeDecompressGzip(rawBytes);
-      if (entry.familyVariant) familyLibrary = { sha256: entry.asset.sha256, glb: glbBuffer, transferBytes: transferBytes };
+      if (entry.familyVariant && !base) familyLibrary = { sha256: entry.asset.sha256, glb: glbBuffer, transferBytes: transferBytes };
     }
 
     if (abort.signal.aborted) {
@@ -288,13 +324,20 @@ export class ModelAssetLoader {
     });
 
     await MeshoptDecoder.ready;
-    const [gltf, contract, variant] = await Promise.all([
-      new Promise<GLTF>((resolve, reject) => {
-        this.loader.parse(glbBuffer, '', resolve, (err) => reject(err));
-      }),
+    const parse = (buffer: ArrayBuffer) => new Promise<GLTF>((resolve, reject) => {
+      this.loader.parse(buffer, '', resolve, (err) => reject(err));
+    });
+    const [own, baseGltf, contract, variant] = await Promise.all([
+      parse(glbBuffer),
+      baseBuffer ? parse(baseBuffer) : Promise.resolve(null),
       contractPromise,
       variantPromise,
     ]);
+    let gltf = own;
+    if (baseGltf) {
+      mergeFamilyParts(baseGltf, own);
+      gltf = baseGltf;
+    }
     if (variant) applyFamilyVariant(gltf, variant);
 
     if (abort.signal.aborted) {
@@ -329,7 +372,7 @@ export class ModelAssetLoader {
       contract,
       loadTimeMs,
       transferBytes: transferBytes,
-      decodedBytes: glbBuffer.byteLength,
+      decodedBytes: glbBuffer.byteLength + (baseBuffer?.byteLength ?? 0),
     };
   }
 }

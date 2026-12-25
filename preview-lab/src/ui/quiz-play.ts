@@ -9,7 +9,7 @@ import { Inspection } from '../quiz/inspection.ts';
 import * as THREE from 'three';
 import { currentDayStreak, dayKey, formatClock, recordRound } from '../arcade/arcade-game.ts';
 import { loadStats, saveStats } from '../arcade/arcade-store.ts';
-import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
+import { ModelAssetLoader, downloadBytes, modelBytes } from '../assets/model-loader.ts';
 import { drawQuestions, quizBestKey, QuizRound, type DrawnQuestion, type QuizBank } from '../quiz/quiz-game.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
@@ -132,7 +132,7 @@ export class QuizPlay {
     overlay.innerHTML = `
       <div class="loading-card">
         <div class="loading-title">${escapeHtml(entry.name)}</div>
-        <div class="loading-note">${formatMb(entry.asset.transferBytes)} download · answer while it loads</div>
+        <div class="loading-note">${formatMb(modelBytes(entry))} download · answer while it loads</div>
         <div class="loading-bar-bg"><div class="loading-bar-fill" data-loading-fill style="width:6%"></div></div>
         <div class="loading-note" data-loading-msg>Starting…</div>
       </div>`;

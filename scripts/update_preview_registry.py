@@ -84,10 +84,17 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
                                "releaseUrl": f"{base}/{thumb['file']}"}
     family = result.get("familyVariant")
     if family:
-        # The asset is the family part library this engine shares (scripts/family_library.py, #330).
+        # The asset is this engine's own file of its family part library, drawn with the library's base, which every
+        # engine of the family shares (scripts/family_library.py, #330).
         man = family["manifest"]
         entry["familyVariant"] = {"key": family["key"], "manifest": {
             "file": man["file"], "bytes": man["bytes"], "sha256": man["sha256"], "releaseUrl": f"{base}/{man['file']}"}}
+        if "base" in family:
+            b = family["base"]
+            entry["familyVariant"]["base"] = {
+                "file": b["file"], "transferBytes": b["transferBytes"], "decodedBytes": b["decodedBytes"],
+                "sha256": b["sha256"], "decodedSha256": b["decodedSha256"], "encoding": b["encoding"],
+                "releaseUrl": f"{base}/{b['file']}"}
     else:
         entry.pop("familyVariant", None)
     entry["metrics"] = result["metrics"]
@@ -98,7 +105,10 @@ def apply_bake(registry: dict, result: dict, release_base: str) -> dict:
     clips = ", ".join(a["name"] for a in result["animations"])
     note = f"Baked from main {short} by the Preview Lab bake workflow: {parts} parts, clips {clips}."
     if family:
-        note += f" The file is the {family['library']} part library, shared with the family's other engines."
+        note += (f" The file holds this engine's own parts of the {family['library']} part library; it is drawn with "
+                 f"the library's base, {family['base']['file']}, which the family's other engines share."
+                 if "base" in family else
+                 f" The file is the {family['library']} part library, shared with the family's other engines.")
     kept = [a for a in entry.get("archives", []) if a.get("driveId")]
     entry["archives"] = [
         {"revision": revision, "label": f"Web model ({parts} parts, {short})", "format": "GLB.gz",

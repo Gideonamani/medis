@@ -396,12 +396,15 @@ export function validateIpcFigures(options = {}) {
     const modelEntry = modelsById.get(fig.engineId);
     let glbVerified = false;
     if (modelEntry?.asset?.file) {
-      const glbPath = path.join(labRoot, 'public', 'assets', 'models', modelEntry.asset.file);
-      if (fs.existsSync(glbPath)) {
-        if (!glbNodeCache.has(glbPath)) {
-          glbNodeCache.set(glbPath, extractGlbNodeNames(glbPath));
+      // An engine of a split family library is drawn from its own file and the family base together.
+      const glbPaths = [modelEntry.familyVariant?.base?.file, modelEntry.asset.file].filter(Boolean)
+        .map((file) => path.join(labRoot, 'public', 'assets', 'models', file));
+      const glbPath = glbPaths.find((p) => !fs.existsSync(p)) ?? glbPaths[glbPaths.length - 1];
+      if (glbPaths.every((p) => fs.existsSync(p))) {
+        for (const p of glbPaths) {
+          if (!glbNodeCache.has(p)) glbNodeCache.set(p, extractGlbNodeNames(p));
         }
-        const glbNodes = glbNodeCache.get(glbPath);
+        const glbNodes = new Set(glbPaths.flatMap((p) => [...glbNodeCache.get(p)]));
         glbVerified = true;
         for (const id of visibleSet) {
           if (!glbNodes.has(id)) {

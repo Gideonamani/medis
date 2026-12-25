@@ -35,9 +35,14 @@ export function renderLibraryView(
   modelsInDevelopment: number
 ): void {
   const featured = registry.models.find((m) => m.featured) ?? registry.models[0];
-  // Engines of one family share their part library file: count it once.
-  const totalBytes = [...new Map(registry.models.map((m) => [m.asset.file, m.asset.transferBytes])).values()]
-    .reduce((sum, bytes) => sum + bytes, 0);
+  // Engines of one family share their part library file or its base: count each file once.
+  const files = new Map<string, number>();
+  for (const m of registry.models) {
+    files.set(m.asset.file, m.asset.transferBytes);
+    const base = m.familyVariant?.base;
+    if (base) files.set(base.file, base.transferBytes);
+  }
+  const totalBytes = [...files.values()].reduce((sum, bytes) => sum + bytes, 0);
   let filter = FILTERS[0];
   let query = '';
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { findNode, nodeTriangles, readGlb } from '../scripts/glb-read.mjs';
+import { findNode, modelFiles, nodeTriangles, readGlb } from '../scripts/glb-read.mjs';
 import { surfaceDistance } from '../scripts/surface-distance.mjs';
 import { readFeatureSheets } from '../scripts/validate-features.mjs';
 
@@ -31,14 +31,15 @@ function samples(place) {
 for (const { name, sheet } of readFeatureSheets()) {
   for (const { model, partId } of sheet.appliesTo) {
     const entry = registry.models.find((m) => m.id === model);
-    const file = fileURLToPath(new URL(`../public/assets/models/${entry?.asset.file}`, import.meta.url));
+    // the model's own file and, for an engine of a split family library, the base it is drawn with
+    const files = modelFiles(entry).map((name) => fileURLToPath(new URL(`../public/assets/models/${name}`, import.meta.url)));
+    const file = files[files.length - 1];
     test(
       `${name}: anchors lie on ${partId} in ${model}`,
-      { skip: !required && !existsSync(file) && 'model not downloaded: npm run fetch:assets' },
+      { skip: !required && !files.every(existsSync) && 'model not downloaded: npm run fetch:assets' },
       async () => {
-        assert.ok(existsSync(file), `${entry?.asset.file} is missing: the asset fetch did not bring it`);
-        const glb = readGlb(file);
-        const node = findNode(glb, partId);
+        assert.ok(files.length && files.every(existsSync), `${modelFiles(entry).join(' or ')} is missing: the asset fetch did not bring it`);
+        const [glb, node] = files.map((f) => readGlb(f)).map((g) => [g, findNode(g, partId)]).find(([, n]) => n) ?? [];
         assert.ok(node, `no node "${partId}" in ${model}`);
         const triangles = await nodeTriangles(glb, node);
         const off = [];

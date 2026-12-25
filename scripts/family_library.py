@@ -6,8 +6,12 @@ one that differs, is stored under its own node; when its name is already taken b
 `@<variant>`. Every clip is kept per engine as `<clip>@<variant>`, retargeted to the library's nodes.
 
 The manifest says, for each engine, which library nodes it does not use (`hide`), which nodes to give back their own
-name (`rename`) and which clips are its own (`clips`). The Preview Lab loads the library once and builds any engine
-from it with that manifest (preview-lab/src/assets/family-variant.ts).
+name (`rename`) and which clips are its own (`clips`).
+
+The bake then splits the library (`split_library`, #330 step 3): a base with the parts every engine has, and one file
+per engine with its other parts under their own names and its clips. The Preview Lab downloads the base once and an
+engine's own file, and puts them together (preview-lab/src/assets/family-variant.ts, `mergeFamilyParts`). An older
+registry entry that points at a whole library is still built with the manifest (`applyFamilyVariant`).
 
 Standard library only.
 """
@@ -236,6 +240,106 @@ def check_library(glb: bytes | Path, manifest: dict, variants: list[tuple[str, P
         missing = set(manifest["variants"][key]["clips"].values()) - clips
         if missing or len(manifest["variants"][key]["clips"]) != len(own.get("animations", [])):
             raise ValueError(f"{key}: clips {sorted(missing)} are not in the library")
+
+
+def split_library(glb: bytes, manifest: dict) -> tuple[bytes, dict[str, bytes], dict]:
+    """The library as one base file every engine needs, plus one small file per engine (#330, step 3).
+
+    The base holds the parts every engine of the library has, under their library names, and no clips. An engine's
+    file holds its other parts under its own names, and its own clips under their own names. A clip that moves a base
+    part reaches it through an empty node of the same name in the engine's file: the Preview Lab drops that node when
+    it puts the two files together, and the clip's tracks find the base part by name. Vertex data stays shared within
+    each file; a part kept in an engine's file takes its own copy of any data it shared with a base part.
+
+    Returns the base, each engine's file and the split manifest (`medis.family-library/v2`)."""
+    src, binary = _parse(glb)
+    names = [n["name"] for n in src["nodes"]]
+    variants = manifest["library"]["variants"]
+    uses = {key: {i for i, name in enumerate(names) if name not in set(manifest["variants"][key]["hide"])}
+            for key in variants}
+    base = set.intersection(*uses.values())
+    for key in variants:
+        clash = sorted(names[i] for i in base if names[i] in manifest["variants"][key]["rename"])
+        if clash:
+            raise ValueError(f"{key} renames parts every engine shares: {clash[:3]}")
+
+    def write(nodes: list[int], own_name, clips: dict[str, str], placeholders: set[int]) -> bytes:
+        out = _Builder(set(src.get("extensionsUsed", [])), {**src["asset"]})
+        index: dict[int, int] = {}
+        for i in nodes:
+            node = src["nodes"][i]
+            new = {k: copy.deepcopy(v) for k, v in node.items() if k not in ("mesh", "name")}
+            new["name"] = own_name(names[i])
+            if "mesh" in node and i not in placeholders:
+                new["mesh"] = out.mesh(src, binary, node["mesh"])
+            elif i in placeholders:
+                new = {"name": names[i], **{k: copy.deepcopy(node[k]) for k in ("translation", "rotation", "scale")
+                                            if k in node}}
+                new.setdefault("extras", {})["familyBasePart"] = True
+            out.doc["nodes"].append(new)
+            index[i] = len(out.doc["nodes"]) - 1
+            out.doc["scenes"][0]["nodes"].append(index[i])
+        for own, lib_clip in clips.items():
+            anim = next(a for a in src.get("animations", []) if a["name"] == lib_clip)
+            new = {"name": own, "channels": [], "samplers": []}
+            for s in anim["samplers"]:
+                new["samplers"].append({**s, "input": out.accessor(src, binary, s["input"]),
+                                        "output": out.accessor(src, binary, s["output"])})
+            for ch in anim["channels"]:
+                target = dict(ch["target"])
+                if "node" in target:
+                    target["node"] = index[target["node"]]
+                new["channels"].append({**ch, "target": target})
+            for k in ("extras", "extensions"):
+                if k in anim:
+                    new[k] = copy.deepcopy(anim[k])
+            out.doc["animations"].append(new)
+        if out.extensions_used:
+            out.doc["extensionsUsed"] = sorted(out.extensions_used)
+        if src.get("extensionsRequired"):
+            out.doc["extensionsRequired"] = list(src["extensionsRequired"])
+        if not out.doc["animations"]:
+            del out.doc["animations"]
+        return pack_glb(out.doc, out.bin)
+
+    base_nodes = sorted(base)
+    base_glb = write(base_nodes, lambda n: n, {}, set())
+    files, split = {}, {"schema": "medis.family-library/v2", "base": {"parts": len(base_nodes)}, "variants": {}}
+    for key in variants:
+        info = manifest["variants"][key]
+        clip_nodes = {ch["target"]["node"] for a in src.get("animations", []) if a["name"] in set(info["clips"].values())
+                      for ch in a["channels"] if "node" in ch["target"]}
+        placeholders = clip_nodes & base
+        own = sorted(uses[key] - base)
+        files[key] = write(own + sorted(placeholders), lambda n, r=info["rename"]: r.get(n, n), info["clips"],
+                           placeholders)
+        split["variants"][key] = {"parts": len(own), "baseParts": len(placeholders), "clips": sorted(info["clips"])}
+    return base_glb, files, split
+
+
+def check_split(base: bytes | Path, files: dict[str, bytes | Path], variants: list[tuple[str, Path]]) -> None:
+    """Fail unless each engine's file put together with the base gives exactly the engine's own parts and clips."""
+    bdoc, _ = load_glb(base) if isinstance(base, Path) else _parse(base)
+    base_names = [n["name"] for n in bdoc["nodes"]]
+    if bdoc.get("animations"):
+        raise ValueError("the base of a split library holds no clips")
+    for key, path in variants:
+        own, _ = load_glb(path)
+        doc, _ = load_glb(files[key]) if isinstance(files[key], Path) else _parse(files[key])
+        empty = [n["name"] for n in doc["nodes"] if n.get("extras", {}).get("familyBasePart")]
+        if any("mesh" in n for n in doc["nodes"] if n.get("extras", {}).get("familyBasePart")):
+            raise ValueError(f"{key}: a stand-in for a base part draws a mesh")
+        if set(empty) - set(base_names):
+            raise ValueError(f"{key}: clips move parts the base does not have: {sorted(set(empty) - set(base_names))[:3]}")
+        parts = sorted(base_names + [n["name"] for n in doc["nodes"] if not n.get("extras", {}).get("familyBasePart")])
+        scene = own["scenes"][own.get("scene", 0)]["nodes"]
+        want = sorted(own["nodes"][i].get("name", f"node_{i}") for i in scene)
+        if parts != want:
+            raise ValueError(f"{key}: base and engine file give {len(parts)} parts, the engine has {len(want)}: "
+                             f"{sorted(set(parts) ^ set(want))[:5]}")
+        clips = sorted(a["name"] for a in doc.get("animations", []))
+        if clips != sorted(a["name"] for a in own.get("animations", [])):
+            raise ValueError(f"{key}: its file's clips are not the engine's own")
 
 
 def _parse(data: bytes) -> tuple[dict, bytes]:

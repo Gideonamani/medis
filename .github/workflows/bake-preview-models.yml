@@ -285,8 +285,8 @@ jobs:
       - name: Upload to the preview-latest release
         if: steps.baked.outputs.any == 'true'
         run: |
-          # The engines of a family library share one GLB and one manifest: each file is uploaded once.
-          files=$(python3 -c 'import json,glob; bakes=[json.load(open(f)) for f in sorted(glob.glob("build/preview-bake/*.bake.json"))]; paths=[b[k]["path"] for b in bakes for k in ("asset","contract","thumbnail")]+[b["familyVariant"]["manifest"]["path"] for b in bakes if "familyVariant" in b]; print(" ".join(dict.fromkeys(paths)))')
+          # The engines of a family library share one base GLB and one manifest: each file is uploaded once.
+          files=$(python3 -c 'import json,glob; bakes=[json.load(open(f)) for f in sorted(glob.glob("build/preview-bake/*.bake.json"))]; paths=[b[k]["path"] for b in bakes for k in ("asset","contract","thumbnail")]+[b["familyVariant"][k]["path"] for b in bakes if "familyVariant" in b for k in ("manifest","base") if k in b["familyVariant"]]; print(" ".join(dict.fromkeys(paths)))')
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --prerelease --title "MEDIS Preview Lab: latest models" \
               --notes "Web models, contracts and thumbnails for the MEDIS Preview Lab, baked from main. File names carry the source commit."
