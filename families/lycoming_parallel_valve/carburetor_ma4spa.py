@@ -18,9 +18,9 @@ GASKET_THICKNESS = 1.2
 FLANGE_THICKNESS = 8.5
 
 
-def fuel_inlet(pad_x: float, inlet_z: float) -> tuple[bd.Vector, bd.Vector]:
+def fuel_inlet(pad_x: float, inlet_z: float, size: float = 1.0) -> tuple[bd.Vector, bd.Vector]:
     """Side fuel-inlet fitting port center and outward (-X) normal."""
-    return bd.Vector(pad_x - 46.0, -45.0, inlet_z + 48.0), bd.Vector(-1.0, 0.0, 0.0)
+    return bd.Vector(pad_x - 23.0 * (size + 1.0), -45.0, inlet_z + 48.0 * size), bd.Vector(-1.0, 0.0, 0.0)
 
 
 def _rect_plate(z: float, length: float, width: float, thickness: float, cx: float, studs) -> bd.Solid:
@@ -34,10 +34,12 @@ def _rect_plate(z: float, length: float, width: float, thickness: float, cx: flo
 
 @memo
 def carburetor_parts(pad_x: float, pad_z: float, depth: float, throat: float, studs: tuple,
-                      ribs: tuple[float, float] = (32.0, 26.0)) -> list[bd.Solid]:
+                      ribs: tuple[float, float] = (32.0, 26.0), size: float = 1.0) -> list[bd.Solid]:
     """Every solid of the 10-5217 under a sump pad centred on (`pad_x`, 0, `pad_z`), with its gasket.
 
     `ribs` places the four posts beside the barrel; at the default they stand where nuts on the studs would.
+    `size` is how tall the carburetor is against the MA-4SPA: a bigger one of the same make (the MA-4-5) keeps its
+    mounting flange, and its float bowl, fuel inlet and mixture lever grow with it (`reconstructed`).
     """
     top_z = pad_z - GASKET_THICKNESS
     inlet_z = top_z - depth
@@ -58,7 +60,7 @@ def carburetor_parts(pad_x: float, pad_z: float, depth: float, throat: float, st
         bd.Pos(pad_x, 0.0, z) * bd.Circle(radius)
         for z, radius in (
             (inlet_z - 1.0, throat / 2.0),
-            (inlet_z + 32.0, 22.0),
+            (inlet_z + 32.0 * size, 22.0),
             (top_z + 1.0, throat / 2.0),
         )
     ))
@@ -71,16 +73,19 @@ def carburetor_parts(pad_x: float, pad_z: float, depth: float, throat: float, st
     butterfly = shaft.fuse(disc)
 
     # 4. Contoured side float bowl (starboard -Y) with accelerator pump boss
-    bowl_z0 = inlet_z + 10.0
-    bowl_raw = bd.loft((
-        bd.Pos(pad_x + 4.0, -56.0, bowl_z0) * bd.RectangleRounded(84.0, 46.0, 11.0),
-        bd.Pos(pad_x + 4.0, -56.0, bowl_z0 + 48.0) * bd.RectangleRounded(92.0, 54.0, 11.0),
-        bd.Pos(pad_x + 4.0, -56.0, bowl_z0 + 54.0) * bd.RectangleRounded(88.0, 50.0, 10.0),
+    bowl_z0, bowl_h = inlet_z + 10.0, 54.0 * size
+    wider = 1.0 + 0.5 * (size - 1.0)
+    bowl_raw = bd.loft(tuple(
+        # its inner side stays against the barrel
+        bd.Pos(pad_x + 4.0, -56.0 - 0.5 * width * (wider - 1.0), z) * bd.RectangleRounded(length * wider, width * wider, radius)
+        for z, length, width, radius in (
+            (bowl_z0, 84.0, 46.0, 11.0), (bowl_z0 + bowl_h - 6.0, 92.0, 54.0, 11.0), (bowl_z0 + bowl_h, 88.0, 50.0, 10.0),
+        )
     )).cut(body)
     bowl = max(bowl_raw.solids(), key=lambda s: s.volume)
 
     # 5. Fuel inlet fitting + finger-screen boss (-X side of bowl) and bottom bowl drain plug
-    inlet_pt, _ = fuel_inlet(pad_x, inlet_z)
+    inlet_pt, _ = fuel_inlet(pad_x, inlet_z, size)
     fuel_boss = cyl_x(inlet_pt.X, pad_x - 30.0, 18.0, inlet_pt.Y, inlet_pt.Z)
     fuel_hex = cyl_x(inlet_pt.X - 6.0, inlet_pt.X + 4.0, 22.0, inlet_pt.Y, inlet_pt.Z)
     fuel_fitting = fuel_boss.fuse(fuel_hex).cut(cyl_x(inlet_pt.X - 7.0, pad_x - 28.0, 9.5, inlet_pt.Y, inlet_pt.Z))
@@ -89,7 +94,7 @@ def carburetor_parts(pad_x: float, pad_z: float, depth: float, throat: float, st
     # 6. Throttle & mixture control arms (port +Y side, grounded solidly onto shaft & throat boss)
     throttle_hub = cyl_along((pad_x, 44.0, throttle_z), (pad_x, 59.0, throttle_z), 10.0)
     throttle_arm = throttle_hub.fuse(bd.Pos(pad_x - 12.0, 56.5, throttle_z) * bd.Box(34.0, 4.5, 11.0))
-    mix_z = inlet_z + 38.0
+    mix_z = inlet_z + 38.0 * size
     mix_stem = cyl_along((pad_x - 6.0, 10.0, mix_z), (pad_x - 6.0, 58.0, mix_z), 10.0)
     mix_arm = mix_stem.fuse(bd.Pos(pad_x - 16.0, 58.0, mix_z) * bd.Box(28.0, 4.5, 10.0))
 
