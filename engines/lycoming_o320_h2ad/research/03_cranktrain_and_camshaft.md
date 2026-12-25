@@ -25,7 +25,7 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 4. The engi
 
 `scripts/check_h2ad_cranktrain.py` runs in CI as `h2ad-cranktrain`. It tests solids and sizes, the tooth meshes at ten angles, valve timing, and clearance at eight crank angles. A camshaft gear left standing still must fail the mesh test.
 
-It allows one known fault: in the rod model that all engines share, each rod bolt's shank stops 0.4 mm short of its head, so the bolt is two solids. Correcting it changes every engine's geometry and is a change of its own.
+The rod all engines share had bolts in two pieces, a 0.4 mm gap below the head. The rod redrawn from its photograph (dossier 05 of the IO-320-B1A, section 6) has whole bolts, and the check now asks for one solid of every part.
 
 ## Left for later slices
 

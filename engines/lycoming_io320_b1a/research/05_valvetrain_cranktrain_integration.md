@@ -66,3 +66,22 @@ The stack is: thin nut and washer inside the forward counterbore → front isola
 - The rod-sweep trough and blister are a modelling inference: the closed forward belly has to clear the rods. A photo of the inside of the forward bay of a real 72082/72081 case would confirm its shape.
 - The isolator and airframe-pad proportions are illustrative (Lord J-9613-19 internals are unpublished); the frame is not any specific aircraft's.
 - Lobe timing angles are carried over from the previous model (firing order 1-3-2-4, crank 0° = #1 TDC firing). They are not checked against a Lycoming cam timing chart.
+
+## 6. The rod's big end, read from a photograph (25 December 2026)
+
+A listing photograph of a real rod (forging mark LW-13298; `conrod_78030_real.jpg` in the project's Drive) was measured with a fitted camera. The camera was fixed by four known sizes: the 2.287 in bore, the 1.125 in bushing, the 6.500 in length and the big end's width. The fit is good to 2.9 pixels, about 1 mm. All results are `reconstructed`.
+
+| | Was | Photograph | Now |
+|---|---:|---:|---:|
+| Bolts, from the bore's centre | ±38.1 mm | ±33.7 | ±34.5 |
+| Bolt boss, outer edge | 46.4 mm | 41 to 43 | 42.5 |
+| Boss shape | Drafted block with ears | Round, straight | Round, straight |
+| Big-end ring, radius | 37.4 mm | 34 to 35 | 34.7 |
+| Small-end eye, radius | 23.2 mm | 18 | 18.6 |
+
+- The 3.0 in spacing in section 1 was a proportion, not a measurement. The bolts really sit almost against the bore. They are drawn 0.8 mm further out than they measure, to leave 0.5 mm of steel.
+- The rod's lowest point rises from Z -99.7 to -97.6 mm, and it passes 18.5 mm from the camshaft's axis instead of 15.4.
+- Each bolt was two solids with a 0.4 mm gap under the head. It is now one.
+- Takeaway: a proportion used to escape a clash hides the real size. The photograph was already in Drive when 38.1 was chosen.
+
+**Open: the camshaft is too thin between its lobes.** In the `LW-18840` photograph the shaft there is about 0.92 of the journal, so about 16 mm in radius. Ours is 11 mm, and our lobes' base circle is 14.5 mm. The O-320's rods clear 16 mm. At the O-360's sizes they pass 11.6 mm from the axis, so a camshaft of the real thickness would not clear them at our camshaft height of 114.3 mm. One of these is still wrong: the camshaft height, the rod's reach or the O-360's case. Nothing was changed for it.

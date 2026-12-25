@@ -981,7 +981,7 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 # ---------------------------------------------------------------------------
 
 # Rod big-end sweep under the closed forward belly (research/05): throws 1 & 2 swing their rod caps to
-# ~Z -99.7 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough
+# ~Z -97.6 (nut corners) at crank 90 / 270 deg, below the -88 forward bay floor. A local relief trough
 # (floor -100.5, |Y| <= 36) is cut under each forward throw and backed by a 4.5 mm cast blister (bottom -105).
 _ROD_SWEEP_HALF_Y = 36.0
 _ROD_SWEEP_FLOOR_Z = -100.5

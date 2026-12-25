@@ -129,16 +129,16 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 
 ## Open points, most useful first
 
-1. **Room for the rods inside the case.** Measured on 25 December 2026 with our present rod at the A4M's sizes, turned one full turn in 1-degree steps:
+1. **Room for the rods inside the case.** Measured on 25 December 2026 at the A4M's sizes with a 2.125 in pin, turned one full turn in 1-degree steps. The rod was too wide at its bolts and has been redrawn from a photograph ([dossier 05, section 6](../../lycoming_io320_b1a/research/05_valvetrain_cranktrain_integration.md)):
 
-   | | O-320 | A4M, 2.125 in pin | A4M, 2.250 in pin |
+   | | O-320 | A4M, old rod | A4M, rod from the photograph |
    |---|---:|---:|---:|
-   | Rod to camshaft axis, closest | 15.4 mm | 8.6 mm | 7.0 mm |
-   | Room beside our camshaft (11.0 mm radius there) | 4.4 mm | **-2.4 mm** | **-4.0 mm** |
-   | Lowest point of the rod | Z -99.7 mm | Z -106.3 mm | Z -107.9 mm |
-   | Floor of the relief in our case | Z -100.5 mm | the same: **5.8 mm short** | **7.4 mm short** |
+   | Rod to camshaft axis, closest | 18.5 mm | 8.6 mm | 11.6 mm |
+   | Room beside our camshaft (11.0 mm radius there) | 7.5 mm | **-2.4 mm** | 0.6 mm |
+   | Lowest point of the rod | Z -97.6 mm | Z -106.3 mm | Z -104.3 mm |
+   | Floor of the relief in our case | Z -100.5 mm | **5.8 mm short** | **3.8 mm short** |
 
-   The camshaft `LW-18840` is the same part in both engines, so the real rod clears it. One of our shapes is too large or misplaced: the rod's bolt ends, the camshaft's thin sections or the camshaft height. Find out which, with a source, in step 3. The case needs deeper reliefs.
+   The parts now clear each other, but not for a good reason: photographs show the real camshaft about 16 mm in radius there, and it is the same `LW-18840` in both engines. So the camshaft height (114.3 mm, measured from O-320 photographs) or another size is still wrong for this engine. A photograph into an open O-360 case would settle it. The case needs deeper reliefs in any event.
 2. **Barrel or head.** One dimensioned photograph or drawing of an O-360 cylinder from base flange to head would say where the 14.4 mm goes. Until then, put it in the barrel and mark it `reconstructed`.
 3. **Sump depth.** The engine is 1.59 in taller overall. How much is sump and how much is carburetor is unknown. A side photograph would settle it.
 4. **Mount angle.** SSP-110-3 says only "dynafocal". Retail listings give Lord J-9613-40 mounts for the Archer, the class our [D2J dossier](../../lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md) records for Type 1 (30°). Treat 30° as `reconstructed` until E-286 or a Lord sheet confirms it.
