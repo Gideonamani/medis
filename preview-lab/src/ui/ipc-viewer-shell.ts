@@ -15,6 +15,7 @@ import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { shareLink } from '../share-link.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
+import { figurePageTitle } from './page-title.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
 import { isNarrow, PartsSheet } from './parts-sheet.ts';
@@ -189,6 +190,7 @@ export class IpcViewerShell {
 
   async mount(): Promise<void> {
     document.body.classList.add('viewer-locked');
+    document.title = figurePageTitle(this.entry, this.figure.title);
     this.renderShellSkeleton();
 
     const canvasHost = this.host.querySelector<HTMLElement>('[data-ipc-canvas-host]')!;
@@ -246,6 +248,7 @@ export class IpcViewerShell {
     if (this.disposed) return;
     this.resetAllNodePositions();
     this.figure = nextFigure;
+    document.title = figurePageTitle(this.entry, nextFigure.title);
     this.explodeFactor = query.explode ?? nextFigure.defaultExplode ?? 0.85;
     if (query.style !== undefined) this.viewStyle = query.style;
     if (query.callouts !== undefined) this.showCallouts = query.callouts;
