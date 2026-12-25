@@ -199,6 +199,7 @@ async function main() {
       file: picture.file,
       expectedBytes: picture.bytes,
       expectedSha256: picture.sha256,
+      releaseUrl: picture.releaseUrl,
       driveId: picture.driveId,
     });
   }

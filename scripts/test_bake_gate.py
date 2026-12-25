@@ -76,6 +76,54 @@ class BakeGate(unittest.TestCase):
             self.gate(["**fail**"] * 4, "unavailable")
 
 
+class HomePictures(unittest.TestCase):
+    """The step that retakes Home's pictures (#490), run on stand-ins."""
+
+    MOCK = """
+    say() { echo "$*" >> "$LOG"; }
+    node() { say "node $1"; case "$1" in
+      *capture*) [ "$FAIL" = capture ] && return 1; mkdir -p ../build/home-pictures ../build/registry
+                 echo retaken > ../build/registry/pictures.md; [ "$FAIL" = none-due ] || touch ../build/home-pictures/home-a.webp ;;
+      *fetch*) [ "$FAIL" != fetch ] ;;
+    esac; }
+    gh() { say "gh $2 $3 $4"; [ "$FAIL" != upload ]; }
+    npm() { say "npm $2"; }
+    git() { say "git $*"; }
+    """
+
+    def retake(self, fail=""):
+        with tempfile.TemporaryDirectory() as d:
+            for folder in ("preview-lab/public/thumbnails", "build/registry"):
+                Path(d, folder).mkdir(parents=True)
+            log = Path(d, "log")
+            env = dict(os.environ, FAIL=fail, LOG=str(log), TAG="preview-latest", SHA="abc", RELEASE_BASE="https://x",
+                       GITHUB_STEP_SUMMARY=str(Path(d, "summary")))
+            subprocess.run(["bash", "-e", "-c", dedent(self.MOCK) + step("Retake the Home pictures of changed models")],
+                           cwd=d, env=env, check=True, capture_output=True)
+            return log.read_text().splitlines(), Path(d, "summary").read_text()
+
+    def test_new_pictures_are_uploaded_then_checked_as_the_deploy_does(self):
+        calls, summary = self.retake()
+        self.assertEqual(calls, ["node scripts/capture-home-pictures.mjs",
+                                 "gh upload preview-latest ../build/home-pictures/home-a.webp",
+                                 "node scripts/fetch-assets.mjs", "npm validate:registry"])
+        self.assertEqual(summary, "retaken\n")
+
+    def test_nothing_due_uploads_nothing(self):
+        self.assertEqual(self.retake("none-due")[0], ["node scripts/capture-home-pictures.mjs"])
+
+    def test_any_failure_puts_the_last_pictures_back_and_does_not_stop_the_bake(self):
+        for fail in ("capture", "upload", "fetch"):
+            with self.subTest(fail=fail):
+                calls, summary = self.retake(fail)
+                self.assertEqual(calls[-1], "git checkout -- registry/home-pictures.json")
+                self.assertIn("the last ones stay", summary)
+
+    def test_release_clean_up_keeps_the_pictures_in_use(self):
+        upload = step("Upload to the preview-latest release")
+        self.assertIn("--registry build/registry/main-home.json --registry build/registry/earlier-home.json", upload)
+
+
 class OneFailureStopsNothingElse(unittest.TestCase):
     """The bake's own shell, run on stand-ins: a model that fails neither stops nor hides the others."""
 

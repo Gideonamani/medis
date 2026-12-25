@@ -166,7 +166,7 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     const pfx = `home-pictures.json[${id}]`;
     if (!/^home-[\w-]+\.webp$/.test(picture.file ?? '')) errors.push(`${pfx}: invalid file "${picture.file}"`);
     if (!SHA256_RE.test(picture.sha256 ?? '')) errors.push(`${pfx}: invalid sha256`);
-    if (!picture.driveId) errors.push(`${pfx}: missing driveId`);
+    if (!picture.releaseUrl && !picture.driveId) errors.push(`${pfx}: no releaseUrl or driveId to download it from`);
     for (const key of ['bytes', 'width', 'height']) {
       if (!Number.isInteger(picture[key]) || picture[key] <= 0) errors.push(`${pfx}: ${key} must be a positive integer`);
     }
