@@ -136,7 +136,7 @@ class Engines(unittest.TestCase):
         import build123d as bd
 
         from core.materials import finish_of, style
-        from engines.lycoming_o320_d2j.assemblies.standalone_engine import moved_leaf
+        from core.leaves import moved_leaf
 
         solids = [style(bd.Solid.make_box(k, 1, 1), f"box_{k}", "cast_aluminum") for k in (1, 2, 3)]
         solids[1].label = "two"
@@ -149,6 +149,22 @@ class Engines(unittest.TestCase):
         self.assertEqual(self._box(leaf), self._box(by_build123d))
         self.assertEqual(len(assembly.children), 3)
         self.assertIs(solids[1].parent, assembly)
+
+    def test_placed_leaves_stand_where_the_assembly_puts_them(self):
+        import build123d as bd
+
+        from core.leaves import placed_leaves
+
+        inner = bd.Compound(label="inner", children=[bd.Solid.make_box(1, 1, 1), bd.Solid.make_box(2, 1, 1)])
+        inner.location = bd.Location((0, 10, 0), (0, 0, 90))
+        outer = bd.Compound(children=[inner, bd.Solid.make_box(3, 1, 1)])
+        outer.location = bd.Location((100, 0, 0))
+        leaves = placed_leaves(outer)
+        self.assertEqual([leaf.parent for leaf in leaves], [None] * 3)
+        whole = bd.Compound(leaves)
+        for got, want in zip(self._box(whole), self._box(outer)):
+            self.assertAlmostEqual(got, want, places=6)
+        self.assertEqual([len(outer.children), len(inner.children)], [2, 2])
 
     @staticmethod
     def _box(shape):
