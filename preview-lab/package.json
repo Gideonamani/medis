@@ -14,6 +14,7 @@
     "validate:features": "node scripts/validate-features.mjs",
     "check:ui": "node scripts/ui-style.mjs",
     "fetch:assets": "node scripts/fetch-assets.mjs",
+    "build:share": "node scripts/build-share-cards.mjs",
     "test": "node scripts/validate-registry.mjs && node scripts/validate-ipc.mjs && node scripts/validate-features.mjs && node --test tests/*.test.mjs"
   },
   "dependencies": {

@@ -102,6 +102,12 @@ jobs:
           PREVIEW_LAB_BASE: './'
         run: npm run build
 
+      # The pictures that links to the site show in chat apps (issue #501), drawn by the runner's Chrome from the
+      # pictures fetched above.
+      - name: Draw the share cards
+        working-directory: preview-lab
+        run: node scripts/build-share-cards.mjs
+
       - name: Enforce tight GitHub Pages artifact size ceiling (< 120 MB)
         working-directory: preview-lab
         run: |
