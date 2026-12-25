@@ -15,6 +15,7 @@ from cad import model
 from cad.build123d import memo
 
 from core.part_roles import with_role
+from engines.lycoming_io320_b1a import interfaces as I_B1A
 from powerplants.geometry import styled
 from powerplants.pa30_30_1231_left_lycoming_io320_b1a import (
     pa30_housing_datums as H,
@@ -112,6 +113,13 @@ def _side_baffle_and_seal(
     metal_top = [(x, H.cowl_upper_z(x, y_pos, inset=inset_metal)) for x in xs]
     metal_pts = [(x_aft, z_bot), (x_fwd, z_bot), *reversed(metal_top)]
     metal = _extrude_xz_polygon(y_pos, t, metal_pts)
+    # The rocker boxes and their covers stand through it: one rounded opening for each cylinder of the bank.
+    half_x, top_z = B["rocker_opening_half_x"].value, B["rocker_opening_top_z"].value
+    for station in I_B1A.CYLINDERS.values():
+        if station.bank_sign * y_pos > 0:
+            plane = bd.Plane((station.x, y_pos - 6.0, (top_z + z_bot - 40.0) / 2.0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
+            metal -= bd.extrude(plane * bd.RectangleRounded(2.0 * half_x, top_z - z_bot + 40.0, 26.0), amount=12.0)
+    (metal,) = metal.solids()
 
     y_seal = y_pos + (t + 0.3 if y_pos > 0 else -(st + 0.3))
     y_outer = y_seal + st if y_pos > 0 else y_seal
@@ -129,8 +137,6 @@ def _side_baffle_and_seal(
 @memo
 def _build_inter_cylinder_wraps() -> list[bd.Solid]:
     """Inter-cylinder barrel wraps (no part number held) & lower tie rods (`10487-06`)."""
-    from engines.lycoming_io320_b1a import interfaces as I_B1A
-
     t = B["sheet_t"].value
     x_rh_mid = 0.5 * (I_B1A.CYLINDERS[1].x + I_B1A.CYLINDERS[3].x)
     x_lh_mid = 0.5 * (I_B1A.CYLINDERS[2].x + I_B1A.CYLINDERS[4].x)

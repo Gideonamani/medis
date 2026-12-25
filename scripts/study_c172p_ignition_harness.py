@@ -55,6 +55,8 @@ def sample_surfaces(parts_cache: Path, out: Path, step: float = 1.8, skip: tuple
         tris = tris[np.all((c >= LO - 40) & (c <= HI + 40), axis=1)]
         p = _sample_triangles(tris.astype(np.float32), step)
         p = p[np.all((p >= LO - 20) & (p <= HI + 20), axis=1)]
+        # One sample in each 1 mm cell: the 2 mm grid comes out the same, in a fraction of the memory.
+        p = p[np.unique(np.floor(p - LO).astype(np.int32), axis=0, return_index=True)[1]]
         if len(p):
             pts.append(p.astype(np.float32))
             idx.append(np.full(len(p), len(labels), np.int32))
