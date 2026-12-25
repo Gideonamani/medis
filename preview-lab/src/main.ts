@@ -14,11 +14,12 @@ import {
   hasIpcForEngine,
   parseIpcQueryParams,
 } from './ipc/ipc-catalog.ts';
+import { renderHomeView } from './ui/home-view.ts';
 import { renderLibraryView } from './ui/library-view.ts';
 import { renderPipelineView } from './ui/pipeline-view.ts';
 import { ViewerShell } from './ui/viewer-shell.ts';
 import { IpcViewerShell } from './ui/ipc-viewer-shell.ts';
-import { createAppHeader, createTabBar, type AppSection } from './ui/app-shell.ts';
+import { createAppHeader, createTabBar, sectionHash, type AppSection } from './ui/app-shell.ts';
 import { renderModelDetailView } from './ui/model-detail-view.ts';
 import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
 import { renderAboutView } from './ui/about-view.ts';
@@ -27,7 +28,7 @@ import { renderArcadeView, renderTeardownList } from './ui/arcade-view.ts';
 import { ArcadePlay } from './ui/arcade-play.ts';
 import { QuizPlay } from './ui/quiz-play.ts';
 import { findBank } from './quiz/quiz-banks.ts';
-import { applyMotionPreference } from './ui/preferences.ts';
+import { applyMotionPreference, lastSection, setLastSection } from './ui/preferences.ts';
 import { watchInput } from './ui/input-kind.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
 import { currentModelId } from './retired-models.ts';
@@ -44,8 +45,10 @@ let activeViewer: ViewerShell | null = null;
 let activeIpcViewer: IpcViewerShell | null = null;
 let activeArcade: ArcadePlay | null = null;
 let activeQuiz: QuizPlay | null = null;
+let leaveHome: (() => void) | null = null;
 
 type ParsedRoute =
+  | { view: 'home' }
   | { view: 'library' }
   | { view: 'pipeline' }
   | { view: 'manuals'; engineId?: string }
@@ -56,11 +59,14 @@ type ParsedRoute =
   | { view: 'ipc'; engineId: string; figureId?: string; params: URLSearchParams };
 
 function parseHashRoute(): ParsedRoute {
-  const rawHash = window.location.hash.replace(/^#/, '') || '/library';
+  const rawHash = window.location.hash.replace(/^#/, '');
   const [pathPart, queryPart] = rawHash.split('?');
   const segments = pathPart.split('/').filter(Boolean);
   const params = new URLSearchParams(queryPart ?? '');
 
+  if (segments[0] === 'library') {
+    return { view: 'library' };
+  }
   if (segments[0] === 'pipeline') {
     return { view: 'pipeline' };
   }
@@ -105,7 +111,25 @@ function parseHashRoute(): ParsedRoute {
       params,
     };
   }
-  return { view: 'library' };
+  return { view: 'home' };
+}
+
+/** The tab a page belongs to. Pipeline and About open from the menu and belong to none. */
+function sectionOf(view: ParsedRoute['view']): AppSection {
+  switch (view) {
+    case 'home':
+    case 'manuals':
+    case 'arcade':
+      return view;
+    case 'ipc':
+      return 'manuals';
+    case 'library':
+    case 'model':
+    case 'viewer':
+      return 'explore';
+    default:
+      return null;
+  }
 }
 
 function navigateTo(hash: string): void {
@@ -124,6 +148,10 @@ function wideHeader(active: AppSection): HTMLElement {
 
 function renderRoute(): void {
   const route = parseHashRoute();
+  const section = sectionOf(route.view);
+  if (section) setLastSection(section);
+  leaveHome?.();
+  leaveHome = null;
   activeArcade?.dispose();
   activeArcade = null;
   activeQuiz?.dispose();
@@ -258,8 +286,6 @@ function renderRoute(): void {
     return;
   }
 
-  const section: AppSection =
-    route.view === 'manuals' || route.view === 'arcade' ? route.view : 'explore';
   appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
 
   if (route.view === 'manuals') {
@@ -271,11 +297,18 @@ function renderRoute(): void {
     return;
   }
 
-  renderLibraryView(mainHost, registry, pipeline.models.length);
+  if (route.view === 'home') {
+    leaveHome = renderHomeView(mainHost, registry);
+    return;
+  }
+
+  renderLibraryView(mainHost, registry);
 }
 
 applyTheme(currentTheme());
 applyMotionPreference();
 watchInput();
 window.addEventListener('hashchange', renderRoute);
+// Opened without naming a page: back to the tab last used. Links always open what they name.
+if (/^#?\/?$/.test(window.location.hash)) window.history.replaceState(null, '', sectionHash(lastSection()));
 renderRoute();

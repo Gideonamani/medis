@@ -31,6 +31,7 @@ import check_h2ad_cranktrain as train  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 from scripts.geometry_cache import enabled  # noqa: E402
+from scripts.proofs import measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
@@ -86,7 +87,7 @@ def check_fixed(fails: list[str]) -> dict:
     for (a, box_a), (b, box_b) in itertools.combinations(case(), 2):
         if train._near(box_a, box_b, 0.0):
             pairs += 1
-            volume = _overlap(a, b)
+            volume = measured("h2ad-overlap", _overlap, a, b)
             if volume > VOLUME_TOL:
                 fails.append(f"{a.label} / {b.label}: overlap {volume:.1f} mm3")
     return {"pairs_compared": pairs}
@@ -99,6 +100,20 @@ def _around(fixed, box) -> bd.Shape | None:
     return bd.Compound(list(common.solids())) if common is not None and common.solids() else None
 
 
+def overlap_near(small, big) -> float:
+    """The volume two parts share, measured on what a part with many faces has near the other."""
+    if len(big.faces()) > 200:
+        big = _around(big, small.bounding_box())
+    return 0.0 if big is None else _overlap(small, big)
+
+
+def _gap(part, fixed) -> list:
+    """How near a moving part comes to a fixed one (None: not within `NEAR`), and the volume they share if they touch."""
+    around = _around(fixed, part.bounding_box()) if fixed.label in CC.HALF_LABELS.values() else fixed
+    gap = None if around is None else part.distance_to(around)
+    return [gap, _overlap(part, around) if gap is not None and gap <= 1e-6 else 0.0]
+
+
 def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
     fails, nearest = [], {}
     for group, parts in train._groups(deg).items():
@@ -107,15 +122,13 @@ def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
             for fixed, fixed_box in case():
                 if not train._near(box, fixed_box, NEAR):
                     continue
-                around = _around(fixed, box) if fixed.label in CC.HALF_LABELS.values() else fixed
-                gap = math.inf if around is None else part.distance_to(around)
-                if gap > NEAR:
+                gap, volume = measured("h2ad-gap", _gap, part, fixed)
+                if gap is None or gap > NEAR:
                     continue
                 key = f"{group}-{'case' if fixed.label in CC.HALF_LABELS.values() else 'bearings, seal and studs'}"
                 nearest[key] = round(min(gap, nearest.get(key, math.inf)), 3)
                 if gap <= 1e-6 and fixed.label in CC.HALF_LABELS.values():
                     fails.append(f"{deg:g} deg: {part.label} touches {fixed.label}")
-                volume = _overlap(part, around) if gap <= 1e-6 else 0.0
                 if volume > VOLUME_TOL:
                     fails.append(f"{deg:g} deg: {part.label} / {fixed.label}: overlap {volume:.1f} mm3")
     return fails, dict(sorted(nearest.items()))

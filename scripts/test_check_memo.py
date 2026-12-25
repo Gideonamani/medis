@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import unittest
+from unittest import mock
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None and importlib.util.find_spec("cad") is not None
 
@@ -14,6 +15,9 @@ class RunMemoTest(unittest.TestCase):
         import build123d as bd
         from cad.build123d import memo
 
+        store = mock.patch.dict("os.environ", {"CAD_GEOMETRY_CACHE": "0"})  # what a run keeps by itself
+        store.start()
+        self.addCleanup(store.stop)
         self.bd = bd
         self.calls: list[tuple] = []
 
@@ -79,7 +83,6 @@ class RunMemoTest(unittest.TestCase):
 
     def test_outside_the_block_and_when_disabled_nothing_is_memoised(self) -> None:
         import os
-        from unittest import mock
 
         from scripts.check_memo import run_memo
 
