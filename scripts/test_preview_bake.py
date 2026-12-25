@@ -175,25 +175,30 @@ class ApplyBake(unittest.TestCase):
         self.assertIn("engines/lycoming_o320_e2d/", watched)
         self.assertIn("engines/lycoming_o320_d2j/", watched)
 
-    def test_engines_of_a_family_library_share_one_asset_and_name_their_recipe(self):
+    def test_engines_of_a_family_library_share_one_base_and_keep_their_own_files(self):
         library = "lycoming-o320-de-library"
         self.assertEqual(bake.library_of("lycoming-o320-e2d"), library)
         self.assertEqual(bake.FAMILY_LIBRARIES[library][0], "lycoming-o320-d2j", "the D2J keeps its own part names")
         self.assertIsNone(bake.library_of("lycoming-io320-b1a"))
         registry = copy.deepcopy(REGISTRY)
+        base_asset = {"file": "lib-base-0123456.glb.gz", "path": "x", "transferBytes": 7, "decodedBytes": 9,
+                      "sha256": "b" * 64, "decodedSha256": "c" * 64, "encoding": "gzip"}
         for model in bake.FAMILY_LIBRARIES[library]:
             r = result(model=model)
-            r["familyVariant"] = {"library": library, "key": model,
+            r["asset"] = {**r["asset"], "file": f"lib-{model[-3:]}-0123456.glb.gz", "sha256": model[-1] * 64}
+            r["familyVariant"] = {"library": library, "key": model, "base": base_asset,
                                   "manifest": {"file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64}}
             registry = upd.apply_bake(registry, r, BASE)
         members = [next(m for m in registry["models"] if m["id"] == i) for i in bake.FAMILY_LIBRARIES[library]]
-        d2j, e2d = members[0], next(m for m in members if m["id"] == "lycoming-o320-e2d")
-        for member in members[1:]:
-            self.assertEqual(member["asset"], d2j["asset"], member["id"])
+        e2d = next(m for m in members if m["id"] == "lycoming-o320-e2d")
+        self.assertEqual(len({m["asset"]["file"] for m in members}), len(members), "each engine has its own file")
         self.assertEqual(e2d["familyVariant"], {"key": "lycoming-o320-e2d", "manifest": {
             "file": "lib-0123456.manifest.json", "bytes": 5, "sha256": "e" * 64,
-            "releaseUrl": f"{BASE}/lib-0123456.manifest.json"}})
-        self.assertIn("part library", e2d["archives"][0]["note"])
+            "releaseUrl": f"{BASE}/lib-0123456.manifest.json"}, "base": {
+            "file": "lib-base-0123456.glb.gz", "transferBytes": 7, "decodedBytes": 9, "sha256": "b" * 64,
+            "decodedSha256": "c" * 64, "encoding": "gzip", "releaseUrl": f"{BASE}/lib-base-0123456.glb.gz"}})
+        self.assertTrue(all(m["familyVariant"]["base"] == e2d["familyVariant"]["base"] for m in members))
+        self.assertIn("lib-base-0123456.glb.gz", e2d["archives"][0]["note"])
         # A later bake of the engine's own GLB drops the recipe, here and when carried from an unmerged bake.
         again = upd.apply_bake(copy.deepcopy(registry), result(model="lycoming-o320-e2d", commit="f" * 40), BASE)
         self.assertNotIn("familyVariant", next(m for m in again["models"] if m["id"] == "lycoming-o320-e2d"))

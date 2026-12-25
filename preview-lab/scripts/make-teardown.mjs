@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import { blockedArea, findBlocks, MIN_AREA, movingParts, readModel, trianglesOf } from './teardown-blocks.mjs';
+import { mergeFamilyParts } from '../src/assets/family-variant.ts';
 
 const at = (path) => new URL(`../${path}`, import.meta.url);
 const json = (path) => JSON.parse(fs.readFileSync(at(path), 'utf8'));
@@ -48,7 +49,12 @@ export function workableOrder(pieces, drop = () => {}) {
 }
 
 export async function makeTeardown(entry, recipe = {}) {
-  const { scene, animations } = await readModel(at(`public/assets/models/${entry.asset.file}`));
+  const model = await readModel(at(`public/assets/models/${entry.asset.file}`));
+  // An engine of a split family library is drawn with the family base, as the Preview Lab does it.
+  const baseFile = entry.familyVariant?.base?.file;
+  const { scene, animations } = baseFile
+    ? await readModel(at(`public/assets/models/${baseFile}`)).then((base) => (mergeFamilyParts(base, model), base))
+    : model;
   const clip = animations.find(({ name }) => name === 'exploded' || name === `exploded@${entry.id}`);
   if (!clip) throw new Error(`${entry.id} has no exploded clip`);
   const labels = new Map(json(`public/assets/models/${entry.contract.file}`).parts.map(({ id, label }) => [id, label]));

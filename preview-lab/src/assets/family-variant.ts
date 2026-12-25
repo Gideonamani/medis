@@ -8,6 +8,10 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * have, gives back their own names to its parts stored under `<name>@<engine>` (a part that differs from another
  * engine's part of the same name), and plays its own clips, stored as `<clip>@<engine>`. The first engine of a library
  * keeps every name as it is, so its parts read the same as in its own GLB.
+ *
+ * A split library (`medis.family-library/v2`) is two files instead: a base with the parts every engine shares, and
+ * the engine's own file with its other parts, under their own names, and its clips. `mergeFamilyParts` puts them
+ * together.
  */
 
 /** How one engine is built from the library. */
@@ -99,4 +103,36 @@ export function applyFamilyVariant(gltf: Pick<GLTF, 'scene' | 'animations'>, var
       return new THREE.AnimationClip(wanted.get(clip.name) as string, clip.duration, tracks, clip.blendMode);
     });
   return doomed.length;
+}
+
+/**
+ * Puts an engine's own file of a split family library together with the library's base, in place of the base: the
+ * engine's parts join the base's scene, and its clips become the model's. A clip that moves a base part reaches it
+ * through an empty stand-in of the same name in the engine's file (`extras.familyBasePart`), which is dropped here, so
+ * its tracks find the base part by name. Returns how many parts the engine's file added.
+ */
+export function mergeFamilyParts(
+  base: Pick<GLTF, 'scene' | 'animations'>,
+  own: Pick<GLTF, 'scene' | 'animations'>,
+): number {
+  const present = new Set<string>();
+  base.scene.traverse((obj) => {
+    if (obj !== base.scene) present.add(obj.name);
+  });
+  const moving: THREE.Object3D[] = [];
+  const missing: string[] = [];
+  for (const obj of own.scene.children) {
+    if (obj.userData?.familyBasePart) {
+      if (!present.has(obj.name)) missing.push(obj.name);
+      continue;
+    }
+    if (present.has(obj.name)) throw new Error(`The engine's file and the family base both have a part "${obj.name}".`);
+    moving.push(obj);
+  }
+  if (missing.length) {
+    throw new Error(`The engine's clips move parts the family base does not have: ${missing.slice(0, 3).join(', ')}.`);
+  }
+  for (const obj of moving) base.scene.add(obj);
+  base.animations = own.animations;
+  return moving.length;
 }

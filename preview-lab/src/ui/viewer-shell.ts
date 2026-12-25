@@ -17,7 +17,7 @@ import type {
   VisualizationMode,
 } from '../types/scene-state.ts';
 import type { EngineeringHierarchy, PresetViewId } from '../types/viewer.ts';
-import { ModelAssetLoader, downloadBytes } from '../assets/model-loader.ts';
+import { ModelAssetLoader, downloadBytes, modelBytes } from '../assets/model-loader.ts';
 import { SceneManager } from '../scene/scene-manager.ts';
 import { attachCanvasGestures, DOUBLE_TAP_MS } from '../interaction/gesture-controller.ts';
 import {
@@ -481,7 +481,7 @@ export class ViewerShell {
               <div class="loading-overlay" data-loading-overlay="1">
                 <div class="loading-card">
                   <div class="loading-title">${escapeHtml(this.entry.name)}</div>
-                  <div class="loading-note">${formatMb(this.entry.asset.transferBytes)} download</div>
+                  <div class="loading-note">${formatMb(modelBytes(this.entry))} download</div>
                   <div class="loading-bar-bg">
                     <div class="loading-bar-fill" data-loading-fill="1" style="width:6%;"></div>
                   </div>

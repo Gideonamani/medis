@@ -104,6 +104,36 @@ class FamilyLibraryTest(unittest.TestCase):
     def test_the_manifest_is_plain_json(self):
         json.dumps(self.manifest)
 
+    def test_the_split_gives_a_base_of_shared_parts_and_one_file_per_engine(self):
+        variants = [("lycoming-o320-d2j", self.tmp / "d2j.glb"), ("lycoming-o320-e2d", self.tmp / "e2d.glb")]
+        base, own, split = fl.split_library((self.tmp / "lib.glb").read_bytes(), self.manifest)
+        fl.check_split(base, own, variants)
+        bdoc, _ = fl._parse(base)
+        self.assertEqual([n["name"] for n in bdoc["nodes"]], ["crankshaft"])
+        self.assertNotIn("animations", bdoc)
+        e2d, _ = fl._parse(own["lycoming-o320-e2d"])
+        # its own parts under its own names, and an empty stand-in for the base part its clip turns
+        self.assertEqual([(n["name"], "mesh" in n) for n in e2d["nodes"]],
+                         [("piston 1", True), ("fuel_pump", True), ("crankshaft", False)])
+        self.assertTrue(e2d["nodes"][2]["extras"]["familyBasePart"])
+        self.assertEqual([a["name"] for a in e2d["animations"]], ["operating-cycle"])
+        targets = [e2d["nodes"][c["target"]["node"]]["name"] for c in e2d["animations"][0]["channels"]]
+        self.assertEqual(sorted(targets), ["crankshaft", "fuel_pump", "piston 1"])
+        self.assertEqual(split["variants"]["lycoming-o320-e2d"], {"parts": 2, "baseParts": 1,
+                                                                   "clips": ["operating-cycle"]})
+        json.dumps(split)
+
+    def test_a_split_that_loses_a_part_is_refused(self):
+        variants = [("lycoming-o320-d2j", self.tmp / "d2j.glb"), ("lycoming-o320-e2d", self.tmp / "e2d.glb")]
+        base, own, _ = fl.split_library((self.tmp / "lib.glb").read_bytes(), self.manifest)
+        doc, binary = fl._parse(own["lycoming-o320-e2d"])
+        doc["nodes"] = [n for n in doc["nodes"] if n["name"] != "fuel_pump"]
+        for a in doc["animations"]:
+            a["channels"] = [c for c in a["channels"] if c["target"]["node"] < len(doc["nodes"])]
+        own["lycoming-o320-e2d"] = fl.pack_glb(doc, bytearray(binary))
+        with self.assertRaisesRegex(ValueError, "lycoming-o320-e2d"):
+            fl.check_split(base, own, variants)
+
 
 if __name__ == "__main__":
     unittest.main()

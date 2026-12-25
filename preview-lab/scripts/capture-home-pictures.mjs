@@ -16,10 +16,10 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import zlib from 'node:zlib';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
+import { readModelJson } from './glb-read.mjs';
 import { isCurrent, madeFrom, RECIPES, shotFault } from './home-picture-recipes.mjs';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,12 +36,11 @@ const registry = JSON.parse(fs.readFileSync(PICTURES, 'utf8'));
 const commit = option('commit') ?? process.env.SHA ?? null;
 
 const names = new Map();
-/** The part names in a model's GLB. */
+const MODELS_DIR = pathToFileURL(path.join(LAB, 'public', 'assets', 'models') + path.sep);
+/** The part names in a model, from its own file and, for an engine of a split family library, its family base. */
 function partNames(model) {
   if (!names.has(model.id)) {
-    const file = fs.readFileSync(path.join(LAB, 'public', 'assets', 'models', model.asset.file));
-    const glb = model.asset.file.endsWith('.gz') ? zlib.gunzipSync(file) : file;
-    const { nodes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+    const { nodes } = readModelJson(MODELS_DIR, model);
     names.set(model.id, nodes.map((n) => n.name).filter(Boolean));
   }
   return names.get(model.id);

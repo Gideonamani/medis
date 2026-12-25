@@ -35,6 +35,15 @@ test('a picture is retaken when its model or its recipe changes, and only then',
   assert.notEqual(madeFrom(RECIPES.open, models).recipe, madeFrom({ ...RECIPES.open, shots: [{ ...shot, hide: /^Prop__/ }] }, models).recipe);
 });
 
+test('a picture of an engine drawn from a family base is retaken when the base changes', () => {
+  const engine = models.find((m) => m.id === 'lycoming-o320-d2j');
+  const base = { file: 'family-base.glb', sha256: 'a'.repeat(64) };
+  const split = (sha) => models.map((m) => (m === engine ? { ...m, familyVariant: { ...m.familyVariant, base: { ...base, sha256: sha } } } : m));
+  const made = madeFrom(RECIPES.quiz, split('a'.repeat(64)));
+  assert.ok(isCurrent({ madeFrom: made }, madeFrom(RECIPES.quiz, split('a'.repeat(64)))));
+  assert.ok(!isCurrent({ madeFrom: made }, madeFrom(RECIPES.quiz, split('b'.repeat(64)))));
+});
+
 test('blank and cut-off shots are refused', () => {
   assert.match(shotFault({ edge: 0, cover: 0 }), /blank/);
   assert.match(shotFault({ edge: 255, cover: 0.5 }), /runs out of the frame/);

@@ -109,6 +109,27 @@ export function validateRegistries(labRoot = LAB_ROOT) {
         }
         stage(pfx, man.file, man.bytes, man.sha256);
       }
+      const base = m.familyVariant?.base;
+      if (base !== undefined) {
+        // A split family library: the engine's own file is drawn with the family base.
+        if (!base?.file || !SHA256_RE.test(base.sha256 ?? '') || !(base.transferBytes > 0) || !(base.decodedBytes > 0)
+            || !SHA256_RE.test(base.decodedSha256 ?? '') || !['gzip', 'identity'].includes(base.encoding)) {
+          errors.push(`${pfx}: familyVariant.base needs file, transferBytes, decodedBytes, sha256, decodedSha256 and encoding`);
+        } else {
+          if (!base.releaseUrl && !base.driveId && !base.externalUrl) {
+            errors.push(`${pfx}: familyVariant.base must define a source (driveId, releaseUrl, or externalUrl)`);
+          }
+          if (base.file === m.asset?.file) errors.push(`${pfx}: familyVariant.base is the model's own file`);
+          // A student downloads the base and the engine's file together: the budget is for the two.
+          if (base.transferBytes + (m.asset?.transferBytes ?? 0) > MAX_TRANSFER_BYTES_PER_MODEL) {
+            errors.push(`${pfx}: the family base and the model's own file together exceed the 16 MiB MEDIS web budget`);
+          }
+          if (base.decodedBytes + (m.asset?.decodedBytes ?? 0) > MAX_DECODED_BYTES_PER_MODEL) {
+            errors.push(`${pfx}: the family base and the model's own file together exceed the 40 MiB MEDIS web budget`);
+          }
+          stage(pfx, base.file, base.transferBytes, base.sha256);
+        }
+      }
     }
 
     if (m.contract) {

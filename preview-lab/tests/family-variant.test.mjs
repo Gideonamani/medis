@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { applyFamilyVariant, variantOf } from '../src/assets/family-variant.ts';
+import { applyFamilyVariant, mergeFamilyParts, variantOf } from '../src/assets/family-variant.ts';
 
 /** A library as GLTFLoader leaves it: flat named parts and per-engine clips that target them by name. */
 function library() {
@@ -81,4 +81,46 @@ test('a recipe with a missing or null name map, a bad hide list or no part count
   assert.throws(() => variantOf(manifest, 'toString'), /no engine "toString"/, 'inherited keys are not engines');
   // A valid recipe still loads.
   assert.deepEqual(variantOf(manifest, 'lycoming-o320-e2d'), recipe);
+});
+
+/** A split library as GLTFLoader leaves its two files: the base's shared parts, and an engine's own parts and clips,
+ * with an empty stand-in for the base part its clip turns. */
+function split() {
+  const part = (name, standIn = false) => {
+    const obj = new THREE.Object3D();
+    obj.name = THREE.PropertyBinding.sanitizeNodeName(name);
+    if (standIn) obj.userData = { familyBasePart: true };
+    return obj;
+  };
+  const base = { scene: new THREE.Group(), animations: [] };
+  base.scene.add(part('crankshaft'), part('cam'));
+  const own = { scene: new THREE.Group(), animations: [] };
+  own.scene.add(part('piston 1'), part('fuel pump'), part('crankshaft', true));
+  const spin = (target) => new THREE.QuaternionKeyframeTrack(`${target}.quaternion`, [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]);
+  own.animations = [new THREE.AnimationClip('operating-cycle', 8, [spin('crankshaft'), spin('piston_1')])];
+  return { base, own };
+}
+
+test('an engine of a split library is its base parts and its own, with its own clips moving both', () => {
+  const { base, own } = split();
+  assert.equal(mergeFamilyParts(base, own), 2);
+  assert.deepEqual(names(base.scene), ['cam', 'crankshaft', 'fuel_pump', 'piston_1']);
+  assert.deepEqual(base.animations.map((clip) => clip.name), ['operating-cycle']);
+  // The clip's tracks find the base part by name, through the stand-in's name.
+  const mixer = new THREE.AnimationMixer(base.scene);
+  const action = mixer.clipAction(base.animations[0]);
+  action.play();
+  mixer.update(0.5);
+  assert.equal(action.isRunning(), true);
+  const bindings = mixer._bindings.map((b) => b.binding.node?.name).sort();
+  assert.deepEqual(bindings, ['crankshaft', 'piston_1']);
+});
+
+test('a split library whose clip moves a part the base lacks, or that repeats a base part, is refused', () => {
+  const lacking = split();
+  lacking.own.scene.add(Object.assign(new THREE.Object3D(), { name: 'gear', userData: { familyBasePart: true } }));
+  assert.throws(() => mergeFamilyParts(lacking.base, lacking.own), /gear/);
+  const twice = split();
+  twice.own.scene.add(Object.assign(new THREE.Object3D(), { name: 'cam' }));
+  assert.throws(() => mergeFamilyParts(twice.base, twice.own), /cam/);
 });

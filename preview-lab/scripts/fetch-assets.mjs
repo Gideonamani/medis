@@ -165,6 +165,19 @@ async function main() {
         externalUrl: model.contract.externalUrl,
       });
     }
+    const base = model.familyVariant?.base;
+    if (base) {
+      queue.push({
+        kind: 'model',
+        targetDir: MODELS_DIR,
+        file: base.file,
+        expectedBytes: base.transferBytes,
+        expectedSha256: base.sha256,
+        releaseUrl: base.releaseUrl,
+        driveId: base.driveId,
+        externalUrl: base.externalUrl,
+      });
+    }
     if (model.familyVariant) {
       const manifest = model.familyVariant.manifest;
       queue.push({

@@ -63,7 +63,7 @@ export const RECIPES = {
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
-/** What a picture was made from: its recipe and the exact files of its models. It is retaken when this changes. */
+/** What a picture was made from: its recipe and the exact files of its models (with a family engine's base). It is retaken when this changes. */
 export function madeFrom(recipe, models) {
   const text = JSON.stringify(recipe, (_, v) => (v instanceof RegExp ? String(v) : v));
   const ids = [...new Set(recipe.shots.map((shot) => shot.model))].sort();
@@ -72,7 +72,9 @@ export function madeFrom(recipe, models) {
     models: Object.fromEntries(ids.map((id) => {
       const model = models.find((m) => m.id === id);
       if (!model) throw new Error(`${id} is not in the registry`);
-      return [id, model.asset.sha256];
+      // An engine of a split family library is drawn from its own file and the family base: a change to either retakes it.
+      const base = model.familyVariant?.base?.sha256;
+      return [id, base ? `${model.asset.sha256}+${base}` : model.asset.sha256];
     })),
   };
 }
