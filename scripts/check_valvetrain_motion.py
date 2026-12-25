@@ -36,6 +36,7 @@ import build123d as bd  # noqa: E402
 from OCP.gp import gp_Quaternion, gp_Trsf, gp_Vec  # noqa: E402
 
 import valvetrain_motion as VM  # noqa: E402
+from core.leaves import moved_leaf  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS  # noqa: E402
@@ -89,7 +90,7 @@ def check_lobes(angles, fails, report):
         body = next(p for p in leaves(kid) if p.label and p.label.startswith("tappet_body"))
         cyl = int(kid.label.split("_cyl")[1][0])
         guide = 0 if kid.label.endswith("_fwd") else 1
-        tappets[(cyl, guide)] = body
+        tappets[(cyl, guide)] = moved_leaf(body, bd.Location())
     rows = []
     for (cyl, gi), body in sorted(tappets.items()):
         side = next(s for s in VM.SIDES if VM.guide_index(cyl, s) == gi)
@@ -120,12 +121,12 @@ def check_chain(angles, fails, report, sides=VM.SIDES):
     template = CA.build_cylinder_assembly(None, cover=True, piston=False, crank_deg=REST, hardware=True,
                                           rocker_layout=VM.LAYOUT)
     pose = CA.cylinder_mount_pose(station)
-    parts = {p.label: p.moved(pose) for p in leaves(template)}
+    parts = {p.label: moved_leaf(p, pose) for p in leaves(template)}
     sockets = {}
     for kid in CS.build_tappets(REST).children:
         if f"_cyl{cyl}_" in kid.label:
-            sockets[0 if kid.label.endswith("_fwd") else 1] = next(
-                p for p in leaves(kid) if p.label and p.label.startswith("pushrod_socket"))
+            sockets[0 if kid.label.endswith("_fwd") else 1] = moved_leaf(next(
+                p for p in leaves(kid) if p.label and p.label.startswith("pushrod_socket")), bd.Location())
     rows = []
     for side in sides:
         index = VM.SIDES.index(side) + 1
@@ -187,7 +188,7 @@ def check_piston(fails, report):
     template = CA.build_cylinder_assembly(None, cover=False, piston=False, crank_deg=REST, hardware=True,
                                           rocker_layout=VM.LAYOUT)
     pose = CA.cylinder_mount_pose(station)
-    heads = {side: next(p for p in leaves(template) if p.label.startswith(f"{side}_valve_")).moved(pose)
+    heads = {side: moved_leaf(next(p for p in leaves(template) if p.label.startswith(f"{side}_valve_")), pose)
              for side in VM.SIDES}
     tdc = FIRING_CRANK_DEG[cyl] + 360.0  # overlap TDC: exhaust closing, intake opening
     worst = (math.inf, None, None)
