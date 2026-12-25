@@ -57,6 +57,12 @@ The O-320-D2J engine and the C172P installation are rebaked automatically
 4. `scripts/update_preview_registry.py` points the registry at them on the `preview-bake/latest` branch, the new files
    are fetched and hash-checked as the deploy will, the IPC figures and Arcade questions are checked against them, and
    one pull request is opened or updated. Merging it deploys the new models.
+5. `preview-lab/scripts/capture-home-pictures.mjs` retakes each picture on Home whose models or recipe
+   (`scripts/home-picture-recipes.mjs`) changed, by opening the new models in the viewer. The pictures join the release
+   and the pull request (issue #490). One that is blank, runs out of the frame, or names a part or clip that is gone is
+   refused: the last good picture stays, the pull request says why, and the next bake tries again. Nobody looks at a new
+   picture before it is published, so look at Home after a bake that changes the C172P or the D2J. To retake pictures
+   after changing only a recipe, bake any one model by hand.
 
 Run it by hand from the Actions tab (**Bake Preview Lab models**: `behind`, `all` or one model). The other models are
 still registered by hand as below. The baked files are not copied to Google Drive yet: archive them there to keep a
@@ -100,7 +106,7 @@ The **Feature** selection level labels the features of one part (a crankshaft's 
 ## GitHub Pages Deployment, Zero-Media Git Policy & Asset Caps
 
 - **Zero binaries or media in Git:** `.gitignore` ignores `*.glb`, `*.glb.gz`, `*.glb.xz`, `preview-lab/public/assets/models/`, and `preview-lab/public/thumbnails/`. CI ([`.github/workflows/preview-lab.yml`](../.github/workflows/preview-lab.yml)) enforces this with an automated tracked-file check — Git holds strictly code, JSON manifests, and Markdown docs.
-- **Google Drive is the permanent archive of record:** Every current and historical `.glb.gz`, native CAD/STEP archive, thumbnail, and PR checkpoint image lives on Google Drive. During GitHub Pages builds, `scripts/fetch-assets.mjs` downloads **only the latest active model pack + thumbnails** (and the Home page's pictures, listed in `registry/home-pictures.json`) from Google Drive into the ephemeral Pages artifact (`actions/upload-pages-artifact` + `actions/deploy-pages`), verifying exact byte sizes and SHA-256 hashes.
+- **Google Drive is the permanent archive of record:** Every current and historical `.glb.gz`, native CAD/STEP archive, thumbnail, and PR checkpoint image lives on Google Drive. During GitHub Pages builds, `scripts/fetch-assets.mjs` downloads **only the latest active model pack + thumbnails** (and the Home page's pictures, listed in `registry/home-pictures.json`) from the `preview-latest` release or Google Drive into the ephemeral Pages artifact (`actions/upload-pages-artifact` + `actions/deploy-pages`), verifying exact byte sizes and SHA-256 hashes.
 - **Hard size caps:** `validate-registry.mjs` and CI enforce **`<= 16 MiB` per model** (`.glb.gz`), **`<= 40 MiB` decoded**, and **`<= 100 MiB` total active pack** (`<= 120 MB` built `dist/`). Today's 5-model pack + 5 thumbnails is **28.4 MB** total.
 - **No accumulating GitHub Releases:** [`.github/workflows/stage-preview-assets.yml`](../.github/workflows/stage-preview-assets.yml) (`workflow_dispatch`, optional) maintains **one single rolling tag (`preview-latest`)** that prunes retired assets and overwrites in place, so old GLBs never accumulate on GitHub.
 - **PR checkpoint images on Google Drive (for `#12`):** Upload before/after/diff PNG sheets to Google Drive, commit only a small JSON checkpoint record (Drive IDs + SHA-256), and embed public Drive thumbnails in PR Markdown (`https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w1600`) with zero media stored in Git.
