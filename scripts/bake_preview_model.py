@@ -524,6 +524,17 @@ def file_of(path: Path) -> dict:
     return {"file": path.name, "path": str(path), "bytes": path.stat().st_size, "sha256": sha256(path)}
 
 
+def anchored_parts(models: list[str]) -> set[str]:
+    """Parts of these models whose feature anchors are written in the part's own mesh coordinates
+    (preview-lab/registry/features): a family library never moves such a part into another part's mesh frame."""
+    parts = set()
+    for path in sorted((ROOT / "preview-lab" / "registry" / "features").glob("*.json")):
+        for target in json.loads(path.read_text(encoding="utf-8")).get("appliesTo", []):
+            if target.get("model") in models:
+                parts.add(target["partId"])
+    return parts
+
+
 def bake_library(library: str, results: list[dict], out_root: Path, commit: str) -> None:
     """Merge the members' animated GLBs into the family part library and point each result at it (#330).
 
@@ -540,6 +551,18 @@ def bake_library(library: str, results: list[dict], out_root: Path, commit: str)
     members = [(r["model"], Path(r["unopt"])) for r in results]
     glb_bytes, manifest = family_library.build_library(members)
     family_library.check_library(glb_bytes, manifest, members)
+    # Store each repeated part's mesh once and place the copies with their node transforms, then prove every part
+    # still puts every corner where it was, at rest and through every clip (scripts/glb_instancing.py, #330 step 1).
+    import glb_instancing
+    merged = glb_bytes
+    glb_bytes, instancing = glb_instancing.instance_repeats(merged, keep=anchored_parts([m for m, _ in members]))
+    proof = glb_instancing.check_instancing(merged, glb_bytes)
+    family_library.check_library(glb_bytes, manifest, members)
+    manifest["instancing"] = {**{k: v for k, v in instancing.items() if k != "kept_own_mesh"},
+                              "kept_own_mesh": instancing["kept_own_mesh"], "checked": proof}
+    print(f"{library}: {instancing['copies']} of {instancing['parts']} parts draw another part's mesh "
+          f"({instancing['bytes_before'] / 1e6:.1f} -> {instancing['bytes_after'] / 1e6:.1f} MB before optimising)",
+          flush=True)
     unopt = out / f"{name}.unopt.glb"
     unopt.write_bytes(glb_bytes)
     report = optimize(unopt, out, name, load_budget())
