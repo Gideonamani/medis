@@ -32,6 +32,10 @@ sees every check once. A push to ``main`` is scoped the same way against the com
 but only when CI's ``verify`` passed on that commit (issue #328); otherwise it runs everything. Manual runs and the
 weekly schedule always run everything.
 
+A pull request and a push to `main` also skip a check that already passed on the same inputs (``--passed``): `inputs_key`
+hashes every file the rules above say the check can read, and `verify` keeps the keys of the checks that passed. So a
+second push runs only what it changed, and what failed. The weekly run and manual runs skip nothing.
+
     python scripts/ci_checks.py --changed changed.txt --plan          # {"cad": ..., "shards": [...], "unaffected": [...]}
     python scripts/ci_checks.py --changed changed.txt --shard general # run the affected checks of one shard
 """
@@ -41,6 +45,7 @@ from __future__ import annotations
 import argparse
 import ast
 import functools
+import hashlib
 import importlib.metadata as metadata
 import json
 import os
@@ -324,10 +329,80 @@ def engines_followed(check: Check) -> list[str]:
             if all(file in closure for module in v.loaded_modules for file in _module_files(module))]
 
 
+def _anchor(f: str) -> Path | None:
+    """The folder whose modules may read the data file `f`: its project folder (engines/<engine>, powerplants/
+    <installation>, ...) or its top-level package. None when no module sits there: any check might read it."""
+    parts = Path(f).parts
+    nested = parts[0] in ("engines", "powerplants", "families", "components", "accessories") and len(parts) > 2
+    anchor = ROOT.joinpath(*parts[:2]) if nested else ROOT / parts[0]
+    return anchor if len(parts) > 1 and anchor.is_dir() and any(anchor.rglob("*.py")) else None
+
+
+def _is_global(f: str) -> bool:
+    return any(f == g or f.startswith(g) for g in GLOBAL_TRIGGERS)
+
+
+@functools.lru_cache(maxsize=None)
+def _data_files() -> dict[Path | None, tuple[str, ...]]:
+    """The tracked files a check may read beside its modules, by `_anchor`; None: files every check depends on."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    out: dict[Path | None, list[str]] = {None: []}
+    anchors: dict[Path, Path | None] = {}
+    for f in filter(None, listed.split("\0")):
+        if NO_CAD.search(f) or (f.endswith(".py") and not _is_global(f)):
+            continue
+        folder = Path(f).parent
+        if folder not in anchors:
+            anchors[folder] = _anchor(f)
+        out.setdefault(None if _is_global(f) else anchors[folder], []).append(f)
+    return {anchor: tuple(files) for anchor, files in out.items()}
+
+
+@functools.lru_cache(maxsize=None)
+def _content(f: str) -> str:
+    path = ROOT / f
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "missing"
+
+
+def inputs_key(check: Check) -> str:
+    """The hash of every file `affected_checks` says the check can read, by path and content, and of its command."""
+    closure = check_closure(check)
+    folders = {parent for p in closure for parent in p.parents}
+    files = {p.relative_to(ROOT).as_posix() for p in closure}
+    files.update(f for anchor, held in _data_files().items() if anchor is None or anchor in folders for f in held)
+    text = json.dumps([check.argv, check.expect, [[f, _content(f)] for f in sorted(files)]])
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def already_passed(path: Path | None) -> set[str]:
+    """Names of the CAD checks that passed before on the files as they are now. An unreadable record counts as none."""
+    try:
+        record = json.loads(path.read_text(encoding="utf-8")) if path else {}
+    except (OSError, ValueError):
+        return set()
+    return {c.name for c in CHECKS if c.kind != "fast" and record.get(c.name) and inputs_key(c) in record[c.name]}
+
+
+KEYS_KEPT = 30  # inputs remembered for each check, newest last
+
+
+def remember_passed(results: list[dict], path: Path) -> None:
+    """Add the inputs of the checks that passed to the record at `path`."""
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        record = {}
+    for r in results:
+        if r["outcome"] == "pass" and r.get("inputs"):
+            record[r["name"]] = [*(k for k in record.get(r["name"], []) if k != r["inputs"]), r["inputs"]][-KEYS_KEPT:]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({c.name: record[c.name] for c in CHECKS if c.name in record}, indent=1) + "\n", encoding="utf-8")
+
+
 def affected_checks(changed: list[str]) -> set[str] | None:
     """Names of the checks a change can reach, or None when every check must run."""
     relevant = [f.strip() for f in changed if f.strip() and not NO_CAD.search(f.strip())]
-    if any(f == g or f.startswith(g) for f in relevant for g in GLOBAL_TRIGGERS):
+    if any(map(_is_global, relevant)):
         return None
     closures = {c.name: check_closure(c) for c in CHECKS}
     hit = {c.name for c in CHECKS if c.kind == "fast"} if relevant else set()
@@ -338,13 +413,9 @@ def affected_checks(changed: list[str]) -> set[str] | None:
                 return None  # deleted or renamed: an unchanged importer may now be broken
             hit.update(name for name, files in closures.items() if path in files)
         else:
-            # A data file belongs to its project folder (engines/<engine>, powerplants/<installation>, ...) or its
-            # top-level package: any module there may read it, wherever in the folder it sits.
-            parts = Path(f).parts
-            nested = parts[0] in ("engines", "powerplants", "families", "components", "accessories") and len(parts) > 2
-            anchor = ROOT.joinpath(*parts[:2]) if nested else ROOT / parts[0]
-            if len(parts) < 2 or not anchor.is_dir() or not any(anchor.rglob("*.py")):
-                return None  # a data file no module sits beside: any check might read it
+            anchor = _anchor(f)
+            if anchor is None:
+                return None
             hit.update(name for name, files in closures.items() if any(anchor in p.parents for p in files))
     return hit
 
@@ -384,6 +455,7 @@ def ensure_cad_server() -> None:
 
 def run_check(check: Check, out: Path) -> dict:
     argv = [part.format(out=out) for part in check.argv]
+    inputs = inputs_key(check) if check.kind != "fast" else None  # before the check runs: what it was given
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH", "")]))}
     if check.kind != "fast":  # the fast checks always run, so nothing they load can be missed
         from families.lycoming_parallel_valve.variants import CHECK_ENGINES
@@ -409,6 +481,7 @@ def run_check(check: Check, out: Path) -> dict:
         "outcome": outcome,
         "exit_code": code,
         "seconds": seconds,
+        "inputs": inputs,
         "reason": check.reason,
         "detail": "\n".join(lines[-8:] if outcome == "pass" else lines[-40:]),  # an exploded view names every clash
     }
@@ -428,12 +501,13 @@ def select(args: argparse.Namespace) -> list[Check]:
     return chosen
 
 
-def unaffected_result(check: Check) -> dict:
+def unaffected_result(check: Check, passed: set[str] = frozenset()) -> dict:
+    why = "passed before on the same inputs (--passed)" if check.name in passed else "not reachable from the changed files (--changed)"
     return {"name": check.name, "kind": check.kind, "expect": check.expect, "outcome": "unaffected", "exit_code": None,
-            "seconds": 0.0, "reason": check.reason, "detail": "not reachable from the changed files (--changed)"}
+            "seconds": 0.0, "reason": check.reason, "detail": why}
 
 
-def merge(paths: list[Path], out: Path, require_all: bool) -> int:
+def merge(paths: list[Path], out: Path, require_all: bool, record: Path | None = None) -> int:
     """Combine shard results into one ci-results.json, in CHECKS order. Every check must appear exactly once."""
     documents = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
     seen: dict[str, list[dict]] = {}
@@ -453,6 +527,8 @@ def merge(paths: list[Path], out: Path, require_all: bool) -> int:
         problems.append(f"the shards ran on different toolchains: {sorted(toolchains)}")
     platforms = sorted({d["toolchain"].get("platform") for d in ran if d["toolchain"].get("platform")})
     results = [seen[c.name][0] for c in CHECKS if c.name in seen]
+    if record:
+        remember_passed(results, record)
     bad = [r for r in results if r["outcome"] in ("FAIL", "XPASS") or (require_all and r["outcome"] == "SKIPPED")]
     passed = not bad and not problems and all(d["passed"] for d in documents)
     out.mkdir(parents=True, exist_ok=True)
@@ -471,18 +547,19 @@ def merge(paths: list[Path], out: Path, require_all: bool) -> int:
     return 0 if passed else 1
 
 
-def plan(affected: set[str] | None, out: Path) -> int:
+def plan(affected: set[str] | None, passed: set[str], out: Path) -> int:
     """The CAD matrix for a change: the shards with an affected CAD check. The unaffected checks of the other shards
     are written to <out>/ci-results.json (scope_only) so the merge still sees every check exactly once."""
     cad_checks = [c for c in CHECKS if c.kind != "fast"]
-    if affected is None:
+    if affected is None and not passed:
         shards, skipped = list(SHARDS), []
     else:
-        shards = [s for s in SHARDS if any(c.shard == s and c.name in affected for c in cad_checks)]
+        shards = [s for s in SHARDS if any(c.shard == s and c.name not in passed and (affected is None or c.name in affected)
+                                           for c in cad_checks)]
         skipped = [c for c in CHECKS if c.shard not in shards]
     out.mkdir(parents=True, exist_ok=True)
     document = {"schema": SCHEMA, "toolchain": toolchain(), "passed": True, "scope_only": True,
-                "checks": [unaffected_result(c) for c in skipped]}
+                "checks": [unaffected_result(c, passed) for c in skipped]}
     (out / "ci-results.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"cad": bool(shards), "shards": shards, "unaffected": [c.name for c in skipped]}))
     return 0
@@ -499,6 +576,8 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "ci", help="directory for outputs and ci-results.json")
     parser.add_argument("--require-all", action="store_true", help="a check that cannot run (missing toolchain) fails instead of being skipped")
     parser.add_argument("--changed", type=Path, metavar="FILE", help="file listing the changed paths: run only the checks they can reach")
+    parser.add_argument("--passed", type=Path, metavar="FILE", help="record of the inputs each check passed on: skip a check "
+                        "whose inputs are in it, or with --merge add the checks that passed")
     parser.add_argument("--plan", action="store_true", help="with --changed: print the CAD plan as JSON and write the unaffected shards' results")
     args = parser.parse_args()
 
@@ -510,20 +589,19 @@ def main() -> int:
         print(json.dumps(list(SHARDS)))
         return 0
     if args.merge:
-        return merge(args.merge, args.out.resolve(), args.require_all)
+        return merge(args.merge, args.out.resolve(), args.require_all, args.passed)
     if args.plan:
-        return plan(read_changed(args.changed), args.out.resolve())
+        return plan(read_changed(args.changed), already_passed(args.passed), args.out.resolve())
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     checks = select(args)
-    affected = read_changed(args.changed)
-    results: list[dict] = []
-    if affected is not None:
-        for check in [c for c in checks if c.name not in affected]:
-            results.append(unaffected_result(check))
-            print(f"  unaffected  {check.name}", flush=True)
-        checks = [c for c in checks if c.name in affected]
+    affected, passed = read_changed(args.changed), already_passed(args.passed)
+    skipped = [c for c in checks if c.name in passed or (affected is not None and c.name not in affected)]
+    results: list[dict] = [unaffected_result(c, passed) for c in skipped]
+    for r in results:
+        print(f"  unaffected  {r['name']}: {r['detail']}", flush=True)
+    checks = [c for c in checks if c not in skipped]
     server_started = False
     for check in checks:
         missing = None

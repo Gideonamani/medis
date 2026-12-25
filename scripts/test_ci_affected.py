@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ast
+import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -149,6 +151,61 @@ class AffectedChecks(unittest.TestCase):
                   for p in (ROOT / package).rglob("*.py")} - {p.relative_to(ROOT).as_posix() for p in reached}
         self.assertEqual(missed - UNCHECKED, set(), "no CAD check builds these: add one, not an entry in UNCHECKED")
         self.assertEqual(UNCHECKED - missed, set(), "a CAD check reaches these now: delete them from UNCHECKED")
+
+
+class PassedBefore(unittest.TestCase):
+    """A check is skipped only when nothing it can read differs from a run in which it passed."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.record = Path(folder.name) / "ci-passed.json"
+        C._content.cache_clear()
+        self.addCleanup(C._content.cache_clear)
+
+    def _record(self, outcome: str = "pass") -> None:
+        C.remember_passed([{"name": c.name, "outcome": outcome, "inputs": C.inputs_key(c)} for c in C.CHECKS if c.kind != "fast"],
+                          self.record)
+
+    def _skipped_after(self, *changed: str) -> set[str]:
+        """The checks skipped when these files have other contents than on the recorded run."""
+        real = C._content.__wrapped__
+        with mock.patch.object(C, "_content", lambda f: "changed" if f in changed else real(f)):
+            return C.already_passed(self.record)
+
+    def test_the_same_files_skip_every_cad_check(self) -> None:
+        self._record()
+        self.assertEqual(C.already_passed(self.record), CAD)
+
+    def test_a_check_that_did_not_pass_runs_again(self) -> None:
+        for outcome in ("FAIL", "XPASS", "SKIPPED", "known-fail", "unaffected"):
+            self._record(outcome)
+            self.assertEqual(C.already_passed(self.record), set(), outcome)
+
+    def test_a_changed_file_runs_every_check_the_path_rules_select(self) -> None:
+        self._record()
+        files = ["engines/lycoming_o320_h2ad/spec.py", "core/castings.py", "families/lycoming_parallel_valve/variants.py",
+                 "engines/lycoming_o320_e2d/preview.json", "powerplants/geometry.py", "scripts/check_d2j_castings.py"]
+        for f in filter(lambda f: (ROOT / f).is_file(), files):
+            with self.subTest(f):
+                self.assertEqual(self._skipped_after(f), CAD - C.affected_checks([f]))
+
+    def test_the_toolchain_and_the_workflow_run_everything(self) -> None:
+        self._record()
+        for f in ("requirements.lock", ".github/workflows/ci.yml", "scripts/ci_checks.py", "tools/web-export/package-lock.json"):
+            self.assertEqual(self._skipped_after(f), set(), f)
+
+    def test_a_missing_or_broken_record_skips_nothing(self) -> None:
+        self.assertEqual(C.already_passed(self.record), set())
+        self.record.write_text("{")
+        self.assertEqual(C.already_passed(self.record), set())
+
+    def test_a_revert_is_known_and_old_inputs_are_dropped(self) -> None:
+        first = C.CHECKS[-1].name
+        for k in range(C.KEYS_KEPT + 5):
+            C.remember_passed([{"name": first, "outcome": "pass", "inputs": str(k)}], self.record)
+        kept = json.loads(self.record.read_text())[first]
+        self.assertEqual((len(kept), kept[-1]), (C.KEYS_KEPT, str(C.KEYS_KEPT + 4)))
 
 
 if __name__ == "__main__":

@@ -62,6 +62,49 @@ class ProofsTest(unittest.TestCase):
         hits = sweep(named, plan, workers=1, remember=path)["hits"] + final_pose_hits(named, plan, remember=path)
         return ground.failures, hits, (mesh.measured, contact.measured, path.measured), parts
 
+    def test_an_overlap_is_measured_once_for_the_same_two_shapes_in_the_same_places(self):
+        import build123d as bd
+        from scripts.cad_component_exports import interferences
+
+        def boxes(shift):
+            pair = [bd.Solid.make_box(10, 10, 10), bd.Pos(shift, 0, 0) * bd.Solid.make_box(10, 10, 10)]
+            pair[0].label, pair[1].label = "a", "b"
+            return [tuple(pair)]
+
+        first = interferences(boxes(9))
+        self.assertEqual(first, {"pairs_tested": 1, "overlaps_mm3": [["a", "b", 100.0]]})
+        with mock.patch.object(bd.Solid, "intersect", side_effect=AssertionError("measured again")):
+            self.assertEqual(interferences(boxes(9)), first)
+            with self.assertRaisesRegex(AssertionError, "measured again"):
+                interferences(boxes(8))
+            with mock.patch.dict(os.environ, {"CAD_GEOMETRY_CACHE": "0"}), self.assertRaisesRegex(AssertionError, "measured again"):
+                interferences(boxes(9))
+        self.assertEqual(interferences(boxes(8))["overlaps_mm3"], [["a", "b", 200.0]])
+
+    def test_a_shape_that_was_moved_has_another_print(self):
+        import build123d as bd
+        from core.shape_print import fingerprint
+
+        box = bd.Solid.make_box(1, 2, 3)
+        first = fingerprint(box)
+        self.assertEqual(fingerprint(box), first)
+        box.locate(bd.Location((5, 0, 0)))  # in place: the same object
+        self.assertNotEqual(fingerprint(box), first)
+        box.locate(bd.Location((0, 0, 0)))
+        self.assertEqual(fingerprint(box), first)
+        self.assertNotEqual(fingerprint(bd.Solid.make_box(1, 2, 3.001)), first)
+
+    def test_measuring_a_shape_does_not_change_its_print(self):
+        """A boolean raises tolerances in the shapes it is given; a copy placed afterwards must still be found."""
+        import build123d as bd
+        from OCP.BRep import BRep_Builder
+        from core.shape_print import fingerprint
+
+        box = bd.Solid.make_box(1, 2, 3)
+        moved = fingerprint(box.moved(bd.Location((5, 0, 0))))
+        BRep_Builder().UpdateVertex(box.vertices()[0].wrapped, 0.01)  # what a boolean does to its arguments
+        self.assertEqual(fingerprint(box.moved(bd.Location((5, 0, 0)))), moved)
+
     def test_an_unchanged_engine_measures_nothing_and_opens_no_part(self):
         floor, hits, cold, _ = self._audit()
         self.assertEqual((floor, hits), ([], []))

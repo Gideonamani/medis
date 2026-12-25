@@ -17,6 +17,7 @@ leaves it out.
 from __future__ import annotations
 
 import math
+from collections import Counter
 from functools import lru_cache
 
 import build123d as bd
@@ -777,8 +778,14 @@ def relieve(parts: list[bd.Shape], engine_id: str = "lycoming_o320_d2j") -> list
     return relieve_parts(parts, _cuts(engine_id), _kit(engine_id).moves)
 
 
-def problems(engine_id: str, labels: set[str]) -> list[str]:
-    """Rows built in the wrong number, and hosts to cut or move that the engine (`labels`) does not have."""
+def fitted(engine_id: str) -> dict:
+    """How many of each row were built, and the hosts they cut or move. Plain data, so a check can store it."""
     k, vacuum = _kit(engine_id), _vacuum_kit(engine_id)
-    out = LISTS[engine_id].problems(k.built + vacuum.built)
-    return out + [f"no part {host!r} to fit hardware to" for host in sorted({*_cuts(engine_id), *k.moves} - labels)]
+    return {"built": dict(k.built + vacuum.built), "hosts": sorted({*_cuts(engine_id), *k.moves})}
+
+
+def problems(engine_id: str, labels: set[str], found: dict | None = None) -> list[str]:
+    """Rows built in the wrong number, and hosts to cut or move that the engine (`labels`) does not have."""
+    found = found or fitted(engine_id)
+    out = LISTS[engine_id].problems(Counter(found["built"]))
+    return out + [f"no part {host!r} to fit hardware to" for host in found["hosts"] if host not in labels]

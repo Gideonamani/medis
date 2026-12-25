@@ -245,6 +245,43 @@ class SharedStore(unittest.TestCase):
         self.assertIn("_tool", manifest)
         self.assertIn("TOOL_SIZE", manifest)
 
+    def _call(self, build, *args, **kwargs):
+        return self.G.stored_call(build, args, kwargs)
+
+    def test_a_stored_call_gives_back_the_same_structure(self):
+        first, again = self._call(_kit, 3.0), self._call(_kit, size=3.0)
+        self.assertEqual(BUILT, [3.0])
+        for lid, rest in (first, again):
+            self.assertEqual((type(first), lid.label, list(rest), type(rest["pins"])), (tuple, "lid", ["pins", "none"], list))
+            self.assertEqual([(p.label, p.part_role, round(p.volume, 6)) for p in rest["pins"]],
+                             [("pin 0", "baffles", 27.0), ("pin 1", "baffles", 54.0)])
+            self.assertEqual(rest["none"], [])
+        self._call(_kit, 4.0)
+        self.assertEqual(BUILT, [3.0, 4.0])
+
+    def test_what_cannot_be_given_back_as_built_is_built_every_time(self):
+        for build in (_family, _face, _with_number):
+            BUILT.clear()
+            for _ in range(2):
+                result = self._call(build)
+            self.assertEqual(BUILT, [build.__name__] * 2)
+        self.assertEqual(self._call(_family).children[0].label, "child")
+        self.assertEqual(result[1], 7)
+        self.assertEqual(list(self.cache.rglob("manifest.json")), [])
+
+    def test_facts_are_asked_once_and_again_when_a_source_changes(self):
+        for _ in range(2):
+            self.assertEqual(self.G.stored_facts(_facts, 2.0), {"size": 2.0})
+        self.assertEqual(BUILT, [2.0])
+        self.assertEqual(self.G.stored_facts(_facts, 3.0), {"size": 3.0})
+        with mock.patch.object(self.G, "_inputs", return_value=({"_facts": "edited"}, set())):
+            self.G.stored_facts(_facts, 2.0)
+        self.assertEqual(BUILT, [2.0, 3.0, 2.0])
+
+    def test_an_error_in_a_stored_builder_is_not_swallowed(self):
+        with self.assertRaisesRegex(TypeError, "from the builder"):
+            self._call(_broken)
+
     def test_the_store_is_put_back_after_an_error(self):
         with self.assertRaises(ZeroDivisionError), sharing(lambda build, *values: [1 / 0]):
             shared(cut, 1)
@@ -253,6 +290,50 @@ class SharedStore(unittest.TestCase):
 
 BUILT: list[float] = []
 TOOL_SIZE = 4.0
+
+
+def _kit(size=1.0):
+    import build123d as bd
+    from core.part_roles import with_role
+
+    BUILT.append(size)
+    lid, pins = bd.Solid.make_box(size, 1, 1), [with_role(bd.Solid.make_box(3, 3, 3 * k), "baffles") for k in (1, 2)]
+    lid.label = "lid"
+    for k, pin in enumerate(pins):
+        pin.label = f"pin {k}"
+    return lid, {"pins": pins, "none": []}
+
+
+def _family():
+    import build123d as bd
+
+    BUILT.append("_family")
+    child = bd.Solid.make_box(1, 1, 1)
+    child.label = "child"
+    return bd.Compound(children=[child])
+
+
+def _face():
+    import build123d as bd
+
+    BUILT.append("_face")
+    return bd.Face.make_rect(1, 1)
+
+
+def _with_number():
+    import build123d as bd
+
+    BUILT.append("_with_number")
+    return bd.Solid.make_box(1, 1, 1), 7
+
+
+def _facts(size):
+    BUILT.append(size)
+    return {"size": size}
+
+
+def _broken():
+    raise TypeError("from the builder")
 
 
 def _numbers():
