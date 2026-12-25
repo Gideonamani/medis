@@ -154,6 +154,10 @@ def main() -> int:
         audit_gate3_interfaces(meshes, CONTACTS, extra_checks=bake_checks(parts, meshes)),
         audit_gate5_kinematics(meshes, KINEMATICS),
     ])
+    from explode_sweep import explode_gate
+    from part_sorting import h2ad_part_id
+
+    report.gates.append(explode_gate(MODEL, parts, h2ad_part_id))
     print(report.format_text())
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)

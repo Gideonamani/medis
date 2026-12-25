@@ -19,9 +19,13 @@ on the solids, over the whole 720 deg cycle:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
+import multiprocessing
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +114,7 @@ def check_lobes(angles, fails, report):
 
 
 # ----------------------------------------------------------------------------------------------- 2. the valve train
-def check_chain(angles, fails, report):
+def check_chain(angles, fails, report, sides=VM.SIDES):
     cyl = 1
     station = I.CYLINDERS[cyl]
     template = CA.build_cylinder_assembly(None, cover=True, piston=False, crank_deg=REST, hardware=True,
@@ -123,7 +127,7 @@ def check_chain(angles, fails, report):
             sockets[0 if kid.label.endswith("_fwd") else 1] = next(
                 p for p in leaves(kid) if p.label and p.label.startswith("pushrod_socket"))
     rows = []
-    for side in VM.SIDES:
+    for side in sides:
         index = VM.SIDES.index(side) + 1
         roles = {}
         for name, part in parts.items():
@@ -225,18 +229,33 @@ def check_timing(fails, report):
     report["timing"] = rows
 
 
+# Independent of each other, so each runs in a process of its own: one after another they take ten minutes in CI.
+JOBS = {"timing": lambda angles, *out: check_timing(*out),
+        "lobes": check_lobes,
+        **{f"chain_{side}": functools.partial(check_chain, sides=(side,)) for side in VM.SIDES},
+        "piston": lambda angles, *out: check_piston(*out)}
+
+
+def _job(name: str, step: float) -> tuple[list[str], dict]:
+    fails, report = [], {}
+    JOBS[name](crank_angles(step), fails, report)
+    return fails, report
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--step", type=float, default=15.0, help="crank step (deg) over the 720 deg cycle")
+    ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     args = ap.parse_args()
-    angles = crank_angles(args.step)
     fails: list[str] = []
     report: dict = {"crank_step_deg": args.step}
-    check_timing(fails, report)
-    check_lobes(angles, fails, report)
-    check_chain(angles, fails, report)
-    check_piston(fails, report)
+    # spawn: a process forked after the CAD kernel started its threads hangs
+    with ProcessPoolExecutor(args.workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+        for found, part in pool.map(_job, JOBS, [args.step] * len(JOBS)):
+            fails += found
+            for key, value in part.items():
+                report[key] = report[key] + value if key in report else value  # the rows of the two sides
     report["fails"] = fails
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

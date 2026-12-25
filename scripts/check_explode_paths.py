@@ -11,6 +11,8 @@ model's explode.json (with a reason and a largest overlap) are listed too. Reass
   python scripts/check_explode_paths.py c172p-o320-d2j-installation --parts-cache build/c172p.pkl --focus Mount__
   python scripts/check_explode_paths.py lycoming-o320-e2d --parts-cache build/e2d.pkl --glb o320-library.glb.gz --manifest o320-library.manifest.json
 
+Each bare engine's full-assembly check runs the same sweep in CI (`explode_sweep.explode_gate`).
+
 The cache is written if missing. Delete it after any geometry change. Crank-driven motion is not posed: parts are swept from their rest pose.
 """
 
@@ -26,10 +28,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
-from core.explode_paths import TOL_MM3, final_pose_hits, sweep  # noqa: E402
-from core.legacy_part_roles import is_flexible  # noqa: E402
+from core.explode_paths import TOL_MM3  # noqa: E402
 from core.part_roles import stated_role  # noqa: E402
-from installation_clip import INSTALLATIONS, exceptions_for, plan_for  # noqa: E402
+from explode_sweep import failures, summary, sweep_model  # noqa: E402
+from installation_clip import INSTALLATIONS  # noqa: E402
 
 IO320, D2J, H2AD = "lycoming-io320-b1a", "lycoming-o320-d2j", "lycoming-o320-h2ad"
 
@@ -82,14 +84,6 @@ def build_parts(model: str) -> list[tuple[str, object]]:
         return [(p.solid.label, p.solid) for p in parts]
 
 
-def boxes_of(parts) -> dict:
-    out = {}
-    for label, solid in parts:
-        b = solid.bounding_box()
-        out[label] = (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z)
-    return out
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("model", choices=sorted(INSTALLATIONS) + engine_models())
@@ -104,7 +98,6 @@ def main() -> int:
     args = ap.parse_args()
 
     t0 = time.time()
-    known = exceptions_for(args.model)
     if args.parts_cache and args.parts_cache.exists():
         parts, stated = pickle.loads(args.parts_cache.read_bytes())
     else:
@@ -123,27 +116,20 @@ def main() -> int:
         names = {i: doc["nodes"][i]["name"] for i in part_boxes(doc)}
         played = {member.get("rename", {}).get(names[i], names[i]): box for i, box in part_boxes(doc).items()
                   if names[i] not in member.get("hide", ())}
-    plan = plan_for(args.model, boxes_of(parts), played, stated)
-    shown = [(l, s) for l, s in parts if l not in plan.hidden]
-    report = sweep(shown, plan, args.focus, step_mm=args.step, tol_mm3=args.tol_mm3, workers=args.workers)
-    report["final_pose_hits"] = [] if args.focus else final_pose_hits(shown, plan)
-    report["pulled_past"] = [h for h in report["hits"] if is_flexible(h[0]) or is_flexible(h[1])]
-    report["hits"] = [h for h in report["hits"] if h not in report["pulled_past"]]
-    report["accepted"] = [h for h in report["hits"] if not isinstance(h[3], str) and known.accepts(h[0], h[1], h[3])]
-    report["hits"] = [h for h in report["hits"] if h not in report["accepted"]]
-    report |= {"model": args.model, "hidden": plan.hidden, "seconds": round(time.time() - t0)}
+    report = sweep_model(args.model, parts, stated, played=played, focus=args.focus, step_mm=args.step, tol_mm3=args.tol_mm3,
+                         workers=args.workers)
+    report["seconds"] = round(time.time() - t0)
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     for h in report["pulled_past"]:
         print("  flexible", *h)
     for h in report["accepted"]:
         print("  accepted", *h)
-    hits = [("PATH", *h) for h in report["hits"]] + [("END ", *h) for h in report["final_pose_hits"]]
-    for h in hits:
-        print(" ", *h)
-    print(f"{args.model}: {report['pairs_swept']} pairs swept, {len(report['hits'])} path hit(s), "
-          f"{len(report['final_pose_hits'])} end-pose hit(s), {len(report['pulled_past'])} flexible line(s) pulled past, {len(report['accepted'])} accepted contact(s), {report['seconds']} s")
-    return 1 if hits else 0
+    found = failures(report)
+    for line in found:
+        print(" ", line)
+    print(f"{args.model}: {summary(report)}, {report['seconds']} s")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ import build123d as bd  # noqa: E402
 from core.gears import involute_face  # noqa: E402
 from core.kinematics import solve_opposed_4cyl  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
+from scripts.geometry_cache import cache_dir, enabled, shared_part  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -50,10 +51,11 @@ _built: dict = {}
 
 
 def _once(build, *values):
-    """Build each shared part one time: every pose only turns the same crankshaft."""
+    """Get each shared part one time: every pose only turns the same crankshaft. The geometry cache keeps the parts between
+    runs, under everything they are made from, so only a part that changed is built again."""
     key = (build, values)
     if key not in _built:
-        _built[key] = build(*values)
+        _built[key] = shared_part(cache_dir() / "shared", build, values)[0] if enabled() else build(*values)
     return list(_built[key])
 
 

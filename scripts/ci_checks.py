@@ -205,7 +205,7 @@ CHECKS: tuple[Check, ...] = (
                                 "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="harness-audit",
           engines=("lycoming_o320_d2j",)),
     Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
-                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit",
+                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit-io320",
           engines=("lycoming_io320_b1a",)),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2",
           engines=("lycoming_o320_d2j",)),
