@@ -1,0 +1,6 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "extends": "../../engines/lycoming_o320_b2c/explode.json",
+  "leaves_before": [],
+  "lead_mm": []
+}

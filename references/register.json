@@ -33,6 +33,11 @@
         "id": "lycoming_o320_h2ad",
         "repo_path": "engines/lycoming_o320_h2ad",
         "drive_folder_id": "1AX7g-T1cDmBMWjxNlcOmEuMt9t6xHdAC"
+      },
+      {
+        "id": "lycoming_o320_b2c",
+        "repo_path": "engines/lycoming_o320_b2c",
+        "drive_folder_id": "1CHUWxpFmbYHZaPX8mZcZEjFxycx4IVxH"
       }
     ],
     "powerplants": [
@@ -51,6 +56,14 @@
         "serial": "30-1231",
         "repo_path": "powerplants/pa30_30_1231_left_lycoming_io320_b1a",
         "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
+      },
+      {
+        "id": "r22_beta_0501_lycoming_o320_b2c",
+        "engine_id": "lycoming_o320_b2c",
+        "airframe": "Robinson R22 Beta",
+        "serial": "0501-2570",
+        "repo_path": "powerplants/r22_beta_0501_lycoming_o320_b2c",
+        "drive_folder_id": "1_6QB0orAkGMA-4iJA596kSt378l43_8F"
       }
     ],
     "studies": [
@@ -169,7 +182,9 @@
       "purpose": "Cross-variant part lists and figures used where the exact-model catalogue is silent, such as the starter ring gear and fuel-servo fittings.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": null,
@@ -197,7 +212,9 @@
       "integrity_check": "2026-12-03: Drive server-side copy of the original; byte count matches. SHA-256 is the original's, recorded at download.",
       "cited_by": [
         "engines/lycoming_io320_b1a/research/rsa_5ad1_2524145_12.md",
-        "families/lycoming_parallel_valve/starter_ring_gear.py"
+        "families/lycoming_parallel_valve/starter_ring_gear.py",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -375,7 +392,9 @@
         "engine-mounts",
         "lycoming_o320_d2j",
         "lycoming_o320_d2g",
-        "lycoming_o320_e2h"
+        "lycoming_o320_e2h",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/content/operator's-manual-O-320-60297-30",
@@ -414,7 +433,9 @@
         "studies/engine-mounts/research/01_mount_types.md",
         "studies/engine-mounts/research/02_case_mount_features.md",
         "engines/lycoming_o320_d2g/spec.py",
-        "engines/lycoming_o320_e2h/spec.py"
+        "engines/lycoming_o320_e2h/spec.py",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -523,7 +544,9 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": null,
@@ -564,7 +587,9 @@
         "engines/lycoming_o320_d2j/spec.py",
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -578,7 +603,9 @@
       "purpose": "Propeller flange bolt circle, thickness, indexing and bushing positions for the crankshaft flange, the engine's forward datum.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": null,
@@ -613,7 +640,9 @@
         "engines/lycoming_o320_d2j/interfaces.py",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/spec.py",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -761,7 +790,9 @@
         "engine-mounts",
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": null,
@@ -786,7 +817,9 @@
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "studies/engine-mounts/research/01_mount_types.md",
-        "studies/engine-mounts/research/02_case_mount_features.md"
+        "studies/engine-mounts/research/02_case_mount_features.md",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -1873,7 +1906,9 @@
       "applicability": "exact (O-320-D2G column; the D2J column is the older catalogue's)",
       "purpose": "What tells the O-320-D2G apart from the O-320-D2J: the LW-18372 crankcase, LW-17064 crankshaft, the LW-15472 fuel pump with its 61544 plunger and 75072 eccentric idler gear, and the Slick 4251 / 4250 magnetos on one LW-12706 adapter.",
       "supports": [
-        "lycoming_o320_d2g"
+        "lycoming_o320_d2g",
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/",
@@ -1894,7 +1929,9 @@
       "cited_by": [
         "engines/lycoming_o320_d2g/spec.py",
         "engines/lycoming_o320_d2g/interfaces.py",
-        "engines/lycoming_o320_d2g/configurations/factory-build.json"
+        "engines/lycoming_o320_d2g/configurations/factory-build.json",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_b2c/spec.py"
       ]
     },
     {
@@ -2033,6 +2070,76 @@
         "engines/lycoming_o320_h2ad/research/04_crankcase.md",
         "engines/lycoming_o320_h2ad/research/06_oil_system_and_induction.md",
         "engines/lycoming_o320_h2ad/research/07_magneto_starter_alternator_drains.md"
+      ]
+    },
+    {
+      "id": "rob-r22-mm-2026",
+      "doc_no": "RTR 060-MM",
+      "title": "Robinson R22 Maintenance Manual and Instructions for Continued Airworthiness",
+      "publisher": "Robinson Helicopter Company",
+      "kind": "airframe-maintenance-manual",
+      "edition": "August 2026",
+      "applicability": "exact-airframe (R22 Standard, HP, Alpha, Beta S/N 0501-2570 with Lycoming O-320-B2C, and Beta II)",
+      "purpose": "Primary Robinson powerplant architecture, drive-system geometry (Fig. 7-1), aft-facing O-320-B2C mount shim/torque procedures, V-belt tension actuator and sprag clutch overhaul, main rotor gearbox station, and cooling/oil-system routing for the R22 Beta.",
+      "supports": [
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
+      ],
+      "source": {
+        "landing_url": "https://www.robinsonheli.com/publications/r22-maintenance-manual/",
+        "download_url": "https://robinsonheli.blob.core.windows.net/publications/R22/r22_mm_full_book.pdf",
+        "retrieved": "2026-12-25",
+        "provenance": "Downloaded directly from Robinson Helicopter Company official technical publications Azure portal."
+      },
+      "file": {
+        "name": "Robinson_R22_Maintenance_Manual_Aug2026.pdf",
+        "bytes": 34307744,
+        "pages": 880,
+        "sha256": "5c94993df17f3c5d5af27f85f28d00c79dc4afc22abd66b4c9769e6a90678588"
+      },
+      "drive": {
+        "id": "1fez697J9KysRQtHm7lnBRTJBt7G9ri3L",
+        "path": "MEDIS/Reference/Airframe/Robinson R22/Robinson_R22_Maintenance_Manual_Aug2026.pdf"
+      },
+      "cited_by": [
+        "powerplants/r22_beta_0501_lycoming_o320_b2c/research/01_r22_powerplant_architecture_and_sources.md",
+        "powerplants/r22_beta_0501_lycoming_o320_b2c/spec.py",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md"
+      ]
+    },
+    {
+      "id": "rob-r22-ipc-2026",
+      "doc_no": "RTR 060-Vol2",
+      "title": "Robinson R22 Illustrated Parts Catalog (RTR 060 Volume 2)",
+      "publisher": "Robinson Helicopter Company",
+      "kind": "airframe-parts-catalog",
+      "edition": "September 2026",
+      "applicability": "exact-airframe (R22 Beta S/N 0501-2570 O-320-B2C installation figures: Ch. 53, 63, 71, 79)",
+      "purpose": "Part numbers, assembly breakdowns, and exact hardware dimensions for R22 Beta engine installation (Figs. 71-1, 71-5, 71-17, 71-19, 71-21, 71-21D, 71-23), steel-tube frames (Figs. 53-9, 53-13), V-belt/clutch/MRGB drive (Figs. 63-1, 63-11, 63-15, 63-19), and oil cooler/hoses (Fig. 79-1).",
+      "supports": [
+        "lycoming_o320_b2c",
+        "r22_beta_0501_lycoming_o320_b2c"
+      ],
+      "source": {
+        "landing_url": "https://www.robinsonheli.com/publications/r22-illustrated-parts-catalog/",
+        "download_url": "https://robinsonheli.blob.core.windows.net/publications/R22/r22_ipc_full_book.pdf",
+        "retrieved": "2026-12-25",
+        "provenance": "Downloaded directly from Robinson Helicopter Company official technical publications Azure portal."
+      },
+      "file": {
+        "name": "Robinson_R22_Illustrated_Parts_Catalog_RTR060_Vol2_Sep2026.pdf",
+        "bytes": 27582087,
+        "pages": 604,
+        "sha256": "81f62e712443162cffac6878819ac3369e7c52cf003fb06366e77b12294629ad"
+      },
+      "drive": {
+        "id": "1wDRo_uuGoGfcoHoWltIc1-5eTaAx6Eg_",
+        "path": "MEDIS/Reference/Airframe/Robinson R22/Robinson_R22_Illustrated_Parts_Catalog_RTR060_Vol2_Sep2026.pdf"
+      },
+      "cited_by": [
+        "powerplants/r22_beta_0501_lycoming_o320_b2c/research/01_r22_powerplant_architecture_and_sources.md",
+        "powerplants/r22_beta_0501_lycoming_o320_b2c/spec.py",
+        "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md"
       ]
     }
   ]

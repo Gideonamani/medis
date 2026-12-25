@@ -9,6 +9,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | Engine | Subassembly modules | Assembly modules | `@model` entry points | Research dossiers | Configurations |
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | 34 | 9 | 49 | 24 | 2 |
+| `lycoming_o320_b2c` | 1 | 1 | 2 | 1 | 1 |
 | `lycoming_o320_d2g` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_d2j` | 8 | 1 | 7 | 7 | 1 |
 | `lycoming_o320_e2d` | 2 | 1 | 3 | 2 | 1 |
@@ -22,6 +23,7 @@ Fasteners, washers, gaskets and other small parts, each from the engine's own pa
 | Engine | Its parts catalogue | Catalogue | Rows | Parts fitted | Not located, so not modelled |
 |---|---|---|---|---|---|
 | `lycoming_io320_b1a` | PC-O-320-B1A | not checked | 0 | 0 | - |
+| `lycoming_o320_b2c` | PC-203-9 | not checked | 0 | 0 | - |
 | `lycoming_o320_d2j` | PC-O-320-D2J | checked | 133 | 520 | 3 x 38-13 (Fig. 2-4) |
 | `lycoming_o320_e2d` | PC-203-6 | checked | 128 | 507 | 1 x STD-784 (Fig. 19-3) |
 | `lycoming_o320_d2g` | PC-203-9 | not checked | 0 | 0 | - |
@@ -41,6 +43,19 @@ Every number in an engine's `spec.py` carries an evidence category. Only documen
 | reconstructed | 79 | 25% |
 | illustrative | 118 | 38% |
 | unresolved | 1 | 0% |
+
+Unresolved: `tappet_guide_elevation`
+
+### `lycoming_o320_b2c` (97 claims, 67% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 47 | 48% |
+| derived | 6 | 6% |
+| measured | 12 | 12% |
+| reconstructed | 23 | 24% |
+| illustrative | 8 | 8% |
+| unresolved | 1 | 1% |
 
 Unresolved: `tappet_guide_elevation`
 
@@ -129,6 +144,7 @@ Unresolved: `cam_lobe_lift`
 |---|---|---|---|
 | `lycoming_io320_b1a` / `pc303-bendix` | 2 | 2 | 2 |
 | `lycoming_io320_b1a` / `piper-pa30-9525` | 3 | 2 | 3 |
+| `lycoming_o320_b2c` / `robinson-r22-beta` | 3 | 1 | 3 |
 | `lycoming_o320_d2g` / `factory-build` | 2 | 0 | 2 |
 | `lycoming_o320_d2j` / `cessna-172p-17274010` | 3 | 0 | 3 |
 | `lycoming_o320_e2d` / `cessna-172-i-m` | 2 | 0 | 2 |
@@ -173,4 +189,4 @@ Sizes are as exported, before any web optimization. Binaries live in Drive, neve
 
 - 7 model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): `bendix_s20_cutaway` (io320-web-0.1.0), `lycoming-io320-b1a` (plan io320-engines-web-0.1.0, not built), `lycoming-o320-d2j` (plan io320-engines-web-0.1.0, not built), `pa30-io320-b1a-left` (plan io320-engines-web-0.1.0, not built), `c172p-o320-d2j` (plan io320-engines-web-0.1.0, not built), `bendix:10-51360-37` (component variant: no complete web release), `champion:4373` (component variant: no complete web release)
 - Catalog-only variants (an identity record, no model): `bendix:10-51360-29`, `champion:4250`, `champion:4251`, `champion:4370`, `champion:4371`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`, `plane_power:10-1051`
-- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `factory-build` / magneto_left, `factory-build` / magneto_right, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right, `factory-build` / magneto_right
+- Configuration stations with no release pinned: `piper-pa30-9525` / starter, `robinson-r22-beta` / magneto_right, `robinson-r22-beta` / oil_filter, `factory-build` / magneto_left, `factory-build` / magneto_right, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right, `factory-build` / magneto_right

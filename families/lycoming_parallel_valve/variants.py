@@ -142,6 +142,8 @@ VARIANTS: dict[str, EngineVariant] = {
     for variant in (
         EngineVariant("lycoming_io320_b1a", "IO-320-B1A", "1E12", "PC-O-320-B1A",
                       "Fuel injected (RSA-5AD1), Type 2 (18 deg) dynafocal mounts; the PA-30 installation's engine."),
+        EngineVariant("lycoming_o320_b2c", "O-320-B2C", "E-274", "PC-203-9",
+                      "160 hp (derated to 131/124 hp in R22 Beta), 8.50:1, straight conical 0 deg mounts, 72362 sump, S4LN-200/-204 magnetos."),
         EngineVariant("lycoming_o320_d2j", "O-320-D2J", "E-274", "PC-O-320-D2J",
                       "Carburetted (MA-4SPA), Type 1 (30 deg) dynafocal mounts; the Cessna 172P installation's engine."),
         EngineVariant("lycoming_o320_e2d", "O-320-E2D", "E-274", "PC-203-6",

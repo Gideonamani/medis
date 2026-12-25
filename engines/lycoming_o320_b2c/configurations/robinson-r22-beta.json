@@ -1,0 +1,49 @@
+{
+  "engine_id": "lycoming_o320_b2c",
+  "id": "robinson-r22-beta",
+  "title": "O-320-B2C accessory configuration for Robinson R22 Beta (S/N 0501-2570)",
+  "purpose": "educational_accessory_configuration",
+  "sources": [
+    {
+      "publication": "Lycoming PC-203-9 Rev. A (January 2012)",
+      "locator": "Fig. 1 (LW-18369 conical case), Fig. 4 (LW-17060 crank), Fig. 9 (76107 housing), Fig. 22 (S4LN-200 / S4LN-204 mags), Fig. 27 (LW-15571/16460 12V starter), Fig. 28-30 (72362 sump & LW-15986 MA-4SPA carb)",
+      "url": "https://drive.google.com/file/d/1NOJY4mZeGQllMoyyLVianhyN6giwS07D/view"
+    },
+    {
+      "publication": "Lycoming 60297-30 O-320 Operator's Manual",
+      "locator": "Section 1 Table 1 (-B2C magnetos S4LN-200 / S4LN-204 & envelope), Section 2 Detail Weights (277 lb)",
+      "url": "https://drive.google.com/file/d/1tnW6EUVGaIfql10U3g-S4cZxOefrAxsZ/view"
+    },
+    {
+      "publication": "Robinson R22 Illustrated Parts Catalog RTR 060 Vol. II (Sep 2026)",
+      "locator": "Fig. 71-1 (A145-2 O-320-B2C), Fig. 71-5 (LW-15986 MA-4SPA), Fig. 71-23 (LW-14371 / ALY-8520LS 60A alternator), Fig. 79-7 (D723-1 oil filter adapter)",
+      "url": "https://drive.google.com/file/d/1wDRo_uuGoGfcoHoWltIc1-5eTaAx6Eg_/view"
+    }
+  ],
+  "effectivity": "Robinson R22 Beta S/N 0501 through 2570 (FAA TCDS H10WE), powered by Lycoming O-320-B2C (RHC P/N A145-2) derated to 131 hp 5-minute takeoff / 124 hp MCP at 2,652 rpm (104%). Engine-left magneto is retard-breaker S4LN-200 (helicopter-right); engine-right magneto is S4LN-204 with electric tachometer pickup (helicopter-left).",
+  "stations": {
+    "magneto_left": {"variant_id": "bendix:10-51360-37", "release": "0.2.0", "placement": "unverified"},
+    "magneto_right": {"variant_id": "bendix:10-51360-29", "release": null, "placement": "unverified"},
+    "oil_filter": {"variant_id": "champion:CH48110-1", "release": null, "placement": "unverified"}
+  },
+  "installation_parts": [
+    {"part_number": "72495", "name": "Retard-breaker magneto drive gear (S4LN-200)", "quantity": 1},
+    {"part_number": "61163", "name": "Plain magneto drive gear (S4LN-204)", "quantity": 1},
+    {"part_number": "62224", "name": "Magneto gasket", "quantity": 2},
+    {"part_number": "D723-1", "name": "Robinson spin-on oil filter adapter", "quantity": 1},
+    {"part_number": "LW-14371", "name": "60-amp 14V alternator assembly (ALY-8520LS + pulley)", "quantity": 1},
+    {"part_number": "LW-15986", "name": "Marvel-Schebler MA-4SPA updraft carburetor", "quantity": 1}
+  ],
+  "pending_stations": {
+    "magneto_left": "Factory B2C fits Bendix S4LN-200 (LW-163005-2, retard breaker); mapped provisionally to S-20 family envelope until dedicated S-200 catalog entry is added.",
+    "magneto_right": "Factory B2C fits Bendix S4LN-204 with electric tach pickup (LW-163045-6); mapped provisionally to S-20 family envelope until dedicated S-200 catalog entry is added.",
+    "starter": "PC-203-9 Fig. 27 lists 12V LW-15571 (MZ-4222) or B2C-specific LW-16460 (MZ-4224); modeled with 12V Electro MZ-6222 envelope.",
+    "alternator": "R22 IPC Fig. 71-23 specifies LW-14371 / ALY-8520LS 14V 60A alternator; modeled with Prestolite charging unit envelope."
+  },
+  "fit_review": {
+    "model": "engines/lycoming_o320_b2c/assemblies/standalone_engine.py",
+    "entrypoint": "lycoming_o320_b2c_standalone",
+    "evidence": "engines/lycoming_o320_b2c/research/01_architecture_and_sources.md",
+    "placement_status": "static_cad_draft"
+  }
+}
