@@ -76,6 +76,9 @@ class ProofsTest(unittest.TestCase):
         self.assertEqual(len(floor), 1)
         self.assertIn("FLOATING part pin", floor[0])
         self.assertEqual(new[0], 1)  # only the pin is meshed
+        with mock.patch("scripts.audit_mesh_cache.StoredMesh.tree", new_callable=mock.PropertyMock, side_effect=AssertionError("measured again")):
+            again, _, new, _ = self._audit(shift=100.0)
+        self.assertEqual((again, new), (floor, (0, 0, 0)))  # a floating part is named from what is known
 
     def test_another_motion_is_found_with_a_warm_store(self):
         self._audit()

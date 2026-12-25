@@ -29,7 +29,7 @@ from typing import Callable
 import numpy as np
 
 from core.glb_meshes import MeshNode, load_glb_meshes_mm  # noqa: F401 - the audits import the loader from here
-from core.mesh_contact import surface_distance_mm, surface_distances_mm
+from core.mesh_contact import surface_distances_mm
 
 
 @dataclass(frozen=True)
@@ -232,7 +232,9 @@ def audit_gate2_grounding(
     failures: list[str] = []
     floating = [n for n in names if n not in visited]
     for n in floating:
-        d, nb = min(((surface_distance_mm(meshes[n], meshes[m]), m) for m in names if m != n), default=(math.inf, "nothing"))
+        others = [m for m in names if m != n]
+        gaps = surface_distances_mm([(meshes[n], meshes[m]) for m in others], remember)
+        d, nb = min(zip(gaps, others), default=(math.inf, "nothing"))
         failures.append(f"FLOATING part {n} (nearest={d:.1f} mm to {nb})")
 
     # Rule 2b: Every support/bracket/stay/clamp must bridge >= 2 distinct subsystems
