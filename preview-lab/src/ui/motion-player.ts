@@ -18,6 +18,8 @@ export interface Stage {
 export interface PlayerState {
   stepIndex: number | null;
   isolated?: boolean;
+  /** 1, or less in slow motion. */
+  speed: number;
   mode: PlayerMode;
   /** An upright phone's detail is a sheet, with the way back to the list. */
   sheet: boolean;
@@ -92,11 +94,11 @@ function scrubber(stages: readonly Stage[]): string {
     </div>`;
 }
 
-/** How the motion plays and whether the rest of the model steps back: one row of options under the controls. */
+/** How the motion plays, how fast, and whether the rest of the model steps back: one row of options under the controls. */
 function optionsMarkup(state: PlayerState): string {
   const modes = playbackModes(state.stages);
-  const isolate = isolateButton(state);
-  return modes || isolate ? `<div class="v-player-options">${modes}${isolate}</div>` : '';
+  const speed = '<button class="v-motion-speed" data-act="motion-speed"></button>';
+  return `<div class="v-player-options">${modes}${speed}${isolateButton(state)}</div>`;
 }
 
 function isolateButton(state: PlayerState): string {
@@ -210,12 +212,19 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
 
   if (state.isolated !== undefined && element.dataset.isolated !== String(state.isolated)) {
     const button = element.querySelector<HTMLButtonElement>('[data-act="motion-isolate"]')!;
-    const label = state.isolated ? 'Show context' : 'Isolate';
+    const label = state.isolated ? 'Unisolate' : 'Isolate';
     element.dataset.isolated = String(state.isolated);
     button.setAttribute('aria-pressed', String(state.isolated));
     button.setAttribute('aria-label', label);
     button.title = label;
     button.querySelector('span')!.textContent = label;
+  }
+
+  const speed = element.querySelector<HTMLButtonElement>('[data-act="motion-speed"]');
+  if (speed && speed.textContent !== `${state.speed}×`) {
+    speed.textContent = `${state.speed}×`;
+    speed.classList.toggle('is-slow', state.speed !== 1);
+    speed.setAttribute('aria-label', `Speed ${state.speed}×. Change speed`);
   }
 
   const playing = String(state.playing);
@@ -238,7 +247,9 @@ export function renderPlayerView(element: HTMLElement, state: PlayerState): void
   }
   const inStage = count ? `stage ${stage + 1} of ${count}` : '';
   setText(element, '[data-player-name]', state.name);
-  setText(element, '[data-player-sub]', playerSubtitle(state.position, state.total, stage, count));
+  // First, because a phone cuts the end off, and this player has no room for the speed button.
+  const slow = state.speed === 1 ? '' : `${state.speed}× · `;
+  setText(element, '[data-player-sub]', slow + playerSubtitle(state.position, state.total, stage, count));
   setText(element, '[data-stage-count]', state.sheet
     ? inStage.replace(/^s/, 'S')
     : count ? `${state.name} · ${inStage}` : playerSubtitle(state.position, state.total, -1, 0));
