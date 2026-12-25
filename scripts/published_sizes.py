@@ -87,7 +87,7 @@ def _judge(engine: str, name: str, measured: float, low: float, high: float) -> 
     return f"{line} (known, {gap:+.1f} mm: {reason})", None
 
 
-def compare(engine: str, boxes: dict[str, tuple], spec: dict | None = None) -> tuple[list[str], list[str]]:
+def compare(engine: str, boxes: dict[str, tuple], spec: dict | None = None, cylinders: int | None = None) -> tuple[list[str], list[str]]:
     """(a line for each size, failures) of `boxes` (part label: x0, y0, z0, x1, y1, z1 in mm) against what is published
     for `engine`."""
     spec = spec if spec is not None else importlib.import_module(f"engines.{engine}.spec").SPEC
@@ -104,8 +104,9 @@ def compare(engine: str, boxes: dict[str, tuple], spec: dict | None = None) -> t
         failures += [failure] if failure else []
     low, high, ball = _published_rod(engine, spec)
     rods = rod_lengths(boxes, ball)
-    if len(rods) != 8:
-        failures.append(f"{len(rods)} pushrods found, not 8")
+    fitted = 2 * (cylinders or len(importlib.import_module(f"engines.{engine}.interfaces").CYLINDERS))
+    if len(rods) != fitted:
+        failures.append(f"{len(rods)} pushrods found, not {fitted}")
     if rods:  # all alike in a real engine, so judge the one furthest from the published length
         line, failure = _judge(engine, "pushrod", max(rods, key=lambda r: max(low - r, r - high)), low, high)
         lines.append(line)

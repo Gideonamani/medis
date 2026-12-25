@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 import build123d as bd  # noqa: E402
 
 from core.gears import involute_face  # noqa: E402
-from core.kinematics import solve_opposed_4cyl  # noqa: E402
+from core.kinematics import solve_opposed  # noqa: E402
 from core.leaves import placed_leaves  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
@@ -126,7 +126,7 @@ def check_timing(fails: list[str]) -> dict:
                 fails.append(f"cylinder {cyl} {valve}: lifter {index} runs on {camshaft.LOBES[lobe][0]}")
             lift = {d: camshaft.lobe_support(CT.ENGINE, lobe, station.bank_sign, d) - S.cam_lobe_base_radius for d in range(0, 720, 2)}
             peak = max(lift.values())
-            top = [solve_opposed_4cyl(d, S.crank_radius, S.conrod_length)[cyl].crank_angle_deg for d, v in lift.items() if v > peak - 0.02]
+            top = [solve_opposed(I.CYLINDERS, d, S.conrod_length)[cyl].crank_angle_deg for d, v in lift.items() if v > peak - 0.02]
             middle = math.degrees(math.atan2(sum(math.sin(math.radians(a / 2)) for a in top),
                                              sum(math.cos(math.radians(a / 2)) for a in top))) % 360.0 * 2.0
             lo, hi = STROKES[valve]

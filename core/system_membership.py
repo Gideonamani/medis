@@ -101,7 +101,7 @@ def classify_part(part: dict, model: str) -> dict:
         family = name.split("__", 1)[0]
         if family in GROUP_SYSTEMS:
             return result(GROUP_SYSTEMS[family])
-        if not re.fullmatch(r"cylinder[1-4]", family):
+        if not re.fullmatch(r"cylinder\d+", family):
             raise ValueError(f"Unclassified part {part['id']!r}: no such group")
         name = f"cylinder_{name.removeprefix('cylinder')}"  # sorted below, with the other engines' cylinders
     hardware = parse_hardware(name)

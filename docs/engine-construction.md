@@ -35,7 +35,7 @@ If in doubt, choose the harder row. A shared casting assumed to be the same is t
 ### 3. Lock the datums
 
 - `spec.py` for sizes, each with its evidence category. `interfaces.py` for where parts meet: crank axis, case faces, cylinder stations, pads, mount points, gear centres.
-- Write firing order, cylinder numbering and rotation as data here. Everything that moves reads them.
+- Write firing order, cylinder stations and rotation as data here and pass them to `flat_engine_cylinders` ([`core/engine_interface.py`](../core/engine_interface.py)), which works out banks, firing offsets and crank throws. Everything that moves reads the result.
 - Give the engine its registry entry, `engine.json` ([`core/engine_registry.py`](../core/engine_registry.py) lists the fields). The bake, the checks, the motion and the part sorting all read it.
 - Give the engine a `RunningGear` ([`core/running_gear.py`](../core/running_gear.py)): cylinders, rod length, gear train, belts and valve train. The gears between crank and camshaft give the camshaft its direction. Take the pairs that mesh from the maker's table of limits, not from the parts list. Add it to `GEAR` in `scripts/engine_motion.py` and name it in the entry.
 - Collect the published lengths (pushrods, studs, shafts, overall width) before drawing any casting, and assert them against the built model. The parallel-valve heads are about 47 mm short because nobody compared them ([why](checkpoint-h2ad.md#the-rocker-face-of-the-parallel-valve-engines)).

@@ -26,9 +26,9 @@ def engine(width: float, rod: float = ROD) -> dict[str, tuple]:
 class PublishedSizes(unittest.TestCase):
     spec = {"overall_width": in_claim("overall_width", 32.24, D, "Table 1")}
 
-    def failures(self, boxes, known=None, spec=None):
+    def failures(self, boxes, known=None, spec=None, cylinders=4):
         with mock.patch.dict(P.KNOWN, known or {}, clear=True):
-            return P.compare(ENGINE, boxes, spec or self.spec)[1]
+            return P.compare(ENGINE, boxes, spec or self.spec, cylinders)[1]
 
     def test_an_engine_of_the_published_size_passes(self):
         self.assertEqual(self.failures(engine(818.9)), [])
@@ -48,7 +48,8 @@ class PublishedSizes(unittest.TestCase):
         self.assertIn("pushrod", self.failures(engine(818.9, rod=245.5))[0])
         boxes = engine(818.9)
         del boxes["Cylinder_1__pushrod_1"]
-        self.assertIn("7 pushrods", self.failures(boxes)[0])
+        self.assertIn("7 pushrods found, not 8", self.failures(boxes)[0])
+        self.assertIn("8 pushrods found, not 12", self.failures(engine(818.9), cylinders=6)[0])
 
     def test_a_rod_longer_than_published_fails(self):
         self.assertIn("+", self.failures(engine(818.9, rod=310.0))[0])

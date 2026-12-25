@@ -13,7 +13,7 @@ on the solids, over the whole 720 deg cycle:
    and no moving part enters anything else of the cylinder more than it already does in the CAD's own pose.
 3. Valve heads against the piston crown around the overlap TDC, where both valves are off their seats.
 4. Timing: every cylinder's valves peak in their own strokes (intake in the intake stroke, exhaust in the exhaust
-   stroke), with the same phase on all four cylinders.
+   stroke), with the same phase on every cylinder.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_
 from scripts.part_store import once  # noqa: E402
 
 REST = VM.REST_CRANK_DEG
-FIRING_CRANK_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}  # firing order 1-3-2-4
+FIRING_CRANK_DEG = {n: station.fire_offset_deg for n, station in I.CYLINDERS.items()}
 VOLUME_TOL = 0.01      # mm3: a numerical sliver, not a part inside another
 CONTACT_TOL = 0.15     # mm: a ball in its socket, a toe on its tip
 GROWTH_TOL = 0.05      # mm3: overlap a moving part may add to what the CAD pose already has
@@ -214,7 +214,7 @@ def check_piston(fails, report):
 # ----------------------------------------------------------------------------------------------- 4. timing
 def check_timing(fails, report):
     rows = []
-    for cyl in (1, 2, 3, 4):
+    for cyl in I.CYLINDERS:
         for side, (lo, hi) in (("intake", (0.0, 180.0)), ("exhaust", (540.0, 720.0))):
             gi = VM.guide_index(cyl, side)
             otto = [k * 0.5 for k in range(1440)]

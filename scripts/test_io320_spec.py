@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 from core.evidence import IN
-from core.kinematics import solve_opposed_4cyl
+from core.kinematics import solve_opposed
 from engines.lycoming_io320_b1a import interfaces as I
 from engines.lycoming_io320_b1a.spec import S, SPEC
 
@@ -42,7 +42,7 @@ def main() -> None:
 
     # 6. Full 720-degree 4-stroke kinematic check
     for deg in range(0, 720, 15):
-        sol = solve_opposed_4cyl(deg, S.crank_radius, S.conrod_length)
+        sol = solve_opposed(I.CYLINDERS, deg, S.conrod_length)
         if deg % 180 != 0:
             phases = {k.phase for k in sol.values()}
             assert phases == {"POWER", "EXHAUST", "INTAKE", "COMPRESS"}, f"At {deg} deg got {phases}"

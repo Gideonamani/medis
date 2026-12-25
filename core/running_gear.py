@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
-from core.engine_interface import CylinderStation
+from core.engine_interface import CylinderStation, firing_order
 from core.gear_train import GearTrain
 from core.part_motion import SIDED, SIDES, PartMotion
 
@@ -49,6 +49,10 @@ class RunningGear:
     def __post_init__(self) -> None:
         if abs(abs(self.cam_speed) - 0.5) > 1e-9:
             raise ValueError(f"the camshaft of a four-stroke engine turns at half crank speed, not {self.cam_speed:g}")
+
+    @property
+    def firing_order(self) -> tuple[int, ...]:
+        return firing_order(self.cylinders)
 
     @property
     def crank_sign(self) -> int:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from core.engine_interface import CylinderStation, PropFlangeBushingSpec
+from core.engine_interface import PropFlangeBushingSpec, flat_engine_cylinders
 from core.gear_train import Gear, GearTrain
 from engines.lycoming_o320_h2ad.spec import S
 from families.lycoming_76_series.valve_mechanism import Mechanism
@@ -52,12 +52,10 @@ CRANKSHAFT_LABEL = "o320_h2ad_crankshaft_13B47026"  # PC-122-H Fig. 4 item 1
 PISTON_PART_NUMBER = "14D23914"  # PC-122-H Fig. 7 item 6
 OIL_RING_PART_NUMBER = "14H21950"  # item 10
 
-# (station, bank, crankpin angle): 1 right front, 2 left front, 3 right rear, 4 left rear (Cessna D2065-3-13 p. 11-7).
-_PLACES = {1: (X_CYL1, -1, 0.0), 2: (X_CYL2, +1, 180.0), 3: (X_CYL3, -1, 180.0), 4: (X_CYL4, +1, 0.0)}
-CYLINDERS = {
-    n: CylinderStation(n, x, bank, throw, 180.0 * FIRING_ORDER.index(n), S.crankcase_deck_half_width, S.crank_radius)
-    for n, (x, bank, throw) in _PLACES.items()
-}
+# 1 right front, 2 left front, 3 right rear, 4 left rear (Cessna D2065-3-13 p. 11-7).
+CYLINDERS = flat_engine_cylinders(
+    {1: X_CYL1, 2: X_CYL2, 3: X_CYL3, 4: X_CYL4}, FIRING_ORDER, crank_sign=CRANK_ROTATION_SIGN,
+    deck_half_width=S.crankcase_deck_half_width, crank_radius=S.crank_radius)
 
 
 def tappet_x(cylinder: int, index: int) -> float:

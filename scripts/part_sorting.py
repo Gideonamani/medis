@@ -7,6 +7,7 @@ the full assembly checks answer them on the pull request instead of in the bake 
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -27,17 +28,14 @@ def o320_part_id(raw_name: str) -> str:
         return raw_name.split("__", 1)[1]
     if raw_name == "Crankshaft__crankshaft_forging_75008":
         return "crankshaft_forging_75008"
-    for n in (1, 2, 3, 4):
-        # The forged piston of whichever engine is baked (14D23912 on the D2J, 14D23915 on the E2D).
-        if raw_name.startswith(f"PistonRod_Cyl{n}__piston_forged_"):
-            return f"cyl-{n}-piston"
-        if raw_name == f"Cylinder_{n}__intake_valve_17A23938":
-            return f"cyl-{n}-intake-valve"
-        if raw_name == f"Cylinder_{n}__exhaust_valve_17B23936":
-            return f"cyl-{n}-exhaust-valve"
-        pref = f"Cylinder_{n}__"
-        if raw_name.startswith(pref):
-            return f"Cylinder {n} · {raw_name[len(pref):]}"
+    # The forged piston of whichever engine is baked (14D23912 on the D2J, 14D23915 on the E2D).
+    if piston := re.match(r"PistonRod_Cyl(\d+)__piston_forged_", raw_name):
+        return f"cyl-{piston[1]}-piston"
+    if part := re.match(r"Cylinder_(\d+)__(.*)", raw_name):
+        n, label = part.groups()
+        if label in ("intake_valve_17A23938", "exhaust_valve_17B23936"):
+            return f"cyl-{n}-{label.split('_')[0]}-valve"
+        return f"Cylinder {n} · {label}"
     return raw_name
 
 
@@ -45,11 +43,8 @@ def o320_group(name: str) -> str:
     low = name.lower()
     if low.startswith(("crankcase", "crankshaft")):
         return "crankcase"
-    for n in (1, 2, 3, 4):
-        if (
-            low.startswith((f"cylinder {n} ", f"cylinder_{n}__", f"pistonrod_cyl{n}__", f"cyl-{n}-", f"sparkplug__rem38e_cyl_{n}"))
-        ):
-            return f"cylinder-{n}"
+    if cylinder := re.match(r"(?:cylinder[ _]|pistonrod_cyl|cyl-|sparkplug__rem38e_cyl_)(\d+)", low):
+        return f"cylinder-{cylinder[1]}"
     sump_prefixes = ("lw-10828", "lw-13353", "78914", "70484", "lw-12545", "std-111", "std-551",
                      "31c-15", "68759_", "68760_", "68761_", "std-2180_", *OIL_FILLER_PREFIXES)
     if low.startswith(sump_prefixes) or any(k in low for k in ("filter", "canister", "77852", "53e22144", "76510")):
@@ -89,14 +84,8 @@ def io320_group(cid: str) -> str:
         return "crankshaft"
     if low.startswith("valvetrain__"):
         return "timing-train"
-    if low.startswith("pistonrod_cyl") or low.startswith("cyl-"):
-        for n in (1, 2, 3, 4):
-            if f"cyl{n}__" in low or low.startswith(f"cyl-{n}-"):
-                return f"cylinder-{n}"
-    if low.startswith("cylinder "):
-        for n in (1, 2, 3, 4):
-            if low.startswith(f"cylinder {n} "):
-                return f"cylinder-{n}"
+    if cylinder := re.match(r"(?:cylinder |pistonrod_cyl|cyl-)(\d+)", low):
+        return f"cylinder-{cylinder[1]}"
     if low.startswith(("sparkplug__", "magneto_", "slick_4373", "harness_", "ignition_", "support_")):
         return "ignition"
     if low.startswith(("starterring__", "mz_6222", "delco_", "generator_")):
@@ -118,7 +107,6 @@ def io320_group(cid: str) -> str:
 # The O-320-H2AD names each part `<group>__<label>` (its `assemblies/standalone_engine.GROUPS`).
 H2AD_GROUPS = {
     "Crankcase": "crankcase", "Crankshaft": "crankshaft", "Valvetrain": "timing-train",
-    **{f"Cylinder{n}": f"cylinder-{n}" for n in (1, 2, 3, 4)},
     "Sump": "sump", "OilSystem": "oil-system", "Drains": "oil-system", "Fuel": "fuel-induction",
     "Induction": "fuel-induction", "Ignition": "ignition", "Starting": "starter-charging",
     "Charging": "starter-charging", "Baffles": "baffles",
@@ -130,7 +118,9 @@ def h2ad_part_id(raw_name: str) -> str:
 
 
 def h2ad_group(name: str) -> str:
-    return H2AD_GROUPS[name.split("__", 1)[0]]
+    group = name.split("__", 1)[0]
+    cylinder = re.fullmatch(r"Cylinder(\d+)", group)
+    return f"cylinder-{cylinder[1]}" if cylinder else H2AD_GROUPS[group]
 
 
 # An engine's `part_names` (engines/<engine>/engine.json) -> a part's published name, and its contract group from that.

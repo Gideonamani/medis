@@ -55,8 +55,8 @@ This is what the next engine will hit, found by searching the code on 24 Decembe
 
 | Assumption | Where | Needed by |
 |---|---|---|
-| Four cylinders, written as `(1, 2, 3, 4)` | `cranktrain/`, `valvetrain/camshaft.py`, `part_sorting.py`, `bake_engine_web_release.py`, `core/system_membership.py` | Six-cylinder engines |
-| Firing order 1-3-2-4, odd cylinders on the right | `core/kinematics.py` (default), `web_system_flows.py`, `check_valvetrain_motion.py` | Six-cylinder engines, other makers |
+| Four cylinders, written as `(1, 2, 3, 4)`. *The motion, sorting, web bake and size check now count the engine's own (#520); the builders are a four's* | `cranktrain/crankshaft.py`, `valvetrain/camshaft.py`, the O-320 and H2AD audits' parts lists | Six-cylinder engines |
+| Odd cylinders on the right. *The firing order is each engine's own (#520): `flat_engine_cylinders` in `core/engine_interface.py`* | `core/engine_interface.py`; the stage texts in `web_system_flows.py` name cylinders in 1-3-2-4 order | Other makers |
 | The IO-320-B1A's valve gear and starter position are the only ones the motion knows. *Stroke, rod length, cylinders and gears are now each engine's own (#450): `core/running_gear.py`* | `valvetrain_motion.py`, `starter_motion.py` | Another rocker layout or starter mount |
 | Alternator and generator positions and belt ratios are fixed values for the whole family. *Another engine can now give its own (#450)* | `PARALLEL_VALVE` in `engine_motion.py` | Another alternator mount in this family |
 | Systems and contract groups are sorted by part name | `part_sorting.py` | Every new family |

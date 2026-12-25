@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
+
+from core.engine_interface import CylinderStation
 
 
 @dataclass(frozen=True)
@@ -44,32 +47,17 @@ def stroke_phase(cycle_deg: float) -> str:
     return "COMPRESS"
 
 
-def solve_opposed_4cyl(
-    global_crank_deg: float,
-    crank_radius_mm: float,
-    rod_length_mm: float,
-    firing_offsets_deg: dict[int, float] | None = None,
-    bank_signs: dict[int, int] | None = None,
+def solve_opposed(
+    cylinders: Mapping[int, CylinderStation], global_crank_deg: float, rod_length_mm: float,
 ) -> dict[int, CylinderKinematics]:
-    """Solve all 4 cylinders for a horizontally opposed 4-cylinder engine.
-
-    Default Lycoming firing order 1-3-2-4:
-      Cyl 1 fires at 0 deg   (right bank, -Y)
-      Cyl 3 fires at 180 deg (right bank, -Y)
-      Cyl 2 fires at 360 deg (left bank,  +Y)
-      Cyl 4 fires at 540 deg (left bank,  +Y)
-    """
-    offsets = firing_offsets_deg or {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}
-    banks = bank_signs or {1: -1, 3: -1, 2: 1, 4: 1}
+    """Every cylinder of a horizontally opposed engine at a crank angle, whatever their number and firing order."""
     out: dict[int, CylinderKinematics] = {}
-    for cyl, fire_at in offsets.items():
-        local_cycle = (global_crank_deg - fire_at) % 720.0
-        dist, phi = crank_slider_position(
-            crank_radius_mm, rod_length_mm, math.radians(local_cycle)
-        )
+    for cyl, station in cylinders.items():
+        local_cycle = (global_crank_deg - station.fire_offset_deg) % 720.0
+        dist, phi = crank_slider_position(station.crank_radius, rod_length_mm, math.radians(local_cycle))
         out[cyl] = CylinderKinematics(
             cylinder_number=cyl,
-            bank_sign=banks[cyl],
+            bank_sign=station.bank_sign,
             crank_angle_deg=local_cycle,
             phase=stroke_phase(local_cycle),
             piston_from_crank_mm=dist,
