@@ -187,15 +187,14 @@ CHECKS: tuple[Check, ...] = (
     # The O-320-D2J standalone engine: sump and carburetor fit against the crankcase, then the full assembly gates.
     Check("d2j-sump-interface", (PY, "scripts/check_o320_sump_interface.py", "{out}/d2j_sump_interface"), "cad",
           shard="d2j-sump-interface"),
+    # The O-320s share one job and one store: a pair of parts that several of them have is measured once (#481).
     Check("d2j-full-assembly", (PY, "scripts/check_o320_full_assembly.py", "--json-out", "{out}/d2j_full_assembly.json"),
-          "cad",
-          timeout=2400, shard="d2j-full-assembly", engines=("lycoming_o320_d2j",)),
+          "cad", timeout=2400, shard="o320-engines", engines=("lycoming_o320_d2j",)),
     # Every engine built from the family template (#330, one `preview.json` each), through the same gates as the D2J.
-    # Each its own shard, so they run beside the D2J's instead of after it: the O-320-E2D's is `e2d-full-assembly`.
     *(Check(f"{v.preview['short']}-full-assembly",
             (PY, "scripts/check_o320_full_assembly.py", "--engine", v.engine_id,
              "--json-out", f"{{out}}/{v.preview['short']}_full_assembly.json"),
-            "cad", timeout=2400, shard=f"{v.preview['short']}-full-assembly")
+            "cad", timeout=2400, shard="o320-engines")
       for v in _template_engines()),
     Check("io320-full-assembly", (PY, "scripts/check_io320_full_assembly.py", "--report", "{out}/io320_full_assembly.json"),
           "cad",

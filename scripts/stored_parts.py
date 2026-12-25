@@ -57,6 +57,11 @@ def stored_list(name: str, build, *args) -> list[StoredPart]:
     return [StoredPart(entry, record) for record in manifest["groups"]["parts"]]
 
 
+def engine_parts(entry: str, build, *args) -> list:
+    """The parts of one group for an engine check: stored ones not loaded, or built afresh with `CAD_GEOMETRY_CACHE=0`."""
+    return stored_list(entry, build, *args) if store.enabled() else store.cached_list(entry, build, *args)
+
+
 def _current(entry: Path, name: str, build, args: tuple) -> dict | None:
     try:
         manifest = json.loads((entry / "manifest.json").read_text(encoding="utf-8"))

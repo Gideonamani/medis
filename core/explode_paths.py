@@ -392,25 +392,29 @@ def sweep(
 ) -> dict:
     """Swept-path hits of `plan` over `parts` = [(label, solid)]. Pairs need one label starting with `focus`.
 
-    `remember` (`scripts.proofs.Proofs`) keeps what each pair measured under the parts' `fingerprint`s and their motion."""
+    `remember` (`scripts.proofs.Proofs`) keeps what each pair measured under the parts' `fingerprint`s and the way one
+    moves past the other. When it does so is left out: engines share a motion, not a timetable."""
     moving = [k for k, (l, _) in enumerate(parts) if plan.moves.get(l)]
     jobs = _candidates(parts, plan, focus, step_mm)
     jobs.sort(key=lambda j: -sum(1 for _, n in j[2] if n))
     pairs, keys, known = len(jobs), {}, {}
+    steps = {(i, j): times for i, j, times in jobs}
     if remember is not None:
         for i, j, times in jobs:
-            path = [(round(t, 9), *(round(c, 6) for c in _rel(plan, parts[i][0], parts[j][0], t)), bool(near)) for t, near in times]
+            path = [(*(round(c, 4) for c in _rel(plan, parts[i][0], parts[j][0], t)), bool(near)) for t, near in times]
             keys[i, j] = remember.key(parts[i][1].fingerprint, parts[j][1].fingerprint, path, step_mm, tol_mm3)
         known = remember.get(keys.values())
         jobs = [job for job in jobs if keys[job[0], job[1]] not in known]
     measured = _measure(parts, plan, jobs, step_mm, tol_mm3, workers) if jobs else []
     if remember is not None:
-        found = {(i, j): (exact, hit[2:] if hit else None) for (i, j, _), (exact, hit) in zip(jobs, measured)}
+        found = {}
+        for (i, j, times), (exact, hit) in zip(jobs, measured):  # a hit is kept with the step it was worst at
+            found[i, j] = [exact, hit and [[round(t, 3) for t, _ in times].index(hit[2]), hit[3]]]
         remember.put({keys[pair]: answer for pair, answer in found.items()})
         measured = []
-        for pair, key in keys.items():
-            exact, hit = known[key] if key in known else found[pair]
-            measured.append((exact, (parts[pair[0]][0], parts[pair[1]][0], *hit) if hit else None))
+        for (i, j), key in keys.items():
+            exact, hit = known[key] if key in known else found[i, j]
+            measured.append((exact, hit and (parts[i][0], parts[j][0], round(steps[i, j][hit[0]][0], 3), hit[1])))
     hits = sorted((h for _, h in measured if h), key=lambda h: (h[0], h[1]))
     return {"parts": len(parts), "moving": len(moving), "pairs_swept": pairs,
             "exact_calls": sum(n for n, _ in measured), "max_step_mm": step_mm, "tolerance_mm3": tol_mm3,

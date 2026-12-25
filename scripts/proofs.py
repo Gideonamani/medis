@@ -11,29 +11,32 @@ differs from the stored one.
 from __future__ import annotations
 
 import hashlib
-import importlib.metadata
 import json
+import math
 import os
 import sqlite3
 from pathlib import Path
 from typing import Iterable
 
-from scripts.geometry_cache import cache_dir
+from scripts.geometry_cache import ROOT, cache_dir
 
 FORMAT = 1
 
 
 def code_of(*modules) -> str:
-    """The source of the modules that measure, and the libraries that do the arithmetic."""
-    digest = hashlib.sha256()
+    """The source of the modules that measure, and the libraries they measure with."""
+    digest = hashlib.sha256((ROOT / "requirements.lock").read_bytes())
     for module in modules:
         digest.update(Path(module.__file__).read_bytes())
-    for package in ("numpy", "scipy", "manifold3d", "build123d", "cadquery-ocp-novtk", "cadquery-ocp"):
-        try:
-            digest.update(f"{package}={importlib.metadata.version(package)}".encode())
-        except importlib.metadata.PackageNotFoundError:
-            continue
     return digest.hexdigest()
+
+
+def _same(a, b) -> bool:
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(map(_same, a, b))
+    return a == b
 
 
 class Proofs:
@@ -69,7 +72,7 @@ class Proofs:
                 text = json.dumps(answer)
                 self._db.execute("INSERT OR IGNORE INTO proofs VALUES (?, ?)", (key, text))
                 (stored,), = self._db.execute("SELECT answer FROM proofs WHERE key = ?", (key,))
-                if stored != text:
+                if stored != text and not _same(json.loads(stored), answer):
                     raise RuntimeError(f"{self.kind}: the stored measurement {stored} is not what was measured now, {text}")
 
     def __del__(self) -> None:

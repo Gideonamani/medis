@@ -291,8 +291,8 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
     from families.lycoming_parallel_valve.variants import variant
     from scripts.audit_mesh_cache import prune, reopened_meshes, stored_meshes
     from scripts.check_memo import run_memo
-    from scripts.geometry_cache import cached_list, enabled
-    from scripts.stored_parts import stored_list
+    from scripts.geometry_cache import enabled
+    from scripts.stored_parts import engine_parts
 
     t = time.monotonic()
     parts = []
@@ -304,8 +304,7 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
         prefix = engine_id.removeprefix("lycoming_")  # o320_d2j: the cache entries the D2J always used
         for name, build, build_args in groups:
             tg = time.monotonic()
-            entry = f"{prefix}_standalone__{name}"
-            group = stored_list(entry, build, *build_args) if enabled() else cached_list(entry, build, *build_args, as_stored=True)
+            group = engine_parts(f"{prefix}_standalone__{name}", build, *build_args)
             print(f"  group {name}: {len(group)} parts in {time.monotonic() - tg:.0f} s", flush=True)
             parts.extend(group)
     print(f"Built {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)
