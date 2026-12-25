@@ -40,3 +40,13 @@ test('a hidden stage or a figure without parts keeps the figure\'s framing', () 
   assert.equal(fitPrintCamera(camera, [], phone), camera);
   assert.equal(fitPrintCamera(camera, box(-9, 9, -9, 9), { ...phone, insets: { ...none, left: 300, right: 300 } }), camera);
 });
+
+test('fill closes in on parts that leave room, centres them, and stops before one small part fills the screen', () => {
+  const camera = { projection: 'orthographic', pos: [0, 0, 10], target: [0, 0, 0], up: [0, 1, 0], zoom: 1 };
+  const view = { width: 400, height: 400, fovDeg: 90, insets: { top: 0, right: 0, bottom: 0, left: 0 }, fill: true };
+  const wide = fitPrintCamera(camera, [1, 0, 0, 13, 0, 0], view);
+  assert.ok(Math.abs(wide.target[0] - 7) < 1e-9);
+  assert.ok(Math.abs(wide.pos[2] - 6) < 1e-9, 'half of 12 wide at 90 degrees');
+  const small = fitPrintCamera(camera, [0, 0, 0, 0.1, 0, 0], view);
+  assert.ok(Math.abs(small.pos[2] - 4) < 1e-9);
+});

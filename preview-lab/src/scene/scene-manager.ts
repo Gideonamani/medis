@@ -1343,6 +1343,8 @@ export class SceneManager {
     }
 
     this.sizeCanvas();
+    // Sizing a canvas clears it. Draw before the browser paints, so a view that is being resized does not flicker.
+    if (this.modelRoot && !this.options.surface) this.renderer.render(this.scene, this.activeCamera);
     this.requestRender();
   }
 

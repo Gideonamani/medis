@@ -8,14 +8,17 @@ import { attachCanvasGestures } from '../interaction/gesture-controller.ts';
 import { buildEngineeringHierarchy } from '../selection/hierarchy-resolver.ts';
 import { SelectionVisualManager } from '../selection/selection-manager.ts';
 import { buildIpcShareUrl } from '../ipc/ipc-catalog.ts';
-import { fitPrintCamera } from '../ipc/print-framing.ts';
+import { fitPrintCamera, type FramingInsets } from '../ipc/print-framing.ts';
+import { sharedFramingScale } from '../scene/shared-framing.ts';
 import { describeShownInView, getSteppableOccurrenceCount } from '../ipc/ipc-occurrence.ts';
 import { computePerimeterLeaderLayout } from '../ipc/leader-layout.ts';
 import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
 import { confirmDownload, showLoadError } from './load-state.ts';
-import { openSheet, type Sheet } from './sheet.ts';
+import { isNarrow, PartsSheet } from './parts-sheet.ts';
+import { reduceMotion } from './preferences.ts';
+import { openSheet } from './sheet.ts';
 import { themeColor } from './theme.ts';
 import { showToast } from './toast.ts';
 
@@ -30,7 +33,6 @@ interface LeaderSvgEntry {
 }
 
 type StatusFilter = 'all' | 'modeled' | 'catalog-only';
-type MobilePane = 'diagram' | 'table';
 
 interface CalloutAnchor {
   item: IpcFigureItem;
@@ -123,7 +125,6 @@ export class IpcViewerShell {
   private statusFilter: StatusFilter = 'all';
   private globalIndexQuery = '';
   private globalIndexFilter: StatusFilter = 'all';
-  private mobilePane: MobilePane = 'diagram';
 
   // Lookup maps rebuilt whenever figure changes
   private nodeIdToItem = new Map<string, IpcFigureItem>();
@@ -138,8 +139,12 @@ export class IpcViewerShell {
   private stageObserver: ResizeObserver | null = null;
 
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
-  /** The selected part's sheet on phones, while it is open. */
-  private partSheet: Sheet | null = null;
+  /** The parts table on narrow screens, as a sheet over the drawing. */
+  private partsSheet: PartsSheet | null = null;
+  /** The reader isolated a part from the print view, so showing all parts goes back to it. */
+  private isolatedFromPrint = false;
+  /** Vertices the print view has to fit, kept while the sheet moves (`fittedPrintCamera`). */
+  private framingPoints: { key: string; points: number[] } | null = null;
   /** The app header, shown above the page on wide screens. */
   private readonly header: HTMLElement | null;
   private disposed = false;
@@ -191,8 +196,12 @@ export class IpcViewerShell {
       onRender: () => this.updateCalloutPositions(),
     });
     // Made after the scene's own observer, so the view already has its new shape when this runs.
+    let stageSize = { width: canvasHost.clientWidth, height: canvasHost.clientHeight };
     this.stageObserver = new ResizeObserver(() => {
+      const before = stageSize;
+      stageSize = { width: canvasHost.clientWidth, height: canvasHost.clientHeight };
       if (this.atPrintPose()) this.resetToPrintView(false);
+      else if (isNarrow()) this.keepViewInStage(before, stageSize);
     });
     this.stageObserver.observe(canvasHost);
 
@@ -204,6 +213,7 @@ export class IpcViewerShell {
     }).dispose;
 
     this.bindControls();
+    this.partsSheet = new PartsSheet(this.host.querySelector<HTMLElement>('.ipc-shell')!, () => this.revealActiveRow());
     this.rebuildFigureLookups();
     this.renderFigureHeader();
     this.renderSelectedActionBar();
@@ -255,6 +265,7 @@ export class IpcViewerShell {
     this.host.querySelectorAll('[data-ipc-filter]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-ipc-filter') === 'all'));
     });
+    this.host.querySelector('.ipc-shell')!.removeAttribute('data-filtered');
     const tableScroll = this.host.querySelector<HTMLElement>('[data-ipc-table-scroll]');
     if (tableScroll) tableScroll.scrollTop = 0;
 
@@ -296,7 +307,8 @@ export class IpcViewerShell {
       window.removeEventListener('keydown', this.keyHandler);
       this.keyHandler = null;
     }
-    this.partSheet?.close();
+    this.partsSheet?.dispose();
+    this.partsSheet = null;
     this.loader.abortPending();
     this.stageObserver?.disconnect();
     this.stageObserver = null;
@@ -596,16 +608,41 @@ export class IpcViewerShell {
   private fittedPrintCamera(): IpcPrintCamera {
     const camera = this.figure.printCamera;
     const canvasHost = this.host.querySelector<HTMLElement>('[data-ipc-canvas-host]');
-    // Hidden behind the parts table on a phone: the resize observer frames it when it is shown.
     if (!canvasHost || !this.hierarchy || !this.sceneManager || canvasHost.clientWidth < 2) return camera;
 
+    const points = this.pointsToFrame();
+    return fitPrintCamera(camera, points, {
+      width: canvasHost.clientWidth,
+      height: canvasHost.clientHeight,
+      fovDeg: this.sceneManager.fovDeg,
+      fill: isNarrow(),
+      insets: this.stageInsets(),
+    });
+  }
+
+  /** A margin round the drawing, and what lies over it: the toolbar, the explode bar and, sideways, the notice. */
+  private stageInsets(): FramingInsets {
+    const stage = this.host.querySelector('[data-ipc-canvas-host]')!.getBoundingClientRect();
+    const toolbar = this.host.querySelector('.ipc-stage-toolbar')?.getBoundingClientRect();
+    const notice = this.host.querySelector('.ipc-disclaimer-bar')?.getBoundingClientRect();
+    const controls = this.host.querySelector('.ipc-bottom')?.getBoundingClientRect();
+    const margin = Math.min(stage.width, stage.height) * 0.04;
+    const top = Math.max(0, (toolbar?.height ? toolbar.bottom : 0) - stage.top, (notice?.bottom ?? 0) - stage.top);
+    const bottom = controls?.height ? Math.max(0, stage.bottom - controls.top) : 0;
+    return { top: top + margin, right: margin, bottom: bottom + margin, left: margin };
+  }
+
+  /** The figure's parts, sampled where they now stand. */
+  private pointsToFrame(): number[] {
+    const key = `${this.figure.figureId}|${this.explodeFactor}`;
+    if (this.framingPoints?.key === key) return this.framingPoints.points;
     const { visibleParts, contextParts, defaultContext } = this.figure;
     const ids = visibleParts.length && !defaultContext ? visibleParts : [...visibleParts, ...contextParts];
     const points: number[] = [];
     const p = new THREE.Vector3();
     this.modelRoot?.updateMatrixWorld(true);
     for (const id of ids) {
-      for (const mesh of this.hierarchy.parts.get(this.resolveRuntimeId(id))?.meshes ?? []) {
+      for (const mesh of this.hierarchy?.parts.get(this.resolveRuntimeId(id))?.meshes ?? []) {
         const position = mesh.geometry.getAttribute('position');
         // A sample is enough for the outline of a dense part.
         const step = Math.max(1, Math.floor(position.count / 1500));
@@ -615,21 +652,30 @@ export class IpcViewerShell {
         }
       }
     }
+    this.framingPoints = { key, points };
+    return points;
+  }
 
-    const stage = canvasHost.getBoundingClientRect();
-    const toolbar = this.host.querySelector('.ipc-stage-toolbar')?.getBoundingClientRect();
-    const margin = Math.min(stage.width, stage.height) * 0.04;
-    const controls = this.host.querySelector('.ipc-bottom')?.getBoundingClientRect();
-    const covered = {
-      top: toolbar?.height ? toolbar.bottom - stage.top : 0,
-      bottom: controls?.height ? stage.bottom - controls.top : 0,
-    };
-    return fitPrintCamera(camera, points, {
-      width: stage.width,
-      height: stage.height,
-      fovDeg: this.sceneManager.fovDeg,
-      insets: { top: covered.top + margin, right: margin, bottom: covered.bottom + margin, left: margin },
-    });
+  /**
+   * The reader's own view in a stage of another size. Where it showed the whole figure it still does, from the same
+   * side; a close-up keeps showing as much along the stage's shorter side.
+   */
+  private keepViewInStage(before: { width: number; height: number }, now: { width: number; height: number }): void {
+    if (!this.sceneManager || !this.modelRoot || Math.min(before.width, before.height, now.width, now.height) < 2) return;
+    if (before.width === now.width && before.height === now.height) return;
+    const state = this.sceneManager.getCameraState();
+    const camera: IpcPrintCamera = { ...state, zoom: state.zoom ?? 1 };
+    const { fovDeg } = this.sceneManager;
+    const points = this.pointsToFrame();
+    const whole = fitPrintCamera(camera, points, { ...before, fovDeg, insets: { top: 0, right: 0, bottom: 0, left: 0 } }) === camera;
+    if (whole) {
+      this.sceneManager.setPrintCamera(fitPrintCamera(camera, points, { ...now, fovDeg, insets: this.stageInsets(), fill: true }), false);
+      return;
+    }
+    const scale = sharedFramingScale(before.width / before.height, now.width / now.height);
+    const { pos, target } = camera;
+    const back = (i: 0 | 1 | 2): number => target[i] + (pos[i] - target[i]) * scale;
+    this.sceneManager.setPrintCamera({ ...camera, pos: [back(0), back(1), back(2)] }, false);
   }
 
   private handleCanvasPick(clientX: number, clientY: number): void {
@@ -725,12 +771,16 @@ export class IpcViewerShell {
     if (!this.selectedItemId) return;
     const item = this.itemsById.get(this.selectedItemId);
     if (!item || !item.modeled) return;
+    if (this.isolatedItemId === null) this.isolatedFromPrint = this.atPrintPose();
     this.isolatedItemId = this.isolatedItemId === item.id ? null : item.id;
     this.applyVisibilityAndVisuals();
     this.renderSelectedActionBar();
+    this.renderPartsTable();
     this.syncToolbarState();
     if (this.isolatedItemId) {
       this.focusSelectedIn3D();
+    } else if (isNarrow() && this.isolatedFromPrint) {
+      this.resetToPrintView(true);
     }
   }
 
@@ -1041,13 +1091,14 @@ export class IpcViewerShell {
 
   private renderShellSkeleton(): void {
     this.host.innerHTML = `
-      <div class="ipc-shell" data-mobile-pane="diagram">
+      <div class="ipc-shell">
         <header class="ipc-topbar">
           <div class="ipc-topbar-left">
             <a class="icon-link" href="#/manuals/${encodeURIComponent(this.entry.id)}" aria-label="Back to the figures">${icons.arrowLeft(24)}</a>
             <div class="ipc-engine-title">
               <h1 data-ipc-title></h1>
               <span class="ipc-pub-meta" data-ipc-pub-meta></span>
+              <span class="ipc-figure-line ipc-narrow" data-ipc-figure-line></span>
             </div>
           </div>
 
@@ -1066,11 +1117,6 @@ export class IpcViewerShell {
             ${pageHeaderActions(false)}
           </div>
         </header>
-
-        <div class="ipc-mobile-tabs v-segmented" role="tablist" aria-label="Figure view">
-          <button data-mobile-tab="diagram" role="tab" aria-selected="true">3D diagram</button>
-          <button data-mobile-tab="table" role="tab" aria-selected="false">Parts table</button>
-        </div>
 
         <p class="ipc-disclaimer-bar" role="note">
           <span class="ipc-narrow">Educational reference. Not for airworthiness or maintenance.</span>
@@ -1094,7 +1140,6 @@ export class IpcViewerShell {
             </div>
 
             <div class="ipc-bottom">
-              <button class="ipc-pick ipc-narrow" data-ipc-pick disabled></button>
               <div class="ipc-explode-bar">
                 <button class="v-tool ipc-wide" data-ipc-snap-assembled>Assembled</button>
                 <label class="ipc-explode-slider-wrap">
@@ -1116,6 +1161,11 @@ export class IpcViewerShell {
           </section>
 
           <aside class="ipc-table-pane" aria-label="Synchronized IPC Parts Table">
+            <div class="ipc-sheet-grip ipc-narrow">
+              <button class="ipc-sheet-handle" aria-label="Parts table" aria-expanded="false"></button>
+              <div class="ipc-pick" data-ipc-pick></div>
+            </div>
+
             <div class="ipc-figure-meta" data-ipc-figure-meta></div>
 
             <div class="ipc-selected-bar hidden" data-ipc-selected-bar></div>
@@ -1205,6 +1255,9 @@ export class IpcViewerShell {
       pubMeta.textContent = `${this.figure.sourceLocator.publication} · ATA ${this.figure.ataSection} · ${this.figure.sourceLocator.figure}`;
     }
 
+    const engine = this.entry.name.replace(/^Lycoming\s+|\s+Engine$/g, '');
+    this.host.querySelector('[data-ipc-figure-line]')!.textContent = `${this.figure.sourceLocator.figure} · ${engine}`;
+
     const select = this.host.querySelector<HTMLSelectElement>('[data-ipc-figure-select]');
     if (select) {
       const ATA_LABELS: Record<string, string> = {
@@ -1276,28 +1329,154 @@ export class IpcViewerShell {
     if (!bar || !pick) return;
     const item = this.selectedItemId ? this.itemsById.get(this.selectedItemId) : null;
     bar.classList.toggle('hidden', !item);
-    pick.toggleAttribute('disabled', !item);
+    pick.innerHTML = `
+      <button class="ipc-pick-open" data-pick-open>
+        ${item ? `<span class="ipc-balloon-mini">${item.itemNumber}</span>` : ''}
+        <span class="ipc-pick-text">${
+          item
+            ? `<span>${escapeHtml(item.nomenclature)}</span><small>${escapeHtml(item.partNumber)} · × ${escapeHtml(String(item.qtyPerAssy))}</small>`
+            : `<span>${this.figure.items.length} parts</span><small>Tap a part to see its number and name</small>`
+        }</span>
+      </button>
+      ${this.partArrows()}`;
+    this.decorateActiveRow();
     if (!item) {
       bar.innerHTML = '';
-      pick.innerHTML = '<span class="menu-row-text"><small>Tap a part to see its number and name.</small></span>';
-      this.partSheet?.close();
       return;
     }
-    pick.innerHTML = `
-      <span class="ipc-balloon-mini">${item.itemNumber}</span>
-      <span class="menu-row-text">${escapeHtml(item.nomenclature)}<small>${escapeHtml(item.partNumber)} · ${escapeHtml(String(item.qtyPerAssy))} per engine</small></span>
-      ${icons.chevron(18)}`;
     this.fillSelection(bar, item);
-    if (this.partSheet) this.fillSelection(this.partSheet.body, item);
   }
 
-  private openPartSheet(): void {
-    const item = this.selectedItemId ? this.itemsById.get(this.selectedItemId) : null;
-    if (!item) return;
-    this.partSheet = openSheet(item.nomenclature, () => {
-      this.partSheet = null;
+  private partArrows(): string {
+    return `
+      <button class="icon-link" data-part-step="-1" aria-label="Previous part"><span class="ipc-flip">${icons.chevron(20)}</span></button>
+      <button class="icon-link" data-part-step="1" aria-label="Next part">${icons.chevron(20)}</button>`;
+  }
+
+  /** The rows the search and the filter leave in the table. */
+  private listedItems(): IpcFigureItem[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    return this.figure.items.filter((item) => {
+      if (this.statusFilter === 'modeled' && !item.modeled) return false;
+      if (this.statusFilter === 'catalog-only' && item.modeled) return false;
+      if (!q) return true;
+      return `${item.itemNumber} ${item.figureCallout} ${item.partNumber} ${item.nomenclature} ${item.notes ?? ''}`
+        .toLowerCase()
+        .includes(q);
     });
-    this.fillSelection(this.partSheet.body, item);
+  }
+
+  /** The arrows: through the listed rows while the table is open, through the whole figure while it is closed. */
+  private stepPart(delta: number): void {
+    const items = this.partsSheet?.stop === 'row' ? this.figure.items : this.listedItems();
+    if (items.length === 0) return;
+    const at = items.findIndex((item) => item.id === this.selectedItemId);
+    this.selectFromTable(items[at < 0 ? 0 : (at + delta + items.length) % items.length]);
+  }
+
+  /** A part chosen on a narrow screen: isolation follows it, and a table over the whole drawing makes room for it. */
+  private selectFromTable(item: IpcFigureItem): void {
+    const moveIsolation = this.isolatedItemId !== null && this.isolatedItemId !== item.id && item.modeled;
+    if (moveIsolation) {
+      this.isolatedItemId = item.id;
+      this.hiddenItemIds.delete(item.id);
+    }
+    this.selectItem(item.id, -1, true);
+    if (moveIsolation) {
+      this.renderPartsTable();
+      this.focusSelectedIn3D();
+    }
+    if (this.partsSheet?.stop === 'full') this.partsSheet.go('half');
+  }
+
+  /**
+   * On narrow screens the selected row carries what a wide screen shows in its details bar: the arrows, and under
+   * the row its evidence, notes and actions.
+   */
+  private decorateActiveRow(): void {
+    const tbody = this.host.querySelector<HTMLElement>('[data-ipc-tbody]');
+    if (!tbody) return;
+    const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.ipc-row-steps, .ipc-row-detail')
+      ? (document.activeElement as HTMLElement).dataset
+      : null;
+    tbody.querySelectorAll('.ipc-row-steps, .ipc-row-detail').forEach((el) => el.remove());
+    const item = this.selectedItemId ? this.itemsById.get(this.selectedItemId) : null;
+    const row = item && [...tbody.querySelectorAll<HTMLElement>('tr[data-ipc-row-id]')].find((r) => r.dataset.ipcRowId === item.id);
+    if (!item || !row) return;
+
+    const steps = document.createElement('td');
+    steps.className = 'ipc-row-steps ipc-narrow';
+    steps.innerHTML = this.partArrows();
+    row.append(steps);
+
+    const occurrences = getSteppableOccurrenceCount(item);
+    const isolated = this.isolatedItemId === item.id;
+    const hidden = this.hiddenItemIds.has(item.id);
+    const facts = [item.figureCallout, this.evidenceLabel(item), item.modeled ? describeShownInView(item) : '']
+      .filter((fact): fact is string => Boolean(fact));
+    const detail = document.createElement('tr');
+    detail.className = 'ipc-row-detail ipc-narrow';
+    detail.innerHTML = `
+      <td colspan="5">
+        <p>${escapeHtml(facts.join(' · '))}</p>
+        ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ''}
+        ${
+          item.modeled
+            ? `
+        <div class="ipc-sel-actions">
+          <button class="v-tool" data-row-act="focus">Focus</button>
+          <button class="v-tool ${isolated ? 'active' : ''}" data-row-act="isolate">${isolated ? 'Show all' : 'Isolate'}</button>
+          <button class="v-tool ${hidden ? 'active' : ''}" data-row-act="hide">${hidden ? 'Show' : 'Hide'}</button>
+        </div>
+        ${
+          occurrences > 1
+            ? `
+        <div class="ipc-sel-actions" role="group" aria-label="Step through installed occurrences">
+          <button class="v-tool ipc-flip" data-row-act="occ-prev" aria-label="Previous occurrence">${icons.chevron(18)}</button>
+          <button class="v-tool" data-row-act="occ-all">${
+            this.occurrenceIndex >= 0 ? `${this.occurrenceIndex + 1} of ${occurrences}` : `All ${occurrences} shown`
+          }</button>
+          <button class="v-tool" data-row-act="occ-next" aria-label="Next occurrence">${icons.chevron(18)}</button>
+        </div>`
+            : ''
+        }`
+            : `<p>Listed so the catalogue is complete, but not modeled on its own.</p>`
+        }
+      </td>`;
+    row.after(detail);
+
+    if (focused?.partStep) row.querySelector<HTMLElement>(`[data-part-step="${focused.partStep}"]`)?.focus({ preventScroll: true });
+    if (focused?.rowAct) detail.querySelector<HTMLElement>(`[data-row-act="${focused.rowAct}"]`)?.focus({ preventScroll: true });
+  }
+
+  private rowAction(action: string): void {
+    if (this.partsSheet?.stop === 'full') this.partsSheet.go('half');
+    if (action === 'focus') this.focusSelectedIn3D();
+    else if (action === 'isolate') this.toggleIsolateSelected();
+    else if (action === 'hide') this.toggleHideSelected();
+    else if (action === 'occ-prev') this.stepOccurrence(-1);
+    else if (action === 'occ-next') this.stepOccurrence(1);
+    else this.showAllOccurrences();
+  }
+
+  /** Brings the selected row and its actions into the sheet's list, moving nothing else on the page. */
+  private revealActiveRow(): void {
+    const list = this.host.querySelector<HTMLElement>('[data-ipc-table-scroll]');
+    const row = list?.querySelector<HTMLElement>('tr.ipc-row.selected');
+    if (!list || !row || !isNarrow() || list.clientHeight === 0) return;
+    const top = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    const bottom = top + row.offsetHeight + (list.querySelector<HTMLElement>('.ipc-row-detail')?.offsetHeight ?? 0);
+    const shown = list.scrollTop + list.clientHeight;
+    if (top >= list.scrollTop && bottom <= shown) return;
+    const to = top < list.scrollTop || bottom - top > list.clientHeight ? top : bottom - list.clientHeight;
+    list.scrollTo({ top: to, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+
+  private showAllOccurrences(): void {
+    this.occurrenceIndex = -1;
+    this.applyVisibilityAndVisuals();
+    this.renderSelectedActionBar();
+    this.focusSelectedIn3D();
   }
 
   private fillSelection(bar: HTMLElement, item: IpcFigureItem): void {
@@ -1360,45 +1539,26 @@ export class IpcViewerShell {
         </div>
       `
       }
-      <button class="text-button ipc-sel-clear-text" data-sel-clear>Clear selection</button>
     `;
 
     bar.querySelectorAll('[data-sel-clear]').forEach((button) => {
       button.addEventListener('click', () => this.clearSelection());
     });
     bar.querySelector('[data-sel-focus]')?.addEventListener('click', () => {
-      this.partSheet?.close();
-      this.setMobilePane('diagram');
       this.focusSelectedIn3D();
     });
     bar.querySelector('[data-sel-isolate]')?.addEventListener('click', () => this.toggleIsolateSelected());
     bar.querySelector('[data-sel-hide]')?.addEventListener('click', () => this.toggleHideSelected());
     bar.querySelector('[data-occ-prev]')?.addEventListener('click', () => this.stepOccurrence(-1));
     bar.querySelector('[data-occ-next]')?.addEventListener('click', () => this.stepOccurrence(1));
-    bar.querySelector('[data-occ-all]')?.addEventListener('click', () => {
-      this.occurrenceIndex = -1;
-      this.applyVisibilityAndVisuals();
-      this.renderSelectedActionBar();
-      this.focusSelectedIn3D();
-    });
+    bar.querySelector('[data-occ-all]')?.addEventListener('click', () => this.showAllOccurrences());
   }
 
   private renderPartsTable(): void {
     const tbody = this.host.querySelector<HTMLElement>('[data-ipc-tbody]');
     if (!tbody) return;
 
-    const q = this.searchQuery.trim().toLowerCase();
-    const filtered = this.figure.items.filter((item) => {
-      if (this.statusFilter === 'modeled' && !item.modeled) return false;
-      if (this.statusFilter === 'catalog-only' && item.modeled) return false;
-      if (q) {
-        const hay = `${item.itemNumber} ${item.figureCallout} ${item.partNumber} ${item.nomenclature} ${
-          item.notes ?? ''
-        }`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    const filtered = this.listedItems();
 
     if (filtered.length === 0) {
       tbody.innerHTML = `
@@ -1428,16 +1588,17 @@ export class IpcViewerShell {
               isHidden ? 'is-hidden' : ''
             }"
             data-ipc-row-id="${escapeHtml(item.id)}"
+            style="--indent:${indentPad}px;"
             tabindex="0"
           >
             <td class="ipc-col-num">
               <span class="ipc-balloon-mini ${!item.modeled ? 'muted' : ''}">${item.itemNumber}</span>
             </td>
-            <td class="ipc-col-name" style="--indent:${indentPad}px;">
+            <td class="ipc-col-name">
               ${escapeHtml(item.nomenclature)}
               ${notes ? `<small>${notes}</small>` : ''}
             </td>
-            <td class="ipc-col-pn">${escapeHtml(item.partNumber)}</td>
+            <td class="ipc-col-pn">${escapeHtml(item.partNumber)}<span class="ipc-inline-qty ipc-narrow"> · × ${escapeHtml(String(item.qtyPerAssy))}</span></td>
             <td class="ipc-col-qty">${escapeHtml(String(item.qtyPerAssy))}</td>
             <td class="ipc-col-evidence">${escapeHtml(this.evidenceLabel(item))}</td>
           </tr>
@@ -1449,18 +1610,20 @@ export class IpcViewerShell {
       const activate = () => {
         const id = row.dataset.ipcRowId;
         if (!id) return;
-        this.selectItem(id, -1, false);
-        // Narrow screens have no details bar beside the table, so the row opens them.
-        if (window.matchMedia('(max-width: 960px)').matches) this.openPartSheet();
+        const item = this.itemsById.get(id);
+        if (item && isNarrow()) this.selectFromTable(item);
+        else this.selectItem(id, -1, false);
       };
       row.addEventListener('click', activate);
       row.addEventListener('keydown', (e) => {
+        if (e.target !== row) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           activate();
         }
       });
     });
+    this.decorateActiveRow();
   }
 
   private highlightTableSelection(scrollIntoView: boolean): void {
@@ -1472,7 +1635,9 @@ export class IpcViewerShell {
       row.classList.toggle('selected', match);
       if (match) activeRow = row;
     });
-    if (scrollIntoView && activeRow) {
+    if (scrollIntoView && isNarrow()) {
+      this.revealActiveRow();
+    } else if (scrollIntoView && activeRow) {
       (activeRow as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
@@ -1515,25 +1680,23 @@ export class IpcViewerShell {
     });
   }
 
-  private setMobilePane(pane: MobilePane): void {
-    this.mobilePane = pane;
-    const shell = this.host.querySelector<HTMLElement>('.ipc-shell');
-    if (shell) shell.dataset.mobilePane = pane;
-    this.host.querySelectorAll<HTMLButtonElement>('[data-mobile-tab]').forEach((btn) => {
-      const active = btn.dataset.mobileTab === pane;
-      btn.setAttribute('aria-selected', String(active));
-    });
-    if (pane === 'diagram') {
-      requestAnimationFrame(() => {
-        this.sceneManager?.requestRender();
-        this.updateCalloutPositions(true);
-      });
-    }
-  }
-
   private bindControls(): void {
     this.host.querySelector('[data-ipc-options]')!.addEventListener('click', () => this.openOptions());
-    this.host.querySelector('[data-ipc-pick]')!.addEventListener('click', () => this.openPartSheet());
+    this.host.querySelector('[data-ipc-pick]')!.addEventListener('click', (e) => {
+      const step = (e.target as HTMLElement).closest<HTMLElement>('[data-part-step]')?.dataset.partStep;
+      if (step) {
+        this.stepPart(Number(step));
+        this.host.querySelector<HTMLElement>(`[data-ipc-pick] [data-part-step="${step}"]`)?.focus({ preventScroll: true });
+      } else if ((e.target as HTMLElement).closest('[data-pick-open]')) this.partsSheet?.go('half');
+    });
+    // Ahead of the row's own click, which would select it again.
+    this.host.querySelector('[data-ipc-tbody]')!.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-part-step], [data-row-act]');
+      if (!button) return;
+      e.stopPropagation();
+      if (button.dataset.partStep) this.stepPart(Number(button.dataset.partStep));
+      else this.rowAction(button.dataset.rowAct!);
+    }, { capture: true });
     this.host.querySelector('[data-ipc-toggle-table]')?.addEventListener('click', () => {
       this.togglePartsTable();
     });
@@ -1631,6 +1794,7 @@ export class IpcViewerShell {
     });
 
     // Search & status filters
+    this.host.querySelector('[data-ipc-search]')?.addEventListener('focus', () => this.partsSheet?.go('full'));
     this.host.querySelector<HTMLInputElement>('[data-ipc-search]')?.addEventListener('input', (e) => {
       this.searchQuery = (e.target as HTMLInputElement).value;
       this.renderPartsTable();
@@ -1641,6 +1805,7 @@ export class IpcViewerShell {
         this.host.querySelectorAll<HTMLButtonElement>('[data-ipc-filter]').forEach((b) => {
           b.setAttribute('aria-pressed', String(b === btn));
         });
+        this.host.querySelector('.ipc-shell')!.toggleAttribute('data-filtered', this.statusFilter !== 'all');
         this.renderPartsTable();
       });
     });
@@ -1668,16 +1833,6 @@ export class IpcViewerShell {
         this.renderGlobalIndexResults();
       });
     });
-
-    // Mobile tab switcher
-    this.host.querySelectorAll<HTMLButtonElement>('[data-mobile-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const pane = (btn.dataset.mobileTab as MobilePane) ?? 'diagram';
-        this.setMobilePane(pane);
-      });
-    });
-
-    void this.mobilePane;
   }
 
   private printView(): void {

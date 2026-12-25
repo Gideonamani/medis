@@ -73,17 +73,6 @@
   font-size: 14px;
 }
 
-.ipc-mobile-tabs {
-  display: none;
-  flex-shrink: 0;
-  margin: 8px var(--gutter) 0;
-}
-
-.ipc-mobile-tabs button[aria-selected='true'] {
-  background: var(--text-primary);
-  color: var(--surface-base);
-}
-
 .ipc-disclaimer-bar {
   flex-shrink: 0;
   margin: 0;
@@ -121,16 +110,17 @@
 
 .ipc-canvas-host {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--stage-right, 0) var(--stage-bottom, 0) 0;
 }
 
 /* --- Leader lines and callouts --- */
 .ipc-leaders-svg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 5;
-  width: 100%;
-  height: 100%;
+  width: calc(100% - var(--stage-right, 0px));
+  height: calc(100% - var(--stage-bottom, 0px));
   overflow: visible;
   pointer-events: none;
 }
@@ -170,7 +160,7 @@
 
 .ipc-callouts-layer {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--stage-right, 0) var(--stage-bottom, 0) 0;
   z-index: 6;
   overflow: hidden;
   pointer-events: none;
@@ -255,22 +245,53 @@
   z-index: 20;
 }
 
-.ipc-pick {
+.ipc-pick,
+.ipc-pick-open {
+  display: flex;
   align-items: center;
+}
+
+.ipc-pick {
+  height: 56px;
+  padding: 0 4px 4px var(--gutter);
+}
+
+.ipc-pick-open {
+  flex: 1;
   gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px var(--gutter);
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface-elevated);
+  background: transparent;
   color: var(--text-primary);
   text-align: left;
 }
 
-.ipc-pick:disabled {
-  background: var(--surface-base);
-  cursor: default;
+.ipc-pick-text {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.ipc-pick-text > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ipc-pick-text small,
+.ipc-figure-line {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.ipc-flip svg {
+  transform: scaleX(-1);
 }
 
 .ipc-explode-bar {
@@ -424,21 +445,6 @@
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 16px;
-}
-
-.ipc-sel-clear-text {
-  display: none;
-}
-
-/* The same details as a sheet on phones: the sheet's own title and close button stand in. */
-.sheet .ipc-sel-label,
-.sheet .ipc-sel-top [data-sel-clear] {
-  display: none;
-}
-
-.sheet .ipc-sel-clear-text {
-  display: block;
-  margin-top: 8px;
 }
 
 .ipc-table-controls {
@@ -672,7 +678,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* --- Narrow screens: one pane at a time, and the table as a list --- */
+/* --- Narrow screens: the table is a sheet over the drawing (parts-sheet.ts), and a list --- */
 @media (min-width: 961px) {
   .ipc-narrow {
     display: none !important;
@@ -689,12 +695,11 @@
     display: none !important;
   }
 
-  .ipc-mobile-tabs {
-    display: flex;
-  }
-
-  .ipc-pick {
-    display: flex;
+  .ipc-figure-line {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .ipc-bottom {
@@ -702,30 +707,88 @@
     background: var(--surface-base);
   }
 
-  /* The search box takes a whole line; the filters sit under it. */
-  .ipc-search-input {
-    flex-basis: 100%;
+  .ipc-explode-bar {
+    padding-inline: var(--gutter);
   }
 
   .ipc-split {
     position: relative;
     display: block;
+    border-top: 0;
   }
 
-  .ipc-stage,
-  .ipc-table-pane {
+  .ipc-stage {
     position: absolute;
     inset: 0;
-    border-left: 0;
   }
 
   .ipc-table-pane {
+    position: absolute;
+    right: 0;
+    bottom: var(--sheet-bottom, 52px);
+    left: 0;
+    z-index: 35;
+    height: var(--sheet-height, 81px);
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-md);
+  }
+
+  .ipc-sheet-grip {
+    flex: none;
+    touch-action: none;
+    cursor: ns-resize;
+    user-select: none;
+  }
+
+  .ipc-sheet-handle {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .ipc-sheet-handle::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--text-muted);
+  }
+
+  /* Closed shows the selected part; open starts at the search, and the part is in its row. */
+  .ipc-shell[data-sheet-open] .ipc-pick,
+  .ipc-shell:not([data-sheet-open]) .ipc-table-controls,
+  .ipc-shell:not([data-sheet-open]) .ipc-table-scroll {
+    display: none;
+  }
+
+  .ipc-table-controls {
+    padding: 0 var(--gutter) 8px;
+  }
+
+  .ipc-table-controls .ipc-search-input {
+    min-height: var(--touch-min);
+    border-color: var(--border);
     background: var(--surface-base);
   }
 
-  .ipc-shell[data-mobile-pane='diagram'] .ipc-table-pane,
-  .ipc-shell[data-mobile-pane='table'] .ipc-stage {
+  /* The search box takes a whole line; the filters sit under it, where the table has the room. */
+  .ipc-search-input {
+    flex-basis: 100%;
+  }
+
+  .ipc-shell:not([data-sheet='full']):not([data-filtered]) .ipc-table-controls .ipc-filter,
+  .ipc-shell[data-sheet-side='true']:not([data-filtered]) .ipc-table-controls .ipc-filter {
     display: none;
+  }
+
+  .ipc-table-scroll {
+    overscroll-behavior: contain;
   }
 
   .ipc-index-backdrop {
@@ -772,12 +835,72 @@
   }
 
   .ipc-table tr.ipc-row.selected {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number name steps'
+      'number part steps';
+    padding-right: 4px;
+    border-bottom: 0;
     box-shadow: inset 3px 0 0 var(--selection-outline);
+  }
+
+  .ipc-table tr.ipc-row.selected .ipc-col-qty,
+  .ipc-table tr.ipc-row:not(.selected) .ipc-inline-qty {
+    display: none;
+  }
+
+  .ipc-table tr.ipc-row td.ipc-row-steps {
+    display: flex;
+    grid-area: steps;
+    align-self: center;
+  }
+
+  .ipc-table tr.ipc-row-detail,
+  .ipc-row-detail td {
+    display: block;
+  }
+
+  .ipc-row-detail {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    box-shadow: inset 3px 0 0 var(--selection-outline);
+  }
+
+  .ipc-row-detail td {
+    padding: 0 var(--gutter) 12px calc(var(--gutter) + 38px);
+    border: 0;
+  }
+
+  .ipc-row-detail p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .ipc-row-detail .ipc-sel-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .ipc-row-detail .v-tool {
+    flex: 1;
+    min-height: var(--touch-min);
+    padding: 0 4px;
+    background: var(--surface-elevated);
+  }
+
+  .ipc-row-detail .v-tool[aria-label] {
+    flex: 0 0 var(--touch-min);
   }
 
   .ipc-table tr.ipc-row td {
     display: block;
     padding: 0;
+    box-shadow: none;
+  }
+
+  .ipc-table tr.ipc-row.selected td:first-child {
     box-shadow: none;
   }
 
@@ -822,8 +945,14 @@
   }
 }
 
-/* A phone held sideways: every row of chrome costs drawing height. */
-@media (orientation: landscape) and (max-height: 520px) {
+/* A phone held sideways: the table is a column beside the drawing, its closed row level with the explode bar. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 960px) {
+  .ipc-shell {
+    --column: min(340px, 44%);
+
+    position: relative;
+  }
+
   .ipc-shell > .app-header {
     display: none;
   }
@@ -832,29 +961,46 @@
     min-height: 48px;
   }
 
-  .ipc-mobile-tabs {
-    margin-top: 4px;
+  .ipc-engine-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
   }
 
-  .ipc-mobile-tabs button {
-    min-height: 32px;
+  .ipc-figure-line {
+    flex: none;
   }
 
   .ipc-disclaimer-bar {
-    padding-block: 2px;
+    position: absolute;
+    top: 48px;
+    left: env(safe-area-inset-left);
+    z-index: 10;
+    pointer-events: none;
   }
 
-  .ipc-bottom {
-    display: flex;
+  .ipc-table-pane {
+    left: auto;
+    width: var(--column);
+    padding-right: env(safe-area-inset-right);
+    border-left: 1px solid var(--border);
+    border-radius: var(--radius-lg) 0 0;
+  }
+
+  .ipc-sheet-handle {
+    height: 16px;
   }
 
   .ipc-pick {
-    flex: 1;
-    min-width: 0;
-    min-height: 48px;
+    height: 51px;
+  }
+
+  .ipc-bottom {
+    right: var(--column);
+    padding-left: env(safe-area-inset-left);
   }
 
   .ipc-explode-bar {
-    flex: 1;
+    min-height: 68px;
   }
 }
