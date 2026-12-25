@@ -222,6 +222,10 @@ A family has dozens of engines made of mostly the same parts. A check that costs
 - **The engines of a family share a CI job**, and so a store. A new engine joins it with its `preview.json`.
 - **The weekly run trusts nothing** (`CAD_PROOFS=0`): it measures everything again and fails if a stored measurement differs. Use it locally when you doubt one.
 
+- **One pair in any other check**: `measured("overlap", function, a, b)` in `scripts/proofs.py`. The key holds the whole file the function is written in, so its helpers and constants belong in that file. `interferences()` does this already.
+- **`@memo` builders are kept between runs** when the check calls them inside `run_memo()` (`scripts/check_memo.py`).
+- **A check that passed on the same inputs is not run again.** `verify` records the hash of what each check read when it passed, and `scope` skips it while nothing in that hash changes. The weekly and manual runs skip nothing.
+
 A new gate over parts or pairs takes a `remember` argument and does the same. Test it as `scripts/test_proofs.py` does: a planted fault must be found with a warm store.
 
 ## Long-running jobs

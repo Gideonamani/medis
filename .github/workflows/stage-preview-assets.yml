@@ -41,6 +41,7 @@ jobs:
             # Keep the files an open bake pull request points at (bake-preview-models.yml), or merging it would fail.
             if git fetch --depth=1 origin preview-bake/latest 2>/dev/null; then
               CURRENT="$CURRENT"$'\n'$(git show FETCH_HEAD:preview-lab/registry/models.json | python3 -c 'import json,sys; print("\n".join(m[k]["file"] for m in json.load(sys.stdin)["models"] for k in ("asset","contract","thumbnailAsset") if k in m))')
+              CURRENT="$CURRENT"$'\n'$(git show FETCH_HEAD:preview-lab/registry/home-pictures.json | python3 -c 'import json,sys; print("\n".join(p["file"] for p in json.load(sys.stdin)["pictures"].values()))')
             fi
             EXISTING=$(gh release view "$TAG" --json assets -q '.assets[].name')
             for asset in $EXISTING; do

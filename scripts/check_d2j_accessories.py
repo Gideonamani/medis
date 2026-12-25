@@ -13,7 +13,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_baffles import build_c17
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_cowling import build_c172p_cowling
 from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import _build_oil_cooler_hoses
 from powerplants.geometry import styled
-from scripts.cad_component_exports import export_component, interferences
+from scripts.cad_component_exports import export_component, gap_mm, interferences
 from scripts.check_memo import run_memo
 
 LIMIT = 1.0  # mm³, service study comparison tolerance
@@ -28,7 +28,7 @@ def build_filler_scene(case, out):
                  for name, p in oil_filler.withdrawal_envelopes().items()]
     seated = interferences((p, obstacle) for p in parts for obstacle in fixed)
     swept = interferences((p, obstacle) for p in envelopes for obstacle in fixed)
-    seat_gap = case.distance_to(parts[1])
+    seat_gap = gap_mm(case, parts[1])
     gasket_face = min(parts[1].faces().filter_by(bd.GeomType.PLANE),
                       key=lambda face: (face.center() - oil_filler.SEAT).dot(oil_filler.AXIS))
     contact = gasket_face.intersect(case)
@@ -82,13 +82,13 @@ def build_alternator_scene(case, out):
         for deg in range(0, 360, 15)
     ]
     clear["seating_gap_mm"] = {
-        "forward shoe to case": case.distance_to(part("forward_bracket")),
-        "aft shoe to case": case.distance_to(part("aft_bracket")),
-        "forward eye to frame": frames[0].distance_to(part("forward_bracket")),
-        "aft eye to frame": frames[1].distance_to(part("aft_bracket")),
-        "link to boss": case.distance_to(part("adjusting_link")),
-        "link to spacer": part("adjusting_link").distance_to(part("adjusting_spacer")),
-        "spacer to frame": frames[0].distance_to(part("adjusting_spacer")),
+        "forward shoe to case": gap_mm(case, part("forward_bracket")),
+        "aft shoe to case": gap_mm(case, part("aft_bracket")),
+        "forward eye to frame": gap_mm(frames[0], part("forward_bracket")),
+        "aft eye to frame": gap_mm(frames[1], part("aft_bracket")),
+        "link to boss": gap_mm(case, part("adjusting_link")),
+        "link to spacer": gap_mm(part("adjusting_link"), part("adjusting_spacer")),
+        "spacer to frame": gap_mm(frames[0], part("adjusting_spacer")),
     }
     visible = [*mounts, *frames, *driven, part("belt"), known["C172P_28V_alternator_stator_band"]]
     export_component(bd.Compound(children=[case, *visible]), out, "d2j", "alternator")

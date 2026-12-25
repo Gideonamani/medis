@@ -19,8 +19,26 @@ def validate_parts(parts):
     return names
 
 
+def _overlap_mm3(first, second) -> float:
+    crossing = first.intersect(second)
+    return sum(item.volume for item in crossing.solids()) if crossing is not None else 0
+
+
+def _gap_mm(first, second) -> float:
+    return first.distance_to(second)
+
+
+def gap_mm(first, second) -> float:
+    """The distance between two shapes, measured once for the same shapes in the same places."""
+    from scripts.proofs import measured
+
+    return measured("gap", _gap_mm, first, second)
+
+
 def interferences(pairs):
-    """Audit exact intersections after a bounding-box screen."""
+    """Audit exact intersections after a bounding-box screen. A volume measured before is not measured again."""
+    from scripts.proofs import measured
+
     bounds = {}
     tested = 0
     hits = []
@@ -33,8 +51,7 @@ def interferences(pairs):
                for lo, hi, bottom, top in zip(a.min, a.max, b.min, b.max)):
             continue
         tested += 1
-        crossing = first.intersect(second)
-        volume = sum(item.volume for item in crossing.solids()) if crossing is not None else 0
+        volume = measured("overlap", _overlap_mm3, first, second)
         if volume > 1e-4:
             hits.append([first.label, second.label, round(volume, 4)])
     return {"pairs_tested": tested, "overlaps_mm3": hits}

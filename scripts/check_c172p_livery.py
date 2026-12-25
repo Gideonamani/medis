@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import build123d as bd  # noqa: E402
+import numpy as np  # noqa: E402
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform  # noqa: E402
 
 from engines.lycoming_o320_d2j import interfaces as D2J_I  # noqa: E402
@@ -29,6 +30,8 @@ from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_propeller import build_c
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import C172P_BLADE_STATIONS, C172P_PROPELLER as P  # noqa: E402
 from scripts import export_web  # noqa: E402
 from scripts.cad_component_exports import interferences  # noqa: E402
+from scripts.geometry_cache import cached_list  # noqa: E402
+from scripts.proofs import measured  # noqa: E402
 
 VOLUME_TOL = 1e-5  # relative
 VOLUME_EPS = 1e-7  # relative integration tolerance for the volumes compared
@@ -103,36 +106,40 @@ def _unrotate_x(pt, rad: float) -> tuple[float, float, float]:
     return (pt[0], pt[1] * c - pt[2] * s, pt[1] * s + pt[2] * c)
 
 
-def _ray_tri(ro, rd, v0, v1, v2) -> float | None:
-    e1 = (v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2])
-    e2 = (v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2])
-    h = (
-        rd[1] * e2[2] - rd[2] * e2[1],
-        rd[2] * e2[0] - rd[0] * e2[2],
-        rd[0] * e2[1] - rd[1] * e2[0],
-    )
-    a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2]
-    if abs(a) < 1e-9:
-        return None
-    f = 1.0 / a
-    svec = (ro[0] - v0[0], ro[1] - v0[1], ro[2] - v0[2])
-    u = f * (svec[0] * h[0] + svec[1] * h[1] + svec[2] * h[2])
-    if u < -1e-6 or u > 1.0 + 1e-6:
-        return None
-    q = (
-        svec[1] * e1[2] - svec[2] * e1[1],
-        svec[2] * e1[0] - svec[0] * e1[2],
-        svec[0] * e1[1] - svec[1] * e1[0],
-    )
-    v = f * (rd[0] * q[0] + rd[1] * q[1] + rd[2] * q[2])
-    if v < -1e-6 or u + v > 1.0 + 1e-6:
-        return None
-    return f * (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2])
+class _Slab:
+    """Triangles of the painted pieces near one height, as arrays, so a ray meets all of them in one step."""
+
+    def __init__(self, entries: list[tuple[str, tuple, tuple, tuple]]):
+        self.tags = np.array([e[0] for e in entries])
+        v0, v1, v2 = (np.array([e[k] for e in entries], float).reshape(-1, 3) for k in (1, 2, 3))
+        self.v0, self.e1, self.e2 = v0, v1 - v0, v2 - v0
+        corners = np.stack([v0, v1, v2])
+        self.low, self.high = corners.min(axis=0), corners.max(axis=0)
+
+    def closest(self, ro, rd) -> dict[str, tuple[float, float] | None]:
+        """For each piece the nearest hit of a ray: its distance along the ray, and its radius from the crank axis."""
+        ro, rd = np.asarray(ro, float), np.asarray(rd, float)
+        h = np.cross(rd, self.e2)
+        a = np.einsum("ij,ij->i", self.e1, h)
+        ok = np.abs(a) >= 1e-9
+        if abs(rd[0]) == 1.0 and abs(rd[1]) < 1e-6:
+            ok &= np.all((ro[1:] >= self.low[:, 1:] - 0.1) & (ro[1:] <= self.high[:, 1:] + 0.1), axis=1)
+        f = 1.0 / np.where(ok, a, 1.0)
+        s = ro - self.v0
+        u = f * np.einsum("ij,ij->i", s, h)
+        q = np.cross(s, self.e1)
+        v = f * (q @ rd)
+        ok &= (u >= -1e-6) & (u <= 1.0 + 1e-6) & (v >= -1e-6) & (u + v <= 1.0 + 1e-6)
+        distance = np.where(ok, f * np.einsum("ij,ij->i", self.e2, q), np.inf)
+        best: dict[str, tuple[float, float] | None] = {}
+        for tag in ("black", "gray", "white"):
+            t = float(np.where(self.tags == tag, distance, np.inf).min(initial=np.inf))
+            best[tag] = None if t == np.inf else (t, math.hypot(ro[1] + t * rd[1], ro[2] + t * rd[2]))
+        return best
 
 
 def _raw_glb_triangles(path: Path) -> dict[str, list]:
     """Triangles (mm, CAD Z-up frame) of each mesh in an uncompressed GLB, as the node decoder gives them."""
-    import numpy as np
     import pygltflib
 
     g = pygltflib.GLTF2().load(str(path))
@@ -186,6 +193,24 @@ def _blade_turn(prop_deg: float, blade_idx: int) -> float:
     return D2J_I.CRANK_ROTATION_SIGN * prop_deg + P["blade_clock_deg"].value + 180.0 * blade_idx
 
 
+def _aft_walls(black, gray, rad: float, pitch: float) -> list[float]:
+    """The distance from each aft exterior face of the black half to the gray insert."""
+    aft_distances = []
+    for face in black.faces():
+        if face.area <= 5.0:
+            continue
+        pt = _unrotate_x(tuple(face.position_at(0.5, 0.5)), rad)
+        r = math.hypot(pt[1], pt[2])
+        if not (135.0 <= r <= 840.0):
+            continue
+        nrm = _unrotate_x(tuple(face.normal_at()), rad)
+        beta = math.atan2(pitch, 2.0 * math.pi * r)
+        dot_fwd = nrm[0] * math.cos(beta) + nrm[1] * math.sin(beta)
+        if dot_fwd < -0.5:
+            aft_distances.append(face.distance_to(gray))
+    return aft_distances
+
+
 def _check_blade_separation(finished_prop: list[bd.Solid], prop_deg: float) -> dict:
     """Verify exact CAD wall thickness behind Gray insert and all expected blade parts exist."""
     by_label = {p.label: p for p in finished_prop}
@@ -201,19 +226,7 @@ def _check_blade_separation(finished_prop: list[bd.Solid], prop_deg: float) -> d
         black = by_label[black_label]
         gray = by_label[gray_label]
         rad = math.radians(-_blade_turn(prop_deg, blade_idx))
-        aft_distances = []
-        for face in black.faces():
-            if face.area <= 5.0:
-                continue
-            pt = _unrotate_x(tuple(face.position_at(0.5, 0.5)), rad)
-            r = math.hypot(pt[1], pt[2])
-            if not (135.0 <= r <= 840.0):
-                continue
-            nrm = _unrotate_x(tuple(face.normal_at()), rad)
-            beta = math.atan2(pitch, 2.0 * math.pi * r)
-            dot_fwd = nrm[0] * math.cos(beta) + nrm[1] * math.sin(beta)
-            if dot_fwd < -0.5:
-                aft_distances.append(face.distance_to(gray))
+        aft_distances = measured("aft-wall", _aft_walls, black, gray, rad, pitch)
         assert len(aft_distances) >= 10, f"blade {letter}: only {len(aft_distances)} aft exterior faces found"
         min_wall = min(aft_distances)
         blades[letter] = {
@@ -306,28 +319,14 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
                 tv2 = _unrotate_x(v2, rad)
                 zn = min(tv0[2], tv1[2], tv2[2])
                 zx = max(tv0[2], tv1[2], tv2[2])
-                yn = min(tv0[1], tv1[1], tv2[1])
-                yx = max(tv0[1], tv1[1], tv2[1])
-                xn = min(tv0[0], tv1[0], tv2[0])
-                xx = max(tv0[0], tv1[0], tv2[0])
-                entry = (tag, tv0, tv1, tv2, zn, zx, yn, yx, xn, xx)
                 for b in range(int(math.floor(zn / 20.0)), int(math.floor(zx / 20.0)) + 1):
-                    buckets.setdefault(b, []).append(entry)
+                    buckets.setdefault(b, []).append((tag, tv0, tv1, tv2))
+
+        slabs = {b: _Slab(entries) for b, entries in buckets.items()}
 
         def cast_closest(ro, rd, z_hint: float):
-            best = {"black": None, "gray": None, "white": None}
-            for tag, v0, v1, v2, zn, zx, yn, yx, xn, xx in buckets.get(int(math.floor(z_hint / 20.0)), ()):
-                if abs(rd[0]) == 1.0 and abs(rd[1]) < 1e-6:
-                    if ro[2] < zn - 0.1 or ro[2] > zx + 0.1 or ro[1] < yn - 0.1 or ro[1] > yx + 0.1:
-                        continue
-                t = _ray_tri(ro, rd, v0, v1, v2)
-                if t is None:
-                    continue
-                cur = best[tag]
-                if cur is None or t < cur[0]:
-                    pt = (ro[0] + t * rd[0], ro[1] + t * rd[1], ro[2] + t * rd[2])
-                    best[tag] = (t, math.hypot(pt[1], pt[2]))
-            return best
+            slab = slabs.get(int(math.floor(z_hint / 20.0)))
+            return slab.closest(ro, rd) if slab else {"black": None, "gray": None, "white": None}
 
         bleed_violations = []
         min_aft_clear = 999.0
@@ -421,8 +420,8 @@ def _check_propeller_glb_bleed(finished_prop: list[bd.Solid], prop_deg: float) -
 
 def _check(name: str, original, finished) -> dict:
     labels = [p.label for p in finished]
-    v0 = sum(_volume(p) for p in original)
-    v1 = sum(_volume(p) for p in finished)
+    v0 = sum(measured("volume", _volume, p) for p in original)
+    v1 = sum(measured("volume", _volume, p) for p in finished)
     painted = [p for p in finished if p.label not in {o.label for o in original} or p.label in (L.PROP_LABEL, L.UPPER_COWL, L.LOWER_COWL, L.OIL_DOOR)]
     res = interferences(list(combinations(painted, 2)))
     return {
@@ -437,11 +436,27 @@ def _check(name: str, original, finished) -> dict:
     }
 
 
+def _propeller(prop_deg: float) -> list[bd.Solid]:
+    return list(build_c172p_propeller(prop_deg=prop_deg).children)
+
+
+def _painted_propeller(prop_deg: float) -> list[bd.Solid]:
+    return L.finished_propeller(_propeller(prop_deg), prop_deg)
+
+
+def _cowling() -> list[bd.Solid]:
+    return list(build_c172p_cowling().children)
+
+
+def _painted_cowling() -> list[bd.Solid]:
+    return L.finished_cowling(_cowling())
+
+
 def main(out: Path) -> int:
-    prop = list(build_c172p_propeller(prop_deg=PROP_DEG).children)
-    finished_prop = L.finished_propeller(prop, PROP_DEG)
-    cowl = list(build_c172p_cowling().children)
-    finished_cowl = L.finished_cowling(cowl)
+    prop = cached_list("c172p_livery_propeller", _propeller, PROP_DEG, as_stored=True)
+    finished_prop = cached_list("c172p_livery_painted_propeller", _painted_propeller, PROP_DEG, as_stored=True)
+    cowl = cached_list("c172p_livery_cowling", _cowling, as_stored=True)
+    finished_cowl = cached_list("c172p_livery_painted_cowling", _painted_cowling, as_stored=True)
 
     prop_report = _check("propeller", prop, finished_prop)
     prop_report["blade_separation"] = _check_blade_separation(finished_prop, PROP_DEG)

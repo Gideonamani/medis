@@ -10,15 +10,19 @@ differs from the stored one.
 
 from __future__ import annotations
 
+import atexit
 import hashlib
 import json
 import math
+import multiprocessing
 import os
 import sqlite3
+from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
-from scripts.geometry_cache import ROOT, cache_dir
+from core.shape_print import fingerprint
+from scripts.geometry_cache import ROOT, cache_dir, enabled
 
 FORMAT = 1
 
@@ -81,3 +85,28 @@ class Proofs:
 
     def __str__(self) -> str:
         return f"{self.kind}: {self.known} known, {self.measured} measured"
+
+
+@lru_cache(maxsize=None)
+def _opened(kind: str, source: str, folder: Path) -> Proofs:
+    digest = hashlib.sha256((ROOT / "requirements.lock").read_bytes() + Path(source).read_bytes())
+    proofs = Proofs(kind, digest.hexdigest(), folder)
+    if multiprocessing.parent_process() is None:
+        atexit.register(lambda: print(f"Measurements: {proofs}"))
+    return proofs
+
+
+def measured(kind: str, measure: Callable[..., object], *what):
+    """``measure(*what)``, from the store when the same code measured the same shapes in the same places before.
+
+    The key has the whole file ``measure`` is written in, so its helpers belong in that file. What else the answer
+    depends on is a constant of that file, or a number or text among ``what``. The answer is what JSON holds."""
+    if not enabled():
+        return measure(*what)
+    proofs = _opened(kind, measure.__code__.co_filename, cache_dir() / "proofs")
+    key = proofs.key(measure.__qualname__, *(w if isinstance(w, (int, float, str)) else fingerprint(w) for w in what))
+    found = proofs.get([key])
+    if key not in found:
+        found[key] = measure(*what)
+        proofs.put(found)
+    return found[key]
