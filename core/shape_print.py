@@ -4,29 +4,41 @@ from __future__ import annotations
 
 import hashlib
 import io
-import weakref
 
-_printed: dict[int, tuple] = {}  # by id: the shape, its geometry when it was printed, the print
+KEEP = 1000  # geometries remembered in a run, the most recently used
+_geometry: dict = {}  # by its hash: [(the geometry in its own frame, its print)]
+
+
+def _geometry_print(bare) -> str:
+    """The hash of the BREP of a shape without its placement, taken the first time the run sees that geometry. A boolean
+    may raise the tolerances of the shapes it is given: a print taken after one would differ from run to run."""
+    import build123d as bd
+
+    here = hash(bare)
+    for seen, found in _geometry.get(here, ()):
+        if seen.IsEqual(bare):
+            _geometry[here] = _geometry.pop(here)
+            return found
+    text = io.BytesIO()
+    if not bd.export_brep(bd.Shape(bare), text):
+        raise ValueError("a shape cannot be written as BREP")
+    found = hashlib.sha256(text.getvalue()).hexdigest()
+    _geometry.setdefault(here, []).append((bare, found))
+    while len(_geometry) > KEEP:
+        del _geometry[next(iter(_geometry))]
+    return found
 
 
 def fingerprint(shape) -> str:
-    """The one a stored part carries (`scripts.stored_parts`), else the hash of the shape's BREP."""
+    """The one a stored part carries (`scripts.stored_parts`), else the hash of the shape's geometry and placement."""
     known = getattr(shape, "fingerprint", None)
     if known is not None:
         return known
-    before = _printed.get(id(shape))
-    if before is not None and before[0]() is shape and shape.wrapped.IsEqual(before[1]):
-        return before[2]
-    import build123d as bd
+    from OCP.TopLoc import TopLoc_Location
 
-    text = io.BytesIO()
-    if not bd.export_brep(shape, text):
-        raise ValueError(f"{getattr(shape, 'label', shape)!r} cannot be written as BREP")
-    found = hashlib.sha256(text.getvalue()).hexdigest()
-    here = id(shape)
-    # its own copy of the placement: moving the shape changes `shape.wrapped` itself
-    _printed[here] = (weakref.ref(shape, lambda _: _printed.pop(here, None)), shape.wrapped.Located(shape.wrapped.Location()), found)
-    return found
+    at = shape.wrapped.Location().Transformation()
+    placed = [at.Value(row, column) for row in (1, 2, 3) for column in (1, 2, 3, 4)]
+    return hashlib.sha256(f"{_geometry_print(shape.wrapped.Located(TopLoc_Location()))}{placed}".encode()).hexdigest()
 
 
 def loaded(shape):

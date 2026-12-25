@@ -90,6 +90,20 @@ class ProofsTest(unittest.TestCase):
         self.assertEqual(fingerprint(box), first)
         box.locate(bd.Location((5, 0, 0)))  # in place: the same object
         self.assertNotEqual(fingerprint(box), first)
+        box.locate(bd.Location((0, 0, 0)))
+        self.assertEqual(fingerprint(box), first)
+        self.assertNotEqual(fingerprint(bd.Solid.make_box(1, 2, 3.001)), first)
+
+    def test_measuring_a_shape_does_not_change_its_print(self):
+        """A boolean raises tolerances in the shapes it is given; a copy placed afterwards must still be found."""
+        import build123d as bd
+        from OCP.BRep import BRep_Builder
+        from core.shape_print import fingerprint
+
+        box = bd.Solid.make_box(1, 2, 3)
+        moved = fingerprint(box.moved(bd.Location((5, 0, 0))))
+        BRep_Builder().UpdateVertex(box.vertices()[0].wrapped, 0.01)  # what a boolean does to its arguments
+        self.assertEqual(fingerprint(box.moved(bd.Location((5, 0, 0)))), moved)
 
     def test_an_unchanged_engine_measures_nothing_and_opens_no_part(self):
         floor, hits, cold, _ = self._audit()
