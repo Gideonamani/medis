@@ -47,19 +47,28 @@ class StoredPart:
 
 def stored_list(name: str, build, *args) -> list[StoredPart]:
     """`geometry_cache.cached_list`, with parts that are not loaded yet. A miss builds and stores the group first."""
+    return _stored(name, build, args, as_list=True)["parts"]
+
+
+def _stored(name: str, build, args: tuple, as_list: bool) -> dict[str, list[StoredPart]]:
     entry = store.cache_dir() / name
     manifest = _current(entry, name, build, args)
     if manifest is None:
-        store.cached_list(name, build, *args, as_stored=True)
+        store.cached_parts(name, build, *args, as_list=as_list, as_stored=True)
         manifest = _current(entry, name, build, args)
         if manifest is None:
             raise RuntimeError(f"{name}: the geometry store did not keep what it built")
-    return [StoredPart(entry, record) for record in manifest["groups"]["parts"]]
+    return {group: [StoredPart(entry, record) for record in records] for group, records in manifest["groups"].items()}
 
 
 def engine_parts(entry: str, build, *args) -> list:
     """The parts of one group for an engine check: stored ones not loaded, or built afresh with `CAD_GEOMETRY_CACHE=0`."""
     return stored_list(entry, build, *args) if store.enabled() else store.cached_list(entry, build, *args)
+
+
+def engine_groups(entry: str, build, *args) -> dict[str, list]:
+    """`engine_parts` for a builder that returns {group: parts}."""
+    return _stored(entry, build, args, as_list=False) if store.enabled() else store.cached_parts(entry, build, *args)
 
 
 def _current(entry: Path, name: str, build, args: tuple) -> dict | None:

@@ -24,6 +24,15 @@ def _engine(shift: float = 0.0):
     return [case, lid, pin]
 
 
+def _bay() -> dict:
+    """A case under two leads, 2 mm clear of them, and a hot pipe well to the side."""
+    import build123d as bd
+
+    case, pipe = bd.Pos(50, 6, -9.5) * bd.Solid.make_box(20, 40, 10, bd.Plane((-10, -20, -5))), bd.Pos(50, 50, -20) * bd.Solid.make_cylinder(6, 40)
+    case.label, pipe.label = "case", "pipe"
+    return {"engine": [case], "installation": [pipe]}
+
+
 @unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
 class ProofsTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -92,6 +101,44 @@ class ProofsTest(unittest.TestCase):
         self.assertEqual(runs[1][1], 0)
         plain = sweep([(label, part.solid) for label, part in named], through, workers=1)
         self.assertEqual(plain, runs[1][0])
+
+    def _leads(self, lift: float = 0.0, limits=None):
+        """Audit two leads beside a hot pipe and a case, as `check_harness_audit` does."""
+        import build123d as bd
+        import numpy as np
+
+        from core.routing.audit import Lead, Limits, Station, audit, split_context
+        from scripts.proofs import Proofs
+        from scripts.stored_parts import engine_groups
+
+        leads = []
+        for name, y in (("cyl_1_upper", 0.0), ("cyl_2_upper", 12.0 + lift)):
+            ends = [Station(end, (x, y, 0.0)) for end, x in (("start", 0.0), ("end", 100.0))]
+            solid = bd.Pos(0, y, 0) * (bd.Rot(0, 90, 0) * bd.Solid.make_cylinder(2.5, 100))
+            leads.append(Lead(name, 5.0, np.array([(float(x), y, 0.0) for x in range(101)]), *ends, solid=solid))
+        parts, hot = split_context(engine_groups("bay", _bay), ("pipe",))
+        proofs = Proofs("harness", "v1")
+        report = audit("fixture", leads, parts=parts, exhaust=hot, limits=limits or Limits(), remember=proofs)
+        plain = audit("fixture", leads, parts=[(g, n, p.solid) for g, n, p in parts], exhaust=hot, limits=limits or Limits())
+        self.assertEqual(report.to_dict(), plain.to_dict())
+        return {(f.check, f.subject) for f in report.failures}, proofs.measured
+
+    def test_leads_are_measured_once_and_judged_every_time(self):
+        from core.routing.audit import Limits
+
+        clear, first = self._leads()
+        self.assertEqual(clear, set())
+        self.assertGreater(first, 0)
+        self.assertEqual(self._leads(), (set(), 0))
+        stricter, measured = self._leads(limits=Limits(part_gap=3.0))  # another limit: the same measurements, judged again
+        self.assertEqual(stricter, {("lead-part", "cyl_1_upper <-> case"), ("lead-part", "cyl_2_upper <-> case")})
+        self.assertEqual(measured, 0)
+
+    def test_a_lead_moved_onto_the_hot_pipe_is_found_with_a_warm_store(self):
+        self._leads()
+        found, measured = self._leads(lift=33.0)
+        self.assertEqual(found, {("lead-part", "cyl_2_upper <-> pipe"), ("exhaust", "cyl_2_upper <-> pipe")})
+        self.assertGreater(measured, 0)
 
     def test_a_changed_checker_measures_again(self):
         self._audit()
