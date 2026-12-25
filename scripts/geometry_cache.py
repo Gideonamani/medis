@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import ast
 import fcntl
+import functools
 import hashlib
 import importlib.util
 import inspect
@@ -41,7 +42,6 @@ import sys
 import textwrap
 import time
 from contextlib import contextmanager
-from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
@@ -94,7 +94,7 @@ def _module_file(name: str) -> str | None:
     return _found_module_file(name, ROOT, tuple(sys.path))
 
 
-@lru_cache(maxsize=None)
+@functools.lru_cache(maxsize=None)
 def _found_module_file(name: str, root: Path, search_path: tuple[str, ...]) -> str | None:
     """Looked up once per process (and search path, which `find_spec` reads): the groups of one engine ask for the same few
     hundred modules tens of thousands of times."""
@@ -134,7 +134,7 @@ def _imported(node: ast.AST, package: str) -> list[str]:
     return []
 
 
-@lru_cache(maxsize=None)
+@functools.lru_cache(maxsize=None)
 def _imports_of(source: str, package: str) -> tuple[str, ...]:
     """Every module name the text of a file may import, remembered by that text."""
     return tuple(dict.fromkeys(name for node in ast.walk(ast.parse(source)) for name in _imported(node, package)))
@@ -344,7 +344,7 @@ def _alone(entry: Path):
 
 
 def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tuple, own: dict[str, str],
-           files: set[str]) -> None:
+           files: set[str], layout=None) -> None:
     tmp = entry.with_name(entry.name + ".tmp")
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
@@ -361,7 +361,7 @@ def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tupl
                                    "valid": solid.is_valid,
                                    "box": _box(solid)})
     manifest = {"fixed": _fixed_inputs(name, args), "own": own, "sources": {rel: _sha(ROOT / rel) for rel in sorted(files)},
-                "groups": records}
+                "groups": records, "layout": layout}
     (tmp / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     shutil.rmtree(entry, ignore_errors=True)
     tmp.rename(entry)
@@ -478,10 +478,12 @@ def shared_part(store: Path, build: Callable, args: tuple, data_files=()) -> tup
     fn = inspect.unwrap(build)
     name = re.sub(r"[^\w.]+", "-", f"{fn.__module__}.{fn.__qualname__}")
     with _alone(store / name):
-        return _shared_part(store, name, build, args, data_files)
+        parts, _, how = _shared_part(store, name, build, args, data_files, lambda built: (list(built), None))
+    return parts, how
 
 
-def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_files) -> tuple[list[bd.Shape], str]:
+def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_files, pack: Callable) -> tuple[list[bd.Shape], object, str]:
+    """The stored solids, their layout and "hit" or "miss". ``pack`` turns what ``build`` returned into the two."""
     described = tuple(describe(a) for a in args)
     own, files = _inputs(build, args)
     for extra in functions_in(args):
@@ -500,12 +502,12 @@ def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_file
                 parts = _load(entry, manifest)["parts"]
                 os.utime(entry, None)
                 _used.add(entry)
-                return parts, "hit"
+                return parts, manifest["layout"], "hit"
         except Exception as exc:
             print(f"BREP {name} invalid entry: {exc}", flush=True)
     with _sharing(store), guarded():
-        built = list(build(*args))
-    _store(entry, {"parts": built}, name, described, own, files)
+        built, layout = pack(build(*args))
+    _store(entry, {"parts": built}, name, described, own, files, layout)
     _used.add(entry)
     # Use the stored copy, not the shapes just built: a shape read back from BREP tessellates differently from the
     # one in memory, so this makes a cold bake write the same GLB as a warm one, and lets two engines that build the
@@ -515,7 +517,97 @@ def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_file
              and all(c in "0123456789abcdef" for c in p.name) and (p / "manifest.json").is_file()]
     for stale in sorted(older, key=lambda p: p.stat().st_mtime_ns, reverse=True)[KEEP:]:
         shutil.rmtree(stale)
-    return parts, "miss"
+    return parts, layout, "miss"
+
+
+def stored_facts(build: Callable, *args):
+    """What ``build(*args)`` says in plain JSON data, kept while nothing it can reach changes: for a check that builds
+    parts only to count or name them."""
+    if not enabled():
+        return build(*args)
+    fn = inspect.unwrap(build)
+    name = re.sub(r"[^\w.]+", "-", f"{fn.__module__}.{fn.__qualname__}")
+    described = tuple(describe(a) for a in args)
+    own, files = _inputs(build, args)
+    key = json.dumps([_fixed_inputs(name, described), own, {rel: _sha(ROOT / rel) for rel in sorted(files)}], sort_keys=True)
+    target = cache_dir() / "facts" / f"{name}-{hashlib.sha256(json.dumps(described).encode()).hexdigest()[:12]}.json"
+    with _alone(target):
+        try:
+            kept = json.loads(target.read_text(encoding="utf-8"))
+            if kept["key"] == key:
+                return kept["facts"]
+        except (OSError, ValueError, KeyError):  # none yet, or damaged: ask the builder
+            pass
+        with _sharing(cache_dir() / "shared"), guarded():
+            facts = json.loads(json.dumps(build(*args)))
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"key": key, "facts": facts}), encoding="utf-8")
+        tmp.replace(target)
+        return facts
+
+
+class _NotStorable(Exception):
+    """The store cannot give back ``result`` as it was built."""
+
+    def __init__(self, result):
+        super().__init__(type(result).__name__)
+        self.result = result
+
+
+def _pack(result) -> tuple[list[bd.Shape], object]:
+    """The solids of a builder's result, and where each belongs in its lists, tuples and dicts (JSON)."""
+    solids: list[bd.Shape] = []
+
+    def visit(value):
+        if isinstance(value, (list, tuple)) and type(value) in (list, tuple):
+            return [type(value).__name__, [visit(v) for v in value]]
+        if type(value) is dict and all(isinstance(k, str) for k in value):
+            return ["dict", [[k, visit(v)] for k, v in value.items()]]
+        if (type(value) not in KINDS.values() or value.children or getattr(value, "joints", None)
+                or not value.solids() or any(value is s for s in solids)):
+            raise _NotStorable(result)
+        solids.append(value)
+        return None
+
+    return solids, visit(result)
+
+
+def _unpack(layout, solids):
+    if layout is None:
+        return next(solids)
+    kind, held = layout
+    if kind == "dict":
+        return {k: _unpack(v, solids) for k, v in held}
+    return {"list": list, "tuple": tuple}[kind](_unpack(v, solids) for v in held)
+
+
+def stored_call(build: Callable, args: tuple, kwargs: dict):
+    """``build(*args, **kwargs)`` from the shared store, for a builder that returns a solid, or lists, tuples and dicts of
+    them (`scripts.check_memo.run_memo`). What the store cannot give back as it was, a shape with children or joints or a
+    face, is handed over as built. A builder or an argument that cannot be keyed is called as if there were no store."""
+    fn = inspect.unwrap(build)
+    signature = inspect.signature(fn)
+    if not enabled() or any(p.kind not in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY) for p in signature.parameters.values()):
+        return build(*args, **kwargs)
+    bound = signature.bind(*args, **kwargs)
+    bound.apply_defaults()
+    names, values = tuple(bound.arguments), tuple(bound.arguments.values())
+    try:
+        tuple(map(describe, values))
+        _inputs(fn, values)
+    except (TypeError, OSError):
+        return build(*args, **kwargs)
+    call = functools.wraps(fn)(lambda *given: fn(**dict(zip(names, given))))
+    store = cache_dir() / "shared"
+    name = "call." + re.sub(r"[^\w.]+", "-", f"{fn.__module__}.{fn.__qualname__}")
+    start = time.monotonic()
+    try:
+        with _alone(store / name):
+            solids, layout, how = _shared_part(store, name, call, values, (), _pack)
+    except _NotStorable as as_built:
+        return as_built.result
+    print(f"      stored call {how}: {fn.__qualname__} ({len(solids)} solids) in {time.monotonic() - start:.1f}s", flush=True)
+    return _unpack(layout, iter(solids))
 
 
 def _sharing(store: Path):
