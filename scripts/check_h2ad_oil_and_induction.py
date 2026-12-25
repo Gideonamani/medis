@@ -30,6 +30,7 @@ import check_h2ad_cylinders as cylinders  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
+from scripts.proofs import measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cylinder as Y  # noqa: E402
@@ -75,6 +76,10 @@ def check_solids(fails: list[str]) -> dict:
     return {"solids": len(parts), "parts": counts}
 
 
+def _distance(a, b) -> float:
+    return a.distance_to(b)
+
+
 def check_pump(fails: list[str]) -> dict:
     body = [p for p in cylinders._boxed(cylinders._loose(O.build_pump_body()))]
     pitch = 360.0 / O.TEETH / abs(I.GEAR_TRAIN.speed("pump"))
@@ -86,7 +91,7 @@ def check_pump(fails: list[str]) -> dict:
         for a, b in itertools.combinations(parts, 2):
             cylinders._compare([a], [b], fails, f"pump at {deg:.1f} deg")
         one, two = (next(p for p, _ in parts if key in p.label) for key in ("LW15998", "LW15997"))
-        gaps[f"{deg:.1f}"] = round(one.distance_to(two), 3)
+        gaps[f"{deg:.1f}"] = round(measured("h2ad-gap", _distance, one, two), 3)
         if gaps[f"{deg:.1f}"] > 0.5:
             fails.append(f"pump at {deg:.1f} deg: the impellers stand {gaps[f'{deg:.1f}']} mm apart")
     if I.GEAR_TRAIN.speed("pump") != -I.GEAR_TRAIN.speed("oil_impeller"):
@@ -108,7 +113,7 @@ def check_installed(fails: list[str]) -> dict:
     for n in I.CYLINDERS:  # each pipe sits on its port's gasket
         pipe = next(p for p in cylinders._loose(N.build_intake_pipe(n)) if "70485" in p.label)
         gasket = next(p for p in cylinders._loose(Y.build_cylinder(n)) if "71973" in p.label)
-        port_gap[n] = round(pipe.distance_to(gasket), 3)
+        port_gap[n] = round(measured("h2ad-gap", _distance, pipe, gasket), 3)
         if port_gap[n] > 0.02:
             fails.append(f"intake pipe {n} is {port_gap[n]} mm from its gasket")
     return {"pairs_compared": pairs, "pipe_to_gasket_mm": port_gap}
@@ -116,7 +121,7 @@ def check_installed(fails: list[str]) -> dict:
 
 def check_running(fails: list[str]) -> dict:
     still = cylinders._boxed(p for p in fixed() if PRINT not in p.label)
-    gage = next(p for p, _ in still if "LW14784" in p.label)
+    gage, gage_box = next(q for q in still if "LW14784" in q[0].label)
     out = {}
     for deg in train.POSES:
         moving = cylinders._boxed(q for group in (CT.build_crankshaft(deg), CT.build_camshaft(deg), CT.build_pump_gear(deg),
@@ -124,8 +129,8 @@ def check_running(fails: list[str]) -> dict:
         pump = cylinders._boxed(turning(deg))
         pairs = cylinders._compare(moving, still, fails, f"{deg:g} deg") + cylinders._compare(pump, moving, fails, f"{deg:g} deg")
         pairs += cylinders._compare(pump, case_check.case(), fails, f"{deg:g} deg")
-        near = [q for q, box in moving if train._near(box, gage.bounding_box(), 10.0)]
-        out[f"{deg:g}"] = {"pairs": pairs, "gage_clearance_mm": round(min((gage.distance_to(q) for q in near), default=10.0), 2)}
+        near = [q for q, box in moving if train._near(box, gage_box, 10.0)]
+        out[f"{deg:g}"] = {"pairs": pairs, "gage_clearance_mm": round(min((measured("h2ad-gap", _distance, gage, q) for q in near), default=10.0), 2)}
         if not all(stated_motion(p) for p, _ in pump):
             fails.append("a part of the pump's shafts states no motion")
         del moving, pump, near
