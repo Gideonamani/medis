@@ -13,6 +13,9 @@ Vendor accessories such as magnetos, starters, alternators and oil filters fit m
 | `bendix_s20/` | Bendix S4LN-21, LW-51360-37: `geometry.py` and the PC-303 `catalog.py` | IO-320-B1A PC-303 configuration, `components/catalogs/bendix_s20_pc303.py` |
 | `electro_mz_6222/` | Electro MZ-6222 starter, photo-derived exterior with a sliding pinion study | IO-320-B1A, O-320-D2J |
 | `electro_mz_6222_detail/` | The same starter with illustrative internals (motor, brush gear, 11/37 internal reduction, clutch, bolts) for the Explore model; a separate folder so the installed engines are not rebaked | Explore only |
+| `kelly_erz_8011/` | Kelly ERZ-8011 / ERB-8011 starter (Lycoming 31A26041 / 31B26040), exterior after PC-122-H Fig. 19 with a sliding pinion; sizes illustrative | O-320-H2AD |
+| `bendix_d3000/` | Bendix D-3000 series dual magneto (10-682555-14), exterior after PC-122-H Fig. 18 with its drive coupling; sizes illustrative | O-320-H2AD |
+| `charging_units/` | Delco-Remy 1101900 and 1101915 generators, Prestolite ALX-8403 and InterAv A-152A alternators, photo-informed with illustrative internals | IO-320-B1A (1101915), O-320-D2J and O-320-H2AD (ALX-8403) |
 | `plane_power_10_1051/` | Plane-Power 10-1051 alternator: `geometry.py` and the photo-led `photo.py` | Standalone studies |
 | [`champion_oil_filter/`](champion_oil_filter/README.md) | Champion spin-on oil filters, CH48111-1 and CH48110-1: `spec.py`, `geometry.py` and the `models.py` entry points | O-320-D2J (CH48111-1), IO-320-B1A (CH48110-1) |
 

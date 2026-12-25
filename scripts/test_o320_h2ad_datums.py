@@ -190,6 +190,32 @@ class SumpTests(unittest.TestCase):
             I.GEAR_TRAIN.tooth_phase_deg("oil_impeller")
 
 
+class ElectricalTests(unittest.TestCase):
+    """Starter pad, alternator mount, magneto drive and drain seats (PC-122-H Figs. 1, 11, 18 and 19)."""
+
+    def test_the_starter_has_a_square_of_three_studs_and_a_bolt(self):
+        places = {*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY}
+        self.assertEqual(places, {(x, y) for x in (-52.0, -132.0) for y in (32.0, 106.0)})
+
+    def test_the_magneto_turns_at_crank_speed(self):
+        self.assertEqual(I.GEAR_TRAIN.speed("magneto"), -I.GEAR_TRAIN.speed("crank"))
+
+    def test_a_drain_seat_is_on_its_cylinders_side_beside_the_lower_plug(self):
+        for n, (x, y, z) in I.DRAIN_SEATS.items():
+            c = I.CYLINDERS[n]
+            self.assertGreater(y * c.bank_sign, 0.0)
+            self.assertAlmostEqual(x - c.x, -c.bank_sign * I.DRAIN_LANE)
+            self.assertLess(z, -87.0, "below the cylinder's flange")
+            if n > 2:
+                self.assertGreater(z - 11.0, I.S.sump_flange_z + 16.0, "above the sump's joint")
+
+    def test_the_alternator_bolts_miss_the_parting_bolts(self):
+        for x, _ in I.ALTERNATOR_BOLTS_XY:
+            for bx, bz in I.SPLIT_BOLTS_XZ:
+                if bz < I.ALTERNATOR_PAD_Z + 24.0 and bx > -160.0:
+                    self.assertGreater(abs(x - bx), 4.0 + 3.2 + 1.5)
+
+
 class EvidenceTests(unittest.TestCase):
     def test_every_claim_says_where_it_comes_from(self):
         for name, claim in SPEC.items():

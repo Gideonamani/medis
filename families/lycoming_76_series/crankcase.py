@@ -86,6 +86,11 @@ def _sump_flange(v, side: int) -> bd.Shape:
     return bd.extrude(face, amount=SUMP_FLANGE, dir=(0, 0, 1)) & _box((-700.0, 0.0), (0.0, 200.0), (v.sump_z, v.sump_z + SUMP_FLANGE))
 
 
+def _alternator_pad(v) -> bd.Solid:
+    xs, y = [x for x, _ in v.alternator_bolts], v.alternator_bolts[0][1]
+    return _box((min(xs) - 13.0, max(xs) + 13.0), (y - 13.0, y + 13.0), (v.alternator_z, v.alternator_z + 32.0))
+
+
 def _outside(v, side: int) -> list[bd.Shape]:
     x_rear, x_wall = v.x_rear, v.rear_chamber[1]
     out = [_loft(NOSE), C.prism_yz(FRONT_BOX, -157.7, -47.7), C.prism_yz(MAIN, -513.0, -150.0),
@@ -109,13 +114,16 @@ def _outside(v, side: int) -> list[bd.Shape]:
                 C.prism_yz(((40, -96), (110, -96), (102, -60), (60, -40)), px1 - 24.0, px1 - 16.0),
                 _box((-124.0, -72.0), (90.0, 104.0), (88.0, 148.0)),  # fuel pump pad
                 _box((x_rear - 6.0, x_wall), (v.pump[0] - 48.0, v.pump[0] + 50.0), (v.pump[1] - 51.0, v.pump[1] + 51.0)),
-                _cyl_y(-540.0, 176.0, 40.0, 92.0, 30.0)]  # breather elbow boss
+                _cyl_y(-540.0, 176.0, 40.0, 92.0, 30.0),  # breather elbow boss
+                C.cyl_x(v.strut_boss[0] - 32.0, v.strut_boss[0], 16.0, *v.strut_boss[1:])]
     else:
         (my, mz), ((fy0, fy1), (fz0, fz1)) = v.magneto, FILTER_PAD
         out += [C.cyl_x(x_rear - 6.0, x_wall, v.magneto_opening + 18.0, my, mz),
                 *(C.cyl_x(x_rear - 6.0, x_wall, 20.0, y, z) for y, z in v.magneto_studs),
                 _box((x_rear - 4.0, x_wall), (fy0, fy1), (fz0, fz1)),
-                C.cyl_z(120.0, 200.0, 46.0, v.filler[0], -v.filler[1])]
+                C.cyl_z(120.0, 200.0, 46.0, v.filler[0], -v.filler[1]),
+                _alternator_pad(v), C.cyl_x(v.link_boss[0] - 50.0, v.link_boss[0], 20.0, *v.link_boss[1:])]
+    out += [C.cyl_along((x, 78.0, z), (x, y, z), 22.0) for x, y, z in v.drain_seats[side]]
     out.append(C.cyl_x(x_rear, x_wall, 36.0, 0.0, v.cam_z))
     out.append(C.cyl_x(x_rear, x_wall, 16.0, *v.tach_stud))
     return out
@@ -147,6 +155,8 @@ def _inside(v, side: int) -> list[bd.Shape]:
     out += [C.cyl_z(v.sump_z, v.sump_z + SUMP_FLANGE, 15.0, x, y) & _sump_flange(v, side) for x, y in v.sump_bolts[side]]
     if side > 0:
         out.append(C.cyl_z(v.sump_z, v.sump_z + 40.0, 25.0, *v.sump_oil_hole))
+    else:
+        out.append(C.cyl_x(v.magneto_bushing[0], v.rear_chamber[0] + 2.0, v.magneto_bushing[2] + 11.0, *v.magneto))
     return out
 
 
@@ -190,14 +200,20 @@ def _cuts(v, side: int) -> list[bd.Shape]:
                 C.cyl_x(x_rear - 8.0, x_rear + 10.0, v.pump_idler_dia + 0.1, py + idler, pz),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 8.0, 6.35, y, z) for y, z in v.pump_dowels),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 8.0, y, z) for y, z in v.pump_studs),
-                _cyl_y(-540.0, 176.0, 50.0, 100.0, 21.0)]
+                _cyl_y(-540.0, 176.0, 50.0, 100.0, 21.0),
+                C.cyl_x(v.strut_boss[0] - 19.0, v.strut_boss[0] + 1.0, 8.0, *v.strut_boss[1:])]
     else:
         my, mz = v.magneto
         out += [C.cyl_x(x_rear - 8.0, v.rear_chamber[1] + 3.0, v.magneto_opening, my, mz),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 8.0, y, z) for y, z in v.magneto_studs),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 6.4, y, z) for y, z in v.filter_holes),
                 C.cyl_x(x_rear - 8.0, x_rear + 9.0, 14.0, 46.0, 66.0), C.cyl_x(x_rear - 8.0, x_rear + 9.0, 14.0, 72.0, 66.0),
-                C.cyl_z(100.0, 201.0, 30.0, v.filler[0], -v.filler[1])]
+                C.cyl_z(100.0, 201.0, 30.0, v.filler[0], -v.filler[1]),
+                *(C.cyl_z(v.alternator_z - 1.0, v.alternator_z + 20.0, 8.0, x, y) for x, y in v.alternator_bolts),
+                C.cyl_x(v.link_boss[0] - 20.0, v.link_boss[0] + 1.0, 8.0, *v.link_boss[1:]),
+                C.cyl_x(v.magneto_bushing[0] - 1.0, *v.magneto_bushing[1:], my, mz)]
+    for x, y, z in v.drain_seats[side]:  # nipple thread, then the passage into the crank bay
+        out += [C.cyl_along((x, y - 12.0, z), (x, y + 1.0, z), 13.2), C.cyl_along((x, 60.0, z), (x, y, z), 9.0)]
     out += [C.cyl_x(x_rear - 1.0, v.rear_chamber[1] + 4.0, 25.5, 0.0, cam), C.cyl_x(x_rear - 1.0, x_rear + 11.0, 6.4, *v.tach_stud)]
     out += [_cyl_y(x, z, -1.0, DOWEL[1] / 2 + 0.2, DOWEL[0]) for x, z in v.dowels]
     return out
@@ -206,13 +222,14 @@ def _cuts(v, side: int) -> list[bd.Shape]:
 def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]:
     """One half in place. `values` are (name, value) pairs of plain data: see the engine's `subassemblies/crankcase.py`."""
     v = SimpleNamespace(**dict(values))
-    v.cylinders, v.rods, v.lifters, v.sump_bolts = (dict(m) for m in (v.cylinders, v.rods, v.lifters, v.sump_bolts))
+    v.cylinders, v.rods, v.lifters, v.sump_bolts, v.drain_seats = (dict(m) for m in (v.cylinders, v.rods, v.lifters, v.sump_bolts, v.drain_seats))
     before, C.BOP_CHECK = C.BOP_CHECK, False
     try:
         allowed = [_outline(v.outline, 0.0, 125.0), _box((v.x_rear - 10.0, v.x_rear + 1.0), (0.0, 125.0), (v.sump_z, 208.0)), _sump_flange(v, side)]
         # What stands proud of the parting line: the starter pad on the left, the oil filler on the right.
         allowed.append(_box(v.starter_x, v.starter_y, (v.starter_z, 0.0)) if side > 0 else
                        C.cyl_z(100.0, 200.0, 46.0, v.filler[0], -v.filler[1]))
+        allowed.append(C.cyl_x(v.strut_boss[0] - 32.0, v.strut_boss[0], 16.0, *v.strut_boss[1:]) if side > 0 else _alternator_pad(v))
         allowed += [_cyl_y(x, z, 0.0, RAIL, 14.0) for x, z, *_ in v.split_bolts]
         silhouette = fuse_all(allowed)
         body = fuse_all(_outside(v, side))

@@ -38,7 +38,6 @@
   "engines/lycoming_o320_d2j/subassemblies/accessories_and_plumbing.py": {
     "engines.lycoming_io320_b1a.interfaces": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
     "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
-    "engines.lycoming_io320_b1a.subassemblies.charging_variants": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
     "engines.lycoming_io320_b1a.subassemblies.oil_filter_bypass": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory."
   },
   "engines/lycoming_o320_d2j/subassemblies/ipc_hardware.py": {

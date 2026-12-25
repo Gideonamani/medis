@@ -27,6 +27,7 @@ from cad import model
 from cad.build123d import memo
 
 from accessories.bendix_s20 import geometry as bendix
+from accessories.charging_units import geometry as charging_units
 from accessories.slick_4300 import geometry as slick
 from accessories.slick_4250 import geometry as slick_4200
 from accessories.champion_oil_filter.spec import APPLICATIONS as FILTER_APPLICATIONS
@@ -36,7 +37,7 @@ from core.part_roles import with_role
 from core.primitives import hex_bolt_with_washer
 from families.lycoming_parallel_valve import cylinder_assembly, placement
 from families.lycoming_parallel_valve.placement import RearStack, rear_pose
-from engines.lycoming_io320_b1a.subassemblies import charging_variants, oil_filter_bypass
+from engines.lycoming_io320_b1a.subassemblies import oil_filter_bypass
 from engines.lycoming_o320_d2j import harness_routes as HR, harness_stations as HS, interfaces as I, ports as P
 from engines.lycoming_o320_d2j.spec import OIL_FILTER, S
 from engines.lycoming_o320_d2j.subassemblies import oil_sump_lw10828
@@ -196,7 +197,7 @@ def build_bracketed_alternator(one_bracket: str | None = None) -> list[bd.Solid]
     x = belt_x - 15.0
     pose = rear_pose(x, (y, z), 90)
     alt_parts = placement.placed(
-        charging_variants.build_variant("alx-8403"),
+        charging_units.build_variant("alx-8403"),
         pose,
         "C172P_28V_alternator",
         (

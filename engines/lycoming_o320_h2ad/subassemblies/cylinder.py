@@ -199,6 +199,23 @@ def shroud_parts(side: str) -> list[bd.Shape]:
     return out
 
 
+def _turn_elbow() -> bd.Location:
+    """The borrowed elbow lets oil out away from the crankcase; Fig. 11's tube leaves along the head instead."""
+    face, _ = PV._review_drain_seat()
+    return bd.Location(tuple(face)) * bd.Rot(Y=-90) * bd.Location(tuple(-face))
+
+
+def drain_elbow() -> bd.Shape:
+    return PV._review_drain_elbow().moved(_turn_elbow())
+
+
+def drain_outlet() -> tuple[bd.Vector, bd.Vector]:
+    """Tip of the drain elbow and the way it points, in the cylinder's frame."""
+    face, axis = PV._review_drain_seat()
+    way = (axis + bd.Vector(-1, 0, 0)).normalized()
+    return face + axis * 5 + way * 13 + bd.Vector(0, BOX_Y, BOX_Z), way
+
+
 @memo
 def head_dress_parts() -> list[bd.Shape]:
     """Shroud lock, plug inserts, port gaskets, exhaust studs, drain elbow and base seal."""
@@ -208,7 +225,7 @@ def head_dress_parts() -> list[bd.Shape]:
     nut = hex_head(11.1, 5.6, chamfer_top=0.4).moved(bd.Location((0, y, post + 1.6))) - C.cyl_z(post, post + 10, 6.4, 0, y)
     box = [M.style(lock, "shroud_tube_spring_LW14995", "polished_steel"), M.style(plate, "shroud_lockplate_LW12272", "plated_bolt_steel"),
            M.style(nut, "shroud_lock_nut_STD1411", "fastener_cadmium"), M.style(C.cyl_z(196.1, 196.1 + 23.0, 6.3, 0, y), "shroud_lock_stud_25C_8", "fastener_black")]
-    elbow = M.style(PV._review_drain_elbow(), "rocker_drain_elbow_LW15360", "bearing_bronze")
+    elbow = M.style(drain_elbow(), "rocker_drain_elbow_LW15360", "bearing_bronze")
     out = [_placed(p, BOX) for p in (*box, elbow)] + [M.style(PV._torus(SEAL_R, 1.19, 0, 0, SEAL_Z), "cylinder_base_seal_71481", "rubber_seal")]
     for side in (-1, 1):
         inner, mouth = (bd.Vector(p) for p in PV._plug_path(side))

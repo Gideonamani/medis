@@ -42,10 +42,13 @@ def case_values() -> tuple:
         ("pump_idler_dia", S.pump_idler_shaft_dia), ("pump_dowels", I.PUMP_DOWELS_YZ),
         ("pump", (I.PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset, I.PUMP_CENTER_YZ[1])), ("pump_bore", S.pump_body_bore),
         ("magneto", (-I.MAGNETO_CENTER_YZ[0], I.MAGNETO_CENTER_YZ[1])), ("magneto_opening", S.magneto_opening),
-        ("starter_x", I.STARTER_PAD_X), ("starter_y", I.STARTER_PAD_Y), ("starter_z", I.STARTER_PAD_Z), ("starter_studs", I.STARTER_STUDS_XY),
+        ("starter_x", I.STARTER_PAD_X), ("starter_y", I.STARTER_PAD_Y), ("starter_z", I.STARTER_PAD_Z), ("starter_studs", (*I.STARTER_STUDS_XY, I.STARTER_BOLT_XY)),
         ("filler", I.FILLER_XY), ("pump_studs", I.PUMP_STUDS_YZ), ("magneto_studs", tuple((-y, z) for y, z in I.MAGNETO_STUDS_YZ)),
         ("filter_holes", tuple((-y, z) for y, z in I.FILTER_HOLES_YZ)), ("tach_stud", I.TACH_STUDS_YZ[0]), ("dowels", I.CASE_DOWELS_XZ),
-        ("drains", I.DRAIN_SLOTS_X),
+        ("drains", I.DRAIN_SLOTS_X), ("magneto_bushing", (*I.MAGNETO_BUSHING_X, 28.6)),
+        ("alternator_z", I.ALTERNATOR_PAD_Z), ("alternator_bolts", tuple((x, -y) for x, y in I.ALTERNATOR_BOLTS_XY)),
+        ("strut_boss", I.STRUT_BOSS), ("link_boss", (I.LINK_BOSS[0], -I.LINK_BOSS[1], I.LINK_BOSS[2])),
+        ("drain_seats", by_side((1 if y > 0 else -1, (x, abs(y), z)) for x, y, z in I.DRAIN_SEATS.values())),
     )
 
 
