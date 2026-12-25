@@ -3,6 +3,7 @@
 @import './pages.css';
 @import './ipc.css';
 @import './arcade.css';
+@import './home.css';
 
 * {
   box-sizing: border-box;
@@ -742,34 +743,6 @@ textarea {
   padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 
-.explore-intro {
-  padding: 16px var(--gutter);
-}
-
-.explore-intro h1 {
-  margin: 0 0 12px;
-  font-size: 32px;
-  line-height: 38px;
-}
-
-.explore-intro p {
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 24px;
-}
-
-.explore-picture {
-  height: clamp(170px, 30dvh, 260px);
-  margin: 0 var(--gutter);
-}
-
-.explore-featured {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px var(--gutter);
-}
-
 .model-item-name {
   display: block;
   font-size: 16px;
@@ -788,14 +761,26 @@ textarea {
   scroll-margin-top: 56px;
 }
 
-.section-head {
+.library-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 0 var(--gutter);
+  gap: 12px;
+  padding: 12px var(--gutter);
 }
 
-.section-head h2,
+.library-head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+}
+
+.library-count {
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
 .manuals h2 {
   margin: 0;
   font-size: 18px;
@@ -814,6 +799,7 @@ textarea {
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  scrollbar-width: none;
   padding: 4px 0;
 }
 
@@ -827,6 +813,10 @@ textarea {
   color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
+}
+
+.library .chip {
+  min-height: var(--touch-min);
 }
 
 .chip[aria-pressed='true'] {
@@ -1109,60 +1099,21 @@ textarea {
     padding-bottom: 48px;
   }
 
-  .explore-hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      'intro picture'
-      'featured picture';
-    align-content: center;
-    column-gap: 48px;
-    padding: 24px var(--gutter);
-  }
-
-  .explore-intro {
-    grid-area: intro;
-    align-self: end;
-    padding: 0;
-  }
-
-  .explore-intro h1 {
-    font-size: 56px;
-    line-height: 64px;
-  }
-
-  .explore-intro p {
-    max-width: 420px;
-  }
-
-  .explore-picture {
-    grid-area: picture;
-    height: 340px;
-    margin: 0;
-  }
-
-  .explore-featured {
-    grid-area: featured;
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    padding: 24px 0 0;
+  .library-head {
+    justify-content: flex-start;
+    padding-top: 32px;
   }
 
   .library-tools {
     margin-bottom: 8px;
   }
 
-  .view-all {
-    display: none;
-  }
-
   .search-field {
     display: flex;
     align-items: center;
     gap: 8px;
-    width: 280px;
-    min-height: 40px;
+    width: 300px;
+    min-height: var(--touch-min);
     padding: 0 12px;
     border-radius: var(--radius-sm);
     background: var(--surface-subtle);
@@ -1214,7 +1165,6 @@ textarea {
 }
 
 /* Big pictures show the whole model; the tile colour matches the render's own backdrop. */
-.explore-picture img,
 .detail-picture img {
   object-fit: contain;
 }

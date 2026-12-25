@@ -1,5 +1,5 @@
 import type { ModelCategory, ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
-import { escapeHtml, formatMb } from './html.ts';
+import { escapeHtml } from './html.ts';
 import { icons } from './icons.ts';
 import { STALE_NOTICE_HTML, thumbnailImg, watchForStalePictures } from './thumbnail.ts';
 import { kindLine, shortDetail, shortName, statusLine } from './model-text.ts';
@@ -31,43 +31,17 @@ function modelRow(model: PreviewModelEntry): string {
 
 export function renderLibraryView(
   container: HTMLElement,
-  registry: ModelRegistry,
-  modelsInDevelopment: number
+  registry: ModelRegistry
 ): void {
-  const featured = registry.models.find((m) => m.featured) ?? registry.models[0];
-  // Engines of one family share their part library file: count it once.
-  const totalBytes = [...new Map(registry.models.map((m) => [m.asset.file, m.asset.transferBytes])).values()]
-    .reduce((sum, bytes) => sum + bytes, 0);
   let filter = FILTERS[0];
   let query = '';
 
   container.innerHTML = `
     <main class="explore">
-      <section class="explore-hero">
-        <div class="explore-intro">
-          <h1>Tinker in 3D</h1>
-          <p>Interactive aircraft systems, components and maintenance learning models.</p>
-        </div>
-        <div class="thumb-tile explore-picture">${thumbnail(featured, `${featured.name} preview`, true)}</div>
-        <div class="explore-featured">
-          <div>
-            <div class="model-item-name">${escapeHtml(shortName(featured))}</div>
-            <div class="model-item-kind">${escapeHtml(featured.designation.split('·').pop()!.trim())}</div>
-          </div>
-          <a class="button-primary" href="${detailHash(featured)}">Explore model</a>
-        </div>
-      </section>
-
-      <dl class="stat-strip">
-        <div><dt>models</dt><dd>${registry.models.length}</dd></div>
-        <div><dt>in development</dt><dd>${modelsInDevelopment}</dd></div>
-        <div><dt>total size</dt><dd>${formatMb(totalBytes)}</dd></div>
-      </dl>
-
       <section class="library" aria-labelledby="library-title">
-        <div class="section-head">
-          <h2 id="library-title">Model library</h2>
-          <button class="text-button view-all">View all</button>
+        <div class="library-head">
+          <h1 id="library-title">Model library</h1>
+          <span class="library-count" aria-live="polite"></span>
         </div>
         <div class="library-tools">
           <div class="chip-row" role="group" aria-label="Filter by kind">
@@ -87,6 +61,7 @@ export function renderLibraryView(
   `;
 
   const list = container.querySelector<HTMLUListElement>('.model-list')!;
+  const count = container.querySelector<HTMLElement>('.library-count')!;
   watchForStalePictures(container.querySelector<HTMLElement>('.stale-note')!);
   const renderList = () => {
     const needle = query.trim().toLowerCase();
@@ -96,6 +71,7 @@ export function renderLibraryView(
       const text = `${m.name} ${m.designation} ${shortDetail(m)} ${m.id} ${m.summary} ${m.revision} ${m.status}`;
       return text.toLowerCase().includes(needle);
     });
+    count.textContent = shown.length === 1 ? '1 model' : `${shown.length} models`;
     list.innerHTML = shown.length
       ? shown.map(modelRow).join('')
       : '<li class="empty-note">No models match.</li>';
@@ -114,10 +90,5 @@ export function renderLibraryView(
     query = (event.target as HTMLInputElement).value;
     renderList();
   });
-  container.querySelector('.view-all')!.addEventListener('click', () => {
-    container.querySelector<HTMLButtonElement>('[data-filter="0"]')!.click();
-    container.querySelector('.library')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
   renderList();
 }

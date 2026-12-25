@@ -19,6 +19,7 @@
 
 ## Browser & Visual QA Checklist
 
+- [x] **Home (`#/home`)**: the hero steps through its five views, holds the one pressed and goes on after a press elsewhere; stays still with reduced motion; every card opens what it names. Opening the site without a link returns to the tab last used.
 - [x] **Model Library (`#/library`)**: cards render with real WebGL thumbnails, status/category badges, revision, transfer size, completeness chips; category, status, and search filters work.
 - [x] **Development Pipeline Dashboard (`#/pipeline`)**: displays 7-stage MEDIS release pipeline, KPI counters, per-model progress bars, 7-stage milestone rail, Completed vs Remaining checklists, blocker badges, GitHub issue links, and direct "Inspect 3D Preview" launch buttons.
 - [x] **All 5 Flagship Models Load Cleanly**: C172P + O-320-D2J installation, Lycoming O-320-D2J, Lycoming IO-320-B1A, PA-30 Left Powerplant, Bendix S-20 Magneto Cutaway all load with 0 runtime/console errors.
