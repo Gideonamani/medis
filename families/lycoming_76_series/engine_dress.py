@@ -236,7 +236,7 @@ def baffle_parts(half_pitch: float, fin_r: float, y: tuple[float, float], side: 
     sheet = bd.extrude(sk.sketch, amount=-(y[1] - y[0]))
     sheet = sheet.cut(C.cyl_z(z_top - 5, z_top + 5, 4.0, 0, mid_y))
     top = 41.0
-    line = ((-50.0, 68.0), (-26.0, top), (26.0, top), (50.0, 68.0))
+    line = ((-51.98, 68.0), (-27.98, top), (27.98, top), (51.98, 68.0))  # its sloping ends rest on the fins
     strip = bd.make_face(bd.Polyline(*[(x, y[0] + 6.0, z) for x, z in line], *[(x, y[0] + 6.0, z + 1.0) for x, z in reversed(line)], close=True))
     strip = bd.extrude(strip, amount=y[1] - y[0] - 12.0, dir=(0, 1, 0)).cut(C.cyl_z(top - 2, top + 4, 4.0, 0, mid_y))
     hook = fuse_all([C.cyl_z(z_top - 3.0, top + 9.0, 3.2, 0, mid_y), C.cyl_along((-14.0, mid_y, z_top - 2.4), (14.0, mid_y, z_top - 2.4), 3.4),

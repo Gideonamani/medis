@@ -13,7 +13,50 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 5. The halv
 | Cylinder pad distance, 108 mm | | See below |
 | Starter pad | Same starter, ring gear and stud part numbers as the D2J | Its place is the D2J's |
 | Oil pump, magneto, filter and tachometer pads | Shaft centres from the gears | Sizes and stud positions, from the rear view in Fig. 2 by proportion |
-| Walls, shoulders, breather and filler bosses, fuel pump pad | | Fig. 2 by eye. **No source has a section across this case** |
+| Outside form, engine mount pads, fuel pump pad, front right box, side bead, drain seats, breather, sump joint | | Photographs of a stripped case, below. `reconstructed`, to about 5 mm |
+| Walls and cavities | | By eye. **No source has a section across this case** |
+
+## The outside, measured in photographs
+
+The first exterior was made of flat faces by eye from Fig. 2. The owner compared it with a real case and turned it down: it looked chiselled, not cast. The owner then supplied 20 photographs of a stripped O-320-H2AD case, from a salvage listing, numbered 01 to 21 without 11 (`o320-h2ad-crankcase-photos` in the [reference register](../../../references/README.md)). They show it square-on from both sides, above, below, front and rear.
+
+**How they were read.** A pinhole camera was fitted to each of three views with the studs and parting bolts, whose places are known from Fig. 6. Points on a pad were then read off at that pad's own depth.
+
+| Photo | View | Fitted to | Residual |
+|---|---|---|---|
+| 01 | Left side | 8 cylinder studs of each cylinder, top parting bolts | 1.7 px rms, about 1.5 mm |
+| 02 | Right side | The same | 2.1 px rms, about 1.5 mm |
+| 05 | Above | Studs and bolt lugs | 2.9 px rms, 10 px worst. Used for depth only |
+| 06 | Below, on the sump joint | The joint's front and rear edges, the parting line and the drain slots | 5.5 px worst, about 3 mm |
+
+What they changed:
+
+- **The sump joint is 229 mm wide, not 274.** Along the engine its bolts agree with the reading of Fig. 14 to 3 mm. The widths did not: see [dossier 06](06_oil_system_and_induction.md).
+- **The engine mounts are cast on**: an upper and a lower pad on each side at the rear, with three tapped holes each. `MOUNT_PADS` has their places. The hole angles are not known.
+- **All four drain nipples enter the skirt above the sump**, not one below each cylinder.
+- The small cylinder studs are 23.5 mm from the cylinder's axis along the engine, not 25.5.
+- The fuel pump's two bolts are level with each other. The breather leaves the rear face, pointing aft.
+- The form itself: scalloped cylinder pads, a semicircular rear arch in two lobes, lifter bosses that start as ridges at the parting flange, a thin flange with a lug at each bolt, the drum behind the propeller, and the raised firing order and cylinder numbers.
+
+**Limits.** The photographed castings are LW-15272 (right) and LW-15373 (left). The catalogue's case is LW-18652, a later one, so sizes from the photographs may not all hold for it. Where the two can be compared they agree, but for one bolt: the top front one is 25 to 30 mm higher in the photographs than in Fig. 6, and Fig. 6's place is kept. The photographed joint also has holes at X -411 and -489 on each side that the catalogue's 14 bolts do not use; they are left out. The casting numbers are not modelled, for the same reason. Lifter bores and the parting face still come from the catalogue and the table of limits.
+
+## The cast form
+
+The pads were then right but still met the walls at sharp edges, and the owner turned that down too. Each feature is now joined to its own stretch of wall, given a root radius, trimmed, and only then joined to the case (`families/lycoming_76_series/blend.py`). A radius that OCCT refuses stops the build. The radii are `illustrative`, judged by eye from the photographs:
+
+| Feature | Root radius (mm) |
+|---|---|
+| Rear arch, front housings, oil filler neck, the bumps on the walls | 12 |
+| Lifter bosses | 10 |
+| Cylinder pads, magneto seat | 5 |
+| Nose, side gallery, rear ribs, lower mount pads | 3.5 |
+| Drain nipple seats | 2.5 |
+
+**One slanted boss for each lifter.** The first bosses showed two cylinders, because the level guide round the lifter inside the case ran on through the wall. The owner asked for one. The guide now ends inside, 66 mm out, and the outer part of the bore is a slanted passage inside the boss.
+
+Working at this scale also found faults that valid solids had hidden: a 4 mm slit between the nose and the crank bay, a deep bolt recess that opened into the rear chamber, and an oil suction boss that touched nothing and was dropped without a word. The first is closed, the second backed and the third tied to the rear wall.
+
+CI then found the alternator bracket up to 3,800 mm3 inside the right half. OCCT had returned the half untrimmed below the nose, up to 14 mm outside its outline, as one valid solid. The nose is now cut flat along the outline before it is blended, and `strict.trim` stops the build unless what is kept and what is cut off add up to the whole. The starter's drive housing and the tachometer adapter have small reliefs where a root radius ran under them.
 
 ## Findings
 
@@ -23,11 +66,12 @@ Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 5. The halv
 
 ## Not modelled
 
-- **Engine mount feet.** No source gives their place, bolt axes or angle.
+- The breather elbow: its hole in the rear face is open.
+- The oil suction and pressure galleries, and the second oil hole in the sump joint seen in photo 06.
 - An outline in dash-dot lines in Fig. 6, below the nose (X -3 to -43, down to Z -151). The catalogue does not say what it is.
 - The third dowel STD-557: only two holes in Fig. 6 fit one.
 - The magneto drive bushing LW-15045 and its dowel, which came with the magneto ([dossier 07](07_magneto_starter_alternator_drains.md)), as did the alternator, strut, link and drain bosses. Pipe plugs, oil galleries, the relief valve, the breather baffle and the tachometer adapter are also left out.
-- Casting fillets: edges are left sharp.
+- The webs beside the lifter bosses (photos 05 and 13) and the texture of the cast surface. The front housings' pads are still more angular than the photographs show.
 
 ## Check
 
@@ -37,4 +81,6 @@ The first run found the camshaft, tachometer drive and crankshaft cutting the ca
 
 ## Reflection
 
-`core.castings` leaves out a feature that it cannot join and only prints a warning. The first left half built this way was valid, and was only its front third. The case builder now stops with an error instead. Any new casting should do the same.
+`core.castings` leaves out a feature that it cannot join and only prints a warning. The first left half built this way was valid, and was only its front third. The case builder now stops with an error instead. Any new casting should do the same. It also stops now when a loose piece is left over, or when a union is larger than its parts together, which means OCCT turned it inside out.
+
+Photographs taken square-on settled what two catalogue figures had left open, and showed a width that was wrong by a fifth. Ask the owner for photographs before modelling an exterior by eye, and check an isometric figure's two directions against each other before trusting a size across it.

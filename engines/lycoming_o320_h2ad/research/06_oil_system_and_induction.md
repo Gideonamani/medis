@@ -2,7 +2,11 @@
 
 Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 7. Parts lists and figures: PC-122-H, Figs. 12 to 17. Builders: `families/lycoming_76_series/sump.py` and `oil_system.py`; places: `subassemblies/induction.py` and `oil_system.py`.
 
-## The sump joint, measured on an isometric view
+## The sump joint
+
+**Corrected in slice 9.** A photograph of the joint, nearly square-on, gives a width of 229 mm and bolts 107 mm out ([04](04_crankcase.md)). The method below gave 274 mm and 126 mm. Its lengths along the engine were right to 3 mm. It assumed one scale for both directions, and the figure does not have one. `SUMP_OUTLINE_XY` and the bolts now follow the photograph; the sump's walls, the screen, the oil hole and the runners' bends moved in with them.
+
+### The first reading, on an isometric view
 
 Fig. 14 draws the gasket LW-15071 from above and from the front. It is flat, so its outline and bolts can be turned back into a plan.
 
@@ -10,7 +14,7 @@ Fig. 14 draws the gasket LW-15071 from above and from the front. It is flat, so 
 2. The front and rear edges are the case's, 266.6 mm apart (`CASE_OUTLINE_XZ`). That sets the scale, and the gasket comes out 273.9 mm wide.
 3. The 14 bolts fall into the three lengths the list gives: five LW-25-5.63 at the sides, two LW-25-2.56 at the front corners and seven LW-25-0.94.
 
-All of it is `reconstructed`, to about 5 mm. The right rear corner is cut away, and the oil pickup is at the left rear. The case's lower flange now has this outline: before, it had a placeholder of seven bolts a side.
+All of it was `reconstructed`. The right rear corner is cut away, and the oil pickup is at the left rear. The case's lower flange now has this outline: before, it had a placeholder of seven bolts a side.
 
 ## The bolts give the depth
 

@@ -83,12 +83,12 @@ MAGNETO_CENTER_YZ = (-_MAGNETO * math.cos(_CLOCK), -_MAGNETO * math.sin(_CLOCK))
 
 # The meshing pairs are SSP-1776-5 refs. 807 (crank, pump), 801 (pump, camshaft) and 806 (crank, magneto).
 GEAR_TRAIN = GearTrain(crank_sign=CRANK_ROTATION_SIGN, gears=(
-    Gear("crank", (), (0.0, 0.0), int(S.crank_gear_teeth), None, evidence="documented: 21T, 60294-9 Fig. 2-2"),
-    Gear("pump", (), PUMP_CENTER_YZ, int(S.pump_gear_teeth), "crank", evidence="documented: 16T, 60294-9 Fig. 2-2"),
-    Gear("oil_impeller", (), (PUMP_CENTER_YZ[0] + S.pump_idler_offset, PUMP_CENTER_YZ[1]), int(S.oil_impeller_teeth), "pump",
+    Gear("crank", ("crankshaft_gear_lw15949",), (0.0, 0.0), int(S.crank_gear_teeth), None, evidence="documented: 21T, 60294-9 Fig. 2-2"),
+    Gear("pump", ("oil_pump_drive_gear_lw15263",), PUMP_CENTER_YZ, int(S.pump_gear_teeth), "crank", evidence="documented: 16T, 60294-9 Fig. 2-2"),
+    Gear("oil_impeller", ("impeller_driven_lw15997",), (PUMP_CENTER_YZ[0] + S.pump_idler_offset, PUMP_CENTER_YZ[1]), int(S.oil_impeller_teeth), "pump",
          driver_teeth=int(S.oil_impeller_teeth), evidence="documented: 12T, driven by a 12T impeller on the pump gear's shaft, 60294-9 Fig. 2-2"),
-    Gear("cam", (), CAM_CENTER_YZ, int(S.cam_gear_teeth), "pump", evidence="documented: 42T, 60294-9 Fig. 2-2"),
-    Gear("magneto", (), MAGNETO_CENTER_YZ, int(S.magneto_gear_teeth), "crank",
+    Gear("cam", ("camshaft_gear_lw15031",), CAM_CENTER_YZ, int(S.cam_gear_teeth), "pump", evidence="documented: 42T, 60294-9 Fig. 2-2"),
+    Gear("magneto", ("magneto_gear_lw15659",), MAGNETO_CENTER_YZ, int(S.magneto_gear_teeth), "crank",
          evidence="derived: 21T from the 1:1 ratio, 60294-9 Fig. 2-2"),
 ))
 
@@ -101,7 +101,7 @@ X_TACH_SHAFT_AFT = X_CRANKCASE_REAR - 12.0
 # Crankcase LW-18652. The parting face is PC-122-H Fig. 6, read at .4342 mm per unit (research/04).
 STUD_DX = (X_CYL2 - X_CYL3) / 2  # half the distance between cylinders 2 and 3, which share the middle through studs
 CYLINDER_STUDS = tuple((sx * STUD_DX, sz * S.thru_stud_z, 12.7) for sx in (1, -1) for sz in (1, -1)) + tuple(
-    (sx * 25.5, sz * 76.0, 9.525) for sx in (1, -1) for sz in (1, -1))  # (x from the cylinder, z, diameter)
+    (sx * 23.5, sz * 76.0, 9.525) for sx in (1, -1) for sz in (1, -1))  # (x from the cylinder, z, diameter); the small ones by photo, research/04
 THRU_STUD_XS = (X_CYL1 + STUD_DX, X_CENTER_MAIN_CENTER, X_CYL4 - STUD_DX)
 NOSE_BOLTS_XZ = ((-48.8, 42.0), (-48.8, -42.0))  # AN6-36A, items 1 to 4
 CASE_OUTLINE_XZ = (
@@ -131,19 +131,20 @@ def split_bolt(number: int) -> tuple[str, float, int, float]:
 MAIN_SHELL_XS = (-49.0, -134.0, X_CENTER_MAIN_CENTER, 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END))  # oil holes in Fig. 6
 SEAL_X = (-9.5, -3.2)
 DRAIN_SLOTS_X = ((-363.0, -331.0), (-422.0, -391.0), (-480.0, -451.0))  # three ovals in Fig. 6's lower rail
-# The sump joint, measured on the gasket in PC-122-H Fig. 14, which is an isometric view (research/06). Right rear cut away.
-SUMP_OUTLINE_XY = ((-313.2, 137.0), (X_CRANKCASE_REAR, 137.0), (X_CRANKCASE_REAR, -66.0), (-548.0, -76.0), (-524.0, -84.0),
-                   (-514.0, -112.0), (-498.0, -137.0), (-313.2, -137.0))
-SUMP_LONG_BOLTS_XY = ((-385.0, 126.0), (-453.0, 126.0), (-520.0, 126.0), (-380.0, -127.0), (-451.0, -127.0))  # LW-25-5.63
-SUMP_CORNER_BOLTS_XY = ((-322.0, 94.0), (-322.0, -101.0))  # LW-25-2.56
-SUMP_SHORT_BOLTS_XY = ((-322.0, 30.0), (-322.0, -37.5), (-572.0, 104.5), (-572.0, 44.0), (-571.0, -6.0), (-560.0, -61.0), (-512.0, -87.5))  # LW-25-0.94
+# The sump joint, by photo of the case's lower face, which is nearly square-on (research/04). X agrees with the gasket in
+# PC-122-H Fig. 14 to 3 mm; that figure's isometric view gave the widths a fifth too large.
+SUMP_OUTLINE_XY = ((-313.2, 114.5), (X_CRANKCASE_REAR, 114.5), (X_CRANKCASE_REAR, -50.0), (-566.0, -64.0), (-540.0, -67.0), (-526.0, -73.0),
+                   (-514.0, -95.0), (-498.0, -114.5), (-313.2, -114.5))
+SUMP_LONG_BOLTS_XY = ((-381.0, 107.0), (-451.0, 107.0), (-519.0, 107.0), (-381.0, -107.5), (-453.0, -107.5))  # LW-25-5.63
+SUMP_CORNER_BOLTS_XY = ((-320.0, 82.5), (-320.0, -84.5))  # LW-25-2.56
+SUMP_SHORT_BOLTS_XY = ((-320.0, 28.5), (-320.0, -30.5), (-571.5, 86.0), (-572.5, 35.0), (-572.5, -8.0), (-563.5, -54.0), (-514.5, -76.5))  # LW-25-0.94
 SUMP_BOLTS_XY = SUMP_LONG_BOLTS_XY + SUMP_CORNER_BOLTS_XY + SUMP_SHORT_BOLTS_XY
-SUMP_OIL_HOLE_XY = (-555.0, 74.0)  # pickup, up to the oil pump
+SUMP_OIL_HOLE_XY = (-552.0, 61.0)  # pickup, up to the oil pump
 CARB_PAD_Z = -285.0  # 8 mm under the pan floor that the long bolts give
 CARB_STUD_OFFSETS_XY = ((-36.0, -30.0), (36.0, -30.0), (36.0, 30.0), (-36.0, 30.0))  # the D2J's figures for the same carburettor
 RUNNER_Z = -215.0
-RUNNER_GAP_X = {1: -350.0, 2: -353.0, 3: -415.0, 4: -419.0}  # each runner leaves the sump between two of the long bolts
-RUNNER_BEND_Y, RUNNER_SHOULDER, RUNNER_SPIGOT = 118.0, 32.0, 26.0  # out from the bend: the casting, then the hose's seat
+RUNNER_GAP_X = {1: -350.0, 2: -350.0, 3: -415.0, 4: -419.0}  # each runner leaves the sump between two of the long bolts
+RUNNER_BEND_Y, RUNNER_SHOULDER, RUNNER_SPIGOT = 99.0, 32.0, 26.0  # out from the bend: the casting, then the hose's seat
 
 
 def runner(cylinder: int, port_xy: tuple[float, float]) -> tuple[tuple, tuple[float, float, float], tuple[float, float, float]]:
@@ -164,10 +165,10 @@ STARTER_BOLT_XY = (-52.0, 32.0)  # LW-31-1.16 takes the place of the fourth stud
 ALTERNATOR_CENTER_YZ = (-137.0, -130.0)
 ALTERNATOR_PAD_Z, ALTERNATOR_BOLTS_XY = -116.0, ((-94.0, -24.0), (-74.0, -24.0))
 STRUT_BOSS, LINK_BOSS = (-46.0, 12.0, -104.0), (-50.0, -70.0, -10.0)  # (face, y, z)
-# Cylinder drains return to the case below the cylinders (small bosses in Fig. 2): each tube passes the lower plug on the side
-# away from the exhaust port.
-DRAIN_LANE = 24.0
-DRAIN_SEATS = {n: (c.x - c.bank_sign * DRAIN_LANE, c.bank_sign * 104.0, -108.0) for n, c in CYLINDERS.items()}
+# Cylinder drains return to the case below the cylinders: each tube passes the lower plug on the side away from the exhaust port.
+# All four stand on the sump skirt behind the crank bay's front half, by photo (research/04): that is why 3 and 4 share a
+# tube while 1 and 2 each have their own.
+DRAIN_SEATS = {n: (x, CYLINDERS[n].bank_sign * 104.0, -98.0) for n, x in ((1, -356.0), (2, -359.0), (3, -396.0), (4, -418.0))}
 MAGNETO_BUSHING_X = (-521.0, -505.0)  # LW-15045, in a boss on the chamber's front wall; a through stud passes ahead of it
 PAD_X_REAR = X_CRANKCASE_REAR - 6.0  # faces of the pump and magneto pads
 PUMP_STUDS_YZ = tuple((PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset + a * 41.0, PUMP_CENTER_YZ[1] + b * 43.0) for a in (1, -1) for b in (1, -1))
@@ -184,7 +185,31 @@ GAGE_PATH_YZ = ((-58.0, 176.0), (-58.0, 135.0), (-90.5, 72.0), (-90.5, -70.0), (
 FILTER_PASSAGES_YZ = ((-46.0, 66.0), (-72.0, 66.0))  # oil holes in the filter pad
 FILTER_CENTER_YZ = (-54.0, 66.0)  # as near the pads' middle as the long bolt's head in the filter cup allows
 FILTER_SEAT_X = -660.0
-FUEL_PUMP_BOLTS_XZ = ((-79.0, 139.0), (-117.0, 97.0))
+# Read from photographs of an O-320-H2AD case, casting LW-15272, with a camera fitted to its studs (research/04): good to
+# about 5 mm. Corners are (x, z); every pad looks out along Y.
+FUEL_PUMP_FACE_Y = 112.0
+FUEL_PUMP_PAD_XZ = ((-145.0, 131.0), (-134.0, 160.0), (-124.0, 170.0), (-105.0, 170.0), (-95.0, 160.0), (-82.0, 131.0),
+                    (-88.0, 118.0), (-105.0, 104.0), (-121.0, 104.0), (-139.0, 118.0))
+FUEL_PUMP_WINDOW = ((-113.0, 137.0), (26.0, 50.0))  # centre, size
+FUEL_PUMP_BOLTS_XZ = ((-91.6, 130.0), (-135.4, 130.0))
+RIGHT_BOX_FACE_Y = 110.0
+RIGHT_BOX_XZ = ((-146.0, 153.0), (-96.0, 167.0), (-72.0, 163.0), (-62.0, 131.0), (-61.0, 101.0), (-90.0, 77.0), (-122.0, 84.0), (-144.0, 128.0))
+RIGHT_BOX_HOLES_XZ = ((-134.0, 146.0), (-83.0, 155.0), (-73.0, 109.0), (-118.0, 94.0))
+# Engine mount pads, the same on both sides: (face |y|, corners, tapped holes)
+MOUNT_PADS = (
+    (118.0, ((-497.0, 160.0), (-487.0, 158.0), (-479.0, 145.0), (-480.0, 128.0), (-487.0, 119.0), (-489.0, 100.0), (-497.0, 93.0),
+             (-507.0, 100.0), (-522.0, 107.0), (-519.0, 150.0), (-508.0, 159.0)), ((-502.0, 151.0), (-491.5, 137.0), (-503.0, 107.0))),
+    (112.0, ((-507.0, -75.0), (-493.0, -89.0), (-481.0, -131.0), (-519.0, -131.0), (-525.0, -90.0), (-516.0, -76.0)),
+     ((-506.0, -87.0), (-493.5, -122.0), (-506.0, -127.0))),
+)
+SIDE_RAIL = ((-126.0, -500.0), 90.0, 97.5, 31.0)  # the bead above the cylinders: x from and to, |y|, z, diameter
+# Raised letters on that bead: (side, text, x of its middle). The casting number is left off, as the photographed case is an earlier one.
+CASE_LETTERING = ((1, "FIRING ORDER 1324", -190.0), (1, "2", X_CYL2), (1, "4", X_CYL4), (-1, "1", X_CYL1), (-1, "3", X_CYL3))
+REAR_ARCH = (108.0, 100.0)  # height of its centre and its radius
+BREATHER_YZ = (36.0, 152.0)  # it leaves the rear face pointing aft
+# The case's lower face runs past the sump gasket at the right rear, to a lobe with a blind hole of 33 mm.
+SUMP_LOBE_XY = ((-566.0, -60.0), (-566.0, -73.0), (-575.0, -96.0), (-575.0, -114.5), (-498.0, -114.5), (-514.0, -60.0))
+SUMP_LOBE_HOLE_XY = (-551.6, -93.7)
 
 # Valve mechanism, one set of sizes for all eight, in the rocker box's frame: `ROCKER_BOX` is that frame's (y, z) in the
 # cylinder's. Its height is the one at which the pushrod has its published length.

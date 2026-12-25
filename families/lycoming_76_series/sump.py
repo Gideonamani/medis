@@ -20,8 +20,8 @@ from families.lycoming_76_series.strict import cut_all, fuse_all
 ENGAGE, WASHERS = 13.0, 2.6  # thread in the case, and the plain and lock washer under each head
 WALL = 6.0
 DUCT_OD = 52.0
-SCREEN_XY, SCREEN_OD, SCREEN_LENGTH = (-530.0, 74.0), 29.0, 66.0
-DRAIN_XY = (-375.0, 60.0)
+SCREEN_XY, SCREEN_OD, SCREEN_LENGTH = (-530.0, 62.0), 29.0, 66.0
+DRAIN_XY = (-375.0, 50.0)
 PLENUM_OD = 80.0
 
 
@@ -32,6 +32,22 @@ def _prism(points, z0: float, z1: float, inset: float = 0.0, radius: float = 0.0
     if inset:
         face = bd.offset(face, -inset, kind=bd.Kind.INTERSECTION)
     return bd.extrude(face, amount=z1 - z0).moved(bd.Location((0, 0, z0)))
+
+
+def joint_face(outline, z: float) -> bd.Face:
+    """The sump joint at height `z`: its front corners are drawn round at a large radius, the left rear one a little less."""
+    face = bd.make_face(bd.Polyline(*[(x, y, z) for x, y in outline], close=True))
+    front, wide = max(x for x, _ in outline), max(y for _, y in outline)
+    corners = {20.0: [], 17.0: [], 6.0: []}
+    for p in face.vertices():
+        corners[6.0 if abs(p.Y) < wide - 0.1 or p.Y < 0.0 and p.X < front - 0.1 else 20.0 if p.X > front - 0.1 else 17.0].append((p.X, p.Y))
+    for radius, places in corners.items():
+        face = bd.fillet([p for p in face.vertices() if any(abs(p.X - x) + abs(p.Y - y) < 1e-3 for x, y in places)], radius)
+    return face
+
+
+def _joint(outline, z0: float, z1: float) -> bd.Shape:
+    return bd.extrude(joint_face(outline, z0), amount=z1 - z0, dir=(0, 0, 1))
 
 
 def bolt_seat(sump_z: float, length: float) -> float:
@@ -60,8 +76,10 @@ def sump_parts(values: tuple) -> list[bd.Shape]:
     long_z, corner_z, short_z = (bolt_seat(v.sump_z, length) for length in v.bolt_lengths)
     bottom = long_z
     # Under the rim the front and back walls stand in, so that the short bolts can be reached.
-    pan = ((-333.0, 137.0), (-560.0, 137.0), (-560.0, -48.0), (-548.0, -48.0), (-500.0, -78.0), (-500.0, -137.0), (-333.0, -137.0))
-    opening = ((-340.0, 115.0), (-552.0, 115.0), (-552.0, -42.0), (-546.0, -42.0), (-494.0, -74.0), (-494.0, -115.0), (-340.0, -115.0))
+    w = max(y for _, y in v.outline)
+    pan = ((-333.0, w), (-560.0, w), (-560.0, -41.0), (-548.0, -41.0), (-501.0, -66.0), (-501.0, -w), (-333.0, -w))
+    m = w - 16.5
+    opening = ((-340.0, m), (-552.0, m), (-552.0, -36.0), (-546.0, -36.0), (-495.0, -62.0), (-495.0, -m), (-340.0, -m))
     long_bolts, corner_bolts, short_bolts = v.bolts
     bolts = [(xy, long_z, v.bolt_lengths[0], "5_63") for xy in long_bolts] + [(xy, corner_z, v.bolt_lengths[1], "2_56") for xy in corner_bolts] + [
         (xy, short_z, v.bolt_lengths[2], "0_94") for xy in short_bolts]
@@ -72,7 +90,7 @@ def sump_parts(values: tuple) -> list[bd.Shape]:
     room = _prism(pan, bottom + WALL, -178.0, inset=WALL)
     room = cut_all(room, [C.cyl_z(bottom, -170.0, 17.0, *xy) for xy in long_bolts])
     cuts = [_prism(opening, -180.0, top + 1.0), room]
-    body = functools.reduce(lambda a, b: a.cut(b), cuts, fuse_all([body, _prism(v.outline, short_z, top, radius=9.0)]))
+    body = functools.reduce(lambda a, b: a.cut(b), cuts, fuse_all([body, _joint(v.outline, short_z, top)]))
 
     plenum = (v.plenum_x, 0.0)
     inside = [C.cyl_z(bottom, top - 25.0, PLENUM_OD, *plenum), C.cyl_z(-250.0, top - 1.0, 25.0, *v.oil_hole),
@@ -104,7 +122,7 @@ def sump_parts(values: tuple) -> list[bd.Shape]:
     casting = max(body.solids(), key=lambda s: s.volume)
     out = [M.style(casting, "oil_sump_casting_LW14293", "cast_aluminum")]
 
-    gasket = cut_all(_prism(v.outline, top, v.sump_z, radius=9.0), [_prism(opening, top - 1, v.sump_z + 1),
+    gasket = cut_all(_joint(v.outline, top, v.sump_z), [_prism(opening, top - 1, v.sump_z + 1),
                      *(C.cyl_z(top - 1, v.sump_z + 1, 7.0, *xy) for xy, *_ in bolts)])
     pad = C.cyl_z(top, v.sump_z, 25.0, *v.oil_hole)
     gasket = cut_all(fuse_all([gasket, pad]), [C.cyl_z(top - 1, v.sump_z + 1, 14.5, *v.oil_hole)])

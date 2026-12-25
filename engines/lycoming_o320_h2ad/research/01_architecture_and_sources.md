@@ -108,11 +108,11 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 |---|---|---|
 | Dual magneto type | Cessna 11-8 says Bendix D4RN-2021, and 60294-9 (1977) times a D-2000 magneto (4-20). SSP-110-3 says D4RN-3000 with impulse coupling. PC-122-H lists 66E21567 (10-785124-115) and LW-682555-14, "20° lag" | Unresolved. The 1977 engine has a D-2000; the D-3000 looks like a later fit, not confirmed. Model the catalogue's part, and settle the fit with the airframe serial |
 | Valve seat sizes | 60294-9 Fig. 5-10 gives the ground face an outer diameter of 2.154 to 2.155 in (intake) and 1.740 to 1.750 in (exhaust). SSP-1776-5 gives the whole seat an outside diameter of 2.0815 to 2.083 and 1.7395 to 1.741 in, and a face cannot be wider than its seat | Unresolved. Use SSP-1776-5, the later source and the one that matches seats 72057 and 72058 |
-| Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | Unresolved. See measurement 1 |
+| Mounting | The owner's variant table notes an open dynafocal angle against a case with integral mounts. PC-122-H lists no separate mount bracket | The case has cast-on pads, by photograph ([04](04_crankcase.md)). Their angle is unresolved: measurement 1 |
 
 ## Open measurements, most important first
 
-1. **Mount feet**: positions, bolt axes and angle. They fix the case outline and block any installation.
+1. **Mount pads**: the angle of the bolt holes, and the places to better than 5 mm. The pads are now placed by photograph ([04](04_crankcase.md)).
 2. **Case width**: the cylinder pads' distance from the crankshaft. 108 mm, the D2J's, is now supported by the through studs ([04](04_crankcase.md)); a measurement would confirm it.
 3. **Confirm the camshaft height**, 5.0 in, and the bank stagger, 60 mm, both scaled from a drawing. An outside diameter of a gear settles the first: at 8 pitch with standard teeth the crank gear LW-15949 is 2.875 in and the camshaft gear LW-15031 is 5.5 in.
 4. **Crankshaft lengths**: journal and crankpin positions, and the flange face.
@@ -126,9 +126,15 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 
 - **Ready to model:** piston pins, rings, rods, starter ring and support, valve springs, the carburettor: existing parts with the same numbers.
 - **Ready to change in shared code (slice 2):** the motion code can take the gear pairs, directions and camshaft speed above. Every gear's speed is known.
-- **Provisional:** case, cylinder and sump exteriors from the catalogue's drawings.
+- **Provisional:** the case exterior, by photograph of an earlier casting ([04](04_crankcase.md)); cylinder and sump exteriors, from the catalogue's drawings.
 - **Blocked:** any installation (1), and the cylinder pads (2).
 
 ## Reflection
 
 The parts catalogue says what is fitted, not how it runs. A missing part ("no idlers") has two explanations, and the table of limits, which lists every pair that touches, tells them apart. The overhaul manual's gear diagram then gave the teeth. Read them before writing down a gear train. Practice for the next engine: take the list of meshing pairs from the limits table in step 2.
+
+## Exploded view
+
+The common layout (`core/explode_templates/opposed_engine.json`) supposes an accessory housing, which this engine does not have. [explode.json](../explode.json) says what differs, with a reason for each: the pump gear leaves with the camshaft, the starter drops straight down because its nose stands in front of the ring gear, the drain tubes go with their cylinders, and the rubber hoses stay on the case and the sump.
+
+`scripts/check_explode_paths.py lycoming-o320-h2ad` finds no other contact, on the way out or at the end, than seven small ones accepted with a size limit: four connecting rods at the edge of the cylinder openings, the alternator link and its bolt at the propeller flange's rim, and the dipstick at the filler. Hoses, clamps and the belt bend, so what they are pulled past is listed and does not fail.

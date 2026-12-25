@@ -42,6 +42,10 @@ With the assumed 8 mm cam lift the rocker turns 26.6° and the valve opens 12.7 
 - The cylinder openings have a chamfer for the base seal 71481.
 - The cylinder studs are 60.58 mm from the cylinder's axis instead of 61.5: cylinders 2 and 3 share the middle through studs, so it is half the distance between them.
 
+## Changes in slice 9
+
+Compared with Fig. 9 and the cover photograph of manual 60294-9, the head's fins now stop short of the rocker box, and the spark plugs stand out above and below at a slant in front of the box instead of between the fins. Both are `reconstructed`. The small cylinder studs moved in by 2 mm ([04](04_crankcase.md)).
+
 ## Not modelled
 
 Plug 1102, screw insert STD-1353, the shroud tube's seal 70310 in the head, valve seat angles, cooling fins on the barrel's true profile, and the oil passages in the rocker and pushrod.

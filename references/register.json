@@ -31,7 +31,8 @@
       },
       {
         "id": "lycoming_o320_h2ad",
-        "repo_path": "engines/lycoming_o320_h2ad"
+        "repo_path": "engines/lycoming_o320_h2ad",
+        "drive_folder_id": "1AX7g-T1cDmBMWjxNlcOmEuMt9t6xHdAC"
       }
     ],
     "powerplants": [
@@ -1961,6 +1962,77 @@
       "integrity_check": "2026-12-24: uploaded from the download by content hash; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md"
+      ]
+    },
+    {
+      "id": "lyc-si-1060u",
+      "doc_no": "SI 1060U",
+      "title": "Service Instruction 1060U, Push Rod Identification",
+      "publisher": "Lycoming",
+      "kind": "service-instruction",
+      "edition": "April 22, 2020",
+      "applicability": "All Lycoming aircraft engines",
+      "purpose": "Length of pushrod LW-15315 (13.410 in, Table 1), which fixes how far out the O-320-H2AD's rocker boxes stand, and the pushrod lengths of the parallel-valve engines.",
+      "supports": [
+        "lycoming_io320_b1a",
+        "lycoming_o320_h2ad"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/service-instruction-1060-u",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/SI1060U%2520Push%2520Rods.pdf",
+        "retrieved": "2026-12-24",
+        "provenance": "Downloaded from the publisher."
+      },
+      "file": {
+        "name": "SI-1060U_Pushrod_Lengths.pdf",
+        "bytes": 302972,
+        "pages": 8,
+        "sha256": "731f28fd7d88fa3e6641a5f221b89e74e62e47f333c94145ae98eea639656875"
+      },
+      "drive": {
+        "id": "1jtEZ3qcwn3aMm5xrrdpNl-h35cyZdM9m",
+        "path": "MEDIS/Reference/Lycoming/SI-1060U_Pushrod_Lengths.pdf"
+      },
+      "integrity_check": "2026-12-25: uploaded by content hash; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
+        "engines/lycoming_o320_h2ad/research/05_cylinders_and_valve_gear.md",
+        "engines/lycoming_o320_h2ad/spec.py",
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md"
+      ]
+    },
+    {
+      "id": "o320-h2ad-crankcase-photos",
+      "doc_no": "O-320-H2AD crankcase photos",
+      "title": "Stripped O-320-H2AD crankcase, castings LW-15272 and LW-15373, 20 photographs",
+      "publisher": "Salvage listing, attributed to Flying Colors Air Parts",
+      "kind": "photo-set",
+      "edition": "Undated listing photographs, numbered 01 to 21 without 11",
+      "applicability": "An early O-320-H2AD case. The parts catalogue's case is LW-18652, a later one",
+      "purpose": "Outside form of the crankcase, and by fitted cameras the places of the engine mount pads, sump joint, fuel pump pad, drain nipples, breather and side bead.",
+      "supports": [
+        "lycoming_o320_h2ad"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-25",
+        "provenance": "Supplied by the owner; the listing's address was not recorded. Third-party photographs, kept for reference only."
+      },
+      "file": {
+        "name": "O-320-H2AD_Crankcase_LW-15272_Reference_Photos.zip",
+        "bytes": 4424080,
+        "sha256": "72f1ad2ea086b8d8738aebb1219f5e9a470c3ed6582f64b61bc62944cedf8842"
+      },
+      "drive": {
+        "id": "1lrB81zwmaOXWHqZb_8rpRlTXdKoyqBGD",
+        "path": "MEDIS/Reference/Lycoming/O-320-H2AD_Crankcase_LW-15272_Reference_Photos.zip"
+      },
+      "integrity_check": "2026-12-25: uploaded by content hash; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o320_h2ad/research/04_crankcase.md",
+        "engines/lycoming_o320_h2ad/research/06_oil_system_and_induction.md",
+        "engines/lycoming_o320_h2ad/research/07_magneto_starter_alternator_drains.md"
       ]
     }
   ]

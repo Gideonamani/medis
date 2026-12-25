@@ -1,0 +1,48 @@
+{
+  "schema": "medis.engine-preview/v1",
+  "model_id": "lycoming-o320-h2ad",
+  "short": "h2ad",
+  "contract": {
+    "name": "O-320-H2AD",
+    "groups": {
+      "crankcase": "Crankcase, main bearings and studs",
+      "crankshaft": "Crankshaft",
+      "timing-train": "Camshaft and pump gear",
+      "cylinder-1": "Cylinder 1, piston and valve gear",
+      "cylinder-2": "Cylinder 2, piston and valve gear",
+      "cylinder-3": "Cylinder 3, piston and valve gear",
+      "cylinder-4": "Cylinder 4, piston and valve gear",
+      "sump": "Oil sump",
+      "oil-system": "Oil pump, filter, filler and drain tubes",
+      "fuel-induction": "MA-4SPA carburetor and intake pipes",
+      "ignition": "Dual magneto, leads and spark plugs",
+      "starter-charging": "Starter, ring gear and alternator",
+      "baffles": "Intercylinder baffles"
+    },
+    "scope": "Parametric CAD reconstruction of the Lycoming O-320-H2AD ({count} solids), built from its own parts catalogue. The case, cylinders, valve gear, sump and rear drives are the 76 series' own and shared with no other O-320 here. Many sizes are reconstructed from catalogue figures and photographs; the magneto, starter and alternator sizes are illustrative.",
+    "reference": "Lycoming PC-122-H parts catalogue, 60294-9 overhaul manual (76 series), SSP-1776-5 table of limits, SSP-110-3 and SI 1060U.",
+    "operating_note": "720° cycle (firing order 1-3-2-4): the crank gear turns the pump gear, which turns the camshaft at half speed in the crank's direction. Large hydraulic lifters, pushrods and stud-mounted rockers open the 8 valves; one dual magneto turns at crank speed; the starter ring gear and belt-driven alternator turn at the front."
+  },
+  "card": {
+    "id": "lycoming-o320-h2ad",
+    "name": "Lycoming O-320-H2AD Engine",
+    "designation": "O-320-H2AD · 160 HP 76 Series Carbureted",
+    "category": "Piston Engine",
+    "status": "Under Review",
+    "evidenceTier": "reconstructed",
+    "featured": false,
+    "summary": "The Cessna 172N's engine. It shares a name with the other O-320s but not a case: one dual magneto, an integral rear housing, rockers on studs and a camshaft driven through the oil pump gear.",
+    "engineeringScope": "Lycoming PC-122-H (parts catalogue), 60294-9 (76 series overhaul manual), SSP-1776-5 limits and SI 1060U. Built on its own family package, the first engine here outside the parallel-valve family.",
+    "disclaimer": "Under review. Many sizes are reconstructed from catalogue figures and photographs, and the magneto, starter and alternator are illustrative in size. The magneto type fitted is unresolved between the D-2000 and D-3000. Not for airworthiness or maintenance certification.",
+    "sourcePath": "engines/lycoming_o320_h2ad/",
+    "trackingIssues": [
+      450
+    ],
+    "productionTarget": "4212PistonEngine / lycoming-o320-h2ad",
+    "defaultView": {
+      "azimuthDeg": 42,
+      "elevationDeg": 22,
+      "distanceScale": 2.45
+    }
+  }
+}
