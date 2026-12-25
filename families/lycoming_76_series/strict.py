@@ -18,7 +18,11 @@ def _strict(build, *args):
 
 
 def fuse_all(solids):
-    return _strict(C.fuse_all, solids)
+    solids = list(solids)
+    result = _strict(C.fuse_all, solids)
+    if result.volume > sum(s.volume for s in solids) + 1.0:
+        raise RuntimeError(f"fuse_all: {result.volume:.0f} mm3 out of less: the result is inside out")
+    return result
 
 
 def cut_all(body, tools):

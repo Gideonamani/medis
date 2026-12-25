@@ -1,0 +1,72 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "roles": [
+    {
+      "parts": "Crankcase__nose_bolt_\\d_(nut|washer_1)_",
+      "role": "crankcase_half:left",
+      "reason": "The two nose bolts go right through the case: heads on the right half, nuts on the left. Each half takes what stands on it."
+    },
+    {
+      "parts": "Drains__cylinder_[13]_drain_nipple_",
+      "role": "crankcase_half:right",
+      "reason": "The drain nipples are screwed into the case. The hoses slide off them."
+    },
+    {
+      "parts": "Drains__cylinder_[24]_drain_nipple_",
+      "role": "crankcase_half:left",
+      "reason": "The drain nipples are screwed into the case. The hoses slide off them."
+    },
+    {
+      "parts": "Induction__intake_hose_",
+      "role": "sump",
+      "reason": "Each intake hose is clamped on its stub of the sump: the pipe comes out of it and the hose stays."
+    },
+    {
+      "parts": "Valvetrain__oil_pump_drive_gear_|OilSystem__pump_gear_(key|lockplate|nut)_",
+      "role": "camshaft",
+      "reason": "This engine has no accessory housing: the pump gear is shut inside the case and comes out with the camshaft once the halves are apart. Only its shaft leaves aft with the pump."
+    },
+    {
+      "parts": "Charging__alternator_strut_",
+      "role": "generator:adjuster",
+      "reason": "The strut is bolted to the nose of the case from the front, like the adjusting link, and leaves with it."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "generator:adjuster",
+      "move": {
+        "forward": 60
+      },
+      "reason": "The link and the strut are held by bolts that screw aft into the case: they back out forward."
+    },
+    {
+      "role": "starter",
+      "move": {
+        "down": 70
+      },
+      "reason": "The starter hangs from the pad under the nose: it drops off its studs before it goes forward past the ring gear."
+    },
+    {
+      "role": "intake_pipes",
+      "move": {
+        "down": 60
+      },
+      "reason": "The intake flanges are bolted to the heads from below."
+    },
+    {
+      "role": "drain_tubes",
+      "move": {
+        "down": 70
+      },
+      "reason": "The drain tubes run under the heads and beside the intake pipes: they drop clear before they go outboard."
+    },
+    {
+      "role": "oil_filler",
+      "move": {
+        "up": 420
+      },
+      "reason": "The filler stands upright on the case and its dipstick reaches into the sump: both lift straight out."
+    }
+  ]
+}
