@@ -24,7 +24,7 @@ import { renderModelDetailView } from './ui/model-detail-view.ts';
 import { renderFigureListView, renderManualsView } from './ui/manuals-view.ts';
 import { renderAboutView } from './ui/about-view.ts';
 import { findActivity } from './arcade/teardown-order.ts';
-import { renderArcadeView, renderTeardownList } from './ui/arcade-view.ts';
+import { ARCADE_GAMES, renderArcadeView, renderTeardownList } from './ui/arcade-view.ts';
 import { ArcadePlay } from './ui/arcade-play.ts';
 import { QuizPlay } from './ui/quiz-play.ts';
 import { findBank } from './quiz/quiz-banks.ts';
@@ -32,6 +32,8 @@ import { applyMotionPreference, lastSection, setLastSection } from './ui/prefere
 import { watchInput } from './ui/input-kind.ts';
 import { applyTheme, currentTheme } from './ui/theme.ts';
 import { currentModelId } from './retired-models.ts';
+import { shortName } from './ui/model-text.ts';
+import { engineName, setPageTitle } from './ui/page-title.ts';
 
 const registry = registryData as unknown as ModelRegistry;
 const pipeline = pipelineData as unknown as DevelopmentPipeline;
@@ -132,6 +134,8 @@ function sectionOf(view: ParsedRoute['view']): AppSection {
   }
 }
 
+const gameTitle = (mode: string): string => ARCADE_GAMES.find((game) => game.mode === mode)?.title ?? 'Arcade';
+
 function navigateTo(hash: string): void {
   if (window.location.hash === hash) {
     renderRoute();
@@ -215,6 +219,7 @@ function renderRoute(): void {
       registry.models.find((m) => m.id === route.modelId) ?? registry.models[0];
     const initialState = deserializeSceneStateFromParams(entry.id, route.params);
 
+    setPageTitle(`${shortName(entry)} in 3D`);
     activeViewer = new ViewerShell({
       host: appRoot,
       registry,
@@ -233,6 +238,7 @@ function renderRoute(): void {
   const activity = route.view === 'arcade' && route.game === 'teardown' ? findActivity(route.activity) : undefined;
   if (route.view === 'arcade' && route.game && (route.game !== 'teardown' || activity)) {
     appRoot.appendChild(mainHost);
+    setPageTitle(activity?.title ?? gameTitle(route.game), 'Arcade');
     activeArcade = new ArcadePlay({
       host: mainHost,
       registry,
@@ -251,6 +257,7 @@ function renderRoute(): void {
   const bank = route.view === 'arcade' ? findBank(route.quiz) : undefined;
   if (bank) {
     appRoot.appendChild(mainHost);
+    setPageTitle(bank.title, 'Arcade');
     activeQuiz = new QuizPlay({ host: mainHost, registry, bank, header: wideHeader('arcade') });
     void activeQuiz.mount();
     return;
@@ -260,6 +267,7 @@ function renderRoute(): void {
     const model = registry.models.find((m) => m.id === route.modelId);
     if (model) {
       appRoot.appendChild(mainHost);
+      setPageTitle(shortName(model));
       renderModelDetailView(mainHost, registry, model);
       return;
     }
@@ -267,6 +275,7 @@ function renderRoute(): void {
 
   // Pages one level down have their own back header on phones; wide screens keep the app header.
   if (route.view === 'pipeline' || route.view === 'about') {
+    setPageTitle(route.view === 'pipeline' ? 'Pipeline' : 'About');
     mainHost.className = 'sub-page';
     appRoot.append(wideHeader(null), mainHost);
     if (route.view === 'pipeline') renderPipelineView(mainHost, pipeline, registry.repository);
@@ -276,12 +285,15 @@ function renderRoute(): void {
   if (route.view === 'arcade' && route.game === 'teardown') {
     mainHost.className = 'sub-page';
     appRoot.append(wideHeader('arcade'), mainHost);
+    setPageTitle(gameTitle('teardown'), 'Arcade');
     renderTeardownList(mainHost);
     return;
   }
   if (route.view === 'manuals' && route.engineId && hasIpcForEngine(route.engineId)) {
     mainHost.className = 'sub-page';
     appRoot.append(wideHeader('manuals'), mainHost);
+    const engine = registry.models.find((m) => m.id === route.engineId);
+    setPageTitle(engine ? `${engineName(engine)} parts catalogue` : 'Manuals');
     renderFigureListView(mainHost, registry, route.engineId);
     return;
   }
@@ -289,19 +301,23 @@ function renderRoute(): void {
   appRoot.append(createAppHeader(section, shellInfo), mainHost, createTabBar(section));
 
   if (route.view === 'manuals') {
+    setPageTitle('Manuals');
     renderManualsView(mainHost, registry);
     return;
   }
   if (route.view === 'arcade') {
+    setPageTitle('Arcade');
     renderArcadeView(mainHost);
     return;
   }
 
   if (route.view === 'home') {
+    setPageTitle();
     leaveHome = renderHomeView(mainHost, registry);
     return;
   }
 
+  setPageTitle('Explore');
   renderLibraryView(mainHost, registry);
 }
 

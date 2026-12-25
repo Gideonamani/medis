@@ -1,7 +1,9 @@
 /** What a link to the Preview Lab shows in WhatsApp and similar apps: the words, the drawing and the tags (issue #501). */
 import { figurePicture } from './home-picture-recipes.mjs';
 import { RETIRED_MODELS } from '../src/retired-models.ts';
+import { figureTitle } from '../src/ipc/figure-title.ts';
 import { shortName } from '../src/ui/model-text.ts';
+import { engineName } from '../src/ui/page-title.ts';
 
 export const CARD = { width: 1200, height: 630 };
 /** WhatsApp leaves out a picture that is much heavier than this. */
@@ -46,11 +48,8 @@ export function sharePages(models, figures) {
   for (const figure of figures) {
     const model = models.find(({ id }) => id === figure.engineId);
     if (!model) continue;
-    // "Figure 4 — Crankshaft Assembly", or for a combined view "Power Section — Crankcase, Crankshaft & Camshaft".
-    const [first, rest] = figure.title.split(/\s*—\s*/);
-    const single = /^Figure\b/.test(first) && rest;
-    const name = single ? rest : first;
-    const catalogue = `${shortName(model).replace(/^Lycoming /, '')} parts catalogue${single ? `, ${first}` : ''}`;
+    const { name, figure: number } = figureTitle(figure.title);
+    const catalogue = `${engineName(model)} parts catalogue${number ? `, ${number}` : ''}`;
     pages[`${figure.engineId}/${figure.figureId}`] = {
       to: `#/ipc/${encodeURIComponent(figure.engineId)}/${encodeURIComponent(figure.figureId)}`,
       title: `${name}: ${catalogue}`, heading: name,
