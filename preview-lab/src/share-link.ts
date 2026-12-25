@@ -7,10 +7,11 @@ import { currentModelId } from './retired-models.ts';
  * that page's card and sends people on to whatever follows the `#`.
  */
 export function sharePageOf(hash: string): string | null {
-  const [section, id] = hash.replace(/^#\/?/, '').split('?')[0].split('/');
+  const [section, id, figure] = hash.replace(/^#\/?/, '').split('?')[0].split('/');
   if ((section === 'model' || section === 'viewer') && id) return currentModelId(decodeURIComponent(id));
   if (section === 'library' || section === 'manuals' || section === 'arcade') return section;
-  return section === 'ipc' ? 'manuals' : null;
+  if (section === 'ipc') return id && figure ? `${decodeURIComponent(id)}/${decodeURIComponent(figure)}` : 'manuals';
+  return null;
 }
 
 /** The address to share for a page of the app, given that page's own address. */
@@ -18,7 +19,7 @@ export function shareLink(href: string, published: boolean = import.meta.env?.PR
   const page = sharePageOf(new URL(href).hash);
   // The share pages exist only on the published site.
   if (!published || !page) return href;
-  const url = new URL(`share/${encodeURIComponent(page)}/`, href);
+  const url = new URL(`share/${page.split('/').map(encodeURIComponent).join('/')}/`, href);
   url.hash = new URL(href).hash;
   return url.toString();
 }

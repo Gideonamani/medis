@@ -1,5 +1,5 @@
 /**
- * How each picture on Home, and of each model for its share card, is taken: which model, from where, showing what.
+ * How each picture on Home, and of each model and catalogue figure for its share card, is taken: which model, from where, showing what.
  * Used by capture-home-pictures.mjs. A shot without `cam` is the view a model opens with, from a little further back.
  *
  * A picture is one shot, or several laid out on a sheet. A shot opens `model` in the viewer with a link like the ones
@@ -68,16 +68,22 @@ const SAME_AS_HOME = { [NOSE]: 'closed', [ENGINE]: 'quiz' };
 /** The picture of a whole model, for its share card (issue #501). */
 export const modelPicture = (id) => SAME_AS_HOME[id] ?? `model-${id}`;
 
-/** Every picture to take: Home's, and one of each published model as the viewer first shows it. */
-export function allRecipes(models) {
+/** The picture of a catalogue figure, for its share card. */
+export const figurePicture = ({ engineId, figureId }) => `figure-${engineId}-${figureId}`;
+
+/** Every picture to take: Home's, one of each published model as the viewer first shows it, and one of each figure. */
+export function allRecipes(models, figures) {
   const whole = models.filter(({ id }) => !SAME_AS_HOME[id]).map(({ id }) => [modelPicture(id), { max: 760, shots: [{ model: id }] }]);
-  return { ...RECIPES, ...Object.fromEntries(whole) };
+  const drawn = figures.filter(({ engineId }) => models.some(({ id }) => id === engineId)).map((f) =>
+    [figurePicture(f), { max: 900, paper: true, shots: [{ model: f.engineId, figure: f.figureId, size: [720, 720] }] }]);
+  return { ...RECIPES, ...Object.fromEntries([...whole, ...drawn]) };
 }
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
-/** What a picture was made from: its recipe and the exact files of its models (with a family engine's base). It is retaken when this changes. */
-export function madeFrom(recipe, models) {
+/** What a picture was made from: its recipe and the exact files of its models (with a family engine's base) and figures.
+ * It is retaken when this changes. */
+export function madeFrom(recipe, models, figures) {
   const text = JSON.stringify(recipe, (_, v) => (v instanceof RegExp ? String(v) : v));
   const ids = [...new Set(recipe.shots.map((shot) => shot.model))].sort();
   return {
@@ -89,12 +95,23 @@ export function madeFrom(recipe, models) {
       const base = model.familyVariant?.base?.sha256;
       return [id, base ? `${model.asset.sha256}+${base}` : model.asset.sha256];
     })),
+    ...(recipe.paper && {
+      figures: Object.fromEntries(recipe.shots.map((shot) => {
+        const found = figures.find((f) => f.engineId === shot.model && f.figureId === shot.figure);
+        if (!found) throw new Error(`${shot.model} has no figure ${shot.figure}`);
+        return [`${shot.model}/${shot.figure}`, found.sha256.slice(0, 12)];
+      })),
+    }),
   };
 }
 
 export function isCurrent(picture, made) {
   return JSON.stringify(picture?.madeFrom ?? null) === JSON.stringify(made);
 }
+
+/** The recipes, by picture, whose picture is missing or was made from something older. */
+export const duePictures = (pictures, models, figures) => Object.entries(allRecipes(models, figures))
+  .filter(([id, recipe]) => !isCurrent(pictures[id], madeFrom(recipe, models, figures)));
 
 /** Why a shot cannot be used, or null. `edge` is the strongest coverage (0-255) on the frame's border; `cover` is the
  * share of the frame the subject's box fills. */
