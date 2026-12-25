@@ -255,7 +255,7 @@ def _line_distance(p1, p2, axis) -> float:
     return math.sqrt(max(0.0, sum(c * c for c in d) - along * along))
 
 
-def audit_glb(path: Path) -> tuple[list[str], dict]:
+def audit_glb(path: Path, train=GEAR_TRAIN) -> tuple[list[str], dict]:
     doc, binary = _read_glb(path)
     fails: list[str] = []
     clips = [a for a in doc.get("animations", []) if "operating" in (a.get("name") or "").lower()]
@@ -289,7 +289,7 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
     c_times, c_rots = tracks[forging[0]]["rotation"]
     k1 = next(k for k, t in enumerate(c_times) if t > 0)
     axis, ang = _axis_angle(_qmul(c_rots[k1], _qconj(c_rots[0])))
-    want = I.CRANK_ROTATION_SIGN * CYCLE_DEG * (c_times[k1] - c_times[0]) / duration
+    want = train.crank_sign * CYCLE_DEG * (c_times[k1] - c_times[0]) / duration
     if want * ang < 0:  # _axis_angle returns a positive angle: flip the axis so the crank turns +crank_sign
         axis = tuple(-c for c in axis)
 
@@ -301,7 +301,7 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
 
     crank_point = fixed_point(forging[0], k1)
 
-    found: dict[str, list[str]] = {g.key: [] for g in GEAR_TRAIN.gears}
+    found: dict[str, list[str]] = {g.key: [] for g in train.gears}
     axis_points: dict[str, tuple[float, float, float]] = {}
     rider_points: list[tuple[str, str, tuple[float, float, float]]] = []
     report: dict = {"glb": path.name, "clip": clip.get("name"), "parts": {}}
@@ -309,7 +309,7 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
         if "mesh" not in n:
             continue
         name = node_name(n)
-        hit = GEAR_TRAIN.match(name)
+        hit = train.match(name)
         if hit is None:
             continue
         gear, rider = hit
@@ -329,7 +329,7 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
                 fails.append(f"{name}: turns about an axis off engine X at t={t:.3f} s")
                 break
             signed = deg if sum(a[i] * axis[i] for i in range(3)) >= 0 else -deg
-            expect = GEAR_TRAIN.angle(gear.key, CYCLE_DEG * t / duration)
+            expect = train.angle(gear.key, CYCLE_DEG * t / duration)
             err = (signed - expect + 180.0) % 360.0 - 180.0
             worst = max(worst, abs(err))
             if deg > 1.0:
@@ -339,11 +339,12 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
         spread = max((_line_distance(points[0], p, axis) for p in points), default=0.0) * 1000.0
         if spread > GLB_AXIS_TOL:
             fails.append(f"{name}: does not turn about one fixed axis (axis wanders {spread:.3f} mm)")
-        # Loop seam: whole tooth pitches between the first and last key.
-        last = GEAR_TRAIN.angle(gear.key, CYCLE_DEG * times[-1] / duration)
-        pitch = GEAR_TRAIN.pitch_deg(gear.key)
+        # Loop seam: whole tooth pitches between the first and last key. A gear driven by a second gear on its driver's
+        # shaft need not close: the O-320-H2AD's oil pump impellers end half a tooth on, out of sight in the pump.
+        last = train.angle(gear.key, CYCLE_DEG * times[-1] / duration)
+        pitch = train.pitch_deg(gear.key)
         seam = abs((last + 0.5 * pitch) % pitch - 0.5 * pitch)
-        if abs(times[-1] - duration) < 1e-6 and seam > GLB_LOOP_TOL:
+        if abs(times[-1] - duration) < 1e-6 and seam > GLB_LOOP_TOL and gear.driver_teeth is None:
             fails.append(f"{name}: ends {seam:.3f} deg off a whole tooth pitch at the loop seam")
         if points:
             if rider:
@@ -358,11 +359,11 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
             if off > GLB_AXIS_TOL:
                 fails.append(f"{name}: turns {off:.3f} mm off the axis of the {key} gear it rides")
 
-    for g in GEAR_TRAIN.gears:
-        if not any(GEAR_TRAIN.match(nm) == (g, False) for nm in found[g.key]):
+    for g in train.gears:
+        if not any(train.match(nm) == (g, False) for nm in found[g.key]):
             fails.append(f"{path.name}: gear {g.key} ({', '.join(g.parts)}) is not in the GLB")
     # Shafts where the CAD builds them: distance to the crank axis and to the mesh partner.
-    for g in GEAR_TRAIN.gears:
+    for g in train.gears:
         p = axis_points.get(g.key)
         if p is None:
             continue
@@ -370,10 +371,10 @@ def audit_glb(path: Path) -> tuple[list[str], dict]:
         got = _line_distance(crank_point, p, axis) * 1000.0
         if abs(got - want) > GLB_AXIS_TOL:
             fails.append(f"{g.key}: shaft {got:.3f} mm from the crank axis, CAD {want:.3f} mm")
-    for a, b in GEAR_TRAIN.meshes():
+    for a, b in train.meshes():
         if a.key in axis_points and b.key in axis_points:
             got = _line_distance(axis_points[a.key], axis_points[b.key], axis) * 1000.0
-            want = GEAR_TRAIN.center_distance(a.key, b.key)
+            want = train.center_distance(a.key, b.key)
             report.setdefault("centre_distances_mm", {})[f"{a.key}/{b.key}"] = round(got, 4)
             if abs(got - want) > GLB_AXIS_TOL:
                 fails.append(f"{a.key}/{b.key}: baked centre distance {got:.3f} mm, CAD {want:.3f} mm")
@@ -385,7 +386,14 @@ def main() -> int:
     ap.add_argument("--json", type=Path, help="write the report here")
     ap.add_argument("--glb", type=Path, action="append", default=[], help="baked (unoptimized) GLB to audit")
     ap.add_argument("--glb-only", action="store_true", help="skip the graph and tooth-mesh checks")
+    ap.add_argument("--engine", choices=("parallel-valve", "lycoming_o320_h2ad"), default="parallel-valve",
+                    help="whose gear train the GLBs run on; any but the default needs --glb-only")
     args = ap.parse_args()
+    train = GEAR_TRAIN
+    if args.engine == "lycoming_o320_h2ad":
+        if not args.glb_only:
+            ap.error("the graph and mesh checks are the parallel-valve engines'; scripts/check_h2ad_cranktrain.py has the H2AD's")
+        from engines.lycoming_o320_h2ad.interfaces import GEAR_TRAIN as train
 
     fails: list[str] = []
     report: dict = {}
@@ -396,7 +404,7 @@ def main() -> int:
         fails += f
     report["glb"] = []
     for path in args.glb:
-        f, r = audit_glb(path)
+        f, r = audit_glb(path, train)
         fails += f
         report["glb"].append(r)
     report["failures"] = fails

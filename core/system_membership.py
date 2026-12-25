@@ -34,7 +34,13 @@ def _template_models() -> tuple[str, ...]:
 
 
 MODELS = ("lycoming-o320-d2j", "lycoming-io320-b1a", "c172p-17274010-installation-story", "pa30-io320-b1a-left",
-          *_template_models())
+          *_template_models(), "lycoming-o320-h2ad")
+# The O-320-H2AD's parts say their group first (`Sump__...`), so their system comes from it.
+GROUP_SYSTEMS = {
+    "crankcase": "power_section", "crankshaft": "power_section", "valvetrain": "valve_mechanism", "sump": "lubrication",
+    "oilsystem": "lubrication", "drains": "lubrication", "fuel": "fuel_metering", "induction": "induction",
+    "ignition": "ignition", "starting": "starting", "charging": "electrical", "baffles": "cooling",
+}
 
 
 def normalize_solver_layers(tiers: dict[str, int]) -> dict[str, int]:
@@ -96,6 +102,13 @@ def classify_part(part: dict, model: str) -> dict:
             data["variantNote"] = variant
         return data
 
+    if model == "lycoming-o320-h2ad":
+        family = name.split("__", 1)[0]
+        if family in GROUP_SYSTEMS:
+            return result(GROUP_SYSTEMS[family])
+        if not re.fullmatch(r"cylinder[1-4]", family):
+            raise ValueError(f"Unclassified part {part['id']!r}: no such group")
+        name = f"cylinder_{name.removeprefix('cylinder')}"  # sorted below, with the other engines' cylinders
     hardware = parse_hardware(name)
     if hardware:
         return result(HARDWARE_SYSTEMS.get(hardware.family, "power_section"))

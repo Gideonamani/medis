@@ -15,6 +15,7 @@ from families.lycoming_parallel_valve import placement
 
 TUBES = {1: "LW15361", 2: "LW15362", 3: "LW14680", 4: "LW14680"}
 ELBOW_OD = 10.0
+LOW = -116.0  # the tubes run under the heads, then rise to the case
 BAFFLE_Y = (138.0, 174.0)  # past the cylinder studs, short of the heads
 
 
@@ -25,7 +26,8 @@ def drain_points(n: int) -> tuple:
     tip, way = placement.connector(c, Y.drain_outlet())
     x, y, z = I.DRAIN_SEATS[n]
     turn = tip + way * ((abs(tip.X - c.x) - 17.0) / abs(way.X))
-    pts = (tip, turn, (c.x + off * 16.0, s * 330.0, z), (c.x + off * 16.0, s * 285.0, z), (x, s * 240.0, z), (x, y + s * 31.0, z))
+    lane, across = c.x + off * 18.5, () if n < 3 else ((x, s * 240.0, LOW),)
+    pts = (tip, turn, (lane, s * 330.0, LOW), (lane, s * 285.0, LOW), *across, (x, s * 192.0, LOW), (x, s * 168.0, z), (x, y + s * 31.0, z))
     return tuple(tuple(float(v) for v in p) for p in pts)
 
 
@@ -41,8 +43,8 @@ def build_baffles() -> bd.Compound:
         a, b = I.CYLINDERS[front].x, I.CYLINDERS[rear].x
         at = bd.Location(((a + b) / 2, 0, 0))
         for p in shared(K.baffle_parts, (a - b) / 2, PV.S.barrel_fin_radius, BAFFLE_Y, side, name):
-            parts.append(Y._placed(p, at))
-    return bd.Compound(label="intercylinder_baffles", children=with_role(parts, "baffles"))
+            parts.append(with_role(Y._placed(p, at), "cylinder", str(front)))  # it leaves with its bank's cylinders
+    return bd.Compound(label="intercylinder_baffles", children=parts)
 
 
 @model

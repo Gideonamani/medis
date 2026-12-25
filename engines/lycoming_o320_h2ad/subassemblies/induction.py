@@ -65,7 +65,7 @@ def build_intake_pipe(cylinder: int) -> bd.Compound:
     port, bolts = intake_port(cylinder)
     _, end, way = runner(cylinder)
     parts = shared(K.intake_pipe_parts, port, end, way, (("bolts", bolts), ("pipe_od", S.intake_pipe_od), ("hose_od", S.intake_hose_od), ("bend", 66.0)))
-    return bd.Compound(label=f"intake_pipe_{cylinder}", children=with_role(parts, "intake_pipes", f"cylinder {cylinder}"))
+    return bd.Compound(label=f"intake_pipe_{cylinder}", children=with_role(parts, "intake_pipes", str(cylinder)))
 
 
 @model

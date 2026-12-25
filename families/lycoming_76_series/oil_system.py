@@ -176,15 +176,18 @@ def filler_parts(x: float, y: float, boss_z: float, path: tuple) -> list[bd.Shap
             M.style(ring(top, 34.0, 24.2), "oil_gage_gasket_72220", "rubber_seal"), M.style(fuse_all([cap, blade]), "oil_level_gage_LW14784", "machined_steel")]
 
 
-def fuel_pump_cover_parts(x: tuple[float, float], z: tuple[float, float], face: float, bolts: tuple) -> list[bd.Shape]:
-    """Gasket 60096, cover 03D23350 and two 3/8 in bolts over the fuel pump's pad on the left of the case."""
-    cx, cz, w, h = (x[0] + x[1]) / 2, (z[0] + z[1]) / 2, x[1] - x[0], z[1] - z[0]
+def fuel_pump_cover_parts(outline: tuple, window: tuple, face: float, bolts: tuple) -> list[bd.Shape]:
+    """Gasket 60096, cover 03D23350 and two 3/8 in bolts over the fuel pump's pad on the left of the case.
+
+    `outline` is the pad's (x, z) corners and `window` its opening, as (centre, size)."""
+    (cx, cz), (w, h) = window
 
     def plate(y0: float, y1: float, holes: tuple) -> bd.Shape:
-        profile = bd.Plane(origin=(cx, y0, cz), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * bd.RectangleRounded(w, h, 9.0)
-        return cut_all(bd.extrude(profile, amount=y1 - y0), [C.cyl_along((bx, y0 - 1, bz), (bx, y1 + 1, bz), 10.0) for bx, bz in bolts] + list(holes))
+        profile = bd.fillet(bd.make_face(bd.Polyline(*[(x, y0, z) for x, z in outline], close=True)).vertices(), 6.0)
+        return cut_all(bd.extrude(profile, amount=y1 - y0, dir=(0, 1, 0)), [C.cyl_along((bx, y0 - 1, bz), (bx, y1 + 1, bz), 10.0) for bx, bz in bolts] + list(holes))
 
-    window = bd.Box(20.0, 9.0, 36.0).moved(bd.Location((cx, face, cz)))
+    slot = bd.Plane(origin=(cx, face - 4.0, cz), x_dir=(1, 0, 0), z_dir=(0, 1, 0)) * bd.RectangleRounded(w, h, w / 2 - 0.1)
+    window = bd.extrude(slot, amount=9.0)
     out = [M.style(plate(face, face + 1.0, (window,)), "fuel_pump_gasket_60096", "rubber_seal"), M.style(plate(face + 1.0, face + 6.0, ()), "fuel_pump_cover_03D23350", "plated_bolt_steel")]
     for n, (bx, bz) in enumerate(bolts, 1):
         seat = face + 6.0

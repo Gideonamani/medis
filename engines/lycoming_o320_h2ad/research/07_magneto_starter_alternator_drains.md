@@ -21,7 +21,7 @@ The catalogue gives which parts there are, how many, and how they go together. O
 
 ## Decisions
 
-**The drains return to the case, not to the sump.** Fig. 14 draws no connection on the sump and Fig. 2 shows small bosses low on the case under the cylinders. The nipples are there, 108 mm below the crankshaft: `reconstructed`.
+**The drains return to the case, not to the sump.** Fig. 14 draws no connection on the sump and Fig. 2 shows small bosses low on the case under the cylinders. The first model put a nipple under each cylinder. Photographs 01 and 02 of a real case show two on each side, close together on the skirt above the sump, 98 mm below the crankshaft ([04](04_crankcase.md)). That explains the part numbers: cylinders 3 and 4 share a tube, while 1 and 2 have longer ones of their own.
 
 **The drain elbow is turned.** Slice 6 borrowed the parallel-valve elbow, which points away from the engine. Here the tube leaves along the head towards the plug, comes under it between the exhaust port and the plug, and passes the plug on the exhaust side.
 

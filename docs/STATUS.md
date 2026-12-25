@@ -13,7 +13,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_d2j` | 8 | 1 | 7 | 7 | 1 |
 | `lycoming_o320_e2d` | 2 | 1 | 3 | 2 | 1 |
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
-| `lycoming_o320_h2ad` | 7 | 0 | 7 | 7 | 0 |
+| `lycoming_o320_h2ad` | 7 | 1 | 8 | 7 | 0 |
 
 ## Parts-list hardware
 

@@ -52,14 +52,14 @@ def build_pump_body() -> bd.Compound:
 
 
 def build_filter() -> bd.Compound:
-    adapter, kit = shared(_adapter)
-    parts = [*adapter, *kit, *shared(_canister, (I.FILTER_SEAT_X, *I.FILTER_CENTER_YZ))]
+    parts = [*shared(_adapter), *shared(_canister, (I.FILTER_SEAT_X, *I.FILTER_CENTER_YZ))]
     return bd.Compound(label="oil_filter_and_adapter", children=with_role(parts, "oil_filter"))
 
 
-def _adapter():
-    return K.filter_adapter_parts((("pad", I.X_CRANKCASE_REAR - 4.0), ("centre", I.FILTER_CENTER_YZ), ("holes", I.FILTER_HOLES_YZ), ("passages", I.FILTER_PASSAGES_YZ),
+def _adapter() -> list[bd.Shape]:
+    adapter, kit = K.filter_adapter_parts((("pad", I.X_CRANKCASE_REAR - 4.0), ("centre", I.FILTER_CENTER_YZ), ("holes", I.FILTER_HOLES_YZ), ("passages", I.FILTER_PASSAGES_YZ),
                                    ("bolt_tip", I.X_CRANKCASE_REAR + 8.5), ("filter_seat", I.FILTER_SEAT_X)))
+    return [*adapter, *kit]  # one flat list: what `shared` can store
 
 
 def _canister(seat: tuple) -> list[bd.Shape]:
@@ -75,8 +75,8 @@ def build_filler() -> bd.Compound:
 
 
 def build_fuel_pump_cover() -> bd.Compound:
-    parts = shared(K.fuel_pump_cover_parts, (-124.0, -72.0), (88.0, 148.0), 104.0, I.FUEL_PUMP_BOLTS_XZ)
-    return bd.Compound(label="fuel_pump_cover", children=with_role(parts, "accessory_housing"))
+    parts = shared(K.fuel_pump_cover_parts, I.FUEL_PUMP_PAD_XZ, I.FUEL_PUMP_WINDOW, I.FUEL_PUMP_FACE_Y, I.FUEL_PUMP_BOLTS_XZ)
+    return bd.Compound(label="fuel_pump_cover", children=with_role(parts, "crankcase_half", "left"))
 
 
 @model

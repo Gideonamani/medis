@@ -161,6 +161,42 @@ def _inside(outline, x, y) -> bool:
                for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1])) % 2 == 1
 
 
+class CaseFormTests(unittest.TestCase):
+    """What was read off photographs of a real case (research/04) still agrees with the catalogue's drawing."""
+
+    def test_each_pad_holds_its_own_holes(self):
+        for _, outline, holes in I.MOUNT_PADS:
+            self.assertEqual(len(holes), 3)
+            for x, z in holes:
+                self.assertTrue(_inside(outline, x, z), (x, z))
+        for outline, holes in ((I.FUEL_PUMP_PAD_XZ, I.FUEL_PUMP_BOLTS_XZ), (I.RIGHT_BOX_XZ, I.RIGHT_BOX_HOLES_XZ)):
+            for x, z in holes:
+                self.assertTrue(_inside(outline, x, z), (x, z))
+
+    def test_the_pads_are_on_the_case(self):
+        for _, outline, _ in I.MOUNT_PADS:
+            for x, z in outline:
+                self.assertTrue(_inside(I.CASE_OUTLINE_XZ, x, z), (x, z))
+
+    def test_the_sump_joint_is_little_wider_than_the_cylinder_decks(self):
+        half = max(abs(y) for _, y in I.SUMP_OUTLINE_XY)
+        self.assertTrue(0.0 < half - I.S.crankcase_deck_half_width < 10.0, half)
+
+    def test_the_fuel_pump_bolts_are_level(self):
+        (_, z1), (_, z2) = I.FUEL_PUMP_BOLTS_XZ
+        self.assertEqual(z1, z2)
+
+
+class PreviewRecordTests(unittest.TestCase):
+    def test_every_group_the_engine_sorts_into_has_a_name(self):
+        from core.engine_preview import record
+        from scripts.part_sorting import H2AD_GROUPS
+
+        rec = record("lycoming_o320_h2ad")
+        self.assertEqual(set(H2AD_GROUPS.values()), set(rec["contract"]["groups"]))
+        self.assertEqual(rec["card"]["status"], "Under Review")
+
+
 class SumpTests(unittest.TestCase):
     """The joint read off PC-122-H Fig. 14, and the runners that leave the sump for the intake ports."""
 
@@ -200,14 +236,12 @@ class ElectricalTests(unittest.TestCase):
     def test_the_magneto_turns_at_crank_speed(self):
         self.assertEqual(I.GEAR_TRAIN.speed("magneto"), -I.GEAR_TRAIN.speed("crank"))
 
-    def test_a_drain_seat_is_on_its_cylinders_side_beside_the_lower_plug(self):
+    def test_a_drain_seat_is_on_its_cylinders_side_of_the_sump_skirt(self):
         for n, (x, y, z) in I.DRAIN_SEATS.items():
-            c = I.CYLINDERS[n]
-            self.assertGreater(y * c.bank_sign, 0.0)
-            self.assertAlmostEqual(x - c.x, -c.bank_sign * I.DRAIN_LANE)
+            self.assertGreater(y * I.CYLINDERS[n].bank_sign, 0.0)
+            self.assertTrue(I.SUMP_OUTLINE_XY[2][0] + 11.0 < x < I.SUMP_OUTLINE_XY[0][0] - 11.0)
             self.assertLess(z, -87.0, "below the cylinder's flange")
-            if n > 2:
-                self.assertGreater(z - 11.0, I.S.sump_flange_z + 16.0, "above the sump's joint")
+            self.assertGreater(z - 11.0, I.S.sump_flange_z + 16.0, "above the sump's joint")
 
     def test_the_alternator_bolts_miss_the_parting_bolts(self):
         for x, _ in I.ALTERNATOR_BOLTS_XY:

@@ -48,6 +48,21 @@ ROOF_B = ROOF - BOX_Z  # chamber roof in the box frame
 CHAMBER_TOP_R = 56.0  # the chamber narrows to its two valve seats
 TUBE_ENDS = (-20.0 - BOX_Z, 208.5)  # shroud tube, by Z in the box frame
 FOOT = PV.S.cylinder_flange_thickness
+FIN_END = 206.0  # the fins stop well short of the rocker box (PC-122-H Fig. 9 and the cover of 60294-9, by proportion)
+
+
+def plug_path(side: int) -> tuple[bd.Vector, bd.Vector]:
+    """(start in the chamber, mouth) of the upper (1) or lower (-1) spark plug's hole, by proportion.
+
+    Both plugs stand beside the rocker box and lean out from the crankcase: the cover photograph of manual 60294-9."""
+    return bd.Vector(0, side * 34.0, 162.5), bd.Vector(0, side * 84.0, 205.0)
+
+
+def plug_connector(side: int) -> tuple[bd.Vector, bd.Vector]:
+    """Tip of a plug's terminal and the way it points, in the cylinder's frame."""
+    inner, mouth = plug_path(side)
+    axis = (mouth - inner).normalized()
+    return mouth + axis * PV.S.spark_terminal_reach, axis
 
 
 def _rod_point(side: str, z: float) -> bd.Vector:
@@ -124,7 +139,7 @@ def head_parts() -> list[bd.Shape]:
         r = 3.5 if k == 0 else 0
         z = JOINT + 4.4 * k
         solids.append(PV._round_plate(178 - 2 * r, 194 - 2 * r, 39, z, z + 2.1))
-    for k in range(int((FACE + BOX_Z - 27 - JOINT - 44.0) / 5.1) + 1):
+    for k in range(int((FIN_END - 2.1 - JOINT - 44.0) / 5.1) + 1):
         z, back = JOINT + 44.0 + 5.1 * k, 7 + min(k, 7) * 1.35
         solids.append(PV._round_plate(178 - 2 * back, 194 - 2.9 * back, 31 - min(k, 7), z, z + 2.1, y=3))
     # One piece at a time: a single fuse or cut with all of them takes minutes.
@@ -156,7 +171,7 @@ def head_parts() -> list[bd.Shape]:
         box_cuts.append(bd.loft(opening, ruled=True))
         box_cuts.append(C.cyl_z(190.0, R.WEB_TOP + 1, 8.0, x, VM.pivot[0]))
     for side in (-1, 1):
-        inner, mouth = (bd.Vector(p) for p in PV._plug_path(side))
+        inner, mouth = plug_path(side)
         axis = (mouth - inner).normalized()
         adds.append(PV._between(12, mouth - axis * 24, mouth))
         cuts += [PV._between(9.0, inner, mouth + axis * 8)]
@@ -228,7 +243,7 @@ def head_dress_parts() -> list[bd.Shape]:
     elbow = M.style(drain_elbow(), "rocker_drain_elbow_LW15360", "bearing_bronze")
     out = [_placed(p, BOX) for p in (*box, elbow)] + [M.style(PV._torus(SEAL_R, 1.19, 0, 0, SEAL_Z), "cylinder_base_seal_71481", "rubber_seal")]
     for side in (-1, 1):
-        inner, mouth = (bd.Vector(p) for p in PV._plug_path(side))
+        inner, mouth = plug_path(side)
         axis = (mouth - inner).normalized()
         out.append(M.style(PV._between(8.95, mouth - axis * 12, mouth, 7.8), f"spark_plug_insert_{'upper' if side > 0 else 'lower'}_66796", "polished_steel"))
     ports = []

@@ -115,6 +115,24 @@ def io320_group(cid: str) -> str:
     return "accessory-housing"
 
 
+# The O-320-H2AD names each part `<group>__<label>` (its `assemblies/standalone_engine.GROUPS`).
+H2AD_GROUPS = {
+    "Crankcase": "crankcase", "Crankshaft": "crankshaft", "Valvetrain": "timing-train",
+    **{f"Cylinder{n}": f"cylinder-{n}" for n in (1, 2, 3, 4)},
+    "Sump": "sump", "OilSystem": "oil-system", "Drains": "oil-system", "Fuel": "fuel-induction",
+    "Induction": "fuel-induction", "Ignition": "ignition", "Starting": "starter-charging",
+    "Charging": "starter-charging", "Baffles": "baffles",
+}
+
+
+def h2ad_part_id(raw_name: str) -> str:
+    return raw_name
+
+
+def h2ad_group(name: str) -> str:
+    return H2AD_GROUPS[name.split("__", 1)[0]]
+
+
 def sorting_problems(boxes_mm: Mapping[str, tuple], model: str, part_id: Callable[[str], str],
                      group: Callable[[str], str], roles_by_label: Mapping[str, PartRole]) -> list[str]:
     """What would stop the web bake of `model`: every part (CAD label to its box, x0 y0 z0 x1 y1 z1 in mm) with no

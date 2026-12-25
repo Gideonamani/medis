@@ -107,6 +107,13 @@ BAKERS: dict[str, Baker] = {
              "engines/lycoming_io320_b1a/assemblies/standalone_engine.py",
              "powerplants/pa30_30_1231_left_lycoming_io320_b1a/pa30_installation.py"),
         ),
+        Baker(
+            "lycoming-o320-h2ad",
+            "lycoming-o320-h2ad-operating-internals",
+            "lycoming-o320-h2ad",
+            ("scripts/bake_engine_web_release.py",
+             "engines/lycoming_o320_h2ad/assemblies/standalone_engine.py"),
+        ),
         # Engines built from the family template (#330), one `preview.json` each: the O-320-E2D first.
         *(template_baker(v) for v in TEMPLATE_ENGINES.values()),
         # Standalone accessory components for the Explore library (#102 to #107), from scripts/bake_accessory.py.
@@ -320,6 +327,25 @@ def bake_io320(baker: Baker, name: str, out: Path, engine_cache: Path | None) ->
     return out / f"{name}.glb", contract
 
 
+def bake_h2ad(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
+    import build123d as bd
+
+    sys.path.insert(0, str(ROOT))
+    from engines.lycoming_o320_h2ad.assemblies.standalone_engine import standalone_groups
+    from scripts.geometry_cache import bake_group
+
+    raw = out / f"{name}.raw.glb"
+    parts = [part for gname, build, args in standalone_groups()
+             for part in (build(*args) if engine_cache is None else bake_group(engine_cache, f"h2ad_{gname}", build, *args))]
+    export_raw_glb(bd.Compound(label="Lycoming_O-320-H2AD", children=parts), raw, 0.3, 0.25, part_roles=True)
+    print(f"Exported {raw.name}: {len(parts)} solids, {raw.stat().st_size / 1e6:.1f} MB", flush=True)
+    run([PY, "scripts/bake_engine_web_release.py", "--source", str(raw), "--out", str(out), "--name", name,
+         "--engine", "lycoming_o320_h2ad"])
+    contract = out / f"{name}-contract.json"
+    (out / "lycoming-o320-h2ad-contract.json").replace(contract)
+    return out / f"{name}.glb", contract
+
+
 def bake_pa30(baker: Baker, name: str, out: Path, engine_cache: Path | None) -> tuple[Path, Path]:
     sys.path.insert(0, str(ROOT))
     import build123d as bd
@@ -354,6 +380,7 @@ BAKE_FUNCS = {
     "c172p-o320-d2j-installation": bake_c172p,
     "lycoming-io320-b1a": bake_io320,
     "pa30-io320-b1a-left": bake_pa30,
+    "lycoming-o320-h2ad": bake_h2ad,
     **{model_id: bake_template_engine for model_id in TEMPLATE_ENGINES},
     **{model_id: bake_accessory for model_id in ACCESSORIES},
 }
@@ -458,7 +485,8 @@ def bake_one(model: str, out_root: Path, engine_cache: Path | None, commit: str)
     unopt = glb.with_suffix(".unopt.glb")
     if model != "airborne-211cc" and model not in ACCESSORIES:
         run([PY, "scripts/check_gear_train_motion.py", "--glb-only", "--glb", str(unopt),
-             "--json", str(out / f"{name}.gear-train.json")])
+             "--json", str(out / f"{name}.gear-train.json"),
+             *(["--engine", "lycoming_o320_h2ad"] if model == "lycoming-o320-h2ad" else [])])
 
     sys.path.insert(0, str(ROOT / "scripts"))
     import release_descriptor as rd

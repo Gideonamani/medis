@@ -36,7 +36,7 @@ from engine_motion import STARTER_PINION, Mechanism, operating_tracks, running_g
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from export_web import MIB, load_budget, optimize, summary as opt_summary
 from installation_clip import contract_motions, exploded_channels, plan_for
-from part_sorting import io320_group, io320_part_id, o320_group, o320_part_id
+from part_sorting import h2ad_group, h2ad_part_id, io320_group, io320_part_id, o320_group, o320_part_id
 from verify_4212_export import verify as verify_4212
 from web_glb import GlbAnimator, RootFrame, load_glb, merge_mesh_primitives, node_pose, node_world_bbox_m, pack_glb, sha256
 
@@ -55,6 +55,8 @@ class EngineBake:
     operating_note: str
     reference: str
     starting_system: bool = True  # bake the starter's own clip
+    ghosts: tuple[str, ...] = ()  # name fragments of the castings the operating view shows as glass; empty: the shared rule
+    names_say_group: bool = False  # part names start with their group, which says nothing of what the part is made of
 
 
 def _o320(text: dict) -> EngineBake:
@@ -117,11 +119,24 @@ def _io320_scope(count: int) -> str:
     )
 
 
+def _h2ad() -> EngineBake:
+    from core.engine_preview import record
+
+    rec = record("lycoming_o320_h2ad")
+    return EngineBake(
+        model=rec["model_id"], part_id=h2ad_part_id, group_of=h2ad_group, groups=rec["contract"]["groups"],
+        scope=lambda count: rec["contract"]["scope"].format(count=count),
+        operating_note=rec["contract"]["operating_note"], reference=rec["contract"]["reference"], starting_system=False,
+        ghosts=("crankcase_half", "barrel", "cylinder_head", "oil_sump"), names_say_group=True,
+    )
+
+
 def _engines() -> dict[str, EngineBake]:
     from families.lycoming_parallel_valve.variants import preview_engines
 
     return {
         **{v.engine_id: _o320({"model": v.preview["model_id"], **v.preview["contract"]}) for v in preview_engines()},
+        "lycoming_o320_h2ad": _h2ad(),
         "lycoming_io320_b1a": EngineBake(
             model="lycoming-io320-b1a", part_id=io320_part_id, group_of=io320_group, groups=IO320_GROUPS,
             scope=_io320_scope, starting_system=False,
@@ -203,7 +218,7 @@ def bake_animations(source_glb: Path, out_unopt_glb: Path, *, engine: str = "lyc
 
     doc["nodes"] = flat_nodes
     doc["scenes"][scene_idx]["nodes"] = list(range(len(flat_nodes)))
-    _assign_semantic_materials(doc)
+    _assign_semantic_materials(doc, profile.names_say_group)
 
     anim = GlbAnimator(doc, binary)
     anim.add_clip("operating-cycle", op_tracks)
@@ -263,14 +278,15 @@ def _semantic_material_name(cid: str) -> str | None:
     return None
 
 
-def _assign_semantic_materials(doc: dict) -> None:
+def _assign_semantic_materials(doc: dict, names_say_group: bool = False) -> None:
     """Clone-on-write glTF materials with semantic names while preserving original PBR factors."""
     materials = doc.setdefault("materials", [])
     cache: dict[tuple[int, str], int] = {}
     for node in doc["nodes"]:
         if "mesh" not in node:
             continue
-        sem = _semantic_material_name(node["name"])
+        name = node["name"].split("__", 1)[1] if names_say_group else node["name"]
+        sem = _semantic_material_name(name)
         if not sem:
             continue
         for prim in doc["meshes"][node["mesh"]]["primitives"]:
@@ -309,7 +325,8 @@ def build_contract(part_names: list[str], decoded_glb: Path, *, study: dict,
         # The operating view shows what moves and the shafts and gears it moves on, inside ghosted castings.
         if pid in study["moving"] or "rocker_shaft" in low or low.startswith(("crankshaft", "valvetrain__", "starterring__")):
             visible.append(pid)
-        elif low.startswith("crankcase_") or low.endswith(("nitrided_barrel", "cast_head_lw-12416")):
+        elif any(k in low for k in profile.ghosts) if profile.ghosts else \
+                low.startswith("crankcase_") or low.endswith(("nitrided_barrel", "cast_head_lw-12416")):
             ghost.append(pid)
     present = {part["group"] for part in parts}
     return enrich_contract({

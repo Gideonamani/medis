@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.engine_preview import records  # noqa: E402
 from families.lycoming_parallel_valve.variants import preview_engines  # noqa: E402  (standard library only)
 
 FIRST_CARDS: dict[str, dict] = {
     v.preview["model_id"]: v.preview["card"] for v in preview_engines() if v.preview.get("card")
-}
+} | {r["model_id"]: r["card"] for r in records().values()}

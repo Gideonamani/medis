@@ -16,6 +16,7 @@ from core.primitives import hex_head
 from core.shared_parts import shared
 from engines.lycoming_o320_h2ad import interfaces as I
 from engines.lycoming_o320_h2ad.spec import S
+from engines.lycoming_o320_h2ad.subassemblies import cylinder as Y
 from families.lycoming_76_series import engine_dress as K
 from families.lycoming_parallel_valve import cylinder_assembly as PV
 from families.lycoming_parallel_valve import placement
@@ -122,10 +123,21 @@ LANE_X, SPACING = -628.0, LANES[1] - LANES[0]
 CORNER = 45.0  # from the plug's terminal, along its axis, to where the lead turns
 
 
+def _plug_place(n: int, side: int, connector) -> bd.Location:
+    """Where a plug of cylinder `n` stands in engine space, from the cylinder-frame tip and axis `connector(side)` gives."""
+    tip, axis = connector(side)
+    return PV.cylinder_mount_pose(I.CYLINDERS[n]) * bd.Plane(tip, x_dir=(1, 0, 0), z_dir=axis).location
+
+
 def build_spark_plugs() -> bd.Compound:
+    """The parallel-valve engines' plug envelopes, moved to this head's plug holes."""
     parts = []
     for p in placement.spark_plugs(I.CYLINDERS, PV.S.spark_terminal_reach):
-        q = M.style(p, p.label.replace("REM38E", "RHM38E"), "bearing_bronze" if p.label.endswith("terminal") else "plated_bolt_steel")
+        n, side = int(p.label.split("_cyl_")[1][0]), 1 if "_upper_" in p.label else -1
+        label, color = p.label, p.color
+        p = p.moved(_plug_place(n, side, Y.plug_connector) * _plug_place(n, side, PV.spark_connector).inverse())
+        p.label, p.color = label, color
+        q = with_role(M.style(p, p.label.replace("REM38E", "RHM38E"), "bearing_bronze" if p.label.endswith("terminal") else "plated_bolt_steel"), "cylinder", str(n))
         parts.append(q)
     return bd.Compound(label="spark_plugs", children=parts)
 
@@ -140,7 +152,7 @@ def lead_points() -> dict[tuple[int, str], tuple]:
     for n, c in I.CYLINDERS.items():
         side, rear = c.bank_sign, n > 2
         for upper in (True, False):
-            tip, axis = placement.connector(c, PV.spark_connector(1 if upper else -1))
+            tip, axis = placement.connector(c, Y.plug_connector(1 if upper else -1))
             corner = tip + axis * CORNER
             mine = sorted((p for p in outlets if (p.Y > sum(q.Y for q in outlets) / 8) == (side > 0)), key=lambda p: -p.Z)
             pair = sorted(mine[:2] if upper else mine[2:], key=lambda p: -side * p.Y)  # nearest its side first
