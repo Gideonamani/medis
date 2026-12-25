@@ -27,11 +27,28 @@ In 60297-31 Fig. 7-6, rotated to the installed rear orientation, opposite outer 
 
 Matching the drawing-based gasket plane and shroud slope with the SI 1060U range requires a case ball center ~95–100 mm from the split plane and a rocker ball center ~53–69 mm above the crank axis under the model's cam-height assumption. These are calculated targets for a measured B1A section. They differ from the current follower socket by ~14–19 mm at base circle. The current profile projects its cup past the follower body, as shown schematically in Fig. 6-9. Confirm the collapsed body-to-ball stack, including actual exposed cup height relative to the shroud seat, and remeasure the LW-12416 gasket face, pushrod cup and receiver before revising the head, shroud and spring/lockplate stack. A straight-line comparison cannot establish rocker lash, valve lift or piston clearance.
 
+### Where the missing length is (December 2026, #494)
+
+The rear views 60297-30 Fig. 7-7 (O-320-D, -E) and 60297-31 Fig. 7-6 (IO-320-B) were read again at 300 dpi. Each is scaled by the 818.9 mm Table 1 width over its own two rocker covers, and distances are taken from the cylinder flange with the model's 108 mm deck half-width.
+
+| From the cylinder flange | 60297-30 Fig. 7-7 | 60297-31 Fig. 7-6 | Model |
+|---|---|---|---|
+| Scale | 2.62 px/mm | 2.57 px/mm | |
+| Rocker cover gasket face | 265.6 mm | 265.3 mm | 219 mm |
+| First fin of the head | 113 to 116 mm | 114 mm | 70 mm |
+| Head, first fin to gasket face | about 151 mm | about 151 mm | 149 mm |
+
+The outside of the head therefore has about the right length and sits about 46 mm too close to the crankcase: the exposed barrel is what is short. The published width alone, less the deck and the cover stack, gives 265.5 mm. Both drawings are "typical" views, line positions repeat to about 1 mm, and the split assumes the 108 mm deck, which is itself reconstructed. A measured LW-12416 cylinder would replace all of this.
+
+With the face at 265.5 mm the base-circle pushrod comes to about 290 mm, still about 12 mm under the shortest published rod. That part belongs to the height of the tappet's socket, not to the cylinder.
+
 A supplier lists 10.50 in (266.7 mm) among the 68987 shroud's product dimensions. That number has no stated measurement datum and may describe packaging. The product and paired shroud photos are useful for identifying the formed ends and finding a tube to measure. [68987 listing](https://www.aviationpartsinc.com/product/68987-lycoming-tube-push-rod-shroud/) · [68987 Altair photos](https://www.altairaircraft.com/products/68987-lycoming-o-320-piper-pa-28-140-push-rod-housing-shroud-tube)
 
 The tappet photo scale is an estimate because the body was photographed at an oblique angle. Shroud socket flex, seal compression, housing galleries beyond the photographed openings, plunger collapse and hydraulic pressure behavior require additional evidence. This is an assembly and fit study.
 
 ## Validation
+
+`scripts/check_tappet_pushrod_fit.py` runs in CI, and every engine's full-assembly check compares its width and pushrods with the published ones (`scripts/published_sizes.py`).
 
 Both revised crankcase halves rebuilt as valid, single closed solids. The exported case STEP re-opened with all eight guide lands and shroud seats. At base circle, mid lift and the drafted lobe nose, the corresponding case gave zero reported overlap with the tappet body or socket at all eight guides, using a 0.01 mm³ threshold. The seven individual tappet solids cleared their internal static pair checks. The part and section STEP exports, and the GLB section and four-cylinder assembly, reopened. The assembled GLB represents the bare case and raised-rocker cylinder drafts in one static pose. Tube seating, hydraulic collapse, full rocker motion and piston clearance remain open.
 

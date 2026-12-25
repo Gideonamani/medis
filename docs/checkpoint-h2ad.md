@@ -61,11 +61,11 @@ Done in #480 for every engine and installation. `fuse_all`, `cut_all` and `trim`
 
 ### 3. Numbers written down and never compared
 
-The 32.24 in overall width of these engines is `documented` in two specifications. The models are 93 mm narrower, and nothing failed. Fix: every documented envelope and every published part length (pushrod, stud, shaft) gets an assertion against the built model. An exception needs a reason, like the layer exceptions.
+The 32.24 in overall width of these engines is `documented` in two specifications. The models are 93 mm narrower, and nothing failed. Fix: every documented envelope and every published part length (pushrod, stud, shaft) gets an assertion against the built model. An exception needs a reason, like the layer exceptions. *Done for overall sizes and pushrods in #494: `scripts/published_sizes.py`, in every engine's full-assembly check. Studs and shafts are not compared yet.*
 
 ### 4. Checks that rot
 
-`check_tappet_pushrod_fit.py`, the script that first showed the rocker face error, has not started since the code it imports was moved. It is not in CI, so nobody was told. The exploded path sweep was not in CI either: the H2AD's 45 clashes were found because it was run by hand. *Since #478 each engine's full-assembly check runs it; the two installations are still swept by hand.* Fix: every `check_*.py` is either in CI or moved to a studies folder.
+`check_tappet_pushrod_fit.py`, the script that first showed the rocker face error, has not started since the code it imports was moved. It is not in CI, so nobody was told. *It runs again, in CI (#494).* The exploded path sweep was not in CI either: the H2AD's 45 clashes were found because it was run by hand. *Since #478 each engine's full-assembly check runs it; the two installations are still swept by hand.* Fix: every `check_*.py` is either in CI or moved to a studies folder.
 
 ## What to revise
 
@@ -83,7 +83,7 @@ The width alone asks for 46.5 mm more on each side, which puts the face near **2
 It reaches the IO-320-B1A, O-320-D2J, -E2D, -D2G and -E2H, and the baffles, cowlings, plug leads, exhaust and drain tubes of the PA-30 and the Cessna 172P. Suggested order:
 
 1. Repair the pushrod check, and add the width and pushrod assertions as known failures.
-2. Settle how the extra length divides between barrel, head and valves. That is not known yet. A measured LW-12416 head would settle it.
+2. Settle how the extra length divides between barrel, head and valves. *Two installation drawings put it in the barrel: the head has about the right length and sits 46 mm too close to the case ([dossier 07](../engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md), #494).* A measured LW-12416 head would confirm it.
 3. Change the head on the bare engines. Compare with photographs.
 4. Then the two installations, each in its own pull request.
 
