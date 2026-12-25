@@ -8,16 +8,17 @@ import unittest
 
 from textwrap import dedent
 
-WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = ROOT / ".github/workflows"
 BAKE = (WORKFLOWS / "bake-preview-models.yml").read_text()
 PAGES = (WORKFLOWS / "preview-lab.yml").read_text()
 GATE = dedent(BAKE.split("      - name: Merge a verified registry", 1)[1]
-              .split("        run: |\n", 1)[1].split("\n      - ", 1)[0])
+              .split("        run: |\n", 1)[1].split("\n      - ", 1)[0].split("\n  pictures:", 1)[0])
 
 
 def step(name: str) -> str:
     return dedent(BAKE.split(f"      - name: {name}\n", 1)[1].split("        run: |\n", 1)[1].split("\n      - ", 1)[0]
-                  .split("\n  publish:", 1)[0])
+                  .split("\n  publish:", 1)[0].split("\n  bake:", 1)[0])
 
 
 MOCK = """
@@ -98,7 +99,7 @@ class HomePictures(unittest.TestCase):
             log = Path(d, "log")
             env = dict(os.environ, FAIL=fail, LOG=str(log), TAG="preview-latest", SHA="abc", RELEASE_BASE="https://x",
                        GITHUB_STEP_SUMMARY=str(Path(d, "summary")))
-            subprocess.run(["bash", "-e", "-c", dedent(self.MOCK) + step("Retake the Home pictures of changed models")],
+            subprocess.run(["bash", "-e", "-c", dedent(self.MOCK) + (ROOT / "scripts/retake_pictures.sh").read_text()],
                            cwd=d, env=env, check=True, capture_output=True)
             return log.read_text().splitlines(), Path(d, "summary").read_text()
 
@@ -118,6 +119,24 @@ class HomePictures(unittest.TestCase):
                 calls, summary = self.retake(fail)
                 self.assertEqual(calls[-1], "git checkout -- registry/home-pictures.json")
                 self.assertIn("the last ones stay", summary)
+
+    def test_the_picture_steps_are_sound_shell_and_pictures_alone_can_start_a_run(self):
+        for name in ("See whether only pictures are due", "Take the pictures", "Merge the new pictures and dispatch Preview Lab"):
+            subprocess.run(["bash", "-n"], input=step(name), text=True, check=True)
+        self.assertIn("needs.choose.outputs.pictures == 'true'", BAKE)
+        self.assertEqual(BAKE.count("bash scripts/retake_pictures.sh"), 2)
+
+    def test_pictures_wait_for_the_newest_main(self):
+        run = dedent("""
+        git() { case "$1" in rev-parse) echo newer ;; esac; }
+        npm() { echo reached; }; node() { echo reached; }; bash() { echo reached; }
+        """) + step("Take the pictures")
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, SHA="older", GITHUB_STEP_SUMMARY=str(Path(d, "summary")), GITHUB_OUTPUT=str(Path(d, "out")))
+            done = subprocess.run(["/bin/bash", "-e", "-c", run], cwd=d, env=env, check=True, capture_output=True, text=True)
+            self.assertIn("main has moved on", done.stdout)
+            self.assertNotIn("reached", done.stdout)
+            self.assertFalse(Path(d, "out").exists())
 
     def test_release_clean_up_keeps_the_pictures_in_use(self):
         upload = step("Upload to the preview-latest release")

@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { modelPicture } from './home-picture-recipes.mjs';
+import { readFigures } from './ipc-figures.mjs';
 import { CARD, cardHtml, cardTags, HOME_CARD, MAX_CARD_BYTES, sharePageHtml, sharePages } from './share-cards.mjs';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,10 +28,11 @@ const { pictures } = JSON.parse(fs.readFileSync(path.join(LAB, 'registry', 'home
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 const thumbnail = (file, type = 'image/webp') => dataUrl(path.join(LAB, 'public', 'thumbnails', file), type);
 
-/** The card with its picture. A model that has no cut-out yet (the bake takes it) shows its library picture. */
+/** The card with its picture. Until the workflow has taken it, a model shows its library picture and a figure Manuals' picture. */
 function illustrated(card) {
   const picture = pictures[card.picture ?? modelPicture(card.model.id)];
   if (picture) return [card, thumbnail(picture.file)];
+  if (!card.model) return [card, thumbnail(pictures.catalogue.file)];
   return [{ ...card, panel: '#e9edf2' }, thumbnail(card.model.thumbnailAsset.file, 'image/png')];
 }
 const fonts = Object.fromEntries([400, 500].map((weight) =>
@@ -39,7 +41,8 @@ const fonts = Object.fromEntries([400, 500].map((weight) =>
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
 /** Draws a card into dist/share/ and returns its complete address. */
-async function draw(name, plainCard) {
+async function draw(address, plainCard) {
+  const name = address.replaceAll('/', '-');
   const [card, picture] = illustrated(plainCard);
   const page = await browser.newPage({ viewport: CARD });
   try {
@@ -49,11 +52,11 @@ async function draw(name, plainCard) {
       await Promise.all([...document.images].map((image) => image.decode()));
       const words = document.querySelector('.words');
       const heading = document.querySelector('h1');
-      // The biggest heading that fits in three lines.
-      for (let size = 92; size >= 48; size -= 4) {
+      // The biggest heading that fits in three lines; the longest figure titles take more lines at the smaller sizes.
+      for (let size = 92; size >= 44; size -= 4) {
         heading.style.fontSize = `${size}px`;
         const lines = Math.round(heading.offsetHeight / (size * 1.05));
-        if (lines <= 3 && words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight) return true;
+        if (lines <= (size > 56 ? 3 : 5) && words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight) return true;
       }
       return false;
     });
@@ -79,11 +82,11 @@ try {
   fs.writeFileSync(index, html.replace(MARK, () => cardTags(HOME_CARD, { url: SITE, image })));
 
   const drawn = new Map();
-  for (const [name, card] of Object.entries(sharePages(models))) {
+  for (const [name, card] of Object.entries(sharePages(models, readFigures()))) {
     if (!drawn.has(card)) drawn.set(card, await draw(name, card));
-    const tags = cardTags(card, { url: `${SITE}share/${encodeURIComponent(name)}/`, image: drawn.get(card) });
-    fs.mkdirSync(path.join(DIST, 'share', name));
-    fs.writeFileSync(path.join(DIST, 'share', name, 'index.html'), sharePageHtml(card, tags));
+    const tags = cardTags(card, { url: `${SITE}share/${name}/`, image: drawn.get(card) });
+    fs.mkdirSync(path.join(DIST, 'share', name), { recursive: true });
+    fs.writeFileSync(path.join(DIST, 'share', name, 'index.html'), sharePageHtml(name, card, tags));
   }
 } finally {
   await browser.close();

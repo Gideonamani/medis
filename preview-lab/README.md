@@ -61,13 +61,14 @@ The O-320-D2J engine and the C172P installation are rebaked automatically
    (`scripts/home-picture-recipes.mjs`) changed, by opening the new models in the viewer. The pictures join the release
    and the pull request (issue #490). One that is blank, runs out of the frame, or names a part or clip that is gone is
    refused: the last good picture stays, the pull request says why, and the next bake tries again. Nobody looks at a new
-   picture before it is published, so look at Home after a bake that changes the C172P or the D2J. To retake pictures
-   after changing only a recipe, bake any one model by hand.
+   picture before it is published, so look at Home after a bake that changes the C172P or the D2J. When only a recipe
+   or a catalogue figure changed, the workflow's `pictures` job retakes the pictures without baking a model, and merges
+   them from the `preview-bake/pictures` branch.
 
 The cards that WhatsApp and similar apps show for a link are drawn at each deploy by `scripts/build-share-cards.mjs`
-(issue #501) from Home's pictures and one picture of each model, which the bake retakes in the same step. Their words are in
-`scripts/share-cards.mjs`. Those apps never see what follows the `#` in an address, so each model, Explore, Manuals and the
-Arcade also has a small page, `share/<page>/`, with its own card, that opens the app at what follows the `#`. The Share
+(issue #501) from Home's pictures and one picture of each model and catalogue figure, retaken in the same way. Their words are in
+`scripts/share-cards.mjs`. Those apps never see what follows the `#` in an address, so each model, catalogue figure, Explore,
+Manuals and the Arcade also has a small page, `share/<page>/`, with its own card, that opens the app at what follows the `#`. The Share
 buttons give that address (`src/share-link.ts`); one copied from the browser's address bar shows Home's card. To see them: `npm run fetch:assets && npm run build && npm run build:share`, then open `dist/share/`.
 
 Run it by hand from the Actions tab (**Bake Preview Lab models**: `behind`, `all` or one model). The other models are

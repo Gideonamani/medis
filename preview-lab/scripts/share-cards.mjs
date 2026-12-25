@@ -1,4 +1,5 @@
 /** What a link to the Preview Lab shows in WhatsApp and similar apps: the words, the drawing and the tags (issue #501). */
+import { figurePicture } from './home-picture-recipes.mjs';
 import { RETIRED_MODELS } from '../src/retired-models.ts';
 import { shortName } from '../src/ui/model-text.ts';
 
@@ -16,7 +17,7 @@ export const HOME_CARD = {
 };
 
 /** The pages with a card of their own, by the name src/share-link.ts gives them. `to` is where the page leads. */
-export function sharePages(models) {
+export function sharePages(models, figures) {
   const pages = {
     library: {
       to: '#/library', title: 'MEDIS model library', heading: 'Model library',
@@ -42,13 +43,29 @@ export function sharePages(models) {
       alt: name, model,
     };
   }
+  for (const figure of figures) {
+    const model = models.find(({ id }) => id === figure.engineId);
+    if (!model) continue;
+    // "Figure 4 — Crankshaft Assembly", or for a combined view "Power Section — Crankcase, Crankshaft & Camshaft".
+    const [first, rest] = figure.title.split(/\s*—\s*/);
+    const single = /^Figure\b/.test(first) && rest;
+    const name = single ? rest : first;
+    const catalogue = `${shortName(model).replace(/^Lycoming /, '')} parts catalogue${single ? `, ${first}` : ''}`;
+    pages[`${figure.engineId}/${figure.figureId}`] = {
+      to: `#/ipc/${encodeURIComponent(figure.engineId)}/${encodeURIComponent(figure.figureId)}`,
+      title: `${name}: ${catalogue}`, heading: name,
+      text: `${catalogue}. Every callout leads to its part number.`,
+      alt: `${name}, with numbered callouts`, picture: figurePicture(figure), panel: '#f4f1eb',
+    };
+  }
   // A link shared before a model's card was replaced keeps working.
   for (const [old, current] of Object.entries(RETIRED_MODELS)) if (pages[current]) pages[old] ??= pages[current];
   return pages;
 }
 
 /** The small page behind a share address: the card for the apps, and the way on for people. */
-export function sharePageHtml(card, tags) {
+export function sharePageHtml(page, card, tags) {
+  const app = '../'.repeat(page.split('/').length + 1);
   // From share/<page>/ to the app. What follows the # says exactly what to open; without it, the page's own place.
   return `<!doctype html>
 <html lang="en">
@@ -58,9 +75,9 @@ export function sharePageHtml(card, tags) {
     <title>${escapeHtml(card.title)}</title>
     <meta name="description" content="${escapeHtml(card.text)}" />
     ${tags}
-    <script>location.replace('../../' + (location.hash.length > 1 ? location.hash : ${JSON.stringify(card.to)}));</script>
+    <script>location.replace('${app}' + (location.hash.length > 1 ? location.hash : ${JSON.stringify(card.to)}));</script>
   </head>
-  <body><a href="../../${escapeHtml(card.to)}">Open ${escapeHtml(card.title)}</a></body>
+  <body><a href="${app}${escapeHtml(card.to)}">Open ${escapeHtml(card.title)}</a></body>
 </html>
 `;
 }

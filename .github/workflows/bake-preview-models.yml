@@ -11,6 +11,9 @@ name: Bake Preview Lab models
 # and the run ends red. "Re-run failed jobs" bakes only what failed. Passing bakes explicitly dispatch preview-lab.yml, which fetches the files, checks their hashes and
 # deploys. There is at most one bake pull request: a newer bake replaces it and keeps any model it did not rebake.
 #
+# When no model is behind but pictures of them are due (a new catalogue figure, a changed recipe), the `pictures` job
+# takes only those.
+#
 # Run it by hand from the Actions tab to bake one model or all of them from main.
 
 on:
@@ -54,6 +57,7 @@ jobs:
     outputs:
       models: ${{ steps.pick.outputs.models }}
       jobs: ${{ steps.pick.outputs.jobs }}
+      pictures: ${{ steps.pictures.outputs.due }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -99,6 +103,19 @@ jobs:
           echo "models=$models" >> "$GITHUB_OUTPUT"
           jobs=$(python3 scripts/bake_preview_model.py --jobs "$models")
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          echo "open_pr=$open_pr" >> "$GITHUB_OUTPUT"
+
+      # A new or edited catalogue figure or picture recipe changes no model. When models bake, or a bake waits for
+      # review, the pictures go with it.
+      - name: See whether only pictures are due
+        id: pictures
+        if: steps.pick.outputs.jobs == '[]' && steps.pick.outputs.open_pr == ''
+        run: |
+          due=$(node preview-lab/scripts/due-pictures.mjs)
+          if [ -n "$due" ]; then
+            echo "Pictures due: $(wc -l <<< "$due")" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
 
   bake:
     name: bake (${{ matrix.job.name }})
@@ -225,7 +242,7 @@ jobs:
     # Also when a bake job failed: what did bake is published.
     if: ${{ !cancelled() && needs.choose.result == 'success' && needs.choose.outputs.jobs != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 70
     permissions:
       contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
       pull-requests: write  # open or update the registry pull request
@@ -348,32 +365,13 @@ jobs:
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
 
-      # Home's pictures and the models' share card pictures are renders of these models (issues #490, #501). Each is retaken when a model it shows, or its recipe,
-      # has changed. Trouble here never holds back the models: a picture that fails keeps its last good version, and
-      # because it still records the old model, the next bake tries it again.
+      # Home's pictures and the share cards' are renders of these models (issues #490, #501). Trouble here never holds
+      # back the models.
       - name: Retake the Home pictures of changed models
         if: steps.baked.outputs.any == 'true'
-        timeout-minutes: 20
+        timeout-minutes: 30
         continue-on-error: true
-        run: |
-          cd preview-lab
-          retake() {
-            node scripts/capture-home-pictures.mjs --write --commit "$SHA" --release-base "$RELEASE_BASE" \
-              --out ../build/home-pictures --summary ../build/registry/pictures.md || return 1
-            if compgen -G "../build/home-pictures/*.webp" > /dev/null; then
-              gh release upload "$TAG" ../build/home-pictures/*.webp --clobber || return 1
-              # Download them as the deploy will, and check sizes and hashes.
-              rm -f public/thumbnails/home-*.webp
-              node scripts/fetch-assets.mjs --max-total-mb 100 || return 1
-              npm run validate:registry || return 1
-            fi
-          }
-          if ! retake; then
-            git checkout -- registry/home-pictures.json
-            echo "**Home pictures not retaken, the last ones stay.** The run's log has the reason." > ../build/registry/pictures.md
-            echo "::warning::Home pictures were not retaken; the last ones stay"
-          fi
-          cat ../build/registry/pictures.md >> "$GITHUB_STEP_SUMMARY"
+        run: bash scripts/retake_pictures.sh
 
       - name: Open or update the registry pull request
         id: registry
@@ -428,3 +426,55 @@ jobs:
           fi
           # GITHUB_TOKEN merges do not trigger push workflows. Surface dispatch errors.
           gh workflow run preview-lab.yml --ref "$target"
+
+  pictures:
+    needs: choose
+    if: needs.choose.outputs.pictures == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write       # upload to the preview-latest release, push the pictures branch
+      pull-requests: write  # open and merge the pull request
+      actions: write        # start preview-lab.yml on main after the merge
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PICTURES_BRANCH: preview-bake/pictures
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Take the pictures
+        id: take
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$SHA" ]; then
+            echo "main has moved on: the run for its newest commit takes the pictures." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p build/registry
+          (cd preview-lab && npm ci && node scripts/fetch-assets.mjs --max-total-mb 100)
+          RELEASE_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" bash scripts/retake_pictures.sh
+          if git diff --quiet -- preview-lab/registry/home-pictures.json; then exit 0; fi
+          (cd preview-lab && npm test)
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Merge the new pictures and dispatch Preview Lab
+        if: steps.take.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$PICTURES_BRANCH"
+          git add preview-lab/registry/home-pictures.json
+          git commit -m "Preview Lab: retake pictures from ${SHA::7}" -m "Taken by .github/workflows/bake-preview-models.yml (issue #501)."
+          git push --force origin "$PICTURES_BRANCH"
+          { echo "Only the record of the pictures changes; no model does. The files were downloaded again and their hashes checked, and \`npm test\` passed."; echo; cat build/registry/pictures.md; } > build/registry/body.md
+          pr=$(gh pr list --base main --head "$PICTURES_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --base main --head "$PICTURES_BRANCH" --title "Preview Lab: retake pictures from ${SHA::7}" --body-file build/registry/body.md)
+          fi
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"
+          # GITHUB_TOKEN merges do not trigger push workflows.
+          gh workflow run preview-lab.yml --ref main

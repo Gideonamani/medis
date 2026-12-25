@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Retakes the pictures on Home and on the models' share cards (registry/home-pictures.json) whose models or recipe have changed (issue #490).
+ * Retakes the pictures on Home and on the share cards (registry/home-pictures.json) whose models or recipe have changed (issue #490).
  *
  *   node scripts/fetch-assets.mjs            # the models, first
  *   node scripts/capture-home-pictures.mjs --out ../build/home-pictures [--release-base URL] [--write] [--only id,id]
@@ -20,7 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { readModelJson } from './glb-read.mjs';
-import { allRecipes, isCurrent, madeFrom, shotFault } from './home-picture-recipes.mjs';
+import { allRecipes, duePictures, madeFrom, shotFault } from './home-picture-recipes.mjs';
+import { readFigures } from './ipc-figures.mjs';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PICTURES = path.join(LAB, 'registry', 'home-pictures.json');
@@ -81,7 +82,7 @@ async function settled(page, clip) {
 /** One shot on black and on white, or a catalogue figure on its own paper. */
 async function photograph(browser, base, shot) {
   const page = await browser.newPage(shot.figure
-    ? { viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1.5 }
+    ? { viewport: { width: shot.size?.[0] ?? 1000, height: shot.size?.[1] ?? 760 }, deviceScaleFactor: 1.5 }
     : { viewport: { width: 1100, height: (shot.height ?? 800) + 56 }, deviceScaleFactor: 1.6 });
   try {
     const errors = [];
@@ -255,8 +256,9 @@ async function take(browser, base, id, recipe) {
 }
 
 const only = option('only')?.split(',');
-const due = Object.entries(allRecipes(models)).filter(([id, recipe]) =>
-  (!only || only.includes(id)) && (flag('all') || !isCurrent(registry.pictures[id], madeFrom(recipe, models))));
+const figures = readFigures();
+const due = (flag('all') ? Object.entries(allRecipes(models, figures)) : duePictures(registry.pictures, models, figures))
+  .filter(([id]) => !only || only.includes(id));
 const taken = {};
 const failed = {};
 
@@ -276,7 +278,7 @@ if (due.length) {
         const [id, recipe] = next;
         const start = Date.now();
         try {
-          taken[id] = { ...(await take(browser, base, id, recipe)), madeFrom: madeFrom(recipe, models) };
+          taken[id] = { ...(await take(browser, base, id, recipe)), madeFrom: madeFrom(recipe, models, figures) };
           console.log(`  [taken]  ${id} (${Math.round((Date.now() - start) / 1000)} s, ${Math.round(taken[id].bytes / 1024)} KB)`);
         } catch (error) {
           failed[id] = error.message.split('\n')[0];
