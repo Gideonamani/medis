@@ -5,7 +5,17 @@ type Vec3 = [number, number, number];
 /** Pixels of the view kept clear of parts on each side. */
 export interface FramingInsets { top: number; right: number; bottom: number; left: number }
 
-export interface FramingView { width: number; height: number; fovDeg: number; insets: FramingInsets }
+export interface FramingView {
+  width: number;
+  height: number;
+  fovDeg: number;
+  insets: FramingInsets;
+  /** Also close in and centre, so the parts fill a small screen instead of keeping the space round the printed figure. */
+  fill?: boolean;
+}
+
+/** Filling never closes in further than this share of the authored distance, so one small part keeps its scale. */
+const CLOSEST = 0.4;
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -54,12 +64,12 @@ export function fitPrintCamera(camera: IpcPrintCamera, points: ArrayLike<number>
   const zoom = camera.zoom && camera.zoom > 0 ? camera.zoom : 1;
   let halfH = (Math.hypot(...back) * Math.tan((view.fovDeg * Math.PI) / 360)) / zoom;
   let halfW = (halfH * width) / height;
-  const scale = Math.max(1, (maxX - minX) / (halfW * (right - left)), (maxY - minY) / (halfH * (top - bottom)));
+  const scale = Math.max(view.fill ? CLOSEST : 1, (maxX - minX) / (halfW * (right - left)), (maxY - minY) / (halfH * (top - bottom)));
   halfH *= scale;
   halfW *= scale;
 
   const slide = (min: number, max: number, half: number, low: number, high: number): number => {
-    if (scale > 1) return (min + max) / 2 - (half * (low + high)) / 2;
+    if (scale > 1 || view.fill) return (min + max) / 2 - (half * (low + high)) / 2;
     return Math.min(0, min - half * low) || Math.max(0, max - half * high);
   };
   const dx = slide(minX, maxX, halfW, left, right);

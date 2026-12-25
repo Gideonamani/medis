@@ -47,7 +47,8 @@ The 3D IPC viewer (`preview-lab/src/ui/ipc-viewer-shell.ts`) supports composable
 | Layout | Breakpoint | Behavior |
 | --- | --- | --- |
 | **Desktop Split View** | `> 960px` | Two-column CSS grid (`1.35fr` 3D IPC stage left, `0.95fr` / min `410px` synchronized Parts Table right) with sticky table headers, live search/filter pills (`All`, `Modeled`, `Catalog only`), and inline Selected Item Action Bar. |
-| **Mobile Tabbed Layout** | `<= 960px` | Segmented tab switcher (`3D Diagram` \| `Parts Table (N)`) giving full viewport space to either the 3D diagram or the Parts Table with a compact 2-line clamped educational notice and `0px` horizontal overflow. Selecting **Focus** from the Parts Table automatically switches back to the `3D Diagram` tab and frames the part. |
+| **Phone Upright: Parts Sheet** | `<= 960px` | The table is a sheet over the drawing (`src/ui/parts-sheet.ts`), pulled up by its top row to three heights: one row (the selected part, with arrows to the previous and next), half, and full. Open, it starts at the search box, and the selected row carries the arrows, evidence, notes, `Focus` / `Isolate` / `Hide` and the occurrence stepper. The drawing takes the space above the sheet and the figure is framed to fill it. A part chosen at full height drops the sheet to half. The explode bar stays at the bottom. `All` / `Modeled` / `Catalog only` show at full height. |
+| **Phone Sideways: Parts Column** | `<= 960px` wide, landscape, `<= 520px` high | The same sheet as a column on the right with two heights: one row, level with the explode bar, and open. The drawing gives up the column's width while it is open. |
 
 ### 2.2 Annotation / Callout Layout Styles
 
