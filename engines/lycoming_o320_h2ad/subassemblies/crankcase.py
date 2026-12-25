@@ -27,7 +27,8 @@ def case_values() -> tuple:
     cylinders = I.CYLINDERS.items()
     return (
         ("x_rear", I.X_CRANKCASE_REAR), ("rear_chamber", (-512.0, -565.0)), ("sump_z", S.sump_flange_z), ("deck", S.crankcase_deck_half_width),
-        ("outline", I.CASE_OUTLINE_XZ), ("split_bolts", SPLIT_BOLTS), ("sump_bolts", I.SUMP_BOLTS_XY),
+        ("outline", I.CASE_OUTLINE_XZ), ("split_bolts", SPLIT_BOLTS), ("sump_bolts", by_side((1 if y > 0 else -1, (x, abs(y))) for x, y in I.SUMP_BOLTS_XY)),
+        ("sump_outline", I.SUMP_OUTLINE_XY), ("sump_oil_hole", I.SUMP_OIL_HOLE_XY),
         ("cylinders", by_side((c.bank_sign, (n, c.x)) for n, c in cylinders)), ("rods", by_side((c.bank_sign, c.x) for _, c in cylinders)),
         ("rod_sweep", 102.0), ("spigot", S.crankcase_cyl_spigot_bore), ("studs", I.CYLINDER_STUDS),
         ("lifters", by_side((c.bank_sign, I.tappet_x(n, k)) for n, c in cylinders for k in (0, 1))), ("lifter_bore", S.tappet_bore_id),
@@ -38,6 +39,7 @@ def case_values() -> tuple:
         ("cam_z", S.camshaft_z), ("cam_bore", S.camshaft_case_bore), ("cam_bearings", tuple((a - 1.0, f + 1.0) for a, f in I.CAM_JOURNALS)),
         ("seal_x", I.SEAL_X), ("seal_od", S.crank_seal_od),
         ("pump_shaft", I.PUMP_CENTER_YZ), ("pump_idler", S.pump_idler_offset), ("pump_shaft_dia", S.pump_shaft_dia),
+        ("pump_idler_dia", S.pump_idler_shaft_dia), ("pump_dowels", I.PUMP_DOWELS_YZ),
         ("pump", (I.PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset, I.PUMP_CENTER_YZ[1])), ("pump_bore", S.pump_body_bore),
         ("magneto", (-I.MAGNETO_CENTER_YZ[0], I.MAGNETO_CENTER_YZ[1])), ("magneto_opening", S.magneto_opening),
         ("starter_x", I.STARTER_PAD_X), ("starter_y", I.STARTER_PAD_Y), ("starter_z", I.STARTER_PAD_Z), ("starter_studs", I.STARTER_STUDS_XY),

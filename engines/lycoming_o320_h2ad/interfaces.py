@@ -85,6 +85,8 @@ MAGNETO_CENTER_YZ = (-_MAGNETO * math.cos(_CLOCK), -_MAGNETO * math.sin(_CLOCK))
 GEAR_TRAIN = GearTrain(crank_sign=CRANK_ROTATION_SIGN, gears=(
     Gear("crank", (), (0.0, 0.0), int(S.crank_gear_teeth), None, evidence="documented: 21T, 60294-9 Fig. 2-2"),
     Gear("pump", (), PUMP_CENTER_YZ, int(S.pump_gear_teeth), "crank", evidence="documented: 16T, 60294-9 Fig. 2-2"),
+    Gear("oil_impeller", (), (PUMP_CENTER_YZ[0] + S.pump_idler_offset, PUMP_CENTER_YZ[1]), int(S.oil_impeller_teeth), "pump",
+         driver_teeth=int(S.oil_impeller_teeth), evidence="documented: 12T, driven by a 12T impeller on the pump gear's shaft, 60294-9 Fig. 2-2"),
     Gear("cam", (), CAM_CENTER_YZ, int(S.cam_gear_teeth), "pump", evidence="documented: 42T, 60294-9 Fig. 2-2"),
     Gear("magneto", (), MAGNETO_CENTER_YZ, int(S.magneto_gear_teeth), "crank",
          evidence="derived: 21T from the 1:1 ratio, 60294-9 Fig. 2-2"),
@@ -129,19 +131,49 @@ def split_bolt(number: int) -> tuple[str, float, int, float]:
 MAIN_SHELL_XS = (-49.0, -134.0, X_CENTER_MAIN_CENTER, 0.5 * (X_REAR_MAIN_START + X_REAR_MAIN_END))  # oil holes in Fig. 6
 SEAL_X = (-9.5, -3.2)
 DRAIN_SLOTS_X = ((-363.0, -331.0), (-422.0, -391.0), (-480.0, -451.0))  # three ovals in Fig. 6's lower rail
-# Seven sump bolts a side (PC-122-H Fig. 14 items 6 to 8: fourteen). Their places are not drawn square-on: illustrative.
-SUMP_BOLTS_XY = ((-323.0, 40.0), (-323.0, 92.0), (-388.0, 92.0), (-453.0, 92.0), (-513.0, 92.0), (-571.0, 92.0), (-571.0, 40.0))
+# The sump joint, measured on the gasket in PC-122-H Fig. 14, which is an isometric view (research/06). Right rear cut away.
+SUMP_OUTLINE_XY = ((-313.2, 137.0), (X_CRANKCASE_REAR, 137.0), (X_CRANKCASE_REAR, -66.0), (-548.0, -76.0), (-524.0, -84.0),
+                   (-514.0, -112.0), (-498.0, -137.0), (-313.2, -137.0))
+SUMP_LONG_BOLTS_XY = ((-385.0, 126.0), (-453.0, 126.0), (-520.0, 126.0), (-380.0, -127.0), (-451.0, -127.0))  # LW-25-5.63
+SUMP_CORNER_BOLTS_XY = ((-322.0, 94.0), (-322.0, -101.0))  # LW-25-2.56
+SUMP_SHORT_BOLTS_XY = ((-322.0, 30.0), (-322.0, -37.5), (-572.0, 104.5), (-572.0, 44.0), (-571.0, -6.0), (-560.0, -61.0), (-512.0, -87.5))  # LW-25-0.94
+SUMP_BOLTS_XY = SUMP_LONG_BOLTS_XY + SUMP_CORNER_BOLTS_XY + SUMP_SHORT_BOLTS_XY
+SUMP_OIL_HOLE_XY = (-555.0, 74.0)  # pickup, up to the oil pump
+CARB_PAD_Z = -285.0  # 8 mm under the pan floor that the long bolts give
+CARB_STUD_OFFSETS_XY = ((-36.0, -30.0), (36.0, -30.0), (36.0, 30.0), (-36.0, 30.0))  # the D2J's figures for the same carburettor
+RUNNER_Z = -215.0
+RUNNER_GAP_X = {1: -350.0, 2: -353.0, 3: -415.0, 4: -419.0}  # each runner leaves the sump between two of the long bolts
+RUNNER_BEND_Y, RUNNER_SHOULDER, RUNNER_SPIGOT = 118.0, 32.0, 26.0  # out from the bend: the casting, then the hose's seat
+
+
+def runner(cylinder: int, port_xy: tuple[float, float]) -> tuple[tuple, tuple[float, float, float], tuple[float, float, float]]:
+    """(centre line inside the casting, end of the spigot, its direction) of the runner that heads for a port at `port_xy`."""
+    side = CYLINDERS[cylinder].bank_sign
+    x, y = RUNNER_GAP_X[cylinder], side * RUNNER_BEND_Y
+    dx, dy = port_xy[0] - x, port_xy[1] - y
+    n = math.hypot(dx, dy)
+    way = (dx / n, dy / n, 0.0)
+    shoulder, end = ((x + way[0] * r, y + way[1] * r, RUNNER_Z) for r in (RUNNER_SHOULDER, RUNNER_SHOULDER + RUNNER_SPIGOT))
+    return ((S.plenum_x, 0.0, RUNNER_Z), (x, y, RUNNER_Z), shoulder), end, way
 # The starter, its ring gear and its three studs are the D2J's parts, so its pad is taken to be in the D2J's place.
 STARTER_PAD_X, STARTER_PAD_Y, STARTER_PAD_Z = (-141.0, -43.0), (22.0, 116.0), -108.0
 STARTER_STUDS_XY = ((-52.0, 106.0), (-132.0, 106.0), (-132.0, 32.0))
 PAD_X_REAR = X_CRANKCASE_REAR - 6.0  # faces of the pump and magneto pads
 PUMP_STUDS_YZ = tuple((PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset + a * 41.0, PUMP_CENTER_YZ[1] + b * 43.0) for a in (1, -1) for b in (1, -1))
 MAGNETO_STUDS_YZ = tuple((MAGNETO_CENTER_YZ[0], MAGNETO_CENTER_YZ[1] + b * 52.0) for b in (1, -1))
+PUMP_DOWELS_YZ = tuple((PUMP_CENTER_YZ[0] + 0.5 * S.pump_idler_offset, PUMP_CENTER_YZ[1] + b * 34.0) for b in (1, -1))
 TACH_STUDS_YZ = ((19.0, S.camshaft_z), (-19.0, S.camshaft_z))
 FILTER_HOLES_YZ = ((-28.0, 90.0), (-88.0, 90.0), (-88.0, 38.0), (-28.0, 38.0))
 # Two of the three 1/2 in dowels STD-557: the round holes in Fig. 6 that no stud or bolt uses. The third is not found.
 CASE_DOWELS_XZ = ((-134.4, 94.1), (-496.4, 94.1))
 FILLER_XY = (-468.0, -58.0)  # threaded boss, right half (Fig. 2)
+FILLER_BOSS_Z = 200.0
+# (y, z) of the gage's blade, bent to pass outside the crank and through the last drain slot: illustrative
+GAGE_PATH_YZ = ((-58.0, 176.0), (-58.0, 135.0), (-90.5, 72.0), (-90.5, -70.0), (-64.0, -104.0), (-64.0, -235.0))
+FILTER_PASSAGES_YZ = ((-46.0, 66.0), (-72.0, 66.0))  # oil holes in the filter pad
+FILTER_CENTER_YZ = (-54.0, 66.0)  # as near the pads' middle as the long bolt's head in the filter cup allows
+FILTER_SEAT_X = -660.0
+FUEL_PUMP_BOLTS_XZ = ((-79.0, 139.0), (-117.0, 97.0))
 
 # Valve mechanism, one set of sizes for all eight, in the rocker box's frame: `ROCKER_BOX` is that frame's (y, z) in the
 # cylinder's. Its height is the one at which the pushrod has its published length.

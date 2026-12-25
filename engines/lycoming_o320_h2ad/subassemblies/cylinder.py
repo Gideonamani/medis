@@ -90,6 +90,25 @@ def _in_box(shape: bd.Shape) -> bd.Shape:
     return shape.moved(BOX)
 
 
+INTAKE_BOLT_R, INTAKE_MOUTH_R = 31.0, 20.6  # the 1-13/16 in gasket and the pipe's flange stand inside the bolts
+_, _MOUTH = PV._port_endpoints(PV.VALVE_X[0])
+
+
+def port_bolts(n: int) -> list[tuple[float, float]]:
+    """(x, z) of the two bolts or studs of port 0 (intake) or 1 (exhaust), before `PORTS` moves them."""
+    if n:
+        return PV._port_bolt_centers(PV.VALVE_X[1])
+    a = math.radians(68)
+    return [(_MOUTH[0] + s * INTAKE_BOLT_R * math.cos(a), _MOUTH[2] + s * INTAKE_BOLT_R * math.sin(a)) for s in (-1, 1)]
+
+
+def _pad(n: int, start: float, thickness: float) -> bd.Shape:
+    if n:
+        return PV._port_pad(PV.VALVE_X[1], start=start, thickness=thickness)
+    plane = bd.Plane(origin=(_MOUTH[0], _MOUTH[1] + start, _MOUTH[2]), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    return bd.extrude(plane * (bd.Circle(INTAKE_MOUTH_R + 6.0) + bd.SlotCenterToCenter(2 * INTAKE_BOLT_R, 16, rotation=68)), amount=thickness)
+
+
 def _port_path(n: int) -> tuple[tuple, tuple]:
     """(centre behind the valve seat, centre of the mouth) of port 0 (intake) or 1 (exhaust)."""
     mouth = PV._port_endpoints(PV.VALVE_X[n])[1]
@@ -119,11 +138,13 @@ def head_parts() -> list[bd.Shape]:
         box_cuts += [C.cyl_z(ROOF_B - 1, ROOF_B + 4, seat, x, VM.valve_y), C.cyl_z(ROOF_B + 3, FACE - 23, guide, x, VM.valve_y),
                      C.cyl_z(SPRING_SEAT_Z - 2, FACE - 5, 35.4, x, VM.valve_y)]
         first, last = _port_path(n)
-        adds.append(PV._port_pad(x, start=15, thickness=15).moved(PORTS))
+        depth = 15 if n else 24  # the intake's bolts are 1-1/4 in long
+        adds.append(_pad(n, depth, depth).moved(PORTS))
         shoulder, outer = (last[0], last[1] + 13, last[2]), (last[0], last[1] - 12, last[2])
-        cuts += [PV._between(PV.S.head_port_radius, shoulder, outer), PV._between(PV.S.head_port_radius, first, shoulder)]
-        cuts += [PV._between(4.0 if side == "exhaust" else 3.2, (bx, last[1] + 14, bz), (bx, last[1] - 1, bz)).moved(PORTS)
-                 for bx, bz in PV._port_bolt_centers(x)]
+        cuts += [PV._between(PV.S.head_port_radius, first, shoulder), PV._between(PV.S.head_port_radius, shoulder, outer) if n else
+                 bd.Solid.make_cone(PV.S.head_port_radius, INTAKE_MOUTH_R, 14.0, bd.Plane(origin=shoulder, z_dir=(0, -1, 0)))]
+        cuts += [PV._between(4.0 if side == "exhaust" else 3.2, (bx, last[1] + (14 if n else 23), bz), (bx, last[1] - 1, bz)).moved(PORTS)
+                 for bx, bz in port_bolts(n)]
         # Shroud tube: a seat through the box wall, and a channel through the fins on the way to it.
         box_adds.append(PV._between(14.5, _rod_point(side, 183.0), _rod_point(side, 211.0)))
         low, high = _rod_point(side, 45.0 - BOX_Z), _rod_point(side, 184.5)
@@ -194,11 +215,11 @@ def head_dress_parts() -> list[bd.Shape]:
         axis = (mouth - inner).normalized()
         out.append(M.style(PV._between(8.95, mouth - axis * 12, mouth, 7.8), f"spark_plug_insert_{'upper' if side > 0 else 'lower'}_66796", "polished_steel"))
     ports = []
-    for x, label in zip(PV.VALVE_X, ("intake_port_gasket_71973", "exhaust_port_gasket_77611")):
+    for port, (x, label) in enumerate(zip(PV.VALVE_X, ("intake_port_gasket_71973", "exhaust_port_gasket_77611"))):
         _, mouth = PV._port_endpoints(x)
-        gasket = PV._port_pad(x, start=0, thickness=1.4) - PV._between(17.0, (mouth[0], mouth[1] + 1, mouth[2]), (mouth[0], mouth[1] - 3, mouth[2]))
-        for n, (bx, bz) in enumerate(PV._port_bolt_centers(x), 1):
-            gasket -= PV._between(4.05, (bx, mouth[1] + 1, bz), (bx, mouth[1] - 3, bz))
+        gasket = _pad(port, 0, 1.4) - PV._between(17.0 if port else S.intake_gasket_bore / 2, (mouth[0], mouth[1] + 1, mouth[2]), (mouth[0], mouth[1] - 3, mouth[2]))
+        for n, (bx, bz) in enumerate(port_bolts(port), 1):
+            gasket -= PV._between(4.05 if port else 3.4, (bx, mouth[1] + 1, bz), (bx, mouth[1] - 3, bz))
             if x > 0:
                 ports.append(M.style(PV._between(3.95, (bx, mouth[1] + 13.5, bz), (bx, mouth[1] - 24.6, bz)), f"exhaust_stud_{n}_31C_12", "fastener_black"))
         ports.append(M.style(gasket, label, "bearing_bronze"))
