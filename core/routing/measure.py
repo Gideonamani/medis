@@ -14,7 +14,7 @@ from typing import Any, Sequence
 import numpy as np
 from scipy.spatial import cKDTree
 
-from core.fingerprint import fingerprint, loaded
+from core.shape_print import fingerprint, loaded
 
 
 class Measure:
