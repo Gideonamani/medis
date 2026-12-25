@@ -44,6 +44,7 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 |---|---|---|
 | Button (Primary, Secondary, Ghost) | `.button-primary` (styles.css), `.button-outline` (arcade.css), `.text-button` (styles.css) | Primary is 52 px high. In a card the button fills the card's inner width. The model page's bottom bar (`.action-bar`) holds Open in 3D and, beside it in outline, Take it apart when the model has a Teardown order activity. |
 | Icon button | `.icon-link` (styles.css) | 44 × 44. |
+| Home hero, View button | `.home-hero`, `.home-stage`, `.home-view` (home.css), `home-carousel.ts` | The views change by themselves every 4 seconds. Pressing one holds it, a press anywhere else lets them go on, and reduced motion keeps them still. One row on a phone, a list on a computer. The rest of the page is `.home-tile` and `.home-card`. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
 | Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). |
 | Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look. |
 | Sheet, Sheet header | `.sheet`, `.sheet-header` (styles.css) | |

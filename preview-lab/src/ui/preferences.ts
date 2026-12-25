@@ -9,6 +9,11 @@ const SELECTION_DETAILS_KEY = 'medis.selection-details';
 const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
 const MOTIONS_OPEN_KEY = 'medis.motions-open';
 const MOTION_ORDER_KEY = 'medis.motion-order';
+const SECTION_KEY = 'medis.last-section';
+
+/** The dock's tabs. */
+export const SECTION_IDS = ['home', 'explore', 'manuals', 'arcade'] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
 
 export const BIG_DOWNLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -26,6 +31,16 @@ function write(key: string, value: string): void {
   } catch {
     // Private browsing: the choice lasts until the page closes.
   }
+}
+
+/** The tab the app opens on when no link names a page: the last one used, or Home the first time. */
+export function lastSection(): SectionId {
+  const saved = read(SECTION_KEY);
+  return SECTION_IDS.find((id) => id === saved) ?? 'home';
+}
+
+export function setLastSection(id: SectionId): void {
+  write(SECTION_KEY, id);
 }
 
 export function reduceMotion(): boolean {

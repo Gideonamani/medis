@@ -160,6 +160,19 @@ export function validateRegistries(labRoot = LAB_ROOT) {
     }
   }
 
+  const home = JSON.parse(fs.readFileSync(path.join(labRoot, 'registry', 'home-pictures.json'), 'utf8'));
+  if (home.schema !== 'medis.home-pictures/v1') errors.push(`home-pictures.json: unexpected schema "${home.schema}"`);
+  for (const [id, picture] of Object.entries(home.pictures ?? {})) {
+    const pfx = `home-pictures.json[${id}]`;
+    if (!/^home-[\w-]+\.webp$/.test(picture.file ?? '')) errors.push(`${pfx}: invalid file "${picture.file}"`);
+    if (!SHA256_RE.test(picture.sha256 ?? '')) errors.push(`${pfx}: invalid sha256`);
+    if (!picture.driveId) errors.push(`${pfx}: missing driveId`);
+    for (const key of ['bytes', 'width', 'height']) {
+      if (!Number.isInteger(picture[key]) || picture[key] <= 0) errors.push(`${pfx}: ${key} must be a positive integer`);
+    }
+    totalStagedBytes += picture.bytes ?? 0;
+  }
+
   if (totalStagedBytes > MAX_TOTAL_STAGED_BYTES) {
     errors.push(
       `models.json: total staged assets (${(totalStagedBytes / 1048576).toFixed(2)} MiB) exceed 100 MiB GitHub Pages ceiling`

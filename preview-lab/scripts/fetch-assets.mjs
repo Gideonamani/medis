@@ -3,7 +3,8 @@
  * Reproducible asset & media fetcher for MEDIS Interactive 3D Model Preview Lab.
  *
  * Downloads only the latest active model GLB/GLB.gz files, optional study contracts,
- * and model-card thumbnails declared in `registry/models.json` into gitignored
+ * and model-card thumbnails declared in `registry/models.json`, plus the Home page's
+ * pictures in `registry/home-pictures.json`, into gitignored
  * `public/assets/models/` and `public/thumbnails/`, verifies exact byte sizes and
  * SHA-256 hashes, enforces tight size budgets, and fails loudly on missing/corrupt files.
  *
@@ -27,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LAB_ROOT = path.resolve(__dirname, '..');
 const REGISTRY_PATH = path.join(LAB_ROOT, 'registry', 'models.json');
+const HOME_PICTURES_PATH = path.join(LAB_ROOT, 'registry', 'home-pictures.json');
 const MODELS_DIR = path.join(LAB_ROOT, 'public', 'assets', 'models');
 const THUMBS_DIR = path.join(LAB_ROOT, 'public', 'thumbnails');
 
@@ -188,6 +190,17 @@ async function main() {
         externalUrl: model.thumbnailAsset.externalUrl,
       });
     }
+  }
+
+  for (const picture of Object.values(JSON.parse(fs.readFileSync(HOME_PICTURES_PATH, 'utf8')).pictures)) {
+    queue.push({
+      kind: 'picture',
+      targetDir: THUMBS_DIR,
+      file: picture.file,
+      expectedBytes: picture.bytes,
+      expectedSha256: picture.sha256,
+      driveId: picture.driveId,
+    });
   }
 
   // The engines of a family part library share one GLB and one manifest: fetch and count each file once.
