@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 from core.image_sketch import ImageSketch
-from engines.lycoming_o320_d2j.rear_casting_traces import MOUNT_TRACE
+from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import MOUNT_TRACE
 
 Vec = tuple[float, float, float]
 

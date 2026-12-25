@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from engines.lycoming_o320_e2d.interfaces import *  # noqa: F403  (the E2D's stations, crankshaft, pistons and bearings)
-from engines.lycoming_o320_d2j.interfaces import ACCESSORY_HOUSING_OPTIONS  # noqa: F401  (pad under its cover)
+from families.lycoming_parallel_valve.wide_deck.interfaces import ACCESSORY_HOUSING_OPTIONS  # noqa: F401  (pad under its cover)
 
 CRANKCASE_LABEL = "O320_E2H_Crankcase_11B20061_1SB"  # PC-203-8 Fig. 2 item 1, the E2D's case number
 CRANKSHAFT_LABEL = "o320_e2h_crankshaft_13B47020"  # PC-203-8 Fig. 4 item 1 (E2H column)

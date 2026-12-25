@@ -10,8 +10,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 from core.engine_interface import PadMode
-from engines.lycoming_o320_d2j.interfaces import *  # noqa: F403  (same case stations, mounts and flange as the D2J)
-from engines.lycoming_o320_d2j.interfaces import ACCESSORY_HOUSING_OPTIONS as _D2J_HOUSING
+from families.lycoming_parallel_valve.wide_deck.interfaces import *  # noqa: F403  (same case stations, mounts and flange as the D2J)
+from families.lycoming_parallel_valve.wide_deck.interfaces import ACCESSORY_HOUSING_OPTIONS as _FAMILY_HOUSING
 
 # PC-203-9 Fig. 1 item 1: LW-18372 (No. 1 dynafocal mounting provision); the D2J's LW-18402 adds the Sankyo compressor
 # bracket's three studs. The family's wide-deck case, named for the D2G's number.
@@ -26,4 +26,4 @@ MAGNETOS = ("4251", "4250")
 # PC-203-9 Fig. 13: the LW-15472 pump with its 60096 gasket, two STD-1882 screws and STD-33 washers; Fig. 7: the 61544
 # plunger and the 75072 idler gear whose hub carries the eccentric.
 FUEL_PUMP = "LW-15472"
-ACCESSORY_HOUSING_OPTIONS = replace(_D2J_HOUSING, fuel_pump_pad=PadMode.OPEN)
+ACCESSORY_HOUSING_OPTIONS = replace(_FAMILY_HOUSING, fuel_pump_pad=PadMode.OPEN)

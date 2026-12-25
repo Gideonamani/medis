@@ -46,7 +46,7 @@ class FamilyDatumTests(unittest.TestCase):
 
     def test_o320_d2j_mount_ears_lie_on_rebuilt_bores(self):
         # The C172P truss follows DYNAFOCAL_EARS; the rebuilt LW-18402-2 halves drill on rear_mount_datums.
-        from engines.lycoming_o320_d2j import rear_mount_datums as RM
+        from families.lycoming_parallel_valve.wide_deck import rear_mount_datums as RM
 
         for ear in D2J_I.DYNAFOCAL_EARS:
             y, z = next((ear.sign_y * y, z) for y, z in RM.MOUTHS_YZ if z * ear.sign_z > 0)
