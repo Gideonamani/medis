@@ -32,6 +32,11 @@ SPEC.update({
     "overall_width": in_claim("overall_width", 33.37, D, "60297-12 Table 1 (O-360-A4M)"),
     "overall_length": in_claim("overall_length", 29.56, D, "60297-12 Table 1 (O-360-A4M)"),
     "engine_dry_weight_lb": Claim("engine_dry_weight_lb", 295.0, "lb", D, "60297-12 Sec. 2 (O-360-A4M)", "295 lb"),
+    "carb_depth": mm_claim(
+        "carb_depth", 93.0 + 1.59 * 25.4, DRV,
+        "Our MA-4SPA's 93.0 plus the published height difference, 24.59 - 23.00 in (60297-12 and 60297-30 Table 1); the "
+        "sumps are equally deep, and the MA-4SPA O-360-J2A is 22.99 in high (dossier 01, open point 3)",
+    ),
     # Solid crankshaft 13B47134 with 1/2 in propeller bolts (SI-1098Q Tables 1 and 2)
     "prop_flange_thickness": in_claim(
         "prop_flange_thickness", 0.44, D, "SI-1098Q Table 1 (O-360-A4M with LW-18819-S / LW-18818-S bushings)", "0.44 in (11.11 mm)",

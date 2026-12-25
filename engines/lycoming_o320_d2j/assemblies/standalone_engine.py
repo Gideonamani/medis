@@ -24,6 +24,7 @@ from __future__ import annotations
 import build123d as bd
 from cad import model
 
+from core.engine_interface import PropFlangeBushingSpec, with_head_lift
 from core.leaves import moved_leaf
 from core.part_motion import on_cylinder
 from core.part_roles import with_role
@@ -122,6 +123,23 @@ def _flat(shapes, prefix: str) -> list[bd.Shape]:
     return out
 
 
+PartNumbers = tuple[tuple[str, str], ...]
+
+
+def renumbered(parts, numbers: PartNumbers) -> list[bd.Shape]:
+    """The parts with an engine's own part numbers in their names: (drawn as, its own) pairs, the `part_numbers` of its
+    registry entry (`core.engine_registry.as_drawn` turns them back)."""
+    parts = list(parts)
+    for part in parts:
+        for drawn, own in numbers:
+            part.label = part.label.replace(drawn, own)
+    return parts
+
+
+def part_numbers(engine_id: str) -> PartNumbers:
+    return tuple(variant(engine_id).record.get("part_numbers", {}).items())
+
+
 # Each group is built by its own zero-state function, so a caller can rebuild only the groups whose sources changed
 # (`scripts/geometry_cache.py` keys each function on its own source and import closure). The labels each group makes
 # carry their own prefix, so building the groups separately gives the same labels as building them together.
@@ -170,7 +188,8 @@ def _leaves(shape: bd.Shape, at: bd.Location) -> list[bd.Shape]:
     return [leaf]
 
 
-def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID) -> list[bd.Shape]:
+def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID,
+                                numbers: PartNumbers = ()) -> list[bd.Shape]:
     """Each bank's piston and rod, then its cylinder, in cylinder order (pistons from the engine's spec)."""
     stations = variant(engine_id).interfaces.CYLINDERS
     base_cyl = bd.Compound(children=shared(cylinder_parts, crank_deg, stations[1].head_lift))
@@ -183,20 +202,23 @@ def group_pistons_and_cylinders(crank_deg: float = 30.0, engine_id: str = D2J_ID
         out.extend(_flat([build_piston_rod_at_cylinder(n, crank_deg, variant=variant(engine_id))], f"PistonRod_Cyl{n}"))
         cylinder = _flat([base_cyl.moved(cylinder_mount_pose(stations[n]))], f"Cylinder_{n}")
         out.extend(p for p in on_cylinder(with_role(cylinder, "cylinder", str(n)), n) if p.label not in clip_screws)
-    return out
+    return renumbered(out, numbers)
 
 
-def group_spark_plugs() -> list[bd.Shape]:
-    return _flat(placement.spark_plugs(I_D2J.CYLINDERS, _SPARK_TERMINAL_REACH), "SparkPlug")
+# The groups below are the same parts on every engine but for a few plain values: how far out its heads stand
+# (`CylinderStation.head_lift`), its flange bushings, its carburetor's depth and its own part numbers.
+def group_spark_plugs(head_lift: float = 0.0) -> list[bd.Shape]:
+    return _flat(placement.spark_plugs(with_head_lift(I_D2J.CYLINDERS, head_lift), _SPARK_TERMINAL_REACH), "SparkPlug")
 
 
-def group_starter_ring(crank_deg: float = 30.0) -> list[bd.Shape]:
+def group_starter_ring(crank_deg: float = 30.0, bushings: tuple[PropFlangeBushingSpec, ...] = I_D2J.PROP_FLANGE_BUSHINGS,
+                       numbers: PartNumbers = ()) -> list[bd.Shape]:
     ring = placement.ring_on_crank(
-        I_D2J.X_PROP_FLANGE_FRONT, crank_deg, I_D2J.PROP_FLANGE_BUSHINGS,
+        I_D2J.X_PROP_FLANGE_FRONT, crank_deg, bushings,
         prop_flange_od=S_D2J.prop_flange_od, prop_flange_bcd=S_D2J.prop_flange_bcd,
         rotation_sign=I_D2J.CRANK_ROTATION_SIGN,
     )
-    return _flat(ring, "StarterRing")
+    return renumbered(_flat(ring, "StarterRing"), numbers)
 
 
 def group_accessory_housing(engine_id: str = D2J_ID) -> list[bd.Shape]:
@@ -205,8 +227,8 @@ def group_accessory_housing(engine_id: str = D2J_ID) -> list[bd.Shape]:
     return _flat(accessory_housing.accessory_housing_components(options), "AccHousing")
 
 
-def group_sump_and_carburetor() -> list[bd.Shape]:
-    return [*oil_sump_lw10828.sump_components(), *carburetor_ma4spa.carburetor_components()]
+def group_sump_and_carburetor(carb_depth: float = S_D2J.carb_depth, numbers: PartNumbers = ()) -> list[bd.Shape]:
+    return renumbered([*oil_sump_lw10828.sump_components(), *carburetor_ma4spa.carburetor_components(carb_depth)], numbers)
 
 
 def magnetos(engine_id: str = D2J_ID) -> tuple[str, str]:
@@ -226,9 +248,9 @@ def group_accessories(engine_id: str = D2J_ID) -> list[bd.Shape]:
     ]
 
 
-def group_induction_and_drains() -> list[bd.Shape]:
+def group_induction_and_drains(head_lift: float = 0.0, numbers: PartNumbers = ()) -> list[bd.Shape]:
     A = accessories_and_plumbing
-    return [*A.build_intake_runners_and_hardware(), *A.build_oil_drainback_tubes()]
+    return renumbered([*A.build_intake_runners_and_hardware(head_lift), *A.build_oil_drainback_tubes(head_lift)], numbers)
 
 
 def group_ipc_hardware(engine_id: str = D2J_ID) -> list[bd.Shape]:
@@ -241,9 +263,10 @@ def group_vacuum_drive(engine_id: str = D2J_ID) -> list[bd.Shape]:
 
 def group_harness(engine_id: str = D2J_ID) -> list[bd.Shape]:
     A = accessories_and_plumbing
+    lift = variant(engine_id).interfaces.CYLINDERS[1].head_lift
     pair = magnetos(engine_id)
     shifts = tuple(sorted(A.bendix_socket_shifts(*pair).items()))
-    return list(A.build_o320_standalone_harness(A.magneto_plain_sides(*pair), shifts or None))
+    return list(A.build_o320_standalone_harness(A.magneto_plain_sides(*pair), shifts or None, lift))
 
 
 @model
@@ -340,21 +363,22 @@ def standalone_groups(
 
     `engine_id` picks the registered engine whose crankshaft and pistons to build (default the O-320-D2J).
     """
-    variant(engine_id)  # an unknown engine fails here, naming the registered ones
+    v = variant(engine_id)  # an unknown engine fails here, naming the registered ones
+    lift, numbers = v.interfaces.CYLINDERS[1].head_lift, part_numbers(engine_id)
     core = [
         ("crankshaft", group_crankshaft, (crank_deg, engine_id)),
         ("valvetrain", group_valvetrain, (crank_deg,)),
-        ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg, engine_id)),
-        ("spark_plugs", group_spark_plugs, ()),
-        ("starter_ring", group_starter_ring, (crank_deg,)),
+        ("pistons_and_cylinders", group_pistons_and_cylinders, (crank_deg, engine_id, numbers)),
+        ("spark_plugs", group_spark_plugs, (lift,)),
+        ("starter_ring", group_starter_ring, (crank_deg, v.interfaces.PROP_FLANGE_BUSHINGS, numbers)),
         ("accessory_housing", group_accessory_housing, (engine_id,)),
     ]
     groups = [
         ("crankcase", group_crankcase, (include_crankcase_hardware, engine_id)),
         *(core if include_core_and_cylinders else []),
-        ("sump_and_carburetor", group_sump_and_carburetor, ()),
+        ("sump_and_carburetor", group_sump_and_carburetor, (v.spec.carb_depth, numbers)),
         ("accessories", group_accessories, (engine_id,)),
-        ("induction_and_drains", group_induction_and_drains, ()),
+        ("induction_and_drains", group_induction_and_drains, (lift, numbers)),
         ("harness", group_harness, (engine_id,)),
         *([("fuel_pump", group_fuel_pump, (crank_deg, engine_id, include_core_and_cylinders))]
           if fuel_pump_drive(engine_id) else []),

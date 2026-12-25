@@ -12,7 +12,11 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from typing import NamedTuple
 
-from export_web import MIB, load_budget, optimize
+if (_ROOT := str(Path(__file__).resolve().parents[1])) not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from core.engine_registry import as_drawn  # noqa: E402
+from export_web import MIB, load_budget, optimize  # noqa: E402
 
 DURATION = 8
 SCOPE = ("Illustrative teaching motions. The operating clip shows the exported crank nose "
@@ -217,7 +221,7 @@ class Bake:
         tracks = []
         for name, index in self.names.items():
             if not (name.startswith(("crankshaft_forging", "prop_bushing_", "72566_"))
-                    or "74414_support_Type2_prop_flange" in name):
+                    or "74414_support_Type2_prop_flange" in as_drawn(name)):
                 continue
             # CAD +X is forward and becomes GLB +X. Positive +X rotation is clockwise viewed from aft.
             rest = self.transform(index, "rotation", (0, 0, 0, 1))

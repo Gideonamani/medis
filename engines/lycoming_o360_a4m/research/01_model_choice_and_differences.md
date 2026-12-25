@@ -121,7 +121,7 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 | Baffles between cylinders | `72569` | `75339` | Follow the cylinder | Fig. 13 |
 | Drain tube hoses | 1-7/8 in | 2-1/2 in | Longer | Fig. 13 |
 | Intake pipes | `74084` | `70485` | Longer reach | Fig. 14 |
-| Sump | `LW-10828` | `78915` | New: same flange, visibly deeper | Fig. 16 |
+| Sump | `LW-10828` | `78915` | Our `LW-10828` shape under its own number: the figures show the same casting (open point 3) | Fig. 16 |
 | Carburetor | LVC-5-4PA in this catalogue; MA-4SPA modelled | MA-4-5 | New accessory | Fig. 23 |
 | Starter ring support | `76628` | `LW-16064`, `LW-16471` or `31M21308` | New: a flatter disc in the figure | Fig. 6 |
 | Oil screen or filter | Filter only | Pressure screen `69510`, or filter | A choice of configuration | Fig. 21 |
@@ -142,7 +142,7 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 
    **The case now makes room (step 3).** The longer throw does not only lower the rods: the crankshaft's cheeks swing 91.4 mm from the axis instead of 85.0, past the 88 mm side walls of our O-320 case. For an engine with a longer throw the family case now gets a round relief for the cheeks, side walls at 90.5 mm (3 mm short of the blind deck studs), an arc under the forward belly 107.3 mm from the axis, and a pocket beside each crankpin 93.2 mm out. Checked with the crankshaft and all four rods at sixteen crank angles, against both halves and against the case's 69 bolts, studs, bearings and seals: no overlap. The belly wall is 4.1 mm at its thinnest in the two sections measured. These reliefs are `reconstructed`: they are what our case needs, not what a photograph of an O-360 case shows. The O-320 cases do not change.
 2. **Barrel or head.** One dimensioned photograph or drawing of an O-360 cylinder from base flange to head would say where the 14.4 mm goes. Until then, put it in the barrel and mark it `reconstructed`.
-3. **Sump depth.** The engine is 1.59 in taller overall. How much is sump and how much is carburetor is unknown. A side photograph would settle it.
+3. **Sump depth: settled, it is the carburetor.** This dossier first called the A4M's sump "visibly deeper". That was the drawing scale. The sump gasket is the same part (`LW-13353`), so its outline gives the scale between PC-O-320-D2J Fig. 14 and PC-306-A4M Fig. 16: 17 points on the rim fit one scale, 1.254, to about 1 pixel, and at that scale three depths of the two sumps agree within 1%. The published heights say the same: the O-360-J2A, which has the O-320's MA-4SPA, is 22.99 in high like the D2J (23.00), and the engines with the MA-4-5 are 24.59. So the MA-4-5 hangs 1.59 in (40.4 mm) lower on the same pad and gasket (`66224`). Its shape is not evidence: both catalogues print the same carburetor drawing.
 4. **Mount angle.** SSP-110-3 says only "dynafocal". Retail listings give Lord J-9613-40 mounts for the Archer, the class our [D2J dossier](../../lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md) records for Type 1 (30°). Treat 30° as `reconstructed` until E-286 or a Lord sheet confirms it.
 5. **Crankpin size**: proof for `13B47134` itself, above.
 6. **Dipstick tube `56C23075`.** The two catalogues disagree on its length: 15-1/8 in (A4M, Fig. 15) and 10-9/16 in (D2J, Fig. 13). Our D2J uses the second. Unresolved; no geometry changed.

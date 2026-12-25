@@ -35,9 +35,10 @@ def carb_fuel_inlet() -> tuple[bd.Vector, bd.Vector]:
     return fuel_inlet(CARB_PAD_X, CARB_INLET_Z)
 
 
-def carburetor_components() -> list[bd.Solid]:
-    """Build all separate labelled solids of the 10-5217 MA-4SPA carburetor."""
-    return carburetor_parts(CARB_PAD_X, CARB_PAD_Z, S.carb_depth, THROAT_OD, tuple(CARB_STUD_OFFSETS_XY))
+def carburetor_components(depth: float = S.carb_depth) -> list[bd.Solid]:
+    """All separate labelled solids of the carburetor, `depth` mm from the sump's gasket to the airbox face: the D2J's
+    10-5217 MA-4SPA unless told otherwise."""
+    return carburetor_parts(CARB_PAD_X, CARB_PAD_Z, depth, THROAT_OD, tuple(CARB_STUD_OFFSETS_XY))
 
 
 @model

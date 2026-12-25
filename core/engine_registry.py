@@ -14,6 +14,8 @@ What an entry says (schema `medis.engine/v1`):
 - `part_names`: how its parts are named (`scripts/part_sorting.NAMING`). `running_gear`: what turns in it
   (`scripts/engine_motion.GEAR`). Both are stated, never assumed from the family.
 - `audit`: the script and CI shard of its full-assembly check.
+- `part_numbers`: {number the family draws a part under: this engine's own}, for a part that is the same drawing with
+  another number. Its parts carry its own; code that knows parts by name reads `as_drawn(name)`.
 - `size_gaps`: published sizes the model is known to miss, in mm (`scripts/published_sizes.py`).
 - `draft`: what an engine still being modelled lacks. It is held in `DRAFTS`, not `ENGINES`, so nothing bakes, checks or
   publishes it yet, and it may leave out `audit` and `contract`. Finishing the engine means deleting this field.
@@ -112,3 +114,14 @@ def libraries() -> dict[str, tuple[str, ...]]:
             members.setdefault(e.record["library"], []).append(e)
     return {lib: tuple(e.model_id for e in sorted(es, key=lambda e: not e.record.get("library_base")))
             for lib, es in members.items()}
+
+
+_DRAWN = {own: drawn for e in _ALL for drawn, own in e.record.get("part_numbers", {}).items()}
+
+
+def as_drawn(name: str) -> str:
+    """A part's name with the number its family draws it under, whichever engine's own number it carries: what rules that
+    know parts by name are written for, so an engine with other numbers adds to none of them."""
+    for own, drawn in _DRAWN.items():
+        name = name.replace(own, drawn)
+    return name
