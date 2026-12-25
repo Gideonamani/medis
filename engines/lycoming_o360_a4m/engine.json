@@ -23,7 +23,20 @@
     "script": "scripts/check_o320_full_assembly.py",
     "shard": "o360-engines"
   },
-  "size_gaps": {},
+  "size_gaps": {
+    "pushrod": {
+      "mm": -19.2,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -38.0,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.9,
+      "why": "no_datum"
+    }
+  },
   "contract": {
     "name": "O-360-A4M",
     "case": "11B20061-1SH Type 1 (30°) crankcase",

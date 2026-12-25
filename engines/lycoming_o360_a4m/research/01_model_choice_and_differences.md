@@ -147,7 +147,7 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 5. **Crankpin size**: proof for `13B47134` itself, above.
 6. **Dipstick tube `56C23075`.** The two catalogues disagree on its length: 15-1/8 in (A4M, Fig. 15) and 10-9/16 in (D2J, Fig. 13). Our D2J uses the second. Unresolved; no geometry changed.
 
-Two gaps in the shared family also reach this engine: the modelled pushrods are 17.8 mm short, and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected.
+Two gaps in the shared family also reach this engine: the modelled pushrods are too short (17.8 mm in the O-320s, 19.2 mm here against the shortest of its own rods, `15F19957-34`), and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected. Overall width, which does have a datum, measures 847.7 mm on the assembled model against 847.6 published; the head height was worked out without it.
 
 ## What the family code needs first
 
@@ -159,8 +159,8 @@ Order of work proposed, one pull request each:
 
 1. Crankshaft and rod take their sizes from the engine. All six engines unchanged. Done, #526.
 2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged. Done, #528.
-3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case. Done. The registry holds it as a `draft`, so nothing bakes or publishes it before step 5.
-4. Its new parts: crankshaft, sump, carburetor, starter ring support, intake pipes, 4370 magneto.
-5. Assembly, exploded view, motion and preview.
+3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case. Done. 
+4. Its parts. Done: the crankshaft with its flange bushings, longer rods, taller cylinders, deeper carburetor, longer intake and drain pipes, a harness routed to the heads' new place, a fuel pump and a plain 4370 magneto. Parts that are the same drawing under another number carry the A4M's number (`part_numbers` in its registry entry). Still drawn as the O-320's: the starter ring support, the alternator and the dipstick tube.
+5. Assembly, exploded view, motion and preview. Done: the D2J's assembly builds it, with no assembly code of its own. The preview bakes after the merge.
 
 Steps 1 and 2 also carry to the O-540: its limits chart (T) gives the same 6.750 in rod and allows the same 2-1/4 in crankpin.

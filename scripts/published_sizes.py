@@ -19,7 +19,7 @@ import re
 
 from core.engine_registry import ENGINES
 from core.evidence import EvidenceStatus
-from engines.lycoming_io320_b1a.spec import S as S_B1A
+from engines.lycoming_io320_b1a.spec import S as S_B1A, SPEC as SPEC_B1A
 
 TOLERANCE_MM = 3.0  # between a published overall size and the model
 ROD_TOLERANCE_MM = 1.0  # between a published pushrod length and the model
@@ -66,8 +66,10 @@ def _published_rod(engine: str, spec) -> tuple[float, float, float]:
     """(shortest, longest, ball radius) of the engine's published pushrods, SI 1060U Table 1."""
     if "pushrod_length" in spec:  # its catalogue gives one rod
         return spec["pushrod_length"].value, spec["pushrod_length"].value, spec["pushrod_ball_radius"].value
-    # The parallel-valve models all have the flat tappets, and the rods of that row of the table.
-    return S_B1A.flat_pushrod_overall_min, S_B1A.flat_pushrod_overall_max, S_B1A.tappet_socket_ball_radius
+    # The parallel-valve models all have the flat tappets, and the rods of that row of the table: the O-320s' row unless
+    # the engine states its own.
+    own = spec if "flat_pushrod_overall_min" in spec else SPEC_B1A
+    return own["flat_pushrod_overall_min"].value, own["flat_pushrod_overall_max"].value, S_B1A.tappet_socket_ball_radius
 
 
 def _judge(engine: str, name: str, measured: float, low: float, high: float) -> tuple[str, str | None]:

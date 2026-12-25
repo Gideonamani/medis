@@ -28,6 +28,9 @@ SPEC.update({
     ),
     "compression_ratio": scalar_claim("compression_ratio", 8.5, ":1", D, "60297-12 Sec. 2 (O-360-A series)"),
     "rated_hp": scalar_claim("rated_hp", 180.0, "hp", D, "60297-12 Sec. 2 (O-360-A series, 2700 rpm)"),
+    # The longest and shortest rods for flat tappets (PC-306-A4M Fig. 11 lists the same four)
+    "flat_pushrod_overall_min": in_claim("flat_pushrod_overall_min", 12.492, D, "SI 1060U Table 1, flat-tappet O-360, 15F19957-34"),
+    "flat_pushrod_overall_max": in_claim("flat_pushrod_overall_max", 12.560, D, "SI 1060U Table 1, flat-tappet O-360, 15F19957-37"),
     "overall_height": in_claim("overall_height", 24.59, D, "60297-12 Table 1 (O-360-A4M)"),
     "overall_width": in_claim("overall_width", 33.37, D, "60297-12 Table 1 (O-360-A4M)"),
     "overall_length": in_claim("overall_length", 29.56, D, "60297-12 Table 1 (O-360-A4M)"),
