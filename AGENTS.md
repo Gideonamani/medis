@@ -6,6 +6,26 @@ This is the home of **MEDIS**, the Mechanical Engineering Design Intelligence Sy
 
 This repository is public. It continues the private [lycoming-io320-ttc](https://github.com/Gideonamani/lycoming-io320-ttc) repository, now a read-only archive, with the full history carried over and personal contact details removed. Issues still open there were carried over (medis #3–#15). Links to `lycoming-io320-ttc` issues and pull requests in older documents are historical records that only the owner can open: do not rewrite them, and never open new work there. Never commit personal contact details; use the GitHub noreply address in commits.
 
+## What every model must have
+
+MEDIS makes good models of engines, powerplants and accessories. What people do with them is up to students, enthusiasts and designers; lessons, courses and assessment belong to teaching platforms such as 4212PistonEngine. Design every model for these nine characteristics from the start:
+
+| # | Characteristic | The model has it when |
+|---|---|---|
+| 1 | **Comparable** | It can be viewed next to its reference (manual figure, photo or illustration) from the same angle, with differences noted |
+| 2 | **Scalable** | It is built from shared parts, roles and templates, so the next variant needs little new work |
+| 3 | **2D walkthrough** | It can produce numbered, IKEA-style step drawings with parts and quantities |
+| 4 | **Operates** | Its moving parts move as they do in the real thing |
+| 5 | **Explodes and collapses** | It opens into a clear layout and closes again |
+| 6 | **Comes apart and goes together** | Its parts come off and go back in a workable order, one step at a time |
+| 7 | **Arcade-ready** | Its parts are separate, clearly named and selectable, so games can use it without custom work |
+| 8 | **Functions** | Each main part says what it does, with a source |
+| 9 | **Faults and condition** | It can show what wrong looks like (worn, cracked, leaking, wrongly fitted), with a source, and never as the default view |
+
+- Only 4 and 5 block a release today (Principle 6). The rest are goals: say in the pull request which ones the model does not have yet. `docs/STATUS.md` lists what the repository can already show.
+- If one does not apply, such as operating motion for a gasket, record a short reason. For 4 and 5 that is the written waiver in Principle 6.
+- Manufacturer figures stay private: a public comparison uses our own or licensed images, or cites the figure.
+
 ## Core Principles
 
 1. **Research Before Sketching**

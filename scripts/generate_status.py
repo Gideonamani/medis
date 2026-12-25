@@ -6,7 +6,8 @@
 
 Everything is derived from committed files: the component registry, each engine's ``spec.py`` evidence claims, its
 configurations, its ``drive_manifest.json``, the web budget in ``releases/web-budget.json`` and the release descriptors and plans
-(which models have the operating, exploded and reassembly clips baked in). There are no dates or commit
+(which models have the operating, exploded and reassembly clips baked in), and the Preview Lab registry, Arcade and
+quiz files. There are no dates or commit
 hashes, so the output only changes when the project does. It reports what exists; it does not judge fidelity.
 """
 
@@ -155,6 +156,36 @@ def completeness_section(lib: Library) -> tuple[str, list[str]]:
     return text, incomplete
 
 
+def characteristics_section() -> str:
+    """The characteristics in AGENTS.md ("What every model must have") that committed files can show, per published model."""
+    lab = ROOT / "preview-lab"
+    models = json.loads((lab / "registry" / "models.json").read_text(encoding="utf-8"))["models"]
+
+    def files(folder: str) -> list[dict]:
+        return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((lab / "src" / folder).glob("*.json"))]
+
+    teardown: dict[str, list[str]] = {}
+    for activity in files("arcade/activities"):
+        teardown.setdefault(activity["model"], []).append(activity["title"])
+    arcade_parts = (lab / "src" / "arcade" / "arcade-parts.ts").read_text(encoding="utf-8")
+    games = set(teardown) | {bank["model"] for bank in files("quiz/banks")} | set(re.findall(r"_MODEL_ID = '([^']+)'", arcade_parts))
+    clip = {"present": "yes", "reverse": "yes", "waived": "waived"}
+    rows = []
+    for m in sorted(models, key=lambda m: m["id"]):
+        done = m["completeness"]
+        exploded, back = (clip.get(done[k], "no") for k in ("exploded", "reassembly"))
+        rows.append([f"`{m['id']}`", clip.get(done["operating"], "no"), exploded if exploded == back else "no",
+                     ", ".join(teardown.get(m["id"], ["no"])), "yes" if m["id"] in games else "no"])
+    return ("## Model characteristics\n\n"
+            "The nine characteristics are in `AGENTS.md` (What every model must have). For each model in the Preview Lab, "
+            "this table shows the four that committed files can show: its registered clips (4, 5), a step-by-step teardown "
+            "activity, named by what it covers (6), and use by at least one Arcade game or quiz (7). A \"no\" is a gap to fill, not a release block.\n\n"
+            + table(["Model", "4 Operates", "5 Explodes and collapses", "6 Comes apart and goes together",
+                     "7 Used in the Arcade"], rows)
+            + "\n\nNot recorded per model yet, so not shown: 1 Comparable, 2 Scalable, 3 2D walkthrough, 8 Functions, "
+              "9 Faults and condition.")
+
+
 def drive_section(budget: dict) -> tuple[str, list[tuple[str, str, int]]]:
     rows, over = [], []
     for d in engine_dirs():
@@ -223,7 +254,7 @@ def build() -> str:
               "CI fails when it is stale. Change the sources (registry, `spec.py`, manifests) and regenerate.\n\n"
               f"Web budget for published models: {budget['transfer_mib_max']} MiB transfer (gzip), "
               f"{budget['decoded_mib_max']} MiB decoded (`releases/web-budget.json`).")
-    sections = [header, engines_section(), hardware_section(), evidence_section(), library_section(lib), completeness, drive, gaps_section(lib, over, budget, incomplete)]
+    sections = [header, engines_section(), hardware_section(), evidence_section(), library_section(lib), completeness, characteristics_section(), drive, gaps_section(lib, over, budget, incomplete)]
     return "\n\n".join(sections) + "\n"
 
 
