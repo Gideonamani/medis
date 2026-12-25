@@ -986,20 +986,49 @@ def _build_decks_tappets_and_side_bosses(v: Variant, side: int, *, legacy_filler
 _ROD_SWEEP_HALF_Y = 36.0
 _ROD_SWEEP_FLOOR_Z = -100.5
 _ROD_BLISTER_Z = -105.0
+_CRANK_SWING = 86.6           # the O-320's cheeks reach 85.0 from the axis, plus 1.6 of air
+_O320_CRANK_RADIUS = 49.2125  # the throw those depths and the crank bays were drawn for
+
+
+def _longer_throw(v: Variant) -> float:
+    """How much further this engine's crankpins stand from the axis than the O-320's: the rods and cheeks swing that
+    much wider, and the inside of the case follows. The outside stays, but for the two blisters."""
+    return max(0.0, round(v.spec.crank_radius - _O320_CRANK_RADIUS, 6))
 
 
 def _rod_sweep_blisters(v: Variant, side: int) -> list[bd.Solid]:
-    I = v.interfaces
+    I, deeper = v.interfaces, _longer_throw(v)
     out: list[bd.Solid] = []
     for n in (1, 2):
         x = I.CYLINDERS[n].x
-        box = bd.Box(v.spec.crankpin_width + 8.0, _ROD_SWEEP_HALF_Y + 5.0, 9.0,
+        box = bd.Box(v.spec.crankpin_width + 8.0, _ROD_SWEEP_HALF_Y + deeper + 5.0, 9.0,
                      align=(bd.Align.CENTER, bd.Align.MIN if side > 0 else bd.Align.MAX, bd.Align.MIN))
-        out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z))))
+        out.append(box.moved(bd.Location((x, -side * 0.5, _ROD_BLISTER_Z - deeper))))
+    return out
+
+
+def _long_rod_reliefs(v: Variant, side: int) -> list[bd.Solid]:
+    """Room for the rods of an engine with a longer throw than the O-320's, one crankpin wide at each throw.
+
+    Under the closed forward belly the big end sweeps an arc: its bolt ends reach the throw plus 50.6 mm from the crank
+    axis, and the relief is 1.1 mm wider. Beside every throw, on the side its cap faces, the bolt ends and the cap's back
+    need the wall 93.2 mm out, which fits between the blind deck studs (they start at u 93.5, 49.5 mm above the axis).
+    """
+    I, width, reach = v.interfaces, v.spec.crankpin_width, v.spec.crank_radius + 51.7
+    arc = [(reach * math.cos(math.radians(a)), reach * math.sin(math.radians(a))) for a in range(-32, -91, -2)]
+    out: list[bd.Solid] = []
+    for n, st in I.CYLINDERS.items():
+        x0, x1 = st.x - 0.5 * width, st.x + 0.5 * width
+        if n in (1, 2):
+            out.append(_extrude_uz_x(side, [(-8.0, -70.0), (60.0, -40.0), *arc, (-8.0, -reach)], x0, x1, corner_r=0.0, skip_u0=True))
+        if st.bank_sign != side:
+            out.append(_extrude_uz_x(side, [(60.0, -46.0), (93.2, -46.0), (93.2, 46.0), (60.0, 46.0)], x0, x1, corner_r=3.0, skip_u0=True))
     return out
 
 
 def _rod_sweep_troughs(v: Variant, side: int) -> list[bd.Solid]:
+    if _longer_throw(v):
+        return _long_rod_reliefs(v, side)
     I = v.interfaces
     out: list[bd.Solid] = []
     for n in (1, 2):
@@ -1022,14 +1051,18 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     z_sump = I.SUMP_FLANGE_Z             # -152.0
     u_cav = -8.0                         # Strictly clears ALL staggered pre-split margins!
     cavities: list[bd.Solid] = []
+    # The bays' side walls stop 3 mm short of the blind deck studs (u 93.5); a longer throw's cheeks get the rest from a
+    # round relief, which passes between the studs.
+    longer = _longer_throw(v)
+    u_wall = min(88.0 + longer, 90.5)
 
     # --- 1. Front Crank & Cam Bay (Clears crank cheeks to u=86.5 AND front thrust fillet -141.5!) ---
     bay_fwd_uz = [
         (u_cav, -88.0),    # Solid 12 mm cast belly wall above Z=-100 outer belly (+3.3 mm below crank!)
         (46.0, -86.0),
         (76.0, -74.0),
-        (88.0, -58.0),     # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
-        (88.0, +58.0),
+        (u_wall, -58.0),   # 88.0 (was 86.5): rod cap at crank 180 deg reaches |Y| 86.6 (research/05)
+        (u_wall, +58.0),
         (76.0, +74.0),
         (44.0, +104.0),    # Narrowed cam gallery cavity leaving 14+ mm solid wall under tappet tunnels!
         (36.0, +124.0),
@@ -1041,8 +1074,8 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     # --- 2. Rear Crank & Cam Bay (Clears crank cheeks to u=86.5 + 1.5 mm axial cheek reliefs!) ---
     bay_aft_uz = [
         (u_cav, -82.0),
-        (88.0, -82.0),     # 88.0 (was 86.5): rod caps of throws 3/4 reach |Y| 86.6 at crank 0 deg
-        (88.0, +58.0),
+        (u_wall, -82.0),   # 88.0 (was 86.5): rod caps of throws 3/4 reach |Y| 86.6 at crank 0 deg
+        (u_wall, +58.0),
         (76.0, +74.0),
         (44.0, +104.0),
         (36.0, +124.0),
@@ -1050,6 +1083,10 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
         (u_cav, +138.0),
     ]
     cavities.append(_extrude_uz_x(side, bay_aft_uz, I.X_CENTER_MAIN_END + 1.5, I.X_REAR_MAIN_START - 1.5, corner_r=9.0, skip_u0=True))
+    if longer:
+        across = bd.Solid.make_box(400.0, 200.0, 240.0, bd.Plane((-500.0, -8.0 if side > 0 else -192.0, -120.0)))
+        for x0, x1 in ((I.X_FRONT_MAIN_END + 2.5, I.X_CENTER_MAIN_START - 1.5), (I.X_CENTER_MAIN_END + 1.5, I.X_REAR_MAIN_START - 1.5)):
+            cavities.append(C.cyl_x(x1, x0, 2.0 * (_CRANK_SWING + longer), y=0.0, z=0.0).intersect(across).solid())
 
     # --- 3. Watertight Tapered Open Rear Oil-Sump Cavity (Solid oil-tight lower dynafocal corners!) ---
     sump_f0 = _make_xy_face_z(
@@ -2165,7 +2202,7 @@ HALF_DATUMS = (
     "X_FRONT_MAIN_START", "X_REAR_MAIN_START",
 )
 HALF_SPEC = (
-    "camshaft_case_bore", "camshaft_z", "center_rear_main_case_bore", "crankcase_cyl_spigot_bore",
+    "camshaft_case_bore", "camshaft_z", "center_rear_main_case_bore", "crank_radius", "crankcase_cyl_spigot_bore",
     "crankcase_deck_half_width", "crankcase_rear_peak_z", "crankpin_width", "cyl_stud_large_dia",
     "front_main_case_bore", "front_oil_seal_bore", "tappet_bore_id", "tappet_cast_draft", "tappet_cast_lip_od",
     "tappet_foot_dia", "tappet_foot_pocket_end", "tappet_foot_pocket_radial_allowance",

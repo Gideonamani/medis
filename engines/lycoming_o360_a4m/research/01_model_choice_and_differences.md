@@ -138,7 +138,9 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
    | Lowest point of the rod | Z -97.6 mm | Z -106.3 mm | Z -104.3 mm |
    | Floor of the relief in our case | Z -100.5 mm | **5.8 mm short** | **3.8 mm short** |
 
-   The parts now clear each other, but not for a good reason: photographs show the real camshaft about 16 mm in radius there, and it is the same `LW-18840` in both engines. So the camshaft height (114.3 mm, measured from O-320 photographs) or another size is still wrong for this engine. A photograph into an open O-360 case would settle it. The case needs deeper reliefs in any event.
+   The parts now clear each other, but not for a good reason: photographs show the real camshaft about 16 mm in radius there, and it is the same `LW-18840` in both engines. So the camshaft height (114.3 mm, measured from O-320 photographs) or another size is still wrong for this engine. A photograph into an open O-360 case would settle it.
+
+   **The case now makes room (step 3).** The longer throw does not only lower the rods: the crankshaft's cheeks swing 91.4 mm from the axis instead of 85.0, past the 88 mm side walls of our O-320 case. For an engine with a longer throw the family case now gets a round relief for the cheeks, side walls at 90.5 mm (3 mm short of the blind deck studs), an arc under the forward belly 107.3 mm from the axis, and a pocket beside each crankpin 93.2 mm out. Checked with the crankshaft and all four rods at sixteen crank angles, against both halves and against the case's 69 bolts, studs, bearings and seals: no overlap. The belly wall is 4.1 mm at its thinnest in the two sections measured. These reliefs are `reconstructed`: they are what our case needs, not what a photograph of an O-360 case shows. The O-320 cases do not change.
 2. **Barrel or head.** One dimensioned photograph or drawing of an O-360 cylinder from base flange to head would say where the 14.4 mm goes. Until then, put it in the barrel and mark it `reconstructed`.
 3. **Sump depth.** The engine is 1.59 in taller overall. How much is sump and how much is carburetor is unknown. A side photograph would settle it.
 4. **Mount angle.** SSP-110-3 says only "dynafocal". Retail listings give Lord J-9613-40 mounts for the Archer, the class our [D2J dossier](../../lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md) records for Type 1 (30°). Treat 30° as `reconstructed` until E-286 or a Lord sheet confirms it.
@@ -157,7 +159,7 @@ Order of work proposed, one pull request each:
 
 1. Crankshaft and rod take their sizes from the engine. All six engines unchanged. Done, #526.
 2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged. Done, #528.
-3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case.
+3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case. Done. The registry holds it as a `draft`, so nothing bakes or publishes it before step 5.
 4. Its new parts: crankshaft, sump, carburetor, starter ring support, intake pipes, 4370 magneto.
 5. Assembly, exploded view, motion and preview.
 

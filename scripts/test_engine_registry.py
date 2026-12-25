@@ -14,11 +14,11 @@ from core import engine_registry as R
 class EngineRegistry(unittest.TestCase):
     def test_every_engine_folder_with_a_spec_has_an_entry(self) -> None:
         folders = {p.parent.name for p in (R.ROOT / "engines").glob("*/spec.py")}
-        self.assertEqual(folders, set(R.ENGINES), "give the engine an engine.json")
+        self.assertEqual(folders, set(R.ENGINES) | set(R.DRAFTS), "give the engine an engine.json")
 
     def test_no_two_engines_share_a_name_or_a_place(self) -> None:
         for key in ("order", "model", "model_id", "short"):
-            values = [e.record[key] for e in R.ENGINES.values()]
+            values = [e.record[key] for e in (*R.ENGINES.values(), *R.DRAFTS.values())]
             self.assertEqual(len(values), len(set(values)), key)
 
     def test_everything_an_entry_names_exists(self) -> None:
@@ -45,6 +45,12 @@ class EngineRegistry(unittest.TestCase):
                 self.assertIn(e.record["part_names"], NAMING)
                 for size, gap in e.record["size_gaps"].items():
                     self.assertIn(gap["why"], published_sizes.REASONS, size)
+
+    def test_a_draft_says_what_it_lacks_and_is_kept_out_of_every_list(self) -> None:
+        self.assertFalse(set(R.ENGINES) & set(R.DRAFTS))
+        for e in R.DRAFTS.values():
+            self.assertGreater(len(e.record["draft"].split()), 5, e.engine_id)
+            self.assertIsNone(R.by_model_id(e.model_id))
 
     def test_an_incomplete_entry_names_what_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(R, "ROOT", Path(tmp)):

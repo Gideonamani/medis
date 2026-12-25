@@ -1,0 +1,66 @@
+"""The O-360-A4M in work: its own sizes, and its longer throw and rod inside the family's case (#101)."""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+import unittest
+
+from core.evidence import EvidenceStatus
+from engines.lycoming_o360_a4m import interfaces as I
+from engines.lycoming_o360_a4m.spec import S, SPEC
+from families.lycoming_parallel_valve.wide_deck import interfaces as W
+from families.lycoming_parallel_valve.wide_deck.spec import S as WIDE, WIDE_DECK
+
+HAS_CAD = importlib.util.find_spec("build123d") is not None
+
+
+class O360A4MTest(unittest.TestCase):
+    def test_no_o320_size_is_taken_by_forgetting_it(self) -> None:
+        own = {name for name, claim in SPEC.items() if WIDE_DECK.get(name) is not claim}
+        self.assertLessEqual({"stroke", "crank_radius", "conrod_length", "crankpin_dia", "cylinder_head_lift", "rated_hp",
+                              "overall_length", "overall_width", "overall_height", "engine_dry_weight_lb"}, own)
+        self.assertNotIn("S", W.__all__)  # `import *` must not bring the family's sizes over the engine's
+
+    def test_the_stroke_the_throw_and_the_wider_engine_agree(self) -> None:
+        self.assertAlmostEqual(2 * S.crank_radius, S.stroke)
+        self.assertTrue(all(st.crank_radius == S.crank_radius for st in I.CYLINDERS.values()))
+        # The piston moves out by half the extra stroke and the extra rod; at one compression ratio the space above it
+        # grows with the stroke. The published widths have to agree.
+        out = (S.stroke - WIDE.stroke) * (0.5 + 1.0 / (S.compression_ratio - 1.0)) + S.conrod_length - WIDE.conrod_length
+        self.assertAlmostEqual(out, S.cylinder_head_lift, delta=0.1)
+        self.assertAlmostEqual((S.overall_width - 32.24 * 25.4) / 2, S.cylinder_head_lift, delta=0.1)
+        self.assertEqual({st.head_lift for st in I.CYLINDERS.values()}, {S.cylinder_head_lift})
+
+    def test_only_the_heads_and_the_propeller_flange_move(self) -> None:
+        differ = {f for f in vars(I.DATUMS) if getattr(I.DATUMS, f) != getattr(W.DATUMS, f)}
+        self.assertEqual(differ, {"cylinders", "prop_flange_bushings", "x_prop_flange_back"})
+
+    def test_the_uncertain_sizes_say_so(self) -> None:
+        self.assertEqual(SPEC["crankpin_dia"].status, EvidenceStatus.RECONSTRUCTED)
+        self.assertEqual(SPEC["cylinder_head_lift"].status, EvidenceStatus.DERIVED)
+
+    @unittest.skipUnless(HAS_CAD, "build123d required (runs in the cad CI job)")
+    def test_the_rod_clears_the_camshaft_and_the_case_floor(self) -> None:
+        import numpy as np
+
+        from families.lycoming_parallel_valve import crankcase as case
+        from families.lycoming_parallel_valve.cranktrain.piston_rod import conrod_parts, rod_part_number, rod_values
+        from families.lycoming_parallel_valve.valvetrain.camshaft import CORE_R
+
+        points = np.array([(p.Y, p.Z) for part in conrod_parts(rod_values(S), rod_part_number(I))
+                           for p in part.tessellate(0.1, 0.2)[0] if p.Y < 100.0])
+        cam, floor = [], []
+        for degrees in range(0, 360, 2):  # one rod is enough: the four are alike, and so is the mirrored bank
+            pin = S.crank_radius * np.array([math.cos(math.radians(degrees)), math.sin(math.radians(degrees))])
+            along = np.array([math.sqrt(S.conrod_length**2 - pin[1] ** 2), -pin[1]]) / S.conrod_length
+            at = pin + points[:, :1] * along + points[:, 1:] * np.array([-along[1], along[0]])
+            cam.append(np.hypot(at[:, 0], at[:, 1] - S.camshaft_z).min())
+            floor.append(at[:, 1].min())
+        self.assertGreater(min(cam), CORE_R + 0.4)
+        deeper = S.crank_radius - case._O320_CRANK_RADIUS
+        self.assertGreater(min(floor), case._ROD_SWEEP_FLOOR_Z - deeper + 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

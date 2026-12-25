@@ -216,3 +216,6 @@ OIL_FILLER_BOSS_XYZ = tuple(FILLER[f"seat_{axis}"].value for axis in "xyz")
 _elevation = radians(FILLER["elevation"].value)
 _yaw = radians(FILLER["aft_yaw"].value)
 OIL_FILLER_AXIS = (-cos(_elevation) * sin(_yaw), -cos(_elevation) * cos(_yaw), sin(_elevation))
+
+# What an engine takes with `import *`: the stations, and not `S`, whose sizes are not every engine's.
+__all__ = ["tappet_guide", "dynafocal_ear", *sorted(n for n in globals() if n.isupper() and n[0] != "_" and n != "S")]

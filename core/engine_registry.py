@@ -15,6 +15,8 @@ What an entry says (schema `medis.engine/v1`):
   (`scripts/engine_motion.GEAR`). Both are stated, never assumed from the family.
 - `audit`: the script and CI shard of its full-assembly check.
 - `size_gaps`: published sizes the model is known to miss, in mm (`scripts/published_sizes.py`).
+- `draft`: what an engine still being modelled lacks. It is held in `DRAFTS`, not `ENGINES`, so nothing bakes, checks or
+  publishes it yet, and it may leave out `audit` and `contract`. Finishing the engine means deleting this field.
 - `contract`: the words of its web contract. `card`: its first Preview Lab library card.
 
 Standard library only: the fast checks import it.
@@ -77,16 +79,16 @@ class Engine:
 
 def _read(path: Path) -> Engine:
     record = json.loads(path.read_text(encoding="utf-8"))
-    missing = [key for key in REQUIRED if key not in record]
+    needed = [k for k in REQUIRED if k not in ("audit", "contract")] if record.get("draft") else REQUIRED
+    missing = [key for key in needed if key not in record]
     if record.get("schema") != SCHEMA or missing:
         raise ValueError(f"{path.relative_to(ROOT)} is not a complete {SCHEMA} entry; missing: {missing}")
     return Engine(path.parent.name, record)
 
 
-ENGINES: dict[str, Engine] = {
-    e.engine_id: e for e in sorted(map(_read, (ROOT / "engines").glob("*/engine.json")),
-                                   key=lambda e: (e.record["order"], e.engine_id))
-}
+_ALL = sorted(map(_read, (ROOT / "engines").glob("*/engine.json")), key=lambda e: (e.record["order"], e.engine_id))
+ENGINES: dict[str, Engine] = {e.engine_id: e for e in _ALL if not e.record.get("draft")}
+DRAFTS: dict[str, Engine] = {e.engine_id: e for e in _ALL if e.record.get("draft")}
 
 
 def engine(engine_id: str) -> Engine:
