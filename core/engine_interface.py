@@ -67,6 +67,7 @@ class CylinderStation:
     fire_offset_deg: float  # Firing order phase offset (deg)
     deck_half_width: float  # Crankcase cylinder-deck half-width |Y| (mm)
     crank_radius: float     # Half-stroke (mm)
+    head_lift: float = 0.0  # How much further from the deck the head stands than the family's cylinder is drawn (mm)
 
     @property
     def deck_y(self) -> float:
@@ -81,7 +82,7 @@ class CylinderStation:
 
 def flat_engine_cylinders(
     stations_x: Mapping[int, float], firing_order: Sequence[int], *, crank_sign: int, deck_half_width: float,
-    crank_radius: float,
+    crank_radius: float, head_lift: float = 0.0,
 ) -> dict[int, CylinderStation]:
     """The cylinders of a flat four-stroke engine from where they stand along the crankshaft and the order they fire in.
 
@@ -96,7 +97,7 @@ def flat_engine_cylinders(
         bank = -1 if n % 2 else 1
         fires = 720.0 * firing_order.index(n) / len(firing_order)
         throw = (crank_sign * fires + (180.0 if bank > 0 else 0.0)) % 360.0
-        out[n] = CylinderStation(n, stations_x[n], bank, throw, fires, deck_half_width, crank_radius)
+        out[n] = CylinderStation(n, stations_x[n], bank, throw, fires, deck_half_width, crank_radius, head_lift)
     return out
 
 

@@ -136,10 +136,10 @@ def _point(pose, value):
 
 
 def connector(station, local):
-    """A cylinder-frame (point, axis) at the engine station `station`: the point and its unit axis in engine space."""
+    """A head-frame (point, axis) at the engine station `station`: the point and its unit axis in engine space."""
     from families.lycoming_parallel_valve import cylinder_assembly
 
-    pose = cylinder_assembly.cylinder_mount_pose(station)
+    pose = cylinder_assembly.head_mount_pose(station)
     origin, axis = local
     point = _point(pose, origin)
     return point, (_point(pose, origin + axis) - point).normalized()
@@ -165,7 +165,7 @@ def spark_plugs(cylinders, terminal_reach: float):
                 (shell.fuse(wrench, shield), "shell", Palette.MACHINED_STEEL),
                 (contact, "terminal", Palette.BRASS_FITTING),
             ):
-                solid = solid.moved(cylinder_assembly.cylinder_mount_pose(station))
+                solid = solid.moved(cylinder_assembly.head_mount_pose(station))
                 parts.append(with_role(part(solid, f"{tag}_{suffix}", color), "cylinder", str(number)))
     return parts
 

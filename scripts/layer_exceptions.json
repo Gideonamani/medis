@@ -28,7 +28,6 @@
     "engines.lycoming_o320_d2j.spec": "Takes the unchanged claims from its sibling's spec; they belong in the family."
   },
   "engines/lycoming_o320_d2j/assemblies/standalone_engine.py": {
-    "engines.lycoming_io320_b1a.interfaces": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
     "engines.lycoming_io320_b1a.spec": "Uses a part or value first modelled for the IO-320-B1A; it should be family code or an accessory.",
     "engines.lycoming_o320_e2d.subassemblies.fuel_pump": "The group list builds the E2D's fuel pump for any engine that fits it; the pump should be family code."
   },

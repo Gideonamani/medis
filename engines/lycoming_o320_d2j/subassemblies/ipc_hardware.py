@@ -294,7 +294,7 @@ def _drains_and_baffles(k: Kit) -> None:
             k.void((SUMP,), band)
     k.place = ""
 
-    head = k.I.CYLINDERS[1].deck_half_width + CA.S.head_joint_station  # the sheets close the gap where the heads start
+    head = k.I.CYLINDERS[1].deck_half_width + CA.S.head_joint_station + k.I.CYLINDERS[1].head_lift  # the sheets close the gap where the heads start
     for x, side, reach in ((-270.0, -1, head + 17.0), (-328.0, 1, head + 22.0)):
         ys = (side * (head - 50.0), side * reach)
         mid_y = side * (head - 50.0 + reach) / 2.0
@@ -320,7 +320,7 @@ def _cylinder_hardware(k: Kit) -> None:
     flange_u = k.I.CYLINDERS[1].deck_half_width + CA.S.cylinder_flange_thickness
 
     for n, st in k.I.CYLINDERS.items():
-        pose = CA.cylinder_mount_pose(st)
+        pose = CA.head_mount_pose(st)
         k.place = f"cyl{n}"
         stem = f"Cylinder_{n}__"
         head, barrel = stem + "cast_head_LW-12416", stem + "nitrided_barrel"
