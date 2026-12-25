@@ -505,14 +505,14 @@ C172P_PLUMBING = {
 # 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222
 # terminal post, entered axially (+X). The waypoints between are `derived` by `scripts/study_c172p_drain_ka12.py`
 # (MEDIS passage router) clear of riser 2, the No. 2 induction pipe, drain tube 2 and the lower harness leads.
-KA12_AFT = ((-430.0, 325.0, -180.0), (1.0, 0.0, 0.0))  # xyz-ok: P696-12 Fig. 96A / study_c172p_drain_ka12
+KA12_AFT = ((-435.0, 327.0, -178.0), (1.0, 0.0, 0.0))  # xyz-ok: P696-12 Fig. 96A / study_c172p_drain_ka12
 KA12_AFT_LEG = 10.0  # straight run kept after KA12_AFT, mm
 KA12_TERMINAL = (-255.0, 97.0, -162.2)  # xyz-ok: MZ-6222 terminal post entry datum
 KA12_TERMINAL_LEG = 18.0  # straight axial run into the terminal, mm
 KA12_FORWARD_RUN: tuple[tuple[float, float, float], ...] = (
-    (-420.0, 325.0, -180.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
-    (-370.0, 272.0, -192.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
-    (-338.0, 240.0, -164.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-411.0, 330.0, -187.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-370.0, 283.0, -193.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
+    (-332.0, 240.0, -165.0),  # xyz-ok: study_c172p_drain_ka12 waypoint
     (-273.0, 97.0, -162.2),  # xyz-ok: study_c172p_drain_ka12 waypoint
 )
 
@@ -559,18 +559,18 @@ def c172p_heavy_cable_waypoints_mm(x_fw: float | None = None) -> dict[str, list[
             (-715.0, 320.0, 105.0),  # xyz-ok: KA12 over truss upper port tube
             (-660.0, 372.0, 55.0),  # xyz-ok: KA12 forward of battery bay
             (-575.0, 378.0, -50.0),  # xyz-ok: KA12 outboard of fresh-air SCAT
-            (-495.0, 352.0, -160.0),  # xyz-ok: KA12 cowl floor drop
+            (-494.0, 352.0, -162.0),  # xyz-ok: KA12 cowl floor drop
             KA12_AFT[0],
             *KA12_FORWARD_RUN,
             KA12_TERMINAL,
         ],
         "b_lead": [
             (-134.0, -162.0, -149.0),  # xyz-ok: ALX-8403 output stud exit
-            (-155.0, -250.0, -182.0),  # xyz-ok: C611503 sweep outboard
-            (-225.0, -318.0, -192.0),  # xyz-ok: C611503 clear of Cyl #1/#3 risers
-            (-420.0, -318.0, -192.0),  # xyz-ok: C611503 above transverse muffler
-            (-555.0, -312.0, -176.0),  # xyz-ok: C611503 aft run
-            (-645.0, -275.0, -80.0),  # xyz-ok: C611503 firewall climb
+            (-158.0, -261.0, -186.0),  # xyz-ok: C611503 sweep outboard
+            (-222.0, -318.0, -183.0),  # xyz-ok: C611503 clear of Cyl #1/#3 risers
+            (-426.0, -315.0, -190.0),  # xyz-ok: C611503 above transverse muffler
+            (-555.0, -314.0, -177.0),  # xyz-ok: C611503 aft run
+            (-650.0, -287.0, -81.0),  # xyz-ok: C611503 firewall climb
             (-740.0, -262.0, 70.0),  # xyz-ok: C611503 approach RH grommet
             (x_fw + 10.5, -260.0, 160.0),  # xyz-ok: RH firewall grommet entry
         ],

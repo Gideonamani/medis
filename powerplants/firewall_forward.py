@@ -152,7 +152,7 @@ HARNESS_ELBOW_LEAD_IN = 24.0
 HARNESS_ELBOW_OD = 7.0
 HARNESS_LOWER_RISE = 20.0
 HARNESS_LOWER_RUN_OUT_X = 40.0
-HARNESS_LOWER_RUN_OUT = 76.0  # outboard of the plug
+HARNESS_LOWER_RUN_OUT = 75.0  # outboard of the plug
 # Two leads side by side in the loop clamp, 0.3 mm inside its cushion bore.
 HARNESS_LEAD_HALF_PITCH = S.nacelle_harness_clamp_id / 2 - HARNESS_LEAD_OD / 2 - 0.3
 

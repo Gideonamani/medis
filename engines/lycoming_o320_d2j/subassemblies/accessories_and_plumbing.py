@@ -408,6 +408,11 @@ def build_o320_oil_filter_and_breather() -> list[bd.Solid]:
     return [*_filter(FILTER_APPLICATIONS["lycoming_o320_d2j"]), *placement.breather(I.X_ACCESSORY_BACK)]
 
 
+# Curve handles of an intake pipe that needs its own shape, mm: how far it runs out of the sump, and how far below the
+# port it turns up. Cylinder 2's passes between its lower spark plug and its exhaust riser, 8 mm from both.
+INDUCTION_PIPE_HANDLES = {2: (82.0, 140.0)}
+
+
 def induction_pipe_path(n: int) -> bd.Edge:
     """Centreline of 74084 intake pipe `n`, sump coupling to cylinder head port, world mm: the pipe's sweep path and
     the fuel-flow cue's."""
@@ -415,12 +420,13 @@ def induction_pipe_path(n: int) -> bd.Edge:
     side = station.bank_sign
     outlet = oil_sump_lw10828.induction_outlet((n - 1) // 2, side)
     target, outward = placement.connector(station, cylinder_assembly.intake_connector())
+    run_out, rise = INDUCTION_PIPE_HANDLES.get(n, (74.0, 72.0))
     start = outlet + bd.Vector(0.0, side * 10.0, 0.0)
     end = target + outward * 0.5
     return bd.Edge.make_bezier(
         start,
-        start + bd.Vector(0.0, side * 74.0, 0.0),
-        end + outward * 72.0,
+        start + bd.Vector(0.0, side * run_out, 0.0),
+        end + outward * rise,
         end,
     )
 
@@ -688,12 +694,17 @@ def harness_clips() -> list[bd.Solid]:
     for tag, (cyl, _) in HR.ROCKER_CLIPS.items():
         hole, out, up, along, centre = HR.rocker_clip(tag)
         c, t, cushion_id, cushion, strap = _clip_loop(wires[(cyl, True)], centre, tag)
-        # The tab: both strap ends, flat on the cover flange, from past the screw hole up off the flange edge to the loop.
-        tab_len = HR.CLIP_REACH + HR.CLIP_TAB_PAST + HR.CLIP_HOLE_D / 2 + 1.0  # 1 mm past the hole: clear of the raised panel
-        tab_mid = hole + up * (HR.CLIP_REACH + HR.CLIP_TAB_PAST - tab_len / 2) + out * (HR.CLIP_TAB_T / 2)
-        plane = bd.Plane(origin=tab_mid, x_dir=along, z_dir=out)
-        tab = plane * bd.Box(HR.CLIP_TAB_W, tab_len, HR.CLIP_TAB_T)
+        # Both strap ends lie flat on the cover flange, from past the screw hole up off the flange's edge, then turn
+        # inboard as one arm that carries the loop.
+        top = HR.clip_arm_height() + HR.CLIP_TAB_T / 2
+        past = HR.CLIP_HOLE_D / 2 + 1.0  # 1 mm past the hole: clear of the raised panel
+        tab = bd.Plane(origin=hole + up * ((top - past) / 2) + out * (HR.CLIP_TAB_T / 2), x_dir=along, z_dir=out) * bd.Box(
+            HR.CLIP_TAB_W, top + past, HR.CLIP_TAB_T)
         tab = tab - bd.Solid.make_cylinder(HR.CLIP_HOLE_D / 2, 10, bd.Plane(origin=hole - out * 2, z_dir=out))
+        arm_len = HR.CLIP_SET_BACK + HR.CLIP_TAB_T
+        arm = bd.Plane(origin=hole + up * HR.clip_arm_height() + out * (HR.CLIP_TAB_T - arm_len / 2), x_dir=along,
+                       z_dir=up) * bd.Box(CLAMP_STRAP_LEN, arm_len, HR.CLIP_TAB_T)
+        tab = tab.fuse(arm)
         strap = strap.fuse(tab)
         parts.append(cushion)
         parts.append(styled(strap, f"Support_{tag}_Harness_loop_clamp_strap", CLAMP_METAL))

@@ -117,7 +117,7 @@ def _side_baffle_and_seal(
     half_x, top_z = B["rocker_opening_half_x"].value, B["rocker_opening_top_z"].value
     for station in I_B1A.CYLINDERS.values():
         if station.bank_sign * y_pos > 0:
-            plane = bd.Plane((station.x, y_pos - 6.0, (top_z + z_bot - 40.0) / 2.0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
+            plane = bd.Plane((station.x, y_pos - 6.0, (top_z + z_bot - 40.0) / 2.0), x_dir=(1, 0, 0), z_dir=(0, 1, 0))  # xyz-ok: unit axes
             metal -= bd.extrude(plane * bd.RectangleRounded(2.0 * half_x, top_z - z_bot + 40.0, 26.0), amount=12.0)
     (metal,) = metal.solids()
 
