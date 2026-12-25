@@ -24,13 +24,6 @@
       "reason": "as above"
     },
     {
-      "a": "Exhaust__23850-11",
-      "b": "Plumbing__Induction_runner_cyl_2",
-      "max_mm3": 450,
-      "residual": true,
-      "reason": "stack Cyl2 against the cylinder 2 induction runner at the riser curve under the port"
-    },
-    {
       "a": "FWPlumbing__PA30_Accessory_Blast_Tube_LH",
       "b": "Plumbing__Ignition_lead_cyl_4_upper",
       "max_mm3": 200,
@@ -115,6 +108,12 @@
       "b": "Plumbing__",
       "max_mm3": 200,
       "reason": "lead in its elbow, clamp on its stay, drainback tube in its clamp"
+    },
+    {
+      "a": "Plumbing__Fuel_nozzle",
+      "b": "Cylinder_",
+      "max_mm3": 320,
+      "reason": "the nozzle's threaded shank sits 8 mm deep in its boss on the head, which is not drilled for it"
     },
     {
       "a": "Plumbing__",
@@ -346,66 +345,10 @@
     },
     {
       "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
-      "b": "Sump__69602_rear_starboard",
-      "max_mm3": 1150,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
-      "b": "Sump__69602_rear_starboard",
-      "max_mm3": 750,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-11_Exhaust_Stack_Cyl2_LH_Fwd",
-      "b": "Sump__69602_rear_port",
-      "max_mm3": 620,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
       "b": "Ducting__23883-02",
       "max_mm3": 830,
       "residual": true,
       "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this; the SCAT crosses the stack line with 23 mm between stack and lower cowl"
-    },
-    {
-      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
-      "b": "Ducting__23883-02",
-      "max_mm3": 200,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-11_Exhaust_Stack_Cyl2_LH_Fwd",
-      "b": "Plumbing__Induction_runner_cyl_4",
-      "max_mm3": 630,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
-      "b": "Plumbing__Induction_runner_cyl_3",
-      "max_mm3": 630,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-10_Exhaust_Stack_Cyl3_RH_Aft",
-      "b": "Plumbing__Induction_runner_cyl_1",
-      "max_mm3": 620,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
-    },
-    {
-      "a": "Exhaust__23850-08_Exhaust_Stack_Cyl1_RH_Fwd",
-      "b": "Plumbing__Induction_runner_cyl_3",
-      "max_mm3": 430,
-      "residual": true,
-      "reason": "stack/crossover geometry is the non-OEM 4-stack tube set; the PA-30 4-into-2 crossover (753-646 Fig. 35) is rebuilt in the follow-up issue, which clears this"
     }
   ]
 }

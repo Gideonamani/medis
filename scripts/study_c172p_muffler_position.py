@@ -347,7 +347,8 @@ def route_risers(base, lay: dict, h: float, margin: float, rec: dict, min_straig
         grid = build_grid(base + muffler_meshes(lay) + [tube_mesh(p, r_od) for p in routed], *REGION, h=h)
         a, b = riser_ports(n, lay)
         try:
-            r = route(grid, a, b, r_od, margin=margin + 4.0, straight=RISER_LEAD, end_margin=0.0, end_zone=50.0, shortcut_margin=margin + 2.0)
+            # The port is ringed by its own nuts and studs, about 1 mm clear: less than one grid step resolves.
+            r = route(grid, a, b, r_od, margin=margin + 4.0, straight=RISER_LEAD, end_margin=-0.25 * h, end_zone=50.0, shortcut_margin=margin + 2.0)
         except ValueError as e:
             rec["risers"][n] = {"blocked": str(e)}
             print(f"  riser {n}: blocked ({e})", flush=True)
@@ -471,7 +472,7 @@ def best_duct(grid, a: Port, b: Port, od: float, margin: float, lead: float, doc
             print(f"  {label}: no route", flush=True)
         return None
     best = None
-    for merge in (2.2 * bend_r, 3.5 * bend_r, 5.0 * bend_r):
+    for merge in (1.2 * bend_r, 1.7 * bend_r, 2.2 * bend_r, 3.5 * bend_r, 5.0 * bend_r):
         rep = bent_tube(grid, a, b, corners_from_route(r, merge), od, lead, bend_r, iterations=1500)
         if not rep:
             continue

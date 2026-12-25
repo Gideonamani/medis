@@ -113,6 +113,7 @@ REFERENCE: dict[str, Claim] = {
     "head_valve_axis_offset": mm_claim("head_valve_axis_offset", -6, REC, "PC-303 Fig. 20; provisional valve plane"),
     "head_port_gasket_thickness": mm_claim("head_port_gasket_thickness", 1.4, ILL, "Cylinder assembly gasket envelope, research/06"),
     "head_port_radius": mm_claim("head_port_radius", 17, ILL, "Provisional port envelope for cutaway"),
+    "head_plug_well_dia": mm_claim("head_plug_well_dia", 30, ILL, "Room for the plug's 7/8 in hexagon (25.7 mm over its corners) and a socket wrench; the casting's own recess is not measured"),
     "head_plug_thread_dia": mm_claim("head_plug_thread_dia", 18, D, "PC-303 Fig. 19 item 6, M18 x 1.5 insert"),
     "head_intake_stem_dia": in_claim("head_intake_stem_dia", .4026, DRV, "Midpoint of SSP-1776-5 Ref. 616 stem OD"),
     "head_intake_guide_id": in_claim("head_intake_guide_id", .4045, DRV, "Midpoint of SSP-1776-5 Ref. 616 finished guide ID"),
@@ -172,7 +173,7 @@ REFERENCE: dict[str, Claim] = {
     # datums only; endpoints come from the connector functions of the parts.
     # ------------------------------------------------------------------
     "injector_seat_x": mm_claim("injector_seat_x", -47, ILL, "Nozzle boss on the intake-valve side of the head; no drawing located (research/14 §1)"),
-    "injector_seat_height": mm_claim("injector_seat_height", 68, ILL, "Seat 8 mm below the head's upper outer surface so the threaded shank engages; research/14 §1"),
+    "injector_seat_height": mm_claim("injector_seat_height", 80, ILL, "Seat 8 mm below the head's upper outer surface so the threaded shank engages; research/14 §1"),
     "injector_seat_station": mm_claim("injector_seat_station", 211, ILL, "The place it had on the head before the head moved out 46 mm (#494); research/14 §1"),
     "starter_ring_teeth": scalar_claim("starter_ring_teeth", 149, "teeth", D, _SI1121),
 }

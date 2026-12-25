@@ -137,6 +137,14 @@ Still open, with cause:
 - **Fuel hose servo-to-divider (engine module) x struts `LR_diag` 0.99 and `LR_main` 0.13 cm3:** not changed. The hose runs through the strut zone; either the strut start or the hose route (engine geometry shared with the standalone IO-320) has to move.
 - **Result: 7 defects** (from 401 pairs, about 1.7 L): SCAT duct x strut `LR_main` (1.5), fuel hose x struts `LR_diag`/`LR_main` (0.99, 0.13) and the three stack x runner pairs (0.36 to 0.41). Everything else is a listed fit within its cap (the blast tube LH graze on an ignition lead and the blast tube RH graze on strut `UR_main` are listed as residuals).
 
+## Refit to the moved heads (#494)
+
+The cylinder heads moved 46 mm further out and the engine is now the published 818.9 mm wide. What hangs on the heads was fitted again:
+
+- **Side baffles:** at |Y| 360 mm, with a rounded opening for each rocker box.
+- **Exhaust stacks:** routed again round the new port positions (`pa30_exhaust_routes.py`), and each front stack now joins the rear stack of its side. The stack contacts with the runners, the sump and the SCAT duct of stack 1 are gone, so nine `RESIDUAL` entries were removed. Stack 3 still crosses the SCAT duct (0.73 cm3). The paths stay `illustrative`: no source held draws them. The `exhaust_stack_shift_*` and `exhaust_riser_drop` claims named above are no longer in `spec.py`.
+- **Drain tubes, lower ignition leads, intake runners and injector nozzles** follow the heads, and the drain tubes stay inside the lower cowl.
+
 ## Review renders (`scripts/render_pa30_review.py`, issue #315)
 
 Reopened GLB, `cad glb snapshot`: left and right elevations, belly, rear three-quarter, left and top with the cowling and nacelle off, and isolated close-ups (the viewer's camera coordinates are not model millimetres, so close-ups isolate the parts and use a corner view). Sheets: `sheet_overview.png`, `sheet_closeups.png`. Findings:

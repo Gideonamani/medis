@@ -31,8 +31,8 @@ SUMP_NIPPLES = {
 # cylinder -> free waypoints between the elbow leg and the hose leg, world mm. `derived`: MEDIS passage router in
 # the C172P (17274010) bay, the D2J's only installation (scripts/study_c172p_drain_ka12.py).
 DRAIN_ROUTES: dict[int, tuple[tuple[float, float, float], ...]] = {
-    1: ((-152.0, -308.0, -100.0), (-264.0, -196.0, -196.0)),
-    2: ((-276.0, 320.0, -88.0), (-268.0, 312.0, -96.0), (-256.0, 288.0, -120.0)),
-    3: ((-334.0, -308.0, -102.0),),
-    4: ((-498.0, 288.0, -120.0),),
+    1: ((-268.0, -228.0, -196.0),),
+    2: ((-252.0, 340.0, -92.0), (-268.0, 228.0, -168.0)),
+    3: ((-378.0, -308.0, -130.0),),
+    4: ((-502.0, 316.0, -124.0), (-502.0, 220.0, -136.0)),
 }

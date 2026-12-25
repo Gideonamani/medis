@@ -662,69 +662,6 @@ PA30_EXHAUST_PLUMBING = {
         REC,
         f"{_IPC36}: flexible SCAT/SCEET induction duct connecting 23883-00 airbox to RSA-5AD1 servo",
     ),
-    "exhaust_riser_drop": mm_claim(
-        "exhaust_riser_drop",
-        40.0,
-        ILL,
-        "Straight vertical drop of each 23850 stack under its flange before it sweeps aft (owner review of PR #314: "
-        "35 to 45 mm, like the real risers; no dimension held)",
-    ),
-    "exhaust_stack_shift_y_cyl1": mm_claim(
-        "exhaust_stack_shift_y_cyl1",
-        0.0,
-        ILL,
-        "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_z_cyl1": mm_claim(
-        "exhaust_stack_shift_z_cyl1",
-        0.0,
-        ILL,
-        "Shift of cylinder 1's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_y_cyl2": mm_claim(
-        "exhaust_stack_shift_y_cyl2",
-        0.0,
-        ILL,
-        "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_z_cyl2": mm_claim(
-        "exhaust_stack_shift_z_cyl2",
-        0.0,
-        ILL,
-        "Shift of cylinder 2's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_y_cyl3": mm_claim(
-        "exhaust_stack_shift_y_cyl3",
-        0.0,
-        ILL,
-        "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_z_cyl3": mm_claim(
-        "exhaust_stack_shift_z_cyl3",
-        0.0,
-        ILL,
-        "Shift of cylinder 3's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_y_cyl4": mm_claim(
-        "exhaust_stack_shift_y_cyl4",
-        0.0,
-        ILL,
-        "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
-    "exhaust_stack_shift_z_cyl4": mm_claim(
-        "exhaust_stack_shift_z_cyl4",
-        0.0,
-        ILL,
-        "Shift of cylinder 4's 23850 stack sweep away from the induction runners and sump, found by scanning shifts "
-        "against the exact overlap (issue #315); the stack path is not drawn in any source held",
-    ),
     "filter_hood_depth": mm_claim(
         "filter_hood_depth", 37.0, ILL,
         "Depth of the 23883-03 hood on the upstream face of the BA-105 filter (no dimension held)"),

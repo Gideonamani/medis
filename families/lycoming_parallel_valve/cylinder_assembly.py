@@ -371,6 +371,8 @@ def _head(layout=BASELINE_ROCKER_BOX):
         axis = (bd.Vector(mouth) - bd.Vector(inner)).normalized()
         head = head.fuse(_between(12, bd.Vector(mouth) - axis * 24, mouth))
         head = head - _between(S.head_plug_thread_dia / 2, inner, bd.Vector(mouth) + axis * 8)
+        if side > 0:  # the rocker end of the casting stands above this plug: a well for its hexagon and a socket
+            head = head - _between(S.head_plug_well_dia / 2, mouth, bd.Vector(mouth) + axis * 40)
 
     # The shaft runs through a post at each side and one wide block between the rockers (LW12416 PGA102500 photo).
     support_pocket_radius = S.head_rocker_support_pocket_dia / 2

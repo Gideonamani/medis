@@ -43,6 +43,7 @@ _SEAL_OD = _SEAL_ID + 2.0 * _SEAL_SECTION
 _PROBE_OD = 4.0
 _PLUG_OD = 15.0
 _PLUG_INSET = 3.0
+_COLLAR = 118.0  # collar on the tube, from its upper end: inboard of cylinder 3's head fins (illustrative)
 _CAP_OD = 33.0
 _CAP_HEIGHT = 13.0
 _PROBE_DEPTH = 140.0  # Reaches into the oil sump cavity below the boss.
@@ -69,8 +70,8 @@ def build_oil_filler_and_dipstick() -> list[bd.Solid]:
     tube_body = _turned([
         (spigot, 8.0), (spigot, 12.6), (_GASKET_T, 12.6),
         (_GASKET_T, 14.5), (foot_end, 14.5), (foot_end, 10.5),
-        (upper - 82.0, 10.5), (upper - 82.0, 14.5), (upper - 70.0, 14.5),
-        (upper - 70.0, 10.5), (upper - 14.0, 10.5), (upper - 14.0, 15.5),
+        (upper - _COLLAR, 10.5), (upper - _COLLAR, 14.5), (upper - _COLLAR + 12.0, 14.5),
+        (upper - _COLLAR + 12.0, 10.5), (upper - 14.0, 10.5), (upper - 14.0, 15.5),
         (upper, 15.5), (upper, 8.0),
     ])
     # Integral hex shoulder at the male-threaded base seating against 72059 gasket.
