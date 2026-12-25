@@ -5,8 +5,11 @@ from __future__ import annotations
 import ast
 import enum
 import importlib.util
+import multiprocessing
 import tempfile
+import time
 import unittest
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -98,6 +101,21 @@ class CrankcaseHalf(unittest.TestCase):
         self.assertEqual(read["S"], declared["HALF_SPEC"])
 
 
+def _slow_pin(size: float):
+    import build123d as bd
+
+    time.sleep(4)  # longer than the workers take to start one after another
+    return [bd.Solid.make_box(size, 1, 1)]
+
+
+def _ask(store: str) -> tuple[str, float]:
+    """For a process of its own: ask the store for one part, and say whether it was there."""
+    from scripts.geometry_cache import shared_part
+
+    parts, how = shared_part(Path(store), _slow_pin, (3.0,))
+    return how, parts[0].volume
+
+
 @unittest.skipUnless(HAS_BUILD123D, "needs build123d")
 class Engines(unittest.TestCase):
     def test_which_engines_share_their_case_crankshaft_and_pistons(self):
@@ -149,6 +167,14 @@ class Engines(unittest.TestCase):
         self.assertEqual(self._box(leaf), self._box(by_build123d))
         self.assertEqual(len(assembly.children), 3)
         self.assertIs(solids[1].parent, assembly)
+
+    def test_processes_that_ask_at_once_build_a_part_one_time(self):
+        """With an empty store, four workers of one check wrote the same part over each other (CI on #479)."""
+        with tempfile.TemporaryDirectory() as store:
+            with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn")) as pool:
+                answers = list(pool.map(_ask, [store] * 4))
+        self.assertEqual(sorted(how for how, _ in answers), ["hit", "hit", "hit", "miss"])
+        self.assertEqual(len({volume for _, volume in answers}), 1)
 
     def test_placed_leaves_stand_where_the_assembly_puts_them(self):
         import build123d as bd

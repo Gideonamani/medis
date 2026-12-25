@@ -28,6 +28,7 @@ whose datums differ cannot: the values are in the key. An engine's name is there
 from __future__ import annotations
 
 import ast
+import fcntl
 import hashlib
 import importlib.util
 import inspect
@@ -39,6 +40,7 @@ import shutil
 import sys
 import textwrap
 import time
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -311,6 +313,27 @@ def _restore_face_paint(solid: bd.Shape, paint: dict) -> None:
         solid.__dict__[FACE_MATERIALS] = {int(k): get_finish(v) for k, v in paint["finishes"].items()}
 
 
+_held: set[Path] = set()
+
+
+@contextmanager
+def _alone(entry: Path):
+    """One process at a time for `entry`. Of several that need a part nobody has stored, the first builds it and the
+    others load it. A builder that asks for its own entry again already holds the lock."""
+    lock = entry.with_name(entry.name + ".lock")
+    if lock in _held:
+        yield
+        return
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with lock.open("w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)  # let go when the file closes, or when the process ends
+        _held.add(lock)
+        try:
+            yield
+        finally:
+            _held.discard(lock)
+
+
 def _store(entry: Path, groups: dict[str, list[bd.Shape]], name: str, args: tuple, own: dict[str, str],
            files: set[str]) -> None:
     tmp = entry.with_name(entry.name + ".tmp")
@@ -376,6 +399,13 @@ def cached_parts(name: str, build: Callable[..., dict[str, list[bd.Shape]]], *ar
     With ``as_list`` the builder returns a list, stored as the group ``parts``. With ``as_stored`` a miss returns the
     solids read back from the entry it just wrote, so a run sees the same BREP whether the cache hit or missed: a
     check that meshes the parts then meshes identical geometry on every run (`audit_mesh_cache.py`)."""
+    if not enabled():
+        return _cached_parts(name, build, *args, as_list=as_list)
+    with _alone(cache_dir() / name):
+        return _cached_parts(name, build, *args, as_list=as_list, as_stored=as_stored)
+
+
+def _cached_parts(name: str, build: Callable, *args, as_list: bool = False, as_stored: bool = False) -> dict[str, list[bd.Shape]]:
     entry = cache_dir() / name
     own, files = _inputs(build, args)
     if enabled() and (entry / "manifest.json").exists():
@@ -438,6 +468,11 @@ def shared_part(store: Path, build: Callable, args: tuple, data_files=()) -> tup
     """
     fn = inspect.unwrap(build)
     name = re.sub(r"[^\w.]+", "-", f"{fn.__module__}.{fn.__qualname__}")
+    with _alone(store / name):
+        return _shared_part(store, name, build, args, data_files)
+
+
+def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_files) -> tuple[list[bd.Shape], str]:
     described = tuple(describe(a) for a in args)
     own, files = _inputs(build, args)
     for extra in functions_in(args):
