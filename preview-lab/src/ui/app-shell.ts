@@ -1,3 +1,4 @@
+import { shareLink } from '../share-link.ts';
 import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
 import { openSettingsSheet } from './settings-sheet.ts';
@@ -31,7 +32,7 @@ function sectionLinks(active: AppSection, withIcons: boolean): string {
 
 /** Spreads the word: the page being looked at, through the phone's own share sheet or a copied link. */
 async function sharePage(): Promise<void> {
-  const url = window.location.href;
+  const url = shareLink(window.location.href);
   try {
     if (navigator.share) {
       await navigator.share({ title: document.title, url });

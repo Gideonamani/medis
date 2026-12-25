@@ -1,6 +1,7 @@
 import type { ModelRegistry, PreviewModelEntry } from '../types/registry.ts';
 import { activityOfModel } from '../arcade/teardown-order.ts';
 import { hasIpcForEngine } from '../ipc/ipc-catalog.ts';
+import { shareLink } from '../share-link.ts';
 import { escapeHtml, formatMb } from './html.ts';
 import { icons } from './icons.ts';
 import { pageHeaderActions, wirePageHeaderActions } from './app-shell.ts';
@@ -19,7 +20,7 @@ function record(label: string, value: string): string {
 }
 
 async function share(model: PreviewModelEntry): Promise<void> {
-  const url = window.location.href;
+  const url = shareLink(window.location.href);
   try {
     if (navigator.share) {
       await navigator.share({ title: model.name, url });

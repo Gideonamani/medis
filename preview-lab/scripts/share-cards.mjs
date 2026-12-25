@@ -1,4 +1,6 @@
 /** What a link to the Preview Lab shows in WhatsApp and similar apps: the words, the drawing and the tags (issue #501). */
+import { RETIRED_MODELS } from '../src/retired-models.ts';
+import { shortName } from '../src/ui/model-text.ts';
 
 export const CARD = { width: 1200, height: 630 };
 /** WhatsApp leaves out a picture that is much heavier than this. */
@@ -10,7 +12,58 @@ export const HOME_CARD = {
   heading: 'Pop the cowling',
   text: 'Open, slice, run and rebuild engines in 3D.',
   alt: 'A Cessna 172P engine bay with the cowling off',
+  picture: 'open',
 };
+
+/** The pages with a card of their own, by the name src/share-link.ts gives them. `to` is where the page leads. */
+export function sharePages(models) {
+  const pages = {
+    library: {
+      to: '#/library', title: 'MEDIS model library', heading: 'Model library',
+      text: `${models.length} engines, powerplants and accessories to take apart in 3D.`,
+      alt: 'A Cessna 172P powerplant, exploded', picture: 'exploded',
+    },
+    manuals: {
+      to: '#/manuals', title: 'Parts catalogues in 3D', heading: 'Parts catalogues in 3D',
+      text: 'Turn, zoom and explode each figure. Every callout leads to its part number.',
+      alt: 'Four parts catalogue figures with numbered callouts', picture: 'catalogue', panel: '#f4f1eb',
+    },
+    arcade: {
+      to: '#/arcade', title: 'MEDIS Arcade', heading: 'Arcade',
+      text: 'Find parts, answer quizzes and take components apart.',
+      alt: 'An alternator, a starter and a magneto, each taken apart', picture: 'dissect',
+    },
+  };
+  for (const model of models) {
+    const name = shortName(model);
+    pages[model.id] = {
+      to: `#/model/${encodeURIComponent(model.id)}`, title: `${name} in 3D`, heading: name,
+      text: `${model.metrics.partsCount.toLocaleString('en-US')} parts you can open, slice and run.`,
+      alt: name, model,
+    };
+  }
+  // A link shared before a model's card was replaced keeps working.
+  for (const [old, current] of Object.entries(RETIRED_MODELS)) if (pages[current]) pages[old] ??= pages[current];
+  return pages;
+}
+
+/** The small page behind a share address: the card for the apps, and the way on for people. */
+export function sharePageHtml(card, tags) {
+  // From share/<page>/ to the app. What follows the # says exactly what to open; without it, the page's own place.
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${escapeHtml(card.title)}</title>
+    <meta name="description" content="${escapeHtml(card.text)}" />
+    ${tags}
+    <script>location.replace('../../' + (location.hash.length > 1 ? location.hash : ${JSON.stringify(card.to)}));</script>
+  </head>
+  <body><a href="../../${escapeHtml(card.to)}">Open ${escapeHtml(card.title)}</a></body>
+</html>
+`;
+}
 
 export const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -33,6 +86,9 @@ export function cardTags(card, { url, image }) {
   return tags.map(([kind, name, content]) => `<meta ${kind}="${name}" content="${escapeHtml(content)}" />`).join('\n    ');
 }
 
+/** Keeps designations such as O-320-D2J on one line. */
+const unbroken = (text) => escapeHtml(text).replace(/\S*\d\S*/g, (word) => (word.includes('-') ? `<span class="whole">${word}</span>` : word));
+
 /** The card as a page to photograph. `picture` and the fonts are data addresses, so nothing is left to load. */
 export function cardHtml(card, picture, fonts) {
   const faces = Object.entries(fonts).map(([weight, src]) => `@font-face{font-family:Roboto;font-weight:${weight};src:url(${src})}`);
@@ -42,11 +98,14 @@ body{position:relative;width:${CARD.width}px;height:${CARD.height}px;overflow:hi
 .brand{position:absolute;left:64px;top:52px;font-size:30px;font-weight:500}
 .brand span{margin-left:12px;font-weight:400;opacity:.7}
 .words{position:absolute;left:64px;top:140px;bottom:60px;width:500px;display:flex;flex-direction:column;justify-content:center}
-h1{font-size:${card.heading.length > 16 ? 72 : 92}px;font-weight:500;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:92px;font-weight:500;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.whole{white-space:nowrap}
 p{margin-top:24px;font-size:34px;line-height:1.35;opacity:.82;text-wrap:balance}
 .picture{position:absolute;left:584px;right:28px;top:12px;bottom:12px}
 .picture img{width:100%;height:100%;object-fit:contain}
+.picture.panel{left:600px;right:0;top:0;bottom:0;padding:16px;background:${card.panel}}
+.panel+.words{width:480px}
 </style><div class="brand">MEDIS<span>Preview Lab</span></div>
-<div class="words"><h1>${escapeHtml(card.heading)}</h1><p>${escapeHtml(card.text)}</p></div>
-<div class="picture"><img src="${picture}" alt=""></div>`;
+<div class="picture${card.panel ? ' panel' : ''}"><img src="${picture}" alt=""></div>
+<div class="words"><h1>${unbroken(card.heading)}</h1><p>${escapeHtml(card.text)}</p></div>`;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Draws the share cards into the built site (issue #501). Run after `npm run fetch:assets` and `npm run build`:
+ * Draws the share cards and writes the share pages into the built site (issue #501). Run after `npm run fetch:assets` and `npm run build`:
  *
  *   node scripts/build-share-cards.mjs
  *
@@ -14,23 +14,33 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { CARD, cardHtml, cardTags, HOME_CARD, MAX_CARD_BYTES } from './share-cards.mjs';
+import { modelPicture } from './home-picture-recipes.mjs';
+import { CARD, cardHtml, cardTags, HOME_CARD, MAX_CARD_BYTES, sharePageHtml, sharePages } from './share-cards.mjs';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(LAB, 'dist');
 const SITE = `${(process.env.SITE_URL ?? 'https://gideonamani.github.io/medis').replace(/\/$/, '')}/`;
 const MARK = /<!-- share-card:.*?-->/s;
 
+const { models } = JSON.parse(fs.readFileSync(path.join(LAB, 'registry', 'models.json'), 'utf8'));
 const { pictures } = JSON.parse(fs.readFileSync(path.join(LAB, 'registry', 'home-pictures.json'), 'utf8'));
 const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
-const thumbnail = (file) => dataUrl(path.join(LAB, 'public', 'thumbnails', file), 'image/webp');
+const thumbnail = (file, type = 'image/webp') => dataUrl(path.join(LAB, 'public', 'thumbnails', file), type);
+
+/** The card with its picture. A model that has no cut-out yet (the bake takes it) shows its library picture. */
+function illustrated(card) {
+  const picture = pictures[card.picture ?? modelPicture(card.model.id)];
+  if (picture) return [card, thumbnail(picture.file)];
+  return [{ ...card, panel: '#e9edf2' }, thumbnail(card.model.thumbnailAsset.file, 'image/png')];
+}
 const fonts = Object.fromEntries([400, 500].map((weight) =>
   [weight, dataUrl(path.join(LAB, 'node_modules', '@fontsource', 'roboto', 'files', `roboto-latin-${weight}-normal.woff2`), 'font/woff2')]));
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
 /** Draws a card into dist/share/ and returns its complete address. */
-async function draw(name, card, picture) {
+async function draw(name, plainCard) {
+  const [card, picture] = illustrated(plainCard);
   const page = await browser.newPage({ viewport: CARD });
   try {
     await page.setContent(cardHtml(card, picture, fonts));
@@ -38,7 +48,14 @@ async function draw(name, card, picture) {
       await document.fonts.ready;
       await Promise.all([...document.images].map((image) => image.decode()));
       const words = document.querySelector('.words');
-      return words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight;
+      const heading = document.querySelector('h1');
+      // The biggest heading that fits in three lines.
+      for (let size = 92; size >= 48; size -= 4) {
+        heading.style.fontSize = `${size}px`;
+        const lines = Math.round(heading.offsetHeight / (size * 1.05));
+        if (lines <= 3 && words.scrollWidth <= words.clientWidth && words.scrollHeight <= words.clientHeight) return true;
+      }
+      return false;
     });
     if (!fits) throw new Error(`${name}: the words do not fit on the card`);
     const jpeg = await page.screenshot({ type: 'jpeg', quality: 84 });
@@ -58,8 +75,16 @@ try {
   const index = path.join(DIST, 'index.html');
   const html = fs.readFileSync(index, 'utf8');
   if (!MARK.test(html)) throw new Error('dist/index.html has no share-card mark: run `npm run build` first');
-  const image = await draw('home', HOME_CARD, thumbnail(pictures.open.file));
+  const image = await draw('home', HOME_CARD);
   fs.writeFileSync(index, html.replace(MARK, () => cardTags(HOME_CARD, { url: SITE, image })));
+
+  const drawn = new Map();
+  for (const [name, card] of Object.entries(sharePages(models))) {
+    if (!drawn.has(card)) drawn.set(card, await draw(name, card));
+    const tags = cardTags(card, { url: `${SITE}share/${encodeURIComponent(name)}/`, image: drawn.get(card) });
+    fs.mkdirSync(path.join(DIST, 'share', name));
+    fs.writeFileSync(path.join(DIST, 'share', name, 'index.html'), sharePageHtml(card, tags));
+  }
 } finally {
   await browser.close();
 }

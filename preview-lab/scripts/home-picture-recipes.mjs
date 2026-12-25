@@ -1,5 +1,6 @@
 /**
- * How each picture on Home is taken: which model, from where, showing what. Used by capture-home-pictures.mjs.
+ * How each picture on Home, and of each model for its share card, is taken: which model, from where, showing what.
+ * Used by capture-home-pictures.mjs. A shot without `cam` is the view a model opens with, from a little further back.
  *
  * A picture is one shot, or several laid out on a sheet. A shot opens `model` in the viewer with a link like the ones
  * the app shares (`cam`, `viz`, `anim`, `sec`), or opens a catalogue `figure`. `hide` and `only` pick parts by name.
@@ -60,6 +61,18 @@ export const RECIPES = {
     ],
   },
 };
+
+/** Models whose share card uses a picture Home has anyway. */
+const SAME_AS_HOME = { [NOSE]: 'closed', [ENGINE]: 'quiz' };
+
+/** The picture of a whole model, for its share card (issue #501). */
+export const modelPicture = (id) => SAME_AS_HOME[id] ?? `model-${id}`;
+
+/** Every picture to take: Home's, and one of each published model as the viewer first shows it. */
+export function allRecipes(models) {
+  const whole = models.filter(({ id }) => !SAME_AS_HOME[id]).map(({ id }) => [modelPicture(id), { max: 760, shots: [{ model: id }] }]);
+  return { ...RECIPES, ...Object.fromEntries(whole) };
+}
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 

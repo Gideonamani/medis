@@ -225,7 +225,7 @@ jobs:
     # Also when a bake job failed: what did bake is published.
     if: ${{ !cancelled() && needs.choose.result == 'success' && needs.choose.outputs.jobs != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: write       # upload to the preview-latest release, push the preview-bake/latest branch
       pull-requests: write  # open or update the registry pull request
@@ -348,12 +348,12 @@ jobs:
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
 
-      # Home's pictures are renders of these models (issue #490). Each is retaken when a model it shows, or its recipe,
+      # Home's pictures and the models' share card pictures are renders of these models (issues #490, #501). Each is retaken when a model it shows, or its recipe,
       # has changed. Trouble here never holds back the models: a picture that fails keeps its last good version, and
       # because it still records the old model, the next bake tries it again.
       - name: Retake the Home pictures of changed models
         if: steps.baked.outputs.any == 'true'
-        timeout-minutes: 12
+        timeout-minutes: 20
         continue-on-error: true
         run: |
           cd preview-lab

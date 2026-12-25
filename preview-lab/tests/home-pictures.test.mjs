@@ -1,14 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isCurrent, madeFrom, RECIPES, shotFault } from '../scripts/home-picture-recipes.mjs';
+import { allRecipes, isCurrent, madeFrom, modelPicture, RECIPES, shotFault } from '../scripts/home-picture-recipes.mjs';
 
 const read = (path) => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
 const { models } = read('../registry/models.json');
 const { pictures } = read('../registry/home-pictures.json');
 
 test('every picture on Home has a recipe, and every recipe a picture', () => {
-  assert.deepEqual(Object.keys(RECIPES).sort(), Object.keys(pictures).sort());
+  for (const id of Object.keys(RECIPES)) assert.ok(pictures[id], id);
+  // A picture of a model that has left the library may stay behind; one of Home's may not.
+  for (const id of Object.keys(pictures)) assert.ok(RECIPES[id] || id.startsWith('model-'), id);
+});
+
+test('every published model has a picture to take for its share card', () => {
+  const recipes = allRecipes(models);
+  for (const { id } of models) assert.ok(recipes[modelPicture(id)]?.shots[0].model === id, id);
 });
 
 test('recipes use published models, clips and catalogue figures', () => {

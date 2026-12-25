@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Retakes the pictures on Home (registry/home-pictures.json) whose models or recipe have changed (issue #490).
+ * Retakes the pictures on Home and on the models' share cards (registry/home-pictures.json) whose models or recipe have changed (issue #490).
  *
  *   node scripts/fetch-assets.mjs            # the models, first
  *   node scripts/capture-home-pictures.mjs --out ../build/home-pictures [--release-base URL] [--write] [--only id,id]
@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { readModelJson } from './glb-read.mjs';
-import { isCurrent, madeFrom, RECIPES, shotFault } from './home-picture-recipes.mjs';
+import { allRecipes, isCurrent, madeFrom, shotFault } from './home-picture-recipes.mjs';
 
 const LAB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PICTURES = path.join(LAB, 'registry', 'home-pictures.json');
@@ -56,7 +56,8 @@ function link(shot) {
   if (shot.figure) return `#/ipc/${shot.model}/${shot.figure}`;
   const model = models.find((m) => m.id === shot.model);
   if (shot.clip && !model.animations.some((a) => a.name === shot.clip)) throw new Error(`${model.id} has no clip "${shot.clip}"`);
-  const query = ['v=1', `cam=${shot.cam}`];
+  const query = ['v=1'];
+  if (shot.cam) query.push(`cam=${shot.cam}`);
   if (shot.viz) query.push(`viz=${shot.viz}`);
   if (shot.clip) query.push(`anim=${shot.clip}:${shot.at}:0:0`);
   if (shot.section) query.push(`sec=${shot.section}`);
@@ -77,7 +78,8 @@ async function settled(page, clip) {
   throw new Error('the view did not come to rest');
 }
 
-async function photograph(browser, base, shot, ground) {
+/** One shot on black and on white, or a catalogue figure on its own paper. */
+async function photograph(browser, base, shot) {
   const page = await browser.newPage(shot.figure
     ? { viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1.5 }
     : { viewport: { width: 1100, height: (shot.height ?? 800) + 56 }, deviceScaleFactor: 1.6 });
@@ -89,13 +91,28 @@ async function photograph(browser, base, shot, ground) {
         localStorage.setItem(`medis.${key}`, value);
       }
       if (!colour) return;
-      const paint = () => document.documentElement?.style.setProperty('--surface-base', colour, 'important');
+      const paint = (ground = colour) => document.documentElement?.style.setProperty('--surface-base', ground, 'important');
       paint();
-      new MutationObserver(paint).observe(document, { childList: true });
-    }, ground);
+      const early = new MutationObserver(() => {
+        paint();
+        early.disconnect();
+      });
+      early.observe(document, { childList: true });
+      window.__SHOT_GROUND__ = paint;
+    }, shot.figure ? null : '#000000');
     await page.goto(base + link(shot));
     if (shot.figure) await page.waitForSelector('[data-ipc-callouts-layer] > *', { state: 'attached', timeout: 90_000 });
     else await page.waitForFunction(() => window.__MEDIS_LAB__?.ready, null, { timeout: 90_000 });
+    if (!shot.figure && !shot.cam) {
+      // The view a model opens with can touch the frame: open it again from the same side, a little further back.
+      const cam = await page.evaluate(() => {
+        const { pos, target } = window.__MEDIS_LAB__.getCamera();
+        delete window.__MEDIS_LAB__;
+        return `${pos.map((v, i) => +(target[i] + (v - target[i]) * 1.3).toFixed(4)).join(',')}|${target.map((v) => +v.toFixed(4)).join(',')}`;
+      });
+      await page.evaluate((hash) => location.assign(hash), link({ ...shot, cam }));
+      await page.waitForFunction(() => window.__MEDIS_LAB__?.ready, null, { timeout: 90_000 });
+    }
     // Leave only the drawing: fade everything beside it, all the way up the page.
     const clip = await page.evaluate((isFigure) => {
       const biggest = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0];
@@ -108,9 +125,17 @@ async function photograph(browser, base, shot, ground) {
       const { x, y, width, height } = biggest.getBoundingClientRect();
       return { x, y, width, height };
     }, Boolean(shot.figure));
-    const png = await settled(page, clip);
+    const black = await settled(page, clip);
+    let white = black;
+    if (!shot.figure) {
+      await page.evaluate(() => {
+        window.__SHOT_GROUND__('#ffffff');
+        window.dispatchEvent(new Event('medis:theme')); // THEME_EVENT: the viewer reads its backdrop again
+      });
+      white = await settled(page, clip);
+    }
     if (errors.length) throw new Error(`the page reported: ${errors[0]}`);
-    return png.toString('base64');
+    return { black: black.toString('base64'), white: white.toString('base64') };
   } finally {
     await page.close();
   }
@@ -210,9 +235,7 @@ async function develop({ shots, max, sheet, paper }) {
 async function take(browser, base, id, recipe) {
   const shots = [];
   for (const shot of recipe.shots) {
-    // A catalogue figure keeps its paper, so one take is enough.
-    const black = await photograph(browser, base, shot, recipe.paper ? null : '#000000');
-    shots.push({ black, white: recipe.paper ? black : await photograph(browser, base, shot, '#ffffff'), box: shot.box });
+    shots.push({ ...(await photograph(browser, base, shot)), box: shot.box });
   }
   const page = await browser.newPage();
   try {
@@ -232,7 +255,7 @@ async function take(browser, base, id, recipe) {
 }
 
 const only = option('only')?.split(',');
-const due = Object.entries(RECIPES).filter(([id, recipe]) =>
+const due = Object.entries(allRecipes(models)).filter(([id, recipe]) =>
   (!only || only.includes(id)) && (flag('all') || !isCurrent(registry.pictures[id], madeFrom(recipe, models))));
 const taken = {};
 const failed = {};

@@ -64,9 +64,11 @@ The O-320-D2J engine and the C172P installation are rebaked automatically
    picture before it is published, so look at Home after a bake that changes the C172P or the D2J. To retake pictures
    after changing only a recipe, bake any one model by hand.
 
-The card that WhatsApp and similar apps show for a link to the site is drawn at each deploy by
-`scripts/build-share-cards.mjs` from Home's pictures (issue #501), so it follows them; its words are in
-`scripts/share-cards.mjs`. To see it: `npm run fetch:assets && npm run build && npm run build:share`, then open `dist/share/`.
+The cards that WhatsApp and similar apps show for a link are drawn at each deploy by `scripts/build-share-cards.mjs`
+(issue #501) from Home's pictures and one picture of each model, which the bake retakes in the same step. Their words are in
+`scripts/share-cards.mjs`. Those apps never see what follows the `#` in an address, so each model, Explore, Manuals and the
+Arcade also has a small page, `share/<page>/`, with its own card, that opens the app at what follows the `#`. The Share
+buttons give that address (`src/share-link.ts`); one copied from the browser's address bar shows Home's card. To see them: `npm run fetch:assets && npm run build && npm run build:share`, then open `dist/share/`.
 
 Run it by hand from the Actions tab (**Bake Preview Lab models**: `behind`, `all` or one model). The other models are
 still registered by hand as below. The baked files are not copied to Google Drive yet: archive them there to keep a
