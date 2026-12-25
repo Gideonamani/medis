@@ -53,8 +53,8 @@
     },
     {
       "parts": "Starting__starter_(?!ring_|stud_)",
-      "role": "starter:motor",
-      "reason": "The starter's nose stands in front of the ring gear on this engine, so it has to be named to leave first."
+      "role": "fuel_metering:starter",
+      "reason": "The starter hangs from a pad under the nose with its own nose in front of the ring gear: it drops straight down, like the carburetor, and stays down so that the ring gear can come forward."
     }
   ],
   "lead_mm": [
@@ -64,13 +64,6 @@
         "forward": 60
       },
       "reason": "The link and the strut are held by bolts that screw aft into the case: they back out forward."
-    },
-    {
-      "role": "starter:motor",
-      "move": {
-        "down": 70
-      },
-      "reason": "The starter hangs from the pad under the nose: it drops off its studs before it goes forward past the ring gear."
     },
     {
       "role": "intake_pipes",
@@ -85,13 +78,6 @@
         "up": 420
       },
       "reason": "The filler stands upright on the case and its dipstick reaches into the sump: both lift straight out."
-    }
-  ],
-  "leaves_before": [
-    {
-      "unit": "starter:motor",
-      "before": "starter_ring",
-      "reason": "The starter's nose stands in front of the ring gear and would stop it."
     }
   ],
   "accepted": [

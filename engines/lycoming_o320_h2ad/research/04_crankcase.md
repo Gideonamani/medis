@@ -40,6 +40,24 @@ What they changed:
 
 **Limits.** The photographed castings are LW-15272 (right) and LW-15373 (left). The catalogue's case is LW-18652, a later one, so sizes from the photographs may not all hold for it. Where the two can be compared they agree, but for one bolt: the top front one is 25 to 30 mm higher in the photographs than in Fig. 6, and Fig. 6's place is kept. The photographed joint also has holes at X -411 and -489 on each side that the catalogue's 14 bolts do not use; they are left out. The casting numbers are not modelled, for the same reason. Lifter bores and the parting face still come from the catalogue and the table of limits.
 
+## The cast form
+
+The pads were then right but still met the walls at sharp edges, and the owner turned that down too. Each feature is now joined to its own stretch of wall, given a root radius, trimmed, and only then joined to the case (`families/lycoming_76_series/blend.py`). A radius that OCCT refuses stops the build. The radii are `illustrative`, judged by eye from the photographs:
+
+| Feature | Root radius (mm) |
+|---|---|
+| Rear arch, front housings, oil filler neck, the bumps on the walls | 12 |
+| Lifter bosses | 10 |
+| Cylinder pads, magneto seat | 5 |
+| Nose, side gallery, rear ribs, lower mount pads | 3.5 |
+| Drain nipple seats | 2.5 |
+
+**One slanted boss for each lifter.** The first bosses showed two cylinders, because the level guide round the lifter inside the case ran on through the wall. The owner asked for one. The guide now ends inside, 66 mm out, and the outer part of the bore is a slanted passage inside the boss.
+
+Working at this scale also found faults that valid solids had hidden: a 4 mm slit between the nose and the crank bay, a deep bolt recess that opened into the rear chamber, and an oil suction boss that touched nothing and was dropped without a word. The first is closed, the second backed and the third tied to the rear wall.
+
+CI then found the alternator bracket up to 3,800 mm3 inside the right half. OCCT had returned the half untrimmed below the nose, up to 14 mm outside its outline, as one valid solid. The nose is now cut flat along the outline before it is blended, and `strict.trim` stops the build unless what is kept and what is cut off add up to the whole. The starter's drive housing and the tachometer adapter have small reliefs where a root radius ran under them.
+
 ## Findings
 
 - **The pads are 108 mm out, as on the D2J.** The long through stud, LW-15276, is 1/2 x 10-11/16 in. The D2J's 76220 is the same size and also holds a cylinder at each end. So the pads are as far apart, if the cylinder flanges and nuts are as thick. The value was `unresolved` and is now `reconstructed`.
@@ -53,7 +71,7 @@ What they changed:
 - An outline in dash-dot lines in Fig. 6, below the nose (X -3 to -43, down to Z -151). The catalogue does not say what it is.
 - The third dowel STD-557: only two holes in Fig. 6 fit one.
 - The magneto drive bushing LW-15045 and its dowel, which came with the magneto ([dossier 07](07_magneto_starter_alternator_drains.md)), as did the alternator, strut, link and drain bosses. Pipe plugs, oil galleries, the relief valve, the breather baffle and the tachometer adapter are also left out.
-- Small casting fillets where bosses meet the walls, the webs beside the lifter bosses, and the cast surface.
+- The webs beside the lifter bosses (photos 05 and 13) and the texture of the cast surface. The front housings' pads are still more angular than the photographs show.
 
 ## Check
 
@@ -63,6 +81,6 @@ The first run found the camshaft, tachometer drive and crankshaft cutting the ca
 
 ## Reflection
 
-`core.castings` leaves out a feature that it cannot join and only prints a warning. The first left half built this way was valid, and was only its front third. The case builder now stops with an error instead. Any new casting should do the same.
+`core.castings` leaves out a feature that it cannot join and only prints a warning. The first left half built this way was valid, and was only its front third. The case builder now stops with an error instead. Any new casting should do the same. It also stops now when a loose piece is left over, or when a union is larger than its parts together, which means OCCT turned it inside out.
 
 Photographs taken square-on settled what two catalogue figures had left open, and showed a width that was wrong by a fifth. Ask the owner for photographs before modelling an exterior by eye, and check an isometric figure's two directions against each other before trusting a size across it.

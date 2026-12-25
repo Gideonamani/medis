@@ -19,7 +19,7 @@ from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
 from families.lycoming_76_series.blend import blend
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from families.lycoming_76_series.strict import cut_all, fuse_all, trim
 from families.lycoming_76_series.sump import joint_face
 
 RAIL = 12.0  # half width of the parting flange
@@ -209,6 +209,13 @@ def _lobe(v) -> bd.Shape:
     return bd.extrude(face, amount=SUMP_FLANGE, dir=(0, 0, 1)).mirror(bd.Plane.XZ)
 
 
+def _nose(v) -> bd.Shape:
+    """The rounded nose, its underside cut flat just above the parting flange's edge: OCCT cannot trim it once it is blended."""
+    under = [(x, z + 1.5) for x, z in v.outline if x > -200.0 and z < 0.0]
+    under = [(-200.0, under[0][1]), *under, (60.0, under[-1][1]), (60.0, -300.0), (-200.0, -300.0)]
+    return cut_all(_smooth_loft(NOSE), [_outline(under, -10.0, 200.0)])
+
+
 def _alternator_pad(v, room: float = 0.0) -> bd.Solid:
     xs, y = [x for x, _ in v.alternator_bolts], v.alternator_bolts[0][1]
     return _box((min(xs) - 13.0 - room, max(xs) + 13.0 + room), (y - 14.0 - room, y + 14.0 + room), (v.alternator_z - room, v.alternator_z + 32.0 + room))
@@ -261,7 +268,7 @@ def _outside(v, side: int) -> list[bd.Shape]:
     front = _cast_prism(FRONT_BOX, -157.7, -52.0, 16.0, 12.0, 12.0).solids()[0]
     skirt = _box((-505.0, -313.2), (0.0, 101.4), (v.sump_z, -84.6))
     skirt = bd.fillet([e for e in skirt.edges().filter_by(bd.Axis.Z) if e.center().Y > 1.0], 12.0).solids()[0]
-    nose, side_plate = _smooth_loft(NOSE), _box((-300.0, 100.0), (-50.0, 54.0), (-200.0, 300.0))
+    nose, side_plate = _nose(v), _box((-300.0, 100.0), (-50.0, 54.0), (-200.0, 300.0))
     housing = blend(side_plate, [_housing(face_y, pad)], 12.0, "front housing") & _box((-157.7, -52.0), (20.0, 200.0), (44.0, 174.0))
     seats = [C.cyl_along((x, 78.0, z), (x, y, z), 22.0) for x, y, z in v.drain_seats[side]]
     out = [_outline(v.outline, 0.0, RAIL_THIN),  # the parting flange
@@ -299,6 +306,7 @@ def _outside(v, side: int) -> list[bd.Shape]:
         (px0, px1), (py0, py1) = v.starter_x, v.starter_y
         pad = _box((px0, px1), (py0, py1), (v.starter_z, v.starter_z + 13.0))
         out += [bd.fillet([e for e in pad.edges().filter_by(bd.Axis.Z) if e.center().Y > 60.0], 14.0),
+                _box((-62.0, px1 - 1.0), (py0, 48.0), (v.starter_z + 2.0, -80.0)),  # up to the nose
                 # three tubes run out over it, on two webs
                 *(_cyl_y(x, -74.0, 24.0, 112.0, 19.0) for x in (-76.0, -114.0)), _cyl_y(-145.0, -64.0, 38.0, 97.0, 18.0),
                 *(_box((x - 4.0, x + 4.0), (30.0, 110.0), (v.starter_z + 5.0, -74.0)) for x in (-76.0, -114.0)),
@@ -399,6 +407,7 @@ def _cuts(v, side: int) -> list[bd.Shape]:
         out.append(C.cyl_z(v.sump_z - 1.0, v.sump_z + 34.0, OIL_HOLE, *v.sump_oil_hole))
         (py, pz), idler = v.pump_shaft, v.pump_idler
         out += [_box((-141.5, -42.5), (22.0, 117.0), (-170.0, v.starter_z)),
+                _box((-147.6, -141.0), (45.0, 117.0), (-170.0, -119.0)),  # clear of the starter's drive housing
                 *(C.cyl_z(v.starter_z - 1.0, v.starter_z + 12.0, 8.0, x, y) for x, y in v.starter_studs),
                 *(_cyl_y(x, z, v.pump_pad[0] - 18.0, v.pump_pad[0] + 1.0, 9.525) for x, z in v.pump_pad[2]),
                 C.cyl_x(x_rear - 8.0, x_rear + 0.8, v.pump_bore, *v.pump),
@@ -410,7 +419,8 @@ def _cuts(v, side: int) -> list[bd.Shape]:
                 C.cyl_x(v.strut_boss[0] - 19.0, v.strut_boss[0] + 1.0, 8.0, *v.strut_boss[1:])]
     else:
         my, mz = v.magneto
-        out += [C.cyl_x(x_rear - 8.0, v.rear_chamber[1] + 3.0, v.magneto_opening, my, mz),
+        out += [_box((x_rear - 6.5, x_rear), (-1.0, 28.0), (112.5, 141.5)),  # the tachometer adapter's seat, through the magneto seat's radius
+                C.cyl_x(x_rear - 8.0, v.rear_chamber[1] + 3.0, v.magneto_opening, my, mz),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 8.0, y, z) for y, z in v.magneto_studs),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 6.4, y, z) for y, z in v.filter_holes),
                 C.cyl_x(x_rear - 8.0, x_rear + 9.0, 14.0, 46.0, 66.0), C.cyl_x(x_rear - 8.0, x_rear + 9.0, 14.0, 72.0, 66.0),
@@ -443,7 +453,7 @@ def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]
         allowed += [_cyl_y(x, z, 0.0, RAIL, 14.0) for x, z, *_ in v.split_bolts]
         silhouette = fuse_all(allowed)
         body = fuse_all(_outside(v, side))
-        body = cut_all(body & silhouette, _hollows(v, side))
+        body = cut_all(trim(body, silhouette, label), _hollows(v, side))
         body = fuse_all([body, *[p & silhouette for p in _inside(v, side)],
                            *[_cyl_y(x, z, 0.0, RAIL, 17.2) & silhouette for x, z, *_ in v.split_bolts]])
         half_space = _box((-700.0, 50.0), (0.0, 200.0), (-300.0, 300.0))

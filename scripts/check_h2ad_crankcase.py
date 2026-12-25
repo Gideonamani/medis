@@ -48,17 +48,26 @@ def _overlap(a, b) -> float:
     return 0.0 if common is None else sum(s.volume for s in common.solids())
 
 
+def parting_face(part, side: int) -> float:
+    """How far the half reaches from the parting plane, at most 0.01 mm past it. A bounding box is loose round a spline radius that ends there."""
+    beyond = bd.Solid.make_box(700, 50, 500, bd.Plane((-650, 0.01 if side < 0 else -50.01, -250)))
+    crossing = [f for f in part.faces() if (f.bounding_box().max.Y if side < 0 else -f.bounding_box().min.Y) > 0.005]
+    if any(f.distance_to(beyond) <= 1e-7 for f in crossing):
+        return float("inf")
+    return min(side * p.Y for p in part.vertices())
+
+
 def check_solids(fails: list[str]) -> dict:
     out = {}
     for part, box in case():
         if not part.is_valid or part.volume <= 0 or len(part.solids()) != 1:
             fails.append(f"{part.label}: valid {part.is_valid}, volume {part.volume:.1f}, solids {len(part.solids())}")
         out[part.label] = {"volume_mm3": round(part.volume, 1), "min": [round(v, 2) for v in box.min], "max": [round(v, 2) for v in box.max]}
-    deck = S.crankcase_deck_half_width
+    deck, parts = S.crankcase_deck_half_width, {part.label: part for part, _ in case()}
     for side, label in CC.HALF_LABELS.items():
         box = out[label]
-        inner, outer = sorted((box["min"][1], box["max"][1]), key=abs)
-        for what, got, want, tol in (("parting face", abs(inner), 0.0, 0.01), ("top", box["max"][2], S.crankcase_rear_top_z, 0.15),
+        outer = max((box["min"][1], box["max"][1]), key=abs)
+        for what, got, want, tol in (("parting face", parting_face(parts[label], side), 0.0, 0.01), ("top", box["max"][2], S.crankcase_rear_top_z, 0.15),
                                      ("sump face", box["min"][2], S.sump_flange_z, 0.05), ("nose", box["max"][0], 0.0, 0.01),
                                      ("rear pads", box["min"][0], I.X_CRANKCASE_REAR - 6.0, 0.05)):
             if abs(got - want) > tol:
