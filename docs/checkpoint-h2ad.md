@@ -51,7 +51,7 @@ CI's fast job has no CAD. There, 133 of 634 tests skip, and **86 of those run in
 - `test_rocker_arm`, which the first checkpoint names as the guard against a rocker losing metal
 - `test_h2ad_valvetrain_motion`, `test_harness_audit`, `test_assembly_audit`, `test_static_interference`, `test_explode_paths`
 
-Fix: one CAD shard that runs every test that skips without CAD, and a check that fails if a test runs nowhere.
+*Done in #476: `scripts/ci_checks.py` finds every test module that can skip and runs it in a CAD shard, and a test that would run nowhere fails CI. All of them passed.*
 
 ### 2. Booleans that go wrong in silence
 

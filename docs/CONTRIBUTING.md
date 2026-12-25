@@ -77,6 +77,11 @@ file may not go over its count. Take a new point from a datum or a skeleton fram
 them), or end the line with `# xyz-ok: <source>` when the number is a fixed fact from a manual. When you remove some,
 lower the count with `python scripts/check_coordinates.py --write-allowance`.
 
+**Unit tests that need CAD.** The fast job has no CAD, so such a test may skip there
+(`@unittest.skipUnless(importlib.util.find_spec("build123d"), "needs CAD")`). `scripts/ci_checks.py` finds every test
+module that can skip and runs it again in a CAD shard, where a skip is a failure. There is nothing to register, and a
+skipped test that no other job runs fails the check.
+
 CI runs the same commands. A check marked `known_fail` in `scripts/ci_checks.py` is a build that fails under the pinned
 toolchain for a written reason; it does not block you, but if you fix it, CI will tell you to promote it to `pass`.
 
