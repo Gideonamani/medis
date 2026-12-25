@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -51,6 +52,28 @@ class CIShardTest(unittest.TestCase):
 
     def _by_shard(self) -> dict[str, list[dict]]:
         return {s: [_result(c) for c in CI.CHECKS if c.shard == s] for s in CI.SHARDS}
+
+    def test_a_test_module_that_can_skip_runs_in_one_cad_check(self) -> None:
+        ran = [arg for c in CI.CHECKS if c.kind == "cad" for arg in c.argv if arg.startswith("scripts.test_")]
+        self.assertEqual(sorted(ran), sorted(CI.cad_unit_test_modules()))
+        self.assertIn("scripts.test_rocker_arm", ran)
+
+    def _run_tests(self, body: str, *extra: str) -> int:
+        """Exit code of the runner on a module `scripts.test_made_up` with one test."""
+        package = self._tmpdir() / "scripts"
+        package.mkdir()
+        (package / "test_made_up.py").write_text(f"import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        {body}\n")
+        # `scripts` has no __init__, so a second folder of that name on the path adds its modules to it.
+        env = {**os.environ, "PYTHONPATH": str(package.parent)}
+        return subprocess.run([sys.executable, "scripts/run_unit_tests.py", "scripts.test_made_up", *extra], cwd=ROOT, env=env,
+                              capture_output=True, text=True, check=False).returncode
+
+    def test_a_skipped_test_fails_unless_another_job_runs_it(self) -> None:
+        skip = "self." + "skip" + "Test('no CAD')"  # in pieces, so that this module does not look like one that skips
+        self.assertEqual(self._run_tests("pass"), 0)
+        self.assertEqual(self._run_tests("self.fail()"), 1)
+        self.assertEqual(self._run_tests(skip), 1)
+        self.assertEqual(self._run_tests(skip, "--elsewhere", "scripts.test_made_up"), 0)
 
     def test_every_check_is_in_exactly_one_listed_shard(self) -> None:
         self.assertEqual(len({c.name for c in CI.CHECKS}), len(CI.CHECKS))
