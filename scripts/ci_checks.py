@@ -160,23 +160,24 @@ CHECKS: tuple[Check, ...] = (
     # outlines turned the way the bakes turn them, at every operating keyframe and at angles that divide no pitch.
     Check("gear-train-motion", (PY, "scripts/check_gear_train_motion.py", "--json", "{out}/gear_train_motion.json"),
           "cad", shard="valvetrain-motion"),
+    # The O-320-H2AD is of another family: its part checks load none of the registered engines, so `engines=()`.
     # The O-320-H2AD's crankshaft, rods, pistons, camshaft and gears (issue #450): an engine of another family.
     Check("h2ad-cranktrain", (PY, "scripts/check_h2ad_cranktrain.py", "--json", "{out}/h2ad_cranktrain.json"), "cad",
-          timeout=1800, shard="h2ad"),
+          timeout=1800, shard="h2ad", engines=()),
     # Its crankcase (LW-18652): the halves, bearings, studs and bolts against each other and the turning crank train.
     Check("h2ad-crankcase", (PY, "scripts/check_h2ad_crankcase.py", "--json", "{out}/h2ad_crankcase.json"), "cad",
-          timeout=2400, shard="h2ad-crankcase"),
+          timeout=2400, shard="h2ad-crankcase", engines=()),
     # Its cylinders (LW-15318): valves, stud-mounted rockers and pushrods through their lift, in the case and running.
     Check("h2ad-cylinders", (PY, "scripts/check_h2ad_cylinders.py", "--part", "solids", "--part", "mechanism", "--part", "installed",
-                             "--json", "{out}/h2ad_cylinders.json"), "cad", timeout=1800, shard="h2ad-cylinders"),
+                             "--json", "{out}/h2ad_cylinders.json"), "cad", timeout=1800, shard="h2ad-cylinders", engines=()),
     Check("h2ad-cylinders-running", (PY, "scripts/check_h2ad_cylinders.py", "--part", "running", "--json",
-                                     "{out}/h2ad_cylinders_running.json"), "cad", timeout=1800, shard="h2ad-cylinders-running"),
+                                     "{out}/h2ad_cylinders_running.json"), "cad", timeout=1800, shard="h2ad-cylinders-running", engines=()),
     # Its sump, carburettor, intake pipes, oil pump and filter: fits, the pump's mesh, and the turning parts inside.
     Check("h2ad-oil-and-induction", (PY, "scripts/check_h2ad_oil_and_induction.py", "--json", "{out}/h2ad_oil_and_induction.json"), "cad",
-          timeout=1800, shard="h2ad-oil-and-induction"),
+          timeout=1800, shard="h2ad-oil-and-induction", engines=()),
     # Its magneto, starter, alternator, ignition leads, drain tubes and baffles: fits, both meshes, and the turning parts.
     Check("h2ad-electrical", (PY, "scripts/check_h2ad_electrical.py", "--json", "{out}/h2ad_electrical.json"), "cad",
-          timeout=1800, shard="h2ad-electrical"),
+          timeout=1800, shard="h2ad-electrical", engines=()),
     # The whole engine: every part present, grounded, sorted and movable, as its web bake needs.
     Check("h2ad-full-assembly", (PY, "scripts/check_h2ad_full_assembly.py", "--json-out", "{out}/h2ad_full_assembly.json"), "cad",
           timeout=2400, shard="h2ad-full-assembly"),
@@ -409,7 +410,7 @@ def run_check(check: Check, out: Path) -> dict:
         "exit_code": code,
         "seconds": seconds,
         "reason": check.reason,
-        "detail": "\n".join(lines[-8:]),
+        "detail": "\n".join(lines[-8:] if outcome == "pass" else lines[-40:]),  # an exploded view names every clash
     }
 
 

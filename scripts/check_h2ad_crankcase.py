@@ -29,6 +29,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import build123d as bd  # noqa: E402
 import check_h2ad_cranktrain as train  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 from scripts.geometry_cache import enabled  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
@@ -121,7 +122,7 @@ def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
 
 
 def _posed(deg: float) -> tuple[list[str], dict[str, float]]:
-    with sharing(train._once):
+    with sharing(once):
         return _pose(deg)
 
 
@@ -147,7 +148,7 @@ def main() -> int:
     parser.add_argument("--part", choices=PARTS, action="append", help="only these; default all")
     args = parser.parse_args()
     fails: list[str] = []
-    with sharing(train._once):
+    with sharing(once):
         report: dict = {name: PARTS[name](fails) for name in args.part or PARTS}
     report["failures"] = fails
     if args.json:

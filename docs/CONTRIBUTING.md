@@ -200,6 +200,17 @@ These are GitHub settings, so no file in the repository can turn them on:
 1. **Settings, General, Pull Requests: "Automatically delete head branches".**
 2. **Settings, Branches: protect `main` and require the `verify` check** (the last job of the CI workflow).
 
+## A check that is slow
+
+Find out where the time goes before you give it a bigger timeout: `py-spy dump --pid <pid>` a few times shows the line it sits on. The usual causes:
+
+- **Moving a part that is still in its assembly.** build123d's `moved` copies the parent, and so every part beside it. Take parts out with `core/leaves.py`. It cost the O-320-H2AD crankcase check three minutes and most of its 10 GB.
+- **A distance test before an overlap.** Between two large castings the distance took 63 s and the overlap 1 s. Compare bounding boxes, then measure the overlap. Measure a distance only when the check reports it.
+- **Building a part again.** `with sharing(once)` (`scripts/part_store.py`) builds a `shared` part once and keeps it between runs.
+- **Independent work one after another.** CI has four cores. Use a process pool with `spawn`: a process forked after the CAD kernel has started hangs.
+
+When you make a check faster, compare its `--json` with the old version's.
+
 ## Long-running jobs
 
 Geometry work here is slow: the C172P installation takes about 8 minutes to build and a routing study can take an hour. An agent's foreground command that outlives the tool's time limit is moved to a tracked background task, and that task is killed after 30 minutes. A job killed that way loses everything it held in memory, and a pipe such as `| grep` holds back all its output until the job ends. The #71 muffler study lost a 40-minute run like this.

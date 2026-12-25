@@ -38,10 +38,12 @@ from OCP.gp import gp_Quaternion, gp_Trsf, gp_Vec  # noqa: E402
 import valvetrain_motion as VM  # noqa: E402
 from core.leaves import moved_leaf  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
+from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 
 REST = VM.REST_CRANK_DEG
 FIRING_CRANK_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}  # firing order 1-3-2-4
@@ -239,7 +241,8 @@ JOBS = {"timing": lambda angles, *out: check_timing(*out),
 
 def _job(name: str, step: float) -> tuple[list[str], dict]:
     fails, report = [], {}
-    JOBS[name](crank_angles(step), fails, report)
+    with sharing(once):
+        JOBS[name](crank_angles(step), fails, report)
     return fails, report
 
 

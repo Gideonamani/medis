@@ -32,7 +32,7 @@ from core.gears import involute_face  # noqa: E402
 from core.kinematics import solve_opposed_4cyl  # noqa: E402
 from core.leaves import placed_leaves  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
-from scripts.geometry_cache import cache_dir, enabled, shared_part  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -46,18 +46,6 @@ POSES = (0.0, 45.0, 90.0, 135.0, 200.0, 300.0, 430.0, 590.0)
 AREA_TOL, VOLUME_TOL = 1e-3, 0.5
 MIN_RUNNING_CLEARANCE = 1.0  # mm, camshaft to anything that passes it
 STROKES = {"exhaust": (180.0, 360.0), "intake": (360.0, 540.0)}  # after firing TDC
-
-
-_built: dict = {}
-
-
-def _once(build, *values):
-    """Get each shared part one time: every pose only turns the same crankshaft. The geometry cache keeps the parts between
-    runs, under everything they are made from, so only a part that changed is built again."""
-    key = (build, values)
-    if key not in _built:
-        _built[key] = shared_part(cache_dir() / "shared", build, values)[0] if enabled() else build(*values)
-    return list(_built[key])
 
 
 def _solids(shape) -> list[bd.Shape]:
@@ -206,7 +194,7 @@ def main() -> int:
     args = parser.parse_args()
     fails: list[str] = []
     report: dict = {}
-    with sharing(_once):
+    with sharing(once):
         for name in args.part or PARTS:
             extra = (args.pose,) if name == "clearance" and args.pose else ()
             report[name] = PARTS[name](fails, *extra)
