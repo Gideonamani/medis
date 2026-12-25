@@ -70,8 +70,8 @@
       "name": "lycoming_o320_b2c_standalone.glb",
       "drive_id": "1J-aKcO39dLO8g7vBjBOOova5BqUSZkIx",
       "parent_folder_id": "1gCkACwcdCzybnRfuzQJ5Zw-I8pS9kLAq",
-      "bytes": 53537284,
-      "sha256": "997ec8fb8248a9cb0378d62942bf8adb38267f317609e73b8732143a9699c37a",
+      "bytes": 53533376,
+      "sha256": "91a3f8f736492a2a717792fdb00db5dc7633d73259c53336dc5c583094aabb21",
       "kind": "static_glb",
       "solids": 526
     },
@@ -88,16 +88,16 @@
       "name": "sheet1_lycoming_o320_b2c_standalone.png",
       "drive_id": "1VDD6ml4j1i_V3MBk29aLmfwWPJuwk3Xi",
       "parent_folder_id": "1aLNB6KD1nonvMJBy10N68q9M6PpjHPuu",
-      "bytes": 1597077,
-      "sha256": "f837ca330e3e853875258223037a33934aa493b335c0ce77ffbcb907037d3b16",
+      "bytes": 1616620,
+      "sha256": "f88965d805caedd4e54fd7900219ced6ebcbee2e5e9acfa26f580da7c0b3c41c",
       "kind": "qa_render_sheet_standalone"
     },
     "sheet2_lycoming_o320_b2c_vs_60297_30.png": {
       "name": "sheet2_lycoming_o320_b2c_vs_60297_30.png",
       "drive_id": "1jo-09Fh7zJLKmlT5Ne_rc4SyAcBF3988",
       "parent_folder_id": "1aLNB6KD1nonvMJBy10N68q9M6PpjHPuu",
-      "bytes": 1012152,
-      "sha256": "131ad8ef68169cd5899ad119c3065dafec19ca3ec02568e36ffeb9dc30bff9a7",
+      "bytes": 1018925,
+      "sha256": "56e0faa4550b3e980dd8d8c97b4adc37263542fc58522c9097bc49bbe02f6739",
       "kind": "qa_render_sheet_vs_60297_30"
     }
   },

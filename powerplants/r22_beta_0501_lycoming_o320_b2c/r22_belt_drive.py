@@ -154,7 +154,6 @@ def build_v_belt_drive() -> list[bd.Solid]:
         belt = bd.Solid.extrude(outer_f, (S.belt_pair_width, 0.0, 0.0)).cut(
             bd.Solid.extrude(inner_f, (S.belt_pair_width + 4.0, 0.0, 0.0)).moved(bd.Pos(X=-2.0))
         ).solids()[0]
-        with_motion(belt, "belt", "main_drive")
         parts.append(with_role(_style(belt, f"A190_2_Double_V_belt_{idx}", Palette.RUBBER_HOSE), "propeller_spacer"))
 
     # 5. A051-1 Electric Belt Tension Actuator (vertical jackscrew + upper DC motor + lower/upper arms)

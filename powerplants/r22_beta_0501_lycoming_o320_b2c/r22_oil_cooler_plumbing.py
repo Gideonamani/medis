@@ -54,20 +54,22 @@ def build_oil_cooler_and_lines() -> list[bd.Solid]:
         spacer = C.cyl_along((oc.X + dx, oc.Y + dy, z_bot), (oc.X + dx, oc.Y + dy, z_bot + sp_len), 11.0)
         parts.append(_style(spacer, f"A130_49_Oil_cooler_spacer_{idx}", Palette.MACHINED_ALUMINUM))
 
-    # A723-5 (Oil Out) & A723-6 (Oil Return) braided hoses routed cleanly outboard of intake pipes to rear accessory face
+    # A723-5 (Oil Out) & A723-6 (Oil Return) braided hoses routed cleanly through the unobstructed
+    # lower-starboard corridor (outboard of intake pipes, between lower mount struts) to accessory housing
     x_acc = D.X_ACCESSORY_BACK
-    for name, dz_tank, y_port, z_port in (
-        ("A723_5_Oil_line_out", +16.0, -108.0, -98.0),
-        ("A723_6_Oil_line_return", -16.0, -86.0, -128.0),
+    for name, dz_tank, y_port, z_port, y_chan, z_chan, p3 in (
+        ("A723_5_Oil_line_out", +14.0, -104.0, -158.0, -348.0, -198.0, (x_acc + 38.0, -278.0, -184.0)),
+        ("A723_6_Oil_line_return", -14.0, -82.0, -182.0, -334.0, -214.0, (x_acc + 66.0, -280.0, -198.0)),
     ):
         pts = [
-            bd.Vector(oc.X + cl / 2.0 + 4.0, oc.Y - 12.0, oc.Z + dz_tank),
-            bd.Vector(oc.X + cl / 2.0 + 145.0, -342.0, -165.0 + dz_tank),
-            bd.Vector(x_acc + 34.0, -315.0, z_port - 28.0),
-            bd.Vector(x_acc + 22.0, y_port, z_port),
+            bd.Vector(oc.X + cl / 2.0 + 4.0, oc.Y - 14.0, oc.Z + dz_tank),
+            bd.Vector(oc.X + cl / 2.0 + 75.0, y_chan, z_chan + 28.0),
+            bd.Vector(340.0, y_chan, z_chan),
+            bd.Vector(*p3),
+            bd.Vector(x_acc + 18.0, y_port, z_port),
         ]
-        path = bd.Edge.make_bezier(*pts)
-        hose = bd.Solid.sweep(bd.Face(bd.Wire.make_circle(9.5, bd.Plane(pts[0], z_dir=pts[1] - pts[0]))), path)
+        path = bd.Edge.make_spline(pts)
+        hose = bd.Solid.sweep(bd.Face(bd.Wire.make_circle(9.5, bd.Plane(pts[0], z_dir=path.tangent_at(0)))), path)
         parts.append(_style(hose, name, BRAIDED_HOSE))
 
     return list(with_role(parts, "baffles", "oil_cooler"))

@@ -141,9 +141,11 @@ def build_steel_tube_frames() -> list[bd.Solid]:
             pad = C.cyl_along((p_m.X, p_m.Y, p_m.Z - 8.0), (p_m.X, p_m.Y, p_m.Z + 12.0), 36.0)
             parts.append(_style(pad, f"A020_2_MRGB_pad_{tag}_{lbl}", Palette.MACHINED_STEEL))
 
-    # Crossbars on A020-2 MRGB deck (clear of MRGB housing at +/-108 mm from mast axis)
+    # Forward crossbar on A020-2 MRGB deck + dropped aft V-brace clearing the A006 input pinion snout (Z=427..513)
     parts.append(_tube(bd.Vector(x_m_fwd, +y_m, z_mrgb), bd.Vector(x_m_fwd, -y_m, z_mrgb), d_pri, "A020_2_mrgb_fwd_bar"))
-    parts.append(_tube(bd.Vector(x_m_aft, +y_m, z_mrgb), bd.Vector(x_m_aft, -y_m, z_mrgb), d_pri, "A020_2_mrgb_aft_bar"))
+    p_aft_v = bd.Vector(x_m_aft, 0.0, z_mrgb - 44.0)
+    parts.append(_tube(bd.Vector(x_m_aft, +y_m, z_mrgb), p_aft_v, d_sec, "A020_2_mrgb_aft_vbrace_LH"))
+    parts.append(_tube(bd.Vector(x_m_aft, -y_m, z_mrgb), p_aft_v, d_sec, "A020_2_mrgb_aft_vbrace_RH"))
 
     # Circular aft tailcone bulkhead attach ring at X_TAILCONE_RING, Z_UPPER_SHEAVE
     ring_outer = C.cyl_x(x_ring - 10.0, x_ring + 8.0, S.tailcone_ring_od, 0.0, D.Z_UPPER_SHEAVE)

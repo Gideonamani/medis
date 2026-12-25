@@ -55,6 +55,7 @@ PARALLEL_VALVE = RunningGear(
 # Listed one by one: an engine that joins the family with another stroke or gear must say so, not inherit these.
 RUNNING_GEAR: dict[str, RunningGear] = {
     "lycoming_io320_b1a": PARALLEL_VALVE,
+    "lycoming_o320_b2c": PARALLEL_VALVE,
     "lycoming_o320_d2g": PARALLEL_VALVE,
     "lycoming_o320_d2j": PARALLEL_VALVE,
     "lycoming_o320_e2d": PARALLEL_VALVE,

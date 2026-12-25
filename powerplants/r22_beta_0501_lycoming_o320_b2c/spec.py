@@ -193,8 +193,8 @@ SPEC: dict[str, Claim] = {
         "R22 IPC Fig. 53-13 & MM Fig. 7-1 horizontal firewall deck between cylinders and upper drive bay",
     ),
     "vertical_firewall_x": mm_claim(
-        "vertical_firewall_x", 672.0, REC,
-        "R22 IPC Fig. 71-1 & MM Fig. 17-1 vertical cabin bulkhead firewall clearing forward-facing magnetos & oil filter",
+        "vertical_firewall_x", 710.0, REC,
+        "R22 IPC Fig. 71-1 & MM Fig. 17-1 vertical cabin bulkhead firewall clearing forward-facing magnetos & horizontal CH48110-1 oil filter",
     ),
     "mrgb_housing_od": mm_claim(
         "mrgb_housing_od", 248.0, REC,

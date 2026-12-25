@@ -159,11 +159,11 @@ def group_oil_filter_and_breather() -> list[bd.Shape]:
     oy, oz = I.OIL_SCREEN_MOUNT_YZ
     x_pad = I.X_ACCESSORY_BACK - 8.0
     # D723-1 spin-on oil filter adapter block bolted to the oil pressure screen pad
-    adapter_body = bd.Solid.make_box(28.0, 62.0, 74.0, bd.Plane((x_pad - 28.0, oy - 31.0, oz - 48.0)))
+    adapter_body = bd.Solid.make_box(16.0, 62.0, 74.0, bd.Plane((x_pad - 16.0, oy - 31.0, oz - 48.0)))
     adapter_body = placement.part(adapter_body, "D723-1_Oil_filter_adapter", Palette.MACHINED_ALUMINUM)
     out.append(with_role(adapter_body, "oil_filter"))
-    # Spin-on filter canister projecting aft (-X) horizontally from D723-1 adapter face
-    canister_pose = placement.rear_pose(x_pad - 28.0, (oy, oz - 14.0))
+    # Spin-on filter canister projecting horizontally aft (-X) from D723-1 adapter face (build_filter axis is +X)
+    canister_pose = bd.Location((x_pad - 16.0, oy, oz - 14.0)) * bd.Rot(Z=180)
     filt = oil_filter.build_filter("CH48110-1")
     out.extend(with_role(_flat(placement.placed(filt, canister_pose, "CH48110-1", ("",)), "OilFilter"), "oil_filter"))
 
@@ -244,7 +244,6 @@ def group_starter_and_alternator() -> list[bd.Shape]:
         bd.make_hull()
     belt_solid = bd.extrude(outer.sketch - inner.sketch, amount=belt_w)
     belt_part = placement.part(belt_solid, "Alternator_V_belt", Palette.RUBBER_HOSE)
-    with_motion(belt_part, "belt", "alternator")
     out.append(with_role(belt_part, "starter_ring"))
     return out
 

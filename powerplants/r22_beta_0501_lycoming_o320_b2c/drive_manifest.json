@@ -3,7 +3,7 @@
   "powerplant_id": "r22_beta_0501_lycoming_o320_b2c",
   "airframe": "Robinson R22 Beta",
   "serial": "0501-2570",
-  "status": "draft_static_visual_freeze",
+  "status": "operating_cycle_baked_0_interference",
   "drive_root_folder_id": "1GrCqNphvxalx5ckXIOEJApEjdh9tuZ5_",
   "powerplant_folder_id": "1_6QB0orAkGMA-4iJA596kSt378l43_8F",
   "powerplant_folder_url": "https://drive.google.com/drive/folders/1_6QB0orAkGMA-4iJA596kSt378l43_8F",
@@ -63,26 +63,60 @@
       "drive_id": "11Q6Zpc7M34PNpqzhXXD8K3suSyy0F0Il",
       "parent_folder_id": "1hrJ0eS_eCiWjM3QIFDI0SlGDHG1ULNem",
       "repo_path": "powerplants/r22_beta_0501_lycoming_o320_b2c/research/01_r22_powerplant_architecture_and_sources.md"
+    },
+    "r22_interference_report.json": {
+      "drive_id": "14Esdn27033R3LDIj4Q5H8cjUs8NZvorw",
+      "parent_folder_id": "1hrJ0eS_eCiWjM3QIFDI0SlGDHG1ULNem",
+      "bytes": 1526,
+      "sha256": "5ef20ec180994abf8e49e09f19f67a74e0513426a4c23946785d4a5652494793",
+      "summary": "14/14 clearance-fit pairs = 0 hits across 654 solids"
+    },
+    "r22_operating_motion_inspect.json": {
+      "drive_id": "1ljyQwDQEhzASLV_T7KogQyIN5_E7eUG-",
+      "parent_folder_id": "1hrJ0eS_eCiWjM3QIFDI0SlGDHG1ULNem",
+      "bytes": 23720,
+      "sha256": "10af543fe4121a0acb0fcaea7cd9ba635447f181201740de446ebea4936fedfd",
+      "summary": "operating-cycle clip only: 10.0s, 301 channels, 225 moving translation/rotation parts (0 frozen) + 16 valve springs"
     }
   },
   "artifacts": {
+    "r22_beta_o320_b2c_operating_20261225.glb": {
+      "name": "r22_beta_o320_b2c_operating_20261225.glb",
+      "drive_id": "1A8Y4DcY1smffUxpDGXDH7VWP6odhTAVn",
+      "parent_folder_id": "1rBAAFC7r55r4R8RILjFapOF_4MZqlPP2",
+      "bytes": 36238960,
+      "sha256": "8096ca3c801f9bc98e029bbb978fd4d496703094db6351e6bf77f10af1702d59",
+      "kind": "animated_glb_operating_cycle_only",
+      "clips": ["operating-cycle"],
+      "solids": 654
+    },
+    "r22_beta_o320_b2c_operating_20261225.glb.gz": {
+      "name": "r22_beta_o320_b2c_operating_20261225.glb.gz",
+      "drive_id": "18qwxsFzHXRplxre6qOE8huyKSKxQ_k4V",
+      "parent_folder_id": "1rBAAFC7r55r4R8RILjFapOF_4MZqlPP2",
+      "bytes": 7824129,
+      "sha256": "0c88fc6b58aa61e09abbb47ae34c1c75420bea30915430418aabfed2348387e2",
+      "kind": "animated_glb_gz_operating_cycle_only",
+      "clips": ["operating-cycle"],
+      "solids": 654
+    },
     "r22_beta_o320_b2c_powerplant.glb": {
       "name": "r22_beta_o320_b2c_powerplant.glb",
       "drive_id": "1FQR1cI3sT9N68SIQlzpwR1xMMMEnFbqJ",
       "parent_folder_id": "1rBAAFC7r55r4R8RILjFapOF_4MZqlPP2",
-      "bytes": 55938692,
-      "sha256": "128f43a2f55ece7f4db46fda5ba94f826fc90cbbdba6116669bfb00edb561c50",
+      "bytes": 56035384,
+      "sha256": "f599c52d35ac2f3113f4fa2ff2ea9446bea5aa7e9555e1fbdda81219b34eb69d",
       "kind": "static_glb_complete",
-      "solids": 653
+      "solids": 654
     },
     "r22_beta_o320_b2c_open_bay.glb": {
       "name": "r22_beta_o320_b2c_open_bay.glb",
       "drive_id": "1JP1LBDR5uKfcejROZs8JTrB3-2rBM4x7",
       "parent_folder_id": "1rBAAFC7r55r4R8RILjFapOF_4MZqlPP2",
-      "bytes": 55765760,
-      "sha256": "9c7ab1b0778d89fc77d9e09866fcf7c1ac85709bf4766284e70636e85e1b9aae",
+      "bytes": 55862456,
+      "sha256": "5bbb7870573bdf75fc1bf8de845ffa10b17027d511b39407fc36d7fd468c0dd3",
       "kind": "static_glb_open_bay",
-      "solids": 647
+      "solids": 648
     },
     "r22_beta_o320_b2c_powerplant.step": {
       "name": "r22_beta_o320_b2c_powerplant.step",
@@ -97,17 +131,25 @@
       "name": "sheet3_robinson_r22_beta_powerplant.png",
       "drive_id": "1uXd4k4l-9NGM7CR-ptBKP-AJqxwAF8c2",
       "parent_folder_id": "1vFj3HBfuo2mSKPSuOisuctH251ZfGbcO",
-      "bytes": 970552,
-      "sha256": "875f9be76e02424f1a259c2f8d0d9dd8c43f8a8115d795f52ccb38d74b8ebff2",
+      "bytes": 986626,
+      "sha256": "aefa119aeddae01109d9d5fcc44dbd7b1e35344434f7c8282d8f3f5f8acce328",
       "kind": "qa_render_sheet_powerplant"
     },
     "sheet4_robinson_r22_beta_vs_photos.png": {
       "name": "sheet4_robinson_r22_beta_vs_photos.png",
       "drive_id": "1d2IhR8RyHE1d7GXy2q-5x_xhiEykF8ni",
       "parent_folder_id": "1vFj3HBfuo2mSKPSuOisuctH251ZfGbcO",
-      "bytes": 2968549,
-      "sha256": "03a7e06633363afc3be98868e4d5ab9bfe5f1978530ef1d0efe8f6503dbb3b4c",
+      "bytes": 2974884,
+      "sha256": "b28d5b43f747dccfd21d2488fcdce6e06006f82df126f616297028ce4a714503",
       "kind": "qa_render_sheet_vs_photos"
+    },
+    "sheet5_r22_operating_cycle.png": {
+      "name": "sheet5_r22_operating_cycle.png",
+      "drive_id": "1UgU12gyIahdz79mjGqqllnBoKT4eEGLF",
+      "parent_folder_id": "1vFj3HBfuo2mSKPSuOisuctH251ZfGbcO",
+      "bytes": 620961,
+      "sha256": "6f1888b642782cb9b2addf51b7f626540ba3f57ab1600e5b0706e99cbae453d3",
+      "kind": "qa_render_sheet_operating_cycle"
     }
   }
 }

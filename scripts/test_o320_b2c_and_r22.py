@@ -73,6 +73,19 @@ class O320B2CSpecAndConfigTest(unittest.TestCase):
 
 @unittest.skipUnless(HAS_CAD, "build123d not installed in standard-library interpreter")
 class R22BetaCadSmokeTest(unittest.TestCase):
+    def test_operating_cycle_running_gear_and_ratios(self) -> None:
+        from scripts import bake_r22_operating_motion as r22_bake
+        from scripts.engine_motion import running_gear
+
+        rg = running_gear("lycoming_o320_b2c")
+        self.assertEqual(len(rg.cylinders), 4)
+        self.assertIn("alternator", rg.belts)
+        # 5 four-stroke cycles = 10 crank turns -> integer turns for clutch shaft (8) & main rotor (2)
+        self.assertEqual(r22_bake.OP_CYCLES, 5)
+        self.assertAlmostEqual(r22_bake.OP_CRANK_SWEEP_DEG, 3600.0, places=3)
+        self.assertAlmostEqual(r22_bake.CLUTCH_RATIO * 10.0, 8.0, places=6)
+        self.assertAlmostEqual(r22_bake.MAIN_ROTOR_RATIO * 10.0, 2.0, places=6)
+
     def test_r22_datums_aft_facing_orientation(self) -> None:
         from powerplants.r22_beta_0501_lycoming_o320_b2c import r22_datums as D
 
