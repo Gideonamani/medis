@@ -121,6 +121,41 @@ class ExportRawGlbTest(unittest.TestCase):
         self.assertGreater(material("plain_box")["pbrMetallicRoughness"]["baseColorFactor"][0], 0.5)
         self.assertIsNotNone(finished.material)  # the part keeps its finish after the export
 
+    def test_coil_springs_are_meshed_lighter_and_the_rest_is_not(self) -> None:
+        import build123d as bd
+
+        def coil(label: str):
+            path = bd.Helix(2.0, 9.0, 4.4)
+            plane = bd.Plane(origin=path.position_at(0), z_dir=path.tangent_at(0))
+            part = bd.sweep(plane * bd.Circle(0.38), path=path)
+            part.label = label
+            return part
+
+        def triangles(path: Path) -> dict[str, int]:
+            doc, _ = W.read_glb(path)
+            return {n["name"]: doc["accessors"][doc["meshes"][n["mesh"]]["primitives"][0]["indices"]]["count"] // 3
+                    for n in doc["nodes"] if "mesh" in n}
+
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        spring = coil("hydraulic_return_spring_78290")
+        same_shape = coil("hydraulic_return_coil")  # not labelled a spring: the bake's own facets
+        same_shape.move(bd.Pos(20, 0, 0))
+        seat = bd.Solid.make_cylinder(5, 1).moved(bd.Pos(40, 0, 0))
+        seat.label = "lower_spring_seat"
+        W.export_raw_glb(bd.Compound(label="t", children=[spring, same_shape, seat]), folder / "t.glb", 0.3, 0.25)
+        counts = triangles(folder / "t.glb")
+        self.assertLess(counts["hydraulic_return_spring_78290"] * 3, counts["hydraulic_return_coil"])
+        self.assertGreater(counts["hydraulic_return_spring_78290"], counts["hydraulic_return_coil"] / 8)
+        self.assertGreater(counts["lower_spring_seat"], 0)
+
+    def test_spring_labels(self) -> None:
+        for label in ("exhaust_inner_spring", "Valvetrain__hydraulic_return_spring_78290_2",
+                      "LW-15472_Fuel_pump_diaphragm_spring_turn_1", "Cylinder 1 · exhaust_outer_spring"):
+            self.assertTrue(W.is_spring(label), label)
+        for label in ("intake_lower_spring_seat", "LW-15472_Fuel_pump_spring_seat_washer", "springer", "spring_post"):
+            self.assertFalse(W.is_spring(label), label)
+
 
 if __name__ == "__main__":
     unittest.main()

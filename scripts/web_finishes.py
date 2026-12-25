@@ -14,6 +14,11 @@ metallic and roughness factors and, where the finish has one, its clearcoat. Nod
 the exporter gave them. The result is the same whether a part was built just now or reloaded from a geometry cache,
 because the caches keep the finish (`scripts/geometry_cache.py`).
 
+Coil springs are meshed coarser than the rest (`WEB_SPRING_ANGULAR`, #330 step 2): a wire under 3 mm thick swept
+round a helix took 18,000 to 32,000 triangles per spring at the export's 0.25 rad, about a fifth of the shared D and E
+library. At 0.5 rad a spring takes a fifth of that and still reads as a smooth coil on a phone; at 0.7 rad its edges
+show facets close up.
+
 `apply_finishes` and the GLB helpers are standard library only, so their tests run in the fast checks.
 """
 
@@ -23,10 +28,38 @@ import json
 import struct
 from pathlib import Path
 
+import re
+
 GLB_MAGIC = 0x46546C67
 JSON_CHUNK = 0x4E4F534A
 BIN_CHUNK = 0x004E4942
 CLEARCOAT = "KHR_materials_clearcoat"
+
+#: Angular deflection, in radians, for a coil spring's faces in a web export (the rest of the part uses the bake's own).
+WEB_SPRING_ANGULAR = 0.5
+#: A coil spring's part label: it ends in "spring", optionally a turn of a spring drawn as separate turns, then any part
+#: number or copy suffixes ("exhaust_inner_spring", "hydraulic_return_spring_78290_3", "diaphragm_spring_turn_2").
+#: A spring seat, washer or retainer ends in another word and keeps the bake's own facets.
+SPRING_LABEL = re.compile(r"(^|[_ ])spring(_turn_\d+)?(_\d+)*$", re.IGNORECASE)
+
+
+def is_spring(label: str | None) -> bool:
+    return bool(label) and bool(SPRING_LABEL.search(label))
+
+
+def mesh_springs_lighter(compound, linear_deflection: float) -> list[str]:
+    """Mesh every coil spring leaf of `compound` at WEB_SPRING_ANGULAR before the export meshes the rest, and return
+    their labels. The export keeps a face's existing triangulation when it already meets the linear deflection, so these
+    stay coarse; it cleans every triangulation off again afterwards."""
+    from anytree import PreOrderIter
+
+    done = []
+    for node in PreOrderIter(compound):
+        if node.children or node.wrapped is None or not is_spring(node.label):
+            continue
+        node.mesh(linear_deflection, WEB_SPRING_ANGULAR)
+        done.append(node.label)
+    return done
 
 
 def read_glb(path: Path) -> tuple[dict, bytes]:
@@ -146,6 +179,7 @@ def export_raw_glb(compound, path: Path, linear_deflection: float, angular_defle
         for node, _material, color in saved:
             node.material = None
             node.color = color  # assigning a material resets the colour, so keep the part's own
+        mesh_springs_lighter(compound, linear_deflection)
         if not bd.export_gltf(compound, str(path), binary=True, linear_deflection=linear_deflection,
                               angular_deflection=angular_deflection):
             raise RuntimeError(f"export_gltf failed for {path}")
