@@ -147,9 +147,15 @@
         "recipe": "db83ecf6890b",
         "models": {
           "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig04-crankshaft-assembly": "9df5ff427b66",
+          "lycoming-o320-d2j/fig07-connecting-rods-pistons-rings": "56916515e1a7",
+          "lycoming-o320-d2j/fig15-accessory-housing": "5820301e847b",
+          "lycoming-o320-d2j/fig08-cylinder-assembly": "3bc068aa4d7c"
         }
       },
-      "sourceCommit": "8f60714d17e93f9450a5a7cc25f9714e2a84f53b",
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-b87f7fc6.webp"
     },
     "dissect": {
@@ -183,6 +189,1215 @@
       },
       "sourceCommit": "8f60714d17e93f9450a5a7cc25f9714e2a84f53b",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-quiz-e401f958.webp"
+    },
+    "model-pa30-io320-b1a-left": {
+      "file": "home-model-pa30-io320-b1a-left-4eb7d383.webp",
+      "bytes": 12472,
+      "sha256": "4eb7d383e9bc11fc50f282457e1a4271a5918b5561200624c21ccf2b1474dcf2",
+      "width": 702,
+      "height": 466,
+      "madeFrom": {
+        "recipe": "d216d447ecb0",
+        "models": {
+          "pa30-io320-b1a-left": "85027073cd1ce81435d95ba6949d590d1439fc9e0dcab7d1af8c02f773f0400e"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa30-io320-b1a-left-4eb7d383.webp"
+    },
+    "model-lycoming-io320-b1a": {
+      "file": "home-model-lycoming-io320-b1a-6afc96a9.webp",
+      "bytes": 46018,
+      "sha256": "6afc96a9e888d84c765d3511bd5ee3de78e882936adc37cf034b3b1990eb0365",
+      "width": 664,
+      "height": 535,
+      "madeFrom": {
+        "recipe": "2c4d4abee01a",
+        "models": {
+          "lycoming-io320-b1a": "cbbb0a3e4e8f559b813c058460777fbb84848ebca101495c349922efa8c16d89"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-io320-b1a-6afc96a9.webp"
+    },
+    "model-airborne-211cc": {
+      "file": "home-model-airborne-211cc-ff7b04ba.webp",
+      "bytes": 58774,
+      "sha256": "ff7b04baf998c7b50f0db182f7d00028a816cd83058de14c587e52a19ed7c113",
+      "width": 760,
+      "height": 669,
+      "madeFrom": {
+        "recipe": "8dc759c4e983",
+        "models": {
+          "airborne-211cc": "6bb971deeaa47e4a06d28dfdebed1e2326b26340081b859de106fd2f33db3169"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-airborne-211cc-ff7b04ba.webp"
+    },
+    "model-bendix-s20-magneto": {
+      "file": "home-model-bendix-s20-magneto-b44ac11b.webp",
+      "bytes": 17360,
+      "sha256": "b44ac11bbb85f73d3d8ea1a370dccfd87dfa4e56239bda175e16e8f853213854",
+      "width": 662,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "a9d63b95c76b",
+        "models": {
+          "bendix-s20-magneto": "6082efcc292d734bb267b6220e13628666d6018045b1500f3645ea19e391f96f"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-s20-magneto-b44ac11b.webp"
+    },
+    "model-champion-ch48110-1-oil-filter": {
+      "file": "home-model-champion-ch48110-1-oil-filter-476e8808.webp",
+      "bytes": 29504,
+      "sha256": "476e88083f90c81b8a35a439d3bc2d09390186712b6636e196beec095de3143a",
+      "width": 760,
+      "height": 708,
+      "madeFrom": {
+        "recipe": "4e336c4514f0",
+        "models": {
+          "champion-ch48110-1-oil-filter": "563aa6a984e430028fc29b07f4207366e2f3de8971eef28a7cf27444417cbc73"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-476e8808.webp"
+    },
+    "model-champion-ch48111-1-oil-filter": {
+      "file": "home-model-champion-ch48111-1-oil-filter-992c6401.webp",
+      "bytes": 27472,
+      "sha256": "992c64012941e85ebec027f4df63404fd2cffdfbe3e263e2b79efb9d29b1268a",
+      "width": 760,
+      "height": 681,
+      "madeFrom": {
+        "recipe": "1dc359793226",
+        "models": {
+          "champion-ch48111-1-oil-filter": "6c5fb692c82168a99b9c5721bcf5732a2d364d185c869ee669e867a0b6f47000"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-992c6401.webp"
+    },
+    "model-electro-mz-6222-starter": {
+      "file": "home-model-electro-mz-6222-starter-7fd78019.webp",
+      "bytes": 17054,
+      "sha256": "7fd7801959a2c17f6e3507c9cf62446d24971c2b7046f0ea46eb7cbcd40085d2",
+      "width": 760,
+      "height": 571,
+      "madeFrom": {
+        "recipe": "aa1a9153deec",
+        "models": {
+          "electro-mz-6222-starter": "b21c4b357289f0a56dc9c4d871ff3cc8cfca8ef8f046ec650ee2e2e0839971a8"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-electro-mz-6222-starter-7fd78019.webp"
+    },
+    "model-plane-power-10-1051-alternator": {
+      "file": "home-model-plane-power-10-1051-alternator-dbfc79c7.webp",
+      "bytes": 19780,
+      "sha256": "dbfc79c7f77860e148b583fb79ebf2c3f910ded89751f819fd9fe2b4044ea1fc",
+      "width": 751,
+      "height": 743,
+      "madeFrom": {
+        "recipe": "5143543a8130",
+        "models": {
+          "plane-power-10-1051-alternator": "dbb7fbad372a7e4f70a8762790dd34fd0ca0a847d87d585b70b2c5086a61085d"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-plane-power-10-1051-alternator-dbfc79c7.webp"
+    },
+    "model-slick-4373-magneto": {
+      "file": "home-model-slick-4373-magneto-77ba45a7.webp",
+      "bytes": 15796,
+      "sha256": "77ba45a71a3a7c6ade79bf6256ae9158494c494a655328c28848f2d08d9347fd",
+      "width": 734,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "fbb778bf6f16",
+        "models": {
+          "slick-4373-magneto": "b37b1a34c8c163df98602bec1e03ab595abc0a373fd563c3e6c32ef862226956"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4373-magneto-77ba45a7.webp"
+    },
+    "model-lycoming-o320-e2d": {
+      "file": "home-model-lycoming-o320-e2d-1c1e72fa.webp",
+      "bytes": 37708,
+      "sha256": "1c1e72fa791a393328ec669828f0f5949be7577b9ca7b5733ffcfb4f02471743",
+      "width": 657,
+      "height": 519,
+      "madeFrom": {
+        "recipe": "8240ca9d1a7e",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-e2d-1c1e72fa.webp"
+    },
+    "model-bendix-psh5bd-carburetor": {
+      "file": "home-model-bendix-psh5bd-carburetor-de8f0f5b.webp",
+      "bytes": 29946,
+      "sha256": "de8f0f5b15001321978d0488d0e9baeaacc2d7592dc48a25e8bee8ced273f856",
+      "width": 592,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "af39f940ed61",
+        "models": {
+          "bendix-psh5bd-carburetor": "74031be5a88c378ba9b3ca7c871b73e4f2ab41901e9e47eb05a29de109c93caf"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-bendix-psh5bd-carburetor-de8f0f5b.webp"
+    },
+    "model-lycoming-o320-d2g": {
+      "file": "home-model-lycoming-o320-d2g-b53d2e74.webp",
+      "bytes": 36466,
+      "sha256": "b53d2e740c4f07469d4ea684bc290fa681af0ec89b86faa30e66a7c38877bce7",
+      "width": 657,
+      "height": 519,
+      "madeFrom": {
+        "recipe": "58dbc8c7eccb",
+        "models": {
+          "lycoming-o320-d2g": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-d2g-b53d2e74.webp"
+    },
+    "model-lycoming-o320-e2h": {
+      "file": "home-model-lycoming-o320-e2h-5e28db9c.webp",
+      "bytes": 36554,
+      "sha256": "5e28db9cfa01182a14c79090a5793701d110b47899fdb363287aa2c4f3451c08",
+      "width": 657,
+      "height": 519,
+      "madeFrom": {
+        "recipe": "a24b20fdd54c",
+        "models": {
+          "lycoming-o320-e2h": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-e2h-5e28db9c.webp"
+    },
+    "model-lycoming-lw15472-fuel-pump": {
+      "file": "home-model-lycoming-lw15472-fuel-pump-96c14fc8.webp",
+      "bytes": 10636,
+      "sha256": "96c14fc8e9c802b0762f8b05ea2d272aa644a8105ed35996335d138260624801",
+      "width": 290,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "1b8a528c8e0f",
+        "models": {
+          "lycoming-lw15472-fuel-pump": "ee32b20fb2b5085a03bd9b073fb24c202a2aec87de0256c0562bb13876d56130"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-lw15472-fuel-pump-96c14fc8.webp"
+    },
+    "model-slick-4250-magneto": {
+      "file": "home-model-slick-4250-magneto-3a3f5fda.webp",
+      "bytes": 17038,
+      "sha256": "3a3f5fda69eeba1e42d91f5645f00e2a13f09d9a0f231ea9fe5393cfc1f41314",
+      "width": 570,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "4d4ecad5d080",
+        "models": {
+          "slick-4250-magneto": "184fbc88219593600d3c5a8a60de3dbcacfd4a8d8087efd28d36bf727dae674f"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4250-magneto-3a3f5fda.webp"
+    },
+    "model-slick-4251-magneto": {
+      "file": "home-model-slick-4251-magneto-64d3b9b7.webp",
+      "bytes": 15906,
+      "sha256": "64d3b9b7e1d0985a9c8d33cc808ce01cd649e262653a91f36d319037a56761d1",
+      "width": 511,
+      "height": 760,
+      "madeFrom": {
+        "recipe": "42e13d676a75",
+        "models": {
+          "slick-4251-magneto": "b756ee1593b5842419aea5fe943e8c48ed765690ddb691db170e5caf4071aeeb"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-slick-4251-magneto-64d3b9b7.webp"
+    },
+    "figure-lycoming-o320-d2j-accessory-section-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-accessory-section-assembly-d621ec60.webp",
+      "bytes": 34014,
+      "sha256": "d621ec600da46184de4f460e28b6a268c9f7f32e236d6c9ada7385af832a535b",
+      "width": 784,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "815de2cc700b",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/accessory-section-assembly": "f90b13a562b1"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-accessory-section-assembly-d621ec60.webp"
+    },
+    "model-lycoming-o320-h2ad": {
+      "file": "home-model-lycoming-o320-h2ad-4a15900b.webp",
+      "bytes": 34818,
+      "sha256": "4a15900b1f82a4c5efde915815f4cfad69fa35b2864587b9fe258f341396f233",
+      "width": 643,
+      "height": 492,
+      "madeFrom": {
+        "recipe": "661793624de6",
+        "models": {
+          "lycoming-o320-h2ad": "7d87c1cb772eebcdc10bd315c9eae5585902a0765b0ac7a219ed609351baab97"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-o320-h2ad-4a15900b.webp"
+    },
+    "figure-lycoming-o320-d2j-cylinder-piston-valve": {
+      "file": "home-figure-lycoming-o320-d2j-cylinder-piston-valve-5d7636c6.webp",
+      "bytes": 60040,
+      "sha256": "5d7636c6b8af97ebb95cbbcd544f6086c51c341dbc8e05818c9ab75207f71163",
+      "width": 900,
+      "height": 504,
+      "madeFrom": {
+        "recipe": "19056863674a",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/cylinder-piston-valve": "90c25a6d8dca"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-cylinder-piston-valve-5d7636c6.webp"
+    },
+    "figure-lycoming-o320-d2j-fig01-alternator-mounting": {
+      "file": "home-figure-lycoming-o320-d2j-fig01-alternator-mounting-1e75efe8.webp",
+      "bytes": 14542,
+      "sha256": "1e75efe84c3038709f516868d247b05111761a5554d695505ad1cc788f16ac7d",
+      "width": 672,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "d551f3a3e445",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig01-alternator-mounting": "c37da463b66a"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig01-alternator-mounting-1e75efe8.webp"
+    },
+    "figure-lycoming-o320-d2j-fig02-crankcase-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-fig02-crankcase-assembly-300a4cec.webp",
+      "bytes": 25952,
+      "sha256": "300a4cece1e29482d5fec7901bc47cd3d8d077b7adb3e2ef868812823f452020",
+      "width": 900,
+      "height": 578,
+      "madeFrom": {
+        "recipe": "fdfb62360b32",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig02-crankcase-assembly": "f4cd9a8bae90"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig02-crankcase-assembly-300a4cec.webp"
+    },
+    "figure-lycoming-o320-d2j-fig03-crankcase-related-parts": {
+      "file": "home-figure-lycoming-o320-d2j-fig03-crankcase-related-parts-41dc3e7a.webp",
+      "bytes": 17302,
+      "sha256": "41dc3e7ad597a9dd0eb5fbd1185e73cbba6531cd5edaf6d9105471051144a7c1",
+      "width": 900,
+      "height": 548,
+      "madeFrom": {
+        "recipe": "4d6fcba2c3ac",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig03-crankcase-related-parts": "b61ab54ac01c"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig03-crankcase-related-parts-41dc3e7a.webp"
+    },
+    "figure-lycoming-o320-d2j-fig04-crankshaft-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-fig04-crankshaft-assembly-fd54b02a.webp",
+      "bytes": 22428,
+      "sha256": "fd54b02a08555e4edfd1fd58eaae6d7ee2944298ae14799acfb6f955c18d1b91",
+      "width": 900,
+      "height": 456,
+      "madeFrom": {
+        "recipe": "ffc41956c4aa",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig04-crankshaft-assembly": "9df5ff427b66"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig04-crankshaft-assembly-fd54b02a.webp"
+    },
+    "figure-lycoming-o320-d2j-fig05-idlers-tach-camshaft": {
+      "file": "home-figure-lycoming-o320-d2j-fig05-idlers-tach-camshaft-83df599b.webp",
+      "bytes": 18902,
+      "sha256": "83df599bec39d800c023cafc3add16cf106884098bd6b1c538cf7df7c092c6c7",
+      "width": 784,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "19cb118d50e8",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig05-idlers-tach-camshaft": "6e5cb8bb65b6"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig05-idlers-tach-camshaft-83df599b.webp"
+    },
+    "figure-lycoming-o320-d2j-fig06-crankcase-attaching-parts": {
+      "file": "home-figure-lycoming-o320-d2j-fig06-crankcase-attaching-parts-09ddaf1a.webp",
+      "bytes": 25632,
+      "sha256": "09ddaf1aba443414f0636bc1b34703732f4051d747fe8393303538c98e89b17f",
+      "width": 900,
+      "height": 649,
+      "madeFrom": {
+        "recipe": "b7ad0d57b10c",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig06-crankcase-attaching-parts": "dd1008c58146"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig06-crankcase-attaching-parts-09ddaf1a.webp"
+    },
+    "figure-lycoming-o320-d2j-fig07-connecting-rods-pistons-rings": {
+      "file": "home-figure-lycoming-o320-d2j-fig07-connecting-rods-pistons-rings-71e12361.webp",
+      "bytes": 22442,
+      "sha256": "71e123617367818c85decd2e8293d0bccaa36c5ccd295634cefd2b0071354b85",
+      "width": 900,
+      "height": 367,
+      "madeFrom": {
+        "recipe": "b8fa12e39669",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig07-connecting-rods-pistons-rings": "56916515e1a7"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig07-connecting-rods-pistons-rings-71e12361.webp"
+    },
+    "figure-lycoming-o320-d2j-fig08-cylinder-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-fig08-cylinder-assembly-380a74af.webp",
+      "bytes": 36520,
+      "sha256": "380a74afd910f2feced7313708f761b3f5144e96c30c0166d03489474a426a3b",
+      "width": 835,
+      "height": 694,
+      "madeFrom": {
+        "recipe": "9e2a07144106",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig08-cylinder-assembly": "3bc068aa4d7c"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig08-cylinder-assembly-380a74af.webp"
+    },
+    "figure-lycoming-o320-d2j-fig09-valve-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-fig09-valve-assembly-ba37f60e.webp",
+      "bytes": 20424,
+      "sha256": "ba37f60e7e270117b9c8cb1fe095ae7a168b4fa8c6d8c1ac52f4aa5c464bbd87",
+      "width": 900,
+      "height": 567,
+      "madeFrom": {
+        "recipe": "838744eb2409",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig09-valve-assembly": "2f592806d1d0"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig09-valve-assembly-ba37f60e.webp"
+    },
+    "figure-lycoming-o320-d2j-fig10-cylinder-related-parts": {
+      "file": "home-figure-lycoming-o320-d2j-fig10-cylinder-related-parts-7496e26d.webp",
+      "bytes": 16986,
+      "sha256": "7496e26d3c5b9c4c16eaf9edc206c45a1c668f5e06eeadb107bfc4822a61b481",
+      "width": 900,
+      "height": 504,
+      "madeFrom": {
+        "recipe": "5621717b76ea",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig10-cylinder-related-parts": "a0028e95f944"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig10-cylinder-related-parts-7496e26d.webp"
+    },
+    "figure-lycoming-o320-d2j-fig11-drain-tubes-baffles": {
+      "file": "home-figure-lycoming-o320-d2j-fig11-drain-tubes-baffles-5c6398c4.webp",
+      "bytes": 15400,
+      "sha256": "5c6398c4526608630effc5da0023d0e1595f174e869a9003e35d4ae51f82cb33",
+      "width": 861,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "c920e01f26b7",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig11-drain-tubes-baffles": "5a9a5bf414a5"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig11-drain-tubes-baffles-5c6398c4.webp"
+    },
+    "figure-lycoming-o320-d2j-fig12-intake-pipes": {
+      "file": "home-figure-lycoming-o320-d2j-fig12-intake-pipes-a5074799.webp",
+      "bytes": 16148,
+      "sha256": "a5074799f1a1e3f71e79824d87be3db3ad72e4a0e17224d400423d8c5e156820",
+      "width": 900,
+      "height": 673,
+      "madeFrom": {
+        "recipe": "e24374e60a39",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig12-intake-pipes": "7d06be11f211"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig12-intake-pipes-a5074799.webp"
+    },
+    "figure-lycoming-o320-d2j-fig13-oil-level-gage": {
+      "file": "home-figure-lycoming-o320-d2j-fig13-oil-level-gage-35b6b046.webp",
+      "bytes": 7548,
+      "sha256": "35b6b04607b2905da75ff33867165f238c0fa0caebfac05aa19dffba34686ea1",
+      "width": 346,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "2a88ad09f2e7",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig13-oil-level-gage": "dfd6f176d9e3"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig13-oil-level-gage-35b6b046.webp"
+    },
+    "figure-lycoming-o320-d2j-fig14-oil-sump-suction-screen": {
+      "file": "home-figure-lycoming-o320-d2j-fig14-oil-sump-suction-screen-42fe8483.webp",
+      "bytes": 33446,
+      "sha256": "42fe848359e29b8d2599d2d8d9f2ba527d0ca47288fe9a3eee4cf32e33a681d8",
+      "width": 773,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "9d252bb2dbf7",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig14-oil-sump-suction-screen": "a168cbfa9e99"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig14-oil-sump-suction-screen-42fe8483.webp"
+    },
+    "figure-lycoming-o320-d2j-fig15-accessory-housing": {
+      "file": "home-figure-lycoming-o320-d2j-fig15-accessory-housing-6e6df928.webp",
+      "bytes": 31414,
+      "sha256": "6e6df928c210d0f2c00f8d2f4319e72ef6cf923d784ad3deb394bc82f7ac4d0d",
+      "width": 730,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "e9caddf994f9",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig15-accessory-housing": "5820301e847b"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig15-accessory-housing-6e6df928.webp"
+    },
+    "figure-lycoming-o320-d2j-fig16-oil-pump-attaching-parts": {
+      "file": "home-figure-lycoming-o320-d2j-fig16-oil-pump-attaching-parts-675904b3.webp",
+      "bytes": 24998,
+      "sha256": "675904b3b8b29c6bf7c08c797a50aa50207f20a37600e3ae1469c7620a0c6f0a",
+      "width": 656,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "684276efa4f4",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig16-oil-pump-attaching-parts": "cb2d64dd8fdc"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig16-oil-pump-attaching-parts-675904b3.webp"
+    },
+    "figure-lycoming-o320-d2j-fig17-fuel-pump-cover": {
+      "file": "home-figure-lycoming-o320-d2j-fig17-fuel-pump-cover-15923642.webp",
+      "bytes": 13588,
+      "sha256": "1592364249476371d132b23a060d6685f1b1bd7f1e84cc80f5a8c8997131e5e0",
+      "width": 900,
+      "height": 626,
+      "madeFrom": {
+        "recipe": "8678ad4e5455",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig17-fuel-pump-cover": "de85c47e2283"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig17-fuel-pump-cover-15923642.webp"
+    },
+    "figure-lycoming-o320-d2j-fig18-governor-vacuum-covers": {
+      "file": "home-figure-lycoming-o320-d2j-fig18-governor-vacuum-covers-ffb7e33d.webp",
+      "bytes": 23150,
+      "sha256": "ffb7e33dec3022b1b3cb916d54ab95ff71d0d9b3d661bf0e831b2cf7b913f00e",
+      "width": 732,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "bddf19888f8a",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig18-governor-vacuum-covers": "669b88344b24"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig18-governor-vacuum-covers-ffb7e33d.webp"
+    },
+    "figure-lycoming-o320-d2j-fig19-oil-filter-cooler-breather": {
+      "file": "home-figure-lycoming-o320-d2j-fig19-oil-filter-cooler-breather-f13dcb8c.webp",
+      "bytes": 24116,
+      "sha256": "f13dcb8c78dec1844dccb3169d4669c0dd41f5788ab2014cedeee77c083b337a",
+      "width": 661,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "dd92fd9f5464",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig19-oil-filter-cooler-breather": "0f4083959305"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig19-oil-filter-cooler-breather-f13dcb8c.webp"
+    },
+    "figure-lycoming-o320-d2j-fig20-carburetor-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-fig20-carburetor-assembly-c5dffcc0.webp",
+      "bytes": 15048,
+      "sha256": "c5dffcc09d91c75640db9ff8e8ea699c81437c1c36ae003620f01b42f7ee5cbc",
+      "width": 566,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "c40a96546bbf",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig20-carburetor-assembly": "6e5b0fbed89b"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig20-carburetor-assembly-c5dffcc0.webp"
+    },
+    "figure-lycoming-o320-d2j-fig21-magnetos-harnesses-plugs": {
+      "file": "home-figure-lycoming-o320-d2j-fig21-magnetos-harnesses-plugs-5e16f853.webp",
+      "bytes": 30128,
+      "sha256": "5e16f85325fc87e487c864b5a1b1e461eed15882fb0e52c5cfdaf42ba3f8ad84",
+      "width": 900,
+      "height": 617,
+      "madeFrom": {
+        "recipe": "e6889650b525",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig21-magnetos-harnesses-plugs": "2e5f60e45b9e"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig21-magnetos-harnesses-plugs-5e16f853.webp"
+    },
+    "figure-lycoming-o320-d2j-fig22-starter-motor": {
+      "file": "home-figure-lycoming-o320-d2j-fig22-starter-motor-f26f3d54.webp",
+      "bytes": 10266,
+      "sha256": "f26f3d540ad8aa2e92e91532c13c86a0067f806ce8bf57f988673395abdc8411",
+      "width": 900,
+      "height": 342,
+      "madeFrom": {
+        "recipe": "e2b068974f0b",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/fig22-starter-motor": "5930a9bb561e"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-fig22-starter-motor-f26f3d54.webp"
+    },
+    "figure-lycoming-o320-d2j-ignition-system": {
+      "file": "home-figure-lycoming-o320-d2j-ignition-system-f6080ad4.webp",
+      "bytes": 24570,
+      "sha256": "f6080ad49295763af30daec52af4920e0068bf232dbec32b409125b5b3d5cb7e",
+      "width": 900,
+      "height": 629,
+      "madeFrom": {
+        "recipe": "fc14ef9f1fb8",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/ignition-system": "b43851b53b79"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-ignition-system-f6080ad4.webp"
+    },
+    "figure-lycoming-o320-d2j-oil-sump-carburetor-induction": {
+      "file": "home-figure-lycoming-o320-d2j-oil-sump-carburetor-induction-b9739089.webp",
+      "bytes": 40156,
+      "sha256": "b97390898f9edc7685ea31679c87515634ad7503d90fd10c70adde790f38aff7",
+      "width": 802,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "beaf5589cc84",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/oil-sump-carburetor-induction": "09dee915cf68"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-oil-sump-carburetor-induction-b9739089.webp"
+    },
+    "figure-lycoming-o320-d2j-power-section-assembly": {
+      "file": "home-figure-lycoming-o320-d2j-power-section-assembly-6b182da7.webp",
+      "bytes": 28672,
+      "sha256": "6b182da7c8b2dcc9cc10036a5c77ad6bedea72681369ab374baed5228ed4386e",
+      "width": 900,
+      "height": 640,
+      "madeFrom": {
+        "recipe": "ff849590c515",
+        "models": {
+          "lycoming-o320-d2j": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-d2j/power-section-assembly": "9a6ca45e8bf6"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-d2j-power-section-assembly-6b182da7.webp"
+    },
+    "figure-lycoming-o320-e2d-fig01-alternator-mounting": {
+      "file": "home-figure-lycoming-o320-e2d-fig01-alternator-mounting-e8b46532.webp",
+      "bytes": 14062,
+      "sha256": "e8b46532af8e144af74e28c562a788b125b6bc0004c7289cb47c4d32faf268e3",
+      "width": 756,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "451c5988dfd6",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig01-alternator-mounting": "217a7e77be06"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig01-alternator-mounting-e8b46532.webp"
+    },
+    "figure-lycoming-o320-e2d-fig02-crankcase-assembly": {
+      "file": "home-figure-lycoming-o320-e2d-fig02-crankcase-assembly-37bda77d.webp",
+      "bytes": 24756,
+      "sha256": "37bda77db88cd51f1973536a11b691bc3fcde65b9fdb7ea2b76f0df1dda3dc0e",
+      "width": 900,
+      "height": 578,
+      "madeFrom": {
+        "recipe": "45a9a747248b",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig02-crankcase-assembly": "31b0d71052e2"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig02-crankcase-assembly-37bda77d.webp"
+    },
+    "figure-lycoming-o320-e2d-fig03-crankcase-related-parts": {
+      "file": "home-figure-lycoming-o320-e2d-fig03-crankcase-related-parts-0a9cea35.webp",
+      "bytes": 17412,
+      "sha256": "0a9cea35bcf88582a9c4fdb1b11b50925506ba0b36913a8329220c0e00ea594e",
+      "width": 900,
+      "height": 571,
+      "madeFrom": {
+        "recipe": "0eb43fb4b945",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig03-crankcase-related-parts": "c759c754d0a7"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig03-crankcase-related-parts-0a9cea35.webp"
+    },
+    "figure-lycoming-o320-e2d-fig04-crankshaft-assembly": {
+      "file": "home-figure-lycoming-o320-e2d-fig04-crankshaft-assembly-7278cf8c.webp",
+      "bytes": 22396,
+      "sha256": "7278cf8c6ba623111391002d16811a2c099e43d92cc9667bdef1d86c076c3471",
+      "width": 900,
+      "height": 454,
+      "madeFrom": {
+        "recipe": "a5d28b0bcd57",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig04-crankshaft-assembly": "3892e0f40300"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig04-crankshaft-assembly-7278cf8c.webp"
+    },
+    "figure-lycoming-o320-e2d-fig05-idlers-tach-camshaft": {
+      "file": "home-figure-lycoming-o320-e2d-fig05-idlers-tach-camshaft-22a72a9b.webp",
+      "bytes": 21460,
+      "sha256": "22a72a9b912e68c1c16e79ff9e28939b8f2c47fbc7a6cacb65ad0a9a87752402",
+      "width": 773,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "600491bbba5e",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig05-idlers-tach-camshaft": "b6c04b160de8"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig05-idlers-tach-camshaft-22a72a9b.webp"
+    },
+    "figure-lycoming-o320-e2d-fig06-crankcase-attaching-parts": {
+      "file": "home-figure-lycoming-o320-e2d-fig06-crankcase-attaching-parts-67ebd48f.webp",
+      "bytes": 25086,
+      "sha256": "67ebd48fade944457d41d7d760a380dcb17370f5d8524801b2808ea0922f560e",
+      "width": 900,
+      "height": 646,
+      "madeFrom": {
+        "recipe": "80a889fb1a42",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig06-crankcase-attaching-parts": "d5017825f84d"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig06-crankcase-attaching-parts-67ebd48f.webp"
+    },
+    "figure-lycoming-o320-e2d-fig08-cylinder-assembly": {
+      "file": "home-figure-lycoming-o320-e2d-fig08-cylinder-assembly-380a74af.webp",
+      "bytes": 36520,
+      "sha256": "380a74afd910f2feced7313708f761b3f5144e96c30c0166d03489474a426a3b",
+      "width": 835,
+      "height": 694,
+      "madeFrom": {
+        "recipe": "3702e7a21d5a",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig08-cylinder-assembly": "7b18bf9e0966"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig08-cylinder-assembly-380a74af.webp"
+    },
+    "figure-lycoming-o320-e2d-fig07-connecting-rods-pistons-rings": {
+      "file": "home-figure-lycoming-o320-e2d-fig07-connecting-rods-pistons-rings-1319c56f.webp",
+      "bytes": 22196,
+      "sha256": "1319c56f57e686ebf213adc1f005511b71d1c57a0ff93d3d54c8bacb954fd094",
+      "width": 900,
+      "height": 367,
+      "madeFrom": {
+        "recipe": "d1bbc441955d",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig07-connecting-rods-pistons-rings": "46aacfdabad9"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig07-connecting-rods-pistons-rings-1319c56f.webp"
+    },
+    "figure-lycoming-o320-e2d-fig09-valve-assembly": {
+      "file": "home-figure-lycoming-o320-e2d-fig09-valve-assembly-ba37f60e.webp",
+      "bytes": 20424,
+      "sha256": "ba37f60e7e270117b9c8cb1fe095ae7a168b4fa8c6d8c1ac52f4aa5c464bbd87",
+      "width": 900,
+      "height": 567,
+      "madeFrom": {
+        "recipe": "04f2947514b0",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig09-valve-assembly": "7ac453ee9a35"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig09-valve-assembly-ba37f60e.webp"
+    },
+    "figure-lycoming-o320-e2d-fig10-cylinder-related-parts": {
+      "file": "home-figure-lycoming-o320-e2d-fig10-cylinder-related-parts-7496e26d.webp",
+      "bytes": 16986,
+      "sha256": "7496e26d3c5b9c4c16eaf9edc206c45a1c668f5e06eeadb107bfc4822a61b481",
+      "width": 900,
+      "height": 504,
+      "madeFrom": {
+        "recipe": "4caf68829ddd",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig10-cylinder-related-parts": "668467ee6f6b"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig10-cylinder-related-parts-7496e26d.webp"
+    },
+    "figure-lycoming-o320-e2d-fig11-drain-tubes-baffles": {
+      "file": "home-figure-lycoming-o320-e2d-fig11-drain-tubes-baffles-7ef28968.webp",
+      "bytes": 15536,
+      "sha256": "7ef28968e8f46842a76622b30d0d7e8b175afcea74312b4429f7c1da859b297f",
+      "width": 824,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "cb3780522f62",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig11-drain-tubes-baffles": "2491dc14a1ff"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig11-drain-tubes-baffles-7ef28968.webp"
+    },
+    "figure-lycoming-o320-e2d-fig12-intake-pipes": {
+      "file": "home-figure-lycoming-o320-e2d-fig12-intake-pipes-e84ab717.webp",
+      "bytes": 17156,
+      "sha256": "e84ab717b4dab5f5058e64cd7aa1a3840dc3a3220ab75b4711bdb1ff02e2f505",
+      "width": 900,
+      "height": 673,
+      "madeFrom": {
+        "recipe": "cbf252cdf5dd",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig12-intake-pipes": "843b0eef8b0f"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig12-intake-pipes-e84ab717.webp"
+    },
+    "figure-lycoming-o320-e2d-fig13-oil-level-gage": {
+      "file": "home-figure-lycoming-o320-e2d-fig13-oil-level-gage-35b6b046.webp",
+      "bytes": 7548,
+      "sha256": "35b6b04607b2905da75ff33867165f238c0fa0caebfac05aa19dffba34686ea1",
+      "width": 346,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "e45e02777f9f",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig13-oil-level-gage": "fcec424a6048"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig13-oil-level-gage-35b6b046.webp"
+    },
+    "figure-lycoming-o320-e2d-fig14-oil-sump-suction-screen": {
+      "file": "home-figure-lycoming-o320-e2d-fig14-oil-sump-suction-screen-92af5266.webp",
+      "bytes": 33218,
+      "sha256": "92af52668b4a33dafd09946ed7f2e6a7cb33358aa8f3ab84dc7a25633308f574",
+      "width": 773,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "76bd4e5f5993",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig14-oil-sump-suction-screen": "1cd956411bfd"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig14-oil-sump-suction-screen-92af5266.webp"
+    },
+    "figure-lycoming-o320-e2d-fig15-accessory-housing": {
+      "file": "home-figure-lycoming-o320-e2d-fig15-accessory-housing-3aec5601.webp",
+      "bytes": 31246,
+      "sha256": "3aec56011a2480c994ae3700b5ccd2c4f87b2297eba6b2efd0a905a8d7bd0c8d",
+      "width": 730,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "b6374c5d3b02",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig15-accessory-housing": "66a48c295ab9"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig15-accessory-housing-3aec5601.webp"
+    },
+    "figure-lycoming-o320-e2d-fig16-oil-pump-attaching-parts": {
+      "file": "home-figure-lycoming-o320-e2d-fig16-oil-pump-attaching-parts-ac5f99a0.webp",
+      "bytes": 24874,
+      "sha256": "ac5f99a0375262cdbc28177bd40d0ff93a8302fcaed8a239646e1865e21b7c73",
+      "width": 656,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "bdc686502e71",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig16-oil-pump-attaching-parts": "b269fed70988"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig16-oil-pump-attaching-parts-ac5f99a0.webp"
+    },
+    "figure-lycoming-o320-e2d-fig17-fuel-pump": {
+      "file": "home-figure-lycoming-o320-e2d-fig17-fuel-pump-bbcd725e.webp",
+      "bytes": 15110,
+      "sha256": "bbcd725e749c5e494598fd1322874f674fb56368d095c3071f1e9670b9349ab2",
+      "width": 525,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "bce996437be2",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig17-fuel-pump": "75b05ff83f32"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig17-fuel-pump-bbcd725e.webp"
+    },
+    "figure-lycoming-o320-e2d-fig18-governor-vacuum-covers": {
+      "file": "home-figure-lycoming-o320-e2d-fig18-governor-vacuum-covers-1fd51d42.webp",
+      "bytes": 23326,
+      "sha256": "1fd51d422796d9e9afc67b579b48deff9713a4a5583030233e2fc14173b23676",
+      "width": 732,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "f8eb5a6e69b3",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig18-governor-vacuum-covers": "5828f1d1fc42"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig18-governor-vacuum-covers-1fd51d42.webp"
+    },
+    "figure-lycoming-o320-e2d-fig19-oil-cooler-screen-breather": {
+      "file": "home-figure-lycoming-o320-e2d-fig19-oil-cooler-screen-breather-e815b423.webp",
+      "bytes": 5994,
+      "sha256": "e815b423fd16728f53c89dd4e77c53ae822f49f9ea86c44afbe1511785cf3cfa",
+      "width": 420,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "b56cbf1a5560",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig19-oil-cooler-screen-breather": "a91d31ed5f26"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig19-oil-cooler-screen-breather-e815b423.webp"
+    },
+    "figure-lycoming-o320-e2d-fig20-oil-filter": {
+      "file": "home-figure-lycoming-o320-e2d-fig20-oil-filter-f50ec627.webp",
+      "bytes": 19552,
+      "sha256": "f50ec6277811f5196edc2d2843a33b92908aeb993f2ad7554c3b1efeafa75bea",
+      "width": 900,
+      "height": 610,
+      "madeFrom": {
+        "recipe": "26f9161fca27",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig20-oil-filter": "5287b4b78654"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig20-oil-filter-f50ec627.webp"
+    },
+    "figure-lycoming-o320-e2d-fig21-carburetor-assembly": {
+      "file": "home-figure-lycoming-o320-e2d-fig21-carburetor-assembly-c5dffcc0.webp",
+      "bytes": 15048,
+      "sha256": "c5dffcc09d91c75640db9ff8e8ea699c81437c1c36ae003620f01b42f7ee5cbc",
+      "width": 566,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "4fa1d3180e92",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig21-carburetor-assembly": "ee258f1222b1"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig21-carburetor-assembly-c5dffcc0.webp"
+    },
+    "figure-lycoming-o320-e2d-fig22-priming-lines-four-cylinder": {
+      "file": "home-figure-lycoming-o320-e2d-fig22-priming-lines-four-cylinder-5db19970.webp",
+      "bytes": 20458,
+      "sha256": "5db1997069fe8d6c2a29fc20694185c3ebd26d31287566a267462d1725ee19eb",
+      "width": 824,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "0ea55163d8b8",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig22-priming-lines-four-cylinder": "67b0d374d4f0"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig22-priming-lines-four-cylinder-5db19970.webp"
+    },
+    "figure-lycoming-o320-e2d-fig23-priming-lines-three-cylinder": {
+      "file": "home-figure-lycoming-o320-e2d-fig23-priming-lines-three-cylinder-139435ea.webp",
+      "bytes": 20552,
+      "sha256": "139435ea40d0866b8b4be902c309e767de2121a58690167b2e2bb95ec846de35",
+      "width": 824,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "83b0320ab3a4",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig23-priming-lines-three-cylinder": "baf7db9efb30"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig23-priming-lines-three-cylinder-139435ea.webp"
+    },
+    "figure-lycoming-o320-e2d-fig24-magnetos-harnesses-plugs": {
+      "file": "home-figure-lycoming-o320-e2d-fig24-magnetos-harnesses-plugs-e9202c56.webp",
+      "bytes": 29920,
+      "sha256": "e9202c562f1171bad8e514363048181d3ec7a4e839a5fbf234508d5d38e9bdd7",
+      "width": 900,
+      "height": 613,
+      "madeFrom": {
+        "recipe": "e34cdd13a00c",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig24-magnetos-harnesses-plugs": "12cebf7d2846"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig24-magnetos-harnesses-plugs-e9202c56.webp"
+    },
+    "figure-lycoming-o320-e2d-fig25-alternator-belt": {
+      "file": "home-figure-lycoming-o320-e2d-fig25-alternator-belt-f22be106.webp",
+      "bytes": 13664,
+      "sha256": "f22be106c03e5ccef996cc1e42c6e25c2b6e0426125834f4e6c925eda68a1306",
+      "width": 424,
+      "height": 693,
+      "madeFrom": {
+        "recipe": "b3771094af86",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig25-alternator-belt": "5d7094037d35"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig25-alternator-belt-f22be106.webp"
+    },
+    "figure-lycoming-o320-e2d-fig26-starter-motor": {
+      "file": "home-figure-lycoming-o320-e2d-fig26-starter-motor-f26f3d54.webp",
+      "bytes": 10266,
+      "sha256": "f26f3d540ad8aa2e92e91532c13c86a0067f806ce8bf57f988673395abdc8411",
+      "width": 900,
+      "height": 342,
+      "madeFrom": {
+        "recipe": "be14588fbe6c",
+        "models": {
+          "lycoming-o320-e2d": "bb6347e5b0f1cf2064fe123fda91fcf0a9ae1bc9d69a2bfb00da4269137ae7ef"
+        },
+        "figures": {
+          "lycoming-o320-e2d/fig26-starter-motor": "a4814eec39b5"
+        }
+      },
+      "sourceCommit": "f1f0bafa0f94e3a468fe595e2c34c5225aa09303",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-figure-lycoming-o320-e2d-fig26-starter-motor-f26f3d54.webp"
     }
   }
 }
