@@ -31,7 +31,7 @@ import check_h2ad_cranktrain as train  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 from scripts.geometry_cache import enabled  # noqa: E402
-from scripts.proofs import measured  # noqa: E402
+from scripts.proofs import box_of, measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
@@ -43,7 +43,7 @@ _case: list = []
 
 def case() -> list:
     if not _case:
-        _case.extend((p, p.bounding_box()) for p in train._solids(CC.build_crankcase()))
+        _case.extend((p, box_of(p)) for p in train._solids(CC.build_crankcase()))
     return _case
 
 
@@ -118,7 +118,7 @@ def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
     fails, nearest = [], {}
     for group, parts in train._groups(deg).items():
         for part in parts:
-            box = part.bounding_box()
+            box = box_of(part)
             for fixed, fixed_box in case():
                 if not train._near(box, fixed_box, NEAR):
                     continue
