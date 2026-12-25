@@ -28,7 +28,34 @@ from families.lycoming_parallel_valve.reference_spec import R as S_B1A
 SYSTEM_TAG = "cranktrain"
 
 
-def _shank_profile_sketch(plane: bd.Plane, L: float, inset: float = 0.0) -> bd.Sketch:
+# (length, big_end_bore, crankpin_dia, crankpin_width, big_end_width, small_end_width, bolt_dia, pin_dia)
+RodValues = tuple[float, float, float, float, float, float, float, float]
+_ROD_FIELDS = ("conrod_length", "conrod_big_end_bore", "crankpin_dia", "crankpin_width", "conrod_big_end_width",
+               "conrod_small_end_width", "conrod_bolt_dia", "piston_pin_dia")
+B1A_ROD_PART_NUMBER = "78030"
+
+
+def rod_values(spec=S) -> RodValues:
+    """Connecting-rod values of a variant: each from its spec, else the family baseline's (the 78030-S rod)."""
+    return tuple(float(getattr(spec, n, getattr(S, n))) for n in _ROD_FIELDS)  # type: ignore[return-value]
+
+
+def rod_part_number(interfaces=I) -> str:
+    """The rod a variant fits: its interfaces' `CONROD_PART_NUMBER`, else the B1A's 78030."""
+    return str(getattr(interfaces, "CONROD_PART_NUMBER", B1A_ROD_PART_NUMBER))
+
+
+_B1A_ROD: RodValues = rod_values(S)
+
+
+def _along_shank(y: float, longer: float, growth: float) -> float:
+    """Where a point `y` of the 78030's shank outline goes on a rod whose centres are `longer` apart and whose big-end
+    bore radius is `growth` larger: each end keeps its shape, and the plain shank between 50 and 136 mm stretches."""
+    share = min(max((y - 50.0) / 86.0, 0.0), 1.0)
+    return y + growth * (1.0 - share) + longer * share
+
+
+def _shank_profile_sketch(plane: bd.Plane, L: float, inset: float = 0.0, growth: float = 0.0) -> bd.Sketch:
     """Create a smooth, generously filleted forged H-beam outer silhouette in YZ.
 
     On `bd.Plane.YZ`, local X = world +Y (along rod axis), local Y = world +Z.
@@ -47,6 +74,8 @@ def _shank_profile_sketch(plane: bd.Plane, L: float, inset: float = 0.0) -> bd.S
         (152.5, 19.3 - inset),
         (L - 6.5, 19.3 - inset),
     ]
+    longer = L - _B1A_ROD[0]
+    upper_pts = [*((_along_shank(y, longer, growth), z) for y, z in upper_pts[:-1]), upper_pts[-1]]
     lower_pts = [(y, -z) for y, z in reversed(upper_pts)]
 
     with bd.BuildSketch(plane) as sk:
@@ -63,9 +92,10 @@ def _hbeam_pocket_sketch(
     plane: bd.Plane,
     L: float,
     inset: float = 0.0,
+    growth: float = 0.0,
 ) -> bd.Sketch:
     """Create a tapered forged H-beam lightening pocket profile in YZ."""
-    y0 = 46.0 + inset
+    y0 = 46.0 + growth + inset
     y1 = L - 29.0 - inset
     z0 = 10.2 - inset
     z1 = 5.8 - inset
@@ -109,25 +139,27 @@ def _chamfered_ring_x(
 
 
 @memo
-def build_conrod_unit() -> bd.Compound:
-    """Build one Lycoming 78030-S forged H-beam connecting rod with cap, shells, bushing & bolts."""
-    L = S.conrod_length                        # 165.10 mm
-    r_big_bore = S.conrod_big_end_bore / 2.0   # 29.048 mm
-    r_pin_crank = S.crankpin_dia / 2.0         # 26.9875 mm
+def build_conrod_unit(rod: RodValues = _B1A_ROD, part_number: str = B1A_ROD_PART_NUMBER) -> bd.Compound:
+    """Build one forged H-beam connecting rod with cap, shells, bushing & bolts: the Lycoming 78030-S, or another of its
+    shape at its own sizes (`rod_values`). The comments give the 78030-S's."""
+    L, big_end_bore, crankpin_dia, crankpin_width, big_end_width, small_end_width, bolt_dia, pin_dia = rod
+    r_big_bore = big_end_bore / 2.0            # 29.048 mm
+    growth = r_big_bore - _B1A_ROD[1] / 2.0    # 0: the big end keeps its wall and bolt clearance around another bore
+    r_pin_crank = crankpin_dia / 2.0           # 26.9875 mm
     r_big_od = r_big_bore + 8.3                # 37.35 mm
     # Keep machined cheek width just inside crankpin web clearance (±17.5 mm)
-    w_big = S.conrod_big_end_width - 0.6       # 34.8 mm
+    w_big = big_end_width - 0.6       # 34.8 mm
 
-    r_small_id = S.piston_pin_dia / 2.0        # 14.28 mm
+    r_small_id = pin_dia / 2.0        # 14.28 mm
     r_small_bush_od = r_small_id + 2.4         # 16.68 mm
     r_small_od = r_small_bush_od + 6.5         # 23.18 mm
-    w_small = S.conrod_small_end_width         # 32.0 mm
+    w_small = small_end_width         # 32.0 mm
 
     # 3.0 in rod-bolt centres (±38.1 mm), the usual proportion for the 2.287 in big-end bore; the old
     # 3.19 in spacing put the cap bolts / nuts 102 mm from the crank axis at BDC-down, through the
     # closed forward belly of the crankcase (research/05)
-    bolt_z = 1.5 * 25.4                        # 38.1 mm bolt center from axis
-    r_bolt = S.conrod_bolt_dia / 2.0           # 4.7625 mm
+    bolt_z = 1.5 * 25.4 + growth               # 38.1 mm bolt center from axis
+    r_bolt = bolt_dia / 2.0           # 4.7625 mm
     pad_y = 16.5                               # Machined bolt-head / nut spot-face Y distance
     split_half = 0.15                          # 0.30 mm crisp parting groove at Y=0
 
@@ -189,7 +221,7 @@ def build_conrod_unit() -> bd.Compound:
 
         # 1e. Smoothly blended forged H-beam shank with chamfered rib crests
         shank_secs = [
-            _shank_profile_sketch(bd.Plane.YZ.offset(x_pos), L, inset=inset)
+            _shank_profile_sketch(bd.Plane.YZ.offset(x_pos), L, inset=inset, growth=growth)
             for x_pos, inset in [
                 (-12.2, 1.15),
                 (-10.8, 0.0),
@@ -201,14 +233,14 @@ def build_conrod_unit() -> bd.Compound:
 
         # 1f. Drafted forged H-beam lightening pockets on +X and -X faces
         pkt_pos_secs = [
-            _hbeam_pocket_sketch(bd.Plane.YZ.offset(2.8), L, inset=1.5),
-            _hbeam_pocket_sketch(bd.Plane.YZ.offset(12.8), L, inset=0.0),
+            _hbeam_pocket_sketch(bd.Plane.YZ.offset(2.8), L, inset=1.5, growth=growth),
+            _hbeam_pocket_sketch(bd.Plane.YZ.offset(12.8), L, inset=0.0, growth=growth),
         ]
         bd.add(bd.loft(pkt_pos_secs, ruled=True), mode=bd.Mode.SUBTRACT)
 
         pkt_neg_secs = [
-            _hbeam_pocket_sketch(bd.Plane.YZ.offset(-12.8), L, inset=0.0),
-            _hbeam_pocket_sketch(bd.Plane.YZ.offset(-2.8), L, inset=1.5),
+            _hbeam_pocket_sketch(bd.Plane.YZ.offset(-12.8), L, inset=0.0, growth=growth),
+            _hbeam_pocket_sketch(bd.Plane.YZ.offset(-2.8), L, inset=1.5, growth=growth),
         ]
         bd.add(bd.loft(pkt_neg_secs, ruled=True), mode=bd.Mode.SUBTRACT)
 
@@ -259,7 +291,7 @@ def build_conrod_unit() -> bd.Compound:
             with bd.Locations((-40.0 + split_half, 0.0)):
                 bd.Rectangle(80.0, 120.0)
         bd.extrude(amount=50.0, mode=bd.Mode.SUBTRACT)
-    rod_solid = label_shape(rod_half_bp.part, "conrod_forging_78030", Palette.FORGED_STEEL)
+    rod_solid = label_shape(rod_half_bp.part, f"conrod_forging_{part_number}", Palette.FORGED_STEEL)
 
     with bd.BuildPart() as cap_half_bp:
         bd.add(master_bp.part)
@@ -268,12 +300,12 @@ def build_conrod_unit() -> bd.Compound:
                 bd.Rectangle(220.0, 120.0)
         bd.extrude(amount=50.0, mode=bd.Mode.SUBTRACT)
     # The cap, its shell and its nuts stay on the crankpin when the rod and piston leave.
-    cap_solid = with_role(label_shape(cap_half_bp.part, "conrod_cap_78030", Palette.FORGED_STEEL), "crankshaft")
+    cap_solid = with_role(label_shape(cap_half_bp.part, f"conrod_cap_{part_number}", Palette.FORGED_STEEL), "crankshaft")
 
     # --- 2. Split Tri-Metal Big-End Bearing Shells (Fig 7 item 4) ---
     # Shells stop short of the crankshaft's R4.6-4.8 crankpin root fillets (crankshaft.py cheeks):
     # bearing width <= crankpin width - 2 x 5.0 mm
-    w_shell = min(w_big - 2.4, S.crankpin_width - 2.0 * 5.0)
+    w_shell = min(w_big - 2.4, crankpin_width - 2.0 * 5.0)
     r_shell_od = r_big_bore - 0.03
     r_shell_id = r_pin_crank + 0.05
     with bd.BuildPart() as shell_master:
@@ -359,7 +391,7 @@ def build_conrod_unit() -> bd.Compound:
         children.append(with_role(label_shape(nut_bp.part, f"conrod_nut_{idx}_74646", Palette.COPPER_GASKET),
                                   "crankshaft"))
 
-    return bd.Compound(label="conrod_assembly_78030", children=children)
+    return bd.Compound(label=f"conrod_assembly_{part_number}", children=children)
 
 
 def _build_split_piston_ring(
@@ -716,9 +748,9 @@ def build_piston_unit(
     return bd.Compound(label=f"piston_assembly_{part_number}", children=children)
 
 
-def conrod_parts() -> list[bd.Shape]:
+def conrod_parts(rod: RodValues, part_number: str) -> list[bd.Shape]:
     """The solids of `build_conrod_unit`, in its order."""
-    return list(build_conrod_unit().children)
+    return list(build_conrod_unit(rod, part_number).children)
 
 
 def piston_parts(piston: PistonValues, part_number: str, oil_ring: str) -> list[bd.Shape]:
@@ -734,8 +766,8 @@ def build_piston_rod_at_cylinder(
 ) -> bd.Compound:
     """Place connecting rod + piston for `cyl_number` at exact 4-stroke crank angle.
 
-    `variant` (an `EngineVariant`) supplies the cylinder stations (with their crank radius), rotation sense, rod length and
-    piston; a value its spec does not claim is the IO-320-B1A's. With none it builds the IO-320-B1A.
+    `variant` (an `EngineVariant`) supplies the cylinder stations (with their crank radius), rotation sense, connecting
+    rod and piston; a value its spec does not claim is the IO-320-B1A's. With none it builds the IO-320-B1A.
     """
     iface = I if variant is None else variant.interfaces
     sp = S_B1A if variant is None else variant.spec
@@ -760,7 +792,7 @@ def build_piston_rod_at_cylinder(
     # Rod angle in YZ plane from crankpin -> wrist pin (local rod points along +Y)
     rod_angle_deg = math.degrees(math.atan2(wrist_z - pin_z, wrist_y - pin_y))
 
-    rod = bd.Compound(children=shared(conrod_parts)).rotate(bd.Axis.X, rod_angle_deg).moved(
+    rod = bd.Compound(children=shared(conrod_parts, rod_values(sp), rod_part_number(iface))).rotate(bd.Axis.X, rod_angle_deg).moved(
         bd.Location((st.x, pin_y, pin_z))
     )
     rod.label = f"cyl{cyl_number}_conrod"

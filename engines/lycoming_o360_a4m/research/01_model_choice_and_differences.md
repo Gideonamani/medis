@@ -55,14 +55,24 @@ The catalogue figures were compared by eye, side by side, for the case, cranksha
 | Stroke | 3.875 in | **4.375 in** | documented | 60297-12 Sec. 2 |
 | Crank throw | 49.21 mm | **55.56 mm** | derived | Stroke / 2 |
 | Rod, centre to centre | 6.500 in | **6.750 in** | documented | SSP-1776-5 Ref. 601 (6.7485 to 6.7515 in) |
-| Crankpin | 2.125 in | **2.250 in** | documented | SSP-1776-5 Ref. 501. Chart S lists both sizes; see below |
+| Crankpin | 2.125 in | **2.125 in** | reconstructed | SSP-1776-5 Ref. 501. Chart S lists 2-1/8 and 2-1/4 in; photographs favour the first, see below |
 | Overall width | 32.24 in | **33.37 in** | documented | 60297-30, 60297-12 |
 | Overall height | 23.00 in | **24.59 in** | documented | same |
 | Overall length | 29.05 in | **29.56 in** | documented | same |
 | Weight | | 295 lb | documented | 60297-12 Sec. 2 |
 | Pushrod, middle size, flat tappets | 11.963 in | **12.537 in** | documented | SI 1060U, rods -14 and -36 |
 
-**The crankpin.** Chart S allows 2-1/8 in and 2-1/4 in pins. The A4M's rod (`LW-11750-S`) and bearing (`18M26105`) are both different numbers from the D2J's (`78030-S`, `18M26104`), which fits the larger pin but does not prove it. Status: **unresolved between the two, 2.250 in proposed**.
+**The crankpin.** Chart S allows 2-1/8 in and 2-1/4 in pins. Photographs of a `77037`, an earlier O-360 solid crankshaft, favour the smaller. In the side view the pins measure 83.5 and 84.5 pixels (No. 2 and No. 1) and the 2.375 in main journals 92. That makes the pins 2.16 to 2.18 in against the journals. Against the known throw, which measures 87.3 pixels, they are 2.09 to 2.12 in. A 2-1/4 in pin would measure 87 to 90 pixels. Reading error is about one pixel at each edge. The part photographed is a `77037`, not the `13B47134` in the A4M's own catalogue, so the status is **2.125 in, `reconstructed`**. A bearing or rod drawing for `18M26105` or `LW-11750-S` would settle it.
+
+### The crankshaft photographs
+
+Three views (side, oblique, flange) supplied by the owner on 25 December 2026, from a [sale listing](https://afors.uk/engines+propellors/for-sale/lycoming-77037-o-360-solid-crankshaft-68485) for a `77037` reported removed from an O-360-A4A. Rights remain with the seller, so they are cited here and not published. SHA-256 begins `3f8c256a9ae0ebee` (side), `9ab8e67648bccd13` (oblique), `ed243f208e67c5e1` (flange). They are not in the Drive library yet, so they have no entry in the reference register.
+
+Compared from the same side with the shared crankshaft built at the A4M's sizes:
+
+- **Agrees:** the order and spacing of journals, pins and webs, the slanted ends of the two long webs, and the double oil slinger.
+- **Differs:** the real webs are more sculpted. The webs beside the centre journal are cut away at an angle on the side opposite the pin, where ours are square blocks. The web by the rear journal has a deep notch. A round forging boss stands on the middle of each long web.
+- **Do not copy to the A4M:** the `77037` has six large holes in its propeller flange. The A4M's Fig. 6 shows a plain flange.
 
 ### How far out the cylinder heads move
 
@@ -103,8 +113,8 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 
 | Part | D2J | A4M | What it needs | Evidence for the shape |
 |---|---|---|---|---|
-| Crankshaft | `13B47020` | `13B47134` | New throw, pin and webs. Solid, with other flange bushings (`LW-18819-S` ×5, `LW-18818-S` ×1) | Fig. 6. Web shape: photographs needed |
-| Connecting rod | `78030-S` | `LW-11750-S` | Longer, larger big end | Fig. 9 |
+| Crankshaft | `13B47020` | `13B47134` | New throw, pin and webs. Solid, with other flange bushings (`LW-18819-S` ×5, `LW-18818-S` ×1) | Fig. 6, and the `77037` photographs above |
+| Connecting rod | `78030-S` | `LW-11750-S` | Longer | Fig. 9 |
 | Crankcase | `LW-18402-2` | `11B20061-1SH` | Expected to be our case with small changes: the IO-320-B1A's is `11B20061-3SL`, the same number with another suffix | Fig. 4. Check that the longer throw clears the inside |
 | Cylinder | `LW-12416` | `LW-12427` | 14.4 mm taller. The figure shows the same head and base | Fig. 10. How the extra height is shared between barrel and head is not published |
 | Pushrods and tubes | -08 to -15, `68987` | -28 to -37, `LW-11485` | Longer; follow the cylinder | Fig. 11, SI 1060U |
@@ -119,26 +129,35 @@ The shared sump gasket, housing gasket and studs mean those joints have the same
 
 ## Open points, most useful first
 
-1. **Crankshaft web shape, and room inside the case.** Get clear photographs of a bare `13B47134` or another O-360 solid crankshaft. The camshaft is the same part at the same height, but the pins swing 6.35 mm wider and the big ends are larger, so check rod to camshaft and rod to case before drawing anything on top.
+1. **Room for the rods inside the case.** Measured on 25 December 2026 with our present rod at the A4M's sizes, turned one full turn in 1-degree steps:
+
+   | | O-320 | A4M, 2.125 in pin | A4M, 2.250 in pin |
+   |---|---:|---:|---:|
+   | Rod to camshaft axis, closest | 15.4 mm | 8.6 mm | 7.0 mm |
+   | Room beside our camshaft (11.0 mm radius there) | 4.4 mm | **-2.4 mm** | **-4.0 mm** |
+   | Lowest point of the rod | Z -99.7 mm | Z -106.3 mm | Z -107.9 mm |
+   | Floor of the relief in our case | Z -100.5 mm | the same: **5.8 mm short** | **7.4 mm short** |
+
+   The camshaft `LW-18840` is the same part in both engines, so the real rod clears it. One of our shapes is too large or misplaced: the rod's bolt ends, the camshaft's thin sections or the camshaft height. Find out which, with a source, in step 3. The case needs deeper reliefs.
 2. **Barrel or head.** One dimensioned photograph or drawing of an O-360 cylinder from base flange to head would say where the 14.4 mm goes. Until then, put it in the barrel and mark it `reconstructed`.
 3. **Sump depth.** The engine is 1.59 in taller overall. How much is sump and how much is carburetor is unknown. A side photograph would settle it.
 4. **Mount angle.** SSP-110-3 says only "dynafocal". Retail listings give Lord J-9613-40 mounts for the Archer, the class our [D2J dossier](../../lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md) records for Type 1 (30°). Treat 30° as `reconstructed` until E-286 or a Lord sheet confirms it.
-5. **Crankpin size**, above.
+5. **Crankpin size**: proof for `13B47134` itself, above.
 6. **Dipstick tube `56C23075`.** The two catalogues disagree on its length: 15-1/8 in (A4M, Fig. 15) and 10-9/16 in (D2J, Fig. 13). Our D2J uses the second. Unresolved; no geometry changed.
 
 Two gaps in the shared family also reach this engine: the modelled pushrods are 17.8 mm short, and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected.
 
 ## What the family code needs first
 
-The builders in `families/lycoming_parallel_valve/` read stroke, rod length and crankpin from one shared baseline:
+Done in step 1 (#526): `cranktrain/crankshaft.py` and `cranktrain/piston_rod.py` build the throw, crankpins and rod each engine states, and use the family baseline for what it does not.
 
-- `cranktrain/crankshaft.py` refuses a crankshaft body that differs from the IO-320-B1A's.
-- `cranktrain/piston_rod.py` takes the rod length and big end from the baseline.
+Still to do:
+
 - `cylinder_assembly.py` works out the piston's top position, and so the height of the head, from the baseline.
 
 Order of work proposed, one pull request each:
 
-1. Crankshaft and rod take their sizes from the engine. All six engines unchanged.
+1. Crankshaft and rod take their sizes from the engine. All six engines unchanged. Done, #526.
 2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged.
 3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case.
 4. Its new parts: crankshaft, sump, carburetor, starter ring support, intake pipes, 4370 magneto.

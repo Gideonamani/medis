@@ -39,6 +39,7 @@ from families.lycoming_parallel_valve.reference_spec import R as S_B1A
 
 SYSTEM_TAG = "cranktrain"
 EXPLODE_VECTOR = (120.0, 0.0, 0.0)
+B1A_FORGING_LABEL = "crankshaft_forging_75008"
 
 
 # ---------------------------------------------------------------------------
@@ -117,6 +118,12 @@ def _bellied_flying_web_yz(pin_r: float = 35.8, y_pin: float = 49.2125, belly_ha
     return sk.face()
 
 
+# The throw and crankpin radius the cheek outlines below were drawn at (the O-320s'). Another crankshaft's outlines move
+# out by the difference in throw, and grow around the pin by the difference in pin radius, so the walls stay as thick.
+_DRAWN_THROW = S.crank_radius
+_DRAWN_PIN_R = S.crankpin_dia / 2.0
+
+
 def _build_main_cheek(
     x_main_face: float,
     x_pin_face: float,
@@ -130,6 +137,7 @@ def _build_main_cheek(
     heel_main_taper: float = 3.2,
     fillet_r: float = 4.6,
     flat_n38_pad: bool = False,
+    pin_growth: float = 0.0,
 ) -> bd.Part:
     """Beefy closed-die drop-forged pear/teardrop cheek between a main journal and crankpin.
 
@@ -146,15 +154,16 @@ def _build_main_cheek(
     sgn_pin = -1.0 if pin_y < 0 else 1.0
 
     heel_center = (-sgn_pin * heel_offset, 0.0)
-    yz_face = _hull_yz(heel_center, heel_r, (pin_y, 0.0), pin_boss_r, mid_width_z=mid_width_z)
+    further = abs(pin_y) - _DRAWN_THROW
+    yz_face = _hull_yz(heel_center, heel_r, (pin_y, 0.0), pin_boss_r + pin_growth, mid_width_z=mid_width_z)
     blank = bd.extrude(C.yz_plane(x_lo) * yz_face, amount=thick)
 
     cuts: list[bd.Part] = []
 
     # 1. Local outer-crown axial bevel (keeps straight parallel walls across mid-body per AirPower & Fig 7-17)
     if main_taper > 0.5:
-        y_start = sgn_pin * 35.0
-        y_end = sgn_pin * 90.0
+        y_start = sgn_pin * (35.0 + further)
+        y_end = sgn_pin * (90.0 + further + pin_growth)
         if main_is_hi:
             poly = [
                 (x_hi + 2.5, y_start),
@@ -264,6 +273,7 @@ def _build_rear_cheek_6(
     x_pin_face: float,
     pin_y: float,
     fillet_r: float = 4.2,
+    pin_growth: float = 0.0,
 ) -> bd.Part:
     """Two-tier stepped/waisted forged Rear Cheek #6 matching AirPower photo, redtag photo & IPC Fig 4.
 
@@ -278,13 +288,14 @@ def _build_rear_cheek_6(
     thick = x_hi - x_lo
     x_step = x_lo + 0.56 * thick                    # Rear broad flange = 56%, fwd stepped boss = 44%
     sgn_pin = -1.0 if pin_y < 0 else 1.0
+    further = abs(pin_y) - _DRAWN_THROW
 
     # Tier 1 (aft broad rear-main flange): full rounded contour clearing rear main fillet
-    outer_face = _hull_yz((0.0, 0.0), 34.2, (pin_y, 0.0), 35.4, mid_width_z=76.0)
+    outer_face = _hull_yz((0.0, 0.0), 34.2, (pin_y, 0.0), 35.4 + pin_growth, mid_width_z=76.0)
     tier_aft = bd.extrude(C.yz_plane(x_lo) * outer_face, amount=(x_step - x_lo) + 1.0)
 
     # Tier 2 (forward pinched-waist raised keyhole boss): narrower upper neck -> flared Pin 4 lobe
-    inner_face = _waisted_rear_boss_yz(pin_y=pin_y, pin_r=34.8, neck_r=23.2, waist_z=24.8)
+    inner_face = _waisted_rear_boss_yz(pin_y=pin_y, pin_r=34.8 + pin_growth, neck_r=23.2, waist_z=24.8)
     tier_fwd = bd.extrude(C.yz_plane(x_step - 1.5) * inner_face, amount=(x_hi - x_step) + 1.5)
 
     cheek = C.fuse_all([tier_aft, tier_fwd])
@@ -292,8 +303,8 @@ def _build_rear_cheek_6(
 
     cuts: list[bd.Part] = []
     # 1. Local outer-crown bevel on rear-main face toward Pin 4 crown (starts at |Y|=35 mm)
-    y_start = sgn_pin * 35.0
-    y_end = sgn_pin * 90.0
+    y_start = sgn_pin * (35.0 + further)
+    y_end = sgn_pin * (90.0 + further + pin_growth)
     poly_crown = [
         (x_lo - 2.5, y_start),
         (x_lo, y_start),
@@ -319,13 +330,13 @@ def _build_rear_cheek_6(
         140.0,
         40.0,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-    ).rotate(bd.Axis.X, -sgn_pin * 22.0).moved(bd.Location((0.5 * (x_lo + x_hi), sgn_pin * 58.0, 33.6)))
+    ).rotate(bd.Axis.X, -sgn_pin * 22.0).moved(bd.Location((0.5 * (x_lo + x_hi), sgn_pin * (58.0 + further), 33.6 + pin_growth)))
     pad_bot = bd.Box(
         thick + 8.0,
         140.0,
         40.0,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX),
-    ).rotate(bd.Axis.X, sgn_pin * 22.0).moved(bd.Location((0.5 * (x_lo + x_hi), sgn_pin * 58.0, -33.6)))
+    ).rotate(bd.Axis.X, sgn_pin * 22.0).moved(bd.Location((0.5 * (x_lo + x_hi), sgn_pin * (58.0 + further), -33.6 - pin_growth)))
     cuts.extend([pad_top, pad_bot])
 
     cheek = C.cut_all(cheek, cuts)
@@ -340,6 +351,7 @@ def _build_oblique_flying_web(
     y_aft_pin: float,
     crown_thick: float = 10.6,
     fillet_r: float = 4.6,
+    pin_growth: float = 0.0,
 ) -> bd.Part:
     """Closed-die drop-forged flying web (Cheeks 2 & 5) with straight parallel center walls + local tip bevels.
 
@@ -357,15 +369,16 @@ def _build_oblique_flying_web(
     s2 = -s1
 
     # 1. Plump convex-bellied oval YZ extrusion spanning [x2, x1]
-    yz_face = _bellied_flying_web_yz(pin_r=35.8, y_pin=abs(y_fwd_pin), belly_half_z=44.5)
+    yz_face = _bellied_flying_web_yz(pin_r=35.8 + pin_growth, y_pin=abs(y_fwd_pin), belly_half_z=44.5 + pin_growth)
     yz_solid = bd.extrude(
         C.yz_plane(x2 - 2.0) * yz_face,
         amount=(x1 - x2) + 4.0,
     )
 
     # 2. Straight-sided parallel-walled hexagon in XY with short local outer-crown bevels!
-    y_outer = 88.0
-    y_knee = 44.0  # Dead-straight vertical walls across [-44, +44], bevels strictly on outer tips!
+    further = abs(y_fwd_pin) - _DRAWN_THROW
+    y_outer = 88.0 + further + pin_growth
+    y_knee = 44.0 + further  # Dead-straight vertical walls across [-44, +44] at the O-320 throw, bevels strictly on outer tips!
     pts_xy = [
         (x1, s1 * y_outer),                     # Pin 1 outer fwd crown (flush at x1)
         (x1, s2 * y_knee),                      # Straight vertical fwd wall across entire center!
@@ -399,13 +412,13 @@ def _build_oblique_flying_web(
         190.0,
         16.0,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-    ).moved(bd.Location((0.5 * (x1 + x2), 0.0, 43.2)))
+    ).moved(bd.Location((0.5 * (x1 + x2), 0.0, 43.2 + pin_growth)))
     pad_bot = bd.Box(
         (x1 - x2) + 8.0,
         190.0,
         16.0,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX),
-    ).moved(bd.Location((0.5 * (x1 + x2), 0.0, -43.2)))
+    ).moved(bd.Location((0.5 * (x1 + x2), 0.0, -43.2 - pin_growth)))
     web = C.cut_all(web, [pad_top, pad_bot])
 
     web, _ = C.safe_fillet(web, list(web.edges()), fillet_r, min_r=2.2)
@@ -421,14 +434,14 @@ FlangeValues = tuple[float, float, float, float, float, float, float, float]
 # (loc, part_no, clock_cw_from_pin1_deg, od, dim_b_len)
 BushingValues = tuple[tuple[str, str, float, float, float], ...]
 
-# Crank-body stations the forging shares with the IO-320-B1A: a variant whose interfaces
-# give different values needs its own forging model, so build_crankshaft refuses it.
+# What the rear gear, its dowel and the front nose are still drawn at: a variant whose interfaces or spec give other
+# values is refused. The throw, the crankpins and their bores are the engine's own (`variant_body_values`).
 _SHARED_BODY_STATIONS = (
     "X_FRONT_MAIN_END", "X_OIL_SLINGER_FWD", "X_OIL_SLINGER_AFT", "X_CENTER_MAIN_START",
     "X_CENTER_MAIN_END", "X_REAR_MAIN_START", "X_REAR_MAIN_END", "X_REAR_PILOT_SEAT",
     "X_CRANK_GEAR_HUB_AFT", "X_CYL1", "X_CYL2", "X_CYL3", "X_CYL4",
 )
-_SHARED_BODY_SPEC = ("crank_radius", "crankpin_dia", "crankpin_width", "main_journal_dia")
+_SHARED_BODY_SPEC = ("main_journal_dia",)
 
 
 def flange_values(interfaces=I, spec=S_B1A) -> FlangeValues:
@@ -471,7 +484,7 @@ _B1A_BUSHINGS: BushingValues = bushing_values(I.PROP_FLANGE_BUSHINGS)
 
 # The stations and sizes of a crankshaft's body, as (name, value) pairs with the names above.
 BodyValues = tuple[tuple[str, object], ...]
-_BODY_SIZES = (*_SHARED_BODY_SPEC, "crankpin_bore_id", "crank_rear_counterbore_id")
+_BODY_SIZES = (*_SHARED_BODY_SPEC, "crank_radius", "crankpin_dia", "crankpin_width", "crankpin_bore_id", "crank_rear_counterbore_id")
 _BODY_STATIONS = (*(n for n in _SHARED_BODY_STATIONS if n != "X_CRANK_GEAR_HUB_AFT"), "X_CENTER_MAIN_CENTER", "X_REAR_MAIN_CENTER")
 _DOWEL_YZ = (17.5 * math.cos(math.radians(-20.0)), 17.5 * math.sin(math.radians(-20.0)))
 
@@ -493,6 +506,16 @@ def _body(values: BodyValues) -> SimpleNamespace:
 _B1A_BODY: BodyValues = body_values(I, S, I.CYLINDERS, ((7.1, 0.0, 0.0, 24.0), (S.crank_rear_dowel_base_dia, *_DOWEL_YZ, 10.5)))
 
 
+def variant_body_values(interfaces=I, spec=S_B1A) -> BodyValues:
+    """The body of a parallel-valve engine: its own throw, crankpins and cylinder stations; the family baseline's value
+    for a size its spec does not claim."""
+    sizes = SimpleNamespace(**{n: getattr(spec, n, getattr(S, n)) for n in _BODY_SIZES})
+    for n, c in interfaces.CYLINDERS.items():
+        if abs(c.crank_radius - sizes.crank_radius) > 1e-6:
+            raise ValueError(f"{interfaces.__name__}: cylinder {n} has a throw of {c.crank_radius} and the spec {sizes.crank_radius}")
+    return body_values(I, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"])
+
+
 def _check_shared_body(interfaces, spec) -> None:
     """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
     for name in _SHARED_BODY_STATIONS:
@@ -500,14 +523,14 @@ def _check_shared_body(interfaces, spec) -> None:
         if theirs is not None and abs(float(theirs) - float(getattr(I, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "
-                f"IO-320-B1A forging ({getattr(I, name)}); this builder only varies the prop flange"
+                f"IO-320-B1A forging ({getattr(I, name)}); the rear gear and front nose are drawn at that size"
             )
     for name in _SHARED_BODY_SPEC:
         theirs = getattr(spec, name, None)
         if theirs is not None and abs(float(theirs) - float(getattr(S, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: spec.{name}={theirs} differs from the IO-320-B1A forging "
-                f"({getattr(S, name)}); this builder only varies the prop flange"
+                f"({getattr(S, name)}); the rear gear and front nose are drawn at that size"
             )
 
 
@@ -833,7 +856,7 @@ def _build_forged_crankshaft_solid(
     flange: FlangeValues = _B1A_FLANGE,
     bushings: BushingValues = _B1A_BUSHINGS,
     body_values: BodyValues = _B1A_BODY,
-    label: str = "crankshaft_forging_75008",
+    label: str = B1A_FORGING_LABEL,
 ) -> bd.Part:
     """Build the monolithic forged + ground 4340 steel crankshaft solid (`75008`, or another with the same forging
     shapes at its own stations: `body_values`)."""
@@ -842,6 +865,7 @@ def _build_forged_crankshaft_solid(
     r_pin = b.crankpin_dia / 2.0
     half_pin = b.crankpin_width / 2.0
     R = b.crank_radius
+    grown = r_pin - _DRAWN_PIN_R
 
     # 1. Revolved front nose + long front main journal
     nose = _build_revolved_front_nose(flange, b)
@@ -882,6 +906,7 @@ def _build_forged_crankshaft_solid(
         heel_back_taper=6.2,
         heel_main_taper=2.8,
         fillet_r=4.8,
+        pin_growth=grown,
     )
     # Cheek 2: Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
     cheek2 = _build_oblique_flying_web(
@@ -891,6 +916,7 @@ def _build_forged_crankshaft_solid(
         y_aft_pin=+R,
         crown_thick=10.6,
         fillet_r=4.6,
+        pin_growth=grown,
     )
     # Cheek 3: Pin 2 aft -> Center Main start — plump Z belly + softly rounded tapered heel!
     cheek3 = _build_main_cheek(
@@ -905,6 +931,7 @@ def _build_forged_crankshaft_solid(
         heel_back_taper=9.5,
         heel_main_taper=4.2,
         fillet_r=4.8,
+        pin_growth=grown,
     )
     # Cheek 4: Center Main end -> Pin 3 fwd — plump Z belly + softly rounded tapered heel!
     cheek4 = _build_main_cheek(
@@ -919,6 +946,7 @@ def _build_forged_crankshaft_solid(
         heel_back_taper=9.5,
         heel_main_taper=4.2,
         fillet_r=4.8,
+        pin_growth=grown,
     )
     # Cheek 5: Straight-walled drop-forged flying web with local outer-crown bevels (AirPower & Fig 7-17!)
     cheek5 = _build_oblique_flying_web(
@@ -928,6 +956,7 @@ def _build_forged_crankshaft_solid(
         y_aft_pin=-R,
         crown_thick=10.6,
         fillet_r=4.6,
+        pin_growth=grown,
     )
     # Cheek 6: Two-tier stepped/waisted Rear Main Cheek (AirPower, redtag photo & PC-O-320-B1A Fig 4!)
     cheek6 = _build_rear_cheek_6(
@@ -935,6 +964,7 @@ def _build_forged_crankshaft_solid(
         x_pin_face=b.X_CYL4 - half_pin,
         pin_y=-R,
         fillet_r=4.2,
+        pin_growth=grown,
     )
 
     body = C.fuse_all([nose, thrust_collar, center_main, rear_main, *pins, cheek1, cheek2, cheek3, cheek4, cheek5, cheek6])
@@ -1399,10 +1429,11 @@ def _build_rear_lockplate_and_bolt() -> list[bd.Part]:
 # Public Builder & `@model` Entrypoint
 # ---------------------------------------------------------------------------
 
-def crankshaft_parts(flange: FlangeValues, bushings: BushingValues, include_rear_gear: bool) -> list[bd.Shape]:
+def crankshaft_parts(flange: FlangeValues, bushings: BushingValues, body: BodyValues, forging_label: str,
+                     include_rear_gear: bool) -> list[bd.Shape]:
     """The crankshaft's solids at crank angle 0. These values are all that varies between the engines."""
     children: list[bd.Shape] = [
-        _build_forged_crankshaft_solid(flange, bushings),
+        _build_forged_crankshaft_solid(flange, bushings, body, forging_label),
         _build_front_expansion_plug(flange),
         *_build_prop_flange_bushings(flange, bushings),
         _build_rear_dowel(),
@@ -1426,10 +1457,10 @@ def build_crankshaft(
 
     Defaults to IO-320-B1A (`75012`, 0.27 in flange, `72065-S`/`72064-S`/`72063-S` bushings).
     Pass `interfaces` and `spec` (e.g. `engines.lycoming_o320_d2j.interfaces` and `.spec.S`)
-    to build a variant's prop flange. Only the flange varies: the values `flange_values()`
-    lists, plus the variant's `PROP_FLANGE_BUSHINGS` and `CRANK_ROTATION_SIGN`. The crank
-    body (journals, cheeks, throws, rear gear) is the shared IO-320-B1A forging, and a
-    variant whose body stations differ is refused rather than built at B1A positions.
+    to build a variant: its prop flange (`flange_values`, `PROP_FLANGE_BUSHINGS`), its throw,
+    crankpins and their bores (`variant_body_values`), its `CRANK_ROTATION_SIGN` and, when it
+    has one, its `CRANK_FORGING_LABEL`. The main journals, nose and rear gear are the
+    IO-320-B1A's, and a variant whose main stations differ is refused rather than built there.
 
     `variant` (an `EngineVariant` of `families.lycoming_parallel_valve.variants`) supplies both; explicit
     `interfaces` or `spec` still win, so older callers keep working.
@@ -1447,7 +1478,8 @@ def build_crankshaft(
     flange = flange_values(iface, sp)
     bushings = bushing_values(iface.PROP_FLANGE_BUSHINGS)
 
-    children = shared(crankshaft_parts, flange, bushings, include_rear_gear)
+    forging_label = getattr(iface, "CRANK_FORGING_LABEL", B1A_FORGING_LABEL)
+    children = shared(crankshaft_parts, flange, bushings, variant_body_values(iface, sp), forging_label, include_rear_gear)
     if abs(crank_deg) > 1e-6:
         children = [c.rotate(bd.Axis.X, iface.CRANK_ROTATION_SIGN * crank_deg) for c in children]
 
