@@ -189,7 +189,7 @@ def _filter_z_up(part_number: str, cutaway: bool, state: str = "normal") -> list
     diameter = mm("diameter")
     radius = diameter / 2
     wall = mm("can_wall")
-    thread = mm("thread_major")
+    thread = v.thread_major
     plate_z, seam_top, can_top = st["plate_z"], st["seam_top"], st["can_top"]
     plate_t = mm("base_plate_thickness")
 
@@ -293,7 +293,7 @@ def seal_port(part_number: str = "CH48111-1") -> Port:
         Frame(origin=(0.0, 0.0, 0.0), z_axis=(-1.0, 0.0, 0.0), x_axis=(0.0, 1.0, 0.0)),
         kind="fluid",
         size=mm("gasket_od"),
-        standard=f"3/4-16 UNF-{v.thread_class}",
+        standard=f"{v.thread}-{v.thread_class}",
         source=str(SERIES["gasket_od"].source),
     )
 
@@ -314,5 +314,5 @@ def build_part(part_number: str = "CH48111-1", cutaway: bool = False) -> Part:
         solids=[shape for _, shape, _ in build_filter_parts(part_number, cutaway)],
         part_number=part_number,
         metadata={"manufacturer": "Champion Aerospace", "series": "CH48000",
-                  "thread": f"3/4-16 UNF-{VARIANTS[part_number].thread_class}"},
+                  "thread": f"{VARIANTS[part_number].thread}-{VARIANTS[part_number].thread_class}"},
     )

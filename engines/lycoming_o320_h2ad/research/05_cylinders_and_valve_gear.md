@@ -28,7 +28,7 @@ The first draft here borrowed the 219 mm head. Its pushrod came out 56 mm too sh
 | Lifter 15B28040 | Diameter, ref. 511 | Length and cup. No figure has a size |
 | Rocker, fulcrum, stud place | | Fig. 10 by proportion. The ratio, 1.6, follows from those shapes and is `illustrative` |
 | Rocker box 5 mm above the bore axis | | Chosen, so that the shroud tubes clear the barrel |
-| Head fins, ports, plug bosses | | The parallel-valve head's, with more fins and with the ports moved 19 mm out |
+| Head fins, ports, plug bosses | | The parallel-valve head's, with more fins and with the ports moved 19 mm out. The intake mouth and its bolts are wider since slice 6: [dossier 06](06_oil_system_and_induction.md) |
 | Shroud seat in the case, .955 in | SSP-1776-5 ref. 511 gives a second, larger bore and does not say where it is | Taken as this seat: a 3/4 in tube with the ring LW-R-0.750-275 fits it |
 | Combustion chamber | 9.00:1 | A plain cone to 56 mm radius. **Its volume does not give 9.00:1** |
 

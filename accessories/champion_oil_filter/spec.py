@@ -79,12 +79,17 @@ class FilterVariant:
     length: Claim          # chart column A, taken as gasket face to top of the hex
     thread_class: str      # 2A: the filter carries the male stud
     internal_bypass: bool = False
+    thread: str = "3/4-16 UNF"
+    thread_major: float = 19.05
 
 
 VARIANTS: dict[str, FilterVariant] = {
     "CH48111-1": FilterVariant("CH48111-1", in_claim("length", 5.73, D, f"{CHART}, column A (CH48111-1)"), "2A"),
     "CH48110-1": FilterVariant("CH48110-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48110-1)"), "2A"),
     "CH48108-1": FilterVariant("CH48108-1", in_claim("length", 4.48, D, f"{CHART}, column A (CH48108-1)"), "2B", internal_bypass=True),
+    "CH48103-1": FilterVariant("CH48103-1", in_claim("length", 4.75, REC, "Aircraft Spruce, answer to a buyer's question on the CH48103-1: "
+                                                     "'approximately 4-3/4 in'; not in the Champion chart archived here"),
+                               "2B", thread="13/16-16 UN", thread_major=20.6375),
 }
 
 # Engine applications, from the same chart.

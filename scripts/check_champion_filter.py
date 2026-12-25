@@ -83,7 +83,7 @@ def check_variant(number):
 
     port = seal_port(number)
     if (port.frame.origin != (0, 0, 0) or port.frame.z_axis != (-1, 0, 0)
-            or port.standard != f"3/4-16 UNF-{VARIANTS[number].thread_class}"):
+            or port.standard != f"{VARIANTS[number].thread}-{VARIANTS[number].thread_class}"):
         raise ValueError(f"{number} seal interface changed")
     report = {}
     for cutaway in (False, True):

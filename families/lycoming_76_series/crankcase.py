@@ -24,6 +24,7 @@ NOSE_SEAT = 41.0  # nose bolt washers, from the parting face: an AN6-36A has 82 
 EYE = 3.0
 DOWEL = (12.7, 17.46)  # STD-557: diameter, length
 STUD_HOLE = 13.1
+SUMP_FLANGE, OIL_HOLE = 16.0, 14.5
 FILTER_PAD = ((20.0, 96.0), (28.0, 100.0))  # (|y|, z), Fig. 2 rear view by proportion
 
 # Half sections, (|y|, z), upwards round the outside. The nose sections all have eight points, so that they loft.
@@ -79,11 +80,18 @@ def _cylinder_pad(x: float, v, y0: float) -> list[bd.Shape]:
     return out
 
 
+def _sump_flange(v, side: int) -> bd.Shape:
+    """This side's half of the machined face the sump bolts to."""
+    face = bd.make_face(bd.Polyline(*[(x, side * y, v.sump_z) for x, y in v.sump_outline], close=True))
+    return bd.extrude(face, amount=SUMP_FLANGE, dir=(0, 0, 1)) & _box((-700.0, 0.0), (0.0, 200.0), (v.sump_z, v.sump_z + SUMP_FLANGE))
+
+
 def _outside(v, side: int) -> list[bd.Shape]:
     x_rear, x_wall = v.x_rear, v.rear_chamber[1]
     out = [_loft(NOSE), C.prism_yz(FRONT_BOX, -157.7, -47.7), C.prism_yz(MAIN, -513.0, -150.0),
            C.prism_yz(REAR, x_rear, -498.1),
-           _box((-505.0, -313.2), (0.0, 101.4), (v.sump_z, -84.6))]  # sump skirt
+           _box((-505.0, -313.2), (0.0, 101.4), (v.sump_z, -84.6)),  # sump skirt
+           _sump_flange(v, side)]
     for n, x in v.cylinders[side]:
         out += _cylinder_pad(x, v, 92.0)
     for x in v.rods[-side]:  # the other bank's rods pass between this bank's pads
@@ -118,7 +126,7 @@ def _hollows(v) -> list[bd.Shape]:
     return [C.prism_yz(FRONT_BOX_CAVITY, -121.0, -69.0), C.prism_yz(MAIN_CAVITY, -303.0 - 5.0, -146.0),
             C.prism_yz(MAIN_CAVITY, -490.5, -325.0), C.prism_yz(REAR_CAVITY, a, f), _loft(NOSE_CAVITY),
             _box((-490.5, -330.0), (20.0, 88.0), (v.sump_z - 1.0, -120.0)),
-            *(_box(x, (24.0, 72.0), (-121.0, -110.0)) for x in v.drains),  # crank bay to sump
+            *(_box(x, (24.0, 72.0), (-121.0, -103.0)) for x in v.drains),  # crank bay to sump, through its sloping floor
             _box((a, f), (14.0, 84.0), (v.sump_z - 1.0, -130.0))]
 
 
@@ -136,6 +144,9 @@ def _inside(v, side: int) -> list[bd.Shape]:
         out += [_cyl_y(x, cam, 30.0, 88.0, 35.0), _box((x - 5.0, x + 5.0), (40.0, 72.0), (cam, 146.0))]
     out += [_cyl_y(x, sz * v.thru_z, 0.0, 100.0, 25.0) for x in v.thru_xs for sz in (1, -1)]
     out += [C.cyl_x(v.rear_chamber[1], v.rear_chamber[1] + 3.0, 36.0, 0.0, cam)]
+    out += [C.cyl_z(v.sump_z, v.sump_z + SUMP_FLANGE, 15.0, x, y) & _sump_flange(v, side) for x, y in v.sump_bolts[side]]
+    if side > 0:
+        out.append(C.cyl_z(v.sump_z, v.sump_z + 40.0, 25.0, *v.sump_oil_hole))
     return out
 
 
@@ -166,16 +177,18 @@ def _cuts(v, side: int) -> list[bd.Shape]:
         out += [_cyl_y(x, z, -1.0, seat + 1.0, 6.8), _cyl_y(x, z, seat, 115.0 if seat > 2 * RAIL else POCKET, 13.2)]
         if eye:
             out.append(_box((x - 7.0, x + 7.0), (seat, POCKET), (z, z + 12.0)))
-    out += [C.cyl_z(v.sump_z - 1.0, v.sump_z + 14.0, 6.35, x, y) for x, y in v.sump_bolts]
+    out += [C.cyl_z(v.sump_z - 1.0, v.sump_z + 14.0, 6.35, x, y) for x, y in v.sump_bolts[side]]
     if side > 0:
+        out.append(C.cyl_z(v.sump_z - 1.0, v.sump_z + 34.0, OIL_HOLE, *v.sump_oil_hole))
         (py, pz), idler = v.pump_shaft, v.pump_idler
         out += [_box((-141.5, -42.5), (22.0, 117.0), (-170.0, v.starter_z)),
                 *(C.cyl_z(v.starter_z - 1.0, v.starter_z + 12.0, 8.0, x, y) for x, y in v.starter_studs),
                 _box((-108.0, -88.0), (80.0, 106.0), (100.0, 136.0)),
-                *(_cyl_y(-98.0 + s * 19.0, 118.0 + s * 21.0, 94.0, 106.0, 8.0) for s in (1, -1)),
+                *(_cyl_y(-98.0 + s * 19.0, 118.0 + s * 21.0, 94.0, 106.0, 9.525) for s in (1, -1)),
                 C.cyl_x(x_rear - 8.0, x_rear + 0.8, v.pump_bore, *v.pump),
                 C.cyl_x(x_rear - 8.0, v.rear_chamber[1] + 3.0, v.pump_shaft_dia + 0.1, py, pz),
-                C.cyl_x(x_rear - 8.0, x_rear + 10.0, 14.3, py + idler, pz),
+                C.cyl_x(x_rear - 8.0, x_rear + 10.0, v.pump_idler_dia + 0.1, py + idler, pz),
+                *(C.cyl_x(x_rear - 8.0, x_rear + 8.0, 6.35, y, z) for y, z in v.pump_dowels),
                 *(C.cyl_x(x_rear - 8.0, x_rear + 9.0, 8.0, y, z) for y, z in v.pump_studs),
                 _cyl_y(-540.0, 176.0, 50.0, 100.0, 21.0)]
     else:
@@ -193,10 +206,10 @@ def _cuts(v, side: int) -> list[bd.Shape]:
 def crankcase_half_parts(side: int, values: tuple, label: str) -> list[bd.Shape]:
     """One half in place. `values` are (name, value) pairs of plain data: see the engine's `subassemblies/crankcase.py`."""
     v = SimpleNamespace(**dict(values))
-    v.cylinders, v.rods, v.lifters = dict(v.cylinders), dict(v.rods), dict(v.lifters)
+    v.cylinders, v.rods, v.lifters, v.sump_bolts = (dict(m) for m in (v.cylinders, v.rods, v.lifters, v.sump_bolts))
     before, C.BOP_CHECK = C.BOP_CHECK, False
     try:
-        allowed = [_outline(v.outline, 0.0, 125.0), _box((v.x_rear - 10.0, v.x_rear + 1.0), (0.0, 125.0), (v.sump_z, 208.0))]
+        allowed = [_outline(v.outline, 0.0, 125.0), _box((v.x_rear - 10.0, v.x_rear + 1.0), (0.0, 125.0), (v.sump_z, 208.0)), _sump_flange(v, side)]
         # What stands proud of the parting line: the starter pad on the left, the oil filler on the right.
         allowed.append(_box(v.starter_x, v.starter_y, (v.starter_z, 0.0)) if side > 0 else
                        C.cyl_z(100.0, 200.0, 46.0, v.filler[0], -v.filler[1]))

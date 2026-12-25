@@ -1,6 +1,6 @@
 # O-320-H2AD: architecture, sources and open measurements
 
-Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. No geometry exists yet; `spec.py` and `interfaces.py` hold the sizes and datums, and [the case drawing](02_case_drawing_measurements.md) says how the scaled ones were read. It follows steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md).
+Issue [#450](https://github.com/Gideonamani/medis/issues/450), slice 1. `spec.py` and `interfaces.py` hold the sizes and datums, and [the case drawing](02_case_drawing_measurements.md) says how the scaled ones were read. It follows steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md).
 
 ## Scope and applicability
 
@@ -119,7 +119,8 @@ The journal, crankpin and piston pin match the D2J's chart, so the rods, rod bea
 5. **Cam lobes**: order, lift and timing, and whether opposite cylinders share intake lobes.
 6. **Rocker ratio, stud positions and valve angles.** The pushrod's length is now `documented`: 13.410 in (SI 1060U). A measured distance from the cylinder flange to the rocker cover face would test what follows from it, 269 mm ([05](05_cylinders_and_valve_gear.md)).
 7. **Case rear pads**: pump, filter adapter and magneto faces. PC-122-H Fig. 2 shows one rear view only.
-8. **Sump**: carburettor face and intake openings.
+8. **Sump**: carburettor face, intake openings and depth. They are now scaled from PC-122-H Fig. 14 and its bolt lengths ([06](06_oil_system_and_induction.md)).
+9. **Oil gage**: the shape of its blade, and where it passes the crankshaft ([06](06_oil_system_and_induction.md)).
 
 ## Readiness
 

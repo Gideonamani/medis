@@ -11,6 +11,7 @@ CH48111-1 as `catalog_only`. No standalone motion, model release or installation
 | CH48111-1 | O-320-D2J, C172P 17274010 study, LW-13216 | 5.73 in / 145.542 mm | 2A, male | 18 |
 | CH48110-1 | IO-320-B1A, PA-30 9525 study, LW-13215 | 4.48 in / 113.792 mm | 2A, male | 18 |
 | CH48108-1 | Comparison only, no engine assigned | 4.48 in / 113.792 mm | 2B, female | 18 |
+| CH48103-1 | O-320-H2AD, LW-13906 | about 4-3/4 in / 120.65 mm, from a seller | 13/16-16 2B, female | 17 |
 
 Equal length does not establish interchangeability. The two shorter variants differ at the centre connection.
 

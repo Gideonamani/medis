@@ -28,6 +28,7 @@ class Gear:
     driver: str | None              # key of the gear that drives this one; None for the gear on the crankshaft
     mesh: str = "external"          # "external" or "internal" mesh with the driver
     riders: tuple[str, ...] = ()    # part-name fragments that turn with this gear (bushings, bolts, drive shafts)
+    driver_teeth: int | None = None  # teeth of the gear that drives this one, when that is a second gear on the driver's shaft
     evidence: str = ""              # where the tooth count comes from (evidence category and locator)
 
 
@@ -78,7 +79,7 @@ class GearTrain:
             return float(self.crank_sign)
         d = self[g.driver]
         sign = -1.0 if g.mesh == "external" else 1.0
-        return sign * self.speed(d.key) * d.teeth / g.teeth
+        return sign * self.speed(d.key) * (g.driver_teeth or d.teeth) / g.teeth
 
     def angle(self, key: str, crank_delta_deg: float) -> float:
         """Turn of this gear (deg about engine +X) when the crank turns `crank_delta_deg` from any pose."""
@@ -95,6 +96,8 @@ class GearTrain:
             return crank_phase_deg % self.pitch_deg(key)
         if g.mesh != "external":
             raise NotImplementedError(f"{key}: tooth phase of an internal mesh")
+        if g.driver_teeth is not None:
+            raise NotImplementedError(f"{key}: tooth phase of a gear driven by a second gear on a shaft")
         d = self[g.driver]
         line = math.degrees(math.atan2(g.center_yz[1] - d.center_yz[1], g.center_yz[0] - d.center_yz[0]))
         past = (line - self.tooth_phase_deg(d.key, crank_phase_deg)) % self.pitch_deg(d.key)

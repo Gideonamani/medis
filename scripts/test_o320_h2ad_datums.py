@@ -51,7 +51,9 @@ class GearTests(unittest.TestCase):
             self.assertAlmostEqual(speeds[key], printed, delta=0.005, msg=key)
 
     def test_meshing_gears_touch_and_the_others_do_not(self):
-        gears, meshing = I.GEAR_TRAIN.gears, {frozenset((a.key, b.key)) for a, b in I.GEAR_TRAIN.meshes()}
+        # The oil pump's impellers are behind the case's rear wall, out of the timing gears' plane.
+        gears = [g for g in I.GEAR_TRAIN.gears if g.driver_teeth is None]
+        meshing = {frozenset((a.key, b.key)) for a, b in I.GEAR_TRAIN.meshes()}
         for i, a in enumerate(gears):
             for b in gears[i + 1:]:
                 apart = I.GEAR_TRAIN.center_distance(a.key, b.key)
@@ -137,7 +139,7 @@ class CrankcaseTests(unittest.TestCase):
         self.assertEqual(2 * len(I.THRU_STUD_XS), 2 + 4)
         parts = [I.split_bolt(n)[0] for n in range(1, len(I.SPLIT_BOLTS_XZ) + 1)]
         self.assertEqual([parts.count(p) for p in ("LW-25-1.25", "LW-25-3.38", "STD-2047")], [19, 4, 2])
-        self.assertEqual(2 * len(I.SUMP_BOLTS_XY), 14)
+        self.assertEqual([len(b) for b in (I.SUMP_LONG_BOLTS_XY, I.SUMP_CORNER_BOLTS_XY, I.SUMP_SHORT_BOLTS_XY)], [5, 2, 7])
         self.assertEqual(len(I.PUMP_STUDS_YZ) + len(I.MAGNETO_STUDS_YZ) + len(I.STARTER_STUDS_XY), 8 + 1)
 
     def test_a_through_stud_passes_a_cylinder_of_each_bank(self):
@@ -152,6 +154,40 @@ class CrankcaseTests(unittest.TestCase):
             crossed = sum((z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0)
                           for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1]))
             self.assertEqual(crossed % 2, 1, (x, z))
+
+
+def _inside(outline, x, y) -> bool:
+    return sum((y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+               for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1])) % 2 == 1
+
+
+class SumpTests(unittest.TestCase):
+    """The joint read off PC-122-H Fig. 14, and the runners that leave the sump for the intake ports."""
+
+    def test_every_bolt_and_the_oil_hole_are_on_the_joint(self):
+        for x, y in (*I.SUMP_BOLTS_XY, I.SUMP_OIL_HOLE_XY):
+            self.assertTrue(_inside(I.SUMP_OUTLINE_XY, x, y), (x, y))
+
+    def test_a_runner_points_at_its_port_and_misses_the_long_bolts(self):
+        for n, c in I.CYLINDERS.items():
+            port = (c.x + 47.0 * c.bank_sign, 290.0 * c.bank_sign)
+            line, end, way = I.runner(n, port)
+            left = (port[0] - end[0], port[1] - end[1])
+            self.assertAlmostEqual(way[0] * left[1] - way[1] * left[0], 0.0, places=6)
+            self.assertGreater(way[0] * left[0] + way[1] * left[1], 66.0, "room for the pipe's bend")
+            bore = 0.5 * I.S.intake_pipe_od - 3.0
+            for (x0, y0, _), (x1, y1, _) in zip((*line, end), (*line[1:], end)):
+                for bx, by in I.SUMP_LONG_BOLTS_XY:
+                    d2 = (x1 - x0) ** 2 + (y1 - y0) ** 2
+                    t = 0.0 if not d2 else min(1.0, max(0.0, ((bx - x0) * (x1 - x0) + (by - y0) * (y1 - y0)) / d2))
+                    self.assertGreater(((x0 + t * (x1 - x0) - bx) ** 2 + (y0 + t * (y1 - y0) - by) ** 2) ** 0.5, bore + 3.45 + 3.0)
+
+    def test_the_oil_pump_impellers_turn_against_each_other_at_one_speed(self):
+        teeth = I.GEAR_TRAIN["oil_impeller"].teeth
+        self.assertAlmostEqual(I.GEAR_TRAIN.center_distance("pump", "oil_impeller"), teeth * I.GEAR_MODULE)
+        self.assertEqual(I.GEAR_TRAIN.speed("oil_impeller"), -I.GEAR_TRAIN.speed("pump"))
+        with self.assertRaises(NotImplementedError):
+            I.GEAR_TRAIN.tooth_phase_deg("oil_impeller")
 
 
 class EvidenceTests(unittest.TestCase):
