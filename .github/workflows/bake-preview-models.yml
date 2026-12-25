@@ -256,6 +256,7 @@ jobs:
           mkdir -p build/registry
           if [ -n "$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ] && git fetch origin "$BRANCH"; then
             git show "origin/$BRANCH:preview-lab/registry/models.json" > build/registry/earlier.json
+            git show "origin/$BRANCH:preview-lab/registry/home-pictures.json" > build/registry/earlier-home.json || rm -f build/registry/earlier-home.json
           fi
           git fetch origin main
           git show origin/main:preview-lab/registry/models.json > build/registry/main.json
@@ -299,10 +300,12 @@ jobs:
           # versions are archived on Google Drive.
           git fetch origin main
           git show origin/main:preview-lab/registry/models.json > build/registry/main.json
+          git show origin/main:preview-lab/registry/home-pictures.json > build/registry/main-home.json
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
             --jq '.assets | sort_by(.id) | .[] | "\(.id)\t\(.name)"' > build/registry/assets.tsv
           python3 scripts/prune_preview_release.py build/registry/assets.tsv --limit 300 \
             --registry build/registry/main.json --registry build/registry/earlier.json \
+            --registry build/registry/main-home.json --registry build/registry/earlier-home.json \
             --keep $(for f in $files; do basename "$f"; done) > build/registry/retired.tsv
           echo "Retiring $(wc -l < build/registry/retired.tsv) of $(wc -l < build/registry/assets.tsv) release files"
           while IFS=$'\t' read -r id asset; do
@@ -345,6 +348,33 @@ jobs:
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
 
+      # Home's pictures are renders of these models (issue #490). Each is retaken when a model it shows, or its recipe,
+      # has changed. Trouble here never holds back the models: a picture that fails keeps its last good version, and
+      # because it still records the old model, the next bake tries it again.
+      - name: Retake the Home pictures of changed models
+        if: steps.baked.outputs.any == 'true'
+        timeout-minutes: 12
+        continue-on-error: true
+        run: |
+          cd preview-lab
+          retake() {
+            node scripts/capture-home-pictures.mjs --write --commit "$SHA" --release-base "$RELEASE_BASE" \
+              --out ../build/home-pictures --summary ../build/registry/pictures.md || return 1
+            if compgen -G "../build/home-pictures/*.webp" > /dev/null; then
+              gh release upload "$TAG" ../build/home-pictures/*.webp --clobber || return 1
+              # Download them as the deploy will, and check sizes and hashes.
+              rm -f public/thumbnails/home-*.webp
+              node scripts/fetch-assets.mjs --max-total-mb 100 || return 1
+              npm run validate:registry || return 1
+            fi
+          }
+          if ! retake; then
+            git checkout -- registry/home-pictures.json
+            echo "**Home pictures not retaken, the last ones stay.** The run's log has the reason." > ../build/registry/pictures.md
+            echo "::warning::Home pictures were not retaken; the last ones stay"
+          fi
+          cat ../build/registry/pictures.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Open or update the registry pull request
         id: registry
         if: steps.baked.outputs.any == 'true'
@@ -354,10 +384,13 @@ jobs:
           git checkout -- preview-lab/registry/models.json
           python3 scripts/update_preview_registry.py build/preview-bake/*.bake.json --release-base "$RELEASE_BASE" \
             --carry build/registry/earlier.json --failed "$MISSING" --pr-body build/registry/body.md --checks build/registry/checks.md
+          if [ -f build/registry/pictures.md ]; then
+            { echo; echo "### Home pictures"; echo; cat build/registry/pictures.md; } >> build/registry/body.md
+          fi
           python3 scripts/preview_freshness.py --markdown > /dev/null  # the registry still parses
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview-lab/registry/models.json
+          git add preview-lab/registry/models.json preview-lab/registry/home-pictures.json
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
           git push --force origin "$BRANCH"
           title="Preview Lab: rebake models from main ${SHA::7}"

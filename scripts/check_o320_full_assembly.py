@@ -372,9 +372,10 @@ def main() -> int:
 
     if parts is not None:
         from engines.lycoming_o320_d2j.subassemblies import ipc_hardware
+        from scripts.geometry_cache import stored_facts
 
         if args.engine in ipc_hardware.LISTS:
-            wrong = ipc_hardware.problems(args.engine, set(part_names))
+            wrong = ipc_hardware.problems(args.engine, set(part_names), stored_facts(ipc_hardware.fitted, args.engine))
             extra_checks.append(("Parts-list hardware matches the engine's own catalogue", not wrong, "; ".join(wrong)))
         else:
             fitted = [n for n in part_names if n.startswith("Hw_")]

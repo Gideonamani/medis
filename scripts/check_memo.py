@@ -10,6 +10,8 @@ does it (``cad.engine.model.BuildContext.memo``):
 * each later call with equal arguments gets a new placement of that kept result;
 * arguments are keyed by value only when they are plain (numbers, strings, booleans, None, and tuples of them);
   any other call, and any result that is not geometry, runs the builder as before;
+* with the geometry store on (``scripts/geometry_cache.py``), the first call of a run takes the result from there when
+  nothing the builder can reach has changed since it was stored (``stored_call``);
 * inside a real ``cad`` build nothing changes: ``cad`` memoises as it always does.
 
 The hook wraps ``cad.engine.model.Memo.__call__``; ``scripts/test_check_memo.py`` pins that behaviour against the
@@ -61,6 +63,8 @@ def run_memo():
     """Memoise @memo builders for the duration of the block (see the module docstring); yields its MemoStats."""
     from cad.engine import model as CM
 
+    from scripts.geometry_cache import stored_call
+
     stats = MemoStats()
     if os.environ.get("CAD_RUN_MEMO", "1") == "0":
         yield stats
@@ -87,7 +91,7 @@ def run_memo():
             stats.hits += 1
             stats.names[self.name] = stats.names.get(self.name, 0) + 1
             return placement(kept[key])
-        result = self.function(*args, **kwargs)
+        result = stored_call(self.function, args, kwargs)
         if _geometric(result):
             stats.misses += 1
             kept[key] = placement(result)

@@ -32,6 +32,7 @@ import check_h2ad_cranktrain as train  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
+from scripts.proofs import measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -66,6 +67,10 @@ def _loose(compound) -> list:
     return parts
 
 
+def _distance(a, b) -> float:
+    return a.distance_to(b)
+
+
 def _lobe_gap(lifter, cam) -> float:
     """How far the lifter's face stands off its lobe, measured on the slice of camshaft in front of it."""
     box = lifter.bounding_box()
@@ -79,13 +84,8 @@ def _compare(ones, others, fails: list[str], where: str) -> int:
         if a is b or not train._near(box_a, box_b, 0.0):
             continue
         pairs += 1
-        big, small, box = (a, b, box_b) if len(a.faces()) > len(b.faces()) else (b, a, box_a)
-        if len(big.faces()) > 200:
-            big = case_check._around(big, box)
-            if big is None:
-                continue
-        common = small & big  # directly: measuring the distance first takes minutes for a piston in its cylinder
-        volume = 0.0 if common is None else sum(s.volume for s in common.solids())
+        big, small = (a, b) if len(a.faces()) > len(b.faces()) else (b, a)
+        volume = measured("h2ad-overlap", case_check.overlap_near, small, big)
         if volume > VOLUME_TOL:
             fails.append(f"{where}: {a.label} / {b.label}: overlap {volume:.1f} mm3")
     return pairs
@@ -120,7 +120,7 @@ def check_mechanism(fails: list[str]) -> dict:
     bore = bd.Solid.make_cylinder(S.bore / 2, Y.CHAMBER_START + 20.0, bd.Plane(origin=(0, 0, -20.0)))
     gas = bore.fuse(bd.Solid.make_cone(S.bore / 2, Y.CHAMBER_TOP_R, Y.ROOF - Y.CHAMBER_START, bd.Plane(origin=(0, 0, Y.CHAMBER_START))))
     tubes = [p.moved(Y.BOX) for side in ("intake", "exhaust") for p in Y.shroud_parts(side) if "tube" in p.label]
-    out["tube_to_bore_mm"] = round(min(gas.distance_to(p) for p in tubes), 2)
+    out["tube_to_bore_mm"] = round(min(measured("h2ad-gap", _distance, gas, p) for p in tubes), 2)
     if out["tube_to_bore_mm"] < MIN_WALL:
         fails.append(f"a shroud tube is {out['tube_to_bore_mm']} mm from the bore or chamber")
     for lift in LIFTS:
@@ -142,7 +142,7 @@ def check_mechanism(fails: list[str]) -> dict:
             part = lambda key: next(p for p in group if key in p.label)  # noqa: B023, E731
             for a, b in (("rocker_LW15014", "fulcrum_LW15407"), ("rocker_LW15014", "pushrod"),
                          ("rocker_LW15014", "valve_cap" if side == "exhaust" else "valve_17A")):
-                gap = part(a).distance_to(part(b))
+                gap = measured("h2ad-gap", _distance, part(a), part(b))
                 if gap > 0.25:
                     fails.append(f"lift {lift:g}: {side} {a} is {gap:.2f} mm from its {b}")
     if lift := next((v for v in out["lifts"].values() if v["valve_mm"] <= 0 and v["rocker_deg"] > 0), None):
@@ -176,7 +176,7 @@ def check_running(fails: list[str]) -> dict:
             _compare(gear, case_check.case(), fails, f"{deg:g} deg")
             _compare(lifters, cam + crank + [q for group in rods.values() for q in group], fails, f"{deg:g} deg")
             for body, _ in lifters:
-                if "body" in body.label and (gap := _lobe_gap(body, cam[0][0])) > LOBE_GAP:
+                if "body" in body.label and (gap := measured("h2ad-gap", _lobe_gap, body, cam[0][0])) > LOBE_GAP:
                     fails.append(f"{deg:g} deg: {body.label} is {gap:.2f} mm off its lobe")
             valves = [q for q in gear if stated_motion(q[0]).kind == "valve" and "_valve_17" in q[0].label]
             _compare(rods[n], valves + [q for q in parts if "barrel" in q[0].label or "cast_head" in q[0].label], fails, f"{deg:g} deg")

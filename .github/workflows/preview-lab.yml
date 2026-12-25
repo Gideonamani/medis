@@ -73,7 +73,7 @@ jobs:
           path: |
             preview-lab/public/assets/models
             preview-lab/public/thumbnails
-          key: preview-lab-assets-${{ hashFiles('preview-lab/registry/models.json') }}
+          key: preview-lab-assets-${{ hashFiles('preview-lab/registry/models.json', 'preview-lab/registry/home-pictures.json') }}
 
       - name: Fetch and SHA-256 verify latest models & thumbnails from Google Drive
         working-directory: preview-lab

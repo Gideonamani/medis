@@ -2,8 +2,9 @@ import { icons } from './icons.ts';
 import { openSheet } from './sheet.ts';
 import { openSettingsSheet } from './settings-sheet.ts';
 import { showToast } from './toast.ts';
+import type { SectionId } from './preferences.ts';
 
-export type AppSection = 'explore' | 'manuals' | 'arcade' | null;
+export type AppSection = SectionId | null;
 
 export interface AppShellInfo {
   modelsInDevelopment: number;
@@ -11,10 +12,13 @@ export interface AppShellInfo {
 }
 
 const SECTIONS = [
+  { id: 'home', label: 'Home', hash: '#/home', icon: icons.home },
   { id: 'explore', label: 'Explore', hash: '#/library', icon: icons.cube },
   { id: 'manuals', label: 'Manuals', hash: '#/manuals', icon: icons.book },
   { id: 'arcade', label: 'Arcade', hash: '#/arcade', icon: icons.gamepad },
 ] as const;
+
+export const sectionHash = (id: SectionId): string => SECTIONS.find((section) => section.id === id)!.hash;
 
 function sectionLinks(active: AppSection, withIcons: boolean): string {
   return SECTIONS.map(
@@ -87,7 +91,7 @@ export function createAppHeader(active: AppSection, info: AppShellInfo): HTMLEle
   header.className = 'app-header';
   header.innerHTML = `
     <div class="app-header-inner">
-      <a class="wordmark" href="#/library"><strong>MEDIS</strong> <span>Preview Lab</span></a>
+      <a class="wordmark" href="#/home"><strong>MEDIS</strong> <span>Preview Lab</span></a>
       <nav class="app-tabs" aria-label="Sections">${sectionLinks(active, false)}</nav>
       <div class="app-header-actions">
         <button class="menu-btn" data-act="share-page" aria-label="Share this page">${icons.share(22)}</button>

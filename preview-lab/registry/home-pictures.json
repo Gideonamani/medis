@@ -1,0 +1,114 @@
+{
+  "schema": "medis.home-pictures/v1",
+  "note": "Pictures on the Home page: renders of the published models. The bake retakes them (scripts/capture-home-pictures.mjs) when a model in madeFrom, or the recipe, changes; do not edit by hand.",
+  "pictures": {
+    "closed": {
+      "file": "home-closed-a7b9c4f8.webp",
+      "bytes": 21080,
+      "sha256": "a7b9c4f8f861fb99f17c6dddc5d2aff1016fbcfc80eefa978d7b447cf9455214",
+      "width": 819,
+      "height": 1033,
+      "driveId": "1SoSQxaYvM0sUQWkxuJOpYt_yxEpgcW_1",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "open": {
+      "file": "home-open-ab86544f.webp",
+      "bytes": 33014,
+      "sha256": "ab86544f063ecec2c9a20375b636a1186e8af731d015df8f39d14d87a5bd7b2f",
+      "width": 819,
+      "height": 1033,
+      "driveId": "1B4ux1LMJ6C_KgVckOW5yd3AP0rOW6Tvd",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "xray": {
+      "file": "home-xray-9a068295.webp",
+      "bytes": 121764,
+      "sha256": "9a0682957ce3f1a86b96c1c101af87ec3ae3e51dff7f11b79615d7a2b50eb54d",
+      "width": 819,
+      "height": 1033,
+      "driveId": "15fgKyvnFHTxdmGKFIgPb-Zp3PvynqDdX",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "cut": {
+      "file": "home-cut-945ef449.webp",
+      "bytes": 52420,
+      "sha256": "945ef4491ac9e397367baa50a1e5b2d06a5f86712a1901608389facb11c8a381",
+      "width": 898,
+      "height": 714,
+      "driveId": "1WGoheLehlODmZi6afthfLUBTYGEhkdaU",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "exploded": {
+      "file": "home-exploded-35f7bf32.webp",
+      "bytes": 98334,
+      "sha256": "35f7bf32c4826a923b88cab3ae001d6af779ac5c01a4742d9f6a6e680a299960",
+      "width": 859,
+      "height": 1040,
+      "driveId": "1VFiZLm_rA2A6urxUG208-1XlXpiFHyDp",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "airflow": {
+      "file": "home-airflow-3b5dc461.webp",
+      "bytes": 80594,
+      "sha256": "3b5dc4611a217ac8f5108770581ac5ae3e8ade4d1b7eef57aa953bce7f833b1e",
+      "width": 760,
+      "height": 586,
+      "driveId": "1uSbJlizlMbMW62lcgk8IshxKALnxw8Um",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "fluids": {
+      "file": "home-fluids-d400580a.webp",
+      "bytes": 128662,
+      "sha256": "d400580a817850329037c1c99c657f17b744cc3ef0341815300126271aaa31eb",
+      "width": 760,
+      "height": 680,
+      "driveId": "1fxuPYowXDiqIC4j9SmuiVMU7lzGc6qSo",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "ignition": {
+      "file": "home-ignition-b98816c7.webp",
+      "bytes": 132140,
+      "sha256": "b98816c7387d3bddf83ba0ac320ef1f99c074a4d4b47793f99c7ac3eb7c57a5f",
+      "width": 760,
+      "height": 680,
+      "driveId": "1lCPxUo4z2FnkfB2M51ODV3AhlLBEbnaV",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "moving": {
+      "file": "home-moving-dbc73376.webp",
+      "bytes": 36116,
+      "sha256": "dbc7337648240923c51c6a890827413d970791ea1e488c6aaee74a66e9bfa762",
+      "width": 760,
+      "height": 442,
+      "driveId": "1s-zIYb89ya_xh_77j8hacz9J_GEMb1kj",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "catalogue": {
+      "file": "home-catalogue-acbdcc57.webp",
+      "bytes": 43188,
+      "sha256": "acbdcc57a944720f7bfe21dbc92b181015b61c1004ed2f2e688b34957f86c0a2",
+      "width": 1000,
+      "height": 710,
+      "driveId": "1JHfsZB09kJSm7wpAHZT7sv04oW3AbdQe",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "dissect": {
+      "file": "home-dissect-67b2a5b3.webp",
+      "bytes": 54870,
+      "sha256": "67b2a5b36bffeb23b17c0a6a24f183b34803450b8ab6d9ab0e90b1fa08f3b2dc",
+      "width": 1000,
+      "height": 710,
+      "driveId": "1Va8VU1dVq7eyqx7nJ8IKSmhScON_VqR6",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    },
+    "quiz": {
+      "file": "home-quiz-62fcdc48.webp",
+      "bytes": 45370,
+      "sha256": "62fcdc48b009af81dc746d2313ca446cf181eb5011fa376e95217fff26384447",
+      "width": 760,
+      "height": 572,
+      "driveId": "1p6CQUQFPzgLjhmjR7mkIB7bkGZJfrL6d",
+      "sourceCommit": "53c56c1c13329744215aec098a789775e2b7b99a"
+    }
+  }
+}
