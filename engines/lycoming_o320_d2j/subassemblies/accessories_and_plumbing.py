@@ -634,9 +634,8 @@ def rocker_clip_screw(tag: str) -> bd.Solid:
     from families.lycoming_parallel_valve import cylinder_assembly as CA
 
     cyl, hole_index = HR.ROCKER_CLIPS[tag]
-    hx, hy = CA._cover_hole_centers()[hole_index - 1]
-    face = CA.ROCKER_FACE + CA.COVER_GASKET_THICKNESS + CA.COVER_FLANGE_THICKNESS
-    local = CA._cover_screw(hx, hy, face + HR.CLIP_TAB_T)
+    seat = CA.cover_screw_seat(hole_index - 1)
+    local = CA._cover_screw(seat.X, seat.Y, seat.Z + HR.CLIP_TAB_T)
     return styled(local.moved(CA.cylinder_mount_pose(I.CYLINDERS[cyl])), f"Support_{tag}_rocker_box_screw_STD-1874",
                   Palette.PLATED_BOLT_STEEL)
 

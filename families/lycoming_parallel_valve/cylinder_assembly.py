@@ -31,6 +31,10 @@ TDC_PIN = S.conrod_length + S.crank_radius - S.crankcase_deck_half_width
 CHAMBER_START = TDC_PIN + S.piston_compression_height + S.cylinder_fit_clearance
 CHAMBER_ROOF = CHAMBER_START + S.head_chamber_depth
 ROCKER_FACE = S.head_rocker_face_station
+# The rocker box, its cover and its drain are drawn in a frame of their own: centred on the cover flange, with the gasket
+# face at BOX_FACE. BOX puts that frame on this family's head. The O-320-H2AD has the same cover and its own place for it.
+BOX_FACE = 219.0
+BOX = bd.Location((0, S.head_rocker_box_offset, ROCKER_FACE - BOX_FACE))
 VALVE_X = (-S.head_valve_half_spacing, S.head_valve_half_spacing)
 VALVE_Y = S.head_valve_axis_offset
 SHAFT_Y = S.head_rocker_shaft_y
@@ -123,13 +127,19 @@ def _rocker_plate(start, end, inset=0):
 
 def _rocker_cavity(through_face=0):
     return _rocker_plate(
-        ROCKER_FACE - ROCKER_CAVITY_DEPTH, ROCKER_FACE + through_face, ROCKER_RIM_INSET,
+        BOX_FACE - ROCKER_CAVITY_DEPTH, BOX_FACE + through_face, ROCKER_RIM_INSET,
     )
 
 
 def _cover_hole_centers():
     # PC-303 Fig. 21 specifies six installed screws for each B1A cover.
     return ((-59, -29), (59, -29), (-58, 33), (58, 33), (0, -55), (0, 55))
+
+
+def cover_screw_seat(index):
+    """Local centre of a cover screw's seat on the installed cover's flange."""
+    x, y = _cover_hole_centers()[index]
+    return bd.Vector(x, y + S.head_rocker_box_offset, ROCKER_FACE + COVER_GASKET_THICKNESS + COVER_FLANGE_THICKNESS)
 
 
 @memo
@@ -145,7 +155,7 @@ def _barrel():
     flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
     barrel = flange.fuse(_cylinder(PILOT_RADIUS, -S.cylinder_pilot_length, CHAMBER_START))
     for index in range(int(S.barrel_fin_count)):
-        z = flange_end + S.barrel_fin_pitch * (index + 1)
+        z = S.head_joint_station - S.barrel_fin_pitch * (S.barrel_fin_count - index)  # stacked under the head
         radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
     barrel = barrel - _cylinder(BORE_RADIUS, -S.cylinder_pilot_length - 1, CHAMBER_START + 1)
@@ -157,7 +167,7 @@ def _barrel():
 
 def _port_endpoints(x):
     # The two mouths sit on the same service face, with their lugs canted in opposite directions.
-    return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.68, -83, CHAMBER_ROOF + 3)
+    return (x, VALVE_Y, CHAMBER_ROOF + 5), (x * 1.68, -83, S.head_port_station)
 
 
 def cylinder_mount_pose(station):
@@ -187,13 +197,14 @@ def spark_connector(side):
     return mouth + axis * S.spark_terminal_reach, axis
 
 
-_BASELINE_DRAIN = ((47, -48, ROCKER_FACE - 12), (47, -65, ROCKER_FACE - 5))
+_BASELINE_DRAIN = tuple((47, y + S.head_rocker_box_offset, ROCKER_FACE - z) for y, z in ((-48, 12), (-65, 5)))
 
 
 def drain_connector(layout=BASELINE_ROCKER_BOX):
     """Local outlet tip of the MS20823-6D rocker drain elbow and its outward axis."""
     if layout.clearance_review:
         face, axis = _review_drain_seat()
+        face += BOX.position
         outlet_dir = (axis + bd.Vector(0, 0, 1)).normalized()
         return face + axis * 5 + outlet_dir * 13, outlet_dir
     inner, tip = (bd.Vector(p) for p in _BASELINE_DRAIN)
@@ -228,7 +239,7 @@ def _port_bolt_centers(x):
 def _plug_path(side):
     # Port-side boss sits between and below the two mouths. The opposite plug is oblique.
     inner = (0, side * 20, CHAMBER_ROOF - 7)
-    mouth = (0, side * (87 if side < 0 else 82), CHAMBER_ROOF + (-18 if side < 0 else 10))
+    mouth = (0, side * (87 if side < 0 else 82), S.head_lower_plug_station if side < 0 else CHAMBER_ROOF + 10)
     return inner, mouth
 
 
@@ -314,6 +325,13 @@ def _shroud_stop(start, axis, layout):
     return start + axis * ((layout.shroud_end - start.Z) / axis.Z)
 
 
+def _head_core(top):
+    """Casting behind the fins: level with the ports, then rising to the rocker box, which stands above the bore axis."""
+    lift = S.head_rocker_box_offset
+    return _round_plate(127, 131, 24, CHAMBER_ROOF + 3, S.head_port_station + S.head_port_radius + 6).fuse(
+        _round_plate(127, 131, 24, CHAMBER_ROOF + 3, top, y=lift))
+
+
 @memo
 def _head(layout=BASELINE_ROCKER_BOX):
     start = S.head_joint_station
@@ -321,13 +339,13 @@ def _head(layout=BASELINE_ROCKER_BOX):
     head = _cylinder(PILOT_RADIUS + 4, start, CHAMBER_ROOF + 6)
     if layout.clearance_review:
         head = head.fuse(
-            _round_plate(127, 131, 24, CHAMBER_ROOF + 3, ROCKER_FACE - 28),
-            _cover_mount_casting(),
+            _head_core(ROCKER_FACE - 28),
+            _cover_mount_casting().moved(BOX),
         )
     else:
         head = head.fuse(
-            _round_plate(127, 131, 24, CHAMBER_ROOF + 3, ROCKER_FACE - 14),
-            _rocker_plate(ROCKER_FACE - 24, ROCKER_FACE),
+            _head_core(ROCKER_FACE - 14),
+            _rocker_plate(BOX_FACE - 24, BOX_FACE).moved(BOX),
         )
     # The marked core exhibits a broad skirt and a narrower, denser fin bank toward the rockers.
     for index in range(int(S.head_lower_fin_count)):
@@ -342,9 +360,9 @@ def _head(layout=BASELINE_ROCKER_BOX):
         fin = _round_plate(2 * (S.head_fin_half_width - setback), 2 * (S.head_fin_half_height - setback * 1.45),
                            31 - min(index, 7), z, z + S.head_fin_thickness, y=3)
         head = head.fuse(fin)
-    head = head - _rocker_cavity(through_face=1)
+    head = head - _rocker_cavity(through_face=1).moved(BOX)
     for x, y in _cover_hole_centers():
-        head = head - _cylinder(3.3, ROCKER_FACE - COVER_SCREW_SHANK_LENGTH, ROCKER_FACE + 1, x, y)
+        head = head - _cylinder(3.3, ROCKER_FACE - COVER_SCREW_SHANK_LENGTH, ROCKER_FACE + 1, x, y + S.head_rocker_box_offset)
 
     for index, x in enumerate(VALVE_X):
         seat_radius = (S.head_intake_seat_od, S.head_exhaust_seat_od)[index] / 2
@@ -579,8 +597,9 @@ def _rocker_gear(layout=BASELINE_ROCKER_BOX, cylinder=1, crank_deg=0.0):
         yield label_shape(button, f"rocker_thrust_button_{sign}_LW-12892", Palette.MACHINED_STEEL)
     if not raised:
         retainer_z = ROCKER_FACE - 13
-        retainer = _round_plate(43, 8, 3, retainer_z, retainer_z + 1.7, y=49)
-        retainer = retainer - _cylinder(2, retainer_z - 1, retainer_z + 3, 0, 49)
+        y = S.head_rocker_socket_y + 10
+        retainer = _round_plate(43, 8, 3, retainer_z, retainer_z + 1.7, y=y)
+        retainer = retainer - _cylinder(2, retainer_z - 1, retainer_z + 3, 0, y)
         yield label_shape(retainer, "shroud_lockplate_LW-12272", Palette.FASTENER_CADMIUM)
     for index, x in enumerate(VALVE_X, 1):
         side = SIDES[index - 1]
@@ -637,9 +656,9 @@ def _cover_flange(start, end, inset=0):
 def _cover_mount_casting():
     # The short bevel leaves a continuous cast gasket land behind the stamping.
     sections = [
-        bd.Plane.XY.offset(ROCKER_FACE - 30) * bd.RectangleRounded(127, 131, 24),
-        bd.Plane.XY.offset(ROCKER_FACE - 5) * _cover_mount_outline(1.015),
-        bd.Plane.XY.offset(ROCKER_FACE) * _cover_mount_outline(1.007),
+        bd.Plane.XY.offset(BOX_FACE - 30) * bd.RectangleRounded(127, 131, 24),
+        bd.Plane.XY.offset(BOX_FACE - 5) * _cover_mount_outline(1.015),
+        bd.Plane.XY.offset(BOX_FACE) * _cover_mount_outline(1.007),
     ]
     return bd.loft(sections, ruled=True)
 
@@ -698,13 +717,13 @@ def _cover_screw(x, y, bearing_plane):
 
 def _cover(depth=BASELINE_ROCKER_BOX.cover_depth, gasket_inset=0):
     # Keep the current head-side mounting register until it can be measured.
-    bottom = ROCKER_FACE + COVER_GASKET_THICKNESS
+    bottom = BOX_FACE + COVER_GASKET_THICKNESS
     flange_top = bottom + COVER_FLANGE_THICKNESS
     cover = _cover_stamp(bottom, bottom + depth)
-    gasket = _cover_flange(ROCKER_FACE, bottom, gasket_inset)
-    gasket = gasket - _round_plate(106, 94, 21, ROCKER_FACE - .1, bottom + .1)
+    gasket = _cover_flange(BOX_FACE, bottom, gasket_inset)
+    gasket = gasket - _round_plate(106, 94, 21, BOX_FACE - .1, bottom + .1)
     for x, y in _cover_hole_centers():
-        hole = _cylinder(3.45, ROCKER_FACE - .1, bottom + 12, x, y)
+        hole = _cylinder(3.45, BOX_FACE - .1, bottom + 12, x, y)
         # Keep the screw head clear of the raised panel at each mounting pad.
         head_clearance = _cylinder(5.3, flange_top, flange_top + 3.5, x, y)
         cover = cover - hole - head_clearance
@@ -719,12 +738,13 @@ def _cover(depth=BASELINE_ROCKER_BOX.cover_depth, gasket_inset=0):
 
 def _review_drain_seat():
     face = bd.Vector(S.review_rocker_drain_x, -S.review_rocker_drain_outboard_y,
-                     ROCKER_FACE - S.review_rocker_drain_face_recess)
+                     BOX_FACE - S.review_rocker_drain_face_recess)
     return face, bd.Vector(0, -1, 0)
 
 
 def _review_drain_mount(head):
     face, axis = _review_drain_seat()
+    face += BOX.position
     pilot = S.review_rocker_drain_pilot_dia / 2
     passage = S.review_rocker_drain_passage_dia / 2
     boss = _between(8, face - axis * 16, face)
@@ -768,7 +788,7 @@ def _head_dress(layout=BASELINE_ROCKER_BOX):
                 stud = _between(3.15, (bolt_x, mouth[1] + 8, bolt_z), (bolt_x, mouth[1] - 9, bolt_z))
                 yield label_shape(stud, f"exhaust_pad_stud_{index}", Palette.DARK_STEEL)
     drain = (
-        _review_drain_elbow() if layout.clearance_review
+        _review_drain_elbow().moved(BOX) if layout.clearance_review
         else _between(5.8, *_BASELINE_DRAIN, 3)
     )
     yield _named_solid(drain, "rocker_oil_drain_elbow_MS20823-6D", Palette.BRASS_FITTING)
@@ -796,7 +816,7 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
         children += list(_rocker_gear(rocker_layout, cyl_number or 1, crank_deg)) + list(_head_dress(rocker_layout))
         if cover:
             gasket_inset = S.review_rocker_gasket_inset if rocker_layout.clearance_review else 0
-            children += _cover(rocker_layout.cover_depth, gasket_inset)
+            children += [part.moved(BOX) for part in _cover(rocker_layout.cover_depth, gasket_inset)]
         if piston:
             from core.kinematics import solve_opposed_4cyl
 

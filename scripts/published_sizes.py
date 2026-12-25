@@ -36,12 +36,11 @@ SPANS = {
     "overall_height": (2, r"", _LOOSE, "lowest part to highest, without lifting strap, oil gage, leads and lines"),
 }
 
-_ROCKER_FACE = "the head sits about 46 mm too close to the crankcase (#494)"
+_TAPPET_SOCKET = "the tappet's socket sits too far from the cam, or the rocker's too near the crankcase; neither is measured (#494)"
 _NO_DATUM = "60297 Table 1 does not say where it is measured from; to settle on the installation figures (#494)"
 # Measured minus published, mm.
 KNOWN: dict[tuple[str, str], tuple[float, str]] = {
-    **{(engine, "overall_width"): (-93.0, _ROCKER_FACE) for engine in (IO320, D2J, D2G, E2D, E2H)},
-    **{(engine, "pushrod"): (-56.3, _ROCKER_FACE + "; about 12 mm more depends on where the tappet's socket sits")
+    **{(engine, "pushrod"): (-17.8, _TAPPET_SOCKET)
        for engine in (IO320, D2J, D2G, E2D, E2H)},
     (IO320, "overall_length"): (-111.0, _NO_DATUM),
     (IO320, "overall_height"): (32.3, _NO_DATUM),
