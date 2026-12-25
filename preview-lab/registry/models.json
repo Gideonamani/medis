@@ -1,6 +1,6 @@
 {
   "schema": "medis.preview-registry/v1",
-  "generatedAt": "2026-12-25T16:06:26Z",
+  "generatedAt": "2026-12-25T16:15:28Z",
   "repository": "Gideonamani/medis",
   "releaseTag": "preview-latest",
   "assetBaseUrl": "./assets/models/",
@@ -15,7 +15,7 @@
       "name": "Cessna 172P Powerplant Installation",
       "designation": "C172P (S/N 17274010) · Lycoming O-320-D2J",
       "category": "Powerplant Installation",
-      "revision": "rev-2026.12.25-028375d",
+      "revision": "rev-2026.12.25-11e77d3",
       "status": "Under Review",
       "evidenceTier": "reconstructed",
       "lastUpdated": "2026-12-25",
@@ -23,12 +23,12 @@
       "summary": "Explore the Cessna 172P firewall-forward installation. Inspect the redesigned cowling and raised intake filter, revised heat ducts, harness clips and Champion oil filter around the operating O-320-D2J.",
       "engineeringScope": "Cessna P696-12 IPC Figs. 64, 67A, 68C, 71B; Cessna D2065-3-13 Secs. 11 & 13; Lycoming PC-O-320-D2J & SI-1098Q; FAA TCDS P-910. Includes operating-cycle, layered exploded, and reassembly animations.",
       "disclaimer": "Reconstructed educational preview. Separation paths are illustrative. Cooling, dynamic clearances and maintenance procedures remain unverified.",
-      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-028375d.png",
+      "thumbnail": "./thumbnails/c172p-o320-d2j-installation-11e77d3.png",
       "thumbnailAsset": {
-        "file": "c172p-o320-d2j-installation-028375d.png",
-        "bytes": 100891,
-        "sha256": "b02fd4a96e8aa97608562b72e0e4ca7e7254f455eb620aad31a04e72d70b0868",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-028375d.png"
+        "file": "c172p-o320-d2j-installation-11e77d3.png",
+        "bytes": 98125,
+        "sha256": "99ce753eed5e2205a03e7612af26ca53ed60064fff267dbeaa049b204e702c2d",
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-o320-d2j-installation-11e77d3.png"
       },
       "sourcePath": "powerplants/c172p_17274010_lycoming_o320_d2j/",
       "trackingIssues": [
@@ -39,40 +39,40 @@
       ],
       "productionTarget": "4212PistonEngine / c172p-o320-d2j",
       "asset": {
-        "file": "c172p-17274010-installation-story-028375d.glb.gz",
+        "file": "c172p-17274010-installation-story-11e77d3.glb.gz",
         "transferBytes": 9834631,
         "decodedBytes": 20731020,
         "sha256": "a949286c5515a0b08946f5260081c5481fa610b012bdbcb5b32e2d2db38d6fe4",
         "decodedSha256": "541e65b14bf1ccc3a0136538114c4b005f8f00e0e9a1102f083331c910408491",
         "encoding": "gzip",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-028375d.glb.gz"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-11e77d3.glb.gz"
       },
       "contract": {
-        "file": "c172p-17274010-installation-story-028375d-contract.json",
+        "file": "c172p-17274010-installation-story-11e77d3-contract.json",
         "bytes": 2638295,
         "sha256": "99e02529a5058c93a0421bbb7d97f14dd29148403217c68497fcc50dbac471ad",
-        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-028375d-contract.json"
+        "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-11e77d3-contract.json"
       },
       "archives": [
         {
-          "revision": "rev-2026.12.25-028375d",
-          "label": "Web model (1565 parts, 028375d)",
+          "revision": "rev-2026.12.25-11e77d3",
+          "label": "Web model (1565 parts, 11e77d3)",
           "format": "GLB.gz",
           "bytes": 9834631,
           "sha256": "a949286c5515a0b08946f5260081c5481fa610b012bdbcb5b32e2d2db38d6fe4",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-028375d.glb.gz",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-11e77d3.glb.gz",
           "publicAccess": true,
-          "note": "Baked from main 028375d by the Preview Lab bake workflow: 1565 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
+          "note": "Baked from main 11e77d3 by the Preview Lab bake workflow: 1565 parts, clips operating-cycle, exploded, reassembly (reverse), starting-system, electrical-charging, cooling-airflow, oil-flow, fuel-flow, ignition-and-spark, exhaust-flow, airflow-induction, airflow-four-stroke, valve-train, propeller-drive, environmental-heat, controls-indicating, fire-protection."
         },
         {
-          "revision": "rev-2026.12.25-028375d",
+          "revision": "rev-2026.12.25-11e77d3",
           "label": "Animated study contract",
           "format": "Contract JSON",
           "bytes": 2638295,
           "sha256": "99e02529a5058c93a0421bbb7d97f14dd29148403217c68497fcc50dbac471ad",
-          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-028375d-contract.json",
+          "url": "https://github.com/Gideonamani/medis/releases/download/preview-latest/c172p-17274010-installation-story-11e77d3-contract.json",
           "publicAccess": true,
-          "note": "4212.animated-study/v1 contract hash-bound to the 028375d GLB."
+          "note": "4212.animated-study/v1 contract hash-bound to the 11e77d3 GLB."
         },
         {
           "revision": "rev-2026.12.23-34767f7",
@@ -363,7 +363,7 @@
         "elevationDeg": 18,
         "distanceScale": 2.4
       },
-      "sourceCommit": "028375d65b62fa6464ae2514a725f405069da2e6"
+      "sourceCommit": "11e77d3a1004bdd1fc722f796d235dde5c3573a5"
     },
     {
       "id": "lycoming-o320-d2j",
