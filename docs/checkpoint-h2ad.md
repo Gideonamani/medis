@@ -83,7 +83,7 @@ The width alone asks for 46.5 mm more on each side, which puts the face near **2
 It reaches the IO-320-B1A, O-320-D2J, -E2D, -D2G and -E2H, and the baffles, cowlings, plug leads, exhaust and drain tubes of the PA-30 and the Cessna 172P. Suggested order:
 
 1. Repair the pushrod check, and add the width and pushrod assertions as known failures.
-2. Settle how the extra length divides between barrel, head and valves. *Two installation drawings put it in the barrel: the head has about the right length and sits 46 mm too close to the case ([dossier 07](../engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md), #494).* A measured LW-12416 head would confirm it.
+2. Settle how the extra length divides between barrel, head and valves. *Mostly in the barrel. Two installation drawings show a head of about the right length, 46 mm too close to the case; two photographs give the head up to 15 mm of it ([dossier 07](../engines/lycoming_io320_b1a/research/07_tappet_guides_and_pushrod_fit.md), #494).* A measured LW-12416 head would confirm it.
 3. Change the head on the bare engines. Compare with photographs.
 4. Then the two installations, each in its own pull request.
 

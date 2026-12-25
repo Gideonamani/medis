@@ -38,7 +38,7 @@ The rear views 60297-30 Fig. 7-7 (O-320-D, -E) and 60297-31 Fig. 7-6 (IO-320-B) 
 | First fin of the head | 113 to 116 mm | 114 mm | 70 mm |
 | Head, first fin to gasket face | about 151 mm | about 151 mm | 149 mm |
 
-The outside of the head therefore has about the right length and sits about 46 mm too close to the crankcase: the exposed barrel is what is short. The published width alone, less the deck and the cover stack, gives 265.5 mm. Both drawings are "typical" views, line positions repeat to about 1 mm, and the split assumes the 108 mm deck, which is itself reconstructed. A measured LW-12416 cylinder would replace all of this.
+In the drawings the head has about the right length and sits about 46 mm too close to the crankcase: the exposed barrel is what is short. Two photographs of LW-12416 cylinders (S/N 14DA0 from the pushrod side, PGA102500 from the port side) agree on the total, about 270 mm by the 14DA0 view, but put the first fin nearer, at 100 to 107 mm after a rough allowance for the camera's tilt. So most of the missing length is in the barrel and some may be in the head. The published width alone, less the deck and the cover stack, gives 265.5 mm. Both drawings are "typical" views, line positions repeat to about 1 mm, and the split assumes the 108 mm deck, which is itself reconstructed. A measured LW-12416 cylinder would replace all of this.
 
 With the face at 265.5 mm the base-circle pushrod comes to about 290 mm, still about 12 mm under the shortest published rod. That part belongs to the height of the tappet's socket, not to the cylinder.
 
