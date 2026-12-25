@@ -201,11 +201,12 @@ CHECKS: tuple[Check, ...] = (
           timeout=2400, shard="io320-full-assembly", engines=("lycoming_io320_b1a",)),
     # One harness audit for every engine (issue #116): each lead against the others, the engine, the installation and
     # the exhaust, its bend radius and its stations. Known failures are listed in the script and may only shrink.
+    # Each runs in the job of its engine, whose parts it needs.
     Check("harness-audit-d2j", (PY, "scripts/check_harness_audit.py", "--engine", "o320-d2j", "--json",
-                                "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="harness-audit",
+                                "{out}/harness_audit_d2j.json"), "cad", timeout=2400, shard="o320-engines",
           engines=("lycoming_o320_d2j",)),
     Check("harness-audit-io320", (PY, "scripts/check_harness_audit.py", "--engine", "io320-b1a", "--json",
-                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="harness-audit-io320",
+                                  "{out}/harness_audit_io320.json"), "cad", timeout=2400, shard="io320-full-assembly",
           engines=("lycoming_io320_b1a",)),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2",
           engines=("lycoming_o320_d2j",)),

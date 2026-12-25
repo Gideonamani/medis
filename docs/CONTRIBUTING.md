@@ -207,9 +207,22 @@ Find out where the time goes before you give it a bigger timeout: `py-spy dump -
 - **Moving a part that is still in its assembly.** build123d's `moved` copies the parent, and so every part beside it. Take parts out with `core/leaves.py`. It cost the O-320-H2AD crankcase check three minutes and most of its 10 GB.
 - **A distance test before an overlap.** Between two large castings the distance took 63 s and the overlap 1 s. Compare bounding boxes, then measure the overlap. Measure a distance only when the check reports it.
 - **Building a part again.** `with sharing(once)` (`scripts/part_store.py`) builds a `shared` part once and keeps it between runs.
+- **Measuring what another engine already measured.** `scripts/proofs.py` keeps measurements of parts and pairs of parts; see [Engine checks that scale](#engine-checks-that-scale).
 - **Independent work one after another.** CI has four cores. Use a process pool with `spawn`: a process forked after the CAD kernel has started hangs.
 
 When you make a check faster, compare its `--json` with the old version's.
+
+## Engine checks that scale
+
+A family has dozens of engines made of mostly the same parts. A check that costs minutes per engine cannot be kept, so an engine check measures each part and each pair of parts once, for all engines:
+
+- **Parts are not opened.** `scripts/stored_parts.py` reads label, box, role, motion, volume and fingerprint from the geometry store's manifest. The BREP is loaded when a check asks for `.solid`. The fingerprint is the hash of the BREP: the geometry and where it stands.
+- **Measurements are kept, verdicts are not.** `scripts/proofs.py` stores a gap, an overlap or a swept path under the fingerprints, the motion, and the source of the module that measures. Limits and rules are applied on every run.
+- **Measuring code stands alone.** `core/glb_meshes.py`, `core/mesh_contact.py`, `core/explode_paths.py` and `core/routing/measure.py` hold no rule or limit, because an edit to one of them measures everything again.
+- **The engines of a family share a CI job**, and so a store. A new engine joins it with its `preview.json`.
+- **The weekly run trusts nothing** (`CAD_PROOFS=0`): it measures everything again and fails if a stored measurement differs. Use it locally when you doubt one.
+
+A new gate over parts or pairs takes a `remember` argument and does the same. Test it as `scripts/test_proofs.py` does: a planted fault must be found with a warm store.
 
 ## Long-running jobs
 

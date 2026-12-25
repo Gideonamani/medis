@@ -118,7 +118,7 @@ jobs:
         shard: ${{ fromJSON(needs.scope.outputs.shards) }}
     runs-on: ubuntu-latest
     # Safety net: the same check has run 1.4x slower on one runner than on another.
-    timeout-minutes: 45
+    timeout-minutes: 90  # with an empty store the job of a family builds and measures every engine; later runs look it up
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
