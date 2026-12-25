@@ -21,12 +21,10 @@ O-320-D2J hardware + shared Lycoming parallel-valve 4-cylinder core subassemblie
 
 from __future__ import annotations
 
-import copy
-
 import build123d as bd
-from build123d.topology import downcast
 from cad import model
 
+from core.leaves import moved_leaf
 from core.part_motion import on_cylinder
 from core.part_roles import with_role
 from core.shared_parts import shared
@@ -61,14 +59,6 @@ from engines.lycoming_o320_d2j.subassemblies import (
 D2J_ID = "lycoming_o320_d2j"
 # REM38E packaging reach above the cylinder's plug port; the D2J's spec does not claim its own.
 _SPARK_TERMINAL_REACH = S_B1A.spark_terminal_reach
-
-
-def moved_leaf(shape: bd.Shape, loc: bd.Location) -> bd.Shape:
-    """``shape.moved(loc)`` for one solid of an assembly, without the assembly. `moved` copies everything the shape
-    points at, its parent and so every solid beside it included: flattening n solids made n copies of all n."""
-    leaf = copy.deepcopy(shape, {id(shape.parent): None} if shape.parent is not None else None)
-    leaf.wrapped = downcast(shape.wrapped.Moved(loc.wrapped))
-    return leaf
 
 
 def flatten_compound_preserving_transforms(

@@ -19,9 +19,13 @@ on the solids, over the whole 720 deg cycle:
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
+import multiprocessing
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,11 +36,14 @@ import build123d as bd  # noqa: E402
 from OCP.gp import gp_Quaternion, gp_Trsf, gp_Vec  # noqa: E402
 
 import valvetrain_motion as VM  # noqa: E402
+from core.leaves import moved_leaf  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
+from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_io320_b1a import interfaces as I  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import camshaft as CS  # noqa: E402
 from engines.lycoming_io320_b1a.subassemblies import cylinder_assembly as CA  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain.piston_rod import build_piston_rod_at_cylinder  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 
 REST = VM.REST_CRANK_DEG
 FIRING_CRANK_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}  # firing order 1-3-2-4
@@ -85,7 +92,7 @@ def check_lobes(angles, fails, report):
         body = next(p for p in leaves(kid) if p.label and p.label.startswith("tappet_body"))
         cyl = int(kid.label.split("_cyl")[1][0])
         guide = 0 if kid.label.endswith("_fwd") else 1
-        tappets[(cyl, guide)] = body
+        tappets[(cyl, guide)] = moved_leaf(body, bd.Location())
     rows = []
     for (cyl, gi), body in sorted(tappets.items()):
         side = next(s for s in VM.SIDES if VM.guide_index(cyl, s) == gi)
@@ -110,20 +117,20 @@ def check_lobes(angles, fails, report):
 
 
 # ----------------------------------------------------------------------------------------------- 2. the valve train
-def check_chain(angles, fails, report):
+def check_chain(angles, fails, report, sides=VM.SIDES):
     cyl = 1
     station = I.CYLINDERS[cyl]
     template = CA.build_cylinder_assembly(None, cover=True, piston=False, crank_deg=REST, hardware=True,
                                           rocker_layout=VM.LAYOUT)
     pose = CA.cylinder_mount_pose(station)
-    parts = {p.label: p.moved(pose) for p in leaves(template)}
+    parts = {p.label: moved_leaf(p, pose) for p in leaves(template)}
     sockets = {}
     for kid in CS.build_tappets(REST).children:
         if f"_cyl{cyl}_" in kid.label:
-            sockets[0 if kid.label.endswith("_fwd") else 1] = next(
-                p for p in leaves(kid) if p.label and p.label.startswith("pushrod_socket"))
+            sockets[0 if kid.label.endswith("_fwd") else 1] = moved_leaf(next(
+                p for p in leaves(kid) if p.label and p.label.startswith("pushrod_socket")), bd.Location())
     rows = []
-    for side in VM.SIDES:
+    for side in sides:
         index = VM.SIDES.index(side) + 1
         roles = {}
         for name, part in parts.items():
@@ -183,7 +190,7 @@ def check_piston(fails, report):
     template = CA.build_cylinder_assembly(None, cover=False, piston=False, crank_deg=REST, hardware=True,
                                           rocker_layout=VM.LAYOUT)
     pose = CA.cylinder_mount_pose(station)
-    heads = {side: next(p for p in leaves(template) if p.label.startswith(f"{side}_valve_")).moved(pose)
+    heads = {side: moved_leaf(next(p for p in leaves(template) if p.label.startswith(f"{side}_valve_")), pose)
              for side in VM.SIDES}
     tdc = FIRING_CRANK_DEG[cyl] + 360.0  # overlap TDC: exhaust closing, intake opening
     worst = (math.inf, None, None)
@@ -225,18 +232,34 @@ def check_timing(fails, report):
     report["timing"] = rows
 
 
+# Independent of each other, so each runs in a process of its own: one after another they take ten minutes in CI.
+JOBS = {"timing": lambda angles, *out: check_timing(*out),
+        "lobes": check_lobes,
+        **{f"chain_{side}": functools.partial(check_chain, sides=(side,)) for side in VM.SIDES},
+        "piston": lambda angles, *out: check_piston(*out)}
+
+
+def _job(name: str, step: float) -> tuple[list[str], dict]:
+    fails, report = [], {}
+    with sharing(once):
+        JOBS[name](crank_angles(step), fails, report)
+    return fails, report
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--step", type=float, default=15.0, help="crank step (deg) over the 720 deg cycle")
+    ap.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     args = ap.parse_args()
-    angles = crank_angles(args.step)
     fails: list[str] = []
     report: dict = {"crank_step_deg": args.step}
-    check_timing(fails, report)
-    check_lobes(angles, fails, report)
-    check_chain(angles, fails, report)
-    check_piston(fails, report)
+    # spawn: a process forked after the CAD kernel started its threads hangs
+    with ProcessPoolExecutor(args.workers, mp_context=multiprocessing.get_context("spawn")) as pool:
+        for found, part in pool.map(_job, JOBS, [args.step] * len(JOBS)):
+            fails += found
+            for key, value in part.items():
+                report[key] = report[key] + value if key in report else value  # the rows of the two sides
     report["fails"] = fails
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

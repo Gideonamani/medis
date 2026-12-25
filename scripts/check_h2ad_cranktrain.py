@@ -30,7 +30,9 @@ import build123d as bd  # noqa: E402
 
 from core.gears import involute_face  # noqa: E402
 from core.kinematics import solve_opposed_4cyl  # noqa: E402
+from core.leaves import placed_leaves  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -46,28 +48,9 @@ MIN_RUNNING_CLEARANCE = 1.0  # mm, camshaft to anything that passes it
 STROKES = {"exhaust": (180.0, 360.0), "intake": (360.0, 540.0)}  # after firing TDC
 
 
-_built: dict = {}
-
-
-def _once(build, *values):
-    """Build each shared part one time: every pose only turns the same crankshaft."""
-    key = (build, values)
-    if key not in _built:
-        _built[key] = build(*values)
-    return list(_built[key])
-
-
-def _solids(shape, at: bd.Location | None = None) -> list[bd.Shape]:
+def _solids(shape) -> list[bd.Shape]:
     """The parts of an assembly where they are installed: a rod or piston holds its place on its parent, not itself."""
-    children = getattr(shape, "children", ())
-    if not children:
-        if at is None:
-            return [shape]
-        placed = shape.moved(at)
-        placed.label = shape.label
-        return [placed]
-    here = shape.location if at is None else at * shape.location
-    return [s for c in children for s in _solids(c, here)]
+    return placed_leaves(shape)
 
 
 def check_solids(fails: list[str]) -> dict:
@@ -211,7 +194,7 @@ def main() -> int:
     args = parser.parse_args()
     fails: list[str] = []
     report: dict = {}
-    with sharing(_once):
+    with sharing(once):
         for name in args.part or PARTS:
             extra = (args.pose,) if name == "clearance" and args.pose else ()
             report[name] = PARTS[name](fails, *extra)

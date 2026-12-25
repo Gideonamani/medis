@@ -427,6 +427,10 @@ def main() -> int:
         )
     )
     report.gates.append(audit_gate5_kinematics(meshes, build_o320_kinematic_rules()))
+    if parts is not None and args.crank_deg == 30.0:  # the web model comes apart from this crank angle
+        from explode_sweep import explode_gate
+
+        report.gates.append(explode_gate(variant(args.engine).preview["model_id"], parts, o320_part_id))
 
     print(report.format_text())
     print(f"Gates 1-5 in {time.monotonic() - t_gates:.0f} s; total {time.monotonic() - t0:.0f} s", flush=True)

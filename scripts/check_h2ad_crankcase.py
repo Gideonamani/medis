@@ -17,7 +17,10 @@ import argparse
 import itertools
 import json
 import math
+import multiprocessing
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +29,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import build123d as bd  # noqa: E402
 import check_h2ad_cranktrain as train  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
+from scripts.part_store import once  # noqa: E402
+from scripts.geometry_cache import enabled  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import crankcase as CC  # noqa: E402
@@ -42,8 +47,7 @@ def case() -> list:
 
 
 def _overlap(a, b) -> float:
-    if a.distance_to(b) > 1e-6:
-        return 0.0
+    """No distance test first: against a case half that is up to sixty times slower than the overlap itself."""
     common = a & b
     return 0.0 if common is None else sum(s.volume for s in common.solids())
 
@@ -117,13 +121,21 @@ def _pose(deg: float) -> tuple[list[str], dict[str, float]]:
     return fails, dict(sorted(nearest.items()))
 
 
+def _posed(deg: float) -> tuple[list[str], dict[str, float]]:
+    with sharing(once):
+        return _pose(deg)
+
+
 def check_moving(fails: list[str]) -> dict:
-    """One angle after another: building the case starts the CAD kernel's threads, and a process forked after that hangs."""
+    """The crank angles are independent, so each worker takes some. It loads the case the geometry cache just stored."""
+    case()
     out = {}
-    for deg in train.POSES:
-        found, out[f"{deg:g}"] = _pose(deg)
-        fails += found
-        print(f"  {deg:g} deg: {len(found)} failure(s)", flush=True)
+    # spawn: a process forked after the CAD kernel started its threads hangs. Without the cache each would build the case.
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1) if enabled() else 1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        for deg, (found, nearest) in zip(train.POSES, pool.map(_posed, train.POSES)):
+            fails += found
+            out[f"{deg:g}"] = nearest
+            print(f"  {deg:g} deg: {len(found)} failure(s)", flush=True)
     return out
 
 
@@ -136,7 +148,7 @@ def main() -> int:
     parser.add_argument("--part", choices=PARTS, action="append", help="only these; default all")
     args = parser.parse_args()
     fails: list[str] = []
-    with sharing(train._once):
+    with sharing(once):
         report: dict = {name: PARTS[name](fails) for name in args.part or PARTS}
     report["failures"] = fails
     if args.json:

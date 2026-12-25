@@ -80,6 +80,17 @@ def mesh_arrays(solid, lin: float = 0.2, ang: float = 0.3) -> tuple[np.ndarray, 
     return np.array(verts, dtype=float).reshape(-1, 3), np.array(tris, dtype=np.int64).reshape(-1, 3)
 
 
+REMESH = ((0.1, 0.3), (0.2, 0.2), (0.05, 0.2))  # (linear, angular) deflections to try when `mesh_arrays`' own leave a seam open
+
+
+def _unmeshed(solid):
+    """A copy of `solid` without its triangulation, which the mesher would otherwise keep."""
+    import build123d as bd
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
+
+    return bd.Solid(BRepBuilderAPI_Copy(solid.wrapped, True, False).Shape())
+
+
 class PartSamples:
     """Surface samples and a watertight mesh of a solid.
 
@@ -122,22 +133,35 @@ class PartSamples:
 
     @property
     def manifold(self):
+        """The watertight mesh, or None. A mesh with an open seam is made again with other settings: a seam that opens
+        at one setting is closed at the next, and without a mesh every pose of the solid needs an OCCT boolean."""
         if not self._tried:
             self._tried = True
-            try:
-                import manifold3d as m
-
-                if len(self._t):
-                    key = np.round(self._v * 1000).astype(np.int64)
-                    _, idx, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
-                    t2 = inv.reshape(-1)[self._t]
-                    ok = (t2[:, 0] != t2[:, 1]) & (t2[:, 1] != t2[:, 2]) & (t2[:, 0] != t2[:, 2])
-                    man = m.Manifold(m.Mesh(self._v[idx], t2[ok].astype(np.uint32)))
-                    if man.volume() > 0 and abs(man.volume() - self.solid.volume) < 0.15 * max(self.solid.volume, 1.0):
-                        self._manifold = man
-            except Exception:  # noqa: BLE001 - not watertight: OCCT will do
-                self._manifold = None
+            if len(self._t):
+                self._manifold = self._watertight(self._v, self._t)
+                for lin, ang in REMESH if self._manifold is None else ():
+                    try:
+                        self._manifold = self._watertight(*mesh_arrays(_unmeshed(self.solid), lin, ang))
+                    except Exception:  # noqa: BLE001 - no triangulation at this setting
+                        continue
+                    if self._manifold is not None:
+                        break
         return self._manifold
+
+    def _watertight(self, v: np.ndarray, t: np.ndarray):
+        try:
+            import manifold3d as m
+
+            key = np.round(v * 1000).astype(np.int64)
+            _, idx, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            t2 = inv.reshape(-1)[t]
+            ok = (t2[:, 0] != t2[:, 1]) & (t2[:, 1] != t2[:, 2]) & (t2[:, 0] != t2[:, 2])
+            man = m.Manifold(m.Mesh(v[idx], t2[ok].astype(np.uint32)))
+            if man.volume() > 0 and abs(man.volume() - self.solid.volume) < 0.15 * max(self.solid.volume, 1.0):
+                return man
+        except Exception:  # noqa: BLE001 - not watertight
+            pass
+        return None
 
     def near(self, other: "PartSamples", shift: Vec, margin: float = MARGIN_MM) -> bool:
         """True if `self` moved by `shift` has a sample within `margin` of one of `other`."""
@@ -145,12 +169,16 @@ class PartSamples:
         lo, hi = self.lo + s, self.hi + s
         if np.any(lo - margin > other.hi) or np.any(other.lo - margin > hi):
             return False
-        pts = self.points
-        sel = np.all((pts + s > other.lo - margin) & (pts + s < other.hi + margin), axis=1)
-        if not sel.any():
+        mine = self.points[np.all((self.points > other.lo - margin - s) & (self.points < other.hi + margin - s), axis=1)]
+        theirs = other.points[np.all((other.points > lo - margin) & (other.points < hi + margin), axis=1)]
+        if not len(mine) or not len(theirs):
             return False
-        d, _ = other.tree.query(pts[sel] + s, distance_upper_bound=margin)
-        return bool(np.isfinite(d).any())
+        # The question is the same from either side: ask it from the side with fewer samples, a few of them first.
+        pts, tree = (mine + s, other.tree) if len(mine) <= len(theirs) else (theirs - s, self.tree)
+        for some in (pts[::32], pts):
+            if np.isfinite(tree.query(some, distance_upper_bound=margin)[0]).any():
+                return True
+        return False
 
 
 # ------------------------------------------------------------------------------------ exact overlap
@@ -171,12 +199,18 @@ def _moved(solid, shift: Vec):
     return bd.Pos(*shift) * solid
 
 
+def _pose(shift: Vec) -> Vec:
+    return tuple(round(float(c), 9) for c in shift)
+
+
 class Pair:
     """One moving/static pair with cached samples and assembled overlap."""
 
     def __init__(self, a, b, sa: PartSamples, sb: PartSamples):
         self.a, self.b, self.sa, self.sb = a, b, sa, sb
         self._base: float | None = None
+        self._near: dict[Vec, bool] = {}
+        self._excess: dict[Vec, float] = {}
 
     @property
     def base(self) -> float:
@@ -185,6 +219,19 @@ class Pair:
             self._base = self.exact_excess((0.0, 0.0, 0.0)) if self.sa.near(self.sb, (0.0, 0.0, 0.0)) else 0.0
             self._base = max(self._base, 0.0)
         return self._base
+
+    # One move ends where the next begins, so a pose is asked for more than once.
+    def near(self, shift: Vec) -> bool:
+        key = _pose(shift)
+        if key not in self._near:
+            self._near[key] = self.sa.near(self.sb, shift)
+        return self._near[key]
+
+    def excess_at(self, shift: Vec) -> float:
+        key = _pose(shift)
+        if key not in self._excess:
+            self._excess[key] = self.exact_excess(shift)
+        return self._excess[key]
 
     def exact_excess(self, shift: Vec) -> float:
         ma, mb = self.sa.manifold, self.sb.manifold
@@ -226,12 +273,12 @@ def path_excess(pair: Pair, s0: Vec, s1: Vec, coarse_mm: float = STEP_MM, stop_a
     for k in range(1, n + 1):
         u0, u1 = (k - 1) / n, k / n
         a, b = _lerp(s0, s1, u0), _lerp(s0, s1, u1)
-        if not (pair.sa.near(pair.sb, a) or pair.sa.near(pair.sb, b)):
+        if not (pair.near(a) or pair.near(b)):
             continue
         m = max(1, math.ceil(length / n / fine))
         for q in range(0 if k == 1 else 1, m + 1):
             u = u0 + (u1 - u0) * q / m
-            v = pair.exact_excess(_lerp(s0, s1, u))
+            v = pair.excess_at(_lerp(s0, s1, u))
             if v > worst:
                 worst, at = v, u
                 if worst > stop_above:

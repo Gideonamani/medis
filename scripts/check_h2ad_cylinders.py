@@ -31,6 +31,7 @@ import check_h2ad_crankcase as case_check  # noqa: E402
 import check_h2ad_cranktrain as train  # noqa: E402
 from core.part_motion import stated_motion  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
+from scripts.part_store import once  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.spec import S  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
@@ -203,7 +204,7 @@ def main() -> int:
     args = parser.parse_args()
     fails: list[str] = []
     report: dict = {}
-    with sharing(train._once):
+    with sharing(once):
         for name in args.part or PARTS:
             report[name] = PARTS[name](fails)
             gc.collect()

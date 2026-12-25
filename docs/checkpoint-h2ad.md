@@ -36,7 +36,7 @@ Written 25 December 2026, after the first engine outside the parallel-valve fami
 
 ## Bottlenecks
 
-1. **Finding out that a shape is wrong takes too long.** One crankcase half takes about a minute to build, its full check 13 minutes, a pull request 12 to 17. Most of the last slice went into that loop.
+1. **Finding out that a shape is wrong takes too long.** One crankcase half takes about a minute to build, its full check 13 minutes, a pull request 12 to 17. Most of the last slice went into that loop. *Much of it was the checks' own doing (#478): moving a part that is still in its assembly copies the whole assembly, and measuring a distance before an overlap can cost more than the overlap. See "A check that is slow" in [CONTRIBUTING](CONTRIBUTING.md#a-check-that-is-slow).*
 2. **CI work grows with every engine.** A full run is about 150 machine-minutes, and the H2AD's shards are about 60 of them. They run side by side, so the wait is set by the longest one.
 3. **Each engine is wired in by hand** in `ci_checks.py`, `bake_preview_model.py`, `bake_engine_web_release.py`, `engine_motion.py`, `part_sorting.py`, `check_explode_paths.py`, `check_gear_train_motion.py`, `core/system_membership.py` and `core/legacy_part_roles.py`.
 4. **`scripts/` is half of the Python**: 40,000 of 85,000 lines in 207 files. 29 of them, 6,400 lines, are one-off renders, studies and route searches that sit beside the checks people rely on.
@@ -65,7 +65,7 @@ The 32.24 in overall width of these engines is `documented` in two specification
 
 ### 4. Checks that rot
 
-`check_tappet_pushrod_fit.py`, the script that first showed the rocker face error, has not started since the code it imports was moved. It is not in CI, so nobody was told. The exploded path sweep is not in CI either: the H2AD's 45 clashes were found because it was run by hand. Fix: every `check_*.py` is either in CI or moved to a studies folder.
+`check_tappet_pushrod_fit.py`, the script that first showed the rocker face error, has not started since the code it imports was moved. It is not in CI, so nobody was told. The exploded path sweep was not in CI either: the H2AD's 45 clashes were found because it was run by hand. *Since #478 each engine's full-assembly check runs it; the two installations are still swept by hand.* Fix: every `check_*.py` is either in CI or moved to a studies folder.
 
 ## What to revise
 

@@ -29,6 +29,7 @@ from core.part_motion import stated_motion
 from core.part_roles import stated_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from engine_motion import running_gear
+from explode_sweep import explode_gate
 from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
 from scripts.geometry_cache import cached_list
@@ -112,7 +113,10 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
     still = running_gear("lycoming_io320_b1a").missing(stated_motion(p) for p in all_parts)
     for motion in still:
         print(f"NO PART STATES the motion {motion}: the web bake cannot run the engine", flush=True)
-    passed = not (invalid or dupes or missing or unsorted or still)
+    exploded = explode_gate("lycoming-io320-b1a", all_parts, io320_part_id) if not (dupes or unsorted) else None
+    if exploded:
+        print("\n".join([f"Exploded view: {exploded.summary}", *exploded.failures]), flush=True)
+    passed = not (invalid or dupes or missing or unsorted or still) and exploded is not None and exploded.passed
     report = {
         "status": "PASS" if passed else "FAIL",
         "crank_deg": crank_deg,
@@ -121,6 +125,7 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "duplicate_count": len(dupes),
         "missing_markers": missing,
         "unsorted": unsorted,
+        "exploded_view": exploded and exploded.metrics,
         "bbox_min": [round(total_bb.min.X, 2), round(total_bb.min.Y, 2), round(total_bb.min.Z, 2)],
         "bbox_max": [round(total_bb.max.X, 2), round(total_bb.max.Y, 2), round(total_bb.max.Z, 2)],
         "size": [round(total_bb.size.X, 2), round(total_bb.size.Y, 2), round(total_bb.size.Z, 2)],
