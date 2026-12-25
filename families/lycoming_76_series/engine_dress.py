@@ -15,7 +15,7 @@ from core.gears import involute_face
 from core.primitives import hex_head
 from core.shape_ops import filleted_wire
 from families.lycoming_76_series.oil_system import _nut_x, _ring_x
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from core.castings import cut_all, fuse_all
 
 
 def _torus_x(x: float, inner: float, section: float, y: float = 0.0, z: float = 0.0) -> bd.Shape:

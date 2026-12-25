@@ -52,6 +52,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core.boolean_guard import guarded  # noqa: E402
 from core.shared_parts import describe, functions_in, sharing  # noqa: E402
 from families.lycoming_parallel_valve import variants  # noqa: E402
 
@@ -90,11 +91,18 @@ def _rel(path: Path) -> str | None:
 
 def _module_file(name: str) -> str | None:
     """The repository file of module ``name`` (its ``__init__.py`` for a package), or None."""
-    path = ROOT.joinpath(*name.split("."))
+    return _found_module_file(name, ROOT, tuple(sys.path))
+
+
+@lru_cache(maxsize=None)
+def _found_module_file(name: str, root: Path, search_path: tuple[str, ...]) -> str | None:
+    """Looked up once per process (and search path, which `find_spec` reads): the groups of one engine ask for the same few
+    hundred modules tens of thousands of times."""
+    path = root.joinpath(*name.split("."))
     for candidate in (path.with_suffix(".py"), path / "__init__.py"):
         if candidate.is_file():
             return _rel(candidate)
-    if name.split(".")[0] in {p.name for p in ROOT.iterdir() if p.is_dir()}:
+    if name.split(".")[0] in {p.name for p in root.iterdir() if p.is_dir()}:
         return None  # a repository package name that is not a module file (a missing optional import)
     try:
         spec = importlib.util.find_spec(name)
@@ -236,6 +244,7 @@ def _fixed_inputs(name: str, args: tuple) -> dict:
         "ocp": OCP.__version__,
         "requirements.lock": _sha(ROOT / "requirements.lock"),
         "geometry_cache.py": _sha(Path(__file__)),
+        "boolean_guard.py": _sha(Path(__file__).resolve().parents[1] / "core" / "boolean_guard.py"),
     }
 
 
@@ -425,7 +434,7 @@ def _cached_parts(name: str, build: Callable, *args, as_list: bool = False, as_s
             print(f"      geometry cache miss: {name}: unreadable entry ({exc})", flush=True)
     # Parts several engines or groups are made of (`core.shared_parts`) are kept on their own beside the entries, so
     # rebuilding this entry reuses those that did not change.
-    with _sharing(cache_dir() / "shared") if enabled() else sharing(None):
+    with _sharing(cache_dir() / "shared") if enabled() else sharing(None), guarded():
         groups = build(*args)
     if as_list:
         groups = {"parts": list(groups)}
@@ -494,7 +503,7 @@ def _shared_part(store: Path, name: str, build: Callable, args: tuple, data_file
                 return parts, "hit"
         except Exception as exc:
             print(f"BREP {name} invalid entry: {exc}", flush=True)
-    with _sharing(store):
+    with _sharing(store), guarded():
         built = list(build(*args))
     _store(entry, {"parts": built}, name, described, own, files)
     _used.add(entry)

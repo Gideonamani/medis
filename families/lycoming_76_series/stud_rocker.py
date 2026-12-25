@@ -17,7 +17,7 @@ import build123d as bd
 from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from core.castings import cut_all, fuse_all
 from families.lycoming_76_series.valve_mechanism import Mechanism
 
 CAP = 2.0  # exhaust valve cap LW-15316

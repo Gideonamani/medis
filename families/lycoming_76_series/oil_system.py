@@ -14,7 +14,7 @@ from core import castings as C
 from core import materials as M
 from core.gears import involute_face
 from core.primitives import hex_head
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from core.castings import cut_all, fuse_all
 
 SEAT_GAP = 0.3  # the pump body's pilot stops this short of the recess, so that its flange seats
 CLEAR = 0.1  # impeller to body, all round

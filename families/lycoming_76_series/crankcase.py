@@ -18,8 +18,8 @@ import build123d as bd
 from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
-from families.lycoming_76_series.blend import blend
-from families.lycoming_76_series.strict import cut_all, fuse_all, trim
+from core.blend import blend
+from core.castings import cut_all, fuse_all, trim
 from families.lycoming_76_series.sump import joint_face
 
 RAIL = 12.0  # half width of the parting flange

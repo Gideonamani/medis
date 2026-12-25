@@ -30,7 +30,7 @@ from engines.lycoming_o320_h2ad.spec import S
 from engines.lycoming_o320_h2ad.subassemblies.cranktrain import ENGINE
 from families.lycoming_76_series import camshaft
 from families.lycoming_76_series import stud_rocker as R
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from core.castings import cut_all, fuse_all
 from families.lycoming_parallel_valve import cylinder_assembly as PV
 
 VM = I.VALVE_MECHANISM

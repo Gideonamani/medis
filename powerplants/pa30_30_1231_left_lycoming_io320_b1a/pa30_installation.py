@@ -20,6 +20,7 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 
+from core.boolean_guard import guarded
 from core.part_roles import carry_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from powerplants.geometry import styled
@@ -117,6 +118,7 @@ def layer_of(name: str) -> str:
     return _engine_layer(name)
 
 
+@guarded()  # a boolean that loses a piece stops the build
 def pa30_installation_parts(
     *,
     crank_deg: float = REST_CRANK_DEG,
