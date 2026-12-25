@@ -591,22 +591,22 @@ def face_and_skin(part, plane: bd.Plane, t: float = 0.3, depth: float = 0.6):
 
 def fuse_all(parts: Iterable):
     """Fuse all shapes in ONE multi-operand operation with volume-monotonicity guard
-    and deep-copy pairwise fallback (catches silent OCCT multi-fuse volume drops!).
+    and deep-copy pairwise fallback (catches silent OCCT multi-fuse volume drops!). Raises rather than leave a shape out.
     """
     items = [p for p in parts if p is not None]
     if not items:
         raise ValueError("fuse_all(): nothing to fuse")
     if len(items) == 1:
         return items[0]
-    max_vol = max(p.volume for p in items)
+    max_vol, total = max(p.volume for p in items), sum(p.volume for p in items)
     try:
         result = _copy.deepcopy(items[0]) + [_copy.deepcopy(p) for p in items[1:]]
-        if is_sound(result) and result.volume >= max_vol - 1.0:
+        if is_sound(result) and max_vol - 1.0 <= result.volume <= total * 1.00001 + 1.0:
             return result
         if is_sound(result):
             _warn(
-                f"fuse_all: multi-fuse silently dropped volume "
-                f"({result.volume:.0f} < max operand {max_vol:.0f}); going pairwise"
+                f"fuse_all: multi-fuse gave a wrong volume "
+                f"({result.volume:.0f} mm3, operands {max_vol:.0f} to {total:.0f}); going pairwise"
             )
         else:
             _warn("fuse_all: multi-fuse unsound; going pairwise")
@@ -619,10 +619,10 @@ def fuse_all(parts: Iterable):
             candidate = _copy.deepcopy(current) + _copy.deepcopy(piece)
         except Exception:
             candidate = None
-        if candidate is not None and is_sound(candidate) and candidate.volume >= current.volume - 1.0:
+        if candidate is not None and is_sound(candidate) and current.volume - 1.0 <= candidate.volume <= (current.volume + piece.volume) * 1.00001 + 1.0:
             current = candidate
         else:
-            _warn(f"fuse_all: dropped operand {i} (unsound or volume-dropping fuse)")
+            raise RuntimeError(f"fuse_all: operand {i} of {len(items)} cannot be fused (unsound or volume-dropping fuse)")
     return current
 
 
@@ -648,7 +648,7 @@ def _disjoint_families(tools: list) -> list:
 
 
 def cut_all(part, tools: Iterable):
-    """Subtract all tools in ONE list operation, falling back to disjoint families then single tools."""
+    """Subtract all tools in ONE list operation, falling back to disjoint families then single tools. Raises when a tool cannot cut."""
     tool_list = [t for t in tools if t is not None]
     if not tool_list:
         return part
@@ -680,8 +680,17 @@ def cut_all(part, tools: Iterable):
             if one is not None and is_sound(one) and one.volume <= current.volume + 1.0:
                 current = one
             else:
-                _warn(f"cut_all: dropped a tool ({i}) that could not cut")
+                raise RuntimeError(f"cut_all: tool {i} of a batch of {len(family)} could not cut")
     return current
+
+
+def trim(body: bd.Shape, limit: bd.Shape, name: str, tol_mm3: float = 60.0) -> bd.Shape:
+    """`body` inside `limit`. OCCT can return a valid solid that was never cut, so what is kept and what is cut off must add up."""
+    kept, off = body & limit, body - limit
+    volume = [sum(s.volume for s in x.solids()) if x else 0.0 for x in (body, kept, off)]
+    if abs(volume[1] + volume[2] - volume[0]) > tol_mm3:
+        raise RuntimeError(f"{name}: a trim that does not add up, kept {volume[1]:.0f} + cut off {volume[2]:.0f} != {volume[0]:.0f} mm3")
+    return kept
 
 
 __all__ = [
@@ -712,4 +721,5 @@ __all__ = [
     "face_and_skin",
     "fuse_all",
     "cut_all",
+    "trim",
 ]

@@ -55,9 +55,9 @@ CI's fast job has no CAD. There, 133 of 634 tests skip, and **86 of those run in
 
 ### 2. Booleans that go wrong in silence
 
-On this crankcase OCCT turned a union inside out, dropped a loose piece, and returned a half that had not been trimmed at all. Each result was a valid solid. `families/lycoming_76_series/strict.py` now stops the build in all three cases, by comparing volumes and counting pieces.
+On this crankcase OCCT turned a union inside out, dropped a loose piece, and returned a half that had not been trimmed at all. Each result was a valid solid. The build now stops in all three cases.
 
-Only the 76 series uses it. The older family and the installations use `core/castings.py`, which prints a warning and goes on. Fix: move `strict.py` and `blend.py` to `core/`, then switch the other builders one at a time.
+Done in #480 for every engine and installation. `fuse_all`, `cut_all` and `trim` in `core/castings.py` raise instead of leaving a piece out, and `core/boolean_guard.py` tests every fuse and cut, plain `+` and `-` included, while the geometry store builds a part. A survey of the O-320-D2J, the PA-30 and the C172P found nothing missing in 6,163 booleans. The guard uses points, so a loss much smaller than the piece can pass between them.
 
 ### 3. Numbers written down and never compared
 

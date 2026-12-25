@@ -24,6 +24,7 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 
+from core.boolean_guard import guarded
 from core.hardware_names import parse as parse_hardware
 from core.part_roles import carry_role
 from engines.lycoming_o320_d2j import engine as d2j_eng
@@ -200,6 +201,7 @@ def fitted_hardware(engine_parts: list) -> list:
     return out
 
 
+@guarded()  # a boolean that loses a piece stops the build
 def installation_parts(
     *, crank_deg: float = REST_CRANK_DEG, livery: bool = True, engine_parts: list | None = None
 ) -> list[LayerPart]:

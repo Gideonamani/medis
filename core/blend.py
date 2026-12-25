@@ -12,7 +12,7 @@ from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.gp import gp_Pnt
 from OCP.TopAbs import TopAbs_IN
 
-from families.lycoming_76_series.strict import fuse_all
+from core.castings import fuse_all
 
 PROBES, REACH = 12, 0.25  # points on a small circle round the middle of an edge
 

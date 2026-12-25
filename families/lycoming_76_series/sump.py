@@ -15,7 +15,7 @@ import build123d as bd
 from core import castings as C
 from core import materials as M
 from core.primitives import hex_head
-from families.lycoming_76_series.strict import cut_all, fuse_all
+from core.castings import cut_all, fuse_all
 
 ENGAGE, WASHERS = 13.0, 2.6  # thread in the case, and the plain and lock washer under each head
 WALL = 6.0
