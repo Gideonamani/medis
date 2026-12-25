@@ -32,6 +32,7 @@ from core.part_motion import stated_motion  # noqa: E402
 from core.part_roles import stated_role  # noqa: E402
 from core.shared_parts import sharing  # noqa: E402
 from scripts.part_store import once  # noqa: E402
+from scripts.proofs import measured  # noqa: E402
 from engines.lycoming_o320_h2ad import interfaces as I  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cranktrain as CT  # noqa: E402
 from engines.lycoming_o320_h2ad.subassemblies import cylinder as Y  # noqa: E402
@@ -85,6 +86,10 @@ def check_solids(fails: list[str]) -> dict:
     return {"solids": len(parts), "parts": counts}
 
 
+def _distance(a, b) -> float:
+    return a.distance_to(b)
+
+
 def check_mesh(fails: list[str]) -> dict:
     out, pitch = {}, 360.0 / I.GEAR_TRAIN["crank"].teeth
     for k in range(6):
@@ -93,7 +98,7 @@ def check_mesh(fails: list[str]) -> dict:
         gear = [p for p in cylinders._loose(E.build_magneto_drive(deg))]
         cylinders._compare(cylinders._boxed(crank), cylinders._boxed(gear), fails, f"magneto gear at {deg:.1f} deg")
         a, b = (next(p for p in group if key in p.label) for group, key in ((crank, "LW15949"), (gear, "LW15659")))
-        out[f"{deg:.1f}"] = round(a.distance_to(b), 3)
+        out[f"{deg:.1f}"] = round(measured("h2ad-gap", _distance, a, b), 3)
         if out[f"{deg:.1f}"] > 0.4:
             fails.append(f"magneto gear at {deg:.1f} deg: {out[f'{deg:.1f}']} mm from the crank gear")
     # The pinion's angle is free, so its teeth are not compared: the pitch circles must touch and the faces must meet.

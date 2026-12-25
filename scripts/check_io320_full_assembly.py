@@ -31,6 +31,7 @@ from core.part_roles import stated_role
 from engines.lycoming_io320_b1a.assemblies import standalone_engine as se
 from engine_motion import running_gear
 from explode_sweep import explode_gate
+from published_sizes import published_gate
 from part_sorting import io320_group, io320_part_id, sorting_problems
 from scripts.check_memo import run_memo
 from scripts.geometry_cache import enabled
@@ -127,7 +128,9 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
     exploded = explode_gate("lycoming-io320-b1a", all_parts, io320_part_id, remember=paths) if not (dupes or unsorted) else None
     if exploded:
         print("\n".join([f"Exploded view: {exploded.summary}", *exploded.failures, *([f"Measurements: {paths}"] if paths else [])]), flush=True)
-    passed = not (invalid or dupes or missing or unsorted or still) and exploded is not None and exploded.passed
+    sizes = published_gate("lycoming_io320_b1a", boxes)
+    print("\n".join([f"Published sizes: {sizes.summary}", *sizes.failures]), flush=True)
+    passed = sizes.passed and not (invalid or dupes or missing or unsorted or still) and exploded is not None and exploded.passed
     report = {
         "status": "PASS" if passed else "FAIL",
         "crank_deg": crank_deg,
@@ -137,6 +140,8 @@ def run_audit(report_path: Path, *, crank_deg: float = 30.0) -> dict:
         "missing_markers": missing,
         "unsorted": unsorted,
         "exploded_view": exploded and exploded.metrics,
+        "published_sizes": sizes.metrics["sizes"],
+        "published_size_failures": sizes.failures,
         "bbox_min": [round(total_bb.min.X, 2), round(total_bb.min.Y, 2), round(total_bb.min.Z, 2)],
         "bbox_max": [round(total_bb.max.X, 2), round(total_bb.max.Y, 2), round(total_bb.max.Z, 2)],
         "size": [round(total_bb.size.X, 2), round(total_bb.size.Y, 2), round(total_bb.size.Z, 2)],
