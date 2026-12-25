@@ -560,7 +560,7 @@
   align-items: center;
 }
 
-/* How it plays and whether the rest steps back: the mode toggle on the left, the Isolate chip on the right. */
+/* How it plays, how fast, and whether the rest steps back: the Isolate chip stays on the right. */
 .v-player-options {
   display: flex;
   align-items: center;
@@ -2355,6 +2355,7 @@
   }
 }
 
+.v-motion-speed,
 .v-motion-isolate {
   position: relative;
   display: inline-flex;
@@ -2374,6 +2375,7 @@
 }
 
 /* The chip is 36 high; this keeps the tap target at 44. */
+.v-motion-speed::after,
 .v-motion-isolate::after {
   content: '';
   position: absolute;
@@ -2381,10 +2383,44 @@
 }
 
 /* Pressed is the selected look everywhere: the text colour as the fill. */
+.v-motion-speed.is-slow,
 .v-motion-isolate[aria-pressed='true'] {
   color: var(--surface-base);
   border-color: var(--text-primary);
   background: var(--text-primary);
+}
+
+/* As wide at 0.25× as at 1×, so nothing beside it moves. */
+.v-motion-speed {
+  width: 60px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Narrow phones: the mode toggle, the speed and the longer Unisolate share one row. */
+@media (max-width: 389px) {
+  .v-player-options {
+    gap: 6px;
+  }
+
+  .v-player-options .v-motion-speed {
+    width: 52px;
+  }
+
+  .v-player-options .v-motion-isolate {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 349px) {
+  .v-player-options .v-motion-isolate {
+    min-width: var(--touch-min);
+  }
+
+  .v-player-options .v-motion-isolate span {
+    display: none;
+  }
 }
 
 /* In the one-row player it is an icon button, like the others in the row. */
@@ -2608,6 +2644,7 @@
 }
 
 .v-playback-modes button:focus-visible,
+.v-motion-speed:focus-visible,
 .v-motion-isolate:focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;

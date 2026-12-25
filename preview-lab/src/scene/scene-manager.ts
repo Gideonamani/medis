@@ -921,6 +921,17 @@ export class SceneManager {
     return { duration: clip.duration };
   }
 
+  get playbackSpeed(): number {
+    return Math.abs(this.activeAction?.timeScale ?? 1);
+  }
+
+  /** Full, half, then quarter speed. Choosing a motion starts it at full speed again. */
+  cyclePlaybackSpeed(): void {
+    if (!this.activeAction) return;
+    const next = this.playbackSpeed === 1 ? 0.5 : this.playbackSpeed === 0.5 ? 0.25 : 1;
+    this.activeAction.timeScale = Math.sign(this.activeAction.timeScale) * next;
+  }
+
   setAnimationPlaying(playing: boolean): void {
     this.isPlayingAnimation = playing;
     if (this.activeAction) {

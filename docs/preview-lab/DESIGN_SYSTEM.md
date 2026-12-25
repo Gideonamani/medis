@@ -46,7 +46,8 @@ The names in the design file and in `theme.css` differ in form only (`surface/el
 | Icon button | `.icon-link` (styles.css) | 44 × 44. |
 | Home hero, View button | `.home-hero`, `.home-stage`, `.home-view` (home.css), `home-carousel.ts` | The views change by themselves every 4 seconds. Pressing one holds it, a press anywhere else lets them go on, and reduced motion keeps them still. One row on a phone, a list on a computer. The rest of the page is `.home-tile` and `.home-card`. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
 | Filter chip | `.chip` (styles.css) | Pressed is the selected look (rule 2). |
-| Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look. |
+| Isolate chip | `.v-motion-isolate` (viewer.css) | Outlined chip with the isolate icon; an icon button in the one-row player. Pressed is the selected look and reads Unisolate, short enough for a phone's row. |
+| Speed chip | `.v-motion-speed` (viewer.css) | Beside the mode toggle. Each tap goes 1×, 0.5×, 0.25×; slowed is the selected look. The one-row player has no room for it, so it writes the speed first in its second line. From the mock-up the owner approved on 25 December 2026, not yet drawn in the design file. |
 | Sheet, Sheet header | `.sheet`, `.sheet-header` (styles.css) | |
 | Toast | `.toast` (styles.css) | |
 | Status badge | `.badge-*` (styles.css) | |
