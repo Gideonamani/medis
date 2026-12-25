@@ -133,6 +133,12 @@ def h2ad_group(name: str) -> str:
     return H2AD_GROUPS[name.split("__", 1)[0]]
 
 
+# An engine's `part_names` (engines/<engine>/engine.json) -> a part's published name, and its contract group from that.
+NAMING: dict[str, tuple[Callable[[str], str], Callable[[str], str]]] = {
+    "o320": (o320_part_id, o320_group), "io320": (io320_part_id, io320_group), "grouped": (h2ad_part_id, h2ad_group),
+}
+
+
 def sorting_problems(boxes_mm: Mapping[str, tuple], model: str, part_id: Callable[[str], str],
                      group: Callable[[str], str], roles_by_label: Mapping[str, PartRole]) -> list[str]:
     """What would stop the web bake of `model`: every part (CAD label to its box, x0 y0 z0 x1 y1 z1 in mm) with no

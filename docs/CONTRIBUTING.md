@@ -219,7 +219,7 @@ A family has dozens of engines made of mostly the same parts. A check that costs
 - **Parts are not opened.** `scripts/stored_parts.py` reads label, box, role, motion, volume and fingerprint from the geometry store's manifest. The BREP is loaded when a check asks for `.solid`. The fingerprint is the hash of the BREP: the geometry and where it stands.
 - **Measurements are kept, verdicts are not.** `scripts/proofs.py` stores a gap, an overlap or a swept path under the fingerprints, the motion, and the source of the module that measures. Limits and rules are applied on every run.
 - **Measuring code stands alone.** `core/glb_meshes.py`, `core/mesh_contact.py`, `core/explode_paths.py` and `core/routing/measure.py` hold no rule or limit, because an edit to one of them measures everything again.
-- **The engines of a family share a CI job**, and so a store. A new engine joins it with its `preview.json`.
+- **The engines of a family share a CI job**, and so a store. A new engine joins it with the `audit` of its registry entry (`engine.json`).
 - **The weekly run trusts nothing** (`CAD_PROOFS=0`): it measures everything again and fails if a stored measurement differs. Use it locally when you doubt one.
 
 - **One pair in any other check**: `measured("overlap", function, a, b)` in `scripts/proofs.py`. The key holds the whole file the function is written in, so its helpers and constants belong in that file. `interferences()` does this already.

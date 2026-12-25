@@ -1,8 +1,34 @@
 {
-  "schema": "medis.engine-preview/v1",
+  "schema": "medis.engine/v1",
+  "order": 30,
+  "model": "O-320-E2D",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-274",
+  "parts_catalogue": "PC-203-6",
+  "notes": "150 hp, 7.00:1 pistons; otherwise the D2J's parts. First pilot of the family template (#330).",
   "model_id": "lycoming-o320-e2d",
   "short": "e2d",
   "library": "lycoming-o320-de-library",
+  "part_names": "o320",
+  "running_gear": "parallel_valve",
+  "audit": {
+    "script": "scripts/check_o320_full_assembly.py",
+    "shard": "o320-engines"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -17.8,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -25.1,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.6,
+      "why": "no_datum"
+    }
+  },
   "contract": {
     "name": "O-320-E2D (7.00:1 14D23915 pistons)",
     "case": "11B20061-1SB crankcase (eight 18D26098 main bearing halves, the front pairs' positions illustrative)",

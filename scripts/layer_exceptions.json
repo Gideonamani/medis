@@ -14,9 +14,6 @@
   "core/part_record.py": {
     "(computed)": "Loads the builder a part record names, to check its ports."
   },
-  "core/system_membership.py": {
-    "families.lycoming_parallel_valve.variants": "Reads the template engines' model names from the family registry; the caller should pass them in."
-  },
   "engines/lycoming_io320_b1a/assemblies/io320_system_plumbing.py": {
     "powerplants.firewall_forward": "The PA-30 air box, ignition leads and layout are built from both sides (issue #330); the engine's share should move down.",
     "powerplants.layouts": "The PA-30 air box, ignition leads and layout are built from both sides (issue #330); the engine's share should move down."

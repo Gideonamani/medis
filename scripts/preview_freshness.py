@@ -68,7 +68,7 @@ def watched_paths(model_id: str, entry: dict) -> list[str]:
     baker = BAKERS.get(model_id)
     if baker is None:
         return [entry["sourcePath"]] if entry.get("sourcePath") else []
-    # The entry points name the engine's own spec (`template_baker`), so follow no other engine of the registry.
+    # The entry points name the engine's own spec (`engine_baker`), so follow no other engine of the registry.
     check = ci_checks.Check(model_id, ("python", *baker.entry_points), "cad", engines=())
     paths: set[str] = set()
     for file in ci_checks.check_closure(check):

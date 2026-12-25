@@ -38,7 +38,7 @@ Written 25 December 2026, after the first engine outside the parallel-valve fami
 
 1. **Finding out that a shape is wrong takes too long.** One crankcase half takes about a minute to build, its full check 13 minutes, a pull request 12 to 17. Most of the last slice went into that loop. *Much of it was the checks' own doing (#478): moving a part that is still in its assembly copies the whole assembly, and measuring a distance before an overlap can cost more than the overlap. See "A check that is slow" in [CONTRIBUTING](CONTRIBUTING.md#a-check-that-is-slow).*
 2. **CI work grows with every engine.** A full run is about 150 machine-minutes, and the H2AD's shards are about 60 of them. They run side by side, so the wait is set by the longest one.
-3. **Each engine is wired in by hand** in `ci_checks.py`, `bake_preview_model.py`, `bake_engine_web_release.py`, `engine_motion.py`, `part_sorting.py`, `check_explode_paths.py`, `check_gear_train_motion.py`, `core/system_membership.py` and `core/legacy_part_roles.py`.
+3. **Each engine is wired in by hand** in `ci_checks.py`, `bake_preview_model.py`, `bake_engine_web_release.py`, `engine_motion.py`, `part_sorting.py`, `check_explode_paths.py`, `check_gear_train_motion.py`, `core/system_membership.py` and `core/legacy_part_roles.py`. *Since #513 they read one `engine.json` in the engine's folder.*
 4. **`scripts/` is half of the Python**: 40,000 of 85,000 lines in 207 files. 29 of them, 6,400 lines, are one-off renders, studies and route searches that sit beside the checks people rely on.
 5. **Sources, not modelling, limit accuracy.** The crankcase was wrong until photographs of a real one arrived. Mount angle, cam lift, chamber volume and magneto type still wait for a measurement.
 
@@ -91,7 +91,7 @@ It reaches the IO-320-B1A, O-320-D2J, -E2D, -D2G and -E2H, and the baffles, cowl
 
 ### The rest
 
-- **One registry entry per engine.** Bake, checks, motion and sorting should read it, instead of nine edited files.
+- **One registry entry per engine.** Bake, checks, motion and sorting should read it, instead of nine edited files. *Done in #513: `core/engine_registry.py`. A new kind of running gear or part naming still needs its own entry in code, and the bake workflow's menu one word; a test asks for it.*
 - **System and contract group stated on the part**, as role and motion are. They are still sorted by name.
 - **Cylinder count and firing order as data everywhere**, before the IO-520.
 - **An exploded template without an accessory housing**, once a second engine needs it.

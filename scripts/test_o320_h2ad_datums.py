@@ -189,10 +189,10 @@ class CaseFormTests(unittest.TestCase):
 
 class PreviewRecordTests(unittest.TestCase):
     def test_every_group_the_engine_sorts_into_has_a_name(self):
-        from core.engine_preview import record
+        from core.engine_registry import engine
         from scripts.part_sorting import H2AD_GROUPS
 
-        rec = record("lycoming_o320_h2ad")
+        rec = engine("lycoming_o320_h2ad").record
         self.assertEqual(set(H2AD_GROUPS.values()), set(rec["contract"]["groups"]))
         self.assertEqual(rec["card"]["status"], "Under Review")
 

@@ -1,7 +1,20 @@
 {
-  "schema": "medis.engine-preview/v1",
+  "schema": "medis.engine/v1",
+  "order": 60,
+  "model": "O-320-H2AD",
+  "family": "lycoming_76_series",
+  "type_certificate": "E-274",
+  "parts_catalogue": "PC-122-H",
+  "notes": "160 hp, the Cessna 172N's engine; its own case, crankshaft and valve gear (#450).",
   "model_id": "lycoming-o320-h2ad",
   "short": "h2ad",
+  "part_names": "grouped",
+  "running_gear": "76_series",
+  "audit": {
+    "script": "scripts/check_h2ad_full_assembly.py",
+    "shard": "h2ad-full-assembly"
+  },
+  "size_gaps": {},
   "contract": {
     "name": "O-320-H2AD",
     "groups": {
@@ -21,7 +34,13 @@
     },
     "scope": "Parametric CAD reconstruction of the Lycoming O-320-H2AD ({count} solids), built from its own parts catalogue. The case, cylinders, valve gear, sump and rear drives are the 76 series' own and shared with no other O-320 here. Many sizes are reconstructed from catalogue figures and photographs; the magneto, starter and alternator sizes are illustrative.",
     "reference": "Lycoming PC-122-H parts catalogue, 60294-9 overhaul manual (76 series), SSP-1776-5 table of limits, SSP-110-3 and SI 1060U.",
-    "operating_note": "720° cycle (firing order 1-3-2-4): the crank gear turns the pump gear, which turns the camshaft at half speed in the crank's direction. Large hydraulic lifters, pushrods and stud-mounted rockers open the 8 valves; one dual magneto turns at crank speed; the starter ring gear and belt-driven alternator turn at the front."
+    "operating_note": "720° cycle (firing order 1-3-2-4): the crank gear turns the pump gear, which turns the camshaft at half speed in the crank's direction. Large hydraulic lifters, pushrods and stud-mounted rockers open the 8 valves; one dual magneto turns at crank speed; the starter ring gear and belt-driven alternator turn at the front.",
+    "glass": [
+      "crankcase_half",
+      "barrel",
+      "cylinder_head",
+      "oil_sump"
+    ]
   },
   "card": {
     "id": "lycoming-o320-h2ad",

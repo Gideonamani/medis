@@ -391,7 +391,7 @@ def main() -> int:
         from published_sizes import mesh_boxes
 
         boxes = mesh_boxes(meshes)
-        unsorted = sorting_problems(boxes, variant(args.engine).preview["model_id"], o320_part_id, o320_group,
+        unsorted = sorting_problems(boxes, variant(args.engine).model_id, o320_part_id, o320_group,
                                     {p.label: stated_role(p) for p in parts})
         extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
         still = running_gear(args.engine).missing(stated_motion(p) for p in parts)
@@ -448,7 +448,7 @@ def main() -> int:
     if parts is not None and args.crank_deg == 30.0:  # the web model comes apart from this crank angle
         from explode_sweep import explode_gate
 
-        report.gates.append(explode_gate(variant(args.engine).preview["model_id"], parts, o320_part_id, remember=paths))
+        report.gates.append(explode_gate(variant(args.engine).model_id, parts, o320_part_id, remember=paths))
 
     print(report.format_text())
     if stored:

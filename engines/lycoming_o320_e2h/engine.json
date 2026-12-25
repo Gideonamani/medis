@@ -1,8 +1,35 @@
 {
-  "schema": "medis.engine-preview/v1",
+  "schema": "medis.engine/v1",
+  "order": 50,
+  "model": "O-320-E2H",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "E-274",
+  "parts_catalogue": "PC-203-8",
+  "notes": "150 hp; the E2D's parts with Bendix S-20 magnetos and the fuel pump pad covered. Data only.",
   "model_id": "lycoming-o320-e2h",
   "short": "e2h",
   "library": "lycoming-o320-de-library",
+  "assembly_of": "lycoming_o320_d2j",
+  "part_names": "o320",
+  "running_gear": "parallel_valve",
+  "audit": {
+    "script": "scripts/check_o320_full_assembly.py",
+    "shard": "o320-engines"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -17.8,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -38.0,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": -19.6,
+      "why": "no_datum"
+    }
+  },
   "contract": {
     "name": "O-320-E2H (7.00:1 14D23915 pistons)",
     "case": "11B20061-1SB crankcase (eight 18D26098 main bearing halves, the front pairs' positions illustrative)",

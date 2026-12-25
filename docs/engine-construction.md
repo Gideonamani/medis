@@ -10,7 +10,7 @@ Compare parts catalogues before writing any code, and pick the row that fits.
 
 | Kind | Sign | Work | Example |
 |---|---|---|---|
-| **A. Data only** | Same castings, crankshaft and accessories, or ones already modelled | A folder of data: `spec.py`, `interfaces.py`, a configuration, `preview.json`, `explode.json` | O-320-D2G and -E2H |
+| **A. Data only** | Same castings, crankshaft and accessories, or ones already modelled | A folder of data: `spec.py`, `interfaces.py`, a configuration, `engine.json` (its registry entry), `explode.json` | O-320-D2G and -E2H |
 | **B. Variant with new parts** | Same case architecture, a few parts of its own | A, plus the new parts, each with its own dossier | O-320-E2D (pistons, fuel pump, one magneto) |
 | **C. New member that bends the family** | Same maker and layout, but a shared casting, the stroke or the valve gear differs | First give the family builder a parameter, with zero change to the existing engines. Then B | Expected: O-360 (another stroke) |
 | **D. New family** | Another maker, cylinder count or architecture | All the steps below | O-320-H2AD (same maker and size, its own case and valve gear). Expected: IO-520, Rotax, Wright |
@@ -36,7 +36,8 @@ If in doubt, choose the harder row. A shared casting assumed to be the same is t
 
 - `spec.py` for sizes, each with its evidence category. `interfaces.py` for where parts meet: crank axis, case faces, cylinder stations, pads, mount points, gear centres.
 - Write firing order, cylinder numbering and rotation as data here. Everything that moves reads them.
-- Give the engine a `RunningGear` ([`core/running_gear.py`](../core/running_gear.py)): cylinders, rod length, gear train, belts and valve train. The gears between crank and camshaft give the camshaft its direction. Take the pairs that mesh from the maker's table of limits, not from the parts list.
+- Give the engine its registry entry, `engine.json` ([`core/engine_registry.py`](../core/engine_registry.py) lists the fields). The bake, the checks, the motion and the part sorting all read it.
+- Give the engine a `RunningGear` ([`core/running_gear.py`](../core/running_gear.py)): cylinders, rod length, gear train, belts and valve train. The gears between crank and camshaft give the camshaft its direction. Take the pairs that mesh from the maker's table of limits, not from the parts list. Add it to `GEAR` in `scripts/engine_motion.py` and name it in the entry.
 - Collect the published lengths (pushrods, studs, shafts, overall width) before drawing any casting, and assert them against the built model. The parallel-valve heads are about 47 mm short because nobody compared them ([why](checkpoint-h2ad.md#the-rocker-face-of-the-parallel-valve-engines)).
 - Test the datums without CAD: crankpins opposite where they should be, mount axes meeting at the focal point, gear centres equal to the sum of the pitch radii.
 - Look through every figure of the parts catalogue for a square-on view, and scale it from two known sizes at right angles. The O-320-H2AD's camshaft height and stations came from its case bolt drawing ([how](../engines/lycoming_o320_h2ad/research/02_case_drawing_measurements.md)). Mark such sizes `reconstructed`.

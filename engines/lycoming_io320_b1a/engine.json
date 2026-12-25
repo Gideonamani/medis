@@ -1,0 +1,53 @@
+{
+  "schema": "medis.engine/v1",
+  "order": 10,
+  "model": "IO-320-B1A",
+  "family": "lycoming_parallel_valve",
+  "type_certificate": "1E12",
+  "parts_catalogue": "PC-O-320-B1A",
+  "notes": "Fuel injected (RSA-5AD1), Type 2 (18 deg) dynafocal mounts; the PA-30 installation's engine.",
+  "model_id": "lycoming-io320-b1a",
+  "short": "io320",
+  "store": "io320_standalone_",
+  "part_names": "io320",
+  "running_gear": "parallel_valve",
+  "audit": {
+    "script": "scripts/check_io320_full_assembly.py",
+    "shard": "io320-full-assembly"
+  },
+  "size_gaps": {
+    "pushrod": {
+      "mm": -17.8,
+      "why": "tappet_socket"
+    },
+    "overall_length": {
+      "mm": -111.0,
+      "why": "no_datum"
+    },
+    "overall_height": {
+      "mm": 32.3,
+      "why": "no_datum"
+    }
+  },
+  "contract": {
+    "name": "IO-320-B1A",
+    "groups": {
+      "crankcase": "Crankcase (Type 2 18° dynafocal)",
+      "crankshaft": "Crankshaft & propeller flange",
+      "timing-train": "Camshaft, tappets & rear timing gear train",
+      "cylinder-1": "Cylinder 1 & piston/rod",
+      "cylinder-2": "Cylinder 2 & piston/rod",
+      "cylinder-3": "Cylinder 3 & piston/rod",
+      "cylinder-4": "Cylinder 4 & piston/rod",
+      "ignition": "Dual Slick 4373 magnetos, REM38E plugs & harness",
+      "starter-charging": "Starter ring gear, Electro MZ-6222 starter & Delco 1101915 generator",
+      "accessory-housing": "76112 rear accessory housing, 78528 oil pump & filter/bypass",
+      "sump": "74513 oil sump, 77526 oil filler/dipstick & drainbacks",
+      "fuel-induction": "RSA-5AD1 fuel injection servo, HiP pump, 2524232-2 flow divider & lines",
+      "governor-vacuum": "Hartzell F-6-3A prop governor & Airborne 211CC vacuum pump"
+    },
+    "scope": "Pure-CAD standalone Lycoming IO-320-B1A reconstruction ({count} solids: Type 2 18° dynafocal crankcase, full cranktrain/valvetrain internals, 4 parallel-valve cylinders, RSA-5AD1 rear fuel injection servo, 2524232-2 flow divider with drilled slotted fillister screws and CW-locking paired safety wires, 9-solid Electro MZ-6222 starter, 8.00 in 77526 oil filler/dipstick, and 5/8\"-24 ignition harness B-nuts). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, 8 cam-driven valve trains (1-3-2-4 firing order), rear timing gears ({crank_teeth}T crank, two {idler_teeth}T idlers, {cam_teeth}T cam), starter ring gear and Delco 1101915 generator drive (1.91:1); the exploded clip takes the engine apart around the crankshaft, from the outside in, and reassembly plays it in reverse.",
+    "reference": "Lycoming PC-303, 60297-31, 60294-7-13, SSP-499C, SI-1121, SB-342E/H, FAA TCDS 1E12, Precision Airmotive 15-338E & Champion L-1318H.",
+    "operating_note": "720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & rods, half-speed camshaft driving 8 tappets, pushrods, rockers & valves, rear timing gear train (13T/26T/26T), starter ring gear, and 1.91:1 Delco 1101915 generator drive."
+  }
+}

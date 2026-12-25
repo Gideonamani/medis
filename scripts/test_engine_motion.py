@@ -6,6 +6,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
@@ -78,11 +79,14 @@ class EngineMotion(unittest.TestCase):
             self.assertEqual(EM.PARALLEL_VALVE.cam_speed * deg, EM.VM.cam_rotation_deg(deg))
 
     def test_every_built_engine_has_its_own_entry_and_an_unknown_one_is_refused(self):
-        from families.lycoming_parallel_valve.variants import VARIANTS
+        from core.engine_registry import ENGINES, Engine
 
-        self.assertEqual(set(self.EM.RUNNING_GEAR), {"lycoming_io320_b1a", "lycoming_o320_h2ad", *VARIANTS})
-        with self.assertRaisesRegex(KeyError, "lycoming_o235 has no running gear"):
+        self.assertEqual({id(self.EM.running_gear(e)) for e in ENGINES}, {id(g) for g in self.EM.GEAR.values()})
+        with self.assertRaisesRegex(KeyError, "Unknown engine 'lycoming_o235'"):
             self.EM.running_gear("lycoming_o235")
+        with mock.patch.dict(ENGINES, {"lycoming_o235": Engine("lycoming_o235", {"running_gear": "geared"})}):
+            with self.assertRaisesRegex(KeyError, "lycoming_o235 has no running gear 'geared'"):
+                self.EM.running_gear("lycoming_o235")
 
     def test_an_engine_without_a_motion_it_must_have_is_refused(self):
         node = {"name": "any name at all", "mesh": 0, "extras": {"part_motion": "crank"}}
