@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from core.engine_registry import ENGINES as REGISTERED, Engine
 from core.explode_plan import Plan
 from core.part_roles import PartRole
+from core.running_gear import RunningGear
 from engine_motion import STARTER_PINION, Mechanism, operating_tracks, running_gear
 from engines.lycoming_io320_b1a import interfaces as I_B1A
 from export_web import MIB, load_budget, optimize, summary as opt_summary
@@ -60,13 +61,14 @@ class EngineBake:
     names_say_group: bool = False  # part names start with their group, which says nothing of what the part is made of
 
 
-def _o320(text: dict) -> EngineBake:
+def _o320(text: dict, run: RunningGear) -> EngineBake:
     """A wide-deck carburetted O-320 of the family registry, from the `contract` of its `engine.json`."""
+    cylinders, order = len(run.cylinders), "-".join(map(str, run.firing_order))
     return EngineBake(
         model=text["model"], part_id=o320_part_id, group_of=o320_group, reference=text["reference"],
         groups={
             "crankcase": "Crankcase and crankshaft",
-            **{f"cylinder-{n}": f"Cylinder {n}" for n in (1, 2, 3, 4)},
+            **{f"cylinder-{n}": f"Cylinder {n}" for n in sorted(run.cylinders)},
             "sump": "Oil sump, drainbacks and filter",
             "accessory-housing": "Accessory housing and oil pump",
             "ignition": text.get("ignition", "Dual Slick 4371 ignition"),
@@ -78,15 +80,15 @@ def _o320(text: dict) -> EngineBake:
             f"Pure-CAD standalone Lycoming {text['name']} reconstruction verified across all 6 MEDIS "
             f"assembly gates ({count} solids, photo-derived 9-solid Electro MZ-6222 starter, "
             f"0 floating parts, 0.00 mm³ pushrod/tappet overlap, exact LW-13353 rear-bay sump mate "
-            f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, 4 pistons/rods, "
-            f"8 cam-driven valve trains (tappets, pushrods, rockers and valves, 1-3-2-4 firing order), "
+            f"and 68° intake flanges). Operating kinematics show the crankshaft, camshaft, {cylinders} pistons/rods, "
+            f"{2 * cylinders} cam-driven valve trains (tappets, pushrods, rockers and valves, {order} firing order), "
             f"the rear timing gears in mesh ({I_B1A.CRANK_GEAR_TEETH}T crank gear, two {I_B1A.IDLER_GEAR_TEETH}T idlers, "
             f"{I_B1A.CAM_GEAR_TEETH}T cam gear), "
             f"starter ring gear and alternator drive; "
             f"the exploded clip takes the engine apart around the crankshaft, from the outside in, with "
             f"reassembly played in reverse from the same clip."
         ),
-        operating_note="720° cycle (firing order 1-3-2-4): crankshaft, 4 pistons & connecting rods, half-speed camshaft whose lobes lift 8 tappets, pushrods and rockers to open the 8 valves, the rear timing gears (13T crank gear, two 26T idlers, 26T cam gear) in mesh, starter ring gear and belt-driven alternator.",
+        operating_note=f"720° cycle (firing order {order}): crankshaft, {cylinders} pistons & connecting rods, half-speed camshaft whose lobes lift {2 * cylinders} tappets, pushrods and rockers to open the {2 * cylinders} valves, the rear timing gears (13T crank gear, two 26T idlers, 26T cam gear) in mesh, starter ring gear and belt-driven alternator.",
     )
 
 
@@ -104,7 +106,7 @@ def _stated(e: Engine) -> EngineBake:
 
 
 ENGINES: dict[str, EngineBake] = {
-    e.engine_id: _stated(e) if "scope" in e.record["contract"] else _o320({"model": e.model_id, **e.record["contract"]})
+    e.engine_id: _stated(e) if "scope" in e.record["contract"] else _o320({"model": e.model_id, **e.record["contract"]}, running_gear(e.engine_id))
     for e in REGISTERED.values()
 }
 

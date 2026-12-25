@@ -16,7 +16,6 @@ import build123d as bd
 from cad import model
 from cad.build123d import memo
 
-from core.kinematics import solve_opposed_4cyl
 from core.materials import Palette
 from core.part_motion import with_motion
 from core.part_roles import with_role
@@ -735,20 +734,13 @@ def build_piston_rod_at_cylinder(
 ) -> bd.Compound:
     """Place connecting rod + piston for `cyl_number` at exact 4-stroke crank angle.
 
-    `variant` (an `EngineVariant`) supplies the cylinder stations, rotation sense, crank radius, rod length and
+    `variant` (an `EngineVariant`) supplies the cylinder stations (with their crank radius), rotation sense, rod length and
     piston; a value its spec does not claim is the IO-320-B1A's. With none it builds the IO-320-B1A.
     """
     iface = I if variant is None else variant.interfaces
     sp = S_B1A if variant is None else variant.spec
-    crank_radius = _pick(sp, "crank_radius")
     conrod_length = _pick(sp, "conrod_length")
     st = iface.CYLINDERS[cyl_number]
-    kin = solve_opposed_4cyl(
-        global_crank_deg=global_crank_deg,
-        crank_radius_mm=crank_radius,
-        rod_length_mm=conrod_length,
-    )[cyl_number]
-
     # Exact crankpin coordinates at `global_crank_deg`, rotated exactly like the crankshaft
     # (crankshaft.build_crankshaft: rotate about +X by I.CRANK_ROTATION_SIGN * crank_deg,
     # i.e. clockwise viewed from the rear per 60294-7 sec. 1-8).

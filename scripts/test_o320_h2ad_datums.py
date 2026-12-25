@@ -193,7 +193,7 @@ class PreviewRecordTests(unittest.TestCase):
         from scripts.part_sorting import H2AD_GROUPS
 
         rec = engine("lycoming_o320_h2ad").record
-        self.assertEqual(set(H2AD_GROUPS.values()), set(rec["contract"]["groups"]))
+        self.assertEqual({*H2AD_GROUPS.values(), *(f"cylinder-{n}" for n in I.CYLINDERS)}, set(rec["contract"]["groups"]))
         self.assertEqual(rec["card"]["status"], "Under Review")
 
 

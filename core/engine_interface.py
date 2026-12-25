@@ -13,6 +13,7 @@ description in the common repository world frame (millimetres):
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
@@ -76,6 +77,31 @@ class CylinderStation:
         """Crankpin (Y, Z) at global crank angle = 0 deg (Cyl 1 TDC firing)."""
         rad = math.radians(self.crank_throw_deg)
         return (-self.crank_radius * math.cos(rad), self.crank_radius * math.sin(rad))
+
+
+def flat_engine_cylinders(
+    stations_x: Mapping[int, float], firing_order: Sequence[int], *, crank_sign: int, deck_half_width: float,
+    crank_radius: float,
+) -> dict[int, CylinderStation]:
+    """The cylinders of a flat four-stroke engine from where they stand along the crankshaft and the order they fire in.
+
+    Odd cylinders are on the right, as Lycoming and Continental number them. Cylinder 1 (first to fire) is at firing top
+    centre at crank 0, the rest fire at even intervals of 720 deg, and each crankpin stands where its piston is at top
+    centre as it fires. `crank_sign` is the crank's direction about engine +X.
+    """
+    if firing_order[0] != 1 or sorted(firing_order) != sorted(stations_x):
+        raise ValueError(f"firing order {tuple(firing_order)} must start at 1 and name each of {sorted(stations_x)} once")
+    out = {}
+    for n in sorted(stations_x):
+        bank = -1 if n % 2 else 1
+        fires = 720.0 * firing_order.index(n) / len(firing_order)
+        throw = (crank_sign * fires + (180.0 if bank > 0 else 0.0)) % 360.0
+        out[n] = CylinderStation(n, stations_x[n], bank, throw, fires, deck_half_width, crank_radius)
+    return out
+
+
+def firing_order(cylinders: Mapping[int, CylinderStation]) -> tuple[int, ...]:
+    return tuple(sorted(cylinders, key=lambda n: cylinders[n].fire_offset_deg))
 
 
 @dataclass(frozen=True)

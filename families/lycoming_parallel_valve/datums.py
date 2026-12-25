@@ -17,6 +17,7 @@ from core.engine_interface import (
     PropFlangeBushingSpec,
     TappetGuide,
     aftmost_ear_x,
+    flat_engine_cylinders,
 )
 
 
@@ -159,6 +160,10 @@ class Lycoming4CylDatums:
         raise KeyError((side, is_upper))
 
 
+FIRING_ORDER = (1, 3, 2, 4)  # documented: Lycoming 60297-31, as recorded in the IO-320-B1A's dossier 14
+CRANK_ROTATION_SIGN = 1  # about +X: clockwise seen from the rear
+
+
 def _make_mount_ear(
     name: str,
     x_rear: float,
@@ -224,12 +229,10 @@ def build_lycoming_4cyl_datums(
     x_timing_center = x_rear_main_end - 11.5
     x_crank_gear_hub_aft = x_rear_pilot_seat - 0.05 - 3.95 - 2.2 - 14.5 - 8.0
 
-    cylinders = {
-        1: CylinderStation(1, x_cyl1, -1, 0.0, 0.0, spec.crankcase_deck_half_width, spec.crank_radius),
-        2: CylinderStation(2, x_cyl2, +1, 180.0, 360.0, spec.crankcase_deck_half_width, spec.crank_radius),
-        3: CylinderStation(3, x_cyl3, -1, 180.0, 180.0, spec.crankcase_deck_half_width, spec.crank_radius),
-        4: CylinderStation(4, x_cyl4, +1, 0.0, 540.0, spec.crankcase_deck_half_width, spec.crank_radius),
-    }
+    cylinders = flat_engine_cylinders(
+        {1: x_cyl1, 2: x_cyl2, 3: x_cyl3, 4: x_cyl4}, FIRING_ORDER, crank_sign=CRANK_ROTATION_SIGN,
+        deck_half_width=spec.crankcase_deck_half_width, crank_radius=spec.crank_radius,
+    )
 
     if prop_flange_bushings is None:
         ft = spec.prop_flange_thickness
@@ -329,7 +332,7 @@ def build_lycoming_4cyl_datums(
 
     return Lycoming4CylDatums(
         mount_type=mount_type,
-        crank_rotation_sign=1,
+        crank_rotation_sign=CRANK_ROTATION_SIGN,
         x_crankcase_nose=x_nose,
         x_prop_flange_front=x_prop_front,
         x_prop_flange_back=x_prop_back,

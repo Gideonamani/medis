@@ -17,6 +17,9 @@ import itertools
 import math
 import re
 
+from core.engine_interface import firing_order
+from engines.lycoming_o320_d2j.interfaces import CYLINDERS
+
 DURATION = 8.0
 
 # Clip IDs are playback identities, not engineering system IDs. The combined
@@ -34,10 +37,10 @@ FLOW_SYSTEM_IDS = {
 }
 
 
-# Lycoming four-cylinder firing order 1-3-2-4.
+# Every flow here is drawn for the O-320-D2J or the IO-320-B1A, which fire alike; the order is the engine's own.
 # At crank angle 0 deg (t = 0), Cylinder 1 is at firing TDC (360 deg Otto).
-FIRING_ORDER = (1, 3, 2, 4)
-FIRING_PHASE_DEG = {1: 0.0, 3: 180.0, 2: 360.0, 4: 540.0}
+FIRING_ORDER = firing_order(CYLINDERS)
+FIRING_PHASE_DEG = {n: CYLINDERS[n].fire_offset_deg for n in FIRING_ORDER}
 # Magneto timing used by the C172P ignition clip: 25 deg before top centre (`illustrative`, the O-320-D series figure
 # as commonly quoted; not yet checked against the TCDS or the magneto timing instructions).
 SPARK_ADVANCE_DEG = 25.0

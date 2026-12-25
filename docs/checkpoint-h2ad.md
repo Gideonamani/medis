@@ -93,7 +93,7 @@ It reaches the IO-320-B1A, O-320-D2J, -E2D, -D2G and -E2H, and the baffles, cowl
 
 - **One registry entry per engine.** Bake, checks, motion and sorting should read it, instead of nine edited files. *Done in #513: `core/engine_registry.py`. A new kind of running gear or part naming still needs its own entry in code, and the bake workflow's menu one word; a test asks for it.*
 - **System and contract group stated on the part**, as role and motion are. They are still sorted by name.
-- **Cylinder count and firing order as data everywhere**, before the IO-520.
+- **Cylinder count and firing order as data everywhere**, before the IO-520. *Done in #520 for everything but the crankshaft, camshaft and crankcase builders, which a six needs of its own.*
 - **An exploded template without an accessory housing**, once a second engine needs it.
 - **What both families use moves out of the parallel-valve folder.** The 76 series imports its rods, carburettor, placement and part of its head from there, so a change made for one can move the other.
 - **The 31 import exceptions**, 19 of them between engines, keep shrinking.

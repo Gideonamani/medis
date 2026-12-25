@@ -772,12 +772,12 @@ def build_cylinder_assembly(cyl_number=None, *, cover=True, piston=True, crank_d
             gasket_inset = S.review_rocker_gasket_inset if rocker_layout.clearance_review else 0
             children += [part.moved(BOX) for part in _cover(rocker_layout.cover_depth, gasket_inset)]
         if piston:
-            from core.kinematics import solve_opposed_4cyl
+            from core.kinematics import solve_opposed
 
             if cyl_number is None:
                 pin = TDC_PIN
             else:
-                state = solve_opposed_4cyl(crank_deg, S.crank_radius, S.conrod_length)[cyl_number]
+                state = solve_opposed(I.CYLINDERS, crank_deg, S.conrod_length)[cyl_number]
                 pin = state.piston_from_crank_mm - S.crankcase_deck_half_width
             piston_pack = build_piston_unit()
             piston_location = bd.Location((0, 0, pin), (90, 0, 0))
