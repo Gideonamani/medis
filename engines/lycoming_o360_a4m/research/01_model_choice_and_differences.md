@@ -1,0 +1,147 @@
+# O-360-A4M: why this model, and what it shares with the O-320-D2J
+
+Issue [#524](https://github.com/Gideonamani/medis/issues/524). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). **Research only: there is no geometry and no `spec.py` here yet.**
+
+## Recommendation
+
+Model the Lycoming **O-360-A4M**, from its own parts catalogue **PC-306-A4M (November 2012)**: 180 hp at 2,700 rpm, 8.50:1, carburetted, fixed-pitch propeller, dynafocal mounts. It is the engine of the Piper PA-28-181 Archer.
+
+| Candidate | For | Against |
+|---|---|---|
+| **O-360-A4M** | Has a catalogue of its own, laid out like the D2J's, so the two compare part by part. 84% of the D2J's listed part numbers are in it. Fixed pitch, like the D2J | None that blocks the start |
+| O-360-A1A | The base model the others are described from | Constant-speed propeller, so a hollow crankshaft and a governor oil supply. It shares its catalogue (PC-306-1) with the other A models |
+| IO-360-L2A | Cessna 172S. Its catalogue is in Drive | Fuel injected. Better as the second O-360 |
+| O-360-E, -F ("76 Series") | Close to the O-320-H2AD | Another family (limits chart BE) |
+
+It is **kind C**: the same family with another stroke. The family builders need new parameters first, with no change to the existing engines.
+
+## Scope and applicability
+
+- SSP-110-3 describes it as "same as -A4A but with Slick Magnetos", and the -A4A as the -A3A with a solid crankshaft.
+- Limits chart letter: **S** (SSP-1776-5, chart list). The O-320s are chart G.
+- Firing order 1-3-2-4, clockwise seen from the rear (60297-12, Section 2; PC-306-A4M p. xi). Same as the O-320s.
+
+**Configuration proposed**, where the catalogue lists alternatives:
+
+| Item | Choice | Why |
+|---|---|---|
+| Tappets | Flat | The other engines here have them |
+| Crankcase | `11B20061-1SH` | The flat-tappet case (Fig. 4) |
+| Magnetos | Slick 4371 impulse and 4370 plain | 60297-12 Table 1 and PC-306-A4M Fig. 26. The 4371 is already modelled. The same Table 1 lists the A4M a second time with 4051 and 4050, so this is a choice between two published pairs |
+| Carburetor | MA-4-5 | Six settings are listed (Fig. 23). They are assumed to look the same |
+| Alternator | To be chosen | Three mountings (Figs. 1 to 3) and five assemblies (Fig. 28). Choose the one with the best photographs |
+
+## Sources
+
+| Source | Used for | Locator | Archive |
+|---|---|---|---|
+| Lycoming PC-306-A4M, November 2012 | What is fitted | Figs. 1 to 29 | `lyc-pc-306-a4m` |
+| Lycoming PC-O-320-D2J, October 2016 | The other side of the comparison | Figs. 1 to 22 | `lyc-pc-o-320-d2j` |
+| Lycoming 60297-12, O-360 operator's manual | Bore, stroke, ratio, envelope, weight, rear view | Section 2; Table 1; Fig. 7-4 (PDF p. 135) | `lyc-60297-12` |
+| Lycoming SSP-1776-5, limits | Crankpin, rod length | Refs. 501, 601, chart S | `lyc-ssp-1776-5` |
+| Lycoming SI 1060U | Pushrod lengths | Table of rods -28 to -37 | `lyc-si-1060u` |
+| Lycoming SI 1098Q | Propeller flange bushings | Table, 7/16 in row for -A4M | `lyc-si-1098q` |
+| Lycoming SSP-110-3 | Model differences | O-360 table | `lyc-ssp-110-3` |
+
+**Not held:** type certificate data sheet E-286. It is worth having for the accessory drives and the mount note.
+
+The catalogue figures were compared by eye, side by side, for the case, crankshaft, cylinder, intake pipes, sump and accessory housing.
+
+## The sizes that change
+
+| Size | O-320-D2J | O-360-A4M | Status | Source |
+|---|---:|---:|---|---|
+| Bore | 5.125 in | 5.125 in | documented | 60297-12 Sec. 2 |
+| Stroke | 3.875 in | **4.375 in** | documented | 60297-12 Sec. 2 |
+| Crank throw | 49.21 mm | **55.56 mm** | derived | Stroke / 2 |
+| Rod, centre to centre | 6.500 in | **6.750 in** | documented | SSP-1776-5 Ref. 601 (6.7485 to 6.7515 in) |
+| Crankpin | 2.125 in | **2.250 in** | documented | SSP-1776-5 Ref. 501. Chart S lists both sizes; see below |
+| Overall width | 32.24 in | **33.37 in** | documented | 60297-30, 60297-12 |
+| Overall height | 23.00 in | **24.59 in** | documented | same |
+| Overall length | 29.05 in | **29.56 in** | documented | same |
+| Weight | | 295 lb | documented | 60297-12 Sec. 2 |
+| Pushrod, middle size, flat tappets | 11.963 in | **12.537 in** | documented | SI 1060U, rods -14 and -36 |
+
+**The crankpin.** Chart S allows 2-1/8 in and 2-1/4 in pins. The A4M's rod (`LW-11750-S`) and bearing (`18M26105`) are both different numbers from the D2J's (`78030-S`, `18M26104`), which fits the larger pin but does not prove it. Status: **unresolved between the two, 2.250 in proposed**.
+
+### How far out the cylinder heads move
+
+Two routes, one from inside and one from outside, agree within the rounding of the published widths:
+
+1. **From the inside.** Both engines use the same piston (`14D23912`), and the case is taken to be as wide (same through-studs, `75154` and `76220`). Half the extra stroke plus the longer rod lifts the piston by 0.250 + 0.250 = 0.500 in. At 8.50:1 the longer stroke also needs a larger space above the piston: 1.375 cubic inches more, over a 20.63 square inch bore, is 0.067 in. Together: **0.567 in**.
+2. **From the outside.** The published widths differ by 1.13 in, so each side is **0.565 in** wider.
+
+The heads therefore sit **14.4 mm** further out (`derived`; it assumes the same head and rocker cover shape). The longer pushrods (0.574 in) point the same way. This is the size that places the heads, valve gear, pushrod tubes, intake pipes and baffles.
+
+## Part-number comparison
+
+Of 226 part numbers in the D2J catalogue's figure lists, **190 (84%) are also in the A4M's**. The count was made by a script from the text of both books, so a few hardware rows may be miscounted; every main part below was read in both lists.
+
+### Shared: the same part number
+
+| Area | Parts |
+|---|---|
+| Crank and gears | Main bearings `18D26098`, `18A26093`; crankshaft gear `13S19646`; idler gear `74996` and shafts; starter ring gear `72566` |
+| Camshaft and tappets | `LW-18840`; tappet body `15B26262` |
+| Piston | `14D23912`, pin `LW-14078`, plugs `72198`, rings |
+| Valve gear | Valves `17A23938` and `17B23936`, springs, keys, seats, rocker bushing and shaft `LW-13790`, rocker box cover `61247` |
+| Case hardware | Through-studs `75154`, `76220`; deck studs; dowels; sump gasket `LW-13353`; housing gasket `73818` |
+| Rear | Accessory housing `21A21533-05`, oil pump body `78531`, vacuum drive `72970`, governor pad cover, oil filter base `77852` |
+| Ignition | Magneto 4371 (`66GC20SFNN`), its gear, adapter and clamps |
+| Intake | Flange `73346`, hose `69603`, sump connections `78914` |
+
+The shared sump gasket, housing gasket and studs mean those joints have the same outline.
+
+### Already modelled for another engine here
+
+| Part | Where |
+|---|---|
+| Fuel pump `LW-15472`, plunger `61544`, idler gear `75072` | `accessories/lycoming_lw15472` (O-320-E2D) |
+| Plain magneto position with its own gear | O-320-E2D has the one-magneto layout; the 4370 itself is new |
+
+### Different: needs a change or a new shape
+
+| Part | D2J | A4M | What it needs | Evidence for the shape |
+|---|---|---|---|---|
+| Crankshaft | `13B47020` | `13B47134` | New throw, pin and webs. Solid, with other flange bushings (`LW-18819-S` ×5, `LW-18818-S` ×1) | Fig. 6. Web shape: photographs needed |
+| Connecting rod | `78030-S` | `LW-11750-S` | Longer, larger big end | Fig. 9 |
+| Crankcase | `LW-18402-2` | `11B20061-1SH` | Expected to be our case with small changes: the IO-320-B1A's is `11B20061-3SL`, the same number with another suffix | Fig. 4. Check that the longer throw clears the inside |
+| Cylinder | `LW-12416` | `LW-12427` | 14.4 mm taller. The figure shows the same head and base | Fig. 10. How the extra height is shared between barrel and head is not published |
+| Pushrods and tubes | -08 to -15, `68987` | -28 to -37, `LW-11485` | Longer; follow the cylinder | Fig. 11, SI 1060U |
+| Baffles between cylinders | `72569` | `75339` | Follow the cylinder | Fig. 13 |
+| Drain tube hoses | 1-7/8 in | 2-1/2 in | Longer | Fig. 13 |
+| Intake pipes | `74084` | `70485` | Longer reach | Fig. 14 |
+| Sump | `LW-10828` | `78915` | New: same flange, visibly deeper | Fig. 16 |
+| Carburetor | LVC-5-4PA in this catalogue; MA-4SPA modelled | MA-4-5 | New accessory | Fig. 23 |
+| Starter ring support | `76628` | `LW-16064`, `LW-16471` or `31M21308` | New: a flatter disc in the figure | Fig. 6 |
+| Oil screen or filter | Filter only | Pressure screen `69510`, or filter | A choice of configuration | Fig. 21 |
+| Harness, alternator, primer lines | | | Routed again for the new head position | Figs. 1 to 3, 24 to 28 |
+
+## Open points, most useful first
+
+1. **Crankshaft web shape, and room inside the case.** Get clear photographs of a bare `13B47134` or another O-360 solid crankshaft. The camshaft is the same part at the same height, but the pins swing 6.35 mm wider and the big ends are larger, so check rod to camshaft and rod to case before drawing anything on top.
+2. **Barrel or head.** One dimensioned photograph or drawing of an O-360 cylinder from base flange to head would say where the 14.4 mm goes. Until then, put it in the barrel and mark it `reconstructed`.
+3. **Sump depth.** The engine is 1.59 in taller overall. How much is sump and how much is carburetor is unknown. A side photograph would settle it.
+4. **Mount angle.** SSP-110-3 says only "dynafocal". Retail listings give Lord J-9613-40 mounts for the Archer, the class our [D2J dossier](../../lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md) records for Type 1 (30°). Treat 30° as `reconstructed` until E-286 or a Lord sheet confirms it.
+5. **Crankpin size**, above.
+6. **Dipstick tube `56C23075`.** The two catalogues disagree on its length: 15-1/8 in (A4M, Fig. 15) and 10-9/16 in (D2J, Fig. 13). Our D2J uses the second. Unresolved; no geometry changed.
+
+Two gaps in the shared family also reach this engine: the modelled pushrods are 17.8 mm short, and overall length and height have no agreed datum. The A4M has the same gaps until the family is corrected.
+
+## What the family code needs first
+
+The builders in `families/lycoming_parallel_valve/` read stroke, rod length and crankpin from one shared baseline:
+
+- `cranktrain/crankshaft.py` refuses a crankshaft body that differs from the IO-320-B1A's.
+- `cranktrain/piston_rod.py` takes the rod length and big end from the baseline.
+- `cylinder_assembly.py` works out the piston's top position, and so the height of the head, from the baseline.
+
+Order of work proposed, one pull request each:
+
+1. Crankshaft and rod take their sizes from the engine. All six engines unchanged.
+2. The cylinder takes its height from the engine, and pushrods, tubes and baffles follow. All six unchanged.
+3. The A4M's `spec.py`, `interfaces.py` and `engine.json`, with the clearance checks inside the case.
+4. Its new parts: crankshaft, sump, carburetor, starter ring support, intake pipes, 4370 magneto.
+5. Assembly, exploded view, motion and preview.
+
+Steps 1 and 2 also carry to the O-540: its limits chart (T) gives the same 6.750 in rod and allows the same 2-1/4 in crankpin.

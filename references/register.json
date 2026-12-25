@@ -33,6 +33,10 @@
         "id": "lycoming_o320_h2ad",
         "repo_path": "engines/lycoming_o320_h2ad",
         "drive_folder_id": "1AX7g-T1cDmBMWjxNlcOmEuMt9t6xHdAC"
+      },
+      {
+        "id": "lycoming_o360_a4m",
+        "repo_path": "engines/lycoming_o360_a4m"
       }
     ],
     "powerplants": [
@@ -258,7 +262,8 @@
       "purpose": "Part numbers and figures for every solid in the standalone O-320-D2J: Type 1 dynafocal crankcase, sump, MA-4SPA carburetor, accessory housing, magnetos and harness.",
       "supports": [
         "lycoming_o320_d2j",
-        "c172p_17274010_lycoming_o320_d2j"
+        "c172p_17274010_lycoming_o320_d2j",
+        "lycoming_o360_a4m"
       ],
       "source": {
         "landing_url": null,
@@ -299,7 +304,8 @@
         "engines/lycoming_o320_d2j/subassemblies/carburetor_ma4spa.py",
         "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
-        "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md"
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -523,7 +529,8 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o360_a4m"
       ],
       "source": {
         "landing_url": null,
@@ -564,7 +571,8 @@
         "engines/lycoming_o320_d2j/spec.py",
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -578,7 +586,8 @@
       "purpose": "Propeller flange bolt circle, thickness, indexing and bushing positions for the crankshaft flange, the engine's forward datum.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_d2j"
+        "lycoming_o320_d2j",
+        "lycoming_o360_a4m"
       ],
       "source": {
         "landing_url": null,
@@ -613,7 +622,8 @@
         "engines/lycoming_o320_d2j/interfaces.py",
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "engines/lycoming_o320_d2j/spec.py",
-        "skills/engine-component-research/SKILL.md"
+        "skills/engine-component-research/SKILL.md",
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -761,7 +771,8 @@
         "engine-mounts",
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o360_a4m"
       ],
       "source": {
         "landing_url": null,
@@ -786,7 +797,8 @@
         "engines/lycoming_o320_d2j/research/02_crankcase_and_type1_mounts.md",
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "studies/engine-mounts/research/01_mount_types.md",
-        "studies/engine-mounts/research/02_case_mount_features.md"
+        "studies/engine-mounts/research/02_case_mount_features.md",
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -1975,7 +1987,8 @@
       "purpose": "Length of pushrod LW-15315 (13.410 in, Table 1), which fixes how far out the O-320-H2AD's rocker boxes stand, and the pushrod lengths of the parallel-valve engines.",
       "supports": [
         "lycoming_io320_b1a",
-        "lycoming_o320_h2ad"
+        "lycoming_o320_h2ad",
+        "lycoming_o360_a4m"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/service-instruction-1060-u",
@@ -1998,7 +2011,8 @@
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "engines/lycoming_o320_h2ad/research/05_cylinders_and_valve_gear.md",
         "engines/lycoming_o320_h2ad/spec.py",
-        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md"
+        "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -2033,6 +2047,72 @@
         "engines/lycoming_o320_h2ad/research/04_crankcase.md",
         "engines/lycoming_o320_h2ad/research/06_oil_system_and_induction.md",
         "engines/lycoming_o320_h2ad/research/07_magneto_starter_alternator_drains.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-306-a4m",
+      "doc_no": "PC-306-A4M",
+      "title": "O-360-A4M Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "November 2012",
+      "applicability": "exact-model (O-360-A4M)",
+      "purpose": "Part numbers and figures for the O-360-A4M: case, crankshaft, rods, cylinders, sump, housing, carburetor and ignition; and the part-number comparison with the O-320-D2J.",
+      "supports": [
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-360-A4M%2520Parts%2520Catalog%2520PC-306-A4M.pdf",
+        "retrieved": "2026-12-25",
+        "provenance": "Added to Drive by the owner on 25 December 2026; the address is from the START_HERE note beside it"
+      },
+      "file": {
+        "name": "PC306-A4M.pdf",
+        "bytes": 4637291,
+        "pages": 85,
+        "sha256": "3fe0920d3611d726389bae97dd6fe9000bb05d6ec8c646b7507f5ba69ccaea24"
+      },
+      "drive": {
+        "id": "1Qz_oLfa-1tlvyr_K3-HkSq7Vaqq2CAGx",
+        "path": "MEDIS/Reference/Lycoming/PC306-A4M.pdf"
+      },
+      "integrity_check": "2026-12-25: hash, bytes and pages computed from the Drive copy.",
+      "cited_by": [
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "lyc-60297-12",
+      "doc_no": "60297-12",
+      "title": "O-360, HO-360, IO-360, AIO-360, HIO-360 and TIO-360 Series Operator's Manual",
+      "publisher": "Lycoming",
+      "kind": "operator-manual",
+      "edition": "8th Edition, October 2005, with revision 60297-12-5 (December 2009)",
+      "applicability": "exact-family (O-360-A series; check the dash-number tables)",
+      "purpose": "Bore, stroke, compression ratio, firing order, envelope, weight, magnetos and carburetor of the O-360-A4M, and the rear installation outline of the O-360-A series in Figure 7-4.",
+      "supports": [
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/file/2025-11/60297-12%20-%20O-360%2C%20HO-360%2C%20IO-360%2C%20AIO-360%2C%20HIO-360%2C%20and%20TIO-360%20Series.pdf",
+        "retrieved": "2026-12-25",
+        "provenance": "Publisher's website; the Drive copy was added by the owner on 25 December 2026"
+      },
+      "file": {
+        "name": "60297-12.pdf",
+        "bytes": 19362664,
+        "pages": 152,
+        "sha256": "06142d8b252d818d7c3f46baf648dbe6a65c1b33df03332d5256d5af7bf12946"
+      },
+      "drive": {
+        "id": "1I-7pLSpO8P7YSMRpd73JsGJhNZKjpohI",
+        "path": "MEDIS/Reference/Lycoming/60297-12.pdf"
+      },
+      "integrity_check": "2026-12-25: hash computed from the publisher's download; Drive reports the same byte count. The Drive copy is too large for the connector to download and was not hashed.",
+      "cited_by": [
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
       ]
     }
   ]
