@@ -1,0 +1,124 @@
+"""scripts/proofs.py and scripts/stored_parts.py: a stored measurement is used for the same thing only (#481)."""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HAS_BUILD123D = importlib.util.find_spec("build123d") is not None
+
+
+def _engine(shift: float = 0.0):
+    """A case, a lid on it, and a pin that stands on the case in a hole through the lid."""
+    import build123d as bd
+
+    case = bd.Solid.make_box(60, 60, 20)
+    lid = bd.Pos(0, 0, 20) * bd.Solid.make_box(60, 60, 5) - bd.Pos(30, 30, 0) * bd.Solid.make_cylinder(10, 60)
+    pin = bd.Pos(30 + shift, 30, 20) * bd.Solid.make_cylinder(8, 30)
+    for part, label in ((case, "case_left"), (lid, "lid"), (pin, "pin")):
+        part.label = label
+    return [case, lid, pin]
+
+
+@unittest.skipUnless(HAS_BUILD123D, "build123d required (runs in the cad CI job)")
+class ProofsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for patch in (mock.patch.dict(os.environ, {"CAD_GEOMETRY_CACHE_DIR": folder.name, "CAD_GEOMETRY_CACHE": "1"}),
+                      mock.patch("builtins.print")):
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.environ.pop("CAD_PROOFS", None)
+
+    def _audit(self, shift: float = 0.0, lift: float = 40.0, sideways: bool = False, code: str = "v1"):
+        """Ground and sweep the engine as an engine check does. Returns the failures, and what had to be measured."""
+        from core.assembly_audit import audit_gate2_grounding
+        from core.explode_paths import final_pose_hits, sweep
+        from core.explode_plan import Move, Plan
+        from scripts.audit_mesh_cache import stored_meshes
+        from scripts.proofs import Proofs
+        from scripts.stored_parts import stored_list
+
+        parts = stored_list("engine", _engine, shift)
+        mesh, contact, path = Proofs("mesh", code), Proofs("contact", code), Proofs("explode", code)
+        ground = audit_gate2_grounding(stored_meshes(parts, mesh), root_pattern="case_left", contact_tol_mm=1.0, remember=contact)
+        away = (lift, 0, 0) if sideways else (0, 0, lift)  # sideways: the lid is dragged through the pin
+        named = [(p.label, p) for p in parts]
+        plan = Plan(moves={"lid": [Move(away, 0.0, 1.0)], "pin": [] if sideways else [Move((0, 0, lift + 40), 0.0, 1.0)]}, duration=1.0)
+        hits = sweep(named, plan, workers=1, remember=path)["hits"] + final_pose_hits(named, plan, remember=path)
+        return ground.failures, hits, (mesh.measured, contact.measured, path.measured), parts
+
+    def test_an_unchanged_engine_measures_nothing_and_opens_no_part(self):
+        floor, hits, cold, _ = self._audit()
+        self.assertEqual((floor, hits), ([], []))
+        self.assertTrue(all(cold), cold)
+        again, hits, warm, parts = self._audit()
+        self.assertEqual((again, hits, warm), ([], [], (0, 0, 0)))
+        self.assertFalse(any("solid" in vars(p) for p in parts))
+
+    def test_a_moved_part_is_found_with_a_warm_store(self):
+        self._audit()
+        floor, _, new, _ = self._audit(shift=100.0)
+        self.assertEqual(len(floor), 1)
+        self.assertIn("FLOATING part pin", floor[0])
+        self.assertEqual(new[0], 1)  # only the pin is meshed
+
+    def test_another_motion_is_found_with_a_warm_store(self):
+        self._audit()
+        for _ in range(2):  # measured, then known
+            _, hits, new, _ = self._audit(sideways=True)
+            self.assertEqual({frozenset(h[:2]) for h in hits}, {frozenset(("lid", "pin"))})
+        self.assertEqual(new, (0, 0, 0))
+
+    def test_a_blocked_path_stays_a_failure_when_it_is_known(self):
+        from core.explode_paths import sweep
+        from core.explode_plan import Move, Plan
+        from scripts.proofs import Proofs
+        from scripts.stored_parts import stored_list
+
+        named = [(p.label, p) for p in stored_list("engine", _engine, 0.0)]
+        through = Plan(moves={"pin": [Move((0, 0, -80), 0.0, 1.0)]}, duration=1.0)
+        runs = []
+        for _ in range(2):
+            proofs = Proofs("explode", "v1")
+            runs.append((sweep(named, through, workers=1, remember=proofs), proofs.measured))
+        self.assertEqual({frozenset(h[:2]) for h in runs[0][0]["hits"]}, {frozenset(("case_left", "pin"))})
+        self.assertEqual(runs[0][0], runs[1][0])
+        self.assertEqual(runs[1][1], 0)
+        plain = sweep([(label, part.solid) for label, part in named], through, workers=1)
+        self.assertEqual(plain, runs[1][0])
+
+    def test_a_changed_checker_measures_again(self):
+        self._audit()
+        self.assertTrue(all(self._audit(code="v2")[2]))
+
+    def test_a_fresh_run_refuses_a_wrong_stored_answer(self):
+        from scripts.proofs import Proofs
+
+        first = Proofs("contact", "v1")
+        first.put({first.key("a", "b"): 1.5})
+        with mock.patch.dict(os.environ, {"CAD_PROOFS": "0"}):
+            fresh = Proofs("contact", "v1")
+            self.assertEqual(fresh.get([fresh.key("a", "b")]), {})
+            fresh.put({fresh.key("a", "b"): 1.5})
+            with self.assertRaisesRegex(RuntimeError, "not what was measured now"):
+                fresh.put({fresh.key("a", "b"): 2.0})
+
+    def test_code_of_follows_the_source(self):
+        from scripts.proofs import code_of
+
+        with tempfile.TemporaryDirectory() as folder:
+            module = mock.Mock(__file__=str(Path(folder) / "checker.py"))
+            Path(module.__file__).write_text("LIMIT = 1\n")
+            before = code_of(module)
+            Path(module.__file__).write_text("LIMIT = 2\n")
+            self.assertNotEqual(code_of(module), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -388,52 +388,87 @@ def sweep(
     tol_mm3: float = TOL_MM3,
     workers: int | None = None,
     progress: Callable[[str], None] | None = None,
+    remember=None,
 ) -> dict:
-    """Swept-path hits of `plan` over `parts` = [(label, solid)]. Pairs need one label starting with `focus`."""
+    """Swept-path hits of `plan` over `parts` = [(label, solid)]. Pairs need one label starting with `focus`.
+
+    `remember` (`scripts.proofs.Proofs`) keeps what each pair measured under the parts' `fingerprint`s and their motion."""
     moving = [k for k, (l, _) in enumerate(parts) if plan.moves.get(l)]
     jobs = _candidates(parts, plan, focus, step_mm)
     jobs.sort(key=lambda j: -sum(1 for _, n in j[2] if n))
+    pairs, keys, known = len(jobs), {}, {}
+    if remember is not None:
+        for i, j, times in jobs:
+            path = [(round(t, 9), *(round(c, 6) for c in _rel(plan, parts[i][0], parts[j][0], t)), bool(near)) for t, near in times]
+            keys[i, j] = remember.key(parts[i][1].fingerprint, parts[j][1].fingerprint, path, step_mm, tol_mm3)
+        known = remember.get(keys.values())
+        jobs = [job for job in jobs if keys[job[0], job[1]] not in known]
+    measured = _measure(parts, plan, jobs, step_mm, tol_mm3, workers) if jobs else []
+    if remember is not None:
+        found = {(i, j): (exact, hit[2:] if hit else None) for (i, j, _), (exact, hit) in zip(jobs, measured)}
+        remember.put({keys[pair]: answer for pair, answer in found.items()})
+        measured = []
+        for pair, key in keys.items():
+            exact, hit = known[key] if key in known else found[pair]
+            measured.append((exact, (parts[pair[0]][0], parts[pair[1]][0], *hit) if hit else None))
+    hits = sorted((h for _, h in measured if h), key=lambda h: (h[0], h[1]))
+    return {"parts": len(parts), "moving": len(moving), "pairs_swept": pairs,
+            "exact_calls": sum(n for n, _ in measured), "max_step_mm": step_mm, "tolerance_mm3": tol_mm3,
+            "hits": hits}
+
+
+def _measure(parts, plan: Plan, jobs: list, step_mm: float, tol_mm3: float, workers: int | None) -> list[tuple]:
+    """`_pair_job` of every job, in the order of `jobs`."""
+    used = sorted({k for i, j, _ in jobs for k in (i, j)})
+    at = {k: n for n, k in enumerate(used)}
+    jobs = [(at[i], at[j], times) for i, j, times in jobs]
     workers = min(workers or os.cpu_count() or 1, max(len(jobs), 1))
     with tempfile.NamedTemporaryFile(suffix=".pkl", delete=False) as fh:
         import build123d as bd
 
-        pickle.dump([(l, bd.Solid(s.wrapped)) for l, s in parts], fh)
+        pickle.dump([(l, bd.Solid(s.wrapped)) for l, s in (parts[k] for k in used)], fh)
         cache = fh.name
     try:
         args = (cache, plan.to_json(), step_mm, tol_mm3)
         if workers > 1:
             with multiprocessing.get_context("spawn").Pool(workers, initializer=_init_worker, initargs=args) as pool:
-                results = list(pool.imap_unordered(_pair_job, jobs, chunksize=4))
-        else:
-            _init_worker(*args)
-            results = [_pair_job(j) for j in jobs]
+                return list(pool.imap(_pair_job, jobs, chunksize=4))
+        _init_worker(*args)
+        return [_pair_job(j) for j in jobs]
     finally:
         os.unlink(cache)
-    hits = sorted((h for _, h in results if h), key=lambda h: (h[0], h[1]))
-    return {"parts": len(parts), "moving": len(moving), "pairs_swept": len(jobs),
-            "exact_calls": sum(n for n, _ in results), "max_step_mm": step_mm, "tolerance_mm3": tol_mm3,
-            "hits": hits}
 
 
-def final_pose_hits(parts, plan: Plan, tol_mm3: float = TOL_MM3) -> list[tuple]:
-    """Pairs that overlap at the end pose by more than at rest."""
+def final_pose_hits(parts, plan: Plan, tol_mm3: float = TOL_MM3, remember=None) -> list[tuple]:
+    """Pairs that overlap at the end pose by more than at rest. `remember` as in `sweep`."""
     end = plan.duration + 1.0
     boxes = [_box(s) for _, s in parts]
     disp = [np.array(plan.displacement(l, end)) for l, _ in parts]
+    lo, hi, disp = np.array([b[0] for b in boxes]), np.array([b[1] for b in boxes]), np.array(disp)
+    pairs = []
+    for i in range(len(parts) - 1):
+        rel = disp[i] - disp[i + 1:]
+        meet = np.all((hi[i] + rel > lo[i + 1:]) & (hi[i + 1:] > lo[i] + rel), axis=1) & (np.abs(rel).max(axis=1) >= 1e-6)
+        pairs += [(i, i + 1 + int(k), tuple(map(float, rel[k]))) for k in np.flatnonzero(meet)]
+    keys = {} if remember is None else {
+        (i, j): remember.key(parts[i][1].fingerprint, parts[j][1].fingerprint, "end", [round(c, 6) for c in rel]) for i, j, rel in pairs}
+    known = {} if remember is None else remember.get(keys.values())
     sm: dict[int, PartSamples] = {}
-    hits = []
-    for i in range(len(parts)):
-        for j in range(i + 1, len(parts)):
-            rel = disp[i] - disp[j]
-            if np.abs(rel).max() < 1e-6:
-                continue
-            if not (np.all(boxes[i][1] + rel > boxes[j][0]) and np.all(boxes[j][1] > boxes[i][0] + rel)):
-                continue
+    hits, new = [], {}
+    for i, j, rel in pairs:
+        if keys and keys[i, j] in known:
+            ex = known[keys[i, j]]
+        else:
             for k in (i, j):
-                sm.setdefault(k, PartSamples(parts[k][1]))
-            ex = Pair(parts[i][1], parts[j][1], sm[i], sm[j]).excess(tuple(rel))
-            if ex > tol_mm3:
-                hits.append((parts[i][0], parts[j][0], round(ex, 1)))
+                if k not in sm:
+                    sm[k] = PartSamples(parts[k][1])
+            ex = Pair(parts[i][1], parts[j][1], sm[i], sm[j]).excess(rel)
+            if keys:
+                new[keys[i, j]] = ex
+        if ex > tol_mm3:
+            hits.append((parts[i][0], parts[j][0], round(ex, 1)))
+    if remember is not None:
+        remember.put(new)
     return hits
 
 

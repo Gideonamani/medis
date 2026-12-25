@@ -22,13 +22,18 @@ import json
 import math
 import os
 import re
-import struct
 import subprocess
 from pathlib import Path
 from typing import Callable
 
 import numpy as np
-from scipy.spatial import cKDTree
+
+from core.glb_meshes import (  # noqa: F401 - the audits import the loader from here
+    MeshNode,
+    load_glb_meshes_mm,
+    surface_distance_mm,
+    surface_distances_mm,
+)
 
 
 @dataclass(frozen=True)
@@ -132,119 +137,6 @@ class AuditReport:
         return "\n".join(lines)
 
 
-@dataclass
-class MeshNode:
-    name: str
-    verts_mm: np.ndarray  # shape (N, 3), world coordinates in engine mm (Z-up)
-    lo_mm: np.ndarray     # shape (3,)
-    hi_mm: np.ndarray     # shape (3,)
-    tree: cKDTree
-
-
-def _quat_matrix(q: list[float]) -> np.ndarray:
-    x, y, z, w = q
-    return np.array(
-        [
-            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
-        ],
-        dtype=np.float64,
-    )
-
-
-def _sample_triangles_mm(verts: np.ndarray, indices: np.ndarray | None, max_step_mm: float = 4.0, cap: int = 18000) -> np.ndarray:
-    """Sample triangle edges & interiors on coarse flat faces so surface distance is accurate."""
-    if indices is None or len(indices) < 3:
-        pts = verts
-    else:
-        tris = verts[indices.reshape(-1, 3)]
-        v0, v1, v2 = tris[:, 0], tris[:, 1], tris[:, 2]
-        e01 = np.linalg.norm(v1 - v0, axis=1)
-        e12 = np.linalg.norm(v2 - v1, axis=1)
-        e20 = np.linalg.norm(v0 - v2, axis=1)
-        max_e = np.maximum(np.maximum(e01, e12), e20)
-        chunks = [verts]
-        med = max_e > max_step_mm
-        if np.any(med):
-            t = tris[med]
-            a, b, c = t[:, 0], t[:, 1], t[:, 2]
-            chunks.extend([0.5 * (a + b), 0.5 * (b + c), 0.5 * (c + a), (a + b + c) / 3.0])
-        big = max_e > (max_step_mm * 3.5)
-        if np.any(big):
-            t = tris[big]
-            a, b, c = t[:, 0], t[:, 1], t[:, 2]
-            for u in (0.2, 0.4, 0.6, 0.8):
-                for v in (0.0, 0.2, 0.4, 0.6, 0.8):
-                    if u + v <= 1.0 + 1e-6:
-                        chunks.append((1.0 - u - v) * a + u * b + v * c)
-        pts = np.vstack(chunks)
-    if len(pts) > cap:
-        step = max(1, len(pts) // cap)
-        pts = pts[::step]
-    return pts
-
-
-def load_glb_meshes_mm(glb_path: Path, *, max_verts_per_node: int = 18000) -> dict[str, MeshNode]:
-    """Load every mesh-bearing node from a reopened GLB into engine-mm world coordinates."""
-    data = glb_path.read_bytes()
-    jlen = struct.unpack("<I", data[12:16])[0]
-    g = json.loads(data[20 : 20 + jlen].decode("utf-8"))
-    bin_off = 20 + jlen
-    bin_len = struct.unpack("<I", data[bin_off : bin_off + 4])[0]
-    buf = data[bin_off + 8 : bin_off + 8 + bin_len]
-
-    comp_dtypes = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
-
-    def read_positions(acc_idx: int) -> np.ndarray:
-        acc = g["accessors"][acc_idx]
-        bv = g["bufferViews"][acc["bufferView"]]
-        off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
-        count = acc["count"]
-        return np.frombuffer(buf, dtype=np.float32, count=count * 3, offset=off).reshape(count, 3).astype(np.float64)
-
-    def read_indices(acc_idx: int) -> np.ndarray:
-        acc = g["accessors"][acc_idx]
-        bv = g["bufferViews"][acc["bufferView"]]
-        off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
-        dt = comp_dtypes[acc["componentType"]]
-        return np.frombuffer(buf, dtype=dt, count=acc["count"], offset=off).astype(np.int64)
-
-    meshes: dict[str, MeshNode] = {}
-    for node in g["nodes"]:
-        if "mesh" not in node:
-            continue
-        sampled_chunks = []
-        raw_mins, raw_maxs = [], []
-        for prim in g["meshes"][node["mesh"]]["primitives"]:
-            verts = read_positions(prim["attributes"]["POSITION"])
-            if "scale" in node:
-                verts = verts * np.asarray(node["scale"], dtype=np.float64)
-            if "rotation" in node:
-                verts = verts @ _quat_matrix(node["rotation"]).T
-            if "translation" in node:
-                verts = verts + np.asarray(node["translation"], dtype=np.float64)
-            verts *= 1000.0
-            raw_mins.append(verts.min(axis=0))
-            raw_maxs.append(verts.max(axis=0))
-            idx = read_indices(prim["indices"]) if "indices" in prim else None
-            sampled_chunks.append(_sample_triangles_mm(verts, idx, max_step_mm=4.0, cap=max_verts_per_node))
-        pts = np.vstack(sampled_chunks)
-        if len(pts) > max_verts_per_node:
-            pts = pts[:: max(1, len(pts) // max_verts_per_node)]
-        lo = np.min(np.vstack(raw_mins), axis=0)
-        hi = np.max(np.vstack(raw_maxs), axis=0)
-        meshes[node["name"]] = MeshNode(node["name"], pts, lo, hi, cKDTree(pts))
-    return meshes
-
-
-def surface_distance_mm(a: MeshNode, b: MeshNode) -> float:
-    """Symmetric minimum vertex-to-vertex distance between two meshes in mm."""
-    d_ab = float(b.tree.query(a.verts_mm, k=1)[0].min())
-    d_ba = float(a.tree.query(b.verts_mm, k=1)[0].min())
-    return min(d_ab, d_ba)
-
-
 def audit_gate1_bom(part_names: list[str], rules: list[BomRule]) -> GateResult:
     """Gate 1: Verify every required BOM subsystem & minimum solid count is present."""
     failures: list[str] = []
@@ -307,36 +199,20 @@ def audit_gate2_grounding(
     subsystem_fn: Callable[[str], str] | None = None,
     support_pattern: str = r"(bracket|stay|clamp|link)",
     support_exempt_pattern: str = r"(clamp_strap|clamp_cushion|hinge_bolt)",
+    remember=None,
 ) -> GateResult:
     """Gate 2: Physical contact-graph BFS from structural anchor + support-bridging check."""
     names = list(meshes.keys())
+    lo, hi = (np.array([getattr(meshes[n], side) for n in names]).reshape(-1, 3) for side in ("lo_mm", "hi_mm"))
+    near = []
+    for i in range(len(names) - 1):
+        gap = np.linalg.norm(np.maximum(0.0, np.maximum(lo[i] - hi[i + 1:], lo[i + 1:] - hi[i])), axis=1)
+        near += [(names[i], names[i + 1 + int(k)]) for k in np.flatnonzero(gap <= contact_tol_mm)]
     adj: dict[str, list[str]] = {n: [] for n in names}
-    best_dist: dict[str, float] = {n: 1e9 for n in names}
-    best_nb: dict[str, str] = {n: "" for n in names}
-
-    for i in range(len(names)):
-        a_name = names[i]
-        a = meshes[a_name]
-        for j in range(i + 1, len(names)):
-            b_name = names[j]
-            b = meshes[b_name]
-            d_box = float(np.linalg.norm(np.maximum(0.0, np.maximum(a.lo_mm - b.hi_mm, b.lo_mm - a.hi_mm))))
-            if d_box > contact_tol_mm and d_box > best_dist[a_name] and d_box > best_dist[b_name]:
-                continue
-            if len(a.verts_mm) <= len(b.verts_mm):
-                d = float(b.tree.query(a.verts_mm, k=1)[0].min())
-            else:
-                d = float(a.tree.query(b.verts_mm, k=1)[0].min())
-            if d < best_dist[a_name]:
-                best_dist[a_name] = d
-                best_nb[a_name] = b_name
-            if d < best_dist[b_name]:
-                best_dist[b_name] = d
-                best_nb[b_name] = a_name
-            if d <= contact_tol_mm:
-                adj[a_name].append(b_name)
-                adj[b_name].append(a_name)
-    nearest = {n: (best_dist[n], best_nb[n]) for n in names}
+    for (a, b), d in zip(near, surface_distances_mm([(meshes[a], meshes[b]) for a, b in near], remember)):
+        if d <= contact_tol_mm:
+            adj[a].append(b)
+            adj[b].append(a)
 
     root_rx = re.compile(root_pattern, re.IGNORECASE)
     roots = [n for n in names if root_rx.search(n)]
@@ -360,7 +236,7 @@ def audit_gate2_grounding(
     failures: list[str] = []
     floating = [n for n in names if n not in visited]
     for n in floating:
-        d, nb = nearest[n]
+        d, nb = min(((surface_distance_mm(meshes[n], meshes[m]), m) for m in names if m != n), default=(math.inf, "nothing"))
         failures.append(f"FLOATING part {n} (nearest={d:.1f} mm to {nb})")
 
     # Rule 2b: Every support/bracket/stay/clamp must bridge >= 2 distinct subsystems
@@ -403,6 +279,7 @@ def audit_gate3_interfaces(
     *,
     flange_rules: list[FlangeAlignmentRule] | None = None,
     extra_checks: list[tuple[str, bool, str]] | None = None,
+    remember=None,
 ) -> GateResult:
     """Gate 3: True 3D surface-contact, flange-clocking/coaxiality, and pulley/gear alignment checks."""
     failures: list[str] = []
@@ -415,7 +292,7 @@ def audit_gate3_interfaces(
         if not group_a or not group_b:
             failures.append(f"{rule.name}: missing parts (A={len(group_a)}, B={len(group_b)})")
             continue
-        best = min(surface_distance_mm(a, b) for a in group_a for b in group_b)
+        best = min(surface_distances_mm([(a, b) for a in group_a for b in group_b], remember))
         if best > rule.max_gap_mm:
             failures.append(f"{rule.name}: surface gap {best:.2f} mm > {rule.max_gap_mm:.2f} mm")
 
@@ -443,8 +320,7 @@ def audit_gate3_interfaces(
             if not bolts:
                 failures.append(f"{fr.name}: missing flange bolts matching /{fr.bolt_pattern}/")
             for b in bolts:
-                df = surface_distance_mm(b, flange)
-                dg = surface_distance_mm(b, gasket)
+                df, dg = surface_distances_mm([(b, flange), (b, gasket)], remember)
                 if df > fr.max_bolt_gap_mm or dg > fr.max_bolt_gap_mm:
                     failures.append(
                         f"{fr.name} ({b.name}): bolt misses flange ({df:.2f} mm) or gasket ({dg:.2f} mm)"

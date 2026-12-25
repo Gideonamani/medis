@@ -28,6 +28,7 @@ import build123d as bd
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
+from core import explode_paths, glb_meshes
 from core.assembly_audit import (
     AuditReport,
     BomRule,
@@ -45,6 +46,7 @@ from core.assembly_audit import (
 )
 from core.hardware_names import parse as parse_hardware
 from engines.lycoming_io320_b1a import interfaces as I_B1A
+from scripts.proofs import Proofs, code_of
 
 O320_BOM_RULES: list[BomRule] = [
     BomRule("crankcase_halves", r"Crankcase_(Left|Right)_Half", 2, "LW-18402-2 crankcase halves"),
@@ -287,9 +289,10 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
     """
     from engines.lycoming_o320_d2j.assemblies import standalone_engine as d2j
     from families.lycoming_parallel_valve.variants import variant
-    from scripts.audit_mesh_cache import prune, reopened_meshes
+    from scripts.audit_mesh_cache import prune, reopened_meshes, stored_meshes
     from scripts.check_memo import run_memo
-    from scripts.geometry_cache import cached_list
+    from scripts.geometry_cache import cached_list, enabled
+    from scripts.stored_parts import stored_list
 
     t = time.monotonic()
     parts = []
@@ -301,22 +304,27 @@ def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bo
         prefix = engine_id.removeprefix("lycoming_")  # o320_d2j: the cache entries the D2J always used
         for name, build, build_args in groups:
             tg = time.monotonic()
-            group = cached_list(f"{prefix}_standalone__{name}", build, *build_args, as_stored=True)
+            entry = f"{prefix}_standalone__{name}"
+            group = stored_list(entry, build, *build_args) if enabled() else cached_list(entry, build, *build_args, as_stored=True)
             print(f"  group {name}: {len(group)} parts in {time.monotonic() - tg:.0f} s", flush=True)
             parts.extend(group)
     print(f"Built {len(parts)} parts in {time.monotonic() - t:.0f} s", flush=True)
-    used: set[str] = set()
-    meshes, stats = reopened_meshes(parts, used=used)
-    shown = ", ".join(stats["miss_labels"][:12]) + (" ..." if stats["misses"] > 12 else "")
-    print(f"Reopened meshes: {stats['hits']} cached, {stats['misses']} meshed ({shown}) in {stats['seconds']:.0f} s",
-          flush=True)
+    tm = time.monotonic()
+    if enabled():
+        proofs = Proofs("mesh", code_of(glb_meshes))
+        meshes = stored_meshes(parts, proofs)
+        used = {f"{m.fingerprint}.npz" for m in meshes.values()}
+        print(f"Reopened meshes: {proofs.known} stored, {proofs.measured} meshed in {time.monotonic() - tm:.0f} s", flush=True)
+    else:
+        used = set()
+        meshes, _ = reopened_meshes(parts, used=used)
     if prune_cache:
         print(f"Pruned {prune(used)} unused cached meshes", flush=True)
     if write_glb is not None:
         from scripts.cad_component_exports import export_component
 
         write_glb.parent.mkdir(parents=True, exist_ok=True)
-        export_component(bd.Compound(label="Lycoming_O320_D2J_Standalone", children=parts), write_glb.parent,
+        export_component(bd.Compound(label="Lycoming_O320_D2J_Standalone", children=[getattr(p, "solid", p) for p in parts]), write_glb.parent,
                          write_glb.stem, "full")
         produced = write_glb.parent / f"{write_glb.stem}_full.glb"
         produced.replace(write_glb)
@@ -389,6 +397,9 @@ def main() -> int:
         extra_checks.append(("The web bake can run the engine", not still, "no part states: " + ", ".join(still) if still else ""))
 
     t_gates = time.monotonic()
+    stored = parts is not None and all(hasattr(p, "fingerprint") for p in parts)
+    contacts = Proofs("contact", code_of(glb_meshes)) if stored else None
+    paths = Proofs("explode", code_of(explode_paths)) if stored else None
     report = AuditReport(target=target, part_count=len(meshes))
     report.gates.append(audit_gate1_bom(part_names, O320_BOM_RULES))
     if parts is not None:
@@ -403,6 +414,7 @@ def main() -> int:
             subsystem_fn=o320_subsystem,
             support_pattern=r"(bracket|stay|link)",
             support_exempt_pattern=r"(clamp_strap|clamp_cushion|hinge_bolt)",
+            remember=contacts,
         )
     )
     flange_rules = [
@@ -424,15 +436,18 @@ def main() -> int:
             build_o320_contact_rules(args.engine),
             flange_rules=flange_rules,
             extra_checks=extra_checks,
+            remember=contacts,
         )
     )
     report.gates.append(audit_gate5_kinematics(meshes, build_o320_kinematic_rules()))
     if parts is not None and args.crank_deg == 30.0:  # the web model comes apart from this crank angle
         from explode_sweep import explode_gate
 
-        report.gates.append(explode_gate(variant(args.engine).preview["model_id"], parts, o320_part_id))
+        report.gates.append(explode_gate(variant(args.engine).preview["model_id"], parts, o320_part_id, remember=paths))
 
     print(report.format_text())
+    if stored:
+        print(f"Measurements: {contacts}; {paths}", flush=True)
     print(f"Gates 1-5 in {time.monotonic() - t_gates:.0f} s; total {time.monotonic() - t0:.0f} s", flush=True)
 
     if args.json_out is not None:
