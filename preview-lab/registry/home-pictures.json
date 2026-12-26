@@ -146,7 +146,7 @@
       "madeFrom": {
         "recipe": "db83ecf6890b",
         "models": {
-          "lycoming-o320-d2j": "c8cd279bfb0fc594c8b4c6c6981ef4b4e9ca85560938db7924c9facc2a0fa19d+bad85a1582f537bdc6a2007090bb429a7c32d090ea22bef435d71c933dc1c699"
+          "lycoming-o320-d2j": "6f610ba6dddb45ec61c325c9cc4983c1e5e2b05dda105218ad038e11c3415852+8cda3af4861cc5209ce99f38b2378348cba83abdf349a1bc3c62285401389e1d"
         },
         "figures": {
           "lycoming-o320-d2j/fig04-crankshaft-assembly": "9df5ff427b66",
@@ -155,7 +155,7 @@
           "lycoming-o320-d2j/fig08-cylinder-assembly": "3bc068aa4d7c"
         }
       },
-      "sourceCommit": "5a44e9b1ed4b07f7df48d47ae4d717546917ac51",
+      "sourceCommit": "b72ce98290da01b6b1edeed85331876ba769ad8e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-catalogue-5df0f986.webp"
     },
     "dissect": {
@@ -199,10 +199,10 @@
       "madeFrom": {
         "recipe": "d216d447ecb0",
         "models": {
-          "pa30-io320-b1a-left": "d7d739fe0083fb96590ccc7dda198c77927f8bdec11fa5977b92e56bf55a010e"
+          "pa30-io320-b1a-left": "425946f4b863a05105d00a07ee33b726534510068da5dfcb268e18cf2b81185b"
         }
       },
-      "sourceCommit": "6b3996bcccc63061af4da126c1496aef655ae679",
+      "sourceCommit": "b72ce98290da01b6b1edeed85331876ba769ad8e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa30-io320-b1a-left-f1c88d14.webp"
     },
     "model-lycoming-io320-b1a": {
@@ -259,10 +259,10 @@
       "madeFrom": {
         "recipe": "4e336c4514f0",
         "models": {
-          "champion-ch48110-1-oil-filter": "6123332fffb0596658e752995ae34313060f49f1fc885318323d09fb33395d4a"
+          "champion-ch48110-1-oil-filter": "c52fcbff75a37b042539b7d5447965480aeead9e128eeafd8603b3cf1b33b1f4"
         }
       },
-      "sourceCommit": "6b3996bcccc63061af4da126c1496aef655ae679",
+      "sourceCommit": "b72ce98290da01b6b1edeed85331876ba769ad8e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-476e8808.webp"
     },
     "model-champion-ch48111-1-oil-filter": {
@@ -274,10 +274,10 @@
       "madeFrom": {
         "recipe": "1dc359793226",
         "models": {
-          "champion-ch48111-1-oil-filter": "204b17b4409f43c4706dd6a56cc0cf98c49528445fdcf3dac3cf2e2e9c578dcd"
+          "champion-ch48111-1-oil-filter": "39ee299dc8a56bd386bca2422fd70a5b6178f2f33ac97eba96b902c7877a5f8a"
         }
       },
-      "sourceCommit": "6b3996bcccc63061af4da126c1496aef655ae679",
+      "sourceCommit": "b72ce98290da01b6b1edeed85331876ba769ad8e",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-992c6401.webp"
     },
     "model-electro-mz-6222-starter": {
