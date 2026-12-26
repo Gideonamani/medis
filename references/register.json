@@ -2180,33 +2180,34 @@
       ]
     },
     {
-      "id": "cylinder-section-photos-2026-12-26",
-      "doc_no": "Cylinder section photos",
-      "title": "Three parallel-valve cylinders, whole and cut in half, beside an inch scale",
-      "publisher": "Not recorded; supplied by the owner",
+      "id": "ntsb-mlfr-25-030",
+      "doc_no": "NTSB Materials Laboratory Factual Report 25-030",
+      "title": "Three O-360-A4M cylinder assemblies, whole and sectioned",
+      "publisher": "National Transportation Safety Board",
       "kind": "photo-set",
-      "edition": "Undated, collected 26 December 2026",
-      "applicability": "Cylinders marked 1, 3 and 4 of one engine, not identified in the photographs. Their height is the O-360's, not the O-320's.",
+      "edition": "24 April 2025, investigation WPR24LA229",
+      "applicability": "exact-engine (O-360-A4M), fitted with Superior SL36006W-A1 replacement cylinders made in June 2020, not Lycoming's LW-12427",
       "purpose": "The barrel in section: fin depth, spacing and position, wall, flange, pilot, and where the head begins. Also shows the head and rocker box in section, not used yet.",
       "supports": [
         "lycoming_o360_a4m",
         "lycoming_io320_b1a"
       ],
       "source": {
-        "landing_url": null,
+        "landing_url": "https://data.ntsb.gov/Docket",
         "retrieved": "2026-12-26",
-        "provenance": "Collected and supplied by the owner; the page of each photograph was not recorded. Third-party photographs, kept for reference only."
+        "provenance": "Supplied by the owner. The two figures were first supplied as separate images, archived beside it as Cylinder_section_photos_2026-12-26.zip."
       },
       "file": {
-        "name": "Cylinder_section_photos_2026-12-26.zip",
-        "bytes": 350957,
-        "sha256": "01eacaf07fb7503f47329bd9d89c557ce5da875e491c8236d7bb8f9d3577f686"
+        "name": "NTSB_Materials_Laboratory_Factual_Report_25-030.pdf",
+        "bytes": 1589217,
+        "pages": 7,
+        "sha256": "4d8052aea47b687676ef0859c59674cde7065c2a504c6b0f9013f86392bcf3d3"
       },
       "drive": {
-        "id": "1CR5O259X-fMqa32dnflkU7E-QsPXvPge",
-        "path": "MEDIS/Reference/Lycoming/Cylinder_section_photos_2026-12-26.zip"
+        "id": "1om1DO6riXs6QGHZDVLPcR_kY6SKIjAuA",
+        "path": "MEDIS/Reference/Lycoming/NTSB_Materials_Laboratory_Factual_Report_25-030.pdf"
       },
-      "integrity_check": "2026-12-26: hash computed from the archive uploaded; Drive reports the same byte count.",
+      "integrity_check": "2026-12-26: hash computed from the copy the owner supplied; Drive reports the same byte count.",
       "cited_by": [
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md"

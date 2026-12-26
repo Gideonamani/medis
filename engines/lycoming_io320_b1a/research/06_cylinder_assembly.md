@@ -257,11 +257,11 @@ The barrel was drawn with fins of 148 mm diameter, 3.6 mm apart. Photographs of 
 | `LW-12416` S/N 14DA0, rocker and port views fitted together | 161 mm (±2) | 4.4 mm | 15 in sight | Camera fitted to the eight-stud pattern, about 1 pixel |
 | Superior `SL36006W-A21P`, an O-360 replacement cylinder | 162 mm | 5.3 mm | 16 or 17 | Pilot 138.4 mm wide; pilot is 0.855 of the fins |
 | Unidentified taller parallel-valve cylinder, side view | 163 mm | 5.1 mm | 17 | Same; pilot is 0.851 of the fins |
-| Unidentified taller parallel-valve cylinder, **cut in half** beside an inch scale | 161 and 162 mm | 4.6 to 4.8 mm | 17 or 18 | The 130.2 mm bore, in the cut face |
+| Superior `SL36006W-A1` from an O-360-A4M, **cut in half** beside an inch scale (NTSB report 25-030) | 161 and 162 mm | 4.6 to 4.8 mm | 17 or 18 | The 130.2 mm bore, in the cut face |
 
 The port view alone does not fix the spacing; the rocker view does (4.3 mm alone, 4.4 with both). The scale of the last two rests on our pilot, which is itself measured from a photograph, but the pilot cannot be much smaller: a 130.2 mm bore has to fit inside it.
 
-The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`. On a taller cylinder the same fins are spread over the extra height. For the O-360-A4M that gives 5.3 mm. The three taller cylinders range from 4.6 to 5.3 mm, so this is at the wide end, and its own `LW-12427` could have two fins more.
+The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`. On a taller cylinder the same fins are spread over the extra height. For the O-360-A4M that gives 5.3 mm. The three taller cylinders range from 4.6 to 5.3 mm, so this is at the wide end. The cylinder cut in half came from an O-360-A4M and has 17 or 18 fins, so two more at about 4.7 mm may be nearer; Lycoming's own `LW-12427` has not been seen.
 
 The cut cylinder also checks sizes that were provisional. Measured from the base flange's seat, on both sides of both halves of one cylinder:
 
@@ -276,4 +276,4 @@ The cut cylinder also checks sizes that were provisional. Measured from the base
 
 Takeaway: read a ratio inside one photograph (pilot to fins) before trusting a scale carried in from outside. It needed no camera model and agreed on two unrelated cylinders.
 
-The taller cylinders are `case-cylinder-photos-2026-12-26` and `cylinder-section-photos-2026-12-26` in the [reference register](../../../references/register.json).
+The taller cylinders are `case-cylinder-photos-2026-12-26` and `ntsb-mlfr-25-030` in the [reference register](../../../references/register.json).
