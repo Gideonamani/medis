@@ -1040,7 +1040,7 @@
  "Support_rail_clamp_L_clamp_stay": {"area": 276.2989, "box": [-441.4106, 148.819, -125.301, -432.5894, 164.481, -114.799], "centroid": [-437.0, 156.65, -120.05], "solids": 1, "volume": 296.2862},
  "Support_rail_clamp_R_Harness_clamp_cushion": {"area": 929.9444, "box": [-439.0, -179.7, -131.4, -431.0, -170.3, -114.6], "centroid": [-435.0, -175.0, -123.0], "solids": 1, "volume": 715.9689},
  "Support_rail_clamp_R_Harness_clamp_strap": {"area": 756.16, "box": [-438.0, -180.5, -132.2, -432.0, -169.5, -113.8], "centroid": [-435.0, -175.0, -123.0], "solids": 1, "volume": 266.88},
- "Support_rail_clamp_R_clamp_stay": {"area": 182.5572, "box": [-443.3257, -172.3347, -125.3199, -433.2743, -162.9653, -117.2801], "centroid": [-438.3, -167.65, -121.3], "solids": 1, "volume": 179.1091},
+ "Support_rail_clamp_R_clamp_stay": {"area": 225.1556, "box": [-445.1609, -172.284, -125.3372, -433.2391, -161.116, -116.4628], "centroid": [-439.2, -166.7, -120.9], "solids": 1, "volume": 232.3571},
  "Support_rear_crossover_clamp_Harness_clamp_cushion": {"area": 1639.8888, "box": [-578.35, -4.0, -173.8, -568.95, 4.0, -142.2], "centroid": [-573.65, 0.0, -158.0], "solids": 1, "volume": 1281.5378},
  "Support_rear_crossover_clamp_Harness_clamp_strap": {"area": 1158.72, "box": [-579.15, -3.0, -174.6, -568.15, 3.0, -141.4], "centroid": [-573.65, -0.0, -158.0], "solids": 1, "volume": 408.96},
  "Support_rear_crossover_clamp_clamp_stay": {"area": 365.0313, "box": [-570.6377, -2.5, -159.8444, -551.9623, 2.5, -142.1556], "centroid": [-561.3, -0.0, -151.0], "solids": 1, "volume": 407.2017},
