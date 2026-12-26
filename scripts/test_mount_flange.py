@@ -56,12 +56,21 @@ class MountFlangeTest(unittest.TestCase):
                         7.0, land - 0.1, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
                     self.assertLess(sum(s.volume for s in (core - half).solids()), 1.0)
 
-    def test_the_flange_is_thin_beside_the_rear_cylinder(self) -> None:
-        M, io = self.flange_module, variant("lycoming_io320_b1a").interfaces
+    def test_the_rear_cylinder_slides_out_between_the_ears(self) -> None:
+        """Its base flange passes with 1 mm of air, right out past the flange's edge."""
+        import build123d as bd
         from families.lycoming_parallel_valve.reference_spec import R
 
-        aft = min(st.x for st in io.CYLINDERS.values()) - R.cylinder_flange_half_width
-        self.assertLess(io.X_CRANKCASE_REAR + M.WEB_THICKNESS, aft - 1.5)
+        io = variant("lycoming_io320_b1a").interfaces
+        w, h, kx, kz = (getattr(R, "cylinder_flange_" + n) + 1.0 for n in ("half_width", "half_height", "corner_x", "corner_y"))
+        x = min(st.x for st in io.CYLINDERS.values())
+        base = bd.Face(bd.Wire.make_polygon([(x + a * m, 0, b * n) for m, n, pts in (
+            (1, 1, ((w, kz), (kx, h))), (-1, 1, ((kx, h), (w, kz))), (-1, -1, ((w, kz), (kx, h))), (1, -1, ((kx, h), (w, kz)))) for a, b in pts]))
+        for (kind, side), (half, _) in self.halves.items():
+            with self.subTest(kind=kind, side=side):
+                path = bd.Solid.extrude(base.moved(bd.Pos(0, side * 108.0, 0)), (0, side * 100.0, 0))
+                common = path & half
+                self.assertLess(sum(s.volume for s in common.solids()) if common else 0.0, 0.1)
 
 
 if __name__ == "__main__":

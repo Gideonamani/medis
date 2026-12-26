@@ -21,7 +21,8 @@ from core import castings as C
 THICKNESS = 33.0        # front to back at the ears; the bolt land's edge has to stay inside it
 WEB_THICKNESS = 10.0    # beside the rear cylinder, 1.8 mm behind its base flange
 EDGE_RADIUS = 6.0       # the cast forward edge
-WEB_HALF_Z = 48.0       # the thin part reaches this far above and below the crank axis, then slopes out
+WEB_HALF_Z = 63.0       # the thin part reaches this far above and below the crank axis, then slopes out: the rear
+                        # cylinder's base flange has to slide out sideways between the ears
 WEB_INNER_Y = 99.5
 FRONT_REACH = 17.5      # how far ahead of the front seat the cut runs, for the mount half and its washer
 BELOW_FEET_Z = -140.7   # the lower seats stop above the sump land
