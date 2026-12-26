@@ -798,8 +798,8 @@
       "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Study how the left Lycoming IO-320-B1A engine, ducting, mounts and accessories fit inside the Piper PA-30 Twin Comanche nacelle.",
-      "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Lossless meshopt pack (28.2 MB raw -> 6.25 MB gzip transfer).",
-      "disclaimer": "Experimental study model. Cowl, firewall, ducts, and Type 2 (18 deg) dynafocal mount supports remain in active redesign under issues #9 and #10; illustrative geometry only.",
+      "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Includes operating-cycle, exploded and reassembly animations.",
+      "disclaimer": "Experimental study model. The cowl, firewall, ducts and Type 2 (18 deg) dynafocal mount are reconstructed; the known differences from the Piper parts catalogue are listed in issue #323. Illustrative geometry only; not for airworthiness or maintenance certification.",
       "thumbnail": "./thumbnails/pa30-io320-b1a-left-fa144a2.png",
       "thumbnailAsset": {
         "file": "pa30-io320-b1a-left-fa144a2.png",
@@ -810,8 +810,8 @@
       "sourcePath": "powerplants/pa30_30_1231_left_lycoming_io320_b1a/",
       "trackingIssues": [
         5,
-        9,
-        10
+        315,
+        323
       ],
       "productionTarget": "4212PistonEngine / pa30-io320-b1a-left",
       "asset": {
@@ -2315,7 +2315,7 @@
       "featured": false,
       "summary": "The O-320-D2J's 160 hp sister with an engine-driven fuel pump: the same 8.50:1 pistons, sump and intake, an LW-15472 pump driven from the left idler gear, and an impulse-coupled left magneto beside a plain right one.",
       "engineeringScope": "Lycoming PC-203-9 (O-320-B and -D parts catalogue, Rev. A, Jan 2012) for what differs from the D2J, PC-O-320-D2J for the shared parts, 60297-30. Built from the family template with no engine code of its own.",
-      "disclaimer": "Under review. The Slick 4251 and 4250 are drawn as 4371 and 4370 exteriors, and the LW-17064 crankshaft and LW-18372 case as the family's. The fuel pump's shape is illustrative. Not for airworthiness or maintenance certification.",
+      "disclaimer": "Under review. The Slick 4251 and 4250 keep the 4300-series outside dimensions, and the LW-17064 crankshaft and LW-18372 case are drawn as the family's. The fuel pump's shape is illustrative. Not for airworthiness or maintenance certification.",
       "sourcePath": "engines/lycoming_o320_d2g/",
       "trackingIssues": [
         330
@@ -2979,7 +2979,7 @@
       "status": "Under Review",
       "evidenceTier": "reconstructed",
       "featured": false,
-      "summary": "The 180 hp engine of the Piper Archer: the O-320's case and pistons with a longer stroke, longer rods and taller cylinders, an MA-4-5 carburetor and an engine-driven fuel pump.",
+      "summary": "The 180 hp engine of the Piper Archer: the O-320's case and pistons with a longer stroke, longer rods and taller cylinders, an MA-4-5 carburetor, an engine-driven fuel pump and a vacuum pump.",
       "engineeringScope": "Lycoming PC-306-A4M (parts catalogue, Nov 2012) for what differs from the O-320-D2J, PC-O-320-D2J for the shared parts, SSP-1776-5 limits chart S, SI-1098Q and 60297-12. Built from the family template with no engine code of its own.",
       "disclaimer": "Under review. The crankpin size is reconstructed, the extra cylinder height is put in the barrel, and the reliefs inside the case, the MA-4-5 carburetor's depth and the starter ring support are not from drawings of those parts. Not for airworthiness or maintenance certification.",
       "sourcePath": "engines/lycoming_o360_a4m/",
