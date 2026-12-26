@@ -190,6 +190,7 @@ The nine characteristics are in `AGENTS.md` (What every model must have). For ea
 | `lycoming-o320-e2d` | yes | yes | no | no |
 | `lycoming-o320-e2h` | yes | yes | no | no |
 | `lycoming-o320-h2ad` | yes | yes | no | no |
+| `lycoming-o360-a4m` | yes | yes | no | no |
 | `pa30-io320-b1a-left` | yes | yes | no | no |
 | `plane-power-10-1051-alternator` | yes | yes | Plane-Power 10-1051 alternator | yes |
 | `slick-4250-magneto` | yes | yes | Slick 4250 magneto | yes |
