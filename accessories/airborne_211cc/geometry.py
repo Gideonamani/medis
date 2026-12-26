@@ -262,6 +262,15 @@ def pump_port_outlets() -> dict[str, tuple[float, float, float]]:
     return {role: (pump_mm(role + "_x"), 0., -tip) for role in ("inlet", "outlet")}
 
 
+def pump_fluid_ports() -> list[Port]:
+    """The two 3/8-18 NPT bosses, for an installation that screws in its own fittings instead of the plain nipples:
+    each frame sits on the boss face, +Z the way the fitting leaves, +X along the drive axis away from the engine."""
+    seat = pump_mm("boss_radius")
+    return [Port(role, Frame((pump_mm(role + "_x"), 0.0, -seat), (0.0, 0.0, -1.0), (1.0, 0.0, 0.0)), kind="fluid",
+                 size=pump_mm("port_boss_d"), standard="3/8-18 NPT", source=str(PUMP["port_thread"].source))
+            for role in ("inlet", "outlet")]
+
+
 # --- parts -------------------------------------------------------------------------------------------------------
 
 def _to_contract(items):
@@ -289,7 +298,7 @@ def adapter_part() -> Part:
 
 def pump_part() -> Part:
     r = pump_mm("diameter") / 2
-    return Part.build("airborne_211cc", ports=pump_ports(),
+    return Part.build("airborne_211cc", ports=[*pump_ports(), *pump_fluid_ports()],
                       envelopes=[Envelope("body", Frame(), (-pump_mm("drive_coupling_length"), -r, pump_port_outlets()["inlet"][2]),
                                           (pump_mm("length"), r, r), "keep_out")],
                       solids=[s for _, s, _ in build_pump_parts()], part_number="211CC",
@@ -333,5 +342,5 @@ def build_installed_parts(housing_pad: Port, prefix: str = "") -> tuple[list[tup
 
 __all__ = [
     "Variant", "build_study_parts", "adapter_part", "pump_part", "build_adapter_parts", "build_pump_parts", "build_installed_parts",
-    "adapter_ports", "pump_ports", "pump_port_outlets", "adapter_depth", "mate",
+    "adapter_ports", "pump_ports", "pump_fluid_ports", "pump_port_outlets", "adapter_depth", "mate",
 ]

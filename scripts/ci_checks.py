@@ -213,6 +213,8 @@ CHECKS: tuple[Check, ...] = (
           engines=("lycoming_io320_b1a",)),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2",
           engines=("lycoming_o320_d2j",)),
+    Check("c172p-engine-accessories", (PY, "scripts/check_c172p_engine_accessories.py", "--out", "{out}/c172p_accessories"), "cad",
+          shard="c172p-part2", engines=("lycoming_o320_d2j",)),
     # A part of an installation that states no role would otherwise only stop the bake, after the merge.
     Check("c172p-part-roles", (PY, "scripts/check_installation_roles.py", "c172p-o320-d2j-installation"), "cad", shard="c172p-livery"),
     Check("pa30-part-roles", (PY, "scripts/check_installation_roles.py", "pa30-io320-b1a-left"), "cad", shard="c172p-livery"),

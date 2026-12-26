@@ -708,6 +708,9 @@ def build(engine_id: str = "lycoming_o320_d2j") -> list[bd.Shape]:
     return [part.moved(bd.Location()) for part in _kit(engine_id).parts]
 
 
+VACUUM_COVER_THICKNESS = 6.0  # 60430 cover; an installation whose pump replaces it moves the nuts by the difference
+
+
 @lru_cache(maxsize=None)
 def _vacuum_kit(engine_id: str) -> Kit:
     """The vacuum pump drive the engine carries on its vacuum pad (Fig. 18 items 7-17) with its Fig. 15 studs."""
@@ -736,17 +739,18 @@ def _vacuum_kit(engine_id: str) -> Kit:
     pin = shift * study["STD-1774_Dowel"]
     put("vacuum.adapter", "vacuum_adapter", through(body) - pin, ALUMINUM)
     put("vacuum.pin", "dowel_pin", pin, STUD_STEEL)
-    collar = bd.Rot(0, 90, 0) * bd.Pos(0, 0, depth - 7.9) * ring_solid(24.0, 12.0, 1.2)
+    bore = pump_geo.pump_mm("drive_coupling_d") + 0.6  # a pump's splined coupling passes through it into the gear
+    collar = bd.Rot(0, 90, 0) * bd.Pos(0, 0, depth - 7.9) * ring_solid(24.0, bore, 1.2)
     put("vacuum.seal", "oil_seal", one_solid(shift * study["06A19956_Seal"] - collar), RUBBER)
     put("vacuum.gear", "driven_gear", one_solid(shift * study["72970_Driven_gear"] - collar), BRONZE)
     for name, slot in (("61183_Accessory_adapter_gasket", "vacuum.adapter_gasket"), ("8313_Vacuum_pump_gasket", "vacuum.pump_gasket")):
         put(slot, "gasket", through(shift * study[name]), GASKET_TAN)
     put("vacuum.gear_washer", "drive_gear_washer", collar, CAD_STEEL)
     cover_x = depth + t
-    cover = bd.Pos(cover_x + 3.0, 0, 0) * bd.Box(6.0, 60.0, 60.0)
+    cover = bd.Pos(cover_x + VACUUM_COVER_THICKNESS / 2, 0, 0) * bd.Box(VACUUM_COVER_THICKNESS, 60.0, 60.0)
     cover = cover.fillet(8.0, cover.edges().filter_by(bd.Axis.X))
     put("vacuum.cover", "vacuum_pump_cover", through(cover), ALUMINUM)
-    x_face = cover_x + 6.0
+    x_face = cover_x + VACUUM_COVER_THICKNESS
     for y, z in pump_geo._stud_xy(square):
         base = (loc * bd.Pos(x_face, y, z)).position
         axis = tuple((loc * bd.Pos(1, 0, 0)).position - loc.position)

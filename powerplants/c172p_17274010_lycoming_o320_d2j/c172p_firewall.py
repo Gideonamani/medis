@@ -35,6 +35,7 @@ from powerplants.c172p_17274010_lycoming_o320_d2j import c172p_housing_datums as
 from powerplants.c172p_17274010_lycoming_o320_d2j.spec import (
     C172P_ENGINE_MOUNT as EM,
     C172P_FIREWALL as FW,
+    C172P_VACUUM as VAC,
 )
 from powerplants.geometry import single_solid, styled
 
@@ -64,6 +65,11 @@ FIREWALL_GROMMETS = (
     ("NAS557-10A_Wire_Bundle_Grommet_RH", -260.0, 160.0, 32.0, 16.0),
     ("S354-3_Lower_Pass_Through_Grommet", -165.0, -245.0, 24.0, 10.0),
 )
+
+# Where the vacuum relief valve's neck comes through the sheet (c172p_engine_accessories.py), and its hole. The parts
+# catalogue draws it to port of the pump; the exact place is `reconstructed` (spec.py C172P_VACUUM).
+VACUUM_VALVE_YZ: tuple[float, float] = (VAC["valve_y"].value, VAC["valve_z"].value)
+VACUUM_VALVE_HOLE = VAC["valve_thread_od"].mm + 0.6
 
 
 def _one_shape(result: bd.Shape | bd.ShapeList) -> bd.Shape:
@@ -133,6 +139,7 @@ def _build_bulkhead_and_pans() -> list[bd.Solid]:
 
     # Pass-through holes behind the P696-12 grommets, at each grommet's bore, so what runs through them clears the sheet
     grommet_holes = [C.cyl_x(x_aft - 2.0, x_fwd + 2.0, idd, gy, gz) for _, gy, gz, _, idd in FIREWALL_GROMMETS]
+    grommet_holes.append(C.cyl_x(x_aft - 2.0, x_fwd + 2.0, VACUUM_VALVE_HOLE, *VACUUM_VALVE_YZ))
 
     # Cut recesses, bolt holes and grommet holes from flat bulkhead sheet
     main_sheet = single_solid(base_plate.cut(upper_cut, lower_cut, *bolt_holes, *grommet_holes))

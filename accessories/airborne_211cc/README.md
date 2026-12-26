@@ -44,7 +44,7 @@ and translates by the change in reach along its instantaneous radial axis.
 | DOC, drive | Lycoming 60297-30 accessory drive table, vacuum pump and direction footnote. Fig. 18 in PC-O-320-D2J confirms the part numbers below. Ratio does not establish tooth counts. |
 | DOC, pumping group | Six movable vanes in an identified Airborne 211CC, NTSB NYC00FA248 p. 7. The count does not determine the ellipse or rotor dimensions. |
 | REC, internals | Semiaxes 34 and 32 mm, offset 4 mm, rotor radius 27 mm, 18 × 2 mm blades. Gear teeth and spline lobes are illustrative. Coupling type and material follow the supplied research pending a pinned applicable manufacturer drawing. |
-| UNRESOLVED | Actual core dimensions, wear limits, profile and engagement of splines, adapter depth, inlet clocking, compressed gasket thickness, true seal seat and shaft fits. Measure a known core before promoting these to manufacturing dimensions. |
+| UNRESOLVED | Actual core dimensions, wear limits, profile and engagement of splines, adapter depth, inlet clocking on engines other than the Cessna 172's, compressed gasket thickness, true seal seat and shaft fits. Measure a known core before promoting these to manufacturing dimensions. |
 
 ### Photo reconstruction (REC)
 
@@ -52,8 +52,12 @@ The supplied blue-background 211CC and finned AA3215CC side views show two
 ports on one side. The smooth barrel has two shallow retaining bands. Only
 the finned comparison has a rear wear plug. Port centers are 28 and 96 mm
 from the mounting face, with hose ends at −68 mm along contract Z. The
-photos show protective caps. Fitting profiles and the forward inlet / aft
-outlet assignments remain provisional.
+photos show protective caps. Fitting profiles remain provisional. The forward
+inlet and aft outlet follow Fig. 91 of the Cessna 172 parts catalogue for 1975
+to 1976, which draws the same C431003-0101 pump
+([note](../../powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md)).
+The neck between the flange and the barrel is 14 mm long, so that the 25C-22
+studs of PC-O-320-D2J, 20.3 mm proud of the pump face, end short of the barrel.
 
 The supplied 61098 face and shaft photo guides the four mounting ears,
 raised circular seal seat, adjacent dowel, compact gear face and longer
