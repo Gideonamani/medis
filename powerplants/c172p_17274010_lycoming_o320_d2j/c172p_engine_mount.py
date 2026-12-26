@@ -86,7 +86,7 @@ def _cup_rim_anchor(ear: D2J_I.DynafocalEar, target: bd.Vector, s_cup: float, cu
         radial = bd.Vector(0.0, ear.sign_y, 0.0)
     else:
         radial = radial.normalized()
-    # Start tube root inside cup wall (cup_id=54, cup_od=68 -> mid-wall radius 30.5 mm)
+    # Start the tube root inside the cup wall, 4 mm in from its outside
     return c + radial * (0.5 * cup_od - 4.0)
 
 
@@ -140,7 +140,7 @@ def build_0551023_1_mount_truss() -> list[bd.Solid]:
     cup_id = EM["cup_id"].value
     cup_d = EM["cup_depth"].value
     s_cup = EM["cup_center_s_aft"].value
-    s0, s1 = s_cup - 0.5 * cup_d, s_cup + 0.5 * cup_d  # [21.0, 55.0]
+    s0, s1 = s_cup - 0.5 * cup_d, s_cup + 0.5 * cup_d
 
     main_od = EM["main_tube_od"].value    # 19.05 mm (3/4 in)
     brace_od = EM["brace_tube_od"].value  # 15.88 mm (5/8 in)
