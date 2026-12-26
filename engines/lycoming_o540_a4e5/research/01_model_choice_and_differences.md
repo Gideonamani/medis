@@ -207,13 +207,13 @@ Checked by reading the code on 26 December 2026. The shared layout (`core/engine
 | `cranktrain/piston_rod.py` | Done (#551) |
 | `valvetrain/camshaft.py` | Done (#551): journals and lobes follow the cylinders and firing order. Its gear, the idlers and the tappets' positions are still the O-320's |
 | `crankcase.py` | Done (#555): bays, inner walls, bearings, deck pads and tie-bars follow the cylinders and `CENTER_MAINS`; the rear end follows the rear face and the belly follows the sump. Still the O-320's: outline, front end, starter and alternator pads, mount corners |
-| `scripts/web_system_flows.py` and the engine and motion checks | `(1, 2, 3, 4)` in many places |
+| `scripts/web_system_flows.py`, `scripts/check_o320_full_assembly.py`, `core/system_membership.py` | Done (#568): strokes, sparks, captions, parts counts and contacts follow the cylinders. The oil gallery and plenum points in the flows are still the IO-320-B1A's; the C172P's routes stay its own |
 
 Order of work proposed, one pull request each. The first three change no existing engine, and that is their check.
 
 1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings. **Done, #551:** a test six with this engine's firing order, stroke and crankpins builds as one valid solid.
 2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
-3. Checks and web flows read the list too.
+3. Checks and web flows read the list too. **Done, #568:** a test six gets all six cylinders in every flow, caption and parts count, and the fours' flows come out byte for byte the same.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
 5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
 6. Assembly, exploded view, motion and preview.
@@ -223,5 +223,7 @@ The cost to CI: steps 1 to 3 touch every engine, so they run the full checks onc
 Takeaway from step 1: between two main bearings, a flat engine's crankshaft is always the same block of two pins and three webs, turned to its own angle. Draw the block flat near the origin and then move it. Drawn where it stands, one web's blend came out slightly rough, passed every check while flat, and stopped the crankshaft fusing once it was turned.
 
 Takeaway from step 2: check the turning parts against the case at every angle, not only at the four quarter turns. The test six showed the front pair's rod nuts cutting the edge of the relief in the case floor between 110 and 130 degrees of crank. The O-320-D2J at `5a44e9b` does the same (up to 216 mm³ at 120 degrees, exact cut of case half and rod), so the fault was older than the six. It is fixed for every engine of the family in #559. The crankshaft (2.6 mm) and the camshaft (2.5 mm) clear the test six's case through a full turn, and the rods of the two pairs over the sump by 4 mm, checked every 15 degrees.
+
+Takeaway from step 3: a four's strokes all end exactly where the 720 degree clip ends, so nothing ever had to run past it. A six fires every 120 degrees and some strokes do. Its markers now carry on from the start of the loop; the test checks that no marker jumps there.
 
 Takeaway for the next engine: look for the installation manual of the exact model, not only its parts catalogue. Its line drawings are to scale and settled a fin count that photographs had left open. Test one arrow against another before trusting any of them.
