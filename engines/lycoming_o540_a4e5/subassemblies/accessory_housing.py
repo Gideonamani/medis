@@ -44,7 +44,7 @@ def studs() -> list[tuple[str, tuple[float, float, float], tuple[float, float, f
         *(("31C-12", (*yz, H.GOVERNOR_DEPTH), AFT, "5/16", 1.5 * INCH, 14.0) for yz in governor),
         *(("31C-21", (*yz, H.MAGNETO_PAD_DEPTH), AFT, "5/16", 2.625 * INCH, 11.0) for yz in magneto),
         *(("25C-21", (*yz, H.VACUUM_DEPTH), AFT, "1/4", 2.625 * INCH, 12.0) for yz in H.VACUUM_STUDS_YZ),
-        *(("31CD-17", (*yz, PUMP_DEPTH), FORWARD, "5/16", 2.125 * INCH, 6.0) for yz in PUMP_MOUNT_YZ),
+        *(("31CD-17", (*yz, PUMP_DEPTH), FORWARD, "5/16", 29.0, 6.0) for yz in PUMP_MOUNT_YZ),  # 2-1/8 in: shown shorter, as the pump's body is
     ]
 
 

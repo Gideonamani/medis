@@ -9,8 +9,8 @@
 - The studs, plugs and bolts are the ones PC-515-A4E5 Figs. 15 to 17 count, and every bolt runs the same depth into the case.
 - No part stands in another, in the case or in the sump, by more than `OVERLAP_MM3`.
 
-Measured on meshes 0.1 mm true to the solids. Not covered: the oil pump, gears and accessories, which are not
-modelled for this engine yet.
+Measured on meshes 0.1 mm true to the solids. Not covered: the gears and oil pump (`check_o540_a4e5_gears.py`), and the
+accessories, which are not modelled for this engine yet.
 """
 
 from __future__ import annotations

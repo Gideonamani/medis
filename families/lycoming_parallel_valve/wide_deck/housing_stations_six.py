@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from families.lycoming_parallel_valve.wide_deck.housing_stations import *  # noqa: F403
 from families.lycoming_parallel_valve.wide_deck.housing_stations import Outline
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import IDLER_LEFT_YZ, IDLER_RIGHT_YZ
 
 # Straight between its corner screws, where the four's follows each one.
 FILTER_PAD: Outline = (
@@ -17,6 +18,17 @@ FILTER_PAD: Outline = (
     (28, 21), (34, 16), (42, 17), (45, 25), (40, 35), (41, 55), (44, 68), (52, 74), (54, 81),
 )
 LEAD_CLIP_Y = None
+
+# The idler gears' shafts end 30 mm behind the joint (measured on photograph 01, dossier 07), further than the four's wall.
+# Fig. 15 draws a round bulge over each.
+CORE_PLUGS_YZ = ()
+IDLER_BULGES = tuple((yz, 29.0, 33.0, 38.0, 38.5) for yz in (IDLER_LEFT_YZ, IDLER_RIGHT_YZ))
+IDLER_SWEEP_D = 98.6  # their larger rows turn just inside the housing's mouth
+# The pump's body reaches 44 mm to port, so the room for it does too, and the spine outside is as much wider.
+PUMP_ROOM: Outline = ((46, 32), (-39, 32), (-41, -20), (-40, -60), (46, -60))
+SPINE: Outline = (
+    (52, 88), (-22, 98), (-34, 82), (-40, 56), (-46, 28), (-47, -16), (-44, -46), (51, -46), (52.5, -6), (52.5, 28), (52, 60),
+)
 
 # The oil comes up 20 mm further back than in the four (`six_interfaces.SUMP_PICKUP_XY`), so its rib stands further out
 # and the way stays behind the pump's seat all along.

@@ -441,7 +441,8 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o320_e2d"
+        "lycoming_o320_e2d",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": null,
@@ -487,7 +488,10 @@
         "scripts/web_system_flows.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o320_e2d/research/01_lw15472_fuel_pump.md",
-        "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py"
+        "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py",
+        "engines/lycoming_o540_a4e5/research/07_rear_gears_and_oil_pump.md",
+        "families/lycoming_parallel_valve/wide_deck/six_gear_train.py",
+        "scripts/check_o540_a4e5_gears.py"
       ]
     },
     {
@@ -2647,7 +2651,9 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
-        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
+        "engines/lycoming_o540_a4e5/research/07_rear_gears_and_oil_pump.md",
+        "families/lycoming_parallel_valve/wide_deck/six_gears.py"
       ]
     },
     {

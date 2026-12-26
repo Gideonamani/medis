@@ -1,0 +1,54 @@
+"""The rear gear train of the wide-deck engines with six cylinders: tooth counts, shafts and speeds, as plain values.
+
+    13T crankshaft gear 13S19647
+      -> 26T front row of the left idler 71668 -> 26T camshaft gear          (camshaft 0.5 to 1)
+      -> 26T front row of the right idler 71668
+    36T rear row of either idler -> 12T magneto gear                         (magnetos 1.5 to 1, not modelled yet)
+
+A six turns its magnetos half as fast again as a four, so each idler has a second, larger row for them. Lycoming 60294-7-13
+Fig. 2-8 draws the train and gives the ratios, but no tooth counts. These are the whole numbers that give every published
+ratio at once: 0.500, 1.500, 1.300 for a vacuum pump (26 on 10) and 1.385 for a hydraulic pump (36 on 13). The 36 was also
+counted on a photograph of an idler. Dossier 07 of the O-540-A4E5 has the working.
+
+Importing this builds no solid.
+"""
+
+from __future__ import annotations
+
+from math import acos, atan2, cos, hypot, sin
+
+from core.gear_train import Gear, GearTrain
+from families.lycoming_parallel_valve.wide_deck.spec import S
+
+CRANK_T, IDLER_T, IDLER_MAGNETO_T, CAM_T, MAGNETO_T = 13, 26, 36, 26, 12
+MODULE = 25.4 / 8.0           # documented: 26T is 3.250 in across, 60294-7-13 Fig. 2-10
+MAGNETO_MODULE = 25.4 / 10.0  # derived: Fig. 2-8 draws the rear row 1.11 times the front one, 3.60 in for 36 teeth
+CRANK_TO_IDLER = (CRANK_T + IDLER_T) * MODULE / 2.0
+IDLER_TO_CAM = (IDLER_T + CAM_T) * MODULE / 2.0
+IDLER_TO_MAGNETO = (IDLER_MAGNETO_T + MAGNETO_T) * MAGNETO_MODULE / 2.0
+
+
+def _between(a: tuple[float, float], ra: float, b: tuple[float, float], rb: float, side: int) -> tuple[float, float]:
+    """The point `ra` from `a` and `rb` from `b`, on the given side of the line from `a` to `b`."""
+    dy, dz = b[0] - a[0], b[1] - a[1]
+    d = hypot(dy, dz)
+    turn = atan2(dz, dy) + side * acos((d * d + ra * ra - rb * rb) / (2.0 * d * ra))
+    return a[0] + ra * cos(turn), a[1] + ra * sin(turn)
+
+
+CAM_YZ = (0.0, S.camshaft_z)
+MAGNETO_YZ = (97.0, 16.0)  # measured, `housing_stations.MAGNETO_YZ`: the left one; the right one mirrors it
+# derived: each idler stands where it meets the crankshaft gear and its other gear. The left one meets the camshaft's, and is
+# then 60.5 mm from its magneto, where the teeth need 61.0. The right one meets its magneto's.
+IDLER_LEFT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, CAM_YZ, IDLER_TO_CAM, -1)
+IDLER_RIGHT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, (-MAGNETO_YZ[0], MAGNETO_YZ[1]), IDLER_TO_MAGNETO, 1)
+
+
+def gear_train(crank_sign: int) -> GearTrain:
+    fig = "Lycoming 60294-7-13 Fig. 2-8"
+    return GearTrain(crank_sign=crank_sign, gears=(
+        Gear("crank", ("13s19647_crankshaft_gear",), (0.0, 0.0), CRANK_T, None, evidence=f"derived: 0.50 to 1 with 26T, {fig}"),
+        Gear("idler_ul", ("71668_idler_gear_left",), IDLER_LEFT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
+        Gear("idler_lr", ("71668_idler_gear_right",), IDLER_RIGHT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
+        Gear("cam", ("15n23374_camshaft",), CAM_YZ, CAM_T, "idler_ul", evidence=f"derived: 0.50 to 1, {fig}"),
+    ))
