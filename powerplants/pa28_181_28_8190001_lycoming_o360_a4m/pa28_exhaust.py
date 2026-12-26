@@ -74,7 +74,7 @@ def cabin_heat_shroud_ports() -> dict[str, tuple[float, float, float]]:
 def _flange_at(pt: bd.Vector, name: str) -> bd.Solid:
     """Two-bolt Lycoming exhaust port flange seated flush under the cylinder port."""
     ft = EX["flange_t"].value
-    plate = bd.Solid.make_box(76.0, 56.0, ft).moved(bd.Location((pt.X - 38.0, pt.Y - 28.0, pt.Z - ft)))
+    plate = bd.Solid.make_box(54.0, 46.0, ft).moved(bd.Location((pt.X - 27.0, pt.Y - 23.0, pt.Z - ft)))
     bore = C.cyl_z(pt.Z - ft - 2.0, pt.Z + 2.0, EX["riser_od"].value - 4.0, pt.X, pt.Y)
     return styled(single_solid(plate.cut(bore), name), name, FLANGE_STEEL)
 

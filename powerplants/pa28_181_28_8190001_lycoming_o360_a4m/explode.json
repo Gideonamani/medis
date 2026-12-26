@@ -14,5 +14,21 @@
       ],
       "reason": "Sensenich 76EM8S5-0-62 blades pass through the 65805-00 spinner dome cutouts; keep propeller, spacer, bulkheads, bolts and spinner together as one rotating assembly for installation teardown."
     }
+  ],
+  "roles": [
+    {
+      "parts": "^Exhaust__62892_03_Cyl2_Exhaust_Flange$",
+      "role": "exhaust:cyl2_flange",
+      "reason": "Cylinder 2 exhaust port flange sits directly above the sweeping elbow of the Cyl 2 induction pipe and steps outboard slightly as it clears the studs."
+    }
+  ],
+  "lead_mm": [
+    {
+      "role": "exhaust:cyl2_flange",
+      "move": {
+        "outboard": 22
+      },
+      "reason": "Step the Cyl 2 exhaust flange 22 mm outboard past the Cyl 2 induction pipe bend before dropping with the dual-muffler exhaust assembly."
+    }
   ]
 }

@@ -112,10 +112,10 @@ def pa28_engine_mount_components() -> list[bd.Solid]:
     # 4. Tubular 4130 steel truss members matching real 66662-14 topology:
     tubes: list[bd.Solid] = []
 
-    # Top horizontal bridge tube between upper_left and upper_right cups (slightly arched upward)
+    # Top horizontal bridge tube between upper_left and upper_right cups (arched above 211CC vacuum pump)
     p_ul = _ring_anchor(ears["upper_left"], cup_centers["upper_right"], s_cup, cup_od)
     p_ur = _ring_anchor(ears["upper_right"], cup_centers["upper_left"], s_cup, cup_od)
-    p_top_mid = bd.Vector(0.5 * (p_ul.X + p_ur.X) - 18.0, 0.0, 0.5 * (p_ul.Z + p_ur.Z) + 28.0)
+    p_top_mid = bd.Vector(0.5 * (p_ul.X + p_ur.X) - 18.0, 0.0, 0.5 * (p_ul.Z + p_ur.Z) + 56.0)
     tubes.append(_curved_tube(p_ul, p_top_mid, p_ur, t_brace, t_wall, "top_arch"))
 
     # Curved left & right side ring tubes connecting upper cup to lower cup (bowed outboard & aft around magnetos/housing)
@@ -181,19 +181,18 @@ def pa28_engine_mount_components() -> list[bd.Solid]:
         aft_rub = C.cyl_along(_aft_pt(ear, s_aft0), _aft_pt(ear, s_aft1), l_od).cut(
             C.cyl_along(_aft_pt(ear, s_aft0 - 2.0), _aft_pt(ear, s_aft1 + 2.0), b_d + 1.0)
         )
-        # Snubber washer 85012-101 & AN7 bolt
+        # Snubber washer 85012-101 & AN7 bolt (head aft so shank withdraws cleanly along 30 deg ear axis)
         snub = C.cyl_along(_aft_pt(ear, s_aft1), _aft_pt(ear, s_aft1 + 3.5), w_od)
         bolt_pn = "AN7_43A" if "upper" in name else "AN7_44A"
-        bolt = C.cyl_along(_aft_pt(ear, -22.0), _aft_pt(ear, s_aft1 + 14.0), b_d)
+        bolt = C.cyl_along(_aft_pt(ear, -14.0), _aft_pt(ear, s_aft1 + 14.0), b_d)
         head = C.cyl_along(_aft_pt(ear, s_aft1 + 3.5), _aft_pt(ear, s_aft1 + 11.5), b_d * 1.65)
-        nut = C.cyl_along(_aft_pt(ear, -20.0), _aft_pt(ear, -11.0), b_d * 1.65)
 
         parts.append(with_role(styled(single_solid(fwd_rub), f"J9613_40_Lord_Fwd_{name}", LORD_RUBBER), "engine_mount"))
         parts.append(with_role(styled(single_solid(aft_rub), f"J9613_40_Lord_Aft_{name}", LORD_RUBBER), "engine_mount"))
         parts.append(with_role(styled(single_solid(snub), f"85012_101_Snubber_Washer_{name}", LORD_PLATE), "engine_mount"))
         parts.append(
             with_role(
-                styled(single_solid(bolt.fuse(head).fuse(nut)), f"{bolt_pn}_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM),
+                styled(single_solid(bolt.fuse(head)), f"{bolt_pn}_Mount_Bolt_{name}", Palette.FASTENER_CADMIUM),
                 "mount_bolts",
                 name,
             )

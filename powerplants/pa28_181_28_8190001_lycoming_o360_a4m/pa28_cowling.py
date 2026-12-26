@@ -163,8 +163,8 @@ def pa28_cowling_components() -> list[bd.Solid]:
     for side, sgn in (("LH", 1.0), ("RH", -1.0)):
         for pos, lx in (("Aft", -860.0), ("Fwd", -195.0)):
             hw = H.cowl_half_width_at(lx, split_z, inset=0.0)
-            y0, y1 = sgn * (hw + 0.5), sgn * (hw + 8.5)
-            l_solid = _box(lx - 18.0, lx + 18.0, min(y0, y1), max(y0, y1), split_z - 24.0, split_z + 28.0)
+            y0, y1 = sgn * (hw + 2.5), sgn * (hw + 8.5)
+            l_solid = _box(lx - 12.0, lx + 12.0, min(y0, y1), max(y0, y1), split_z - 16.0, split_z + 20.0)
             parts.append(with_role(styled(l_solid, f"65202_05_Cowl_Latch_{side}_{pos}", LATCH_STEEL), "cowl_upper"))
 
     # Recessed PAR-36 nose landing light assembly in lower cowl nose (bezel + lamp lens)

@@ -84,10 +84,10 @@ def pa28_baffles_components() -> list[bd.Solid]:
     # 1. Outer side baffle walls (left +Y: 63093-00 / 62233-00; right -Y: 63092-00 / 62234-00)
     # Left side wall spans x_aft_lh to x_fwd_lh
     lh_side = _box(x_aft_lh, x_fwd_lh, y_side, y_side + t, z_bot, z_top)
-    parts.append(with_role(styled(lh_side, "63093_62233_LH_Side_Baffle", BAFFLE_ALUM), "baffles"))
+    parts.append(with_role(styled(lh_side, "63093_62233_LH_Side_Baffle", BAFFLE_ALUM), "baffles", "left"))
     # Right side wall spans x_aft_rh to x_fwd_rh
     rh_side = _box(x_aft_rh, x_fwd_rh, -(y_side + t), -y_side, z_bot, z_top)
-    parts.append(with_role(styled(rh_side, "63092_62234_RH_Side_Baffle", BAFFLE_ALUM), "baffles"))
+    parts.append(with_role(styled(rh_side, "63092_62234_RH_Side_Baffle", BAFFLE_ALUM), "baffles", "right"))
 
     # 2. Front cheek baffle ramps (63244-02 LH, 99577-00 RH) staying clear of crankcase/alternator/starter
     # Start inboard at |Y| = 215 mm (outside crankcase & alternator) and slope up to z_top
@@ -96,10 +96,10 @@ def pa28_baffles_components() -> list[bd.Solid]:
     # Lower front chin deflectors under #1 and #2 cylinders (outside alternator)
     lh_fwd_lo = _box(x_fwd_lh - t, x_fwd_lh, 225.0, y_side + t, z_bot, -45.0)
     rh_fwd_lo = _box(x_fwd_rh - t, x_fwd_rh, -(y_side + t), -225.0, z_bot, -45.0)
-    parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(lh_fwd_lo, "99578_00_LH_Front_Fairing", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(rh_fwd_lo, "99573_00_RH_Front_Fairing", BAFFLE_ALUM), "baffles"))
+    parts.append(with_role(styled(lh_fwd, "63244_02_LH_Front_Baffle", BAFFLE_ALUM), "baffles", "left"))
+    parts.append(with_role(styled(rh_fwd, "99577_00_RH_Front_Baffle", BAFFLE_ALUM), "baffles", "right"))
+    parts.append(with_role(styled(lh_fwd_lo, "99578_00_LH_Front_Fairing", BAFFLE_ALUM), "baffles", "left"))
+    parts.append(with_role(styled(rh_fwd_lo, "99573_00_RH_Front_Fairing", BAFFLE_ALUM), "baffles", "right"))
 
     # 3. Rear baffle walls (62387-09 LH rear, 62383-03 RH rear with 4 in circular oil-cooler duct opening)
     # Clear crankcase rear (|Y| >= 186 mm on LH; RH oil filler tube sits around Y in [-249,-146] at X=-500..-458,
@@ -111,8 +111,8 @@ def pa28_baffles_components() -> list[bd.Solid]:
     lh_collar = C.cyl_x(x_aft_lh - 16.0, x_aft_lh + 1.0, 65.0, cfy, cfz).cut(
         C.cyl_x(x_aft_lh - 18.0, x_aft_lh + 3.0, 61.0, cfy, cfz)
     )
-    parts.append(with_role(styled(lh_rear, "62387_09_LH_Rear_Baffle", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(single_solid(lh_collar), "PA28_Cabin_Fresh_Baffle_Collar", BAFFLE_ALUM), "baffles"))
+    parts.append(with_role(styled(lh_rear, "62387_09_LH_Rear_Baffle", BAFFLE_ALUM), "baffles", "left"))
+    parts.append(with_role(styled(single_solid(lh_collar), "PA28_Cabin_Fresh_Baffle_Collar", BAFFLE_ALUM), "baffles", "left"))
 
     rh_rear_raw = _box(x_aft_rh, x_aft_rh + t, -(y_side + t), -188.0, z_bot, z_top)
     cd = B["cooler_duct_dia"].value
@@ -122,43 +122,44 @@ def pa28_baffles_components() -> list[bd.Solid]:
     rh_collar = C.cyl_x(x_aft_rh - 22.0, x_aft_rh + 1.0, cd + 3.0, cy_t, cz_t).cut(
         C.cyl_x(x_aft_rh - 24.0, x_aft_rh + 3.0, cd - 1.5, cy_t, cz_t)
     )
-    parts.append(with_role(styled(rh_rear, "62383_03_RH_Rear_Baffle", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(single_solid(rh_collar), "62383_Oil_Cooler_Air_Collar", BAFFLE_ALUM), "baffles"))
+    parts.append(with_role(styled(rh_rear, "62383_03_RH_Rear_Baffle", BAFFLE_ALUM), "baffles", "right"))
+    parts.append(with_role(styled(single_solid(rh_collar), "62383_Oil_Cooler_Air_Collar", BAFFLE_ALUM), "baffles", "right"))
 
     # Center rear top bridge connecting LH and RH rear baffles over the crankcase spine
     x_spine_rear = x_aft_lh + 12.0
     spine_wall = _box(x_spine_rear, x_spine_rear + t, -190.0, 190.0, 184.0, 212.0)
     parts.append(with_role(styled(spine_wall, "63605_00_Rear_Baffle_Bridge", BAFFLE_ALUM), "baffles"))
 
-    # 4. Inter-cylinder air deflectors between #1/#3 (-Y) and #2/#4 (+Y)
+    # 4. Inter-cylinder air deflectors under #1/#3 (-Y) and #2/#4 (+Y); slide outboard with their bank baffles
     x_mid_rh = 0.5 * (A4M_I.X_CYL1 + A4M_I.X_CYL3)
     x_mid_lh = 0.5 * (A4M_I.X_CYL2 + A4M_I.X_CYL4)
-    def_rh = _box(x_mid_rh - 18.0, x_mid_rh + 18.0, -345.0, -215.0, -108.0, -98.0)
-    def_lh = _box(x_mid_lh - 18.0, x_mid_lh + 18.0, 215.0, 345.0, -108.0, -98.0)
-    parts.append(with_role(styled(def_rh, "PA28_RH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles"))
-    parts.append(with_role(styled(def_lh, "PA28_LH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles"))
+    def_rh = _box(x_mid_rh - 18.0, x_mid_rh + 18.0, -345.0, -215.0, -101.0, -92.0)
+    def_lh = _box(x_mid_lh - 18.0, x_mid_lh + 18.0, 215.0, 345.0, -101.0, -92.0)
+    parts.append(with_role(styled(def_rh, "PA28_RH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles", "right"))
+    parts.append(with_role(styled(def_lh, "PA28_LH_Inter_Cylinder_Deflector", BAFFLE_ALUM), "baffles", "left"))
 
     # 5. Two steel baffle tie rods (87392-02, IPC Fig. 42-12) outboard along both banks (below curved cowl shoulder)
     rod_d = B["tie_rod_dia"].value
     rod_z = z_top - 48.0
     rod_lh = C.cyl_x(x_aft_lh - 6.0, x_fwd_lh + 6.0, rod_d, y_side + 6.0, rod_z)
     rod_rh = C.cyl_x(x_aft_rh - 6.0, x_fwd_rh + 6.0, rod_d, -(y_side + 6.0), rod_z)
-    parts.append(with_role(styled(rod_lh, "87392_02_LH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles"))
-    parts.append(with_role(styled(rod_rh, "87392_02_RH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles"))
+    parts.append(with_role(styled(rod_lh, "87392_02_LH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles", "left"))
+    parts.append(with_role(styled(rod_rh, "87392_02_RH_Baffle_Tie_Rod", TIE_ROD_STEEL), "baffles", "right"))
 
     # 6. Silicone upper cowl-sealing strips tracking `H.cowl_upper_z` strictly inside upper cowl skin
     for side, sgn, x0, x1 in (("LH", 1.0, x_aft_lh, x_fwd_lh), ("RH", -1.0, x_aft_rh, x_fwd_rh)):
+        unit = "left" if sgn > 0 else "right"
         z_seal_top = min(H.cowl_upper_z(x0, sgn * y_side), H.cowl_upper_z(x1, sgn * y_side)) - 10.0
         if z_seal_top > z_top + 4.0:
             y0, y1 = (y_side - 0.5 * st, y_side + 0.5 * st) if sgn > 0 else (-(y_side + 0.5 * st), -(y_side - 0.5 * st))
             seal_side = _box(x0, x1, y0, y1, z_top, z_seal_top)
-            parts.append(with_role(styled(seal_side, f"PA28_Silicone_Side_Seal_{side}", SEAL_BLACK), "baffles"))
+            parts.append(with_role(styled(seal_side, f"PA28_Silicone_Side_Seal_{side}", SEAL_BLACK), "baffles", unit))
         # Rear baffle top seal strip bounded by outer-edge upper cowl shoulder Z
         z_rear_seal = H.cowl_upper_z(x0, sgn * (y_side - 10.0)) - 10.0
         if z_rear_seal > z_top + 4.0:
             y_lo, y_hi = (192.0, y_side - 10.0) if sgn > 0 else (-(y_side - 10.0), -192.0)
             seal_rear = _box(x0 - 0.5 * st, x0 + 0.5 * st, y_lo, y_hi, z_top, z_rear_seal)
-            parts.append(with_role(styled(seal_rear, f"PA28_Silicone_Rear_Seal_{side}", SEAL_BLACK), "baffles"))
+            parts.append(with_role(styled(seal_rear, f"PA28_Silicone_Rear_Seal_{side}", SEAL_BLACK), "baffles", unit))
 
     return parts
 
@@ -186,14 +187,14 @@ def pa28_oil_cooler_components() -> list[bd.Solid]:
         cz + 0.5 * ch - 4.0,
         cz + 0.5 * ch,
     )
-    parts.append(with_role(styled(single_solid(core.fuse(flange)), "18622_00_Oil_Cooler_Core", COOLER_GOLD), "baffles"))
+    parts.append(with_role(styled(single_solid(core.fuse(flange)), "18622_00_Oil_Cooler_Core", COOLER_GOLD), "baffles", "right"))
 
     # 7 horizontal cooling fin bars on aft face for clear visual identification
     row_pitch = (ch - 14.0) / 7.0
     for i in range(7):
         rz = (cz - 0.5 * (ch - 14.0)) + (i + 0.5) * row_pitch
         fin = _box(cx - 0.5 * cd - 2.5, cx - 0.5 * cd, cy - 0.5 * cw + 8.0, cy + 0.5 * cw - 8.0, rz - 2.5, rz + 2.5)
-        parts.append(with_role(styled(fin, f"18622_00_Cooler_Row_{i+1}", COOLER_CORE), "baffles"))
+        parts.append(with_role(styled(fin, f"18622_00_Cooler_Row_{i+1}", COOLER_CORE), "baffles", "right"))
 
     # 2. 62985-00 sheet-metal transition plenum adapter atop the oil cooler with 4 in forward duct collar
     z_plenum_bot = cz + 0.5 * ch
@@ -203,17 +204,17 @@ def pa28_oil_cooler_components() -> list[bd.Solid]:
     collar_z = z_plenum_bot + 0.55 * ph
     collar = C.cyl_x(cx + 0.5 * cd - 2.0, cx + 0.5 * cd + 28.0, duct_d + 2.0, cy, collar_z)
     plenum = single_solid(plenum_box.fuse(collar), "62985-00 adapter")
-    parts.append(with_role(styled(plenum, "62985_00_Oil_Cooler_Adapter_Plenum", SHROUD_ALUM), "baffles"))
+    parts.append(with_role(styled(plenum, "62985_00_Oil_Cooler_Adapter_Plenum", SHROUD_ALUM), "baffles", "right"))
 
     # 3. Two 62938-00 oil cooler mounting brackets tying cooler back toward firewall/mount zone
     for tag, dz in (("Upper", 0.35 * ch), ("Lower", -0.35 * ch)):
         brkt = _box(H.FIREWALL_X + 4.0, cx - 0.5 * cd, cy - 0.5 * cw - 12.0, cy - 0.5 * cw + 6.0, cz + dz - 10.0, cz + dz + 10.0)
-        parts.append(with_role(styled(brkt, f"62938_00_Oil_Cooler_Bracket_{tag}", SHROUD_ALUM), "baffles"))
+        parts.append(with_role(styled(brkt, f"62938_00_Oil_Cooler_Bracket_{tag}", SHROUD_ALUM), "baffles", "right"))
 
     # 4. Two AN823-8D anodized blue elbow fittings on the inboard (+Y) side tank
     for tag, (px, py, pz) in oil_cooler_port_points().items():
         fit = C.cyl_along(bd.Vector(px, cy + 0.5 * cw, pz), bd.Vector(px, py, pz), 20.0)
-        parts.append(with_role(styled(fit, f"AN823_8D_Cooler_Fitting_{tag}", FITTING_BLUE), "baffles"))
+        parts.append(with_role(styled(fit, f"AN823_8D_Cooler_Fitting_{tag}", FITTING_BLUE), "baffles", "right"))
 
     # 5. 63633-88 4.00 in SCAT duct from RH rear baffle (62383-03) aft to 62985-00 oil cooler adapter
     p_start = bd.Vector(B["aft_baffle_x_rh"].value - 18.0, B["cooler_takeoff_y"].value, B["cooler_takeoff_z"].value)
@@ -222,7 +223,7 @@ def pa28_oil_cooler_components() -> list[bd.Solid]:
     p_m2 = bd.Vector(p_end.X + 75.0, p_end.Y, p_end.Z)
     duct_wire = filleted_wire([p_start, p_m1, p_m2, p_end], bend_r=68.0)
     duct = sweep("63633_88_Oil_Cooler_SCAT_Duct", duct_wire, duct_d, 2.5, SCAT_ORANGE)
-    parts.append(with_role(duct, "baffles"))
+    parts.append(with_role(duct, "baffles", "right"))
 
     return parts
 

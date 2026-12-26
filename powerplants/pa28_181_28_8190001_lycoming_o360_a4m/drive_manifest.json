@@ -82,6 +82,27 @@
       "drive_id": "150uaqAi5ufLf_ltz-yUCdDI5vPt8NjlN",
       "bytes": 827744,
       "sha256": "6c0d332afdde577d051c615b72179d94f77d03c6d564343fec4ac136fdd955d8"
+    },
+    {
+      "name": "pa28_181_clip_operating_20261226.png",
+      "description": "4-frame reopened-GLB contact sheet of baked operating-cycle clip (8 s, 720 deg prop + O-360-A4M internals)",
+      "drive_id": "1aAQ6sX5xPDDoyMNnIlb7RyUiastU9oTV",
+      "bytes": 432202,
+      "sha256": "027daa141c1e7695d81e56fa4b50606494363277559e858e6526fd40e7b76521"
+    },
+    {
+      "name": "pa28_181_clip_exploded_v3_20261226.png",
+      "description": "9-frame reopened-GLB contact sheet of baked exploded teardown clip (18.8 s, 734 tracks, 0 path hits / 0 end-pose hits / 0 rest overlaps)",
+      "drive_id": "1LfiaBpTZpg4bAaIm8G1NbxzzLxH4OV2b",
+      "bytes": 406866,
+      "sha256": "699951af5f03891f5dbece34d75a20f7bd7c5d38f2005cb15c8509642963b1f5"
+    },
+    {
+      "name": "pa28_181_clip_final_exploded_v3_20261226.png",
+      "description": "4-angle reopened-GLB contact sheet of final exploded pose (t=18.8 s: starboard, top, underside, front-starboard 3/4, 0 path hits)",
+      "drive_id": "1C5Bz3HAHi4QOR-1TC1TRYp-GzXH5bsBi",
+      "bytes": 235585,
+      "sha256": "3106d9d8581bf965c97d118f948b2ef0905093006a09f76c79280a2023a61015"
     }
   ],
   "exports": [
@@ -100,6 +121,22 @@
       "drive_id": "13U1tU9DTQyO7ejQ3kIdSXQxObMChmF4t",
       "bytes": 69231660,
       "sha256": "df3a4e7dbaa8b87d917549aa1f4884d80be313d810c67466df1872095966dceb"
+    },
+    {
+      "name": "pa28-181-28-8190001-installation-story-v3-20261226.glb",
+      "kind": "animated_web_story_glb_meshopt",
+      "solids": 762,
+      "clips": ["operating-cycle", "exploded", "reassembly(reverse)"],
+      "drive_id": "1G6KT1DXkeTTKbc9YV2i5IHaZY3tRcQUE",
+      "bytes": 9412612,
+      "sha256": "a916e491664240fce04956df190f4caaa80c88746a0231edb0ce7c0ce5d067cd"
+    },
+    {
+      "name": "pa28-181-28-8190001-installation-story-v3-20261226-contract.json",
+      "kind": "animated_study_contract_v1",
+      "drive_id": "1Gqpu8XEGylXwSh8G0rIMrlTxAOhjupAd",
+      "bytes": 352644,
+      "sha256": "6006000e95f22a3babbf705d05908e32835e70c2ff50b7b3b6c40f6b622be004"
     }
   ]
 }
