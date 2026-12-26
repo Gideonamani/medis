@@ -1,0 +1,243 @@
+"""What a six-cylinder case has that a four-cylinder case does not: its pads and openings, and the parts that close them.
+
+- The propeller governor housing on the left of the nose, its pad, cover `72378`, gasket `72053` and four studs `31C-17`.
+- A flat drilled pad on each side of the nose, mirror images.
+- The nose ridge that carries the front clamp bolt, and the second bolt below it.
+- The oil filler's threaded opening, on top of the left half between cylinders 4 and 6.
+- The dipstick's three-stud pad on the lower right, ahead of the rear face.
+
+`dress` adds them to a finished half. It is meant for the `machine` step of the case builder's `RearMountGeometry`, so
+the four-cylinder engines do not change.
+
+Which features: PC-515-A4E5 Figs. 2, 3, 7 and 13. Places and sizes: the side and top views of Lycoming 60297-43 at the
+scale of the published width, checked against photographs 08 and 18 (`lyc-540-photos-2026-12-26`) at the scale of the
+cylinder spacing. The two agree within about 5 mm: `reconstructed`. Depths, walls and threads are `illustrative`. See dossier 03
+of the O-540-A4E5.
+
+World axes and datums are the family's: +X forward, X = 0 at the nose face, +Y left, +Z up.
+"""
+
+from __future__ import annotations
+
+import math
+
+import build123d as bd
+
+from core import castings as C
+from core.shape_ops import single_solid, styled
+from families.lycoming_parallel_valve import crankcase
+from families.lycoming_parallel_valve import hardware as H
+
+# --- governor pad: left side of the nose ---
+GOV_X, GOV_Z, GOV_Y = -65.5, 69.0, 111.0      # the drive's axis, and the pad's face
+GOV_STUDS = (54.0, 53.0)                      # fore and aft, up and down
+GOV_BORE = 36.0
+GOV_OUTLINE = ((-40.0, -38.5, 9.0), (40.0, -38.5, 9.0), (40.0, 39.0, 12.0), (0.0, 56.5, 30.0), (-40.0, 39.0, 12.0))  # x, z, corner radius
+GOV_RIM = 8.0                                 # straight behind the pad's face; from there the housing sweeps up to the ridge
+GOV_ROOT = ((-105.5, 30.5, 9.0), (-25.5, 30.5, 9.0), (-25.5, 112.0, 12.0), (-60.0, 152.0, 30.0), (-105.5, 152.0, 12.0))  # at the parting line
+GOV_OIL_PORTS = ((-24.5, 13.5), (24.5, -11.5))  # the two small holes in the pad, from the middle of the studs (photograph 08)
+GEAR_ROOM = ((-102.0, -47.0), 28.0, (48.0, 100.0))  # x range, depth from the parting line, z range
+COVER_T, GASKET_T = 9.0, 1.6
+STUD_D, STUD_SET, STUD_LENGTH = 7.94, 17.0, 44.45     # 5/16 in; 1-3/4 in long (documented, Fig. 3 item 17)
+
+# --- flat drilled pad, both sides ---
+SIDE_PAD_X, SIDE_PAD_Z = (-101.0, -58.0), (-70.0, 20.0)
+SIDE_PAD_HOLES = (-79.5, -26.0, 25.4, 68.6)   # middle x, middle z, fore and aft, up and down
+SIDE_PAD_Y = {1: 100.0, -1: 110.0}
+SIDE_PAD_HOLE_D, SIDE_PAD_HOLE_DEPTH = 7.94, 20.0
+
+# --- clamp bolts at the front of the ridge: use these for the engine's NOSE_SLOPE_BOLT_XZS ---
+NOSE_BOLT_XZS = ((-72.0, 160.0), (-118.0, 140.0))
+RIDGE = ((-50.0, 112.0, 0.0), (-57.0, 140.0, 14.0), (-61.0, 170.0, 9.0), (-83.0, 170.0, 9.0), (-93.0, 159.0, 14.0),
+         (-109.0, 159.0, 0.0), (-109.0, 112.0, 0.0))   # it ends short of the camshaft bore
+RIDGE_T = 7.5
+BOLT_SEAT_Y = 15.0
+
+# --- oil filler opening: left half, behind cylinder 4 ---
+FILLER_BEHIND_CYL, FILLER_Y, FILLER_TOP_Z = 74.8, 84.0, 128.0
+FILLER_BORE = 36.0
+
+# --- dipstick pad: right half, behind cylinder 5 ---
+DIP_BEHIND_CYL, DIP_Z, DIP_ANGLE = 107.6, -113.5, 35.0   # it faces outward and up by this angle
+DIP_Y = 141.0
+DIP_STUD_R, DIP_BORE = 32.0, 34.0
+DIP_STUD_D, DIP_STUD_LENGTH = 4.83, 25.4                 # No. 10-32, 1 in long (documented, Fig. 3 item 8)
+
+
+def _side_face(points, y: float) -> bd.Face:
+    """A face on the plane Y = y from (x, z, corner radius) points."""
+    wire = bd.Wire.make_polygon([(x, y, z) for x, z, _ in points], close=True)
+    corners = {(round(x, 4), round(z, 4)): r for x, z, r in points}
+    for r in sorted({r for r in corners.values() if r}):
+        wire = wire.fillet_2d(r, [v for v in wire.vertices() if corners.get((round(v.X, 4), round(v.Z, 4))) == r])
+    return bd.Face(wire)
+
+
+def _prism(points, y0: float, y1: float) -> bd.Solid:
+    return bd.Solid.extrude(_side_face(points, y0), (0, y1 - y0, 0))
+
+
+def _box(x, y, z) -> bd.Solid:
+    lo, hi = zip(*(sorted(pair) for pair in (x, y, z)))
+    return bd.Pos(*[(a + b) / 2 for a, b in zip(lo, hi)]) * bd.Box(*[b - a for a, b in zip(lo, hi)])
+
+
+def _drill_y(x: float, z: float, y0: float, y1: float, d: float) -> bd.Solid:
+    return C.cyl_along((x, y0, z), (x, y1, z), d)
+
+
+# --- the governor -------------------------------------------------------------------------------------------------
+
+def governor_outline(grow: float = 0.0):
+    """The pad's outline in (x, z, corner radius): square below, rising to a rounded peak."""
+    k = 1.0 + grow / 40.0
+    return [(GOV_X + x * k, GOV_Z + z * k, r) for x, z, r in GOV_OUTLINE]
+
+
+def governor_studs() -> list[tuple[float, float]]:
+    dx, dz = GOV_STUDS
+    return [(GOV_X + a * dx / 2, GOV_Z + b * dz / 2) for a in (1, -1) for b in (1, -1)]
+
+
+def _governor_housing() -> bd.Solid:
+    """One smooth sweep from the pad up to the ridge at the parting line (photograph 04), clear of the front main bearing and of the room for the gears."""
+    back = GOV_Y - GOV_RIM
+    sweep = bd.Solid.make_loft([_side_face(GOV_ROOT, 0.0).outer_wire(), _side_face(governor_outline(), back).outer_wire()], ruled=True)
+    body = sweep.fuse(_prism(governor_outline(), back, GOV_Y))
+    (x0, x1), deep, (z0, z1) = GEAR_ROOM
+    return body.cut(_box((-120.0, 0.0), (-1.0, 40.0), (0.0, 47.0)), _box((x0, x1), (-1.0, deep), (z0, z1)))
+
+
+def _governor_cuts() -> list[bd.Solid]:
+    (x0, x1), deep, (z0, z1) = GEAR_ROOM
+    cuts = [_drill_y(GOV_X, GOV_Z, deep - 2.0, GOV_Y + 5.0, GOV_BORE), _box((x0, x1), (-5.0, deep), (z0, z1))]
+    cuts += [_drill_y(x, z, GOV_Y - STUD_SET, GOV_Y + 5.0, STUD_D) for x, z in governor_studs()]
+    return cuts + [_drill_y(GOV_X + dx, GOV_Z + dz, GOV_Y - 25.0, GOV_Y + 5.0, 8.0) for dx, dz in GOV_OIL_PORTS]
+
+
+def governor_cover_parts() -> list[bd.Shape]:
+    """The gasket, the cover fitted when there is no governor, and its studs, washers and nuts."""
+    holes = [_drill_y(x, z, GOV_Y - 5.0, GOV_Y + 40.0, STUD_D + 0.7) for x, z in governor_studs()]
+    gasket = _prism(governor_outline(-1.0), GOV_Y, GOV_Y + GASKET_T).cut(*holes, _drill_y(GOV_X, GOV_Z, GOV_Y - 5, GOV_Y + 5, GOV_BORE))
+    seat = GOV_Y + GASKET_T + COVER_T
+    cover = _prism(governor_outline(-1.0), GOV_Y + GASKET_T, seat).cut(*holes)
+    parts = [styled(single_solid(gasket, "governor gasket"), "72053_Gasket_Governor", "#8a7a5c"),
+             styled(single_solid(cover, "governor cover"), "72378_Governor_Drive_Cover", "#9aa1a6")]
+    for n, (x, z) in enumerate(governor_studs(), 1):
+        at = bd.Plane((x, 0, z), x_dir=(1, 0, 0), z_dir=(0, 1, 0))
+        for what, shape, color in (
+            ("31C-17_Stud", H.cyl(STUD_D, GOV_Y - STUD_SET, STUD_LENGTH), H.STUD_STEEL),
+            ("STD-35_Washer", H.ring_solid(14.3, STUD_D + 0.4, 1.6, seat), H.CAD_STEEL),
+            ("STD-475_Lock_Washer", bd.Pos(0, 0, seat + 1.6) * H.toothed_washer(13.5, STUD_D + 0.4, 1.0), H.CAD_STEEL),
+            ("STD-1410_Nut", H.hex_solid(12.7, seat + 2.6, 6.75) - H.cyl(STUD_D, seat, 20.0), H.CAD_STEEL),
+        ):
+            parts.append(styled(at * H.one_solid(shape), f"{what}_Governor_{n}", color))
+    return parts
+
+
+# --- the flat side pads, the ridge --------------------------------------------------------------------------------
+
+def side_pad_holes() -> list[tuple[float, float]]:
+    x, z, dx, dz = SIDE_PAD_HOLES
+    return [(x + a * dx / 2, z + b * dz / 2) for a in (1, -1) for b in (1, -1)]
+
+
+def _side_pad(side: int) -> bd.Solid:
+    (x0, x1), (z0, z1) = SIDE_PAD_X, SIDE_PAD_Z
+    return _prism([(x0, z0, 6.0), (x1, z0, 6.0), (x1, z1, 6.0), (x0, z1, 6.0)], side * 50.0, side * SIDE_PAD_Y[side])
+
+
+def _side_pad_cuts(side: int) -> list[bd.Solid]:
+    face = SIDE_PAD_Y[side]
+    return [_drill_y(x, z, side * (face - SIDE_PAD_HOLE_DEPTH), side * (face + 5.0), SIDE_PAD_HOLE_D) for x, z in side_pad_holes()]
+
+
+def _ridge(side: int) -> bd.Solid:
+    (x, z), _ = NOSE_BOLT_XZS
+    return C.fuse_all([_prism(RIDGE, 0.0, side * RIDGE_T), _drill_y(x, z, 0.0, side * BOLT_SEAT_Y, 17.0)])
+
+
+def _ridge_cuts(side: int) -> list[bd.Solid]:
+    """Both bolts' holes, and a flat seat for the lower one, which stands below the ridge against the case's wall."""
+    x, z = NOSE_BOLT_XZS[1]
+    return [_drill_y(a, b, -side * 1.0, side * (BOLT_SEAT_Y + 1.0), 6.6) for a, b in NOSE_BOLT_XZS] + [
+        _drill_y(x, z, side * BOLT_SEAT_Y, side * 70.0, 21.0)]
+
+
+# --- oil filler and dipstick --------------------------------------------------------------------------------------
+
+def _filler_boss(x: float) -> bd.Solid:
+    """One smooth cone rising out of the case's shoulder to a level, threaded opening."""
+    low = bd.Plane((x, FILLER_Y - 20.0, 84.0)) * bd.Circle(37.0)
+    high = bd.Plane((x, FILLER_Y, FILLER_TOP_Z)) * bd.Circle(25.0)
+    return bd.Solid.make_loft([low.wire(), high.wire()])
+
+
+def _filler_cuts(x: float) -> list[bd.Solid]:
+    """The threaded bore, and a passage from its floor into the crank bay behind the bearing wall."""
+    return [C.cyl_along((x, FILLER_Y, 100.0), (x, FILLER_Y, FILLER_TOP_Z + 10.0), FILLER_BORE),
+            C.cyl_along((x, FILLER_Y, 106.0), (x - 34.0, 52.0, 58.0), 26.0)]
+
+
+def dipstick_plane(x: float) -> bd.Plane:
+    """The pad's face: +Z out along the tube, +X forward."""
+    a = math.radians(DIP_ANGLE)
+    return bd.Plane((x, -DIP_Y, DIP_Z), x_dir=(1, 0, 0), z_dir=(0, -math.cos(a), math.sin(a)))
+
+
+def dipstick_studs() -> list[tuple[float, float]]:
+    return [(DIP_STUD_R * math.cos(math.radians(a)), DIP_STUD_R * math.sin(math.radians(a))) for a in (0, 120, 240)]
+
+
+def _dipstick_block(x: float, z0: float, z1: float, reach: float) -> bd.Solid:
+    """A block on the pad's rounded triangle, from z0 to z1 out of its face. `reach` is the triangle's size over the studs'."""
+    corners = bd.Wire.make_polygon([(reach * u, reach * v, z0) for u, v in dipstick_studs()], close=True)
+    return dipstick_plane(x) * bd.Solid.extrude(bd.Face(corners.fillet_2d(12.0, corners.vertices())), (0, 0, z1 - z0))
+
+
+def _dipstick_pad(x: float, sump_z: float) -> bd.Solid:
+    below = _box((x - 100, x + 100), (-300, 0), (sump_z + 7.0, sump_z - 60.0))
+    return _dipstick_block(x, -26.0, 0.0, 1.72).cut(below)
+
+
+def _dipstick_cuts(x: float) -> list[bd.Solid]:
+    """The tube's bore, the stud holes, and room over the pad where the rear flange stands beside it."""
+    at = dipstick_plane(x)
+    return [at * H.cyl(DIP_BORE, -60.0, 65.0), _dipstick_block(x, 0.0, 30.0, 1.85)] + [
+        at * bd.Pos(u, v, 0) * H.cyl(DIP_STUD_D, -11.0, 16.0) for u, v in dipstick_studs()]
+
+
+def _without_oil_boss(half: bd.Solid, nose: bd.Solid) -> bd.Solid:
+    """Take off the governor oil boss the four-cylinder engines have on the right of the nose, back to the nose's own skin.
+
+    A six has none there (photograph 18). Its place and axis are the case builder's own.
+    """
+    a = math.radians(28.0)
+    foot, out = bd.Vector(-78.0, -48.0, 16.0), bd.Vector(0.0, -math.cos(a), math.sin(a))
+    boss = C.cyl_along(foot + out * 25.0, foot + out * 90.0, 36.0).cut(nose)
+    bore = C.cyl_along(foot - out * 12.0, foot + out * 90.0, 14.0).intersect(nose)
+    pieces = lambda shape: shape.solids() if shape else []
+    return half.cut(*pieces(boss)).fuse(*pieces(bore))
+
+
+# --- the case half ------------------------------------------------------------------------------------------------
+
+def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
+    """Add the six's own pads and openings to one case half.
+
+    Do this before anything else is machined: the ridge joins the front bolt's boss, which the case builder leaves
+    standing free ahead of the four-cylinder outline, to the half.
+    """
+    datums = v.interfaces
+    if side > 0:
+        body, filler = half, datums.CYLINDERS[4].x - FILLER_BEHIND_CYL
+        add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler)]
+        cuts = _governor_cuts() + _filler_cuts(filler)
+    else:
+        body = _without_oil_boss(half, crankcase._build_main_barrel_and_nose(v, side))
+        dip = datums.CYLINDERS[5].x - DIP_BEHIND_CYL
+        add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
+        cuts = _dipstick_cuts(dip)
+    for piece in add:
+        body = single_solid(body.fuse(piece), "case half with the six's pads")
+    return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

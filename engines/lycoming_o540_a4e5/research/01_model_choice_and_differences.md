@@ -29,7 +29,7 @@ It is **kind C**: the same family with other proportions, here another number of
 | Tappets | Roller, `LRT23381` | The catalogue lists nothing else |
 | Magnetos | Two alike, impulse: Slick 6351 | PC-515-A4E5 Fig. 21. The installation manual says S6LN-21 instead (open point 5) |
 | Carburetor | MA-4-5, setting 10-4404-1 (`61C26134`) | Fig. 19. The A4M has the same type with other settings |
-| Propeller governor pad | Fitted, with its cover `72378` | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
+| Propeller governor pad | Fitted, with its cover `72378`. Built: [dossier 03](03_case_pads_and_openings.md) | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
 | Exhaust | Left out | The manual's drawings show one, but it is not in the engine catalogue |
 
 ## Sources
@@ -140,7 +140,7 @@ The shared housing gasket means the rear joint has the same outline.
 | Governor drive | None | `LW-10442`, `LW-10541`, `LW-14021`, cover `72378` | New | Fig. 2 |
 | Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor on its rear, bosses for two mounts | Fig. 14; side and front views |
 | Accessory housing | `21A21533-05` | `21C21539-02` | Same outline, other gear bosses | Fig. 15 |
-| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | New arrangement | 60297-43 printed pp. 1 and 16 |
+| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | Brackets and case pads done ([dossier 02](02_engine_mount_brackets.md)); the sump's pads come with the sump | 60297-43 printed pp. 1, 4, 15 and 16 |
 | Dipstick | Rear | On the case's side, `LW-18482` | New | Fig. 13 |
 | Oil drain, cylinder 2 | `68759` or `68761` | `71737` | Routed round the front | Fig. 11 |
 | Magneto drives | Gear on the magneto | Gears `LW-19096`, `LW-19100` in ball bearings, rubber cushions, adapters `LW-12707` | New | Fig. 21 |
@@ -154,7 +154,7 @@ The shared housing gasket means the rear joint has the same outline.
 3. **Gear teeth, partly.** Not published for `13S19647`, `71668` or the camshaft gear. On an IO-540 the upper row of a crankshaft idler has **36** (33 in sight, room for 3 behind its hub). A loose gear sold as an IO-540-C4B5 camshaft gear has **34**, but nothing confirms which gear it is. The idler's lower row and the crankshaft gear are too hidden to count. The camshaft at half speed and the magnetos at 1.5 to 1 must both come out before any count is used.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
-6. **Mount positions.** Type 1 at 31° is documented; do not carry over the four-cylinder 30°. Where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views. **They are not the four-cylinder ears** (owner's note, 26 December 2026, on photograph 04). The upper pair are separate castings, each a round eye with a large open bore on a flat foot, standing out from the case and held by two bolts at the foot. So the six needs its own bracket part and a flat bolting pad on the case. `families/lycoming_parallel_valve/mount_flange.py`, whose ears are the corners of the rear flange, must not be reused for it. The test six still has that flange at its rear. Photographs 05 (the face, square on) and 06 (installed on a mount ring) are the ones to draw it from.
+6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. Still open: the sump's two pads, and the distance from the last cylinder to the case's rear face, which is about 98 to 101 mm here and 86.8 mm on our fours.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
 
