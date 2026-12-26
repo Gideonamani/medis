@@ -670,8 +670,8 @@
       "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Fuel-injected Lycoming IO-320-B1A engine configured with the Piper PA-30 9525 accessory suite: RSA-5AD1 fuel servo, flow divider, stainless injector lines, dual magnetos, propeller governor, and crankcase reference finish.",
-      "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Lossless meshopt pack (26.1 MB raw -> 5.77 MB gzip transfer) preserving all 239 individual part nodes.",
-      "disclaimer": "Packaging and visual study under engineering review. Operating, exploded, and reassembly clips are not yet baked for this configuration; starter envelope remains provisional.",
+      "engineeringScope": "Lycoming PC-303, 60297-31, 60294-7-13, research dossiers 01–23. Includes operating-cycle, exploded and reassembly animations.",
+      "disclaimer": "Under review. The Electro MZ-6222 starter is drawn from photographs, and its spacing from the ring gear is not confirmed. Not for airworthiness or maintenance certification.",
       "thumbnail": "./thumbnails/lycoming-io320-b1a-0b3d125.png",
       "thumbnailAsset": {
         "file": "lycoming-io320-b1a-0b3d125.png",
@@ -798,8 +798,8 @@
       "lastUpdated": "2026-12-26",
       "featured": false,
       "summary": "Study how the left Lycoming IO-320-B1A engine, ducting, mounts and accessories fit inside the Piper PA-30 Twin Comanche nacelle.",
-      "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Lossless meshopt pack (28.2 MB raw -> 6.25 MB gzip transfer).",
-      "disclaimer": "Experimental study model. Cowl, firewall, ducts, and Type 2 (18 deg) dynafocal mount supports remain in active redesign under issues #9 and #10; illustrative geometry only.",
+      "engineeringScope": "Piper PA-30 Service & Parts publications, dossier 13, and PA-30 nacelle studies. Includes operating-cycle, exploded and reassembly animations.",
+      "disclaimer": "Experimental study model. The cowl, firewall, ducts and Type 2 (18 deg) dynafocal mount are reconstructed; the known differences from the Piper parts catalogue are listed in issue #323. Illustrative geometry only; not for airworthiness or maintenance certification.",
       "thumbnail": "./thumbnails/pa30-io320-b1a-left-0b3d125.png",
       "thumbnailAsset": {
         "file": "pa30-io320-b1a-left-0b3d125.png",
@@ -810,8 +810,8 @@
       "sourcePath": "powerplants/pa30_30_1231_left_lycoming_io320_b1a/",
       "trackingIssues": [
         5,
-        9,
-        10
+        315,
+        323
       ],
       "productionTarget": "4212PistonEngine / pa30-io320-b1a-left",
       "asset": {
@@ -2315,7 +2315,7 @@
       "featured": false,
       "summary": "The O-320-D2J's 160 hp sister with an engine-driven fuel pump: the same 8.50:1 pistons, sump and intake, an LW-15472 pump driven from the left idler gear, and an impulse-coupled left magneto beside a plain right one.",
       "engineeringScope": "Lycoming PC-203-9 (O-320-B and -D parts catalogue, Rev. A, Jan 2012) for what differs from the D2J, PC-O-320-D2J for the shared parts, 60297-30. Built from the family template with no engine code of its own.",
-      "disclaimer": "Under review. The Slick 4251 and 4250 are drawn as 4371 and 4370 exteriors, and the LW-17064 crankshaft and LW-18372 case as the family's. The fuel pump's shape is illustrative. Not for airworthiness or maintenance certification.",
+      "disclaimer": "Under review. The Slick 4251 and 4250 keep the 4300-series outside dimensions, and the LW-17064 crankshaft and LW-18372 case are drawn as the family's. The fuel pump's shape is illustrative. Not for airworthiness or maintenance certification.",
       "sourcePath": "engines/lycoming_o320_d2g/",
       "trackingIssues": [
         330
