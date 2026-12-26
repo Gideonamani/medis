@@ -1,4 +1,4 @@
-"""The crank and cam follow the engine's cylinders and firing order: the four-cylinder engines' own, and a flat six."""
+"""The crank, cam and case follow the engine's cylinders and firing order: the four-cylinder engines' own, and a flat six."""
 
 import importlib.util
 import math
@@ -10,6 +10,7 @@ from families.lycoming_parallel_valve.valvetrain.cam_layout import cam_journals,
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None
 O540_ORDER = (1, 4, 5, 2, 3, 6)  # documented: Lycoming 60297-43
+SUMP_FRONT = -310.0  # the wide-deck sump's front edge; a six's starts behind its front pair too (photographs)
 
 
 def flat_six(radius: float = 49.2125):
@@ -79,6 +80,43 @@ class SixThrowCrank(unittest.TestCase):
     def test_the_wrong_number_of_mains_is_refused(self) -> None:
         with self.assertRaisesRegex(ValueError, "main journals"):
             self.body(self.mains[:1])
+
+
+@unittest.skipUnless(HAS_CAD, "needs CAD")
+class Case(unittest.TestCase):
+    def setUp(self) -> None:
+        from families.lycoming_parallel_valve import crankcase
+
+        self.C = crankcase
+
+    def six(self):
+        from types import SimpleNamespace
+
+        pitch, cylinders = flat_six()
+        mains = tuple((I.X_CENTER_MAIN_START - k * pitch, I.X_CENTER_MAIN_END - k * pitch) for k in (0, 1))
+        return pitch, SimpleNamespace(CYLINDERS=cylinders, CENTER_MAINS=mains, X_FRONT_MAIN_END=I.X_FRONT_MAIN_END,
+                                      X_REAR_MAIN_START=I.X_REAR_MAIN_START - pitch, SUMP_FLANGE_X_MAX=SUMP_FRONT)
+
+    def test_a_four_has_one_bay_over_the_belly_and_one_over_the_sump(self) -> None:
+        from types import SimpleNamespace
+
+        names = ("CYLINDERS", "X_CENTER_MAIN_START", "X_CENTER_MAIN_END", "X_FRONT_MAIN_END", "X_REAR_MAIN_START")
+        four = SimpleNamespace(**{n: getattr(I, n) for n in names}, SUMP_FLANGE_X_MAX=SUMP_FRONT)
+        self.assertEqual([over_sump for _, _, over_sump in self.C.crank_bays(four)], [False, True])
+        self.assertEqual({c.number for c in self.C._over_belly(four)}, {1, 2})
+
+    def test_a_six_has_three_bays_and_a_longer_sump(self) -> None:
+        pitch, six = self.six()
+        bays = self.C.crank_bays(six)
+        self.assertEqual([over_sump for _, _, over_sump in bays], [False, True, True])
+        self.assertEqual({c.number for c in self.C._over_belly(six)}, {1, 2})
+        self.assertEqual([c.number for c in self.C._side_cylinders(six, -1)], [1, 3, 5])
+        for k, (rear, front, _) in enumerate(bays):  # both cylinders of a pair stand in their own bay
+            for number in (2 * k + 1, 2 * k + 2):
+                self.assertTrue(rear < six.CYLINDERS[number].x < front)
+
+    def test_a_shared_half_is_told_apart_by_its_mains(self) -> None:
+        self.assertIn("CENTER_MAINS", self.C.HALF_DATUMS)
 
 
 if __name__ == "__main__":
