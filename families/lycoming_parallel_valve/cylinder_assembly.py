@@ -149,10 +149,14 @@ def cover_screw_seat(index):
 
 @memo
 def _barrel(head_lift=0.0):
-    """The barrel up to a head `head_lift` further out: longer, with the same fins spread over the extra length."""
+    """The barrel up to a head `head_lift` further out. The taller barrel is another drawing, with more fins."""
     top = CHAMBER_START + head_lift
-    fins = int(S.barrel_fin_count)
-    pitch = S.barrel_fin_pitch + head_lift / fins
+    if head_lift:
+        lowest = S.tall_barrel_lowest_fin - S.barrel_fin_thickness / 2
+        fins = [lowest + S.tall_barrel_fin_pitch * n for n in range(int(S.tall_barrel_fin_count))]
+    else:  # stacked under the head
+        count = int(S.barrel_fin_count)
+        fins = [S.head_joint_station - S.barrel_fin_pitch * (count - n) for n in range(count)]
     flange_end = S.cylinder_flange_thickness
     w, h = S.cylinder_flange_half_width, S.cylinder_flange_half_height
     corner_x, corner_y = S.cylinder_flange_corner_x, S.cylinder_flange_corner_y
@@ -163,8 +167,7 @@ def _barrel(head_lift=0.0):
     )
     flange = bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=flange_end)
     barrel = flange.fuse(_cylinder(PILOT_RADIUS, -S.cylinder_pilot_length, top))
-    for index in range(fins):
-        z = S.head_joint_station + head_lift - pitch * (fins - index)  # stacked under the head
+    for index, z in enumerate(fins):
         radius = S.barrel_fin_radius - (1 if index == 0 else 0)
         barrel = barrel.fuse(_cylinder(radius, z, z + S.barrel_fin_thickness))
     barrel = barrel - _cylinder(BORE_RADIUS, -S.cylinder_pilot_length - 1, top + 1)

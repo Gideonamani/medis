@@ -261,7 +261,17 @@ The barrel was drawn with fins of 148 mm diameter, 3.6 mm apart. Photographs of 
 
 The port view alone does not fix the spacing; the rocker view does (4.3 mm alone, 4.4 with both). The scale of the last two rests on our pilot, which is itself measured from a photograph, but the pilot cannot be much smaller: a 130.2 mm bore has to fit inside it.
 
-The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`. On a taller cylinder the same fins are spread over the extra height. For the O-360-A4M that gives 5.3 mm. The three taller cylinders range from 4.6 to 5.3 mm, so this is at the wide end. The cylinder cut in half came from an O-360-A4M and has 17 or 18 fins, so two more at about 4.7 mm may be nearer; Lycoming's own `LW-12427` has not been seen.
+The shared barrel now has 16 fins of 161 mm, 4.4 mm apart, `reconstructed`.
+
+**The taller barrel has more fins, not wider gaps** (corrected 26 December 2026, [#548](https://github.com/Gideonamani/medis/issues/548)). It was first drawn with the same 16 fins spread 5.3 mm apart, at the wide end of these photographs. Two better sources came the same day:
+
+| Source | Fins | Spacing | Fin diameter |
+|---|---:|---:|---:|
+| Lycoming 60297-43 (June 2012), Fig. 1 on printed p. 15, scaled by the engine's 33.37 in width: the O-540-A4E5, with `LW-12427` itself | 18 on each side | 4.45 mm | 160 mm |
+| The same manual, Fig. 2 on printed p. 4, from above, nothing in the way | 18 on each of five cylinders | | |
+| NTSB report 24-089, a Superior `SL36006W-A1` cut in half | 18 on both cut faces | 4.3 to 4.4 mm | 158.5 mm |
+
+The taller barrel therefore has 18 fins, 4.45 mm apart, the lowest 47.6 mm from the flange seat. The wider spacings in the table above came from photographs scaled by our own pilot size, at an angle. An owner's reference guide quotes builders who counted 19 on a genuine 360; nothing we can see shows that. The O-320 barrel keeps 16 from its photographs. No drawing of it has been checked this way.
 
 The cut cylinder also checks sizes that were provisional. Measured from the base flange's seat, on both sides of both halves of one cylinder:
 
