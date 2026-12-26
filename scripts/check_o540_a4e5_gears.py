@@ -10,7 +10,7 @@
 - At rest, no part stands in another by more than `OVERLAP_MM3`.
 
 Measured on meshes 0.1 mm true to the solids. Not covered: the governor's
-gears (`check_o540_a4e5_front.py`), the harnesses and the magnetos' insides, which are not modelled.
+gears (`check_o540_a4e5_front.py`), the harnesses and the magnetos' insides (`check_slick_6351.py`).
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ COUNTS = {"13S19647": 1, "LW-18638": 1, "STD-2247": 1, "71668": 2, "67530": 2, "
           "STD-35": 3, "STD-1420": 3,
           "68H22624": 4, "LW-19096": 1, "LW-19100": 1, "67542": 2, "62224": 2, "LW-12707": 2, "LW-12681": 2, "66LC35SDNN": 2, "66M21195": 4,
           "STD-475": 4, "STD-1410": 4, "MS29245-44": 2}
-PIECES = {"67542": 3, "66LC35SDNN": 9}  # solids that make up one of a part
+PIECES = {"67542": 3, "66LC35SDNN": 32}  # solids that make up one of a part
 CRANK, LEFT, RIGHT, CAM = "13S19647_Crankshaft_Gear", "71668_Idler_Gear_Left", "71668_Idler_Gear_Right", "15N23374_Camshaft"
 DRIVING, DRIVEN = "LW-18109_Oil_Pump_Driving_Impeller", "LW-18110_Oil_Pump_Driven_Impeller"
 MAGNETOS = (("Left", LEFT, "LW-19096_Magneto_Gear_Left"), ("Right", RIGHT, "LW-19100_Magneto_Gear_Right"))

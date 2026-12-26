@@ -34,7 +34,7 @@ A 36-tooth row and a 12-tooth gear of 10 pitch run 60.96 mm apart (dossier 07). 
 | Gear teeth | 11.4 to 21.4 mm behind the wall, over the idler's rear row | `derived` |
 | Cushion cup | twice as high as wide, flat sides | shape from Fig. 21; 53 x 31 mm `reconstructed` |
 | Adapter | 22 mm thick, 3 mm either way | scaled from Fig. 21 by the gasket's hole |
-| Magneto's flange, 87 mm, and case | the four-lead Slick's case, six sockets | `reconstructed` |
+| Magneto's flange, 87 mm, and case | the 6351's own, scaled from the maker's exploded view (`accessories/slick_6300/research/01_slick_6351.md`) | `reconstructed` |
 
 How it drives: the magneto's coupling ends in a flat blade between two rubber cushions in the gear's cup, held by a nut and cotter pin (Lycoming 60294-7-13 paragraphs 4-25 and 4-28).
 
@@ -46,7 +46,7 @@ Pictures, in Drive: the drive laid out `1NU_c0Vue3CE04RcsrKtydppi4EwhppaK`, sha2
 
 ## Open
 
-- **The magneto.** No drawing of a 6351 with dimensions was found. Its inside is not modelled. The manual names S6LN-21 instead (dossier 01, point 5).
+- **The magneto.** No drawing of a 6351 with dimensions was found; it is now built inside and out from the maker's exploded view, good to about 3 mm (issue #605). The engine shows its outside. The manual names S6LN-21 instead (dossier 01, point 5).
 - **How each magneto is turned** about its axis: both are drawn with the tower outboard. Fig. 21 draws the two differently, and the timing that sets them is not modelled.
 - **Teeth.** Fig. 21 draws the gears with more teeth than 12. The 12 comes from the printed 1.5 to 1 and the 36 counted on a photograph; the figure looks like a stock drawing.
 - **Why two gear numbers.** What differs between `LW-19096` and `LW-19100` is not published; they are drawn alike.
