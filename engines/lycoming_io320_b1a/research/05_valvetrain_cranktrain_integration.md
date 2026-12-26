@@ -63,7 +63,8 @@ The stack is: thin nut and washer inside the forward counterbore → front isola
 
 ## 5. Open items
 
-- The rod-sweep trough and blister are a modelling inference: the closed forward belly has to clear the rods. A photo of the inside of the forward bay of a real 72082/72081 case would confirm its shape.
+- **The trough became a round relief** (26 December 2026). Its square corner cut into the rod nuts of cylinders 1 and 2 at 110° to 130° of crank (up to 216 mm³ of overlap at 120°), which checks at the four quarter turns could not see. The relief now follows the arc the bolt ends sweep, 100.9 mm from the crank axis on this engine, 1.1 mm outside them, with 4.1 mm of blister under it. `scripts/test_o360_a4m.py` turns the rod through every angle for the IO-320, O-320 and O-360.
+- The relief and blister are a modelling inference: the closed forward belly has to clear the rods. A photo of the inside of the forward bay of a real 72082/72081 case would confirm its shape.
 - The isolator and airframe-pad proportions are illustrative (Lord J-9613-19 internals are unpublished); the frame is not any specific aircraft's.
 - Lobe timing angles are carried over from the previous model (firing order 1-3-2-4, crank 0° = #1 TDC firing). They are not checked against a Lycoming cam timing chart.
 

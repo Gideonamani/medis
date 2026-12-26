@@ -126,7 +126,7 @@ def classify_part(part: dict, model: str) -> dict:
         return result(primary, note="Closes an unused accessory mounting interface.",
                       variant="Blanking cover; the corresponding accessory is not fitted at this pad.",
                       role_override="blanking_cover")
-    if has("211cc", "vacuum_pump", "vacuum-pump"):
+    if has("211cc", "vacuum_pump", "vacuum-pump", "61183_"):
         return result("environmental_pneumatic")
     if has("governor"):
         return result("propeller")

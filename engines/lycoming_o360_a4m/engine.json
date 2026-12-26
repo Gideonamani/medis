@@ -52,7 +52,7 @@
     "status": "Under Review",
     "evidenceTier": "reconstructed",
     "featured": false,
-    "summary": "The 180 hp engine of the Piper Archer: the O-320's case and pistons with a longer stroke, longer rods and taller cylinders, an MA-4-5 carburetor and an engine-driven fuel pump.",
+    "summary": "The 180 hp engine of the Piper Archer: the O-320's case and pistons with a longer stroke, longer rods and taller cylinders, an MA-4-5 carburetor, an engine-driven fuel pump and a vacuum pump.",
     "engineeringScope": "Lycoming PC-306-A4M (parts catalogue, Nov 2012) for what differs from the O-320-D2J, PC-O-320-D2J for the shared parts, SSP-1776-5 limits chart S, SI-1098Q and 60297-12. Built from the family template with no engine code of its own.",
     "disclaimer": "Under review. The crankpin size is reconstructed, the extra cylinder height is put in the barrel, and the reliefs inside the case, the MA-4-5 carburetor's depth and the starter ring support are not from drawings of those parts. Not for airworthiness or maintenance certification.",
     "sourcePath": "engines/lycoming_o360_a4m/",
