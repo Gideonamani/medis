@@ -45,6 +45,9 @@ It is **kind C**: the same family with other proportions, here another number of
 | Lycoming SSP-110-3 | Model differences | O-540 table | `lyc-ssp-110-3` |
 | Lycoming SI 1060U, SI 1098Q | Pushrods; propeller flange bushings | Tables | `lyc-si-1060u`, `lyc-si-1098q` |
 | MA-4-5 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Flange pattern, bowl, inner parts and motions of the carburetor. A guide to primary sources, not one itself | Sections 1, 4 and 5 | `medis-ma-4-5-dossier` |
+| Slick 6351 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Parts list, inner parts, limits and motions of both magnetos. Outside sizes and tooth counts are open. A guide, not a primary source | Sections 1 to 6 | `medis-slick-6351-dossier` |
+| ERB-8011 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Identity, pinion and inner parts of the starter `31B26040`. It calls the 12 V ERZ-8011, which `accessories/kelly_erz_8011` draws, the same outside. Outside sizes and mounting pattern are open. A guide, not a primary source | Sections 1 to 5 | `medis-erb-8011-dossier` |
+| B-4-2 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | A propeller governor for the pad. It is listed for the PA-24-250's O-540-A1A, driven at 0.895 to 1. This engine drives its governor at 0.947 to 1, so whether a B-4-2 is approved on it is open. A guide, not a primary source | Sections 1 to 5 | `medis-b-4-2-dossier` |
 | Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
 | Nineteen photographs of 540 parts, supplied by the owner | Crankshaft, sump, case, gears, mounts | See below | `lyc-540-photos-2026-12-26` |
 | NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
