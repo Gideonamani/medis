@@ -5,6 +5,7 @@
 - The nose ridge that carries the front clamp bolt, and the second bolt below it.
 - The oil filler's threaded opening, on top of the left half between cylinders 4 and 6.
 - The dipstick's three-stud pad on the lower right, ahead of the rear face.
+- A blister on each side of the gear chamber, round the magneto's gear, and in it a boss for that gear's front bearing.
 
 `dress` adds them to a finished half. It is meant for the `machine` step of the case builder's `RearMountGeometry`, so
 the four-cylinder engines do not change.
@@ -27,6 +28,7 @@ from core import castings as C
 from core.shape_ops import single_solid, styled
 from families.lycoming_parallel_valve import crankcase
 from families.lycoming_parallel_valve import hardware as H
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ
 
 # --- governor pad: left side of the nose ---
 GOV_X, GOV_Z, GOV_Y = -65.5, 69.0, 111.0      # the drive's axis, and the pad's face
@@ -57,6 +59,18 @@ BOLT_SEAT_Y = 15.0
 FILLER_BEHIND_CYL, FILLER_Y, FILLER_TOP_Z = 74.8, 84.0, 128.0
 FILLER_BORE = 36.0
 SUMP_RIM_T, NUT_POCKET_D, NUT_ROOM = 10.5, 14.5, 16.0   # the case's sump rim, and the room for a 1/4 in nut and washer above it
+
+# --- magneto bearing bosses, behind the rear wall (`X_REAR_WALL`); see dossier 09. Measured on photograph 01: they end 8 mm in
+# front of the joint and are 35 to 39 mm across, round a hole that a 1/2 x 1-1/8 x 5/16 in bearing fits. ---
+BEARING_OD, BEARING_BORE, BEARING_T = 1.125 * 25.4, 0.5 * 25.4, 0.3125 * 25.4
+BOSS_END, BOSS_D, BOSS_ROOT_D = -4.6, 38.0, 44.0
+SEAT_X = BOSS_END + BEARING_T   # the bearing's front face; its back is flush with the boss
+IDLER_ROOM_D = 91.2             # the idler's front row turns past the boss, close enough to need a hollow in its side
+# The gear chamber swells out to the joint round each magneto gear. Its mouth (Y, Z) is the inside edge of the joint on
+# photograph 01, good to 3 mm; from there it narrows forward. How far forward, and its wall, are `illustrative`.
+BLISTER_MOUTH = ((98.0, 60.0), (113.0, 48.0), (126.0, 35.0), (133.0, 16.0), (133.0, -7.0), (125.0, -24.0), (112.0, -34.0), (98.0, -46.0))
+BLISTER_X, BLISTER_WALL = (-13.7, 8.0), 6.0
+
 WEB_PAST_PIN = 35.9  # how far a crankshaft web reaches past its crankpin's centre
 
 # --- dipstick pad: right half, behind cylinder 5 ---
@@ -243,6 +257,34 @@ def _sump_nuts(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
     return metal, pockets
 
 
+def _blister(datums, side: int) -> tuple[bd.Solid, bd.Solid]:
+    """The swelling of the gear chamber round this side's magneto gear, from outside, and the room in it."""
+    y0, z0 = BLISTER_MOUTH[0][0], 7.0
+
+    def section(x: float, narrow: float, grow: float) -> bd.Wire:
+        """The mouth drawn in to `narrow` of its reach and grown by `grow`: one smooth curve and the chord that closes it."""
+        at = [bd.Vector(datums.X_REAR_WALL + x, side * (y0 + (y - y0) * narrow + grow * (y > y0)), z0 + (z - z0) * (0.6 + 0.4 * narrow) + math.copysign(grow, z - z0))
+              for y, z in BLISTER_MOUTH]
+        return bd.Wire([bd.Edge.make_spline(at), bd.Edge.make_line(at[-1], at[0])])
+
+    mouth, floor = BLISTER_X
+    room = bd.Solid.make_loft([section(mouth, 1.0, 0.0), section(floor, 0.5, 0.0)], ruled=True)
+    skin = bd.Solid.make_loft([section(mouth + 8.0, 1.0, 0.0), section(floor + BLISTER_WALL, 0.5, BLISTER_WALL)], ruled=True)
+    return skin, room
+
+
+def _magneto_bosses(datums, side: int) -> tuple[list[bd.Solid], list[bd.Solid]]:
+    """The boss that holds the front bearing of this side's magneto gear, and its bore."""
+    wall, yz = datums.X_REAR_WALL, (side * MAGNETO_YZ[0], MAGNETO_YZ[1])
+    disc = lambda x0, x1, d, at=yz: C.cyl_x(wall + x0, wall + x1, d, y=at[0], z=at[1])
+    cone = bd.Solid.make_cone(BOSS_ROOT_D / 2, BOSS_D / 2, 9.0, bd.Plane((wall + 12.0, *yz), z_dir=(-1, 0, 0)))
+    rim = disc(BOSS_END, 5.0, BOSS_D)
+    rim = rim.chamfer(1.2, None, [e for e in rim.edges() if abs(e.center().X - wall - BOSS_END) < 0.01])
+    return [cone.fuse(rim).solid()], [
+        disc(BOSS_END - 1.0, SEAT_X, BEARING_OD), disc(SEAT_X - 1.0, SEAT_X + 3.0, BEARING_OD - 7.0),
+        disc(-12.0, 2.4, IDLER_ROOM_D, IDLER_LEFT_YZ if side > 0 else IDLER_RIGHT_YZ)]
+
+
 def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     """Add the six's own pads and openings to one case half.
 
@@ -260,8 +302,10 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
         add = [_ridge(side), _side_pad(side), _dipstick_pad(dip, datums.SUMP_FLANGE_Z)]
         cuts = _dipstick_cuts(dip)
     metal, pockets = _sump_nuts(datums, side)
-    add += metal
-    cuts += pockets
-    for piece in add:
+    skin, room = _blister(datums, side)
+    bosses, bores = _magneto_bosses(datums, side)
+    for piece in [*add, *metal, skin]:
         body = single_solid(body.fuse(piece), "case half with the six's pads")
+    body = single_solid(body.cut(room).fuse(*bosses), "case half with its magneto bosses")
+    cuts += pockets + bores
     return single_solid(body.cut(*cuts, *_side_pad_cuts(side), *_ridge_cuts(side)), "case half with the six's openings")

@@ -15,7 +15,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_h2ad` | 7 | 1 | 8 | 7 | 0 |
 | `lycoming_o360_a4m` | 0 | 0 | 0 | 1 | 1 |
-| `lycoming_o540_a4e5` | 5 | 0 | 5 | 8 | 0 |
+| `lycoming_o540_a4e5` | 6 | 0 | 6 | 9 | 0 |
 
 ## Parts-list hardware
 
@@ -149,6 +149,7 @@ Unresolved: `tappet_guide_elevation`
 | `champion:4370` | magnetos | catalog_only | none | 0 |
 | `champion:4371` | magnetos | catalog_only | none | 0 |
 | `champion:4373` | magnetos | modeled | 0.1.0 | 3 |
+| `champion:6351` | magnetos | catalog_only | none | 0 |
 | `champion:CH48110-1` | oil_filters | catalog_only | none | 0 |
 | `champion:CH48111-1` | oil_filters | catalog_only | none | 0 |
 | `electro:MZ-6222` | starters | catalog_only | none | 0 |
@@ -231,5 +232,5 @@ Sizes are as exported, before any web optimization. Binaries live in Drive, neve
 ## Gaps this page can see
 
 - 7 model(s) are not complete (no operating, exploded and reassembly clips baked in and measured): `bendix_s20_cutaway` (io320-web-0.1.0), `lycoming-io320-b1a` (plan io320-engines-web-0.1.0, not built), `lycoming-o320-d2j` (plan io320-engines-web-0.1.0, not built), `pa30-io320-b1a-left` (plan io320-engines-web-0.1.0, not built), `c172p-o320-d2j` (plan io320-engines-web-0.1.0, not built), `bendix:10-51360-37` (component variant: no complete web release), `champion:4373` (component variant: no complete web release)
-- Catalog-only variants (an identity record, no model): `bendix:10-51360-29`, `champion:4250`, `champion:4251`, `champion:4370`, `champion:4371`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`, `plane_power:10-1051`
+- Catalog-only variants (an identity record, no model): `bendix:10-51360-29`, `champion:4250`, `champion:4251`, `champion:4370`, `champion:4371`, `champion:6351`, `champion:CH48110-1`, `champion:CH48111-1`, `electro:MZ-6222`, `plane_power:10-1051`
 - Configuration stations with no release pinned: `piper-pa30-9525` / starter, `factory-build` / magneto_left, `factory-build` / magneto_right, `cessna-172p-17274010` / magneto_left, `cessna-172p-17274010` / magneto_right, `cessna-172p-17274010` / oil_filter, `cessna-172-i-m` / magneto_left, `cessna-172-i-m` / magneto_right, `factory-build` / magneto_right, `factory-build` / magneto_left, `factory-build` / magneto_right
