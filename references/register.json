@@ -580,7 +580,8 @@
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -633,7 +634,9 @@
         "families/lycoming_parallel_valve/wide_deck/spec.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -811,7 +814,8 @@
         "studies/engine-mounts/research/02_case_mount_features.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2062,7 +2066,8 @@
         "engines/lycoming_o320_h2ad/spec.py",
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2162,7 +2167,9 @@
       "integrity_check": "2026-12-25: hash, bytes and pages computed from the Drive copy.",
       "cited_by": [
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2175,7 +2182,8 @@
       "applicability": "exact-family (O-360-A series; check the dash-number tables)",
       "purpose": "Bore, stroke, compression ratio, firing order, envelope, weight, magnetos and carburetor of the O-360-A4M, and the rear installation outline of the O-360-A series in Figure 7-4.",
       "supports": [
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2195,7 +2203,8 @@
       },
       "integrity_check": "2026-12-25: hash computed from the publisher's download; Drive reports the same byte count. The Drive copy is too large for the connector to download and was not hashed.",
       "cited_by": [
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2297,7 +2306,10 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2332,7 +2344,10 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2595,7 +2610,44 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+      ]
+    },
+    {
+      "id": "lyc-sb-475c",
+      "doc_no": "SB-475C",
+      "title": "Service Bulletin No. 475C, Crankshaft Gear Modification and Assembly Procedures",
+      "publisher": "Lycoming",
+      "kind": "service-bulletin",
+      "edition": "revision C, 30 January 2003",
+      "applicability": "exact-family (crankshaft gears 13S19646 and 13S19647, and the crankshaft lengths by number of cylinders)",
+      "purpose": "Least crankshaft length from thrust face to rear pilot for four, six and eight cylinders, and both crankshaft gears in section with their bolt, lockplate and dowel.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/node/126575",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/Crankshaft%2520Gear%2520Modification%2520and%2520Assembly%2520Procedures.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Publisher's website"
+      },
+      "file": {
+        "name": "SB-475C_Crankshaft_Gear_Modification.pdf",
+        "bytes": 704237,
+        "pages": 7,
+        "sha256": "ac1a3ac3eea16a075ffab30fa0ca541f4b2adcb0a5a2114761a2439c5ca31a7a"
+      },
+      "drive": {
+        "id": "1Tbd6iwjid3-D4dQgZsfrdwguo0UB3sBM",
+        "path": "MEDIS/Reference/Lycoming/SB-475C_Crankshaft_Gear_Modification.pdf"
+      },
+      "integrity_check": "2026-12-26: hash, bytes and pages computed from the publisher's download; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     }
   ]

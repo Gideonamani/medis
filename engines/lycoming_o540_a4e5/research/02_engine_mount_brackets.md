@@ -47,7 +47,7 @@ Checked on a test six (the O-320-D2J's case one pair of cylinders longer, with t
 
 ## Findings for the rest of the engine
 
-1. **The rear face stands further back than on a four.** From the last cylinder to the case's rear face is about 98 mm in the top view and 101 mm in the side view. Our four-cylinder case has 86.8 mm. The test above uses 98.3 mm. With the four's distance the foot would run into the pushrod tube. Settle this with the case's stations before the interfaces are written.
+1. **The rear face stands further back than on a four.** From the last cylinder to the case's rear face is about 98 mm in the top view and 101 mm in the side view. Our four-cylinder case has 86.8 mm. The test above uses 98.3 mm. With the four's distance the foot would run into the pushrod tube. **Settled at 99.5 mm** in [dossier 04](04_sizes_and_stations.md).
 2. **The manual's side view shows another bracket.** Its eye leans about 20° or a little more and its bore measures 57 mm, against 31° and 38.5 mm in the top view. It was not used for the bracket.
 3. **These views are not purely an O-540-A4E5.** Front, side and top views all show a fuel flow divider with a line to each cylinder, which a carburetted engine does not have. Use them for the shared castings, not for its fuel system.
 4. **The manual contradicts itself.** Printed p. 16 first says four brackets, two on the case and two on the sump, then "four mounting bosses integral to the crankcase". The drawings and both catalogues support the brackets.
@@ -55,7 +55,7 @@ Checked on a test six (the O-320-D2J's case one pair of cylinders longer, with t
 ## Open
 
 - Lycoming's installation drawing would settle the eye's place and the stud pattern. It is not held.
-- The sump's two pads come with the sump casting. The bracket needs no change for them.
+- The sump's two pads are on the sump casting ([dossier 05](05_oil_sump.md)). The bracket needed no change for them.
 - System and teardown entries for these parts come with the A4E5's assembly.
 
 Takeaway: a tilted circle in a line drawing measures its own angle. Fit it in every view, and compare them, before trusting any one view.

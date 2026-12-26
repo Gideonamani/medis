@@ -28,6 +28,7 @@ from dataclasses import dataclass
 import build123d as bd
 from cad import model
 from cad.build123d import memo
+from shapely.geometry import Polygon, box
 
 from core import castings as C
 from core.materials import paint_faces, style
@@ -74,6 +75,17 @@ def center_mains(I) -> tuple[tuple[float, float], ...]:
     """The front and rear end of every main bearing between two bays, front to rear. A four has one; an engine with more
     states them all in `CENTER_MAINS`."""
     return getattr(I, "CENTER_MAINS", None) or ((I.X_CENTER_MAIN_START, I.X_CENTER_MAIN_END),)
+
+
+# The inside of the gear chamber behind the rear bearing, on one half: (distance from the split, z).
+CHAMBER_SIDE_UZ = ((92.0, -136.0), (96.0, -76.0), (104.0, -22.0), (110.0, +46.0), (98.0, +98.0), (86.0, +138.0), (36.0, +154.0))
+CHAMBER_WALL = 11.0  # room for the joint's bolts
+
+
+def rear_wall_x(I) -> float:
+    """What the bosses, ribs and gear chamber behind the rear bearing are placed from. On a four that is the rear face. A
+    six's rear face stands further back from its bearing, and `X_REAR_WALL` says where a four's would be."""
+    return getattr(I, "X_REAR_WALL", I.X_CRANKCASE_REAR)
 
 
 def crank_bays(I) -> tuple[tuple[float, float, bool], ...]:
@@ -578,6 +590,11 @@ def _build_main_barrel_and_nose(v: Variant, side: int) -> bd.Solid:
     return C.fuse_all([core_hull, *bolt_ears])
 
 
+def sump_bolts(I, side: int) -> tuple[tuple[float, float], ...]:
+    """(x, |y|) of one half's sump bolts. An engine whose two halves differ states them by side in `SUMP_CASE_BOLTS`."""
+    return I.SUMP_CASE_BOLTS[side] if hasattr(I, "SUMP_CASE_BOLTS") else I.SUMP_CASE_BOLT_XY
+
+
 def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     """Build the watertight softly flared rear-half oil sump bay with a thin scalloped
     (~15 mm wide, ~9.5 mm thick) perimeter gasket flange (X = -310..-506, Z = -152).
@@ -599,7 +616,7 @@ def _build_rear_sump_skirt(v: Variant, side: int) -> bd.Solid:
     sump_flange = _extrude_xy_z(side, flange_xu, z_sump - 1.5, z_sump + 9.5, corner_r=30.0, skip_u0=True)
 
     scallops: list[bd.Solid] = []
-    for sx, su in I.SUMP_CASE_BOLT_XY:
+    for sx, su in sump_bolts(I, side):
         scallops.append(C.cyl_along((sx, side * su, z_sump - 1.5), (sx, side * su, z_sump + 10.5), 18.5))
 
     # 2. Smooth 7-station curved cast sump skirt (sweeps organically from horizontal sump flange into
@@ -641,19 +658,20 @@ def _build_rear_accessory_flange_and_dynafocal(
     """
     I, S = v.interfaces, v.spec
     x_rear = I.X_CRANKCASE_REAR  # -506.0
+    x_wall = rear_wall_x(I)
     u_min = -3.6                 # Staggered pre-split margin
 
     # --- 1. The flange with its four mount ears ---
     flange = mount_stock or mount_flange.rear_flange(x_rear, I.SUMP_FLANGE_Z, S.crankcase_rear_peak_z, side)
 
     # --- 2. Camshaft Collar + Compact Rear Main + Distinct Pinched Idler Pads ---
-    cam_collar = C.cyl_x(x_rear + 2.0, x_rear + 30.0, 46.0, y=0.0, z=S.camshaft_z)
+    cam_collar = C.cyl_x(x_wall + 2.0, x_wall + 30.0, 46.0, y=0.0, z=S.camshaft_z)
 
     # Compact circular rear main boss (Ø92 mm, X = -500.0) cleanly necked-in to distinct idler pads (X = -501.0)
-    x_plat_main = x_rear + 6.0   # -500.0 mm
-    x_plat_idler = x_rear + 5.0  # -501.0 mm (distinct raised machined idler pad!)
-    x_neck = x_rear + 9.0        # -497.0 mm (recessed cast bridge separating main & idler pads!)
-    main_boss = C.cyl_x(x_plat_main, x_rear + 32.0, 92.0, y=0.0, z=0.0)
+    x_plat_main = x_wall + 6.0   # -500.0 mm
+    x_plat_idler = x_wall + 5.0  # -501.0 mm (distinct raised machined idler pad!)
+    x_neck = x_wall + 9.0        # -497.0 mm (recessed cast bridge separating main & idler pads!)
+    main_boss = C.cyl_x(x_plat_main, x_wall + 32.0, 92.0, y=0.0, z=0.0)
 
     if side > 0:
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[0]  # Upper-Left 75072 (+43.45, +44.11)
@@ -661,23 +679,23 @@ def _build_rear_accessory_flange_and_dynafocal(
         lobe_ang = math.radians(108.0)
         dy_e, dz_e = 24.0 * math.cos(lobe_ang), 24.0 * math.sin(lobe_ang)
         idler_pieces = [
-            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_rear + 28.0),
-            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_rear + 28.0),
-            C.cyl_x(x_plat_idler, x_rear + 28.0, 36.0, y=iy, z=iz),
+            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_wall + 28.0),
+            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_wall + 28.0),
+            C.cyl_x(x_plat_idler, x_wall + 28.0, 36.0, y=iy, z=iz),
         ]
-        plug_bosses = [C.cyl_x(x_rear + 6.5, x_rear + 28.0, 24.0, y=+96.6, z=+92.0)]
+        plug_bosses = [C.cyl_x(x_wall + 6.5, x_wall + 28.0, 24.0, y=+96.6, z=+92.0)]
     else:
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[1]  # Lower-Right 74996 (-53.62, -30.96)
         lobe_ang = math.radians(24.0)
         dy_e, dz_e = 25.0 * math.cos(lobe_ang), 25.0 * math.sin(lobe_ang)
         idler_pieces = [
-            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_rear + 28.0),
-            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_rear + 28.0),
-            C.cyl_x(x_plat_idler, x_rear + 28.0, 36.0, y=iy, z=iz),
+            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_wall + 28.0),
+            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_wall + 28.0),
+            C.cyl_x(x_plat_idler, x_wall + 28.0, 36.0, y=iy, z=iz),
         ]
         plug_bosses = [
-            C.cyl_x(x_rear + 6.5, x_rear + 28.0, 22.0, y=-84.6, z=+96.3),
-            C.cyl_x(x_rear + 6.5, x_rear + 28.0, 24.0, y=-101.0, z=+93.2),
+            C.cyl_x(x_wall + 6.5, x_wall + 28.0, 22.0, y=-84.6, z=+96.3),
+            C.cyl_x(x_wall + 6.5, x_wall + 28.0, 24.0, y=-101.0, z=+93.2),
         ]
 
     # Crisp recessed radiating cast ribs standing ~10 mm proud of the deep 20.5 mm rear basin!
@@ -685,37 +703,44 @@ def _build_rear_accessory_flange_and_dynafocal(
         _extrude_uz_x(
             side,
             [(20.0, 102.0), (102.0, 106.0), (102.0, 114.0), (20.0, 112.0)],
-            x_rear + 9.5, x_rear + 26.0, corner_r=2.5, skip_u0=False,
+            x_wall + 9.5, x_wall + 26.0, corner_r=2.5, skip_u0=False,
         ),
         _extrude_uz_x(
             side,
             [(18.0, 124.0), (82.0, 148.0), (76.0, 155.0), (14.0, 132.0)],
-            x_rear + 9.5, x_rear + 26.0, corner_r=2.5, skip_u0=False,
+            x_wall + 9.5, x_wall + 26.0, corner_r=2.5, skip_u0=False,
         ),
-        C.cyl_x(x_rear + 8.5, x_rear + 26.0, 20.0, y=side * 66.0, z=+125.0),
+        C.cyl_x(x_wall + 8.5, x_wall + 26.0, 20.0, y=side * 66.0, z=+125.0),
         # Slim recessed central parting web (X = -496.5; overlaps Ø92 R46 main boss cleanly!)
         _extrude_uz_x(
             side,
             [(u_min, +42.0), (6.0, +42.0), (6.0, +156.0), (u_min, +156.0)],
-            x_rear + 9.5, x_rear + 26.0, corner_r=1.5, skip_u0=True,
+            x_wall + 9.5, x_wall + 26.0, corner_r=1.5, skip_u0=True,
         ),
         # Lower drainage channel flanking ribs
         _extrude_uz_x(
             side,
             [(11.5, -134.0), (23.0, -134.0), (23.0, -40.0), (11.5, -40.0)],
-            x_rear + 9.5, x_rear + 26.0, corner_r=2.5, skip_u0=False,
+            x_wall + 9.5, x_wall + 26.0, corner_r=2.5, skip_u0=False,
         ),
         # Lower diagonal cast buttress rib sweeping down toward lower dynafocal corner
         _extrude_uz_x(
             side,
             [(22.0, -64.0), (98.0, -108.0), (92.0, -118.0), (18.0, -76.0)],
-            x_rear + 9.5, x_rear + 26.0, corner_r=2.5, skip_u0=False,
+            x_wall + 9.5, x_wall + 26.0, corner_r=2.5, skip_u0=False,
         ),
         # Small round cast boss on lower diagonal rib (~7:30 / ~4:30 in ap_rear.png!)
-        C.cyl_x(x_rear + 8.5, x_rear + 26.0, 18.0, y=side * 58.0, z=-94.0),
+        C.cyl_x(x_wall + 8.5, x_wall + 26.0, 18.0, y=side * 58.0, z=-94.0),
     ]
 
-    return C.fuse_all([flange, cam_collar, main_boss, *idler_pieces, *plug_bosses, *ribs])
+    # A six's chamber is deeper than its flange is thick, so it needs a wall of its own between flange and bearing wall.
+    wall = []
+    if x_wall > x_rear:
+        outer = Polygon([(-200.0, -136.0), *CHAMBER_SIDE_UZ, (-200.0, 154.0)]).buffer(CHAMBER_WALL, join_style="mitre")
+        outer = outer.intersection(box(60.0, -145.0, 200.0, 170.0))
+        wall = [_extrude_uz_x(side, list(outer.exterior.coords)[:-1], x_rear + 2.0, x_wall + 16.0, corner_r=2.0, skip_u0=False)]
+
+    return C.fuse_all([flange, cam_collar, main_boss, *idler_pieces, *plug_bosses, *ribs, *wall])
 
 
 def _legacy_seats(v: Variant, side: int) -> list[mount_flange.Seat]:
@@ -1034,6 +1059,7 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     """
     I, S = v.interfaces, v.spec
     x_rear = I.X_CRANKCASE_REAR          # -506.0
+    x_wall = rear_wall_x(I)
     z_sump = I.SUMP_FLANGE_Z             # -152.0
     u_cav = -8.0                         # Strictly clears ALL staggered pre-split margins!
     cavities: list[bd.Solid] = []
@@ -1064,53 +1090,56 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     # --- 3. Watertight Tapered Open Rear Oil-Sump Cavity (Solid oil-tight lower dynafocal corners!) ---
     sump_f0 = _make_xy_face_z(
         side,
-        [(x_rear + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
-         (I.SUMP_FLANGE_X_MAX - 16.0, I.SUMP_FLANGE_INNER_HALF_Y), (x_rear + 22.0, I.SUMP_FLANGE_INNER_HALF_Y)],
+        [(x_wall + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
+         (I.SUMP_FLANGE_X_MAX - 16.0, I.SUMP_FLANGE_INNER_HALF_Y), (x_wall + 22.0, I.SUMP_FLANGE_INNER_HALF_Y)],
         z_sump - 10.0, corner_r=18.0, skip_u0=False,
     )
     sump_f1 = _make_xy_face_z(
         side,
-        [(x_rear + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
-         (I.SUMP_FLANGE_X_MAX - 16.0, 144.0), (x_rear + 22.0, 144.0)],
+        [(x_wall + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
+         (I.SUMP_FLANGE_X_MAX - 16.0, 144.0), (x_wall + 22.0, 144.0)],
         z_sump + 10.0, corner_r=18.0, skip_u0=False,
     )
     sump_f2 = _make_xy_face_z(
         side,
-        [(x_rear + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
-         (I.SUMP_FLANGE_X_MAX - 16.0, 120.0), (x_rear + 22.0, 120.0)],
+        [(x_wall + 22.0, 11.0), (I.SUMP_FLANGE_X_MAX - 16.0, 11.0),
+         (I.SUMP_FLANGE_X_MAX - 16.0, 120.0), (x_wall + 22.0, 120.0)],
         -114.0, corner_r=16.0, skip_u0=False,
     )
     sump_f3 = _make_xy_face_z(
         side,
-        [(x_rear + 26.0, 11.0), (I.SUMP_FLANGE_X_MAX - 14.0, 11.0),
-         (I.SUMP_FLANGE_X_MAX - 14.0, 84.0), (x_rear + 26.0, 84.0)],
+        [(x_wall + 26.0, 11.0), (I.SUMP_FLANGE_X_MAX - 14.0, 11.0),
+         (I.SUMP_FLANGE_X_MAX - 14.0, 84.0), (x_wall + 26.0, 84.0)],
         -68.0, corner_r=12.0, skip_u0=False,
     )
     sump_loft = bd.loft([sump_f0, sump_f1, sump_f2, sump_f3], ruled=True)
     # Protect the lower dynafocal corner boss wall (Ø72 mm solid shield, 4 mm round the front seat) so the lower dynafocal bore
     # NEVER breaches into the wet oil sump cavity — creates authentic curved solid rear sump corners!
-    lo_axis = _dynafocal_axis(v, side, False)
-    lo_center = _dynafocal_center(v, side, False)
-    lo_dyna_shield = C.cyl_along(lo_center - lo_axis * 36.0, lo_center + lo_axis * 18.0, 72.0)
-    cavities.append(C.cut_all(sump_loft, [lo_dyna_shield]))
+    # A case without mount ears (a six's) has no such corner.
+    if hasattr(I, "dynafocal_ear"):
+        lo_axis = _dynafocal_axis(v, side, False)
+        lo_center = _dynafocal_center(v, side, False)
+        lo_dyna_shield = C.cyl_along(lo_center - lo_axis * 36.0, lo_center + lo_axis * 18.0, 72.0)
+        sump_loft = C.cut_all(sump_loft, [lo_dyna_shield])
+    cavities.append(sump_loft)
 
     # Open the central sump split-seam cavity cleanly, preserving all 3 split-seam bolt lugs
     # connected via a slim contoured split-seam bridge web (ZERO floating disconnected islands!)
     sump_center_cav = _extrude_xy_z(
         side,
-        [(x_rear + 22.0, u_cav), (I.SUMP_FLANGE_X_MAX - 16.0, u_cav),
-         (I.SUMP_FLANGE_X_MAX - 16.0, 22.0), (x_rear + 22.0, 22.0)],
+        [(x_wall + 22.0, u_cav), (I.SUMP_FLANGE_X_MAX - 16.0, u_cav),
+         (I.SUMP_FLANGE_X_MAX - 16.0, 22.0), (x_wall + 22.0, 22.0)],
         z_sump - 10.0, -74.0, corner_r=4.0, skip_u0=True,
     )
     sump_bridge = _extrude_xz_u(
         side,
-        [(x_rear + 18.0, -133.5), (I.SUMP_FLANGE_X_MAX - 10.0, -133.5),
-         (I.SUMP_FLANGE_X_MAX - 10.0, -124.0), (x_rear + 18.0, -124.0)],
+        [(x_wall + 18.0, -133.5), (I.SUMP_FLANGE_X_MAX - 10.0, -133.5),
+         (I.SUMP_FLANGE_X_MAX - 10.0, -124.0), (x_wall + 18.0, -124.0)],
         u_cav, 9.5, corner_r=2.5,
     )
     lug_prots = [
         sump_bridge,
-        *[_cone_y(bx, -130.0, side * u_cav, side * 14.0, 19.0, 15.0) for bx in I.SUMP_BAY_SPLIT_BOLT_XS if bx > x_rear + 36.0],
+        *[_cone_y(bx, -130.0, side * u_cav, side * 14.0, 19.0, 15.0) for bx in I.SUMP_BAY_SPLIT_BOLT_XS if bx > x_wall + 36.0],
     ]
     cavities.append(C.cut_all(sump_center_cav, lug_prots))
 
@@ -1118,14 +1147,14 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     cavities.append(_extrude_uz_x(
         side,
         [(u_cav, z_sump - 10.0), (104.0, z_sump - 10.0), (104.0, -134.0), (u_cav, -134.0)],
-        x_rear - 6.0, x_rear + 24.0, corner_r=3.0, skip_u0=True,
+        x_rear - 6.0, x_wall + 24.0, corner_r=3.0, skip_u0=True,
     ))
 
     # Smooth lower arch relief under Rear Main Bulkhead (stops at X=-479 so 6.5 mm solid wall stays behind rear cavity!)
     cavities.append(_extrude_uz_x(
         side,
         [(16.0, -138.0), (112.0, -138.0), (104.0, -106.0), (74.0, -80.0), (16.0, -80.0)],
-        I.X_REAR_MAIN_START + 2.0, x_rear + 27.0, corner_r=10.0, skip_u0=False,
+        I.X_REAR_MAIN_START + 2.0, x_wall + 27.0, corner_r=10.0, skip_u0=False,
     ))
 
     # --- 4. Front Nose Interior Lightening Pockets ---
@@ -1145,17 +1174,7 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
     cavities.append(_extrude_xz_u(side, nose_lo_xz, u_cav, 26.0, corner_r=5.0))
 
     # --- 5. Two-Tier Deep 17.0 mm Recessed Rear Accessory Chamber Cavity (100% Solid Wall Over Rear Thru-Studs!) ---
-    rear_cav_outer_uz = [
-        (u_cav, -136.0),
-        (92.0, -136.0),
-        (96.0, -76.0),
-        (104.0, -22.0),
-        (110.0, +46.0),
-        (98.0, +98.0),
-        (86.0, +138.0),
-        (36.0, +154.0),
-        (u_cav, +154.0),
-    ]
+    rear_cav_outer_uz = [(u_cav, -136.0), *CHAMBER_SIDE_UZ, (u_cav, +154.0)]
     rear_cav_deep_uz = [
         (u_cav, -136.0),
         (88.0, -136.0),
@@ -1166,60 +1185,62 @@ def _build_internal_cavities(v: Variant, side: int, joint_land: bd.Solid | None 
         (u_cav, +154.0),
     ]
     rear_cav = C.fuse_all([
-        _extrude_uz_x(side, rear_cav_outer_uz, x_rear - 3.0, x_rear + 9.0, corner_r=10.0, skip_u0=True),
-        _extrude_uz_x(side, rear_cav_deep_uz, x_rear - 3.0, x_rear + 17.0, corner_r=10.0, skip_u0=True),
+        _extrude_uz_x(side, rear_cav_outer_uz, x_rear - 3.0, x_wall + 9.0, corner_r=10.0, skip_u0=True),
+        _extrude_uz_x(side, rear_cav_deep_uz, x_rear - 3.0, x_wall + 17.0, corner_r=10.0, skip_u0=True),
     ])
 
-    x_plat_main = x_rear + 6.0
-    x_plat_idler = x_rear + 5.0
-    x_neck = x_rear + 9.0
+    x_plat_main = x_wall + 6.0
+    x_plat_idler = x_wall + 5.0
+    x_neck = x_wall + 9.0
     prot_pieces: list[bd.Solid] = [
-        C.cyl_x(x_plat_main, x_rear + 24.0, 92.0, y=0.0, z=0.0),
-        C.cyl_x(x_rear + 2.0, x_rear + 24.0, 46.0, y=0.0, z=S.camshaft_z),
+        C.cyl_x(x_plat_main, x_wall + 24.0, 92.0, y=0.0, z=0.0),
+        C.cyl_x(x_wall + 2.0, x_wall + 24.0, 46.0, y=0.0, z=S.camshaft_z),
         # Solid cast split-seam clamping boss shrouding the 38D-17 rear cam stud (PC-O-320-B1A Fig 2 item 5!)
-        _cyl_y(x_rear + 10.5, +141.0, side * u_cav, side * 12.0, 20.0),
+        _cyl_y(x_wall + 10.5, +141.0, side * u_cav, side * 12.0, 20.0),
         # Solid horizontal cast bosses completely enclosing upper & lower rear thru-stud tunnels (ZERO rear breach!)
         _cyl_y(I.THRU_STUD_BULKHEAD_XS[-1], +I.THRU_STUD_Z, side * u_cav, side * 106.0, 22.0),
         _cyl_y(I.THRU_STUD_BULKHEAD_XS[-1], -I.THRU_STUD_Z, side * u_cav, side * 106.0, 22.0),
-        C.cyl_x(x_rear + 8.5, x_rear + 24.0, 20.0, y=side * 66.0, z=+125.0),
-        _extrude_uz_x(side, [(u_cav, +42.0), (6.0, +42.0), (6.0, +156.0), (u_cav, +156.0)], x_rear + 9.5, x_rear + 24.0, corner_r=1.5, skip_u0=True),
-        _extrude_uz_x(side, [(20.0, 102.0), (102.0, 106.0), (102.0, 114.0), (20.0, 112.0)], x_rear + 9.5, x_rear + 24.0, corner_r=2.5, skip_u0=False),
-        _extrude_uz_x(side, [(18.0, 124.0), (82.0, 148.0), (76.0, 155.0), (14.0, 132.0)], x_rear + 9.5, x_rear + 24.0, corner_r=2.5, skip_u0=False),
-        _extrude_uz_x(side, [(11.5, -134.0), (23.0, -134.0), (23.0, -40.0), (11.5, -40.0)], x_rear + 9.5, x_rear + 24.0, corner_r=2.5, skip_u0=False),
-        _extrude_uz_x(side, [(22.0, -64.0), (98.0, -108.0), (92.0, -118.0), (18.0, -76.0)], x_rear + 9.5, x_rear + 24.0, corner_r=2.5, skip_u0=False),
-        C.cyl_x(x_rear + 8.5, x_rear + 24.0, 18.0, y=side * 58.0, z=-94.0),
+        C.cyl_x(x_wall + 8.5, x_wall + 24.0, 20.0, y=side * 66.0, z=+125.0),
+        _extrude_uz_x(side, [(u_cav, +42.0), (6.0, +42.0), (6.0, +156.0), (u_cav, +156.0)], x_wall + 9.5, x_wall + 24.0, corner_r=1.5, skip_u0=True),
+        _extrude_uz_x(side, [(20.0, 102.0), (102.0, 106.0), (102.0, 114.0), (20.0, 112.0)], x_wall + 9.5, x_wall + 24.0, corner_r=2.5, skip_u0=False),
+        _extrude_uz_x(side, [(18.0, 124.0), (82.0, 148.0), (76.0, 155.0), (14.0, 132.0)], x_wall + 9.5, x_wall + 24.0, corner_r=2.5, skip_u0=False),
+        _extrude_uz_x(side, [(11.5, -134.0), (23.0, -134.0), (23.0, -40.0), (11.5, -40.0)], x_wall + 9.5, x_wall + 24.0, corner_r=2.5, skip_u0=False),
+        _extrude_uz_x(side, [(22.0, -64.0), (98.0, -108.0), (92.0, -118.0), (18.0, -76.0)], x_wall + 9.5, x_wall + 24.0, corner_r=2.5, skip_u0=False),
+        C.cyl_x(x_wall + 8.5, x_wall + 24.0, 18.0, y=side * 58.0, z=-94.0),
     ]
     if side > 0:
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[0]
         lobe_ang = math.radians(108.0)
         dy_e, dz_e = 24.0 * math.cos(lobe_ang), 24.0 * math.sin(lobe_ang)
         prot_pieces.extend([
-            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_rear + 24.0),
-            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_rear + 24.0),
-            C.cyl_x(x_plat_idler, x_rear + 24.0, 36.0, y=iy, z=iz),
-            C.cyl_x(x_rear + 6.5, x_rear + 24.0, 24.0, y=+96.6, z=+92.0),
+            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_wall + 24.0),
+            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_wall + 24.0),
+            C.cyl_x(x_plat_idler, x_wall + 24.0, 36.0, y=iy, z=iz),
+            C.cyl_x(x_wall + 6.5, x_wall + 24.0, 24.0, y=+96.6, z=+92.0),
         ])
     else:
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[1]
         lobe_ang = math.radians(24.0)
         dy_e, dz_e = 25.0 * math.cos(lobe_ang), 25.0 * math.sin(lobe_ang)
         prot_pieces.extend([
-            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_rear + 24.0),
-            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_rear + 24.0),
-            C.cyl_x(x_plat_idler, x_rear + 24.0, 36.0, y=iy, z=iz),
-            C.cyl_x(x_rear + 6.5, x_rear + 24.0, 22.0, y=-84.6, z=+96.3),
-            C.cyl_x(x_rear + 6.5, x_rear + 24.0, 24.0, y=-101.0, z=+93.2),
+            _capsule_uz_x(side, 0.0, 0.0, abs(iy), iz, 34.0, 15.0, x_neck, x_wall + 24.0),
+            _capsule_uz_x(side, abs(iy) - dy_e, iz - dz_e, abs(iy) + dy_e, iz + dz_e, 11.5, 11.5, x_plat_idler, x_wall + 24.0),
+            C.cyl_x(x_plat_idler, x_wall + 24.0, 36.0, y=iy, z=iz),
+            C.cyl_x(x_wall + 6.5, x_wall + 24.0, 22.0, y=-84.6, z=+96.3),
+            C.cyl_x(x_wall + 6.5, x_wall + 24.0, 24.0, y=-101.0, z=+93.2),
         ])
     rear_cav_clean = C.cut_all(rear_cav, prot_pieces)
 
+    # A case without mount ears has its mount studs there instead.
     # Scalloped corner lightening pockets beside upper & lower dynafocal rings (8.5 mm deep inside 12 mm flange!)
-    rear_pockets = [
-        rear_cav_clean,
-        _extrude_uz_x(side, [(94.0, +106.0), (118.0, +134.0), (88.0, +144.0)],
-                      x_rear - 3.0, x_rear + 8.5, corner_r=3.5, skip_u0=False),
-        _extrude_uz_x(side, [(106.0, -138.0), (120.0, -100.0), (102.0, -94.0), (102.0, -138.0)],
-                      x_rear - 3.0, x_rear + 8.5, corner_r=3.0, skip_u0=False),
-    ]
+    rear_pockets = [rear_cav_clean]
+    if hasattr(I, "dynafocal_ear"):
+        rear_pockets += [
+            _extrude_uz_x(side, [(94.0, +106.0), (118.0, +134.0), (88.0, +144.0)],
+                          x_rear - 3.0, x_rear + 8.5, corner_r=3.5, skip_u0=False),
+            _extrude_uz_x(side, [(106.0, -138.0), (120.0, -100.0), (102.0, -94.0), (102.0, -138.0)],
+                          x_rear - 3.0, x_rear + 8.5, corner_r=3.0, skip_u0=False),
+        ]
     for pocket in rear_pockets:
         cavities.extend(pocket.cut(joint_land).solids() if joint_land is not None else [pocket])
 
@@ -1278,6 +1299,7 @@ def _build_precision_bores(
     """Build all CNC-machined precision bores in two clean non-coplanar batches."""
     I, S = v.interfaces, v.spec
     x_rear = I.X_CRANKCASE_REAR          # -506.0
+    x_wall = rear_wall_x(I)
     deck_u = S.crankcase_deck_half_width # 108.0
     primary: list[bd.Solid] = []
     holes: list[bd.Solid] = []
@@ -1305,7 +1327,7 @@ def _build_precision_bores(
         primary.append(C.cyl_x(end + 1.0, start - 1.0, S.center_rear_main_case_bore))
     rear_tunnel = C.fuse_all([
         C.cyl_x(x_rear - 4.0, I.X_REAR_MAIN_START - 1.0, S.center_rear_main_case_bore),
-        C.cyl_x(x_rear - 4.0, x_rear + 4.5, S.center_rear_main_case_bore + 3.0),
+        C.cyl_x(x_rear - 4.0, x_wall + 4.5, S.center_rear_main_case_bore + 3.0),
     ])
     primary.append(rear_tunnel)
 
@@ -1364,9 +1386,9 @@ def _build_precision_bores(
     for bx, bz in I.CLOSED_BELLY_BOLT_XZS:
         holes.append(_cyl_y(bx, bz, -side * 3.0, side * 32.0, 6.8))
     for bx in I.SUMP_BAY_SPLIT_BOLT_XS:
-        if bx > x_rear + 36.0:
+        if bx > x_wall + 36.0:
             holes.append(_cyl_y(bx, -130.0, -side * 3.0, side * 24.0, 6.8))
-    holes.append(_cyl_y(x_rear + 10.5, +141.0, -side * 3.0, side * 24.0, 9.8))
+    holes.append(_cyl_y(x_wall + 10.5, +141.0, -side * 3.0, side * 24.0, 9.8))
 
     # Front oil-seal retainer bolt holes (12:00/6:00 split clamping tabs + side ear)
     for z_ear in (+62.0, -62.0):
@@ -1390,10 +1412,10 @@ def _build_precision_bores(
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[0]
         lobe_ang = math.radians(108.0)
         dy_e, dz_e = 24.0 * math.cos(lobe_ang), 24.0 * math.sin(lobe_ang)
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 24.0, 16.0, y=iy, z=iz))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 26.0, 10.5, y=+96.6, z=+92.0))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 24.0, 16.0, y=iy, z=iz))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=+96.6, z=+92.0))
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=+104.1, z=-97.0))
         for dx_dowel in (26.87, 51.56):
             holes.append(_cyl_y(I.X_FRONT_MAIN_END + dx_dowel, 0.0, +28.0, +42.0, 6.4))
@@ -1401,12 +1423,12 @@ def _build_precision_bores(
         iy, iz = I.IDLER_GEAR_CENTERS_YZ[1]
         lobe_ang = math.radians(24.0)
         dy_e, dz_e = 25.0 * math.cos(lobe_ang), 25.0 * math.sin(lobe_ang)
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 24.0, 16.0, y=iy, z=iz))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 24.0, 16.0, y=iy, z=iz))
         # Use side * dy_e (-dy_e for right half) so both mounting holes center cleanly inside the machined lobes!
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 26.0, 10.5, y=-84.6, z=+96.3))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 26.0, 10.5, y=-101.0, z=+93.2))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-84.6, z=+96.3))
+        holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-101.0, z=+93.2))
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
 
     # Rear perimeter accessory-housing gasket bolt holes
@@ -1416,7 +1438,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, I.REAR_CASTING_BOLT_CLEARANCE, y=y, z=z))
 
     # --- 9. Oil Sump Perimeter Bolt Holes (matched exactly to scalloped flange ears!) ---
-    for sx, su in I.SUMP_CASE_BOLT_XY:
+    for sx, su in sump_bolts(I, side):
         holes.append(C.cyl_along((sx, side * su, I.SUMP_FLANGE_Z - 4.0), (sx, side * su, I.SUMP_FLANGE_Z + 14.0), I.REAR_CASTING_BOLT_CLEARANCE))
 
     # --- 10. Asymmetric Accessory Pad Holes & Boss Bores ---
@@ -1500,8 +1522,9 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
     mouths = [_tappet_mouth(I.tappet_guide(st.number, k)) for st in I.CYLINDERS.values() if st.bank_sign == side
               for k in range(len(I.TAPPET_BOSS_DX))]
     x_rear = I.X_CRANKCASE_REAR                  # -506.0
-    x_plat_main = x_rear + 6.0                   # -500.0 (compact rear main boss)
-    x_plat_idler = x_rear + 5.0                  # -501.0 (distinct raised idler pads)
+    x_wall = rear_wall_x(I)
+    x_plat_main = x_wall + 6.0                   # -500.0 (compact rear main boss)
+    x_plat_idler = x_wall + 5.0                  # -501.0 (distinct raised idler pads)
     z_sump = I.SUMP_FLANGE_Z                     # -152.0
 
     tilt = math.radians(I.STARTER_PAD_TILT_DEG)
@@ -1561,7 +1584,7 @@ def _classify_machined_faces(v: Variant, part: bd.Shape, side: int) -> list[bd.F
             ) and math.hypot(c.Y, c.Z) < 62.0:
                 machined.append(f)
                 continue
-            if abs(abs(n.Y) - 1.0) < 0.02 and abs(abs(c.Y) - 12.0) < 0.35 and abs(c.X - (x_rear + 10.5)) < 12.0 and abs(c.Z - 141.0) < 12.0:
+            if abs(abs(n.Y) - 1.0) < 0.02 and abs(abs(c.Y) - 12.0) < 0.35 and abs(c.X - (x_wall + 10.5)) < 12.0 and abs(c.Z - 141.0) < 12.0:
                 machined.append(f)
                 continue
 
@@ -1961,6 +1984,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
     try:
         deck_u = S.crankcase_deck_half_width  # 108.0
         x_rear = I.X_CRANKCASE_REAR           # -506.0
+        x_wall = rear_wall_x(I)
 
         # --- 1. 6x Body-Fit 1/2" Through-Studs (4x 76220 Front/Center + 2x 75154 Rear) ---
         # Deck-flange ends protrude 27.5 mm (clamping cylinder flange + washer + nut);
@@ -2061,7 +2085,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
             ))
 
         # 2x Open Sump-Bay Split-Seam Bolts (LW-25S1.50 @ -368 & -428, 22 mm above Z=-152 sump gasket face!)
-        for i, bx in enumerate(b for b in I.SUMP_BAY_SPLIT_BOLT_XS if b > x_rear + 36.0):
+        for i, bx in enumerate(b for b in I.SUMP_BAY_SPLIT_BOLT_XS if b > x_wall + 36.0):
             hw.append(_make_clamp_bolt_y(
                 bx, -130.0, y_seat=14.30, shank_d=6.30, washer_od=12.0, washer_t=1.2,
                 af=10.6, head_h=4.6, nut_h=5.4, label=f"Clamp_Bolt_SumpSplit_{i + 1}",
@@ -2069,14 +2093,14 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 
         # 1x Rear Cam Clamping Stud (38D-17) + Flush Washer & Slotted Nut (STD-872, Fig 2 item 5)
         # Shrouded cleanly inside the cast Ø20 clamping boss (Y=-12..+12) with nut seated flush at Y=+12.25!
-        rc_stud = _make_chamfered_pin((x_rear + 10.5, -11.5, +141.0), (x_rear + 10.5, +22.5, +141.0), 9.30, chamfer=0.8)
+        rc_stud = _make_chamfered_pin((x_wall + 10.5, -11.5, +141.0), (x_wall + 10.5, +22.5, +141.0), 9.30, chamfer=0.8)
         hw.append(style(rc_stud, "Stud_RearCam_38D17", "fastener_black"))
         nut_w = C.cyl_x(12.25, 13.55, 12.2)
         nut_hex = bd.Plane(origin=(13.45, 0.0, 0.0), x_dir=(0.0, 0.0, 1.0), z_dir=(1.0, 0.0, 0.0)) * _make_hex_prism(11.8, 5.6)
         nut_raw = C.fuse_all([nut_w, nut_hex])
         nut_bore = C.cyl_x(11.0, 21.5, 9.50)
         nut_local = C.cut_all(nut_raw, [nut_bore])
-        rc_nut = _orient_x_solid(nut_local, bd.Vector(x_rear + 10.5, 0.0, +141.0), bd.Vector(0.0, 1.0, 0.0))
+        rc_nut = _orient_x_solid(nut_local, bd.Vector(x_wall + 10.5, 0.0, +141.0), bd.Vector(0.0, 1.0, 0.0))
         hw.append(style(rc_nut, "Nut_RearCam_STD872", "fastener_cadmium"))
 
         # --- 5. Dowels (2x STD-514 Rear + 2x 69796 Front Main), Idler Stud (LW-13793) & 6x 1102 Plugs ---
@@ -2101,7 +2125,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
         y_ist = iy_ul + 24.0 * math.cos(lobe_ang)
         z_ist = iz_ul + 24.0 * math.sin(lobe_ang)
         hw.append(style(
-            _make_chamfered_pin((x_rear + 19.0, y_ist, z_ist), (x_rear - 3.6, y_ist, z_ist), 7.90, chamfer=0.7),  # ends in its STD-2168 nut, inside the idler-gear dish (camshaft.py)
+            _make_chamfered_pin((x_wall + 19.0, y_ist, z_ist), (x_wall - 3.6, y_ist, z_ist), 7.90, chamfer=0.7),  # ends in its STD-2168 nut, inside the idler-gear dish (camshaft.py)
             "Idler_Stud_Left_LW13793", "fastener_black",
         ))
 
@@ -2111,7 +2135,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
             ("Plug_Rear_Right_In_1102", -84.6, +96.3),
             ("Plug_Rear_Right_Out_1102", -101.0, +93.2),
         ]:
-            hw.append(_make_pipe_plug_1102((x_rear + 18.0, py, pz), (x_rear + 6.5, py, pz), 10.20, p_lbl))
+            hw.append(_make_pipe_plug_1102((x_wall + 18.0, py, pz), (x_wall + 6.5, py, pz), 10.20, p_lbl))
         for p_lbl, py in [("Plug_Front_Left_1102", +89.0), ("Plug_Front_Right_1102", -89.0)]:
             hw.append(_make_pipe_plug_1102((-104.5, py, +89.0), (-93.6, py, +89.0), 10.20, p_lbl))
         g_dir = bd.Vector(0.0, -math.cos(math.radians(28.0)), math.sin(math.radians(28.0))).normalized()
@@ -2150,7 +2174,7 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
             mains = center_mains(I)
             shells = [("Center" if len(mains) == 1 else f"Center_{k}", round(0.5 * (start + end), 1), -19.9, 20.0)
                       for k, (start, end) in enumerate(mains, 1)]
-            for where, x_oil, aft, fwd in (*shells, ("Rear", x_rear + 27.0, -20.0, 19.9)):
+            for where, x_oil, aft, fwd in (*shells, ("Rear", x_wall + 27.0, -20.0, 19.9)):
                 hw.append(_make_bearing_shell_half(
                     side=side, x_aft=x_oil + aft, x_fwd=x_oil + fwd, od=68.05, id_=60.55,
                     groove_x0=x_oil - 3.0, groove_x1=x_oil + 3.0, groove_id=62.80,
@@ -2175,10 +2199,10 @@ HALF_DATUMS = (
     "DYNAFOCAL_COUNTERBORE", "FILLER", "FRONT_MAIN_CLAMP_BOLT_XZS", "IDLER_GEAR_CENTERS_YZ",
     "NOSE_SLOPE_BOLT_XZS", "OIL_FILLER_AXIS", "OIL_FILLER_BOSS_PROFILE", "OIL_FILLER_BOSS_XYZ",
     "REAR_CASTING_BOLT_CLEARANCE", "STARTER_PAD_TILT_DEG", "STARTER_PAD_X_RANGE", "STARTER_PAD_Y_RANGE",
-    "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
+    "STARTER_PAD_Z_INNER", "SUMP_BAY_SPLIT_BOLT_XS", "SUMP_CASE_BOLTS", "SUMP_CASE_BOLT_XY", "SUMP_FLANGE_HALF_WIDTH_Y",
     "SUMP_FLANGE_INNER_HALF_Y", "SUMP_FLANGE_X_MAX", "SUMP_FLANGE_Z", "TAPPET_BOSS_DX", "TAPPET_BOSS_Z", "THRU_STUD_BULKHEAD_XS", "THRU_STUD_Z", "TOP_SPINE_BOLT_XS", "WIDE_DECK_STUD_PATTERN",
     "X_CENTER_MAIN_END", "X_CENTER_MAIN_START", "X_CRANKCASE_REAR", "X_FRONT_MAIN_END",
-    "X_FRONT_MAIN_START", "X_REAR_MAIN_START",
+    "X_FRONT_MAIN_START", "X_REAR_MAIN_START", "X_REAR_WALL",
 )
 HALF_SPEC = (
     "camshaft_case_bore", "camshaft_z", "center_rear_main_case_bore", "crank_radius", "crankcase_cyl_spigot_bore",

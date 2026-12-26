@@ -441,6 +441,7 @@ _SHARED_BODY_STATIONS = (
     "X_CENTER_MAIN_END", "X_REAR_MAIN_START", "X_REAR_MAIN_END", "X_REAR_PILOT_SEAT",
     "X_CRANK_GEAR_HUB_AFT", "X_CYL1", "X_CYL2", "X_CYL3", "X_CYL4",
 )
+_REAR_STATIONS = ("X_REAR_", "X_CRANK_GEAR_")
 _SHARED_BODY_SPEC = ("main_journal_dia",)
 
 
@@ -546,14 +547,20 @@ def variant_body_values(interfaces=I, spec=S_B1A) -> BodyValues:
     for n, c in interfaces.CYLINDERS.items():
         if abs(c.crank_radius - sizes.crank_radius) > 1e-6:
             raise ValueError(f"{interfaces.__name__}: cylinder {n} has a throw of {c.crank_radius} and the spec {sizes.crank_radius}")
-    return body_values(I, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"])
+    mains = getattr(interfaces, "CENTER_MAINS", None)
+    if mains is None:
+        return body_values(I, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"])
+    return body_values(interfaces, sizes, interfaces.CYLINDERS, dict(_B1A_BODY)["rear_holes"],
+                       tuple((start, end, 0.5 * (start + end)) for start, end in mains))
 
 
 def _check_shared_body(interfaces, spec) -> None:
     """Refuse a variant whose crank-body stations differ from the shared B1A forging."""
+    longer = I.X_REAR_PILOT_SEAT - interfaces.X_REAR_PILOT_SEAT if hasattr(interfaces, "CENTER_MAINS") else 0.0
     for name in _SHARED_BODY_STATIONS:
         theirs = getattr(interfaces, name, None)
-        if theirs is not None and abs(float(theirs) - float(getattr(I, name))) > 1e-6:
+        moved = longer if name.startswith(_REAR_STATIONS) else 0.0  # more bays put the same rear end further back
+        if theirs is not None and abs(float(theirs) + moved - float(getattr(I, name))) > 1e-6:
             raise ValueError(
                 f"build_crankshaft: {interfaces.__name__}.{name}={theirs} differs from the "
                 f"IO-320-B1A forging ({getattr(I, name)}); the rear gear and front nose are drawn at that size"
@@ -1400,7 +1407,7 @@ def crankshaft_parts(flange: FlangeValues, bushings: BushingValues, body: BodyVa
         _build_forged_crankshaft_solid(flange, bushings, body, forging_label),
         _build_front_expansion_plug(flange),
         *_build_prop_flange_bushings(flange, bushings),
-        _build_rear_dowel(),
+        _build_rear_dowel().moved(bd.Location((dict(body)["X_REAR_PILOT_SEAT"] - I.X_REAR_PILOT_SEAT, 0.0, 0.0))),
     ]
     if include_rear_gear:
         children.append(_build_rear_timing_gear_13S19646())
@@ -1439,6 +1446,8 @@ def build_crankshaft(
     iface = I if interfaces is None else interfaces
     sp = S_B1A if spec is None else spec
     _check_shared_body(iface, sp)
+    if include_rear_gear and hasattr(iface, "CENTER_MAINS"):
+        raise ValueError(f"{iface.__name__}: only the four-cylinder engines' gear 13S19646 is drawn; pass include_rear_gear=False")
     flange = flange_values(iface, sp)
     bushings = bushing_values(iface.PROP_FLANGE_BUSHINGS)
 
