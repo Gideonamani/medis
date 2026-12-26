@@ -99,9 +99,9 @@ The front view shows `LW-12427`, the A4M's own cylinder, from the side. Scaled b
 | Head's first fin, from the flange seat | 131 mm | 130.4 mm |
 | Barrel fin diameter | 160 mm | 161 mm |
 | Barrel fin spacing | **4.45 mm** | **5.3 mm** |
-| Barrel fins | **18 seen; the starter ring gear may hide one more** | **16** |
+| Barrel fins | **18** | **16** |
 
-So the extra height is in the barrel, as we built it, but it carries more fins, not wider gaps. Report 24-089 shows the same on a sectioned replacement cylinder: about 18 fins, 4.3 to 4.4 mm apart. This is [#548](https://github.com/Gideonamani/medis/issues/548), and it should be corrected before the O-540 takes the cylinder over.
+So the extra height is in the barrel, as we built it, but it carries more fins, not wider gaps. The count is 18 on both sides of the front view, and 18 on each of the five cylinders counted in the top view (printed p. 4, Fig. 2), where nothing covers the barrel. Report 24-089 shows 18 on both cut faces of a sectioned Superior replacement, 4.3 to 4.4 mm apart. This is [#548](https://github.com/Gideonamani/medis/issues/548), and it should be corrected before the O-540 takes the cylinder over.
 
 ## Part-number comparison
 
