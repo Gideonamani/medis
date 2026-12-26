@@ -2425,6 +2425,70 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
+    },
+    {
+      "id": "medis-540-family-reference",
+      "doc_no": "Lycoming 540 family reference",
+      "title": "Lycoming 540 Aircraft Reciprocating Engine Family: Comprehensive Engineering, Certification, CAD Interface, and Lifecycle Reference",
+      "publisher": "Compiled reference; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Not dated; cites publications up to September 2026",
+      "applicability": "Lycoming 540 and 541 family",
+      "purpose": "A guide to the 540 models, not a primary source: which certificate, catalogue and manual covers each, the wide and narrow decks, accessory drives, and the 31 degree six-cylinder mount angle.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "Lycoming_540_Engine_Family_Reference.pdf",
+        "bytes": 475431,
+        "pages": 28,
+        "sha256": "6708984ebb7e8c14c524067753c81a3d914de6f438d1e81c18bccca21b2e19c3"
+      },
+      "drive": {
+        "id": "14NHE0xPlY8bMfeeQgewlsQ731uIZ42Ko",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_540_Engine_Family_Reference.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-540-powerplant-reference",
+      "doc_no": "MEDIS Powerplant Reference",
+      "title": "MEDIS Powerplant Reference: Lycoming 540 family",
+      "publisher": "Compiled reference; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "26 December 2026",
+      "applicability": "Lycoming 540 and 541 family",
+      "purpose": "A guide, not a primary source: 208 models with ratings and magnetos, page references into the publications, and a list of where they disagree.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Lycoming_540_Powerplant_Reference.pdf",
+        "bytes": 171208,
+        "pages": 33,
+        "sha256": "dfd8e1a760d9ea8f28f81806067702d5f9065567eeea563b7856eadf369e2866"
+      },
+      "drive": {
+        "id": "1BZGv--rawwg3q9aqqygOPA0XRcWT5-dH",
+        "path": "MEDIS/Reference/Lycoming/MEDIS_Lycoming_540_Powerplant_Reference.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
     }
   ]
 }

@@ -45,6 +45,7 @@ It is **kind C**: the same family with other proportions, here another number of
 | Lycoming SSP-110-3 | Model differences | O-540 table | `lyc-ssp-110-3` |
 | Lycoming SI 1060U, SI 1098Q | Pushrods; propeller flange bushings | Tables | `lyc-si-1060u`, `lyc-si-1098q` |
 | MA-4-5 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Flange pattern, bowl, inner parts and motions of the carburetor. A guide to primary sources, not one itself | Sections 1, 4 and 5 | `medis-ma-4-5-dossier` |
+| Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
 | NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
 
 **Not held:** type certificate data sheet E-295, and Lycoming's installation drawing, which is sold separately (60297-43 Appendix B). The figures are cited here, not copied.
@@ -63,7 +64,8 @@ It is **kind C**: the same family with other proportions, here another number of
 | Overall width | 33.37 in | **33.37 in** | documented | 60297-12, 60297-43 |
 | Overall height | 24.59 in | **24.56 in** | documented | same. See the warning below |
 | Overall length | 29.56 in | **37.22 in** | documented | same. See the warning below |
-| Weight | 295 lb | **406 lb** | documented | same |
+| Weight | 295 lb | **406 lb** | documented | 60297-12, 60297-43. The certificate is reported to give 375 lb for this model; the two may count different accessories (open point 9) |
+| Mount angle, Type 1 | 30° | **31°** | documented | SSP-110-3, printed p. 3: six-cylinder engines have their own angles, 31° for Type 1 and 20° for Type 2 |
 | Magneto speed | 1 to 1 | **1.5 to 1** | documented | 60297-43 App. A |
 | Centre of gravity | | 17.9 in behind the propeller flange face, 1.21 in below the crankshaft, 0.15 in to its left | documented | 60297-43 printed p. 6 |
 
@@ -151,9 +153,29 @@ The shared housing gasket means the rear joint has the same outline.
 3. **Gear teeth.** Not published for `13S19647`, `71668` or the camshaft gear. The camshaft at half speed and the magnetos at 1.5 to 1 limit the choices. Count them from Figs. 5 and 6 or a photograph.
 4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
 5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
-6. **Mount angle.** Type 1 is documented; where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views.
+6. **Mount positions.** Type 1 at 31° is documented; do not carry over the four-cylinder 30°. Where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
+
+9. **Weight.** 406 lb in 60297-43. The owner's family reference quotes 375 lb from E-295, which is not held here. Settle which accessories each includes before using either for mass or balance.
+
+## Checked against the owner's 540 family research
+
+Two documents the owner supplied on 26 December 2026, both guides and not primary sources: `medis-540-family-reference` (28 pages) and `medis-540-powerplant-reference` (33 pages, 208 models). Both were read against the Lycoming publications above.
+
+| Subject | What they say | Outcome |
+|---|---|---|
+| Which model first | The second proposes the A4E5 for a dimensioned installation and the A4D5 for its accessories, and asks to keep their differences visible | Agrees with the choice here. The A4D5's catalogue stays useful for the shapes of shared accessories |
+| Envelope, firing order, centre of gravity, magneto speed | As above | Agree |
+| Mount angle | 31° for a six-cylinder Type 1 | **Corrected here**, and confirmed in SSP-110-3 |
+| Governor drive | 0.947 to 1 on wide-deck cases, 0.895 on narrow | Agrees with 60297-43. It also marks the A4E5 as wide deck |
+| Magnetos | Two alike, 6351 | Agrees with the catalogue; the manual's S6LN-21 stays open (point 5) |
+| Tachometer drive | The second reports 1.5 to 1 in the certificate and 0.5 in 60297-43 | Use 0.5: the camshaft turns at half speed and drives it |
+| Weight | 375 lb in the certificate, 406 lb in the manual | Open point 9 |
+| Length of other O-540s | 38.42 and 39.34 in quoted beside 37.22 | Supports the warning above: the length depends on what is counted |
+| Counterweight rollers | One fifth- and one sixth-order damper | Agrees with the manual; the 6.3 and 5.1 orders on the parts list stay open (point 2) |
+
+Neither gives gear teeth, mount positions, sump or crankshaft shapes, so those open points stand.
 
 ## What the family code needs first
 
