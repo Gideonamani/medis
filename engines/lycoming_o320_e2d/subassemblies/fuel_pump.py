@@ -34,10 +34,10 @@ from accessories.lycoming_lw15472 import geometry as pump
 from core.materials import Palette
 from core.part_roles import with_role
 from families.lycoming_parallel_valve.valvetrain import camshaft as cam
+from families.lycoming_parallel_valve.wide_deck import housing_stations as H
 from engines.lycoming_o320_e2d import interfaces as I
 from core.shape_ops import styled
 
-PAD_PROJECTION = 11.5  # pad face aft of X_ACCESSORY_BACK (families/lycoming_parallel_valve/accessory_housing.py)
 
 # 75072 idler eccentric (camshaft._idler): 4.5 mm throw, diameter 35, aft of the gear web.
 ECC_THROW = pump.ECC_E
@@ -53,7 +53,7 @@ _RENAME = (("60096_gasket", "60096_Fuel_pump_gasket"), ("STD-33_washer_", "STD-3
 
 
 def pad_face_x() -> float:
-    return I.X_ACCESSORY_BACK - PAD_PROJECTION
+    return I.X_CRANKCASE_REAR - I.REAR_CASTING_GASKET - H.FUEL_PUMP_DEPTH
 
 
 def pad_yz() -> tuple[float, float]:

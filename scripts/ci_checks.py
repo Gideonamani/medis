@@ -192,6 +192,10 @@ CHECKS: tuple[Check, ...] = (
           timeout=1800, shard="h2ad-electrical", engines=()),
     # The whole engine: every part present, grounded, sorted and movable, as its web bake needs.
     _full_assembly("lycoming_o320_h2ad"),
+    # The O-540-A4E5, a draft: its case halves against the crankshaft, rods, pistons and camshaft over a full cycle.
+    Check("o540-case", (PY, "scripts/check_o540_a4e5_case.py", "--json", "{out}/o540_case.json"), "cad", shard="o540", engines=()),
+    Check("o540-sump", (PY, "scripts/check_o540_a4e5_sump.py", "--json", "{out}/o540_sump.json"), "cad", shard="o540", engines=()),
+    Check("o540-housing", (PY, "scripts/check_o540_a4e5_housing.py", "--json", "{out}/o540_housing.json"), "cad", shard="o540", engines=()),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),
@@ -211,6 +215,8 @@ CHECKS: tuple[Check, ...] = (
           engines=("lycoming_io320_b1a",)),
     Check("c172p-part2-plumbing-exhaust", (PY, "scripts/check_c172p_part2_plumbing_exhaust.py", "--out", "{out}/c172p_part2"), "cad", shard="c172p-part2",
           engines=("lycoming_o320_d2j",)),
+    Check("c172p-engine-accessories", (PY, "scripts/check_c172p_engine_accessories.py", "--out", "{out}/c172p_accessories"), "cad",
+          shard="c172p-part2", engines=("lycoming_o320_d2j",)),
     # A part of an installation that states no role would otherwise only stop the bake, after the merge.
     Check("c172p-part-roles", (PY, "scripts/check_installation_roles.py", "c172p-o320-d2j-installation"), "cad", shard="c172p-livery"),
     Check("pa30-part-roles", (PY, "scripts/check_installation_roles.py", "pa30-io320-b1a-left"), "cad", shard="c172p-livery"),

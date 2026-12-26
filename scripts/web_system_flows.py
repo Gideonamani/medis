@@ -3199,8 +3199,8 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
 
     Wraps the three modelled 6.5 mm Bowden control cables (`throttle_cable`, `mixture_cable`, `carb_heat_cable`)
     in outer-sheath actuation ribbons (`conduit_flow_radii(6.5, outer_sheath=True)`) color-coded by cockpit control,
-    plus a rotational drive arc on `Valvetrain__tachometer_drive_shaft_76121` and an illustrative flex-cable
-    indication path to `Firewall__NAS557-4A_Tachometer_Grommet`.
+    plus a rotational drive arc on `Valvetrain__tachometer_drive_shaft_76121` and the tachometer cable's own
+    centreline to `Firewall__NAS557-4A_Tachometer_Grommet`.
     """
     names = bake.names
     system = "Controls & indicating"
@@ -3209,16 +3209,21 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
     _one(names, lambda n: n == "Plumbing__C172P_Mixture_Control_Cable", "mixture control cable", system)
     _one(names, lambda n: n == "Plumbing__C172P_Carb_Heat_Control_Cable", "carb-heat control cable", system)
     tach_shaft = _one(names, lambda n: n == "Valvetrain__tachometer_drive_shaft_76121", "76121 tach drive shaft", system)
-    tach_grom = _one(names, lambda n: n == "Firewall__NAS557-4A_Tachometer_Grommet", "NAS557-4A tach grommet", system)
-    required = {"throttle_cable", "mixture_cable", "carb_heat_cable"}
+    _one(names, lambda n: n == "Firewall__NAS557-4A_Tachometer_Grommet", "NAS557-4A tach grommet", system)
+    _one(names, lambda n: n == "Tach__C172P_Tachometer_Drive_Cable", "tachometer cable", system)
+    required = {"throttle_cable", "mixture_cable", "carb_heat_cable", "tachometer_cable"}
     if not required <= set(centerlines_mm):
         raise ValueError(f"{system} requires CAD centerlines {sorted(required - set(centerlines_mm))}")
 
-    cab_r, cab_sz = conduit_flow_radii(6.5, outer_sheath=True)  # 6.5 mm Bowden conduit OD
     # A guide tube tapers to 0.68 of its radius at both ends (`_tube_mesh_data`). At 1.20 x the conduit radius that
     # buries the first and last 16 % of every cable inside the sheath (fine z-fighting lines in the render), so
     # size the ribbon so even its tapered ends clear the conduit.
-    cab_r = max(cab_r, 0.5 * 6.5e-3 / 0.68 * 1.03)
+    def sheath(od_mm):
+        radius, dart = conduit_flow_radii(od_mm, outer_sheath=True)
+        return max(radius, 0.5e-3 * od_mm / 0.68 * 1.03), dart
+
+    cab_r, cab_sz = sheath(6.5)     # Bowden conduit OD
+    tach_r, tach_sz = sheath(10.0)  # tachometer cable OD
 
     routes = [
         # 1. Throttle control actuation (cockpit firewall -> MA-4SPA throttle lever)
@@ -3248,30 +3253,22 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         },
     ]
 
-    # 4. Cam-driven tachometer shaft rotation cue (half crank speed) + illustrative flex-cable path to firewall grommet
+    # 4. Cam-driven tachometer shaft rotation cue (half crank speed) + the flexible cable to the firewall grommet
     tb = bake.bbox(tach_shaft)
     tc = bake.center(tach_shaft)
     tach_aft = (tb.lo[0], tc[1], tc[2])
-    grom_c = bake.center(tach_grom)
     routes.append({
         "label": "Tachometer shaft 1:2 rotation (76121)",
         "points": _circle_arc_points((tach_aft[0] - 0.008, tc[1], tc[2]), 0.022, "x", 15.0, 330.0, steps=24),
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
         "radius": 0.0040, "size": 0.010, "count": 2,
     })
-    mid_x = 0.5 * (tach_aft[0] + grom_c[0])
-    tach_pts = fillet_polyline([
-        tach_aft,
-        (tach_aft[0] - 0.045, tc[1], tc[2]),
-        (mid_x, 0.5 * (tc[1] + grom_c[1]), 0.5 * (tc[2] + grom_c[2])),
-        (grom_c[0] + 0.035, grom_c[1], grom_c[2]),
-        grom_c,
-    ], 0.035)
+    tach_pts = [tach_aft, *(gl(p) for p in centerlines_mm["tachometer_cable"])]
     routes.append({
-        "label": "Tachometer flex drive to firewall grommet (illustrative)",
+        "label": "Tachometer cable to the firewall grommet",
         "points": tach_pts,
         "pulse": "mech_belt_pulse", "ribbon": "mech_belt_ribbon",
-        "radius": 0.0045, "size": 0.011, "count": 3,
+        "radius": tach_r, "size": tach_sz, "count": 3,
         "gradient": ((0.14, 0.78, 0.98, 0.36), (0.45, 0.88, 1.00, 0.52)), "vertex_color_only": True,
     })
 
@@ -3281,7 +3278,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             "C172P_Throttle_Control_Cable", "C172P_Mixture_Control_Cable", "C172P_Carb_Heat_Control_Cable",
             "10-5217_throttle_control_lever", "10-5217_mixture_control_lever",
             "1253037-1_Cabin_Heat_Valve_Arm", "0552164-4_formed_housing_and_collars",
-            "tachometer_drive_shaft_76121", "NAS557-4A_Tachometer_Grommet",
+            "tachometer_drive_shaft_76121", "NAS557-4A_Tachometer_Grommet", "Tachometer_Drive_Cable",
             "camshaft_LW18840",
         ))
     ]
@@ -3306,8 +3303,8 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
         "description": ("Cockpit-to-engine mechanical controls and tachometer indication (Fig. 68C): outer-sheath "
                         "actuation cues follow the modelled 6.5 mm Bowden conduits for throttle (teal), mixture (red), "
                         "and carburetor heat (amber) from the firewall to the MA-4SPA carburetor and airbox levers, "
-                        "paired with the camshaft-driven 76121 tachometer drive shaft and an illustrative flexible "
-                        "drive route to the NAS557-4A firewall grommet."),
+                        "paired with the camshaft-driven 76121 tachometer drive shaft and the flexible "
+                        "cable to the NAS557-4A firewall grommet."),
         "stages": [
             {"progress": 0, "label": "Throttle Bowden cable",
              "note": "Cockpit throttle plunger routes through the firewall to the MA-4SPA butterfly throttle lever (teal)."},
@@ -3316,7 +3313,7 @@ def c172p_controls_routes(bake, centerlines_mm, base_tracks=()):
             {"progress": 56, "label": "Carburetor heat cable",
              "note": "Amber Bowden cable actuates the 0552164-4 airbox flapper door to select warm filtered air."},
             {"progress": 80, "label": "Tachometer drive & indication",
-             "note": "Rear camshaft drives the 76121 tachometer shaft at 1:2 crank speed toward the NAS557-4A firewall grommet (flex cable illustrative)."},
+             "note": "Rear camshaft drives the 76121 tachometer shaft at 1:2 crank speed through the flexible cable and the NAS557-4A firewall grommet."},
         ],
     }
 

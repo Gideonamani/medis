@@ -365,6 +365,15 @@ jobs:
           cat ../build/registry/checks.md >> "$GITHUB_STEP_SUMMARY"
           tail -n 40 ../build/registry/*.log
 
+      # Which questions found no part, which parts have no question, and what a record names that a model does not
+      # show. It only reports: trouble here never holds back the models.
+      - name: List what the Arcade questions miss
+        if: steps.baked.outputs.any == 'true'
+        continue-on-error: true
+        run: |
+          node preview-lab/scripts/arcade-coverage.mjs --write docs/ARCADE_COVERAGE.md --changes build/registry/arcade-coverage.md
+          cat build/registry/arcade-coverage.md >> "$GITHUB_STEP_SUMMARY"
+
       # Home's pictures and the share cards' are renders of these models (issues #490, #501). Trouble here never holds
       # back the models.
       - name: Retake the Home pictures of changed models
@@ -385,11 +394,14 @@ jobs:
           if [ -f build/registry/pictures.md ]; then
             { echo; echo "### Home pictures"; echo; cat build/registry/pictures.md; } >> build/registry/body.md
           fi
+          if [ -f build/registry/arcade-coverage.md ]; then
+            { echo; cat build/registry/arcade-coverage.md; } >> build/registry/body.md
+          fi
           python3 scripts/preview_freshness.py --markdown > /dev/null  # the registry still parses
           python3 scripts/generate_status.py  # the status page lists the registry's models
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview-lab/registry/models.json preview-lab/registry/home-pictures.json docs/STATUS.md
+          git add preview-lab/registry/models.json preview-lab/registry/home-pictures.json docs/STATUS.md docs/ARCADE_COVERAGE.md
           git commit -m "Preview Lab: rebake models from ${SHA::7}" -m "Baked by .github/workflows/bake-preview-models.yml (issue #118)."
           git push --force origin "$BRANCH"
           title="Preview Lab: rebake models from main ${SHA::7}"

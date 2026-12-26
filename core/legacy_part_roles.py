@@ -92,7 +92,7 @@ def normalise(name: str) -> str:
 
 _FLEXIBLE = re.compile(r"(mount__.*elastomer|baffle__.*_seal(_(?!backing)|$)|std-2180_drain_hose|generator_belt_|c172p_alternator_belt|ignition_|harness_|fuel_hose_|fwplumbing__|support_.*harness_clamp|battery__.*(cable|lead)|"
                        r"drains__cylinder_\d_drain_(hose|clamp)_|induction__intake_hose_|charging__alternator_belt$|"  # O-320-H2AD
-                       r"(plumbing|ducting)__(.*(hose|scat|cable|duct|lead)|s1891|ms21919)|ducting__23883-02)")
+                       r"(plumbing|ducting|vacuum)__(.*(hose|scat|cable|duct|lead)|s1891|ms21919)|ducting__23883-02|tach__)")
 _RIGID = re.compile(r"harness_.*bracket_stay")
 
 

@@ -38,7 +38,6 @@ UNCHECKED = {
     "engines/lycoming_io320_b1a/subassemblies/slick_4373_spec.py",
     "engines/lycoming_io320_b1a/subassemblies/timing_gears.py",
     "engines/lycoming_io320_b1a/subassemblies/timing_train.py",
-    "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_engine_accessories.py",
     "powerplants/c172p_17274010_lycoming_o320_d2j/c172p_induction.py",
 }
 

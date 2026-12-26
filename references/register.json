@@ -310,7 +310,8 @@
         "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md"
       ]
     },
     {
@@ -579,7 +580,8 @@
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -632,7 +634,9 @@
         "families/lycoming_parallel_valve/wide_deck/spec.py",
         "skills/engine-component-research/SKILL.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -810,7 +814,8 @@
         "studies/engine-mounts/research/02_case_mount_features.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -890,6 +895,40 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md"
+      ]
+    },
+    {
+      "id": "cessna-172-ipc-1975-76",
+      "doc_no": "172 Parts Catalog 1975-1976",
+      "title": "Cessna 172 and F172 Illustrated Parts Catalog, model years 1975 to 1976",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "15 June 1975, scan sold by UserFriendlyCDs, 2009",
+      "applicability": "Cessna 172 and F172, model years 1975 and 1976; a similar model to the 172P, with the same C431003-0101 vacuum pump",
+      "purpose": "Fig. 91 (printed pp. 210-212) gives the vacuum pump's elbow, exhaust tube, hose length, clamps and relief valve fitted on the C172P installation.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Already in the owner's Drive, saved there 7 September 2026; the address it came from was not recorded"
+      },
+      "file": {
+        "name": "Cessna_172_Parts_Catalog_1975-1976.pdf",
+        "bytes": 7513706,
+        "pages": 302,
+        "sha256": "c0a87819259a1d3a680a4c22818e5bf05758cb506019a517bfebc337d8886102"
+      },
+      "drive": {
+        "id": "1LFsteqsdQ-PJ8rSrGTuXMlxy-NIOTQdX",
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_172_Parts_Catalog_1975-1976.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the owner's copy; Drive reports the same byte count for the copy filed here.",
+      "cited_by": [
+        "accessories/airborne_211cc/README.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     },
     {
@@ -1570,6 +1609,7 @@
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (990,304 B) and SHA-256 verified; every photo visually inspected.",
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     },
@@ -2026,7 +2066,8 @@
         "engines/lycoming_o320_h2ad/spec.py",
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2126,7 +2167,9 @@
       "integrity_check": "2026-12-25: hash, bytes and pages computed from the Drive copy.",
       "cited_by": [
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2139,7 +2182,8 @@
       "applicability": "exact-family (O-360-A series; check the dash-number tables)",
       "purpose": "Bore, stroke, compression ratio, firing order, envelope, weight, magnetos and carburetor of the O-360-A4M, and the rear installation outline of the O-360-A series in Figure 7-4.",
       "supports": [
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2159,7 +2203,8 @@
       },
       "integrity_check": "2026-12-25: hash computed from the publisher's download; Drive reports the same byte count. The Drive copy is too large for the connector to download and was not hashed.",
       "cited_by": [
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/spec.py"
       ]
     },
     {
@@ -2261,7 +2306,10 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2296,7 +2344,10 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
       ]
     },
     {
@@ -2559,7 +2610,122 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
         "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
-        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+      ]
+    },
+    {
+      "id": "lyc-sb-475c",
+      "doc_no": "SB-475C",
+      "title": "Service Bulletin No. 475C, Crankshaft Gear Modification and Assembly Procedures",
+      "publisher": "Lycoming",
+      "kind": "service-bulletin",
+      "edition": "revision C, 30 January 2003",
+      "applicability": "exact-family (crankshaft gears 13S19646 and 13S19647, and the crankshaft lengths by number of cylinders)",
+      "purpose": "Least crankshaft length from thrust face to rear pilot for four, six and eight cylinders, and both crankshaft gears in section with their bolt, lockplate and dowel.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/node/126575",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/Crankshaft%2520Gear%2520Modification%2520and%2520Assembly%2520Procedures.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Publisher's website"
+      },
+      "file": {
+        "name": "SB-475C_Crankshaft_Gear_Modification.pdf",
+        "bytes": 704237,
+        "pages": 7,
+        "sha256": "ac1a3ac3eea16a075ffab30fa0ca541f4b2adcb0a5a2114761a2439c5ca31a7a"
+      },
+      "drive": {
+        "id": "1Tbd6iwjid3-D4dQgZsfrdwguo0UB3sBM",
+        "path": "MEDIS/Reference/Lycoming/SB-475C_Crankshaft_Gear_Modification.pdf"
+      },
+      "integrity_check": "2026-12-26: hash, bytes and pages computed from the publisher's download; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/spec.py",
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+      ]
+    },
+    {
+      "id": "superior-l01-02",
+      "doc_no": "L01-02",
+      "title": "Superior Service Letter L01-02, overhaul and repair of accessory housing assemblies",
+      "publisher": "Superior Air Parts",
+      "kind": "service-letter",
+      "edition": "revision B, 15 July 2005",
+      "applicability": "exact-interface (Superior SL77997 replaces Lycoming 21A21533-05)",
+      "purpose": "Bolt and dowel positions of the rear joint, and the outline, pads, studs, passages and plugs of the accessory housing, from its two square-on line drawings.",
+      "supports": [
+        "lycoming_o320_d2j",
+        "lycoming_o320_d2g",
+        "lycoming_o320_e2d",
+        "lycoming_o320_e2h",
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-05",
+        "provenance": "Drive upload time; the download address was not recorded"
+      },
+      "file": {
+        "name": "Superior L01-02 Rev B - Accessory Housing Assemblies.pdf",
+        "bytes": 96478,
+        "pages": 3,
+        "sha256": "e3af1f9bbeea95ac7d694bf5e23d674707299ed839a0a22cdcace84c7a9ec2af"
+      },
+      "drive": {
+        "id": "1q2fIEcdE5BdYqCkdHalIELqArRljkbt2",
+        "path": "MEDIS/Reference/Accessory makers/Superior L01-02 Rev B - Accessory Housing Assemblies.pdf"
+      },
+      "integrity_check": "2026-12-26: hash, bytes and pages computed from the Drive copy.",
+      "cited_by": [
+        "families/lycoming_parallel_valve/wide_deck/housing_stations.py",
+        "families/lycoming_parallel_valve/wide_deck/rear_joint.py",
+        "engines/lycoming_o320_d2j/research/08_rear_joint_and_housing_casting.md"
+      ]
+    },
+    {
+      "id": "superior-sviom01",
+      "doc_no": "SVIOM01",
+      "title": "Superior Vantage engine installation and operation manual",
+      "publisher": "Superior Air Parts",
+      "kind": "operator-manual",
+      "edition": "revision B, February 2007",
+      "applicability": "similar-family (Vantage O-360 class engines on the same crankcase)",
+      "purpose": "Dimensioned view of the crankcase's rear face (Fig. 3-4, PDF page 48), used to check the rear joint's bolt positions and the magneto openings.",
+      "supports": [
+        "lycoming_o320_d2j",
+        "lycoming_o320_d2g",
+        "lycoming_o320_e2d",
+        "lycoming_o320_e2h",
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "download_url": null,
+        "retrieved": "2026-12-03",
+        "provenance": "Drive upload time; the download address was not recorded"
+      },
+      "file": {
+        "name": "Superior_SVIOM01_Rev_B_Feb2007.pdf",
+        "bytes": 3401296,
+        "pages": 117,
+        "sha256": "24f2d3c5f0b38c3dde68ff633a9a948e64d2c9c1e39ad33ae0845a1492928585"
+      },
+      "drive": {
+        "id": "1a33FW74uC00G97slkPCG8DPFHZ2v3UOI",
+        "path": "MEDIS/Reference/Accessory makers/Superior_SVIOM01_Rev_B_Feb2007.pdf"
+      },
+      "integrity_check": "2026-12-26: hash, bytes and pages computed from the Drive copy.",
+      "cited_by": [
+        "engines/lycoming_o320_d2j/research/08_rear_joint_and_housing_casting.md"
       ]
     }
   ]

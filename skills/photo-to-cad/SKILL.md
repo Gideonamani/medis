@@ -3,6 +3,8 @@ name: photo-to-cad
 description: Reconstruct CAD from hardware photos and manufacturer drawings with repeatable geometric comparison.
 ---
 
+For an engine casting such as an accessory housing or sump, use [measured-casting](../measured-casting/SKILL.md): it adds how to scale from known holes, get depths, and build the shape.
+
 ## Establish evidence and a fixed comparison
 
 1. Identify the part and variant from the catalog, a readable marking, or an exact-part listing. Record the source URL and view for each image. Mark related-variant photos explicitly.

@@ -20,14 +20,15 @@ PROP_FLANGE_BUSHINGS: tuple[PropFlangeBushingSpec, ...] = (
     *(PropFlangeBushingSpec(tag, "LW-18819-S", angle, S.bushing_lw18819_od, S.bushing_lw18819_len, _FT)
       for tag, angle in (("B", 60.0), ("C", 120.0), ("D", 180.0), ("E", 240.0), ("F", 300.0))),
 )
-DATUMS = replace(build_lycoming_4cyl_datums(
+_OWN = build_lycoming_4cyl_datums(
     S,
     mount_type=MountType.DYNAFOCAL_TYPE1_30DEG,
     prop_flange_bushings=PROP_FLANGE_BUSHINGS,
     dynafocal_ear_x_offset=S.dynafocal_ear_x_offset,
     dynafocal_barrel_od=S.dynafocal_barrel_od,
     dynafocal_barrel_aft=S.dynafocal_barrel_aft,
-), dynafocal_ears=_FAMILY_DATUMS.dynafocal_ears, x_dynafocal_focal_point=_FAMILY_DATUMS.x_dynafocal_focal_point)
+)
+DATUMS = replace(_FAMILY_DATUMS, cylinders=_OWN.cylinders, prop_flange_bushings=PROP_FLANGE_BUSHINGS, x_prop_flange_back=_OWN.x_prop_flange_back)
 CYLINDERS: dict[int, CylinderStation] = DATUMS.cylinders
 X_PROP_FLANGE_BACK = DATUMS.x_prop_flange_back
 

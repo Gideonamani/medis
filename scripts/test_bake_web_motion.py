@@ -1085,6 +1085,7 @@ class TestWebSystemFlows(unittest.TestCase):
             ("Plumbing__C172P_Carb_Heat_Control_Cable", "harness_tubing", (-0.58, -0.42, -0.16), (0.28, 0.01, 0.01)),
             ("Valvetrain__tachometer_drive_shaft_76121", "crankcase", (-0.56, 0.04, 0.00), (0.06, 0.02, 0.02)),
             ("Firewall__NAS557-4A_Tachometer_Grommet", "cowling", (-0.77, 0.06, -0.04), (0.02, 0.03, 0.03)),
+            ("Tach__C172P_Tachometer_Drive_Cable", "harness_tubing", (-0.76, 0.04, -0.04), (0.18, 0.07, 0.03)),
             ("Firewall__0553006-207_Firewall_Bulkhead_Sheet", "cowling", (-0.77, -0.10, 0.00), (0.008, 0.72, 0.86)),
             ("Firewall__NAS557-10A_Wire_Bundle_Grommet_Top", "cowling", (-0.77, 0.18, 0.10), (0.02, 0.03, 0.03)),
             ("Plumbing__S2495-8-0184_Fuel_Hose", "harness_tubing", (-0.55, -0.24, 0.08), (0.18, 0.02, 0.02)),
@@ -1111,6 +1112,7 @@ class TestWebSystemFlows(unittest.TestCase):
             "throttle_cable": wsf.fillet_polyline([(-760.0, 188.0, -315.0), (-580.0, 190.0, -315.0), (-440.0, 52.0, -315.0)], 26.0),
             "mixture_cable": wsf.fillet_polyline([(-760.0, 190.0, -402.0), (-580.0, 192.0, -402.0), (-440.0, 35.0, -348.0)], 26.0),
             "carb_heat_cable": wsf.fillet_polyline([(-760.0, 186.0, -412.0), (-580.0, 186.0, -428.0), (-440.0, 62.0, -428.0)], 26.0),
+            "tachometer_cable": wsf.fillet_polyline([(-590.0, 0.0, 40.0), (-650.0, 0.0, 40.0), (-700.0, 40.0, -40.0), (-795.0, 40.0, -40.0)], 26.0),
         }
         builder.build_routed_flow(wsf.c172p_environmental_routes(appended, env_cl))
         builder.build_routed_flow(wsf.c172p_controls_routes(appended, ctrl_cl))
@@ -1132,6 +1134,7 @@ class TestWebSystemFlows(unittest.TestCase):
         by_id = {s["id"]: s for s in builder.systems}
         self.assertIn("Ducting__S1053K24T27_00_Cabin_Heat_Hot_Air_SCAT", by_id["environmental-heat"]["revealGhostIds"])
         self.assertIn("Plumbing__C172P_Throttle_Control_Cable", by_id["controls-indicating"]["componentIds"])
+        self.assertIn("Tach__C172P_Tachometer_Drive_Cable", by_id["controls-indicating"]["componentIds"])
         self.assertIn("Firewall__0553006-207_Firewall_Bulkhead_Sheet", by_id["fire-protection"]["componentIds"])
         # Honest passive containment check: C172P fire protection description explicitly states no active bottle
         self.assertIn("NO active engine fire-extinguisher bottle", by_id["fire-protection"]["description"])

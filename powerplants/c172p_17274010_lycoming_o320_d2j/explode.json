@@ -1,6 +1,13 @@
 {
   "schema": "medis.explode-exceptions/v1",
   "extends": "../../engines/lycoming_o320_d2j/explode.json",
+  "roles": [
+    {
+      "parts": "Hw_vacuum-(washer|lock|nut)__",
+      "role": "vacuum_pump",
+      "reason": "These nuts hold the pump on the adapter's studs, so they come off with it."
+    }
+  ],
   "leaves_before": [
     {
       "unit": "intake_pipes:4",

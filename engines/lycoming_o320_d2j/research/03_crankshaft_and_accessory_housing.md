@@ -38,7 +38,7 @@ Per `PC-O-320-D2J` Fig. 4 (p.7) and `SI-1098Q` Tables 1–2:
 ## 3. Accessory Housing (`21A21533-05`), Covers & Oil Pump (`PC-O-320-D2J` Figs. 15–19)
 
 Inspection of `PC-O-320-D2J` Fig. 15 (p.28–29) resolves the exact O-320-D2J accessory-housing configuration:
-- **Housing Assembly**: `21A21533-05`, mated to the crankcase rear face with **`73818` gasket** and **12 attaching bolts** (`9× LW-25-0.94`, `1× LW-25-1.13`, `2× LW-25-1.44`, Fig. 16) — identical flange perimeter and bolt pattern to IO-320-B1A's `76112`.
+- **Housing Assembly**: `21A21533-05`, mated to the crankcase rear face with **`73818` gasket** and **12 attaching bolts** (`9× LW-25-0.94`, `1× LW-25-1.13`, `2× LW-25-1.44`, Fig. 16) — identical flange perimeter and bolt pattern to IO-320-B1A's `76112`. The bolt places, the outline and every pad and passage are in [dossier 08](08_rear_joint_and_housing_casting.md).
 - **Fuel Pump Pad (Blanked with Cover Plate, Fig. 17)**: `03D23350` cover + `60096` gasket + `2× LW-38-0.75` bolts. (Cessna 172P is high-wing gravity-fed; no mechanical fuel pump is installed.)
 - **Propeller Governor Pad (Blanked with Cover Plate, Fig. 18)**: `69106` cover + `69551` gasket + `4× 5/16-18` nuts/washers.
 - **Vacuum Pump Pad (Fig. 18)**: `61098` adapter + `72970` driven gear + `61183` / `8313` gaskets + `60430` cover (or `Airborne 211CC` vacuum pump on C172P).

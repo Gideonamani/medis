@@ -146,7 +146,7 @@ EARLESS = ((150.0, 58.0, 30.0), (150.0, 6.0, 25.0), (127.0, -24.0, 20.0), (127.0
            (165.9, -135.0, 6.0), (165.9, -175.0, 0.0))
 
 
-def _pad_line(pad: Pad) -> tuple[tuple[float, float], tuple[float, float]]:
+def pad_line(pad: Pad) -> tuple[tuple[float, float], tuple[float, float]]:
     """(|y|, z) of the pad's inner and outer edge."""
     a, w = math.radians(pad.angle_deg), FOOT_WIDTH / 2 + 1.0
     y, z = abs(pad.point[1]), pad.point[2]
@@ -155,7 +155,7 @@ def _pad_line(pad: Pad) -> tuple[tuple[float, float], tuple[float, float]]:
 
 def pad_stock(x_rear: float, sump_z: float, peak_z: float, pad: Pad) -> bd.Solid:
     """One half's rear flange with a sloped pad where a four-cylinder case has its upper ear, and no lower ear."""
-    side, (inner, outer) = pad.side, _pad_line(pad)
+    side, (inner, outer) = pad.side, pad_line(pad)
     flange = mount_flange.rear_flange(x_rear, sump_z, peak_z, side)
     keep = [(-10.0, peak_z + 20.0, 0.0), (30.0, peak_z + 20.0, 0.0), (76.0, peak_z - 10.0, 20.0), (*inner, 0.0), (*outer, 5.0),
             *EARLESS, (-10.0, sump_z - 20.0, 0.0)]
