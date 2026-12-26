@@ -196,6 +196,10 @@ def classify_part(part: dict, model: str) -> dict:
         return result("exhaust")
     if starts("ducting__"):
         return result("environmental_pneumatic" if has("cabin") else "induction")
+    if starts("vacuum__"):
+        return result("environmental_pneumatic")
+    if starts("tach__"):
+        return result("controls_indicating", note="Flexible drive from the engine's tachometer shaft to the cockpit gauge.")
     if starts("plumbing__"):
         if has("control_cable"):
             target = "induction" if has("carb_heat") else "fuel_metering"

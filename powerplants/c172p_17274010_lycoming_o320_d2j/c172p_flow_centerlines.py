@@ -280,10 +280,12 @@ def environmental_flow_centerlines() -> dict[str, list[tuple[float, float, float
 
 @cache
 def controls_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
-    """Bowden engine control cable centrelines (firewall -> cockpit-commanded lever), engine world mm (#170 Wave 2).
+    """Bowden engine control cable centrelines (firewall -> cockpit-commanded lever) and the tachometer cable's (engine ->
+    firewall), engine world mm (#170 Wave 2).
 
-    Keys: `throttle_cable`, `mixture_cable`, `carb_heat_cable`.
+    Keys: `throttle_cable`, `mixture_cable`, `carb_heat_cable`, `tachometer_cable`.
     """
+    from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_engine_accessories import tach_cable_path
     from powerplants.c172p_17274010_lycoming_o320_d2j.c172p_plumbing import control_cable_paths
 
     paths = control_cable_paths()
@@ -291,6 +293,7 @@ def controls_flow_centerlines() -> dict[str, list[tuple[float, float, float]]]:
         "throttle_cable": sample_path(paths["throttle"]),
         "mixture_cable": sample_path(paths["mixture"]),
         "carb_heat_cable": sample_path(paths["carb_heat"]),
+        "tachometer_cable": sample_path(tach_cable_path()),
     }
 
 

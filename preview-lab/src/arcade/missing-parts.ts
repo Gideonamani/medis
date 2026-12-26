@@ -11,6 +11,7 @@ const aliases: Record<string, string[]> = {
   'oil-cooler': [],
   'oil-filter': [],
   dipstick: ['dipstick', 'oil dipstick', 'oil filler', 'oil filler tube'],
+  'vacuum-pump': ['suction pump', 'dry air pump', 'vac pump'],
   spinner: ['propeller spinner'],
   muffler: ['silencer', 'exhaust muffler'],
   battery: ['aircraft battery'],

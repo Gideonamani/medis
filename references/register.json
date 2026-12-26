@@ -310,7 +310,8 @@
         "engines/lycoming_o320_d2j/subassemblies/oil_sump_lw10828.py",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/02_c172p_carb_heat_airbox.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/12_c172p_ignition_harness.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md"
       ]
     },
     {
@@ -890,6 +891,40 @@
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/04_c172p_no3_carb_heat_shroud.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/06_c172p_baffles_and_cowling.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md"
+      ]
+    },
+    {
+      "id": "cessna-172-ipc-1975-76",
+      "doc_no": "172 Parts Catalog 1975-1976",
+      "title": "Cessna 172 and F172 Illustrated Parts Catalog, model years 1975 to 1976",
+      "publisher": "Cessna",
+      "kind": "airframe-parts-catalog",
+      "edition": "15 June 1975, scan sold by UserFriendlyCDs, 2009",
+      "applicability": "Cessna 172 and F172, model years 1975 and 1976; a similar model to the 172P, with the same C431003-0101 vacuum pump",
+      "purpose": "Fig. 91 (printed pp. 210-212) gives the vacuum pump's elbow, exhaust tube, hose length, clamps and relief valve fitted on the C172P installation.",
+      "supports": [
+        "c172p_17274010_lycoming_o320_d2j"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Already in the owner's Drive, saved there 7 September 2026; the address it came from was not recorded"
+      },
+      "file": {
+        "name": "Cessna_172_Parts_Catalog_1975-1976.pdf",
+        "bytes": 7513706,
+        "pages": 302,
+        "sha256": "c0a87819259a1d3a680a4c22818e5bf05758cb506019a517bfebc337d8886102"
+      },
+      "drive": {
+        "id": "1LFsteqsdQ-PJ8rSrGTuXMlxy-NIOTQdX",
+        "path": "MEDIS/Reference/Airframe/Cessna 172P/Cessna_172_Parts_Catalog_1975-1976.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the owner's copy; Drive reports the same byte count for the copy filed here.",
+      "cited_by": [
+        "accessories/airborne_211cc/README.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     },
     {
@@ -1570,6 +1605,7 @@
       "integrity_check": "2026-12-06: Uploaded to Reference/Airframe/Cessna 172P/; Drive metadata byte count (990,304 B) and SHA-256 verified; every photo visually inspected.",
       "cited_by": [
         "powerplants/c172p_17274010_lycoming_o320_d2j/research/09_c172p_firewall_mount_and_battery.md",
+        "powerplants/c172p_17274010_lycoming_o320_d2j/research/19_c172p_vacuum_pump_lines.md",
         "powerplants/c172p_17274010_lycoming_o320_d2j/spec.py"
       ]
     },
