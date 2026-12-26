@@ -92,6 +92,19 @@ class SweepTests(unittest.TestCase):
         both = Plan(moves={k: [Move((0, 0, 100), 0.0, 1.0)] for k in "ab"}, duration=1.0)
         self.assertEqual(sweep(parts, both, workers=1)["hits"], [])
 
+    def test_sweep_reports_two_parts_drawn_in_the_same_place(self) -> None:
+        """Sliding along an overlap that was there at rest is no path hit, so the case cut into cylinder 4 unseen (#535)."""
+        from core.explode_paths import REST_MM3, sweep
+
+        out = Plan(moves={"cylinder": [Move((0, 0, 100), 0.0, 1.0)]}, duration=1.0)
+        for deep, expected in ((25.0, 1), (10.0, 0)):  # 10,000 and 4,000 mm3
+            parts = [self._box("case", (40, 40, 40), (0, 0, 0)), self._box("cylinder", (20, 20, 40), (0, 0, 40.0 - deep))]
+            with self.subTest(deep=deep):
+                report = sweep(parts, out, workers=1)
+                self.assertEqual(report["hits"], [])
+                self.assertEqual(len(report["at_rest"]), expected, report)
+                self.assertEqual(20 * 20 * deep > REST_MM3, bool(expected))
+
 
 if __name__ == "__main__":
     unittest.main()

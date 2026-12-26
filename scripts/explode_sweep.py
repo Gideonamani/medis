@@ -28,7 +28,8 @@ def sweep_model(model: str, parts: Sequence[tuple[str, object]], stated: Mapping
                 focus: Sequence[str] | None = None, step_mm: float = STEP_MM, tol_mm3: float = TOL_MM3,
                 workers: int | None = None, remember=None) -> dict:
     """The report of one model. `hits` and `final_pose_hits` are failures. A flexible part's path (`pulled_past`) and
-    the contacts its explode.json allows (`accepted`) are not."""
+    the contacts its explode.json allows (`accepted`) are not. `at_rest` holds the pairs drawn into each other before
+    anything moves, which are failures too."""
     known, plan = exceptions_for(model), plan_for(model, boxes_of(parts), played, stated)
     shown = [(l, s) for l, s in parts if l not in plan.hidden]
     report = sweep(shown, plan, focus, step_mm=step_mm, tol_mm3=tol_mm3, workers=workers, remember=remember)
@@ -37,15 +38,18 @@ def sweep_model(model: str, parts: Sequence[tuple[str, object]], stated: Mapping
     report["hits"] = [h for h in report["hits"] if h not in report["pulled_past"]]
     report["accepted"] = [h for h in report["hits"] if not isinstance(h[3], str) and known.accepts(h[0], h[1], h[3])]
     report["hits"] = [h for h in report["hits"] if h not in report["accepted"]]
+    report["at_rest"] = [h for h in report["at_rest"] if not (is_flexible(h[0]) or is_flexible(h[1]) or known.accepts(*h))]
     return report | {"model": model, "hidden": plan.hidden}
 
 
 def failures(report: dict) -> list[str]:
-    return [" ".join(map(str, ("PATH", *h))) for h in report["hits"]] + [" ".join(map(str, ("END ", *h))) for h in report["final_pose_hits"]]
+    return [" ".join(map(str, ("PATH", *h))) for h in report["hits"]] + [" ".join(map(str, ("END ", *h))) for h in report["final_pose_hits"]] + [
+        " ".join(map(str, ("REST", *h))) for h in report["at_rest"]]
 
 
 def summary(report: dict) -> str:
     return (f"{report['pairs_swept']} pairs swept, {len(report['hits'])} path hit(s), {len(report['final_pose_hits'])} end-pose hit(s), "
+            f"{len(report['at_rest'])} overlap(s) at rest, "
             f"{len(report['pulled_past'])} flexible line(s) pulled past, {len(report['accepted'])} accepted contact(s)")
 
 
