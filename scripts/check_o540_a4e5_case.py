@@ -35,6 +35,8 @@ from core.shared_parts import sharing  # noqa: E402
 from engines.lycoming_o540_a4e5 import interfaces as I  # noqa: E402
 from engines.lycoming_o540_a4e5.spec import S  # noqa: E402
 from engines.lycoming_o540_a4e5.subassemblies import crankcase as CC  # noqa: E402
+from families.lycoming_parallel_valve import six_case  # noqa: E402
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import MAGNETO_YZ  # noqa: E402
 from families.lycoming_parallel_valve.crankcase import CHAMBER_SIDE_UZ, CHAMBER_WALL, crank_bays  # noqa: E402
 from engines.lycoming_o540_a4e5.subassemblies import counterweights as Q  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain import counterweights as W, piston_rod as P  # noqa: E402
@@ -46,6 +48,7 @@ from families.lycoming_parallel_valve.wide_deck import rear_joint  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
 MESH_MM = 0.1
+LEAST_WALL = 4.0  # mm of metal between the gear chamber and the outside
 LOOK_MM = 6.0
 LIMITS = {"crank-case": 1.0, "rod-case": 0.9, "cam-case": 1.1, "rod-cam": 0.9, "rod-rod": 2.0,
           "weight-case": 1.0, "weight-rod": 0.6, "weight-piston": 2.0, "weight-cam": 1.0}  # mm; the crankshaft's is its end play
@@ -104,16 +107,21 @@ def counterweight_faults(crank_mesh: m3.Manifold, parts: list[m3.Manifold]) -> t
 
 
 def chamber_gaps(case: m3.Manifold, side: int) -> list[str]:
-    """Places on the middle of the chamber's side wall, between the joint and the bearing wall, that are not all metal."""
-    gaps, size = [], 1.0
+    """Places along the chamber's side wall, between the joint and the bearing wall, with less than `LEAST_WALL` of metal in the
+    way out. The wall swells out round the magneto gears, so each is a line from inside the straight wall to well outside."""
+    gaps = []
+    # The bearing's boss stands inside the wall and must not pass for it.
+    boss = m3.Manifold.cylinder(60.0, six_case.BOSS_D / 2 + 0.3, center=True).rotate([0.0, 90.0, 0.0]).translate(
+        [I.X_REAR_WALL, side * MAGNETO_YZ[0], MAGNETO_YZ[1]])
     for (y0, z0), (y1, z1) in zip(CHAMBER_SIDE_UZ[:5], CHAMBER_SIDE_UZ[1:5]):
         for t in (0.2, 0.5, 0.8):
             y, z = side * (y0 + t * (y1 - y0) + 0.6 * CHAMBER_WALL), z0 + t * (z1 - z0)
             if any(math.hypot(y - hy, z - hz) < 5.0 for hy, hz in (*rear_joint.BOLT_CENTERS, *REAR_JOINT_DOWELS_YZ)):
                 continue  # in one of the rear joint's own bolt or dowel holes, 8 mm at most
             for x in np.linspace(I.X_CRANKCASE_REAR + 10.0, I.X_REAR_WALL + 8.0, 5):
-                probe = m3.Manifold.cube([size] * 3, True).translate([float(x), y, z])
-                if (probe ^ case).volume() < 0.999 * size**3:
+                way_out = m3.Manifold.cube([0.5, 60.0, 0.5], True).translate([float(x), y + side * 26.0, z])
+                metal = [piece.bounding_box() for piece in ((way_out - boss) ^ case).decompose()]
+                if max((b[4] - b[1] for b in metal), default=0.0) < LEAST_WALL:
                     gaps.append(f"no wall at X {x:.1f}, Y {y:.1f}, Z {z:.1f}")
     return gaps
 

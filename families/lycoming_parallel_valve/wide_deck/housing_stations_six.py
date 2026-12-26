@@ -9,8 +9,14 @@ bolts, so places taken from it are `reconstructed` to about that.
 from __future__ import annotations
 
 from families.lycoming_parallel_valve.wide_deck.housing_stations import *  # noqa: F403
-from families.lycoming_parallel_valve.wide_deck.housing_stations import Outline
-from families.lycoming_parallel_valve.wide_deck.six_gear_train import IDLER_LEFT_YZ, IDLER_RIGHT_YZ
+from families.lycoming_parallel_valve.wide_deck.housing_stations import MAGNETO_STUDS_YZ as _STUDS, MAGNETO_YZ as _MAGNETO, Outline
+from families.lycoming_parallel_valve.wide_deck.six_gear_train import IDLER_LEFT_YZ, IDLER_RIGHT_YZ, MAGNETO_YZ
+
+# The magnetos stand where the six's larger gears need them, half a millimetre further out than the four's.
+MAGNETO_STUDS_YZ: Outline = tuple((y + MAGNETO_YZ[0] - _MAGNETO[0], z) for y, z in _STUDS)
+MAGNETO_ADAPTER = (90.0, 20.0, 62.0)  # its ring's diameter, its two ears' width, and how far they reach from the middle
+# Gasket 62224's eight corners, along and across the line through the studs.
+MAGNETO_GASKET: Outline = ((62.0, -9.0), (62.0, 9.0), (18.0, 44.0), (-18.0, 44.0), (-62.0, 9.0), (-62.0, -9.0), (-18.0, -44.0), (18.0, -44.0))
 
 # Straight between its corner screws, where the four's follows each one.
 FILTER_PAD: Outline = (
@@ -20,9 +26,10 @@ FILTER_PAD: Outline = (
 LEAD_CLIP_Y = None
 
 # The idler gears' shafts end 30 mm behind the joint (measured on photograph 01, dossier 07), further than the four's wall.
-# Fig. 15 draws a round bulge over each.
+# Fig. 15 draws a round bulge over each. Its hollow steps in past the hub, where only the shaft needs room: the magnetos' adapters
+# sit against that side.
 CORE_PLUGS_YZ = ()
-IDLER_BULGES = tuple((yz, 29.0, 33.0, 38.0, 38.5) for yz in (IDLER_LEFT_YZ, IDLER_RIGHT_YZ))
+IDLER_BULGES = tuple((yz, ((29.0, 21.0), (18.0, 33.0)), 38.0, 38.5) for yz in (IDLER_LEFT_YZ, IDLER_RIGHT_YZ))
 IDLER_SWEEP_D = 98.6  # their larger rows turn just inside the housing's mouth
 # The pump's body reaches 44 mm to port, so the room for it does too, and the spine outside is as much wider.
 PUMP_ROOM: Outline = ((46, 32), (-39, 32), (-41, -20), (-40, -60), (46, -60))

@@ -24,7 +24,7 @@ Lycoming 60294-7-13 Fig. 2-8 draws a six's gear train and prints ratios, not tee
 
 Evidence: `derived`, except the 36, which was also counted on a photograph of an idler. The front rows are 8 pitch, as on the four (26 teeth are 3.250 in, Fig. 2-10). Fig. 2-8 draws the rear row 1.11 times as large, which makes it 10 pitch: 36 teeth, 3.600 in.
 
-The left idler meets the crankshaft and camshaft gears, so it stands where the four's does. The right one meets the crankshaft gear and its magneto's, which puts it at (−55.1, −28.3), 3 mm from the four's. Its pad on the case moves with it.
+The left idler meets the crankshaft and camshaft gears, so it stands where the four's does. The right one meets the crankshaft gear and its magneto's, which puts it at (−55.3, −27.9), 3 mm from the four's. Its pad on the case moves with it.
 
 ## Where they stand along the engine
 
@@ -55,7 +55,7 @@ Picture: Drive `1y0sxAgF5YHqlbi_b4iTCK7Ld3cnxOf-n`, sha256 `3125135f5bc497cd4e6f
 - **The pump's body** is the four's photographed 78528 body, which Fig. 16 resembles. `78531`'s own sizes, and the impellers' tooth counts, are not published; 12 teeth each is `illustrative`. The studs are shown shorter than their 2-1/8 in, because that body is thin.
 - **Photograph 01's left idler** has an eccentric for a fuel pump. The A4E5 lists one part number for both idlers and covers its fuel pump pad, so it has none here.
 - **Widths of the tooth rows** are good to about 1.5 mm.
-- Not built: governor gears, magneto gears and adapters.
+- Not built: governor gears. The magnetos' drives are in dossier 09, which moved the starboard idler 0.4 mm.
 
 ## Takeaway
 

@@ -74,7 +74,7 @@ def _stock(k: CastPart, sump_z: float, H: ModuleType) -> list[bd.Solid]:
         k.rod(H.PUMP_RIB[0], (H.PUMP_RIB[1][0], sump_z + 16.0, H.PUMP_RIB[1][1]), H.PUMP_RIB_D),
         k.rod(H.COOLER_TO_FILTER[0], H.COOLER_TO_FILTER[1], 24.0),
         *(k.boss(*boss) for boss in H.PLUG_BOSSES),
-        *(k.boss(yz, 14.0, out, od, 4.0, edge=6.0) for yz, _, _, od, out in H.IDLER_BULGES),
+        *(k.boss(yz, 14.0, out, od, 4.0, edge=6.0) for yz, _, od, out in H.IDLER_BULGES),
         *(k.rod(*rod, False) for rod in H.SIDE_BOSSES),
         *(k.block(*block, 1.5) for block in H.PLUG_BLOCKS),
         *(bd.Solid.extrude(bd.Face(bd.Wire.make_rect(d1, y1 - y0, bd.Plane((k.origin.X - d1 / 2, side * (y0 + y1) / 2, sump_z)))), (0, 0, SUMP_FOOT_THICKNESS))
@@ -149,7 +149,7 @@ def build(fit: Fit, sump_foot: list[bd.Solid], part_number: str, stations: Modul
         *(k.bar(yz, depth, 90.0 if abs(yz[1]) > 100 or abs(yz[0]) > 110 else 46.0, 17.5) for yz, depth in lugs.items()),
         *(k.bar(yz, -1.0, 40.0, clear) for yz in rear_joint.BOLT_CENTERS),
         *(k.bar(yz, -1.0, 9.0, 8.0) for yz in REAR_JOINT_DOWELS_YZ),
-        *(k.bar(yz, 8.0, deep, d) for yz, d, deep, _, _ in H.IDLER_BULGES),
+        *(k.bar(yz, 8.0, deep, d) for yz, hollow, *_ in H.IDLER_BULGES for d, deep in hollow),
         *(k.bar(yz, -1.0, 9.0, H.IDLER_SWEEP_D) for yz, *_ in H.IDLER_BULGES),
         k.bar(H.VACUUM_YZ, 10.0, 40.0, H.VACUUM_BORE_D),
         k.bar((0.0, 114.3), 10.0, 100.0, 13.0), k.bar((0.0, 114.3), 10.0, 25.0, 22.0),

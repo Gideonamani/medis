@@ -491,7 +491,8 @@
         "engines/lycoming_o320_e2d/subassemblies/fuel_pump.py",
         "engines/lycoming_o540_a4e5/research/07_rear_gears_and_oil_pump.md",
         "families/lycoming_parallel_valve/wide_deck/six_gear_train.py",
-        "scripts/check_o540_a4e5_gears.py"
+        "scripts/check_o540_a4e5_gears.py",
+        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md"
       ]
     },
     {
@@ -2314,7 +2315,8 @@
         "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
         "engines/lycoming_o540_a4e5/research/08_counterweights.md",
         "engines/lycoming_o540_a4e5/spec.py",
-        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py"
+        "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
+        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md"
       ]
     },
     {
@@ -2618,7 +2620,8 @@
         "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md",
         "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md",
         "engines/lycoming_o540_a4e5/research/08_counterweights.md",
-        "engines/lycoming_o540_a4e5/spec.py"
+        "engines/lycoming_o540_a4e5/spec.py",
+        "engines/lycoming_o540_a4e5/research/09_magnetos_and_drives.md"
       ]
     },
     {

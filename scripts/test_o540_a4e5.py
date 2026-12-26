@@ -72,7 +72,9 @@ class O540A4E5Test(unittest.TestCase):
         self.assertEqual(train.speed("cam"), 0.5 * I.CRANK_ROTATION_SIGN)
         self.assertEqual(train.speed("idler_ul"), -train.speed("cam"))
         self.assertEqual(train.speed("idler_lr"), -train.speed("cam"))
-        self.assertEqual(0.5 * T.IDLER_MAGNETO_T / T.MAGNETO_T, 1.5)
+        for magneto in ("mag_left", "mag_right"):  # the way the crankshaft turns, half as fast again
+            self.assertEqual(train.speed(magneto), 1.5 * I.CRANK_ROTATION_SIGN)
+            self.assertAlmostEqual(train.center_distance(magneto, train[magneto].driver), T.IDLER_TO_MAGNETO)
 
     def test_the_idlers_stand_where_their_gears_meet(self) -> None:
         left, right = I.IDLER_GEAR_CENTERS_YZ

@@ -53,7 +53,7 @@ Fig. 16 points the two 1.44 in bolts at the lowest hole on each leg and the 1.13
 - **The passage and the stud.** On the four, where the rib is visible outside, the stud still stands in the passage. One of the two depths is wrong.
 - **Item 9, shield `76156`.** Fig. 15 draws it as a cover on the pump's three studs. The D2J's figure has the same number on a round shield on the tachometer drive's boss, which is what is modelled.
 - **Tachometer collar.** Fig. 15 shows about eight threads on it; it is drawn plain and as long as the four's.
-- Not fitted yet: the magnetos and filter. The gears and oil pump are in [dossier 07](07_rear_gears_and_oil_pump.md).
+- Not fitted yet: the filter. The gears and oil pump are in [dossier 07](07_rear_gears_and_oil_pump.md), the magnetos in [dossier 09](09_magnetos_and_drives.md).
 - What would settle the places: a square-on photograph of a loose `21C21539-02` with a ruler, and one from the side.
 
 ## Takeaway

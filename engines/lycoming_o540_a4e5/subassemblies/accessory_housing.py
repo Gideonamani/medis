@@ -8,6 +8,7 @@ foot that follows the six's own sump. See dossier 06.
 from __future__ import annotations
 
 import copy
+from math import atan2, degrees
 
 import build123d as bd
 from cad import model
@@ -66,6 +67,15 @@ def build_casting() -> bd.Solid:
         holes.append(C.cyl_along(p - n * (PLUG_IN + 0.3), p + n * 6.0, d + THREAD))
     holes += [K.bar(yz, H.FUEL_PUMP_DEPTH - 14.0, H.FUEL_PUMP_DEPTH + 2.0, HW.SIZE["3/8"][0] + THREAD) for yz in FUEL_PUMP_SCREWS_YZ]
     holes.append(K.block(inset(VACUUM_COVER, -1.0), H.VACUUM_DEPTH + 0.01, H.VACUUM_DEPTH + 8.0, corner=6.0, edge=0.0))  # room for the cover
+    # The bulges over the idlers and the block beside the starboard magneto stand further out than the magnetos' pads, so
+    # they are cut back where the adapters sit.
+    ring, wide, reach = (size + 1.5 for size in H.MAGNETO_ADAPTER)
+    d = H.MAGNETO_PAD_DEPTH
+    for side, yz in zip((1, -1), MAGNETOS_YZ):
+        turn = degrees(atan2(H.MAGNETO_STUDS_YZ[0][1] - yz[1], side * H.MAGNETO_STUDS_YZ[0][0] - yz[0]))
+        ears = turned(((reach, -wide / 2), (reach, wide / 2), (-reach, wide / 2), (-reach, -wide / 2)), yz, turn)
+        gasket = turned(inset(H.MAGNETO_GASKET, -0.7), yz, turn)
+        holes += [K.bar(yz, d, d + 30.0, ring), *(K.block(outline, d, d + 30.0, edge=0.0) for outline in (ears, gasket))]
     return styled(single_solid(body.cut(*holes, _shield()), "21C21539-02"), "21C21539-02_Accessory_Housing", Palette.ALODINE_TAN)
 
 

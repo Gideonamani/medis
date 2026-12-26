@@ -3,7 +3,7 @@
     13T crankshaft gear 13S19647
       -> 26T front row of the left idler 71668 -> 26T camshaft gear          (camshaft 0.5 to 1)
       -> 26T front row of the right idler 71668
-    36T rear row of either idler -> 12T magneto gear                         (magnetos 1.5 to 1, not modelled yet)
+    36T rear row of either idler -> 12T magneto gear                         (magnetos 1.5 to 1)
 
 A six turns its magnetos half as fast again as a four, so each idler has a second, larger row for them. Lycoming 60294-7-13
 Fig. 2-8 draws the train and gives the ratios, but no tooth counts. These are the whole numbers that give every published
@@ -15,7 +15,7 @@ Importing this builds no solid.
 
 from __future__ import annotations
 
-from math import acos, atan2, cos, hypot, sin
+from math import acos, atan2, cos, hypot, sin, sqrt
 
 from core.gear_train import Gear, GearTrain
 from families.lycoming_parallel_valve.wide_deck.spec import S
@@ -37,10 +37,11 @@ def _between(a: tuple[float, float], ra: float, b: tuple[float, float], rb: floa
 
 
 CAM_YZ = (0.0, S.camshaft_z)
-MAGNETO_YZ = (97.0, 16.0)  # measured, `housing_stations.MAGNETO_YZ`: the left one; the right one mirrors it
-# derived: each idler stands where it meets the crankshaft gear and its other gear. The left one meets the camshaft's, and is
-# then 60.5 mm from its magneto, where the teeth need 61.0. The right one meets its magneto's.
+# derived: each idler stands where it meets the crankshaft gear and its other gear. The left one meets the camshaft's, and its
+# magneto stands where the teeth need it, at the height measured on the four (`housing_stations.MAGNETO_YZ`): 97.5 mm out,
+# against 97.0 there and 98.6 on photograph 01. The right magneto mirrors the left, and the right idler meets it.
 IDLER_LEFT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, CAM_YZ, IDLER_TO_CAM, -1)
+MAGNETO_YZ = (IDLER_LEFT_YZ[0] + sqrt(IDLER_TO_MAGNETO ** 2 - (16.0 - IDLER_LEFT_YZ[1]) ** 2), 16.0)
 IDLER_RIGHT_YZ = _between((0.0, 0.0), CRANK_TO_IDLER, (-MAGNETO_YZ[0], MAGNETO_YZ[1]), IDLER_TO_MAGNETO, 1)
 
 
@@ -51,4 +52,7 @@ def gear_train(crank_sign: int) -> GearTrain:
         Gear("idler_ul", ("71668_idler_gear_left",), IDLER_LEFT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
         Gear("idler_lr", ("71668_idler_gear_right",), IDLER_RIGHT_YZ, IDLER_T, "crank", evidence=f"derived: {fig}; rear row 36T, counted"),
         Gear("cam", ("15n23374_camshaft",), CAM_YZ, CAM_T, "idler_ul", evidence=f"derived: 0.50 to 1, {fig}"),
+        *(Gear(key, (number,), (side * MAGNETO_YZ[0], MAGNETO_YZ[1]), MAGNETO_T, idler, driver_teeth=IDLER_MAGNETO_T,
+               evidence=f"derived: 1.50 to 1 from 36T, {fig}")
+          for key, number, side, idler in (("mag_left", "lw-19096", 1, "idler_ul"), ("mag_right", "lw-19100", -1, "idler_lr"))),
     ))
