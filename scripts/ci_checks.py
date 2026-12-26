@@ -196,6 +196,7 @@ CHECKS: tuple[Check, ...] = (
     Check("o540-case", (PY, "scripts/check_o540_a4e5_case.py", "--json", "{out}/o540_case.json"), "cad", shard="o540", engines=()),
     Check("o540-sump", (PY, "scripts/check_o540_a4e5_sump.py", "--json", "{out}/o540_sump.json"), "cad", shard="o540", engines=()),
     Check("o540-housing", (PY, "scripts/check_o540_a4e5_housing.py", "--json", "{out}/o540_housing.json"), "cad", shard="o540", engines=()),
+    Check("o540-gears", (PY, "scripts/check_o540_a4e5_gears.py", "--json", "{out}/o540_gears.json"), "cad", shard="o540", engines=()),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

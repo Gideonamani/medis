@@ -30,6 +30,8 @@ It is a sister of the O-320-D2J's `21A21533-05` ([dossier 08](../../lycoming_o32
 | Plugs `1102` ×4 | Two in a square block at the end of the passage to the engine, one in a boss on the filter block's flank, one on top of the cooler-return boss | reconstructed, Fig. 15 |
 | Passage from filter to engine | No rib outside; it runs inside, in front of the magneto stud | derived |
 | Wall between the two lower pads | Stands almost as far out as they do | reconstructed, Fig. 15 |
+| Round bulge over each idler gear's shaft | 38 mm across, 38.5 mm deep | place and depth from dossier 07, shape from Fig. 15 |
+| Room for the pump's body, and the spine outside it | 6 mm wider to port | derived: the pump's body reaches 44 mm |
 | Elbow `02A21126` | On the cooler-supply boss | place from Fig. 15, shape illustrative |
 
 All three pads are covered on this engine: governor `69106`, vacuum pump `60430`, fuel pump `03D23350`. The vacuum pad's studs are long enough for a pump's drive, so a spacer `68593` on each takes up the difference; its length, 38 mm, is derived from the stud's.
@@ -51,7 +53,7 @@ Fig. 16 points the two 1.44 in bolts at the lowest hole on each leg and the 1.13
 - **The passage and the stud.** On the four, where the rib is visible outside, the stud still stands in the passage. One of the two depths is wrong.
 - **Item 9, shield `76156`.** Fig. 15 draws it as a cover on the pump's three studs. The D2J's figure has the same number on a round shield on the tachometer drive's boss, which is what is modelled.
 - **Tachometer collar.** Fig. 15 shows about eight threads on it; it is drawn plain and as long as the four's.
-- Not fitted yet: oil pump `78531`, the gears, magnetos and filter.
+- Not fitted yet: the magnetos and filter. The gears and oil pump are in [dossier 07](07_rear_gears_and_oil_pump.md).
 - What would settle the places: a square-on photograph of a loose `21C21539-02` with a ruler, and one from the side.
 
 ## Takeaway

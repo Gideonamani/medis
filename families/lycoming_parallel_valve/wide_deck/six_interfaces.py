@@ -17,14 +17,14 @@ bolted brackets, `mount_bracket`), the four's oil filler, its gear teeth, and it
 from __future__ import annotations
 
 from core.engine_interface import CylinderStation, TappetGuide, flat_engine_cylinders
-from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR
+from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train
 from families.lycoming_parallel_valve.wide_deck.spec import S
 
 LEFT_OUT = ("DATUMS", "ALT_ADJUSTING_BOSS", "X_CENTER_MAIN_CENTER", "X_CENTER_MAIN_START", "X_CENTER_MAIN_END", "LIFTING_STRAP_BOLT_X",
             "X_TIMING_GEAR_CENTER", "GOVERNOR_MOUNT_YZ", "FUEL_PUMP_MOUNT_YZ", "VACUUM_MOUNT_YZ", "GOV_OIL_BOSS_XYZ",
             "FILLER", "OIL_COOLER_PORTS", "OIL_SCREEN_MOUNT_YZ",
             "CRANK_GEAR_TEETH", "IDLER_GEAR_TEETH", "CAM_GEAR_TEETH", "CRANK_GEAR_PD", "IDLER_GEAR_PD", "CAM_GEAR_PD",
-            "SUMP_CASE_BOLT_XY", "X_ACCESSORY_BACK", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
+            "SUMP_CASE_BOLT_XY", "X_ACCESSORY_BACK", "IDLER_GEAR_CENTERS_YZ", "ACCESSORY_HOUSING_OPTIONS", "OIL_RELIEF_BOSS_XYZ", "PROP_FLANGE_BUSHINGS")
 LEFT_OUT_STARTS = ("DYNAFOCAL", "X_DYNAFOCAL", "LEGACY", "OIL_FILLER", "MAGNETO", "REBUILT_COOLER")
 globals().update({n: getattr(FOUR, n) for n in FOUR.__all__
                   if n.isupper() and n not in LEFT_OUT and not n.startswith(LEFT_OUT_STARTS)})
@@ -61,6 +61,8 @@ X_CRANK_GEAR_HUB_AFT = FOUR.X_CRANK_GEAR_HUB_AFT - PITCH
 X_CRANKCASE_REAR = X_CYL6 - REAR_FACE_BEHIND_LAST
 X_REAR_WALL = FOUR.X_CRANKCASE_REAR - PITCH  # where a four's rear face would be, which the bosses round the bearing are placed from
 SUMP_FLANGE_X_MIN = X_CRANKCASE_REAR
+
+IDLER_GEAR_CENTERS_YZ = (six_gear_train.IDLER_LEFT_YZ, six_gear_train.IDLER_RIGHT_YZ)
 
 THRU_STUD_BULKHEAD_XS = (*FOUR.THRU_STUD_BULKHEAD_XS[:2], *(x - PITCH for x in FOUR.THRU_STUD_BULKHEAD_XS[1:]))
 

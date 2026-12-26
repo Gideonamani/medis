@@ -97,6 +97,9 @@ GOVERNOR_OIL_YZ: YZ = (-47.5, -56.5)
 
 # Round plugs in the cores over the two idler gears, 26 mm (L01-02 Fig. 2).
 CORE_PLUGS_YZ: Outline = ((43.5, 34.0), (-54.4, -30.0))
+# Bulges over the ends of the idler gears' shafts: centre, pocket diameter and depth, bulge diameter and depth.
+IDLER_BULGES: tuple = ()
+PUMP_ROOM: Outline = ((39, 30), (-39, 30), (-41, -20), (-40, -60), (40, -60))
 # Oil passages, as cast ribs with a drilled bore: (Y, Z, depth) from end to end.
 FILTER_TO_ENGINE = ((-108.0, 73.0, 17.0), (11.0, 53.7, 34.0))
 COOLER_TO_FILTER = ((74.0, 100.3, 40.0), (28.0, 56.6, 50.0))

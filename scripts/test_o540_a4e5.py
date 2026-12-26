@@ -11,7 +11,7 @@ from core.evidence import EvidenceStatus
 from engines.lycoming_o360_a4m.spec import S as A4M
 from engines.lycoming_o540_a4e5 import interfaces as I
 from engines.lycoming_o540_a4e5.spec import S, SPEC
-from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR
+from families.lycoming_parallel_valve.wide_deck import interfaces as FOUR, six_gear_train as T
 from families.lycoming_parallel_valve.wide_deck.spec import WIDE_DECK
 
 HAS_CAD = importlib.util.find_spec("build123d") is not None
@@ -65,6 +65,22 @@ class O540A4E5Test(unittest.TestCase):
                 for b in row[i + 1:]:
                     self.assertGreater(math.dist(a[:2], b[:2]), 25.0)
         self.assertTrue(all(x < I.X_CRANKCASE_REAR - 8.0 for x, _ in I.ACCESSORY_SUMP_BOLT_XY))
+
+    def test_the_gears_give_every_ratio_the_manual_prints(self) -> None:
+        train = T.gear_train(I.CRANK_ROTATION_SIGN)
+        self.assertEqual(train.speed("cam"), 0.5 * I.CRANK_ROTATION_SIGN)
+        self.assertEqual(train.speed("idler_ul"), -train.speed("cam"))
+        self.assertEqual(train.speed("idler_lr"), -train.speed("cam"))
+        self.assertEqual(0.5 * T.IDLER_MAGNETO_T / T.MAGNETO_T, 1.5)
+
+    def test_the_idlers_stand_where_their_gears_meet(self) -> None:
+        left, right = I.IDLER_GEAR_CENTERS_YZ
+        self.assertAlmostEqual(math.dist(left, (0.0, 0.0)), T.CRANK_TO_IDLER)
+        self.assertAlmostEqual(math.dist(right, (0.0, 0.0)), T.CRANK_TO_IDLER)
+        self.assertAlmostEqual(math.dist(left, T.CAM_YZ), T.IDLER_TO_CAM)
+        self.assertAlmostEqual(math.dist(right, (-T.MAGNETO_YZ[0], T.MAGNETO_YZ[1])), T.IDLER_TO_MAGNETO)
+        self.assertLess(abs(math.dist(left, T.MAGNETO_YZ) - T.IDLER_TO_MAGNETO), 0.6)
+        self.assertLess(math.dist(left, FOUR.IDLER_GEAR_CENTERS_YZ[0]), 0.01)
 
     def test_what_a_six_has_not_is_left_out(self) -> None:
         for name in ("dynafocal_ear", "DATUMS", "OIL_FILLER_BOSS_PROFILE", "CRANK_GEAR_TEETH", "X_CENTER_MAIN_START", "SUMP_CASE_BOLT_XY"):
