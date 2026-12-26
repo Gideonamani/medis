@@ -199,26 +199,26 @@
       "madeFrom": {
         "recipe": "d216d447ecb0",
         "models": {
-          "pa30-io320-b1a-left": "549e0d8e501db87092e6bcead0576247cebd762f74b9f56a9456269b07f62c31"
+          "pa30-io320-b1a-left": "2ed48a27b911b8ee51fec89d63fa4a398d0109e603e023243c9cec2d8ade376d"
         }
       },
-      "sourceCommit": "b326dbef399286c85a0b4e2f4bb7f1eaa5741b52",
+      "sourceCommit": "0b3d125d09c53220e738f36641a26b6f2c559fc7",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-pa30-io320-b1a-left-a80a7591.webp"
     },
     "model-lycoming-io320-b1a": {
-      "file": "home-model-lycoming-io320-b1a-3fa31020.webp",
-      "bytes": 45652,
-      "sha256": "3fa31020a8d441fd4d4e6711a97fbe19349fb7bd0894c3f12090f6561cd14ae7",
+      "file": "home-model-lycoming-io320-b1a-99028882.webp",
+      "bytes": 45736,
+      "sha256": "9902888257878b062e4988e3892db189e8fd53b964f1dbcfd4ef4931dbef87ad",
       "width": 696,
       "height": 523,
       "madeFrom": {
         "recipe": "2c4d4abee01a",
         "models": {
-          "lycoming-io320-b1a": "377d442da6e37d020a24618cc31a1fc3d5ab5d2e1b16e9313254961579b86f00"
+          "lycoming-io320-b1a": "0be8d2d82b88fdf052178f11e1b60b2f903410ed1296baf8ec78fdd67e4c0981"
         }
       },
-      "sourceCommit": "b326dbef399286c85a0b4e2f4bb7f1eaa5741b52",
-      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-io320-b1a-3fa31020.webp"
+      "sourceCommit": "0b3d125d09c53220e738f36641a26b6f2c559fc7",
+      "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-lycoming-io320-b1a-99028882.webp"
     },
     "model-airborne-211cc": {
       "file": "home-model-airborne-211cc-ff7b04ba.webp",
@@ -259,10 +259,10 @@
       "madeFrom": {
         "recipe": "4e336c4514f0",
         "models": {
-          "champion-ch48110-1-oil-filter": "d82060bfc006d5dfc158e72b03a68fe0b95c20b3bf147dd5669cee4bb081c957"
+          "champion-ch48110-1-oil-filter": "3a77b1ea0f508290e91ac2ea0997b20027e35c296f44eef2c7d1cc33266402a9"
         }
       },
-      "sourceCommit": "b326dbef399286c85a0b4e2f4bb7f1eaa5741b52",
+      "sourceCommit": "0b3d125d09c53220e738f36641a26b6f2c559fc7",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48110-1-oil-filter-476e8808.webp"
     },
     "model-champion-ch48111-1-oil-filter": {
@@ -274,10 +274,10 @@
       "madeFrom": {
         "recipe": "1dc359793226",
         "models": {
-          "champion-ch48111-1-oil-filter": "7d053b7a444a367e010f093a2757a92f7c817f1714f36df450d8c550d5e6bd6b"
+          "champion-ch48111-1-oil-filter": "cd6657e15f59e6fb02875dff6dbd4790ffe0b66f85e639a811235bd9a2606b68"
         }
       },
-      "sourceCommit": "b326dbef399286c85a0b4e2f4bb7f1eaa5741b52",
+      "sourceCommit": "0b3d125d09c53220e738f36641a26b6f2c559fc7",
       "releaseUrl": "https://github.com/Gideonamani/medis/releases/download/preview-latest/home-model-champion-ch48111-1-oil-filter-992c6401.webp"
     },
     "model-electro-mz-6222-starter": {
