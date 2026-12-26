@@ -31,6 +31,9 @@ The figures and photographs belong to their publishers: they are cited, not copi
 - **Magneto studs** on a 107.8 mm circle, not 86 mm. The impulse-coupling adapter is 22.2 mm deep, `derived` from the two
   stud lengths (31C-19 against 31C-12).
 
+- **Case bolts**: Fig. 16 of PC-O-320-D2J and of PC-515-A4E5 point the two 1.44 in bolts at the lowest hole on each leg and the
+  1.13 in one at (−102.8, −61.6). The first version had them at the top.
+
 ## Checks that agree
 
 The idler gears' centres, which were never used to place anything, fall on the real housing's core plugs.
@@ -44,6 +47,8 @@ The idler gears' centres, which were never used to place anything, fall on the r
 - **Breather hole** stays at (35, 140); the drawing has a slanted one near (31, 133).
 - **Foot** is 152 mm below the crankshaft, as the sump flange is; L01-02 scales to 149–150.
 - **Two of the four 1102 plugs** are in `illustrative` places: the figure does not show them.
+- **The upper starboard magneto stud** (−89.3, 69.4) stands in the passage from the filter to the engine. Both places across the
+  face are measured, so a depth is wrong; a photograph of the housing's inside would settle it.
 - **The IO-320-B1A's `76112`** has the corrected bolts but keeps its plain shape.
 
 ## Takeaway

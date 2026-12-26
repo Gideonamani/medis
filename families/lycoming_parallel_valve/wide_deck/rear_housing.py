@@ -7,110 +7,52 @@ back edges rounded.
 
 from __future__ import annotations
 
-from math import acos, cos, radians, sin, tan
+from dataclasses import dataclass
+from types import ModuleType
 
 import build123d as bd
-from shapely.geometry import Polygon
 
 from core import castings as C
+from core.cast_part import CastPart, inset, loft, mirrored, turned
 from core.engine_interface import PadMode
 from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
-from families.lycoming_parallel_valve.sump_interface import PICKUP_DIAMETER, loft, pair, pickup_joint_xy, single, z_cylinder
-from families.lycoming_parallel_valve.wide_deck import housing_stations as H, rear_joint
+from families.lycoming_parallel_valve.sump_interface import PICKUP_DIAMETER, pair, single, z_cylinder
+from families.lycoming_parallel_valve.wide_deck import housing_stations, rear_joint
 
-EDGE_R = 2.5
-
-
-def mirrored(outline: H.Outline) -> H.Outline:
-    return tuple((-y, z) for y, z in outline)
+YZ = tuple[float, float]
+SUMP_FOOT_THICKNESS = 9.0
 
 
-def turned(points: H.Outline, centre: H.YZ, degrees: float) -> H.Outline:
-    """Offsets from a pad's centre, turned with the pad."""
-    c, s = cos(radians(degrees)), sin(radians(degrees))
-    return tuple((centre[0] + y * c - z * s, centre[1] + y * s + z * c) for y, z in points)
+@dataclass(frozen=True)
+class Fit:
+    """What the casting must meet on its engine."""
+
+    face_x: float                       # its joint face: the case's rear face less the gasket
+    sump_z: float
+    sump_bolts_xy: tuple[YZ, ...]       # on one side; the other mirrors them
+    pickup_xy: YZ                       # the oil's way up from the sump
+    pump_depth: float
+    bolt_clearance: float
+    magnetos_yz: tuple[YZ, YZ]
+    fuel_pump: PadMode = PadMode.COVERED
+    governor: PadMode = PadMode.COVERED
+    sump_hole: float = 12.0             # depth of the threaded holes in its foot
 
 
-def _inset(outline: H.Outline, by: float) -> list[H.YZ]:
-    """The outline with every side moved in by `by`, corner for corner, so two of them loft cleanly."""
-    if Polygon(outline).exterior.is_ccw is False:
-        outline = tuple(reversed(outline))
-    out = []
-    for before, at, after in zip((outline[-1], *outline[:-1]), outline, (*outline[1:], outline[0])):
-        a, b = bd.Vector(*at) - bd.Vector(*before), bd.Vector(*after) - bd.Vector(*at)
-        na, nb = bd.Vector(-a.Y, a.X).normalized(), bd.Vector(-b.Y, b.X).normalized()
-        shift = (na + nb) * (by / (1.0 + na.dot(nb)))
-        out.append((at[0] + shift.X, at[1] + shift.Y))
-    return out
+# Fig. 16 of PC-O-320-D2J and PC-515-A4E5 point the two 1.44 in bolts at the lowest holes and the 1.13 in one at the hole
+# above, on the governor's side. The other nine are 0.94 in.
+LONG_BOLTS_YZ, MEDIUM_BOLT_YZ = ((102.8, -117.2), (-102.8, -117.2)), (-102.8, -61.6)
 
 
-class Casting:
-    """Solids placed by depth behind the housing's joint face."""
-
-    def __init__(self, face_x: float):
-        self.face_x = face_x
-
-    def wire(self, outline, depth: float, radius: float) -> bd.Wire:
-        """The outline with round corners, each as round as `radius` or the sides beside it allow."""
-        pts = [bd.Vector(self.face_x - depth, y, z) for y, z in outline]
-        if not radius:
-            return bd.Wire.make_polygon(pts)
-        corners = []
-        for before, at, after in zip((pts[-1], *pts[:-1]), pts, (*pts[1:], pts[0])):
-            u, v = (before - at).normalized(), (after - at).normalized()
-            half = acos(max(-1.0, min(1.0, u.dot(v)))) / 2.0  # half the angle between the sides
-            reach = min(radius / tan(half), 0.45 * (before - at).length, 0.45 * (after - at).length)
-            r = reach * tan(half)
-            middle = at + (u + v).normalized() * (r / sin(half) - r)
-            corners.append((at + u * reach, middle, at + v * reach))
-        edges = []
-        for (start, middle, end), (following, _, _) in zip(corners, (*corners[1:], corners[0])):
-            edges += [bd.Edge.make_three_point_arc(start, middle, end), bd.Edge.make_line(end, following)]
-        return bd.Wire(edges)
-
-    def block(self, outline: H.Outline, d0: float, d1: float, draft: float = 0.0, corner: float = 6.0, edge: float = EDGE_R) -> bd.Solid:
-        """A tapered block from depth `d0` to `d1`, `outline` at its back, its back edge rounded (in three steps, which
-        loft where a fillet over this many corners fails)."""
-        steps = [(d0, -draft), (d1 - edge, 0.0)]
-        if edge:
-            steps += [(d1 - edge * (1.0 - sin(a)), edge * (1.0 - cos(a))) for a in (radians(30), radians(60), radians(90))]
-        return loft(*(self.wire(_inset(outline, by), depth, corner) for depth, by in steps))
-
-    def bar(self, yz: H.YZ, d0: float, d1: float, diameter: float) -> bd.Solid:
-        return C.cyl_x(self.face_x - d1, self.face_x - d0, diameter, *yz)
-
-    def boss(self, yz: H.YZ, d0: float, d1: float, diameter: float, flare: float = 0.0, edge: float = EDGE_R) -> bd.Solid:
-        solid = bd.Solid.make_cone(diameter / 2 + flare, diameter / 2, d1 - d0, bd.Plane((self.face_x - d0, *yz), z_dir=(-1, 0, 0)))
-        rim = [e for e in solid.edges().filter_by(bd.GeomType.CIRCLE) if abs(e.center().X - (self.face_x - d1)) < 1e-6]
-        return solid.fillet(edge, rim) if edge else solid
-
-    def point(self, station: tuple[float, float, float]) -> bd.Vector:
-        y, z, depth = station
-        return bd.Vector(self.face_x - depth, y, z)
-
-    def rod(self, a, b, diameter: float, round_ends: bool = True) -> bd.Solid:
-        """A round rib or passage between two (Y, Z, depth) points."""
-        a, b = self.point(a), self.point(b)
-        rod = C.cyl_along(a, b, diameter)
-        return rod.fuse(*[bd.Solid.make_sphere(diameter / 2, bd.Plane(p)) for p in (a, b)]) if round_ends else rod
-
-    def side_block(self, profile: tuple[tuple[float, float], ...], half_y: float, radius: float) -> bd.Solid:
-        """A block across the engine, `profile` as (depth, Z)."""
-        wire = bd.Wire.make_polygon([(self.face_x - d, half_y, z) for d, z in profile])
-        inside = [v for v in wire.vertices() if self.face_x - v.X > 1.0]
-        wire = wire.fillet_2d(radius, inside) if radius else wire
-        return bd.Solid.extrude(bd.Face(wire), (0, -2 * half_y, 0))
+def lug_depths() -> dict[YZ, float]:
+    """Each case bolt's seat behind the joint face, the longest bolts first. They get a deeper lug, so that every bolt runs
+    as far into the case as the 0.94 in ones do."""
+    inches = {**{yz: 1.44 for yz in LONG_BOLTS_YZ}, MEDIUM_BOLT_YZ: 1.13}
+    order = [*inches, *(yz for yz in rear_joint.BOLT_CENTERS if yz not in inches)]
+    return {yz: housing_stations.LUG_DEPTH + (inches.get(yz, 0.94) - 0.94) * 25.4 for yz in order}
 
 
-def lug_depths(count_long: int = 2) -> dict[H.YZ, float]:
-    """Each case bolt's seat behind the joint face. The two 1.44 in bolts and the 1.13 in one get a deeper lug, so that
-    every bolt runs as far into the case as the 0.94 in ones do."""
-    order = sorted(rear_joint.BOLT_CENTERS, key=lambda yz: -yz[1])
-    extra = [(1.44 - 0.94) * 25.4] * count_long + [(1.13 - 0.94) * 25.4]
-    return {yz: H.LUG_DEPTH + (extra[i] if i < len(extra) else 0.0) for i, yz in enumerate(order)}
-
-
-def _stock(k: Casting, sump_z: float) -> list[bd.Solid]:
+def _stock(k: CastPart, sump_z: float, H: ModuleType) -> list[bd.Solid]:
     return [
         k.block(H.SHELL, 0.0, H.SHELL_DEPTH, 2.0, corner=30.0, edge=5.0),
         *(k.block(pad, 14.0, H.MAGNETO_PAD_DEPTH, 1.5) for pad in (H.MAGNETO_PAD, mirrored(H.MAGNETO_PAD))),
@@ -129,47 +71,64 @@ def _stock(k: Casting, sump_z: float) -> list[bd.Solid]:
                 0.0, H.LOWER_DEPTH, 5.0, corner=14.0, edge=7.0),
         k.block(H.FUEL_PUMP_PAD, 36.0, H.FUEL_PUMP_DEPTH, 3.0, corner=12.0, edge=1.5),
         k.block(H.GOVERNOR_PAD, 36.0, H.GOVERNOR_DEPTH, 3.0, corner=8.0, edge=1.5),
-        k.rod((-14.0, -22.0, 44.0), (-13.0, sump_z + 16.0, 38.0), 30.0),
+        k.rod(H.PUMP_RIB[0], (H.PUMP_RIB[1][0], sump_z + 16.0, H.PUMP_RIB[1][1]), H.PUMP_RIB_D),
         k.rod(H.COOLER_TO_FILTER[0], H.COOLER_TO_FILTER[1], 24.0),
-        k.boss((-112.0, 80.0), 8.0, 29.0, 21.0, 2.0),
+        *(k.boss(*boss) for boss in H.PLUG_BOSSES),
+        *(k.rod(*rod, False) for rod in H.SIDE_BOSSES),
+        *(k.block(*block, 1.5) for block in H.PLUG_BLOCKS),
+        *(bd.Solid.extrude(bd.Face(bd.Wire.make_rect(d1, y1 - y0, bd.Plane((k.origin.X - d1 / 2, side * (y0 + y1) / 2, sump_z)))), (0, 0, SUMP_FOOT_THICKNESS))
+          for y0, y1, d1 in H.FOOT_TABS for side in (1, -1)),
     ]
 
 
-def _rooms(k: Casting, sump_z: float, pump_depth: float) -> list[bd.Solid]:
+def _rooms(k: CastPart, sump_z: float, pump_depth: float, H: ModuleType) -> list[bd.Solid]:
     """What the cores leave empty: over the gears, round the pump, and down to the sump."""
-    narrow = tuple(_inset(H.SHELL, H.SHELL_WALL))
+    narrow = tuple(inset(H.SHELL, H.SHELL_WALL))
     return [
-        loft(k.wire(_inset(H.SHELL, 0.0), -1.0, 24.0), k.wire(narrow, 9.0, 24.0)),
+        loft(k.wire(inset(H.SHELL, 0.0), -1.0, 24.0), k.wire(narrow, 9.0, 24.0)),
         k.block(narrow, 8.0, H.SHELL_DEPTH - H.SHELL_WALL, 0.0, corner=24.0, edge=4.0),
         k.block(((39, 30), (-39, 30), (-41, -20), (-40, -60), (40, -60)), 10.0, pump_depth, 2.0, corner=6.0, edge=3.0),
         k.block(((38, 84), (-22, 88), (-34, 60), (-36, 38), (38, 38)), 10.0, 34.0, 2.0, corner=6.0, edge=4.0),
         k.side_block(((-1.0, -46.0), (pump_depth, -46.0), (pump_depth, -120.0), (30.0, sump_z + 7.0), (30.0, sump_z - 8.0),
                       (-1.0, sump_z - 8.0)), H.LOWER_HALF_Y - 5.0, 3.0),
-        k.block(tuple(_inset(H.FUEL_PUMP_PAD, 7.0)), 38.0, H.FUEL_PUMP_DEPTH - 8.0, 0.0, edge=3.0),
+        k.block(tuple(inset(H.FUEL_PUMP_PAD, 7.0)), 38.0, H.FUEL_PUMP_DEPTH - 8.0, 0.0, edge=3.0),
         k.block(((-24, -66), (-79, -64), (-83, -116), (-27, -121)), 38.0, H.GOVERNOR_DEPTH - 9.0, 0.0, edge=3.0),
         *(k.bar((side * H.MAGNETO_YZ[0], H.MAGNETO_YZ[1]), 10.0, 60.0, H.MAGNETO_REGISTER_D) for side in (1, -1)),
     ]
 
 
-def build(datums, sump_foot: list[bd.Solid], magnetos_yz: tuple[H.YZ, H.YZ], fuel_pump: PadMode, governor: PadMode,
-          part_number: str, pump_face_x: float) -> bd.Solid:
-    """The finished casting, seated on the crankcase. `sump_foot` is what stands on the sump's gasket."""
-    face_x, sump_z = datums.x_crankcase_rear - datums.rear_casting_gasket, datums.sump_flange_z
-    k = Casting(face_x)
-    pump_depth = face_x - pump_face_x
+def sump_foot(sump_gasket: bd.Solid, face_x: float, sump_z: float) -> list[bd.Solid]:
+    """The flange that stands on the sump: the gasket's own outline, up to the housing's joint face."""
+    plane = bd.Plane((face_x, 0, 0), z_dir=(1, 0, 0))
+    faces = [
+        piece
+        for face in sump_gasket.faces().filter_by(bd.GeomType.PLANE)
+        if abs(face.center().Z - sump_z) < 0.01 and abs(face.normal_at().Z) > 1 - 1e-8
+        if (clipped := face.split(plane, keep=bd.Keep.BOTTOM)) is not None
+        for piece in clipped.faces()
+    ]
+    return [bd.Solid.extrude(face, (0, 0, SUMP_FOOT_THICKNESS)) for face in faces]
+
+
+def build(fit: Fit, sump_foot: list[bd.Solid], part_number: str, stations: ModuleType = housing_stations) -> bd.Solid:
+    """The finished casting, seated on the crankcase. `sump_foot` is what stands on the sump's gasket; `stations` holds the
+    casting's own sizes."""
+    H, sump_z, pump_depth = stations, fit.sump_z, fit.pump_depth
+    k = CastPart.rear(fit.face_x)
     lugs = lug_depths()
 
     outer = rear_joint.joint_land().simplify(0.9)
     rim = k.block(tuple(outer.exterior.coords[:-1]), 0.0, H.RIM_DEPTH, 0.0, corner=20.0, edge=0.0)
-    stock = _stock(k, sump_z)
+    stock = _stock(k, sump_z, H)
     body = rim.fuse(stock[0], *sump_foot)
     for some in (stock[1:8], stock[8:14], stock[14:]):
         body = body.fuse(*some)
-    body = body.cut(*_rooms(k, sump_z, pump_depth))
+    body = body.cut(*_rooms(k, sump_z, pump_depth, H))
 
     # Cast ribs and bosses that stand inside the rooms.
-    wx, wy = pickup_joint_xy(datums)
-    pickup = [(wy, sump_z, face_x - wx), (wy, sump_z + 48.0, face_x - wx), (-13.0, -52.0, pump_depth - 6.0), (-13.0, -40.0, pump_depth + 2.0)]
+    wx, wy = fit.pickup_xy
+    pickup = [(wy, sump_z, fit.face_x - wx), (wy, sump_z + H.PICKUP_RISE, fit.face_x - wx),
+              *((y, z, pump_depth + behind) for y, z, behind in H.PICKUP_TOP)]
     ribs = [
         k.rod(*H.FILTER_TO_ENGINE, H.PASSAGE_RIB_D),
         *(k.rod(a, b, PICKUP_DIAMETER + 10.0) for a, b in zip(pickup[:2], pickup[1:3])),
@@ -180,11 +139,11 @@ def build(datums, sump_foot: list[bd.Solid], magnetos_yz: tuple[H.YZ, H.YZ], fue
         k.rod(H.PLUG_STD784[0], (-79.0, *H.PLUG_STD784[0][1:]), 26.0, False),
         *(k.bar(yz, 0.0, 14.0, 17.0) for yz in (*rear_joint.BOLT_CENTERS, *REAR_JOINT_DOWELS_YZ)),
         *(k.boss(yz, 0.0, depth, H.LUG_D, 1.0, edge=1.0) for yz, depth in lugs.items()),
-        *(z_cylinder(xy, sump_z, sump_z + 13.0, 18.0) for xy in pair(datums.accessory_sump_bolt_xy)),
+        *(z_cylinder(xy, sump_z, sump_z + fit.sump_hole + 1.0, 18.0) for xy in pair(fit.sump_bolts_xy)),
     ]
     body = body.fuse(*ribs)
 
-    clear = datums.rear_casting_bolt_clearance
+    clear = fit.bolt_clearance
     cuts = [
         *(k.bar(yz, depth, 90.0 if abs(yz[1]) > 100 or abs(yz[0]) > 110 else 46.0, 17.5) for yz, depth in lugs.items()),
         *(k.bar(yz, -1.0, 40.0, clear) for yz in rear_joint.BOLT_CENTERS),
@@ -200,20 +159,20 @@ def build(datums, sump_foot: list[bd.Solid], magnetos_yz: tuple[H.YZ, H.YZ], fue
         k.rod(*H.FILTER_TO_ENGINE, H.PASSAGE_BORE_D),
         k.rod((-111.7, 70.6, -1.0), (*H.FILTER_TO_ENGINE[0][:2], H.FILTER_TO_ENGINE[0][2]), H.PASSAGE_BORE_D, False),
         *(k.bar(yz, H.FILTER_DEPTH - 20.0, 90.0, 5.6) for yz in H.FILTER_SCREWS_YZ),
-        # The tapped hole the harness crossover clamp's stay screws into (`ports.HARNESS_CROSSOVER_CLAMP`).
-        k.bar((H.LEAD_CLIP_Y, sump_z + 8.0), H.LOWER_DEPTH - 8.0, 60.0, 5.0),
-        *(z_cylinder(xy, sump_z - 1.0, sump_z + 12.0, clear) for xy in pair(datums.accessory_sump_bolt_xy)),
+        *(z_cylinder(xy, sump_z - 1.0, sump_z + fit.sump_hole, clear) for xy in pair(fit.sump_bolts_xy)),
         *(C.cyl_along(k.point(a), k.point(b), PICKUP_DIAMETER) for a, b in
-          (((wy, sump_z - 1.0, face_x - wx), pickup[1]), (pickup[1], pickup[2]), (pickup[2], pickup[3]))),
+          (((wy, sump_z - 1.0, fit.face_x - wx), pickup[1]), (pickup[1], pickup[2]), (pickup[2], pickup[3]))),
         *(bd.Solid.make_sphere(PICKUP_DIAMETER / 2, bd.Plane(k.point(p))) for p in pickup[1:3]),
-        *(k.bar(yz, 20.0, 60.0, H.MAGNETO_REGISTER_D) for yz in magnetos_yz),
-        bd.Solid.make_box(300.0, 400.0, 60.0, bd.Plane((face_x - 200.0, -200.0, sump_z - 60.0))),
-        bd.Solid.make_box(40.0, 400.0, 400.0, bd.Plane((face_x, -200.0, -200.0))),
+        *(k.bar(yz, 20.0, 60.0, H.MAGNETO_REGISTER_D) for yz in fit.magnetos_yz),
+        bd.Solid.make_box(300.0, 400.0, 60.0, bd.Plane((fit.face_x - 200.0, -200.0, sump_z - 60.0))),
+        bd.Solid.make_box(40.0, 400.0, 400.0, bd.Plane((fit.face_x, -200.0, -200.0))),
     ]
-    if fuel_pump != PadMode.UNMACHINED:
+    if H.LEAD_CLIP_Y is not None:  # the harness crossover clamp's stay screws in here (`ports.HARNESS_CROSSOVER_CLAMP`)
+        cuts.append(k.bar((H.LEAD_CLIP_Y, sump_z + 8.0), H.LOWER_DEPTH - 8.0, 60.0, 5.0))
+    if fit.fuel_pump != PadMode.UNMACHINED:
         cuts.append(k.block(H.FUEL_PUMP_OPENING, 40.0, H.FUEL_PUMP_DEPTH + 2.0, edge=0))
         cuts += [k.bar((H.FUEL_PUMP_YZ[0] + y, H.FUEL_PUMP_YZ[1] + z), H.FUEL_PUMP_DEPTH - 18.0, 70.0, 6.8) for y, z in H.FUEL_PUMP_SCREWS]
-    if governor != PadMode.UNMACHINED:
+    if fit.governor != PadMode.UNMACHINED:
         cuts += [k.bar(H.GOVERNOR_YZ, 40.0, 80.0, H.GOVERNOR_BORE_D), k.bar(H.GOVERNOR_OIL_YZ, 48.0, 80.0, 9.6),
                  k.bar((-53.0, -118.0), 55.0, 80.0, 10.0)]
         cuts += [k.bar(yz, H.GOVERNOR_DEPTH - 18.0, 80.0, 6.8) for yz in turned(H.GOVERNOR_STUDS, H.GOVERNOR_YZ, H.GOVERNOR_TILT_DEG)]
