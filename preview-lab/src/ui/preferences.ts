@@ -9,6 +9,7 @@ const SELECTION_DETAILS_KEY = 'medis.selection-details';
 const TAP_TOGGLE_KEY = 'medis.tap-toggles-controls';
 const MOTIONS_OPEN_KEY = 'medis.motions-open';
 const MOTION_ORDER_KEY = 'medis.motion-order';
+const PARTS_PICK_KEY = 'medis.parts-pick';
 const SECTION_KEY = 'medis.last-section';
 
 /** The dock's tabs. */
@@ -58,6 +59,7 @@ export function setReduceMotion(on: boolean): void {
   applyMotionPreference();
 }
 
+import { openingPick, type PartsPick } from './parts-picker.ts';
 import { parseOrderChoice, type MotionOrderChoice } from './motion-order.ts';
 
 /** What the Motions button opens when no motion is on: the list, or a player on the last one. */
@@ -70,6 +72,15 @@ export function motionsOpenTo(): MotionsOpenTo {
 
 export function setMotionsOpenTo(choice: MotionsOpenTo): void {
   write(MOTIONS_OPEN_KEY, choice);
+}
+
+/** What the parts panel opens on: the last pick, whichever model it was made on. */
+export function partsPick(hasTeardown: boolean): PartsPick {
+  return openingPick(read(PARTS_PICK_KEY), hasTeardown);
+}
+
+export function setPartsPick(pick: PartsPick): void {
+  write(PARTS_PICK_KEY, pick);
 }
 
 /** The orientation marker: off, three lettered axes (the default), or a little aircraft. */
