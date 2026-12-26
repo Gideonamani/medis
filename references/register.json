@@ -810,7 +810,8 @@
         "studies/engine-mounts/research/01_mount_types.md",
         "studies/engine-mounts/research/02_case_mount_features.md",
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
       ]
     },
     {
@@ -2294,7 +2295,9 @@
       },
       "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
       ]
     },
     {
@@ -2327,7 +2330,42 @@
       },
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-115-2",
+      "doc_no": "PC-115-2",
+      "title": "O-540-B, -E and -G Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "Copyright 1991",
+      "applicability": "related-model (O-540-B, -E and -G)",
+      "purpose": "The bolted engine mount brackets 70456 and 12A19770: how many, their hardware and their shape.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-540-B-E-G%2520Parts%2520Catalog%2520PC-115-2.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Added to Drive by the owner; also downloaded from lycoming.com"
+      },
+      "file": {
+        "name": "PC115-2.pdf",
+        "bytes": 3248235,
+        "pages": 72,
+        "sha256": "c9ee007971a6fe965f3697affa670f8cf6319978f65ad1ee28a52664c67d9c88"
+      },
+      "drive": {
+        "id": "18-5wCKL1LzotiZ4v3m0Fa2NEmkJ292Ak",
+        "path": "MEDIS/Reference/Lycoming/PC115-2.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
       ]
     },
     {
@@ -2360,7 +2398,8 @@
       },
       "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md"
       ]
     },
     {
@@ -2554,7 +2593,9 @@
       },
       "integrity_check": "2026-12-26: hash computed from the copy the owner attached; the copy the owner uploaded to Drive has the same byte count.",
       "cited_by": [
-        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/02_engine_mount_brackets.md",
+        "engines/lycoming_o540_a4e5/research/03_case_pads_and_openings.md"
       ]
     }
   ]

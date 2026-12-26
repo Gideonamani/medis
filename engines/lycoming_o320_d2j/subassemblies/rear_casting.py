@@ -12,14 +12,11 @@ from shapely.geometry import Polygon, box
 from core import castings
 from core.image_sketch import ImageSketch
 from engines.lycoming_o320_d2j import interfaces as I, ports
-from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_HALF_WIDTH_Y, SUMP_FLANGE_Z, X_CRANKCASE_REAR
+from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_Z, X_CRANKCASE_REAR
 from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_GASKET_TRACE
 from engines.lycoming_o320_d2j.spec import S
-from families.lycoming_parallel_valve import accessory_housing, crankcase, sump_interface
+from families.lycoming_parallel_valve import accessory_housing, crankcase, mount_flange, sump_interface
 from families.lycoming_parallel_valve.wide_deck import rear_mount_datums
-
-# The calibrated port outlines and chamfer lines come from Superior Fig. 3-4.
-MOUNT_SKETCH = rear_mount_datums.MOUNT_SKETCH
 
 MOUTHS_YZ = rear_mount_datums.MOUTHS_YZ
 # Superior Section C-C values are comparator inputs. The land was digitized
@@ -27,26 +24,7 @@ MOUTHS_YZ = rear_mount_datums.MOUTHS_YZ
 BORE_DIAMETER = 0.439 * 25.4
 RELIEF_DIAMETER = 1.000 * 25.4
 LAND_LENGTH = 24.0
-BODY_DEPTH = 44.0
-
-
-def port_outline(offset: float) -> tuple[tuple[float, float], ...]:
-    points = []
-    for y, z in MOUNT_SKETCH.points_mm("port_outer"):
-        z = round(z, 6)
-        # Keep the D2J's nominal sump-side envelope at the ends of the flange.
-        if z < -134:
-            y = min(y, SUMP_FLANGE_HALF_WIDTH_Y)
-        # Move the outboard surface inboard as it joins the case body.
-        if offset > 14:
-            y *= 1 - 0.07 * (offset - 14) / (BODY_DEPTH - 14)
-        points.append((0.0 if abs(y) < 0.03 else y, max(z, SUMP_FLANGE_Z)))
-    return tuple(points)
-
-
-def mount_profile(offset: float, outline) -> bd.Face:
-    x = X_CRANKCASE_REAR + offset
-    return bd.Face(bd.Wire.make_polygon([bd.Vector(x, y, z) for y, z in outline]))
+PEAK_Z = 178.5  # over the 73818 gasket, whose traced outline tops out at 177.6 with its margin
 
 
 def ear_frame(y: float, z: float) -> bd.Plane:
@@ -55,45 +33,17 @@ def ear_frame(y: float, z: float) -> bd.Plane:
     return castings.frame(origin, axis, inward)
 
 
-def build_port_stock() -> bd.Solid:
-    rear = mount_profile(0.0, port_outline(0.0))
-    stations = [rear, mount_profile(10.0, port_outline(10.0))]
-    # Pull the waist in before the aft cylinder decks, while retaining stock
-    # high and low for the canted through bores.
-    for offset, waist in ((19.0, 105.0), (BODY_DEPTH, 99.0)):
-        outline = tuple(
-            (min(y, waist + max(0.0, abs(z) - 70.0) * 1.7), z)
-            for y, z in port_outline(offset)
-        )
-        stations.append(mount_profile(offset, outline))
-    (stock,) = bd.loft(stations, ruled=True).solids()
-    return stock
-
-
-def finish_mounts(stock: bd.Solid, side: int) -> bd.Solid:
-    outline = tuple((side * y, z) for y, z in MOUNT_SKETCH.points_mm("lower_chamfer_footprint"))
-    footprint = bd.Solid.extrude(bd.Face(bd.Wire.make_polygon(
-        [(X_CRANKCASE_REAR - 2.0, y, z) for y, z in outline]
-    )), (BODY_DEPTH + 4.0, 0, 0))
-    for y, z in MOUTHS_YZ:
-        frame = ear_frame(side * y, z)
+def finish_mounts(case: bd.Solid, side: int) -> bd.Solid:
+    frames = [ear_frame(side * y, z) for y, z in MOUTHS_YZ]
+    case = mount_flange.mill_seats(case, [mount_flange.Seat(tuple(f.origin), tuple(f.z_dir)) for f in frames])
+    for frame in frames:
         origin, axis = frame.origin, frame.z_dir
-        far = origin + axis * 70
         step = origin + axis * LAND_LENGTH
-        if z < 0:
-            # The return edge in Fig. 3-4 ends over the horizontal sump land.
-            # Limit the lower cut in rear projection, then drill from its face.
-            tool = (frame * bd.Box(600, 600, 110, align=(
-                bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX,
-            ))) & footprint
-            stock = stock.cut(tool)
-        else:
-            stock = stock.split(frame, keep=bd.Keep.TOP)
-        stock = stock.cut(
+        case = case.cut(
             castings.cyl_along(origin - axis, step + axis, BORE_DIAMETER),
-            castings.cyl_along(step, far, RELIEF_DIAMETER),
+            castings.cyl_along(step, origin + axis * 70, RELIEF_DIAMETER),
         )
-    (part,) = stock.solids()
+    (part,) = case.solids()
     return part
 
 
@@ -211,8 +161,7 @@ def make_housing_casting(sump_gasket: bd.Solid) -> accessory_housing.AccessoryHo
 
 @memo
 def mount_stock(side: int) -> bd.Solid:
-    stock = build_port_stock()
-    return stock if side > 0 else stock.mirror(bd.Plane.XZ)
+    return mount_flange.rear_flange(X_CRANKCASE_REAR, SUMP_FLANGE_Z, PEAK_Z, side)
 
 
 REAR_MOUNT = crankcase.RearMountGeometry(mount_stock, finish_mounts, case_land, bolt_centers)

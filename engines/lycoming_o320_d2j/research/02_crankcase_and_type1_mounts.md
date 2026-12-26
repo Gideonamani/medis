@@ -41,4 +41,17 @@ Both Type 1 and Type 2 mount bosses are cast integrally at the four rear corners
   - Real Type 1 isolators (Lord `J-9613-40` class) are more compact than the Type 2 "3-inch" isolators (`J-9613-19`), and the `30°` barrel center sits slightly further forward (`X_offset = 19.5 mm`, `X_center = -486.5 mm`, `barrel_od = 52.0 mm`, `barrel_aft = 5.5 mm`), placing the aftmost rim at `-486.5 - 5.5 cos(30°) - 26.0 sin(30°) = -504.26 mm` (cleanly flush inside `-506.0 mm`).
   - With the same corner spread `(±147.5, +128.5)` / `(±147.0, -116.2)` (`r_mean ≈ 191.5 mm`), the `30°` axes converge at `X_focal ≈ -486.5 + 191.5 / tan(30°) ≈ -154.8 mm` (ahead of the engine dry CG, consistent with Lycoming's Type 1 dynafocal design for standard fixed-pitch propellers without long Twin Comanche prop extensions).
 
+### Rebuilt flange and ears (26 December 2026, [#7](https://github.com/Gideonamani/medis/issues/7))
+
+The ears used to be cut from a stack of ruled lofts (this case) or put together from a plate, a cylinder and a cone (the IO-320's). Both looked faceted, with a step down the side. Photographs of an O-360-A4M (register entry `o360-a4m-photos`, rear quarter and top views) show what is there: one deep flange right round the back of the case, a long top edge running down to a large round corner, and one flat seat milled across each corner with the bolt through it. There is no separate boss.
+
+`families/lycoming_parallel_valve/mount_flange.py` now builds that for both mount types. The outline is one shape for the family. Only the seats and bores differ, and they stay on the same datums, so the mount trusses and bolts do not move.
+
+| Size | Value | Evidence |
+|---|---|---|
+| Outline | Upper corner radius 27 mm, lower 20 mm, through the port outline of the earlier trace | `reconstructed` |
+| Depth at the ears | 33 mm | `reconstructed`: about 30 mm read off the top view against the flange's width, plus what the 24 mm bolt land needs |
+| Depth beside the rear cylinder | 10 mm | `reconstructed`: what the cylinder's base flange leaves |
+| Lower ears | As the upper ones | `illustrative`: no photograph shows one clearly |
+
 > **Unresolved / Next Measurement**: Obtain a dead-orthographic rear photo with ruler of a bare `LW-18402-2` (or Type 1 `O-320-D`/`O-360-A`) crankcase to upgrade the Type 1 ear `(Y, Z)` centers, `X_offset`, and counterbore diameter from `reconstructed` to `measured`.

@@ -26,11 +26,11 @@ ROD_TOLERANCE_MM = 1.0  # between a published pushrod length and the model
 GAP_TOLERANCE_MM = 1.0  # between a declared gap and the measured one
 
 # Fitted by the airframe or the owner, or drawn on the installation figures outside the engine's outline.
-_LOOSE = r"filter|canister|_lead_|_line_|hose|harness|lifting|gage|dipstick|filler"
+_LOOSE = r"filter|canister|_lead_|_line_|hose|harness|lifting|gage|dipstick|filler|211cc|vacuum_pump_(?:stud|nut|gasket)"
 # claim: (axis, parts measured, parts left out, what the size spans)
 SPANS = {
     "overall_width": (1, r"rocker_cover", r"gasket", "over the rocker covers"),
-    "overall_length": (0, r"", _LOOSE, "starter ring support to the rearmost accessory, without filter, leads and hoses"),
+    "overall_length": (0, r"", _LOOSE, "starter ring support to the rearmost accessory, without filter, vacuum pump, leads and hoses"),
     "overall_height": (2, r"", _LOOSE, "lowest part to highest, without lifting strap, oil gage, leads and lines"),
 }
 

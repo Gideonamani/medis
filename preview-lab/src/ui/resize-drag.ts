@@ -84,9 +84,9 @@ export class ResizeDrag {
  * Limits that suit a phone held upright: some model always shows above the sheet. `leave` is the strip
  * of screen kept clear: lists keep more of the model in view than a sheet of settings does.
  */
-export function phoneLimits(leave = 140): ResizeLimits {
+export function phoneLimits(leave = 140, min = 200): ResizeLimits {
   return {
-    min: 200,
+    min,
     max: () => Math.min(window.innerHeight * 0.92, window.innerHeight - leave),
     tall: () => Math.min(window.innerHeight * 0.85, window.innerHeight - leave - 20),
   };

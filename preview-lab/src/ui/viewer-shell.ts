@@ -72,6 +72,8 @@ import {
   tapTogglesControls,
   motionsOpenTo,
   setMotionsOpenTo,
+  partsPick,
+  setPartsPick,
   motionOrderChoice,
   setMotionOrderChoice,
   type MotionsOpenTo,
@@ -93,6 +95,7 @@ import { hasStageWindows, stageWindow } from './stage-segments.ts';
 import { legendMarkup, renderPlayerView, stageAt, type PlayerMode, type Stage, type PlayerState } from './motion-player.ts';
 import { BackLayers } from './back-layers.ts';
 import { capturePointer, phoneLimits, ResizeDrag } from './resize-drag.ts';
+import { keyboardRoom, PARTS_PICKS, PARTS_SHEET_MIN, visibleFilter, type PartsPick } from './parts-picker.ts';
 import { layerAfter, teardownStep, teardownWords } from './teardown.ts';
 import {
   STANDARD_ORDER, fullOrder, moveRole, orderEditorMarkup, orderMotions, startOwnOrder, toggleSkipped,
@@ -120,12 +123,6 @@ const CATALOGUE_ENGINE: Record<string, string> = {
 const SYSTEM_LABELS = new Map<string, string>(
   [...SYSTEM_TAXONOMY.systems, SYSTEM_TAXONOMY.installationGroup].map((system) => [system.id, system.label])
 );
-
-const LEVELS: Array<{ id: SelectionLevel; label: string }> = [
-  { id: 'part', label: 'Part' },
-  { id: 'subassembly', label: 'Assembly' },
-  { id: 'system', label: 'System' },
-];
 
 const SECTION_AXES: Array<{ id: SectionAxis; label: string }> = [
   { id: 'x', label: 'Front–back' },
@@ -237,6 +234,8 @@ export class ViewerShell {
   private swiped = false;
   private partSearch = '';
   private explorerMode: ExplorerMode = 'parts';
+  /** The parts panel lists only what is on screen. */
+  private visibleOnly = false;
   private activeSystemId: string | null = null;
   private activeTeardownLayer: number | null = null;
   /** On a phone, a focused system has a short bar; this asks for the list of its parts instead. */
@@ -390,6 +389,9 @@ export class ViewerShell {
     this.bindChrome();
     this.bindKeyboardShortcuts();
     window.addEventListener(THEME_EVENT, this.themeHandler);
+    window.visualViewport?.addEventListener('resize', this.syncKeyboard);
+    this.root.addEventListener('focusin', this.syncKeyboard);
+    this.root.addEventListener('focusout', () => window.setTimeout(this.syncKeyboard));
     this.wide.addEventListener('change', this.layoutHandler);
     this.sideways.addEventListener('change', this.layoutHandler);
     document.addEventListener('fullscreenchange', this.fullscreenHandler);
@@ -423,6 +425,7 @@ export class ViewerShell {
       this.keyHandler = null;
     }
     window.removeEventListener(THEME_EVENT, this.themeHandler);
+    window.visualViewport?.removeEventListener('resize', this.syncKeyboard);
     this.clearChromeFade();
     this.wide.removeEventListener('change', this.layoutHandler);
     this.sideways.removeEventListener('change', this.layoutHandler);
@@ -585,7 +588,6 @@ export class ViewerShell {
           });
         }
       }
-      if (!this.initialState && this.hasCanonicalMembership()) this.explorerMode = 'systems';
       this.sceneManager.setModel(
         bundle.gltf.scene,
         bundle.gltf.animations,
@@ -598,6 +600,7 @@ export class ViewerShell {
       );
 
       // Hydrate shareable URL scene state if present.
+      this.openPick(partsPick(this.hasTeardownLayers()));
       if (this.initialState) {
         this.applySceneState(this.initialState);
       }
@@ -638,8 +641,8 @@ export class ViewerShell {
     state = resolveVisibilityMasks(state, this.hierarchy.parts.keys(), this.entry.revision);
 
     if (state.selectionLevel) {
-      this.selectionLevel = state.selectionLevel === 'feature' ? 'part' : state.selectionLevel;
-      this.listLevel = this.selectionLevel;
+      // The link says what its sender had in hand; the reader's own pick stays remembered.
+      this.openPick(state.selectionLevel === 'feature' ? 'part' : state.selectionLevel);
     }
     if (state.vizMode) {
       this.vizMode = state.vizMode;
@@ -776,6 +779,7 @@ export class ViewerShell {
     if (partId) this.viewsOpen = false;
     this.selectedAnchorPartId = partId;
     this.partDetailsForced = false;
+    if (!partId) this.selectionLevel = this.tapLevel();
     if (!partId || !this.hierarchy) {
       // Nothing left to move to.
       this.sceneManager?.cancelFocus();
@@ -816,6 +820,7 @@ export class ViewerShell {
       ? candidate => systemIds.has(this.hierarchy!.meshToPartId.get(candidate) ?? '') : undefined);
     const partId = mesh ? (this.hierarchy.meshToPartId.get(mesh) ?? null) : null;
     if (this.presenting) {
+      this.selectionLevel = this.tapLevel();
       if (!this.study) this.selectPartById(partId);
       return;
     }
@@ -832,6 +837,7 @@ export class ViewerShell {
 
     if (partId) {
       // Highlight at once. The details wait: opening them resizes the view under a second tap.
+      this.selectionLevel = this.tapLevel();
       this.selectPartById(partId, false);
       this.pendingTap = window.setTimeout(() => {
         this.pendingTap = null;
@@ -946,7 +952,10 @@ export class ViewerShell {
     // The menu and the part's card say the same things, so only one is up at a time.
     const cardWasUp = partId !== null && partId === this.selectedAnchorPartId && this.cardShowing();
     if (partId) {
-      if (partId !== this.selectedAnchorPartId) this.selectPartById(partId, false);
+      if (partId !== this.selectedAnchorPartId) {
+        this.selectionLevel = this.tapLevel();
+        this.selectPartById(partId, false);
+      }
       this.cardHeldBack = true;
       this.syncChrome();
     }
@@ -1602,7 +1611,6 @@ export class ViewerShell {
         }
         this.partsOpen = !this.partsOpen;
         this.returnedToList = false;
-        if (this.partsOpen) this.listLevel = this.selectionLevel;
         this.motionsOpen = false;
         if (!this.wide.matches) this.sectionOpen = false;
         this.syncChrome();
@@ -1645,9 +1653,6 @@ export class ViewerShell {
       case 'reset':
         this.resetEntireScene();
         break;
-      case 'explorer-mode':
-        this.changeExplorerMode(id as ExplorerMode);
-        break;
       case 'explorer-tier':
         if (this.collapsedTiers.has(id!)) this.collapsedTiers.delete(id!);
         else this.collapsedTiers.add(id!);
@@ -1682,10 +1687,11 @@ export class ViewerShell {
         this.setHardwareHidden(!this.hideHardware);
         break;
       case 'level':
-        this.listLevel = id as SelectionLevel;
-        this.selectionLevel = this.listLevel;
-        if (this.selectedAnchorPartId) this.selectPartById(this.selectedAnchorPartId);
-        else this.syncChrome();
+        this.changePick(id as PartsPick);
+        break;
+      case 'visible-only':
+        this.visibleOnly = !this.visibleOnly;
+        this.syncChrome();
         break;
       case 'pick':
         this.pickGroup(id);
@@ -1797,7 +1803,7 @@ export class ViewerShell {
       const sheet = target.closest<HTMLElement>('.v-bottom > .v-panel');
       const kind = bottom?.dataset.panel ?? '';
       if (sheet && this.upright() && ['parts', 'motions', 'features'].includes(kind) && target.closest('.v-grab')) {
-        const resize = new ResizeDrag(sheet, phoneLimits());
+        const resize = new ResizeDrag(sheet, kind === 'parts' ? phoneLimits(140, PARTS_SHEET_MIN) : phoneLimits());
         resize.begin(event);
         this.sheetDrag = { resize, kind };
         capturePointer(sheet, event.pointerId);
@@ -2193,7 +2199,7 @@ export class ViewerShell {
    * drawn once and kept (see `renderDock`), so its label is rewritten here rather than rebuilt.
    */
   private syncLevelLabels(): void {
-    const { toolbarLabel } = selectionLevelLabels(this.selectionLevel);
+    const { toolbarLabel } = selectionLevelLabels(this.tapLevel());
     this.root.querySelectorAll('[data-level-label]').forEach((label) => {
       if (label.textContent !== toolbarLabel) label.textContent = toolbarLabel;
     });
@@ -2319,7 +2325,7 @@ export class ViewerShell {
   private renderDock(container: HTMLElement): void {
     if (container.dataset.panel === 'dock') return;
     container.dataset.panel = 'dock';
-    const partsLabel = selectionLevelLabels(this.selectionLevel).toolbarLabel;
+    const partsLabel = selectionLevelLabels(this.tapLevel()).toolbarLabel;
     container.innerHTML = `
       <div class="v-dock">
         <div class="v-tools">
@@ -2402,7 +2408,7 @@ export class ViewerShell {
     };
     return this.subassemblyGroups().flatMap((group) => {
       const whole = !query || group.label.toLowerCase().includes(query);
-      const ids = this.filterHardware(group.ids).filter((id) => whole || partMatches(id));
+      const ids = this.listed(group.ids).filter((id) => whole || partMatches(id));
       return ids.length ? [{ ...group, ids }] : [];
     });
   }
@@ -2465,11 +2471,6 @@ export class ViewerShell {
         <div class="v-panel v-panel-parts">
           <div class="v-panel-head v-parts-head">
             <h2 data-parts-heading></h2>
-            <div class="v-segmented" role="group" aria-label="What to browse" data-explorer-modes hidden>
-              <button data-act="explorer-mode" data-id="parts">Selection</button>
-              <button data-act="explorer-mode" data-id="systems">Systems</button>
-              <button data-act="explorer-mode" data-id="teardown">Teardown</button>
-            </div>
             <button class="icon-link" data-act="parts" data-parts-close>${icons.close(20)}</button>
           </div>
           <div class="v-teardown" data-teardown hidden></div>
@@ -2478,9 +2479,10 @@ export class ViewerShell {
               ${icons.search(18)}
               <input type="search" data-search="1" aria-label="Search parts" />
             </label>
+            <button class="chip v-visible-only" data-act="visible-only" aria-pressed="false" title="List only the parts on screen" hidden></button>
           </div>
-          <div class="v-segmented" role="group" aria-label="Group parts by" data-legacy-levels>
-            ${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
+          <div class="v-segmented v-parts-picker" role="group" aria-label="What to select" data-parts-picker>
+            ${PARTS_PICKS.map((l) => `<button data-act="level" data-id="${l.id}">${l.label}</button>`).join('')}
           </div>
           <div class="v-select-all" data-select-all-row hidden>
             <span class="v-select-all-label" data-select-all-label></span>
@@ -2496,28 +2498,26 @@ export class ViewerShell {
     }
 
     const legacy = this.explorerMode === 'parts';
-    container.querySelector<HTMLElement>('[data-legacy-levels]')!.hidden = !legacy;
-    // Only the modes the model publishes are offered; with Parts alone there is nothing to switch.
-    const published: Record<ExplorerMode, boolean> = {
-      systems: this.hasCanonicalMembership(),
-      teardown: this.hasTeardownLayers(),
-      parts: true,
-    };
-    const tabs = published.systems || published.teardown;
-    container.querySelector<HTMLElement>('[data-explorer-modes]')!.hidden = !tabs;
-    container.querySelectorAll<HTMLButtonElement>('[data-act="explorer-mode"]').forEach(button => {
-      button.hidden = !published[button.dataset.id as ExplorerMode];
-      button.setAttribute('aria-pressed', String(button.dataset.id === this.explorerMode));
+    const pick = this.currentPick();
+    container.querySelectorAll<HTMLButtonElement>('[data-act="level"]').forEach((button) => {
+      button.hidden = button.dataset.id === 'teardown' && !this.hasTeardownLayers();
+      button.setAttribute('aria-pressed', String(button.dataset.id === pick));
     });
+    const all = [...(this.hierarchy?.parts.keys() ?? [])];
+    const filter = visibleFilter(all.length, all.filter((id) => !this.isPartHidden(id)).length);
+    if (!filter.offered) this.visibleOnly = false;
+    const visibleOnly = container.querySelector<HTMLButtonElement>('[data-act="visible-only"]')!;
+    visibleOnly.hidden = !filter.offered;
+    visibleOnly.textContent = filter.label;
+    visibleOnly.setAttribute('aria-pressed', String(this.visibleOnly));
     const hardware = container.querySelector<HTMLButtonElement>('[data-act="hardware"]')!;
     hardware.hidden = !this.hasHardwareRoles();
     hardware.setAttribute('aria-checked', String(!this.hideHardware));
-    const { panelHeading, closeLabel } = selectionLevelLabels(this.listLevel);
-    // With tabs there is no need for a title; without them the heading names what is listed.
-    const heading = container.querySelector<HTMLElement>('[data-parts-heading]')!;
-    heading.textContent = panelHeading;
-    heading.hidden = tabs;
+    const { title } = PARTS_PICKS.find((p) => p.id === pick)!;
+    container.querySelector<HTMLElement>('[data-parts-heading]')!.textContent = title;
+    container.querySelector<HTMLElement>('[data-parts-close]')!.setAttribute('aria-label', `Close ${title.toLowerCase()}`);
     const teardown = this.explorerMode === 'teardown';
+    container.querySelector<HTMLElement>('.v-panel-parts')!.classList.toggle('is-teardown', teardown);
     container.querySelector<HTMLElement>('[data-search-row]')!.hidden = teardown;
     container.querySelector<HTMLElement>('.v-panel-scroll')!.hidden = teardown;
     container.querySelector<HTMLElement>('[data-teardown]')!.hidden = !teardown;
@@ -2526,19 +2526,17 @@ export class ViewerShell {
       this.renderTeardown(container.querySelector<HTMLElement>('[data-teardown]')!);
       return;
     }
-    container.querySelector<HTMLElement>('[data-parts-close]')!.setAttribute('aria-label', closeLabel);
     const search = container.querySelector<HTMLInputElement>('[data-search]')!;
     search.setAttribute('aria-label', 'Search parts');
     search.placeholder = !this.hierarchy
       ? 'Loading parts…'
-      : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
-    container
-      .querySelectorAll<HTMLButtonElement>('[data-act="level"]')
-      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === this.listLevel)));
+      : filter.offered
+        ? 'Search'
+        : `Search ${this.hierarchy.parts.size.toLocaleString()} parts`;
 
     if (!legacy) {
       search.setAttribute('aria-label', 'Search systems and parts');
-      search.placeholder = 'Search systems and parts';
+      search.placeholder = filter.offered ? 'Search' : 'Search systems and parts';
       this.renderExplorerList(container);
       return;
     }
@@ -2632,17 +2630,50 @@ export class ViewerShell {
     this.syncChrome();
   }
 
-  private changeExplorerMode(mode: ExplorerMode): void {
-    if (mode === this.explorerMode || (mode === 'systems' && !this.hasCanonicalMembership()) ||
-        (mode === 'teardown' && !this.hasTeardownLayers()) || !['parts', 'systems', 'teardown'].includes(mode)) return;
-    this.explorerMode = mode;
+  private currentPick(): PartsPick {
+    if (this.explorerMode === 'teardown') return 'teardown';
+    if (this.explorerMode === 'systems') return 'system';
+    return this.listLevel === 'feature' ? 'part' : this.listLevel;
+  }
+
+  /** The size of thing a tap takes hold of. Inside one system, and between layers, that is a part. */
+  private tapLevel(): SelectionLevel {
+    return this.explorerMode === 'teardown' || this.activeSystemId !== null ? 'part' : this.listLevel;
+  }
+
+  /** Sets what is in hand, without touching what is selected or remembered. */
+  private openPick(pick: PartsPick): void {
+    this.explorerMode = pick === 'teardown' ? 'teardown'
+      : pick === 'system' && this.hasCanonicalMembership() ? 'systems' : 'parts';
+    this.listLevel = pick === 'teardown' ? 'part' : pick;
+    this.selectionLevel = this.tapLevel();
+  }
+
+  private changePick(pick: PartsPick): void {
+    if (!PARTS_PICKS.some((p) => p.id === pick) || pick === this.currentPick()) return;
+    const mode = this.explorerMode;
     this.systemBrowsing = false;
     this.activeSystemId = null;
     this.activeTeardownLayer = null;
-    this.selectionLevel = mode === 'parts' ? this.listLevel : 'part';
-    this.syncExplorerVisuals();
-    this.selectPartById(null);
+    this.openPick(pick);
+    setPartsPick(pick);
+    if (mode !== this.explorerMode) this.syncExplorerVisuals();
+    // The part in hand widens to its assembly or system; taking layers off starts with nothing in hand.
+    this.selectPartById(pick === 'teardown' ? null : this.selectedAnchorPartId);
   }
+
+  /** While the search is typed into, the sheet stands on the keyboard, so the parts found stay in view. */
+  private readonly syncKeyboard = (): void => {
+    const view = window.visualViewport;
+    const typing = this.upright() && document.activeElement?.matches('[data-search]') && this.root.contains(document.activeElement);
+    const room = view && typing ? keyboardRoom(window.innerHeight, view.height, view.scale) : null;
+    this.root.classList.toggle('is-typing', room !== null);
+    if (!room) return;
+    this.root.style.setProperty('--keyboard', `${room.covered}px`);
+    this.root.style.setProperty('--typing-sheet', `${room.sheet}px`);
+    // Safari slides the page up to show the box, which has already made its own way up.
+    if (view!.offsetTop > 0) window.scrollTo(0, 0);
+  };
 
   private clearExplorerFocus(): void {
     this.systemBrowsing = false;
@@ -2658,7 +2689,6 @@ export class ViewerShell {
     this.systemBrowsing = false;
     this.activeSystemId = this.activeSystemId === id ? null : id;
     this.activeTeardownLayer = null;
-    this.selectionLevel = 'part';
     this.syncExplorerVisuals();
     this.selectPartById(null);
   }
@@ -2704,15 +2734,30 @@ export class ViewerShell {
   /** Hide or show every part of one system. */
   private toggleSystemVisibility(id: string): void {
     if (!this.hierarchy) return;
-    const ids = this.filterHardware(canonicalSystemPartIds(this.hierarchy, id));
+    const ids = this.listed(canonicalSystemPartIds(this.hierarchy, id));
     if (!ids.length) return;
     this.setShowing(ids, SYSTEM_LABELS.get(id) ?? id);
   }
 
   private toggleAllExplorer(): void {
-    if (!this.hierarchy) return;
-    const ids = this.filterHardware([...this.hierarchy.parts.keys()]);
-    this.setShowing(ids, 'all parts');
+    const ids = this.explorerPartIds();
+    this.setShowing(ids, this.partSearch.trim() ? `${ids.length} matching` : 'all parts');
+  }
+
+  /** The parts under the systems listed: all of a system the search names, or the parts it matches. */
+  private explorerPartIds(): string[] {
+    const hierarchy = this.hierarchy;
+    if (!hierarchy) return [];
+    const query = this.partSearch.trim().toLowerCase();
+    if (!query) return this.listed([...hierarchy.parts.keys()]);
+    const ids = systemExplorerTiers(hierarchy).flatMap((tier) => tier.groups).flatMap((group) =>
+      group.partIds.filter((id) => group.label.toLowerCase().includes(query) || this.partMatches(id, query)));
+    return this.listed([...new Set(ids)]);
+  }
+
+  private partMatches(id: string, query: string): boolean {
+    const part = this.hierarchy?.parts.get(id);
+    return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
   }
 
   private renderSystemPanel(container: HTMLElement): void {
@@ -2771,7 +2816,6 @@ export class ViewerShell {
     if (next === this.activeTeardownLayer) return;
     this.activeTeardownLayer = next;
     this.activeSystemId = null;
-    this.selectionLevel = 'part';
     this.syncExplorerVisuals();
     this.selectPartById(null);
   }
@@ -2788,8 +2832,10 @@ export class ViewerShell {
       const last = Math.max(1, numbers.length - 1);
       const ticks = numbers.map((_, i) => `<i style="left:calc(8px + (100% - 16px) * ${i / last})"></i>`).join('');
       el.innerHTML = `
-        <h2 data-td-title></h2>
-        <p class="v-part-sub" data-td-next></p>
+        <div class="v-teardown-status">
+          <h2 data-td-title></h2>
+          <p class="v-part-sub" data-td-next></p>
+        </div>
         <div class="v-teardown-track">
           <span>Layers</span>
           <div class="v-player-track">
@@ -2821,25 +2867,22 @@ export class ViewerShell {
   private renderExplorerList(container: HTMLElement): void {
     const list = container.querySelector<HTMLElement>('.v-list')!;
     const hierarchy = this.hierarchy;
-    const everything = hierarchy ? this.filterHardware([...hierarchy.parts.keys()]) : [];
+    const everything = this.explorerPartIds();
     const allRow = container.querySelector<HTMLElement>('[data-select-all-row]')!;
     allRow.hidden = !hierarchy;
     const everythingState = showingState(everything, (id) => this.isPartHidden(id));
     container.querySelector<HTMLElement>('[data-select-all-label]')!.textContent =
-      `${everything.length.toLocaleString('en-US')} parts`;
+      this.partSearch.trim() ? `All matching (${everything.length.toLocaleString('en-US')})` : `${everything.length.toLocaleString('en-US')} parts`;
     const allEye = container.querySelector<HTMLElement>('[data-select-all-eye]')!;
     allEye.innerHTML = eyeIcon(everythingState);
     allEye.setAttribute('aria-label', eyeLabel(everythingState, 'all parts'));
     if (!hierarchy) return patchList(list, []);
     const query = this.partSearch.trim().toLowerCase();
-    const partMatches = (id: string) => {
-      const p = hierarchy.parts.get(id);
-      return [id, p?.label, p?.partNumber].some(text => text?.toLowerCase().includes(query));
-    };
+    const partMatches = (id: string) => this.partMatches(id, query);
     const matches = (label: string, ids: string[]) =>
       !query || label.toLowerCase().includes(query) || ids.some(partMatches);
     const partRows = (ids: string[], system: string | null, groupLabel: string) =>
-      this.filterHardware(ids).filter(id => !query || groupLabel.toLowerCase().includes(query) || partMatches(id)).map(id => {
+      this.listed(ids).filter(id => !query || groupLabel.toLowerCase().includes(query) || partMatches(id)).map(id => {
         const p = hierarchy.parts.get(id)!;
         const shared = system && isSharedSystemInterface(p, system);
         return `<li class="v-row v-explorer-part ${this.selectedAnchorPartId === id ? 'is-selected' : ''}">
@@ -2849,14 +2892,15 @@ export class ViewerShell {
     const rows: string[] = [];
     if (this.explorerMode === 'systems') {
       for (const tier of systemExplorerTiers(hierarchy)) {
-        const groups = tier.groups.filter(group => matches(group.label, group.partIds));
-        if (!groups.length && query) continue;
+        const groups = tier.groups.filter(group => matches(group.label, group.partIds)
+          && (!this.visibleOnly || this.listed(group.partIds).length > 0));
+        if (!groups.length && (query || this.visibleOnly)) continue;
         const collapsed = this.collapsedTiers.has(tier.id) && !query;
         rows.push(`<li class="v-explorer-tier"><button class="v-row-main" data-act="explorer-tier"
           data-id="${tier.id}" aria-expanded="${!collapsed}">${collapsed ? '<span aria-hidden="true">▸ </span>' : ''}${escapeHtml(tier.label)}</button></li>`);
         if (collapsed) continue;
         for (const group of groups) {
-          const ids = this.filterHardware(group.partIds);
+          const ids = this.listed(group.partIds);
           const active = this.activeSystemId === group.id;
           const state = showingState(ids, (id) => this.isPartHidden(id));
           const note = showingNote(state);
@@ -2870,7 +2914,7 @@ export class ViewerShell {
         }
       }
       const unmapped = [...hierarchy.parts.values()].filter(p => !p.primarySystem && !p.installationGroup && !p.secondarySystems?.length).length;
-      if (unmapped) rows.push(`<li class="empty-note">${unmapped} unclassified parts remain available in Parts mode.</li>`);
+      if (unmapped) rows.push(`<li class="empty-note">${unmapped} unclassified parts remain available under Part.</li>`);
     }
     patchList(list, rows.length ? rows : ['<li class="empty-note">No parts match.</li>']);
   }
@@ -2914,6 +2958,12 @@ export class ViewerShell {
     );
   }
 
+  /** What the panel may list of `ids`: the hardware switch and the Visible filter take parts out. */
+  private listed(ids: string[]): string[] {
+    const kept = this.filterHardware(ids);
+    return this.visibleOnly ? kept.filter((id) => !this.isPartHidden(id)) : kept;
+  }
+
   private filteredPartGroups(): PartGroup[] {
     // The Part list is every part under its assembly; the parts are what a press acts on.
     if (this.listLevel === 'part' && this.hierarchy) {
@@ -2930,7 +2980,7 @@ export class ViewerShell {
         const part = this.hierarchy?.parts.get(id);
         return [id, part?.label, part?.partNumber].some((text) => text?.toLowerCase().includes(query));
       });
-    return this.partGroups().map(group => ({ ...group, ids: this.filterHardware(group.ids) }))
+    return this.partGroups().map(group => ({ ...group, ids: this.listed(group.ids) }))
       .filter(group => group.ids.length && matches(group));
   }
 

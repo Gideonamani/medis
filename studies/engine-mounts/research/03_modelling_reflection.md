@@ -56,6 +56,12 @@ Build each ear in its own frame from one small set of parameters. Then let the c
 | The current ear is three unrelated shapes | Code reading of `_build_rear_accessory_flange_and_dynafocal` | Build a feature from its functional surface (the face the bolt clamps) outward, and let the outlines follow from it | Face-square and silhouette checks |
 | Type 1 ear centres are borrowed from Type 2 | D2J `interfaces.py`; no Type 1 view with a scale | Never reuse a measured value for another variant without tagging it `reconstructed` and naming the evidence needed | A rear photo of a Type 1 case with a scale (dossier 02, item 1) |
 
+## Done (26 December 2026)
+
+`families/lycoming_parallel_valve/mount_flange.py` replaces both constructions with one flange and four milled seats. Two things came out differently from the proposal above. The photographs of an O-360-A4M show no boss or lobe standing on the flange, so none is lofted: the ear is the flange's own round corner. And the outline is not derived from the ears, because it is the same casting for both types. The IO-320's ears also get a seat at the front, because its isolators clamp them from both sides. `scripts/test_mount_flange.py` checks that each seat is flat and square to its bolt and that the bolt's land is all metal.
+
+Takeaway: look for a photograph of the part from the side before inventing a shape that explains the drawing. One top view settled what three rear views could not.
+
 ## Next steps
 
 1. Open a modelling issue for the ear rebuild, using this construction and these checks.

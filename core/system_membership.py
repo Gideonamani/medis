@@ -22,7 +22,7 @@ INSTALLATION_LAYERS = ("cowling", "baffles", "intake_exhaust", "harness_tubing",
 ENGINE_LAYERS = {
     "ignition": 0, "starter-charging": 0, "governor-vacuum": 0, "fuel-induction": 1,
     "exhaust": 1, "sump": 2, "accessory-housing": 2, "timing-train": 4, "crankcase": 5,
-    **{f"cylinder-{i}": 3 for i in range(1, 5)},
+    "cylinder": 3,  # `cylinder-1` and on, however many the engine has
 }
 
 
@@ -62,7 +62,7 @@ def _estimated_teardown_layer(name: str, group: str, model: str) -> int:
     anchor = name.startswith(("crankshaft", "prop_bushing_", "front_expansion_plug"))
     if model in (IO320, PA30):
         anchor = anchor or name.startswith(("72566_", "74414_support", "crank-timing-drive"))
-    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(group, 0)
+    return max(ENGINE_LAYERS.values()) + 1 if anchor else ENGINE_LAYERS.get(re.sub(r"^cylinder-\d+$", "cylinder", group), 0)
 
 
 def _role(name: str) -> str:
@@ -126,7 +126,7 @@ def classify_part(part: dict, model: str) -> dict:
         return result(primary, note="Closes an unused accessory mounting interface.",
                       variant="Blanking cover; the corresponding accessory is not fitted at this pad.",
                       role_override="blanking_cover")
-    if has("211cc", "vacuum_pump", "vacuum-pump"):
+    if has("211cc", "vacuum_pump", "vacuum-pump", "61183_"):
         return result("environmental_pneumatic")
     if has("governor"):
         return result("propeller")
