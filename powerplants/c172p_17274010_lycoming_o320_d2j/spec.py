@@ -548,8 +548,8 @@ C172P_VACUUM = {
 # S1495-10 hose between the elbow and the relief valve, world mm (`derived`: clear of the parts round it, and as long
 # as the catalogue's hose; scripts/check_c172p_engine_accessories.py checks both).
 VACUUM_HOSE_WAYPOINTS: tuple[tuple[float, float, float], ...] = (
-    (-637.8, 170.3, 174.4),  # xyz-ok: over the tach cable and the breather hose
-    (-636.9, 212.0, 133.5),  # xyz-ok: down outside the breather hose, then aft to the valve
+    (-639.7, 170.3, 168.4),  # xyz-ok: over the tach cable and the breather hose
+    (-638.8, 206.0, 133.5),  # xyz-ok: down outside the breather hose, then aft to the valve
 )
 
 # 0570311-KA12 forward run (#15): from the last aft waypoint, heading forward along the cowl floor, to the MZ-6222

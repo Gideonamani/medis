@@ -35,6 +35,7 @@ from core.materials import paint_faces, style
 from core.part_roles import with_role
 from core.shared_parts import Datums, shared
 from families.lycoming_parallel_valve import mount_flange
+from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ
 from families.lycoming_parallel_valve.pushrod_line import SHROUD, shroud_line
 from families.lycoming_parallel_valve.reference_spec import R as CYLINDER
 
@@ -1416,7 +1417,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy + side * dy_e, z=iz + dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=+96.6, z=+92.0))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=+104.1, z=-97.0))
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, *REAR_JOINT_DOWELS_YZ[1]))
         for dx_dowel in (26.87, 51.56):
             holes.append(_cyl_y(I.X_FRONT_MAIN_END + dx_dowel, 0.0, +28.0, +42.0, 6.4))
     else:
@@ -1429,7 +1430,7 @@ def _build_precision_bores(
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 22.0, 8.2, y=iy - side * dy_e, z=iz - dz_e))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-84.6, z=+96.3))
         holes.append(C.cyl_x(x_rear - 2.0, x_wall + 26.0, 10.5, y=-101.0, z=+93.2))
-        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, y=-68.8, z=+149.0))
+        holes.append(C.cyl_x(x_rear - 2.0, x_rear + 14.0, 8.0, *REAR_JOINT_DOWELS_YZ[0]))
 
     # Rear perimeter accessory-housing gasket bolt holes
     if rear_bolt_centers is None:
@@ -2105,11 +2106,11 @@ def build_crankcase_hardware(v: Variant) -> list[bd.Solid]:
 
         # --- 5. Dowels (2x STD-514 Rear + 2x 69796 Front Main), Idler Stud (LW-13793) & 6x 1102 Plugs ---
         hw.append(style(
-            _make_chamfered_pin((x_rear + 12.0, +104.1, -97.0), (x_rear - 8.0, +104.1, -97.0), 7.75, chamfer=0.7),
+            _make_chamfered_pin((x_rear + 12.0, *REAR_JOINT_DOWELS_YZ[1]), (x_rear - 8.0, *REAR_JOINT_DOWELS_YZ[1]), 7.75, chamfer=0.7),
             "Dowel_Rear_Left_STD514", "dark_steel",
         ))
         hw.append(style(
-            _make_chamfered_pin((x_rear + 12.0, -68.8, +149.0), (x_rear - 8.0, -68.8, +149.0), 7.75, chamfer=0.7),
+            _make_chamfered_pin((x_rear + 12.0, *REAR_JOINT_DOWELS_YZ[0]), (x_rear - 8.0, *REAR_JOINT_DOWELS_YZ[0]), 7.75, chamfer=0.7),
             "Dowel_Rear_Right_STD514", "dark_steel",
         ))
         for di, dx_dowel in enumerate((26.87, 51.56)):

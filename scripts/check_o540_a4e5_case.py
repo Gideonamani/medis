@@ -36,8 +36,10 @@ from engines.lycoming_o540_a4e5.subassemblies import crankcase as CC  # noqa: E4
 from families.lycoming_parallel_valve.crankcase import CHAMBER_SIDE_UZ, CHAMBER_WALL, crank_bays  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain import piston_rod as P  # noqa: E402
 from families.lycoming_parallel_valve.cranktrain.crankshaft import build_crankshaft  # noqa: E402
+from families.lycoming_parallel_valve.datums import REAR_JOINT_DOWELS_YZ  # noqa: E402
 from families.lycoming_parallel_valve.valvetrain import camshaft as K  # noqa: E402
 from families.lycoming_parallel_valve.valvetrain.cam_layout import cam_journals, cam_lobes  # noqa: E402
+from families.lycoming_parallel_valve.wide_deck import rear_joint  # noqa: E402
 from scripts.part_store import once  # noqa: E402
 
 MESH_MM = 0.1
@@ -76,6 +78,8 @@ def chamber_gaps(case: m3.Manifold, side: int) -> list[str]:
     for (y0, z0), (y1, z1) in zip(CHAMBER_SIDE_UZ[:5], CHAMBER_SIDE_UZ[1:5]):
         for t in (0.2, 0.5, 0.8):
             y, z = side * (y0 + t * (y1 - y0) + 0.6 * CHAMBER_WALL), z0 + t * (z1 - z0)
+            if any(math.hypot(y - hy, z - hz) < 5.0 for hy, hz in (*rear_joint.BOLT_CENTERS, *REAR_JOINT_DOWELS_YZ)):
+                continue  # in one of the rear joint's own bolt or dowel holes, 8 mm at most
             for x in np.linspace(I.X_CRANKCASE_REAR + 10.0, I.X_REAR_WALL + 8.0, 5):
                 probe = m3.Manifold.cube([size] * 3, True).translate([float(x), y, z])
                 if (probe ^ case).volume() < 0.999 * size**3:

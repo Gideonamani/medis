@@ -23,6 +23,13 @@ from core.engine_interface import (
 
 # Current rear-housing cooler bosses. Each entry gives (Y, Z), bore diameter,
 # and projection aft from the housing back plane, in engine millimetres.
+# The joint between the crankcase and the accessory housing, gasket 73818: six mirrored pairs of bolts and two dowels.
+# Measured from the vector drawings of Superior L01-02 Rev. B Figs. 1 and 2, the housing from both sides, which agree
+# within 0.4 mm; SVIOM01 Rev. B Fig. 3-4, the case's rear face, puts them within 1 mm of the same places. Scaled by the
+# camshaft's 114.3 mm above the crankshaft (`reconstructed`: the drawings carry no dimension for them).
+REAR_JOINT_BOLTS_YZ = ((38.0, 160.1), (93.4, 117.4), (127.4, 56.8), (138.6, -22.0), (102.8, -61.6), (102.8, -117.2))
+REAR_JOINT_DOWELS_YZ = ((-65.6, 149.1), (101.5, -89.5))
+
 OIL_COOLER_PORTS = {
     "Supply": ((-89.0, -66.0), 10.0, 8.5),
     "Return": ((76.0, 72.0), 11.0, 6.5),
@@ -269,10 +276,7 @@ def build_lycoming_4cyl_datums(
         (-460.0, 159.5),
         (-496.5, 134.0),
     )
-    acc_case_bolts = (
-        (42.0, 160.0), (112.0, 94.0), (128.0, 42.0),
-        (112.0, -34.0), (108.0, -78.0), (110.0, -124.0),
-    )
+    acc_case_bolts = REAR_JOINT_BOLTS_YZ
     acc_sump_bolts = (
         (x_rear - 38.0, 25.0),
         (x_rear - 38.0, 72.0),
