@@ -98,14 +98,14 @@ Unresolved: `tappet_guide_elevation`
 
 Unresolved: `tappet_guide_elevation`
 
-### `lycoming_o320_h2ad` (113 claims, 49% documented, derived or measured)
+### `lycoming_o320_h2ad` (114 claims, 48% documented, derived or measured)
 
 | Category | Claims | Share |
 |---|---|---|
 | documented | 48 | 42% |
 | derived | 3 | 3% |
 | measured | 4 | 4% |
-| reconstructed | 47 | 42% |
+| reconstructed | 48 | 42% |
 | illustrative | 10 | 9% |
 | unresolved | 1 | 1% |
 

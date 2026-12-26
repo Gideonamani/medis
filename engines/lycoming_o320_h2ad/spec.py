@@ -170,6 +170,7 @@ SPEC.update({
     "crankcase_rear_top_z": mm_claim("crankcase_rear_top_z", 213.6, REC, FIG6 + "over the gear chamber"),
     "sump_flange_z": mm_claim("sump_flange_z", -149.4, REC, FIG6 + "lower face of the case"),
     "crankcase_cyl_spigot_bore": mm_claim("crankcase_cyl_spigot_bore", 136.4, REC, FIG6 + "314 units"),
+    "barrel_fin_radius": mm_claim("barrel_fin_radius", 74.0, REC, "Provisional: no photograph of an LW-15318 barrel has been measured"),
     "crankcase_deck_half_width": mm_claim(
         "crankcase_deck_half_width", 108.0, REC,
         "The D2J's. PC-122-H Fig. 2 item 4 (LW-15276) and PC-O-320-D2J Fig. 6 item 18 (76220) are both 1/2 x 10-11/16 in "
