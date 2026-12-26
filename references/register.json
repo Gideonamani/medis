@@ -37,6 +37,10 @@
       {
         "id": "lycoming_o360_a4m",
         "repo_path": "engines/lycoming_o360_a4m"
+      },
+      {
+        "id": "lycoming_o540_a4e5",
+        "repo_path": "engines/lycoming_o540_a4e5"
       }
     ],
     "powerplants": [
@@ -79,6 +83,7 @@
     "parts-catalog",
     "photo-set",
     "product-brochure",
+    "research-dossier",
     "service-bulletin",
     "service-instruction",
     "service-letter",
@@ -530,7 +535,8 @@
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
         "lycoming_o320_h2ad",
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": null,
@@ -572,7 +578,8 @@
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "families/lycoming_parallel_valve/valvetrain/camshaft.py",
         "skills/engine-component-research/SKILL.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -587,7 +594,8 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": null,
@@ -623,7 +631,8 @@
         "engines/lycoming_o320_d2j/research/03_crankshaft_and_accessory_housing.md",
         "families/lycoming_parallel_valve/wide_deck/spec.py",
         "skills/engine-component-research/SKILL.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -772,7 +781,8 @@
         "lycoming_io320_b1a",
         "lycoming_o320_d2j",
         "lycoming_o320_h2ad",
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": null,
@@ -798,7 +808,8 @@
         "engines/lycoming_o320_h2ad/research/01_architecture_and_sources.md",
         "studies/engine-mounts/research/01_mount_types.md",
         "studies/engine-mounts/research/02_case_mount_features.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -1988,7 +1999,8 @@
       "supports": [
         "lycoming_io320_b1a",
         "lycoming_o320_h2ad",
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/service-instruction-1060-u",
@@ -2012,7 +2024,8 @@
         "engines/lycoming_o320_h2ad/research/05_cylinders_and_valve_gear.md",
         "engines/lycoming_o320_h2ad/spec.py",
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md",
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -2090,7 +2103,8 @@
       "applicability": "exact-model (O-360-A4M)",
       "purpose": "Part numbers and figures for the O-360-A4M: case, crankshaft, rods, cylinders, sump, housing, carburetor and ignition; and the part-number comparison with the O-320-D2J.",
       "supports": [
-        "lycoming_o360_a4m"
+        "lycoming_o360_a4m",
+        "lycoming_o540_a4e5"
       ],
       "source": {
         "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
@@ -2110,7 +2124,8 @@
       },
       "integrity_check": "2026-12-25: hash, bytes and pages computed from the Drive copy.",
       "cited_by": [
-        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md"
+        "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     },
     {
@@ -2211,6 +2226,268 @@
       "cited_by": [
         "engines/lycoming_o360_a4m/research/01_model_choice_and_differences.md",
         "engines/lycoming_io320_b1a/research/06_cylinder_assembly.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-515-a4e5",
+      "doc_no": "PC-515-A4E5",
+      "title": "O-540-A4E5 Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "April 2012",
+      "applicability": "exact-model (O-540-A4E5)",
+      "purpose": "Part numbers and figures for the O-540-A4E5, and the part-number comparison with the O-360-A4M.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-540-A4E5%2520Parts%2520Catalog%2520PC-515-A4E5.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Downloaded from lycoming.com"
+      },
+      "file": {
+        "name": "PC-515-A4E5_O-540-A4E5_Parts_Catalog_2012.pdf",
+        "bytes": 5917212,
+        "pages": 69,
+        "sha256": "b709d14b56d00cf51e38d2d1f2272051a7a7c42875fb81ce9248c92a5ba7b8e6"
+      },
+      "drive": {
+        "id": "1SdqBg6ddTTm-y5bw0JGdiN7X8J5_LOK1",
+        "path": "MEDIS/Reference/Lycoming/PC-515-A4E5_O-540-A4E5_Parts_Catalog_2012.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "lyc-60297-43",
+      "doc_no": "60297-43",
+      "title": "O-540-A4E5 Series Engine Installation and Operation Manual",
+      "publisher": "Lycoming",
+      "kind": "operator-manual",
+      "edition": "June 2012",
+      "applicability": "exact-model (O-540-A4E5)",
+      "purpose": "Sizes, drive ratios, firing order, mounts and centre of gravity; line drawings of the engine from the front, side and top, used at the scale of the published width.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-540-A4E5%2520Install%2520%2526%2520op%2520Manual%252060297-43.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Added to Drive by the owner; also downloaded from lycoming.com"
+      },
+      "file": {
+        "name": "60297-43-A4E5.pdf",
+        "bytes": 2453993,
+        "pages": 79,
+        "sha256": "77b95954c98a92812538be19f7dbbee6c4298242dbd39c4e52c0bdefd4a01507"
+      },
+      "drive": {
+        "id": "1H0Sw6CLq7vg4tcaL50jjMD2ZChXBGeZs",
+        "path": "MEDIS/Reference/Lycoming/60297-43-A4E5.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "lyc-pc-515-3",
+      "doc_no": "PC-515-3",
+      "title": "O-540-A4D5 Series Illustrated Parts Catalog",
+      "publisher": "Lycoming",
+      "kind": "parts-catalog",
+      "edition": "2003",
+      "applicability": "related-model (O-540-A4D5)",
+      "purpose": "The other candidate for the first O-540: its parts against the O-540-A4E5's and the O-360-A4M's.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O-540-A4D5%2520Parts%2520Catalog%2520PC-515-3.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Added to Drive by the owner; also downloaded from lycoming.com"
+      },
+      "file": {
+        "name": "PC515-3-A4D5.pdf",
+        "bytes": 2231785,
+        "pages": 57,
+        "sha256": "7e38ddfbdf101f66a0b20e4ef4ab9d2606462c99031e8a968df3fd6f5442c5fd"
+      },
+      "drive": {
+        "id": "1xizpml8bGrS7X9_3OVsJHan726Ai50VB",
+        "path": "MEDIS/Reference/Lycoming/PC515-3-A4D5.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "lyc-60297-10",
+      "doc_no": "60297-10",
+      "title": "O-540 and IO-540 Operator's Manual",
+      "publisher": "Lycoming",
+      "kind": "operator-manual",
+      "edition": "60297-10",
+      "applicability": "family (O-540, IO-540)",
+      "purpose": "Left and rear views and the connection points of the O-540s.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": "https://www.lycoming.com/contact/knowledge-base/publications",
+        "download_url": "https://www.lycoming.com/sites/default/files/attachments/O%2520%2526%2520IO-540%2520Oper%2520Manual%252060297-10.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "Added to Drive by the owner; also downloaded from lycoming.com"
+      },
+      "file": {
+        "name": "60297-10.pdf",
+        "bytes": 12529165,
+        "pages": 118,
+        "sha256": "c7511f89a968fe212a946ccf98922f4ad1a27739840d1fdfcb5e71711810f382"
+      },
+      "drive": {
+        "id": "1dUdjq4x9PzO5rtcWPVbcXR5NuNn9jt23",
+        "path": "MEDIS/Reference/Lycoming/60297-10.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from a copy downloaded from lycoming.com; the owner's Drive copy has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "ntsb-mlfr-24-089",
+      "doc_no": "NTSB Materials Laboratory Factual Report 24-089",
+      "title": "Cylinder No. 2 of an O-360-A4M, whole and sectioned",
+      "publisher": "National Transportation Safety Board",
+      "kind": "photo-set",
+      "edition": "10 January 2025",
+      "applicability": "exact-engine (O-360-A4M), fitted with a Superior SL36006W-A1 replacement cylinder, not Lycoming's LW-12427",
+      "purpose": "Barrel fin count and spacing in section. Also shows the head, rocker box and combustion dome in section, not used yet.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": "https://data.ntsb.gov/Docket",
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner"
+      },
+      "file": {
+        "name": "NTSB_Materials_Laboratory_Factual_Report_24-089.pdf",
+        "bytes": 2260213,
+        "pages": 10,
+        "sha256": "e9ec302d6daa293274ddff6615abbd445af324f60451ed8b7913f1c109cc81ac"
+      },
+      "drive": {
+        "id": "1LDv4XWMe6TwYem3zg__40dazA-YiW1X5",
+        "path": "MEDIS/Reference/Lycoming/NTSB_Materials_Laboratory_Factual_Report_24-089.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-ma-4-5-dossier",
+      "doc_no": "MA-4-5 research dossier",
+      "title": "Component Research Dossier: Marvel-Schebler MA-4-5 Carburetor",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 26 December 2026",
+      "applicability": "MA-4-5 and MA-4-5AA, the carburetor of the O-360-A4M and the O-540-A4E5",
+      "purpose": "A compiled guide, not a primary source: the MA-4-5's flange bolt pattern, six bowl screws, internal parts, settings by engine and the addresses of the maker's documents. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5",
+        "lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_MA-4-5_Research_Dossier.pdf",
+        "bytes": 1632837,
+        "pages": 7,
+        "sha256": "28d565971084c50dfee3b928cbe32b271ff7053ed3222306629b5d82a42b3b84"
+      },
+      "drive": {
+        "id": "1DehAE465JwXNnKmC2ZNfew9PP4Qwi45N",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_MA-4-5_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-540-family-reference",
+      "doc_no": "Lycoming 540 family reference",
+      "title": "Lycoming 540 Aircraft Reciprocating Engine Family: Comprehensive Engineering, Certification, CAD Interface, and Lifecycle Reference",
+      "publisher": "Compiled reference; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Not dated; cites publications up to September 2026",
+      "applicability": "Lycoming 540 and 541 family",
+      "purpose": "A guide to the 540 models, not a primary source: which certificate, catalogue and manual covers each, the wide and narrow decks, accessory drives, and the 31 degree six-cylinder mount angle.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "Lycoming_540_Engine_Family_Reference.pdf",
+        "bytes": 475431,
+        "pages": 28,
+        "sha256": "6708984ebb7e8c14c524067753c81a3d914de6f438d1e81c18bccca21b2e19c3"
+      },
+      "drive": {
+        "id": "14NHE0xPlY8bMfeeQgewlsQ731uIZ42Ko",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_540_Engine_Family_Reference.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-540-powerplant-reference",
+      "doc_no": "MEDIS Powerplant Reference",
+      "title": "MEDIS Powerplant Reference: Lycoming 540 family",
+      "publisher": "Compiled reference; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "26 December 2026",
+      "applicability": "Lycoming 540 and 541 family",
+      "purpose": "A guide, not a primary source: 208 models with ratings and magnetos, page references into the publications, and a list of where they disagree.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Lycoming_540_Powerplant_Reference.pdf",
+        "bytes": 171208,
+        "pages": 33,
+        "sha256": "dfd8e1a760d9ea8f28f81806067702d5f9065567eeea563b7856eadf369e2866"
+      },
+      "drive": {
+        "id": "1BZGv--rawwg3q9aqqygOPA0XRcWT5-dH",
+        "path": "MEDIS/Reference/Lycoming/MEDIS_Lycoming_540_Powerplant_Reference.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
     }
   ]

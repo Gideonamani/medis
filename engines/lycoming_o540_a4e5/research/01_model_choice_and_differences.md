@@ -1,0 +1,203 @@
+# O-540-A4E5: why this model, and what it shares with the O-360-A4M
+
+Issue [#547](https://github.com/Gideonamani/medis/issues/547). It covers steps 1 and 2 of [how an engine is built](../../../docs/engine-construction.md). **Research only: there is no geometry and no `spec.py` here yet.**
+
+## Recommendation
+
+Model the Lycoming **O-540-A4E5**: six cylinders, 250 hp at 2,575 rpm, 8.50:1, carburetted, constant-speed propeller, Type 1 dynafocal mounts. In short, it is the O-360-A4M's cylinder six times over on a longer case.
+
+| Candidate | For | Against |
+|---|---|---|
+| **O-540-A4E5** | A parts catalogue of its own (PC-515-A4E5, 2012) and an installation manual of its own (60297-43, 2012) with front, side and top line drawings of this exact engine, two of them dimensioned. Two alike magnetos | Roller tappets only, where our other engines have flat ones |
+| O-540-A4D5 | A catalogue of its own (PC-515-3, 2003). Flat tappets, like our O-360-A4M | No drawing of the whole engine with sizes. Two different magnetos, one with retard breakers |
+| O-540-B, -E, -G | Many aircraft | Shared catalogue (PC-115-2). The -G and -H have a larger main bearing (chart T1) |
+| O-540-A1 to -A3 | The first ones | Narrow-deck case, which our family does not have |
+| IO-540s | Our first engine is injected | Injection as well as six cylinders: two changes at once. Better as the second six |
+
+It is **kind C**: the same family with other proportions, here another number of cylinders. The family code needs new parameters first, with no change to the seven existing engines.
+
+## Scope and applicability
+
+- SSP-110-3 describes it as "same as -A4B5 but with a side dipstick". The type certificate is E-295.
+- Limits chart letter: **T** (SSP-1776-5; the -G and -H are T1). The O-360-A4M is S.
+- Firing order **1-4-5-2-3-6**, clockwise seen from the rear (60297-43 Appendix A Table 1). Cylinders 1, 3 and 5 are on the right, 2, 4 and 6 on the left, and number 1 is at the front (Fig. 2, printed p. 4).
+
+**Configuration proposed**, where the sources list alternatives:
+
+| Item | Choice | Why |
+|---|---|---|
+| Tappets | Roller, `LRT23381` | The catalogue lists nothing else |
+| Magnetos | Two alike, impulse: Slick 6351 | PC-515-A4E5 Fig. 21. The installation manual says S6LN-21 instead (open point 5) |
+| Carburetor | MA-4-5, setting 10-4404-1 (`61C26134`) | Fig. 19. The A4M has the same type with other settings |
+| Propeller governor pad | Fitted, with its cover `72378` | Fig. 2. The pad is on the front left of the case; the governor belongs to the installation |
+| Exhaust | Left out | The manual's drawings show one, but it is not in the engine catalogue |
+
+## Sources
+
+| Source | Used for | Locator | Register |
+|---|---|---|---|
+| Lycoming PC-515-A4E5, April 2012 | What is fitted | Figs. 1 to 23 | `lyc-pc-515-a4e5` |
+| Lycoming 60297-43, June 2012 | Sizes, drives, mounts, dimensioned views | Printed pp. 1, 4, 6, 15, 16; Appendix A | `lyc-60297-43` |
+| Lycoming PC-515-3, 2003 | The other candidate | Figs. 1 to 25 | `lyc-pc-515-3` |
+| Lycoming 60297-10 | Rear view and connections of the O-540s | Figs. 7-1, 7-2, 7-11 (PDF pp. 104, 109) | `lyc-60297-10` |
+| Lycoming PC-306-A4M, November 2012 | The other side of the comparison | Figs. 1 to 29 | `lyc-pc-306-a4m` |
+| Lycoming SSP-1776-5, limits | Chart letter, rod length, main bearings | Chart list; Refs. 501, 601 | `lyc-ssp-1776-5` |
+| Lycoming SSP-110-3 | Model differences | O-540 table | `lyc-ssp-110-3` |
+| Lycoming SI 1060U, SI 1098Q | Pushrods; propeller flange bushings | Tables | `lyc-si-1060u`, `lyc-si-1098q` |
+| MA-4-5 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Flange pattern, bowl, inner parts and motions of the carburetor. A guide to primary sources, not one itself | Sections 1, 4 and 5 | `medis-ma-4-5-dossier` |
+| Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
+| NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
+
+**Not held:** type certificate data sheet E-295, and Lycoming's installation drawing, which is sold separately (60297-43 Appendix B). The figures are cited here, not copied.
+
+## The sizes that change
+
+| Size | O-360-A4M | O-540-A4E5 | Status | Source |
+|---|---:|---:|---|---|
+| Cylinders | 4 | **6** | documented | 60297-43 App. A |
+| Bore, stroke | 5.125, 4.375 in | the same | documented | same |
+| Crank throw | 55.56 mm | the same | derived | Stroke / 2 |
+| Rod, centre to centre | 6.750 in | the same | documented | SSP-1776-5 Ref. 601, charts S and T |
+| Main journal | 2.375 in | the same | documented | Same bearings, `18D26098` and `18A26093` |
+| Crankpin | 2.125 in | the same | reconstructed | Same rod bearing, `18M26105`, so it stands or falls with the A4M's |
+| Cylinder spacing on one side | 181.15 mm | the same | reconstructed | Two drawings, below |
+| Overall width | 33.37 in | **33.37 in** | documented | 60297-12, 60297-43 |
+| Overall height | 24.59 in | **24.56 in** | documented | same. See the warning below |
+| Overall length | 29.56 in | **37.22 in** | documented | same. See the warning below |
+| Weight | 295 lb | **406 lb** | documented | 60297-12, 60297-43. The certificate is reported to give 375 lb for this model; the two may count different accessories (open point 9) |
+| Mount angle, Type 1 | 30° | **31°** | documented | SSP-110-3, printed p. 3: six-cylinder engines have their own angles, 31° for Type 1 and 20° for Type 2 |
+| Magneto speed | 1 to 1 | **1.5 to 1** | documented | 60297-43 App. A |
+| Centre of gravity | | 17.9 in behind the propeller flange face, 1.21 in below the crankshaft, 0.15 in to its left | documented | 60297-43 printed p. 6 |
+
+The equal width says the cylinders stand exactly as far out as the A4M's.
+
+### Two published sizes do not match their own drawing
+
+60297-43 Figs. 1 and 2 (printed p. 15) give width, height and length beside arrows. Taking the width as the scale:
+
+| Check | Expected | Measured at that scale |
+|---|---:|---:|
+| Barrel fin diameter | 161 mm (our family, from photographs) | 160 mm |
+| Cylinder spacing on one side | 181.15 mm (our family) | 180.4 mm |
+| Height between its arrows | 24.56 in published | **21.7 in** |
+| Length between its arrows | 37.22 in published | **40.9 in** |
+
+The width agrees with two sizes we already had, so the drawing is to scale and the arrows for height and length are not drawn where the numbers apply. The length arrow runs to the end of the oil filter; 37.22 in would end about at the back of the magnetos. **Use the drawing with the width as its scale. Do not use the published height or length as a check until their end points are known.** Every engine here has this gap ([#494](https://github.com/Gideonamani/medis/issues/494)); this is the first drawing that shows why.
+
+### The case, checked against the A4M's
+
+Both catalogues draw the inside of a case half square-on: Fig. 7 here, Fig. 8 in the A4M's. The distance between bearing walls divided by the height of the bearing bore is 2.72 here and 2.68 there. That puts the O-540's walls at the A4M's spacing within 2%, about the reading error. The six-cylinder case is the four-cylinder case with one more bay, and the front and rear ends look alike.
+
+### The crankshaft's order
+
+`core/engine_interface.py` already works the throws out from the firing order. For 1-4-5-2-3-6 it gives, in degrees: cylinder 1 at 0, 2 at 180, 3 at 240, 4 at 60, 5 at 120, 6 at 300. Each opposite pair (1-2, 3-4, 5-6) sits 180 degrees apart, as in a flat six.
+
+### What the drawing says about our cylinder
+
+The front view shows `LW-12427`, the A4M's own cylinder, from the side. Scaled by the width:
+
+| | Drawing | Ours, on the A4M |
+|---|---:|---:|
+| Head's first fin, from the flange seat | 131 mm | 130.4 mm |
+| Barrel fin diameter | 160 mm | 161 mm |
+| Barrel fin spacing | **4.45 mm** | **5.3 mm** |
+| Barrel fins | **18** | **16** |
+
+So the extra height is in the barrel, as we built it, but it carries more fins, not wider gaps. The count is 18 on both sides of the front view, and 18 on each of the five cylinders counted in the top view (printed p. 4, Fig. 2), where nothing covers the barrel. Report 24-089 shows 18 on both cut faces of a sectioned Superior replacement, 4.3 to 4.4 mm apart. This is [#548](https://github.com/Gideonamani/medis/issues/548), and it should be corrected before the O-540 takes the cylinder over.
+
+## Part-number comparison
+
+PC-515-A4E5 lists 206 Lycoming part numbers by the pattern used here. **139 (67%) are also in the O-360-A4M's catalogue**, 100 in the O-320-D2J's and 154 in the O-540-A4D5's. The count is by a script from the text of the books (this one prints a soft hyphen in its numbers, which the script puts right), so a few hardware rows may be miscounted. The main parts below were read in both lists.
+
+### Shared: the same part number
+
+| Area | Parts |
+|---|---|
+| Cylinder | Assembly `LW-12427`, valves, springs, keys, seats, rocker `17F19357`, rocker shaft `LW-13790`, cover `61247` |
+| Piston and rod | Rod `LW-11750-S`, piston `14D23912`, pin `LW-14078`, rings, rod bolts `75061` |
+| Bearings | Mains `18D26098` (six halves here, four there), `18A26093`; rods `18M26105` |
+| Pushrods | `15F19957-28` to `-34`; roller-tappet shroud tube `15G23461` and seals |
+| Between cylinders | Baffles `75339`, drain tubes `68759` and `68761` |
+| Intake | Pipe `70485`, flange `73346`, hose `69603` |
+| Front | Starter ring support `LW-16471`, ring gear `72566` |
+| Rear | Housing gasket `73818`, oil pump body `78531`, oil filter base `77852`, bypass valve `53E22144` |
+| Case | Through-stud `76220`, lifting strap `60803`, front seal `LW-13792` |
+| Alternator mounting | Bracket `07A19474`, link `75380`, strut `07F23268` |
+
+The shared housing gasket means the rear joint has the same outline.
+
+### Different: needs a change or a new shape
+
+| Part | A4M | A4E5 | What it needs | Evidence for the shape |
+|---|---|---|---|---|
+| Crankcase | `11B20061-1SH` | `11E24101-S1-S` | One more bay; governor pad on the front left | Figs. 3 and 7; side and top views |
+| Crankshaft | `13B47134` | `13E47622` | Six throws; ears for two counterweights at the rear web; hollow nose with a plug, for the propeller oil | Fig. 5 |
+| Counterweights | None | `LW-19227` ×2, on rollers | New. They swing, so they must be separate parts | Fig. 5 |
+| Crankshaft gear | `13S19646` | `13S19647` | Tooth count not published | Fig. 5 |
+| Camshaft | `LW-18840` or `15M23452` | `15N23374` | Twelve lobes, or fewer if some are shared, and a gear for the governor drive | Fig. 6 |
+| Idler gears | `74996` | `71668` ×2 | They turn the magnetos at 1.5 to 1 | Fig. 6 |
+| Governor drive | None | `LW-10442`, `LW-10541`, `LW-14021`, cover `72378` | New | Fig. 2 |
+| Sump | `78915` | `LW-13901`, gasket `06B21326` | New casting: longer, six intake outlets, carburetor on its rear, bosses for two mounts | Fig. 14; side and front views |
+| Accessory housing | `21A21533-05` | `21C21539-02` | Same outline, other gear bosses | Fig. 15 |
+| Engine mounts | Four on the case | Two at the top rear of the case, two at the rear of the sump | New arrangement | 60297-43 printed pp. 1 and 16 |
+| Dipstick | Rear | On the case's side, `LW-18482` | New | Fig. 13 |
+| Oil drain, cylinder 2 | `68759` or `68761` | `71737` | Routed round the front | Fig. 11 |
+| Magneto drives | Gear on the magneto | Gears `LW-19096`, `LW-19100` in ball bearings, rubber cushions, adapters `LW-12707` | New | Fig. 21 |
+| Magnetos, harness | Slick 4371, 4370 | Six-cylinder Slick 6351 ×2, harnesses `67U20638`, `67U20639` | The 4371's body with a six-lead cap | Fig. 21 |
+| Carburetor | MA-4-5 | MA-4-5 | Turned to face the sump's rear. Ours is the O-320's MA-4SPA made deeper; the real one is a larger type with six bowl screws instead of four | Fig. 19; side view; the MA-4-5 dossier |
+
+## Open points, most useful first
+
+1. **Photographs.** The best help now would be a bare O-540 crankshaft from the side, the sump from below and from the rear, and the rear of the engine with the magnetos off. A crankshaft photograph would also settle the shape of the counterweight ears.
+2. **Counterweights.** The parts list has two rollers of the 6.3 order and two of the 5.1. The manual says "one 5th order and one 6th order". How far each swings is not published; draw them at rest.
+3. **Gear teeth.** Not published for `13S19647`, `71668` or the camshaft gear. The camshaft at half speed and the magnetos at 1.5 to 1 limit the choices. Count them from Figs. 5 and 6 or a photograph.
+4. **Propeller flange bushings.** The catalogue lists `75656-S` ×4, `72155-S` and `75657-S`. SI 1098Q gives `72062-S` and `72061-S` for this model. Both may be current at different dates.
+5. **Magneto.** 6351 in the catalogue (April 2012), S6LN-21 in the manual (June 2012), and the harness is called Slick M-2961/M-2962. The body is assumed alike.
+6. **Mount positions.** Type 1 at 31° is documented; do not carry over the four-cylinder 30°. Where the four brackets sit is only in the installation drawing we do not hold. Measure them from the side and front views.
+7. **Crankpin.** Settled together with the A4M's.
+8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
+
+9. **Weight.** 406 lb in 60297-43. The owner's family reference quotes 375 lb from E-295, which is not held here. Settle which accessories each includes before using either for mass or balance.
+
+## Checked against the owner's 540 family research
+
+Two documents the owner supplied on 26 December 2026, both guides and not primary sources: `medis-540-family-reference` (28 pages) and `medis-540-powerplant-reference` (33 pages, 208 models). Both were read against the Lycoming publications above.
+
+| Subject | What they say | Outcome |
+|---|---|---|
+| Which model first | The second proposes the A4E5 for a dimensioned installation and the A4D5 for its accessories, and asks to keep their differences visible | Agrees with the choice here. The A4D5's catalogue stays useful for the shapes of shared accessories |
+| Envelope, firing order, centre of gravity, magneto speed | As above | Agree |
+| Mount angle | 31° for a six-cylinder Type 1 | **Corrected here**, and confirmed in SSP-110-3 |
+| Governor drive | 0.947 to 1 on wide-deck cases, 0.895 on narrow | Agrees with 60297-43. It also marks the A4E5 as wide deck |
+| Magnetos | Two alike, 6351 | Agrees with the catalogue; the manual's S6LN-21 stays open (point 5) |
+| Tachometer drive | The second reports 1.5 to 1 in the certificate and 0.5 in 60297-43 | Use 0.5: the camshaft turns at half speed and drives it |
+| Weight | 375 lb in the certificate, 406 lb in the manual | Open point 9 |
+| Length of other O-540s | 38.42 and 39.34 in quoted beside 37.22 | Supports the warning above: the length depends on what is counted |
+| Counterweight rollers | One fifth- and one sixth-order damper | Agrees with the manual; the 6.3 and 5.1 orders on the parts list stay open (point 2) |
+
+Neither gives gear teeth, mount positions, sump or crankshaft shapes, so those open points stand.
+
+## What the family code needs first
+
+Checked by reading the code on 26 December 2026. The shared layout (`core/engine_interface.py`) already takes any number of cylinders. These still assume four:
+
+| Where | What is fixed |
+|---|---|
+| `cranktrain/crankshaft.py` | Four pins, one centre main bearing, webs between them |
+| `cranktrain/piston_rod.py` | The list of cylinders |
+| `valvetrain/camshaft.py` | Lobes and tappets for four, idler teeth |
+| `crankcase.py` | Two inside bays, one centre wall, bolt rows, deck pads |
+| `scripts/web_system_flows.py` and the engine and motion checks | `(1, 2, 3, 4)` in many places |
+
+Order of work proposed, one pull request each. The first three change no existing engine, and that is their check.
+
+1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings.
+2. The case takes its number of bays from the same list.
+3. Checks and web flows read the list too.
+4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
+5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
+6. Assembly, exploded view, motion and preview.
+
+The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.
+
+Takeaway for the next engine: look for the installation manual of the exact model, not only its parts catalogue. Its line drawings are to scale and settled a fin count that photographs had left open. Test one arrow against another before trusting any of them.
