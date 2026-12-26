@@ -94,7 +94,7 @@ def barrel_parts() -> list[bd.Shape]:
     outline = bd.Polygon((-w, -cy), (-cx, -h), (cx, -h), (w, -cy), (w, cy), (cx, h), (-cx, h), (-w, cy), align=None)
     solids = [bd.extrude(bd.fillet(outline.vertices(), radius=4), amount=FOOT), C.cyl_z(0.0, CHAMBER_START, 2 * PV.PILOT_RADIUS),
               C.cyl_z(-23.0, 1.0, 2 * PILOT_R)]
-    solids += [C.cyl_z(z, z + 1.45, 2 * PV.S.barrel_fin_radius) for z in (FOOT + 3.25 * (k + 1) for k in range(16))]
+    solids += [C.cyl_z(z, z + 1.45, 2 * S.barrel_fin_radius) for z in (FOOT + 3.25 * (k + 1) for k in range(16))]
     cuts = [C.cyl_z(-24.0, CHAMBER_START + 1, S.bore)]
     cuts += [C.cyl_z(-1.0, FOOT + 1, d + 0.6, x, y) for x, y, d in I.CYLINDER_STUDS]
     cuts += [C.cyl_z(FOOT, FOOT + 13.0, 23.0 if d > 10 else 17.6, x, y) for x, y, d in I.CYLINDER_STUDS]  # room in the fins for the nuts

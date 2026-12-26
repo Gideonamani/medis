@@ -8,9 +8,9 @@ from cad import model
 from core.part_roles import with_role
 from core.shared_parts import shared
 from engines.lycoming_o320_h2ad import interfaces as I
+from engines.lycoming_o320_h2ad.spec import S
 from engines.lycoming_o320_h2ad.subassemblies import cylinder as Y
 from families.lycoming_76_series import engine_dress as K
-from families.lycoming_parallel_valve import cylinder_assembly as PV
 from families.lycoming_parallel_valve import placement
 
 TUBES = {1: "LW15361", 2: "LW15362", 3: "LW14680", 4: "LW14680"}
@@ -42,7 +42,7 @@ def build_baffles() -> bd.Compound:
     for side, name, front, rear in ((1, "left", 2, 4), (-1, "right", 1, 3)):
         a, b = I.CYLINDERS[front].x, I.CYLINDERS[rear].x
         at = bd.Location(((a + b) / 2, 0, 0))
-        for p in shared(K.baffle_parts, (a - b) / 2, PV.S.barrel_fin_radius, BAFFLE_Y, side, name):
+        for p in shared(K.baffle_parts, (a - b) / 2, S.barrel_fin_radius, BAFFLE_Y, side, name):
             parts.append(with_role(Y._placed(p, at), "cylinder", str(front)))  # it leaves with its bank's cylinders
     return bd.Compound(label="intercylinder_baffles", children=parts)
 

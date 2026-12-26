@@ -57,3 +57,5 @@ Plug 1102, screw insert STD-1353, the shroud tube's seal 70310 in the head, valv
 ## Reflection
 
 An overlap check cannot see a part that passes through an empty space, such as a tube through a combustion chamber. The check now measures the metal between them. The length of one catalogue part, looked up before the head was drawn, would have shown the fault at once. For the next engine: collect the published lengths of pushrods, studs and shafts first, and draw the castings to fit them.
+
+**Barrel fins are provisional.** They are 148 mm across, 3.25 mm apart from the flange up. That was the shared cylinder's size until photographs gave it 161 mm on 26 December 2026 ([IO-320 dossier 06](../../lycoming_io320_b1a/research/06_cylinder_assembly.md)). None of those photographs is an `LW-15318`, and at 161 mm these fins would run into the ends of the through-studs, so the size stays here until its own barrel is measured. It is probably too small, and the fins probably start higher.
