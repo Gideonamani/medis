@@ -50,6 +50,9 @@ It is **kind C**: the same family with other proportions, here another number of
 | B-4-2 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | A propeller governor for the pad. It is listed for the PA-24-250's O-540-A1A, driven at 0.895 to 1. This engine drives its governor at 0.947 to 1, so whether a B-4-2 is approved on it is open. A guide, not a primary source | Sections 1 to 5 | `medis-b-4-2-dossier` |
 | F-4-13 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The better candidate for the pad: listed for the PA-28-235's wide-deck O-540-B at 0.947 to 1, the ratio this engine drives its governor at. It does not name the O-540-A4E5. It sends oil to raise the blade angle, for a propeller without counterweights, the reverse of the B-4-2, so the propeller settles the choice. A guide, not a primary source | Sections 1, 4 and 5 | `medis-f-4-13-dossier` |
 | M-2962 and M-2961 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The harnesses `67U20638` (right) and `67U20639` (left): six 5 mm leads each, three `M-1553` cap screws, 5/8-24 plug nuts, clamps. It pairs the left with a 6351 and the right with a 6350 (`66LP-0SCNN`, no impulse coupling); PC-515-A4E5 Fig. 21 lists two 6351s for this engine, and that is what is drawn. Its list of 540 engines does not name the A4E5. Lead lengths and tower order are open. A guide, not a primary source | Sections 1, 4 and 5 | `medis-m-2962-m-2961-dossier` |
+| REM38E research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The spark plug: 18 mm x 1.5 thread, 1/2 in reach, 7/8 in hexagon, 5/8-24 barrel (which fits the harness dossier's plug nuts), 0.016 to 0.022 in gap, 420 in-lb. Overall length and barrel diameter are open. See the reach conflict in open point 11. A guide, not a primary source | Sections 1, 4 and 5 | `medis-rem38e-dossier` |
+| 53E22144 research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | The oil cooler bypass valve: 1.00-14 thread, 1-1/4 in hexagon, at least 0.160 in travel, closed at 185 °F, relief at 60 to 90 psi. The last two agree with 60297-43 (printed p. 14: 185 °F, 75 ± 15 psi). Overall length, springs and tip angle are open. A guide, not a primary source | Sections 1, 2 and 4 | `medis-53e22144-dossier` |
+| O-540 primer system research dossier, compiled for MEDIS, supplied by the owner on 26 December 2026 | Tube bore and wall, nozzle envelope, bend and clearance limits. **Not its parts list**, which is for other O-540s: see open point 12. A guide, not a primary source | Sections 4, 5 and 7 | `medis-o540-primer-dossier` |
 | Two 540 family references, supplied by the owner | A second opinion on the choice and the sizes | See below | `medis-540-family-reference`, `medis-540-powerplant-reference` |
 | Nineteen photographs of 540 parts, supplied by the owner | Crankshaft, sump, case, gears, mounts | See below | `lyc-540-photos-2026-12-26` |
 | NTSB laboratory report 24-089 | The parallel-valve cylinder in section | Figures | `ntsb-mlfr-24-089` |
@@ -162,8 +165,20 @@ The shared housing gasket means the rear joint has the same outline.
 6. **Mount positions, mostly settled.** The brackets and the pads on the case are in [dossier 02](02_engine_mount_brackets.md). They are separate castings, not the four-cylinder ears, so `mount_flange.py`'s ears must not be used for a six. The case's rear face is settled too: 99.5 mm behind the last cylinder ([dossier 04](04_sizes_and_stations.md)). Still open: the sump's two pads.
 7. **Crankpin.** Settled together with the A4M's.
 8. **Carburetor.** The MA-4-5 dossier leaves the bore, the flange thickness, the lower flange and the outside sizes open, and gives two weights (7 lb boxed, 3.05 lb). It shows what looks like one photograph under two part numbers (10-5284-1 and 10-4893-1), so do not use it to tell them apart. A real MA-4-5 would serve the O-360-A4M as well as this engine.
-
 9. **Weight.** 406 lb in 60297-43. The owner's family reference quotes 375 lb from E-295, which is not held here. Settle which accessories each includes before using either for mass or balance.
+10. **Governor and harness fit.** See their rows in the sources table: neither dossier names the A4E5.
+11. **Spark plug reach.** 60297-43 printed p. 2 says "long reach" plugs. PC-515-A4E5 Fig. 21 lists the `REM38E`, which is a short reach plug (1/2 in), and its dossier quotes SI 1042AI as approving short reach for the O-540-A. Use the `REM38E`; the part number is the more specific source. Reading SI 1042AI's own table for the A4E5 would close this.
+12. **Primer parts.** The primer dossier read the catalogues of other O-540s. PC-515-A4E5 Fig. 20 is this engine's list, and it wins:
+
+    | Item | Dossier, O-540-A | PC-515-A4E5 Fig. 20 |
+    |---|---|---|
+    | Tubes to cylinders 5 and 6, and the left intermediate | `LW-12098-0-120`, 12.0 in | `LW-12098-0-130`, **13.0 in** |
+    | Tees | `STD-853` ×3 | `STD-853` ×2 and one `LW-18071` |
+    | Clamp nut | `AN365-632A` | `MS21044N06` |
+    | Sealing cap | none | `61597` ×1 |
+
+    The tubes to cylinders 3 (16.0 in) and 4 (19.0 in), the right intermediate (10.0 in), the sleeves, clamps, screws, nozzles and the plugs `1102` ×2 agree. The dash number is the length in eighths of an inch. 60297-43 (printed p. 13) calls the primer system special equipment on the four rear cylinders.
+13. **Bypass valve position.** PC-515-A4E5 Fig. 18 fits the valve with the spin-on filter base `77852`, and lists a plug `62417`, "oil cooler bypass". The figure's text does not say which opening the plug closes. Look at the drawing before building either. 60297-43 (printed p. 14) calls the valve optional.
 
 ## Checked against the owner's 540 family research
 

@@ -2693,6 +2693,102 @@
       ]
     },
     {
+      "id": "medis-rem38e-dossier",
+      "doc_no": "REM38E research dossier",
+      "title": "Component Research Dossier: Champion REM38E Aviation Spark Plug",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Champion REM38E spark plug (Lycoming 1182-E7), two per cylinder on the O-320, O-360 and O-540 engines modelled here",
+      "purpose": "A compiled guide, not a primary source: the plug's thread, reach, hexagon, barrel thread, gap, torques, inner stack and faults, and the addresses of the maker's documents. Overall length, barrel diameter and centre electrode diameter are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Champion_REM38E_Research_Dossier.pdf",
+        "bytes": 1086028,
+        "pages": 7,
+        "sha256": "869c50680844cd6541200f76b89be4b83a7de1430950af246d9055f1a070dbe8"
+      },
+      "drive": {
+        "id": "10vCHmxsq-p4kIJRg0H83ZGJkC3lcHOkP",
+        "path": "MEDIS/Reference/Accessory makers/MEDIS_Champion_REM38E_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-53e22144-dossier",
+      "doc_no": "53E22144 research dossier",
+      "title": "Component Research Dossier: Lycoming 53E22144 Oil Cooler Bypass Valve",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Lycoming oil cooler bypass valve 53E22144 with gasket 76510, on O-320, O-360 and O-540 engines among others",
+      "purpose": "A compiled guide, not a primary source: the valve's thread, hexagon, seat depth, travel, opening temperature and pressure, inner parts and faults, and the addresses of the maker's documents. Overall length, springs and tip angle are open. Check a value at its source before a model relies on it.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Lycoming_53E22144_Research_Dossier.pdf",
+        "bytes": 1081180,
+        "pages": 9,
+        "sha256": "cd3b8f4f39eee167523ac37b72f0cf72492099881c7576ee9ab6cc2822c30aad"
+      },
+      "drive": {
+        "id": "1inyhO9ZhEFZ9CXVtJnPuFJXyhGdh_7R_",
+        "path": "MEDIS/Reference/Lycoming/MEDIS_Lycoming_53E22144_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
+      "id": "medis-o540-primer-dossier",
+      "doc_no": "O-540 primer system research dossier",
+      "title": "Component Research Dossier: Lycoming O-540 Primer System (LW-12098 tubes, 63D21408 nozzles)",
+      "publisher": "Compiled for MEDIS; supplied by the owner",
+      "kind": "research-dossier",
+      "edition": "Compiled 27 December 2026",
+      "applicability": "Primer systems of the O-540-A, -B, -E, -G and -J3A5, from their own catalogues. It does not use PC-515-A4E5, whose list for the O-540-A4E5 has different tubes for cylinders 5 and 6 and a different inlet tee",
+      "purpose": "A compiled guide, not a primary source: which cylinders are primed, tube bore and wall, nozzle envelope, bend and clearance limits, and the addresses of the maker's documents. Take the parts list from PC-515-A4E5 Fig. 20. Orifice, nozzle inside, tees and bends are open.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Supplied by the owner on 26 December 2026; who compiled it was not recorded"
+      },
+      "file": {
+        "name": "MEDIS_Lycoming_Primer_System_Research_Dossier.pdf",
+        "bytes": 903153,
+        "pages": 9,
+        "sha256": "1ffa1bb69406d5ac5036e8824a1fd69b108195fe94299b6f8b4913a89e8abbd1"
+      },
+      "drive": {
+        "id": "1snP0RVi-XL3vkvpMQ_SmFAwNJYeqsz9s",
+        "path": "MEDIS/Reference/Lycoming/MEDIS_Lycoming_Primer_System_Research_Dossier.pdf"
+      },
+      "integrity_check": "2026-12-26: Hash computed from the copy uploaded; Drive reports the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
+    },
+    {
       "id": "medis-540-family-reference",
       "doc_no": "Lycoming 540 family reference",
       "title": "Lycoming 540 Aircraft Reciprocating Engine Family: Comprehensive Engineering, Certification, CAD Interface, and Lifecycle Reference",
