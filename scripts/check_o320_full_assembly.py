@@ -184,11 +184,7 @@ def build_o320_contact_rules(engine_id: str, cylinders) -> list[PairContactRule]
                         r"21A21533-05_Accessory_housing_casting", 2.5),
         PairContactRule("Crossover clamp stay <-> cushion", r"Support_rear_crossover_clamp_clamp_stay",
                         r"Support_rear_crossover_clamp_Harness_clamp_cushion", 2.5),
-        # Measured between sample points: this foot reads up to 2.7 mm when it is seated. `check_d2j_lower_leads.py`
-        # measures the real contact of the clamp feet, to 0.05 mm.
-        PairContactRule("R rail clamp stay <-> crankcase", r"Support_rail_clamp_R_clamp_stay", r"Crankcase_Right", 3.0),
         PairContactRule("R rail clamp stay <-> cushion", r"Support_rail_clamp_R_clamp_stay", r"Support_rail_clamp_R_Harness_clamp_cushion", 2.5),
-        PairContactRule("L rail clamp stay <-> crankcase", r"Support_rail_clamp_L_clamp_stay", r"Crankcase_Left", 2.5),
         PairContactRule("L rail clamp stay <-> cushion", r"Support_rail_clamp_L_clamp_stay", r"Support_rail_clamp_L_Harness_clamp_cushion", 2.5),
     ]
     for n in sorted(cylinders):
@@ -284,6 +280,21 @@ O320_JUNCTION_ZONES: list[JunctionZone] = [
         display="shaded",
     ),
 ]
+
+
+RAIL_FOOT_GAP = 0.05  # mm between a rail clamp's stay and the case half it is screwed to
+
+
+def rail_clamp_feet(parts) -> list[tuple[str, bool, str]]:
+    """Whether each rail clamp's stay touches its case half, measured on the solids. The sample points the contact rules
+    use stand several millimetres apart on a casting: a seated foot read up to 3.2 mm, a loose one 4.0 mm (#155)."""
+    solids = {as_drawn(p.label): p for p in parts}
+    checks = []
+    for bank, half in (("R", "Crankcase__Crankcase_Right_Half_72082"), ("L", "Crankcase__Crankcase_Left_Half_72081")):
+        stay, case = (p.solid if hasattr(p, "fingerprint") else p for p in (solids[f"Support_rail_clamp_{bank}_clamp_stay"], solids[half]))
+        gap = stay.distance_to(case)
+        checks.append((f"{bank} rail clamp stay <-> crankcase", gap <= RAIL_FOOT_GAP, f"gap {gap:.2f} mm > {RAIL_FOOT_GAP} mm"))
+    return checks
 
 
 def _meshes_from_model(crank_deg: float, write_glb: Path | None, prune_cache: bool, engine_id: str = "lycoming_o320_d2j"):
@@ -404,6 +415,7 @@ def main() -> int:
         extra_checks.append(("The web bake can sort every part", not unsorted, "; ".join(unsorted)))
         still = running_gear(args.engine).missing(stated_motion(p) for p in parts)
         extra_checks.append(("The web bake can run the engine", not still, "no part states: " + ", ".join(still) if still else ""))
+        extra_checks += rail_clamp_feet(parts)
 
     t_gates = time.monotonic()
     stored = parts is not None and all(hasattr(p, "fingerprint") for p in parts)
