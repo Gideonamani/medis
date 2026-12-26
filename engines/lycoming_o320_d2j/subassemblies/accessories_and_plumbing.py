@@ -390,7 +390,7 @@ def _filter(part_number: str) -> list[bd.Solid]:
     holes = [C.cyl_along((0, 0, -1), (0, 0, 8), 22)]
     holes += [C.cyl_along((u - drop, v + shift, -1), (u - drop, v + shift, 8), 7.2) for u in (-34, 14) for v in (-27, 27)]
     plate = blank.cut(*holes).moved(face)
-    vacuum_edge = C.cyl_x(x - 9, x + 2, 87, *I.VACUUM_MOUNT_YZ)
+    vacuum_edge = C.cyl_x(x - 9, x + 2, 92.5, *I.VACUUM_MOUNT_YZ)
     plate = styled(single_solid(plate.cut(vacuum_edge), "oil_filter_housing_transition"),
                    "oil_filter_housing_transition", Palette.MACHINED_ALUMINUM)
     exterior = ("77852_style", "canister_base", "filter_base_seal", "spin_on_canister",

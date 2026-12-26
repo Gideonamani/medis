@@ -201,7 +201,7 @@ def build(datums, sump_foot: list[bd.Solid], magnetos_yz: tuple[H.YZ, H.YZ], fue
         k.rod((-111.7, 70.6, -1.0), (*H.FILTER_TO_ENGINE[0][:2], H.FILTER_TO_ENGINE[0][2]), H.PASSAGE_BORE_D, False),
         *(k.bar(yz, H.FILTER_DEPTH - 20.0, 90.0, 5.6) for yz in H.FILTER_SCREWS_YZ),
         # The tapped hole the harness crossover clamp's stay screws into (`ports.HARNESS_CROSSOVER_CLAMP`).
-        k.bar((0.0, sump_z + 8.0), H.LOWER_DEPTH - 8.0, 60.0, 5.0),
+        k.bar((H.LEAD_CLIP_Y, sump_z + 8.0), H.LOWER_DEPTH - 8.0, 60.0, 5.0),
         *(z_cylinder(xy, sump_z - 1.0, sump_z + 12.0, clear) for xy in pair(datums.accessory_sump_bolt_xy)),
         *(C.cyl_along(k.point(a), k.point(b), PICKUP_DIAMETER) for a, b in
           (((wy, sump_z - 1.0, face_x - wx), pickup[1]), (pickup[1], pickup[2]), (pickup[2], pickup[3]))),

@@ -80,6 +80,10 @@ FITS = tuple((re.compile(a), re.compile(b), floor) for a, b, floor in (
     (r"^Tach__", r"^Tach__", 0.0),
     (r"^Tach__Tachometer_Cable_Housing_Nut$", HOUSING, 0.0),
     (r"^Tach__Tachometer_Cable_Housing_Nut$", r"^Hw_tach-(retaining_ring|seal)__", 0.4),
+    # the nut turns on the tach boss's collar right beside the vacuum pump, as the two pads stand on the casting
+    (r"^Tach__Tachometer_Cable_Housing_Nut$", r"^Vacuum__211CC_Dry_air_pump_body$", 0.3),
+    # the pump beside the filter pad, both where Superior L01-02 draws them
+    (r"^Vacuum__211CC_Dry_air_pump_body$", HOUSING, 1.9),
     (CABLE, GROMMET, 0.2),
     (CABLE, FIREWALL_SHEET, 0.2),
 ))
@@ -205,7 +209,7 @@ def _check_ports(parts: dict[str, bd.Shape], problems: list[str]) -> dict:
             problems.append(f"{name}: {rep}")
     tach = housing.port("tach_drive")
     nbb = parts["Tach__Tachometer_Cable_Housing_Nut"].bounding_box()
-    if abs(nbb.max.X - tach.frame.origin[0]) > 0.05 or abs(nbb.center().Z - tach.frame.origin[2]) > 0.05:
+    if abs(nbb.max.X - ACC.TACH_NUT_REACH - tach.frame.origin[0]) > 0.05 or abs(nbb.center().Z - tach.frame.origin[2]) > 0.05:
         problems.append(f"tach nut not on tach_drive port: nut {nbb.max.X:.2f}/{nbb.center().Z:.2f}, "
                         f"port {tach.frame.origin}")
     return {name: rep.__dict__ for name, rep in seats.items()}

@@ -22,11 +22,11 @@ _FILLER_STEP = "Former Issue 37 closeout case-guide-exit-r1.2.step (reconstructe
 # axis this far below the pressure-screen land clears the airframe 211CC vacuum pump on the Fig. 18 pad and the
 # 76121 tachometer drive boss above it (recheck the installed pump after any offset change).
 OIL_FILTER = {
-    "canister_drop": mm_claim("canister_drop", 14.5, EvidenceStatus.ILLUSTRATIVE,
+    "canister_drop": mm_claim("canister_drop", 13.9, EvidenceStatus.ILLUSTRATIVE,
                               "PC-O-320-D2J Fig. 19 77852 adapter offset read from the isometric; with the port "
                               "shift, clears the Fig. 18 vacuum pump, the tachometer drive and the oil cooler "
                               "supply elbow"),
-    "canister_shift_port": mm_claim("canister_shift_port", 0.5, EvidenceStatus.ILLUSTRATIVE,
+    "canister_shift_port": mm_claim("canister_shift_port", 1.5, EvidenceStatus.ILLUSTRATIVE,
                                     "the housing's filter pad already stands to port of the centre line, away from the "
                                     "starboard vacuum pump and the oil cooler supply land"),
 }

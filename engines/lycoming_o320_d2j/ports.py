@@ -124,8 +124,8 @@ def params() -> PilotParams:
 # pump pads (under 1 mm at the first spot tried), and here every lead has at least 8 mm as it leaves.
 # It stands to starboard of the centre: on the real pad the E2D's fuel pump reaches down beside it (issue #584).
 # (foot on the part's surface, clamp centre), world mm, measured from the part's own datums so they move with it.
-HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, -30.0, I.SUMP_FLANGE_Z + 8.0),
-                           (I.X_ACCESSORY_BACK - 20.0, -30.0, I.SUMP_FLANGE_Z - 6.0))
+HARNESS_CROSSOVER_CLAMP = ((I.X_ACCESSORY_BACK, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z + 8.0),
+                           (I.X_ACCESSORY_BACK - 20.0, H.LEAD_CLIP_Y, I.SUMP_FLANGE_Z - 6.0))
 HARNESS_RAIL_CLAMPS = {
     "R": ((I.X_CRANKCASE_REAR + 64.4, -165.0, I.SUMP_FLANGE_Z + 32.4),
           (I.X_CRANKCASE_REAR + 71.0, -175.0, I.SUMP_FLANGE_Z + 29.0)),

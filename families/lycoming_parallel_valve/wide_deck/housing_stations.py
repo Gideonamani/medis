@@ -101,6 +101,8 @@ CORE_PLUGS_YZ: Outline = ((43.5, 34.0), (-54.4, -30.0))
 FILTER_TO_ENGINE = ((-108.0, 73.0, 17.0), (11.0, 53.7, 34.0))
 COOLER_TO_FILTER = ((74.0, 100.3, 40.0), (28.0, 56.6, 50.0))
 PASSAGE_BORE_D, PASSAGE_RIB_D = 10.0, 21.0
+LEAD_CLIP_Y = -30.0  # the screw of the ignition leads' four-wire clip, clear of the fuel pump (`reconstructed`)
+
 # Pipe plugs, as (Y, Z, depth) on the surface and the way they face (PC-O-320-D2J Fig. 15 items 7 and 8). The figure
 # shows the 1102 on the flank, the one in the filter block's side and the STD-784; the other two 1102 are `illustrative`.
 PLUGS_1102 = (
