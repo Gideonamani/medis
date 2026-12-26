@@ -184,7 +184,9 @@ def build_o320_contact_rules(engine_id: str, cylinders) -> list[PairContactRule]
                         r"21A21533-05_Accessory_housing_casting", 2.5),
         PairContactRule("Crossover clamp stay <-> cushion", r"Support_rear_crossover_clamp_clamp_stay",
                         r"Support_rear_crossover_clamp_Harness_clamp_cushion", 2.5),
-        PairContactRule("R rail clamp stay <-> crankcase", r"Support_rail_clamp_R_clamp_stay", r"Crankcase_Right", 2.5),
+        # Measured between sample points: this foot reads up to 2.7 mm when it is seated. `check_d2j_lower_leads.py`
+        # measures the real contact of the clamp feet, to 0.05 mm.
+        PairContactRule("R rail clamp stay <-> crankcase", r"Support_rail_clamp_R_clamp_stay", r"Crankcase_Right", 3.0),
         PairContactRule("R rail clamp stay <-> cushion", r"Support_rail_clamp_R_clamp_stay", r"Support_rail_clamp_R_Harness_clamp_cushion", 2.5),
         PairContactRule("L rail clamp stay <-> crankcase", r"Support_rail_clamp_L_clamp_stay", r"Crankcase_Left", 2.5),
         PairContactRule("L rail clamp stay <-> cushion", r"Support_rail_clamp_L_clamp_stay", r"Support_rail_clamp_L_Harness_clamp_cushion", 2.5),
