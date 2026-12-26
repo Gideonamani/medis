@@ -37,13 +37,23 @@ FLOW_SYSTEM_IDS = {
 }
 
 
-# Every flow here is drawn for the O-320-D2J or the IO-320-B1A, which fire alike; the order is the engine's own.
+# The `c172p_*` routes below are the C172P's and take its engine's cylinders. `SystemFlowBuilder` takes any engine's.
 # At crank angle 0 deg (t = 0), Cylinder 1 is at firing TDC (360 deg Otto).
 FIRING_ORDER = firing_order(CYLINDERS)
 FIRING_PHASE_DEG = {n: CYLINDERS[n].fire_offset_deg for n in FIRING_ORDER}
 # Magneto timing used by the C172P ignition clip: 25 deg before top centre (`illustrative`, the O-320-D series figure
 # as commonly quoted; not yet checked against the TCDS or the magneto timing instructions).
 SPARK_ADVANCE_DEG = 25.0
+
+# What the IO-320-B1A's own exhaust stacks are called in its exhaust captions; another engine's are left unnumbered.
+IO320_EXHAUST_NOTES = {
+    4: "Cyl 4 exhaust valve opens and pushes hot spent gas out through the 23850-012 exhaust stack.",
+    1: "Cyl 1 exhaust valve opens and scavenges hot gas through the 23850-008 front stack.",
+    3: "Cyl 3 exhaust valve opens and expels gas through the 23850-011 rear stack.",
+    2: "Cyl 2 exhaust valve opens and expels gas through the 23850-010 front stack.",
+}
+STROKE_START_DEG = {"power": 0.0, "exhaust": 180.0, "intake": 360.0, "compress": 540.0}  # after firing top centre
+COUNT_WORDS = {4: "four", 6: "six", 8: "eight"}
 
 # Fluid & energy palette (RGBA, KHR_materials_unlit).
 FLUID_STYLES = {
@@ -82,6 +92,47 @@ FLUID_STYLES = {
     "fire_zone_plane": ([0.96, 0.22, 0.12, 0.26], True),
     "cabin_safe_plane": ([0.14, 0.82, 0.46, 0.22], True),
 }
+
+
+def stroke_windows(cylinder):
+    """Clip time (s) each stroke of a cylinder starts and ends. An end past `DURATION` runs on at the loop's start."""
+    second = DURATION / 720.0
+    starts = {name: (cylinder.fire_offset_deg + after) % 720.0 for name, after in STROKE_START_DEG.items()}
+    return {**{name: (deg * second, (deg + 180.0) * second) for name, deg in starts.items()},
+            "spark_t": cylinder.fire_offset_deg * second}
+
+
+def strokes_at(cylinders, crank_deg):
+    """The cylinders on each stroke at a crank angle, the one that has just started it first."""
+    out = {name: [] for name in STROKE_START_DEG}
+    for n in sorted(cylinders, key=lambda n: ((crank_deg - cylinders[n].fire_offset_deg) % 180.0, n)):
+        since = (crank_deg - cylinders[n].fire_offset_deg) % 720.0
+        out[next(name for name, start in STROKE_START_DEG.items() if start <= since < start + 180.0)].append(n)
+    return out
+
+
+def _cyls(numbers):
+    return "Cyl " + " and ".join(map(str, numbers))
+
+
+def _does(numbers, verb):
+    """`Cyl 3 compresses`, `Cyl 3 and 6 compress`."""
+    return f"{_cyls(numbers)} {verb if len(numbers) > 1 else verb + ('es' if verb.endswith('ss') else 's')}"
+
+
+def firing_stages(cylinders):
+    """A caption at each firing of the 720 degree cycle: `(crank degrees, progress, cylinder, strokes)`."""
+    for n in firing_order(cylinders):
+        deg = cylinders[n].fire_offset_deg
+        yield deg, round(deg / 7.2), n, strokes_at(cylinders, deg)
+
+
+def operating_stages(cylinders):
+    """The captions of an operating cycle that starts at cylinder 1's firing top centre."""
+    return [{"progress": progress, "label": f"{deg:g}° · Cyl {n} Firing TDC",
+             "note": f"Cyl {n} begins power stroke; {_cyls(on['intake'])} intake, {_cyls(on['compress'])} compression, "
+                     f"{_cyls(on['exhaust'])} exhaust."}
+            for deg, progress, n, on in firing_stages(cylinders)]
 
 
 def mm_to_gltf(point):
@@ -300,6 +351,28 @@ def conduit_flow_radii(diameter_mm, *, fill=0.66, outer_sheath=False):
     return rib_r, max(0.006, rib_r * 1.35)
 
 
+LOOP_EPS = 1e-6
+
+
+def _unit(q):
+    length = math.sqrt(sum(v * v for v in q))
+    return tuple(v / length for v in q)
+
+
+def _looped_keys(keys):
+    """Animation keys `(time, values)` that run past the clip's end, carried on from its start.
+
+    The clip loops, so what is left at `DURATION` plays from 0 s, and the first and last keys are the same.
+    """
+    after = next(i for i, (t, _) in enumerate(keys) if t > DURATION)
+    (t0, a), (t1, b) = keys[after - 1], keys[after]
+    share = (DURATION - t0) / (t1 - t0)
+    at_end = tuple(x + (y - x) * share for x, y in zip(a, b))
+    late = [(t - DURATION, v) for t, v in keys[after:] if t - DURATION > LOOP_EPS]
+    early = [(t, v) for t, v in keys[:after] if t < DURATION - LOOP_EPS]
+    return [(0.0, at_end), *late, *early, (DURATION, at_end)]
+
+
 def _tube_mesh_data(points, radius, radial=8, gradient=None):
     """Return (positions, uvs, colors_or_None) for a smooth, twist-free translucent guide tube.
 
@@ -389,8 +462,14 @@ def _tube_triangles(points, radius, radial=6):
 class SystemFlowBuilder:
     """Appends centerline-faithful translucent ribbons, directional pulses, and system metadata."""
 
-    def __init__(self, bake, centerlines_mm=None):
+    def __init__(self, bake, centerlines_mm=None, cylinders=None):
+        """`cylinders` are the engine's own (`interfaces.CYLINDERS`); without them, the O-320-D2J's and IO-320-B1A's."""
         self.bake = bake
+        self.exhaust_notes = IO320_EXHAUST_NOTES if cylinders is None else {}
+        self.cylinders = cylinders or CYLINDERS
+        self.firing_order = firing_order(self.cylinders)
+        self.order_text = "-".join(map(str, self.firing_order))
+        self.count_word = COUNT_WORDS[len(self.cylinders)]
         self.doc = bake.doc
         self._materials = {}
         self._shared_meshes = {}
@@ -637,7 +716,21 @@ class SystemFlowBuilder:
                 p1 = min(t_end, p0 + pulse_dur)
                 if p1 <= p0 + 1e-4:
                     continue
+                if p0 >= DURATION - LOOP_EPS and t_end > DURATION + LOOP_EPS:
+                    p0, p1 = p0 - DURATION, p1 - DURATION  # this pulse sets off after the loop has started again
                 times = [p0 + (p1 - p0) * (d / total_len) for d in cum]
+                fade = min(0.08, (p1 - p0) * 0.15)
+                if p1 > DURATION + LOOP_EPS:
+                    # The pulse is under way as the loop starts again: it goes on from the same place.
+                    places = _looped_keys(list(zip(times, curve)))
+                    turns = _looped_keys(list(zip(times, quats)))
+                    sizes = _looped_keys([(p0 - 1e-4, (0.0,)), (p0 + fade, (size,)), (p1 - fade, (size,)), (p1, (0.0,))])
+                    tracks.append((node, "translation", *map(list, zip(*places)), "LINEAR"))
+                    if kind == "chevron":
+                        tracks.append((node, "rotation", [t for t, _ in turns],
+                                       _align_quats([_unit(q) for _, q in turns]), "LINEAR"))
+                    tracks.append((node, "scale", [t for t, _ in sizes], [v * 3 for _, v in sizes], "LINEAR"))
+                    continue
                 t_list, p_list, q_list = list(times), list(curve), list(quats)
                 if t_list[0] > 0.0:
                     t_list.insert(0, 0.0)
@@ -651,7 +744,6 @@ class SystemFlowBuilder:
                 tracks.append((node, "translation", t_list, p_list, "LINEAR"))
                 if kind == "chevron":
                     tracks.append((node, "rotation", t_list, q_list, "LINEAR"))
-                fade = min(0.08, (p1 - p0) * 0.15)
                 s_events = sorted(dict([
                     (0.0, 0.0),
                     (max(0.0, p0 - 1e-4), 0.0),
@@ -668,6 +760,13 @@ class SystemFlowBuilder:
         node = self._helper_node(name, mesh_index, clip_id, translation=center)
         fade = min(0.18, (t_end - t_start) * 0.18)
         mid = 0.5 * (t_start + t_end)
+        if t_end > DURATION + LOOP_EPS:
+            events = _looped_keys([
+                (t_start - 1e-4, (0.0,)), (t_start + fade, (max_radius * 0.85,)), (mid, (max_radius,)),
+                (t_end - fade, (max_radius * 0.80,)), (t_end, (0.0,)),
+            ])
+            tracks.append((node, "scale", [t for t, _ in events], [v * 3 for _, v in events], "LINEAR"))
+            return
         if t_start <= 1e-4:
             events = [
                 (0.0, max_radius * 0.90),
@@ -749,22 +848,20 @@ class SystemFlowBuilder:
         return [p["id"] for p in self.bake.parts if p["group"] in group_set]
 
     def _cylinder_stroke_windows(self, number):
-        phase_deg = FIRING_PHASE_DEG[number]
-        power_deg = phase_deg
-        exhaust_deg = (phase_deg + 180.0) % 720.0
-        intake_deg = (phase_deg + 360.0) % 720.0
-        compress_deg = (phase_deg + 540.0) % 720.0
+        return stroke_windows(self.cylinders[number])
 
-        def win(deg):
-            return (deg / 90.0, (deg + 180.0) / 90.0)
+    def _place(self, number):
+        """`port-rear`: a cylinder's side and its place along that side."""
+        bank = self.cylinders[number].bank_sign
+        along = sorted((n for n, st in self.cylinders.items() if st.bank_sign == bank), key=lambda n: -self.cylinders[n].x)
+        at = along.index(number)
+        return f"{'port' if bank > 0 else 'starboard'}-{'front' if at == 0 else 'rear' if at == len(along) - 1 else 'middle'}"
 
-        return {
-            "intake": win(intake_deg),
-            "compress": win(compress_deg),
-            "power": win(power_deg),
-            "exhaust": win(exhaust_deg),
-            "spark_t": power_deg / 90.0,
-        }
+    def _stroke_stages(self, stroke, note):
+        """A caption as each cylinder starts `stroke`; `note(place in the order, cylinder)` is its text."""
+        starts = sorted((self._cylinder_stroke_windows(n)[stroke][0], n) for n in self.cylinders)
+        return [{"progress": round(100.0 * t / DURATION), "label": f"{720.0 * t / DURATION:g}° · Cyl {n} {stroke.capitalize()}",
+                 "note": note(k, n)} for k, (t, n) in enumerate(starts)]
 
     def _intake_port_curve(self, number, injected):
         """Non-intersecting intake runner -> intake port -> intake-side chamber entry."""
@@ -824,7 +921,7 @@ class SystemFlowBuilder:
                 ribbon_style="air_ribbon", ribbon_radius=0.0068,
             )
             # Continuous internal sump-plenum branches splitting cleanly along +/-Z into each runner mouth
-            for n in range(1, 5):
+            for n in self.cylinders:
                 if f"intake_runner_{n}" in self.cad_lines:
                     mouth = self.cad_lines[f"intake_runner_{n}"][0]
                     hub = plenum_fwd if n in (1, 2) else plenum_aft
@@ -860,7 +957,7 @@ class SystemFlowBuilder:
     def validate_flow_quality(self):
         """Automated quality gate from skills/engine-system-visuals/SKILL.md."""
         # Check intake vs exhaust port separation on every cylinder (must stay >= 40 mm apart).
-        for n in range(1, 5):
+        for n in self.cylinders:
             in_key = f"airflow-four-stroke:Air4S cyl {n} intake"
             ex_key = f"airflow-four-stroke:Air4S cyl {n} exhaust"
             if in_key in self._recorded_curves and ex_key in self._recorded_curves:
@@ -874,7 +971,7 @@ class SystemFlowBuilder:
         tracks = list(op_tracks)
         self._add_upstream_intake_streams(tracks, clip_id, injected)
 
-        for n in range(1, 5):
+        for n in self.cylinders:
             win = self._cylinder_stroke_windows(n)
             t_in0, t_in1 = win["intake"]
             pts, pre = self._intake_port_curve(n, injected)
@@ -895,16 +992,14 @@ class SystemFlowBuilder:
             or "-piston" in n or "crankshaft_forging" in n
         )))
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 0, "label": "0° · Cyl 2 Intake",
-             "note": "Filtered air enters through the airbox, throttle body, sump plenum and Cyl 2 runner as Cyl 2 intake valve opens."},
-            {"progress": 25, "label": "180° · Cyl 4 Intake",
-             "note": "Cyl 4 intake valve opens and draws cool air up the port-rear induction runner."},
-            {"progress": 50, "label": "360° · Cyl 1 Intake",
-             "note": "Cyl 1 intake valve opens and draws air up the starboard-front induction runner."},
-            {"progress": 75, "label": "540° · Cyl 3 Intake",
-             "note": "Cyl 3 intake valve opens and draws air up the starboard-rear induction runner."},
-        ]
+        def note(k, n):
+            if k == 0:
+                return (f"Filtered air enters through the airbox, throttle body, sump plenum and Cyl {n} runner "
+                        f"as Cyl {n} intake valve opens.")
+            return (f"Cyl {n} intake valve opens and draws {'cool air' if k == 1 else 'air'} up the "
+                    f"{self._place(n)} induction runner.")
+
+        stages = self._stroke_stages("intake", note)
         self.bake.clip(clip_id, "Airflow: Induction (filter to cylinders)", tracks,
                        loop=True, degrees=720, stages=stages, display=display)
         self.systems.append({
@@ -921,7 +1016,7 @@ class SystemFlowBuilder:
         """Airflow Mode (b): Exhaust flow only, from cylinders out through exhaust stacks."""
         clip_id = "exhaust-flow"
         tracks = list(op_tracks)
-        for n in range(1, 5):
+        for n in self.cylinders:
             win = self._cylinder_stroke_windows(n)
             t_ex0, t_ex1 = win["exhaust"]
             pts, pre = self._exhaust_port_curve(n)
@@ -941,23 +1036,15 @@ class SystemFlowBuilder:
             or "-piston" in n or "crankshaft_forging" in n
         )))
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 0, "label": "0° · Cyl 4 Exhaust",
-             "note": "Cyl 4 exhaust valve opens and pushes hot spent gas out through the 23850-012 exhaust stack."},
-            {"progress": 25, "label": "180° · Cyl 1 Exhaust",
-             "note": "Cyl 1 exhaust valve opens and scavenges hot gas through the 23850-008 front stack."},
-            {"progress": 50, "label": "360° · Cyl 3 Exhaust",
-             "note": "Cyl 3 exhaust valve opens and expels gas through the 23850-011 rear stack."},
-            {"progress": 75, "label": "540° · Cyl 2 Exhaust",
-             "note": "Cyl 2 exhaust valve opens and expels gas through the 23850-010 front stack."},
-        ]
+        stages = self._stroke_stages("exhaust", lambda k, n: self.exhaust_notes.get(
+            n, f"Cyl {n} exhaust valve opens and pushes hot spent gas out through its exhaust stack."))
         self.bake.clip(clip_id, "Airflow: Exhaust (cylinders to ambient)", tracks,
                        loop=True, degrees=720, stages=stages, display=display)
         self.systems.append({
             "id": clip_id,
             "label": "Airflow · Exhaust Only",
             "motionId": clip_id,
-            "description": "Synchronized exhaust valve opening and hot gas scavenging through all four exhaust ports and formed stainless stacks to ambient air.",
+            "description": f"Synchronized exhaust valve opening and hot gas scavenging through all {self.count_word} exhaust ports and formed stainless stacks to ambient air.",
             "fluidColors": {"exhaust": "#f97316"},
             "componentIds": keep,
             "contextGhostIds": ghost,
@@ -969,7 +1056,7 @@ class SystemFlowBuilder:
         tracks = list(op_tracks)
         self._add_upstream_intake_streams(tracks, clip_id, injected)
 
-        for n in range(1, 5):
+        for n in self.cylinders:
             win = self._cylinder_stroke_windows(n)
             chamber = self._cylinder_chamber_center(n)
 
@@ -1006,23 +1093,22 @@ class SystemFlowBuilder:
             or "-connecting-rod" in n or "crankshaft_forging" in n
         )))
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 0, "label": "0° · Cyl 1 Power / Cyl 2 Intake / Cyl 4 Exhaust",
-             "note": "Complete gas exchange: filtered air enters Cyl 2, Cyl 3 compresses, Cyl 1 fires, Cyl 4 exhausts through its stack."},
-            {"progress": 25, "label": "180° · Cyl 3 Power / Cyl 4 Intake / Cyl 1 Exhaust",
-             "note": "Cyl 3 fires, Cyl 4 draws fresh air, Cyl 2 compresses, Cyl 1 expels hot exhaust."},
-            {"progress": 50, "label": "360° · Cyl 2 Power / Cyl 1 Intake / Cyl 3 Exhaust",
-             "note": "Cyl 2 fires, Cyl 1 draws fresh air, Cyl 4 compresses, Cyl 3 expels hot exhaust."},
-            {"progress": 75, "label": "540° · Cyl 4 Power / Cyl 3 Intake / Cyl 2 Exhaust",
-             "note": "Cyl 4 fires, Cyl 3 draws fresh air, Cyl 1 compresses, Cyl 2 expels hot exhaust."},
-        ]
+        stages = []
+        for deg, progress, n, on in firing_stages(self.cylinders):
+            power, intake, compress, exhaust = (on[k] for k in ("power", "intake", "compress", "exhaust"))
+            note = (f"Complete gas exchange: filtered air enters {_cyls(intake)}, {_does(compress, 'compress')}, "
+                    f"Cyl {n} fires, {_does(exhaust, 'exhaust')} through its stack." if not stages else
+                    f"Cyl {n} fires, {_does(intake, 'draw')} fresh air, {_does(compress, 'compress')}, "
+                    f"{_does(exhaust, 'expel')} hot exhaust.")
+            label = f"{deg:g}° · {_cyls(power)} Power / {_cyls(intake)} Intake / {_cyls(exhaust)} Exhaust"
+            stages.append({"progress": progress, "label": label, "note": note})
         self.bake.clip(clip_id, "Airflow: Full Induction & Exhaust (4-stroke)", tracks,
                        loop=True, degrees=720, stages=stages, display=display)
         self.systems.append({
             "id": clip_id,
             "label": "Airflow · Induction & Exhaust",
             "motionId": clip_id,
-            "description": "End-to-end airflow from ambient intake filter through runners, 4-stroke combustion cycle (1-3-2-4), and exhaust stacks to ambient air.",
+            "description": f"End-to-end airflow from ambient intake filter through runners, 4-stroke combustion cycle ({self.order_text}), and exhaust stacks to ambient air.",
             "fluidColors": {
                 "intake_air": "#38bdf8",
                 "compression": "#f59e0b",
@@ -1039,7 +1125,7 @@ class SystemFlowBuilder:
         tracks = list(op_tracks)
 
         # Add synchronized pushrod actuation arrows and valve-open indicators for each cylinder.
-        for n in range(1, 5):
+        for n in self.cylinders:
             win = self._cylinder_stroke_windows(n)
             for side_name, style, (t0, t1) in (
                 ("intake", "valve_intake", win["intake"]),
@@ -1069,16 +1155,23 @@ class SystemFlowBuilder:
             or any(tag in n for tag in ("-tappet", "-pushrod", "-rocker", "-valve", "-spring"))
         )))
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 0, "label": "0° · Cyl 2 Intake / Cyl 4 Exhaust Open",
-             "note": "Camshaft turns at 1/2 crank speed via timing gears; lobes lift Cyl 2 intake and Cyl 4 exhaust tappets, pushrods and rockers."},
-            {"progress": 25, "label": "180° · Cyl 4 Intake / Cyl 1 Exhaust Open",
-             "note": "Cyl 4 intake valve and Cyl 1 exhaust valve are actuated while springs hold Cyl 2 and Cyl 3 valves seated."},
-            {"progress": 50, "label": "360° · Cyl 1 Intake / Cyl 3 Exhaust Open",
-             "note": "Cyl 1 intake valve and Cyl 3 exhaust valve open as pushrods pivot their rocker arms."},
-            {"progress": 75, "label": "540° · Cyl 3 Intake / Cyl 2 Exhaust Open",
-             "note": "Cyl 3 intake valve and Cyl 2 exhaust valve open to complete one full camshaft revolution (720° crank)."},
-        ]
+        stages = []
+        for deg, progress, _, on in firing_stages(self.cylinders):
+            intake, exhaust = on["intake"], on["exhaust"]
+            opened = (f"{_cyls(intake)} intake valve{'s' * (len(intake) > 1)} and "
+                      f"{_cyls(exhaust)} exhaust valve{'s' * (len(exhaust) > 1)}")
+            if not stages:
+                note = (f"Camshaft turns at 1/2 crank speed via timing gears; lobes lift {_cyls(intake)} intake and "
+                        f"{_cyls(exhaust)} exhaust tappets, pushrods and rockers.")
+            elif len(stages) == 1:
+                shut = " and ".join(f"Cyl {n}" for n in sorted(on["power"] + on["compress"]))
+                note = f"{opened} are actuated while springs hold {shut} valves seated."
+            elif len(stages) == len(self.cylinders) - 1:
+                note = f"{opened} open to complete one full camshaft revolution (720° crank)."
+            else:
+                note = f"{opened} open as pushrods pivot their rocker arms."
+            stages.append({"progress": progress, "label": f"{deg:g}° · {_cyls(intake)} Intake / {_cyls(exhaust)} Exhaust Open",
+                           "note": note})
         self.bake.clip(clip_id, "Valve operating mechanism (2:1 timing)", tracks,
                        loop=True, degrees=720, stages=stages, display=display)
         self.systems.append({
@@ -1125,7 +1218,7 @@ class SystemFlowBuilder:
                     ribbon_style="fuel_ribbon", ribbon_radius=0.0036,
                 )
 
-            for n in range(1, 5):
+            for n in self.cylinders:
                 if f"fuel_injector_line_{n}" in self.cad_lines:
                     self.add_stream(
                         tracks, f"Fuel injector line cyl {n}", "fuel_pulse", clip_id,
@@ -1153,7 +1246,7 @@ class SystemFlowBuilder:
                 {"progress": 30, "label": "RSA-5AD1 servo metering",
                  "note": "Servo meters fuel proportional to intake airflow and sends it up the braided line to the flow divider."},
                 {"progress": 65, "label": "Flow divider & injector nozzles",
-                 "note": "Flow divider distributes fuel equally along all four stainless injector lines to the cylinder air-bleed nozzles."},
+                 "note": f"Flow divider distributes fuel equally along all {self.count_word} stainless injector lines to the cylinder air-bleed nozzles."},
             ]
         else:
             bowl = self.bake.center("10-5217_float_chamber")
@@ -1162,7 +1255,7 @@ class SystemFlowBuilder:
             self.add_stream(tracks, "Float bowl to venturi", "fuel_pulse", clip_id,
                             [bowl, throat, sump], count=3, size=0.0085,
                             ribbon_style="fuel_ribbon", ribbon_radius=0.0040)
-            for n in range(1, 5):
+            for n in self.cylinders:
                 pipe = self.bake.center(f"D2J_induction_pipe_cyl_{n}")
                 intake_port = self.bake.center(f"Cylinder {n} · intake_port_gasket")
                 self.add_stream(tracks, f"Fuel-air mixture cyl {n}", "fuel_pulse", clip_id,
@@ -1174,7 +1267,7 @@ class SystemFlowBuilder:
                 {"progress": 35, "label": "Sump induction plenum",
                  "note": "Atomized fuel-air mixture passes through the warm oil-sump induction plenum."},
                 {"progress": 70, "label": "Induction pipes to ports",
-                 "note": "Four induction pipes carry the mixture up to each cylinder intake port."},
+                 "note": f"{self.count_word.capitalize()} induction pipes carry the mixture up to each cylinder intake port."},
             ]
 
         associated = set(self._parts_in_groups("fuel-induction"))
@@ -1192,9 +1285,9 @@ class SystemFlowBuilder:
             "label": "Fuel Metering & Injection",
             "motionId": clip_id,
             "description": (
-                "Engine-driven fuel pump, supply hose, RSA-5AD1 servo, metered hose, flow divider, four stainless injector lines and cylinder air-bleed nozzles."
+                f"Engine-driven fuel pump, supply hose, RSA-5AD1 servo, metered hose, flow divider, {self.count_word} stainless injector lines and cylinder air-bleed nozzles."
                 if injected else
-                "MA-4SPA float bowl and updraft venturi, sump plenum and four induction pipes."
+                f"MA-4SPA float bowl and updraft venturi, sump plenum and {self.count_word} induction pipes."
             ),
             "fluidColors": {"fuel": "#22c55e", "air": "#38bdf8"},
             "componentIds": keep,
@@ -1266,7 +1359,7 @@ class SystemFlowBuilder:
                         count=4, size=0.0074, ribbon_style="oil_ribbon", ribbon_radius=0.0036)
 
         # 7. Top-end oil feed: hydraulic tappets -> hollow pushrods (inside shrouds) -> rocker boxes
-        for n in range(1, 5):
+        for n in self.cylinders:
             for side_name in ("intake", "exhaust"):
                 tap_id = f"cyl-{n}-{side_name}-tappet"
                 rock_id = f"cyl-{n}-{side_name}-rocker"
@@ -1280,7 +1373,7 @@ class SystemFlowBuilder:
                     )
 
         # 8. Gravity drainback: rocker boxes -> tangentially out MS20823-6D elbows -> drainback tubes -> sump
-        for n in range(1, 5):
+        for n in self.cylinders:
             if f"oil_drainback_{n}" in self.cad_lines:
                 self.add_stream(
                     tracks, f"Oil drainback cyl {n}", "oil_pulse", clip_id,
@@ -1314,7 +1407,7 @@ class SystemFlowBuilder:
             {"progress": 55, "label": "Main gallery, cam & hollow pushrods",
              "note": "Pressurized oil lubricates crank journals, camshaft and hydraulic tappets, then flows through the hollow pushrods to the rocker boxes."},
             {"progress": 80, "label": "Tangential rocker drainback to sump",
-             "note": "Oil exits tangentially from each MS20823-6D rocker drain elbow and returns by gravity through the four clamped tubes to the sump."},
+             "note": f"Oil exits tangentially from each MS20823-6D rocker drain elbow and returns by gravity through the {self.count_word} clamped tubes to the sump."},
         ]
         self.bake.clip(clip_id, "Lubrication and oil circulation", tracks,
                        loop=True, stages=stages, display=display)
@@ -1331,8 +1424,8 @@ class SystemFlowBuilder:
     def _build_ignition_and_spark(self, injected, op_tracks):
         clip_id = "ignition-and-spark"
         tracks = list(op_tracks)
-        for firing_index, n in enumerate(FIRING_ORDER):
-            spark_t = 0.25 + 2.0 * firing_index
+        for n in self.firing_order:
+            spark_t = 0.25 + self._cylinder_stroke_windows(n)["spark_t"]
             pulse_t0 = max(0.0, spark_t - 0.55)
             for upper in (True, False):
                 level = "upper" if upper else "lower"
@@ -1364,23 +1457,23 @@ class SystemFlowBuilder:
             "spark_plug_insert" in n or "-piston" in n or "crankshaft_forging" in n
         )))
         display, keep, ghost = self._display_for_system(associated)
-        stages = [
-            {"progress": 3, "label": "Cyl 1 dual spark (1st)",
-             "note": "High-voltage pulses travel strictly inside the clamped upper/lower leads to fire both Cylinder 1 spark plugs."},
-            {"progress": 28, "label": "Cyl 3 dual spark (2nd)",
-             "note": "180° later, dual pulses travel down the Cylinder 3 leads (firing order 1-3-2-4)."},
-            {"progress": 53, "label": "Cyl 2 dual spark (3rd)",
-             "note": "360° into the cycle, dual pulses fire Cylinder 2."},
-            {"progress": 78, "label": "Cyl 4 dual spark (4th)",
-             "note": "540° into the cycle, dual pulses fire Cylinder 4."},
-        ]
+        def note(k, deg, n):
+            if k == 0:
+                return ("High-voltage pulses travel strictly inside the clamped upper/lower leads to fire both "
+                        f"Cylinder {n} spark plugs.")
+            if k == 1:
+                return f"{deg:g}° later, dual pulses travel down the Cylinder {n} leads (firing order {self.order_text})."
+            return f"{deg:g}° into the cycle, dual pulses fire Cylinder {n}."
+
+        stages = [{"progress": progress + 3, "label": f"Cyl {n} dual spark ({('1st', '2nd', '3rd')[k] if k < 3 else f'{k + 1}th'})",
+                   "note": note(k, deg, n)} for k, (deg, progress, n, _) in enumerate(firing_stages(self.cylinders))]
         self.bake.clip(clip_id, "Dual ignition and spark", tracks,
                        loop=True, degrees=720, stages=stages, display=display)
         self.systems.append({
             "id": clip_id,
             "label": "Dual Ignition & Spark",
             "motionId": clip_id,
-            "description": "Independent dual magnetos, clamped engine-hugging shielded harness leads and upper/lower REM38E spark plugs firing in 1-3-2-4 order.",
+            "description": f"Independent dual magnetos, clamped engine-hugging shielded harness leads and upper/lower REM38E spark plugs firing in {self.order_text} order.",
             "fluidColors": {"voltage": "#60a5fa", "spark": "#fde047"},
             "componentIds": keep,
             "contextGhostIds": ghost,
