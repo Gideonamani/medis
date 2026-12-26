@@ -2489,6 +2489,37 @@
       "cited_by": [
         "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
       ]
+    },
+    {
+      "id": "lyc-540-photos-2026-12-26",
+      "doc_no": "Lycoming 540 photographs",
+      "title": "Crankshafts, sump, case, rear gears, ring gear and mounts of Lycoming 540 engines, nineteen photographs",
+      "publisher": "Several; supplied by the owner",
+      "kind": "photo-set",
+      "edition": "Undated, collected 26 December 2026",
+      "applicability": "11 and 12: crankshaft 13E47622; 15: sump LW-13901, both numbers as given by the sellers and both in the O-540-A4E5's catalogue. The others are IO-540 or TIO-540 parts: shape only.",
+      "purpose": "Crankshaft layout and counterweight lugs, sump shape, inside of the case, mount castings and gear tooth counts.",
+      "supports": [
+        "lycoming_o540_a4e5"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Collected and supplied by the owner. The page of each photograph is in index.html inside the archive; the photographers were not recorded. Third-party photographs, kept for reference only."
+      },
+      "file": {
+        "name": "Lycoming_540_Photos.zip",
+        "bytes": 10224768,
+        "sha256": "3bce5919e3b7027b512b17261a11a97248aebf8846091c0921151ec08ed5c546"
+      },
+      "drive": {
+        "id": "1iEFuJnK6DiGk8usAviv4iKNhh7Ygcswn",
+        "path": "MEDIS/Reference/Lycoming/Lycoming_540_Photos.zip"
+      },
+      "integrity_check": "2026-12-26: hash computed from the copy the owner attached; the copy the owner uploaded to Drive has the same byte count.",
+      "cited_by": [
+        "engines/lycoming_o540_a4e5/research/01_model_choice_and_differences.md"
+      ]
     }
   ]
 }
