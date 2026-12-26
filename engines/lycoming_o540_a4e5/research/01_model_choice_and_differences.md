@@ -193,7 +193,7 @@ Nineteen photographs, `lyc-540-photos-2026-12-26`, with the page each came from.
 
 **For the shared crankshaft (#551):** its layout for a six is the real one. The counterweight lugs are not drawn yet.
 
-**For the case (step 2):** two inner walls instead of one, and the sump opening moves back by a pair of cylinders relative to the front.
+**For the case (step 2):** two inner walls instead of one. The sump opening starts behind the front pair of cylinders, as on our four-cylinder cases, and is one pair longer.
 
 None of the photographs has a ruler in it, so no size was taken from them. The cylinder spacing stays the one measured on Lycoming's drawing.
 
@@ -206,13 +206,13 @@ Checked by reading the code on 26 December 2026. The shared layout (`core/engine
 | `cranktrain/crankshaft.py` | Done (#551): pins, mains and webs follow the cylinders. Its rear gear and dowel are still the O-320's |
 | `cranktrain/piston_rod.py` | Done (#551) |
 | `valvetrain/camshaft.py` | Done (#551): journals and lobes follow the cylinders and firing order. Its gear, the idlers and the tappets' positions are still the O-320's |
-| `crankcase.py` | Two inside bays, one centre wall, bolt rows, deck pads |
+| `crankcase.py` | Done (#555): bays, inner walls, bearings, deck pads and tie-bars follow the cylinders and `CENTER_MAINS`; the rear end follows the rear face and the belly follows the sump. Still the O-320's: outline, front end, starter and alternator pads, mount corners |
 | `scripts/web_system_flows.py` and the engine and motion checks | `(1, 2, 3, 4)` in many places |
 
 Order of work proposed, one pull request each. The first three change no existing engine, and that is their check.
 
 1. Crankshaft, rods and camshaft follow the engine's list of cylinders and bearings. **Done, #551:** a test six with this engine's firing order, stroke and crankpins builds as one valid solid.
-2. The case takes its number of bays from the same list.
+2. The case takes its number of bays from the same list. **Done, #555:** a test six, the O-320-D2J's case one pair of cylinders longer, builds as one valid solid per half.
 3. Checks and web flows read the list too.
 4. The A4E5's `spec.py`, `interfaces.py` and `engine.json`, with clearances inside the case.
 5. New parts: sump, housing, counterweights, governor drive, mounts, side dipstick, magneto drives.
@@ -221,5 +221,7 @@ Order of work proposed, one pull request each. The first three change no existin
 The cost to CI: steps 1 to 3 touch every engine, so they run the full checks once each. After that the O-540 adds its own checks only, and it reuses the A4M's cylinder, rod and piston results where the inputs are the same.
 
 Takeaway from step 1: between two main bearings, a flat engine's crankshaft is always the same block of two pins and three webs, turned to its own angle. Draw the block flat near the origin and then move it. Drawn where it stands, one web's blend came out slightly rough, passed every check while flat, and stopped the crankshaft fusing once it was turned.
+
+Takeaway from step 2: check the turning parts against the case at every angle, not only at the four quarter turns. The test six showed the front pair's rod nuts cutting the edge of the relief in the case floor between 110 and 130 degrees of crank. The O-320-D2J at `5a44e9b` does the same (up to 216 mm³ at 120 degrees, exact cut of case half and rod), so the fault is older than the six and is still open. The crankshaft (2.6 mm) and the camshaft (2.5 mm) clear the test six's case through a full turn, and the rods of the two pairs over the sump by 4 mm, checked every 15 degrees.
 
 Takeaway for the next engine: look for the installation manual of the exact model, not only its parts catalogue. Its line drawings are to scale and settled a fin count that photographs had left open. Test one arrow against another before trusting any of them.
