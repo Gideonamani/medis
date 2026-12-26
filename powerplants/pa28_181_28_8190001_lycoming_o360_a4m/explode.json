@@ -1,0 +1,18 @@
+{
+  "schema": "medis.explode-exceptions/v1",
+  "extends": "../../engines/lycoming_o360_a4m/explode.json",
+  "keep_together": [
+    {
+      "as": "propeller",
+      "roles": [
+        "propeller",
+        "propeller_spacer",
+        "propeller_bolts",
+        "spinner",
+        "spinner_bulkhead_aft",
+        "spinner_bulkhead_fwd"
+      ],
+      "reason": "Sensenich 76EM8S5-0-62 blades pass through the 65805-00 spinner dome cutouts; keep propeller, spacer, bulkheads, bolts and spinner together as one rotating assembly for installation teardown."
+    }
+  ]
+}

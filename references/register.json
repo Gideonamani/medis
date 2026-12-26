@@ -59,6 +59,14 @@
         "serial": "30-1231",
         "repo_path": "powerplants/pa30_30_1231_left_lycoming_io320_b1a",
         "drive_folder_id": "1C4ZoGe05RkJV8rGeILHBH85l7XlvkDMX"
+      },
+      {
+        "id": "pa28_181_28_8190001_lycoming_o360_a4m",
+        "engine_id": "lycoming_o360_a4m",
+        "airframe": "Piper PA-28-181 Archer II",
+        "serial": "28-8190001",
+        "repo_path": "powerplants/pa28_181_28_8190001_lycoming_o360_a4m",
+        "drive_folder_id": "19o-OfSACurP7nUnwLUwpTG-a-k9ZfqrH"
       }
     ],
     "studies": [
@@ -2648,6 +2656,156 @@
         "engines/lycoming_o540_a4e5/spec.py",
         "families/lycoming_parallel_valve/wide_deck/six_interfaces.py",
         "engines/lycoming_o540_a4e5/research/04_sizes_and_stations.md"
+      ]
+    },
+    {
+      "id": "piper-761-678",
+      "doc_no": "761-678",
+      "title": "Piper PA-28-181 Cherokee Archer II / Archer III Airplane Parts Catalog",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-parts-catalog",
+      "edition": "Reissued September 15, 1994",
+      "applicability": "exact-serial (covers PA-28-181 Archer II S/N 28-8190001 in bracket 28-8090001 through 28-8690056 and 2890001 through 2890205)",
+      "purpose": "Exploded parts figures and serial-specific part numbers for PA-28-181 firewall (Fig. 8), 66662-14 mount & nose gear (Fig. 20), O-360-A4M powerplant, Sensenich 76EM8S5-0-62 prop & 65805-00 spinner, 18622-00 oil cooler & 62989-00 airbox (Fig. 40), 65540-02 dual-muffler exhaust (Fig. 41), 62986 baffles (Fig. 42), 62922-02 / 62988-05 cowling (Fig. 43), and 65545-00 cabin heat (Fig. 54).",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Owner's Google Drive manuals library (source Drive ID 1NgNKIDt-gaFd5xlWwSDpIGWUyOQ8_2Ni); publisher URL not recorded. Independent copy archived in MEDIS/Reference/Airframe/Piper PA-28-181/."
+      },
+      "file": {
+        "name": "pa-28-181_pcv1994.pdf",
+        "bytes": 12373165,
+        "pages": 444,
+        "sha256": "4862c8c583a416a4cc1392e1486c4ff954f88a702f785b6810656e049edfa2b5"
+      },
+      "drive": {
+        "id": "12f0yfnJtcBXKMxvRqIGtb7x_CXbrOm4R",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28-181/pa-28-181_pcv1994.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1NgNKIDt-gaFd5xlWwSDpIGWUyOQ8_2Ni",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-26: Downloaded from owner Drive, SHA-256 and 444 pages verified, Figs. 8, 10, 20, 40-43, and 54 rendered and inspected, copy archived in Reference/Airframe/Piper PA-28-181/.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md",
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/spec.py"
+      ]
+    },
+    {
+      "id": "piper-761-679",
+      "doc_no": "761-679",
+      "title": "Piper PA-28-181 Cherokee Archer II / Archer III Airplane Maintenance Manual",
+      "publisher": "Piper Aircraft Corporation",
+      "kind": "airframe-maintenance-manual",
+      "edition": "Reissued July 30, 1994",
+      "applicability": "exact-serial (PA-28-181 Archer II S/N 28-8190001)",
+      "purpose": "Three-view general dimensions (Ch. 6 Fig. 6-1), fuselage station / waterline / buttline reference lines (Fig. 6-3: STA 7.00, 30.99, 44.50, 48.60; WL 40.00, 52.79; BL 16.60), propeller installation & clocking (Ch. 61 Fig. 61-2), powerplant & cowling servicing (Ch. 71 Figs. 71-4 & 71-6), and Archer II dual-muffler exhaust installation (Ch. 78 Fig. 78-1).",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Owner's Google Drive manuals library (source Drive ID 12EiqEA80M6a9AJN949KLBPgnjLf8ci0c); publisher URL not recorded. Independent copy archived in MEDIS/Reference/Airframe/Piper PA-28-181/."
+      },
+      "file": {
+        "name": "pa-28-181_mmv1994.pdf",
+        "bytes": 12901437,
+        "pages": 863,
+        "sha256": "a511032bd99770f07726e5c6d23cd18b2e60c39ea926198268c3a82803ad83fa"
+      },
+      "drive": {
+        "id": "1Ue_7hMkZyrr3dzlIqDetj4OoKljFVT3d",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28-181/pa-28-181_mmv1994.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "12EiqEA80M6a9AJN949KLBPgnjLf8ci0c",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-26: Downloaded from owner Drive, SHA-256 and 863 pages verified, Figs. 6-1, 6-3, 61-2, 71-4, 71-6, and 78-1 rendered and measured at 300 dpi, copy archived in Reference/Airframe/Piper PA-28-181/.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md",
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/spec.py"
+      ]
+    },
+    {
+      "id": "piper-pa28-181-poh",
+      "doc_no": "PA-28-181 POH",
+      "title": "Piper PA-28-181 Cherokee Archer II Pilot's Operating Handbook",
+      "publisher": "Piper Aircraft Corporation (retyped reference copy)",
+      "kind": "operator-manual",
+      "edition": "Archer II",
+      "applicability": "exact-model (PA-28-181 Cherokee Archer II with Lycoming O-360-A4M)",
+      "purpose": "Operating limits, 180 hp @ 2700 rpm engine rating, Sensenich 76EM8S5-0-62 fixed-pitch propeller specification, 8-quart oil system, dual muffler cabin/carb heat airflow description, and general Archer II powerplant systems overview.",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": null,
+        "retrieved": "2026-12-26",
+        "provenance": "Owner's Google Drive manuals library (source Drive ID 1oUjCf4HjIs0vYT-XwdpNVN5Oqa6FIW0b); original distributor URL not recorded. Independent copy archived in MEDIS/Reference/Airframe/Piper PA-28-181/."
+      },
+      "file": {
+        "name": "PA28-II-POH-retyped-NotreDamePilotsInitiative.pdf",
+        "bytes": 2780478,
+        "pages": 56,
+        "sha256": "60f2428f27445bf257d4acd83b64aeb55c2e87e0a059dfc429c5eb80bd7db1a4"
+      },
+      "drive": {
+        "id": "1SdXctQ4CYr-W1fpigbRlJbiWG8fHIV6k",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28-181/PA28-II-POH-retyped-NotreDamePilotsInitiative.pdf"
+      },
+      "also_at": [
+        {
+          "drive_id": "1oUjCf4HjIs0vYT-XwdpNVN5Oqa6FIW0b",
+          "note": "Owner's manuals library"
+        }
+      ],
+      "integrity_check": "2026-12-26: Downloaded from owner Drive, SHA-256 and 56 pages verified, copy archived in Reference/Airframe/Piper PA-28-181/.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md"
+      ]
+    },
+    {
+      "id": "faa-tcds-2a13-r64",
+      "doc_no": "TCDS 2A13 Rev. 64",
+      "title": "FAA Type Certificate Data Sheet No. 2A13, Revision 64 (Piper PA-28 Series)",
+      "publisher": "Federal Aviation Administration",
+      "kind": "type-certificate-data-sheet",
+      "edition": "Revision 64",
+      "applicability": "exact-serial (pp. 20-21 Model PA-28-181 Archer II / III; S/N 28-8190001)",
+      "purpose": "Certificated engine/propeller/weight-and-balance limits for PA-28-181 Archer II: Lycoming O-360-A4M (180 hp @ 2700 rpm), Sensenich 76EM8S5-0-62 (76.0 in dia, 62 in pitch) with Piper 65805-00 spinner, and 8-quart oil capacity datum arm at STA +27.5.",
+      "supports": [
+        "pa28_181_28_8190001_lycoming_o360_a4m"
+      ],
+      "source": {
+        "landing_url": "https://drs.faa.gov/browse/TCDSMODEL/doctypeDetails",
+        "download_url": "https://rgl.faa.gov/Regulatory_and_Guidance_Library/rgMakeModel.nsf/0/c7d5e1090bb14f14862583d10063db5d/$FILE/2A13_Rev_64.pdf",
+        "retrieved": "2026-12-26",
+        "provenance": "FAA Dynamic Regulatory System / RGL TCDS 2A13 Revision 64; archived in MEDIS/Reference/Airframe/Piper PA-28-181/."
+      },
+      "file": {
+        "name": "FAA_TCDS_2A13_Rev64_PA28.pdf",
+        "bytes": 537855,
+        "pages": 47,
+        "sha256": "7ad445d0c1773f2bfb1b3b7fc0d8b5cad2b66263940cfcf970183c2e45448eb4"
+      },
+      "drive": {
+        "id": "1jp0dkrcugZJzavDqBmOssgxkGzYa3aly",
+        "path": "MEDIS/Reference/Airframe/Piper PA-28-181/FAA_TCDS_2A13_Rev64_PA28.pdf"
+      },
+      "integrity_check": "2026-12-26: Downloaded from FAA, SHA-256 and 47 pages verified, pp. 20-21 extracted, uploaded to Reference/Airframe/Piper PA-28-181/.",
+      "cited_by": [
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/research/01_pa28_181_powerplant_dossier.md",
+        "powerplants/pa28_181_28_8190001_lycoming_o360_a4m/spec.py"
       ]
     }
   ]

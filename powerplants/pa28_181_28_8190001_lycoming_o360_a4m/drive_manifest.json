@@ -1,0 +1,105 @@
+{
+  "powerplant": "Piper PA-28-181 Archer II (28-8190001) – Lycoming O-360-A4M",
+  "drive_root_folder_id": "19o-OfSACurP7nUnwLUwpTG-a-k9ZfqrH",
+  "reference_folder_id": "1iJO7mjpNZJhK-9ZhXIBYZGUNvGk2LQG9",
+  "subfolders": {
+    "Research_Photos": "1Kbd8uNSy9XB0Tc6qC3mUsiivzFVfvugY",
+    "Exports_STEP": "1YgwlrmDceJKDI6SsUd-thMXMxESJKhSg",
+    "Exports_GLB": "1hrxY-FideHFqP1oYfXXNhko7LnUnl-8s",
+    "QA_Renders": "1bZUzdmYIztQz72Hzcq6IlNIgQjFgMWVi"
+  },
+  "source_manuals": [
+    {
+      "name": "pa-28-181_pcv1994.pdf",
+      "title": "Piper PA-28-181 Airplane Parts Catalog (P/N 761-678, Reissued Sept 15, 1994)",
+      "drive_id": "12f0yfnJtcBXKMxvRqIGtb7x_CXbrOm4R",
+      "source_drive_id": "1NgNKIDt-gaFd5xlWwSDpIGWUyOQ8_2Ni",
+      "bytes": 12373165,
+      "pages": 444,
+      "sha256": "4862c8c583a416a4cc1392e1486c4ff954f88a702f785b6810656e049edfa2b5"
+    },
+    {
+      "name": "pa-28-181_mmv1994.pdf",
+      "title": "Piper PA-28-181 Airplane Maintenance Manual (P/N 761-679, Reissued July 30, 1994)",
+      "drive_id": "1Ue_7hMkZyrr3dzlIqDetj4OoKljFVT3d",
+      "source_drive_id": "12EiqEA80M6a9AJN949KLBPgnjLf8ci0c",
+      "bytes": 12901437,
+      "pages": 863,
+      "sha256": "a511032bd99770f07726e5c6d23cd18b2e60c39ea926198268c3a82803ad83fa"
+    },
+    {
+      "name": "PA28-II-POH-retyped-NotreDamePilotsInitiative.pdf",
+      "title": "Piper PA-28-181 Cherokee Archer II Pilot's Operating Handbook",
+      "drive_id": "1SdXctQ4CYr-W1fpigbRlJbiWG8fHIV6k",
+      "source_drive_id": "1oUjCf4HjIs0vYT-XwdpNVN5Oqa6FIW0b",
+      "bytes": 2780478,
+      "pages": 56,
+      "sha256": "60f2428f27445bf257d4acd83b64aeb55c2e87e0a059dfc429c5eb80bd7db1a4"
+    },
+    {
+      "name": "FAA_TCDS_2A13_Rev64_PA28.pdf",
+      "title": "FAA Type Certificate Data Sheet No. 2A13 Rev. 64 (Piper PA-28 Series)",
+      "drive_id": "1jp0dkrcugZJzavDqBmOssgxkGzYa3aly",
+      "bytes": 537855,
+      "pages": 47,
+      "sha256": "7ad445d0c1773f2bfb1b3b7fc0d8b5cad2b66263940cfcf970183c2e45448eb4"
+    }
+  ],
+  "research_photos": [
+    {
+      "name": "66662-14_mount.jpg",
+      "description": "Piper 66662-14 PA-28-181 5-point tubular engine mount with integral nose gear oleo barrel",
+      "drive_id": "1Rgb5LpfJvxD_tF_iARaflmTGJ6crIIY4",
+      "bytes": 31180,
+      "sha256": "e2c7d0a1b792c629f29c94d346377d20a9f2097b770250e7c52278831141314d"
+    },
+    {
+      "name": "archer2_baffles_conv.png",
+      "description": "Airforms / Piper 62986 PA-28-181 Archer II cooling baffle kit with 4 in RH rear oil-cooler takeoff",
+      "drive_id": "1uzTYVxKKzgyAVe7w9zZOWsRfEFI0yKVC",
+      "bytes": 139758,
+      "sha256": "bbbc8199a5d2a4258186c775a52ef0052126415150f66ee1c73c5a327ed7e5db"
+    }
+  ],
+  "qa_renders": [
+    {
+      "name": "pa28_181_qa_sheet_cowled_20261226.png",
+      "description": "6-view reopened-GLB contact sheet of PA-28-181 Archer II cowling-on exterior",
+      "drive_id": "1f0HD0xR1vgbl_qyvjtb1MmbuMdD9Kpvn",
+      "bytes": 718129,
+      "sha256": "cbfb34281accb5b3006d9d25c078200370224e7739e250857c9fb8e0e964007e"
+    },
+    {
+      "name": "pa28_181_qa_sheet_uncowled_20261226.png",
+      "description": "6-view reopened-GLB contact sheet of PA-28-181 Archer II service view (cowling off)",
+      "drive_id": "1dEWnKg0WKOBTKCBG2wyFAx_k3rrHVfr7",
+      "bytes": 977069,
+      "sha256": "a1c915478d0032f7de111d33d78b6db94ee98aa2bf77e6b5263939b6214e64b7"
+    },
+    {
+      "name": "pa28_181_qa_sheet_closeups_20261226.png",
+      "description": "6-view reopened-GLB bay close-ups (oil cooler bay, dual-muffler exhaust & airbox, 5-point mount & firewall)",
+      "drive_id": "150uaqAi5ufLf_ltz-yUCdDI5vPt8NjlN",
+      "bytes": 827744,
+      "sha256": "6c0d332afdde577d051c615b72179d94f77d03c6d564343fec4ac136fdd955d8"
+    }
+  ],
+  "exports": [
+    {
+      "name": "pa28_181_o360_a4m_cowled_20261226.glb",
+      "kind": "static_visual_freeze_glb_cowled",
+      "solids": 762,
+      "drive_id": "1mzC1w_m6PDvZvk0HdG-rblxtRCoTlcmk",
+      "bytes": 69518284,
+      "sha256": "c965889a88b2b732ebbd308090c225e9bc95f729ba4a9519f70b8ff958c0391d"
+    },
+    {
+      "name": "pa28_181_o360_a4m_uncowled_20261226.glb",
+      "kind": "static_visual_freeze_glb_uncowled",
+      "solids": 740,
+      "drive_id": "13U1tU9DTQyO7ejQ3kIdSXQxObMChmF4t",
+      "bytes": 69231660,
+      "sha256": "df3a4e7dbaa8b87d917549aa1f4884d80be313d810c67466df1872095966dceb"
+    }
+  ]
+}
