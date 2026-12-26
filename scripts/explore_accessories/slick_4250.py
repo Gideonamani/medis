@@ -127,6 +127,7 @@ def _story(lesson, seconds, sim) -> Story:
                r"M3163_coupling_hub|impulse_pawl_\d|pawl_rivet_\d|M3859_stop_pin|M3019_castle_nut|M2556_cotter_pin|"
                r"tower_electrode_\d|K3215_carbon_brush|high_tension_spring|coil_high_tension_tab|fixed_contact)$"),
         streams=_streams(sim),
+        in_front=True,
     )
 
 

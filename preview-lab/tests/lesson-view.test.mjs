@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { isClosed } from '../src/scene/section-caps.ts';
+import { SceneManager } from '../src/scene/scene-manager.ts';
 import { LessonView } from '../src/ui/lesson-view.ts';
 
 const off = { axis: 'none', position: 0, inverted: false };
@@ -28,4 +29,14 @@ test('only closed meshes are capped', () => {
   const open = box.clone();
   open.setIndex(Array.from(box.getIndex().array).slice(6));
   assert.equal(isClosed([open]), false);
+});
+
+test('a cut removes the flows inside the model and keeps those drawn in front of it', () => {
+  const flow = (extras) => Object.assign(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()), { userData: { motion_helper: 'operating-cycle', ...extras } });
+  const inside = flow({}), front = flow({ in_front: true });
+  const modelRoot = new THREE.Group().add(inside, front);
+  const plane = new THREE.Plane();
+  Object.assign(Object.create(SceneManager.prototype), { modelRoot }).clipMotionHelpers([plane]);
+  assert.deepEqual(inside.material.clippingPlanes, [plane]);
+  assert.equal(front.material.clippingPlanes, null);
 });
