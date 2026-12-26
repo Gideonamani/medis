@@ -192,6 +192,8 @@ CHECKS: tuple[Check, ...] = (
           timeout=1800, shard="h2ad-electrical", engines=()),
     # The whole engine: every part present, grounded, sorted and movable, as its web bake needs.
     _full_assembly("lycoming_o320_h2ad"),
+    # The O-540-A4E5, a draft: its case halves against the crankshaft, rods, pistons and camshaft over a full cycle.
+    Check("o540-case", (PY, "scripts/check_o540_a4e5_case.py", "--json", "{out}/o540_case.json"), "cad", shard="o540", engines=()),
     # The four lower ignition leads against the crankcase, the housing and the C172P mount isolators.
     Check("d2j-lower-leads", (PY, "scripts/check_d2j_lower_leads.py", "--json", "{out}/d2j_lower_leads.json"), "cad",
           shard="d2j-sump-interface"),

@@ -15,6 +15,7 @@ Web budget for published models: 16 MiB transfer (gzip), 40 MiB decoded (`releas
 | `lycoming_o320_e2h` | 0 | 0 | 0 | 0 | 1 |
 | `lycoming_o320_h2ad` | 7 | 1 | 8 | 7 | 0 |
 | `lycoming_o360_a4m` | 0 | 0 | 0 | 1 | 1 |
+| `lycoming_o540_a4e5` | 1 | 0 | 1 | 4 | 0 |
 
 ## Parts-list hardware
 
@@ -119,6 +120,19 @@ Unresolved: `cam_lobe_lift`
 | derived | 9 | 9% |
 | measured | 12 | 12% |
 | reconstructed | 21 | 20% |
+| illustrative | 7 | 7% |
+| unresolved | 1 | 1% |
+
+Unresolved: `tappet_guide_elevation`
+
+### `lycoming_o540_a4e5` (96 claims, 75% documented, derived or measured)
+
+| Category | Claims | Share |
+|---|---|---|
+| documented | 52 | 54% |
+| derived | 9 | 9% |
+| measured | 11 | 11% |
+| reconstructed | 16 | 17% |
 | illustrative | 7 | 7% |
 | unresolved | 1 | 1% |
 

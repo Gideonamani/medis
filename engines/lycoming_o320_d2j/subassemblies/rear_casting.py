@@ -7,16 +7,18 @@ from __future__ import annotations
 
 import build123d as bd
 from cad.build123d import memo
-from shapely.geometry import Polygon, box
+from shapely.geometry import box
 
 from core import castings
-from core.image_sketch import ImageSketch
 from engines.lycoming_o320_d2j import interfaces as I, ports
 from engines.lycoming_o320_d2j.interfaces import SUMP_FLANGE_Z, X_CRANKCASE_REAR
 from families.lycoming_parallel_valve.wide_deck.rear_casting_traces import REAR_GASKET_TRACE
 from engines.lycoming_o320_d2j.spec import S
 from families.lycoming_parallel_valve import accessory_housing, crankcase, mount_flange, sump_interface
-from families.lycoming_parallel_valve.wide_deck import rear_mount_datums
+from families.lycoming_parallel_valve.wide_deck import rear_joint, rear_mount_datums
+from families.lycoming_parallel_valve.wide_deck.rear_joint import (  # noqa: F401  (the checks read these from here)
+    BOLT_CENTERS, GASKET_SKETCH, PEAK_Z, bolt_centers, extrusion, gasket_profile, joint_land, project, seal_profile, wire_yz,
+)
 
 MOUTHS_YZ = rear_mount_datums.MOUTHS_YZ
 # Superior Section C-C values are comparator inputs. The land was digitized
@@ -24,7 +26,6 @@ MOUTHS_YZ = rear_mount_datums.MOUTHS_YZ
 BORE_DIAMETER = 0.439 * 25.4
 RELIEF_DIAMETER = 1.000 * 25.4
 LAND_LENGTH = 24.0
-PEAK_Z = 178.5  # over the 73818 gasket, whose traced outline tops out at 177.6 with its margin
 
 
 def ear_frame(y: float, z: float) -> bd.Plane:
@@ -47,65 +48,16 @@ def finish_mounts(case: bd.Solid, side: int) -> bd.Solid:
     return part
 
 
-GASKET_SKETCH = ImageSketch.from_document(REAR_GASKET_TRACE)
 CASE_X = I.X_CRANKCASE_REAR
 HOUSING_X = CASE_X - I.REAR_CASTING_GASKET
 SUMP_Z = I.SUMP_FLANGE_Z
 BACK_X = I.X_ACCESSORY_BACK
-LAND_MARGIN_MM = 3.0
-CASE_LAND_DEPTH_MM = 9.0
 HOUSING_LIP_DEPTH_MM = 7.0
 # The pads visualize the relative layout only. Seat planes and drilling axes are open.
 
 
-
-def project(pixel: tuple[float, float]) -> tuple[float, float]:
-    dx, dy = (p - o for p, o in zip(pixel, GASKET_SKETCH.origin_px, strict=True))
-    ux, uy = GASKET_SKETCH.x_direction_px
-    vx, vy = GASKET_SKETCH.y_direction_px
-    return (dx * ux + dy * uy) * GASKET_SKETCH.mm_per_px, SUMP_Z + (dx * vx + dy * vy) * GASKET_SKETCH.mm_per_px
-
-
-def bolt_centers(side: int) -> tuple[tuple[float, float], ...]:
-    """Retain the center of each visible opening in the projected gasket."""
-    centers = (project(pixel) for pair in REAR_GASKET_TRACE["bolt_pairs_px"] for pixel in pair)
-    return tuple((y, z) for y, z in centers if side * y > 0)
-
-
-BOLT_CENTERS = (*bolt_centers(1), *bolt_centers(-1))
-
-
-def gasket_profile(name: str) -> Polygon:
-    vertices = [(y, SUMP_Z + z) for y, z in GASKET_SKETCH.points_mm(name)]
-    return Polygon(vertices)
-
-
-def seal_profile() -> Polygon:
-    return gasket_profile("gasket_stock").intersection(box(-220, SUMP_Z, 220, 220))
-
-
-def wire_yz(polygon: Polygon, x: float, scale: float = 1.0, corner_radius: float = 0.0) -> bd.Wire:
-    wire = bd.Wire.make_polygon([
-        (x, y * scale, SUMP_Z + (z - SUMP_Z) * scale)
-        for y, z in polygon.exterior.coords[:-1]
-    ])
-    return wire.fillet_2d(corner_radius * scale, wire.vertices()) if corner_radius else wire
-
-
-def extrusion(polygon: Polygon, x0: float, x1: float) -> bd.Solid:
-    return bd.Solid.extrude(bd.Face(wire_yz(polygon, x0)), (x1 - x0, 0, 0))
-
-
-def joint_land() -> Polygon:
-    return seal_profile().buffer(LAND_MARGIN_MM, quad_segs=2).simplify(0.45).intersection(
-        box(-220, SUMP_Z - 1.5, 220, 220)
-    )
-
-
 def case_land(side: int) -> bd.Solid:
-    # Cross the split slightly before the normal case machining pass.
-    limit = box(-0.6, SUMP_Z - 2.0, 220, 220) if side > 0 else box(-220, SUMP_Z - 2.0, 0.6, 220)
-    return extrusion(joint_land().intersection(limit), CASE_X - 1.0, CASE_X + CASE_LAND_DEPTH_MM)
+    return rear_joint.case_land(side, CASE_X)
 
 
 def make_gasket() -> bd.Solid:

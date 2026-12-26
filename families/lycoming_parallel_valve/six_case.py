@@ -56,6 +56,7 @@ BOLT_SEAT_Y = 15.0
 # --- oil filler opening: left half, behind cylinder 4 ---
 FILLER_BEHIND_CYL, FILLER_Y, FILLER_TOP_Z = 74.8, 84.0, 128.0
 FILLER_BORE = 36.0
+WEB_PAST_PIN = 35.9  # how far a crankshaft web reaches past its crankpin's centre
 
 # --- dipstick pad: right half, behind cylinder 5 ---
 DIP_BEHIND_CYL, DIP_Z, DIP_ANGLE = 107.6, -113.5, 35.0   # it faces outward and up by this angle
@@ -166,11 +167,12 @@ def _ridge_cuts(side: int) -> list[bd.Solid]:
 
 # --- oil filler and dipstick --------------------------------------------------------------------------------------
 
-def _filler_boss(x: float) -> bd.Solid:
-    """One smooth cone rising out of the case's shoulder to a level, threaded opening."""
+def _filler_boss(x: float, swing: float) -> bd.Solid:
+    """One smooth cone rising out of the case's shoulder to a level, threaded opening. It ends outside the crankshaft's
+    swing."""
     low = bd.Plane((x, FILLER_Y - 20.0, 84.0)) * bd.Circle(37.0)
     high = bd.Plane((x, FILLER_Y, FILLER_TOP_Z)) * bd.Circle(25.0)
-    return bd.Solid.make_loft([low.wire(), high.wire()])
+    return bd.Solid.make_loft([low.wire(), high.wire()]).cut(C.cyl_x(x - 50.0, x + 50.0, 2.0 * swing)).solid()
 
 
 def _filler_cuts(x: float) -> list[bd.Solid]:
@@ -231,7 +233,7 @@ def dress(v: crankcase.Variant, half: bd.Solid, side: int) -> bd.Solid:
     datums = v.interfaces
     if side > 0:
         body, filler = half, datums.CYLINDERS[4].x - FILLER_BEHIND_CYL
-        add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler)]
+        add = [_ridge(side), _governor_housing(), _side_pad(side), _filler_boss(filler, datums.CYLINDERS[4].crank_radius + WEB_PAST_PIN + 2.0)]
         cuts = _governor_cuts() + _filler_cuts(filler)
     else:
         body = _without_oil_boss(half, crankcase._build_main_barrel_and_nose(v, side))
